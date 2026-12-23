@@ -1,0 +1,5454 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-23",
+  "counts": {
+    "rows": 320,
+    "seasons": 4,
+    "personas": 4,
+    "roles": 4,
+    "periods": 5,
+    "activities": 8
+  },
+  "rows": [
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 68,
+        "train": 100,
+        "study": 42,
+        "social": 66,
+        "play": 45,
+        "family": 55,
+        "adventure": 100,
+        "rest": 30
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 58,
+        "train": 100,
+        "study": 35,
+        "social": 96,
+        "play": 65,
+        "family": 50,
+        "adventure": 100,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 60,
+        "train": 100,
+        "study": 40,
+        "social": 86,
+        "play": 68,
+        "family": 50,
+        "adventure": 100,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 35,
+        "train": 100,
+        "study": 35,
+        "social": 100,
+        "play": 85,
+        "family": 65,
+        "adventure": 98,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 20,
+        "train": 85,
+        "study": 35,
+        "social": 86,
+        "play": 65,
+        "family": 75,
+        "adventure": 73,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 85,
+        "train": 95,
+        "study": 74,
+        "social": 69,
+        "play": 50,
+        "family": 60,
+        "adventure": 88,
+        "rest": 30
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 75,
+        "train": 80,
+        "study": 67,
+        "social": 99,
+        "play": 70,
+        "family": 55,
+        "adventure": 90,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 77,
+        "train": 87,
+        "study": 72,
+        "social": 89,
+        "play": 73,
+        "family": 55,
+        "adventure": 93,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 52,
+        "train": 70,
+        "study": 67,
+        "social": 100,
+        "play": 90,
+        "family": 70,
+        "adventure": 83,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 37,
+        "train": 55,
+        "study": 67,
+        "social": 89,
+        "play": 70,
+        "family": 80,
+        "adventure": 58,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 97,
+        "train": 91,
+        "study": 65,
+        "social": 71,
+        "play": 50,
+        "family": 65,
+        "adventure": 80,
+        "rest": 30
+      },
+      "reasonTag": "BASE+P_BOLD+official+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 87,
+        "train": 76,
+        "study": 58,
+        "social": 100,
+        "play": 70,
+        "family": 60,
+        "adventure": 82,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_BOLD+official+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 89,
+        "train": 83,
+        "study": 63,
+        "social": 91,
+        "play": 73,
+        "family": 60,
+        "adventure": 85,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+official+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 64,
+        "train": 66,
+        "study": 58,
+        "social": 100,
+        "play": 90,
+        "family": 75,
+        "adventure": 75,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_BOLD+official+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 49,
+        "train": 51,
+        "study": 58,
+        "social": 91,
+        "play": 70,
+        "family": 85,
+        "adventure": 50,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_BOLD+official+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 78,
+        "train": 100,
+        "study": 60,
+        "social": 71,
+        "play": 57,
+        "family": 67,
+        "adventure": 96,
+        "rest": 33
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 68,
+        "train": 100,
+        "study": 53,
+        "social": 100,
+        "play": 77,
+        "family": 62,
+        "adventure": 98,
+        "rest": 53
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 70,
+        "train": 100,
+        "study": 58,
+        "social": 91,
+        "play": 80,
+        "family": 62,
+        "adventure": 100,
+        "rest": 48
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 45,
+        "train": 93,
+        "study": 53,
+        "social": 100,
+        "play": 97,
+        "family": 77,
+        "adventure": 91,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 30,
+        "train": 78,
+        "study": 53,
+        "social": 91,
+        "play": 77,
+        "family": 87,
+        "adventure": 66,
+        "rest": 88
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 80,
+        "train": 97,
+        "study": 85,
+        "social": 43,
+        "play": 35,
+        "family": 70,
+        "adventure": 71,
+        "rest": 47
+      },
+      "reasonTag": "BASE+P_CALM+warrior+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 70,
+        "train": 82,
+        "study": 78,
+        "social": 73,
+        "play": 55,
+        "family": 65,
+        "adventure": 73,
+        "rest": 67
+      },
+      "reasonTag": "BASE+P_CALM+warrior+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 72,
+        "train": 89,
+        "study": 83,
+        "social": 63,
+        "play": 58,
+        "family": 65,
+        "adventure": 76,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+warrior+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 47,
+        "train": 72,
+        "study": 78,
+        "social": 83,
+        "play": 75,
+        "family": 80,
+        "adventure": 66,
+        "rest": 72
+      },
+      "reasonTag": "BASE+P_CALM+warrior+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 32,
+        "train": 57,
+        "study": 78,
+        "social": 63,
+        "play": 55,
+        "family": 90,
+        "adventure": 41,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+warrior+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 97,
+        "train": 67,
+        "study": 100,
+        "social": 46,
+        "play": 40,
+        "family": 75,
+        "adventure": 56,
+        "rest": 47
+      },
+      "reasonTag": "BASE+P_CALM+strategist+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 87,
+        "train": 52,
+        "study": 100,
+        "social": 76,
+        "play": 60,
+        "family": 70,
+        "adventure": 58,
+        "rest": 67
+      },
+      "reasonTag": "BASE+P_CALM+strategist+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 89,
+        "train": 59,
+        "study": 100,
+        "social": 66,
+        "play": 63,
+        "family": 70,
+        "adventure": 61,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+strategist+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 64,
+        "train": 42,
+        "study": 100,
+        "social": 86,
+        "play": 80,
+        "family": 85,
+        "adventure": 51,
+        "rest": 72
+      },
+      "reasonTag": "BASE+P_CALM+strategist+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 49,
+        "train": 27,
+        "study": 100,
+        "social": 66,
+        "play": 60,
+        "family": 95,
+        "adventure": 26,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+strategist+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 63,
+        "study": 100,
+        "social": 48,
+        "play": 40,
+        "family": 80,
+        "adventure": 48,
+        "rest": 47
+      },
+      "reasonTag": "BASE+P_CALM+official+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 99,
+        "train": 48,
+        "study": 100,
+        "social": 78,
+        "play": 60,
+        "family": 75,
+        "adventure": 50,
+        "rest": 67
+      },
+      "reasonTag": "BASE+P_CALM+official+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 100,
+        "train": 55,
+        "study": 100,
+        "social": 68,
+        "play": 63,
+        "family": 75,
+        "adventure": 53,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+official+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 76,
+        "train": 38,
+        "study": 100,
+        "social": 88,
+        "play": 80,
+        "family": 90,
+        "adventure": 43,
+        "rest": 72
+      },
+      "reasonTag": "BASE+P_CALM+official+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 61,
+        "train": 23,
+        "study": 100,
+        "social": 68,
+        "play": 60,
+        "family": 100,
+        "adventure": 18,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+official+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 90,
+        "train": 90,
+        "study": 100,
+        "social": 48,
+        "play": 47,
+        "family": 82,
+        "adventure": 64,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_CALM+female_general+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 80,
+        "train": 75,
+        "study": 96,
+        "social": 78,
+        "play": 67,
+        "family": 77,
+        "adventure": 66,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_CALM+female_general+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 82,
+        "train": 82,
+        "study": 100,
+        "social": 68,
+        "play": 70,
+        "family": 77,
+        "adventure": 69,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_CALM+female_general+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 57,
+        "train": 65,
+        "study": 96,
+        "social": 88,
+        "play": 87,
+        "family": 92,
+        "adventure": 59,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_CALM+female_general+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 42,
+        "train": 50,
+        "study": 96,
+        "social": 68,
+        "play": 67,
+        "family": 100,
+        "adventure": 34,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+female_general+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 76,
+        "train": 92,
+        "study": 72,
+        "social": 73,
+        "play": 57,
+        "family": 60,
+        "adventure": 96,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 66,
+        "train": 77,
+        "study": 65,
+        "social": 100,
+        "play": 77,
+        "family": 55,
+        "adventure": 98,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 68,
+        "train": 84,
+        "study": 70,
+        "social": 93,
+        "play": 80,
+        "family": 55,
+        "adventure": 100,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 43,
+        "train": 67,
+        "study": 65,
+        "social": 100,
+        "play": 97,
+        "family": 70,
+        "adventure": 91,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 28,
+        "train": 52,
+        "study": 65,
+        "social": 93,
+        "play": 77,
+        "family": 80,
+        "adventure": 66,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 93,
+        "train": 62,
+        "study": 100,
+        "social": 76,
+        "play": 62,
+        "family": 65,
+        "adventure": 81,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 83,
+        "train": 47,
+        "study": 97,
+        "social": 100,
+        "play": 82,
+        "family": 60,
+        "adventure": 83,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 85,
+        "train": 54,
+        "study": 100,
+        "social": 96,
+        "play": 85,
+        "family": 60,
+        "adventure": 86,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 60,
+        "train": 37,
+        "study": 97,
+        "social": 100,
+        "play": 100,
+        "family": 75,
+        "adventure": 76,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 45,
+        "train": 22,
+        "study": 97,
+        "social": 96,
+        "play": 82,
+        "family": 85,
+        "adventure": 51,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 58,
+        "study": 95,
+        "social": 78,
+        "play": 62,
+        "family": 70,
+        "adventure": 73,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_WITTY+official+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 95,
+        "train": 43,
+        "study": 88,
+        "social": 100,
+        "play": 82,
+        "family": 65,
+        "adventure": 75,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_WITTY+official+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 97,
+        "train": 50,
+        "study": 93,
+        "social": 98,
+        "play": 85,
+        "family": 65,
+        "adventure": 78,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+official+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 72,
+        "train": 33,
+        "study": 88,
+        "social": 100,
+        "play": 100,
+        "family": 80,
+        "adventure": 68,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_WITTY+official+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 57,
+        "train": 18,
+        "study": 88,
+        "social": 98,
+        "play": 82,
+        "family": 90,
+        "adventure": 43,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_WITTY+official+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 86,
+        "train": 85,
+        "study": 90,
+        "social": 78,
+        "play": 69,
+        "family": 72,
+        "adventure": 89,
+        "rest": 43
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 76,
+        "train": 70,
+        "study": 83,
+        "social": 100,
+        "play": 89,
+        "family": 67,
+        "adventure": 91,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 78,
+        "train": 77,
+        "study": 88,
+        "social": 98,
+        "play": 92,
+        "family": 67,
+        "adventure": 94,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 53,
+        "train": 60,
+        "study": 83,
+        "social": 100,
+        "play": 100,
+        "family": 82,
+        "adventure": 84,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 38,
+        "train": 45,
+        "study": 83,
+        "social": 98,
+        "play": 89,
+        "family": 92,
+        "adventure": 59,
+        "rest": 98
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 73,
+        "train": 100,
+        "study": 67,
+        "social": 63,
+        "play": 53,
+        "family": 63,
+        "adventure": 86,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 63,
+        "train": 100,
+        "study": 60,
+        "social": 93,
+        "play": 73,
+        "family": 58,
+        "adventure": 88,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 65,
+        "train": 100,
+        "study": 65,
+        "social": 83,
+        "play": 76,
+        "family": 58,
+        "adventure": 91,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 40,
+        "train": 92,
+        "study": 60,
+        "social": 100,
+        "play": 93,
+        "family": 73,
+        "adventure": 81,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 25,
+        "train": 77,
+        "study": 60,
+        "social": 83,
+        "play": 73,
+        "family": 83,
+        "adventure": 56,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 90,
+        "train": 87,
+        "study": 99,
+        "social": 66,
+        "play": 58,
+        "family": 68,
+        "adventure": 71,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 80,
+        "train": 72,
+        "study": 92,
+        "social": 96,
+        "play": 78,
+        "family": 63,
+        "adventure": 73,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 82,
+        "train": 79,
+        "study": 97,
+        "social": 86,
+        "play": 81,
+        "family": 63,
+        "adventure": 76,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 57,
+        "train": 62,
+        "study": 92,
+        "social": 100,
+        "play": 98,
+        "family": 78,
+        "adventure": 66,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 42,
+        "train": 47,
+        "study": 92,
+        "social": 86,
+        "play": 78,
+        "family": 88,
+        "adventure": 41,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 83,
+        "study": 90,
+        "social": 68,
+        "play": 58,
+        "family": 73,
+        "adventure": 63,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_PROUD+official+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 92,
+        "train": 68,
+        "study": 83,
+        "social": 98,
+        "play": 78,
+        "family": 68,
+        "adventure": 65,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_PROUD+official+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 94,
+        "train": 75,
+        "study": 88,
+        "social": 88,
+        "play": 81,
+        "family": 68,
+        "adventure": 68,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+official+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 69,
+        "train": 58,
+        "study": 83,
+        "social": 100,
+        "play": 98,
+        "family": 83,
+        "adventure": 58,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_PROUD+official+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 54,
+        "train": 43,
+        "study": 83,
+        "social": 88,
+        "play": 78,
+        "family": 93,
+        "adventure": 33,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_PROUD+official+night+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 83,
+        "train": 100,
+        "study": 85,
+        "social": 68,
+        "play": 65,
+        "family": 75,
+        "adventure": 79,
+        "rest": 43
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+morning+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 73,
+        "train": 95,
+        "study": 78,
+        "social": 98,
+        "play": 85,
+        "family": 70,
+        "adventure": 81,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+noon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 75,
+        "train": 100,
+        "study": 83,
+        "social": 88,
+        "play": 88,
+        "family": 70,
+        "adventure": 84,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+afternoon+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 50,
+        "train": 85,
+        "study": 78,
+        "social": 100,
+        "play": 100,
+        "family": 85,
+        "adventure": 74,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+evening+spring"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 35,
+        "train": 70,
+        "study": 78,
+        "social": 88,
+        "play": 85,
+        "family": 95,
+        "adventure": 49,
+        "rest": 98
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+night+spring"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 58,
+        "train": 100,
+        "study": 34,
+        "social": 61,
+        "play": 42,
+        "family": 50,
+        "adventure": 86,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 48,
+        "train": 97,
+        "study": 27,
+        "social": 91,
+        "play": 62,
+        "family": 45,
+        "adventure": 88,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 50,
+        "train": 100,
+        "study": 32,
+        "social": 81,
+        "play": 65,
+        "family": 45,
+        "adventure": 91,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 25,
+        "train": 87,
+        "study": 27,
+        "social": 100,
+        "play": 82,
+        "family": 60,
+        "adventure": 81,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 10,
+        "train": 72,
+        "study": 27,
+        "social": 81,
+        "play": 62,
+        "family": 70,
+        "adventure": 56,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 75,
+        "train": 82,
+        "study": 66,
+        "social": 64,
+        "play": 47,
+        "family": 55,
+        "adventure": 71,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 65,
+        "train": 67,
+        "study": 59,
+        "social": 94,
+        "play": 67,
+        "family": 50,
+        "adventure": 73,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 67,
+        "train": 74,
+        "study": 64,
+        "social": 84,
+        "play": 70,
+        "family": 50,
+        "adventure": 76,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 42,
+        "train": 57,
+        "study": 59,
+        "social": 100,
+        "play": 87,
+        "family": 65,
+        "adventure": 66,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 27,
+        "train": 42,
+        "study": 59,
+        "social": 84,
+        "play": 67,
+        "family": 75,
+        "adventure": 41,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 87,
+        "train": 78,
+        "study": 57,
+        "social": 66,
+        "play": 47,
+        "family": 60,
+        "adventure": 63,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+official+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 77,
+        "train": 63,
+        "study": 50,
+        "social": 96,
+        "play": 67,
+        "family": 55,
+        "adventure": 65,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_BOLD+official+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 79,
+        "train": 70,
+        "study": 55,
+        "social": 86,
+        "play": 70,
+        "family": 55,
+        "adventure": 68,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_BOLD+official+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 54,
+        "train": 53,
+        "study": 50,
+        "social": 100,
+        "play": 87,
+        "family": 70,
+        "adventure": 58,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_BOLD+official+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 39,
+        "train": 38,
+        "study": 50,
+        "social": 86,
+        "play": 67,
+        "family": 80,
+        "adventure": 33,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+official+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 68,
+        "train": 100,
+        "study": 52,
+        "social": 66,
+        "play": 54,
+        "family": 62,
+        "adventure": 79,
+        "rest": 48
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 58,
+        "train": 90,
+        "study": 45,
+        "social": 96,
+        "play": 74,
+        "family": 57,
+        "adventure": 81,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 60,
+        "train": 97,
+        "study": 50,
+        "social": 86,
+        "play": 77,
+        "family": 57,
+        "adventure": 84,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 35,
+        "train": 80,
+        "study": 45,
+        "social": 100,
+        "play": 94,
+        "family": 72,
+        "adventure": 74,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 20,
+        "train": 65,
+        "study": 45,
+        "social": 86,
+        "play": 74,
+        "family": 82,
+        "adventure": 49,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 70,
+        "train": 84,
+        "study": 77,
+        "social": 38,
+        "play": 32,
+        "family": 65,
+        "adventure": 54,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+warrior+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 60,
+        "train": 69,
+        "study": 70,
+        "social": 68,
+        "play": 52,
+        "family": 60,
+        "adventure": 56,
+        "rest": 82
+      },
+      "reasonTag": "BASE+P_CALM+warrior+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 62,
+        "train": 76,
+        "study": 75,
+        "social": 58,
+        "play": 55,
+        "family": 60,
+        "adventure": 59,
+        "rest": 77
+      },
+      "reasonTag": "BASE+P_CALM+warrior+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 37,
+        "train": 59,
+        "study": 70,
+        "social": 78,
+        "play": 72,
+        "family": 75,
+        "adventure": 49,
+        "rest": 87
+      },
+      "reasonTag": "BASE+P_CALM+warrior+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 22,
+        "train": 44,
+        "study": 70,
+        "social": 58,
+        "play": 52,
+        "family": 85,
+        "adventure": 24,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+warrior+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 87,
+        "train": 54,
+        "study": 100,
+        "social": 41,
+        "play": 37,
+        "family": 70,
+        "adventure": 39,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+strategist+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 77,
+        "train": 39,
+        "study": 100,
+        "social": 71,
+        "play": 57,
+        "family": 65,
+        "adventure": 41,
+        "rest": 82
+      },
+      "reasonTag": "BASE+P_CALM+strategist+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 79,
+        "train": 46,
+        "study": 100,
+        "social": 61,
+        "play": 60,
+        "family": 65,
+        "adventure": 44,
+        "rest": 77
+      },
+      "reasonTag": "BASE+P_CALM+strategist+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 54,
+        "train": 29,
+        "study": 100,
+        "social": 81,
+        "play": 77,
+        "family": 80,
+        "adventure": 34,
+        "rest": 87
+      },
+      "reasonTag": "BASE+P_CALM+strategist+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 39,
+        "train": 14,
+        "study": 100,
+        "social": 61,
+        "play": 57,
+        "family": 90,
+        "adventure": 9,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+strategist+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 99,
+        "train": 50,
+        "study": 100,
+        "social": 43,
+        "play": 37,
+        "family": 75,
+        "adventure": 31,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+official+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 89,
+        "train": 35,
+        "study": 93,
+        "social": 73,
+        "play": 57,
+        "family": 70,
+        "adventure": 33,
+        "rest": 82
+      },
+      "reasonTag": "BASE+P_CALM+official+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 91,
+        "train": 42,
+        "study": 98,
+        "social": 63,
+        "play": 60,
+        "family": 70,
+        "adventure": 36,
+        "rest": 77
+      },
+      "reasonTag": "BASE+P_CALM+official+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 66,
+        "train": 25,
+        "study": 93,
+        "social": 83,
+        "play": 77,
+        "family": 85,
+        "adventure": 26,
+        "rest": 87
+      },
+      "reasonTag": "BASE+P_CALM+official+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 51,
+        "train": 10,
+        "study": 93,
+        "social": 63,
+        "play": 57,
+        "family": 95,
+        "adventure": 1,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+official+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 80,
+        "train": 77,
+        "study": 95,
+        "social": 43,
+        "play": 44,
+        "family": 77,
+        "adventure": 47,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_CALM+female_general+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 70,
+        "train": 62,
+        "study": 88,
+        "social": 73,
+        "play": 64,
+        "family": 72,
+        "adventure": 49,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_CALM+female_general+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 72,
+        "train": 69,
+        "study": 93,
+        "social": 63,
+        "play": 67,
+        "family": 72,
+        "adventure": 52,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_CALM+female_general+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 47,
+        "train": 52,
+        "study": 88,
+        "social": 83,
+        "play": 84,
+        "family": 87,
+        "adventure": 42,
+        "rest": 90
+      },
+      "reasonTag": "BASE+P_CALM+female_general+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 32,
+        "train": 37,
+        "study": 88,
+        "social": 63,
+        "play": 64,
+        "family": 97,
+        "adventure": 17,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+female_general+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 66,
+        "train": 79,
+        "study": 64,
+        "social": 68,
+        "play": 54,
+        "family": 55,
+        "adventure": 79,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 56,
+        "train": 64,
+        "study": 57,
+        "social": 98,
+        "play": 74,
+        "family": 50,
+        "adventure": 81,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 58,
+        "train": 71,
+        "study": 62,
+        "social": 88,
+        "play": 77,
+        "family": 50,
+        "adventure": 84,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 33,
+        "train": 54,
+        "study": 57,
+        "social": 100,
+        "play": 94,
+        "family": 65,
+        "adventure": 74,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 18,
+        "train": 39,
+        "study": 57,
+        "social": 88,
+        "play": 74,
+        "family": 75,
+        "adventure": 49,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 83,
+        "train": 49,
+        "study": 96,
+        "social": 71,
+        "play": 59,
+        "family": 60,
+        "adventure": 64,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 73,
+        "train": 34,
+        "study": 89,
+        "social": 100,
+        "play": 79,
+        "family": 55,
+        "adventure": 66,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 75,
+        "train": 41,
+        "study": 94,
+        "social": 91,
+        "play": 82,
+        "family": 55,
+        "adventure": 69,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 50,
+        "train": 24,
+        "study": 89,
+        "social": 100,
+        "play": 99,
+        "family": 70,
+        "adventure": 59,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 35,
+        "train": 9,
+        "study": 89,
+        "social": 91,
+        "play": 79,
+        "family": 80,
+        "adventure": 34,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 95,
+        "train": 45,
+        "study": 87,
+        "social": 73,
+        "play": 59,
+        "family": 65,
+        "adventure": 56,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+official+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 85,
+        "train": 30,
+        "study": 80,
+        "social": 100,
+        "play": 79,
+        "family": 60,
+        "adventure": 58,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_WITTY+official+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 87,
+        "train": 37,
+        "study": 85,
+        "social": 93,
+        "play": 82,
+        "family": 60,
+        "adventure": 61,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_WITTY+official+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 62,
+        "train": 20,
+        "study": 80,
+        "social": 100,
+        "play": 99,
+        "family": 75,
+        "adventure": 51,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_WITTY+official+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 47,
+        "train": 5,
+        "study": 80,
+        "social": 93,
+        "play": 79,
+        "family": 85,
+        "adventure": 26,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+official+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 76,
+        "train": 72,
+        "study": 82,
+        "social": 73,
+        "play": 66,
+        "family": 67,
+        "adventure": 72,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 66,
+        "train": 57,
+        "study": 75,
+        "social": 100,
+        "play": 86,
+        "family": 62,
+        "adventure": 74,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 68,
+        "train": 64,
+        "study": 80,
+        "social": 93,
+        "play": 89,
+        "family": 62,
+        "adventure": 77,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 43,
+        "train": 47,
+        "study": 75,
+        "social": 100,
+        "play": 100,
+        "family": 77,
+        "adventure": 67,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 28,
+        "train": 32,
+        "study": 75,
+        "social": 93,
+        "play": 86,
+        "family": 87,
+        "adventure": 42,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 63,
+        "train": 100,
+        "study": 59,
+        "social": 58,
+        "play": 50,
+        "family": 58,
+        "adventure": 69,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 53,
+        "train": 89,
+        "study": 52,
+        "social": 88,
+        "play": 70,
+        "family": 53,
+        "adventure": 71,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 55,
+        "train": 96,
+        "study": 57,
+        "social": 78,
+        "play": 73,
+        "family": 53,
+        "adventure": 74,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 30,
+        "train": 79,
+        "study": 52,
+        "social": 98,
+        "play": 90,
+        "family": 68,
+        "adventure": 64,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 15,
+        "train": 64,
+        "study": 52,
+        "social": 78,
+        "play": 70,
+        "family": 78,
+        "adventure": 39,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 80,
+        "train": 74,
+        "study": 91,
+        "social": 61,
+        "play": 55,
+        "family": 63,
+        "adventure": 54,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 70,
+        "train": 59,
+        "study": 84,
+        "social": 91,
+        "play": 75,
+        "family": 58,
+        "adventure": 56,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 72,
+        "train": 66,
+        "study": 89,
+        "social": 81,
+        "play": 78,
+        "family": 58,
+        "adventure": 59,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 47,
+        "train": 49,
+        "study": 84,
+        "social": 100,
+        "play": 95,
+        "family": 73,
+        "adventure": 49,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 32,
+        "train": 34,
+        "study": 84,
+        "social": 81,
+        "play": 75,
+        "family": 83,
+        "adventure": 24,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 92,
+        "train": 70,
+        "study": 82,
+        "social": 63,
+        "play": 55,
+        "family": 68,
+        "adventure": 46,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+official+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 82,
+        "train": 55,
+        "study": 75,
+        "social": 93,
+        "play": 75,
+        "family": 63,
+        "adventure": 48,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_PROUD+official+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 84,
+        "train": 62,
+        "study": 80,
+        "social": 83,
+        "play": 78,
+        "family": 63,
+        "adventure": 51,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_PROUD+official+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 59,
+        "train": 45,
+        "study": 75,
+        "social": 100,
+        "play": 95,
+        "family": 78,
+        "adventure": 41,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_PROUD+official+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 44,
+        "train": 30,
+        "study": 75,
+        "social": 83,
+        "play": 75,
+        "family": 88,
+        "adventure": 16,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+official+night+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 73,
+        "train": 97,
+        "study": 77,
+        "social": 63,
+        "play": 62,
+        "family": 70,
+        "adventure": 62,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+morning+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 63,
+        "train": 82,
+        "study": 70,
+        "social": 93,
+        "play": 82,
+        "family": 65,
+        "adventure": 64,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+noon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 65,
+        "train": 89,
+        "study": 75,
+        "social": 83,
+        "play": 85,
+        "family": 65,
+        "adventure": 67,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+afternoon+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 40,
+        "train": 72,
+        "study": 70,
+        "social": 100,
+        "play": 100,
+        "family": 80,
+        "adventure": 57,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+evening+summer"
+    },
+    {
+      "season": "summer",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 25,
+        "train": 57,
+        "study": 70,
+        "social": 83,
+        "play": 82,
+        "family": 90,
+        "adventure": 32,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+night+summer"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 73,
+        "train": 100,
+        "study": 44,
+        "social": 64,
+        "play": 42,
+        "family": 55,
+        "adventure": 100,
+        "rest": 30
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 63,
+        "train": 100,
+        "study": 37,
+        "social": 94,
+        "play": 62,
+        "family": 50,
+        "adventure": 100,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 65,
+        "train": 100,
+        "study": 42,
+        "social": 84,
+        "play": 65,
+        "family": 50,
+        "adventure": 100,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 40,
+        "train": 100,
+        "study": 37,
+        "social": 100,
+        "play": 82,
+        "family": 65,
+        "adventure": 96,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 25,
+        "train": 92,
+        "study": 37,
+        "social": 84,
+        "play": 62,
+        "family": 75,
+        "adventure": 71,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 90,
+        "train": 100,
+        "study": 76,
+        "social": 67,
+        "play": 47,
+        "family": 60,
+        "adventure": 86,
+        "rest": 30
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 80,
+        "train": 87,
+        "study": 69,
+        "social": 97,
+        "play": 67,
+        "family": 55,
+        "adventure": 88,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 82,
+        "train": 94,
+        "study": 74,
+        "social": 87,
+        "play": 70,
+        "family": 55,
+        "adventure": 91,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 57,
+        "train": 77,
+        "study": 69,
+        "social": 100,
+        "play": 87,
+        "family": 70,
+        "adventure": 81,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 42,
+        "train": 62,
+        "study": 69,
+        "social": 87,
+        "play": 67,
+        "family": 80,
+        "adventure": 56,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 98,
+        "study": 67,
+        "social": 69,
+        "play": 47,
+        "family": 65,
+        "adventure": 78,
+        "rest": 30
+      },
+      "reasonTag": "BASE+P_BOLD+official+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 92,
+        "train": 83,
+        "study": 60,
+        "social": 99,
+        "play": 67,
+        "family": 60,
+        "adventure": 80,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_BOLD+official+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 94,
+        "train": 90,
+        "study": 65,
+        "social": 89,
+        "play": 70,
+        "family": 60,
+        "adventure": 83,
+        "rest": 45
+      },
+      "reasonTag": "BASE+P_BOLD+official+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 69,
+        "train": 73,
+        "study": 60,
+        "social": 100,
+        "play": 87,
+        "family": 75,
+        "adventure": 73,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_BOLD+official+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 54,
+        "train": 58,
+        "study": 60,
+        "social": 89,
+        "play": 67,
+        "family": 85,
+        "adventure": 48,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_BOLD+official+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 83,
+        "train": 100,
+        "study": 62,
+        "social": 69,
+        "play": 54,
+        "family": 67,
+        "adventure": 94,
+        "rest": 33
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 73,
+        "train": 100,
+        "study": 55,
+        "social": 99,
+        "play": 74,
+        "family": 62,
+        "adventure": 96,
+        "rest": 53
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 75,
+        "train": 100,
+        "study": 60,
+        "social": 89,
+        "play": 77,
+        "family": 62,
+        "adventure": 99,
+        "rest": 48
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 50,
+        "train": 100,
+        "study": 55,
+        "social": 100,
+        "play": 94,
+        "family": 77,
+        "adventure": 89,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 35,
+        "train": 85,
+        "study": 55,
+        "social": 89,
+        "play": 74,
+        "family": 87,
+        "adventure": 64,
+        "rest": 88
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 85,
+        "train": 100,
+        "study": 87,
+        "social": 41,
+        "play": 32,
+        "family": 70,
+        "adventure": 69,
+        "rest": 47
+      },
+      "reasonTag": "BASE+P_CALM+warrior+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 75,
+        "train": 89,
+        "study": 80,
+        "social": 71,
+        "play": 52,
+        "family": 65,
+        "adventure": 71,
+        "rest": 67
+      },
+      "reasonTag": "BASE+P_CALM+warrior+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 77,
+        "train": 96,
+        "study": 85,
+        "social": 61,
+        "play": 55,
+        "family": 65,
+        "adventure": 74,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+warrior+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 52,
+        "train": 79,
+        "study": 80,
+        "social": 81,
+        "play": 72,
+        "family": 80,
+        "adventure": 64,
+        "rest": 72
+      },
+      "reasonTag": "BASE+P_CALM+warrior+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 37,
+        "train": 64,
+        "study": 80,
+        "social": 61,
+        "play": 52,
+        "family": 90,
+        "adventure": 39,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+warrior+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 74,
+        "study": 100,
+        "social": 44,
+        "play": 37,
+        "family": 75,
+        "adventure": 54,
+        "rest": 47
+      },
+      "reasonTag": "BASE+P_CALM+strategist+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 92,
+        "train": 59,
+        "study": 100,
+        "social": 74,
+        "play": 57,
+        "family": 70,
+        "adventure": 56,
+        "rest": 67
+      },
+      "reasonTag": "BASE+P_CALM+strategist+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 94,
+        "train": 66,
+        "study": 100,
+        "social": 64,
+        "play": 60,
+        "family": 70,
+        "adventure": 59,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+strategist+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 69,
+        "train": 49,
+        "study": 100,
+        "social": 84,
+        "play": 77,
+        "family": 85,
+        "adventure": 49,
+        "rest": 72
+      },
+      "reasonTag": "BASE+P_CALM+strategist+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 54,
+        "train": 34,
+        "study": 100,
+        "social": 64,
+        "play": 57,
+        "family": 95,
+        "adventure": 24,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+strategist+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 70,
+        "study": 100,
+        "social": 46,
+        "play": 37,
+        "family": 80,
+        "adventure": 46,
+        "rest": 47
+      },
+      "reasonTag": "BASE+P_CALM+official+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 100,
+        "train": 55,
+        "study": 100,
+        "social": 76,
+        "play": 57,
+        "family": 75,
+        "adventure": 48,
+        "rest": 67
+      },
+      "reasonTag": "BASE+P_CALM+official+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 100,
+        "train": 62,
+        "study": 100,
+        "social": 66,
+        "play": 60,
+        "family": 75,
+        "adventure": 51,
+        "rest": 62
+      },
+      "reasonTag": "BASE+P_CALM+official+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 81,
+        "train": 45,
+        "study": 100,
+        "social": 86,
+        "play": 77,
+        "family": 90,
+        "adventure": 41,
+        "rest": 72
+      },
+      "reasonTag": "BASE+P_CALM+official+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 66,
+        "train": 30,
+        "study": 100,
+        "social": 66,
+        "play": 57,
+        "family": 100,
+        "adventure": 16,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+official+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 95,
+        "train": 97,
+        "study": 100,
+        "social": 46,
+        "play": 44,
+        "family": 82,
+        "adventure": 62,
+        "rest": 50
+      },
+      "reasonTag": "BASE+P_CALM+female_general+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 85,
+        "train": 82,
+        "study": 98,
+        "social": 76,
+        "play": 64,
+        "family": 77,
+        "adventure": 64,
+        "rest": 70
+      },
+      "reasonTag": "BASE+P_CALM+female_general+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 87,
+        "train": 89,
+        "study": 100,
+        "social": 66,
+        "play": 67,
+        "family": 77,
+        "adventure": 67,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_CALM+female_general+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 62,
+        "train": 72,
+        "study": 98,
+        "social": 86,
+        "play": 84,
+        "family": 92,
+        "adventure": 57,
+        "rest": 75
+      },
+      "reasonTag": "BASE+P_CALM+female_general+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 47,
+        "train": 57,
+        "study": 98,
+        "social": 66,
+        "play": 64,
+        "family": 100,
+        "adventure": 32,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+female_general+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 81,
+        "train": 99,
+        "study": 74,
+        "social": 71,
+        "play": 54,
+        "family": 60,
+        "adventure": 94,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 71,
+        "train": 84,
+        "study": 67,
+        "social": 100,
+        "play": 74,
+        "family": 55,
+        "adventure": 96,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 73,
+        "train": 91,
+        "study": 72,
+        "social": 91,
+        "play": 77,
+        "family": 55,
+        "adventure": 99,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 48,
+        "train": 74,
+        "study": 67,
+        "social": 100,
+        "play": 94,
+        "family": 70,
+        "adventure": 89,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 33,
+        "train": 59,
+        "study": 67,
+        "social": 91,
+        "play": 74,
+        "family": 80,
+        "adventure": 64,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 98,
+        "train": 69,
+        "study": 100,
+        "social": 74,
+        "play": 59,
+        "family": 65,
+        "adventure": 79,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 88,
+        "train": 54,
+        "study": 99,
+        "social": 100,
+        "play": 79,
+        "family": 60,
+        "adventure": 81,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 90,
+        "train": 61,
+        "study": 100,
+        "social": 94,
+        "play": 82,
+        "family": 60,
+        "adventure": 84,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 65,
+        "train": 44,
+        "study": 99,
+        "social": 100,
+        "play": 99,
+        "family": 75,
+        "adventure": 74,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 50,
+        "train": 29,
+        "study": 99,
+        "social": 94,
+        "play": 79,
+        "family": 85,
+        "adventure": 49,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 65,
+        "study": 97,
+        "social": 76,
+        "play": 59,
+        "family": 70,
+        "adventure": 71,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_WITTY+official+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 100,
+        "train": 50,
+        "study": 90,
+        "social": 100,
+        "play": 79,
+        "family": 65,
+        "adventure": 73,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_WITTY+official+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 100,
+        "train": 57,
+        "study": 95,
+        "social": 96,
+        "play": 82,
+        "family": 65,
+        "adventure": 76,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_WITTY+official+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 77,
+        "train": 40,
+        "study": 90,
+        "social": 100,
+        "play": 99,
+        "family": 80,
+        "adventure": 66,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_WITTY+official+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 62,
+        "train": 25,
+        "study": 90,
+        "social": 96,
+        "play": 79,
+        "family": 90,
+        "adventure": 41,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_WITTY+official+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 91,
+        "train": 92,
+        "study": 92,
+        "social": 76,
+        "play": 66,
+        "family": 72,
+        "adventure": 87,
+        "rest": 43
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 81,
+        "train": 77,
+        "study": 85,
+        "social": 100,
+        "play": 86,
+        "family": 67,
+        "adventure": 89,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 83,
+        "train": 84,
+        "study": 90,
+        "social": 96,
+        "play": 89,
+        "family": 67,
+        "adventure": 92,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 58,
+        "train": 67,
+        "study": 85,
+        "social": 100,
+        "play": 100,
+        "family": 82,
+        "adventure": 82,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 43,
+        "train": 52,
+        "study": 85,
+        "social": 96,
+        "play": 86,
+        "family": 92,
+        "adventure": 57,
+        "rest": 98
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 78,
+        "train": 100,
+        "study": 69,
+        "social": 61,
+        "play": 50,
+        "family": 63,
+        "adventure": 84,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 68,
+        "train": 100,
+        "study": 62,
+        "social": 91,
+        "play": 70,
+        "family": 58,
+        "adventure": 86,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 70,
+        "train": 100,
+        "study": 67,
+        "social": 81,
+        "play": 73,
+        "family": 58,
+        "adventure": 89,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 45,
+        "train": 99,
+        "study": 62,
+        "social": 100,
+        "play": 90,
+        "family": 73,
+        "adventure": 79,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 30,
+        "train": 84,
+        "study": 62,
+        "social": 81,
+        "play": 70,
+        "family": 83,
+        "adventure": 54,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 95,
+        "train": 94,
+        "study": 100,
+        "social": 64,
+        "play": 55,
+        "family": 68,
+        "adventure": 69,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 85,
+        "train": 79,
+        "study": 94,
+        "social": 94,
+        "play": 75,
+        "family": 63,
+        "adventure": 71,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 87,
+        "train": 86,
+        "study": 99,
+        "social": 84,
+        "play": 78,
+        "family": 63,
+        "adventure": 74,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 62,
+        "train": 69,
+        "study": 94,
+        "social": 100,
+        "play": 95,
+        "family": 78,
+        "adventure": 64,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 47,
+        "train": 54,
+        "study": 94,
+        "social": 84,
+        "play": 75,
+        "family": 88,
+        "adventure": 39,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 90,
+        "study": 92,
+        "social": 66,
+        "play": 55,
+        "family": 73,
+        "adventure": 61,
+        "rest": 40
+      },
+      "reasonTag": "BASE+P_PROUD+official+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 97,
+        "train": 75,
+        "study": 85,
+        "social": 96,
+        "play": 75,
+        "family": 68,
+        "adventure": 63,
+        "rest": 60
+      },
+      "reasonTag": "BASE+P_PROUD+official+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 99,
+        "train": 82,
+        "study": 90,
+        "social": 86,
+        "play": 78,
+        "family": 68,
+        "adventure": 66,
+        "rest": 55
+      },
+      "reasonTag": "BASE+P_PROUD+official+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 74,
+        "train": 65,
+        "study": 85,
+        "social": 100,
+        "play": 95,
+        "family": 83,
+        "adventure": 56,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_PROUD+official+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 59,
+        "train": 50,
+        "study": 85,
+        "social": 86,
+        "play": 75,
+        "family": 93,
+        "adventure": 31,
+        "rest": 95
+      },
+      "reasonTag": "BASE+P_PROUD+official+night+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 88,
+        "train": 100,
+        "study": 87,
+        "social": 66,
+        "play": 62,
+        "family": 75,
+        "adventure": 77,
+        "rest": 43
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+morning+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 78,
+        "train": 100,
+        "study": 80,
+        "social": 96,
+        "play": 82,
+        "family": 70,
+        "adventure": 79,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+noon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 80,
+        "train": 100,
+        "study": 85,
+        "social": 86,
+        "play": 85,
+        "family": 70,
+        "adventure": 82,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+afternoon+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 55,
+        "train": 92,
+        "study": 80,
+        "social": 100,
+        "play": 100,
+        "family": 85,
+        "adventure": 72,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+evening+autumn"
+    },
+    {
+      "season": "autumn",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 40,
+        "train": 77,
+        "study": 80,
+        "social": 86,
+        "play": 82,
+        "family": 95,
+        "adventure": 47,
+        "rest": 98
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+night+autumn"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 63,
+        "train": 100,
+        "study": 46,
+        "social": 61,
+        "play": 32,
+        "family": 65,
+        "adventure": 79,
+        "rest": 48
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 53,
+        "train": 100,
+        "study": 39,
+        "social": 91,
+        "play": 52,
+        "family": 60,
+        "adventure": 81,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 55,
+        "train": 100,
+        "study": 44,
+        "social": 81,
+        "play": 55,
+        "family": 60,
+        "adventure": 84,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 30,
+        "train": 90,
+        "study": 39,
+        "social": 100,
+        "play": 72,
+        "family": 75,
+        "adventure": 74,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 15,
+        "train": 75,
+        "study": 39,
+        "social": 81,
+        "play": 52,
+        "family": 85,
+        "adventure": 49,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+warrior+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 80,
+        "train": 85,
+        "study": 78,
+        "social": 64,
+        "play": 37,
+        "family": 70,
+        "adventure": 64,
+        "rest": 48
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 70,
+        "train": 70,
+        "study": 71,
+        "social": 94,
+        "play": 57,
+        "family": 65,
+        "adventure": 66,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 72,
+        "train": 77,
+        "study": 76,
+        "social": 84,
+        "play": 60,
+        "family": 65,
+        "adventure": 69,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 47,
+        "train": 60,
+        "study": 71,
+        "social": 100,
+        "play": 77,
+        "family": 80,
+        "adventure": 59,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 32,
+        "train": 45,
+        "study": 71,
+        "social": 84,
+        "play": 57,
+        "family": 90,
+        "adventure": 34,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+strategist+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 92,
+        "train": 81,
+        "study": 69,
+        "social": 66,
+        "play": 37,
+        "family": 75,
+        "adventure": 56,
+        "rest": 48
+      },
+      "reasonTag": "BASE+P_BOLD+official+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 82,
+        "train": 66,
+        "study": 62,
+        "social": 96,
+        "play": 57,
+        "family": 70,
+        "adventure": 58,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_BOLD+official+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 84,
+        "train": 73,
+        "study": 67,
+        "social": 86,
+        "play": 60,
+        "family": 70,
+        "adventure": 61,
+        "rest": 63
+      },
+      "reasonTag": "BASE+P_BOLD+official+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 59,
+        "train": 56,
+        "study": 62,
+        "social": 100,
+        "play": 77,
+        "family": 85,
+        "adventure": 51,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_BOLD+official+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 44,
+        "train": 41,
+        "study": 62,
+        "social": 86,
+        "play": 57,
+        "family": 95,
+        "adventure": 26,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+official+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 73,
+        "train": 100,
+        "study": 64,
+        "social": 66,
+        "play": 44,
+        "family": 77,
+        "adventure": 72,
+        "rest": 51
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 63,
+        "train": 93,
+        "study": 57,
+        "social": 96,
+        "play": 64,
+        "family": 72,
+        "adventure": 74,
+        "rest": 71
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 65,
+        "train": 100,
+        "study": 62,
+        "social": 86,
+        "play": 67,
+        "family": 72,
+        "adventure": 77,
+        "rest": 66
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 40,
+        "train": 83,
+        "study": 57,
+        "social": 100,
+        "play": 84,
+        "family": 87,
+        "adventure": 67,
+        "rest": 76
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 25,
+        "train": 68,
+        "study": 57,
+        "social": 86,
+        "play": 64,
+        "family": 97,
+        "adventure": 42,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_BOLD+female_general+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 75,
+        "train": 87,
+        "study": 89,
+        "social": 38,
+        "play": 22,
+        "family": 80,
+        "adventure": 47,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_CALM+warrior+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 65,
+        "train": 72,
+        "study": 82,
+        "social": 68,
+        "play": 42,
+        "family": 75,
+        "adventure": 49,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_CALM+warrior+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 67,
+        "train": 79,
+        "study": 87,
+        "social": 58,
+        "play": 45,
+        "family": 75,
+        "adventure": 52,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_CALM+warrior+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 42,
+        "train": 62,
+        "study": 82,
+        "social": 78,
+        "play": 62,
+        "family": 90,
+        "adventure": 42,
+        "rest": 90
+      },
+      "reasonTag": "BASE+P_CALM+warrior+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 27,
+        "train": 47,
+        "study": 82,
+        "social": 58,
+        "play": 42,
+        "family": 100,
+        "adventure": 17,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+warrior+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 92,
+        "train": 57,
+        "study": 100,
+        "social": 41,
+        "play": 27,
+        "family": 85,
+        "adventure": 32,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_CALM+strategist+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 82,
+        "train": 42,
+        "study": 100,
+        "social": 71,
+        "play": 47,
+        "family": 80,
+        "adventure": 34,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_CALM+strategist+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 84,
+        "train": 49,
+        "study": 100,
+        "social": 61,
+        "play": 50,
+        "family": 80,
+        "adventure": 37,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_CALM+strategist+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 59,
+        "train": 32,
+        "study": 100,
+        "social": 81,
+        "play": 67,
+        "family": 95,
+        "adventure": 27,
+        "rest": 90
+      },
+      "reasonTag": "BASE+P_CALM+strategist+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 44,
+        "train": 17,
+        "study": 100,
+        "social": 61,
+        "play": 47,
+        "family": 100,
+        "adventure": 2,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+strategist+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 53,
+        "study": 100,
+        "social": 43,
+        "play": 27,
+        "family": 90,
+        "adventure": 24,
+        "rest": 65
+      },
+      "reasonTag": "BASE+P_CALM+official+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 94,
+        "train": 38,
+        "study": 100,
+        "social": 73,
+        "play": 47,
+        "family": 85,
+        "adventure": 26,
+        "rest": 85
+      },
+      "reasonTag": "BASE+P_CALM+official+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 96,
+        "train": 45,
+        "study": 100,
+        "social": 63,
+        "play": 50,
+        "family": 85,
+        "adventure": 29,
+        "rest": 80
+      },
+      "reasonTag": "BASE+P_CALM+official+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 71,
+        "train": 28,
+        "study": 100,
+        "social": 83,
+        "play": 67,
+        "family": 100,
+        "adventure": 19,
+        "rest": 90
+      },
+      "reasonTag": "BASE+P_CALM+official+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 56,
+        "train": 13,
+        "study": 100,
+        "social": 63,
+        "play": 47,
+        "family": 100,
+        "adventure": 0,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+official+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 85,
+        "train": 80,
+        "study": 100,
+        "social": 43,
+        "play": 34,
+        "family": 92,
+        "adventure": 40,
+        "rest": 68
+      },
+      "reasonTag": "BASE+P_CALM+female_general+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 75,
+        "train": 65,
+        "study": 100,
+        "social": 73,
+        "play": 54,
+        "family": 87,
+        "adventure": 42,
+        "rest": 88
+      },
+      "reasonTag": "BASE+P_CALM+female_general+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 77,
+        "train": 72,
+        "study": 100,
+        "social": 63,
+        "play": 57,
+        "family": 87,
+        "adventure": 45,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_CALM+female_general+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 52,
+        "train": 55,
+        "study": 100,
+        "social": 83,
+        "play": 74,
+        "family": 100,
+        "adventure": 35,
+        "rest": 93
+      },
+      "reasonTag": "BASE+P_CALM+female_general+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 37,
+        "train": 40,
+        "study": 100,
+        "social": 63,
+        "play": 54,
+        "family": 100,
+        "adventure": 10,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_CALM+female_general+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 71,
+        "train": 82,
+        "study": 76,
+        "social": 68,
+        "play": 44,
+        "family": 70,
+        "adventure": 72,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 61,
+        "train": 67,
+        "study": 69,
+        "social": 98,
+        "play": 64,
+        "family": 65,
+        "adventure": 74,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 63,
+        "train": 74,
+        "study": 74,
+        "social": 88,
+        "play": 67,
+        "family": 65,
+        "adventure": 77,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 38,
+        "train": 57,
+        "study": 69,
+        "social": 100,
+        "play": 84,
+        "family": 80,
+        "adventure": 67,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 23,
+        "train": 42,
+        "study": 69,
+        "social": 88,
+        "play": 64,
+        "family": 90,
+        "adventure": 42,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+warrior+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 88,
+        "train": 52,
+        "study": 100,
+        "social": 71,
+        "play": 49,
+        "family": 75,
+        "adventure": 57,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 78,
+        "train": 37,
+        "study": 100,
+        "social": 100,
+        "play": 69,
+        "family": 70,
+        "adventure": 59,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 80,
+        "train": 44,
+        "study": 100,
+        "social": 91,
+        "play": 72,
+        "family": 70,
+        "adventure": 62,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 55,
+        "train": 27,
+        "study": 100,
+        "social": 100,
+        "play": 89,
+        "family": 85,
+        "adventure": 52,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 40,
+        "train": 12,
+        "study": 100,
+        "social": 91,
+        "play": 69,
+        "family": 95,
+        "adventure": 27,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+strategist+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 100,
+        "train": 48,
+        "study": 99,
+        "social": 73,
+        "play": 49,
+        "family": 80,
+        "adventure": 49,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_WITTY+official+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 90,
+        "train": 33,
+        "study": 92,
+        "social": 100,
+        "play": 69,
+        "family": 75,
+        "adventure": 51,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_WITTY+official+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 92,
+        "train": 40,
+        "study": 97,
+        "social": 93,
+        "play": 72,
+        "family": 75,
+        "adventure": 54,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_WITTY+official+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 67,
+        "train": 23,
+        "study": 92,
+        "social": 100,
+        "play": 89,
+        "family": 90,
+        "adventure": 44,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_WITTY+official+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 52,
+        "train": 8,
+        "study": 92,
+        "social": 93,
+        "play": 69,
+        "family": 100,
+        "adventure": 19,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+official+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 81,
+        "train": 75,
+        "study": 94,
+        "social": 73,
+        "play": 56,
+        "family": 82,
+        "adventure": 65,
+        "rest": 61
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 71,
+        "train": 60,
+        "study": 87,
+        "social": 100,
+        "play": 76,
+        "family": 77,
+        "adventure": 67,
+        "rest": 81
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 73,
+        "train": 67,
+        "study": 92,
+        "social": 93,
+        "play": 79,
+        "family": 77,
+        "adventure": 70,
+        "rest": 76
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 48,
+        "train": 50,
+        "study": 87,
+        "social": 100,
+        "play": 96,
+        "family": 92,
+        "adventure": 60,
+        "rest": 86
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 33,
+        "train": 35,
+        "study": 87,
+        "social": 93,
+        "play": 76,
+        "family": 100,
+        "adventure": 35,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_WITTY+female_general+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "morning",
+      "scores": {
+        "work": 68,
+        "train": 100,
+        "study": 71,
+        "social": 58,
+        "play": 40,
+        "family": 73,
+        "adventure": 62,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "noon",
+      "scores": {
+        "work": 58,
+        "train": 92,
+        "study": 64,
+        "social": 88,
+        "play": 60,
+        "family": 68,
+        "adventure": 64,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "scores": {
+        "work": 60,
+        "train": 99,
+        "study": 69,
+        "social": 78,
+        "play": 63,
+        "family": 68,
+        "adventure": 67,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "evening",
+      "scores": {
+        "work": 35,
+        "train": 82,
+        "study": 64,
+        "social": 98,
+        "play": 80,
+        "family": 83,
+        "adventure": 57,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "night",
+      "scores": {
+        "work": 20,
+        "train": 67,
+        "study": 64,
+        "social": 78,
+        "play": 60,
+        "family": 93,
+        "adventure": 32,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+warrior+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "morning",
+      "scores": {
+        "work": 85,
+        "train": 77,
+        "study": 100,
+        "social": 61,
+        "play": 45,
+        "family": 78,
+        "adventure": 47,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "noon",
+      "scores": {
+        "work": 75,
+        "train": 62,
+        "study": 96,
+        "social": 91,
+        "play": 65,
+        "family": 73,
+        "adventure": 49,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "scores": {
+        "work": 77,
+        "train": 69,
+        "study": 100,
+        "social": 81,
+        "play": 68,
+        "family": 73,
+        "adventure": 52,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "evening",
+      "scores": {
+        "work": 52,
+        "train": 52,
+        "study": 96,
+        "social": 100,
+        "play": 85,
+        "family": 88,
+        "adventure": 42,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "night",
+      "scores": {
+        "work": 37,
+        "train": 37,
+        "study": 96,
+        "social": 81,
+        "play": 65,
+        "family": 98,
+        "adventure": 17,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+strategist+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "morning",
+      "scores": {
+        "work": 97,
+        "train": 73,
+        "study": 94,
+        "social": 63,
+        "play": 45,
+        "family": 83,
+        "adventure": 39,
+        "rest": 58
+      },
+      "reasonTag": "BASE+P_PROUD+official+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "noon",
+      "scores": {
+        "work": 87,
+        "train": 58,
+        "study": 87,
+        "social": 93,
+        "play": 65,
+        "family": 78,
+        "adventure": 41,
+        "rest": 78
+      },
+      "reasonTag": "BASE+P_PROUD+official+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "afternoon",
+      "scores": {
+        "work": 89,
+        "train": 65,
+        "study": 92,
+        "social": 83,
+        "play": 68,
+        "family": 78,
+        "adventure": 44,
+        "rest": 73
+      },
+      "reasonTag": "BASE+P_PROUD+official+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "evening",
+      "scores": {
+        "work": 64,
+        "train": 48,
+        "study": 87,
+        "social": 100,
+        "play": 85,
+        "family": 93,
+        "adventure": 34,
+        "rest": 83
+      },
+      "reasonTag": "BASE+P_PROUD+official+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "night",
+      "scores": {
+        "work": 49,
+        "train": 33,
+        "study": 87,
+        "social": 83,
+        "play": 65,
+        "family": 100,
+        "adventure": 9,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+official+night+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "morning",
+      "scores": {
+        "work": 78,
+        "train": 100,
+        "study": 89,
+        "social": 63,
+        "play": 52,
+        "family": 85,
+        "adventure": 55,
+        "rest": 61
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+morning+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "noon",
+      "scores": {
+        "work": 68,
+        "train": 85,
+        "study": 82,
+        "social": 93,
+        "play": 72,
+        "family": 80,
+        "adventure": 57,
+        "rest": 81
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+noon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "scores": {
+        "work": 70,
+        "train": 92,
+        "study": 87,
+        "social": 83,
+        "play": 75,
+        "family": 80,
+        "adventure": 60,
+        "rest": 76
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+afternoon+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "evening",
+      "scores": {
+        "work": 45,
+        "train": 75,
+        "study": 82,
+        "social": 100,
+        "play": 92,
+        "family": 95,
+        "adventure": 50,
+        "rest": 86
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+evening+winter"
+    },
+    {
+      "season": "winter",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "night",
+      "scores": {
+        "work": 30,
+        "train": 60,
+        "study": 82,
+        "social": 83,
+        "play": 72,
+        "family": 100,
+        "adventure": 25,
+        "rest": 100
+      },
+      "reasonTag": "BASE+P_PROUD+female_general+night+winter"
+    }
+  ]
+}

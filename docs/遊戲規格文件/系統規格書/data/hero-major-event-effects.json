@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-23",
+  "counts": {
+    "events": 14
+  },
+  "events": [
+    {
+      "id": "ME_BATTLE_DEATH_KIN",
+      "name": "親人戰死",
+      "fadeSeasons": -1,
+      "deltas": {
+        "train": 30,
+        "rest": -10,
+        "play": -25,
+        "social": -15
+      },
+      "note": "父母/子女/配偶/結義被殺深仇不淡(-1)"
+    },
+    {
+      "id": "ME_BATTLE_WIN_BIG",
+      "name": "生死之戰大勝",
+      "fadeSeasons": 2,
+      "deltas": {
+        "social": 20,
+        "play": 15,
+        "train": 10
+      },
+      "note": "慶功振奮，2季淡去"
+    },
+    {
+      "id": "ME_BATTLE_LOSE",
+      "name": "戰敗失利",
+      "fadeSeasons": 2,
+      "deltas": {
+        "rest": 22,
+        "social": 15,
+        "train": 12,
+        "play": -15
+      },
+      "note": "悶酒或苦練休養，2季淡去"
+    },
+    {
+      "id": "ME_CAPTURED",
+      "name": "曾被俘虜",
+      "fadeSeasons": 3,
+      "deltas": {
+        "rest": 15,
+        "train": 20,
+        "adventure": -15,
+        "social": -10
+      },
+      "note": "戒心升高，3季淡去"
+    },
+    {
+      "id": "ME_SWORN_OATH",
+      "name": "結義",
+      "fadeSeasons": 4,
+      "deltas": {
+        "social": 20,
+        "adventure": 15,
+        "family": 10
+      },
+      "note": "重義結伴，4季淡去"
+    },
+    {
+      "id": "ME_MARRIAGE",
+      "name": "結親",
+      "fadeSeasons": -1,
+      "deltas": {
+        "family": 35,
+        "rest": 10,
+        "adventure": -10,
+        "play": 5
+      },
+      "note": "開啟夜宿主公家，長期有效"
+    },
+    {
+      "id": "ME_CHILD_BORN",
+      "name": "生子",
+      "fadeSeasons": 8,
+      "deltas": {
+        "family": 30,
+        "work": 15,
+        "adventure": -15
+      },
+      "note": "顧家傾向大增，2年淡去"
+    },
+    {
+      "id": "ME_BETRAYAL",
+      "name": "遭人背叛",
+      "fadeSeasons": 6,
+      "deltas": {
+        "social": -25,
+        "rest": 10,
+        "study": 15,
+        "train": 15
+      },
+      "note": "疑心加重，6季淡去"
+    },
+    {
+      "id": "ME_FIRST_MERIT",
+      "name": "第一次立大功",
+      "fadeSeasons": 3,
+      "deltas": {
+        "train": 18,
+        "work": 15,
+        "social": 12
+      },
+      "note": "自信提升，3季淡去"
+    },
+    {
+      "id": "ME_PROMOTE_HIGH",
+      "name": "升到高官",
+      "fadeSeasons": 4,
+      "deltas": {
+        "work": 20,
+        "social": 18,
+        "play": -10
+      },
+      "note": "政務繁忙重體面，4季淡去"
+    },
+    {
+      "id": "ME_HEAVY_PUNISH",
+      "name": "被主公重罰",
+      "fadeSeasons": 2,
+      "deltas": {
+        "social": -15,
+        "work": -10,
+        "rest": 18,
+        "train": 10
+      },
+      "note": "低迷自省，2季淡去"
+    },
+    {
+      "id": "ME_HEAVY_REWARD",
+      "name": "被主公重賞",
+      "fadeSeasons": 2,
+      "deltas": {
+        "work": 18,
+        "social": 15,
+        "play": 12
+      },
+      "note": "士氣大振，2季淡去"
+    },
+    {
+      "id": "ME_REL_MILESTONE",
+      "name": "關係跨過大門檻",
+      "fadeSeasons": 3,
+      "deltas": {
+        "social": 18,
+        "family": 8,
+        "play": 10
+      },
+      "note": "社交意願提升，3季淡去"
+    },
+    {
+      "id": "ME_KIN_NATURAL_PASS",
+      "name": "親人過世（非被殺）",
+      "fadeSeasons": 4,
+      "deltas": {
+        "rest": 20,
+        "family": 15,
+        "play": -20,
+        "social": -10
+      },
+      "note": "哀傷沉澱，1年淡去"
+    }
+  ],
+  "sim100Days": {
+    "days": 100,
+    "invitesSent": 100,
+    "invitesAccepted": 84,
+    "acceptRatePct": 84,
+    "finalTendencyDrift": 50,
+    "enemyAvoids": 21,
+    "enemyQuarrels": 5
+  }
+}
