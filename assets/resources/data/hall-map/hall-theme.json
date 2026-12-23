@@ -8,6 +8,10 @@
     "artFit": { "aspect": 0.5625, "zoom": 1, "crowdDropRatio": 0.05 },
     "landscapeFit": { "aspect": 1.2972972972972974, "zoom": 1.15, "crowdDropRatio": 0.1 }
   },
+  "landscape": {
+    "$note": "橫屏背景（新欄位）：fit.zoom 為蓋滿畫面的 cover 倍率再乘的放大（1 等同原本）；fit.crowdDropRatio 人群往下移「畫面高×比例」（0 不位移）。預設保守，待重打包後量測再調。",
+    "fit": { "zoom": 1, "crowdDropRatio": 0 }
+  },
   "night": { "startHour": 18, "endHour": 6 },
   "nightTint": { "color": "#0A1028", "alpha": 0.55, "glowColor": "#FFAA50", "glowAlpha": 0.18 },
   "sunraySeasons": ["summer"],

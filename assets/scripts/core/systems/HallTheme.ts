@@ -47,8 +47,20 @@ export interface HallPortraitTheme {
     art: Record<string, string>;
 }
 
+/** 橫屏背景的對齊：zoom 為底圖放大倍率（乘在蓋滿畫面的 cover 倍率上）；crowdDropRatio 為人群往下移「畫面高×比例」 */
+export interface HallLandscapeFit {
+    zoom: number;
+    crowdDropRatio: number;
+}
+
+/** 橫屏大廳背景（資料檔 landscape 區塊）；未填時橫屏沿用原本 cover、人群不位移 */
+export interface HallLandscapeTheme {
+    fit: HallLandscapeFit;
+}
+
 export interface HallThemeConfig {
     portrait?: HallPortraitTheme;
+    landscape?: HallLandscapeTheme;
     seasonKeys: Record<string, HallSeason>;
     backgroundPath: string;
     night: { startHour: number; endHour: number };
@@ -75,6 +87,8 @@ export interface HallThemeInput {
 export interface HallTheme {
     /** 直屏背景擺法；橫屏為 null */
     portraitFit: HallPortraitFit | null;
+    /** 橫屏背景擺法；直屏為 null，資料檔沒填 landscape 時也為 null */
+    landscapeFit: HallLandscapeFit | null;
     season: HallSeason;
     daypart: HallDaypart;
     backgroundPath: string;
@@ -117,10 +131,12 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
     const usesArt = !!input.portrait && !!(input.itemBackgroundPath || festival?.portraitBackgroundPath
         || (!festival?.backgroundPath && config.portrait?.art[season]));
     const portraitFit = input.portrait && config.portrait ? { ...(usesArt ? config.portrait.artFit : config.portrait.landscapeFit) } : null;
+    const landscapeFit = !input.portrait && config.landscape ? { ...config.landscape.fit } : null;
     return {
         season,
         daypart,
         portraitFit,
+        landscapeFit,
         backgroundPath: backgroundTemplate.replace('{season}', season),
         nightTint: daypart === 'night' ? { ...config.nightTint } : null,
         // 光束是日光：夜間不開

@@ -17,9 +17,9 @@ import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
-import { hallBgCoverScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
+import { hallBgCoverScale, hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
+import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageCast } from '../../core/systems/HallStageDirector';
 import { LOBBY_HALL_WALL_PIN_TEXT, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
@@ -260,6 +260,17 @@ export class LobbyHallScreenBinder {
             bg.getComponent(UITransform)?.setContentSize(rect.width, rect.height);
             bg.setScale(1, 1, 1);
             bg.setPosition(0, rect.y, 0);
+        }
+        this._crowd?.node.setPosition(0, -size.height * fit.crowdDropRatio, 0);
+    }
+
+    /** 橫屏：底圖在 cover 倍率上再乘資料檔 zoom（只改 scale，位置沿用版面）；人群跟著下移 */
+    private _fitLandscape(fit: HallLandscapeFit): void {
+        const size = view.getVisibleSize();
+        const bg = findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
+        if (bg) {
+            const scale = hallBgLandscapeScale(size.width, size.height, fit.zoom);
+            bg.setScale(scale, scale, 1);
         }
         this._crowd?.node.setPosition(0, -size.height * fit.crowdDropRatio, 0);
     }
@@ -530,6 +541,7 @@ export class LobbyHallScreenBinder {
         const theme = resolveHallTheme({ seasonIndex, hour, festivalId, portrait: peekOrientation() === 'portrait' }, config);
         this._applier.apply(theme);
         if (theme.portraitFit) this._fitPortrait(theme.portraitFit);
+        else if (theme.landscapeFit) this._fitLandscape(theme.landscapeFit);
         if (this._fx && theme.fxSeason !== this._fxSeason) {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);
