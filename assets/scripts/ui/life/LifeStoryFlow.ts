@@ -98,6 +98,7 @@ export interface StoryContextInput {
     atSec: number;
     pairBlocked(a: string, b: string, atSec: number): boolean;
     actorBlocked(id: string, atSec: number): boolean;
+    quarrelResting?(a: string, b: string): boolean;
 }
 
 export function buildStoryContext(i: StoryContextInput): StoryContext {
@@ -110,6 +111,7 @@ export function buildStoryContext(i: StoryContextInput): StoryContext {
         atSec: i.atSec,
         pairBlocked: (a, b) => i.pairBlocked(a, b, i.atSec),
         actorBlocked: (id) => i.actorBlocked(id, i.atSec),
+        quarrelResting: i.quarrelResting,
     };
 }
 

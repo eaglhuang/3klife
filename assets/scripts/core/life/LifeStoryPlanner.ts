@@ -37,6 +37,8 @@ export interface StoryContext {
     atSec: number;
     pairBlocked(a: string, b: string): boolean;
     actorBlocked(id: string): boolean;
+    /** 吵完還在休息的一對：一般吵架不再挑這一對（可省略＝不限制） */
+    quarrelResting?(a: string, b: string): boolean;
 }
 
 export interface StoryPlan {
@@ -434,6 +436,7 @@ function pickOtherFor(rule: LifeStoryRule, actor: StoryActor, ctx: StoryContext,
     for (let i = 0; i < ctx.actors.length; i++) {
         const b = ctx.actors[i];
         if (b.id === actor.id || b.busy || ctx.actorBlocked(b.id) || ctx.pairBlocked(actor.id, b.id)) continue;
+        if (rule.kind === 'quarrel' && ctx.quarrelResting && ctx.quarrelResting(actor.id, b.id)) continue;
         if (!relMatch(rule.targetRel, relOf(ctx, actor.id, b.id))) continue;
         if (rule.targetShort && !b.short && b.personality !== 'Playful') continue;
         pool.push(b);
