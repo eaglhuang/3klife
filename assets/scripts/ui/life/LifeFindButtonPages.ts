@@ -28,6 +28,7 @@ export const FIND_BUTTON_SHOW_PAGES: readonly string[] = [
     'LifeStable',
     'FigureStory',
     'MindMailboxPanel',
+    'LifeLettersPage',
 ];
 
 export interface FindButtonVisibilityInput {

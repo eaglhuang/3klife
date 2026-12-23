@@ -400,6 +400,20 @@ export class LifeStoryHost {
         this.savedSlot = slot;
     }
 
+    /** 本次遊玩事件簿裡某些人的個人事件（讀信畫面用；id 換成正式 id） */
+    public soloEvents(): LifeHappening[] {
+        const map = this.idMap();
+        const ids = Object.keys(map).map((k) => map[k]);
+        const out: LifeHappening[] = [];
+        ids.forEach((realId) => {
+            this.o.actors().filter((a) => a.realId === realId).forEach((a) => {
+                const found = this.log.recentOf(a.lifeId, 20).concat(a.lifeId === realId ? [] : this.log.recentOf(realId, 20));
+                found.forEach((e) => { if (e.targetId === null && !out.some((o) => o.id === e.id)) out.push({ ...e, actorId: realId }); });
+            });
+        });
+        return out.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+    }
+
     /** 已在別處結算好的事（例：打工工錢已入帳）：只記進事件簿與存檔，不再動好感、心情，也不再發錢 */
     public emitSettled(input: LifeHappeningInput): LifeHappening {
         const ev = this.log.emit(input);

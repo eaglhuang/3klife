@@ -92,6 +92,8 @@ import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWor
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
 import { LifeWorkActView } from './LifeWorkActView';
 import { workZhOf } from './LifeWorkZh';
+import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
+import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
 import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../LifeWorkButtonPlan';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
@@ -119,6 +121,8 @@ import type { LifeFindButtonHandle } from './LifeFindButton';
 import { layoutBottomRow, layoutFindButton, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
+import { LifeLettersPage } from './LifeLettersPage';
+import { buildThreads, LifeChatReadMemory, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
 import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
 import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
 import { dayItinerary } from '../../../core/life/LifeWhereabouts';
@@ -271,6 +275,9 @@ import streetPasserbyJson from '../../../../resources/data/street-passerby-backf
 const { ccclass } = _decorator;
 /** 信箱面板的節點名（與 FIND_BUTTON_SHOW_PAGES 一致） */
 const MIND_MAILBOX_PANEL = 'MindMailboxPanel';
+const LIFE_LETTERS_PAGE = 'LifeLettersPage';
+/** 讀信已讀只放記憶體（重開遊戲就重來） */
+const LETTER_READ = new LifeChatReadMemory();
 
 /** 本機偏好（首次提示的已看進度）；localStorage 不可用時回 null，提示照常顯示但不記錄 */
 export function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
@@ -606,6 +613,7 @@ export class LifeProtoScene extends Component {
     private findAvoidKey = '';
     /** 武將信箱（大街才有）：面板本體由本場景建，入口自己的信封鈕在下面（PROG-2-12771 接大街） */
     private mindPanel: MindRequestPanel | null = null;
+    private letters: LifeLettersPage | null = null;
     private mailBtn: Node | null = null;
     private mailIcon: Node | null = null;
     private mailIconGfx: Graphics | null = null;
@@ -1021,7 +1029,7 @@ export class LifeProtoScene extends Component {
 
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
-        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
             'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
         return !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
@@ -1196,7 +1204,7 @@ export class LifeProtoScene extends Component {
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
     private socialBlocked(allowTalk: boolean): boolean {
-        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
+        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
         const visit = this.opts.visit;
         return isSocialBlocked({
             overlayOpen: (!allowTalk && !!this.talk) || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
@@ -1503,13 +1511,60 @@ export class LifeProtoScene extends Component {
     }
 
     private mindPanelOpen(): boolean {
-        return !!this.mindPanel?.isOpen;
+        return !!this.mindPanel?.isOpen || !!this.letters;
+    }
+
+    private letterSource(): LifeChatSource {
+        return {
+            story: () => services().session.lifeStory,
+            live: () => this.story?.soloEvents() ?? [],
+            requests: () => services().session.mindMailbox(),
+        };
+    }
+
+    private letterLines(): LifeChatLines {
+        const zhOf = (key: string): string => {
+            if (key.indexOf('life.work.') === 0) { const z = workZhOf(key); return z === key ? '' : z; }
+            return LIFE_STORY_LINES_ZH[key] ?? LIFE_WHY_FALLBACK_ZH[key] ?? '';
+        };
+        return { has: (key) => !!zhOf(key), line: (key) => this.tr(key, zhOf(key)) };
+    }
+
+    private openLetters(): void {
+        if (this.letters) return;
+        this.pageClosers[LIFE_LETTERS_PAGE] = () => this.letters?.close();
+        this.letters = LifeLettersPage.open(this.node, this.w, this.h, {
+            t: this.t,
+            source: this.letterSource(),
+            lines: this.letterLines(),
+            memory: LETTER_READ,
+            nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(this.lifeIdOf(id)),
+            nowSeason: () => this.absSeason(),
+            markRequestRead: (id) => services().session.markMindRequestRead(id),
+            resolve: (id, accept) => services().session.resolveMindRequest(id, accept),
+            meet: (id) => { this.visitGeneral(id); },
+            openMailbox: () => this.openMindPanel(),
+            onClose: () => {
+                this.letters = null;
+                this.layoutSlotSkip();
+                this.refreshMailEntry();
+                this.refreshFindButton();
+            },
+        });
+        this.layoutSlotSkip();
+        this.refreshFindButton();
     }
 
     private onMailTap(): void {
         const panel = this.mindPanel;
         if (!panel) return;
         if (panel.isOpen) { this.closeMindPanel(); return; }
+        this.openLetters();
+    }
+
+    private openMindPanel(): void {
+        const panel = this.mindPanel;
+        if (!panel) return;
         // 登記成「帶我去會關掉」的頁面（closeFindStack 用完會清掉，所以每次開都登記）
         this.pageClosers[MIND_MAILBOX_PANEL] = () => this.closeMindPanel();
         panel.open();
@@ -1529,7 +1584,8 @@ export class LifeProtoScene extends Component {
     private refreshMailEntry(): void {
         const panel = this.mindPanel;
         if (!panel || !this.mailDot) return;
-        const unread = panel.mailState.unread > 0;
+        const unread = panel.mailState.unread > 0
+            || buildThreads(this.letterSource(), this.letterLines()).some((t) => LETTER_READ.unread(t) > 0);
         if (this.mailDot.active !== unread) this.mailDot.active = unread;
     }
 
@@ -4096,6 +4152,7 @@ export class LifeProtoScene extends Component {
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
             this.refreshVenueFigures();
             this.refreshAvatarColumn();
+            if (this.letters) { this.letters.close(); this.openLetters(); }
             this.panel.setSize(this.w, this.h);
             this.syncClockUi();
             this.slotSkip?.relayout();
@@ -4345,7 +4402,7 @@ export class LifeProtoScene extends Component {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
         step('findBtn.destroy', () => this.findBtn?.destroy());
-        step('mindPanel.clear', () => { this.mindPanel = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
+        step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
         step('workAct.cancel', () => this.cancelWork());
         step('workBtn.destroy', () => { if (this.workBtn && this.workBtn.isValid) this.workBtn.destroy(); this.workBtn = null; this.workLabel = null; });
         this.findBtn = null;

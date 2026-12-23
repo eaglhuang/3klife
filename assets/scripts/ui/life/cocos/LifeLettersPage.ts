@@ -1,0 +1,218 @@
+/**
+ * LifeLettersPage — 武將來信（LINE 式）：一排頭像（未讀紅點）＋該武將的對話泡泡（新的在下）。
+ * 資料與排版在 ../LifeChatModel，這裡只畫與接點擊。頭像框要換圖時改 avatar()。
+ */
+import { Color, Graphics, Node, resources, Texture2D } from 'cc';
+import {
+    buildThreads, chatWindowStart, layoutLifeChat, sortThreads, textLines,
+    type LifeChatBubble, type LifeChatLines, type LifeChatReadMemory, type LifeChatSource, type LifeChatThread,
+} from '../LifeChatModel';
+import type { Rect } from '../LifeFindButtonLayout';
+import { pickPortraitPath } from '../LifeActorHead';
+import { letterItem, type MailItem } from '../../coreux/MailboxModel';
+import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
+import { newUiNode, onTapButton, placeBox } from './LifeUiKit';
+import { LifePageBase, C_CARD, C_EDGE, C_PICK, C_PICK_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
+import { LIFE_LETTERS_ZH } from './LifeLettersZh';
+import type { Translate } from './LifePanelView';
+
+export interface LifeLettersHost {
+    t: Translate;
+    source: LifeChatSource;
+    lines: LifeChatLines;
+    memory: LifeChatReadMemory;
+    nameOf: (generalId: string) => string;
+    nowSeason: () => number;
+    markRequestRead: (id: string) => void;
+    resolve: (id: string, accept: boolean) => Promise<unknown>;
+    meet: (generalId: string) => void;
+    /** 原本的心事信箱；有心事時才出鈕 */
+    openMailbox: () => void;
+    onClose: () => void;
+}
+
+const C_DOT = new Color(235, 50, 40, 255);
+
+export class LifeLettersPage extends LifePageBase {
+    private picked = '';
+    private railPage = 0;
+    /** 目前畫面最下面那顆泡泡之後還有幾顆 */
+    private newer: number[] = [];
+    private busy = false;
+    private readonly mailT: MailboxT;
+
+    private constructor(parent: Node, w: number, h: number, private readonly host: LifeLettersHost) {
+        super(parent, 'LifeLettersPage', w, h, host.t);
+        this.mailT = mailboxText((key, ...args) => host.t(key, ...args));
+        this.render();
+    }
+
+    public static open(parent: Node, w: number, h: number, host: LifeLettersHost): LifeLettersPage {
+        return new LifeLettersPage(parent, w, h, host);
+    }
+
+    public close(): void {
+        this.destroyPage();
+        this.host.onClose();
+    }
+
+    private zh(key: string, ...args: string[]): string {
+        return this.tr(key, LIFE_LETTERS_ZH[key] ?? key, ...args);
+    }
+
+    private render(): void {
+        if (!this.root.isValid) return;
+        this.content?.destroy();
+        this.content = newUiNode('Content', this.root);
+        const lay = layoutLifeChat(this.w, this.h);
+        const threads = sortThreads(buildThreads(this.host.source, this.host.lines), this.host.memory);
+        this.text('Title', this.zh('life.letters.title'), lay.title.x, lay.title.y, lay.title.w, lay.title.h, lay.font * 1.4, C_TITLE, 'left');
+        this.button('LettersBack', this.zh('life.letters.back'), lay.back.x, lay.back.y, lay.back.w, lay.back.h, false, () => this.close());
+        const cur = threads.find((t) => t.generalId === this.picked) ?? threads[0];
+        if (!cur) {
+            const c = lay.chat;
+            this.text('Empty', this.zh('life.letters.empty'), c.x, c.y, c.w, c.h, lay.font, C_SUB);
+            return;
+        }
+        if (this.picked !== cur.generalId) {
+            this.picked = cur.generalId;
+            this.newer = [];
+        }
+        // 看到就算讀過（先標記，頭像列才不會還亮著）
+        this.host.memory.markRead(cur);
+        cur.bubbles.forEach((b) => {
+            if (b.request && b.request.status === 'PENDING' && !b.request.read) this.host.markRequestRead(b.request.id);
+        });
+        this.drawRail(lay.rail, lay.portrait, threads, lay.font);
+        this.drawChat(lay.chat, cur, lay.font);
+        this.drawActions(lay.actions, cur);
+    }
+
+    private drawRail(rail: Rect, portrait: boolean, threads: LifeChatThread[], font: number): void {
+        const cell = portrait ? rail.h * 0.82 : rail.w;
+        const cellH = portrait ? rail.h : rail.w * 1.1;
+        const len = portrait ? rail.w : rail.h;
+        const step = portrait ? cell : cellH;
+        const paged = threads.length * step > len;
+        const arrow = paged ? step * 0.5 : 0;
+        const per = Math.max(1, Math.floor((len - arrow * 2) / step));
+        const pages = Math.max(1, Math.ceil(threads.length / per));
+        this.railPage = Math.min(this.railPage, pages - 1);
+        threads.slice(this.railPage * per, this.railPage * per + per).forEach((th, i) => {
+            const x = portrait ? rail.x + arrow + i * cell : rail.x;
+            const y = portrait ? rail.y : rail.y + rail.h - arrow - (i + 1) * cellH;
+            const on = th.generalId === this.picked;
+            const size = Math.min(cell * 0.86, cellH - font * 1.4);
+            const ax = x + (cell - size) / 2;
+            const ay = y + cellH - size;
+            this.avatar(th.generalId, ax, ay, size, on);
+            this.text(`N_${i}`, this.host.nameOf(th.generalId), x, y, cell, cellH - size, font * 0.85, on ? C_TITLE : C_TEXT);
+            if (!on && this.host.memory.unread(th) > 0) this.dot(ax + size - font * 0.4, ay + size - font * 0.4, font * 0.45);
+            this.hit(`H_${i}`, x, y, cell, cellH, () => { this.picked = th.generalId; this.newer = []; this.render(); });
+        });
+        if (!paged) return;
+        const turn = (d: number): void => { this.railPage = (this.railPage + d + pages) % pages; this.render(); };
+        if (portrait) {
+            this.button('RailPrev', '‹', rail.x, rail.y, arrow, rail.h, false, () => turn(-1));
+            this.button('RailNext', '›', rail.x + rail.w - arrow, rail.y, arrow, rail.h, false, () => turn(1));
+        } else {
+            this.button('RailPrev', '▲', rail.x, rail.y + rail.h - arrow, rail.w, arrow, false, () => turn(-1));
+            this.button('RailNext', '▼', rail.x, rail.y, rail.w, arrow, false, () => turn(1));
+        }
+    }
+
+    private caption(b: LifeChatBubble, item: MailItem | null): string {
+        if (item) return item.kindLine;
+        const parts: string[] = [];
+        if (b.season !== null) {
+            const ago = this.host.nowSeason() - b.season;
+            parts.push(ago > 0 ? this.zh('life.letters.ago', String(ago)) : this.zh('life.letters.this_season'));
+        }
+        if (b.otherId) parts.push(this.zh('life.letters.with', this.host.nameOf(b.otherId)));
+        return parts.join('　');
+    }
+
+    private drawChat(area: Rect, th: LifeChatThread, font: number): void {
+        const pad = font * 0.7;
+        const gap = font * 0.6;
+        const moreH = font * 2.4;
+        const maxW = Math.min(area.w * 0.86, font * 24);
+        const lineH = font * 1.35;
+        const btnH = font * 2.8;
+        const items = th.bubbles.map((b) => (b.request ? letterItem(b.request, this.host.nameOf, this.mailT) : null));
+        const texts = th.bubbles.map((b, i) => items[i]?.body ?? b.text);
+        const heights = th.bubbles.map((_b, i) => lineH * (textLines(texts[i], maxW - pad * 2, font) + 1) + pad * 2 + gap
+            + (items[i] && items[i]!.buttons.length > 0 ? btnH + gap : 0));
+        const skipped = this.newer.reduce((s, n) => s + n, 0);
+        const end = Math.max(1, th.bubbles.length - skipped);
+        let room = area.h - (this.newer.length ? moreH : 0);
+        let start = chatWindowStart(heights, end, room);
+        if (start > 0) { room -= moreH; start = chatWindowStart(heights, end, room); }
+        let y = area.y + area.h;
+        if (start > 0) {
+            y -= moreH;
+            this.button('Older', this.zh('life.letters.older'), area.x, y, maxW * 0.5, moreH - gap, false, () => { this.newer.push(end - start); this.render(); });
+        }
+        for (let i = start; i < end; i++) {
+            const item = items[i];
+            const h = heights[i] - gap;
+            y -= h;
+            this.round(`Bubble_${i}`, area.x, y, maxW, h, C_PAPER);
+            this.text(`Cap_${i}`, this.caption(th.bubbles[i], item), area.x + pad, y + h - pad - lineH, maxW - pad * 2, lineH, font * 0.8, C_EDGE, 'left');
+            const buttons = item?.buttons ?? [];
+            const foot = buttons.length > 0 ? btnH + gap : 0;
+            this.text(`Say_${i}`, texts[i], area.x + pad, y + pad + foot, maxW - pad * 2, h - pad * 2 - lineH - foot, font, C_INK, 'left');
+            const bw = (maxW - pad * 3) / 2;
+            buttons.forEach((btn, k) => {
+                this.button(`Reply_${i}_${k}`, btn.label, area.x + pad + k * (bw + pad), y + pad, bw, btnH, btn.accept, () => this.reply(item!.id, btn.accept));
+            });
+            y -= gap;
+        }
+        if (this.newer.length) this.button('Newer', this.zh('life.letters.newer'), area.x, area.y, maxW * 0.5, moreH - gap, false, () => { this.newer.pop(); this.render(); });
+    }
+
+    private reply(id: string, accept: boolean): void {
+        if (this.busy) return;
+        this.busy = true;
+        const done = (): void => { this.busy = false; this.render(); };
+        this.host.resolve(id, accept).then(done, done);
+    }
+
+    private drawActions(a: Rect, th: LifeChatThread): void {
+        const gap = a.h * 0.25;
+        const all = this.host.source.requests().length > 0;
+        const bw = Math.min(all ? (a.w - gap) / 2 : a.w, a.h * 5);
+        this.button('Meet', this.zh('life.letters.meet'), a.x, a.y, bw, a.h, true, () => {
+            const id = th.generalId;
+            this.close();
+            this.host.meet(id);
+        });
+        if (all) this.button('AllMind', this.zh('life.letters.all'), a.x + bw + gap, a.y, bw, a.h, false, () => {
+            this.close();
+            this.host.openMailbox();
+        });
+    }
+
+    /** 頭像框接口：方形大頭照；沒圖用名字首字 */
+    private avatar(generalId: string, x: number, y: number, size: number, on: boolean): void {
+        this.box('Frame', x, y, size, size, on ? C_PICK : C_CARD, on ? C_PICK_EDGE : C_EDGE);
+        const path = pickPortraitPath(generalId, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        if (path) this.picture(path, x + size * 0.04, y + size * 0.04, size * 0.92);
+        else this.text('Initial', this.host.nameOf(generalId).slice(0, 1), x, y, size, size, size * 0.5, C_TITLE);
+    }
+
+    private dot(cx: number, cy: number, r: number): void {
+        const n = newUiNode('Dot', this.content);
+        placeBox(n, cx, cy, r, r);
+        const g = n.addComponent(Graphics);
+        g.fillColor = C_DOT;
+        g.circle(0, 0, r);
+        g.fill();
+    }
+
+    private hit(name: string, x: number, y: number, w: number, h: number, onTap: () => void): void {
+        const n = newUiNode(name, this.content);
+        placeBox(n, x, y, w, h);
+        onTapButton(n, onTap);
+    }
+}
