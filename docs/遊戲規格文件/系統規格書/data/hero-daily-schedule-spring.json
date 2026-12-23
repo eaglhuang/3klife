@@ -1,0 +1,1092 @@
+{
+  "schemaVersion": "1.0.0",
+  "phase": "spring_direction_preview",
+  "generatedAt": "2026-12-23",
+  "priorityRules": {
+    "questAndPatrolOverrideSchedule": true,
+    "returnHomeOnlyIfMarried": true,
+    "partTimeGoldBelongsToHero": true,
+    "smallEventCadenceSec": 30,
+    "majorEventCadenceSec": 300
+  },
+  "goldSpendByPersona": {
+    "P_BOLD": {
+      "tavern_food": 0.45,
+      "smithy_gear": 0.3,
+      "gift_friend": 0.15,
+      "save": 0.1
+    },
+    "P_CALM": {
+      "bookshop_scroll": 0.4,
+      "teahouse_tea": 0.25,
+      "save": 0.25,
+      "clinic_herb": 0.1
+    },
+    "P_WITTY": {
+      "tavern_social": 0.35,
+      "grocery_novelty": 0.25,
+      "teahouse_info": 0.25,
+      "save": 0.15
+    },
+    "P_PROUD": {
+      "tailor_attire": 0.4,
+      "smithy_polish": 0.3,
+      "tavern_treat": 0.2,
+      "save": 0.1
+    }
+  },
+  "suggestedNewLocations": [
+    {
+      "id": "home_lord_mansion",
+      "note": "已結親武將夜宿「主公家」，待生活圈補入正式 sceneId"
+    }
+  ],
+  "counts": {
+    "baseSlots": 80,
+    "namedOverrides": 20
+  },
+  "springSchedules": [
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "morning",
+      "locationId": "mil_barracks",
+      "stayMinutes": 90,
+      "activityTag": "drill_weapon",
+      "companionRule": "colleague_warrior",
+      "reason": "晨間操練體能最佳，留90分鐘對應1個時段主活動"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "noon",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 60,
+      "activityTag": "eat_meat_drink",
+      "companionRule": "friend_or_solo",
+      "reason": "正午飽食需求上升，酒館用餐60分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "locationId": "mil_arena",
+      "stayMinutes": 75,
+      "activityTag": "spar_duel",
+      "companionRule": "rival_or_warrior",
+      "reason": "午後比武最易觸發切磋小事（30秒節奏）"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "evening",
+      "locationId": "mkt_smithy",
+      "stayMinutes": 60,
+      "activityTag": "parttime_or_buy",
+      "companionRule": "solo_or_smith",
+      "reason": "傍晚工坊接活或修甲60分鐘，工錢歸己"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "warrior",
+      "period": "night",
+      "locationId": "mil_barracks",
+      "stayMinutes": 120,
+      "activityTag": "rest_barracks",
+      "companionRule": "solo",
+      "reason": "未結親不回主公家，回兵營休歇"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "morning",
+      "locationId": "gov_strategy",
+      "stayMinutes": 75,
+      "activityTag": "plan_march",
+      "companionRule": "colleague_official",
+      "reason": "晨間議策效率最高"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "noon",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 60,
+      "activityTag": "eat_hear_rumor",
+      "companionRule": "friend_or_solo",
+      "reason": "酒館兼聽市井消息"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "locationId": "mil_range",
+      "stayMinutes": 60,
+      "activityTag": "observe_drill",
+      "companionRule": "warrior",
+      "reason": "實地檢視弓陣配合"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "evening",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 75,
+      "activityTag": "debate_tactics",
+      "companionRule": "friend_strategist",
+      "reason": "傍晚茶肆議論春季防務"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "strategist",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親留宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "morning",
+      "locationId": "gov_office",
+      "stayMinutes": 90,
+      "activityTag": "handle_affairs",
+      "companionRule": "colleague_official",
+      "reason": "晨間處理春耕公文"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "noon",
+      "locationId": "mkt_street",
+      "stayMinutes": 45,
+      "activityTag": "inspect_stalls",
+      "companionRule": "vendor",
+      "reason": "巡街查市價45分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "afternoon",
+      "locationId": "mil_granary",
+      "stayMinutes": 60,
+      "activityTag": "check_grain",
+      "companionRule": "worker",
+      "reason": "春季檢驗糧倉儲量"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "evening",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 60,
+      "activityTag": "social_locals",
+      "companionRule": "friend_or_vendor",
+      "reason": "聯繫商戶感情"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "official",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "morning",
+      "locationId": "mil_range",
+      "stayMinutes": 75,
+      "activityTag": "archery_drill",
+      "companionRule": "warrior",
+      "reason": "春晨弓馬練習75分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "noon",
+      "locationId": "mkt_street",
+      "stayMinutes": 60,
+      "activityTag": "eat_browse",
+      "companionRule": "friend_female",
+      "reason": "正午逛市集吃點心"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "locationId": "mil_arena",
+      "stayMinutes": 60,
+      "activityTag": "spar_practice",
+      "companionRule": "colleague_warrior",
+      "reason": "午後實戰對練"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "evening",
+      "locationId": "mkt_tailor",
+      "stayMinutes": 45,
+      "activityTag": "buy_cloth",
+      "companionRule": "solo_or_friend",
+      "reason": "傍晚添購春裝或輕甲襯布"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_BOLD",
+      "roleId": "female_general",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "morning",
+      "locationId": "mil_city",
+      "stayMinutes": 90,
+      "activityTag": "patrol_wall",
+      "companionRule": "soldier",
+      "reason": "沉穩巡城守防90分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "noon",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 60,
+      "activityTag": "tea_light_meal",
+      "companionRule": "solo",
+      "reason": "清靜用餐避開喧鬧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "locationId": "gov_stable",
+      "stayMinutes": 60,
+      "activityTag": "care_horse",
+      "companionRule": "solo",
+      "reason": "照料戰馬60分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "evening",
+      "locationId": "mkt_bookshop",
+      "stayMinutes": 75,
+      "activityTag": "read_military",
+      "companionRule": "solo_or_scholar",
+      "reason": "研讀兵書充實志向"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "warrior",
+      "period": "night",
+      "locationId": "mil_barracks",
+      "stayMinutes": 120,
+      "activityTag": "rest_barracks",
+      "companionRule": "solo",
+      "reason": "未結親宿兵營"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "morning",
+      "locationId": "gov_library",
+      "stayMinutes": 90,
+      "activityTag": "study_records",
+      "companionRule": "scholar",
+      "reason": "晨間靜讀典籍"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "noon",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 60,
+      "activityTag": "tea_and_chess",
+      "companionRule": "rival_or_friend",
+      "reason": "對弈與靜思60分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "locationId": "gov_strategy",
+      "stayMinutes": 75,
+      "activityTag": "draft_policy",
+      "companionRule": "colleague_official",
+      "reason": "撰擬春耕政略"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "evening",
+      "locationId": "mkt_pharmacy",
+      "stayMinutes": 45,
+      "activityTag": "buy_herbs",
+      "companionRule": "doctor",
+      "reason": "養生調息採藥"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "strategist",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "morning",
+      "locationId": "gov_hall",
+      "stayMinutes": 90,
+      "activityTag": "morning_audit",
+      "companionRule": "colleague_official",
+      "reason": "晨間會審稅糧帳冊"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "noon",
+      "locationId": "mkt_grocery",
+      "stayMinutes": 45,
+      "activityTag": "check_prices",
+      "companionRule": "vendor",
+      "reason": "核查民生物價"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "afternoon",
+      "locationId": "gov_vault",
+      "stayMinutes": 60,
+      "activityTag": "treasury_check",
+      "companionRule": "solo",
+      "reason": "查驗府庫庫存"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "evening",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 60,
+      "activityTag": "calm_tea",
+      "companionRule": "friend",
+      "reason": "飲茶緩解精力衰減"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "official",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "morning",
+      "locationId": "mil_range",
+      "stayMinutes": 75,
+      "activityTag": "steady_archery",
+      "companionRule": "solo",
+      "reason": "晨間精準射藝"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "noon",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 60,
+      "activityTag": "tea_rest",
+      "companionRule": "friend_female",
+      "reason": "靜雅午憩"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "locationId": "mkt_clinic",
+      "stayMinutes": 60,
+      "activityTag": "help_clinic",
+      "companionRule": "doctor",
+      "reason": "春瘟防疫幫手60分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "evening",
+      "locationId": "mkt_bookshop",
+      "stayMinutes": 60,
+      "activityTag": "read_scrolls",
+      "companionRule": "solo",
+      "reason": "晚間讀卷養氣"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_CALM",
+      "roleId": "female_general",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "morning",
+      "locationId": "mkt_street",
+      "stayMinutes": 60,
+      "activityTag": "morning_gossip",
+      "companionRule": "vendor",
+      "reason": "邊巡街邊聽商情"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "noon",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 75,
+      "activityTag": "social_meal",
+      "companionRule": "friend",
+      "reason": "廣交朋友兼套消息"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "locationId": "mil_arena",
+      "stayMinutes": 60,
+      "activityTag": "trick_spar",
+      "companionRule": "rival_or_friend",
+      "reason": "比試奇招切磋"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "stayMinutes": 75,
+      "activityTag": "watch_story",
+      "companionRule": "crowd",
+      "reason": "聽戲放鬆提振心情"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "warrior",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "morning",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 75,
+      "activityTag": "listen_rumor",
+      "companionRule": "wanderer",
+      "reason": "茶肆蒐集各地情報"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "noon",
+      "locationId": "gov_strategy",
+      "stayMinutes": 60,
+      "activityTag": "clever_plan",
+      "companionRule": "colleague_official",
+      "reason": "獻奇策60分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "locationId": "mkt_guild",
+      "stayMinutes": 60,
+      "activityTag": "check_bounty",
+      "companionRule": "wanderer",
+      "reason": "觀察英雄榜風向"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "evening",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 90,
+      "activityTag": "wine_and_intel",
+      "companionRule": "friend_strategist",
+      "reason": "把酒論天下勢力"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "strategist",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "morning",
+      "locationId": "gov_office",
+      "stayMinutes": 75,
+      "activityTag": "smart_routing",
+      "companionRule": "colleague_official",
+      "reason": "快速理清政務"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "noon",
+      "locationId": "mkt_grocery",
+      "stayMinutes": 60,
+      "activityTag": "chat_merchants",
+      "companionRule": "vendor",
+      "reason": "套取跨城特產價差"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "afternoon",
+      "locationId": "mkt_pawn",
+      "stayMinutes": 45,
+      "activityTag": "appraise_goods",
+      "companionRule": "vendor",
+      "reason": "鑑物估價45分鐘"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "stayMinutes": 75,
+      "activityTag": "watch_opera",
+      "companionRule": "friend",
+      "reason": "晚間賞戲舒壓"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "official",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "morning",
+      "locationId": "mkt_street",
+      "stayMinutes": 60,
+      "activityTag": "morning_browse",
+      "companionRule": "vendor",
+      "reason": "逛早市尋新奇物"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "noon",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 60,
+      "activityTag": "chat_and_tea",
+      "companionRule": "friend_female",
+      "reason": "交流趣聞"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "locationId": "mkt_carpenter",
+      "stayMinutes": 60,
+      "activityTag": "check_gadgets",
+      "companionRule": "worker",
+      "reason": "參觀木作巧具"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "stayMinutes": 75,
+      "activityTag": "watch_story",
+      "companionRule": "friend",
+      "reason": "傍晚看戲輕鬆度日"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_WITTY",
+      "roleId": "female_general",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "morning",
+      "locationId": "mil_arena",
+      "stayMinutes": 90,
+      "activityTag": "show_skill",
+      "companionRule": "crowd",
+      "reason": "晨間練武展現威儀"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "noon",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 75,
+      "activityTag": "grand_meal",
+      "companionRule": "friend_or_solo",
+      "reason": "講究排場用餐"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "afternoon",
+      "locationId": "mkt_smithy",
+      "stayMinutes": 60,
+      "activityTag": "polish_weapon",
+      "companionRule": "worker",
+      "reason": "擦拭神兵保養甲冑"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "evening",
+      "locationId": "mkt_street",
+      "stayMinutes": 60,
+      "activityTag": "strut_patrol",
+      "companionRule": "crowd",
+      "reason": "巡行鬧街維護體面"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "warrior",
+      "period": "night",
+      "locationId": "mil_barracks",
+      "stayMinutes": 120,
+      "activityTag": "rest_barracks",
+      "companionRule": "solo",
+      "reason": "未結親宿兵營"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "morning",
+      "locationId": "gov_hall",
+      "stayMinutes": 75,
+      "activityTag": "formal_advice",
+      "companionRule": "colleague_official",
+      "reason": "重禮節於正廳建言"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "noon",
+      "locationId": "mkt_teahouse",
+      "stayMinutes": 60,
+      "activityTag": "refined_tea",
+      "companionRule": "solo",
+      "reason": "挑高雅茶室靜飲"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "afternoon",
+      "locationId": "mkt_tailor",
+      "stayMinutes": 45,
+      "activityTag": "order_robe",
+      "companionRule": "vendor",
+      "reason": "訂製體面春袍"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "stayMinutes": 75,
+      "activityTag": "appreciate_art",
+      "companionRule": "friend",
+      "reason": "賞雅樂戲曲"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "strategist",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "morning",
+      "locationId": "gov_hall",
+      "stayMinutes": 90,
+      "activityTag": "formal_court",
+      "companionRule": "colleague_official",
+      "reason": "注重儀軌處理政務"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "noon",
+      "locationId": "mkt_tavern",
+      "stayMinutes": 60,
+      "activityTag": "host_banquet",
+      "companionRule": "noble_or_official",
+      "reason": "宴請賓客顧全顏面"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "afternoon",
+      "locationId": "gov_office",
+      "stayMinutes": 60,
+      "activityTag": "review_titles",
+      "companionRule": "colleague_official",
+      "reason": "核定賞罰名分"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "evening",
+      "locationId": "mkt_bath",
+      "stayMinutes": 60,
+      "activityTag": "relax_bath",
+      "companionRule": "solo",
+      "reason": "湯泉淨身舒緩精力"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "official",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "morning",
+      "locationId": "mil_range",
+      "stayMinutes": 75,
+      "activityTag": "solo_training",
+      "companionRule": "solo",
+      "reason": "獨自精練維持實力"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "noon",
+      "locationId": "mkt_tailor",
+      "stayMinutes": 60,
+      "activityTag": "pick_silk",
+      "companionRule": "friend_female",
+      "reason": "挑選春綢重視儀容"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "afternoon",
+      "locationId": "mkt_bath",
+      "stayMinutes": 60,
+      "activityTag": "spring_bath",
+      "companionRule": "solo",
+      "reason": "湯館養顏回精力"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "stayMinutes": 75,
+      "activityTag": "watch_opera",
+      "companionRule": "friend",
+      "reason": "晚間賞戲陶冶"
+    },
+    {
+      "season": "spring",
+      "personaId": "P_PROUD",
+      "roleId": "female_general",
+      "period": "night",
+      "locationId": "mkt_inn",
+      "stayMinutes": 120,
+      "activityTag": "rest_inn",
+      "companionRule": "solo",
+      "reason": "未結親宿客棧"
+    }
+  ],
+  "namedOverrides": [
+    {
+      "hero": "關羽",
+      "persona": "P_PROUD",
+      "period": "evening",
+      "locationId": "mkt_bookshop",
+      "activityTag": "read_chunqiu",
+      "reason": "史實／演義夜讀春秋形象"
+    },
+    {
+      "hero": "張飛",
+      "persona": "P_BOLD",
+      "period": "noon",
+      "locationId": "mkt_tavern",
+      "activityTag": "heavy_drink",
+      "reason": "嗜酒豪爽代表"
+    },
+    {
+      "hero": "諸葛亮",
+      "persona": "P_CALM",
+      "period": "afternoon",
+      "locationId": "gov_strategy",
+      "activityTag": "long_plan",
+      "reason": "鞠躬盡瘁籌謀天下"
+    },
+    {
+      "hero": "呂布",
+      "persona": "P_PROUD",
+      "period": "morning",
+      "locationId": "mil_arena",
+      "activityTag": "solo_duel_wait",
+      "reason": "天下第一自負求戰"
+    },
+    {
+      "hero": "貂蟬",
+      "persona": "P_CALM",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "activityTag": "appreciate_music",
+      "reason": "能歌善舞形象"
+    },
+    {
+      "hero": "孫尚香",
+      "persona": "P_BOLD",
+      "period": "morning",
+      "locationId": "mil_range",
+      "activityTag": "archery_practice",
+      "reason": "弓腰姬習武形象"
+    },
+    {
+      "hero": "趙雲",
+      "persona": "P_CALM",
+      "period": "morning",
+      "locationId": "mil_city",
+      "activityTag": "vigilant_patrol",
+      "reason": "忠勤謹慎巡防"
+    },
+    {
+      "hero": "曹操",
+      "persona": "P_WITTY",
+      "period": "evening",
+      "locationId": "mkt_tavern",
+      "activityTag": "poetry_and_wine",
+      "reason": "對酒當歌、愛才聚賢"
+    },
+    {
+      "hero": "周瑜",
+      "persona": "P_CALM",
+      "period": "evening",
+      "locationId": "mkt_theater",
+      "activityTag": "music_check",
+      "reason": "曲有誤周郎顧"
+    },
+    {
+      "hero": "司馬懿",
+      "persona": "P_CALM",
+      "period": "night",
+      "locationId": "gov_library",
+      "activityTag": "quiet_study",
+      "reason": "隱忍深沉、夜讀蓄勢"
+    },
+    {
+      "hero": "許褚",
+      "persona": "P_BOLD",
+      "period": "noon",
+      "locationId": "mkt_street",
+      "activityTag": "eat_street_food",
+      "reason": "豪食虎痴形象"
+    },
+    {
+      "hero": "典韋",
+      "persona": "P_BOLD",
+      "period": "afternoon",
+      "locationId": "mkt_smithy",
+      "activityTag": "test_heavy_halberd",
+      "reason": "愛重兵器、鐵匠鋪鍛戟"
+    },
+    {
+      "hero": "黃忠",
+      "persona": "P_BOLD",
+      "period": "morning",
+      "locationId": "mil_range",
+      "activityTag": "veteran_archery",
+      "reason": "老當益壯百步穿楊"
+    },
+    {
+      "hero": "馬超",
+      "persona": "P_BOLD",
+      "period": "afternoon",
+      "locationId": "gov_stable",
+      "activityTag": "inspect_horses",
+      "reason": "西涼騎兵名門愛馬"
+    },
+    {
+      "hero": "劉備",
+      "persona": "P_CALM",
+      "period": "morning",
+      "locationId": "mkt_street",
+      "activityTag": "greet_citizens",
+      "reason": "親民愛民、走訪市井"
+    },
+    {
+      "hero": "郭嘉",
+      "persona": "P_WITTY",
+      "period": "evening",
+      "locationId": "mkt_tavern",
+      "activityTag": "wine_intel",
+      "reason": "放浪才情、察人於酒席"
+    },
+    {
+      "hero": "荀彧",
+      "persona": "P_CALM",
+      "period": "morning",
+      "locationId": "gov_office",
+      "activityTag": "order_affairs",
+      "reason": "王佐之才整飭政務"
+    },
+    {
+      "hero": "魯肅",
+      "persona": "P_WITTY",
+      "period": "noon",
+      "locationId": "mkt_grocery",
+      "activityTag": "trade_generous",
+      "reason": "慷慨善財、疏財仗義"
+    },
+    {
+      "hero": "華佗",
+      "persona": "P_CALM",
+      "period": "afternoon",
+      "locationId": "mkt_clinic",
+      "activityTag": "free_clinic",
+      "reason": "懸壺濟世義診形象"
+    },
+    {
+      "hero": "蔡文姬",
+      "persona": "P_CALM",
+      "period": "afternoon",
+      "locationId": "mkt_bookshop",
+      "activityTag": "compile_history",
+      "reason": "博學才女修典"
+    }
+  ]
+}
