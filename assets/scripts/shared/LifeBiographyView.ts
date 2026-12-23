@@ -247,7 +247,7 @@ export function buildLifeBiography(input: LifeBiographyInput): LifeBiographyView
         let n = 0;
         for (const r of readLifeEncounters(state)) {
             if (r.season !== season) continue;
-            if ((r.selfId === generalId && foes.has(r.enemyId)) || (r.enemyId === generalId && foes.has(r.selfId))) n++;
+            if ((r.selfId === generalId && foes.has(r.enemyId)) || (r.enemyId === generalId && foes.has(r.selfId))) n += r.count ?? 1;
         }
         view.encounters = n;
     }

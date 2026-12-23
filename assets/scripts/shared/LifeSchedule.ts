@@ -9,6 +9,9 @@
 import { LIFE_TRAITS, type LifeEventType, type LifeTrait, type TraitVector } from './LifeProfileCodec';
 import type { ScheduleEntry, SchedulePeriod, SchedulePersona, ScheduleRole, ScheduleTable } from './HeroScheduleTable';
 
+/** 傾向的代號表與型別（不含存檔資料），給只需要詞彙的模組用 */
+export { LIFE_TRAITS, type LifeTrait, type TraitVector };
+
 /** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
 const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
 

@@ -189,7 +189,7 @@ export function createLifeBiographyViewSuite(): TestSuite {
         fillProfile(state, 'g1');
         recordLifeEncounters(state, [
             { selfId: 'g1', enemyId: 'g6', day: 100, season: 3, period: 'morning' },
-            { selfId: 'g1', enemyId: 'g6', day: 101, season: 2, period: 'noon' },
+            { selfId: 'g1', enemyId: 'g6', day: 95, season: 2, period: 'noon' },
             { selfId: 'g1', enemyId: 'g4', day: 102, season: 3, period: 'evening' },
         ], 3, 102);
         const v = buildLifeBiography({ state, generalId: 'g1', season: 3 });

@@ -3,11 +3,13 @@
  *
  * 由父母的天賦（數值）與性格推出孩子的個性、外向、天生傾向、喜歡的地點與作息偏向。
  * 規則：父 40%、母 40%、自己 20%；缺一方父母時該方以中性值計。
- * 結果全部可由父母資料＋種子重算，所以不寫存檔（lifeProfile 不多任何位元組，
- * 養成差值、仇恨與誓約關係照舊由 LifeProfileStore 管）。
+ * 結果全部可由父母資料＋種子重算，所以不寫存檔（人生檔案不多任何位元組，
+ * 養成差值、仇恨與誓約關係照舊由人生檔案的存取層管）。
  */
-import { LIFE_TRAITS, type LifeTrait, type TraitVector } from './LifeProfileCodec';
-import { childInnateTraits, innateTraits, personaFromStats, scheduleRoll, zeroTraits, type InnateFacts } from './LifeSchedule';
+import {
+    LIFE_TRAITS, childInnateTraits, innateTraits, personaFromStats, scheduleRoll, zeroTraits,
+    type InnateFacts, type LifeTrait, type TraitVector,
+} from './LifeSchedule';
 import type { SchedulePersona } from './HeroScheduleTable';
 
 export interface NewbornParent {
