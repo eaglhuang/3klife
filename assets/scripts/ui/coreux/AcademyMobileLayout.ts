@@ -40,7 +40,7 @@ export const MOBILE_STAT_COLOR: Readonly<Record<AcademyStatKey, string>> = {
 };
 
 const PAD = 8;
-const TAP = 48;
+const TAP = 60;
 const FONT = 14;
 
 /** 要不要用手機版：直式且有手機版資料，而且沒有只有舊版面才畫得出的覆蓋面板（商店、帳本選單、外出結果、說明、清談手牌） */
@@ -92,7 +92,7 @@ export function academyMobileScreen(
     }
 
     // ── 由下往上排：最下排 → 決定 → 圓鈕 → 失敗率 → 五圍列 ──
-    const barH = 52;
+    const barH = 60;
     const barY = sy + sh - 6 - barH;
     const decideH = TAP;
     const decideY = barY - 4 - decideH;
@@ -108,7 +108,7 @@ export function academyMobileScreen(
 
     // 頂端資訊列
     const top = sy + 4;
-    const rowH = 56;
+    const rowH = 62;
     const tagW = 72;
     const backW = 64;
     const backX = sx + sw - PAD - backW;
@@ -412,7 +412,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
 function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, f: UxFrame, top: number, bottom: number, sx: number, sw: number): void {
     void f;
     const pad = 12;
-    const btnH = 56;
+    const btnH = 60;
     const x = sx + PAD;
     const w = sw - PAD * 2;
     const h = bottom - top - 6;
