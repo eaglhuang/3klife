@@ -85,9 +85,9 @@ function withFlags(mood: boolean, exam: boolean, body: () => void): void {
 export function createAcademyEventWireSuite(): TestSuite {
     const suite = new TestSuite('AcademyEventWire (學府事件接線)');
 
-    suite.test('旗標預設都關閉', () => {
-        assert.isFalse(ACADEMY_MOOD_STAGES.enabled, '心情旗標預設關');
-        assert.isFalse((ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean }).enabled === true, '趣聞旗標預設關');
+    suite.test('旗標預設都開啟', () => {
+        assert.isTrue(ACADEMY_MOOD_STAGES.enabled, '心情旗標預設開');
+        assert.isTrue((ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean }).enabled === true, '趣聞旗標預設開');
     });
 
     suite.test('預設關閉：整局沒有任何外出見聞或考場趣聞紀事', () => {

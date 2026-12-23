@@ -120,7 +120,7 @@ function applyTermOverlay(prev: AcademyStateSnapshot, cur: AcademyStateSnapshot,
     return s;
 }
 
-function mulberryFor(seed: string): () => number {
+export function mulberryFor(seed: string): () => number {
     let h = 2166136261;
     for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
     let a = h >>> 0;
@@ -133,7 +133,7 @@ function mulberryFor(seed: string): () => number {
 }
 
 
-function enroll(seed: string, bond: number, start: Record<AcademyStatKey, number>, facLv: number, hasLine: boolean): AcademyStateSnapshot {
+export function enroll(seed: string, bond: number, start: Record<AcademyStatKey, number>, facLv: number, hasLine: boolean): AcademyStateSnapshot {
     const base = createAcademySnapshot({
         worldSeed: seed, clanUuid: 'clan-simall', childId: 'child-simall', academyId: AcademyId.YINGCHUAN,
         admissionTurn: 1, initialStats: { ...start }, controlMode: AcademyControlMode.MANUAL,

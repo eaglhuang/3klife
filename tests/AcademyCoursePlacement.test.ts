@@ -8,6 +8,7 @@ import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcad
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyCourseCard } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
 import { ACADEMY_COURSE_CONFIG, ACADEMY_MENTOR_TRAINING, academyCourseRoster } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { SAME_SCHOOL_BONUS_PCT } from '../assets/scripts/core/systems/nurture/AcademySameSchoolTraining';
+import { ACADEMY_MOOD_STAGES } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import {
     ACADEMY_STAT_KEYS,
@@ -311,13 +312,19 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.equals(JSON.stringify(getAcademyCourseCards(legacy)), JSON.stringify(getAcademyCourseCards(JSON.parse(JSON.stringify(legacy)))));
     });
 
-    suite.test('疲勞：上一季末結算為疲勞時失敗率 +10；連續訓練會累積', () => {
+    suite.test('疲勞：上一季末結算為疲勞時失敗率 +10；連續訓練會累積（舊心情公式，五段旗標關；五段開啟時心情修正會另外加減失敗率）', () => {
+        const prevMood = ACADEMY_MOOD_STAGES.enabled;
+        ACADEMY_MOOD_STAGES.enabled = false;
+        try { fatigueBody(); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; }
+    });
+
+    function fatigueBody(): void {
         const s = enrolled('fatigue');
         assert.equals(0, getAcademyCourseCards(s)[0].failRatePct);
         s.academyFatigue = { consecutiveTraining: 5, settledLevel: 'EXHAUSTED' };
         assert.equals(10, getAcademyCourseCards(s)[0].failRatePct);
         assert.equals(1, train(enrolled('fatigue'), 'str').academyFatigue!.consecutiveTraining);
-    });
+    }
 
     return suite;
 }
