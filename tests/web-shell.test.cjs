@@ -35,6 +35,7 @@ test('adds web-app metas so a home-screen launch can go fullscreen', () => {
     assert.match(template, /name="mobile-web-app-capable"\s+content="yes"/);
     assert.match(template, /name="apple-mobile-web-app-status-bar-style"\s+content="black-translucent"/);
     assert.match(template, /viewport-fit=cover/);
+    assert.match(template, /minimum-scale=1/);
     assert.match(template, /rel="manifest"\s+href="manifest.webmanifest"/);
     assert.equal(manifest.display, 'fullscreen');
     assert.equal(manifest.orientation, 'landscape');

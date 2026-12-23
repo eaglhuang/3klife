@@ -69,9 +69,7 @@ import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
 import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
 import { termThemeName, termThemeOpening } from '../../core/systems/nurture/AcademyTermTheme';
 import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTrainBreakthrough';
-import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
-import { AcademyRng } from '../../core/systems/nurture/AcademyDeterministicRng';
-import { deriveRngSeed } from '../../shared/foundation/DeterministicRng';
+import { rivalResultOf, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { createKnowledgeShopState, upgradeHall } from '../../core/systems/nurture/AcademyKnowledgeShop';
@@ -112,7 +110,8 @@ import type { AcademyOutingResultModel } from '../../core/systems/nurture/Academ
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
-import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
+import type { SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
+import { applyAcademyStep, type AcademyStepOutput } from '../../core/systems/nurture/AcademyStepRule';
 import { SUPPORT_MENTOR_UID_PREFIX } from '../../core/systems/SupportCardMentorBridge';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/AcademyLineBank';
@@ -342,17 +341,8 @@ const PRAYER_FX_TIMEOUT_MARGIN_SEC = 5;
 /** 台詞通知入口（買戰法、升學堂、師恩）：這些時機由別處的功能呼叫 */
 export type AcademyNoticeLineKind = 'buy_skill' | 'hall_upgrade' | 'mentor_thanks';
 
-/** 期中、期末（最後一回合）當回合的勁敵比分；其他回合為 null */
-export function rivalResultOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): AcademyRivalResult | null {
-    const exam = prev.currentTurn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? 'midterm'
-        : prev.currentTurn === ACADEMY_TOTAL_TURNS ? 'final' : null;
-    if (!exam) return null;
-    const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + next.stats[key], 0);
-    // 勁敵台詞抽選走學府確定性 rng（由 prngSeedHex 衍生，SL 重播結果一致；PROG-2-12564）
-    const session = new AcademyRng(deriveRngSeed(prev.prngSeedHex, 'academy-rival', prev.currentTurn, exam));
-    const rng = (): number => session.nextUint32('rival-line') / 0x100000000;
-    return resolveRivalExam(next.academyId, prev.currentTurn, exam, total, rng);
-}
+/** 勁敵比分：PROG-2-12700 搬進純規則（AcademyRival），這裡保留轉出口給既有呼叫端 */
+export { rivalResultOf };
 
 /** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */
 function mentorBonusFieldsOf(next: Readonly<AcademyStateSnapshot>): { mentorBonusPct?: number } {
@@ -1429,30 +1419,22 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
         try {
             let next: AcademyStateSnapshot;
+            let stepped: AcademyStepOutput;
+            const supportBondMentors = this._supportBondMentors();
             try {
-                next = this._manager.commit(action);
+                // 先在本機用同一份純規則試算（PROG-2-12700）：規則擋下的動作在推進任務之前就擋掉；
+                // 勁敵勝場、支援羈絆事件鏈已在規則裡一起結算（使用者 2026-12-22 選 A）
+                stepped = applyAcademyStep(before, { action, supportBondMentors });
+                next = stepped.record.committed;
                 // 剛處理完打斷彈窗的同一回合不再彈阿米導覽，避免彈窗接連出現（新手 #7）
                 if (action.actionType === 'RESOLVE_INTERRUPT') this._guideDismissTurn = next.currentTurn;
-                // 勁敵這場贏了：把回合記進快照（結業成就的勁敵勝場計數來源），同一筆紀錄一起落盤
-                const recorded = withRivalWinRecorded(next, rivalResultOf(before.committed, next));
-                if (recorded !== next) {
-                    next = recorded;
-                    this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
-                }
-                // 支援卡羈絆事件鏈（旗標預設關，關閉時結算為空）：到期事件加屬性、加羈絆、記已播
-                const bonded = settleSupportBondStep(next, this._supportBondMentors());
-                if (bonded.steps.length > 0) {
-                    next = bonded.snapshot;
-                    this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
-                    for (const step of bonded.steps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
-                }
             } catch (err) {
                 this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
                 this._refreshSession();
                 return false;
             }
-            // 回合推進走 task.advance（TRAIN／REST 才算打完一回合）；先於落盤，失敗時動作不生效，重送冪等
+            // 回合推進走 task.advance（TRAIN／REST 才算打完一回合）；先於送出這一步，失敗時動作不生效，重送冪等
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 try {
                     await this._advanceTask(before.committed);
@@ -1464,8 +1446,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     return false;
                 }
             }
+            // 這一步送權威端 academy.step：權威端套同一份規則並落盤，以它回的紀錄為準；失敗時權威端維持原狀
             try {
-                await this._persist();
+                if (this._unsaved) await this._persist();
+                const marks = this._store.read()?.onboardingDone;
+                const record = await this._deps.api.step({ action, supportBondMentors });
+                // 導覽進度是畫面端狀態、不在命令參數裡：這一步之前剛標的完成步驟補回紀錄，隨後一起落盤
+                const marksChanged = !!marks && JSON.stringify(marks) !== JSON.stringify(record.onboardingDone ?? null);
+                this._store.replace(marksChanged ? { ...record, onboardingDone: marks } : record);
+                if (marksChanged) await this._persistQuiet();
+                next = record.committed;
             } catch {
                 this._store.replace(before);
                 this._notice = this._t('sess.err.save');
@@ -1473,6 +1463,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._refreshSession();
                 return false;
             }
+            for (const step of stepped.bondSteps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
             this._notice = '';
             this._picked = [];
             this._interruptPick = null;

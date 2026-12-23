@@ -1,12 +1,13 @@
 /**
- * StreetNeedPanelView.ts — 點街頭武將小彈窗下方的四需求條（圖示＋長條＋數字，2x2，寬 560 與彈窗同寬）
- * 只負責畫與更新；資料與列由 StreetNeedPanelModel 算。名稱走 StreetNeedLabel（i18n 後備）。
+ * StreetNeedPanelView.ts — 點街頭武將小彈窗旁的四需求條（圖示＋長條＋數字）。寬度與彈窗同寬（由呼叫端傳入），
+ * 面板是彈窗的子節點，彈窗關掉它也一起關。只負責畫與更新；資料與列由 StreetNeedPanelModel 算。
+ * 名稱走 StreetNeedLabel（i18n 後備）。
  */
 import { Color, Label, Node, UITransform } from 'cc';
 import { makeBox, makeLabel, placeBox, fitLabel, setBoxColor } from './LifeUiKit';
 import { needLabel } from './StreetNeedLabel';
 import { buildNeedRows } from '../StreetNeedPanelModel';
-import { computeNeedPanelLayout, placePanelBelowOrAbove } from '../StreetPanelLayout';
+import { computeNeedPanelLayout, placeNeedPanel, unitsPerCss } from '../StreetPanelLayout';
 import type { NeedPanelLayout } from '../StreetPanelLayout';
 import type { NeedValues, StreetNeedConfig } from '../StreetNeedBook';
 
@@ -77,14 +78,23 @@ export class StreetNeedPanelView {
     }
 
     /**
-     * 依可用寬高重算版面並定位。popup 座標＝彈窗中心為原點；面板優先放彈窗下方，放不下翻到上方，
-     * 並避開底欄（bottomReserve）。viewW/viewH 為畫面設計尺寸。
+     * 依可用寬高重算版面並定位（彈窗在畫面中心，面板座標相對於彈窗＝畫面中心）。
+     * 寬度與彈窗同寬；位置依 placeNeedPanel：下、上、左、右依序試，都放不下就隱藏面板。回傳是否有顯示。
      */
-    public layout(viewW: number, viewH: number, popupCenterY: number, popupHalfH: number, bottomReserve: number): void {
-        this.lay = computeNeedPanelLayout(viewW, viewH, { bottomReserve });
+    public layout(viewW: number, viewH: number, popupHalfW: number, popupHalfH: number, bottomReserve: number): boolean {
+        const gap = Math.ceil(4 * unitsPerCss(viewW, viewH));
+        const p = placeNeedPanel(viewW, viewH, { cx: 0, cy: 0, hw: popupHalfW, hh: popupHalfH }, {
+            bottomReserve, gap, maxW: popupHalfW * 2,
+        });
+        if (!p) {
+            this.node.active = false;
+            return false;
+        }
+        this.lay = p.layout;
         this.applyLayout();
-        const gap = Math.ceil(4 * this.lay.u);
-        this.node.setPosition(0, placePanelBelowOrAbove(popupCenterY, popupHalfH, this.lay.panelH, viewH, bottomReserve, gap), 0);
+        this.node.setPosition(p.x, p.y, 0);
+        this.node.active = true;
+        return true;
     }
 
     private paint(): void {

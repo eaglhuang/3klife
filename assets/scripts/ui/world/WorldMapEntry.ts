@@ -21,6 +21,7 @@ import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
+import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
 import { cityEventIdsOf, withBattleTargetCity } from '../../core/world/CityEventMarks';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
@@ -166,7 +167,7 @@ export class WorldMapEntry {
     static qaOpenFlagged(): boolean {
         try {
             const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-            const stored = (globalThis as { localStorage?: { getItem(k: string): string | null } }).localStorage?.getItem('PREVIEW_MODE') ?? null;
+            const stored = defaultKeyValueStore()?.getItem('PREVIEW_MODE') ?? null;
             return isQaWorldMapOpenRequested(search, stored);
         } catch {
             return false;

@@ -1281,5 +1281,39 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(isTutorBondUnlocked({ currentTurn: 1 }, [999]), '羈絆達門檻 → 第 1 回合就開');
     });
 
+    suite.test('培育一步改送 academy.step：權威端紀錄＝畫面端紀錄，失敗不推進（PROG-2-12700）', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness({ roster: [child({ age: 15 })] });
+        await h.ctrl.openEnroll();
+        assert.isTrue(await h.ctrl.enroll());
+        const sent: string[] = [];
+        let stepped = '';
+        const unackedSaves: string[] = [];
+        const realStep = h.rig.api.step.bind(h.rig.api);
+        const realSave = h.rig.api.saveRecord.bind(h.rig.api);
+        h.rig.api.step = async (args) => { sent.push(`step:${args.action.actionType}`); const r = await realStep(args); stepped = JSON.stringify(r.committed); return r; };
+        h.rig.api.saveRecord = async (r) => { if (r && !r.acknowledged) unackedSaves.push(JSON.stringify(r.committed)); sent.push('save'); return realSave(r); };
+        const before = JSON.stringify(h.port.record!.committed);
+        assert.isTrue(await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'str' }));
+        assert.isTrue(sent.indexOf('step:TRAIN') >= 0, '這一步走 academy.step');
+        // 之後若補存導覽進度，送的快照必須就是權威端算出的那一份（畫面端不另算結果）
+        assert.isTrue(unackedSaves.every((c) => c === stepped), '補存不改權威端算出的結果');
+        assert.equals(stepped, JSON.stringify(h.port.record!.committed));
+        assert.isTrue(before !== JSON.stringify(h.port.record!.committed));
+        assert.equals(false, h.port.record!.acknowledged);
+        await h.ctrl.confirm();
+        assert.isTrue(h.port.record!.acknowledged);
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
+        assert.equals('idle', h.ctrl.mode);
+        // 權威端落盤失敗：動作不生效，畫面端維持上一步
+        const kept = JSON.stringify(h.port.record);
+        h.saves.fail = true;
+        assert.isFalse(await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'str' }));
+        assert.equals(kept, JSON.stringify(h.port.record));
+        h.saves.fail = false;
+        assert.equals('idle', h.ctrl.mode, '失敗後仍可操作');
+        assert.isTrue(await h.ctrl.act({ actionType: 'REST' }), '恢復後可以繼續');
+    });
+
     return suite;
 }

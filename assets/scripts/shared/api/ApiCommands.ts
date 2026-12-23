@@ -85,6 +85,10 @@ export const API_COMMANDS = Object.freeze({
     'save.write': { kind: 'cmd', revGuard: false, tier: 'C' },
     // 亂數種子簽發（客戶端不得自行生成；A0 PROG-2-9215）
     'rng.issueSeed': { kind: 'query', revGuard: false, tier: 'special' },
+    // 學府培育一步（SRV-14 §6.3；PROG-2-12700）：權威端套純規則 AcademyStepRule 後整份落盤，伺服器可重演
+    'academy.step': { kind: 'cmd', revGuard: false, tier: 'B' },
+    // 學府畢業（PROG-2-12701）：快照取自權威端修業紀錄，結業規則 AcademyGraduationRule
+    'academy.graduate': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 技能（技能 Base 規格 §11；SKL-M 最小版）
     'skill.list': { kind: 'query', revGuard: false, tier: 'B' },
     'skill.canLearn': { kind: 'query', revGuard: false, tier: 'B' },
@@ -1076,6 +1080,30 @@ export interface SaveWriteArgs {
 export interface SaveWriteResult {
     domain: SaveDomain;
     saved: boolean;
+}
+
+/**
+ * academy.step：學府培育走一步（SRV-14 §6.3；PROG-2-12700）。
+ * action 同 AcademyActionPayload；supportBondMentors＝本次上場的支援卡（cardId、bondKey），入學時決定。
+ * 契約層不依賴學府模組，型別以 unknown 承載，形狀由權威端驗。
+ */
+export interface AcademyStepCmdArgs {
+    action: unknown;
+    supportBondMentors?: unknown;
+}
+
+/** academy.step 結果：走完這一步、落盤後的修業紀錄（未確認） */
+export interface AcademyStepCmdResult {
+    record: unknown;
+}
+
+/** academy.graduate：學府畢業（PROG-2-12701）；結果型別由學府模組定義（AcademyGraduationWireResult），契約層為 unknown */
+export interface AcademyGraduateCmdArgs {
+    generalId: string;
+}
+
+export interface AcademyGraduateCmdResult {
+    graduation: unknown;
 }
 
 /** rng.issueSeed：依範圍簽發種子字串（同一存檔同範圍固定，供確定性重播） */

@@ -171,5 +171,34 @@ export function createSeasonEventGeneratorSuite(): TestSuite {
         assert.isTrue(st.shu >= 5 && st.taoqian >= 3, `強度 shu ${st.shu} taoqian ${st.taoqian}`);
     });
 
+    suite.test('玩家根據地州的城不會被攻下或倒戈；其他州照常易主', () => {
+        const w = realWorld();
+        const restless = normalizeGenParams({ attack: { pBase: 50, maxPerSeason: 99, maxPerNationPerSeason: 99, minRatio: 0, lastStandMult: 1 }, defection: { pBase: 1, maxPerSeason: 99 } });
+        const lostBy = (province: string, shield: boolean): { home: number; other: number } => {
+            const home = w.cities.filter((c) => c.province === province).map((c) => c.id);
+            assert.isTrue(home.length > 0, `${province} 要有城`);
+            const out = { home: 0, other: 0 };
+            let st = w.state;
+            for (let s = 0; s < 12; s++) {
+                const r = generateSeasonEvents({ season: s, seed: 3, cities: w.cities, roads: w.roads, state: st, params: restless, ...(shield ? { shieldedCityIds: home } : {}) });
+                r.events.forEach((g) => {
+                    if (g.event.kind === 'alliance') return;
+                    if (home.indexOf(g.event.cityId as string) >= 0) out.home++; else out.other++;
+                });
+                st = r.state;
+            }
+            if (shield) home.forEach((c) => assert.equals(w.state.cityNation[c], st.cityNation[c], `${c} 不該換主`));
+            return out;
+        };
+        let lostWithout = 0;
+        for (const province of ['yu', 'yan', 'ji', 'jing']) {
+            lostWithout += lostBy(province, false).home;
+            const kept = lostBy(province, true);
+            assert.equals(0, kept.home, `${province} 的城不該易主`);
+            assert.isTrue(kept.other > 0, '其他州仍要有易主');
+        }
+        assert.isTrue(lostWithout > 0, '沒擋時這些城真的會易主，測試才有意義');
+    });
+
     return suite;
 }
