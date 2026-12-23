@@ -14,6 +14,13 @@
       "screen": "sortie",
       "maxWidth": 16,
       "note": "點羈絆士氣那行時顯示是哪兩位武將"
+    },
+    {
+      "key": "sortie.bondMorale.ineffective",
+      "zhTW": "此戰場不生效",
+      "screen": "sortie",
+      "maxWidth": 8,
+      "note": "羈絆士氣提示在非一般野戰關（不套用加成）時的灰色字，不顯示 +N"
     }
   ]
 }

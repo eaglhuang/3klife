@@ -42,6 +42,7 @@ import { PLAYER_DECK_MAX_SIZE } from '../../core/services/PlayerDeckRules';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
 import type { DeployCheck } from '../../core/systems/BattleRoster';
 import { sortieSkillHintOf } from './SortieSkillHint';
+import { BOND_HINT_INEFFECTIVE_KEY, BOND_HINT_INEFFECTIVE_ZH, BOND_HINT_PAIR_KEY, BOND_MORALE_HINT_ENABLED, sortieBondHintOf, type SortieBondHint } from './SortieBondHint';
 import {
     buildBestSortieLineup,
     buildSortieRosterView,
@@ -115,6 +116,13 @@ export interface SortieSetupDeps {
      * 戰場會以關卡資料上陣；lead 留空讓戰場 fallback 到關卡指定主將。名冊內或沒有指定主將時回傳 null。
      */
     fixedCommander?: () => GeneralConfig | null;
+    /** 羈絆士氣提示：目前這場的戰場類型與配對好感查詢；未提供時不顯示 */
+    bondHint?: {
+        battleKind(): string | null | undefined;
+        pairAffinity(a: string, b: string): number;
+        /** 測試用覆寫總開關；正式走 BOND_MORALE_HINT_ENABLED */
+        enabled?: boolean;
+    };
     /** 編制預設（DEP-14）：每位主將一組；未提供時不能儲存、也沒有推薦 */
     presets?: {
         get(): SortiePresetStore;
@@ -355,6 +363,16 @@ export class SortieSetupController {
             );
         }
 
+        const bond = this.bondHint();
+        if (bond.visible) {
+            texts.sortieEncounterSub = bond.grayed
+                ? this._tr(BOND_HINT_INEFFECTIVE_KEY, BOND_HINT_INEFFECTIVE_ZH)
+                : t(bond.lineKey, String(bond.bonus));
+            if (bond.pair) {
+                texts.sortieBondPair = t(BOND_HINT_PAIR_KEY, this.nameOf(bond.pair[0]), this.nameOf(bond.pair[1]));
+            }
+        }
+
         const input = this._deps.session.getSortieInput(commander.id);
         if (input) {
             const pool = computeSortiePoolMax(input.commandCapacity, input.cityTroops, input.stageSortieCap);
@@ -390,6 +408,15 @@ export class SortieSetupController {
         enabled.btnSavePreset = this._deps.presets !== undefined;
         enabled.btnApplyPreset = this._deps.presets !== undefined && this._deps.presets.get()[commander.id] !== undefined;
         return { commanderId: commander.id, texts, actives, enabled };
+    }
+
+    /** 羈絆士氣提示（開關關閉、無加成時 visible=false）；名單與 BattleSceneLoader.configureBondMorale 相同 */
+    bondHint(): SortieBondHint {
+        const dep = this._deps.bondHint;
+        const commander = this.commander();
+        if (!dep || !commander) return sortieBondHintOf(false, null, null, null, null, () => 0);
+        const summary = this._deps.session.getSortieSupportSummary(commander.id);
+        return sortieBondHintOf(dep.enabled ?? BOND_MORALE_HINT_ENABLED, dep.battleKind(), commander.id, summary.deputy?.id, summary.strategist?.id, dep.pairAffinity);
     }
 
     /** 出戰卡組 4 槽的文字：有手動卡組就依序顯示；沒有時顯示預設（目錄前幾張）並標註「預設」 */
