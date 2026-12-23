@@ -32,8 +32,8 @@ export type WorkMiniGameDone = (result: { grade: WorkMiniGrade } | null) => void
 type Kind = 'smithy' | 'fishing';
 
 const SMITHY_SHOP = 'mkt_smithy';
-/** 釣魚打工掛的地點 id（河埠）。分支上尚未定義河埠地點與 life-work-jobs.json 的釣魚條目，補上後改這裡。 */
-const FISHING_SHOP: string | null = null;
+/** 釣魚打工掛的地點 id：沿用 v13 既有的渡口碼頭 out_ferry（life.scene.out_ferry 四語已有）。 */
+const FISHING_SHOP: string | null = 'out_ferry';
 const FALLBACK_W = 720;
 const FALLBACK_H = 1280;
 const BAR_H = 56;
