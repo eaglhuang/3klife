@@ -1,0 +1,54 @@
+{
+  "task": "self-difficulty-1223",
+  "requests": [
+    {
+      "key": "ui.self_difficulty.title",
+      "zhTW": "選擇難度",
+      "screen": "sortie",
+      "maxWidth": 8,
+      "note": "出征後親自指揮前彈出的難度小窗標題。"
+    },
+    {
+      "key": "ui.self_difficulty.back",
+      "zhTW": "返回",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "難度小窗右上角返回鍵；按了不出征。"
+    },
+    {
+      "key": "ui.self_difficulty.easy",
+      "zhTW": "簡易",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "自選難度第 1 級（強度 1 個記號），獎勵×0.7。"
+    },
+    {
+      "key": "ui.self_difficulty.normal",
+      "zhTW": "普通",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "自選難度第 2 級（強度 2 個記號），獎勵×1。"
+    },
+    {
+      "key": "ui.self_difficulty.hard",
+      "zhTW": "困難",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "自選難度第 3 級（強度 3 個記號），獎勵×1.3。"
+    },
+    {
+      "key": "ui.self_difficulty.nightmare",
+      "zhTW": "噩夢",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "自選難度第 4 級（強度 4 個記號），獎勵×1.6。"
+    },
+    {
+      "key": "ui.self_difficulty.reward",
+      "zhTW": "獎勵",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "難度按鈕底行的前綴，後面接倍數（例：獎勵 ×1.3）。"
+    }
+  ]
+}

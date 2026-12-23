@@ -26,6 +26,8 @@ import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type S
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
+import { SelfDifficultyPickerController } from '../../core/SelfDifficultyPickerController';
+import { createSelfDifficultyMemory, selfDifficultyEntryParams, shouldOpenSelfDifficultyPicker, type SelfDifficultyMemory } from '../../core/SelfDifficultyPicker';
 
 /** Narrow view of LobbyScene used by the sortie setup window (host mounting, pickers, state slots). */
 export interface LobbySortieSetupContext {
@@ -307,4 +309,63 @@ async function mountComboRoster(ctx: LobbySortieSetupContext, sortie: SortieSetu
         nameOf: (id) => ctx.generals.find((g) => g.id === id)?.name ?? id,
         multiplier: COMBO_ULTIMATE_MULTIPLIER,
     });
+}
+
+/**
+ * 自選難度（SELF_DIFFICULTY_ENABLED 關閉時整段不作用）：親自指揮進戰場前先彈「選擇難度」四顆按鈕。
+ * 只在出征的「親自指揮」路徑出現；極速決戰、教學戰、沒有關卡的戰鬥照舊。返回＝不出征。
+ * 記憶只在記憶體（同次遊戲）；待帶難度由 selfDifficultyBattleParams() 在開戰組參數時取出一次。
+ */
+const selfDifficultyMemory: SelfDifficultyMemory = createSelfDifficultyMemory();
+let selfDifficultyPicker: SelfDifficultyPickerController<UIScreenPreviewHost> | null = null;
+
+/** 開戰參數用：有待帶的自選難度才回傳 { selfDifficulty }，否則空物件（欄位不出現） */
+export function selfDifficultyBattleParams(): { selfDifficulty?: string } {
+    return selfDifficultyEntryParams(selfDifficultyMemory);
+}
+
+/**
+ * 親自指揮進戰場前的難度選擇：不需要彈窗時直接呼叫 enterBattle（與原本相同）；
+ * 需要時開小窗，按一顆難度才記為待帶並呼叫 enterBattle，按返回則不進戰場。
+ */
+export async function chooseSelfDifficultyThenBattle(ctx: LobbySortieSetupContext, enterBattle: () => void): Promise<void> {
+    const open = shouldOpenSelfDifficultyPicker({
+        sortieCommandPath: true,
+        tutorial: isTutorialBattle(services().session.clearedStageIds),
+        hasEncounter: !!ctx.currentEncounter(),
+    });
+    if (!open) {
+        enterBattle();
+        return;
+    }
+    try {
+        if (!selfDifficultyPicker) {
+            const picker = new SelfDifficultyPickerController<UIScreenPreviewHost>({
+                mountHost: (bindings) => ctx.mountPreviewScreenHost('SelfDifficultyHost', 'self-difficulty-screen', bindings),
+                apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+                lookup: (key: string) => services().i18n.t(key),
+                memory: selfDifficultyMemory,
+            });
+            await picker.mount();
+            selfDifficultyPicker = picker;
+        }
+    } catch (error) {
+        UCUFLogger.warn(LogCategory.UI, '[LobbySortieSetup] 自選難度小窗掛載失敗，改直接進戰場', error);
+        enterBattle();
+        return;
+    }
+    const picker = selfDifficultyPicker;
+    const host = picker.host;
+    const opened = picker.open({
+        onPick: (difficulty) => {
+            selfDifficultyMemory.setPending(difficulty);
+            enterBattle();
+        },
+        onBack: () => { /* 返回＝不出征，不做任何事 */ },
+    });
+    if (!opened || !host) {
+        enterBattle();
+        return;
+    }
+    ctx.bringNodeToFront(host.node);
 }

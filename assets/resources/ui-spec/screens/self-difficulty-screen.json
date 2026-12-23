@@ -1,0 +1,18 @@
+{
+  "id": "self-difficulty-screen",
+  "version": 1,
+  "uiId": "SelfDifficulty",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "self-difficulty-main",
+  "layoutPortrait": "self-difficulty-main.portrait",
+  "skin": "self-difficulty-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}
