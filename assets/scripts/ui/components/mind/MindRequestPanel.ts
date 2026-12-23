@@ -12,7 +12,8 @@ import { peekOrientation } from '../../core/OrientationManager';
 import { mindBadgeText, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
 import { mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
-import { keepMailOrder, letterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
+import { keepMailOrder, letterItem, lifeLetterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
+import { unreadLifeLetters, type LifeLetterMail } from '../../../core/life/LifeLetters';
 import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
 import type { UxFrame, UxItem } from '../../coreux/UxDraw';
 import { UxPage, type UxPageSize } from '../../coreux/UxPage';
@@ -37,6 +38,14 @@ export interface MindRequestPanelHost {
     dismissDigest?: (id: string) => void;
     /** 「去看看」：宿主開三國季報；回傳後面板會收起，避免疊在季報上 */
     openDigest?: (id: string) => void;
+    /** 武將來信（生活圈寫給主公的信，PROG-2-12771）；沒給就沒有來信列 */
+    lifeLetters?: () => LifeLetterMail[];
+    /** 來信整封內文（宿主查表、代入後的文字）；沒給內文為空 */
+    lifeLetterText?: (mail: LifeLetterMail) => string;
+    /** 打開來信即算看過：紅點熄滅 */
+    markLifeLetterRead?: (id: string) => void;
+    /** 「去找他」：面板先關信箱，再呼叫這裡（宿主負責跳到武將所在場所）；沒給就不顯示這顆鈕 */
+    onFind?: (generalId: string) => void;
 }
 
 function makeLabel(parent: Node, name: string, text: string, size: number, color: Color, w: number, h: number, x: number, y: number, align = HorizontalTextAlignment.LEFT): Label {
@@ -177,10 +186,12 @@ export class MindRequestPanel {
         this._applyEntryAnchor();
         const requests = this._host.mailbox();
         const notes = this._host.digest?.() ?? [];
+        const life = this._host.lifeLetters?.() ?? [];
         const counts = mindWaitingCounts(requests, notes);
-        this._badge.string = mindBadgeText(counts.letters, this._entryLabel());
-        this._dot.active = counts.letters + counts.unreadNotes > 0;
-        const show = requests.length > 0 || notes.length > 0;
+        const unreadLife = unreadLifeLetters(life);
+        this._badge.string = mindBadgeText(counts.letters + unreadLife, this._entryLabel());
+        this._dot.active = counts.letters + counts.unreadNotes + unreadLife > 0;
+        const show = requests.length > 0 || notes.length > 0 || life.length > 0;
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;
         if (this._open) this._page.render();
@@ -191,13 +202,14 @@ export class MindRequestPanel {
         const byId = new Map(notes.map((n) => [n.id, n]));
         return [
             ...this._host.mailbox().map((r) => letterItem(r, this._host.nameOf, this._t)),
+            ...(this._host.lifeLetters?.() ?? []).map((m) => lifeLetterItem(m, this._host.nameOf, this._host.lifeLetterText?.(m) ?? '', this._t)),
             ...buildDigestRows(notes, this._host.lookup, this._host.encounterOpen).map((row) => noteItem(byId.get(row.id)!, row, this._t)),
         ];
     }
 
     private _draw({ width, height, insets }: UxPageSize): { frame: UxFrame; items: UxItem[] } {
         const items = keepMailOrder(this._items(), this._order);
-        return mailboxScreen(width, height, { items, openKey: this._openKey, page: this._listPage, answered: this._answered }, this._t, insets);
+        return mailboxScreen(width, height, { items, openKey: this._openKey, page: this._listPage, answered: this._answered, findable: !!this._host.onFind }, this._t, insets);
     }
 
     /** 打開一封才算看過；列表翻到那一封所在的頁 */
@@ -207,6 +219,7 @@ export class MindRequestPanel {
         const item = items.find((m) => m.key === key);
         if (item?.unread) {
             if (item.type === 'letter') this._host.markRead(item.id);
+            else if (item.type === 'life') this._host.markLifeLetterRead?.(item.id);
             else this._host.markDigestRead?.(item.id);
         }
         const { width, height, insets } = this._page.size();
@@ -228,12 +241,17 @@ export class MindRequestPanel {
             case 'page': this._listPage = Math.max(0, this._listPage + Number(arg)); this.refresh(); return;
             case 'open': this._openMail(arg); return;
             case 'reply': if (item) void this._answer(item.id, arg === '1'); return;
-            case 'go': if (item) this._host.openDigest?.(item.id); return;
+            case 'go': {
+                if (item?.type === 'life') { this.close(); this._host.onFind?.(item.generalId); return; }
+                if (item) this._host.openDigest?.(item.id);
+                return;
+            }
             case 'ack': {
                 if (!item) return;
                 // 橫屏接著看下一封；直屏回列表
                 const next = this._page.size().portrait ? null : nextMail(items, item.key);
-                this._host.dismissDigest?.(item.id);
+                // 只有紀要「知道了」會移出信箱；來信只是看完，留在列表（已讀）
+                if (item.type === 'note') this._host.dismissDigest?.(item.id);
                 if (next) this._openMail(next.key);
                 else { this._openKey = ''; this.refresh(); }
                 return;

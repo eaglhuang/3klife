@@ -18,6 +18,8 @@ export interface MailboxView {
     page: number;
     /** 這次打開信箱後已經回過信（標題改說「還有幾封」） */
     answered: boolean;
+    /** host 有給 onFind 才顯示武將來信的「去找他」；沒給就只剩「知道了」 */
+    findable?: boolean;
 }
 
 const listArea = (f: UxFrame, top: number): UxRect => {
@@ -53,7 +55,7 @@ function drawList(f: UxFrame, out: UxItem[], area: UxRect, view: MailboxView): v
         const on = m.key === view.openKey;
         out.push({ k: 'button', name: `MailRow-${i}`, action: `open:${m.key}`, style: on ? 'rowOn' : m.done ? 'rowDone' : 'row', x: area.x, y, w: area.w, h: rowH });
         const hr = { x: area.x + pad, y: y + (rowH - head) / 2, w: head, h: head };
-        if (m.type === 'letter') out.push({ k: 'head', id: m.generalId, faded: m.done, ...hr });
+        if (m.type !== 'note') out.push({ k: 'head', id: m.generalId, faded: m.done, ...hr });
         else out.push({ k: 'image', path: NOTE_BG, bright: 1, framed: true, ...hr });
         const tagW = m.tag ? Math.ceil(uxTextWidth(m.tag, tagSize)) + (p ? 16 : 30) : 0;
         const tx = hr.x + head + (p ? 10 : 20);
@@ -71,12 +73,12 @@ function drawList(f: UxFrame, out: UxItem[], area: UxRect, view: MailboxView): v
 }
 
 /** 上半是武將站在面前說話，下半是按鈕 */
-function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: MailItem | null, t: MailboxT): void {
+function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: MailItem | null, t: MailboxT, findable: boolean): void {
     const p = f.portrait;
     const btnH = p ? 60 : 112;
     const gap = p ? 14 : 22;
     const stage = { x: area.x, y: area.y, w: area.w, h: area.h - btnH - gap };
-    const letter = m.type === 'letter';
+    const letter = m.type !== 'note';
     const ph = p ? Math.min(560, stage.h * 1.02) : 900;
     out.push({
         k: 'image', path: letter ? MAIL_BG : NOTE_BG, bright: letter ? 0.75 : 0.85, framed: true, ...stage,
@@ -107,6 +109,10 @@ function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: Ma
         for (const b of m.buttons) {
             buttons.push({ name: `BtnMindReply-0-${b.accept ? 'yes' : 'no'}`, action: `reply:${b.accept ? 1 : 0}`, label: b.label, gold: b.accept || m.buttons.length === 1 });
         }
+    } else if (m.type === 'life') {
+        // 武將來信：「去找他」是主按鈕（沒有 onFind 就不出現）；「知道了」回列表或下一封
+        buttons.push({ name: 'BtnLifeLetterAck-0', action: 'ack', label: t('ui.season_digest.btn_ack'), gold: !findable });
+        if (findable) buttons.push({ name: 'BtnLifeLetterFind-0', action: 'go', label: t('ui.mailbox.btn.find'), gold: true });
     } else if (letter) {
         buttons.push(next
             ? { name: 'BtnMailNext', action: `open:${next.key}`, label: t('ui.mailbox.next', next.title), gold: true }
@@ -142,7 +148,7 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
         return { frame: f, items: out };
     }
     if (alone) {
-        drawOpen(f, out, { x: x + 14, y: top, w: w - 28, h: bottom - 20 - top }, open!, nextMail(view.items, open!.key), t);
+        drawOpen(f, out, { x: x + 14, y: top, w: w - 28, h: bottom - 20 - top }, open!, nextMail(view.items, open!.key), t, !!view.findable);
         return { frame: f, items: out };
     }
     const area = listArea(f, top);
@@ -153,7 +159,7 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
     }
     const rx = area.x + area.w + 32;
     const right = { x: rx, y: top, w: x + w - 28 - rx, h: bottom - 28 - top };
-    if (open) drawOpen(f, out, right, open, nextMail(view.items, open.key), t);
+    if (open) drawOpen(f, out, right, open, nextMail(view.items, open.key), t, !!view.findable);
     else out.push({ k: 'text', text: t('ui.mailbox.pick'), size: 36, color: 'dim', align: 'center', ...right });
     return { frame: f, items: out };
 }

@@ -71,6 +71,22 @@ export interface PlanLettersInput {
     readonly seed: string;
 }
 
+/** 信箱裡的一封武將來信（已寫好、等玩家看）。bodyKey 與文字由 UI 查表，這裡不放文字 */
+export interface LifeLetterMail {
+    readonly id: string;
+    readonly templateId: string;
+    readonly senderId: string;
+    readonly targetId: string | null;
+    readonly season: number;
+    readonly args: Readonly<Record<string, string | number>>;
+    readonly read: boolean;
+}
+
+/** 未讀來信數（給信箱入口的紅點與數字用） */
+export function unreadLifeLetters(list: readonly LifeLetterMail[]): number {
+    return list.filter((m) => !m.read).length;
+}
+
 /** 離開多久，信件封數上限是多少。負數或非有限值為 0 */
 export function letterCountFor(awayMs: number): number {
     if (!Number.isFinite(awayMs) || awayMs < 0) return 0;
