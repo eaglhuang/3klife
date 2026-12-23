@@ -36,6 +36,9 @@ export const LIFE_BYTES_LIMIT = 40 * 1024;
 /** 超過上限時一次壓到這裡，免得每次寫入都重壓 */
 const LIFE_BYTES_TARGET = LIFE_BYTES_LIMIT - 1536;
 
+/** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
+const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
+
 const TIER_RANK: Readonly<Record<LifeTier, number>> = { coarse: 0, mid: 1, fine: 2 };
 const KEPT = '~kept';
 const PLACE_LIMIT = 3;
@@ -236,7 +239,7 @@ export function lifeTierFor(facts: LifeTierFacts, topInteraction: boolean): Life
 
 /** 關係只記一段對同一人；前面步驟（誓約 > 恩仇 > 常在一起）不被後面蓋過；永久仇恨蓋過一切 */
 export function putRelation(p: LifeProfile, rel: LifeRelation): void {
-    const next: LifeRelation = { ...rel, strength: Math.max(rel.cause === 'H' ? OLD_FEUD_FLOOR : -100, Math.min(100, Math.round(rel.strength))) };
+    const next: LifeRelation = { ...rel, strength: Math.max(rel.cause === 'H' ? OLD_FEUD_FLOOR : -100, Math.min(100, roundHalfUp(rel.strength))) };
     const i = p.relations.findIndex((r) => r.target === rel.target);
     if (i < 0) { p.relations.push(next); return; }
     const old = p.relations[i];
@@ -250,7 +253,7 @@ export function addLifeEvent(p: LifeProfile, event: LifeEvent): void {
 }
 
 export function nudgeTrait(p: LifeProfile, trait: LifeTrait, delta: number): void {
-    p.traits[trait] = Math.max(-TRAIT_DELTA_LIMIT, Math.min(TRAIT_DELTA_LIMIT, (p.traits[trait] ?? 0) + Math.round(delta)));
+    p.traits[trait] = Math.max(-TRAIT_DELTA_LIMIT, Math.min(TRAIT_DELTA_LIMIT, (p.traits[trait] ?? 0) + roundHalfUp(delta)));
 }
 
 export function noteLifePlace(p: LifeProfile, placeId: string): void {
@@ -425,7 +428,7 @@ export function relationBetween(state: LifeProfileState, ctx: KinContext, a: str
     for (const mid of close) {
         const theirs = readLifeProfile(state, mid.id)?.relations.find((r) => r.target === b) ?? seeds?.feelingsOf(mid.id).find((r) => r.target === b);
         if (!theirs) continue;
-        const strength = Math.round((effectiveStrength(theirs, season) * mid.mine) / 200);
+        const strength = roundHalfUp((effectiveStrength(theirs, season) * mid.mine) / 200);
         if (strength !== 0 && (!best || Math.abs(strength) > Math.abs(best.strength))) best = { step: 5, kind: strength > 0 ? 'friendOfFriend' : 'enemyOfFriend', strength };
     }
     return best;

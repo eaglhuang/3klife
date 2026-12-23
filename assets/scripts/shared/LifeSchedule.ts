@@ -9,6 +9,9 @@
 import { LIFE_TRAITS, type LifeEventType, type LifeTrait, type TraitVector } from './LifeProfileCodec';
 import type { ScheduleEntry, SchedulePeriod, SchedulePersona, ScheduleRole, ScheduleTable } from './HeroScheduleTable';
 
+/** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
+const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
+
 export const SCHEDULE_PERIODS: readonly SchedulePeriod[] = ['morning', 'noon', 'afternoon', 'evening', 'night'];
 export const HOME_PLACE = 'home_lord_mansion';
 /** 未滿此齡不喝酒、不出征、不打工 */
@@ -114,6 +117,11 @@ export interface ScheduleProvider {
     plan(input: ScheduleInput): ScheduleResult | Promise<ScheduleResult>;
 }
 
+/** 本機直接算完的提供者（公式版）；需要連線的其他算法才用上面的非同步形狀 */
+export interface SyncScheduleProvider extends ScheduleProvider {
+    plan(input: ScheduleInput): ScheduleResult;
+}
+
 /** 固定種子亂數：同一組鍵永遠同一個 0～1 */
 export function scheduleRoll(key: string): number {
     let h = 0x811c9dc5;
@@ -148,7 +156,7 @@ const PERSONA_BIAS: Readonly<Record<SchedulePersona, Partial<TraitVector>>> = {
 
 export function innateTraits(f: InnateFacts): TraitVector {
     const t = zeroTraits();
-    const scale = (v: number): number => Math.round((v - 60) / 2);
+    const scale = (v: number): number => roundHalfUp((v - 60) / 2);
     t.martial = scale(f.str);
     t.study = scale(f.int);
     t.work = scale(f.pol);
@@ -160,7 +168,7 @@ export function innateTraits(f: InnateFacts): TraitVector {
 /** 新生兒天生傾向：父 40%、母 40%、自己的隨機 20% */
 export function childInnateTraits(father: TraitVector, mother: TraitVector, seed: string): TraitVector {
     const t = zeroTraits();
-    for (const k of LIFE_TRAITS) t[k] = Math.round(father[k] * 0.4 + mother[k] * 0.4 + (scheduleRoll(`${seed}|${k}`) * 50 - 25) * 0.2);
+    for (const k of LIFE_TRAITS) t[k] = roundHalfUp(father[k] * 0.4 + mother[k] * 0.4 + (scheduleRoll(`${seed}|${k}`) * 50 - 25) * 0.2);
     return t;
 }
 
@@ -650,7 +658,7 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
 
 const signature = (slots: readonly ScheduleSlot[]): string => slots.map((x) => `${x.period}:${x.locationId}/${x.activity}`).join(',');
 
-export const formulaScheduleProvider: ScheduleProvider & { plan(input: ScheduleInput): ScheduleResult } = {
+export const formulaScheduleProvider: SyncScheduleProvider = {
     id: 'formula.v1',
     plan(input: ScheduleInput): ScheduleResult {
         const out: ScheduleResult = { slots: [], nudges: [], encounters: [] };

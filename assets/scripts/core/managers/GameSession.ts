@@ -25,7 +25,7 @@
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeProfile, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
-import type { LifeEventType, LifeProfile, LifeTier } from '../../shared/LifeProfileCodec';
+import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
@@ -2620,6 +2620,10 @@ export class GameSession implements AcademyRecordPort {
     private _lifeGrudgeMiss = 0;
     /** 讀一位武將的人生檔案（只供讀取）。不得用於價格、促銷。 */
     public lifeProfileOf(generalId: string): LifeProfile | null { return readLifeProfile(this._lordDeeds, generalId); }
+    /** 同上，但還沒有紀錄（含舊存檔）時給預設檔案；不寫入存檔 */
+    public lifeProfileOrDefaultOf(generalId: string): LifeProfile {
+        return this.lifeProfileOf(generalId) ?? emptyLifeProfile(this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds))));
+    }
 
     /** 主公與武將互動：完成處記一筆；內部出錯吞掉，不讓原動作失敗（season 取自時鐘，atSec 為牆上時間秒）。 */
     private _noteLordBond(rawId: string, input: Omit<LordDeedInput, 'season' | 'atSec'>): void {
@@ -9944,7 +9948,7 @@ export class GameSession implements AcademyRecordPort {
             if (result === 'player-win') this._seasonActivity.battlesWon += 1; else this._seasonActivity.battlesLost += 1;
             this._recordEventJournal(result === 'player-win' ? 'BATTLE_WIN' : 'BATTLE_LOSE', this._journalSubjects(deployedIds));
             this._recordMindBattle(deployedIds, result === 'player-win', options);
-            if (result === 'enemy-win') this._noteLifeEvent(this._journalSubjects(deployedIds), 'defeat');
+            if (result === 'enemy-win') this._noteLifeEvent(this._journalSubjects(deployedIds).map((x) => x.uid), 'defeat');
             if (result === 'player-win' && !options.defense) this._queueVictoryChat(deployedIds, options);
         }
         const comradeChanged = this._recordBattleComrades(result, Boolean(options.sortie));

@@ -247,6 +247,25 @@ export function createLifeProfileStoreSuite(): TestSuite {
         assert.isTrue(vital.every(([id, target]) => read.get(id)!.relations.some((r) => r.target === target && !r.brief)), '重要關係完整保留');
     });
 
+    suite.test('沒有 lifeProfile 的舊存檔正常載入，讀得到預設檔案，之後照常寫入', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const first = new GameSession(75);
+        first.setSaveService(new PlayerSaveService(adapter));
+        first.startNewGame(75);
+        await first.save();
+        const old = JSON.parse(JSON.stringify(await adapter.get<unknown>(PLAYER_SAVE_KEY)));
+        delete old.lifeProfile;
+        await adapter.set(PLAYER_SAVE_KEY, old);
+        const session = new GameSession(76);
+        session.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await session.load(), '舊存檔載入');
+        assert.equals(null, session.lifeProfileOf('guan-yu'), '尚無紀錄');
+        const def = session.lifeProfileOrDefaultOf('guan-yu');
+        assert.equals(0, def.relations.length + def.events.length, '預設是空的');
+        (session as unknown as { _noteLifeOath(ids: string[]): void })._noteLifeOath(['guan-yu', 'liu-bei']);
+        assert.equals(1, session.lifeProfileOf('guan-yu')!.events.length, '照常寫入');
+    });
+
     suite.test('GameSession：知己結親寫進雙方關係與大事', () => {
         const session = new GameSession(73);
         session.startNewGame(73);

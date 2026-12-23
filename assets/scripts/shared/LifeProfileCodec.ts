@@ -88,7 +88,10 @@ const TIER_NAMES = invert(TIER_CODES);
 const RELATION_NAMES = invert<LifeRelationKind>(LIFE_RELATION_CODES);
 const EVENT_NAMES = invert<LifeEventType>(LIFE_EVENT_CODES);
 
-const b36 = (n: number): string => Math.round(n).toString(36);
+/** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
+const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
+
+const b36 = (n: number): string => roundHalfUp(n).toString(36);
 /** 文字欄位不可含分隔字元 */
 const clean = (s: string): string => s.replace(/[|,;*]/g, '');
 
@@ -101,7 +104,7 @@ export function encodeLifeProfile(p: LifeProfile, dictIds: readonly string[]): s
         return b36(i);
     };
     const traits = LIFE_TRAITS.map((t, i) => {
-        const v = Math.round(p.traits[t] ?? 0);
+        const v = roundHalfUp(p.traits[t] ?? 0);
         return v === 0 ? '' : `${String.fromCharCode(65 + i)}${b36(v)}`;
     }).join('');
     const places = p.places.map((x) => {
