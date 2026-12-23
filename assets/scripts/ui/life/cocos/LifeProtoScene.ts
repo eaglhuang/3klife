@@ -26,7 +26,7 @@ import { bondingRuntimeFor, courtshipStatus, proposalChance } from '../../../cor
 import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmaker';
 import bondingConfig from '../../../../resources/data/master/bonding-config.json';
 import {
-    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
+    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { LifeStreetStory } from './LifeStreetStory';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
@@ -1385,7 +1385,8 @@ export class LifeProtoScene extends Component {
         this.firstGuideAcc = 0.5; // 下一幀就收教學條
         if (zoom) this.storyZoom = { x: cx, y, t: 0 };
         const k = zoom ? STORY_ZOOM : 1;
-        return { x: cx + this.panX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
+        const screenX = zoom ? cx * k + this.storyCamX(cx) : cx + this.panX;
+        return { x: screenX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
     }
 
     private endStoryStage(): void {
@@ -1401,13 +1402,18 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 小劇場拉近後世界層的水平位置：兩人置中 */
+    private storyCamX(x: number): number {
+        return storyCameraX(x, STORY_ZOOM, Math.max(this.w, this.worldW), this.w);
+    }
+
     private stepStoryZoom(dt: number): void {
         const z = this.storyZoom;
         if (!z) return;
         z.t = Math.min(1, z.t + dt / 0.6);
         const k = 1 + (STORY_ZOOM - 1) * z.t;
         this.worldNode.setScale(k, k, 1);
-        this.worldNode.setPosition(this.panX + z.x * (1 - k), z.y * (1 - k), 0);
+        this.worldNode.setPosition(this.panX + (this.storyCamX(z.x) - this.panX) * z.t, z.y * (1 - k), 0);
     }
 
     private stepStoryHold(a: Actor, hold: StoryHold, dt: number): void {
@@ -4490,7 +4496,7 @@ export class LifeProtoScene extends Component {
     private bubbleView(): { l: number; r: number; b: number; t: number } {
         const z = this.storyZoom;
         const k = z ? STORY_ZOOM : 1;
-        const px = this.panX + (z ? z.x * (1 - k) : 0);
+        const px = z ? this.storyCamX(z.x) : this.panX;
         const py = z ? z.y * (1 - k) : 0;
         return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k };
     }
