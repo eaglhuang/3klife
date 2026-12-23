@@ -20,17 +20,39 @@ export interface AcademyMoodStageRules {
     stageMinMood: number[];
     stageAnchorMood: number[];
     trainSuccessModPct: number[];
+    /** 訓練收益倍率（百分比，五段專用；舊三段仍讀 academy-growth-rules.json 的 mood.tiers） */
+    gainPct: number[];
+    /** 五段專用整體訓練係數（百分比，108 = x1.08）；乘在 gainPct 上，只在五段開啟時使用 */
+    trainCoefPct: number;
     injuryChanceMul: number[];
     normalStage: number;
     idleRecoverStages: number;
     activities: Record<AcademyMoodActivity, { stageDelta: number; cost: number }>;
     trainFailStageDelta: number;
+    /** P1 對準占比專用區塊（五段開啟時才由引擎使用） */
+    p1: AcademyMoodP1Rules;
+}
+
+export interface AcademyMoodP1Rules {
+    trainSuccessDropPct: number;
+    restHighHold: boolean;
+    restNormalRisePct: number;
+    turnUpPct: number;
+    turnDownPct: number;
+    turnEvents: AcademyMoodTurnEvent[];
+}
+
+export interface AcademyMoodTurnEvent {
+    id: string;
+    dir: 'up' | 'down';
+    lineKey: string;
+    zhTW: string;
 }
 
 export const ACADEMY_MOOD_STAGE_RULES: AcademyMoodStageRules = moodJson as unknown as AcademyMoodStageRules;
 
-/** 功能開關：預設關閉，不改現有平衡 */
-export const ACADEMY_MOOD_STAGES: { enabled: boolean } = { enabled: false };
+/** 功能開關：預設開啟（true）；關閉時整套五段心情、相遇候選、每回合起伏都不作用，行為與 v13 相同 */
+export const ACADEMY_MOOD_STAGES: { enabled: boolean } = { enabled: true };
 
 const TOP_STAGE = 4;
 
@@ -55,6 +77,11 @@ export function moodStageLabel(stage: AcademyMoodStage): string {
 /** 訓練成功率修正（百分點，加在成功率上） */
 export function moodTrainSuccessModPct(mood: number | undefined): number {
     return ACADEMY_MOOD_STAGE_RULES.trainSuccessModPct[moodStageOf(mood)];
+}
+
+/** 五段專用的訓練收益倍率（120 = x1.20）；只在 ACADEMY_MOOD_STAGES.enabled 時由呼叫端使用 */
+export function moodStageGainPct(mood: number | undefined): number {
+    return ACADEMY_MOOD_STAGE_RULES.gainPct[moodStageOf(mood)] * ACADEMY_MOOD_STAGE_RULES.trainCoefPct / 100;
 }
 
 /** 扭傷機率倍率 */
@@ -92,6 +119,43 @@ export function recoverTowardNormal(mood: number | undefined): number {
     if (cur === r.normalStage) return shiftMoodStages(mood, 0);
     const step = Math.min(r.idleRecoverStages, Math.abs(r.normalStage - cur));
     return shiftMoodStages(mood, cur < r.normalStage ? step : -step);
+}
+
+/**
+ * P1 休息：好／極好不再掉回普通；差／極差升 1 段；普通以 restNormalRisePct（百分比）機率升 1 段。
+ * roll100 為 [0,100) 的擲骰值（由呼叫端以該局種子產生）。
+ */
+export function recoverOnRestP1(mood: number | undefined, roll100: number): number {
+    const r = ACADEMY_MOOD_STAGE_RULES;
+    const p = r.p1;
+    const cur = moodStageOf(mood);
+    if (cur > r.normalStage) return p.restHighHold ? shiftMoodStages(mood, 0) : recoverTowardNormal(mood);
+    if (cur < r.normalStage) return recoverTowardNormal(mood);
+    return roll100 < p.restNormalRisePct ? shiftMoodStages(mood, 1) : shiftMoodStages(mood, 0);
+}
+
+/** P1 訓練成功後：以 trainSuccessDropPct 機率額外掉 1 段 */
+export function moodAfterTrainSuccessP1(mood: number | undefined, roll100: number): number {
+    return roll100 < ACADEMY_MOOD_STAGE_RULES.p1.trainSuccessDropPct ? shiftMoodStages(mood, -1) : shiftMoodStages(mood, 0);
+}
+
+/** P1 每回合相遇或事件：turnUpPct 機率 +1 段、turnDownPct 機率 -1 段（同一擲骰，互斥） */
+export function moodAfterTurnEventP1(mood: number | undefined, roll100: number): number {
+    const p = ACADEMY_MOOD_STAGE_RULES.p1;
+    if (roll100 < p.turnUpPct) return shiftMoodStages(mood, 1);
+    if (roll100 < p.turnUpPct + p.turnDownPct) return shiftMoodStages(mood, -1);
+    return shiftMoodStages(mood, 0);
+}
+
+/** P1 每回合事件的說明句：依方向挑一句（roll 為任意非負整數，取模） */
+export function pickMoodTurnEvent(dir: 'up' | 'down', roll: number): AcademyMoodTurnEvent | null {
+    const pool = ACADEMY_MOOD_STAGE_RULES.p1.turnEvents.filter((e) => e.dir === dir);
+    return pool.length === 0 ? null : pool[Math.abs(Math.floor(roll)) % pool.length];
+}
+
+/** 由語系鍵找每回合事件的繁中退回字（紀事與浮字缺譯時用） */
+export function moodTurnEventZhTw(lineKey: string): string | undefined {
+    return ACADEMY_MOOD_STAGE_RULES.p1.turnEvents.find((e) => e.lineKey === lineKey)?.zhTW;
 }
 
 /** 訓練失敗：-1 段 */

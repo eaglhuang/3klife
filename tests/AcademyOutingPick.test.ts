@@ -5,6 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import outingEvents from '../assets/resources/data/academy-outing-events.json';
 import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_MOOD_STAGES } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { outingSeasonOf, pickAcademyOutingEvent } from '../assets/scripts/core/systems/nurture/AcademyOutingEventPick';
 import {
     cloneAcademySnapshot,
@@ -20,6 +21,13 @@ function fresh(): AcademyStateSnapshot {
         worldSeed: 'w', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 1,
         initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 },
     });
+}
+
+/** 這幾個測試驗的是舊（旗標關閉）心情公式；五段心情預設開啟後要明確關掉，跑完還原 */
+function withLegacyMood<T>(fn: () => T): T {
+    const prev = ACADEMY_MOOD_STAGES.enabled;
+    ACADEMY_MOOD_STAGES.enabled = false;
+    try { return fn(); } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
 }
 
 export function createAcademyOutingPickSuite(): TestSuite {
@@ -50,7 +58,7 @@ export function createAcademyOutingPickSuite(): TestSuite {
         assert.isTrue(seen.size > 1, '不同回合應能抽到不同事件');
     });
 
-    suite.test('出遊結算寫入 lastOutingEvent（含 placeKey），精力與心情套用事件數值並夾限', () => {
+    suite.test('出遊結算寫入 lastOutingEvent（含 placeKey），精力與心情套用事件數值並夾限（舊心情公式，五段旗標關）', () => withLegacyMood(() => {
         const s = fresh();
         s.energy = 40;
         s.mood = 50;
@@ -61,15 +69,46 @@ export function createAcademyOutingPickSuite(): TestSuite {
         assert.equals(expected.placeKey, (after.lastOutingEvent as { placeKey?: string } | null)?.placeKey ?? '', 'placeKey');
         assert.equals(40 + expected.energyGain, after.energy, '精力加事件回復量');
         assert.equals(50 + expected.moodDelta, after.mood, '心情加事件心情量');
+    }));
+
+    suite.test('五段心情開啟：出遊仍寫入 lastOutingEvent 與精力回復，心情落在合法範圍內', () => {
+        const prev = ACADEMY_MOOD_STAGES.enabled;
+        ACADEMY_MOOD_STAGES.enabled = true;
+        try {
+            const s = fresh();
+            s.energy = 40;
+            s.mood = 50;
+            const expected = pickAcademyOutingEvent(s.inheritSeedHex ?? `${s.clanUuid}|${s.childId}|${s.academyId}`, s.currentTurn, 0);
+            const after = resolveAcademyAction(s, { actionType: 'OUTING' });
+            assert.equals(expected.titleKey, after.lastOutingEvent?.titleKey ?? '', 'titleKey');
+            assert.equals(expected.placeKey, (after.lastOutingEvent as { placeKey?: string } | null)?.placeKey ?? '', 'placeKey');
+            assert.equals(40 + expected.energyGain, after.energy, '精力加事件回復量');
+            assert.inRange(after.mood ?? -1, 0, ACADEMY_GROWTH_RULES.mood.max, '心情在上下限內');
+        } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
     });
 
-    suite.test('出遊心情與精力仍受引擎上下限夾住', () => {
+    suite.test('出遊心情與精力仍受引擎上下限夾住（舊心情公式，五段旗標關）', () => withLegacyMood(() => {
         const s = fresh();
         s.energy = ACADEMY_ENERGY_MAX;
         s.mood = ACADEMY_GROWTH_RULES.mood.max;
         const after = resolveAcademyAction(s, { actionType: 'OUTING' });
         assert.equals(ACADEMY_ENERGY_MAX, after.energy, '精力不超過上限');
         assert.equals(ACADEMY_GROWTH_RULES.mood.max, after.mood, '心情不超過上限');
+    }));
+
+    suite.test('五段心情開啟：頂端與底端出遊後心情與精力仍在上下限內', () => {
+        const prev = ACADEMY_MOOD_STAGES.enabled;
+        ACADEMY_MOOD_STAGES.enabled = true;
+        try {
+            for (const mood of [0, ACADEMY_GROWTH_RULES.mood.max]) {
+                const s = fresh();
+                s.energy = ACADEMY_ENERGY_MAX;
+                s.mood = mood;
+                const after = resolveAcademyAction(s, { actionType: 'OUTING' });
+                assert.equals(ACADEMY_ENERGY_MAX, after.energy, '精力不超過上限');
+                assert.inRange(after.mood ?? -1, 0, ACADEMY_GROWTH_RULES.mood.max, '心情在上下限內');
+            }
+        } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
     });
 
     suite.test('舊存檔缺 inheritSeedHex 仍可出遊且確定性', () => {
