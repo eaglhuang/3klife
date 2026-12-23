@@ -1,13 +1,12 @@
 /**
- * LifeLetters 測試 — 武將寫信給主公的純邏輯：來信封數、離線事件、選信規則。
+ * LifeLetters 測試 — 武將寫信給主公的純邏輯：來信封數上限、選信規則。
+ * 只用真實事件（LifeHappening），沒有事件就沒有信。
  */
 import { assert, TestSuite } from './TestRunner';
 import type { LifeHappening } from '../assets/scripts/core/life/LifeHappening';
 import {
     letterCountFor,
-    makeAwayHappenings,
     planLetters,
-    type LifeLetterPair,
     type LifeLetterTemplate,
     type PlanLettersInput,
 } from '../assets/scripts/core/life/LifeLetters';
@@ -24,10 +23,10 @@ const tpl = (over: Partial<LifeLetterTemplate> & { id: string }): LifeLetterTemp
     kind: 'brawl', side: 'actor', bodyKey: `letter.${over.id}`, ...over,
 });
 
-/** 一對武將的雙方通用樣板 */
+/** 一種種類的雙方通用樣板 */
 const bothSides = (kind: LifeLetterTemplate['kind'] = 'brawl'): LifeLetterTemplate[] => [
-    tpl({ id: 'gen.actor', kind, side: 'actor' }),
-    tpl({ id: 'gen.target', kind, side: 'target' }),
+    tpl({ id: `gen.actor.${String(kind)}`, kind, side: 'actor' }),
+    tpl({ id: `gen.target.${String(kind)}`, kind, side: 'target' }),
 ];
 
 const noPersona = (): string | undefined => undefined;
@@ -37,22 +36,12 @@ const plan = (over: Partial<PlanLettersInput> = {}) => planLetters({
     seed: 'seed-a', ...over,
 });
 
-const pairs: LifeLetterPair[] = [
-    { a: 'liu-bei', b: 'guan-yu', relation: 'sworn' },
-    { a: 'zhang-fei', b: 'lu-bu', relation: 'rival' },
-];
-const cast = ['liu-bei', 'guan-yu', 'zhang-fei', 'lu-bu'];
-
-const away = (over: Partial<Parameters<typeof makeAwayHappenings>[0]> = {}) => makeAwayHappenings({
-    leftAtMs: 0, returnedAtMs: 12 * HOUR, season: 5, slotSeq: 2, pairs, cast, seed: 'seed-a', ...over,
-});
-
 export function createLifeLettersSuite(): TestSuite {
     const suite = new TestSuite('LifeLetters (武將寫信給主公)');
 
-    // ---- 來信封數 ----
+    // ---- 來信封數上限 ----
 
-    suite.test('封數門檻：未滿 4 小時為 0，之後逐級增加，48 小時以上為 5', () => {
+    suite.test('封數上限門檻：未滿 4 小時為 0，之後逐級增加，48 小時以上為 5', () => {
         assert.equals(0, letterCountFor(0));
         assert.equals(0, letterCountFor(4 * HOUR - 1));
         assert.equals(1, letterCountFor(4 * HOUR));
@@ -64,51 +53,20 @@ export function createLifeLettersSuite(): TestSuite {
         assert.equals(5, letterCountFor(200 * HOUR));
     });
 
-    suite.test('封數：負數、NaN、Infinity 都是 0', () => {
+    suite.test('封數上限：負數、NaN、Infinity 都是 0', () => {
         assert.equals(0, letterCountFor(-1));
         assert.equals(0, letterCountFor(-48 * HOUR));
         assert.equals(0, letterCountFor(Number.NaN));
         assert.equals(0, letterCountFor(Number.POSITIVE_INFINITY));
     });
 
-    // ---- 離線事件 ----
-
-    suite.test('離線事件：未滿 4 小時或無可用武將對時回傳空陣列', () => {
-        assert.lengthEquals(0, away({ returnedAtMs: 3 * HOUR }));
-        assert.lengthEquals(0, away({ pairs: [] }));
-        assert.lengthEquals(0, away({ cast: [] }));
-        assert.lengthEquals(0, away({ leftAtMs: 12 * HOUR, returnedAtMs: 0 }));
+    suite.test('上限是上限：離開 48 小時（上限 5）但沒有真實事件，就是 0 封', () => {
+        const cap = letterCountFor(48 * HOUR);
+        assert.equals(5, cap);
+        assert.lengthEquals(0, plan({ happenings: [], templates: bothSides(), count: cap }));
     });
 
-    suite.test('離線事件：數量等於封數，id 唯一且以 away 開頭，舊到新排列', () => {
-        const events = away();
-        assert.lengthEquals(3, events);
-        assert.equals(3, new Set(events.map((e) => e.id)).size);
-        events.forEach((e) => assert.isTrue(e.id.startsWith('away')));
-        for (let i = 1; i < events.length; i++) {
-            assert.isTrue(events[i - 1].atSec < events[i].atSec);
-        }
-    });
-
-    suite.test('離線事件：只產生武將之間的事，不含主公行為，且 effects 為空', () => {
-        const forbidden = ['treat', 'splurge', 'scammed', 'lord_step_in'];
-        const many = away({ returnedAtMs: 48 * HOUR, seed: 'many' });
-        assert.lengthEquals(5, many);
-        many.forEach((e) => {
-            assert.isTrue(e.targetId !== null);
-            assert.isTrue(e.actorId !== e.targetId);
-            assert.isFalse(forbidden.includes(e.kind));
-            assert.equals(0, Object.keys(e.effects).length);
-            assert.equals(0, Object.keys(e.extra).length);
-        });
-    });
-
-    suite.test('離線事件：同樣輸入結果完全相同', () => {
-        assert.equals(JSON.stringify(away()), JSON.stringify(away()));
-        assert.isFalse(JSON.stringify(away()) === JSON.stringify(away({ seed: 'other' })));
-    });
-
-    // ---- 選信 ----
+    // ---- 空輸入與不足 ----
 
     suite.test('空輸入：沒有事件、沒有樣板、封數為 0 都回傳空陣列', () => {
         assert.lengthEquals(0, plan());
@@ -122,6 +80,8 @@ export function createLifeLettersSuite(): TestSuite {
         assert.lengthEquals(2, out);
         assert.doesNotThrow(() => plan({ happenings: [hp()], templates: [tpl({ id: 'only.actor' })], count: 3 }));
     });
+
+    // ---- 每人一封、真實優先、排除 ----
 
     suite.test('每人最多一封', () => {
         const events = [
@@ -138,21 +98,10 @@ export function createLifeLettersSuite(): TestSuite {
         assert.equals(senders.length, new Set(senders).size);
     });
 
-    suite.test('真實事件優先於離線事件', () => {
-        const real = hp({ id: 'h1', actorId: 'liu-bei', targetId: null, kind: 'drunk' });
-        const offline = hp({ id: 'away1', actorId: 'zhang-fei', targetId: 'lu-bu', kind: 'brawl' });
-        const templates = [tpl({ id: 'self', kind: ['drunk', 'brawl'], side: 'actor' })];
-        const out = plan({ happenings: [offline, real], templates, count: 1 });
-        assert.lengthEquals(1, out);
-        assert.equals('liu-bei', out[0].senderId);
-    });
-
     suite.test('excludePairs：晨報已用的一對不選，不分順序', () => {
         const events = [hp({ actorId: 'zhang-fei', targetId: 'zhao-yun' })];
-        const out1 = plan({ happenings: events, templates: bothSides(), count: 3, excludePairs: [{ a: 'zhao-yun', b: 'zhang-fei' }] });
-        assert.lengthEquals(0, out1);
-        const out2 = plan({ happenings: events, templates: bothSides(), count: 3, excludePairs: [{ a: 'zhang-fei', b: 'zhao-yun' }] });
-        assert.lengthEquals(0, out2);
+        assert.lengthEquals(0, plan({ happenings: events, templates: bothSides(), count: 3, excludePairs: [{ a: 'zhao-yun', b: 'zhang-fei' }] }));
+        assert.lengthEquals(0, plan({ happenings: events, templates: bothSides(), count: 3, excludePairs: [{ a: 'zhang-fei', b: 'zhao-yun' }] }));
     });
 
     suite.test('recentTemplateIds：最近用過的樣板不選', () => {
@@ -163,12 +112,23 @@ export function createLifeLettersSuite(): TestSuite {
         assert.equals('new', out[0].templateId);
     });
 
+    suite.test('真實事件：大事優先於小事（同級才洗牌）', () => {
+        const small = hp({ id: 'h1', kind: 'chat', weight: 'small', actorId: 'liu-bei', targetId: null, slotSeq: 1 });
+        const big = hp({ id: 'h2', kind: 'brawl', weight: 'big', actorId: 'zhang-fei', targetId: null, slotSeq: 2 });
+        const templates = [tpl({ id: 'self', kind: ['chat', 'brawl'], side: 'actor' })];
+        for (let s = 0; s < 10; s++) {
+            const out = plan({ happenings: [small, big], templates, count: 1, seed: `big-${s}` });
+            assert.equals('zhang-fei', out[0].senderId);
+        }
+    });
+
+    // ---- 成對與第二段 ----
+
     suite.test('count>=3 且資料許可：至少一件兩人事件雙方各寫一封，且相鄰', () => {
-        const events = [hp({ id: 'h1', actorId: 'zhang-fei', targetId: 'zhao-yun', kind: 'brawl' })];
-        const out = plan({ happenings: events, templates: bothSides(), count: 3 });
+        const out = plan({ happenings: [hp({ id: 'h1', actorId: 'zhang-fei', targetId: 'zhao-yun' })], templates: bothSides(), count: 3 });
         assert.lengthEquals(2, out);
         assert.equals(out[0].happeningKey, out[1].happeningKey);
-        assert.equals(new Set(out.map((l) => l.senderId)).size, 2);
+        assert.equals(2, new Set(out.map((l) => l.senderId)).size);
         assert.isTrue(out.some((l) => l.senderId === 'zhang-fei'));
         assert.isTrue(out.some((l) => l.senderId === 'zhao-yun'));
     });
@@ -178,6 +138,26 @@ export function createLifeLettersSuite(): TestSuite {
         assert.lengthEquals(1, out);
         assert.equals('zhang-fei', out[0].senderId);
     });
+
+    suite.test('第二段：每件事先只取一封，名額只有 2 時兩封來自不同事件', () => {
+        const a = hp({ id: 'h1', kind: 'brawl', actorId: 'zhang-fei', targetId: 'zhao-yun', slotSeq: 2 });
+        const b = hp({ id: 'h2', kind: 'quarrel', actorId: 'liu-bei', targetId: 'guan-yu', slotSeq: 3 });
+        const out = plan({ happenings: [a, b], templates: [...bothSides('brawl'), ...bothSides('quarrel')], count: 2 });
+        assert.lengthEquals(2, out);
+        assert.isTrue(out[0].happeningKey !== out[1].happeningKey);
+    });
+
+    suite.test('第二段：名額還有剩才補另一方，補的那封緊接在同一件事旁邊', () => {
+        const a = hp({ id: 'h1', kind: 'brawl', actorId: 'zhang-fei', targetId: 'zhao-yun', slotSeq: 2 });
+        const b = hp({ id: 'h2', kind: 'quarrel', actorId: 'liu-bei', targetId: 'guan-yu', slotSeq: 3 });
+        const out = plan({ happenings: [a, b], templates: [...bothSides('brawl'), ...bothSides('quarrel')], count: 4 });
+        assert.lengthEquals(4, out);
+        assert.equals(out[0].happeningKey, out[1].happeningKey);
+        assert.equals(out[2].happeningKey, out[3].happeningKey);
+        assert.equals(4, new Set(out.map((l) => l.senderId)).size);
+    });
+
+    // ---- 個人與性格 ----
 
     suite.test('個人專屬樣板優先於性格通用樣板', () => {
         const templates = [
@@ -196,38 +176,60 @@ export function createLifeLettersSuite(): TestSuite {
 
     suite.test('性格樣板：寄信人性格不同不選', () => {
         const templates = [tpl({ id: 'wise', side: 'actor', persona: '智謀' })];
-        const personaOf = () => '勇猛';
-        assert.lengthEquals(0, plan({ happenings: [hp()], templates, count: 1, personaOf }));
+        assert.lengthEquals(0, plan({ happenings: [hp()], templates, count: 1, personaOf: () => '勇猛' }));
     });
+
+    // ---- extraMatch 與種類 ----
 
     suite.test('條件越多的樣板越優先（extraMatch 與 outcome 都算）', () => {
         const templates = [
             tpl({ id: 'plain', side: 'actor' }),
-            tpl({ id: 'flower', side: 'actor', extraMatch: { spendKind: 'flower' } }),
-            tpl({ id: 'flower.fail', side: 'actor', outcome: 'fail', extraMatch: { spendKind: 'flower' } }),
+            tpl({ id: 'flower', side: 'actor', extraMatch: { item: 'flower' } }),
+            tpl({ id: 'flower.fail', side: 'actor', outcome: 'fail', extraMatch: { item: 'flower' } }),
         ];
-        const withExtra = hp({ extra: { spendKind: 'flower' } });
-        const out = plan({ happenings: [withExtra], templates, count: 1 });
+        const out = plan({ happenings: [hp({ extra: { item: 'flower' } })], templates, count: 1 });
         assert.equals('flower.fail', out[0].templateId);
-        const noExtra = plan({ happenings: [hp()], templates, count: 1 });
-        assert.equals('plain', noExtra[0].templateId);
+        assert.equals('plain', plan({ happenings: [hp()], templates, count: 1 })[0].templateId);
     });
 
     suite.test('extraMatch：每一項都要相等，不符合就不選，不丟例外', () => {
-        const templates = [tpl({ id: 'flower', kind: 'splurge', side: 'actor', extraMatch: { spendKind: 'flower', n: 2 } })];
-        const partial = hp({ kind: 'splurge', extra: { spendKind: 'flower', n: 1 } });
-        assert.lengthEquals(0, plan({ happenings: [partial], templates, count: 1 }));
-        const missing = hp({ kind: 'splurge', extra: { spendKind: 'flower' } });
-        assert.lengthEquals(0, plan({ happenings: [missing], templates, count: 1 }));
-        const full = hp({ kind: 'splurge', extra: { spendKind: 'flower', n: 2 } });
-        assert.lengthEquals(1, plan({ happenings: [full], templates, count: 1 }));
+        const templates = [tpl({ id: 'flower', kind: 'splurge', side: 'actor', extraMatch: { item: 'flower', n: 2 } })];
+        assert.lengthEquals(0, plan({ happenings: [hp({ kind: 'splurge', extra: { item: 'flower', n: 1 } })], templates, count: 1 }));
+        assert.lengthEquals(0, plan({ happenings: [hp({ kind: 'splurge', extra: { item: 'flower' } })], templates, count: 1 }));
+        assert.lengthEquals(1, plan({ happenings: [hp({ kind: 'splurge', extra: { item: 'flower', n: 2 } })], templates, count: 1 }));
     });
 
-    suite.test('沒有對應樣板的種類直接跳過，不寫死種類清單', () => {
-        const events = [hp({ kind: 'treat' as LifeHappening['kind'] }), hp({ id: 'h2', kind: 'brawl' })];
-        const out = plan({ happenings: events, templates: [tpl({ id: 'b', kind: 'brawl', side: 'actor' })], count: 2 });
-        assert.lengthEquals(1, out);
-        assert.equals('brawl', out[0].args.kind);
+    suite.test('extraMatch 分得出 lord_step_in 的 choice（stop／watch／fan）', () => {
+        const templates = [
+            tpl({ id: 'lord.stop', kind: 'lord_step_in', side: 'actor', extraMatch: { choice: 'stop' } }),
+            tpl({ id: 'lord.fan', kind: 'lord_step_in', side: 'actor', extraMatch: { choice: 'fan' } }),
+        ];
+        const ev = (choice: string) => hp({ kind: 'lord_step_in', causeId: 'h0', extra: { choice } });
+        assert.equals('lord.stop', plan({ happenings: [ev('stop')], templates, count: 1 })[0].templateId);
+        assert.equals('lord.fan', plan({ happenings: [ev('fan')], templates, count: 1 })[0].templateId);
+        assert.lengthEquals(0, plan({ happenings: [ev('watch')], templates, count: 1 }));
+    });
+
+    suite.test('extraMatch 分得出 splurge 的 item（flower 與 wine 不混）', () => {
+        const templates = [
+            tpl({ id: 'flower', kind: 'splurge', side: 'actor', extraMatch: { item: 'flower' } }),
+            tpl({ id: 'wine', kind: 'splurge', side: 'actor', extraMatch: { item: 'wine' } }),
+        ];
+        const ev = (item: string) => hp({ kind: 'splurge', targetId: null, extra: { item } });
+        assert.equals('flower', plan({ happenings: [ev('flower')], templates, count: 1 })[0].templateId);
+        assert.equals('wine', plan({ happenings: [ev('wine')], templates, count: 1 })[0].templateId);
+    });
+
+    suite.test('新種類：treat、scammed、refuse_order、confess、break_up 都能對到樣板，沒樣板則跳過', () => {
+        const kinds = ['treat', 'scammed', 'refuse_order', 'confess', 'break_up'] as const;
+        const events = kinds.map((k, i) => hp({
+            id: `h${i + 1}`, kind: k, season: 9, slotSeq: i + 1, actorId: `g${i}`, targetId: null,
+            extra: k === 'refuse_order' ? { orderedSceneId: 'street' } : {},
+        }));
+        const templates = kinds.map((k) => tpl({ id: `t.${k}`, kind: k, side: 'actor' }));
+        const out = plan({ happenings: [...events, hp({ id: 'h9', kind: 'eat', targetId: null, actorId: 'lone' })], templates, count: 9 });
+        assert.equals(5, out.length);
+        assert.equals([...kinds].sort().join(), out.map((l) => String(l.args.kind)).sort().join());
     });
 
     suite.test('kind 可以是多個種類；單一樣板也能對到', () => {
@@ -242,6 +244,8 @@ export function createLifeLettersSuite(): TestSuite {
         assert.lengthEquals(1, out);
         assert.isTrue(out[0].targetId === null);
     });
+
+    // ---- 識別與確定性 ----
 
     suite.test('信的 id 與對象：由 happeningKey 加寄信人組成，對象是另一方', () => {
         const out = plan({ happenings: [hp()], templates: bothSides(), count: 3 });
@@ -271,15 +275,6 @@ export function createLifeLettersSuite(): TestSuite {
             seed: 'stable',
         });
         assert.equals(JSON.stringify(mk('h1')), JSON.stringify(mk('h99')));
-    });
-
-    suite.test('離線事件也能被選信，結果同樣確定', () => {
-        const events = away({ returnedAtMs: 24 * HOUR, seed: 'away-plan' });
-        const templates = [...bothSides('spar'), ...bothSides('brawl'), ...bothSides('quarrel'), ...bothSides('chat')];
-        const input = { happenings: events, templates, count: 4, personaOf: noPersona, excludePairs: [], recentTemplateIds: [], seed: 'away-plan' };
-        const a = planLetters(input);
-        assert.isTrue(a.length > 0);
-        assert.equals(JSON.stringify(a), JSON.stringify(planLetters(input)));
     });
 
     return suite;

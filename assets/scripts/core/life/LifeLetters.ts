@@ -1,8 +1,8 @@
 /**
  * LifeLetters — 武將寫信給主公（純 TS，不依賴 cc、不碰存檔、不改事件簿）。
  *
- * 主公不在時，武將自己鬧出的事由當事人寫信來告狀或炫耀。
- * - 離線事件（makeAwayHappenings）只產生武將與武將之間的事，不代表主公行為。
+ * 主公不在時，武將把自己真實發生過的事寫成信來告狀或炫耀。
+ * - 只用真實紀錄（LifeHappening），不產生虛構事件；沒有事件就沒有信。
  * - 選信（planLetters）只讀 LifeHappening 的種類、結果、extra，不再依 effects 結算一次。
  * - 樣板只帶翻譯鍵（bodyKey），本模組不放任何顯示文字。
  * - 同樣輸入、同樣種子，結果必定相同；輸入陣列不會被改動。
@@ -11,11 +11,13 @@ import type {
     LifeHappening,
     LifeHappeningKind,
     LifeHappeningOutcome,
-    LifeHappeningWeight,
 } from './LifeHappening';
 import { makeRng } from './LifeSeedRng';
 
-/** 離開時數門檻（小時）→ 來信封數。由大到小排，取第一個符合的。門檻沿用離線互動的 4 小時 */
+/**
+ * 離開時數門檻（小時）→ 來信封數上限。由大到小排，取第一個符合的。門檻沿用離線互動的 4 小時。
+ * 這是上限：實際封數還要看有沒有真實事件可寫。
+ */
 export const LIFE_LETTER_AWAY_TIERS: ReadonlyArray<{ readonly minHours: number; readonly count: number }> = [
     { minHours: 48, count: 5 },
     { minHours: 24, count: 4 },
@@ -23,31 +25,6 @@ export const LIFE_LETTER_AWAY_TIERS: ReadonlyArray<{ readonly minHours: number; 
     { minHours: 8, count: 2 },
     { minHours: 4, count: 1 },
 ];
-
-/** 離線事件的兩人關係 */
-export type LifeLetterRelation = 'sworn' | 'spouse' | 'rival' | 'comrade';
-
-/** 離線事件用的武將關係對（由呼叫端給，模組不自己查關係資料） */
-export interface LifeLetterPair {
-    readonly a: string;
-    readonly b: string;
-    readonly relation: LifeLetterRelation;
-}
-
-/** 離線事件可用的種類，依關係分組。只含武將之間的事，不含主公行為（treat／splurge／scammed／lord_step_in） */
-export const LIFE_LETTER_AWAY_KINDS: Readonly<Record<LifeLetterRelation, readonly LifeHappeningKind[]>> = {
-    sworn: ['chat', 'banter', 'spar', 'befriend', 'gift'],
-    spouse: ['chat', 'gift', 'banter', 'quarrel', 'jealous', 'reconcile'],
-    rival: ['spar', 'brawl', 'quarrel', 'banter'],
-    comrade: ['chat', 'spar', 'banter', 'befriend', 'gift'],
-};
-
-/** 離線事件中屬於大事的種類 */
-const LIFE_LETTER_AWAY_BIG_KINDS: ReadonlySet<LifeHappeningKind> = new Set<LifeHappeningKind>([
-    'brawl', 'break_up_fight', 'quarrel',
-]);
-
-const OUTCOMES: readonly LifeHappeningOutcome[] = ['success', 'fail', 'refused', 'even'];
 
 /** 信件樣板。kind 可以是單一種類或多個種類 */
 export interface LifeLetterTemplate {
@@ -61,7 +38,7 @@ export interface LifeLetterTemplate {
     readonly persona?: string;
     /** 結果條件；省略表示任何結果 */
     readonly outcome?: LifeHappeningOutcome;
-    /** 事件 extra 的條件：每一項都要相等才符合（例 { spendKind: 'flower' }） */
+    /** 事件 extra 的條件：每一項都要相等才符合（例 { item: 'flower' }、{ choice: 'stop' }） */
     readonly extraMatch?: Readonly<Record<string, string | number>>;
     /** 翻譯鍵（i18n-requests），模組內不放顯示文字 */
     readonly bodyKey: string;
@@ -80,20 +57,11 @@ export interface LifeLetterPlan {
     readonly args: Readonly<Record<string, string | number>>;
 }
 
-export interface MakeAwayHappeningsInput {
-    readonly leftAtMs: number;
-    readonly returnedAtMs: number;
-    readonly season: number;
-    readonly slotSeq: number;
-    readonly pairs: readonly LifeLetterPair[];
-    /** 目前可以參與離線事件的武將 id；pairs 裡任一人不在這裡就跳過 */
-    readonly cast: readonly string[];
-    readonly seed: string;
-}
-
 export interface PlanLettersInput {
+    /** 真實發生過的事件（LifeHappening），不可是虛構的 */
     readonly happenings: readonly LifeHappening[];
     readonly templates: readonly LifeLetterTemplate[];
+    /** 封數上限，通常由 letterCountFor 給；沒有事件時實際為 0 */
     readonly count: number;
     readonly personaOf: (generalId: string) => string | undefined;
     /** 晨報已用過的武將對（不分順序）不選 */
@@ -103,7 +71,7 @@ export interface PlanLettersInput {
     readonly seed: string;
 }
 
-/** 離開多久可以收到幾封信。負數或非有限值為 0 */
+/** 離開多久，信件封數上限是多少。負數或非有限值為 0 */
 export function letterCountFor(awayMs: number): number {
     if (!Number.isFinite(awayMs) || awayMs < 0) return 0;
     const hours = awayMs / 3600000;
@@ -113,56 +81,14 @@ export function letterCountFor(awayMs: number): number {
     return 0;
 }
 
-/** 離線期間武將之間發生的事，回傳舊到新。effects 一律空物件（沒有發生結算） */
-export function makeAwayHappenings(input: MakeAwayHappeningsInput): LifeHappening[] {
-    const windowMs = input.returnedAtMs - input.leftAtMs;
-    const count = letterCountFor(windowMs);
-    if (count === 0) return [];
-
-    const castSet = new Set(input.cast);
-    const usable = input.pairs
-        .filter((p) => p.a !== p.b && castSet.has(p.a) && castSet.has(p.b) && LIFE_LETTER_AWAY_KINDS[p.relation] !== undefined)
-        .slice()
-        .sort((x, y) => pairKey(x.a, x.b).localeCompare(pairKey(y.a, y.b)) || x.relation.localeCompare(y.relation));
-    if (usable.length === 0) return [];
-
-    const rng = makeRng(`${input.seed}#away`);
-    const out: LifeHappening[] = [];
-    for (let i = 0; i < count; i++) {
-        const pair = usable[Math.floor(rng() * usable.length)];
-        const flip = rng() < 0.5;
-        const actorId = flip ? pair.b : pair.a;
-        const targetId = flip ? pair.a : pair.b;
-        const pool = LIFE_LETTER_AWAY_KINDS[pair.relation];
-        const kind = pool[Math.floor(rng() * pool.length)];
-        const outcome = OUTCOMES[Math.floor(rng() * OUTCOMES.length)];
-        const weight: LifeHappeningWeight = LIFE_LETTER_AWAY_BIG_KINDS.has(kind) ? 'big' : 'small';
-        // 離開時間平均切成 count+1 段，事件落在各段中間；atSec 為負數（進場前）
-        const at = input.leftAtMs + (windowMs * (i + 1)) / (count + 1);
-        out.push({
-            id: `away${i + 1}`,
-            kind,
-            weight,
-            actorId,
-            targetId,
-            outcome,
-            sceneId: 'away',
-            season: input.season,
-            slotSeq: input.slotSeq,
-            atSec: -Math.round((input.returnedAtMs - at) / 1000),
-            causeId: null,
-            reason: `relation.${pair.relation}`,
-            effects: {},
-            extra: {},
-        });
-    }
-    return out;
-}
-
-/** 選信。每人最多一封；真實事件優先於離線事件；至少一件兩人事件雙方各寫一封（count>=3 且資料許可） */
+/**
+ * 選信。每人最多一封；大事先於小事（同級才洗牌）；至少一件兩人事件雙方各寫一封並相鄰（count>=3 且資料許可）。
+ * 第二段先每件事取一封，名額還有剩才補另一方，補的那封插在同一件事旁邊。
+ * 沒有事件就回傳空陣列。
+ */
 export function planLetters(input: PlanLettersInput): LifeLetterPlan[] {
     const count = Number.isFinite(input.count) ? Math.floor(input.count) : 0;
-    if (count <= 0) return [];
+    if (count <= 0 || input.happenings.length === 0) return [];
 
     const rng = makeRng(`${input.seed}#plan`);
     const excluded = new Set(input.excludePairs.map((p) => pairKey(p.a, p.b)));
@@ -180,6 +106,11 @@ export function planLetters(input: PlanLettersInput): LifeLetterPlan[] {
     };
     const usedSenders = new Set<string>();
     const out: LifeLetterPlan[] = [];
+    const commit = (h: LifeHappening, sender: string, tpl: LifeLetterTemplate): void => {
+        out.push(buildLetter(h, sender, tpl));
+        usedSenders.add(sender);
+        ctx.usedTemplates.add(tpl.id);
+    };
 
     // 第一段：一件兩人事件，雙方各寫一封，連在一起放
     if (count >= 3) {
@@ -188,29 +119,41 @@ export function planLetters(input: PlanLettersInput): LifeLetterPlan[] {
             const a = pickTemplate(h, 'actor', h.actorId, ctx);
             const b = pickTemplate(h, 'target', h.targetId, ctx);
             if (!a || !b) continue;
-            for (const [tpl, sender] of [[a, h.actorId], [b, h.targetId]] as const) {
-                out.push(buildLetter(h, sender, tpl));
-                usedSenders.add(sender);
-                ctx.usedTemplates.add(tpl.id);
-            }
+            commit(h, h.actorId, a);
+            commit(h, h.targetId, b);
             break;
         }
     }
 
-    // 第二段：其餘名額依真實優先、再依離線的順序補滿
+    // 第二段（甲）：每件事先只取一封（actor 優先，沒有才取 target）
     for (const h of ordered) {
         if (out.length >= count) break;
         const sides: Array<['actor' | 'target', string]> = [['actor', h.actorId]];
         if (h.targetId !== null) sides.push(['target', h.targetId]);
         for (const [side, sender] of sides) {
-            if (out.length >= count) break;
             if (usedSenders.has(sender)) continue;
             const tpl = pickTemplate(h, side, sender, ctx);
             if (!tpl) continue;
-            out.push(buildLetter(h, sender, tpl));
-            usedSenders.add(sender);
-            ctx.usedTemplates.add(tpl.id);
+            commit(h, sender, tpl);
+            break;
         }
+    }
+
+    // 第二段（乙）：名額還有剩才回頭補另一方，插在同一件事的旁邊
+    for (const h of ordered) {
+        if (out.length >= count) break;
+        if (h.targetId === null) continue;
+        const key = happeningKey(h);
+        const idx = out.findIndex((l) => l.happeningKey === key);
+        if (idx < 0) continue;
+        const otherSide: 'actor' | 'target' = out[idx].senderId === h.actorId ? 'target' : 'actor';
+        const otherSender = otherSide === 'actor' ? h.actorId : h.targetId;
+        if (usedSenders.has(otherSender)) continue;
+        const tpl = pickTemplate(h, otherSide, otherSender, ctx);
+        if (!tpl) continue;
+        out.splice(idx + 1, 0, buildLetter(h, otherSender, tpl));
+        usedSenders.add(otherSender);
+        ctx.usedTemplates.add(tpl.id);
     }
     return out;
 }
@@ -298,21 +241,18 @@ function buildLetter(h: LifeHappening, sender: string, tpl: LifeLetterTemplate):
     };
 }
 
-/** 真實事件在前、離線在後；各組內依內容排序後用 rng 洗牌。不讀 id 的內容（只判斷是否為離線） */
+/**
+ * 大事先於小事，同級內依內容排序後洗牌。排序只看內容（季、時段、人、種類、結果、原因），不讀 id。
+ */
 function orderHappenings(src: readonly LifeHappening[], rng: () => number): LifeHappening[] {
     const sorted = src.slice().sort((x, y) =>
-        (Number(isAway(x)) - Number(isAway(y)))
-        || cmpStr(happeningKey(x), happeningKey(y))
+        cmpStr(happeningKey(x), happeningKey(y))
         || cmpStr(x.outcome, y.outcome)
         || cmpStr(x.reason, y.reason),
     );
-    const real = sorted.filter((h) => !isAway(h));
-    const away = sorted.filter((h) => isAway(h));
-    return [...shuffle(real, rng), ...shuffle(away, rng)];
-}
-
-function isAway(h: LifeHappening): boolean {
-    return h.id.startsWith('away');
+    const big = shuffle(sorted.filter((h) => h.weight === 'big'), rng);
+    const small = shuffle(sorted.filter((h) => h.weight !== 'big'), rng);
+    return [...big, ...small];
 }
 
 function shuffle<T>(arr: T[], rng: () => number): T[] {
