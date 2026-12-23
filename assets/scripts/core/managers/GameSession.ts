@@ -1076,6 +1076,11 @@ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_
 
 type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: boolean; pregnancySeasonsLeft?: number };
 
+/** reward.claim 的參數：來源帶兩層領取紀錄（ledger）時一起送（PROG-2-12705）；沒帶就跟以前一樣 */
+function claimArgsOf(claim: { bundleId: string; grantKey: string; source: unknown; ledger?: unknown }): Record<string, unknown> {
+    return { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source, ...(claim.ledger ? { ledger: claim.ledger } : {}) };
+}
+
 export class GameSession implements AcademyRecordPort {
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
@@ -1658,7 +1663,7 @@ export class GameSession implements AcademyRecordPort {
         this._pendingPartingClaims = [];
         for (const claim of claims) {
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) console.warn('[GameSession] 離隊留念領取失敗 ' + claim.grantKey + ' ' + res.errorCode + ' ' + res.message);
             } catch (error) {
                 console.warn('[GameSession] 離隊留念領取例外', error);
@@ -4146,7 +4151,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._firstBattleTicketGranted || !this._rewardApi) return 0;
         const claim = firstBattleTicketClaim();
         try {
-            const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+            const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
             if (isApiFail(res)) {
                 console.warn(`[GameSession] 第一場連線券領取失敗 ${res.errorCode} ${res.message}`);
                 return 0;
@@ -4194,7 +4199,7 @@ export class GameSession implements AcademyRecordPort {
         let streak = false;
         for (const claim of claims) {
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) { console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
                 const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
                 if (replayed) continue;
@@ -4242,11 +4247,11 @@ export class GameSession implements AcademyRecordPort {
         for (const claim of claims) {
             if (io) {
                 // 命令處理器裡：直呼 reward.claim 處理器；領取失敗不擋結業（與排佇列版同）
-                try { await io.invoke('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source }); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
+                try { await io.invoke('reward.claim', claimArgsOf(claim)); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
                 continue;
             }
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`);
             } catch (error) {
                 console.warn('[GameSession] 連線券領取例外', error);
