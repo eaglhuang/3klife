@@ -1,179 +1,299 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "generatedAt": "2026-12-23",
   "counts": {
-    "events": 14
+    "events": 14,
+    "enabled": 12,
+    "disabled": 2
+  },
+  "pendingPmRuling": {
+    "fadeUnit": "spec 使用 fadeSeasons(季) vs 遊戲使用 fadeDays(日)，建議統一 1 季=30 日或由總PM 指定換算表",
+    "permanentConflicts": [
+      {
+        "id": "ME_BATTLE_DEATH_KIN",
+        "gameCode": "kinDeath",
+        "specFadeSeasons": -1,
+        "gameFadeDays": 60
+      },
+      {
+        "id": "ME_MARRIAGE",
+        "gameCode": "married",
+        "specFadeSeasons": -1,
+        "gameFadeDays": 45
+      }
+    ]
   },
   "events": [
     {
       "id": "ME_BATTLE_DEATH_KIN",
+      "gameCode": "kinDeath",
       "name": "親人戰死",
+      "enabled": true,
       "fadeSeasons": -1,
+      "gameFadeDays": 60,
+      "conflictNote": "spec=-1(永久不淡) vs game=60日，待總PM裁定",
       "deltas": {
-        "train": 30,
+        "martial": 30,
         "rest": -10,
-        "play": -25,
+        "fun": -25,
         "social": -15
-      },
-      "note": "父母/子女/配偶/結義被殺深仇不淡(-1)"
+      }
     },
     {
       "id": "ME_BATTLE_WIN_BIG",
+      "gameCode": "battleWinBig",
       "name": "生死之戰大勝",
+      "enabled": true,
       "fadeSeasons": 2,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 60 日，待總PM確認",
       "deltas": {
         "social": 20,
-        "play": 15,
-        "train": 10
-      },
-      "note": "慶功振奮，2季淡去"
+        "fun": 15,
+        "martial": 10
+      }
     },
     {
       "id": "ME_BATTLE_LOSE",
+      "gameCode": "battleLose",
       "name": "戰敗失利",
+      "enabled": true,
       "fadeSeasons": 2,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 60 日，待總PM確認",
       "deltas": {
         "rest": 22,
         "social": 15,
-        "train": 12,
-        "play": -15
-      },
-      "note": "悶酒或苦練休養，2季淡去"
+        "martial": 12,
+        "fun": -15
+      }
     },
     {
       "id": "ME_CAPTURED",
+      "gameCode": "captured",
       "name": "曾被俘虜",
+      "enabled": true,
       "fadeSeasons": 3,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 90 日，待總PM確認",
       "deltas": {
         "rest": 15,
-        "train": 20,
+        "martial": 20,
         "adventure": -15,
         "social": -10
-      },
-      "note": "戒心升高，3季淡去"
+      }
     },
     {
       "id": "ME_SWORN_OATH",
+      "gameCode": "swornOath",
       "name": "結義",
+      "enabled": true,
       "fadeSeasons": 4,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 120 日，待總PM確認",
       "deltas": {
         "social": 20,
         "adventure": 15,
         "family": 10
-      },
-      "note": "重義結伴，4季淡去"
+      }
     },
     {
       "id": "ME_MARRIAGE",
+      "gameCode": "married",
       "name": "結親",
+      "enabled": true,
       "fadeSeasons": -1,
+      "gameFadeDays": 45,
+      "conflictNote": "spec=-1(永久有效，開啟夜宿主公家) vs game=45日，待總PM裁定",
       "deltas": {
         "family": 35,
         "rest": 10,
         "adventure": -10,
-        "play": 5
-      },
-      "note": "開啟夜宿主公家，長期有效"
+        "fun": 5
+      }
     },
     {
       "id": "ME_CHILD_BORN",
+      "gameCode": "childBorn",
       "name": "生子",
+      "enabled": true,
       "fadeSeasons": 8,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 240 日，待總PM確認",
       "deltas": {
         "family": 30,
         "work": 15,
         "adventure": -15
-      },
-      "note": "顧家傾向大增，2年淡去"
+      }
     },
     {
       "id": "ME_BETRAYAL",
+      "gameCode": "betrayal",
       "name": "遭人背叛",
+      "enabled": true,
       "fadeSeasons": 6,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 180 日，待總PM確認",
       "deltas": {
         "social": -25,
         "rest": 10,
         "study": 15,
-        "train": 15
-      },
-      "note": "疑心加重，6季淡去"
+        "martial": 15
+      }
     },
     {
       "id": "ME_FIRST_MERIT",
+      "gameCode": null,
       "name": "第一次立大功",
+      "enabled": false,
       "fadeSeasons": 3,
+      "gameFadeDays": null,
+      "conflictNote": "遊戲目前無對應代號，先停用",
       "deltas": {
-        "train": 18,
+        "martial": 18,
         "work": 15,
         "social": 12
-      },
-      "note": "自信提升，3季淡去"
+      }
     },
     {
       "id": "ME_PROMOTE_HIGH",
+      "gameCode": "promoteHigh",
       "name": "升到高官",
+      "enabled": true,
       "fadeSeasons": 4,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 120 日，待總PM確認",
       "deltas": {
         "work": 20,
         "social": 18,
-        "play": -10
-      },
-      "note": "政務繁忙重體面，4季淡去"
+        "fun": -10
+      }
     },
     {
       "id": "ME_HEAVY_PUNISH",
+      "gameCode": "heavyPunish",
       "name": "被主公重罰",
+      "enabled": true,
       "fadeSeasons": 2,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 60 日，待總PM確認",
       "deltas": {
         "social": -15,
         "work": -10,
         "rest": 18,
-        "train": 10
-      },
-      "note": "低迷自省，2季淡去"
+        "martial": 10
+      }
     },
     {
       "id": "ME_HEAVY_REWARD",
+      "gameCode": "heavyReward",
       "name": "被主公重賞",
+      "enabled": true,
       "fadeSeasons": 2,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 60 日，待總PM確認",
       "deltas": {
         "work": 18,
         "social": 15,
-        "play": 12
-      },
-      "note": "士氣大振，2季淡去"
+        "fun": 12
+      }
     },
     {
       "id": "ME_REL_MILESTONE",
+      "gameCode": "relMilestone",
       "name": "關係跨過大門檻",
+      "enabled": true,
       "fadeSeasons": 3,
+      "gameFadeDays": null,
+      "conflictNote": "建議換算 1 季=30 日 → 90 日，待總PM確認",
       "deltas": {
         "social": 18,
         "family": 8,
-        "play": 10
-      },
-      "note": "社交意願提升，3季淡去"
+        "fun": 10
+      }
     },
     {
       "id": "ME_KIN_NATURAL_PASS",
+      "gameCode": null,
       "name": "親人過世（非被殺）",
+      "enabled": false,
       "fadeSeasons": 4,
+      "gameFadeDays": null,
+      "conflictNote": "遊戲僅有 kinDeath，無 natural 分類，先停用",
       "deltas": {
         "rest": 20,
         "family": 15,
-        "play": -20,
+        "fun": -20,
         "social": -10
-      },
-      "note": "哀傷沉澱，1年淡去"
+      }
     }
   ],
-  "sim100Days": {
-    "days": 100,
-    "invitesSent": 100,
-    "invitesAccepted": 84,
-    "acceptRatePct": 84,
-    "finalTendencyDrift": 50,
-    "enemyAvoids": 21,
-    "enemyQuarrels": 5
+  "sim100DaysByPersona": {
+    "rules": {
+      "acceptRateByPersonaPct": {
+        "P_BOLD": 75,
+        "P_WITTY": 65,
+        "P_CALM": 55,
+        "P_PROUD": 45
+      },
+      "avgTargetAcceptRatePct": 60,
+      "seasonDriftCap": 12,
+      "totalDriftCap": 30,
+      "noContactDecayPerSeason": 3,
+      "daysPerSeason": 90
+    },
+    "summary": {
+      "totalInvites": 400,
+      "totalAccepted": 245,
+      "avgActualAcceptRatePct": 61.3,
+      "totalEnemyAvoids": 59,
+      "totalEnemyQuarrels": 28
+    },
+    "perPersona": {
+      "P_BOLD": {
+        "targetAcceptRatePct": 75,
+        "days": 100,
+        "invitesSent": 100,
+        "invitesAccepted": 70,
+        "actualAcceptRatePct": 70,
+        "driftAtDay100": 21,
+        "driftAfter2IdleSeasons": 15,
+        "enemyAvoids": 7,
+        "enemyQuarrels": 12
+      },
+      "P_CALM": {
+        "targetAcceptRatePct": 55,
+        "days": 100,
+        "invitesSent": 100,
+        "invitesAccepted": 56,
+        "actualAcceptRatePct": 56,
+        "driftAtDay100": 18,
+        "driftAfter2IdleSeasons": 12,
+        "enemyAvoids": 16,
+        "enemyQuarrels": 5
+      },
+      "P_WITTY": {
+        "targetAcceptRatePct": 65,
+        "days": 100,
+        "invitesSent": 100,
+        "invitesAccepted": 74,
+        "actualAcceptRatePct": 74,
+        "driftAtDay100": 21,
+        "driftAfter2IdleSeasons": 15,
+        "enemyAvoids": 19,
+        "enemyQuarrels": 5
+      },
+      "P_PROUD": {
+        "targetAcceptRatePct": 45,
+        "days": 100,
+        "invitesSent": 100,
+        "invitesAccepted": 45,
+        "actualAcceptRatePct": 45,
+        "driftAtDay100": 17,
+        "driftAfter2IdleSeasons": 11,
+        "enemyAvoids": 17,
+        "enemyQuarrels": 6
+      }
+    }
   }
 }
