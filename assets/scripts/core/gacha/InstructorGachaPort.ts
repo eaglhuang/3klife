@@ -21,8 +21,9 @@ export function receiptToResults(receipt: InstructorPullReceipt, pool: readonly 
     return receipt.cards.map((c, i) => {
         const card = byId.get(c.cardId);
         const tier = TIER[c.rarity] ?? 'rare';
-        const name = `${card?.name ?? c.cardId}（${describePulledCard(c, textOf)}）`;
-        const general = { id: c.cardId, name, rarityTier: tier, description: '' } as unknown as GeneralConfig;
+        const mark = describePulledCard(c, textOf);
+        const name = `${card?.name ?? c.cardId}（${mark}）`;
+        const general = { id: c.cardId, name, rarityTier: tier, description: `${c.rarity} · ${mark}` } as unknown as GeneralConfig;
         return {
             general, rarityTier: tier, drawIndex: i + 1, displayText: `#${i + 1} [${tier}] ${name}`,
             poolId: INSTRUCTOR_GACHA_RESULT_POOL_ID, actionType: 'LOCAL_GACHA_PULL', currencyKey: 'gems',
@@ -41,12 +42,16 @@ export class InstructorPullPort {
             /** 教官池的轉蛋流程 poolId（mentor-pool） */
             poolId: string;
             textOf?: ScreenTextOf;
+            /** 再抽鈕第二行：下一次會扣什麼 */
+            costText?: (count: number) => string;
             /** 抽完（結果畫面出來前）通知：給結果頁告知列用 */
             onDone?: (receipt: InstructorPullReceipt) => void;
         },
     ) {}
 
     handles(poolId: string): boolean { return poolId === this.deps.poolId; }
+
+    costText(count: number): string { return this.deps.costText?.(count) ?? ''; }
 
     async pull(args: InstructorPullPortArgs): Promise<{
         results: LocalGachaResultEntry[]; currency: 'gems'; spent: number;

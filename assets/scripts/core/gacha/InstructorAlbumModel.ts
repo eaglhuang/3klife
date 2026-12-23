@@ -145,7 +145,8 @@ export function filterAlbumCards(cards: readonly AlbumCard[], f: AlbumFilter): A
     return cards.filter((c) =>
         (!f.rarity || c.rarity === f.rarity)
         && (!f.dim || c.dims.includes(f.dim))
-        && (!f.owned || (f.owned === 'have') === c.owned));
+        // 已有／未有只篩持有紀錄已知的卡；持有未知（紅顏池）只在不篩或稀有度、五維篩選時出現
+        && (!f.owned || (c.known && (f.owned === 'have') === c.owned)));
 }
 
 export function albumProgress(cards: readonly AlbumCard[]): { owned: number; total: number } {

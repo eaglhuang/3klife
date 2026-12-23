@@ -14,7 +14,7 @@ import {
     ConfirmOnce,
     confirmButtonLayout,
     confirmModalNodeName,
-    confirmPanelWidth,
+    confirmPanelWidth, confirmPanelScale,
     CONFIRM_BUTTON_GAP,
 } from './ConfirmModalLogic';
 
@@ -31,6 +31,8 @@ export interface ConfirmModalOptions {
     title: string;
     body: string;
     buttons: ConfirmModalButton[];
+    /** 整個面板的放大倍率（預設 1）；會自動縮到不超出畫面 */
+    scale?: number;
 }
 
 const FALLBACK_SCREEN_SIZE = 4000;
@@ -79,6 +81,8 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
     const panelH = layout === 'row' ? PANEL_HEIGHT : PANEL_HEIGHT + (count - 1) * (BUTTON_HEIGHT + 12);
     const panel = box(root, 'Panel', panelW, panelH, new Color(24, 32, 46, 252));
     panel.setPosition(0, 0, 0);
+    const scale = confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
+    if (scale !== 1) panel.setScale(scale, scale, 1);
 
     const topY = panelH / 2;
     label(panel, panelW - 40, 56, options.title, 30).node.setPosition(0, topY - 48, 0);

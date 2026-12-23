@@ -121,7 +121,7 @@ export class Node {
     /** 測試用：場景根（mock 不建場景，恆為 null） */
     declare scene: any;
     inverseTransformPoint(out: any, _p: any): any { return out ?? new Vec3(); }
-    static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', CHILD_ADDED: 'child-added', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_START: 'touch-start', TOUCH_CANCEL: 'touch-cancel', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
+    static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', CHILD_ADDED: 'child-added', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_START: 'touch-start', TOUCH_MOVE: 'touch-move', TOUCH_CANCEL: 'touch-cancel', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
     public children: Node[] = [];
     get components(): any[] { return this._components; }
     destroyAllChildren(): void { /* mock */ }
@@ -183,7 +183,7 @@ export class Node {
         this.children = [];
     }
 
-    on(event: string, handler: (arg?: any) => void, _target?: any): void {
+    on(event: string, handler: (arg?: any) => void, _target?: any, _useCapture?: any): void {
         const list = this._handlers.get(event) ?? [];
         list.push(handler);
         this._handlers.set(event, list);
@@ -417,6 +417,9 @@ export class ScrollBar {
 
 // ─── 輸入事件（BattleUIBridge 全域點擊／鍵盤監聽用）────────────────────────────
 export class EventTouch {
+    getUILocation(): { x: number; y: number } {
+        return { x: 0, y: 0 };
+    }
     getLocation(): { x: number; y: number } {
         return { x: 0, y: 0 };
     }
