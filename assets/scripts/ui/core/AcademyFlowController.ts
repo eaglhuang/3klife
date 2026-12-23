@@ -1399,7 +1399,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
-            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, lookup: this._lookup }),
+            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         });
         this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
@@ -2354,7 +2354,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
-            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, lookup: this._lookup }),
+            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         });
     }
 

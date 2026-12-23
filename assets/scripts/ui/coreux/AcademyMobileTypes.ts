@@ -109,6 +109,9 @@ export interface MobileMentor {
 export interface AcademyMobileData {
     studentId: string;
     studentName: string;
+    /** 學生性別與年齡（缺＝男、teen）；決定學生圖與剪影 */
+    studentGender?: string | null;
+    studentAge?: number | null;
     turnNo: number;
     turnsLeft: number;
     energy: number;

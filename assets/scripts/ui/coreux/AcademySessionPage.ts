@@ -147,6 +147,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
             studentName: post.studentName,
+            studentGender: post.studentGender,
+            studentAge: post.studentAge,
             stat: pre.stat,
             title: pre.name,
             failed,
