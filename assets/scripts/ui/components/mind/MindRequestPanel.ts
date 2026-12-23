@@ -9,13 +9,13 @@ import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransf
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
 import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
 import { peekOrientation } from '../../core/OrientationManager';
-import { mindBadgeText, mindWaitingCounts } from './MindRequestView';
+import { mindBadgeText, mindMailState, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
-import { mailboxAlone, mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
+import { mailboxAlone, mailboxOccupiedRects, mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
 import { keepMailOrder, letterItem, lifeLetterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
 import { unreadLifeLetters, type LifeLetterMail } from '../../../core/life/LifeLetters';
 import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
-import type { UxFrame, UxItem } from '../../coreux/UxDraw';
+import type { UxFrame, UxItem, UxRect } from '../../coreux/UxDraw';
 import { UxPage, type UxPageSize } from '../../coreux/UxPage';
 import { buildDigestRows, digestText, SEASON_DIGEST_TEXTS, type DigestTextLookup } from './SeasonDigestView';
 
@@ -46,6 +46,8 @@ export interface MindRequestPanelHost {
     markLifeLetterRead?: (id: string) => void;
     /** 「去見一面」：面板先關信箱，再呼叫這裡（宿主負責跳到武將所在場所）；沒給就不顯示這顆鈕 */
     onFind?: (generalId: string) => void;
+    /** 入口由宿主自己放（例如模擬市民組接線）：為 true 時自帶的入口不顯示，也不拉到最上層；沒給＝照舊 */
+    hideEntry?: boolean;
 }
 
 function makeLabel(parent: Node, name: string, text: string, size: number, color: Color, w: number, h: number, x: number, y: number, align = HorizontalTextAlignment.LEFT): Label {
@@ -98,6 +100,7 @@ export class MindRequestPanel {
     public constructor(private readonly _host: MindRequestPanelHost, parent: Node) {
         this.entry = new Node('BtnMindMailbox');
         parent.addChild(this.entry);
+        if (this._host.hideEntry) this.entry.active = false;
         this.entry.addComponent(UITransform).setContentSize(150, 56);
         fillRect(this.entry, 150, 56, new Color(120, 70, 30, 230));
         this._badge = makeLabel(this.entry, 'Text', digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxEntry), 24, new Color(255, 240, 200, 255), 150, 56, 0, 0, HorizontalTextAlignment.CENTER);
@@ -128,6 +131,18 @@ export class MindRequestPanel {
 
     public get isOpen(): boolean { return this._open; }
 
+    /** 信箱入口狀態（唯讀）：hasMail＝入口的顯示條件（不管 hideEntry）；unread＝紅點的條件 */
+    public get mailState(): { hasMail: boolean; unread: number } {
+        return mindMailState(this._host.mailbox(), this._host.digest?.() ?? [], this._host.lifeLetters?.() ?? []);
+    }
+
+    /** 面板開著時佔住的按鈕矩形（節點座標，畫布中心原點、x／y 為左下角）；關著回空陣列 */
+    public occupiedRects(): UxRect[] {
+        if (!this._open) return [];
+        const { frame, items } = this._draw(this._page.size());
+        return mailboxOccupiedRects(frame, items);
+    }
+
     public open(): void {
         this._open = true;
         this._answered = false;
@@ -136,7 +151,7 @@ export class MindRequestPanel {
         const items = this._items();
         this._order = mailOrder(items);
         this._page.show();
-        this._host.bringToFront?.(this.entry);
+        if (!this._host.hideEntry) this._host.bringToFront?.(this.entry);
         this._host.bringToFront?.(this.panel);
         // 橫屏左右並排，一進來就把第一封打開；直屏先看列表
         if (!this._page.size().portrait && this._order.length > 0) this._openMail(this._order[0]);
@@ -190,8 +205,9 @@ export class MindRequestPanel {
         const counts = mindWaitingCounts(requests, notes);
         const unreadLife = unreadLifeLetters(life);
         this._badge.string = mindBadgeText(counts.letters + unreadLife, this._entryLabel());
-        this._dot.active = counts.letters + counts.unreadNotes + unreadLife > 0;
-        const show = requests.length > 0 || notes.length > 0 || life.length > 0;
+        const state = mindMailState(requests, notes, life);
+        this._dot.active = state.unread > 0;
+        const show = state.hasMail && !this._host.hideEntry;
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;
         if (this._open) this._page.render();

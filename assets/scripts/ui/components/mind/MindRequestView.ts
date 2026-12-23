@@ -4,6 +4,7 @@
  * Unity 對照：像 ViewModel，MindRequestPanel 只負責把它畫出來。
  */
 import type { MindRequest, MindRequestKind } from '../../../core/mind/MindTypes';
+import { unreadLifeLetters, type LifeLetterMail } from '../../../core/life/LifeLetters';
 
 export interface MindRequestButtonView {
     /** true＝答應／採納／寬慰／安撫；false＝駁回／不理 */
@@ -80,4 +81,20 @@ export function mindWaitingCounts(
 /** 入口徽章文字：沒有待回應時只顯示「信箱」 */
 export function mindBadgeText(pendingCount: number, label = '信箱'): string {
     return pendingCount > 0 ? `${label} ${pendingCount}` : label;
+}
+
+/**
+ * 信箱入口的狀態（入口顯示條件與紅點共用，不各算一套）：
+ * hasMail＝有任何信、紀要或來信（入口才出現）；unread＝等你回的信＋未讀紀要＋未讀來信（紅點與外部提示用）。
+ */
+export function mindMailState(
+    requests: ReadonlyArray<{ status: string }>,
+    notes: ReadonlyArray<{ read?: boolean }>,
+    life: readonly LifeLetterMail[],
+): { hasMail: boolean; unread: number } {
+    const counts = mindWaitingCounts(requests, notes);
+    return {
+        hasMail: requests.length > 0 || notes.length > 0 || life.length > 0,
+        unread: counts.letters + counts.unreadNotes + unreadLifeLetters(life),
+    };
 }

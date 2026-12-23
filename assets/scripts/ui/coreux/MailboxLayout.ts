@@ -209,3 +209,18 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
     else out.push({ k: 'text', text: t('ui.mailbox.pick'), size: 36, color: 'dim', align: 'center', ...right });
     return { frame: f, items: out };
 }
+
+/**
+ * 畫布上的框（frame 單位、左上原點）換成節點座標：畫布中心原點、x／y 是左下角、y 向上。
+ * 與 UxPainter._place 同一公式：節點位置 = (x + w/2 - F.w/2, F.h/2 - y - h/2)，painter 節點以 scale 縮放。
+ */
+export function mailboxNodeRect(f: UxFrame, r: UxRect): UxRect {
+    return { x: f.scale * (r.x - f.w / 2), y: f.scale * (f.h / 2 - r.y - r.h), w: f.scale * r.w, h: f.scale * r.h };
+}
+
+const OCCUPYING_BUTTON = /^(BtnMail|BtnMind|BtnLifeLetter|BtnDigest)/;
+
+/** 信箱面板佔住的按鈕（關閉／返回、底部主要按鈕），節點座標；不含列表列 MailRow */
+export function mailboxOccupiedRects(f: UxFrame, items: readonly UxItem[]): UxRect[] {
+    return items.flatMap((d) => (d.k === 'button' && OCCUPYING_BUTTON.test(d.name) ? [mailboxNodeRect(f, d)] : []));
+}
