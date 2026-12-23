@@ -31,8 +31,8 @@
     {"id": "snack", "spot": "mkt_snack", "art": "snack", "x": 980, "base": 550, "w": 128, "h": 128, "label": [980, 680]},
     {"id": "fortune", "spot": "mkt_fortune", "art": null, "x": 980, "base": 680, "w": 84, "h": 74, "label": [980, 760]},
     {"id": "match", "spot": "mkt_match", "art": "match", "x": 205, "base": 595, "w": 128, "h": 128, "label": [205, 725]},
-    {"id": "workshop", "spot": "craft_workshop", "art": "workshop", "x": 470, "base": 55, "w": 128, "h": 128, "label": [470, 185]},
-    {"id": "loom", "spot": "craft_loom", "art": "loom", "x": 985, "base": 200, "w": 128, "h": 128, "label": [985, 330]}
+    {"id": "workshop", "spot": "craft_workshop", "art": "workshop", "x": 470, "base": 55, "w": 128, "h": 128, "label": [470, 201]},
+    {"id": "loom", "spot": "craft_loom", "art": "loom", "x": 985, "base": 200, "w": 128, "h": 128, "label": [985, 346]}
   ],
   "roads": {
     "headW": 0.046,

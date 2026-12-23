@@ -6,7 +6,7 @@
  * 點擊會阻止事件往下傳，避免底下的場景或遮罩一起吃到。
  */
 import { Color, EventTouch, Node } from 'cc';
-import { makeBox, makeLabel, placeBox } from './LifeUiKit';
+import { fitButtonLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
 import { layoutFindButton, type Rect } from '../LifeFindButtonLayout';
 
 export interface LifeFindButtonOptions {
@@ -30,11 +30,13 @@ export interface LifeFindButtonHandle {
 const BODY = new Color(78, 54, 38, 245);
 const TEXT = new Color(255, 240, 210, 255);
 const FIND_TEXT_KEY = 'life.panel.tab.find';
+/** 字級下限（實際字級＝不小於這個，也不小於按鈕高的 30%） */
+const FIND_FONT_BASE = 26;
 
 export class LifeFindButton {
     public static mount(parent: Node, w: number, h: number, opts: LifeFindButtonOptions): LifeFindButtonHandle {
         const node = makeBox(parent, 'LifeFindButton', BODY);
-        const label = makeLabel(node, 'Text', 26, TEXT);
+        const label = makeLabel(node, 'Text', FIND_FONT_BASE, TEXT);
         label.string = opts.t(FIND_TEXT_KEY);
         let avoid: Rect[] = opts.avoid ?? [];
         let visible = true;
@@ -44,7 +46,7 @@ export class LifeFindButton {
             if (!node.isValid) return;
             const box = layoutFindButton(nw, nh, avoid);
             placeBox(node, box.x, box.y, box.w, box.h);
-            placeBox(label.node, 0, 0, box.w, box.h);
+            fitButtonLabel(label, box.w, box.h, FIND_FONT_BASE); // 尺寸變了字級跟著變
             const shown = box.fits && visible;
             if (node.active !== shown) node.active = shown;
         };

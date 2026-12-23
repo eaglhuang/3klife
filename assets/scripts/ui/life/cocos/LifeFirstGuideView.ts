@@ -14,7 +14,7 @@ import {
 import type { FirstGuideState, GuideAvailability, GuideBlockedContext, GuideEvent } from '../LifeFirstGuide';
 import type { GuideRect, GuideStepId } from '../LifeFirstGuide';
 import { streetTopBarH } from '../LifePortraitLayout';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
+import { fitButtonLabel, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
 
 /** 中文後備字（缺譯時用；四語表由翻譯管理員併入） */
 export const FIRST_GUIDE_FALLBACK: Readonly<Record<string, string>> = {
@@ -70,7 +70,7 @@ export class LifeFirstGuideView {
         placeBox(this._skipNode, s.x, s.y, s.w, s.h);
         const padX = r.h * 0.2 + ic.w;
         fitLabel(this._text, r.w - s.w - 12 - padX + 2 * padX, r.h, padX);
-        fitLabel(this._skip, s.w, s.h);
+        fitButtonLabel(this._skip, s.w, s.h, 20);
     }
 
     /** 玩家做到的動作（任何時候都記，就算泡泡此刻被讓位藏起來） */

@@ -19,7 +19,8 @@ import { LifeMarketMapView } from './LifeMarketMapView';
 import type { MapCam } from '../LifeMarketMapModel';
 import type { CityRoads } from '../LifeCityQHeadModel';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { findButtonSize } from '../LifeFindButtonLayout';
 import type { Translate } from './LifePanelView';
 
 const C_SCRIM = new Color(0, 0, 0, 170);
@@ -144,7 +145,7 @@ export class LifeCityMapPanel extends Component {
         const btn = makeBox(this.content, name, color);
         this.put(btn, x, y, w, h);
         const lb = makeLabel(btn, 'Text', 24, C_TEXT);
-        fitLabel(lb, w, h, 6);
+        fitButtonLabel(lb, w, h, 24, 6);
         lb.string = text;
         btn.on(Node.EventType.TOUCH_END, onTap);
         return btn;
@@ -250,7 +251,9 @@ export class LifeCityMapPanel extends Component {
     private renderMarket(): void {
         const { w, h } = this;
         const barH = h * (h > w ? 0.09 : 0.13);
-        LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam }, {
+        // 底下留一個找人鈕的高度，地圖可以推上來，右下角的建築才點得到
+        const padBottom = findButtonSize(w, h).h;
+        LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam, padBottom }, {
             tr: (k, zh) => this.tr(k, zh),
             spot: (id) => {
                 const s = findSpot(this.city, id);
