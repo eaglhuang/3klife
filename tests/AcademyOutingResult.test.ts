@@ -107,11 +107,11 @@ function fakeResult(chips: number, withEnc: boolean, helpOpen: boolean): Session
 export function createAcademyOutingResultSuite(): TestSuite {
     const suite = new TestSuite('AcademyOutingResult (外出結果小視窗)');
 
-    suite.test('旗標預設關：外出後不產生小視窗；網址參數可開可關', () => {
-        assert.isFalse(ACADEMY_OUTING_RESULT_POPUP.enabled);
+    suite.test('旗標預設開：外出後產生小視窗；網址參數可開可關', () => {
+        assert.isTrue(ACADEMY_OUTING_RESULT_POPUP.enabled);
         const prev = enroll('r1');
         const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
-        assert.equals(null, academyOutingResultPopupOf(prev, next, ''));
+        assert.isTrue(academyOutingResultPopupOf(prev, next, '') !== null);
         assert.isTrue(academyOutingResultOn('?acadOutingResult=1'));
         assert.isTrue(academyOutingResultOn('?a=2&acadOutingResult=1'));
         assert.isFalse(academyOutingResultOn('?acadOutingResult=0'));
