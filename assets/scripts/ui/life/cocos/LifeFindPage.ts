@@ -136,7 +136,8 @@ export class LifeFindPage extends LifePageBase {
         const size = ch * 0.76;
         this.picture(this.head(cur.generalId), x + gap, y + (ch - size) / 2, size); // 臉和名字一樣是公開的
         const say = findSentence(cur, (k, ...a) => this.host.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a));
-        const inquire = !cur.jump ? this.host.inquire : undefined;
+        // 不在街上的人不能去茶館打聽（人不在城裡），只寫在哪與何時回來
+        const inquire = !cur.jump && !cur.away ? this.host.inquire : undefined;
         const bw = cur.jump || inquire ? cw * 0.3 : 0;
         const tx = x + gap * 2 + size;
         const tw = x + cw - bw - gap * 2 - tx;

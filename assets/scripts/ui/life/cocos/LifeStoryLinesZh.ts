@@ -59,7 +59,7 @@ export const LIFE_STORY_LINES_ZH: Readonly<Record<string, string>> = {
     'life.story.reconcile_after_break.actor.0': '上回是我不對，這口氣就算了。',
     'life.story.reconcile_after_break.actor.1': '那天是我脾氣壞，你別放在心上。',
     'life.story.reconcile_after_break.target.0': '過去的事不提也罷，喝杯茶吧。',
-    'life.story.reconcile_after_break.target.1': '大家都是兄弟，和氣最要緊。',
+    'life.story.reconcile_after_break.target.1': '大家都是自己人，和氣最要緊。',
     'life.story.thanks_after_break.actor.0': '多謝方才替我擋下那一拳。',
     'life.story.thanks_after_break.actor.1': '幸好有你攔著，不然我真要吃虧。',
     'life.story.thanks_after_break.target.0': '小事一樁，下次別再衝動了。',
