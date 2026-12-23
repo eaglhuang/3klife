@@ -4,8 +4,9 @@
  */
 import { Color, Graphics, Node, resources, Texture2D } from 'cc';
 import {
-    buildThreads, chatWindowStart, layoutLifeChat, sortThreads, textLines,
-    type LifeChatBubble, type LifeChatLines, type LifeChatReadMemory, type LifeChatSource, type LifeChatThread,
+    buildThreads, chatWindowStart, layoutLifeChat, LETTER_GIFT_GOLD, sortThreads, textLines,
+    type LetterGiftPlan, type LifeChatBubble, type LifeChatLines, type LifeChatReadMemory, type LifeChatSource,
+    type LifeChatThread, type LifeLetterReplies,
 } from '../LifeChatModel';
 import type { Rect } from '../LifeFindButtonLayout';
 import { pickPortraitPath } from '../LifeActorHead';
@@ -21,6 +22,10 @@ export interface LifeLettersHost {
     source: LifeChatSource;
     lines: LifeChatLines;
     memory: LifeChatReadMemory;
+    /** 每封信的回覆狀態（記憶體） */
+    replies: LifeLetterReplies;
+    /** 送點錢：府庫扣款寫進武將私房錢；不足或不能送時回說明 */
+    sendGift: (generalId: string, gold: number) => Promise<LetterGiftPlan>;
     nameOf: (generalId: string) => string;
     nowSeason: () => number;
     markRequestRead: (id: string) => void;
@@ -39,6 +44,8 @@ export class LifeLettersPage extends LifePageBase {
     /** 目前畫面最下面那顆泡泡之後還有幾顆 */
     private newer: number[] = [];
     private busy = false;
+    /** 畫面上方的說明（送錢失敗原因等）；換人或動作後清空 */
+    private notice = '';
     private readonly mailT: MailboxT;
 
     private constructor(parent: Node, w: number, h: number, private readonly host: LifeLettersHost) {
@@ -79,6 +86,7 @@ export class LifeLettersPage extends LifePageBase {
         if (this.picked !== cur.generalId) {
             this.picked = cur.generalId;
             this.newer = [];
+            this.notice = '';
         }
         // 看到就算讀過（先標記，頭像列才不會還亮著）
         this.host.memory.markRead(cur);
@@ -130,7 +138,7 @@ export class LifeLettersPage extends LifePageBase {
             this.avatar(th.generalId, ax, ay, size, on);
             this.text(`N_${i}`, this.host.nameOf(th.generalId), x, y, cell, cellH - size, font * 0.85, on ? C_TITLE : C_TEXT);
             if (!on && this.host.memory.unread(th) > 0) this.dot(ax + size - font * 0.4, ay + size - font * 0.4, font * 0.45);
-            this.hit(`H_${i}`, x, y, cell, cellH, () => { this.picked = th.generalId; this.newer = []; this.render(); });
+            this.hit(`H_${i}`, x, y, cell, cellH, () => { this.picked = th.generalId; this.newer = []; this.notice = ''; this.render(); });
         });
         if (!paged) return;
         const turn = (d: number): void => { this.railPage = (this.railPage + d + pages) % pages; this.render(); };
@@ -158,41 +166,105 @@ export class LifeLettersPage extends LifePageBase {
         const pad = font * 0.7;
         const gap = font * 0.6;
         const moreH = font * 2.4;
+        const av = font * 2.4;
         const maxW = Math.min(area.w * 0.86, font * 24);
+        const bubbleW = maxW - av - gap;
         const lineH = font * 1.35;
         const btnH = font * 2.8;
         const items = th.bubbles.map((b) => (b.request ? letterItem(b.request, this.host.nameOf, this.mailT) : null));
         const texts = th.bubbles.map((b, i) => items[i]?.body ?? b.text);
-        const heights = th.bubbles.map((_b, i) => lineH * (textLines(texts[i], maxW - pad * 2, font) + 1) + pad * 2 + gap
-            + (items[i] && items[i]!.buttons.length > 0 ? btnH + gap : 0));
+        /** 泡泡底下的操作列高（心事信用信件自己的按鈕；一般信是三顆回覆鈕，回過就改成一行字） */
+        const foot = (i: number): number => {
+            const item = items[i];
+            if (item) return item.buttons.length > 0 ? btnH + gap : 0;
+            if (th.bubbles[i].request) return 0;
+            return this.host.replies.get(th.bubbles[i].id) ? lineH + gap : btnH + gap;
+        };
+        const heights = th.bubbles.map((_b, i) => lineH * (textLines(texts[i], bubbleW - pad * 2, font) + 1) + pad * 2 + gap + foot(i));
         const skipped = this.newer.reduce((s, n) => s + n, 0);
         const end = Math.max(1, th.bubbles.length - skipped);
-        let room = area.h - (this.newer.length ? moreH : 0);
+        const noticeH = this.notice ? lineH * 1.8 : 0;
+        const hasMore = (n: number): number => (n ? moreH : 0);
+        let room = area.h - noticeH - hasMore(this.newer.length);
         let start = chatWindowStart(heights, end, room);
         if (start > 0) { room -= moreH; start = chatWindowStart(heights, end, room); }
         let y = area.y + area.h;
+        if (this.notice) {
+            y -= noticeH;
+            this.text('Notice', this.notice, area.x, y, area.w, noticeH, font * 0.95, C_TITLE, 'left');
+        }
         if (start > 0) {
             y -= moreH;
             this.button('Older', this.zh('life.letters.older'), area.x, y, maxW * 0.5, moreH - gap, false, () => { this.newer.push(end - start); this.render(); });
         }
         for (let i = start; i < end; i++) {
             const item = items[i];
+            const b = th.bubbles[i];
             const h = heights[i] - gap;
             y -= h;
-            // 主人的話靠右，對方的話靠左（兩人事雙方都在同一串裡）
-            const bx = th.bubbles[i].speakerId === th.generalId ? area.x + area.w - maxW : area.x;
-            this.round(`Bubble_${i}`, bx, y, maxW, h, C_PAPER);
-            this.text(`Cap_${i}`, this.caption(th.bubbles[i], item), bx + pad, y + h - pad - lineH, maxW - pad * 2, lineH, font * 0.8, C_EDGE, 'left');
-            const buttons = item?.buttons ?? [];
-            const foot = buttons.length > 0 ? btnH + gap : 0;
-            this.text(`Say_${i}`, texts[i], bx + pad, y + pad + foot, maxW - pad * 2, h - pad * 2 - lineH - foot, font, C_INK, 'left');
-            const bw = (maxW - pad * 3) / 2;
-            buttons.forEach((btn, k) => {
-                this.button(`Reply_${i}_${k}`, btn.label, bx + pad + k * (bw + pad), y + pad, bw, btnH, btn.accept, () => this.reply(item!.id, btn.accept));
-            });
+            // 主人的話靠右，對方的話靠左（兩人事雙方都在同一串裡）；頭像貼在泡泡外側
+            const mine = b.speakerId === th.generalId;
+            const bx = mine ? area.x + area.w - maxW : area.x;
+            const tx = mine ? bx : bx + av + gap;
+            const ax = mine ? bx + bubbleW + gap : bx;
+            this.avatar(b.speakerId, ax, y + h - av, av, false);
+            this.round(`Bubble_${i}`, tx, y, bubbleW, h, C_PAPER);
+            this.text(`Cap_${i}`, this.caption(b, item), tx + pad, y + h - pad - lineH, bubbleW - pad * 2, lineH, font * 0.8, C_EDGE, 'left');
+            const f = foot(i);
+            this.text(`Say_${i}`, texts[i], tx + pad, y + pad + f, bubbleW - pad * 2, h - pad * 2 - lineH - f, font, C_INK, 'left');
+            if (item) {
+                const buttons = item.buttons;
+                const bw = (bubbleW - pad * 3) / 2;
+                buttons.forEach((btn, k) => {
+                    this.button(`Reply_${i}_${k}`, btn.label, tx + pad + k * (bw + pad), y + pad, bw, btnH, btn.accept, () => this.reply(item.id, btn.accept));
+                });
+            } else if (!b.request) {
+                this.replyRow(i, th, b, tx + pad, y + pad, bubbleW - pad * 2, font, lineH, btnH);
+            }
             y -= gap;
         }
         if (this.newer.length) this.button('Newer', this.zh('life.letters.newer'), area.x, area.y, maxW * 0.5, moreH - gap, false, () => { this.newer.pop(); this.render(); });
+    }
+
+    /** 一封一般信的三顆回覆鈕；回過就只剩一行字（同一封只能回一次） */
+    private replyRow(i: number, th: LifeChatThread, b: LifeChatBubble, x: number, y: number, w: number, font: number, lineH: number, btnH: number): void {
+        const done = this.host.replies.get(b.id);
+        if (done) {
+            const msg = done === 'ack' ? this.zh('life.letters.reply.ack')
+                : done === 'gift' ? this.zh('life.letters.reply.gift', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId))
+                : this.zh('life.letters.reply.recall');
+            this.text(`Replied_${i}`, msg, x, y, w, lineH, font * 0.9, C_EDGE, 'left');
+            return;
+        }
+        const gap = font * 0.5;
+        const bw = (w - gap * 2) / 3;
+        this.button(`Reply_${i}_ack`, this.zh('life.letters.btn.ack'), x, y, bw, btnH, false, () => {
+            this.host.replies.mark(b.id, 'ack');
+            this.notice = '';
+            this.render();
+        });
+        this.button(`Reply_${i}_gift`, this.zh('life.letters.btn.gift', String(LETTER_GIFT_GOLD)), x + bw + gap, y, bw, btnH, true, () => this.gift(b));
+        this.button(`Reply_${i}_recall`, this.zh('life.letters.btn.recall'), x + (bw + gap) * 2, y, bw, btnH, false, () => {
+            this.host.replies.mark(b.id, 'recall');
+            this.close();
+            this.host.meet(b.speakerId);
+        });
+    }
+
+    private gift(b: LifeChatBubble): void {
+        if (this.busy) return;
+        this.busy = true;
+        const done = (plan: LetterGiftPlan | null): void => {
+            this.busy = false;
+            if (plan && plan.ok) {
+                this.host.replies.mark(b.id, 'gift');
+                this.notice = this.zh('life.letters.reply.gift', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId));
+            } else {
+                this.notice = this.zh(`life.letters.gift_refuse.${plan ? plan.reason : 'bad-amount'}`, String(LETTER_GIFT_GOLD));
+            }
+            this.render();
+        };
+        this.host.sendGift(b.speakerId, LETTER_GIFT_GOLD).then(done, () => done(null));
     }
 
     private reply(id: string, accept: boolean): void {

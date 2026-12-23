@@ -1,7 +1,10 @@
 /** LifeChatModel.test.ts — 讀信畫面：句子對應、分串、未讀、排版不出界 */
 import {
-    buildThreads, chatWindowStart, layoutLifeChat, lineForEvent, LifeChatReadMemory, type LifeChatLines, type LifeChatSource,
+    buildThreads, chatWindowStart, layoutLifeChat, lineForEvent, LETTER_GIFT_GOLD, LifeChatReadMemory, LifeLetterReplies,
+    planLetterGift, type LifeChatLines, type LifeChatSource,
 } from '../assets/scripts/ui/life/LifeChatModel';
+import { ECONOMY_SAVE_DEFAULT, type EconomySaveSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import { buttonFontSize } from '../assets/scripts/ui/life/LifeButtonFont';
 import { layoutFindButton, rectsOverlap } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import { LIFE_STORY_LINES_ZH } from '../assets/scripts/ui/life/cocos/LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from '../assets/scripts/ui/life/cocos/LifeWhyFallbackZh';
@@ -79,6 +82,43 @@ export function createLifeChatModelSuite(): TestSuite {
     suite.test('泡泡從最新往回裝', () => {
         assert.isTrue(chatWindowStart([10, 10, 10], 3, 25) === 1);
         assert.isTrue(chatWindowStart([10, 50], 2, 20) === 1);
+    });
+
+    return suite;
+}
+
+export function createLifeLetterGiftSuite(): TestSuite {
+    const suite = new TestSuite('LifeLetterGift');
+    const econ = (gold: number): EconomySaveSlice => ({
+        ...ECONOMY_SAVE_DEFAULT,
+        treasury: { gold, grain: 0 },
+        personalGold: { 'guan-yu': 5 },
+    });
+
+    suite.test('送點錢：府庫扣固定金額、私房錢加同額；府庫不足一毛不扣', () => {
+        const ok = planLetterGift(econ(100), 'guan-yu', LETTER_GIFT_GOLD);
+        assert.isTrue(ok.ok === true);
+        if (ok.ok) {
+            assert.isTrue(ok.economy.treasury.gold === 100 - LETTER_GIFT_GOLD);
+            assert.isTrue(ok.economy.personalGold['guan-yu'] === 5 + LETTER_GIFT_GOLD);
+        }
+        const low = planLetterGift(econ(LETTER_GIFT_GOLD - 1), 'guan-yu', LETTER_GIFT_GOLD);
+        assert.isTrue(low.ok === false && low.reason === 'insufficient-treasury');
+        assert.isTrue(planLetterGift(null, 'guan-yu', LETTER_GIFT_GOLD).ok === false);
+        assert.isTrue(planLetterGift(econ(100), '', LETTER_GIFT_GOLD).ok === false);
+    });
+
+    suite.test('同一封只能回一次：回覆狀態記下後就不再出鈕', () => {
+        const replies = new LifeLetterReplies();
+        assert.isTrue(replies.get('a#x#1') === null);
+        replies.mark('a#x#1', 'gift');
+        assert.isTrue(replies.get('a#x#1') === 'gift');
+        assert.isTrue(replies.get('a#x#2') === null);
+    });
+
+    suite.test('回覆鈕字高不低於按鈕高三成', () => {
+        const h = 2.8 * 17;
+        assert.isTrue(buttonFontSize(h, 17) >= h * 0.3);
     });
 
     return suite;

@@ -11,6 +11,7 @@ import type { LifeHappening } from '../../core/life/LifeHappening';
 import { whyOf } from '../../core/life/LifeWhy';
 import type { MindRequest } from '../../core/mind/MindTypes';
 import { layoutFindButton, unitOf, type Rect } from './LifeFindButtonLayout';
+import type { EconomySaveSlice } from '../../core/shared-base/SharedBaseTypes';
 
 export interface LifeChatSource {
     story(): LifeStoryState;
@@ -160,6 +161,43 @@ export class LifeChatReadMemory {
     public markRead(thread: LifeChatThread): void {
         thread.bubbles.forEach((b) => { this.seen[b.id] = true; });
     }
+}
+
+/** 每封信的回覆（只在記憶體；重開遊戲就重來）：知道了／送點錢／叫他回來 */
+export type LetterReply = 'ack' | 'gift' | 'recall';
+
+export class LifeLetterReplies {
+    private readonly done: Record<string, LetterReply> = Object.create(null);
+
+    public get(bubbleId: string): LetterReply | null {
+        return this.done[bubbleId] ?? null;
+    }
+
+    public mark(bubbleId: string, reply: LetterReply): void {
+        this.done[bubbleId] = reply;
+    }
+}
+
+/** 送點錢：固定小額（府庫黃金 → 寫信武將的私房錢） */
+export const LETTER_GIFT_GOLD = 20;
+
+export type LetterGiftRefuse = 'no-treasury' | 'bad-amount' | 'insufficient-treasury';
+export type LetterGiftPlan = { ok: true; economy: EconomySaveSlice } | { ok: false; reason: LetterGiftRefuse };
+
+/** 府庫不足一毛都不扣；府庫還沒建立（首次發薪前）也不收不付 */
+export function planLetterGift(economy: EconomySaveSlice | null, generalId: string, gold: number): LetterGiftPlan {
+    if (!economy) return { ok: false, reason: 'no-treasury' };
+    if (!generalId || !Number.isFinite(gold) || gold <= 0) return { ok: false, reason: 'bad-amount' };
+    if (economy.treasury.gold < gold) return { ok: false, reason: 'insufficient-treasury' };
+    const held = economy.personalGold[generalId] ?? 0;
+    return {
+        ok: true,
+        economy: {
+            ...economy,
+            treasury: { ...economy.treasury, gold: economy.treasury.gold - gold },
+            personalGold: { ...economy.personalGold, [generalId]: held + gold },
+        },
+    };
 }
 
 /** 頭像排序：有未讀的在前，再看最近一件事 */
