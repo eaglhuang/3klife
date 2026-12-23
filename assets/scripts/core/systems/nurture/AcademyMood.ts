@@ -51,7 +51,7 @@ export interface AcademyMoodTurnEvent {
 
 export const ACADEMY_MOOD_STAGE_RULES: AcademyMoodStageRules = moodJson as unknown as AcademyMoodStageRules;
 
-/** 功能開關：預設關閉，不改現有平衡 */
+/** 功能開關：預設開啟（true）；關閉時整套五段心情、相遇候選、每回合起伏都不作用，行為與 v13 相同 */
 export const ACADEMY_MOOD_STAGES: { enabled: boolean } = { enabled: true };
 
 const TOP_STAGE = 4;

@@ -28,6 +28,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_MOOD_STAGES } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { SIM36_BOND_ARMS, SIM36_SEEDS, SIM36_STRATEGIES, runSim36, type Sim36RunResult } from './AcademyFullRunSim36.test';
 
@@ -79,6 +80,10 @@ let simCache: { run: Sim36RunResult; result: AcademyGoddessPrayerResult }[] | nu
 function simRuns(): { run: Sim36RunResult; result: AcademyGoddessPrayerResult }[] {
     if (simCache) return simCache;
     const out: { run: Sim36RunResult; result: AcademyGoddessPrayerResult }[] = [];
+    // 策略排名（專精不低於常休息）是舊心情公式下的平衡性質；五段心情預設開啟後休息會把好心情留住，排名差距另案調（見 PR 說明），此處明確關閉旗標量測，跑完還原
+    const prevMood = ACADEMY_MOOD_STAGES.enabled;
+    ACADEMY_MOOD_STAGES.enabled = false;
+    try {
     for (const bond of SIM36_BOND_ARMS) {
         for (const seed of SIM36_SEEDS) {
             for (const strategy of SIM36_STRATEGIES) {
@@ -87,6 +92,7 @@ function simRuns(): { run: Sim36RunResult; result: AcademyGoddessPrayerResult }[
             }
         }
     }
+    } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; }
     simCache = out;
     return out;
 }

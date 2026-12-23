@@ -5,6 +5,8 @@
  * 版面：直式橫式元件都在面板內、互不重疊、字放得下。
  */
 import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_MOOD_STAGE_RULES } from '../assets/scripts/core/systems/nurture/AcademyMood';
+import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../assets/scripts/core/systems/nurture/AcademyMoodEvents';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
@@ -121,6 +123,16 @@ function fakeResult(chips: number, withEnc: boolean, helpOpen: boolean): Session
     };
 }
 
+function turnEventStageDelta(prev: AcademyStateSnapshot, next: AcademyStateSnapshot): number {
+    let d = 0;
+    for (const c of next.chronicles.slice(prev.chronicles.length)) {
+        if (!c.descArgs || c.descArgs[0] !== ACADEMY_CHRONICLE_TAG_MOOD_TURN) continue;
+        const ev = ACADEMY_MOOD_STAGE_RULES.p1.turnEvents.find((e) => e.lineKey === c.descArgs![1]);
+        if (ev) d += ev.dir === 'up' ? 1 : -1;
+    }
+    return d;
+}
+
 export function createAcademyOutingResultSuite(): TestSuite {
     const suite = new TestSuite('AcademyOutingResult (外出結果小視窗)');
 
@@ -162,7 +174,8 @@ export function createAcademyOutingResultSuite(): TestSuite {
                 const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
                 const m = buildAcademyOutingResultModel(prev, next)!;
                 assert.equals(m.encounter !== null, academyOutingResultNeedsPopup(m), '只有相遇才跳彈窗');
-                if (mood === 45) assert.equals(1, m.moodStageDelta, '普通段外出升一段');
+                // 外出固定升一段；五段心情的每回合起伏若同回合有升或降，再加減一段（以紀事裡的起伏事件方向為準）
+                if (mood === 45) assert.equals(1 + turnEventStageDelta(prev, next), m.moodStageDelta, '普通段外出升一段（加上同回合起伏）');
                 if (m.encounter === null) sawNoPopup = true; else sawEncounterPopup = true;
             }
         }

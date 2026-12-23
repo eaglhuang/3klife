@@ -45,7 +45,7 @@ import {
 } from '../../core/systems/nurture/AcademyTypes';
 import { chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../../core/systems/nurture/AcademyMoodEvents';
-import { moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
+import { ACADEMY_MOOD_STAGES, moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
@@ -1109,6 +1109,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 並標記未落盤；act() 會先落盤再送權威端，兩邊用同一份名單與同一個種子抽，重播一致。
      */
     private _writeOutingCandidates(): void {
+        if (!ACADEMY_MOOD_STAGES.enabled) return; // 五段心情旗標關閉時外出相遇維持 v13 行為（不寫候選名單）
         const record = this._store.read();
         if (!record) return;
         const snap = record.committed;

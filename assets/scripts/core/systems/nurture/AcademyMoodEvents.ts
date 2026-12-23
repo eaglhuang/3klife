@@ -6,7 +6,7 @@
  * - 抽取：pickAcademyMoodEvent(activity, seed) 以種子決定性取一則；同種子同結果。
  * - 套用：applyAcademyMoodEvent 先依 stageDelta 以段加減心情（沿用 AcademyMood.shiftMoodStages），
  *   再加 moodDelta（0~100 夾住），statDelta 逐項加到五維。
- * - 開關：ACADEMY_MOOD_STAGES.enabled 預設 false；關閉時一律回傳 null（不出現任何心情事件）。
+ * - 開關：ACADEMY_MOOD_STAGES.enabled 預設 true；關閉時一律回傳 null（不出現任何心情事件）。
  * - 文案 key：ui.academy.mood_event.<id>.line（zh-TW 經 i18n-requests/PROG-2-12602.json 交翻譯管理員）。
  */
 import moodEventsJson from '../../../../resources/data/academy-mood-events.json';

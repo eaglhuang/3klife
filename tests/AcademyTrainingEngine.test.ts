@@ -45,6 +45,7 @@ import {
     IAcademyGimmickHandler,
     academyPhaseOf,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_EXAM_ANECDOTE_DATA } from '../assets/scripts/core/systems/nurture/AcademyExamAnecdote';
 import { ACADEMY_MOOD_STAGES, ACADEMY_MOOD_STAGE_RULES, recoverOnRestP1 } from '../assets/scripts/core/systems/nurture/AcademyMood';
 
 /** 在指定的五段心情開關下跑（結束一定還原），讓舊三段測試與五段測試並存 */
@@ -113,6 +114,36 @@ function runToGraduation(start: AcademyStateSnapshot, gimmick?: IAcademyGimmickH
         state = resolveAcademyAction(state, nextAction(state), gimmick);
     }
     return state;
+}
+
+type GoldenPin = Record<string, { stats: Record<string, number>; turn: number; energy: number; chronicles: number }>;
+
+/** 固定輸入的全程結果與課程卡預覽總和比對（開啟與關閉兩組釘值共用，只換期望值） */
+function checkGoldenPins(golden: GoldenPin, expectedSum: number, sumMsg: string): void {
+    for (const ws of Object.keys(golden)) {
+        let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });
+        for (let g = 0; g < 200 && !st.graduated; g++) {
+            if (st.pendingInterrupt) st = resolveAcademyAction(st, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: st.interruptOptions[0] });
+            else if (st.energy < 25) st = resolveAcademyAction(st, { actionType: 'REST' });
+            else st = resolveAcademyAction(st, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[st.currentTurn % 5] });
+        }
+        const want = golden[ws];
+        for (const k of ACADEMY_STAT_KEYS) assert.equals(want.stats[k], st.stats[k], `${ws} ${k}`);
+        assert.equals(want.turn, st.currentTurn, `${ws} 回合`);
+        assert.equals(want.energy, st.energy, `${ws} 精力`);
+        assert.equals(want.chronicles, st.chronicles.length, `${ws} 紀錄數`);
+    }
+    let sum = 0;
+    for (const ws of ['world-alpha', 'world-beta', 'world-gamma']) {
+        for (const turn of [1, 19, 28, 40]) {
+            const s0 = { ...createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.MANUAL }), currentTurn: turn, energy: 80 };
+            for (const k of ACADEMY_STAT_KEYS) {
+                sum += previewAcademyTrain(s0, k, 0).gain;
+                sum += previewAcademyTrain(s0, k, 25).gain;
+            }
+        }
+    }
+    assert.equals(expectedSum, sum, sumMsg);
 }
 
 export function createAcademyTrainingEngineSuite(): TestSuite {
@@ -745,36 +776,30 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
     });
 
-    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值；五段 P1（升 5／降 20）＋整體係數 1.12 後再次重新釘值）', () => {
-        const golden: Record<string, { stats: Record<string, number>; turn: number; energy: number; chronicles: number }> = {
+    suite.test('五段心情開啟：學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值；五段 P1（升 5／降 20）＋整體係數 1.12 後再次重新釘值）', () => {
+        const golden: GoldenPin = {
             'world-alpha': { stats: { str: 67, lea: 136, int: 125, pol: 92, cha: 102 }, turn: 36, energy: 67, chronicles: 36 },
             'world-beta': { stats: { str: 80, lea: 115, int: 100, pol: 85, cha: 82 }, turn: 36, energy: 62, chronicles: 31 },
             'world-gamma': { stats: { str: 91, lea: 104, int: 115, pol: 88, cha: 71 }, turn: 36, energy: 23, chronicles: 35 },
         };
-        for (const ws of Object.keys(golden)) {
-            let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });
-            for (let g = 0; g < 200 && !st.graduated; g++) {
-                if (st.pendingInterrupt) st = resolveAcademyAction(st, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: st.interruptOptions[0] });
-                else if (st.energy < 25) st = resolveAcademyAction(st, { actionType: 'REST' });
-                else st = resolveAcademyAction(st, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[st.currentTurn % 5] });
-            }
-            const want = golden[ws];
-            for (const k of ACADEMY_STAT_KEYS) assert.equals(want.stats[k], st.stats[k], `${ws} ${k}`);
-            assert.equals(want.turn, st.currentTurn, `${ws} 回合`);
-            assert.equals(want.energy, st.energy, `${ws} 精力`);
-            assert.equals(want.chronicles, st.chronicles.length, `${ws} 紀錄數`);
-        }
-        let sum = 0;
-        for (const ws of ['world-alpha', 'world-beta', 'world-gamma']) {
-            for (const turn of [1, 19, 28, 40]) {
-                const s0 = { ...createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.MANUAL }), currentTurn: turn, energy: 80 };
-                for (const k of ACADEMY_STAT_KEYS) {
-                    sum += previewAcademyTrain(s0, k, 0).gain;
-                    sum += previewAcademyTrain(s0, k, 25).gain;
-                }
-            }
-        }
-        assert.equals(2499, sum, '課程卡預覽收益總和（五段整體係數 1.12 後重新釘值，PROG-2-12602 P1）');
+        const prevMood = ACADEMY_MOOD_STAGES.enabled;
+        ACADEMY_MOOD_STAGES.enabled = true;
+        try { checkGoldenPins(golden, 2499, '課程卡預覽收益總和（五段整體係數 1.12 後重新釘值，PROG-2-12602 P1）'); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; }
+    });
+
+    suite.test('五段心情與趣聞皆關閉（等於 v13 0fbc71560b）：全程結果與預覽總和回到 v13 釘值', () => {
+        // 期望值取自 git show 0fbc71560b:tests/AcademyTrainingEngine.test.ts，旗標關閉時必須逐位相同
+        const golden: GoldenPin = {
+            'world-alpha': { stats: { str: 63, lea: 132, int: 128, pol: 93, cha: 98 }, turn: 36, energy: 18, chronicles: 29 },
+            'world-beta': { stats: { str: 99, lea: 135, int: 116, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 19 },
+            'world-gamma': { stats: { str: 76, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 19 },
+        };
+        const prevMood = ACADEMY_MOOD_STAGES.enabled;
+        const anecdote = ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean };
+        const prevAnecdote = anecdote.enabled;
+        ACADEMY_MOOD_STAGES.enabled = false;
+        anecdote.enabled = false;
+        try { checkGoldenPins(golden, 2233, '課程卡預覽收益總和與 v13 相同'); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; anecdote.enabled = prevAnecdote; }
     });
 
     suite.test('學年挑戰開啟：只改本次訓練的課程收益，預覽與結算一致，屬性仍受上限約束', () => {

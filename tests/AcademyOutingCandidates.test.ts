@@ -4,6 +4,7 @@
  * 正式外出流程寫入候選、浮字心情句。
  */
 import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_MOOD_STAGES } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { buildAcademyOutingCandidates, ACADEMY_OUTING_CANDIDATE_CAP } from '../assets/scripts/core/systems/nurture/AcademyOutingCandidates';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -161,6 +162,24 @@ export function createAcademyOutingCandidatesSuite(): TestSuite {
         const committed = (port.record as unknown as { committed: AcademyStateSnapshot }).committed;
         assert.equals('g-a,g-b', (committed.outingEncounterCandidates ?? []).join(','), '正式外出寫入候選');
         assert.isTrue(toasts.some((t) => t.startsWith('ui.academy.flow.outing_mood_')), '浮字帶心情句鍵');
+    });
+
+    suite.test('五段心情旗標關閉：正式外出流程不寫相遇候選（與 v13 相同）', async () => {
+        const prev = ACADEMY_MOOD_STAGES.enabled;
+        ACADEMY_MOOD_STAGES.enabled = false;
+        try {
+            const roster: AcademyChildLike[] = [
+                { id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' } },
+                { id: 'g-b', name: 'B' }, { id: 'g-a', name: 'A' },
+            ];
+            const { ctrl, port } = await flowHarness(roster);
+            await ctrl.sessionAction('outing');
+            await ctrl.sessionAction(`outingpick:${ACADEMY_OUTING_MENU_ITEM_IDS.indexOf('market' as never)}`);
+            for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+            const committed = (port.record as unknown as { committed: AcademyStateSnapshot }).committed;
+            assert.equals(0, (committed.outingEncounterCandidates ?? []).length, '旗標關閉不寫候選');
+            assert.isTrue(committed.lastOutingEncounter == null, '旗標關閉不相遇');
+        } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
     });
 
     return suite;
