@@ -11,6 +11,7 @@
  */
 import { battleOutcomeHash, sha256Hex, stableStringify, type BattleInputLog } from '../../shared/battle/BattleInputLog';
 import { DeterministicRngSession } from '../../shared/foundation/DeterministicRng';
+import { verifyBondMoraleInput } from './BondMoraleBonus';
 import { quickResolveOutcome, sidePower, troopCounterMultiplier, type AutoResolveOutcome, type AutoResolveSide } from './AutoResolve';
 
 /** 第一批只有殺敵榜（Q-SRV-32） */
@@ -32,7 +33,15 @@ export interface RankReplayResult {
     readonly result: AutoResolveOutcome['result'];
     readonly score: number;
     readonly outcomeHash: string;
+    /** 伺服器重算的感情加成（0～2）；log 沒有 bondMorale 就是 0。不進 outcomeHash（極速決戰目前不吃士氣） */
+    readonly bondMoraleBonus: number;
+    /** 警示碼；只警示、不判輸、不失敗。目前只有 'bond_morale_mismatch' */
+    readonly warnings: readonly string[];
 }
+
+/** 伺服器提供的配對好感查詢（必須來自伺服器自己的存檔／好感資料，不可用客戶端送來的值） */
+export type BondPairValueFn = (a: string, b: string) => number;
+export const BOND_MORALE_MISMATCH_WARNING = 'bond_morale_mismatch';
 
 export type RankRosterCheck = { ok: true } | { ok: false; reason: string };
 
@@ -93,9 +102,16 @@ export function maxPlausibleKillScore(roster: RankRoster): number {
 }
 
 /** 用戰票種子重演；戰果雜湊與 tests/fixtures/battle-replay-golden 同算法 */
-export function replayRankBattle(log: BattleInputLog, roster: RankRoster): RankReplayResult {
+export function replayRankBattle(log: BattleInputLog, roster: RankRoster, serverPairValue: BondPairValueFn = () => 0): RankReplayResult {
+    const warnings: string[] = [];
+    let bondMoraleBonus = 0;
+    if (log.bondMorale) {
+        const verified = verifyBondMoraleInput(log.bondMorale, serverPairValue);
+        bondMoraleBonus = verified.bonus; // 以重算值為準
+        if (!verified.claimedMatches) warnings.push(BOND_MORALE_MISMATCH_WARNING);
+    }
     const rng = new DeterministicRngSession(log.seed);
     const random = () => rng.nextUint32('battle') / 4294967296;
     const outcome = quickResolveOutcome(roster.player, roster.enemy, random);
-    return { result: outcome.result, score: rankKillScore(outcome), outcomeHash: battleOutcomeHash(log, outcome) };
+    return { result: outcome.result, score: rankKillScore(outcome), outcomeHash: battleOutcomeHash(log, outcome), bondMoraleBonus, warnings };
 }

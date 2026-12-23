@@ -1,0 +1,74 @@
+/**
+ * BondMoraleServerVerify.test.ts — 感情加成伺服器重算接線（RankReplay.replayRankBattle）
+ * 伺服器用自己的好感資料重算 bonus（0～2），以重算值為準；不一致只警示（bond_morale_mismatch），不失敗、不判輸；沒有 bondMorale＝0。
+ */
+import { TestSuite, assert } from './TestRunner';
+import { type BattleInputLog } from '../assets/scripts/shared/battle/BattleInputLog';
+import { replayRankBattle, BOND_MORALE_MISMATCH_WARNING, type RankRoster } from '../assets/scripts/core/systems/RankReplay';
+import { buildBondMoraleInput, computeBondMorale } from '../assets/scripts/core/systems/BondMoraleBonus';
+
+function roster(): RankRoster {
+    return {
+        player: { general: { name: '關羽', str: 95, int: 75, lea: 95, currentHp: 900, maxHp: 1000 }, troops: [{ currentHp: 300, attack: 40, type: 'cavalry' }], fortressHp: 500 },
+        enemy: { general: { name: '華雄', str: 90, int: 40, lea: 80, currentHp: 1000, maxHp: 1000 }, troops: [{ currentHp: 320, attack: 38, type: 'infantry' }], fortressHp: 500 },
+    };
+}
+
+function baseLog(bondMorale?: BattleInputLog['bondMorale']): BattleInputLog {
+    return { v: 1, battleId: 'b1', seed: 'ab'.repeat(32), configVer: 'c1', ruleVer: 21, steps: [], ...(bondMorale ? { bondMorale } : {}) };
+}
+
+function pairTable(entries: Record<string, number>): (a: string, b: string) => number {
+    return (a, b) => entries[[a, b].sort().join('|')] ?? 0;
+}
+
+export function createBondMoraleServerVerifySuite(): TestSuite {
+    const suite = new TestSuite('BondMoraleServerVerify (感情加成伺服器重算)');
+    const serverPairs = pairTable({ 'a|b': 85 });
+
+    suite.test('不一致：用重算值、發 bond_morale_mismatch、不失敗、戰果不變', () => {
+        const honest = replayRankBattle(baseLog(), roster(), serverPairs);
+        const forged = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), pairTable({ 'a|b': 45 }));
+        assert.equals(1, forged.bondMoraleBonus);
+        assert.isTrue(forged.warnings.includes(BOND_MORALE_MISMATCH_WARNING));
+        assert.equals(honest.result, forged.result);
+        assert.equals(honest.score, forged.score);
+        const lie = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), () => 0);
+        assert.equals(0, lie.bondMoraleBonus);
+        assert.equals(1, lie.warnings.length);
+    });
+
+    suite.test('一致：沒有警示', () => {
+        const rec = buildBondMoraleInput('field', ['a', 'b'], serverPairs);
+        const r = replayRankBattle(baseLog(rec), roster(), serverPairs);
+        assert.equals(2, r.bondMoraleBonus);
+        assert.equals(0, r.warnings.length);
+    });
+
+    suite.test('沒有 bondMorale：視為 0、無警示（舊存檔／舊客戶端不變）', () => {
+        const r = replayRankBattle(baseLog(), roster(), serverPairs);
+        assert.equals(0, r.bondMoraleBonus);
+        assert.equals(0, r.warnings.length);
+        const r2 = replayRankBattle(baseLog(), roster());
+        assert.equals(r.outcomeHash, r2.outcomeHash);
+    });
+
+    suite.test('只靠名單重算：客戶端與伺服器同輸入同值，且永遠在 0～2', () => {
+        const table = pairTable({ 'a|b': 100, 'b|c': 60, 'x|y': 39 });
+        const rosters: string[][] = [[], ['a'], ['a', 'b'], ['b', 'c'], ['x', 'y'], ['a', 'b', 'c'], ['a', 'b', 'c', 'x', 'y']];
+        for (const kind of ['field', 'ranked', null]) {
+            for (const ids of rosters) {
+                const client = buildBondMoraleInput(kind, ids.slice(0, 3), table).bonus;
+                const server = replayRankBattle(baseLog({ kind, roster: ids.slice(0, 3), bonus: client }), roster(), table);
+                assert.equals(client, server.bondMoraleBonus);
+                assert.equals(computeBondMorale(kind, ids.slice(0, 3), table), server.bondMoraleBonus);
+                assert.equals(0, server.warnings.length);
+                assert.isTrue(server.bondMoraleBonus >= 0 && server.bondMoraleBonus <= 2);
+            }
+        }
+        const huge = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 99 }), roster(), () => 9999);
+        assert.isTrue(huge.bondMoraleBonus <= 2);
+    });
+
+    return suite;
+}
