@@ -44,6 +44,8 @@ export interface LessonSceneInput {
     after: number;
     cap: number;
     texts: { skip: string; speed: string; failed: string; burst: string; statName: string };
+    /** 心情變化（選填）：訓練前後的心情；沒有就不畫。引擎目前只給心情的 id 與名稱，沒有上下順序 */
+    mood?: { before: { id: string; label: string }; after: { id: string; label: string } };
 }
 
 /** 上課演出的控制把手 */

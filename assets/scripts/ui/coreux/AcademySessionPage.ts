@@ -15,6 +15,7 @@ import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneHandle, type LessonSceneInput } from './AcademyMobileTypes';
 import { academyMobileEligible, academyMobileScreen, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
+import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { courseIconOf, sceneOf, studentHeroOf } from './AcademyMobileArt';
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
@@ -72,6 +73,8 @@ interface MobileTrainPre {
     before: number;
     base: number;
     mentors: LessonMentorInput[];
+    /** 訓練前的心情（結算後的心情由 input.extra.mood 取得） */
+    mood: { id: string; label: string } | null;
 }
 
 /** 訓練前快照：從目前選中的課取預估；沒選課、沒手機版資料回 null */
@@ -87,6 +90,7 @@ function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
         // 不含陪練的基礎量：預估已含加成，倒推只用來分配畫面數字，實際總量用引擎結果
         base: Math.round((c.gain * 100) / (100 + Math.max(0, c.bonusPct))),
         mentors: c.mentors.map((x) => ({ id: x.id, name: x.name, burst: x.burst, bonusPct: x.bonusPct })),
+        mood: input.extra?.mood ? { id: input.extra.mood.id, label: input.extra.mood.label } : null,
     };
 }
 
@@ -108,6 +112,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     /** 手機版狀態：選單展開、這一刻是否走手機版、按下訓練時的快照、上課演出 */
     let menuOpen = false;
     let mobileNow = false;
+    /** 手機版覆蓋面板（商店、選單、清談手牌、外出結果、說明）這一刻是否走手機版 */
+    let overlayNow = false;
     let inDraw = false;
     let trainPre: MobileTrainPre | null = null;
     /** 演出播放中顯示的訓練前資料（播完才換成新數字與後續彈窗） */
@@ -171,6 +177,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             after,
             cap: post.statCap,
             texts: { skip: T('skip', '跳過'), speed: T('speed', '加速'), failed: T('missed', '這次沒練成'), burst: T('burst', '蓄勢爆發'), statName: pre.name },
+            // 心情：訓練前快照與結算後的心情都有才填入；缺一邊就不畫
+            ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };
         frozen = pre.mobile;
         lessonActive = true;
@@ -279,6 +287,19 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
 
     const drawPage = (width: number, height: number, insets: UxPageSize['insets'], input: AcademySessionInput): { frame: UxFrame; items: UxItem[] } => {
         syncTrainResult(input);
+        if (overlayNow && input.extra?.mobile) {
+            // 手機版覆蓋面板：沿用舊面板的動作與資料；畫不出來（沒有覆蓋）才退回舊版面
+            const help = sessionHelpModel(flowLookup, helpOpen);
+            const panelScreen = academyMobilePanelScreen(width, height, insets, academySessionPageView(input, host.lookup), input.extra, input.extra.mobile, {
+                art: MOBILE_ART, lookup: host.lookup, helpOpen, helpTitle: help.title, helpBody: help.body, helpClose: text('ui.academy.session.help_close'),
+            });
+            if (panelScreen) {
+                if (lessonActive || lesson) disposeLesson();
+                disposeMobileFx();
+                menuOpen = false;
+                return panelScreen;
+            }
+        }
         if (!mobileNow) {
             // 橫式、旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
             if (lessonActive || lesson) disposeLesson();
@@ -315,6 +336,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
         mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
+        const ex = input.extra;
+        overlayNow = !mobileNow && portrait && ACADEMY_MOBILE_UI_ON && !!ex?.mobile && !!ex && (helpOpen || !!ex.shop || !!ex.menu || !!ex.outingResult || (ex.panel?.cards?.length ?? 0) > 0);
         inDraw = true;
         try { return drawPage(width, height, insets, input); } finally { inDraw = false; }
     }, (action) => {
