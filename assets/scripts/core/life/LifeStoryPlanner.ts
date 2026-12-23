@@ -84,6 +84,10 @@ export interface LifeStoryRule {
     readonly after: LifeStoryAfter | null;
     readonly chance: number;
     readonly mood: { readonly actor: number; readonly target: number };
+    /** 台詞沿用哪一條規則的句庫（key 用這個 id）；沒寫就是規則自己的 id */
+    readonly lineRule: string;
+    /** 有對象時套的好感代號（權重表 perSeasonCap 管每季上限）；沒寫就照舊由 kind 決定 */
+    readonly affinityAction: string | null;
 }
 
 export interface LifeStoryRules {
@@ -256,6 +260,8 @@ function toRule(raw: unknown): LifeStoryRule | null {
         after,
         chance: Math.min(1, nonNeg(o.chance, 1)),
         mood: { actor: clampMood(mood ? mood.actor : 0), target: clampMood(mood ? mood.target : 0) },
+        lineRule: asStr(o.lineRule) ?? id,
+        affinityAction: asStr(o.affinityAction),
     };
 }
 
@@ -395,11 +401,13 @@ function buildPlan(
         input,
         moveTo: actor.sceneId === scene ? null : scene,
         targetMoveTo: target && target.sceneId !== scene ? scene : null,
-        affinityActionId: affinityActionFor(rule.kind, actor.id, targetId, ctx),
+        affinityActionId: rule.affinityAction !== null && targetId !== null
+            ? rule.affinityAction
+            : affinityActionFor(rule.kind, actor.id, targetId, ctx),
         moodDelta: { actor: rule.mood.actor, target: target ? rule.mood.target : 0 },
         lineKeys: {
-            actor: 'life.story.' + rule.id + '.actor.' + actorLine,
-            target: target ? 'life.story.' + rule.id + '.target.' + targetLine : null,
+            actor: 'life.story.' + rule.lineRule + '.actor.' + actorLine,
+            target: target ? 'life.story.' + rule.lineRule + '.target.' + targetLine : null,
         },
     };
 }

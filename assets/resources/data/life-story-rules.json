@@ -24,7 +24,11 @@
     { "id": "gift_street", "kind": "gift", "weight": "small", "scenes": ["mkt_street", "mkt_teahouse"], "reason": "story.gift",
       "base": 1, "actor": "pick", "target": "pick", "targetRel": "any", "outcomes": { "success": 3, "refused": 1 }, "mood": { "actor": 1, "target": 2 } },
     { "id": "banter_rival", "kind": "banter", "weight": "small", "scenes": ["mkt_teahouse", "mil_arena", "mkt_street"], "reason": "relation.rival",
-      "base": 1, "personality": { "Playful": 2 }, "actor": "pick", "target": "pick", "targetRel": "rival", "outcomes": { "success": 1, "fail": 1 }, "mood": { "actor": 0, "target": -1 } },
+      "base": 1, "personality": { "Playful": 2 }, "actor": "pick", "target": "pick", "targetRel": "rival", "outcomes": { "success": 1, "fail": 1 }, "affinityAction": "life_auto_bicker", "mood": { "actor": 0, "target": -1 } },
+    { "id": "greet_street", "kind": "befriend", "weight": "small", "scenes": ["mkt_street", "mkt_teahouse", "mkt_tavern", "mkt_grocery"], "reason": "relation.friend",
+      "base": 1, "lineRule": "chat_teahouse", "actor": "pick", "target": "pick", "targetRel": "normal", "affinityAction": "life_auto_greet", "outcomes": { "success": 4, "refused": 1 }, "mood": { "actor": 1, "target": 1 } },
+    { "id": "eat_together", "kind": "eat", "weight": "small", "scenes": ["mkt_tavern", "mkt_teahouse"], "reason": "relation.confidant",
+      "base": 1, "needBoost": { "hunger": 6 }, "lineRule": "eat_tavern", "actor": "pick", "target": "pick", "targetRel": "confidant", "affinityAction": "life_auto_eat_together", "outcomes": { "success": 1 }, "mood": { "actor": 2, "target": 2 } },
     { "id": "befriend_teahouse", "kind": "befriend", "weight": "small", "scenes": ["mkt_teahouse"], "reason": "relation.friend",
       "base": 1, "needBoost": { "social": 2 }, "actor": "pick", "target": "pick", "targetRel": "normal", "outcomes": { "success": 2, "refused": 1 }, "mood": { "actor": 1, "target": 1 } },
 

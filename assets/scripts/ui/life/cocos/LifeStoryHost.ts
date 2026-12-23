@@ -339,7 +339,7 @@ export class LifeStoryHost {
         if (!life) return;
         for (let i = 0; i < cues.length; i++) {
             const cue = cues[i];
-            if (cue === 'start') this.showIcon(life.actor, perf.plan);
+            if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan); }
             else if (cue === 'walk') { if (!this.startWalk(perf, life)) { this.cancelStory(); return; } }
             else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); }
             else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) this.say(life.target, perf.plan.lineKeys.target); }
@@ -473,7 +473,6 @@ export class LifeStoryHost {
         const root = this.rootOf(lifeId);
         const info = whyOf(plan.input.reason);
         if (!root || !info) return;
-        this.clearIcon();
         const h = this.o.headH();
         const r = Math.max(10, h * 0.35);
         const n = newUiNode(ICON_NODE, root);
