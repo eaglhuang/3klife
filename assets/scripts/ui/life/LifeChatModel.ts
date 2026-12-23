@@ -261,7 +261,7 @@ export async function replyToLetter(
     try {
         await session.save();
     } catch (e) {
-        console.warn('[LifeLetters] 回信後存檔失敗', e);
+        console.warn('[LifeLetters] save after reply failed', e);
     }
     return { ok: true };
 }
