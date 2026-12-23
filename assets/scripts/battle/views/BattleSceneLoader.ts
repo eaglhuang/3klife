@@ -57,6 +57,10 @@ export interface UltimateSkillItem {
   costSp: number;
   /** 奧義演出設定檔 id（PROG-2-1320）；一般戰法項目沒有奧義，不帶 */
   cinematicProfile?: string;
+  /** 繼承奧義（不扣 SP，見 UltimateChoice）；沒有繼承奧義的武將不帶 */
+  inherited?: boolean;
+  /** 有繼承奧義時另外給的主技能（額外一招）；不帶就是一般項目 */
+  primaryExtra?: boolean;
 }
 
 let tacticDefinitionMap = new Map<string, CanonicalTacticDefinition>();
@@ -614,8 +618,13 @@ export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
       return { skillId: generic.skillId, label: generic.name, costSp: general.maxSp };
     }
     const skillDef = services().action.getSkill(choice.skillId);
-    if (choice.source === 'primary') {
-      return { skillId: choice.skillId, label: skillDef?.label ?? choice.skillId, costSp: skillDef?.costSp ?? general.maxSp };
+    if (choice.source === 'primary' || choice.source === 'primary-extra') {
+      return {
+        skillId: choice.skillId,
+        label: skillDef?.label ?? choice.skillId,
+        costSp: skillDef?.costSp ?? general.maxSp,
+        ...(choice.source === 'primary-extra' ? { primaryExtra: true } : {}),
+      };
     }
     const ultimateDef = ultimateDefinitionMap.get(choice.ultimateId ?? '');
     return {
@@ -627,6 +636,7 @@ export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
       pending: !isBattleSkillImplemented(choice.skillId),
       vitalityBlockedPct: () => ultimateVitalityBlockedPct(general.vitality, general.maxVitality),
       cinematicProfile: cinematicProfileOf({ family: ultimateDef?.family, cinematicProfile: ultimateDef?.cinematicProfile }),
+      ...(choice.inherited ? { inherited: true } : {}),
     } as UltimateSkillItem;
   });
 }
