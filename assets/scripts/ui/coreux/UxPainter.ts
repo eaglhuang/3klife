@@ -144,7 +144,8 @@ export class UxPainter {
 
     private _box(i: number, item: UxBox): BoxSlot {
         const slot = this._boxes[i] ??= this._newGraphics('Box');
-        if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, UX_BOX[item.style]); return slot; }
+        if (item.slant || item.tail) { this._shape(slot.g, item); return slot; }
+        if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, item.paint ?? UX_BOX[item.style]); return slot; }
         // 標題列只有下緣一條金線
         const { fill, edge, line } = UX_BOX.header;
         const lw = line * (this._frame!.portrait ? 0.5 : 1);
@@ -156,6 +157,39 @@ export class UxPainter {
         slot.g.rect(-item.w / 2, -item.h / 2, item.w, lw);
         slot.g.fill();
         return slot;
+    }
+
+    /** 斜切色帶（右緣下短上長）與右側帶尖角的圓角對話框 */
+    private _shape(g: Graphics, item: UxBox): void {
+        const paint: UxPaint = item.paint ?? UX_BOX[item.style];
+        const k = this._frame!.portrait ? 0.5 : 1;
+        const hw = item.w / 2;
+        const hh = item.h / 2;
+        if (item.tail) this._paint(g, item.w, item.h, paint);
+        else g.clear();
+        g.fillColor = hex(paint.fill);
+        g.lineWidth = paint.line * k;
+        if (paint.edge) g.strokeColor = hex(paint.edge);
+        if (item.tail) {
+            // 尖角：填色蓋掉那一段框線，只描尖角的兩個斜邊
+            const x = hw - paint.line * k;
+            g.moveTo(x, -item.tail * 0.8);
+            g.lineTo(hw + item.tail, 0);
+            g.lineTo(x, item.tail * 0.8);
+            g.close();
+            g.fill();
+            g.moveTo(x, -item.tail * 0.8);
+            g.lineTo(hw + item.tail, 0);
+            g.lineTo(x, item.tail * 0.8);
+        } else {
+            g.moveTo(-hw, -hh);
+            g.lineTo(hw - (item.slant ?? 0), -hh);
+            g.lineTo(hw, hh);
+            g.lineTo(-hw, hh);
+            g.close();
+            g.fill();
+        }
+        if (paint.edge && paint.line > 0) g.stroke();
     }
 
     private _newGraphics(name: string): BoxSlot {
@@ -186,7 +220,10 @@ export class UxPainter {
         label.fontSize = item.size * k;
         label.lineHeight = Math.round(item.size * (item.wrap ? UX_LINE : 1.25) * k);
         label.isBold = !!item.bold;
-        label.color = hex(UX_TEXT[item.color]);
+        label.color = hex(item.tint ?? UX_TEXT[item.color]);
+        // 節點重複使用：描邊每次都要重設
+        label.enableOutline = !!item.outline;
+        if (item.outline) { label.outlineColor = hex(item.outline); label.outlineWidth = 3 * k; }
         label.horizontalAlign = item.align === 'center' ? Label.HorizontalAlign.CENTER : item.align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.LEFT;
         label.verticalAlign = item.valign === 'top' ? Label.VerticalAlign.TOP : Label.VerticalAlign.CENTER;
         label.string = item.text;
@@ -461,8 +498,15 @@ export class UxPainter {
         if (!frame || !rect) return;
         const size = frame.originalSize;
         const box = { x: 0, y: 0, w: rect.w, h: rect.h };
-        const fit = rect.fit === 'contain' ? uxContain(box, size.width, size.height) : uxCover(box, size.width, size.height);
+        let fit = rect.fit === 'contain' ? uxContain(box, size.width, size.height) : uxCover(box, size.width, size.height);
+        let dy = 0;
+        if (rect.fit === 'hero') {
+            const s = Math.min(rect.w * 1.4 / size.width, rect.h / size.height);
+            fit = { x: 0, y: 0, w: size.width * s, h: size.height * s };
+            dy = (rect.h - fit.h) / 2;
+        }
         slot.bg.node.getComponent(UITransform)!.setContentSize(fit.w, fit.h);
+        slot.bg.node.setPosition(0, dy, 0);
     }
 
     private _hero(slot: ImageSlot, item: UxImage): void {
@@ -539,7 +583,8 @@ export class UxPainter {
             slot = this._buttons[i] = created;
         }
         const portrait = this._frame!.portrait;
-        const look = UX_BUTTON[item.style];
+        const base = UX_BUTTON[item.style];
+        const look = item.paint ? { ...base, ...item.paint } : base;
         const text = item.disabled ? UX_DISABLED.text : look.text;
         slot.node.name = item.name;
         slot.action = item.action;

@@ -7,7 +7,7 @@
  * 選課兩下制：第一下 course:<stat> 選取，再按同一顆或「決定」才送 train。
  * 所有文字用 ui.academy.mobile.* 鍵查語系，查不到用中文備援。
  */
-import { uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
@@ -38,6 +38,20 @@ export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: Mobi
 export const MOBILE_STAT_COLOR: Readonly<Record<AcademyStatKey, string>> = {
     str: '#b8382c', lea: '#2f5f9e', int: '#6a4aa3', pol: '#3d7a45', cha: '#d58a1f',
 };
+
+/** 稿件 A 的卡片樣式：米色紙底、深褐框（圓角與框線是 UxStyle 單位，直式除以 2） */
+const INK_EDGE = '#3f2618';
+const CARD: UxPaintSpec = { fill: '#f7ecd0', edge: INK_EDGE, line: 6, radius: 22 };
+const CARD_ON: UxPaintSpec = { fill: '#fff6c9', edge: '#d98a14', line: 8, radius: 22 };
+const CARD_GOLD: UxPaintSpec = { fill: '#fff0b8', edge: INK_EDGE, line: 6, radius: 22 };
+const RIBBON: UxPaintSpec = { fill: '#c23a2b', edge: '#f7ecd0', line: 3, radius: 0 };
+const BUBBLE: UxPaintSpec = { fill: '#fbf0d6', edge: '#c29445', line: 6, radius: 20 };
+const BTN_CREAM = { ...CARD, radius: 28, text: '#38230f' };
+const BTN_RED = { fill: '#b33526', edge: INK_EDGE, line: 6, radius: 24, text: '#fff6e0' };
+const BTN_GREEN = { fill: '#5ca83a', edge: '#2c4f17', line: 6, radius: 28, text: '#ffffff' };
+const BTN_GOLD = { fill: '#f0bd3e', edge: INK_EDGE, line: 6, radius: 20, text: '#3a2208' };
+/** 頭部以上留給資訊列與課名色帶：大立繪頂端落在畫面高度的這個比例 */
+const HERO_TOP = 0.2;
 
 const PAD = 8;
 const TAP = 60;
@@ -94,33 +108,40 @@ export function academyMobileScreen(
     // ── 由下往上排：最下排 → 決定 → 圓鈕 → 失敗率 → 五圍列 ──
     const barH = 60;
     const barY = sy + sh - 6 - barH;
-    const decideH = TAP;
+    const decideH = 48;
     const decideY = barY - 4 - decideH;
-    const SEL_D = 88;
-    const SMALL_D = 66;
-    const circleTop = decideY - 6 - SEL_D;
+    const SEL_D = 96;
+    const SMALL_D = Math.min(68, Math.floor((sw - 12 - SEL_D - 4 * 5) / 4));
+    const circleTop = decideY - 4 - SEL_D;
+    /** 沒選中的圓鈕位置較低（稿件 A：選中的那顆浮高） */
+    const smallTop = circleTop + 40;
     const failH = 26;
-    const failY = circleTop - 4 - failH;
+    const failY = circleTop - 5 - failH;
     const statH = 64;
     const statY = failY - 4 - statH;
-    const chipH = 28;
+    const chipH = 30;
     const chipY = statY - chipH;
 
-    // 頂端資訊列
+    // 頂端資訊列：左邊回合牌跨兩排；中間目標＋精力條；右邊 ？返回＋心情
     const top = sy + 4;
-    const rowH = 62;
-    const tagW = 72;
-    const backW = 64;
+    const rowH = 56;
+    const row2Y = top + rowH + 4;
+    const row2H = 24;
+    const headH = row2Y + row2H - top;
+    const tagW = 70;
+    const backW = 56;
     const backX = sx + sw - PAD - backW;
-    const helpX = backX - 4 - TAP;
-    const goalX = sx + PAD + tagW + 4;
-    const goalW = helpX - 4 - goalX;
-    out.push({ k: 'box', style: 'tag', ...rectOf(sx + PAD, top, tagW, rowH) });
-    txt(out, T('rounds_left', '剩餘回合'), FONT, 'cream', rectOf(sx + PAD, top + 4, tagW, 18));
-    txt(out, String(mobile.turnsLeft), 26, 'cream', rectOf(sx + PAD, top + 22, tagW, 32), { bold: true });
-    reg('turn', rectOf(sx + PAD, top, tagW, rowH));
+    const helpW = 52;
+    const helpX = backX - 4 - helpW;
+    const goalX = sx + PAD + tagW + 6;
+    const goalW = helpX - 6 - goalX;
+    out.push({ k: 'box', style: 'paper', paint: CARD, ...rectOf(sx + PAD, top, tagW, headH) });
+    out.push({ k: 'box', style: 'tag', ...rectOf(sx + PAD + 3, top + 3, tagW - 6, 22) });
+    txt(out, T('rounds_left', '剩餘回合'), FONT, 'cream', rectOf(sx + PAD, top + 5, tagW, 18), { bold: true });
+    txt(out, String(mobile.turnsLeft), 36, 'ink', rectOf(sx + PAD, top + 30, tagW, headH - 36), { bold: true });
+    reg('turn', rectOf(sx + PAD, top, tagW, headH));
 
-    out.push({ k: 'box', style: 'panel', ...rectOf(goalX, top, goalW, rowH) });
+    out.push({ k: 'box', style: 'paper', paint: CARD, ...rectOf(goalX, top, goalW, rowH) });
     const goalAll = (ex.goalLines ?? []).map((g) => g.text).join('\n');
     const goalFirst = (ex.goalLines ?? [])[0]?.text ?? '';
     const gw = goalW - 16;
@@ -128,92 +149,100 @@ export function academyMobileScreen(
     const goalText = fitAll.fits ? goalAll : sessionClip(goalFirst, FONT, gw * 2 - FONT);
     if (goalText) {
         const fit = uxFitText(goalText, gw, rowH - 8, 15, FONT);
-        out.push({ k: 'text', text: goalText, size: fit.size, color: 'cream', wrap: true, valign: 'middle', align: 'left', x: goalX + 8, y: top + 4, w: gw, h: rowH - 8 });
+        out.push({ k: 'text', text: goalText, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'left', x: goalX + 8, y: top + 4, w: gw, h: rowH - 8 });
     }
     reg('goal', rectOf(goalX, top, goalW, rowH));
 
-    out.push({ k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', label: '？', size: 22, x: helpX, y: top + 4, w: TAP, h: TAP });
-    reg('help', rectOf(helpX, top + 4, TAP, TAP));
-    out.push({ k: 'button', name: 'MobileBack', action: 'leave', style: 'danger', label: T('back', '返回'), size: FONT, icon: 'left', x: backX, y: top + 4, w: backW, h: TAP });
-    reg('back', rectOf(backX, top + 4, backW, TAP));
+    out.push({ k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', paint: { ...BTN_CREAM, radius: 24, text: '#b33526' }, label: '？', size: 24, x: helpX, y: top, w: helpW, h: rowH });
+    reg('help', rectOf(helpX, top, helpW, rowH));
+    out.push({ k: 'button', name: 'MobileBack', action: 'leave', style: 'danger', paint: BTN_RED, label: T('back', '返回'), size: FONT, icon: 'left', x: backX, y: top, w: backW, h: rowH });
+    reg('back', rectOf(backX, top, backW, rowH));
 
-    // 第二列：精力條、心情
-    const row2Y = top + rowH + 4;
-    const row2H = 26;
-    const moodW = 104;
-    const energyW = sw - PAD * 2 - moodW - 6;
+    // 第二排：精力條（目標下方）、心情（？返回下方）
+    const moodW = backX + backW - helpX;
+    const energyW = goalW;
     const ratio = mobile.energyMax > 0 ? Math.max(0, Math.min(1, mobile.energy / mobile.energyMax)) : 0;
-    out.push({ k: 'box', style: 'bar', ...rectOf(sx + PAD, row2Y, energyW, row2H) });
-    if (ratio > 0) out.push({ k: 'box', style: 'barFill', ...rectOf(sx + PAD + 2, row2Y + 2, Math.max(row2H - 4, (energyW - 4) * ratio), row2H - 4) });
-    txt(out, `${T('energy', '精力')}　${mobile.energy}/${mobile.energyMax}`, FONT, 'cream', rectOf(sx + PAD, row2Y + 3, energyW, row2H - 4), { bold: true });
-    reg('energy', rectOf(sx + PAD, row2Y, energyW, row2H));
+    out.push({ k: 'box', style: 'bar', paint: { fill: '#2c2410', edge: INK_EDGE, line: 6, radius: 24 }, ...rectOf(goalX, row2Y, energyW, row2H) });
+    if (ratio > 0) out.push({ k: 'box', style: 'barFill', paint: { fill: ratio < 0.35 ? '#e2673a' : '#2fb8a6', line: 0, radius: 20 }, ...rectOf(goalX + 3, row2Y + 3, Math.max(row2H - 6, (energyW - 6) * ratio), row2H - 6) });
+    out.push({ k: 'text', text: `${T('energy', '精力')}　${mobile.energy}/${mobile.energyMax}`, size: FONT, color: 'cream', tint: '#ffffff', outline: INK_EDGE, bold: true, align: 'left', x: goalX + 10, y: row2Y + 2, w: energyW - 14, h: row2H - 4 });
+    reg('energy', rectOf(goalX, row2Y, energyW, row2H));
     if (ex.mood) {
         const mx = sx + sw - PAD - moodW;
-        out.push({ k: 'box', style: 'panel', ...rectOf(mx, row2Y, moodW, row2H) });
-        out.push({ k: 'icon', group: 'mood', key: ex.mood.id, x: mx + 4, y: row2Y + 1, w: row2H - 2, h: row2H - 2 });
-        txt(out, sessionClip(ex.mood.label, FONT, moodW - row2H - 8), FONT, 'cream', rectOf(mx + row2H + 2, row2Y + 3, moodW - row2H - 6, row2H - 4), { bold: true, align: 'left' });
+        out.push({ k: 'box', style: 'paper', paint: CARD, ...rectOf(mx, row2Y, moodW, row2H) });
+        out.push({ k: 'icon', group: 'mood', key: ex.mood.id, x: mx + 6, y: row2Y + 2, w: row2H - 4, h: row2H - 4 });
+        txt(out, sessionClip(ex.mood.label, FONT, moodW - row2H - 10), FONT, 'ink', rectOf(mx + row2H + 4, row2Y + 2, moodW - row2H - 8, row2H - 4), { bold: true, align: 'left' });
         reg('mood', rectOf(mx, row2Y, moodW, row2H));
     }
     const headerBottom = row2Y + row2H + 6;
 
-    // 學員大立繪：頭部到最下排上方，整張放進（不裁切）
-    const heroH = barY - headerBottom;
+    // 學員大立繪：頭頂約在畫面兩成高，往下鋪到底（下半身被五圍與圓鈕蓋住）
+    const heroTop = Math.max(headerBottom, sy + sh * HERO_TOP);
     const heroes = opts.art.studentHeroOf(mobile.studentId);
     if (heroes.length > 0) {
-        const hero: UxItem = { k: 'image', path: heroes[0], alts: heroes.slice(1), bright: 1, fit: 'contain', x: sx, y: headerBottom, w: sw, h: Math.max(1, heroH) };
+        const hero: UxItem = { k: 'image', path: heroes[0], alts: heroes.slice(1), bright: 1, fit: 'hero', x: sx, y: heroTop, w: sw, h: Math.max(1, barY + barH - heroTop) };
         out.push(hero);
     }
 
-    // 所選課的名牌與台詞泡泡
-    let bubbleY = headerBottom + 4;
-    if (selCourse) {
-        const label = `${selCourse.name}${selCourse.burst ? `　${T('burst', '蓄勢爆發')}` : ''}`;
-        const bw = Math.min(196, Math.ceil(uxTextWidth(label, 16) + 24));
-        out.push({ k: 'box', style: 'tag', ...rectOf(sx, bubbleY, bw, 32) });
-        txt(out, label, 16, 'cream', rectOf(sx + 8, bubbleY + 4, bw - 16, 24), { bold: true, align: 'left' });
-        reg('banner', rectOf(sx, bubbleY, bw, 32));
-        bubbleY += 32 + 8;
+    // 所選課的斜角色帶（圖示、課名、蓄勢爆發）與台詞泡泡
+    let bannerBottom = headerBottom;
+    if (selCourse && selStat) {
+        const sub = selCourse.burst ? T('burst', '蓄勢爆發') : '';
+        const bh = 48;
+        const slant = 20;
+        const iconS = 34;
+        const tx = sx + 12 + iconS + 10;
+        const textW = Math.ceil(Math.max(uxTextWidth(selCourse.name, 22), uxTextWidth(sub, FONT)));
+        const bw = Math.min(236, Math.max(168, tx - sx + textW + slant + 16));
+        out.push({ k: 'box', style: 'tag', paint: RIBBON, slant, ...rectOf(sx, headerBottom, bw, bh) });
+        out.push({ k: 'box', style: 'paper', paint: CARD, ...rectOf(sx + 10, headerBottom + 5, iconS + 4, iconS + 4) });
+        out.push({ k: 'image', bright: 1, fit: 'contain', ...rectOf(sx + 12, headerBottom + 7, iconS, iconS), ...imageOf(opts.art.courseIconOf(selStat)) });
+        txt(out, selCourse.name, 22, 'cream', rectOf(tx, headerBottom + (sub ? 3 : 9), textW + 4, 28), { bold: true, align: 'left' });
+        txt(out, sub, FONT, 'hi', rectOf(tx, headerBottom + 29, textW + 4, 17), { bold: true, align: 'left' });
+        reg('banner', rectOf(sx, headerBottom, bw, bh));
+        bannerBottom = headerBottom + bh;
     }
     if (view.dialogue) {
-        const bw = Math.min(214, Math.round(sw * 0.56));
-        const fit = uxFitText(view.dialogue, bw - 24, 66, 15, FONT);
-        const bh = Math.min(fit.height, 66) + 20;
-        out.push({ k: 'box', style: 'paper', ...rectOf(sx + PAD, bubbleY, bw, bh) });
-        out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 12, y: bubbleY + 6, w: bw - 24, h: bh - 12 });
-        reg('bubble', rectOf(sx + PAD, bubbleY, bw, bh));
+        const bw = Math.min(172, Math.round(sw * 0.44));
+        const fit = uxFitText(view.dialogue, bw - 20, 66, 16, FONT);
+        const bh = Math.min(fit.height, 66) + 18;
+        // 靠臉旁邊，但不壓到五圍上方的數字
+        const by = Math.max(bannerBottom + 8, Math.min(sy + sh * 0.34, chipY - 6 - bh));
+        out.push({ k: 'box', style: 'paper', paint: BUBBLE, tail: 9, ...rectOf(sx + PAD, by, bw, bh) });
+        out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 10, y: by + 6, w: bw - 20, h: bh - 12 });
+        reg('bubble', rectOf(sx + PAD, by, bw, bh));
     }
 
     // 右側直排陪練 Q 頭：全部會來的陪練
-    const colTop = headerBottom + 4;
+    const colTop = headerBottom + 10;
     const colBottom = chipY - 4;
-    columnHeads(out, fx, regions, mobile.mentors, sx + sw - PAD, colTop, colBottom, T('full', '滿'));
+    columnHeads(out, fx, regions, mobile.mentors, sx + sw - 10, colTop, colBottom, T('full', '滿'));
 
-    // 本課 +N（浮在對應能力上方）
+    // 本課 +N（大橘字描白邊，浮在對應能力上方）
     const cellGap = 4;
     const cellW = (sw - PAD * 2 - cellGap * 5) / 6;
     const cellX = (i: number): number => sx + PAD + i * (cellW + cellGap);
     const statIndex = selStat ? mobile.stats.findIndex((s) => s.stat === selStat) : -1;
     if (selCourse && statIndex >= 0 && selCourse.gain > 0) {
-        const cw = Math.max(cellW, 56);
+        const cw = Math.max(cellW, 64);
         const cx = Math.min(Math.max(cellX(statIndex) + cellW / 2 - cw / 2, sx + PAD), sx + sw - PAD - cw);
-        txt(out, `+${selCourse.gain}`, 22, 'hi', rectOf(cx, chipY, cw, chipH), { bold: true });
+        out.push({ k: 'text', text: `+${selCourse.gain}`, size: 28, color: 'hi', tint: '#ff8a1f', outline: '#ffffff', bold: true, align: 'center', x: cx, y: chipY, w: cw, h: chipH });
         reg('gain', rectOf(cx, chipY, cw, chipH));
     }
-    // 五圍列：等第與數值、學識點
+    // 五圍列：米色卡（課色標題、大等第、數值），最右是學識點
     mobile.stats.forEach((s, i) => {
         const on = s.stat === selStat;
         const r = rectOf(cellX(i), statY, cellW, statH);
-        out.push({ k: 'box', style: on ? 'rowOn' : 'row', ...r });
-        txt(out, s.name, FONT, 'dim', rectOf(r.x, r.y + 3, r.w, 18));
-        txt(out, s.grade, 22, 'cream', rectOf(r.x, r.y + 20, r.w, 26), { bold: true });
-        txt(out, String(s.value), FONT, 'cream', rectOf(r.x, r.y + 44, r.w, 18));
+        out.push({ k: 'box', style: on ? 'rowOn' : 'row', paint: on ? CARD_ON : CARD, ...r });
+        out.push({ k: 'text', text: s.name, size: FONT, color: 'ink', tint: MOBILE_STAT_COLOR[s.stat], bold: true, align: 'center', x: r.x, y: r.y + 3, w: r.w, h: 18 });
+        txt(out, s.grade, 24, 'ink', rectOf(r.x, r.y + 20, r.w, 26), { bold: true });
+        txt(out, String(s.value), FONT, 'ink', rectOf(r.x, r.y + 44, r.w, 18), { bold: true });
         reg(`stat${i}`, r);
     });
     {
         const r = rectOf(cellX(5), statY, cellW, statH);
-        out.push({ k: 'box', style: 'paper', ...r });
-        txt(out, T('knowledge', '學識點'), FONT, 'brown', rectOf(r.x, r.y + 6, r.w, 20));
-        txt(out, String(mobile.knowledge), 22, 'ink', rectOf(r.x, r.y + 28, r.w, 30), { bold: true });
+        out.push({ k: 'box', style: 'paper', paint: CARD_GOLD, ...r });
+        txt(out, T('knowledge', '學識點'), FONT, 'ink', rectOf(r.x, r.y + 6, r.w, 20), { bold: true });
+        txt(out, String(mobile.knowledge), 24, 'ink', rectOf(r.x, r.y + 28, r.w, 30), { bold: true });
         reg('knowledge', r);
     }
 
@@ -223,80 +252,82 @@ export function academyMobileScreen(
     const circles = sheet ? [] : ex.courses;
     const totalW = circles.reduce((a, c) => a + (c.selected ? SEL_D : SMALL_D), 0);
     const gap = Math.max(2, (sw - 12 - totalW) / Math.max(1, circles.length - 1));
-    const cy = circleTop + SEL_D / 2;
     let cx0 = sx + 6;
     let selCenterX = 0;
     circles.forEach((c, i) => {
         const d = c.selected ? SEL_D : SMALL_D;
         const mc = course(c.stat ?? '');
         const stat = (c.stat ?? 'str') as AcademyStatKey;
-        const r = rectOf(cx0, cy - d / 2, d, d);
+        const r = rectOf(cx0, c.selected ? circleTop : smallTop, d, d);
         const midX = cx0 + d / 2;
         if (c.selected) {
             selCenterX = midX;
-            out.push({ k: 'dot', color: '#ffe08a', ...rectOf(r.x - 3, r.y - 3, d + 6, d + 6) });
+            out.push({ k: 'dot', color: '#ffd23f', ...rectOf(r.x - 4, r.y - 4, d + 8, d + 8) });
         }
-        out.push({ k: 'dot', color: c.enabled ? MOBILE_STAT_COLOR[stat] : '#5a4d40', ...r });
-        const iconS = Math.round(d * 0.38);
+        // 白邊
+        out.push({ k: 'dot', color: '#fff6e0', ...r });
+        out.push({ k: 'dot', color: c.enabled ? MOBILE_STAT_COLOR[stat] : '#5a4d40', ...rectOf(r.x + 3, r.y + 3, d - 6, d - 6) });
+        const iconS = Math.round(d * 0.4);
         out.push({
-            k: 'image', bright: 1, fit: 'contain', ...rectOf(midX - iconS / 2, r.y + d * 0.1, iconS, iconS),
+            k: 'image', bright: 1, fit: 'contain', ...rectOf(midX - iconS / 2, r.y + d * 0.09, iconS, iconS),
             ...imageOf(opts.art.courseIconOf(stat)),
         });
-        const nameSize = c.selected ? 16 : FONT;
-        txt(out, mc?.name ?? c.label, nameSize, 'cream', rectOf(r.x, r.y + d * 0.1 + iconS, d, nameSize + 5), { bold: true });
-        if (mc) txt(out, `+${mc.gain}`, FONT, 'hi', rectOf(r.x, r.y + d * 0.1 + iconS + nameSize + 4, d, FONT + 4), { bold: true });
+        const nameSize = c.selected ? 18 : FONT;
+        out.push({ k: 'text', text: mc?.name ?? c.label, size: nameSize, color: 'cream', tint: '#ffffff', outline: INK_EDGE, bold: true, align: 'center', x: r.x, y: r.y + d * 0.09 + iconS, w: d, h: nameSize + 5 });
+        if (mc) out.push({ k: 'text', text: `+${mc.gain}`, size: c.selected ? 17 : FONT, color: 'hi', outline: INK_EDGE, bold: true, align: 'center', x: r.x, y: r.y + d * 0.09 + iconS + nameSize + 3, w: d, h: FONT + 5 });
         // 來這堂課的陪練小頭像
         const mentors = (mc?.mentors ?? []).slice(0, 2);
-        const hs = c.selected ? 26 : 22;
+        const hs = c.selected ? 30 : 24;
         mentors.forEach((m, j) => {
-            const hr = rectOf(r.x + d - hs + 4 - j * (hs - 4), r.y - 4 + j * (hs - 6), hs, hs);
+            const hr = rectOf(r.x + d - hs + 2 - j * (hs - 4), r.y - 8 + j * 3, hs, hs);
             if (m.burst) fx.push({ key: `mini:${stat}:${m.id}`, kind: 'mini', ...hr, head: { k: 'head', id: m.id, ...hr } });
             else out.push({ k: 'head', id: m.id, ...hr });
         });
         if (c.enabled) {
             out.push({ k: 'image', path: '', bright: 1, ...r, action: c.selected ? 'train' : c.action });
         }
-        reg(`course${i}`, rectOf(r.x - (c.selected ? 3 : 0), r.y - (c.selected ? 3 : 0), d + (c.selected ? 6 : 0), d + (c.selected ? 6 : 0)));
+        reg(`course${i}`, rectOf(r.x - (c.selected ? 4 : 0), r.y - (c.selected ? 4 : 0), d + (c.selected ? 8 : 0), d + (c.selected ? 4 : 0)));
         cx0 += d + gap;
     });
 
-    // 失敗率與「決定」
+    // 失敗率（選中圓鈕上方）與「決定」（下方）
     if (sheet) {
         // 矮卡接手
     } else if (selCourse && selected) {
         const label = `${T('fail_rate', '失敗率')} ${selCourse.failPct}%`;
-        const fw = Math.ceil(uxTextWidth(label, FONT)) + 24;
+        const fw = Math.ceil(uxTextWidth(label, 15)) + 22;
         const fxp = Math.min(Math.max(selCenterX - fw / 2, sx + PAD), sx + sw - PAD - fw);
-        out.push({ k: 'box', style: selCourse.failPct >= 10 ? 'tag' : 'badge', ...rectOf(fxp, failY, fw, failH) });
-        txt(out, label, FONT, selCourse.failPct >= 10 ? 'cream' : 'ink', rectOf(fxp, failY + 3, fw, failH - 4), { bold: true });
+        const risky = selCourse.failPct >= 10;
+        out.push({ k: 'box', style: risky ? 'tag' : 'badge', paint: { fill: risky ? '#c23a2b' : '#2f5f9e', edge: '#fff6e0', line: 5, radius: 26 }, ...rectOf(fxp, failY, fw, failH) });
+        txt(out, label, 15, 'cream', rectOf(fxp, failY + 3, fw, failH - 5), { bold: true });
         reg('fail', rectOf(fxp, failY, fw, failH));
-        const dw = 124;
-        const dx = Math.min(Math.max(selCenterX - dw / 2, sx + PAD), sx + sw - PAD - dw);
-        out.push({ k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', label: T('confirm', '決定'), size: 20, mark: 'check', disabled: !view.train.enabled, x: dx, y: decideY, w: dw, h: decideH });
+        const dw = SEL_D + 4;
+        const dx = Math.min(Math.max(selCenterX - dw / 2, sx + 4), sx + sw - 4 - dw);
+        out.push({ k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BTN_GOLD, label: T('confirm', '決定'), size: 20, mark: 'check', disabled: !view.train.enabled, x: dx, y: decideY, w: dw, h: decideH });
         reg('decide', rectOf(dx, decideY, dw, decideH));
     } else {
-        txt(out, T('pick_hint', '點選一堂課，再按一次開始上課'), FONT, 'cream', rectOf(sx + PAD, decideY + 4, sw - PAD * 2, decideH - 8));
+        out.push({ k: 'text', text: T('pick_hint', '點選一堂課，再按一次開始上課'), size: 15, color: 'cream', outline: INK_EDGE, bold: true, align: 'center', x: sx + PAD, y: decideY + 6, w: sw - PAD * 2, h: decideH - 12 });
     }
 
-    // 最下排：選單、商店、休息（常用在右下）
+    // 最下排：選單、商店、休息（常用在右下，綠色）
     const shopOn = ex.shopEntry.visible;
     if (!sheet) {
-    const bw1 = 96;
-    const restW = sw - PAD * 2 - bw1 - 6 - (shopOn ? bw1 + 6 : 0);
-    out.push({ k: 'button', name: 'MobileMenu', action: 'menu', style: 'row', label: T('menu', '選單'), size: 17, x: sx + PAD, y: barY, w: bw1, h: barH });
-    reg('menu', rectOf(sx + PAD, barY, bw1, barH));
-    let bx = sx + PAD + bw1 + 6;
-    if (shopOn) {
-        out.push({ k: 'button', name: 'MobileShop', action: 'shop', style: 'row', label: sessionClip(ex.shopEntry.label, 17, bw1 - 14), size: 17, disabled: !ex.shopEntry.enabled, x: bx, y: barY, w: bw1, h: barH });
-        reg('shop', rectOf(bx, barY, bw1, barH));
-        bx += bw1 + 6;
-    }
-    out.push({ k: 'button', name: 'MobileRest', action: 'rest', style: 'row', label: view.rest.label, size: 20, disabled: !view.rest.enabled, x: bx, y: barY, w: restW, h: barH });
-    reg('rest', rectOf(bx, barY, restW, barH));
+        const bw1 = 98;
+        const restW = sw - PAD * 2 - bw1 - 6 - (shopOn ? bw1 + 6 : 0);
+        out.push({ k: 'button', name: 'MobileMenu', action: 'menu', style: 'row', paint: BTN_CREAM, label: T('menu', '選單'), size: 18, x: sx + PAD, y: barY, w: bw1, h: barH });
+        reg('menu', rectOf(sx + PAD, barY, bw1, barH));
+        let bx = sx + PAD + bw1 + 6;
+        if (shopOn) {
+            out.push({ k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BTN_CREAM, label: sessionClip(ex.shopEntry.label, 18, bw1 - 14), size: 18, disabled: !ex.shopEntry.enabled, x: bx, y: barY, w: bw1, h: barH });
+            reg('shop', rectOf(bx, barY, bw1, barH));
+            bx += bw1 + 6;
+        }
+        out.push({ k: 'button', name: 'MobileRest', action: 'rest', style: 'row', paint: BTN_GREEN, label: view.rest.label, size: 20, disabled: !view.rest.enabled, x: bx, y: barY, w: restW, h: barH });
+        reg('rest', rectOf(bx, barY, restW, barH));
     }
 
     // 確認結算：矮卡蓋在圓鈕與最下排的位置
-    if (panelKind === 'confirm' && panel) confirmSheet(out, regions, panel, f, circleTop - 4, barY + barH, sx, sw);
+    if (panelKind === 'confirm' && panel) confirmSheet(out, regions, panel, mobile, circleTop - 4, barY + barH, sx, sw);
     else if (opts.menuOpen) menuSheet(out, regions, ex, f, barY, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
     return { frame: f, items: out, fx, regions };
 }
@@ -314,8 +345,8 @@ function columnHeads(
     if (mentors.length === 0) return;
     const avail = Math.max(0, bottom - top);
     const gaugeH = 16;
-    const slotOf = (head: number): number => head + 2 + gaugeH + 4;
-    let head = 40;
+    const slotOf = (head: number): number => head + 4 + gaugeH + 6;
+    let head = 52;
     while (head > 34 && slotOf(head) * mentors.length > avail) head--;
     const slot = slotOf(head);
     let n = Math.min(mentors.length, Math.floor(avail / slot));
@@ -325,13 +356,16 @@ function columnHeads(
     for (let i = 0; i < n; i++) {
         const m = mentors[i];
         const y = top + i * slot;
+        // 米色外框
+        out.push({ k: 'dot', color: '#f7ecd0', x: x - 3, y: y - 3, w: head + 6, h: head + 6 });
         if (m.burst) fx.push({ key: `col:${m.id}`, kind: 'column', x, y, w: head, h: head, head: { k: 'head', id: m.id, x, y, w: head, h: head } });
         else out.push({ k: 'head', id: m.id, x, y, w: head, h: head });
         if (m.specialty) {
+            out.push({ k: 'dot', color: '#f7ecd0', x: x - 8, y: y - 4, w: 24, h: 24 });
             out.push({ k: 'dot', color: MOBILE_STAT_COLOR[m.specialty], x: x - 6, y: y - 2, w: 20, h: 20 });
             out.push({ k: 'icon', group: 'stat', key: m.specialty, x: x - 4, y: y, w: 16, h: 16 });
         }
-        const gy = y + head + 2;
+        const gy = y + head + 4;
         if (m.bond >= 100) {
             out.push({ k: 'box', style: 'badge', x, y: gy, w: head, h: gaugeH });
             txt(out, fullText, FONT, 'ink', rectOf(x, gy - 1, head, gaugeH + 2), { bold: true });
@@ -342,9 +376,9 @@ function columnHeads(
         }
     }
     const used = n * slot;
-    if (n > 0) regions.push({ name: 'heads', rect: rectOf(x - 6, top - 2, head + 6, used + moreH) });
+    if (n > 0) regions.push({ name: 'heads', rect: rectOf(x - 8, top - 4, head + 11, used + moreH) });
     if (moreH > 0 && n < mentors.length) {
-        txt(out, `+${mentors.length - n}`, FONT, 'cream', rectOf(x, top + used, head, moreH), { bold: true });
+        out.push({ k: 'text', text: `+${mentors.length - n}`, size: FONT, color: 'cream', outline: '#3f2618', bold: true, align: 'center', x, y: top + used, w: head, h: moreH });
     }
 }
 
@@ -395,13 +429,14 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
         y += titleH;
     }
     out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', wrap: true, valign: 'top', align: 'left', x: dx + pad, y, w: dw - pad * 2, h: bodyH });
-    // 選項：全寬大鈕；左側標題、右側效果（沒有效果欄位時整句放左側，右側留空）
+    // 選項：全寬大鈕；有效果欄位才左標題、右效果兩欄，沒有就單欄置中
     let by = btnTop;
     panel.buttons.forEach((b, i) => {
         const effect = b.effect ?? '';
         const leftW = effect ? Math.round(dw * 0.6) : dw - 32;
+        const labelAlign = effect ? 'left' : 'center';
         out.push({ k: 'button', name: `MobilePanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: '', size: 18, disabled: !b.enabled, x: dx, y: by, w: dw, h: btnH });
-        out.push({ k: 'text', text: sessionClip(b.label, 18, leftW), size: 18, color: 'ink', bold: true, align: 'left', x: dx + 16, y: by + (btnH - 24) / 2, w: leftW, h: 24 });
+        out.push({ k: 'text', text: sessionClip(b.label, 18, leftW), size: 18, color: 'ink', bold: true, align: labelAlign, x: dx + 16, y: by + (btnH - 24) / 2, w: leftW, h: 24 });
         if (effect) out.push({ k: 'text', text: effect, size: 15, color: 'ink', bold: true, align: 'right', wrap: true, valign: 'middle', x: dx + 16 + leftW, y: by + 4, w: dw - 32 - leftW, h: btnH - 8 });
         regions.push({ name: `panelBtn${i}`, rect: rectOf(dx, by, dw, btnH) });
         by += btnH + gap;
@@ -409,21 +444,27 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     regions.push({ name: 'panel', rect: rectOf(dx, dialogY, dw, btnTop + btnsH - dialogY) });
 }
 
-function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, f: UxFrame, top: number, bottom: number, sx: number, sw: number): void {
-    void f;
+/** 結算確認矮卡：米色卡＋左上斜角色帶（學員頭像與名字）＋內文置中＋全寬金鈕 */
+function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, top: number, bottom: number, sx: number, sw: number): void {
     const pad = 12;
     const btnH = 60;
+    const ribbonH = 36;
     const x = sx + PAD;
     const w = sw - PAD * 2;
-    const h = bottom - top - 6;
-    out.push({ k: 'box', style: 'paper', x, y: top, w, h });
+    const h = bottom - top - 2;
+    out.push({ k: 'box', style: 'paper', paint: { ...CARD, line: 8, radius: 32 }, x, y: top, w, h });
     out.push({ k: 'image', path: '', bright: 1, x, y: top, w, h, action: 'noop' });
-    const bodyH = h - pad * 2 - btnH - 8;
-    const fit = uxFitText(panel.body, w - pad * 2, bodyH, 16, FONT);
-    out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', wrap: true, valign: 'top', align: 'left', x: x + pad, y: top + pad, w: w - pad * 2, h: bodyH });
+    const rw = Math.min(w - 40, Math.max(150, Math.ceil(uxTextWidth(mobile.studentName, 18)) + 80));
+    out.push({ k: 'box', style: 'tag', paint: RIBBON, slant: 16, x, y: top + 10, w: rw, h: ribbonH });
+    out.push({ k: 'head', id: mobile.studentId, x: x + 8, y: top + 12, w: ribbonH - 4, h: ribbonH - 4 });
+    txt(out, mobile.studentName, 18, 'cream', rectOf(x + ribbonH + 12, top + 15, rw - ribbonH - 34, ribbonH - 10), { bold: true, align: 'left' });
+    const bodyY = top + 10 + ribbonH + 6;
+    const bodyH = top + h - pad - btnH - 8 - bodyY;
+    const fit = uxFitText(panel.body, w - pad * 2, bodyH, 17, FONT);
+    out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y: bodyY, w: w - pad * 2, h: bodyH });
     const b = panel.buttons[0];
     if (b) {
-        out.push({ k: 'button', name: 'MobilePanel0', action: b.action, style: 'gold', label: sessionClip(b.label, 20, w - pad * 2 - 24), size: 20, disabled: !b.enabled, x: x + pad, y: top + h - pad - btnH, w: w - pad * 2, h: btnH });
+        out.push({ k: 'button', name: 'MobilePanel0', action: b.action, style: 'gold', paint: { ...BTN_GOLD, radius: 28 }, mark: 'check', label: sessionClip(b.label, 20, w - pad * 2 - 60), size: 20, disabled: !b.enabled, x: x + pad, y: top + h - pad - btnH, w: w - pad * 2, h: btnH });
         regions.push({ name: 'panelBtn0', rect: rectOf(x + pad, top + h - pad - btnH, w - pad * 2, btnH) });
     }
     regions.push({ name: 'panel', rect: rectOf(x, top, w, h) });
