@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { adaptHeroScheduleTable } from '../assets/scripts/shared/HeroScheduleTable';
-import { formulaScheduleProvider, isInterludeDay, type ScheduleInput, type ScheduleSubject, zeroTraits } from '../assets/scripts/shared/LifeSchedule';
+import { GRUDGE_ENCOUNTER, eventPhase, formulaScheduleProvider, isInterludeDay, isRememberDay, type ScheduleInput, type ScheduleSubject, zeroTraits } from '../assets/scripts/shared/LifeSchedule';
 import { TestSuite, assert } from './TestRunner';
 
 const TABLE = adaptHeroScheduleTable(JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/hero-daily-schedule-spring.json'), 'utf8')));
@@ -137,6 +137,96 @@ export function createLifeScheduleSuite(): TestSuite {
         const first = plan(input({ days: 6 })).slots;
         const second = plan(input({ startDay: 7, days: 6, previous: first })).slots;
         assert.equals(JSON.stringify(whole), JSON.stringify(first.concat(second)), '分段一致');
+    });
+
+    const MOURN: ScheduleInput['events'] = [{ type: 'kinDeath', day: 10, targetId: 'zhang-fei' }];
+    const onDay = (slots: ReturnType<typeof plan>['slots'], d: number) => slots.filter((x) => x.day === d);
+    /** 大事齊發的一個月：喪親、成親、得子、結義、深仇 */
+    const busy = () => {
+        const friends = buddies('p');
+        const all: Array<{ who: string; slots: ReturnType<typeof plan>['slots'] }> = [];
+        for (const seed of SEEDS) {
+            for (const s of FIVE) {
+                for (const events of [MOURN, [{ type: 'married' as const, day: 3, targetId: 'w' }, { type: 'childBorn' as const, day: 14 }, { type: 'sworn' as const, day: 24, targetId: 'zhao-yun' }]]) {
+                    all.push({
+                        who: `${seed}/${s.id}/${events[0].type}`,
+                        slots: plan(input({ seed, days: 30, subject: s, events, grudges: [{ targetId: 'lu-bu', strength: -100 }], friends: s.age > 15 ? friends : undefined })).slots,
+                    });
+                }
+            }
+        }
+        return all;
+    };
+
+    suite.test('分段天數：頭 3 天反常、第 4～14 天追思、之後恢復；親疏縮放', () => {
+        assert.equals('acute,acute,middle,middle,after', [0, 2, 3, 13, 14].map((d) => eventPhase('kinDeath', d)).join(','), '至親');
+        assert.equals('acute,middle,middle,after', [1, 2, 7, 8].map((d) => eventPhase('kinDeath', d, 0.6)).join(','), '好友');
+    });
+
+    suite.test('喪親三段：頭幾天停工不赴約，之後追思練功、好友來陪，再偶爾想起；派工照舊', () => {
+        const friends = buddies('p');
+        const fixed = [{ day: 11, period: 'morning' as const, kind: 'expedition' as const, locationId: 'mil_city' }];
+        const slots = plan(input({ seed: 'p', days: 60, events: MOURN, friends, fixed })).slots;
+        for (const d of [10, 12]) {
+            assert.isTrue(onDay(slots, d).every((x) => x.reason === 'mourn.acute' || x.reason.startsWith('fixed.')), `第${d}天反常`);
+        }
+        assert.equals('fixed.expedition', onDay(slots, 11)[0].reason, '派工照舊');
+        for (let d = 13; d < 24; d++) {
+            const day = onDay(slots, d);
+            assert.isTrue(day.some((x) => x.activity === 'quiet_prayer') && day.some((x) => x.activity === 'solo_training'), `第${d}天追思與練功`);
+        }
+        assert.isTrue(slots.some((x) => x.reason === 'mourn.company' && x.day >= 13 && x.day < 24), '好友來陪');
+        const remembered = slots.filter((x) => x.reason === 'mourn.remember').map((x) => x.day);
+        assert.isTrue(remembered.length > 0 && remembered.every((d) => d >= 24 && isRememberDay('p', 'guan-yu', 10, d)), '之後偶爾想起');
+    });
+
+    suite.test('成親、得子、結義：頭三天整天明顯不同', () => {
+        for (const type of ['married', 'childBorn', 'sworn'] as const) {
+            const slots = plan(input({ days: 20, events: [{ type, day: 5, targetId: 'x' }] })).slots;
+            assert.isTrue(onDay(slots, 5).every((x) => x.reason === `joy.${type}`), `${type} 第一天`);
+            assert.isTrue(onDay(slots, 9).some((x) => x.reason === `joy.${type}`), `${type} 餘波`);
+            assert.isTrue(onDay(slots, 19).every((x) => x.reason !== `joy.${type}`), `${type} 過了`);
+        }
+    });
+
+    suite.test('同一人同一天同一件事最多一次；大事齊發時重複率仍不超過四成；輸出可重現', () => {
+        const first = busy();
+        assert.equals(JSON.stringify(first), JSON.stringify(busy()), '同輸入同輸出');
+        for (const run of first) {
+            let same = 0;
+            for (let d = 1; d <= 30; d++) {
+                const acts = onDay(run.slots, d).filter((x) => !x.reason.startsWith('fixed.')).map((x) => x.activity);
+                assert.equals(acts.length, new Set(acts).size, `${run.who} 第${d}天 ${acts.join(',')}`);
+                if (d > 1) same += onDay(run.slots, d).filter((x) => onDay(run.slots, d - 1).some((o) => o.period === x.period && o.activity === x.activity && o.locationId === x.locationId)).length;
+            }
+            assert.isTrue(same / (29 * 5) <= 0.4, `${run.who} 重複 ${Math.round((same / 145) * 100)}%`);
+        }
+    });
+
+    suite.test('深仇有行動；和仇人同場同時段只回事件代號與雙方', () => {
+        const grudges = [{ targetId: 'lu-bu', strength: -100 }];
+        const alone = plan(input({ days: 30, grudges }));
+        assert.isTrue(alone.slots.some((x) => x.activity === 'ask_enemy') && alone.slots.some((x) => x.activity === 'hit_dummy'), '打聽與練木人');
+        assert.isTrue(plan(input({ days: 30, grudges: [{ targetId: 'lu-bu', strength: -40 }] })).slots.every((x) => x.reason !== 'grudge'), '宿怨不行動');
+        const meet = alone.slots.find((x) => x.period !== 'night' && x.locationId !== 'home_lord_mansion')!;
+        const out = plan(input({ days: 30, grudges, enemies: [{ id: 'lu-bu', slots: [meet] }] }));
+        assert.equals(JSON.stringify([{ code: GRUDGE_ENCOUNTER, selfId: 'guan-yu', enemyId: 'lu-bu', day: meet.day, period: meet.period }]), JSON.stringify(out.encounters), '撞上');
+        assert.equals(JSON.stringify(alone.slots), JSON.stringify(out.slots), '不改行程');
+    });
+
+    suite.test('每格理由代號在 i18n 申請檔裡都有文字，且沒有系統字眼', () => {
+        const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n-requests/PROG-2-12775.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
+        const keys = new Set(file.requests.map((r) => r.key));
+        assert.isTrue(file.requests.every((r) => !/AI|系統|演算|公式|本性/.test(r.zhTW)), '字眼');
+        const extra = [
+            plan(input({ days: 30, player: { trainOrders: 5 } })).slots,
+            plan(input({ days: 30, player: { daysSinceSeen: 9 } })).slots,
+            plan(input({ days: 30, events: [{ type: 'defeat', day: 2 }], subject: { ...subject(), delta: { martial: 20 } } })).slots,
+            plan(input({ days: 30, subject: subject(10), parents: buddies('p') })).slots,
+        ];
+        for (const slots of busy().map((r) => r.slots).concat(extra)) {
+            for (const x of slots) assert.isTrue(keys.has(x.whyKey!), `缺 ${x.whyKey}`);
+        }
     });
 
     return suite;
