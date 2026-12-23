@@ -3,12 +3,13 @@
  *
  * 涵蓋：支援編組在 390×844、412×892、360×640 三種手機尺寸下字級 ≥ 17、按鈕高 ≥ 60、
  * 所有節點不出框、右上返回（動作 back）、沿用 pick／page／confirm 動作；
- * 打斷彈窗直式版面的節點 id 涵蓋 FlowView、內文字 ≥ 26、按鈕高 ≥ 60、背景半透明、
+ * 打斷彈窗直式版面的節點 id 涵蓋 FlowView、背景半透明、字級／按鈕高／彈窗高以手機螢幕實際像素驗證、
  * 樣式槽在皮膚檔內存在，並且 screen 宣告 layoutPortrait。
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { phoneCanvas } from './helpers/PortraitPhoneScale';
 import { academySupportScreen, type AcademySupportView } from '../assets/scripts/ui/coreux/AcademyGradLayout';
 import type { AcademyGradScreen } from '../assets/scripts/ui/coreux/AcademyGradLayout';
 import type { UxItem } from '../assets/scripts/ui/coreux/UxDraw';
@@ -86,8 +87,8 @@ export function createAcademyMobilePortrait1224Suite(): TestSuite {
 
     suite.test('打斷彈窗直式：版面 id 涵蓋 FlowView 各 key，樣式槽在皮膚內存在', () => {
         const layout = readJson<{ canvas: { designWidth: number; designHeight: number }; root: unknown }>('assets/resources/ui-spec/layouts/academy-interrupt-main.portrait.json');
-        assert.equals(390, layout.canvas.designWidth);
-        assert.equals(844, layout.canvas.designHeight);
+        assert.equals(1080, layout.canvas.designWidth);
+        assert.equals(1920, layout.canvas.designHeight);
         const skin = readJson<{ slots: Record<string, { kind: string; color?: string; alpha?: number }> }>('assets/resources/ui-spec/skins/nurture-graduation-default.json');
         const ids = new Set<string>();
         const styleSlots: string[] = [];
@@ -110,10 +111,8 @@ export function createAcademyMobilePortrait1224Suite(): TestSuite {
         for (const s of styleSlots.concat(skinSlots)) assert.isTrue(!!skin.slots[s], `皮膚缺少樣式槽 ${s}`);
     });
 
-    suite.test('打斷彈窗直式：內文字 ≥ 26、選項與確認鈕高 ≥ 60、背景半透明不全黑、標題為紅色斜帶（紅色底）', () => {
+    suite.test('打斷彈窗直式：標題約 28 螢幕像素、選項與確認鈕高 ≥ 60px、彈窗不出畫面、背景半透明不全黑、標題為紅色斜帶（紅色底）', () => {
         const skin = readJson<{ slots: Record<string, { kind: string; color?: string; fontSize?: number }> }>('assets/resources/ui-spec/skins/nurture-graduation-default.json');
-        assert.equals(26, skin.slots['academy.interrupt.m.label.body'].fontSize);
-        assert.equals(28, skin.slots['academy.interrupt.m.label.title'].fontSize);
         const bg = skin.slots['academy.interrupt.m.backdrop.bg'].color ?? '';
         assert.equals(9, bg.length, '背景色帶 alpha');
         assert.isTrue(parseInt(bg.slice(7, 9), 16) < 255, '背景不是全不透明');
@@ -125,8 +124,19 @@ export function createAcademyMobilePortrait1224Suite(): TestSuite {
             for (const c of (n.children ?? []) as typeof n[]) walk(c);
         };
         walk(layout.root as never);
-        for (const n of all) {
-            if (n.id && /^interruptOption\d$|^interruptConfirm$/.test(n.id)) assert.isTrue((n.height ?? 0) >= 60, `${n.id} 高 ${n.height}`);
+        const title = skin.slots['academy.interrupt.m.label.title'].fontSize ?? 0;
+        const body = skin.slots['academy.interrupt.m.label.body'].fontSize ?? 0;
+        const stroke = all.find((n) => n.name === 'AcademyInterruptStroke')!.height ?? 0;
+        // [寬, 高, 標題最小像素, 內文最小像素, 按鈕最小像素]
+        for (const [w, h, minTitle, minBody, minBtn] of [[390, 844, 28, 26, 60], [412, 892, 29, 27, 60], [360, 640, 25.9, 23.9, 56]]) {
+            const c = phoneCanvas(w, h);
+            const tag = `${w}x${h}`;
+            assert.isTrue(title * c.scale >= minTitle, `${tag} 標題 ${title * c.scale}`);
+            assert.isTrue(body * c.scale >= minBody, `${tag} 內文 ${body * c.scale}`);
+            assert.isTrue(stroke <= c.height, `${tag} 彈窗高 ${stroke} 超出畫布 ${c.height}`);
+            for (const n of all) {
+                if (n.id && /^interruptOption\d$|^interruptConfirm$/.test(n.id)) assert.isTrue((n.height ?? 0) * c.scale >= minBtn, `${tag} ${n.id} 高 ${(n.height ?? 0) * c.scale}`);
+            }
         }
         const screen = readJson<{ layoutPortrait?: string }>('assets/resources/ui-spec/screens/academy-interrupt-screen.json');
         assert.equals('academy-interrupt-main.portrait', screen.layoutPortrait);

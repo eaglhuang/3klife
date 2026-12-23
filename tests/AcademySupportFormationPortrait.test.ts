@@ -1,17 +1,17 @@
 /**
  * 學府支援編組直屏手機版面（academy-support-formation-main.portrait）版面測試
- * 檢查：節點 id 與橫屏版一致、390x844／412x892／360x640 不重疊不出界、
- * 候選卡高 ≥ 96、按鈕高 ≥ 60、內文字 ≥ 26、screen 指向直屏版面、skin 齊全。
+ * 檢查：節點 id 與橫屏版一致、390x844／412x892／360x640 不重疊不出界、screen 指向直屏版面、skin 齊全；
+ * 字級／按鈕高／候選卡高一律換成手機螢幕實際像素（設計解析度 1080x1920＋pickResolutionPolicy，同宿主實際縮放）。
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { PHONES, phoneCanvas } from './helpers/PortraitPhoneScale';
 
 const RES = path.resolve(__dirname, '../assets/resources');
 const SPEC = path.join(RES, 'ui-spec');
-const DESIGN_W = 390;
-const DESIGN_H = 844;
-const DEVICES: Array<[number, number]> = [[390, 844], [412, 892], [360, 640]];
+const DESIGN_W = 1080;
+const DESIGN_H = 1920;
 const DECOR = /Backdrop|Frame|Paper|Band|Content|List/;
 
 interface Rect { x: number; y: number; w: number; h: number; name: string; id?: string; type: string; skinSlot?: string; styleSlot?: string; node: LayoutNode }
@@ -45,9 +45,9 @@ function portraitRoot(): LayoutNode {
     return readJson<{ root: LayoutNode }>(path.join(SPEC, 'layouts/academy-support-formation-main.portrait.json')).root;
 }
 
-function portraitRects(root: LayoutNode = portraitRoot()): Rect[] {
+function portraitRects(root: LayoutNode = portraitRoot(), w = DESIGN_W, h = DESIGN_H): Rect[] {
     const out: Rect[] = [];
-    collect(root, { x: 0, y: 0, w: DESIGN_W, h: DESIGN_H }, out);
+    collect(root, { x: 0, y: 0, w, h }, out);
     return out;
 }
 
@@ -89,49 +89,53 @@ export function createAcademySupportFormationPortraitSuite(): TestSuite {
         }
     });
 
-    suite.test('直屏內文字 ≥ 26、按鈕高 ≥ 60、候選卡高 ≥ 96', () => {
+    suite.test('直屏版面以 1080x1920 為設計尺寸（與其他直屏版面一致，避免整頁縮小）', () => {
+        const canvas = readJson<{ canvas: { designWidth: number; designHeight: number } }>(path.join(SPEC, 'layouts/academy-support-formation-main.portrait.json')).canvas;
+        assert.equals(DESIGN_W, canvas.designWidth);
+        assert.equals(DESIGN_H, canvas.designHeight);
+    });
+
+    suite.test('手機螢幕實際像素：字 ≥ 24、按鈕高與候選卡高夠大', () => {
         const skin = readJson<{ slots: Record<string, { fontSize?: number }> }>(path.join(SPEC, 'skins/academy-support-formation-default.json'));
-        const rects = portraitRects();
-        for (const r of rects) {
-            if (r.type === 'label' && r.styleSlot) {
-                assert.isTrue((skin.slots[r.styleSlot].fontSize ?? 0) >= 26, `字級過小 ${r.id} ${r.styleSlot}`);
+        const root = portraitRoot();
+        for (const [dw, dh] of PHONES) {
+            const c = phoneCanvas(dw, dh);
+            const tall = dh >= 800;
+            for (const r of portraitRects(root, c.width, c.height)) {
+                const tag = `${dw}x${dh} ${r.name}`;
+                if (r.type === 'label' && r.styleSlot) {
+                    const px = (skin.slots[r.styleSlot].fontSize ?? 0) * c.scale;
+                    assert.isTrue(px >= 23.9, `字級過小 ${tag} ${px}`);
+                }
+                if (r.type === 'button') assert.isTrue(r.h * c.scale >= (tall ? 60 : 44), `按鈕過矮 ${tag} ${r.h * c.scale}`);
+                if (r.id && /^support(Pick(Own|Borrow)\d+)$/.test(r.id)) assert.isTrue(r.h * c.scale >= (tall ? 95 : 85), `候選卡過矮 ${tag} ${r.h * c.scale}`);
             }
-            if (r.type === 'button') assert.isTrue(r.h >= 59.9, `按鈕過矮 ${r.name} ${r.h}`);
-            if (r.id && /^support(Pick(Own|Borrow)\d+)$/.test(r.id)) assert.isTrue(r.h >= 95.9, `候選卡過矮 ${r.id} ${r.h}`);
         }
     });
 
     suite.test('直屏各解析度：互動元件不出界，非裝飾元件兩兩不重疊', () => {
         const root = portraitRoot();
-        const rects = portraitRects(root);
-        const siblingsOf = new Map<string, Rect[]>();
-        const walk = (node: LayoutNode, parentKey: string): void => {
-            const kids = node.children ?? [];
-            const key = parentKey + '/' + node.name;
-            siblingsOf.set(key, rects.filter((r) => r.node !== node && kids.includes(r.node)));
-            for (const c of kids) walk(c, key);
-        };
-        walk(root, '');
-        for (const [dw, dh] of DEVICES) {
-            const s = Math.min(dw / DESIGN_W, dh / DESIGN_H);
-            const ox = (dw - DESIGN_W * s) / 2;
-            const oy = (dh - DESIGN_H * s) / 2;
+        for (const [dw, dh] of PHONES) {
+            const c = phoneCanvas(dw, dh);
+            const rects = portraitRects(root, c.width, c.height);
             for (const r of rects) {
                 if (r.type === 'button' && !(r.id && /^supportPick/.test(r.id))) {
-                    const dx = ox + r.x * s, dy = oy + r.y * s;
-                    assert.isTrue(dx >= 0 && dy >= 0 && dx + r.w * s <= dw + 0.01 && dy + r.h * s <= dh + 0.01, `${dw}x${dh} 出界 ${r.name}`);
+                    assert.isTrue(inside(r, 0, 0, c.width, c.height), `${dw}x${dh} 出界 ${r.name}`);
                 }
             }
-        }
-        for (const [key, sibs] of siblingsOf) {
-            const real = sibs.filter((r) => !DECOR.test(r.name));
-            for (let i = 0; i < real.length; i++) {
-                for (let j = i + 1; j < real.length; j++) {
-                    // 同一父框內兩兄弟不得重疊（捲動內容的列與標題各自獨立）
-                    assert.isTrue(!overlap(real[i], real[j]), `重疊 ${key}: ${real[i].name} / ${real[j].name}`);
+            const walk = (node: LayoutNode, inScroll: boolean): void => {
+                const kids = node.children ?? [];
+                const real = rects.filter((r) => kids.includes(r.node) && !DECOR.test(r.name));
+                for (let i = 0; i < real.length; i++) {
+                    for (let j = i + 1; j < real.length; j++) {
+                        // 同一父框內兩兄弟不得重疊（捲動內容的列與標題各自獨立）
+                        assert.isTrue(!overlap(real[i], real[j]), `${dw}x${dh} 重疊 ${node.name}: ${real[i].name} / ${real[j].name}`);
+                    }
+                    assert.isTrue(inside(real[i], 0, 0, c.width, c.height) || inScroll || node.name === 'SupportCandidateContent', `${dw}x${dh} 出界 ${real[i].name}`);
                 }
-                assert.isTrue(inside(real[i], 0, 0, DESIGN_W, DESIGN_H) || key.indexOf('SupportCandidateContent') >= 0, `出界 ${real[i].name}`);
-            }
+                for (const k of kids) walk(k, inScroll || k.name === 'SupportCandidateContent');
+            };
+            walk(root, false);
         }
     });
 
