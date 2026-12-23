@@ -8,6 +8,7 @@
  * 重點：低等級的結果「不帶」不該知道的欄位（Lv0 沒有 sceneId、Lv1 沒有場景），避免 UI 誤顯示洩漏。
  */
 import type { SceneRegistry } from './SceneRegistry';
+import type { ItineraryEntry, Whereabouts } from '../../core/life/LifeWhereabouts';
 
 export type IntelLevel = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -41,6 +42,12 @@ export interface FindPersonEntry {
     isOwnVassal?: boolean;
     /** 本季在茶館打聽過：知道確切地點 */
     inquired?: boolean;
+    /** 行蹤（LifeWhereabouts.whereaboutsOf）：不在街上就只給在哪與何時回來；沒給＝在街上 */
+    whereabouts?: Whereabouts | null;
+    /** 本日行程（LifeWhereabouts.dayItinerary）；沒給就不顯示行程 */
+    itinerary?: ItineraryEntry[];
+    /** 名字旁小頭像的外框（共用頭像框由別組提供）；沒給就不畫 */
+    avatarFrame?: string;
 }
 
 /** 要跳去哪：focus=center 鏡頭置中、actor 對焦該武將、none 不特別對焦 */
@@ -68,6 +75,23 @@ export interface FindResultView {
     nextSceneNameKey?: string;
     /** null＝這個等級沒有可跳的地方（Lv0） */
     jump: FindJumpTarget | null;
+    /** 不在街上：在哪（地點翻譯鍵代碼）、何時回來（翻譯鍵與參數）；沒有＝在街上。沒有「帶我去」 */
+    away?: { placeKey: string; backKey: string; backArgs: string[] };
+    /** 本日行程（在街上才有）：每段的場景名翻譯鍵，current 表示目前時段 */
+    itinerary?: { slot: number; endSlot: number; sceneNameKey: string; current: boolean }[];
+    /** 小頭像外框（沒給就不畫） */
+    avatarFrame?: string;
+}
+
+/** 何時回來的翻譯鍵：季數（1 季用「下一季」）優先，其次小時，都沒有就「未定」 */
+export function backKeyOf(w: Whereabouts): { backKey: string; backArgs: string[] } {
+    if (w.backInSeasons !== null) {
+        return w.backInSeasons <= 1
+            ? { backKey: 'life.where.back_next_season', backArgs: [] }
+            : { backKey: 'life.where.back_seasons', backArgs: [String(w.backInSeasons)] };
+    }
+    if (w.backInHours !== null) return { backKey: 'life.where.back_hours', backArgs: [String(w.backInHours)] };
+    return { backKey: 'life.where.back_unknown', backArgs: [] };
 }
 
 export function intelLevelFromValue(intel: number, thresholds: readonly number[] = DEFAULT_INTEL_THRESHOLDS): IntelLevel {
@@ -129,6 +153,22 @@ export class FindPersonResolver {
             jump: null,
         };
         if (entry.isOwnVassal) view.showAvatar = true; // 家臣的臉與名永遠可見
+        if (entry.avatarFrame) view.avatarFrame = entry.avatarFrame;
+        if (entry.whereabouts && entry.whereabouts.away) {
+            // 不在街上：只給在哪與何時回來，不給跳轉（沒有「帶我去」）
+            view.away = { placeKey: entry.whereabouts.placeKey ?? '', ...backKeyOf(entry.whereabouts) };
+            view.locationTextKey = 'life.where.away';
+            view.locationArgKeys = [];
+            return view;
+        }
+        if (entry.itinerary && entry.itinerary.length > 0) {
+            view.itinerary = entry.itinerary.map((e) => ({
+                slot: e.slot,
+                endSlot: e.endSlot,
+                sceneNameKey: this._registry.getScene(e.sceneId)?.nameKey ?? '',
+                current: e.current,
+            }));
+        }
         const scene = this._registry.getScene(entry.sceneId);
         if (level === 0 || !scene) return view;
 

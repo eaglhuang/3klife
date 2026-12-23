@@ -9,6 +9,7 @@ import { SceneRegistry } from '../assets/scripts/ui/life/SceneRegistry';
 import {
     FindPersonResolver,
     FAKE_FIND_ROSTER,
+    backKeyOf,
     intelLevelFromValue,
     effectiveIntelLevel,
     isAcquaintance,
@@ -137,6 +138,57 @@ export function createFindPersonResolverSuite(): TestSuite {
         const v = resolver.resolve(stranger, 90) as unknown as Record<string, unknown>;
         assert.equals('life.scene.home_general', v.nextSceneNameKey as string);
         assert.isTrue(!('slipChance' in v) && !('slipBonus' in v), '無說溜嘴加成欄位');
+    });
+
+    suite.test('不在街上：有在哪與何時回來、沒有跳轉；回來時間未定就說未定', () => {
+        const reg = new SceneRegistry();
+        const r = new FindPersonResolver(reg);
+        const away = r.resolve({ ...stranger, sceneId: '', whereabouts: {
+            away: true, kind: 'hallMission', refId: 'm1', placeKey: 'life.where.place.mission',
+            backInSeasons: null, backAtMs: null, backInHours: null,
+        } }, 90);
+        assert.isTrue(!!away.away, '應有 away');
+        assert.equals('life.where.place.mission', away.away!.placeKey);
+        assert.equals('life.where.back_unknown', away.away!.backKey);
+        assert.equals(null, away.jump, '不給帶我去');
+        assert.equals('life.where.away', away.locationTextKey);
+        const seasons = r.resolve({ ...stranger, sceneId: '', whereabouts: {
+            away: true, kind: 'traveling', refId: 't', placeKey: 'life.where.place.traveling',
+            backInSeasons: 1, backAtMs: null, backInHours: null,
+        } }, 0);
+        assert.equals('life.where.back_next_season', seasons.away!.backKey);
+        const later = r.resolve({ ...stranger, sceneId: '', whereabouts: {
+            away: true, kind: 'traveling', refId: 't', placeKey: 'life.where.place.traveling',
+            backInSeasons: 3, backAtMs: null, backInHours: null,
+        } }, 0);
+        assert.equals('life.where.back_seasons', later.away!.backKey);
+        assert.equals('3', later.away!.backArgs[0]);
+    });
+
+    suite.test('在街上：有本日行程（合併後的場景名），沒有 away；沒給行蹤時行為與原本相同', () => {
+        const reg = new SceneRegistry();
+        const r = new FindPersonResolver(reg);
+        const scene = reg.getScene('mkt_tavern');
+        assert.isTrue(!!scene, '測試用場景存在');
+        const it = r.resolve({ ...stranger, sceneId: 'mkt_tavern', whereabouts: { away: false, kind: null, refId: null, placeKey: null, backInSeasons: null, backAtMs: null, backInHours: null },
+            itinerary: [
+                { slot: 4, endSlot: 5, sceneId: 'mkt_tavern', current: true },
+                { slot: 6, endSlot: 7, sceneId: 'mkt_tavern', current: false },
+            ] }, 90);
+        assert.equals(undefined, it.away);
+        assert.isTrue(!!it.itinerary && it.itinerary.length === 2, '行程保留段落');
+        assert.equals(true, it.itinerary![0].current);
+        assert.equals(scene!.nameKey, it.itinerary![0].sceneNameKey);
+        const plain = r.resolve(stranger, 90);
+        assert.equals(undefined, plain.itinerary);
+        assert.equals(undefined, plain.away);
+    });
+
+    suite.test('backKeyOf：季數優先，其次小時，都沒有為未定', () => {
+        const base = { away: true, kind: null, refId: null, placeKey: null, backAtMs: null, backInHours: null };
+        assert.equals('life.where.back_next_season', backKeyOf({ ...base, backInSeasons: 1 }).backKey);
+        assert.equals('life.where.back_hours', backKeyOf({ ...base, backInSeasons: null, backInHours: 5 }).backKey);
+        assert.equals('life.where.back_unknown', backKeyOf({ ...base, backInSeasons: null }).backKey);
     });
 
     return suite;

@@ -107,7 +107,6 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
             out.push({ id: 'story_enter', kind: 'extra' });
         }
         if (f.work) {
-            if (input.hasPerson) out.push({ id: 'work_labor', kind: 'extra' });
             out.push({ id: 'work_play', kind: 'extra' });
         }
         if (f.trade) {

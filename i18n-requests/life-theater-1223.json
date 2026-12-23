@@ -1,0 +1,12 @@
+{
+  "task": "life-theater-1223",
+  "requests": [
+    {
+      "key": "life.theater.skip",
+      "zhTW": "跳過",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "大街小劇場右上角跳過鈕；按了直接收場，事情照樣結算。"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
  * 同一武將新泡泡取代舊的；LIFE_HEAD_BUBBLE_SEC 秒後移除。找不到節點時不畫（呼叫端已有 toast）。
  */
 import { Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
+import { layoutBubble } from '../LifeTextLayout';
 import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 
 export const LIFE_HEAD_BUBBLE_SEC = 2.5;
@@ -15,7 +16,6 @@ const EDGE = hexToColor('C8B48A');
 const TEXT = hexToColor('3A2E1F');
 const FONT_SIZE = 18;
 const PAD_X = 12;
-const BOX_H = 34;
 const RADIUS = 10;
 const MAX_W = 280;
 const MIN_W = 80;
@@ -31,12 +31,6 @@ function removeBubble(key: string): void {
     if (old.isValid) old.destroy();
 }
 
-/** 估寬：字數 × 字級＋左右內距，夾在 MIN_W～MAX_W（太長的字由 Label 自動縮小） */
-function bubbleWidth(text: string): number {
-    const chars = Array.from(text).length;
-    return Math.min(MAX_W, Math.max(MIN_W, chars * FONT_SIZE + PAD_X * 2));
-}
-
 /**
  * 在 anchor（武將的頭節點）上方畫一個米白圓角泡泡。
  * @param anchor 武將 view.root；節點已失效就直接略過
@@ -47,22 +41,25 @@ export function showLifeHeadBubble(anchor: Node | null, key: string, text: strin
     if (!anchor || !anchor.isValid || !text) return;
     removeBubble(key);
 
-    const w = bubbleWidth(text);
+    const lay = layoutBubble(text, FONT_SIZE, PAD_X, MIN_W, MAX_W);
+    const w = lay.w;
     const box = newUiNode(BUBBLE_NODE_NAME, anchor);
     box.setPosition(-w / 2, topY, 0);
-    box.getComponent(UITransform)?.setContentSize(w, BOX_H);
+    box.getComponent(UITransform)?.setContentSize(w, lay.h);
 
     const g = box.addComponent(Graphics);
     g.fillColor = FILL;
     g.strokeColor = EDGE;
     g.lineWidth = 2;
-    g.roundRect(0, 0, w, BOX_H, RADIUS);
+    g.roundRect(0, 0, w, lay.h, RADIUS);
     g.fill();
     g.stroke();
 
     const lb: Label = makeLabel(box, 'Text', FONT_SIZE, TEXT);
-    lb.string = text;
-    fitLabel(lb, w, BOX_H, PAD_X);
+    lb.lineHeight = lay.lineH;
+    lb.string = lay.lines.join('\n');
+    fitLabel(lb, w, lay.h, PAD_X);
+    lb.enableWrapText = true;
 
     shown.set(key, box);
     tween(box)
