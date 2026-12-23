@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "_note": "對照現行 assets/resources/data/academy-course-placement.json 的 v2 升級草稿（doc_spec_1756）。將彩圈由加算封頂(+100%)改為乘法疊加(封頂 ×3.50)、解除全場冷卻與整局 10 次上限，並補副屬性連動比。",
+  "rainbowMode": "multiplicative",
+  "rainbowMulPctByRarity": {
+    "R": 120,
+    "SR": 128,
+    "SSR": 135,
+    "SSR_MAX": 145
+  },
+  "rainbowMaxMulPct": 350,
+  "rainbowCooldownTurns": 0,
+  "rainbowGlobalCooldownTurns": 0,
+  "rainbowMaxPerRun": -1,
+  "rainbowGuaranteeBeforeTurn": 6,
+  "rainbowGuaranteeWindowTurns": 3,
+  "rainbowMinPerRun": 6,
+  "rainbowFloorLastTurns": 7,
+  "trainBoostPctByRarity": { "R": 15, "SR": 22, "SSR": 32 },
+  "trainBoostCapPct": 120,
+  "synergyPctPerExtraMentor": 10,
+  "synergyCapPct": 50,
+  "secondaryStatMap": {
+    "str": { "stat": "lea", "ratioPct": 35 },
+    "lea": { "stat": "str", "ratioPct": 35 },
+    "int": { "stat": "pol", "ratioPct": 35 },
+    "pol": { "stat": "cha", "ratioPct": 35 },
+    "cha": { "stat": "int", "ratioPct": 35 }
+  },
+  "skillPointsRainbowScalePct": 60,
+  "rainbowVisualTiers": [
+    { "tier": 0, "minRainbows": 0 },
+    { "tier": 1, "minRainbows": 1 },
+    { "tier": 2, "minRainbows": 2 },
+    { "tier": 3, "minRainbows": 3 }
+  ]
+}

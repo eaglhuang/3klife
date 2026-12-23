@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "_note": "《學府培育爽點低谷與架構升級規格書》(doc_spec_1756) 配套資料表草稿。正式啟用時移至 assets/resources/data/academy-status-effects.json，由 AcademyStatusRegistry.ts 讀取。零台詞（僅留 i18n key）。",
+  "failureTiers": {
+    "minor": {
+      "maxFailRatePct": 29,
+      "statPenalty": 0,
+      "moodDelta": -1,
+      "inflictStatusId": "ST_CLUMSY",
+      "inflictChancePct": 30,
+      "clearBuffs": false
+    },
+    "severe": {
+      "minFailRatePct": 30,
+      "statPenaltyNormal": -5,
+      "statPenaltyLowEnergy": -10,
+      "lowEnergyThreshold": 15,
+      "moodDelta": -2,
+      "inflictStatusId": "ST_CLUMSY",
+      "inflictChancePct": 80,
+      "clearBuffs": true
+    }
+  },
+  "infirmaryCure": {
+    "clearsCategories": ["body", "mind", "habit"],
+    "energyGain": { "min": 15, "max": 25 },
+    "moodDelta": 5,
+    "countsAsRestForFatigue": true
+  },
+  "statuses": [
+    {
+      "id": "ST_OVERWEIGHT",
+      "nameKey": "academy.status.overweight.name",
+      "descKey": "academy.status.overweight.desc",
+      "category": "body",
+      "isNegative": true,
+      "statMulPct": { "str": 70, "lea": 70 },
+      "failRateDeltaPct": 0,
+      "blockMoodGain": false,
+      "skipTrainChancePct": 0,
+      "turnStartEnergyDelta": 0,
+      "turnStartMoodDropChancePct": 0,
+      "curableBy": ["infirmary", "str_train_2_turns"],
+      "autoClearAfterStrTrains": 2,
+      "badgeIcon": "status_overweight"
+    },
+    {
+      "id": "ST_INSOMNIA",
+      "nameKey": "academy.status.insomnia.name",
+      "descKey": "academy.status.insomnia.desc",
+      "category": "body",
+      "isNegative": true,
+      "statMulPct": {},
+      "failRateDeltaPct": 0,
+      "blockMoodGain": false,
+      "skipTrainChancePct": 0,
+      "turnStartEnergyDelta": -8,
+      "turnStartMoodDropChancePct": 20,
+      "curableBy": ["infirmary"],
+      "badgeIcon": "status_insomnia"
+    },
+    {
+      "id": "ST_MIGRAINE",
+      "nameKey": "academy.status.migraine.name",
+      "descKey": "academy.status.migraine.desc",
+      "category": "mind",
+      "isNegative": true,
+      "statMulPct": {},
+      "failRateDeltaPct": 0,
+      "blockMoodGain": true,
+      "skipTrainChancePct": 0,
+      "turnStartEnergyDelta": 0,
+      "turnStartMoodDropChancePct": 0,
+      "curableBy": ["infirmary"],
+      "badgeIcon": "status_migraine"
+    },
+    {
+      "id": "ST_SLACKING",
+      "nameKey": "academy.status.slacking.name",
+      "descKey": "academy.status.slacking.desc",
+      "category": "habit",
+      "isNegative": true,
+      "statMulPct": {},
+      "failRateDeltaPct": 0,
+      "blockMoodGain": false,
+      "skipTrainChancePct": 25,
+      "turnStartEnergyDelta": 0,
+      "turnStartMoodDropChancePct": 0,
+      "curableBy": ["infirmary"],
+      "badgeIcon": "status_slacking"
+    },
+    {
+      "id": "ST_CLUMSY",
+      "nameKey": "academy.status.clumsy.name",
+      "descKey": "academy.status.clumsy.desc",
+      "category": "body",
+      "isNegative": true,
+      "statMulPct": {},
+      "failRateDeltaPct": 8,
+      "blockMoodGain": false,
+      "skipTrainChancePct": 0,
+      "turnStartEnergyDelta": 0,
+      "turnStartMoodDropChancePct": 0,
+      "curableBy": ["infirmary"],
+      "badgeIcon": "status_clumsy"
+    },
+    {
+      "id": "ST_IN_ZONE",
+      "nameKey": "academy.status.in_zone.name",
+      "descKey": "academy.status.in_zone.desc",
+      "category": "buff",
+      "isNegative": false,
+      "statMulPct": {},
+      "failRateDeltaPct": -5,
+      "blockMoodGain": false,
+      "skipTrainChancePct": 0,
+      "turnStartEnergyDelta": 0,
+      "turnStartMoodDropChancePct": 0,
+      "curableBy": [],
+      "clearedOnSevereFail": true,
+      "badgeIcon": "status_in_zone"
+    }
+  ],
+  "legacyMigrationMap": {
+    "sprain": "ST_CLUMSY",
+    "心浮氣躁": "ST_MIGRAINE"
+  }
+}
