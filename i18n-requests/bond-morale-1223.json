@@ -1,0 +1,19 @@
+{
+  "task": "bond-morale-1223",
+  "requests": [
+    {
+      "key": "sortie.bondMorale.line",
+      "zhTW": "羈絆 +{n} 士氣",
+      "screen": "sortie",
+      "maxWidth": 12,
+      "note": "感情加成甲案：出戰名單內最高一對好感 >=40 顯示 +1、>=80 顯示 +2"
+    },
+    {
+      "key": "sortie.bondMorale.pair",
+      "zhTW": "{a}與{b}交情深",
+      "screen": "sortie",
+      "maxWidth": 16,
+      "note": "點羈絆士氣那行時顯示是哪兩位武將"
+    }
+  ]
+}
