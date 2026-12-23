@@ -14,7 +14,7 @@ import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxButtonInnerW, uxContain, uxCover, uxTextRaster, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxButtonInnerW, uxContain, uxCover, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
 
@@ -552,6 +552,15 @@ export class UxPainter {
             slot.g.lineTo(cx - side * a * 0.5, -a);
             slot.g.stroke();
         }
+        if (item.mark && item.label) {
+            // 圖示＋字置中成一組：圖示在字的左邊
+            const m = uxMarkSize(size);
+            const gap = m * 0.45;
+            const textW = uxTextWidth(item.label, size);
+            const groupW = m + gap + textW;
+            shift = (m + gap) / 2;
+            this._paintMark(slot.g, item.mark, -groupW / 2 + m / 2, m, text);
+        }
         const subSize = item.subSize ?? (portrait ? 13 : 29);
         const lift = item.sub ? subSize * 0.65 : 0;
         const inner = uxButtonInnerW(item.w, portrait) - Math.abs(shift) * 2;
@@ -559,6 +568,34 @@ export class UxPainter {
         else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
         this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
         return slot;
+    }
+
+    /** 按鈕左側小圖示：勾、叉、快轉（用 Graphics 畫線，不用字型符號）；cx 為圖示中心（按鈕中心為原點），m 為邊長 */
+    private _paintMark(g: Graphics, mark: UxButtonMark, cx: number, m: number, color: string): void {
+        const r = m / 2;
+        g.strokeColor = hex(color);
+        g.fillColor = hex(color);
+        g.lineWidth = Math.max(2, m * 0.18);
+        if (mark === 'check') {
+            g.moveTo(cx - r * 0.8, 0);
+            g.lineTo(cx - r * 0.2, -r * 0.6);
+            g.lineTo(cx + r * 0.85, r * 0.7);
+            g.stroke();
+        } else if (mark === 'cross') {
+            g.moveTo(cx - r * 0.65, r * 0.65);
+            g.lineTo(cx + r * 0.65, -r * 0.65);
+            g.moveTo(cx - r * 0.65, -r * 0.65);
+            g.lineTo(cx + r * 0.65, r * 0.65);
+            g.stroke();
+        } else {
+            for (const dx of [-r * 0.5, r * 0.5]) {
+                g.moveTo(cx + dx - r * 0.5, r * 0.7);
+                g.lineTo(cx + dx + r * 0.5, 0);
+                g.lineTo(cx + dx - r * 0.5, -r * 0.7);
+                g.close();
+                g.fill();
+            }
+        }
     }
 
     /** wrapH 有值＝可換行的標籤（行高 UX_LINE、框高 wrapH）；沒有＝單行（與原本相同） */

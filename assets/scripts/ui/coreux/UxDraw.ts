@@ -39,7 +39,12 @@ export interface UxButton extends UxRect {
     wrap?: boolean;
     /** 第二行（sub）字級；沒給就用畫面預設（直屏 13、橫屏 29） */
     subSize?: number;
+    /** 標籤左側的小圖示（Graphics 畫：勾、叉、快轉）；沒給＝不畫，與原本相同 */
+    mark?: UxButtonMark;
 }
+export type UxButtonMark = 'check' | 'cross' | 'ffwd';
+/** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */
+export function uxMarkSize(size: number): number { return size * 0.9; }
 /** 實心圓點（勢力色點等）；color 為 #RRGGBB */
 export interface UxDot extends UxRect { k: 'dot'; color: string }
 export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot | UxIcon;
