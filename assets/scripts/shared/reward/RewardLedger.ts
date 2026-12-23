@@ -39,10 +39,14 @@ export interface RewardLedger {
 }
 
 /**
- * 系統類型建議清單（總PM 2026-12-23 12:06「照你的建議」）：各系統帶 ledger 時用其中之一；
- * 來源ID 由各系統自己的來源表定（例如學員代號、任務ID、商品ID）。新系統要加類型，改這裡。
+ * 系統類型共用清單（總PM 統一；12/23 12:59 定案：原 10 個不改名，補 6 個）。
+ * 代號只增不改、不重用；缺的類型向總PM 申請。來源ID 由各組沿用自己資料表既有的 ID。
  */
-export const REWARD_SYSTEM_TYPES = ['start', 'newbie', 'academy', 'battle', 'quest', 'shop', 'box', 'login', 'event', 'mail'] as const;
+export const REWARD_SYSTEM_TYPES = [
+    'start', 'newbie', 'academy', 'battle', 'quest', 'shop', 'box', 'login', 'event', 'mail',
+    'gacha', 'instructor', 'dispatch', 'outing', 'life', 'season',
+] as const;
+export type RewardSystemType = typeof REWARD_SYSTEM_TYPES[number];
 
 export const TIER_A_PENDING_STOP_DAYS = 14;
 const DAY_MS = 86_400_000;
