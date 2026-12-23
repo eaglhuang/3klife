@@ -208,6 +208,10 @@ export class BattleScene extends Component {
     this._startupOpacity.opacity = 0;
     this._startupGate = BattleStartupInputGate.attach(canvas);
     this._rotateGate = BattleRotateGate.attach(canvas);
+    this._rotateGate.setBattleProbe({
+      resultOpen: () => this.resultPopup?.node?.isValid === true && this.resultPopup.node.activeInHierarchy,
+      battleEnded: () => this.ctrl?.state?.battleEndAnnounced === true,
+    });
   }
 
   /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */

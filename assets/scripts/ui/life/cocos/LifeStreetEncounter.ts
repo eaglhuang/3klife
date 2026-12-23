@@ -7,6 +7,7 @@
  */
 import { Color, Node } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { isPortrait, uiUnitH } from '../LifePortraitLayout';
 import { LifeTalkPage } from './LifeTalkPage';
 import type { TalkPageButton } from './LifeTalkPage';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
@@ -94,14 +95,16 @@ export class LifeStreetEncounter {
         const layer = newUiNode('LifeStreetEncounter', this.host.parent);
         this.layer = layer;
         const open = (): void => this.openAsk(def);
-        const mark = h * 0.09;
-        this.box(layer, 'Mark', w * 0.1, h * -0.02, mark, mark, new Color(196, 44, 32, 255), '!', mark * 0.65, open);
-        this.box(layer, 'MarkName', w * 0.1 + mark / 2 - w * 0.06, h * -0.02 - h * 0.055, w * 0.12, h * 0.048, new Color(40, 28, 20, 230), this.nameOf(def), h * 0.03, open);
-        const bx = -w / 2 + w * 0.015, by = -h / 2 + h * 0.03;
-        this.box(layer, 'Bar', bx, by, w * 0.33, h * 0.13, new Color(255, 244, 218, 250), '', 0, open);
-        this.text(layer, 'BarTitle', this.host.tr(`life.encounter_street.hint.${def.id}`, `${this.nameOf(def)}好像需要幫忙`), bx + w * 0.012, by + h * 0.065, w * 0.2, h * 0.045, h * 0.031);
-        this.text(layer, 'BarSub', this.host.tr('life.encounter_street.no_penalty', '不幫也沒關係'), bx + w * 0.012, by + h * 0.022, w * 0.2, h * 0.04, h * 0.026);
-        this.box(layer, 'BarGo', bx + w * 0.22, by + h * 0.022, w * 0.1, h * 0.086, new Color(232, 188, 92, 255), this.host.tr('life.encounter_street.go', '過去看看'), h * 0.032, open);
+        // 直式：高度以寬度換算、提示條加寬並疊在底部按鈕上方（橫式數值不變）
+        const p = isPortrait(w, h);
+        const u = uiUnitH(w, h);
+        // 街坊沒有自己的全身圖：路面上不放名牌與驚嘆號（會像掛在旁邊的武將身上），只留下方提示卡
+        const bx = -w / 2 + w * 0.015, by = -h / 2 + h * 0.03 + (p ? u * 0.13 : 0);
+        const barW = w * (p ? 0.97 : 0.33), textW = w * (p ? 0.64 : 0.2), goW = w * (p ? 0.27 : 0.1);
+        this.box(layer, 'Bar', bx, by, barW, u * 0.13, new Color(255, 244, 218, 250), '', 0, open);
+        this.text(layer, 'BarTitle', this.host.tr(`life.encounter_street.hint.${def.id}`, `${this.nameOf(def)}好像需要幫忙`), bx + w * 0.012, by + u * 0.065, textW, u * 0.045, u * 0.031);
+        this.text(layer, 'BarSub', this.host.tr('life.encounter_street.no_penalty', '不幫也沒關係'), bx + w * 0.012, by + u * 0.022, textW, u * 0.04, u * 0.026);
+        this.box(layer, 'BarGo', bx + barW - goW - w * 0.01, by + u * 0.022, goW, u * 0.086, new Color(232, 188, 92, 255), this.host.tr('life.encounter_street.go', '過去看看'), u * 0.032, open);
     }
 
     private box(parent: Node, name: string, x: number, y: number, w: number, h: number, color: Color, value: string, size: number, onTap: () => void): void {

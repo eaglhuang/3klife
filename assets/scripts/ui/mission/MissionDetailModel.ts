@@ -10,6 +10,8 @@ import type { MissionBlock, MissionStatKey } from '../../core/mission/MissionTyp
 import type { IMissionService, MissionCardView } from '../../core/mission/service/IMissionService';
 import type { MissionTr } from '../core/HallDetailActionStates';
 import type { GeneralPickerRow, GeneralPickerView } from '../core/GeneralPickerLayout';
+import { pickerDimReason, pickerRarityTierOf } from '../core/PickerRarity';
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { findCard } from './MissionBoardPresenter';
 import {
     buildMissionCostItems, buildMissionGainItems, buildMissionPickRows, missionChanceText, missionIntelHintKey, missionLineLevel, pickMissionBest, recommendForMission,
@@ -21,6 +23,8 @@ import { missionUxText } from './MissionUxText';
 
 export interface MissionDetailContext {
     service: IMissionService;
+    /** 用武將 id 取設定，算名單格子的稀有度（頭像框配色） */
+    generalOf?(generalId: string): GeneralConfig | undefined;
     season: number;
     stock: MissionStock;
     reconGrainCost: number;
@@ -147,7 +151,8 @@ export function buildMissionDetailScreen(missionId: string, wantedId: string | n
     const rank = (r: MissionPickRow): string => T(`ui.domestic.ring.t${r.tier}`);
     const toPickerRow = (r: MissionPickRow): GeneralPickerRow => ({
         id: r.id, name: r.name, tier: r.tier, gain: 0, gainText: '', raising: r.volunteer,
-        status: r.blockedText || rank(r), tone: r.blockedText ? 'busy' : 'normal', dim: !!r.blockedText,
+        rarityTier: pickerRarityTierOf(r.id, ctx.generalOf),
+        status: r.blockedText ? pickerDimReason(r.id, r.blockedText, T('ui.picker.unavailable')) : rank(r), tone: r.blockedText ? 'busy' : 'normal', dim: !!r.blockedText,
     });
     const lineOf = (r: MissionPickRow): { line: string; recommendId: string | null } => {
         if (active) return { line: T('ui.mission.ux.running_note', r.name), recommendId: null };

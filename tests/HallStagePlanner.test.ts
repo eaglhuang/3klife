@@ -55,8 +55,9 @@ export function createHallStagePlannerSuite(): TestSuite {
 
     suite.test('圖檔候選：Q 版優先、通用 3Q 其次，id 轉底線', () => {
         const p = planHallStage([{ id: 'zhuge-liang', name: '諸葛亮' }], LAYOUT)[0];
+        // PROG-2-12770：不再退到通用替身 generic_chibi；沒有個人圖的武將已在大廳名單階段被排除
         assert.equals(p.spriteCandidates.join('|'),
-            'sprites/generals/chibi/zhuge_liang_chibi|sprites/generals/chibi/generic_chibi', '候選路徑');
+            'sprites/generals/chibi/zhuge_liang_chibi', '候選路徑只剩個人 Q 版圖');
         assert.equals(generalIdToSnake('Sima-Yi'), 'sima_yi', 'kebab 轉底線');
     });
 

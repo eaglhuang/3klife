@@ -31,7 +31,11 @@ export function checkUxScreen(size: UxTestSize, f: UxFrame, items: readonly UxIt
     for (const b of buttons) {
         if (!inside(b)) errors.push(`${at} 按鈕出界：${b.name}`);
         if (Math.min(b.w, b.h) * f.scale < minTap - 0.05) errors.push(`${at} 按鈕太小：${b.name}`);
-        if (b.label && uxTextWidth(b.label, b.size ?? 0) > b.w - (f.portrait ? 12 : 28) - (b.icon ? (f.portrait ? 14 : 32) : 0)) errors.push(`${at} 按鈕字放不下：${b.label}`);
+        if (b.label && b.wrap) {
+            // 可換行的標籤：行數 × 字級 × UX_LINE 要放進按鈕內高（UxPainter 的換行框高是 h-4）
+            const lines = uxLineCount(b.label, b.size ?? 0, b.w - (f.portrait ? 12 : 28));
+            if (lines * (b.size ?? 0) * UX_LINE > b.h - 4 + 1) errors.push(`${at} 按鈕字放不下（換行）：${b.label}`);
+        } else if (b.label && uxTextWidth(b.label, b.size ?? 0) > b.w - (f.portrait ? 12 : 28) - (b.icon ? (f.portrait ? 14 : 32) : 0)) errors.push(`${at} 按鈕字放不下：${b.label}`);
         if (b.sub && uxTextWidth(b.sub, f.portrait ? 13 : 29) > b.w - (f.portrait ? 12 : 28)) errors.push(`${at} 按鈕小字放不下：${b.sub}`);
     }
     texts.forEach((a, i) => texts.slice(i + 1).forEach((b) => { if (a.text && b.text && hit(a, b)) errors.push(`${at} 文字互相蓋到：${a.text}｜${b.text}`); }));

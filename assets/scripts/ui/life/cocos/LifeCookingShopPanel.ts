@@ -28,6 +28,8 @@ export class LifeCookingShopPanel {
     }
 
     private root: Node | null = null;
+    /** 已收工或關閉：之後不再送結果 */
+    private closed = false;
     private timer: ReturnType<typeof setInterval> | null = null;
     private info: Label | null = null;
     private queueLb: Label | null = null;
@@ -60,7 +62,11 @@ export class LifeCookingShopPanel {
         placeBox(card, -cardW / 2, -cardH / 2, cardW, cardH);
 
         const title = makeLabel(card, 'Title', 40, new Color(255, 214, 120, 255));
-        placeBox(title.node, cardW * 0.05, cardH * 0.9, cardW * 0.9, cardH * 0.07);
+        // 右上角關閉鈕（至少 44 CSS px）：標題與「？」讓出位置
+        const css = Math.min(this.w, this.h) / 390;
+        const tap = Math.min(Math.min(cardW, cardH) * 0.2, 44 * css);
+        const gap = 8;
+        placeBox(title.node, cardW * 0.05, cardH * 0.9, Math.max(cardW * 0.3, cardW * 0.9 - tap - gap * 2), cardH * 0.07);
         title.string = this.tr('life.cooking.title', '食物店・做菜');
 
         this.info = this.label(card, 'Info', cardW * 0.05, cardH * 0.82, cardW * 0.9, cardH * 0.06, 30);
@@ -83,7 +89,8 @@ export class LifeCookingShopPanel {
 
         this.refresh();
         // 「？」鈕：隨時重看說明（看說明時暫停計時）；第一次進來自動先彈出，關掉才開始計時（PROG-2-12535）
-        makeHowToHelpButton(card, cardW - 70, cardH - 70, howToTr((k, fb) => this.tr(k, fb))(HOWTO_KEYS.help), () => this.showHowTo(false), 56);
+        this.button(card, 'Close', cardW - tap - gap, cardH - tap - gap, tap, tap, this.tr('life.street_shop.close', '關閉'), () => this.finish());
+        makeHowToHelpButton(card, cardW - tap - gap - 56 - gap, cardH - tap - gap + (tap - 56) / 2, howToTr((k, fb) => this.tr(k, fb))(HOWTO_KEYS.help), () => this.showHowTo(false), 56);
         if (!this.showHowTo(true)) this.startTimer();
     }
 
@@ -145,6 +152,9 @@ export class LifeCookingShopPanel {
     }
 
     private finish(): void {
+        // 只生效一次（連點關閉或收工）
+        if (this.closed) return;
+        this.closed = true;
         this.stopTimer();
         const r = this.game.finished() ? this.game.result() : null;
         this.onDone(r);
