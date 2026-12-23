@@ -2,6 +2,9 @@
 /**
  * AvatarFrameModel — 頭像框 A 方牌的純資料與純函式（不依賴 cc，可單獨檢查）。
  *
+ * 所有色碼、比例、數字樣式集中在 AVATAR_FRAME_TABLE 這一張表；元件（AvatarFrame.ts）只讀這張表，
+ * 示意圖與實機用同一組數值。
+ *
  * 框色依等階 rarityTier：common＝銅、rare＝銀、epic＝金、legendary＝金加發光、mythic＝彩光。
  * 金與金發光在小尺寸要分得出來：發光版多一圈外層亮環（HALO），寬度與透明度另外給。
  * 等級（將階 0–5）只取整數並夾在範圍內，文字由 avatarFrameLevelText 產生。
@@ -28,38 +31,77 @@ export interface AvatarFrameStyle {
 export const AVATAR_FRAME_LEVEL_MIN = 0;
 export const AVATAR_FRAME_LEVEL_MAX = 5;
 
-export const AVATAR_FRAME_RAINBOW_HEX: readonly string[] = Object.freeze([
-    '#ff5e5e', '#ffb347', '#ffe066', '#7dff8a', '#5ec8ff', '#c08bff',
-]);
-
-const STYLES: Readonly<Record<AvatarFrameKind, AvatarFrameStyle>> = Object.freeze({
-    copper: { kind: 'copper', ringHex: '#b87333', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
-    silver: { kind: 'silver', ringHex: '#c0c6cc', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
-    gold: { kind: 'gold', ringHex: '#d4a017', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
-    gold_glow: { kind: 'gold_glow', ringHex: '#ffc83d', rainbowHex: [], glow: true, haloHex: '#fff6b0', haloWidthRatio: 0.14 },
-    rainbow: { kind: 'rainbow', ringHex: '#ffffff', rainbowHex: AVATAR_FRAME_RAINBOW_HEX, glow: true, haloHex: '#ffffff', haloWidthRatio: 0.12 },
+/**
+ * 唯一的常數表。顏色是 #rrggbb；比例都是相對「頭像直徑 size」。
+ * - kindByTier：rarityTier（武將稀有度）→ 框種類。不是圈上的 0–5 等級。
+ * - styles：各框種類的顏色與發光設定
+ * - dimHex：變暗時乘上的顏色（白色為不變）；套用到頭像、框、角落數字、名字
+ * - level：角落數字（將階）的位置、底圓、描邊、字級
+ */
+export const AVATAR_FRAME_TABLE = Object.freeze({
+    kindByTier: Object.freeze({
+        common: 'copper',
+        rare: 'silver',
+        epic: 'gold',
+        legendary: 'gold_glow',
+        mythic: 'rainbow',
+    }) as Readonly<Record<GeneralDetailRarityTier, AvatarFrameKind>>,
+    styles: Object.freeze({
+        copper: { kind: 'copper', ringHex: '#b87333', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
+        silver: { kind: 'silver', ringHex: '#c0c6cc', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
+        gold: { kind: 'gold', ringHex: '#d4a017', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
+        gold_glow: { kind: 'gold_glow', ringHex: '#ffc83d', rainbowHex: [], glow: true, haloHex: '#fff6b0', haloWidthRatio: 0.14 },
+        rainbow: { kind: 'rainbow', ringHex: '#ffffff', rainbowHex: ['#ff5e5e', '#ffb347', '#ffe066', '#7dff8a', '#5ec8ff', '#c08bff'], glow: true, haloHex: '#ffffff', haloWidthRatio: 0.12 },
+    }) as Readonly<Record<AvatarFrameKind, AvatarFrameStyle>>,
+    /** 變暗：每個色道乘上這個值（120 / 255，與 GeneralRingAvatar 相同） */
+    dimHex: '#787878',
+    /** 主框寬、臉的比例、性別內框寬 */
+    ringRatio: 0.07,
+    faceRatio: 0.8,
+    genderRingRatio: 0.035,
+    /** 彩光分段數 */
+    rainbowSegments: 6,
+    level: Object.freeze({
+        /** 角落數字的圓心位置（相對 size，x 向右、y 向下為負） */
+        centerX: 0.42,
+        centerY: -0.42,
+        /** 底圓直徑 ÷ size */
+        badgeRatio: 0.34,
+        badgeHex: '#1d1a14',
+        /** 底圓描邊寬 ÷ size，描邊色 */
+        strokeRatio: 0.025,
+        strokeHex: '#ffe9a8',
+        /** 字級 ÷ size，字色 */
+        fontRatio: 0.22,
+        textHex: '#ffffff',
+        /** 文字描邊（Label.enableOutline）寬度 ÷ size */
+        outlineRatio: 0.03,
+        outlineHex: '#000000',
+    }),
+    name: Object.freeze({
+        fontRatio: 0.16,
+        textHex: '#ffffff',
+        /** 名字 Label 的位置 ÷ size（y 向下為負） */
+        offsetY: -0.38,
+    }),
 });
-
-const KIND_BY_TIER: Readonly<Record<GeneralDetailRarityTier, AvatarFrameKind>> = Object.freeze({
-    common: 'copper',
-    rare: 'silver',
-    epic: 'gold',
-    legendary: 'gold_glow',
-    mythic: 'rainbow',
-});
-
-/** rarityTier → 框樣式；未知或未給值時用銅框（最低階）。 */
-export function avatarFrameStyleOf(rarityTier?: string | null): AvatarFrameStyle {
-    const kind = (rarityTier && Object.prototype.hasOwnProperty.call(KIND_BY_TIER, rarityTier))
-        ? KIND_BY_TIER[rarityTier as GeneralDetailRarityTier]
-        : 'copper';
-    return STYLES[kind];
-}
 
 /** 將階夾在 0–5 之間並取整；NaN 或未給值當 0。 */
 export function clampAvatarFrameLevel(level?: number | null): number {
     if (level === undefined || level === null || !Number.isFinite(level)) return AVATAR_FRAME_LEVEL_MIN;
     return Math.min(AVATAR_FRAME_LEVEL_MAX, Math.max(AVATAR_FRAME_LEVEL_MIN, Math.trunc(level)));
+}
+
+/**
+ * rarityTier → 框樣式（對應表在 AVATAR_FRAME_TABLE.kindByTier）：
+ * common→銅、rare→銀、epic→金、legendary→金加發光、mythic→彩光。
+ * 未知或未給值時用銅框（最低階）。
+ */
+export function avatarFrameStyleOf(rarityTier?: string | null): AvatarFrameStyle {
+    const kind = (rarityTier && Object.prototype.hasOwnProperty.call(AVATAR_FRAME_TABLE.kindByTier, rarityTier))
+        ? AVATAR_FRAME_TABLE.kindByTier[rarityTier as GeneralDetailRarityTier]
+        : 'copper';
+    return AVATAR_FRAME_TABLE.styles[kind];
 }
 
 /** 角落數字要顯示的文字，例如 3 → "3"。 */
@@ -90,7 +132,18 @@ export function pickerCellAvatarKind(enabled: boolean): PickerCellAvatarKind {
     return enabled ? 'frame' : 'ring';
 }
 
-/** 名單格子 → AvatarFrame 的資料：等級數字取將階（與圈數同為 0–5）；名字由格子自己的 Label 顯示，所以不傳。 */
-export function pickerCellFrameView(row: { id: string; tier: number }): { generalId: string; level: number; name: null } {
-    return { generalId: row.id, level: row.tier, name: null };
+/**
+ * 名單格子 → AvatarFrame 的資料：等級數字取將階（與圈數同為 0–5）；名字由格子自己的 Label 顯示，所以不傳。
+ * rarityTier 沒給時框是銅色；dim 對應 GeneralPickerRow.dim（不能派的人，整個頭像框變暗）。
+ */
+export function pickerCellFrameView(row: { id: string; tier: number; rarityTier?: GeneralDetailRarityTier | null; dim?: boolean }): {
+    generalId: string; level: number; rarityTier: GeneralDetailRarityTier | null; dim: boolean; name: null;
+} {
+    return {
+        generalId: row.id,
+        level: row.tier,
+        rarityTier: row.rarityTier ?? null,
+        dim: !!row.dim,
+        name: null,
+    };
 }
