@@ -109,7 +109,7 @@ import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultTex
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
-import { hasLifeBubble, removeLifeHeadBubble, showLifeHeadBubble } from './LifeHeadBubble';
+import { hasLifeBubble, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -494,6 +494,7 @@ export class LifeProtoScene extends Component {
     /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
     private chatHop: Record<string, number> = Object.create(null);
     private chatLine = 0;
+    private readonly bubbleViewFn = () => this.bubbleView();
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
     private storyZoom: { x: number; y: number; t: number } | null = null;
     private escortActor: Actor | null = null;
@@ -4413,6 +4414,7 @@ export class LifeProtoScene extends Component {
         const cfg = this.cfg;
         const slot = slotOfSeq(this.slotSeq);
         let arrivedAny = false;
+        setBubbleView(this.bubbleViewFn);
         const motion = this.stepStreetMotion(dt);
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
@@ -4484,6 +4486,15 @@ export class LifeProtoScene extends Component {
     }
 
     /** 玩家的大街：派人走動、安排雙人聊天；回傳哪些人由它指揮、走近時的走速 */
+    /** 畫面上看得到的範圍（街的座標，扣掉頂欄）；小劇場拉近時用拉近後的範圍 */
+    private bubbleView(): { l: number; r: number; b: number; t: number } {
+        const z = this.storyZoom;
+        const k = z ? STORY_ZOOM : 1;
+        const px = this.panX + (z ? z.x * (1 - k) : 0);
+        const py = z ? z.y * (1 - k) : 0;
+        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k };
+    }
+
     private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
         const directed: Record<string, boolean> = Object.create(null);
         if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) return { directed, speeds: Object.create(null) };
@@ -4674,6 +4685,7 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('bubbleView.clear', () => setBubbleView(null));
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
         step('workAct.cancel', () => this.cancelWork());

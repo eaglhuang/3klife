@@ -21,12 +21,13 @@ import {
 } from '../LifeStoryFlow';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { pickPortraitPath } from '../LifeActorHead';
-import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY } from '../LifeTextLayout';
+import { fitText, layoutAffinityFloat, layoutBubble } from '../LifeTextLayout';
 import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { bubbleMaxWidth, paintBubble } from './LifeHeadBubble';
 import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
 import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
 import { layoutFindButton } from '../LifeFindButtonLayout';
@@ -854,27 +855,10 @@ export class LifeStoryHost {
         if (!root || !text) return;
         this.removeChild(lifeId, BUBBLE_NODE);
         const font = this.bigFont();
-        const lay = layoutBubble(text, font, PAD_X, MIN_W, font * 9 + PAD_X * 2);
+        const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(font * 9 + PAD_X * 2));
         const w = lay.w;
         const boxH = lay.h;
-        const boxY = this.o.bodyH(lifeId) + 4;
-        // 兩人靠很近：後回話的在下面，先說的往上讓
-        const life = this.perfLife;
-        const other = life ? (life.actor === lifeId ? life.target : life.actor) : null;
-        const prev = other ? this.rootOf(other)?.getChildByName(BUBBLE_NODE) : null;
-        if (prev && prev.isValid && prev.parent) {
-            prev.setPosition(prev.position?.x ?? 0, liftedBubbleY(prev.parent.position?.y ?? 0, prev.position?.y ?? 0, root.position?.y ?? 0, boxY, boxH, 6), 0);
-        }
-        const box = newUiNode(BUBBLE_NODE, root);
-        box.setPosition(-w / 2, boxY, 0);
-        box.getComponent(UITransform)?.setContentSize(w, boxH);
-        const g = box.addComponent(Graphics);
-        g.fillColor = BUBBLE_FILL;
-        g.strokeColor = BUBBLE_EDGE;
-        g.lineWidth = 2;
-        g.roundRect(0, 0, w, boxH, 10);
-        g.fill();
-        g.stroke();
+        const box = paintBubble(root, BUBBLE_NODE, w, boxH, this.o.bodyH(lifeId) + 4, BUBBLE_FILL, BUBBLE_EDGE);
         const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
         lb.lineHeight = lay.lineH;
         lb.string = lay.lines.join('\n');
