@@ -206,6 +206,38 @@ function breakDictionary(state: LordDeedState): void {
     delete state.lordDict;
 }
 
+/**
+ * 把對象 id 補進共用字典（只增不改）並回傳整本；人生檔案（LifeProfileStore）共用這本字典。
+ * 字典壞了走同一套換代流程，不在壞字典上續寫。
+ */
+export function internLordDictIds(state: LordDeedState, targets: readonly string[]): string[] {
+    let dict = decodeLordDict(state.lordDict);
+    if (!dict.readable) {
+        breakDictionary(state);
+        dict = { readable: true, ids: [] };
+    }
+    const ids = dict.ids;
+    let changed = false;
+    for (const t of targets) {
+        if (t !== '' && !ids.includes(t)) {
+            ids.push(t);
+            changed = true;
+        }
+    }
+    if (changed) state.lordDict = encodeLordDict(ids);
+    return ids;
+}
+
+/** 玩家最常互動的前幾位（人生檔案據此升為細） */
+export function topInteractionIds(state: LordDeedState, limit: number = 20): string[] {
+    return Object.keys(state.lordSum ?? {})
+        .filter((id) => !isKeptKey(id))
+        .map((id) => ({ id, n: Array.from(parseSummary(state.lordSum![id]).actions.values()).reduce((a, x) => a + x.count, 0) }))
+        .sort((a, b) => b.n - a.n || a.id.localeCompare(b.id))
+        .slice(0, limit)
+        .map((x) => x.id);
+}
+
 /** 寫入一筆（唯一寫入點）。只改 generalId 那一格（壞串時另加保留鍵）；新增對象時才重寫字典。 */
 export function record(state: LordDeedState, generalId: string, input: LordDeedInput): LordDeedRecordResult {
     if (isKeptKey(generalId)) return { ok: false, reason: 'badInput' };
