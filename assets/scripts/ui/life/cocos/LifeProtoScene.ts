@@ -147,7 +147,7 @@ import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
-import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects, storySkipRect } from '../LifeSlotSkip';
+import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects, storySkipRect, cssUnit } from '../LifeSlotSkip';
 import { LifeSlotSkipView } from './LifeSlotSkipView';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
@@ -1686,6 +1686,9 @@ export class LifeProtoScene extends Component {
         this.refreshMailEntry();
     }
 
+    /** 右下信件鈕目前的矩形（畫面中心為原點）；沒顯示時 null */
+    private mailRect: { x: number; w: number } | null = null;
+
     private mindPanelOpen(): boolean {
         return !!this.mindPanel?.isOpen || !!this.letters;
     }
@@ -1782,6 +1785,7 @@ export class LifeProtoScene extends Component {
             this.drawMailIcon(box.w, box.h);
         }
         if (btn.active !== show) btn.active = show;
+        this.mailRect = show ? box : null;
     }
 
     /** 信封圖示（直式筆畫較粗）與紅點；尺寸變了才重畫 */
@@ -3435,7 +3439,10 @@ export class LifeProtoScene extends Component {
         // 台詞條：置中於畫面下方，寬 84%、高 6.5%，底條與文字同矩形
         const lineW = w * 0.84;
         const lineH = h * 0.065;
-        const lineY = this.opts.visit ? -h * 0.3 : -h * 0.4; // 玩家畫面底部是按鈕列
+        const lineY = this.opts.visit ? h * 0.24 : -h * 0.4; // 玩家畫面放上方，不蓋住人
+        const lineFont = Math.round(Math.max(30, 17 * cssUnit(w, h)));
+        this.sceneLineLabel.fontSize = lineFont;
+        this.sceneLineLabel.lineHeight = Math.round(lineFont * 1.2);
         placeBox(this.sceneLineBg, -lineW / 2, lineY - lineH / 2, lineW, lineH);
         fitLabel(this.sceneLineLabel, lineW, lineH, 0);
         this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
@@ -4455,6 +4462,11 @@ export class LifeProtoScene extends Component {
         let arrivedAny = false;
         setBubbleView(this.bubbleViewFn);
         this.stepGestures(dt);
+        if (this.sceneLineLeft > 0) {
+            const free = !this.firstGuide?.visible;
+            this.sceneLineLabel.node.active = free;
+            this.sceneLineBg.active = free;
+        }
         const motion = this.stepStreetMotion(dt);
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
@@ -4556,6 +4568,11 @@ export class LifeProtoScene extends Component {
         if (z) {
             const reach = field.bodyW(z.y) * 2;
             field.keepOut = { x0: z.x - reach, x1: z.x + reach };
+        } else if (this.mailRect) {
+            // 信件鈕下面不站人；聊天與生活感也只挑它左邊
+            const half = field.bodyW(field.y0) / 2;
+            field.keepOut = { x0: this.mailRect.x - this.panX - half, x1: this.mailRect.x + this.mailRect.w - this.panX + half };
+            field.viewR = Math.min(field.viewR, this.mailRect.x - this.panX);
         }
         field.avoid = this.avoidPair(dt);
         const rnd = Math.random;
@@ -4666,7 +4683,9 @@ export class LifeProtoScene extends Component {
     }
 
     private sortActors(): void {
-        const sorted = this.actors.slice().sort((x, y) => y.walker.y - x.walker.y);
+        // 小劇場的主角永遠畫在最前
+        const lead = (a: Actor): number => (this.storyHold[a.id] ? 1 : 0);
+        const sorted = this.actors.slice().sort((x, y) => lead(x) - lead(y) || y.walker.y - x.walker.y);
         sorted.forEach((a, i) => { if (a.view.root.getSiblingIndex() !== i) a.view.root.setSiblingIndex(i); });
     }
 

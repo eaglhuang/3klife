@@ -476,20 +476,26 @@ export class LifeStoryHost {
         this.stageNodes = [dim, skip];
     }
 
-    /** 兩人以外的畫面壓暗（不吃觸控） */
+    /** 兩人以外的畫面壓暗（不吃觸控）：柔邊圓形聚光。一個節點畫幾圈粗線，開演時畫一次 */
     private buildDim(parent: Node, w: number, h: number, spot: Rect): Node {
         const root = newUiNode('LifeStoryDim', parent);
         const g = root.addComponent(Graphics);
-        g.fillColor = hexToColor('000000', 100);
-        const x0 = Math.max(-w / 2, spot.x);
-        const x1 = Math.min(w / 2, spot.x + spot.w);
-        const y0 = Math.max(-h / 2, spot.y);
-        const y1 = Math.min(h / 2, spot.y + spot.h);
-        g.rect(-w / 2, -h / 2, w, y0 + h / 2);
-        g.rect(-w / 2, y1, w, h / 2 - y1);
-        g.rect(-w / 2, y0, x0 + w / 2, y1 - y0);
-        g.rect(x1, y0, w / 2 - x1, y1 - y0);
-        g.fill();
+        const cx = spot.x + spot.w / 2;
+        const cy = spot.y + spot.h / 2;
+        const r = Math.max(spot.w, spot.h) * 0.55;
+        const steps = 10;
+        const band = r * 0.5 / steps;
+        const ring = (radius: number, width: number, alpha: number): void => {
+            g.strokeColor = hexToColor('000000', alpha);
+            g.lineWidth = width;
+            g.circle(cx, cy, radius);
+            g.stroke();
+        };
+        for (let i = 0; i < steps; i++) ring(r + band * (i + 0.5), band, Math.round(100 * (i + 1) / (steps + 1)));
+        // 最外圈一筆蓋到畫面四角
+        const inner = r + band * steps;
+        const far = Math.hypot(w, h) + Math.hypot(cx, cy);
+        ring((inner + far) / 2, far - inner, 100);
         return root;
     }
 
