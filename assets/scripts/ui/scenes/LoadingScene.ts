@@ -20,13 +20,14 @@ import {
     JsonAsset,
     view,
 } from 'cc';
-import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+import { SceneLoadProgress, setUnknownTotalTemplate } from '../../shared/SceneLoadProgress';
 import { coverFitSize } from '../core/LoadingBackgroundFit';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
+import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
 import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { GeneralListComposite } from '../components/GeneralListComposite';
@@ -457,6 +458,8 @@ export class LoadingScene extends Component {
 
         // 載入背景圖
         this._loadBackground();
+        const unknownTotal = services().i18n?.t('loading.progress.preparing');
+        if (unknownTotal && unknownTotal !== 'loading.progress.preparing') setUnknownTotalTemplate(unknownTotal);
         void this._mountBloodlineMirrorLoading(root);
     }
 
@@ -1803,12 +1806,21 @@ export class LoadingScene extends Component {
                 services().resource.loadJson<GeneralConfig[]>('data/generals', { tags: ['BloodlineMirrorLoading'] }),
             ]);
             const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll(), all ?? []);
-            const carousel = await MirrorLoadingCarousel.create(host.binder, content, entries);
-            if (!this.isValid || !carousel.next()) { hostNode.destroy(); return; }
+            const binder = host.binder;
+            const carousel = await MirrorLoadingCarousel.create(binder, content, entries);
+            const first = carousel.next();
+            if (!this.isValid || !first) { hostNode.destroy(); return; }
             this._mirrorLoadingHost = host;
             this._refreshSceneLoadingProgress();
             hostNode.active = true;
-            host.schedule(() => { carousel.next(); this._refreshSceneLoadingProgress(); }, MIRROR_LOADING_ROTATION.intervalSec);
+            // art loads non-blocking; progress keeps updating
+            void applyMirrorLoadingBackground(binder);
+            void applyMirrorLoadingPortrait(binder, first.id, first.owned);
+            host.schedule(() => {
+                const entry = carousel.next();
+                if (entry) void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
+                this._refreshSceneLoadingProgress();
+            }, MIRROR_LOADING_ROTATION.intervalSec);
         } catch (error) {
             hostNode?.destroy();
             UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] bloodline mirror loading mount failed', error);
@@ -1819,9 +1831,10 @@ export class LoadingScene extends Component {
         const binder = this._mirrorLoadingHost?.binder;
         binder?.setTexts({ ProgressLabel: this._loadingProgressText });
         // 載入只顯示真進度，隱藏展示佔位。
-        binder?.setActives({ PrimaryActionButton: false, PublicHero: false, SpiritHero: false,
+        // keep PublicHero (portrait) visible; hide veil and state icon
+        binder?.setActives({ PrimaryActionButton: false, SpiritHero: false,
             SigilField: false, MirrorGate: false, VesselCore: false, CrestBadge: false,
-            StoryStrip: false, StoryRail: false });
+            StoryStrip: false, StoryRail: false, UnownedVeil: false, StateBadgeIcon: false });
         const hint = this._resolveRootNode().getChildByName('LoadingHintLabel')?.getComponent(Label);
         if (hint) hint.string = this._loadingProgressText;
     }
@@ -1867,6 +1880,8 @@ export class LoadingScene extends Component {
                 this._bgSpriteFrame.decRef();
                 this._bgSpriteFrame = null;
             }
+            // release mirror loading art (sync, before loadScene)
+            releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder);
 
             // No await allowed between decRef and loadScene.
             director.loadScene(target.name, (error: Error | null) => {
