@@ -17,7 +17,7 @@ import { computeSyncTxHash } from './SyncHash';
 import { IndexedDbAdapter } from '../storage/IndexedDbAdapter';
 import { DataStorageAdapter } from '../storage/DataStorageAdapter';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
-import { NEW_SAVE_ROOTS, patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots } from './SyncDeltaDefer';
+import { NEW_SAVE_ROOTS, expandDeferredRoots, patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots } from './SyncDeltaDefer';
 
 interface SyncLocalMeta {
     currentSeq: number;
@@ -615,10 +615,11 @@ export class SyncManager {
             for (let attempt = 0; attempt < 3 && response.status === 400; attempt++) {
                 const message = await response.clone().json().then((b: { message?: unknown }) => b?.message, () => undefined);
                 const named = rejectedRootFromMessage(message, patches);
-                const roots = new Set<string>(named !== null ? [named] : NEW_SAVE_ROOTS);
+                const roots = new Set<string>(expandDeferredRoots(named !== null ? [named] : NEW_SAVE_ROOTS));
                 const split = splitByRoots(patches, roots);
                 if (split.held.length === 0) break; // 不是欄位白名單問題：照一般失敗處理
-                for (const r of roots) if (split.held.some((p) => patchRoot(p.path) === r)) this.deferredRoots.add(r);
+                const heldRoots = expandDeferredRoots(split.held.map((p) => patchRoot(p.path)).filter((r): r is string => r !== null));
+                for (const r of roots) if (heldRoots.includes(r)) this.deferredRoots.add(r);
                 UCUFLogger.warn(LogCategory.DATA, `[SyncManager] server rejected save field(s) ${Array.from(roots).join(',')}; kept locally, sending the rest`);
                 patches = split.send;
                 response = await this.postDelta(patches);

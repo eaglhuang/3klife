@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import { SyncManager } from '../assets/scripts/core/systems/SyncManager';
 import { NetworkService } from '../assets/scripts/core/systems/NetworkService';
 import { EventSystem } from '../assets/scripts/core/systems/EventSystem';
-import { patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots } from '../assets/scripts/core/systems/SyncDeltaDefer';
+import { expandDeferredRoots, patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots, NEW_SAVE_ROOTS } from '../assets/scripts/core/systems/SyncDeltaDefer';
 import { SYNC_PATCH_ROOT_KEYS } from '../server/schema/sync06-patch-whitelist';
 import type { SyncJsonPatch } from '../shared/protocols';
 import { sys } from 'cc';
@@ -111,6 +111,26 @@ export function createSyncDeltaDeferSuite(): TestSuite {
 
     suite.test('舊伺服器（訊息指出 stable）：其他欄位照常同步、stable 不遺失、升級後補送一次', async () => { await run(true); });
     suite.test('舊伺服器（訊息看不出欄位）：只把 stable 拆出去，其他欄位照常同步、升級後補送', async () => { await run(false); });
+
+    suite.test('主公互動三欄（lordDict、lordDeeds、lordSum）一組：舊伺服器點名任一欄，三欄一起延後；其餘存檔照常送出；補送時三欄一起帶', () => {
+        for (const r of ['lordDict', 'lordDeeds', 'lordSum']) assert.isTrue(NEW_SAVE_ROOTS.includes(r), `${r} 在新欄位清單`);
+        const roster = { op: 'replace', path: '/roster', value: [] } as SyncJsonPatch;
+        const dict = { op: 'replace', path: '/lordDict', value: '1|x|a' } as SyncJsonPatch;
+        const deeds = { op: 'add', path: '/lordDeeds/g1', value: '1|1|1|0|' } as SyncJsonPatch;
+        const patches = [roster, dict, deeds];
+        const named = rejectedRootFromMessage('Patch #2 is outside the save whitelist', patches);
+        assert.equals('lordDeeds', named ?? '', '400 點名明細');
+        const roots = new Set(expandDeferredRoots([named!]));
+        const split = splitByRoots(patches, roots);
+        assert.equals(1, split.send.length, '只有 roster 照常送');
+        assert.equals('/roster', split.send[0].path, '其餘存檔照常');
+        const deferred = new Set(expandDeferredRoots(split.held.map((p) => patchRoot(p.path)!)));
+        assert.equals(3, deferred.size, '三欄都延後');
+        const save = { roster: [], lordDict: '1|x|a', lordDeeds: { g1: '1|1|1|0|' }, lordSum: { g1: 's' } };
+        const next = withDeferredRoots(split.send, deferred, save).map((p) => p.path).sort().join(',');
+        assert.equals('/lordDeeds,/lordDict,/lordSum,/roster', next, '補送時三欄一起帶');
+        assert.equals(3, expandDeferredRoots(['lordDict']).length, '只點名字典也整組延後');
+    });
 
     return suite;
 }
