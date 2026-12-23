@@ -14,6 +14,7 @@
   "ui.academy.supportform.close": "返回",
   "ui.academy.supportform.error.SLOT_COUNT": "編組格數不對",
   "ui.academy.supportform.error.DUPLICATE_GENERAL": "同一位武將不能重複上陣",
+  "ui.academy.supportform.error.DUPLICATE_PERSON": "同一位武將不能重複上陣，請換掉一張",
   "ui.academy.supportform.error.TOO_FEW_OWN": "自有支援卡至少要上 {0} 位",
   "ui.academy.supportform.error.BORROWED_SLOT_OVERFLOW": "借用格最多 {0} 位",
   "ui.academy.supportform.ready": "編組完成，可以入學"

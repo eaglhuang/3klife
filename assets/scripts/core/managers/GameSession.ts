@@ -5845,7 +5845,7 @@ export class GameSession implements AcademyRecordPort {
         return { applied: value - before, value };
     }
 
-    /** 名聲入帳（出巡盲盒）：夾在 0～名聲上限，回實際入帳量。不寫檔 */
+    /** 名聲入帳（出巡盲盒、派遣獎勵）：名聲的共用寫入點，夾在 0～名聲上限，回實際入帳量。不寫檔 */
     public creditFame(amount: number): number {
         const before = this._fame;
         this._fame = Math.max(0, Math.min(BASE_RESOURCE_CAPS.fame, before + Math.trunc(amount)));
@@ -6637,9 +6637,7 @@ export class GameSession implements AcademyRecordPort {
             return dispatchGainText('food', Math.max(0, this._military.food - before));
         }
         if (reward.resource === 'fame') {
-            const before = this._fame;
-            this._fame = Math.min(BASE_RESOURCE_CAPS.fame, this._fame + amount);
-            return dispatchGainText('fame', Math.max(0, this._fame - before));
+            return dispatchGainText('fame', this.creditFame(amount));
         }
         grantGold(amount);
         return dispatchGainText('gold', amount);

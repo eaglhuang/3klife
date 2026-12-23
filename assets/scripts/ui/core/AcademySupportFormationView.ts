@@ -25,7 +25,8 @@ import type {
     AcademyBorrowRules,
     BorrowableGeneralSnapshot,
 } from '../../core/systems/nurture/AcademyBorrowedSupport';
-import { canAddToDeck } from '../../core/systems/nurture/AcademyInstructorDeck';
+import { canAddToDeck, findDeckDuplicatePersons } from '../../core/systems/nurture/AcademyInstructorDeck';
+import type { DuplicatePerson } from '../../core/gacha/InstructorFormation';
 import type { AcademyFlowTextLookup, AcademyFlowViewState } from './AcademyFlowView';
 
 /** 自有格數（與引擎 MentorDeck 一致；版面固定 5 格） */
@@ -54,6 +55,7 @@ export const ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW: Readonly<Record<string, s
     [`${K}close`]: '返回',
     [`${K}error.SLOT_COUNT`]: '編組格數不對',
     [`${K}error.DUPLICATE_GENERAL`]: '同一位武將不能重複上陣',
+    [`${K}error.DUPLICATE_PERSON`]: '同一位武將不能重複上陣，請換掉一張',
     [`${K}error.TOO_FEW_OWN`]: '自有支援卡至少要上 {0} 位',
     [`${K}error.BORROWED_SLOT_OVERFLOW`]: '借用格最多 {0} 位',
     [`${K}ready`]: '編組完成，可以入學',
@@ -109,7 +111,9 @@ export interface AcademySupportFormationModel {
     /** 右欄借用格：借來的武將名稱，沒借為 null */
     readonly borrowedName: string | null;
     readonly validation: AcademyGroupValidation;
-    /** 編組合法才可確定 */
+    /** 編組裡同一武將（personId）撞人的清單（含借用格）；空陣列＝沒撞 */
+    readonly duplicates: readonly DuplicatePerson[];
+    /** 編組合法（格數、重複武將都過）才可確定 */
     readonly canConfirm: boolean;
     readonly groupRules: AcademyBorrowGroupRules;
 }
@@ -119,6 +123,22 @@ function deckKeysOf(state: Readonly<AcademySupportFormationState>): string[] {
     const keys = state.ownSlots.filter((g): g is string => typeof g === 'string' && g.length > 0);
     if (state.borrowedGeneralId) keys.push(state.borrowedGeneralId);
     return keys;
+}
+
+/**
+ * 舊存檔或預設編組帶進來的教官，可能同一武將兩張。這裡照原樣放進格子（不過濾），讓玩家看見並自己換掉一張；
+ * 不用 applyAcademySupportOwnPick（它會擋撞人）。同一個 id 只留一格。
+ */
+export function seedAcademySupportOwn(generalIds: readonly string[]): AcademySupportFormationState {
+    const slots: (string | null)[] = Array.from({ length: ACADEMY_SUPPORT_OWN_SLOTS }, () => null);
+    const seen = new Set<string>();
+    let at = 0;
+    for (const gid of generalIds) {
+        if (seen.has(gid) || at >= slots.length) continue;
+        seen.add(gid);
+        slots[at++] = gid;
+    }
+    return { ownSlots: slots, borrowedCardKey: null, borrowedGeneralId: null };
 }
 
 /** 空白編組狀態 */
@@ -172,6 +192,7 @@ export function buildAcademySupportFormationModel(
         { ownGeneralIds: state.ownSlots, borrowedGeneralIds },
         input.groupRules,
     );
+    const duplicates = findDeckDuplicatePersons(deckKeysOf(state));
 
     return {
         ownRows,
@@ -180,7 +201,8 @@ export function buildAcademySupportFormationModel(
         slotNames,
         borrowedName,
         validation,
-        canConfirm: validation.ok,
+        duplicates,
+        canConfirm: validation.ok && duplicates.length === 0,
         groupRules: input.groupRules,
     };
 }
@@ -245,7 +267,13 @@ function textOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | n
     });
 }
 
+/** 點被擋的列時給的原因；控制器用它當暫時提示（不放入、不借） */
+export function academySupportBlockNotice(lookup: AcademyFlowTextLookup, alreadyInGroup: boolean): string {
+    return textOf(lookup, alreadyInGroup ? `${K}reason.alreadyInGroup` : `${K}reason.blocked`);
+}
+
 function errorTextOf(lookup: AcademyFlowTextLookup, model: Readonly<AcademySupportFormationModel>): string {
+    if (model.duplicates.length > 0) return textOf(lookup, `${K}error.DUPLICATE_PERSON`);
     if (model.validation.ok) return textOf(lookup, `${K}ready`);
     const first: AcademyGroupError = model.validation.errors[0];
     const args: (string | number)[] = first === 'TOO_FEW_OWN'
@@ -260,6 +288,7 @@ function errorTextOf(lookup: AcademyFlowTextLookup, model: Readonly<AcademySuppo
 export function academySupportFormationView(
     model: Readonly<AcademySupportFormationModel>,
     lookup: AcademyFlowTextLookup,
+    notice: string | null = null,
 ): AcademyFlowViewState {
     const texts: Record<string, string> = {
         supportFormationTitle: textOf(lookup, `${K}title`),
@@ -271,7 +300,7 @@ export function academySupportFormationView(
         supportSlotsHeader: textOf(lookup, `${K}slotsHeader`),
         supportOwnEmpty: textOf(lookup, `${K}ownEmpty`),
         supportBorrowEmpty: textOf(lookup, `${K}borrowEmpty`),
-        supportFormationError: errorTextOf(lookup, model),
+        supportFormationError: notice ?? errorTextOf(lookup, model),
         supportSlotBorrowName: model.borrowedName ?? textOf(lookup, `${K}slotBorrowEmpty`),
     };
     const actives: Record<string, boolean> = {
@@ -288,10 +317,12 @@ export function academySupportFormationView(
     for (let i = 0; i < ACADEMY_SUPPORT_OWN_ROWS; i++) {
         const row = model.ownRows[i];
         const present = row !== undefined;
-        texts[`supportPickOwnName${i}`] = present ? (row.blocked ? `${row.displayName}（${textOf(lookup, `${K}reason.alreadyInGroup`)}）` : row.displayName) : '';
+        texts[`supportPickOwnName${i}`] = present ? row.displayName : '';
         actives[`supportPickOwn${i}`] = present;
         actives[`supportPickOwnSelected${i}`] = present && row.selected;
-        enabled[`supportPickOwn${i}`] = present && !row.blocked;
+        actives[`supportPickOwnLock${i}`] = present && row.blocked;
+        // 被擋的列也可點：點了由控制器顯示原因，不放入
+        enabled[`supportPickOwn${i}`] = present;
     }
     for (let i = 0; i < ACADEMY_SUPPORT_BORROW_ROWS; i++) {
         const row = model.borrowRows[i];
@@ -303,7 +334,8 @@ export function academySupportFormationView(
         actives[`supportPickBorrow${i}`] = present;
         actives[`supportPickBorrowReason${i}`] = blocked;
         actives[`supportPickBorrowSelected${i}`] = present && row.selected;
-        enabled[`supportPickBorrow${i}`] = present && row.candidate.canBorrow;
+        // 被擋的列也可點：點了由控制器顯示原因，不借
+        enabled[`supportPickBorrow${i}`] = present;
     }
     for (let i = 0; i < ACADEMY_SUPPORT_OWN_SLOTS; i++) {
         const name = model.slotNames[i] ?? null;

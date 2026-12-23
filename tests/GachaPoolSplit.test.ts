@@ -13,7 +13,7 @@ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLoc
 import type { RewardAuthority } from '../assets/scripts/core/api/localserver/RewardCommands';
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { LocalGachaApi } from '../assets/scripts/core/gacha/LocalGachaApi';
-import { createGeneralGrantHandler, RewardGachaPort } from '../assets/scripts/core/gacha/RewardGachaPull';
+import { createGeneralGrantHandler, pullByQuote, RewardGachaPort } from '../assets/scripts/core/gacha/RewardGachaPull';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -125,7 +125,7 @@ export function createGachaPoolSplitSuite(): TestSuite {
     suite.test('紅顏池券＋gems 混付：券池抽券的張數、gems 池抽其餘，券真的扣掉', async () => {
         const { port, wallet } = rig();
         wallet.bag.tickets = 3;
-        const heroine = { key: 'heroine', poolId: 'support-pool', theme: 'sakura' as const, name: '紅顏', sub: '', badge: '', series: '', brief: '', currencies: ['tickets' as const, 'gems' as const], singleCost: 150, tenCost: 1500, pityLabel: 'SSR 保底進度' };
+        const heroine = { key: 'heroine', poolId: 'support-pool', theme: 'sakura' as const, name: '紅顏', sub: '', badge: '', series: '', brief: '', currencies: ['tickets' as const, 'gems' as const], singleCost: 150, tenCost: 1350, pityLabel: 'SSR 保底進度' };
         const service = {
             getOpenLimitedWindow: () => null,
             ratesOf: () => ({ SSR: 0.025, SR: 0.125, R: 0.85 }),
@@ -137,7 +137,25 @@ export function createGachaPoolSplitSuite(): TestSuite {
         assert.isTrue(res.ok, JSON.stringify(res));
         if (res.ok) assert.equals(10, res.items.length);
         assert.equals(0, wallet.bag.tickets, '3 張券都要扣掉');
-        assert.equals(5000 - 7 * 150, wallet.bag.gems, '其餘 7 抽用 gems（150／抽）');
+        assert.equals(5000 - 7 * 135, wallet.bag.gems, '其餘 7 抽用 gems（十連每抽 135）');
+    });
+
+    suite.test('只有 1 張券的十連：扣 1 張券＋1215 靈玉（少付一抽），共 10 個結果、序號不重複', async () => {
+        const { port, wallet } = rig();
+        wallet.bag.tickets = 1;
+        const out = await pullByQuote(port, { poolId: 'support-pool', count: 10 }, { currency: 'gems', cost: 1215, tickets: 1 });
+        assert.equals(0, wallet.bag.tickets);
+        assert.equals(5000 - 1215, wallet.bag.gems);
+        assert.equals('1,2,3,4,5,6,7,8,9,10', out.results.map((r) => r.drawIndex).join(','));
+    });
+
+    suite.test('混用時靈玉那份失敗（例如斷線）：券不扣', async () => {
+        const calls: string[] = [];
+        const port = { pull: async (a: { currency: string; tenPull?: boolean }) => { calls.push(`${a.currency}:${a.tenPull === true}`); throw new Error('要連線才能用 gems 抽'); } };
+        let msg = '';
+        try { await pullByQuote(port as never, { poolId: 'support-pool', count: 10 }, { currency: 'gems', cost: 945, tickets: 3 }); } catch (e) { msg = (e as Error).message; }
+        assert.equals('要連線才能用 gems 抽', msg);
+        assert.equals('gems:true', calls.join(','));
     });
 
     return suite;
