@@ -745,11 +745,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
     });
 
-    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值；五段 P1＋整體係數 1.08 後再次重新釘值）', () => {
+    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值；五段 P1（升 5／降 20）＋整體係數 1.12 後再次重新釘值）', () => {
         const golden: Record<string, { stats: Record<string, number>; turn: number; energy: number; chronicles: number }> = {
-            'world-alpha': { stats: { str: 83, lea: 106, int: 138, pol: 115, cha: 93 }, turn: 36, energy: 29, chronicles: 33 },
-            'world-beta': { stats: { str: 79, lea: 115, int: 101, pol: 85, cha: 81 }, turn: 36, energy: 62, chronicles: 29 },
-            'world-gamma': { stats: { str: 91, lea: 118, int: 107, pol: 100, cha: 85 }, turn: 36, energy: 4, chronicles: 27 },
+            'world-alpha': { stats: { str: 67, lea: 136, int: 125, pol: 92, cha: 102 }, turn: 36, energy: 67, chronicles: 36 },
+            'world-beta': { stats: { str: 80, lea: 115, int: 100, pol: 85, cha: 82 }, turn: 36, energy: 62, chronicles: 31 },
+            'world-gamma': { stats: { str: 91, lea: 104, int: 115, pol: 88, cha: 71 }, turn: 36, energy: 23, chronicles: 35 },
         };
         for (const ws of Object.keys(golden)) {
             let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });
@@ -774,7 +774,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
                 }
             }
         }
-        assert.equals(2414, sum, '課程卡預覽收益總和（五段整體係數 1.08 後重新釘值，PROG-2-12602 P1）');
+        assert.equals(2499, sum, '課程卡預覽收益總和（五段整體係數 1.12 後重新釘值，PROG-2-12602 P1）');
     });
 
     suite.test('學年挑戰開啟：只改本次訓練的課程收益，預覽與結算一致，屬性仍受上限約束', () => {

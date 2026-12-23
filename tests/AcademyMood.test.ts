@@ -42,19 +42,20 @@ export function createAcademyMoodSuite(): TestSuite {
         assert.equals(70, moodAfterTrainSuccessP1(70, 20), '擲 20 不掉');
     });
 
-    suite.test('P1：每回合 10% 升、10% 降（同一擲骰，互斥），資料驅動且有原因句', () => {
-        assert.equals(70, moodAfterTurnEventP1(45, 9), '0~9 升');
-        assert.equals(20, moodAfterTurnEventP1(45, 10), '10~19 降');
-        assert.equals(45, moodAfterTurnEventP1(45, 20), '其餘不變');
+    suite.test('P1：每回合 5% 升、20% 降（同一擲骰，互斥），資料驅動且有原因句', () => {
+        assert.equals(70, moodAfterTurnEventP1(45, 4), '0~4 升');
+        assert.equals(20, moodAfterTurnEventP1(45, 5), '5~24 降');
+        assert.equals(20, moodAfterTurnEventP1(45, 24), '5~24 降（上界）');
+        assert.equals(45, moodAfterTurnEventP1(45, 25), '其餘不變');
         assert.isTrue(pickMoodTurnEvent('up', 3) !== null && pickMoodTurnEvent('down', 3) !== null, '升降各有原因句');
         const ev = pickMoodTurnEvent('up', 0)!;
         assert.isTrue(typeof moodTurnEventZhTw(ev.lineKey) === 'string', '有繁中退回字');
     });
 
-    suite.test('五段整體訓練係數 108：倍率＝段表 x 1.08，段表 85/92/100/110/116 不變', () => {
-        assert.equals(108, ACADEMY_MOOD_STAGE_RULES.trainCoefPct);
+    suite.test('五段整體訓練係數 112：倍率＝段表 x 1.12，段表 85/92/100/110/116 不變', () => {
+        assert.equals(112, ACADEMY_MOOD_STAGE_RULES.trainCoefPct);
         assert.equals(JSON.stringify([85, 92, 100, 110, 116]), JSON.stringify(ACADEMY_MOOD_STAGE_RULES.gainPct));
-        assert.isTrue(Math.abs(moodStageGainPct(45) - 108) < 1e-9, '普通段 = 108');
+        assert.isTrue(Math.abs(moodStageGainPct(45) - 112) < 1e-9, '普通段 = 112');
     });
 
     suite.test('旗標預設開啟', () => {
