@@ -49,6 +49,8 @@ export const LIFE_WHY_FALLBACK_ZH: Readonly<Record<string, string>> = {
     'life.why.story_jealous.1': '哼，你居然把肉丸分給他！',
     'life.why.story_lost_duel.0': '這回輸得心服口服，下次我再來！',
     'life.why.story_lost_duel.1': '一招沒接住，我的臉都丟到河裡了。',
+    'life.why.story_recall.0': '上次那事，我還記在心上。',
+    'life.why.story_recall.1': '上次吵完，這口氣一直沒順過。',
     'life.why.story_rematch.0': '不服氣！咱們再比一場，這回要贏。',
     'life.why.story_rematch.1': '別走，剛才是手滑，再來一局！',
     'life.why.story_gift.0': '一點小東西，不成敬意，你收下吧。',

@@ -15,7 +15,7 @@ const CODES: string[] = [
     'relation.friend', 'relation.rival', 'relation.confidant', 'relation.spouse',
     'mood.low', 'mood.high',
     'story.drunk', 'story.drunk_trouble', 'story.stop_fight', 'story.thanks', 'story.apology',
-    'story.jealous', 'story.lost_duel', 'story.rematch', 'story.gift',
+    'story.jealous', 'story.lost_duel', 'story.rematch', 'story.gift', 'story.recall',
 ];
 const ICONS: LifeWhyIcon[] = ['food', 'sleep', 'fun', 'fame', 'drink', 'anger', 'heart', 'sword', 'gift', 'sorry', 'coin', 'chat'];
 const REQUEST_FILE = path.join(ROOT, 'i18n-requests', 'life-why-1223.json');
@@ -30,9 +30,9 @@ interface RequestRow { key: string; zhTW: string; screen: string; maxWidth: numb
 export function createLifeWhySuite(): TestSuite {
     const suite = new TestSuite('LifeWhy (生活圈原因代號 → 翻譯鍵與圖示)');
 
-    suite.test('代號清單：24 個，與測試表完全相同', () => {
+    suite.test('代號清單：25 個（含存檔接續的 story.recall），與測試表完全相同', () => {
         assert.equals(CODES.join(), LIFE_WHY_CODES.join());
-        assert.equals(24, LIFE_WHY_CODES.length);
+        assert.equals(25, LIFE_WHY_CODES.length);
     });
 
     suite.test('每個代號：key 為 life.why.<底線版>、圖示在 12 種之內', () => {
@@ -67,13 +67,13 @@ export function createLifeWhySuite(): TestSuite {
                 assert.isFalse(/[A-Za-z]/.test(zh), `${key} 不含英文字`);
             }
         }
-        assert.equals(48, Object.keys(LIFE_WHY_FALLBACK_ZH).length, '後備總數 48');
+        assert.equals(50, Object.keys(LIFE_WHY_FALLBACK_ZH).length, '後備總數 50（25 代號 × 2 句）');
     });
 
     suite.test('i18n-requests/life-why-1223.json：每個代號兩筆、欄位只有 key／zhTW／screen／maxWidth／note、鍵不重複', () => {
         const doc = JSON.parse(fs.readFileSync(REQUEST_FILE, 'utf8')) as { task: string; requests: RequestRow[] };
         assert.equals('life-why-1223', doc.task);
-        assert.equals(48, doc.requests.length);
+        assert.equals(50, doc.requests.length);
         const seen: Record<string, boolean> = {};
         for (let i = 0; i < doc.requests.length; i++) {
             const r = doc.requests[i];

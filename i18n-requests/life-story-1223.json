@@ -560,6 +560,34 @@
       "screen": "life",
       "maxWidth": 14,
       "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.grudge_after_quarrel.actor.0",
+      "zhTW": "哼，上次的賬還沒算清。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者，記仇），第一句。上次吵架後接續。"
+    },
+    {
+      "key": "life.story.grudge_after_quarrel.actor.1",
+      "zhTW": "看見你我就想起那回，懶得理你。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者，記仇），第二句。上次吵架後接續。"
+    },
+    {
+      "key": "life.story.grudge_after_quarrel.target.0",
+      "zhTW": "你還提那事？我早忘了。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象，記仇），第一句。"
+    },
+    {
+      "key": "life.story.grudge_after_quarrel.target.1",
+      "zhTW": "少在我面前晃，眼不見為淨。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象，記仇），第二句。"
     }
   ]
 }

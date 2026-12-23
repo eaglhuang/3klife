@@ -70,6 +70,9 @@
       "actor": "loser", "target": "none", "chance": 0.8, "outcomes": { "success": 1 }, "mood": { "actor": -2, "target": 0 } },
     { "id": "rematch_after_practice", "kind": "spar", "weight": "big", "scenes": ["mil_range", "mil_arena"], "reason": "story.rematch",
       "after": { "kinds": ["practice"], "outcomes": ["*"], "minSec": 300, "maxSec": 1200 },
-      "actor": "prevActor", "target": "chainRival", "chance": 0.5, "outcomes": { "success": 1, "fail": 1, "even": 1 }, "mood": { "actor": 1, "target": 1 } }
+      "actor": "prevActor", "target": "chainRival", "chance": 0.5, "outcomes": { "success": 1, "fail": 1, "even": 1 }, "mood": { "actor": 1, "target": 1 } },
+    { "id": "grudge_after_quarrel", "kind": "quarrel", "weight": "small", "scenes": ["mkt_teahouse", "mkt_street"], "reason": "story.recall",
+      "after": { "kinds": ["quarrel"], "outcomes": ["*"], "minSec": 1000000000, "maxSec": 1000000000 },
+      "actor": "prevTarget", "target": "prevActor", "chance": 0.5, "outcomes": { "fail": 1 }, "mood": { "actor": -2, "target": -2 } }
   ]
 }

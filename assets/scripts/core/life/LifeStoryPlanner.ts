@@ -108,7 +108,7 @@ const REASONS: readonly string[] = [
     'relation.friend', 'relation.rival', 'relation.confidant', 'relation.spouse',
     'mood.low', 'mood.high',
     'story.drunk', 'story.drunk_trouble', 'story.stop_fight', 'story.thanks', 'story.apology',
-    'story.jealous', 'story.lost_duel', 'story.rematch', 'story.gift',
+    'story.jealous', 'story.lost_duel', 'story.rematch', 'story.gift', 'story.recall',
 ];
 const ACTOR_PICKS: readonly LifeStoryActorPick[] = ['pick', 'prevActor', 'prevTarget', 'third', 'loser'];
 const TARGET_PICKS: readonly LifeStoryTargetPick[] = ['none', 'pick', 'prevActor', 'prevTarget', 'third', 'chainRival'];
@@ -631,5 +631,89 @@ export function planLifeStory(
     const list = rules.rules;
     const chained = tryChain(weight, ctx, log, list, rnd);
     if (chained) return chained;
+    return tryGeneral(weight, ctx, list, rnd);
+}
+
+// ─── 接續存檔：上次吵過架（只用存檔的事件，不重放它的好感或金錢） ─────────────
+
+/** 存檔裡某一對武將最近一件事（正式 id；actorId 由存檔的 actorIsFirst 還原） */
+export interface CarriedPairMemory {
+    actorId: string;
+    targetId: string;
+    kind: LifeHappeningKind;
+    outcome: LifeHappeningOutcome;
+    season: number;
+}
+
+/** 只接最近這幾季內的事 */
+export const CARRIED_WINDOW_SEASONS = 2;
+/** 上次吵架後「和好」：沿用 life-story-rules.json 的同名規則 */
+export const CARRIED_RECONCILE_RULE_ID = 'reconcile_after_quarrel';
+/** 上次吵架後「記仇」：life-story-rules.json 的規則；after 窗口設成不可能，只由存檔接續，不會接即時的吵架。不套好感 */
+export const CARRIED_GRUDGE_RULE_ID = 'grudge_after_quarrel';
+/** 接續來的事，「為什麼」用這個代號（句子是「上次…」） */
+export const CARRIED_REASON = 'story.recall';
+
+/**
+ * 上次存檔裡吵過架的兩人，這次能接「和好」或「記仇」。
+ * 條件：最近一件是 quarrel（最近一件若已是和好就不接）、在 CARRIED_WINDOW_SEASONS 季內、雙方在場且不忙。
+ * 回傳的 plan 沒有 causeId（前因在存檔裡，不在本次事件簿），「為什麼」用 CARRIED_REASON。
+ * 純函式：不 emit、不改好感、不改金錢；好感只來自和好規則本身的新一件事。
+ */
+export function planCarriedStory(
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    mems: readonly CarriedPairMemory[],
+    rules: LifeStoryRules,
+    rnd: () => number,
+): StoryPlan | null {
+    const recon = rules.rules.find((r) => r.id === CARRIED_RECONCILE_RULE_ID);
+    const grudge = rules.rules.find((r) => r.id === CARRIED_GRUDGE_RULE_ID);
+    if (!recon || !grudge) return null;
+    for (let i = 0; i < mems.length; i++) {
+        const m = mems[i];
+        if (m.kind !== 'quarrel') continue;
+        const ago = ctx.season - m.season;
+        if (ago < 0 || ago > CARRIED_WINDOW_SEASONS) continue;
+        const a = findActor(ctx, m.actorId);
+        const b = findActor(ctx, m.targetId);
+        if (!a || !b || a.busy || b.busy) continue;
+        // 合成的前因事件：只給規則取人用，不會 emit，也不會套用它原本的好感
+        const synth = {
+            id: '', kind: m.kind, weight: 'small', actorId: m.actorId, targetId: m.targetId, outcome: m.outcome,
+            sceneId: '', season: m.season, slotSeq: 0, atSec: 0, causeId: null, reason: '', effects: {}, extra: {},
+        } as LifeHappening;
+        const order = rnd() < 0.5 ? [recon, grudge] : [grudge, recon];
+        for (let k = 0; k < order.length; k++) {
+            const rule = order[k];
+            const plan = chainPlan(rule, synth, ctx, log, rnd);
+            if (!plan) continue;
+            plan.input = { ...plan.input, causeId: null, reason: CARRIED_REASON };
+            if (rule.id === CARRIED_GRUDGE_RULE_ID) plan.affinityActionId = null;
+            return plan;
+        }
+    }
+    return null;
+}
+
+/**
+ * 入口（有存檔時用）：先接本次的連續劇，再接存檔的吵架，最後才是一般規則。
+ * 只有小事會接存檔；大事照舊。
+ */
+export function planLifeStoryWithCarried(
+    weight: LifeHappeningWeight,
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    rules: LifeStoryRules,
+    rnd: () => number,
+    mems: readonly CarriedPairMemory[],
+): StoryPlan | null {
+    const list = rules.rules;
+    const chained = tryChain(weight, ctx, log, list, rnd);
+    if (chained) return chained;
+    if (weight === 'small') {
+        const carried = planCarriedStory(ctx, log, mems, rules, rnd);
+        if (carried) return carried;
+    }
     return tryGeneral(weight, ctx, list, rnd);
 }

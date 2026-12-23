@@ -205,7 +205,7 @@ export function createLifeStoryPlannerSuite(): TestSuite {
     suite.test('正式資料：可以正常讀入，三條連續劇與日常都在', () => {
         const rules = loadRules().rules;
         const ids: string[] = rules.map((r) => r.id);
-        assert.equals(25, rules.length);
+        assert.equals(26, rules.length, '25 條原規則＋存檔接續的記仇（grudge_after_quarrel）');
         const need = ['drunk_after_drink', 'brawl_after_drunk', 'break_up_after_brawl', 'reconcile_after_break',
             'jealous_after_gift', 'quarrel_after_jealous', 'reconcile_after_quarrel',
             'spar_after_banter', 'practice_after_spar', 'rematch_after_practice'];

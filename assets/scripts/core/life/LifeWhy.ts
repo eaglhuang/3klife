@@ -41,6 +41,7 @@ const ICON_OF: Readonly<Record<string, LifeWhyIcon>> = {
     'story.lost_duel': 'sword',
     'story.rematch': 'sword',
     'story.gift': 'gift',
+    'story.recall': 'chat',
 };
 
 /** 全部原因代號（順序固定，供測試與工具列舉） */

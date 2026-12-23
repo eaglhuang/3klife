@@ -336,6 +336,20 @@
       "screen": "life",
       "maxWidth": 17,
       "note": "「為什麼」原因句，第一人稱，第二句。"
+    },
+    {
+      "key": "life.why.story_recall.0",
+      "zhTW": "上次那事，我還記在心上。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "「為什麼」原因句（上次吵架接續），第一人稱，第一句。"
+    },
+    {
+      "key": "life.why.story_recall.1",
+      "zhTW": "上次吵完，這口氣一直沒順過。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "「為什麼」原因句（上次吵架接續），第一人稱，第二句。"
     }
   ]
 }

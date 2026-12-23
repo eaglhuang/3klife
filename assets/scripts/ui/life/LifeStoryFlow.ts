@@ -9,7 +9,8 @@
  */
 import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../core/life/LifeHappening';
 import type { LifeWhyIcon } from '../../core/life/LifeWhy';
-import type { StoryActor, StoryContext, StoryPlan } from '../../core/life/LifeStoryPlanner';
+import type { CarriedPairMemory, StoryActor, StoryContext, StoryPlan } from '../../core/life/LifeStoryPlanner';
+import type { LifeStoryPairEvent } from '../../core/life/LifeStorySave';
 import type { CityEmote } from './LifeCityQHeadModel';
 
 export type StoryPersonality = StoryActor['personality'];
@@ -237,4 +238,45 @@ export function commitStory(plan: StoryPlan, deps: StoryCommitDeps): StoryCommit
 /** 2 句輪替的尾碼（用事件 id 數字或計數） */
 export function whyVariant(seed: number): 0 | 1 {
     return Math.abs(Math.floor(Number.isFinite(seed) ? seed : 0)) % 2 === 0 ? 0 : 1;
+}
+
+// ─── 存檔接續：life id ↔ 正式 id 對照（寫入與讀取都走同一份） ─────────────────
+
+const hasOwnKey = (obj: object, key: string): boolean => Object.prototype.hasOwnProperty.call(obj, key);
+
+/** 生活層 id → 正式 id；對照沒有的就原樣回傳（已經是正式 id） */
+export function storyRealId(lifeToReal: Readonly<Record<string, string>>, id: string): string {
+    return hasOwnKey(lifeToReal, id) ? lifeToReal[id] : id;
+}
+
+/**
+ * 從存檔讀出「每一對武將最近一件事」，組成規則引擎要的 CarriedPairMemory。
+ * readPair(a, b) 回傳新的在前（即 lastPairEvents）；realIds 為正式 id，去重後兩兩配對。
+ */
+export function carriedMemoriesOf(
+    readPair: (a: string, b: string) => readonly LifeStoryPairEvent[],
+    realIds: readonly string[],
+): CarriedPairMemory[] {
+    const ids: string[] = [];
+    for (let i = 0; i < realIds.length; i++) {
+        const id = realIds[i];
+        if (typeof id === 'string' && id.length > 0 && ids.indexOf(id) < 0) ids.push(id);
+    }
+    const out: CarriedPairMemory[] = [];
+    for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+            const lo = ids[i] < ids[j] ? ids[i] : ids[j];
+            const hi = ids[i] < ids[j] ? ids[j] : ids[i];
+            const last = readPair(lo, hi)[0];
+            if (!last) continue;
+            out.push({
+                actorId: last.actorIsFirst ? lo : hi,
+                targetId: last.actorIsFirst ? hi : lo,
+                kind: last.kind,
+                outcome: last.outcome,
+                season: last.season,
+            });
+        }
+    }
+    return out;
 }

@@ -10,12 +10,14 @@ import { Graphics, Label, Node, UITransform } from 'cc';
 import { LifeHappeningLog } from '../../../core/life/LifeHappening';
 import type { LifeHappening, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
-import { normalizeLifeStoryRules, planLifeStory } from '../../../core/life/LifeStoryPlanner';
+import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core/life/LifeStoryPlanner';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
+import { emptyLifeStory, lastPairEvents } from '../../../core/life/LifeStorySave';
+import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/LifeStorySave';
 import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import {
-    buildStoryActors, buildStoryContext, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, whyVariant,
+    buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, whyVariant,
 } from '../LifeStoryFlow';
 import type { StoryCue } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
@@ -69,6 +71,10 @@ export interface LifeStoryHostOpts {
     bodyH(lifeId: string): number;
     headH(): number;
     rnd?: () => number;
+    /** 選填：讀存檔的事件紀錄（session.lifeStory 複本）；進場與每個時段開始時讀一次，不每幀呼叫 */
+    readStory?(): LifeStoryState;
+    /** 選填：每件事結算後呼叫一次（接 session.recordLifeStory）；收到的 id 已換成正式 id */
+    recordStory?(h: LifeHappening): void;
 }
 
 export interface StoryDebugView {
@@ -90,6 +96,9 @@ export class LifeStoryHost {
     private realToLife: Record<string, string> = {};
     private whyCount = 0;
     private disposed = false;
+    /** 存檔事件紀錄的快照（複本）；換時段時才重讀，record 之後標記為過期 */
+    private saved: LifeStoryState = emptyLifeStory();
+    private savedSlot = -1;
 
     public constructor(private readonly o: LifeStoryHostOpts) {
         this.rnd = o.rnd ?? Math.random;
@@ -151,7 +160,7 @@ export class LifeStoryHost {
             pairBlocked: (a, b, t) => this.director.pairBlocked(a, b, t),
             actorBlocked: (id, t) => this.director.actorBlocked(id, t),
         });
-        const plan = planLifeStory(weight, ctx, this.log, this.rules, this.rnd);
+        const plan = planLifeStoryWithCarried(weight, ctx, this.log, this.rules, this.rnd, this.carriedFor(sources.map((s) => s.realId)));
         const actorLife = plan ? this.realToLife[plan.input.actorId] : undefined;
         const targetLife = plan && plan.input.targetId !== null ? this.realToLife[plan.input.targetId] : null;
         if (!plan || !actorLife || targetLife === undefined) {
@@ -211,6 +220,53 @@ export class LifeStoryHost {
         });
         this.perfReported = true;
         this.director.done(perf.weight, res.event ?? { actorId: plan.input.actorId, targetId: plan.input.targetId }, this.clock.atSec);
+        // 結算後只記一次；好感、心情已在 commitStory 套完，record 本身不再動它們
+        if (res.event) this.record(res.event);
+    }
+
+    // ───────────────────────────── 存檔接續 ─────────────────────────────
+
+    /** 生活層 id → 正式 id 對照（與畫面 actors() 同步；寫入與讀取都用這一份） */
+    private idMap(): Record<string, string> {
+        const m: Record<string, string> = {};
+        const list = this.o.actors();
+        for (let i = 0; i < list.length; i++) {
+            if (!Object.prototype.hasOwnProperty.call(m, list[i].lifeId)) m[list[i].lifeId] = list[i].realId;
+        }
+        return m;
+    }
+
+    /** 每個時段開始時讀一次存檔快照；同一時段內不重讀 */
+    private ensureSaved(): void {
+        const slot = this.o.slotSeq();
+        if (this.savedSlot === slot) return;
+        this.saved = this.o.readStory ? this.o.readStory() : emptyLifeStory();
+        this.savedSlot = slot;
+    }
+
+    /** 記一件已結算的事（接 session.recordLifeStory；沒接就不做）。id 先換成正式 id；之後快照標為過期 */
+    public record(h: LifeHappening): void {
+        if (this.disposed || !this.o.recordStory) return;
+        const map = this.idMap();
+        this.o.recordStory({
+            ...h,
+            actorId: storyRealId(map, h.actorId),
+            targetId: h.targetId === null ? null : storyRealId(map, h.targetId),
+        });
+        this.savedSlot = -1;
+    }
+
+    /** 兩人在存檔裡最近的事（新的在前，最多 3 件）；輸入可以是生活層或正式 id */
+    public savedPair(a: string, b: string): LifeStoryPairEvent[] {
+        this.ensureSaved();
+        const map = this.idMap();
+        return lastPairEvents(this.saved, storyRealId(map, a), storyRealId(map, b));
+    }
+
+    /** 規則引擎用：目前在場的人兩兩之間，存檔裡各對最近一件事 */
+    private carriedFor(realIds: readonly string[]): ReturnType<typeof carriedMemoriesOf> {
+        this.ensureSaved();
+        return carriedMemoriesOf((a, b) => lastPairEvents(this.saved, a, b), realIds);
     }
 
     /** 取消：不 emit、不扣好感；圖示與泡泡清掉；通知排程器沒演成 */

@@ -66,7 +66,7 @@ export function createLifeStoryLinesSuite(): TestSuite {
         const extra = have.filter((k) => want.indexOf(k) < 0);
         assert.equals('', missing.join(), `缺台詞`);
         assert.equals('', extra.join(), `多餘台詞`);
-        assert.equals(80, want.length, '25 條規則：行動者 50 + 有對象 15 條的對象 30');
+        assert.equals(84, want.length, '26 條規則（含存檔接續的記仇）：行動者 52 + 有對象 16 條的對象 32');
     });
 
     suite.test('字數：每句 8～20 個中文字，不含拉丁字母', () => {

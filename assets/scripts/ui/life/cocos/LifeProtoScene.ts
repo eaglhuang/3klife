@@ -1227,6 +1227,8 @@ export class LifeProtoScene extends Component {
             slotSeq: () => this.slotSeq,
             affinityOf: (a, b) => services().session.pairAffinity(a, b),
             applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
+            readStory: () => services().session.lifeStory,
+            recordStory: (h) => services().session.recordLifeStory(h),
             addMood: (lifeId, delta) => {
                 const st = this.states.find((s) => s.generalId === lifeId);
                 if (st) st.mood = clampMood((st.mood ?? 0) + delta);

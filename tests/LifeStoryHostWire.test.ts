@@ -90,5 +90,40 @@ export function createLifeStoryHostWireSuite(): TestSuite {
         assert.isFalse(/[\u4e00-\u9fff]/.test(read(FLOW).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')), 'Flow 不放中文字串');
     });
 
+    // ─── 存檔接續接線 ───
+
+    suite.test('record 只在結算（commit）時呼叫一次；接 recordStory 選填接口，沒接就不做', () => {
+        const h = read(HOST);
+        const commit = body(h, 'private commit(', '/** 取消');
+        assert.equals(1, commit.split('this.record(res.event)').length - 1, 'commit 內只呼叫一次 record');
+        const rec = body(h, 'public record(', 'public savedPair(');
+        assert.contains(rec, 'if (this.disposed || !this.o.recordStory) return;');
+        assert.contains(rec, 'storyRealId(map, h.actorId)');
+        assert.contains(rec, 'this.savedSlot = -1;');
+        assert.contains(h, 'recordStory?(h: LifeHappening): void;');
+    });
+
+    suite.test('savedPair 經同一份生活 id ↔ 正式 id 對照讀；存讀入口是 readStory 選填接口', () => {
+        const h = read(HOST);
+        const sp = body(h, 'public savedPair(', '/** 規則引擎用');
+        assert.contains(sp, 'storyRealId(map, a), storyRealId(map, b)');
+        assert.contains(h, 'readStory?(): LifeStoryState;');
+        assert.contains(h, 'carriedFor(sources.map((s) => s.realId))');
+    });
+
+    suite.test('存檔快照每個時段只讀一次（不每幀、不每件事都讀 session.lifeStory）', () => {
+        const h = read(HOST);
+        assert.notContains(body(h, 'public tickStory(', 'public onSlotChanged('), 'readStory');
+        assert.notContains(body(h, 'public tickStory(', 'public onSlotChanged('), 'ensureSaved');
+        const ens = body(h, 'private ensureSaved(', '/** 記一件');
+        assert.contains(ens, 'if (this.savedSlot === slot) return;');
+    });
+
+    suite.test('旗標與舊存檔：Host 不讀同步旗標；沒有欄位時 readStory 給空、規則照常', () => {
+        const h = read(HOST);
+        assert.notContains(h, 'isLifeStorySyncEnabled');
+        assert.contains(h, 'emptyLifeStory()');
+    });
+
     return suite;
 }
