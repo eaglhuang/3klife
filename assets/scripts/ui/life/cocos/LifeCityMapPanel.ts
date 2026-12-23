@@ -212,6 +212,7 @@ export class LifeCityMapPanel extends Component {
         this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`, true);
 
         const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
+        const plates: Node[] = [];
         for (const z of cfg.areas) {
             const count = spotsInZone(this.city, z.id).length;
             const cx = x0 + (z.x + z.w / 2) * size.w;
@@ -226,16 +227,22 @@ export class LifeCityMapPanel extends Component {
             };
             this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
             const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
-            this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open);
+            plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open));
             if (z.id === 'mkt') {
-                this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
+                plates.push(this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open));
             }
         }
 
-        LifeCityQHeadLayer.mount(this.content, { x: x0, y: y0, w: size.w, h: size.h },
+        const heads = LifeCityQHeadLayer.mount(this.content, { x: x0, y: y0, w: size.w, h: size.h },
             (portrait ? qheadRoadsJson.portrait : qheadRoadsJson.landscape) as unknown as CityRoads, (k, zh) => this.tr(k, zh));
+        // 名牌蓋在小人上面，不然人群會擋住市集，點不進去
+        for (const n of plates) {
+            const { x, y } = n.position;
+            n.setParent(heads.signs);
+            n.setPosition(x - x0, y - y0, 0);
+        }
 
-        this.topBar(barH, `‹ ${this.tr('life.street_entry.back', '回大街')}`, () => this.onClose(),
+        this.topBar(barH, `‹ ${this.tr('life.practice.backToStreet', '回大街')}`, () => this.onClose(),
             `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'));
     }
 
