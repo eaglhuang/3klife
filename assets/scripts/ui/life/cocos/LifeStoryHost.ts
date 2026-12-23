@@ -515,8 +515,8 @@ export class LifeStoryHost {
         if (root) {
             const other = life.target ? this.rootOf(life.target) : null;
             const pos = layoutAffinityFloat(
-                { x: root.position.x, y: root.position.y, bodyH: this.o.bodyH(life.actor) },
-                other && life.target ? { x: other.position.x, y: other.position.y, bodyH: this.o.bodyH(life.target) } : null,
+                { x: root.position?.x ?? 0, y: root.position?.y ?? 0, bodyH: this.o.bodyH(life.actor) },
+                other && life.target ? { x: other.position?.x ?? 0, y: other.position?.y ?? 0, bodyH: this.o.bodyH(life.target) } : null,
                 font * 1.4,
             );
             const node = newUiNode(FLOAT_NODE, root);
@@ -756,7 +756,7 @@ export class LifeStoryHost {
         const other = life ? (life.actor === lifeId ? life.target : life.actor) : null;
         const prev = other ? this.rootOf(other)?.getChildByName(BUBBLE_NODE) : null;
         if (prev && prev.isValid && prev.parent) {
-            prev.setPosition(prev.position.x, liftedBubbleY(prev.parent.position.y, prev.position.y, root.position.y, boxY, boxH, 6), 0);
+            prev.setPosition(prev.position?.x ?? 0, liftedBubbleY(prev.parent.position?.y ?? 0, prev.position?.y ?? 0, root.position?.y ?? 0, boxY, boxH, 6), 0);
         }
         const box = newUiNode(BUBBLE_NODE, root);
         box.setPosition(-w / 2, boxY, 0);
