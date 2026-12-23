@@ -1,0 +1,114 @@
+/**
+ * AcademyLessonScene.test.ts — 上課演出的純邏輯：能力拆解、噴數字規劃、時間軸、時鐘。
+ */
+import { TestSuite, assert } from './TestRunner';
+import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
+import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonPhaseAt } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
+import { LESSON_SCENE_MS } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
+
+let seed = 12345;
+const rnd = (): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+const sumOf = (s: { base: number; mentors: { amount: number }[] }): number => s.base + s.mentors.reduce((a, m) => a + m.amount, 0);
+
+export function createAcademyLessonSceneSuite(): TestSuite {
+    const suite = new TestSuite('AcademyLessonScene');
+
+    suite.test('拆解：加總恆等於 total（隨機 3000 組）', () => {
+        for (let n = 0; n < 3000; n++) {
+            const total = Math.floor(rnd() * 80);
+            const base = Math.floor(rnd() * 60);
+            const cnt = Math.floor(rnd() * 4);
+            const ms = Array.from({ length: cnt }, (_, i) => ({ id: 'm' + i, name: 'n' + i, burst: rnd() < 0.5, bonusPct: rnd() < 0.2 ? 0 : Math.round(rnd() * 30) }));
+            const s = splitLessonGain('str', total, base, ms);
+            assert.equals(total, sumOf(s), `n=${n}`);
+            assert.isTrue(s.base >= 0 && s.mentors.every((m) => Number.isInteger(m.amount) && m.amount >= 0));
+            const s2 = splitLessonGain('str', total, base, ms);
+            assert.equals(JSON.stringify(s), JSON.stringify(s2));
+        }
+    });
+
+    suite.test('拆解：邊界（0、無陪練、全 0、碰上限）', () => {
+        assert.equals(0, sumOf(splitLessonGain('int', 0, 5, [{ id: 'a', name: 'a', burst: true, bonusPct: 10 }])));
+        const none = splitLessonGain('int', 9, 4, []);
+        assert.equals(9, none.base);
+        const zero = splitLessonGain('int', 9, 4, [{ id: 'a', name: 'a', burst: false, bonusPct: 0 }]);
+        assert.equals(9, zero.base);
+        assert.equals(0, zero.mentors[0].amount);
+        const capped = splitLessonGain('int', 3, 10, [{ id: 'a', name: 'a', burst: false, bonusPct: 10 }]);
+        assert.equals(3, capped.base);
+        assert.equals(0, capped.mentors[0].amount);
+        const even = splitLessonGain('int', 5, 0, [{ id: 'b', name: 'b', burst: false, bonusPct: 10 }, { id: 'a', name: 'a', burst: false, bonusPct: 10 }]);
+        assert.equals(5, sumOf(even));
+        assert.equals(3, even.mentors[1].amount, '同值時 id 小者先得餘數');
+    });
+
+    suite.test('噴數字：來源加總、總和、節點上限', () => {
+        for (let n = 0; n < 500; n++) {
+            const total = Math.floor(rnd() * 500);
+            const ms = Array.from({ length: 3 }, (_, i) => ({ id: 'm' + i, name: 'n', burst: rnd() < 0.7, bonusPct: 1 + Math.round(rnd() * 30) }));
+            const s = splitLessonGain('cha', total, Math.floor(rnd() * 100), ms);
+            const chunks = planNumberChunks(s);
+            assert.isTrue(chunks.length <= LESSON_MAX_NUMBER_NODES);
+            assert.equals(total, chunks.reduce((a, c) => a + c.value, 0));
+            for (const m of s.mentors) assert.equals(m.amount, chunks.filter((c) => c.source === m.id).reduce((a, c) => a + c.value, 0));
+            assert.equals(s.base, chunks.filter((c) => c.source === LESSON_BASE_SOURCE).reduce((a, c) => a + c.value, 0));
+        }
+        const tight = planNumberChunks(splitLessonGain('str', 100, 10, [{ id: 'a', name: 'a', burst: true, bonusPct: 5 }]), 4);
+        assert.isTrue(tight.length <= 4);
+        assert.equals(100, tight.reduce((a, c) => a + c.value, 0));
+        const noBurst = planNumberChunks(splitLessonGain('str', 10, 4, [{ id: 'a', name: 'a', burst: false, bonusPct: 5 }]));
+        assert.equals(1, noBurst.filter((c) => c.source === 'a').length);
+    });
+
+    suite.test('時間軸：階段邊界與倍速', () => {
+        assert.equals('burst', lessonPhaseAt(0, true).phase);
+        assert.equals('burst', lessonPhaseAt(399, true).phase);
+        assert.equals('enter', lessonPhaseAt(400, true).phase);
+        assert.equals('act', lessonPhaseAt(900, true).phase);
+        assert.equals('settle', lessonPhaseAt(2400, true).phase);
+        assert.equals('done', lessonPhaseAt(2800, true).phase);
+        assert.isTrue(lessonPhaseAt(100, true).burstT >= 0);
+        assert.equals(-1, lessonPhaseAt(100, false).burstT);
+        assert.equals(-1, lessonPhaseAt(500, true).burstT);
+        assert.equals(0, lessonPhaseAt(900, true).actIndex);
+        assert.equals(2, lessonPhaseAt(2399, true).actIndex);
+        assert.equals(-1, lessonPhaseAt(500, true).actIndex);
+        const c = new LessonClock(() => {});
+        c.setSpeed(2);
+        c.advance(1000);
+        assert.equals(2000, c.sceneMs);
+    });
+
+    suite.test('時間軸：數字 2400 前全部飛完且加總吻合', () => {
+        const vals = [3, 4, 5, 6, 7];
+        assert.equals('wait', lessonChunkAt(899, 0, 5).phase);
+        assert.equals(0, lessonArrivedSum(1000, vals));
+        assert.equals(25, lessonArrivedSum(2400, vals));
+        for (let i = 0; i < vals.length; i++) assert.equals('gone', lessonChunkAt(2400, i, vals.length).phase);
+    });
+
+    suite.test('時鐘：onDone 只一次、跳過、dispose 後不回呼', () => {
+        let n = 0;
+        const a = new LessonClock(() => { n++; });
+        a.advance(3000);
+        a.advance(3000);
+        a.skip();
+        assert.equals(1, n);
+        let m = 0;
+        const b = new LessonClock(() => { m++; });
+        b.skip();
+        b.skip();
+        b.advance(5000);
+        assert.equals(1, m);
+        assert.equals(LESSON_SCENE_MS, b.sceneMs);
+        let k = 0;
+        const c = new LessonClock(() => { k++; });
+        c.advance(100);
+        c.dispose();
+        c.advance(5000);
+        c.skip();
+        assert.equals(0, k);
+    });
+
+    return suite;
+}
