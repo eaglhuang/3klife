@@ -8,11 +8,14 @@
  * Unity 對照：RectTransform 排版加上 RecyclingListView 的可見範圍計算。
  */
 import type { GeneralRingTier } from './GeneralRingAvatarModel';
+import type { GeneralDetailRarityTier } from '../../core/models/GeneralUnit';
 
 export interface GeneralPickerRow {
     id: string;
     name: string;
     tier: GeneralRingTier;
+    /** 武將稀有度，只給頭像框（AvatarFrame）決定框色；沒給時框為銅色 */
+    rarityTier?: GeneralDetailRarityTier;
     gain: number;
     /** 圈上改寫別的字，例如「+34%」；空字串表示不寫數字 */
     gainText?: string;
