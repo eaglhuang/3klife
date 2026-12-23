@@ -8,11 +8,12 @@
  *
  * Unity 對照：一個全螢幕 Panel 的 View 腳本。
  */
-import { BlockInputEvents, Graphics, Label, Mask, Node, resources, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+import { BlockInputEvents, Game, game, Graphics, Label, Mask, Node, resources, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/LifeSkillArtPaths';
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
+import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { C, hex, MissionSceneArt, MissionScreenBase } from '../mission/MissionScreenBase';
@@ -45,6 +46,8 @@ export interface GeneralDetailHandlers {
     onAwaken(generalId: string): void | Promise<unknown>;
     /** 關係頁入口鈕：開「武將詳情・關係」獨立頁 */
     onOpenRelations?(): void;
+    /** 停留結算（只算前景，3 秒以上才有）；呼叫端把它記成主公互動 visit */
+    onDwell?(generalId: string, sec: number): void;
 }
 
 type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string };
@@ -118,6 +121,16 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
     private _busy = false;
+    /** 停留計時：開啟、換人、關閉、切前後景時接線 */
+    private readonly _dwell = new LordDwellTimer({
+        now: () => Date.now(),
+        commit: (id, sec) => this._handlers?.onDwell?.(id, sec),
+    });
+    /** 遊戲前景與本畫面是否露出（外層 onMore 藏起時為 false）；兩者都成立才計時 */
+    private _gameFg = true;
+    private _panelShown = true;
+    private readonly _onHide = (): void => { this._gameFg = false; this._applyDwell(); };
+    private readonly _onShow = (): void => { this._gameFg = true; this._applyDwell(); };
 
     constructor(parent: Node) {
         super(parent, 'GeneralDetailScreen');
@@ -147,6 +160,31 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._embedScroll.active = false;
     }
 
+    private _applyDwell(): void {
+        this._dwell.setForeground(this._gameFg && this._panelShown);
+    }
+
+    /** 外層把本畫面藏起來（例如 onMore）時呼叫 false 暫停停留；露出時呼叫 true 續算。看不到就不算。 */
+    public setDwellVisible(on: boolean): void {
+        this._panelShown = on;
+        this._applyDwell();
+    }
+
+    private _startDwell(): void {
+        const id = this._context?.()?.general.id;
+        if (id) this._dwell.start(id);
+    }
+
+    private _watchFocus(on: boolean): void {
+        if (on) {
+            game.on(Game.EVENT_HIDE, this._onHide);
+            game.on(Game.EVENT_SHOW, this._onShow);
+        } else {
+            game.off(Game.EVENT_HIDE, this._onHide);
+            game.off(Game.EVENT_SHOW, this._onShow);
+        }
+    }
+
     /** 現在停在哪一頁（裝備頁的呼叫端要先看這個，免得接到已經離開的頁） */
     public get page(): GeneralDetailPage {
         return this._page;
@@ -161,6 +199,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._go(page);
         if (!this.node.active) return false;
         this._fadeIn();
+        this._watchFocus(true);
+        this._startDwell();
         return true;
     }
 
@@ -173,11 +213,14 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             return false;
         }
         this._render(context);
+        this._dwell.start(context.general.id);
         return true;
     }
 
     public close(): void {
         if (!this.node.active) return;
+        this._dwell.stop();
+        this._watchFocus(false);
         this.detachEmbed();
         this._popup = null;
         for (const face of this._faces.concat(this._popFaces)) face.clear();

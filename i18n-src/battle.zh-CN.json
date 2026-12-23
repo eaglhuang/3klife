@@ -6,5 +6,8 @@
   "battle.ally.arrived_lanes": "盟军{0}书援跟从第 {1} 虫赶书战场。",
   "battle.tutorial.auto_advance": "部署完会自动结束回合，敌军行动后轮到你再部署。",
   "battle.rotate.back": "先不打",
-  "battle.rotate.siege_cost": "攻城已扣主将寿命，先不打也不会退回"
+  "battle.rotate.siege_cost": "攻城已扣主将寿命，先不打也不会退回",
+  "battle.tactic.defense_siege": "守城战",
+  "battle.strategist.unassigned": "未派军师",
+  "battle.tally.short_count": "缺 {0}"
 }

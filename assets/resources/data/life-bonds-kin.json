@@ -1,0 +1,263 @@
+{
+  "_note": "生活圈結親近親對照表（PROG-2-12663）。內建武將沒有 fatherId／motherId，所以另列史書明確記載、且雙方都在名冊（generals.json）內的一等與二等親；每筆附出處，不確定的不列。由 parentChild 與 extra 推得：親子、同父或同母兄弟姊妹、祖孫、叔姑甥姪（父母的兄弟姊妹）。配偶、岳家、同族遠親不算近親。",
+  "parentChild": [
+    {
+      "parent": "sun-jian",
+      "child": "sun-ce",
+      "source": "《吳書·孫破虜討逆傳》"
+    },
+    {
+      "parent": "sun-jian",
+      "child": "sun-quan",
+      "source": "《吳書·吳主傳》"
+    },
+    {
+      "parent": "sun-jian",
+      "child": "sun-yi",
+      "source": "《吳書·宗室傳》孫翊傳（孫堅少子）"
+    },
+    {
+      "parent": "sun-jian",
+      "child": "sun-shang-xiang",
+      "source": "《吳書·妃嬪傳》吳夫人生四男一女，女即孫夫人（通說，女兒身分為推定）"
+    },
+    {
+      "parent": "wu-guo-tai",
+      "child": "sun-ce",
+      "source": "《吳書·妃嬪傳》吳夫人傳（史書稱吳夫人，名冊以吳國太收）"
+    },
+    {
+      "parent": "wu-guo-tai",
+      "child": "sun-quan",
+      "source": "《吳書·妃嬪傳》吳夫人傳"
+    },
+    {
+      "parent": "wu-guo-tai",
+      "child": "sun-yi",
+      "source": "《吳書·妃嬪傳》吳夫人傳"
+    },
+    {
+      "parent": "wu-guo-tai",
+      "child": "sun-shang-xiang",
+      "source": "《吳書·妃嬪傳》吳夫人傳（女兒身分為推定）"
+    },
+    {
+      "parent": "sun-quan",
+      "child": "sun-lu-ban",
+      "source": "《吳書·三嗣主傳》孫亮全夫人傳：全公主（魯班）為孫權女"
+    },
+    {
+      "parent": "sun-quan",
+      "child": "sun-lu-yu",
+      "source": "《吳書·朱據傳》：朱公主（魯育）為孫權女"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-ang",
+      "source": "《魏書·武文世王公傳》"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-pi",
+      "source": "《魏書·文帝紀》"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-zhang",
+      "source": "《魏書·任城威王彰傳》"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-zhi",
+      "source": "《魏書·陳思王植傳》"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-jie",
+      "source": "《後漢書·皇后紀》獻穆曹皇后：操女節"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-xian",
+      "source": "《後漢書·皇后紀》：操女憲"
+    },
+    {
+      "parent": "cao-cao",
+      "child": "cao-hua",
+      "source": "《後漢書·皇后紀》：操女華"
+    },
+    {
+      "parent": "bian-fu-ren",
+      "child": "cao-pi",
+      "source": "《魏書·后妃傳》武宣卞皇后生文帝、任城王彰、陳思王植、蕭懷王熊"
+    },
+    {
+      "parent": "bian-fu-ren",
+      "child": "cao-zhang",
+      "source": "《魏書·后妃傳》武宣卞皇后"
+    },
+    {
+      "parent": "bian-fu-ren",
+      "child": "cao-zhi",
+      "source": "《魏書·后妃傳》武宣卞皇后"
+    },
+    {
+      "parent": "liu-bei",
+      "child": "liu-feng",
+      "source": "《蜀書·劉封傳》：先主養子（非血親，仍視為近親）"
+    },
+    {
+      "parent": "zhang-fei",
+      "child": "zhang-bao",
+      "source": "《蜀書·張飛傳》"
+    },
+    {
+      "parent": "zhang-fei",
+      "child": "jing-ai-zhang",
+      "source": "《蜀書·后妃傳》敬哀皇后為張飛女"
+    },
+    {
+      "parent": "guan-yu",
+      "child": "guan-xing",
+      "source": "《蜀書·關羽傳》"
+    },
+    {
+      "parent": "ma-teng",
+      "child": "ma-chao",
+      "source": "《蜀書·馬超傳》"
+    },
+    {
+      "parent": "sima-yi",
+      "child": "sima-shi",
+      "source": "《晉書·景帝紀》"
+    },
+    {
+      "parent": "sima-yi",
+      "child": "sima-zhao",
+      "source": "《晉書·文帝紀》"
+    },
+    {
+      "parent": "zhang-chun-hua",
+      "child": "sima-shi",
+      "source": "《晉書·后妃傳》宣穆張皇后生景帝、文帝"
+    },
+    {
+      "parent": "zhang-chun-hua",
+      "child": "sima-zhao",
+      "source": "《晉書·后妃傳》宣穆張皇后"
+    },
+    {
+      "parent": "liu-yan",
+      "child": "liu-zhang",
+      "source": "《蜀書·劉二牧傳》"
+    },
+    {
+      "parent": "yuan-shao",
+      "child": "yuan-tan",
+      "source": "《魏書·袁紹傳》"
+    },
+    {
+      "parent": "yuan-shao",
+      "child": "yuan-xi",
+      "source": "《魏書·袁紹傳》"
+    },
+    {
+      "parent": "yuan-shao",
+      "child": "yuan-shang",
+      "source": "《魏書·袁紹傳》"
+    },
+    {
+      "parent": "zhuge-jin",
+      "child": "zhuge-ke",
+      "source": "《吳書·諸葛恪傳》"
+    },
+    {
+      "parent": "lu-xun",
+      "child": "lu-kang",
+      "source": "《吳書·陸抗傳》"
+    },
+    {
+      "parent": "zhu-ran",
+      "child": "zhu-ji",
+      "source": "《吳書·朱然傳》：子績"
+    },
+    {
+      "parent": "zhu-huan",
+      "child": "zhu-yi",
+      "source": "《吳書·朱桓傳》：子異"
+    },
+    {
+      "parent": "zhang-chang-pu",
+      "child": "zhong-hui",
+      "source": "《魏書·鍾會傳》注引會母傳"
+    }
+  ],
+  "extra": [
+    {
+      "kind": "sibling",
+      "a": "sun-quan",
+      "b": "sun-shang-xiang",
+      "source": "《蜀書·法正傳》：孫夫人為權妹"
+    },
+    {
+      "kind": "sibling",
+      "a": "zhuge-liang",
+      "b": "zhuge-jin",
+      "source": "《吳書·諸葛瑾傳》、《蜀書·諸葛亮傳》：瑾為亮兄"
+    },
+    {
+      "kind": "sibling",
+      "a": "da-qiao",
+      "b": "xiao-qiao",
+      "source": "《吳書·周瑜傳》：橋公二女"
+    },
+    {
+      "kind": "sibling",
+      "a": "mi-zhu",
+      "b": "mi-shi",
+      "source": "《蜀書·糜竺傳》：竺妹嫁先主"
+    },
+    {
+      "kind": "sibling",
+      "a": "zhang-jue",
+      "b": "zhang-bao-enemy",
+      "source": "《後漢書·皇甫嵩傳》：角弟梁、寶"
+    },
+    {
+      "kind": "sibling",
+      "a": "zhang-jue",
+      "b": "zhang-liang-enemy",
+      "source": "《後漢書·皇甫嵩傳》"
+    },
+    {
+      "kind": "sibling",
+      "a": "zhang-bao-enemy",
+      "b": "zhang-liang-enemy",
+      "source": "《後漢書·皇甫嵩傳》"
+    },
+    {
+      "kind": "grandparent",
+      "a": "sun-quan",
+      "b": "sun-hao",
+      "source": "《吳書·三嗣主傳》：孫皓為權孫"
+    },
+    {
+      "kind": "grandparent",
+      "a": "wang-lang",
+      "b": "wang-yuan-ji",
+      "source": "《晉書·后妃傳》文明王皇后：王朗之孫女"
+    },
+    {
+      "kind": "grandparent",
+      "a": "dong-zhuo",
+      "b": "dong-bai",
+      "source": "《後漢書·董卓傳》：卓孫女白"
+    },
+    {
+      "kind": "uncle",
+      "a": "yuan-shao",
+      "b": "gao-gan",
+      "source": "《魏書·袁紹傳》：紹甥高幹"
+    }
+  ]
+}

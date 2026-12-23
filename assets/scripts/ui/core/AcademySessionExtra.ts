@@ -13,7 +13,7 @@ import { KNOWLEDGE_SHOP_ROW_SLOTS } from './AcademyKnowledgeShopView';
 import type { StageModel } from './AcademyStageView';
 import type {
     AcademySessionExtra, SessionCourseInput, SessionDelta, SessionEntryButton, SessionGoalLine, SessionMenuInput, SessionMenuRow,
-    SessionMood, SessionPanelButton, SessionPanelInput, SessionShopInput, SessionShopRow,
+    SessionMood, SessionPanelButton, SessionOutingResult, SessionPanelInput, SessionShopInput, SessionShopRow,
 } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_OUTING_MENU_SLOTS } from './AcademyOutingMenuView';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS } from './AcademySummerCampSelectView';
@@ -30,6 +30,8 @@ export interface AcademySessionExtraInput {
     mode: 'idle' | 'settling' | 'interrupt' | 'graduated';
     /** 剛訓練完（結算確認前）各維實際增加量；平常不給或空陣列 */
     trainDeltas?: readonly { stat: AcademyStatKey; amount: number }[];
+    /** 外出結果小視窗（旗標開且剛外出完才給） */
+    outingResult?: SessionOutingResult | null;
 }
 
 function textOf(view: AcademyFlowViewState, id: string): string {
@@ -263,6 +265,7 @@ export function academySessionExtraOf(input: AcademySessionExtraInput): AcademyS
         goalLines: goalLinesOf(stage),
         portraitId: stage?.childId ?? '',
         trainDeltas: deltasOf(input.trainDeltas ?? []),
+        outingResult: input.outingResult ?? null,
         menu: view.actives.acLedgerBox ? ledgerMenuOf(view)
             : view.actives.acOutingMenuRoot ? outingMenuOf(view)
                 : view.actives.acSummerSelectRoot ? summerMenuOf(view) : null,

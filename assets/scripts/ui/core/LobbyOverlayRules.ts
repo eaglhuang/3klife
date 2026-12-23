@@ -8,6 +8,8 @@
  * Unity 對照：一個 overlay 優先序管理器。
  */
 
+import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
+
 /** 讓出去逛逛鈕暫時隱藏的理由登記簿：任何一個理由還在，鈕就收起 */
 export class StreetEntryGate {
     private readonly _reasons = new Set<string>();
@@ -58,8 +60,17 @@ export const PORTRAIT_ACTION_ROW_BOTTOM = 166;
 export const PORTRAIT_ACTION_ROW_HEIGHT = 120;
 const MAILBOX_GAP = 16;
 
-export function mailboxEntryAnchor(portrait: boolean): MailboxAnchor {
-    return portrait
-        ? { bottom: PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT + MAILBOX_GAP, right: 20 }
-        : { bottom: 120, right: 20 }; // 橫屏：抬到推進一季鈕（右下 200x84）正上方，不貼在它左邊（issue #5091）
+/** 入口鈕大小：橫屏與「出去逛逛」同高，手機上好按；直屏維持原尺寸 */
+export function mailboxEntrySize(portrait: boolean): { width: number; height: number } {
+    return portrait ? { width: 150, height: 56 } : { width: 200, height: STREET_ENTRY_LAYOUT.height };
+}
+
+/** 橫屏：排在「出去逛逛」左邊同一列，不疊在它上面，也不碰上方的榮譽牆鈕與下方的推進一季 */
+export function mailboxEntryAnchor(portrait: boolean, canvasW = 1920, canvasH = 1080): MailboxAnchor {
+    if (portrait) return { bottom: PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT + MAILBOX_GAP, right: 20 };
+    const street = STREET_ENTRY_LAYOUT;
+    return {
+        bottom: Math.round(street.bottomFrac * canvasH),
+        right: Math.round(street.rightFrac * canvasW) + street.width + MAILBOX_GAP,
+    };
 }

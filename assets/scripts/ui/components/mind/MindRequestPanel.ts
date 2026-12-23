@@ -7,7 +7,7 @@
  */
 import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
-import { mailboxEntryAnchor } from '../../core/LobbyOverlayRules';
+import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
 import { peekOrientation } from '../../core/OrientationManager';
 import { mindBadgeText, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
@@ -102,9 +102,11 @@ export class MindRequestPanel {
         dotGraphics.fill();
         this._dot.active = false;
         const widget = this.entry.addComponent(Widget);
-        // 放右下角空白處（PROG-2-9953）：貼底欄右側、推進一季鈕（右下角 200x84）的左邊，右上角被內政／人脈面板蓋住點不到
+        // 橫屏排在「出去逛逛」左邊同一列，直屏在推進一季那排上面；位置見 mailboxEntryAnchor
         widget.isAlignBottom = true; widget.isAlignRight = true;
         this._applyEntryAnchor(widget);
+        // 換手機寬度或轉向時跟著重排，不會又疊回逛逛鈕上
+        parent.on(Node.EventType.SIZE_CHANGED, () => { if (this.entry.isValid) this._applyEntryAnchor(); }, this.entry);
         this.entry.addComponent(Button);
         this.entry.on(Button.EventType.CLICK, () => { this.toggle(); });
 
@@ -151,12 +153,24 @@ export class MindRequestPanel {
     /** 直屏要抬到底欄與推進一季那排上面，不壓「培育」（第 12 版修錯 9） */
     private _applyEntryAnchor(widget: Widget | null = this.entry.getComponent(Widget)): void {
         if (!widget) return;
-        const anchor = mailboxEntryAnchor(peekOrientation() === 'portrait');
+        const portrait = peekOrientation() === 'portrait';
+        this._resizeEntry(mailboxEntrySize(portrait));
+        const canvas = this.entry.parent?.getComponent(UITransform)?.contentSize;
+        const anchor = mailboxEntryAnchor(portrait, canvas?.width || undefined, canvas?.height || undefined);
         if (widget.bottom !== anchor.bottom || widget.right !== anchor.right) {
             widget.bottom = anchor.bottom;
             widget.right = anchor.right;
             widget.updateAlignment();
         }
+    }
+
+    private _resizeEntry(size: { width: number; height: number }): void {
+        const box = this.entry.getComponent(UITransform)!;
+        if (box.contentSize.width === size.width && box.contentSize.height === size.height) return;
+        fillRect(this.entry, size.width, size.height, new Color(120, 70, 30, 230));
+        box.setContentSize(size.width, size.height);
+        this._badge.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+        this._dot.setPosition(size.width / 2 - 9, size.height / 2 - 6, 0);
     }
 
     public refresh(): void {

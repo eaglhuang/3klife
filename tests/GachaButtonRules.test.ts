@@ -51,14 +51,14 @@ export function createGachaButtonRulesSuite(): TestSuite {
     const suite = new TestSuite('GachaButtonRules (轉蛋按鈕稽核 / 資源顯示)');
 
     suite.test('抽卡前確認文字：拆分扣券與靈玉、單一貨幣都寫清楚各扣多少', () => {
-        assert.equals('本次 10 抽將扣：召喚券 3 張＋靈玉 1050', describeGachaSpend(10, { currency: 'gems', cost: 1050, tickets: 3 }));
+        assert.equals('本次 10 抽將扣：召喚券 3 張＋靈玉 945', describeGachaSpend(10, { currency: 'gems', cost: 945, tickets: 3 }));
         assert.equals('本次 10 抽將扣：召喚券 10 張', describeGachaSpend(10, { currency: 'tickets', cost: 10, tickets: 10 }));
         assert.equals('本次 1 抽將扣：靈玉 150', describeGachaSpend(1, { currency: 'gems', cost: 150, tickets: 0 }));
     });
 
     suite.test('資源列：七種資源全部顯示並帶數量', () => {
         const text = formatGachaWalletStrip(WALLET);
-        for (const label of ['靈玉 1,280', '銅錢符 1,500', '召喚券 12', '連線券 5', '黃金 128,450', '積分 40', '求籤令 3']) assert.contains(text, label);
+        for (const label of ['靈玉 1,280', '銅錢符 1,500', '召喚券 12', '教官券 5', '黃金 128,450', '積分 40', '求籤令 3']) assert.contains(text, label);
         assert.lengthEquals(7, GACHA_WALLET_DISPLAY_ORDER);
         assert.contains(formatGachaWalletStrip({}), '靈玉 0', '缺欄位當 0，不顯示 NaN');
     });

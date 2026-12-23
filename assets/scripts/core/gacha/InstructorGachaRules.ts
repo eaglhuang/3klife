@@ -12,7 +12,8 @@ export interface InstructorGachaRules {
     schema: string;
     pool: string;
     pullCount: { single: number; ten: number };
-    cost: { ticketItem: string; ticketPerPull: number; jadePerPull: number };
+    /** jadePerPull＝單抽靈玉；jadeTen＝十連靈玉（使用者 12/22 定案 1350） */
+    cost: { ticketItem: string; ticketPerPull: number; jadePerPull: number; jadeTen: number };
     rates: Record<InstructorRarity, number>;
     pity: { hardPity: number; hardPityRarity: InstructorRarity; tenPullMinRarity: InstructorRarity };
     star: { maxStar: number; starPerDuplicate: number; shardsOnMaxDuplicate: Record<InstructorRarity, number> };
@@ -26,23 +27,44 @@ export interface PullCostPlan {
     ticketsUsed: number;
     ticketPulls: number;
     jadePulls: number;
+    /** 靈玉部分的應付金額（報價；買不起也會填，供顯示「要多少」） */
+    jadeNeed: number;
+    /** 實際扣的靈玉（買不起時為 0） */
     jadeUsed: number;
     /** 靈玉也不夠時缺多少（0＝買得起） */
     jadeShortage: number;
     affordable: boolean;
 }
 
-/** 算抽 pulls 次的費用：教官券優先，不足的抽數每抽花 jadePerPull 靈玉補；靈玉不夠則 affordable=false（不扣任何東西，扣款由呼叫端做） */
+/**
+ * 每一抽要付的靈玉（暫定，待總PM 確認）：
+ * 十連（pullCount.ten）每一抽＝十連價 jadeTen ÷ 10＝135（jadeTen 須可整除，程式算出不另存）；其餘（單抽）每抽 jadePerPull＝150。
+ * 十連混券：用 k 張券收 (10−k)×135，所以 1350、1215、1080…135、0。不照紅顏池（紅顏池用 1 張券時靈玉仍收 1350，券等於白用）。
+ */
+export function jadePerPullFor(requestPulls: number, rules: InstructorGachaRules): number {
+    if (requestPulls === rules.pullCount.ten) return rules.cost.jadeTen / rules.pullCount.ten;
+    return rules.cost.jadePerPull;
+}
+
+/** 靈玉報價（唯一來源）：n 抽（單獨一次請求）要付的靈玉，n＝10 為十連價。確認視窗、餘額不足、機率說明頁、扣款都經這裡或 planPullCost。 */
+export function jadePriceOf(n: number, rules: InstructorGachaRules): number {
+    const pulls = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+    return pulls * jadePerPullFor(pulls, rules);
+}
+
+/**
+ * 算抽 pulls 次的費用：教官券先抵（每張一抽），剩下的抽數用靈玉（jadePerPullFor 報價）；
+ * 靈玉不夠則 affordable=false，ticketsUsed、jadeUsed 皆為 0（不扣任何東西，扣款由呼叫端做）。
+ */
 export function planPullCost(pulls: number, tickets: number, jade: number, rules: InstructorGachaRules): PullCostPlan {
     const perTicket = Math.max(1, rules.cost.ticketPerPull);
     const ticketPulls = Math.min(pulls, Math.floor(Math.max(0, tickets) / perTicket));
     const jadePulls = pulls - ticketPulls;
-    const jadeNeed = jadePulls * rules.cost.jadePerPull;
+    const jadeNeed = jadePulls * jadePerPullFor(pulls, rules);
     const jadeShortage = Math.max(0, jadeNeed - Math.max(0, jade));
     const affordable = jadeShortage === 0;
     return {
-        pulls, ticketPulls, jadePulls,
-        // 買不起時什麼都不扣：ticketsUsed、jadeUsed 皆為 0（呼叫端只看這兩欄扣款）
+        pulls, ticketPulls, jadePulls, jadeNeed,
         ticketsUsed: affordable ? ticketPulls * perTicket : 0,
         jadeUsed: affordable ? jadeNeed : 0,
         jadeShortage, affordable,
@@ -187,5 +209,8 @@ export function validateInstructorGachaRules(rules: InstructorGachaRules): strin
     if (!(rules.pity.hardPity >= 1)) errors.push('hardPity 必須 ≥ 1');
     if (!(rules.star.maxStar >= 1)) errors.push('maxStar 必須 ≥ 1');
     if (!(rules.cost.jadePerPull >= 0) || !(rules.cost.ticketPerPull >= 1)) errors.push('費用數字不合法');
+    if (!Number.isInteger(rules.cost.jadeTen) || rules.cost.jadeTen < 0) errors.push('十連靈玉必須是非負整數');
+    else if (rules.cost.jadeTen % rules.pullCount.ten !== 0) errors.push('十連靈玉必須能被十整除（每抽 = 十連價 ÷ 10）');
+    if (!Number.isInteger(rules.cost.jadePerPull) || rules.cost.jadePerPull < 0) errors.push('單抽靈玉必須是非負整數');
     return errors;
 }

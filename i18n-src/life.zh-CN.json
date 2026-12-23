@@ -580,5 +580,11 @@
   "life.play.massage.hint2": "按住“推行”沿背前进；到酸痛点按住“按压”，手掌变红就先放手再按，按太久会喊痛。",
   "life.play.paper3.hint2": "往浆薄的那边拖，把浆晃匀；过标线先停手，等长条变绿再按“起帘”，太早会破。",
   "life.play.stargazing.hint3": "从金色的星拖线到亮绿的星，放手就连上。线碰到云、碰到别的星或放错地方会断，算失误。",
-  "life.play.sword_dance.hint2": "跟着节拍线，到拍点时按箭头指的方向。方向按错算失手，拍子没踩准只得半分。"
+  "life.play.sword_dance.hint2": "跟着节拍线，到拍点时按箭头指的方向。方向按错算失手，拍子没踩准只得半分。",
+  "life.bond.reason.needFriendship": "好感需达 {n}",
+  "life.bond.reason.mourning": "丧偶未满四季",
+  "life.play.horse_care.hint2": "拖刷子把六片灰尘刷掉，慢慢来回拖，太快马会烦，刷腿更容易烦。焦躁条过红线就放手，再轻拍安抚。",
+  "life.figure.do": "做事",
+  "life.figure.talk": "搭话",
+  "life.shop_roster.leave": "离开"
 }

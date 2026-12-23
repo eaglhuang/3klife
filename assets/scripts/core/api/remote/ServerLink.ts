@@ -62,6 +62,8 @@ export interface ServerRollArgs {
     count: number;
     grantKey: string;
     source: { kind: string; ref?: string };
+    /** 十連用券抵掉幾抽後剩下的抽數，照十連的每抽價算 */
+    tenPull?: boolean;
 }
 
 export interface ServerRollResult {

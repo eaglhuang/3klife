@@ -26897,12 +26897,67 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12623",
+      "title": "生活圈結親生子畫面接線（草稿，待使用者審）",
+      "owner": "ClaudeCode_claude-sonnet-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-22",
+      "created_by_agent": "ClaudeCode_claude-sonnet-5",
+      "started_at": "2026-12-22T10:56:03+08:00",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "接 PROG-2-12616：街上知己／結親小面板、頭上標記、季節推進生子泡泡、道場候補名單唯讀。條件讀 life-bonds.json，不新增存檔欄位。",
+      "related": [],
+      "depends": [
+        "PROG-2-12616"
+      ],
+      "acceptance": [
+        "符合條件可觸發知己／結親",
+        "已結親知己頭上有標記",
+        "季節推進生子出泡泡",
+        "道場顯示候補名單唯讀",
+        "tsc 0 錯"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/LifeBondsUiModel.ts",
+        "tests/LifeBondsUi.test.ts"
+      ],
+      "notes": "2026-12-22 | 狀態: in-progress | 驗證: tsc 0 錯；LifeBondsUi 5 項單測過 | 變更: 新增 LifeBondsUiModel／LifeBondsPanel／LifeBondsStreetLink／LineageDojoCandidates，StreetQHeadProto、LineagePagesView 小接線 | 阻塞: 草稿 PR 待使用者審，勿標 done",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 424,
+    "done": 425,
     "in_progress": 36,
     "open": 138,
-    "total": 598
+    "total": 599
   }
 }

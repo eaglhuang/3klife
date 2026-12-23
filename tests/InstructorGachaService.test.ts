@@ -24,6 +24,8 @@ export function createInstructorGachaServiceSuite(): TestSuite {
     const baseRules = readJson<InstructorGachaRules>('instructor-gacha-rules.json');
     const pool = cardsInPool('instructor', cards);
     const jadePer = baseRules.cost.jadePerPull;
+    /** 十連每一抽靈玉（暫定 1350÷10＝135） */
+    const tenPer = baseRules.cost.jadeTen / baseRules.pullCount.ten;
 
     function rulesCopy(): InstructorGachaRules { return JSON.parse(JSON.stringify(baseRules)) as InstructorGachaRules; }
     function make(init: ConstructorParameters<typeof InMemoryInstructorGachaStore>[0], rng: () => number, rules: InstructorGachaRules = baseRules, enabled = true) {
@@ -54,29 +56,29 @@ export function createInstructorGachaServiceSuite(): TestSuite {
     });
 
     suite.test('券不足補靈玉：先回需要確認（帶明細、未扣款），確認後才扣', () => {
-        const { store, svc } = make({ tickets: 4, jade: 6 * jadePer + 7 }, () => 0.99);
+        const { store, svc } = make({ tickets: 4, jade: 6 * tenPer + 7 }, () => 0.99);
         const q = svc.pull({ requestId: 'r2', count: 10 });
         assert.equals('needConfirm', q.status);
         if (q.status !== 'needConfirm') return;
         assert.equals(4, q.breakdown.ticketsUsed);
-        assert.equals(6 * jadePer, q.breakdown.jadeUsed);
+        assert.equals(6 * tenPer, q.breakdown.jadeUsed);
         assert.isFalse(q.changed);
         assert.equals(4, store.getTickets());
-        assert.equals(6 * jadePer + 7, store.getJade());
+        assert.equals(6 * tenPer + 7, store.getJade());
         assert.equals(0, store.receiptCount());
-        const r = done(svc.pull({ requestId: 'r2', count: 10, confirm: { ticketsUsed: 4, jadeUsed: 6 * jadePer } }));
+        const r = done(svc.pull({ requestId: 'r2', count: 10, confirm: { ticketsUsed: 4, jadeUsed: 6 * tenPer } }));
         assert.equals(0, store.getTickets());
         assert.equals(7, store.getJade());
         assert.equals(10, r.receipt.cards.length);
     });
 
     suite.test('都不足：回 insufficient，不扣任何東西、不留回執', () => {
-        const { store, svc } = make({ tickets: 4, jade: 6 * jadePer - 1 }, () => 0.99);
-        const o = svc.pull({ requestId: 'r3', count: 10, confirm: { ticketsUsed: 4, jadeUsed: 6 * jadePer } });
+        const { store, svc } = make({ tickets: 4, jade: 6 * tenPer - 1 }, () => 0.99);
+        const o = svc.pull({ requestId: 'r3', count: 10, confirm: { ticketsUsed: 4, jadeUsed: 6 * tenPer } });
         assert.equals('insufficient', o.status);
         if (o.status === 'insufficient') assert.equals(1, o.plan.jadeShortage);
         assert.equals(4, store.getTickets());
-        assert.equals(6 * jadePer - 1, store.getJade());
+        assert.equals(6 * tenPer - 1, store.getJade());
         assert.equals(0, store.receiptCount());
     });
 
@@ -162,26 +164,26 @@ export function createInstructorGachaServiceSuite(): TestSuite {
     });
 
     suite.test('確認後餘額改變：要重新確認，不扣款', () => {
-        const { store, svc } = make({ tickets: 4, jade: 6 * jadePer }, () => 0.99);
-        const confirm = { ticketsUsed: 4, jadeUsed: 6 * jadePer };
+        const { store, svc } = make({ tickets: 4, jade: 6 * tenPer }, () => 0.99);
+        const confirm = { ticketsUsed: 4, jadeUsed: 6 * tenPer };
         store.setBalances({ tickets: 6 }); // 確認期間多了 2 張券，靈玉用量變少
         const o = svc.pull({ requestId: 'c1', count: 10, confirm });
         assert.equals('needConfirm', o.status);
         if (o.status === 'needConfirm') {
             assert.isTrue(o.changed);
-            assert.equals(4 * jadePer, o.breakdown.jadeUsed);
+            assert.equals(4 * tenPer, o.breakdown.jadeUsed);
         }
         assert.equals(6, store.getTickets());
-        assert.equals(6 * jadePer, store.getJade());
+        assert.equals(6 * tenPer, store.getJade());
         // 用新明細確認就會成功
-        assert.equals('done', svc.pull({ requestId: 'c1', count: 10, confirm: { ticketsUsed: 6, jadeUsed: 4 * jadePer } }).status);
+        assert.equals('done', svc.pull({ requestId: 'c1', count: 10, confirm: { ticketsUsed: 6, jadeUsed: 4 * tenPer } }).status);
     });
 
     suite.test('確認後價格改變（設定檔調價）：要重新確認', () => {
         const rules = rulesCopy();
         const { store, svc } = make({ tickets: 0, jade: 10 * 1000 }, () => 0.99, rules);
-        const confirm = { ticketsUsed: 0, jadeUsed: 10 * jadePer };
-        rules.cost.jadePerPull = jadePer + 50;
+        const confirm = { ticketsUsed: 0, jadeUsed: baseRules.cost.jadeTen };
+        rules.cost.jadeTen = baseRules.cost.jadeTen + 10;
         const o = svc.pull({ requestId: 'c2', count: 10, confirm });
         assert.equals('needConfirm', o.status);
         if (o.status === 'needConfirm') assert.isTrue(o.changed);
@@ -238,11 +240,12 @@ export function createInstructorGachaServiceSuite(): TestSuite {
         assert.equals(5000, store.getJade());
     });
 
-    suite.test('一抽 150 gems 已定案（設定檔），十連不足券時每抽 150', () => {
+    suite.test('單抽 150、十連 1350（暫定每抽 135）：十連無券時付 1350，單抽付 150', () => {
         assert.equals(150, baseRules.cost.jadePerPull);
+        assert.equals(1350, baseRules.cost.jadeTen);
         const { svc } = make({ tickets: 0, jade: 1500 }, () => 0.99);
-        const q = svc.quote(10);
-        assert.equals(1500, q.breakdown.jadeUsed);
+        assert.equals(1350, svc.quote(10).breakdown.jadeUsed);
+        assert.equals(150, svc.quote(1).breakdown.jadeUsed);
     });
 
     suite.test('只讀 gems 餘額：券先扣、不足補 gems；補不起時 gems 與券都不動；同編號重送不重扣', () => {

@@ -52,11 +52,11 @@ export function createGachaPricing1209Suite(): TestSuite {
     suite.test('紅顏池扣款：有券先扣券（一抽一張），不足的抽數用靈玉補', () => {
         const all = pickRedFaceCurrency(10, { tickets: 10, gems: 0 });
         assert.isTrue(!!all && all.tickets === 10 && all.gems === 0);
-        const mixed = pickRedFaceCurrency(10, { tickets: 3, gems: 1050 });
-        assert.isTrue(!!mixed && mixed.tickets === 3 && mixed.gems === 1050, '3 張券＋7 抽×150');
+        const mixed = pickRedFaceCurrency(10, { tickets: 3, gems: 945 });
+        assert.isTrue(!!mixed && mixed.tickets === 3 && mixed.gems === 945, '3 張券＋7 抽×135');
         const noTicket = pickRedFaceCurrency(10, { tickets: 0, gems: 1350 });
         assert.isTrue(!!noTicket && noTicket.tickets === 0 && noTicket.gems === 1350, '沒有券：靈玉十連 1350');
-        assert.isTrue(pickRedFaceCurrency(10, { tickets: 3, gems: 1049 }) === null, '靈玉差 1 不夠，不扣');
+        assert.isTrue(pickRedFaceCurrency(10, { tickets: 3, gems: 944 }) === null, '靈玉差 1 不夠，不扣');
     });
 
     return suite;

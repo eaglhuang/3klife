@@ -1,13 +1,15 @@
 {
   "schema": "instructor-gacha-rules.v1",
   "pendingPricing": true,
-  "pendingPricingNote": "已定案：一抽 150 靈玉（玩家原本的 gems 錢包）、天井 50、券優先靈玉補、重複升星至 5、滿星轉碎片、靈玉只買抽數。仍待PM定價：各稀有度機率與滿星碎片數、碎片升星價格（shardsToUpgrade＝null）。",
+  "pendingPricingNote": "已定案（使用者 12/22 定案）：一抽 150 靈玉、十連 1350 靈玉（玩家原本的 gems 錢包）、天井 50、券優先靈玉補、重複升星至 5、滿星轉碎片、靈玉只買抽數。仍待PM定價：各稀有度機率與滿星碎片數、碎片升星價格（shardsToUpgrade＝null）。",
   "pool": "instructor",
   "pullCount": { "single": 1, "ten": 10 },
   "cost": {
-    "ticketItem": "mentorTicket",
+    "ticketItem": "mentorTickets",
     "ticketPerPull": 1,
-    "jadePerPull": 150
+    "jadePerPull": 150,
+    "jadeTen": 1350,
+    "jadeTenNote": "暫定，待總PM 確認。十連 1350 靈玉（使用者 12/22 定案）；十連每一抽靈玉＝1350÷10＝135（程式算出，不另存）；用 k 張教官券收 (10−k)×135。單抽 150。不照紅顏池混付算法。"
   },
   "rates": { "SSR": 0.03, "SR": 0.17, "R": 0.8 },
   "pity": {
@@ -28,6 +30,7 @@
     "pityRule": "instructor.gacha.pity.rule",
     "tenPullRule": "instructor.gacha.tenpull.rule",
     "costRule": "instructor.gacha.cost.rule",
-    "duplicateRule": "instructor.gacha.duplicate.rule"
+    "duplicateRule": "instructor.gacha.duplicate.rule",
+    "costPriceRule": "instructor.gacha.cost.price"
   }
 }

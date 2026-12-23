@@ -580,5 +580,11 @@
   "life.play.massage.hint2": "「押し進む」長押しで背を進み、凝りで「指圧」長押し。手が赤くなれば一度離す。長すぎは痛がる。",
   "life.play.paper3.hint2": "薄い側へ引いて紙料を均す。基準線を超えたら手を止め、棒が緑で「簀上げ」。早いと破れる。",
   "life.play.stargazing.hint3": "金の星から緑の星へ線を引いて離す。雲や別の星に触れる、場所違いは線が切れてミス。",
-  "life.play.sword_dance.hint2": "拍子線に合わせ、拍で矢印の方向を押す。方向違いは失敗、拍がずれると半分の点。"
+  "life.play.sword_dance.hint2": "拍子線に合わせ、拍で矢印の方向を押す。方向違いは失敗、拍がずれると半分の点。",
+  "life.bond.reason.needFriendship": "好感度{n}が必要",
+  "life.bond.reason.mourning": "死別から4季未満",
+  "life.play.horse_care.hint2": "ブラシで汚れ6か所を落とす。ゆっくり往復。速いと嫌がり脚は特に。苛立ちが赤線を超えたら離して軽くたたく。",
+  "life.figure.do": "仕事",
+  "life.figure.talk": "話す",
+  "life.shop_roster.leave": "離れる"
 }
