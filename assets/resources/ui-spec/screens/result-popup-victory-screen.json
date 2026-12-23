@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "ui_common",
   "layout": "result-popup-victory",
+  "layoutPortrait": "result-popup-victory.portrait",
   "skin": "result-popup-default",
   "validation": {
     "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],

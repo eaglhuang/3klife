@@ -51,6 +51,8 @@ export interface EncounterRecord {
     period: SchedulePeriod;
     /** 累計第幾季（ScheduleInput.seasonIndex） */
     season: number;
+    /** 這一對本季撞上幾次（存檔每對只留最近一筆）；省略＝1 */
+    count?: number;
 }
 
 /** 和仇人同場同時段的事件掛鉤：只給代號與雙方，台詞由中台產，不改任何數值 */
@@ -66,7 +68,7 @@ const samePair = (r: EncounterRecord, a: string, b: string): boolean => (r.selfI
 export function encounterAllowed(log: readonly EncounterRecord[], a: string, b: string, day: number, season: number): boolean {
     if (log.filter((r) => r.day === day).length >= ENCOUNTER_LIMIT.cityPerDay) return false;
     const pair = log.filter((r) => samePair(r, a, b));
-    return pair.filter((r) => r.season === season).length < ENCOUNTER_LIMIT.pairPerSeason
+    return pair.reduce((n, r) => n + (r.season === season ? r.count ?? 1 : 0), 0) < ENCOUNTER_LIMIT.pairPerSeason
         && pair.every((r) => Math.abs(r.day - day) >= ENCOUNTER_LIMIT.pairGapDays);
 }
 export const GRUDGE_ENCOUNTER = 'EVT_GRUDGE_ENCOUNTER';

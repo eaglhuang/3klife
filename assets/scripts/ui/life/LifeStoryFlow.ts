@@ -135,6 +135,47 @@ export function theaterOf(input: Pick<LifeHappeningInput, 'kind' | 'targetId'>):
     return k === 'quarrel' || k === 'reconcile' || k === 'borrow' || k === 'drunk' ? k : null;
 }
 
+// ─── 進大街保底（雙人互動、一齣劇情） ───────────────────────────────────────
+
+/** 進大街後幾秒還沒有雙人互動就強制配一組（要求 60 秒內看得到） */
+export const OPENING_DUO_SEC = 20;
+/** 幾秒還沒演過劇情就保底演一齣（要求 180 秒內） */
+export const OPENING_DRAMA_SEC = 100;
+/** 保底排不出來（人還沒走到、被擋住）多久後再試 */
+export const OPENING_RETRY_SEC = 3;
+
+/** 本次進大街的保底計時：時間照走（首訪帶路／尋找、疊層都不凍結），只記在記憶體 */
+export class LifeStoryOpening {
+    private sec = 0;
+    private wait = 0;
+    public duoDone = false;
+    public dramaDone = false;
+
+    public tick(dt: number): void {
+        const step = typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        this.sec += step;
+        this.wait -= step;
+    }
+
+    /** 現在該補哪一種；不用補回 null */
+    public due(): 'duo' | 'drama' | null {
+        if (this.wait > 0) return null;
+        if (!this.duoDone && this.sec >= OPENING_DUO_SEC) return 'duo';
+        if (!this.dramaDone && this.sec >= OPENING_DRAMA_SEC) return 'drama';
+        return null;
+    }
+
+    public tried(): void { this.wait = OPENING_RETRY_SEC; }
+    public noteDuo(): void { this.duoDone = true; }
+    public noteDrama(): void { this.duoDone = true; this.dramaDone = true; }
+}
+
+/** 泡泡文字可不可以顯示：非空白、不是文字 key */
+export function isShowableLine(text: string, key: string): boolean {
+    const t = typeof text === 'string' ? text.trim() : '';
+    return t !== '' && t !== key && !/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/.test(t);
+}
+
 // ─── 一件事的演出步驟 ───────────────────────────────────────────────────────
 
 export type StoryPhase = 'icon' | 'walk' | 'say' | 'reply' | 'tail' | 'done' | 'cancelled';

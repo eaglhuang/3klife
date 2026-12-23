@@ -7,7 +7,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import type { BattleController } from '../controllers/BattleController';
-import { buildBattleHandLoadout, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
+import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
 import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
 import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
@@ -122,6 +122,7 @@ export class BattleSceneFlow {
     // 手牌虎符與出戰名單：與首次開戰共用 buildBattleHandLoadout（PROG-2-10490），不再沿用開戰前的狀態
     const handLoadout = buildBattleHandLoadout(battleParams?.selectedCardIds, pg.id, services().session.tallyCards);
     ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
+    configureBondMorale(ctrl, encounter?.battleKind, pg.id);
     const scenePanel = this.ctx.getBattleScenePanel();
     scenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
     scenePanel?.setUltimateSkills(buildUltimateSkills(pg));

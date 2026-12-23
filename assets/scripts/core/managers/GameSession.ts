@@ -24,7 +24,8 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeProfile, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeEncounters, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
@@ -2647,6 +2648,13 @@ export class GameSession implements AcademyRecordPort {
     /** 同上，但還沒有紀錄（含舊存檔）時給預設檔案；不寫入存檔 */
     public lifeProfileOrDefaultOf(generalId: string): LifeProfile {
         return this.lifeProfileOf(generalId) ?? emptyLifeProfile(this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds))));
+    }
+
+    /** 全城撞上紀錄（排作息時當 encounterLog 傳入；seasonIndex 用目前累計季數） */
+    public lifeEncounterLog(): EncounterRecord[] { return readLifeEncounters(this._lordDeeds); }
+    /** 把排出來的撞上併回存檔；today 是目前遊戲日，沒有新的也可呼叫（清過季的） */
+    public recordLifeEncounters(records: readonly EncounterRecord[], today: number): void {
+        recordLifeEncounters(this._lordDeeds, records, this._clock.state.totalSeasonsElapsed, today);
     }
 
     /** 主公與武將互動：完成處記一筆；內部出錯吞掉，不讓原動作失敗（season 取自時鐘，atSec 為牆上時間秒）。 */

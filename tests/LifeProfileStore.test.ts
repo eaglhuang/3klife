@@ -6,9 +6,10 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { assert, TestSuite } from './TestRunner';
 import { LIFE_PLACE_CODES, decodeLifeProfile, encodeLifeProfile, type LifeProfile } from '../assets/scripts/shared/LifeProfileCodec';
 import {
-    LIFE_TIER_LIMITS, addLifeEvent, applyLifeDeaths, effectiveStrength, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, nudgeTrait, putRelation,
+    ENCOUNTER_LOG_LIMIT, LIFE_TIER_LIMITS, addLifeEvent, readLifeEncounters, recordLifeEncounters, applyLifeDeaths, effectiveStrength, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, nudgeTrait, putRelation,
     readLifeProfile, reconcileGrudge, refuseTeamChance, relationBetween, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState,
 } from '../assets/scripts/shared/LifeProfileStore';
+import { encounterAllowed } from '../assets/scripts/shared/LifeSchedule';
 import { record } from '../assets/scripts/shared/LordDeedsStore';
 import { adaptRelationSeeds } from '../assets/scripts/shared/HeroRelationSeeds';
 import { NEW_SAVE_ROOTS, expandDeferredRoots } from '../assets/scripts/core/systems/SyncDeltaDefer';
@@ -223,7 +224,7 @@ export function createLifeProfileStoreSuite(): TestSuite {
         assert.equals(targets, again.lifeProfileOf('liu-bei')!.relations.map((r) => r.target).sort().join(','), '往返一致');
     });
 
-    suite.test('容量：300 位塞滿含字典不超過 40 KB，重要關係都在，細的最多 100 位', () => {
+    suite.test('容量：300 位塞滿含字典不超過 36 KB，重要關係都在，細的最多 100 位', () => {
         const s: LifeProfileState = {};
         const ids = (data('generals.json') as Array<{ id: string }>).map((g) => g.id);
         const all = ids.concat(Array.from({ length: 300 - ids.length }, (_, i) => `life-child-${i}`));
@@ -241,10 +242,66 @@ export function createLifeProfileStoreSuite(): TestSuite {
             for (const k of [0, 1, 2]) vital.push([id, ids[(i * 7 + k * 13 + 1) % ids.length]]);
         });
         const size = JSON.stringify(s.lifeProfile).length + s.lordDict!.length;
-        assert.isTrue(size <= 40 * 1024, `${size} 位元組`);
+        assert.isTrue(size <= 36 * 1024, `${size} 位元組`);
         const read = new Map(all.map((id) => [id, readLifeProfile(s, id)!]));
         assert.equals(100, all.filter((id) => read.get(id)!.tier === 'fine').length, '細的上限');
         assert.isTrue(vital.every(([id, target]) => read.get(id)!.relations.some((r) => r.target === target && !r.brief)), '重要關係完整保留');
+        // 再塞滿一季的撞上紀錄（多放，超過上限的丟最舊）
+        const log = Array.from({ length: 150 }, (_, i) => ({ selfId: all[299 - i], enemyId: all[i], day: 9000 + i, period: 'night' as const, season: 40 }));
+        recordLifeEncounters(s, log, 40, 9149);
+        const full = JSON.stringify(s.lifeProfile).length + s.lordDict!.length;
+        assert.isTrue(full <= 36 * 1024, `${full} 位元組`);
+        assert.equals(ENCOUNTER_LOG_LIMIT, readLifeEncounters(s).length, '紀錄都在');
+        assert.isTrue(vital.every(([id, target]) => readLifeProfile(s, id)!.relations.some((r) => r.target === target && !r.brief)), '塞紀錄後重要關係仍在');
+        updateLifeProfile(s, all[0], 'fine', (p) => { p.job = 'x'; });
+        assert.equals(ENCOUNTER_LOG_LIMIT, readLifeEncounters(s).length, '寫檔案不丟紀錄');
+        console.log(`[life-capacity] 300 位 ${size}，加 ${ENCOUNTER_LOG_LIMIT} 筆撞上紀錄 ${full}`);
+    });
+
+    suite.test('撞上紀錄：存讀往返，節流跨存讀仍生效', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const first = new GameSession(77);
+        first.setSaveService(new PlayerSaveService(adapter));
+        first.startNewGame(77);
+        const pair = { selfId: 'guan-yu', enemyId: 'lu-meng', period: 'noon' as const, season: 0 };
+        first.recordLifeEncounters([{ ...pair, day: 3 }, { ...pair, day: 9 }], 9);
+        await first.save();
+        const again = new GameSession(78);
+        again.setSaveService(new PlayerSaveService(adapter));
+        assert.isTrue(await again.load(), '讀得回');
+        const log = again.lifeEncounterLog();
+        assert.equals(JSON.stringify(first.lifeEncounterLog()), JSON.stringify(log), '往返一致');
+        assert.equals('9x2', log.map((r) => `${r.day}x${r.count}`).join(','), '每對只留最近一筆、帶次數');
+        assert.isTrue(!encounterAllowed(log, 'lu-meng', 'guan-yu', 20, 0), '同一對本季已兩次');
+        assert.isTrue(!encounterAllowed(log, 'a', 'b', 9, 0), '全城當天已有');
+        assert.isTrue(encounterAllowed(log, 'a', 'b', 10, 0), '別對隔天可以');
+    });
+
+    suite.test('撞上紀錄：過季清掉，只留還在間隔天數內的；舊檔沒有就是空的', () => {
+        const state: LifeProfileState = {};
+        assert.equals(0, readLifeEncounters(state).length, '沒有資料');
+        recordLifeEncounters(state, [], 0, 1);
+        assert.equals(undefined, state.lifeProfile, '沒紀錄不產生欄位');
+        assert.equals(0, readLifeEncounters({ lifeProfile: normalizeLifeProfileSave({ d: 'x', p: { a: '1|c||||||' } }) }).length, '舊檔');
+        const at = (day: number, season: number) => ({ selfId: 'a', enemyId: 'b', day, season, period: 'evening' as const });
+        recordLifeEncounters(state, [at(10, 0)], 0, 10);
+        recordLifeEncounters(state, [at(88, 0), at(10, 0)], 0, 88);
+        assert.equals('88x2', readLifeEncounters(state).map((r) => `${r.day}x${r.count}`).join(','), '重送舊的不重算');
+        recordLifeEncounters(state, [], 1, 91);
+        assert.equals('88', readLifeEncounters(state).map((r) => r.day).join(','), '上一季只留近的');
+        recordLifeEncounters(state, [], 1, 100);
+        assert.equals(undefined, state.lifeProfile, '清完就沒有欄位');
+    });
+
+    suite.test('喪親分量：血親與結義 1、好友 0.6、普通朋友 0.3、沒交情 0', () => {
+        const state: LifeProfileState = {};
+        const ctx = { parentsOf: (id: string) => (id === 'son' ? ['dead'] : []), spouseOf: () => [], swornOf: (id: string) => (id === 'oath' ? ['dead'] : []), bloodlineOf: () => '' };
+        for (const [id, strength] of [['pal', 70], ['mate', 20]] as const) {
+            updateLifeProfile(state, id, 'mid', (p) => putRelation(p, { target: 'dead', kind: 'companion', strength, cause: 'N', season: 0 }));
+        }
+        const out = applyLifeDeaths(state, ctx, [{ victimId: 'dead', killerId: '', slain: false }], ['son', 'oath', 'pal', 'mate', 'other'], 0);
+        assert.equals('son:1,oath:1,pal:0.6,mate:0.3', out.weights.map((w) => `${w.who}:${w.weight}`).join(','), '分量');
+        assert.equals(0, readLifeProfile(state, 'mate')!.events.length, '普通朋友不寫大事');
     });
 
     suite.test('喪親分量：血親與結義 1、好友 0.6、普通朋友 0.3、沒交情 0', () => {
@@ -271,6 +328,7 @@ export function createLifeProfileStoreSuite(): TestSuite {
         session.setSaveService(new PlayerSaveService(adapter));
         assert.isTrue(await session.load(), '舊存檔載入');
         assert.equals(null, session.lifeProfileOf('guan-yu'), '尚無紀錄');
+        assert.equals(0, session.lifeEncounterLog().length, '沒有撞上紀錄');
         const def = session.lifeProfileOrDefaultOf('guan-yu');
         assert.equals(0, def.relations.length + def.events.length, '預設是空的');
         (session as unknown as { _noteLifeOath(ids: string[]): void })._noteLifeOath(['guan-yu', 'liu-bei']);
