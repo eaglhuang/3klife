@@ -13,7 +13,7 @@ import { orientationReloadHandlesCurrentScene } from '../core/OrientationSceneRe
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
-import { applyNodeOverrides, needsOrientationRebuild, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
+import { applyNodeOverrides, needsOrientationRebuild, remountIfOrientationMoved, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
 
 const { ccclass, property } = _decorator;
 
@@ -282,6 +282,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         } finally {
             this._isLoading = false;
         }
+        if (!this._isHostUsable()) return;
+        await remountIfOrientationMoved(this._mountedOrientation, this._hasPortraitVariant, peekOrientation, () => this.showScreen(screenId));
     }
 
     private _hasPortraitVariant = false;

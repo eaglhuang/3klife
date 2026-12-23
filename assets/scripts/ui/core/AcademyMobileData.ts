@@ -11,6 +11,7 @@ import { statGradeOf } from './AcademyStageView';
 import type { AcademyMobileData, MobileCourse, MobileMentor } from '../coreux/AcademyMobileTypes';
 import { ACADEMY_COURSE_CONFIG } from '../../core/systems/nurture/AcademyCourseStation';
 import { catalogCardArtGeneralId, instructorArtGeneralIdOf, isInstructorCardId, isInstructorCatalogCardId, type InstructorCardArtEntry, type InstructorCatalogCardRef } from '../../core/systems/InstructorCardArt';
+import { MENTOR_HEAD_FILE_STEMS } from './AcademyMentorHeadIds';
 import cardArtJson from '../../../resources/data/instructor-card-art-map.json';
 import catalogJson from '../../../resources/data/instructor-cards.json';
 
@@ -35,7 +36,8 @@ export function mentorArtIdOf(id: string): string | null {
 /** 有頭像對象就換成武將 id；沒有就保留原 id 並標記不畫頭像 */
 function headRef(id: string): { id: string; noHead?: boolean } {
     const art = mentorArtIdOf(id);
-    return art ? { id: art } : { id, noHead: true };
+    // 沒有 Q 頭或頭像檔的武將不列入陪練（條與圖示一併不畫）
+    return art && MENTOR_HEAD_FILE_STEMS.has(art.replace(/-/g, '_')) ? { id: art } : { id, noHead: true };
 }
 
 export interface AcademyMobileDataInput {

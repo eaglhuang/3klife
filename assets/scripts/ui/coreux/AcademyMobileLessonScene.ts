@@ -434,6 +434,8 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const barTargetX = 0;
     const barTargetY = barY + 30 * u;
 
+    // 數字上升的天花板：標題條下緣再往下 12 px（與標題條同一座標系）
+    const titleCeilingY = H / 2 - inset.top - (10 + titleH) * u - 12 * u;
     // ── 噴出數字：「+N」在頭上冒出，再飛進結算條（加總恰等於實際增量）──
     const chunks = input.failed ? [] : fitChunksToGain(planNumberChunks(input.split), gain);
     const values = chunks.map((c) => c.value);
@@ -444,8 +446,11 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         const op = l.node.addComponent(UIOpacity);
         op.opacity = 0;
         l.node.active = false;
-        const jx = ((i * 37) % 7 - 3) * 14;
-        return { node: l.node, op, label: l, source: c.source, value: c.value, fromX: a.homeX + jx, fromY: a.homeY + a.h + 30 };
+        // 數字起點在學員頭頂旁（側邊），三條車道左中右輪流，相鄰數字不會疊在同一處
+        const lane = (i % 3) - 1;
+        const side = a.homeX < 0 ? 1 : -1;
+        const jx = side * a.h * 0.42 + lane * 36 * u;
+        return { node: l.node, op, label: l, source: c.source, value: c.value, fromX: a.homeX + jx, fromY: a.homeY + a.h * 0.7 };
     });
 
     // ── 按鈕：左下加速、右下跳過（避開安全區）──
@@ -549,13 +554,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             c.node.active = true;
             if (st.phase === 'rise') {
                 const e = easeOut(st.t);
-                c.node.setPosition(c.fromX, c.fromY + 70 * e, 0);
+                // 上升不得碰到標題條：到標題下緣前淡出消失
+                const rawY = c.fromY + 70 * e;
+                c.node.setPosition(c.fromX, Math.min(rawY, titleCeilingY), 0);
                 const s = 0.6 + 0.5 * e;
                 c.node.setScale(s * u, s * u, 1);
-                setOp(c.op, 255);
+                setOp(c.op, 255 * Math.max(0, Math.min(1, (titleCeilingY - rawY) / (40 * u))));
             } else {
                 const e = st.t * st.t;
-                c.node.setPosition(lerp(c.fromX, barTargetX, e), lerp(c.fromY + 70, barTargetY, e), 0);
+                c.node.setPosition(lerp(c.fromX, barTargetX, e), lerp(Math.min(c.fromY + 70, titleCeilingY), barTargetY, e), 0);
                 const s = lerp(1.1, 0.5, e);
                 c.node.setScale(s * u, s * u, 1);
                 setOp(c.op, 255 * (1 - e * 0.6));
