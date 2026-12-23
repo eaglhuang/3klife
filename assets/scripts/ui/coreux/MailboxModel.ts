@@ -92,7 +92,7 @@ export function letterItem(r: MindRequest, nameOf: (id: string) => string, t: Ma
     };
 }
 
-/** 武將來信：寄信人是武將，內文由 host 傳入（整封信，不包引號）；沒有按鈕，靠「去找他」「知道了」 */
+/** 武將來信：寄信人是武將，內文由 host 傳入（整封信，不包引號）；沒有按鈕，靠「去見一面」「知道了」 */
 export function lifeLetterItem(mail: LifeLetterMail, nameOf: (id: string) => string, bodyText: string, t: MailboxT): MailItem {
     return {
         key: `life:${mail.id}`, id: mail.id, type: 'life', generalId: mail.senderId, title: nameOf(mail.senderId),

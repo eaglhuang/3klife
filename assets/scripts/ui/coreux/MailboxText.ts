@@ -34,7 +34,7 @@ export const MAILBOX_TEXT = Object.freeze({
     'ui.mailbox.kind.ADVISE': '進言',
     'ui.mailbox.kind.DEFY_LETTER': '抗命信',
     'ui.mailbox.kind.life': '武將來信',
-    'ui.mailbox.btn.find': '去找他',
+    'ui.mailbox.btn.find': '去見一面',
     'ui.mailbox.why.ASK_PROMOTE': '想要升官',
     'ui.mailbox.why.ASK_BATTLE': '想再打一場',
     'ui.mailbox.why.REDEEM': '想再試一次',

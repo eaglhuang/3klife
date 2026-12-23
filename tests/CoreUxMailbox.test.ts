@@ -7,8 +7,11 @@ import { mailboxScreen } from '../assets/scripts/ui/coreux/MailboxLayout';
 import { keepMailOrder, letterItem, lifeLetterItem, mailOrder, nextMail, noteItem, quoteLine, type MailItem } from '../assets/scripts/ui/coreux/MailboxModel';
 import { MAILBOX_TEXT, mailboxText } from '../assets/scripts/ui/coreux/MailboxText';
 import { unreadLifeLetters, type LifeLetterMail } from '../assets/scripts/core/life/LifeLetters';
-import type { UxItem } from '../assets/scripts/ui/coreux/UxDraw';
-import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
+import { UX_MIN, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
+import { checkUxScreen, UX_TEST_SIZES, type UxTestSize } from './coreux/uxScreenCheck';
+
+/** 長信要檢查的尺寸（含 UX_TEST_SIZES 沒有的 1280x720、360x640） */
+const LONG_LETTER_SIZES: readonly UxTestSize[] = [{ w: 844, h: 390 }, { w: 667, h: 375 }, { w: 1280, h: 720 }, { w: 390, h: 844 }, { w: 360, h: 640 }];
 
 const t = mailboxText();
 const KINDS: readonly MindRequestKind[] = ['ASK_PROMOTE', 'ASK_BATTLE', 'REDEEM', 'APOLOGIZE', 'COMPLAIN_IDLE', 'ADVISE', 'DEFY_LETTER'];
@@ -141,7 +144,7 @@ export function createCoreUxMailboxSuite(): TestSuite {
         assert.isTrue(nextMail([cur, life('g2', { read: true })], cur.key) === null);
     });
 
-    suite.test('武將來信的按鈕：有 onFind 才有「去找他」，兩顆並排（橫直屏）；沒有就只剩「知道了」', () => {
+    suite.test('武將來信的按鈕：有 onFind 才有「去見一面」，兩顆並排（橫直屏）；沒有就只剩「知道了」', () => {
         const items = [life('g1')];
         const buttonsOf = (w: number, h: number, findable: boolean) => mailboxScreen(w, h, { items, openKey: 'life:g1', page: 0, answered: false, findable }, t)
             .items.flatMap((d) => (d.k === 'button' && d.name.startsWith('BtnLifeLetter') ? [d] : [])) as Array<Extract<UxItem, { k: 'button' }>>;
@@ -149,13 +152,13 @@ export function createCoreUxMailboxSuite(): TestSuite {
         for (const [w, h] of [[844, 390], [390, 844]]) {
             const both = buttonsOf(w, h, true);
             assert.equals('BtnLifeLetterAck-0,BtnLifeLetterFind-0', both.map((d) => d.name).join(','));
-            assert.equals('知道了,去找他', both.map((d) => d.label).join(','));
+            assert.equals('知道了,去見一面', both.map((d) => d.label).join(','));
             assert.equals(both[0].y, both[1].y);
             assert.isTrue(both[1].x > both[0].x);
         }
     });
 
-    suite.test('來信列表有寄信人頭像，紀要沒有；沒給 findable 時打開來信也不出現「去找他」', () => {
+    suite.test('來信列表有寄信人頭像，紀要沒有；沒給 findable 時打開來信也不出現「去見一面」', () => {
         const items = [life('g1'), ...notes()];
         const shown = mailboxScreen(390, 844, { items, openKey: '', page: 0, answered: false }, t).items;
         assert.isTrue(shown.some((d) => d.k === 'head' && d.id === 'g1'));
@@ -171,9 +174,8 @@ export function createCoreUxMailboxSuite(): TestSuite {
     });
 
     suite.test('武將來信各種手機與平板：不出界、不重疊、字與按鈕大小過版面檢查（長信也一樣）', () => {
-        // 設計每封約 80～150 字。實測：短橫屏（844x390）約 80 字以內能放進信紙，超過會「高度放不下」，
-        // 這是待總 PM 決定的版面問題（見 PR 內文），這裡先用 80 字的最長可放情況。
-        const long = '某'.repeat(80);
+        // 長信：150 個字（不含換行）、5 個換行。短橫屏分欄放不下時整頁看信，字級不可低於 UX_MIN
+        const long = Array.from({ length: 6 }, () => '某'.repeat(25)).join('\n');
         const items = [life('g1', {}, long), life('g2', { read: true }, long), ...notes()];
         for (const size of UX_TEST_SIZES) {
             for (const findable of [false, true]) {
@@ -183,6 +185,23 @@ export function createCoreUxMailboxSuite(): TestSuite {
                 }
             }
         }
+        for (const size of LONG_LETTER_SIZES) {
+            const s = mailboxScreen(size.w, size.h, { items, openKey: 'life:g1', page: 0, answered: false, findable: true }, t, size.insets);
+            assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'));
+            const body = s.items.find((d) => d.k === 'text' && d.text === long) as Extract<UxItem, { k: 'text' }>;
+            const min = size.h > size.w ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+            assert.isTrue(body.size >= min, `${size.w}x${size.h} 字級 ${body.size} 低於 ${min}`);
+        }
+    });
+
+    suite.test('短信在橫屏仍左列表右信件；長信在橫屏放不下時整頁看信（列表隱藏）', () => {
+        const short = life('g1', {}, '短信。');
+        const sShort = mailboxScreen(844, 390, { items: [short], openKey: 'life:g1', page: 0, answered: false, findable: true }, t).items;
+        assert.isTrue(sShort.some((d) => d.k === 'button' && d.name === 'MailRow-0'));
+        const long = Array.from({ length: 6 }, () => '某'.repeat(25)).join('\n');
+        const sLong = mailboxScreen(844, 390, { items: [life('g1', {}, long)], openKey: 'life:g1', page: 0, answered: false, findable: true }, t).items;
+        assert.isFalse(sLong.some((d) => d.k === 'button' && d.name === 'MailRow-0'));
+        assert.isTrue(sLong.some((d) => d.k === 'button' && d.name === 'BtnMailBack'));
     });
 
     suite.test('翻譯申請檔與程式裡的中文同值，沿用的舊文字真的存在', () => {

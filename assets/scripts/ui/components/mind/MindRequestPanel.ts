@@ -11,7 +11,7 @@ import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRul
 import { peekOrientation } from '../../core/OrientationManager';
 import { mindBadgeText, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
-import { mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
+import { mailboxAlone, mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
 import { keepMailOrder, letterItem, lifeLetterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
 import { unreadLifeLetters, type LifeLetterMail } from '../../../core/life/LifeLetters';
 import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
@@ -44,7 +44,7 @@ export interface MindRequestPanelHost {
     lifeLetterText?: (mail: LifeLetterMail) => string;
     /** 打開來信即算看過：紅點熄滅 */
     markLifeLetterRead?: (id: string) => void;
-    /** 「去找他」：面板先關信箱，再呼叫這裡（宿主負責跳到武將所在場所）；沒給就不顯示這顆鈕 */
+    /** 「去見一面」：面板先關信箱，再呼叫這裡（宿主負責跳到武將所在場所）；沒給就不顯示這顆鈕 */
     onFind?: (generalId: string) => void;
 }
 
@@ -235,9 +235,12 @@ export class MindRequestPanel {
         const items = keepMailOrder(this._items(), this._order);
         const item = items.find((m) => m.key === this._openKey);
         switch (verb) {
-            case 'back':
-                if (this._page.size().portrait && item) { this._openKey = ''; this.refresh(); } else this.close();
+            case 'back': {
+                // 整頁看信時返回鈕回列表，不直接關信箱
+                const s = this._page.size();
+                if (mailboxAlone(s.width, s.height, s.insets, item)) { this._openKey = ''; this.refresh(); } else this.close();
                 return;
+            }
             case 'page': this._listPage = Math.max(0, this._listPage + Number(arg)); this.refresh(); return;
             case 'open': this._openMail(arg); return;
             case 'reply': if (item) void this._answer(item.id, arg === '1'); return;
@@ -248,8 +251,9 @@ export class MindRequestPanel {
             }
             case 'ack': {
                 if (!item) return;
-                // 橫屏接著看下一封；直屏回列表
-                const next = this._page.size().portrait ? null : nextMail(items, item.key);
+                // 分欄的橫屏接著看下一封；整頁看信（直屏、或來信放不下）回列表
+                const s = this._page.size();
+                const next = mailboxAlone(s.width, s.height, s.insets, item) ? null : nextMail(items, item.key);
                 // 只有紀要「知道了」會移出信箱；來信只是看完，留在列表（已讀）
                 if (item.type === 'note') this._host.dismissDigest?.(item.id);
                 if (next) this._openMail(next.key);

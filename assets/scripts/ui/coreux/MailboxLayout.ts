@@ -1,6 +1,7 @@
 // @spec-source → 季報信箱新畫面（PROG-2-12399），設計圖 橫式／直式 12～14
 /**
  * MailboxLayout — 信箱排版（純 TS）：橫屏左邊列表、右邊當面說話；直屏先列表，點一封才打開。
+ * 武將來信在橫屏若左右分欄連最小字級都放不下，就改整頁看信（列表隱藏，返回鈕回列表）。
  * Unity 對照：等同兩份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
 import type { MailItem } from './MailboxModel';
@@ -18,7 +19,7 @@ export interface MailboxView {
     page: number;
     /** 這次打開信箱後已經回過信（標題改說「還有幾封」） */
     answered: boolean;
-    /** host 有給 onFind 才顯示武將來信的「去找他」；沒給就只剩「知道了」 */
+    /** host 有給 onFind 才顯示武將來信的「去見一面」；沒給就只剩「知道了」 */
     findable?: boolean;
 }
 
@@ -36,7 +37,61 @@ function rowMetrics(f: UxFrame, area: UxRect, total: number): { rowH: number; ga
     return { rowH, gap, pagerH, ...uxRows(total, area.h, rowH, gap, pagerH) };
 }
 
-/** 某一封在第幾頁（開信或看下一封時把列表翻到那一頁） */
+/** 內容區起點 y（標題列的高度；用空字串跑一次 uxHeader 取回傳值，不畫出來） */
+function contentTop(f: UxFrame): number {
+    return uxHeader(f, [], { back: '', backName: '', title: '', sub: '' });
+}
+
+/** 橫屏分欄時，信件要放的右半邊 */
+function splitPane(f: UxFrame, top: number): UxRect {
+    const { x, y, w, h } = f.safe;
+    const area = listArea(f, top);
+    const rx = area.x + area.w + 32;
+    return { x: rx, y: top, w: x + w - 28 - rx, h: y + h - 28 - top };
+}
+
+/** 整頁看信時的區域 */
+function fullPane(f: UxFrame, top: number): UxRect {
+    const { x, y, w, h } = f.safe;
+    return { x: x + 14, y: top, w: w - 28, h: y + h - 20 - top };
+}
+
+/** 打開的信要占的區域：扣掉下方按鈕列 */
+function openStage(f: UxFrame, area: UxRect): UxRect {
+    const btnH = f.portrait ? 60 : 112;
+    const gap = f.portrait ? 14 : 22;
+    return { x: area.x, y: area.y, w: area.w, h: area.h - btnH - gap };
+}
+
+/** 信紙排版：字級由 uxFitText 決定；fit.fits 為 false 表示最小字級也放不下 */
+function paperOf(f: UxFrame, stage: UxRect, m: MailItem, alone: boolean) {
+    const p = f.portrait;
+    const letter = m.type !== 'note';
+    const margin = p ? 12 : 32;
+    const padX = p ? 16 : 34;
+    const padY = p ? 12 : 24;
+    const titleH = p ? 32 : 62;
+    const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    const px = !p && letter ? stage.x + stage.w * (alone ? 0.22 : 0.45) : stage.x + margin;
+    const pw = stage.x + stage.w - margin - px;
+    const maxBody = stage.h * (p && letter ? 0.6 : 1) - margin * 2 - padY * 2 - titleH;
+    const fit = uxFitText(m.body, pw - padX * 2, maxBody, p ? 18 : 38, min);
+    return { margin, padX, padY, titleH, px, pw, fit, paperH: fit.height + padY * 2 + titleH };
+}
+
+/**
+ * 這封信要不要整頁看（列表隱藏、返回鈕回列表）。
+ * 直屏一律整頁；橫屏只有武將來信會：分欄時連最小字級都放不下信紙才整頁。其他信橫屏一律分欄。
+ * 信箱畫面與 MindRequestPanel 的返回、知道了都用這一個判斷。
+ */
+export function mailboxAlone(width: number, height: number, insets: UxInsets | undefined, item: MailItem | null | undefined): boolean {
+    if (!item) return false;
+    const f = uxFrame(width, height, insets);
+    if (f.portrait) return true;
+    if (item.type !== 'life') return false;
+    return !paperOf(f, openStage(f, splitPane(f, contentTop(f))), item, false).fit.fits;
+}
+
 export function mailPageOf(width: number, height: number, insets: UxInsets | undefined, items: readonly MailItem[], key: string): number {
     const f = uxFrame(width, height, insets);
     const top = f.safe.y + (f.portrait ? 70 : 146);
@@ -72,30 +127,22 @@ function drawList(f: UxFrame, out: UxItem[], area: UxRect, view: MailboxView): v
     if (pages > 1) uxPager(f, out, { x: area.x, y: area.y + area.h - pagerH, w: area.w, h: pagerH }, page, pages, 'MailPage');
 }
 
-/** 上半是武將站在面前說話，下半是按鈕 */
-function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: MailItem | null, t: MailboxT, findable: boolean): void {
+/** 上半是武將站在面前說話，下半是按鈕。alone 為整頁看信（直屏一律整頁；橫屏只有來信放不下時） */
+function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: MailItem | null, t: MailboxT, findable: boolean, alone: boolean): void {
     const p = f.portrait;
     const btnH = p ? 60 : 112;
-    const gap = p ? 14 : 22;
-    const stage = { x: area.x, y: area.y, w: area.w, h: area.h - btnH - gap };
+    const stage = openStage(f, area);
     const letter = m.type !== 'note';
-    const ph = p ? Math.min(560, stage.h * 1.02) : 900;
+    const ph = p ? Math.min(560, stage.h * 1.02) : alone ? Math.min(stage.h * 1.02, stage.w * 0.3) : 900;
+    // 整頁橫屏：立繪擠在左邊兩成寬，紙從 22% 開始，不蓋到臉
+    const portraitX = p ? stage.x + (stage.w - ph * 2 / 3) / 2 : alone ? stage.x + (stage.w * 0.2 - ph * 2 / 3) / 2 : stage.x + stage.w * 0.24 - ph / 3;
     out.push({
         k: 'image', path: letter ? MAIL_BG : NOTE_BG, bright: letter ? 0.75 : 0.85, framed: true, ...stage,
-        ...(letter ? { portrait: { id: m.generalId, w: ph * 2 / 3, h: ph, x: p ? stage.x + (stage.w - ph * 2 / 3) / 2 : stage.x + stage.w * 0.24 - ph / 3, y: stage.y + (p ? 10 : 14) } } : {}),
+        ...(letter ? { portrait: { id: m.generalId, w: ph * 2 / 3, h: ph, x: portraitX, y: stage.y + (p ? 10 : 14) } } : {}),
     });
 
     // 說話的紙：高度跟著字數長，字太多才縮小
-    const margin = p ? 12 : 32;
-    const padX = p ? 16 : 34;
-    const padY = p ? 12 : 24;
-    const px = !p && letter ? stage.x + stage.w * 0.45 : stage.x + margin;
-    const pw = stage.x + stage.w - margin - px;
-    const titleH = p ? 32 : 62;
-    const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
-    const maxBody = stage.h * (p && letter ? 0.6 : 1) - margin * 2 - padY * 2 - titleH;
-    const fit = uxFitText(m.body, pw - padX * 2, maxBody, p ? 18 : 38, min);
-    const paperH = fit.height + padY * 2 + titleH;
+    const { margin, padX, padY, titleH, px, pw, fit, paperH } = paperOf(f, stage, m, alone);
     const py = p ? stage.y + stage.h - margin - paperH : stage.y + Math.max(margin, Math.min(letter ? 60 : 999, (stage.h - paperH) / 2));
     out.push({ k: 'box', style: 'paper', x: px, y: py, w: pw, h: paperH });
     const nameSize = p ? 22 : 44;
@@ -110,7 +157,7 @@ function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: Ma
             buttons.push({ name: `BtnMindReply-0-${b.accept ? 'yes' : 'no'}`, action: `reply:${b.accept ? 1 : 0}`, label: b.label, gold: b.accept || m.buttons.length === 1 });
         }
     } else if (m.type === 'life') {
-        // 武將來信：「去找他」是主按鈕（沒有 onFind 就不出現）；「知道了」回列表或下一封
+        // 武將來信：「去見一面」是主按鈕（沒有 onFind 就不出現）；「知道了」回列表或下一封
         buttons.push({ name: 'BtnLifeLetterAck-0', action: 'ack', label: t('ui.season_digest.btn_ack'), gold: !findable });
         if (findable) buttons.push({ name: 'BtnLifeLetterFind-0', action: 'go', label: t('ui.mailbox.btn.find'), gold: true });
     } else if (letter) {
@@ -136,7 +183,7 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
     const p = f.portrait;
     const out = uxBackdrop(f, MAIL_BG);
     const open = view.items.find((m) => m.key === view.openKey) ?? null;
-    const alone = p && !!open;
+    const alone = mailboxAlone(width, height, insets, open);
     const top = uxHeader(f, out, {
         back: t(alone ? 'ui.mailbox.back' : 'life.panel.backToLobby'), backName: alone ? 'BtnMailBack' : 'BtnMindClose',
         title: t('ui.season_digest.mailbox_title'), sub: mailSummary(view.items, view.answered, t),
@@ -148,7 +195,7 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
         return { frame: f, items: out };
     }
     if (alone) {
-        drawOpen(f, out, { x: x + 14, y: top, w: w - 28, h: bottom - 20 - top }, open!, nextMail(view.items, open!.key), t, !!view.findable);
+        drawOpen(f, out, fullPane(f, top), open!, nextMail(view.items, open!.key), t, !!view.findable, true);
         return { frame: f, items: out };
     }
     const area = listArea(f, top);
@@ -157,9 +204,8 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
         out.push({ k: 'text', text: t('ui.mailbox.hint'), size: 13, color: 'dim', align: 'center', wrap: true, x: x + 12, y: bottom - 20 - 40, w: w - 24, h: 40 });
         return { frame: f, items: out };
     }
-    const rx = area.x + area.w + 32;
-    const right = { x: rx, y: top, w: x + w - 28 - rx, h: bottom - 28 - top };
-    if (open) drawOpen(f, out, right, open, nextMail(view.items, open.key), t, !!view.findable);
+    const right = splitPane(f, top);
+    if (open) drawOpen(f, out, right, open, nextMail(view.items, open.key), t, !!view.findable, false);
     else out.push({ k: 'text', text: t('ui.mailbox.pick'), size: 36, color: 'dim', align: 'center', ...right });
     return { frame: f, items: out };
 }
