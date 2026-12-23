@@ -349,6 +349,8 @@ export interface LifeDeathResult {
     grudges: Array<{ who: string; against: string; cause: LifeCause }>;
     /** 親人被殺但查不到兇手（不產生仇人） */
     missingKiller: string[];
+    /** 每位該難過的人與分量（含不寫進檔案的普通朋友） */
+    weights: Array<{ who: string; victim: string; weight: number }>;
 }
 
 /** 死亡完成處呼叫：親友記「親人過世」；知道兇手時產生仇人 */
@@ -357,11 +359,13 @@ export function applyLifeDeaths(
     tierOf: (id: string) => LifeTier = () => 'mid',
     seeds?: RelationSeedTable,
 ): LifeDeathResult {
-    const out: LifeDeathResult = { mourners: [], grudges: [], missingKiller: [] };
+    const out: LifeDeathResult = { mourners: [], grudges: [], missingKiller: [], weights: [] };
     for (const death of deaths) {
         let missing = false;
         for (const id of livingIds) {
             if (id === death.victimId) continue;
+            const weight = mourningWeight(state, ctx, id, death.victimId);
+            if (weight > 0) out.weights.push({ who: id, victim: death.victimId, weight });
             const friend = readLifeProfile(state, id)?.relations.some((r) => r.target === death.victimId && r.kind === 'companion' && r.strength >= FRIEND_STRENGTH) === true;
             const kin: KinKind | 'friend' | null = kinKindOf(ctx, id, death.victimId) ?? (friend ? 'friend' : null);
             if (!kin) continue;
@@ -386,6 +390,17 @@ export function applyLifeDeaths(
         if (missing) out.missingKiller.push(death.victimId);
     }
     return out;
+}
+
+/** 喪親分量（作息用）：血親、配偶、結義 1；好友 0.6；普通朋友 0.3；沒交情 0 */
+export const MOURNING_WEIGHT = { kin: 1, friend: 0.6, acquaintance: 0.3 } as const;
+export function mourningWeight(state: LifeProfileState, ctx: KinContext, self: string, victim: string): number {
+    if (self === victim) return 0;
+    if (kinKindOf(ctx, self, victim)) return MOURNING_WEIGHT.kin;
+    const r = readLifeProfile(state, self)?.relations.find((x) => x.target === victim);
+    if (r?.kind === 'sworn' || r?.kind === 'married') return MOURNING_WEIGHT.kin;
+    if (r?.kind !== 'companion' || r.strength <= 0) return 0;
+    return r.strength >= FRIEND_STRENGTH ? MOURNING_WEIGHT.friend : MOURNING_WEIGHT.acquaintance;
 }
 
 /** 子女繼承父母的仇：強度對折，會慢慢淡（原因 I） */
