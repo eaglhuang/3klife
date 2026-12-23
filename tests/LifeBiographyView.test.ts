@@ -223,6 +223,12 @@ export function createLifeBiographyViewSuite(): TestSuite {
         assert.equals(before, JSON.stringify(state), '不寫存檔');
     });
 
+    suite.test('唯讀守門：原始碼不引用任何存檔寫入介面', () => {
+        const src = fs.readFileSync(SRC, 'utf8');
+        const writers = /\b(updateLifeProfile|putRelation|addLifeEvent|recordLifeEncounters|encodeLifeProfile|nudgeTrait|noteLifePlace|setLifeSkills|saveLifeProfile|writeLifeProfile|record)\b/;
+        assert.isTrue(!writers.test(src), `LifeBiographyView 不得引用寫入介面：${(src.match(writers) || [''])[0]}`);
+    });
+
     suite.test('決定性文字掃描：不得用 Math.round／random、Date.now、new Date、toFixed、parseFloat、performance.now', () => {
         const text = fs.readFileSync(SRC, 'utf8');
         const banned = [/\bMath\.round\b/, /\bMath\.random\b/, /\bDate\.now\b/, /\bnew Date\(/, /\.toFixed\(/, /\bparseFloat\(/, /\bperformance\.now\b/];

@@ -193,6 +193,7 @@ export function createLifeProfileStoreSuite(): TestSuite {
             }
         };
         walk(root);
+        // LifeBiographyView：人物小傳唯讀資料層，讀 lifeProfile 排出可見欄位；不寫存檔、不進價格促銷（見 LifeBiographyView.test 唯讀守門）
         const allowed = /(shared[\\/](LifeProfile\w+|LifeSchedule|LifePreference|HeroRelationSeeds|LordDeedsStore|LifeBiographyView)|GameSession|PlayerSaveService|SyncDeltaDefer|LifeProfileBattle|ServiceLoader)\.ts$/;
         const users = files.filter((f) => /LifeProfile(Store|Codec)|\blifeProfile\b|lifeProfileOf/.test(fs.readFileSync(f, 'utf8'))).filter((f) => !allowed.test(f));
         assert.equals('', users.join(','), '白名單外引用');
