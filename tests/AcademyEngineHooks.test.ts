@@ -22,6 +22,18 @@ import { failRateReductionOf } from '../assets/scripts/core/systems/nurture/Acad
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_MOOD_STAGE_RULES, ACADEMY_MOOD_STAGES } from '../assets/scripts/core/systems/nurture/AcademyMood';
+
+/** 心情開關暫時設定，跑完還原（同 AcademyMoodBoundary.test.ts 寫法） */
+function withMoodStages<T>(enabled: boolean, fn: () => T): T {
+    const prev = ACADEMY_MOOD_STAGES.enabled;
+    ACADEMY_MOOD_STAGES.enabled = enabled;
+    try { return fn(); } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
+}
+
+/** 心情段位錨點（取自 academy-mood.json）：段 2 普通、段 3 好 */
+const ACADEMY_MOOD_STAGE_ANCHOR_NORMAL = ACADEMY_MOOD_STAGE_RULES.stageAnchorMood[2];
+const ACADEMY_MOOD_STAGE_ANCHOR_GOOD = ACADEMY_MOOD_STAGE_RULES.stageAnchorMood[3];
 
 function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     const base = createAcademySnapshot({
@@ -134,12 +146,26 @@ export function createAcademyEngineHooksSuite(): TestSuite {
     });
 
     suite.test('受傷時訓練失敗率加 failBonusPct，預覽與結算同源', () => {
-        const base = makeSnapshot('fail-rate', { energy: 100 });
-        const hurt = { ...base, injury: { kind: 'sprain' as const, turnsLeft: 2 } };
-        const clean = previewAcademyTrain(base, 'int', 0);
-        const injured = previewAcademyTrain(hurt, 'int', 0);
-        const delta = Math.round((injured.failRate - clean.failRate) * 100);
-        assert.equals(ACADEMY_INJURY_RULES.sprain.failBonusPct, delta, '失敗率多 20 個百分點');
+        withMoodStages(true, () => {
+            // 心情固定在普通段（段位 2，trainSuccessModPct = 0）
+            const base = { ...makeSnapshot('fail-rate', { energy: 100 }), mood: ACADEMY_MOOD_STAGE_ANCHOR_NORMAL };
+            const hurt = { ...base, injury: { kind: 'sprain' as const, turnsLeft: 2 } };
+            const clean = previewAcademyTrain(base, 'int', 0);
+            const injured = previewAcademyTrain(hurt, 'int', 0);
+            const delta = Math.round((injured.failRate - clean.failRate) * 100);
+            assert.equals(ACADEMY_INJURY_RULES.sprain.failBonusPct, delta, '失敗率多 20 個百分點');
+        });
+    });
+
+    suite.test('心情好時受傷差值為 10（段位 3，trainSuccessModPct = +10）', () => {
+        withMoodStages(true, () => {
+            const base = { ...makeSnapshot('fail-rate-good', { energy: 100 }), mood: ACADEMY_MOOD_STAGE_ANCHOR_GOOD };
+            const hurt = { ...base, injury: { kind: 'sprain' as const, turnsLeft: 2 } };
+            const clean = previewAcademyTrain(base, 'int', 0);
+            const injured = previewAcademyTrain(hurt, 'int', 0);
+            const delta = Math.round((injured.failRate - clean.failRate) * 100);
+            assert.equals(10, delta, '心情好時失敗率差值為 10 個百分點');
+        });
     });
 
     suite.test('受傷時指定屬性成長打折，其他屬性不變', () => {
