@@ -144,3 +144,11 @@ export function planHallWalkers(input: Readonly<WalkerPlanInput>): WalkerPlan {
         rotated,
     };
 }
+
+/**
+ * 大廳能上場的門檻（PROG-2-12770）：有 Spine 骨架會走，或有 Q 版全身圖可站；兩者都沒有的武將不排進大廳。
+ * hasFigure 由呼叫端注入（resources 查得到才算），本函式不依賴 cc。
+ */
+export function filterStageable<T extends WalkerCandidate>(owned: readonly T[], hasFigure: (id: string) => boolean): T[] {
+    return owned.filter(c => c.walkable || hasFigure(c.id));
+}
