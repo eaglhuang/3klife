@@ -20,8 +20,8 @@ import {
     STUDENT_RIM_OFFSETS, STUDENT_RIM_RGB, STUDENT_SHADOW_RGB,
     chibiOf, courseIconOf, headOf, sceneOf, studentChibiOf, studentHeroOf, studentShadowOf,
 } from './AcademyMobileArt';
-import { LESSON_BASE_SOURCE, fitChunksToGain, planNumberChunks } from './AcademyLessonSplit';
-import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
+import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
+import { LESSON_CHUNK_LIFE_MS, LessonClock, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
 import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
 
 /** 候選載圖等多久（毫秒）還沒好就先用替代畫面開演 */
@@ -437,7 +437,9 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 數字上升的天花板：標題條下緣再往下 12 px（與標題條同一座標系）
     const titleCeilingY = H / 2 - inset.top - (10 + titleH) * u - 12 * u;
     // ── 噴出數字：「+N」在頭上冒出，再飛進結算條（加總恰等於實際增量）──
-    const chunks = input.failed ? [] : fitChunksToGain(planNumberChunks(input.split), gain);
+    const fitted = input.failed ? [] : fitChunksToGain(planNumberChunks(input.split), gain);
+    // 同一時段、同一能力的併成一個數字（加總不變），避免多顆「+n」擠在同一處
+    const chunks = mergeMomentChunks(fitted, (i) => Math.floor(lessonChunkStartMs(i, fitted.length) / LESSON_CHUNK_LIFE_MS), input.split.stat);
     const values = chunks.map((c) => c.value);
     const chunkViews: ChunkView[] = chunks.map((c, i) => {
         const a = c.source === LESSON_BASE_SOURCE ? student : actors.find((x) => x.id === c.source) || student;
@@ -449,7 +451,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         // 數字起點在學員頭頂旁（側邊），三條車道左中右輪流，相鄰數字不會疊在同一處
         const lane = (i % 3) - 1;
         const side = a.homeX < 0 ? 1 : -1;
-        const jx = side * a.h * 0.42 + lane * 36 * u;
+        const jx = side * a.h * 0.42 + lane * 44 * u; // 車道間距 ≥ 一個字寬（最大字級 40）
         return { node: l.node, op, label: l, source: c.source, value: c.value, fromX: a.homeX + jx, fromY: a.homeY + a.h * 0.7 };
     });
 

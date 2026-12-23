@@ -57,8 +57,7 @@
     },
     "academy.interrupt.m.backdrop.bg": {
       "kind": "color-rect",
-      "color": "#00000099",
-      "alpha": 255
+      "color": "#00000099"
     },
     "academy.interrupt.m.stroke.bg": {
       "kind": "color-rect",
