@@ -55,6 +55,8 @@ import factorsJson from '../../../../resources/data/life-factors.json';
 import scenesJson from '../../../../resources/data/life-scenes.json';
 import rosterJson from '../../../../resources/data/life-roster.json';
 import { LIFE_GENERAL_PREFS } from '../../../core/life/GeneralPrefsLoader';
+import generalsJson from '../../../../resources/data/generals.json';
+import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
 import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
@@ -241,6 +243,17 @@ const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
+
+/**
+ * 玩家名冊武將的等級（與武將詳情頁同欄位 level）。
+ * 名冊條目的靜態型別是 GeneralConfig，沒有 level；只在執行期有此欄位，故用 `in` 收窄，不做強制轉型。
+ * 沒有或非數字時回 undefined（角落不畫數字）。
+ */
+function rosterLevelOf(entry: GeneralConfig | undefined): number | undefined {
+    if (!entry || !('level' in entry)) return undefined;
+    const lv: unknown = entry.level;
+    return typeof lv === 'number' ? lv : undefined;
+}
 
 /** 本機偏好（首次提示的已看進度）；localStorage 不可用時回 null，提示照常顯示但不記錄 */
 export function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
@@ -1292,6 +1305,8 @@ export class LifeProtoScene extends Component {
             t: this.t,
             search: (q) => resolver.search(this.findRoster(), q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
             realIdOf: (id) => this.realIdOfActor(id),
+            generalOf: (realId) => (generalsJson as unknown as GeneralConfig[]).find((g) => g.id === realId),
+            levelOf: (realId) => rosterLevelOf(services().session.roster.find((g) => g.id === realId)),
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
             go: (sceneId) => this.onVenueTap(sceneId),
             onClose: () => undefined,

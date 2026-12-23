@@ -274,19 +274,19 @@ export class ActionCommandComposite extends CompositePanel {
         if (endNode) {
             this._endTurnStyle = BattleButtonStyle.attach(endNode, {
                 variant: 'jade', icon: 'endturn', iconLayout: 'left', label: binder.getLabel('EndTurnLabel'),
-                captionKey: 'battle.end_turn', fontSize: 30, bold: true,
+                captionKey: 'battle.end_turn', fontSize: 34, bold: true,
             });
         }
         const tacticsNode = binder.getNode('TacticsBtn');
         if (tacticsNode) {
             this._tacticsStyle = BattleButtonStyle.attach(tacticsNode, {
-                variant: 'secondary', icon: 'tactics', iconLayout: 'corner', iconSize: 12, label: this._tacticsLabel, fontSize: 19, bold: true,
+                variant: 'secondary', icon: 'tactics', iconLayout: 'corner', iconSize: 12, label: this._tacticsLabel, fontSize: 23, bold: true,
             });
         }
         const duelNode = binder.getNode('DuelBtn');
         if (duelNode) {
             this._duelStyle = BattleButtonStyle.attach(duelNode, {
-                variant: 'gold', icon: 'sortie', iconLayout: 'corner', iconSize: 16, label: binder.getLabel('DuelLabel'), fontSize: 26, bold: true,
+                variant: 'gold', icon: 'sortie', iconLayout: 'corner', iconSize: 16, label: binder.getLabel('DuelLabel'), fontSize: 30, bold: true,
             });
         }
     }

@@ -305,6 +305,17 @@ export function createLifeProfileStoreSuite(): TestSuite {
         assert.equals(0, readLifeProfile(state, 'mate')!.events.length, '普通朋友不寫大事');
     });
 
+    suite.test('喪親分量：血親與結義 1、好友 0.6、普通朋友 0.3、沒交情 0', () => {
+        const state: LifeProfileState = {};
+        const ctx = { parentsOf: (id: string) => (id === 'son' ? ['dead'] : []), spouseOf: () => [], swornOf: (id: string) => (id === 'oath' ? ['dead'] : []), bloodlineOf: () => '' };
+        for (const [id, strength] of [['pal', 70], ['mate', 20]] as const) {
+            updateLifeProfile(state, id, 'mid', (p) => putRelation(p, { target: 'dead', kind: 'companion', strength, cause: 'N', season: 0 }));
+        }
+        const out = applyLifeDeaths(state, ctx, [{ victimId: 'dead', killerId: '', slain: false }], ['son', 'oath', 'pal', 'mate', 'other'], 0);
+        assert.equals('son:1,oath:1,pal:0.6,mate:0.3', out.weights.map((w) => `${w.who}:${w.weight}`).join(','), '分量');
+        assert.equals(0, readLifeProfile(state, 'mate')!.events.length, '普通朋友不寫大事');
+    });
+
     suite.test('沒有 lifeProfile 的舊存檔正常載入，讀得到預設檔案，之後照常寫入', async () => {
         const adapter = new MemoryStorageAdapter();
         const first = new GameSession(75);
