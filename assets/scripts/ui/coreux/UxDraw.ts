@@ -117,11 +117,11 @@ export function uxBackdrop(f: UxFrame, path: string, bright = 0.42): UxItem[] {
 }
 
 /** 上方標題列：返回鈕、標題、一行說明，右邊可放一項資源或一顆按鈕（兩者擇一）。回傳內容區起點 y */
-export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string }; button?: { name: string; action: string; label: string } }): number {
+export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string }; button?: { name: string; action: string; label: string }; /** 只抬高下限（框單位）；不給就照舊，大廳不受影響 */ minTap?: number; minSub?: number }): number {
     const p = f.portrait;
     const h = p ? 58 : 122;
     const { x, y, w } = f.safe;
-    const tap = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
+    const tap = Math.max(p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap, o.minTap ?? 0);
     const font = p ? 14 : 32;
     const pad = p ? 8 : 28;
     const btnW = Math.ceil(uxTextWidth(o.back, font) + (p ? 34 : 88));
@@ -143,7 +143,7 @@ export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName:
         tw = vx - labelW - (p ? 6 : 20) - tx;
     }
     out.push({ k: 'text', text: o.title, size: p ? 18 : 44, color: 'cream', bold: true, x: tx, y: y + (p ? 5 : 8), w: tw, h: p ? 26 : 60 });
-    out.push({ k: 'text', text: o.sub, size: p ? 13 : 29, color: 'dim', x: tx, y: y + (p ? 31 : 68), w: tw, h: p ? 20 : 44 });
+    out.push({ k: 'text', text: o.sub, size: Math.max(p ? 13 : 29, o.minSub ?? 0), color: 'dim', x: tx, y: y + (p ? 31 : 68), w: tw, h: p ? 20 : 44 });
     return y + h + (p ? 12 : 24);
 }
 
