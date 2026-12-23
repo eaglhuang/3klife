@@ -32,6 +32,10 @@ export interface LessonGainSplit {
 export interface LessonSceneInput {
     studentId: string;
     studentName: string;
+    /** 學員性別（缺＝男）；沒圖時決定剪影髮型 */
+    studentGender?: string | null;
+    /** 學員年齡（缺或 ≥15＝teen）；決定 child／teen 圖與剪影 */
+    studentAge?: number | null;
     stat: AcademyStatKey;
     /** 已查好語系的課程標題 */
     title: string;

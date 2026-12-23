@@ -65,11 +65,37 @@ export function courseIconOf(stat: AcademyMobileStat): string[] {
     return [...academyIconCandidates('training', stat), ...academyIconCandidates('stat', stat)];
 }
 
-/** 學員大立繪候選路徑：半身像 → 學府現用的立繪（與 AcademyStageHost 同順序）。 */
-export function studentHeroOf(id: string): string[] {
-    const general = generalIdFromKey(id);
-    const resolved = resolveGeneralPortraitResources({ id: general });
-    return [...bustCandidates(general), resolved.primary, ...resolved.fallbacks];
+/** 學員性別（只分 f／m；判不出當 m）。 */
+export type StudentGender = 'f' | 'm';
+/** 學員年紀段（判不出當 teen）。 */
+export type StudentStage = 'child' | 'teen';
+
+export function studentGenderOf(gender?: string | null): StudentGender {
+    return gender === '女' || gender === 'f' || gender === 'female' ? 'f' : 'm';
+}
+
+export function studentStageOf(age?: number | null): StudentStage {
+    return typeof age === 'number' && age > 0 && age < 15 ? 'child' : 'teen';
+}
+
+const STUDENT_DIR = 'sprites/generals/students';
+
+/**
+ * 學員圖路徑（只回學員自己的圖，永遠不落到武將立繪）。
+ * 檔名：sprites/generals/students/student_{child|teen}_{f|m}_{full|chibi}
+ * 沒有圖檔時回空陣列，呼叫端改畫剪影（依性別、髮型區分，淡金邊）。
+ */
+export function studentHeroOf(_id: string, target?: { gender?: string | null; age?: number | null }): string[] {
+    const g = studentGenderOf(target?.gender);
+    const stage = studentStageOf(target?.age);
+    return [`${STUDENT_DIR}/student_${stage}_${g}_full`];
+}
+
+/** 學員 Q 版全身候選路徑；沒有圖回空陣列（呼叫端畫剪影）。 */
+export function studentChibiOf(_id: string, target?: { gender?: string | null; age?: number | null }): string[] {
+    const g = studentGenderOf(target?.gender);
+    const stage = studentStageOf(target?.age);
+    return [`${STUDENT_DIR}/student_${stage}_${g}_chibi`];
 }
 
 /** Q 頭候選路徑：Q 頭 → 既有頭像 → 未知頭像（依性別）。 */
