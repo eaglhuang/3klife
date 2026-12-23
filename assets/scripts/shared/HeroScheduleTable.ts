@@ -1,6 +1,6 @@
 /**
- * HeroScheduleTable — 企劃作息資料（resources/data/hero-daily-schedule-spring.json）的唯一 adapter。
- * 企劃之後改成分數表時只換這個檔；資料只當資料讀。第一版只有春季，其他季節沿用。
+ * HeroScheduleTable — 企劃作息資料（resources/data/hero-daily-schedule-4seasons.json；舊的春季檔也讀得）的唯一 adapter。
+ * 資料只當資料讀；沒有該季的列時沿用春季。
  */
 export type SchedulePersona = 'P_BOLD' | 'P_CALM' | 'P_WITTY' | 'P_PROUD';
 export type ScheduleRole = 'warrior' | 'strategist' | 'official' | 'female_general';
@@ -14,7 +14,8 @@ export interface ScheduleEntry {
 }
 
 export interface ScheduleTable {
-    base(persona: SchedulePersona, role: ScheduleRole, period: SchedulePeriod): ScheduleEntry | null;
+    /** season：0 春、1 夏、2 秋、3 冬 */
+    base(persona: SchedulePersona, role: ScheduleRole, period: SchedulePeriod, season?: number): ScheduleEntry | null;
     /** 名將特例（用中文姓名查）；沒有回 null */
     named(name: string): { persona: SchedulePersona; period: SchedulePeriod; entry: ScheduleEntry } | null;
 }
@@ -25,16 +26,19 @@ interface RawRow {
     personaId?: string;
     roleId?: string;
     period?: string;
+    season?: string;
     locationId?: string;
     activityTag?: string;
     companionRule?: string;
 }
 
+export const SCHEDULE_SEASONS: readonly string[] = ['spring', 'summer', 'autumn', 'winter'];
+
 export function adaptHeroScheduleTable(raw: unknown): ScheduleTable {
-    const src = (raw ?? {}) as { springSchedules?: RawRow[]; namedOverrides?: RawRow[] };
+    const src = (raw ?? {}) as { schedules?: RawRow[]; springSchedules?: RawRow[]; namedOverrides?: RawRow[] };
     const rows = new Map<string, ScheduleEntry>();
-    for (const r of src.springSchedules ?? []) {
-        if (r.locationId && r.activityTag) rows.set(`${r.personaId}|${r.roleId}|${r.period}`, { locationId: r.locationId, activity: r.activityTag, companionRule: r.companionRule ?? 'solo' });
+    for (const r of src.schedules ?? src.springSchedules ?? []) {
+        if (r.locationId && r.activityTag) rows.set(`${r.season ?? 'spring'}|${r.personaId}|${r.roleId}|${r.period}`, { locationId: r.locationId, activity: r.activityTag, companionRule: r.companionRule ?? 'solo' });
     }
     const heroes = new Map<string, { persona: SchedulePersona; period: SchedulePeriod; entry: ScheduleEntry }>();
     for (const r of src.namedOverrides ?? []) {
@@ -43,7 +47,7 @@ export function adaptHeroScheduleTable(raw: unknown): ScheduleTable {
         }
     }
     return {
-        base: (persona, role, period) => rows.get(`${persona}|${role}|${period}`) ?? null,
+        base: (persona, role, period, season = 0) => rows.get(`${SCHEDULE_SEASONS[season % 4]}|${persona}|${role}|${period}`) ?? rows.get(`spring|${persona}|${role}|${period}`) ?? null,
         named: (name) => heroes.get(name) ?? null,
     };
 }

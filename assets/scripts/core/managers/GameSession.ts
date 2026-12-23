@@ -26,7 +26,8 @@ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, 
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeEncounters, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
-import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
+import { applyDrift, effectiveDrift } from '../../shared/LifePreference';
+import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier, type LifeTrait, type TraitVector } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
@@ -2626,6 +2627,15 @@ export class GameSession implements AcademyRecordPort {
         return this.lifeProfileOf(generalId) ?? emptyLifeProfile(this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds))));
     }
 
+    /** 目前的喜好偏移（排作息當 subject.delta；整季沒往來的已扣掉） */
+    public lifeDriftOf(generalId: string): Partial<TraitVector> {
+        return effectiveDrift(this.lifeProfileOrDefaultOf(generalId), this._clock.state.totalSeasonsElapsed);
+    }
+    /** 把排作息得到的偏移寫回檔案；contacted＝這次有答應或提出邀約 */
+    public applyLifeDrift(generalId: string, nudges: ReadonlyArray<{ trait: LifeTrait; delta: number }>, contacted: boolean): void {
+        const tier = this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds)));
+        updateLifeProfile(this._lordDeeds, generalId, tier, (p) => applyDrift(p, nudges, contacted, this._clock.state.totalSeasonsElapsed));
+    }
     /** 全城撞上紀錄（排作息時當 encounterLog 傳入；seasonIndex 用目前累計季數） */
     public lifeEncounterLog(): EncounterRecord[] { return readLifeEncounters(this._lordDeeds); }
     /** 把排出來的撞上併回存檔；today 是目前遊戲日，沒有新的也可呼叫（清過季的） */

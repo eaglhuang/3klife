@@ -4,7 +4,8 @@
  * 每位武將一個字串（存檔 lifeProfile.p[武將id]）：
  *   版本|等級|傾向差|職業|常去地點|拿手技能|關係,關係|大事,大事
  *   - 等級：f 細、m 中、c 粗。
- *   - 傾向差：只寫非零項，大寫字母 A～H 代表八種傾向（順序見 LIFE_TRAITS），後接 36 進位數值。
+ *   - 傾向差：只寫非零項，大寫字母 A～H 代表八種傾向（順序見 LIFE_TRAITS），後接 36 進位數值；
+ *     I＝最後有往來的季序、J＝那一季已偏移的量（喜好偏移用，沒有就不寫）。
  *   - 地點：代號表索引*次數；代號表沒有的地點（一定含 _）原樣寫。
  *   - 關係：對象編號(共用字典 lordDict) + 種類 + 強度 + 原因 + 季序。
  *   - 大事：類別 + 季序 + [.對象編號]。
@@ -65,6 +66,8 @@ export interface LifeProfile {
     tier: LifeTier;
     /** 與天生值的差 */
     traits: Partial<TraitVector>;
+    /** 喜好偏移的記帳：最後有往來的季、那一季已偏移的量 */
+    drift?: { season: number; gained: number };
     job: string;
     places: Array<{ id: string; count: number }>;
     skills: string[];
@@ -106,7 +109,7 @@ export function encodeLifeProfile(p: LifeProfile, dictIds: readonly string[]): s
     const traits = LIFE_TRAITS.map((t, i) => {
         const v = roundHalfUp(p.traits[t] ?? 0);
         return v === 0 ? '' : `${String.fromCharCode(65 + i)}${b36(v)}`;
-    }).join('');
+    }).join('') + (p.drift ? `I${b36(p.drift.season)}J${b36(p.drift.gained)}` : '');
     const places = p.places.map((x) => {
         const code = LIFE_PLACE_CODES.indexOf(x.id);
         return `${code >= 0 ? b36(code) : clean(x.id)}*${b36(x.count)}`;
@@ -123,10 +126,17 @@ export function decodeLifeProfile(raw: unknown, dictIds: readonly string[]): Lif
     const parts = raw.split('|');
     if (parts.length !== 8 || parts[0] !== String(LIFE_PROFILE_CODEC_VERSION)) return null;
     const tier = TIER_NAMES[parts[1]];
-    if (!tier || !/^([A-H]-?[0-9a-z]+)*$/.test(parts[2])) return null;
+    if (!tier || !/^([A-J]-?[0-9a-z]+)*$/.test(parts[2])) return null;
     const out = emptyLifeProfile(tier);
-    const traitRe = /([A-H])(-?[0-9a-z]+)/g;
-    for (let m = traitRe.exec(parts[2]); m; m = traitRe.exec(parts[2])) out.traits[LIFE_TRAITS[m[1].charCodeAt(0) - 65]] = parseInt(m[2], 36);
+    const traitRe = /([A-J])(-?[0-9a-z]+)/g;
+    const drift = { season: 0, gained: 0 };
+    for (let m = traitRe.exec(parts[2]); m; m = traitRe.exec(parts[2])) {
+        const value = parseInt(m[2], 36);
+        if (m[1] === 'I') drift.season = value;
+        else if (m[1] === 'J') drift.gained = value;
+        else out.traits[LIFE_TRAITS[m[1].charCodeAt(0) - 65]] = value;
+        if (m[1] === 'I') out.drift = drift;
+    }
     out.job = parts[3];
     const list = (s: string): string[] => (s === '' ? [] : s.split(','));
     for (const item of list(parts[4])) {
