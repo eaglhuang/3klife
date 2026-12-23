@@ -119,6 +119,20 @@
       "screen": "instructor-gacha",
       "maxWidth": 8,
       "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.cost.price",
+      "zhTW": "單抽 {0} 靈玉・十連 {1} 靈玉",
+      "screen": "instructor-gacha",
+      "maxWidth": 22,
+      "note": "機率說明頁的價格列；十連價 1350 使用者 12/22 定案，每抽 135 暫定待總PM 確認。"
+    },
+    {
+      "key": "instructor.gacha.cost.short",
+      "zhTW": "券{0}",
+      "screen": "instructor-gacha",
+      "maxWidth": 5,
+      "note": "抽卡鈕窄價格框：「900＋券4」的券數。"
     }
   ]
 }

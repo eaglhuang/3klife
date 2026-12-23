@@ -181,6 +181,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected0"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock0",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock0",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -221,6 +234,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected1"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock1",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock1",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -261,6 +287,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected2"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock2",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock2",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -301,6 +340,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected3"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock3",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock3",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -341,6 +393,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected4"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock4",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock4",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -381,6 +446,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected5"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock5",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock5",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -421,6 +499,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected6"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock6",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock6",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               },
@@ -461,6 +552,19 @@
                     "skinSlot": "academy.supportform.selected.bg",
                     "children": [],
                     "id": "supportPickOwnSelected7"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock7",
+                    "widget": {
+                      "left": "72%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "70%"
+                    },
+                    "id": "supportPickOwnLock7",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
                   }
                 ]
               }

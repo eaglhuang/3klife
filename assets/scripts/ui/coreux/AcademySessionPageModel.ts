@@ -107,6 +107,24 @@ export interface SessionMenuInput {
 }
 
 /** 修業頁除了四週格與台詞之外的內容（疲勞字、課程卡、商店、事件面板），舊修業畫面有、新頁原本沒有的部分 */
+/** 外出結果小視窗的一枚數字：group 為圖示群組（stat／mood），text 組沒有圖示時只畫文字 */
+export interface SessionOutingChip { group: 'stat' | 'mood' | 'text'; key: string; text: string }
+
+/** 外出結果小視窗（文字都已由呼叫端查好語系）；開著時蓋在整頁最上層，點關閉才輪到下一個彈窗 */
+export interface SessionOutingResult {
+    heading: string;
+    title: string;
+    line: string;
+    /** academy-icon-map 的 outing 群組鍵 */
+    placeIconKey: string;
+    chips: SessionOutingChip[];
+    /** 相遇一行；沒有相遇為空字串 */
+    encounter: string;
+    helpOpen: boolean;
+    helpBody: string;
+    closeLabel: string;
+}
+
 export interface AcademySessionExtra {
     /** 精力、心情與疲勞提示字（連續訓練、同校加成、夏訓提示都在這一行或下一行） */
     energyLine: string;
@@ -132,6 +150,8 @@ export interface AcademySessionExtra {
     portraitId?: string;
     /** 剛訓練完、尚未確認結算時的五維「+N」；平常為空陣列 */
     trainDeltas?: SessionDelta[];
+    /** 外出結果小視窗（旗標開且剛外出完才有）；開著時其他按鈕不動作 */
+    outingResult?: SessionOutingResult | null;
 }
 
 export interface AcademySessionInput {

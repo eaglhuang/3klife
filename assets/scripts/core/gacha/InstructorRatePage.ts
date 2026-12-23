@@ -7,7 +7,7 @@
  * 因為線上教官池（POOL_SUPPORT）目前還沒接新規則，現在公開會對玩家講錯數字。
  */
 import type { InstructorCardEntry } from './InstructorCardCatalog';
-import { getPublicRateView, pullsUntilPity, type InstructorGachaRules } from './InstructorGachaRules';
+import { getPublicRateView, jadePriceOf, pullsUntilPity, type InstructorGachaRules } from './InstructorGachaRules';
 import { gachaListCharsPerLine, gachaListModalSize, gachaListRowHeight } from './GachaListModalSize';
 
 // ── 旗標 ──────────────────────────────────────────────
@@ -51,6 +51,7 @@ export const INSTRUCTOR_RATE_TEXT: Record<string, string> = {
     'instructor.gacha.pity.rule': '累計 {0} 抽必出一張 SSR，出貨後重新累計',
     'instructor.gacha.tenpull.rule': '十連至少一張 {0} 以上',
     'instructor.gacha.cost.rule': '先用教官券，不夠的抽數用靈玉補',
+    'instructor.gacha.cost.price': '單抽 {0} 靈玉・十連 {1} 靈玉',
     'instructor.gacha.duplicate.rule': '重複抽到升一星，滿星轉成碎片',
 };
 
@@ -92,6 +93,9 @@ export function buildInstructorRatePage(rules: InstructorGachaRules, pool: Instr
     });
     rows.push({ title: text(textOf, view.tenPullRule.key, view.tenPullRule.params[0]), detail: '' });
     rows.push({ title: text(textOf, view.costRuleKey), detail: '' });
+    // 價格與扣款同一報價函式（jadePriceOf）；券的抽數不收靈玉
+    const priceKey = rules.textKeys.costPriceRule ?? 'instructor.gacha.cost.price';
+    rows.push({ title: text(textOf, priceKey, String(jadePriceOf(1, rules)), String(jadePriceOf(rules.pullCount.ten, rules))), detail: '' });
     rows.push({ title: text(textOf, view.duplicateRuleKey), detail: '' });
     const s = rules.star.shardsOnMaxDuplicate;
     rows.push({ title: text(textOf, 'instructor.gacha.shard.rule', String(s.SSR), String(s.SR), String(s.R)), detail: '' });

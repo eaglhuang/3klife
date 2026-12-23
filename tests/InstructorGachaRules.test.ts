@@ -8,7 +8,7 @@ import {
     type InstructorAliasFile, type InstructorCardsFile,
 } from '../assets/scripts/core/gacha/InstructorCardCatalog';
 import {
-    planPullCost, pullOnce, pullMany, pullsUntilPity, applyPulledCard, getPublicRateView, validateInstructorGachaRules,
+    planPullCost, jadePriceOf, pullOnce, pullMany, pullsUntilPity, applyPulledCard, getPublicRateView, validateInstructorGachaRules,
     type InstructorGachaRules,
 } from '../assets/scripts/core/gacha/InstructorGachaRules';
 
@@ -100,14 +100,41 @@ export function createInstructorGachaRulesSuite(): TestSuite {
         assert.equals(10, p.ticketsUsed); assert.equals(0, p.jadeUsed); assert.isTrue(p.affordable);
     });
 
-    suite.test('費用：券不足用靈玉補，靈玉不夠回報缺口且不扣', () => {
-        const j = rules.cost.jadePerPull;
+    suite.test('費用：十連混券每抽 135（暫定），k 張券收 (10−k)×135；靈玉不夠回報缺口且不扣', () => {
+        const j = rules.cost.jadeTen / rules.pullCount.ten;
         const mix = planPullCost(10, 4, 6 * j, rules);
         assert.equals(4, mix.ticketsUsed); assert.equals(6, mix.jadePulls); assert.equals(6 * j, mix.jadeUsed); assert.isTrue(mix.affordable);
         const short = planPullCost(10, 4, 6 * j - 1, rules);
         assert.isFalse(short.affordable); assert.equals(1, short.jadeShortage); assert.equals(0, short.jadeUsed); assert.equals(0, short.ticketsUsed);
         const none = planPullCost(1, 0, 0, rules);
-        assert.isFalse(none.affordable); assert.equals(j, none.jadeShortage);
+        assert.isFalse(none.affordable); assert.equals(150, none.jadeShortage);
+    });
+
+    suite.test('十連 0～10 張券的每一種混付金額：(10−k)×135，整數、不為負、不高於 1350；單抽 150', () => {
+        assert.equals(1350, rules.cost.jadeTen);
+        assert.equals(0, rules.cost.jadeTen % 10);
+        const per = rules.cost.jadeTen / 10;
+        for (let k = 0; k <= 10; k++) {
+            const p = planPullCost(10, k, 100000, rules);
+            assert.equals(k, p.ticketsUsed);
+            assert.equals((10 - k) * per, p.jadeUsed);
+            assert.isTrue(Number.isInteger(p.jadeUsed));
+            assert.isTrue(p.jadeUsed >= 0 && p.jadeUsed <= rules.cost.jadeTen);
+        }
+        assert.equals(1350, planPullCost(10, 0, 100000, rules).jadeUsed);
+        assert.equals(1215, planPullCost(10, 1, 100000, rules).jadeUsed);
+        assert.equals(135, planPullCost(10, 9, 100000, rules).jadeUsed);
+        assert.equals(0, planPullCost(10, 10, 0, rules).jadeUsed);
+        assert.equals(150, planPullCost(1, 0, 100000, rules).jadeUsed);
+        assert.equals(0, planPullCost(1, 1, 0, rules).jadeUsed);
+    });
+
+    suite.test('報價：單抽 150、十連 1350；剛好夠與差 1 靈玉', () => {
+        assert.equals(150, jadePriceOf(1, rules));
+        assert.equals(1350, jadePriceOf(10, rules));
+        assert.isTrue(planPullCost(10, 0, 1350, rules).affordable);
+        const short = planPullCost(10, 0, 1349, rules);
+        assert.isFalse(short.affordable); assert.equals(1, short.jadeShortage); assert.equals(0, short.jadeUsed);
     });
 
     suite.test('天井：第 50 抽必出 SSR 並歸零；自然出 SSR 也歸零', () => {
