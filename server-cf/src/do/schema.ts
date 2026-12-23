@@ -148,7 +148,7 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
     },
     {
         version: 7,
-        note: 'PROG-2-12706 核對兩層領取紀錄（離線防弊規格書第 16 章）：每個紀錄鍵承認幾次（只增不減），每一批的結果（同一批重送回同樣結果）；玩家存檔格式不變',
+        note: 'PROG-2-12706 核對兩層領取紀錄（離線防弊規格書第 16 章）：每個紀錄鍵承認幾次（只增不減），每一批的結果（同一批重送回同樣結果，暫存 90 天後清除，清除程式上線前做）；玩家存檔格式不變',
         statements: [
             'CREATE TABLE ledger_verified (entry_key TEXT PRIMARY KEY, verified INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
             'CREATE TABLE ledger_batch (batch_id TEXT PRIMARY KEY, result_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
