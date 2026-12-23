@@ -54,7 +54,7 @@ const ORDER: readonly HabitKind[] = ['shop', 'browse', 'rest'];
 function freeDoor(field: MotionField, self: MotionPerson, people: readonly MotionPerson[], y: number, rnd: () => number): number | null {
     const open = field.doors.filter((x) => x >= Math.max(field.x0, field.viewL) && x <= Math.min(field.x1, field.viewR)
         && people.every((o) => o.id === self.id || clearance(field, x, y,
-            o.walker.phase === 'walk' ? o.walker.tx : o.walker.x, o.walker.phase === 'walk' ? o.walker.ty : o.walker.y) >= 0));
+            o.walker.phase === 'walk' && !o.stopped ? o.walker.tx : o.walker.x, o.walker.phase === 'walk' && !o.stopped ? o.walker.ty : o.walker.y) >= 0));
     return open.length ? open[Math.min(open.length - 1, Math.floor(rnd() * open.length))] : null;
 }
 
@@ -68,7 +68,10 @@ export function tickHabit(
         state.nextIn -= dt;
         if (state.nextIn > 0 || o.blocked) return [];
         state.nextIn = HABIT_GAP_MIN_SEC + (HABIT_GAP_MAX_SEC - HABIT_GAP_MIN_SEC) * o.rnd();
-        const free = people.filter((p) => !p.held && p.walker.phase === 'idle' && p.walker.x >= field.viewL && p.walker.x <= field.viewR);
+        // 原地停下做事的人，腳下要空著（和別人正要去的點也不擠）
+        const free = people.filter((p) => !p.held && p.walker.phase === 'idle' && p.walker.x >= field.viewL && p.walker.x <= field.viewR
+            && people.every((o) => o.id === p.id || clearance(field, p.walker.x, p.walker.y,
+                o.walker.phase === 'walk' && !o.stopped ? o.walker.tx : o.walker.x, o.walker.phase === 'walk' && !o.stopped ? o.walker.ty : o.walker.y) >= -1));
         if (!free.length) { state.nextIn = 1; return []; }
         const p = free[Math.min(free.length - 1, Math.floor(o.rnd() * free.length))];
         const kind = ORDER[state.turn++ % ORDER.length];

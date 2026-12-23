@@ -124,7 +124,7 @@ import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, create
 import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
-import { CHAT_BYE_SEC, createMotionState, planStrolls, streetMotionField, tickChat } from '../LifeStreetMotion';
+import { CHAT_BYE_SEC, createMotionState, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
 import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
@@ -2099,9 +2099,25 @@ export class LifeProtoScene extends Component {
         if (this.greeting[a.id]) { this.greeting[a.id].t = 0; return; }
         const dir: -1 | 1 | 0 = tapX === undefined ? 0 : (tapX < a.walker.x ? -1 : 1);
         this.greeting[a.id] = { dir, t: 0 };
+        this.settleActor(a);
         if (dir !== 0 && a.dir !== dir) { a.dir = dir as typeof a.dir; this.anim.setFacing(a.handle, a.dir); }
         if (a.clip !== 'idle') { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
         this.sayGreet(a);
+    }
+
+    /** 大街上在這裡停下：和走不開的人（招呼、做事、聊天、頭上有泡泡）太擠就挪到旁邊；其他人會自己讓開 */
+    private settleActor(a: Actor): void {
+        if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID || a.sceneId !== STREET_SCENE_ID) return;
+        const chat = this.motion.chat;
+        const others: { x: number; y: number }[] = [];
+        for (const o of this.actors) {
+            if (o === a || !o.view.root.active || o.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(o.id)) continue;
+            const stopped = !!this.greeting[o.id];
+            if (!stopped && o.id !== this.habits.active?.id && o.id !== chat?.aId && o.id !== chat?.bId && !hasLifeBubble(o.view.root)) continue;
+            const w = o.walker;
+            others.push(w.phase === 'walk' && !stopped ? { x: w.tx, y: w.ty } : { x: w.x, y: w.y });
+        }
+        settleStopped(streetMotionField(this.layout, this.w, this.h, this.panX), a.walker, others);
     }
 
     /** 打招呼的一句：心情×好感×往事挑已翻譯的句；都沒有就退回 nextChatLine（不露 key、不空泡泡） */
@@ -2835,7 +2851,7 @@ export class LifeProtoScene extends Component {
         };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
-        const stay = () => { a.walker.x = x; a.walker.y = y - this.bodyH(a) * 0.6; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
+        const stay = () => { a.walker.x = x; a.walker.y = y - this.bodyH(a) * 0.6; this.settleActor(a); a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
         this.endGrabVisual();
         this.grab = GRAB_IDLE;
         switch (o.kind) {
@@ -4563,7 +4579,8 @@ export class LifeProtoScene extends Component {
             const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
                 || !!this.greeting[a.id] || !!this.storyHold[a.id] || (!chatting && hasLifeBubble(a.view.root));
             if (a.arrived) directed[a.id] = true;
-            people.push({ id: a.id, walker: a.walker, held });
+            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing;
+            people.push({ id: a.id, walker: a.walker, held, stopped });
         }
         const field = streetMotionField(this.layout, this.w, this.h, this.panX);
         const z = this.storyZoom;
