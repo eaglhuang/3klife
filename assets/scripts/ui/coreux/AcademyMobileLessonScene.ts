@@ -368,6 +368,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const bar = mk(root, 'Settle', barW, 130, 0, barY);
     const barOp = bar.addComponent(UIOpacity);
     barOp.opacity = 0;
+    // 心情變化（選填）：結算條下方一行，與結算條同時淡入；沒有心情資料就不畫
+    let moodOp: UIOpacity | null = null;
+    if (input.mood) {
+        const m = input.mood;
+        const moodText = m.before.id === m.after.id ? m.after.label : `${m.before.label} → ${m.after.label}`;
+        const moodLabel = mkLabel(root, 'MoodText', moodText, 36, new Color(255, 245, 220, 255), 0, barY - 96, barW);
+        moodOp = moodLabel.node.addComponent(UIOpacity);
+        moodOp.opacity = 0;
+    }
     fillRect(bar, 'Plate', barW, 124, 0, 0, new Color(250, 240, 215, 240));
     const mentorSum = input.split.mentors.reduce((a, m) => a + m.amount, 0);
     const headText = input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '');
@@ -526,6 +535,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         if (input.failed) setOp(failOp, ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done' ? 255 * (ph.phase === 'act' ? ph.t : 1) : 0);
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
         setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 3) : 255) : 0);
+        setOp(moodOp, showBar && ph.phase !== 'act' ? 255 : 0);
         const arrived = input.failed ? 0 : lessonArrivedSum(ms, values);
         let v: number;
         if (input.failed) v = input.after;
