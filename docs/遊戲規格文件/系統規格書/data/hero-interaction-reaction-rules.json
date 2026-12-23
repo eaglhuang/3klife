@@ -1,0 +1,2020 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-23",
+  "channelCodes": {
+    "L": "寫信",
+    "D": "台詞",
+    "B": "行為"
+  },
+  "personas": [
+    {
+      "id": "P_BOLD",
+      "name": "豪勇直率"
+    },
+    {
+      "id": "P_CALM",
+      "name": "儒雅沉穩"
+    },
+    {
+      "id": "P_WITTY",
+      "name": "機智幽默"
+    },
+    {
+      "id": "P_PROUD",
+      "name": "傲嬌浮誇"
+    }
+  ],
+  "counts": {
+    "actions": 17,
+    "totalCells": 132
+  },
+  "rules": [
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "大勝",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "大勝",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_GRATEFUL",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "大勝",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "大勝",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "失利",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_FRUSTRATED",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "失利",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_REFLECT",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "失利",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_BATTLE",
+      "actionName": "出征",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "失利",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_DEFIANT",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "勝出",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "勝出",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_JOY",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "勝出",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_SMUG",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_WIN",
+      "outcomeName": "勝出",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "落敗",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_STUBBORN",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "落敗",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_REFLECT",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "落敗",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AWKWARD",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_LOSE",
+      "outcomeName": "落敗",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_INJURED_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_DRAW",
+      "outcomeName": "平手",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_RESPECT",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_DRAW",
+      "outcomeName": "平手",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_RESPECT",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_DRAW",
+      "outcomeName": "平手",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_DUEL",
+      "actionName": "單挑",
+      "outcomeId": "OUT_DRAW",
+      "outcomeName": "平手",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_RIVALRY",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "完成",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "完成",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_DUTIFUL",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "完成",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_SMUG",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "完成",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "失敗",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_GUILTY",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "失敗",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_GUILTY",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "失敗",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AWKWARD",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_QUEST",
+      "actionName": "任務",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "失敗",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_DEFIANT",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PROMOTE",
+      "actionName": "升官",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "擢升",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_LOYAL_JOY",
+      "intensity": 5,
+      "durationSeasons": 3,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PROMOTE",
+      "actionName": "升官",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "擢升",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_HUMBLE_JOY",
+      "intensity": 5,
+      "durationSeasons": 3,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PROMOTE",
+      "actionName": "升官",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "擢升",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PROMOTE",
+      "actionName": "升官",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "擢升",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 3,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_SHORT",
+      "outcomeName": "短期未派",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_IMPATIENT",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_SHORT",
+      "outcomeName": "短期未派",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_WAIT",
+      "intensity": 1,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_SHORT",
+      "outcomeName": "短期未派",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_CURIOUS",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_SHORT",
+      "outcomeName": "短期未派",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SULK",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_LONG",
+      "outcomeName": "連兩季冷落",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_NEGLECTED",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_LONG",
+      "outcomeName": "連兩季冷落",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_PENSIVE",
+      "intensity": 3,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_LONG",
+      "outcomeName": "連兩季冷落",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 3,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_IGNORE",
+      "actionName": "被略過",
+      "outcomeId": "OUT_LONG",
+      "outcomeName": "連兩季冷落",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_INJURED_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 3,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PRAISE",
+      "actionName": "稱讚",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "嘉許",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PRAISE",
+      "actionName": "稱讚",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "嘉許",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_GRATEFUL",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PRAISE",
+      "actionName": "稱讚",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "嘉許",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PRAISE",
+      "actionName": "稱讚",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "嘉許",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SHY_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_LIGHT",
+      "outcomeName": "輕責",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_AWKWARD",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_LIGHT",
+      "outcomeName": "輕責",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_REFLECT",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_LIGHT",
+      "outcomeName": "輕責",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_LIGHT",
+      "outcomeName": "輕責",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SULK",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_HEAVY",
+      "outcomeName": "重責",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_FRUSTRATED",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_HEAVY",
+      "outcomeName": "重責",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_GUILTY",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_HEAVY",
+      "outcomeName": "重責",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_GUARDED",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SCOLD",
+      "actionName": "責罵",
+      "outcomeId": "OUT_HEAVY",
+      "outcomeName": "重責",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_ANGER",
+      "intensity": 5,
+      "durationSeasons": 3,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_LIKE",
+      "outcomeName": "投其所好",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_GRATEFUL",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_LIKE",
+      "outcomeName": "投其所好",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_GRATEFUL",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_LIKE",
+      "outcomeName": "投其所好",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_DELIGHT",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_LIKE",
+      "outcomeName": "投其所好",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SHY_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "尋常",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "尋常",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_POLITE",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "尋常",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "尋常",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_NEUTRAL",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_DISLIKE",
+      "outcomeName": "不合所好",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_CONFUSED",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_DISLIKE",
+      "outcomeName": "不合所好",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_POLITE_DECLINE",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_DISLIKE",
+      "outcomeName": "不合所好",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_GIFT",
+      "actionName": "送禮",
+      "outcomeId": "OUT_DISLIKE",
+      "outcomeName": "不合所好",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_DISDAIN",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_UPGRADE",
+      "outcomeName": "換上良裝",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_UPGRADE",
+      "outcomeName": "換上良裝",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_APPRECIATE",
+      "intensity": 3,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_UPGRADE",
+      "outcomeName": "換上良裝",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_UPGRADE",
+      "outcomeName": "換上良裝",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_REMOVE",
+      "outcomeName": "卸除裝備",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_CONFUSED",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_REMOVE",
+      "outcomeName": "卸除裝備",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_WAIT",
+      "intensity": 1,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_REMOVE",
+      "outcomeName": "卸除裝備",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_EQUIP",
+      "actionName": "裝備",
+      "outcomeId": "OUT_REMOVE",
+      "outcomeName": "卸除裝備",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SULK",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PAY",
+      "actionName": "發薪",
+      "outcomeId": "OUT_FULL",
+      "outcomeName": "足額發放",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_SATISFIED",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PAY",
+      "actionName": "發薪",
+      "outcomeId": "OUT_FULL",
+      "outcomeName": "足額發放",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_DUTIFUL",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PAY",
+      "actionName": "發薪",
+      "outcomeId": "OUT_FULL",
+      "outcomeName": "足額發放",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_GRUMBLE_LIGHT",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PAY",
+      "actionName": "發薪",
+      "outcomeId": "OUT_FULL",
+      "outcomeName": "足額發放",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SULK_LIGHT",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_UNPAID",
+      "actionName": "欠薪",
+      "outcomeId": "OUT_DELAY",
+      "outcomeName": "府庫不足延發",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_GRUMBLE",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_UNPAID",
+      "actionName": "欠薪",
+      "outcomeId": "OUT_DELAY",
+      "outcomeName": "府庫不足延發",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_WORRIED",
+      "intensity": 3,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_UNPAID",
+      "actionName": "欠薪",
+      "outcomeId": "OUT_DELAY",
+      "outcomeName": "府庫不足延發",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_UNPAID",
+      "actionName": "欠薪",
+      "outcomeId": "OUT_DELAY",
+      "outcomeName": "府庫不足延發",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_ANGER",
+      "intensity": 5,
+      "durationSeasons": 3,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "日常練習",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_ENERGETIC",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "日常練習",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_STEADY",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "日常練習",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_PLEASED",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "日常練習",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SHY_PRIDE",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_LEVELUP",
+      "outcomeName": "技藝突破",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_LEVELUP",
+      "outcomeName": "技藝突破",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_JOY",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_LEVELUP",
+      "outcomeName": "技藝突破",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_SMUG",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_SKILL_TRAIN",
+      "actionName": "練技能",
+      "outcomeId": "OUT_LEVELUP",
+      "outcomeName": "技藝突破",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_GREAT",
+      "outcomeName": "表現優異",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_GREAT",
+      "outcomeName": "表現優異",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_SATISFIED",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_GREAT",
+      "outcomeName": "表現優異",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_SMUG",
+      "intensity": 5,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_GREAT",
+      "outcomeName": "表現優異",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "表現尋常",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_SATISFIED",
+      "intensity": 2,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "表現尋常",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_STEADY",
+      "intensity": 2,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "表現尋常",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_NEUTRAL",
+      "intensity": 2,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_NORMAL",
+      "outcomeName": "表現尋常",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_NEUTRAL",
+      "intensity": 2,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "辦事失手",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_GUILTY",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "辦事失手",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_GUILTY",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "辦事失手",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AWKWARD",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PARTTIME",
+      "actionName": "打工",
+      "outcomeId": "OUT_FAIL",
+      "outcomeName": "辦事失手",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_DEFIANT",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "平安歸來",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_ENERGETIC",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "平安歸來",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_STEADY",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "平安歸來",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_OK",
+      "outcomeName": "平安歸來",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_INCIDENT",
+      "outcomeName": "遇突發變故",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_INCIDENT",
+      "outcomeName": "遇突發變故",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_ALERT",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_INCIDENT",
+      "outcomeName": "遇突發變故",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_CURIOUS",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_PATROL",
+      "actionName": "出巡",
+      "outcomeId": "OUT_INCIDENT",
+      "outcomeName": "遇突發變故",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_DEFIANT",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_CLASS",
+      "outcomeName": "授課／聽講",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_RESTLESS",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_CLASS",
+      "outcomeName": "授課／聽講",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_STEADY",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_CLASS",
+      "outcomeName": "授課／聽講",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_CLASS",
+      "outcomeName": "授課／聽講",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SULK_LIGHT",
+      "intensity": 2,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_GRAD_HIGH",
+      "outcomeName": "指導結業佳績",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_THRILL",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_GRAD_HIGH",
+      "outcomeName": "指導結業佳績",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_JOY",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_GRAD_HIGH",
+      "outcomeName": "指導結業佳績",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_SMUG",
+      "intensity": 4,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_ACADEMY",
+      "actionName": "學府",
+      "outcomeId": "OUT_GRAD_HIGH",
+      "outcomeName": "指導結業佳績",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_LIKE_LOC",
+      "outcomeName": "置於所好之處",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 3,
+      "durationSeasons": 0,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_LIKE_LOC",
+      "outcomeName": "置於所好之處",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_JOY",
+      "intensity": 3,
+      "durationSeasons": 0,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_LIKE_LOC",
+      "outcomeName": "置於所好之處",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 4,
+      "durationSeasons": 0,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_LIKE_LOC",
+      "outcomeName": "置於所好之處",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SHY_PRIDE",
+      "intensity": 3,
+      "durationSeasons": 0,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_HATE_LOC",
+      "outcomeName": "置於所惡之處",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_SULK",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_HATE_LOC",
+      "outcomeName": "置於所惡之處",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_AWKWARD",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_HATE_LOC",
+      "outcomeName": "置於所惡之處",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_DRAG_DROP",
+      "actionName": "抓放",
+      "outcomeId": "OUT_HATE_LOC",
+      "outcomeName": "置於所惡之處",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_ANGER",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_CALMED",
+      "outcomeName": "安撫見效",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_GRATEFUL",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_CALMED",
+      "outcomeName": "安撫見效",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_CALM_JOY",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_CALMED",
+      "outcomeName": "安撫見效",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_AMUSED",
+      "intensity": 4,
+      "durationSeasons": 1,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_CALMED",
+      "outcomeName": "安撫見效",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SHY_PRIDE",
+      "intensity": 5,
+      "durationSeasons": 2,
+      "channels": [
+        "L",
+        "D",
+        "B"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_OVERDONE",
+      "outcomeName": "過於敷衍",
+      "personaId": "P_BOLD",
+      "personaName": "豪勇直率",
+      "emotionTag": "EMO_IMPATIENT",
+      "intensity": 2,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_OVERDONE",
+      "outcomeName": "過於敷衍",
+      "personaId": "P_CALM",
+      "personaName": "儒雅沉穩",
+      "emotionTag": "EMO_POLITE_DECLINE",
+      "intensity": 2,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_OVERDONE",
+      "outcomeName": "過於敷衍",
+      "personaId": "P_WITTY",
+      "personaName": "機智幽默",
+      "emotionTag": "EMO_IRONIC",
+      "intensity": 3,
+      "durationSeasons": 0,
+      "channels": [
+        "D"
+      ]
+    },
+    {
+      "actionId": "ACT_COMFORT",
+      "actionName": "哄他",
+      "outcomeId": "OUT_OVERDONE",
+      "outcomeName": "過於敷衍",
+      "personaId": "P_PROUD",
+      "personaName": "傲嬌浮誇",
+      "emotionTag": "EMO_SULK",
+      "intensity": 3,
+      "durationSeasons": 1,
+      "channels": [
+        "D",
+        "B"
+      ]
+    }
+  ]
+}
