@@ -123,3 +123,27 @@ export function fitChunksToGain(chunks: readonly LessonNumberChunk[], gain: numb
     }
     return chunks.map((c, i) => ({ source: c.source, value: floors[i] })).filter((c) => c.value > 0);
 }
+
+/**
+ * 同一時段、同一能力的數字合成一個（加總不變）：slotOf(i) 回傳第 i 顆所在的時段編號，
+ * 同時段且 stat 相同者併為一顆，來源取該組第一顆。不同能力各自成組、不互相併。
+ */
+export function mergeMomentChunks(
+    chunks: readonly LessonNumberChunk[],
+    slotOf: (index: number) => number,
+    stat: string,
+): LessonNumberChunk[] {
+    const out: LessonNumberChunk[] = [];
+    const byKey = new Map<string, number>();
+    chunks.forEach((c, i) => {
+        const key = `${stat}|${slotOf(i)}`;
+        const hit = byKey.get(key);
+        if (hit === undefined) {
+            byKey.set(key, out.length);
+            out.push({ source: c.source, value: c.value });
+        } else {
+            out[hit] = { source: out[hit].source, value: out[hit].value + c.value };
+        }
+    });
+    return out;
+}
