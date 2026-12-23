@@ -6,6 +6,7 @@
   "stageMinMood": [0, 10, 30, 60, 80],
   "stageAnchorMood": [5, 20, 45, 70, 90],
   "trainSuccessModPct": [-20, -10, 0, 10, 20],
+  "gainPct": [85, 92, 100, 110, 116],
   "injuryChanceMul": [2, 1.5, 1, 1, 1],
   "normalStage": 2,
   "idleRecoverStages": 1,

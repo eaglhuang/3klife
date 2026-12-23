@@ -41,7 +41,7 @@ import {
 } from './AcademyInjury';
 import { ACADEMY_CHRONICLE_TAG_EXAM, ACADEMY_CHRONICLE_TAG_OUTING, moodActivityForPlace, pickAcademyMoodEvent } from './AcademyMoodEvents';
 import { ACADEMY_EXAM_ANECDOTE_DATA, pickAcademyExamAnecdoteKey } from './AcademyExamAnecdote';
-import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
+import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, moodStageGainPct, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
 import {
@@ -866,7 +866,7 @@ function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademySt
     const bias = 100 + (ACADEMY_STAT_BIAS_PCT[state.academyId][target] ?? 0);
     const policy = midtermPolicyPct(state, target);
     const legacy = 100 + (state.legacySupport?.statBonusPct[target] ?? 0);
-    const moodPct = moodGainPct(state.mood);
+    const moodPct = ACADEMY_MOOD_STAGES.enabled ? moodStageGainPct(clampMood(state.mood)) : moodGainPct(state.mood); // 五段用專用表，關閉時走舊三段表
     // 天賦覺醒後到結業的訓練增益；未覺醒為 100，收益不變
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
     const baseGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);

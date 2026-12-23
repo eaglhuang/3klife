@@ -20,6 +20,8 @@ export interface AcademyMoodStageRules {
     stageMinMood: number[];
     stageAnchorMood: number[];
     trainSuccessModPct: number[];
+    /** 訓練收益倍率（百分比，五段專用；舊三段仍讀 academy-growth-rules.json 的 mood.tiers） */
+    gainPct: number[];
     injuryChanceMul: number[];
     normalStage: number;
     idleRecoverStages: number;
@@ -55,6 +57,11 @@ export function moodStageLabel(stage: AcademyMoodStage): string {
 /** 訓練成功率修正（百分點，加在成功率上） */
 export function moodTrainSuccessModPct(mood: number | undefined): number {
     return ACADEMY_MOOD_STAGE_RULES.trainSuccessModPct[moodStageOf(mood)];
+}
+
+/** 五段專用的訓練收益倍率（120 = x1.20）；只在 ACADEMY_MOOD_STAGES.enabled 時由呼叫端使用 */
+export function moodStageGainPct(mood: number | undefined): number {
+    return ACADEMY_MOOD_STAGE_RULES.gainPct[moodStageOf(mood)];
 }
 
 /** 扭傷機率倍率 */
