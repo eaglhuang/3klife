@@ -481,6 +481,10 @@ export class LifeProtoScene extends Component {
     private firstGuideShown = false;
     /** 吵架／和好中被帶到一起的兩人 */
     private storyHold: Record<string, StoryHold> = Object.create(null);
+    /** 點人打招呼：停步、轉向點擊處、跳一下，幾秒後恢復原本行程 */
+    private greeting: Record<string, { dir: -1 | 1 | 0; t: number }> = Object.create(null);
+    private readonly greetSec = 3;
+    private readonly greetHopSec = 0.6;
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
     private storyZoom: { x: number; y: number; t: number } | null = null;
     private escortActor: Actor | null = null;
@@ -2002,16 +2006,17 @@ export class LifeProtoScene extends Component {
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x - this.panX, local.y);
         if (!hit) { this.passerbyTalk?.tap(local.x - this.panX, local.y); return; }
-        this.onPersonTapped(hit);
+        this.onPersonTapped(hit, local.x - this.panX);
     }
 
-    /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同） */
-    private onPersonTapped(hit: Actor): void {
+    /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
+    private onPersonTapped(hit: Actor, tapX?: number): void {
         const visit = this.opts.visit;
         const hud = this.hud;
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') {
             this.firstGuide?.notify('actor_opened');
+            this.greetActor(hit, tapX);
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
             // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
             if (!this.talk) this.social?.showNeeds(hit.id);
@@ -2043,12 +2048,32 @@ export class LifeProtoScene extends Component {
     /** 大街上已換成走路格圖的武將（離場時 destroy） */
     private readonly walkFigures = new Map<string, LifeWalkSheetFigure>();
 
-    /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡） */
+    /** 點人：停步、（街上點人時）轉向點擊處、跳一下；greetSec 秒後由 stepGreet 恢復行程 */
+    private greetActor(a: Actor, tapX?: number): void {
+        if (this.greeting[a.id]) { this.greeting[a.id].t = 0; return; }
+        const dir: -1 | 1 | 0 = tapX === undefined ? 0 : (tapX < a.walker.x ? -1 : 1);
+        this.greeting[a.id] = { dir, t: 0 };
+        if (dir !== 0 && a.dir !== dir) { a.dir = dir as typeof a.dir; this.anim.setFacing(a.handle, a.dir); }
+        if (a.clip !== 'idle') { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
+    }
+
+    /** 打招呼中：站定、跳一下，時間到就移除，讓主迴圈恢復走路 */
+    private stepGreet(a: Actor, g: { dir: -1 | 1 | 0; t: number }, dt: number): void {
+        g.t += dt;
+        const bodyH = this.bodyH(a);
+        const hop = g.t < this.greetHopSec ? Math.abs(Math.sin(g.t * 10)) * bodyH * 0.14 : 0;
+        a.view.root.setPosition(a.walker.x, a.walker.y + hop, 0);
+        a.view.setFullBodyHeight(bodyH);
+        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.layout.headH);
+        if (g.t >= this.greetSec) delete this.greeting[a.id];
+    }
+
+    /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡；有最近往事時優先提起） */
     private chatBubble(a: Actor): void {
-        const n = this.chatTaps.get(a.id) ?? 0;
-        this.chatTaps.set(a.id, n + 1);
         this.flashActor(a);
-        services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${this.t(actorChatKey(a.id, n))}`, duration: 2.5 });
+        const line = this.nextChatLine(a);
+        if (!line || line.startsWith('life.')) return; // 沒有譯文就不顯示空泡泡或 key
+        services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${line}`, duration: 2.5 });
     }
 
     /** 玩家點街上的人：進說話頁 */
@@ -4354,6 +4379,9 @@ export class LifeProtoScene extends Component {
         let arrivedAny = false;
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
+            const greet = this.greeting[a.id];
+            if (greet && a !== this.workActing && a !== this.escortActor) { this.stepGreet(a, greet, dt); continue; }
+            if (greet) delete this.greeting[a.id]; // 打工／帶路中不打招呼，直接結束
             if (a === this.workActing) {
                 // 打工演出中：站定不走，動作由 LifeWorkActView 播
                 this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
