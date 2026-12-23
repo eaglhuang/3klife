@@ -262,8 +262,8 @@ export const EVENT_STAGES: Readonly<Record<StagedType, { acute: number; middle: 
 const STAGE_ORDER: readonly StagedType[] = ['kinDeath', 'childBorn', 'married', 'sworn'];
 
 export function eventPhase(type: StagedType, age: number, weight: number = 1): StagePhase {
-    const acute = Math.max(1, Math.round(EVENT_STAGES[type].acute * weight));
-    const middle = Math.max(acute + 1, Math.round(EVENT_STAGES[type].middle * weight));
+    const acute = Math.max(1, roundHalfUp(EVENT_STAGES[type].acute * weight));
+    const middle = Math.max(acute + 1, roundHalfUp(EVENT_STAGES[type].middle * weight));
     return age < acute ? 'acute' : age < middle ? 'middle' : 'after';
 }
 
