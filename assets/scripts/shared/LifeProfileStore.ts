@@ -38,7 +38,9 @@ export const LIFE_TIER_LIMITS: Readonly<Record<LifeTier, { relations: number; ev
 export const LIFE_FINE_LIMIT = 100;
 /** lifeProfile 加 lordDict 的硬上限（位元組） */
 export const LIFE_BYTES_LIMIT = 36 * 1024;
-/** 超過上限時一次壓到這裡，免得每次寫入都重壓 */
+/** 超過這裡就開始壓（比硬上限早 1500 位元組，寫入後仍留餘裕） */
+export const LIFE_BYTES_START = LIFE_BYTES_LIMIT - 1500;
+/** 超過開始線時一次壓到這裡，免得每次寫入都重壓 */
 const LIFE_BYTES_TARGET = LIFE_BYTES_LIMIT - 1536;
 
 /** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
@@ -168,7 +170,7 @@ const sizeOf = (state: LifeProfileState): number => (state.lifeProfile ? JSON.st
  */
 export function compactLifeProfiles(state: LifeProfileState): number {
     let size = sizeOf(state);
-    if (size <= LIFE_BYTES_LIMIT || !state.lifeProfile?.p) return size;
+    if (size <= LIFE_BYTES_START || !state.lifeProfile?.p) return size;
     const map: Record<string, string> = {};
     for (const [id, s] of Object.entries(state.lifeProfile.p)) if (!id.includes(KEPT)) map[id] = s;
     const dict = decodeLordDict(state.lordDict);
@@ -250,7 +252,7 @@ export function putNewbornSnapshot(state: LifeProfileState, childId: string, cod
     const p = state.lifeProfile?.p;
     const log = carried(state, dictIds).e;
     state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), ...(log ? { e: log } : {}), n: next.map((x) => `${index.get(x[0])}.${x[1]}`).join(',') };
-    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
+    if (sizeOf(state) > LIFE_BYTES_START) compactLifeProfiles(state);
 }
 
 /** 讀撞上紀錄（不改狀態）；沒有或讀不懂的略過 */
@@ -303,7 +305,7 @@ export function recordLifeEncounters(state: LifeProfileState, added: readonly En
     const p = state.lifeProfile?.p;
     const born = carried(state, dictIds).n;
     state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), e: log, ...(born ? { n: born } : {}) };
-    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
+    if (sizeOf(state) > LIFE_BYTES_START) compactLifeProfiles(state);
 }
 
 /** 唯一寫入點：讀出（沒有就建）→ 修改 → 裁切 → 寫回。tier 只升不降 */
@@ -330,7 +332,7 @@ export function updateLifeProfile(state: LifeProfileState, id: string, tier: Lif
     rebaseIfDictChanged(state);
     const rest = carried(state, dictIds);
     state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) }, ...rest };
-    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
+    if (sizeOf(state) > LIFE_BYTES_START) compactLifeProfiles(state);
     return p;
 }
 

@@ -5,7 +5,7 @@ import { PLAYER_SAVE_KEY, PlayerSaveService } from '../assets/scripts/core/servi
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { encodeNewbornSnapshot, formulaNewbornSource, NEWBORN_SNAPSHOT_LENGTH, restoreNewborn } from '../assets/scripts/shared/LifeNewborn';
 import {
-    ENCOUNTER_LOG_LIMIT, LIFE_BYTES_LIMIT, NEWBORN_SNAPSHOT_LIMIT, putNewbornSnapshot, readLifeEncounters, readLifeProfile, readNewbornSnapshot,
+    ENCOUNTER_LOG_LIMIT, LIFE_BYTES_LIMIT, LIFE_BYTES_START, NEWBORN_SNAPSHOT_LIMIT, isVitalRelation, putNewbornSnapshot, readLifeEncounters, readLifeProfile, readNewbornSnapshot,
     recordLifeEncounters, updateLifeProfile, type LifeProfileState,
 } from '../assets/scripts/shared/LifeProfileStore';
 import { TestSuite, assert } from './TestRunner';
@@ -82,6 +82,8 @@ export function createLifeBirthSnapshotSuite(): TestSuite {
         const traits = ['work', 'martial', 'study', 'social', 'fun', 'family', 'adventure', 'rest'] as const;
         const s: LifeProfileState = {};
         const vital: Array<[string, string]> = [];
+        // 壓縮前寫進去的重要關係（結義、結親、血緣深仇）；之後必須一筆不少、內容一樣
+        const vitalIn: string[][] = [];
         all.forEach((id, i) => {
             updateLifeProfile(s, id, 'fine', (p) => {
                 traits.forEach((t, k) => { p.traits[t] = ((i + k) % 40) - 20 || 5; });
@@ -91,16 +93,19 @@ export function createLifeBirthSnapshotSuite(): TestSuite {
                 for (let k = 0; k < 16; k++) p.events.push({ type: 'defeat', season: k, target: ids[(i + k * 3 + 2) % ids.length] });
             });
             for (const k of [0, 1, 2]) vital.push([id, ids[(i * 7 + k * 13 + 1) % ids.length]]);
+            vitalIn.push([0, 1, 2].map((k) => `${ids[(i * 7 + k * 13 + 1) % ids.length]}|${k === 0 ? 'sworn' : k === 1 ? 'married' : 'grudge'}|${k === 2 ? -100 : 55}|${k === 2 ? 'B' : 'N'}`));
         });
         recordLifeEncounters(s, Array.from({ length: ENCOUNTER_LOG_LIMIT }, (_, i) => ({ selfId: all[299 - i], enemyId: all[i], day: 9000 + i, period: 'night' as const, season: 40 })), 40, 9100);
         const kids = Array.from({ length: NEWBORN_SNAPSHOT_LIMIT + 3 }, (_, i) => `child-zhang-fei-xiahou-shi-${i}`);
         for (const id of kids) putNewbornSnapshot(s, id, 'abcdefgh0zz');
         const size = JSON.stringify(s.lifeProfile).length + s.lordDict!.length;
         console.log(`[life-capacity] 300 位＋${NEWBORN_SNAPSHOT_LIMIT} 位快照 ${size}`);
-        assert.isTrue(size <= LIFE_BYTES_LIMIT && LIFE_BYTES_LIMIT === 36864, `${size}`);
+        assert.isTrue(size <= 35364 && LIFE_BYTES_START === 35364 && LIFE_BYTES_LIMIT === 36864, `${size}`);
         assert.isTrue(kids.slice(3).every((id) => readNewbornSnapshot(s, id) === 'abcdefgh0zz'), '最新 32 位都在');
         assert.equals(null, readNewbornSnapshot(s, kids[0]), '最舊的丟掉');
         assert.isTrue(vital.every(([id, target]) => readLifeProfile(s, id)!.relations.some((r) => r.target === target && !r.brief)), '深仇、血緣、結義、結親都在');
+        const vitalOut = all.map((id) => readLifeProfile(s, id)!.relations.filter(isVitalRelation).map((r) => `${r.target}|${r.kind}|${r.strength}|${r.cause}`));
+        assert.equals(JSON.stringify(vitalIn), JSON.stringify(vitalOut), '重要關係筆數與壓縮前完全相同');
         assert.equals(ENCOUNTER_LOG_LIMIT, readLifeEncounters(s).length, '撞上紀錄不丟');
         updateLifeProfile(s, all[0], 'fine', (p) => { p.job = 'x'; });
         assert.equals('abcdefgh0zz', readNewbornSnapshot(s, kids[5]), '寫檔案不丟快照');
