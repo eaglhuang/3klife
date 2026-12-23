@@ -204,6 +204,11 @@ import {
     becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, isLifeMourning, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren, settleLifeBirths, widowLifeBonds,
     type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild,
 } from '../life/LifeBonds';
+import {
+    emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, normalizeLifeGossip, normalizeLifeStory,
+    recordLifeStoryDetailed, type LifeGossipState, type LifeStoryState,
+} from '../life/LifeStorySave';
+import type { LifeHappening } from '../life/LifeHappening';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
@@ -2604,6 +2609,19 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeChildren(): LifeChild[] { return this._lifeChildren.map((c) => ({ ...c })); }
 
+    /** 生活圈事件紀錄（存檔欄位 lifeStory，選填；空不寫，舊檔缺值＝空，版號不升）；只更新記憶體，存檔時機沿用既有 */
+    private _lifeStory: LifeStoryState = emptyLifeStory();
+    /** 八卦已看與已領取（存檔欄位 lifeGossip，選填；空不寫）；claimed 目前只讀取，不發獎 */
+    private _lifeGossip: LifeGossipState = emptyLifeGossip();
+    /** 只在記憶體：本次進場內大事 id → big 位置，供前因對回位置；不存檔 */
+    private readonly _lifeStoryCause = new LifeStoryCauseMemory();
+
+    /** 生活圈事件紀錄（複本） */
+    public get lifeStory(): LifeStoryState { return JSON.parse(JSON.stringify(this._lifeStory)) as LifeStoryState; }
+
+    /** 八卦已看與已領取（複本） */
+    public get lifeGossip(): LifeGossipState { return JSON.parse(JSON.stringify(this._lifeGossip)) as LifeGossipState; }
+
     /** 已在生活圈結親（lifeBonds 有配偶），或喪偶未滿再婚等待期；旗標關閉時本機既有資料仍算數，玩家提親名單與提親入口都據此排除。結拜（sworn）不受影響。 */
     public isLifeBondMarried(generalId: string): boolean {
         return lifeSpouseOf(this._lifeBonds, generalId) !== null || isLifeMourning(this._lifeBonds, generalId, this._clock.state.totalSeasonsElapsed);
@@ -2611,6 +2629,27 @@ export class GameSession implements AcademyRecordPort {
 
     /** 道場候補名單（唯讀）；子嗣不進武將名冊，不可招募 */
     public lifeDojoCandidates(): DojoCandidate[] { return dojoCandidatesOf(this._lifeChildren); }
+
+    /**
+     * 生活圈發生一件已結算的事：記入事件紀錄（兩人事進 pairs、大事進 big）。
+     * 只改記憶體；內容有變才算。大事若有自動存檔就存一次，小事等既有的存檔時機。
+     */
+    public recordLifeStory(happening: LifeHappening): void {
+        const causeIndex = this._lifeStoryCause.causeIndexOf(happening.causeId);
+        const out = recordLifeStoryDetailed(this._lifeStory, happening, { causeIndex });
+        if (!out.changed) return;
+        this._lifeStory = out.state;
+        if (out.bigAdded) this._lifeStoryCause.noted(happening.id, out.bigDropped, out.state.big.length);
+        if (happening.weight === 'big' && this._autoSave && this._save) void this.save();
+    }
+
+    /** 八卦條目第一次看到：記下本季。已看過回 false；只改記憶體，不立刻存檔 */
+    public markLifeGossipSeen(entryId: string): boolean {
+        const next = markGossipSeen(this._lifeGossip, entryId, this._clock.state.totalSeasonsElapsed);
+        if (next === this._lifeGossip) return false;
+        this._lifeGossip = next;
+        return true;
+    }
 
     private _lifeBondPerson(generalId: string): LifeBondPerson | null {
         const general = this._rosterRead().find((g) => g.id === generalId);
@@ -4553,6 +4592,9 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWishClaimed = [];
         this._lifeBonds = [];
         this._lifeChildren = [];
+        this._lifeStory = emptyLifeStory();
+        this._lifeGossip = emptyLifeGossip();
+        this._lifeStoryCause.clear();
         this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
@@ -10517,8 +10559,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -10576,6 +10618,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._lifeWishClaimed.length > 0) fields.lifeWishClaimed = [...this._lifeWishClaimed];
         if (this._lifeBonds.length > 0) fields.lifeBonds = this.lifeBonds;
         if (this._lifeChildren.length > 0) fields.lifeChildren = this.lifeChildren;
+        if (!isEmptyLifeStory(this._lifeStory)) fields.lifeStory = this.lifeStory;
+        if (!isEmptyLifeGossip(this._lifeGossip)) fields.lifeGossip = this.lifeGossip;
         return fields;
     }
 
@@ -10630,6 +10674,9 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWishClaimed = normalizeLifeWishClaimed(snapshot.lifeWishClaimed);
         this._lifeBonds = normalizeLifeBonds(snapshot.lifeBonds);
         this._lifeChildren = normalizeLifeChildren(snapshot.lifeChildren);
+        this._lifeStory = normalizeLifeStory(snapshot.lifeStory);
+        this._lifeGossip = normalizeLifeGossip(snapshot.lifeGossip);
+        this._lifeStoryCause.clear();
     }
 
     /**

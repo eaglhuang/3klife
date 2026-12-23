@@ -20,6 +20,7 @@ import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManage
 import type { SaveSyncOutcome } from "../systems/SyncManager";
 import { CloudSaveSync } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
+import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
 import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
@@ -428,11 +429,12 @@ export class ServiceLoader {
      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
      */
     private wireCloudSave(): void {
+        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
-        }, lifeBondsHeldBackRoots);
-        // 生活圈結親生子旗標關閉時，兩個存檔欄位只留本機（PROG-2-12616）
-        this.sync.setHeldBackRoots(lifeBondsHeldBackRoots);
+        }, lifeHeldBackRoots);
+        // 生活圈結親生子旗標（PROG-2-12616）與事件紀錄旗標（lifeStory、lifeGossip）各自關閉時，對應欄位只留本機；兩者取聯集
+        this.sync.setHeldBackRoots(lifeHeldBackRoots);
         this.cloudSave = cloud;
         this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
         this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });

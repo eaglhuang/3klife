@@ -1,0 +1,4 @@
+{
+  "_note": "生活圈事件紀錄與八卦已看的存檔欄位（lifeStory、lifeGossip）同步旗標（預設 false）。伺服器白名單（lifeStory、lifeGossip）部署到正式環境之後才改 true；關閉時兩欄只留本機、不上傳。與結親旗標（life-bonds.json 的 bondsEnabled）各自獨立。",
+  "syncEnabled": false
+}
