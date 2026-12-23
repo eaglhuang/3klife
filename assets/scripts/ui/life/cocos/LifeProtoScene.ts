@@ -122,7 +122,7 @@ import { paintCityEmote } from './LifeCityEmoteArt';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
 import type { HabitEvent } from '../LifeStreetHabits';
-import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { CHAT_BYE_SEC, createMotionState, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
@@ -1389,10 +1389,18 @@ export class LifeProtoScene extends Component {
         const panel = layoutLordChoice(this.w, this.h, layer.avoid).panel;
         const y = Math.min(this.h * 0.04, Math.max((a.walker.y + b.walker.y) / 2, panel.y + panel.h + 4));
         const bodyH = this.streetBandOn ? streetFigureHeight(this.h, this.isStreetPortrait(), y) : this.layout.headH * 2;
-        const gap = bodyH * 0.7;
+        const gap = bodyH * STAGE_GAP_BODY;
         const half = this.w / 2 - gap;
         const cx = Math.max(-half - this.panX, Math.min(half - this.panX, (a.walker.x + b.walker.x) / 2));
         const pair = a.walker.x <= b.walker.x ? [a, b] : [b, a];
+        // 招呼、手邊小動作會蓋過站位：兩人與站在場子裡的路人都先收掉，才走得開
+        for (const x of this.actors) {
+            if (x !== a && x !== b && Math.abs(x.walker.x - cx) > gap * 1.5) continue;
+            delete this.greeting[x.id];
+            if (this.gestures[x.id]) this.endGesture(x.id);
+        }
+        if (this.insideId === a.id) this.setInside(a, false);
+        if (this.insideId === b.id) this.setInside(b, false);
         pair.forEach((p, i) => {
             const dir = i === 0 ? 1 : -1;
             this.storyHold[p.id] = { x: cx - dir * gap / 2, y, dir, left: 1.2, react: null, reactT: 0, homeX: p.walker.x, homeY: p.walker.y };
@@ -4604,6 +4612,13 @@ export class LifeProtoScene extends Component {
             const half = field.bodyW(field.y0) / 2;
             field.keepOut = { x0: this.mailRect.x - this.panX - half, x1: this.mailRect.x + this.mailRect.w - this.panX + half };
             field.viewR = Math.min(field.viewR, this.mailRect.x - this.panX);
+        }
+        // 沒拉近的演出也讓路人讓開
+        const held = this.actors.filter((x) => !!this.storyHold[x.id]);
+        if (!z && held.length === 2) {
+            const reach = field.bodyW(this.storyHold[held[0].id].y) * 2;
+            const mid = (this.storyHold[held[0].id].x + this.storyHold[held[1].id].x) / 2;
+            field.keepOut = { x0: mid - reach, x1: mid + reach };
         }
         field.avoid = this.avoidPair(dt);
         const rnd = Math.random;

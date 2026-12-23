@@ -60,6 +60,9 @@ export function spreadStreetPeople(people: readonly StreetPerson[], layout: Stre
 /** 身體寬約為身高的 0.7（與點選範圍同一個比例） */
 export const BODY_W_FRAC = 0.7;
 
+/** 小劇場兩人中心距占身高的比例：一身寬（0.7）再多留一點，不會互相擋住 */
+export const STAGE_GAP_BODY = 0.95;
+
 export function streetBodyWidth(viewH: number, portrait: boolean, footY: number): number {
     return BODY_W_FRAC * streetFigureHeight(viewH, portrait, footY);
 }
