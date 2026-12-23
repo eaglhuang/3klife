@@ -37,6 +37,7 @@ import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
@@ -2055,6 +2056,32 @@ export class LifeProtoScene extends Component {
         this.greeting[a.id] = { dir, t: 0 };
         if (dir !== 0 && a.dir !== dir) { a.dir = dir as typeof a.dir; this.anim.setFacing(a.handle, a.dir); }
         if (a.clip !== 'idle') { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
+        this.sayGreet(a);
+    }
+
+    /** 打招呼的一句：心情×好感×往事挑已翻譯的句；都沒有就退回 nextChatLine（不露 key、不空泡泡） */
+    private sayGreet(a: Actor): void {
+        const realId = this.realIdOfActor(a.id);
+        const friendship = FriendshipService.getInstance().get(realId);
+        const flags = greetStoryFlagsOf(services().session.lifeStory, realId);
+        const mood = greetMoodOf({ friendship, quarrelPending: flags.quarrelPending, drunk: flags.drunk });
+        const affinity = services().dialogue.affinityLineSource(() => services().i18n.currentLocale);
+        void affinity.ensure('greet');
+        const line = pickGreetText(mood, {
+            moodLine: (m) => {
+                const key = greetMoodKeyOf(m);
+                if (!key) return null;
+                const text = this.t(key);
+                return text && text !== key ? text : null;
+            },
+            recallLine: () => this.story?.recallLineFor(realId) ?? null,
+            affinityLine: () => affinity.pick(realId, 'greet', friendship)?.text ?? null,
+        }) ?? this.nextChatLine(a);
+        const text = usableGreetText(line);
+        if (!text) return; // 沒有譯文就不顯示空泡泡或 key
+        const payload = buildLineBubblePayload(a.id, text);
+        emitLineBubble(payload);
+        if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
     }
 
     /** 打招呼中：站定、跳一下，時間到就移除，讓主迴圈恢復走路 */

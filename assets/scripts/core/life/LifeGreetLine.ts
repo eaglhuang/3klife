@@ -11,6 +11,8 @@
  * 硬規則：句子不是空字串、不能是 i18n key（以 life. 開頭）；不合格的一律視為沒有。
  */
 
+import { recentBig, type LifeStoryState } from './LifeStorySave';
+
 export type GreetMood = 'warm' | 'cold' | 'angry' | 'drunk' | 'neutral';
 
 /** 好感（−100～100）：≥ 此值熱情 */
@@ -67,4 +69,22 @@ export function pickGreetText(mood: GreetMood, src: GreetLineSources): string | 
     const recalled = usableGreetText(src.recallLine());
     if (recalled) return recalled;
     return usableGreetText(src.affinityLine());
+}
+
+/**
+ * 從存檔的事件紀錄（session.lifeStory）讀出打招呼要用的兩個旗標（純函式，讀不到就都是 false）。
+ * - quarrelPending：這位武將的任一對最近一件是 quarrel（之後沒有和好）。
+ * - drunk：最近幾件大事裡，這位武將有 drunk（喝醉）。
+ */
+export function greetStoryFlagsOf(story: LifeStoryState | null | undefined, realId: string): { quarrelPending: boolean; drunk: boolean } {
+    const none = { quarrelPending: false, drunk: false };
+    if (!story || !realId || !story.pairs || !Array.isArray(story.big)) return none;
+    const quarrelPending = Object.keys(story.pairs).some((key) => {
+        if (key.split('|').indexOf(realId) < 0) return false;
+        const evs = story.pairs[key];
+        const last = Array.isArray(evs) && evs.length > 0 ? evs[evs.length - 1] : null;
+        return !!last && last.kind === 'quarrel';
+    });
+    const drunk = recentBig(story, 5).some((ev) => ev.actorId === realId && ev.kind === 'drunk');
+    return { quarrelPending, drunk };
 }

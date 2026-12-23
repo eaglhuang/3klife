@@ -6,7 +6,8 @@
  * 不會把 i18n key（life.*）或空字串當成台詞。
  */
 import { assert, TestSuite } from './TestRunner';
-import { greetMoodKeyOf, greetMoodOf, pickGreetText, usableGreetText, type GreetLineSources, type GreetMood } from '../assets/scripts/core/life/LifeGreetLine';
+import { emptyLifeStory, type LifeStoryState } from '../assets/scripts/core/life/LifeStorySave';
+import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText, type GreetLineSources, type GreetMood } from '../assets/scripts/core/life/LifeGreetLine';
 
 function sources(over: Partial<Record<'mood' | 'recall' | 'affinity', string | null>> = {}): GreetLineSources {
     return {
@@ -71,6 +72,33 @@ export function createLifeGreetLineSuite(): TestSuite {
         assert.equals(null, usableGreetText(undefined));
         const out = pickGreetText('warm', sources({ mood: 'life.greet_mood.warm', recall: '  ', affinity: '好久不見' }));
         assert.equals('好久不見', out as string);
+    });
+
+    suite.test('存檔旗標：吵架後沒和好（pairs 最近一件是 quarrel）→ quarrelPending', () => {
+        const story: LifeStoryState = emptyLifeStory();
+        story.pairs['a|b'] = [{ kind: 'quarrel', outcome: 'fail', season: 1, actorIsFirst: true, ruleId: 'r' }];
+        assert.isTrue(greetStoryFlagsOf(story, 'a').quarrelPending);
+        assert.isTrue(greetStoryFlagsOf(story, 'b').quarrelPending);
+        assert.isFalse(greetStoryFlagsOf(story, 'c').quarrelPending, '無關的人不算');
+    });
+
+    suite.test('存檔旗標：之後已和好（最近一件是 reconcile）→ 不算吵架未和好', () => {
+        const story: LifeStoryState = emptyLifeStory();
+        story.pairs['a|b'] = [
+            { kind: 'quarrel', outcome: 'fail', season: 1, actorIsFirst: true, ruleId: 'r' },
+            { kind: 'reconcile', outcome: 'success', season: 2, actorIsFirst: true, ruleId: 'r' },
+        ];
+        assert.isFalse(greetStoryFlagsOf(story, 'a').quarrelPending);
+    });
+
+    suite.test('存檔旗標：最近大事有該武將喝醉 → drunk；讀不到就全 false', () => {
+        const story: LifeStoryState = emptyLifeStory();
+        story.big = [{ kind: 'drunk', outcome: 'success', actorId: 'a', targetId: null, sceneId: 's', season: 1, slotSeq: 1, reason: 'x', causeIndex: null, ruleId: 'r' }];
+        assert.isTrue(greetStoryFlagsOf(story, 'a').drunk);
+        assert.isFalse(greetStoryFlagsOf(story, 'b').drunk);
+        const none = greetStoryFlagsOf(null, 'a');
+        assert.isFalse(none.quarrelPending);
+        assert.isFalse(none.drunk);
     });
 
     return suite;
