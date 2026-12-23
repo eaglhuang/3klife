@@ -5,7 +5,7 @@
  * 未持有武將：立繪壓成暗色剪影，外圍加一圈淡金邊；沒有立繪的武將改用問號剪影。
  * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並 releaseByTag 釋放資源。
  */
-import { Color, Node, Sprite, SpriteFrame, UITransform, Widget, view } from 'cc';
+import { Color, Graphics, Node, Sprite, SpriteFrame, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { portraitPathOf } from '../../core/systems/GeneralArtPaths';
 import { coverFitSize } from './LoadingBackgroundFit';
@@ -21,6 +21,7 @@ const BG_NODE = 'MirrorBackground';
 const HERO_NODE = 'PublicHero';
 const PORTRAIT_NODE = 'GeneralPortrait';
 const RIM_NODE = 'GeneralPortraitRim';
+const VIGNETTE_NODE = 'MirrorVignette';
 
 /** 暗色剪影：把立繪乘上深色，保留輪廓 */
 const SILHOUETTE = new Color(46, 42, 38, 255);
@@ -30,6 +31,11 @@ const RIM_GOLD = new Color(214, 178, 96, 220);
 const RIM_SCALE = 1.03;
 /** 背景壓暗，讓文字與角色在上面清楚（取代沒有的暗角素材） */
 const BG_DIM = new Color(150, 146, 140, 255);
+
+/** Vignette: stacked dark frames, outer ring alpha adds up toward the screen edge */
+const VIGNETTE_COLOR = new Color(12, 10, 8, 18);
+const VIGNETTE_RINGS = 10;
+const VIGNETTE_RING_STEP = 0.03;
 
 const seqByBinder = new WeakMap<object, number>();
 
@@ -46,10 +52,44 @@ function isPortraitView(): boolean {
     return size.height > size.width;
 }
 
+/** Draw the vignette above the background and below heroes and text (no asset needed) */
+function ensureVignette(bg: Node): void {
+    const parent = bg.parent;
+    if (!parent) return;
+    const size = view.getVisibleSize();
+    const w = size.width;
+    const h = size.height;
+    const minSide = Math.min(w, h);
+    let node = parent.getChildByName(VIGNETTE_NODE);
+    if (!node) {
+        node = new Node(VIGNETTE_NODE);
+        node.layer = parent.layer;
+        parent.addChild(node);
+        node.setSiblingIndex(bg.getSiblingIndex() + 1);
+        node.addComponent(UITransform);
+        node.addComponent(Graphics);
+    }
+    node.getComponent(UITransform)?.setContentSize(w, h);
+    node.setPosition(0, 0, 0);
+    const g = node.getComponent(Graphics);
+    if (!g) return;
+    g.clear();
+    for (let i = 0; i < VIGNETTE_RINGS; i++) {
+        const t = minSide * VIGNETTE_RING_STEP * (i + 1);
+        g.fillColor = VIGNETTE_COLOR;
+        g.rect(-w / 2, -h / 2, t, h);
+        g.rect(w / 2 - t, -h / 2, t, h);
+        g.rect(-w / 2, -h / 2, w, t);
+        g.rect(-w / 2, h / 2 - t, w, t);
+        g.fill();
+    }
+}
+
 /** 依直拿／橫拿換背景，cover 填滿畫面並壓暗 */
 export async function applyMirrorLoadingBackground(binder: UITemplateBinder): Promise<void> {
     const node = binder.getNode(BG_NODE);
     if (!node) return;
+    ensureVignette(node);
     const frame = await loadArt(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
     if (!frame || !node.isValid) return;
     const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
