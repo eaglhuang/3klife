@@ -16,6 +16,8 @@ export interface HallLandscapeChromeConfig {
     honorWallGap: number;
     /** 武將腳底與底部導覽上緣之間至少留的設計單位間距 */
     stageDockClearance: number;
+    /** Short-landscape readability floors in CSS px; applied only when the view scale is below maxScale */
+    text?: { minFontCss: number; minButtonCss: number; maxScale: number };
 }
 
 export interface HallLandscapeChrome {
@@ -105,4 +107,76 @@ export function landscapeStageFootY(viewW: number, viewH: number, designFootY: n
     // 夾限：腳底（畫面中心為原點、向上為正）不低於導覽上緣＋間距
     const lowestFromTop = mid + viewH / 2 - opt.dockTop - opt.clearance;
     return Math.min(mapped, lowestFromTop);
+}
+
+/** Absolute overrides (design units) for one hall layout node */
+export interface HallTextNodeSpec {
+    name: string;
+    width?: number;
+    height?: number;
+    top?: number;
+    bottom?: number;
+    right?: number;
+    /** Keep this distance from the parent's left/right edge (for parents that do not re-flow children) */
+    alignLeft?: number;
+    alignRight?: number;
+    /** Left padding of the node's own layout */
+    padLeft?: number;
+    font?: number;
+    /** Clip instead of shrinking, so long text never drops below the font floor */
+    clip?: boolean;
+}
+
+/**
+ * Enlarged military/domestic walls, wish altar, resource bar, officer title and advance button for short landscape screens.
+ * Returns an empty list on larger views (e.g. 1920x886) so their layout is untouched. Parents come before children.
+ */
+export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig>, scale: number): HallTextNodeSpec[] {
+    const t = cfg.text;
+    if (!t || !(scale > 0) || !Number.isFinite(scale) || scale >= t.maxScale) return [];
+    const font = Math.ceil(t.minFontCss / scale);
+    const button = Math.ceil(t.minButtonCss / scale);
+    const line = font + 8;
+    const id = (s: string): string => `LobbyHallScreen_${s}`;
+    const box = (s: string, width: number, height: number, extra: Partial<HallTextNodeSpec> = {}): HallTextNodeSpec => ({ name: id(s), width, height, ...extra });
+    const text = (s: string, width: number, height = line, clip = false): HallTextNodeSpec => box(s, width, height, clip ? { font, clip } : { font });
+    const specs: HallTextNodeSpec[] = [];
+
+    // Walls: panel 680x630 (ends above the honor entry), four cards, footer button
+    const panelW = 680, cardW = panelW - 40, gap = 6, headerTop = 8, firstCard = headerTop + line + 8;
+    const walls = [
+        { section: 'section_1', header: 'div_17', title: 'span_6', count: 'span_7', footer: 'div_30', footerLabel: 'span_17',
+            cards: [['div_18', 'div_19', 'div_20', 'span_8', 'span_9'], ['div_21', 'div_22', 'div_23', 'span_11', 'span_12'], ['div_24', 'div_25', 'div_26', 'span_13', 'span_14'], ['div_27', 'div_28', 'div_29', 'span_15', 'span_16']], pin: 'span_10' },
+        { section: 'section_2', header: 'div_31', title: 'span_18', count: 'span_19', footer: 'div_44', footerLabel: 'span_29',
+            cards: [['div_32', 'div_33', 'div_34', 'span_20', 'span_21'], ['div_35', 'div_36', 'div_37', 'span_23', 'span_24'], ['div_38', 'div_39', 'div_40', 'span_25', 'span_26'], ['div_41', 'div_42', 'div_43', 'span_27', 'span_28']], pin: 'span_22' },
+    ];
+    for (const w of walls) {
+        specs.push(box(w.section, panelW, 630), box(w.header, cardW, line, { top: headerTop }), text(w.title, 300), text(w.count, 200));
+        w.cards.forEach(([card, title, sub, badge, badgeLabel], i) => {
+            specs.push(box(card, cardW, button, { top: firstCard + i * (button + gap) }),
+                box(title, 290, line, { font, clip: true, top: 6 }), box(sub, cardW - 28, line, { font, clip: true, top: button - line - 6 }),
+                box(badge, 90, line, { top: 6 }), text(badgeLabel, 90));
+        });
+        specs.push(box(w.pin, 200, line, { font, clip: true, top: 6 }));
+        specs.push(box(w.footer, cardW + 4, button, { bottom: 10 }), box(w.footerLabel, cardW, button, { font }));
+    }
+
+    // Wish altar with three slots
+    specs.push(box('div_61', 560, 170, { top: 766 }), box('div_62', 528, line), text('span_57', 330), text('span_58', 198), box('div_63', 528, button));
+    for (const [slot, name, state] of [['div_64', 'b_7', 'span_59'], ['div_65', 'b_8', 'span_60'], ['div_66', 'b_9', 'span_61']]) {
+        specs.push(box(slot, 172, button), text(name, 170, line, true), text(state, 170, line, true));
+    }
+
+    // Resource bar
+    specs.push(box('div_11', 1020, 60, { alignRight: 0 }));
+    for (const [chip, name, value, nameW] of [['div_12', 'b_1', 'span_1', 36], ['silver_chip', 'silver_name', 'silver_value', 68], ['div_13', 'b_2', 'span_2', 36], ['div_14', 'b_3', 'span_3', 36], ['div_15', 'b_4', 'span_4', 36]] as const) {
+        specs.push(box(chip, 196, 60, { padLeft: 12 }), text(name, nameW), text(value, 172 - nameW));
+    }
+
+    // Officer title and advance-season button
+    specs.push(box('div_4', 640, 84, { alignLeft: 0 }), box('div_5', 528, 2 * line, { alignLeft: 92 }), text('div_6', 528), text('div_7', 528));
+    // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box
+    specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: 640 - 72 });
+    specs.push(box('div_16', 200, button, { bottom: 16 }), box('span_5', 200, button, { font }));
+    return specs;
 }
