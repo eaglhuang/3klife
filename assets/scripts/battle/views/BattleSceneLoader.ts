@@ -13,6 +13,7 @@ import { services } from "../../core/managers/ServiceLoader";
 import { GeneralUnit, GeneralConfig } from "../../core/models/GeneralUnit";
 import { Faction, GAME_CONFIG } from "../../core/config/Constants";
 import type { UltimateEffectFamily, UltimateSpecialRuleDef } from "../../shared/SkillRuntimeContract";
+import { isBondMoraleBattle } from '../../core/systems/BondMoraleBonus';
 import type { CreateSortieInput } from '../../core/systems/SortieDeploy';
 import { buildPreviewSortieInput, wantsPreviewSortie, type BattleEntrySourceLike } from '../../core/systems/PreviewSortie';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
@@ -549,6 +550,15 @@ export function buildBattleHandLoadout(
     .map((card) => (card.instanceUid ? heldTallyCards[card.instanceUid]?.templateId : undefined))
     .filter((id): id is string => !!id)];
   return { cards, sortieLineupIds };
+}
+
+/**
+ * 感情加成（甲案）：把配對好感查詢與開關注入戰場；首戰與再戰共用。
+ * 好感值讀 services().session.pairAffinity（既有 friendshipPairs，不新增存檔欄位）；排行、競技戰類型關閉。
+ */
+export function configureBondMorale(ctrl: { bondPairValue: (a: string, b: string) => number; bondMoraleEnabled: boolean }, battleKind: string | null | undefined): void {
+  ctrl.bondPairValue = (a, b) => services().session.pairAffinity(a, b);
+  ctrl.bondMoraleEnabled = isBondMoraleBattle(battleKind);
 }
 
 /** 卡片目錄中所有可用的虎符卡片 ID（目前 = demo 預設 4 張） */
