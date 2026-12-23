@@ -7,7 +7,7 @@
  * 選課兩下制：第一下 course:<stat> 選取，再按同一顆或「決定」才送 train。
  * 所有文字用 ui.academy.mobile.* 鍵查語系，查不到用中文備援。
  */
-import { uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
@@ -28,8 +28,8 @@ export interface AcademyMobileOptions {
     hidePanel: boolean;
 }
 
-/** 蓄勢爆發的動態錨點：重畫時由 AcademyMobileFx 對應節點 */
-export interface MobileFxAnchor { key: string; kind: 'column' | 'mini'; x: number; y: number; w: number; h: number }
+/** 蓄勢爆發的動態錨點：重畫時由 AcademyMobileFx 對應節點；蓄勢中的陪練頭像也由它畫（會晃動），UxPainter 不畫這一顆 */
+export interface MobileFxAnchor { key: string; kind: 'column' | 'mini'; x: number; y: number; w: number; h: number; head?: UxHead }
 /** 重要元素的位置（測試用：不重疊、不出界） */
 export interface MobileRegion { name: string; rect: UxRect }
 export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: MobileFxAnchor[]; regions: MobileRegion[] }
@@ -251,8 +251,8 @@ export function academyMobileScreen(
         const hs = c.selected ? 26 : 22;
         mentors.forEach((m, j) => {
             const hr = rectOf(r.x + d - hs + 4 - j * (hs - 4), r.y - 4 + j * (hs - 6), hs, hs);
-            out.push({ k: 'head', id: m.id, ...hr });
-            if (m.burst) fx.push({ key: `mini:${stat}:${m.id}`, kind: 'mini', ...hr });
+            if (m.burst) fx.push({ key: `mini:${stat}:${m.id}`, kind: 'mini', ...hr, head: { k: 'head', id: m.id, ...hr } });
+            else out.push({ k: 'head', id: m.id, ...hr });
         });
         if (c.enabled) {
             out.push({ k: 'image', path: '', bright: 1, ...r, action: c.selected ? 'train' : c.action });
@@ -326,8 +326,8 @@ function columnHeads(
     for (let i = 0; i < n; i++) {
         const m = mentors[i];
         const y = top + i * slot;
-        out.push({ k: 'head', id: m.id, x, y, w: head, h: head });
-        if (m.burst) fx.push({ key: `col:${m.id}`, kind: 'column', x, y, w: head, h: head });
+        if (m.burst) fx.push({ key: `col:${m.id}`, kind: 'column', x, y, w: head, h: head, head: { k: 'head', id: m.id, x, y, w: head, h: head } });
+        else out.push({ k: 'head', id: m.id, x, y, w: head, h: head });
         if (m.specialty) {
             out.push({ k: 'dot', color: MOBILE_STAT_COLOR[m.specialty], x: x - 6, y: y - 2, w: 20, h: 20 });
             out.push({ k: 'icon', group: 'stat', key: m.specialty, x: x - 4, y: y, w: 16, h: 16 });
