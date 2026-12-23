@@ -1796,7 +1796,8 @@ export class LobbyScene extends Component {
             enemyName,
             // 極速決戰可用條件（PROG-2-9709）：首次挑戰劇情關／守城／單挑／次數用完沒軍令狀 → 按鈕灰掉並顯示原因
             gate: services().session.checkQuickResolve(encounter),
-            command: () => { void this._enterBattle(); },
+            // 親自指揮：先經自選難度小窗（SELF_DIFFICULTY_ENABLED 關閉時直接進戰場，與原來相同）
+            command: () => { void sortieSetup.chooseSelfDifficultyThenBattle(this._sortieSetupCtx, () => { void this._enterBattle(); }); },
             quick: () => this._runQuickSortie(encounter),
         });
         if (!opened) {
