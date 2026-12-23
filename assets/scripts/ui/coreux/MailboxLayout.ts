@@ -42,6 +42,11 @@ function contentTop(f: UxFrame): number {
     return uxHeader(f, [], { back: '', backName: '', title: '', sub: '' });
 }
 
+/** 信箱的標題列：小直屏（框被高度壓縮）時副標與返回鈕抬到真實像素 12／44，其他尺寸不變 */
+function mailboxHeaderMins(f: UxFrame): { minTap?: number; minSub?: number } {
+    return f.portrait ? { minTap: Math.ceil(44 / f.scale), minSub: Math.ceil(12 / f.scale) } : {};
+}
+
 /** 橫屏分欄時，信件要放的右半邊 */
 function splitPane(f: UxFrame, top: number): UxRect {
     const { x, y, w, h } = f.safe;
@@ -186,7 +191,7 @@ export function mailboxScreen(width: number, height: number, view: MailboxView, 
     const alone = mailboxAlone(width, height, insets, open);
     const top = uxHeader(f, out, {
         back: t(alone ? 'ui.mailbox.back' : 'life.panel.backToLobby'), backName: alone ? 'BtnMailBack' : 'BtnMindClose',
-        title: t('ui.season_digest.mailbox_title'), sub: mailSummary(view.items, view.answered, t),
+        title: t('ui.season_digest.mailbox_title'), sub: mailSummary(view.items, view.answered, t), ...mailboxHeaderMins(f),
     });
     const { x, y, w, h } = f.safe;
     const bottom = y + h;
