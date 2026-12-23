@@ -118,9 +118,11 @@ import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
+import { paintCityEmote } from './LifeCityEmoteArt';
+import type { CityEmote } from '../LifeCityQHeadModel';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
-import { createMotionState, planStrolls, streetMotionField, tickChat } from '../LifeStreetMotion';
+import { CHAT_BYE_SEC, createMotionState, planStrolls, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
 import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
@@ -492,6 +494,8 @@ export class LifeProtoScene extends Component {
     private readonly greetHopSec = 0.6;
     /** 玩家大街：誰在走、站哪、兩人聊天（純邏輯在 LifeStreetMotion） */
     private readonly motion = createMotionState();
+    /** 頭上的小動作與表情符號（道別、生活感） */
+    private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
     private avoidAge = 0;
     private avoidCache: Record<string, boolean> = Object.create(null);
     /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
@@ -4445,6 +4449,7 @@ export class LifeProtoScene extends Component {
         const slot = slotOfSeq(this.slotSeq);
         let arrivedAny = false;
         setBubbleView(this.bubbleViewFn);
+        this.stepGestures(dt);
         const motion = this.stepStreetMotion(dt);
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
@@ -4488,7 +4493,7 @@ export class LifeProtoScene extends Component {
                 arrivedAny = true;
                 this.setActivity(a, activityOf(cfg, a.sceneId, slot));
             }
-            const wantClip = a.walker.phase === 'walk' ? (a.arrived ? 'walk' : 'run') : (stationary ? 'sit' : 'idle');
+            const wantClip = a.walker.phase === 'walk' ? (a.arrived ? 'walk' : 'run') : (this.gestures[a.id]?.clip ?? (stationary ? 'sit' : 'idle'));
             if (wantClip !== a.clip) {
                 a.clip = wantClip;
                 this.anim.play(a.handle, wantClip);
@@ -4558,6 +4563,29 @@ export class LifeProtoScene extends Component {
         return { directed, speeds: step.speeds };
     }
 
+    private startGesture(a: Actor, clip: string | null, emote: CityEmote, sec: number, habit = false): void {
+        this.endGesture(a.id);
+        const r = Math.max(10, this.layout.headH * 0.35);
+        const node = newUiNode('LifeGesture', a.view.root);
+        node.setPosition(0, this.bodyH(a) + r * 1.2, 0);
+        paintCityEmote(node.addComponent(Graphics), emote, r);
+        this.gestures[a.id] = { clip, left: sec, node, habit };
+    }
+
+    private endGesture(id: string): void {
+        const g = this.gestures[id];
+        if (!g) return;
+        delete this.gestures[id];
+        if (g.node.isValid) g.node.destroy();
+    }
+
+    private stepGestures(dt: number): void {
+        for (const id of Object.keys(this.gestures)) {
+            this.gestures[id].left -= dt;
+            if (this.gestures[id].left <= 0) this.endGesture(id);
+        }
+    }
+
     /** 吵架未和好的兩人（lifeStory 判斷）；每秒重讀一次 */
     private avoidPair(dt: number): (a: string, b: string) => boolean {
         this.avoidAge -= dt;
@@ -4589,10 +4617,12 @@ export class LifeProtoScene extends Component {
             this.chatHop[a.id] = 0.6;
             if (text && text !== key) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
         } else if (e.kind === 'bye') {
-            removeLifeHeadBubble(e.aId);
-            removeLifeHeadBubble(e.bId);
-            this.chatHop[e.aId] = 0.9;
-            this.chatHop[e.bId] = 0.9;
+            // 道別：不說台詞，兩人點點頭、冒個開心的符號
+            for (const id of [e.aId, e.bId]) {
+                removeLifeHeadBubble(id);
+                const p = find(id);
+                if (p) this.startGesture(p, 'nod', 'music', CHAT_BYE_SEC);
+            }
         } else if (e.aborted) {
             // 被劇情打斷：收掉閒聊泡泡；點人打招呼的泡泡留著
             for (const id of [e.aId, e.bId]) if (!this.greeting[id]) removeLifeHeadBubble(id);
