@@ -32,6 +32,7 @@ import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordA
 import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
 import { layoutFindButton } from '../LifeFindButtonLayout';
 import { storySkipRect } from '../LifeSlotSkip';
+import { INTERACTION_MAX_SEC } from '../LifeStreetMotion';
 import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
@@ -116,7 +117,8 @@ const GATHER_SEC = 1.4;
 /** 小劇場：全程約 10 秒，結尾留久讓結果看得到 */
 const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 2.8, replyHoldSec: 2.8, tailSec: 3 };
 /** 主公選完：已經站好，馬上回話 */
-const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2 };
+// 集合 1.4＋三選一 8＋這段 5.4＝14.8 秒，壓在互動上限內
+const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2, sayHoldSec: 2, replyHoldSec: 2, tailSec: 1.2 };
 const ANGER_NODE = 'LifeStoryAnger';
 const FLOAT_NODE = 'LifeStoryFloat';
 const LORD_ART: Readonly<Record<LordChoice, string>> = { stop: 'brawl_mediate', watch: 'brawl_watch', fan: 'brawl_instigate' };
@@ -158,6 +160,8 @@ export class LifeStoryHost {
     private perf: StoryPerformance | null = null;
     private perfLife: { actor: string; target: string | null } | null = null;
     private perfReported = false;
+    /** 目前這件事（含等主公）已經過的秒數 */
+    private perfAge = 0;
     private realToLife: Record<string, string> = {};
     private whyCount = 0;
     private disposed = false;
@@ -197,6 +201,7 @@ export class LifeStoryHost {
         this.floats = this.floats.filter((f) => f.node.isValid);
         this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position?.x ?? 0, Math.min(maxY, (n.position?.y ?? 0) + dt * this.o.headH() * 0.25), 0));
         this.tickOpening();
+        if (this.expire(dt, watching)) return;
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
@@ -211,6 +216,15 @@ export class LifeStoryHost {
         }
         const weight = this.director.tick(dt, watching);
         if (weight) this.begin(weight);
+    }
+
+    /** 安全網：一件事最長 INTERACTION_MAX_SEC 秒（不管有沒有在看）；看著就照跳過結算，沒看著就取消 */
+    private expire(dt: number, watching: boolean): boolean {
+        if (!this.perf && !this.lordPending) return false;
+        this.perfAge += typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        if (this.perfAge < INTERACTION_MAX_SEC) return false;
+        if (watching) this.skipStory(); else this.cancelStory();
+        return true;
     }
 
     /** 現在算不算看著：保底演出用較寬的條件（首訪不凍結） */
@@ -407,6 +421,7 @@ export class LifeStoryHost {
         const layer = this.o.lordLayer ? this.o.lordLayer() : null;
         const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
         const drama = theaterOf(plan.input) !== null;
+        this.perfAge = 0;
         const spot = (drama || this.forced) && life.target && this.o.stage && this.viewing() ? this.o.stage.begin(life.actor, life.target, drama) : null;
         this.staged = !!spot;
         // 走到一起演就在原地講，不再各自走去別處

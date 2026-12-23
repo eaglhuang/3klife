@@ -41,6 +41,8 @@ export interface SlotSkipState {
     firstVisitActive: boolean;
     /** 確認頁已開 */
     confirmOpen: boolean;
+    /** 生活劇場自己正在演：只擋跳過鈕，不可拿來判斷「有沒有在看」 */
+    performing?: boolean;
 }
 
 export type SlotSkipBlock = 'notReady' | 'story' | 'shopGame' | 'practice' | 'panel' | 'grab' | 'encounter' | 'firstVisit' | 'confirm';
@@ -49,7 +51,7 @@ export type SlotSkipBlock = 'notReady' | 'story' | 'shopGame' | 'practice' | 'pa
 export function slotSkipBlockReason(s: SlotSkipState): SlotSkipBlock | null {
     if (!s.ready) return 'notReady';
     if (s.confirmOpen) return 'confirm';
-    if (s.storyOpen) return 'story';
+    if (s.storyOpen || s.performing) return 'story';
     if (s.shopGameOpen) return 'shopGame';
     if (s.practiceOpen) return 'practice';
     if (s.panelOpen) return 'panel';
@@ -61,6 +63,11 @@ export function slotSkipBlockReason(s: SlotSkipState): SlotSkipBlock | null {
 
 export function canSkipSlot(s: SlotSkipState): boolean {
     return slotSkipBlockReason(s) === null;
+}
+
+/** 劇場的時間走不走（玩家看著街上）：和跳過鈕同一套條件，但不含劇場自己正在演——含了就會自己把自己凍住 */
+export function canWatchStory(s: SlotSkipState): boolean {
+    return canSkipSlot({ ...s, performing: false });
 }
 
 export interface PacerTick {

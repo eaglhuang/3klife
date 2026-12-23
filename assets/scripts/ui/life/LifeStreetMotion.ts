@@ -27,6 +27,8 @@ export const CHAT_RETRY_SEC = 3;
 export const CHAT_LINES = 3;
 export const CHAT_LINE_SEC = 2.2;
 export const CHAT_BYE_SEC = 1.2;
+/** 任何一段街上互動最長秒數；到了一定收尾（安全網） */
+export const INTERACTION_MAX_SEC = 15;
 const APPROACH_MIN_SEC = 1;
 const APPROACH_MAX_SEC = 3.5;
 
@@ -91,6 +93,8 @@ export interface ChatState {
     /** 走近需要的秒數 */
     approachSec: number;
     turn: number;
+    /** 這段聊天開始到現在的秒數 */
+    age?: number;
 }
 
 export interface MotionState {
@@ -303,6 +307,13 @@ export function tickChat(
     };
     if (!a || !b || a.held || b.held || o.blocked) { end(true); return { events, speeds }; }
     chat.t += dt;
+    chat.age = (chat.age ?? 0) + dt;
+    if (chat.age >= INTERACTION_MAX_SEC) {
+        send(state, field, a, people, o.rnd);
+        send(state, field, b, people, o.rnd);
+        end(true);
+        return { events, speeds };
+    }
     if (chat.phase === 'approach') {
         for (const p of [a, b]) {
             const left = Math.hypot(p.walker.tx - p.walker.x, p.walker.ty - p.walker.y);
