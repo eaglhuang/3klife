@@ -28,6 +28,7 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
 import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
+import { applyMirrorTransitionLayout } from '../core/UIBloodlineMirrorTransitionLayout';
 import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { GeneralListComposite } from '../components/GeneralListComposite';
@@ -1813,6 +1814,9 @@ export class LoadingScene extends Component {
             this._mirrorLoadingHost = host;
             this._refreshSceneLoadingProgress();
             hostNode.active = true;
+            applyMirrorTransitionLayout(binder);
+            // the page shows its own progress text; keep the shared web overlay as a corner bar
+            SceneLoadProgress.minimize();
             // art loads non-blocking; progress keeps updating
             void applyMirrorLoadingBackground(binder);
             void applyMirrorLoadingPortrait(binder, first.id, first.owned);
