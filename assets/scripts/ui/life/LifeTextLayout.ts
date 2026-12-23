@@ -74,6 +74,7 @@ export function layoutAffinityFloat(
     actor: { x: number; y: number; bodyH: number }, target: { x: number; y: number; bodyH: number } | null, floatH: number,
 ): { x: number; y: number; maxY: number } {
     const top = target ? Math.min(actor.bodyH, target.y - actor.y + target.bodyH) : actor.bodyH;
-    const maxY = top - floatH / 2;
-    return { x: target ? (target.x - actor.x) / 2 : 0, y: Math.min(actor.bodyH * 0.4, maxY), maxY };
+    // 浮在腰腳高度：不壓到兩人的臉
+    const maxY = Math.min(top - floatH / 2, actor.bodyH * 0.45);
+    return { x: target ? (target.x - actor.x) / 2 : 0, y: Math.min(actor.bodyH * 0.12, maxY), maxY };
 }
