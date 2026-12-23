@@ -240,7 +240,7 @@ export function academyMobileScreen(
         out.push({ k: 'dot', color: c.enabled ? MOBILE_STAT_COLOR[stat] : '#5a4d40', ...r });
         const iconS = Math.round(d * 0.38);
         out.push({
-            k: 'image', path: '', bright: 1, fit: 'contain', ...rectOf(midX - iconS / 2, r.y + d * 0.1, iconS, iconS),
+            k: 'image', bright: 1, fit: 'contain', ...rectOf(midX - iconS / 2, r.y + d * 0.1, iconS, iconS),
             ...imageOf(opts.art.courseIconOf(stat)),
         });
         const nameSize = c.selected ? 16 : FONT;
