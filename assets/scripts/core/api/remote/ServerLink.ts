@@ -17,6 +17,8 @@ import { AuthSession, type StoredAuth, type TokenStore } from './AuthSession';
 import { uploadOutbox, type UploadResult, type UploadState } from './CommandUploader';
 import { HttpTransport, type FetchLike } from './HttpTransport';
 import { refillSeedPool } from './SeedBatchClient';
+import { refreshConnectGate } from './ConnectPermitClient';
+import { connectGate } from '../ConnectGate';
 
 /** 本機鍵值儲存（cc.sys.localStorage、瀏覽器 localStorage 都符合） */
 export interface KeyValueStore {
@@ -233,6 +235,8 @@ export class ServerLink {
             if (await refillSeedPool(this.seedPool, this.transport, this.auth, purpose)) seedsRefilled.push(purpose);
         }
         if (seedsRefilled.length > 0) this.saveSeedPool();
+        // 強制連線開關（PROG-2-12704）：每次同步更新離線許可；失敗維持原許可，不擋同步
+        try { await refreshConnectGate(connectGate, this.transport, this.auth); } catch { /* 許可更新失敗不影響同步 */ }
         const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
         if (this._state.baseRev !== null) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
         return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };

@@ -79,6 +79,7 @@ export function rateClassOfRoute(path: string): RateClass | undefined {
         path.startsWith('/api/v1/save/') ||
         path === '/api/v1/events' ||
         path === '/api/v1/content/manifest' ||
+        path === '/api/v1/connect/permit' ||
         path === '/api/v1/rank/board' ||
         path.startsWith('/api/v1/account/') ||
         path === '/api/v1/auth/link'

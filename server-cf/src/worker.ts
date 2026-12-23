@@ -15,6 +15,7 @@ import { retireConfigVersions } from './commands/ConfigVersions';
 import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
 import { tierOf, type CommandTier } from '../../assets/scripts/shared/api/CommandTier';
+import { CONNECT_PERMIT_ROUTE, DEFAULT_CONNECT_PERMIT } from '../../assets/scripts/shared/net/ConnectPermit';
 import { checkLinkRequired, WEB_REFRESH_COOKIE, WEB_REFRESH_COOKIE_ATTRS } from '../../assets/scripts/shared/api/AccountLinkPolicy';
 import type { AccessClaims, CommandBatchResponse, ManifestResponse, RankBoardResponse } from '../../assets/scripts/shared/api/ServerProtocol';
 import type { Env } from './env';
@@ -213,6 +214,11 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
         const catalog = parseCatalog(await env.HOT.get(CONTENT_MANIFEST_KV_KEY, { type: 'json', cacheTtl: 60 }));
         const res: ManifestResponse = { ...diffContentManifest(have, catalog, cdnBase), serverTime: now };
         return ok(reqId, res, now);
+    }
+
+    // 強制連線開關第 0 階段（PROG-2-12704，離線防弊規格書第 19 章）：伺服器先固定回「可離線」；之後由營運開關決定
+    if (path === CONNECT_PERMIT_ROUTE) {
+        return ok(reqId, { ...DEFAULT_CONNECT_PERMIT, issuedAt: now }, now);
     }
 
     // 全球排行讀榜（PROG-2-11676）：Worker 只讀公開名次；寫榜只在 PlayerAuthority
