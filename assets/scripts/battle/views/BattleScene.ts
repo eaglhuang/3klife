@@ -5,7 +5,7 @@ import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
-import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform } from "cc";
+import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform, director } from "cc";
 import {
   EVENT_NAMES,
   Faction,
@@ -364,6 +364,13 @@ export class BattleScene extends Component {
       const pgConfig = await loadGeneralConfig(pgId);
       if (pgConfig && isTrialMercenary(pgConfig)) this.ctrl.captureExemptFactions.add(Faction.Player);
       if (enemyScale) this.ctrl.configureAiDifficulty(enemyScale.difficulty);
+      // QA 預覽掛鉤（?qaUlt=1）：只在預覽戰場啟用，把我方主將 SP 補滿，正式建置不會帶此參數
+      if (this._isQaUltRequested()) this.ctrl.qaFillPlayerSp();
+      // QA 預覽掛鉤（?qaBuff=1）：雙方各取前 2 個單位掛 3 種示範狀態，讓頭頂 buff 圖示常駐，供截圖比對字級
+      if (this._isQaBuffRequested()) this._qaApplyDemoBuffs();
+      // QA 檢視用慢動作（?qaSlow=0.2）：只在預覽戰場生效，預設不啟用，正式建置不會帶此參數
+      const qaSlow = this._qaSlowScale();
+      if (qaSlow > 0) director.getScheduler().setTimeScale(qaSlow);
       // QA 直進入口（PROG-2-9127）：指定敵軍兵種；正式入口不帶此欄位
       if (battleParams.enemyDeployTroops?.length) this.ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
       // 敵軍開場布陣（PROG-2-9420）：QA 指定敵兵種時不布陣，維持該入口只出指定兵種
@@ -946,6 +953,78 @@ export class BattleScene extends Component {
       ]);
     } catch {
       // 無 window 環境略過
+    }
+  }
+
+  /** 預覽戰場且網址帶 qaSlow=數值（0<x<=1）時回傳時間縮放；否則回傳 0（不啟用） */
+  private _qaSlowScale(): number {
+    try {
+      const search = (globalThis as any)?.window?.location?.search as string | undefined;
+      const raw = new URLSearchParams(search ?? '').get('qaSlow');
+      if (raw === null || !this._isBattleCaptureMode()) return 0;
+      const v = Number(raw);
+      return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  /** 預覽戰場且網址帶 qaBuff=1 時才為真（QA 讓雙方各 2 個單位常駐 buff 圖示） */
+  private _isQaBuffRequested(): boolean {
+    try {
+      const search = (globalThis as any)?.window?.location?.search as string | undefined;
+      return new URLSearchParams(search ?? '').get('qaBuff') === '1' && this._isBattleCaptureMode();
+    } catch {
+      return false;
+    }
+  }
+
+  /** 僅預覽 ?qaBuff=1：我方與敵方各取前 2 個存活單位，各掛 3 種示範狀態（走 qaApplyStatusBurst 正式獲得路徑）。
+   *  單位可能尚未生成（開場之後才上陣），找不到就每 0.5 秒重試，最多 40 次（20 秒），找到後只做一次。 */
+  private _qaBuffTries = 0;
+  private _qaBuffDone = false;
+  private _qaApplyDemoBuffs(): void {
+    const g = globalThis as any;
+    if (this._qaBuffDone) return;
+    if (this._qaBuffTries === 0) console.log('[qaBuff] mount start');
+    g.__qaBuffState = g.__qaBuffState ?? { mounted: false, units: 0, error: null, applied: [] };
+    try {
+      const units = Array.from(this.ctrl.state.units.values());
+      let applied = 0;
+      for (const faction of [Faction.Player, Faction.Enemy]) {
+        const picked = units.filter((u) => u.faction === faction && u.currentHp > 0).slice(0, 2);
+        for (const u of picked) {
+          const n = this.ctrl.qaApplyStatusBurst(u.id, 3);
+          applied++;
+          g.__qaBuffState.applied.push({ id: u.id, faction, n });
+          console.log('[qaBuff] applied', u.id, 'faction', faction, 'count', n);
+        }
+      }
+      g.__qaBuffState.units = units.length;
+      g.__qaBuffState.mounted = true;
+      if (applied > 0) {
+        this._qaBuffDone = true;
+        // BuffApplied 只飄字不刷新頭頂圖示；這裡手動觸發整體刷新，讓 UnitStatusIconBar 立即出現
+        this.battleUIBridge?.refreshBattleViews();
+        console.log('[qaBuff] done, units', units.length, 'applied', applied);
+        return;
+      }
+    } catch (e) {
+      g.__qaBuffState.error = String(e);
+      console.log('[qaBuff] error', String(e));
+    }
+    if (++this._qaBuffTries < 40) this.scheduleOnce(() => this._qaApplyDemoBuffs(), 0.5);
+    else console.log('[qaBuff] gave up after 40 tries');
+  }
+
+  /** 預覽戰場且網址帶 qaUlt=1 時才為真（QA 把 SP 補滿，讓奧義可直接點出） */
+  private _isQaUltRequested(): boolean {
+    try {
+      const search = (globalThis as any)?.window?.location?.search as string | undefined;
+      const qaUlt = new URLSearchParams(search ?? '').get('qaUlt');
+      return qaUlt === '1' && this._isBattleCaptureMode();
+    } catch {
+      return false;
     }
   }
 
