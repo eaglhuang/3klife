@@ -6,9 +6,8 @@
   "slots": {
     "bml.bg.full": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_families/general_detail/detail_content_bg",
-      "spriteType": "sliced",
-      "border": [96, 360, 96, 420],
+      "path": "sprites/ui_bg/lobby_hall_autumn_bg",
+      "spriteType": "simple",
       "allowAutoAtlas": false
     },
     "bml.hero.public": { "kind": "color-rect", "color": "mirrorHeroPublic", "alpha": 168 },
