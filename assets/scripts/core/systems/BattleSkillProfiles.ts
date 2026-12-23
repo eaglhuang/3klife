@@ -832,6 +832,23 @@ export function isBattleSkillImplemented(skillId: string): boolean {
   return resolveBattleSkillProfile(skillId)?.pendingEffect !== true;
 }
 
+const DIRECT_DAMAGE_TARGET_MODES: readonly BattleSkillTargetMode[] = [
+  BattleSkillTargetMode.EnemyAll,
+  BattleSkillTargetMode.EnemySingle,
+  BattleSkillTargetMode.Line,
+  BattleSkillTargetMode.Fan,
+  BattleSkillTargetMode.Tile,
+  BattleSkillTargetMode.Area,
+  BattleSkillTargetMode.AdjacentTiles,
+];
+
+/** 直接打敵人的傷害招（ProjectedDamageSkillResolver 處理的那些）；只有這種招會吃奧義攻擊基準與奧義等級 */
+export function isDirectDamageBattleSkill(skillId: string): boolean {
+  const profile = resolveBattleSkillProfile(skillId);
+  if (!profile || (profile.effectKind && profile.effectKind !== 'damage')) return false;
+  return DIRECT_DAMAGE_TARGET_MODES.includes(profile.targetMode);
+}
+
 export function requiresBattleSkillManualTargeting(skillId: string): boolean {
   return resolveBattleSkillProfile(skillId)?.manualTargeting ?? false;
 }

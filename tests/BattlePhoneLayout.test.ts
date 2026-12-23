@@ -1,0 +1,73 @@
+/**
+ * BattlePhoneLayout.test.ts — 手機戰場版面：六種尺寸不重疊、夠大、不出安全區
+ */
+import { assert, TestSuite } from './TestRunner';
+import { battlePhoneLayout, PHONE_MIN_GAP, PHONE_MIN_TOUCH, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
+
+const NOTCH_H: PhoneInsets = { left: 47, right: 47, top: 0, bottom: 21 };
+const NOTCH_V: PhoneInsets = { left: 0, right: 0, top: 47, bottom: 34 };
+const NONE: PhoneInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+const SIZES: [number, number, PhoneInsets][] = [
+    [844, 390, NOTCH_H], [812, 375, NOTCH_H], [667, 375, NONE],
+    [390, 844, NOTCH_V], [375, 812, NOTCH_V], [360, 800, NONE],
+];
+const E = 0.001;
+const near = (a: PhoneRect, b: PhoneRect, gap: number): boolean =>
+    a.x < b.x + b.w + gap - E && b.x < a.x + a.w + gap - E && a.y < b.y + b.h + gap - E && b.y < a.y + a.h + gap - E;
+const inside = (a: PhoneRect, o: PhoneRect): boolean =>
+    a.x >= o.x - E && a.y >= o.y - E && a.x + a.w <= o.x + o.w + E && a.y + a.h <= o.y + o.h + E;
+const text = (r: PhoneRect | undefined): string => (r ? [r.x, r.y, r.w, r.h].join(',') : 'none');
+
+function checkGroup(tag: string, group: Record<string, PhoneRect>, area: PhoneRect): void {
+    const list = Object.entries(group);
+    list.forEach(([id, r], i) => {
+        assert.isTrue(r.w >= PHONE_MIN_TOUCH - E && r.h >= PHONE_MIN_TOUCH - E, `${tag} ${id} 太小 ${text(r)}`);
+        assert.isTrue(inside(r, area), `${tag} ${id} 超出範圍 ${text(r)}`);
+        for (const [other, o] of list.slice(i + 1)) assert.isTrue(!near(r, o, PHONE_MIN_GAP), `${tag} ${id} 與 ${other} 太近`);
+    });
+}
+
+export function createBattlePhoneLayoutSuite(): TestSuite {
+    const suite = new TestSuite('BattlePhoneLayout (手機戰場版面)');
+
+    for (const [w, h, inset] of SIZES) {
+        suite.test(`${w}x${h}：按鈕至少 48、間隔至少 8、不出安全區`, () => {
+            const layout = battlePhoneLayout(w, h, inset)!;
+            const safe = { x: inset.left, y: inset.top, w: w - inset.left - inset.right, h: h - inset.top - inset.bottom };
+            const buttons = layout.buttons as Record<string, PhoneRect>;
+            checkGroup(`${w}x${h}`, buttons, safe);
+            checkGroup('選單', layout.menuItems, layout.menuPanel);
+            checkGroup('教學卡', { next: layout.tutorialNext, fold: layout.tutorialFold }, layout.tutorial);
+            checkGroup('發動', { ...layout.officerCasts, close: layout.officerClose }, layout.officerPanel);
+            for (const panel of [layout.menuPanel, layout.officerPanel, layout.tutorial, layout.toast]) assert.isTrue(inside(panel, safe), `面板超出 ${text(panel)}`);
+            for (const bar of [layout.bars, layout.spBar]) {
+                assert.isTrue(inside(bar, safe));
+                for (const [id, r] of Object.entries(buttons)) assert.isTrue(!near(bar, r, 0), `${id} 蓋到狀態條`);
+            }
+            if (layout.orientation === 'portrait') {
+                for (const [id, r] of Object.entries(buttons)) if (id !== 'home') assert.isTrue(!near(layout.board, r, 0), `${id} 蓋到戰場`);
+            }
+        });
+    }
+
+    suite.test('與示意圖的數字一致', () => {
+        const a = battlePhoneLayout(844, 390, NOTCH_H)!;
+        assert.equals('191,8,434,48', text(a.bars));
+        assert.equals('673,310,124,56', text(a.buttons.endTurn));
+        assert.equals('581,286,80,80', text(a.buttons.ultimate));
+        assert.equals('121,226,408,142', text(a.officerPanel));
+        assert.equals('238,66,340,30', text(a.toast));
+        const p = battlePhoneLayout(390, 844, NOTCH_V)!;
+        assert.equals('0,159,390,400', text(p.board));
+        assert.equals('174,738,80,60', text(p.buttons.duel));
+        assert.equals('266,738,112,60', text(p.buttons.endTurn));
+        assert.equals('314,506,64,48', text(p.buttons.home));
+    });
+
+    suite.test('平板與電腦不用手機版面', () => {
+        assert.isTrue(battlePhoneLayout(1024, 768, NONE) === null);
+        assert.isTrue(battlePhoneLayout(1920, 1080, NONE) === null);
+    });
+
+    return suite;
+}

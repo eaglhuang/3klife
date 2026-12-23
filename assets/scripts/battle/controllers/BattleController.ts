@@ -1962,10 +1962,7 @@ export class BattleController {
     const turn = services().battle.getSnapshot().turn;
     let seed = turn;
     const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
-    estimator.laneStrategy = this.enemyAi.laneStrategy;
-    estimator.iq = this.enemyAi.iq;
-    estimator.deployPreference = this.enemyAi.deployPreference;
-    estimator.tallyTroopTypes = this.enemyAi.tallyTroopTypes;
+    estimator.copyDeploySettingsFrom(this.enemyAi);
     const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
     const lanes = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
     services().event.emit(EVENT_NAMES.EnemyIntentChanged, { turn, lanes });
