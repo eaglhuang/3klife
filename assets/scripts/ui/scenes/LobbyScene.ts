@@ -840,6 +840,8 @@ export class LobbyScene extends Component {
             this._saveGachaState();
         },
         revision: () => services().session.gachaRevision,
+        // 甲級待入帳（PROG-2-12707）：開關關著時回 0，行為不變
+        held: (key) => (key === 'mentorTickets' ? services().mentorTicketHold().pending : 0),
         // 抽卡結果入冊不存檔，由 batch 統一存一次（PROG-2-1003）
         enroll: (results) => {
             // 支援卡池只發教官卡，不把武將收進名冊（PROG-2-1085）

@@ -26,6 +26,8 @@ import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
 import { SceneManager } from "./SceneManager";
 import { GameManager } from "./GameManager";
 import { registerOutingBoxEffects } from "../outing/OutingBoxEffects";
+import { pendingTierAAmount, ticketHold, type TicketHold } from "../../shared/reward/PendingTierA";
+import { fixedTableFromRewardConfig } from "../../shared/reward/ClaimVerify";
 import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSession";
 import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
@@ -465,6 +467,15 @@ export class ServiceLoader {
         const link = this.serverLink;
         if (!link) return null;
         return (poolId, counters) => link.importLegacyPity(poolId, counters, this.configVer);
+    }
+
+    /**
+     * 教官券扣留（PROG-2-12707 甲級待入帳）：還沒被伺服器核對的張數與現在能花的張數。
+     * 開關 PENDING_TIER_A_ENABLED 預設關，關著時 pending 一律 0。
+     */
+    public mentorTicketHold(): TicketHold {
+        const pending = pendingTierAAmount(this.session.rewardLedger, 'currency:mentorTickets', fixedTableFromRewardConfig(this.rewardConfig));
+        return ticketHold(Number(this.session.gachaWalletSave?.mentorTickets ?? 0), pending);
     }
 
     private createServerLink(outbox: CommandOutbox): ServerLink | null {
