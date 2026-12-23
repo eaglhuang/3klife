@@ -10,7 +10,7 @@
  *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），applied=false 代表銀兩不夠、整件未生效，當天不存成已處理。
  * 存檔：狀態經注入的 store 寫入 GameSession 存檔（PROG-2-12016，不再用 localStorage）。
  */
-import { _decorator, Color, Component, Label, Node } from 'cc';
+import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import streetEventJson from '../../../../resources/data/life-street-events.json';
 import {
     LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, validateStreetEventData,
@@ -20,6 +20,7 @@ import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
+import { streetPanelSize } from '../LifeStreetEventLayout';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -87,14 +88,16 @@ export class LifeStreetEventPanel extends Component {
     public static openToday(parent: Node, opts: StreetEventOpenOpts): LifeStreetEventPanel | null {
         if (validateStreetEventData(STREET_EVENT_DATA).length > 0) return null;
         const node = newUiNode('LifeStreetEventPanel', parent);
+        const pui = parent.getComponent(UITransform);
+        const size = streetPanelSize(pui?.width ?? PANEL_W, pui?.height ?? PANEL_H);
         const panel = node.addComponent(LifeStreetEventPanel);
-        panel.build(node, opts);
+        panel.build(node, opts, size.w, size.h);
         panel.showDay(opts.dayKey ?? dayKeyOf(new Date()));
         return panel;
     }
 
     /** 節點一次建好；之後只改文字與顯示。 */
-    private build(root: Node, opts: StreetEventOpenOpts): void {
+    private build(root: Node, opts: StreetEventOpenOpts, PW: number, PH: number): void {
         this.t = opts.t;
         this.nameOf = opts.nameOf;
         this.onOutcome = opts.onOutcome;
@@ -107,27 +110,30 @@ export class LifeStreetEventPanel extends Component {
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
 
         const panel = makeBox(root, 'Panel', C_PANEL);
-        placeBox(panel, 0, 0, PANEL_W, PANEL_H);
+        placeBox(panel, 0, 0, PW, PH);
 
-        this.titleLb = this.addText(panel, 'Title', 0, PANEL_H / 2 - 40, PANEL_W - 60, 44, 26, C_GOLD);
+        this.titleLb = this.addText(panel, 'Title', 0, PH / 2 - 40, PW - 60, 44, 26, C_GOLD);
         this.titleLb.string = this.t('life.street_event.title');
-        this.lineLb = this.addText(panel, 'Line', 0, 150, PANEL_W - 60, 120, 24, C_TEXT);
-        this.replyLb = this.addText(panel, 'Reply', 0, 50, PANEL_W - 60, 50, 22, C_SUB);
-        this.hintLb = this.addText(panel, 'Hint', 0, -4, PANEL_W - 60, 28, 20, C_GOLD);
+        this.lineLb = this.addText(panel, 'Line', 0, 150, PW - 60, 120, 24, C_TEXT);
+        this.replyLb = this.addText(panel, 'Reply', 0, 50, PW - 60, 50, 22, C_SUB);
+        this.hintLb = this.addText(panel, 'Hint', 0, -4, PW - 60, 28, 20, C_GOLD);
+        // 窄畫布時文字換行，不超出彈窗左右
+        for (const lb of [this.lineLb, this.replyLb, this.hintLb]) lb.enableWrapText = true;
 
         for (let i = 0; i < CHOICE_COUNT; i++) {
             const btn = makeBox(panel, `Choice${i}`, C_BTN);
-            placeBox(btn, 0, -70 - i * (BTN_H + BTN_GAP), PANEL_W - 80, BTN_H);
+            placeBox(btn, 0, -70 - i * (BTN_H + BTN_GAP), PW - 80, BTN_H);
             const lb = makeLabel(btn, 'Text', 24, C_TEXT);
-            fitLabel(lb, PANEL_W - 80, BTN_H, 16);
+            fitLabel(lb, PW - 80, BTN_H, 16);
             btn.active = false;
             btn.on(Node.EventType.TOUCH_END, () => { void this.pick(i); });
             this.choiceBtns.push(btn);
+            lb.enableWrapText = true;
             this.choiceLbs.push(lb);
         }
 
         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
-        placeBox(closeBtn, 0, -PANEL_H / 2 + 28, 200, 44);
+        placeBox(closeBtn, 0, -PH / 2 + 28, 200, 44);
         const closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
         fitLabel(closeLb, 200, 44, 12);
         closeLb.string = this.t('life.street_event.close');

@@ -172,6 +172,20 @@ export function createLifeSkillPracticeFitSuite(): TestSuite {
         assert.isTrue((play.match(/holdTexture\(/g) ?? []).length >= 2, '玩法區圖用 holdTexture');
     });
 
+    suite.test('關閉鈕在右上角（最上排）；計時不與關閉鈕同列、不被蓋（直橫與轉向）', () => {
+        const errs: string[] = [];
+        for (const sc of SCENES) {
+            const L = layoutOf(sc.open, sc.screen);
+            const c = L.rects.close;
+            const t = L.rects.timer;
+            const sameRow = c.y < t.y + t.h && t.y < c.y + c.h;
+            if (sameRow) errs.push(`${sc.name} 計時與關閉鈕同列`);
+            if (c.x + c.w < L.panel.w - PRACTICE_MARGIN - 1e-6) errs.push(`${sc.name} 關閉鈕不在右緣`);
+            if (!L.above && c.y < L.panel.h - c.h - PRACTICE_MARGIN - 1e-6) errs.push(`${sc.name} 關閉鈕不在最上排`);
+        }
+        assert.equals('', errs.slice(0, 6).join(' | '));
+    });
+
     return suite;
 }
 

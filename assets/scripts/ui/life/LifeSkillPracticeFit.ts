@@ -52,26 +52,26 @@ export interface PracticeChrome {
 }
 
 /**
- * 上方一排（標題、計時、「？」、開局前的大關閉鈕）。面板左下為原點、設計單位。
+ * 上方一排與計時列。面板左下為原點、設計單位。
+ * - 最上排（touch 高）：「？」與關閉鈕在右上角（關閉優先），左側空著。
+ * - 第二排（touch×0.6 高）：標題（左半）、計時（右半）。計時讓位到關閉鈕之下，不與關閉鈕同列，因此不會被蓋住。
  * - 預設放在面板最上緣裡面；若它會蓋到玩法區頂部（> 面板高 65%）且 allowAbove（上方放得下），改放到面板外的上方。
- * - 「？」與關閉鈕在下排（關閉鈕寬 closeW）；標題與計時在上排（高 touch×0.6）。
  */
 export function practiceChromeRects(panelW: number, panelH: number, touch: number, closeW: number, allowAbove: boolean): PracticeChrome {
     const m = PRACTICE_MARGIN;
-    // 兩排：下排「？」與關閉鈕（觸控高）；上排標題與計時（獨占整寬，字才放得下 12 CSS px）
-    const titleH = touch * 0.6;
-    const btnInside = panelH - m - touch;
-    const titleInside = btnInside - m - titleH;
-    const above = allowAbove && titleInside < panelH * PRACTICE_PLAY_TOP_FRAC;
-    const btnY = above ? panelH + m + titleH + m : btnInside;
-    const titleY = above ? panelH + m : titleInside;
-    const close: PracticeRect = { x: panelW - m - closeW, y: btnY, w: closeW, h: touch };
-    const help: PracticeRect = { x: close.x - m - touch, y: btnY, w: touch, h: touch };
+    const timerH = touch * 0.6;
+    const topInside = panelH - m - touch;
+    const rowBInside = topInside - m - timerH;
+    const above = allowAbove && rowBInside < panelH * PRACTICE_PLAY_TOP_FRAC;
+    const topY = above ? panelH + m + timerH + m : topInside;
+    const rowBY = above ? panelH + m : rowBInside;
+    const close: PracticeRect = { x: panelW - m - closeW, y: topY, w: closeW, h: touch };
+    const help: PracticeRect = { x: close.x - m - touch, y: topY, w: touch, h: touch };
     const fullW = Math.max(0, panelW - m * 2);
     const titleW = fullW * 0.5;
-    const title: PracticeRect = { x: m, y: titleY, w: titleW, h: titleH };
+    const title: PracticeRect = { x: m, y: rowBY, w: titleW, h: timerH };
     const timerX = m + titleW + m;
-    const timer: PracticeRect = { x: timerX, y: titleY, w: Math.max(0, panelW - m - timerX), h: titleH };
+    const timer: PracticeRect = { x: timerX, y: rowBY, w: Math.max(0, panelW - m - timerX), h: timerH };
     return { title, timer, help, close, above };
 }
 
