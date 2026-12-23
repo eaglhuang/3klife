@@ -9,6 +9,7 @@ import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/
 import { uxFitText, uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
 import { courseIconOf, sceneOf, studentHeroOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
 import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
+import { ACADEMY_COURSE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -131,10 +132,10 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
-    suite.test('底部按鈕的長商店名不截斷', () => {
+    suite.test('底部商店鈕用短名「商店」，不截斷', () => {
         for (const [w, h] of SIZES) {
             const items = build(w, h, extra('str', 5, { shopEntry: { label: '學識點商店', enabled: true, visible: true } })).items;
-            assert.equals('學識點商店', buttons(items).find((b) => b.name === 'MobileShop')!.label);
+            assert.equals('商店', buttons(items).find((b) => b.name === 'MobileShop')!.label);
         }
     });
 
@@ -145,6 +146,22 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
             assert.isTrue(!t.text.includes('…') && t.text.includes('還剩 17 回合'), `${w}: ${t.text}`);
             const fit = uxFitText(t.text, t.w, t.h, t.size, t.size);
             assert.isTrue(fit.fits, `${w}: 超過兩行 ${t.text}`);
+        }
+    });
+
+    suite.test('背景：選課顯示該課場地，沒選課（含結算）顯示學府庭院', () => {
+        const bg = (ex: AcademySessionExtra): string => (build(390, 844, ex).items.find((i) => i.k === 'image') as UxImage).path;
+        assert.equals('life/scenes/int', bg(extra('int')));
+        assert.equals('life/scenes/edu_academy', bg(extra(null)));
+    });
+
+    suite.test('駐院名師與支援卡換出來的人物都有頭像檔', () => {
+        const root = path.join(__dirname, '..', 'assets', 'resources', 'sprites');
+        const ids = [...ACADEMY_COURSE_CONFIG.residents.map((r) => r.id), 'SUP_HUA_TUO', 'SUP_ZUO_CI'];
+        for (const id of ids) {
+            const file = mentorArtIdOf(id)!.replace(/-/g, '_');
+            const found = [`generals/qhead/${file}_qhead.png`, `generals/avatars/${file}_avatar.png`, `ui_avatars/cropped/${file}_avatar.png`].some((p) => fs.existsSync(path.join(root, p)));
+            assert.isTrue(found, `${id} 沒有頭像檔`);
         }
     });
 

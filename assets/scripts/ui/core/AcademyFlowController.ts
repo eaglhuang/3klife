@@ -201,6 +201,8 @@ export interface AcademyChildLike {
     id: string;
     name: string;
     age?: number;
+    /** 性別（學府手機版挑學生圖與剪影用） */
+    gender?: string;
     status?: string;
     fatherId?: string;
     motherId?: string;
