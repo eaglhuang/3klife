@@ -8,7 +8,7 @@
  */
 import { Graphics, Label, Node, UITransform } from 'cc';
 import { LifeHappeningLog } from '../../../core/life/LifeHappening';
-import type { LifeHappening, LifeHappeningWeight } from '../../../core/life/LifeHappening';
+import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
 import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core/life/LifeStoryPlanner';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
@@ -242,6 +242,13 @@ export class LifeStoryHost {
         if (this.savedSlot === slot) return;
         this.saved = this.o.readStory ? this.o.readStory() : emptyLifeStory();
         this.savedSlot = slot;
+    }
+
+    /** 已在別處結算好的事（例：打工工錢已入帳）：只記進事件簿與存檔，不再動好感、心情，也不再發錢 */
+    public emitSettled(input: LifeHappeningInput): LifeHappening {
+        const ev = this.log.emit(input);
+        this.record(ev);
+        return ev;
     }
 
     /** 記一件已結算的事（接 session.recordLifeStory；沒接就不做）。id 先換成正式 id；之後快照標為過期 */

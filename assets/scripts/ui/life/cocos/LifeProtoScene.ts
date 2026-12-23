@@ -44,7 +44,7 @@ import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks'
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
-import { listenCountsAfter, listenToast, practiceExpHint, workshopToast } from './LifePracticeHint';
+import { listenCountsAfter, listenToast, practiceExpHint } from './LifePracticeHint';
 import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
@@ -79,6 +79,17 @@ import { LifeStoryHost } from './LifeStoryHost';
 import type { StoryHostActor } from './LifeStoryHost';
 import { personalityFrom } from '../LifeStoryFlow';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
+import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
+import { LifePurse } from '../../../core/life/work/LifePurse';
+import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
+import type { LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
+import { workActSteps } from '../../../core/life/work/LifeWork';
+import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
+import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
+import { LifeWorkActView } from './LifeWorkActView';
+import { workZhOf } from './LifeWorkZh';
+import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../LifeWorkButtonPlan';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { showLifeHeadBubble } from './LifeHeadBubble';
@@ -569,6 +580,16 @@ export class LifeProtoScene extends Component {
     private giftPanel: GiftPickPanel | null = null;
     /** 共用找人鈕（大街與店內；由 refreshFindButton 依開著的頁面決定顯示） */
     private findBtn: LifeFindButtonHandle | null = null;
+    /** 店內「來打工」鈕（玩家大街的工作店、店裡有自己的家臣時才顯示；與找人鈕同一列，在它左邊） */
+    private workBtn: Node | null = null;
+    private workLabel: Label | null = null;
+    /** 上次算好的按鈕文字狀態；沒變就不重設文字 */
+    private workBtnKey = '';
+    /** 打工演出中的武將（演出時站定，不能重按，找人鈕隱藏）；null＝沒在演 */
+    private workActing: Actor | null = null;
+    /** 演出用的頭部錨點（掛在武將節點底下，演完清掉） */
+    private workAnchor: Node | null = null;
+    private workDeskCache: LifeWorkDesk | null = null;
     private findShown = false;
     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
     private pageClosers: Record<string, () => void> = {};
@@ -1358,8 +1379,21 @@ export class LifeProtoScene extends Component {
     /** 玩家畫面底部：找人鈕固定右下角；城市地圖、我的作品由它往左排（同一列、同高） */
     private layoutPlayerButtons(w: number, h: number): void {
         const p = isPortrait(w, h); // 直式：按鈕加寬，高度跟找人鈕一致
-        const row = layoutBottomRow(w, h, [p ? 0.36 : 0.17, p ? 0.3 : 0.105]);
+        // 工作店裡多一顆「來打工」：排在城市地圖、我的作品的左邊，同一列（有無家臣都先留位，免得一進店就跳動）
+        const workOn = this.workSlotOn();
+        const rels = [p ? 0.36 : 0.17, p ? 0.3 : 0.105];
+        if (workOn) rels.push(workButtonRel(p));
+        const row = layoutBottomRow(w, h, rels);
         this.findBtn?.relayout(w, h, this.findAvoid);
+        if (workOn && this.workBtn && this.workLabel) {
+            const wr = row.others[2];
+            if (wr) {
+                placeBox(this.workBtn, wr.x, wr.y, wr.w, wr.h);
+                this.workLabel.fontSize = Math.round(wr.h * 0.27);
+                this.workLabel.lineHeight = Math.round(wr.h * 0.34);
+                fitLabel(this.workLabel, wr.w, wr.h, 6);
+            }
+        }
         const pairs: [Node | null, Label | null][] = [[this.btnCityMap, this.btnCityMapLabel], [this.btnWorks, this.btnWorksLabel]];
         pairs.forEach((pair, i) => {
             const btn = pair[0];
@@ -1457,7 +1491,7 @@ export class LifeProtoScene extends Component {
     /** 找人鈕是否被進行中的流程擋住（結親、奇遇、首訪護送、跳過確認、抓人） */
     private findBlocked(): boolean {
         const visit = this.opts.visit;
-        return !!this.marriagePage || !!this.weddingGuest || !!this.streetChat || !!this.streetEncounter?.busy
+        return !!this.marriagePage || !!this.weddingGuest || !!this.streetChat || !!this.streetEncounter?.busy || !!this.workActing
             || !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching'))
             || this.slotSkipConfirmOpen() || this.grab.phase !== 'idle' || !!this.grabbedActor;
     }
@@ -1571,6 +1605,10 @@ export class LifeProtoScene extends Component {
             else this.enterScene(STREET_SCENE_ID);
         });
         this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openFind() });
+        this.workBtn = makeBox(this.node, 'LifeWorkButton', new Color(150, 100, 50, 245));
+        this.workLabel = makeLabel(this.workBtn, 'Text', 26, new Color(255, 246, 226, 255));
+        this.workBtn.active = false;
+        onTapButton(this.workBtn, () => this.onWorkTap());
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
         this.relayout();
         this.refreshFindButton();
@@ -3285,11 +3323,7 @@ export class LifeProtoScene extends Component {
         }
         const work = workshopRuleOf(venueId);
         if (work) {
-            if (a) {
-                const label = this.tOrZh('life.workshop.work', '打工賺錢（花 {0} 行動點，金 +{1}，經驗 +{2}）')
-                    .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp));
-                out.push({ id: 'work_labor', label, onTap: () => this.doWorkshopWork(a, work) });
-            }
+            // 打工改走「來打工」鈕（LifeWorkDesk）；這裡不再有工坊勞動的入口，免得兩條路都能領錢
             out.push({ id: 'work_play', label: this.tOrZh('life.workshop.play', '進去玩技能玩法'), onTap: () => this.onWorkshopPlay(venueId, work) });
         }
         if (marketTradeRuleOf(venueId)) {
@@ -3364,21 +3398,133 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 });
     }
 
-    /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
-    private doWorkshopWork(a: Actor, rule: WorkshopRule): void {
-        const key = `${a.id}|ap|${this.absSeason()}`;
-        const spent = this.consumeCounts.get(key) ?? 0;
-        if (spent + rule.actionPointCost > rule.actionPointsPerSeason) {
-            services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.ap_out', '這季行動點用完了'), duration: 2 });
+    // ───────────────────────────── 店內打工（「來打工」鈕） ─────────────────────────────
+
+    /** 這一刻工作鈕的位置要不要先留（玩家大街、停在工作店）；有沒有家臣都先留，免得進店就跳動 */
+    private workSlotOn(): boolean {
+        return !!this.opts.visit && isWorkVenue(this.practiceSceneId);
+    }
+
+    /** 打工結算台（場景建一次）：工錢走武將私房錢（LifePurse 沒經濟資料時不收不付），次數與經驗走 session */
+    private workDesk(): LifeWorkDesk {
+        if (this.workDeskCache) return this.workDeskCache;
+        const purse = new LifePurse({
+            read: () => services().session.economySlice,
+            commit: (next) => services().session.commitEconomySlice(next),
+        });
+        this.workDeskCache = new LifeWorkDesk({
+            purse,
+            rng: Math.random,
+            isBusy: (realId) => this.workAwayOf(realId),
+            quota: () => services().session.lifeWorkQuota,
+            commit: (g, sk, exp, q) => services().session.commitLifeWork(g, sk, exp, q),
+        });
+        return this.workDeskCache;
+    }
+
+    /** 行蹤：人不在街上（出征、出任務、學府上課…）就不能打工；與街上名單、找人頁共用同一份判斷 */
+    private workAwayOf(realId: string): boolean {
+        const session = services().session;
+        return whereaboutsOf(realId, session.occupancyHost.service.query(realId),
+            session.gameTime.totalSeasonsElapsed, Date.now(), session.travel).away;
+    }
+
+    /** 店裡能打工的人：已走到店裡、有圖、且是玩家自己的家臣（正式名冊、活著）；沒有就 null（訪客不能叫來打工） */
+    private workPerson(): Actor | null {
+        if (!this.workSlotOn() || !this.built) return null;
+        const owned = ownedLivingGenerals(services().session.roster);
+        return this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && !!x.figure
+            && owned.some((g) => g.id === this.realIdOfActor(x.id))) ?? null;
+    }
+
+    private workerOf(a: Actor, realId: string): LifeWorker {
+        const session = services().session;
+        return {
+            generalId: realId,
+            personality: this.rosterPersonalityOf(a.id) as LifeWorker['personality'],
+            levelOf: (skillId) => session.lifeSkills.levels(realId)[skillId] ?? 0,
+        };
+    }
+
+    private workRequest(a: Actor): LifeWorkRequest {
+        const realId = this.realIdOfActor(a.id);
+        const t = services().session.gameTime;
+        return { venueId: this.practiceSceneId, worker: this.workerOf(a, realId), seasonKey: seasonKeyOf(t.currentYear, t.currentSeason) };
+    }
+
+    private workText(key: string): string {
+        return this.tOrZh(key, workZhOf(key));
+    }
+
+    /** 每次狀態可能變時重算：有家臣在店裡才顯示；被擋就顯示原因，否則顯示本季剩幾次 */
+    private refreshWorkButton(): void {
+        const btn = this.workBtn;
+        const label = this.workLabel;
+        if (!btn || !label || !btn.isValid || !this.built) return;
+        const a = this.workPerson();
+        const show = !!a && !this.workActing;
+        let key = show ? 'show' : 'hide';
+        if (a) {
+            const req = this.workRequest(a);
+            const desk = this.workDesk();
+            const blocked = desk.blockOf(req);
+            const text = workButtonText(blocked, desk.left(req.worker.generalId, req.seasonKey), (k) => this.workText(k));
+            key = `${a.id}|${blocked ?? 'ok'}|${text.sub}`;
+            if (key !== this.workBtnKey) label.string = `${text.title}\n${text.sub}`;
+        }
+        if (key !== this.workBtnKey) this.workBtnKey = key;
+        if (btn.active !== show) btn.active = show;
+    }
+
+    /** 按「來打工」：先過 LifeWorkDesk（擋下就說原因），過了就發工錢、記次數與經驗，再演出 */
+    private onWorkTap(): void {
+        const a = this.workPerson();
+        if (!a || this.workActing) return;
+        const req = this.workRequest(a);
+        const out = this.workDesk().work(req);
+        if (out.ok === false) {
+            services().event.emit('SHOW_TOAST', { message: this.workText(workBlockKey(out.reason)), duration: 2 });
+            this.refreshWorkButton();
             return;
         }
-        this.consumeCounts.set(key, spent + rule.actionPointCost);
-        services().wallet.credit('gold', rule.goldReward);
-        // 經驗以實際回傳為準（清貧打折、接近上限會變少；次數用完或滿級另外說明）
-        const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
-        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
-        this.refreshWalletHud();
-        services().event.emit('SHOW_TOAST', { message: workshopToast(rule.goldReward, practiceExpHint(out, tr), tr), duration: 2.5 });
+        const r = out.result;
+        this.workActing = a;
+        const anchor = newUiNode('LifeWorkAnchor', a.view.root);
+        anchor.setPosition(0, this.bodyH(a) - this.layout.headH * 0.5, 0); // 頭的中心
+        this.workAnchor = anchor;
+        // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
+        this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
+        this.refreshFindButton();
+        this.refreshWorkButton();
+        LifeWorkActView.play(anchor, workActSteps(r.act), this.layout.headH, {
+            onClip: (clip) => { if (a.view.root.isValid) this.anim.play(a.handle, clip); },
+            onDone: () => this.finishWork(a, r),
+        });
+    }
+
+    /** 演完：清掉錨點、還原動作，再把結果（台詞、故事、工錢）給玩家看 */
+    private finishWork(a: Actor, r: LifeWorkResult): void {
+        this.cancelWork();
+        if (a.view.root.isValid) a.clip = ''; // 下一幀照走路或站著的動作接回來
+        this.refreshFindButton();
+        this.refreshWorkButton();
+        if (!this.built) return;
+        const name = this.nameOf(a.id);
+        const text = workResultText(r, name, (k) => this.workText(k));
+        this.openInfoPanel('LifeWorkResult', {
+            title: text.title,
+            body: text.body,
+            status: text.status,
+            buttons: [{ label: this.t('life.street_shop.close') }],
+        });
+    }
+
+    /** 清掉演出中的錨點與狀態（離場或演完都呼叫；錨點掛在武將底下，武將先清也不會留殘） */
+    private cancelWork(): void {
+        const anchor = this.workAnchor;
+        this.workAnchor = null;
+        this.workActing = null;
+        if (anchor && anchor.isValid) anchor.destroy();
     }
 
     /** 進去玩技能玩法：接技能玩法組既有入口（同技能的練習點）；沒有就給佔位提示 */
@@ -3689,6 +3835,7 @@ export class LifeProtoScene extends Component {
 
     private refreshPracticeSpots(): void {
         this.layoutPracticeSpots(this.worldW, this.h); // 每家店的底圖對位不同，換店要重算
+        this.refreshWorkButton();
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
         for (const ps of this.practiceSpots) {
@@ -3808,6 +3955,11 @@ export class LifeProtoScene extends Component {
         let arrivedAny = false;
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
+            if (a === this.workActing) {
+                // 打工演出中：站定不走，動作由 LifeWorkActView 播
+                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
+                continue;
+            }
             if (a === this.escortActor) {
                 // 帶路中：位置由首訪 HUD 控制，這裡只同步走路動作與符號位置
                 const p = a.view.root.position;
@@ -3851,6 +4003,7 @@ export class LifeProtoScene extends Component {
             this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
         }
         if (arrivedAny) this.refreshPairs();
+        this.refreshWorkButton();
         for (const p of this.pairIds) {
             const mx = (p.a.walker.x + p.b.walker.x) / 2;
             const my = Math.max(p.a.walker.y + this.bodyH(p.a), p.b.walker.y + this.bodyH(p.b)) + L.headH * 1.4;
@@ -3999,6 +4152,8 @@ export class LifeProtoScene extends Component {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
         step('findBtn.destroy', () => this.findBtn?.destroy());
+        step('workAct.cancel', () => this.cancelWork());
+        step('workBtn.destroy', () => { if (this.workBtn && this.workBtn.isValid) this.workBtn.destroy(); this.workBtn = null; this.workLabel = null; });
         this.findBtn = null;
         step('story.dispose', () => this.story?.dispose());
         this.story = null;

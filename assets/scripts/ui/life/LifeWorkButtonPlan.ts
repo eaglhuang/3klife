@@ -1,0 +1,43 @@
+/**
+ * LifeWorkButtonPlan — 玩家大街「來打工」鈕與打工結果台詞的純邏輯（不依賴 cc）。
+ * 場景只負責節點與演出；文字與按鈕寬度規則在這裡，方便測試。
+ */
+import type { LifeWorkBlock } from '../../core/life/work/LifeWorkDesk';
+import type { LifeWorkResult } from '../../core/life/work/LifeWork';
+import { LIFE_WORK } from '../../core/life/work/LifeWork';
+
+/** 可以打工的店（life-work-jobs.json 的 jobs） */
+export const WORK_VENUE_IDS: readonly string[] = Object.keys(LIFE_WORK.jobs);
+
+export function isWorkVenue(venueId: string): boolean {
+    return WORK_VENUE_IDS.indexOf(venueId) >= 0;
+}
+
+/** 阻擋原因的翻譯鍵 */
+export function workBlockKey(reason: LifeWorkBlock): string {
+    return `life.work.no.${reason}`;
+}
+
+/** 按鈕寬度（佔畫面寬的比例）：直式較寬，拇指好按 */
+export function workButtonRel(portrait: boolean): number {
+    return portrait ? 0.36 : 0.17;
+}
+
+/** 取文字：傳入的函式已含中文後備，回傳顯示用字串 */
+export type WorkTextOf = (key: string) => string;
+
+/** 按鈕兩行字：第一行「來打工」；第二行是被擋的原因，或「本季還能打工 N 次」 */
+export function workButtonText(blocked: LifeWorkBlock | null, left: number, text: WorkTextOf): { title: string; sub: string } {
+    const title = text('life.work.come');
+    const sub = blocked ? text(workBlockKey(blocked)) : text('life.work.left').replace('{0}', String(left));
+    return { title, sub };
+}
+
+/** 結算結果：標題為成績，內文為台詞（有故事再接一段），狀態列為工錢 */
+export function workResultText(r: LifeWorkResult, workerName: string, text: WorkTextOf): { title: string; body: string; status: string } {
+    const title = text(`life.work.grade.${r.grade}`);
+    const line = text(r.lineKey);
+    const body = r.storyKey ? `${line}\n${text(r.storyKey)}` : line;
+    const status = text('life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
+    return { title, body, status };
+}
