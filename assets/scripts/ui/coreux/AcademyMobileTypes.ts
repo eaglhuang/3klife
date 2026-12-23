@@ -32,6 +32,10 @@ export interface LessonGainSplit {
 export interface LessonSceneInput {
     studentId: string;
     studentName: string;
+    /** 學員性別（缺＝男）；沒圖時決定剪影髮型 */
+    studentGender?: string | null;
+    /** 學員年齡（缺或 ≥15＝teen）；決定 child／teen 圖與剪影 */
+    studentAge?: number | null;
     stat: AcademyStatKey;
     /** 已查好語系的課程標題 */
     title: string;
@@ -69,6 +73,8 @@ export interface MobileCourseMentor {
     bonusPct: number;
     /** 蓄勢爆發（引擎 rainbow） */
     burst: boolean;
+    /** 沒有對應人物的支援卡：不畫頭像 */
+    noHead?: boolean;
 }
 
 /** 一堂課的預估 */
@@ -96,11 +102,16 @@ export interface MobileMentor {
     burst: boolean;
     /** 目前被排在哪一堂課 */
     stat: AcademyStatKey;
+    /** 沒有對應人物的支援卡：不畫頭像 */
+    noHead?: boolean;
 }
 
 export interface AcademyMobileData {
     studentId: string;
     studentName: string;
+    /** 學生性別與年齡（缺＝男、teen）；決定學生圖與剪影 */
+    studentGender?: string | null;
+    studentAge?: number | null;
     turnNo: number;
     turnsLeft: number;
     energy: number;

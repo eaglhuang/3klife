@@ -6,7 +6,12 @@ import { academySessionPageView, type AcademySessionExtra, type AcademySessionIn
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
 import { academyMobileEligible, academyMobileScreen, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
-import type { UxButton, UxImage, UxItem, UxText } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxFitText, uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
+import { courseIconOf, sceneOf, studentHeroOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
+import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
+import { ACADEMY_COURSE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const STATS: AcademyStatKey[] = ['str', 'lea', 'int', 'pol', 'cha'];
 const NAMES: Record<AcademyStatKey, string> = { str: '武力', lea: '統率', int: '智力', pol: '政治', cha: '魅力' };
@@ -76,6 +81,89 @@ const SIZES: [number, number][] = [[390, 844], [412, 892], [360, 640]];
 
 export function createAcademyMobileLayoutSuite(): TestSuite {
     const suite = new TestSuite('AcademyMobileLayout (學府手機版選課)');
+
+    suite.test('場景與課程圖示：去掉 /spriteFrame 後指到 resources 內實際存在的圖', () => {
+        for (const stat of STATS) {
+            for (const p of [sceneOf(stat)[0], courseIconOf(stat)[0]]) {
+                const file = path.join(__dirname, '..', 'assets', 'resources', `${uxImageStem(p)}.png`);
+                assert.isTrue(fs.existsSync(file), `缺圖 ${file}`);
+            }
+        }
+    });
+
+    suite.test('屬性卡顯示目前值／上限；沒有上限資料就只顯示目前值', () => {
+        const has = (ex: AcademySessionExtra, t: string): boolean => texts(build(390, 844, ex).items).some((x) => x.text === t);
+        assert.isTrue(has(extra('str'), '60/500'));
+        const ex = extra('str', 5, { mobile: { ...mobile(), statCap: 0 } });
+        assert.isTrue(has(ex, '60'));
+        assert.isFalse(has(ex, '60/0'));
+    });
+
+    suite.test('陪練頭像：駐院名師與支援卡換成人物 id；沒有對應人物的卡不畫', () => {
+        assert.equals(mentorArtIdOf('resident-xun-yu'), 'xun-yu');
+        assert.equals(mentorArtIdOf('SUP_HUA_TUO'), 'hua-tuo');
+        assert.equals(mentorArtIdOf('SUP_SIMA_HUI'), null);
+        assert.equals(mentorArtIdOf('zhao-yun'), 'zhao-yun');
+        const data = mobile(3);
+        data.mentors[0].noHead = true;
+        for (const c of data.courses) for (const m of c.mentors) if (m.id === 'm0') m.noHead = true;
+        const screen = build(390, 844, extra('str', 3, { mobile: data }));
+        const heads = [...screen.items, ...screen.fx.map((a) => a.head!)].filter((i) => i?.k === 'head') as UxHead[];
+        assert.isTrue(heads.length > 0);
+        assert.isTrue(heads.every((x) => x.id !== 'm0' && x.hideIfMissing === true));
+    });
+
+    suite.test('學生位置（選課、事件、結算）：依性別年齡取學生圖並帶剪影備援，不用任何頭像或立繪', () => {
+        const girl = { ...mobile(), studentGender: '女', studentAge: 12 };
+        const art: MobileArt = { ...ART, studentHeroOf };
+        const panel = (action: string) => ({ title: '', body: '內容', buttons: [{ action, label: '好', enabled: true }] });
+        for (const patch of [{}, { panel: panel('confirm') }, { panel: panel('pick:0') }] as Partial<AcademySessionExtra>[]) {
+            const ex = extra('str', 5, { mobile: girl, ...patch });
+            const view = academySessionPageView(inputOf(ex), NO_I18N);
+            const screen = academyMobileScreen(390, 844, view, ex, girl, { left: 0, right: 0, top: 0, bottom: 0 }, { art, lookup: NO_I18N, menuOpen: false, hidePanel: false });
+            assert.isFalse(screen.items.some((i) => i.k === 'head' && i.id === girl.studentId), '學生不可用武將頭像');
+            const sils = screen.items.filter((i): i is UxImage => i.k === 'image' && !!i.silhouette);
+            assert.isTrue(sils.length > 0);
+            for (const s of sils) {
+                assert.equals('f', s.silhouette!.gender);
+                assert.equals('child', s.silhouette!.stage);
+                assert.isTrue(s.path === '' || s.path === 'sprites/generals/students/student_child_f_full', s.path);
+            }
+        }
+    });
+
+    suite.test('底部商店鈕用短名「商店」，不截斷', () => {
+        for (const [w, h] of SIZES) {
+            const items = build(w, h, extra('str', 5, { shopEntry: { label: '學識點商店', enabled: true, visible: true } })).items;
+            assert.equals('商店', buttons(items).find((b) => b.name === 'MobileShop')!.label);
+        }
+    });
+
+    suite.test('目標與倒數在各尺寸都是兩行放得下、不截斷', () => {
+        const goal = '下一個目標：期中考評（第 18 回合）　還剩 17 回合';
+        for (const [w, h] of SIZES) {
+            const t = texts(build(w, h, extra('str', 5, { goalLines: [{ kind: 'goal', text: goal }] })).items).find((x) => x.text.includes('期中考評'))!;
+            assert.isTrue(!t.text.includes('…') && t.text.includes('還剩 17 回合'), `${w}: ${t.text}`);
+            const fit = uxFitText(t.text, t.w, t.h, t.size, t.size);
+            assert.isTrue(fit.fits, `${w}: 超過兩行 ${t.text}`);
+        }
+    });
+
+    suite.test('背景：選課顯示該課場地，沒選課（含結算）顯示學府庭院', () => {
+        const bg = (ex: AcademySessionExtra): string => (build(390, 844, ex).items.find((i) => i.k === 'image') as UxImage).path;
+        assert.equals('life/scenes/int', bg(extra('int')));
+        assert.equals('life/scenes/edu_academy', bg(extra(null)));
+    });
+
+    suite.test('駐院名師與支援卡換出來的人物都有頭像檔', () => {
+        const root = path.join(__dirname, '..', 'assets', 'resources', 'sprites');
+        const ids = [...ACADEMY_COURSE_CONFIG.residents.map((r) => r.id), 'SUP_HUA_TUO', 'SUP_ZUO_CI'];
+        for (const id of ids) {
+            const file = mentorArtIdOf(id)!.replace(/-/g, '_');
+            const found = [`generals/qhead/${file}_qhead.png`, `generals/avatars/${file}_avatar.png`, `ui_avatars/cropped/${file}_avatar.png`].some((p) => fs.existsSync(path.join(root, p)));
+            assert.isTrue(found, `${id} 沒有頭像檔`);
+        }
+    });
 
     for (const [w, h] of SIZES) {
         suite.test(`${w}x${h}：重要元素都在畫面內且互不重疊`, () => {

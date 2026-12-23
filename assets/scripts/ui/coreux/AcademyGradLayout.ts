@@ -10,6 +10,8 @@
  * Unity 對照：同 AcademyCourseLayout，只輸出畫面清單，由 UxPainter 畫出來。
  */
 import { uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { academyGradMobileScreen } from './AcademyGradMobileLayout';
+import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 
 export const ACADEMY_GRAD_BG = 'life/scenes/edu_academy';
 
@@ -33,6 +35,8 @@ export interface AcademyGradView {
     factors: string[];
     factorsLimit: string;
     closeLabel: string;
+    /** 手機版右上返回鈕的字（沒給＝「返回」）；動作仍是 close */
+    backLabel?: string;
 }
 
 export interface AcademySupportSlot {
@@ -82,6 +86,8 @@ const GAP_P = 8;
 
 export function academyGradScreen(width: number, height: number, view: AcademyGradView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademyGradScreen {
     const f = uxFrame(width, height, insets);
+    // 直式且總旗標開：走手機版面（AcademyGradMobileLayout）；原直式版面保留給旗標關閉時
+    if (f.portrait && ACADEMY_MOBILE_UI_ON) return academyGradMobileScreen(width, height, view, insets);
     const out: UxItem[] = uxBackdrop(f, ACADEMY_GRAD_BG, 0.42);
     if (f.portrait) gradPortrait(f, view, out);
     else gradLandscape(f, view, out);

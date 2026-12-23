@@ -16,7 +16,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { loadFirstAvailableArtCandidate } from '../../core/systems/GeneralArtPaths';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import type { AcademyStatKey, LessonSceneInput, LessonSceneHandle } from './AcademyMobileTypes';
-import { chibiOf, courseIconOf, headOf, sceneOf, studentHeroOf } from './AcademyMobileArt';
+import { chibiOf, courseIconOf, headOf, sceneOf, studentChibiOf, studentGenderOf, studentStageOf } from './AcademyMobileArt';
 import { LESSON_BASE_SOURCE, fitChunksToGain, planNumberChunks } from './AcademyLessonSplit';
 import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
 import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
@@ -85,6 +85,52 @@ function mkLabel(parent: Node, name: string, text: string, size: number, color: 
     l.horizontalAlign = left ? Label.HorizontalAlign.LEFT : Label.HorizontalAlign.CENTER;
     l.verticalAlign = Label.VerticalAlign.CENTER;
     return l;
+}
+
+/** 學員剪影：柔和漸層（疊多層半透明）、髮型依性別區分、淡金邊；不是純黑色塊。 */
+function drawStudentSilhouette(parent: Node, gender: 'f' | 'm', stage: 'child' | 'teen', h: number): void {
+    const n = new Node('StudentSilhouette');
+    n.setParent(parent);
+    n.addComponent(UITransform).setContentSize(h * 0.7, h);
+    n.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
+    const g = n.addComponent(Graphics);
+    const headR = h * (stage === 'child' ? 0.13 : 0.12);
+    const headY = h * (stage === 'child' ? 0.78 : 0.82);
+    const bodyW = h * (stage === 'child' ? 0.34 : 0.4);
+    const bodyH = h * 0.5;
+    // 身體：由深到淺疊三層，做出柔和漸層
+    const bodyCols = [new Color(74, 70, 96, 255), new Color(96, 92, 120, 255), new Color(124, 118, 146, 255)];
+    bodyCols.forEach((c, i) => {
+        const k = 1 - i * 0.14;
+        g.fillColor = c;
+        g.roundRect(-bodyW * k / 2, 0, bodyW * k, bodyH * (1 - i * 0.1), bodyW * 0.3);
+        g.fill();
+    });
+    // 頭：膚色漸層兩層
+    g.fillColor = new Color(214, 186, 160, 255);
+    g.circle(0, headY, headR);
+    g.fill();
+    g.fillColor = new Color(236, 212, 188, 255);
+    g.circle(-headR * 0.15, headY + headR * 0.15, headR * 0.7);
+    g.fill();
+    // 髮型：女生長髮（頭後大片），男生短髮（頭頂一片）
+    g.fillColor = new Color(60, 46, 58, 255);
+    if (gender === 'f') {
+        g.circle(0, headY + headR * 0.1, headR * 1.12);
+        g.fill();
+        g.roundRect(-headR * 1.1, headY - headR * 1.4, headR * 2.2, headR * 1.6, headR * 0.6);
+        g.fill();
+    } else {
+        g.circle(0, headY + headR * 0.45, headR * 0.98);
+        g.fill();
+    }
+    // 淡金邊
+    g.strokeColor = new Color(230, 200, 120, 200);
+    g.lineWidth = Math.max(1, h * 0.012);
+    g.roundRect(-bodyW / 2, 0, bodyW, bodyH, bodyW * 0.3);
+    g.stroke();
+    g.circle(0, headY, headR);
+    g.stroke();
 }
 
 function colorOfId(id: string): Color {
@@ -215,7 +261,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const groundY = -H * 0.25;
     const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, 3);
 
-    const makeActor = (id: string, name: string, burst: boolean, x: number, h: number): Actor => {
+    const makeActor = (id: string, name: string, burst: boolean, x: number, h: number, student?: { gender?: string | null; age?: number | null }): Actor => {
         const node = mk(stage, 'Actor_' + id, h * 0.7, h, x, groundY);
         node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
         const op = node.addComponent(UIOpacity);
@@ -264,6 +310,16 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             sp.setSiblingIndex(1);
         };
         // 載圖順序：Q 版全身 → Q 頭加身體底座 → 大立繪縮小（最後備援）→ 色塊
+        if (student) {
+            // 學員：只用學員自己的 Q 版圖；沒有就畫剪影（依性別、年紀段），絕不落到武將圖
+            void loadFrame(studentChibiOf(id, student)).then((f) => {
+                if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
+                if (alive && fb.isValid) fb.active = false;
+                drawStudentSilhouette(node, studentGenderOf(student.gender), studentStageOf(student.age), h);
+                return null;
+            });
+        } else {
+        // 載圖順序：Q 版全身 → Q 頭加身體底座 → 大立繪縮小（最後備援）→ 色塊
         void loadFrame(chibiOf(id)).then((f) => {
             if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
             return loadFrame(headOf(id)).then((hf) => {
@@ -276,20 +332,18 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
                     addSprite(hf, h * 0.55, h * 0.55, h * 0.4);
                     return null;
                 }
-                return loadFrame(studentHeroOf(id)).then((hero) => {
-                    if (hero) addSprite(hero, h * 0.9 * Math.min(1.2, ratioOf(hero, 0.7)), h * 0.9, 0);
-                    else if (alive && fb.isValid) fb.active = true;
-                    return null;
-                });
+                if (alive && fb.isValid) fb.active = true;
+                return null;
             });
         });
+        }
         actors.push(actor);
         return actor;
     };
 
     const studentH = H * 0.31;
     const mentorH = H * 0.27;
-    const student = makeActor(input.studentId, input.studentName, false, (mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH);
+    const student = makeActor(input.studentId, input.studentName, false, (mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH, { gender: input.studentGender, age: input.studentAge });
     const fracs = mentors.length === 1 ? [0.64] : mentors.length === 2 ? [0.58, 0.76] : [0.54, 0.68, 0.82];
     mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, fracs[i] * W - W / 2, mentorH); });
 
@@ -368,6 +422,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const bar = mk(root, 'Settle', barW, 130, 0, barY);
     const barOp = bar.addComponent(UIOpacity);
     barOp.opacity = 0;
+    // 心情變化（選填）：結算條下方一行，與結算條同時淡入；沒有心情資料就不畫
+    let moodOp: UIOpacity | null = null;
+    if (input.mood) {
+        const m = input.mood;
+        const moodText = m.before.id === m.after.id ? m.after.label : `${m.before.label} → ${m.after.label}`;
+        const moodLabel = mkLabel(root, 'MoodText', moodText, 36, new Color(255, 245, 220, 255), 0, barY - 96, barW);
+        moodOp = moodLabel.node.addComponent(UIOpacity);
+        moodOp.opacity = 0;
+    }
     fillRect(bar, 'Plate', barW, 124, 0, 0, new Color(250, 240, 215, 240));
     const mentorSum = input.split.mentors.reduce((a, m) => a + m.amount, 0);
     const headText = input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '');
@@ -526,6 +589,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         if (input.failed) setOp(failOp, ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done' ? 255 * (ph.phase === 'act' ? ph.t : 1) : 0);
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
         setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 3) : 255) : 0);
+        setOp(moodOp, showBar && ph.phase !== 'act' ? 255 : 0);
         const arrived = input.failed ? 0 : lessonArrivedSum(ms, values);
         let v: number;
         if (input.failed) v = input.after;

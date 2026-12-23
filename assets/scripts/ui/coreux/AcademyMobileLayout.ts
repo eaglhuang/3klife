@@ -10,13 +10,14 @@
 import { uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
+import { studentGenderOf, studentStageOf } from './AcademyMobileArt';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
 
 /** 圖路徑來源（正式用 AcademyMobileArt；測試可塞假的） */
 export interface MobileArt {
     sceneOf(stat: AcademyStatKey): string[];
     courseIconOf(stat: AcademyStatKey): string[];
-    studentHeroOf(id: string): string[];
+    studentHeroOf(id: string, target?: { gender?: string | null; age?: number | null }): string[];
 }
 
 export interface AcademyMobileOptions {
@@ -94,8 +95,9 @@ export function academyMobileScreen(
     const panelKind: 'none' | 'confirm' | 'big' = !panel ? 'none' : panel.buttons.some((b) => b.action === 'confirm') ? 'confirm' : 'big';
 
     // ── 底圖：所選課程的場景，再疊學員大立繪 ──
-    const sceneStat: AcademyStatKey = selStat ?? (mobile.courses[0]?.stat ?? 'str');
-    const scenes = opts.art.sceneOf(sceneStat);
+    const sceneStat: AcademyStatKey = selStat ?? 'str';
+    // 還沒選課（含結算後）用學府庭院：就是場景清單最後的備援圖
+    const scenes = selStat ? opts.art.sceneOf(sceneStat) : opts.art.sceneOf(sceneStat).slice(-1);
     out.push({ k: 'box', style: 'cover', x: 0, y: 0, w: f.w, h: f.h });
     out.push({ k: 'image', x: 0, y: 0, w: f.w, h: f.h, bright: 0.9, ...imageOf(scenes) });
 
@@ -128,10 +130,12 @@ export function academyMobileScreen(
     const row2Y = top + rowH + 4;
     const row2H = 24;
     const headH = row2Y + row2H - top;
-    const tagW = 70;
-    const backW = 56;
+    // 窄機型把兩側收窄，目標兩行才放得下
+    const narrow = sw < 380;
+    const tagW = narrow ? 62 : 70;
+    const backW = narrow ? 52 : 56;
     const backX = sx + sw - PAD - backW;
-    const helpW = 52;
+    const helpW = narrow ? 44 : 52;
     const helpX = backX - 4 - helpW;
     const goalX = sx + PAD + tagW + 6;
     const goalW = helpX - 6 - goalX;
@@ -144,12 +148,14 @@ export function academyMobileScreen(
     out.push({ k: 'box', style: 'paper', paint: CARD, ...rectOf(goalX, top, goalW, rowH) });
     const goalAll = (ex.goalLines ?? []).map((g) => g.text).join('\n');
     const goalFirst = (ex.goalLines ?? [])[0]?.text ?? '';
-    const gw = goalW - 16;
+    const gw = goalW - 12;
     const fitAll = uxFitText(goalAll, gw, rowH - 8, 15, FONT);
-    const goalText = fitAll.fits ? goalAll : sessionClip(goalFirst, FONT, gw * 2 - FONT);
+    const two = goalTwoLines(goalFirst);
+    const twoFits = !!two && uxFitText(two, gw, rowH - 8, 15, FONT).fits;
+    const goalText = fitAll.fits ? goalAll : twoFits ? two : sessionClip(goalFirst, FONT, gw * 2 - FONT);
     if (goalText) {
         const fit = uxFitText(goalText, gw, rowH - 8, 15, FONT);
-        out.push({ k: 'text', text: goalText, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'left', x: goalX + 8, y: top + 4, w: gw, h: rowH - 8 });
+        out.push({ k: 'text', text: goalText, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'left', x: goalX + 6, y: top + 4, w: gw, h: rowH - 8 });
     }
     reg('goal', rectOf(goalX, top, goalW, rowH));
 
@@ -177,11 +183,7 @@ export function academyMobileScreen(
 
     // 學員大立繪：頭頂約在畫面兩成高，往下鋪到底（下半身被五圍與圓鈕蓋住）
     const heroTop = Math.max(headerBottom, sy + sh * HERO_TOP);
-    const heroes = opts.art.studentHeroOf(mobile.studentId);
-    if (heroes.length > 0) {
-        const hero: UxItem = { k: 'image', path: heroes[0], alts: heroes.slice(1), bright: 1, fit: 'hero', x: sx, y: heroTop, w: sw, h: Math.max(1, barY + barH - heroTop) };
-        out.push(hero);
-    }
+    out.push(studentImage(opts.art, mobile, 'hero', rectOf(sx, heroTop, sw, Math.max(1, barY + barH - heroTop))));
 
     // 所選課的斜角色帶（圖示、課名、蓄勢爆發）與台詞泡泡
     let bannerBottom = headerBottom;
@@ -215,7 +217,7 @@ export function academyMobileScreen(
     // 右側直排陪練 Q 頭：全部會來的陪練
     const colTop = headerBottom + 10;
     const colBottom = chipY - 4;
-    columnHeads(out, fx, regions, mobile.mentors, sx + sw - 10, colTop, colBottom, T('full', '滿'));
+    columnHeads(out, fx, regions, mobile.mentors.filter((m) => !m.noHead), sx + sw - 10, colTop, colBottom, T('full', '滿'));
 
     // 本課 +N（大橘字描白邊，浮在對應能力上方）
     const cellGap = 4;
@@ -235,7 +237,7 @@ export function academyMobileScreen(
         out.push({ k: 'box', style: on ? 'rowOn' : 'row', paint: on ? CARD_ON : CARD, ...r });
         out.push({ k: 'text', text: s.name, size: FONT, color: 'ink', tint: MOBILE_STAT_COLOR[s.stat], bold: true, align: 'center', x: r.x, y: r.y + 3, w: r.w, h: 18 });
         txt(out, s.grade, 24, 'ink', rectOf(r.x, r.y + 20, r.w, 26), { bold: true });
-        txt(out, String(s.value), FONT, 'ink', rectOf(r.x, r.y + 44, r.w, 18), { bold: true });
+        txt(out, mobile.statCap > 0 ? `${s.value}/${mobile.statCap}` : String(s.value), FONT, 'ink', rectOf(r.x + 1, r.y + 44, r.w - 2, 18), { bold: true });
         reg(`stat${i}`, r);
     });
     {
@@ -276,12 +278,13 @@ export function academyMobileScreen(
         out.push({ k: 'text', text: mc?.name ?? c.label, size: nameSize, color: 'cream', tint: '#ffffff', outline: INK_EDGE, bold: true, align: 'center', x: r.x, y: r.y + d * 0.09 + iconS, w: d, h: nameSize + 5 });
         if (mc) out.push({ k: 'text', text: `+${mc.gain}`, size: c.selected ? 17 : FONT, color: 'hi', outline: INK_EDGE, bold: true, align: 'center', x: r.x, y: r.y + d * 0.09 + iconS + nameSize + 3, w: d, h: FONT + 5 });
         // 來這堂課的陪練小頭像
-        const mentors = (mc?.mentors ?? []).slice(0, 2);
+        const mentors = (mc?.mentors ?? []).filter((m) => !m.noHead).slice(0, 2);
         const hs = c.selected ? 30 : 24;
         mentors.forEach((m, j) => {
             const hr = rectOf(r.x + d - hs + 2 - j * (hs - 4), r.y - 8 + j * 3, hs, hs);
-            if (m.burst) fx.push({ key: `mini:${stat}:${m.id}`, kind: 'mini', ...hr, head: { k: 'head', id: m.id, ...hr } });
-            else out.push({ k: 'head', id: m.id, ...hr });
+            const head: UxHead = { k: 'head', id: m.id, hideIfMissing: true, ...hr };
+            if (m.burst) fx.push({ key: `mini:${stat}:${j}:${m.id}`, kind: 'mini', ...hr, head });
+            else out.push(head);
         });
         if (c.enabled) {
             out.push({ k: 'image', path: '', bright: 1, ...r, action: c.selected ? 'train' : c.action });
@@ -318,7 +321,7 @@ export function academyMobileScreen(
         reg('menu', rectOf(sx + PAD, barY, bw1, barH));
         let bx = sx + PAD + bw1 + 6;
         if (shopOn) {
-            out.push({ k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BTN_CREAM, label: sessionClip(ex.shopEntry.label, 18, bw1 - 14), size: 18, disabled: !ex.shopEntry.enabled, x: bx, y: barY, w: bw1, h: barH });
+            out.push({ k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BTN_CREAM, label: T('shop', '商店'), size: 18, disabled: !ex.shopEntry.enabled, x: bx, y: barY, w: bw1, h: barH });
             reg('shop', rectOf(bx, barY, bw1, barH));
             bx += bw1 + 6;
         }
@@ -332,9 +335,35 @@ export function academyMobileScreen(
     return { frame: f, items: out, fx, regions };
 }
 
+/**
+ * 「下一個目標：期中考評（第 18 回合）　還剩 17 回合」放不下時改成兩行：
+ * 第一行去掉冒號前的標頭與括號內的空格，第二行是倒數。不是這種格式回空字串。
+ */
+export function goalTwoLines(goal: string): string {
+    const [title, left] = goal.split('　');
+    if (!left) return '';
+    const name = title.slice(title.search(/[：:]/) + 1).trim().replace(/（第 (\d+) 回合）/, '（第$1回合）');
+    return `${name}\n${left}`;
+}
+
 /** 圖路徑候選換成 UxImage 欄位 */
 function imageOf(paths: string[]): { path: string; alts?: string[] } {
     return paths.length > 0 ? { path: paths[0], ...(paths.length > 1 ? { alts: paths.slice(1) } : {}) } : { path: '' };
+}
+
+function silhouetteOf(mobile: AcademyMobileData): { gender: 'f' | 'm'; stage: 'child' | 'teen' } {
+    return { gender: studentGenderOf(mobile.studentGender), stage: studentStageOf(mobile.studentAge) };
+}
+
+/** 學生大圖：只用學生自己的圖；沒圖畫剪影，絕不用武將立繪 */
+function studentImage(art: MobileArt, mobile: AcademyMobileData, fit: 'hero' | 'cover', r: UxRect): UxItem {
+    const paths = art.studentHeroOf(mobile.studentId, { gender: mobile.studentGender, age: mobile.studentAge });
+    return { k: 'image', ...imageOf(paths), bright: 1, fit, silhouette: silhouetteOf(mobile), ...r };
+}
+
+/** 名牌上的學生小頭像位置：學生沒有頭像圖，畫頭肩剪影 */
+function studentPlate(mobile: AcademyMobileData, r: UxRect): UxItem {
+    return { k: 'image', path: '', bright: 1, silhouette: { ...silhouetteOf(mobile), bust: true }, ...r };
 }
 
 /** 右側直排陪練 Q 頭：高度不夠時縮小到 34，再不夠只畫放得下的並標「+N」 */
@@ -356,10 +385,10 @@ function columnHeads(
     for (let i = 0; i < n; i++) {
         const m = mentors[i];
         const y = top + i * slot;
-        // 米色外框
-        out.push({ k: 'dot', color: '#f7ecd0', x: x - 3, y: y - 3, w: head + 6, h: head + 6 });
-        if (m.burst) fx.push({ key: `col:${m.id}`, kind: 'column', x, y, w: head, h: head, head: { k: 'head', id: m.id, x, y, w: head, h: head } });
-        else out.push({ k: 'head', id: m.id, x, y, w: head, h: head });
+        // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
+        const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
+        if (m.burst) fx.push({ key: `col:${i}:${m.id}`, kind: 'column', x, y, w: head, h: head, head: item });
+        else out.push(item);
         if (m.specialty) {
             out.push({ k: 'dot', color: '#f7ecd0', x: x - 8, y: y - 4, w: 24, h: 24 });
             out.push({ k: 'dot', color: MOBILE_STAT_COLOR[m.specialty], x: x - 6, y: y - 2, w: 20, h: 20 });
@@ -397,7 +426,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     // 左上名牌：頭像＋名字
     const nameW = Math.max(TAP * 2, Math.min(200, helpX - 8 - (sx + PAD)));
     out.push({ k: 'box', style: 'panel', ...rectOf(sx + PAD, top, nameW, TAP) });
-    out.push({ k: 'head', id: mobile.studentId, ...rectOf(sx + PAD + 4, top + 4, TAP - 8, TAP - 8) });
+    out.push(studentPlate(mobile, rectOf(sx + PAD + 4, top + 4, TAP - 8, TAP - 8)));
     txt(out, mobile.studentName, 18, 'cream', rectOf(sx + PAD + TAP, top, nameW - TAP - 8, TAP), { bold: true, align: 'left' });
     // 右上：？與返回（位置維持）
     out.push({ k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', label: '？', size: 22, x: helpX, y: top + 4, w: TAP, h: TAP });
@@ -414,10 +443,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     const dialogH = pad + titleH + bodyH + pad;
     const dialogY = btnTop - gap - dialogH;
     const heroTop = top + TAP + 8;
-    const heroes = opts.art.studentHeroOf(mobile.studentId);
-    if (heroes.length > 0) {
-        out.push({ k: 'image', path: heroes[0], alts: heroes.slice(1), bright: 1, fit: 'cover', x: sx, y: heroTop, w: sw, h: Math.max(1, dialogY - heroTop) });
-    }
+    out.push(studentImage(opts.art, mobile, 'cover', rectOf(sx, heroTop, sw, Math.max(1, dialogY - heroTop))));
     // 下方台詞框
     const dx = sx + PAD;
     const dw = sw - PAD * 2;
@@ -456,7 +482,7 @@ function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable
     out.push({ k: 'image', path: '', bright: 1, x, y: top, w, h, action: 'noop' });
     const rw = Math.min(w - 40, Math.max(150, Math.ceil(uxTextWidth(mobile.studentName, 18)) + 80));
     out.push({ k: 'box', style: 'tag', paint: RIBBON, slant: 16, x, y: top + 10, w: rw, h: ribbonH });
-    out.push({ k: 'head', id: mobile.studentId, x: x + 8, y: top + 12, w: ribbonH - 4, h: ribbonH - 4 });
+    out.push(studentPlate(mobile, rectOf(x + 8, top + 12, ribbonH - 4, ribbonH - 4)));
     txt(out, mobile.studentName, 18, 'cream', rectOf(x + ribbonH + 12, top + 15, rw - ribbonH - 34, ribbonH - 10), { bold: true, align: 'left' });
     const bodyY = top + 10 + ribbonH + 6;
     const bodyH = top + h - pad - btnH - 8 - bodyY;
