@@ -18,6 +18,14 @@
  *   注意：該解算只看 武／統／智／魅 與兵力，看不到技能、戰法、奧義，
  *   所以孩子的 skillId／tacticSlots 只會被記錄、不會影響勝負；差值反映的是屬性面，不是技能面。
  *
+ * 【舊結果無效】scratchpad/ougi-sim-300-probe.json（差值 −42.5 個百分點）比的是剛出生、尚未成長的孩子與成年父親，
+ *   原因：兩代成長狀態不同（孩子只有出生天賦，父親是成年卡面數值），該結果不能用來判斷平衡；檔案保留不刪。
+ *
+ * 【兩代同成長狀態】第二代走正式成長流程再比：createChild → unveilGeneral（5 歲開獎）→ chooseFate(accept)
+ *   → createNurtureSession → executeRound ×36（排程用正式 resolveAutoSchedule，手動回合、無自動培育懲罰、無教官）
+ *   → graduate → buildBattleConfig（戰場實際讀取的屬性：實力層 ÷ PROWESS_PER_BATTLE_STAT × 巔峰曲線倍率）。
+ *   第一代（父親）同樣過 buildBattleConfig（成年卡面數值）。沒有自訂成長公式。
+ *
  * 停止規則（總PM 定）：先跑 300 對，回報差值與 95% 信賴區間（配對差的標準誤 ×1.96，單位百分點）。
  *   區間上限 < 3 個百分點（且下限 > -3）＝通過；
  *   區間下限 > 3（或上限 < -3）＝停下，告訴總PM；
@@ -29,6 +37,11 @@ import * as path from 'path';
 import { createChild, type BreedingGeneral, type EpBreakdown } from '../assets/scripts/core/systems/BreedingSystem';
 import { quickResolveOutcome } from '../assets/scripts/core/systems/AutoResolve';
 import { quickSortieSide } from '../assets/scripts/ui/core/QuickSortieController';
+import { unveilGeneral, chooseFate, UNVEILING_AGE, type UnveilingGeneral } from '../assets/scripts/core/systems/Unveiling';
+import { createNurtureSession, executeRound, graduate, NURTURE_TOTAL_ROUNDS } from '../assets/scripts/core/systems/NurtureSystem';
+import { resolveAutoSchedule } from '../assets/scripts/core/systems/AutoNurture';
+import { buildBattleConfig } from '../assets/scripts/core/systems/BattleRoster';
+import { Faction } from '../assets/scripts/shared/CommonEnums';
 
 export const THRESHOLD_PP = 3;
 export const EXTEND_TO = 1000;
@@ -87,6 +100,18 @@ function score(r: 'player-win' | 'enemy-win' | 'draw'): 'win' | 'draw' | 'loss' 
 }
 const pts = (s: 'win' | 'draw' | 'loss'): number => (s === 'win' ? 1 : s === 'draw' ? 0.5 : 0);
 
+/** 孩子走正式成長流程到畢業，回傳戰場實際使用的 GeneralConfig（不自訂公式） */
+export function growChildToBattle(child: Gen, seed: number): Gen {
+    const rng = makeRng((seed ^ 0x9e3779b1) >>> 0);
+    const aged = { ...child, age: UNVEILING_AGE } as unknown as UnveilingGeneral;
+    const fated = chooseFate(unveilGeneral(aged).general, 'accept', rng);
+    let session = createNurtureSession({ sessionId: `sim-nurture-${seed}`, child: fated, mentors: [], startSeason: 0, random: rng });
+    const schedule = resolveAutoSchedule(session.prowess);
+    for (let i = 0; i < NURTURE_TOTAL_ROUNDS; i++) session = executeRound(session, schedule[i], rng).session;
+    const graduated = graduate(session, fated, NURTURE_TOTAL_ROUNDS).general;
+    return buildBattleConfig(graduated as never, Faction.Player) as unknown as Gen;
+}
+
 function fight(player: Gen, enemy: Gen, seed: number): 'win' | 'draw' | 'loss' {
     const rng = makeRng(seed ^ 0x5bd1e995);
     const out = quickResolveOutcome(quickSortieSide(player), quickSortieSide(enemy), rng);
@@ -105,8 +130,8 @@ export function runPair(seed: number, opponent: Gen, roster: Gen[] = loadRoster(
     }) as unknown as Gen;
     return {
         seed, father: father.id, mother: mother.id,
-        gen1: fight(father, opponent, seed),
-        gen2: fight(child, opponent, seed),
+        gen1: fight(buildBattleConfig(father as never, Faction.Player) as unknown as Gen, opponent, seed),
+        gen2: fight(growChildToBattle(child, seed), opponent, seed),
         childHasSkill: !!child.skillId || (child.tacticSlots?.length ?? 0) > 0,
     };
 }
