@@ -15,7 +15,11 @@ const BODY_LINE = 100;
 const BODY_MIN = 200;
 const HINT_H = 78;
 const OPTION_H = 199;
-const OPTION_STEP = 227;
+const OPTION_GAP = 28;
+const OPTION_W = 802;
+const OPTION_FONT = 61;
+const OPTION_LINE = 78;
+const OPTION_PAD = 33;
 const CONFIRM_H = 177;
 const BOTTOM = 61;
 const STROKE_PAD = 34;
@@ -30,7 +34,9 @@ export interface InterruptCardFit {
 export function interruptCardFit(view: Readonly<AcademyFlowViewState>): InterruptCardFit {
     const body = view.texts?.interruptBody ?? '';
     const options = [0, 1, 2].filter((i) => view.actives?.[`interruptOption${i}`]);
-    const optionsH = options.length ? options.length * OPTION_STEP + 18 : 0;
+    // 說明換行多時按鈕跟著長高，字不被裁掉
+    const heights = options.map((i) => Math.max(OPTION_H, uxLineCount(view.texts?.[`interruptOptionLabel${i}`] ?? '', OPTION_FONT, OPTION_W) * OPTION_LINE + OPTION_PAD));
+    const optionsH = options.length ? heights.reduce((sum, h) => sum + h + OPTION_GAP, 18) : 0;
     const fixed = BODY_TOP + 27 + HINT_H + 39 + optionsH + CONFIRM_H + BOTTOM + STROKE_PAD;
     const wanted = Math.max(BODY_MIN, uxLineCount(body, BODY_FONT, BODY_W) * BODY_LINE);
     const bodyH = Math.min(wanted, STROKE_MAX - fixed);
@@ -38,10 +44,11 @@ export function interruptCardFit(view: Readonly<AcademyFlowViewState>): Interrup
     const hintTop = BODY_TOP + bodyH + 27;
     rows.AcademyInterruptHintLabel = { top: hintTop, height: HINT_H };
     let top = hintTop + HINT_H + 39;
-    for (const i of options) {
-        rows[`AcademyInterruptOption${i}`] = { top, height: OPTION_H };
-        top += OPTION_STEP;
-    }
+    options.forEach((i, k) => {
+        rows[`AcademyInterruptOption${i}`] = { top, height: heights[k] };
+        rows[`AcademyInterruptOptionLabel${i}`] = { top: 17, height: heights[k] - OPTION_PAD };
+        top += heights[k] + OPTION_GAP;
+    });
     if (options.length) top += 18;
     rows.AcademyInterruptConfirm = { top, height: CONFIRM_H };
     return { strokeHeight: top + CONFIRM_H + BOTTOM + STROKE_PAD, rows };
@@ -70,10 +77,13 @@ export function applyInterruptCardFit(host: Node, view: Readonly<AcademyFlowView
         widget.updateAlignment();
     };
     set(stroke, fit.strokeHeight);
-    const card = find(stroke, 'AcademyInterruptCard');
-    if (card) set(card, fit.strokeHeight - STROKE_PAD);
-    for (const [name, row] of Object.entries(fit.rows)) {
-        const node = find(stroke, name);
-        if (node) set(node, row.height, row.top);
-    }
+    // 由外往內逐層重排：沒列在 rows 的子節點（紅帶等）只有上緣對齊，父框變高後也要重新對齊
+    const walk = (node: Node): void => {
+        const row = fit.rows[node.name];
+        if (node.name === 'AcademyInterruptCard') set(node, fit.strokeHeight - STROKE_PAD);
+        else if (row) set(node, row.height, row.top);
+        else node.getComponent(Widget)?.updateAlignment();
+        node.children.forEach(walk);
+    };
+    stroke.children.forEach(walk);
 }

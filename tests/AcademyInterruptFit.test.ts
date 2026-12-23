@@ -19,8 +19,17 @@ export function createAcademyInterruptFitSuite(): TestSuite {
     suite.test('三選項長內文：不超過原版高度，列不重疊', () => {
         const fit = interruptCardFit(view('長'.repeat(300), 3));
         assert.isTrue(fit.strokeHeight <= 1911, String(fit.strokeHeight));
-        const rows = Object.values(fit.rows).sort((a, b) => a.top - b.top);
+        const rows = Object.entries(fit.rows).filter(([n]) => !n.includes('Label') || n === 'AcademyInterruptBodyLabel' || n === 'AcademyInterruptHintLabel').map(([, r]) => r).sort((a, b) => a.top - b.top);
         for (let i = 1; i < rows.length; i++) assert.isTrue(rows[i].top >= rows[i - 1].top + rows[i - 1].height, `重疊 ${i}`);
+    });
+
+    suite.test('選項說明換行多時按鈕長高，字框不超出按鈕', () => {
+        const v = view('短', 2);
+        v.texts!.interruptOptionLabel0 = '最低屬性訓練效果提升，'.repeat(3);
+        const { AcademyInterruptOption0: a, AcademyInterruptOption1: b, AcademyInterruptOptionLabel0: label } = interruptCardFit(v).rows;
+        assert.isTrue(a.height > b.height, `${a.height}/${b.height}`);
+        assert.isTrue(label.top + label.height <= a.height, 'label');
+        assert.isTrue(b.top >= a.top + a.height, 'gap');
     });
 
     return suite;
