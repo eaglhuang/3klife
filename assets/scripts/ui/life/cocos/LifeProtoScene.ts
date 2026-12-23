@@ -129,7 +129,7 @@ import { layoutBottomRow, layoutFindButton, type Rect as FindRect } from '../Lif
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
-import { buildThreads, LifeChatReadMemory, LifeLetterReplies, planLetterGift, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
+import { buildThreads, LifeChatReadMemory, LifeLetterReplies, replyToLetter, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
 import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
 import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
 import { LifeListingBoardPanel } from './LifeListingBoardPanel';
@@ -1644,19 +1644,7 @@ export class LifeProtoScene extends Component {
             lines: this.letterLines(),
             memory: LETTER_READ,
             replies: LETTER_REPLIES,
-            sendGift: async (id, gold) => {
-                // 府庫扣款＋私房錢加錢走 LifeChatModel.planLetterGift（府庫不足不扣），寫回用既有 commitEconomySlice，再存檔
-                const session = services().session;
-                const plan = planLetterGift(session.economySlice, id, gold);
-                if (!plan.ok) return plan;
-                session.commitEconomySlice(plan.economy);
-                try {
-                    await session.save();
-                } catch (e) {
-                    console.warn('[LifeLetters] 送錢後存檔失敗', e);
-                }
-                return plan;
-            },
+            answer: (bubble, reply) => replyToLetter(services().session, bubble, reply, LETTER_REPLIES),
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(this.lifeIdOf(id)),
             nowSeason: () => this.absSeason(),
             markRequestRead: (id) => services().session.markMindRequestRead(id),
@@ -1713,7 +1701,8 @@ export class LifeProtoScene extends Component {
         const btn = this.mailBtn;
         if (!btn || !btn.isValid || !this.built || !this.mindPanel) return;
         const find = layoutFindButton(this.w, this.h, this.findAvoid);
-        const box = layoutMailEnvelope(this.w, this.h, find, this.findAvoid);
+        const bar = this.streetEncounter?.barRect() ?? null;
+        const box = layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
         const show = this.findShown && box.fits && !this.mindPanelOpen();
         const key = `${box.x}|${box.y}|${box.w}`;
         if (key !== this.mailKey) {

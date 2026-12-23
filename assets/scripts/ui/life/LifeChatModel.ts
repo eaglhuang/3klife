@@ -6,7 +6,7 @@
  * 已讀只放記憶體。
  */
 import rulesJson from '../../../resources/data/life-story-rules.json';
-import type { LifeStoryState } from '../../core/life/LifeStorySave';
+import { lifeLetterReplyOf, type LifeLetterRef, type LifeLetterReply, type LifeStoryState } from '../../core/life/LifeStorySave';
 import type { LifeHappening } from '../../core/life/LifeHappening';
 import { whyOf } from '../../core/life/LifeWhy';
 import type { MindRequest } from '../../core/mind/MindTypes';
@@ -38,6 +38,10 @@ export interface LifeChatBubble {
     readonly season: number | null;
     /** 心事請求 */
     readonly request: MindRequest | null;
+    /** 存檔裡的那件事；本次遊玩的小事（不進存檔）沒有 */
+    readonly ref?: LifeLetterRef;
+    /** 存檔記的回覆；null＝沒回過 */
+    readonly replied?: LifeLetterReply | null;
 }
 
 export interface LifeChatThread {
@@ -81,59 +85,82 @@ export function buildThreads(src: LifeChatSource, lines: LifeChatLines): LifeCha
     const byId: Record<string, LifeChatBubble[]> = Object.create(null);
     const order: { id: string; rank: number; bubble: LifeChatBubble }[] = [];
     const counts: Record<string, number> = Object.create(null);
-    const push = (generalId: string, sig: string, text: string, speakerId: string, otherId: string | null, season: number, rank: number): void => {
+    const push = (generalId: string, sig: string, text: string, speakerId: string, otherId: string | null, season: number, rank: number, ref?: LifeLetterRef): void => {
         if (!text) return;
         const base = `${generalId}#${sig}`;
         counts[base] = (counts[base] ?? 0) + 1;
-        order.push({ id: generalId, rank, bubble: { id: `${base}#${counts[base]}`, text, speakerId, otherId, season, request: null } });
+        order.push({ id: generalId, rank, bubble: { id: `${base}#${counts[base]}`, text, speakerId, otherId, season, request: null, ref, replied: ref ? lifeLetterReplyOf(story, ref) : null } });
     };
     /** 兩人事：雙方的台詞都進兩人各自的對話，行動者先說；沒有句子的那一句略過 */
-    const exchange = (actorId: string, targetId: string, sig: string, season: number, actorText: string, targetText: string): void => {
+    const exchange = (actorId: string, targetId: string, sig: string, season: number, actorText: string, targetText: string, ref: Omit<LifeLetterRef, 'side'>): void => {
         [[actorId, targetId], [targetId, actorId]].forEach(([g, partner]) => {
-            push(g, sig, actorText, actorId, partner, season, 0);
-            push(g, sig, targetText, targetId, partner, season, 0);
+            push(g, sig, actorText, actorId, partner, season, 0, { ...ref, side: 'actor' });
+            push(g, sig, targetText, targetId, partner, season, 0, { ...ref, side: 'target' });
         });
     };
 
     const story = src.story();
     const paired: Record<string, number> = Object.create(null);
+    /** 同內容事件由新往舊編號（LifeLetterRef.nth） */
+    const bigNth: number[] = [];
+    const bigSeen: Record<string, number> = Object.create(null);
+    for (let i = story.big.length - 1; i >= 0; i--) {
+        const ev = story.big[i];
+        const k = `${ev.actorId}|${ev.targetId}|${ev.season}|${ev.kind}|${ev.outcome}|${ev.ruleId}|${ev.targetId === null ? ev.slotSeq : ''}`;
+        bigNth[i] = bigSeen[k] ?? 0;
+        bigSeen[k] = bigNth[i] + 1;
+    }
     Object.keys(story.pairs).forEach((pair) => {
         const ids = pair.split('|');
-        story.pairs[pair].forEach((ev, i) => {
+        const list = story.pairs[pair];
+        list.forEach((ev, i) => {
             const k = `${pair}|${ev.season}|${ev.kind}|${ev.ruleId}`;
-            paired[k] = (paired[k] ?? 0) + 1;
+            const full = `${k}|${ev.outcome}|${ev.actorIsFirst}`;
+            paired[full] = (paired[full] ?? 0) + 1;
+            const nth = list.slice(i + 1).filter((o) => o.season === ev.season && o.kind === ev.kind && o.ruleId === ev.ruleId
+                && o.outcome === ev.outcome && o.actorIsFirst === ev.actorIsFirst).length;
             const sig = `${k}|${ev.actorIsFirst}`;
             const actor = ev.actorIsFirst ? 0 : 1;
             const seed = `${sig}|${i}`;
             exchange(ids[actor], ids[1 - actor], sig, ev.season,
-                lineForEvent(ev.kind, ev.ruleId, 'actor', seed, lines), lineForEvent(ev.kind, ev.ruleId, 'target', seed, lines));
+                lineForEvent(ev.kind, ev.ruleId, 'actor', seed, lines), lineForEvent(ev.kind, ev.ruleId, 'target', seed, lines),
+                { actorId: ids[actor], targetId: ids[1 - actor], season: ev.season, kind: ev.kind, outcome: ev.outcome, ruleId: ev.ruleId, slotSeq: null, nth });
         });
     });
     // 大事：已在兩人紀錄裡的不重複
-    story.big.forEach((ev) => {
+    story.big.forEach((ev, i) => {
         if (ev.targetId !== null) {
             const pair = ev.actorId < ev.targetId ? `${ev.actorId}|${ev.targetId}` : `${ev.targetId}|${ev.actorId}`;
-            const k = `${pair}|${ev.season}|${ev.kind}|${ev.ruleId}`;
-            if ((paired[k] ?? 0) > 0) { paired[k]--; return; }
+            const full = `${pair}|${ev.season}|${ev.kind}|${ev.ruleId}|${ev.outcome}|${ev.actorId < ev.targetId}`;
+            // pairs 留的是最新幾件，對掉 big 裡同樣最新的那幾件
+            if (bigNth[i] < (paired[full] ?? 0)) return;
         }
+        const ref = { actorId: ev.actorId, targetId: ev.targetId, season: ev.season, kind: ev.kind, outcome: ev.outcome, ruleId: ev.ruleId, slotSeq: ev.targetId === null ? ev.slotSeq : null, nth: bigNth[i] };
         const sig = `big|${ev.season}|${ev.slotSeq}|${ev.ruleId}|${ev.actorId}`;
         const actorText = lineForEvent(ev.kind, ev.ruleId, 'actor', sig, lines);
-        if (ev.targetId === null) push(ev.actorId, sig, actorText, ev.actorId, null, ev.season, 0);
-        else exchange(ev.actorId, ev.targetId, sig, ev.season, actorText, lineForEvent(ev.kind, ev.ruleId, 'target', sig, lines));
+        if (ev.targetId === null) push(ev.actorId, sig, actorText, ev.actorId, null, ev.season, 0, { ...ref, side: 'actor' });
+        else exchange(ev.actorId, ev.targetId, sig, ev.season, actorText, lineForEvent(ev.kind, ev.ruleId, 'target', sig, lines), ref);
     });
     // 本次遊玩的個人事件（兩人事已在存檔裡）
     src.live().forEach((ev) => {
         if (ev.targetId !== null) return;
         const sig = `live|${ev.id}|${ev.season}|${ev.slotSeq}|${ev.kind}`;
+        // 同一件事也寫進了 big 的，共用那份回覆標記
+        let ref: LifeLetterRef | undefined;
+        story.big.forEach((b, i) => {
+            if (b.targetId === null && b.actorId === ev.actorId && b.season === ev.season && b.slotSeq === ev.slotSeq && b.kind === ev.kind && b.outcome === ev.outcome) {
+                ref = { actorId: b.actorId, targetId: null, season: b.season, kind: b.kind, outcome: b.outcome, ruleId: b.ruleId, slotSeq: b.slotSeq, nth: bigNth[i], side: 'actor' };
+            }
+        });
         if (ev.kind === 'work') {
             const lineKey = String(ev.extra.lineKey ?? '');
             const storyKey = String(ev.extra.storyKey ?? '');
-            if (lineKey) push(ev.actorId, sig, lines.line(lineKey), ev.actorId, null, ev.season, 1);
-            if (storyKey) push(ev.actorId, `${sig}|story`, lines.line(storyKey), ev.actorId, null, ev.season, 1);
+            if (lineKey) push(ev.actorId, sig, lines.line(lineKey), ev.actorId, null, ev.season, 1, ref);
+            if (storyKey) push(ev.actorId, `${sig}|story`, lines.line(storyKey), ev.actorId, null, ev.season, 1, ref);
             return;
         }
         const rule = String(ev.extra.rule ?? ev.reason);
-        push(ev.actorId, sig, lineForEvent(ev.kind, rule, 'actor', sig, lines), ev.actorId, null, ev.season, 1);
+        push(ev.actorId, sig, lineForEvent(ev.kind, rule, 'actor', sig, lines), ev.actorId, null, ev.season, 1, ref);
     });
 
     // 同一季裡：存檔紀錄在前、本次遊玩在後（排序穩定）
@@ -163,8 +190,8 @@ export class LifeChatReadMemory {
     }
 }
 
-/** 每封信的回覆（只在記憶體；重開遊戲就重來）：知道了／送點錢／叫他回來 */
-export type LetterReply = 'ack' | 'gift' | 'recall';
+/** 回覆記在存檔（lifeStory）；這份記憶體只給不進存檔的本次小事用 */
+export type LetterReply = LifeLetterReply;
 
 export class LifeLetterReplies {
     private readonly done: Record<string, LetterReply> = Object.create(null);
@@ -198,6 +225,45 @@ export function planLetterGift(economy: EconomySaveSlice | null, generalId: stri
             personalGold: { ...economy.personalGold, [generalId]: held + gold },
         },
     };
+}
+
+export function letterReplyOf(bubble: LifeChatBubble, memory: LifeLetterReplies): LetterReply | null {
+    return bubble.ref ? bubble.replied ?? null : memory.get(bubble.id);
+}
+
+export interface LetterReplySession {
+    readonly economySlice: EconomySaveSlice | null;
+    /** 標記與府庫扣款一起寫進記憶體；回過或那件事已不在回 false，兩者都不動 */
+    replyLifeLetter(ref: LifeLetterRef, reply: LetterReply, economy?: EconomySaveSlice): boolean;
+    commitEconomySlice(next: EconomySaveSlice): void;
+    save(): Promise<unknown>;
+}
+
+export type LetterReplyResult = { ok: true } | { ok: false; reason: LetterGiftRefuse | 'replied' };
+
+/** 回一封信：先改記憶體（標記與扣款同一步），再存一次檔；存檔失敗只記警告，兩者一起留到下次存 */
+export async function replyToLetter(
+    session: LetterReplySession, bubble: LifeChatBubble, reply: LetterReply, memory: LifeLetterReplies,
+): Promise<LetterReplyResult> {
+    if (letterReplyOf(bubble, memory) !== null) return { ok: false, reason: 'replied' };
+    let economy: EconomySaveSlice | undefined;
+    if (reply === 'gift') {
+        const plan = planLetterGift(session.economySlice, bubble.speakerId, LETTER_GIFT_GOLD);
+        if ('reason' in plan) return { ok: false, reason: plan.reason };
+        economy = plan.economy;
+    }
+    if (bubble.ref) {
+        if (!session.replyLifeLetter(bubble.ref, reply, economy)) return { ok: false, reason: 'replied' };
+    } else if (economy) {
+        session.commitEconomySlice(economy);
+    }
+    memory.mark(bubble.id, reply);
+    try {
+        await session.save();
+    } catch (e) {
+        console.warn('[LifeLetters] 回信後存檔失敗', e);
+    }
+    return { ok: true };
 }
 
 /** 頭像排序：有未讀的在前，再看最近一件事 */

@@ -16,7 +16,39 @@ import {
 import type { LifeHappening, LifeHappeningKind } from '../assets/scripts/core/life/LifeHappening';
 import { isLifeBondsEnabled, lifeBondsHeldBackRoots, setLifeBondsEnabled } from '../assets/scripts/core/life/LifeBonds';
 import { validateSyncFullSaveKeys, validateSyncPatchValues } from '../server/schema/sync06-patch-whitelist';
+import {
+    buildThreads, LETTER_GIFT_GOLD, letterReplyOf, LifeLetterReplies, replyToLetter, type LifeChatBubble, type LifeChatLines,
+} from '../assets/scripts/ui/life/LifeChatModel';
+import { ECONOMY_SAVE_DEFAULT } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import rules from '../assets/resources/data/life-story-rules.json';
 import { TestSuite, assert } from './TestRunner';
+
+const LINES: LifeChatLines = { has: () => true, line: (key) => key };
+
+/** 目前存檔狀態下的信（兩人各一串） */
+function lettersOf(s: GameSession): LifeChatBubble[] {
+    const out: LifeChatBubble[] = [];
+    buildThreads({ story: () => s.lifeStory, live: () => [], requests: () => [] }, LINES).forEach((t) => t.bubbles.forEach((b) => out.push(b)));
+    return out;
+}
+
+async function reload(adapter: MemoryStorageAdapter): Promise<GameSession> {
+    const r = new GameSession(72);
+    r.setSaveService(new PlayerSaveService(adapter));
+    assert.isTrue(await r.load());
+    return r;
+}
+
+async function withLetters(events: LifeHappening[]): Promise<{ s: GameSession; adapter: MemoryStorageAdapter }> {
+    const adapter = new MemoryStorageAdapter();
+    const s = new GameSession(71);
+    s.setSaveService(new PlayerSaveService(adapter));
+    s.startNewGame(71);
+    s.commitEconomySlice({ ...ECONOMY_SAVE_DEFAULT, treasury: { gold: 100, grain: 0 }, personalGold: {} });
+    events.forEach((ev) => s.recordLifeStory(ev));
+    await s.save();
+    return { s, adapter };
+}
 
 let uid = 0;
 
@@ -421,6 +453,70 @@ export function createLifeStorySyncSuite(): TestSuite {
         assert.isTrue(validateSyncPatchValues([{ op: 'replace', path: '/lifeStory', value: [] }]) !== null);
         assert.isTrue(validateSyncPatchValues([{ op: 'replace', path: '/lifeGossip', value: 'x' }]) !== null);
         assert.isTrue(NEW_SAVE_ROOTS.indexOf('lifeStory') >= 0 && NEW_SAVE_ROOTS.indexOf('lifeGossip') >= 0);
+    });
+
+    suite.test('舊檔沒有回覆標記＝沒回過', async () => {
+        const { adapter } = await withLetters([pairEv('g_a', 'g_b', 1), bigEv('o1', 2)]);
+        const letters = lettersOf(await reload(adapter));
+        assert.isTrue(letters.length > 0);
+        assert.isTrue(letters.every((b) => !!b.ref && b.replied === null));
+    });
+
+    suite.test('送錢：扣款與標記同一份存檔；重載後同一封（兩邊串、pairs 與 big 副本）都不能再送', async () => {
+        const { s, adapter } = await withLetters([bigEv('g1', 2)]);
+        const memory = new LifeLetterReplies();
+        const first = lettersOf(s).find((b) => b.speakerId === 'g_a')!;
+        const snapshots: any[] = [];
+        const spy = {
+            get economySlice() { return s.economySlice; },
+            replyLifeLetter: s.replyLifeLetter.bind(s),
+            commitEconomySlice: s.commitEconomySlice.bind(s),
+            save: async () => { snapshots.push(await s.save()); },
+        };
+        assert.isTrue((await replyToLetter(spy, first, 'gift', memory)).ok);
+        assert.equals(1, snapshots.length);
+        assert.equals(100 - LETTER_GIFT_GOLD, snapshots[0].economy.treasury.gold);
+        assert.equals('gift', snapshots[0].lifeStory.big[0].ra);
+        assert.equals('gift', snapshots[0].lifeStory.pairs['g_a|g_b'][0].ra);
+        const r = await reload(adapter);
+        const same = lettersOf(r).filter((b) => b.speakerId === 'g_a');
+        assert.equals(2, same.length);
+        assert.isTrue(same.every((b) => letterReplyOf(b, new LifeLetterReplies()) === 'gift'));
+        for (const b of same) assert.isTrue((await replyToLetter(r, b, 'gift', new LifeLetterReplies())).ok === false);
+        // 畫面拿舊泡泡再按一次也不扣
+        assert.isTrue((await replyToLetter(r, first, 'gift', new LifeLetterReplies())).ok === false);
+        assert.equals(100 - LETTER_GIFT_GOLD, r.economySlice!.treasury.gold);
+        assert.equals(LETTER_GIFT_GOLD, r.economySlice!.personalGold['g_a']);
+        assert.isTrue(lettersOf(r).filter((b) => b.speakerId === 'g_b').every((b) => b.replied === null));
+        // pairs 被新事件擠掉後，big 副本仍記得
+        [3, 4, 5].forEach((season) => r.recordLifeStory(pairEv('g_a', 'g_b', season)));
+        assert.isTrue(lettersOf(r).some((b) => b.ref!.season === 2 && b.speakerId === 'g_a' && b.replied === 'gift'));
+    });
+
+    suite.test('知道了、叫他回來也記進存檔；府庫不足不記', async () => {
+        // 要雙方都有台詞，用真的規則 id
+        const { s, adapter } = await withLetters([{ ...pairEv('g_a', 'g_b', 1), extra: { ruleId: rules.rules[0].id } }]);
+        const of = (g: GameSession, id: string): LifeChatBubble => lettersOf(g).find((b) => b.speakerId === id)!;
+        assert.isTrue((await replyToLetter(s, of(s, 'g_a'), 'ack', new LifeLetterReplies())).ok);
+        s.commitEconomySlice({ ...s.economySlice!, treasury: { gold: 0, grain: 0 } });
+        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'gift', new LifeLetterReplies())).ok === false);
+        assert.equals(null, of(s, 'g_b').replied);
+        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'recall', new LifeLetterReplies())).ok);
+        const r = await reload(adapter);
+        assert.equals('ack', of(r, 'g_a').replied);
+        assert.equals('recall', of(r, 'g_b').replied);
+    });
+
+    suite.test('內容相同的兩件事各自記；回覆標記經整理與同步驗證保留', async () => {
+        const { s } = await withLetters([pairEv('g_a', 'g_b', 1), pairEv('g_a', 'g_b', 1)]);
+        const mine = (): LifeChatBubble[] => lettersOf(s).filter((b) => b.speakerId === 'g_a' && b.id.indexOf('g_a#') === 0);
+        assert.equals(2, mine().length);
+        await replyToLetter(s, mine()[0], 'ack', new LifeLetterReplies());
+        assert.equals('ack', mine()[0].replied);
+        assert.equals(null, mine()[1].replied);
+        const story = JSON.parse(JSON.stringify(s.lifeStory));
+        assert.equals(JSON.stringify(story), JSON.stringify(normalizeLifeStory(story)));
+        assert.isTrue(validateSyncPatchValues([{ op: 'replace', path: '/lifeStory', value: story }]) === null);
     });
 
     suite.test('SAVE_VERSION 沒變（1.3.0）', () => {

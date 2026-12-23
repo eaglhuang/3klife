@@ -212,8 +212,9 @@ import {
     type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild,
 } from '../life/LifeBonds';
 import {
-    emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, normalizeLifeGossip, normalizeLifeStory,
+    emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, markLifeLetterReplied, normalizeLifeGossip, normalizeLifeStory,
     recordLifeStoryDetailed, type LifeGossipState, type LifeStoryState,
+    type LifeLetterRef, type LifeLetterReply,
 } from '../life/LifeStorySave';
 import type { LifeHappening } from '../life/LifeHappening';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
@@ -2717,6 +2718,15 @@ export class GameSession implements AcademyRecordPort {
      * 生活圈發生一件已結算的事：記入事件紀錄（兩人事進 pairs、大事進 big）。
      * 只改記憶體；內容有變才算。大事若有自動存檔就存一次，小事等既有的存檔時機。
      */
+    /** 回信：「已回覆」標記與府庫扣款（economy）同一步寫進記憶體，之後同一份存檔帶出；回過或那件事已不在回 false，兩者都不動 */
+    public replyLifeLetter(ref: LifeLetterRef, reply: LifeLetterReply, economy?: EconomySaveSlice): boolean {
+        const out = markLifeLetterReplied(this._lifeStory, ref, reply);
+        if (!out.changed) return false;
+        this._lifeStory = out.state;
+        if (economy) this.commitEconomySlice(economy);
+        return true;
+    }
+
     public recordLifeStory(happening: LifeHappening): void {
         const causeIndex = this._lifeStoryCause.causeIndexOf(happening.causeId);
         const out = recordLifeStoryDetailed(this._lifeStory, happening, { causeIndex });
