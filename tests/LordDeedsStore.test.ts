@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { decodeLordDeeds, encodeLordDeeds, LORD_DEEDS_PER_GENERAL, STAY_SEC_CAP, type LordDeedRecord } from '../assets/scripts/shared/LordDeedsCodec';
-import { exportText, FALLBACK_SEQ_BASE, normalizeLordDeedState, record, recent, summary, type LordDeedState } from '../assets/scripts/shared/LordDeedsStore';
+import { exportText, FALLBACK_SEQ_BASE, normalizeLordDeedState, record, recent, resolveLordBondId, summary, type LordDeedState } from '../assets/scripts/shared/LordDeedsStore';
 
 const DAY = 86400;
 const at = (day: number, min = 0) => day * DAY + min * 60;
@@ -207,6 +207,28 @@ export function createLordDeedsStoreSuite(): TestSuite {
         };
         walk(root);
         assert.equals(0, hits.length, `推算值被外部讀取：${hits.join(', ')}`);
+    });
+
+
+    const roster = new Set(['cao-cao', 'guan-yu']);
+    const mercs = new Map([['merc-uid-7', 'guan-yu']]);
+
+    suite.test('送禮：傳傭兵 uid 與傳正式 id 落在同一個鍵', () => {
+        const viaUid = resolveLordBondId('merc-uid-7', roster, mercs);
+        const viaId = resolveLordBondId('guan-yu', roster, mercs);
+        assert.equals('guan-yu', viaUid ?? '', 'uid 轉成正式 id');
+        assert.equals(viaId, viaUid, '同一個鍵');
+        const s: LordDeedState = {};
+        record(s, viaUid!, { kind: 'gift', target: 'recipe-jade', season: 1, atSec: at(1) });
+        assert.equals(1, recent(s, viaId!, 9).length, '兩種傳法查到同一份紀錄');
+    });
+
+    suite.test('裝備：傳未知代號不記（回 null），已知正式 id 原樣', () => {
+        assert.equals(null, resolveLordBondId('nobody', roster, mercs), '查不到回 null');
+        assert.equals('cao-cao', resolveLordBondId('cao-cao', roster, mercs) ?? '', '正式 id 原樣');
+        const s: LordDeedState = {};
+        record(s, 'cao-cao', { kind: 'equip', target: 'gear-sword-1', season: 2, atSec: at(2) });
+        assert.equals('gear-sword-1', recent(s, 'cao-cao', 1)[0].target, '裝備代號記在對象欄');
     });
 
     return suite;

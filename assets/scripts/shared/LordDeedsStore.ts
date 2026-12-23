@@ -161,6 +161,16 @@ function encodeSummary(s: Omit<ParsedSummary, 'readable'>): string {
     return [String(LORD_SUM_VERSION), toB36(s.stay), toB36(s.lastDay), toB36(s.cur), toB36(s.max), items.join(',')].join('|');
 }
 
+/**
+ * 把傳進來的武將代號轉成正式武將 id（唯一入口用）：
+ *   已是正式 id（在名冊內）→ 原樣；是傭兵的實例 uid → 該傭兵的正式武將 id；都不是 → null（不記）。
+ */
+export function resolveLordBondId(raw: string, rosterIds: ReadonlySet<string>, mercenaryGenerals: ReadonlyMap<string, string>): string | null {
+    if (rosterIds.has(raw)) return raw;
+    const formal = mercenaryGenerals.get(raw);
+    return formal && rosterIds.has(formal) ? formal : null;
+}
+
 /** 找一個不存在的保留鍵：<id>~kept1、~kept2… */
 function keptKeyFor(map: Record<string, string>, id: string): string {
     let n = 1;
