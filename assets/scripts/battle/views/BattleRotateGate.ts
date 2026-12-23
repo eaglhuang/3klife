@@ -2,7 +2,7 @@
 // Unity 對照：Screen.orientation 為直向時蓋一張不透明的全螢幕 Canvas
 import { _decorator, BlockInputEvents, Color, Component, Label, Node, sys, UITransform, view } from 'cc';
 import { battleTr } from '../../core/managers/BattleTr';
-import { hasContinuedAnyway } from '../../ui/core/OrientationManager';
+import { getContinueAnywayCount } from '../../ui/core/OrientationManager';
 import { SolidBackground } from '../../ui/components/SolidBackground';
 import { portraitBattleBlocksRotate } from '../shared/PortraitBattleCamera';
 
@@ -23,6 +23,15 @@ const BACK_H_RATIO = 0.12;
 export function needsRotate(frameWidth: number, frameHeight: number, isMobile: boolean): boolean {
   return portraitBattleBlocksRotate(isMobile, frameWidth, frameHeight);
 }
+
+/** 轉橫整頁該不該顯示（純判斷）：結算頁開著或戰鬥已結束一律不顯示；同場按過「仍要繼續」或「先不打」也不再出現 */
+export function shouldShowRotateGate(s: { needsRotate: boolean; continuedThisBattle: boolean; resultOpen: boolean; battleEnded: boolean }): boolean {
+  if (s.resultOpen || s.battleEnded) return false;
+  return s.needsRotate && !s.continuedThisBattle;
+}
+
+/** 戰場提供的即時狀態：結算頁是否開著、戰鬥是否已結束 */
+export interface RotateGateBattleProbe { resultOpen(): boolean; battleEnded(): boolean }
 
 /**
  * 進戰場的「請把手機轉橫」整頁提醒。
@@ -50,6 +59,16 @@ export class BattleRotateGate extends Component {
   private _cost: Node | null = null;
   private _costText = '';
   private _width = 0;
+  /** 每場一個新實例＝新場狀態；進場時的「仍要繼續」次數，之後變大代表本場按過 */
+  private _continueCountAtAttach = getContinueAnywayCount();
+  /** 本場按過「先不打」 */
+  private _dismissed = false;
+  private _probe: RotateGateBattleProbe | null = null;
+
+  /** 接上戰場狀態查詢（結算頁開著、戰鬥已結束時整頁收起） */
+  public setBattleProbe(probe: RotateGateBattleProbe | null): void {
+    this._probe = probe;
+  }
 
   public get blocking(): boolean {
     return this._cover?.active === true;
@@ -80,7 +99,7 @@ export class BattleRotateGate extends Component {
     const back = this._child(cover, 'Back');
     back.addComponent(SolidBackground).color = TITLE_COLOR;
     this._label(back, COVER_COLOR, '');
-    back.on(Node.EventType.TOUCH_END, () => this._onBack?.());
+    back.on(Node.EventType.TOUCH_END, () => { this._dismissed = true; this._onBack?.(); });
     this._back = back;
     this._cost = this._label(cover, HINT_COLOR, '');
     cover.active = false;
@@ -108,7 +127,12 @@ export class BattleRotateGate extends Component {
     const cover = this._cover;
     if (!cover?.isValid) return;
     const frame = view.getFrameSize();
-    const blocking = !hasContinuedAnyway() && needsRotate(frame.width, frame.height, sys.isMobile);
+    const blocking = shouldShowRotateGate({
+      needsRotate: needsRotate(frame.width, frame.height, sys.isMobile),
+      continuedThisBattle: this._dismissed || getContinueAnywayCount() !== this._continueCountAtAttach,
+      resultOpen: this._probe?.resultOpen() ?? false,
+      battleEnded: this._probe?.battleEnded() ?? false,
+    });
     // 每次出現時才取字串：onLoad 當下語系可能還沒載入（鍵與大廳的轉橫遮罩共用）
     if (blocking && !cover.active) {
       this._title!.getComponent(Label)!.string = battleTr('ui.portrait.rotate.title', '請把手機轉橫');
