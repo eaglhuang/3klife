@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "_note": "《學府客座臨時教官系統規格書》配套資料表草稿（零台詞，僅留 i18n key）。包含 4 位在野世家名士範例與 4 種外勢力來訪武將動態鑄卡模板。",
+  "rules": {
+    "minAffinity": 60,
+    "maxGuestsPerRun": 1,
+    "sameGuestCooldownRuns": 2,
+    "baseAcceptPct": 15,
+    "affinityStep": 10,
+    "affinityStepBonusPct": 12,
+    "giftBonusPct": {
+      "FAVORITE": 30,
+      "NORMAL": 10,
+      "DISLIKE": -15
+    },
+    "favoriteInitialBondBonus": 15,
+    "lordCharmMaxBonusPct": 10,
+    "acceptPctClamp": [5, 95],
+    "consumeGiftOnReject": false
+  },
+  "passives": {
+    "PASSIVE_MEDICAL_CARE": {
+      "nameKey": "academy.guest.passive.medical_care",
+      "trainEnergyCostMulPct": 70,
+      "clumsyTriggerMulPct": 50
+    },
+    "PASSIVE_HERMIT_WISDOM": {
+      "nameKey": "academy.guest.passive.hermit_wisdom",
+      "skillPointsMulPct": 150,
+      "firstRainbowHintLevels": 2
+    },
+    "PASSIVE_FOREIGN_VANGUARD": {
+      "nameKey": "academy.guest.passive.foreign_vanguard",
+      "dualSpecialtyEnabled": true,
+      "rainbowBonusExtraPct": 10
+    },
+    "PASSIVE_FOREIGN_STRATAGEM": {
+      "nameKey": "academy.guest.passive.foreign_stratagem",
+      "failRateDeltaPct": -5,
+      "hintChanceBonusPct": 20
+    },
+    "PASSIVE_RARE_CRAFT": {
+      "nameKey": "academy.guest.passive.rare_craft",
+      "moodGainBonusPct": 25,
+      "extraSecondaryStatPct": 15
+    }
+  },
+  "localHermits": [
+    {
+      "personId": "hermit_sima_hui",
+      "nameKey": "general.sima_hui.name",
+      "source": "LOCAL_HERMIT",
+      "specialties": ["int", "cha"],
+      "favoriteGiftTags": ["fine_tea", "rare_book"],
+      "dislikeGiftTags": ["weapon_oil"],
+      "initialBond": 40,
+      "rainbowMulPct": 140,
+      "specialPassiveId": "PASSIVE_HERMIT_WISDOM",
+      "exclusiveHintTactics": ["TACTIC_GUEST_WATER_MIRROR", "TACTIC_GUEST_HIDDEN_DRAGON"],
+      "secretOugiId": "OUGI_GUEST_SHUIJING_INSIGHT",
+      "guestEventChainId": "CHAIN_GUEST_SIMA_HUI"
+    },
+    {
+      "personId": "hermit_hua_tuo",
+      "nameKey": "general.hua_tuo.name",
+      "source": "LOCAL_HERMIT",
+      "specialties": ["int", "str"],
+      "favoriteGiftTags": ["rare_herb", "medical_scroll"],
+      "dislikeGiftTags": ["fine_wine"],
+      "initialBond": 40,
+      "rainbowMulPct": 135,
+      "specialPassiveId": "PASSIVE_MEDICAL_CARE",
+      "exclusiveHintTactics": ["TACTIC_GUEST_FIVE_ANIMALS", "TACTIC_GUEST_FIELD_SURGERY"],
+      "secretOugiId": "OUGI_GUEST_WUQINXI",
+      "guestEventChainId": "CHAIN_GUEST_HUA_TUO"
+    },
+    {
+      "personId": "hermit_cai_yong",
+      "nameKey": "general.cai_yong.name",
+      "source": "LOCAL_HERMIT",
+      "specialties": ["cha", "pol"],
+      "favoriteGiftTags": ["guqin_string", "rare_book", "calligraphy_ink"],
+      "dislikeGiftTags": ["coarse_iron"],
+      "initialBond": 40,
+      "rainbowMulPct": 138,
+      "specialPassiveId": "PASSIVE_RARE_CRAFT",
+      "exclusiveHintTactics": ["TACTIC_GUEST_JIAOWEI_MELODY", "TACTIC_GUEST_HAN_CHRONICLE"],
+      "secretOugiId": "OUGI_GUEST_JIAOWEI_QIN",
+      "guestEventChainId": "CHAIN_GUEST_CAI_YONG"
+    },
+    {
+      "personId": "hermit_huang_chengyan",
+      "nameKey": "general.huang_chengyan.name",
+      "source": "LOCAL_HERMIT",
+      "specialties": ["pol", "int"],
+      "favoriteGiftTags": ["craft_wood", "rare_book", "fine_tea"],
+      "dislikeGiftTags": ["luxury_silk"],
+      "initialBond": 40,
+      "rainbowMulPct": 135,
+      "specialPassiveId": "PASSIVE_FOREIGN_STRATAGEM",
+      "exclusiveHintTactics": ["TACTIC_GUEST_WOODEN_OX", "TACTIC_GUEST_EIGHT_TRAM"],
+      "secretOugiId": "OUGI_GUEST_MECHANISM_ART",
+      "guestEventChainId": "CHAIN_GUEST_HUANG_CHENGYAN"
+    }
+  ],
+  "foreignGeneralTemplates": [
+    {
+      "templateId": "FOREIGN_TEMPLATE_WARRIOR",
+      "matchRole": "warrior",
+      "specialties": ["str", "lea"],
+      "favoriteGiftTags": ["fine_wine", "weapon_oil", "horse_gear"],
+      "dislikeGiftTags": ["luxury_silk"],
+      "initialBond": 40,
+      "rainbowMulPct": 140,
+      "specialPassiveId": "PASSIVE_FOREIGN_VANGUARD",
+      "exclusiveHintTactics": ["TACTIC_FOREIGN_SHOCK_CHARGE", "TACTIC_FOREIGN_DUEL_SPIRIT"],
+      "secretOugiId": "OUGI_FOREIGN_BREAKER",
+      "guestEventChainId": "CHAIN_GUEST_FOREIGN_WARRIOR"
+    },
+    {
+      "templateId": "FOREIGN_TEMPLATE_STRATEGIST",
+      "matchRole": "strategist",
+      "specialties": ["int", "pol"],
+      "favoriteGiftTags": ["rare_book", "fine_tea", "chess_set"],
+      "dislikeGiftTags": ["weapon_oil"],
+      "initialBond": 40,
+      "rainbowMulPct": 138,
+      "specialPassiveId": "PASSIVE_FOREIGN_STRATAGEM",
+      "exclusiveHintTactics": ["TACTIC_FOREIGN_CROSS_BORDER_PLOY", "TACTIC_FOREIGN_SUPPLY_CUT"],
+      "secretOugiId": "OUGI_FOREIGN_GRAND_SCHEME",
+      "guestEventChainId": "CHAIN_GUEST_FOREIGN_STRATEGIST"
+    },
+    {
+      "templateId": "FOREIGN_TEMPLATE_OFFICIAL",
+      "matchRole": "official",
+      "specialties": ["pol", "cha"],
+      "favoriteGiftTags": ["calligraphy_ink", "fine_tea", "jade_pendant"],
+      "dislikeGiftTags": ["coarse_iron"],
+      "initialBond": 40,
+      "rainbowMulPct": 135,
+      "specialPassiveId": "PASSIVE_RARE_CRAFT",
+      "exclusiveHintTactics": ["TACTIC_FOREIGN_DIPLOMAT_TONGUE", "TACTIC_FOREIGN_TAX_REFORM"],
+      "secretOugiId": "OUGI_FOREIGN_STATECRAFT",
+      "guestEventChainId": "CHAIN_GUEST_FOREIGN_OFFICIAL"
+    },
+    {
+      "templateId": "FOREIGN_TEMPLATE_FEMALE_GENERAL",
+      "matchRole": "female_general",
+      "specialties": ["str", "cha"],
+      "favoriteGiftTags": ["luxury_silk", "horse_gear", "fine_tea"],
+      "dislikeGiftTags": ["coarse_iron"],
+      "initialBond": 40,
+      "rainbowMulPct": 140,
+      "specialPassiveId": "PASSIVE_FOREIGN_VANGUARD",
+      "exclusiveHintTactics": ["TACTIC_FOREIGN_FEINT_DANCE", "TACTIC_FOREIGN_SWIFT_ARROW"],
+      "secretOugiId": "OUGI_FOREIGN_CRIMSON_BLADE",
+      "guestEventChainId": "CHAIN_GUEST_FOREIGN_FEMALE_GEN"
+    }
+  ]
+}
