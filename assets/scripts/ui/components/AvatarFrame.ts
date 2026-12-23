@@ -7,6 +7,7 @@
  *
  * - 框色：avatarFrameStyleOf（rarityTier 對應）；性別內框沿用 AvatarTalkHead 的顏色。
  * - 角落數字：白字、黑 70% 圓角小牌、深色描邊。名字開著時移到右上角，否則在右下角。框邊長小於門檻不顯示。
+ *   等級 level 為 undefined、null、NaN、非整數、或 ≤ 0 時，整塊數字（底牌與文字）都不畫，絕不顯示「0」。此規則在元件內強制，所有畫面都適用。
  * - 名字：底部黑 60% 底條，預設開（nameOverlay），超過縮字不截斷。
  * - dim：整個元件亮度乘 dimBrightness，不改透明度。
  * - 互動：setTap 之後才會回應點擊。可點：按下縮到 pressScale，放開呼叫 onTap。
@@ -25,6 +26,7 @@ import {
     avatarFrameHitSizePx,
     avatarFrameLevelFontPx,
     avatarFrameLevelText,
+    avatarFrameLevelVisible,
     avatarFrameShowsLevel,
     avatarFrameStyleOf,
 } from '../core/AvatarFrameModel';
@@ -126,7 +128,7 @@ export class AvatarFrame {
         this._dim = dim;
         const nameOn = !!view.name && (view.nameOverlay ?? T.name.defaultOverlay);
         const style = avatarFrameStyleOf(view.rarityTier);
-        const layout = this._cornerLayout(nameOn);
+        const layout = this._cornerLayout(nameOn, view.level);
         this._drawFrame(style, view.gender, dim, nameOn, layout);
         // 角落數字
         this._level.node.active = layout.showLevel;
@@ -202,11 +204,14 @@ export class AvatarFrame {
         this.node.setScale(s, s, 1);
     }
 
-    /** 角落數字位置：名字開著放右上，否則右下；字高依框邊長，最小字高。 */
-    private _cornerLayout(nameOn: boolean): CornerLayout {
+    /**
+     * 角落數字位置：名字開著放右上，否則右下；字高依框邊長，最小字高。
+     * 等級無效（undefined／null／NaN／非整數／≤0）或框太小時，整塊數字不畫（showLevel 為 false）。
+     */
+    private _cornerLayout(nameOn: boolean, level: number | null | undefined): CornerLayout {
         const size = this._size;
         return {
-            showLevel: avatarFrameShowsLevel(size),
+            showLevel: avatarFrameShowsLevel(size) && avatarFrameLevelVisible(level),
             fontPx: avatarFrameLevelFontPx(size),
             cornerX: size * T.level.cornerX,
             cornerY: size * (nameOn ? T.level.cornerYTop : T.level.cornerYBottom),
