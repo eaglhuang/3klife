@@ -7,6 +7,7 @@
  * 範本、全球統計、AI 等算法只留 ScheduleProvider 介面。
  */
 import { LIFE_TRAITS, type LifeEventType, type LifeTrait, type TraitVector } from './LifeProfileCodec';
+import { INVITE_ACCEPT, type PreferenceTables } from './LifePreference';
 import type { ScheduleEntry, SchedulePeriod, SchedulePersona, ScheduleRole, ScheduleTable } from './HeroScheduleTable';
 
 /** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
@@ -106,7 +107,9 @@ export interface ScheduleInput {
     subject: ScheduleSubject;
     table: ScheduleTable;
     /** 最近大事；day 為發生日，weight 為分量（省略＝1，例如好友過世給 0.4） */
-    events: ReadonlyArray<{ type: LifeEventType; day: number; targetId?: string; weight?: number }>;
+    events: ReadonlyArray<{ type: LifeEventType; day: number; targetId?: string; weight?: number; season?: number }>;
+    /** 喜好分數與大事影響表；省略則只看地點傾向 */
+    preferences?: PreferenceTables;
     /** 最近互動摘要 */
     player?: { trainOrders?: number; studyOrders?: number; workOrders?: number; daysSinceSeen?: number };
     friends?: readonly ScheduleFriend[];
@@ -132,6 +135,8 @@ export interface ScheduleResult {
     /** 被拉去做不熟的事而養出的傾向變化，由呼叫端寫回檔案 */
     nudges: Array<{ trait: LifeTrait; delta: number; by: string }>;
     encounters: ScheduleEncounter[];
+    /** 好友邀約與答應與否 */
+    invites: Array<{ day: number; period: SchedulePeriod; friendId: string; accepted: boolean }>;
 }
 
 export interface ScheduleProvider {
@@ -467,7 +472,7 @@ function settleEncounters(input: ScheduleInput, slots: ScheduleSlot[], log: Enco
     }
 }
 
-const SCORE = { table: 30, named: 55, noise: 22, yesterday: 15, dayBefore: 8, pickFloor: 0.4, friendWeekly: 3, namedWeekly: 5, nightRest: 45, friendThreshold: 30, nudgeChance: 1 / 3, eventSlotsPerDay: 2 };
+const SCORE = { table: 30, named: 55, noise: 22, yesterday: 15, dayBefore: 8, pickFloor: 0.4, friendWeekly: 3, namedWeekly: 5, nightRest: 45, friendThreshold: 30, eventSlotsPerDay: 2, liked: 0.25, likedMiddle: 60, eventTable: 0.4 };
 
 const traitValue = (s: ScheduleSubject, t: LifeTrait): number => s.innate[t] + (s.delta[t] ?? 0);
 const average = (traits: readonly LifeTrait[], f: (t: LifeTrait) => number): number => (traits.length === 0 ? 0 : traits.reduce((a, t) => a + f(t), 0) / traits.length);
@@ -490,8 +495,15 @@ function scoreCandidate(input: ScheduleInput, day: number, period: SchedulePerio
     for (const e of input.events) {
         const effect = EVENT_EFFECTS[e.type];
         const age = day - e.day;
-        if (!effect || age < 0 || age >= effect.fadeDays) continue;
-        const v = effect.bonus(entry, s.persona) * (1 - age / effect.fadeDays) * (e.weight ?? 1);
+        if (age < 0) continue;
+        const near = effect && age < effect.fadeDays ? 1 - age / effect.fadeDays : 0;
+        const habit = effect ? effect.bonus(entry, s.persona) * near : 0;
+        const table = input.preferences?.eventTendency(e.type);
+        // 表上按季淡去的照季算；標永久的（喪親、結親）作息影響照原本的天數
+        const past = table && table.fadeSeasons > 0 && e.season !== undefined ? (input.seasonIndex ?? input.season) - e.season : null;
+        const fade = !table ? 0 : past === null ? near : past >= 0 && past < table.fadeSeasons ? 1 - past / table.fadeSeasons : 0;
+        const tendency = input.preferences?.tendencyOf(entry.activity);
+        const v = (habit + (tendency ? (table?.deltas[tendency] ?? 0) * fade * SCORE.eventTable : 0)) * (e.weight ?? 1);
         event += v;
         if (v > 0 && (eventType === null || e.type === 'kinDeath')) { eventType = e.type; eventRef = e.targetId ?? null; }
     }
@@ -510,7 +522,11 @@ function scoreCandidate(input: ScheduleInput, day: number, period: SchedulePerio
     const nightRest = period === 'night' && traits.includes('rest') ? SCORE.nightRest : 0;
     const noise = scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|${entry.locationId}|${entry.activity}|${salt}`) * SCORE.noise;
     const repeat = (recent.yesterday.has(entry.activity) ? SCORE.yesterday : 0) + (recent.dayBefore.has(entry.activity) ? SCORE.dayBefore : 0);
-    const score = base + innate * 0.6 + grown + event + player + season + nightRest + noise - repeat;
+    const tendency = input.preferences?.tendencyOf(entry.activity);
+    const liked = tendency ? input.preferences!.score(input.season, s.persona, s.role, period, tendency) : null;
+    // 史實招牌固定給滿分，分數表不把它壓下去
+    const preference = liked === null ? 0 : ((named ? 100 : liked) - SCORE.likedMiddle) * SCORE.liked;
+    const score = base + preference + innate * 0.6 + grown + event + player + season + nightRest + noise - repeat;
     let reason: ScheduleReason = 'innate';
     let ref: string | null = null;
     if (eventType && event >= 10) { reason = `event.${eventType}`; ref = eventRef; }
@@ -632,7 +648,7 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
     // 次數少的朋友先輪到
     const friends = (input.friends ?? []).map((f) => ({ f, key: pullsOf(f.id) + scheduleRoll(`${input.seed}|${s.id}|${day}|turn|${f.id}|${salt}`) }))
         .sort((a, b) => a.key - b.key).map((x) => x.f);
-    const out: ScheduleResult = { slots: [], nudges: [], encounters: [] };
+    const out: ScheduleResult = { slots: [], nudges: [], encounters: [], invites: [] };
     const stage = child ? null : stageOf(input, day);
     const acute = stage?.phase === 'acute' ? stage : null;
     const foe = (input.grudges ?? []).filter((g) => g.strength <= -70).sort((a, b) => a.strength - b.strength)[0];
@@ -640,7 +656,18 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
     const foeHere = !!foe && SCHEDULE_PERIODS.some((p) => enemyPlaces(input, day, p).some((o) => o.id === foe.targetId));
     // 同一件事一天最多一次（玩家派的固定格除外）
     const used = new Set<string>();
-    let pulled = false;
+    // 一天最多一次邀約：次數少的朋友先開口，挑他一個在外面的時段
+    let invite: { id: string; period: SchedulePeriod } | null = null;
+    if (!child) {
+        for (const f of friends) {
+            if (f.friendship < SCORE.friendThreshold || pullsOf(f.id) >= SCORE.friendWeekly) continue;
+            const free = f.slots.filter((x) => x.day === day && x.period !== 'night' && !x.reason.startsWith('fixed.') && !x.reason.startsWith('child.')
+                && x.locationId !== HOME_PLACE && x.locationId !== 'mkt_inn' && !input.fixed?.some((o) => o.day === day && o.period === x.period));
+            if (free.length === 0) continue;
+            invite = { id: f.id, period: free[Math.floor(scheduleRoll(`${input.seed}|${s.id}|${day}|invite-at|${f.id}|${salt}`) * free.length)].period };
+            break;
+        }
+    }
     // 大事最多左右一天兩格，其餘照常過日子
     let eventSlots = 0;
     // 白天最多一格跟昨天同時段一樣
@@ -658,7 +685,10 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
             continue;
         }
         const candidates: Array<{ entry: ScheduleEntry; base: number; named: boolean }> = [];
-        const table = input.table.base(s.persona, s.role, period);
+        const table = input.table.base(s.persona, s.role, period, input.season);
+        // 招牌習慣的時段不看後天偏移
+        const subject = named && named.period === period ? { ...s, delta: {} } : s;
+        const view: ScheduleInput = subject === s ? input : { ...input, subject };
         if (table) candidates.push({ entry: table, base: SCORE.table, named: false });
         if (named && named.period === period) candidates.push({ entry: named.entry, base: SCORE.named, named: true });
         for (const c of EXTRAS) {
@@ -697,7 +727,7 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
             // 資料表的「回營」「宿客棧」：已結親者改回家
             const entry = s.married && period === 'night' && c.entry.activity.startsWith('rest_') ? { locationId: HOME_PLACE, activity: 'rest_home', companionRule: 'solo' } : c.entry;
             if ((open && !open.has(entry.locationId)) || blocked(entry.activity) || used.has(entry.activity)) continue;
-            const one = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? input : { ...input, events: [] }, day, period, entry, c.base, c.named, recent, salt);
+            const one = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? view : { ...view, events: [] }, day, period, entry, c.base, c.named, recent, salt);
             const dup = scored.findIndex((x) => x.entry.activity === entry.activity);
             if (one.entry.activity === 'ask_enemy' || one.entry.activity === 'watch_enemy' || one.entry.activity === 'hit_dummy') { one.reason = 'grudge'; one.ref = foe!.targetId; }
             if (dup < 0) scored.push(one);
@@ -718,20 +748,18 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
                 if (best.entry.companionRule !== 'solo' && theirs.locationId !== HOME_PLACE && slot.reason !== 'friend.pull') slot = { ...slot, companionId: f.id };
                 continue;
             }
-            // 好友拉人：一天最多一次、同一人一週最多三次；深夜、回家、服喪練劍時拉不動
-            if (pulled || period === 'night' || f.friendship < SCORE.friendThreshold || theirs.locationId === HOME_PLACE || theirs.locationId === 'mkt_inn') continue;
+            // 好友邀約：服喪練劍時不找；答不答應看個性
+            if (invite?.id !== f.id || invite.period !== period) continue;
             if (slot.reason === 'event.kinDeath' || (open && !open.has(theirs.locationId))) continue;
-            if (pullsOf(f.id) >= SCORE.friendWeekly || blocked(theirs.activity) || used.has(theirs.activity)) continue;
-            const traits = PLACE_TRAITS[theirs.locationId] ?? [];
-            const liking = average(traits, (t) => traitValue(s, t));
-            const chance = (f.friendship / 100) * 0.2 + (f.sociability / 100) * 0.15 + (s.sociability / 100) * 0.1 + Math.max(-0.2, Math.min(0.1, liking / 100));
-            if (scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|pull|${f.id}|${salt}`) >= chance) continue;
-            pulled = true;
+            if (blocked(theirs.activity) || used.has(theirs.activity)) continue;
+            const accepted = scheduleRoll(`${input.seed}|${s.id}|${day}|accept|${f.id}`) < INVITE_ACCEPT[s.persona];
+            out.invites.push({ day, period, friendId: f.id, accepted });
+            if (!accepted) continue;
             slot = { day, period, locationId: theirs.locationId, activity: theirs.activity, companionId: f.id, reason: 'friend.pull', reasonRef: f.id };
-            for (const t of traits) {
-                // 不太喜歡的事，常被拉去就會慢慢喜歡
-                if (liking <= 10 && scheduleRoll(`${input.seed}|${s.id}|${day}|nudge|${t}`) < SCORE.nudgeChance) out.nudges.push({ trait: t, delta: 1, by: f.id });
-            }
+            const tendency = input.preferences?.tendencyOf(theirs.activity);
+            const traits = tendency ? [tendency] : PLACE_TRAITS[theirs.locationId] ?? [];
+            // 不太喜歡的事，常被拉去就會慢慢喜歡
+            if (average(traits, (t) => traitValue(s, t)) <= 10) for (const t of traits.slice(0, 1)) out.nudges.push({ trait: t, delta: 1, by: f.id });
         }
         if (slot.reason.startsWith('event.')) eventSlots += 1;
         if (period !== 'night' && slot.activity === before) same += 1;
@@ -748,7 +776,7 @@ const signature = (slots: readonly ScheduleSlot[]): string => slots.map((x) => `
 export const formulaScheduleProvider: SyncScheduleProvider = {
     id: 'formula.v1',
     plan(input: ScheduleInput): ScheduleResult {
-        const out: ScheduleResult = { slots: [], nudges: [], encounters: [] };
+        const out: ScheduleResult = { slots: [], nudges: [], encounters: [], invites: [] };
         const history: ScheduleSlot[] = (input.previous ?? []).filter((x) => x.day < input.startDay);
         const log: EncounterRecord[] = (input.encounterLog ?? []).slice();
         for (let day = input.startDay; day < input.startDay + input.days; day++) {
@@ -761,6 +789,7 @@ export const formulaScheduleProvider: SyncScheduleProvider = {
             history.push(...result.slots);
             out.slots.push(...result.slots);
             out.nudges.push(...result.nudges);
+            out.invites.push(...result.invites);
         }
         return out;
     },
