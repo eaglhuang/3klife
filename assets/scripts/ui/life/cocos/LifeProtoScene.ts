@@ -3245,9 +3245,9 @@ export class LifeProtoScene extends Component {
         const pad = fontPx * 0.6;
         const bgW = Math.min(this.w * 0.9, fontPx * Array.from(text).length + pad * 2);
         const bgH = fontPx * 2;
-        // 右緣、上半部（招牌列與頭像欄之下），不攔觸控
+        // 右緣、下方（離開招牌與打烊牌所在的上半部），不攔觸控
         const bgX = this.w / 2 - bgW - this.w * 0.02;
-        const bgY = this.h / 2 - this.h * 0.3 - bgH / 2;
+        const bgY = -this.h / 2 + this.h * 0.1 + bgH / 2;
         placeBox(this.swipeHintBg, bgX, bgY, bgW, bgH);
         // 圓角只在尺寸或半徑改變時重畫（文字變化不重畫）
         const radius = swipeHintRadius(bgH, css);

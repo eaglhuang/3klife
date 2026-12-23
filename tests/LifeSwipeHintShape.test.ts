@@ -50,5 +50,10 @@ export function createLifeSwipeHintShapeSuite(): TestSuite {
         assert.isTrue(block.indexOf('TOUCH') < 0, '不掛觸控');
     });
 
+    suite.test('右滑提示位置：在下方（離開招牌與打烊牌所在的上半部），直橫皆然', () => {
+        assert.isTrue(SCENE.indexOf('const bgY = -this.h / 2 + this.h * 0.1 + bgH / 2;') >= 0, '底板置於畫布下方 10%');
+        assert.isTrue(SCENE.indexOf('const bgY = this.h / 2 - this.h * 0.3 - bgH / 2;') < 0, '不再置於上半部');
+    });
+
     return suite;
 }
