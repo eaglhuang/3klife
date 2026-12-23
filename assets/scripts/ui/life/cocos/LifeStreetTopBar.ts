@@ -3,10 +3,12 @@
  * LifeStreetTopBar — 生活圈玩家畫面最上面那一條
  *
  * 左：回上一頁（寫出要回哪裡）；中：地名與年季時段；右：全畫面唯一一份金錢。
- * 尺寸全用畫面比例；文字由呼叫端給，這裡不碰資料與 i18n。
+ * 尺寸全用畫面比例（直式高度以寬度換算，見 LifePortraitLayout）；文字由呼叫端給，這裡不碰資料與 i18n。
  */
 import { Color, Label, Node } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { streetTopBarH, topBarTextColumns } from '../LifePortraitLayout';
+import { fitStreetBackButton } from '../LifeStreetTopBarFit';
 
 export interface StreetTopBarView {
     back: string;
@@ -14,9 +16,6 @@ export interface StreetTopBarView {
     subtitle: string;
     money: string;
 }
-
-/** 列高 = 畫面高 × 此值（其他元件要避開時用） */
-export const STREET_TOP_BAR_REL = 0.117;
 
 export class LifeStreetTopBar {
     private readonly root: Node;
@@ -28,6 +27,9 @@ export class LifeStreetTopBar {
     private readonly title: Label;
     private readonly subtitle: Label;
     private readonly money: Label;
+    private backText = '';
+    private lastW = 0;
+    private lastH = 0;
 
     public constructor(parent: Node, onBack: () => void) {
         this.root = newUiNode('LifeStreetTopBar', parent);
@@ -45,30 +47,39 @@ export class LifeStreetTopBar {
     }
 
     public layout(w: number, h: number): void {
-        const bh = h * STREET_TOP_BAR_REL;
+        this.lastW = w;
+        this.lastH = h;
+        const bh = streetTopBarH(w, h);
         const top = h / 2;
         const left = -w / 2;
         placeBox(this.bg, left, top - bh, w, bh);
         placeBox(this.edge, left, top - bh - 4, w, 4);
-        const btnW = Math.max(150, w * 0.093);
         const btnH = bh * 0.8;
+        // 回上一頁鈕：先縮字（≥12 CSS px）再加寬，左右內距各 ≥ 8 CSS px；標題隨按鈕右緣右移
+        const unit = Math.max(1, Math.min(w, h)) / 390;
+        const back = fitStreetBackButton(this.backText, Math.max(150, w * 0.093), btnH, bh * 0.32, unit);
+        const btnW = back.btnW;
         const bx = left + w * 0.015;
         const by = top - bh * 0.9;
         placeBox(this.backBorder, bx - 3, by - 3, btnW + 6, btnH + 6);
         placeBox(this.backBtn, bx, by, btnW, btnH);
-        this.fit(this.back, 0, 0, btnW, btnH, bh * 0.32);
-        const tx = bx + btnW + w * 0.015;
-        const textW = w * (h > w ? 0.62 : 0.4);
+        this.fit(this.back, 0, 0, btnW, btnH, back.size);
+        const col = topBarTextColumns(w, h, bx + btnW - left);
+        const tx = left + col.titleX;
+        const textW = col.titleW;
         this.fit(this.title, tx, top - bh * 0.62, textW, bh * 0.56, bh * 0.42);
         this.fit(this.subtitle, tx, top - bh * 0.93, textW, bh * 0.3, Math.max(bh * 0.25, Math.min(w, h) * 0.031));
-        this.fit(this.money, w / 2 - w * 0.015 - w * 0.4, top - bh, w * 0.4, bh, bh * 0.33);
+        this.fit(this.money, left + col.moneyX, top - bh, col.moneyW, bh, bh * 0.33);
     }
 
     public refresh(view: StreetTopBarView): void {
         this.back.string = view.back;
+        this.backText = view.back;
         this.title.string = view.title;
         this.subtitle.string = view.subtitle;
         this.money.string = view.money;
+        // 回上一頁的字換了，要重算按鈕寬與字號（標題位置也跟著變）
+        if (this.lastW > 0) this.layout(this.lastW, this.lastH);
     }
 
     private fit(lb: Label, x: number, y: number, w: number, h: number, size: number): void {

@@ -19,6 +19,8 @@ export interface HorseEventStep {
     readonly kind: HorseEventStepKind;
     readonly riderTierMin: number;
     readonly textKey: string;
+    /** 缺翻譯時的備用文字 */
+    readonly note?: string;
 }
 
 export interface HorseEventTrigger {

@@ -57,3 +57,18 @@ export function lobbyEntryRects(canvasW: number, canvasH: number, orientation: E
     const hint = hintVisible ? { x: honor.x + honor.w - e.hint.width, y: honor.y + honor.h + 4, w: e.hint.width, h: e.hint.height } : null;
     return { street, honor, hint };
 }
+
+/**
+ * 「生活」入口鈕（LifeProtoEntry，左下）尺寸與位置，避開大廳既有鈕：
+ * - 直屏（1080×1920）：底欄（y 0～116）有「出征」，位置放在推進一季那排（PORTRAIT_ACTION_ROW_BOTTOM）左側，靠左 24，不碰右邊的榮譽牆與推進一季。
+ * - 橫屏（1920×1080）：左下是「風雲榜」（左 24、底 84、150×52，見 LobbyRankingBoardEntry），生活鈕放在它正上方、留 12px。
+ */
+export const LIFE_ENTRY_SIZE = { width: 190, height: 56 };
+/** 與 LobbyOverlayRules.PORTRAIT_ACTION_ROW_BOTTOM 同值（測試鎖住；不直接 import 以免循環依賴） */
+export const LIFE_PORTRAIT_BOTTOM = 166;
+export const LIFE_RANKING_ENTRY_SIZE = { width: 150, height: 52, marginBottom: 84 };
+
+export function lifeEntryAnchor(portrait: boolean): { left: number; bottom: number } {
+    if (portrait) return { left: 24, bottom: LIFE_PORTRAIT_BOTTOM };
+    return { left: 24, bottom: LIFE_RANKING_ENTRY_SIZE.marginBottom + LIFE_RANKING_ENTRY_SIZE.height + 12 };
+}

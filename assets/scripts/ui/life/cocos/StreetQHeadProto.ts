@@ -82,7 +82,7 @@ import { LifeBondsStreetLink } from './LifeBondsStreetLink';
 import { lifeBondOffersOf, openLifeBondsPanel } from './LifeBondsPanel';
 import { STREET_PAIR_MENU_EVENT } from '../StreetPairMenuEvents';
 import type { StreetPairMenuPayload } from '../StreetPairMenuEvents';
-import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, relationKindOf } from '../StreetPairMenuModel';
+import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, pairPickFriendshipId, relationKindOf } from '../StreetPairMenuModel';
 import type { PairAction } from '../StreetPairMenuModel';
 import type { FriendshipActionSkipReason } from '../../../core/systems/FriendshipActionEngine';
 import { StreetNeedPanelView } from './StreetNeedPanelView';
@@ -1256,9 +1256,11 @@ export class StreetQHeadProto extends Component {
     private pairPick(act: PairAction): void {
         const pair = this.pairMenuActors;
         const s = this.sessionOrNull();
-        const id = PAIR_ACTION_FRIENDSHIP_ID[act];
         this.closePairMenu();
-        if (!pair || !s || !id) return;
+        if (!pair || !s || !PAIR_ACTION_FRIENDSHIP_ID[act]) return;
+        const id = pairPickFriendshipId(act, relationKindOf(s.pairAffinity(pair[0].cast.id, pair[1].cast.id)));
+        // 不套用好感（宿敵鬥嘴）：只給演出圖示，不顯示數值
+        if (!id) { this.showLineBubble(pair[0].cast.id, PAIR_ACTION_ICON[act]); return; }
         const r = s.applyFriendshipAction(id, pair[0].cast.id, pair[1].cast.id);
         if (!r.applied) {
             // 次數用完／冷卻中／沒有變化：不顯示「♥ 0」，改說明原因
@@ -1637,7 +1639,8 @@ export class StreetQHeadProto extends Component {
         for (const a of this.actors) {
             this.anim.unregister(a.handle);
             this.symbols.system.remove(a.symId);
-            this.headPool.release(a.view);
+            // 節點已銷毀就不還池（不能再重用）
+            if (a.view.root.isValid) this.headPool.release(a.view);
         }
         this.symbols.dispose();
         delete (globalThis as Record<string, unknown>)['__streetQ'];
