@@ -96,7 +96,7 @@ import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
-import type { LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
+import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
 import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
@@ -105,7 +105,8 @@ import { workZhOf } from './LifeWorkZh';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
-import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../LifeWorkButtonPlan';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame } from '../LifeWorkButtonPlan';
+import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
@@ -671,7 +672,7 @@ export class LifeProtoScene extends Component {
     private workBtnKey = '';
     /** 打工演出中的武將（演出時站定，不能重按，找人鈕隱藏）；null＝沒在演 */
     private workActing: Actor | null = null;
-    /** 演出用的頭部錨點（掛在武將節點底下，演完清掉） */
+    /** 打工用的暫時節點：小遊戲畫面，或演出用的頭部錨點（掛在武將節點底下）；完了清掉 */
     private workAnchor: Node | null = null;
     /** 本時段已在店裡打過工的武將（換時段清空）；店內據此改做端茶、打鐵等動作 */
     private readonly workedHere = new Set<string>();
@@ -4029,20 +4030,41 @@ export class LifeProtoScene extends Component {
         const a = this.workPerson();
         if (!a || this.workActing) return;
         const req = this.workRequest(a);
-        const out = this.workDesk().work(req);
+        const desk = this.workDesk();
+        if (!workUsesMiniGame(req.venueId)) { this.settleWork(a, desk.work(req)); return; }
+        const blocked = desk.blockOf(req);
+        if (blocked) { this.settleWork(a, { ok: false, reason: blocked }); return; }
+        this.workActing = a; // 玩的時候人站定、不能重按
+        this.refreshFindButton();
+        this.refreshWorkButton();
+        openWorkMiniGame(this.node, { shopId: req.venueId, generalId: req.worker.generalId }, (played) => {
+            if (this.workActing !== a) return;
+            this.workActing = null;
+            this.workAnchor = null; // 小遊戲畫面自己銷毀
+            const out = this.workDesk().workMini(req, played);
+            if (out) { this.settleWork(a, out); return; }
+            this.refreshFindButton();
+            this.refreshWorkButton();
+        });
+        this.workAnchor = this.node.getChildByName('WorkMiniGame');
+    }
+
+    /** 結算結果：擋下就說原因；成功就記事件、演一段再給結果 */
+    private settleWork(a: Actor, out: LifeWorkOutcome): void {
         if (out.ok === false) {
             services().event.emit('SHOW_TOAST', { message: this.workText(workBlockKey(out.reason)), duration: 2 });
             this.refreshWorkButton();
             return;
         }
         const r = out.result;
-        this.workActing = a;
         this.workedHere.add(a.id);
+        // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
+        this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
+        if (!a.view.root.isValid) { this.finishWork(a, r); return; } // 玩的時候人已經離場
+        this.workActing = a;
         const anchor = newUiNode('LifeWorkAnchor', a.view.root);
         anchor.setPosition(0, this.bodyH(a) - this.layout.headH * 0.5, 0); // 頭的中心
         this.workAnchor = anchor;
-        // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
-        this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
         this.refreshFindButton();
         this.refreshWorkButton();
         LifeWorkActView.play(anchor, workActSteps(r.act), this.layout.headH, {

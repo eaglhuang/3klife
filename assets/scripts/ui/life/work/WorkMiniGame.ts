@@ -9,7 +9,7 @@
  * 文字走 i18n key（申請見 i18n-requests/work-mini-smithy-1223b.json、work-mini-fishing-1224.json）。
  * 畫面共用：開場一行玩法＋工錢、上方進度、大按鈕、右上返回、結束顯示結果與工錢。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, UITransform, view } from 'cc';
+import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, UITransform, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LIFE_WORK } from '../../../core/life/work/LifeWork';
 import {
@@ -119,6 +119,7 @@ class WorkMiniGameView extends Component {
         // 原點固定在畫面中心：版面算法都以中心為 0,0（不依賴 host 的錨點）
         ui.setAnchorPoint(0.5, 0.5);
         root.setPosition(0, 0, 0);
+        root.addComponent(BlockInputEvents); // 蓋住時點不到底下的場景
 
         const bg = new Node('Bg');
         bg.layer = root.layer;

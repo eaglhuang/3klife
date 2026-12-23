@@ -6,7 +6,7 @@ import type { EnergyLevel } from '../LifeEnergy';
 import { consumePracticeQuota, practiceRemaining } from '../LifeSkillPracticeQuota';
 import type { PracticeQuotaConfig, PracticeQuotaState } from '../LifeSkillPracticeQuota';
 import { LIFE_WORK, rollLifeWork, workJobOf } from './LifeWork';
-import type { LifeWorkFile, LifeWorkResult, LifeWorker } from './LifeWork';
+import type { LifeWorkFile, LifeWorkGrade, LifeWorkResult, LifeWorker } from './LifeWork';
 import type { LifePurse } from './LifePurse';
 
 /** 不能打工的原因；顯示文字的翻譯鍵為 life.work.no.<原因> */
@@ -43,6 +43,9 @@ export interface LifeWorkMoment {
     readonly causeId?: string | null;
 }
 
+/** 小遊戲成績 0/1/2 對應的打工結果 */
+const MINI_GRADES: readonly LifeWorkGrade[] = ['flop', 'ok', 'great'];
+
 export class LifeWorkDesk {
     private readonly limits: PracticeQuotaConfig;
 
@@ -65,10 +68,15 @@ export class LifeWorkDesk {
         return this.left(id, req.seasonKey) > 0 ? null : 'quota';
     }
 
-    public work(req: LifeWorkRequest): LifeWorkOutcome {
+    /** 小遊戲打完的結算；null＝中途離開，不結算、不扣次數 */
+    public workMini(req: LifeWorkRequest, played: { readonly grade: 0 | 1 | 2 } | null): LifeWorkOutcome | null {
+        return played ? this.work(req, MINI_GRADES[played.grade]) : null;
+    }
+
+    public work(req: LifeWorkRequest, forced?: LifeWorkGrade): LifeWorkOutcome {
         const reason = this.blockOf(req);
         if (reason) return { ok: false, reason };
-        const result = rollLifeWork(req.venueId, req.worker, this.port.rng, this.file);
+        const result = rollLifeWork(req.venueId, req.worker, this.port.rng, this.file, forced);
         const id = req.worker.generalId;
         if (!result) return { ok: false, reason: 'no_job' };
         if (!this.port.purse.earn(id, result.gold)) return { ok: false, reason: 'closed' };

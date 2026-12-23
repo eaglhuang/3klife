@@ -109,13 +109,16 @@ export function workChances(venueId: string, worker: LifeWorker, file: LifeWorkF
     return { great, ok: 1 - great - flop, flop };
 }
 
-/** 擲一次結果。rng 回傳 [0,1)，用三次：決定結果、挑台詞、挑故事 */
-export function rollLifeWork(venueId: string, worker: LifeWorker, rng: () => number, file: LifeWorkFile = LIFE_WORK): LifeWorkResult | null {
+/** 擲一次結果。rng 回傳 [0,1)，用三次：決定結果、挑台詞、挑故事。forced＝小遊戲已打出的結果（不再擲結果，只挑台詞與故事） */
+export function rollLifeWork(venueId: string, worker: LifeWorker, rng: () => number, file: LifeWorkFile = LIFE_WORK, forced?: LifeWorkGrade): LifeWorkResult | null {
     const job = workJobOf(venueId, file);
     const odds = workChances(venueId, worker, file);
     if (!job || !odds) return null;
-    const r = rng();
-    const grade: LifeWorkGrade = r < odds.flop ? 'flop' : r < odds.flop + odds.great ? 'great' : 'ok';
+    const roll = (): LifeWorkGrade => {
+        const r = rng();
+        return r < odds.flop ? 'flop' : r < odds.flop + odds.great ? 'great' : 'ok';
+    };
+    const grade: LifeWorkGrade = forced ?? roll();
     const quirk = quirkOf(file, venueId, worker.generalId);
     const hit = quirk && quirk.grade === grade ? quirk : null;
     const pick = (pool: string[]): string => pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
