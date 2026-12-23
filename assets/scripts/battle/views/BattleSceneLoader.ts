@@ -13,7 +13,7 @@ import { services } from "../../core/managers/ServiceLoader";
 import { GeneralUnit, GeneralConfig } from "../../core/models/GeneralUnit";
 import { Faction, GAME_CONFIG } from "../../core/config/Constants";
 import type { UltimateEffectFamily, UltimateSpecialRuleDef } from "../../shared/SkillRuntimeContract";
-import { isBondMoraleBattle } from '../../core/systems/BondMoraleBonus';
+import { bondRosterOf, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
 import type { CreateSortieInput } from '../../core/systems/SortieDeploy';
 import { buildPreviewSortieInput, wantsPreviewSortie, type BattleEntrySourceLike } from '../../core/systems/PreviewSortie';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
@@ -553,12 +553,18 @@ export function buildBattleHandLoadout(
 }
 
 /**
- * 感情加成（甲案）：把配對好感查詢與開關注入戰場；首戰與再戰共用。
- * 好感值讀 services().session.pairAffinity（既有 friendshipPairs，不新增存檔欄位）；排行、競技戰類型關閉。
+ * 感情加成（甲案）：注入配對好感查詢，並在開戰前依「主將＋副將＋軍師」名單算一次、整場固定；首戰與再戰共用。
+ * 好感值讀 services().session.pairAffinity（既有 friendshipPairs，不新增存檔欄位）；只有一般單機關卡（正面表列）才開。
+ * 回傳的紀錄（kind／roster／bonus）要寫進戰鬥輸入，伺服器只看 kind 與 roster 重算。
  */
-export function configureBondMorale(ctrl: { bondPairValue: (a: string, b: string) => number; bondMoraleEnabled: boolean }, battleKind: string | null | undefined): void {
+export function configureBondMorale(
+  ctrl: { bondPairValue: (a: string, b: string) => number; configureBondMorale: (kind: string | null | undefined, roster: readonly string[]) => BondMoraleInput },
+  battleKind: string | null | undefined,
+  commanderId: string,
+): BondMoraleInput {
+  const support = services().session.getSortieSupportSummary(commanderId);
   ctrl.bondPairValue = (a, b) => services().session.pairAffinity(a, b);
-  ctrl.bondMoraleEnabled = isBondMoraleBattle(battleKind);
+  return ctrl.configureBondMorale(battleKind, bondRosterOf(commanderId, support.deputy?.id, support.strategist?.id));
 }
 
 /** 卡片目錄中所有可用的虎符卡片 ID（目前 = demo 預設 4 張） */

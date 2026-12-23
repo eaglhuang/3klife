@@ -432,7 +432,7 @@ export class BattleScene extends Component {
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
       this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
-      configureBondMorale(this.ctrl, encounter?.battleKind);
+      configureBondMorale(this.ctrl, encounter?.battleKind, pg.id);
       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
       SceneLoadProgress.step();
       this.battleScenePanel?.setTacticSummary(buildTacticSummary(pg).label, this.ctrl.getPlayerTacticPointState());

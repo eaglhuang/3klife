@@ -3,7 +3,8 @@
  * BondMoraleBonus — 出戰名單內武將好感（配對友誼 friendshipPairs，-100~100）換算成部隊士氣的純邏輯（不依賴 cc）。
  *
  * 規則：好感 ≥ 40 → 士氣 +1；≥ 80 → +2。整份出戰名單只取「最高那一對」，不相加，最多 +2。
- * 缺資料（沒有配對、值非數字）視為 0。排行、競技戰不套用。
+ * 缺資料（沒有配對、值非數字）視為 0。只有一般單機關卡（BOND_MORALE_ALLOWED_KINDS）套用，未標類型一律不套用。
+ * 出戰名單＝主將＋副將＋軍師（出戰畫面看到的三位），開戰前算一次、整場固定；手牌虎符的來源武將不計入。
  * 與義兄弟同陣下限（SWORN_DEPLOY_MORALE）取較大者，不疊加（見 BattleController.applyDeployMorale）。
  * 不新增存檔欄位：好感值沿用既有 friendshipPairs，由場景注入查詢函式。
  */
@@ -12,12 +13,15 @@ export const BOND_MORALE_TIER1_AT = 40;
 export const BOND_MORALE_TIER2_AT = 80;
 export const BOND_MORALE_MAX = 2;
 
-/** 不套用感情加成的戰場類型（排行、競技）；目前 battleKind 只有 field／siege／defense／duel，保留名稱供日後排行／競技入口使用 */
-export const BOND_MORALE_EXCLUDED_KINDS: ReadonlyArray<string> = ['ranked', 'ranking', 'arena', 'competitive'];
+/**
+ * 套用感情加成的戰場類型（正面表列）：只有明確標成一般單機關卡才開；
+ * 沒標、未知、排行／競技這類類型一律關閉。目前 encounters.json 的 battleKind 有 field／siege／defense，field＝一般野戰關。
+ */
+export const BOND_MORALE_ALLOWED_KINDS: ReadonlyArray<string> = ['field'];
 
-/** 這種戰場類型要不要套用感情加成 */
+/** 這種戰場類型要不要套用感情加成：只認 BOND_MORALE_ALLOWED_KINDS，缺省視為關閉 */
 export function isBondMoraleBattle(battleKind: string | null | undefined): boolean {
-  return !battleKind || !BOND_MORALE_EXCLUDED_KINDS.includes(battleKind);
+  return typeof battleKind === 'string' && BOND_MORALE_ALLOWED_KINDS.includes(battleKind);
 }
 
 /** 單一配對好感 → 士氣加成（0／1／2） */
@@ -52,4 +56,37 @@ export function bestBondPairOf(lineupIds: Iterable<string>, pairValue: (a: strin
   }
   const bonus = Math.min(BOND_MORALE_MAX, bondMoraleForValue(bestValue));
   return bonus > 0 ? { bonus, pair: best, value: bestValue } : { bonus: 0, pair: null, value: 0 };
+}
+
+/** 出戰名單：主將＋副將＋軍師（依序、去空、去重） */
+export function bondRosterOf(commanderId: string | null | undefined, deputyId: string | null | undefined, strategistId: string | null | undefined): string[] {
+  return Array.from(new Set([commanderId, deputyId, strategistId].filter((id): id is string => typeof id === 'string' && id.length > 0)));
+}
+
+/**
+ * 戰鬥輸入裡的感情加成紀錄：存名單與戰場類型，bonus 只是留底。
+ * 伺服器不採信 bonus，用 verifyBondMoraleInput 依名單與自己的好感資料重算。
+ */
+export interface BondMoraleInput {
+  kind: string | null;
+  roster: string[];
+  bonus: number;
+}
+
+/** 依戰場類型與名單算加成（客戶端開戰前與伺服器重算共用同一個函式） */
+export function computeBondMorale(kind: string | null | undefined, roster: Iterable<string>, pairValue: (a: string, b: string) => number): number {
+  if (!isBondMoraleBattle(kind)) return 0;
+  return bestBondPairOf(roster, pairValue).bonus;
+}
+
+/** 開戰前一次算好，整場固定；回傳要寫進戰鬥輸入的紀錄 */
+export function buildBondMoraleInput(kind: string | null | undefined, roster: readonly string[], pairValue: (a: string, b: string) => number): BondMoraleInput {
+  return { kind: typeof kind === 'string' ? kind : null, roster: [...roster], bonus: computeBondMorale(kind, roster, pairValue) };
+}
+
+/** 伺服器重算：只看 kind 與 roster，回傳權威加成；客戶端送來的 bonus 只用來判斷是否作假（claimedMatches） */
+export function verifyBondMoraleInput(input: Readonly<BondMoraleInput>, pairValue: (a: string, b: string) => number): { bonus: number; claimedMatches: boolean } {
+  const roster = Array.isArray(input?.roster) ? input.roster.filter((id) => typeof id === 'string') : [];
+  const bonus = computeBondMorale(input?.kind, roster.slice(0, 3), pairValue);
+  return { bonus, claimedMatches: input?.bonus === bonus };
 }

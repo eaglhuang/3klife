@@ -33,6 +33,8 @@ export interface BattleInputLog {
     configVer: string;
     ruleVer: number;
     steps: BattleInputStep[];
+    /** 感情加成紀錄（kind／roster／bonus）：伺服器只信 kind 與 roster，自行重算 bonus；沒有就是無加成 */
+    bondMorale?: { kind: string | null; roster: string[]; bonus: number };
 }
 
 export type BattleInputLogCheck = { ok: true } | { ok: false; reason: string };
@@ -51,6 +53,11 @@ export function validateBattleInputLog(log: Readonly<BattleInputLog>): BattleInp
         if (!(BATTLE_INPUT_ACTIONS as readonly string[]).includes(s.action)) return { ok: false, reason: 'action' };
         if (s.lane !== undefined && !Number.isInteger(s.lane)) return { ok: false, reason: 'lane' };
         last = s.tick;
+    }
+    const bm = log.bondMorale;
+    if (bm !== undefined) {
+        if (!bm || typeof bm !== 'object' || !Array.isArray(bm.roster) || bm.roster.length > 3 || bm.roster.some((id) => typeof id !== 'string')
+            || !(bm.kind === null || typeof bm.kind === 'string') || !Number.isInteger(bm.bonus)) return { ok: false, reason: 'bondMorale' };
     }
     return { ok: true };
 }

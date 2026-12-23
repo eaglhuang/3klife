@@ -50,7 +50,7 @@ import { desertVitalityDrain } from '../../core/systems/DesertVitality';
 import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
 import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
 import { applyMoraleFloor } from '../shared/Morale';
-import { bestBondPairOf, isBondMoraleBattle } from '../../core/systems/BondMoraleBonus';
+import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
 import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type SummonSpec } from '../shared/SummonRule';
 import { detectRelationEvents, RelationEventLedger, type RelationEventHit } from '../../core/systems/RelationEvents';
 import { BattleCombatResolver } from '../runtime/BattleCombatResolver';
@@ -229,8 +229,11 @@ export class BattleController {
   public sortieLineupIds: ReadonlyArray<string> = [];
   /** 感情加成（甲案）：兩位武將的配對好感查詢；場景注入 FriendshipService，預設全 0（缺資料＝無加成） */
   public bondPairValue: (a: string, b: string) => number = () => 0;
-  /** 感情加成開關；排行、競技戰關閉（由場景依 battleKind 設定） */
-  public bondMoraleEnabled = true;
+  /**
+   * 感情加成：開戰前由場景呼叫 configureBondMorale 算一次、整場固定（主將＋副將＋軍師，不含手牌虎符來源武將）。
+   * 戰場類型不是一般單機關卡（正面表列）或沒標時為 0。紀錄同時是寫進戰鬥輸入、供重演與伺服器重算的內容。
+   */
+  private bondMoraleInput: BondMoraleInput = { kind: null, roster: [], bonus: 0 };
   /** 本場出陣過的虎符 id（PROG-2-0573：戰後依此結算戰鬥經驗） */
   private readonly _deployedTallyIds = new Set<string>();
   /** 敵將天生虎符（兵種（虎符）系統規則 7）：本場只帶一張，綁在該兵種第一次出兵的部隊上 */
@@ -526,7 +529,7 @@ export class BattleController {
     }
   }
 
-  /** 出戰名單 = 場景注入名單 ∪ 我方主將 ∪ 場上我方部隊（排除 excludeUnitId）的來源武將 */
+  /** 義兄弟同陣用的出戰名單 = 場景注入名單 ∪ 我方主將 ∪ 場上我方部隊（排除 excludeUnitId）的來源武將 */
   private deployLineupIds(excludeUnitId: string): Set<string> {
     const lineup = new Set<string>(this.sortieLineupIds);
     const commander = this.state.getGeneral(Faction.Player);
@@ -539,10 +542,20 @@ export class BattleController {
     return lineup;
   }
 
-  /** 感情加成（甲案）：出戰名單內好感最高的一對 ≥40 → +1、≥80 → +2；關閉時為 0 */
-  public bondMoraleBonus(excludeUnitId = ''): number {
-    if (!this.bondMoraleEnabled) return 0;
-    return bestBondPairOf(this.deployLineupIds(excludeUnitId), this.bondPairValue).bonus;
+  /** 開戰前算一次感情加成並固定（名單＝主將＋副將＋軍師）；回傳要寫進戰鬥輸入的紀錄 */
+  public configureBondMorale(kind: string | null | undefined, roster: readonly string[]): BondMoraleInput {
+    this.bondMoraleInput = buildBondMoraleInput(kind, roster, this.bondPairValue);
+    return this.getBondMoraleInput();
+  }
+
+  /** 本場感情加成紀錄（kind／roster／bonus），寫進戰鬥輸入；伺服器只信 roster 與 kind，bonus 重算 */
+  public getBondMoraleInput(): BondMoraleInput {
+    return { ...this.bondMoraleInput, roster: [...this.bondMoraleInput.roster] };
+  }
+
+  /** 感情加成（甲案）：開戰前算好的固定值 +0／+1／+2 */
+  public bondMoraleBonus(): number {
+    return this.bondMoraleInput.bonus;
   }
 
   /**
@@ -550,7 +563,7 @@ export class BattleController {
    * 感情加成對所有我方部隊生效；義兄弟維持原本只在帶虎符時判定。
    */
   private applyDeployMorale(unit: TroopUnit, tallied: boolean): void {
-    const bond = this.bondMoraleBonus(unit.id);
+    const bond = this.bondMoraleBonus();
     if (bond > 0) applyMoraleFloor(unit, bond);
     if (tallied) this.applySwornDeployMorale(unit);
   }
