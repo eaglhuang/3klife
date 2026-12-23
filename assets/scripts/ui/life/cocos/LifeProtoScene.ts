@@ -75,6 +75,10 @@ import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
+import { LifeStoryHost } from './LifeStoryHost';
+import type { StoryHostActor } from './LifeStoryHost';
+import { personalityFrom } from '../LifeStoryFlow';
+import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { showLifeHeadBubble } from './LifeHeadBubble';
@@ -547,6 +551,8 @@ export class LifeProtoScene extends Component {
     private talk: LifeStreetStory | null = null;
     /** 人際選單／結親／需求條控制器（PROG-2-12680） */
     private social: LifeStreetSocialHost | null = null;
+    /** 武將自己過日子（事件簿只在記憶體） */
+    private story: LifeStoryHost | null = null;
     private marriagePage: LifeMarriagePage | null = null;
     private streetChat: UxPage | null = null;
     private weddingGuest: UxPage | null = null;
@@ -723,6 +729,7 @@ export class LifeProtoScene extends Component {
         if (this.opts.visit) this.panel.hidePrototypeChrome();
         this.buildStreetExtras();
         this.buildSocialHost();
+        this.buildStoryHost();
         this.buildWorksButton();
         this.buildCityMapButton();
         this.onSwitched(initialSwitch);
@@ -1172,6 +1179,81 @@ export class LifeProtoScene extends Component {
         add.forEach((id) => this.streetFillSet.add(id));
     }
 
+    // ───────────────────────────── 武將自己過日子 ─────────────────────────────
+
+    private rosterPersonalityOf(lifeId: string): string | undefined {
+        try { return services().session.roster.find((g) => g.id === this.realIdOfActor(lifeId))?.personality?.type; } catch { return undefined; }
+    }
+
+    private buildStoryHost(): void {
+        this.story?.dispose();
+        const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
+        this.story = new LifeStoryHost({
+            tr: (key, fallback) => this.tr(key, fallback),
+            actors: () => this.actors.map((a): StoryHostActor => ({
+                lifeId: a.id,
+                realId: this.realIdOfActor(a.id),
+                sceneId: a.sceneId,
+                root: a.view.root,
+                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id),
+                arrived: a.arrived,
+                rawPersonality: this.rosterPersonalityOf(a.id),
+                mood: this.states.find((s) => s.generalId === a.id)?.mood ?? 0,
+                needs: this.social?.needsOf(a.id) ?? { hunger: 100, sleep: 100, fun: 100, social: 100 },
+            })),
+            openScenes: () => this.cfg.venues.filter((id: string) => !this.venueClosedNow(id)),
+            // 能跳過時段的條件（沒有疊層、劇情、小遊戲、練習、彈窗、抓人、奇遇、首訪、確認頁）＋人在大街或店內
+            watching: () => this.built && !!this.practiceSceneId && this.slotSkipAllowed(),
+            interrupted: (ids) => !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest
+                || this.node.getChildByName('FigureStory')?.active === true
+                || (!!this.grabbedActor && ids.indexOf(this.grabbedActor.id) >= 0) || this.grab.phase !== 'idle',
+            season: () => this.absSeason(),
+            slotSeq: () => this.slotSeq,
+            affinityOf: (a, b) => services().session.pairAffinity(a, b),
+            applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
+            addMood: (lifeId, delta) => {
+                const st = this.states.find((s) => s.generalId === lifeId);
+                if (st) st.mood = clampMood((st.mood ?? 0) + delta);
+            },
+            walkTo: (lifeId, sceneId) => this.storyWalkTo(find(lifeId), sceneId),
+            bodyH: (lifeId) => { const a = find(lifeId); return a ? this.bodyH(a) : 0; },
+            headH: () => this.layout.headH,
+        });
+    }
+
+    /** 劇情走位：沿用 applySnapshot 的走法（走過去、不瞬移）；沒有這個場景的格子回 false */
+    private storyWalkTo(a: Actor | undefined, sceneId: string): boolean {
+        const cell = a ? cellOf(this.layout, sceneId) : null;
+        if (!a || !cell) return false;
+        if (a.sceneId === cell.sceneId) return true;
+        a.sceneId = cell.sceneId;
+        a.cellIndex = cell.index;
+        const spots = this.streetSpots(this.actors.map((x) => ({ id: x.id, sceneId: x.sceneId, shown: !!x.figure })));
+        const p = spots[a.id] ?? standPoint(cell.yard, this.layout.headH, 0, 1, a.id);
+        a.yard = spots[a.id]?.yard ?? null;
+        setWalkTarget(a.walker, p.x, p.y);
+        a.arrived = false;
+        this.setActivity(a, null);
+        if (this.isShopInterior()) { this.refreshVenueFigures(); this.refreshAvatarColumn(); }
+        return true;
+    }
+
+    /** 點小人：另外顯示一句「為什麼」（最近一件事或正在做的事的原因）；沒有就不顯示 */
+    private showStoryWhy(a: Actor): void {
+        const text = this.story?.whyLineFor(a.id, this.realIdOfActor(a.id));
+        if (text) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${text}`, duration: 3 });
+    }
+
+    /** 唯讀：目前演出階段與最近 10 件事（驗收用） */
+    public debugStory(): { phase: string; recent: Array<{ id: string; kind: string; weight: string; actorId: string; targetId: string | null; outcome: string; sceneId: string; reason: string; causeId: string | null; atSec: number }> } {
+        return this.story?.debugView() ?? { phase: 'off', recent: [] };
+    }
+
+    /** 只給開發測試：立即排一件小事或大事；沒有合適的事回 false */
+    public debugStoryFire(weight: LifeHappeningWeight): boolean {
+        return this.story?.fireNow(weight) ?? false;
+    }
+
     /** 換時段：需求衰減、低需求者改去對應店、到店回升（snapshot 已算好、尚未套用時呼叫） */
     private planSocialSlot(): void {
         const snap = this.snapshot;
@@ -1433,6 +1515,7 @@ export class LifeProtoScene extends Component {
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
             // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
             if (!this.talk) this.social?.showNeeds(hit.id);
+            this.showStoryWhy(hit);
             return;
         }
         const name = this.nameOf(hit.id);
@@ -1676,6 +1759,8 @@ export class LifeProtoScene extends Component {
     private nextChatLine(a: Actor): string {
         const n = this.chatTaps.get(a.id) ?? 0;
         this.chatTaps.set(a.id, n + 1);
+        const recalled = this.story?.recallLineFor(this.realIdOfActor(a.id)); // 提起最近和誰發生的事
+        if (recalled) return recalled;
         return this.t(actorChatKey(a.id, n));
     }
 
@@ -2320,6 +2405,7 @@ export class LifeProtoScene extends Component {
 
     private recompute(manual: boolean, seasonChanged = false): void {
         venueCommands.clear(); // 換時段：玩家指令到期
+        this.story?.onSlotChanged(); // 還在演的事取消
         this.snapshot = buildSnapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });
@@ -2590,7 +2676,7 @@ export class LifeProtoScene extends Component {
             try { skillLevels = services().session.lifeSkills.levels(this.realIdOfActor(present.id)); } catch { skillLevels = {}; }
             const gender: LineGender = this.candidateOf(present.id)?.gender === 'f' ? 'female' : 'male';
             const pick = pickSceneLine(DEFAULT_SKILL_SCENE_LINES, DEFAULT_GENERIC_SCENE_LINES,
-                { sceneId, personality: 'Loyal', skillLevels, gender }, Math.random);
+                { sceneId, personality: personalityFrom(this.rosterPersonalityOf(present.id)), skillLevels, gender }, Math.random);
             key = pick?.key ?? null;
         }
         if (key === null) { this.hideSceneLine(); this.sceneLineLeft = 0; return; }
@@ -3548,6 +3634,7 @@ export class LifeProtoScene extends Component {
         this.tickGrab(dt);
         this.tickFirstGuide(dt);
         this.stepActors(dt);
+        this.story?.tickStory(dt);
         this.civilians?.tick(dt);
         this.passerbyTalk?.tick(dt);
         this.anim.update(dt);
@@ -3771,6 +3858,8 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('story.dispose', () => this.story?.dispose());
+        this.story = null;
         step('social.dispose', () => this.social?.dispose());
         this.social = null;
         step('slotSkip.destroy', () => { if (this.node.isValid) this.slotSkip?.destroy(); });

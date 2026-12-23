@@ -1,0 +1,240 @@
+/**
+ * LifeStoryFlow — 武將自己過日子：演出流程與可單測的純邏輯（不 import cc、不放中文字串）。
+ *
+ * - 組 StoryActor、判斷能不能演、觀看計時。
+ * - StoryPerformance：一件事的演出步驟（圖示 → 走過去 → 台詞 → 對象回話 → 結算）。
+ *   取消（cancel）後不會再出任何結算動作，也不會留下 commit。
+ * - commitStory：結算只做一次：emit 事件、套好感（有動作代號才套）、套心情。
+ * 畫面（節點、圖示、泡泡）在 cocos/LifeStoryHost.ts；中文後備在 cocos/LifeStoryLinesZh.ts。
+ */
+import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../core/life/LifeHappening';
+import type { LifeWhyIcon } from '../../core/life/LifeWhy';
+import type { StoryActor, StoryContext, StoryPlan } from '../../core/life/LifeStoryPlanner';
+import type { CityEmote } from './LifeCityQHeadModel';
+
+export type StoryPersonality = StoryActor['personality'];
+
+const PERSONALITIES: readonly StoryPersonality[] = ['Loyal', 'Brave', 'Wise', 'Playful'];
+
+/** 讀武將真實個性；讀不到或不認得就用 Loyal（維持原本寫死的行為） */
+export function personalityFrom(raw: unknown): StoryPersonality {
+    return typeof raw === 'string' && (PERSONALITIES as readonly string[]).indexOf(raw) >= 0 ? raw as StoryPersonality : 'Loyal';
+}
+
+// ─── 能不能演 ───────────────────────────────────────────────────────────────
+
+/** 疊層與忙碌條件（由場景從 slotSkipAllowed 的結果與場景狀態帶入） */
+export interface StoryWatchFlags {
+    /** 玩家正看著大街或店內（已進場景、有場景 id） */
+    inScene: boolean;
+    /** 沒有疊層、劇情、小遊戲、練習、彈窗、抓人、奇遇、首訪、跳過確認（＝slotSkipAllowed） */
+    clear: boolean;
+}
+
+export function isStoryWatching(f: StoryWatchFlags): boolean {
+    return f.inScene && f.clear;
+}
+
+/** 觀看累計秒數：只有看著時才累計，單次最多 1 秒（與排程器一致） */
+export class StoryClock {
+    private sec = 0;
+    public advance(dt: number, watching: boolean): void {
+        if (!watching) return;
+        if (typeof dt === 'number' && dt > 0) this.sec += Math.min(dt, 1);
+    }
+    public get atSec(): number { return this.sec; }
+    public reset(): void { this.sec = 0; }
+}
+
+// ─── 組 StoryActor／StoryContext ────────────────────────────────────────────
+
+export interface StoryActorSource {
+    /** 武將正式 id */
+    realId: string;
+    rawPersonality?: unknown;
+    mood: number;
+    needs: { hunger: number; sleep: number; fun: number; social: number };
+    sceneId: string;
+    /** 看不到（沒全身圖、列在頭像欄）、沒走到位、被抓、帶路中、演出中：都算忙 */
+    busy: boolean;
+}
+
+export function buildStoryActors(list: readonly StoryActorSource[]): StoryActor[] {
+    const out: StoryActor[] = [];
+    for (let i = 0; i < list.length; i++) {
+        const s = list[i];
+        out.push({
+            id: s.realId,
+            personality: personalityFrom(s.rawPersonality),
+            mood: Math.max(-50, Math.min(50, Number.isFinite(s.mood) ? s.mood : 0)),
+            needs: { ...s.needs },
+            sceneId: s.sceneId,
+            busy: s.busy,
+        });
+    }
+    return out;
+}
+
+export interface StoryContextInput {
+    actors: readonly StoryActor[];
+    affinityOf(a: string, b: string): number;
+    openScenes: readonly string[];
+    season: number;
+    slotSeq: number;
+    atSec: number;
+    pairBlocked(a: string, b: string, atSec: number): boolean;
+    actorBlocked(id: string, atSec: number): boolean;
+}
+
+export function buildStoryContext(i: StoryContextInput): StoryContext {
+    return {
+        actors: i.actors,
+        affinityOf: i.affinityOf,
+        openScenes: i.openScenes,
+        season: i.season,
+        slotSeq: i.slotSeq,
+        atSec: i.atSec,
+        pairBlocked: (a, b) => i.pairBlocked(a, b, i.atSec),
+        actorBlocked: (id) => i.actorBlocked(id, i.atSec),
+    };
+}
+
+// ─── 圖示對照（沿用城市地圖的表情畫法） ─────────────────────────────────────
+
+const EMOTE_OF: Readonly<Record<LifeWhyIcon, CityEmote>> = {
+    food: 'hungry', sleep: 'sleep', fun: 'music', fame: 'starry', drink: 'dizzy', anger: 'anger',
+    heart: 'heart', sword: 'exclaim', gift: 'starry', sorry: 'sweat', coin: 'coin', chat: 'question',
+};
+
+export function emoteOfWhyIcon(icon: LifeWhyIcon): CityEmote {
+    return EMOTE_OF[icon];
+}
+
+// ─── 一件事的演出步驟 ───────────────────────────────────────────────────────
+
+export type StoryPhase = 'icon' | 'walk' | 'say' | 'reply' | 'tail' | 'done' | 'cancelled';
+/** start＝顯示圖示；walk＝開始走；say／reply＝演員／對象台詞；commit＝結算；end＝收掉圖示與泡泡 */
+export type StoryCue = 'start' | 'walk' | 'say' | 'reply' | 'commit' | 'end';
+
+export interface StoryTiming {
+    iconSec: number;
+    walkMaxSec: number;
+    sayHoldSec: number;
+    replyHoldSec: number;
+    tailSec: number;
+}
+
+export const STORY_TIMING: Readonly<StoryTiming> = Object.freeze({
+    iconSec: 1.5, walkMaxSec: 12, sayHoldSec: 2.8, replyHoldSec: 2.8, tailSec: 0.4,
+});
+
+export class StoryPerformance {
+    public phase: StoryPhase = 'icon';
+    private left: number;
+    private started = false;
+    private commits = 0;
+
+    public constructor(
+        public readonly weight: LifeHappeningWeight,
+        public readonly plan: StoryPlan,
+        public readonly slotSeq: number,
+        private readonly timing: Readonly<StoryTiming> = STORY_TIMING,
+    ) {
+        this.left = timing.iconSec;
+    }
+
+    public get needsWalk(): boolean {
+        return this.plan.moveTo !== null || this.plan.targetMoveTo !== null;
+    }
+
+    public get live(): boolean {
+        return this.phase !== 'done' && this.phase !== 'cancelled';
+    }
+
+    public get commitCount(): number { return this.commits; }
+
+    /** 這個人是否在這件事裡 */
+    public involves(realId: string): boolean {
+        return this.plan.input.actorId === realId || this.plan.input.targetId === realId;
+    }
+
+    /** 取消：之後不會再有 commit。回傳是否真的取消了一件還在演的事 */
+    public cancel(): boolean {
+        if (!this.live) return false;
+        this.phase = 'cancelled';
+        return true;
+    }
+
+    /** 每幀呼叫（只在看著時）；arrived＝需要走的人都到了。回傳這一幀要做的動作 */
+    public tick(dt: number, arrived: boolean): StoryCue[] {
+        const cues: StoryCue[] = [];
+        if (!this.live) return cues;
+        if (!this.started) { this.started = true; cues.push('start'); }
+        const step = typeof dt === 'number' && dt > 0 ? dt : 0;
+        this.left -= step;
+        if (this.phase === 'icon' && this.left <= 0) {
+            if (this.needsWalk) { this.phase = 'walk'; this.left = this.timing.walkMaxSec; cues.push('walk'); }
+            else this.enterSay(cues);
+        } else if (this.phase === 'walk' && (arrived || this.left <= 0)) {
+            this.enterSay(cues);
+        } else if (this.phase === 'say' && this.left <= 0) {
+            if (this.plan.lineKeys.target !== null) { this.phase = 'reply'; this.left = this.timing.replyHoldSec; cues.push('reply'); }
+            else this.enterCommit(cues);
+        } else if (this.phase === 'reply' && this.left <= 0) {
+            this.enterCommit(cues);
+        } else if (this.phase === 'tail' && this.left <= 0) {
+            this.phase = 'done';
+            cues.push('end');
+        }
+        return cues;
+    }
+
+    private enterSay(cues: StoryCue[]): void {
+        this.phase = 'say';
+        this.left = this.timing.sayHoldSec;
+        cues.push('say');
+    }
+
+    private enterCommit(cues: StoryCue[]): void {
+        if (this.commits === 0) { this.commits = 1; cues.push('commit'); }
+        this.phase = 'tail';
+        this.left = this.timing.tailSec;
+    }
+}
+
+// ─── 結算 ───────────────────────────────────────────────────────────────────
+
+export interface StoryCommitDeps {
+    emit(input: LifeHappeningInput): LifeHappening;
+    /** 套好感：只在 affinityActionId 不為 null 時呼叫；用正式武將 id */
+    applyFriendship(actionId: string, actorId: string, targetId: string): void;
+    addMood(realId: string, delta: number): void;
+}
+
+export interface StoryCommitResult {
+    event: LifeHappening | null;
+    friendshipApplied: boolean;
+}
+
+/** 照順序：emit 事件 → 套好感 → 套心情。每步各自隔開，一步出錯不擋後面 */
+export function commitStory(plan: StoryPlan, deps: StoryCommitDeps): StoryCommitResult {
+    let event: LifeHappening | null = null;
+    try { event = deps.emit(plan.input); } catch { event = null; }
+    let friendshipApplied = false;
+    const targetId = plan.input.targetId;
+    if (plan.affinityActionId !== null && targetId !== null) {
+        try { deps.applyFriendship(plan.affinityActionId, plan.input.actorId, targetId); friendshipApplied = true; } catch { friendshipApplied = false; }
+    }
+    try {
+        if (plan.moodDelta.actor !== 0) deps.addMood(plan.input.actorId, plan.moodDelta.actor);
+        if (targetId !== null && plan.moodDelta.target !== 0) deps.addMood(targetId, plan.moodDelta.target);
+    } catch { /* 心情寫入失敗不影響事件 */ }
+    return { event, friendshipApplied };
+}
+
+// ─── 點小人顯示「為什麼」 ───────────────────────────────────────────────────
+
+/** 2 句輪替的尾碼（用事件 id 數字或計數） */
+export function whyVariant(seed: number): 0 | 1 {
+    return Math.abs(Math.floor(Number.isFinite(seed) ? seed : 0)) % 2 === 0 ? 0 : 1;
+}
