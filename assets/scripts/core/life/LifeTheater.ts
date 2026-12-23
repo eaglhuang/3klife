@@ -1,0 +1,236 @@
+/**
+ * LifeTheater — 生活圈「小劇場 30 則」的資料載入與挑選（純 TS，不 import cc、不碰存檔、不動錢）。
+ *
+ * 1. normalizeLifeTheaterData：讀 life-theater-30.json，壞掉的一則略過，不丟例外。
+ * 2. pickTheater：找出「同場景、主公在場、人數與關係相符」的一組武將，且這組的每一對
+ *    今天都還沒演過（同一天同一對最多 1 則）。回傳 null 表示這次不演。
+ * 3. markTheaterPlayed：把這一組的 pairKey 記進「今天演過」清單（呼叫端自己放記憶體，不寫存檔）。
+ *
+ * 好感：三結局只給 tier（小／中／大 升降），對應既有生活圈自動連續劇動作（每對每季上限 2 次，不改上限）。
+ * 台詞與說明文字不在這裡，只給 key；接上畫面播放見 LifeStoryHost／LifeStoryFlow。
+ */
+import { lifePairKey } from './LifeStorySave';
+
+export type TheaterRelation = 'peer' | 'friend' | 'rival' | 'mentor' | 'family' | 'oath';
+export type TheaterTier = '大升' | '中升' | '小升' | '大降' | '中降' | '小降';
+export type TheaterEndingId = 'persuade' | 'watch' | 'fan';
+
+export interface TheaterEnding {
+    readonly id: TheaterEndingId;
+    readonly textKey: string;
+    readonly affinityTier: TheaterTier;
+    readonly bestAnswer: boolean;
+    /** 主公付錢只當劇情演出，不扣款 */
+    readonly storyOnlyPayment: boolean;
+}
+
+export interface TheaterEntry {
+    readonly id: string;
+    readonly titleKey: string;
+    readonly allusionKey: string;
+    readonly sceneId: string;
+    readonly triggerKey: string;
+    readonly lordPresent: boolean;
+    readonly relation: TheaterRelation;
+    readonly headcount: { readonly min: number; readonly max: number };
+    /** 仇人類：殺親之仇不可化解，所以這類只配非殺親的一對 */
+    readonly nonKillKin: boolean;
+    readonly beatKeys: readonly string[];
+    readonly endings: readonly TheaterEnding[];
+}
+
+/** 好感 tier → 既有生活圈自動連續劇動作（delta、每季上限見 friendship-action-weights.json） */
+export const THEATER_AFFINITY_ACTION: Readonly<Record<TheaterTier, string | null>> = {
+    大升: 'life_auto_reconcile',
+    中升: 'life_auto_eat_together',
+    小升: 'life_auto_greet',
+    大降: null,
+    中降: 'life_auto_quarrel',
+    小降: 'life_auto_bicker',
+};
+
+export function affinityActionForTier(tier: TheaterTier): string | null {
+    return THEATER_AFFINITY_ACTION[tier];
+}
+
+const RELATIONS: readonly TheaterRelation[] = ['peer', 'friend', 'rival', 'mentor', 'family', 'oath'];
+const TIERS: readonly TheaterTier[] = ['大升', '中升', '小升', '大降', '中降', '小降'];
+const ENDING_IDS: readonly TheaterEndingId[] = ['persuade', 'watch', 'fan'];
+
+type Obj = Record<string, unknown>;
+
+function asObj(v: unknown): Obj | null {
+    return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : null;
+}
+
+function asStr(v: unknown): string | null {
+    return typeof v === 'string' && v.length > 0 ? v : null;
+}
+
+function oneOf<T extends string>(v: unknown, list: readonly T[]): T | null {
+    return typeof v === 'string' && list.indexOf(v as T) >= 0 ? (v as T) : null;
+}
+
+function readEnding(raw: unknown): TheaterEnding | null {
+    const o = asObj(raw);
+    if (!o) return null;
+    const id = oneOf(o.id, ENDING_IDS);
+    const textKey = asStr(o.textKey);
+    const tier = oneOf(o.affinityTier, TIERS);
+    if (id === null || textKey === null || tier === null) return null;
+    return {
+        id,
+        textKey,
+        affinityTier: tier,
+        bestAnswer: o.bestAnswer === true,
+        storyOnlyPayment: o.storyOnlyPayment === true,
+    };
+}
+
+function readTheater(raw: unknown): TheaterEntry | null {
+    const o = asObj(raw);
+    if (!o) return null;
+    const id = asStr(o.id);
+    const titleKey = asStr(o.titleKey);
+    const allusionKey = asStr(o.allusionKey);
+    const sceneId = asStr(o.sceneId);
+    const triggerKey = asStr(o.triggerKey);
+    const relation = oneOf(o.relation, RELATIONS);
+    const hc = asObj(o.headcount);
+    if (!id || !titleKey || !allusionKey || !sceneId || !triggerKey || relation === null || !hc) return null;
+    const min = hc.min;
+    const max = hc.max;
+    if (typeof min !== 'number' || typeof max !== 'number' || min < 2 || max < min || max > 3) return null;
+    if (!Array.isArray(o.beatKeys) || o.beatKeys.length !== 3) return null;
+    const beatKeys: string[] = [];
+    for (let i = 0; i < 3; i++) {
+        const k = asStr(o.beatKeys[i]);
+        if (k === null) return null;
+        beatKeys.push(k);
+    }
+    if (!Array.isArray(o.endings) || o.endings.length !== 3) return null;
+    const endings: TheaterEnding[] = [];
+    for (let i = 0; i < 3; i++) {
+        const e = readEnding(o.endings[i]);
+        if (e === null) return null;
+        endings.push(e);
+    }
+    return {
+        id,
+        titleKey,
+        allusionKey,
+        sceneId,
+        triggerKey,
+        lordPresent: o.lordPresent !== false,
+        relation,
+        headcount: { min, max },
+        nonKillKin: o.nonKillKin === true,
+        beatKeys,
+        endings,
+    };
+}
+
+/** 讀 life-theater-30.json 解析後的物件；壞的一則略過，id 重複的只留第一則。 */
+export function normalizeLifeTheaterData(raw: unknown): TheaterEntry[] {
+    const o = asObj(raw);
+    const list = o && Array.isArray(o.theaters) ? o.theaters : [];
+    const out: TheaterEntry[] = [];
+    const seen: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+        const t = readTheater(list[i]);
+        if (t === null || seen.indexOf(t.id) >= 0) continue;
+        seen.push(t.id);
+        out.push(t);
+    }
+    return out;
+}
+
+export interface TheaterPickInput {
+    readonly sceneId: string;
+    /** 目前在場、可演戲的武將 id（不含主公） */
+    readonly presentIds: readonly string[];
+    readonly lordPresent: boolean;
+    /** 兩人關係；沒有就回 null */
+    relationOf(a: string, b: string): TheaterRelation | null;
+    /** 是否為殺親之仇 */
+    killKinOf(a: string, b: string): boolean;
+    /** 今天已演過的 pairKey（lifePairKey 格式） */
+    readonly playedPairKeysToday: readonly string[];
+    /** 可注入亂數；預設取第一個候選（可重現） */
+    readonly rng?: () => number;
+}
+
+export interface TheaterPlay {
+    readonly theater: TheaterEntry;
+    readonly ids: readonly string[];
+    readonly pairKeys: readonly string[];
+}
+
+function combinations(items: readonly string[], size: number): string[][] {
+    const out: string[][] = [];
+    const cur: string[] = [];
+    const walk = (start: number): void => {
+        if (cur.length === size) {
+            out.push(cur.slice());
+            return;
+        }
+        for (let i = start; i < items.length; i++) {
+            cur.push(items[i]);
+            walk(i + 1);
+            cur.pop();
+        }
+    };
+    walk(0);
+    return out;
+}
+
+function groupFits(theater: TheaterEntry, ids: readonly string[], input: TheaterPickInput, played: readonly string[]): string[] | null {
+    const pairKeys: string[] = [];
+    for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+            const a = ids[i];
+            const b = ids[j];
+            if (input.relationOf(a, b) !== theater.relation) return null;
+            if (theater.nonKillKin && input.killKinOf(a, b)) return null;
+            const key = lifePairKey(a, b);
+            if (played.indexOf(key) >= 0) return null;
+            pairKeys.push(key);
+        }
+    }
+    return pairKeys;
+}
+
+/** 挑一則今天能演的小劇場；沒有合適的回 null。 */
+export function pickTheater(theaters: readonly TheaterEntry[], input: TheaterPickInput): TheaterPlay | null {
+    const candidates: TheaterPlay[] = [];
+    if (!input.lordPresent) return null;
+    const present: string[] = [];
+    for (let i = 0; i < input.presentIds.length; i++) {
+        const id = input.presentIds[i];
+        if (present.indexOf(id) < 0) present.push(id);
+    }
+    for (let t = 0; t < theaters.length; t++) {
+        const theater = theaters[t];
+        if (theater.sceneId !== input.sceneId || !theater.lordPresent) continue;
+        for (let n = theater.headcount.min; n <= theater.headcount.max; n++) {
+            const groups = combinations(present, n);
+            for (let g = 0; g < groups.length; g++) {
+                const pairKeys = groupFits(theater, groups[g], input, input.playedPairKeysToday);
+                if (pairKeys !== null) candidates.push({ theater, ids: groups[g], pairKeys });
+            }
+        }
+    }
+    if (candidates.length === 0) return null;
+    const r = input.rng ? input.rng() : 0;
+    const idx = Math.min(candidates.length - 1, Math.max(0, Math.floor(r * candidates.length)));
+    return candidates[idx];
+}
+
+/** 回傳新的「今天演過」清單（不改原陣列）。 */
+export function markTheaterPlayed(playedPairKeysToday: readonly string[], play: TheaterPlay): string[] {
+    const out = playedPairKeysToday.slice();
+    for (let i = 0; i < play.pairKeys.length; i++) {
+        if (out.indexOf(play.pairKeys[i]) < 0) out.push(play.pairKeys[i]);
+    }
+    return out;
+}
