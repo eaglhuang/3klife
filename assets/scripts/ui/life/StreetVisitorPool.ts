@@ -60,11 +60,17 @@ export function streetFillIds(
     const shopGoers: { id: string; hasFigure: boolean }[] = [];
     ids.forEach((id) => {
         const c = choiceOf(id);
-        if (c === undefined || c === street) onStreet.push(id);
+        // 沒全身圖的人站不出來，不能算在「街上幾位」裡
+        if (c === undefined || c === street) { if (hasFigure(id)) onStreet.push(id); }
         else shopGoers.push({ id, hasFigure: hasFigure(id) });
     });
     // max 這裡當目標人數：街上不足才補到目標，不超過
     return fillStreetIds(onStreet, shopGoers, max, max);
+}
+
+/** 劇情要把人帶離大街時：走掉後街上仍有目標人數才放行 */
+export function canLeaveStreet(onStreetCount: number, target: number): boolean {
+    return onStreetCount - 1 >= target;
 }
 
 /**

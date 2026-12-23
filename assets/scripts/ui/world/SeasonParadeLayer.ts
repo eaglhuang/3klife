@@ -1,7 +1,8 @@
 /**
  * SeasonParadeLayer — 季末天下演出畫面（PROG-2-12403）。
  *
- * - 本季事件同時在地圖上動（行軍、結盟、來犯、災害、豐收），說明自動輪播；輪到的那件全亮，其他淡到六成但繼續動。
+ * - 說明自動輪播；地圖上一次只標輪到的那一件（箭頭、字章、城名牌），換下一件前淡出；清單出現時地圖上不留標記。
+ * - 城名牌、字章、說明泡泡、易主通知固定螢幕大小：內容用畫面設計單位畫，節點每幀反向抵銷地圖縮放（淨縮放 1，字不會糊），彼此讓位不重疊。
  * - 上方標題列顯示輪到哪位諸侯（頭像、旗色、「的行動　n／N」）；點一下快轉到下一則。
  * - 演完出「這一季發生的事」清單，高度跟內容走。
  * 只做顯示：不改勢力模擬與勝負，季節結算不等演出。畫面尺寸用「螢幕點」設計，再乘每點的設計單位。
@@ -69,8 +70,29 @@ const TYPE_HEX: Readonly<Record<ParadeItem['type'], string>> = {
     attack: '#b8322a', ally: '#2f6fb8', truce: '#4f8a5b', raid: '#8a3f9a', disaster: '#6a4a3a', good: '#b88a24', trade: '#1f7f7a', envoy: '#3f5fa0', other: '#6f6458',
 };
 
-/** 其他事件淡到六成 */
-const DIM_ALPHA = 153;
+/** 換下一件前的淡出秒數 */
+const FADE_SEC = 0.3;
+/** 同一步有好幾件時，每件至少停這麼久 */
+const SUB_MIN_SEC = 1.2;
+/** 城名牌高（設計單位前的點數）與佔畫面高的上限 */
+const TAG_H = 18;
+const TAG_MAX_RATIO = 0.05;
+/** 易主通知高（設計單位前的點數） */
+const NOTICE_H = 30;
+
+/** 中心點＋寬高 */
+export interface MarkBox { x: number; y: number; w: number; h: number }
+
+/** 把 box 往上（dir=1）或往下（dir=-1）推到不壓住任何已擺好的框；回傳新的 y。 */
+export function clearY(box: MarkBox, placed: readonly MarkBox[], dir: 1 | -1, gap: number): number {
+    let y = box.y;
+    for (let i = 0; i <= placed.length; i++) {
+        const hit = placed.find((o) => Math.abs(o.x - box.x) < (o.w + box.w) / 2 && Math.abs(o.y - y) < (o.h + box.h) / 2);
+        if (!hit) break;
+        y = hit.y + dir * ((hit.h + box.h) / 2 + gap);
+    }
+    return y;
+}
 const PAN_SEC = 0.5;
 const INK = new Color(40, 26, 16, 255);
 const PAPER = new Color(248, 236, 205, 250);
@@ -147,7 +169,9 @@ export class SeasonParadeLayer {
     private _faceLord = '';
     private _actors: Actor[] = [];
     /** 城名標籤：同一座城只有一個（城 id → 節點） */
-    private _tags = new Map<string, Node>();
+    private _tags = new Map<string, { node: Node; x: number; y: number; w: number }>();
+    /** 目前這一步講到第幾件 */
+    private _sub = 0;
     private _parade: Parade | null = null;
     private _opts: SeasonShowStartOptions | null = null;
     private _captures: CaptureTracker | null = null;
@@ -165,8 +189,11 @@ export class SeasonParadeLayer {
     private _flips = new Map<string, { flip: ProvinceFlip; name: string; x: number; y: number }>();
     /** 這一步已經跳出來的通知內容；轉向或縮放重建畫面後照樣補畫 */
     private _shownFlips: { flip: ProvinceFlip; name: string; x: number; y: number }[] = [];
-    private _notices: Node[] = [];
+    /** 易主通知節點；w 已乘畫面設計單位，x／y 是州城的地圖座標，每幀由 _placeCallouts 擺 */
+    private _notices: { node: Node; w: number; x: number; y: number }[] = [];
     private _bubbleBox: { x0: number; x1: number; y0: number; y1: number } | null = null;
+    /** 說明泡泡的錨點與大小（w／h 已乘畫面設計單位），每幀由 _placeCallouts 擺 */
+    private _bubbleAt: { x: number; y: number; w: number; h: number; top: number } | null = null;
 
     constructor(host: SeasonParadeHost) {
         this._host = host;
@@ -279,7 +306,8 @@ export class SeasonParadeLayer {
             return;
         }
         if (this._panTo) {
-            const k = Math.min(1, this._t / PAN_SEC);
+            const since = this._listing ? this._t : this._t - this._sub * this._slotSec();
+            const k = Math.min(1, Math.max(0, since) / PAN_SEC);
             const e = k * k * (3 - 2 * k);
             this._host.centerOn(this._panFrom.x + (this._panTo.x - this._panFrom.x) * e, this._panFrom.y + (this._panTo.y - this._panFrom.y) * e);
             if (k >= 1) this._panTo = null;
@@ -291,7 +319,23 @@ export class SeasonParadeLayer {
         if (this._listing) return;
         this._t += dt;
         if (this._notices.length > 0 && this._t >= PROVINCE_NOTICE_SEC) this._clearNotices();
-        if (this._t >= parade.stepSec) this._next();
+        const n = parade.steps[this._step]?.length ?? 1;
+        const slot = this._slotSec();
+        if (this._t >= slot * n) this._next();
+        else if (Math.floor(this._t / slot) !== this._sub) this._focusSub(Math.floor(this._t / slot));
+    }
+
+    private _slotSec(): number {
+        const parade = this._parade!;
+        const n = parade.steps[this._step]?.length ?? 1;
+        return n > 1 ? Math.max(SUB_MIN_SEC, parade.stepSec / n) : parade.stepSec;
+    }
+
+    /** 名牌與字章的「一點」等於幾個畫面設計單位；名牌高不超過畫面高 5%（字章 22 點，約 6%） */
+    private _markUnit(): number {
+        const u = Math.max(1.6, this._host.unitsPerPt());
+        const H = this._host.frame().H;
+        return H > 0 ? Math.min(u, (H * TAG_MAX_RATIO) / TAG_H) : u;
     }
 
     private _next(): void {
@@ -341,6 +385,7 @@ export class SeasonParadeLayer {
         this._ui = null;
         this._bubble = null;
         this._bubbleBox = null;
+        this._bubbleAt = null;
         this._notices = [];
         this._face = null;
     }
@@ -352,7 +397,7 @@ export class SeasonParadeLayer {
         const f = this._host.frame();
         this._lastSize = this._sizeKey(f);
         this._world = mk(this._host.content, 'season_parade_world', this._host.mapW, this._host.mapH);
-        const s = this._pt();
+        const u = this._markUnit();
         this._actors = [];
         this._tags.clear();
         const tags: [string, { x: number; y: number }][] = [];
@@ -366,9 +411,8 @@ export class SeasonParadeLayer {
             const color = hex(a ? this._lordHex(item.lord, item.tribe) : TYPE_HEX[item.type]);
             const mover = mk(node, 'mover');
             const mg = mover.addComponent(Graphics);
-            panel(mg, -11, -11, 22, 22, hex(TYPE_HEX[item.type]), CREAM, 11, 2);
-            label(mover, tr(`season_show.parade.icon.${item.type}`, ICON_ZH[item.type]), 13, 0, 0, CREAM);
-            mover.setScale(s, s, 1);
+            panel(mg, -11 * u, -11 * u, 22 * u, 22 * u, hex(TYPE_HEX[item.type]), CREAM, 11 * u, 2 * u);
+            label(mover, tr(`season_show.parade.icon.${item.type}`, ICON_ZH[item.type]), Math.round(13 * u), 0, 0, CREAM);
             if (a) tags.push([item.from!, a]);
             tags.push([item.to!, b]);
             this._actors.push({ item, node, gfx, mover, a, b, color });
@@ -381,14 +425,13 @@ export class SeasonParadeLayer {
             const g = tag.addComponent(Graphics);
             const c = this._host.geo()?.cityById(cityId);
             const name = c ? cityName(c) : cityZhFallback(cityId);
-            // 不縮放節點（縮放會把字放大變糊）：字級與尺寸直接乘上 s 換成地圖內容單位
-            const fs = Math.max(6, Math.round(12 * s));
-            const w = textW(name, fs) + 10 * s;
-            const h = 18 * s;
-            panel(g, -w / 2, -h / 2, w, h, PAPER, INK, 4 * s, Math.max(0.5, s));
+            // 用畫面設計單位畫；地圖縮放由 _animate 反向抵銷
+            const fs = Math.max(6, Math.round(12 * u));
+            const w = textW(name, fs) + 10 * u;
+            const h = TAG_H * u;
+            panel(g, -w / 2, -h / 2, w, h, PAPER, INK, 4 * u, u);
             label(tag, name, fs, 0, 0, INK);
-            tag.setPosition(p.x, p.y - 18 * s, 0);
-            this._tags.set(cityId, tag);
+            this._tags.set(cityId, { node: tag, x: p.x, y: p.y, w });
         }
 
         this._ui = mk(this._host.root, 'season_parade_ui');
@@ -398,9 +441,40 @@ export class SeasonParadeLayer {
     /** 行軍沿箭頭前進、結盟來回、沒有起點的事件在城上擴散 */
     private _animate(): void {
         const s = this._pt();
+        const parade = this._parade;
+        const cur = parade && !this._listing && this._step >= 0 ? parade.items[parade.steps[this._step]?.[this._sub]] : undefined;
+        const alpha = cur ? Math.round(255 * Math.max(0, Math.min(1, (this._slotSec() * (this._sub + 1) - this._t) / FADE_SEC))) : 0;
+        /** 名牌／字章節點縮放：抵銷地圖縮放（讀現在的值，不靠重建） */
+        const k = 1 / Math.max(0.01, this._host.mapScale());
+        /** 名牌／字章的一點在地圖內容座標裡的長度 */
+        const m = this._markUnit() * k;
+        const placed: MarkBox[] = [];
+        const shown = cur ? [cur.to, cur.from] : [];
+        this._tags.forEach((tag, id) => {
+            tag.node.active = shown.indexOf(id) >= 0;
+        });
+        for (const id of shown) {
+            const tag = id ? this._tags.get(id) : undefined;
+            if (!tag || placed.some((b) => b.x === tag.x && b.y === tag.y - TAG_H * m)) continue;
+            const box = { x: tag.x, y: tag.y - TAG_H * m, w: tag.w * k, h: TAG_H * m };
+            box.y = clearY(box, placed, -1, 2 * m);
+            placed.push(box);
+            tag.node.setScale(k, k, 1);
+            tag.node.setPosition(box.x, box.y, 0);
+            tag.node.getComponent(UIOpacity)!.opacity = alpha;
+        }
         for (const ac of this._actors) {
+            const on = ac.item === cur;
+            ac.node.active = on;
             const g = ac.gfx;
             g.clear();
+            if (!on) continue;
+            ac.node.getComponent(UIOpacity)!.opacity = alpha;
+            ac.mover.setScale(k, k, 1);
+            const seal = (x: number, y: number): void => {
+                const box = { x, y, w: 24 * m, h: 24 * m };
+                ac.mover.setPosition(x, clearY(box, placed, 1, 2 * m), 0);
+            };
             const phase = (this._clock / 1.6) % 1;
             if (!ac.a) {
                 for (let i = 0; i < 2; i++) {
@@ -410,7 +484,7 @@ export class SeasonParadeLayer {
                     g.circle(ac.b.x, ac.b.y, (8 + 26 * k) * s);
                     g.stroke();
                 }
-                ac.mover.setPosition(ac.b.x, ac.b.y + (20 + 4 * Math.sin(this._clock * 5)) * s, 0);
+                seal(ac.b.x, ac.b.y + (20 + 4 * Math.sin(this._clock * 5)) * m);
                 continue;
             }
             const dx = ac.b.x - ac.a.x;
@@ -442,81 +516,97 @@ export class SeasonParadeLayer {
                 g.fill();
                 g.stroke();
             }
-            const k = twoWay ? 0.5 + 0.25 * Math.sin(this._clock * 3) : 0.1 + 0.75 * phase;
-            ac.mover.setPosition(ac.a.x + dx * k, ac.a.y + dy * k, 0);
+            const along = twoWay ? 0.5 + 0.25 * Math.sin(this._clock * 3) : 0.1 + 0.75 * phase;
+            seal(ac.a.x + dx * along, ac.a.y + dy * along);
+        }
+        this._placeCallouts();
+    }
+
+    /** 說明泡泡與整州易主通知：節點大小在建立時已乘畫面設計單位，這裡每幀反向抵銷地圖縮放（淨縮放 1），並依當下倍率擺位置、互不蓋住 */
+    private _placeCallouts(): void {
+        const mapW = this._host.mapW;
+        const mapH = this._host.mapH;
+        const k = 1 / Math.max(0.01, this._host.mapScale());
+        const m = this._markUnit() * k;
+        const b = this._bubbleAt;
+        if (this._bubble && b) {
+            const half = (b.w / 2) * k;
+            const x = Math.max(-mapW / 2 + half, Math.min(mapW / 2 - half, b.x));
+            const y = Math.min(mapH / 2 - b.h * k, b.top + 28 * m);
+            this._bubble.setScale(k, k, 1);
+            this._bubble.setPosition(x, y, 0);
+            this._bubbleBox = { x0: x - half, x1: x + half, y0: y, y1: y + b.h * k };
+        }
+        const hh = (NOTICE_H / 2) * m;
+        let moved = 0;
+        for (const n of this._notices) {
+            const half = (n.w / 2) * k;
+            const box = this._bubbleBox;
+            const px = Math.max(-mapW / 2 + half, Math.min(mapW / 2 - half, n.x));
+            const hit = !!box && px + half > box.x0 && px - half < box.x1 && n.y + hh > box.y0 && n.y - hh < box.y1;
+            const below = box ? box.y0 - (62 + NOTICE_H / 2) * m : n.y;
+            const py = Math.max(-mapH / 2 + hh, hit ? below - moved++ * (NOTICE_H + 4) * m : n.y);
+            n.node.setScale(k, k, 1);
+            n.node.setPosition(px, py, 0);
         }
     }
 
     private _enterStep(step: number): void {
         const parade = this._parade;
-        const ui = this._ui;
-        if (!parade || !ui || !this._world) return;
+        if (!parade || !this._ui || !this._world) return;
         this._step = step;
         this._t = 0;
         this._listing = false;
-        const active = new Set(parade.steps[step].map((i) => parade.items[i].eventId));
-        for (const ac of this._actors) {
-            const on = active.has(ac.item.eventId);
-            ac.node.getComponent(UIOpacity)!.opacity = on ? 255 : DIM_ALPHA;
-            if (on) ac.node.setSiblingIndex(this._world.children.length - 1);
-        }
-        const lit = new Set<string>();
-        for (const ac of this._actors) {
-            if (!active.has(ac.item.eventId)) continue;
-            if (ac.item.to) lit.add(ac.item.to);
-            if (ac.item.from) lit.add(ac.item.from);
-        }
-        this._tags.forEach((tag, id) => {
-            tag.getComponent(UIOpacity)!.opacity = lit.has(id) ? 255 : DIM_ALPHA;
-            tag.setSiblingIndex(this._world!.children.length - 1);
-        });
         this._clearNotices();
         parade.steps[step].forEach((i) => {
             const c = this._captures?.take(parade.items[i].eventId);
             if (c) this._opts?.onCityCaptured?.(c);
         });
-        const items = parade.steps[step].map((i) => parade.items[i]);
-        const focus = items.map((it) => {
-            const b = it.to ? this._point(it.to) : null;
-            const a = it.from ? this._point(it.from) : null;
-            return b ? { x: a ? (a.x + b.x) / 2 : b.x, y: a ? (a.y + b.y) / 2 : b.y } : null;
-        }).find((p) => !!p) ?? null;
-        const top = Math.max(...items.map((it) => Math.max(
-            (it.to ? this._point(it.to)?.y : undefined) ?? -Infinity, (it.from ? this._point(it.from)?.y : undefined) ?? -Infinity)));
+        this._focusSub(0);
+        this._drawNotices();
+    }
+
+    /** 換到這一步的第 sub 件：地圖只標它，鏡頭、說明泡泡、標題列跟著換 */
+    private _focusSub(sub: number): void {
+        const parade = this._parade;
+        if (!parade) return;
+        this._sub = sub;
+        const item = parade.items[parade.steps[this._step][sub]];
+        const b = item.to ? this._point(item.to) : null;
+        const a = item.from ? this._point(item.from) : null;
+        const focus = b ? { x: a ? (a.x + b.x) / 2 : b.x, y: a ? (a.y + b.y) / 2 : b.y } : null;
+        const top = Math.max(b?.y ?? -Infinity, a?.y ?? -Infinity);
         if (focus) {
             this._panFrom = this._host.panNow();
             this._panTo = focus;
         }
-        this._drawBubble(items, focus, top);
-        this._drawNotices();
-        this._drawHeader(items[0], step, parade.steps.length);
+        this._animate();
+        this._drawBubble([item], focus, top);
+        this._drawHeader(item, this._step, parade.steps.length);
     }
 
     private _drawBubble(items: ParadeItem[], focus: { x: number; y: number } | null, top: number): void {
         destroyAlive([this._bubble]);
         this._bubble = null;
         this._bubbleBox = null;
+        this._bubbleAt = null;
         if (!focus || !this._world) return;
-        const s = this._pt();
+        const u = this._markUnit();
+        const fs = Math.round(16 * u);
         const lines = items.map((i) => i.text);
-        const w = Math.max(...lines.map((l) => textW(l, 16))) + 28;
-        const h = lines.length * 22 + 14;
+        const w = Math.max(...lines.map((l) => textW(l, fs))) + 28 * u;
+        const h = lines.length * 22 * u + 14 * u;
         const node = mk(this._world, 'bubble');
         const g = node.addComponent(Graphics);
-        panel(g, -w / 2, 0, w, h, PAPER, hex(this._lordHex(items[0].lord, items[0].tribe)), 10, 3);
-        lines.forEach((l, i) => label(node, l, 16, 0, h - 18 - i * 22, INK));
-        // 泡泡留在地圖內：靠邊時往內收
-        const half = (w / 2) * s;
-        const x = Math.max(-this._host.mapW / 2 + half, Math.min(this._host.mapW / 2 - half, focus.x));
-        const y = Math.min(this._host.mapH / 2 - h * s, top + 28 * s);
-        node.setPosition(x, y, 0);
-        node.setScale(s, s, 1);
+        panel(g, -w / 2, 0, w, h, PAPER, hex(this._lordHex(items[0].lord, items[0].tribe)), 10 * u, 3 * u);
+        lines.forEach((l, i) => label(node, l, fs, 0, h - 18 * u - i * 22 * u, INK));
         this._bubble = node;
-        this._bubbleBox = { x0: x - half, x1: x + half, y0: y, y1: y + h * s };
+        this._bubbleAt = { x: focus.x, y: focus.y, w, h, top };
+        this._placeCallouts();
     }
 
     private _clearNotices(): void {
-        destroyAlive(this._notices);
+        destroyAlive(this._notices.map((n) => n.node));
         this._notices = [];
         this._shownFlips = [];
         this._flips.clear();
@@ -525,29 +615,22 @@ export class SeasonParadeLayer {
     /** 整州易主通知：擺在州的位置；會壓到說明泡泡時移到城名牌下面，多張依序往下排。 */
     private _drawNotices(): void {
         if (!this._world) return;
-        const s = this._pt();
-        const h = 30;
-        let moved = 0;
+        const u = this._markUnit();
+        const fs = Math.round(16 * u);
         this._flips.forEach(({ flip, name, x, y }) => {
             const text = fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
                 p: name, a: flip.from ? this._lordName(flip.from, false) : '', b: this._lordName(flip.to, false),
             });
-            const w = textW(text, 16) + 28;
-            const half = (w / 2) * s;
-            const px = Math.max(-this._host.mapW / 2 + half, Math.min(this._host.mapW / 2 - half, x));
-            const box = this._bubbleBox;
-            const hit = !!box && px + half > box.x0 && px - half < box.x1 && y + (h / 2) * s > box.y0 && y - (h / 2) * s < box.y1;
-            const below = box ? box.y0 - (62 + h / 2) * s : y;
-            const py = Math.max(-this._host.mapH / 2 + (h / 2) * s, hit ? below - moved++ * (h + 4) * s : y);
+            const w = textW(text, fs) + 28 * u;
+            const h = NOTICE_H * u;
             const node = mk(this._world!, 'province_notice');
-            panel(node.addComponent(Graphics), -w / 2, -h / 2, w, h, hex(this._lordHex(flip.to, false)), GOLD, 8, 2);
-            label(node, text, 16, 0, 0, CREAM);
-            node.setPosition(px, py, 0);
-            node.setScale(s, s, 1);
-            this._notices.push(node);
+            panel(node.addComponent(Graphics), -w / 2, -h / 2, w, h, hex(this._lordHex(flip.to, false)), GOLD, 8 * u, 2 * u);
+            label(node, text, fs, 0, 0, CREAM);
+            this._notices.push({ node, w, x, y });
         });
         this._shownFlips = Array.from(this._flips.values());
         this._flips.clear();
+        this._placeCallouts();
     }
 
     private _button(parent: Node, name: string, key: string, x: number, y: number, w: number, onTap: () => void): void {
@@ -630,8 +713,10 @@ export class SeasonParadeLayer {
         this._flushCaptures();
         destroyAlive([this._bubble]);
         this._bubble = null;
+        this._bubbleAt = null;
+        this._bubbleBox = null;
         this._clearNotices();
-        for (const ac of this._actors) ac.node.getComponent(UIOpacity)!.opacity = DIM_ALPHA;
+        this._animate(); // _listing 已開：地圖上的標記全部收掉
         this._drawHeader(null, 0, 0);
 
         const f = this._host.frame();

@@ -19,7 +19,7 @@ function withFakeMaterial(run: () => void): void {
     proto.decRef = function (this: FakeMaterial) { this.refs -= 1; };
     proto.setProperty = function (this: FakeMaterial, k: string, v: unknown) { this.props.set(k, v); };
     proto.getProperty = function (this: FakeMaterial, k: string) { return this.props.get(k) ?? null; };
-    try { run(); } finally { for (const [k, v] of saved) proto[k] = v; }
+    try { run(); } finally { for (const [k, v] of saved) { if (v === undefined) delete proto[k]; else proto[k] = v; } }
 }
 
 function makeRenderer(): { mr: MeshRenderer; attrs: Map<string, number[]>; set: unknown[] } {

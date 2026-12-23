@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-mood-float-1223",
+  "requests": [
+    {
+      "key": "ui.academy.flow.outing_mood_up",
+      "zhTW": "{0}，心情變好了",
+      "screen": "academy-session",
+      "maxWidth": 20,
+      "note": "外出結算浮字：{0} 為事件標題；心情數值上升時顯示。"
+    },
+    {
+      "key": "ui.academy.flow.outing_mood_down",
+      "zhTW": "{0}，心情變差了",
+      "screen": "academy-session",
+      "maxWidth": 20,
+      "note": "外出結算浮字：{0} 為事件標題；心情數值下降時顯示。心情不變時只顯示事件標題，不用本鍵。"
+    }
+  ]
+}

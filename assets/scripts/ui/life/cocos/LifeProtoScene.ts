@@ -26,7 +26,7 @@ import { bondingRuntimeFor, courtshipStatus, proposalChance } from '../../../cor
 import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmaker';
 import bondingConfig from '../../../../resources/data/master/bonding-config.json';
 import {
-    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
+    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { LifeStreetStory } from './LifeStreetStory';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
@@ -37,6 +37,7 @@ import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
@@ -107,7 +108,8 @@ import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
 import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../LifeWorkButtonPlan';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
-import { showLifeHeadBubble } from './LifeHeadBubble';
+import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
+import { hasLifeBubble, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -116,9 +118,16 @@ import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
-import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { paintCityEmote } from './LifeCityEmoteArt';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
+import type { HabitEvent } from '../LifeStreetHabits';
+import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
-import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
+import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
+import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
+import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
+import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
@@ -138,7 +147,8 @@ import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
-import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects } from '../LifeSlotSkip';
+import { SlotPacer, canSkipSlot, canWatchStory, placeSlotSkipButton, slotSkipBlockedRects, storySkipRect, cssUnit } from '../LifeSlotSkip';
+import type { SlotSkipState } from '../LifeSlotSkip';
 import { LifeSlotSkipView } from './LifeSlotSkipView';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
@@ -481,6 +491,25 @@ export class LifeProtoScene extends Component {
     private firstGuideShown = false;
     /** 吵架／和好中被帶到一起的兩人 */
     private storyHold: Record<string, StoryHold> = Object.create(null);
+    /** 點人打招呼：停步、轉向點擊處、跳一下，幾秒後恢復原本行程 */
+    private greeting: Record<string, { dir: -1 | 1 | 0; t: number }> = Object.create(null);
+    private readonly greetSec = 3;
+    private readonly greetHopSec = 0.6;
+    /** 玩家大街：誰在走、站哪、兩人聊天（純邏輯在 LifeStreetMotion） */
+    private readonly motion = createMotionState();
+    /** 剛進街的這幾秒：鏡頭內人數不足直接擺進來（之後用走的） */
+    private viewSnapSec = 0;
+    /** 頭上的小動作與表情符號（道別、生活感） */
+    private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
+    private readonly habits = createHabitState();
+    /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
+    private insideId: string | null = null;
+    private avoidAge = 0;
+    private avoidCache: Record<string, boolean> = Object.create(null);
+    /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
+    private chatHop: Record<string, number> = Object.create(null);
+    private chatLine = 0;
+    private readonly bubbleViewFn = () => this.bubbleView();
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
     private storyZoom: { x: number; y: number; t: number } | null = null;
     private escortActor: Actor | null = null;
@@ -1169,6 +1198,7 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 武將 ─────────────────────────────
 
     private spawnActors(): void {
+        this.viewSnapSec = 1.5;
         const cfg = this.cfg;
         const ids = this.states.map((s) => s.generalId);
         ids.forEach((id, i) => {
@@ -1228,7 +1258,7 @@ export class LifeProtoScene extends Component {
                 } else if (moved) {
                     setWalkTarget(a.walker, p.x, p.y);
                     a.arrived = false;
-                } else if (spots[a.id]) {
+                } else if (spots[a.id] && !this.streetBandOn) {
                     setWalkTarget(a.walker, p.x, p.y); // 有人來去後重新散開，免得疊在一起
                 }
                 const act = activityOf(this.cfg, sid, slot);
@@ -1280,7 +1310,9 @@ export class LifeProtoScene extends Component {
         if (!snap || !this.opts.roster) return;
         const figured = new Set(this.actors.filter((a) => !!a.figure).map((a) => a.id));
         const max = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
-        const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap), (id) => figured.has(id), STREET_SCENE_ID, max);
+        const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap) ?? this.cfg.venues[0],
+            // 社交改道去店裡的人抓不回來（覆寫順序在補位之前），不列入可補名單
+            (id) => figured.has(id) && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
         add.forEach((id) => this.streetFillSet.add(id));
     }
 
@@ -1300,8 +1332,8 @@ export class LifeProtoScene extends Component {
                 realId: this.realIdOfActor(a.id),
                 sceneId: a.sceneId,
                 root: a.view.root,
-                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id),
-                onStage: a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && !this.streetOverflow.has(a.id),
+                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id) || a.id === this.insideId,
+                onStage: a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && !this.streetOverflow.has(a.id) && a.id !== this.insideId,
                 arrived: a.arrived,
                 rawPersonality: this.rosterPersonalityOf(a.id),
                 mood: this.states.find((s) => s.generalId === a.id)?.mood ?? 0,
@@ -1309,9 +1341,9 @@ export class LifeProtoScene extends Component {
             })),
             openScenes: () => this.cfg.venues.filter((id: string) => !this.venueClosedNow(id)),
             // 能跳過時段的條件（沒有疊層、劇情、小遊戲、練習、彈窗、抓人、奇遇、首訪、確認頁）＋人在大街或店內
-            watching: () => this.built && !!this.practiceSceneId && this.slotSkipAllowed(),
+            watching: () => this.built && !!this.practiceSceneId && canWatchStory(this.slotSkipState()),
             openingState: () => ({
-                clear: this.built && !!this.practiceSceneId && !this.isShopInterior() && this.slotSkipAllowed(true),
+                clear: this.built && !!this.practiceSceneId && !this.isShopInterior() && canWatchStory(this.slotSkipState(true)),
                 escorting: !!this.escortActor || this.opts.visit?.phase === 'escort',
             }),
             bringOnStage: (count) => this.actors
@@ -1333,7 +1365,7 @@ export class LifeProtoScene extends Component {
             stage: {
                 begin: (a, b, zoom) => this.beginStoryStage(find(a), find(b), zoom),
                 react: (id, kind) => { const h = this.storyHold[id]; if (h) { h.react = kind; h.reactT = 0; } },
-                end: () => this.endStoryStage(),
+                end: (partWays) => this.endStoryStage(partWays),
             },
             addMood: (lifeId, delta) => {
                 const st = this.states.find((s) => s.generalId === lifeId);
@@ -1360,31 +1392,59 @@ export class LifeProtoScene extends Component {
         const panel = layoutLordChoice(this.w, this.h, layer.avoid).panel;
         const y = Math.min(this.h * 0.04, Math.max((a.walker.y + b.walker.y) / 2, panel.y + panel.h + 4));
         const bodyH = this.streetBandOn ? streetFigureHeight(this.h, this.isStreetPortrait(), y) : this.layout.headH * 2;
-        const gap = bodyH * 0.7;
+        const gap = bodyH * STAGE_GAP_BODY;
         const half = this.w / 2 - gap;
         const cx = Math.max(-half - this.panX, Math.min(half - this.panX, (a.walker.x + b.walker.x) / 2));
         const pair = a.walker.x <= b.walker.x ? [a, b] : [b, a];
+        // 招呼、手邊小動作會蓋過站位：兩人與站在場子裡的路人都先收掉，才走得開
+        for (const x of this.actors) {
+            if (x !== a && x !== b && Math.abs(x.walker.x - cx) > gap * 1.5) continue;
+            delete this.greeting[x.id];
+            if (this.gestures[x.id]) this.endGesture(x.id);
+        }
+        if (this.insideId === a.id) this.setInside(a, false);
+        if (this.insideId === b.id) this.setInside(b, false);
         pair.forEach((p, i) => {
             const dir = i === 0 ? 1 : -1;
             this.storyHold[p.id] = { x: cx - dir * gap / 2, y, dir, left: 1.2, react: null, reactT: 0, homeX: p.walker.x, homeY: p.walker.y };
         });
         this.firstGuideAcc = 0.5; // 下一幀就收教學條
-        if (zoom) this.storyZoom = { x: cx, y, t: 0 };
+        if (zoom) {
+            this.storyZoom = { x: cx, y, t: 0 };
+            this.layoutSlotSkip();
+        }
         const k = zoom ? STORY_ZOOM : 1;
-        return { x: cx + this.panX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
+        const screenX = zoom ? cx * k + this.storyCamX(cx) : cx + this.panX;
+        return { x: screenX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
     }
 
-    private endStoryStage(): void {
-        for (const a of this.actors) {
+    private endStoryStage(partWays = false): void {
+        const held = this.actors.filter((a) => !!this.storyHold[a.id]).sort((a, b) => a.walker.x - b.walker.x);
+        // 吵完架：左邊的往左、右邊的往右，走的方向就是背對對方
+        const apart = partWays && this.streetBandOn && held.length === 2
+            ? streetMotionField(this.layout, this.w, this.h, this.panX) : null;
+        held.forEach((a, i) => {
             const hold = this.storyHold[a.id];
-            if (hold && a !== this.grabbedActor) setWalkTarget(a.walker, hold.homeX, hold.homeY);
-        }
+            if (a === this.grabbedActor) return;
+            if (apart) {
+                const x = a.walker.x + (i === 0 ? -1 : 1) * apart.bodyW(a.walker.y) * 2.5;
+                setWalkTarget(a.walker, Math.max(apart.x0, Math.min(apart.x1, x)), a.walker.y);
+            } else {
+                setWalkTarget(a.walker, hold.homeX, hold.homeY);
+            }
+        });
         this.storyHold = Object.create(null);
         if (this.storyZoom) {
             this.storyZoom = null;
             this.worldNode.setScale(1, 1, 1);
             this.worldNode.setPosition(this.panX, 0, 0);
+            this.layoutSlotSkip();
         }
+    }
+
+    /** 小劇場拉近後世界層的水平位置：兩人置中 */
+    private storyCamX(x: number): number {
+        return storyCameraX(x, STORY_ZOOM, Math.max(this.w, this.worldW), this.w);
     }
 
     private stepStoryZoom(dt: number): void {
@@ -1393,7 +1453,7 @@ export class LifeProtoScene extends Component {
         z.t = Math.min(1, z.t + dt / 0.6);
         const k = 1 + (STORY_ZOOM - 1) * z.t;
         this.worldNode.setScale(k, k, 1);
-        this.worldNode.setPosition(this.panX + z.x * (1 - k), z.y * (1 - k), 0);
+        this.worldNode.setPosition(this.panX + (this.storyCamX(z.x) - this.panX) * z.t, z.y * (1 - k), 0);
     }
 
     private stepStoryHold(a: Actor, hold: StoryHold, dt: number): void {
@@ -1426,6 +1486,10 @@ export class LifeProtoScene extends Component {
         const cell = a ? cellOf(this.layout, sceneId) : null;
         if (!a || !cell) return false;
         if (a.sceneId === cell.sceneId) return true;
+        // 走掉會讓大街少於目標人數：留在原地講
+        const onStreet = this.actors.filter((x) => !!x.figure && x.sceneId === STREET_SCENE_ID).length;
+        const target = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
+        if (this.streetBandOn && a.sceneId === STREET_SCENE_ID && !canLeaveStreet(onStreet, target)) return true;
         a.sceneId = cell.sceneId;
         a.cellIndex = cell.index;
         const spots = this.streetSpots(this.actors.map((x) => ({ id: x.id, sceneId: x.sceneId, shown: !!x.figure })));
@@ -1640,6 +1704,9 @@ export class LifeProtoScene extends Component {
         this.refreshMailEntry();
     }
 
+    /** 右下信件鈕目前的矩形（畫面中心為原點）；沒顯示時 null */
+    private mailRect: { x: number; w: number } | null = null;
+
     private mindPanelOpen(): boolean {
         return !!this.mindPanel?.isOpen || !!this.letters;
     }
@@ -1736,6 +1803,7 @@ export class LifeProtoScene extends Component {
             this.drawMailIcon(box.w, box.h);
         }
         if (btn.active !== show) btn.active = show;
+        this.mailRect = show ? box : null;
     }
 
     /** 信封圖示（直式筆畫較粗）與紅點；尺寸變了才重畫 */
@@ -2002,16 +2070,17 @@ export class LifeProtoScene extends Component {
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x - this.panX, local.y);
         if (!hit) { this.passerbyTalk?.tap(local.x - this.panX, local.y); return; }
-        this.onPersonTapped(hit);
+        this.onPersonTapped(hit, local.x - this.panX);
     }
 
-    /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同） */
-    private onPersonTapped(hit: Actor): void {
+    /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
+    private onPersonTapped(hit: Actor, tapX?: number): void {
         const visit = this.opts.visit;
         const hud = this.hud;
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') {
             this.firstGuide?.notify('actor_opened');
+            this.greetActor(hit, tapX);
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
             // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
             if (!this.talk) this.social?.showNeeds(hit.id);
@@ -2043,12 +2112,74 @@ export class LifeProtoScene extends Component {
     /** 大街上已換成走路格圖的武將（離場時 destroy） */
     private readonly walkFigures = new Map<string, LifeWalkSheetFigure>();
 
-    /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡） */
+    /** 點人：停步、（街上點人時）轉向點擊處、跳一下；greetSec 秒後由 stepGreet 恢復行程 */
+    private greetActor(a: Actor, tapX?: number): void {
+        if (this.greeting[a.id]) { this.greeting[a.id].t = 0; return; }
+        const dir: -1 | 1 | 0 = tapX === undefined ? 0 : (tapX < a.walker.x ? -1 : 1);
+        this.greeting[a.id] = { dir, t: 0 };
+        this.settleActor(a);
+        if (dir !== 0 && a.dir !== dir) { a.dir = dir as typeof a.dir; this.anim.setFacing(a.handle, a.dir); }
+        if (a.clip !== 'idle') { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
+        this.sayGreet(a);
+    }
+
+    /** 大街上在這裡停下：和走不開的人（招呼、做事、聊天、頭上有泡泡）太擠就挪到旁邊；其他人會自己讓開 */
+    private settleActor(a: Actor): void {
+        if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID || a.sceneId !== STREET_SCENE_ID) return;
+        const chat = this.motion.chat;
+        const others: { x: number; y: number }[] = [];
+        for (const o of this.actors) {
+            if (o === a || !o.view.root.active || o.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(o.id)) continue;
+            const stopped = !!this.greeting[o.id];
+            if (!stopped && o.id !== this.habits.active?.id && o.id !== chat?.aId && o.id !== chat?.bId && !hasLifeBubble(o.view.root)) continue;
+            const w = o.walker;
+            others.push(w.phase === 'walk' && !stopped ? { x: w.tx, y: w.ty } : { x: w.x, y: w.y });
+        }
+        settleStopped(streetMotionField(this.layout, this.w, this.h, this.panX), a.walker, others);
+    }
+
+    /** 打招呼的一句：心情×好感×往事挑已翻譯的句；都沒有就退回 nextChatLine（不露 key、不空泡泡） */
+    private sayGreet(a: Actor): void {
+        const realId = this.realIdOfActor(a.id);
+        const friendship = FriendshipService.getInstance().get(realId);
+        const flags = greetStoryFlagsOf(services().session.lifeStory, realId);
+        const mood = greetMoodOf({ friendship, quarrelPending: flags.quarrelPending, drunk: flags.drunk });
+        const affinity = services().dialogue.affinityLineSource(() => services().i18n.currentLocale);
+        void affinity.ensure('greet');
+        const line = pickGreetText(mood, {
+            moodLine: (m) => {
+                const key = greetMoodKeyOf(m);
+                if (!key) return null;
+                const text = this.t(key);
+                return text && text !== key ? text : null;
+            },
+            recallLine: () => this.story?.recallLineFor(realId) ?? null,
+            affinityLine: () => affinity.pick(realId, 'greet', friendship)?.text ?? null,
+        }) ?? this.nextChatLine(a);
+        const text = usableGreetText(line);
+        if (!text) return; // 沒有譯文就不顯示空泡泡或 key
+        const payload = buildLineBubblePayload(a.id, text);
+        emitLineBubble(payload);
+        if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
+    }
+
+    /** 打招呼中：站定、跳一下，時間到就移除，讓主迴圈恢復走路 */
+    private stepGreet(a: Actor, g: { dir: -1 | 1 | 0; t: number }, dt: number): void {
+        g.t += dt;
+        const bodyH = this.bodyH(a);
+        const hop = g.t < this.greetHopSec ? Math.abs(Math.sin(g.t * 10)) * bodyH * 0.14 : 0;
+        a.view.root.setPosition(a.walker.x, a.walker.y + hop, 0);
+        a.view.setFullBodyHeight(bodyH);
+        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.layout.headH);
+        if (g.t >= this.greetSec) delete this.greeting[a.id];
+    }
+
+    /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡；有最近往事時優先提起） */
     private chatBubble(a: Actor): void {
-        const n = this.chatTaps.get(a.id) ?? 0;
-        this.chatTaps.set(a.id, n + 1);
         this.flashActor(a);
-        services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${this.t(actorChatKey(a.id, n))}`, duration: 2.5 });
+        const line = this.nextChatLine(a);
+        if (!line || line.startsWith('life.')) return; // 沒有譯文就不顯示空泡泡或 key
+        services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${line}`, duration: 2.5 });
     }
 
     /** 玩家點街上的人：進說話頁 */
@@ -2416,7 +2547,8 @@ export class LifeProtoScene extends Component {
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
         }
-        return spreadStreetPeople(people.filter((p) => p.shown), this.layout, this.h);
+        // 只排站在大街上的人：店裡的人不佔格，不然街上的人會擠在一邊
+        return spreadStreetPeople(people.filter((p) => p.shown && (!this.streetBandOn || p.sceneId === STREET_SCENE_ID)), this.layout, this.h);
     }
 
     /** 帶路家臣優先挑站得出來（有全身圖）的；一位都沒有就照原名單 */
@@ -2517,7 +2649,7 @@ export class LifeProtoScene extends Component {
 
     private actorAt(x: number, y: number): Actor | null {
         if (!this.actorLayer.active) return null; // 在店裡：街上的人收起來了
-        const standing = this.actors.filter((a) => a.view.root.active)
+        const standing = this.actors.filter((a) => a.view.root.active && a.id !== this.insideId)
             .map((a) => ({ actor: a, x: a.walker.x, y: a.walker.y, h: this.bodyH(a) }));
         return pickFigureAt(x, y, standing, this.h * 0.03)?.actor ?? null;
     }
@@ -2737,7 +2869,7 @@ export class LifeProtoScene extends Component {
         };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
-        const stay = () => { a.walker.x = x; a.walker.y = y - this.bodyH(a) * 0.6; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
+        const stay = () => { a.walker.x = x; a.walker.y = y - this.bodyH(a) * 0.6; this.settleActor(a); a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
         this.endGrabVisual();
         this.grab = GRAB_IDLE;
         switch (o.kind) {
@@ -2892,12 +3024,17 @@ export class LifeProtoScene extends Component {
     }
 
     /** 目前能不能跳過（劇情、小玩法、練習、彈窗、抓著人、奇遇進行中都不行） */
-    private slotSkipAllowed(ignoreVisit = false): boolean {
+    private slotSkipAllowed(): boolean {
+        return canSkipSlot(this.slotSkipState());
+    }
+
+    private slotSkipState(ignoreVisit = false): SlotSkipState {
         const visit = this.opts.visit;
         const has = (n: string): boolean => this.node.getChildByName(n)?.active === true;
-        return canSkipSlot({
+        return {
             ready: this.built && !!visit && this.cfg.clock.autoAdvance && !!this.slotSkip,
             storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
+            performing: !!this.storyZoom || !!this.story?.isPerforming(),
             shopGameOpen: has(SHOP_GAME_PANEL),
             practiceOpen: has('LifeSkillPractice'),
             panelOpen: this.anyOverlayOpen() || has('ShopEntry') || !!this.panelCtrl.getView().open || this.mindPanelOpen(),
@@ -2905,7 +3042,7 @@ export class LifeProtoScene extends Component {
             encounterBusy: !!this.streetEncounter?.busy,
             firstVisitActive: !ignoreVisit && (!!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching'))),
             confirmOpen: this.slotSkipConfirmOpen(),
-        });
+        };
     }
 
     /** 排跳過鈕：不可跳過時收起；位置避開徽章、府庫條、頂欄、頭像欄、底部列 */
@@ -2918,11 +3055,18 @@ export class LifeProtoScene extends Component {
             rect = placeSlotSkipButton({
                 viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
                 bar: rects.bar, arrears: rects.arrears,
-                blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : [])],
+                blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : []), ...this.storySkipBlocked()],
             });
         }
         this.slotSkipShown = !!rect;
         view.layoutButton(this.w, this.h, rect);
+    }
+
+    /** 小劇場開演中：時段跳過鈕讓開劇場的跳過鈕（換成左下原點） */
+    private storySkipBlocked(): FindRect[] {
+        if (!this.storyZoom) return [];
+        const r = storySkipRect(this.w, this.h, layoutFindButton(this.w, this.h, this.findAvoid).h);
+        return [{ x: r.x + this.w / 2, y: r.y + this.h / 2, w: r.w, h: r.h }];
     }
 
     private onSlotSkipPress(): void {
@@ -3334,7 +3478,10 @@ export class LifeProtoScene extends Component {
         // 台詞條：置中於畫面下方，寬 84%、高 6.5%，底條與文字同矩形
         const lineW = w * 0.84;
         const lineH = h * 0.065;
-        const lineY = this.opts.visit ? -h * 0.3 : -h * 0.4; // 玩家畫面底部是按鈕列
+        const lineY = this.opts.visit ? h * 0.24 : -h * 0.4; // 玩家畫面放上方，不蓋住人
+        const lineFont = Math.round(Math.max(30, 17 * cssUnit(w, h)));
+        this.sceneLineLabel.fontSize = lineFont;
+        this.sceneLineLabel.lineHeight = Math.round(lineFont * 1.2);
         placeBox(this.sceneLineBg, -lineW / 2, lineY - lineH / 2, lineW, lineH);
         fitLabel(this.sceneLineLabel, lineW, lineH, 0);
         this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
@@ -4352,8 +4499,19 @@ export class LifeProtoScene extends Component {
         const cfg = this.cfg;
         const slot = slotOfSeq(this.slotSeq);
         let arrivedAny = false;
+        setBubbleView(this.bubbleViewFn);
+        this.stepGestures(dt);
+        if (this.sceneLineLeft > 0) {
+            const free = !this.firstGuide?.visible;
+            this.sceneLineLabel.node.active = free;
+            this.sceneLineBg.active = free;
+        }
+        const motion = this.stepStreetMotion(dt);
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
+            const greet = this.greeting[a.id];
+            if (greet && a !== this.workActing && a !== this.escortActor) { this.stepGreet(a, greet, dt); continue; }
+            if (greet) delete this.greeting[a.id]; // 打工／帶路中不打招呼，直接結束
             if (a === this.workActing) {
                 // 打工演出中：站定不走，動作由 LifeWorkActView 播
                 this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
@@ -4375,11 +4533,12 @@ export class LifeProtoScene extends Component {
             const cell = L.cells[a.cellIndex];
             const stationary = isStationary(activityOf(cfg, a.sceneId, slot)) && a.arrived;
             const before = a.walker.phase;
+            const directed = motion.directed[a.id] === true; // 目標由 LifeStreetMotion 派，不自己閒晃
             stepWalker(a.walker, dt, {
-                speed: a.arrived ? cfg.walk.speedPxPerSec : cfg.walk.transitSpeedPxPerSec,
+                speed: motion.speeds[a.id] ?? (a.arrived ? cfg.walk.speedPxPerSec : cfg.walk.transitSpeedPxPerSec),
                 idleMinSec: cfg.walk.idleMinSec,
                 idleMaxSec: cfg.walk.idleMaxSec,
-                stationary,
+                stationary: stationary || directed,
                 yard: a.yard ?? cell.yard,
                 headH: a.yard ? Math.min(L.headH, a.yard.h * 0.3) : L.headH,
                 wanderPx: cell.cell.w * cfg.walk.wanderRel,
@@ -4390,7 +4549,7 @@ export class LifeProtoScene extends Component {
                 arrivedAny = true;
                 this.setActivity(a, activityOf(cfg, a.sceneId, slot));
             }
-            const wantClip = a.walker.phase === 'walk' ? (a.arrived ? 'walk' : 'run') : (stationary ? 'sit' : 'idle');
+            const wantClip = a.walker.phase === 'walk' ? (a.arrived ? 'walk' : 'run') : (this.gestures[a.id]?.clip ?? (stationary ? 'sit' : 'idle'));
             if (wantClip !== a.clip) {
                 a.clip = wantClip;
                 this.anim.play(a.handle, wantClip);
@@ -4399,7 +4558,12 @@ export class LifeProtoScene extends Component {
                 a.dir = a.walker.dir;
                 this.anim.setFacing(a.handle, a.dir);
             }
-            a.view.root.setPosition(a.walker.x, a.walker.y, 0);
+            let hop = 0;
+            if (this.chatHop[a.id] > 0) {
+                this.chatHop[a.id] -= dt;
+                hop = Math.abs(Math.sin(this.chatHop[a.id] * 10)) * this.bodyH(a) * 0.12;
+            }
+            a.view.root.setPosition(a.walker.x, a.walker.y + hop, 0);
             a.view.setFullBodyHeight(this.bodyH(a)); // 走遠變小、走近變大
             this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
         }
@@ -4412,8 +4576,177 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 玩家的大街：派人走動、安排雙人聊天；回傳哪些人由它指揮、走近時的走速 */
+    /** 畫面上看得到的範圍（街的座標，扣掉頂欄）；小劇場拉近時用拉近後的範圍 */
+    private bubbleView(): { l: number; r: number; b: number; t: number; zoom: number; font: number } {
+        const z = this.storyZoom;
+        const k = z ? STORY_ZOOM : 1;
+        const px = z ? this.storyCamX(z.x) : this.panX;
+        const py = z ? z.y * (1 - k) : 0;
+        // 和劇情泡泡同一套字級（跟畫面大小走，不跟人物遠近）
+        const font = Math.round(layoutFindButton(this.w, this.h).h * 0.36);
+        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font };
+    }
+
+    private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
+        const directed: Record<string, boolean> = Object.create(null);
+        if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) {
+            this.playHabit(cancelHabit(this.habits));
+            return { directed, speeds: Object.create(null) };
+        }
+        const chat = this.motion.chat;
+        const people: MotionPerson[] = [];
+        for (const a of this.actors) {
+            if (!a.view.root.active || a.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(a.id)) continue;
+            const chatting = !!chat && (a.id === chat.aId || a.id === chat.bId);
+            const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
+                || !!this.greeting[a.id] || !!this.storyHold[a.id] || (!chatting && hasLifeBubble(a.view.root));
+            if (a.arrived) directed[a.id] = true;
+            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing;
+            people.push({ id: a.id, walker: a.walker, held, stopped });
+        }
+        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const z = this.storyZoom;
+        if (z) {
+            const reach = field.bodyW(z.y) * 2;
+            field.keepOut = { x0: z.x - reach, x1: z.x + reach };
+        } else if (this.mailRect) {
+            // 信件鈕下面不站人；聊天與生活感也只挑它左邊
+            const half = field.bodyW(field.y0) / 2;
+            field.keepOut = { x0: this.mailRect.x - this.panX - half, x1: this.mailRect.x + this.mailRect.w - this.panX + half };
+            field.viewR = Math.min(field.viewR, this.mailRect.x - this.panX);
+        }
+        // 沒拉近的演出也讓路人讓開
+        const held = this.actors.filter((x) => !!this.storyHold[x.id]);
+        if (!z && held.length === 2) {
+            const reach = field.bodyW(this.storyHold[held[0].id].y) * 2;
+            const mid = (this.storyHold[held[0].id].x + this.storyHold[held[1].id].x) / 2;
+            field.keepOut = { x0: mid - reach, x1: mid + reach };
+        }
+        field.avoid = this.avoidPair(dt);
+        const rnd = Math.random;
+        const blocked = !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0;
+        // 生活感：同一時間一位（聊天中的兩人不挑）；做事中的人其他走動邏輯當障礙物
+        const talking = this.motion.chat;
+        this.playHabit(tickHabit(this.habits, field, people.map((p) => (talking && (p.id === talking.aId || p.id === talking.bId) ? { ...p, held: true } : p)), dt, { blocked, rnd }));
+        const habitId = this.habits.active?.id;
+        for (let i = 0; i < people.length; i++) if (people[i].id === habitId) people[i] = { ...people[i], held: true };
+        const step = tickChat(this.motion, field, people, dt, {
+            blocked,
+            walkSpeed: this.cfg.walk.speedPxPerSec,
+            rnd,
+        });
+        for (const e of step.events) this.playChat(e);
+        planStrolls(this.motion, field, people, dt, rnd);
+        // 鏡頭內至少 4 人（聊天中的兩人不挪）
+        this.viewSnapSec = Math.max(0, this.viewSnapSec - dt);
+        if (!blocked && !z) {
+            const chatNow = this.motion.chat;
+            const movable = people.map((p) => (chatNow && (p.id === chatNow.aId || p.id === chatNow.bId) ? { ...p, held: true } : p));
+            for (const m of fillViewTargets(field, movable, rnd)) {
+                const p = people.find((x) => x.id === m.id)!;
+                if (this.viewSnapSec > 0) { p.walker.x = m.x; p.walker.y = m.y; }
+                setWalkTarget(p.walker, m.x, m.y);
+                step.speeds[m.id] = this.cfg.walk.speedPxPerSec * 2;
+            }
+        }
+        // 讓場子的路人快步走
+        if (z) for (const p of people) if (!p.held && p.walker.phase === 'walk') step.speeds[p.id] = this.cfg.walk.speedPxPerSec * 2;
+        return { directed, speeds: step.speeds };
+    }
+
+    private playHabit(events: HabitEvent[]): void {
+        for (const e of events) {
+            const a = this.actors.find((x) => x.id === e.id);
+            if (!a) continue;
+            if (e.kind === 'enter') this.setInside(a, true);
+            else if (e.kind === 'exit') { this.setInside(a, false); this.startGesture(a, null, 'coin', HABIT_BOUGHT_SEC); }
+            else if (e.kind === 'browse') this.startGesture(a, 'nod', 'question', HABIT_BROWSE_SEC, true);
+            else if (e.kind === 'rest') this.startGesture(a, 'sit', 'sleep', HABIT_REST_SEC, true);
+            else {
+                if (this.insideId === a.id) this.setInside(a, false);
+                if (this.gestures[a.id]?.habit) this.endGesture(a.id);
+            }
+        }
+    }
+
+    private setInside(a: Actor, inside: boolean): void {
+        this.insideId = inside ? a.id : null;
+        if (!a.view.root.isValid) return;
+        const op = a.view.root.getComponent(UIOpacity) ?? a.view.root.addComponent(UIOpacity);
+        op.opacity = inside ? 0 : 255;
+    }
+
+    private startGesture(a: Actor, clip: string | null, emote: CityEmote, sec: number, habit = false): void {
+        this.endGesture(a.id);
+        const r = Math.max(10, this.layout.headH * 0.35);
+        const node = newUiNode('LifeGesture', a.view.root);
+        node.setPosition(0, this.bodyH(a) + r * 1.2, 0);
+        paintCityEmote(node.addComponent(Graphics), emote, r);
+        this.gestures[a.id] = { clip, left: sec, node, habit };
+    }
+
+    private endGesture(id: string): void {
+        const g = this.gestures[id];
+        if (!g) return;
+        delete this.gestures[id];
+        if (g.node.isValid) g.node.destroy();
+    }
+
+    private stepGestures(dt: number): void {
+        for (const id of Object.keys(this.gestures)) {
+            this.gestures[id].left -= dt;
+            if (this.gestures[id].left <= 0) this.endGesture(id);
+        }
+    }
+
+    /** 吵架未和好的兩人（lifeStory 判斷）；每秒重讀一次 */
+    private avoidPair(dt: number): (a: string, b: string) => boolean {
+        this.avoidAge -= dt;
+        if (this.avoidAge <= 0) {
+            this.avoidAge = 1;
+            this.avoidCache = Object.create(null);
+        }
+        return (a, b) => {
+            const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+            if (this.avoidCache[key] === undefined) {
+                this.avoidCache[key] = shouldAvoidEachOther(services().session.lifeStory, this.realIdOfActor(a), this.realIdOfActor(b));
+            }
+            return this.avoidCache[key];
+        };
+    }
+
+    /** 聊天演出：輪流說一句已翻譯的街頭閒聊、說話的人跳一下；道別時兩人一起跳一下 */
+    private playChat(e: ChatEvent): void {
+        const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
+        if (e.kind === 'meet') {
+            this.chatLine = Math.floor(Math.random() * ACTOR_CHAT_LINE_COUNT);
+        } else if (e.kind === 'line') {
+            const a = find(e.speakerId);
+            if (!a) return;
+            const key = `life.street.chat.${(this.chatLine + e.turn) % ACTOR_CHAT_LINE_COUNT}`;
+            const text = this.t(key);
+            const other = find(e.listenerId);
+            if (other) removeLifeHeadBubble(other.id);
+            this.chatHop[a.id] = 0.6;
+            if (text && text !== key) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
+        } else if (e.kind === 'bye') {
+            // 道別：不說台詞，兩人點點頭、冒個開心的符號
+            for (const id of [e.aId, e.bId]) {
+                removeLifeHeadBubble(id);
+                const p = find(id);
+                if (p) this.startGesture(p, 'nod', 'music', CHAT_BYE_SEC);
+            }
+        } else if (e.aborted) {
+            // 被劇情打斷：收掉閒聊泡泡；點人打招呼的泡泡留著
+            for (const id of [e.aId, e.bId]) if (!this.greeting[id]) removeLifeHeadBubble(id);
+        }
+    }
+
     private sortActors(): void {
-        const sorted = this.actors.slice().sort((x, y) => y.walker.y - x.walker.y);
+        // 小劇場的主角永遠畫在最前
+        const lead = (a: Actor): number => (this.storyHold[a.id] ? 1 : 0);
+        const sorted = this.actors.slice().sort((x, y) => lead(x) - lead(y) || y.walker.y - x.walker.y);
         sorted.forEach((a, i) => { if (a.view.root.getSiblingIndex() !== i) a.view.root.setSiblingIndex(i); });
     }
 
@@ -4552,6 +4885,7 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('bubbleView.clear', () => setBubbleView(null));
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
         step('workAct.cancel', () => this.cancelWork());

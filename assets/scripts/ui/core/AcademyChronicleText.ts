@@ -22,6 +22,7 @@ import {
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_MOOD_EVENTS } from '../../core/systems/nurture/AcademyMoodEvents';
+import { moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import examAnecdoteZhTw from '../../../resources/i18n/parts/ACADEXAM.zh-TW.json';
 import {
     academyStatDisplayName,
@@ -141,10 +142,12 @@ const PERSON_ZH_TW: Readonly<Record<string, string>> = {
 const CHRONICLE_TAG_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.chronicle.tag.outing': '外出見聞',
     'ui.academy.chronicle.tag.exam': '考場趣聞',
+    'ui.academy.chronicle.tag.mood_turn': '心情起伏',
 };
 function eventKeyFallback(arg: string): string | undefined {
     if (Object.prototype.hasOwnProperty.call(CHRONICLE_TAG_ZH_TW, arg)) return CHRONICLE_TAG_ZH_TW[arg];
     if (arg.startsWith('ui.academy.mood_event.')) return ACADEMY_MOOD_EVENTS.find((e) => e.lineKey === arg)?.zhTW;
+    if (arg.startsWith('ui.academy.mood_turn.')) return moodTurnEventZhTw(arg);
     if (arg.startsWith('exam.anecdote.')) return (examAnecdoteZhTw as unknown as Record<string, string>)[arg];
     return undefined;
 }

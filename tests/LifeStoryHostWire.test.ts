@@ -27,9 +27,9 @@ export function createLifeStoryHostWireSuite(): TestSuite {
         assert.contains(s, 'this.story = null;');
     });
 
-    suite.test('watching 重用 slotSkipAllowed，不抄一份條件', () => {
+    suite.test('watching 重用跳過鈕的條件（不含劇場自己），不抄一份', () => {
         const w = body(read(SCENE), 'watching: () =>', 'interrupted:');
-        assert.contains(w, 'this.slotSkipAllowed()');
+        assert.contains(w, 'canWatchStory(this.slotSkipState())');
         assert.contains(w, 'this.practiceSceneId');
     });
 

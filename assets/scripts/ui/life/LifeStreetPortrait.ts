@@ -27,6 +27,11 @@ export function clampPan(panX: number, worldW: number, viewW: number): number {
     return Math.min(max, Math.max(-max, panX));
 }
 
+/** 拉近到 k 倍時，讓街上的 x 落在畫面中央；不超出街的兩端 */
+export function storyCameraX(x: number, k: number, worldW: number, viewW: number): number {
+    return clampPan(-x * k, worldW * k, viewW);
+}
+
 /** 把整個街區版面壓進石板路那一帶（角色不會走到屋頂與天空上） */
 export function squeezeToWalkBand(layout: StreetLayout, viewH: number, from = PORTRAIT_WALK_BOTTOM, to = PORTRAIT_WALK_TOP): StreetLayout {
     const g = layout.ground;

@@ -6,8 +6,9 @@
  * 呼叫端只要減掉「畫面一半」就能放進以中心為原點的根節點。
  * 白色貼圖全遊戲只建一張：用 Sprite.color 上色，不為每個方塊配一張圖。
  */
-import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, Rect } from 'cc';
 import { buttonFontSize } from '../LifeButtonFont';
+import { faceCropOf } from '../LifeActorHead';
 
 let whiteFrame: SpriteFrame | null = null;
 
@@ -33,6 +34,14 @@ export function holdTexture(node: Node, tex: Texture2D): void {
 export function dropUnusedTexture(tex: Texture2D): void {
     tex.addRef();
     tex.decRef();
+}
+
+/** 全身圖當頭像時把 frame 裁成臉；回傳 frame 實際的寬高 */
+export function cropFace(frame: SpriteFrame, path: string, tex: Texture2D): { width: number; height: number } {
+    const c = faceCropOf(path, tex.width, tex.height);
+    if (!c) return { width: tex.width, height: tex.height };
+    frame.rect = new Rect(c.x, c.y, c.size, c.size);
+    return { width: c.size, height: c.size };
 }
 
 export function hexToColor(hex: string, alpha = 255): Color {

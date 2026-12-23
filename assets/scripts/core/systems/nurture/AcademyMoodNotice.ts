@@ -6,7 +6,8 @@
  * - 同時帶出連續訓練回合數：達 fatigue 的 warnAfterTrainingTurns 時，文案建議「歇一回合」即可恢復。
  * - 目前收益倍率直接讀 moodGainPct，不另存。
  */
-import { moodGainPct, moodTierOf } from './AcademyGrowthRules';
+import { clampMood, moodGainPct, moodTierOf } from './AcademyGrowthRules';
+import { ACADEMY_MOOD_STAGES, moodStageGainPct } from './AcademyMood';
 import { ACADEMY_FATIGUE_RULES } from './AcademyFatigue';
 
 /** 心情低落的分段 id（對應 academy-growth-rules.json mood.tiers）。 */
@@ -36,7 +37,7 @@ export function moodNotice(mood: number | undefined, consecutiveTraining: number
     return {
         show: MOOD_NOTICE_TIER_IDS.indexOf(tier.id) >= 0,
         tierId: tier.id,
-        gainPct: moodGainPct(mood),
+        gainPct: ACADEMY_MOOD_STAGES.enabled ? moodStageGainPct(clampMood(mood)) : moodGainPct(mood),
         consecutiveTraining: consecutive,
         suggestRest: consecutive >= ACADEMY_FATIGUE_RULES.warnAfterTrainingTurns,
     };
