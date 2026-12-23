@@ -111,7 +111,7 @@ export function planNumberChunks(split: LessonGainSplit, maxNodes: number = LESS
 export function fitChunksToGain(chunks: readonly LessonNumberChunk[], gain: number): LessonNumberChunk[] {
     const g = cleanInt(gain);
     const sum = chunks.reduce((a, c) => a + c.value, 0);
-    if (sum === g) return chunks.slice();
+    if (sum === g) return chunks.filter((c) => c.value > 0);
     if (g <= 0 || chunks.length === 0 || sum <= 0) return g > 0 ? [{ source: LESSON_BASE_SOURCE, value: g }] : [];
     const exact = chunks.map((c) => (c.value * g) / sum);
     const floors = exact.map((x) => Math.floor(x + 1e-9));

@@ -1,0 +1,221 @@
+{
+  "id": "academy-interrupt-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 390,
+    "designHeight": 844
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyInterruptRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyInterruptBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.interrupt.m.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AcademyInterruptStroke",
+        "widget": {
+          "top": 10,
+          "bottom": 10,
+          "left": 16,
+          "right": 16
+        },
+        "skinSlot": "academy.interrupt.m.stroke.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "AcademyInterruptCard",
+            "widget": {
+              "top": 6,
+              "bottom": 6,
+              "left": 6,
+              "right": 6
+            },
+            "skinSlot": "academy.interrupt.m.paper.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "AcademyInterruptBand",
+                "widget": {
+                  "top": 14,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 52,
+                "skinSlot": "academy.interrupt.m.band.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyInterruptTitleLabel",
+                    "id": "interruptTitle",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 16,
+                      "right": 16
+                    },
+                    "height": 36,
+                    "text": "",
+                    "styleSlot": "academy.interrupt.m.label.title"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcademyInterruptBodyLabel",
+                "id": "interruptBody",
+                "widget": {
+                  "top": 80,
+                  "left": 18,
+                  "right": 18
+                },
+                "height": 300,
+                "text": "",
+                "styleSlot": "academy.interrupt.m.label.body"
+              },
+              {
+                "type": "label",
+                "name": "AcademyInterruptHintLabel",
+                "id": "interruptHint",
+                "widget": {
+                  "top": 384,
+                  "left": 18,
+                  "right": 18
+                },
+                "height": 28,
+                "text": "",
+                "styleSlot": "academy.interrupt.m.label.hint"
+              },
+              {
+                "type": "button",
+                "name": "AcademyInterruptOption0",
+                "id": "interruptOption0",
+                "widget": {
+                  "top": 420,
+                  "left": 14,
+                  "right": 14
+                },
+                "height": 84,
+                "skinSlot": "academy.interrupt.m.option.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyInterruptOptionLabel0",
+                    "id": "interruptOptionLabel0",
+                    "widget": {
+                      "top": 6,
+                      "left": 14,
+                      "right": 14
+                    },
+                    "height": 72,
+                    "text": "",
+                    "styleSlot": "academy.interrupt.m.label.option"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyInterruptOption1",
+                "id": "interruptOption1",
+                "widget": {
+                  "top": 512,
+                  "left": 14,
+                  "right": 14
+                },
+                "height": 84,
+                "skinSlot": "academy.interrupt.m.option.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyInterruptOptionLabel1",
+                    "id": "interruptOptionLabel1",
+                    "widget": {
+                      "top": 6,
+                      "left": 14,
+                      "right": 14
+                    },
+                    "height": 72,
+                    "text": "",
+                    "styleSlot": "academy.interrupt.m.label.option"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyInterruptOption2",
+                "id": "interruptOption2",
+                "widget": {
+                  "top": 604,
+                  "left": 14,
+                  "right": 14
+                },
+                "height": 84,
+                "skinSlot": "academy.interrupt.m.option.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyInterruptOptionLabel2",
+                    "id": "interruptOptionLabel2",
+                    "widget": {
+                      "top": 6,
+                      "left": 14,
+                      "right": 14
+                    },
+                    "height": 72,
+                    "text": "",
+                    "styleSlot": "academy.interrupt.m.label.option"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyInterruptConfirm",
+                "id": "interruptConfirm",
+                "widget": {
+                  "bottom": 14,
+                  "left": 18,
+                  "right": 18
+                },
+                "height": 64,
+                "skinSlot": "academy.interrupt.m.confirm.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyInterruptConfirmLabel",
+                    "id": "interruptConfirmLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 12,
+                      "right": 12
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "academy.interrupt.m.label.confirm"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
