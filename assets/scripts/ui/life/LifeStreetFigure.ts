@@ -9,10 +9,10 @@
 import type { Rect, StreetLayout } from './LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from './LifeStreetPortrait';
 
-/** 小人高度占畫面高的比例：站在走動帶最遠處／最近處（大街透視明顯，遠處約為近處的三分之一） */
+/** 小人高度占畫面高的比例：站在走動帶最遠處／最近處（大街透視明顯，遠處約為近處的三分之一）（12/24 放大 15%） */
 export const STREET_FIGURE_FRAC = {
-    landscape: { far: 0.1, near: 0.3 },
-    portrait: { far: 0.07, near: 0.2 },
+    landscape: { far: 0.115, near: 0.345 },
+    portrait: { far: 0.0805, near: 0.23 },
 } as const;
 
 /** 沒有全身圖的路人不上街（灰圓圈拿掉）；等路人全身圖入庫再改 true */
