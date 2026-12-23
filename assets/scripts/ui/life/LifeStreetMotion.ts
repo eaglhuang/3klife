@@ -347,3 +347,28 @@ export function tickChat(
     }
     return { events, speeds };
 }
+
+/** 鏡頭內至少要看得到幾個人 */
+export const MIN_IN_VIEW = 4;
+
+/** 鏡頭內（算要去的位置）不到 4 人：回傳離鏡頭最近、沒被佔住的人該走到畫面裡的哪裡 */
+export function fillViewTargets(field: MotionField, people: readonly MotionPerson[], rnd: () => number): { id: string; x: number; y: number }[] {
+    const inView = (x: number): boolean => x >= field.viewL && x <= field.viewR;
+    let need = Math.min(MIN_IN_VIEW, people.length) - people.filter((p) => inView(claimOf(p).x)).length;
+    const out: { id: string; x: number; y: number }[] = [];
+    if (need <= 0) return out;
+    const half = field.bodyW(field.y0) / 2;
+    const clipped: MotionField = { ...field, x0: Math.max(field.x0, field.viewL + half), x1: Math.min(field.x1, field.viewR - half) };
+    if (clipped.x1 <= clipped.x0) return out;
+    const mid = (field.viewL + field.viewR) / 2;
+    const outsiders = people.filter((p) => !p.held && !inView(claimOf(p).x))
+        .sort((a, b) => Math.abs(a.walker.x - mid) - Math.abs(b.walker.x - mid));
+    const working = people.slice();
+    for (let i = 0; i < outsiders.length && need > 0; i++, need--) {
+        const p = outsiders[i];
+        const t = pickStrollTarget(clipped, p, working, rnd);
+        working[working.indexOf(p)] = { ...p, walker: { ...p.walker, x: t.x, y: t.y, phase: 'idle' } };
+        out.push({ id: p.id, x: t.x, y: t.y });
+    }
+    return out;
+}

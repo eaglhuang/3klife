@@ -533,7 +533,7 @@ export class LifeStoryHost {
         const sq = spotlightSquare(spot);
         g.fillColor = hexToColor('000000', SPOT_DIM_ALPHA);
         const boxes = frame ? spotlightSurround(sq, w, h) : [{ x: -w, y: -h, w: w * 2, h: h * 2 }];
-        for (const q of boxes) g.rect(q.x, q.y, q.w, q.h);
+        boxes.forEach((q) => g.rect(q.x, q.y, q.w, q.h));
         g.fill();
         if (frame) {
             const light = newUiNode('Light', root);

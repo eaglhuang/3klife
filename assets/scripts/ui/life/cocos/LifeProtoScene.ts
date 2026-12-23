@@ -124,7 +124,7 @@ import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, create
 import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
-import { CHAT_BYE_SEC, createMotionState, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
+import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
 import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
@@ -497,6 +497,8 @@ export class LifeProtoScene extends Component {
     private readonly greetHopSec = 0.6;
     /** 玩家大街：誰在走、站哪、兩人聊天（純邏輯在 LifeStreetMotion） */
     private readonly motion = createMotionState();
+    /** 剛進街的這幾秒：鏡頭內人數不足直接擺進來（之後用走的） */
+    private viewSnapSec = 0;
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
     private readonly habits = createHabitState();
@@ -1196,6 +1198,7 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 武將 ─────────────────────────────
 
     private spawnActors(): void {
+        this.viewSnapSec = 1.5;
         const cfg = this.cfg;
         const ids = this.states.map((s) => s.generalId);
         ids.forEach((id, i) => {
@@ -4635,6 +4638,18 @@ export class LifeProtoScene extends Component {
         });
         for (const e of step.events) this.playChat(e);
         planStrolls(this.motion, field, people, dt, rnd);
+        // 鏡頭內至少 4 人（聊天中的兩人不挪）
+        this.viewSnapSec = Math.max(0, this.viewSnapSec - dt);
+        if (!blocked && !z) {
+            const chatNow = this.motion.chat;
+            const movable = people.map((p) => (chatNow && (p.id === chatNow.aId || p.id === chatNow.bId) ? { ...p, held: true } : p));
+            for (const m of fillViewTargets(field, movable, rnd)) {
+                const p = people.find((x) => x.id === m.id)!;
+                if (this.viewSnapSec > 0) { p.walker.x = m.x; p.walker.y = m.y; }
+                setWalkTarget(p.walker, m.x, m.y);
+                step.speeds[m.id] = this.cfg.walk.speedPxPerSec * 2;
+            }
+        }
         // 讓場子的路人快步走
         if (z) for (const p of people) if (!p.held && p.walker.phase === 'walk') step.speeds[p.id] = this.cfg.walk.speedPxPerSec * 2;
         return { directed, speeds: step.speeds };
