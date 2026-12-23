@@ -127,7 +127,8 @@ export function layoutLordChoice(w: number, h: number, avoid: readonly Rect[] = 
             const avatars = avX.map((x): Rect => ({ x, y: nameY + NAME_H * u, w: AV * u, h: AV * u }));
             const title: Rect = sides
                 ? { x: bx, y: by + BTN_H * u, w: rowW * u, h: TITLE_H * u }
-                : { x: left + (PAD + AV) * u, y: by + (BTN_H + NAME_H) * u, w: pw - 2 * (PAD + AV) * u, h: TITLE_H * u };
+                // 直拿：兩個頭像中間整塊給標題（可換兩行）
+                : { x: left + (PAD + AV) * u, y: by + BTN_H * u, w: pw - 2 * (PAD + AV) * u, h: (NAME_H + AV) * u };
             return { panel, buttons, title, avatars, names, font: BTN_H * 0.3 * u, fits: true };
         }
     }

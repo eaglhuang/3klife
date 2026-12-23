@@ -19,6 +19,7 @@ import {
     buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
 } from '../LifeStoryFlow';
 import { pickPortraitPath } from '../LifeActorHead';
+import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY } from '../LifeTextLayout';
 import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
@@ -146,7 +147,7 @@ export class LifeStoryHost {
     private perfChoice: LordChoice | null = null;
     /** 目前這件事兩人有走到一起演 */
     private staged = false;
-    private floats: Node[] = [];
+    private floats: { node: Node; maxY: number }[] = [];
     /** 小劇場的壓暗與跳過鈕 */
     private stageNodes: Node[] = [];
 
@@ -165,8 +166,8 @@ export class LifeStoryHost {
         if (this.disposed) return;
         const watching = this.o.watching();
         this.clock.advance(dt, watching);
-        this.floats = this.floats.filter((n) => n.isValid);
-        this.floats.forEach((n) => n.setPosition(n.position.x, n.position.y + dt * this.o.headH() * 0.25, 0));
+        this.floats = this.floats.filter((f) => f.node.isValid);
+        this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position.x, Math.min(maxY, n.position.y + dt * this.o.headH() * 0.25), 0));
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
@@ -390,14 +391,17 @@ export class LifeStoryHost {
         placeBox(back, lay.panel.x, lay.panel.y, lay.panel.w, lay.panel.h);
         this.roundBox(back, lay.panel.w, lay.panel.h, 'FFF6E0');
         const title = this.lineLordText('life.lord.title_pair').replace('{a}', nameOf(ids[0])).replace('{b}', nameOf(ids[1]));
-        this.label(root, 'Title', title, lay.title, Math.min(lay.font, lay.title.w / Math.max(1, Array.from(title).length) * 1.1));
+        this.label(root, 'Title', title, lay.title, lay.font, 2);
         lay.avatars.forEach((r, i) => {
             const av = newUiNode(`Avatar_${i}`, root);
             placeBox(av, r.x, r.y, r.w, r.h);
             this.roundBox(av, r.w, r.h, 'E8D9BC');
             const realId = this.o.actors().find((a) => a.lifeId === ids[i])?.realId ?? ids[i];
             const path = pickPortraitPath(realId, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
-            if (path) this.loadPicture(av, path, r.w / 2, r.h / 2, r.w * 0.92);
+            const face = newUiNode('Face', av);
+            this.paintGenericHead(face.addComponent(Graphics), r.w, r.h);
+            // pickPortraitPath 回的路徑已含 /texture，loadPicture 會再接一次
+            if (path) this.loadPicture(av, path.replace(/\/texture$/, ''), r.w / 2, r.h / 2, r.w * 0.92, face);
             this.label(root, `Name_${i}`, nameOf(ids[i]), lay.names[i], lay.names[i].h * 0.85);
         });
         const fills = ['F3D6C9', 'E6EEF5', 'F7E7B5'];
@@ -430,12 +434,28 @@ export class LifeStoryHost {
         g.stroke();
     }
 
-    private label(parent: Node, name: string, text: string, r: Rect, font: number): void {
-        const lb = makeLabel(parent, name, Math.round(font), BUBBLE_TEXT);
-        lb.string = text;
-        lb.lineHeight = Math.round(font * 1.2);
+    private label(parent: Node, name: string, text: string, r: Rect, font: number, maxLines = 1): void {
+        const fit = fitText(text, r.w - 4, r.h, font, maxLines);
+        const lb = makeLabel(parent, name, fit.font, BUBBLE_TEXT);
+        lb.string = fit.lines.join('\n');
+        lb.lineHeight = Math.round(fit.font * 1.25);
         fitLabel(lb, r.w, r.h);
-        lb.node.setPosition(r.x + r.w / 2, r.y + r.h / 2, 0);
+        lb.enableWrapText = maxLines > 1;
+        lb.node.setPosition(r.x, r.y, 0); // 節點錨點在左下角
+    }
+
+    /** 沒有頭像圖時的通用 Q 頭 */
+    private paintGenericHead(g: Graphics, w: number, h: number): void {
+        g.fillColor = hexToColor('3A2E1F');
+        g.circle(w / 2, h * 0.56, w * 0.34);
+        g.fill();
+        g.fillColor = hexToColor('F2C9A0');
+        g.circle(w / 2, h * 0.46, w * 0.29);
+        g.fill();
+        g.fillColor = hexToColor('3A2E1F');
+        g.circle(w * 0.4, h * 0.46, w * 0.035);
+        g.circle(w * 0.6, h * 0.46, w * 0.035);
+        g.fill();
     }
 
     /** 圖載到才蓋上（並收掉暫代圖示）；載不到什麼都不做 */
@@ -491,20 +511,25 @@ export class LifeStoryHost {
         const key = n > 0 ? 'up' : n < 0 ? 'down' : 'same';
         const text = this.lineLordText(`life.lord.affinity.${key}`).replace('{n}', String(Math.abs(n)));
         const font = this.bigFont();
-        [life.actor, life.target ?? ''].forEach((id) => {
-            const root = this.rootOf(id);
-            if (!root) return;
+        const root = this.rootOf(life.actor);
+        if (root) {
+            const other = life.target ? this.rootOf(life.target) : null;
+            const pos = layoutAffinityFloat(
+                { x: root.position.x, y: root.position.y, bodyH: this.o.bodyH(life.actor) },
+                other && life.target ? { x: other.position.x, y: other.position.y, bodyH: this.o.bodyH(life.target) } : null,
+                font * 1.4,
+            );
             const node = newUiNode(FLOAT_NODE, root);
-            node.setPosition(0, this.o.bodyH(id) * 0.4, 0);
+            node.setPosition(pos.x, pos.y, 0);
             const lb = makeLabel(node, 'Text', font, hexToColor(n > 0 ? '1E7B34' : n < 0 ? 'C0392B' : '6B5B45'));
             lb.string = text;
             lb.enableOutline = true;
             lb.outlineColor = BUBBLE_FILL;
             lb.outlineWidth = Math.max(2, Math.round(font * 0.12));
             fitLabel(lb, font * 8, font * 1.4);
-            lb.node.setPosition(0, 0, 0);
-            this.floats.push(node);
-        });
+            lb.node.setPosition(-font * 4, -font * 0.7, 0);
+            this.floats.push({ node, maxY: pos.maxY });
+        }
     }
 
     /** 收掉走到一起的演出（怒氣、浮字），兩人回原位 */
@@ -722,17 +747,19 @@ export class LifeStoryHost {
         if (!root || !text) return;
         this.removeChild(lifeId, BUBBLE_NODE);
         const font = this.bigFont();
-        const len = Array.from(text).length;
-        const perLine = Math.max(1, Math.min(len, 9));
-        const w = Math.max(MIN_W, perLine * font + PAD_X * 2);
-        const boxH = Math.ceil(len / perLine) * font * 1.3 + font * 0.5;
+        const lay = layoutBubble(text, font, PAD_X, MIN_W, font * 9 + PAD_X * 2);
+        const w = lay.w;
+        const boxH = lay.h;
+        const boxY = this.o.bodyH(lifeId) + 4;
         // 兩人靠很近：後回話的在下面，先說的往上讓
         const life = this.perfLife;
         const other = life ? (life.actor === lifeId ? life.target : life.actor) : null;
         const prev = other ? this.rootOf(other)?.getChildByName(BUBBLE_NODE) : null;
-        if (prev && prev.isValid) prev.setPosition(prev.position.x, prev.position.y + boxH + 6, 0);
+        if (prev && prev.isValid && prev.parent) {
+            prev.setPosition(prev.position.x, liftedBubbleY(prev.parent.position.y, prev.position.y, root.position.y, boxY, boxH, 6), 0);
+        }
         const box = newUiNode(BUBBLE_NODE, root);
-        box.setPosition(-w / 2, this.o.bodyH(lifeId) + 4, 0);
+        box.setPosition(-w / 2, boxY, 0);
         box.getComponent(UITransform)?.setContentSize(w, boxH);
         const g = box.addComponent(Graphics);
         g.fillColor = BUBBLE_FILL;
@@ -742,11 +769,10 @@ export class LifeStoryHost {
         g.fill();
         g.stroke();
         const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
-        lb.lineHeight = Math.round(font * 1.3);
-        lb.string = text;
+        lb.lineHeight = lay.lineH;
+        lb.string = lay.lines.join('\n');
         fitLabel(lb, w, boxH, PAD_X);
         lb.enableWrapText = true;
-        lb.node.setPosition(w / 2, boxH / 2, 0);
     }
 
     private clearVisuals(): void {
