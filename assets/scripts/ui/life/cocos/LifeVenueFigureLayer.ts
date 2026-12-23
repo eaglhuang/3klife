@@ -10,6 +10,8 @@
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
+import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
+import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
@@ -33,6 +35,8 @@ export interface VenueFigureEntry {
     readonly path: string;
     /** 同一人用於排序的穩定鍵（真實武將 id） */
     readonly sortKey: string;
+    /** 走路格圖設定（有＝站著的待機格圖，載入失敗就退回上面的全身圖）；沒有就只畫全身圖 */
+    readonly walk?: WalkSheetConfig | null;
 }
 
 export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
@@ -45,6 +49,8 @@ export class LifeVenueFigureLayer {
     private token = 0;
     private textures: Texture2D[] = [];
     private readonly bodies: Node[] = [];
+    /** 走路格圖（待機）：每人一個，hide 時銷毀；貼圖由 WalkSheetView 的快取管，不在這裡釋放 */
+    private walkViews: WalkSheetView[] = [];
     private readonly figures = new Map<string, ShownFigure>();
     private bubbleRoot: Node | null = null;
     private bubble: Node | null = null;
@@ -87,29 +93,58 @@ export class LifeVenueFigureLayer {
             group.setSiblingIndex(p.order);
             node.on(Node.EventType.TOUCH_START, () => undefined);
             node.on(Node.EventType.TOUCH_END, () => onTap(e.id));
-            resources.load(`${e.path}/texture`, Texture2D, (err, tex) => {
-                if (err || !tex || token !== this.token || !node.isValid) return;
-                tex.addRef();
-                this.textures.push(tex);
-                const f = new SpriteFrame();
-                f.texture = tex;
-                node.getComponent(Sprite)!.spriteFrame = f;
-                const aspect = tex.width > 0 && tex.height > 0 ? tex.width / tex.height : 0.5;
-                const fw = fh * aspect;
-                // 腳底與身體中線對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）；整張圖（含兵器）水平夾在可見畫面內
-                const left = venueFigureClampLeft(cx - fw * fit.centerX, fw, viewW);
-                const figX = left + fw * fit.centerX;
-                placeBox(node, left, footY - fh * fit.footDrop, fw, fh);
-                shadow.setPosition(figX, footY, 0);
-                const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬：長兵器不會把影子撐大
+            const loadFull = (): void => {
+                resources.load(`${e.path}/texture`, Texture2D, (err, tex) => {
+                    if (err || !tex || token !== this.token || !node.isValid) return;
+                    tex.addRef();
+                    this.textures.push(tex);
+                    const f = new SpriteFrame();
+                    f.texture = tex;
+                    node.getComponent(Sprite)!.spriteFrame = f;
+                    const aspect = tex.width > 0 && tex.height > 0 ? tex.width / tex.height : 0.5;
+                    const fw = fh * aspect;
+                    // 腳底與身體中線對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）；整張圖（含兵器）水平夾在可見畫面內
+                    const left = venueFigureClampLeft(cx - fw * fit.centerX, fw, viewW);
+                    const figX = left + fw * fit.centerX;
+                    placeBox(node, left, footY - fh * fit.footDrop, fw, fh);
+                    shadow.setPosition(figX, footY, 0);
+                    const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬：長兵器不會把影子撐大
+                    const g = shadow.addComponent(Graphics);
+                    g.fillColor = SHADOW;
+                    g.ellipse(0, 0, shadowR, shadowR / 4);
+                    g.fill();
+                    group.active = true;
+                    this.bodies.push(node);
+                    this.breathe(node, p.order * 0.35);
+                    this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
+                    if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
+                });
+            };
+            if (!e.walk) { loadFull(); continue; }
+            // 有走路格圖：先載格圖，載失敗才退回全身圖（loadFull）
+            const cfg = e.walk;
+            const k = fh / cfg.bodyH;
+            const bw = cfg.cellW * k;
+            const bh = cfg.cellH * k;
+            const footOff = (cfg.cellH - cfg.footY) * k; // 格子底到腳底的距離（錨點在腳底）
+            const left = venueFigureClampLeft(cx - bw * cfg.centerX / cfg.cellW, bw, viewW);
+            const bodyX = left + bw * cfg.centerX / cfg.cellW;
+            loadWalkSheetTexture(cfg).then((wtex) => {
+                if (!wtex) { loadFull(); return; }
+                if (token !== this.token || !group.isValid || !node.isValid) return;
+                placeBox(node, left, footY - footOff, bw, bh);
+                node.getComponent(Sprite)!.enabled = false; // 只留點擊範圍，不畫白方塊
+                const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬
+                shadow.setPosition(bodyX, footY, 0);
                 const g = shadow.addComponent(Graphics);
                 g.fillColor = SHADOW;
                 g.ellipse(0, 0, shadowR, shadowR / 4);
                 g.fill();
+                const view = new WalkSheetView(group, wtex, cfg, fh);
+                view.node.setPosition(bodyX, footY, 0);
+                this.walkViews.push(view);
                 group.active = true;
-                this.bodies.push(node);
-                this.breathe(node, p.order * 0.35);
-                this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
+                this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
@@ -188,11 +223,19 @@ export class LifeVenueFigureLayer {
         this.bubbleRoot = null;
         for (const b of this.bodies) Tween.stopAllByTarget(b);
         this.bodies.length = 0;
+        const walks = this.walkViews;
+        this.walkViews = [];
+        for (const w of walks) w.destroy(); // 先拆格圖節點，再動根節點
         this.figures.clear();
         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
         const texs = this.textures;
         this.textures = [];
         for (const t of texs) t.decRef();
+    }
+
+    /** 每幀推進走路格圖（待機）；沒有格圖的人不影響 */
+    public tick(dt: number): void {
+        for (const w of this.walkViews) w.tick(dt);
     }
 
     public destroy(): void {

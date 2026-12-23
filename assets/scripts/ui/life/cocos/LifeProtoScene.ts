@@ -59,6 +59,10 @@ import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 import { INVALID_HANDLE } from '../../../shared/presentation/anim/types';
 import type { ActorHandle, QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
 import { createQHeadPool } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
+import { loadWalkSheetTexture, releaseWalkSheetTextures } from '../../../shared/presentation/anim/cocos/WalkSheetView';
+import { findWalkSheet, type WalkSheetConfig, type WalkSheetManifest } from '../../../shared/presentation/anim/WalkSheetModel';
+import walkSheetsJson from '../../../../resources/data/life-walk-sheets.json';
+import { LifeWalkSheetFigure } from './LifeWalkSheetFigure';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
 import { parseSymbolData } from '../../../shared/presentation/symbol/QSymbolData';
 import { QSymbolView } from '../../../shared/presentation/symbol/QSymbolView';
@@ -1827,6 +1831,8 @@ export class LifeProtoScene extends Component {
     /** 按需載入：每位武將目前掛著的貼圖（離開大街就 decRef 放掉）與已在大街載入的人 */
     private readonly actorTex = new Map<string, Texture2D>();
     private readonly figureLoaded = new Set<string>();
+    /** 大街上已換成走路格圖的武將（離場時 destroy） */
+    private readonly walkFigures = new Map<string, LifeWalkSheetFigure>();
 
     /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡） */
     private chatBubble(a: Actor): void {
@@ -2108,6 +2114,8 @@ export class LifeProtoScene extends Component {
     }
 
     private releaseActorFigure(a: Actor): void {
+        const wf = this.walkFigures.get(a.id);
+        if (wf) { this.walkFigures.delete(a.id); wf.destroy(); }
         a.view.root.active = false;
         const tex = this.actorTex.get(a.id);
         if (!tex) return;
@@ -2120,6 +2128,49 @@ export class LifeProtoScene extends Component {
 
     /** 換上 Q 版全身圖；沒有圖的人不站出來（改列左側頭像欄），不再畫圓形 Q 頭 */
     private applyActorFigure(a: Actor): void {
+        if (!a.figure) return;
+        const walk = this.walkSheetOf(a.id);
+        if (!walk) { this.applyFullBodyFigure(a); return; }
+        // 有走路格圖：先用格圖；載失敗（或設定不合法）才退回全身圖
+        void loadWalkSheetTexture(walk).then((tex) => {
+            if (!this.isValid) return;
+            if (tex) this.attachWalkFigure(a, tex, walk);
+            else this.applyFullBodyFigure(a);
+        });
+    }
+
+    /** 這位武將的走路格圖設定（沒有或不合法＝null，維持原樣） */
+    private walkSheetOf(lifeId: string): WalkSheetConfig | null {
+        return findWalkSheet(walkSheetsJson as unknown as WalkSheetManifest, this.realIdOfActor(lifeId));
+    }
+
+    /** 掛上走路格圖（與全身圖互斥；仍在大街上、還沒掛過才掛） */
+    private attachWalkFigure(a: Actor, tex: Texture2D, cfg: WalkSheetConfig): void {
+        if (!this.isValid || !a.view.root.isValid) return;
+        if (!this.figureLoaded.has(a.id) || this.walkFigures.has(a.id) || this.actorTex.has(a.id)) return;
+        this.walkFigures.set(a.id, LifeWalkSheetFigure.attach(a.view, tex, cfg, this.bodyH(a)));
+        a.view.root.active = true;
+        this.symbols.system.setHeadActivity(a.symId, a.activity);
+    }
+
+    /** 每幀（anim 之後）同步走路格圖：走／停、朝向、身高、影子 */
+    private syncWalkFigures(dt: number): void {
+        if (this.walkFigures.size === 0) return;
+        for (const a of this.actors) {
+            const wf = this.walkFigures.get(a.id);
+            if (wf) wf.follow(a.walker.x, a.walker.y, this.bodyH(a), dt);
+        }
+    }
+
+    /** 拆掉全部走路格圖（離場或場景銷毀前）；節點已銷毀時只放掉記錄 */
+    private clearWalkFigures(): void {
+        const all = Array.from(this.walkFigures.values());
+        this.walkFigures.clear();
+        for (const wf of all) wf.destroy();
+    }
+
+    /** 全身圖（既有做法）；沒有格圖、或格圖載失敗時走這裡 */
+    private applyFullBodyFigure(a: Actor): void {
         if (!a.figure) return;
         resources.load(a.figure, Texture2D, (err, tex) => {
             if (err || !tex) return;
@@ -2219,11 +2270,12 @@ export class LifeProtoScene extends Component {
             countSoFar: this.consumeCounts.get(key) ?? 0,
             mood: st?.mood ?? 0,
         });
-        UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: r.reason }) })}`);
+        UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: (r as { reason?: string }).reason }) })}`);
         if (!r.ok) {
-            const msg = r.reason === 'poor'
+            const reason = (r as { reason?: string }).reason;
+            const msg = reason === 'poor'
                 ? this.tr('life.shop.consume.poor', '錢不夠。')
-                : r.reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。') : null;
+                : reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。') : null;
             if (msg) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
             return;
         }
@@ -2892,7 +2944,7 @@ export class LifeProtoScene extends Component {
         const entries: VenueFigureEntry[] = [];
         for (const a of this.actors) {
             if (a.sceneId !== this.practiceSceneId || !a.figure) continue;
-            entries.push({ id: a.id, path: a.figure.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id) });
+            entries.push({ id: a.id, path: a.figure.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: this.walkSheetOf(a.id) });
         }
         const shown = layer.show(this.practiceSceneId, entries, art, this.h > this.w,
             venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id), (key, zh) => this.tr(key, zh));
@@ -4044,6 +4096,8 @@ export class LifeProtoScene extends Component {
         this.civilians?.tick(dt);
         this.passerbyTalk?.tick(dt);
         this.anim.update(dt);
+        this.syncWalkFigures(dt);
+        this.venueFigures?.tick(dt);
         this.symbols.tick(dt);
         this.lighting.update(dt);
         this.refreshSwipeHint();
@@ -4287,6 +4341,8 @@ export class LifeProtoScene extends Component {
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('venueFigures.hide', () => this.venueFigures?.hide());
+        step('walkFigures.clear', () => this.clearWalkFigures());
+        step('walkSheets.release', () => releaseWalkSheetTextures());
         step('avatarColumn.destroy', () => this.avatarColumn?.destroy());
         this.avatarColumn = null;
         for (const a of this.actors) step(`clearFaceFrames:${a.id}`, () => { if (a.view.root.isValid) a.view.clearFaceFrames(); });
