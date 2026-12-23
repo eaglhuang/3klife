@@ -51,6 +51,7 @@ export const LORD_ACTION_CODES: Readonly<Record<string, string>> = Object.freeze
     passedOver: 'x',
     equip: 'e',
     payroll: 'l',
+    visit: 'v',
 });
 
 /** 結果代號（只增不改、不重用）；沒有結果是 _ */

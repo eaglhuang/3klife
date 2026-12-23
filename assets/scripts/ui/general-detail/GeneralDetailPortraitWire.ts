@@ -132,6 +132,7 @@ function handlersOf(): GeneralDetailHandlers {
     const screen = open.screen;
     return {
         onBack: () => open.host.requestClose(),
+        onDwell: (id, sec) => { try { services().session.lordBondVisit(id, sec); } catch { /* 記錄失敗不影響畫面 */ } },
         // 換人交給舊畫面的 onRequestCycle（它會再呼叫 show），新畫面由 show 重開
         onCycle: (step) => open.host.onRequestCycle?.(step),
         onLookAt: (id) => {
