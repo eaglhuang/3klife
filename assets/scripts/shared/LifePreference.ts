@@ -7,6 +7,30 @@ import { SCHEDULE_SEASONS, type SchedulePeriod, type SchedulePersona, type Sched
 
 /** 好友邀約接受率（依個性） */
 export const INVITE_ACCEPT: Readonly<Record<SchedulePersona, number>> = Object.freeze({ P_BOLD: 0.75, P_WITTY: 0.65, P_CALM: 0.55, P_PROUD: 0.45 });
+/** 邀約的地方：低於 dislike 算沒興趣、到 like 算喜歡 */
+export const INVITE_TASTE = Object.freeze({ dislike: 50, like: 70 });
+
+export interface Taster {
+    persona?: SchedulePersona;
+    role?: ScheduleRole;
+    delta?: Partial<TraitVector>;
+}
+
+/** 這個人多喜歡這件事（0～100）；招牌習慣一律 100，查不到分數當普通（60） */
+export function tasteOf(prefs: PreferenceTables, season: number, who: Taster, period: SchedulePeriod, activity: string, habit?: string): number {
+    if (habit === activity) return 100;
+    const tendency = prefs.tendencyOf(activity);
+    const score = tendency && who.persona && who.role ? prefs.score(season, who.persona, who.role, period, tendency) : null;
+    return score === null || !tendency ? 60 : Math.max(0, Math.min(100, score + (who.delta?.[tendency] ?? 0)));
+}
+
+/** 邀約合不合適：0＝不可邀、1＝一人喜歡另一人不討厭、2＝兩人都喜歡 */
+export function inviteFit(a: number, b: number): 0 | 1 | 2 {
+    if (a < INVITE_TASTE.dislike || b < INVITE_TASTE.dislike) return 0;
+    if (a >= INVITE_TASTE.like && b >= INVITE_TASTE.like) return 2;
+    return a >= INVITE_TASTE.like || b >= INVITE_TASTE.like ? 1 : 0;
+}
+
 /** 喜好偏移：每季最多、總上限、整季沒往來退多少（各傾向合計） */
 export const DRIFT_LIMITS = Object.freeze({ perSeason: 12, total: 30, idlePerSeason: 3 });
 

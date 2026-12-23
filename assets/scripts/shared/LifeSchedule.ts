@@ -7,7 +7,7 @@
  * 範本、全球統計、AI 等算法只留 ScheduleProvider 介面。
  */
 import { LIFE_TRAITS, type LifeEventType, type LifeTrait, type TraitVector } from './LifeProfileCodec';
-import { INVITE_ACCEPT, type PreferenceTables } from './LifePreference';
+import { INVITE_ACCEPT, inviteFit, tasteOf, type PreferenceTables } from './LifePreference';
 import type { ScheduleEntry, SchedulePeriod, SchedulePersona, ScheduleRole, ScheduleTable } from './HeroScheduleTable';
 
 /** 傾向的代號表與型別（不含存檔資料），給只需要詞彙的模組用 */
@@ -101,6 +101,11 @@ export interface ScheduleFriend {
     sociability: number;
     /** 朋友同一段日子的行程 */
     slots: readonly ScheduleSlot[];
+    /** 以下用來看他喜不喜歡要去的地方；省略當普通 */
+    name?: string;
+    persona?: SchedulePersona;
+    role?: ScheduleRole;
+    delta?: Partial<TraitVector>;
 }
 
 export interface ScheduleInput {
@@ -477,7 +482,7 @@ function settleEncounters(input: ScheduleInput, slots: ScheduleSlot[], log: Enco
     }
 }
 
-const SCORE = { table: 30, named: 55, noise: 22, yesterday: 15, dayBefore: 8, pickFloor: 0.4, friendWeekly: 3, namedWeekly: 5, nightRest: 45, friendThreshold: 30, eventSlotsPerDay: 2, liked: 0.25, likedMiddle: 60, eventTable: 0.4 };
+const SCORE = { table: 30, named: 55, noise: 22, yesterday: 15, dayBefore: 8, pickFloor: 0.4, friendWeekly: 3, namedWeekly: 5, nightRest: 45, friendThreshold: 30, outing: 4, eventSlotsPerDay: 2, liked: 0.25, likedMiddle: 60, eventTable: 0.4 };
 
 const traitValue = (s: ScheduleSubject, t: LifeTrait): number => s.innate[t] + (s.delta[t] ?? 0);
 const average = (traits: readonly LifeTrait[], f: (t: LifeTrait) => number): number => (traits.length === 0 ? 0 : traits.reduce((a, t) => a + f(t), 0) / traits.length);
@@ -663,17 +668,31 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
     const used = new Set<string>();
     // 招牌習慣今天做不做照「沒有後天偏移」的結果，其他時段不搶
     if (habitSlot !== undefined && habit) used.add(habit);
-    // 一天最多一次邀約：次數少的朋友先開口，挑他一個在外面的時段
-    let invite: { id: string; period: SchedulePeriod } | null = null;
+    // 一天最多一次邀約；只約兩人都不討厭且至少一人喜歡的事，兩人都喜歡優先
+    let invites: Array<{ id: string; period: SchedulePeriod; fit: number }> = [];
     if (!child) {
         for (const f of friends) {
             if (f.friendship < SCORE.friendThreshold || pullsOf(f.id) >= SCORE.friendWeekly) continue;
-            const free = f.slots.filter((x) => x.day === day && x.period !== 'night' && !x.reason.startsWith('fixed.') && !x.reason.startsWith('child.')
-                && x.locationId !== HOME_PLACE && x.locationId !== 'mkt_inn' && !input.fixed?.some((o) => o.day === day && o.period === x.period));
+            const theirHabit = f.name ? input.table.named(f.name)?.entry.activity : undefined;
+            const free: Array<{ period: SchedulePeriod; fit: number; weight: number }> = [];
+            for (const x of f.slots) {
+                if (x.day !== day || x.period === 'night' || x.reason.startsWith('fixed.') || x.reason.startsWith('child.') || x.locationId === HOME_PLACE
+                    || x.locationId === 'mkt_inn' || input.fixed?.some((o) => o.day === day && o.period === x.period)) continue;
+                const prefs = input.preferences;
+                const fit = prefs ? inviteFit(tasteOf(prefs, input.season, s, x.period, x.activity, habit), tasteOf(prefs, input.season, f, x.period, x.activity, theirHabit)) : 1;
+                const tendency = prefs?.tendencyOf(x.activity);
+                // 約人多半是出門玩樂、聊天
+                if (fit > 0) free.push({ period: x.period, fit, weight: tendency === 'social' || tendency === 'fun' ? SCORE.outing : 1 });
+            }
             if (free.length === 0) continue;
-            invite = { id: f.id, period: free[Math.floor(scheduleRoll(`${input.seed}|${s.id}|${day}|invite-at|${f.id}|${salt}`) * free.length)].period };
-            break;
+            const best = free.reduce((a, x) => Math.max(a, x.fit), 0);
+            const pool = free.filter((x) => x.fit === best);
+            let dart = scheduleRoll(`${input.seed}|${s.id}|${day}|invite-at|${f.id}|${salt}`) * pool.reduce((a, x) => a + x.weight, 0);
+            const pick = pool.find((x) => (dart -= x.weight) < 0) ?? pool[0];
+            invites.push({ id: f.id, period: pick.period, fit: pick.fit });
         }
+        // 兩人都喜歡的先；同分照朋友輪到的順序
+        invites = invites.sort((a, b) => b.fit - a.fit).slice(0, 1);
     }
     // 大事最多左右一天兩格，其餘照常過日子
     let eventSlots = 0;
@@ -757,7 +776,7 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
                 continue;
             }
             // 好友邀約：服喪練劍時不找；答不答應看個性
-            if (invite?.id !== f.id || invite.period !== period) continue;
+            if (!invites.some((x) => x.id === f.id && x.period === period)) continue;
             if (slot.reason === 'event.kinDeath' || (open && !open.has(theirs.locationId))) continue;
             if (blocked(theirs.activity) || used.has(theirs.activity)) continue;
             const accepted = scheduleRoll(`${input.seed}|${s.id}|${day}|accept|${f.id}`) < INVITE_ACCEPT[s.persona];

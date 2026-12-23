@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { adaptHeroScheduleTable, type SchedulePersona } from '../assets/scripts/shared/HeroScheduleTable';
-import { INVITE_ACCEPT, adaptPreferenceTables, applyDrift, effectiveDrift } from '../assets/scripts/shared/LifePreference';
+import { INVITE_ACCEPT, INVITE_TASTE, adaptPreferenceTables, applyDrift, effectiveDrift, tasteOf } from '../assets/scripts/shared/LifePreference';
 import { decodeLifeProfile, emptyLifeProfile, encodeLifeProfile } from '../assets/scripts/shared/LifeProfileCodec';
 import { effectiveStrength, isVitalRelation } from '../assets/scripts/shared/LifeProfileStore';
 import { formulaScheduleProvider, zeroTraits, type ScheduleInput, type ScheduleSubject } from '../assets/scripts/shared/LifeSchedule';
@@ -15,6 +15,24 @@ const subject = (extra: Partial<ScheduleSubject> = {}): ScheduleSubject => ({ id
 const input = (extra: Partial<ScheduleInput> = {}): ScheduleInput => ({ seed: 'p', startDay: 1, days: 1, season: 0, subject: subject(), table: TABLE, preferences: PREFS, events: [], ...extra });
 const plan = (i: ScheduleInput) => formulaScheduleProvider.plan(i);
 const friend = () => ({ id: 'zhang-fei', friendship: 90, sociability: 90, slots: plan(input({ days: 120, subject: subject({ id: 'zhang-fei', name: '張飛', persona: 'P_BOLD' }) })).slots });
+
+const SIX: ReadonlyArray<[string, string, SchedulePersona, ScheduleSubject['role'], string[]]> = [
+    ['guan-yu', '關羽', 'P_PROUD', 'warrior', ['zhang-fei', 'zhuge']],
+    ['zhang-fei', '張飛', 'P_BOLD', 'warrior', ['guan-yu', 'lu-bu']],
+    ['zhuge', '諸葛亮', 'P_CALM', 'strategist', ['guan-yu', 'xiao-qiao']],
+    ['lu-bu', '呂布', 'P_PROUD', 'warrior', ['diao-chan', 'zhang-fei']],
+    ['diao-chan', '貂蟬', 'P_CALM', 'female_general', ['xiao-qiao', 'lu-bu']],
+    ['xiao-qiao', '小喬', 'P_WITTY', 'female_general', ['diao-chan', 'zhuge']],
+];
+const who = (id: string): ScheduleSubject => {
+    const [, name, persona, role] = SIX.find((x) => x[0] === id)!;
+    return subject({ id, name, persona, role, sociability: 70 });
+};
+/** 六人各排 30 天，朋友用自己那段日子的行程來約 */
+const sixDays = (seed: string) => SIX.map(([id, , , , friendIds]) => {
+    const friends = friendIds.map((f) => ({ id: f, name: who(f).name, persona: who(f).persona, role: who(f).role, friendship: 80, sociability: 70, slots: plan(input({ seed, days: 30, subject: who(f) })).slots }));
+    return { id, friends, result: plan(input({ seed, days: 30, subject: who(id), friends })) };
+});
 
 export function createLifePreferenceSuite(): TestSuite {
     const suite = new TestSuite('LifePreference');
@@ -72,6 +90,35 @@ export function createLifePreferenceSuite(): TestSuite {
             all.push(yes / asked);
         }
         assert.isTrue(Math.abs(all.reduce((a, x) => a + x, 0) / 4 - 0.6) < 0.06, '平均約六成');
+    });
+
+    suite.test('六人 30 天：去招牌或喜歡的地方至少六成', () => {
+        for (const seed of ['cmp', 'a', 'b']) {
+            for (const { id, result } of sixDays(seed)) {
+                const me = who(id);
+                const habit = TABLE.named(me.name);
+                const liked = result.slots.filter((x) => (habit && (x.activity === habit.entry.activity || x.locationId === habit.entry.locationId))
+                    || tasteOf(PREFS, 0, me, x.period, x.activity) >= INVITE_TASTE.like).length;
+                assert.isTrue(liked / result.slots.length >= 0.6, `${seed} ${me.name} ${liked}/${result.slots.length}`);
+            }
+        }
+    });
+
+    suite.test('邀約不去雙方都沒興趣的地方；關羽一個月被約不會太多', () => {
+        let guan = 0;
+        for (const seed of ['cmp', 'a', 'b', 'c']) {
+            for (const { id, friends, result } of sixDays(seed)) {
+                const me = who(id);
+                for (const x of result.slots.filter((v) => v.reason === 'friend.pull')) {
+                    const f = friends.find((v) => v.id === x.companionId)!;
+                    const mine = tasteOf(PREFS, 0, me, x.period, x.activity, TABLE.named(me.name)?.entry.activity);
+                    const theirs = tasteOf(PREFS, 0, f, x.period, x.activity, TABLE.named(f.name)?.entry.activity);
+                    assert.isTrue(Math.min(mine, theirs) >= INVITE_TASTE.dislike && Math.max(mine, theirs) >= INVITE_TASTE.like, `${seed} ${me.name}←${f.name} ${x.activity} ${mine}/${theirs}`);
+                    if (id === 'guan-yu') guan += 1;
+                }
+            }
+        }
+        assert.isTrue(guan / 4 >= 7 && guan / 4 <= 12, `關羽平均 ${guan / 4}`);
     });
 
     suite.test('偏移：每季最多 12、總共 30、整季沒往來退 3，存得回來', () => {
