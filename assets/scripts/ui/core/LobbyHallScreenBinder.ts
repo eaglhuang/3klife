@@ -17,7 +17,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
-import { hallBgCoverScale, hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
+import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -243,7 +243,7 @@ export class LobbyHallScreenBinder {
         if (!bg) return;
         const size = view.getVisibleSize();
         if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
-        const scale = hallBgCoverScale(size.width, size.height);
+        const scale = hallBgLandscapeScale(size.width, size.height);
         bg.setScale(scale, scale, 1);
     }
 

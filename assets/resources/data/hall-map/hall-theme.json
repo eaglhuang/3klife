@@ -9,7 +9,7 @@
     "landscapeFit": { "aspect": 1.2972972972972974, "zoom": 1.15, "crowdDropRatio": 0.1 }
   },
   "landscape": {
-    "$note": "橫屏背景（新欄位）：fit.zoom 為蓋滿畫面的 cover 倍率再乘的放大（1 等同原本）；fit.crowdDropRatio 人群往下移「畫面高×比例」（0 不位移）。預設保守，待重打包後量測再調。",
+    "$note": "橫屏背景（新欄位）：fit.zoom 乘在蓋滿畫面的 cover 倍率上（cover 不設 1 下限，小視窗會縮小底圖露出庭院與座席；1 為預設）；fit.crowdDropRatio 人群往下移「畫面高×比例」（0 不位移）。預設保守，待重打包後量測再調。",
     "fit": { "zoom": 1, "crowdDropRatio": 0 }
   },
   "night": { "startHour": 18, "endHour": 6 },
