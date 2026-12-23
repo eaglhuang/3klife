@@ -389,10 +389,10 @@ function addAftermath(input: ScheduleInput, stage: Stage, day: number, slots: Sc
         // 已經在做同一件事：只把緣由記到這件大事上，也不再被別的蓋掉
         const same = slots.findIndex((x) => x.activity === activity);
         if (same >= 0) {
-            if (!slots[same].reason.startsWith('fixed.')) slots[same] = { ...slots[same], reason, reasonRef: ref };
+            if (!slots[same].reason.startsWith('fixed.') && slots[same].reason !== 'friend.pull') slots[same] = { ...slots[same], reason, reasonRef: ref };
             return;
         }
-        const free = slots.filter((x) => periods.includes(PERIOD_LETTER[x.period]) && !x.reason.startsWith('fixed.') && !x.reason.startsWith('mourn.') && !x.reason.startsWith('joy.'));
+        const free = slots.filter((x) => periods.includes(PERIOD_LETTER[x.period]) && !x.reason.startsWith('fixed.') && !x.reason.startsWith('mourn.') && !x.reason.startsWith('joy.') && x.reason !== 'friend.pull');
         if (free.length === 0) return;
         const target = free[Math.floor(roll(activity) * free.length)];
         slots[slots.indexOf(target)] = { day, period: target.period, locationId, activity, companionId, reason, reasonRef: ref };
@@ -610,7 +610,7 @@ function addInterlude(input: ScheduleInput, day: number, slots: ScheduleSlot[], 
     const s = input.subject;
     if (!isInterludeDay(input.seed, s.id, day)) return;
     const roll = (k: string): number => scheduleRoll(`${input.seed}|${s.id}|${day}|interlude|${k}`);
-    const free = slots.filter((x) => x.period !== 'night' && !/^(fixed|event|mourn|joy)\./.test(x.reason) && x.reason !== 'grudge');
+    const free = slots.filter((x) => x.period !== 'night' && !/^(fixed|event|mourn|joy)\./.test(x.reason) && x.reason !== 'grudge' && x.reason !== 'friend.pull');
     if (free.length === 0) return;
     let target = free[Math.floor(roll('period') * free.length)];
     let kind = Math.floor(roll('kind') * 3);
