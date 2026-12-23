@@ -1,0 +1,300 @@
+{
+  "id": "self-difficulty-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "SelfDifficultyRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SelfDifficultyBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "self.difficulty.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "SelfDifficultyCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1000,
+        "height": 1100,
+        "skinSlot": "self.difficulty.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SelfDifficultyTitle",
+            "id": "selfDifficultyTitle",
+            "widget": {
+              "top": 24,
+              "left": 24,
+              "right": 220
+            },
+            "height": 64,
+            "text": "",
+            "styleSlot": "self.difficulty.label.title.portrait"
+          },
+          {
+            "type": "button",
+            "name": "SelfDifficultyBack",
+            "id": "btnDifficultyBack",
+            "widget": {
+              "top": 24,
+              "right": 24
+            },
+            "width": 180,
+            "height": 64,
+            "skinSlot": "self.difficulty.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SelfDifficultyBackLabel",
+                "id": "difficultyBackLabel",
+                "widget": {
+                  "top": 8,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "self.difficulty.label.button.portrait"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "btnDiffEasy",
+            "id": "btnDiffEasy",
+            "widget": {
+              "top": 140,
+              "left": 40
+            },
+            "width": 440,
+            "height": 440,
+            "skinSlot": "self.difficulty.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "diffEasyName",
+                "id": "diffEasyName",
+                "widget": {
+                  "top": 40,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 70,
+                "text": "",
+                "styleSlot": "self.difficulty.label.name.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffEasyStars",
+                "id": "diffEasyStars",
+                "widget": {
+                  "top": 150,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.stars.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffEasyReward",
+                "id": "diffEasyReward",
+                "widget": {
+                  "top": 260,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.reward.portrait"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "btnDiffNormal",
+            "id": "btnDiffNormal",
+            "widget": {
+              "top": 140,
+              "left": 520
+            },
+            "width": 440,
+            "height": 440,
+            "skinSlot": "self.difficulty.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "diffNormalName",
+                "id": "diffNormalName",
+                "widget": {
+                  "top": 40,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 70,
+                "text": "",
+                "styleSlot": "self.difficulty.label.name.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffNormalStars",
+                "id": "diffNormalStars",
+                "widget": {
+                  "top": 150,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.stars.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffNormalReward",
+                "id": "diffNormalReward",
+                "widget": {
+                  "top": 260,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.reward.portrait"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "btnDiffHard",
+            "id": "btnDiffHard",
+            "widget": {
+              "top": 620,
+              "left": 40
+            },
+            "width": 440,
+            "height": 440,
+            "skinSlot": "self.difficulty.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "diffHardName",
+                "id": "diffHardName",
+                "widget": {
+                  "top": 40,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 70,
+                "text": "",
+                "styleSlot": "self.difficulty.label.name.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffHardStars",
+                "id": "diffHardStars",
+                "widget": {
+                  "top": 150,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.stars.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffHardReward",
+                "id": "diffHardReward",
+                "widget": {
+                  "top": 260,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.reward.portrait"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "btnDiffNightmare",
+            "id": "btnDiffNightmare",
+            "widget": {
+              "top": 620,
+              "left": 520
+            },
+            "width": 440,
+            "height": 440,
+            "skinSlot": "self.difficulty.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "diffNightmareName",
+                "id": "diffNightmareName",
+                "widget": {
+                  "top": 40,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 70,
+                "text": "",
+                "styleSlot": "self.difficulty.label.name.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffNightmareStars",
+                "id": "diffNightmareStars",
+                "widget": {
+                  "top": 150,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.stars.portrait"
+              },
+              {
+                "type": "label",
+                "name": "diffNightmareReward",
+                "id": "diffNightmareReward",
+                "widget": {
+                  "top": 260,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "self.difficulty.label.reward.portrait"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

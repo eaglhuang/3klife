@@ -1,9 +1,9 @@
 // @spec-source → 戰法系統.md (doc_spec_0038)；PROG-2-1429 依建檔紀錄補標出處
 import { Faction, StatusEffect } from '../../../core/config/Constants';
-import { BattleSkillTargetMode, type BattleSkillRequest, type SkillExecutionResult } from '../../../shared/SkillRuntimeContract';
+import { type BattleSkillRequest, type SkillExecutionResult } from '../../../shared/SkillRuntimeContract';
 import { GAME_CONFIG } from '../../../core/config/Constants';
 import { BattleSkillDamageResolver } from '../BattleSkillDamageResolver';
-import { resolveBattleSkillProfile } from '../BattleSkillProfiles';
+import { isDirectDamageBattleSkill, resolveBattleSkillProfile } from '../BattleSkillProfiles';
 import { maximizeMorale } from '../../shared/Morale';
 import type { BattleSkillExecutionContext, BattleSkillResolver } from '../BattleSkillResolver';
 import { BattleSkillTargetSelector } from '../BattleSkillTargetSelector';
@@ -17,19 +17,7 @@ export class ProjectedDamageSkillResolver implements BattleSkillResolver {
   ) {}
 
   public canResolve(request: BattleSkillRequest): boolean {
-    const profile = resolveBattleSkillProfile(request.battleSkillId);
-    if (profile?.effectKind && profile.effectKind !== 'damage') {
-      return false;
-    }
-    return profile != null && [
-      BattleSkillTargetMode.EnemyAll,
-      BattleSkillTargetMode.EnemySingle,
-      BattleSkillTargetMode.Line,
-      BattleSkillTargetMode.Fan,
-      BattleSkillTargetMode.Tile,
-      BattleSkillTargetMode.Area,
-      BattleSkillTargetMode.AdjacentTiles,
-    ].includes(profile.targetMode);
+    return isDirectDamageBattleSkill(request.battleSkillId);
   }
 
   public execute(

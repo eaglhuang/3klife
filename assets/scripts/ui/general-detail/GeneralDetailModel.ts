@@ -23,6 +23,7 @@ import { kinLevelBetween } from '../../core/systems/KinBattleEffects';
 import type { DynamicRelation } from '../../core/systems/KinRelation';
 import { buildRelationGraph } from '../../core/systems/RelationGraph';
 import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
+import { withInheritedUltimates } from '../../core/systems/UltimateSlotUnlock';
 import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
@@ -251,9 +252,9 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     const general = ctx.general;
     const move = (name: string, full: string): MoveView => ({ name, brief: briefOf(full), full });
     const ids = general.tacticSlots?.length ? general.tacticSlots.map((slot) => slot.tacticId) : general.learnedTactics ?? [];
-    const slots = general.ultimateSlots ?? [];
+    const slots = withInheritedUltimates(general.ultimateSlots, general.inheritedUltimates);
     const life = general.rebirthCount ?? 1;
-    const opened = slots.filter((slot) => (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
+    const opened = slots.filter((slot) => slot.isUnlocked === true || (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
     const left = slots.length - opened.length;
     return {
         tactics: ids.map((id) => {

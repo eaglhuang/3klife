@@ -52,6 +52,9 @@ import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarMode
 import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { endTurnShouldConfirm } from '../shared/EndTurnDeployGate';
+import { BattlePhoneHud } from '../../ui/components/BattlePhoneHud';
+import { activeBattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
+import { PhonePortraitBoard } from './PhonePortraitBoard';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
@@ -64,6 +67,7 @@ import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { markReturnFromBattle } from '../../core/systems/PostBattleQuietGate';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
+import { resolveSelfDifficulty } from '../../core/systems/SelfDifficulty';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
 import { installQaBattleHooks, QA_BATTLE_HOOK_NAMES, QA_END_TURN_TRACE_LIMIT, releaseQaGlobals, snapshotQaGlobals } from '../../core/systems/QaBattleHooks';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
@@ -305,6 +309,9 @@ export class BattleScene extends Component {
       this.currentEncounterId = battleParams.encounterId;
       this.sceneContext.encounterId = battleParams.encounterId;
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
+      // 自選難度（沒有或功能關閉時為 null）：勝利獎勵結算要用，同一場沿用
+      const selfDifficulty = resolveSelfDifficulty(battleParams.selfDifficulty);
+      this.sceneContext.selfDifficulty = selfDifficulty;
 
       // 3. 從 encounters.json 讀取遭遇戰設定
       const encounter = await loadEncounter(this.currentEncounterId);
@@ -321,9 +328,10 @@ export class BattleScene extends Component {
       );
 
       // 4. 從 JSON 讀取武將設定（失敗時使用預設值）
-      const difficulty = resolveAiDifficulty(battleParams.aiDifficulty, encounter?.difficulty);
+      // 自選難度有值時難度用它，並略過戰力拉平（playerPower 傳 null）；沒有值走原本程式
+      const difficulty = selfDifficulty ?? resolveAiDifficulty(battleParams.aiDifficulty, encounter?.difficulty);
       const pg = await createGeneral(pgId, Faction.Player);
-      const enemyScale = await loadEnemyScale(this.currentEncounterId, difficulty, services().session.aiAdaptiveStreak, playerPowerOfGeneral(pg), egId);
+      const enemyScale = await loadEnemyScale(this.currentEncounterId, difficulty, services().session.aiAdaptiveStreak, selfDifficulty ? null : playerPowerOfGeneral(pg), egId);
       const eg = await createGeneral(egId, Faction.Enemy, enemyScale);
       // 存為類別欄位，供 RequestGeneralQuickView 事件轉接層查詢
       this._pg = pg;
@@ -481,6 +489,15 @@ export class BattleScene extends Component {
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
       // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才推估第一回合
       if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
+      // 手機版面（手機戰場版面規格-1222）：平板與電腦不受影響
+      if (canvas) {
+        BattlePhoneHud.mount(canvas, {
+          featRows: () => this.battleUIBridge?.featRows ?? [],
+          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
+          atHome: () => this._phoneBoard?.atHome ?? true,
+          goHome: () => this._phoneBoard?.goHome(),
+        });
+      }
       this.ctrl.publishEnemyIntent();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
@@ -552,7 +569,10 @@ export class BattleScene extends Component {
           setInfoPanelBottomLimit: (y) => this.battleScenePanel?.setUnitInfoBottomLimit?.(y),
         });
       }
-      this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));
+      this._deployPanelRuntime?.registerDragHoverCallback?.((point) => {
+        this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null);
+        this._phoneBoard?.onDragPoint(point);
+      });
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] deployRuntime 已連結: ${!!this._deployPanelRuntime}`);
 
       const snap = services().battle.getSnapshot();
@@ -634,6 +654,7 @@ export class BattleScene extends Component {
       this.sceneBackground = await initSceneBackground(this.node.scene!, backgroundId);
       // 棋盤上移讓位：棋盤與底圖同一個相似變換，最下排綠格不被底排蓋住（PROG-2-10567）
       await applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground);
+      if (canvas) this._mountPhoneBoard(canvas);
       SceneLoadProgress.step();
       // 切換背景是開發用按鈕，正式打包不顯示（PROG-2-1086）
       if (!isBattleCaptureMode && DEV) {
@@ -783,6 +804,8 @@ export class BattleScene extends Component {
   }
 
   onDestroy(): void {
+    this._phoneBoard?.dispose();
+    this._phoneBoard = null;
     this._portraitPan?.detach();
     this._portraitPan = null;
     peekOrientationManager()?.popLock('battle');
@@ -1111,6 +1134,23 @@ export class BattleScene extends Component {
     this.turnFlowManager?.onGeneralDuelRequest();
   }
 
+  /** 手機直拿的戰場鏡頭；其他裝置掛著但不作用 */
+  private _phoneBoard: PhonePortraitBoard | null = null;
+
+  private _mountPhoneBoard(canvas: Node): void {
+    const c = this.sceneContext;
+    this._phoneBoard = PhonePortraitBoard.mount(canvas, {
+      camera: () => this.getMainCamera(),
+      board: () => this.boardRenderer,
+      background: () => this.sceneBackground,
+      acting: () => c.isAdvancingTurn || c.isDrainingCombatVisual || c.combatVisualQueue.length > 0,
+      dragging: () => this._deployPanelRuntime?.dragging === true,
+      cancelDrag: () => this._deployPanelRuntime?.cancelDrag?.(),
+      hover: (x, y) => this.boardRenderer?.setDeployHoverCell(this._raycastBoardCell(x, y)),
+      restore: () => applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground),
+    });
+  }
+
   private _raycastBoardCell(screenX: number, screenY: number): { lane: number; depth: number } | null {
 
     const cam = this.getMainCamera();
@@ -1135,7 +1175,9 @@ export class BattleScene extends Component {
 
     const candidates: Array<{ lane: number; depth: number } | null> = [];
     candidates.push(raycastCell(screenX, screenY));
-    if (Math.abs(corrected.x - screenX) > 0.01 || Math.abs(corrected.y - screenY) > 0.01) {
+    // 手機直拿：棋盤有一部分在畫面外，換算過的備用點會打到看不見的格子，只信原始座標
+    const portraitPhone = activeBattlePhoneFrame()?.layout.orientation === 'portrait';
+    if (!portraitPhone && (Math.abs(corrected.x - screenX) > 0.01 || Math.abs(corrected.y - screenY) > 0.01)) {
       candidates.push(raycastCell(corrected.x, corrected.y));
     }
 

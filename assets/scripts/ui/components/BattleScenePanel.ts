@@ -13,6 +13,8 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
+import { phoneTutorialPlan, PHONE_TUTORIAL_FONT, PHONE_TUTORIAL_LINE } from '../../core/systems/BattlePhoneLayout';
+import { activeBattlePhoneFrame, canvasNodeOf, fitToPhoneRect, isBattlePhoneOverlayOpen, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, fitCoachPlacementToText, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
@@ -24,7 +26,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { UI_EVENTS } from '../core/UIEvents';
 import { battleTr } from '../../core/managers/BattleTr';
 import { ActionCommandComposite } from './ActionCommandComposite';
-import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
+import { BattleTouchEnlargeApplier, findNodeDeep } from '../core/BattleTouchEnlargeApplier';
 import type { BattleHUD } from './BattleHUD';
 import { BattleHUDComposite } from './BattleHUDComposite';
 import { BattleLogComposite } from './BattleLogComposite';
@@ -165,6 +167,8 @@ export class BattleScenePanel extends Component {
         const binder = host.binder;
         const root = host.node.getComponent(UITransform);
         if (!root) return;
+        const phoneCanvas = activeBattlePhoneFrame() ? canvasNodeOf(this.node) : null;
+        if (phoneCanvas) { this._layoutPhoneGuide(phoneCanvas, current); return; }
         this._guideTouch.refresh(host.node);
         const obstacles: CoachRect[] = [];
         const keepClear: CoachRect[] = [];
@@ -237,6 +241,54 @@ export class BattleScenePanel extends Component {
         if ((target as Node | null)?.name === ROUND_GUIDE_TARGET) ringTutorialHighlight(binder?.getNode('tutorialHighlight') ?? null);
         else for (const child of binder?.getNode('tutorialHighlight')?.children ?? []) child.active = child.name !== 'HighlightRing';
     }
+
+    /** 手機版教學卡：固定位置、只有「下一則」與「收起」；上一則、跳過、重新展開在選單的「說明」裡 */
+    private _layoutPhoneGuide(canvas: Node, current: OperationHint): void {
+        const frame = activeBattlePhoneFrame()!;
+        const binder = this._guideHost?.binder;
+        const card = binder?.getNode('guideCard');
+        if (!binder || !card) return;
+        const show = !this._guideMinimized && !isBattlePhoneOverlayOpen();
+        const text = this._guideText(current);
+        const target = show && current.target ? findNodeDeep(canvas, current.target) : null;
+        this._setTutorialCardOpen(show);
+        const sig = ['phone', frame.key, show, text, target?.activeInHierarchy === true].join('|');
+        if (sig === this._guideLayoutSig) return;
+        this._guideLayoutSig = sig;
+        binder.setActives({ guideCard: show, guideResume: false });
+        binder.setTexts({ guideText: text });
+        const visibleTarget = target?.activeInHierarchy && target.worldScale.x > 0 ? target : null;
+        placeTutorialTarget(binder, visibleTarget);
+        if (!show) return;
+        const { layout, unitsPerPx: u } = frame;
+        const plan = phoneTutorialPlan(layout, text.length);
+        const cardWidget = card.getComponent(Widget);
+        if (cardWidget) cardWidget.enabled = false;
+        card.getComponent(UITransform)?.setContentSize(plan.card.w * u, plan.card.h * u);
+        moveToPhoneRect(card, frame, plan.card, canvas);
+        for (const id of ['guidePrevious', 'guideSkip']) { const n = binder.getNode(id); if (n) n.active = false; }
+        const next = binder.getNode('guideNext');
+        const fold = binder.getNode('guideMinimize');
+        if (next) fitToPhoneRect(next, frame, plan.next, canvas);
+        if (fold) fitToPhoneRect(fold, frame, plan.fold, canvas);
+        const label = binder.getNode('guideText')?.getComponent(Label);
+        if (label) {
+            const tf = label.node.getComponent(UITransform)!;
+            label.overflow = Label.Overflow.SHRINK;
+            label.enableWrapText = true;
+            label.fontSize = Math.round(PHONE_TUTORIAL_FONT * u);
+            label.lineHeight = Math.round(PHONE_TUTORIAL_LINE * u);
+            tf.setContentSize(plan.text.w * u, plan.text.h * u);
+            moveToPhoneRect(label.node, frame, plan.text, canvas);
+        }
+        if (visibleTarget?.name === ROUND_GUIDE_TARGET) ringTutorialHighlight(binder.getNode('tutorialHighlight') ?? null);
+        else for (const child of binder.getNode('tutorialHighlight')?.children ?? []) child.active = child.name !== 'HighlightRing';
+    }
+
+    /** 手機選單「說明」：目前有沒有教學提示可看 */
+    public hasGuideHint(): boolean { return this._guideHint !== null; }
+    /** 手機選單「說明」：把收起的教學卡再打開 */
+    public expandGuide(): void { this._guideMinimized = false; this._guideLayoutSig = ''; this._layoutOperationGuide(); }
 
     onLoad(): void {
         services().initialize(this.node);

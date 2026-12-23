@@ -133,6 +133,11 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals('突擊|衝過去，一路撞開前面三格的敵人|衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。', [view.tactics[0].name, view.tactics[0].brief, view.tactics[0].full].join('|'));
         assert.equals('奧義1', view.ultimates.map((u) => u.name).join(','));
         assert.equals('奧義 1／2', view.ultimateTitle);
+        // 學府提前送的那一格，轉數還不到也要列出來
+        const gifted = buildSkills(ctx({ rebirthCount: 1, ultimateSlots: [{ slot: 1, ultimateId: 'u1' }, { slot: 2, ultimateId: 'u2', isUnlocked: true }] }, {
+            ultimates: new Map([['u1', ult('u1', 1)], ['u2', ult('u2', 2)]]),
+        }));
+        assert.equals('奧義 2／2', gifted.ultimateTitle);
         assert.equals('還有 1 招，復生後會一招一招打開。', view.leftNote);
         assert.equals('還沒學生活技能。到大街的店裡練就會了。', buildLife(ctx()).note);
     });

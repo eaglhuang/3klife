@@ -20,6 +20,7 @@ import {
     parseBattleTouchEnlargeConfig,
     touchHitLocalRect,
 } from '../../core/systems/BattleTouchEnlarge';
+import { activeBattlePhoneFrame } from './BattlePhoneFrame';
 import { designToScreenScale } from './TouchTargetMin';
 import { pickResolutionPolicy } from './AdaptiveResolution';
 
@@ -72,12 +73,13 @@ export class BattleTouchEnlargeApplier {
     refresh(host: Node): void {
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
-        const sig = `${frame.width.toFixed(1)}x${frame.height.toFixed(1)}/${design.width}x${design.height}/${this._cfg.activeBelowScale}`;
+        const sig = `${frame.width.toFixed(1)}x${frame.height.toFixed(1)}/${design.width}x${design.height}/${this._cfg.activeBelowScale}/${activeBattlePhoneFrame() ? 'phone' : ''}`;
         if (sig === this._signature) return;
 
         const fixedWidth = pickResolutionPolicy(frame.width, frame.height, design.width, design.height) === ResolutionPolicy.FIXED_WIDTH;
         const screenScale = designToScreenScale(frame.width, frame.height, design.width, design.height, fixedWidth);
-        const active = isTouchEnlargeActive(screenScale, this._cfg);
+        // 手機版面自己決定每顆鈕的大小，這裡就不再整群放大
+        const active = !activeBattlePhoneFrame() && isTouchEnlargeActive(screenScale, this._cfg);
 
         // 節點尚未建好（composite 還在 mount）時不記下簽名，下一幀再試，避免永遠漏套
         let missing = false;
