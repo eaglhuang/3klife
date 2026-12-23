@@ -1,0 +1,299 @@
+{
+  "task": "life-work-1223",
+  "requests": [
+    {
+      "key": "life.work.mkt_smithy.great.1",
+      "zhTW": "這刀，切豆腐不沾！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_smithy.great.2",
+      "zhTW": "師傅說要把鋪子傳我！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_smithy.ok.1",
+      "zhTW": "叮叮噹噹，一天過了。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_smithy.ok.2",
+      "zhTW": "馬蹄鐵十副，手好痠。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_smithy.flop.1",
+      "zhTW": "我打的是劍…不是鉤子？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_smithy.flop.2",
+      "zhTW": "鬍子！我的鬍子著火！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_tavern.great.1",
+      "zhTW": "全場的酒，都賣光了！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_tavern.great.2",
+      "zhTW": "客人說為我再來一罈！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_tavern.ok.1",
+      "zhTW": "客官慢走，小心門檻。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_tavern.ok.2",
+      "zhTW": "端了一天酒，沒偷喝。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_tavern.flop.1",
+      "zhTW": "試酒試著…就見底了。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_tavern.flop.2",
+      "zhTW": "把醋當酒，他還說好喝。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_teahouse.great.1",
+      "zhTW": "這壺茶，喝哭三個人！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_teahouse.great.2",
+      "zhTW": "有人說要娶…我的茶。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_teahouse.ok.1",
+      "zhTW": "燙杯、沖茶、聽八卦。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_teahouse.ok.2",
+      "zhTW": "隔壁桌正在談退婚。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_teahouse.flop.1",
+      "zhTW": "茶送錯桌，兩家吵翻了",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_teahouse.flop.2",
+      "zhTW": "我把茶葉渣端上去了…",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_grocery.great.1",
+      "zhTW": "買鹽的，被我賣了頭羊",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_grocery.great.2",
+      "zhTW": "老闆娘認我當乾兒子！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_grocery.ok.1",
+      "zhTW": "蔥三根，找您兩文。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_grocery.ok.2",
+      "zhTW": "理貨理到夢見蘿蔔。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_grocery.flop.1",
+      "zhTW": "糖罐裡…裝的是鹽？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.mkt_grocery.flop.2",
+      "zhTW": "算錯帳，倒貼三文錢。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.zhang_fei_tea",
+      "zhTW": "杯子太薄！不怪俺！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.zhang_fei_tavern",
+      "zhTW": "賣一碗，俺陪三碗！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.lu_bu_scare",
+      "zhTW": "我只是笑一笑，人呢？",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.lu_bu_smithy",
+      "zhTW": "鐵砧…被我打裂了。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.zhuge_smithy",
+      "zhTW": "順手做了隻會走的牛。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.guan_yu_grocery",
+      "zhTW": "客人先拜我，才買米。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.diao_chan_tavern",
+      "zhTW": "他們醉了都說是知己。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.quirk.xu_chu_grocery",
+      "zhTW": "貨架？我以為要扛走。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.come",
+      "zhTW": "來打工",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.pay",
+      "zhTW": "{0}領到工錢 {1} 金，收進私房錢",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.pay_pending",
+      "zhTW": "{0}賺到 {1} 金，發薪後入袋",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.grade.great",
+      "zhTW": "做得漂亮",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.grade.ok",
+      "zhTW": "中規中矩",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.grade.flop",
+      "zhTW": "搞砸了",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.no.quota",
+      "zhTW": "這季已經打滿工了",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.no.tired",
+      "zhTW": "累癱了，先去睡一覺",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.no.no_job",
+      "zhTW": "這家店現在不缺人手",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.left",
+      "zhTW": "本季還能打工 {0} 次",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    }
+  ]
+}

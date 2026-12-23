@@ -1,0 +1,381 @@
+{
+  "schema": "life-work-jobs.v1",
+  "status": "provisional",
+  "_comment": "打工第一版（使用者 12/23 裁定：工錢全歸武將、搞笑加一點狗血）。數值暫定。clip 取自 q-motion-clips.json；fx 為特效代號，由畫面層決定怎麼畫。lines 為中文備援，正式文字走 i18n-requests/life-work-1223.json。",
+  "perSeason": 4,
+  "gold": {
+    "great": 18,
+    "ok": 12,
+    "flop": 4
+  },
+  "exp": {
+    "great": 3,
+    "ok": 2,
+    "flop": 2
+  },
+  "odds": {
+    "great": 0.1,
+    "greatPerLevel": 0.09,
+    "greatFit": 0.12,
+    "flop": 0.34,
+    "flopPerLevel": 0.06,
+    "flopFit": 0.14,
+    "min": 0.04,
+    "max": 0.85
+  },
+  "jobs": {
+    "mkt_smithy": {
+      "skillIds": [
+        "smithing"
+      ],
+      "personalityFit": {
+        "Loyal": 0,
+        "Brave": 1,
+        "Wise": -0.5,
+        "Playful": -0.5
+      },
+      "act": "hammer"
+    },
+    "mkt_tavern": {
+      "skillIds": [
+        "cooking_brew",
+        "singing"
+      ],
+      "personalityFit": {
+        "Loyal": 0.5,
+        "Brave": 0,
+        "Wise": -0.5,
+        "Playful": 1
+      },
+      "act": "pour"
+    },
+    "mkt_teahouse": {
+      "skillIds": [
+        "tea_roast",
+        "music_tea",
+        "storytelling"
+      ],
+      "personalityFit": {
+        "Loyal": 0.5,
+        "Brave": -1,
+        "Wise": 1,
+        "Playful": 0
+      },
+      "act": "serve"
+    },
+    "mkt_grocery": {
+      "skillIds": [
+        "trading",
+        "snacks"
+      ],
+      "personalityFit": {
+        "Loyal": 1,
+        "Brave": -0.5,
+        "Wise": 0.5,
+        "Playful": -0.5
+      },
+      "act": "sell"
+    }
+  },
+  "quirks": [
+    {
+      "id": "zhang_fei_tea",
+      "generalId": "zhang-fei",
+      "venues": [
+        "mkt_teahouse"
+      ],
+      "grade": "flop",
+      "boost": 0.35
+    },
+    {
+      "id": "zhang_fei_tavern",
+      "generalId": "zhang-fei",
+      "venues": [
+        "mkt_tavern"
+      ],
+      "grade": "flop",
+      "boost": 0.2
+    },
+    {
+      "id": "lu_bu_scare",
+      "generalId": "lu-bu",
+      "venues": [
+        "mkt_tavern",
+        "mkt_teahouse",
+        "mkt_grocery"
+      ],
+      "grade": "flop",
+      "boost": 0.35
+    },
+    {
+      "id": "lu_bu_smithy",
+      "generalId": "lu-bu",
+      "venues": [
+        "mkt_smithy"
+      ],
+      "grade": "flop",
+      "boost": 0.15
+    },
+    {
+      "id": "zhuge_smithy",
+      "generalId": "zhuge-liang",
+      "venues": [
+        "mkt_smithy"
+      ],
+      "grade": "great",
+      "boost": 0.2
+    },
+    {
+      "id": "guan_yu_grocery",
+      "generalId": "guan-yu",
+      "venues": [
+        "mkt_grocery"
+      ],
+      "grade": "great",
+      "boost": 0.2
+    },
+    {
+      "id": "diao_chan_tavern",
+      "generalId": "diao-chan",
+      "venues": [
+        "mkt_tavern"
+      ],
+      "grade": "great",
+      "boost": 0.3
+    },
+    {
+      "id": "xu_chu_grocery",
+      "generalId": "xu-chu",
+      "venues": [
+        "mkt_grocery"
+      ],
+      "grade": "flop",
+      "boost": 0.2
+    }
+  ],
+  "quirkActs": {
+    "lu_bu_scare": "scare"
+  },
+  "acts": {
+    "hammer_great": [
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "spark"
+      },
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "spark"
+      },
+      {
+        "clip": "jumpSpin",
+        "sec": 0.5,
+        "fx": "shine"
+      }
+    ],
+    "hammer_ok": [
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "spark"
+      },
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "spark"
+      },
+      {
+        "clip": "idle",
+        "sec": 0.6
+      }
+    ],
+    "hammer_flop": [
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "spark"
+      },
+      {
+        "clip": "shake",
+        "sec": 0.5,
+        "fx": "fire"
+      },
+      {
+        "clip": "run",
+        "sec": 0.9,
+        "fx": "smoke"
+      }
+    ],
+    "pour_great": [
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "wine"
+      },
+      {
+        "clip": "jump",
+        "sec": 0.5,
+        "fx": "cheer"
+      }
+    ],
+    "pour_ok": [
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "wine"
+      },
+      {
+        "clip": "nod",
+        "sec": 0.5
+      }
+    ],
+    "pour_flop": [
+      {
+        "clip": "sip",
+        "sec": 1.3,
+        "fx": "wine"
+      },
+      {
+        "clip": "shake",
+        "sec": 0.5,
+        "fx": "dizzy"
+      },
+      {
+        "clip": "sit",
+        "sec": 0.8,
+        "fx": "dizzy"
+      }
+    ],
+    "serve_great": [
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "steam"
+      },
+      {
+        "clip": "jump",
+        "sec": 0.5,
+        "fx": "tears"
+      }
+    ],
+    "serve_ok": [
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "steam"
+      },
+      {
+        "clip": "nod",
+        "sec": 0.5
+      }
+    ],
+    "serve_flop": [
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "steam"
+      },
+      {
+        "clip": "shake",
+        "sec": 0.5,
+        "fx": "smash"
+      },
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "sweat"
+      }
+    ],
+    "sell_great": [
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "coin"
+      },
+      {
+        "clip": "jump",
+        "sec": 0.5,
+        "fx": "coin"
+      }
+    ],
+    "sell_ok": [
+      {
+        "clip": "nod",
+        "sec": 0.5,
+        "fx": "coin"
+      },
+      {
+        "clip": "idle",
+        "sec": 0.6
+      }
+    ],
+    "sell_flop": [
+      {
+        "clip": "nod",
+        "sec": 0.5
+      },
+      {
+        "clip": "shake",
+        "sec": 0.5,
+        "fx": "spill"
+      },
+      {
+        "clip": "bow",
+        "sec": 0.6,
+        "fx": "sweat"
+      }
+    ],
+    "scare": [
+      {
+        "clip": "jump",
+        "sec": 0.5,
+        "fx": "shine"
+      },
+      {
+        "clip": "shake",
+        "sec": 0.5,
+        "fx": "crowd_flee"
+      },
+      {
+        "clip": "idle",
+        "sec": 0.8,
+        "fx": "sweat"
+      }
+    ]
+  },
+  "lines": {
+    "life.work.mkt_smithy.great.1": "這刀，切豆腐不沾！",
+    "life.work.mkt_smithy.great.2": "師傅說要把鋪子傳我！",
+    "life.work.mkt_smithy.ok.1": "叮叮噹噹，一天過了。",
+    "life.work.mkt_smithy.ok.2": "馬蹄鐵十副，手好痠。",
+    "life.work.mkt_smithy.flop.1": "我打的是劍…不是鉤子？",
+    "life.work.mkt_smithy.flop.2": "鬍子！我的鬍子著火！",
+    "life.work.mkt_tavern.great.1": "全場的酒，都賣光了！",
+    "life.work.mkt_tavern.great.2": "客人說為我再來一罈！",
+    "life.work.mkt_tavern.ok.1": "客官慢走，小心門檻。",
+    "life.work.mkt_tavern.ok.2": "端了一天酒，沒偷喝。",
+    "life.work.mkt_tavern.flop.1": "試酒試著…就見底了。",
+    "life.work.mkt_tavern.flop.2": "把醋當酒，他還說好喝。",
+    "life.work.mkt_teahouse.great.1": "這壺茶，喝哭三個人！",
+    "life.work.mkt_teahouse.great.2": "有人說要娶…我的茶。",
+    "life.work.mkt_teahouse.ok.1": "燙杯、沖茶、聽八卦。",
+    "life.work.mkt_teahouse.ok.2": "隔壁桌正在談退婚。",
+    "life.work.mkt_teahouse.flop.1": "茶送錯桌，兩家吵翻了",
+    "life.work.mkt_teahouse.flop.2": "我把茶葉渣端上去了…",
+    "life.work.mkt_grocery.great.1": "買鹽的，被我賣了頭羊",
+    "life.work.mkt_grocery.great.2": "老闆娘認我當乾兒子！",
+    "life.work.mkt_grocery.ok.1": "蔥三根，找您兩文。",
+    "life.work.mkt_grocery.ok.2": "理貨理到夢見蘿蔔。",
+    "life.work.mkt_grocery.flop.1": "糖罐裡…裝的是鹽？",
+    "life.work.mkt_grocery.flop.2": "算錯帳，倒貼三文錢。",
+    "life.work.quirk.zhang_fei_tea": "杯子太薄！不怪俺！",
+    "life.work.quirk.zhang_fei_tavern": "賣一碗，俺陪三碗！",
+    "life.work.quirk.lu_bu_scare": "我只是笑一笑，人呢？",
+    "life.work.quirk.lu_bu_smithy": "鐵砧…被我打裂了。",
+    "life.work.quirk.zhuge_smithy": "順手做了隻會走的牛。",
+    "life.work.quirk.guan_yu_grocery": "客人先拜我，才買米。",
+    "life.work.quirk.diao_chan_tavern": "他們醉了都說是知己。",
+    "life.work.quirk.xu_chu_grocery": "貨架？我以為要扛走。"
+  }
+}
