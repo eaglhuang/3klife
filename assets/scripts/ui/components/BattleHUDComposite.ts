@@ -383,13 +383,13 @@ export class BattleHUDComposite extends CompositePanel {
     }
 
     /** SSR／UR 戰法的半身英靈閃現（PROG-2-1861）：用施放方主將立繪；掛在 HUD 的父節點最上層，避免被卡欄蓋住；連續施放時新的取代舊的 */
-    public async playTacticFlash(view: TacticFlashView, timing: TacticFlashTiming): Promise<void> {
+    public async playTacticFlash(view: TacticFlashView, timing: TacticFlashTiming, scale = 1): Promise<void> {
         const generalId = this._battleArt.getGeneralId(view.side);
         const portrait = generalId ? await this._battleArt.loadTacticFlash(generalId) : null;
         if (!this.node.isValid) return;
         const host = this.node.parent?.isValid ? this.node.parent : this.node;
         host.getChildByName(TACTIC_FLASH_NODE)?.destroy();
-        await playTacticFlash(host, portrait, view, timing);
+        await playTacticFlash(host, portrait, view, timing, undefined, scale);
     }
 
     public setPlayerGeneralId(generalId: string): void {

@@ -69,7 +69,7 @@ import { planUnitAttack } from "../shared/TroopAttackRuntime";
 import { cavalryDustSpec, cavalryLookFor, troopTypeForStyle, type AttackPlan } from "../shared/TroopAttackProfile";
 import { attackStyleFor } from "../shared/AttackStyle";
 import { FLOOD_SPLASH_INTERVAL_SEC, FLOOD_SPLASH_SPEC, createMoveSfxThrottleState, moveBeatFor, tryAcquireMoveSfx } from "../shared/MoveFeedback";
-import { DEPLOY_LANDING_PUFFS, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
+import { DEPLOY_LANDING_PUFFS, DEPLOY_LANDING_TUNING, RiderDeployDrop, deployFormationLastLandSec, deployFormationShakeTier, deployLandingDust, deployLandingMaterial, deployLandingThud, riderDeployRingPuffs } from "../shared/DeployLanding";
 import { playBattleAudio, playBattleFootstep } from "../shared/BattleAudio";
 import { effectiveBattleScale, isBattlePaused } from "../../core/systems/BattleTimeScale";
 import { BattleScheduler } from "../shared/BattleScheduler";
@@ -92,6 +92,7 @@ import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
 import { BattleJuiceFx } from "./BattleJuiceFx";
+import type { TallyDeployBurst } from "../shared/TallyJuice";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
 import { CastJuiceFx } from "./CastJuiceFx";
@@ -698,6 +699,18 @@ export class UnitRenderer extends Component {
       .to(BATTLE_VISUAL_TIMING.deployAppearSec, { scale: targetScale }, { easing: BATTLE_VISUAL_TIMING.deployAppearEasing })
       .call(() => this.deployGate.close(unit.id))
       .start();
+  }
+
+  /**
+   * 虎符部隊落地爆發（只動演出）：等落下段結束（DEPLOY_LANDING_TUNING.dropSec）才在落點格中心播一次爆發，
+   * 色與大小、光芒數由外框階決定（TallyJuice）。fire-and-forget，不影響出兵排隊與回合時序。
+   */
+  public playTallyDeployBurst(unit: TroopUnit | null, burst: TallyDeployBurst | null): void {
+    if (!unit || !burst) return;
+    this.scheduler.schedule(DEPLOY_LANDING_TUNING.dropSec * 1000, () => {
+      const cell = this.cellScreenOf(unit.lane, unit.depth);
+      if (cell) this.juiceFx.playBurst(cell.x, cell.y, 1, 'area', { tint: burst.tint, scale: burst.scale, rays: burst.rays });
+    });
   }
 
   /** 一格的地面中心、畫面寬度與「朝我方底線」的方向；棋盤或相機沒好時回 null */

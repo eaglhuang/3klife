@@ -38,7 +38,7 @@ export interface IBattleHUDLike {
     clearSceneGambitBadge(): void;
     showSceneGambitBadge(text: string): void;
     /** SSR／UR 戰法的半身英靈閃現（戰法系統 §H-2，PROG-2-1861）；舊 HUD 不實作 */
-    playTacticFlash?(view: TacticFlashView, timing: TacticFlashTiming): Promise<void>;
+    playTacticFlash?(view: TacticFlashView, timing: TacticFlashTiming, scale?: number): Promise<void>;
 }
 
 export interface IStrategistHudLike {

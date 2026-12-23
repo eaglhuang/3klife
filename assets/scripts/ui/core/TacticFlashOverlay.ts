@@ -25,6 +25,8 @@ const SLIDE_DISTANCE = 420;
 const QUALITY_COLORS: Readonly<Record<string, Color>> = {
     SSR: new Color(255, 215, 0, 255),
     UR: new Color(255, 120, 200, 255),
+    R: new Color(226, 226, 230, 255),
+    SR: new Color(160, 205, 255, 255),
 };
 
 function addTransform(node: Node, width: number, height: number): UITransform {
@@ -34,7 +36,7 @@ function addTransform(node: Node, width: number, height: number): UITransform {
 }
 
 /** 在 parent 上播一次閃現；portrait 為 null 時只顯示文字 */
-export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view: TacticFlashView, t: TacticFlashTiming, reduceMotion: boolean = loadReduceMotionPref()): Promise<void> {
+export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view: TacticFlashView, t: TacticFlashTiming, reduceMotion: boolean = loadReduceMotionPref(), scale = 1): Promise<void> {
     if (!parent.isValid) return Promise.resolve();
     const plan = tacticFlashPlan(reduceMotion);
     const host = parent.getComponent(UITransform);
@@ -55,6 +57,8 @@ export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view
     dim.fillColor = new Color(0, 0, 0, plan.bandAlpha);
     dim.rect(-width / 2, -BAND_HEIGHT / 2, width, BAND_HEIGHT);
     dim.fill();
+    // 小閃現（R／SR）：暗帶變矮、立繪框與文字縮小；scale 1 時完全同原本
+    if (scale !== 1) band.setScale(1, scale, 1);
     overlay.addChild(band);
 
     // 立繪框只露上半身：框是方形遮罩，立繪依寬度縮放後頂端對齊
@@ -76,6 +80,7 @@ export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view
         art.setPosition(0, FRAME_SIZE / 2 - artHeight / 2, 0);
         frame.addChild(art);
     }
+    if (scale !== 1) frame.setScale(scale, scale, 1);
     overlay.addChild(frame);
 
     const caption = new Node(`${TACTIC_FLASH_NODE}Caption`);
@@ -90,6 +95,7 @@ export function playTacticFlash(parent: Node, portrait: SpriteFrame | null, view
     label.color = QUALITY_COLORS[view.quality] ?? QUALITY_COLORS.SSR;
     // 文字貼在立繪框靠畫面中央那一側（錨點在貼齊的那一邊，文字長短不影響間距）
     caption.setPosition(frameX + dir * (FRAME_SIZE / 2 + CAPTION_GAP), 0, 0);
+    if (scale !== 1) caption.setScale(scale, scale, 1);
     overlay.addChild(caption);
 
     parent.addChild(overlay);

@@ -104,7 +104,8 @@ import type { BattleResult } from '../BattleTypes';
 import { BattleSpecialActionTracker, specialActionDisplayName, toUnitHitObservation, type UnitDamagedPayload } from '../../core/systems/BattleSpecialActions';
 import { strategistHudViewOf } from '../shared/StrategistHudView';
 import { setPendingTacticHit, takePendingTacticHit, tacticVfxGroupOf, type TacticVfxGroup } from '../shared/TacticVfxGroups';
-import { salvageLootTexts, tacticFlashOf, TACTIC_FLASH_TIMING, TACTIC_GRID_VFX_BLOCKS, tacticGridVfxStats, type TacticGridHookKind } from '../shared/TacticVfxHooks';
+import { salvageLootTexts, tacticFlashOf, TACTIC_GRID_VFX_BLOCKS, tacticGridVfxStats, type TacticGridHookKind } from '../shared/TacticVfxHooks';
+import { tacticFlashStyleOf, tacticSmallFlashOf, tallyDeployBurstOfQuality } from '../shared/TallyJuice';
 import type { StageSalvageGainedEvent } from '../shared/StageSalvage';
 import { salvageGainItems } from '../../core/systems/StrategistHud';
 import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
@@ -1178,6 +1179,11 @@ export class BattleUIBridge {
     this.refreshBattleViews();
     const unit = c.ctrl?.state.units.get(data.unitId) ?? null;
     c.unitRenderer?.playDeploy(unit);
+    // 虎符部隊落地爆發（只動演出）：色與大小依卡面外框階（TallyJuice）；非虎符部隊不出
+    if (unit?.tallyId && unit.tallyTemplateId) {
+      const card = services().session.tallyCards?.[unit.tallyId];
+      c.unitRenderer?.playTallyDeployBurst(unit, tallyDeployBurstOfQuality(card?.quality, c.ctrl?.tallyInfoOf(unit.tallyId)?.star ?? 1));
+    }
     playBattleAudio(BATTLE_AUDIO_CUE.unitDeploy);
   }
 
@@ -1784,8 +1790,13 @@ export class BattleUIBridge {
     }
 
     // SSR／UR 戰法：施放方主將半身立繪閃現（戰法系統 §H-2，PROG-2-1861）
-    const flash = tacticFlashOf(skillId, data.faction === Faction.Player ? 'player' : 'enemy');
-    if (flash) void this.ctx.hud?.playTacticFlash?.(flash, TACTIC_FLASH_TIMING);
+    // R／SR 戰法：同款閃現但較小、較短（TallyJuice）；SSR／UR 的時序與大小不變，且不延後任何等待（fire-and-forget）
+    const side = data.faction === Faction.Player ? 'player' : 'enemy';
+    const flash = tacticFlashOf(skillId, side) ?? tacticSmallFlashOf(skillId, side);
+    if (flash) {
+      const style = tacticFlashStyleOf(flash.quality);
+      void this.ctx.hud?.playTacticFlash?.(flash, style.timing, style.scale);
+    }
   }
 
   /** 自身爆發開始／結束寫進戰報（SYS-SKILL-ULT-0001）；爆發 icon 待美術 */
