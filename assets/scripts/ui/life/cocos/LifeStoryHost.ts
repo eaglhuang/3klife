@@ -16,7 +16,7 @@ import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/Life
 import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import {
-    buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, whyVariant,
+    buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, whyVariant,
 } from '../LifeStoryFlow';
 import { pickPortraitPath } from '../LifeActorHead';
 import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
@@ -85,7 +85,7 @@ export interface LifeStoryHostOpts {
     lordLayer?(): { node: Node; w: number; h: number; avoid: Rect[] } | null;
     /** 選填：三選一上顯示的名字 */
     nameOf?(lifeId: string): string;
-    /** 選填：吵架／和好時讓兩人走到一起面對面；begin 回兩人站定後的範圍（版面座標），不能演回 null */
+    /** 選填：小劇場時讓兩人走到一起面對面；begin 回兩人站定後的範圍（版面座標），不能演回 null */
     stage?: {
         begin(a: string, b: string): Rect | null;
         react(lifeId: string, kind: 'shake' | 'hop'): void;
@@ -95,8 +95,8 @@ export interface LifeStoryHostOpts {
 
 /** 兩人走到一起所需秒數（三選一在這之後才跳出來） */
 const GATHER_SEC = 1.4;
-/** 走到一起演的吵架／和好：台詞短一點，結尾留久讓結果看得到 */
-const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 1.3, replyHoldSec: 1.3, tailSec: 2.6 };
+/** 小劇場：全程約 10 秒，結尾留久讓結果看得到 */
+const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 2.8, replyHoldSec: 2.8, tailSec: 3 };
 /** 主公選完：已經站好，馬上回話 */
 const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2 };
 const ANGER_NODE = 'LifeStoryAnger';
@@ -113,7 +113,6 @@ interface LordPending {
     /** 三選一畫面；兩人還在走過去時是 null */
     node: Node | null;
     gather: number;
-    dim: Node | null;
 }
 
 export interface StoryDebugView {
@@ -146,6 +145,8 @@ export class LifeStoryHost {
     /** 目前這件事兩人有走到一起演 */
     private staged = false;
     private floats: Node[] = [];
+    /** 小劇場的壓暗與跳過鈕 */
+    private stageNodes: Node[] = [];
 
     public constructor(private readonly o: LifeStoryHostOpts) {
         this.rnd = o.rnd ?? Math.random;
@@ -266,18 +267,19 @@ export class LifeStoryHost {
     private adoptPlan(weight: LifeHappeningWeight, plan: StoryPlan, life: { actor: string; target: string | null }): boolean {
         const layer = this.o.lordLayer ? this.o.lordLayer() : null;
         const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
-        const drama = plan.input.kind === 'quarrel' || plan.input.kind === 'reconcile';
+        const drama = theaterOf(plan.input) !== null;
         const spot = drama && life.target && this.o.stage && this.o.watching() ? this.o.stage.begin(life.actor, life.target) : null;
         this.staged = !!spot;
         // 走到一起演就在原地講，不再各自走去別處
         const played: StoryPlan = spot ? { ...plan, moveTo: null, targetMoveTo: null } : plan;
+        if (spot && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
         if (spot && plan.input.kind === 'quarrel') this.showAnger(life);
         if (layer && lay && this.o.watching()
             && shouldAskLord(this.lordAsked, plan.input.actorId, plan.input.targetId, this.o.season(), plan.input.kind, lay.fits)) {
             this.lordAsked[lordAskKey(plan.input.actorId, plan.input.targetId ?? '', this.o.season())] = true;
             this.lordPending = {
                 weight, plan: played, slotSeq: this.o.slotSeq(), life, left: LORD_CHOICE_SEC,
-                node: null, gather: spot ? GATHER_SEC : 0, dim: spot ? this.buildDim(layer.node, layer.w, layer.h, spot) : null,
+                node: null, gather: spot ? GATHER_SEC : 0,
             };
             if (!spot) this.lordPending.node = this.buildLordPanel(layer.node, lay, life);
             return true;
@@ -335,7 +337,26 @@ export class LifeStoryHost {
 
     private closeLordViews(p: LordPending): void {
         if (p.node && p.node.isValid) p.node.destroy();
-        if (p.dim && p.dim.isValid) p.dim.destroy();
+    }
+
+    /** 跳過小劇場：事情照樣結算，直接收場 */
+    public skipStory(): void {
+        if (this.lordPending) this.resolveLord('watch');
+        const perf = this.perf;
+        if (perf) this.runCues(perf, perf.skip());
+    }
+
+    private buildStageViews(parent: Node, w: number, h: number, spot: Rect): void {
+        const dim = this.buildDim(parent, w, h, spot);
+        const bh = layoutFindButton(w, h).h;
+        const bw = bh * 2.2;
+        const skip = newUiNode('LifeStorySkip', parent);
+        placeBox(skip, w / 2 - bw - bh * 0.3, h / 2 - bh * 2.4, bw, bh);
+        this.roundBox(skip, bw, bh, 'FFF6E0');
+        this.label(skip, 'Text', this.o.tr('life.theater.skip', '跳過'), { x: 0, y: 0, w: bw, h: bh }, bh * 0.4);
+        skip.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        skip.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.skipStory(); });
+        this.stageNodes = [dim, skip];
     }
 
     /** 兩人以外的畫面壓暗（不吃觸控） */
@@ -488,14 +509,16 @@ export class LifeStoryHost {
             this.removeChild(id, FLOAT_NODE);
         });
         this.floats = [];
+        this.stageNodes.forEach((n) => { if (n.isValid) n.destroy(); });
+        this.stageNodes = [];
         if (this.staged) this.o.stage?.end();
         this.staged = false;
     }
 
-    /** 正在演吵架或和好（教學條要先收起來） */
+    /** 正在演小劇場（教學條要先收起來） */
     public isDrama(): boolean {
-        const k = this.lordPending ? this.lordPending.plan.input.kind : this.perf?.plan.input.kind;
-        return k === 'quarrel' || k === 'reconcile';
+        const plan = this.lordPending ? this.lordPending.plan : this.perf?.plan;
+        return !!plan && theaterOf(plan.input) !== null;
     }
 
     private moversArrived(perf: StoryPerformance): boolean {

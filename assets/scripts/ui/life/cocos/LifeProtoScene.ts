@@ -125,7 +125,7 @@ import { layoutBottomRow, layoutFindButton, type Rect as FindRect } from '../Lif
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
-import { buildThreads, LifeChatReadMemory, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
+import { buildThreads, LifeChatReadMemory, LifeLetterReplies, planLetterGift, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
 import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
 import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
 import { LifeListingBoardPanel } from './LifeListingBoardPanel';
@@ -280,6 +280,8 @@ const MIND_MAILBOX_PANEL = 'MindMailboxPanel';
 const LIFE_LETTERS_PAGE = 'LifeLettersPage';
 /** 讀信已讀只放記憶體（重開遊戲就重來） */
 const LETTER_READ = new LifeChatReadMemory();
+/** 每封信的回覆（知道了／送點錢／叫他回來）只放記憶體 */
+const LETTER_REPLIES = new LifeLetterReplies();
 
 /** 本機偏好（首次提示的已看進度）；localStorage 不可用時回 null，提示照常顯示但不記錄 */
 export function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
@@ -303,6 +305,9 @@ const LIFE_NEW_STREET_CHAT = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
 /** 劇情站位：目的地、面向、剩餘走路秒數、反應動作、原位 */
+/** 小劇場鏡頭放大倍率 */
+const STORY_ZOOM = 1.3;
+
 interface StoryHold {
     x: number; y: number; dir: number; left: number;
     react: 'shake' | 'hop' | null; reactT: number;
@@ -458,6 +463,8 @@ export class LifeProtoScene extends Component {
     private firstGuideAcc = 0;
     /** 吵架／和好中被帶到一起的兩人 */
     private storyHold: Record<string, StoryHold> = Object.create(null);
+    /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
+    private storyZoom: { x: number; y: number; t: number } | null = null;
     private escortActor: Actor | null = null;
     /** 抓起武將丟過去：開關（PM 裁示預設開）；操作狀態與被抓的人 */
     private grabEnabled = true;
@@ -1315,7 +1322,7 @@ export class LifeProtoScene extends Component {
         return { node: this.node, w: this.w, h: this.h, avoid: [...this.findAvoid, { x: find.x, y: find.y, w: find.w, h: find.h }] };
     }
 
-    /** 吵架／和好：兩人走到畫面中間（三選一上方）面對面；只在大街。回傳兩人站定範圍（畫面座標） */
+    /** 小劇場：兩人走到畫面中間（三選一上方）面對面；只在大街。回傳兩人站定範圍（畫面座標） */
     private beginStoryStage(a: Actor | undefined, b: Actor | undefined): FindRect | null {
         const layer = this.lordLayer();
         if (!a || !b || !layer) return null;
@@ -1332,7 +1339,9 @@ export class LifeProtoScene extends Component {
             this.storyHold[p.id] = { x: cx - dir * gap / 2, y, dir, left: 1.2, react: null, reactT: 0, homeX: p.walker.x, homeY: p.walker.y };
         });
         this.firstGuideAcc = 0.5; // 下一幀就收教學條
-        return { x: cx + this.panX - gap * 1.2, y: y - bodyH * 0.15, w: gap * 2.4, h: bodyH * 1.6 };
+        this.storyZoom = { x: cx, y, t: 0 };
+        const k = STORY_ZOOM;
+        return { x: cx + this.panX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
     }
 
     private endStoryStage(): void {
@@ -1341,6 +1350,20 @@ export class LifeProtoScene extends Component {
             if (hold && a !== this.grabbedActor) setWalkTarget(a.walker, hold.homeX, hold.homeY);
         }
         this.storyHold = Object.create(null);
+        if (this.storyZoom) {
+            this.storyZoom = null;
+            this.worldNode.setScale(1, 1, 1);
+            this.worldNode.setPosition(this.panX, 0, 0);
+        }
+    }
+
+    private stepStoryZoom(dt: number): void {
+        const z = this.storyZoom;
+        if (!z) return;
+        z.t = Math.min(1, z.t + dt / 0.6);
+        const k = 1 + (STORY_ZOOM - 1) * z.t;
+        this.worldNode.setScale(k, k, 1);
+        this.worldNode.setPosition(this.panX + z.x * (1 - k), z.y * (1 - k), 0);
     }
 
     private stepStoryHold(a: Actor, hold: StoryHold, dt: number): void {
@@ -1613,6 +1636,20 @@ export class LifeProtoScene extends Component {
             source: this.letterSource(),
             lines: this.letterLines(),
             memory: LETTER_READ,
+            replies: LETTER_REPLIES,
+            sendGift: async (id, gold) => {
+                // 府庫扣款＋私房錢加錢走 LifeChatModel.planLetterGift（府庫不足不扣），寫回用既有 commitEconomySlice，再存檔
+                const session = services().session;
+                const plan = planLetterGift(session.economySlice, id, gold);
+                if (!plan.ok) return plan;
+                session.commitEconomySlice(plan.economy);
+                try {
+                    await session.save();
+                } catch (e) {
+                    console.warn('[LifeLetters] 送錢後存檔失敗', e);
+                }
+                return plan;
+            },
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(this.lifeIdOf(id)),
             nowSeason: () => this.absSeason(),
             markRequestRead: (id) => services().session.markMindRequestRead(id),
@@ -3333,6 +3370,7 @@ export class LifeProtoScene extends Component {
         this.panLastX = x;
         this.panMoved += Math.abs(dx);
         if (this.panMoved <= PAN_TAP_SLOP) return;
+        if (this.storyZoom) return; // 小劇場鏡頭固定
         this.panX = clampPan(this.panX + dx, this.worldW, this.w);
         this.worldNode.setPosition(this.panX, 0, 0);
         this.refreshSwipeHint();
@@ -4245,6 +4283,7 @@ export class LifeProtoScene extends Component {
         this.tickFirstGuide(dt);
         this.stepActors(dt);
         this.story?.tickStory(dt);
+        this.stepStoryZoom(dt);
         this.civilians?.tick(dt);
         this.passerbyTalk?.tick(dt);
         this.anim.update(dt);

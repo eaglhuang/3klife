@@ -111,6 +111,17 @@ export function emoteOfWhyIcon(icon: LifeWhyIcon): CityEmote {
     return EMOTE_OF[icon];
 }
 
+// ─── 小劇場（鏡頭帶近、變暗、可跳過） ──────────────────────────────────────
+
+export type StoryTheater = 'quarrel' | 'reconcile' | 'borrow' | 'drunk';
+
+/** 這件事要不要用小劇場演：兩人的吵架、和好、借錢不還、一起喝醉 */
+export function theaterOf(input: Pick<LifeHappeningInput, 'kind' | 'targetId'>): StoryTheater | null {
+    if (input.targetId === null) return null;
+    const k = input.kind;
+    return k === 'quarrel' || k === 'reconcile' || k === 'borrow' || k === 'drunk' ? k : null;
+}
+
 // ─── 一件事的演出步驟 ───────────────────────────────────────────────────────
 
 export type StoryPhase = 'icon' | 'walk' | 'say' | 'reply' | 'tail' | 'done' | 'cancelled';
@@ -164,6 +175,15 @@ export class StoryPerformance {
         if (!this.live) return false;
         this.phase = 'cancelled';
         return true;
+    }
+
+    /** 跳過：事情照樣結算（還沒結算才補一次），直接收場 */
+    public skip(): StoryCue[] {
+        if (!this.live) return [];
+        const cues: StoryCue[] = this.commits === 0 ? ['commit', 'end'] : ['end'];
+        this.commits = 1;
+        this.phase = 'done';
+        return cues;
     }
 
     /** 每幀呼叫（只在看著時）；arrived＝需要走的人都到了。回傳這一幀要做的動作 */
