@@ -17,7 +17,9 @@ import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import {
     buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
+    isShowableLine, LifeStoryOpening,
 } from '../LifeStoryFlow';
+import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { pickPortraitPath } from '../LifeActorHead';
 import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY } from '../LifeTextLayout';
 import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
@@ -54,6 +56,8 @@ export interface StoryHostActor {
     /** 場景端的忙碌：沒全身圖、沒走到位、被抓、帶路中 */
     busy: boolean;
     arrived: boolean;
+    /** 選填：現在畫面上看得到（保底只配看得到的人）；沒給當作看得到 */
+    onStage?: boolean;
     rawPersonality: unknown;
     mood: number;
     needs: { hunger: number; sleep: number; fun: number; social: number };
@@ -66,6 +70,13 @@ export interface LifeStoryHostOpts {
     openScenes(): string[];
     /** 玩家正看著大街或店內且沒有疊層等（＝能跳過時段的條件） */
     watching(): boolean;
+    /**
+     * 選填：進大街保底用。clear＝在大街且沒有疊層（首訪帶路／尋找也算 clear）；escorting＝帶路中。
+     * 沒給就沒有保底。
+     */
+    openingState?(): { clear: boolean; escorting: boolean };
+    /** 選填：讓角色走進大街，最多 count 位 */
+    bringOnStage?(count: number): void;
     /** 劇情、對話開著，或演出中的人被抓走：要取消 */
     interrupted(involvedLifeIds: readonly string[]): boolean;
     season(): number;
@@ -90,7 +101,8 @@ export interface LifeStoryHostOpts {
     nameOf?(lifeId: string): string;
     /** 選填：小劇場時讓兩人走到一起面對面；begin 回兩人站定後的範圍（版面座標），不能演回 null */
     stage?: {
-        begin(a: string, b: string): Rect | null;
+        /** zoom＝false：只走到一起，不帶近鏡頭 */
+        begin(a: string, b: string, zoom?: boolean): Rect | null;
         react(lifeId: string, kind: 'shake' | 'hop'): void;
         end(): void;
     };
@@ -147,6 +159,9 @@ export class LifeStoryHost {
     private perfChoice: LordChoice | null = null;
     /** 目前這件事兩人有走到一起演 */
     private staged = false;
+    private readonly opening = new LifeStoryOpening();
+    /** 目前這件是保底排的（首訪帶路／尋找中也照演） */
+    private forced = false;
     private floats: { node: Node; maxY: number }[] = [];
     /** 小劇場的壓暗與跳過鈕 */
     private stageNodes: Node[] = [];
@@ -164,10 +179,12 @@ export class LifeStoryHost {
 
     public tickStory(dt: number): void {
         if (this.disposed) return;
-        const watching = this.o.watching();
+        this.opening.tick(dt);
+        const watching = this.viewing();
         this.clock.advance(dt, watching);
         this.floats = this.floats.filter((f) => f.node.isValid);
         this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position?.x ?? 0, Math.min(maxY, (n.position?.y ?? 0) + dt * this.o.headH() * 0.25), 0));
+        this.tickOpening();
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
@@ -182,6 +199,105 @@ export class LifeStoryHost {
         }
         const weight = this.director.tick(dt, watching);
         if (weight) this.begin(weight);
+    }
+
+    /** 現在算不算看著：保底演出用較寬的條件（首訪不凍結） */
+    private viewing(): boolean {
+        return this.forced && this.o.openingState ? this.o.openingState().clear : this.o.watching();
+    }
+
+    /** 到時間還沒看到雙人互動／劇情就自己排一件 */
+    private tickOpening(): void {
+        const due = this.opening.due();
+        if (!due || this.lordPending || !this.o.openingState) return;
+        const st = this.o.openingState();
+        // 帶路中不帶近鏡頭演劇情
+        if (!st.clear || (due === 'drama' && st.escorting)) return;
+        if (this.perf) {
+            // 一般事件被首訪凍住就收掉；正在看的讓它演完
+            if (this.forced || this.o.watching()) return;
+            this.cancelStory();
+        }
+        if (!this.beginOpening(due)) this.opening.tried();
+    }
+
+    private beginOpening(due: 'duo' | 'drama'): boolean {
+        this.realToLife = {};
+        const list = this.o.actors().filter((a) => a.onStage !== false && !!a.root && a.root.isValid);
+        // 走到位的優先
+        const ordered = list.filter((a) => !a.busy).concat(list.filter((a) => a.busy));
+        const picked: StoryHostActor[] = [];
+        for (let i = 0; i < ordered.length; i++) {
+            if (!picked.some((p) => p.realId === ordered[i].realId)) picked.push(ordered[i]);
+        }
+        if (picked.length < 2) { this.o.bringOnStage?.(2 - picked.length); return false; }
+        const pool = picked.filter((a) => !a.busy).length >= 2 ? picked.filter((a) => !a.busy) : picked.slice(0, 2);
+        const i = this.pick(pool.length);
+        const a = pool[i];
+        const b = pool[(i + 1 + this.pick(pool.length - 1)) % pool.length];
+        const plan = due === 'drama' ? this.pairPlan('quarrel', a, b) : this.duoPlan(a, b);
+        if (!plan || !this.hasLines(plan)) return false;
+        this.realToLife = { [a.realId]: a.lifeId, [b.realId]: b.lifeId };
+        this.forced = true;
+        this.adoptPlan('small', plan, { actor: a.lifeId, target: b.lifeId });
+        // 走不到一起（版面不能演）就不算，晚點再試
+        if (!this.staged) { this.cancelStory(); return false; }
+        return true;
+    }
+
+    private pick(n: number): number {
+        return Math.min(n - 1, Math.max(0, Math.floor(this.rnd() * n)));
+    }
+
+    /** 街頭寒暄：用四語都有的大街閒聊句；缺字就退回茶館寒暄句 */
+    private duoPlan(a: StoryHostActor, b: StoryHostActor): StoryPlan {
+        const n = this.pick(ACTOR_CHAT_LINE_COUNT);
+        const m = (n + 1 + this.pick(ACTOR_CHAT_LINE_COUNT - 1)) % ACTOR_CHAT_LINE_COUNT;
+        const street = { actor: `life.street.chat.${n}`, target: `life.street.chat.${m}` };
+        const ok = isShowableLine(this.lineText(street.actor), street.actor) && isShowableLine(this.lineText(street.target), street.target);
+        return {
+            ruleId: 'greet_street',
+            input: {
+                kind: 'befriend', weight: 'small', actorId: a.realId, targetId: b.realId, outcome: 'success', sceneId: a.sceneId,
+                season: this.o.season(), slotSeq: this.o.slotSeq(), atSec: this.clock.atSec, causeId: null, reason: 'relation.friend', extra: { rule: 'greet_street' },
+            },
+            moveTo: null, targetMoveTo: null, affinityActionId: 'life_auto_greet', moodDelta: { actor: 1, target: 1 },
+            lineKeys: ok ? street : { actor: 'life.story.chat_teahouse.actor.0', target: 'life.story.chat_teahouse.target.0' },
+        };
+    }
+
+    /** 指定兩人的吵架／和好（真的規則 id，來信頁才找得到台詞） */
+    private pairPlan(kind: 'quarrel' | 'reconcile', a: StoryHostActor, b: StoryHostActor): StoryPlan {
+        const quarrel = kind === 'quarrel';
+        const ruleId = quarrel ? 'quarrel_after_jealous' : 'reconcile_after_quarrel';
+        return {
+            ruleId,
+            input: {
+                kind, weight: 'small', actorId: a.realId, targetId: b.realId,
+                outcome: quarrel ? 'fail' : 'success', sceneId: a.sceneId, season: this.o.season(), slotSeq: this.o.slotSeq(),
+                atSec: this.clock.atSec, causeId: null, reason: quarrel ? 'relation.rival' : 'story.apology', extra: { rule: ruleId },
+            },
+            moveTo: null, targetMoveTo: null,
+            affinityActionId: quarrel ? 'life_auto_quarrel' : 'life_auto_reconcile',
+            moodDelta: quarrel ? { actor: -3, target: -3 } : { actor: 2, target: 2 },
+            lineKeys: { actor: `life.story.${ruleId}.actor.0`, target: `life.story.${ruleId}.target.0` },
+        };
+    }
+
+    private hasLines(plan: StoryPlan): boolean {
+        const { actor, target } = plan.lineKeys;
+        return isShowableLine(this.lineText(actor), actor) && (target === null || isShowableLine(this.lineText(target), target));
+    }
+
+    /** 保底紀錄：兩人都看得到時才算 */
+    private noteSeen(cue: 'reply' | 'commit', perf: StoryPerformance): void {
+        const life = this.perfLife;
+        if (!life || !life.target) return;
+        const list = this.o.actors();
+        const seen = [life.actor, life.target].every((id) => list.some((a) => a.lifeId === id && a.onStage !== false));
+        if (!seen) return;
+        if (cue === 'commit' && theaterOf(perf.plan.input) !== null) this.opening.noteDrama();
+        else if (this.staged) this.opening.noteDuo();
     }
 
     /** 換時段（recompute 呼叫）：還在演的事一律取消 */
@@ -215,24 +331,7 @@ export class LifeStoryHost {
             }
         }
         if (!a || !b) return false;
-        const atSec = this.clock.atSec;
-        const quarrel = kind === 'quarrel';
-        // 用真的規則 id，來信頁才找得到台詞
-        const ruleId = quarrel ? 'quarrel_after_jealous' : 'reconcile_after_quarrel';
-        const plan: StoryPlan = {
-            ruleId,
-            input: {
-                kind: quarrel ? 'quarrel' : 'reconcile', weight: 'small', actorId: a.realId, targetId: b.realId,
-                outcome: quarrel ? 'fail' : 'success', sceneId: a.sceneId, season: this.o.season(), slotSeq: this.o.slotSeq(),
-                atSec, causeId: null, reason: quarrel ? 'relation.rival' : 'story.apology', extra: { rule: ruleId },
-            },
-            moveTo: null, targetMoveTo: null,
-            affinityActionId: quarrel ? 'life_auto_quarrel' : 'life_auto_reconcile',
-            moodDelta: quarrel ? { actor: -3, target: -3 } : { actor: 2, target: 2 },
-            lineKeys: quarrel
-                ? { actor: 'life.story.quarrel_after_jealous.actor.0', target: 'life.story.quarrel_after_jealous.target.0' }
-                : { actor: 'life.story.reconcile_after_quarrel.actor.0', target: 'life.story.reconcile_after_quarrel.target.0' },
-        };
+        const plan = this.pairPlan(kind, a, b);
         this.realToLife = { [a.realId]: a.lifeId, [b.realId]: b.lifeId };
         return this.adoptPlan('small', plan, { actor: a.lifeId, target: b.lifeId });
     }
@@ -260,7 +359,7 @@ export class LifeStoryHost {
         const plan = planLifeStoryWithCarried(weight, ctx, this.log, this.rules, this.rnd, this.carriedFor(sources.map((s) => s.realId)));
         const actorLife = plan ? this.realToLife[plan.input.actorId] : undefined;
         const targetLife = plan && plan.input.targetId !== null ? this.realToLife[plan.input.targetId] : null;
-        if (!plan || !actorLife || targetLife === undefined) {
+        if (!plan || !actorLife || targetLife === undefined || !this.hasLines(plan)) {
             this.director.done(weight, null, atSec);
             return false;
         }
@@ -272,15 +371,15 @@ export class LifeStoryHost {
         const layer = this.o.lordLayer ? this.o.lordLayer() : null;
         const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
         const drama = theaterOf(plan.input) !== null;
-        const spot = drama && life.target && this.o.stage && this.o.watching() ? this.o.stage.begin(life.actor, life.target) : null;
+        const spot = (drama || this.forced) && life.target && this.o.stage && this.viewing() ? this.o.stage.begin(life.actor, life.target, drama) : null;
         this.staged = !!spot;
         // 走到一起演就在原地講，不再各自走去別處
         const played: StoryPlan = spot ? { ...plan, moveTo: null, targetMoveTo: null } : plan;
-        if (spot && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
+        if (spot && drama && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
         if (spot && plan.input.kind === 'quarrel') this.showAnger(life);
         // 借錢不還：只有被欠的那位冒火
         if (spot && plan.input.kind === 'borrow') this.showAnger({ actor: life.actor, target: null });
-        if (layer && lay && this.o.watching()
+        if (layer && lay && this.viewing()
             && shouldAskLord(this.lordAsked, plan.input.actorId, plan.input.targetId, this.o.season(), plan.input.kind, lay.fits)) {
             this.lordAsked[lordAskKey(plan.input.actorId, plan.input.targetId ?? '', this.o.season())] = true;
             this.lordPending = {
@@ -290,7 +389,7 @@ export class LifeStoryHost {
             if (!spot) this.lordPending.node = this.buildLordPanel(layer.node, lay, life);
             return true;
         }
-        this.perf = new StoryPerformance(weight, played, this.o.slotSeq(), spot ? STAGED_TIMING : undefined);
+        this.perf = new StoryPerformance(weight, played, this.o.slotSeq(), spot && drama ? STAGED_TIMING : undefined);
         this.perfLife = life;
         this.perfReported = false;
         return true;
@@ -338,6 +437,7 @@ export class LifeStoryHost {
         this.lordPending = null;
         this.closeLordViews(p);
         this.clearStage(p.life);
+        this.forced = false;
         this.director.done(p.weight, null, this.clock.atSec);
     }
 
@@ -573,9 +673,9 @@ export class LifeStoryHost {
             if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan, perf.plan.input.kind === 'borrow' ? 'sorry' : undefined); }
             else if (cue === 'walk') { if (!this.startWalk(perf, life)) { this.cancelStory(); return; } }
             else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); this.react(life.actor, perf.plan); }
-            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target); this.react(life.target, perf.plan); } }
+            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target); this.react(life.target, perf.plan); this.noteSeen('reply', perf); } }
             else if (cue === 'commit') this.commit(perf);
-            else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; this.perfChoice = null; }
+            else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; this.perfChoice = null; this.forced = false; }
         }
     }
 
@@ -595,6 +695,7 @@ export class LifeStoryHost {
     }
 
     private commit(perf: StoryPerformance): void {
+        this.noteSeen('commit', perf);
         const plan = perf.plan;
         const t = plan.input.targetId;
         const before = t === null ? 0 : this.o.affinityOf(plan.input.actorId, t);
@@ -695,6 +796,7 @@ export class LifeStoryHost {
         this.perf = null;
         this.perfLife = null;
         this.perfChoice = null;
+        this.forced = false;
         if (!this.perfReported) {
             this.perfReported = true;
             this.director.done(perf.weight, null, this.clock.atSec);
@@ -739,7 +841,7 @@ export class LifeStoryHost {
 
     private say(lifeId: string, key: string): void {
         const text = this.lineText(key);
-        if (text) this.showBubble(lifeId, text);
+        if (isShowableLine(text, key)) this.showBubble(lifeId, text);
     }
 
     private showBubble(lifeId: string, text: string): void {
