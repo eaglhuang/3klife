@@ -1,0 +1,8 @@
+{
+  "task": "PROG-2-academy-mobile-keys-main-1224",
+  "note": "學府手機版選課主畫面（主開發者）額外需要的文字；其餘沿用 PROG-2-academy-mobile-1224.json 已申請的 ui.academy.mobile.* 鍵（rounds_left、energy、back、confirm、fail_rate、full、menu、knowledge、burst、skip、speed、missed）。全部帶中文備援，查不到不會露出 key。",
+  "requests": [
+    { "key": "ui.academy.mobile.menu_close", "zhTW": "關閉", "screen": "academy", "maxWidth": 4, "note": "手機版選單（外出、食堂、夏訓、學識帳本）底部的關閉鈕。" },
+    { "key": "ui.academy.mobile.pick_hint", "zhTW": "點選一堂課，再按一次開始上課", "screen": "academy", "maxWidth": 14, "note": "還沒選課時，圓鈕列下方的提示一句。" }
+  ]
+}

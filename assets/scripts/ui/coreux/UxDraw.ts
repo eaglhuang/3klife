@@ -25,7 +25,7 @@ export interface UxText extends UxRect {
 export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean; /** 說話的人大頭：優先用半身像裁頭肩（需同時 square），缺圖才退回頭像 */ bust?: boolean }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
-export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** contain＝整張完整放進框（圖示用）；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string }
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** 備援路徑：path 載入失敗時依序改試（學府手機版用）；沒給＝行為不變 */ alts?: string[]; /** contain＝整張完整放進框（圖示用）；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string }
 /**
  * 學府圖示（心情臉、五維圖示）；group／key 對照 academy-icon-map.json。
  * 圖還沒載入或缺圖時改畫 miss 文字（座標與圖示相同），不報錯、不留空格。

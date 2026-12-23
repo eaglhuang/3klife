@@ -15,6 +15,7 @@ import type {
     AcademySessionExtra, SessionCourseInput, SessionDelta, SessionEntryButton, SessionGoalLine, SessionMenuInput, SessionMenuRow,
     SessionMood, SessionPanelButton, SessionOutingResult, SessionPanelInput, SessionShopInput, SessionShopRow,
 } from '../coreux/AcademySessionPageModel';
+import type { AcademyMobileData } from '../coreux/AcademyMobileTypes';
 import { ACADEMY_OUTING_MENU_SLOTS } from './AcademyOutingMenuView';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS } from './AcademySummerCampSelectView';
 
@@ -32,6 +33,8 @@ export interface AcademySessionExtraInput {
     trainDeltas?: readonly { stat: AcademyStatKey; amount: number }[];
     /** 外出結果小視窗（旗標開且剛外出完才給） */
     outingResult?: SessionOutingResult | null;
+    /** 手機版選課資料（由控制器備好，這裡原樣帶入） */
+    mobile?: AcademyMobileData;
 }
 
 function textOf(view: AcademyFlowViewState, id: string): string {
@@ -266,6 +269,7 @@ export function academySessionExtraOf(input: AcademySessionExtraInput): AcademyS
         portraitId: stage?.childId ?? '',
         trainDeltas: deltasOf(input.trainDeltas ?? []),
         outingResult: input.outingResult ?? null,
+        ...(input.mobile ? { mobile: input.mobile } : {}),
         menu: view.actives.acLedgerBox ? ledgerMenuOf(view)
             : view.actives.acOutingMenuRoot ? outingMenuOf(view)
                 : view.actives.acSummerSelectRoot ? summerMenuOf(view) : null,

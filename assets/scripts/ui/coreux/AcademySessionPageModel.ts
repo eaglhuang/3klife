@@ -6,6 +6,8 @@
  * 輸入是修業狀態已算好的數字與名字，輸出是版面要畫的文字與按鈕狀態；版面排布在 AcademySessionLayout.ts。
  */
 
+import type { AcademyMobileData } from './AcademyMobileTypes';
+
 export const SESSION_WEEK_COUNT = 4;
 
 export type SessionWeekState = 'done' | 'current' | 'todo';
@@ -152,6 +154,8 @@ export interface AcademySessionExtra {
     trainDeltas?: SessionDelta[];
     /** 外出結果小視窗（旗標開且剛外出完才有）；開著時其他按鈕不動作 */
     outingResult?: SessionOutingResult | null;
+    /** 手機版選課畫面要的資料（陪練、預估、五圍、學識點）；沒給就走舊版面 */
+    mobile?: AcademyMobileData;
 }
 
 export interface AcademySessionInput {
