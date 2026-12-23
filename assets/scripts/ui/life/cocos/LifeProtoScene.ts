@@ -127,7 +127,9 @@ import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, S
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
-import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
+import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
+import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
+import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
@@ -503,6 +505,9 @@ export class LifeProtoScene extends Component {
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
     private readonly habits = createHabitState();
+    /** 日常動作（吃、買、下棋、練武、結伴、招手） */
+    private readonly dailyActs = new LifeDailyActsRunner();
+    private readonly dailyActIcons = new LifeDailyActIcons();
     /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
     private insideId: string | null = null;
     private avoidAge = 0;
@@ -4600,6 +4605,7 @@ export class LifeProtoScene extends Component {
             a.view.setFullBodyHeight(this.bodyH(a)); // 走遠變小、走近變大
             this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
         }
+        this.syncDailyActIcons();
         if (arrivedAny) this.refreshPairs();
         this.refreshWorkButton();
         for (const p of this.pairIds) {
@@ -4625,6 +4631,7 @@ export class LifeProtoScene extends Component {
         const directed: Record<string, boolean> = Object.create(null);
         if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) {
             this.playHabit(cancelHabit(this.habits));
+            this.dailyActs.clear();
             return { directed, speeds: Object.create(null) };
         }
         const chat = this.motion.chat;
@@ -4671,6 +4678,7 @@ export class LifeProtoScene extends Component {
         });
         for (const e of step.events) this.playChat(e);
         planStrolls(this.motion, field, people, dt, rnd);
+        this.stepDailyActs(dt, field, people, blocked || !!z || !!this.streetChat || this.grab.phase !== 'idle' || !!this.grabbedActor);
         // 鏡頭內至少 4 人（聊天中的兩人不挪）
         this.viewSnapSec = Math.max(0, this.viewSnapSec - dt);
         if (!blocked && !z) {
@@ -4686,6 +4694,29 @@ export class LifeProtoScene extends Component {
         // 讓場子的路人快步走
         if (z) for (const p of people) if (!p.held && p.walker.phase === 'walk') step.speeds[p.id] = this.cfg.walk.speedPxPerSec * 2;
         return { directed, speeds: step.speeds };
+    }
+
+    private stepDailyActs(dt: number, field: MotionField, people: MotionPerson[], blocked: boolean): void {
+        const greets = this.dailyActs.step(dt, {
+            field, people, motion: this.motion, blocked, habitId: this.habits.active?.id,
+            slot: slotOfSeq(this.slotSeq), rng: Math.random,
+            affinity: (a, b) => services().session.pairAffinity(this.realIdOfActor(a), this.realIdOfActor(b)),
+        });
+        for (const g of greets) {
+            const a = this.actors.find((x) => x.id === g.id);
+            if (a) this.startGesture(a, 'nod', 'music', g.sec);
+        }
+    }
+
+    /** 持物圖示：過期、被佔住、看不到的一律清掉 */
+    private syncDailyActIcons(): void {
+        for (const a of this.actors) {
+            const show = a.view.root.active && a !== this.grabbedActor && a.id !== this.insideId
+                && !this.greeting[a.id] && !this.storyHold[a.id];
+            const bodyH = this.bodyH(a);
+            this.dailyActIcons.sync(a.id, a.view.root, show ? this.dailyActs.iconOf(a.id) : null,
+                bodyH * 0.3, bodyH * 0.4, Math.max(16, bodyH * 0.24));
+        }
     }
 
     private playHabit(events: HabitEvent[]): void {
@@ -4936,6 +4967,7 @@ export class LifeProtoScene extends Component {
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('venueFigures.hide', () => this.venueFigures?.hide());
+        step('dailyActIcons.clear', () => this.dailyActIcons.clear());
         step('walkFigures.clear', () => this.clearWalkFigures());
         step('walkSheets.release', () => releaseWalkSheetTextures());
         step('avatarColumn.destroy', () => this.avatarColumn?.destroy());
