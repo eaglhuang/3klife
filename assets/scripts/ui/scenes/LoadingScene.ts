@@ -27,7 +27,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
-import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
+import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, hasMirrorArt, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
 import { applyMirrorTransitionLayout, applyMirrorUnownedStyle } from '../core/UIBloodlineMirrorTransitionLayout';
 import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
@@ -1809,7 +1809,8 @@ export class LoadingScene extends Component {
                 services().resource.loadJson<BloodlineMirrorStatesContent>(BLOODLINE_MIRROR_STATES_PATH, { tags: ['BloodlineMirrorLoading'] }),
                 services().resource.loadJson<GeneralConfig[]>('data/generals', { tags: ['BloodlineMirrorLoading'] }),
             ]);
-            const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll(), all ?? []);
+            const withArt = (general: { id: string }): boolean => hasMirrorArt(general.id);
+            const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll().filter(withArt), (all ?? []).filter(withArt));
             const binder = host.binder;
             const carousel = await MirrorLoadingCarousel.create(binder, content, entries);
             const first = carousel.next();
