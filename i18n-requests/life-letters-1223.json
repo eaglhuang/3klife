@@ -1,14 +1,138 @@
 {
   "task": "life-letters-1223",
   "requests": [
-    { "key": "life.letters.btn.ack", "zhTW": "知道了", "screen": "life", "maxWidth": 4, "note": "一般來信的回覆鈕：標已讀。" },
-    { "key": "life.letters.btn.gift", "zhTW": "送 {0} 金", "screen": "life", "maxWidth": 6, "note": "回覆鈕：從府庫送固定小額到寫信武將的私房錢，一封只能送一次。" },
-    { "key": "life.letters.btn.recall", "zhTW": "叫他回來", "screen": "life", "maxWidth": 4, "note": "回覆鈕：帶主公去找他。" },
-    { "key": "life.letters.reply.ack", "zhTW": "已知道了", "screen": "life", "maxWidth": 8, "note": "回過「知道了」後的一行字。" },
-    { "key": "life.letters.reply.gift", "zhTW": "已送 {0} 金到{1}的私房錢（一封只能送一次）", "screen": "life", "maxWidth": 20, "note": "送錢成功後的一行字與說明。" },
-    { "key": "life.letters.reply.recall", "zhTW": "已派人去找他", "screen": "life", "maxWidth": 8, "note": "回過「叫他回來」後的一行字。" },
-    { "key": "life.letters.gift_refuse.insufficient-treasury", "zhTW": "府庫黃金不夠，送不出 {0} 金（沒有扣款）", "screen": "life", "maxWidth": 20, "note": "府庫不足時的說明，不扣款。" },
-    { "key": "life.letters.gift_refuse.no-treasury", "zhTW": "府庫還沒開帳，首次發薪前不能送錢", "screen": "life", "maxWidth": 20, "note": "府庫尚未建立時的說明，不收不付。" },
-    { "key": "life.letters.gift_refuse.bad-amount", "zhTW": "送不出（金額不對）", "screen": "life", "maxWidth": 12, "note": "金額或武將無效時的說明。" }
+    {
+      "key": "life.letters.title",
+      "zhTW": "來信",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "讀信畫面標題"
+    },
+    {
+      "key": "life.letters.back",
+      "zhTW": "返回",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "右上角返回鈕"
+    },
+    {
+      "key": "life.letters.meet",
+      "zhTW": "去見一面",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "泡泡下方按鈕"
+    },
+    {
+      "key": "life.letters.all",
+      "zhTW": "全部心事",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "開原本的心事信箱"
+    },
+    {
+      "key": "life.letters.older",
+      "zhTW": "看更早",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "翻舊泡泡"
+    },
+    {
+      "key": "life.letters.newer",
+      "zhTW": "看較新",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "翻新泡泡"
+    },
+    {
+      "key": "life.letters.with",
+      "zhTW": "和{0}",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "泡泡小字；{0} 為另一位武將名"
+    },
+    {
+      "key": "life.letters.this_season",
+      "zhTW": "本季",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "泡泡小字"
+    },
+    {
+      "key": "life.letters.ago",
+      "zhTW": "{0} 季前",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "泡泡小字"
+    },
+    {
+      "key": "life.letters.empty",
+      "zhTW": "還沒有消息",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "沒有任何紀錄"
+    },
+    {
+      "key": "life.letters.btn.ack",
+      "zhTW": "知道了",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一般來信的回覆鈕：標已讀。"
+    },
+    {
+      "key": "life.letters.btn.gift",
+      "zhTW": "送 {0} 金",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "回覆鈕：從府庫送固定小額到寫信武將的私房錢，一封只能送一次。"
+    },
+    {
+      "key": "life.letters.btn.recall",
+      "zhTW": "叫他回來",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "回覆鈕：帶主公去找他。"
+    },
+    {
+      "key": "life.letters.reply.ack",
+      "zhTW": "已知道了",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "回過「知道了」後的一行字。"
+    },
+    {
+      "key": "life.letters.reply.gift",
+      "zhTW": "已送 {0} 金到{1}的私房錢（一封只能送一次）",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "送錢成功後的一行字與說明。"
+    },
+    {
+      "key": "life.letters.reply.recall",
+      "zhTW": "已派人去找他",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "回過「叫他回來」後的一行字。"
+    },
+    {
+      "key": "life.letters.gift_refuse.insufficient-treasury",
+      "zhTW": "府庫黃金不夠，送不出 {0} 金（沒有扣款）",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "府庫不足時的說明，不扣款。"
+    },
+    {
+      "key": "life.letters.gift_refuse.no-treasury",
+      "zhTW": "府庫還沒開帳，首次發薪前不能送錢",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "府庫尚未建立時的說明，不收不付。"
+    },
+    {
+      "key": "life.letters.gift_refuse.bad-amount",
+      "zhTW": "送不出（金額不對）",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "金額或武將無效時的說明。"
+    }
   ]
 }
