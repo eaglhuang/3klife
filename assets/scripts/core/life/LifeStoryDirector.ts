@@ -166,6 +166,21 @@ export class LifeStoryDirector {
         return atSec - this.pairAt[pk] < this.cfg.pairCooldownSec;
     }
 
+    private readonly quarrelSlot: Record<string, number> = Object.create(null);
+
+    /** 吵架收場時記下這一對與時段（同一對吵完後至少隔一個時段才能再吵） */
+    public noteQuarrel(a: string, b: string, slotSeq: number): void {
+        if (a === b) return;
+        this.quarrelSlot['q' + pairKeyOf(a, b)] = slotSeq;
+    }
+
+    /** 這一對吵完還不到一個時段：slotSeq 只差 0 或 1 都不可再吵 */
+    public quarrelResting(a: string, b: string, slotSeq: number): boolean {
+        const k = 'q' + pairKeyOf(a, b);
+        if (!hasKey(this.quarrelSlot, k)) return false;
+        return slotSeq - this.quarrelSlot[k] < 2;
+    }
+
     /** 某人在 actorCooldownSec 內剛演過 */
     public actorBlocked(id: string, atSec: number): boolean {
         const ak = 'a' + id;

@@ -3011,7 +3011,7 @@ export class LifeProtoScene extends Component {
         const has = (n: string): boolean => this.node.getChildByName(n)?.active === true;
         return canSkipSlot({
             ready: this.built && !!visit && this.cfg.clock.autoAdvance && !!this.slotSkip,
-            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
+            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory') || !!this.storyZoom || !!this.story?.isPerforming(),
             shopGameOpen: has(SHOP_GAME_PANEL),
             practiceOpen: has('LifeSkillPractice'),
             panelOpen: this.anyOverlayOpen() || has('ShopEntry') || !!this.panelCtrl.getView().open || this.mindPanelOpen(),

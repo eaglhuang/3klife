@@ -138,6 +138,15 @@ export interface StoryDebugView {
     recent: Array<{ id: string; kind: string; weight: string; actorId: string; targetId: string | null; outcome: string; sceneId: string; reason: string; causeId: string | null; atSec: number }>;
 }
 
+/** 怒氣符號貼著頭：頭頂取全身圖（Head/FullBody）實際圖高與錨點；沒有全身圖就用身高 */
+function angerPosOf(root: Node, bodyH: number, r: number): { x: number; y: number } {
+    const fb = root.getChildByName('Head')?.getChildByName('FullBody');
+    const ui = fb?.getComponent(UITransform);
+    if (!fb || !ui || !(ui.height > 0)) return { x: r * 1.2, y: bodyH };
+    const top = (1 - ui.anchorY) * ui.height;
+    return { x: ui.width * 0.2 + r * 0.5, y: top - r * 0.3 };
+}
+
 export class LifeStoryHost {
     private readonly rules = normalizeLifeStoryRules(rulesJson);
     private readonly rnd: () => number;
@@ -235,9 +244,18 @@ export class LifeStoryHost {
         }
         if (picked.length < 2) { this.o.bringOnStage?.(2 - picked.length); return false; }
         const pool = picked.filter((a) => !a.busy).length >= 2 ? picked.filter((a) => !a.busy) : picked.slice(0, 2);
-        const i = this.pick(pool.length);
-        const a = pool[i];
-        const b = pool[(i + 1 + this.pick(pool.length - 1)) % pool.length];
+        let a: StoryHostActor;
+        let b: StoryHostActor;
+        if (due === 'drama') {
+            // 保底吵架：同一對吵完後一個時段內不再吵，改挑另一對；都不行就晚點再試
+            const pr = this.restFreePair(pool);
+            if (!pr) return false;
+            [a, b] = pr;
+        } else {
+            const i = this.pick(pool.length);
+            a = pool[i];
+            b = pool[(i + 1 + this.pick(pool.length - 1)) % pool.length];
+        }
         const plan = due === 'drama' ? this.pairPlan('quarrel', a, b) : this.duoPlan(a, b);
         if (!plan || !this.hasLines(plan)) return false;
         this.realToLife = { [a.realId]: a.lifeId, [b.realId]: b.lifeId };
@@ -246,6 +264,19 @@ export class LifeStoryHost {
         // 走不到一起（版面不能演）就不算，晚點再試
         if (!this.staged) { this.cancelStory(); return false; }
         return true;
+    }
+
+    /** 保底吵架挑一對：略過吵完還在休息的那一對 */
+    private restFreePair(pool: StoryHostActor[]): [StoryHostActor, StoryHostActor] | null {
+        const slot = this.o.slotSeq();
+        const pairs: Array<[StoryHostActor, StoryHostActor]> = [];
+        for (let x = 0; x < pool.length; x++) {
+            for (let y = x + 1; y < pool.length; y++) {
+                if (!this.director.quarrelResting(pool[x].realId, pool[y].realId, slot)) pairs.push([pool[x], pool[y]]);
+            }
+        }
+        if (pairs.length === 0) return null;
+        return pairs[this.pick(pairs.length)];
     }
 
     private pick(n: number): number {
@@ -300,6 +331,7 @@ export class LifeStoryHost {
         const seen = [life.actor, life.target].every((id) => list.some((a) => a.lifeId === id && a.onStage !== false));
         if (!seen) return;
         if (cue === 'commit' && theaterOf(perf.plan.input) !== null) this.opening.noteDrama();
+        if (cue === 'commit' && perf.plan.input.kind === 'quarrel' && perf.plan.input.targetId) this.director.noteQuarrel(perf.plan.input.actorId, perf.plan.input.targetId, this.o.slotSeq());
         else if (this.staged) this.opening.noteDuo();
     }
 
@@ -491,11 +523,11 @@ export class LifeStoryHost {
             g.circle(cx, cy, radius);
             g.stroke();
         };
-        for (let i = 0; i < steps; i++) ring(r + band * (i + 0.5), band, Math.round(100 * (i + 1) / (steps + 1)));
+        for (let i = 0; i < steps; i++) ring(r + band * (i + 0.5), band * 1.6, Math.round(100 * (i + 1) / (steps + 1)));
         // 最外圈一筆蓋到畫面四角
         const inner = r + band * steps;
         const far = Math.hypot(w, h) + Math.hypot(cx, cy);
-        ring((inner + far) / 2, far - inner, 100);
+        ring((inner - band * 0.4 + far) / 2, far - inner + band * 0.8, 100);
         return root;
     }
 
@@ -609,7 +641,8 @@ export class LifeStoryHost {
             if (!root) return;
             const r = Math.max(12, this.o.headH() * 0.4);
             const n = newUiNode(ANGER_NODE, root);
-            n.setPosition(r * 1.2, this.o.bodyH(id), 0);
+            const p = angerPosOf(root, this.o.bodyH(id), r);
+            n.setPosition(p.x, p.y, 0);
             const g = n.addComponent(Graphics);
             g.strokeColor = hexToColor('D62828');
             g.lineWidth = Math.max(3, r * 0.3);
