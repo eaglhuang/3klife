@@ -4,6 +4,7 @@ import type { LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
 import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../assets/scripts/core/life/work/LifeWorkDesk';
 import type { EconomySaveSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import { LIFE_WORK_FX_IDS, workFxShapes } from '../assets/scripts/ui/life/LifeWorkFx';
 import clipsJson from '../assets/resources/data/q-motion-clips.json';
 import catalogJson from '../assets/resources/data/life-skill-catalog.json';
 import requestJson from '../i18n-requests/life-work-1223.json';
@@ -133,6 +134,18 @@ export function createLifeWorkSuite(): TestSuite {
         assert.equals(e.effects.gold, LIFE_WORK.gold.flop);
         assert.equals(e.causeId, null);
         assert.equals(/[\u4e00-\u9fff]/.test(JSON.stringify(e)), false);
+    });
+
+    suite.test('特效：資料用到的代號都畫得出來，座標都是有效數字，播完不殘留', () => {
+        for (const act of Object.keys(LIFE_WORK.acts)) for (const st of workActSteps(act)) {
+            if (st.fx) assert.equals(LIFE_WORK_FX_IDS.indexOf(st.fx) >= 0, true, `沒有特效 ${st.fx}`);
+        }
+        for (const fx of LIFE_WORK_FX_IDS) for (let i = 0; i <= 20; i++) {
+            const shapes = workFxShapes(fx, i / 20);
+            assert.equals(shapes.length > 0, true, fx);
+            assert.equals(/null/.test(JSON.stringify(shapes)), false, `${fx} 有無效數字`);
+        }
+        assert.equals(workFxShapes('spark', 1.01).length + workFxShapes('toString', 0.5).length, 0);
     });
 
     return suite;
