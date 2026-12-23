@@ -1,0 +1,377 @@
+/**
+ * LifeProfileStore — 武將人生檔案的讀寫、等級、關係推導、大事與仇恨（純 TS，不依賴 cc）。
+ *
+ * 存檔欄位 lifeProfile（選填，版號不升）：{ d: 字典戳記, p: { 武將id: 字串 } }
+ * 對象編號沿用互動底層的共用字典 lordDict。戳記 = 長度.檢查碼（寫入當下字典的前段）。
+ * 字典只增不改時戳記一直相符；字典壞掉搬代、另起新字典時戳記不符：
+ *   原字串搬到 <id>~keptN（不丟），傾向／職業／地點／技能沿用，關係與大事對象作廢，絕不指到別人。
+ */
+import { decodeLordDict, dictChecksum } from './LordDeedsCodec';
+import { internLordDictIds, topInteractionIds, type LordDeedState } from './LordDeedsStore';
+import {
+    TRAIT_DELTA_LIMIT, decodeLifeProfile, emptyLifeProfile, encodeLifeProfile,
+    type LifeCause, type LifeEvent, type LifeEventType, type LifeProfile, type LifeRelation, type LifeTier, type LifeTrait,
+} from './LifeProfileCodec';
+import type { RelationSeedTable } from './HeroRelationSeeds';
+
+export interface LifeProfileSave {
+    d?: string;
+    p?: Record<string, string>;
+}
+
+/** 字典（lordDict）與檔案放在一起的狀態；GameSession 傳入互動底層狀態＋lifeProfile */
+export interface LifeProfileState extends LordDeedState {
+    lifeProfile?: LifeProfileSave;
+}
+
+export const LIFE_TIER_LIMITS: Readonly<Record<LifeTier, { relations: number; events: number }>> = Object.freeze({
+    fine: { relations: 12, events: 16 },
+    mid: { relations: 8, events: 8 },
+    coarse: { relations: 3, events: 2 },
+});
+const TIER_RANK: Readonly<Record<LifeTier, number>> = { coarse: 0, mid: 1, fine: 2 };
+const KEPT = '~kept';
+const PLACE_LIMIT = 3;
+const SKILL_LIMIT = 3;
+const SEASONS_PER_YEAR = 4;
+
+/** 不化解、不淡化的原因（父母、子女、配偶、結義被殺，兇手本人） */
+const PERMANENT_CAUSES: ReadonlySet<LifeCause> = new Set<LifeCause>(['P', 'Q', 'R', 'O']);
+/** 每年淡化點數（其餘原因） */
+const FADE_PER_YEAR: Readonly<Partial<Record<LifeCause, number>>> = { B: 2, L: 5, F: 5, I: 3, H: 5 };
+/** 宿怨最重只到這裡（會淡、不會拒絕同隊） */
+export const OLD_FEUD_FLOOR = -40;
+
+export function normalizeLifeProfileSave(raw: unknown): LifeProfileSave | undefined {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+    const src = raw as LifeProfileSave;
+    const p: Record<string, string> = {};
+    if (src.p && typeof src.p === 'object' && !Array.isArray(src.p)) {
+        for (const [id, s] of Object.entries(src.p)) if (typeof s === 'string' && s !== '') p[id] = s;
+    }
+    if (Object.keys(p).length === 0) return undefined;
+    return { ...(typeof src.d === 'string' && src.d !== '' ? { d: src.d } : {}), p };
+}
+
+const stampOf = (ids: readonly string[]): string => `${ids.length.toString(36)}.${dictChecksum(ids.join(','))}`;
+
+/** 目前字典是否仍是寫入檔案時的那一本（只增不改） */
+function stampMatches(stamp: string | undefined, ids: readonly string[]): boolean {
+    if (!stamp) return false;
+    const len = parseInt(stamp.split('.')[0], 36);
+    return Number.isInteger(len) && len >= 0 && len <= ids.length && stampOf(ids.slice(0, len)) === stamp;
+}
+
+/** 字典換代時，對象編號全部作廢，只沿用不靠字典的欄位 */
+function salvage(raw: string): LifeProfile | null {
+    const parts = raw.split('|');
+    if (parts.length !== 8) return null;
+    parts[6] = '';
+    parts[7] = '';
+    return decodeLifeProfile(parts.join('|'), []);
+}
+
+/** 讀一位武將的檔案（不改狀態）；沒有或讀不懂回 null */
+export function readLifeProfile(state: LifeProfileState, id: string): LifeProfile | null {
+    const raw = state.lifeProfile?.p?.[id];
+    if (raw === undefined || id.includes(KEPT)) return null;
+    const dict = decodeLordDict(state.lordDict);
+    if (!dict.readable || !stampMatches(state.lifeProfile?.d, dict.ids)) return salvage(raw);
+    return decodeLifeProfile(raw, dict.ids);
+}
+
+function keptKey(map: Record<string, string>, id: string): string {
+    let n = 1;
+    while (`${id}${KEPT}${n}` in map) n++;
+    return `${id}${KEPT}${n}`;
+}
+
+/** 字典換代：所有現行字串搬到保留鍵，另寫不含對象的版本 */
+function rebaseIfDictChanged(state: LifeProfileState): void {
+    const save = state.lifeProfile;
+    if (!save?.p) return;
+    const dict = decodeLordDict(state.lordDict);
+    if (dict.readable && stampMatches(save.d, dict.ids)) return;
+    const next: Record<string, string> = {};
+    for (const [id, s] of Object.entries(save.p)) if (id.includes(KEPT)) next[id] = s;
+    for (const [id, s] of Object.entries(save.p)) {
+        if (id.includes(KEPT)) continue;
+        next[keptKey(next, id)] = s;
+        const kept = salvage(s);
+        if (kept) next[id] = encodeLifeProfile(kept, []);
+    }
+    state.lifeProfile = { p: next, d: stampOf([]) };
+}
+
+function weight(r: LifeRelation): number {
+    if (PERMANENT_CAUSES.has(r.cause) && r.kind === 'grudge') return 10000;
+    const step = r.kind === 'sworn' || r.kind === 'married' || r.kind === 'mentor' ? 3 : r.kind === 'grudge' || r.kind === 'gratitude' ? 2 : 1;
+    return step * 1000 + Math.abs(r.strength);
+}
+
+const EVENT_WEIGHT: Readonly<Partial<Record<LifeEventType, number>>> = { kinDeath: 3, sworn: 3, married: 3, childBorn: 3, betrayal: 2, captured: 2 };
+
+/** 依等級裁到上限：永久仇恨不丟；大事先丟分量輕、年代舊的 */
+function trim(p: LifeProfile): LifeProfile {
+    const limit = LIFE_TIER_LIMITS[p.tier];
+    if (p.relations.length > limit.relations) {
+        const permanent = p.relations.filter((r) => weight(r) >= 10000);
+        const rest = p.relations.filter((r) => weight(r) < 10000).sort((a, b) => weight(b) - weight(a));
+        p.relations = permanent.concat(rest.slice(0, Math.max(0, limit.relations - permanent.length)));
+    }
+    while (p.events.length > limit.events) {
+        let drop = 0;
+        for (let i = 1; i < p.events.length; i++) {
+            if ((EVENT_WEIGHT[p.events[i].type] ?? 1) < (EVENT_WEIGHT[p.events[drop].type] ?? 1)) drop = i;
+        }
+        p.events.splice(drop, 1);
+    }
+    return p;
+}
+
+/** 唯一寫入點：讀出（沒有就建）→ 修改 → 裁切 → 寫回。tier 只升不降 */
+export function updateLifeProfile(state: LifeProfileState, id: string, tier: LifeTier, change: (p: LifeProfile) => void): LifeProfile | null {
+    if (!id || id.includes(KEPT)) return null;
+    rebaseIfDictChanged(state);
+    const existing = state.lifeProfile?.p?.[id];
+    let p = readLifeProfile(state, id);
+    if (existing !== undefined && !p) {
+        // 讀不懂的原字串保留
+        state.lifeProfile!.p![keptKey(state.lifeProfile!.p!, id)] = existing;
+    }
+    p = p ?? emptyLifeProfile(tier);
+    if (TIER_RANK[tier] > TIER_RANK[p.tier]) p.tier = tier;
+    change(p);
+    trim(p);
+    const targets = p.relations.map((r) => r.target).concat(p.events.map((e) => e.target)).filter((t) => t !== '');
+    const dictIds = internLordDictIds(state, targets);
+    // internLordDictIds 可能剛把壞字典換代
+    rebaseIfDictChanged(state);
+    state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) } };
+    return p;
+}
+
+export interface LifeTierFacts {
+    /** 名將（characterCategory famed／mythical 或名將特例） */
+    famed: boolean;
+    married: boolean;
+    /** 旗下武將或子嗣 */
+    owned: boolean;
+}
+
+export { topInteractionIds };
+
+export function lifeTierFor(facts: LifeTierFacts, topInteraction: boolean): LifeTier {
+    if (facts.famed || facts.married || topInteraction) return 'fine';
+    return facts.owned ? 'mid' : 'coarse';
+}
+
+/** 關係只記一段對同一人；前面步驟（誓約 > 恩仇 > 常在一起）不被後面蓋過；永久仇恨蓋過一切 */
+export function putRelation(p: LifeProfile, rel: LifeRelation): void {
+    const next: LifeRelation = { ...rel, strength: Math.max(rel.cause === 'H' ? OLD_FEUD_FLOOR : -100, Math.min(100, Math.round(rel.strength))) };
+    const i = p.relations.findIndex((r) => r.target === rel.target);
+    if (i < 0) { p.relations.push(next); return; }
+    const old = p.relations[i];
+    const rank = (r: LifeRelation): number => Math.floor(weight(r) / 1000);
+    if (rank(next) > rank(old) || (rank(next) === rank(old) && (next.kind !== 'grudge' || Math.abs(next.strength) >= Math.abs(old.strength)))) p.relations[i] = next;
+}
+
+export function addLifeEvent(p: LifeProfile, event: LifeEvent): void {
+    if (p.events.some((e) => e.type === event.type && e.target === event.target && e.season === event.season)) return;
+    p.events.push({ ...event });
+}
+
+export function nudgeTrait(p: LifeProfile, trait: LifeTrait, delta: number): void {
+    p.traits[trait] = Math.max(-TRAIT_DELTA_LIMIT, Math.min(TRAIT_DELTA_LIMIT, (p.traits[trait] ?? 0) + Math.round(delta)));
+}
+
+export function noteLifePlace(p: LifeProfile, placeId: string): void {
+    const hit = p.places.find((x) => x.id === placeId);
+    if (hit) hit.count += 1;
+    else if (p.places.length < PLACE_LIMIT) p.places.push({ id: placeId, count: 1 });
+    else {
+        // 只留前三名：新地點先扣最少的那一個，扣光才換人
+        const low = p.places.reduce((a, b) => (b.count < a.count ? b : a));
+        if (low.count <= 1) { low.id = placeId; low.count = 1; } else low.count -= 1;
+    }
+    p.places.sort((a, b) => b.count - a.count);
+}
+
+export function setLifeSkills(p: LifeProfile, skills: readonly string[]): void {
+    p.skills = skills.slice(0, SKILL_LIMIT);
+}
+
+export function isPermanentGrudge(r: LifeRelation): boolean {
+    return r.kind === 'grudge' && PERMANENT_CAUSES.has(r.cause);
+}
+
+/** 目前感受強度（讀取時推算淡化，不改存檔） */
+export function effectiveStrength(r: LifeRelation, season: number): number {
+    if (r.kind !== 'grudge' || PERMANENT_CAUSES.has(r.cause)) return r.strength;
+    const fade = Math.floor(Math.max(0, season - r.season) / SEASONS_PER_YEAR) * (FADE_PER_YEAR[r.cause] ?? 0);
+    return r.strength < 0 ? Math.min(0, r.strength + fade) : Math.max(0, r.strength - fade);
+}
+
+/** 和解：永久仇恨不能化解 */
+export function reconcileGrudge(state: LifeProfileState, id: string, target: string): boolean {
+    const p = readLifeProfile(state, id);
+    const r = p?.relations.find((x) => x.target === target && x.kind === 'grudge');
+    if (!p || !r || isPermanentGrudge(r)) return false;
+    updateLifeProfile(state, id, p.tier, (q) => { q.relations = q.relations.filter((x) => x.target !== target); });
+    return true;
+}
+
+/** 血緣與誓約查現有資料，不存進檔案 */
+export interface KinContext {
+    parentsOf(id: string): readonly string[];
+    spouseOf(id: string): readonly string[];
+    swornOf(id: string): readonly string[];
+    /** 血脈代號；沒有回空字串 */
+    bloodlineOf(id: string): string;
+    /** 史實手足／宗族（家譜沒有父母資料時） */
+    siblingsOf?(id: string): readonly string[];
+    clanmatesOf?(id: string): readonly string[];
+}
+
+export type KinKind = 'parent' | 'child' | 'spouse' | 'sworn' | 'sibling' | 'clan';
+
+/** other 是 self 的什麼人 */
+export function kinKindOf(ctx: KinContext, self: string, other: string): KinKind | null {
+    if (self === other) return null;
+    const mine = ctx.parentsOf(self);
+    const theirs = ctx.parentsOf(other);
+    if (mine.includes(other)) return 'parent';
+    if (theirs.includes(self)) return 'child';
+    if (ctx.spouseOf(self).includes(other)) return 'spouse';
+    if (ctx.swornOf(self).includes(other)) return 'sworn';
+    if (mine.some((x) => theirs.includes(x)) || ctx.siblingsOf?.(self).includes(other)) return 'sibling';
+    const grand = (ids: readonly string[]): string[] => ids.reduce<string[]>((out, x) => out.concat(ctx.parentsOf(x)), []);
+    const myElders = mine.concat(grand(mine));
+    const theirElders = theirs.concat(grand(theirs));
+    const line = ctx.bloodlineOf(self);
+    if (myElders.includes(other) || theirElders.includes(self) || myElders.some((x) => theirElders.includes(x)) || ctx.clanmatesOf?.(self).includes(other) || (line !== '' && line === ctx.bloodlineOf(other))) return 'clan';
+    return null;
+}
+
+const GRUDGE_BY_KIN: Readonly<Record<KinKind | 'friend', { strength: number; cause: LifeCause }>> = {
+    parent: { strength: -100, cause: 'P' },
+    child: { strength: -100, cause: 'Q' },
+    spouse: { strength: -100, cause: 'R' },
+    sworn: { strength: -100, cause: 'O' },
+    sibling: { strength: -80, cause: 'B' },
+    clan: { strength: -40, cause: 'L' },
+    friend: { strength: -50, cause: 'F' },
+};
+/** 好友門檻：常在一起且強度達此值 */
+const FRIEND_STRENGTH = 40;
+
+export interface LifeDeath {
+    victimId: string;
+    /** 直接下手的人；病老死或查不到時空字串 */
+    killerId: string;
+    /** 被人所殺（戰死、被斬） */
+    slain: boolean;
+}
+
+export interface LifeDeathResult {
+    mourners: string[];
+    grudges: Array<{ who: string; against: string; cause: LifeCause }>;
+    /** 親人被殺但查不到兇手（不產生仇人） */
+    missingKiller: string[];
+}
+
+/** 死亡完成處呼叫：親友記「親人過世」；知道兇手時產生仇人 */
+export function applyLifeDeaths(
+    state: LifeProfileState, ctx: KinContext, deaths: readonly LifeDeath[], livingIds: readonly string[], season: number,
+    tierOf: (id: string) => LifeTier = () => 'mid',
+    seeds?: RelationSeedTable,
+): LifeDeathResult {
+    const out: LifeDeathResult = { mourners: [], grudges: [], missingKiller: [] };
+    for (const death of deaths) {
+        let missing = false;
+        for (const id of livingIds) {
+            if (id === death.victimId) continue;
+            const friend = readLifeProfile(state, id)?.relations.some((r) => r.target === death.victimId && r.kind === 'companion' && r.strength >= FRIEND_STRENGTH) === true;
+            const kin: KinKind | 'friend' | null = kinKindOf(ctx, id, death.victimId) ?? (friend ? 'friend' : null);
+            if (!kin) continue;
+            const grudge = death.slain && death.killerId !== '' && death.killerId !== id ? GRUDGE_BY_KIN[kin] : null;
+            if (death.slain && death.killerId === '') missing = true;
+            updateLifeProfile(state, id, tierOf(id), (p) => {
+                addLifeEvent(p, { type: 'kinDeath', season, target: death.victimId });
+                if (grudge) putRelation(p, { target: death.killerId, kind: 'grudge', strength: grudge.strength, cause: grudge.cause, season });
+            });
+            out.mourners.push(id);
+            if (grudge) out.grudges.push({ who: id, against: death.killerId, cause: grudge.cause });
+        }
+        // 史實深仇的前提事件在本存檔發生了：宿怨升成不化解的深仇（主使者即使不是下手的人也算）
+        for (const up of death.slain ? (seeds?.upgradesFor(death.victimId, death.killerId) ?? []) : []) {
+            if (!livingIds.includes(up.from) || up.from === up.to) continue;
+            updateLifeProfile(state, up.from, tierOf(up.from), (p) => {
+                addLifeEvent(p, { type: 'kinDeath', season, target: death.victimId });
+                putRelation(p, { target: up.to, kind: 'grudge', strength: up.strength, cause: up.cause, season });
+            });
+            out.grudges.push({ who: up.from, against: up.to, cause: up.cause });
+        }
+        if (missing) out.missingKiller.push(death.victimId);
+    }
+    return out;
+}
+
+/** 子女繼承父母的仇：強度對折，會慢慢淡（原因 I） */
+export function inheritGrudges(state: LifeProfileState, childId: string, parentIds: readonly string[], season: number, tier: LifeTier = 'mid'): number {
+    const found: LifeRelation[] = [];
+    for (const pid of parentIds) {
+        for (const r of readLifeProfile(state, pid)?.relations ?? []) {
+            const s = effectiveStrength(r, season);
+            if (r.kind === 'grudge' && r.target !== childId && s < 0) found.push({ target: r.target, kind: 'grudge', strength: s / 2, cause: 'I', season });
+        }
+    }
+    if (found.length === 0) return 0;
+    updateLifeProfile(state, childId, tier, (p) => found.forEach((r) => putRelation(p, r)));
+    return found.length;
+}
+
+export interface LifeBetween {
+    /** 1 血緣、2 誓約、3 恩仇、4 常在一起、5 朋友的朋友／仇人的朋友 */
+    step: 1 | 2 | 3 | 4 | 5;
+    kind: KinKind | LifeRelation['kind'] | 'friendOfFriend' | 'enemyOfFriend';
+    strength: number;
+}
+
+/** 依序問五個問題，前面有答案就停；seeds 是史實底稿（不存檔），存檔裡自己發生的事優先 */
+export function relationBetween(state: LifeProfileState, ctx: KinContext, a: string, b: string, season: number, seeds?: RelationSeedTable): LifeBetween | null {
+    const kin = kinKindOf(ctx, a, b);
+    const own = readLifeProfile(state, a)?.relations ?? [];
+    const rel = own.find((r) => r.target === b) ?? seeds?.feelingsOf(a).find((r) => r.target === b);
+    // 永久仇恨不被血緣或誓約蓋掉
+    if (rel && isPermanentGrudge(rel)) return { step: 3, kind: 'grudge', strength: rel.strength };
+    if (kin) return { step: kin === 'sworn' || kin === 'spouse' ? 2 : 1, kind: kin, strength: kin === 'clan' ? 40 : 80 };
+    if (rel) {
+        const step = rel.kind === 'sworn' || rel.kind === 'married' || rel.kind === 'mentor' ? 2 : rel.kind === 'companion' ? 4 : 3;
+        return { step, kind: rel.kind, strength: effectiveStrength(rel, season) };
+    }
+    // 只推一層：我親近的人怎麼看 b
+    const close = own.filter((r) => effectiveStrength(r, season) >= FRIEND_STRENGTH).map((r) => ({ id: r.target, mine: effectiveStrength(r, season) }))
+        .concat(ctx.swornOf(a).map((id) => ({ id, mine: 80 })));
+    let best: LifeBetween | null = null;
+    for (const mid of close) {
+        const theirs = readLifeProfile(state, mid.id)?.relations.find((r) => r.target === b) ?? seeds?.feelingsOf(mid.id).find((r) => r.target === b);
+        if (!theirs) continue;
+        const strength = Math.round((effectiveStrength(theirs, season) * mid.mine) / 200);
+        if (strength !== 0 && (!best || Math.abs(strength) > Math.abs(best.strength))) best = { step: 5, kind: strength > 0 ? 'friendOfFriend' : 'enemyOfFriend', strength };
+    }
+    return best;
+}
+
+/**
+ * a、b 兩人拒絕同隊的機率（0、0.5、1）。純判定，不接編組畫面；
+ * 每季固定一次、人數不足不拒絕、前 10 關不觸發等細則由呼叫端處理。
+ */
+export function refuseTeamChance(state: LifeProfileState, ctx: KinContext, a: string, b: string, season: number, seeds?: RelationSeedTable): number {
+    let worst = 0;
+    for (const [x, y] of [[a, b], [b, a]]) {
+        const r = relationBetween(state, ctx, x, y, season, seeds);
+        if (r && r.kind === 'grudge') worst = Math.min(worst, r.strength);
+    }
+    return worst <= -90 ? 1 : worst <= -70 ? 0.5 : 0;
+}

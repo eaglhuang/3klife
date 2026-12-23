@@ -24,6 +24,10 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeProfile, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import type { LifeEventType, LifeProfile, LifeTier } from '../../shared/LifeProfileCodec';
+import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
+import { lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
@@ -109,6 +113,7 @@ import { BOND_POINT_COST } from '../systems/MercenaryBondPermanent';
 import { DEFAULT_OATH_CONFIG, normalizeOathConfig, type OathConfig } from '../systems/OathConfig';
 import { holdBanquet, planBondPayment, type BanquetResult } from '../systems/WineBanquet';
 import {
+    swornBrothersOf,
     cloneSwornState, emptySwornState, formPact, isEmptySwornState, normalizeSwornState, severTies,
     type FormPactResult, type SeverResult, type SwornState,
 } from '../systems/SwornPact';
@@ -122,7 +127,7 @@ import { settleTrialRollover, type DepartureEvent } from '../systems/MercenaryDe
 import { appendSeasonDigest, markSeasonDigestRead, normalizeSeasonDigest, type SeasonDigestNote } from '../systems/SeasonDigest';
 import { appendFarewellLetter, createEpitaphLetter, createFarewellLetter, FarewellLetter, farewellJournalEntry, markFarewellLetterRead } from '../systems/FarewellLetterInbox';
 import { epitaphTextOf } from '../systems/ChildUnveiling';
-import { CAPTIVITY_SEASONS, canRansomCaptive, captiveFreedSpec, captureNoticeSpec, isCaptivityServed, isCaptive, normalizeRosterCaptivity, planGeneralCaptures, takeTalliesWithDefector, type GeneralCaptureRecord } from '../systems/GeneralCaptivity';
+import { CAPTIVITY_SEASONS, canRansomCaptive, captiveFreedSpec, captureNoticeSpec, isCaptivityServed, isCaptive, normalizeRosterCaptivity, planGeneralCaptures, takeTalliesWithDefector, type CaptureOutcome, type GeneralCaptureRecord } from '../systems/GeneralCaptivity';
 import { EMPTY_LOGIN_STREAK, LoginStreakState, loginDayOf, recordLogin } from '../systems/LoginStreak';
 import { dailySubsidyOf, type SubsidyResourceKey } from '../systems/DailySubsidy';
 import { emptyStreetEventState, normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
@@ -1711,6 +1716,7 @@ export class GameSession implements AcademyRecordPort {
         for (let i = 0; i < ids.length; i += 1) {
             for (let j = i + 1; j < ids.length; j += 1) this.dynamicRelations.record('sworn-pact', ids[i], ids[j], season);
         }
+        this._noteLifeOath(ids);
         if (this._autoSave && this._save) await this.save();
         return result;
     }
@@ -2603,7 +2609,15 @@ export class GameSession implements AcademyRecordPort {
     private _lifeBonds: LifeBond[] = [];
     private _lifeChildren: LifeChild[] = [];
     /** 主公與武將互動明細與總結（存檔 lordDeeds、lordSum，選填；舊檔缺值＝空，版號不升）；只經下列四個介面讀寫 */
-    private _lordDeeds: LordDeedState = {};
+    private _lordDeeds: LifeProfileState = {};
+    /** 史實關係底稿（不存檔；ServiceLoader 載入後交進來，沒載入就只看存檔裡發生的事） */
+    private _lifeSeeds: RelationSeedTable = adaptRelationSeeds(null, null);
+    public setLifeRelationSeeds(seeds: RelationSeedTable): void { this._lifeSeeds = seeds; }
+    /** 親人被殺但查不到兇手（不產生仇人）的次數（記憶體計數，給除錯看） */
+    public get lifeGrudgeMissCount(): number { return this._lifeGrudgeMiss; }
+    private _lifeGrudgeMiss = 0;
+    /** 讀一位武將的人生檔案（只供讀取）。不得用於價格、促銷。 */
+    public lifeProfileOf(generalId: string): LifeProfile | null { return readLifeProfile(this._lordDeeds, generalId); }
 
     /** 主公與武將互動：完成處記一筆；內部出錯吞掉，不讓原動作失敗（season 取自時鐘，atSec 為牆上時間秒）。 */
     private _noteLordBond(rawId: string, input: Omit<LordDeedInput, 'season' | 'atSec'>): void {
@@ -2712,6 +2726,7 @@ export class GameSession implements AcademyRecordPort {
         if (out.births.length === 0) return;
         this._lifeChildren = out.children;
         this._lastLifeBondBirths = out.births;
+        this._noteLifeBirths(out.births);
     }
 
     /** 已結親的一對生子；子嗣只進道場候補名單 */
@@ -2720,6 +2735,7 @@ export class GameSession implements AcademyRecordPort {
         const out = haveLifeChild(this._lifeBonds, this._lifeChildren, aId, bId, this._clock.state.totalSeasonsElapsed, undefined, (id) => this._lifeBondActive(id));
         if (!out.ok) return { ok: false, reason: out.reason };
         this._lifeChildren = out.children;
+        this._noteLifeBirths([out.child]);
         if (this._autoSave && this._save) void this.save();
         return { ok: true, childId: out.child.childId };
     }
@@ -3595,7 +3611,94 @@ export class GameSession implements AcademyRecordPort {
         return { ok: true, amount: result.amount };
     }
 
-    private _settleDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number): void {
+    private _lifeTierOf(id: string, top: ReadonlySet<string>): LifeTier {
+        const g = this._roster.getAll().find((x) => x.id === id) ?? this._generalTemplates.find((x) => x.id === id);
+        const famed = g?.characterCategory === 'famed' || g?.characterCategory === 'mythical';
+        return lifeTierFor({ famed, married: lifeSpouseOf(this._lifeBonds, id) !== null, owned: !!g || this._lifeChildren.some((c) => c.childId === id) }, top.has(id));
+    }
+
+    /** 血緣與誓約：查現有家譜與史實資料，不另存 */
+    private _lifeKin(known: readonly GeneralConfig[]): KinContext {
+        const byId = new Map(known.map((g) => [g.id, g as GeneralConfig & { fatherId?: string; motherId?: string }]));
+        const members = this._family.members();
+        const seeds = this._lifeSeeds;
+        return {
+            parentsOf: (id) => {
+                const g = byId.get(id);
+                const child = this._lifeChildren.find((c) => c.childId === id);
+                const list = [g?.fatherId, g?.motherId, child?.parentA, child?.parentB, ...(members.find((m) => m.personId === id)?.parentIds ?? []), ...seeds.parentsOf(id)];
+                return Array.from(new Set(list.filter((x): x is string => !!x)));
+            },
+            spouseOf: (id) => { const s = lifeSpouseOf(this._lifeBonds, id); return s ? [s, ...seeds.spousesOf(id)] : seeds.spousesOf(id); },
+            swornOf: (id) => Array.from(new Set([...swornBrothersOf(this._swornState, id), ...seeds.swornOf(id)])),
+            siblingsOf: (id) => seeds.siblingsOf(id),
+            clanmatesOf: (id) => seeds.clanmatesOf(id),
+            bloodlineOf: (id) => byId.get(id)?.bloodlineId ?? '',
+        };
+    }
+
+    /** 記一件大事到各人檔案；內部出錯吞掉，不影響原動作 */
+    private _noteLifeEvent(ids: readonly string[], type: LifeEventType, target: string = ''): void {
+        try {
+            const top = new Set(topInteractionIds(this._lordDeeds));
+            const season = this._clock.state.totalSeasonsElapsed;
+            for (const id of ids) updateLifeProfile(this._lordDeeds, id, this._lifeTierOf(id, top), (p) => addLifeEvent(p, { type, season, target }));
+        } catch {
+            // 記錄失敗不影響玩法
+        }
+    }
+
+    /** 結義：雙方各記一段關係與一件大事 */
+    private _noteLifeOath(ids: readonly string[]): void {
+        try {
+            const top = new Set(topInteractionIds(this._lordDeeds));
+            const season = this._clock.state.totalSeasonsElapsed;
+            for (const id of ids) {
+                updateLifeProfile(this._lordDeeds, id, this._lifeTierOf(id, top), (p) => {
+                    for (const other of ids) {
+                        if (other === id) continue;
+                        putRelation(p, { target: other, kind: 'sworn', strength: 80, cause: 'N', season });
+                        addLifeEvent(p, { type: 'sworn', season, target: other });
+                    }
+                });
+            }
+        } catch {
+            // 記錄失敗不影響玩法
+        }
+    }
+
+    /** 生子：父母記大事，子女繼承父母的仇（對折） */
+    private _noteLifeBirths(births: readonly { parentA: string; parentB: string; childId: string }[]): void {
+        for (const birth of births) {
+            this._noteLifeEvent([birth.parentA, birth.parentB], 'childBorn', birth.childId);
+            try {
+                inheritGrudges(this._lordDeeds, birth.childId, [birth.parentA, birth.parentB], this._clock.state.totalSeasonsElapsed);
+            } catch {
+                // 記錄失敗不影響玩法
+            }
+        }
+    }
+
+    /** 這次才死的人：親友記「親人過世」，知道兇手時產生仇人。不改名冊與原結果 */
+    private _noteLifeDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number, killers: ReadonlyMap<string, string> | null): void {
+        try {
+            const deaths = after
+                .filter((g) => isGeneralDead(g) && !before.some((b) => b.id === g.id && isGeneralDead(b)))
+                .map((g) => ({ victimId: g.id, killerId: killers?.get(g.id) ?? '', slain: killers !== null }));
+            if (deaths.length === 0) return;
+            const living = after.filter((g) => !isGeneralDead(g)).map((g) => g.id).concat(this._lifeChildren.map((c) => c.childId));
+            const top = new Set(topInteractionIds(this._lordDeeds));
+            const out = applyLifeDeaths(this._lordDeeds, this._lifeKin(after), deaths, Array.from(new Set(living)), season, (id) => this._lifeTierOf(id, top), this._lifeSeeds);
+            this._lifeGrudgeMiss += out.missingKiller.length;
+            if (out.missingKiller.length > 0) console.warn(`[lifeProfile] 查不到兇手，未產生仇人：${out.missingKiller.join(',')}`);
+        } catch {
+            // 記錄失敗不影響結算
+        }
+    }
+
+    private _settleDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number, killers: ReadonlyMap<string, string> | null = null): void {
+        // 要在喪偶改寫之前記，才查得到配偶
+        this._noteLifeDeaths(before, after, season, killers);
         // 生活圈配偶過世（老死、陣亡、斬首都走這裡，此時死者仍在 after 名冊）：記下過世季，供再婚等待期計算
         this._lifeBonds = [...widowLifeBonds(this._lifeBonds, (id) => after.some((g) => g.id === id && isGeneralDead(g)), season)];
         // 死亡產卡的兵種：武將資料沒有 troopType 時，由適性推出主兵種（PROG-2-0582）
@@ -9827,6 +9930,7 @@ export class GameSession implements AcademyRecordPort {
             if (result === 'player-win') this._seasonActivity.battlesWon += 1; else this._seasonActivity.battlesLost += 1;
             this._recordEventJournal(result === 'player-win' ? 'BATTLE_WIN' : 'BATTLE_LOSE', this._journalSubjects(deployedIds));
             this._recordMindBattle(deployedIds, result === 'player-win', options);
+            if (result === 'enemy-win') this._noteLifeEvent(this._journalSubjects(deployedIds), 'defeat');
             if (result === 'player-win' && !options.defense) this._queueVictoryChat(deployedIds, options);
         }
         const comradeChanged = this._recordBattleComrades(result, Boolean(options.sortie));
@@ -9963,7 +10067,7 @@ export class GameSession implements AcademyRecordPort {
         const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
-        this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed);
+        this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -10065,9 +10169,9 @@ export class GameSession implements AcademyRecordPort {
      * 關押＝寫 captivity、卸下內政指派；釋放＝只出提示。無君主、教學戰、試用傭兵整筆忽略。
      * 只回傳新名冊與提示列，存檔由呼叫端（recordBattle）負責。
      */
-    private _applyGeneralCaptures(roster: GeneralConfig[], options: RecordBattleOptions): { roster: GeneralConfig[]; notices: TallyLine[] } {
+    private _applyGeneralCaptures(roster: GeneralConfig[], options: RecordBattleOptions): { roster: GeneralConfig[]; notices: TallyLine[]; outcomes: CaptureOutcome[] } {
         const records = options.generalCaptures ?? [];
-        if (records.length === 0) return { roster, notices: [] };
+        if (records.length === 0) return { roster, notices: [], outcomes: [] };
         const season = this._clock.state.totalSeasonsElapsed;
         const exempt = new Set<string>(this._mercenaries.mercenaries.map((m) => m.uid));
         for (const g of roster) if ((g as GeneralConfig & { isMercenary?: boolean }).isMercenary) exempt.add(g.id);
@@ -10108,7 +10212,7 @@ export class GameSession implements AcademyRecordPort {
                 if (this._magistrateUid === outcome.generalId) this._magistrateUid = null;
             }
         }
-        return { roster: next, notices };
+        return { roster: next, notices, outcomes };
     }
 
     /** 敵君主的魅力與運氣（勸降公式鏡射用）；沒注入武將配置時回傳 null，由 GeneralCaptivity 用保守值 */
@@ -10575,8 +10679,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
-        const fields: Pick<PlayerSaveSnapshot, 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeProfile'> {
+        const fields: Pick<PlayerSaveSnapshot, 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeProfile'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -10638,6 +10742,8 @@ export class GameSession implements AcademyRecordPort {
         if (lordSave.lordDict) fields.lordDict = lordSave.lordDict;
         if (lordSave.lordDeeds) fields.lordDeeds = lordSave.lordDeeds;
         if (lordSave.lordSum) fields.lordSum = lordSave.lordSum;
+        const lifeProfile = normalizeLifeProfileSave(this._lordDeeds.lifeProfile);
+        if (lifeProfile) fields.lifeProfile = lifeProfile;
         return fields;
     }
 
@@ -10692,7 +10798,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWishClaimed = normalizeLifeWishClaimed(snapshot.lifeWishClaimed);
         this._lifeBonds = normalizeLifeBonds(snapshot.lifeBonds);
         this._lifeChildren = normalizeLifeChildren(snapshot.lifeChildren);
-        this._lordDeeds = normalizeLordDeedState(snapshot);
+        this._lordDeeds = { ...normalizeLordDeedState(snapshot), lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) };
     }
 
     /**
