@@ -60,8 +60,8 @@ export interface SessionGoalLine { kind: 'goal' | 'summer'; text: string }
 /** 訓練後某一維的「+N」 */
 export interface SessionDelta { stat: string; text: string }
 
-/** 面板上的一顆按鈕 */
-export interface SessionPanelButton { action: string; label: string; enabled: boolean; picked?: boolean }
+/** 面板上的一顆按鈕；effect 是選填的效果文字（手機版事件面板放右側），沒有就整句放 label */
+export interface SessionPanelButton { action: string; label: string; enabled: boolean; picked?: boolean; effect?: string }
 
 /** 蓋在課程區的面板：事件抉擇、結算確認、祈禱結果、清談選牌、打斷繼續 */
 export interface SessionPanelInput {
