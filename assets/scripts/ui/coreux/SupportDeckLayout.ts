@@ -221,25 +221,39 @@ function btn(name: string, action: string, style: UxButtonStyle, r: UxRect, o: B
 }
 
 /** 頭像：有 headId 才畫；圖載入失敗時畫名字首字（miss 矩形由呼叫端決定，避開角標） */
-function portraitItem(id: string, r: UxRect, bright: number, name: string, miss: UxRect): UxItem {
+function initialText(name: string, r: UxRect): UxItem | undefined {
     const first = Array.from(name)[0];
-    const size = Math.max(12, Math.floor(miss.h * 0.5));
-    const text = first ? txt(first, miss, size, 'brown', { align: 'center', valign: 'middle', bold: true }) : undefined;
+    if (!first) return undefined;
+    return txt(first, r, Math.max(12, Math.floor(r.h * 0.5)), 'brown', { align: 'center', valign: 'middle', bold: true });
+}
+
+function portraitItem(id: string, r: UxRect, bright: number, name: string, miss: UxRect): UxItem {
+    const text = initialText(name, miss);
     const item: UxItem = { k: 'image', path: '', bright, x: r.x, y: r.y, w: r.w, h: r.h, portrait: { id, x: r.x, y: r.y, w: r.w, h: r.h } };
     if (text) return { ...item, miss: text } as UxItem;
     return item;
 }
 
+/** 缺頭像（沒有 headId）時的替代圖：同稀有度底色的圓角方塊＋名字首字；沒稀有度用紙底 */
+function substituteItems(name: string, r: UxRect, rarity: SupportDeckRarity | undefined, textRect: UxRect = r): UxItem[] {
+    const out: UxItem[] = [box(rarity ? RARITY_ROW[rarity] : 'paper', r)];
+    const text = initialText(name, textRect);
+    if (text) out.push(text);
+    return out;
+}
+
 /** 已放進空位或好友格的內容：頭像（有才畫）＋名字 */
-function occupiedFill(out: UxItem[], name: string, headId: string | undefined, r: UxRect, g: SupportDeckGeom, S: Sizes): void {
+function occupiedFill(out: UxItem[], name: string, headId: string | undefined, r: UxRect, g: SupportDeckGeom, S: Sizes, rarity?: SupportDeckRarity): void {
     const pad = g.portrait ? 6 : 10;
     const tw = r.w - pad * 2;
     let y = r.y + pad;
+    const img = { x: r.x + pad, y, w: tw, h: Math.round(r.h * 0.5) };
     if (headId) {
-        const img = { x: r.x + pad, y, w: tw, h: Math.round(r.h * 0.5) };
         out.push(box('paper', img), portraitItem(headId, img, 1, name, img));
-        y = img.y + img.h + 4;
+    } else {
+        out.push(...substituteItems(name, img, rarity));
     }
+    y = img.y + img.h + 4;
     if (name) {
         const h = Math.ceil(S.sub * LINE);
         out.push(txt(supportDeckFitLine(name, S.sub, tw), { x: r.x + pad, y, w: tw, h }, S.sub, 'cream', { align: 'center', valign: 'middle', bold: true }));
@@ -262,9 +276,13 @@ function cardItems(out: UxItem[], c: SupportDeckCard, r: UxRect, g: SupportDeckG
     const tagW = p ? 56 : 84;
     const tagH = p ? 18 : 30;
     const band = bh + (c.selected ? tagH + 6 : 4);
+    const miss = { x: img.x, y: img.y + band, w: img.w, h: img.h - band };
     if (c.headId) {
         out.push(box('paper', img));
-        out.push(portraitItem(c.headId, img, c.selected || locked ? 0.45 : 1, c.name, { x: img.x, y: img.y + band, w: img.w, h: img.h - band }));
+        out.push(portraitItem(c.headId, img, c.selected || locked ? 0.45 : 1, c.name, miss));
+    } else {
+        // 缺頭像：替代圖（稀有度底色＋名字首字），不留白
+        out.push(...substituteItems(c.name, img, c.rarity, miss));
     }
     if (c.rarity) {
         const br = { x: img.x, y: img.y, w: Math.ceil(uxTextWidth(c.rarity, S.tag)) + 14, h: bh };
@@ -378,7 +396,7 @@ export function buildSupportDeckScreen(model: SupportDeckPageModel, width: numbe
         const c = key !== null ? cardMap.get(key) : undefined;
         if (c) {
             out.push(btn(`Slot_${i}`, `slot:${i}`, 'rowOn', r));
-            occupiedFill(out, c.name, c.headId, r, g, S);
+            occupiedFill(out, c.name, c.headId, r, g, S, c.rarity);
         } else {
             out.push(btn(`Slot_${i}`, `slot:${i}`, 'rowDone', r));
             emptyFill(out, r, S, t('ui.academy.deckux.emptySlot'));

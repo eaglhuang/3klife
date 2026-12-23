@@ -137,6 +137,35 @@ export function createSupportDeckPageSuite(): TestSuite {
         }
     });
 
+    // 規格：版面只帶 portrait.id，由畫面端載入；缺圖時畫替代圖
+    suite.test('缺頭像時畫替代圖（稀有度底色方塊＋名字首字），不留白；有頭像的圖都帶載入失敗替代字', () => {
+        const RAR_STYLE: Record<string, string> = { R: 'rowR', SR: 'rowSR', SSR: 'rowSSR' };
+        const noHead: SupportDeckPageModel = { ...BASE, cards: CARDS.map((c) => ({ ...c, headId: undefined })), friend: { state: 'filled', name: '趙雲' } };
+        for (const sz of SIZES) {
+            const { items } = buildSupportDeckScreen(noHead, sz.w, sz.h);
+            const g = supportDeckGeom(sz.w, sz.h);
+            const vis = supportDeckFilteredCards(noHead).slice(0, g.cols * g.visibleRows);
+            assert.isTrue(items.every((i) => !(i.k === 'image' && i.portrait)), `${sz.w}x${sz.h} 缺頭像卻畫了頭像圖`);
+            for (const c of vis) {
+                const btn = btnNamed(items, `Card_${c.key}`)!;
+                const inside = (r: { x: number; y: number; w: number; h: number }): boolean =>
+                    r.x >= btn.x && r.y >= btn.y && r.x + r.w <= btn.x + btn.w + 0.5 && r.y + r.h <= btn.y + btn.h + 0.5;
+                const wantStyle = c.rarity ? RAR_STYLE[c.rarity] : 'paper';
+                assert.isTrue(items.some((i) => i.k === 'box' && i.style === wantStyle && inside(i)), `${sz.w}x${sz.h} ${c.key} 缺替代底色方塊`);
+                const first = Array.from(c.name)[0];
+                assert.isTrue(items.some((i) => i.k === 'text' && i.text === first && inside(i)), `${sz.w}x${sz.h} ${c.key} 缺名字首字替代字`);
+            }
+            const friendFirst = Array.from('趙雲')[0];
+            assert.isTrue(items.some((i) => i.k === 'text' && i.text === friendFirst), `${sz.w}x${sz.h} 好友格缺替代字`);
+        }
+        for (const sz of SIZES) {
+            const { items } = buildSupportDeckScreen(BASE, sz.w, sz.h);
+            const portraits = items.filter((i) => i.k === 'image' && i.portrait);
+            assert.isTrue(portraits.length > 0, `${sz.w}x${sz.h} 應有頭像圖`);
+            assert.isTrue(portraits.every((i) => i.k === 'image' && i.miss !== undefined && i.miss.text !== ''), `${sz.w}x${sz.h} 頭像圖缺載入失敗替代字`);
+        }
+    });
+
     suite.test('已選的卡標「已編入」且變淡；沒選的不標', () => {
         for (const sz of SIZES) {
             const { items } = buildSupportDeckScreen(BASE, sz.w, sz.h);
