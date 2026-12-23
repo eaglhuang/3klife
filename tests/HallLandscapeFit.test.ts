@@ -3,7 +3,7 @@
  * 直屏：hallBgPortraitRect 與 resolveHallTheme 的 portraitFit 輸出必須與改動前一致。
  */
 import { assert, TestSuite } from './TestRunner';
-import { landscapeStageFootY, resolveHallLandscapeChrome, landscapeSideMargin, HALL_STREET_BASE, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
+import { landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, landscapeSideMargin, HALL_STREET_BASE, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
 import { honorBottomLandscape, type LobbyRect } from '../assets/scripts/ui/core/LobbyEntryLayout';
 import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
 import hallThemeJson from '../assets/resources/data/hall-map/hall-theme.json';
@@ -187,6 +187,34 @@ export function createHallLandscapeFitSuite(): TestSuite {
     suite.test('直屏不走站位換算：資料檔 portrait 區塊沒有 stage 相關欄位', () => {
         const cfg = hallThemeJson as unknown as { portrait: Record<string, unknown> };
         assert.equals(true, !('chrome' in cfg.portrait) && !('stage' in cfg.portrait));
+    });
+
+    suite.test('892x412: enlarged text is at least 12 CSS px and buttons at least 40 CSS px', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        const scale = 412 / 1080;
+        const specs = resolveHallLandscapeText(cfg, scale);
+        const of = (name: string) => specs.filter((s) => s.name === `LobbyHallScreen_${name}`)[0];
+        for (const s of specs) if (s.font !== undefined) assert.equals(true, s.font * scale >= 12, s.name);
+        for (const n of ['div_18', 'div_41', 'div_30', 'div_44', 'div_64', 'div_66', 'div_16']) assert.equals(true, of(n).height! * scale >= 40, n);
+        assert.equals(32, of('span_1').font);
+        assert.equals(105, of('div_18').height);
+    });
+
+    suite.test('892x412: enlarged cards, altar and advance button stay inside their bounds', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        const specs = resolveHallLandscapeText(cfg, 412 / 1080);
+        const of = (name: string) => specs.filter((s) => s.name === `LobbyHallScreen_${name}`)[0];
+        const footerTop = of('section_1').height! - of('div_30').bottom! - of('div_30').height!;
+        assert.equals(true, of('div_27').top! + of('div_27').height! <= footerTop);
+        assert.equals(true, 122 + of('section_1').height! <= of('div_61').top!);
+        assert.equals(true, of('div_61').top! + of('div_61').height! <= 941);
+        assert.equals(true, 1080 - of('div_16').bottom! - of('div_16').height! >= 954);
+    });
+
+    suite.test('1920x886 and 1920x1080: no text overrides at all', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        assert.equals(0, resolveHallLandscapeText(cfg, 886 / 1080).length);
+        assert.equals(0, resolveHallLandscapeText(cfg, 1).length);
     });
 
     return suite;
