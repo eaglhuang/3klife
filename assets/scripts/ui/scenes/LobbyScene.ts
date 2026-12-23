@@ -11312,6 +11312,7 @@ export class LobbyScene extends Component {
         const ally = tutorialBattle ? null : services().session.takePendingAlly();
         return {
             ...(ally ? { allyAid: { generalName: ally.generalName, nationName: ally.nationName, troop: ally.troop, ref: ally.ref } } : {}),
+            ...sortieSetup.selfDifficultyBattleParams(),
             entrySource: 'lobby',
             encounterId: encounter.id,
             playerGeneralId: services().session.resolveLeadGeneralId(encounter.playerGeneralId),
