@@ -2,12 +2,12 @@
  * UIBloodlineMirrorArt — 命鏡轉場載入的正式圖（背景、武將立繪）。
  *
  * 圖都是非阻塞載入：畫面先用 layout 既有的背景與文字，圖到了才換上去，不擋進度。
- * 未持有武將：立繪壓成暗色剪影，外圍加一圈淡金邊；沒有立繪的武將改用問號剪影。
+ * 未持有武將：立繪壓成暗色剪影，外圍加一圈淡金邊；沒有立繪的武將退到半身像或頭像。
  * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並 releaseByTag 釋放資源。
  */
-import { Color, Graphics, Node, Sprite, SpriteFrame, UITransform, Widget, view } from 'cc';
+import { Color, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget, resources, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { portraitPathOf } from '../../core/systems/GeneralArtPaths';
+import { avatarCandidates, bustCandidates, loadFirstAvailableArtCandidate, portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import { coverFitSize } from './LoadingBackgroundFit';
 import type { UITemplateBinder } from './UITemplateBinder';
 
@@ -15,7 +15,6 @@ export const MIRROR_LOADING_ART_TAG = 'BloodlineMirrorLoading';
 
 const BG_PORTRAIT = 'sprites/ui_bg/lobby_hall_autumn_bg_portrait';
 const BG_LANDSCAPE = 'sprites/ui_bg/lobby_hall_autumn_bg';
-const UNKNOWN_PORTRAIT = 'sprites/ui_avatars/unknown_avatar_m';
 
 const BG_NODE = 'MirrorBackground';
 const HERO_NODE = 'PublicHero';
@@ -39,6 +38,22 @@ const VIGNETTE_RING_STEP = 0.03;
 
 const seqByBinder = new WeakMap<object, number>();
 const bgSeqByBinder = new WeakMap<object, number>();
+
+/** Art used on this page, best first: full body, bust, avatar */
+export function mirrorArtCandidates(generalId: string): string[] {
+    return [...portraitCandidates(generalId), ...bustCandidates(generalId), ...avatarCandidates(generalId)];
+}
+
+/** Bundle lookup without loading; assumes present when the lookup is unavailable */
+function isBundled(path: string): boolean {
+    if (typeof resources?.getInfoWithPath !== 'function') return true;
+    return !!resources.getInfoWithPath(`${path}/spriteFrame`, SpriteFrame) || !!resources.getInfoWithPath(`${path}/texture`, Texture2D);
+}
+
+/** Generals without any art are left out of the rotation */
+export function hasMirrorArt(generalId: string, exists: (path: string) => boolean = isBundled): boolean {
+    return mirrorArtCandidates(generalId).some(exists);
+}
 
 async function loadArt(path: string): Promise<SpriteFrame | null> {
     try {
@@ -121,25 +136,33 @@ function childOf(parent: Node, name: string): Node {
     return child;
 }
 
-/** 套上一位武將的立繪；已持有用原色，未持有用剪影加淡金邊。沒立繪就用問號剪影。 */
+/** 套上一位武將的立繪；已持有用原色，未持有用剪影加淡金邊。立繪缺就用半身像或頭像；都沒有就不顯示。 */
 export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, generalId: string, owned: boolean): Promise<void> {
     const hero = binder.getNode(HERO_NODE);
     if (!hero) return;
     const seq = (seqByBinder.get(binder) ?? 0) + 1;
     seqByBinder.set(binder, seq);
-    const frame = (await loadArt(portraitPathOf(generalId))) ?? (await loadArt(UNKNOWN_PORTRAIT));
-    if (!frame || !hero.isValid || seqByBinder.get(binder) !== seq) return;
+    const frame = await loadFirstAvailableArtCandidate(mirrorArtCandidates(generalId), loadArt);
+    if (!hero.isValid || seqByBinder.get(binder) !== seq) return;
+    if (!frame) {
+        // no placeholder rectangle: hide the previous hero instead
+        for (const name of [PORTRAIT_NODE, RIM_NODE]) {
+            const child = hero.getChildByName(name);
+            if (child) child.active = false;
+        }
+        return;
+    }
 
     const portrait = childOf(hero, PORTRAIT_NODE);
     const rim = childOf(hero, RIM_NODE);
     rim.setSiblingIndex(0);
     const box = hero.getComponent(UITransform);
-    hero.getComponent(Widget)?.updateAlignment();
     const boxW = box?.width ?? 0;
     const boxH = box?.height ?? 0;
     const img = frame.originalSize;
     const k = boxW > 0 && boxH > 0 && img.width > 0 && img.height > 0 ? Math.min(boxW / img.width, boxH / img.height) : 1;
 
+    portrait.active = true;
     const sprite = portrait.getComponent(Sprite) ?? portrait.addComponent(Sprite);
     sprite.spriteFrame = frame;
     sprite.type = Sprite.Type.SIMPLE;
