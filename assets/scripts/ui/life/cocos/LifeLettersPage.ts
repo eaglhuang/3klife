@@ -121,14 +121,14 @@ export class LifeLettersPage extends LifePageBase {
         }
     }
 
+    /** 說話的人名字＋幾季前；心事信沿用信件的說明 */
     private caption(b: LifeChatBubble, item: MailItem | null): string {
         if (item) return item.kindLine;
-        const parts: string[] = [];
+        const parts: string[] = [this.host.nameOf(b.speakerId)];
         if (b.season !== null) {
             const ago = this.host.nowSeason() - b.season;
             parts.push(ago > 0 ? this.zh('life.letters.ago', String(ago)) : this.zh('life.letters.this_season'));
         }
-        if (b.otherId) parts.push(this.zh('life.letters.with', this.host.nameOf(b.otherId)));
         return parts.join('　');
     }
 
@@ -157,14 +157,16 @@ export class LifeLettersPage extends LifePageBase {
             const item = items[i];
             const h = heights[i] - gap;
             y -= h;
-            this.round(`Bubble_${i}`, area.x, y, maxW, h, C_PAPER);
-            this.text(`Cap_${i}`, this.caption(th.bubbles[i], item), area.x + pad, y + h - pad - lineH, maxW - pad * 2, lineH, font * 0.8, C_EDGE, 'left');
+            // 主人的話靠右，對方的話靠左（兩人事雙方都在同一串裡）
+            const bx = th.bubbles[i].speakerId === th.generalId ? area.x + area.w - maxW : area.x;
+            this.round(`Bubble_${i}`, bx, y, maxW, h, C_PAPER);
+            this.text(`Cap_${i}`, this.caption(th.bubbles[i], item), bx + pad, y + h - pad - lineH, maxW - pad * 2, lineH, font * 0.8, C_EDGE, 'left');
             const buttons = item?.buttons ?? [];
             const foot = buttons.length > 0 ? btnH + gap : 0;
-            this.text(`Say_${i}`, texts[i], area.x + pad, y + pad + foot, maxW - pad * 2, h - pad * 2 - lineH - foot, font, C_INK, 'left');
+            this.text(`Say_${i}`, texts[i], bx + pad, y + pad + foot, maxW - pad * 2, h - pad * 2 - lineH - foot, font, C_INK, 'left');
             const bw = (maxW - pad * 3) / 2;
             buttons.forEach((btn, k) => {
-                this.button(`Reply_${i}_${k}`, btn.label, area.x + pad + k * (bw + pad), y + pad, bw, btnH, btn.accept, () => this.reply(item!.id, btn.accept));
+                this.button(`Reply_${i}_${k}`, btn.label, bx + pad + k * (bw + pad), y + pad, bw, btnH, btn.accept, () => this.reply(item!.id, btn.accept));
             });
             y -= gap;
         }

@@ -141,6 +141,16 @@ export function createLifeStoryRecordSuite(): TestSuite {
         assert.equals(0, lastPairEvents(st, 'g_a', 'g_zz').length);
     });
 
+    suite.test('ruleId 存規則 id：認 extra.ruleId，其次 extra.rule（LifeStoryHost 送的），都沒有才用原因代號', () => {
+        const ev = (extra: Record<string, string>): LifeHappening => happening({
+            actorId: 'g_b', targetId: 'g_a', weight: 'small', season: 1, kind: 'quarrel', reason: 'story.jealous', extra,
+        });
+        const rule = (extra: Record<string, string>): string => lastPairEvents(recordLifeStory(emptyLifeStory(), ev(extra)), 'g_a', 'g_b')[0].ruleId;
+        assert.equals('quarrel_after_jealous', rule({ rule: 'quarrel_after_jealous' }));
+        assert.equals('x_rule', rule({ ruleId: 'x_rule', rule: 'y_rule' }));
+        assert.equals('story.jealous', rule({}));
+    });
+
     suite.test('大事進 big（最近 20 件，丟最舊）；小事不進 big', () => {
         let st = emptyLifeStory();
         for (let i = 1; i <= LIFE_STORY_BIG_MAX + 1; i++) st = recordLifeStory(st, bigEv(`big_${i}`, i));

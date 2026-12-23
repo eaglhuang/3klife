@@ -29,7 +29,9 @@ export interface LifeChatLines {
 export interface LifeChatBubble {
     readonly id: string;
     readonly text: string;
-    /** 事件裡的另一人；自己的事為 null */
+    /** 這句是誰說的（事件裡的哪一人；對話主人的話靠右，對方靠左） */
+    readonly speakerId: string;
+    /** 這一串主人的對象（事件裡的另一人）；自己的事為 null */
     readonly otherId: string | null;
     /** 絕對季序；心事請求為 null（顯示在最下面） */
     readonly season: number | null;
@@ -53,7 +55,7 @@ function hashOf(text: string): number {
 }
 
 /**
- * 一件事裡某一方說的話。存檔的 ruleId 目前存的是原因代號（不是規則 id），所以兩種都認：
+ * 一件事裡某一方說的話。新存檔的 ruleId 是規則 id；舊存檔存的是原因代號（不是規則 id），所以兩種都認：
  * 先當規則 id，不是就用「種類＋原因」找規則；都沒有句子才用「為什麼」原因句（只限當事人）。
  */
 export function lineForEvent(
@@ -78,11 +80,18 @@ export function buildThreads(src: LifeChatSource, lines: LifeChatLines): LifeCha
     const byId: Record<string, LifeChatBubble[]> = Object.create(null);
     const order: { id: string; rank: number; bubble: LifeChatBubble }[] = [];
     const counts: Record<string, number> = Object.create(null);
-    const push = (generalId: string, sig: string, text: string, otherId: string | null, season: number, rank: number): void => {
+    const push = (generalId: string, sig: string, text: string, speakerId: string, otherId: string | null, season: number, rank: number): void => {
         if (!text) return;
         const base = `${generalId}#${sig}`;
         counts[base] = (counts[base] ?? 0) + 1;
-        order.push({ id: generalId, rank, bubble: { id: `${base}#${counts[base]}`, text, otherId, season, request: null } });
+        order.push({ id: generalId, rank, bubble: { id: `${base}#${counts[base]}`, text, speakerId, otherId, season, request: null } });
+    };
+    /** 兩人事：雙方的台詞都進兩人各自的對話，行動者先說；沒有句子的那一句略過 */
+    const exchange = (actorId: string, targetId: string, sig: string, season: number, actorText: string, targetText: string): void => {
+        [[actorId, targetId], [targetId, actorId]].forEach(([g, partner]) => {
+            push(g, sig, actorText, actorId, partner, season, 0);
+            push(g, sig, targetText, targetId, partner, season, 0);
+        });
     };
 
     const story = src.story();
@@ -94,10 +103,9 @@ export function buildThreads(src: LifeChatSource, lines: LifeChatLines): LifeCha
             paired[k] = (paired[k] ?? 0) + 1;
             const sig = `${k}|${ev.actorIsFirst}`;
             const actor = ev.actorIsFirst ? 0 : 1;
-            [0, 1].forEach((who) => {
-                const side = who === actor ? 'actor' : 'target';
-                push(ids[who], sig, lineForEvent(ev.kind, ev.ruleId, side, `${sig}|${i}`, lines), ids[1 - who], ev.season, 0);
-            });
+            const seed = `${sig}|${i}`;
+            exchange(ids[actor], ids[1 - actor], sig, ev.season,
+                lineForEvent(ev.kind, ev.ruleId, 'actor', seed, lines), lineForEvent(ev.kind, ev.ruleId, 'target', seed, lines));
         });
     });
     // 大事：已在兩人紀錄裡的不重複
@@ -108,8 +116,9 @@ export function buildThreads(src: LifeChatSource, lines: LifeChatLines): LifeCha
             if ((paired[k] ?? 0) > 0) { paired[k]--; return; }
         }
         const sig = `big|${ev.season}|${ev.slotSeq}|${ev.ruleId}|${ev.actorId}`;
-        push(ev.actorId, sig, lineForEvent(ev.kind, ev.ruleId, 'actor', sig, lines), ev.targetId, ev.season, 0);
-        if (ev.targetId !== null) push(ev.targetId, sig, lineForEvent(ev.kind, ev.ruleId, 'target', sig, lines), ev.actorId, ev.season, 0);
+        const actorText = lineForEvent(ev.kind, ev.ruleId, 'actor', sig, lines);
+        if (ev.targetId === null) push(ev.actorId, sig, actorText, ev.actorId, null, ev.season, 0);
+        else exchange(ev.actorId, ev.targetId, sig, ev.season, actorText, lineForEvent(ev.kind, ev.ruleId, 'target', sig, lines));
     });
     // 本次遊玩的個人事件（兩人事已在存檔裡）
     src.live().forEach((ev) => {
@@ -118,12 +127,12 @@ export function buildThreads(src: LifeChatSource, lines: LifeChatLines): LifeCha
         if (ev.kind === 'work') {
             const lineKey = String(ev.extra.lineKey ?? '');
             const storyKey = String(ev.extra.storyKey ?? '');
-            if (lineKey) push(ev.actorId, sig, lines.line(lineKey), null, ev.season, 1);
-            if (storyKey) push(ev.actorId, `${sig}|story`, lines.line(storyKey), null, ev.season, 1);
+            if (lineKey) push(ev.actorId, sig, lines.line(lineKey), ev.actorId, null, ev.season, 1);
+            if (storyKey) push(ev.actorId, `${sig}|story`, lines.line(storyKey), ev.actorId, null, ev.season, 1);
             return;
         }
         const rule = String(ev.extra.rule ?? ev.reason);
-        push(ev.actorId, sig, lineForEvent(ev.kind, rule, 'actor', sig, lines), null, ev.season, 1);
+        push(ev.actorId, sig, lineForEvent(ev.kind, rule, 'actor', sig, lines), ev.actorId, null, ev.season, 1);
     });
 
     // 同一季裡：存檔紀錄在前、本次遊玩在後（排序穩定）
@@ -133,7 +142,7 @@ export function buildThreads(src: LifeChatSource, lines: LifeChatLines): LifeCha
 
     // 心事：放最下面
     src.requests().forEach((r) => {
-        (byId[r.generalId] = byId[r.generalId] ?? []).push({ id: `mind#${r.id}`, text: r.text, otherId: null, season: null, request: r });
+        (byId[r.generalId] = byId[r.generalId] ?? []).push({ id: `mind#${r.id}`, text: r.text, speakerId: r.generalId, otherId: null, season: null, request: r });
     });
     return Object.keys(byId).map((generalId) => ({ generalId, bubbles: byId[generalId] }));
 }

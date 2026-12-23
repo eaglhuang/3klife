@@ -36,13 +36,29 @@ export function createLifeChatModelSuite(): TestSuite {
     suite.test('兩人各一串，新的在下；沒句子的事件不硬湊', () => {
         const list = buildThreads(source(), LINES);
         assert.isTrue(list.map((t) => t.generalId).sort().join() === 'guan-yu,zhang-fei');
-        list.forEach((t) => assert.isTrue(t.bubbles.map((b) => b.season).join() === '1,2'));
+        // 每件兩人事雙方各一句，兩人的串裡都有；大事 marry 沒句子，略過
+        list.forEach((t) => assert.isTrue(t.bubbles.map((b) => b.season).join() === '1,1,2,2'));
+    });
+
+    suite.test('兩人事：雙方台詞都在兩人的串裡，行動者先說，各自標明說話的人', () => {
+        const list = buildThreads(source(), LINES);
+        const gy = list.find((t) => t.generalId === 'guan-yu')!;
+        const zf = list.find((t) => t.generalId === 'zhang-fei')!;
+        // 第 1 季：actorIsFirst=false，行動者是 zhang-fei
+        [gy, zf].forEach((t) => {
+            const first = t.bubbles.filter((b) => b.season === 1);
+            assert.isTrue(first.map((b) => b.speakerId).join() === 'zhang-fei,guan-yu');
+            assert.isTrue(first.every((b) => b.otherId === (t.generalId === 'guan-yu' ? 'zhang-fei' : 'guan-yu')));
+            const n = [0, 1].find((k) => first[0].text === zh(`life.story.quarrel_after_jealous.actor.${k}`));
+            assert.isTrue(n !== undefined, 'actor line');
+            assert.isTrue(first[1].text === zh(`life.story.quarrel_after_jealous.target.${n}`), 'target line matches');
+        });
     });
 
     suite.test('看過就沒紅點', () => {
         const memory = new LifeChatReadMemory();
         const t = buildThreads(source(), LINES)[0];
-        assert.isTrue(memory.unread(t) === 2);
+        assert.isTrue(memory.unread(t) === t.bubbles.length);
         memory.markRead(t);
         assert.isTrue(memory.unread(buildThreads(source(), LINES)[0]) === 0);
     });

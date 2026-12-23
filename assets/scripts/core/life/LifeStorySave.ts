@@ -186,9 +186,10 @@ function fitStory(state: LifeStoryState): LifeStoryState {
     return { pairs, big };
 }
 
+/** 規則 id：先看 extra.ruleId，再看 LifeStoryHost 送的 extra.rule，都沒有才退回原因代號（舊紀錄） */
 function ruleIdOf(h: LifeHappening): string {
-    const r = h.extra.ruleId;
-    return r === undefined ? h.reason : String(r);
+    const r = h.extra.ruleId ?? h.extra.rule ?? h.reason;
+    return String(r);
 }
 
 function choiceOf(h: LifeHappening): string | undefined {
