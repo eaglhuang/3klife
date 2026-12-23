@@ -22,6 +22,18 @@ export function getWhiteFrame(): SpriteFrame {
     return f;
 }
 
+/** 節點用到的貼圖：現在借、節點銷毀時還。引擎下一輪才真的釋放，所以不會釋放到還在畫的圖 */
+export function holdTexture(node: Node, tex: Texture2D): void {
+    tex.addRef();
+    node.once(Node.EventType.NODE_DESTROYED, () => { tex.decRef(); });
+}
+
+/** 載回來但用不到的貼圖：沒有人持有才釋放；不用 resources.release，那會連別人正在畫的一起銷毀 */
+export function dropUnusedTexture(tex: Texture2D): void {
+    tex.addRef();
+    tex.decRef();
+}
+
 export function hexToColor(hex: string, alpha = 255): Color {
     const h = hex.replace('#', '');
     return new Color(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), alpha);

@@ -11,6 +11,13 @@ import { getBarFrame, getDiscFrame } from './QBoxTextures';
 import { QActorPool } from '../QActorPool';
 import type { IQActor, QChannels } from '../types';
 
+/**
+ * 全身圖的排版參數：圖高＝bodyH × scale（圖含腳底留白時 scale＞1）；
+ * 錨點 (centerX, footDrop)：centerX 0～1 水平置中點，footDrop 0～1 錨點高度（腳底留白比例）。
+ */
+export interface QFullBodyFit { readonly scale: number; readonly footDrop: number; readonly centerX: number }
+export const FULL_BODY_FIT_DEFAULT: QFullBodyFit = { scale: 1, footDrop: 0, centerX: 0.5 };
+
 /** 一顆 Q 頭的畫面節點組（池化單位） */
 export class QHeadView implements IQActor {
     readonly root: Node;
@@ -18,6 +25,18 @@ export class QHeadView implements IQActor {
     readonly head: Node;
     private readonly shadowOpacity: UIOpacity;
     private readonly gfx: Graphics;
+    /** 影子相對預設大小的倍率（全身小人的影子跟著身高放大縮小） */
+    private shadowK = 1;
+    private fullBodyAspect = 0;
+    /** 全身圖目前身高（像素）；0＝不是全身圖 */
+    private fullBodyH = 0;
+    /** 全身圖目前的排版參數（換人時由 setFullBody 重設） */
+    private fit: QFullBodyFit = FULL_BODY_FIT_DEFAULT;
+    /**
+     * 全身圖走路上下晃的參考身高：晃幅＝通道 y × 頭高 × (目前身高 ÷ 參考身高)，遠處小人晃得小。
+     * 0＝不縮放（舊行為）。最近處的身高填進來，最近處的觀感就不變。
+     */
+    motionRefH = 0;
     /** 頭高 H（像素）：通道 y 以 H 為單位，所以頭大頭小不必改參數 */
     headH = 60;
     /** 頭離地的高度（像素）：頭下面接一個小身體時用，預設 0＝頭貼地 */
@@ -48,7 +67,7 @@ export class QHeadView implements IQActor {
      * 頭像還回池、或退回彩色方塊頭時呼叫，避免 Sprite 還握著已被快取銷毀的舊圖（updateUVs 空值）。
      */
     clearFaceFrames(): void {
-        for (const path of ['QImg', 'Disc/Img']) {
+        for (const path of ['QImg', 'Disc/Img', 'FullBody']) {
             let n: Node | null = this.head;
             for (const seg of path.split('/')) n = n ? n.getChildByName(seg) : null;
             const sp = n?.getComponent(Sprite);
@@ -64,6 +83,7 @@ export class QHeadView implements IQActor {
         this.clearFaceFrames();
         this.headH = headH;
         this.lift = 0;
+        this.fullBodyH = 0;
         const g = this.gfx;
         g.clear();
         g.fillColor = new Color(255, 255, 255, 255);
@@ -114,6 +134,7 @@ export class QHeadView implements IQActor {
     setup(color: Color, headH: number): void {
         this.clearFaceFrames();
         this._hideBadge();
+        this._hideFullBody();
         this.headH = headH;
         const g = this.gfx;
         g.clear();
@@ -135,6 +156,69 @@ export class QHeadView implements IQActor {
         this.head.setPosition(0, headH * 0.5, 0);
     }
 
+    private _hideFullBody(): void {
+        this.shadowK = 1;
+        this.fullBodyAspect = 0;
+        this.fullBodyH = 0;
+        this.fit = FULL_BODY_FIT_DEFAULT;
+        const n = this.head.getChildByName('FullBody');
+        if (n) {
+            n.active = false;
+            n.getComponent(UITransform)?.setAnchorPoint(0.5, 0);
+        }
+    }
+
+    /**
+     * 換成「Q 版全身圖」外觀：腳底對齊根節點、腳下一片影子，不畫圓框（有透視的場景用）。
+     * unit 是動畫位移的單位（走路彈跳的幅度），身高另外用 setFullBodyHeight 隨遠近調整。
+     * fit（選填，不傳＝預設）：圖高＝bodyH × scale；錨點＝(centerX, footDrop)，腳底留白、身體置中、翻面都靠它。影子只依 bodyH。
+     */
+    setFullBody(frame: SpriteFrame, aspect: number, unit: number, bodyH: number, fit: QFullBodyFit = FULL_BODY_FIT_DEFAULT): void {
+        this._hideBadge();
+        this.gfx.clear();
+        const disc = this.head.getChildByName('Disc');
+        if (disc) disc.active = false;
+        let n = this.head.getChildByName('FullBody');
+        if (!n) {
+            n = new Node('FullBody');
+            n.addComponent(UITransform);
+            n.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+            this.head.addChild(n);
+        }
+        n.layer = this.head.layer;
+        n.active = true;
+        n.setPosition(0, 0, 0);
+        n.getComponent(Sprite)!.spriteFrame = frame;
+        this.fit = fit;
+        n.getComponent(UITransform)!.setAnchorPoint(fit.centerX, fit.footDrop);
+        this.headH = unit;
+        this.lift = -unit * 0.5; // 頭節點原點落在腳底，壓扁與傾斜都以腳為支點
+        this.fullBodyAspect = aspect;
+        this.fullBodyH = bodyH;
+        this._sizeFullBody(bodyH);
+        this.shadow.setPosition(0, 0, 0);
+        this.head.setPosition(0, 0, 0);
+    }
+
+    get hasFullBody(): boolean { return this.fullBodyAspect > 0; }
+
+    setFullBodyHeight(bodyH: number): void {
+        if (this.fullBodyAspect <= 0) return;
+        this.fullBodyH = bodyH;
+        const ui = this.head.getChildByName('FullBody')?.getComponent(UITransform);
+        if (!ui || Math.abs(ui.height - bodyH * this.fit.scale) < 0.5) return;
+        this._sizeFullBody(bodyH);
+    }
+
+    /** 依 fit.scale 算圖高與圖寬，並更新影子倍率（影子只依 bodyH） */
+    private _sizeFullBody(bodyH: number): void {
+        const ui = this.head.getChildByName('FullBody')?.getComponent(UITransform);
+        if (!ui) return;
+        const imgH = bodyH * this.fit.scale;
+        ui.setContentSize(imgH * this.fullBodyAspect, imgH);
+        this.shadowK = (bodyH * 0.24) / 26; // 影子原圖半寬 26
+    }
+
     /**
      * 換成「頭像圓框＋小身體」外觀（生活層用）：圓形遮罩裁頭像、白邊、底下一個圓角小身體。
      * crop.scale＝頭像相對圓框的放大倍率、crop.dy＝垂直位移（以頭高為單位，負＝往下）。
@@ -144,6 +228,7 @@ export class QHeadView implements IQActor {
         this._hideBadge();
         this.headH = headH;
         this.lift = lift;
+        this.fullBodyH = 0;
         const g = this.gfx;
         g.clear();
         // 小身體：圓角梯形（頭下方，往下接到地面）
@@ -200,6 +285,7 @@ export class QHeadView implements IQActor {
         this._hideBadge();
         this.headH = headH;
         this.lift = opts.lift;
+        this.fullBodyH = 0;
         this.gfx.clear();
         const mk = (parent: Node, nm: string): Node => {
             const n = new Node(nm);
@@ -295,12 +381,17 @@ export class QHeadView implements IQActor {
         b.barFill.color = t > 0.5 ? new Color(96, 214, 110, 255) : t > 0.25 ? new Color(240, 200, 70, 255) : new Color(232, 84, 70, 255);
     }
 
+    /** 上下晃的幅度倍率：全身圖且有參考身高時＝目前身高 ÷ 參考身高；其他外觀恆為 1 */
+    private bounceK(): number {
+        return this.fullBodyH > 0 && this.motionRefH > 0 ? this.fullBodyH / this.motionRefH : 1;
+    }
+
     apply(ch: Readonly<QChannels>): void {
         const h = this.headH;
-        this.head.setPosition(0, this.lift + h * 0.5 + ch.y * h, 0);
+        this.head.setPosition(0, this.lift + h * 0.5 + ch.y * h * this.bounceK(), 0);
         this.head.angle = ch.rot;
         this.head.setScale(ch.scaleX * ch.flipX, ch.scaleY, 1);
-        this.shadow.setScale(ch.shadowScale, ch.shadowScale, 1);
+        this.shadow.setScale(ch.shadowScale * this.shadowK, ch.shadowScale * this.shadowK, 1);
         this.shadowOpacity.opacity = Math.round(255 * ch.shadowAlpha);
     }
 }

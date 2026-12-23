@@ -4,8 +4,8 @@
  * 只管畫面；能不能用這個名字由 host.confirm 決定。大廳接線另一張卡做。
  */
 import { Color, EditBox, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity } from 'cc';
-import { makeBox, newUiNode, placeBox } from './LifeUiKit';
-import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { makeBox, newUiNode, placeBox, holdTexture } from './LifeUiKit';
+import { streetTopBarH } from '../LifePortraitLayout';
 import { LifePageBase, C_CARD, C_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
 import { CHILD_NAME_MAX, ChildNameError } from '../../../core/systems/ChildNaming';
 import { coupleExchange, LineRotator, type CoupleExchange } from '../../../core/dialogue/AntigravityLines';
@@ -57,7 +57,7 @@ export class LifeChildBornPage extends LifePageBase {
         const { w, h } = this;
         const portrait = h > w;
         const girl = this.host.gender === '女';
-        const top = h / 2 - h * STREET_TOP_BAR_REL;
+        const top = h / 2 - streetTopBarH(w, h);
 
         this.art('Room', 'life/scenes/home_nursery/texture', -w / 2, -h / 2, w, top + h / 2, true, 120);
         const stand = portrait ? { x: -w / 2, y: -h * 0.02, w, h: top + h * 0.02 } : { x: -w / 2, y: -h / 2, w: w * 0.44, h: top + h / 2 };
@@ -139,6 +139,7 @@ export class LifeChildBornPage extends LifePageBase {
         placeBox(holder, x, y, w, h);
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex || !holder.isValid) return;
+            holdTexture(holder, tex);
             const k = cover ? Math.max(w / tex.width, h / tex.height) : Math.min(w / tex.width, h / tex.height);
             const pic = makeBox(holder, 'Img', new Color(255, 255, 255, 255));
             const pw = tex.width * k;

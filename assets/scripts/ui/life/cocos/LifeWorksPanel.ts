@@ -15,7 +15,7 @@ import { buildWorkRows, gridWindow } from '../LifeWorksListModel';
 import type { WorkListRow } from '../LifeWorksListModel';
 import { newUiNode } from './LifeUiKit';
 import { LifePageBase, C_EDGE, C_CARD, C_PICK_EDGE, C_PICK, C_TEXT, C_SUB, C_TITLE } from './LifePageBase';
-import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { streetTopBarH } from '../LifePortraitLayout';
 import type { Translate } from './LifePanelView';
 
 export interface WorksPerson { id: string; name: string }
@@ -92,7 +92,7 @@ export class LifeWorksPanel extends LifePageBase {
             rows.length ? this.tr('life.works.page.count', '共 {0} 件，新的在前面', String(rows.length)) : this.tr('life.works.page.count_zero', '共 0 件'),
             () => this.close(),
         );
-        const top = h / 2 - h * STREET_TOP_BAR_REL;
+        const top = h / 2 - streetTopBarH(w, h);
         if (!work) {
             const bw = portrait ? w * 0.86 : w * 0.46;
             const bh = h * 0.46;
@@ -156,7 +156,7 @@ export class LifeWorksPanel extends LifePageBase {
         const backToWorks = (): void => { this.giving = false; this.topRow = 0; this.render(); };
         this.topBar(`‹ ${this.tr('life.works.title', '我的作品')}`, this.tr('life.works.page.to_who', '送給誰？'), `${work.name}　${this.host.t(work.qualityKey)}`, backToWorks);
         const people = this.host.people();
-        const top = h / 2 - h * STREET_TOP_BAR_REL;
+        const top = h / 2 - streetTopBarH(w, h);
         const gap = Math.min(w, h) * 0.02;
         const bh = h * (portrait ? 0.09 : 0.14);
         const area = { x: -w / 2 + gap, y: -h / 2 + bh + gap * 2, w: w - gap * 2, h: top + h / 2 - bh - gap * 3 };

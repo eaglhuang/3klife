@@ -127,6 +127,11 @@ export class OrientationSceneReloader {
                 this._pendingOrientation = this._latest ?? target;
                 return;
             }
+            // 存檔期間玩家可能開了大街等畫面或離開大廳：再確認一次，不把剛打開的畫面關掉，等回到大廳殿再補做
+            if (this._env.currentScene() !== scene || (this._env.canReloadNow && !this._env.canReloadNow())) {
+                this._pendingOrientation = target;
+                return;
+            }
             this._built = target;
             this._reload(scene);
         });

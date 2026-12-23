@@ -3,7 +3,7 @@
  * HallWalkerPlan.test.ts — 誰在場：自薦者一定在、其餘輪替 2~3 位、60 秒換一批
  * Unity 對照：對「當班名單」演算法做固定亂數的單元測試。
  */
-import { INITIAL_WALKER_STATE, MAX_VOLUNTEERS, WALKER_RANGE, planHallWalkers, type WalkerCandidate, type WalkerPlanState } from '../assets/scripts/core/systems/HallWalkerPlan';
+import { INITIAL_WALKER_STATE, MAX_VOLUNTEERS, WALKER_RANGE, filterStageable, planHallWalkers, type WalkerCandidate, type WalkerPlanState } from '../assets/scripts/core/systems/HallWalkerPlan';
 import { TestSuite, assert } from './TestRunner';
 
 function roster(n: number, walkable: (i: number) => boolean = () => true): WalkerCandidate[] {
@@ -112,6 +112,26 @@ export function createHallWalkerPlanSuite(): TestSuite {
         assert.equals(3, plan.walkerIds.length);
         assert.isTrue(plan.rotated);
         assert.equals(50, plan.state.rotatedAtSec);
+    });
+
+    suite.test('能上場門檻：無圖且無 Spine 排除；有圖保留；只有 Spine 保留；全無則空陣列（PROG-2-12770）', () => {
+        const cands: WalkerCandidate[] = [
+            { id: 'nofig', favorite: false, assigned: false, walkable: false },
+            { id: 'fig', favorite: false, assigned: false, walkable: false },
+            { id: 'spine', favorite: false, assigned: false, walkable: true },
+        ];
+        const figs = new Set(['fig']);
+        const kept = filterStageable(cands, (id) => figs.has(id)).map(c => c.id);
+        assert.equals('fig|spine', kept.join('|'), '無圖無骨架排除，其餘保留且順序不變');
+        assert.equals(0, filterStageable(cands.slice(0, 1), () => false).length, '全無則空陣列');
+        assert.equals(1, filterStageable(cands.slice(2, 3), () => false).length, '只有 Spine 保留');
+        assert.equals(1, filterStageable(cands.slice(1, 2), () => true).length, '只有個人圖保留');
+    });
+
+    suite.test('過濾後的名單不會讓 planHallWalkers 補進被排除的武將（0 人不丟錯）', () => {
+        const none = filterStageable(roster(4, () => false), () => false);
+        const plan = planHallWalkers({ state: null, nowSec: 0, owned: none, volunteerIds: ['g0'], random: rng(3) });
+        assert.equals(0, plan.ids.length, '全被排除時在場 0 人');
     });
 
     return suite;
