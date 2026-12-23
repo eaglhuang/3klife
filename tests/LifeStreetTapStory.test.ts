@@ -21,6 +21,8 @@ function fakeScene(visit: StreetFirstVisit): { self: Fake; calls: string[] } {
     self.hud = { showLine: () => undefined, refresh: () => undefined, showComplete: () => undefined };
     self.flashActor = () => { calls.push('flash'); };
     self.openTalk = (a: { id: string }) => { calls.push(`talk:${a.id}`); };
+    // 打招呼（greetActor）另有自己的測試；這裡只要它不出錯、不影響開劇情頁的斷言
+    self.greetActor = () => undefined;
     self.onVisitCompleted = () => { calls.push('done'); };
     return { self, calls };
 }
