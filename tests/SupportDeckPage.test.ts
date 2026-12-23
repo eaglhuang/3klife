@@ -85,6 +85,39 @@ export function createSupportDeckPageSuite(): TestSuite {
         }
     });
 
+    suite.test('直式：6 格、篩選循環鈕、確定鈕都在安全區內；列表在 6 格與確定鈕之間', () => {
+        const { frame, items } = buildSupportDeckScreen(BASE, 1080, 1920);
+        const s = frame.safe;
+        const inSafe = (r: { x: number; y: number; w: number; h: number }): boolean =>
+            r.x >= s.x - 0.5 && r.y >= s.y - 0.5 && r.x + r.w <= s.x + s.w + 0.5 && r.y + r.h <= s.y + s.h + 0.5;
+        for (let i = 0; i < 5; i++) assert.isTrue(inSafe(btnNamed(items, `Slot_${i}`)!), `直式 Slot_${i} 出界`);
+        assert.isTrue(inSafe(btnNamed(items, 'BtnSupportFriend')!), '直式借用好友出界');
+        assert.isTrue(inSafe(btnNamed(items, 'BtnSupportFilter')!), '直式篩選鈕出界');
+        assert.isTrue(inSafe(btnNamed(items, 'BtnSupportConfirm')!), '直式確定鈕出界');
+        const g = supportDeckGeom(1080, 1920);
+        const filterBtn = btnNamed(items, 'BtnSupportFilter')!;
+        const confirmBtn = btnNamed(items, 'BtnSupportConfirm')!;
+        assert.isTrue(filterBtn.y >= g.cells[3].y + g.cells[3].h - 0.5, '篩選鈕蓋到 6 格');
+        assert.isTrue(confirmBtn.y >= g.grid.y + g.grid.h - 0.5, '確定鈕蓋到列表');
+        for (const c of cardBtns(items)) {
+            assert.isTrue(c.y >= g.grid.y - 0.5 && c.y + c.h <= g.grid.y + g.grid.h + 0.5, `直式卡片超出列表 ${c.name}`);
+        }
+    });
+
+    suite.test('頭像取圖鍵：有 headId 的卡與格子都會產生帶 portrait.id 的圖，沒有的不產生', () => {
+        for (const sz of SIZES) {
+            const { items } = buildSupportDeckScreen(BASE, sz.w, sz.h);
+            const ids = items.flatMap((i) => (i.k === 'image' && i.portrait ? [i.portrait.id] : []));
+            const g = supportDeckGeom(sz.w, sz.h);
+            const visCardHeads = supportDeckFilteredCards(BASE).slice(0, g.cols * g.visibleRows).filter((c) => c.headId).map((c) => c.headId!);
+            const slotHeads = BASE.slots.map((k) => CARDS.find((c) => c.key === k)?.headId).filter((h): h is string => !!h);
+            for (const id of [...visCardHeads, ...slotHeads, BASE.friend.headId!]) {
+                assert.isTrue(ids.includes(id), `${sz.w}x${sz.h} 缺頭像 ${id}`);
+            }
+            assert.isTrue(!ids.includes('') && !ids.includes(undefined as unknown as string), `${sz.w}x${sz.h} 頭像鍵為空`);
+        }
+    });
+
     suite.test('缺資料不畫標記：沒等級不畫 Lv、沒稀有度不畫、沒頭像不畫圖；不出現空字', () => {
         for (const sz of SIZES) {
             const { frame, items } = buildSupportDeckScreen(BASE, sz.w, sz.h);
