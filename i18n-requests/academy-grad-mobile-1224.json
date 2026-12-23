@@ -1,6 +1,8 @@
 {
   "task": "academy-grad-mobile-1224",
   "requests": [
-    { "key": "academy.grad.back", "zhTW": "返回", "screen": "academy", "maxWidth": 2, "note": "畢業成績手機版右上返回鈕，動作同收下鈕（close）。中文備援已填。" }
+    { "key": "academy.grad.back", "zhTW": "返回", "screen": "academy", "maxWidth": 2, "note": "畢業成績手機版右上返回鈕，動作同收下鈕（close）。中文備援已填。" },
+    { "key": "academy.grad.recap_btn", "zhTW": "回顧與典禮", "screen": "academy", "maxWidth": 5, "note": "畢業結算手機版下排左鈕，打開回顧卡與典禮文字。中文備援已填。" },
+    { "key": "academy.grad.shop_btn", "zhTW": "買戰法", "screen": "academy", "maxWidth": 5, "note": "畢業結算手機版下排中鈕，打開學識點買戰法。中文備援已填。" }
   ]
 }

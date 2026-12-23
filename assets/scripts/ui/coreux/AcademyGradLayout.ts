@@ -38,6 +38,21 @@ export interface AcademyGradView {
     closeLabel: string;
     /** 手機版右上返回鈕的字（沒給＝「返回」）；動作仍是 close */
     backLabel?: string;
+    /** 結業結算（手機版實際入口）：有給就改排結算內容，戰法／因子格不用 */
+    result?: AcademyGradResult;
+}
+
+/** 結業結算畫面在評級與五維之外的內容（文字由呼叫端組好） */
+export interface AcademyGradResult {
+    /** 新戰法、新特質、生平印記與家學：一段一筆 */
+    lines: string[];
+    recapLabel: string;
+    /** 回顧卡與典禮文字：一段一筆 */
+    recap: string[];
+    /** null＝這次沒有戰法可買區 */
+    shop: { label: string; balance: string; rows: string[]; empty: string } | null;
+    /** 目前打開的子頁 */
+    panel?: 'recap' | 'shop';
 }
 
 export interface AcademySupportSlot {

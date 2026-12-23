@@ -232,6 +232,7 @@ import { MentorHoldingsController } from '../core/MentorHoldingsController';
 import { MentorBorrowController } from '../core/MentorBorrowController';
 import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
+import { AcademyGradResultPage } from '../coreux/AcademyGradResultPage';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
@@ -1922,7 +1923,10 @@ export class LobbyScene extends Component {
 
     /** 學府結業結算彈窗（PROG-2-1956）：結業時呼叫 GameSession.graduateFromAcademy，顯示評級、新戰法、新特質 */
     private async _mountAcademyGraduation(): Promise<void> {
+        const gradPage = new AcademyGradResultPage();
         this._academyGraduation = new AcademyGraduationController<UIScreenPreviewHost>({
+            // 直式手機版結業頁（ACADEMY_MOBILE_UI_ON 關或橫屏時不畫，照舊彈窗）
+            mobilePage: (page, press) => { gradPage.sync(this.node, page, press); },
             mountHost: (bindings) => this._mountPreviewScreenHost('AcademyGraduationHost', 'academy-graduation-result-screen', bindings),
             // 結業改送 academy.graduate（PROG-2-12701）：快照取自權威端修業紀錄，畫面端只帶學員
             graduate: (generalId) => new AcademyApiClient(services().api).graduate(generalId),
@@ -2212,6 +2216,7 @@ export class LobbyScene extends Component {
             const host = this._academyGraduation?.host;
             if (result) this._academyFlow?.closeAll(); // 修業畫面收起，只留結業結算彈窗
             if (result && host) this._bringNodeToFront(host.node);
+            if (result) this._academyGraduation?.refreshPage(); // 手機版結業頁要壓在彈窗上面
             if (result) {
                 const fresh = await this._settleAcademyAchievements(snapshot, result.grade, houseLearningLevel(readHouseLearningState(result.general.houseLearning)));
                 this._showAcademyRunRecap(snapshot, result.grade, fresh);
@@ -2252,7 +2257,7 @@ export class LobbyScene extends Component {
             const rival = getAcademyRival(snapshot.academyId);
             const rivalName = rival ? this._academyText(rival.nameKey, '') : '';
             const text = buildAcademyRunRecapText(snapshot, grade, achievementIds, lang, rivalName ? { rivalName } : {});
-            this._academyGraduation?.host?.binder?.setTexts({ academyGradRecap: text });
+            this._academyGraduation?.setRecap(text);
         } catch (err) {
             console.warn('[LobbyScene] 結業回顧卡產生失敗', err);
         }
