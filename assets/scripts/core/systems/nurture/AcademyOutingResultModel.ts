@@ -80,3 +80,13 @@ export function buildAcademyOutingResultModel(
 export function academyOutingResultNeedsPopup(model: Readonly<AcademyOutingResultModel>): boolean {
     return model.encounter !== null;
 }
+
+/**
+ * 外出結算浮字的 i18n 鍵：心情變好／變差各一句（帶事件標題），不變只顯示事件標題（回 null 表示用標題本身）。
+ * 以心情數值前後相減判斷；每次外出結算都用，不論有沒有相遇。
+ */
+export function academyOutingMoodToastKey(model: Readonly<AcademyOutingResultModel>): 'outing_mood_up' | 'outing_mood_down' | null {
+    if (model.moodDelta > 0) return 'outing_mood_up';
+    if (model.moodDelta < 0) return 'outing_mood_down';
+    return null;
+}
