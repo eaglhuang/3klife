@@ -171,7 +171,7 @@ function parseSummary(raw: string | undefined): ParsedSummary {
 }
 
 function encodeSummary(s: Omit<ParsedSummary, 'readable'>): string {
-    const items = [...s.actions.values()].map((a) => `${LORD_ACTION_CODES[a.kind] ?? a.kind} ${toB36(a.count)} ${toB36(a.firstSeason)} ${toB36(a.firstMinute)} ${toB36(a.lastSeason)} ${toB36(a.lastMinute)}`);
+    const items = Array.from(s.actions.values()).map((a) => `${LORD_ACTION_CODES[a.kind] ?? a.kind} ${toB36(a.count)} ${toB36(a.firstSeason)} ${toB36(a.firstMinute)} ${toB36(a.lastSeason)} ${toB36(a.lastMinute)}`);
     return [String(LORD_SUM_VERSION), toB36(s.stay), toB36(s.lastDay), toB36(s.cur), toB36(s.max), items.join(',')].join('|');
 }
 
@@ -235,7 +235,7 @@ export function record(state: LordDeedState, generalId: string, input: LordDeedI
     const deedMax = deedsHasRaw && header.readable ? header.firstSeq + header.records.reduce((a, r) => a + r.count, 0) - 1 : 0;
     let deeds = decodeLordDeeds(deedsRaw, dictIds);
     let sum = parseSummary(sumRaw);
-    const sumTotal = [...sum.actions.values()].reduce((a, x) => a + x.count, 0);
+    const sumTotal = Array.from(sum.actions.values()).reduce((a, x) => a + x.count, 0);
     const knownFloor = Math.max(deedMax, sumHasRaw && sum.readable ? sumTotal : 0);
     const anyHistory = (deedsHasRaw && header.readable) || (sumHasRaw && sum.readable);
     const unknownHistory = !anyHistory && (deedsHasRaw || sumHasRaw);
@@ -307,7 +307,7 @@ export function recent(state: LordDeedState, generalId: string, n: number, filte
 /** 終身總結與推算值；讀不懂或保留鍵時回傳空總結 */
 export function summary(state: LordDeedState, generalId: string): LordDeedSummary {
     const s = isKeptKey(generalId) ? parseSummary(undefined) : parseSummary(state.lordSum?.[generalId]);
-    const actions = [...s.actions.values()].sort((a, b) => a.kind.localeCompare(b.kind));
+    const actions = Array.from(s.actions.values()).sort((a, b) => a.kind.localeCompare(b.kind));
     const weighted = actions.reduce((acc, a) => acc + a.count * (FAVOR_WEIGHT[a.kind] ?? 0), 0);
     return {
         actions,
@@ -327,7 +327,7 @@ export function summary(state: LordDeedState, generalId: string): LordDeedSummar
  */
 export function exportText(state: LordDeedState, generalIds?: readonly string[]): string {
     const dict = decodeLordDict(state.lordDict);
-    const ids = (generalIds ?? [...new Set([...Object.keys(state.lordDeeds ?? {}), ...Object.keys(state.lordSum ?? {})])].sort())
+    const ids = (generalIds ?? Array.from(new Set([...Object.keys(state.lordDeeds ?? {}), ...Object.keys(state.lordSum ?? {})])).sort())
         .filter((id) => !isKeptKey(id));
     return ids.map((id) => {
         const sum = state.lordSum?.[id] ?? '';
