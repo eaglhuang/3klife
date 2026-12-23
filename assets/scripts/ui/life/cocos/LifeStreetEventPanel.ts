@@ -20,7 +20,8 @@ import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
-import { streetPanelSize } from '../LifeStreetEventLayout';
+import { STREET_CHOICE_COUNT, streetPanelCenter, streetPanelLayout, streetPanelSize } from '../LifeStreetEventLayout';
+import type { StreetPanelLayout, StreetRect } from '../LifeStreetEventLayout';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -35,9 +36,7 @@ const STREET_EVENT_DATA = streetEventJson as unknown as StreetEventData;
 
 const PANEL_W = 720;
 const PANEL_H = 580;
-const BTN_H = 56;
-const BTN_GAP = 14;
-const CHOICE_COUNT = 3;
+const SCRIM_SIZE = 4000;
 
 /** 每日一件的狀態存取（由呼叫端接到 GameSession 存檔） */
 export interface StreetEventStore {
@@ -74,12 +73,22 @@ export class LifeStreetEventPanel extends Component {
     private model: LifeStreetEventModel = new LifeStreetEventModel(STREET_EVENT_DATA);
     private view: StreetEventView | null = null;
 
+    private root: Node | null = null;
+    private panelNode: Node | null = null;
+    private closeBtn: Node | null = null;
     private titleLb!: Label;
     private lineLb!: Label;
     private replyLb!: Label;
     private hintLb!: Label;
+    private titleBox: Node | null = null;
+    private lineBox: Node | null = null;
+    private replyBox: Node | null = null;
+    private hintBox: Node | null = null;
     private choiceBtns: Node[] = [];
     private choiceLbs: Label[] = [];
+    /** 上次排版時父節點的尺寸；轉螢幕（尺寸改變）時重新排位 */
+    private laidW = -1;
+    private laidH = -1;
 
     /**
      * 開啟「今天的街頭小事」：抽件（或讀回今天已抽的那件）並顯示。
@@ -88,16 +97,64 @@ export class LifeStreetEventPanel extends Component {
     public static openToday(parent: Node, opts: StreetEventOpenOpts): LifeStreetEventPanel | null {
         if (validateStreetEventData(STREET_EVENT_DATA).length > 0) return null;
         const node = newUiNode('LifeStreetEventPanel', parent);
-        const pui = parent.getComponent(UITransform);
-        const size = streetPanelSize(pui?.width ?? PANEL_W, pui?.height ?? PANEL_H);
         const panel = node.addComponent(LifeStreetEventPanel);
-        panel.build(node, opts, size.w, size.h);
+        panel.build(node, opts);
+        panel.relayout();
         panel.showDay(opts.dayKey ?? dayKeyOf(new Date()));
         return panel;
     }
 
-    /** 節點一次建好；之後只改文字與顯示。 */
-    private build(root: Node, opts: StreetEventOpenOpts, PW: number, PH: number): void {
+    /** 每幀比對父節點尺寸，直橫轉向時重新排位（只改位置與尺寸，不動狀態） */
+    protected update(): void {
+        const pui = this.node.parent?.getComponent(UITransform);
+        if (!pui) return;
+        if (pui.width !== this.laidW || pui.height !== this.laidH) this.relayout();
+    }
+
+    /**
+     * 依父節點的真實原點與尺寸排位：根節點放在父節點中心（不管父節點 anchor 在哪），
+     * 彈窗以中心置中，區塊位置由 streetPanelLayout 給（左下為原點）。
+     */
+    private relayout(): void {
+        const parent = this.node.parent;
+        const pui = parent?.getComponent(UITransform);
+        const W = pui?.width ?? PANEL_W;
+        const H = pui?.height ?? PANEL_H;
+        const anchorX = pui?.anchorX ?? 0.5;
+        const anchorY = pui?.anchorY ?? 0.5;
+        const size = streetPanelSize(W, H);
+        const c = streetPanelCenter(W, H, anchorX, anchorY);
+        const L = streetPanelLayout(size.w, size.h);
+        this.laidW = W;
+        this.laidH = H;
+        this.root?.setPosition(c.x, c.y, 0);
+        this.placeAll(size.w, size.h, L);
+    }
+
+    private placeAll(PW: number, PH: number, L: StreetPanelLayout): void {
+        const scrim = this.root?.getChildByName('Scrim');
+        if (scrim) place(scrim, { x: -SCRIM_SIZE / 2, y: -SCRIM_SIZE / 2, w: SCRIM_SIZE, h: SCRIM_SIZE });
+        if (this.panelNode) place(this.panelNode, { x: -PW / 2, y: -PH / 2, w: PW, h: PH });
+        if (this.titleBox) placeText(this.titleBox, this.titleLb, L.title, 8);
+        if (this.lineBox) placeText(this.lineBox, this.lineLb, L.line, 8);
+        if (this.replyBox) placeText(this.replyBox, this.replyLb, L.reply, 8);
+        if (this.hintBox) placeText(this.hintBox, this.hintLb, L.hint, 8);
+        this.choiceBtns.forEach((btn, i) => {
+            const r = L.choices[i];
+            if (!r) return;
+            place(btn, r);
+            fitLabel(this.choiceLbs[i], r.w, r.h, 16);
+        });
+        if (this.closeBtn) {
+            place(this.closeBtn, L.close);
+            const closeLb = this.closeBtn.getChildByName('Text')?.getComponent(Label);
+            if (closeLb) fitLabel(closeLb, L.close.w, L.close.h, 12);
+        }
+    }
+
+    /** 節點一次建好；位置由 relayout 排。 */
+    private build(root: Node, opts: StreetEventOpenOpts): void {
+        this.root = root;
         this.t = opts.t;
         this.nameOf = opts.nameOf;
         this.onOutcome = opts.onOutcome;
@@ -106,25 +163,24 @@ export class LifeStreetEventPanel extends Component {
         this.model = new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
 
         const scrim = makeBox(root, 'Scrim', C_SCRIM);
-        placeBox(scrim, 0, 0, 4000, 4000);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
 
         const panel = makeBox(root, 'Panel', C_PANEL);
-        placeBox(panel, 0, 0, PW, PH);
+        this.panelNode = panel;
 
-        this.titleLb = this.addText(panel, 'Title', 0, PH / 2 - 40, PW - 60, 44, 26, C_GOLD);
+        this.titleBox = newUiNode('Title', panel);
+        this.titleLb = this.addText(this.titleBox, 26, C_GOLD);
         this.titleLb.string = this.t('life.street_event.title');
-        this.lineLb = this.addText(panel, 'Line', 0, 150, PW - 60, 120, 24, C_TEXT);
-        this.replyLb = this.addText(panel, 'Reply', 0, 50, PW - 60, 50, 22, C_SUB);
-        this.hintLb = this.addText(panel, 'Hint', 0, -4, PW - 60, 28, 20, C_GOLD);
-        // 窄畫布時文字換行，不超出彈窗左右
-        for (const lb of [this.lineLb, this.replyLb, this.hintLb]) lb.enableWrapText = true;
+        this.lineBox = newUiNode('Line', panel);
+        this.lineLb = this.addText(this.lineBox, 24, C_TEXT);
+        this.replyBox = newUiNode('Reply', panel);
+        this.replyLb = this.addText(this.replyBox, 22, C_SUB);
+        this.hintBox = newUiNode('Hint', panel);
+        this.hintLb = this.addText(this.hintBox, 20, C_GOLD);
 
-        for (let i = 0; i < CHOICE_COUNT; i++) {
+        for (let i = 0; i < STREET_CHOICE_COUNT; i++) {
             const btn = makeBox(panel, `Choice${i}`, C_BTN);
-            placeBox(btn, 0, -70 - i * (BTN_H + BTN_GAP), PW - 80, BTN_H);
             const lb = makeLabel(btn, 'Text', 24, C_TEXT);
-            fitLabel(lb, PW - 80, BTN_H, 16);
             btn.active = false;
             btn.on(Node.EventType.TOUCH_END, () => { void this.pick(i); });
             this.choiceBtns.push(btn);
@@ -133,12 +189,10 @@ export class LifeStreetEventPanel extends Component {
         }
 
         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
-        placeBox(closeBtn, 0, -PH / 2 + 28, 200, 44);
+        this.closeBtn = closeBtn;
         const closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
-        fitLabel(closeLb, 200, 44, 12);
         closeLb.string = this.t('life.street_event.close');
         closeBtn.on(Node.EventType.TOUCH_END, () => this.node.destroy());
-
     }
 
     private showDay(dayKey: string): void {
@@ -203,7 +257,7 @@ export class LifeStreetEventPanel extends Component {
     }
 
     private setChoicesVisible(on: boolean): void {
-        for (let i = 0; i < CHOICE_COUNT; i++) {
+        for (let i = 0; i < STREET_CHOICE_COUNT; i++) {
             this.choiceBtns[i].active = on;
             if (on) setBoxColor(this.choiceBtns[i], C_BTN);
             else setBoxColor(this.choiceBtns[i], C_BTN_OFF);
@@ -240,12 +294,19 @@ export class LifeStreetEventPanel extends Component {
         }
     }
 
-    private addText(parent: Node, name: string, x: number, y: number, w: number, h: number, size: number, color: Color): Label {
-        const n = newUiNode(name, parent);
-        placeBox(n, x, y, w, h);
-        const lb = makeLabel(n, 'Text', size, color, 'center');
-        fitLabel(lb, w, h, 8);
+    private addText(box: Node, size: number, color: Color): Label {
+        const lb = makeLabel(box, 'Text', size, color, 'center');
+        lb.enableWrapText = true; // 窄畫布時文字換行，不超出彈窗左右
         lb.string = '';
         return lb;
     }
+}
+
+function place(n: Node, r: StreetRect): void {
+    placeBox(n, r.x, r.y, r.w, r.h);
+}
+
+function placeText(box: Node, lb: Label, r: StreetRect, padX: number): void {
+    place(box, r);
+    fitLabel(lb, r.w, r.h, padX);
 }
