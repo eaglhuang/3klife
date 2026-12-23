@@ -489,6 +489,7 @@ import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
+import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
@@ -2099,6 +2100,8 @@ export class LobbyScene extends Component {
                 // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
                 if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
                 if (host.binder) applyFlowView(host.binder, view);
+                // 直式打斷彈窗：卡片高度貼內容（橫式版面沒有對應節點，不動）
+                if (host.node.name === 'AcademyInterruptHost') applyInterruptCardFit(host.node, view);
             },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
