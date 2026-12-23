@@ -31,5 +31,14 @@ export function createBattleHudReadabilitySuite(): TestSuite {
    assert.contains(src,'Label.Overflow.RESIZE_HEIGHT');
    assert.contains(src,'Math.max(viewportHeight, renderedHeight + 24)');
  });
+ suite.test('直式412寬可讀：右下三鈕字級與上方資訊列英文副標字級下限（1223）', () => {
+   const src=read('assets/scripts/ui/components/ActionCommandComposite.ts');
+   assert.contains(src,"captionKey: 'battle.end_turn', fontSize: 34");
+   assert.contains(src,"label: this._tacticsLabel, fontSize: 23");
+   assert.contains(src,"label: binder.getLabel('DuelLabel'), fontSize: 30");
+   const hud=JSON.parse(read('assets/resources/ui-spec/skins/battle-hud-screen.skin.json')).slots;
+   assert.isTrue(hud['auto.battle-hud-screen.battlehudscreen_div_5'].fontSize>=13);
+   assert.isTrue(hud['auto.battle-hud-screen.battlehudscreen_div_8'].fontSize>=12);
+ });
  return suite;
 }
