@@ -185,6 +185,9 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'payrollGiftLog',
     'lifeBonds',
     'lifeChildren',
+    'lordDict',
+    'lordDeeds',
+    'lordSum',
 ];
 
 const ROOT_KEY_SET = new Set(SYNC_PATCH_ROOT_KEYS);
@@ -411,6 +414,9 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     friendshipActionLog: 'object',
     lifeBonds: 'array',
     lifeChildren: 'array',
+    lordDict: 'string',
+    lordDeeds: 'object',
+    lordSum: 'object',
 };
 
 /** 宣告為必填的頂層欄位：不得被設成 null（其餘選填欄位允許 null＝清空）。 */
