@@ -9,7 +9,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
-import type { AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
+import { ACADEMY_FLOW_PENDING_ZH_TW, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
+import { ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademySupportFormationView';
 import { standaloneAcademyRig } from './AcademyApiRig';
 import { isAcademyRecordActive, type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { GameClock } from '../assets/scripts/core/systems/GameClock';
@@ -61,6 +62,16 @@ interface Opts {
     tokens?: number;
     /** 學員性格（預設 Loyal；給空字串模擬資料缺漏） */
     personality?: string;
+    /** 指定教官候選（預設只有司馬徽一張）；同一武將兩張的情境用 zhaoPair() */
+    cards?: MentorCard[];
+}
+
+/** 同一位趙雲的兩張卡：SUP_ZHAO_YUN（R）與 SUP_ZHAO_SSR_01（SSR），兩張的 personId 相同 */
+function zhaoPair(): MentorCard[] {
+    const raw = readJson<{ cards: SupportCardV1[] }>('academy-support-cards.json');
+    // sourceGeneralId 用卡號：SUP_ZHAO_YUN 對應 ICARD_ZHAO_YUN（R），SUP_ZHAO_SSR_01 對應 ICARD_ZHAO_YUN_MENTOR（SSR）
+    const first = { ...supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_ZHAO_YUN')!, 0), sourceGeneralId: 'SUP_ZHAO_YUN' };
+    return [first, { ...first, uid: 'mentor-SUP_ZHAO_SSR_01', sourceGeneralId: 'SUP_ZHAO_SSR_01', name: '趙雲' }];
 }
 
 async function harness(opts: Opts = {}) {
@@ -75,14 +86,15 @@ async function harness(opts: Opts = {}) {
     const clickers: Record<string, () => void> = {};
     const reg = (b: { buttonId: string; handler: () => void }[]): void => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); };
     const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
-    const card = mentorCard();
+    const cards = opts.cards ?? [mentorCard()];
+    const card = cards[0];
     const confirmed: string[][] = [];
     const toasts: string[] = [];
     const unlocked: WhimsyUnlockWrite[] = [];
     const seen = { ownArgs: [] as string[][], teacherArgs: [] as string[][] };
     const whimsy = readJson<{ collectionId: string; entries: { id: string; category: string }[] }>('academy-whimsy-config.json');
     const formationInput: AcademySupportFormationInput = {
-        ownCandidates: [{ generalId: card.sourceGeneralId, displayName: card.name }],
+        ownCandidates: cards.map((c) => ({ generalId: c.sourceGeneralId, displayName: c.name })),
         snapshots: [],
         ledger: createEmptyAcademyBorrowLedger(),
         rules: normalizeAcademyBorrowRules(readJson<unknown>('academy-borrow-rules.json')),
@@ -120,7 +132,7 @@ async function harness(opts: Opts = {}) {
         toast: (m: string) => { toasts.push(m); },
         roster: () => roster,
         nurtureBlockReasons: () => [],
-        loadMentorCards: async () => [card],
+        loadMentorCards: async () => cards,
         lockedMentorIds: () => [],
         tokensLeft: () => tokens,
         consumeToken: () => { if (tokens <= 0) return false; tokens -= 1; return true; },
@@ -300,6 +312,52 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         const h = await harness();
         assert.isTrue(await h.ctrl.enroll());
         assert.isTrue(isAcademyRecordActive(h.port.record));
+    });
+
+    suite.test('同一武將兩張（舊存檔或預設編組）：入學前開編組、不自動刪；換掉一張後可入學', async () => {
+        const h = await harness({ formation: true, cards: zhaoPair() });
+        assert.isFalse(await h.ctrl.enroll(), '撞人不入學');
+        assert.isTrue(h.formation.node.active, '開編組讓玩家換');
+        assert.equals(ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW['ui.academy.supportform.error.DUPLICATE_PERSON'], h.formation.last!.texts.supportFormationError);
+        assert.equals(false, h.formation.last!.enabled.supportFormationConfirm, '撞人時確定鈕關');
+        assert.equals(true, h.formation.last!.actives.supportSlotFilled1, '兩張都還在，沒被自動刪');
+        assert.isFalse(isAcademyRecordActive(h.port.record), '還沒入學');
+        h.clickers.supportSlot1();
+        assert.equals(true, h.formation.last!.enabled.supportFormationConfirm, '換掉一張後可確定');
+        h.clickers.supportFormationConfirm();
+        for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+        assert.isTrue(isAcademyRecordActive(h.port.record), '換掉後入學成功');
+        assert.equals(1, h.confirmed.length);
+        assert.equals(h.card.sourceGeneralId, h.confirmed[0][0], '留下的那張照編成帶入');
+    });
+
+    suite.test('同一武將兩張且沒接編組：入學被擋並提示換掉一張，不動存檔', async () => {
+        const h = await harness({ cards: zhaoPair() });
+        assert.isFalse(await h.ctrl.enroll());
+        assert.isTrue(h.toasts.indexOf(ACADEMY_FLOW_PENDING_ZH_TW['ui.academy.flow.enroll.err.duplicate_person']) >= 0, '要提示');
+        assert.isFalse(isAcademyRecordActive(h.port.record));
+    });
+
+    suite.test('同一武將兩張：點被擋的列不放入，並顯示「這位武將已在編組中」', async () => {
+        const h = await harness({ formation: true, cards: zhaoPair() });
+        await h.ctrl.enroll();
+        h.clickers.supportSlot1();
+        h.clickers.supportPickOwn1();
+        assert.equals(ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW['ui.academy.supportform.reason.alreadyInGroup'], h.formation.last!.texts.supportFormationError, '點了要看到原因');
+        assert.equals(false, h.formation.last!.actives.supportSlotFilled1, '不放入');
+        assert.equals(true, h.formation.last!.enabled.supportFormationConfirm, '仍是合法編組');
+    });
+
+    suite.test('同一武將兩張：換掉一張入學後，進行中的修業不再重查、也不再開編組', async () => {
+        const h = await harness({ formation: true, cards: zhaoPair() });
+        await h.ctrl.enroll();
+        h.clickers.supportSlot1();
+        h.clickers.supportFormationConfirm();
+        for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+        assert.isTrue(isAcademyRecordActive(h.port.record));
+        assert.isFalse(h.formation.node.active);
+        assert.isFalse(await h.ctrl.enroll(), '進行中不能再入學');
+        assert.isFalse(h.formation.node.active, '進行中不重開編組');
     });
 
     suite.test('季初機遇：待替換時開換法視窗，選一門換掉＝resolveOpportunityReplace 並落盤', async () => {

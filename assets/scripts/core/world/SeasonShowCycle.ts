@@ -43,6 +43,8 @@ export function createSeasonCycle(opts: {
     world: SeasonCycleWorld; params: SeasonEventGenParams; seed: number; startSeason?: number;
     /** 邊疆部族事件參數（PROG-2-12335）；沒給＝不產生部族事件，行為與以前相同。部族事件只用於演出，不進 state */
     frontier?: FrontierRaidParams;
+    /** 不列入攻下與倒戈的城（玩家根據地州） */
+    shieldedCityIds?: readonly string[];
 }): SeasonCycle {
     let state = initialGenState(opts.world.startOwners);
     let next = opts.startSeason ?? 0;
@@ -62,6 +64,7 @@ export function createSeasonCycle(opts: {
             for (let s = next; s <= seasonIndex; s++) {
                 const r = generateSeasonEvents({
                     season: s, seed: opts.seed, cities: opts.world.cities, roads: opts.world.roads, state, params: opts.params,
+                    shieldedCityIds: opts.shieldedCityIds,
                 });
                 state = r.state;
                 events = r.events;

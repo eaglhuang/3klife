@@ -18,11 +18,13 @@ import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorr
 import type { IApiClient } from '../../shared/api/IApiClient';
 import { isApiFail, type ApiResult } from '../../shared/api/ApiProtocol';
 import type {
-    SaveReadResult, RngIssueSeedResult, TaskAcceptResult, TaskAdvanceResult, TaskChangeResult, TaskQueryResult,
+    AcademyGraduateCmdResult, AcademyStepCmdResult, SaveReadResult, RngIssueSeedResult, TaskAcceptResult, TaskAdvanceResult, TaskChangeResult, TaskQueryResult,
 } from '../../shared/api/ApiCommands';
 import type { QuestInstanceView } from '../../shared/quest/QuestTypes';
 import { ACADEMY_QUEST_DEF_ID, ACADEMY_TASK_KIND } from '../../shared/quest/AcademyQuest';
 import type { AcademySaveRecord, IAcademySaveStore } from '../../core/systems/nurture/AcademyAntiSLManager';
+import type { AcademyStepArgs } from '../../core/systems/nurture/AcademyStepRule';
+import type { AcademyGraduationWireResult } from '../../core/systems/nurture/AcademyGraduationWire';
 import type { AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
 
 export const ACADEMY_RNG_SCOPE = 'academy.world';
@@ -47,6 +49,10 @@ export interface AcademyApi {
     loadRecord(): Promise<AcademySaveRecord | null>;
     /** save.write：寫入並落盤；失敗必拋 */
     saveRecord(record: AcademySaveRecord | null): Promise<void>;
+    /** academy.step：權威端走一步並落盤，回走完後的紀錄（未確認）；失敗必拋，權威端維持原狀（PROG-2-12700） */
+    step(args: AcademyStepArgs): Promise<AcademyCachedRecord>;
+    /** academy.graduate：權威端用修業紀錄結業並落盤，回結業結果；失敗必拋（PROG-2-12701） */
+    graduate(generalId: string): Promise<AcademyGraduationWireResult>;
     /** rng.issueSeed：學府世界種子 */
     issueSeed(): Promise<string>;
     /** task.accept：入學開一張學府任務（占用由任務框架登記）；回傳 qid */
@@ -115,6 +121,14 @@ export class AcademyApiClient implements AcademyApi {
 
     public async saveRecord(record: AcademySaveRecord | null): Promise<void> {
         unwrap(await this._api.cmd('save.write', { domain: 'academy', record }));
+    }
+
+    public async step(args: AcademyStepArgs): Promise<AcademyCachedRecord> {
+        return unwrap(await this._api.cmd<AcademyStepCmdResult>('academy.step', args as unknown as Record<string, unknown>)).record as AcademyCachedRecord;
+    }
+
+    public async graduate(generalId: string): Promise<AcademyGraduationWireResult> {
+        return unwrap(await this._api.cmd<AcademyGraduateCmdResult>('academy.graduate', { generalId })).graduation as AcademyGraduationWireResult;
     }
 
     public async issueSeed(): Promise<string> {

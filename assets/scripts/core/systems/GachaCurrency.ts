@@ -40,6 +40,14 @@ export function quoteGachaCost(drawCount: number, currency: GachaCurrencyType = 
     return count * GACHA_SINGLE_PULL_COST;
 }
 
+/**
+ * 十連裡用券抵掉幾抽後，剩下抽數的靈玉價：每抽＝十連價 ÷ 10（135），用幾張券就少付幾抽（使用者 2026-12-22 裁定）。
+ * 與伺服器 poolPriceOf(…, tenPull=true) 同一條算式。
+ */
+export function quoteTenPullRest(restCount: number, tenCost: number = GACHA_TEN_PULL_COST): number {
+    return Math.ceil((tenCost * Math.max(0, restCount)) / 10);
+}
+
 export type GachaSpendRejectReason = 'POOL_NOT_ALLOWED' | 'INSUFFICIENT';
 
 export interface GachaSpendCheck {
@@ -114,13 +122,13 @@ export function pickGachaCurrency(
 export interface RedFacePayment {
     /** 召喚券張數（一抽一張） */
     readonly tickets: number;
-    /** 靈玉數（剩下的抽數照單抽 150、十連 1350 計） */
+    /** 靈玉數（十連剩下的抽數每抽 135；單抽 150） */
     readonly gems: number;
 }
 
 /**
  * 紅顏池扣款拆分（12/09 PM 裁定）：有幾張券先用幾張，不足的抽數用靈玉補。
- * 例：十連只有 3 張券 → 扣 3 張券＋靈玉 1050（7 抽 × 150）。靈玉不夠回 null。
+ * 例：十連只有 3 張券 → 扣 3 張券＋靈玉 945（7 抽 × 135）。靈玉不夠回 null。
  */
 export function pickRedFaceCurrency(
     drawCount: number,
@@ -128,7 +136,7 @@ export function pickRedFaceCurrency(
 ): RedFacePayment | null {
     const count = Math.max(0, Math.floor(Number.isFinite(drawCount) ? drawCount : 0));
     const tickets = Math.min(Math.max(0, wallet.tickets ?? 0), count);
-    const gems = quoteGachaCost(count - tickets, 'SPIRIT_JADE');
+    const gems = count === 10 ? quoteTenPullRest(count - tickets) : quoteGachaCost(count - tickets, 'SPIRIT_JADE');
     if ((wallet.gems ?? 0) < gems) return null;
     return { tickets, gems };
 }

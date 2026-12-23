@@ -44,6 +44,8 @@
 
 每張卡的稀有度等於其來源稀有度（只經上表對映），**不因同人另有卡而升級**。測試逐張驗證。mentor 檔 id 內的稀有度字樣與欄位不符時以欄位為準。
 
+**使用者裁定（12/22）：同一武將可以有不同稀有度的教官卡。** 教官卡是「卡片」，不是真實的武將名冊：例如趙雲的學府卡是 R、趙雲的 mentor 卡是 SSR，兩張各自保留稀有度。因此：稀有度只寫在卡上（`instructor-cards.json` 的 `rarity`），不寫進武將資料（`generals.json`），也不把卡的稀有度顯示成武將本人的稀有度；武將本人的稀有度（星等、名冊、立繪等級）與教官卡無關。
+
 ## 5. 欄位去留
 
 統一檔 `instructor-cards.json` 只放**身分索引**，不複製數值，避免三份真相：
@@ -68,7 +70,8 @@
 
 `assets/scripts/core/gacha/InstructorGachaRules.ts`（純函式，rng 與餘額皆參數傳入）、數值在 `instructor-gacha-rules.json`。
 
-- 費用：`planPullCost(n, tickets, jade, rules)`，券優先，缺的抽數每抽 `jadePerPull` 靈玉；靈玉不足回 `affordable:false` 與 `jadeShortage`，且 `ticketsUsed`、`jadeUsed` 皆為 0（不扣任何東西）。扣款與靈玉存檔（`economy.spiritJade`）由後續 PR 接。
+- 費用：`planPullCost(n, tickets, jade, rules)`，券優先，缺的抽數用靈玉補；靈玉不足回 `affordable:false` 與 `jadeShortage`，且 `ticketsUsed`、`jadeUsed` 皆為 0（不扣任何東西）。扣款用玩家既有的靈玉錢包（`gems`，與資源列同一來源，不另開 `economy.spiritJade`）；扣款由後續 PR 接。
+- 靈玉價格（使用者 12/22 定案：十連 1350）：單抽 150 靈玉；十連 1350 靈玉。十連每一抽的靈玉＝1350÷10＝**135**（暫定，待總PM 確認；程式由 `jadeTen` 算出，不另存）。十連混券：用 k 張教官券收 (10−k)×135，即 1350、1215、1080…135、0。不照紅顏池混付算法（紅顏池用 1 張券時靈玉仍收 1350，券等於白用，不採用）。`jadePriceOf`／`jadePerPullFor`／`planPullCost` 是唯一報價來源；確認視窗、餘額不足、機率說明頁、回執都經由它們，不另寫數字。
 - 天井：`pullOnce` 第 `hardPity`（50）抽強制 SSR；出 SSR（自然或天井）計數歸零。
 - 十連：整批無 SR 以上時，最後一抽補到 SR（沿用現有 10 抽保底精神，`tenPullMinRarity`）。
 - 重複卡：`applyPulledCard`，新卡 0 星；重複 +1 星至 5；滿星轉碎片（依稀有度）。
@@ -98,7 +101,7 @@
 | 順序 | 內容 | 依賴 |
 |---|---|---|
 | 1 | 本 PR：資料＋模型＋規格 | — |
-| 2 | 靈玉存檔欄位 `economy.spiritJade`（別人負責）與教官券／星等／碎片存檔欄位、`SAVE_VERSION` 遷移 | 1 |
+| 2 | 靈玉扣款接玩家既有 `gems` 錢包（伺服器有的話由伺服器扣，見 `IInstructorServerGachaPort`）與教官券／星等／碎片存檔欄位、`SAVE_VERSION` 遷移 | 1 |
 | 3 | 抽卡服務接線：用模型扣券／靈玉、寫入星等與碎片，接 `LocalGachaApi` | 1、2 |
 | 4 | 十連結果與卡面：沿用 `#5208` 美術映射，結果卡顯示升星／碎片小標（i18n 已備） | 3、#5208 |
 | 5 | 機率公開說明頁（讀 `getPublicRateView`） | 1，文字鍵待 i18n 管理員併入總檔 |

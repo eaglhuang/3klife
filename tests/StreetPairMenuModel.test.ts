@@ -1,13 +1,12 @@
 /**
  * StreetPairMenuModel.test.ts — 兩人互動選單純邏輯單元測試
+ * 數值由友誼行為表結算（GameSession.applyFriendshipAction），這裡不再測自算的 delta。
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    applyPairAction, availableActions, menuActions, PAIR_ACTION_FRIENDSHIP_ID, PAIR_RELATION_DEFAULT_CONFIG, relationKindOf,
+    availableActions, menuActions, PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, PAIR_RELATION_DEFAULT_CONFIG, relationKindOf,
 } from '../assets/scripts/ui/life/StreetPairMenuModel';
 import weightsJson from '../assets/resources/data/friendship-action-weights.json';
-
-const constRng = (v: number) => () => v;
 
 export function createStreetPairMenuModelSuite(): TestSuite {
     const suite = new TestSuite('StreetPairMenuModel (線2 第一步)');
@@ -77,41 +76,11 @@ export function createStreetPairMenuModelSuite(): TestSuite {
         }
     });
 
-    suite.test('delta：chat +3', () => {
-        assert.equals(3, applyPairAction('chat', 0, constRng(0)).delta);
-    });
-
-    suite.test('delta：gift +8', () => {
-        assert.equals(8, applyPairAction('gift', 0, constRng(0)).delta);
-    });
-
-    suite.test('delta：quarrel -6', () => {
-        assert.equals(-6, applyPairAction('quarrel', 0, constRng(0)).delta);
-    });
-
-    suite.test('delta：spar rng < 0.5 為 -1', () => {
-        assert.equals(-1, applyPairAction('spar', 0, constRng(0)).delta);
-        assert.equals(-1, applyPairAction('spar', 0, constRng(0.49)).delta);
-    });
-
-    suite.test('delta：spar rng >= 0.5 為 +2（邊界 0.5 含在 +2）', () => {
-        assert.equals(2, applyPairAction('spar', 0, constRng(0.5)).delta);
-        assert.equals(2, applyPairAction('spar', 0, constRng(0.999)).delta);
-    });
-
-    suite.test('delta 不依 relationValue 變動（夾限由呼叫端負責）', () => {
-        assert.equals(3, applyPairAction('chat', 100, constRng(0)).delta);
-        assert.equals(3, applyPairAction('chat', -100, constRng(0)).delta);
-    });
-
-    suite.test('回傳：lineKey 與 icon 對應每個 action', () => {
-        const chat = applyPairAction('chat', 0, constRng(0));
-        assert.equals('life.pair.chat', chat.lineKey);
-        assert.equals('♥', chat.icon);
-        assert.equals('⚔', applyPairAction('spar', 0, constRng(0)).icon);
-        assert.equals('✖', applyPairAction('quarrel', 0, constRng(0)).icon);
-        assert.equals('☺', applyPairAction('gift', 0, constRng(0)).icon);
-        assert.equals('life.pair.quarrel', applyPairAction('quarrel', 0, constRng(0)).lineKey);
+    suite.test('圖示：每個選項都有通用符號（不依字型）', () => {
+        assert.equals('♥', PAIR_ACTION_ICON.chat);
+        assert.equals('⚔', PAIR_ACTION_ICON.spar);
+        assert.equals('✖', PAIR_ACTION_ICON.quarrel);
+        assert.equals('☺', PAIR_ACTION_ICON.gift);
     });
 
     return suite;

@@ -21,6 +21,8 @@ const ROOT = path.resolve(__dirname, '..');
 const REQUEST_FILES = [
     path.join(ROOT, 'i18n-requests', 'PROG-2-12589.json'),
     path.join(ROOT, 'i18n-requests', 'PROG-2-12595.json'),
+    // 修業頁右上「？」說明（session）：PROG-2-12624
+    path.join(ROOT, 'i18n-requests', 'PROG-2-12624.json'),
 ];
 const HELP_SOURCE = path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'AcademyHelpButton.ts');
 

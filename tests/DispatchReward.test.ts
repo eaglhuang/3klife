@@ -62,6 +62,36 @@ export function createDispatchRewardSuite(): TestSuite {
         assert.isTrue(granted[0] > 0);
     });
 
+    suite.test('名聲獎勵走共用入帳點：一般入帳、接近上限只入剩餘量、已滿為 0，數量與文字一致', () => {
+        const fameLast = (session: GameSession) => (session as unknown as { _journal: { entries: JournalEntry[] } })._journal.entries.filter((e) => e.entryId.startsWith('DISPATCH_JOB-'))[0];
+        const withFame = (value: number) => {
+            const session = sessionWith(hero('talker', 'Scholar', { cha: 99, int: 99 }));
+            (session as unknown as { _fame: number })._fame = value;
+            return session;
+        };
+        const cap = BASE_RESOURCE_CAPS.fame;
+
+        const normal = withFame(0);
+        normal.dispatchJobById('PERSUADE', 0);
+        const doneNormal = normal.settleDispatchJobs(8 * HOUR);
+        const expectNormal = dispatchRewardAmount({ resource: 'fame', amount: 10 }, doneNormal[0].quality);
+        assert.equals(expectNormal, normal.fame);
+        assert.equals(`名聲 ${expectNormal}`, fameLast(normal).summaryArgs![2]);
+
+        const near = withFame(cap - 3);
+        near.dispatchJobById('PERSUADE', 0);
+        const doneNear = near.settleDispatchJobs(8 * HOUR);
+        const expectNear = Math.min(3, dispatchRewardAmount({ resource: 'fame', amount: 10 }, doneNear[0].quality));
+        assert.equals(Math.min(cap, cap - 3 + dispatchRewardAmount({ resource: 'fame', amount: 10 }, doneNear[0].quality)), near.fame);
+        assert.equals(`名聲 ${expectNear}`, fameLast(near).summaryArgs![2]);
+
+        const full = withFame(cap);
+        full.dispatchJobById('PERSUADE', 0);
+        full.settleDispatchJobs(8 * HOUR);
+        assert.equals(cap, full.fame);
+        assert.equals('名聲 0', fameLast(full).summaryArgs![2]);
+    });
+
     suite.test('完成日誌寫實際入帳的數量；快滿時只寫裝得下的；夜探敵營只寫名聲', () => {
         const last = (session: GameSession) => (session as unknown as { _journal: { entries: JournalEntry[] } })._journal.entries.filter((e) => e.entryId.startsWith('DISPATCH_JOB-'))[0];
         const farm = sessionWith(hero('farmer', 'Scholar', { pol: 99 }));

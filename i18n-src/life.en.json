@@ -580,5 +580,11 @@
   "life.play.massage.hint2": "Hold \"Glide\" along the back; hold \"Press\" on sore spots. Palm red? Release, then press again.",
   "life.play.paper3.hint2": "Drag to the thin side to even the pulp. Past the mark, stop; tap \"Lift\" when the bar is green.",
   "life.play.stargazing.hint3": "Drag from the gold star to the green one and release. Clouds, other stars or wrong spots miss.",
-  "life.play.sword_dance.hint2": "Follow the beat line; hit the arrow's direction on beat. Wrong way misses; off-beat gets half."
+  "life.play.sword_dance.hint2": "Follow the beat line; hit the arrow's direction on beat. Wrong way misses; off-beat gets half.",
+  "life.bond.reason.needFriendship": "Need {n} bond",
+  "life.bond.reason.mourning": "Widowed under 4 seasons",
+  "life.play.horse_care.hint2": "Drag to brush off six dust spots, slowly. Rushing upsets the horse, legs most. Past the red line, let go, then pat.",
+  "life.figure.do": "Work",
+  "life.figure.talk": "Chat",
+  "life.shop_roster.leave": "Leave"
 }
