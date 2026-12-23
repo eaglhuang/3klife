@@ -2,7 +2,10 @@
 # 城市第一層 Q 頭小人互動規格書（市集區優先交付版）
 
 > **對照規格**：`生活圈玩法總規格_G項.md`（`doc_spec_1709`，已裁定 12/22）、`生活圈武將個性表40位_J項.md`（`doc_spec_1710`，已裁定 12/22）、`生活圈四需求數學模型_D項.md`（`doc_spec_1713`，已裁定 12/22）、`生活圈抓取與丟擲相遇事件規格書.md`
-> **配套 JSON 資料檔**：`docs/遊戲規格文件/系統規格書/data/city-layer1-market-interactions.json`（已驗證 UTF-8 無 BOM、全句字數 ≤ 15 字，落地時可由程式組接入本地台詞庫，不直接修改 `assets/`）
+> **配套 JSON 資料檔**：
+> - 市集區優先版：`docs/遊戲規格文件/系統規格書/data/city-layer1-market-interactions.json`（40×3 被戳＋60 組市集相遇＋14 棟丟放＋12 表情）
+> - 非市集四大分區擴充版：`docs/遊戲規格文件/系統規格書/data/city-layer1-other-zones-interactions.json`（`culture / craft / military / trade_civic` 60 組相遇：好友 15／宿敵 15／同僚 15／陌生 15，全句 `≤ 15` 字、宿敵 `canMediate: true, affinityDelta: 0`）
+> - 兩檔皆已驗證 UTF-8 無 BOM，落地時可由程式組接入本地台詞庫，不直接修改 `assets/`。
 > **性質**：定義 2.5D 俯視分區地圖第一層「不用進店即可互動」的圓形 Q 頭小人互動規格（優先交付市集區）。
 
 ---
