@@ -78,6 +78,10 @@ export interface StreetRoster {
     candidates: StreetCandidate[];
     /** 生活層 id → 遊戲內武將 id */
     realIdOf: Record<string, string>;
+    /** 家臣中不在街上者的生活層 id（只給找人頁；不進 lifeRoster／candidates）；沒傳 isAway 時為空 */
+    awayIds: string[];
+    /** 不在街上家臣的勢力（生活層 id → 勢力），找人頁用 */
+    awayFaction: Record<string, string>;
 }
 
 export interface StreetRosterInput {
@@ -93,6 +97,11 @@ export interface StreetRosterInput {
     maxVisitors: number;
     /** 有沒有 Q 版全身圖：訪客優先挑有圖的，才能站上街與店內（沒給就不分） */
     hasFigure?: (realId: string) => boolean;
+    /**
+     * 人在不在街上（LifeWhereabouts，出征／任務／派遣／學府上課等）。只套用在家臣；
+     * 不在的家臣不進街上名單、名額讓給其他人，但仍列入 awayIds 與名稱，供找人頁搜尋。沒給＝全部在街上。
+     */
+    isAway?: (realId: string) => boolean;
 }
 
 const FACTIONS = ['shu', 'wei', 'wu', 'neutral'];
@@ -120,11 +129,14 @@ function byIntimacy(intimacyOf: (id: string) => number) {
 }
 
 export function buildStreetRoster(input: StreetRosterInput): StreetRoster {
-    const out: StreetRoster = { lifeRoster: [], names: {}, candidates: [], realIdOf: {} };
+    const out: StreetRoster = { lifeRoster: [], names: {}, candidates: [], realIdOf: {}, awayIds: [], awayFaction: {} };
     const ownedIds = new Set(input.retainers.map((g) => g.id));
     const maxVisitors = Math.max(0, Math.min(input.maxVisitors, input.maxActors));
     const retainerCap = Math.max(0, input.maxActors - maxVisitors);
-    const retainers = input.retainers.slice().sort(byIntimacy(input.intimacyOf)).slice(0, retainerCap);
+    const isAway = input.isAway;
+    const awayRetainers = isAway ? input.retainers.filter((g) => isAway(g.id)) : [];
+    const presentRetainers = isAway ? input.retainers.filter((g) => !isAway(g.id)) : input.retainers;
+    const retainers = presentRetainers.slice().sort(byIntimacy(input.intimacyOf)).slice(0, retainerCap);
     const figureRank = (g: RealGeneral): number => (input.hasFigure?.(g.id) ? 1 : 0);
     // 家臣不足時，空出的名額讓給訪客（家臣滿額時剛好剩 maxVisitors 個）
     const visitorCap = Math.max(0, input.maxActors - retainers.length);
@@ -140,6 +152,15 @@ export function buildStreetRoster(input: StreetRosterInput): StreetRoster {
     };
     for (const g of retainers) push(g, 'retainer');
     for (const g of visitors) push(g, 'visitor');
+    // 不在街上的家臣：只記名稱與對照（找人用），不進 lifeRoster、candidates
+    awayRetainers.forEach((g) => {
+        const lifeId = toLifeId(g.id);
+        if (out.realIdOf[lifeId]) return;
+        out.realIdOf[lifeId] = g.id;
+        out.names[lifeId] = g.name;
+        out.awayIds.push(lifeId);
+        out.awayFaction[lifeId] = factionOf(g);
+    });
     return out;
 }
 

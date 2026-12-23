@@ -21,7 +21,8 @@ export interface MarketShop {
 }
 export interface MarketMapFile { readonly width: number; readonly height: number; readonly shops: readonly MarketShop[]; readonly roads: CityRoads }
 export interface MapCam { readonly k: number; readonly x: number; readonly y: number }
-export interface MapSize { readonly w: number; readonly h: number }
+/** padBottom＝畫面底部被找人鈕蓋住的高度；地圖可以再往上推這麼多，底下的建築才露得出來 */
+export interface MapSize { readonly w: number; readonly h: number; readonly padBottom?: number }
 
 /** 最多拉近到剛好蓋滿時的幾倍 */
 const MAX_ZOOM = 2.2;
@@ -32,7 +33,8 @@ const LABEL_HALF_H = 16;
 export function clampCam(cam: MapCam, view: MapSize, map: MapSize): MapCam {
     const min = Math.max(view.w / map.w, view.h / map.h);
     const k = Math.max(min, Math.min(min * MAX_ZOOM, cam.k));
-    return { k, x: Math.min(0, Math.max(view.w - map.w * k, cam.x)), y: Math.min(0, Math.max(view.h - map.h * k, cam.y)) };
+    const pad = Math.max(0, view.padBottom ?? 0);
+    return { k, x: Math.min(0, Math.max(view.w - map.w * k, cam.x)), y: Math.min(pad, Math.max(view.h - map.h * k, cam.y)) };
 }
 
 /** 開場：剛好蓋滿、置中 */

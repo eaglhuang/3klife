@@ -1,0 +1,23 @@
+/** LifeLettersZh — 讀信畫面文字的中文後備（鍵見 i18n-requests/life-letters-1223.json） */
+export const LIFE_LETTERS_ZH: Readonly<Record<string, string>> = {
+    'life.letters.title': '來信',
+    'life.letters.back': '返回',
+    'life.letters.meet': '去見一面',
+    'life.letters.all': '全部心事',
+    'life.letters.older': '看更早',
+    'life.letters.newer': '看較新',
+    'life.letters.with': '和{0}',
+    'life.letters.this_season': '本季',
+    'life.letters.ago': '{0} 季前',
+    'life.letters.empty': '還沒有消息',
+    'life.letters.empty_mail': '武將們還沒寫信來',
+    'life.letters.btn.ack': '知道了',
+    'life.letters.btn.gift': '送 {0} 金',
+    'life.letters.btn.recall': '叫他回來',
+    'life.letters.reply.ack': '已知道了',
+    'life.letters.reply.gift': '已送 {0} 金到{1}的私房錢（一封只能送一次）',
+    'life.letters.reply.recall': '已派人去找他',
+    'life.letters.gift_refuse.insufficient_treasury': '府庫黃金不夠，送不出 {0} 金（沒有扣款）',
+    'life.letters.gift_refuse.no_treasury': '府庫還沒開帳，首次發薪前不能送錢',
+    'life.letters.gift_refuse.bad_amount': '送不出（金額不對）',
+};

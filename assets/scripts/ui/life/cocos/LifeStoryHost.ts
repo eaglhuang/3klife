@@ -1,0 +1,877 @@
+/**
+ * LifeStoryHost — 武將自己過日子：把排程器、規則引擎、事件簿接到大街畫面（LifeProtoScene 只做少量接線）。
+ *
+ * 流程：每幀 tickStory → 看著才計時 → 排程器給 weight → planLifeStory 選事 → 演出：
+ *   頭上想做什麼的圖示 → （需要就）走過去 → 台詞泡泡（有對象則對象回一句）→ emit 事件、套好感、套心情。
+ * 事件只存記憶體；中途換時段、被抓、進劇情、離場都取消（不 emit、不扣好感、不留圖示與泡泡）。
+ * 純邏輯在 ../LifeStoryFlow.ts；中文後備在 LifeStoryLinesZh.ts、LifeWhyFallbackZh.ts。
+ */
+import { EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { LifeHappeningLog } from '../../../core/life/LifeHappening';
+import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
+import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
+import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core/life/LifeStoryPlanner';
+import { emptyLifeStory, lastPairEvents } from '../../../core/life/LifeStorySave';
+import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/LifeStorySave';
+import { whyOf } from '../../../core/life/LifeWhy';
+import rulesJson from '../../../../resources/data/life-story-rules.json';
+import {
+    buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
+} from '../LifeStoryFlow';
+import { pickPortraitPath } from '../LifeActorHead';
+import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY } from '../LifeTextLayout';
+import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
+import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
+import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
+import { paintCityEmote } from './LifeCityEmoteArt';
+import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
+import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
+import { layoutFindButton } from '../LifeFindButtonLayout';
+import type { Rect } from '../LifeFindButtonLayout';
+import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
+import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
+
+const ICON_NODE = 'LifeStoryIcon';
+const BUBBLE_NODE = 'LifeStoryBubble';
+const RECENT_MAX = 10;
+const RECALL_CHANCE = 0.4;
+const BUBBLE_FILL = hexToColor('FFF8E7');
+const BUBBLE_EDGE = hexToColor('C8B48A');
+const BUBBLE_TEXT = hexToColor('3A2E1F');
+const FONT_SIZE = 18;
+const PAD_X = 12;
+const BOX_H = 34;
+const MIN_W = 80;
+const MAX_W = 280;
+
+/** 場景提供的一位武將（生活 id 與正式 id 分開） */
+export interface StoryHostActor {
+    lifeId: string;
+    realId: string;
+    sceneId: string;
+    root: Node | null;
+    /** 場景端的忙碌：沒全身圖、沒走到位、被抓、帶路中 */
+    busy: boolean;
+    arrived: boolean;
+    rawPersonality: unknown;
+    mood: number;
+    needs: { hunger: number; sleep: number; fun: number; social: number };
+}
+
+export interface LifeStoryHostOpts {
+    tr(key: string, fallback: string): string;
+    actors(): StoryHostActor[];
+    /** 目前開著的場景（大街上的店；街道自己永遠開） */
+    openScenes(): string[];
+    /** 玩家正看著大街或店內且沒有疊層等（＝能跳過時段的條件） */
+    watching(): boolean;
+    /** 劇情、對話開著，或演出中的人被抓走：要取消 */
+    interrupted(involvedLifeIds: readonly string[]): boolean;
+    season(): number;
+    slotSeq(): number;
+    affinityOf(realA: string, realB: string): number;
+    applyFriendship(actionId: string, realActor: string, realTarget: string): void;
+    addMood(lifeId: string, delta: number): void;
+    /** 選填：武將私房錢（還沒有帳回 null）；只用來判斷手頭緊，不扣款 */
+    purseOf?(realId: string): number | null;
+    /** 走去某場景的站位；沒有這個場景回 false */
+    walkTo(lifeId: string, sceneId: string): boolean;
+    bodyH(lifeId: string): number;
+    headH(): number;
+    rnd?: () => number;
+    /** 選填：讀存檔的事件紀錄（session.lifeStory 複本）；進場與每個時段開始時讀一次，不每幀呼叫 */
+    readStory?(): LifeStoryState;
+    /** 選填：每件事結算後呼叫一次（接 session.recordLifeStory）；收到的 id 已換成正式 id */
+    recordStory?(h: LifeHappening): void;
+    /** 選填：吵架時主公可插手的版面（大街才給；回 null 就不問）。avoid 含找人鈕等，不可蓋住 */
+    lordLayer?(): { node: Node; w: number; h: number; avoid: Rect[] } | null;
+    /** 選填：三選一上顯示的名字 */
+    nameOf?(lifeId: string): string;
+    /** 選填：小劇場時讓兩人走到一起面對面；begin 回兩人站定後的範圍（版面座標），不能演回 null */
+    stage?: {
+        begin(a: string, b: string): Rect | null;
+        react(lifeId: string, kind: 'shake' | 'hop'): void;
+        end(): void;
+    };
+}
+
+/** 兩人走到一起所需秒數（三選一在這之後才跳出來） */
+const GATHER_SEC = 1.4;
+/** 小劇場：全程約 10 秒，結尾留久讓結果看得到 */
+const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 2.8, replyHoldSec: 2.8, tailSec: 3 };
+/** 主公選完：已經站好，馬上回話 */
+const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2 };
+const ANGER_NODE = 'LifeStoryAnger';
+const FLOAT_NODE = 'LifeStoryFloat';
+const LORD_ART: Readonly<Record<LordChoice, string>> = { stop: 'brawl_mediate', watch: 'brawl_watch', fan: 'brawl_instigate' };
+
+/** 等主公選擇中的一件吵架（演出還沒開始；排程器仍視為演出中） */
+interface LordPending {
+    weight: LifeHappeningWeight;
+    plan: StoryPlan;
+    slotSeq: number;
+    life: { actor: string; target: string | null };
+    left: number;
+    /** 三選一畫面；兩人還在走過去時是 null */
+    node: Node | null;
+    gather: number;
+}
+
+export interface StoryDebugView {
+    phase: string;
+    recent: Array<{ id: string; kind: string; weight: string; actorId: string; targetId: string | null; outcome: string; sceneId: string; reason: string; causeId: string | null; atSec: number }>;
+}
+
+export class LifeStoryHost {
+    private readonly rules = normalizeLifeStoryRules(rulesJson);
+    private readonly rnd: () => number;
+    private readonly log = new LifeHappeningLog();
+    private readonly director: LifeStoryDirector;
+    private readonly clock = new StoryClock();
+    private recent: LifeHappening[] = [];
+    private unsub: (() => void) | null = null;
+    private perf: StoryPerformance | null = null;
+    private perfLife: { actor: string; target: string | null } | null = null;
+    private perfReported = false;
+    private realToLife: Record<string, string> = {};
+    private whyCount = 0;
+    private disposed = false;
+    /** 存檔事件紀錄的快照（複本）；換時段時才重讀，record 之後標記為過期 */
+    private saved: LifeStoryState = emptyLifeStory();
+    private savedSlot = -1;
+    /** 同一對、同一季是否已問過主公（記憶體內，不進存檔） */
+    private lordAsked: Record<string, boolean> = {};
+    private lordPending: LordPending | null = null;
+    /** 這一件吵架主公選了什麼（只有問過才有值；commit 時記 lord_step_in） */
+    private perfChoice: LordChoice | null = null;
+    /** 目前這件事兩人有走到一起演 */
+    private staged = false;
+    private floats: { node: Node; maxY: number }[] = [];
+    /** 小劇場的壓暗與跳過鈕 */
+    private stageNodes: Node[] = [];
+
+    public constructor(private readonly o: LifeStoryHostOpts) {
+        this.rnd = o.rnd ?? Math.random;
+        this.director = new LifeStoryDirector(null, this.rnd);
+        this.unsub = this.log.subscribe((e) => {
+            this.recent.push(e);
+            if (this.recent.length > RECENT_MAX) this.recent.splice(0, this.recent.length - RECENT_MAX);
+        });
+    }
+
+    // ───────────────────────────── 每幀 ─────────────────────────────
+
+    public tickStory(dt: number): void {
+        if (this.disposed) return;
+        const watching = this.o.watching();
+        this.clock.advance(dt, watching);
+        this.floats = this.floats.filter((f) => f.node.isValid);
+        this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position.x, Math.min(maxY, n.position.y + dt * this.o.headH() * 0.25), 0));
+        const pend = this.lordPending;
+        if (pend) { this.tickLord(pend, dt, watching); return; }
+        const perf = this.perf;
+        if (perf) {
+            if (perf.slotSeq !== this.o.slotSeq() || (this.perfLife && this.o.interrupted([this.perfLife.actor, this.perfLife.target ?? '']))) {
+                this.cancelStory();
+                return;
+            }
+            if (!watching) return; // 疊層開著：暫停，不取消
+            this.runCues(perf, perf.tick(dt, this.moversArrived(perf)));
+            return;
+        }
+        const weight = this.director.tick(dt, watching);
+        if (weight) this.begin(weight);
+    }
+
+    /** 換時段（recompute 呼叫）：還在演的事一律取消 */
+    public onSlotChanged(): void {
+        if (this.lordPending) this.cancelLord();
+        if (this.perf) this.cancelStory();
+    }
+
+    /** 開發測試用：立即排一件事；沒有合適的事回 false */
+    public fireNow(weight: LifeHappeningWeight): boolean {
+        if (this.disposed) return false;
+        if (this.lordPending) this.cancelLord();
+        if (this.perf) this.cancelStory();
+        return this.begin(weight);
+    }
+
+    /**
+     * 開發測試用：不靠隨機，直接排一對指定的吵架（quarrel）或和好（reconcile）。
+     * 兩人取大街上第一對不忙的人；沒有就回 false。
+     */
+    public fireDebugPair(kind: 'quarrel' | 'reconcile'): boolean {
+        if (this.disposed) return false;
+        if (this.lordPending) this.cancelLord();
+        if (this.perf) this.cancelStory();
+        const list = this.o.actors().filter((a) => !a.busy && !!a.root && a.root.isValid);
+        let a: StoryHostActor | null = null;
+        let b: StoryHostActor | null = null;
+        for (let i = 0; i < list.length && !b; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+                if (list[i].realId !== list[j].realId && list[i].sceneId === list[j].sceneId) { a = list[i]; b = list[j]; break; }
+            }
+        }
+        if (!a || !b) return false;
+        const atSec = this.clock.atSec;
+        const quarrel = kind === 'quarrel';
+        // 用真的規則 id，來信頁才找得到台詞
+        const ruleId = quarrel ? 'quarrel_after_jealous' : 'reconcile_after_quarrel';
+        const plan: StoryPlan = {
+            ruleId,
+            input: {
+                kind: quarrel ? 'quarrel' : 'reconcile', weight: 'small', actorId: a.realId, targetId: b.realId,
+                outcome: quarrel ? 'fail' : 'success', sceneId: a.sceneId, season: this.o.season(), slotSeq: this.o.slotSeq(),
+                atSec, causeId: null, reason: quarrel ? 'relation.rival' : 'story.apology', extra: { rule: ruleId },
+            },
+            moveTo: null, targetMoveTo: null,
+            affinityActionId: quarrel ? 'life_auto_quarrel' : 'life_auto_reconcile',
+            moodDelta: quarrel ? { actor: -3, target: -3 } : { actor: 2, target: 2 },
+            lineKeys: quarrel
+                ? { actor: 'life.story.quarrel_after_jealous.actor.0', target: 'life.story.quarrel_after_jealous.target.0' }
+                : { actor: 'life.story.reconcile_after_quarrel.actor.0', target: 'life.story.reconcile_after_quarrel.target.0' },
+        };
+        this.realToLife = { [a.realId]: a.lifeId, [b.realId]: b.lifeId };
+        return this.adoptPlan('small', plan, { actor: a.lifeId, target: b.lifeId });
+    }
+
+    private begin(weight: LifeHappeningWeight): boolean {
+        const atSec = this.clock.atSec;
+        const list = this.o.actors();
+        this.realToLife = {};
+        const sources = list.map((a) => {
+            const dup = Object.prototype.hasOwnProperty.call(this.realToLife, a.realId);
+            if (!dup) this.realToLife[a.realId] = a.lifeId;
+            return { realId: a.realId, rawPersonality: a.rawPersonality, mood: a.mood, needs: a.needs, sceneId: a.sceneId, busy: a.busy || dup || !a.root || !a.root.isValid,
+                short: isShortOfMoney(this.o.purseOf ? this.o.purseOf(a.realId) : null, this.log.recentOf(a.realId, 3).filter((e) => e.actorId === a.realId)) };
+        });
+        const ctx = buildStoryContext({
+            actors: buildStoryActors(sources),
+            affinityOf: (a, b) => this.o.affinityOf(a, b),
+            openScenes: this.o.openScenes(),
+            season: this.o.season(),
+            slotSeq: this.o.slotSeq(),
+            atSec,
+            pairBlocked: (a, b, t) => this.director.pairBlocked(a, b, t),
+            actorBlocked: (id, t) => this.director.actorBlocked(id, t),
+        });
+        const plan = planLifeStoryWithCarried(weight, ctx, this.log, this.rules, this.rnd, this.carriedFor(sources.map((s) => s.realId)));
+        const actorLife = plan ? this.realToLife[plan.input.actorId] : undefined;
+        const targetLife = plan && plan.input.targetId !== null ? this.realToLife[plan.input.targetId] : null;
+        if (!plan || !actorLife || targetLife === undefined) {
+            this.director.done(weight, null, atSec);
+            return false;
+        }
+        return this.adoptPlan(weight, plan, { actor: actorLife, target: targetLife });
+    }
+
+    /** 接手一件已選好的事：吵架且主公可插手就先問（畫三選一），否則直接開演 */
+    private adoptPlan(weight: LifeHappeningWeight, plan: StoryPlan, life: { actor: string; target: string | null }): boolean {
+        const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+        const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+        const drama = theaterOf(plan.input) !== null;
+        const spot = drama && life.target && this.o.stage && this.o.watching() ? this.o.stage.begin(life.actor, life.target) : null;
+        this.staged = !!spot;
+        // 走到一起演就在原地講，不再各自走去別處
+        const played: StoryPlan = spot ? { ...plan, moveTo: null, targetMoveTo: null } : plan;
+        if (spot && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
+        if (spot && plan.input.kind === 'quarrel') this.showAnger(life);
+        // 借錢不還：只有被欠的那位冒火
+        if (spot && plan.input.kind === 'borrow') this.showAnger({ actor: life.actor, target: null });
+        if (layer && lay && this.o.watching()
+            && shouldAskLord(this.lordAsked, plan.input.actorId, plan.input.targetId, this.o.season(), plan.input.kind, lay.fits)) {
+            this.lordAsked[lordAskKey(plan.input.actorId, plan.input.targetId ?? '', this.o.season())] = true;
+            this.lordPending = {
+                weight, plan: played, slotSeq: this.o.slotSeq(), life, left: LORD_CHOICE_SEC,
+                node: null, gather: spot ? GATHER_SEC : 0,
+            };
+            if (!spot) this.lordPending.node = this.buildLordPanel(layer.node, lay, life);
+            return true;
+        }
+        this.perf = new StoryPerformance(weight, played, this.o.slotSeq(), spot ? STAGED_TIMING : undefined);
+        this.perfLife = life;
+        this.perfReported = false;
+        return true;
+    }
+
+    private tickLord(p: LordPending, dt: number, watching: boolean): void {
+        if (p.slotSeq !== this.o.slotSeq() || this.o.interrupted([p.life.actor, p.life.target ?? ''])) { this.cancelLord(); return; }
+        // 開著別的頁或小遊戲：不再等，當看戲照常演（演出本身會暫停）
+        if (!watching) { this.resolveLord('watch'); return; }
+        if (!p.node) {
+            p.gather -= typeof dt === 'number' && dt > 0 ? dt : 0;
+            if (p.gather > 0) return;
+            const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+            const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+            if (!layer || !lay || !lay.fits) { this.resolveLord('watch'); return; }
+            p.node = this.buildLordPanel(layer.node, lay, p.life);
+            return;
+        }
+        p.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        if (p.left <= 0) this.resolveLord('watch');
+    }
+
+    /** 主公選了（或沒選＝看戲）：收掉三選一，照選擇開演 */
+    public resolveLord(choice: LordChoice): void {
+        const p = this.lordPending;
+        if (!p) return;
+        this.lordPending = null;
+        this.closeLordViews(p);
+        this.perfChoice = choice;
+        // TODO lordDeeds 呼叫點：主公插手的紀錄要接功績時，從這裡讀 choice（目前只在事件簿記 lord_step_in，不另存）
+        this.perf = new StoryPerformance(p.weight, applyLordChoice(p.plan, choice), this.o.slotSeq(), this.staged ? PICKED_TIMING : undefined);
+        this.perfLife = p.life;
+        this.perfReported = false;
+    }
+
+    /** 正在等主公選（三選一畫面開著） */
+    public isLordPending(): boolean {
+        return this.lordPending !== null;
+    }
+
+    /** 等主公時被打斷（換時段、被抓、進劇情）：不問、不 emit，排程器當沒演成 */
+    private cancelLord(): void {
+        const p = this.lordPending;
+        if (!p) return;
+        this.lordPending = null;
+        this.closeLordViews(p);
+        this.clearStage(p.life);
+        this.director.done(p.weight, null, this.clock.atSec);
+    }
+
+    private closeLordViews(p: LordPending): void {
+        if (p.node && p.node.isValid) p.node.destroy();
+    }
+
+    /** 跳過小劇場：事情照樣結算，直接收場 */
+    public skipStory(): void {
+        if (this.lordPending) this.resolveLord('watch');
+        const perf = this.perf;
+        if (perf) this.runCues(perf, perf.skip());
+    }
+
+    private buildStageViews(parent: Node, w: number, h: number, spot: Rect): void {
+        const dim = this.buildDim(parent, w, h, spot);
+        const bh = layoutFindButton(w, h).h;
+        const bw = bh * 2.2;
+        const skip = newUiNode('LifeStorySkip', parent);
+        placeBox(skip, w / 2 - bw - bh * 0.3, h / 2 - bh * 2.4, bw, bh);
+        this.roundBox(skip, bw, bh, 'FFF6E0');
+        this.label(skip, 'Text', this.o.tr('life.theater.skip', '跳過'), { x: 0, y: 0, w: bw, h: bh }, bh * 0.4);
+        skip.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        skip.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.skipStory(); });
+        this.stageNodes = [dim, skip];
+    }
+
+    /** 兩人以外的畫面壓暗（不吃觸控） */
+    private buildDim(parent: Node, w: number, h: number, spot: Rect): Node {
+        const root = newUiNode('LifeStoryDim', parent);
+        const g = root.addComponent(Graphics);
+        g.fillColor = hexToColor('000000', 100);
+        const x0 = Math.max(-w / 2, spot.x);
+        const x1 = Math.min(w / 2, spot.x + spot.w);
+        const y0 = Math.max(-h / 2, spot.y);
+        const y1 = Math.min(h / 2, spot.y + spot.h);
+        g.rect(-w / 2, -h / 2, w, y0 + h / 2);
+        g.rect(-w / 2, y1, w, h / 2 - y1);
+        g.rect(-w / 2, y0, x0 + w / 2, y1 - y0);
+        g.rect(x1, y0, w / 2 - x1, y1 - y0);
+        g.fill();
+        return root;
+    }
+
+    /** 三顆配圖大按鈕（圖載不到時保留程式畫的暫代圖示）＋兩位當事人頭像與名字 */
+    private buildLordPanel(parent: Node, lay: LordChoiceLayout, life: { actor: string; target: string | null }): Node {
+        const root = newUiNode('LifeLordChoice', parent);
+        const nameOf = (id: string): string => (this.o.nameOf ? this.o.nameOf(id) : '');
+        const ids = [life.actor, life.target ?? ''];
+        const back = newUiNode('Back', root);
+        placeBox(back, lay.panel.x, lay.panel.y, lay.panel.w, lay.panel.h);
+        this.roundBox(back, lay.panel.w, lay.panel.h, 'FFF6E0');
+        const title = this.lineLordText('life.lord.title_pair').replace('{a}', nameOf(ids[0])).replace('{b}', nameOf(ids[1]));
+        this.label(root, 'Title', title, lay.title, lay.font, 2);
+        lay.avatars.forEach((r, i) => {
+            const av = newUiNode(`Avatar_${i}`, root);
+            placeBox(av, r.x, r.y, r.w, r.h);
+            this.roundBox(av, r.w, r.h, 'E8D9BC');
+            const realId = this.o.actors().find((a) => a.lifeId === ids[i])?.realId ?? ids[i];
+            const path = pickPortraitPath(realId, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+            const face = newUiNode('Face', av);
+            this.paintGenericHead(face.addComponent(Graphics), r.w, r.h);
+            // pickPortraitPath 回的路徑已含 /texture，loadPicture 會再接一次
+            if (path) this.loadPicture(av, path.replace(/\/texture$/, ''), r.w / 2, r.h / 2, r.w * 0.92, face);
+            this.label(root, `Name_${i}`, nameOf(ids[i]), lay.names[i], lay.names[i].h * 0.85);
+        });
+        const fills = ['F3D6C9', 'E6EEF5', 'F7E7B5'];
+        for (let i = 0; i < LORD_CHOICES.length && i < lay.buttons.length; i++) {
+            const choice = LORD_CHOICES[i];
+            const r = lay.buttons[i];
+            const btn = newUiNode(`LifeLordBtn_${choice}`, root);
+            placeBox(btn, r.x, r.y, r.w, r.h);
+            this.roundBox(btn, r.w, r.h, fills[i]);
+            const textH = lay.font * 1.25;
+            const size = r.h - textH - 4;
+            const icon = newUiNode('Icon', btn);
+            paintLordIcon(icon.addComponent(Graphics), choice, r.w / 2, textH + size / 2, size * 0.4);
+            this.loadPicture(btn, `life/street/${LORD_ART[choice]}`, r.w / 2, textH + size / 2, size, icon);
+            this.label(btn, 'Text', this.lineLordText(`life.lord.choice.${choice}`), { x: 0, y: 0, w: r.w, h: textH }, lay.font);
+            const stop = (e: EventTouch): void => { e.propagationStopped = true; };
+            btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => stop(e));
+            btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.resolveLord(choice); });
+        }
+        return root;
+    }
+
+    private roundBox(n: Node, w: number, h: number, hex: string): void {
+        const g = n.addComponent(Graphics);
+        g.fillColor = hexToColor(hex);
+        g.strokeColor = BUBBLE_EDGE;
+        g.lineWidth = 2;
+        g.roundRect(0, 0, w, h, 12);
+        g.fill();
+        g.stroke();
+    }
+
+    private label(parent: Node, name: string, text: string, r: Rect, font: number, maxLines = 1): void {
+        const fit = fitText(text, r.w - 4, r.h, font, maxLines);
+        const lb = makeLabel(parent, name, fit.font, BUBBLE_TEXT);
+        lb.string = fit.lines.join('\n');
+        lb.lineHeight = Math.round(fit.font * 1.25);
+        fitLabel(lb, r.w, r.h);
+        lb.enableWrapText = maxLines > 1;
+        lb.node.setPosition(r.x, r.y, 0); // 節點錨點在左下角
+    }
+
+    /** 沒有頭像圖時的通用 Q 頭 */
+    private paintGenericHead(g: Graphics, w: number, h: number): void {
+        g.fillColor = hexToColor('3A2E1F');
+        g.circle(w / 2, h * 0.56, w * 0.34);
+        g.fill();
+        g.fillColor = hexToColor('F2C9A0');
+        g.circle(w / 2, h * 0.46, w * 0.29);
+        g.fill();
+        g.fillColor = hexToColor('3A2E1F');
+        g.circle(w * 0.4, h * 0.46, w * 0.035);
+        g.circle(w * 0.6, h * 0.46, w * 0.035);
+        g.fill();
+    }
+
+    /** 圖載到才蓋上（並收掉暫代圖示）；載不到什麼都不做 */
+    private loadPicture(parent: Node, path: string, cx: number, cy: number, size: number, placeholder?: Node): void {
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex || !parent.isValid) return;
+            const holder = newUiNode('Picture', parent);
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            const sp = holder.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            sp.spriteFrame = frame;
+            const k = size / Math.max(tex.width, tex.height);
+            placeBox(holder, cx - tex.width * k / 2, cy - tex.height * k / 2, tex.width * k, tex.height * k);
+            if (placeholder && placeholder.isValid) placeholder.active = false;
+        });
+    }
+
+    private lineLordText(key: string): string {
+        return this.o.tr(key, LIFE_LORD_LINES_ZH[key] ?? '');
+    }
+
+    /** 台詞與浮字：跟大街按鈕、招牌同級的字 */
+    private bigFont(): number {
+        const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+        return layer ? Math.max(FONT_SIZE, Math.round(layoutFindButton(layer.w, layer.h).h * 0.36)) : FONT_SIZE;
+    }
+
+    /** 兩人頭上的怒氣符號（程式畫） */
+    private showAnger(life: { actor: string; target: string | null }): void {
+        [life.actor, life.target ?? ''].forEach((id) => {
+            const root = this.rootOf(id);
+            if (!root) return;
+            const r = Math.max(12, this.o.headH() * 0.4);
+            const n = newUiNode(ANGER_NODE, root);
+            n.setPosition(r * 1.2, this.o.bodyH(id), 0);
+            const g = n.addComponent(Graphics);
+            g.strokeColor = hexToColor('D62828');
+            g.lineWidth = Math.max(3, r * 0.3);
+            [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
+                g.moveTo(sx * r, sy * r * 0.3);
+                g.lineTo(sx * r * 0.3, sy * r * 0.3);
+                g.lineTo(sx * r * 0.3, sy * r);
+            });
+            g.stroke();
+        });
+    }
+
+    /** 好感加減浮字 */
+    private floatAffinity(n: number): void {
+        const life = this.perfLife;
+        if (!life) return;
+        const key = n > 0 ? 'up' : n < 0 ? 'down' : 'same';
+        const text = this.lineLordText(`life.lord.affinity.${key}`).replace('{n}', String(Math.abs(n)));
+        const font = this.bigFont();
+        const root = this.rootOf(life.actor);
+        if (root) {
+            const other = life.target ? this.rootOf(life.target) : null;
+            const pos = layoutAffinityFloat(
+                { x: root.position?.x ?? 0, y: root.position?.y ?? 0, bodyH: this.o.bodyH(life.actor) },
+                other && life.target ? { x: other.position?.x ?? 0, y: other.position?.y ?? 0, bodyH: this.o.bodyH(life.target) } : null,
+                font * 1.4,
+            );
+            const node = newUiNode(FLOAT_NODE, root);
+            node.setPosition(pos.x, pos.y, 0);
+            const lb = makeLabel(node, 'Text', font, hexToColor(n > 0 ? '1E7B34' : n < 0 ? 'C0392B' : '6B5B45'));
+            lb.string = text;
+            lb.enableOutline = true;
+            lb.outlineColor = BUBBLE_FILL;
+            lb.outlineWidth = Math.max(2, Math.round(font * 0.12));
+            fitLabel(lb, font * 8, font * 1.4);
+            lb.node.setPosition(-font * 4, -font * 0.7, 0);
+            this.floats.push({ node, maxY: pos.maxY });
+        }
+    }
+
+    /** 收掉走到一起的演出（怒氣、浮字），兩人回原位 */
+    private clearStage(life: { actor: string; target: string | null }): void {
+        [life.actor, life.target ?? ''].forEach((id) => {
+            this.removeChild(id, ANGER_NODE);
+            this.removeChild(id, FLOAT_NODE);
+        });
+        this.floats = [];
+        this.stageNodes.forEach((n) => { if (n.isValid) n.destroy(); });
+        this.stageNodes = [];
+        if (this.staged) this.o.stage?.end();
+        this.staged = false;
+    }
+
+    /** 正在演小劇場（教學條要先收起來） */
+    public isDrama(): boolean {
+        const plan = this.lordPending ? this.lordPending.plan : this.perf?.plan;
+        return !!plan && theaterOf(plan.input) !== null;
+    }
+
+    private moversArrived(perf: StoryPerformance): boolean {
+        const life = this.perfLife;
+        if (!life) return true;
+        const want: string[] = [];
+        if (perf.plan.moveTo !== null) want.push(life.actor);
+        if (perf.plan.targetMoveTo !== null && life.target) want.push(life.target);
+        const list = this.o.actors();
+        for (let i = 0; i < want.length; i++) {
+            const a = list.find((x) => x.lifeId === want[i]);
+            if (!a || !a.arrived) return false;
+        }
+        return true;
+    }
+
+    private runCues(perf: StoryPerformance, cues: StoryCue[]): void {
+        const life = this.perfLife;
+        if (!life) return;
+        for (let i = 0; i < cues.length; i++) {
+            const cue = cues[i];
+            if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan, perf.plan.input.kind === 'borrow' ? 'sorry' : undefined); }
+            else if (cue === 'walk') { if (!this.startWalk(perf, life)) { this.cancelStory(); return; } }
+            else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); this.react(life.actor, perf.plan); }
+            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target); this.react(life.target, perf.plan); } }
+            else if (cue === 'commit') this.commit(perf);
+            else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; this.perfChoice = null; }
+        }
+    }
+
+    private react(lifeId: string, plan: StoryPlan): void {
+        if (!this.staged) return;
+        this.o.stage?.react(lifeId, (plan.input.kind === 'quarrel' || plan.input.kind === 'borrow') && plan.input.outcome === 'fail' ? 'shake' : 'hop');
+    }
+
+    private startWalk(perf: StoryPerformance, life: { actor: string; target: string | null }): boolean {
+        const open = this.o.openScenes();
+        const plan = perf.plan;
+        const dest = plan.moveTo ?? plan.targetMoveTo;
+        if (dest !== null && open.indexOf(dest) < 0) return false; // 目的店這時打烊了：不去
+        if (plan.moveTo !== null && !this.o.walkTo(life.actor, plan.moveTo)) return false;
+        if (plan.targetMoveTo !== null && life.target && !this.o.walkTo(life.target, plan.targetMoveTo)) return false;
+        return true;
+    }
+
+    private commit(perf: StoryPerformance): void {
+        const plan = perf.plan;
+        const t = plan.input.targetId;
+        const before = t === null ? 0 : this.o.affinityOf(plan.input.actorId, t);
+        const res = commitStory(plan, {
+            emit: (input) => this.log.emit({ ...input, extra: { ...(input.extra ?? {}), rule: plan.ruleId, ...(plan.recordRule ? { ruleId: plan.recordRule } : {}) } }),
+            applyFriendship: (id, a, b) => this.o.applyFriendship(id, a, b),
+            addMood: (real, d) => { const life = this.realToLife[real]; if (life) this.o.addMood(life, d); },
+        });
+        this.perfReported = true;
+        if (this.staged && t !== null) this.floatAffinity(Math.round(this.o.affinityOf(plan.input.actorId, t) - before));
+        this.director.done(perf.weight, res.event ?? { actorId: plan.input.actorId, targetId: plan.input.targetId }, this.clock.atSec);
+        // 結算後只記一次；好感、心情已在 commitStory 套完，record 本身不再動它們
+        if (res.event) this.record(res.event);
+        // 主公插手：記 lord_step_in 進事件簿（前因＝這次吵架）；不進存檔，免得蓋掉吵架的接續
+        const choice = this.perfChoice;
+        this.perfChoice = null;
+        if (choice !== null) {
+            this.log.emit({
+                ...plan.input, kind: 'lord_step_in', outcome: lordEventOutcome(choice), causeId: res.event ? res.event.id : null,
+                effects: {}, extra: { choice },
+            });
+        }
+    }
+
+    // ───────────────────────────── 存檔接續 ─────────────────────────────
+
+    /** 生活層 id → 正式 id 對照（與畫面 actors() 同步；寫入與讀取都用這一份） */
+    private idMap(): Record<string, string> {
+        const m: Record<string, string> = {};
+        const list = this.o.actors();
+        for (let i = 0; i < list.length; i++) {
+            if (!Object.prototype.hasOwnProperty.call(m, list[i].lifeId)) m[list[i].lifeId] = list[i].realId;
+        }
+        return m;
+    }
+
+    /** 每個時段開始時讀一次存檔快照；同一時段內不重讀 */
+    private ensureSaved(): void {
+        const slot = this.o.slotSeq();
+        if (this.savedSlot === slot) return;
+        this.saved = this.o.readStory ? this.o.readStory() : emptyLifeStory();
+        this.savedSlot = slot;
+    }
+
+    /** 本次遊玩事件簿裡某些人的個人事件（讀信畫面用；id 換成正式 id） */
+    public soloEvents(): LifeHappening[] {
+        const map = this.idMap();
+        const ids = Object.keys(map).map((k) => map[k]);
+        const out: LifeHappening[] = [];
+        ids.forEach((realId) => {
+            this.o.actors().filter((a) => a.realId === realId).forEach((a) => {
+                const found = this.log.recentOf(a.lifeId, 20).concat(a.lifeId === realId ? [] : this.log.recentOf(realId, 20));
+                found.forEach((e) => { if (e.targetId === null && !out.some((o) => o.id === e.id)) out.push({ ...e, actorId: realId }); });
+            });
+        });
+        return out.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+    }
+
+    /** 已在別處結算好的事（例：打工工錢已入帳）：只記進事件簿與存檔，不再動好感、心情，也不再發錢 */
+    public emitSettled(input: LifeHappeningInput): LifeHappening {
+        const ev = this.log.emit(input);
+        this.record(ev);
+        return ev;
+    }
+
+    /** 記一件已結算的事（接 session.recordLifeStory；沒接就不做）。id 先換成正式 id；之後快照標為過期 */
+    public record(h: LifeHappening): void {
+        if (this.disposed || !this.o.recordStory) return;
+        const map = this.idMap();
+        this.o.recordStory({
+            ...h,
+            actorId: storyRealId(map, h.actorId),
+            targetId: h.targetId === null ? null : storyRealId(map, h.targetId),
+        });
+        this.savedSlot = -1;
+    }
+
+    /** 兩人在存檔裡最近的事（新的在前，最多 3 件）；輸入可以是生活層或正式 id */
+    public savedPair(a: string, b: string): LifeStoryPairEvent[] {
+        this.ensureSaved();
+        const map = this.idMap();
+        return lastPairEvents(this.saved, storyRealId(map, a), storyRealId(map, b));
+    }
+
+    /** 規則引擎用：目前在場的人兩兩之間，存檔裡各對最近一件事 */
+    private carriedFor(realIds: readonly string[]): ReturnType<typeof carriedMemoriesOf> {
+        this.ensureSaved();
+        return carriedMemoriesOf((a, b) => lastPairEvents(this.saved, a, b), realIds);
+    }
+
+    /** 取消：不 emit、不扣好感；圖示與泡泡清掉；通知排程器沒演成 */
+    public cancelStory(): void {
+        if (this.lordPending) this.cancelLord();
+        const perf = this.perf;
+        if (!perf) return;
+        perf.cancel();
+        this.clearVisuals();
+        this.perf = null;
+        this.perfLife = null;
+        this.perfChoice = null;
+        if (!this.perfReported) {
+            this.perfReported = true;
+            this.director.done(perf.weight, null, this.clock.atSec);
+        }
+    }
+
+    // ───────────────────────────── 畫面：圖示與泡泡 ─────────────────────────────
+
+    private rootOf(lifeId: string): Node | null {
+        const a = this.o.actors().find((x) => x.lifeId === lifeId);
+        return a && a.root && a.root.isValid ? a.root : null;
+    }
+
+    private showIcon(lifeId: string, plan: StoryPlan, override?: 'sorry'): void {
+        const root = this.rootOf(lifeId);
+        const info = whyOf(plan.input.reason);
+        if (!root || !info) return;
+        const h = this.o.headH();
+        const r = Math.max(10, h * 0.35);
+        const n = newUiNode(ICON_NODE, root);
+        n.setPosition(0, this.o.bodyH(lifeId) + r * 1.2, 0);
+        n.addComponent(Graphics);
+        paintCityEmote(n.getComponent(Graphics)!, emoteOfWhyIcon(override ?? info.icon), r);
+    }
+
+    private clearIcon(): void {
+        const life = this.perfLife;
+        if (!life) return;
+        this.removeChild(life.actor, ICON_NODE);
+        if (life.target) this.removeChild(life.target, ICON_NODE);
+    }
+
+    private removeChild(lifeId: string, name: string): void {
+        const root = this.rootOf(lifeId);
+        const n = root ? root.getChildByName(name) : null;
+        if (n && n.isValid) n.destroy();
+    }
+
+    private lineText(key: string): string {
+        return this.o.tr(key, LIFE_STORY_LINES_ZH[key] ?? LIFE_LORD_LINES_ZH[key] ?? '');
+    }
+
+    private say(lifeId: string, key: string): void {
+        const text = this.lineText(key);
+        if (text) this.showBubble(lifeId, text);
+    }
+
+    private showBubble(lifeId: string, text: string): void {
+        const root = this.rootOf(lifeId);
+        if (!root || !text) return;
+        this.removeChild(lifeId, BUBBLE_NODE);
+        const font = this.bigFont();
+        const lay = layoutBubble(text, font, PAD_X, MIN_W, font * 9 + PAD_X * 2);
+        const w = lay.w;
+        const boxH = lay.h;
+        const boxY = this.o.bodyH(lifeId) + 4;
+        // 兩人靠很近：後回話的在下面，先說的往上讓
+        const life = this.perfLife;
+        const other = life ? (life.actor === lifeId ? life.target : life.actor) : null;
+        const prev = other ? this.rootOf(other)?.getChildByName(BUBBLE_NODE) : null;
+        if (prev && prev.isValid && prev.parent) {
+            prev.setPosition(prev.position?.x ?? 0, liftedBubbleY(prev.parent.position?.y ?? 0, prev.position?.y ?? 0, root.position?.y ?? 0, boxY, boxH, 6), 0);
+        }
+        const box = newUiNode(BUBBLE_NODE, root);
+        box.setPosition(-w / 2, boxY, 0);
+        box.getComponent(UITransform)?.setContentSize(w, boxH);
+        const g = box.addComponent(Graphics);
+        g.fillColor = BUBBLE_FILL;
+        g.strokeColor = BUBBLE_EDGE;
+        g.lineWidth = 2;
+        g.roundRect(0, 0, w, boxH, 10);
+        g.fill();
+        g.stroke();
+        const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
+        lb.lineHeight = lay.lineH;
+        lb.string = lay.lines.join('\n');
+        fitLabel(lb, w, boxH, PAD_X);
+        lb.enableWrapText = true;
+    }
+
+    private clearVisuals(): void {
+        const life = this.perfLife;
+        if (!life) return;
+        const ids = [life.actor, life.target];
+        for (let i = 0; i < ids.length; i++) {
+            const id = ids[i];
+            if (!id) continue;
+            this.removeChild(id, ICON_NODE);
+            this.removeChild(id, BUBBLE_NODE);
+        }
+        this.clearStage(life);
+    }
+
+    // ───────────────────────────── 對外查詢 ─────────────────────────────
+
+    /** 這個人現在正在演（算忙） */
+    public isBusy(lifeId: string): boolean {
+        const life = this.perfLife;
+        return !!this.perf && !!life && (life.actor === lifeId || life.target === lifeId);
+    }
+
+    /** 點小人時的「為什麼」一句；沒有 reason 回 null */
+    public whyLineFor(lifeId: string, realId: string): string | null {
+        let reason: string | null = null;
+        let seed = this.whyCount;
+        if (this.perf && this.perf.live && this.perf.involves(realId)) reason = this.perf.plan.input.reason;
+        else {
+            const last = this.log.recentOf(realId, 1)[0];
+            if (last) { reason = last.reason; seed = Number(last.id.replace(/\D/g, '')) || seed; }
+        }
+        const info = reason ? whyOf(reason) : null;
+        if (!info) return null;
+        this.whyCount++;
+        const key = `${info.key}.${whyVariant(seed)}`;
+        const text = this.o.tr(key, LIFE_WHY_FALLBACK_ZH[key] ?? '');
+        return text || null;
+    }
+
+    /** 日常聊天提起往事：這個人最近和誰有事，有機會用那件事的台詞；沒有回 null */
+    public recallLineFor(realId: string): string | null {
+        const events = this.log.recentOf(realId, 3);
+        const ev = events.find((e) => e.targetId !== null && typeof e.extra.rule === 'string');
+        if (!ev || this.rnd() >= RECALL_CHANCE) return null;
+        const side = ev.actorId === realId ? 'actor' : (LIFE_STORY_LINES_ZH[`life.story.${ev.extra.rule}.target.0`] ? 'target' : 'actor');
+        const key = `life.story.${ev.extra.rule}.${side}.${this.rnd() < 0.5 ? 0 : 1}`;
+        return this.lineText(key) || null;
+    }
+
+    public debugView(): StoryDebugView {
+        return {
+            phase: this.perf ? this.perf.phase : 'idle',
+            recent: this.recent.map((e) => ({
+                id: e.id, kind: e.kind, weight: e.weight, actorId: e.actorId, targetId: e.targetId, outcome: e.outcome,
+                sceneId: e.sceneId, reason: e.reason, causeId: e.causeId, atSec: e.atSec,
+            })),
+        };
+    }
+
+    // ───────────────────────────── 收尾 ─────────────────────────────
+
+    public dispose(): void {
+        if (this.disposed) return;
+        try { this.cancelLord(); this.cancelStory(); } catch (e) { console.error('[LifeStoryHost.dispose] cancel 失敗', e); }
+        this.disposed = true;
+        this.unsub?.();
+        this.unsub = null;
+        this.log.clear();
+        this.recent = [];
+    }
+}
+
+/** 主公三選一的暫代圖示（程式畫）：勸架＝停止牌、看戲＝眼睛、搧風點火＝火苗 */
+function paintLordIcon(g: Graphics, choice: LordChoice, cx: number, cy: number, r: number): void {
+    g.lineWidth = 2;
+    if (choice === 'stop') {
+        g.fillColor = hexToColor('C0392B');
+        g.circle(cx, cy, r);
+        g.fill();
+        g.fillColor = hexToColor('FFFFFF');
+        g.rect(cx - r * 0.6, cy - r * 0.14, r * 1.2, r * 0.28);
+        g.fill();
+    } else if (choice === 'watch') {
+        g.strokeColor = BUBBLE_TEXT;
+        g.ellipse(cx, cy, r * 1.3, r * 0.75);
+        g.stroke();
+        g.fillColor = BUBBLE_TEXT;
+        g.circle(cx, cy, r * 0.35);
+        g.fill();
+    } else {
+        g.fillColor = hexToColor('E67E22');
+        g.moveTo(cx, cy + r * 1.1);
+        g.lineTo(cx - r * 0.8, cy - r * 0.2);
+        g.lineTo(cx - r * 0.2, cy + r * 0.1);
+        g.lineTo(cx, cy - r * 0.9);
+        g.lineTo(cx + r * 0.3, cy + r * 0.1);
+        g.lineTo(cx + r * 0.8, cy - r * 0.2);
+        g.close();
+        g.fill();
+    }
+}

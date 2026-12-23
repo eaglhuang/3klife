@@ -92,6 +92,8 @@ const SHAKE_STEP = 0.35;
 const SHAKE_TURNS = 5;
 const SHAKE_WINDOW = 2;
 const LINE_SEC = 2.2;
+/** 閒話（看路那組撞人台詞）同一句隔這麼久才能再說；同時間最多一組撞人台詞冒泡 */
+const BUMP_LINE_REPEAT_SEC = 60;
 /** 錯身讓位（都以頭寬計）：左右比 LANE_FULL 近就要上下錯開 LANE_GAP（一顆頭加名牌）；比 LANE_START 近就開始讓 */
 const LANE_FULL = 1.08;
 const LANE_START = 2;
@@ -143,6 +145,12 @@ export class LifeCityQHeadModel {
     private readonly stops: string[] = [];
     private pointer = { x: 0, y: 0 };
     private sincePoke = Infinity;
+    /** 模擬時鐘（秒）；撞人台詞的不重複、同時只一組都靠它 */
+    private clock = 0;
+    /** 目前這組撞人台詞還在冒泡的剩餘秒數 */
+    private bumpBusy = 0;
+    /** 每句撞人台詞上次說的時間（模擬時鐘） */
+    private readonly bumpLineAt = new Map<string, number>();
 
     constructor(
         private readonly file: CityQHeadFile,
@@ -213,6 +221,8 @@ export class LifeCityQHeadModel {
 
     public update(dtRaw: number): void {
         const dt = Math.min(dtRaw, 0.1); // 切回分頁時不要一次跳太遠
+        this.clock += dt;
+        this.bumpBusy = Math.max(0, this.bumpBusy - dt);
         for (const a of this.agents) this.step(a, dt);
         this.checkBumps();
         this.sincePoke += dt;
@@ -504,7 +514,8 @@ export class LifeCityQHeadModel {
                 if (Math.hypot(a.x - b.x, a.y - b.y) > BUMP_DIST * this.head) continue;
                 const pair = this.pairOf(a, b);
                 if (pair) { this.talk(pair.first, pair.second, pair.scene, PAIR_TALK_SEC, pair.scene.rival, REPLY_SEC); break; }
-                const scene = this.pick(this.file.bump);
+                // 撞還是要撞（讓位、分開）；只有台詞受限：同時只一組、同一句 60 秒內不重複
+                const scene = this.bumpBusy > 0 ? null : this.pickFreshBump();
                 a.push = a.x <= b.x ? -1 : 1;
                 b.push = a.push === 1 ? -1 : 1;
                 a.partner = b.id;
@@ -514,11 +525,30 @@ export class LifeCityQHeadModel {
                     v.dir = v.push === 1 ? -1 : 1; // 面對面
                     v.cooldown = BUMP_COOLDOWN;
                 }
-                this.show(a, scene.emoteA, scene.a);
-                this.show(b, scene.emoteB, scene.b);
+                if (scene) {
+                    this.show(a, scene.emoteA, scene.a);
+                    this.show(b, scene.emoteB, scene.b);
+                    this.bumpBusy = LINE_SEC;
+                    this.bumpLineAt.set(scene.a.key, this.clock);
+                    this.bumpLineAt.set(scene.b.key, this.clock);
+                }
                 break;
             }
         }
+    }
+
+    /** 挑一組兩句都能說（超過不重複時間）的撞人台詞；沒有就回 null，這次撞了但不說話 */
+    private pickFreshBump(): CityPairScene | null {
+        const fresh = this.file.bump.filter((s) => this.bumpFresh(s));
+        return fresh.length > 0 ? this.pick(fresh) : null;
+    }
+
+    /** 這組撞人台詞的兩句都超過不重複時間，才能說 */
+    private bumpFresh(s: CityPairScene): boolean {
+        return [s.a.key, s.b.key].every((k) => {
+            const at = this.bumpLineAt.get(k);
+            return at === undefined || this.clock - at >= BUMP_LINE_REPEAT_SEC;
+        });
     }
 
     private beginTalk(a: Agent, b: Agent): void {

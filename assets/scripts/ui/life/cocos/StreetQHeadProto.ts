@@ -44,7 +44,8 @@ import { QSymbolView } from '../../../shared/presentation/symbol/QSymbolView';
 import { parseLightingTable } from '../../../shared/presentation/lighting/LightingTable';
 import { SceneLightingController } from '../../../shared/presentation/lighting/SceneLightingController';
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
-import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { DEFAULT_SCHEDULE_PROVIDER } from '../../../core/life/LifeScheduleProvider';
 import { energyChronotypeOf } from '../../../core/life/GeneralPrefsWire';
 import { absoluteLifeSeason, slotOfSeq, dayOfSeq } from '../../../core/life/LifeClock';
 import { pickSlotMishap } from '../../../core/life/LifeMishapSlot';
@@ -464,7 +465,7 @@ export class StreetQHeadProto extends Component {
             prefs: LIFE_GENERAL_PREFS,
         }, street.venues);
         this.lifeData = data;
-        this.snapshot = buildSnapshot({ data, quarter: this.quarter, slotSeq: this.slotSeq, states: defaultStatesFromRoster(data) });
+        this.snapshot = DEFAULT_SCHEDULE_PROVIDER.snapshot({ data, quarter: this.quarter, slotSeq: this.slotSeq, states: defaultStatesFromRoster(data) });
         const perVenue: Record<string, number> = {};
         cfg.cast.forEach((c, i) => {
             const pick = this.choices.get(c.id);
@@ -484,7 +485,7 @@ export class StreetQHeadProto extends Component {
             const handle = this.anim.register(view);
             if (handle === INVALID_HANDLE) { this.headPool.release(view); return; }
             const ordered = venueCommands.venueOf(c.id);
-            const venue = ordered ?? c.forceVenue ?? this.snapshot?.choices[c.id]?.sceneId ?? cfg.plazaVenue;
+            const venue = ordered ?? c.forceVenue ?? DEFAULT_SCHEDULE_PROVIDER.sceneOf(this.snapshot, c.id) ?? cfg.plazaVenue;
             const vp = venuePoint(cfg, venue);
             const k = perVenue[venue] = (perVenue[venue] ?? 0) + 1;
             const slot = crowdSlot(cfg, vp.lane, k - 1);
