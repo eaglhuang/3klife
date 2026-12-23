@@ -108,7 +108,8 @@ import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
 import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../LifeWorkButtonPlan';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
-import { showLifeHeadBubble } from './LifeHeadBubble';
+import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
+import { hasLifeBubble, removeLifeHeadBubble, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -119,6 +120,8 @@ import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/lif
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
+import { createMotionState, planStrolls, streetMotionField, tickChat } from '../LifeStreetMotion';
+import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
 import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
@@ -486,6 +489,11 @@ export class LifeProtoScene extends Component {
     private greeting: Record<string, { dir: -1 | 1 | 0; t: number }> = Object.create(null);
     private readonly greetSec = 3;
     private readonly greetHopSec = 0.6;
+    /** 玩家大街：誰在走、站哪、兩人聊天（純邏輯在 LifeStreetMotion） */
+    private readonly motion = createMotionState();
+    /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
+    private chatHop: Record<string, number> = Object.create(null);
+    private chatLine = 0;
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
     private storyZoom: { x: number; y: number; t: number } | null = null;
     private escortActor: Actor | null = null;
@@ -1233,7 +1241,7 @@ export class LifeProtoScene extends Component {
                 } else if (moved) {
                     setWalkTarget(a.walker, p.x, p.y);
                     a.arrived = false;
-                } else if (spots[a.id]) {
+                } else if (spots[a.id] && !this.streetBandOn) {
                     setWalkTarget(a.walker, p.x, p.y); // 有人來去後重新散開，免得疊在一起
                 }
                 const act = activityOf(this.cfg, sid, slot);
@@ -2468,7 +2476,8 @@ export class LifeProtoScene extends Component {
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
         }
-        return spreadStreetPeople(people.filter((p) => p.shown), this.layout, this.h);
+        // 只排站在大街上的人：店裡的人不佔格，不然街上的人會擠在一邊
+        return spreadStreetPeople(people.filter((p) => p.shown && (!this.streetBandOn || p.sceneId === STREET_SCENE_ID)), this.layout, this.h);
     }
 
     /** 帶路家臣優先挑站得出來（有全身圖）的；一位都沒有就照原名單 */
@@ -4404,6 +4413,7 @@ export class LifeProtoScene extends Component {
         const cfg = this.cfg;
         const slot = slotOfSeq(this.slotSeq);
         let arrivedAny = false;
+        const motion = this.stepStreetMotion(dt);
         for (const a of this.actors) {
             if (a === this.grabbedActor) continue; // 被抓著時位置由手指決定
             const greet = this.greeting[a.id];
@@ -4430,11 +4440,12 @@ export class LifeProtoScene extends Component {
             const cell = L.cells[a.cellIndex];
             const stationary = isStationary(activityOf(cfg, a.sceneId, slot)) && a.arrived;
             const before = a.walker.phase;
+            const directed = motion.directed[a.id] === true; // 目標由 LifeStreetMotion 派，不自己閒晃
             stepWalker(a.walker, dt, {
-                speed: a.arrived ? cfg.walk.speedPxPerSec : cfg.walk.transitSpeedPxPerSec,
+                speed: motion.speeds[a.id] ?? (a.arrived ? cfg.walk.speedPxPerSec : cfg.walk.transitSpeedPxPerSec),
                 idleMinSec: cfg.walk.idleMinSec,
                 idleMaxSec: cfg.walk.idleMaxSec,
-                stationary,
+                stationary: stationary || directed,
                 yard: a.yard ?? cell.yard,
                 headH: a.yard ? Math.min(L.headH, a.yard.h * 0.3) : L.headH,
                 wanderPx: cell.cell.w * cfg.walk.wanderRel,
@@ -4454,7 +4465,12 @@ export class LifeProtoScene extends Component {
                 a.dir = a.walker.dir;
                 this.anim.setFacing(a.handle, a.dir);
             }
-            a.view.root.setPosition(a.walker.x, a.walker.y, 0);
+            let hop = 0;
+            if (this.chatHop[a.id] > 0) {
+                this.chatHop[a.id] -= dt;
+                hop = Math.abs(Math.sin(this.chatHop[a.id] * 10)) * this.bodyH(a) * 0.12;
+            }
+            a.view.root.setPosition(a.walker.x, a.walker.y + hop, 0);
             a.view.setFullBodyHeight(this.bodyH(a)); // 走遠變小、走近變大
             this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
         }
@@ -4464,6 +4480,57 @@ export class LifeProtoScene extends Component {
             const mx = (p.a.walker.x + p.b.walker.x) / 2;
             const my = Math.max(p.a.walker.y + this.bodyH(p.a), p.b.walker.y + this.bodyH(p.b)) + L.headH * 1.4;
             this.symbols.system.move(p.id, mx, my, L.headH);
+        }
+    }
+
+    /** 玩家的大街：派人走動、安排雙人聊天；回傳哪些人由它指揮、走近時的走速 */
+    private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
+        const directed: Record<string, boolean> = Object.create(null);
+        if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) return { directed, speeds: Object.create(null) };
+        const chat = this.motion.chat;
+        const people: MotionPerson[] = [];
+        for (const a of this.actors) {
+            if (!a.view.root.active || a.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(a.id)) continue;
+            const chatting = !!chat && (a.id === chat.aId || a.id === chat.bId);
+            const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
+                || !!this.greeting[a.id] || !!this.storyHold[a.id] || (!chatting && hasLifeBubble(a.view.root));
+            if (a.arrived) directed[a.id] = true;
+            people.push({ id: a.id, walker: a.walker, held });
+        }
+        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const rnd = Math.random;
+        const step = tickChat(this.motion, field, people, dt, {
+            blocked: !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0,
+            walkSpeed: this.cfg.walk.speedPxPerSec,
+            rnd,
+        });
+        for (const e of step.events) this.playChat(e);
+        planStrolls(this.motion, field, people, dt, rnd);
+        return { directed, speeds: step.speeds };
+    }
+
+    /** 聊天演出：輪流說一句已翻譯的街頭閒聊、說話的人跳一下；道別時兩人一起跳一下 */
+    private playChat(e: ChatEvent): void {
+        const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
+        if (e.kind === 'meet') {
+            this.chatLine = Math.floor(Math.random() * ACTOR_CHAT_LINE_COUNT);
+        } else if (e.kind === 'line') {
+            const a = find(e.speakerId);
+            if (!a) return;
+            const key = `life.street.chat.${(this.chatLine + e.turn) % ACTOR_CHAT_LINE_COUNT}`;
+            const text = this.t(key);
+            const other = find(e.listenerId);
+            if (other) removeLifeHeadBubble(other.id);
+            this.chatHop[a.id] = 0.6;
+            if (text && text !== key) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
+        } else if (e.kind === 'bye') {
+            removeLifeHeadBubble(e.aId);
+            removeLifeHeadBubble(e.bId);
+            this.chatHop[e.aId] = 0.9;
+            this.chatHop[e.bId] = 0.9;
+        } else if (e.aborted) {
+            removeLifeHeadBubble(e.aId);
+            removeLifeHeadBubble(e.bId);
         }
     }
 

@@ -645,6 +645,11 @@ export class LifeStoryHost {
         this.staged = false;
     }
 
+    /** 有事件正在演或在等主公選（大街閒聊要讓路） */
+    public isPerforming(): boolean {
+        return !!this.perf || !!this.lordPending;
+    }
+
     /** 正在演小劇場（教學條要先收起來） */
     public isDrama(): boolean {
         const plan = this.lordPending ? this.lordPending.plan : this.perf?.plan;

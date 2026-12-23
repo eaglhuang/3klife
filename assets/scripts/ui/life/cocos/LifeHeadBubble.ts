@@ -23,7 +23,12 @@ const MIN_W = 80;
 /** 每位武將目前掛著的泡泡（key＝武將 id），新的來了就先移除舊的 */
 const shown = new Map<string, Node>();
 
-function removeBubble(key: string): void {
+/** 這個武將節點上現在有沒有泡泡（劇情台詞或街上閒聊）：說話時站住 */
+export function hasLifeBubble(anchor: Node): boolean {
+    return !!anchor.getChildByName?.(BUBBLE_NODE_NAME)?.isValid || !!anchor.getChildByName?.('LifeStoryBubble')?.isValid;
+}
+
+export function removeLifeHeadBubble(key: string): void {
     const old = shown.get(key);
     if (!old) return;
     shown.delete(key);
@@ -39,7 +44,7 @@ function removeBubble(key: string): void {
  */
 export function showLifeHeadBubble(anchor: Node | null, key: string, text: string, topY: number): void {
     if (!anchor || !anchor.isValid || !text) return;
-    removeBubble(key);
+    removeLifeHeadBubble(key);
 
     const lay = layoutBubble(text, FONT_SIZE, PAD_X, MIN_W, MAX_W);
     const w = lay.w;
