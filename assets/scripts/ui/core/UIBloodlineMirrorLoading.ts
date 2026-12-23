@@ -36,11 +36,17 @@ export function applyMirrorLoadingEntry(
     return true;
 }
 
+/**
+ * A rotation makes the screen host destroy its nodes and build a new binder, so the carousel
+ * takes a getter; null means a rebuild is in progress and nothing may be touched.
+ */
+export type MirrorBinderSource = UITemplateBinder | (() => UITemplateBinder | null);
+
 export class MirrorLoadingCarousel {
     private _index = -1;
 
     private constructor(
-        private readonly _binder: UITemplateBinder,
+        private readonly _binder: MirrorBinderSource,
         private readonly _content: BloodlineMirrorStatesContent,
         private readonly _schema: ContentContractSchema | null,
         private readonly _entries: readonly MirrorLoadingEntry[],
@@ -48,7 +54,7 @@ export class MirrorLoadingCarousel {
     ) {}
 
     static async create(
-        binder: UITemplateBinder,
+        binder: MirrorBinderSource,
         content: BloodlineMirrorStatesContent,
         entries: readonly MirrorLoadingEntry[],
         contentBinder: UIContentBinder = new UIContentBinder(),
@@ -62,7 +68,16 @@ export class MirrorLoadingCarousel {
         if (this._entries.length === 0) return null;
         this._index = (this._index + 1) % this._entries.length;
         const entry = this._entries[this._index];
-        return applyMirrorLoadingEntry(this._binder, this._content, this._schema, entry, this._contentBinder) ? entry : null;
+        if (!this._content.states?.[entry.stateId]) return null;
+        this.refresh();
+        return entry;
+    }
+
+    /** Re-apply the current entry, e.g. after the screen was rebuilt; skipped while there is no binder */
+    refresh(): void {
+        const entry = this._entries[this._index];
+        const binder = typeof this._binder === 'function' ? this._binder() : this._binder;
+        if (entry && binder) applyMirrorLoadingEntry(binder, this._content, this._schema, entry, this._contentBinder);
     }
 }
 

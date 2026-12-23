@@ -1811,26 +1811,30 @@ export class LoadingScene extends Component {
             ]);
             const withArt = (general: { id: string }): boolean => hasMirrorArt(general.id);
             const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll().filter(withArt), (all ?? []).filter(withArt));
-            const binder = host.binder;
-            const carousel = await MirrorLoadingCarousel.create(binder, content, entries);
+            const carousel = await MirrorLoadingCarousel.create(() => host.binder, content, entries);
             const first = carousel.next();
             if (!this.isValid || !first) { hostNode.destroy(); return; }
             this._mirrorLoadingHost = host;
             this._mirrorLoadingShown = first;
             this._refreshSceneLoadingProgress();
             hostNode.active = true;
-            applyMirrorTransitionLayout(binder);
+            // rotation rebuilds the screen (new nodes, default state): re-apply everything on the new binder
+            host.onOrientationRebuilt = () => {
+                carousel.refresh();
+                this._refreshSceneLoadingProgress();
+                this._onMirrorLoadingResize();
+            };
             view.on('canvas-resize', this._onMirrorLoadingResize, this);
             // the page shows its own progress text; keep the shared web overlay as a corner bar
             SceneLoadProgress.minimize();
-            // art loads non-blocking; progress keeps updating
-            void applyMirrorLoadingBackground(binder);
-            void applyMirrorLoadingPortrait(binder, first.id, first.owned);
+            // layout and art (non-blocking) on the current binder
+            this._onMirrorLoadingResize();
             host.schedule(() => {
                 const entry = carousel.next();
                 if (entry) {
                     this._mirrorLoadingShown = entry;
-                    void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
+                    const binder = host.binder;
+                    if (binder) void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
                 }
                 this._refreshSceneLoadingProgress();
             }, MIRROR_LOADING_ROTATION.intervalSec);
@@ -1852,6 +1856,7 @@ export class LoadingScene extends Component {
 
     private _detachMirrorLoadingResize(): void {
         view.off('canvas-resize', this._onMirrorLoadingResize, this);
+        if (this._mirrorLoadingHost) this._mirrorLoadingHost.onOrientationRebuilt = null;
     }
 
     private _refreshSceneLoadingProgress(): void {
