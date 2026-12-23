@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
+const { checkWebBuildDir } = require('./web-build-guard.js');
 
 function argValue(argv, name, fallback) {
     const i = argv.indexOf(name);
@@ -107,6 +108,8 @@ function main() {
     const argv = process.argv.slice(2);
     const dir = path.resolve(argValue(argv, '--dir', 'build/web-desktop'));
     const id = argValue(argv, '--id', '') || defaultId();
+    const guard = checkWebBuildDir(dir);
+    if (!guard.ok) throw new Error(`打包後防呆未通過，不蓋章：\n- ${guard.problems.join('\n- ')}`);
     const result = stampWebBuild(dir, id);
     console.log(`[stamp-web-build] 完成：id=${result.id}，bundle=${result.bundles.join(',')}，改名 ${result.renamed.length} 個檔案`);
 }
