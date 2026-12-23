@@ -120,6 +120,8 @@ import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/lif
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { CityEmote } from '../LifeCityQHeadModel';
+import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
+import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { CHAT_BYE_SEC, createMotionState, planStrolls, streetMotionField, tickChat } from '../LifeStreetMotion';
@@ -496,6 +498,9 @@ export class LifeProtoScene extends Component {
     private readonly motion = createMotionState();
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
+    private readonly habits = createHabitState();
+    /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
+    private insideId: string | null = null;
     private avoidAge = 0;
     private avoidCache: Record<string, boolean> = Object.create(null);
     /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
@@ -1321,8 +1326,8 @@ export class LifeProtoScene extends Component {
                 realId: this.realIdOfActor(a.id),
                 sceneId: a.sceneId,
                 root: a.view.root,
-                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id),
-                onStage: a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && !this.streetOverflow.has(a.id),
+                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id) || a.id === this.insideId,
+                onStage: a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && !this.streetOverflow.has(a.id) && a.id !== this.insideId,
                 arrived: a.arrived,
                 rawPersonality: this.rosterPersonalityOf(a.id),
                 mood: this.states.find((s) => s.generalId === a.id)?.mood ?? 0,
@@ -2606,7 +2611,7 @@ export class LifeProtoScene extends Component {
 
     private actorAt(x: number, y: number): Actor | null {
         if (!this.actorLayer.active) return null; // 在店裡：街上的人收起來了
-        const standing = this.actors.filter((a) => a.view.root.active)
+        const standing = this.actors.filter((a) => a.view.root.active && a.id !== this.insideId)
             .map((a) => ({ actor: a, x: a.walker.x, y: a.walker.y, h: this.bodyH(a) }));
         return pickFigureAt(x, y, standing, this.h * 0.03)?.actor ?? null;
     }
@@ -4532,7 +4537,10 @@ export class LifeProtoScene extends Component {
 
     private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
         const directed: Record<string, boolean> = Object.create(null);
-        if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) return { directed, speeds: Object.create(null) };
+        if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) {
+            this.playHabit(cancelHabit(this.habits));
+            return { directed, speeds: Object.create(null) };
+        }
         const chat = this.motion.chat;
         const people: MotionPerson[] = [];
         for (const a of this.actors) {
@@ -4551,8 +4559,14 @@ export class LifeProtoScene extends Component {
         }
         field.avoid = this.avoidPair(dt);
         const rnd = Math.random;
+        const blocked = !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0;
+        // 生活感：同一時間一位（聊天中的兩人不挑）；做事中的人其他走動邏輯當障礙物
+        const talking = this.motion.chat;
+        this.playHabit(tickHabit(this.habits, field, people.map((p) => (talking && (p.id === talking.aId || p.id === talking.bId) ? { ...p, held: true } : p)), dt, { blocked, rnd }));
+        const habitId = this.habits.active?.id;
+        for (let i = 0; i < people.length; i++) if (people[i].id === habitId) people[i] = { ...people[i], held: true };
         const step = tickChat(this.motion, field, people, dt, {
-            blocked: !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0,
+            blocked,
             walkSpeed: this.cfg.walk.speedPxPerSec,
             rnd,
         });
@@ -4561,6 +4575,28 @@ export class LifeProtoScene extends Component {
         // 讓場子的路人快步走
         if (z) for (const p of people) if (!p.held && p.walker.phase === 'walk') step.speeds[p.id] = this.cfg.walk.speedPxPerSec * 2;
         return { directed, speeds: step.speeds };
+    }
+
+    private playHabit(events: HabitEvent[]): void {
+        for (const e of events) {
+            const a = this.actors.find((x) => x.id === e.id);
+            if (!a) continue;
+            if (e.kind === 'enter') this.setInside(a, true);
+            else if (e.kind === 'exit') { this.setInside(a, false); this.startGesture(a, null, 'coin', HABIT_BOUGHT_SEC); }
+            else if (e.kind === 'browse') this.startGesture(a, 'nod', 'question', HABIT_BROWSE_SEC, true);
+            else if (e.kind === 'rest') this.startGesture(a, 'sit', 'sleep', HABIT_REST_SEC, true);
+            else {
+                if (this.insideId === a.id) this.setInside(a, false);
+                if (this.gestures[a.id]?.habit) this.endGesture(a.id);
+            }
+        }
+    }
+
+    private setInside(a: Actor, inside: boolean): void {
+        this.insideId = inside ? a.id : null;
+        if (!a.view.root.isValid) return;
+        const op = a.view.root.getComponent(UIOpacity) ?? a.view.root.addComponent(UIOpacity);
+        op.opacity = inside ? 0 : 255;
     }
 
     private startGesture(a: Actor, clip: string | null, emote: CityEmote, sec: number, habit = false): void {
