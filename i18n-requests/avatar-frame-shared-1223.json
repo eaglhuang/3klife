@@ -1,0 +1,12 @@
+{
+  "task": "avatar-frame-shared-1223",
+  "requests": [
+    {
+      "key": "ui.picker.unavailable",
+      "zhTW": "現在派不了",
+      "screen": "ui",
+      "maxWidth": 6,
+      "note": "選人名單格子的通用停用原因。只有格子沒有寫明原因時才會用到，平常用各自的具體原因（忙別的事、修業中等）。短句，語氣直白，不加標點。"
+    }
+  ]
+}

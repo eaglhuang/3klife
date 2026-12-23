@@ -44,7 +44,7 @@ export function createFemalePoolSpecSuite(): TestSuite {
         assert.equals(60, pool.initialAffection!);
     });
 
-    suite.test('紅顏池有券先扣券；券不足的抽數用靈玉補（PM 裁定：3 券＋7 抽靈玉 1050）', async () => {
+    suite.test('紅顏池有券先扣券；券不足的抽數用靈玉補（PM 裁定：3 券＋7 抽靈玉 945）', async () => {
         const pool = poolOf('support-pool');
         const run = async (tickets: number, gems: number, drawCount: number) => {
             const calls: Array<{ fn: string; args: unknown[] }> = [];
@@ -66,12 +66,12 @@ export function createFemalePoolSpecSuite(): TestSuite {
         const gemCalls = await run(0, 300, 2);
         assert.equals('performLocalGacha', gemCalls[0].fn);
         assert.equals(300, gemCalls[0].args[2]);
-        const mixed = await run(3, 1050, 10);
+        const mixed = await run(3, 945, 10);
         assert.equals('performMixedPoolGacha', mixed[0].fn);
         assert.equals(10, mixed[0].args[1]);
-        assert.equals(JSON.stringify({ tickets: 3, gems: 1050 }), JSON.stringify(mixed[0].args[2]));
+        assert.equals(JSON.stringify({ tickets: 3, gems: 945 }), JSON.stringify(mixed[0].args[2]));
         let threw = false;
-        try { await run(3, 1049, 10); } catch { threw = true; }
+        try { await run(3, 944, 10); } catch { threw = true; }
         assert.isTrue(threw, '靈玉差 1 時應拒絕');
     });
 

@@ -23,6 +23,9 @@ export interface HallMissionOutcome {
     /** 任務所在的任務牆 */
     board: HallBoardKey;
     success: boolean;
+    /** 任務代號與參與武將 id（只供互動底層記錄，不進存檔、不影響獎勵與結果；選填） */
+    taskId?: string;
+    participantIds?: readonly string[];
 }
 
 const HALL_DIFFICULTY_TO_OFFICER: Readonly<Record<string, OfficerDifficulty>> = {

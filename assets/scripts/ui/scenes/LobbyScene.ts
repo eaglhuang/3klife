@@ -37,7 +37,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -61,7 +61,8 @@ import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapPr
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
-import { INITIAL_WALKER_STATE, planHallWalkers, type WalkerPlanState } from '../../core/systems/HallWalkerPlan';
+import { filterStageable, INITIAL_WALKER_STATE, planHallWalkers, type WalkerPlanState } from '../../core/systems/HallWalkerPlan';
+import { chibiPathOf } from '../life/LifeVenueFigureArt';
 import { HallChatStore, parseChatBook } from '../../core/systems/HallChatLines';
 import {
     createHttpChatBookFetcher,
@@ -318,6 +319,7 @@ import { mergeMentorCards, supportRowsAsMentorCards } from '../../core/systems/S
 import { ADMISSION_TOKEN_ID } from '../../shared/item/ItemConfig';
 import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
+import { gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
 import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
 import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
@@ -5897,12 +5899,13 @@ export class LobbyScene extends Component {
         // 舊大廳已銷毀但計時器還在：回空名單，不再碰已清空的欄位（PROG-2-9103）
         if (!this.isValid) return { generals: [], taskMarkIds: new Set<string>() };
         const session = services().session;
-        const owned = session.hallCandidates().map(c => ({
+        // 沒有骨架也沒有 Q 版全身圖的武將不排進大廳（PROG-2-12770）；不改 hallCandidates，收藏與指派照舊
+        const owned = filterStageable(session.hallCandidates().map(c => ({
             id: c.id,
             favorite: c.favorite,
             assigned: c.assigned,
             walkable: !!wander && spinePathFor(wander, c.id) !== null,
-        }));
+        })), (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null);
         // 自告奮勇：任務資料指名的自薦者，加上武將心智算出心情 EAGER、想找差事做的人（PROG-2-9146）
         // 任務牆只算一次再逐位查（逐位重算整面牆會讓大廳每 5 秒卡一次）
         const volunteerOf = this._hallBoard?.volunteerTaskLookup() ?? null;
@@ -8508,6 +8511,7 @@ export class LobbyScene extends Component {
         if (this._academySessionPage) { this._academySessionPage.render(); return; }
         this._academySessionPage = openAcademySessionPage(this.node, {
             load: () => academySessionInputOf(flow.sessionReadout),
+            lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
             lookup: (key) => { const v = services().i18n.t(key); return v && v !== key ? v : undefined; },
             onAct: (action) => { void flow.sessionAction(action); },
             onLeave: () => { void flow.leave(); },
@@ -9628,7 +9632,7 @@ export class LobbyScene extends Component {
             loadJson: <T>(path: string) => this._loadDataJson<T>(path),
             getWallet: () => this._localGachaService.getWalletSnapshot(),
             getUiParent: () => this.node,
-            getHost: () => this._gachaHost?.node ?? null,
+            refreshPool: () => { const p = this._gachaPoolSwitcher?.pool; if (p) void this._applyGachaApiTexts(p); },
             textOf: (key, ...args) => services().i18n.t(key, ...args),
             poolId: MENTOR_POOL_ID,
             getSearch: () => (globalThis as { location?: { search?: string } }).location?.search,
@@ -9639,11 +9643,6 @@ export class LobbyScene extends Component {
     /** 教官池（support）切池後放「機率」入口；其他池或旗標關就藏起來。資源列稍後才建，延後一拍再量空位避免重疊 */
     private _syncInstructorRateButton(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
         const show = pool.key === 'support' && this._instructorRatePageOn();
-        const ig = this._getInstructorGacha();
-        // 新抽卡路徑：天井進度條放在機率入口之後量空位，避免重疊
-        const igShow = pool.key === 'support' && ig.enabled();
-        if (igShow) void ig.ensure().then(() => this.scheduleOnce(() => { if (this._gachaPoolSwitcher?.pool === pool) ig.syncStrip(true); }, 0.7));
-        else ig.syncStrip(false);
         const apply = (): void => {
             if (this._gachaPoolSwitcher?.pool !== pool) return;
             syncInstructorRateEntry(this._gachaHost?.node ?? null, show, services().i18n.t('instructor.gacha.rates.entry') === 'instructor.gacha.rates.entry' ? '機率' : services().i18n.t('instructor.gacha.rates.entry'), () => { void this._showInstructorRatePage(); }, this);
@@ -10730,13 +10729,13 @@ export class LobbyScene extends Component {
     }
 
     /** 走共通 API 抽卡前的報價：依價格表與餘額挑貨幣；不足時丟錯（開發自動補款開著則補到夠） */
-    private async _quoteGachaReward(poolId: string, drawCount: number): Promise<{ currency: GachaCurrencyId; cost: number }> {
+    private async _quoteGachaReward(poolId: string, drawCount: number): Promise<{ currency: GachaCurrencyId; cost: number; tickets?: number }> {
         await this._loadGachaMainPools();
         const config = this._gachaMainPools.find((entry) => entry.poolId === poolId);
         if (!config) throw new Error('找不到這個卡池的價格設定');
         const wallet = await this._getGachaApi().getWallet();
         const pick = pickPullCurrency(config, drawCount, wallet);
-        if (pick.ok) return { currency: pick.currency, cost: pick.cost };
+        if (pick.ok) return { currency: pick.currency, cost: pick.cost, tickets: pick.tickets };
         const miss = pick as { error: string; shortfall: number };
         if (miss.error === 'INSUFFICIENT_CURRENCY' && this._localGachaService.devTopUp(config.currencies[0], gachaCostFor(config, config.currencies[0], drawCount))) {
             return { currency: config.currencies[0], cost: gachaCostFor(config, config.currencies[0], drawCount) };
@@ -10794,7 +10793,11 @@ export class LobbyScene extends Component {
         // 各池整頁配色（原稿切池改 body[data-pool]，轉換器依分頁產生變體；沒有變體＝原配色）：只重套變色的 slot（PROG-2-9025）
         await host.applySkinVariant(pool.layoutKey, variants?.[pool.layoutKey]?.slots ?? null);
         if (this._gachaPoolSwitcher?.pool !== pool) return;
-        const view = gachaApiView(pool, dto, wallet, nameOf, Date.now());
+        let view = gachaApiView(pool, dto, wallet, nameOf, Date.now());
+        if (pool.key === 'support' && await this._getInstructorGacha().ensure()) {
+            if (this._gachaPoolSwitcher?.pool !== pool) return;
+            view = this._getInstructorGacha().poolView(view, pool, (current, max) => pityProgressLine({ current, max, targetKey: gachaPityTargetKey(dto.pity.label) }), dto.series.replace(/常設$/, ''));
+        }
         // 動態文字：依內容撐開，並關掉字元快取（CHAR 模式下原稿沒出現過的字畫不出來）
         for (const name of [...gachaAutoSizeNodes(pool), GACHA_NODES.balance]) {
             const node = binder.getNode(name);
@@ -10996,6 +10999,12 @@ export class LobbyScene extends Component {
         }, 0);
     }
 
+    /** 圖鑑的「支援卡」鈕：疊開原本的持有清單；圖鑑留在底下，清單關掉就回到圖鑑（沒有卡時 open() 自己提示） */
+    private _openSupportListOverAlbum(): void {
+        if (!this._mentorHoldings) this._showNotOpenYet();
+        void this._mentorHoldings?.open();
+    }
+
     /** 教官卡圖鑑（唯讀，PROG-2-12645）：旗標 INSTRUCTOR_ALBUM_ON／?instructorAlbum=1 才進來；擁有與星等讀物品庫存與舊教官卡存檔，不寫回 */
     private async _openInstructorAlbum(): Promise<void> {
         const [cards, aliases, art, academy, mentor] = await Promise.all([
@@ -11020,6 +11029,7 @@ export class LobbyScene extends Component {
         const page = new AlbumPage(parent, {
             data, source, demo, lookup: (key, ...args) => services().i18n.t(key, ...args),
             bringToFront: (node) => this._bringNodeToFront(node),
+            onSupportList: () => this._openSupportListOverAlbum(),
             onClosed: () => { page.node.destroy(); },
         });
         page.open();

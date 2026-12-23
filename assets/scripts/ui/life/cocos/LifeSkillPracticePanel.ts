@@ -943,7 +943,7 @@ export class LifeSkillPracticePanel extends Component {
         this.resultToNextLb.string = '';
         this.resultBarFill.active = false;
         this.showPerks('', 0);
-        this.resultNote.string = '';
+        this.resultNote.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');
     }
 
     /** 專屬玩法成品：入「我的作品」帳本，回結算頁一行說明（沒有成品回空字串） */

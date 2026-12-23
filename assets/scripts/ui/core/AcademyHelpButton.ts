@@ -13,9 +13,9 @@
 import { academyTextOf, type AcademyFlowTextLookup } from './AcademyFlowView';
 
 /** 目前有說明鈕的畫面；新增畫面時在 ACADEMY_HELP_ENTRIES 補一筆即可 */
-export type AcademyHelpId = 'stage' | 'outing' | 'event';
+export type AcademyHelpId = 'stage' | 'outing' | 'event' | 'session';
 
-export const ACADEMY_HELP_IDS: readonly AcademyHelpId[] = ['stage', 'outing', 'event'];
+export const ACADEMY_HELP_IDS: readonly AcademyHelpId[] = ['stage', 'outing', 'event', 'session'];
 
 export interface AcademyHelpEntry {
     readonly id: AcademyHelpId;
@@ -41,6 +41,12 @@ export const ACADEMY_HELP_ENTRIES: Readonly<Record<AcademyHelpId, AcademyHelpEnt
         id: 'event',
         titleKey: 'ui.academy.help.event.title',
         bodyKey: 'ui.academy.help.event.body',
+    },
+    // 修業頁右上「？」：內文數字由 AcademySessionHelp.ts 帶入（鍵名在 PROG-2-12624.json）
+    session: {
+        id: 'session',
+        titleKey: 'ui.academy.help.session.title',
+        bodyKey: 'ui.academy.help.session.body',
     },
 };
 

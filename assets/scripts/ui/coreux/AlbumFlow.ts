@@ -9,7 +9,7 @@ import {
     type AlbumCard, type AlbumData, type AlbumDim, type AlbumFilter, type InstructorAlbumSource,
 } from '../../core/gacha/InstructorAlbumModel';
 import { INSTRUCTOR_RARITY_ORDER, type InstructorRarity } from '../../core/gacha/InstructorCardCatalog';
-import { albumGeom, albumMaxScrollRow, albumScreen, type AlbumCardView, type AlbumOverlay } from './AlbumLayout';
+import { albumGeom, albumMaxScrollRow, albumScreen, type AlbumCardView, type AlbumGeom, type AlbumOverlay } from './AlbumLayout';
 import { albumText, type AlbumT } from './AlbumText';
 import type { UxScreen } from './BagLayout';
 import type { UxInsets } from './UxDraw';
@@ -23,7 +23,7 @@ export interface AlbumFlowHost {
     demo?: boolean;
 }
 
-export type AlbumNext = 'render' | 'close' | 'none';
+export type AlbumNext = 'render' | 'close' | 'none' | 'support';
 
 export class AlbumFlow {
     private readonly _t: AlbumT;
@@ -41,6 +41,12 @@ export class AlbumFlow {
     public get overlayKind(): 'help' | 'detail' | null { return this._overlay?.kind ?? null; }
 
     private _all(): AlbumCard[] { return buildAlbumCards(this._host.data, this._host.source); }
+
+    /** 目前尺寸的版面（拖曳換算用） */
+    public geom(): AlbumGeom { return albumGeom(this._size.width, this._size.height, this._size.insets); }
+
+    /** 目前篩選下最多能捲到第幾列 */
+    public maxScrollRow(): number { return albumMaxScrollRow(this._view().cards.length, this.geom()); }
 
     private _label(c: AlbumCard): string {
         const found = this._host.lookup?.(c.nameKey);
@@ -79,6 +85,15 @@ export class AlbumFlow {
         }, this._t, insets);
     }
 
+    /** 拖曳捲動：直接到某一列，夾在範圍內；有詳情或說明時不動 */
+    public scrollTo(row: number): AlbumNext {
+        if (this._overlay) return 'none';
+        const next = Math.max(0, Math.min(this.maxScrollRow(), Math.round(row)));
+        if (next === this._scrollRow) return 'none';
+        this._scrollRow = next;
+        return 'render';
+    }
+
     private _scrollBy(rows: number): AlbumNext {
         const { cards } = this._view();
         const g = albumGeom(this._size.width, this._size.height, this._size.insets);
@@ -94,6 +109,7 @@ export class AlbumFlow {
             return 'none';
         }
         if (action === 'back') return 'close';
+        if (action === 'support') return 'support';
         if (action === 'help') { this._overlay = { kind: 'help' }; return 'render'; }
         if (action.startsWith('card:')) { this._overlay = { kind: 'detail', cardId: action.slice(5) }; return 'render'; }
         if (action.startsWith('fr:')) {

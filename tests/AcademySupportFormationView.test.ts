@@ -19,6 +19,7 @@ import {
     applyAcademySupportSlotClear,
     academySupportFormationView,
     buildAcademySupportFormationModel,
+    seedAcademySupportOwn,
     createEmptyAcademySupportFormation,
     pickAcademySupportConfirm,
     type AcademySupportFormationInput,
@@ -196,7 +197,7 @@ export function createAcademySupportFormationViewSuite(): TestSuite {
         assert.isTrue(blockedIdx >= 0 && okIdx >= 0, '兩種列都存在');
         assert.equals('目前無法借用', view.texts[`supportPickBorrowReason${blockedIdx}`]);
         assert.equals(true, view.actives[`supportPickBorrowReason${blockedIdx}`]);
-        assert.equals(false, view.enabled[`supportPickBorrow${blockedIdx}`]);
+        assert.equals(true, view.enabled[`supportPickBorrow${blockedIdx}`], '被擋的列也要可點，點了由控制器給原因');
         assert.equals(true, view.enabled[`supportPickBorrow${okIdx}`]);
     });
 
@@ -236,6 +237,59 @@ export function createAcademySupportFormationViewSuite(): TestSuite {
         }
         const tw = readJson<Record<string, string>>(path.join(RES, 'i18n/parts/ACADSUPPORT.zh-TW.json'));
         for (const k of keys) assert.equals(ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW[k], tw[k], `後備字與分檔一致 ${k}`);
+    });
+
+    suite.test('同一武將兩張（PROG-2-12620）：種子編組照樣放入、不自動刪；撞人時確定鈕關、顯示原因；清掉一格後合法', () => {
+        // SUP_ZHAO_YUN（R）與 SUP_ZHAO_SSR_01（SSR）是同一位趙雲
+        const seeded = seedAcademySupportOwn(['SUP_ZHAO_YUN', 'SUP_ZHAO_SSR_01', 'SUP_ZHAO_YUN']);
+        assert.equals('SUP_ZHAO_YUN,SUP_ZHAO_SSR_01,,,', seeded.ownSlots.map((g) => g ?? '').join(','), '同一 id 只留一格，撞人的兩張都保留');
+        const model = buildAcademySupportFormationModel(input([]), seeded);
+        assert.equals(1, model.duplicates.length, '偵測到一位撞人');
+        assert.equals(false, model.canConfirm, '撞人時不可確定');
+        const view = academySupportFormationView(model, identity);
+        assert.equals(ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW['ui.academy.supportform.error.DUPLICATE_PERSON'], view.texts.supportFormationError);
+        assert.equals(false, view.enabled.supportFormationConfirm);
+        let called = false;
+        assert.isTrue(!pickAcademySupportConfirm(model, seeded, () => { called = true; }));
+        assert.isTrue(!called, '撞人不回呼');
+        const fixed = applyAcademySupportSlotClear(seeded, 1);
+        const m2 = buildAcademySupportFormationModel(input([]), fixed);
+        assert.equals(0, m2.duplicates.length);
+        assert.isTrue(m2.canConfirm, '換掉一張後可確定');
+    });
+
+    suite.test('同一武將兩張：點被擋的自有列不放入，列上有小鎖、名稱不加長字', () => {
+        const s = applyAcademySupportOwnPick(createEmptyAcademySupportFormation(), 'SUP_ZHAO_YUN');
+        const own = [{ generalId: 'SUP_ZHAO_YUN', displayName: '趙雲' }, { generalId: 'SUP_ZHAO_SSR_01', displayName: '趙雲' }];
+        const model = buildAcademySupportFormationModel({ ...input([]), ownCandidates: own }, s);
+        const row = model.ownRows[1];
+        assert.isTrue(row.blocked, '另一張被擋');
+        assert.equals(s, applyAcademySupportOwnPick(s, row.generalId), '狀態不變');
+        const view = academySupportFormationView(model, identity);
+        assert.equals('趙雲', view.texts.supportPickOwnName1, '名稱不加長字');
+        assert.equals(true, view.actives.supportPickOwnLock1, '小鎖');
+        assert.equals(true, view.enabled.supportPickOwn1, '仍可點（點了會給原因）');
+        assert.equals(false, view.actives.supportPickOwnLock0, '沒被擋的列沒有小鎖');
+    });
+
+    suite.test('提示覆寫：傳入 notice 時錯誤行顯示該提示，不傳則依編組狀態', () => {
+        const model = buildAcademySupportFormationModel(input([]), createEmptyAcademySupportFormation());
+        const withNotice = academySupportFormationView(model, identity, '這位武將已在編組中');
+        assert.equals('這位武將已在編組中', withNotice.texts.supportFormationError);
+        const plain = academySupportFormationView(model, identity, null);
+        assert.equals(ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW['ui.academy.supportform.ready'], plain.texts.supportFormationError);
+    });
+
+    suite.test('同一武將兩張：借用格與自有格撞人（同一位趙雲）時確定鈕關', () => {
+        const s: AcademySupportFormationState = {
+            ownSlots: ['SUP_ZHAO_YUN', null, null, null, null],
+            borrowedCardKey: `borrowed:${ME}:SUP_ZHAO_SSR_01`,
+            borrowedGeneralId: 'SUP_ZHAO_SSR_01',
+        };
+        const model = buildAcademySupportFormationModel(input([]), s);
+        assert.equals(1, model.duplicates.length, '借用格也算進撞人');
+        assert.equals(false, model.canConfirm);
+        assert.equals(false, academySupportFormationView(model, identity).enabled.supportFormationConfirm);
     });
 
     return suite;

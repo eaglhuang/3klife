@@ -172,6 +172,7 @@ import type { AllyAidSave } from '../systems/AllyAidDecision';
 import type { GroceryMarketSave } from '../economy/GroceryShopModel';
 import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
+import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -377,6 +378,12 @@ export interface PlayerSaveSnapshot {
     lifeStory?: LifeStoryState;
     /** 八卦已看（seen）與已領取（claimed）；空不寫，舊檔缺值＝空，版號不升 */
     lifeGossip?: LifeGossipState;
+    /** 主公與武將互動明細（LordDeedsStore，PROG-2-12772）：每位武將一格字串；缺值＝空，版號不升 */
+    lordDeeds?: Record<string, string>;
+    /** 同上的終身總結字串；缺值＝空，版號不升 */
+    lordSum?: Record<string, string>;
+    /** 整份存檔共用的主公互動對象字典（LordDeedsCodec，PROG-2-12772）；缺值＝空，版號不升 */
+    lordDict?: string;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -981,6 +988,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeLifeChildren(snapshot.lifeChildren).length > 0 ? { lifeChildren: normalizeLifeChildren(snapshot.lifeChildren) } : {}),
         ...(isEmptyLifeStory(normalizeLifeStory(snapshot.lifeStory)) ? {} : { lifeStory: normalizeLifeStory(snapshot.lifeStory) }),
         ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
+        ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),

@@ -12,11 +12,18 @@
 import moodEventsJson from '../../../../resources/data/academy-mood-events.json';
 import { ACADEMY_MOOD_STAGES, AcademyMoodActivity, shiftMoodStages } from './AcademyMood';
 import type { AcademyStatKey } from './AcademyTypes';
+import { canonicalOutingPlaceId } from './AcademyOutingPlaces';
+
+/** 紀事參數：標籤鍵（顯示端換語系，缺譯退回繁中，見 AcademyChronicleText） */
+export const ACADEMY_CHRONICLE_TAG_OUTING = 'ui.academy.chronicle.tag.outing';
+export const ACADEMY_CHRONICLE_TAG_EXAM = 'ui.academy.chronicle.tag.exam';
 
 export interface AcademyMoodEvent {
     id: string;
     activity: AcademyMoodActivity;
     lineKey: string;
+    /** 紀事用繁中退回字（學府紀事沿用繁中字存法）；缺則用 lineKey */
+    zhTW?: string;
     stageDelta: number;
     statDelta: Partial<Record<AcademyStatKey, number>>;
     moodDelta: number;
@@ -29,6 +36,17 @@ interface AcademyMoodEventsFile {
 }
 
 export const ACADEMY_MOOD_EVENTS: readonly AcademyMoodEvent[] = (moodEventsJson as unknown as AcademyMoodEventsFile).events;
+
+/**
+ * 外出去處對應的事件池：資料 placeActivity 有列的去處走該池（茶館＝聽戲，總PM 12/22 定案），其餘走外出池。
+ * 去處寫法不認得時走外出池。
+ */
+export function moodActivityForPlace(placeRaw: string | null | undefined): AcademyMoodActivity {
+    const placeId = canonicalOutingPlaceId(placeRaw);
+    const map = (moodEventsJson as unknown as { placeActivity?: Record<string, string> }).placeActivity ?? {};
+    const hit = placeId !== null && Object.prototype.hasOwnProperty.call(map, placeId) ? map[placeId] : undefined;
+    return hit === 'LISTEN_OPERA' || hit === 'BANQUET' || hit === 'OUTING' ? hit : 'OUTING';
+}
 
 /** 指定活動的事件池（不受開關影響，供資料測試與設計檢視用） */
 export function moodEventsFor(activity: AcademyMoodActivity): AcademyMoodEvent[] {
