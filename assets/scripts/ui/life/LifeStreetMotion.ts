@@ -51,6 +51,15 @@ export interface MotionField {
     /** 目前畫面看得到的左右界 */
     viewL: number;
     viewR: number;
+    /** 小劇場的場子：路人讓出這一段（街座標的左右界） */
+    keepOut?: { x0: number; x1: number } | null;
+    /** 這兩人要彼此避開（吵架未和好） */
+    avoid?: (a: string, b: string) => boolean;
+}
+
+function inKeepOut(field: MotionField, x: number): boolean {
+    const k = field.keepOut;
+    return !!k && x > k.x0 && x < k.x1;
 }
 
 /** 玩家大街（直式走整條寬街；橫式避開頭像欄與按鈕列）的走動場地 */
@@ -137,7 +146,15 @@ export function pickStrollTarget(field: MotionField, self: MotionPerson, others:
             const spread = gap < 0 ? gap * 10 : Math.min(gap, field.bodyW(y) * 1.5);
             const stagger = Math.abs(nearY - y) > (field.y1 - field.y0) * 0.25 ? field.bodyW(y) * 0.4 : 0;
             const short = Math.hypot(x - w.x, y - w.y) < minTrip ? -field.bodyW(y) * 2 : 0;
-            const score = spread + stagger + short + rnd() * field.bodyW(y) * 1.2;
+            let score = spread + stagger + short + rnd() * field.bodyW(y) * 1.2;
+            if (inKeepOut(field, x)) score -= field.x1 - field.x0 + 1e5;
+            if (field.avoid) {
+                for (const o of others) {
+                    if (o.id === self.id || !field.avoid(self.id, o.id)) continue;
+                    const c = claimOf(o);
+                    score -= Math.max(0, field.bodyW(y) * 1.5 - clearance(field, x, y, c.x, c.y)) * 8;
+                }
+            }
             if (score > bestScore) { bestScore = score; best = { x, y }; }
         }
     }
@@ -168,6 +185,20 @@ export function planStrolls(state: MotionState, field: MotionField, people: read
         });
         if (crowded) send(state, field, p, people, rnd);
     }
+    // 小劇場開演：站在或正走向場子裡的路人讓開（場子外還有空位才派，免得每幀重派）
+    const k = field.keepOut;
+    if (k && (field.x0 < k.x0 || field.x1 > k.x1)) {
+        for (const p of free) if (inKeepOut(field, claimOf(p).x)) send(state, field, p, people, rnd);
+    }
+    // 吵架未和好的兩人靠近：各自走開
+    if (field.avoid) {
+        for (const p of free) {
+            if (p.walker.phase !== 'idle') continue;
+            const near = people.some((o) => o.id !== p.id && field.avoid!(p.id, o.id)
+                && clearance(field, p.walker.x, p.walker.y, o.walker.x, o.walker.y) < field.bodyW(p.walker.y) * 0.5);
+            if (near) send(state, field, p, people, rnd);
+        }
+    }
     const walking = (): number => people.filter((p) => p.walker.phase === 'walk').length;
     const waiting = free.filter((p) => p.walker.phase === 'idle')
         .sort((a, b) => (state.idle[b.id] - (state.rest[b.id] ?? 0)) - (state.idle[a.id] - (state.rest[a.id] ?? 0)));
@@ -185,6 +216,7 @@ function pickPair(field: MotionField, people: readonly MotionPerson[]): [MotionP
         .sort((a, b) => a.walker.x - b.walker.x);
     let best: [MotionPerson, MotionPerson] | null = null;
     for (let i = 0; i + 1 < list.length; i++) {
+        if (field.avoid?.(list[i].id, list[i + 1].id)) continue;
         if (!best || list[i + 1].walker.x - list[i].walker.x < best[1].walker.x - best[0].walker.x) best = [list[i], list[i + 1]];
     }
     return best;

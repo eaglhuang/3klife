@@ -121,6 +121,7 @@ import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHe
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { createMotionState, planStrolls, streetMotionField, tickChat } from '../LifeStreetMotion';
+import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
 import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
@@ -142,7 +143,7 @@ import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
-import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects } from '../LifeSlotSkip';
+import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects, storySkipRect } from '../LifeSlotSkip';
 import { LifeSlotSkipView } from './LifeSlotSkipView';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
@@ -491,6 +492,8 @@ export class LifeProtoScene extends Component {
     private readonly greetHopSec = 0.6;
     /** 玩家大街：誰在走、站哪、兩人聊天（純邏輯在 LifeStreetMotion） */
     private readonly motion = createMotionState();
+    private avoidAge = 0;
+    private avoidCache: Record<string, boolean> = Object.create(null);
     /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
     private chatHop: Record<string, number> = Object.create(null);
     private chatLine = 0;
@@ -1347,7 +1350,7 @@ export class LifeProtoScene extends Component {
             stage: {
                 begin: (a, b, zoom) => this.beginStoryStage(find(a), find(b), zoom),
                 react: (id, kind) => { const h = this.storyHold[id]; if (h) { h.react = kind; h.reactT = 0; } },
-                end: () => this.endStoryStage(),
+                end: (partWays) => this.endStoryStage(partWays),
             },
             addMood: (lifeId, delta) => {
                 const st = this.states.find((s) => s.generalId === lifeId);
@@ -1383,22 +1386,36 @@ export class LifeProtoScene extends Component {
             this.storyHold[p.id] = { x: cx - dir * gap / 2, y, dir, left: 1.2, react: null, reactT: 0, homeX: p.walker.x, homeY: p.walker.y };
         });
         this.firstGuideAcc = 0.5; // 下一幀就收教學條
-        if (zoom) this.storyZoom = { x: cx, y, t: 0 };
+        if (zoom) {
+            this.storyZoom = { x: cx, y, t: 0 };
+            this.layoutSlotSkip();
+        }
         const k = zoom ? STORY_ZOOM : 1;
         const screenX = zoom ? cx * k + this.storyCamX(cx) : cx + this.panX;
         return { x: screenX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
     }
 
-    private endStoryStage(): void {
-        for (const a of this.actors) {
+    private endStoryStage(partWays = false): void {
+        const held = this.actors.filter((a) => !!this.storyHold[a.id]).sort((a, b) => a.walker.x - b.walker.x);
+        // 吵完架：左邊的往左、右邊的往右，走的方向就是背對對方
+        const apart = partWays && this.streetBandOn && held.length === 2
+            ? streetMotionField(this.layout, this.w, this.h, this.panX) : null;
+        held.forEach((a, i) => {
             const hold = this.storyHold[a.id];
-            if (hold && a !== this.grabbedActor) setWalkTarget(a.walker, hold.homeX, hold.homeY);
-        }
+            if (a === this.grabbedActor) return;
+            if (apart) {
+                const x = a.walker.x + (i === 0 ? -1 : 1) * apart.bodyW(a.walker.y) * 2.5;
+                setWalkTarget(a.walker, Math.max(apart.x0, Math.min(apart.x1, x)), a.walker.y);
+            } else {
+                setWalkTarget(a.walker, hold.homeX, hold.homeY);
+            }
+        });
         this.storyHold = Object.create(null);
         if (this.storyZoom) {
             this.storyZoom = null;
             this.worldNode.setScale(1, 1, 1);
             this.worldNode.setPosition(this.panX, 0, 0);
+            this.layoutSlotSkip();
         }
     }
 
@@ -2986,11 +3003,18 @@ export class LifeProtoScene extends Component {
             rect = placeSlotSkipButton({
                 viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
                 bar: rects.bar, arrears: rects.arrears,
-                blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : [])],
+                blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : []), ...this.storySkipBlocked()],
             });
         }
         this.slotSkipShown = !!rect;
         view.layoutButton(this.w, this.h, rect);
+    }
+
+    /** 小劇場開演中：時段跳過鈕讓開劇場的跳過鈕（換成左下原點） */
+    private storySkipBlocked(): FindRect[] {
+        if (!this.storyZoom) return [];
+        const r = storySkipRect(this.w, this.h, layoutFindButton(this.w, this.h, this.findAvoid).h);
+        return [{ x: r.x + this.w / 2, y: r.y + this.h / 2, w: r.w, h: r.h }];
     }
 
     private onSlotSkipPress(): void {
@@ -4515,6 +4539,12 @@ export class LifeProtoScene extends Component {
             people.push({ id: a.id, walker: a.walker, held });
         }
         const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const z = this.storyZoom;
+        if (z) {
+            const reach = field.bodyW(z.y) * 2;
+            field.keepOut = { x0: z.x - reach, x1: z.x + reach };
+        }
+        field.avoid = this.avoidPair(dt);
         const rnd = Math.random;
         const step = tickChat(this.motion, field, people, dt, {
             blocked: !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0,
@@ -4523,7 +4553,25 @@ export class LifeProtoScene extends Component {
         });
         for (const e of step.events) this.playChat(e);
         planStrolls(this.motion, field, people, dt, rnd);
+        // 讓場子的路人快步走
+        if (z) for (const p of people) if (!p.held && p.walker.phase === 'walk') step.speeds[p.id] = this.cfg.walk.speedPxPerSec * 2;
         return { directed, speeds: step.speeds };
+    }
+
+    /** 吵架未和好的兩人（lifeStory 判斷）；每秒重讀一次 */
+    private avoidPair(dt: number): (a: string, b: string) => boolean {
+        this.avoidAge -= dt;
+        if (this.avoidAge <= 0) {
+            this.avoidAge = 1;
+            this.avoidCache = Object.create(null);
+        }
+        return (a, b) => {
+            const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+            if (this.avoidCache[key] === undefined) {
+                this.avoidCache[key] = shouldAvoidEachOther(services().session.lifeStory, this.realIdOfActor(a), this.realIdOfActor(b));
+            }
+            return this.avoidCache[key];
+        };
     }
 
     /** 聊天演出：輪流說一句已翻譯的街頭閒聊、說話的人跳一下；道別時兩人一起跳一下 */

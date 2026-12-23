@@ -113,3 +113,44 @@ export function createLifeStreetMotionSuite(): TestSuite {
 
     return suite;
 }
+
+export function createLifeStreetMotionRoomSuite(): TestSuite {
+    const suite = new TestSuite('LifeStreetMotion（讓場子、吵架避開）');
+
+    const scene = () => {
+        const L = squeezeToWalkBand(layoutStreet(892, 412, cfg), 412, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP);
+        const field = streetMotionField(L, 892, 412, 0);
+        const y = (field.y0 + field.y1) / 2;
+        const person = (id: string, x: number) => ({ id, walker: createWalker(x, y), held: false });
+        return { field, person };
+    };
+
+    suite.test('小劇場開演：站在場子裡的路人走到場子外', () => {
+        const { field, person } = scene();
+        const reach = field.bodyW(field.y0) * 2;
+        field.keepOut = { x0: -reach, x1: reach };
+        const people = [person('a', 0), person('b', 20)];
+        planStrolls(createMotionState(), field, people, DT, seeded(3));
+        for (const p of people) {
+            assert.equals('walk', p.walker.phase);
+            assert.isTrue(Math.abs(p.walker.tx) >= reach, `目的地還在場子裡 ${p.walker.tx}`);
+        }
+    });
+
+    suite.test('吵架未和好的兩人靠近：各自走開、不找對方聊天', () => {
+        const { field, person } = scene();
+        field.avoid = () => true;
+        const w = field.bodyW(field.y0);
+        const people = [person('a', -w * 0.6), person('b', w * 0.6)];
+        const state = createMotionState();
+        state.chatIn = 0;
+        tickChat(state, field, people, DT, { blocked: false, walkSpeed: cfg.walk.speedPxPerSec, rnd: seeded(5) });
+        assert.isTrue(state.chat === null);
+        planStrolls(state, field, people, DT, seeded(5));
+        const [a, b] = people;
+        assert.isTrue(a.walker.phase === 'walk' && b.walker.phase === 'walk');
+        assert.isTrue(clearance(field, a.walker.tx, a.walker.ty, b.walker.tx, b.walker.ty) >= w * 0.5);
+    });
+
+    return suite;
+}

@@ -31,6 +31,7 @@ import { bubbleMaxWidth, paintBubble } from './LifeHeadBubble';
 import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
 import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
 import { layoutFindButton } from '../LifeFindButtonLayout';
+import { storySkipRect } from '../LifeSlotSkip';
 import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
@@ -105,7 +106,8 @@ export interface LifeStoryHostOpts {
         /** zoom＝false：只走到一起，不帶近鏡頭 */
         begin(a: string, b: string, zoom?: boolean): Rect | null;
         react(lifeId: string, kind: 'shake' | 'hop'): void;
-        end(): void;
+        /** partWays＝吵完架：兩人各自背身走開，不回原位 */
+        end(partWays?: boolean): void;
     };
 }
 
@@ -407,6 +409,7 @@ export class LifeStoryHost {
             const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
             if (!layer || !lay || !lay.fits) { this.resolveLord('watch'); return; }
             p.node = this.buildLordPanel(layer.node, lay, p.life);
+            this.raiseSkip();
             return;
         }
         p.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
@@ -453,12 +456,19 @@ export class LifeStoryHost {
         if (perf) this.runCues(perf, perf.skip());
     }
 
+    /** 跳過鈕永遠在最上層：三選一後開、不可蓋住它 */
+    private raiseSkip(): void {
+        const skip = this.stageNodes[1];
+        if (skip && skip.isValid && skip.parent && typeof skip.setSiblingIndex === 'function') skip.setSiblingIndex(skip.parent.children.length - 1);
+    }
+
     private buildStageViews(parent: Node, w: number, h: number, spot: Rect): void {
         const dim = this.buildDim(parent, w, h, spot);
         const bh = layoutFindButton(w, h).h;
-        const bw = bh * 2.2;
+        const r = storySkipRect(w, h, bh);
+        const bw = r.w;
         const skip = newUiNode('LifeStorySkip', parent);
-        placeBox(skip, w / 2 - bw - bh * 0.3, h / 2 - bh * 2.4, bw, bh);
+        placeBox(skip, r.x, r.y, r.w, r.h);
         this.roundBox(skip, bw, bh, 'FFF6E0');
         this.label(skip, 'Text', this.o.tr('life.theater.skip', '跳過'), { x: 0, y: 0, w: bw, h: bh }, bh * 0.4);
         skip.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
@@ -642,7 +652,7 @@ export class LifeStoryHost {
         this.floats = [];
         this.stageNodes.forEach((n) => { if (n.isValid) n.destroy(); });
         this.stageNodes = [];
-        if (this.staged) this.o.stage?.end();
+        if (this.staged) this.o.stage?.end(this.perfReported && this.perf?.plan.input.kind === 'quarrel');
         this.staged = false;
     }
 
