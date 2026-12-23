@@ -185,6 +185,43 @@ export function createOrientationSceneReloadSuite(): TestSuite {
         assert.equals(0, env.reloads.length);
     });
 
+    suite.test('存檔期間玩家打開大街：存完不重載，關掉大街後才補做', async () => {
+        let release: (v: boolean) => void = () => {};
+        let idle = true;
+        const env = Object.assign(makeEnv('LobbyScene'), { beforeReload: () => new Promise<boolean>((res) => { release = res; }), canReloadNow: () => idle });
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        idle = false;
+        release(true);
+        await Promise.resolve(); await Promise.resolve();
+        assert.equals(0, env.reloads.length);
+        assert.isTrue(r.hasPending);
+        assert.isFalse(r.flushPending());
+        idle = true;
+        assert.isTrue(r.flushPending());
+        release(true);
+        await Promise.resolve(); await Promise.resolve();
+        assert.equals(1, env.reloads.length);
+        assert.isFalse(r.hasPending);
+    });
+
+    suite.test('存檔期間玩家已離開大廳：不把人拉回大廳', async () => {
+        let release: (v: boolean) => void = () => {};
+        const env = Object.assign(makeEnv('LobbyScene'), { beforeReload: () => new Promise<boolean>((res) => { release = res; }) });
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        env.scene = 'BattleScene';
+        release(true);
+        await Promise.resolve(); await Promise.resolve();
+        assert.equals(0, env.reloads.length);
+    });
+
     suite.test('轉向重載留下一次性記號，供大廳略過進場彈窗', () => {
         consumeOrientationReload();
         const env = makeEnv('LobbyScene');

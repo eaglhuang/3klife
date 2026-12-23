@@ -8,7 +8,7 @@ import { Color, Graphics, Node, UITransform } from 'cc';
 
 const MARKER_NAME = 'LifeCommandMarker';
 
-export function syncCommandMarker(actorRoot: Node, commanded: boolean, headH: number): void {
+export function syncCommandMarker(actorRoot: Node, commanded: boolean, headH: number, topY = headH * 0.95): void {
     let marker = actorRoot.getChildByName(MARKER_NAME);
     if (!commanded) {
         if (marker) marker.active = false;
@@ -22,7 +22,7 @@ export function syncCommandMarker(actorRoot: Node, commanded: boolean, headH: nu
         actorRoot.addChild(marker);
     }
     marker.active = true;
-    marker.setPosition(headH * 0.55, headH * 0.95, 0);
+    marker.setPosition(headH * 0.55, topY, 0);
     const u = headH * 0.1;
     const g = marker.getComponent(Graphics)!;
     g.clear();

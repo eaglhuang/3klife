@@ -13,7 +13,7 @@ import {
 } from '../LifeFirstGuide';
 import type { FirstGuideState, GuideAvailability, GuideBlockedContext, GuideEvent } from '../LifeFirstGuide';
 import type { GuideRect, GuideStepId } from '../LifeFirstGuide';
-import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { streetTopBarH } from '../LifePortraitLayout';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
 
 /** 中文後備字（缺譯時用；四語表由翻譯管理員併入） */
@@ -59,7 +59,7 @@ export class LifeFirstGuideView {
     public get visible(): boolean { return this._root.active; }
 
     public layout(parentW: number, parentH: number): void {
-        const r = firstGuideRect(parentW, parentH, STREET_TOP_BAR_REL);
+        const r = firstGuideRect(parentW, parentH, streetTopBarH(parentW, parentH) / parentH);
         const ic = firstGuideIconRect(r);
         this._icon.node.setPosition(ic.x - r.x + ic.w / 2, ic.y - r.y + ic.h / 2, 0);
         this._iconSize = ic.w;

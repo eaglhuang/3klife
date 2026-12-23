@@ -181,8 +181,10 @@ export function setWalkTarget(w: WalkerState, tx: number, ty: number): void {
 export function pickWanderTarget(w: WalkerState, yard: Rect, headH: number, wanderPx: number, seed: string): { x: number; y: number } {
     const rx = hash01(`${seed}:wx:${w.pick}`) * 2 - 1;
     const ry = hash01(`${seed}:wy:${w.pick}`);
-    const minX = yard.x + headH * 0.5;
-    const maxX = yard.x + yard.w - headH * 0.5;
+    // 窄的走動範圍（大街人多時每人只分到一小段）：夾回中線，不往鄰居那一格飄
+    const cx = yard.x + yard.w / 2;
+    const minX = Math.min(yard.x + headH * 0.5, cx);
+    const maxX = Math.max(yard.x + yard.w - headH * 0.5, cx);
     const minY = yard.y + headH * 0.2;
     const maxY = yard.y + Math.max(headH * 0.2, yard.h - headH * 0.9);
     const x = Math.max(minX, Math.min(maxX, w.x + rx * wanderPx));
