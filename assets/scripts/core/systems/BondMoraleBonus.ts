@@ -90,3 +90,34 @@ export function verifyBondMoraleInput(input: Readonly<BondMoraleInput>, pairValu
   const bonus = computeBondMorale(input?.kind, roster.slice(0, 3), pairValue);
   return { bonus, claimedMatches: input?.bonus === bonus };
 }
+
+/**
+ * 感情加成的伺服器端配對好感查詢：只讀玩家最新 save_snapshot 的 `friendshipPairs`
+ * （客戶端 GameSession.exportPairs 寫入，鍵為「小id|大id」，與 FriendshipService._pairKey 同）。
+ * 沒有快照或快照沒有 friendshipPairs（從沒同步或舊檔）→ available=false，呼叫端回 'bond_morale_unverified'。
+ */
+export interface BondPairLookup {
+    readonly available: boolean;
+    readonly pairValue: (a: string, b: string) => number;
+}
+
+export function bondPairLookupFromSnapshot(body: string | undefined | null): BondPairLookup {
+    const none: BondPairLookup = { available: false, pairValue: () => 0 };
+    if (!body) return none;
+    let pairs: unknown;
+    try {
+        pairs = (JSON.parse(body) as { friendshipPairs?: unknown } | null)?.friendshipPairs;
+    } catch {
+        return none;
+    }
+    if (!pairs || typeof pairs !== 'object' || Array.isArray(pairs)) return none;
+    const map = pairs as Record<string, unknown>;
+    return {
+        available: true,
+        pairValue: (a, b) => {
+            if (!a || !b || a === b) return 0;
+            const v = map[a < b ? `${a}|${b}` : `${b}|${a}`];
+            return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+        },
+    };
+}

@@ -4,8 +4,8 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { type BattleInputLog } from '../assets/scripts/shared/battle/BattleInputLog';
-import { replayRankBattle, BOND_MORALE_MISMATCH_WARNING, type RankRoster } from '../assets/scripts/core/systems/RankReplay';
-import { buildBondMoraleInput, computeBondMorale } from '../assets/scripts/core/systems/BondMoraleBonus';
+import { replayRankBattle, BOND_MORALE_MISMATCH_WARNING, BOND_MORALE_UNVERIFIED_WARNING, type RankRoster } from '../assets/scripts/core/systems/RankReplay';
+import { bondPairLookupFromSnapshot, buildBondMoraleInput, computeBondMorale } from '../assets/scripts/core/systems/BondMoraleBonus';
 
 function roster(): RankRoster {
     return {
@@ -68,6 +68,45 @@ export function createBondMoraleServerVerifySuite(): TestSuite {
         }
         const huge = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 99 }), roster(), () => 9999);
         assert.isTrue(huge.bondMoraleBonus <= 2);
+    });
+
+    suite.test('三態分開：一致無警示、不符 mismatch、伺服器沒資料 unverified（都用重算值）', () => {
+        const claim = { kind: 'field', roster: ['a', 'b'], bonus: 2 };
+        const match = replayRankBattle(baseLog(claim), roster(), serverPairs, true);
+        assert.equals(2, match.bondMoraleBonus);
+        assert.equals(0, match.warnings.length);
+        const mismatch = replayRankBattle(baseLog(claim), roster(), pairTable({ 'a|b': 45 }), true);
+        assert.equals(1, mismatch.bondMoraleBonus);
+        assert.equals(BOND_MORALE_MISMATCH_WARNING, mismatch.warnings[0]);
+        const unverified = replayRankBattle(baseLog(claim), roster(), () => 0, false);
+        assert.equals(0, unverified.bondMoraleBonus);
+        assert.equals(1, unverified.warnings.length);
+        assert.equals(BOND_MORALE_UNVERIFIED_WARNING, unverified.warnings[0]);
+    });
+
+    suite.test('unverified 不算 mismatch、不判輸、戰果與誠實紀錄相同、加成夾在 0～2', () => {
+        const honest = replayRankBattle(baseLog(), roster());
+        const unv = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 99 }), roster(), () => 9999, false);
+        assert.isFalse(unv.warnings.includes(BOND_MORALE_MISMATCH_WARNING));
+        assert.equals(honest.result, unv.result);
+        assert.equals(honest.score, unv.score);
+        assert.isTrue(unv.bondMoraleBonus >= 0 && unv.bondMoraleBonus <= 2);
+        const noClaim = replayRankBattle(baseLog(), roster(), () => 0, false);
+        assert.equals(0, noClaim.warnings.length);
+    });
+
+    suite.test('伺服器查詢：由存檔 friendshipPairs 取值；沒存檔或沒欄位＝無資料', () => {
+        assert.isFalse(bondPairLookupFromSnapshot(undefined).available);
+        assert.isFalse(bondPairLookupFromSnapshot('{}').available);
+        assert.isFalse(bondPairLookupFromSnapshot('not json').available);
+        const lk = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': 85 } }));
+        assert.isTrue(lk.available);
+        assert.equals(85, lk.pairValue('b', 'a'));
+        assert.equals(0, lk.pairValue('a', 'c'));
+        const rec = buildBondMoraleInput('field', ['a', 'b'], lk.pairValue);
+        const r = replayRankBattle(baseLog(rec), roster(), lk.pairValue, lk.available);
+        assert.equals(2, r.bondMoraleBonus);
+        assert.equals(0, r.warnings.length);
     });
 
     return suite;
