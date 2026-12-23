@@ -310,15 +310,17 @@ export function academyMobileScreen(
     // 最下排：選單、商店、休息（常用在右下，綠色）
     const shopOn = ex.shopEntry.visible;
     if (!sheet) {
-        const bw1 = 98;
-        const restW = sw - PAD * 2 - bw1 - 6 - (shopOn ? bw1 + 6 : 0);
+        const bw1 = 84;
+        /** 商店名稱較長：給寬一點並縮字，不截斷 */
+        const shopW = 116;
+        const restW = sw - PAD * 2 - bw1 - 6 - (shopOn ? shopW + 6 : 0);
         out.push({ k: 'button', name: 'MobileMenu', action: 'menu', style: 'row', paint: BTN_CREAM, label: T('menu', '選單'), size: 18, x: sx + PAD, y: barY, w: bw1, h: barH });
         reg('menu', rectOf(sx + PAD, barY, bw1, barH));
         let bx = sx + PAD + bw1 + 6;
         if (shopOn) {
-            out.push({ k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BTN_CREAM, label: sessionClip(ex.shopEntry.label, 18, bw1 - 14), size: 18, disabled: !ex.shopEntry.enabled, x: bx, y: barY, w: bw1, h: barH });
-            reg('shop', rectOf(bx, barY, bw1, barH));
-            bx += bw1 + 6;
+            out.push({ k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BTN_CREAM, label: ex.shopEntry.label, size: fitOneLineSize(ex.shopEntry.label, shopW - 14, 18, FONT), disabled: !ex.shopEntry.enabled, x: bx, y: barY, w: shopW, h: barH });
+            reg('shop', rectOf(bx, barY, shopW, barH));
+            bx += shopW + 6;
         }
         out.push({ k: 'button', name: 'MobileRest', action: 'rest', style: 'row', paint: BTN_GREEN, label: view.rest.label, size: 20, disabled: !view.rest.enabled, x: bx, y: barY, w: restW, h: barH });
         reg('rest', rectOf(bx, barY, restW, barH));

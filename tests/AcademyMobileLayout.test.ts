@@ -131,6 +131,13 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('底部按鈕的長商店名不截斷', () => {
+        for (const [w, h] of SIZES) {
+            const items = build(w, h, extra('str', 5, { shopEntry: { label: '學識點商店', enabled: true, visible: true } })).items;
+            assert.equals('學識點商店', buttons(items).find((b) => b.name === 'MobileShop')!.label);
+        }
+    });
+
     for (const [w, h] of SIZES) {
         suite.test(`${w}x${h}：重要元素都在畫面內且互不重疊`, () => {
             const screen = build(w, h, extra('str'));
