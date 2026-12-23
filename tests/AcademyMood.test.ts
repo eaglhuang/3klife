@@ -14,12 +14,48 @@ import {
     moodStageOf,
     moodTrainSuccessModPct,
     recoverTowardNormal,
+    recoverOnRestP1,
+    moodAfterTrainSuccessP1,
+    moodAfterTurnEventP1,
+    moodStageGainPct,
+    pickMoodTurnEvent,
+    moodTurnEventZhTw,
     shiftMoodStages,
 } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { ACADEMY_GROWTH_RULES, moodTierOf } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 
 export function createAcademyMoodSuite(): TestSuite {
     const suite = new TestSuite('AcademyMood');
+
+    suite.test('P1：休息規則（好／極好不再掉回普通；差／極差升 1 段；普通依 restNormalRisePct）', () => {
+        assert.equals(70, recoverOnRestP1(70, 0), '好維持');
+        assert.equals(100, recoverOnRestP1(100, 0), '極好維持');
+        assert.equals(45, recoverOnRestP1(20, 0), '差升到普通');
+        assert.equals(20, recoverOnRestP1(5, 0), '極差升到差');
+        assert.equals(ACADEMY_MOOD_STAGE_RULES.p1.restNormalRisePct, 0, '普通升段機率試算後定 0');
+        assert.equals(45, recoverOnRestP1(45, 0), '普通 0% 不升');
+    });
+
+    suite.test('P1：訓練成功後 20% 額外掉 1 段（擲骰 <20 掉、>=20 不掉）', () => {
+        assert.equals(20, ACADEMY_MOOD_STAGE_RULES.p1.trainSuccessDropPct);
+        assert.equals(45, moodAfterTrainSuccessP1(70, 19), '擲 19 掉一段');
+        assert.equals(70, moodAfterTrainSuccessP1(70, 20), '擲 20 不掉');
+    });
+
+    suite.test('P1：每回合 10% 升、10% 降（同一擲骰，互斥），資料驅動且有原因句', () => {
+        assert.equals(70, moodAfterTurnEventP1(45, 9), '0~9 升');
+        assert.equals(20, moodAfterTurnEventP1(45, 10), '10~19 降');
+        assert.equals(45, moodAfterTurnEventP1(45, 20), '其餘不變');
+        assert.isTrue(pickMoodTurnEvent('up', 3) !== null && pickMoodTurnEvent('down', 3) !== null, '升降各有原因句');
+        const ev = pickMoodTurnEvent('up', 0)!;
+        assert.isTrue(typeof moodTurnEventZhTw(ev.lineKey) === 'string', '有繁中退回字');
+    });
+
+    suite.test('五段整體訓練係數 108：倍率＝段表 x 1.08，段表 85/92/100/110/116 不變', () => {
+        assert.equals(108, ACADEMY_MOOD_STAGE_RULES.trainCoefPct);
+        assert.equals(JSON.stringify([85, 92, 100, 110, 116]), JSON.stringify(ACADEMY_MOOD_STAGE_RULES.gainPct));
+        assert.isTrue(Math.abs(moodStageGainPct(45) - 108) < 1e-9, '普通段 = 108');
+    });
 
     suite.test('旗標預設開啟', () => {
         assert.isTrue(ACADEMY_MOOD_STAGES.enabled, '預設 true');

@@ -4,6 +4,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { MOOD_NOTICE_LOW_TIER_ID, moodNotice } from '../assets/scripts/core/systems/nurture/AcademyMoodNotice';
 import { ACADEMY_FATIGUE_RULES } from '../assets/scripts/core/systems/nurture/AcademyFatigue';
+import { moodStageGainPct } from '../assets/scripts/core/systems/nurture/AcademyMood';
 
 export function createAcademyMoodNoticeSuite(): TestSuite {
     const suite = new TestSuite('AcademyMoodNotice');
@@ -18,7 +19,7 @@ export function createAcademyMoodNoticeSuite(): TestSuite {
     suite.test('心情缺值視為初始值 60（良好分段，不顯示）', () => {
         const n = moodNotice(undefined, 0);
         assert.isFalse(n.show, '缺值不顯示');
-        assert.equals(110, n.gainPct, '良好分段收益 110%');
+        assert.equals(moodStageGainPct(60), n.gainPct, '良好分段收益＝五段表 110 x 整體係數');
     });
 
     suite.test('連練達 warnAfterTrainingTurns 建議歇息；未達不建議', () => {
@@ -31,7 +32,7 @@ export function createAcademyMoodNoticeSuite(): TestSuite {
     suite.test('低落時收益倍率讀取分段值', () => {
         const n = moodNotice(0, 5);
         assert.isTrue(n.show, '低落顯示');
-        assert.equals(85, n.gainPct, '低落分段收益 85%（JSON 值）');
+        assert.equals(moodStageGainPct(0), n.gainPct, '低落分段收益＝五段表 85 x 整體係數');
         assert.equals(5, n.consecutiveTraining, '連練數帶出');
     });
 

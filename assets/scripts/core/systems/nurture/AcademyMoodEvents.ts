@@ -17,6 +17,7 @@ import { canonicalOutingPlaceId } from './AcademyOutingPlaces';
 /** 紀事參數：標籤鍵（顯示端換語系，缺譯退回繁中，見 AcademyChronicleText） */
 export const ACADEMY_CHRONICLE_TAG_OUTING = 'ui.academy.chronicle.tag.outing';
 export const ACADEMY_CHRONICLE_TAG_EXAM = 'ui.academy.chronicle.tag.exam';
+export const ACADEMY_CHRONICLE_TAG_MOOD_TURN = 'ui.academy.chronicle.tag.mood_turn';
 
 export interface AcademyMoodEvent {
     id: string;

@@ -45,13 +45,20 @@ import {
     IAcademyGimmickHandler,
     academyPhaseOf,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
-import { ACADEMY_MOOD_STAGES, recoverTowardNormal } from '../assets/scripts/core/systems/nurture/AcademyMood';
+import { ACADEMY_MOOD_STAGES, ACADEMY_MOOD_STAGE_RULES, recoverOnRestP1 } from '../assets/scripts/core/systems/nurture/AcademyMood';
 
 /** 在指定的五段心情開關下跑（結束一定還原），讓舊三段測試與五段測試並存 */
 function withMoodStages<T>(enabled: boolean, fn: () => T): T {
     const prev = ACADEMY_MOOD_STAGES.enabled;
+    const p1 = ACADEMY_MOOD_STAGE_RULES.p1;
+    const saved = { drop: p1.trainSuccessDropPct, up: p1.turnUpPct, down: p1.turnDownPct, rise: p1.restNormalRisePct };
     ACADEMY_MOOD_STAGES.enabled = enabled;
-    try { return fn(); } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
+    // P1 隨機項（成功後掉段、每回合起伏、普通休息升段）在這裡全關，讓既有心情斷言保持確定；P1 本身另有專測
+    p1.trainSuccessDropPct = 0; p1.turnUpPct = 0; p1.turnDownPct = 0; p1.restNormalRisePct = 0;
+    try { return fn(); } finally {
+        ACADEMY_MOOD_STAGES.enabled = prev;
+        p1.trainSuccessDropPct = saved.drop; p1.turnUpPct = saved.up; p1.turnDownPct = saved.down; p1.restNormalRisePct = saved.rise;
+    }
 }
 
 const ADMISSION = {
@@ -473,13 +480,13 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         });
     });
 
-    suite.test('心情（五段開）：訓練成功 +3、休息往普通回一段；心情高的訓練收益較高（同一骰流）', () => {
+    suite.test('心情（五段開）：訓練成功 +3、休息從好段不再掉回普通；心情高的訓練收益較高（同一骰流）', () => {
         withMoodStages(true, () => {
             const base = createAcademySnapshot(ADMISSION);
             assert.equals(63, resolveAcademyAction(base, { actionType: 'TRAIN', targetStat: 'str' }).mood, '成功 +3 不變');
-            // 初始 60 在「好」段，休息回普通段中點 45（不再 +8）
-            assert.equals(recoverTowardNormal(60), resolveAcademyAction(base, { actionType: 'REST' }).mood);
-            assert.equals(45, resolveAcademyAction(base, { actionType: 'REST' }).mood);
+            // 初始 60 在「好」段，休息維持 60（P1：好／極好不再掉回普通）
+            assert.equals(recoverOnRestP1(60, 100), resolveAcademyAction(base, { actionType: 'REST' }).mood);
+            assert.equals(60, resolveAcademyAction(base, { actionType: 'REST' }).mood);
             const high = { ...createAcademySnapshot(ADMISSION), mood: 80 };
             const low = { ...createAcademySnapshot(ADMISSION), mood: 20 };
             const gainHigh = resolveAcademyAction(high, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - high.stats.str;
@@ -488,24 +495,24 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         });
     });
 
-    suite.test('心情（五段開）第 18 回合期中達標：休息先回普通，再 +10，寫入「期中達標」', () => {
+    suite.test('心情（五段開）第 18 回合期中達標：休息維持好段，再 +10，寫入「期中達標」', () => {
         withMoodStages(true, () => {
             const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
             const next = resolveAcademyAction(rich, { actionType: 'REST' });
             assert.equals('MIDTERM', next.pendingInterrupt);
             assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MET').length);
             assert.equals(129, next.stats.str);
-            assert.equals(recoverTowardNormal(rich.mood as number) + ACADEMY_GROWTH_RULES.mood.midtermGoalMetDelta, next.mood);
+            assert.equals(recoverOnRestP1(rich.mood as number, 100) + ACADEMY_GROWTH_RULES.mood.midtermGoalMetDelta, next.mood);
         });
     });
 
-    suite.test('心情（五段開）第 18 回合期中未達標：休息先回普通，再 −10，沒有五維獎勵', () => {
+    suite.test('心情（五段開）第 18 回合期中未達標：休息維持好段，再 −10，沒有五維獎勵', () => {
         withMoodStages(true, () => {
             const poor = { ...createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), currentTurn: 17, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } };
             const next = resolveAcademyAction(poor, { actionType: 'REST' });
             assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MISSED').length);
             assert.equals(10, next.stats.str);
-            assert.equals(recoverTowardNormal(poor.mood as number) + ACADEMY_GROWTH_RULES.mood.midtermGoalMissDelta, next.mood);
+            assert.equals(recoverOnRestP1(poor.mood as number, 100) + ACADEMY_GROWTH_RULES.mood.midtermGoalMissDelta, next.mood);
         });
     });
 
@@ -738,11 +745,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
     });
 
-    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值）', () => {
+    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值；五段 P1＋整體係數 1.08 後再次重新釘值）', () => {
         const golden: Record<string, { stats: Record<string, number>; turn: number; energy: number; chronicles: number }> = {
-            'world-alpha': { stats: { str: 63, lea: 132, int: 128, pol: 93, cha: 98 }, turn: 36, energy: 18, chronicles: 29 },
-            'world-beta': { stats: { str: 99, lea: 135, int: 116, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 19 },
-            'world-gamma': { stats: { str: 76, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 19 },
+            'world-alpha': { stats: { str: 83, lea: 106, int: 138, pol: 115, cha: 93 }, turn: 36, energy: 29, chronicles: 33 },
+            'world-beta': { stats: { str: 79, lea: 115, int: 101, pol: 85, cha: 81 }, turn: 36, energy: 62, chronicles: 29 },
+            'world-gamma': { stats: { str: 91, lea: 118, int: 107, pol: 100, cha: 85 }, turn: 36, energy: 4, chronicles: 27 },
         };
         for (const ws of Object.keys(golden)) {
             let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });
@@ -767,7 +774,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
                 }
             }
         }
-        assert.equals(2233, sum, '課程卡預覽收益總和與改動前相同');
+        assert.equals(2414, sum, '課程卡預覽收益總和（五段整體係數 1.08 後重新釘值，PROG-2-12602 P1）');
     });
 
     suite.test('學年挑戰開啟：只改本次訓練的課程收益，預覽與結算一致，屬性仍受上限約束', () => {

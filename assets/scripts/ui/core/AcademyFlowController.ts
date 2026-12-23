@@ -44,6 +44,8 @@ import {
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
 import { chronicleLineText } from './AcademyChronicleText';
+import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../../core/systems/nurture/AcademyMoodEvents';
+import { moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
@@ -1505,6 +1507,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportTermTheme(before.committed, next);
             this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);
+            this._reportMoodTurn(before.committed, next);
             this._reportHiddenEvent(next);
             this._reportSecretEvent(next);
             this._reportBreakthrough(next);
@@ -1617,6 +1620,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** P1 每回合心情起伏：本步新增的「心情起伏」紀事，把原因句跳成浮字（缺譯退回繁中） */
+    private _reportMoodTurn(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        for (const c of next.chronicles.slice(prev.chronicles.length)) {
+            if (!c.descArgs || c.descArgs[0] !== ACADEMY_CHRONICLE_TAG_MOOD_TURN) continue;
+            const key = String(c.descArgs[1]);
+            const localized = this._lookup(key);
+            this._deps.toast(localized === key ? (moodTurnEventZhTw(key) ?? key) : localized);
+        }
+    }
 
     /** 期中打斷點出現時（獎懲已在出現時結算）：取紀事最後一筆達標／未達標，顯示在彈窗內文，玩家選方針前就看得到 */
     private _midtermResultLine(snap: Readonly<AcademyStateSnapshot>): string | null {
