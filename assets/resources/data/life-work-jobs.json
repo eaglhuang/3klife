@@ -377,5 +377,224 @@
     "life.work.quirk.guan_yu_grocery": "客人先拜我，才買米。",
     "life.work.quirk.diao_chan_tavern": "他們醉了都說是知己。",
     "life.work.quirk.xu_chu_grocery": "貨架？我以為要扛走。"
+  },
+  "stories": {
+    "life.work.story.mkt_smithy.great.1": {
+      "zh": "一錘下去火星四濺，連打三把菜刀比軍刀還鋒利，大嬸們搶著排隊！",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_smithy.great.2": {
+      "zh": "火候拿捏分毫不差，順手幫鐵匠修好了祖傳風箱，掌櫃直呼遇見神仙。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_smithy.great.3": {
+      "zh": "改良了水力拉風箱的繩結，讓整個鐵匠鋪效率翻倍，鐵匠感動加發獎金。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_smithy.ok.1": {
+      "zh": "乖乖拉了一下午風箱，雖然把木柄拉出五個指印，但鐵錠總算沒燒焦。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_smithy.ok.2": {
+      "zh": "幫忙登記訂刀帳本、擦拭工具，字寫得太漂亮讓鐵匠捨不得弄髒。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_smithy.ok.3": {
+      "zh": "一邊看爐火一邊順手烤了兩顆地瓜，工錢照領還賺到一頓點心。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_smithy.flop.1": {
+      "zh": "用力過猛一錘把鐵砧敲裂成兩半，尷尬幫忙用麻繩捆起來賠笑。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_smithy.flop.2": {
+      "zh": "顧著背詩忘了看爐，把一把長劍燒成彎曲的「波浪劍」。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_smithy.flop.3": {
+      "zh": "嫌鐵匠圍裙太土堅持穿華袍打鐵，結果衣角冒煙當街跳踢踏舞滅火。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_tavern.great.1": {
+      "zh": "嗓門一喊「客官裡邊請！」，半條街的人都被氣勢震進來點菜，翻桌率爆表！",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_tavern.great.2": {
+      "zh": "微笑端茶送菜宛如仙境，酒客們乖乖排隊不吵不鬧，小費堆成小山。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_tavern.great.3": {
+      "zh": "兩句話化解醉漢爭執還順手多賣出三壇陳釀，掌櫃當場封他「金牌掌堂」。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_tavern.ok.1": {
+      "zh": "托盤舉得四平八穩，連一滴湯都沒灑，安安穩穩做完一個時辰。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_tavern.ok.2": {
+      "zh": "幫忙算清每桌酒錢分毫不差，順便幫掌櫃抓出兩筆算錯的舊帳。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_tavern.ok.3": {
+      "zh": "負責在門口扛酒壇進庫房，兩趟就搬完別人一整天的活。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_tavern.flop.1": {
+      "zh": "端菜路上忍不住偷嚐一口，結果「試菜」試到整盤醬牛肉只剩兩根蔥。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_tavern.flop.2": {
+      "zh": "醉漢敢拍桌催菜，他往桌旁一站殺氣外露，把整桌客人嚇得直接結帳落跑。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_tavern.flop.3": {
+      "zh": "送菜跑太快急煞車，三盤炒花生整齊飛進隔壁桌酒壺裡。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_teahouse.great.1": {
+      "zh": "泡茶行雲流水、順口講了兩段兵法評書，全場茶客聽得如癡如醉加點三輪！",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_teahouse.great.2": {
+      "zh": "一邊斟茶一邊神預言今天誰會輸棋，茶館瞬間變成全城情報熱點。",
+      "fit": [
+        "Wise",
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_teahouse.great.3": {
+      "zh": "貼心記得每位熟客要幾分熱水，老茶客們讚不絕口多塞了賞錢。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_teahouse.ok.1": {
+      "zh": "規規矩矩燒水添炭、擦拭茶具，茶香嫋嫋平靜度過一下午。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_teahouse.ok.2": {
+      "zh": "安靜縮在櫃檯後泡茶，既沒出錯也沒人注意到他，完美領走工錢。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_teahouse.ok.3": {
+      "zh": "幫忙整理雅座花瓶與茶點，環境美觀度上升，領了標準工錢。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_teahouse.flop.1": {
+      "zh": "覺得茶杯太小像頂針，直接拿裝湯的大海碗給文士們上碧螺春。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_teahouse.flop.2": {
+      "zh": "等不及水開把茶葉全倒進冷水裡大力搖晃，發明了「手搖冷泡泥湯」。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_teahouse.flop.3": {
+      "zh": "聽說書聽到自己比客人還入迷，熱水溢滿整張桌子還在大喊「說得好！」。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_grocery.great.1": {
+      "zh": "把滯銷油紙傘配草鞋綁成「雨天出行套組」，半時辰搶購一空！",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_grocery.great.2": {
+      "zh": "陪買菜大嬸親切拉家常，順手多推銷出五罐醬油與三把掃帚。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_grocery.great.3": {
+      "zh": "把貨架依高矮顏色排得像八卦陣一樣整齊，客人走進來都不忍心弄亂。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_grocery.ok.1": {
+      "zh": "幫忙把成袋米糧搬進後院倉庫，省了掌櫃請兩名腳夫的錢。",
+      "fit": [
+        "Brave"
+      ]
+    },
+    "life.work.story.mkt_grocery.ok.2": {
+      "zh": "幫雜貨鋪重寫了一批工整價目牌，客人看得清清楚楚順利結帳。",
+      "fit": [
+        "Wise"
+      ]
+    },
+    "life.work.story.mkt_grocery.ok.3": {
+      "zh": "守在櫃檯認真點收銅板與碎銀，一文錢都沒找錯。",
+      "fit": [
+        "Loyal"
+      ]
+    },
+    "life.work.story.mkt_grocery.flop.1": {
+      "zh": "覺得店裡東西太便宜丟臉，擅自把草鞋改標價十倍，一整天零成交。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_grocery.flop.2": {
+      "zh": "負責看管糖果與蜜餞罐，回過神來自己先把半罐山楂條啃光了。",
+      "fit": [
+        "Playful"
+      ]
+    },
+    "life.work.story.mkt_grocery.flop.3": {
+      "zh": "顧客問「這陶罐結實嗎？」，他一巴掌拍上去示範，當場碎成拼圖。",
+      "fit": [
+        "Playful"
+      ]
+    }
   }
 }

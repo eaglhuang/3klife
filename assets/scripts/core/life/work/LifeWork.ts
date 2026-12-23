@@ -41,6 +41,8 @@ export interface LifeWorkFile {
     readonly acts: Readonly<Record<string, readonly LifeWorkActStep[]>>;
     readonly quirkActs: Readonly<Record<string, string>>;
     readonly lines: Readonly<Record<string, string>>;
+    /** 結算時的一段小故事；fit 為適合的個性 */
+    readonly stories: Readonly<Record<string, { readonly zh: string; readonly fit: readonly GeneralPersonalityType[] }>>;
 }
 
 export const LIFE_WORK = workJson as unknown as LifeWorkFile;
@@ -63,6 +65,8 @@ export interface LifeWorkResult {
     readonly exp: number;
     /** 頭上那句話的翻譯鍵；中文備援在 LIFE_WORK.lines */
     readonly lineKey: string;
+    /** 結算小故事的翻譯鍵；招牌橋段自己就是笑點，不配故事 */
+    readonly storyKey: string | null;
     readonly act: string;
     /** 出現招牌橋段時為其 id，否則 null */
     readonly quirkId: string | null;
@@ -105,8 +109,8 @@ export function workChances(venueId: string, worker: LifeWorker, file: LifeWorkF
     return { great, ok: 1 - great - flop, flop };
 }
 
-/** 擲一次結果。rng 回傳 [0,1)，用兩次：先決定結果，再挑台詞 */
-export function rollWork(venueId: string, worker: LifeWorker, rng: () => number, file: LifeWorkFile = LIFE_WORK): LifeWorkResult | null {
+/** 擲一次結果。rng 回傳 [0,1)，用三次：決定結果、挑台詞、挑故事 */
+export function rollLifeWork(venueId: string, worker: LifeWorker, rng: () => number, file: LifeWorkFile = LIFE_WORK): LifeWorkResult | null {
     const job = workJobOf(venueId, file);
     const odds = workChances(venueId, worker, file);
     if (!job || !odds) return null;
@@ -114,9 +118,10 @@ export function rollWork(venueId: string, worker: LifeWorker, rng: () => number,
     const grade: LifeWorkGrade = r < odds.flop ? 'flop' : r < odds.flop + odds.great ? 'great' : 'ok';
     const quirk = quirkOf(file, venueId, worker.generalId);
     const hit = quirk && quirk.grade === grade ? quirk : null;
-    const prefix = `life.work.${venueId}.${grade}.`;
-    const pool = Object.keys(file.lines).filter((k) => k.indexOf(prefix) === 0);
-    const pick = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+    const pick = (pool: string[]): string => pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+    const line = pick(Object.keys(file.lines).filter((k) => k.indexOf(`life.work.${venueId}.${grade}.`) === 0));
+    const tales = Object.keys(file.stories).filter((k) => k.indexOf(`life.work.story.${venueId}.${grade}.`) === 0);
+    const fitting = tales.filter((k) => file.stories[k].fit.indexOf(worker.personality) >= 0);
     return {
         venueId,
         generalId: worker.generalId,
@@ -124,7 +129,8 @@ export function rollWork(venueId: string, worker: LifeWorker, rng: () => number,
         gold: file.gold[grade],
         exp: file.exp[grade],
         skillId: bestSkill(job, worker).id,
-        lineKey: hit ? `life.work.quirk.${hit.id}` : pick,
+        lineKey: hit ? `life.work.quirk.${hit.id}` : line,
+        storyKey: hit ? null : pick(fitting.length > 0 ? fitting : tales) ?? null,
         act: (hit && file.quirkActs[hit.id]) || `${job.act}_${grade}`,
         quirkId: hit ? hit.id : null,
     };

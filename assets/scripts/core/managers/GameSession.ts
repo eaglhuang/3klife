@@ -2506,7 +2506,7 @@ export class GameSession implements AcademyRecordPort {
         this._bumpLordDeed('practice');
         // 清貧共苦：上次季末發薪欠足時練習效率打折（PoorShareEffect，係數由 settleSeasonPayroll 更新）
         const effective = { ...result, exp: Math.round(result.exp * this._poorShare.coefficient) };
-        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota);
+        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
         const out = applyPracticeResult(current, generalId, skillId, effective);
         if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
@@ -2547,6 +2547,24 @@ export class GameSession implements AcademyRecordPort {
     private _practiceSeasonKey(): string {
         const t = this.gameTime;
         return seasonKeyOf(t.currentYear, t.currentSeason);
+    }
+
+    /** 打工次數計數（存在 lifeSkills 保留鍵 __workQuota 下，見 LifeWorkQuota） */
+    private _workQuota: PracticeQuotaState = emptyPracticeQuota();
+
+    public get lifeWorkQuota(): PracticeQuotaState { return this._workQuota; }
+
+    /**
+     * 打工結算寫回：記次數並加技能經驗，再自動存檔。與練習分開計數，不吃每季練習次數。
+     * 工錢由 LifePurse 先寫進 economy，這裡的存檔會一併存到。
+     */
+    public commitLifeWork(generalId: string, skillId: string, exp: number, quota: PracticeQuotaState): void {
+        this._workQuota = quota;
+        const effective = Math.round(exp * this._poorShare.coefficient);
+        const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
+        const out = applyPracticeResult(current, generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: effective });
+        if (out.ok && out.save) this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        if (this._autoSave && this._save) void this.save();
     }
 
     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
@@ -4547,6 +4565,7 @@ export class GameSession implements AcademyRecordPort {
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
+        this._workQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
         this._stable = EMPTY_STABLE;
@@ -10510,7 +10529,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
             ...(this._occupancy.snapshot().length > 0 ? { occupancy: this._occupancy.snapshot() } : {}),
-            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
+            ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota) } : {}),
             ...(isAllyAidSaveEmpty(this._allyAid) ? {} : { allyAid: JSON.parse(JSON.stringify(this._allyAid)) as AllyAidSave }),
             ...(this._groceryMarket.log.length > 0 || Object.keys(this._groceryMarket.prevPrice).length > 0 ? { groceryMarket: this._groceryMarket } : {}),
         };
@@ -10757,6 +10776,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
+        this._workQuota = lifeSave.workQuota;
         this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
         this._allyAid = normalizeAllyAidSave(snapshot.allyAid, (allyAidTuningData as { historyLimit: number }).historyLimit).save;
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);

@@ -1,24 +1,26 @@
 /**
- * LifeWorkDesk — 打工的唯一結算入口：檢查能不能打工 → 判定結果 → 發工錢 → 加技能經驗 → 記次數。
+ * LifeWorkDesk — 打工的唯一結算入口：檢查能不能打工 → 判定結果 → 發工錢 → 記次數、加技能經驗並存檔。
  * 純邏輯，不依賴 cc。每個場景建一個；畫面只要呼叫 work()，再照結果播動作、台詞與發事件。
- *
- * 每季次數目前只在記憶體：存檔欄位要使用者核准後才加。quotaState 可取出、可帶入，到時接上即可。
  */
 import type { EnergyLevel } from '../LifeEnergy';
-import { consumePracticeQuota, normalizePracticeQuota, practiceRemaining } from '../LifeSkillPracticeQuota';
+import { consumePracticeQuota, practiceRemaining } from '../LifeSkillPracticeQuota';
 import type { PracticeQuotaConfig, PracticeQuotaState } from '../LifeSkillPracticeQuota';
-import { LIFE_WORK, rollWork, workJobOf } from './LifeWork';
+import { LIFE_WORK, rollLifeWork, workJobOf } from './LifeWork';
 import type { LifeWorkFile, LifeWorkResult, LifeWorker } from './LifeWork';
 import type { LifePurse } from './LifePurse';
 
 /** 不能打工的原因；顯示文字的翻譯鍵為 life.work.no.<原因> */
-export type LifeWorkBlock = 'no_job' | 'tired' | 'quota';
+export type LifeWorkBlock = 'no_job' | 'closed' | 'busy' | 'tired' | 'quota';
 
 export interface LifeWorkDeskPort {
     readonly purse: LifePurse;
     readonly rng: () => number;
-    /** 加技能經驗（接 session.applyLifeSkillPractice） */
-    readonly practice: (generalId: string, skillId: string, exp: number) => void;
+    /** 正在出征、出任務、出巡、上學府的人不能打工；由共用的武將行程回答 */
+    readonly isBusy: (generalId: string) => boolean;
+    /** 本季打工次數（session.lifeWorkQuota） */
+    readonly quota: () => PracticeQuotaState;
+    /** 寫回次數與經驗並存檔（session.commitLifeWork） */
+    readonly commit: (generalId: string, skillId: string, exp: number, quota: PracticeQuotaState) => void;
 }
 
 export interface LifeWorkRequest {
@@ -31,7 +33,7 @@ export interface LifeWorkRequest {
 
 export type LifeWorkOutcome =
     | { readonly ok: false; readonly reason: LifeWorkBlock }
-    | { readonly ok: true; readonly result: LifeWorkResult; readonly pay: 'paid' | 'pending'; readonly left: number };
+    | { readonly ok: true; readonly result: LifeWorkResult; readonly left: number };
 
 /** 事件的時間欄位，由場景提供 */
 export interface LifeWorkMoment {
@@ -42,40 +44,36 @@ export interface LifeWorkMoment {
 }
 
 export class LifeWorkDesk {
-    private quota: PracticeQuotaState;
     private readonly limits: PracticeQuotaConfig;
 
-    public constructor(private readonly port: LifeWorkDeskPort, savedQuota: unknown = null, private readonly file: LifeWorkFile = LIFE_WORK) {
-        this.quota = normalizePracticeQuota(savedQuota);
+    public constructor(private readonly port: LifeWorkDeskPort, private readonly file: LifeWorkFile = LIFE_WORK) {
         this.limits = { perGeneralPerSeason: file.perSeason, protagonistPerSeason: file.perSeason };
-    }
-
-    public get quotaState(): PracticeQuotaState {
-        return this.quota;
     }
 
     /** 這位武將本季還能打工幾次 */
     public left(generalId: string, seasonKey: string): number {
-        return practiceRemaining(this.quota, seasonKey, generalId, this.limits);
+        return practiceRemaining(this.port.quota(), seasonKey, generalId, this.limits);
     }
 
-    /** 能打工回 null，否則回原因（給按鈕變灰用） */
+    /** 能打工回 null，否則回原因（給按鈕變灰用）。closed＝第一次發薪前，還不能付工錢 */
     public blockOf(req: LifeWorkRequest): LifeWorkBlock | null {
-        if (!workJobOf(req.venueId, this.file) || !req.worker.generalId) return 'no_job';
+        const id = req.worker.generalId;
+        if (!workJobOf(req.venueId, this.file) || !id) return 'no_job';
+        if (!this.port.purse.ready) return 'closed';
+        if (this.port.isBusy(id)) return 'busy';
         if (req.energy === 'exhausted') return 'tired';
-        return this.left(req.worker.generalId, req.seasonKey) > 0 ? null : 'quota';
+        return this.left(id, req.seasonKey) > 0 ? null : 'quota';
     }
 
     public work(req: LifeWorkRequest): LifeWorkOutcome {
         const reason = this.blockOf(req);
         if (reason) return { ok: false, reason };
-        const result = rollWork(req.venueId, req.worker, this.port.rng, this.file);
-        if (!result) return { ok: false, reason: 'no_job' };
+        const result = rollLifeWork(req.venueId, req.worker, this.port.rng, this.file);
         const id = req.worker.generalId;
-        this.quota = consumePracticeQuota(this.quota, req.seasonKey, id, this.limits).state;
-        const pay = this.port.purse.earn(id, result.gold) === 'paid' ? 'paid' : 'pending';
-        this.port.practice(id, result.skillId, result.exp);
-        return { ok: true, result, pay, left: this.left(id, req.seasonKey) };
+        if (!result) return { ok: false, reason: 'no_job' };
+        if (!this.port.purse.earn(id, result.gold)) return { ok: false, reason: 'closed' };
+        this.port.commit(id, result.skillId, result.exp, consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limits).state);
+        return { ok: true, result, left: this.left(id, req.seasonKey) };
     }
 }
 
@@ -94,6 +92,6 @@ export function workHappening(result: LifeWorkResult, at: LifeWorkMoment) {
         causeId: at.causeId ?? null,
         reason: result.quirkId ? `work.quirk.${result.quirkId}` : `work.${result.grade}`,
         effects: { gold: result.gold },
-        extra: { jobId: result.venueId, grade: result.grade, lineKey: result.lineKey, act: result.act, skill: result.skillId },
+        extra: { jobId: result.venueId, grade: result.grade, lineKey: result.lineKey, storyKey: result.storyKey ?? '', act: result.act, skill: result.skillId },
     };
 }

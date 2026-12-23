@@ -4,8 +4,7 @@
  * 每個場景自己建一個，把讀寫經濟資料的方法交進來。
  *
  * 注意：第一次季度發薪之前，經濟資料還沒建立（read 回 null）。
- * 這時若由這裡先建立，府庫會少掉開局的錢，所以工錢先記在 pending，等資料出現再入帳。
- * pending 只在記憶體；離開場景時經濟資料仍未建立，這筆錢就會消失。
+ * 這時若由這裡先建立，府庫會少掉開局的錢，所以 ready 為 false 時一律不收也不付。
  */
 import type { EconomySaveSlice } from '../../shared-base/SharedBaseTypes';
 
@@ -15,62 +14,40 @@ export interface LifePursePort {
     readonly commit: (next: EconomySaveSlice) => void;
 }
 
-export type LifePurseEarn = 'paid' | 'pending' | 'rejected';
-
 const whole = (n: number): number => (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
 
 export class LifePurse {
-    private readonly waiting = new Map<string, number>();
-
     public constructor(private readonly port: LifePursePort) {}
 
-    /** 現在能花的錢（不含 pending） */
+    /** 能不能進出帳；第一次發薪後才會是 true */
+    public get ready(): boolean {
+        return this.port.read() !== null;
+    }
+
     public balance(generalId: string): number {
-        this.flush();
         return this.held(this.port.read(), generalId);
     }
 
-    /** 已賺到、還沒入帳的錢 */
-    public pending(generalId: string): number {
-        return this.waiting.get(generalId) ?? 0;
-    }
-
     /** 只給結算程式用 */
-    public earn(generalId: string, amount: number): LifePurseEarn {
-        const gold = whole(amount);
-        if (!generalId || gold <= 0) return 'rejected';
-        this.waiting.set(generalId, this.pending(generalId) + gold);
-        return this.flush() ? 'paid' : 'pending';
+    public earn(generalId: string, amount: number): boolean {
+        return this.move(generalId, whole(amount), 1);
     }
 
     /** 花錢；不夠就回 false，一毛都不扣 */
     public spend(generalId: string, amount: number): boolean {
-        const gold = whole(amount);
-        if (!generalId || gold <= 0) return false;
-        this.flush();
-        const now = this.port.read();
-        if (!now || this.held(now, generalId) < gold) return false;
-        this.write(now, { [generalId]: this.held(now, generalId) - gold });
-        return true;
+        return this.move(generalId, whole(amount), -1);
     }
 
-    /** 把等著入帳的工錢記進去；經濟資料還沒建立就回 false，錢繼續留著 */
-    public flush(): boolean {
+    private move(generalId: string, gold: number, sign: 1 | -1): boolean {
         const now = this.port.read();
-        if (!now) return false;
-        if (this.waiting.size === 0) return true;
-        const changed: Record<string, number> = {};
-        this.waiting.forEach((gold, id) => { changed[id] = this.held(now, id) + gold; });
-        this.write(now, changed);
-        this.waiting.clear();
+        if (!now || !generalId || gold <= 0) return false;
+        const after = this.held(now, generalId) + sign * gold;
+        if (after < 0) return false;
+        this.port.commit({ ...now, personalGold: { ...now.personalGold, [generalId]: after } });
         return true;
     }
 
     private held(slice: EconomySaveSlice | null, generalId: string): number {
         return whole(slice?.personalGold[generalId] ?? 0);
-    }
-
-    private write(now: EconomySaveSlice, changed: Record<string, number>): void {
-        this.port.commit({ ...now, personalGold: { ...now.personalGold, ...changed } });
     }
 }

@@ -1,8 +1,13 @@
 import { TestSuite, assert } from './TestRunner';
-import { LIFE_WORK, rollWork, workActSteps, workChances } from '../assets/scripts/core/life/work/LifeWork';
+import { LIFE_WORK, rollLifeWork, workActSteps, workChances } from '../assets/scripts/core/life/work/LifeWork';
 import type { LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
 import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../assets/scripts/core/life/work/LifeWorkDesk';
+import { normalizeWorkQuota } from '../assets/scripts/core/life/work/LifeWorkQuota';
+import { emptyPracticeQuota } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
+import { LifeWorksLedger, mergeLifeSkillsSave, splitLifeSkillsSave } from '../assets/scripts/core/life/LifeWorks';
+import type { LifeSkillsSave } from '../assets/scripts/core/life/LifeWorks';
+import { guardLifeSkillsSave } from '../assets/scripts/core/economy/EconomySaveGuard';
 import type { EconomySaveSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import { LIFE_WORK_FX_IDS, workFxShapes } from '../assets/scripts/ui/life/LifeWorkFx';
 import clipsJson from '../assets/resources/data/q-motion-clips.json';
@@ -18,6 +23,16 @@ function economy(start: EconomySaveSlice | null): { box: { slice: EconomySaveSli
     const box = { slice: start, commits: 0 };
     const purse = new LifePurse({ read: () => box.slice, commit: (n) => { box.slice = n; box.commits++; } });
     return { box, purse };
+}
+
+function shop(purse: LifePurse) {
+    const log: string[] = [];
+    let quota = emptyPracticeQuota();
+    const desk = new LifeWorkDesk({
+        purse, rng: () => 0.99, isBusy: (id) => id === 'ma-chao', quota: () => quota,
+        commit: (g, s, e, q) => { log.push(`${g}|${s}|${e}`); quota = q; },
+    });
+    return { desk, log, req: { venueId: 'mkt_smithy', worker: who('zhao-yun', 'Loyal'), seasonKey: '190-1' } };
 }
 
 export function createLifeWorkSuite(): TestSuite {
@@ -46,6 +61,7 @@ export function createLifeWorkSuite(): TestSuite {
         const map: Record<string, string> = {};
         for (const r of (requestJson as { requests: { key: string; zhTW: string }[] }).requests) map[r.key] = r.zhTW;
         for (const k of Object.keys(LIFE_WORK.lines)) assert.equals(map[k], LIFE_WORK.lines[k]);
+        for (const k of Object.keys(LIFE_WORK.stories)) assert.equals(map[k], LIFE_WORK.stories[k].zh);
     });
 
     suite.test('機會：總和為 1，技能越高越順，個性合適比不合適好', () => {
@@ -66,70 +82,83 @@ export function createLifeWorkSuite(): TestSuite {
 
     suite.test('張飛端茶多半砸杯子，呂布嚇跑客人；練到滿級就不再特別出糗', () => {
         assert.equals(workChances('mkt_teahouse', who('zhang-fei', 'Brave'))!.flop > 0.6, true);
-        const zf = rollWork('mkt_teahouse', who('zhang-fei', 'Brave'), () => 0)!;
+        const zf = rollLifeWork('mkt_teahouse', who('zhang-fei', 'Brave'), () => 0)!;
         assert.equals(zf.lineKey, 'life.work.quirk.zhang_fei_tea');
         assert.equals(workActSteps(zf.act).some((s) => s.fx === 'smash'), true);
-        assert.equals(rollWork('mkt_grocery', who('lu-bu', 'Brave'), () => 0)!.act, 'scare');
+        assert.equals(rollLifeWork('mkt_grocery', who('lu-bu', 'Brave'), () => 0)!.act, 'scare');
         const master = workChances('mkt_teahouse', who('zhang-fei', 'Brave', 5))!.flop;
         assert.equals(near(master, workChances('mkt_teahouse', who('x', 'Brave', 5))!.flop), true);
     });
 
     suite.test('沒有這份工作時回 null；亂數回 1 也不會壞', () => {
-        assert.equals(rollWork('nowhere', who('x', 'Loyal'), () => 0), null);
-        assert.equals(rollWork('toString', who('x', 'Loyal'), () => 0), null);
-        assert.equals(!!LIFE_WORK.lines[rollWork('mkt_smithy', who('x', 'Loyal'), () => 1)!.lineKey], true);
+        assert.equals(rollLifeWork('nowhere', who('x', 'Loyal'), () => 0), null);
+        assert.equals(rollLifeWork('toString', who('x', 'Loyal'), () => 0), null);
+        assert.equals(!!LIFE_WORK.lines[rollLifeWork('mkt_smithy', who('x', 'Loyal'), () => 1)!.lineKey], true);
     });
 
     suite.test('荷包：工錢進武將自己的錢，府庫不變；不夠花就不扣', () => {
         const { box, purse } = economy(slice({ 'guan-yu': 3 }));
-        assert.equals(purse.earn('guan-yu', 12), 'paid');
+        assert.equals(purse.earn('guan-yu', 12), true);
         assert.equals(purse.balance('guan-yu'), 15);
         assert.equals(purse.spend('guan-yu', 10), true);
-        assert.equals(purse.spend('guan-yu', 6), false);
-        assert.equals(purse.spend('guan-yu', -5), false);
-        assert.equals(purse.spend('guan-yu', NaN), false);
+        for (const bad of [6, -5, 0, NaN, Infinity]) assert.equals(purse.spend('guan-yu', bad), false);
         assert.equals(purse.balance('guan-yu'), 5);
         assert.equals(box.slice!.treasury.gold, 500);
-        assert.equals(purse.earn('', 5), 'rejected');
+        assert.equals(purse.earn('', 5), false);
     });
 
-    suite.test('荷包：經濟資料還沒建立時不代為建立；工錢先等著，之後只入帳一次', () => {
+    suite.test('荷包：第一次發薪前不代為建立經濟資料，也不讓人白做工', () => {
         const { box, purse } = economy(null);
-        assert.equals(purse.earn('lu-bu', 4), 'pending');
-        assert.equals(purse.earn('lu-bu', 12), 'pending');
-        assert.equals(box.slice, null);
-        assert.equals(purse.pending('lu-bu'), 16);
-        assert.equals(purse.spend('lu-bu', 1), false);
-        box.slice = slice({ 'lu-bu': 100 });
-        assert.equals(purse.balance('lu-bu'), 116);
-        assert.equals(purse.balance('lu-bu'), 116);
-        assert.equals(purse.pending('lu-bu'), 0);
-        assert.equals(box.commits, 1);
+        assert.equals(purse.ready || purse.earn('lu-bu', 4) || purse.spend('lu-bu', 1), false);
+        assert.equals(box.commits, 0);
+        const { desk, req } = shop(purse);
+        assert.equals(desk.blockOf(req), 'closed');
+        box.slice = slice();
+        assert.equals(desk.blockOf(req), null);
     });
 
     suite.test('結算：每季四次、換季重來；被擋下時不發錢也不加經驗', () => {
         const { purse } = economy(slice());
-        const exps: string[] = [];
-        const desk = new LifeWorkDesk({ purse, rng: () => 0.99, practice: (g, s, e) => { exps.push(`${g}|${s}|${e}`); } });
-        const req = { venueId: 'mkt_smithy', worker: who('zhao-yun', 'Loyal'), seasonKey: '190-1' };
+        const { desk, req, log } = shop(purse);
         assert.equals(desk.blockOf({ ...req, energy: 'exhausted' }), 'tired');
         assert.equals(desk.blockOf({ ...req, venueId: 'nowhere' }), 'no_job');
+        assert.equals(desk.blockOf({ ...req, worker: who('ma-chao', 'Brave') }), 'busy');
         for (let i = 3; i >= 0; i--) {
             const out = desk.work(req);
-            assert.equals(out.ok && out.left === i && out.pay === 'paid', true);
+            assert.equals(out.ok && out.left === i, true);
         }
         const no = desk.work(req);
         assert.equals(!no.ok && no.reason === 'quota', true);
         assert.equals(purse.balance('zhao-yun'), 48);
-        assert.equals(exps.length, 4);
-        assert.equals(exps[0], 'zhao-yun|smithing|2');
-        const again = new LifeWorkDesk({ purse, rng: () => 0.99, practice: () => undefined }, JSON.parse(JSON.stringify(desk.quotaState)));
-        assert.equals(again.left('zhao-yun', '190-1'), 0);
+        assert.equals(log.join(), 'zhao-yun|smithing|2,zhao-yun|smithing|2,zhao-yun|smithing|2,zhao-yun|smithing|2');
         assert.equals(desk.work({ ...req, seasonKey: '190-2' }).ok, true);
     });
 
+    suite.test('存檔：舊存檔沒有打工次數照常讀；新欄位存讀一致，超量與壞值會修正', () => {
+        const old = splitLifeSkillsSave({ 'zhang-fei': { smithing: 30 }, __practiceQuota: { season: '190-1', counts: { 'zhang-fei': 2 } } } as unknown as LifeSkillsSave);
+        assert.equals(Object.keys(old.workQuota.counts).length, 0);
+        assert.equals(old.quota.counts['zhang-fei'], 2);
+        const kept = guardLifeSkillsSave({ 'zhang-fei': { smithing: 30 }, __workQuota: { season: '190-1', counts: { 'zhang-fei': 3 } } });
+        const now = splitLifeSkillsSave(kept as LifeSkillsSave);
+        assert.equals(Object.keys(now.exp).join(), 'zhang-fei');
+        assert.equals(now.workQuota.counts['zhang-fei'], 3);
+        const again = splitLifeSkillsSave(JSON.parse(JSON.stringify(mergeLifeSkillsSave(now.exp, new LifeWorksLedger(), now.quota, now.workQuota))));
+        assert.equals(JSON.stringify(again.workQuota), JSON.stringify(now.workQuota));
+        assert.equals(mergeLifeSkillsSave({}, new LifeWorksLedger(), old.workQuota, old.workQuota), undefined);
+        const fixed = normalizeWorkQuota({ season: '190-1', counts: { a: 99, b: -1, c: 'x', d: 2.9, e: 0.5 } });
+        assert.equals(JSON.stringify(fixed.counts), JSON.stringify({ a: 4, d: 2 }));
+        for (const bad of [null, 5, 'x', [], { season: 1, counts: {} }]) assert.equals(normalizeWorkQuota(bad).season, '');
+    });
+
+    suite.test('故事：36 則都有；挑合個性的，招牌橋段不配故事', () => {
+        assert.equals(Object.keys(LIFE_WORK.stories).length, 36);
+        const r = rollLifeWork('mkt_smithy', who('x', 'Playful'), () => 0.99)!;
+        assert.equals(r.storyKey, 'life.work.story.mkt_smithy.ok.3');
+        assert.equals(rollLifeWork('mkt_grocery', who('lu-bu', 'Brave'), () => 0)!.storyKey, null);
+    });
+
     suite.test('事件：只放代號，搞砸算 fail，工錢放 effects.gold', () => {
-        const e = workHappening(rollWork('mkt_grocery', who('lu-bu', 'Brave'), () => 0)!, { season: 3, slotSeq: 9, atSec: 1.5 });
+        const e = workHappening(rollLifeWork('mkt_grocery', who('lu-bu', 'Brave'), () => 0)!, { season: 3, slotSeq: 9, atSec: 1.5 });
         assert.equals(e.outcome, 'fail');
         assert.equals(e.effects.gold, LIFE_WORK.gold.flop);
         assert.equals(e.causeId, null);
