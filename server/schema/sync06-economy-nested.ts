@@ -22,7 +22,7 @@ export const MAX_LISTINGS = 500;
 export const MAX_DEPTH = 8;
 
 const ROOT_SET = new Set(ECONOMY_NESTED_ROOTS);
-const LIFE_SKILLS_OWN_KEYS = new Set(['lifeWorks', '__practiceQuota']);
+const LIFE_SKILLS_OWN_KEYS = new Set(['lifeWorks', '__practiceQuota', '__workQuota']);
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
     return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -102,7 +102,7 @@ export function validateEconomyNestedPatch(segments: readonly string[], op: stri
     }
 
     if (rootKey === 'lifeSkills') {
-        // lifeWorks 帳本與 __practiceQuota 由各自的解析器驗證，這裡不掃描（與客戶端 EconomySaveGuard 一致）。
+        // lifeWorks 帳本、__practiceQuota 與 __workQuota 由各自的解析器驗證，這裡不掃描（與客戶端 EconomySaveGuard 一致）。
         if (segments.length >= 2 && LIFE_SKILLS_OWN_KEYS.has(segments[1])) return null;
         if (segments.length === 1 && isPlainObject(value)) {
             const filtered: Record<string, unknown> = {};

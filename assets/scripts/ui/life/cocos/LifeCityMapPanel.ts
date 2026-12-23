@@ -15,6 +15,8 @@ import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/Life
 import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
+import { LifeMarketMapView } from './LifeMarketMapView';
+import type { MapCam } from '../LifeMarketMapModel';
 import type { CityRoads } from '../LifeCityQHeadModel';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -62,6 +64,8 @@ export class LifeCityMapPanel extends Component {
     private artSprites: Sprite[] = [];
     private tipLabel: Label | null = null;
     private artToken = 0;
+    /** 市井區地圖看到哪裡；進景點再回來時接著看 */
+    private marketCam: MapCam | null = null;
     /** 自己借的場景圖：紙底與地圖留到關閉，景點圖只留目前和上一張（每張 1280x720 約 3.7 MB） */
     private readonly artRefs = new ArtRefKeeper<SpriteFrame>(2);
 
@@ -154,6 +158,10 @@ export class LifeCityMapPanel extends Component {
             this.renderWorld();
             return;
         }
+        if (this.st.level === 'district' && this.zoneId === 'mkt') {
+            this.renderMarket();
+            return;
+        }
         const { w, h } = this;
         const pw = w * (h > w ? 0.96 : 0.8);
         const left = (w - pw) / 2;
@@ -227,15 +235,45 @@ export class LifeCityMapPanel extends Component {
         LifeCityQHeadLayer.mount(this.content, { x: x0, y: y0, w: size.w, h: size.h },
             (portrait ? qheadRoadsJson.portrait : qheadRoadsJson.landscape) as unknown as CityRoads, (k, zh) => this.tr(k, zh));
 
+        this.topBar(barH, `‹ ${this.tr('life.street_entry.back', '回大街')}`, () => this.onClose(),
+            `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'));
+    }
+
+    /** 市井區：整張分區地圖，可拖曳縮放；點店家進景點頁，路上小人可以戳、抓、丟 */
+    private renderMarket(): void {
+        const { w, h } = this;
+        const barH = h * (h > w ? 0.09 : 0.13);
+        LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam }, {
+            tr: (k, zh) => this.tr(k, zh),
+            spot: (id) => {
+                const s = findSpot(this.city, id);
+                return s ? { name: s.name, preparing: isPreparing(s) } : null;
+            },
+            onSpot: (id) => {
+                this.st = jumpToSpot(this.city, id);
+                this.render();
+            },
+            onCam: (cam) => { this.marketCam = cam; },
+        });
+        this.topBar(barH, `‹ ${this.tr('life.citymap.back', '返回')}`, () => {
+            this.st = navStart();
+            this.render();
+        }, this.zoneName(this.zoneId), this.tr('life.citymap.marketHint', '點店家進去，按住小人可以抓起來'));
+    }
+
+    /** 滿版地圖頁的標題列：左邊返回，中間標題與提示，右邊錢數 */
+    private topBar(barH: number, back: string, onBack: () => void, title: string, hint: string): void {
+        const { w, h } = this;
         const bar = makeBox(this.content, 'TopBar', C_PANEL);
         this.put(bar, w / 2, h - barH / 2, w, barH);
+        bar.on(Node.EventType.TOUCH_START, () => undefined); // 擋住，別點到底下的地圖
         const btnW = Math.min(w * 0.24, barH * 2);
-        this.button('Close', C_INNER, `‹ ${this.tr('life.street_entry.back', '回大街')}`, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, () => this.onClose());
+        this.button('Close', C_INNER, back, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, onBack);
         const money = this.host.money?.() ?? '';
         const titleW = (money ? w * 0.68 : w * 0.96) - btnW;
         const titleX = btnW + 20 + titleW / 2;
-        this.label(this.content, `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
-        this.label(this.content, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'), Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
+        this.label(this.content, title, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
+        this.label(this.content, hint, Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
         if (money) this.label(this.content, money, Math.round(barH * 0.24), C_TEXT, w * 0.85, h - barH / 2, w * 0.28, barH * 0.8);
     }
 

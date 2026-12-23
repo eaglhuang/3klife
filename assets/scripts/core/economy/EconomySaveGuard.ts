@@ -23,6 +23,7 @@ export interface SaveGuardOptions {
 
 const LIFE_WORKS_KEY = 'lifeWorks';
 const PRACTICE_QUOTA_KEY = '__practiceQuota';
+const WORK_QUOTA_KEY = '__workQuota';
 
 const defaultWarn = (message: string): void => console.warn(message);
 
@@ -147,14 +148,14 @@ export function guardEconomySlice(raw: unknown, opts: SaveGuardOptions = {}): Ec
 
 /**
  * 讀回生活技能經驗：武將鍵下的「技能 → 經驗」項目，非有限或負數的丟棄。
- * lifeWorks 與 __practiceQuota 鍵原樣保留，交給各自的解析器處理。
+ * lifeWorks、__practiceQuota 與 __workQuota 鍵原樣保留，交給各自的解析器處理。
  */
 export function guardLifeSkillsSave(raw: unknown, opts: SaveGuardOptions = {}): Record<string, unknown> | undefined {
     if (!isPlainObject(raw)) return undefined;
     const warn = opts.warn ?? defaultWarn;
     const out: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(raw)) {
-        if (key === LIFE_WORKS_KEY || key === PRACTICE_QUOTA_KEY) {
+        if (key === LIFE_WORKS_KEY || key === PRACTICE_QUOTA_KEY || key === WORK_QUOTA_KEY) {
             out[key] = value;
             continue;
         }

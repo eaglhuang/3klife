@@ -1106,6 +1106,13 @@
       "screen": "life",
       "maxWidth": 16,
       "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.citymap.marketHint",
+      "zhTW": "點店家進去，按住小人可以抓起來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     }
   ]
 }
