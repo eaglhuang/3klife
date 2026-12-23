@@ -31,6 +31,8 @@ export interface LessonGainSplit {
 /** 上課演出的輸入：一律在引擎結算之後才建立，演出不影響結果 */
 export interface LessonSceneInput {
     studentId: string;
+    /** 本人立繪用的 id（有 portraitKey 用它）；沒給＝studentId */
+    studentArtId?: string;
     studentName: string;
     /** 學員性別（缺＝男）；沒圖時決定剪影髮型 */
     studentGender?: string | null;
@@ -108,6 +110,8 @@ export interface MobileMentor {
 
 export interface AcademyMobileData {
     studentId: string;
+    /** 本人立繪用的 id（有 portraitKey 用它）；沒給＝studentId */
+    studentArtId?: string;
     studentName: string;
     /** 學生性別與年齡（缺＝男、teen）；決定學生圖與剪影 */
     studentGender?: string | null;

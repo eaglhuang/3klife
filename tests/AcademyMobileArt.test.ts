@@ -15,7 +15,10 @@ import {
     courseIconOf,
     headOf,
     sceneOf,
+    MODEST_STUDENT_PORTRAIT_IDS,
     studentChibiOf,
+    studentHeadOf,
+    studentShadowOf,
     studentGenderOf,
     studentHeroOf,
     studentStageOf,
@@ -56,23 +59,21 @@ export function createAcademyMobileArtSuite(): TestSuite {
         }
     });
 
-    suite.test('學員大立繪只用學員自己的圖，不含任何武將 id 或立繪路徑', () => {
-        for (const id of SAMPLE_IDS) {
-            for (const gender of ['女', '男', null]) {
-                for (const age of [8, 14, 15, null]) {
-                    const list = studentHeroOf(id, { gender, age });
-                    assert.equals(1, list.length, `${id} 學員大立繪應為 1 個候選`);
-                    assert.contains(list[0], 'sprites/generals/students/student_', `${id} 應走學員圖目錄：${list[0]}`);
-                    for (const p of list) {
-                        assert.notContains(p, 'allure', `${id} 學員路徑含 allure：${p}`);
-                        assert.notContains(p, 'portrait', `${id} 學員路徑不得落到武將立繪：${p}`);
-                        for (const g of ['zhang', 'da_qiao', 'cao', 'liu', 'sun', 'lu_bu']) {
-                            assert.notContains(p, g, `${id} 學員路徑不得含武將名：${p}`);
-                        }
-                    }
-                }
-            }
+    suite.test('學員大圖：學員圖優先，本人立繪只限審過名單，最後是存在的剪影底圖', () => {
+        const zhao = studentHeroOf('zhao-yun', { gender: '男', age: 16 });
+        assert.equals('sprites/generals/students/student_teen_m_full', zhao[0]);
+        assert.equals('sprites/generals/zhao_yun_portrait', zhao[1]);
+        assert.equals(studentShadowOf({ gender: '男' }), zhao[zhao.length - 1]);
+        for (const id of ['da-qiao', 'cai-yan', 'wang-yuan-ji', 'zhang-chun-hua', 'child_1', 'unknown-person']) {
+            const list = studentHeroOf(id, { gender: '女', age: 12 });
+            assert.equals(2, list.length, `${id} 不得用本人立繪`);
+            assert.equals(studentShadowOf({ gender: '女' }), list[1]);
+            assert.equals(1, studentChibiOf(id, { gender: '女' }).length, `${id} 不得用本人 Q 版`);
+            assert.equals(0, studentHeadOf(id).length);
         }
+        for (const gender of ['男', '女']) assert.isTrue(existsRes(studentShadowOf({ gender })), '剪影底圖不存在');
+        for (const id of MODEST_STUDENT_PORTRAIT_IDS) assert.isTrue(existsRes(studentHeroOf(id)[1]), `${id} 立繪不存在`);
+        assert.isTrue(studentChibiOf('zhao-yun').some(existsRes));
     });
 
     suite.test('學員圖檔名依年紀段與性別：child／teen × f／m × full／chibi', () => {
@@ -91,15 +92,6 @@ export function createAcademyMobileArtSuite(): TestSuite {
         assert.equals('child', studentStageOf(14));
         assert.equals('teen', studentStageOf(15));
         assert.equals('sprites/generals/students/student_teen_m_full', studentHeroOf('x')[0]);
-    });
-
-    suite.test('無學員圖時呼叫端畫剪影：學員候選只指向 students 目錄，沒有任何武將 fallback', () => {
-        for (const g of ['女', '男', null]) {
-            for (const age of [10, 18, null]) {
-                assert.isTrue(studentHeroOf('child_1', { gender: g, age }).every((p) => p.startsWith('sprites/generals/students/')), '大立繪只能是學員圖');
-                assert.isTrue(studentChibiOf('child_1', { gender: g, age }).every((p) => p.startsWith('sprites/generals/students/')), 'Q 版只能是學員圖');
-            }
-        }
     });
 
     suite.test('Q 頭候選：樣本武將至少一張存在；未知頭像備援依性別檔案存在', () => {

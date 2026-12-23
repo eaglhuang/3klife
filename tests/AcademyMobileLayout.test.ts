@@ -7,7 +7,7 @@ import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySession
 import { academyMobileEligible, academyMobileScreen, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
 import { uxFitText, uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
-import { courseIconOf, sceneOf, studentHeroOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
+import { courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
 import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
 import { ACADEMY_COURSE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import * as fs from 'fs';
@@ -19,6 +19,8 @@ const ART: MobileArt = {
     sceneOf: (s) => [`life/scenes/${s}`, 'life/scenes/edu_academy'],
     courseIconOf: (s) => [`icons/${s}`],
     studentHeroOf: (id) => [`hero/${id}`],
+    studentShadowOf: () => 'hero/shadow',
+    studentHeadOf: () => [],
 };
 const NO_I18N = () => undefined;
 
@@ -113,21 +115,22 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         assert.isTrue(heads.every((x) => x.id !== 'm0' && x.hideIfMissing === true));
     });
 
-    suite.test('學生位置（選課、事件、結算）：依性別年齡取學生圖並帶剪影備援，不用任何頭像或立繪', () => {
+    suite.test('學生位置（選課、事件、結算）：學員圖→剪影底圖，不合格立繪與武將頭像都不用', () => {
         const girl = { ...mobile(), studentGender: '女', studentAge: 12 };
-        const art: MobileArt = { ...ART, studentHeroOf };
+        const art: MobileArt = { ...ART, studentHeroOf, studentShadowOf, studentHeadOf };
         const panel = (action: string) => ({ title: '', body: '內容', buttons: [{ action, label: '好', enabled: true }] });
         for (const patch of [{}, { panel: panel('confirm') }, { panel: panel('pick:0') }] as Partial<AcademySessionExtra>[]) {
             const ex = extra('str', 5, { mobile: girl, ...patch });
             const view = academySessionPageView(inputOf(ex), NO_I18N);
             const screen = academyMobileScreen(390, 844, view, ex, girl, { left: 0, right: 0, top: 0, bottom: 0 }, { art, lookup: NO_I18N, menuOpen: false, hidePanel: false });
             assert.isFalse(screen.items.some((i) => i.k === 'head' && i.id === girl.studentId), '學生不可用武將頭像');
-            const sils = screen.items.filter((i): i is UxImage => i.k === 'image' && !!i.silhouette);
-            assert.isTrue(sils.length > 0);
-            for (const s of sils) {
-                assert.equals('f', s.silhouette!.gender);
-                assert.equals('child', s.silhouette!.stage);
-                assert.isTrue(s.path === '' || s.path === 'sprites/generals/students/student_child_f_full', s.path);
+            const heroes = screen.items.filter((i): i is UxImage => i.k === 'image' && !!i.shadowPath);
+            assert.isTrue(heroes.length > 0);
+            for (const h of heroes) {
+                assert.equals('hero', h.fit);
+                assert.equals('sprites/generals/students/student_child_f_full', h.path);
+                assert.equals(1, h.alts!.length);
+                assert.equals(h.shadowPath, h.alts![0]);
             }
         }
     });
