@@ -118,7 +118,22 @@ export function createLifePreferenceSuite(): TestSuite {
                 }
             }
         }
-        assert.isTrue(guan / 4 >= 7 && guan / 4 <= 12, `關羽平均 ${guan / 4}`);
+        assert.isTrue(guan / 4 >= 8 && guan / 4 <= 12, `關羽平均 ${guan / 4}`);
+    });
+
+    suite.test('大喬小喬約貂蟬，多半是戲台、茶肆、逛街、小酌', () => {
+        const outings = ['mkt_theater', 'mkt_teahouse', 'mkt_street', 'mkt_tavern'];
+        const pals: Array<[string, string, SchedulePersona]> = [['da-qiao', '大喬', 'P_CALM'], ['xiao-qiao', '小喬', 'P_WITTY']];
+        let all = 0;
+        let out = 0;
+        for (const seed of ['cmp', 'a', 'b', 'c']) {
+            const friends = pals.map(([id, name, persona]) => ({ id, name, persona, role: 'female_general' as const, friendship: 80, sociability: 70, slots: plan(input({ seed, days: 30, subject: subject({ id, name, persona, role: 'female_general' }) })).slots }));
+            for (const x of plan(input({ seed, days: 30, subject: who('diao-chan'), friends })).slots.filter((v) => v.reason === 'friend.pull')) {
+                all += 1;
+                if (outings.includes(x.locationId)) out += 1;
+            }
+        }
+        assert.isTrue(all > 10 && out / all >= 0.7, `${out}/${all}`);
     });
 
     suite.test('偏移：每季最多 12、總共 30、整季沒往來退 3，存得回來', () => {
