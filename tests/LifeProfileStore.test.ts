@@ -153,9 +153,10 @@ export function createLifeProfileStoreSuite(): TestSuite {
         assert.equals(0, refuseTeamChance(other, ctx(), 'liu-bei', 'sun-quan', 8, SEEDS), '別人殺的不算孫權頭上');
     });
 
-    suite.test('v2 種子：無低於 -40 的宿怨；呂布斬董卓偵測不到，保持宿怨', () => {
+    suite.test('v2 種子：無低於 -40 的宿怨；呂布斬董卓可由敵將陣亡偵測', () => {
         assert.equals('', SEEDS.clampedFeuds.join(','), '沒有要夾到 -40 的宿怨');
-        assert.equals('REL_056:EVT_LU_BU_SLAYS_DONG', SEEDS.undetectedEvents.join(','), '列出偵測不到的前提事件');
+        assert.equals('', SEEDS.undetectedEvents.join(','), '前提事件都偵測得到');
+        assert.isTrue(SEEDS.upgradesFor('dong-zhuo', 'lu-bu').length > 0, '呂布斬董卓會升級');
     });
 
     suite.test('種子與既有史實檔沒有衝突；衝突時以既有檔為準', () => {
@@ -220,6 +221,52 @@ export function createLifeProfileStoreSuite(): TestSuite {
         again.setSaveService(new PlayerSaveService(adapter));
         assert.isTrue(await again.load(), '讀得回');
         assert.equals(targets, again.lifeProfileOf('liu-bei')!.relations.map((r) => r.target).sort().join(','), '往返一致');
+    });
+
+    suite.test('容量：300 位塞滿含字典不超過 40 KB，重要關係都在，細的最多 100 位', () => {
+        const s: LifeProfileState = {};
+        const ids = (data('generals.json') as Array<{ id: string }>).map((g) => g.id);
+        const all = ids.concat(Array.from({ length: 300 - ids.length }, (_, i) => `life-child-${i}`));
+        const traits = ['work', 'martial', 'study', 'social', 'fun', 'family', 'adventure', 'rest'] as const;
+        const vital: Array<[string, string]> = [];
+        all.forEach((id, i) => {
+            updateLifeProfile(s, id, 'fine', (p) => {
+                traits.forEach((t, k) => { p.traits[t] = ((i + k) % 40) - 20 || 5; });
+                p.job = 'warrior';
+                p.places = [0, 1, 2, 3, 4].map((k) => ({ id: LIFE_PLACE_CODES[k], count: 9 }));
+                p.skills = ['cooking', 'fishing', 'calligraphy'];
+                for (let k = 0; k < 12; k++) p.relations.push({ target: ids[(i * 7 + k * 13 + 1) % ids.length], kind: k === 0 ? 'sworn' : k === 1 ? 'married' : k === 2 ? 'grudge' : 'companion', strength: k === 2 ? -100 : 55, cause: k === 2 ? 'P' : 'N', season: 12 });
+                for (let k = 0; k < 16; k++) p.events.push({ type: 'defeat', season: k, target: ids[(i + k * 3 + 2) % ids.length] });
+            });
+            for (const k of [0, 1, 2]) vital.push([id, ids[(i * 7 + k * 13 + 1) % ids.length]]);
+        });
+        const size = JSON.stringify(s.lifeProfile).length + s.lordDict!.length;
+        assert.isTrue(size <= 40 * 1024, `${size} 位元組`);
+        const read = new Map(all.map((id) => [id, readLifeProfile(s, id)!]));
+        assert.equals(100, all.filter((id) => read.get(id)!.tier === 'fine').length, '細的上限');
+        assert.isTrue(vital.every(([id, target]) => read.get(id)!.relations.some((r) => r.target === target && !r.brief)), '重要關係完整保留');
+    });
+
+    suite.test('GameSession：知己結親寫進雙方關係與大事', () => {
+        const session = new GameSession(73);
+        session.startNewGame(73);
+        const priv = session as unknown as { _noteLifeOath(ids: string[], kind: 'married'): void };
+        priv._noteLifeOath(['guan-yu', 'diao-chan'], 'married');
+        const p = session.lifeProfileOf('diao-chan')!;
+        assert.equals('married', p.relations[0].kind, '關係');
+        assert.equals('married', p.events[0].type, '大事');
+    });
+
+    suite.test('GameSession：敵將被我方斬殺，只有有親友關係的我方武將記下', () => {
+        const session = new GameSession(74);
+        session.startNewGame(74);
+        session.setLifeRelationSeeds(SEEDS);
+        const roster = ['lu-bu', 'liu-bei', 'zhao-yun'].map((id) => ({ id, templateId: id, name: id, faction: 'player', age: 30, status: 'Active' }));
+        const priv = session as unknown as { _noteLifeEnemyDeaths(r: unknown, k: Map<string, string>): void };
+        priv._noteLifeEnemyDeaths(roster, new Map([['guan-yu', 'lu-bu']]));
+        assert.equals('lu-bu', session.lifeProfileOf('liu-bei')!.relations.find((r) => r.strength === -100)!.target, '結義兄弟記仇');
+        assert.equals(null, session.lifeProfileOf('zhao-yun'), '沒關係的不記');
+        assert.equals(null, session.lifeProfileOf('guan-yu'), '敵將自己不記');
     });
 
     return suite;

@@ -21,8 +21,8 @@ export const PRECONDITION_EVENTS: Readonly<Record<string, Omit<FeudPrerequisite,
     EVT_LU_BU_SLAYS_DONG: { victimId: 'dong-zhuo', killerIds: ['lu-bu'] },
 });
 
-/** 目前遊戲偵測不到的前提事件（LifeProfileBattle 只認「玩家方武將單挑被斬」與「被擒後斬首」）→ 保持宿怨 */
-export const UNDETECTABLE_EVENTS: ReadonlySet<string> = new Set(['EVT_LU_BU_SLAYS_DONG']);
+/** 目前遊戲偵測不到的前提事件 → 保持宿怨。董卓被呂布單挑斬殺由敵將陣亡紀錄偵測（LifeProfileBattle） */
+export const UNDETECTABLE_EVENTS: ReadonlySet<string> = new Set<string>();
 
 /** 企劃 reasonCode → 深仇的 LifeCause（父被殺、義兄弟被殺、義父被殺屬永久類） */
 const REASON_CAUSE: Readonly<Record<string, LifeCause>> = Object.freeze({

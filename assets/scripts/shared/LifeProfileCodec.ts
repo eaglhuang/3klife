@@ -50,6 +50,8 @@ export interface LifeRelation {
     strength: number;
     cause: LifeCause;
     season: number;
+    /** 已縮成一行：強度、原因、季節不再保存 */
+    brief?: boolean;
 }
 
 export interface LifeEvent {
@@ -69,6 +71,9 @@ export interface LifeProfile {
     relations: LifeRelation[];
     events: LifeEvent[];
 }
+
+/** 縮成一行的關係讀回時的概略強度（都低於好友與深仇門檻） */
+export const LIFE_BRIEF_STRENGTH: Readonly<Record<LifeRelationKind, number>> = Object.freeze({ sworn: 80, married: 80, mentor: 30, gratitude: 30, grudge: -30, companion: 30 });
 
 export function emptyLifeProfile(tier: LifeTier = 'coarse'): LifeProfile {
     return { tier, traits: {}, job: '', places: [], skills: [], relations: [], events: [] };
@@ -103,7 +108,8 @@ export function encodeLifeProfile(p: LifeProfile, dictIds: readonly string[]): s
         const code = LIFE_PLACE_CODES.indexOf(x.id);
         return `${code >= 0 ? b36(code) : clean(x.id)}*${b36(x.count)}`;
     }).join(',');
-    const relations = p.relations.map((r) => `${ref(r.target)}${LIFE_RELATION_CODES[r.kind]}${b36(r.strength)}${r.cause}${b36(r.season)}`).join(',');
+    // 容量壓縮過的淡關係只留「對象＋類型」
+    const relations = p.relations.map((r) => `${ref(r.target)}${LIFE_RELATION_CODES[r.kind]}${r.brief ? '' : `${b36(r.strength)}${r.cause}${b36(r.season)}`}`).join(',');
     const events = p.events.map((e) => `${LIFE_EVENT_CODES[e.type]}${b36(e.season)}${e.target ? `.${ref(e.target)}` : ''}`).join(',');
     return [String(LIFE_PROFILE_CODEC_VERSION), TIER_CODES[p.tier], traits, clean(p.job), places, p.skills.map(clean).join(','), relations, events].join('|');
 }
@@ -131,6 +137,14 @@ export function decodeLifeProfile(raw: unknown, dictIds: readonly string[]): Lif
     }
     out.skills = list(parts[5]);
     for (const item of list(parts[6])) {
+        const short = /^([0-9a-z]+)([A-Z])$/.exec(item);
+        if (short) {
+            const who = dictIds[parseInt(short[1], 36)];
+            const what = RELATION_NAMES[short[2]];
+            if (who === undefined || !what) return null;
+            out.relations.push({ target: who, kind: what, strength: LIFE_BRIEF_STRENGTH[what], cause: 'N', season: 0, brief: true });
+            continue;
+        }
         const m = /^([0-9a-z]+)([A-Z])(-?[0-9a-z]+)([A-Z])([0-9a-z]+)$/.exec(item);
         if (!m) return null;
         const target = dictIds[parseInt(m[1], 36)];

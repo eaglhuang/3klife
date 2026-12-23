@@ -7,6 +7,15 @@ import { NATION_DEFS } from './RivalNations';
 import type { CaptureOutcome } from './GeneralCaptivity';
 import type { DuelOutcomeRecord } from './DuelAftermath';
 
+/** 被我方單挑斬殺的敵將：敵將 id → 下手者 */
+export function lifeEnemyDeathsOfBattle(duels: readonly DuelOutcomeRecord[]): Map<string, string> {
+    const out = new Map<string, string>();
+    for (const d of duels) {
+        if (d.killed && !d.tutorial && d.loser === Faction.Enemy && d.loserGeneralId && d.winnerGeneralId) out.set(d.loserGeneralId, d.winnerGeneralId);
+    }
+    return out;
+}
+
 export function lifeKillersOfBattle(duels: readonly DuelOutcomeRecord[], captures: readonly CaptureOutcome[]): Map<string, string> {
     const out = new Map<string, string>();
     for (const d of duels) {

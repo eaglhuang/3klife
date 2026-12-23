@@ -27,7 +27,7 @@ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeProfile, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
 import type { LifeEventType, LifeProfile, LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
-import { lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
@@ -2152,6 +2152,7 @@ export class GameSession implements AcademyRecordPort {
         this._enrollingSpouse = true;
         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
         this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
+        this._noteLifeEvent([general.id], 'married');
         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true };
     }
@@ -2228,6 +2229,7 @@ export class GameSession implements AcademyRecordPort {
             this._rivals = dropOwnedRivalOfficers(this._rivals, new Set([generalId]));
         }
         this._family.addSpouse(generalId, this._clock.state.totalSeasonsElapsed, config, hallLevel);
+        this._noteLifeEvent([generalId], 'married');
         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true, generalId };
     }
@@ -2703,7 +2705,9 @@ export class GameSession implements AcademyRecordPort {
 
     /** 知己結親 */
     public marryLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
-        return this._applyLifeBond(aId, bId, marryConfidants);
+        const out = this._applyLifeBond(aId, bId, marryConfidants);
+        if (out.ok) this._noteLifeOath([aId, bId], 'married');
+        return out;
     }
 
     /** 在名冊、未陣亡、未退役（教官卡）才算在世可生子 */
@@ -3650,8 +3654,8 @@ export class GameSession implements AcademyRecordPort {
         }
     }
 
-    /** 結義：雙方各記一段關係與一件大事 */
-    private _noteLifeOath(ids: readonly string[]): void {
+    /** 結義、結親：雙方各記一段關係與一件大事 */
+    private _noteLifeOath(ids: readonly string[], kind: 'sworn' | 'married' = 'sworn'): void {
         try {
             const top = new Set(topInteractionIds(this._lordDeeds));
             const season = this._clock.state.totalSeasonsElapsed;
@@ -3659,8 +3663,8 @@ export class GameSession implements AcademyRecordPort {
                 updateLifeProfile(this._lordDeeds, id, this._lifeTierOf(id, top), (p) => {
                     for (const other of ids) {
                         if (other === id) continue;
-                        putRelation(p, { target: other, kind: 'sworn', strength: 80, cause: 'N', season });
-                        addLifeEvent(p, { type: 'sworn', season, target: other });
+                        putRelation(p, { target: other, kind, strength: 80, cause: 'N', season });
+                        addLifeEvent(p, { type: kind, season, target: other });
                     }
                 });
             }
@@ -3696,6 +3700,14 @@ export class GameSession implements AcademyRecordPort {
         } catch {
             // 記錄失敗不影響結算
         }
+    }
+
+    /** 敵將陣亡：只有和我方名冊武將有親友關係的人會記，其他不記 */
+    private _noteLifeEnemyDeaths(roster: readonly GeneralConfig[], killers: ReadonlyMap<string, string>): void {
+        const fallen = Array.from(killers.keys())
+            .filter((id) => !roster.some((g) => g.id === id))
+            .map((id) => ({ ...(this._generalTemplates.find((g) => g.id === id) ?? ({ id } as GeneralConfig)), status: GENERAL_STATUS_DEAD }));
+        if (fallen.length > 0) this._noteLifeDeaths(roster, roster.concat(fallen), this._clock.state.totalSeasonsElapsed, killers);
     }
 
     private _settleDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number, killers: ReadonlyMap<string, string> | null = null): void {
@@ -10070,6 +10082,7 @@ export class GameSession implements AcademyRecordPort {
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+        this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
         if (this._autoSave && this._save) {
             await this.save();
         }

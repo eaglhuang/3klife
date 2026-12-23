@@ -109,7 +109,7 @@ for (let day = 1; day <= DAYS; day++) {
     const plan = (id, extra = {}) => {
         const result = S.formulaScheduleProvider.plan({
             seed: 'demo-1223', startDay: day, days: 1, season: 0, subject: subjectOf(id), table,
-            events: events[id] ?? [], previous: history[id]?.[day - 1], ...extra,
+            events: events[id] ?? [], previous: [6, 5, 4, 3, 2, 1].flatMap((n) => history[id]?.[day - n] ?? []), ...extra,
         });
         (history[id] ??= {})[day] = result.slots;
         planned[id] = result;
@@ -157,7 +157,7 @@ const ACT = {
     listen_rumor: '探聽消息', clever_plan: '出點子', check_bounty: '看懸賞', wine_and_intel: '喝酒套消息', smart_routing: '盤算路線', chat_merchants: '和商人聊', appraise_goods: '鑑貨',
     morning_browse: '晨間閒逛', chat_and_tea: '品茶談天', check_gadgets: '看新奇玩意', show_skill: '露一手', grand_meal: '擺一桌好菜', polish_weapon: '擦亮兵器', strut_patrol: '威風巡街',
     formal_advice: '獻策', refined_tea: '雅茶', order_robe: '訂製衣袍', appreciate_art: '賞玩', formal_court: '朝會', host_banquet: '設宴', review_titles: '查閱功名', pick_silk: '挑絲綢',
-    spring_bath: '春浴', read_chunqiu: '夜讀春秋', solo_duel_wait: '立戟等人挑戰', appreciate_music: '聽曲', vigilant_patrol: '謹慎巡防', child_study: '認字', child_play: '玩耍', help_at_home: '幫家裡忙', play_sword: '耍木劍',
+    spring_bath: '春浴', read_chunqiu: '夜讀春秋', solo_duel_wait: '立戟等人挑戰', appreciate_music: '聽曲', vigilant_patrol: '謹慎巡防', oversleep: '睡過頭', explore_shop: '逛沒去過的店', visit_friend: '去看朋友', crawl_play: '爬來爬去', sun_bath: '曬太陽', lullaby: '聽兒歌', child_kite: '放紙鳶', child_picture_book: '看圖冊', child_study: '認字', child_play: '玩耍', help_at_home: '幫家裡忙', play_sword: '耍木劍',
 };
 const nameOf = (id) => (id === BABY ? '張飛遺腹子' : id ? generals.get(id)?.name ?? id : '');
 const PERIOD = { morning: '早', noon: '午', afternoon: '下午', evening: '傍晚', night: '夜' };
@@ -165,12 +165,11 @@ function why(slot) {
     const who = nameOf(slot.reasonRef);
     const table_ = {
         'fixed.expedition': '奉命出征', 'fixed.quest': '有任務在身', innate: '照本性', named: '史實習慣', trait: '養成的興趣', season: '春日時節', player: '主公常派他練兵',
-        family: '顧家', rest: '該歇息了', 'child.home': '還小，待在家', 'child.withParent': `跟著${nameOf(slot.companionId)}`, 'friend.pull': `被${who}拉去`,
+        family: '顧家', rest: '該歇息了', 'child.home': '還小，待在家', 'child.withParent': `跟著${nameOf(slot.companionId)}`, 'friend.pull': `被${who}拉去`, interlude: slot.activity === 'oversleep' ? '小插曲：睡晚了' : slot.activity === 'visit_friend' ? `小插曲：想看看${who}` : '小插曲：一時好奇',
         'event.defeat': '敗仗後心裡悶', 'event.kinDeath': `想起${who}`, 'event.married': '新婚，想多陪伴',
     };
     return table_[slot.reason] ?? slot.reason;
 }
-const cell = (slot) => `${PLACE[slot.locationId] ?? slot.locationId}・${ACT[slot.activity] ?? slot.activity}${slot.companionId ? `（同${nameOf(slot.companionId)}）` : ''}／${why(slot)}`;
 
 const count = (id, from, to, test) => {
     let n = 0;
@@ -182,7 +181,21 @@ const drink = (s) => s.activity === 'drink_alone';
 const train = (s) => s.activity === 'solo_training';
 const home = (s) => s.locationId === 'home_lord_mansion';
 const pulledBy = (who) => (s) => s.reason === 'friend.pull' && s.reasonRef === who;
+// 重複率：相鄰兩天同時段同地點同活動的格數（不含任務、出征等固定格）
+const repeatRate = (id) => {
+    let same = 0, total = 0;
+    for (let d = 2; d <= DAYS; d++) {
+        for (const s of history[id]?.[d] ?? []) {
+            const prev = history[id]?.[d - 1]?.find((x) => x.period === s.period);
+            if (!prev || s.reason.startsWith('fixed.') || prev.reason.startsWith('fixed.')) continue;
+            total += 1;
+            if (prev.activity === s.activity && prev.locationId === s.locationId) same += 1;
+        }
+    }
+    return total ? Math.round((same / total) * 100) : 0;
+};
 const summary = [
+    `連續兩天相同格數：${MAIN.map((id) => `${nameOf(id)}${repeatRate(id)}%`).join('、')}。`,
     `第5天 呂布、廖化敗仗：之後6天「敗仗後心裡悶」呂布${count('lu-bu', 5, 10, reasonIs('event.defeat'))}格、廖化${count('liao-hua', 5, 9, reasonIs('event.defeat'))}格（之前0格）。`,
     `第10天 張飛戰死：關羽對呂布結下不可化解的深仇；獨自練功 前9天${count('guan-yu', 1, 9, train)}次 → 第10～18天${count('guan-yu', 10, 18, train)}次。`,
     `第10天起 廖化失去好友：「想起張飛」共${count('liao-hua', 10, 30, reasonIs('event.kinDeath'))}格；張飛拉他出門 前9天${count('liao-hua', 1, 9, pulledBy('zhang-fei'))}次，之後不再發生。`,
@@ -194,13 +207,14 @@ const summary = [
     `被好友拉去不熟的事而改變傾向：${nudgeLog.length ? MAIN.map((id) => [id, nudgeLog.filter((n) => n.id === id).length]).filter(([, n]) => n > 0).map(([id, n]) => `${nameOf(id)} +${n}`).join('、') : '本月沒有'}。`,
 ];
 
-const lines = ['# 武將 30 天作息示範（春季，公式版；劇情為示範假設）', ...summary.map((s) => `- ${s}`), '', '## 大事時間線', ...story.map(([d, t]) => `- 第${d}天 ${t}`), '', '每格寫法：地點・活動（同伴）／原因。'];
+const lines = ['# 武將 30 天作息示範（春季，公式版；劇情為示範假設）', ...summary.map((s) => `- ${s}`), '', '## 大事時間線', ...story.map(([d, t]) => `- 第${d}天 ${t}`)];
 for (const id of MAIN) {
-    lines.push('', `## ${nameOf(id)}`, '', '| 天 | 早 | 午 | 下午 | 傍晚 | 夜 |', '|---|---|---|---|---|---|');
+    lines.push('', `## ${nameOf(id)}`, '', '| 第幾天 | 時段 | 在哪裡 | 做什麼 | 為什麼 |', '|---|---|---|---|---|');
     for (let d = 1; d <= DAYS; d++) {
-        const slots = history[id]?.[d];
-        if (!slots) continue;
-        lines.push(`| ${d} | ${Object.keys(PERIOD).map((p) => cell(slots.find((s) => s.period === p))).join(' | ')} |`);
+        for (const s of history[id]?.[d] ?? []) {
+            const act = `${ACT[s.activity] ?? s.activity}${s.companionId ? `（同${nameOf(s.companionId)}）` : ''}`;
+            lines.push(`| ${d} | ${PERIOD[s.period]} | ${PLACE[s.locationId] ?? s.locationId} | ${act} | ${why(s)} |`);
+        }
     }
 }
 const out = process.argv[2];

@@ -29,6 +29,13 @@ export const LIFE_TIER_LIMITS: Readonly<Record<LifeTier, { relations: number; ev
     mid: { relations: 8, events: 8 },
     coarse: { relations: 3, events: 2 },
 });
+/** 細的最多幾位 */
+export const LIFE_FINE_LIMIT = 100;
+/** lifeProfile 加 lordDict 的硬上限（位元組） */
+export const LIFE_BYTES_LIMIT = 40 * 1024;
+/** 超過上限時一次壓到這裡，免得每次寫入都重壓 */
+const LIFE_BYTES_TARGET = LIFE_BYTES_LIMIT - 1536;
+
 const TIER_RANK: Readonly<Record<LifeTier, number>> = { coarse: 0, mid: 1, fine: 2 };
 const KEPT = '~kept';
 const PLACE_LIMIT = 3;
@@ -115,9 +122,9 @@ const EVENT_WEIGHT: Readonly<Partial<Record<LifeEventType, number>>> = { kinDeat
 function trim(p: LifeProfile): LifeProfile {
     const limit = LIFE_TIER_LIMITS[p.tier];
     if (p.relations.length > limit.relations) {
-        const permanent = p.relations.filter((r) => weight(r) >= 10000);
-        const rest = p.relations.filter((r) => weight(r) < 10000).sort((a, b) => weight(b) - weight(a));
-        p.relations = permanent.concat(rest.slice(0, Math.max(0, limit.relations - permanent.length)));
+        const kept = p.relations.filter(isVitalRelation);
+        const rest = p.relations.filter((r) => !isVitalRelation(r)).sort((a, b) => weight(b) - weight(a));
+        p.relations = kept.concat(rest.slice(0, Math.max(0, limit.relations - kept.length)));
     }
     while (p.events.length > limit.events) {
         let drop = 0;
@@ -127,6 +134,62 @@ function trim(p: LifeProfile): LifeProfile {
         p.events.splice(drop, 1);
     }
     return p;
+}
+
+/** 任何情況都不丟、不縮：結義、結親、血緣之仇、深仇 */
+export function isVitalRelation(r: LifeRelation): boolean {
+    if (r.kind === 'sworn' || r.kind === 'married') return true;
+    return r.kind === 'grudge' && (PERMANENT_CAUSES.has(r.cause) || r.cause === 'B' || r.cause === 'L' || r.strength <= -70);
+}
+
+const VITAL_EVENTS: ReadonlySet<LifeEventType> = new Set<LifeEventType>(['kinDeath', 'sworn', 'married']);
+
+const sizeOf = (state: LifeProfileState): number => (state.lifeProfile ? JSON.stringify(state.lifeProfile).length + (state.lordDict?.length ?? 0) : 0);
+
+/**
+ * 超過 40 KB 時分段縮到目標以下（每段做完就檢查）：
+ * 舊代備份 → 淡又久沒動的關係縮成一行 → 大事去掉對象 → 丟次要大事 → 丟地點與技能 → 丟已縮成一行的關係。
+ * 重要關係（isVitalRelation）與親人過世、結義、結親大事永遠保留；只剩重要的仍超過就維持原樣。
+ */
+export function compactLifeProfiles(state: LifeProfileState): number {
+    let size = sizeOf(state);
+    if (size <= LIFE_BYTES_LIMIT || !state.lifeProfile?.p) return size;
+    const map: Record<string, string> = {};
+    for (const [id, s] of Object.entries(state.lifeProfile.p)) if (!id.includes(KEPT)) map[id] = s;
+    const dict = decodeLordDict(state.lordDict);
+    if (!dict.readable || !stampMatches(state.lifeProfile.d, dict.ids)) return size;
+    state.lifeProfile = { d: state.lifeProfile.d, p: map };
+    size = sizeOf(state);
+    const all = Object.keys(map).map((id) => ({ id, p: decodeLifeProfile(map[id], dict.ids) })).filter((x): x is { id: string; p: LifeProfile } => !!x.p);
+    const rewrite = (x: { id: string; p: LifeProfile }): void => {
+        const next = encodeLifeProfile(x.p, dict.ids);
+        size += next.length - map[x.id].length;
+        map[x.id] = next;
+    };
+    const eachRelation = (apply: (p: LifeProfile, r: LifeRelation) => void): void => {
+        // 最淡、最久沒動的先
+        const list = all.reduce<Array<{ x: { id: string; p: LifeProfile }; r: LifeRelation }>>((out, x) => out.concat(x.p.relations.filter((r) => !isVitalRelation(r)).map((r) => ({ x, r }))), [])
+            .sort((a, b) => Math.abs(a.r.strength) - Math.abs(b.r.strength) || a.r.season - b.r.season);
+        for (const { x, r } of list) {
+            if (size <= LIFE_BYTES_TARGET) return;
+            apply(x.p, r);
+            rewrite(x);
+        }
+    };
+    const eachProfile = (apply: (p: LifeProfile) => void): void => {
+        for (const x of all) {
+            if (size <= LIFE_BYTES_TARGET) return;
+            apply(x.p);
+            rewrite(x);
+        }
+    };
+    eachRelation((_p, r) => { r.brief = true; });
+    eachProfile((p) => p.events.forEach((e) => { if (!VITAL_EVENTS.has(e.type)) e.target = ''; }));
+    eachProfile((p) => { p.events = p.events.filter((e) => VITAL_EVENTS.has(e.type)); });
+    eachProfile((p) => { p.places = p.places.slice(0, 1); p.skills = p.skills.slice(0, 1); });
+    eachProfile((p) => { p.places = []; p.skills = []; });
+    eachRelation((p, r) => { p.relations = p.relations.filter((o) => o !== r); });
+    return sizeOf(state);
 }
 
 /** 唯一寫入點：讀出（沒有就建）→ 修改 → 裁切 → 寫回。tier 只升不降 */
@@ -139,6 +202,10 @@ export function updateLifeProfile(state: LifeProfileState, id: string, tier: Lif
         // 讀不懂的原字串保留
         state.lifeProfile!.p![keptKey(state.lifeProfile!.p!, id)] = existing;
     }
+    if (tier === 'fine' && p?.tier !== 'fine') {
+        const fine = Object.entries(state.lifeProfile?.p ?? {}).filter(([k, v]) => k !== id && !k.includes(KEPT) && v.split('|')[1] === 'f').length;
+        if (fine >= LIFE_FINE_LIMIT) tier = 'mid';
+    }
     p = p ?? emptyLifeProfile(tier);
     if (TIER_RANK[tier] > TIER_RANK[p.tier]) p.tier = tier;
     change(p);
@@ -148,6 +215,7 @@ export function updateLifeProfile(state: LifeProfileState, id: string, tier: Lif
     // internLordDictIds 可能剛把壞字典換代
     rebaseIfDictChanged(state);
     state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) } };
+    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
     return p;
 }
 

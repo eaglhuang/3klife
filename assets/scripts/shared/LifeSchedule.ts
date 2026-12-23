@@ -21,7 +21,7 @@ export type FixedKind = 'quest' | 'expedition' | 'tour' | 'academy' | 'work';
 export type ScheduleReason =
     | `fixed.${FixedKind}`
     | 'innate' | 'named' | 'trait' | 'season' | 'player' | 'family' | 'rest'
-    | 'friend.pull' | 'child.home' | 'child.withParent'
+    | 'friend.pull' | 'interlude' | 'child.home' | 'child.withParent'
     | `event.${LifeEventType}`;
 
 export interface ScheduleSlot {
@@ -76,7 +76,7 @@ export interface ScheduleInput {
     /** 長輩當天行程（小孩跟著走） */
     parents?: readonly ScheduleFriend[];
     fixed?: ReadonlyArray<{ day: number; period: SchedulePeriod; kind: FixedKind; locationId: string }>;
-    /** 前一天的行程（避免天天做一樣的事） */
+    /** 前幾天（至少 6 天）的行程：避免重複、每週上限都靠它 */
     previous?: readonly ScheduleSlot[];
     /** 可去的地點；省略表示全部可去 */
     locations?: readonly string[];
@@ -220,7 +220,7 @@ const EVENT_EFFECTS: Readonly<Partial<Record<LifeEventType, { fadeDays: number; 
     promoted: { fadeDays: 12, bonus: (c) => (PLACE_TRAITS[c.locationId]?.includes('work') ? 18 : 0) },
 };
 
-const SCORE = { table: 30, named: 55, noise: 22, repeat: 14, nightRest: 45, friendThreshold: 30, nudgeChance: 1 / 3, eventSlotsPerDay: 2 };
+const SCORE = { table: 30, named: 55, noise: 22, yesterday: 15, dayBefore: 8, pickFloor: 0.4, friendWeekly: 3, namedWeekly: 5, nightRest: 45, friendThreshold: 30, nudgeChance: 1 / 3, eventSlotsPerDay: 2 };
 
 const traitValue = (s: ScheduleSubject, t: LifeTrait): number => s.innate[t] + (s.delta[t] ?? 0);
 const average = (traits: readonly LifeTrait[], f: (t: LifeTrait) => number): number => (traits.length === 0 ? 0 : traits.reduce((a, t) => a + f(t), 0) / traits.length);
@@ -232,7 +232,7 @@ interface Scored {
     ref: string | null;
 }
 
-function scoreCandidate(input: ScheduleInput, day: number, period: SchedulePeriod, entry: ScheduleEntry, base: number, named: boolean, last: string): Scored {
+function scoreCandidate(input: ScheduleInput, day: number, period: SchedulePeriod, entry: ScheduleEntry, base: number, named: boolean, recent: Recent, salt: number): Scored {
     const s = input.subject;
     const traits = PLACE_TRAITS[entry.locationId] ?? [];
     const innate = average(traits, (t) => s.innate[t]);
@@ -261,8 +261,8 @@ function scoreCandidate(input: ScheduleInput, day: number, period: SchedulePerio
     if (input.season === 3 && (entry.locationId === 'out_bamboo' || entry.locationId === 'mil_range')) season = -10;
     if (input.season === 1 && period === 'evening' && entry.locationId === 'mkt_street') season = 8;
     const nightRest = period === 'night' && traits.includes('rest') ? SCORE.nightRest : 0;
-    const noise = scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|${entry.locationId}|${entry.activity}`) * SCORE.noise;
-    const repeat = last === entry.activity && period !== 'night' ? SCORE.repeat : 0;
+    const noise = scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|${entry.locationId}|${entry.activity}|${salt}`) * SCORE.noise;
+    const repeat = (recent.yesterday.has(entry.activity) ? SCORE.yesterday : 0) + (recent.dayBefore.has(entry.activity) ? SCORE.dayBefore : 0);
     const score = base + innate * 0.6 + grown + event + player + season + nightRest + noise - repeat;
     let reason: ScheduleReason = 'innate';
     let ref: string | null = null;
@@ -276,96 +276,200 @@ function scoreCandidate(input: ScheduleInput, day: number, period: SchedulePerio
     return { entry, score, reason, ref };
 }
 
-function childSlot(input: ScheduleInput, day: number, period: SchedulePeriod): ScheduleSlot {
+/** 最近兩天做過的事 */
+interface Recent {
+    yesterday: ReadonlySet<string>;
+    dayBefore: ReadonlySet<string>;
+    /** 昨天各時段做什麼 */
+    sameTime: ReadonlyMap<SchedulePeriod, string>;
+}
+
+function recentOf(history: readonly ScheduleSlot[], day: number): Recent {
+    const on = (d: number): ScheduleSlot[] => history.filter((x) => x.day === d);
+    const last = on(day - 1);
+    return {
+        yesterday: new Set(last.map((x) => x.activity)),
+        dayBefore: new Set(on(day - 2).map((x) => x.activity)),
+        sameTime: new Map(last.map((x) => [x.period, x.activity] as const)),
+    };
+}
+
+function childSlot(input: ScheduleInput, day: number, period: SchedulePeriod, recent: Recent, salt: number): ScheduleSlot {
     const s = input.subject;
-    const roll = scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|child`);
+    const key = `${input.seed}|${s.id}|${day}|${period}|${salt}`;
+    const roll = scheduleRoll(`${key}|child`);
+    const last = recent.sameTime.get(period);
     const slot = (locationId: string, activity: string, reason: ScheduleReason, companionId: string | null): ScheduleSlot =>
         ({ day, period, locationId, activity, companionId, reason, reasonRef: companionId });
     const parents = input.parents ?? [];
     const carer = parents.length > 0 ? parents[Math.floor(scheduleRoll(`${input.seed}|${s.id}|${day}|carer`) * parents.length)].id : null;
     if (period === 'night') return slot(HOME_PLACE, 'sleep', 'child.home', carer);
     const theirs = parents.find((x) => x.id === carer)?.slots.find((x) => x.day === day && x.period === period);
-    if (theirs && CHILD_PLACES.has(theirs.locationId) && roll < 0.45) return slot(theirs.locationId, 'follow_elder', 'child.withParent', carer);
+    if (theirs && CHILD_PLACES.has(theirs.locationId) && last !== 'follow_elder' && roll < 0.45) return slot(theirs.locationId, 'follow_elder', 'child.withParent', carer);
     if (s.age < INFANT_AGE) {
-        const acts = ['nap', 'nurse_and_play', 'babble_play'];
-        return slot(HOME_PLACE, acts[Math.floor(roll * acts.length)], 'child.home', carer);
+        const acts = ['nap', 'nurse_and_play', 'babble_play', 'crawl_play', 'sun_bath', 'lullaby'].filter((a) => a !== last);
+        return slot(HOME_PLACE, acts[Math.floor(scheduleRoll(`${key}|act`) * acts.length)], 'child.home', carer);
     }
-    const kid: ReadonlyArray<[string, string, LifeTrait]> = [['edu_temple', 'child_study', 'study'], ['mkt_street', 'child_play', 'fun'], [HOME_PLACE, 'help_at_home', 'family'], [HOME_PLACE, 'play_sword', 'martial']];
+    const kid: ReadonlyArray<[string, string, LifeTrait]> = [
+        ['edu_temple', 'child_study', 'study'], ['mkt_street', 'child_play', 'fun'], [HOME_PLACE, 'help_at_home', 'family'],
+        [HOME_PLACE, 'play_sword', 'martial'], ['mkt_street', 'child_kite', 'adventure'], ['mkt_bookshop', 'child_picture_book', 'study'],
+    ];
     let best = kid[0];
     let bestScore = -Infinity;
     for (const k of kid) {
-        const score = traitValue(s, k[2]) + scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|${k[1]}`) * 40;
+        if (k[1] === last) continue;
+        const score = traitValue(s, k[2]) * 0.5 + scheduleRoll(`${key}|${k[1]}`) * 40 - (recent.yesterday.has(k[1]) ? SCORE.yesterday : 0);
         if (score > bestScore) { best = k; bestScore = score; }
     }
     return slot(best[0], best[1], 'trait', null);
 }
 
+/** 每 5～7 天一次小插曲；只看種子，分段呼叫也得到同一批日子 */
+export function isInterludeDay(seed: string, id: string, day: number): boolean {
+    let d = 1 + Math.floor(scheduleRoll(`${seed}|${id}|interlude|0`) * 5);
+    for (let n = 1; d < day; n++) d += 5 + Math.floor(scheduleRoll(`${seed}|${id}|interlude|${n}`) * 3);
+    return d === day;
+}
+
+const SHOPS: readonly string[] = ['mkt_tailor', 'mkt_pharmacy', 'mkt_grocery', 'mkt_guild', 'mkt_pawn', 'mkt_carpenter', 'mkt_smithy', 'mkt_bookshop', 'mkt_clinic'];
+
+function addInterlude(input: ScheduleInput, day: number, slots: ScheduleSlot[], history: readonly ScheduleSlot[], open: ReadonlySet<string> | null): void {
+    const s = input.subject;
+    if (!isInterludeDay(input.seed, s.id, day)) return;
+    const roll = (k: string): number => scheduleRoll(`${input.seed}|${s.id}|${day}|interlude|${k}`);
+    const free = slots.filter((x) => x.period !== 'night' && !x.reason.startsWith('fixed.') && !x.reason.startsWith('event.'));
+    if (free.length === 0) return;
+    let target = free[Math.floor(roll('period') * free.length)];
+    let kind = Math.floor(roll('kind') * 3);
+    let next: Partial<ScheduleSlot> | null = null;
+    if (kind === 1) {
+        const morning = free.find((x) => x.period === 'morning');
+        if (morning) {
+            target = morning;
+            const bed = history.find((x) => x.day === day - 1 && x.period === 'night')?.locationId ?? (s.married ? HOME_PLACE : 'mkt_inn');
+            next = { locationId: bed === 'mkt_tavern' ? 'mkt_inn' : bed, activity: 'oversleep', companionId: null, reasonRef: null };
+        }
+    } else if (kind === 2) {
+        const hosts = (input.friends ?? [])
+            .map((f) => ({ id: f.id, at: f.slots.find((x) => x.day === day && x.period === target.period)?.locationId }))
+            .filter((h): h is { id: string; at: string } => !!h.at && (!open || open.has(h.at)));
+        if (hosts.length > 0) {
+            const host = hosts[Math.floor(roll('host') * hosts.length)];
+            next = { locationId: host.at, activity: 'visit_friend', companionId: host.id, reasonRef: host.id };
+        }
+    }
+    if (!next) {
+        const been = new Set(history.map((x) => x.locationId));
+        const all = SHOPS.filter((p) => !open || open.has(p));
+        const fresh = all.filter((p) => !been.has(p));
+        const pool = fresh.length > 0 ? fresh : all;
+        if (pool.length === 0) return;
+        next = { locationId: pool[Math.floor(roll('shop') * pool.length)], activity: 'explore_shop', companionId: null, reasonRef: null };
+    }
+    slots[slots.indexOf(target)] = { ...target, ...next, reason: 'interlude' };
+}
+
+/** 排一天；history 是今天以前的行程，salt 只在整天撞到前幾天時換一組亂數 */
+function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSlot[], salt: number): ScheduleResult {
+    const s = input.subject;
+    const child = s.age < ADULT_AGE;
+    const open = input.locations ? new Set(input.locations) : null;
+    const named = input.table.named(s.name);
+    const recent = recentOf(history, day);
+    const week = history.filter((x) => x.day < day && x.day > day - 7);
+    const habit = named?.entry.activity;
+    const habitFull = !!habit && week.filter((x) => x.activity === habit).length >= SCORE.namedWeekly;
+    const pullsOf = (id: string): number => week.filter((x) => x.reason === 'friend.pull' && x.reasonRef === id).length;
+    // 次數少的朋友先輪到
+    const friends = (input.friends ?? []).map((f) => ({ f, key: pullsOf(f.id) + scheduleRoll(`${input.seed}|${s.id}|${day}|turn|${f.id}|${salt}`) }))
+        .sort((a, b) => a.key - b.key).map((x) => x.f);
+    const out: ScheduleResult = { slots: [], nudges: [] };
+    let pulled = false;
+    // 大事最多左右一天兩格，其餘照常過日子
+    let eventSlots = 0;
+    // 白天最多一格跟昨天同時段一樣
+    let same = 0;
+    for (const period of SCHEDULE_PERIODS) {
+        const fixed = child ? undefined : input.fixed?.find((f) => f.day === day && f.period === period);
+        if (fixed) {
+            out.slots.push({ day, period, locationId: fixed.locationId, activity: fixed.kind, companionId: null, reason: `fixed.${fixed.kind}`, reasonRef: null });
+            continue;
+        }
+        if (child) { out.slots.push(childSlot(input, day, period, recent, salt)); continue; }
+        const candidates: Array<{ entry: ScheduleEntry; base: number; named: boolean }> = [];
+        const table = input.table.base(s.persona, s.role, period);
+        if (table) candidates.push({ entry: table, base: SCORE.table, named: false });
+        if (named && named.period === period) candidates.push({ entry: named.entry, base: SCORE.named, named: true });
+        for (const c of EXTRAS) {
+            if (!c.periods.includes(period)) continue;
+            if (c.entry.locationId === HOME_PLACE && !s.married) continue;
+            candidates.push({ entry: c.entry, base: 0, named: false });
+        }
+        const before = recent.sameTime.get(period);
+        const blocked = (activity: string): boolean => (habitFull && activity === habit) || (period !== 'night' && same >= 1 && activity === before);
+        const scored: Scored[] = [];
+        for (const c of candidates) {
+            // 資料表的「回營」「宿客棧」：已結親者改回家
+            const entry = s.married && period === 'night' && c.entry.activity.startsWith('rest_') ? { locationId: HOME_PLACE, activity: 'rest_home', companionRule: 'solo' } : c.entry;
+            if ((open && !open.has(entry.locationId)) || blocked(entry.activity)) continue;
+            const one = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? input : { ...input, events: [] }, day, period, entry, c.base, c.named, recent, salt);
+            const dup = scored.findIndex((x) => x.entry.activity === entry.activity);
+            if (dup < 0) scored.push(one);
+            else if (one.score > scored[dup].score) scored[dup] = one;
+        }
+        // 最高分前三名按分數比例抽（太低分的不進抽籤，免得荒唐）
+        scored.sort((a, b) => b.score - a.score);
+        const top = scored.slice(0, 3).filter((x, i) => i === 0 || x.score >= scored[0].score * SCORE.pickFloor);
+        const weightOf = (x: Scored): number => Math.max(1, x.score);
+        let dart = scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|pick|${salt}`) * top.reduce((a, x) => a + weightOf(x), 0);
+        const best: Scored = top.find((x) => (dart -= weightOf(x)) < 0) ?? top[0]
+            ?? { entry: { locationId: 'mkt_inn', activity: 'rest_inn', companionRule: 'solo' }, score: 0, reason: 'rest', ref: null };
+        let slot: ScheduleSlot = { day, period, locationId: best.entry.locationId, activity: best.entry.activity, companionId: null, reason: best.reason, reasonRef: best.ref };
+        for (const f of friends) {
+            const theirs = f.slots.find((x) => x.day === day && x.period === period);
+            if (!theirs || theirs.reason.startsWith('fixed.') || theirs.reason.startsWith('child.')) continue;
+            if (theirs.locationId === slot.locationId) {
+                if (best.entry.companionRule !== 'solo' && theirs.locationId !== HOME_PLACE && slot.reason !== 'friend.pull') slot = { ...slot, companionId: f.id };
+                continue;
+            }
+            // 好友拉人：一天最多一次、同一人一週最多三次；深夜、回家、服喪練劍時拉不動
+            if (pulled || period === 'night' || f.friendship < SCORE.friendThreshold || theirs.locationId === HOME_PLACE || theirs.locationId === 'mkt_inn') continue;
+            if (slot.reason === 'event.kinDeath' || (open && !open.has(theirs.locationId))) continue;
+            if (pullsOf(f.id) >= SCORE.friendWeekly || blocked(theirs.activity)) continue;
+            const traits = PLACE_TRAITS[theirs.locationId] ?? [];
+            const liking = average(traits, (t) => traitValue(s, t));
+            const chance = (f.friendship / 100) * 0.2 + (f.sociability / 100) * 0.15 + (s.sociability / 100) * 0.1 + Math.max(-0.2, Math.min(0.1, liking / 100));
+            if (scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|pull|${f.id}|${salt}`) >= chance) continue;
+            pulled = true;
+            slot = { day, period, locationId: theirs.locationId, activity: theirs.activity, companionId: f.id, reason: 'friend.pull', reasonRef: f.id };
+            for (const t of traits) {
+                // 不太喜歡的事，常被拉去就會慢慢喜歡
+                if (liking <= 10 && scheduleRoll(`${input.seed}|${s.id}|${day}|nudge|${t}`) < SCORE.nudgeChance) out.nudges.push({ trait: t, delta: 1, by: f.id });
+            }
+        }
+        if (slot.reason.startsWith('event.')) eventSlots += 1;
+        if (period !== 'night' && slot.activity === before) same += 1;
+        out.slots.push(slot);
+    }
+    if (!child) addInterlude(input, day, out.slots, history, open);
+    return out;
+}
+
+const signature = (slots: readonly ScheduleSlot[]): string => slots.map((x) => `${x.period}:${x.locationId}/${x.activity}`).join(',');
+
 export const formulaScheduleProvider: ScheduleProvider & { plan(input: ScheduleInput): ScheduleResult } = {
     id: 'formula.v1',
     plan(input: ScheduleInput): ScheduleResult {
-        const s = input.subject;
-        const child = s.age < ADULT_AGE;
-        const open = input.locations ? new Set(input.locations) : null;
-        const named = input.table.named(s.name);
         const out: ScheduleResult = { slots: [], nudges: [] };
-        const lastByPeriod: Partial<Record<SchedulePeriod, string>> = {};
-        for (const x of input.previous ?? []) lastByPeriod[x.period] = x.activity;
+        const history: ScheduleSlot[] = (input.previous ?? []).filter((x) => x.day < input.startDay);
         for (let day = input.startDay; day < input.startDay + input.days; day++) {
-            let pulled = false;
-            // 大事最多左右一天兩格，其餘照常過日子
-            let eventSlots = 0;
-            for (const period of SCHEDULE_PERIODS) {
-                const fixed = child ? undefined : input.fixed?.find((f) => f.day === day && f.period === period);
-                if (fixed) {
-                    out.slots.push({ day, period, locationId: fixed.locationId, activity: fixed.kind, companionId: null, reason: `fixed.${fixed.kind}`, reasonRef: null });
-                    continue;
-                }
-                if (child) { out.slots.push(childSlot(input, day, period)); continue; }
-                const last = lastByPeriod[period] ?? '';
-                const candidates: Array<{ entry: ScheduleEntry; base: number; named: boolean }> = [];
-                const table = input.table.base(s.persona, s.role, period);
-                if (table) candidates.push({ entry: table, base: SCORE.table, named: false });
-                if (named && named.period === period) candidates.push({ entry: named.entry, base: SCORE.named, named: true });
-                for (const c of EXTRAS) {
-                    if (!c.periods.includes(period)) continue;
-                    if (c.entry.locationId === HOME_PLACE && !s.married) continue;
-                    candidates.push({ entry: c.entry, base: 0, named: false });
-                }
-                let best: Scored | null = null;
-                for (const c of candidates) {
-                    // 資料表的「回營」「宿客棧」：已結親者改回家
-                    const entry = s.married && period === 'night' && c.entry.activity.startsWith('rest_') ? { locationId: HOME_PLACE, activity: 'rest_home', companionRule: 'solo' } : c.entry;
-                    if (open && !open.has(entry.locationId)) continue;
-                    const scored = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? input : { ...input, events: [] }, day, period, entry, c.base, c.named, last);
-                    if (!best || scored.score > best.score) best = scored;
-                }
-                if (!best) best = { entry: { locationId: 'mkt_inn', activity: 'rest_inn', companionRule: 'solo' }, score: 0, reason: 'rest', ref: null };
-                let slot: ScheduleSlot = { day, period, locationId: best.entry.locationId, activity: best.entry.activity, companionId: null, reason: best.reason, reasonRef: best.ref };
-                for (const f of input.friends ?? []) {
-                    const theirs = f.slots.find((x) => x.day === day && x.period === period);
-                    if (!theirs || theirs.reason.startsWith('fixed.') || theirs.reason.startsWith('child.')) continue;
-                    if (theirs.locationId === slot.locationId) {
-                        if (best.entry.companionRule !== 'solo' && theirs.locationId !== HOME_PLACE) slot = { ...slot, companionId: f.id };
-                        continue;
-                    }
-                    // 好友拉人：一天最多一次；深夜、回家、服喪練劍時拉不動
-                    if (pulled || period === 'night' || f.friendship < SCORE.friendThreshold || theirs.locationId === HOME_PLACE || theirs.locationId === 'mkt_inn') continue;
-                    if (slot.reason === 'event.kinDeath' || (open && !open.has(theirs.locationId))) continue;
-                    const traits = PLACE_TRAITS[theirs.locationId] ?? [];
-                    const liking = average(traits, (t) => traitValue(s, t));
-                    const chance = (f.friendship / 100) * 0.2 + (f.sociability / 100) * 0.15 + (s.sociability / 100) * 0.1 + Math.max(-0.2, Math.min(0.1, liking / 100));
-                    if (scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|pull|${f.id}`) >= chance) continue;
-                    pulled = true;
-                    slot = { day, period, locationId: theirs.locationId, activity: theirs.activity, companionId: f.id, reason: 'friend.pull', reasonRef: f.id };
-                    for (const t of traits) {
-                        // 不太喜歡的事，常被拉去就會慢慢喜歡
-                        if (liking <= 10 && scheduleRoll(`${input.seed}|${s.id}|${day}|nudge|${t}`) < SCORE.nudgeChance) out.nudges.push({ trait: t, delta: 1, by: f.id });
-                    }
-                }
-                if (slot.reason.startsWith('event.')) eventSlots += 1;
-                lastByPeriod[period] = slot.activity;
-                out.slots.push(slot);
-            }
+            const taken = new Set<string>();
+            for (let d = day - 6; d < day; d++) taken.add(signature(history.filter((x) => x.day === d)));
+            let result = planDay(input, day, history, 0);
+            for (let salt = 1; salt <= 8 && taken.has(signature(result.slots)); salt++) result = planDay(input, day, history, salt);
+            history.push(...result.slots);
+            out.slots.push(...result.slots);
+            out.nudges.push(...result.nudges);
         }
         return out;
     },
