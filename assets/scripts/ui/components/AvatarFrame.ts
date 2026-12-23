@@ -59,10 +59,16 @@ const DIM_COLOR = new Color(
     Math.round(255 * T.dimBrightness), Math.round(255 * T.dimBrightness), Math.round(255 * T.dimBrightness), 255,
 );
 
+/** 逐通道乘 DIM_COLOR/255（即亮度 dimBrightness），回傳新 Color，不改原值。 */
+function dimmed(c: Color): Color {
+    const f = DIM_COLOR.r / 255;
+    return new Color(Math.round(c.r * f), Math.round(c.g * f), Math.round(c.b * f), c.a);
+}
+
 /** 色碼 → Color；dim 時亮度乘 dimBrightness；alpha 0–1。 */
 function shade(hex: string, dim: boolean, alpha = 1): Color {
     const c = new Color().fromHEX(hex);
-    const out = dim ? c.multiply(DIM_COLOR) : c;
+    const out = dim ? dimmed(c) : c;
     out.a = Math.round(255 * alpha);
     return out;
 }
@@ -252,7 +258,7 @@ export class AvatarFrame {
         const genderColor = avatarTalkFrameColor(gender);
         g.lineWidth = Math.max(1, size * T.genderRingRatio);
         const gc = new Color(genderColor.r, genderColor.g, genderColor.b, 255);
-        g.strokeColor = dim ? gc.multiply(DIM_COLOR) : gc;
+        g.strokeColor = dim ? dimmed(gc) : gc;
         g.circle(0, 0, size * T.faceRatio / 2 + g.lineWidth / 2);
         g.stroke();
         // 名字底條：黑 60%，圓角，底部
@@ -282,7 +288,7 @@ export class AvatarFrame {
         return node;
     }
 
-    private _labelChild(name: string, h: Label.HorizontalAlign, v: Label.VerticalAlign): Label {
+    private _labelChild(name: string, h: number, v: number): Label {
         const label = this._child(name, this.node).addComponent(Label);
         label.horizontalAlign = h;
         label.verticalAlign = v;

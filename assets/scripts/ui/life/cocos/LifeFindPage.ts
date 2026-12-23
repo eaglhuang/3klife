@@ -185,7 +185,7 @@ export class LifeFindPage extends LifePageBase {
         }
         if (!jump) return;
         const go = cur.level === 1 ? this.tr('life.find.page.go_area', '去這區看看') : this.tr('life.find.page.go', '過去找人');
-        this.button('Go', go, x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true, () => { this.close(); this.host.go(jump.sceneId); });
+        this.button('Go', go, x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true, () => { this.close(); this.host.go(jump.sceneId, cur.generalId); });
     }
 
     private renderAll(): void {
