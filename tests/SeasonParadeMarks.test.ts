@@ -11,7 +11,16 @@ Module._load = function (this: unknown, request: string, ...rest: unknown[]) {
     return request === 'cc' ? cc : load.apply(this, [request, ...rest]);
 };
 let layerModule: typeof import('../assets/scripts/ui/world/SeasonParadeLayer');
-try { layerModule = require('../assets/scripts/ui/world/SeasonParadeLayer'); } finally { Module._load = load; }
+// 整套跑時別的測試可能已用樁載入過同一批模組：先清掉專案模組的快取再載，載完把原快取放回
+const cached: Record<string, unknown> = {};
+for (const k of Object.keys(require.cache)) {
+    if (/[\\/]assets[\\/]scripts[\\/]/.test(k)) { cached[k] = require.cache[k]; delete require.cache[k]; }
+}
+try { layerModule = require('../assets/scripts/ui/world/SeasonParadeLayer'); } finally {
+    Module._load = load;
+    for (const k of Object.keys(require.cache)) if (/[\\/]assets[\\/]scripts[\\/]/.test(k)) delete require.cache[k];
+    Object.assign(require.cache, cached);
+}
 const { SeasonParadeLayer, clearY } = layerModule;
 const { Node, UIOpacity } = cc;
 
