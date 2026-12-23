@@ -113,7 +113,7 @@ export function createAcademyMobilePortrait1224Suite(): TestSuite {
     suite.test('打斷彈窗直式：內文字 ≥ 26、選項與確認鈕高 ≥ 60、背景半透明不全黑、標題為紅色斜帶（紅色底）', () => {
         const skin = readJson<{ slots: Record<string, { kind: string; color?: string; fontSize?: number }> }>('assets/resources/ui-spec/skins/nurture-graduation-default.json');
         assert.equals(26, skin.slots['academy.interrupt.m.label.body'].fontSize);
-        assert.equals(26, skin.slots['academy.interrupt.m.label.title'].fontSize);
+        assert.equals(28, skin.slots['academy.interrupt.m.label.title'].fontSize);
         const bg = skin.slots['academy.interrupt.m.backdrop.bg'].color ?? '';
         assert.equals(9, bg.length, '背景色帶 alpha');
         assert.isTrue(parseInt(bg.slice(7, 9), 16) < 255, '背景不是全不透明');

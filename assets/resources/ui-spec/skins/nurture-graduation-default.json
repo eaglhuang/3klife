@@ -88,8 +88,8 @@
     "academy.interrupt.m.label.title": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 26,
-      "lineHeight": 32,
+      "fontSize": 28,
+      "lineHeight": 36,
       "color": "#FFFFFF",
       "overflow": "CLAMP",
       "isBold": true
