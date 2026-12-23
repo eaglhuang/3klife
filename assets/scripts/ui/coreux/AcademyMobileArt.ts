@@ -121,7 +121,7 @@ const MODEST_SET: ReadonlySet<string> = new Set(MODEST_STUDENT_PORTRAIT_IDS);
 const SHADOW_BASE_ID: Readonly<Record<StudentGender, string>> = { m: 'zhuge-liang', f: 'bu-lian-shi' };
 
 /** 剪影的深褐色（乘在圖上）、淡金邊顏色，以及金邊的偏移方向（乘上邊寬） */
-export const STUDENT_SHADOW_RGB = [46, 30, 20] as const;
+export const STUDENT_SHADOW_RGB = [10, 7, 5] as const;
 export const STUDENT_RIM_RGB = [246, 214, 140] as const;
 export const STUDENT_RIM_OFFSETS: readonly (readonly [number, number])[] = [[1, 0], [0.5, 0.87], [-0.5, 0.87], [-1, 0], [-0.5, -0.87], [0.5, -0.87]];
 
