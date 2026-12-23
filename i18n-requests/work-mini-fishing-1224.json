@@ -1,0 +1,89 @@
+{
+  "task": "work-mini-fishing-1224",
+  "requests": [
+    {
+      "key": "work.mini.fishing.title",
+      "zhTW": "釣魚打工",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "打工小遊戲（釣魚）畫面標題。"
+    },
+    {
+      "key": "work.mini.fishing.howto_short",
+      "zhTW": "魚咬鉤時按「收竿」，咬鉤後一秒內收，正中得 2 分、擦邊 1 分。",
+      "screen": "work",
+      "maxWidth": 36,
+      "note": "開場一行玩法；一行內講完：何時按、怎麼算分。語氣白話。"
+    },
+    {
+      "key": "work.mini.fishing.pay",
+      "zhTW": "工錢：搞砸 {0}、普通 {1}、很好 {2}（歸打工的武將）。",
+      "screen": "work",
+      "maxWidth": 40,
+      "note": "會賺多少的說明；{0} {1} {2} 依序為搞砸、普通、很好的工錢數字，不要改動位置。"
+    },
+    {
+      "key": "work.mini.fishing.progress",
+      "zhTW": "第 {0}／{1} 次・剩 {2} 秒",
+      "screen": "work",
+      "maxWidth": 20,
+      "note": "進度列；{0} 第幾次、{1} 總次數、{2} 剩餘秒數。"
+    },
+    {
+      "key": "work.mini.fishing.wait",
+      "zhTW": "等魚上鉤……",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "水面平靜時的提示（還沒咬鉤）。"
+    },
+    {
+      "key": "work.mini.fishing.bite",
+      "zhTW": "魚咬鉤了！快收竿！",
+      "screen": "work",
+      "maxWidth": 12,
+      "note": "咬鉤視窗內的提示。"
+    },
+    {
+      "key": "work.mini.fishing.hit",
+      "zhTW": "收竿",
+      "screen": "work",
+      "maxWidth": 2,
+      "note": "大按鈕，收竿的動作。"
+    },
+    {
+      "key": "work.mini.fishing.result.0",
+      "zhTW": "魚都跑光了……",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "結算：搞砸。"
+    },
+    {
+      "key": "work.mini.fishing.result.1",
+      "zhTW": "釣到幾條，還行。",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "結算：普通。"
+    },
+    {
+      "key": "work.mini.fishing.result.2",
+      "zhTW": "滿載而歸！",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "結算：很好。"
+    },
+    {
+      "key": "work.mini.fishing.reward",
+      "zhTW": "領到工錢 {0}",
+      "screen": "work",
+      "maxWidth": 12,
+      "note": "結算後顯示本次工錢數字；{0} 為工錢。"
+    },
+    {
+      "key": "work.mini.smithy.howto_short",
+      "zhTW": "火星走到綠區時按「錘」，六下內打完，正中綠心得 2 分、擦邊 1 分。",
+      "screen": "work",
+      "maxWidth": 36,
+      "note": "開場一行玩法（鐵匠）；取代較長的 work.mini.smithy.howto，一行內講完。"
+    }
+  ]
+}

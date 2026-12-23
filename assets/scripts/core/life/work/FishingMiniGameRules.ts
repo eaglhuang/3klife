@@ -102,3 +102,41 @@ export function runFishingRules(seed: string, ops: readonly WorkMiniOp[]): { gra
     }
     return { grade: fishingGrade(score) };
 }
+
+/**
+ * 即時版（畫面用）：一邊玩一邊推進。規則與 runFishingRules 相同：
+ * tick 推進時間（過了視窗沒收的咬鉤記 0 分並換下一次，滿 30 秒或全部結算即結束）；
+ * swing 收竿（咬鉤前太早忽略、結束後忽略）。
+ */
+export interface FishingRun {
+    readonly bites: readonly number[];
+    /** 已結算（得分或過期）的咬鉤數，也是目前等待中的咬鉤索引 */
+    k: number;
+    score: number;
+    /** 結束時間（毫秒）；未結束為 null */
+    endMs: number | null;
+}
+
+export function createFishingRun(seed: string): FishingRun {
+    return { bites: fishingBites(seed), k: 0, score: 0, endMs: null };
+}
+
+/** 推進時間：過期咬鉤直接記 0 分換下一次；全部結算或滿 30 秒即結束。 */
+export function tickFishing(run: FishingRun, tMs: number): void {
+    if (run.endMs !== null) return;
+    while (run.k < run.bites.length && tMs > run.bites[run.k] + FISHING_RULES.windowMs) run.k++;
+    if (run.k >= run.bites.length) run.endMs = Math.min(tMs, FISHING_RULES.timeLimitMs);
+    else if (tMs >= FISHING_RULES.timeLimitMs) run.endMs = FISHING_RULES.timeLimitMs;
+}
+
+/** 收竿：結束後、咬鉤前太早、超時都忽略。回傳是否有效。 */
+export function swingFishing(run: FishingRun, tMs: number): boolean {
+    tickFishing(run, tMs);
+    if (run.endMs !== null) return false;
+    if (run.k >= run.bites.length) return false;
+    if (tMs < run.bites[run.k] - FISHING_RULES.earlyMs) return false;
+    run.score += fishingPoints(tMs, run.bites[run.k]);
+    run.k++;
+    if (run.k >= run.bites.length) run.endMs = tMs;
+    return true;
+}

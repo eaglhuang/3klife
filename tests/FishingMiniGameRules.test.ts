@@ -3,7 +3,10 @@
  * 全部用固定種子真實跑規則，咬鉤時間由 fishingBites(seed) 取得。
  */
 import { TestSuite, assert as A } from './TestRunner';
-import { FISHING_RULES, fishingBites, fishingPoints, runFishingRules } from '../assets/scripts/core/life/work/FishingMiniGameRules';
+import {
+    FISHING_RULES, createFishingRun, fishingBites, fishingGrade, fishingPoints, runFishingRules,
+    swingFishing, tickFishing,
+} from '../assets/scripts/core/life/work/FishingMiniGameRules';
 import type { WorkMiniOp } from '../assets/scripts/core/life/work/WorkMiniGameRules';
 
 /** 參數順序：實際值在前、期望值在後 */
@@ -172,6 +175,35 @@ export function createFishingMiniGameRulesSuite(): TestSuite {
             assert.isTrue(a[0] >= FISHING_RULES.firstBiteMinMs && a[0] <= FISHING_RULES.firstBiteMaxMs);
             assert.isTrue(a[2] < FISHING_RULES.timeLimitMs);
         }
+    });
+
+    suite.test('即時版與批次版結果一致：同種子同操作序列得同一 grade', () => {
+        const cases: Array<Array<number | null>> = [
+            [0, 0, 0], [0, 0, 600], [0, -300, null], [0, null, null], [null, 0, 0], [0, 0, 1500],
+        ];
+        for (const offs of cases) {
+            const ops = reelsFor(offs);
+            const batch = runFishingRules(SEED, ops)?.grade;
+            const run = createFishingRun(SEED);
+            for (let t = 0; t <= FISHING_RULES.timeLimitMs; t += 50) {
+                tickFishing(run, t);
+                const op = ops.find((o) => o.t >= t && o.t < t + 50);
+                if (op) swingFishing(run, op.t);
+                if (run.endMs !== null) break;
+            }
+            tickFishing(run, FISHING_RULES.timeLimitMs);
+            assert.equals(fishingGrade(run.score), batch);
+        }
+    });
+
+    suite.test('即時版：咬鉤前太早收竿忽略；視窗過了不能補收', () => {
+        const run = createFishingRun(SEED);
+        assert.isTrue(!swingFishing(run, BITES[0] - 1000));
+        assert.equals(run.score, 0);
+        tickFishing(run, BITES[0] + FISHING_RULES.windowMs + 1);
+        assert.equals(run.k, 1);
+        assert.isTrue(!swingFishing(run, BITES[0] + FISHING_RULES.windowMs + 2));
+        assert.equals(run.score, 0);
     });
 
     return suite;
