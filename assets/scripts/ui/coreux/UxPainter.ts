@@ -25,7 +25,7 @@ interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
 interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null }
-interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void }
+interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
 
@@ -384,7 +384,7 @@ export class UxPainter {
             const hero = this._child('Hero', view).addComponent(Sprite);
             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             const edge = this._child('Edge', node).addComponent(Graphics);
-            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', want: '', heroId: '', handle: null, rect: null, failed: false, miss: null, tapOn: false, tap: () => { const a = slot?.rect?.action; if (a) this._onAction(a); } };
+            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', want: '', heroId: '', handle: null, rect: null, failed: false, miss: null, tapOn: false, tap: () => { slot.node.setScale(1, 1, 1); const a = slot?.rect?.action; if (a) this._onAction(a); }, down: () => { if (slot.rect?.action) slot.node.setScale(0.94, 0.94, 1); }, up: () => slot.node.setScale(1, 1, 1) };
         }
         slot.rect = item;
         this._setImageTap(slot, !!item.action);
@@ -408,8 +408,8 @@ export class UxPainter {
 
     /** 只有 action 有值的圖才掛觸控監聽（沒有 action 的圖不攔觸控，底下的按鈕照常按得到）；slot 重用、action 沒了就移除 */
     private _setImageTap(slot: ImageSlot, on: boolean): void {
-        if (on && !slot.tapOn) { slot.view.on(Node.EventType.TOUCH_END, slot.tap); slot.tapOn = true; }
-        else if (!on && slot.tapOn) { slot.view.off(Node.EventType.TOUCH_END, slot.tap); slot.tapOn = false; }
+        if (on && !slot.tapOn) { slot.view.on(Node.EventType.TOUCH_START, slot.down); slot.view.on(Node.EventType.TOUCH_END, slot.tap); slot.view.on(Node.EventType.TOUCH_CANCEL, slot.up); slot.tapOn = true; }
+        else if (!on && slot.tapOn) { slot.view.off(Node.EventType.TOUCH_START, slot.down); slot.view.off(Node.EventType.TOUCH_END, slot.tap); slot.view.off(Node.EventType.TOUCH_CANCEL, slot.up); slot.tapOn = false; slot.node.setScale(1, 1, 1); }
     }
 
     private _loadBg(slot: ImageSlot, path: string, alts: readonly string[] = []): void {
@@ -528,7 +528,13 @@ export class UxPainter {
             const label = this._newLabel(this._child('Text', node));
             const sub = this._newLabel(this._child('Sub', node));
             for (const l of [label, sub]) { l.horizontalAlign = Label.HorizontalAlign.CENTER; l.verticalAlign = Label.VerticalAlign.CENTER; l.enableWrapText = false; }
-            const created: ButtonSlot = { node, g, button: node.addComponent(Button), label, sub, action: '', disabled: false };
+            const button = node.addComponent(Button);
+            // 按下縮到 0.94、放開回彈（Cocos Button 內建 SCALE，0.1 秒）；不重畫整頁
+            button.transition = Button.Transition.SCALE;
+            const tune = button as Button & { zoomScale: number; duration: number };
+            tune.zoomScale = 0.94;
+            tune.duration = 0.1;
+            const created: ButtonSlot = { node, g, button, label, sub, action: '', disabled: false };
             node.on(Button.EventType.CLICK, () => { if (!created.disabled) this._onAction(created.action); });
             slot = this._buttons[i] = created;
         }

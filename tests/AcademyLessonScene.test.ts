@@ -2,7 +2,7 @@
  * AcademyLessonScene.test.ts — 上課演出的純邏輯：能力拆解、噴數字規劃、時間軸、時鐘。
  */
 import { TestSuite, assert } from './TestRunner';
-import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
+import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, fitChunksToGain, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
 import { LESSON_MAX_PARTICLES, LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
 import { LESSON_SCENE_MS } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
 
@@ -122,6 +122,18 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         assert.equals(0, lessonParticlesAt(2800, heads, sky).length);
         assert.equals(0, lessonRainbowAlpha(2800, 2));
         assert.equals(1, lessonRainbowAlpha(2800, 3));
+    });
+
+    suite.test('數字：調整到實際增量（上限截掉時）加總恰等於 gain', () => {
+        for (let n = 0; n < 1000; n++) {
+            const total = 1 + Math.floor(rnd() * 200);
+            const gain = Math.floor(rnd() * total);
+            const s = splitLessonGain('str', total, Math.floor(rnd() * 50), [{ id: 'a', name: 'a', burst: true, bonusPct: 1 + Math.round(rnd() * 20) }]);
+            const fitted = fitChunksToGain(planNumberChunks(s), gain);
+            assert.equals(gain, fitted.reduce((a, c) => a + c.value, 0), `n=${n}`);
+            assert.isTrue(fitted.every((c) => c.value > 0));
+        }
+        assert.equals(0, fitChunksToGain([{ source: 'a', value: 5 }], 0).length);
     });
 
     return suite;

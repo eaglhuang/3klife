@@ -2,9 +2,9 @@
 /**
  * AcademyMobileLessonScene — 學府手機版「上課演出」（全螢幕蓋層，引擎結算後才建立，不影響結果）。
  * 時間軸與分配在 AcademyLessonTimeline／AcademyLessonSplit（純函式）；這裡只負責畫面。
- * 單一 tween 推進時間，每幀只改節點屬性，不重建節點。
+ * 單一 tween 推進時間，每幀只改節點的位置／縮放／角度／透明度，不重建節點、不換圖。
  *
- * 生命週期：演完停在結算條 LESSON_HOLD_MS 毫秒（或玩家點一下／按跳過）後，本場景「自己銷毀」再呼叫 onDone；
+ * 生命週期：演完停在結算條 LESSON_HOLD_MS 毫秒（或玩家點一下／按跳過）後淡出 0.2 秒，本場景「自己銷毀」再呼叫 onDone；
  * 所以 onDone 被呼叫時全螢幕擋點擊的節點已經不在。呼叫端之後再呼叫 handle.dispose() 無作用，也安全。
  * 圖以專屬標籤向 ResourceManager 借用，離開時只還自己借的（不動別人共用的頭像）。
  */
@@ -17,7 +17,7 @@ import { loadFirstAvailableArtCandidate } from '../../core/systems/GeneralArtPat
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import type { AcademyStatKey, LessonSceneInput, LessonSceneHandle } from './AcademyMobileTypes';
 import { chibiOf, courseIconOf, headOf, sceneOf, studentHeroOf } from './AcademyMobileArt';
-import { LESSON_BASE_SOURCE, planNumberChunks } from './AcademyLessonSplit';
+import { LESSON_BASE_SOURCE, fitChunksToGain, planNumberChunks } from './AcademyLessonSplit';
 import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
 import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
 
@@ -27,7 +27,10 @@ const LOAD_WAIT_MS = 600;
 export const LESSON_HOLD_MS = 600;
 const DEFAULT_W = 720;
 const DEFAULT_H = 1280;
-const BTN_H = 60;
+/** 左下加速、右下跳過的高度（至少 60） */
+const BTN_H = 64;
+/** 數字滾動時數值放大的持續時間（毫秒） */
+const ROLL_POP_MS = 260;
 
 type ActStyle = 'jump' | 'thrust' | 'sway';
 const ACT_STYLE: Record<AcademyStatKey, ActStyle> = { str: 'thrust', int: 'sway', lea: 'sway', pol: 'sway', cha: 'jump' };
@@ -42,6 +45,8 @@ interface Actor {
     aura: Node | null;
     auraOp: UIOpacity | null;
     op: UIOpacity;
+    star: Node;
+    starOp: UIOpacity;
 }
 
 interface ChunkView { node: Node; op: UIOpacity; label: Label; source: string; value: number; fromX: number; fromY: number }
@@ -139,6 +144,28 @@ function drawLessonParticles(g: Graphics, list: readonly LessonParticle[], arc: 
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+interface ActPose { dx: number; dy: number; sx: number; sy: number; rot: number; star: number }
+
+/**
+ * 單次動作的姿態（t 為該次內、已扣掉錯開延遲的進度 0～1）：
+ * 0～0.3 準備（下蹲蓄力）→ 0.3～0.7 動作（跳，或揮、前後移動）→ 0.7～1 成果（彈起＋星光）。
+ * side：學員在左為 1、陪練在右為 -1（前進方向朝中間）。
+ */
+function actPose(style: ActStyle, t: number, side: number): ActPose {
+    if (t < 0.3) {
+        const k = t / 0.3;
+        return { dx: 0, dy: 0, sx: lerp(1, 1.08, k), sy: lerp(1, 0.84, k), rot: 0, star: 0 };
+    }
+    if (t < 0.7) {
+        const s = Math.sin(((t - 0.3) / 0.4) * Math.PI);
+        if (style === 'jump') return { dx: 0, dy: 80 * s, sx: 1 - 0.04 * s, sy: 1 + 0.06 * s, rot: 0, star: 0 };
+        if (style === 'thrust') return { dx: side * 64 * s, dy: 0, sx: 1, sy: 1, rot: -side * 6 * s, star: 0 };
+        return { dx: side * 18 * s, dy: -6 * s, sx: 1, sy: 1, rot: -side * 12 * s, star: 0 };
+    }
+    const b = Math.sin(((t - 0.7) / 0.3) * Math.PI);
+    return { dx: 0, dy: 24 * b, sx: 1 + 0.06 * b, sy: 1 - 0.04 * b, rot: 0, star: b };
+}
+
 export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, onDone: () => void): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
     const W = parentUi && parentUi.width > 0 ? parentUi.width : DEFAULT_W;
@@ -172,9 +199,11 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         return o && o.height > 0 ? o.width / o.height : fallback;
     };
 
-    // ── 根節點：全螢幕擋住底下點擊 ──
+    // ── 根節點：全螢幕擋住底下點擊；開演時淡入（圖載好才開演，不先露出色塊） ──
     const root = mk(parent, 'AcademyLessonScene', W, H, 0, 0);
     root.addComponent(BlockInputEvents);
+    const rootOp = root.addComponent(UIOpacity);
+    rootOp.opacity = 0;
     const bg = mk(root, 'Bg', W, H);
     fillRect(bg, 'BgColor', W, H, 0, 0, new Color(60, 48, 40, 255));
     const bgSprite = mk(bg, 'BgSprite', W, H);
@@ -186,13 +215,14 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const groundY = -H * 0.25;
     const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, 3);
 
-    const makeActor = (id: string, name: string, burst: boolean, x: number, h: number, isStudent: boolean): Actor => {
+    const makeActor = (id: string, name: string, burst: boolean, x: number, h: number): Actor => {
         const node = mk(stage, 'Actor_' + id, h * 0.7, h, x, groundY);
         node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
         const op = node.addComponent(UIOpacity);
         op.opacity = 0;
-        // 替代畫面：色塊加名字首字
+        // 替代畫面：色塊加名字首字；只有圖都載不到才顯示（先不畫，免得先出色塊再換圖）
         const fb = mk(node, 'Fallback', h * 0.5, h * 0.8, 0, 0);
+        fb.active = false;
         fb.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
         const g = fb.addComponent(Graphics);
         g.fillColor = colorOfId(id);
@@ -210,7 +240,20 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             auraOp.opacity = 0;
             aura.setSiblingIndex(0);
         }
-        const actor: Actor = { root: node, id, burst, homeX: x, homeY: groundY, h, aura, auraOp, op };
+        // 成果時的星光（畫一次，之後只改透明度與縮放）
+        const star = mk(node, 'Star', h * 0.2, h * 0.2, 0, h * 0.95);
+        const starOp = star.addComponent(UIOpacity);
+        starOp.opacity = 0;
+        const sg = star.addComponent(Graphics);
+        sg.fillColor = new Color(255, 225, 110, 255);
+        for (let k = 0; k < 10; k++) {
+            const r = k % 2 === 0 ? h * 0.1 : h * 0.04;
+            const a = Math.PI / 2 + (k * Math.PI) / 5;
+            if (k === 0) sg.moveTo(Math.cos(a) * r, Math.sin(a) * r); else sg.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        sg.close();
+        sg.fill();
+        const actor: Actor = { root: node, id, burst, homeX: x, homeY: groundY, h, aura, auraOp, op, star, starOp };
         const addSprite = (frame: SpriteFrame, w: number, ht: number, y: number): void => {
             const sp = mk(node, 'Art', w, ht, 0, y);
             sp.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
@@ -220,7 +263,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             fb.active = false;
             sp.setSiblingIndex(1);
         };
-        // 載圖順序：Q 版全身 → Q 頭加身體底座 → 大立繪縮小（最後備援）
+        // 載圖順序：Q 版全身 → Q 頭加身體底座 → 大立繪縮小（最後備援）→ 色塊
         void loadFrame(chibiOf(id)).then((f) => {
             if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
             return loadFrame(headOf(id)).then((hf) => {
@@ -235,20 +278,20 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
                 }
                 return loadFrame(studentHeroOf(id)).then((hero) => {
                     if (hero) addSprite(hero, h * 0.9 * Math.min(1.2, ratioOf(hero, 0.7)), h * 0.9, 0);
+                    else if (alive && fb.isValid) fb.active = true;
                     return null;
                 });
             });
         });
-        void isStudent;
         actors.push(actor);
         return actor;
     };
 
     const studentH = H * 0.31;
     const mentorH = H * 0.27;
-    const student = makeActor(input.studentId, input.studentName, false, (mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH, true);
+    const student = makeActor(input.studentId, input.studentName, false, (mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH);
     const fracs = mentors.length === 1 ? [0.64] : mentors.length === 2 ? [0.58, 0.76] : [0.54, 0.68, 0.82];
-    mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, fracs[i] * W - W / 2, mentorH, false); });
+    mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, fracs[i] * W - W / 2, mentorH); });
 
     // 背景圖：橫圖置中裁切滿版；載到才換上，等太久先開演
     void loadFrame(sceneOf(input.stat)).then((f) => {
@@ -266,14 +309,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         startShow();
     });
 
-    // ── 閃光（蓄勢爆發）──
-    const flash = fillRect(root, 'Flash', W, H, 0, 0, new Color(255, 245, 210, 255));
+    // ── 閃光（蓄勢爆發：暖金色、低透明度，不做白閃）──
+    const flash = fillRect(root, 'Flash', W, H, 0, 0, new Color(255, 200, 120, 255));
     const flashOp = flash.addComponent(UIOpacity);
     flashOp.opacity = 0;
     flash.active = false;
 
     // ── 爆竹／煙火粒子層（單一 Graphics 節點）──
     const fx = mk(root, 'Particles', W, H).addComponent(Graphics);
+    let fxDirty = false;
     const burstActors = actors.filter((a) => a !== student && a.burst && hasBurst);
     const heads: LessonPoint[] = burstActors.map((a) => ({ x: a.homeX + a.h * 0.2, y: a.homeY + a.h * 0.88 }));
     const sky: LessonPoint[] = [{ x: -W * 0.24, y: H * 0.2 }, { x: W * 0.22, y: H * 0.26 }];
@@ -283,7 +327,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
 
     // ── 左上課程標題條（紅底斜角、含課程圖示）──
     const titleW = Math.min(W * 0.62, 460);
-    const titleH = 58;
+    const titleH = 64;
     const titleNode = mk(root, 'Title', titleW, titleH, -W / 2 + inset.left + 12, H / 2 - inset.top - 16 - titleH / 2);
     titleNode.getComponent(UITransform)!.setAnchorPoint(0, 0.5);
     const tg = titleNode.addComponent(Graphics);
@@ -317,6 +361,8 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     burstLabel.node.active = hasBurst;
 
     // ── 結算條（約 80% 高處）──
+    // 實際增量 = 訓練後 − 訓練前（上限截掉時會小於引擎 total）；數字加總一定等於它
+    const gain = input.failed ? 0 : Math.max(0, input.after - input.before);
     const barW = Math.min(W * 0.9, 620);
     const barY = H / 2 - H * 0.8;
     const bar = mk(root, 'Settle', barW, 130, 0, barY);
@@ -324,16 +370,21 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     barOp.opacity = 0;
     fillRect(bar, 'Plate', barW, 124, 0, 0, new Color(250, 240, 215, 240));
     const mentorSum = input.split.mentors.reduce((a, m) => a + m.amount, 0);
-    const headText = input.texts.statName + ' +' + input.split.total + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '');
+    const headText = input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '');
     mkLabel(bar, 'Stat', headText, 30, new Color(90, 50, 30, 255), -barW / 2 + 22, 36, barW - 44, true);
     const trackW = barW - 44;
     fillRect(bar, 'Track', trackW, 22, 0, 2, new Color(80, 62, 48, 255));
     const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, 2, new Color(240, 150, 60, 255), true);
     const valueLabel = mkLabel(bar, 'Value', String(input.before), 20, new Color(90, 50, 30, 255), 0, -26, barW);
     const capOf = Math.max(1, input.cap, input.after, input.before);
+    let shownValue = NaN;
     const fillTo = (v: number): void => {
         fill.setScale(Math.max(0.001, Math.min(1, v / capOf)), 1, 1);
-        valueLabel.string = Math.round(v) + ' / ' + capOf;
+        const r = Math.round(v);
+        if (r !== shownValue) {
+            shownValue = r;
+            valueLabel.string = r + ' / ' + capOf;
+        }
     };
     fillTo(input.before);
     const extraParts = input.split.mentors.filter((m) => m.amount > 0).map((m) => m.name + ' +' + m.amount)
@@ -342,13 +393,13 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const barTargetX = 0;
     const barTargetY = barY + 30;
 
-    // ── 噴出數字：「+N」在頭上冒出，再飛進結算條 ──
-    const chunks = input.failed ? [] : planNumberChunks(input.split);
+    // ── 噴出數字：「+N」在頭上冒出，再飛進結算條（加總恰等於實際增量）──
+    const chunks = input.failed ? [] : fitChunksToGain(planNumberChunks(input.split), gain);
     const values = chunks.map((c) => c.value);
     const chunkViews: ChunkView[] = chunks.map((c, i) => {
         const a = c.source === LESSON_BASE_SOURCE ? student : actors.find((x) => x.id === c.source) || student;
         const big = c.value >= 10;
-        const l = mkLabel(root, 'Num' + i, '+' + c.value, big ? 60 : 44, new Color(255, 150, 30, 255), 0, 0, 220);
+        const l = mkLabel(root, 'Num' + i, '+' + c.value, big ? 66 : 48, new Color(255, 150, 30, 255), 0, 0, 220);
         const op = l.node.addComponent(UIOpacity);
         op.opacity = 0;
         l.node.active = false;
@@ -381,14 +432,16 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 演完停在結算條時，點一下畫面就結束
     root.on(Node.EventType.TOUCH_END, () => { if (alive && reached) finish(); });
 
-    // ── 每幀更新：只改屬性 ──
+    // ── 每幀更新：只改屬性（位置、縮放、角度、透明度），不建節點 ──
     const setOp = (o: UIOpacity | null, v: number): void => { if (o) o.opacity = Math.max(0, Math.min(255, Math.round(v))); };
+    let lastArrived = 0;
+    let rollAt = -1e9;
     function render(): void {
         const ms = clock.sceneMs;
         const ph = lessonPhaseAt(ms, hasBurst);
         if (ph.burstT >= 0) {
             flash.active = true;
-            setOp(flashOp, Math.sin(ph.burstT * Math.PI) * 80);
+            setOp(flashOp, Math.sin(ph.burstT * Math.PI) * 45);
             setOp(burstOp, Math.sin(ph.burstT * Math.PI) * 255);
         } else {
             flash.active = false;
@@ -404,19 +457,25 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             let dx = inPlace ? 0 : (1 - enterT) * (a.homeX < 0 ? -W * 0.3 : W * 0.3);
             let dy = 0;
             let rot = 0;
+            let sx = 1;
+            let sy = 1;
+            let starA = 0;
             if (ph.phase === 'burst' && a.burst && hasBurst) {
                 setOp(a.op, 255 * (0.3 + 0.7 * ph.t));
                 dx = 0;
                 rot = Math.sin(ph.t * 40) * 6;
             }
             if (ph.phase === 'act' && !input.failed) {
-                const p = Math.sin(ph.actT * Math.PI);
+                // 三段一次：準備（下蹲）→ 動作（跳／揮）→ 成果（彈起＋星光）；學員與陪練依序錯開
                 const delay = 0.12 * idx;
-                const q = Math.sin(Math.max(0, Math.min(1, ph.actT - delay)) * Math.PI);
-                if (style === 'jump') dy = 60 * q;
-                else if (style === 'thrust') dx = (a.homeX < 0 ? 1 : -1) * 50 * q * (idx === 0 ? 1 : 0.6);
-                else rot = Math.sin(ph.actT * Math.PI * 2 + idx) * 8 * p;
-                if (idx === 0 && style === 'sway') dy = 14 * p;
+                const lt = Math.max(0, Math.min(1, (ph.actT - delay) / (1 - delay)));
+                const pz = actPose(style, lt, a.homeX < 0 ? 1 : -1);
+                dx += pz.dx;
+                dy += pz.dy;
+                rot += pz.rot;
+                sx = pz.sx;
+                sy = pz.sy;
+                starA = pz.star;
             }
             if (input.failed && (ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done')) {
                 dy = -6;
@@ -428,14 +487,23 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             let sc = 1;
             if (ph.phase === 'burst' && a.burst && hasBurst) sc = 1 + 0.12 * Math.abs(Math.sin(ph.t * 20));
             else if (a.burst && hasBurst && ph.phase === 'enter') sc = lerp(1.12, 1, ph.t);
-            a.root.setScale(sc, sc, 1);
+            a.root.setScale(sc * sx, sc * sy, 1);
             if (a.auraOp) {
                 const on = hasBurst && (ph.phase === 'burst' || (ph.phase === 'enter' && ph.t < 0.6));
                 setOp(a.auraOp, on ? (ph.phase === 'burst' ? ph.t : 1 - ph.t / 0.6) * 255 : 0);
                 if (a.aura) a.aura.setRotationFromEuler(0, 0, ms * 0.12);
             }
+            setOp(a.starOp, starA * 255);
+            const ss = 0.6 + 0.6 * starA;
+            a.star.setScale(ss, ss, 1);
         });
-        drawLessonParticles(fx, lessonParticlesAt(ms, heads, sky), { x: 0, y: arcY, r: arcR, alpha: lessonRainbowAlpha(ms, burstActors.length) });
+        const parts = lessonParticlesAt(ms, heads, sky);
+        const arcA = lessonRainbowAlpha(ms, burstActors.length);
+        if (parts.length > 0 || arcA > 0 || fxDirty) {
+            // 完全沒有粒子時只清一次，之後不再重畫
+            fxDirty = parts.length > 0 || arcA > 0;
+            drawLessonParticles(fx, parts, { x: 0, y: arcY, r: arcR, alpha: arcA });
+        }
         for (let i = 0; i < chunkViews.length; i++) {
             const c = chunkViews[i];
             const st = lessonChunkAt(ms, i, chunkViews.length);
@@ -458,11 +526,16 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         if (input.failed) setOp(failOp, ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done' ? 255 * (ph.phase === 'act' ? ph.t : 1) : 0);
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
         setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 3) : 255) : 0);
+        const arrived = input.failed ? 0 : lessonArrivedSum(ms, values);
         let v: number;
         if (input.failed) v = input.after;
-        else if (ph.phase === 'settle' || ph.phase === 'done') v = lerp(input.before + lessonArrivedSum(ms, values), input.after, ph.phase === 'done' ? 1 : easeOut(ph.t));
-        else v = input.before + lessonArrivedSum(ms, values);
+        else if (ph.phase === 'settle' || ph.phase === 'done') v = lerp(input.before + arrived, input.after, ph.phase === 'done' ? 1 : easeOut(ph.t));
+        else v = input.before + arrived;
         fillTo(Math.min(v, Math.max(input.after, input.before)));
+        // 數字滾動時數值放大一下，滾完回原大小
+        if (arrived !== lastArrived) { lastArrived = arrived; rollAt = ms; }
+        const pop = ms - rollAt < ROLL_POP_MS ? 1 - (ms - rollAt) / ROLL_POP_MS : 0;
+        valueLabel.node.setScale(1 + 0.25 * pop, 1 + 0.25 * pop, 1);
     }
 
     // ── 單一 tween 推進（牆鐘 dt；倍速由時鐘處理；演完後以真實時間計停留）──
@@ -473,6 +546,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         if (started || !alive) return;
         started = true;
         lastAt = Date.now();
+        tween(rootOp).to(0.25, { opacity: 255 }).start();
         tween(driver)
             .to(60, { k: 1 }, {
                 onUpdate: () => {
@@ -499,16 +573,20 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         clock.dispose();
         clearTimeout(lateStart);
         Tween.stopAllByTarget(driver);
+        Tween.stopAllByTarget(rootOp);
         if (fx.isValid) fx.clear();
         if (root.isValid) root.destroy();
         try { services().resource.releaseByTag(tag); } catch { /* 服務已拆除 */ }
     }
-    /** 結束：先銷毀自己（不再擋點擊）再呼叫 onDone；只會發生一次 */
+    /** 結束：停止推進，淡出 0.2 秒後自己銷毀（不再擋點擊），再呼叫 onDone；只會發生一次 */
     function finish(): void {
         if (!alive || finished) return;
         finished = true;
-        cleanup();
-        onDone();
+        clock.dispose();
+        clearTimeout(lateStart);
+        Tween.stopAllByTarget(driver);
+        if (!root.isValid) { cleanup(); onDone(); return; }
+        tween(rootOp).to(0.2, { opacity: 0 }).call(() => { cleanup(); onDone(); }).start();
     }
     render();
 
