@@ -126,6 +126,38 @@ export function emoteOfWhyIcon(icon: LifeWhyIcon): CityEmote {
     return EMOTE_OF[icon];
 }
 
+// ─── 怒氣符號的位置（root 座標，原點＝腳底） ─────────────────────────────────
+
+/** 頭頂（頭髮／頭盔）離腳底＝身高 × 這個比例；與 life-chibi-body-scale.json 的 refBody 一致 */
+export const HEAD_TOP_RATIO = 0.92;
+
+export interface AngerAnchorInput {
+    /** 畫面身高 */
+    bodyH: number;
+    /** 全身圖實際圖高與錨點；沒有全身圖（走路格圖、頭像）就不給 */
+    imgH?: number;
+    anchorY?: number;
+    /** 全身圖父節點的位移與縮放（scaleX 負值＝翻面朝左） */
+    headY?: number;
+    scaleX?: number;
+    scaleY?: number;
+    /** 符號半徑 */
+    r: number;
+}
+
+/**
+ * 圖裁到最外緣（翎毛、兵器、寬披風都算），圖頂與圖寬都不是頭：
+ * 頭頂取「圖內可用高度」與「身高 × 0.92」較小者；左右只依身高，朝哪邊就放哪邊。
+ */
+export function angerAnchor(i: AngerAnchorInput): { x: number; y: number } {
+    let top = i.bodyH * HEAD_TOP_RATIO;
+    if (i.imgH !== undefined && i.imgH > 0) top = Math.min(top, (1 - (i.anchorY ?? 0)) * i.imgH);
+    const sy = i.scaleY === undefined ? 1 : Math.abs(i.scaleY);
+    const sx = i.scaleX ?? 1;
+    const dir = sx < 0 ? -1 : 1;
+    return { x: dir * i.bodyH * 0.2 * Math.abs(sx), y: (i.headY ?? 0) + top * sy - i.r * 0.4 };
+}
+
 // ─── 小劇場（鏡頭帶近、變暗、可跳過） ──────────────────────────────────────
 
 export type StoryTheater = 'quarrel' | 'reconcile' | 'borrow' | 'drunk';

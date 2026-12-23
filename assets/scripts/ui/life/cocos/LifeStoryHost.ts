@@ -18,7 +18,7 @@ import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import {
     buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
-    isShowableLine, LifeStoryOpening,
+    isShowableLine, LifeStoryOpening, angerAnchor,
 } from '../LifeStoryFlow';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { pickPortraitPath } from '../LifeActorHead';
@@ -141,13 +141,13 @@ export interface StoryDebugView {
     recent: Array<{ id: string; kind: string; weight: string; actorId: string; targetId: string | null; outcome: string; sceneId: string; reason: string; causeId: string | null; atSec: number }>;
 }
 
-/** 怒氣符號貼著頭：頭頂取全身圖（Head/FullBody）實際圖高與錨點；沒有全身圖就用身高 */
+/** 怒氣符號貼著頭：讀全身圖（Head/FullBody）實際圖高、錨點與翻面；走路格圖時 Head 關著，只用身高 */
 function angerPosOf(root: Node, bodyH: number, r: number): { x: number; y: number } {
-    const fb = root.getChildByName('Head')?.getChildByName('FullBody');
-    const ui = fb?.getComponent(UITransform);
-    if (!fb || !ui || !(ui.height > 0)) return { x: r * 1.2, y: bodyH };
-    const top = (1 - ui.anchorY) * ui.height;
-    return { x: ui.width * 0.2 + r * 0.5, y: top - r * 0.3 };
+    const head = root.getChildByName('Head');
+    const fb = head && head.active !== false ? head.getChildByName('FullBody') : null;
+    const ui = fb && fb.active !== false ? fb.getComponent(UITransform) : null;
+    if (!head || !ui) return angerAnchor({ bodyH, r });
+    return angerAnchor({ bodyH, r, imgH: ui.height, anchorY: ui.anchorY, headY: head.position?.y, scaleX: head.scale?.x, scaleY: head.scale?.y });
 }
 
 export class LifeStoryHost {
@@ -202,6 +202,7 @@ export class LifeStoryHost {
         this.floats = this.floats.filter((f) => f.node.isValid);
         this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position?.x ?? 0, Math.min(maxY, (n.position?.y ?? 0) + dt * this.o.headH() * 0.25), 0));
         this.tickOpening();
+        this.followAnger();
         if (this.expire(dt, watching)) return;
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
@@ -653,7 +654,7 @@ export class LifeStoryHost {
         [life.actor, life.target ?? ''].forEach((id) => {
             const root = this.rootOf(id);
             if (!root) return;
-            const r = Math.max(12, this.o.headH() * 0.4);
+            const r = this.angerR();
             const n = newUiNode(ANGER_NODE, root);
             const p = angerPosOf(root, this.o.bodyH(id), r);
             n.setPosition(p.x, p.y, 0);
@@ -666,6 +667,23 @@ export class LifeStoryHost {
                 g.lineTo(sx * r * 0.3, sy * r);
             });
             g.stroke();
+        });
+    }
+
+    private angerR(): number {
+        return Math.max(12, this.o.headH() * 0.4);
+    }
+
+    /** 兩人走到定位時身高、朝向會變：怒氣每幀跟著頭 */
+    private followAnger(): void {
+        const life = this.perfLife ?? this.lordPending?.life;
+        if (!life) return;
+        [life.actor, life.target ?? ''].forEach((id) => {
+            const root = this.rootOf(id);
+            const n = root ? root.getChildByName(ANGER_NODE) : null;
+            if (!root || !n || !n.isValid) return;
+            const p = angerPosOf(root, this.o.bodyH(id), this.angerR());
+            n.setPosition(p.x, p.y, 0);
         });
     }
 
