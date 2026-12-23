@@ -56,6 +56,7 @@ import { applyFateInheritance } from './LuckFateInheritance';
 import { applyBloodlineMutation } from './LuckBloodlineMutation';
 import { PINK_TERRAIN_FACTOR_KEYS } from './BattleAptitude';
 import { inheritChildAptitudes } from './ChildAptitudeInheritance';
+import { inheritChildSkills } from './ChildSkillInheritance';
 import { evaluateMarriageVitality, type MarriageVitalityResult } from './MarriageVitality';
 import { applyClanTraditionSeed, getClanLineageRules, type ClanTradition } from './ClanTradition';
 import { inheritCareerMarks } from './nurture/AcademyInheritAndMarks';
@@ -634,6 +635,7 @@ export function createChild(input: CreateChildInput): BreedingGeneral {
         ...stats,
         stats,
         ...inheritedAptitudes,
+        ...inheritChildSkills(father, mother),
         vitality: maxVitality,
         maxVitality,
         ep: ep.ep,

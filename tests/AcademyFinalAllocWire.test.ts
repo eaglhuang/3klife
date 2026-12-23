@@ -11,6 +11,7 @@ import {
 import { createKnowledgeLedger, earnKnowledge } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { AcademyFinalAllocFlow, ACADEMY_FINAL_ALLOC_WIRE_I18N_KEYS, fillParams } from '../assets/scripts/ui/core/AcademyFinalAllocFlow';
 import { applyOugiFallback, resolveOugiFor, generalStatsOf } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
+import { grantNextExclusiveUltimate } from '../assets/scripts/core/systems/UltimateSlotUnlock';
 import { AcademyGraduationController } from '../assets/scripts/ui/core/AcademyGraduationController';
 import partZhTW from '../assets/resources/i18n/parts/ACADFINALWIRE.zh-TW.json';
 import partZhCN from '../assets/resources/i18n/parts/ACADFINALWIRE.zh-CN.json';
@@ -79,11 +80,11 @@ export function createAcademyFinalAllocWireSuite(): TestSuite {
 
     suite.test('評級 S、無固有：專屬奧義欄解鎖', () => {
         const g = makeGeneral(0, { ultimateSlots: [{ slot: 1, ultimateId: 'ex_1', unlockReincarnation: 3, isExclusive: true }] });
-        const out = applyFinalAllocToGeneral(g, finalAllocStateFor(g), 'S');
+        const out = applyFinalAllocToGeneral(g, finalAllocStateFor(g), 'S', grantNextExclusiveUltimate);
         assert.equals('exclusive_skill', out.ougi.kind);
         assert.equals(true, out.general.ultimateSlots![0].isUnlocked);
         assert.equals(true, out.ougiApplied);
-        const again = applyFinalAllocToGeneral(out.general, finalAllocStateFor(out.general), 'S');
+        const again = applyFinalAllocToGeneral(out.general, finalAllocStateFor(out.general), 'S', grantNextExclusiveUltimate);
         assert.equals(false, again.ougiApplied, '重入不重給');
     });
 
@@ -125,11 +126,11 @@ export function createAcademyFinalAllocWireSuite(): TestSuite {
 
     suite.test('固有升不了改給專屬奧義；兩者都沒有回 false', () => {
         const g = makeGeneral(0, { skillId: 'innate_x', ultimateSlots: [{ slot: 1, ultimateId: 'ex_1', unlockReincarnation: 3, isExclusive: true }] });
-        const fb = applyOugiFallback(g);
+        const fb = applyOugiFallback(g, grantNextExclusiveUltimate);
         assert.equals(true, fb.applied);
         assert.equals('ex_1', fb.skillId);
         assert.equals(true, fb.general.ultimateSlots![0].isUnlocked);
-        assert.equals(false, applyOugiFallback(makeGeneral(0, { skillId: 'innate_x' })).applied);
+        assert.equals(false, applyOugiFallback(makeGeneral(0, { skillId: 'innate_x' }), grantNextExclusiveUltimate).applied);
     });
 
     suite.test('四語都有提醒文字鍵', () => {

@@ -25,6 +25,8 @@ export interface AcademyFinalAllocOverlayInput {
     readonly lookup: (key: string) => string;
     /** 技能 id 轉顯示名；沒給就顯示 id */
     readonly skillName?: (id: string) => string;
+    /** 奧義列直接用這句（專屬奧義：送哪一招、升到幾級）；沒給照原本文字 */
+    readonly ougiLine?: string;
 }
 
 function tap(n: Node, onTap: () => void): void {
@@ -111,7 +113,7 @@ export function openAcademyFinalAllocOverlay(parent: Node, input: AcademyFinalAl
             });
             ougiTitle.string = t(v.ougiTitleKey);
             const sid = v.ougiParams.skillId;
-            ougiText.string = t(v.ougiTextKey, { skillId: sid ? (input.skillName?.(sid) ?? sid) : '' });
+            ougiText.string = input.ougiLine || t(v.ougiTextKey, { skillId: sid ? (input.skillName?.(sid) ?? sid) : '' });
             warnText.node.parent!.active = flow.warning;
             warnText.string = flow.warning ? t('ui.academy.finalalloc.warn_unspent', { remaining: v.remainingParams.remaining }) : '';
             resetBtn.string = flow.warning ? t('ui.academy.finalalloc.warn_no') : t(v.resetKey);
