@@ -100,7 +100,7 @@ export function createLifeFindButtonWireSuite(): TestSuite {
         assert.isTrue(SCENE_SRC.indexOf('findButtonVisible({') >= 0, '顯示規則走純函式');
         assert.isTrue(SCENE_SRC.indexOf('public visitGeneral(generalId: string): boolean') >= 0, 'visitGeneral 公開');
         assert.isTrue(SCENE_SRC.indexOf('this.findRoster(true)') >= 0, '開找人頁時算一次行程');
-        assert.isTrue(SCENE_SRC.indexOf('dayItinerary({') >= 0, '每人附行程');
+        assert.isTrue(SCENE_SRC.indexOf('this.scheduleProvider.itinerary({') >= 0, '每人附行程（經排程提供者）');
         assert.isTrue(SCENE_SRC.indexOf('buildAwayFindRoster(') >= 0, '不在街上的家臣接上');
         assert.isFalse(SCENE_SRC.indexOf('btnFind') >= 0, '舊的 btnFind 已移除');
         assert.isTrue(FIND_PAGE_SRC.indexOf('this.host.go(jump.sceneId, cur.generalId)') >= 0, '帶我去帶 generalId');

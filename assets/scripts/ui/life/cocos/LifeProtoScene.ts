@@ -73,7 +73,9 @@ import type { IOverlayLoader } from '../../../shared/presentation/lighting/Overl
 import { SceneLightingController } from '../../../shared/presentation/lighting/SceneLightingController';
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { OpacityLightTarget } from '../../../shared/presentation/lighting/SpriteTintTarget';
-import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
+import { DEFAULT_SCHEDULE_PROVIDER } from '../../../core/life/LifeScheduleProvider';
+import type { ScheduleProvider } from '../../../core/life/LifeScheduleProvider';
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -125,7 +127,6 @@ import { LifeLettersPage } from './LifeLettersPage';
 import { buildThreads, LifeChatReadMemory, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
 import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
 import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
-import { dayItinerary } from '../../../core/life/LifeWhereabouts';
 import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
@@ -366,6 +367,8 @@ export interface StreetSceneOptions {
     cityId?: string;
     /** 「找人」要的存檔事實（交情、結緣、官職、情報）；沒帶＝開發原型 */
     find?: FindPersonFacts;
+    /** 「某武將某時段在哪」的排程來源；沒帶＝預設作息引擎（行為不變） */
+    schedule?: ScheduleProvider;
 }
 
 interface Actor {
@@ -439,6 +442,8 @@ export class LifeProtoScene extends Component {
     private onExit: () => void = () => undefined;
     private built = false;
     private opts: StreetSceneOptions = {};
+    /** 作息來源：大街、行程、找人、補位都經過它 */
+    private scheduleProvider: ScheduleProvider = DEFAULT_SCHEDULE_PROVIDER;
     private hud: StreetFirstVisitHud | null = null;
     private firstHint: LifeFirstVisitHintView | null = null;
     private firstGuide: LifeFirstGuideView | null = null;
@@ -636,6 +641,7 @@ export class LifeProtoScene extends Component {
         this.t = t;
         this.onExit = onExit;
         this.opts = options;
+        this.scheduleProvider = options.schedule ?? DEFAULT_SCHEDULE_PROVIDER;
         this.buildAll();
     }
 
@@ -766,7 +772,7 @@ export class LifeProtoScene extends Component {
         this.fadeBox.active = false;
 
         // 進入生活層：以當下時段與季度直接生成快照（不補算過去）
-        this.snapshot = buildSnapshot({ data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states });
+        this.snapshot = this.scheduleProvider.snapshot({ data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states });
         this.relayout(true);
         this.spawnActors();
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
@@ -1199,7 +1205,7 @@ export class LifeProtoScene extends Component {
 
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
-        return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined) ?? snap?.choices[id]?.sceneId;
+        return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined) ?? this.scheduleProvider.sceneOf(snap, id);
     }
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
@@ -1347,7 +1353,7 @@ export class LifeProtoScene extends Component {
             .filter((sc) => venues.indexOf(sc.id) >= 0)
             .map((sc) => ({ id: sc.id, capacity: sc.capacity, openSlots: sc.openSlots }));
         this.social.planSlot(
-            this.actors.map((a) => ({ id: a.id, baseVenue: snap.choices[a.id]?.sceneId ?? venues[0], ordered: venueCommands.venueOf(a.id) !== null })),
+            this.actors.map((a) => ({ id: a.id, baseVenue: this.scheduleProvider.sceneOf(snap, a.id) ?? venues[0], ordered: venueCommands.venueOf(a.id) !== null })),
             scenes, slotOfSeq(this.slotSeq), `${this.quarter}:${this.slotSeq}`,
         );
     }
@@ -1381,7 +1387,7 @@ export class LifeProtoScene extends Component {
     private findRoster(withItinerary = true): FindPersonEntry[] {
         const snap = this.snapshot;
         // 下一時段的落點用同一套作息引擎先算一次（不動目前的快照）
-        const next = snap && buildSnapshot({
+        const next = snap && this.scheduleProvider.snapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq + 1, states: this.states, previous: snap,
         });
         const symbolOf = (act: string): string => symbolJson.activities[act as keyof typeof symbolJson.activities]?.symbol ?? 'S50';
@@ -1392,11 +1398,11 @@ export class LifeProtoScene extends Component {
                 ?? this.opts.roster?.lifeRoster.find((g) => g.id === a.id)?.faction ?? '',
             sceneId: this.venueChoiceOf(a.id, snap) ?? a.sceneId,
             activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
-            nextSceneId: next?.choices[a.id]?.sceneId,
+            nextSceneId: this.scheduleProvider.sceneOf(next, a.id),
         })), this.opts.find);
         if (withItinerary) {
             roster.forEach((e) => {
-                e.itinerary = dayItinerary({
+                e.itinerary = this.scheduleProvider.itinerary({
                     data: this.lifeData, quarter: this.quarter, states: this.states, personId: e.generalId,
                     currentSlotSeq: this.slotSeq, currentSceneId: e.sceneId || null,
                 });
@@ -2821,7 +2827,7 @@ export class LifeProtoScene extends Component {
     private recompute(manual: boolean, seasonChanged = false): void {
         venueCommands.clear(); // 換時段：玩家指令到期
         this.story?.onSlotChanged(); // 還在演的事取消
-        this.snapshot = buildSnapshot({
+        this.snapshot = this.scheduleProvider.snapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });
         this.planSocialSlot();

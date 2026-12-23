@@ -8,6 +8,7 @@
 import type { OccupancyKind, OccupancyRecord } from '../../shared/occupancy/OccupancyTypes';
 import { SLOTS_PER_DAY, dayOfSeq, slotOfSeq } from './LifeClock';
 import { buildSnapshot } from './LifeSceneChooser';
+import type { LifeSnapshotInput } from './LifeSceneChooser';
 import type { LifeData, LifeGeneralState, LifeSlot, LifeSnapshot } from './types';
 
 /** 占用種類；traveling 是趕路倒數（GameSession.travel 唯讀，武將還在來投奔的路上，不進登記表） */
@@ -156,6 +157,8 @@ export interface DayItineraryInput {
     currentSlotSeq: number;
     /** 畫面正在用的目前地點（玩家指派、需求改道後的實際地點）；覆蓋目前這一段，沒給就用重算結果 */
     currentSceneId?: string | null;
+    /** 逐時段算快照的函式；沒給就用 buildSnapshot（排程提供者注入時改走它，行程才跟著變） */
+    snapshot?: (input: LifeSnapshotInput) => LifeSnapshot;
 }
 
 /**
@@ -168,9 +171,10 @@ export function dayItinerary(input: DayItineraryInput): ItineraryEntry[] {
     const out: ItineraryEntry[] = [];
     let prev: LifeSnapshot | null = null;
     let missing = false;
+    const snapOf = input.snapshot ?? buildSnapshot;
     for (let k = 0; k < SLOTS_PER_DAY; k++) {
         const seq = dayStart + k;
-        const snap: LifeSnapshot = buildSnapshot({ data: input.data, quarter: input.quarter, slotSeq: seq, states: input.states, previous: prev });
+        const snap: LifeSnapshot = snapOf({ data: input.data, quarter: input.quarter, slotSeq: seq, states: input.states, previous: prev });
         prev = snap;
         const choice = snap.choices[input.personId];
         if (!choice) { missing = true; break; }
