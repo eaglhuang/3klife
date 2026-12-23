@@ -4,7 +4,7 @@
  * The layout JSON is shared with the lobby mirror screens (which show more nodes), so the
  * loading scene moves its few visible nodes at runtime instead of editing that JSON.
  */
-import { Node, UITransform, Widget, view } from 'cc';
+import { Color, Label, LabelOutline, Node, UITransform, Widget, view } from 'cc';
 import type { UITemplateBinder } from './UITemplateBinder';
 
 /** *Ratio values are fractions of the visible size, *Px values are design pixels. */
@@ -35,6 +35,11 @@ export const MIRROR_TRANSITION_LANDSCAPE: MirrorTransitionSlots = {
 
 /** Horizontal padding of TipPanelContent inside the tip panel (both sides) */
 const TIP_TEXT_INSET_PX = 44;
+
+/** Portrait when the visible height is larger than its width, landscape otherwise */
+export function mirrorTransitionSlotsFor(width: number, height: number): MirrorTransitionSlots {
+    return height > width ? MIRROR_TRANSITION_PORTRAIT : MIRROR_TRANSITION_LANDSCAPE;
+}
 
 function place(node: Node, slot: MirrorTransitionSlot, visibleW: number, visibleH: number): void {
     const transform = node.getComponent(UITransform);
@@ -82,7 +87,7 @@ function setWidth(binder: UITemplateBinder, name: string, width: number): void {
 /** Call once after mounting, before the portrait is loaded (it sizes itself to PublicHero). */
 export function applyMirrorTransitionLayout(binder: UITemplateBinder): void {
     const size = view.getVisibleSize();
-    const slots = size.height > size.width ? MIRROR_TRANSITION_PORTRAIT : MIRROR_TRANSITION_LANDSCAPE;
+    const slots = mirrorTransitionSlotsFor(size.width, size.height);
     for (const [name, slot] of Object.entries(slots)) {
         const node = binder.getNode(name);
         if (node) place(node, slot, size.width, size.height);
@@ -95,4 +100,28 @@ export function applyMirrorTransitionLayout(binder: UITemplateBinder): void {
     const panelWidthRatio = slots.MirrorStatePanels?.widthRatio;
     if (panelWidthRatio === undefined) return;
     for (const name of ['TipTitle', 'TipBody']) setWidth(binder, name, size.width * panelWidthRatio - TIP_TEXT_INSET_PX);
+}
+
+/** Page-only: the beige lock plate is hidden; unowned texts become pale gold with a dark outline */
+export const MIRROR_UNOWNED_TEXT_COLOR = new Color(244, 228, 178, 255);
+export const MIRROR_UNOWNED_OUTLINE_COLOR = new Color(10, 8, 6, 255);
+const MIRROR_UNOWNED_OUTLINE_PX = 3;
+const UNOWNED_HIDDEN_NODES = ['LockBadge'];
+const UNOWNED_TEXT_NODES = ['UnownedStateTag', 'UnownedMarkerMeet', 'UnownedMarkerFate', 'UnownedMarkerSpirit'];
+
+/** Call after every state content bind, because the content binder can toggle the lock plate again */
+export function applyMirrorUnownedStyle(binder: UITemplateBinder): void {
+    for (const name of UNOWNED_HIDDEN_NODES) {
+        const node = binder.getNode(name);
+        if (node) node.active = false;
+    }
+    for (const name of UNOWNED_TEXT_NODES) {
+        const node = binder.getNode(name);
+        const label = node?.getComponent(Label);
+        if (!node || !label) continue;
+        label.color = MIRROR_UNOWNED_TEXT_COLOR;
+        const outline = node.getComponent(LabelOutline) ?? node.addComponent(LabelOutline);
+        outline.color = MIRROR_UNOWNED_OUTLINE_COLOR;
+        outline.width = MIRROR_UNOWNED_OUTLINE_PX;
+    }
 }

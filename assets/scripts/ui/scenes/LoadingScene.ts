@@ -28,7 +28,7 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
 import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
-import { applyMirrorTransitionLayout } from '../core/UIBloodlineMirrorTransitionLayout';
+import { applyMirrorTransitionLayout, applyMirrorUnownedStyle } from '../core/UIBloodlineMirrorTransitionLayout';
 import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { GeneralListComposite } from '../components/GeneralListComposite';
@@ -107,6 +107,8 @@ export class LoadingScene extends Component {
 
     private _bgNode: Node | null = null;
     private _mirrorLoadingHost: UIScreenPreviewHost | null = null;
+    /** Entry currently shown on the mirror loading page, re-applied after a rotation or resize */
+    private _mirrorLoadingShown: { id: string; owned: boolean } | null = null;
     private _loadingProgressText = '載入中…';
     private _bgSpriteFrame: SpriteFrame | null = null;
     private _previewHost: UIScreenPreviewHost | null = null;
@@ -560,6 +562,7 @@ export class LoadingScene extends Component {
     }
 
     onDestroy() {
+        this._detachMirrorLoadingResize();
         if (typeof window !== 'undefined' && this._previewViewportFitTimer !== null) {
             window.clearInterval(this._previewViewportFitTimer);
             this._previewViewportFitTimer = null;
@@ -1812,9 +1815,11 @@ export class LoadingScene extends Component {
             const first = carousel.next();
             if (!this.isValid || !first) { hostNode.destroy(); return; }
             this._mirrorLoadingHost = host;
+            this._mirrorLoadingShown = first;
             this._refreshSceneLoadingProgress();
             hostNode.active = true;
             applyMirrorTransitionLayout(binder);
+            view.on('canvas-resize', this._onMirrorLoadingResize, this);
             // the page shows its own progress text; keep the shared web overlay as a corner bar
             SceneLoadProgress.minimize();
             // art loads non-blocking; progress keeps updating
@@ -1822,7 +1827,10 @@ export class LoadingScene extends Component {
             void applyMirrorLoadingPortrait(binder, first.id, first.owned);
             host.schedule(() => {
                 const entry = carousel.next();
-                if (entry) void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
+                if (entry) {
+                    this._mirrorLoadingShown = entry;
+                    void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
+                }
                 this._refreshSceneLoadingProgress();
             }, MIRROR_LOADING_ROTATION.intervalSec);
         } catch (error) {
@@ -1831,9 +1839,24 @@ export class LoadingScene extends Component {
         }
     }
 
+    /** Rotation or orientation change: re-fit the page layout, background and hero; no-op once the page is gone */
+    private _onMirrorLoadingResize = (): void => {
+        const binder = this._mirrorLoadingHost?.binder;
+        if (!binder || !this.isValid) return;
+        applyMirrorTransitionLayout(binder);
+        void applyMirrorLoadingBackground(binder);
+        const shown = this._mirrorLoadingShown;
+        if (shown) void applyMirrorLoadingPortrait(binder, shown.id, shown.owned);
+    };
+
+    private _detachMirrorLoadingResize(): void {
+        view.off('canvas-resize', this._onMirrorLoadingResize, this);
+    }
+
     private _refreshSceneLoadingProgress(): void {
         const binder = this._mirrorLoadingHost?.binder;
         binder?.setTexts({ ProgressLabel: this._loadingProgressText });
+        if (binder) applyMirrorUnownedStyle(binder);
         // 載入只顯示真進度，隱藏展示佔位。
         // keep PublicHero (portrait) visible; hide veil and state icon
         binder?.setActives({ PrimaryActionButton: false, SpiritHero: false,
@@ -1885,6 +1908,7 @@ export class LoadingScene extends Component {
                 this._bgSpriteFrame = null;
             }
             // release mirror loading art (sync, before loadScene)
+            this._detachMirrorLoadingResize();
             releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder);
 
             // No await allowed between decRef and loadScene.

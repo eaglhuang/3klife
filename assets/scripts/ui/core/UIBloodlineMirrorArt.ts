@@ -23,12 +23,12 @@ const PORTRAIT_NODE = 'GeneralPortrait';
 const RIM_NODE = 'GeneralPortraitRim';
 const VIGNETTE_NODE = 'MirrorVignette';
 
-/** 暗色剪影：把立繪乘上深色，保留輪廓 */
-const SILHOUETTE = new Color(46, 42, 38, 255);
+/** 暗色剪影：把立繪乘上深色（RGB 約 0.05～0.08），臉與盔甲看不出來，只留輪廓 */
+export const MIRROR_SILHOUETTE_COLOR = new Color(18, 16, 14, 255);
 const LIT = new Color(255, 255, 255, 255);
 /** 淡金邊：剪影底下放一張放大、染金的同一張圖 */
-const RIM_GOLD = new Color(214, 178, 96, 220);
-const RIM_SCALE = 1.03;
+export const MIRROR_RIM_GOLD = new Color(246, 214, 140, 255);
+export const MIRROR_RIM_SCALE = 1.07;
 /** 背景壓暗，讓文字與角色在上面清楚（取代沒有的暗角素材） */
 const BG_DIM = new Color(150, 146, 140, 255);
 
@@ -38,6 +38,7 @@ const VIGNETTE_RINGS = 10;
 const VIGNETTE_RING_STEP = 0.03;
 
 const seqByBinder = new WeakMap<object, number>();
+const bgSeqByBinder = new WeakMap<object, number>();
 
 async function loadArt(path: string): Promise<SpriteFrame | null> {
     try {
@@ -89,19 +90,22 @@ function ensureVignette(bg: Node): void {
 export async function applyMirrorLoadingBackground(binder: UITemplateBinder): Promise<void> {
     const node = binder.getNode(BG_NODE);
     if (!node) return;
+    // a newer call (after a rotation) wins; an older one must not overwrite its background
+    const seq = (bgSeqByBinder.get(binder) ?? 0) + 1;
+    bgSeqByBinder.set(binder, seq);
     ensureVignette(node);
     const frame = await loadArt(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
-    if (!frame || !node.isValid) return;
+    if (!frame || !node.isValid || bgSeqByBinder.get(binder) !== seq) return;
     const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
     sprite.spriteFrame = frame;
     sprite.type = Sprite.Type.SIMPLE;
     sprite.color = BG_DIM;
     const widget = node.getComponent(Widget);
     if (widget) widget.enabled = false;
-    const scale = view.getScaleX() || 1;
-    const canvas = view.getCanvasSize();
+    // visible size is already in design units, so it fits the cover math directly
+    const visible = view.getVisibleSize();
     const img = frame.originalSize;
-    const size = coverFitSize(img.width, img.height, canvas.width / scale, canvas.height / scale);
+    const size = coverFitSize(img.width, img.height, visible.width, visible.height);
     node.getComponent(UITransform)?.setContentSize(size.width, size.height);
     node.setPosition(0, 0, 0);
 }
@@ -140,7 +144,7 @@ export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, gener
     sprite.spriteFrame = frame;
     sprite.type = Sprite.Type.SIMPLE;
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    sprite.color = owned ? LIT : SILHOUETTE;
+    sprite.color = owned ? LIT : MIRROR_SILHOUETTE_COLOR;
     portrait.getComponent(UITransform)?.setContentSize(img.width * k, img.height * k);
     portrait.setPosition(0, 0, 0);
 
@@ -148,9 +152,9 @@ export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, gener
     rimSprite.spriteFrame = frame;
     rimSprite.type = Sprite.Type.SIMPLE;
     rimSprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    rimSprite.color = RIM_GOLD;
+    rimSprite.color = MIRROR_RIM_GOLD;
     rim.active = !owned;
-    rim.getComponent(UITransform)?.setContentSize(img.width * k * RIM_SCALE, img.height * k * RIM_SCALE);
+    rim.getComponent(UITransform)?.setContentSize(img.width * k * MIRROR_RIM_SCALE, img.height * k * MIRROR_RIM_SCALE);
     rim.setPosition(0, 0, 0);
 }
 
@@ -161,6 +165,9 @@ export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefi
         const sprite = node?.isValid ? node.getComponent(Sprite) : null;
         if (sprite) sprite.spriteFrame = null;
     }
-    if (binder) seqByBinder.delete(binder);
+    if (binder) {
+        seqByBinder.delete(binder);
+        bgSeqByBinder.delete(binder);
+    }
     services().resource.releaseByTag(MIRROR_LOADING_ART_TAG);
 }
