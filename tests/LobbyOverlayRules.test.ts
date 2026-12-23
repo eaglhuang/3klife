@@ -7,8 +7,9 @@ import {
 import { OpeningOfferPopupController } from '../assets/scripts/ui/core/OpeningOfferPopupController';
 import { isLobbyPanelNode, isLobbyPanelOpen } from '../assets/scripts/ui/core/FullscreenPageGate';
 import {
-    mailboxEntryAnchor, offerMayOpen, PORTRAIT_ACTION_ROW_BOTTOM, PORTRAIT_ACTION_ROW_HEIGHT, StreetEntryGate, year1BarStep,
+    mailboxEntryAnchor, mailboxEntrySize, offerMayOpen, PORTRAIT_ACTION_ROW_BOTTOM, PORTRAIT_ACTION_ROW_HEIGHT, StreetEntryGate, year1BarStep,
 } from '../assets/scripts/ui/core/LobbyOverlayRules';
+import { lobbyEntryRects } from '../assets/scripts/ui/core/LobbyEntryLayout';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -126,11 +127,20 @@ export function createLobbyOverlayRulesSuite(): TestSuite {
         assert.equals(r.table.offers[0].id, r.popup.offer?.id);
     });
 
-    suite.test('9. 季報信箱入口：直屏抬到推進一季那排上面不壓底欄；橫屏抬到推進一季正上方', () => {
+    suite.test('9. 季報信箱入口：直屏抬到推進一季那排上面不壓底欄；橫屏排在出去逛逛左邊不重疊', () => {
         const p = mailboxEntryAnchor(true);
         assert.isTrue(p.bottom >= PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT, `直屏 bottom ${p.bottom}`);
-        const l = mailboxEntryAnchor(false);
-        assert.equals('120/20', `${l.bottom}/${l.right}`);
+        for (const [w, h] of [[1920, 1080], [2337, 1080], [2496, 1080], [1440, 1080]]) {
+            const l = mailboxEntryAnchor(false, w, h);
+            const size = mailboxEntrySize(false);
+            const { street, honor } = lobbyEntryRects(w, h, 'landscape', true);
+            const box = { x: w - l.right - size.width, y: l.bottom, w: size.width, h: size.height };
+            for (const other of [street, honor]) {
+                const apart = box.x + box.w <= other.x || other.x + other.w <= box.x || box.y + box.h <= other.y || other.y + other.h <= box.y;
+                assert.isTrue(apart, `${w}x${h} 信箱與其他按鈕重疊`);
+            }
+            assert.isTrue(box.y >= 28 + 84, `${w}x${h} 信箱壓到底欄或推進一季`);
+        }
     });
 
     return suite;
