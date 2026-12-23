@@ -16,7 +16,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { loadFirstAvailableArtCandidate } from '../../core/systems/GeneralArtPaths';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import type { AcademyStatKey, LessonSceneInput, LessonSceneHandle } from './AcademyMobileTypes';
-import { chibiOf, courseIconOf, headOf, sceneOf, studentChibiOf, studentGenderOf, studentStageOf } from './AcademyMobileArt';
+import { chibiOf, courseIconOf, headOf, sceneOf, studentChibiOf, studentGenderOf, studentHeroOf, studentStageOf } from './AcademyMobileArt';
 import { LESSON_BASE_SOURCE, fitChunksToGain, planNumberChunks } from './AcademyLessonSplit';
 import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
 import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
@@ -28,7 +28,7 @@ export const LESSON_HOLD_MS = 600;
 const DEFAULT_W = 720;
 const DEFAULT_H = 1280;
 /** 左下加速、右下跳過的高度（至少 60） */
-const BTN_H = 64;
+const BTN_H = 72;
 /** 數字滾動時數值放大的持續時間（毫秒） */
 const ROLL_POP_MS = 260;
 
@@ -131,16 +131,6 @@ function drawStudentSilhouette(parent: Node, gender: 'f' | 'm', stage: 'child' |
     g.stroke();
     g.circle(0, headY, headR);
     g.stroke();
-}
-
-function colorOfId(id: string): Color {
-    let h = 0;
-    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-    const hue = h % 360;
-    const c = ((hue / 60) % 6);
-    const x = 1 - Math.abs((c % 2) - 1);
-    const [r, g, b] = c < 1 ? [1, x, 0] : c < 2 ? [x, 1, 0] : c < 3 ? [0, 1, x] : c < 4 ? [0, x, 1] : c < 5 ? [x, 0, 1] : [1, 0, x];
-    return new Color(Math.round(90 + r * 110), Math.round(90 + g * 110), Math.round(90 + b * 110), 255);
 }
 
 const SPARK_COLORS = [[255, 220, 90], [255, 150, 50]];
@@ -258,23 +248,17 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // ── 角色（腳底錨點，同一地面線；學員在左稍後、陪練在右前）──
     const stage = mk(root, 'Stage', W, H);
     const actors: Actor[] = [];
-    const groundY = -H * 0.25;
+    // 腳底線放在結算條上緣之上，避免結算條蓋住人物腳
+    const groundY = -H * 0.08;
     const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, 3);
 
     const makeActor = (id: string, name: string, burst: boolean, x: number, h: number, student?: { gender?: string | null; age?: number | null }): Actor => {
         const node = mk(stage, 'Actor_' + id, h * 0.7, h, x, groundY);
         node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
         const op = node.addComponent(UIOpacity);
-        op.opacity = 0;
-        // 替代畫面：色塊加名字首字；只有圖都載不到才顯示（先不畫，免得先出色塊再換圖）
-        const fb = mk(node, 'Fallback', h * 0.5, h * 0.8, 0, 0);
-        fb.active = false;
-        fb.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
-        const g = fb.addComponent(Graphics);
-        g.fillColor = colorOfId(id);
-        g.roundRect(-h * 0.25, 0, h * 0.5, h * 0.8, h * 0.1);
-        g.fill();
-        mkLabel(fb, 'Initial', (name || id).charAt(0), Math.round(h * 0.28), new Color(255, 255, 255, 255), 0, h * 0.4, h);
+        op.opacity = 255;
+        // 陪練沒有替代畫面：圖都載不到就整個不畫（節點先停用，載到圖才啟用），不畫問號或色塊
+        if (!student) node.active = false;
         let aura: Node | null = null;
         let auraOp: UIOpacity | null = null;
         if (burst) {
@@ -306,46 +290,44 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             const s = sp.addComponent(Sprite);
             s.sizeMode = Sprite.SizeMode.CUSTOM;
             s.spriteFrame = frame;
-            fb.active = false;
+            node.active = true;
             sp.setSiblingIndex(1);
         };
-        // 載圖順序：Q 版全身 → Q 頭加身體底座 → 大立繪縮小（最後備援）→ 色塊
         if (student) {
             // 學員：只用學員自己的 Q 版圖；沒有就畫剪影（依性別、年紀段），絕不落到武將圖
+            // 學員載圖順序：Q 版全身 → 學員立繪（半身）→ 剪影（沒有任何圖才用）
             void loadFrame(studentChibiOf(id, student)).then((f) => {
                 if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
-                if (alive && fb.isValid) fb.active = false;
-                drawStudentSilhouette(node, studentGenderOf(student.gender), studentStageOf(student.age), h);
-                return null;
+                return loadFrame(studentHeroOf(id, student)).then((hf) => {
+                    if (hf) { addSprite(hf, h * Math.min(1.0, ratioOf(hf, 0.6)), h, 0); return null; }
+                    drawStudentSilhouette(node, studentGenderOf(student.gender), studentStageOf(student.age), h);
+                    return null;
+                });
             });
         } else {
-        // 載圖順序：Q 版全身 → Q 頭加身體底座 → 大立繪縮小（最後備援）→ 色塊
-        void loadFrame(chibiOf(id)).then((f) => {
-            if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
-            return loadFrame(headOf(id)).then((hf) => {
-                if (hf) {
-                    const body = mk(node, 'Body', h * 0.4, h * 0.5, 0, 0);
-                    const bgph = body.addComponent(Graphics);
-                    bgph.fillColor = colorOfId(id);
-                    bgph.roundRect(-h * 0.2, 0, h * 0.4, h * 0.5, h * 0.08);
-                    bgph.fill();
+            // 陪練載圖順序：Q 版全身 → Q 頭加身體底座；都沒有就不畫（不用「未知頭像」問號圖）
+            void loadFrame(chibiOf(id)).then((f) => {
+                if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
+                return loadFrame(headOf(id).filter((p) => p.indexOf('unknown_avatar') < 0)).then((hf) => {
+                    if (!hf) return null;
+                    // 只有頭像：不畫色塊身體，免得看起來像藍色方塊
                     addSprite(hf, h * 0.55, h * 0.55, h * 0.4);
                     return null;
-                }
-                if (alive && fb.isValid) fb.active = true;
-                return null;
+                });
             });
-        });
         }
         actors.push(actor);
         return actor;
     };
 
-    const studentH = H * 0.31;
-    const mentorH = H * 0.27;
-    const student = makeActor(input.studentId, input.studentName, false, (mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH, { gender: input.studentGender, age: input.studentAge });
-    const fracs = mentors.length === 1 ? [0.64] : mentors.length === 2 ? [0.58, 0.76] : [0.54, 0.68, 0.82];
-    mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, fracs[i] * W - W / 2, mentorH); });
+    // 人物高約畫面 45%；多個陪練時略小並允許重疊，但 x 夾在畫面內不出界
+    const studentH = H * 0.45;
+    const mentorH = H * (mentors.length <= 1 ? 0.4 : 0.34);
+    const clampX = (x: number, h: number): number => Math.max(-W / 2 + h * 0.35, Math.min(W / 2 - h * 0.35, x));
+    const student = makeActor(input.studentId, input.studentName, false, clampX((mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH), studentH, { gender: input.studentGender, age: input.studentAge });
+    // 陪練站在學員右側旁邊（緊鄰，多人時依序往右疊）
+    const fracs = mentors.length === 1 ? [0.6] : mentors.length === 2 ? [0.6, 0.74] : [0.6, 0.72, 0.84];
+    mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, clampX(fracs[i] * W - W / 2, mentorH), mentorH); });
 
     // 背景圖：橫圖置中裁切滿版；載到才換上，等太久先開演
     void loadFrame(sceneOf(input.stat)).then((f) => {
@@ -380,8 +362,8 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const arcY = groundY + studentH + 50 - arcR * Math.sin((25 * Math.PI) / 180);
 
     // ── 左上課程標題條（紅底斜角、含課程圖示）──
-    const titleW = Math.min(W * 0.62, 460);
-    const titleH = 64;
+    const titleW = Math.min(W * 0.9, 460);
+    const titleH = 72;
     const titleNode = mk(root, 'Title', titleW, titleH, -W / 2 + inset.left + 12, H / 2 - inset.top - 16 - titleH / 2);
     titleNode.getComponent(UITransform)!.setAnchorPoint(0, 0.5);
     const tg = titleNode.addComponent(Graphics);
@@ -395,7 +377,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     tg.close();
     tg.fill();
     tg.stroke();
-    mkLabel(titleNode, 'Text', input.title, 28, new Color(255, 245, 225, 255), 62, 0, titleW - 90, true);
+    mkLabel(titleNode, 'Text', input.title, 36, new Color(255, 245, 225, 255), 66, 0, titleW - 90, true);
     void loadFrame(courseIconOf(input.stat)).then((f) => {
         if (!f || !alive) return;
         const ic = mk(titleNode, 'Icon', 44, 44, 34, 0);
@@ -418,8 +400,9 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 實際增量 = 訓練後 − 訓練前（上限截掉時會小於引擎 total）；數字加總一定等於它
     const gain = input.failed ? 0 : Math.max(0, input.after - input.before);
     const barW = Math.min(W * 0.9, 620);
-    const barY = H / 2 - H * 0.8;
-    const bar = mk(root, 'Settle', barW, 130, 0, barY);
+    const barH = 140;
+    const barY = -H * 0.26;
+    const bar = mk(root, 'Settle', barW, barH, 0, barY);
     const barOp = bar.addComponent(UIOpacity);
     barOp.opacity = 0;
     // 心情變化（選填）：結算條下方一行，與結算條同時淡入；沒有心情資料就不畫
@@ -427,18 +410,19 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     if (input.mood) {
         const m = input.mood;
         const moodText = m.before.id === m.after.id ? m.after.label : `${m.before.label} → ${m.after.label}`;
-        const moodLabel = mkLabel(root, 'MoodText', moodText, 36, new Color(255, 245, 220, 255), 0, barY - 96, barW);
+        // 心情行放在結算條上方（下方是按鈕列）
+        const moodLabel = mkLabel(root, 'MoodText', moodText, 28, new Color(255, 245, 220, 255), 0, barY + barH / 2 + 22, barW);
         moodOp = moodLabel.node.addComponent(UIOpacity);
         moodOp.opacity = 0;
     }
-    fillRect(bar, 'Plate', barW, 124, 0, 0, new Color(250, 240, 215, 240));
+    fillRect(bar, 'Plate', barW, barH, 0, 0, new Color(250, 240, 215, 240));
     const mentorSum = input.split.mentors.reduce((a, m) => a + m.amount, 0);
     const headText = input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '');
-    mkLabel(bar, 'Stat', headText, 30, new Color(90, 50, 30, 255), -barW / 2 + 22, 36, barW - 44, true);
+    mkLabel(bar, 'Stat', headText, 36, new Color(90, 50, 30, 255), -barW / 2 + 22, 42, barW - 44, true);
     const trackW = barW - 44;
-    fillRect(bar, 'Track', trackW, 22, 0, 2, new Color(80, 62, 48, 255));
-    const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, 2, new Color(240, 150, 60, 255), true);
-    const valueLabel = mkLabel(bar, 'Value', String(input.before), 20, new Color(90, 50, 30, 255), 0, -26, barW);
+    fillRect(bar, 'Track', trackW, 22, 0, 12, new Color(80, 62, 48, 255));
+    const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, 12, new Color(240, 150, 60, 255), true);
+    const valueLabel = mkLabel(bar, 'Value', String(input.before), 26, new Color(90, 50, 30, 255), 0, -20, barW);
     const capOf = Math.max(1, input.cap, input.after, input.before);
     let shownValue = NaN;
     const fillTo = (v: number): void => {
@@ -482,7 +466,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         g.roundRect(-btnW / 2, -BTN_H / 2, btnW, BTN_H, 14);
         g.fill();
         g.stroke();
-        const l = mkLabel(n, 'Text', text, 26, new Color(70, 45, 25, 255), 0, 0, btnW);
+        const l = mkLabel(n, 'Text', text, 32, new Color(70, 45, 25, 255), 0, 0, btnW);
         n.on(Node.EventType.TOUCH_END, (e?: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e?.stopPropagation?.(); if (alive) onTap(); });
         return l;
     };
@@ -512,12 +496,9 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         }
         const style = ACT_STYLE[input.stat] || 'sway';
         actors.forEach((a, idx) => {
-            const enterT = ph.phase === 'burst' ? 0 : ph.phase === 'enter' ? easeOut(ph.t) : 1;
-            setOp(a.op, enterT * 255);
-            // 蓄勢爆發的陪練原地點引信，不再從場外滑入
-            const inPlace = a !== student && a.burst && hasBurst;
-            if (inPlace && ph.phase !== 'burst') setOp(a.op, 255);
-            let dx = inPlace ? 0 : (1 - enterT) * (a.homeX < 0 ? -W * 0.3 : W * 0.3);
+            // 進場不淡入、不從場外滑入：第一格人物就在位置上（不會空場地）
+            setOp(a.op, 255);
+            let dx = 0;
             let dy = 0;
             let rot = 0;
             let sx = 1;
