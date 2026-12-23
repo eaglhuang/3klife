@@ -3,8 +3,8 @@
  *
  * 由父母的天賦（數值）與性格推出孩子的個性、外向、天生傾向、喜歡的地點與作息偏向。
  * 規則：父 40%、母 40%、自己 20%；缺一方父母時該方以中性值計。
- * 結果全部可由父母資料＋種子重算，所以不寫存檔（人生檔案不多任何位元組，
- * 養成差值、仇恨與誓約關係照舊由人生檔案的存取層管）。
+ * 出生時把天生傾向、個性、外向度記成 11 字元快照（存檔由人生檔案的存取層管），之後父母變強也不影響孩子；
+ * 沒有快照的（舊存檔、超過上限）照目前父母資料重算。其餘欄位由快照加孩子 id 推回。
  */
 import {
     LIFE_TRAITS, childInnateTraits, innateTraits, personaFromStats, scheduleRoll, zeroTraits,
@@ -122,13 +122,20 @@ function childPersona(input: NewbornInput, key: string): SchedulePersona {
     return PERSONAS[Math.floor(scheduleRoll(`${key}|persona.own`) * PERSONAS.length)];
 }
 
+const keyOf = (childId: string, seed: string): string => `newborn|${seed}|${childId}`;
+
 function formulaPlan(input: NewbornInput): NewbornBio {
-    const key = `newborn|${input.seed}|${input.childId}`;
+    const key = keyOf(input.childId, input.seed);
     const innate = childInnateTraits(parentTraits(input.father), parentTraits(input.mother), key);
     const sociability = Math.max(0, Math.min(100, Math.floor(
         finite(input.father?.sociability, NEUTRAL_SOCIABILITY) * 0.4
         + finite(input.mother?.sociability, NEUTRAL_SOCIABILITY) * 0.4
         + scheduleRoll(`${key}|sociability`) * 100 * 0.2 + 0.5)));
+    return bioOf(input.childId, key, childPersona(input, key), sociability, innate);
+}
+
+/** 由個性、外向、天生傾向推回喜歡的地點與偏向 */
+function bioOf(childId: string, key: string, persona: SchedulePersona, sociability: number, innate: TraitVector): NewbornBio {
     // 同分時由種子決定先後
     const order = new Map(LIFE_TRAITS.map((t) => [t, innate[t] + scheduleRoll(`${key}|favor|${t}`) * 0.5]));
     const favorTraits = LIFE_TRAITS.slice().sort((a, b) => order.get(b)! - order.get(a)!).slice(0, 2);
@@ -140,9 +147,36 @@ function formulaPlan(input: NewbornInput): NewbornBio {
     const lean = innate.fun + innate.social + innate.adventure - innate.study - innate.work - innate.martial
         + (scheduleRoll(`${key}|chronotype`) * 30 - 15);
     return {
-        childId: input.childId, source: 'formula', persona: childPersona(input, key), sociability, innate,
+        childId, source: 'formula', persona, sociability, innate,
         favorTraits, likedPlaces, chronotype: lean > 0 ? 'night' : 'day',
     };
 }
 
 export const formulaNewbornSource: SyncNewbornBioSource = { kind: 'formula', plan: formulaPlan };
+
+// ── 出生快照 ────────────────────────────────────────────────────────────
+
+/** 快照固定長度：傾向 8＋個性 1＋外向度 2 */
+export const NEWBORN_SNAPSHOT_LENGTH = 11;
+const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+const TRAIT_OFFSET = 32;
+
+export function encodeNewbornSnapshot(bio: NewbornBio): string {
+    const traits = LIFE_TRAITS.map((t) => DIGITS[Math.max(0, Math.min(63, bio.innate[t] + TRAIT_OFFSET))]).join('');
+    return traits + DIGITS[PERSONAS.indexOf(bio.persona)] + (bio.sociability < 36 ? '0' : '') + bio.sociability.toString(36);
+}
+
+/** 由快照還原（種子固定用孩子 id）；格式不對回 null */
+export function restoreNewborn(childId: string, snapshot: string): NewbornBio | null {
+    if (snapshot.length !== NEWBORN_SNAPSHOT_LENGTH) return null;
+    const persona = PERSONAS[DIGITS.indexOf(snapshot[8])];
+    const sociability = parseInt(snapshot.slice(9), 36);
+    const innate = zeroTraits();
+    for (let i = 0; i < LIFE_TRAITS.length; i++) {
+        const v = DIGITS.indexOf(snapshot[i]);
+        if (v < 0) return null;
+        innate[LIFE_TRAITS[i]] = v - TRAIT_OFFSET;
+    }
+    if (!persona || !Number.isFinite(sociability)) return null;
+    return bioOf(childId, keyOf(childId, childId), persona, sociability, innate);
+}
