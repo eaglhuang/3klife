@@ -68,6 +68,7 @@ const note = (id, type, day, targetId, weight) => (events[id] ??= []).push({ typ
 const story = [];
 const history = {};
 const nudgeLog = [];
+const encounterLog = [];
 
 for (let day = 1; day <= DAYS; day++) {
     if (day === 5) {
@@ -81,7 +82,7 @@ for (let day = 1; day <= DAYS; day++) {
         const living = ['guan-yu', 'liao-hua', 'xiahou-shi', 'lu-bu', 'diao-chan', 'zhao-yun'];
         const out = P.applyLifeDeaths(state, ctx, [{ victimId: 'zhang-fei', killerId: 'lu-bu', slain: true }], living, 0, () => 'fine', seeds);
         // 好友過世的分量比親人、結義輕
-        for (const id of out.mourners) note(id, 'kinDeath', day, 'zhang-fei', id === 'liao-hua' ? 0.6 : 1);
+        for (const w of out.weights) note(w.who, 'kinDeath', day, w.victim, w.weight);
         story.push([day, `張飛戰死（示範假設：被呂布所殺）。記仇：${out.grudges.map((g) => `${generals.get(g.who).name}→${generals.get(g.against).name}`).join('、')}`]);
     }
     if (day === 12) {
@@ -118,7 +119,8 @@ for (let day = 1; day <= DAYS; day++) {
     const asFriend = (id, friendship) => ({ id, friendship, sociability: generals.get(id).cha ?? 60, slots: planned[id]?.slots ?? [] });
 
     for (const id of FRIENDS) if (!(id === 'zhang-fei' && day >= 10)) plan(id);
-    for (const id of MAIN) {
+    // 呂布排在關羽前面，才看得到兩人會不會撞上
+    for (const id of ['lu-bu', 'guan-yu', 'diao-chan', 'liao-hua', BABY]) {
         if (id === BABY) {
             if (day >= BORN_DAY) plan(id, { parents: [asFriend('xiahou-shi', 100)] });
             continue;
@@ -130,7 +132,11 @@ for (let day = 1; day <= DAYS; day++) {
         if (id === 'guan-yu' && (day === 7 || day === 8)) for (const period of ['morning', 'noon', 'afternoon']) fixed.push({ day, period, kind: 'expedition', locationId: 'mil_city' });
         if (id === 'liao-hua' && day % 7 === 3) fixed.push({ day, period: 'morning', kind: 'quest', locationId: 'mil_barracks' });
         const player = id === 'liao-hua' && day >= 22 ? { trainOrders: 5 } : undefined;
-        const out = plan(id, { friends, fixed, player });
+        const grudges = (P.readLifeProfile(state, id)?.relations ?? []).filter((r) => r.kind === 'grudge').map((r) => ({ targetId: r.target, strength: r.strength }));
+        const enemies = grudges.filter((g) => planned[g.targetId]).map((g) => ({ id: g.targetId, slots: planned[g.targetId].slots }));
+        const out = plan(id, { friends, fixed, player, grudges, enemies, encounterLog });
+        encounterLog.push(...out.encounters);
+        for (const e of out.encounters) story.push([day, `撞上掛鉤 ${e.code}（${generals.get(e.selfId).name}／${generals.get(e.enemyId).name}，${e.period}）`]);
         for (const n of out.nudges) {
             P.updateLifeProfile(state, id, 'fine', (p) => P.nudgeTrait(p, n.trait, n.delta));
             nudgeLog.push({ day, id, ...n });
@@ -157,20 +163,15 @@ const ACT = {
     listen_rumor: '探聽消息', clever_plan: '出點子', check_bounty: '看懸賞', wine_and_intel: '喝酒套消息', smart_routing: '盤算路線', chat_merchants: '和商人聊', appraise_goods: '鑑貨',
     morning_browse: '晨間閒逛', chat_and_tea: '品茶談天', check_gadgets: '看新奇玩意', show_skill: '露一手', grand_meal: '擺一桌好菜', polish_weapon: '擦亮兵器', strut_patrol: '威風巡街',
     formal_advice: '獻策', refined_tea: '雅茶', order_robe: '訂製衣袍', appreciate_art: '賞玩', formal_court: '朝會', host_banquet: '設宴', review_titles: '查閱功名', pick_silk: '挑絲綢',
-    spring_bath: '春浴', read_chunqiu: '夜讀春秋', solo_duel_wait: '立戟等人挑戰', appreciate_music: '聽曲', vigilant_patrol: '謹慎巡防', oversleep: '睡過頭', explore_shop: '逛沒去過的店', visit_friend: '去看朋友', crawl_play: '爬來爬去', sun_bath: '曬太陽', lullaby: '聽兒歌', child_kite: '放紙鳶', child_picture_book: '看圖冊', child_study: '認字', child_play: '玩耍', help_at_home: '幫家裡忙', play_sword: '耍木劍',
+    spring_bath: '春浴', read_chunqiu: '夜讀春秋', solo_duel_wait: '立戟等人挑戰', appreciate_music: '聽曲', vigilant_patrol: '謹慎巡防', keep_vigil: '守靈', sit_alone: '獨自坐著', stare_memento: '看著舊物出神', walk_alone: '一個人走走', silent_meal: '默默吃飯', sleepless: '睡不著',
+    visit_grave: '上墳', watch_enemy: '遠遠盯著仇人', friend_company: '讓人陪著坐', ask_enemy: '打聽仇人下落', hit_dummy: '對木人猛練', newlywed_meal: '新婚共餐', stroll_together: '並肩散步', furnish_home: '布置新家',
+    tea_together: '一起喝茶', moon_together: '一起看月', bedtime_talk: '睡前說話', hold_baby: '抱孩子', soothe_baby: '哄孩子', buy_baby_things: '買孩子用品', pick_name: '翻書取名',
+    watch_baby_sleep: '看孩子睡', night_feeding: '夜裡照看孩子', drink_sworn: '結義酒', spar_sworn: '結義過招', ride_together: '結伴出遊', oath_meal: '結義飯', night_talk: '聊到夜深', oversleep: '睡過頭', explore_shop: '逛沒去過的店', visit_friend: '去看朋友', crawl_play: '爬來爬去', sun_bath: '曬太陽', lullaby: '聽兒歌', child_kite: '放紙鳶', child_picture_book: '看圖冊', child_study: '認字', child_play: '玩耍', help_at_home: '幫家裡忙', play_sword: '耍木劍',
 };
 const nameOf = (id) => (id === BABY ? '張飛遺腹子' : id ? generals.get(id)?.name ?? id : '');
 const PERIOD = { morning: '早', noon: '午', afternoon: '下午', evening: '傍晚', night: '夜' };
-function why(slot) {
-    const who = nameOf(slot.reasonRef);
-    const table_ = {
-        'fixed.expedition': '奉命出征', 'fixed.quest': '有任務在身', innate: '照本性', named: '史實習慣', trait: '養成的興趣', season: '春日時節', player: '主公常派他練兵',
-        family: '顧家', rest: '該歇息了', 'child.home': '還小，待在家', 'child.withParent': `跟著${nameOf(slot.companionId)}`, 'friend.pull': `被${who}拉去`, interlude: slot.activity === 'oversleep' ? '小插曲：睡晚了' : slot.activity === 'visit_friend' ? `小插曲：想看看${who}` : '小插曲：一時好奇',
-        'event.defeat': '敗仗後心裡悶', 'event.kinDeath': `想起${who}`, 'event.married': '新婚，想多陪伴',
-    };
-    return table_[slot.reason] ?? slot.reason;
-}
-
+const WHY = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests/PROG-2-12775.json'), 'utf8')).requests.map((r) => [r.key, r.zhTW]));
+const why = (slot) => (WHY.get(slot.whyKey) ?? slot.whyKey).replace('{name}', nameOf(slot.reasonRef));
 const count = (id, from, to, test) => {
     let n = 0;
     for (let d = from; d <= to; d++) n += (history[id]?.[d] ?? []).filter(test).length;
@@ -198,7 +199,7 @@ const summary = [
     `連續兩天相同格數：${MAIN.map((id) => `${nameOf(id)}${repeatRate(id)}%`).join('、')}。`,
     `第5天 呂布、廖化敗仗：之後6天「敗仗後心裡悶」呂布${count('lu-bu', 5, 10, reasonIs('event.defeat'))}格、廖化${count('liao-hua', 5, 9, reasonIs('event.defeat'))}格（之前0格）。`,
     `第10天 張飛戰死：關羽對呂布結下不可化解的深仇；獨自練功 前9天${count('guan-yu', 1, 9, train)}次 → 第10～18天${count('guan-yu', 10, 18, train)}次。`,
-    `第10天起 廖化失去好友：「想起張飛」共${count('liao-hua', 10, 30, reasonIs('event.kinDeath'))}格；張飛拉他出門 前9天${count('liao-hua', 1, 9, pulledBy('zhang-fei'))}次，之後不再發生。`,
+    `第10天起 廖化失去好友：喪友相關的格共${count('liao-hua', 10, 30, (s) => s.reason.startsWith('mourn.') || s.reason === 'event.kinDeath')}格；張飛拉他出門 前9天${count('liao-hua', 1, 9, pulledBy('zhang-fei'))}次，之後不再發生。`,
     `第12天 貂蟬交到大喬：被大喬拉去 之前${count('diao-chan', 1, 11, pulledBy('da-qiao'))}次 → 之後${count('diao-chan', 12, 30, pulledBy('da-qiao'))}次。`,
     `第14天 遺腹子出生：只在家或跟著夏侯氏，不喝酒、不出征、不打工；繼承的仇為 ${P.readLifeProfile(state, BABY)?.relations[0]?.strength ?? 0}。`,
     `第18天 呂布與貂蟬結親：回家的格數 呂布 前17天${count('lu-bu', 1, 17, home)} → 後13天${count('lu-bu', 18, 30, home)}；貂蟬 ${count('diao-chan', 1, 17, home)} → ${count('diao-chan', 18, 30, home)}。`,

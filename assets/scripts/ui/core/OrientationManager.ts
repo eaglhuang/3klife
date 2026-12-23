@@ -6,6 +6,7 @@ import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from
 import type { Orientation } from './OrientationRegions';
 import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
 import { RotateToLandscapeOverlay } from './RotateToLandscapeOverlay';
+import { shouldShowRotateOverlay } from './RotateOverlaySuppress';
 import { isBattlePaused, setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 
@@ -187,7 +188,7 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
         timer = setInterval(() => {
             const f = view.getFrameSize();
             const portraitFrame = (getDeviceOrientation() ?? (f.height > f.width ? 'portrait' : 'landscape')) === 'portrait';
-            if (portraitFrame && !continueAnywayForSession) { overlay?.show(); pause(); }
+            if (shouldShowRotateOverlay(portraitFrame, continueAnywayForSession)) { overlay?.show(); pause(); }
             else { resume(); overlay?.hide(); }
         }, 400);
     });

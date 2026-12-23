@@ -12,6 +12,10 @@ import areasJson from '../../../../resources/data/life-city-map-areas.json';
 import { pickActorHeadPath } from '../LifeActorHead';
 import type { FindResultView } from '../FindPersonResolver';
 import { gridWindow } from '../LifeWorksListModel';
+import { AvatarFrame } from '../../components/AvatarFrame';
+import { isAvatarFramePickerEnabled, pickerCellFrameView } from '../../core/AvatarFrameModel';
+import { pickerRarityTierOf } from '../../core/PickerRarity';
+import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { findSentence } from './LifeFindSentence';
 import { makeBox, newUiNode, placeBox } from './LifeUiKit';
 import { streetTopBarH } from '../LifePortraitLayout';
@@ -24,6 +28,10 @@ export interface FindHost {
     /** 依搜尋字回傳每個人「看得到的內容」；空字串＝全部 */
     search: (query: string) => FindResultView[];
     realIdOf: (id: string) => string;
+    /** 武將設定（真實 id）；只有「頭像框」旗標開時用來算稀有度，沒給就用銅框 */
+    generalOf?: (realId: string) => GeneralConfig | undefined;
+    /** 武將等級只讀玩家存檔（與武將詳情頁同欄位 level）；讀不到回 undefined，角落不畫數字 */
+    levelOf?: (realId: string) => number | undefined;
     /** 過去找人：帶去此人所在的場景（generalId 為生活層 id，給鏡頭對焦用） */
     go: (sceneId: string, generalId: string) => void;
     /** 去茶館打聽一個人；沒有接存檔（開發原型）就不給鈕 */
@@ -111,12 +119,14 @@ export class LifeFindPage extends LifePageBase {
         const moreH = !portrait && more ? btnH * 0.9 : 0;
         const cw = (side.w - gap * 2 - arrowW) / cols;
         const ch = (side.h - btnH - moreH - gap * 3) / rows;
+        const frameOn = isAvatarFramePickerEnabled();
         people.slice(win.start, win.end).forEach((p, i) => {
             const x = side.x + gap + (i % cols) * cw;
             const y = side.y + side.h - gap - ch * (Math.floor(i / cols) + 1);
             const size = Math.min(cw * 0.85, ch * 0.68);
             const on = p.generalId === this.picked;
-            this.picture(this.head(p.generalId), x + (cw - size) / 2, y + ch - size, size);
+            if (frameOn) this.frameCell(p, x + (cw - size) / 2, y + ch - size, size);
+            else this.picture(this.head(p.generalId), x + (cw - size) / 2, y + ch - size, size);
             this.text(`N_${p.generalId}`, this.host.t(p.nameKey), x, y, cw, ch - size, Math.min(cw * 0.2, ch * 0.18), on ? C_TITLE : C_TEXT);
             this.hit(`H_${p.generalId}`, x, y, cw, ch, () => { this.picked = p.generalId; this.render(); });
         });
@@ -127,6 +137,31 @@ export class LifeFindPage extends LifePageBase {
         }
         this.button('All', this.tr('life.find.page.all', '看全部的人'), side.x + gap, side.y + gap, side.w - gap * 2, btnH, false,
             () => { this.all = true; this.topRow = 0; this.query = ''; this.render(); });
+    }
+
+    /**
+     * 名單格子改用共用頭像框（旗標 ?avatarFramePicker=1 才走這裡，預設不走）。
+     * 頭像框不收點擊：點擊仍由格子上的 hit 處理（renderMap 內 this.hit）。
+     * 找人頁沒有變暗狀態，所以 dim 固定為假；稀有度用 pickerRarityTierOf。
+     */
+    private frameCell(p: FindResultView, x: number, y: number, size: number): void {
+        const realId = this.host.realIdOf(p.generalId);
+        const row = pickerCellFrameView({
+            id: realId,
+            tier: 0,
+            rarityTier: pickerRarityTierOf(realId, this.host.generalOf),
+            dim: false,
+        });
+        const frame = new AvatarFrame(this.content!, size, `Frame_${p.generalId}`);
+        frame.node.setPosition(x + size / 2, y + size / 2, 0);
+        frame.render({
+            generalId: row.generalId,
+            rarityTier: row.rarityTier,
+            level: this.host.levelOf?.(realId),
+            name: row.name,
+            nameOverlay: row.nameOverlay,
+            dim: row.dim,
+        });
     }
 
     private card(cur: FindResultView, cardR: FindRect, gap: number): void {

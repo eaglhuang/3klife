@@ -1,0 +1,2301 @@
+{
+  "task": "PROG-2-12775",
+  "requests": [
+    {
+      "key": "life.why.act.appraise_goods.0",
+      "zhTW": "順手想看看貨色",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.appraise_goods.1",
+      "zhTW": "想摸清東西值不值",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.appreciate_art.0",
+      "zhTW": "想靜下心看件好東西",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.appreciate_art.1",
+      "zhTW": "眼睛也想歇一歇",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.appreciate_music.0",
+      "zhTW": "想聽一段好曲子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.appreciate_music.1",
+      "zhTW": "耳根子想清靜清靜",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.archery_drill.0",
+      "zhTW": "弓弦不能放鬆",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.archery_drill.1",
+      "zhTW": "想把準頭再練穩",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.archery_practice.0",
+      "zhTW": "手癢想練弓",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.archery_practice.1",
+      "zhTW": "想射幾箭醒醒神",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.buy_cloth.0",
+      "zhTW": "衣裳該添一件了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.buy_cloth.1",
+      "zhTW": "想挑塊順眼的布",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.buy_herbs.0",
+      "zhTW": "藥材得備一些",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.buy_herbs.1",
+      "zhTW": "有備無患",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.calm_tea.0",
+      "zhTW": "想喝口熱茶定定神",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.calm_tea.1",
+      "zhTW": "忙裡偷個閒",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.care_horse.0",
+      "zhTW": "馬也要人照看",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.care_horse.1",
+      "zhTW": "想給戰馬刷刷毛",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.chat_and_tea.0",
+      "zhTW": "想找地方坐坐聊聊",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.chat_and_tea.1",
+      "zhTW": "茶香配閒話最好",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.chat_merchants.0",
+      "zhTW": "想聽聽行情",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.chat_merchants.1",
+      "zhTW": "跟商人聊聊長見識",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_bounty.0",
+      "zhTW": "看看有沒有新懸賞",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_bounty.1",
+      "zhTW": "閒著也是閒著",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_gadgets.0",
+      "zhTW": "想瞧瞧新奇玩意",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_gadgets.1",
+      "zhTW": "好奇心又動了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_grain.0",
+      "zhTW": "糧數得親眼看過",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_grain.1",
+      "zhTW": "心裡要有底",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_prices.0",
+      "zhTW": "想知道市價如何",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.check_prices.1",
+      "zhTW": "買賣前先打聽",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.clever_plan.0",
+      "zhTW": "腦子裡有個點子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.clever_plan.1",
+      "zhTW": "想把盤算理一理",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.compile_history.0",
+      "zhTW": "想把舊事寫下來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.compile_history.1",
+      "zhTW": "筆墨不能荒廢",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.debate_tactics.0",
+      "zhTW": "兵法越辯越明",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.debate_tactics.1",
+      "zhTW": "想找人推演一番",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.draft_policy.0",
+      "zhTW": "有幾條章程要擬",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.draft_policy.1",
+      "zhTW": "想法得寫下來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drill_weapon.0",
+      "zhTW": "兵器一天不練就生",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drill_weapon.1",
+      "zhTW": "想活動活動筋骨",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_browse.0",
+      "zhTW": "肚子餓了順便逛逛",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_browse.1",
+      "zhTW": "邊吃邊看最自在",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_hear_rumor.0",
+      "zhTW": "想邊吃邊聽消息",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_hear_rumor.1",
+      "zhTW": "飯桌上新鮮事多",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_meat_drink.0",
+      "zhTW": "想吃頓痛快的",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_meat_drink.1",
+      "zhTW": "肚裡饞了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_street_food.0",
+      "zhTW": "聞到香味就走不動",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.eat_street_food.1",
+      "zhTW": "想嘗嘗街邊小吃",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.formal_advice.0",
+      "zhTW": "有話想當面獻上",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.formal_advice.1",
+      "zhTW": "心裡的計策該說了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.formal_court.0",
+      "zhTW": "禮數不可缺",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.formal_court.1",
+      "zhTW": "該到堂上走一趟",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.free_clinic.0",
+      "zhTW": "想幫街坊看看病",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.free_clinic.1",
+      "zhTW": "能幫一個是一個",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.grand_meal.0",
+      "zhTW": "想擺一桌熱鬧熱鬧",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.grand_meal.1",
+      "zhTW": "好菜要大家嘗",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.greet_citizens.0",
+      "zhTW": "想問候鄉親",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.greet_citizens.1",
+      "zhTW": "走動走動才親近",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.handle_affairs.0",
+      "zhTW": "案上公文堆著",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.handle_affairs.1",
+      "zhTW": "先把正事辦完",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.heavy_drink.0",
+      "zhTW": "酒癮上來了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.heavy_drink.1",
+      "zhTW": "想喝個盡興",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.help_clinic.0",
+      "zhTW": "醫館正缺人手",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.help_clinic.1",
+      "zhTW": "想搭把手",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.host_banquet.0",
+      "zhTW": "想請人坐一坐",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.host_banquet.1",
+      "zhTW": "熱鬧一下才舒坦",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.inspect_horses.0",
+      "zhTW": "馬匹該點一點",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.inspect_horses.1",
+      "zhTW": "想看看牲口壯不壯",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.inspect_stalls.0",
+      "zhTW": "街上走走看看價",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.inspect_stalls.1",
+      "zhTW": "怕有人亂抬價",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.listen_rumor.0",
+      "zhTW": "想聽聽外頭風聲",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.listen_rumor.1",
+      "zhTW": "耳朵靈一點總沒錯",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.long_plan.0",
+      "zhTW": "想把往後的事想遠些",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.long_plan.1",
+      "zhTW": "趁清靜好好盤算",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.morning_audit.0",
+      "zhTW": "帳要趁早核",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.morning_audit.1",
+      "zhTW": "清早算帳最清楚",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.morning_browse.0",
+      "zhTW": "早起隨意走走",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.morning_browse.1",
+      "zhTW": "趁人少逛一逛",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.morning_gossip.0",
+      "zhTW": "想聽聽早市閒話",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.morning_gossip.1",
+      "zhTW": "一早精神好聊天",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.music_check.0",
+      "zhTW": "琴音該調一調",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.music_check.1",
+      "zhTW": "想聽聽曲子準不準",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.observe_drill.0",
+      "zhTW": "想看看操練成色",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.observe_drill.1",
+      "zhTW": "兵練得如何要親眼看",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.order_affairs.0",
+      "zhTW": "事情要排個先後",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.order_affairs.1",
+      "zhTW": "想把雜務理順",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.order_robe.0",
+      "zhTW": "想裁件合身的袍子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.order_robe.1",
+      "zhTW": "門面也要顧",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.parttime_or_buy.0",
+      "zhTW": "順路修修甲片",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.parttime_or_buy.1",
+      "zhTW": "想找點活添些零用",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.patrol_wall.0",
+      "zhTW": "城牆得有人看著",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.patrol_wall.1",
+      "zhTW": "走一圈才放心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.pick_silk.0",
+      "zhTW": "想挑匹好絲綢",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.pick_silk.1",
+      "zhTW": "看上好料子了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.plan_march.0",
+      "zhTW": "行軍路線得想清楚",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.plan_march.1",
+      "zhTW": "想先把圖看熟",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.poetry_and_wine.0",
+      "zhTW": "酒興詩興一起來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.poetry_and_wine.1",
+      "zhTW": "想吟兩句",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.polish_weapon.0",
+      "zhTW": "兵器該保養了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.polish_weapon.1",
+      "zhTW": "刀口要亮才安心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.quiet_study.0",
+      "zhTW": "想安靜讀一會書",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.quiet_study.1",
+      "zhTW": "趁清靜用功",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.read_chunqiu.0",
+      "zhTW": "睡前想翻幾頁春秋",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.read_chunqiu.1",
+      "zhTW": "書還沒讀完",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.read_military.0",
+      "zhTW": "想再讀一段兵書",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.read_military.1",
+      "zhTW": "兵法常讀常新",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.read_scrolls.0",
+      "zhTW": "想翻翻書卷",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.read_scrolls.1",
+      "zhTW": "靜下來讀點東西",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.refined_tea.0",
+      "zhTW": "想品一壺好茶",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.refined_tea.1",
+      "zhTW": "閒情要慢慢養",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.relax_bath.0",
+      "zhTW": "筋骨痠了想泡一泡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.relax_bath.1",
+      "zhTW": "熱水最解乏",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.rest_barracks.0",
+      "zhTW": "該回營歇了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.rest_barracks.1",
+      "zhTW": "養足精神明天再來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.rest_inn.0",
+      "zhTW": "找個地方好好睡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.rest_inn.1",
+      "zhTW": "累了就該歇",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.review_titles.0",
+      "zhTW": "想理一理名冊功簿",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.review_titles.1",
+      "zhTW": "自己的斤兩要清楚",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.show_skill.0",
+      "zhTW": "身手癢了想露一露",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.show_skill.1",
+      "zhTW": "讓人瞧瞧本事",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.smart_routing.0",
+      "zhTW": "想找條省力的路",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.smart_routing.1",
+      "zhTW": "凡事先盤算",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.social_locals.0",
+      "zhTW": "想和鄉親走動",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.social_locals.1",
+      "zhTW": "人情要常維繫",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.social_meal.0",
+      "zhTW": "一個人吃飯太悶",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.social_meal.1",
+      "zhTW": "想湊一桌熱鬧",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.solo_duel_wait.0",
+      "zhTW": "想等個像樣的對手",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.solo_duel_wait.1",
+      "zhTW": "手裡的兵器閒不住",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.solo_training.0",
+      "zhTW": "想自己練一練",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.solo_training.1",
+      "zhTW": "流點汗心裡踏實",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spar_duel.0",
+      "zhTW": "想找人過過招",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spar_duel.1",
+      "zhTW": "切磋才有長進",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spar_practice.0",
+      "zhTW": "招式要對著人練",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spar_practice.1",
+      "zhTW": "想試試新招",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spring_bath.0",
+      "zhTW": "春日泡湯正舒服",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spring_bath.1",
+      "zhTW": "想洗去一身塵土",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.steady_archery.0",
+      "zhTW": "想沉住氣射幾箭",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.steady_archery.1",
+      "zhTW": "練弓也練心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.strut_patrol.0",
+      "zhTW": "想到街上走走威風",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.strut_patrol.1",
+      "zhTW": "悶著不如出去轉轉",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.study_records.0",
+      "zhTW": "典籍裡有想查的事",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.study_records.1",
+      "zhTW": "想多記一點",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_and_chess.0",
+      "zhTW": "想下一盤棋",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_and_chess.1",
+      "zhTW": "茶和棋缺一不可",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_light_meal.0",
+      "zhTW": "想墊墊肚子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_light_meal.1",
+      "zhTW": "吃點清淡的",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_rest.0",
+      "zhTW": "走累了歇口氣",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_rest.1",
+      "zhTW": "喝碗茶再走",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.test_heavy_halberd.0",
+      "zhTW": "想掂掂重戟的分量",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.test_heavy_halberd.1",
+      "zhTW": "好兵器要親手試",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.trade_generous.0",
+      "zhTW": "手頭寬就大方些",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.trade_generous.1",
+      "zhTW": "想做筆爽快買賣",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.treasury_check.0",
+      "zhTW": "府庫要清點",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.treasury_check.1",
+      "zhTW": "錢糧馬虎不得",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.trick_spar.0",
+      "zhTW": "想試個巧招",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.trick_spar.1",
+      "zhTW": "正面打太無趣",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.veteran_archery.0",
+      "zhTW": "老本事不能丟",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.veteran_archery.1",
+      "zhTW": "想讓年輕人瞧瞧準頭",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.vigilant_patrol.0",
+      "zhTW": "多巡一遍才安心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.vigilant_patrol.1",
+      "zhTW": "防人之心不可無",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_opera.0",
+      "zhTW": "想看一齣戲",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_opera.1",
+      "zhTW": "戲台那邊熱鬧",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_story.0",
+      "zhTW": "想聽一段書",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_story.1",
+      "zhTW": "故事聽不膩",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.wine_and_intel.0",
+      "zhTW": "酒桌上消息最靈",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.wine_and_intel.1",
+      "zhTW": "邊喝邊套話",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.wine_intel.0",
+      "zhTW": "想借酒打聽事情",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.wine_intel.1",
+      "zhTW": "幾杯下肚話就多",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.quiet_prayer.0",
+      "zhTW": "想靜一靜",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.quiet_prayer.1",
+      "zhTW": "心裡有話要慢慢說",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drink_alone.0",
+      "zhTW": "想一個人喝兩杯",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drink_alone.1",
+      "zhTW": "不想說話，只想喝酒",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drink_social.0",
+      "zhTW": "想找人喝一杯",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drink_social.1",
+      "zhTW": "一個人喝沒滋味",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_and_chat.0",
+      "zhTW": "想找人說說話",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_and_chat.1",
+      "zhTW": "坐下來聊聊天",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.stroll_market.0",
+      "zhTW": "想上街走走",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.stroll_market.1",
+      "zhTW": "看看有什麼新鮮貨",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.parttime_work.0",
+      "zhTW": "手邊想多些零用",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.parttime_work.1",
+      "zhTW": "有活就接",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.walk_outside.0",
+      "zhTW": "想出去透透氣",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.walk_outside.1",
+      "zhTW": "腿想動一動",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.time_with_family.0",
+      "zhTW": "想陪陪家裡人",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.time_with_family.1",
+      "zhTW": "家裡坐著最安心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.rest_home.0",
+      "zhTW": "該回家歇了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.rest_home.1",
+      "zhTW": "家裡的床最好睡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.keep_vigil.0",
+      "zhTW": "想再陪他一程",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.keep_vigil.1",
+      "zhTW": "一步也不想離開",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sit_alone.0",
+      "zhTW": "誰也不想見",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sit_alone.1",
+      "zhTW": "只想一個人待著",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.stare_memento.0",
+      "zhTW": "忍不住又拿出來看",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.stare_memento.1",
+      "zhTW": "手裡的東西放不下",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.walk_alone.0",
+      "zhTW": "坐不住，只能走",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.walk_alone.1",
+      "zhTW": "想一個人走一走",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.silent_meal.0",
+      "zhTW": "飯菜沒什麼滋味",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.silent_meal.1",
+      "zhTW": "不想開口，扒兩口就好",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sleepless.0",
+      "zhTW": "心事太重，闔不上眼",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sleepless.1",
+      "zhTW": "一閉眼就想起他",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.visit_grave.0",
+      "zhTW": "想去墳前看看",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.visit_grave.1",
+      "zhTW": "帶壺酒去說說話",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.friend_company.0",
+      "zhTW": "有人陪著坐坐",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.friend_company.1",
+      "zhTW": "不必多話，有人在就好",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.ask_enemy.0",
+      "zhTW": "想打聽仇人的下落",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.ask_enemy.1",
+      "zhTW": "這筆帳沒忘",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.hit_dummy.0",
+      "zhTW": "把木人當成仇人打",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.hit_dummy.1",
+      "zhTW": "一拳一棍都記著那筆帳",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.newlywed_meal.0",
+      "zhTW": "想和新婚的人一起吃飯",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.newlywed_meal.1",
+      "zhTW": "兩個人的飯特別香",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.stroll_together.0",
+      "zhTW": "想並肩走一走",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.stroll_together.1",
+      "zhTW": "有人同行路也短",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.furnish_home.0",
+      "zhTW": "新家還缺些東西",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.furnish_home.1",
+      "zhTW": "想把屋裡布置布置",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_together.0",
+      "zhTW": "想一起喝盞茶",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.tea_together.1",
+      "zhTW": "有人作伴不想出門",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.moon_together.0",
+      "zhTW": "想一起看看月色",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.moon_together.1",
+      "zhTW": "夜裡話說不完",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.hold_baby.0",
+      "zhTW": "孩子抱不夠",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.hold_baby.1",
+      "zhTW": "想多抱一會",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.soothe_baby.0",
+      "zhTW": "孩子一哭心就軟",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.soothe_baby.1",
+      "zhTW": "得哄一哄",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.buy_baby_things.0",
+      "zhTW": "孩子用的要備齊",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.buy_baby_things.1",
+      "zhTW": "想挑軟些的布料用品",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.pick_name.0",
+      "zhTW": "名字要好好想",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.pick_name.1",
+      "zhTW": "想翻書挑個好字",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_baby_sleep.0",
+      "zhTW": "看著孩子睡就安心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_baby_sleep.1",
+      "zhTW": "捨不得移開眼",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drink_sworn.0",
+      "zhTW": "剛結義，要喝個痛快",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.drink_sworn.1",
+      "zhTW": "兄弟的酒不能不喝",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spar_sworn.0",
+      "zhTW": "想和結義的人過招",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.spar_sworn.1",
+      "zhTW": "彼此摸摸底",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.ride_together.0",
+      "zhTW": "想一起出去跑一圈",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.ride_together.1",
+      "zhTW": "並騎最痛快",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.oath_meal.0",
+      "zhTW": "想一起吃頓飯",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.oath_meal.1",
+      "zhTW": "有福要同享",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.night_talk.0",
+      "zhTW": "話匣子停不下來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.night_talk.1",
+      "zhTW": "想聊到夜深",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.oversleep.0",
+      "zhTW": "一覺睡過頭了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.oversleep.1",
+      "zhTW": "被窩太暖起不來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.explore_shop.0",
+      "zhTW": "沒進去過，想看看",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.explore_shop.1",
+      "zhTW": "一時好奇",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.visit_friend.0",
+      "zhTW": "好一陣沒串門了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.visit_friend.1",
+      "zhTW": "想去看看朋友",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sleep.0",
+      "zhTW": "該睡了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sleep.1",
+      "zhTW": "眼皮撐不住了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.nap.0",
+      "zhTW": "睏了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.nap.1",
+      "zhTW": "瞇一會",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.nurse_and_play.0",
+      "zhTW": "吃飽了有精神",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.nurse_and_play.1",
+      "zhTW": "餓了也想玩",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.babble_play.0",
+      "zhTW": "咿呀說個不停",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.babble_play.1",
+      "zhTW": "看什麼都新鮮",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.crawl_play.0",
+      "zhTW": "手腳閒不住",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.crawl_play.1",
+      "zhTW": "想爬去瞧瞧",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sun_bath.0",
+      "zhTW": "外頭暖和",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.sun_bath.1",
+      "zhTW": "曬曬太陽舒服",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.lullaby.0",
+      "zhTW": "聽著歌就安靜了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.lullaby.1",
+      "zhTW": "喜歡那個調子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.follow_elder.0",
+      "zhTW": "想黏著大人",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.follow_elder.1",
+      "zhTW": "大人去哪就去哪",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_study.0",
+      "zhTW": "想多認幾個字",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_study.1",
+      "zhTW": "到時辰認字了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_play.0",
+      "zhTW": "想出去玩",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_play.1",
+      "zhTW": "坐不住了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.help_at_home.0",
+      "zhTW": "想幫點小忙",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.help_at_home.1",
+      "zhTW": "學著做家事",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.play_sword.0",
+      "zhTW": "想耍耍木劍",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.play_sword.1",
+      "zhTW": "學大人比劃",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_kite.0",
+      "zhTW": "起風了想放紙鳶",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_kite.1",
+      "zhTW": "想看紙鳶飛高",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_picture_book.0",
+      "zhTW": "想看圖冊",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.child_picture_book.1",
+      "zhTW": "圖上的故事好看",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.trait.0",
+      "zhTW": "這陣子越來越有興趣",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.trait.1",
+      "zhTW": "做著做著就上心了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.player.0",
+      "zhTW": "主公近來常吩咐這類事",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.player.1",
+      "zhTW": "聽主公的話多下工夫",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.player.away.0",
+      "zhTW": "很久沒見主公，想找人說說話",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.player.away.1",
+      "zhTW": "好些日子沒被召見，出來走動",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.friend.pull.0",
+      "zhTW": "{name}硬拉著去",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.friend.pull.1",
+      "zhTW": "禁不住{name}一再邀",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.fixed.quest.0",
+      "zhTW": "有任務在身",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.quest.1",
+      "zhTW": "差事要辦",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.expedition.0",
+      "zhTW": "奉命出征",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.expedition.1",
+      "zhTW": "軍令在身",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.tour.0",
+      "zhTW": "隨主公出巡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.tour.1",
+      "zhTW": "該上路了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.academy.0",
+      "zhTW": "該去學府了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.academy.1",
+      "zhTW": "功課不能缺",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.work.0",
+      "zhTW": "到了上工時辰",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.fixed.work.1",
+      "zhTW": "差事還等著",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.kinDeath.0",
+      "zhTW": "心裡還放不下{name}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.event.kinDeath.1",
+      "zhTW": "想起{name}就靜不下來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.event.defeat.0",
+      "zhTW": "敗仗的事還梗在心裡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.defeat.1",
+      "zhTW": "想把敗仗的悶氣消一消",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.bigWin.0",
+      "zhTW": "打了勝仗正高興",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.bigWin.1",
+      "zhTW": "勝仗的勁頭還在",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.married.0",
+      "zhTW": "成親不久，想多陪伴",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.married.1",
+      "zhTW": "剛成家，心在屋裡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.childBorn.0",
+      "zhTW": "家裡添了孩子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.childBorn.1",
+      "zhTW": "掛念著孩子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.sworn.0",
+      "zhTW": "剛結義，興致正高",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.sworn.1",
+      "zhTW": "想著結義的情分",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.captured.0",
+      "zhTW": "被擒過一回，想緩一緩",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.captured.1",
+      "zhTW": "身子和心都要養一養",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.promoted.0",
+      "zhTW": "剛升了職，想做出樣子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.promoted.1",
+      "zhTW": "新差事不能怠慢",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.betrayal.0",
+      "zhTW": "遭人背了信，心裡不痛快",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.betrayal.1",
+      "zhTW": "信人的事還想不通",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.punished.0",
+      "zhTW": "受了責罰，想收斂些",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.punished.1",
+      "zhTW": "罰過一回要長記性",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.rewarded.0",
+      "zhTW": "得了賞，心情正好",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.rewarded.1",
+      "zhTW": "領了賞想舒坦一下",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.threshold.0",
+      "zhTW": "到了人生的關口",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.event.threshold.1",
+      "zhTW": "心境不同了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.mourn.miss.0",
+      "zhTW": "想起{name}就靜不下心",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.mourn.miss.1",
+      "zhTW": "心裡念著{name}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.mourn.company.0",
+      "zhTW": "{name}來陪著",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.mourn.company.1",
+      "zhTW": "有{name}在旁邊好受些",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.mourn.remember.0",
+      "zhTW": "忽然又想起{name}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.mourn.remember.1",
+      "zhTW": "到了這天就念起{name}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.child.home.0",
+      "zhTW": "還小，待在家",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.child.home.1",
+      "zhTW": "大人看著，不出門",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.child.withParent.0",
+      "zhTW": "跟著{name}出門",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.child.withParent.1",
+      "zhTW": "{name}帶著去",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看；{name} 為相關人物姓名"
+    },
+    {
+      "key": "life.why.act.bedtime_talk.0",
+      "zhTW": "睡前還想說說話",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.bedtime_talk.1",
+      "zhTW": "捨不得先睡",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.night_feeding.0",
+      "zhTW": "孩子夜裡醒了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.night_feeding.1",
+      "zhTW": "得起來看看孩子",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_enemy.0",
+      "zhTW": "遠遠盯著他的動靜",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_enemy.1",
+      "zhTW": "不靠近，只看著他",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    }
+  ]
+}

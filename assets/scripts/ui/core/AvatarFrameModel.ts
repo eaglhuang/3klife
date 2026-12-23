@@ -59,6 +59,10 @@ export const AVATAR_FRAME_TABLE = Object.freeze({
     pressScale: 0.95,
     minHitPx: 48,
     level: Object.freeze({
+        /**
+         * 規則：等級由呼叫端傳入 level（數字）。level 為 undefined、null、NaN、非整數、或 ≤ 0 時，
+         * 整塊數字（底牌與文字）都不畫，絕不顯示「0」。此規則寫在 AvatarFrame 元件內，所有畫面都適用（見 avatarFrameLevelVisible）。
+         */
         /** 框邊長小於此值（px）不顯示數字 */
         hideBelowPx: 48,
         /** 字高 ÷ 框邊長，最小字高（px） */
@@ -111,6 +115,15 @@ export function avatarFrameStyleOf(rarityTier?: string | null): AvatarFrameStyle
         ? AVATAR_FRAME_TABLE.kindByTier[rarityTier as GeneralDetailRarityTier]
         : 'copper';
     return AVATAR_FRAME_TABLE.styles[kind];
+}
+
+/**
+ * 角落等級數字是否要畫（整塊：底牌與文字一起）。
+ * level 為 undefined、null、NaN、非整數、或 ≤ 0 時不畫，絕不顯示「0」。
+ * 規則在元件內強制執行，呼叫端不需判斷。
+ */
+export function avatarFrameLevelVisible(level?: number | null): boolean {
+    return typeof level === 'number' && Number.isInteger(level) && level > 0;
 }
 
 /** 角落數字要顯示的文字，例如 3 → "3"。 */

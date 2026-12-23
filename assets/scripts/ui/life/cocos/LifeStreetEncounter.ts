@@ -6,6 +6,7 @@
  * 抽選規則在 core/life/StreetEncounterRoller；這裡只做畫面與把結果寫回存檔。
  */
 import { Color, Node } from 'cc';
+import { encounterBarRect } from '../LifeMailEnvelopeLayout';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { isPortrait, uiUnitH } from '../LifePortraitLayout';
 import { LifeTalkPage } from './LifeTalkPage';
@@ -67,6 +68,13 @@ export class LifeStreetEncounter {
         if (def) this.showOnStreet(def);
     }
 
+    /** 提示卡現在佔的位置（信封鈕要讓開）；沒掛提示卡回 null */
+    public barRect(): { x: number; y: number; w: number; h: number } | null {
+        if (!this.layer?.isValid) return null;
+        const { w, h } = this.host.size();
+        return encounterBarRect(w, h, uiUnitH(w, h), isPortrait(w, h));
+    }
+
     public close(): void {
         this.closePage();
         if (this.layer?.isValid) {
@@ -99,8 +107,9 @@ export class LifeStreetEncounter {
         const p = isPortrait(w, h);
         const u = uiUnitH(w, h);
         // 街坊沒有自己的全身圖：路面上不放名牌與驚嘆號（會像掛在旁邊的武將身上），只留下方提示卡
-        const bx = -w / 2 + w * 0.015, by = -h / 2 + h * 0.03 + (p ? u * 0.13 : 0);
-        const barW = w * (p ? 0.97 : 0.33), textW = w * (p ? 0.64 : 0.2), goW = w * (p ? 0.27 : 0.1);
+        const bar = encounterBarRect(w, h, u, p);
+        const bx = bar.x, by = bar.y;
+        const barW = bar.w, textW = w * (p ? 0.64 : 0.2), goW = w * (p ? 0.27 : 0.1);
         this.box(layer, 'Bar', bx, by, barW, u * 0.13, new Color(255, 244, 218, 250), '', 0, open);
         this.text(layer, 'BarTitle', this.host.tr(`life.encounter_street.hint.${def.id}`, `${this.nameOf(def)}好像需要幫忙`), bx + w * 0.012, by + u * 0.065, textW, u * 0.045, u * 0.031);
         this.text(layer, 'BarSub', this.host.tr('life.encounter_street.no_penalty', '不幫也沒關係'), bx + w * 0.012, by + u * 0.022, textW, u * 0.04, u * 0.026);

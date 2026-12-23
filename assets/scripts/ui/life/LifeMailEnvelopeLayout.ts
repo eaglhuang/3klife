@@ -23,6 +23,16 @@ export function mailEnvelopeSize(w: number, h: number): { w: number; h: number; 
     return { w: s, h: s, portrait };
 }
 
+/** 街坊求助提示卡（「過去看看」那一條）的矩形；u＝uiUnitH。直式幾乎全寬，疊在底部按鈕列上方 */
+export function encounterBarRect(w: number, h: number, u: number, portrait: boolean): Rect {
+    return {
+        x: -w / 2 + w * 0.015,
+        y: -h / 2 + h * 0.03 + (portrait ? u * 0.13 : 0),
+        w: w * (portrait ? 0.97 : 0.33),
+        h: u * 0.13,
+    };
+}
+
 /**
  * find＝找人鈕的矩形（同一套座標）；avoid＝要避開的矩形（頁面按鈕、開著的信箱佔用區等）。
  * 回傳的 x 與 find 的右緣對齊，y 從 find 的上緣再往上一格起算。
