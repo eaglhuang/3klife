@@ -19,6 +19,8 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
+import { landscapeSideMargin, resolveHallLandscapeChrome, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageCast } from '../../core/systems/HallStageDirector';
@@ -45,6 +47,9 @@ import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
 import { peekOrientation } from './OrientationManager';
 import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
+
+/** 底部導覽列比按鈕多出的高度（版面原本 84 對 76） */
+const DOCK_ROW_PAD = 8;
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -273,6 +278,59 @@ export class LobbyHallScreenBinder {
             bg.setScale(scale, scale, 1);
         }
         this._crowd?.node.setPosition(0, -size.height * fit.crowdDropRatio, 0);
+    }
+
+    /** 橫屏版面：左右兩側的版面名稱（用節點名找；這些節點的左右邊距要不小於安全區） */
+    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_section_1', 'LobbyHallScreen_section_2', 'LobbyHallScreen_div_61', 'LobbyHallScreen_div_67', 'LobbyHallScreen_div_16'];
+    /** 節點名 → 版面原始左右邊距（避免重複套用時越加越大） */
+    private readonly _sideBase = new Map<string, { left: number; right: number }>();
+    private readonly _fontBase = new Map<Node, number>();
+
+    /** 橫屏：底部導覽放大、字級跟著放大、左右安全區、告知「出去逛逛」放大倍率；只在橫屏分支呼叫 */
+    private _applyLandscapeChrome(cfg: NonNullable<NonNullable<HallThemeConfig['landscape']>['chrome']>): void {
+        const frame = view.getFrameSize();
+        const design = view.getDesignResolutionSize();
+        const chrome = resolveHallLandscapeChrome(cfg, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
+        setHallStreetChrome(chrome.streetScale, chrome.sideInset);
+        this._applyLandscapeSides(chrome);
+        this._applyLandscapeDock(chrome);
+    }
+
+    private _applyLandscapeSides(chrome: Readonly<HallLandscapeChrome>): void {
+        for (const name of LobbyHallScreenBinder.SIDE_NODES) {
+            const node = this._findDescendantByName(this._screenRoot, name);
+            const widget = node?.getComponent(Widget);
+            if (!node || !widget) continue;
+            let base = this._sideBase.get(name);
+            if (!base) {
+                base = { left: widget.left, right: widget.right };
+                this._sideBase.set(name, base);
+            }
+            if (widget.isAlignLeft) widget.left = landscapeSideMargin(base.left, chrome);
+            if (widget.isAlignRight) widget.right = landscapeSideMargin(base.right, chrome);
+            widget.updateAlignment();
+        }
+    }
+
+    private _applyLandscapeDock(chrome: Readonly<HallLandscapeChrome>): void {
+        const dock = findUcufNode(this._screenRoot, 'lobby-hall-screen.dock');
+        if (!dock) return;
+        const rowHeight = chrome.dockHeight + DOCK_ROW_PAD;
+        dock.getComponent(UITransform)?.setContentSize(dock.getComponent(UITransform)?.contentSize.width ?? 0, rowHeight);
+        for (const id of LOBBY_HALL_DOCK_IDS) {
+            const btn = findUcufNode(this._screenRoot, `lobby-hall-screen.dock-${id}`);
+            if (!btn) continue;
+            btn.getComponent(UITransform)?.setContentSize(chrome.dockWidth, chrome.dockHeight);
+            for (const label of btn.getComponentsInChildren(Label)) {
+                label.node.getComponent(UITransform)?.setContentSize(chrome.dockWidth, chrome.dockHeight);
+                const base = this._fontBase.get(label.node) ?? label.fontSize;
+                this._fontBase.set(label.node, base);
+                label.fontSize = Math.round(base * chrome.dockFontScale);
+                label.lineHeight = Math.round(Math.max(label.lineHeight, label.fontSize + 4));
+            }
+        }
+        dock.getComponent(Layout)?.updateLayout();
+        dock.getComponent(Widget)?.updateAlignment();
     }
 
     /** 顯示或隱藏場景面板（例如家族系統未解鎖時隱藏世家） */
@@ -541,7 +599,10 @@ export class LobbyHallScreenBinder {
         const theme = resolveHallTheme({ seasonIndex, hour, festivalId, portrait: peekOrientation() === 'portrait' }, config);
         this._applier.apply(theme);
         if (theme.portraitFit) this._fitPortrait(theme.portraitFit);
-        else if (theme.landscapeFit) this._fitLandscape(theme.landscapeFit);
+        else if (theme.landscapeFit) {
+            this._fitLandscape(theme.landscapeFit);
+            if (config.landscape?.chrome) this._applyLandscapeChrome(config.landscape.chrome);
+        }
         if (this._fx && theme.fxSeason !== this._fxSeason) {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);

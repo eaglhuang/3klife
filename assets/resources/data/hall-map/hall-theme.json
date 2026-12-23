@@ -10,7 +10,13 @@
   },
   "landscape": {
     "$note": "橫屏背景（新欄位）：fit.zoom 乘在蓋滿畫面的 cover 倍率上（cover 不設 1 下限，小視窗會縮小底圖露出庭院與座席；1 為預設）；fit.crowdDropRatio 人群往下移「畫面高×比例」（0 不位移）。預設保守，待重打包後量測再調。",
-    "fit": { "zoom": 1, "crowdDropRatio": 0 }
+    "fit": { "zoom": 1, "crowdDropRatio": 0 },
+    "chrome": {
+      "$note": "橫屏按鈕下限與左右安全區，單位為 CSS 像素（視窗內實際看到的大小，程式依視窗縮放換算成設計單位）；只在橫屏生效，直屏不讀。",
+      "streetButton": { "minWidth": 140, "minHeight": 48 },
+      "dockButton": { "minWidth": 64, "minHeight": 44 },
+      "sideInset": 44
+    }
   },
   "night": { "startHour": 18, "endHour": 6 },
   "nightTint": { "color": "#0A1028", "alpha": 0.55, "glowColor": "#FFAA50", "glowAlpha": 0.18 },

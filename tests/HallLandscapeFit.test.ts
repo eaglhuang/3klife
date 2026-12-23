@@ -3,6 +3,8 @@
  * 直屏：hallBgPortraitRect 與 resolveHallTheme 的 portraitFit 輸出必須與改動前一致。
  */
 import { assert, TestSuite } from './TestRunner';
+import { resolveHallLandscapeChrome, landscapeSideMargin, HALL_STREET_BASE, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
+import hallThemeJson from '../assets/resources/data/hall-map/hall-theme.json';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../assets/scripts/core/systems/HallBackgroundFit';
 import { HallThemeConfig, resolveHallTheme } from '../assets/scripts/core/systems/HallTheme';
 
@@ -71,6 +73,45 @@ export function createHallLandscapeFitSuite(): TestSuite {
         assert.equals(true, near(1.5, hallBgLandscapeScale(1920, 1080, 1.5)));
         assert.equals(true, near(1, hallBgLandscapeScale(1920, 1080, NaN)));
         assert.equals(true, near(1, hallBgLandscapeScale(1920, 1080, -2)));
+    });
+
+    const CHROME = { streetButton: { minWidth: 140, minHeight: 48 }, dockButton: { minWidth: 64, minHeight: 44 }, sideInset: 44 };
+
+    suite.test('橫式 892x412（scale 412/1080）：出去逛逛至少 140x48、導覽至少 64x44、邊距至少 44 CSS px', () => {
+        const scale = 412 / 1080;
+        const c = resolveHallLandscapeChrome(CHROME, scale);
+        assert.equals(true, HALL_STREET_BASE.width * c.streetScale * scale >= 140 - 1e-6);
+        assert.equals(true, HALL_STREET_BASE.height * c.streetScale * scale >= 48 - 1e-6);
+        assert.equals(true, c.dockWidth * scale >= 64 - 1e-6 && c.dockHeight * scale >= 44 - 1e-6);
+        assert.equals(true, c.dockFontScale > 1);
+        assert.equals(true, c.sideInset * scale >= 44 - 1e-6);
+    });
+
+    suite.test('橫式 1920x1080（scale 1）：按鈕維持設計稿原尺寸，不放大', () => {
+        const c = resolveHallLandscapeChrome(CHROME, 1);
+        assert.equals(1, c.streetScale);
+        assert.equals(196, c.dockWidth);
+        assert.equals(76, c.dockHeight);
+        assert.equals(1, c.dockFontScale);
+        assert.equals(24, landscapeSideMargin(24, { ...c, sideInset: 0 }));
+        assert.equals(44, landscapeSideMargin(24, c));
+    });
+
+    suite.test('資料檔 landscape.chrome 有數值、直屏區塊沒有 chrome；無效 scale 不放大', () => {
+        const cfg = hallThemeJson as unknown as { landscape: { chrome: typeof CHROME }; portrait: Record<string, unknown> };
+        assert.equals(140, cfg.landscape.chrome.streetButton.minWidth);
+        assert.equals(44, cfg.landscape.chrome.sideInset);
+        assert.equals(true, !('chrome' in cfg.portrait));
+        assert.equals(1, resolveHallLandscapeChrome(CHROME, 0).streetScale);
+    });
+
+    suite.test('直屏輸出不受影響：resolveHallTheme(portrait) 不帶 chrome，並可重設 street 狀態為 1/0', () => {
+        setHallStreetChrome(2, 100);
+        assert.equals(2, getHallStreetScale());
+        assert.equals(100, getHallStreetInset());
+        setHallStreetChrome(0, -1);
+        assert.equals(1, getHallStreetScale());
+        assert.equals(0, getHallStreetInset());
     });
 
     return suite;

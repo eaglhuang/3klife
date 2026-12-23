@@ -9,6 +9,7 @@
  */
 import type { HallSeason } from './HallSeasonFx';
 
+import type { HallLandscapeChromeConfig } from './HallLandscapeChrome';
 export type HallDaypart = 'day' | 'night';
 
 export interface HallTint {
@@ -56,6 +57,8 @@ export interface HallLandscapeFit {
 /** 橫屏大廳背景（資料檔 landscape 區塊）；未填時橫屏沿用原本 cover、人群不位移 */
 export interface HallLandscapeTheme {
     fit: HallLandscapeFit;
+    /** 橫屏按鈕下限與左右安全區（CSS 像素）；未填則不調整 */
+    chrome?: HallLandscapeChromeConfig;
 }
 
 export interface HallThemeConfig {
