@@ -4546,8 +4546,8 @@ export class LifeProtoScene extends Component {
             this.chatHop[e.aId] = 0.9;
             this.chatHop[e.bId] = 0.9;
         } else if (e.aborted) {
-            removeLifeHeadBubble(e.aId);
-            removeLifeHeadBubble(e.bId);
+            // 被劇情打斷：收掉閒聊泡泡；點人打招呼的泡泡留著
+            for (const id of [e.aId, e.bId]) if (!this.greeting[id]) removeLifeHeadBubble(id);
         }
     }
 
