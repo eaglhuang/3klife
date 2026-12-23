@@ -22,6 +22,8 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { normalizeLordDeedState, record as recordLordDeed, recent as recentLordDeeds, summary as lordDeedSummary, exportText as exportLordDeeds, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
@@ -2599,6 +2601,13 @@ export class GameSession implements AcademyRecordPort {
     /** 武將之間的知己／結親與子嗣（存檔欄位 lifeBonds、lifeChildren，選填；舊檔缺值＝空，版號不升） */
     private _lifeBonds: LifeBond[] = [];
     private _lifeChildren: LifeChild[] = [];
+    /** 主公與武將互動明細與總結（存檔 lordDeeds、lordSum，選填；舊檔缺值＝空，版號不升）；只經下列四個介面讀寫 */
+    private _lordDeeds: LordDeedState = {};
+
+    public recordLordDeed(generalId: string, input: LordDeedInput): LordDeedRecordResult { return recordLordDeed(this._lordDeeds, generalId, input); }
+    public recentLordDeeds(generalId: string, n: number, filter?: string | ((r: LordDeedRecord) => boolean)): LordDeedRecord[] { return recentLordDeeds(this._lordDeeds, generalId, n, filter); }
+    public lordDeedSummary(generalId: string): LordDeedSummary { return lordDeedSummary(this._lordDeeds, generalId); }
+    public exportLordDeeds(generalIds?: readonly string[]): string { return exportLordDeeds(this._lordDeeds, generalIds); }
 
     public get lifeBonds(): LifeBond[] { return this._lifeBonds.map((b) => ({ ...b })); }
 
@@ -4552,6 +4561,7 @@ export class GameSession implements AcademyRecordPort {
         this._stable = EMPTY_STABLE;
         this._lifeWishClaimed = [];
         this._lifeBonds = [];
+        this._lordDeeds = {};
         this._lifeChildren = [];
         this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
@@ -10574,6 +10584,9 @@ export class GameSession implements AcademyRecordPort {
         if (this._lifeWishClaimed.length > 0) fields.lifeWishClaimed = [...this._lifeWishClaimed];
         if (this._lifeBonds.length > 0) fields.lifeBonds = this.lifeBonds;
         if (this._lifeChildren.length > 0) fields.lifeChildren = this.lifeChildren;
+        const lordSave = normalizeLordDeedState(this._lordDeeds);
+        if (lordSave.lordDeeds) fields.lordDeeds = lordSave.lordDeeds;
+        if (lordSave.lordSum) fields.lordSum = lordSave.lordSum;
         return fields;
     }
 
@@ -10628,6 +10641,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWishClaimed = normalizeLifeWishClaimed(snapshot.lifeWishClaimed);
         this._lifeBonds = normalizeLifeBonds(snapshot.lifeBonds);
         this._lifeChildren = normalizeLifeChildren(snapshot.lifeChildren);
+        this._lordDeeds = normalizeLordDeedState(snapshot);
     }
 
     /**
