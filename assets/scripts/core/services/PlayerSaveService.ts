@@ -68,6 +68,7 @@ import { GameClock, GameTimeState } from '../systems/GameClock';
 import type { NurtureState } from './NurtureService';
 import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
+import { normalizeRewardLedger, type RewardLedger } from '../../shared/reward/RewardLedger';
 import { normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
 import { normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
@@ -258,6 +259,8 @@ export interface PlayerSaveSnapshot {
     itemMeta?: ItemMeta;
     /** 獎勵 base 中繼資料（PROG-2-9205）：伺服器私有亂數會話、保底計數、發放紀錄（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     rewardMeta?: RewardMeta;
+    /** 兩層領取紀錄（離線防弊規格書第 6、18 章；PROG-2-12703）：使用者 12/22、12/23 同意新增；舊存檔沒有視為空，SAVE_VERSION 不變 */
+    rewardLedger?: RewardLedger;
     /** 任務 base 狀態（PROG-2-9209 QST-M）：實例、步驟、閘門、暫離、結算紀錄；空狀態不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     questState?: QuestStateV1;
     /** 收藏／圖鑑權威狀態（COL；童言圖鑑等）：空狀態不寫，舊檔缺值讀回為空，版號不升 */
@@ -989,6 +992,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.sortiePresets !== undefined ? { sortiePresets: normalizeSortiePresets(snapshot.sortiePresets) } : {}),
         ...(snapshot.itemMeta !== undefined ? { itemMeta: normalizeItemMeta(snapshot.itemMeta) } : {}),
         ...(snapshot.rewardMeta !== undefined ? { rewardMeta: normalizeRewardMeta(snapshot.rewardMeta) } : {}),
+        ...(snapshot.rewardLedger !== undefined ? { rewardLedger: normalizeRewardLedger(snapshot.rewardLedger) } : {}),
         ...(snapshot.questState !== undefined ? { questState: normalizeQuestState(snapshot.questState) } : {}),
         ...(snapshot.collectionState !== undefined ? { collectionState: normalizeCollectionState(snapshot.collectionState) } : {}),
         ...(snapshot.storyMeta !== undefined ? { storyMeta: normalizeStoryMeta(snapshot.storyMeta) } : {}),

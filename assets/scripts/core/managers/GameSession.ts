@@ -229,6 +229,7 @@ import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../s
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
 import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
+import { emptyRewardLedger, isEmptyRewardLedger, normalizeRewardLedger, recordLedgerClaim, withStartEntry, type RewardLedger } from '../../shared/reward/RewardLedger';
 import type { StoryAuthority } from '../api/localserver/StoryCommands';
 import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
 import type { IApiClient } from '../../shared/api/IApiClient';
@@ -1238,6 +1239,8 @@ export class GameSession implements AcademyRecordPort {
     private _itemApi: IApiClient | null = null;
     /** 獎勵 base 的持久化狀態（亂數會話、保底計數、發放紀錄，PROG-2-9205）；舊檔缺值為空 */
     private _rewardMeta: RewardMeta = emptyRewardMeta();
+    /** 兩層領取紀錄（PROG-2-12703）：只經 reward.claim（rewardAuthority.recordLedger）寫入 */
+    private _rewardLedger: RewardLedger = emptyRewardLedger();
     /** 歷年榮譽牆存檔切片（honorWallRecords／currentYearSnapshot）；舊檔缺值為空 */
     private _honorWall: HonorWallSaveSlice = migrateHonorWallSaveSlice(null);
     /** 任務 base 狀態（PROG-2-9209）：實例、步驟、閘門、暫離、結算紀錄隨存檔 questState 保存 */
@@ -4336,7 +4339,13 @@ export class GameSession implements AcademyRecordPort {
         return {
             meta: () => this._rewardMeta,
             setMeta: (meta) => { this._rewardMeta = meta; },
+            recordLedger: (claim, nowMs) => { this._rewardLedger = recordLedgerClaim(this._rewardLedger, claim, nowMs); },
         };
+    }
+
+    /** 兩層領取紀錄（唯讀副本；PROG-2-12703） */
+    public get rewardLedger(): RewardLedger {
+        return normalizeRewardLedger(this._rewardLedger);
     }
 
     /** 劇情 base 的權威狀態 port（PROG-2-9208）：旗標、已看紀錄、打斷佇列隨存檔 storyMeta 保存 */
@@ -4570,6 +4579,8 @@ export class GameSession implements AcademyRecordPort {
         this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
         this._rewardMeta = emptyRewardMeta();
+        // 開新檔的 10 張教官券記一筆「開局」來源（讀檔時由存檔內容覆蓋）；不帶時間，存檔內容才確定
+        this._rewardLedger = withStartEntry(emptyRewardLedger(), Number.NaN);
         this._questState = emptyQuestState();
         this._collectionState = EMPTY_COLLECTION_STATE;
         this._family.reset();
@@ -10397,6 +10408,7 @@ export class GameSession implements AcademyRecordPort {
                 ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
                 : {}),
             ...(isEmptyRewardMeta(this._rewardMeta) ? {} : { rewardMeta: normalizeRewardMeta(this._rewardMeta) }),
+            ...(isEmptyRewardLedger(this._rewardLedger) ? {} : { rewardLedger: normalizeRewardLedger(this._rewardLedger) }),
             ...(isEmptyQuestState(this._questState) ? {} : { questState: normalizeQuestState(this._questState) }),
             ...(isEmptyCollectionState(this._collectionState) ? {} : { collectionState: normalizeCollectionState(this._collectionState) }),
             ...(isEmptyFamilyState(this._family.snapshot()) ? {} : { familyState: this._family.snapshot() }),
@@ -10822,6 +10834,7 @@ export class GameSession implements AcademyRecordPort {
         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
         this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
+        this._rewardLedger = normalizeRewardLedger(snapshot.rewardLedger);
         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
         this._oracleCount = snapshot.oracleCount ?? 0;
         this._clearedStageIds = normalizeClearedStageIds(snapshot.clearedStageIds);

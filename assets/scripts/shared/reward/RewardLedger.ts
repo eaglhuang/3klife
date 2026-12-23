@@ -38,6 +38,12 @@ export interface RewardLedger {
     maxSeenAt?: number;
 }
 
+/**
+ * 系統類型建議清單（總PM 2026-12-23 12:06「照你的建議」）：各系統帶 ledger 時用其中之一；
+ * 來源ID 由各系統自己的來源表定（例如學員代號、任務ID、商品ID）。新系統要加類型，改這裡。
+ */
+export const REWARD_SYSTEM_TYPES = ['start', 'newbie', 'academy', 'battle', 'quest', 'shop', 'box', 'login', 'event', 'mail'] as const;
+
 export const TIER_A_PENDING_STOP_DAYS = 14;
 const DAY_MS = 86_400_000;
 

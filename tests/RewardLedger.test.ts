@@ -16,6 +16,7 @@ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLoc
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
 
 const DAY = 86_400_000;
 const TERM: RewardLedgerClaim = { systemType: 'academy', sourceId: 'term', rewardRef: 'R_TERM', kind: 'fixed', tableVer: 1 };
@@ -110,15 +111,29 @@ export function createRewardLedgerSuite(): TestSuite {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([]));
         session.setSaveService(new PlayerSaveService(adapter));
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        bundle.setRewardConfig(normalizeRewardConfig(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'reward-config.json'), 'utf8'))));
+        const bag: Record<string, number> = {};
+        bundle.setWallet({
+            balance: (c: string) => bag[c] ?? 0,
+            spend: (c: string, a: number) => { if ((bag[c] ?? 0) < a) return false; bag[c] = (bag[c] ?? 0) - a; return true; },
+            snapshot: () => ({ ...bag }),
+            credit: (c: string, a: number) => { bag[c] = (bag[c] ?? 0) + a; },
+        } as unknown as Parameters<typeof bundle.setWallet>[0]);
         bundle.setRewardAuthority(session.rewardAuthority());
-        const args = { bundleId: 'BUNDLE_SUPPORT_TICKET_TERM', grantKey: 'support-ticket:term:kid:18', source: 'academy',
+        const args = { bundleId: 'BUNDLE_SUPPORT_TICKET_TERM', grantKey: 'support-ticket:term:kid:18', source: { kind: 'academy', ref: 'kid:18' },
             ledger: { systemType: 'academy', sourceId: 'term:kid:18', tableVer: 1 } };
         const first = await bundle.api.cmd('reward.claim', args, { idemKey: 'c1' });
-        assert.isTrue(!('errorCode' in (first as object)) || (first as { ok?: boolean }).ok !== false, JSON.stringify(first).slice(0, 200));
+        assert.isTrue((first as { ok?: boolean }).ok !== false, JSON.stringify(first).slice(0, 200));
         await bundle.api.cmd('reward.claim', args, { idemKey: 'c2' });
         await bundle.api.cmd('reward.claim', { ...args, grantKey: 'support-ticket:term:kid:99', ledger: undefined }, { idemKey: 'c3' });
+        const bad = await bundle.api.cmd('reward.claim', { ...args, grantKey: 'x:1', ledger: { systemType: 'academy' } }, { idemKey: 'c4' });
+        assert.equals('E001', (bad as { errorCode?: string }).errorCode, 'ledger 格式不對要擋');
         const ledger = session.rewardLedger;
-        const keys = Object.keys(ledger.entries);
+        const keys = Object.keys(ledger.entries).filter((k) => !k.startsWith('start|'));
         assert.equals(1, keys.length, '沒帶 ledger 的不記');
         assert.equals(1, ledger.entries[keys[0]].count, '重送不重記');
         await session.save();

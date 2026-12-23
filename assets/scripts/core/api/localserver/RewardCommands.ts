@@ -14,6 +14,7 @@ import {
     WALLET_CURRENCIES, type RewardGrantResult, type RewardPityView, type RewardPlanLine,
 } from '../../../shared/api/ApiCommands';
 import { ApiError } from '../../../shared/api/ApiErrors';
+import type { RewardLedgerClaim } from '../../../shared/reward/RewardLedger';
 import type { ApiDeltaOp } from '../../../shared/api/ApiProtocol';
 import { type Condition } from '../../../shared/foundation/Condition';
 import { DeterministicRngSession, deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
@@ -33,6 +34,8 @@ import type { WalletAuthority } from './WalletCommands';
 export interface RewardAuthority {
     meta(): RewardMeta;
     setMeta(meta: RewardMeta): void;
+    /** 選填（PROG-2-12703）：reward.claim 帶 ledger 時記一筆兩層領取紀錄；沒有就不記 */
+    recordLedger?(claim: RewardLedgerClaim, nowMs: number): void;
 }
 
 /** 效果套用的結果：實際入帳量、溢出、增量與事件、撤銷函式 */
@@ -74,7 +77,19 @@ export interface RewardPorts {
 
 const ROLL_ARGS = ['poolId', 'count', 'grantKey', 'source'];
 const SERVER_ROLL_ARGS = ['grantKey', 'poolId', 'count', 'items', 'pities', 'serverBalance', 'source', 'counters'];
-const CLAIM_ARGS = ['bundleId', 'grantKey', 'source'];
+const CLAIM_ARGS = ['bundleId', 'grantKey', 'source', 'ledger'];
+
+/** reward.claim 的選填 ledger：系統類型、來源ID、表格版本（獎勵ID＝bundleId）；格式不對回 E001 */
+function ledgerArgOf(value: unknown, bundleId: string): RewardLedgerClaim | null {
+    if (value === undefined || value === null) return null;
+    const v = value as Record<string, unknown>;
+    const tableVer = v.tableVer === undefined ? 1 : v.tableVer;
+    if (typeof value !== 'object' || typeof v.systemType !== 'string' || !v.systemType || typeof v.sourceId !== 'string' || !v.sourceId
+        || typeof tableVer !== 'number' || !Number.isInteger(tableVer) || tableVer < 1) {
+        throw new ApiError('INVALID_SCHEMA', 'ledger 需要 systemType、sourceId（文字）與 tableVer（正整數）');
+    }
+    return { systemType: v.systemType, sourceId: v.sourceId, rewardRef: bundleId, kind: 'fixed', tableVer };
+}
 const REDEEM_ARGS = ['poolId', 'counterKey', 'grantKey'];
 
 function requireText(value: unknown, field: string): string {
@@ -389,11 +404,12 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         return { result, delta: settled.delta, events: [...settled.events, { evt: 'reward.granted', data: { grantId, kind: 'pool', refId: poolId, source, presentation: result.presentation } }] };
     });
 
-    adapter.register('reward.claim', async (args) => {
+    adapter.register('reward.claim', async (args, ctx) => {
         rejectExtra(args, CLAIM_ARGS);
         const bundleId = requireText(args.bundleId, 'bundleId');
         const grantKey = requireText(args.grantKey, 'grantKey');
         const source = requireSource(args.source);
+        const ledger = ledgerArgOf(args.ledger, bundleId);
         const bundle = findBundle(getPorts().config, bundleId);
         if (!bundle) throw new ApiError('REWARD_BUNDLE_NOT_FOUND', `找不到獎勵套件 ${bundleId}`);
         const meta = authorityOf().meta();
@@ -408,6 +424,8 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
             presentation: presentationOf(bundle.presentation), pity: null, replayed: false,
         };
         commit(meta, grantKey, 'bundle', bundleId, result, {});
+        // 兩層領取紀錄（單一入口）：只有新入帳才記，重送（replay）在上面已提早回傳，不會重記
+        if (ledger) authorityOf().recordLedger?.(ledger, ctx.nowMs);
         const events = [
             ...settled.events,
             { evt: 'reward.granted', data: { grantId, kind: 'bundle', refId: bundleId, source, presentation: result.presentation } },
