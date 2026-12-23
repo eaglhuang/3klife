@@ -2644,6 +2644,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 唯一寫入點（完成處才記；失敗、取消、錢不夠不記）。 */
     public lordBondRecord(generalId: string, input: LordDeedInput): LordDeedRecordResult { return lordBondRecordFn(this._lordDeeds, generalId, input); }
+    /** 停留計時（LordDwellTimer）結束時呼叫：只記 visit 與停留秒；內部出錯吞掉。 */
+    public lordBondVisit(generalId: string, staySec: number): void { this._noteLordBond(generalId, { kind: 'visit', staySec }); }
     /** 查詢介面：最近幾筆（只供讀取）。 */
     public lordBondRecent(generalId: string, n: number, filter?: string | ((r: LordDeedRecord) => boolean)): LordDeedRecord[] {
         const key = this._lordBondKey(generalId);
