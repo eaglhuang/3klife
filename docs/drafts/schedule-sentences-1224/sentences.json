@@ -1,0 +1,184 @@
+{
+  "activities": {
+    "archery_drill": {
+      "zh": "練箭（擬）",
+      "place": "mil_range",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.archery_drill.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "在校場拉開重弓，一箭接一箭往靶心送。" },
+        { "tone": "平淡", "reason": "act.archery_drill.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "站在風口調整呼吸，靜靜對準遠處的草靶。" },
+        { "tone": "平淡", "reason": "act.archery_drill.0", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "擦淨箭桿上的灰，逐支檢視箭羽是否齊整。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "換了較硬的弓弦，手臂繃得微紅才停手。" },
+        { "tone": "平淡", "reason": "fixed.work", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "照著早課順序，把靶架前前後後各試一輪。" },
+        { "tone": "平淡", "reason": "act.archery_drill.1", "personality": "P_WITTY", "companion": "zhao_yun", "mood": "平常", "text": "和{name}輪流站位試箭，互相幫對方收箭。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "等風聲歇下來才鬆指，箭尾輕輕顫了幾下。" },
+        { "tone": "淡淡有趣", "reason": "act.archery_drill.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "一箭偏到隔壁草靶，面不改色假裝沒看見。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "拉弓時{name}在旁喊加油，差點把靶架吼歪。" },
+        { "tone": "淡淡有趣", "reason": "act.archery_drill.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "收箭時發現箭頭擦到木樁，忙用袖子拍掉屑。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "射中紅心後點了點頭，回頭才發現沒人看見。" },
+        { "tone": "好笑", "reason": "friend.pull", "personality": "P_WITTY", "companion": "zhao_yun", "mood": "平常", "text": "{name}一箭穿過牆頭草叢，驚得幾隻公雞亂飛。" }
+      ]
+    },
+    "spar_practice": {
+      "zh": "切磋練手（擬）",
+      "place": "mil_arena",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.spar_practice.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "換上木兵在場中走步，把連招拆開慢慢練。" },
+        { "tone": "平淡", "reason": "act.spar_practice.1", "personality": "P_CALM", "companion": "zhao_yun", "mood": "平常", "text": "和{name}互報起手勢，點到即止地過了幾合。" },
+        { "tone": "平淡", "reason": "fixed.work", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "在演武場邊活動手腕，等對手繫好護臂。" },
+        { "tone": "平淡", "reason": "act.spar_practice.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "盯著腳下白線移動，留心轉身時的重心。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "與{name}硬碰一記木棍，各自退開半步歇氣。" },
+        { "tone": "平淡", "reason": "act.spar_practice.1", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "練完後把木刀放回兵器架，順手拍淨衣襟。" },
+        { "tone": "平淡", "reason": "player.away", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "自己對著空氣比劃步法，走完一圈才抹汗。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_WITTY", "companion": "lu_bu", "mood": "平常", "text": "想試新學的側身步，卻被{name}一晃就看穿。" },
+        { "tone": "淡淡有趣", "reason": "act.spar_practice.0", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "收招時腳底一滑，硬是原地轉半圈當作收勢。" },
+        { "tone": "淡淡有趣", "reason": "trait.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "打到興頭上忘了擦汗，額前碎髮全黏成一綹。" },
+        { "tone": "淡淡有趣", "reason": "act.spar_practice.1", "personality": "P_CALM", "companion": "zhao_yun", "mood": "平常", "text": "與{name}同時抬手擋格，木柄敲出響亮一聲。" },
+        { "tone": "好笑", "reason": "friend.pull", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "{name}喊著手下留情，一掃腿把沙土掀成小山。" }
+      ]
+    },
+    "polish_weapon": {
+      "zh": "磨兵器（擬）",
+      "place": "mkt_smithy",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.polish_weapon.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "坐在鐵匠鋪檐下蘸水磨刃，細細推掉鏽斑。" },
+        { "tone": "平淡", "reason": "act.polish_weapon.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "拿乾布拭去刀面油漬，迎著日光端詳刃口。" },
+        { "tone": "平淡", "reason": "fixed.work", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "請鐵匠補緊鬆動的槍頭，順便換上新纏繩。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "沿著護手紋路逐寸刷淨，動作不急不躁。" },
+        { "tone": "平淡", "reason": "act.polish_weapon.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "在爐火旁烤暖雙手，等磨刀石慢慢吃水。" },
+        { "tone": "平淡", "reason": "act.polish_weapon.1", "personality": "P_PROUD", "companion": "zhao_yun", "mood": "平常", "text": "與{name}並肩擦拭兵刃，兩人各自埋頭不說話。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "試了試盾牌背面的皮帶，扯緊後才覺得順手。" },
+        { "tone": "淡淡有趣", "reason": "act.polish_weapon.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "把刀背磨得太亮，結果拿來照了一回自己的臉。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_CALM", "companion": "zhang_fei", "mood": "平常", "text": "剛鋪好擦刀布，{name}扛著長矛就把桌角擠晃。" },
+        { "tone": "淡淡有趣", "reason": "act.polish_weapon.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "聽見鐵錘節奏太順耳，手裡的布也跟著晃起來。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "擦完刃口才發現沾了黑灰，只好整把重抹一遍。" },
+        { "tone": "好笑", "reason": "act.polish_weapon.0", "personality": "P_WITTY", "companion": "zhang_fei", "mood": "平常", "text": "{name}吹口氣吹掉鐵屑，順帶吹熄了鐵匠的燈。" }
+      ]
+    },
+    "calm_tea": {
+      "zh": "靜坐品茶（擬）",
+      "place": "mkt_teahouse",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.calm_tea.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "挑了靠窗的木桌坐下，端起茶碗慢慢吹熱氣。" },
+        { "tone": "平淡", "reason": "act.calm_tea.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "看茶葉在碗底緩緩沉下，聽著樓外淡淡人聲。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "續了一回熱水，雙手捧著粗陶碗靜靜發呆。" },
+        { "tone": "平淡", "reason": "act.calm_tea.0", "personality": "P_WITTY", "companion": "da_qiao", "mood": "平常", "text": "與{name}對坐窗邊，一人一盞清茶慢慢抿著。" },
+        { "tone": "平淡", "reason": "act.calm_tea.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "難得安靜坐在矮凳上，把背挺直歇了會兒。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "等茶湯放到溫涼才喝，順便望著街上樹影。" },
+        { "tone": "平淡", "reason": "player.0", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "放下佩劍倚著椅背，讓肩頭徹底鬆下來。" },
+        { "tone": "淡淡有趣", "reason": "act.calm_tea.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "原本想靜心品茗，目光卻一直跟著鄰桌點心走。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_CALM", "companion": "xiao_qiao", "mood": "平常", "text": "{name}把茶壺擺得整整齊齊，連杯柄都朝同一邊。" },
+        { "tone": "淡淡有趣", "reason": "act.calm_tea.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "學別人小口抿茶，卻還是忍不住一口喝了大半。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "吹茶時不小心吹起一片葉子，黏在碗沿晃了晃。" },
+        { "tone": "好笑", "reason": "friend.pull", "personality": "P_WITTY", "companion": "zhang_fei", "mood": "平常", "text": "{name}端起小茶碗試喝，一口下去連茶葉也吞了。" }
+      ]
+    },
+    "eat_meat_drink": {
+      "zh": "飲酒吃肉（擬）",
+      "place": "mkt_tavern",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.eat_meat_drink.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "在酒館靠柱的位置坐定，切開熱騰騰的醬肉。" },
+        { "tone": "平淡", "reason": "act.eat_meat_drink.1", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "與{name}各抱一隻酒碗，邊夾菜邊聽鄰桌鬧。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "剝了幾顆鹽水豆配酒，靠著木牆慢慢吃晚飯。" },
+        { "tone": "平淡", "reason": "act.eat_meat_drink.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "斟滿半碗溫酒放在手邊，夾起肉片細嚼慢嚥。" },
+        { "tone": "平淡", "reason": "act.eat_meat_drink.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "拂平長袖才動筷，吃相端正得像在宴席上。" },
+        { "tone": "平淡", "reason": "friend.pull", "personality": "P_BOLD", "companion": "zhao_yun", "mood": "平常", "text": "拉著{name}進店避風，每人點了一碗湯麵配肉。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "趁著肉湯還冒白氣，把乾餅掰碎浸進碗裡。" },
+        { "tone": "淡淡有趣", "reason": "act.eat_meat_drink.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "本來只打算吃兩口，結果連盤底蒜末都掃光。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_BOLD", "companion": "lu_bu", "mood": "平常", "text": "與{name}比誰先夾起滑溜肉丸，雙雙戳了空。" },
+        { "tone": "淡淡有趣", "reason": "act.eat_meat_drink.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "倒酒時滿到碗口，只好俯下身先抿平這一層。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "酒館油燈噼啪響了一聲，嚇得筷子停在半空。" },
+        { "tone": "好笑", "reason": "friend.pull", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "{name}一口乾完辣酒，打了個響嗝震晃桌上碗筷。" }
+      ]
+    },
+    "read_military": {
+      "zh": "讀兵書（擬）",
+      "place": "mkt_bookshop",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.read_military.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "在書肆角落展開竹簡，用鎮紙壓平翹起的邊。" },
+        { "tone": "平淡", "reason": "act.read_military.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "捧著兵略舊卷站著翻看，眉頭微蹙若有所思。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "沿著地形圖上的折痕，用指尖慢慢畫過河道。" },
+        { "tone": "平淡", "reason": "act.read_military.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "借著窗縫透進的日光，把難字一行行抄下來。" },
+        { "tone": "平淡", "reason": "act.read_military.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "坐在矮凳上看守城篇，翻頁的力道稍微重了些。" },
+        { "tone": "平淡", "reason": "friend.pull", "personality": "P_CALM", "companion": "zhao_yun", "mood": "平常", "text": "和{name}湊在一張矮案旁，輪流指著行軍路線看。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "看完整段後合上書簡，閉眼把章法默順一遍。" },
+        { "tone": "淡淡有趣", "reason": "act.read_military.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "拿茶杯壓住捲起的竹簡，結果忘了杯底有水漬。" },
+        { "tone": "淡淡有趣", "reason": "act.read_military.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "讀到伏兵段落太入神，手指跟著敲出急促節拍。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_CALM", "companion": "da_qiao", "mood": "平常", "text": "在書架前找了半天，結果{name}輕輕遞到眼前。" },
+        { "tone": "淡淡有趣", "reason": "trait.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "才看兩行就差點打盹，忙坐直身子咳了一聲。" },
+        { "tone": "好笑", "reason": "act.read_military.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "認真看了半盞茶工夫，才發現整卷竹簡拿反了。" }
+      ]
+    },
+    "handle_affairs": {
+      "zh": "處理公務（擬）",
+      "place": "gov_office",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.handle_affairs.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "在太守府案前攤開文書，依緩急分疊放整齊。" },
+        { "tone": "平淡", "reason": "act.handle_affairs.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "蘸飽墨汁落筆批註，寫完便吹乾紙上墨跡。" },
+        { "tone": "平淡", "reason": "fixed.work", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "把各地呈報的簡牘捆好，貼上紅籤歸進櫃裡。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "核對完倉儲冊子後，順手整理桌邊散落的印泥。" },
+        { "tone": "平淡", "reason": "act.handle_affairs.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "伏案一口氣看完半疊公文，伸直手臂揉揉肩。" },
+        { "tone": "平淡", "reason": "act.handle_affairs.1", "personality": "P_CALM", "companion": "zhao_yun", "mood": "平常", "text": "與{name}對照冊上的名字，逐條劃去已辦的事項。" },
+        { "tone": "平淡", "reason": "player.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "把要緊的信件移到案角，留待空檔時再細看。" },
+        { "tone": "淡淡有趣", "reason": "act.handle_affairs.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "蓋完大印覺得有點歪，端詳半天決定算作風格。" },
+        { "tone": "淡淡有趣", "reason": "act.handle_affairs.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "批完最後一份竹簡，長長舒氣吹飛了桌角草紙。" },
+        { "tone": "淡淡有趣", "reason": "trait.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "埋頭算帳太專心，手肘差點掃翻旁邊的筆架。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_PROUD", "companion": "xiao_qiao", "mood": "平常", "text": "{name}把亂堆的竹簡排成一排，桌面立刻順眼許多。" },
+        { "tone": "好笑", "reason": "act.handle_affairs.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "拿茶蓋當鎮紙壓了一下午，收桌時才發現印了圈。" }
+      ]
+    },
+    "patrol_wall": {
+      "zh": "巡城牆（擬）",
+      "place": "mil_city",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.patrol_wall.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "沿著城堞慢慢走過一段，留心城門外的車馬。" },
+        { "tone": "平淡", "reason": "act.patrol_wall.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "扶著垛口俯看護城河，把四周動靜記在心底。" },
+        { "tone": "平淡", "reason": "fixed.work", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "停在角樓前驗看旗繩，確認綁結沒有鬆脫。" },
+        { "tone": "平淡", "reason": "act.patrol_wall.0", "personality": "P_CALM", "companion": "zhao_yun", "mood": "平常", "text": "與{name}並肩繞城牆巡走，逐處點檢燈籠油量。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "在階梯口站了片刻，目送換班的兵士整隊走過。" },
+        { "tone": "平淡", "reason": "act.patrol_wall.1", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "迎著城頭涼風扶住帽檐，慢步走到另一側望樓。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "蹲下摸了摸鬆動的青磚，記下位置打算報修。" },
+        { "tone": "淡淡有趣", "reason": "act.patrol_wall.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "城風把披風吹得翻上肩頭，只好一路扯著走完。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "{name}踩著城磚大步流星，背後跟著一片灰塵。" },
+        { "tone": "淡淡有趣", "reason": "act.patrol_wall.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "原本要擺出威嚴架勢，結果一陣風吹眯了雙眼。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "聽見垛口傳來細碎聲響，低頭卻是隻麻雀在啄米。" },
+        { "tone": "好笑", "reason": "act.patrol_wall.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "巡完一整圈回頭望，才發現自己的披風勾在旗竿上。" }
+      ]
+    },
+    "eat_browse": {
+      "zh": "邊吃邊逛（擬）",
+      "place": "mkt_street",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.eat_browse.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "買了包熱炒栗子捧在手裡，沿著街邊攤位慢逛。" },
+        { "tone": "平淡", "reason": "act.eat_browse.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "咬著剛出爐的燒餅走過長街，順眼看看木器攤。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "停在糖人攤前看師傅拉絲，手裡提著油紙包。" },
+        { "tone": "平淡", "reason": "act.eat_browse.0", "personality": "P_PROUD", "companion": "da_qiao", "mood": "平常", "text": "與{name}順著石板街緩步，兩人各自端詳首飾攤。" },
+        { "tone": "平淡", "reason": "act.eat_browse.1", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "邊剝橘子皮邊繞過人群，在布幌子底下停了腳。" },
+        { "tone": "平淡", "reason": "friend.pull", "personality": "P_BOLD", "companion": "xiao_qiao", "mood": "平常", "text": "陪{name}停在糕餅攤邊，挑了幾塊桂花軟糕。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "把吃剩的果核包好，一路找到角落的竹簍才丟。" },
+        { "tone": "淡淡有趣", "reason": "act.eat_browse.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "說好只是出來散步，雙手不知不覺提滿紙包。" },
+        { "tone": "淡淡有趣", "reason": "act.eat_browse.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "邊走邊咬熱酥餅，碎屑一路掉在自己的鞋尖上。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_PROUD", "companion": "xiao_qiao", "mood": "平常", "text": "{name}聞著蒸餃香氣轉頭，差點錯過旁邊的燈籠攤。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "盯著轉動的風車走了幾步，差點撞上路邊竹竿。" },
+        { "tone": "好笑", "reason": "act.eat_browse.0", "personality": "P_WITTY", "companion": "zhang_fei", "mood": "平常", "text": "{name}想一邊咬餅一邊招手，結果把芝麻甩了一身。" }
+      ]
+    },
+    "watch_story": {
+      "zh": "聽說書（擬）",
+      "place": "mkt_theater",
+      "sentences": [
+        { "tone": "平淡", "reason": "act.watch_story.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "坐在戲館後排的長凳上，靜靜聽台上的醒木聲。" },
+        { "tone": "平淡", "reason": "act.watch_story.1", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "端著一碟炒瓜子靠牆聽段，跟著人群偶爾點頭。" },
+        { "tone": "平淡", "reason": "trait.0", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "雙手抱胸聽著古戰場橋段，目光一直留在說書人。" },
+        { "tone": "平淡", "reason": "act.watch_story.0", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "端坐木椅不聲不響，直到段落收尾才輕輕拍手。" },
+        { "tone": "平淡", "reason": "friend.pull", "personality": "P_WITTY", "companion": "xiao_qiao", "mood": "平常", "text": "和{name}挑了視線清楚的側席，邊聽邊剝花生。" },
+        { "tone": "平淡", "reason": "act.watch_story.1", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "聽完一折後喝口茶潤喉，順便活動發麻的雙腿。" },
+        { "tone": "平淡", "reason": "trait.1", "personality": "P_BOLD", "companion": "", "mood": "平常", "text": "把折扇合起來放在膝頭，安靜等著下一段開講。" },
+        { "tone": "淡淡有趣", "reason": "act.watch_story.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "台上剛要揭曉結果就喊歇息，急得坐直了身子。" },
+        { "tone": "淡淡有趣", "reason": "friend.pull", "personality": "P_BOLD", "companion": "zhang_fei", "mood": "平常", "text": "{name}聽得比誰都入神，拍掌聲蓋過了半間戲館。" },
+        { "tone": "淡淡有趣", "reason": "act.watch_story.1", "personality": "P_PROUD", "companion": "", "mood": "平常", "text": "本來想裝作隨便聽聽，結果一坐下來就沒走開。" },
+        { "tone": "淡淡有趣", "reason": "trait.0", "personality": "P_CALM", "companion": "", "mood": "平常", "text": "瓜子磕到最後一顆，才發現旁邊木凳早坐滿人。" },
+        { "tone": "好笑", "reason": "act.watch_story.0", "personality": "P_WITTY", "companion": "", "mood": "平常", "text": "說書人剛講完猛將闖營，他差點站起來搶著補充。" }
+      ]
+    }
+  }
+}
