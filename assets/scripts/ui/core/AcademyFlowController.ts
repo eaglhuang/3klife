@@ -152,6 +152,7 @@ import {
     type AcademySupportOwnCandidate,
     type AcademySupportFormationState,
 } from './AcademySupportFormationView';
+import type { FormationMentorInfo, FormationPageData } from '../coreux/AcademyFormationMobileLayout';
 import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
 import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
 import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -303,6 +304,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 直式手機版支援編組畫面：每次編組畫面更新時帶資料與按鈕分派（action＝按鈕 id） */
+    supportFormationPage?(host: H, data: FormationPageData, press: (buttonId: string) => void): void;
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
@@ -469,6 +472,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _formationNotice: string | null = null;
     /** 編組已確定，enroll 不再攔截（只在確定鈕觸發的那一次入學有效） */
     private _formationConfirmed = false;
+    private _formationBindings: readonly AcademyButtonBinding[] = [];
     /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
     private _replaceHost: H | null = null;
     private _summerEventHost: H | null = null;
@@ -551,6 +555,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...Array.from({ length: ACADEMY_SUPPORT_BORROW_ROWS }, (_, i) => ({ buttonId: `supportPickBorrow${i}`, handler: () => this.pickSupportBorrow(i) })),
             ...Array.from({ length: ACADEMY_SUPPORT_OWN_SLOTS }, (_, i) => ({ buttonId: `supportSlot${i}`, handler: () => this._editFormation((state) => applyAcademySupportSlotClear(state, i)) })),
         ];
+        this._formationBindings = formationBindings;
         const replaceBindings: AcademyButtonBinding[] = [
             { buttonId: 'tacticReplaceGiveUp', handler: () => this.giveUpTacticReplace() },
             ...Array.from({ length: ACADEMY_TACTIC_REPLACE_MAX_ROWS }, (_, i) => ({ buttonId: `tacticReplaceItem${i}`, handler: () => this.pickTacticReplace(i) })),
@@ -1948,7 +1953,33 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _refreshFormation(): void {
         const model = this._formationModel();
-        if (this._formationHost && model) this._deps.apply(this._formationHost, academySupportFormationView(model, this._lookup, this._formationNotice));
+        if (!this._formationHost || !model || !this._formation) return;
+        const view = academySupportFormationView(model, this._lookup, this._formationNotice);
+        this._deps.apply(this._formationHost, view);
+        this._deps.supportFormationPage?.(this._formationHost, this._formationPageData(view, model, this._formation.state), (buttonId) => {
+            this._formationBindings.find((b) => b.buttonId === buttonId)?.handler();
+        });
+    }
+
+    /** 直式畫面的圖像資料：只取現有的教官卡與借用候選欄位 */
+    private _formationPageData(view: FormationPageData['view'], model: ReturnType<typeof buildAcademySupportFormationModel>, state: AcademySupportFormationState): FormationPageData {
+        const ancestors = this._ancestors as Set<string>;
+        const own = (generalId: string): FormationMentorInfo => {
+            const card = this._candidates.find((c) => c.sourceGeneralId === generalId);
+            if (!card) return { generalId };
+            const def = this._mentorDef(card, 0, ancestors);
+            const snapshot = card.generalSnapshot as { rarityTier?: string; gender?: string } | undefined;
+            return { generalId, rarityTier: snapshot?.rarityTier, gender: snapshot?.gender, stars: card.stars, statKey: def.specialty, bond: def.initialBond };
+        };
+        // 借來的羈絆上限只有個位數，與自有的 100 分制不同尺，不畫羈絆條
+        const borrowed = (row: (typeof model.borrowRows)[number]['candidate']): FormationMentorInfo => ({ generalId: row.generalId });
+        const borrowedSlot = model.borrowCandidates.find((c) => c.cardKey === state.borrowedCardKey);
+        return {
+            view,
+            slots: [...state.ownSlots.map((gid) => (gid === null ? null : own(gid))), borrowedSlot ? borrowed(borrowedSlot) : null],
+            own: model.ownRows.map((r) => own(r.generalId)),
+            borrow: model.borrowRows.map((r) => borrowed(r.candidate)),
+        };
     }
 
     private _editFormation(edit: (state: Readonly<AcademySupportFormationState>) => AcademySupportFormationState): void {
