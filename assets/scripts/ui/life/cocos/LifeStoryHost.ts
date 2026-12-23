@@ -7,6 +7,7 @@
  * 純邏輯在 ../LifeStoryFlow.ts；中文後備在 LifeStoryLinesZh.ts、LifeWhyFallbackZh.ts。
  */
 import { EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { SPOT_DIM_ALPHA, SPOT_TEX_SIZE, spotlightPixels, spotlightSquare, spotlightSurround } from '../LifeSpotlight';
 import { LifeHappeningLog } from '../../../core/life/LifeHappening';
 import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
@@ -524,26 +525,23 @@ export class LifeStoryHost {
         this.stageNodes = [dim, skip];
     }
 
-    /** 兩人以外的畫面壓暗（不吃觸控）：柔邊圓形聚光。一個節點畫幾圈粗線，開演時畫一次 */
+    /** 兩人以外的畫面壓暗（不吃觸控）：一張放射漸層貼圖＋外圍四塊同 alpha 矩形；貼圖做不出來就整片淡暗幕 */
     private buildDim(parent: Node, w: number, h: number, spot: Rect): Node {
         const root = newUiNode('LifeStoryDim', parent);
         const g = root.addComponent(Graphics);
-        const cx = spot.x + spot.w / 2;
-        const cy = spot.y + spot.h / 2;
-        const r = Math.max(spot.w, spot.h) * 0.55;
-        const steps = 10;
-        const band = r * 0.5 / steps;
-        const ring = (radius: number, width: number, alpha: number): void => {
-            g.strokeColor = hexToColor('000000', alpha);
-            g.lineWidth = width;
-            g.circle(cx, cy, radius);
-            g.stroke();
-        };
-        for (let i = 0; i < steps; i++) ring(r + band * (i + 0.5), band * 1.6, Math.round(100 * (i + 1) / (steps + 1)));
-        // 最外圈一筆蓋到畫面四角
-        const inner = r + band * steps;
-        const far = Math.hypot(w, h) + Math.hypot(cx, cy);
-        ring((inner - band * 0.4 + far) / 2, far - inner + band * 0.8, 100);
+        const frame = spotFrame();
+        const sq = spotlightSquare(spot);
+        g.fillColor = hexToColor('000000', SPOT_DIM_ALPHA);
+        const boxes = frame ? spotlightSurround(sq, w, h) : [{ x: -w, y: -h, w: w * 2, h: h * 2 }];
+        boxes.forEach((q) => g.rect(q.x, q.y, q.w, q.h));
+        g.fill();
+        if (frame) {
+            const light = newUiNode('Light', root);
+            const sprite = light.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            placeBox(light, sq.x, sq.y, sq.w, sq.h);
+        }
         return root;
     }
 
@@ -1004,6 +1002,24 @@ export class LifeStoryHost {
 }
 
 /** 主公三選一的暫代圖示（程式畫）：勸架＝停止牌、看戲＝眼睛、搧風點火＝火苗 */
+/** 聚光圈貼圖只產生一次 */
+let spotCache: SpriteFrame | null = null;
+function spotFrame(): SpriteFrame | null {
+    if (spotCache) return spotCache;
+    try {
+        const texture = new Texture2D();
+        texture.reset({ width: SPOT_TEX_SIZE, height: SPOT_TEX_SIZE, format: Texture2D.PixelFormat.RGBA8888 });
+        texture.uploadData(spotlightPixels(SPOT_TEX_SIZE, SPOT_DIM_ALPHA));
+        const frame = new SpriteFrame();
+        frame.texture = texture;
+        frame.packable = false;
+        spotCache = frame;
+    } catch {
+        return null;
+    }
+    return spotCache;
+}
+
 function paintLordIcon(g: Graphics, choice: LordChoice, cx: number, cy: number, r: number): void {
     g.lineWidth = 2;
     if (choice === 'stop') {
