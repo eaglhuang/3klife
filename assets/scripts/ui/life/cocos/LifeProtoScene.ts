@@ -266,7 +266,7 @@ function consumeRuleOf(venueId: string): ConsumeShopRule | null {
 import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
 import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
-import { LifeCookingShopPanel } from './LifeCookingShopPanel';
+import { LifeCookingShopPanel, type LifeCookingShopHandle } from './LifeCookingShopPanel';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
@@ -679,6 +679,8 @@ export class LifeProtoScene extends Component {
     private findShown = false;
     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
     private pageClosers: Record<string, () => void> = {};
+    /** 開著的做菜面板（找人頁蓋上來時暫停；找人「帶我去」時收工） */
+    private cookingPanel: LifeCookingShopHandle | null = null;
     /** 目前找人鈕避讓的矩形（疊著要放的頁面時，頁面按鈕的位置） */
     private findAvoid: FindRect[] = [];
     private findAvoidKey = '';
@@ -1673,10 +1675,17 @@ export class LifeProtoScene extends Component {
             generalOf: (realId) => (generalsJson as unknown as GeneralConfig[]).find((g) => g.id === realId),
             levelOf: (realId) => rosterLevelOf(services().session.roster.find((g) => g.id === realId)),
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
-            go: (_sceneId, lifeId) => { this.visitLife(lifeId); },
-            onClose: () => undefined,
+            go: (_sceneId, lifeId) => { this.cookingPanel?.close(); this.visitLife(lifeId); },
+            onClose: () => this.cookingPanel?.resumeAfterFind(),
         });
         this.refreshFindButton();
+    }
+
+    /** 做菜面板上的找人鈕：暫停計時，開找人頁（關掉後接著做） */
+    private openFindFromCooking(): void {
+        if (!this.cookingPanel || this.node.getChildByName('LifeFindPage')) return;
+        this.cookingPanel.pauseForFind();
+        this.openFind();
     }
 
     /** 武將信箱（大街）：面板由本場景建、入口自己的面板入口隱藏；回應走 session，來信先不接（武將來信本版不上） */
@@ -4111,10 +4120,12 @@ export class LifeProtoScene extends Component {
         if (this.node.getChildByName('CookingShopPanel')) return;
         const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
         const generalId = present ? this.realIdOfActor(present.id) : (this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID);
-        LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
+        const find = this.opts.visit ? { t: this.t, onTap: () => this.openFindFromCooking() } : undefined;
+        this.cookingPanel = LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
+            this.cookingPanel = null;
             if (!result) return;
             this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
-        }, () => this.groceryWalletPort().balance('gold'), lifeHintStorage());
+        }, () => this.groceryWalletPort().balance('gold'), lifeHintStorage(), find);
     }
 
     /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */

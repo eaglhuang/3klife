@@ -21,6 +21,7 @@ import type { CityRoads } from '../LifeCityQHeadModel';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { findButtonSize } from '../LifeFindButtonLayout';
+import { portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
 
 const C_SCRIM = new Color(0, 0, 0, 170);
@@ -141,11 +142,13 @@ export class LifeCityMapPanel extends Component {
         lb.string = text;
     }
 
-    private button(name: string, color: Color, text: string, x: number, y: number, w: number, h: number, onTap: () => void): Node {
+    private button(name: string, color: Color, text: string, x: number, y: number, w: number, h: number, onTap: () => void, fontPx = 0): Node {
         const btn = makeBox(this.content, name, color);
         this.put(btn, x, y, w, h);
-        const lb = makeLabel(btn, 'Text', 24, C_TEXT);
-        fitButtonLabel(lb, w, h, 24, 6);
+        const lb = makeLabel(btn, 'Text', fontPx || 24, C_TEXT);
+        // fontPx 有給就用固定字級（直式名牌），否則依按鈕高自動定字級
+        if (fontPx) fitLabel(lb, w, h, 0);
+        else fitButtonLabel(lb, w, h, 24, 6);
         lb.string = text;
         btn.on(Node.EventType.TOUCH_END, onTap);
         return btn;
@@ -214,8 +217,12 @@ export class LifeCityMapPanel extends Component {
 
         const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
         const plates: Node[] = [];
+        // 直式：名牌字固定級數、寬度依字寬（LifeCityMapPlates），不再靠縮字
+        const fontPx = portrait ? portraitPlateFontPx(w, h) : 0;
+        const specs = portrait ? portraitZonePlates(cfg.areas, { x0, y0, w: size.w, h: size.h },
+            (id) => `${this.zoneName(id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(spotsInZone(this.city, id).length))}`,
+            this.tr('life.citymap.here', '你在這裡'), fontPx) : [];
         for (const z of cfg.areas) {
-            const count = spotsInZone(this.city, z.id).length;
             const cx = x0 + (z.x + z.w / 2) * size.w;
             const zy = y0 + z.y * size.h;
             // 靠邊的區，名牌往內收，不超出地圖
@@ -227,6 +234,14 @@ export class LifeCityMapPanel extends Component {
                 this.render();
             };
             this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
+            if (portrait) {
+                for (const p of specs) {
+                    if (p.key !== `Plate_${z.id}` && !(p.key === 'Here' && z.id === 'mkt')) continue;
+                    plates.push(this.button(p.key, p.key === 'Here' ? C_HERE : C_PLATE, p.text, p.cx, p.cy, p.w, p.h, open, fontPx));
+                }
+                continue;
+            }
+            const count = spotsInZone(this.city, z.id).length;
             const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
             plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open));
             if (z.id === 'mkt') {
@@ -334,7 +349,8 @@ export class LifeCityMapPanel extends Component {
                     this.tipLabel = makeLabel(box, 'Text', 22, C_GOLD);
                     fitLabel(this.tipLabel, a.r - a.l, 36, 8);
                 }
-                this.tipLabel.string = this.tr('life.citymap.preparing', '籌備中');
+                // 一句話說原因：還在整修（沿用既有鍵 preparingHint）
+                this.tipLabel.string = this.tr('life.citymap.preparingHint', '這裡還在整修，之後再來看看。');
                 return;
             }
             this.onClose();
