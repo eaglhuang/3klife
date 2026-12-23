@@ -94,8 +94,8 @@
     "auto.battle-hud-screen.battlehudscreen_div_5": {
       "kind": "label-style",
       "font": "fonts/manrope/manrope",
-      "fontSize": 11,
-      "lineHeight": 15,
+      "fontSize": 13,
+      "lineHeight": 17,
       "letterSpacing": 3.3,
       "color": "textKhaki",
       "outlineColor": "colorOutlineDark",
@@ -123,8 +123,8 @@
     "auto.battle-hud-screen.battlehudscreen_div_8": {
       "kind": "label-style",
       "font": "fonts/manrope/manrope",
-      "fontSize": 10,
-      "lineHeight": 14,
+      "fontSize": 12,
+      "lineHeight": 16,
       "letterSpacing": 4.5,
       "color": "textKhaki",
       "outlineColor": "colorOutlineDark",
