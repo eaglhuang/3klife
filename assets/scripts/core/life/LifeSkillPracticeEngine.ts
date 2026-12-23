@@ -104,8 +104,11 @@ export type PracticePerformance =
     | { game: 'pack'; tier: TeaTier; overweight: boolean; bonusRatio?: number }
     | { game: 'timing'; hits: number; bonusRatio?: number };
 
+/** 技能經驗的來源：練習小遊戲，或大街上的打工、聽書 */
+export type PracticeExpSource = PracticeGameId | 'workshop' | 'storytelling';
+
 export interface PracticeResult {
-    game: PracticeGameId;
+    game: PracticeExpSource;
     outcome: PracticeOutcome;
     bonusRatio: number;
     exp: number;

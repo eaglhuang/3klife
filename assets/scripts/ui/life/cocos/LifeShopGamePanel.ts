@@ -16,6 +16,8 @@ import {
 } from '../LifeShopGameLogic';
 import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centeredPanel } from '../LifePortraitLayout';
+import { ShopGameExit } from '../LifeShopGameExit';
 import type { Translate } from './LifePanelView';
 import type { ShopGainDef, ShopSettleResult } from '../LifeShopGameSettle';
 
@@ -63,6 +65,8 @@ const C_TILE_BAD = new Color(150, 60, 50, 255);
 const C_TRACK = new Color(24, 28, 40, 255);
 const C_ZONE_OK = new Color(200, 170, 80, 255);
 const C_ZONE_GOOD = new Color(230, 80, 50, 255);
+/** 茶館加水：四語說明都寫「綠色區間」，好區間用綠色（鐵匠鋪說明寫紅線，維持紅色） */
+const C_ZONE_POUR = new Color(86, 190, 104, 255);
 const C_MARK = new Color(255, 240, 190, 255);
 const C_TEXT = new Color(255, 255, 255, 255);
 const C_BODY = new Color(240, 236, 228, 255);
@@ -83,7 +87,9 @@ export class LifeShopGamePanel extends Component {
     private playId = '';
     private def!: ShopGameDef;
     private shopId = '';
-    private finished = false;
+    /** 離開／結算狀態（純邏輯）：離開只生效一次，結算只送一次 */
+    private readonly exit = new ShopGameExit();
+    private get finished(): boolean { return this.exit.isFinished || this.exit.isClosed; }
 
     private titleLb!: Label;
     private lineLb!: Label;
@@ -162,7 +168,7 @@ export class LifeShopGamePanel extends Component {
         this.shopId = sceneId;
         this.def = def;
         this.build();
-        this.start();
+        this.startGame();
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -200,12 +206,24 @@ export class LifeShopGamePanel extends Component {
         scrim.on(Node.EventType.TOUCH_START, () => undefined);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
         const card = makeBox(root, 'Card', C_CARD);
-        this.place(card, 0.2, 0.1, 0.6, 0.8);
+        const rootUi = root.getComponent(UITransform)!;
+        const cr = centeredPanel(rootUi.width, rootUi.height, 0.6, 0.8, 1.1);
+        placeBox(card, cr.x, cr.y, cr.w, cr.h);
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
-        this.titleLb = this.label(card, 'Title', 0.06, 0.88, 0.88, 0.09, 40, C_GOLD);
+        // 右上角離開鈕：至少 44 CSS px（CSS px＝短邊÷390），標題列讓出它的位置
+        const cardW = cr.w;
+        const cardH = cr.h;
+        const css = Math.min(rootUi.width, rootUi.height) / 390;
+        const tapW = Math.min(cardW * 0.4, 44 * css);
+        const tapH = Math.min(cardH * 0.2, 44 * css);
+        const margin = Math.min(cardW, cardH) * 0.02;
+        this.titleLb = this.label(card, 'Title', 0.06, 0.88, Math.max(0.3, 0.88 - (tapW + margin * 2) / cardW), 0.09, 40, C_GOLD);
+        const close = this.button(card, 'Close', 1 - (tapW + margin) / cardW, 1 - (tapH + margin) / cardH, tapW / cardW, tapH / cardH, C_BTN, () => this.leave());
+        close.lb.string = this.t('life.street_shop.close');
         this.lineLb = this.label(card, 'Line', 0.06, 0.78, 0.88, 0.08, 28, C_BODY);
         this.helpLb = this.label(card, 'Help', 0.06, 0.68, 0.88, 0.09, 24, C_SUB);
+        this.helpLb.enableWrapText = true;
 
         // 玩法區（頁一）
         this.area = newUiNode('Area', card);
@@ -234,7 +252,7 @@ export class LifeShopGamePanel extends Component {
         this.resultItemLb = this.label(this.resultPage, 'Item', 0.06, 0.20, 0.88, 0.08, 24, C_BODY);
         this.resultNoteLb = this.label(this.resultPage, 'Note', 0.06, 0.145, 0.88, 0.055, 20, C_SUB);
         // 離開鈕與物品行：Label 預設字是「label」，沒設字會直接顯示在畫面上，玩家與實跑腳本都找不到離開鈕
-        const leave = this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.11, C_BTN, () => this.onClose());
+        const leave = this.button(this.resultPage, 'Leave', 0.3, 0.02, 0.4, 0.11, C_BTN, () => this.leave());
         leave.lb.string = this.t('life.shop_game.leave');
         this.resultItemLb.string = '';
         this.resultDetailLb.string = '';
@@ -265,7 +283,8 @@ export class LifeShopGamePanel extends Component {
 
     // ───────────────────────────── 流程 ─────────────────────────────
 
-    private start(): void {
+    /** 不可叫 start：引擎會在第一幀自動呼叫同名函式，會害整局重發一次 */
+    private startGame(): void {
         const t = this.t;
         this.titleLb.string = t(`life.scene.${this.shopId}`);
         this.lineLb.string = t(this.def.lineKey);
@@ -316,6 +335,7 @@ export class LifeShopGamePanel extends Component {
     // 茶樓斟茶：每點一下加一段水量，水位落在好區間時收壺；溢出即失敗
     private startPour(): void {
         this.timingTrack.active = true;
+        setBoxColor(this.timingGood, C_ZONE_POUR);
         this.placeIn(this.timingTrack, this.area, 0.05, 0.3, 0.9, 0.3);
         const place = (n: Node, r: Range) => {
             this.placeIn(n, this.timingTrack, r[0] / 100, 0, (r[1] - r[0]) / 100, 1);
@@ -622,8 +642,7 @@ export class LifeShopGamePanel extends Component {
     // ───────────────────────────── 結算 ─────────────────────────────
 
     private finish(tier: ShopTier): void {
-        if (this.finished) return;
-        this.finished = true;
+        if (!this.exit.beginFinish()) return;
         this.hideTiles();
         this.timingTrack.active = false;
         this.actionBtn.active = false;
@@ -639,7 +658,8 @@ export class LifeShopGamePanel extends Component {
         this.showPackDetail();
         this.statusLb.string = '';
         if (!this.settle) { this.showSettled(null); return; }
-        void this.settle(tier, this.playId).then((r) => this.showSettled(r), () => this.showSettled(null));
+        // 送出的結算照常入帳；離開後只是不再顯示結算頁
+        void this.settle(tier, this.playId).then((r) => { if (!this.exit.isClosed) this.showSettled(r); }, () => { if (!this.exit.isClosed) this.showSettled(null); });
     }
 
     /** 翻譯；新鍵在翻譯管理員補譯前讀取端顯示中文原文 */
@@ -697,6 +717,13 @@ export class LifeShopGamePanel extends Component {
         if (b.streakSilver > 0) parts.push(this.t('life.shop_game.result.comboBonus', String(b.streakSilver)));
         if (b.dailySilver > 0) parts.push(this.t('life.shop_game.result.dailyFirst', String(b.dailySilver)));
         this.resultComboLb.string = parts.join('　');
+    }
+
+    /** 離開（玩法中或結算頁都可按）：只生效一次；不再送結算，onClose 會銷毀面板（排程由引擎一併清掉） */
+    private leave(): void {
+        if (!this.exit.close()) return;
+        this.timingOn = false;
+        this.onClose();
     }
 
     // 計時：擺動條每幀推進

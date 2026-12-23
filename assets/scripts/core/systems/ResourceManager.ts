@@ -16,6 +16,8 @@ export class ResourceManager {
   private singleSpriteFrameCache = new Map<string, SpriteFrame>();
   /** Per-holder ref count for singleSpriteFrameCache (PROG-2-12481). */
   private singleSpriteFrameHolders = new Map<string, number>();
+  // Frames wrapped from a Texture2D do not ref it; hold it here, or another borrower's decRef destroys it (PROG-2-12761)
+  private wrappedTextures = new Map<string, Texture2D>();
   private fontCache = new Map<string, Font>();
   
   // 管理資源綁定的標籤
@@ -260,6 +262,7 @@ export class ResourceManager {
           frame.texture = textureAsset;
           frame.name = candidate.split('/').pop() ?? 'generated-sprite-frame';
           frame.addRef();
+          this.holdWrappedTexture(cacheKey, textureAsset);
           this.singleSpriteFrameCache.set(cacheKey, frame);
           this.retainSingleSpriteFrame(cacheKey);
           this.memoryManager?.notifyLoaded(cacheKey, 'resources', 'SpriteFrame(Texture2D fallback)');
@@ -337,6 +340,18 @@ export class ResourceManager {
     this.singleSpriteFrameHolders.set(cacheKey, (this.singleSpriteFrameHolders.get(cacheKey) ?? 0) + 1);
   }
 
+  private holdWrappedTexture(key: string, texture: Texture2D): void {
+    this.dropWrappedTexture(key);
+    texture.addRef();
+    this.wrappedTextures.set(key, texture);
+  }
+
+  // Count only, no auto destroy: unregistered users may still draw it
+  private dropWrappedTexture(key: string): void {
+    this.wrappedTextures.get(key)?.decRef(false);
+    this.wrappedTextures.delete(key);
+  }
+
   public releaseAsset(path: string): void {
     let released = false;
     const spriteFrameCandidates = this.buildSpriteFrameCandidates(path);
@@ -373,6 +388,7 @@ export class ResourceManager {
       }
       this.singleSpriteFrameHolders.delete(candidate);
       asset.decRef();
+      this.dropWrappedTexture(candidate);
       this.singleSpriteFrameCache.delete(candidate);
       this.memoryManager?.notifyReleased(candidate);
       released = true;
@@ -452,6 +468,7 @@ export class ResourceManager {
           continue;
         }
         tryRelease(frame);
+        this.dropWrappedTexture(key);
         this.singleSpriteFrameCache.delete(key);
         this.singleSpriteFrameHolders.delete(key);
       }
@@ -575,6 +592,7 @@ export class ResourceManager {
     this.singleSpriteFrameCache.forEach((_, path) => this.memoryManager?.notifyReleased(path));
     this.singleSpriteFrameCache.forEach(asset => asset.decRef());
     this.singleSpriteFrameCache.clear();
+    Array.from(this.wrappedTextures.keys()).forEach((key) => this.dropWrappedTexture(key));
     this.singleSpriteFrameHolders.clear();
     
     // 清除標籤紀錄

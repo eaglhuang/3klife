@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "sheets": {
+    "guan_yu": {
+      "image": "life/walk/guan_yu_walk_sheet/texture",
+      "cellW": 202,
+      "cellH": 321,
+      "cols": 5,
+      "footY": 312,
+      "centerX": 101,
+      "bodyH": 256,
+      "clips": {
+        "idle": {
+          "start": 0,
+          "count": 6,
+          "fps": 3.0
+        },
+        "walk": {
+          "start": 6,
+          "count": 8,
+          "fps": 6.6667
+        }
+      }
+    },
+    "zhuge_liang": {
+      "image": "life/walk/zhuge_liang_walk_sheet/texture",
+      "cellW": 148,
+      "cellH": 271,
+      "cols": 5,
+      "footY": 265,
+      "centerX": 74,
+      "bodyH": 256,
+      "clips": {
+        "idle": {
+          "start": 0,
+          "count": 6,
+          "fps": 4.2857
+        },
+        "walk": {
+          "start": 6,
+          "count": 8,
+          "fps": 8.8889
+        }
+      }
+    }
+  }
+}

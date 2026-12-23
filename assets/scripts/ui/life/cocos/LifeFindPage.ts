@@ -18,7 +18,7 @@ import { pickerRarityTierOf } from '../../core/PickerRarity';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { findSentence } from './LifeFindSentence';
 import { makeBox, newUiNode, placeBox } from './LifeUiKit';
-import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { streetTopBarH } from '../LifePortraitLayout';
 import { LifePageBase, C_CARD, C_EDGE, C_PICK, C_PICK_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
 import type { Translate } from './LifePanelView';
 
@@ -82,7 +82,7 @@ export class LifeFindPage extends LifePageBase {
         this.picked = cur?.generalId ?? '';
         this.topBar(`‹ ${this.host.t('life.sign.mkt_street')}`, this.tr('life.find.page.title', '找人'),
             this.tr('life.find.page.subtitle', '點一位，地圖上會指給你看'), () => this.close());
-        const top = h / 2 - h * STREET_TOP_BAR_REL;
+        const top = h / 2 - streetTopBarH(w, h);
         const gap = Math.min(w, h) * 0.02;
         const side = portrait ? { x: -w / 2, y: -h / 2, w, h: h * 0.2 } : { x: w / 2 - w * 0.16, y: -h / 2, w: w * 0.16, h: top + h / 2 };
         const view = portrait ? { x: -w / 2, y: side.y + side.h, w, h: top - side.y - side.h } : { x: -w / 2, y: -h / 2, w: w - side.w, h: top + h / 2 };
@@ -193,7 +193,7 @@ export class LifeFindPage extends LifePageBase {
         const back = (): void => { this.all = false; this.topRow = 0; this.render(); };
         this.topBar(`‹ ${this.tr('life.find.page.title', '找人')}`, this.tr('life.find.page.all_title', '全部的人'),
             this.tr('life.find.page.count', '{0} 位在城裡', String(this.host.search('').length)), back);
-        const top = h / 2 - h * STREET_TOP_BAR_REL;
+        const top = h / 2 - streetTopBarH(w, h);
         const gap = Math.min(w, h) * 0.02;
         const bh = h * 0.075;
         const bx = -w / 2 + gap;

@@ -5,7 +5,7 @@ import { battleResultView, type BattleResultInput } from '../assets/scripts/ui/c
 import { battleResultScreen } from '../assets/scripts/ui/coreux/BattleResultLayout';
 import { battleResultText } from '../assets/scripts/ui/coreux/BattleResultText';
 import { containScale, fitKeepRatioSize } from '../assets/scripts/ui/components/AvatarContain';
-import { pickResultFitSize } from '../assets/scripts/ui/components/ResultFitSize';
+import { pickResultFitSize, victoryPanelNeedsRebuild } from '../assets/scripts/ui/components/ResultFitSize';
 
 const t = battleResultText();
 
@@ -83,6 +83,27 @@ export function createResultRotateFixSuite(): TestSuite {
             assertButtonsInside(fit.w, fit.h);
             stale = { w, h };
         }
+    });
+
+    suite.test('勝利版面：尺寸變了才重建，沒變或拿不到尺寸不重建', () => {
+        const portrait = { w: 1080, h: 2337 };
+        const landscape = { w: 2337, h: 1080 };
+        assert.isTrue(victoryPanelNeedsRebuild(portrait, landscape), '直轉橫要重建');
+        assert.isTrue(victoryPanelNeedsRebuild(landscape, portrait), '橫轉直要重建');
+        assert.isTrue(!victoryPanelNeedsRebuild(portrait, { w: 1080.4, h: 2337 }), '尺寸沒變不重建');
+        assert.isTrue(!victoryPanelNeedsRebuild(null, landscape), '還沒建立不重建');
+        assert.isTrue(!victoryPanelNeedsRebuild(portrait, { w: 0, h: 0 }), '拿不到尺寸不重建');
+    });
+
+    suite.test('勝利版面：各列以當下高度換算才放得進畫面；沿用直式列高轉橫會超出', () => {
+        const raw = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/ui-spec/layouts/result-popup-victory.json'), 'utf8'));
+        const card = (raw.root.children as Array<Record<string, any>>).find((c) => c.name === 'Card')!;
+        const rows = card.children as Array<{ height: string }>;
+        const inner = (h: number): number => h - card.widget.top - card.widget.bottom - card.layout.paddingTop - card.layout.paddingBottom;
+        const total = (h: number): number => rows.reduce((sum, r) => sum + (parseFloat(r.height) / 100) * inner(h), 0)
+            + card.layout.spacing * (rows.length - 1);
+        for (const h of [1080, 2337]) assert.isTrue(total(h) <= inner(h), `高 ${h} 建立時各列總高超出`);
+        assert.isTrue(total(2337) > inner(1080), '直式列高放進橫式本來就會超出，所以要重建');
     });
 
     suite.test('viewport meta 有 minimum-scale=1 且不鎖縮放', () => {

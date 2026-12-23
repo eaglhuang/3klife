@@ -33,6 +33,7 @@ const DEFAULTS = {
   timeoutMinutes: 40,
 };
 const WEB_FILES = ['index.html', 'favicon.ico', 'manifest.webmanifest', 'responsive-frame.js', 'boot-bg.jpg'];
+const { checkWebBuildDir } = require('./web-build-guard.js');
 
 function parseArgs(argv) {
   const opts = { dryRun: false, keepWorktree: false };
@@ -218,6 +219,13 @@ function verifyWebFiles(ctx) {
   ok(`web-desktop 驗檔通過（${WEB_FILES.join(' / ')}）`);
 }
 
+function guardWebBuild(ctx) {
+  const dir = path.join(ctx.worktree, 'build', 'web-desktop');
+  const r = checkWebBuildDir(dir);
+  if (!r.ok) fail(`打包後防呆未通過：\n- ${r.problems.join('\n- ')}`);
+  ok('打包後防呆通過（樣板、responsive-frame.js、無寫死寬高）');
+}
+
 function stamp(ctx) {
   const id = ctx.sha.slice(0, 9);
   const logFile = path.join(ctx.logDir, 'stamp.log');
@@ -297,6 +305,7 @@ async function main() {
     const exited = startCocos(ctx);
     await waitCocos(ctx, exited);
     verifyWebFiles(ctx);
+    guardWebBuild(ctx);
     id = stamp(ctx);
     result = publish(ctx);
   } catch (e) {

@@ -1,0 +1,95 @@
+{
+ "zhang_xing_cai_bust": {
+  "cx": 0.34
+ },
+ "xin_xian_ying_bust": {
+  "cx": 0.4893
+ },
+ "pang_de_portrait": {
+  "drop": true
+ },
+ "yan_liang_portrait": {
+  "drop": true
+ },
+ "guan_xing_portrait": {
+  "drop": true
+ },
+ "cheng_pu_portrait": {
+  "drop": true
+ },
+ "wen_chou_portrait": {
+  "drop": true
+ },
+ "zhang_xing_cai_portrait": {
+  "drop": true
+ },
+ "liao_hua_portrait": {
+  "drop": true
+ },
+ "cao_zhi_portrait": {
+  "drop": true
+ },
+ "gu_yong_portrait": {
+  "drop": true
+ },
+ "li_hui_portrait": {
+  "drop": true
+ },
+ "huang_zhong_portrait": {
+  "drop": true
+ },
+ "ma_chao_portrait": {
+  "drop": true
+ },
+ "fu_shou_portrait": {
+  "drop": true
+ },
+ "guan_yin_ping_portrait": {
+  "drop": true
+ },
+ "xu_sheng_portrait": {
+  "drop": true
+ },
+ "pan_jun_portrait": {
+  "drop": true
+ },
+ "zhang_lu_portrait": {
+  "drop": true
+ },
+ "zhang_xian_portrait": {
+  "drop": true
+ },
+ "xin_xian_ying_portrait": {
+  "drop": true
+ },
+ "sima_zhao_portrait": {
+  "drop": true
+ },
+ "yuan_shu_portrait": {
+  "drop": true
+ },
+ "yu_ji_portrait": {
+  "drop": true
+ },
+ "zhang_liao_portrait": {
+  "drop": true
+ },
+ "da_qiao_bust": {
+  "drop": true
+ },
+ "wu_tugu_portrait": {
+  "cx": 0.5,
+  "top": 0.193,
+  "ratio": 0.22
+ },
+ "wang_shuang_portrait": {
+  "cx": 0.54,
+  "top": 0.11,
+  "ratio": 0.25
+ },
+ "xu_zhu_portrait": {
+  "cx": 0.47,
+  "top": 0.086,
+  "ratio": 0.22
+ }
+}

@@ -1,0 +1,1234 @@
+{
+ "schema": "story-head-crop.v1",
+ "note": "離線腳本產生（tools_node/gen-story-head-crop.py）；人工校正見 tools_node/gen-story-head-crop-manual.json。cx＝框中心÷圖寬，top＝裁切上緣÷圖高，ratio＝邊長÷圖高。真半身（高<700）不列，走統一比例。",
+ "entries": {
+  "ahui_nan_portrait": {
+   "cx": 0.4893,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "bao_san_niang_bust": {
+   "cx": 0.4035,
+   "top": 0.0,
+   "ratio": 0.3088
+  },
+  "bao_san_niang_portrait": {
+   "cx": 0.4839,
+   "top": 0.0024,
+   "ratio": 0.2702
+  },
+  "bian_fu_ren_portrait": {
+   "cx": 0.46,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "bu_lian_shi_bust": {
+   "cx": 0.4083,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "bu_lian_shi_portrait": {
+   "cx": 0.4683,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "bu_zhi_portrait": {
+   "cx": 0.4819,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cai_shi_portrait": {
+   "cx": 0.4976,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cai_yan_bust": {
+   "cx": 0.4278,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "cai_yan_portrait": {
+   "cx": 0.4507,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cao_ang_portrait": {
+   "cx": 0.5112,
+   "top": 0.0411,
+   "ratio": 0.2702
+  },
+  "cao_cao_portrait": {
+   "cx": 0.5151,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cao_hong_portrait": {
+   "cx": 0.5225,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "cao_hua_portrait": {
+   "cx": 0.5015,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cao_jie_portrait": {
+   "cx": 0.4834,
+   "top": 0.0008,
+   "ratio": 0.2695
+  },
+  "cao_pi_portrait": {
+   "cx": 0.4907,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cao_ren_portrait": {
+   "cx": 0.5474,
+   "top": 0.0,
+   "ratio": 0.2051
+  },
+  "cao_xian_portrait": {
+   "cx": 0.4683,
+   "top": 0.0403,
+   "ratio": 0.2702
+  },
+  "cao_xiu_portrait": {
+   "cx": 0.4653,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "cao_zhang_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "chen_dao_portrait": {
+   "cx": 0.5112,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "chen_qun_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "chen_tai_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "chen_wu_portrait": {
+   "cx": 0.5645,
+   "top": 0.0,
+   "ratio": 0.1901
+  },
+  "chen_zhi_portrait": {
+   "cx": 0.4873,
+   "top": 0.056,
+   "ratio": 0.2695
+  },
+  "cheng_bing_portrait": {
+   "cx": 0.4971,
+   "top": 0.0,
+   "ratio": 0.2409
+  },
+  "cheng_yu_bust": {
+   "cx": 0.4924,
+   "top": 0.0,
+   "ratio": 0.3162
+  },
+  "cheng_yu_portrait": {
+   "cx": 0.5068,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "da_qiao_portrait": {
+   "cx": 0.5405,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "deng_ai_portrait": {
+   "cx": 0.4629,
+   "top": 0.0157,
+   "ratio": 0.1901
+  },
+  "deng_zhi_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "dian_wei_bust": {
+   "cx": 0.5188,
+   "top": 0.0029,
+   "ratio": 0.3063
+  },
+  "dian_wei_portrait": {
+   "cx": 0.5171,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "diao_chan_bust": {
+   "cx": 0.4479,
+   "top": 0.0,
+   "ratio": 0.3162
+  },
+  "diao_chan_portrait": {
+   "cx": 0.4537,
+   "top": 0.0,
+   "ratio": 0.2698
+  },
+  "ding_feng_portrait": {
+   "cx": 0.5029,
+   "top": 0.0503,
+   "ratio": 0.2697
+  },
+  "dong_bai_portrait": {
+   "cx": 0.5029,
+   "top": 0.0144,
+   "ratio": 0.2695
+  },
+  "dong_tu_na_portrait": {
+   "cx": 0.5381,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "dong_yun_portrait": {
+   "cx": 0.4932,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "dong_zhao_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "dong_zhuo_portrait": {
+   "cx": 0.5273,
+   "top": 0.0048,
+   "ratio": 0.2148
+  },
+  "du_qiong_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "e_huan_portrait": {
+   "cx": 0.501,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "fa_zheng_portrait": {
+   "cx": 0.4976,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "fan_shi_portrait": {
+   "cx": 0.4795,
+   "top": 0.0217,
+   "ratio": 0.2695
+  },
+  "fei_guan_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "fei_shi_portrait": {
+   "cx": 0.5078,
+   "top": 0.0,
+   "ratio": 0.2135
+  },
+  "fei_yi_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "fu_tong_portrait": {
+   "cx": 0.5576,
+   "top": 0.0,
+   "ratio": 0.2331
+  },
+  "gan_ning_bust": {
+   "cx": 0.3931,
+   "top": 0.0,
+   "ratio": 0.3125
+  },
+  "gan_ning_portrait": {
+   "cx": 0.4487,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "gan_shi_portrait": {
+   "cx": 0.501,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "gao_gan_portrait": {
+   "cx": 0.4912,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "gao_lan_portrait": {
+   "cx": 0.5156,
+   "top": 0.0,
+   "ratio": 0.2604
+  },
+  "gongsun_yuan_portrait": {
+   "cx": 0.5068,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "gongsun_zan_portrait": {
+   "cx": 0.5166,
+   "top": 0.0549,
+   "ratio": 0.1901
+  },
+  "gou_fu_portrait": {
+   "cx": 0.5195,
+   "top": 0.0,
+   "ratio": 0.2292
+  },
+  "guan_ning_portrait": {
+   "cx": 0.5303,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "guan_suo_portrait": {
+   "cx": 0.5713,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "guan_yin_ping_bust": {
+   "cx": 0.3542,
+   "top": 0.0055,
+   "ratio": 0.3063
+  },
+  "guan_yu_bust": {
+   "cx": 0.4319,
+   "top": 0.0,
+   "ratio": 0.3125
+  },
+  "guan_yu_portrait": {
+   "cx": 0.5049,
+   "top": 0.0946,
+   "ratio": 0.1901
+  },
+  "guo_huai_portrait": {
+   "cx": 0.4878,
+   "top": 0.0085,
+   "ratio": 0.2702
+  },
+  "guo_jia_portrait": {
+   "cx": 0.5054,
+   "top": 0.0316,
+   "ratio": 0.2702
+  },
+  "guo_nu_wang_portrait": {
+   "cx": 0.4971,
+   "top": 0.0144,
+   "ratio": 0.2695
+  },
+  "guo_tu_portrait": {
+   "cx": 0.5264,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "han_dang_portrait": {
+   "cx": 0.5054,
+   "top": 0.0397,
+   "ratio": 0.2702
+  },
+  "han_hao_portrait": {
+   "cx": 0.5264,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "han_sui_portrait": {
+   "cx": 0.4976,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "han_xuan_portrait": {
+   "cx": 0.4873,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "he_qi_portrait": {
+   "cx": 0.5444,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "hu_zun_portrait": {
+   "cx": 0.5215,
+   "top": 0.1094,
+   "ratio": 0.1901
+  },
+  "hua_man_portrait": {
+   "cx": 0.3755,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "hua_tuo_portrait": {
+   "cx": 0.5073,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "hua_xin_portrait": {
+   "cx": 0.5166,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "huang_gai_portrait": {
+   "cx": 0.5112,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "huang_quan_portrait": {
+   "cx": 0.4804,
+   "top": 0.0,
+   "ratio": 0.27
+  },
+  "huang_yue_ying_bust": {
+   "cx": 0.4639,
+   "top": 0.09,
+   "ratio": 0.28
+  },
+  "huang_yue_ying_portrait": {
+   "cx": 0.4741,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "huang_zhong_bust": {
+   "cx": 0.4417,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "huo_yi_portrait": {
+   "cx": 0.5146,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "jia_xu_bust": {
+   "cx": 0.4965,
+   "top": 0.0,
+   "ratio": 0.3137
+  },
+  "jia_xu_portrait": {
+   "cx": 0.5049,
+   "top": 0.0,
+   "ratio": 0.2526
+  },
+  "jian_yong_portrait": {
+   "cx": 0.5107,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "jiang_wan_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "jiang_wei_portrait": {
+   "cx": 0.4741,
+   "top": 0.0186,
+   "ratio": 0.2702
+  },
+  "jin_huan_san_jie_portrait": {
+   "cx": 0.5083,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "jin_xuan_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "ju_shou_portrait": {
+   "cx": 0.4644,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "ke_bi_neng_portrait": {
+   "cx": 0.3921,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "kong_rong_portrait": {
+   "cx": 0.4771,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "le_jin_portrait": {
+   "cx": 0.5225,
+   "top": 0.0,
+   "ratio": 0.2448
+  },
+  "li_dian_portrait": {
+   "cx": 0.4878,
+   "top": 0.008,
+   "ratio": 0.2702
+  },
+  "li_yan_portrait": {
+   "cx": 0.5146,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "liao_li_portrait": {
+   "cx": 0.5068,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "ling_tong_portrait": {
+   "cx": 0.5513,
+   "top": 0.1151,
+   "ratio": 0.2702
+  },
+  "liu_ba_portrait": {
+   "cx": 0.4854,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "liu_bao_portrait": {
+   "cx": 0.4717,
+   "top": 0.0055,
+   "ratio": 0.2695
+  },
+  "liu_bei_portrait": {
+   "cx": 0.4849,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "liu_biao_portrait": {
+   "cx": 0.5044,
+   "top": 0.0115,
+   "ratio": 0.2702
+  },
+  "liu_chen_portrait": {
+   "cx": 0.5107,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "liu_du_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "liu_feng_portrait": {
+   "cx": 0.4976,
+   "top": 0.0049,
+   "ratio": 0.2702
+  },
+  "liu_yan_portrait": {
+   "cx": 0.4834,
+   "top": 0.0261,
+   "ratio": 0.2695
+  },
+  "liu_ye_portrait": {
+   "cx": 0.5049,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "liu_zhang_portrait": {
+   "cx": 0.4849,
+   "top": 0.0227,
+   "ratio": 0.2702
+  },
+  "lu_bu_bust": {
+   "cx": 0.4396,
+   "top": 0.0,
+   "ratio": 0.3162
+  },
+  "lu_bu_portrait": {
+   "cx": 0.5562,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "lu_kang_portrait": {
+   "cx": 0.4858,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "lu_ling_qi_bust": {
+   "cx": 0.4701,
+   "top": 0.0,
+   "ratio": 0.3088
+  },
+  "lu_ling_qi_portrait": {
+   "cx": 0.5054,
+   "top": 0.037,
+   "ratio": 0.2702
+  },
+  "lu_meng_portrait": {
+   "cx": 0.5112,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "lu_su_portrait": {
+   "cx": 0.4858,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "lu_xun_portrait": {
+   "cx": 0.4976,
+   "top": 0.0013,
+   "ratio": 0.2702
+  },
+  "lu_yin_portrait": {
+   "cx": 0.4873,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "luo_xian_portrait": {
+   "cx": 0.5264,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "lv_dai_portrait": {
+   "cx": 0.5605,
+   "top": 0.0,
+   "ratio": 0.2214
+  },
+  "lv_fan_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "lv_kai_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "ma_chao_bust": {
+   "cx": 0.4764,
+   "top": 0.0016,
+   "ratio": 0.3075
+  },
+  "ma_dai_portrait": {
+   "cx": 0.5249,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "ma_liang_portrait": {
+   "cx": 0.5054,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "ma_teng_portrait": {
+   "cx": 0.52,
+   "top": 0.0475,
+   "ratio": 0.2702
+  },
+  "ma_yun_lu_bust": {
+   "cx": 0.4743,
+   "top": 0.0,
+   "ratio": 0.3137
+  },
+  "ma_yun_lu_portrait": {
+   "cx": 0.4302,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "ma_zhong_portrait": {
+   "cx": 0.5146,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "man_chong_portrait": {
+   "cx": 0.501,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "mao_jie_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "meng_da_portrait": {
+   "cx": 0.4795,
+   "top": 0.0,
+   "ratio": 0.2643
+  },
+  "meng_huo_portrait": {
+   "cx": 0.5288,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "mi_heng_portrait": {
+   "cx": 0.4912,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "mi_shi_portrait": {
+   "cx": 0.499,
+   "top": 0.0022,
+   "ratio": 0.2695
+  },
+  "mi_zhu_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "mu_lu_da_wang_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "pan_zhang_portrait": {
+   "cx": 0.4038,
+   "top": 0.0563,
+   "ratio": 0.2702
+  },
+  "pang_tong_portrait": {
+   "cx": 0.5093,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "peng_yang_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "qin_mi_portrait": {
+   "cx": 0.5107,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "quan_cong_portrait": {
+   "cx": 0.5068,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "sha_mo_ke_portrait": {
+   "cx": 0.4624,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "shen_pei_portrait": {
+   "cx": 0.5,
+   "top": 0.0099,
+   "ratio": 0.2135
+  },
+  "sima_hui_portrait": {
+   "cx": 0.4834,
+   "top": 0.0285,
+   "ratio": 0.2695
+  },
+  "sima_shi_portrait": {
+   "cx": 0.5083,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "sima_yi_portrait": {
+   "cx": 0.5073,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "sun_ce_portrait": {
+   "cx": 0.5073,
+   "top": 0.0402,
+   "ratio": 0.2702
+  },
+  "sun_hao_portrait": {
+   "cx": 0.5029,
+   "top": 0.0241,
+   "ratio": 0.2695
+  },
+  "sun_huan_portrait": {
+   "cx": 0.5303,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "sun_jian_portrait": {
+   "cx": 0.5386,
+   "top": 0.0016,
+   "ratio": 0.2702
+  },
+  "sun_jun_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "sun_li_portrait": {
+   "cx": 0.502,
+   "top": 0.0,
+   "ratio": 0.2214
+  },
+  "sun_lu_ban_portrait": {
+   "cx": 0.4897,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "sun_lu_yu_portrait": {
+   "cx": 0.5269,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "sun_qian_portrait": {
+   "cx": 0.5146,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "sun_quan_portrait": {
+   "cx": 0.4858,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "sun_shang_xiang_bust": {
+   "cx": 0.4444,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "sun_shang_xiang_portrait": {
+   "cx": 0.4976,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "sun_shao_portrait": {
+   "cx": 0.4912,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "sun_sheng_portrait": {
+   "cx": 0.5049,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "sun_yi_portrait": {
+   "cx": 0.4873,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "taishi_ci_bust": {
+   "cx": 0.4799,
+   "top": 0.0445,
+   "ratio": 0.2938
+  },
+  "taishi_ci_portrait": {
+   "cx": 0.4692,
+   "top": 0.0204,
+   "ratio": 0.2702
+  },
+  "tao_qian_portrait": {
+   "cx": 0.4897,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "tian_chou_portrait": {
+   "cx": 0.4873,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "tian_feng_portrait": {
+   "cx": 0.501,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "wang_hun_portrait": {
+   "cx": 0.5205,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "wang_ji_portrait": {
+   "cx": 0.4858,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "wang_lang_portrait": {
+   "cx": 0.4771,
+   "top": 0.007,
+   "ratio": 0.2702
+  },
+  "wang_ping_portrait": {
+   "cx": 0.5117,
+   "top": 0.0,
+   "ratio": 0.1901
+  },
+  "wang_shuang_portrait": {
+   "cx": 0.54,
+   "top": 0.11,
+   "ratio": 0.25
+  },
+  "wang_yi_bust": {
+   "cx": 0.5306,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "wang_yi_portrait": {
+   "cx": 0.5181,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "wang_yuan_ji_bust": {
+   "cx": 0.4778,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "wang_yuan_ji_portrait": {
+   "cx": 0.4873,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "wei_yan_portrait": {
+   "cx": 0.5405,
+   "top": 0.0387,
+   "ratio": 0.2702
+  },
+  "wei_zhao_portrait": {
+   "cx": 0.499,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "wen_pin_portrait": {
+   "cx": 0.4917,
+   "top": 0.0155,
+   "ratio": 0.2702
+  },
+  "wen_qin_portrait": {
+   "cx": 0.5103,
+   "top": 0.0661,
+   "ratio": 0.2702
+  },
+  "wu_ban_portrait": {
+   "cx": 0.4814,
+   "top": 0.0666,
+   "ratio": 0.1914
+  },
+  "wu_guo_tai_portrait": {
+   "cx": 0.4697,
+   "top": 0.0193,
+   "ratio": 0.2695
+  },
+  "wu_tugu_portrait": {
+   "cx": 0.5,
+   "top": 0.193,
+   "ratio": 0.22
+  },
+  "xi_zhi_cai_portrait": {
+   "cx": 0.4771,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "xiahou_dun_portrait": {
+   "cx": 0.522,
+   "top": 0.0215,
+   "ratio": 0.1934
+  },
+  "xiahou_ling_nv_portrait": {
+   "cx": 0.4912,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "xiahou_shi_portrait": {
+   "cx": 0.4653,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "xiahou_yuan_portrait": {
+   "cx": 0.4937,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "xiao_qiao_bust": {
+   "cx": 0.5146,
+   "top": 0.0,
+   "ratio": 0.3162
+  },
+  "xiao_qiao_portrait": {
+   "cx": 0.5054,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "xin_xian_ying_bust": {
+   "cx": 0.4893,
+   "top": 0.0,
+   "ratio": 0.3137
+  },
+  "xu_huang_portrait": {
+   "cx": 0.4688,
+   "top": 0.0,
+   "ratio": 0.1901
+  },
+  "xu_shi_portrait": {
+   "cx": 0.4976,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "xu_shu_portrait": {
+   "cx": 0.5093,
+   "top": 0.0587,
+   "ratio": 0.2702
+  },
+  "xu_zhu_portrait": {
+   "cx": 0.47,
+   "top": 0.086,
+   "ratio": 0.22
+  },
+  "xue_zong_portrait": {
+   "cx": 0.519,
+   "top": 0.0654,
+   "ratio": 0.2702
+  },
+  "xun_you_portrait": {
+   "cx": 0.5054,
+   "top": 0.0965,
+   "ratio": 0.2702
+  },
+  "xun_yu_bust": {
+   "cx": 0.4931,
+   "top": 0.0,
+   "ratio": 0.3125
+  },
+  "xun_yu_portrait": {
+   "cx": 0.5015,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "yang_hui_yu_portrait": {
+   "cx": 0.5361,
+   "top": 0.0323,
+   "ratio": 0.2695
+  },
+  "yang_yi_portrait": {
+   "cx": 0.48,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "yi_ji_portrait": {
+   "cx": 0.4976,
+   "top": 0.0292,
+   "ratio": 0.2702
+  },
+  "yin_mo_portrait": {
+   "cx": 0.4937,
+   "top": 0.0155,
+   "ratio": 0.2702
+  },
+  "yu_fan_portrait": {
+   "cx": 0.478,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "yu_jin_portrait": {
+   "cx": 0.5464,
+   "top": 0.0179,
+   "ratio": 0.2663
+  },
+  "yuan_shang_portrait": {
+   "cx": 0.4951,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "yuan_shao_portrait": {
+   "cx": 0.4897,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "yuan_tan_portrait": {
+   "cx": 0.5303,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "yuan_xi_portrait": {
+   "cx": 0.5049,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhang_bao_enemy_portrait": {
+   "cx": 0.5244,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhang_bao_portrait": {
+   "cx": 0.5127,
+   "top": 0.0353,
+   "ratio": 0.2695
+  },
+  "zhang_chun_hua_bust": {
+   "cx": 0.4542,
+   "top": 0.0809,
+   "ratio": 0.2825
+  },
+  "zhang_chun_hua_portrait": {
+   "cx": 0.4771,
+   "top": 0.0293,
+   "ratio": 0.2702
+  },
+  "zhang_fei_bust": {
+   "cx": 0.434,
+   "top": 0.0471,
+   "ratio": 0.2938
+  },
+  "zhang_fei_portrait": {
+   "cx": 0.4531,
+   "top": 0.0395,
+   "ratio": 0.1927
+  },
+  "zhang_he_bust": {
+   "cx": 0.4931,
+   "top": 0.0172,
+   "ratio": 0.3025
+  },
+  "zhang_he_portrait": {
+   "cx": 0.5015,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhang_jue_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2174
+  },
+  "zhang_liang_enemy_portrait": {
+   "cx": 0.499,
+   "top": 0.0269,
+   "ratio": 0.2695
+  },
+  "zhang_liao_bust": {
+   "cx": 0.5306,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "zhang_nan_portrait": {
+   "cx": 0.5264,
+   "top": 0.0338,
+   "ratio": 0.2695
+  },
+  "zhang_xing_cai_bust": {
+   "cx": 0.34
+  },
+  "zhang_xiu_portrait": {
+   "cx": 0.5264,
+   "top": 0.0324,
+   "ratio": 0.2695
+  },
+  "zhang_yi_portrait": {
+   "cx": 0.5225,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhang_yi_shu_portrait": {
+   "cx": 0.5117,
+   "top": 0.0,
+   "ratio": 0.1927
+  },
+  "zhang_zhao_portrait": {
+   "cx": 0.48,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhao_e_portrait": {
+   "cx": 0.5112,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhao_fan_portrait": {
+   "cx": 0.5049,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhao_yun_bust": {
+   "cx": 0.4889,
+   "top": 0.0731,
+   "ratio": 0.285
+  },
+  "zhao_yun_portrait": {
+   "cx": 0.52,
+   "top": 0.0126,
+   "ratio": 0.2467
+  },
+  "zhen_ji_bust": {
+   "cx": 0.4611,
+   "top": 0.0,
+   "ratio": 0.315
+  },
+  "zhen_ji_portrait": {
+   "cx": 0.4644,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhong_hui_portrait": {
+   "cx": 0.478,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhou_tai_portrait": {
+   "cx": 0.5229,
+   "top": 0.0345,
+   "ratio": 0.2702
+  },
+  "zhou_yu_portrait": {
+   "cx": 0.5229,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhu_bao_portrait": {
+   "cx": 0.5342,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhu_huan_portrait": {
+   "cx": 0.5127,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhu_ji_portrait": {
+   "cx": 0.5068,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhu_jun_portrait": {
+   "cx": 0.5029,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhu_ran_portrait": {
+   "cx": 0.4995,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhu_rong_furen_bust": {
+   "cx": 0.4174,
+   "top": 0.0,
+   "ratio": 0.3162
+  },
+  "zhu_rong_furen_portrait": {
+   "cx": 0.4702,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhu_rong_portrait": {
+   "cx": 0.4604,
+   "top": 0.0,
+   "ratio": 0.2663
+  },
+  "zhu_yi_portrait": {
+   "cx": 0.5068,
+   "top": 0.0,
+   "ratio": 0.2695
+  },
+  "zhuge_jin_portrait": {
+   "cx": 0.4878,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhuge_ke_portrait": {
+   "cx": 0.5034,
+   "top": 0.0,
+   "ratio": 0.2702
+  },
+  "zhuge_liang_bust": {
+   "cx": 0.4396,
+   "top": 0.0,
+   "ratio": 0.3162
+  },
+  "zhuge_liang_portrait": {
+   "cx": 0.4976,
+   "top": 0.0229,
+   "ratio": 0.2702
+  },
+  "zuo_ci_portrait": {
+   "cx": 0.4795,
+   "top": 0.0,
+   "ratio": 0.2695
+  }
+ }
+}
