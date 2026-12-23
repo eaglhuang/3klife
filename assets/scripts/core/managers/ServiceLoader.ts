@@ -51,6 +51,7 @@ import type { IApiClient } from "../../shared/api/IApiClient";
 import { LegacyService } from "../services/LegacyService";
 import { PlayerRosterService, setRosterKeyPrefix } from "../services/PlayerRosterService";
 import { BloodlineGraph } from "../services/BloodlineGraph";
+import { adaptRelationSeeds } from '../../shared/HeroRelationSeeds';
 import { HistoricalPairTable } from "../systems/HistoricalPairs";
 import { NurtureService } from "../services/NurtureService";
 import { BreedingService } from "../services/BreedingService";
@@ -709,6 +710,9 @@ export class ServiceLoader {
         try {
             const raw = await this.resource.loadJson<unknown>('data/historical-relations');
             this.historicalPairs = HistoricalPairTable.load(raw).table;
+            // 人生檔案的史實底稿：種子讀不到就只用既有配對
+            const seeds = await this.resource.loadJson<unknown>('data/hero-relationship-seeds-v1').catch((): null => null);
+            this.session.setLifeRelationSeeds(adaptRelationSeeds(seeds, raw));
         } catch (e) {
             UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] historical-relations.json 載入失敗，史實配對暫不生效:', e);
         }

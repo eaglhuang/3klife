@@ -173,6 +173,7 @@ import type { GroceryMarketSave } from '../economy/GroceryShopModel';
 import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
+import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -384,6 +385,8 @@ export interface PlayerSaveSnapshot {
     lordSum?: Record<string, string>;
     /** 整份存檔共用的主公互動對象字典（LordDeedsCodec，PROG-2-12772）；缺值＝空，版號不升 */
     lordDict?: string;
+    /** 武將人生檔案（LifeProfileStore）：養成與遭遇，短字串；對象編號沿用 lordDict；缺值＝空，版號不升 */
+    lifeProfile?: LifeProfileSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -989,6 +992,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(isEmptyLifeStory(normalizeLifeStory(snapshot.lifeStory)) ? {} : { lifeStory: normalizeLifeStory(snapshot.lifeStory) }),
         ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
+        ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
