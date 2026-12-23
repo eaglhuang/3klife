@@ -3,6 +3,8 @@
  * 數值（CSS 像素下限）來自 hall-theme.json 的 landscape.chrome；只在橫屏分支呼叫，直屏不會用到。
  * 設計單位 = 設計稿座標；CSS 像素 = 設計單位 × scale（scale 為視窗對設計稿的等比縮放）。
  */
+import { hallBgLandscapeScale } from './HallBackgroundFit';
+
 export interface HallLandscapeChromeConfig {
     /** 「出去逛逛」鈕在視窗內至少要有的 CSS 像素大小 */
     streetButton: { minWidth: number; minHeight: number };
@@ -10,6 +12,10 @@ export interface HallLandscapeChromeConfig {
     dockButton: { minWidth: number; minHeight: number };
     /** 左右安全區每邊至少的 CSS 像素 */
     sideInset: number;
+    /** 榮譽牆入口與「出去逛逛」上緣之間至少留的設計單位間距 */
+    honorWallGap: number;
+    /** 武將腳底與底部導覽上緣之間至少留的設計單位間距 */
+    stageDockClearance: number;
 }
 
 export interface HallLandscapeChrome {
@@ -65,4 +71,38 @@ export function getHallStreetScale(): number {
 }
 export function getHallStreetInset(): number {
     return streetInsetNow;
+}
+
+/** 目前橫屏的榮譽牆與逛逛鈕間距（設計單位）；binder 寫、LobbyEntryButtons 讀 */
+let honorGapNow = 12;
+export function setHallHonorGap(gap: number): void {
+    honorGapNow = gap >= 0 && Number.isFinite(gap) ? gap : 12;
+}
+export function getHallHonorGap(): number {
+    return honorGapNow;
+}
+
+export interface LandscapeStageOptions {
+    /** 底圖 zoom（與 binder 的 hallBgLandscapeScale 同一個） */
+    zoom: number;
+    /** 設計稿高度（站位座標系，1080） */
+    designHeight: number;
+    /** 底部導覽上緣距視窗底（設計單位）；腳底不可低於它加 clearance */
+    dockTop: number;
+    clearance: number;
+}
+
+/**
+ * 橫式站位 y（設計座標，左上原點，向下為正）：與底圖相同的換算——
+ * 底圖以畫面中心為基準乘 hallBgLandscapeScale，所以站位離中心的距離也乘同一倍率，腳底仍落在底圖同一點的座席／地板；
+ * 再夾在底部導覽上緣之上，不壓導覽。16:9 1920x1080（倍率 1、導覽不碰）輸出與設計座標相同。
+ */
+export function landscapeStageFootY(viewW: number, viewH: number, designFootY: number, opt: Readonly<LandscapeStageOptions>): number {
+    if (!(viewW > 0 && viewH > 0) || !Number.isFinite(designFootY)) return designFootY;
+    const scale = hallBgLandscapeScale(viewW, viewH, opt.zoom);
+    const mid = opt.designHeight / 2;
+    const mapped = mid + (designFootY - mid) * scale;
+    // 夾限：腳底（畫面中心為原點、向上為正）不低於導覽上緣＋間距
+    const lowestFromTop = mid + viewH / 2 - opt.dockTop - opt.clearance;
+    return Math.min(mapped, lowestFromTop);
 }

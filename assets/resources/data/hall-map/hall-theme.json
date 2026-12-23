@@ -15,7 +15,9 @@
       "$note": "橫屏按鈕下限與左右安全區，單位為 CSS 像素（視窗內實際看到的大小，程式依視窗縮放換算成設計單位）；只在橫屏生效，直屏不讀。",
       "streetButton": { "minWidth": 140, "minHeight": 48 },
       "dockButton": { "minWidth": 64, "minHeight": 44 },
-      "sideInset": 44
+      "sideInset": 44,
+      "honorWallGap": 12,
+      "stageDockClearance": 12
     }
   },
   "night": { "startHour": 18, "endHour": 6 },

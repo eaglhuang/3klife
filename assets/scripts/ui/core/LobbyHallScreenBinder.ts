@@ -19,7 +19,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, resolveHallLandscapeChrome, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, setHallHonorGap, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -50,6 +50,8 @@ import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTim
 
 /** 底部導覽列比按鈕多出的高度（版面原本 84 對 76） */
 const DOCK_ROW_PAD = 8;
+/** 底部導覽距畫面底（版面 lobby-hall-screen.dock 的 widget.bottom） */
+const DOCK_BOTTOM = 24;
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -292,6 +294,7 @@ export class LobbyHallScreenBinder {
         const design = view.getDesignResolutionSize();
         const chrome = resolveHallLandscapeChrome(cfg, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
+        setHallHonorGap(cfg.honorWallGap);
         this._applyLandscapeSides(chrome);
         this._applyLandscapeDock(chrome);
     }
@@ -906,11 +909,23 @@ export class LobbyHallScreenBinder {
             if (!sample) break;
             sample.active = false;
         }
-        this._stage = new LobbyHallStageController(input.layout, {
+        this._stage = new LobbyHallStageController(this._landscapeStageLayout(input.layout), {
             refreshSpots: input.refreshSpots,
             cast: input.cast,
             view: crowd,
         });
+    }
+
+    /** 橫屏：站位 y 與底圖同一換算並避開底部導覽（HallLandscapeChrome.landscapeStageFootY）；直屏與沒填資料檔時原樣回傳 */
+    private _landscapeStageLayout(layout: HallStageLayout): HallStageLayout {
+        const cfg = this._deps.themeConfig?.landscape;
+        if (peekOrientation() === 'portrait' || !cfg?.chrome) return layout;
+        const size = view.getVisibleSize();
+        const frame = view.getFrameSize();
+        const design = view.getDesignResolutionSize();
+        const chrome = resolveHallLandscapeChrome(cfg.chrome, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
+        const opt = { zoom: cfg.fit.zoom, designHeight: layout.canvas.height, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
+        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
     }
 
     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */
