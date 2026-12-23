@@ -12,7 +12,7 @@ import { pityViewsOf, tallyViewsOf } from '../../../assets/scripts/shared/reward
 import { rollPool } from '../../../assets/scripts/shared/reward/RewardRules';
 import type { RewardPityView, RewardTallyView } from '../../../assets/scripts/shared/api/ApiCommands';
 
-const ALLOWED_ARGS = ['poolId', 'count', 'grantKey', 'source'];
+const ALLOWED_ARGS = ['poolId', 'count', 'grantKey', 'source', 'tenPull'];
 const GEMS = 'gems';
 
 export interface ServerRollPlan {
@@ -72,7 +72,9 @@ export function planServerRoll(
     if (typeof count !== 'number' || !Number.isInteger(count) || count < 1 || count > pool.maxCount) {
         return fail(API_ERRORS.REWARD_INVALID_COUNT, `count 必須是 1～${pool.maxCount} 的整數`);
     }
-    const cost = poolPriceOf(pool, GEMS, count);
+    // 紅顏池十連用券抵掉幾抽後剩下的抽數；券還在客戶端，伺服器無法核對張數，但最低也只到十連的每抽價
+    if (args.tenPull !== undefined && (args.tenPull !== true || count >= 10)) return fail(API_ERRORS.INVALID_SCHEMA, 'tenPull 只能是 true，且 count 要小於 10');
+    const cost = poolPriceOf(pool, GEMS, count, args.tenPull === true);
     if (cost === null) return fail(API_ERRORS.COMMAND_UNKNOWN, `${poolId} 沒有 gems 價格，暫不開放伺服器抽`);
     const rolled = rollPool(pool, count, DeterministicRngSession.restore({ seedHex, stepIndex: 0 }), pity);
     return {

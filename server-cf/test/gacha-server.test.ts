@@ -154,4 +154,23 @@ describe('伺服器抽 gems 池（PROG-2-12527）', () => {
         expect(res.ok).toBe(false);
         expect(await gemsOf(pair)).toBe(500);
     });
+
+    it('同時送三筆單抽、配表要重新讀取：保底照樣逐抽累計，三抽內必出 SR', async () => {
+        const { clock, pair } = await setup(1000);
+        clearServerConfigCache();
+        const all = await Promise.all([1, 2, 3].map(() => roll(clock, pair, { poolId: 'POOL_G', count: 1 })));
+        expect(all.every((r) => r.ok)).toBe(true);
+        expect(all.map((r) => (r.ok ? r.result.items[0].tier : ''))).toContain('SR');
+        expect(await gemsOf(pair)).toBe(1000 - 3 * 150);
+    });
+
+    it('同一筆同時重送兩次、配表要重新讀取：只扣一次，兩邊拿到同一個結果', async () => {
+        const { clock, pair } = await setup(500);
+        clearServerConfigCache();
+        const send = () => roll(clock, pair, { poolId: 'POOL_G', count: 1, grantKey: 'same-grant' }, { idemKey: 'same-race' });
+        const [a, b] = await Promise.all([send(), send()]);
+        expect(a.ok && b.ok).toBe(true);
+        if (a.ok && b.ok) expect(b.result.items).toEqual(a.result.items);
+        expect(await gemsOf(pair)).toBe(350);
+    });
 });

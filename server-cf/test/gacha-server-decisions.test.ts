@@ -59,6 +59,15 @@ describe('限定池輪替焦點由伺服器時間決定（PROG-2-12541）', () =
         expect(w3.ok && w3.plan.items.every((i) => i.effect.generalId === 'a')).toBe(true);
     });
 
+    it('十連用券抵掉幾抽：剩下的每抽照十連價 ÷ 10；十抽或亂帶值不收', () => {
+        const at = (count: number, tenPull: unknown) => planServerRoll({ poolId: 'POOL_G', count, grantKey: 'k', tenPull }, BUNDLE, {}, SEED, 1);
+        const r9 = at(9, true);
+        expect(r9.ok && r9.plan.cost).toBe(1215);
+        const r1 = at(1, true);
+        expect(r1.ok && r1.plan.cost).toBe(135);
+        for (const bad of [at(10, true), at(7, 'yes'), at(7, false)]) expect(bad.ok ? '' : bad.err.code).toBe('E001');
+    });
+
     it('還沒到起算時刻：池未開放（E322），不抽、不扣', () => {
         const res = planServerRoll({ poolId: 'POOL_L', count: 1, grantKey: 'k' }, { ...BUNDLE, reward: { ...BUNDLE.reward, pools: BUNDLE.reward.pools.map((p) => (p.id === 'POOL_L' ? { ...p, rotation: { ...p.rotation!, anchorMs: 10 * DAY } } : p)) } }, {}, SEED, 1 * DAY);
         expect(res.ok).toBe(false);

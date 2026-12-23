@@ -231,41 +231,45 @@ export class PlayerAuthority extends DurableObject<Env> {
     /**
      * 伺服器抽 gems 池（PROG-2-12527）：照配表包價格扣 gems、伺服器種子與保底抽、寫 server_grant。
      * 先算好抽取結果（純函式）再扣款，扣款成功才寫保底與紀錄，避免扣了錢沒結果。
+     *
+     * 讀配表要等 R2，等待期間同一玩家的另一筆抽卡可能先做完，所以保底與重送紀錄都在等完之後才讀，
+     * 之後到寫完為止不再有等待；扣款、保底、紀錄放同一個交易，中途出錯整筆退回（PROG-2-12696）。
      */
     private async serverRoll(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
         const sql = this.ctx.storage.sql;
         const fail = (def: ApiErrorDef, message: string) => this.failResult(reqId, def, message, now);
-        const pity: Record<string, number> = {};
-        for (const row of sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) pity[row.counter_key] = Number(row.value);
+        const bundle = await loadServerConfig(this.env, configVer);
+        const hit = this.idemHit(idemKey, now);
+        if (hit) return { ...hit, reqId, replayed: true, errorCode: 'E101' } as ApiResult;
         const seedHex = randomHex(32);
-        const decision = planServerRoll(args, await loadServerConfig(this.env, configVer), pity, seedHex, now);
+        const decision = planServerRoll(args, bundle, this.readPity(), seedHex, now);
         if (!decision.ok) return fail(decision.err, decision.message);
         const plan = decision.plan;
         if (sql.exec('SELECT 1 FROM server_grant WHERE grant_key = ?', plan.grantKey).toArray().length > 0) {
             return fail(API_ERRORS.INVALID_SCHEMA, 'grantKey 已經用過');
         }
-        const wallet = this.wallet();
-        wallet.ref = { reason: `reward.roll:${plan.poolId}`, refKind: 'cmd', refId: idemKey };
-        if (!wallet.spend('gems', plan.cost)) return fail(API_ERRORS.INSUFFICIENT_BALANCE, `gems 不足，需要 ${plan.cost}`);
-        for (const [key, value] of Object.entries(plan.pityAfter)) {
-            sql.exec('INSERT INTO reward_pity (counter_key, value) VALUES (?, ?) ON CONFLICT(counter_key) DO UPDATE SET value = excluded.value', key, value);
-        }
-        sql.exec(
-            'INSERT INTO server_grant (grant_key, pool_id, count, cost_gems, seed_hex, config_ver, items_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            plan.grantKey, plan.poolId, plan.count, plan.cost, seedHex, configVer, JSON.stringify(plan.items), now,
-        );
-        const balance = wallet.balance('gems');
-        const result = {
-            grantKey: plan.grantKey, poolId: plan.poolId, count: plan.count, spent: { gems: plan.cost }, items: plan.items, pities: plan.pities,
-            counters: plan.counters, tallies: plan.tallies, balance: { gems: balance },
-        };
-        const aRev = this.bumpMeta('a_rev');
-        const out: ApiOk = {
-            ...this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev),
-            delta: [{ path: '/gachaWallet/gems', op: 'replace', value: balance }],
-        } as ApiOk;
-        sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
-        return out;
+        return this.ctx.storage.transactionSync((): ApiResult => {
+            const wallet = this.wallet();
+            wallet.ref = { reason: `reward.roll:${plan.poolId}`, refKind: 'cmd', refId: idemKey };
+            if (!wallet.spend('gems', plan.cost)) return fail(API_ERRORS.INSUFFICIENT_BALANCE, `gems 不足，需要 ${plan.cost}`);
+            this.writePity(plan.pityAfter);
+            sql.exec(
+                'INSERT INTO server_grant (grant_key, pool_id, count, cost_gems, seed_hex, config_ver, items_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                plan.grantKey, plan.poolId, plan.count, plan.cost, seedHex, configVer, JSON.stringify(plan.items), now,
+            );
+            const balance = wallet.balance('gems');
+            const result = {
+                grantKey: plan.grantKey, poolId: plan.poolId, count: plan.count, spent: { gems: plan.cost }, items: plan.items, pities: plan.pities,
+                counters: plan.counters, tallies: plan.tallies, balance: { gems: balance },
+            };
+            const aRev = this.bumpMeta('a_rev');
+            const out: ApiOk = {
+                ...this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev),
+                delta: [{ path: '/gachaWallet/gems', op: 'replace', value: balance }],
+            } as ApiOk;
+            sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
+            return out;
+        });
     }
 
     private readPity(): Record<string, number> {
