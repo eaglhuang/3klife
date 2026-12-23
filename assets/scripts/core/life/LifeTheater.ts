@@ -6,7 +6,9 @@
  *    今天都還沒演過（同一天同一對最多 1 則）。回傳 null 表示這次不演。
  * 3. markTheaterPlayed：把這一組的 pairKey 記進「今天演過」清單（呼叫端自己放記憶體，不寫存檔）。
  *
- * 好感：三結局只給 tier（小／中／大 升降），對應既有生活圈自動連續劇動作（每對每季上限 2 次，不改上限）。
+ * 好感：大升降 ±2、中升降 ±1、小升降只演不加；用既有生活圈自動連續劇動作（每對每季上限 2 次，不改上限）。
+ * 演出步驟（TheaterPerformance）：集合 → 三拍 → 問主公 → 結局，總長固定壓在 15 秒內。
+ * 只要有一句沒翻譯，整齣不上場（translatedTheaters）。
  * 台詞與說明文字不在這裡，只給 key；接上畫面播放見 LifeStoryHost／LifeStoryFlow。
  */
 import { lifePairKey } from './LifeStorySave';
@@ -42,11 +44,11 @@ export interface TheaterEntry {
 /** 好感 tier → 既有生活圈自動連續劇動作（delta、每季上限見 friendship-action-weights.json） */
 export const THEATER_AFFINITY_ACTION: Readonly<Record<TheaterTier, string | null>> = {
     大升: 'life_auto_reconcile',
-    中升: 'life_auto_eat_together',
-    小升: 'life_auto_greet',
-    大降: null,
-    中降: 'life_auto_quarrel',
-    小降: 'life_auto_bicker',
+    中升: 'life_auto_greet',
+    小升: null,
+    大降: 'life_auto_quarrel',
+    中降: 'life_auto_bicker',
+    小降: null,
 };
 
 export function affinityActionForTier(tier: TheaterTier): string | null {
@@ -233,4 +235,89 @@ export function markTheaterPlayed(playedPairKeysToday: readonly string[], play: 
         if (out.indexOf(play.pairKeys[i]) < 0) out.push(play.pairKeys[i]);
     }
     return out;
+}
+
+/** 一齣戲會用到的全部文字 key（標題、典故、起因、三拍、三結局） */
+export function theaterTextKeys(t: TheaterEntry): string[] {
+    return [t.titleKey, t.allusionKey, t.triggerKey].concat(t.beatKeys, t.endings.map((e) => e.textKey));
+}
+
+/** 每一句都有翻譯的劇目 */
+export function translatedTheaters(list: readonly TheaterEntry[], has: (key: string) => boolean): TheaterEntry[] {
+    return list.filter((t) => theaterTextKeys(t).every(has));
+}
+
+/** 沒有身分關係資料時的退路：只看好感 */
+export function theaterRelationFromAffinity(affinity: number): TheaterRelation {
+    return affinity >= 30 ? 'friend' : affinity <= -20 ? 'rival' : 'peer';
+}
+
+export const THEATER_TIMING = { gatherSec: 1.4, beatSec: 1.8, askMaxSec: 4.5, endSec: 2.2, tailSec: 0.8 } as const;
+
+export type TheaterCue =
+    | { readonly type: 'beat'; readonly index: number }
+    | { readonly type: 'ask' }
+    | { readonly type: 'ending'; readonly ending: TheaterEnding }
+    | { readonly type: 'commit'; readonly ending: TheaterEnding }
+    | { readonly type: 'done' };
+
+/** 一齣戲的步驟。問主公沒回答就當「看戲」；skip 一定收得了場，commit 只出一次 */
+export class TheaterPerformance {
+    public phase: 'gather' | 'beat' | 'ask' | 'end' | 'tail' | 'done' = 'gather';
+    private left: number = THEATER_TIMING.gatherSec;
+    private beat = 0;
+    private picked: TheaterEndingId = 'watch';
+    private committed = false;
+
+    public constructor(public readonly theater: TheaterEntry) {}
+
+    public get ending(): TheaterEnding {
+        const list = this.theater.endings;
+        for (let i = 0; i < list.length; i++) if (list[i].id === this.picked) return list[i];
+        return list[0];
+    }
+
+    /** 主公選了（只在問的時候有效） */
+    public choose(id: TheaterEndingId): TheaterCue[] {
+        if (this.phase !== 'ask') return [];
+        this.picked = id;
+        this.phase = 'end';
+        this.left = THEATER_TIMING.endSec;
+        return [{ type: 'ending', ending: this.ending }];
+    }
+
+    public tick(dt: number): TheaterCue[] {
+        if (this.phase === 'done') return [];
+        this.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        if (this.left > 0) return [];
+        if (this.phase === 'gather' || (this.phase === 'beat' && this.beat < this.theater.beatKeys.length - 1)) {
+            this.beat = this.phase === 'gather' ? 0 : this.beat + 1;
+            this.phase = 'beat';
+            this.left = THEATER_TIMING.beatSec;
+            return [{ type: 'beat', index: this.beat }];
+        }
+        if (this.phase === 'beat') {
+            this.phase = 'ask';
+            this.left = THEATER_TIMING.askMaxSec;
+            return [{ type: 'ask' }];
+        }
+        if (this.phase === 'ask') return this.choose('watch');
+        if (this.phase === 'end') {
+            this.committed = true;
+            this.phase = 'tail';
+            this.left = THEATER_TIMING.tailSec;
+            return [{ type: 'commit', ending: this.ending }];
+        }
+        this.phase = 'done';
+        return [{ type: 'done' }];
+    }
+
+    public skip(): TheaterCue[] {
+        if (this.phase === 'done') return [];
+        const cues: TheaterCue[] = this.committed ? [] : [{ type: 'commit', ending: this.ending }];
+        this.committed = true;
+        this.phase = 'done';
+        cues.push({ type: 'done' });
+        return cues;
+    }
 }
