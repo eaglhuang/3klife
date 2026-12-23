@@ -4539,12 +4539,14 @@ export class LifeProtoScene extends Component {
 
     /** 玩家的大街：派人走動、安排雙人聊天；回傳哪些人由它指揮、走近時的走速 */
     /** 畫面上看得到的範圍（街的座標，扣掉頂欄）；小劇場拉近時用拉近後的範圍 */
-    private bubbleView(): { l: number; r: number; b: number; t: number } {
+    private bubbleView(): { l: number; r: number; b: number; t: number; zoom: number; font: number } {
         const z = this.storyZoom;
         const k = z ? STORY_ZOOM : 1;
         const px = z ? this.storyCamX(z.x) : this.panX;
         const py = z ? z.y * (1 - k) : 0;
-        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k };
+        // 和劇情泡泡同一套字級（跟畫面大小走，不跟人物遠近）
+        const font = Math.round(layoutFindButton(this.w, this.h).h * 0.36);
+        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font };
     }
 
     private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
