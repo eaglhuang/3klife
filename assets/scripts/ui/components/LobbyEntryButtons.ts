@@ -5,7 +5,8 @@
 import { Button, Color, Graphics, Label, Node, Widget, UITransform } from 'cc';
 import type { HonorWallEntryView } from '../core/LobbyEntryController';
 import { peekOrientation } from '../core/OrientationManager';
-import { entryButtonLayout } from '../core/LobbyEntryLayout';
+import { entryButtonLayout, honorBottomLandscape } from '../core/LobbyEntryLayout';
+import { getHallHonorGap, getHallStreetScale } from '../../core/systems/HallLandscapeChrome';
 
 export const HONOR_WALL_ENTRY_NODE_NAME = 'HonorWallEntry';
 // 方向相關尺寸（直屏：高 ≥88、字級 ≥32）由 LobbyEntryLayout 提供，橫屏回傳原值
@@ -70,6 +71,18 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         node.addComponent(Button).node.on(Button.EventType.CLICK, onClick, parent);
     }
 
+    // 橫屏：逛逛鈕在小視窗會放大，榮譽牆每次都依目前倍率與資料檔間距重算 bottom，永遠在逛逛鈕上緣之上（直屏已收進 ☰）
+    if (peekOrientation() !== 'portrait') {
+        const widget = node.getComponent(Widget);
+        const canvasH = parent.getComponent(UITransform)?.height ?? 0;
+        if (widget && canvasH > 0) {
+            const bottom = honorBottomLandscape(canvasH, getHallStreetScale(), getHallHonorGap());
+            if (widget.bottom !== bottom) {
+                widget.bottom = bottom;
+                widget.updateAlignment();
+            }
+        }
+    }
     const labelComp = node.getChildByName('Label')?.getComponent(Label);
     if (labelComp) labelComp.string = view.label;
     const hintNode = node.getChildByName('Hint');
