@@ -103,3 +103,23 @@ export function planNumberChunks(split: LessonGainSplit, maxNodes: number = LESS
     });
     return out;
 }
+
+/**
+ * 把各顆數字調到加總恰等於 gain（實際增量；上限截掉時 gain 會小於 total）。
+ * 等於就原樣回傳；否則按比例縮放、最大餘數法補齊，去掉 0 的顆數。
+ */
+export function fitChunksToGain(chunks: readonly LessonNumberChunk[], gain: number): LessonNumberChunk[] {
+    const g = cleanInt(gain);
+    const sum = chunks.reduce((a, c) => a + c.value, 0);
+    if (sum === g) return chunks.slice();
+    if (g <= 0 || chunks.length === 0 || sum <= 0) return g > 0 ? [{ source: LESSON_BASE_SOURCE, value: g }] : [];
+    const exact = chunks.map((c) => (c.value * g) / sum);
+    const floors = exact.map((x) => Math.floor(x + 1e-9));
+    let left = g - floors.reduce((a, b) => a + b, 0);
+    const order = exact.map((x, i) => ({ i, frac: x - floors[i] })).sort((a, b) => (b.frac - a.frac) || (a.i - b.i));
+    for (let k = 0; left > 0 && k < order.length; k++) {
+        floors[order[k].i] += 1;
+        left -= 1;
+    }
+    return chunks.map((c, i) => ({ source: c.source, value: floors[i] })).filter((c) => c.value > 0);
+}
