@@ -21,6 +21,8 @@ import {
     type AcademyChronicleKind,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
+import { ACADEMY_MOOD_EVENTS } from '../../core/systems/nurture/AcademyMoodEvents';
+import examAnecdoteZhTw from '../../../resources/i18n/parts/ACADEXAM.zh-TW.json';
 import {
     academyStatDisplayName,
     aptitudeTargetDisplayName,
@@ -135,8 +137,22 @@ const PERSON_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.chronicle.person.xun-shuang': '荀爽',
 };
 
+/** 心情事件與考場趣聞紀事的參數是語系鍵：換成當前語系文字，缺譯退回繁中（紀事存鍵不存字，換語言會跟著換） */
+const CHRONICLE_TAG_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.chronicle.tag.outing': '外出見聞',
+    'ui.academy.chronicle.tag.exam': '考場趣聞',
+};
+function eventKeyFallback(arg: string): string | undefined {
+    if (Object.prototype.hasOwnProperty.call(CHRONICLE_TAG_ZH_TW, arg)) return CHRONICLE_TAG_ZH_TW[arg];
+    if (arg.startsWith('ui.academy.mood_event.')) return ACADEMY_MOOD_EVENTS.find((e) => e.lineKey === arg)?.zhTW;
+    if (arg.startsWith('exam.anecdote.')) return (examAnecdoteZhTw as unknown as Record<string, string>)[arg];
+    return undefined;
+}
+
 function personOrHumanize(arg: string, lookup: AcademyChronicleTextLookup, idName?: AcademyChronicleIdName): string {
     // 連鎖事件紀事的標題與選項直接記語系鍵（ui.academy.chain.*），顯示時換成當前語系文字
+    const eventFallback = eventKeyFallback(arg);
+    if (eventFallback !== undefined) return textOf(lookup, arg, eventFallback);
     if (arg.startsWith('ui.academy.chain.')) {
         const localized = lookup(arg);
         return localized === arg ? humanizeChronicleKeys(arg, lookup, idName) : localized;

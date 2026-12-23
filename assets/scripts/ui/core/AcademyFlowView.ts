@@ -290,6 +290,7 @@ export interface AcademyFlowViewState {
  */
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
+    'ui.academy.flow.enroll.err.duplicate_person': '同一位武將不能重複上陣，請換掉一張',
     'ui.academy.flow.enroll.need_token_season': '缺入學令：下一季會再發一張，也可以到商城買',
     'ui.academy.flow.enroll.shop': '前往商城',
     'ui.academy.flow.settle.mentor_bonus': '含師承共鳴加成 {0}%',

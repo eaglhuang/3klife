@@ -10,12 +10,16 @@ import type { InstructorGachaRules } from '../assets/scripts/core/gacha/Instruct
 import { buildInstructorRatePage } from '../assets/scripts/core/gacha/InstructorRatePage';
 import {
     InstructorGachaSession, composePullPort, describePulledCard, instructorGachaTestEnabled, isInstructorPullCancelled,
-    pityProgressView, readInstructorWallet, parseInstructorTestParams, INSTRUCTOR_TEST_MAX, resultNoticeText, routeQuote,
+    pityProgressView, readInstructorWallet, parseInstructorTestParams, INSTRUCTOR_TEST_MAX, resultNoticeText, routeQuote, portCostText,
     type InstructorConfirmView, type InstructorGachaUi, type InstructorShortView,
 } from '../assets/scripts/core/gacha/InstructorGachaScreen';
 import { catalogCardArtGeneralId, isInstructorCatalogCardId } from '../assets/scripts/core/systems/InstructorCardArt';
 import { avatarCandidates, configureGeneralArtPaths } from '../assets/scripts/core/systems/GeneralArtPaths';
 import { InstructorPullPort, receiptToResults } from '../assets/scripts/core/gacha/InstructorGachaPort';
+import { commercialDisplayTier, pickTopGachaResult } from '../assets/scripts/ui/core/GachaResultRanking';
+import { instructorCostLine, instructorCostShort, instructorPoolView } from '../assets/scripts/ui/core/InstructorGachaPoolView';
+import { GACHA_NODES, GACHA_RATE_NODES } from '../assets/scripts/ui/core/GachaScreenNodes';
+import { confirmPanelScale } from '../assets/scripts/ui/components/ConfirmModalLogic';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -30,6 +34,8 @@ export function createInstructorGachaScreenSuite(): TestSuite {
     const rules = readJson<InstructorGachaRules>('instructor-gacha-rules.json');
     const pool = cardsInPool(rules.pool, cards);
     const jade = rules.cost.jadePerPull;
+    /** 十連每一抽靈玉（暫定 1350÷10＝135） */
+    const tenJade = rules.cost.jadeTen / rules.pullCount.ten;
 
     let idSeq = 0;
     function make(wallet: { mentorTickets?: number; gems?: number }, rng: () => number = () => 0.99) {
@@ -98,28 +104,29 @@ export function createInstructorGachaScreenSuite(): TestSuite {
     });
 
     suite.test('要花靈玉：跳確認列明用幾張券、幾靈玉；取消就不扣', async () => {
-        const s = make({ mentorTickets: 4, gems: 10 * jade });
+        const s = make({ mentorTickets: 4, gems: 10 * tenJade });
         const log = newLog();
         const r = await s.run(10, ui([false], log));
         assert.equals('cancelled', r.status);
         assert.equals(1, log.confirms.length);
         assert.equals(4, log.confirms[0].breakdown.ticketsUsed);
-        assert.equals(6 * jade, log.confirms[0].breakdown.jadeUsed);
+        assert.equals(6 * tenJade, log.confirms[0].breakdown.jadeUsed);
         assert.isFalse(log.confirms[0].changed);
         assert.equals(4, s.balances().tickets);
-        assert.equals(10 * jade, s.balances().jade);
+        assert.equals(10 * tenJade, s.balances().jade);
         assert.equals(0, s.store.receiptCount());
         assert.isTrue(s.pendingRequestId === null);
     });
 
     suite.test('確認後才扣；結果列出十張', async () => {
-        const s = make({ mentorTickets: 4, gems: 10 * jade });
+        const s = make({ mentorTickets: 4, gems: 10 * tenJade });
         const r = await s.run(10, ui([true], newLog()));
         assert.equals('done', r.status);
         if (r.status !== 'done') return;
         assert.equals(10, r.receipt.cards.length);
         assert.equals(0, s.balances().tickets);
-        assert.equals(4 * jade, s.balances().jade);
+        // 4 張券＋6 抽靈玉（每抽 135）：靈玉剩 10 抽價減 6 抽價
+        assert.equals(4 * tenJade, s.balances().jade);
     });
 
     suite.test('確認視窗開著時餘額變了：提示內容已變並重新確認', async () => {
@@ -210,6 +217,53 @@ export function createInstructorGachaScreenSuite(): TestSuite {
         assert.equals(10, results.length);
         assert.isTrue(results.every((e) => e.poolId === 'instructor-gacha-test' && e.general.id.startsWith('ICARD_')));
         assert.isTrue(resultNoticeText(r.receipt).includes('測試'));
+    });
+
+    suite.test('結果頁稀有度照抽到的卡，不用武將五維重算（12/22 截圖：SR 卡全標成 R）', async () => {
+        const s = make({ mentorTickets: 10, gems: 0 }, () => 0.99); // 全 R，最後一抽保底 SR
+        const r = await s.run(10, ui([], newLog()));
+        if (r.status !== 'done') throw new Error('should be done');
+        const results = receiptToResults(r.receipt, pool);
+        const tier: Record<string, string> = { SSR: 'legendary', SR: 'epic', R: 'rare' };
+        results.forEach((e, i) => assert.equals(tier[r.receipt.cards[i].rarity], commercialDisplayTier(e)));
+        assert.equals('epic', commercialDisplayTier(pickTopGachaResult(results)!));
+        assert.equals('epic', commercialDisplayTier(results[9]));
+        assert.isTrue(results.every((e) => ((e.general as unknown as { description?: string }).description ?? '') !== ''));
+    });
+
+    suite.test('卡池頁欄位改填新規則：50 抽、十連 1350、無 UP；用券混付照報價', () => {
+        const base = { texts: { [GACHA_NODES.pityRemain]: '90', chip: '★ 教官系列 · 本期 UP' }, actives: {}, pityRatio: 0, mainCurrency: 'mentorTickets' } as unknown as Parameters<typeof instructorPoolView>[0];
+        const line = (c: number, m: number): string => `${c}/${m}`;
+        const at = (tickets: number, gems: number, n = 0) => ({ rules, pity: { pullsSinceTop: n }, balances: { tickets, jade: gems } });
+        const v = instructorPoolView(base, { guarantee: 'g', eventChip: 'chip' }, at(0, 5000, 5), line, '教官系列');
+        const max = rules.pity.hardPity;
+        assert.equals(String(max - 5), v.texts[GACHA_NODES.pityRemain]);
+        assert.equals(`5/${max}`, v.texts.g);
+        assert.equals('教官系列', v.texts.chip);
+        assert.equals(String(rules.cost.jadeTen), v.texts[GACHA_NODES.pullTenCost]);
+        assert.equals(String(jade), v.texts[GACHA_NODES.pullSingleCost]);
+        assert.equals('3%', v.texts[GACHA_RATE_NODES(0).pct]);
+        assert.isFalse(v.actives[GACHA_RATE_NODES(3).item]);
+        assert.equals(`${6 * tenJade}＋券4`, instructorCostShort(10, at(4, 3000)));
+        assert.equals('券10', instructorCostShort(10, at(12, 0)));
+        // 靈玉不夠也照寫需要多少，不能變空白
+        assert.equals(`${6 * tenJade}＋券4`, instructorCostShort(10, at(4, 0)));
+        assert.equals(`教官券 ×4　靈玉 ×${6 * tenJade}`, instructorCostLine(10, at(4, 3000)));
+    });
+
+    suite.test('再抽鈕花費：只有教官池走新文字，其他池照原本算', () => {
+        const extra = { handles: (id: string) => id === 'mentor-pool', costText: (n: number) => `x${n}`, pull: () => null };
+        const port = composePullPort({ handles: (id: string) => id === 'other' } as { handles(id: string): boolean; costText?(n: number, id: string): string | null }, extra);
+        assert.equals('x10', portCostText(port, 'mentor-pool', 10));
+        assert.equals(null, portCostText(port, 'other', 10));
+        assert.equals(null, portCostText(null, 'mentor-pool', 10));
+    });
+
+    suite.test('確認視窗放大：不超出畫面，沒指定就維持 1', () => {
+        assert.equals(1, confirmPanelScale(undefined, 560, 240, 1080, 2337));
+        assert.equals(1.7, confirmPanelScale(1.7, 560, 240, 1080, 2337));
+        assert.isTrue(confirmPanelScale(3, 560, 240, 1080, 2337) * 560 <= 1040);
+        assert.equals(1, confirmPanelScale(1.7, 335, 240, 375, 667));
     });
 
     suite.test('天井進度：再 N 抽必出 SSR，隨抽數減少', async () => {

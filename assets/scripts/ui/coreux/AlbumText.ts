@@ -11,6 +11,7 @@ export const ALBUM_TEXT = Object.freeze({
     'instructor.album.shards': '碎片',
     'instructor.album.empty': '沒有符合的教官卡',
     'instructor.album.close': '關閉',
+    'instructor.album.supportList': '支援卡',
     'instructor.album.help.title': '圖鑑說明',
     'instructor.album.help.1': '亮的是已經抽到的卡，暗的還沒有。',
     'instructor.album.help.2': '星星是目前的星等，重複抽到會升星。',

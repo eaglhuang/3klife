@@ -14,7 +14,7 @@ import {
     type GachaApi, type GachaApiErrorCode, type GachaCurrencyId, type GachaHistoryEntryDto, type GachaMainPoolConfig,
     type GachaPoolDto, type GachaPullItemDto, type GachaPullRequestDto, type GachaPullResponseDto, type GachaRarityId, type GachaWalletDto,
 } from './GachaApi';
-import type { RewardGachaPort } from './RewardGachaPull';
+import { pullByQuote, type RewardGachaPort } from './RewardGachaPull';
 
 /** 小保底間隔與天命值上限（轉蛋系統 §保底） */
 export const GACHA_SMALL_PITY = 50;
@@ -107,12 +107,8 @@ export class LocalGachaApi implements GachaApi {
 
         if (port) {
             try {
-                // 紅顏池券＋gems 混付（拆池後券池與 gems 池分開，PROG-2-12526）：券的抽數走券池、其餘走 gems 池，券也要扣
-                const ticketPart = pick.currency === 'gems' && pick.tickets > 0 && pick.tickets < count
-                    ? await port.pull({ poolId, count: pick.tickets, currency: 'tickets', cost: pick.tickets, requestId: requestId ? `${requestId}:t` : undefined })
-                    : null;
-                const main = await port.pull({ poolId, count: ticketPart ? count - pick.tickets : count, currency: pick.currency, cost: pick.cost, requestId });
-                const out = ticketPart ? { ...main, results: [...ticketPart.results, ...main.results] } : main;
+                // 紅顏池券＋gems 混付時拆成兩份扣，見 pullByQuote
+                const out = await pullByQuote(port, { poolId, count, requestId }, pick);
                 this._deps.onPulled?.(poolId, out.results);
                 const wallet = await this.getWallet();
                 const featuredIds = new Set(window?.featuredGeneralIds ?? []);

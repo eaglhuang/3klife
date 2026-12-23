@@ -24,6 +24,13 @@ export function confirmPanelWidth(screenWidth: number): number {
     return Math.max(1, Math.min(CONFIRM_PANEL_MAX_WIDTH, screenWidth - CONFIRM_SCREEN_MARGIN * 2));
 }
 
+/** 面板放大倍率：沒給或不合理時為 1；最大放到兩側仍各留邊距 */
+export function confirmPanelScale(wanted: number | undefined, panelW: number, panelH: number, screenW: number, screenH: number): number {
+    if (!(wanted !== undefined && wanted > 1)) return 1;
+    const fit = Math.min((screenW - CONFIRM_SCREEN_MARGIN * 2) / panelW, (screenH - CONFIRM_SCREEN_MARGIN * 2) / panelH);
+    return Math.max(1, Math.min(wanted, fit));
+}
+
 export type ConfirmButtonLayout = 'row' | 'stack';
 
 /** 兩顆鈕並排時每顆鈕能拿到的寬度夠不夠；不夠就上下排 */

@@ -72,7 +72,7 @@ export function albumGeom(width: number, height: number, insets?: UxInsets): Alb
     const pad = p ? 10 : 24;
     const gap = p ? 8 : 14;
     const sb = p ? 6 : 14;
-    const cardH = p ? 134 : 238;
+    const cardH = p ? 146 : 256;
     const minCardW = p ? 108 : 220;
     let progress: UxRect, filterRow1: UxRect, filterRow2: UxRect, pager: UxRect, area: UxRect;
     if (p) {
@@ -124,6 +124,12 @@ function dimIcons(out: UxItem[], dims: readonly AlbumDim[], x: number, y: number
     dims.forEach((d, i) => out.push({ k: 'image', path: ALBUM_DIM_ICON[d], bright, framed: true, x: x + (w - total) / 2 + i * (s + gap), y, w: s, h: s }));
 }
 
+/** 卡名拆法：「·」前是武將名（同一武將的卡一樣），「·」後是卡名，格子上小字顯示 */
+export function albumNameParts(label: string): { main: string; sub: string } {
+    const i = label.indexOf('·');
+    return i < 0 ? { main: label, sub: '' } : { main: label.slice(0, i), sub: label.slice(i + 1) };
+}
+
 function cardTile(f: UxFrame, out: UxItem[], c: AlbumCardView, r: UxRect, key: string): void {
     const p = f.portrait;
     const font = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
@@ -131,16 +137,28 @@ function cardTile(f: UxFrame, out: UxItem[], c: AlbumCardView, r: UxRect, key: s
     const pad = p ? 5 : 8;
     const hs = p ? 60 : 100;
     out.push({ k: 'head', id: c.headId, faded: !c.owned, x: r.x + (r.w - hs) / 2, y: r.y + pad, w: hs, h: hs });
+    // 持有紀錄未知（紅顏池）：角標「？」，與「還沒有」分開
+    if (!c.known) {
+        const bw = p ? 20 : 34;
+        const bx = r.x + r.w - bw - 3;
+        const by = r.y + 3;
+        out.push({ k: 'box', style: 'badge', x: bx, y: by, w: bw, h: bw });
+        out.push({ k: 'text', text: '？', size: p ? 13 : 26, bold: true, color: 'hi', align: 'center', x: bx, y: by + (p ? 2 : 3), w: bw, h: bw });
+    }
     const nameH = p ? 19 : 40;
     const nameY = r.y + pad + hs + (p ? 3 : 4);
-    // 名字太長（例「祝融夫人·烤肉攤」）時格子上只放「·」前面的名字，完整名字在詳情
-    const shown = uxTextWidth(c.label, font) > r.w - 6 ? c.label.split('·')[0] : c.label;
-    out.push({ k: 'text', text: shown, size: fitSize(shown, r.w - 6, p ? 14 : 30, font), bold: true, color: c.owned ? 'cream' : 'dim', align: 'center', x: r.x + 3, y: nameY, w: r.w - 6, h: nameH });
+    const { main, sub } = albumNameParts(c.label);
+    out.push({ k: 'text', text: main, size: fitSize(main, r.w - 6, p ? 14 : 30, font), bold: true, color: c.owned ? 'cream' : 'dim', align: 'center', x: r.x + 3, y: nameY, w: r.w - 6, h: nameH });
+    // 「·」後的卡名：小字，固定留一行（沒有的卡也留白，各格對齊）
+    // 小字的下限跟著畫面縮放走（與版面檢查的 12 像素同門檻），不然縮小的橫屏會讀不清；行高也跟著放大
+    const subMin = Math.ceil(12 / f.scale);
+    const subH = Math.max(p ? 13 : 24, subMin + 1);
+    if (sub) out.push({ k: 'text', text: sub, size: fitSize(sub, r.w - 6, Math.max(subMin, p ? 13 : 24), subMin), color: c.owned ? 'hi' : 'dim', align: 'center', x: r.x + 3, y: nameY + nameH, w: r.w - 6, h: subH });
     const icon = p ? 20 : 34;
-    const iconY = nameY + nameH + (p ? 3 : 4);
+    const iconY = nameY + nameH + subH + (p ? 2 : 3);
     dimIcons(out, c.dims, r.x + 4, iconY, r.w - 8, icon, c.owned ? 1 : 0.45);
     const starSize = font;
-    const starY = iconY + icon + (p ? 2 : 2);
+    const starY = iconY + icon + 2;
     starRuns(out, c, r.x + 2, starY, r.w - 4, starSize);
 }
 
@@ -176,17 +194,21 @@ function progress(f: UxFrame, out: UxItem[], g: AlbumGeom, v: AlbumView, t: Albu
     const p = f.portrait;
     const r = g.progress;
     const helpW = p ? 48 : 106;
+    const supW = p ? 66 : 160;
+    const gapW = p ? 8 : 16;
+    const supX = r.x + r.w - helpW - gapW - supW;
     const label = t('instructor.album.progress', String(v.ownedCount), String(v.totalCount));
     const size = p ? 17 : 44;
     const tw = Math.ceil(uxTextWidth(label, size)) + 8;
     const th = Math.ceil(size * 1.3);
     const barX = r.x + tw + (p ? 8 : 16);
-    const barW = r.x + r.w - helpW - (p ? 8 : 16) - barX;
+    const barW = supX - gapW - barX;
     out.push({ k: 'text', text: label, size, bold: true, color: 'hi', x: r.x, y: r.y + (r.h - th) / 2, w: tw, h: th });
     const bh = p ? 10 : 24;
     const pct = v.totalCount > 0 ? v.ownedCount / v.totalCount : 0;
     out.push({ k: 'box', style: 'bar', x: barX, y: r.y + (r.h - bh) / 2, w: barW, h: bh });
     if (pct > 0) out.push({ k: 'box', style: 'barFill', x: barX, y: r.y + (r.h - bh) / 2, w: Math.max(bh, barW * pct), h: bh });
+    out.push({ k: 'button', name: 'BtnAlbumSupport', action: 'support', style: 'dark', label: t('instructor.album.supportList'), size: p ? 15 : 34, x: supX, y: r.y, w: supW, h: r.h });
     out.push({ k: 'button', name: 'BtnAlbumHelp', action: 'help', style: 'dark', label: '？', size: p ? 20 : 44, x: r.x + r.w - helpW, y: r.y + (r.h - Math.min(r.h, helpW)) / 2, w: helpW, h: Math.min(r.h, helpW) });
 }
 

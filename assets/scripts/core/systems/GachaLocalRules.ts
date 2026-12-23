@@ -1,6 +1,6 @@
 // @spec-source → 轉蛋系統.md §L；PROG-2-9020 本機轉蛋各池規則
 import type { LocalGachaRollOptions, LocalGachaService } from '../services/LocalGachaService';
-import { pickGachaCurrency, pickRedFaceCurrency, quoteGachaCost, type GachaPoolKind } from './GachaCurrency';
+import { pickGachaCurrency, pickRedFaceCurrency, quoteGachaCost, quoteTenPullRest, type GachaPoolKind } from './GachaCurrency';
 import type { GachaPoolPresentationConfig } from '../models/GachaConfig';
 import type { GachaPoolRule, GachaSystem } from './GachaSystem';
 
@@ -24,7 +24,7 @@ export function heroPoolRule(service: LocalGachaService, opts: LocalGachaRuleOpt
     };
 }
 
-/** 紅顏池（12/09 使用者裁定；PM 補充拆分扣款）：有券先扣券（一抽一張），券不足的抽數用靈玉補（單抽 150、十連 1350 計）；抽女性武將入名冊 */
+/** 紅顏池（12/09 使用者裁定；PM 補充拆分扣款）：有券先扣券（一抽一張），券不足的抽數用靈玉補（單抽 150、十連每抽 135）；抽女性武將入名冊 */
 export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
     return {
         async pull(req) {
@@ -35,7 +35,8 @@ export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
             });
             if (!payment) {
                 const tickets = Math.min(service.getCurrencyAmount('tickets'), req.drawCount);
-                const gemsNeed = quoteGachaCost(req.drawCount - tickets, 'SPIRIT_JADE');
+                const rest = req.drawCount - tickets;
+                const gemsNeed = req.drawCount === 10 ? quoteTenPullRest(rest) : quoteGachaCost(rest, 'SPIRIT_JADE');
                 const gemsShort = gemsNeed - service.getCurrencyAmount('gems');
                 throw new Error(`靈玉不足：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
             }

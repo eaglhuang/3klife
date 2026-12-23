@@ -7,22 +7,49 @@
  */
 import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect, type UxText } from './UxDraw';
 import type { AcademySessionExtra, AcademySessionPageView, SessionCourseInput, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
-import { bondRingTier } from '../../core/systems/nurture/AcademyBondRing';
+import { trainingRingTier } from '../../core/systems/nurture/AcademyBondRingTraining';
+import { outingResultOverlay } from './AcademyOutingResultLayout';
+import { ACADEMY_HELP_BUTTON_LABEL } from '../core/AcademyHelpButton';
 
 export const ACADEMY_SESSION_BG = 'life/scenes/edu_academy';
 
-export interface AcademySessionScreen { frame: UxFrame; items: UxItem[] }
+/** 「+N」的錨點：畫面上靜態加號列的位置；動畫的飄字疊在這裡 */
+export interface SessionChipAnchor { stat: string; text: string; x: number; y: number; w: number; h: number; size: number }
+
+export interface AcademySessionScreen { frame: UxFrame; items: UxItem[]; chips: SessionChipAnchor[] }
+
+/** 說明面板（？）的展開內容；open 為假時只畫 ？ 鈕 */
+export interface SessionHelpView { open: boolean; title: string; body: string; closeLabel: string }
+
+/** 每次重畫時由頁面帶入的動畫與說明狀態；不給就是靜態畫面 */
+export interface AcademySessionFxView {
+    /** 數字條目前顯示的值（訓練動畫中從增加前逐步加到真實值） */
+    valueOf(stat: string, after: number): number;
+    /** 本次訓練失敗：加號列換成失敗狀態字，不畫加號 */
+    failed: boolean;
+    failText: string;
+    /** 成功但增量為 0（五維已滿或上限）：中性字，不寫失敗 */
+    capped: boolean;
+    capText: string;
+    help: SessionHelpView;
+}
 
 const GAP_L = 14;
 const GAP_P = 8;
 
-export function academySessionScreen(width: number, height: number, view: AcademySessionPageView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademySessionScreen {
+/** 教官羈絆圈級別：與引擎同門特訓共用彩圈門檻（resonance.bondMin），其餘門檻取 academy-bond-rings.json */
+export function sessionBondTier(bond: number): ReturnType<typeof trainingRingTier> {
+    return trainingRingTier(bond);
+}
+
+export function academySessionScreen(width: number, height: number, view: AcademySessionPageView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }, fx?: AcademySessionFxView): AcademySessionScreen {
     const f = uxFrame(width, height, insets);
     const out: UxItem[] = uxBackdrop(f, ACADEMY_SESSION_BG, 0.42);
-    if (view.extra) sessionFull(f, view, view.extra, out);
+    const chips: SessionChipAnchor[] = [];
+    if (view.extra) sessionFull(f, view, view.extra, out, chips, fx);
     else if (f.portrait) sessionPortrait(f, view, out);
     else sessionLandscape(f, view, out);
-    return { frame: f, items: out };
+    return { frame: f, items: out, chips };
 }
 
 /** 四週格的底色：已完成淡、本週突出、未到暗（用既有 tag／row 樣式） */
@@ -143,7 +170,7 @@ function placePortrait(f: UxFrame, out: UxItem[], id: string, free: UxRect): voi
     out.push({ k: 'image', path: '', bright: 1, ...rect, portrait: { id, ...rect, contain: true } });
 }
 
-function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionExtra, out: UxItem[]): void {
+function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionExtra, out: UxItem[], chips: SessionChipAnchor[], fx?: AcademySessionFxView): void {
     const { x, y, w, h } = f.safe;
     const p = f.portrait;
     const pad = p ? 10 : 24;
@@ -165,14 +192,19 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     const goalLines = ex.goalLines ?? [];
     const textLines = [ex.energyLine, ex.hintLine, ex.notice].filter((t) => t !== '');
     const deltas = ex.trainDeltas ?? [];
+    const failed = !!fx?.failed;
+    const capped = !failed && !!fx?.capped;
     const chipH = p ? 28 : 56;
-    const chipsH = deltas.length > 0 ? chipH + 6 : 0;
+    const showChips = deltas.length > 0 || failed || capped;
+    const chipsH = showChips ? chipH + 6 : 0;
     const headH = 8 + titleH + 6 + weekH + 6 + (goalLines.length + textLines.length) * lh + chipsH + 8;
     out.push({ k: 'box', style: 'paper', x: lx, y: cy, w: leftW, h: headH });
-    // 心情一張臉放在標題列右端；缺圖時改顯示心情文字
+    // 心情一張臉放在標題列右端；缺圖時改顯示心情文字；「？」說明鈕在心情左邊
     const moodSize = titleH + (p ? 4 : 8);
     const moodW = ex.mood ? moodSize + 8 : 0;
-    out.push({ k: 'text', text: v.title, size: p ? 17 : 34, color: 'ink', bold: true, x: lx + 12, y: cy + 8, w: leftW - 24 - moodW, h: titleH });
+    const helpS = p ? 30 : 56;
+    const helpW = helpS + 8;
+    out.push({ k: 'text', text: v.title, size: p ? 17 : 34, color: 'ink', bold: true, x: lx + 12, y: cy + 8, w: leftW - 24 - moodW - helpW, h: titleH });
     if (ex.mood) {
         const mx = lx + leftW - 12 - moodSize;
         const missSize = fitOneLineSize(ex.mood.label, moodSize, fs, 10);
@@ -181,6 +213,10 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
             miss: { k: 'text', text: ex.mood.label, size: missSize, color: 'brown', bold: true, align: 'center', x: mx, y: cy + 4 + (moodSize - missSize * 1.4) / 2, w: moodSize, h: missSize * 1.4 },
         });
     }
+    out.push({
+        k: 'button', name: 'SessionHelp', action: 'help', style: 'dark', label: ACADEMY_HELP_BUTTON_LABEL, size: p ? 17 : 34,
+        x: lx + leftW - 12 - moodW - helpS, y: cy + 8 + (titleH - helpS) / 2, w: helpS, h: helpS,
+    });
     let wy = cy + 8 + titleH + 6;
     const cw = (leftW - 24 - GAP_P * 3) / 4;
     v.weeks.forEach((wk, i) => {
@@ -202,7 +238,12 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
         line(out, t, fs, color as 'ink' | 'brown' | 'red', { x: lx + 12, y: wy, w: inkW, h: lh });
         wy += lh;
     });
-    if (deltas.length > 0) {
+    if (failed) {
+        // 失敗：只有一行狀態字，沒有圖示與加號
+        line(out, fx?.failText ?? '', fs, 'red', { x: lx + 12, y: wy, w: inkW, h: chipH }, true);
+    } else if (capped) {
+        line(out, fx?.capText ?? '', fs, 'brown', { x: lx + 12, y: wy, w: inkW, h: chipH }, true);
+    } else if (deltas.length > 0) {
         let dx = lx + 12;
         deltas.forEach((d) => {
             const short = ex.courses.find((c) => c.stat === d.stat)?.statShort ?? '';
@@ -213,7 +254,9 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
                 k: 'icon', group: 'stat', key: d.stat, x: dx, y: wy, w: chipH, h: chipH,
                 miss: short ? { k: 'text', text: short, size: missSize, color: 'brown', bold: true, align: 'center', x: dx, y: wy + (chipH - missSize * 1.4) / 2, w: chipH, h: missSize * 1.4 } : undefined,
             });
-            out.push({ k: 'text', text: d.text, size: fs + 4, color: 'red', bold: true, x: dx + chipH + 4, y: wy + (chipH - (fs + 4) * 1.4) / 2, w: tw, h: (fs + 4) * 1.4 });
+            const textRect = { x: dx + chipH + 4, y: wy + (chipH - (fs + 4) * 1.4) / 2, w: tw, h: (fs + 4) * 1.4 };
+            out.push({ k: 'text', text: d.text, size: fs + 4, color: 'red', bold: true, x: textRect.x, y: textRect.y, w: tw, h: textRect.h });
+            chips.push({ stat: d.stat, text: d.text, x: textRect.x, y: textRect.y, w: tw, h: textRect.h, size: fs + 4 });
             dx += chipH + 4 + tw + 10;
         });
     }
@@ -233,8 +276,12 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     const entries = (ex.entries ?? []).filter((e) => e.visible);
     // 有第二行（食堂：菜名＋效果）的入口鈕要多一點高度放兩行字
     const entryH = entries.some((e) => e.sub) ? (p ? 44 : 80) : (p ? 40 : 70);
-    // 直屏兩欄兩列；橫屏高度吃緊，四顆排一列
-    const entryCols = p ? 2 : Math.max(1, Math.min(4, entries.length));
+    // 直屏兩欄兩列；橫屏預設四顆排一列，但有標籤（如夏訓狀態句）連最小字級都放不下時改兩欄兩列，不截字
+    const wideCols = Math.max(1, Math.min(4, entries.length));
+    const wideInner = (rw - GAP_P * (wideCols - 1)) / wideCols - ENTRY_PAD_L;
+    const labelMin = Math.round(fs * 0.75);
+    const labelsCut = entries.some((e) => uxTextWidth(e.label, labelMin) > wideInner);
+    const entryCols = p ? 2 : labelsCut ? Math.min(2, entries.length) : wideCols;
     const entryRows = Math.ceil(entries.length / entryCols);
     const entriesH = entryRows > 0 ? entryRows * entryH + (entryRows - 1) * GAP_P + GAP_P : 0;
     const regionBottom = bottomY - GAP_P - entriesH;
@@ -243,7 +290,7 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     if (ex.shop) shopRegion(f, ex.shop, region, out, { fs, lh, rowH, btnH });
     else if (ex.panel) panelRegion(f, ex.panel, region, out, { fs, lh, btnH });
     else if (ex.menu) menuRegion(f, ex.menu, region, out, { fs, lh, btnH });
-    else free = courseRegion(f, ex, region, out, { fs, rowH });
+    else free = courseRegion(f, ex, region, out, { fs, rowH }, fx);
     // 孩子立繪：只在沒有面板／商店／選單時放，並且只放在空位上（直屏＝課程列下方，橫屏＝左欄對話下方）
     const portraitSlot = p ? free : (ex.shop || ex.panel || ex.menu ? null : leftFree);
     if (portraitSlot && ex.portraitId) placePortrait(f, out, ex.portraitId, portraitSlot);
@@ -251,7 +298,7 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     entries.forEach((e, i) => {
         const col = i % entryCols;
         const row = Math.floor(i / entryCols);
-        const inner = ew - (p ? 14 : 30);
+        const inner = ew - (p ? 14 : ENTRY_PAD_L);
         const label = fitOneLineSize(e.label, inner, fs, Math.round(fs * 0.75));
         const sub = e.sub ? entrySub(e, p ? fs - 1 : fs - 5, inner) : null;
         out.push({
@@ -272,6 +319,28 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     btns.forEach((b, i) => {
         out.push({ k: 'button', name: b.name, action: b.action, style: b.style, label: b.label, size: fs + (p ? 0 : -3), disabled: !b.enabled, x: rx + i * (bw + GAP_P), y: bottomY, w: bw, h: btnH });
     });
+    if (fx?.help.open) helpOverlay(f, fx.help, out);
+    // 外出結果小視窗畫在最上層：蓋住季事件等面板，點關閉後才輪到它們
+    if (ex.outingResult) outingResultOverlay(f, ex.outingResult, out);
+}
+
+/** 說明面板：蓋住整個修業頁內容區，標題、整段內文（縮字到能放下）、關閉鈕（動作同 ？ 鈕，再按一次收起） */
+function helpOverlay(f: UxFrame, help: SessionHelpView, out: UxItem[]): void {
+    const { x, y, w, h } = f.safe;
+    const pad = f.portrait ? 12 : 40;
+    const r = { x: x + pad, y: y + pad, w: w - pad * 2, h: h - pad * 2 };
+    out.push({ k: 'box', style: 'paper', ...r });
+    const p = f.portrait;
+    const titleH = p ? 28 : 56;
+    const closeH = p ? 44 : 92;
+    const innerX = r.x + (p ? 14 : 36);
+    const innerW = r.w - (p ? 28 : 72);
+    out.push({ k: 'text', text: help.title, size: p ? 18 : 40, color: 'ink', bold: true, x: innerX, y: r.y + (p ? 10 : 18), w: innerW, h: titleH });
+    const bodyY = r.y + (p ? 10 : 18) + titleH + GAP_P;
+    const bodyH = r.y + r.h - closeH - GAP_P * 2 - bodyY;
+    const fit = uxFitText(help.body, innerW, bodyH, p ? 15 : 30, p ? 11 : 20);
+    out.push({ k: 'text', text: help.body, size: fit.size, color: 'brown', wrap: true, valign: 'top', x: innerX, y: bodyY, w: innerW, h: bodyH });
+    out.push({ k: 'button', name: 'SessionHelpClose', action: 'help', style: 'gold', label: help.closeLabel, size: p ? 17 : 34, x: innerX, y: r.y + r.h - closeH - GAP_P, w: innerW, h: closeH });
 }
 
 interface RegionSizes { fs: number; lh: number; rowH: number; btnH: number }
@@ -280,7 +349,7 @@ interface RegionSizes { fs: number; lh: number; rowH: number; btnH: number }
  * 五張課程卡：每列左側放五維圖示，數值與預估「+N」放大，失敗率與教官加成縮成次要資訊；右側是教官頭像（外圈＝羈絆）。
  * 沒有 stat 欄位的課程沿用舊的整句文字排法。回傳課程列下方還剩的空位（放得下孩子立繪就用）。
  */
-function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'rowH'>): UxRect | null {
+function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'rowH'>, fx?: AcademySessionFxView): UxRect | null {
     const gap = f.portrait ? 4 : 8;
     let y = r.y;
     const guideH = f.portrait ? 18 : 40;
@@ -303,11 +372,11 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
             size: s.fs + 1, disabled: !c.enabled,
             x: r.x, y: ry, w: r.w, h: rowH,
         });
-        if (visual) courseVisual(f, c, { x: r.x, y: ry, w: textW, h: rowH }, out, s.fs);
+        if (visual) courseVisual(f, c, { x: r.x, y: ry, w: textW, h: rowH }, out, s.fs, fx ? fx.valueOf(c.stat ?? '', c.value ?? 0) : (c.value ?? 0));
         heads.forEach((m, j) => {
             const fromRight = heads.length - 1 - j;
             out.push({
-                k: 'head', id: m.id, bond: bondRingTier(m.bond),
+                k: 'head', id: m.id, bond: sessionBondTier(m.bond),
                 x: r.x + r.w - 8 - headSize - fromRight * step, y: ry + (rowH - headSize) / 2, w: headSize, h: headSize,
             });
         });
@@ -318,7 +387,7 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
 }
 
 /** 課程列內容（疊在按鈕上）：圖示、大字數值＋成長、次要資訊一行 */
-function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number): void {
+function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number, shown: number): void {
     const p = f.portrait;
     const iconS = Math.round(r.h - (p ? 10 : 16));
     const ix = r.x + 8;
@@ -341,7 +410,7 @@ function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[
     const bigH = big * 1.3;
     const smallH = small * 1.3;
     const top = r.y + (r.h - bigH - smallH) / 2;
-    const value = String(c.value ?? '');
+    const value = String(shown);
     const valueW = Math.ceil(uxTextWidth(value, big)) + 4;
     out.push({ k: 'text', text: value, size: big, color: 'cream', bold: true, x: tx, y: top, w: Math.min(valueW, tw), h: bigH });
     if (c.gain && tw > valueW + 8) {
@@ -353,6 +422,9 @@ function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[
 
 /** 課程列最多畫幾位教官頭像 */
 const COURSE_HEAD_SLOTS = 2;
+
+/** 橫屏入口鈕的左右留白（文字可用寬度 = 格寬 − 這個值） */
+const ENTRY_PAD_L = 30;
 
 function wrapped(out: UxItem[], text: string, size: number, color: 'cream' | 'ink' | 'brown', r: UxRect): number {
     if (!text) return 0;
