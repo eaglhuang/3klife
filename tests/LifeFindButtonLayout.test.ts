@@ -4,6 +4,7 @@
  * 不超出畫面、不與 avoid 重疊、碰到就往上、仍放不下再往左、放不下則 fits=false；Rect 的 x 是左緣。
  */
 import { assert, TestSuite } from './TestRunner';
+import { layoutMailEnvelope, mailEnvelopeSize } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
 import {
     FIND_BUTTON_MIN_H_LANDSCAPE, FIND_BUTTON_MIN_H_PORTRAIT, findButtonSize, layoutFindButton, rectsOverlap, unitOf,
     type Rect,
@@ -95,6 +96,26 @@ export function createLifeFindButtonLayoutSuite(): TestSuite {
     suite.test('rectsOverlap：只貼邊不算重疊', () => {
         assert.isFalse(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 10, y: 0, w: 5, h: 5 }));
         assert.isTrue(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 9, y: 9, w: 5, h: 5 }));
+    });
+
+    suite.test('信封鈕：直式比橫式大；貼找人鈕右緣、在它正上方', () => {
+        const land = mailEnvelopeSize(844, 390);
+        const port = mailEnvelopeSize(390, 844);
+        assert.isTrue(port.w > land.w);
+        const find = layoutFindButton(1280, 720, []);
+        const box = layoutMailEnvelope(1280, 720, find, []);
+        assert.isTrue(box.fits);
+        assert.equals(find.x + find.w, box.x + box.w);
+        assert.isTrue(box.y >= find.y + find.h);
+    });
+
+    suite.test('信封鈕：碰到 avoid 就往上；全擋住則 fits=false', () => {
+        const find = layoutFindButton(390, 844, []);
+        const base = layoutMailEnvelope(390, 844, find, []);
+        const blocked = layoutMailEnvelope(390, 844, find, [base]);
+        assert.isTrue(blocked.fits);
+        assert.isTrue(blocked.y > base.y);
+        assert.isFalse(layoutMailEnvelope(390, 844, find, [{ x: -195, y: -422, w: 390, h: 844 }]).fits);
     });
 
     return suite;

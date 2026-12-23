@@ -112,7 +112,9 @@ import { FindPersonResolver } from '../FindPersonResolver';
 import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
 import { LifeFindButton } from './LifeFindButton';
 import type { LifeFindButtonHandle } from './LifeFindButton';
-import { layoutBottomRow, type Rect as FindRect } from '../LifeFindButtonLayout';
+import { layoutBottomRow, layoutFindButton, type Rect as FindRect } from '../LifeFindButtonLayout';
+import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
+import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
 import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
 import { dayItinerary } from '../../../core/life/LifeWhereabouts';
@@ -263,6 +265,8 @@ const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
+/** 信箱面板的節點名（與 FIND_BUTTON_SHOW_PAGES 一致） */
+const MIND_MAILBOX_PANEL = 'MindMailboxPanel';
 
 /** 本機偏好（首次提示的已看進度）；localStorage 不可用時回 null，提示照常顯示但不記錄 */
 export function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
@@ -596,6 +600,15 @@ export class LifeProtoScene extends Component {
     /** 目前找人鈕避讓的矩形（疊著要放的頁面時，頁面按鈕的位置） */
     private findAvoid: FindRect[] = [];
     private findAvoidKey = '';
+    /** 武將信箱（大街才有）：面板本體由本場景建，入口自己的信封鈕在下面（PROG-2-12771 接大街） */
+    private mindPanel: MindRequestPanel | null = null;
+    private mailBtn: Node | null = null;
+    private mailIcon: Node | null = null;
+    private mailIconGfx: Graphics | null = null;
+    private mailDot: Node | null = null;
+    private mailDotGfx: Graphics | null = null;
+    private mailKey = '';
+    private mailAcc = 0;
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -1440,6 +1453,107 @@ export class LifeProtoScene extends Component {
         this.refreshFindButton();
     }
 
+    /** 武將信箱（大街）：面板由本場景建、入口自己的面板入口隱藏；回應走 session，來信先不接（武將來信本版不上） */
+    private buildMailEntry(): void {
+        this.mindPanel = new MindRequestPanel({
+            hideEntry: true,
+            mailbox: () => services().session.mindMailbox(),
+            nameOf: (id) => services().session.mindNameOf(id),
+            markRead: (id) => services().session.markMindRequestRead(id),
+            resolve: (id, accept) => {
+                // TODO lordDeeds 呼叫點（等大地圖組介面）
+                return services().session.resolveMindRequest(id, accept);
+            },
+            bringToFront: (node) => { node.setSiblingIndex(this.node.children.length - 1); },
+            lookup: (key, ...args) => services().i18n.t(key, ...args),
+            onFind: (generalId) => { this.visitGeneral(generalId); },
+        }, this.node);
+        this.mailBtn = makeBox(this.node, 'LifeMailEnvelope', new Color(120, 70, 30, 245));
+        this.mailIcon = newUiNode('Icon', this.mailBtn);
+        this.mailIconGfx = this.mailIcon.addComponent(Graphics);
+        this.mailDot = newUiNode('MailDot', this.mailBtn);
+        this.mailDotGfx = this.mailDot.addComponent(Graphics);
+        this.mailBtn.active = false;
+        onTapButton(this.mailBtn, () => this.onMailTap());
+        this.refreshMailEntry();
+    }
+
+    private mindPanelOpen(): boolean {
+        return !!this.mindPanel?.isOpen;
+    }
+
+    private onMailTap(): void {
+        const panel = this.mindPanel;
+        if (!panel) return;
+        if (panel.isOpen) { this.closeMindPanel(); return; }
+        // 登記成「帶我去會關掉」的頁面（closeFindStack 用完會清掉，所以每次開都登記）
+        this.pageClosers[MIND_MAILBOX_PANEL] = () => this.closeMindPanel();
+        panel.open();
+        this.layoutSlotSkip();
+        this.refreshMailEntry();
+        this.refreshFindButton();
+    }
+
+    private closeMindPanel(): void {
+        this.mindPanel?.close();
+        this.layoutSlotSkip();
+        this.refreshMailEntry();
+        this.refreshFindButton();
+    }
+
+    /** 每秒（與開關頁時）刷新紅點；紅點＝有待回應請求或未讀紀要 */
+    private refreshMailEntry(): void {
+        const panel = this.mindPanel;
+        if (!panel || !this.mailDot) return;
+        const unread = panel.mailState.unread > 0;
+        if (this.mailDot.active !== unread) this.mailDot.active = unread;
+    }
+
+    /** 每次找人鈕刷新時同步：位置（直式較大、避開找人鈕與開著的頁面）、顯示條件（找人鈕顯示、信箱沒開、放得下） */
+    private syncMailEntry(): void {
+        const btn = this.mailBtn;
+        if (!btn || !btn.isValid || !this.built || !this.mindPanel) return;
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        const box = layoutMailEnvelope(this.w, this.h, find, this.findAvoid);
+        const show = this.findShown && box.fits && !this.mindPanelOpen();
+        const key = `${box.x}|${box.y}|${box.w}`;
+        if (key !== this.mailKey) {
+            this.mailKey = key;
+            placeBox(btn, box.x, box.y, box.w, box.h);
+            this.drawMailIcon(box.w, box.h);
+        }
+        if (btn.active !== show) btn.active = show;
+    }
+
+    /** 信封圖示（直式筆畫較粗）與紅點；尺寸變了才重畫 */
+    private drawMailIcon(w: number, h: number): void {
+        const icon = this.mailIcon;
+        const iconGfx = this.mailIconGfx;
+        const dot = this.mailDot;
+        const dotGfx = this.mailDotGfx;
+        if (!icon || !iconGfx || !dot || !dotGfx) return;
+        const pad = w * 0.16;
+        placeBox(icon, pad, pad, w - pad * 2, h - pad * 2);
+        const iw = w - pad * 2;
+        const ih = h - pad * 2;
+        iconGfx.clear();
+        iconGfx.fillColor = new Color(255, 240, 200, 255);
+        iconGfx.rect(0, 0, iw, ih);
+        iconGfx.fill();
+        iconGfx.strokeColor = new Color(120, 70, 30, 255);
+        iconGfx.lineWidth = Math.max(2, ih * 0.08);
+        iconGfx.moveTo(0, ih);
+        iconGfx.lineTo(iw / 2, ih * 0.45);
+        iconGfx.lineTo(iw, ih);
+        iconGfx.stroke();
+        const d = w * 0.3;
+        placeBox(dot, w - d, h - d, d, d);
+        dotGfx.clear();
+        dotGfx.fillColor = new Color(235, 50, 40, 255);
+        dotGfx.circle(d / 2, d / 2, d / 2);
+        dotGfx.fill();
+    }
+
     /** 找人「帶我去」與之後信箱共用：正式武將 id（如 zhang-fei）→ 找出他目前場所並切過去；回傳是否成功 */
     public visitGeneral(generalId: string): boolean {
         return this.visitLife(this.lifeIdOf(generalId));
@@ -1517,6 +1631,7 @@ export class LifeProtoScene extends Component {
                 const page = this.node.getChildByName(n);
                 if (page && FIND_BUTTON_SHOW_PAGES.indexOf(n) >= 0) this.collectButtonRects(page, avoid);
             });
+            if (this.mindPanelOpen() && this.mindPanel) avoid.push(...this.mindPanel.occupiedRects());
             const key = JSON.stringify(avoid);
             if (key !== this.findAvoidKey) {
                 this.findAvoidKey = key;
@@ -1524,6 +1639,7 @@ export class LifeProtoScene extends Component {
                 btn.relayout(this.w, this.h, avoid);
             }
         }
+        this.syncMailEntry();
     }
 
     /** 收集節點底下（含子節點）名為頁面按鈕的矩形，換算成場景座標（中心為原點，x、y 為左下角） */
@@ -1605,6 +1721,7 @@ export class LifeProtoScene extends Component {
             else this.enterScene(STREET_SCENE_ID);
         });
         this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openFind() });
+        this.buildMailEntry();
         this.workBtn = makeBox(this.node, 'LifeWorkButton', new Color(150, 100, 50, 245));
         this.workLabel = makeLabel(this.workBtn, 'Text', 26, new Color(255, 246, 226, 255));
         this.workBtn.active = false;
@@ -2520,7 +2637,7 @@ export class LifeProtoScene extends Component {
             storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
             shopGameOpen: has(SHOP_GAME_PANEL),
             practiceOpen: has('LifeSkillPractice'),
-            panelOpen: this.anyOverlayOpen() || has('ShopEntry') || !!this.panelCtrl.getView().open,
+            panelOpen: this.anyOverlayOpen() || has('ShopEntry') || !!this.panelCtrl.getView().open || this.mindPanelOpen(),
             grabbing: this.grab.phase !== 'idle' || !!this.grabbedActor,
             encounterBusy: !!this.streetEncounter?.busy,
             firstVisitActive: !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching')),
@@ -3886,6 +4003,8 @@ export class LifeProtoScene extends Component {
 
     public update(dt: number): void {
         this.refreshFindButton();
+        this.mailAcc += dt;
+        if (this.mailAcc >= 1) { this.mailAcc = 0; this.refreshMailEntry(); }
         this.syncStreetFigures();
         if (this.sceneLineLeft > 0) {
             this.sceneLineLeft -= dt;
@@ -4152,6 +4271,7 @@ export class LifeProtoScene extends Component {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
         step('findBtn.destroy', () => this.findBtn?.destroy());
+        step('mindPanel.clear', () => { this.mindPanel = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
         step('workAct.cancel', () => this.cancelWork());
         step('workBtn.destroy', () => { if (this.workBtn && this.workBtn.isValid) this.workBtn.destroy(); this.workBtn = null; this.workLabel = null; });
         this.findBtn = null;
