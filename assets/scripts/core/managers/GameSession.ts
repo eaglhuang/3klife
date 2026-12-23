@@ -22,7 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
-import { normalizeLordDeedState, record as recordLordDeed, recent as recentLordDeeds, summary as lordDeedSummary, exportText as exportLordDeeds, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+import { normalizeLordDeedState, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
@@ -2513,6 +2513,7 @@ export class GameSession implements AcademyRecordPort {
         if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
+        this._noteLordBond(generalId, { kind: 'practice', result: result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
         // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
         const grant = planPracticeProductGrant(skillId, result.outcome);
@@ -2604,10 +2605,23 @@ export class GameSession implements AcademyRecordPort {
     /** 主公與武將互動明細與總結（存檔 lordDeeds、lordSum，選填；舊檔缺值＝空，版號不升）；只經下列四個介面讀寫 */
     private _lordDeeds: LordDeedState = {};
 
-    public recordLordDeed(generalId: string, input: LordDeedInput): LordDeedRecordResult { return recordLordDeed(this._lordDeeds, generalId, input); }
-    public recentLordDeeds(generalId: string, n: number, filter?: string | ((r: LordDeedRecord) => boolean)): LordDeedRecord[] { return recentLordDeeds(this._lordDeeds, generalId, n, filter); }
-    public lordDeedSummary(generalId: string): LordDeedSummary { return lordDeedSummary(this._lordDeeds, generalId); }
-    public exportLordDeeds(generalIds?: readonly string[]): string { return exportLordDeeds(this._lordDeeds, generalIds); }
+    /** 主公與武將互動：完成處記一筆；內部出錯吞掉，不讓原動作失敗（season 取自時鐘，atSec 為牆上時間秒）。 */
+    private _noteLordBond(generalId: string, input: Omit<LordDeedInput, 'season' | 'atSec'>): void {
+        try {
+            lordBondRecordFn(this._lordDeeds, generalId, { ...input, season: this._clock.state.totalSeasonsElapsed, atSec: Math.floor(Date.now() / 1000) });
+        } catch {
+            // 記錄失敗不影響玩法
+        }
+    }
+
+    /** 唯一寫入點（完成處才記；失敗、取消、錢不夠不記）。 */
+    public lordBondRecord(generalId: string, input: LordDeedInput): LordDeedRecordResult { return lordBondRecordFn(this._lordDeeds, generalId, input); }
+    /** 查詢介面：最近幾筆（只供讀取）。 */
+    public lordBondRecent(generalId: string, n: number, filter?: string | ((r: LordDeedRecord) => boolean)): LordDeedRecord[] { return lordBondRecentFn(this._lordDeeds, generalId, n, filter); }
+    /** 查詢介面：總結與推算（favor、stayMinutes 只供讀取，不得用於玩法或付費推薦）。 */
+    public lordBondSummary(generalId: string): LordDeedSummary { return lordBondSummaryFn(this._lordDeeds, generalId); }
+    /** 匯出介面：只含代號與數字。 */
+    public lordBondExport(generalIds?: readonly string[]): string { return lordBondExportFn(this._lordDeeds, generalIds); }
 
     public get lifeBonds(): LifeBond[] { return this._lifeBonds.map((b) => ({ ...b })); }
 
@@ -3058,6 +3072,7 @@ export class GameSession implements AcademyRecordPort {
         if (giftValue > 0) {
             this.reportYear1Goal({ type: 'home-gift' });
             this._bumpLordDeed('gift');
+            this._noteLordBond(uid, { kind: 'gift' });
         }
         return this._femaleSystem.giftAffection[uid] ?? 0;
     }
@@ -3246,6 +3261,7 @@ export class GameSession implements AcademyRecordPort {
             this._inventoryRecords = result.records;
             // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）
             this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
+            this._noteLordBond(generalUid, { kind: 'equip' });
         }
         return result;
     }
@@ -7555,6 +7571,7 @@ export class GameSession implements AcademyRecordPort {
     public async assignHallTask(taskId: string, generalId: string): Promise<boolean> {
         if (taskId.length === 0 || !this._rosterRead().some((g) => g.id === generalId && !isCaptive(g))) return false;
         this._hallAssignments = { ...this._hallAssignments, [taskId]: generalId };
+        this._noteLordBond(generalId, { kind: 'order' });
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -7761,6 +7778,7 @@ export class GameSession implements AcademyRecordPort {
         const ids = deployedIds.filter((id) => roster.some((g) => g.id === id));
         ids.forEach((generalId, index) => {
             this._mindWrite().record({ generalId, season, kind: 'BATTLE_RESULT', outcome: won ? 'SUCCESS' : 'FAIL', tags: ['battle'], label: '出征', isLead: index === 0 });
+            this._noteLordBond(generalId, { kind: 'battle', result: won ? 'success' : 'fail' });
             // 友誼：主將／編入出戰、同勝或同敗（PROG-2-9954）
             this.applyFriendshipAction(index === 0 ? 'combat_main_commander' : 'combat_deploy_in_army', generalId);
             this.applyFriendshipAction(won ? 'combat_victory_together' : 'combat_defeat_together', generalId);
@@ -7770,8 +7788,12 @@ export class GameSession implements AcademyRecordPort {
             if (duel.winner === Faction.Player && duel.winnerGeneralId) {
                 this._mindWrite().record({ generalId: duel.winnerGeneralId, season, kind: 'DUEL', outcome: 'SUCCESS', tags: ['duel'], label: '單挑' });
                 this._incrementCareerStat(duel.winnerGeneralId, 'duelsWon', 1);
+                this._noteLordBond(duel.winnerGeneralId, { kind: 'duel', result: 'success' });
             }
-            if (duel.loser === Faction.Player && duel.loserGeneralId) this._mindWrite().record({ generalId: duel.loserGeneralId, season, kind: 'DUEL', outcome: 'FAIL', tags: ['duel'], label: '單挑', ...(duel.winnerGeneralId ? { partnerId: duel.winnerGeneralId } : {}) });
+            if (duel.loser === Faction.Player && duel.loserGeneralId) {
+                this._mindWrite().record({ generalId: duel.loserGeneralId, season, kind: 'DUEL', outcome: 'FAIL', tags: ['duel'], label: '單挑', ...(duel.winnerGeneralId ? { partnerId: duel.winnerGeneralId } : {}) });
+                this._noteLordBond(duel.loserGeneralId, { kind: 'duel', result: 'fail' });
+            }
         }
     }
 
@@ -9126,6 +9148,7 @@ export class GameSession implements AcademyRecordPort {
         const current = this._tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
         this._tallyLoyalty = { ...this._tallyLoyalty, [generalId]: { ...current, loyalty: Math.min(SEASON_PERSONALITY_TUNING.loyaltyMax, current.loyalty + plan.loyaltyDelta) } };
         this._payrollGiftLog = commitPayrollGift(this._payrollGiftLog, plan);
+        this._noteLordBond(generalId, { kind: 'payroll' });
         await this._autoSaveAfterTallyChange();
         return plan;
     }
@@ -9901,7 +9924,10 @@ export class GameSession implements AcademyRecordPort {
             .map((c) => c.capturedGeneralId));
         const duel = applyDuelAftermath(roster, planDuelAftermath(options.duelOutcomes ?? [], new Set(roster.map((g) => g.id)), captureHandledIds));
         roster = duel.roster;
-        duel.promotions.forEach(({ generalId, rank }) => rankPromotions.push({ generalId, rank, title: generalRankTitle(rank) }));
+        duel.promotions.forEach(({ generalId, rank }) => {
+            rankPromotions.push({ generalId, rank, title: generalRankTitle(rank) });
+            this._noteLordBond(generalId, { kind: 'promoted' });
+        });
         this._tallyNotices.push(...duel.fameNotices);
         for (const dead of duel.fallen) {
             this._tallyNotices.push(duelFallenSpec(dead.name ?? dead.id));
@@ -10525,8 +10551,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
+        const fields: Pick<PlayerSaveSnapshot, 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };

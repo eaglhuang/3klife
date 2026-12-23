@@ -1,6 +1,8 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { decodeLordDeeds, encodeLordDeeds, LORD_DEEDS_PER_GENERAL, STAY_SEC_CAP, type LordDeedRecord } from '../assets/scripts/shared/LordDeedsCodec';
-import { exportText, normalizeLordDeedState, record, recent, summary, type LordDeedState } from '../assets/scripts/shared/LordDeedsStore';
+import { exportText, FALLBACK_SEQ_BASE, normalizeLordDeedState, record, recent, summary, type LordDeedState } from '../assets/scripts/shared/LordDeedsStore';
 
 const DAY = 86400;
 const at = (day: number, min = 0) => day * DAY + min * 60;
@@ -99,11 +101,10 @@ export function createLordDeedsStoreSuite(): TestSuite {
         assert.equals(undefined, s.lordDeeds, '沒有寫入');
     });
 
-    suite.test('opaque 字串：record 不改寫', () => {
+    suite.test('壞明細：record 把原字串搬到保留鍵，另起新串（不再拒寫）', () => {
         const s: LordDeedState = { lordDeeds: { g1: '9|1|1|1||pz' } };
-        const r = record(s, 'g1', { kind: 'work', season: 1, atSec: 0 });
-        assert.equals(false, r.ok, '拒寫');
-        assert.equals('9|1|1|1||pz', s.lordDeeds!['g1'], '原樣');
+        assert.equals(true, record(s, 'g1', { kind: 'work', season: 1, atSec: 0 }).ok, '照常記');
+        assert.equals('9|1|1|1||pz', s.lordDeeds!['g1~kept1'], '原字串保留');
     });
 
     suite.test('recent：最新在前；filter 可依動作過濾', () => {
@@ -139,6 +140,73 @@ export function createLordDeedsStoreSuite(): TestSuite {
         const line = exportText(s).split('\t');
         assert.equals('g9', line[0], 'id');
         assert.isTrue(/^[0-9a-z|,;_%-]*$/.test(line[1]), '明細只含代號與數字');
+    });
+
+
+    suite.test('壞串：原字串一字不差搬到保留鍵，該武將另起新串，之後照常記', () => {
+        const bad = 'garbage|!!';
+        const s: LordDeedState = { lordDeeds: { g1: bad } };
+        assert.equals(true, record(s, 'g1', { kind: 'work', season: 1, atSec: at(1) }).ok, '壞串後仍可記');
+        assert.equals(bad, s.lordDeeds!['g1~kept1'], '原字串原樣保留');
+        record(s, 'g1', { kind: 'gift', season: 1, atSec: at(2) });
+        assert.equals(2, recent(s, 'g1', 9).length, '新串連續記兩筆');
+        assert.equals(undefined, recent(s, 'g1~kept1', 9)[0], '保留鍵 recent 略過');
+        assert.equals(0, exportText(s).split('\n').filter((l) => l.startsWith('g1~kept')).length, '保留鍵匯出略過');
+    });
+
+    suite.test('二次損壞：不覆蓋第一份保留，改用 kept2', () => {
+        const s: LordDeedState = { lordDeeds: { g1: 'first|bad' } };
+        record(s, 'g1', { kind: 'work', season: 1, atSec: at(1) });
+        s.lordDeeds!['g1'] = 'second|bad';
+        record(s, 'g1', { kind: 'work', season: 1, atSec: at(2) });
+        assert.equals('first|bad', s.lordDeeds!['g1~kept1'], '第一份不動');
+        assert.equals('second|bad', s.lordDeeds!['g1~kept2'], '第二份另存');
+    });
+
+    suite.test('只壞總結：明細可讀，流水號沿用、照常接續', () => {
+        const s: LordDeedState = {};
+        for (let i = 0; i < 3; i++) record(s, 'g1', { kind: 'work', season: i, atSec: at(i) });
+        const before = decodeLordDeeds(s.lordDeeds!['g1']);
+        s.lordSum!['g1'] = 'broken|sum';
+        record(s, 'g1', { kind: 'work', season: 9, atSec: at(9) });
+        const d = decodeLordDeeds(s.lordDeeds!['g1']);
+        assert.equals(before.firstSeq, d.firstSeq, '明細可讀：流水號沿用，不跳號');
+        assert.equals(4, d.records.reduce((a, r) => a + r.count, 0), '照常接續');
+        assert.equals('broken|sum', s.lordSum!['g1~kept1'], '壞總結保留');
+    });
+
+    suite.test('兩份都壞：流水號改用大數基準，不從 1 開始', () => {
+        const s: LordDeedState = { lordDeeds: { g1: 'bad1' }, lordSum: { g1: 'bad2' } };
+        record(s, 'g1', { kind: 'work', season: 1, atSec: 500 });
+        const d = decodeLordDeeds(s.lordDeeds!['g1']);
+        assert.isTrue(d.firstSeq >= FALLBACK_SEQ_BASE, '起點在大數基準');
+        assert.equals('bad1', s.lordDeeds!['g1~kept1'], '明細保留');
+        assert.equals('bad2', s.lordSum!['g1~kept1'], '總結保留');
+    });
+
+    suite.test('保留鍵不可被當成武將寫入', () => {
+        const s: LordDeedState = {};
+        assert.equals(false, record(s, 'g1~kept1', { kind: 'work', season: 1, atSec: 0 }).ok, '拒寫');
+    });
+
+    suite.test('守門：推算值（stayMinutes、LordDeedSummary、lordBondSummary）只能在 LordDeedsStore 與 GameSession 出現', () => {
+        const root = path.resolve(__dirname, '../assets/scripts');
+        const allowed = new Set([
+            path.resolve(root, 'shared/LordDeedsStore.ts'),
+            path.resolve(root, 'core/managers/GameSession.ts'),
+        ]);
+        const hits: string[] = [];
+        const walk = (dir: string): void => {
+            for (const name of fs.readdirSync(dir)) {
+                const full = path.join(dir, name);
+                if (fs.statSync(full).isDirectory()) { walk(full); continue; }
+                if (!name.endsWith('.ts') || allowed.has(path.resolve(full))) continue;
+                const text = fs.readFileSync(full, 'utf8');
+                if (/stayMinutes|LordDeedSummary|lordBondSummary/.test(text)) hits.push(path.relative(root, full));
+            }
+        };
+        walk(root);
+        assert.equals(0, hits.length, `推算值被外部讀取：${hits.join(', ')}`);
     });
 
     return suite;
