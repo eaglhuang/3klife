@@ -43,13 +43,31 @@ export interface ScheduleSlot {
     whyKey?: string;
 }
 
-/** 和仇人同場同時段的事件掛鉤：只給代號與雙方，台詞由中台產，不改任何數值 */
-export interface ScheduleEncounter {
-    code: typeof GRUDGE_ENCOUNTER;
+/** 發生過的一次撞上（節流用；呼叫端保存全城的紀錄） */
+export interface EncounterRecord {
     selfId: string;
     enemyId: string;
     day: number;
     period: SchedulePeriod;
+    /** 累計第幾季（ScheduleInput.seasonIndex） */
+    season: number;
+}
+
+/** 和仇人同場同時段的事件掛鉤：只給代號與雙方，台詞由中台產，不改任何數值 */
+export interface ScheduleEncounter extends EncounterRecord {
+    code: typeof GRUDGE_ENCOUNTER;
+}
+
+export const ENCOUNTER_LIMIT = { pairPerSeason: 2, pairGapDays: 5, cityPerDay: 1 } as const;
+
+const samePair = (r: EncounterRecord, a: string, b: string): boolean => (r.selfId === a && r.enemyId === b) || (r.selfId === b && r.enemyId === a);
+
+/** 這一對今天能不能撞上：全城一天一次；同一對每季兩次、至少隔 5 天 */
+export function encounterAllowed(log: readonly EncounterRecord[], a: string, b: string, day: number, season: number): boolean {
+    if (log.filter((r) => r.day === day).length >= ENCOUNTER_LIMIT.cityPerDay) return false;
+    const pair = log.filter((r) => samePair(r, a, b));
+    return pair.filter((r) => r.season === season).length < ENCOUNTER_LIMIT.pairPerSeason
+        && pair.every((r) => Math.abs(r.day - day) >= ENCOUNTER_LIMIT.pairGapDays);
 }
 export const GRUDGE_ENCOUNTER = 'EVT_GRUDGE_ENCOUNTER';
 /** 每種理由的說法數 */
@@ -94,8 +112,12 @@ export interface ScheduleInput {
     friends?: readonly ScheduleFriend[];
     /** 目前的仇人（strength 為負）；-70 以下才會有行動 */
     grudges?: ReadonlyArray<{ targetId: string; strength: number }>;
-    /** 仇人同一段日子的行程，用來判定撞上 */
+    /** 目前在城的仇人同一段日子的行程：判定撞上與避開；不在城的不要放 */
     enemies?: ReadonlyArray<{ id: string; slots: readonly ScheduleSlot[] }>;
+    /** 全城已發生的撞上紀錄（含其他人的）；省略＝還沒有。回傳的 encounters 由呼叫端併回 */
+    encounterLog?: readonly EncounterRecord[];
+    /** 累計第幾季，算「每季幾次」用；省略用 season */
+    seasonIndex?: number;
     /** 長輩當天行程（小孩跟著走） */
     parents?: readonly ScheduleFriend[];
     fixed?: ReadonlyArray<{ day: number; period: SchedulePeriod; kind: FixedKind; locationId: string }>;
@@ -391,6 +413,60 @@ function whyKeyOf(input: ScheduleInput, x: ScheduleSlot): string {
     return `life.why.${away ? 'player.away' : x.reason}.${n}`;
 }
 
+/** 出征、出巡的格子人不在城裡 */
+const isAway = (x: ScheduleSlot): boolean => x.reason === 'fixed.expedition' || x.reason === 'fixed.tour';
+
+/** 這個時段在城的仇人各在哪裡 */
+function enemyPlaces(input: ScheduleInput, day: number, period: SchedulePeriod): Array<{ id: string; locationId: string }> {
+    return (input.enemies ?? []).reduce<Array<{ id: string; locationId: string }>>((out, e) =>
+        out.concat(e.slots.filter((o) => o.day === day && o.period === period && !isAway(o)).map((o) => ({ id: e.id, locationId: o.locationId }))), []);
+}
+
+/** 盯人時待的地方（不和他同一處） */
+const WATCH_SPOTS: readonly string[] = ['mkt_teahouse', 'mkt_street', 'mkt_guild'];
+
+/** 沒觸發撞上時讓開：換一件不在仇人那裡做的事；大事頭幾天仍從同一件事裡挑 */
+function stepAside(input: ScheduleInput, slots: readonly ScheduleSlot[], index: number): ScheduleSlot {
+    const x = slots[index];
+    const s = input.subject;
+    const used = new Set(slots.filter((_, i) => i !== index).map((o) => o.activity));
+    const pickOf = <T>(list: readonly T[]): T => list[Math.floor(scheduleRoll(`${input.seed}|${s.id}|${x.day}|${x.period}|aside`) * list.length)];
+    if (s.age < ADULT_AGE) {
+        const acts = (s.age < INFANT_AGE ? ['nap', 'sun_bath', 'lullaby'] : ['help_at_home', 'play_sword']).filter((a) => !used.has(a));
+        return acts.length === 0 ? x : { ...x, locationId: HOME_PLACE, activity: pickOf(acts), companionId: null, reason: 'child.home', reasonRef: null };
+    }
+    const type: StagedType | null = x.reason === 'mourn.acute' ? 'kinDeath' : x.reason.startsWith('joy.') ? (x.reason.slice(4) as StagedType) : null;
+    const pool: Array<readonly [string, string]> = type
+        ? POOLS[type].filter((p) => p[2].includes(PERIOD_LETTER[x.period])).map((p) => [p[0] === OWN ? ownPlace(s) : p[0], p[1]] as const)
+        : EXTRAS.filter((c) => c.periods.includes(x.period) && (c.entry.locationId !== HOME_PLACE || s.married)).map((c) => [c.entry.locationId, c.entry.activity] as const);
+    const taken = new Set(enemyPlaces(input, x.day, x.period).map((o) => o.locationId));
+    const free = pool.filter(([place, activity]) => (place === HOME_PLACE || !taken.has(place)) && (!input.locations || input.locations.includes(place)) && !used.has(activity));
+    if (free.length === 0) return x;
+    const [locationId, activity] = pickOf(free);
+    return type ? { ...x, locationId, activity } : { ...x, locationId, activity, companionId: null, reason: 'innate', reasonRef: null };
+}
+
+/** 一天的撞上：准了就發掛鉤，不准就讓開（派定的差事挪不動，只是不發） */
+function settleEncounters(input: ScheduleInput, slots: ScheduleSlot[], log: EncounterRecord[], found: ScheduleEncounter[]): void {
+    const self = input.subject.id;
+    const season = input.seasonIndex ?? input.season;
+    for (let i = 0; i < slots.length; i++) {
+        const x = slots[i];
+        if (x.period === 'night' || x.locationId === HOME_PLACE || isAway(x)) continue;
+        const there = enemyPlaces(input, x.day, x.period).filter((o) => o.locationId === x.locationId);
+        if (there.length === 0) continue;
+        // 紀錄裡已有的那一次（重排時）：照舊，不重複發
+        if (there.every((o) => log.some((r) => samePair(r, self, o.id) && r.day === x.day && r.period === x.period))) continue;
+        if (there.length === 1 && encounterAllowed(log, self, there[0].id, x.day, season)) {
+            const record: EncounterRecord = { selfId: self, enemyId: there[0].id, day: x.day, period: x.period, season };
+            log.push(record);
+            found.push({ code: GRUDGE_ENCOUNTER, ...record });
+            continue;
+        }
+        if (!x.reason.startsWith('fixed.')) slots[i] = stepAside(input, slots, i);
+    }
+}
+
 const SCORE = { table: 30, named: 55, noise: 22, yesterday: 15, dayBefore: 8, pickFloor: 0.4, friendWeekly: 3, namedWeekly: 5, nightRest: 45, friendThreshold: 30, nudgeChance: 1 / 3, eventSlotsPerDay: 2 };
 
 const traitValue = (s: ScheduleSubject, t: LifeTrait): number => s.innate[t] + (s.delta[t] ?? 0);
@@ -560,6 +636,8 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
     const stage = child ? null : stageOf(input, day);
     const acute = stage?.phase === 'acute' ? stage : null;
     const foe = (input.grudges ?? []).filter((g) => g.strength <= -70).sort((a, b) => a.strength - b.strength)[0];
+    // 仇人今天在城就盯著，不在城才打聽
+    const foeHere = !!foe && SCHEDULE_PERIODS.some((p) => enemyPlaces(input, day, p).some((o) => o.id === foe.targetId));
     // 同一件事一天最多一次（玩家派的固定格除外）
     const used = new Set<string>();
     let pulled = false;
@@ -592,8 +670,17 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
         const blocked = (activity: string): boolean => (habitFull && activity === habit) || (period !== 'night' && same >= 1 && activity === before);
         if (foe) {
             const base = foe.strength <= -90 ? 40 : 25;
-            const ask = period === 'morning' || period === 'afternoon' ? 'mkt_guild' : 'mkt_teahouse';
-            if (period !== 'night') candidates.push({ entry: { locationId: ask, activity: 'ask_enemy', companionRule: 'solo' }, base, named: false });
+            if (foeHere) {
+                const taken = enemyPlaces(input, day, period).map((o) => o.locationId);
+                const spots = WATCH_SPOTS.filter((p) => !taken.includes(p) && (!open || open.has(p)));
+                if (period !== 'night' && spots.length > 0) {
+                    const spot = spots[Math.floor(scheduleRoll(`${input.seed}|${s.id}|${day}|${period}|watch`) * spots.length)];
+                    candidates.push({ entry: { locationId: spot, activity: 'watch_enemy', companionRule: 'solo' }, base, named: false });
+                }
+            } else if (period !== 'night') {
+                const ask = period === 'morning' || period === 'afternoon' ? 'mkt_guild' : 'mkt_teahouse';
+                candidates.push({ entry: { locationId: ask, activity: 'ask_enemy', companionRule: 'solo' }, base, named: false });
+            }
             if (period === 'morning' || period === 'afternoon' || period === 'evening') candidates.push({ entry: { locationId: 'mil_arena', activity: 'hit_dummy', companionRule: 'solo' }, base, named: false });
         }
         if (acute) {
@@ -612,7 +699,7 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
             if ((open && !open.has(entry.locationId)) || blocked(entry.activity) || used.has(entry.activity)) continue;
             const one = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? input : { ...input, events: [] }, day, period, entry, c.base, c.named, recent, salt);
             const dup = scored.findIndex((x) => x.entry.activity === entry.activity);
-            if (one.entry.activity === 'ask_enemy' || one.entry.activity === 'hit_dummy') { one.reason = 'grudge'; one.ref = foe!.targetId; }
+            if (one.entry.activity === 'ask_enemy' || one.entry.activity === 'watch_enemy' || one.entry.activity === 'hit_dummy') { one.reason = 'grudge'; one.ref = foe!.targetId; }
             if (dup < 0) scored.push(one);
             else if (one.score > scored[dup].score) scored[dup] = one;
         }
@@ -663,22 +750,16 @@ export const formulaScheduleProvider: SyncScheduleProvider = {
     plan(input: ScheduleInput): ScheduleResult {
         const out: ScheduleResult = { slots: [], nudges: [], encounters: [] };
         const history: ScheduleSlot[] = (input.previous ?? []).filter((x) => x.day < input.startDay);
+        const log: EncounterRecord[] = (input.encounterLog ?? []).slice();
         for (let day = input.startDay; day < input.startDay + input.days; day++) {
             const taken = new Set<string>();
             for (let d = day - 6; d < day; d++) taken.add(signature(history.filter((x) => x.day === d)));
             let result = planDay(input, day, history, 0);
             for (let salt = 1; salt <= 8 && taken.has(signature(result.slots)); salt++) result = planDay(input, day, history, salt);
+            settleEncounters(input, result.slots, log, out.encounters);
             for (const x of result.slots) x.whyKey = whyKeyOf(input, x);
             history.push(...result.slots);
             out.slots.push(...result.slots);
-            for (const x of result.slots) {
-                if (x.period === 'night' || x.locationId === HOME_PLACE) continue;
-                for (const e of input.enemies ?? []) {
-                    if (e.slots.some((o) => o.day === x.day && o.period === x.period && o.locationId === x.locationId)) {
-                        out.encounters.push({ code: GRUDGE_ENCOUNTER, selfId: input.subject.id, enemyId: e.id, day: x.day, period: x.period });
-                    }
-                }
-            }
             out.nudges.push(...result.nudges);
         }
         return out;

@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { adaptHeroScheduleTable } from '../assets/scripts/shared/HeroScheduleTable';
-import { GRUDGE_ENCOUNTER, eventPhase, formulaScheduleProvider, isInterludeDay, isRememberDay, type ScheduleInput, type ScheduleSubject, zeroTraits } from '../assets/scripts/shared/LifeSchedule';
+import { GRUDGE_ENCOUNTER, encounterAllowed, eventPhase, formulaScheduleProvider, isInterludeDay, isRememberDay, type ScheduleInput, type ScheduleSubject, zeroTraits } from '../assets/scripts/shared/LifeSchedule';
 import { TestSuite, assert } from './TestRunner';
 
 const TABLE = adaptHeroScheduleTable(JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/hero-daily-schedule-spring.json'), 'utf8')));
@@ -206,12 +206,56 @@ export function createLifeScheduleSuite(): TestSuite {
     suite.test('深仇有行動；和仇人同場同時段只回事件代號與雙方', () => {
         const grudges = [{ targetId: 'lu-bu', strength: -100 }];
         const alone = plan(input({ days: 30, grudges }));
+        const elsewhere = (day: number, period: 'morning' | 'noon' | 'afternoon' | 'evening' | 'night') => ({ day, period, locationId: 'nowhere', activity: 'x', companionId: null, reason: 'innate' as const, reasonRef: null });
+        const around = Array.from({ length: 30 }, (_, i) => elsewhere(i + 1, 'night'));
         assert.isTrue(alone.slots.some((x) => x.activity === 'ask_enemy') && alone.slots.some((x) => x.activity === 'hit_dummy'), '打聽與練木人');
         assert.isTrue(plan(input({ days: 30, grudges: [{ targetId: 'lu-bu', strength: -40 }] })).slots.every((x) => x.reason !== 'grudge'), '宿怨不行動');
-        const meet = alone.slots.find((x) => x.period !== 'night' && x.locationId !== 'home_lord_mansion')!;
-        const out = plan(input({ days: 30, grudges, enemies: [{ id: 'lu-bu', slots: [meet] }] }));
-        assert.equals(JSON.stringify([{ code: GRUDGE_ENCOUNTER, selfId: 'guan-yu', enemyId: 'lu-bu', day: meet.day, period: meet.period }]), JSON.stringify(out.encounters), '撞上');
-        assert.equals(JSON.stringify(alone.slots), JSON.stringify(out.slots), '不改行程');
+        const base = plan(input({ days: 30, grudges, enemies: [{ id: 'lu-bu', slots: around }] })).slots;
+        const meet = base.find((x) => x.period !== 'night' && x.reason !== 'grudge' && !['home_lord_mansion', 'mkt_teahouse', 'mkt_street', 'mkt_guild'].includes(x.locationId))!;
+        const slots = around.concat([{ ...meet, reason: 'innate' as const }]);
+        const out = plan(input({ days: 30, grudges, enemies: [{ id: 'lu-bu', slots }] }));
+        assert.equals(JSON.stringify([{ code: GRUDGE_ENCOUNTER, selfId: 'guan-yu', enemyId: 'lu-bu', day: meet.day, period: meet.period, season: 0 }]), JSON.stringify(out.encounters), '撞上');
+        assert.equals(JSON.stringify(base), JSON.stringify(out.slots), '觸發的那次不改行程');
+    });
+
+    /** 仇人照著他本來的行程走：每一格都想撞上 */
+    const shadow = (days: number) => plan(input({ days, grudges: [{ targetId: 'lu-bu', strength: -100 }] })).slots;
+    const clashes = (mine: ReturnType<typeof plan>['slots'], theirs: ReturnType<typeof plan>['slots']) => mine.filter((x) => x.period !== 'night' && x.locationId !== 'home_lord_mansion'
+        && !x.reason.startsWith('fixed.') && theirs.some((o) => o.day === x.day && o.period === x.period && o.locationId === x.locationId));
+
+    suite.test('撞上節流：同一對每季兩次、至少隔 5 天；沒觸發就讓開', () => {
+        const theirs = shadow(60);
+        const args = input({ days: 60, grudges: [{ targetId: 'lu-bu', strength: -100 }], enemies: [{ id: 'lu-bu', slots: theirs }], seasonIndex: 4 });
+        const out = plan(args);
+        assert.equals(2, out.encounters.length, '一季兩次');
+        assert.isTrue(out.encounters[1].day - out.encounters[0].day >= 5, '間隔');
+        const met = clashes(out.slots, theirs).map((x) => `${x.day}/${x.period}`).join(',');
+        assert.equals(out.encounters.map((x) => `${x.day}/${x.period}`).join(','), met, '同地同時段只剩觸發的那兩次');
+        const again = plan({ ...args, encounterLog: out.encounters });
+        assert.equals(0, again.encounters.length, '紀錄裡有了不重發');
+        assert.equals(JSON.stringify(out.slots), JSON.stringify(again.slots), '重排結果相同');
+        assert.equals(2, plan({ ...args, seasonIndex: 5, startDay: 61, encounterLog: out.encounters, enemies: [{ id: 'lu-bu', slots: theirs.map((x) => ({ ...x, day: x.day + 60 })) }] }).encounters.length, '換季重算');
+    });
+
+    suite.test('全城一天最多一次：別對已經撞上，這一對就讓開', () => {
+        const theirs = shadow(10);
+        const log = Array.from({ length: 10 }, (_, i) => ({ selfId: 'a', enemyId: 'b', day: i + 1, period: 'noon' as const, season: 0 }));
+        const out = plan(input({ grudges: [{ targetId: 'lu-bu', strength: -100 }], enemies: [{ id: 'lu-bu', slots: theirs }], encounterLog: log }));
+        assert.equals(0, out.encounters.length, '不觸發');
+        assert.equals(0, clashes(out.slots, theirs).length, '全部讓開');
+        assert.isTrue(!encounterAllowed(log, 'x', 'y', 3, 0) && encounterAllowed(log, 'x', 'y', 11, 0), '判定');
+    });
+
+    suite.test('仇人在城就遠遠盯著，不在城才打聽', () => {
+        const grudges = [{ targetId: 'lu-bu', strength: -100 }];
+        const theirs = shadow(30);
+        const here = plan(input({ days: 30, grudges, enemies: [{ id: 'lu-bu', slots: theirs }] })).slots;
+        assert.isTrue(here.every((x) => x.activity !== 'ask_enemy') && here.some((x) => x.activity === 'watch_enemy' && x.reason === 'grudge'), '在城盯著');
+        const gone = plan(input({ days: 30, grudges, enemies: [{ id: 'lu-bu', slots: theirs.map((x) => ({ ...x, reason: 'fixed.expedition' as const })) }] })).slots;
+        assert.isTrue(gone.every((x) => x.activity !== 'watch_enemy') && gone.some((x) => x.activity === 'ask_enemy'), '出征中只能打聽');
+        const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n-requests/PROG-2-12775.json'), 'utf8')) as { requests: Array<{ key: string }> };
+        const keys = new Set(file.requests.map((r) => r.key));
+        for (const x of here) assert.isTrue(keys.has(x.whyKey!), `缺 ${x.whyKey}`);
     });
 
     suite.test('每格理由代號在 i18n 申請檔裡都有文字，且沒有系統字眼', () => {

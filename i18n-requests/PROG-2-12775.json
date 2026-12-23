@@ -2282,6 +2282,20 @@
       "screen": "life",
       "maxWidth": 16,
       "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_enemy.0",
+      "zhTW": "遠遠盯著他的動靜",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
+    },
+    {
+      "key": "life.why.act.watch_enemy.1",
+      "zhTW": "不靠近，只看著他",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "作息理由，給玩家看"
     }
   ]
 }
