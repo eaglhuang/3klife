@@ -167,7 +167,7 @@ export class LifeStoryHost {
         const watching = this.o.watching();
         this.clock.advance(dt, watching);
         this.floats = this.floats.filter((f) => f.node.isValid);
-        this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position.x, Math.min(maxY, n.position.y + dt * this.o.headH() * 0.25), 0));
+        this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position?.x ?? 0, Math.min(maxY, (n.position?.y ?? 0) + dt * this.o.headH() * 0.25), 0));
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
