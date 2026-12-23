@@ -87,5 +87,23 @@ export function createMirrorLoadingRotationSuite(): TestSuite {
         assert.equals(null, empty.next());
     });
 
+    suite.test('轉向重建畫面：重建中不碰舊 binder，重建後把目前這位套到新 binder', async () => {
+        const content: BloodlineMirrorStatesContent = { states: { loading: {}, 'unowned-preview': {} } };
+        const contentBinder = { preloadSchema: async () => null, bindWithSchema: () => undefined } as unknown as UIContentBinder;
+        const before: Record<string, string> = {};
+        const after: Record<string, string> = {};
+        let current: UITemplateBinder | null = fakeBinder(before);
+        const entries = buildMirrorLoadingRotation([g('a'), g('b')], [g('a'), g('b')], noShuffle);
+        const carousel = await MirrorLoadingCarousel.create(() => current, content, entries, contentBinder);
+        carousel.next();
+        current = null;
+        assert.equals('b', carousel.next()?.id);
+        assert.equals('名-a', before.HeaderTitle);
+        current = fakeBinder(after);
+        carousel.refresh();
+        assert.equals('名-b', after.HeaderTitle);
+        assert.equals('名-a', before.HeaderTitle);
+    });
+
     return suite;
 }
