@@ -38,6 +38,11 @@ function loadRules(): LifeStoryRules {
     return normalizeLifeStoryRules(raw);
 }
 
+/** 單人喝醉那條線用：拿掉會先搶走「喝酒」前因的一起喝醉（它在 LifeStoryTheater 測） */
+function soloRules(): LifeStoryRules {
+    return { rules: loadRules().rules.filter((r) => r.id !== 'drunk_together') };
+}
+
 function pairKey(a: string, b: string): string {
     return a < b ? a + '|' + b : b + '|' + a;
 }
@@ -205,7 +210,7 @@ export function createLifeStoryPlannerSuite(): TestSuite {
     suite.test('正式資料：可以正常讀入，三條連續劇與日常都在', () => {
         const rules = loadRules().rules;
         const ids: string[] = rules.map((r) => r.id);
-        assert.equals(29, rules.length, '25 條原規則＋借錢不還＋存檔接續的記仇（grudge_after_quarrel）＋打招呼、一起吃飯');
+        assert.equals(30, rules.length, '25 條原規則＋借錢不還、一起喝醉＋存檔接續的記仇（grudge_after_quarrel）＋打招呼、一起吃飯');
         const need = ['drunk_after_drink', 'brawl_after_drunk', 'break_up_after_brawl', 'reconcile_after_break',
             'jealous_after_gift', 'quarrel_after_jealous', 'reconcile_after_quarrel',
             'spar_after_banter', 'practice_after_spar', 'rematch_after_practice'];
@@ -221,7 +226,7 @@ export function createLifeStoryPlannerSuite(): TestSuite {
     });
 
     suite.test('喝酒線：drink → drunk → brawl → break_up → reconcile，causeId 串得起來', () => {
-        const rules = loadRules();
+        const rules = soloRules();
         const log = new LifeHappeningLog();
         const A = actor('A', { personality: 'Brave', sceneId: 'mkt_tavern' });
         const B = actor('B', { sceneId: 'mkt_tavern' });
@@ -255,7 +260,7 @@ export function createLifeStoryPlannerSuite(): TestSuite {
     });
 
     suite.test('同一件事只接一次：接過的前因不會再被接', () => {
-        const rules = loadRules();
+        const rules = soloRules();
         const log = new LifeHappeningLog();
         const A = actor('A', { sceneId: 'mkt_tavern' });
         const B = actor('B');
@@ -440,7 +445,7 @@ export function createLifeStoryPlannerSuite(): TestSuite {
     });
 
     suite.test('接續不受 pairBlocked／actorBlocked 限制', () => {
-        const rules = loadRules();
+        const rules = soloRules();
         const log = new LifeHappeningLog();
         const A = actor('A', { personality: 'Brave', sceneId: 'mkt_tavern' });
         const B = actor('B', { sceneId: 'mkt_tavern' });

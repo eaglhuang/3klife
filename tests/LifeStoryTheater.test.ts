@@ -145,6 +145,11 @@ export function createLifeStoryTheaterSuite(): TestSuite {
         assert.isTrue(isShortOfMoney(500, [{ kind: 'shop', outcome: 'fail' }]), '剛亂花也算');
     });
 
+    suite.test('一起喝醉：喝酒之後由正式排程演出並記兩人的事', () => {
+        const h = assertTheater('drunk');
+        assert.isTrue(h.event.causeId !== null, '前因是那次喝酒');
+    });
+
     suite.test('跳過：立刻收場，事情只結算一次', () => {
         const h = runUntil('quarrel', true);
         assert.isTrue(h !== null && h.ended, '跳過後要收場且結算一次');

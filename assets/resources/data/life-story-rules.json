@@ -42,6 +42,11 @@
       "base": 1, "personality": { "Brave": 3, "Playful": 1.5, "Wise": 0.5, "Loyal": 0.8 }, "moodLow": 1.5,
       "actor": "pick", "target": "pick", "targetRel": "any", "outcomes": { "success": 2, "fail": 1, "even": 1 }, "mood": { "actor": -3, "target": -4 } },
 
+    { "id": "drunk_together", "kind": "drunk", "weight": "small", "scenes": ["mkt_tavern"], "reason": "story.drunk",
+      "after": { "kinds": ["drink"], "outcomes": ["*"], "minSec": 20, "maxSec": 300 },
+      "actor": "prevActor", "target": "pick", "chance": 0.6, "affinityAction": "life_auto_eat_together",
+      "lines": { "actor": "life.story.drunk_after_drink.actor.0", "target": "life.story.drunk_after_drink.actor.1" },
+      "outcomes": { "success": 1 }, "mood": { "actor": 1, "target": 1 } },
     { "id": "drunk_after_drink", "kind": "drunk", "weight": "small", "scenes": ["mkt_tavern"], "reason": "story.drunk",
       "after": { "kinds": ["drink"], "outcomes": ["*"], "minSec": 20, "maxSec": 300 },
       "actor": "prevActor", "target": "none", "chance": 0.7, "outcomes": { "success": 1 }, "mood": { "actor": -1, "target": 0 } },
