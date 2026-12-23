@@ -22,11 +22,17 @@ function patchNode(): () => void {
     fill('setPosition', function () { /* 同上 */ });
     fill('setSiblingIndex', function () { /* 同上 */ });
     const tex = Texture2D as unknown as { PixelFormat?: unknown };
-    if (!tex.PixelFormat) tex.PixelFormat = { RGBA8888: 0 };
+    const hadPixelFormat = !!tex.PixelFormat;
+    if (!hadPixelFormat) tex.PixelFormat = { RGBA8888: 0 };
     const tfp = UITransform.prototype as unknown as Record<string, unknown>;
-    if (typeof tfp.setAnchorPoint !== 'function') tfp.setAnchorPoint = (): void => { /* 同上 */ };
+    const hadSetAnchor = typeof tfp.setAnchorPoint === 'function';
+    if (!hadSetAnchor) tfp.setAnchorPoint = (): void => { /* 同上 */ };
     fill('on', function () { /* 同上 */ });
-    return (): void => { for (const n of added) delete proto[n]; };
+    return (): void => {
+        for (const n of added) delete proto[n];
+        if (!hadSetAnchor) delete tfp.setAnchorPoint;
+        if (!hadPixelFormat) delete tex.PixelFormat;
+    };
 }
 
 export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
@@ -34,7 +40,10 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
 
     suite.test('連續兩幀遮罩沒變：不再 clear／fill 全螢幕 Graphics', () => {
         const proto = Graphics.prototype as unknown as { clear(): void; fill(): void };
-        if (typeof proto.clear !== 'function') proto.clear = (): void => { /* stub 沒有 clear */ };
+        const gp = proto as unknown as Record<string, unknown>;
+        const hadClear = typeof gp.clear === 'function';
+        const hadFill = typeof gp.fill === 'function';
+        if (!hadClear) proto.clear = (): void => { /* stub 沒有 clear */ };
         const origClear = proto.clear;
         const origFill = proto.fill;
         let clears = 0;
@@ -66,14 +75,17 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
             assert.equals(true, fills >= 1);
         } finally {
             restoreNode();
-            proto.clear = origClear;
-            proto.fill = origFill;
+            if (hadClear) proto.clear = origClear; else delete gp.clear;
+            if (hadFill) proto.fill = origFill; else delete gp.fill;
         }
     });
 
     suite.test('快取的遮罩節點失效：使用前重新查找並設 dirty，下一幀會重畫', () => {
         const proto = Graphics.prototype as unknown as { clear(): void; fill(): void };
-        if (typeof proto.clear !== 'function') proto.clear = (): void => { /* stub 沒有 clear */ };
+        const gp = proto as unknown as Record<string, unknown>;
+        const hadClear = typeof gp.clear === 'function';
+        const hadFill = typeof gp.fill === 'function';
+        if (!hadClear) proto.clear = (): void => { /* stub 沒有 clear */ };
         const origClear = proto.clear;
         const origFill = proto.fill;
         let clears = 0;
@@ -104,8 +116,8 @@ export function createAcademyTrainFxLayerDirtySuite(): TestSuite {
             assert.equals(true, clears > beforeInvalid);
         } finally {
             restoreNode();
-            proto.clear = origClear;
-            proto.fill = origFill;
+            if (hadClear) proto.clear = origClear; else delete gp.clear;
+            if (hadFill) proto.fill = origFill; else delete gp.fill;
         }
     });
 

@@ -9,26 +9,29 @@ import { isShowableLine } from '../assets/scripts/ui/life/LifeStoryFlow';
 import { emptyLifeStory } from '../assets/scripts/core/life/LifeStorySave';
 import { Graphics, Label, Node, Sprite, UITransform } from 'cc';
 
-function patchStubNoops(): void {
-    const up = UITransform.prototype as unknown as Record<string, unknown>;
-    if (typeof up.setAnchorPoint !== 'function') up.setAnchorPoint = function (): void { /* no-op */ };
-    const np = Node.prototype as unknown as Record<string, unknown>;
-    if (typeof np.addChild !== 'function') {
-        np.addChild = function (this: Node, c: Node): void {
-            (this as unknown as { children: Node[] }).children.push(c);
-            (c as unknown as { parent: Node }).parent = this;
-        };
-    }
-    if (typeof np.setPosition !== 'function') np.setPosition = function (): void { /* no-op */ };
-    if (typeof np.destroy !== 'function') np.destroy = function (): boolean { return true; };
-    const gp = Graphics.prototype as unknown as Record<string, unknown>;
-    ['clear', 'moveTo', 'lineTo', 'close', 'stroke', 'circle', 'roundRect', 'ellipse', 'arc', 'fill', 'rect'].forEach((m) => {
-        if (typeof gp[m] !== 'function') gp[m] = function (): void { /* no-op */ };
+/**
+ * stub 沒有的 cc 方法：只補成 no-op。回傳還原函式，只刪掉這次新補的方法，
+ * 避免汙染共用的 cc 替身（其他測試會因此失敗）。
+ */
+function patchStubNoops(): () => void {
+    const added: Array<[Record<string, unknown>, string]> = [];
+    const fill = (proto: unknown, name: string, fn: unknown): void => {
+        const p = proto as Record<string, unknown>;
+        if (typeof p[name] !== 'function') { p[name] = fn; added.push([p, name]); }
+    };
+    fill(UITransform.prototype, 'setAnchorPoint', function (): void { /* no-op */ });
+    fill(Node.prototype, 'addChild', function (this: Node, c: Node): void {
+        (this as unknown as { children: Node[] }).children.push(c);
+        (c as unknown as { parent: Node }).parent = this;
     });
-    const lp = Label.prototype as unknown as Record<string, unknown>;
-    if (typeof lp.updateRenderData !== 'function') lp.updateRenderData = function (): void { /* no-op */ };
-    const sp = Sprite.prototype as unknown as Record<string, unknown>;
-    if (sp && typeof sp.setSpriteFrame !== 'function') sp.setSpriteFrame = function (): void { /* no-op */ };
+    fill(Node.prototype, 'setPosition', function (): void { /* no-op */ });
+    fill(Node.prototype, 'destroy', function (): boolean { return true; });
+    ['clear', 'moveTo', 'lineTo', 'close', 'stroke', 'circle', 'roundRect', 'ellipse', 'arc', 'fill', 'rect'].forEach((m) => {
+        fill(Graphics.prototype, m, function (): void { /* no-op */ });
+    });
+    fill(Label.prototype, 'updateRenderData', function (): void { /* no-op */ });
+    if (Sprite.prototype) fill(Sprite.prototype, 'setSpriteFrame', function (): void { /* no-op */ });
+    return (): void => { for (const [p, n] of added) delete p[n]; };
 }
 
 function mulberry32(seed: number): () => number {
@@ -49,7 +52,15 @@ interface Opts { seed: number; visit: boolean; onStageAtStart: number; locale: s
 interface Result { duoSec: number | null; dramaSec: number | null; says: string[]; escortDrama: boolean }
 
 function simulate(o: Opts): Result {
-    patchStubNoops();
+    const restoreStub = patchStubNoops();
+    try {
+        return simulateBody(o);
+    } finally {
+        restoreStub();
+    }
+}
+
+function simulateBody(o: Opts): Result {
     const table = JSON.parse(fs.readFileSync(`assets/resources/i18n/${o.locale}.json`, 'utf8')) as Record<string, string>;
     const ids = ['L1', 'L2', 'L3', 'L4'];
     const nodes: Record<string, Node> = {};
