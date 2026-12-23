@@ -6,7 +6,7 @@ import { academySessionPageView, type AcademySessionExtra, type AcademySessionIn
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
 import { academyMobileEligible, academyMobileScreen, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
-import { uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxFitText, uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
 import { courseIconOf, sceneOf, studentHeroOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
 import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
 import * as fs from 'fs';
@@ -135,6 +135,16 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         for (const [w, h] of SIZES) {
             const items = build(w, h, extra('str', 5, { shopEntry: { label: '學識點商店', enabled: true, visible: true } })).items;
             assert.equals('學識點商店', buttons(items).find((b) => b.name === 'MobileShop')!.label);
+        }
+    });
+
+    suite.test('目標與倒數在各尺寸都是兩行放得下、不截斷', () => {
+        const goal = '下一個目標：期中考評（第 18 回合）　還剩 17 回合';
+        for (const [w, h] of SIZES) {
+            const t = texts(build(w, h, extra('str', 5, { goalLines: [{ kind: 'goal', text: goal }] })).items).find((x) => x.text.includes('期中考評'))!;
+            assert.isTrue(!t.text.includes('…') && t.text.includes('還剩 17 回合'), `${w}: ${t.text}`);
+            const fit = uxFitText(t.text, t.w, t.h, t.size, t.size);
+            assert.isTrue(fit.fits, `${w}: 超過兩行 ${t.text}`);
         }
     });
 

@@ -129,10 +129,12 @@ export function academyMobileScreen(
     const row2Y = top + rowH + 4;
     const row2H = 24;
     const headH = row2Y + row2H - top;
-    const tagW = 70;
-    const backW = 56;
+    // 窄機型把兩側收窄，目標兩行才放得下
+    const narrow = sw < 380;
+    const tagW = narrow ? 62 : 70;
+    const backW = narrow ? 52 : 56;
     const backX = sx + sw - PAD - backW;
-    const helpW = 52;
+    const helpW = narrow ? 44 : 52;
     const helpX = backX - 4 - helpW;
     const goalX = sx + PAD + tagW + 6;
     const goalW = helpX - 6 - goalX;
@@ -145,12 +147,14 @@ export function academyMobileScreen(
     out.push({ k: 'box', style: 'paper', paint: CARD, ...rectOf(goalX, top, goalW, rowH) });
     const goalAll = (ex.goalLines ?? []).map((g) => g.text).join('\n');
     const goalFirst = (ex.goalLines ?? [])[0]?.text ?? '';
-    const gw = goalW - 16;
+    const gw = goalW - 12;
     const fitAll = uxFitText(goalAll, gw, rowH - 8, 15, FONT);
-    const goalText = fitAll.fits ? goalAll : sessionClip(goalFirst, FONT, gw * 2 - FONT);
+    const two = goalTwoLines(goalFirst);
+    const twoFits = !!two && uxFitText(two, gw, rowH - 8, 15, FONT).fits;
+    const goalText = fitAll.fits ? goalAll : twoFits ? two : sessionClip(goalFirst, FONT, gw * 2 - FONT);
     if (goalText) {
         const fit = uxFitText(goalText, gw, rowH - 8, 15, FONT);
-        out.push({ k: 'text', text: goalText, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'left', x: goalX + 8, y: top + 4, w: gw, h: rowH - 8 });
+        out.push({ k: 'text', text: goalText, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'middle', align: 'left', x: goalX + 6, y: top + 4, w: gw, h: rowH - 8 });
     }
     reg('goal', rectOf(goalX, top, goalW, rowH));
 
@@ -330,6 +334,17 @@ export function academyMobileScreen(
     if (panelKind === 'confirm' && panel) confirmSheet(out, regions, panel, mobile, circleTop - 4, barY + barH, sx, sw);
     else if (opts.menuOpen) menuSheet(out, regions, ex, f, barY, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
     return { frame: f, items: out, fx, regions };
+}
+
+/**
+ * 「下一個目標：期中考評（第 18 回合）　還剩 17 回合」放不下時改成兩行：
+ * 第一行去掉冒號前的標頭與括號內的空格，第二行是倒數。不是這種格式回空字串。
+ */
+export function goalTwoLines(goal: string): string {
+    const [title, left] = goal.split('　');
+    if (!left) return '';
+    const name = title.slice(title.search(/[：:]/) + 1).trim().replace(/（第 (\d+) 回合）/, '（第$1回合）');
+    return `${name}\n${left}`;
 }
 
 /** 圖路徑候選換成 UxImage 欄位 */
