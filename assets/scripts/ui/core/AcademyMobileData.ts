@@ -1,0 +1,60 @@
+// @spec-source → 學府手機版訓練畫面（doc_spec_0302 第 6 節，使用者裁定 2026-12-23）
+/**
+ * AcademyMobileData — 把引擎快照與課程卡換成手機版選課畫面要的資料（純函式，不依賴 cc，只讀）。
+ * 數字都是引擎算好的，這裡不重算、不改規則。
+ */
+import { ACADEMY_ENERGY_MAX, ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
+import type { IAcademyCourseCard } from '../../core/systems/nurture/AcademyCoursePlacement';
+import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
+import { statLabelText, type AcademyFlowTextLookup } from './AcademyFlowView';
+import { statGradeOf } from './AcademyStageView';
+import type { AcademyMobileData, MobileCourse, MobileMentor } from '../coreux/AcademyMobileTypes';
+
+export interface AcademyMobileDataInput {
+    snapshot: Readonly<AcademyStateSnapshot>;
+    cards: readonly IAcademyCourseCard[];
+    studentName: string;
+    lookup: AcademyFlowTextLookup;
+}
+
+export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobileData {
+    const { snapshot: s, cards, lookup } = input;
+    const nameOf = (stat: (typeof ACADEMY_STAT_KEYS)[number]): string => statLabelText(lookup, stat);
+    const courses: MobileCourse[] = ACADEMY_STAT_KEYS.map((stat) => {
+        const c = cards.find((x) => x.stat === stat);
+        return {
+            stat,
+            name: nameOf(stat),
+            gain: c?.gainPreview ?? 0,
+            failPct: c?.failRatePct ?? 0,
+            bonusPct: c?.bonusPct ?? 0,
+            burst: !!c?.rainbow,
+            mentors: (c?.mentors ?? []).map((m) => ({ id: m.id, name: m.name, bonusPct: m.bonusPct, burst: m.rainbow })),
+        };
+    });
+    const mentors: MobileMentor[] = [];
+    const seen = new Set<string>();
+    for (const stat of ACADEMY_STAT_KEYS) {
+        for (const m of cards.find((x) => x.stat === stat)?.mentors ?? []) {
+            if (seen.has(m.id)) continue;
+            seen.add(m.id);
+            mentors.push({ id: m.id, name: m.name, bond: Math.max(0, Math.min(100, m.bond)), specialty: m.isSpecialty ? stat : null, burst: m.rainbow, stat });
+        }
+    }
+    // 彩圈（爆發）的人排前面，其次好感高的
+    mentors.sort((a, b) => Number(b.burst) - Number(a.burst) || b.bond - a.bond);
+    const turn = Math.min(s.currentTurn, ACADEMY_TOTAL_TURNS);
+    return {
+        studentId: s.childId,
+        studentName: input.studentName,
+        turnNo: turn,
+        turnsLeft: Math.max(0, ACADEMY_TOTAL_TURNS - turn),
+        energy: Math.max(0, Math.round(s.energy)),
+        energyMax: s.energyMax ?? ACADEMY_ENERGY_MAX,
+        stats: ACADEMY_STAT_KEYS.map((stat) => ({ stat, name: nameOf(stat), value: s.stats[stat], grade: statGradeOf(s.stats[stat]) })),
+        knowledge: readSnapshotKnowledgeLedger(s).balance,
+        statCap: ACADEMY_STAT_CAP,
+        courses,
+        mentors,
+    };
+}
