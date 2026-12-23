@@ -478,6 +478,7 @@ export class LifeProtoScene extends Component {
     private firstHint: LifeFirstVisitHintView | null = null;
     private firstGuide: LifeFirstGuideView | null = null;
     private firstGuideAcc = 0;
+    private firstGuideShown = false;
     /** 吵架／和好中被帶到一起的兩人 */
     private storyHold: Record<string, StoryHold> = Object.create(null);
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
@@ -2611,6 +2612,8 @@ export class LifeProtoScene extends Component {
     /** 第一次引導：每 0.5 秒檢查一次有無武將／店家與是否被其他視窗擋住（只讀狀態，不改玩法） */
     private tickFirstGuide(dt: number): void {
         const g = this.firstGuide;
+        // 教學泡泡出現／收起（含按略過）時重排跳過鈕
+        if (!!g?.visible !== this.firstGuideShown) { this.firstGuideShown = !!g?.visible; this.layoutSlotSkip(); }
         if (!g || g.done) return;
         this.firstGuideAcc += dt;
         if (this.firstGuideAcc < 0.5) return;
@@ -2905,7 +2908,8 @@ export class LifeProtoScene extends Component {
         if (rects && this.slotSkipAllowed()) {
             rect = placeSlotSkipButton({
                 viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
-                bar: rects.bar, arrears: rects.arrears, blocked: slotSkipBlockedRects(this.w, this.h),
+                bar: rects.bar, arrears: rects.arrears,
+                blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : [])],
             });
         }
         this.slotSkipShown = !!rect;
