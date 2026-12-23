@@ -7,6 +7,7 @@
  * 內容：去處（圖示鍵與去處 id）、事件標題／短句鍵、心情與五維變化（前後快照相減）、精力變化、相遇（有才有）。
  */
 import { canonicalOutingPlaceId, type AcademyOutingPlaceId } from './AcademyOutingPlaces';
+import { moodStageOf } from './AcademyMood';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 /** 五維顯示順序：武統智政魅 */
@@ -34,6 +35,8 @@ export interface AcademyOutingResultModel {
     readonly lineKey: string;
     readonly statRows: readonly AcademyOutingResultStatRow[];
     readonly moodDelta: number;
+    /** 心情段位升降（五段：正＝升段、負＝降段、0＝同段；由前後快照的段位相減，不存檔） */
+    readonly moodStageDelta: number;
     readonly energyDelta: number;
     readonly encounter: AcademyOutingResultEncounter | null;
 }
@@ -64,7 +67,16 @@ export function buildAcademyOutingResultModel(
         lineKey: ev.lineKey,
         statRows,
         moodDelta: Math.round((next.mood ?? 0) - (prev.mood ?? 0)),
+        moodStageDelta: moodStageOf(next.mood) - moodStageOf(prev.mood),
         energyDelta: Math.round((next.energy ?? 0) - (prev.energy ?? 0)),
         encounter,
     };
+}
+
+/**
+ * 這次外出結果要不要跳彈窗：有相遇（特別事件）或心情段位升降才跳，其餘只用一行浮字帶過。
+ * 一般外出事件（只有五維小幅變化、心情同段）不跳彈窗，避免每次外出都被打斷。
+ */
+export function academyOutingResultNeedsPopup(model: Readonly<AcademyOutingResultModel>): boolean {
+    return model.encounter !== null || model.moodStageDelta !== 0;
 }

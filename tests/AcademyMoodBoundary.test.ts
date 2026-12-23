@@ -26,6 +26,14 @@ import { buildAcademyOutingPreview } from '../assets/scripts/core/systems/nurtur
 import { encounterChancePct } from '../assets/scripts/core/systems/nurture/AcademyOutingEncounter';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_MOOD_STAGES, moodStageOf, recoverTowardNormal } from '../assets/scripts/core/systems/nurture/AcademyMood';
+
+/** 在指定的五段心情開關下跑（結束一定還原），讓舊三段測試與五段測試並存 */
+function withMoodStages<T>(enabled: boolean, fn: () => T): T {
+    const prev = ACADEMY_MOOD_STAGES.enabled;
+    ACADEMY_MOOD_STAGES.enabled = enabled;
+    try { return fn(); } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
+}
 
 const ADMISSION = {
     worldSeed: 'world-alpha',
@@ -53,13 +61,25 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
 
     // ── 上限與下限夾住 ──────────────────────────────────────────
 
-    suite.test('心情在上限 100 時休息：仍為 100（+8 被夾住，不超過上限）', () => {
+    suite.test('（五段關、舊三段）心情在上限 100 時休息：仍為 100（+8 被夾住，不超過上限）', () => {
+        withMoodStages(false, () => {
         const base = withMood(createAcademySnapshot(ADMISSION), MOOD.max);
         const next = resolveAcademyAction(base, { actionType: 'REST' });
         assert.equals(MOOD.max, moodOf(next));
+        });
     });
 
-    suite.test('心情在上限 100 時，期中達標 +10 再加休息 +8：仍夾在 100', () => {
+    suite.test('心情（五段開）在上限 100 時休息：往普通回一段，落到「好」段中點 70（不再 +8）', () => {
+        withMoodStages(true, () => {
+            const base = withMood(createAcademySnapshot(ADMISSION), MOOD.max);
+            const next = resolveAcademyAction(base, { actionType: 'REST' });
+            assert.equals(recoverTowardNormal(MOOD.max), moodOf(next));
+            assert.equals(70, moodOf(next));
+        });
+    });
+
+    suite.test('（五段關、舊三段）心情在上限 100 時，期中達標 +10 再加休息 +8：仍夾在 100', () => {
+        withMoodStages(false, () => {
         const rich = {
             ...withMood(createAcademySnapshot(ADMISSION), MOOD.max),
             currentTurn: 17,
@@ -68,9 +88,25 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
         assert.equals(MOOD.max, moodOf(next), '100 + 8 + 10 應夾回 100');
+        });
     });
 
-    suite.test('心情在下限 0 時，期中未達標 −10 再加休息 +8：仍夾在 0（不為負）', () => {
+    suite.test('心情（五段開）在上限 100 時，期中達標：休息回到 70 再 +10 ＝ 80', () => {
+        withMoodStages(true, () => {
+            const rich = {
+                ...withMood(createAcademySnapshot(ADMISSION), MOOD.max),
+                currentTurn: 17,
+                stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 },
+            };
+            const next = resolveAcademyAction(rich, { actionType: 'REST' });
+            assert.equals('MIDTERM', next.pendingInterrupt);
+            assert.equals(recoverTowardNormal(MOOD.max) + MOOD.midtermGoalMetDelta, moodOf(next));
+            assert.equals(80, moodOf(next));
+        });
+    });
+
+    suite.test('（五段關、舊三段）心情在下限 0 時，期中未達標 −10 再加休息 +8：仍夾在 0（不為負）', () => {
+        withMoodStages(false, () => {
         const poor = {
             ...withMood(createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), MOOD.min),
             currentTurn: 17,
@@ -80,6 +116,22 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         assert.equals('MIDTERM', next.pendingInterrupt);
         assert.equals(MOOD.min, moodOf(next), '0 + 8 − 10 應夾回 0');
         assert.isTrue(moodOf(next) >= 0, '心情不得為負');
+        });
+    });
+
+    suite.test('心情（五段開）在下限 0 時，期中未達標：休息回到「差」段中點 20 再 −10 ＝ 10，不為負', () => {
+        withMoodStages(true, () => {
+            const poor = {
+                ...withMood(createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), MOOD.min),
+                currentTurn: 17,
+                stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 },
+            };
+            const next = resolveAcademyAction(poor, { actionType: 'REST' });
+            assert.equals('MIDTERM', next.pendingInterrupt);
+            assert.equals(recoverTowardNormal(MOOD.min) + MOOD.midtermGoalMissDelta, moodOf(next));
+            assert.equals(10, moodOf(next));
+            assert.isTrue(moodOf(next) >= 0, '心情不得為負');
+        });
     });
 
     suite.test('心情在上限 100 時訓練：結果只可能是 100（成功 +3 夾住）或 94（失敗 −6）', () => {
@@ -160,12 +212,25 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         assert.isTrue(Number.isFinite(moodOf(fromLegacy)), '結算後心情應為有限數字');
     });
 
-    suite.test('舊存檔缺 mood 欄位：休息後心情為初始值加休息增量（JSON restDelta）', () => {
+    suite.test('（五段關、舊三段）舊存檔缺 mood 欄位：休息後心情為初始值加休息增量（JSON restDelta）', () => {
+        withMoodStages(false, () => {
         const legacy = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
         delete legacy.mood;
         const loaded = normalizeAcademySnapshotP2(legacy as unknown as AcademyStateSnapshot);
         const next = resolveAcademyAction(loaded, { actionType: 'REST' });
         assert.equals(MOOD.initial + MOOD.restDelta, moodOf(next));
+        });
+    });
+
+    suite.test('心情（五段開）舊存檔缺 mood 欄位：休息後心情為初始值（好段）回普通段中點 45', () => {
+        withMoodStages(true, () => {
+            const legacy = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
+            delete legacy.mood;
+            const loaded = normalizeAcademySnapshotP2(legacy as unknown as AcademyStateSnapshot);
+            const next = resolveAcademyAction(loaded, { actionType: 'REST' });
+            assert.equals(recoverTowardNormal(MOOD.initial), moodOf(next));
+            assert.equals(45, moodOf(next));
+        });
     });
 
     suite.test('舊存檔缺 mood 欄位：存檔往返後 mood 仍維持缺值，不被寫成 0 或 NaN', () => {
@@ -177,9 +242,32 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         assert.equals(MOOD.initial, clampMood((again as { mood?: number }).mood));
     });
 
+    suite.test('舊三段存檔讀進來：心情數值原封不動，並依門檻對應五段（0~9 極差、10~29 差、30~59 普通、60~79 好、80~100 極好）', () => {
+        const cases: Array<[number, number]> = [[0, 0], [9, 0], [10, 1], [29, 1], [30, 2], [59, 2], [60, 3], [79, 3], [80, 4], [100, 4]];
+        for (const [mood, stage] of cases) {
+            const old = JSON.parse(JSON.stringify(withMood(createAcademySnapshot(ADMISSION), mood))) as Record<string, unknown>;
+            const loaded = normalizeAcademySnapshotP2(old as unknown as AcademyStateSnapshot);
+            assert.equals(mood, moodOf(loaded), `心情 ${mood} 讀檔後不得被改動`);
+            assert.equals(stage, moodStageOf(loaded.mood), `心情 ${mood} 應對到第 ${stage} 段`);
+        }
+    });
+
+    suite.test('舊三段存檔進行中接續玩（五段開）：從讀進來的數值直接用五段規則結算，不報錯、不越界', () => {
+        withMoodStages(true, () => {
+            for (const mood of [0, 15, 45, 70, 95]) {
+                const old = JSON.parse(JSON.stringify(withMood(createAcademySnapshot(ADMISSION), mood))) as Record<string, unknown>;
+                const loaded = normalizeAcademySnapshotP2(old as unknown as AcademyStateSnapshot);
+                const rested = resolveAcademyAction(loaded, { actionType: 'REST' });
+                assert.equals(recoverTowardNormal(mood), moodOf(rested), `心情 ${mood} 休息後應往普通回一段`);
+                assert.isTrue(moodOf(rested) >= MOOD.min && moodOf(rested) <= MOOD.max, '不越界');
+            }
+        });
+    });
+
     // ── 連續休息 ─────────────────────────────────────────────
 
-    suite.test('連續休息（第 1～4 回合）：心情每回合 +restDelta，依序 68、76、84、92', () => {
+    suite.test('（五段關、舊三段）連續休息（第 1～4 回合）：心情每回合 +restDelta，依序 68、76、84、92', () => {
+        withMoodStages(false, () => {
         let state = createAcademySnapshot(ADMISSION);
         const seen: number[] = [];
         for (let turn = 1; turn <= 4; turn++) {
@@ -188,15 +276,43 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         }
         const expected = [1, 2, 3, 4].map((i) => MOOD.initial + MOOD.restDelta * i);
         assert.equals(JSON.stringify(expected), JSON.stringify(seen));
+        });
     });
 
-    suite.test('連續休息到上限後：心情停在 100，之後的休息不再增加也不溢出', () => {
+    suite.test('心情（五段開）連續休息（第 1～4 回合）：第 1 回合回到普通中點 45，之後留在普通不再變動', () => {
+        withMoodStages(true, () => {
+            let state = createAcademySnapshot(ADMISSION);
+            const seen: number[] = [];
+            for (let turn = 1; turn <= 4; turn++) {
+                state = resolveAcademyAction({ ...state, currentTurn: turn }, { actionType: 'REST' });
+                seen.push(moodOf(state));
+            }
+            assert.equals(JSON.stringify([45, 45, 45, 45]), JSON.stringify(seen));
+        });
+    });
+
+    suite.test('（五段關、舊三段）連續休息到上限後：心情停在 100，之後的休息不再增加也不溢出', () => {
+        withMoodStages(false, () => {
         let state: AcademyStateSnapshot = withMood(createAcademySnapshot(ADMISSION), 90);
         for (let turn = 1; turn <= 3; turn++) {
             state = resolveAcademyAction({ ...state, currentTurn: turn }, { actionType: 'REST' });
             assert.isTrue(moodOf(state) <= MOOD.max, `第 ${turn} 次休息後心情 ${moodOf(state)} 超過上限`);
         }
         assert.equals(MOOD.max, moodOf(state));
+        });
+    });
+
+    suite.test('心情（五段開）從 90 連續休息：70 → 45 → 45，逐段回普通，不超過上限', () => {
+        withMoodStages(true, () => {
+            let state: AcademyStateSnapshot = withMood(createAcademySnapshot(ADMISSION), 90);
+            const seen: number[] = [];
+            for (let turn = 1; turn <= 3; turn++) {
+                state = resolveAcademyAction({ ...state, currentTurn: turn }, { actionType: 'REST' });
+                assert.isTrue(moodOf(state) <= MOOD.max, `第 ${turn} 次休息後心情 ${moodOf(state)} 超過上限`);
+                seen.push(moodOf(state));
+            }
+            assert.equals(JSON.stringify([70, 45, 45]), JSON.stringify(seen));
+        });
     });
 
     // ── 心情與外出相遇（既有邏輯的邊界，確定性） ────────────────

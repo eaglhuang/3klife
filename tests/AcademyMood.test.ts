@@ -21,8 +21,8 @@ import { ACADEMY_GROWTH_RULES, moodTierOf } from '../assets/scripts/core/systems
 export function createAcademyMoodSuite(): TestSuite {
     const suite = new TestSuite('AcademyMood');
 
-    suite.test('旗標預設關閉', () => {
-        assert.isFalse(ACADEMY_MOOD_STAGES.enabled, '預設 false');
+    suite.test('旗標預設開啟', () => {
+        assert.isTrue(ACADEMY_MOOD_STAGES.enabled, '預設 true');
     });
 
     suite.test('段位映射：邊界 0/9/10/29/30/59/60/79/80/100', () => {

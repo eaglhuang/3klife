@@ -8,7 +8,7 @@ import { assert, TestSuite } from './TestRunner';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
-import { buildAcademyOutingResultModel } from '../assets/scripts/core/systems/nurture/AcademyOutingResultModel';
+import { academyOutingResultNeedsPopup, buildAcademyOutingResultModel } from '../assets/scripts/core/systems/nurture/AcademyOutingResultModel';
 import { ACADEMY_OUTING_RESULT_POPUP, academyOutingResultOn, academyOutingResultPopupOf } from '../assets/scripts/ui/core/AcademyPopupWire';
 import { academyOutingResultSessionView } from '../assets/scripts/ui/coreux/AcademyOutingResultLayout';
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
@@ -133,6 +133,29 @@ export function createAcademyOutingResultSuite(): TestSuite {
         assert.equals(null, buildAcademyOutingResultModel(next, rest), '之後休息不重跳');
         const json = JSON.parse(JSON.stringify(next)) as AcademyStateSnapshot;
         assert.equals(null, buildAcademyOutingResultModel(json, json), '存讀檔後仍不重跳');
+    });
+
+    suite.test('彈窗條件：有相遇或心情段位升降才跳；已在最高段又沒相遇的外出只用浮字', () => {
+        let sawNoPopup = false;
+        let sawPopupByStage = false;
+        for (let i = 0; i < 40; i++) {
+            // 心情 90（極好段，已在頂）：外出不再升段
+            const top = { ...enroll('np' + i), mood: 90 };
+            const nextTop = resolveAcademyAction(top, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
+            const mTop = buildAcademyOutingResultModel(top, nextTop)!;
+            assert.equals(0, mTop.moodStageDelta, '頂段外出不升段');
+            assert.equals(mTop.encounter !== null, academyOutingResultNeedsPopup(mTop), '頂段時只有相遇才跳');
+            if (mTop.encounter === null) sawNoPopup = true;
+            // 心情 45（普通段）：外出 +1 段 → 升段 → 一定跳
+            const mid = { ...enroll('np' + i), mood: 45 };
+            const nextMid = resolveAcademyAction(mid, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
+            const mMid = buildAcademyOutingResultModel(mid, nextMid)!;
+            assert.equals(1, mMid.moodStageDelta, '普通段外出升一段');
+            assert.isTrue(academyOutingResultNeedsPopup(mMid), '升段要跳彈窗');
+            sawPopupByStage = true;
+        }
+        assert.isTrue(sawNoPopup, '應存在「只用浮字」的外出結果');
+        assert.isTrue(sawPopupByStage);
     });
 
     suite.test('訓練不產生外出結果', () => {

@@ -106,7 +106,7 @@ import type { AcademySessionExtra, SessionOutingResult } from '../coreux/Academy
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
 import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
-import type { AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
+import { academyOutingResultNeedsPopup, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
@@ -1482,7 +1482,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportSecretEvent(next);
             this._reportBreakthrough(next);
             const outingModel = academyOutingResultPopupOf(before.committed, next);
-            if (outingModel) this._outingResult = { model: outingModel, helpOpen: false };
+            // 只有「有相遇或心情段位升降」才跳彈窗；其餘外出結果用一行浮字帶過（結業彈窗不在此處，照舊）
+            if (outingModel) {
+                if (academyOutingResultNeedsPopup(outingModel)) this._outingResult = { model: outingModel, helpOpen: false };
+                else this._deps.toast(academyTextOf(this._lookup, outingModel.titleKey));
+            }
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';

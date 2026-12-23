@@ -45,6 +45,14 @@ import {
     IAcademyGimmickHandler,
     academyPhaseOf,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { ACADEMY_MOOD_STAGES, recoverTowardNormal } from '../assets/scripts/core/systems/nurture/AcademyMood';
+
+/** 在指定的五段心情開關下跑（結束一定還原），讓舊三段測試與五段測試並存 */
+function withMoodStages<T>(enabled: boolean, fn: () => T): T {
+    const prev = ACADEMY_MOOD_STAGES.enabled;
+    ACADEMY_MOOD_STAGES.enabled = enabled;
+    try { return fn(); } finally { ACADEMY_MOOD_STAGES.enabled = prev; }
+}
 
 const ADMISSION = {
     worldSeed: 'world-alpha',
@@ -163,8 +171,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('STRENGTH', state.midtermPolicy);
         // 季初機遇（PROG-2-11600）會先習得一門戰法，弱冠禮的泛用戰法接在其後
         assert.isTrue(state.learnedTactics.indexOf(ACADEMY_GENERIC_RITE_OPTIONS[0]) >= 0);
-        // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED', 'MASTER_HINT'];
+        // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄（結業時另有一筆 SCHOOL_EVENT 考場趣聞，預設開，一併排除）
+        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED', 'MASTER_HINT', 'SCHOOL_EVENT'];
         assert.equals('MIDTERM_CHOICE,COMING_OF_AGE,GRADUATION', state.chronicles.map((c) => c.kind).filter((k) => milestones.indexOf(k as string) < 0).join(','));
     });
 
@@ -427,7 +435,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(0, clampMood(-5));
     });
 
-    suite.test('心情：訓練成功 +3、休息 +8；心情高的訓練收益較高（同一骰流）', () => {
+    suite.test('心情（五段關、舊三段）：訓練成功 +3、休息 +8；心情高的訓練收益較高（同一骰流）', () => {
+        withMoodStages(false, () => {
         const base = createAcademySnapshot(ADMISSION);
         assert.equals(63, resolveAcademyAction(base, { actionType: 'TRAIN', targetStat: 'str' }).mood);
         assert.equals(68, resolveAcademyAction(base, { actionType: 'REST' }).mood);
@@ -436,9 +445,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         const gainHigh = resolveAcademyAction(high, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - high.stats.str;
         const gainLow = resolveAcademyAction(low, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - low.stats.str;
         assert.isTrue(gainHigh > gainLow);
+        });
     });
 
-    suite.test('第 18 回合期中達標（五維合計 ≥ 600）：各項 +5、心情 +10，寫入「期中達標」', () => {
+    suite.test('心情（五段關、舊三段）第 18 回合期中達標（五維合計 ≥ 600）：各項 +5、心情 +10，寫入「期中達標」', () => {
+        withMoodStages(false, () => {
         const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
@@ -446,9 +457,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(0, next.chronicles.filter((c) => c.kind === 'MIDTERM_MISSED').length);
         assert.equals(129, next.stats.str);
         assert.equals((rich.mood as number) + 8 + 10, next.mood);
+        });
     });
 
-    suite.test('第 18 回合期中未達標：精力 −20、心情 −10，沒有五維獎勵', () => {
+    suite.test('心情（五段關、舊三段）第 18 回合期中未達標：精力 −20、心情 −10，沒有五維獎勵', () => {
+        withMoodStages(false, () => {
         const poor = { ...createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), currentTurn: 17, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } };
         const next = resolveAcademyAction(poor, { actionType: 'REST' });
         // 休息隨機回 40～60（規格 §28），期中未達標再扣 20：50 + [40,60] − 20
@@ -457,6 +470,43 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MISSED').length);
         assert.equals(10, next.stats.str);
         assert.equals((poor.mood as number) + 8 - 10, next.mood);
+        });
+    });
+
+    suite.test('心情（五段開）：訓練成功 +3、休息往普通回一段；心情高的訓練收益較高（同一骰流）', () => {
+        withMoodStages(true, () => {
+            const base = createAcademySnapshot(ADMISSION);
+            assert.equals(63, resolveAcademyAction(base, { actionType: 'TRAIN', targetStat: 'str' }).mood, '成功 +3 不變');
+            // 初始 60 在「好」段，休息回普通段中點 45（不再 +8）
+            assert.equals(recoverTowardNormal(60), resolveAcademyAction(base, { actionType: 'REST' }).mood);
+            assert.equals(45, resolveAcademyAction(base, { actionType: 'REST' }).mood);
+            const high = { ...createAcademySnapshot(ADMISSION), mood: 80 };
+            const low = { ...createAcademySnapshot(ADMISSION), mood: 20 };
+            const gainHigh = resolveAcademyAction(high, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - high.stats.str;
+            const gainLow = resolveAcademyAction(low, { actionType: 'TRAIN', targetStat: 'str' }).stats.str - low.stats.str;
+            assert.isTrue(gainHigh > gainLow);
+        });
+    });
+
+    suite.test('心情（五段開）第 18 回合期中達標：休息先回普通，再 +10，寫入「期中達標」', () => {
+        withMoodStages(true, () => {
+            const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
+            const next = resolveAcademyAction(rich, { actionType: 'REST' });
+            assert.equals('MIDTERM', next.pendingInterrupt);
+            assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MET').length);
+            assert.equals(129, next.stats.str);
+            assert.equals(recoverTowardNormal(rich.mood as number) + ACADEMY_GROWTH_RULES.mood.midtermGoalMetDelta, next.mood);
+        });
+    });
+
+    suite.test('心情（五段開）第 18 回合期中未達標：休息先回普通，再 −10，沒有五維獎勵', () => {
+        withMoodStages(true, () => {
+            const poor = { ...createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), currentTurn: 17, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } };
+            const next = resolveAcademyAction(poor, { actionType: 'REST' });
+            assert.equals(1, next.chronicles.filter((c) => c.kind === 'MIDTERM_MISSED').length);
+            assert.equals(10, next.stats.str);
+            assert.equals(recoverTowardNormal(poor.mood as number) + ACADEMY_GROWTH_RULES.mood.midtermGoalMissDelta, next.mood);
+        });
     });
 
     suite.test('季隨機事件：第 5 回合開始前抽一件，選項結算後寫入「學府事件」，同一件不再抽', () => {
