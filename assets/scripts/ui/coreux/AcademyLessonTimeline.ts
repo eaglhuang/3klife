@@ -131,3 +131,89 @@ export class LessonClock {
         this._onDone();
     }
 }
+
+// ── 爆竹／煙火粒子（純計算；畫法集中在場景的 drawLessonParticles，方便日後換正式貼圖）──
+
+/** 同時存在的粒子上限（與「+數字」節點分開計） */
+export const LESSON_MAX_PARTICLES = 120;
+const FUSE_SPARKS = 8;
+const PAPER_PER_HEAD = 28;
+const FIREWORK_RAYS = 18;
+const PAPER_LIFE_MS = 1000;
+const FIREWORK_LIFE_MS = 800;
+const FIREWORK_START_MS = [600, 850];
+
+export interface LessonPoint { x: number; y: number }
+
+export interface LessonParticle {
+    kind: 'spark' | 'paper' | 'firework';
+    x: number;
+    y: number;
+    size: number;
+    /** 弧度 */
+    angle: number;
+    /** 色票索引（由畫圖函式決定實際顏色） */
+    color: number;
+    /** 0～1 */
+    alpha: number;
+}
+
+/** 固定的偽亂數 0～1（同一顆粒子每幀軌跡一致） */
+function noise(i: number): number {
+    const v = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
+    return v - Math.floor(v);
+}
+
+/**
+ * 演出時間 sceneMs 的全部粒子。heads＝蓄勢爆發陪練的頭部位置（最多取 3 個），沒有就沒有任何粒子；
+ * sky＝煙花綻放點（最多取 2 個）。0～400 引信火花；400 起紅紙屑飛散；600 起煙花。
+ */
+export function lessonParticlesAt(sceneMs: number, heads: readonly LessonPoint[], sky: readonly LessonPoint[]): LessonParticle[] {
+    const out: LessonParticle[] = [];
+    const hs = heads.slice(0, 3);
+    if (hs.length === 0) return out;
+    if (sceneMs >= 0 && sceneMs < LESSON_BURST_END_MS) {
+        hs.forEach((p, h) => {
+            for (let i = 0; i < FUSE_SPARKS; i++) {
+                const t = (sceneMs / 220 + i / FUSE_SPARKS) % 1;
+                const a = (i / FUSE_SPARKS) * Math.PI * 2 + h;
+                out.push({ kind: 'spark', x: p.x + Math.cos(a) * 26 * t, y: p.y + Math.sin(a) * 26 * t, size: 6 * (1 - t) + 2, angle: a, color: i % 2, alpha: 1 - t * 0.5 });
+            }
+        });
+    }
+    const paperT = (sceneMs - LESSON_BURST_END_MS) / PAPER_LIFE_MS;
+    if (paperT >= 0 && paperT < 1) {
+        const sec = (paperT * PAPER_LIFE_MS) / 1000;
+        hs.forEach((p, h) => {
+            for (let i = 0; i < PAPER_PER_HEAD; i++) {
+                const k = h * 100 + i;
+                const a = noise(k) * Math.PI * 2;
+                const v = 120 + noise(k + 1) * 260;
+                out.push({
+                    kind: 'paper',
+                    x: p.x + Math.cos(a) * v * sec,
+                    y: p.y + Math.sin(a) * v * sec + 140 * sec - 420 * sec * sec,
+                    size: 8 + noise(k + 2) * 8,
+                    angle: a + sec * (4 + noise(k + 3) * 6),
+                    color: i % 4,
+                    alpha: paperT < 0.7 ? 1 : (1 - paperT) / 0.3,
+                });
+            }
+        });
+    }
+    sky.slice(0, 2).forEach((p, f) => {
+        const t = (sceneMs - FIREWORK_START_MS[f]) / FIREWORK_LIFE_MS;
+        if (t < 0 || t >= 1) return;
+        const r = 130 * (1 - (1 - t) * (1 - t));
+        for (let i = 0; i < FIREWORK_RAYS; i++) {
+            const a = (i / FIREWORK_RAYS) * Math.PI * 2;
+            out.push({ kind: 'firework', x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r - 60 * t * t, size: 7 * (1 - t) + 2, angle: a, color: f, alpha: 1 - t });
+        }
+    });
+    return out.slice(0, LESSON_MAX_PARTICLES);
+}
+
+/** 天上彩虹光弧的透明度：蓄勢爆發陪練 3 人以上才有，1400 起柔和淡入 */
+export function lessonRainbowAlpha(sceneMs: number, burstCount: number): number {
+    return burstCount >= 3 ? clamp01((sceneMs - 1400) / 500) : 0;
+}

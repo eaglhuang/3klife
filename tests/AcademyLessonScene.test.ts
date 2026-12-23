@@ -3,7 +3,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
-import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonPhaseAt } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
+import { LESSON_MAX_PARTICLES, LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
 import { LESSON_SCENE_MS } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
 
 let seed = 12345;
@@ -108,6 +108,20 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         c.advance(5000);
         c.skip();
         assert.equals(0, k);
+    });
+
+    suite.test('粒子：上限、沒有爆發就沒有、演完清空；彩虹需 3 人', () => {
+        const heads = Array.from({ length: 5 }, (_, i) => ({ x: i * 10, y: 0 }));
+        const sky = [{ x: 0, y: 100 }, { x: 50, y: 120 }, { x: 90, y: 90 }];
+        for (let ms = 0; ms <= 2800; ms += 10) {
+            assert.isTrue(lessonParticlesAt(ms, heads, sky).length <= LESSON_MAX_PARTICLES, `ms=${ms}`);
+            assert.equals(0, lessonParticlesAt(ms, [], sky).length);
+        }
+        assert.isTrue(lessonParticlesAt(200, heads, sky).every((p) => p.kind === 'spark'));
+        assert.isTrue(lessonParticlesAt(700, heads, sky).some((p) => p.kind === 'paper'));
+        assert.equals(0, lessonParticlesAt(2800, heads, sky).length);
+        assert.equals(0, lessonRainbowAlpha(2800, 2));
+        assert.equals(1, lessonRainbowAlpha(2800, 3));
     });
 
     return suite;

@@ -18,7 +18,8 @@ import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import type { AcademyStatKey, LessonSceneInput, LessonSceneHandle } from './AcademyMobileTypes';
 import { chibiOf, courseIconOf, headOf, sceneOf, studentHeroOf } from './AcademyMobileArt';
 import { LESSON_BASE_SOURCE, planNumberChunks } from './AcademyLessonSplit';
-import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonPhaseAt } from './AcademyLessonTimeline';
+import { LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
+import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
 
 /** 候選載圖等多久（毫秒）還沒好就先用替代畫面開演 */
 const LOAD_WAIT_MS = 600;
@@ -89,6 +90,50 @@ function colorOfId(id: string): Color {
     const x = 1 - Math.abs((c % 2) - 1);
     const [r, g, b] = c < 1 ? [1, x, 0] : c < 2 ? [x, 1, 0] : c < 3 ? [0, 1, x] : c < 4 ? [0, x, 1] : c < 5 ? [x, 0, 1] : [1, 0, x];
     return new Color(Math.round(90 + r * 110), Math.round(90 + g * 110), Math.round(90 + b * 110), 255);
+}
+
+const SPARK_COLORS = [[255, 220, 90], [255, 150, 50]];
+const PAPER_COLORS = [[215, 40, 35], [235, 70, 50], [180, 25, 30], [240, 190, 70]];
+const FIREWORK_COLORS = [[255, 205, 90], [255, 110, 120]];
+const RAINBOW_COLORS = [[240, 90, 90], [245, 165, 70], [245, 220, 90], [110, 205, 130], [100, 165, 240], [165, 125, 230]];
+
+interface RainbowArc { x: number; y: number; r: number; alpha: number }
+
+/** 爆竹／煙火／彩虹光弧的畫法全集中在這裡（暫用 Graphics，換正式貼圖時只改這個函式） */
+function drawLessonParticles(g: Graphics, list: readonly LessonParticle[], arc: RainbowArc): void {
+    g.clear();
+    const paint = (c: number[], alpha: number): Color => new Color(c[0], c[1], c[2], Math.max(0, Math.min(255, Math.round(alpha * 255))));
+    if (arc.alpha > 0) {
+        // 開放弧線（25°～155°），掛在天上，不圍住任何頭像
+        g.lineWidth = 12;
+        RAINBOW_COLORS.forEach((c, i) => {
+            g.strokeColor = paint(c, arc.alpha * 0.6);
+            const r = arc.r - i * 11;
+            for (let k = 0; k <= 24; k++) {
+                const a = ((25 + (130 * k) / 24) * Math.PI) / 180;
+                const x = arc.x + Math.cos(a) * r;
+                const y = arc.y + Math.sin(a) * r;
+                if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
+            }
+            g.stroke();
+        });
+    }
+    for (const p of list) {
+        const table = p.kind === 'paper' ? PAPER_COLORS : p.kind === 'spark' ? SPARK_COLORS : FIREWORK_COLORS;
+        g.fillColor = paint(table[p.color % table.length], p.alpha);
+        if (p.kind === 'paper') {
+            const cx = Math.cos(p.angle) * p.size;
+            const cy = Math.sin(p.angle) * p.size;
+            g.moveTo(p.x + cx, p.y + cy);
+            g.lineTo(p.x - cy * 0.5, p.y + cx * 0.5);
+            g.lineTo(p.x - cx, p.y - cy);
+            g.lineTo(p.x + cy * 0.5, p.y - cx * 0.5);
+            g.close();
+        } else {
+            g.circle(p.x, p.y, p.size);
+        }
+        g.fill();
+    }
 }
 
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
@@ -227,6 +272,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     flashOp.opacity = 0;
     flash.active = false;
 
+    // ── 爆竹／煙火粒子層（單一 Graphics 節點）──
+    const fx = mk(root, 'Particles', W, H).addComponent(Graphics);
+    const burstActors = actors.filter((a) => a !== student && a.burst && hasBurst);
+    const heads: LessonPoint[] = burstActors.map((a) => ({ x: a.homeX + a.h * 0.2, y: a.homeY + a.h * 0.88 }));
+    const sky: LessonPoint[] = [{ x: -W * 0.24, y: H * 0.2 }, { x: W * 0.22, y: H * 0.26 }];
+    const arcR = W * 0.46;
+    // 弧的兩端落在最高的頭上方
+    const arcY = groundY + studentH + 50 - arcR * Math.sin((25 * Math.PI) / 180);
+
     // ── 左上課程標題條（紅底斜角、含課程圖示）──
     const titleW = Math.min(W * 0.62, 460);
     const titleH = 58;
@@ -334,7 +388,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         const ph = lessonPhaseAt(ms, hasBurst);
         if (ph.burstT >= 0) {
             flash.active = true;
-            setOp(flashOp, Math.sin(ph.burstT * Math.PI) * 150);
+            setOp(flashOp, Math.sin(ph.burstT * Math.PI) * 80);
             setOp(burstOp, Math.sin(ph.burstT * Math.PI) * 255);
         } else {
             flash.active = false;
@@ -344,7 +398,10 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         actors.forEach((a, idx) => {
             const enterT = ph.phase === 'burst' ? 0 : ph.phase === 'enter' ? easeOut(ph.t) : 1;
             setOp(a.op, enterT * 255);
-            let dx = (1 - enterT) * (a.homeX < 0 ? -W * 0.3 : W * 0.3);
+            // 蓄勢爆發的陪練原地點引信，不再從場外滑入
+            const inPlace = a !== student && a.burst && hasBurst;
+            if (inPlace && ph.phase !== 'burst') setOp(a.op, 255);
+            let dx = inPlace ? 0 : (1 - enterT) * (a.homeX < 0 ? -W * 0.3 : W * 0.3);
             let dy = 0;
             let rot = 0;
             if (ph.phase === 'burst' && a.burst && hasBurst) {
@@ -378,6 +435,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
                 if (a.aura) a.aura.setRotationFromEuler(0, 0, ms * 0.12);
             }
         });
+        drawLessonParticles(fx, lessonParticlesAt(ms, heads, sky), { x: 0, y: arcY, r: arcR, alpha: lessonRainbowAlpha(ms, burstActors.length) });
         for (let i = 0; i < chunkViews.length; i++) {
             const c = chunkViews[i];
             const st = lessonChunkAt(ms, i, chunkViews.length);
@@ -441,6 +499,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         clock.dispose();
         clearTimeout(lateStart);
         Tween.stopAllByTarget(driver);
+        if (fx.isValid) fx.clear();
         if (root.isValid) root.destroy();
         try { services().resource.releaseByTag(tag); } catch { /* 服務已拆除 */ }
     }
