@@ -1,0 +1,565 @@
+{
+  "task": "life-story-1223",
+  "requests": [
+    {
+      "key": "life.story.eat_tavern.actor.0",
+      "zhTW": "餓得前胸貼後背，先來碗熱湯麵。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.eat_tavern.actor.1",
+      "zhTW": "這鍋肉包子看著就香，我先下手為強。",
+      "screen": "life",
+      "maxWidth": 19,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.drink_tavern.actor.0",
+      "zhTW": "今天不醉不歸，酒錢記我帳上。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.drink_tavern.actor.1",
+      "zhTW": "一杯暖身，兩杯壯膽，三杯就好說話了。",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.rest_inn.actor.0",
+      "zhTW": "眼皮都黏住了，先睡一覺再說。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.rest_inn.actor.1",
+      "zhTW": "這張床看著軟，我躺下就不想起來。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.stroll_street.actor.0",
+      "zhTW": "心裡悶得慌，出去逛逛透口氣。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.stroll_street.actor.1",
+      "zhTW": "街上人來人往，看看熱鬧也好。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.show_off_arena.actor.0",
+      "zhTW": "看我這一手，保證叫你們開眼界！",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.show_off_arena.actor.1",
+      "zhTW": "這把戲我練過千百遍，今天準成！",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.chat_teahouse.actor.0",
+      "zhTW": "聽說你近來讀了好書，說給我聽聽？",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.chat_teahouse.actor.1",
+      "zhTW": "茶都泡好了，有什麼話就坐下說。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.chat_teahouse.target.0",
+      "zhTW": "茶還熱著，你要聊就說吧。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.chat_teahouse.target.1",
+      "zhTW": "這會兒正忙，有話長話短說。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.mishap_street.actor.0",
+      "zhTW": "哎呀，腳底下一滑，整個人栽進菜筐。",
+      "screen": "life",
+      "maxWidth": 19,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.mishap_street.actor.1",
+      "zhTW": "差點摔跤，還好我腰桿硬。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.practice_range.actor.0",
+      "zhTW": "再練一套槍法，把手感找回來。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.practice_range.actor.1",
+      "zhTW": "靶子歪了吧，嗯，是我手歪。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.shop_grocery.actor.0",
+      "zhTW": "菜價又漲了？先講講價再說。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.shop_grocery.actor.1",
+      "zhTW": "這把青菜挑得好，老闆別坑我。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.gift_street.actor.0",
+      "zhTW": "一點心意，不值什麼錢，請收下。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.gift_street.actor.1",
+      "zhTW": "路上看到這個就想到你，別客氣。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.gift_street.target.0",
+      "zhTW": "這禮物讓我愣了一下，怎麼好意思。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.gift_street.target.1",
+      "zhTW": "禮物我先擱著，有空再細看。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.banter_rival.actor.0",
+      "zhTW": "上次你輸得那麼慘，今天還嘴硬？",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.banter_rival.actor.1",
+      "zhTW": "少跟我來這套，有本事就比劃比劃。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.banter_rival.target.0",
+      "zhTW": "嘴硬的人是誰，你心裡清楚。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.banter_rival.target.1",
+      "zhTW": "比就比，誰怕誰，輸了你請酒。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.befriend_teahouse.actor.0",
+      "zhTW": "看你順眼得很，不如交個朋友？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.befriend_teahouse.actor.1",
+      "zhTW": "咱們聊得來，以後多走動走動。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.befriend_teahouse.target.0",
+      "zhTW": "交朋友？先讓我想想再說。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.befriend_teahouse.target.1",
+      "zhTW": "朋友的事急不來，慢慢看吧。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.spar_rival_open.actor.0",
+      "zhTW": "來吧，今天非分個高下不可！",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.spar_rival_open.actor.1",
+      "zhTW": "上回沒打痛快，這次我可是有備而來。",
+      "screen": "life",
+      "maxWidth": 19,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.spar_rival_open.target.0",
+      "zhTW": "正有此意，把你的槍擺正了！",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.spar_rival_open.target.1",
+      "zhTW": "你先出招，我看看你長進了沒。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.brawl_open.actor.0",
+      "zhTW": "你再說一遍？今天非讓你閉嘴不可！",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.brawl_open.actor.1",
+      "zhTW": "拳頭比嘴快，我先來一下！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.brawl_open.target.0",
+      "zhTW": "來就來，誰怕誰，我奉陪到底！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.brawl_open.target.1",
+      "zhTW": "哎喲，有話好說，先別動手！",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.drunk_after_drink.actor.0",
+      "zhTW": "再來一罈，我保證只喝這一罈！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.drunk_after_drink.actor.1",
+      "zhTW": "酒是好東西，就是腦袋不太聽使喚。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.brawl_after_drunk.actor.0",
+      "zhTW": "你說什麼？我沒醉，是桌子在晃！",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.brawl_after_drunk.actor.1",
+      "zhTW": "誰敢說我醉了，我先跟他比劃比劃。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.brawl_after_drunk.target.0",
+      "zhTW": "喝成這樣還敢嘴硬，來啊！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.brawl_after_drunk.target.1",
+      "zhTW": "醉成這樣，先坐下喝碗醒酒湯。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.break_up_after_brawl.actor.0",
+      "zhTW": "好了好了，都別動手，有話好好說。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.break_up_after_brawl.actor.1",
+      "zhTW": "再打下去桌子就要散架了，停停！",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.break_up_after_brawl.target.0",
+      "zhTW": "哼，今天算你走運，下回再說。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.break_up_after_brawl.target.1",
+      "zhTW": "我也是一時火大，下回不這樣了。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.reconcile_after_break.actor.0",
+      "zhTW": "上回是我不對，這口氣就算了。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.reconcile_after_break.actor.1",
+      "zhTW": "那天是我脾氣壞，你別放在心上。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.reconcile_after_break.target.0",
+      "zhTW": "過去的事不提也罷，喝杯茶吧。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.reconcile_after_break.target.1",
+      "zhTW": "大家都是兄弟，和氣最要緊。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.thanks_after_break.actor.0",
+      "zhTW": "多謝方才替我擋下那一拳。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.thanks_after_break.actor.1",
+      "zhTW": "幸好有你攔著，不然我真要吃虧。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.thanks_after_break.target.0",
+      "zhTW": "小事一樁，下次別再衝動了。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.thanks_after_break.target.1",
+      "zhTW": "舉手之勞，你也別太客氣。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.jealous_after_gift.actor.0",
+      "zhTW": "哼，你跟他笑得那麼開心，我看著礙眼。",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.jealous_after_gift.actor.1",
+      "zhTW": "哼，你居然把肉丸分給他！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.jealous_after_gift.target.0",
+      "zhTW": "你吃醋？我不過是順手送了點東西。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.jealous_after_gift.target.1",
+      "zhTW": "吃什麼醋，大家一起吃不就好了。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.quarrel_after_jealous.actor.0",
+      "zhTW": "你還好意思說？今天話得說清楚！",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.quarrel_after_jealous.actor.1",
+      "zhTW": "少拿風涼話堵我，我偏要說！",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.quarrel_after_jealous.target.0",
+      "zhTW": "說清楚就說清楚，誰怕誰！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.quarrel_after_jealous.target.1",
+      "zhTW": "吵歸吵，別傷了和氣才好。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.reconcile_after_quarrel.actor.0",
+      "zhTW": "剛才那句話說重了，對不住。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.reconcile_after_quarrel.actor.1",
+      "zhTW": "是我嘴快，咱們就此揭過吧。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.reconcile_after_quarrel.target.0",
+      "zhTW": "吵完就算了，我也有不是。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.reconcile_after_quarrel.target.1",
+      "zhTW": "和好最好，省得大家都心煩。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.spar_after_banter.actor.0",
+      "zhTW": "剛才那句話我記下了，來比一場！",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.spar_after_banter.actor.1",
+      "zhTW": "嘴上功夫不算數，槍上見真章。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.spar_after_banter.target.0",
+      "zhTW": "正等你這句話，來吧！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.spar_after_banter.target.1",
+      "zhTW": "比就比，輸了可別賴帳。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "連續劇台詞（對象），第二句。"
+    },
+    {
+      "key": "life.story.practice_after_spar.actor.0",
+      "zhTW": "這回輸得心服口服，回去苦練。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.practice_after_spar.actor.1",
+      "zhTW": "一招沒接住，我的臉都丟到河裡了。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.rematch_after_practice.actor.0",
+      "zhTW": "不服氣！咱們再比一場，這回要贏。",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "連續劇台詞（行動者），第一句。"
+    },
+    {
+      "key": "life.story.rematch_after_practice.actor.1",
+      "zhTW": "別走，剛才是手滑，再來一局！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "連續劇台詞（行動者），第二句。"
+    },
+    {
+      "key": "life.story.rematch_after_practice.target.0",
+      "zhTW": "想贏我？再練三年吧。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "連續劇台詞（對象），第一句。"
+    },
+    {
+      "key": "life.story.rematch_after_practice.target.1",
+      "zhTW": "來就來，這回看誰的槍快。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "連續劇台詞（對象），第二句。"
+    }
+  ]
+}

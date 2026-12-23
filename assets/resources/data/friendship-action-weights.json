@@ -433,6 +433,24 @@
       "personalityAffected": false,
       "perSeasonCap": 3,
       "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_quarrel",
+      "label": "生活圈自動連續劇：吵架（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": -2,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_reconcile",
+      "label": "生活圈自動連續劇：和好（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": 2,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
     }
   ]
 }
