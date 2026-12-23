@@ -1,0 +1,54 @@
+{
+  "task": "life-side-gain-1222",
+  "requests": [
+    {
+      "key": "life.side.workshop.done",
+      "zhTW": "打工完成：金 +{0}，{1}",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "打工結算小提示；{0} 是金幣數，{1} 是下一行的經驗說明（經驗 +X 或原因）。"
+    },
+    {
+      "key": "life.side.listen.done",
+      "zhTW": "聽完書，{0}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "聽書結算小提示；{0} 是經驗說明（經驗 +X 或原因）。"
+    },
+    {
+      "key": "life.side.cook.reward",
+      "zhTW": "金 +{0}，心情 +{1}，{2}",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "煮菜次數內的結算小提示；{2} 是經驗說明（經驗 +X 或原因）。"
+    },
+    {
+      "key": "life.side.exp.gained",
+      "zhTW": "經驗 +{0}",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "副玩法（打工、聽書、煮菜）實際入帳的經驗數，{0} 為回傳的實得值。"
+    },
+    {
+      "key": "life.side.exp.capped",
+      "zhTW": "技能已到上限，沒有經驗",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "副玩法的技能等級已到上限，這次沒有經驗入帳。"
+    },
+    {
+      "key": "life.side.exp.none",
+      "zhTW": "這次沒有經驗",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "副玩法這次沒有經驗入帳（且不是因為上限）。"
+    },
+    {
+      "key": "life.side.cook.capped",
+      "zhTW": "本季客人都招呼完了，心情 +{0}",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "煮菜已達每季每位武將上限（PM 定案 6 次）後的結算提示：不給金幣與經驗，只給心情；{0} 是心情數。煮菜前不花錢，不需要事前提醒。"
+    }
+  ]
+}

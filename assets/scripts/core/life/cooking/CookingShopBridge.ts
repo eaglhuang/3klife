@@ -15,6 +15,16 @@ export interface CookingReward {
 export interface CookingShopCfg {
     readonly durationSec: number;
     readonly rewards: Readonly<Record<RewardTier, CookingReward>>;
+    /** 每季每位武將煮菜次數上限（PM 定案 6）：次數內給金幣、心情、經驗；超過只給心情。沒填就用 DEFAULT_COOK_LIMIT_PER_SEASON */
+    readonly cookLimitPerGeneralPerSeason?: number;
+}
+
+export const DEFAULT_COOK_LIMIT_PER_SEASON = 6;
+
+/** 這家店每季每位武將的烹飪經驗次數上限（至少 0） */
+export function cookLimitOf(cfg: CookingShopCfg): number {
+    const v = cfg.cookLimitPerGeneralPerSeason;
+    return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : DEFAULT_COOK_LIMIT_PER_SEASON;
 }
 
 export interface CookingShopFile {
