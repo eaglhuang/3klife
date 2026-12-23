@@ -475,6 +475,8 @@ function collectRecent(ctx: StoryContext, log: LifeHappeningLog): LifeHappening[
         const list = log.recentOf(ctx.actors[i].id, RECENT_LIMIT);
         for (let j = 0; j < list.length; j++) {
             const e = list[j];
+            // 主公插手只是旁註，不當作連續劇的一步（免得蓋掉前面的吵架、斷了和好）
+            if (e.kind === 'lord_step_in') continue;
             let dup = false;
             for (let k = 0; k < out.length; k++) {
                 if (out[k].id === e.id) {
@@ -497,7 +499,7 @@ function hasFollower(ev: LifeHappening, ctx: StoryContext, log: LifeHappeningLog
     for (let i = 0; i < ids.length; i++) {
         const list = log.recentOf(ids[i], FOLLOW_LOOKBACK);
         for (let j = 0; j < list.length; j++) {
-            if (list[j].causeId === ev.id) return true;
+            if (list[j].causeId === ev.id && list[j].kind !== 'lord_step_in') return true;
         }
     }
     return false;

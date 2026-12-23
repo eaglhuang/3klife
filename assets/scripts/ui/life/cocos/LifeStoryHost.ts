@@ -6,12 +6,11 @@
  * 事件只存記憶體；中途換時段、被抓、進劇情、離場都取消（不 emit、不扣好感、不留圖示與泡泡）。
  * 純邏輯在 ../LifeStoryFlow.ts；中文後備在 LifeStoryLinesZh.ts、LifeWhyFallbackZh.ts。
  */
-import { Graphics, Label, Node, UITransform } from 'cc';
+import { EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { LifeHappeningLog } from '../../../core/life/LifeHappening';
 import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
 import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core/life/LifeStoryPlanner';
-import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
 import { emptyLifeStory, lastPairEvents } from '../../../core/life/LifeStorySave';
 import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/LifeStorySave';
 import { whyOf } from '../../../core/life/LifeWhy';
@@ -23,7 +22,12 @@ import type { StoryCue } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { paintCityEmote } from './LifeCityEmoteArt';
-import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
+import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
+import type { LordChoice } from '../LifeLordStepIn';
+import type { Rect } from '../LifeFindButtonLayout';
+import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
+import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
 
 const ICON_NODE = 'LifeStoryIcon';
 const BUBBLE_NODE = 'LifeStoryBubble';
@@ -75,6 +79,18 @@ export interface LifeStoryHostOpts {
     readStory?(): LifeStoryState;
     /** 選填：每件事結算後呼叫一次（接 session.recordLifeStory）；收到的 id 已換成正式 id */
     recordStory?(h: LifeHappening): void;
+    /** 選填：吵架時主公可插手的版面（大街才給；回 null 就不問）。avoid 含找人鈕等，不可蓋住 */
+    lordLayer?(): { node: Node; w: number; h: number; avoid: Rect[] } | null;
+}
+
+/** 等主公選擇中的一件吵架（演出還沒開始；排程器仍視為演出中） */
+interface LordPending {
+    weight: LifeHappeningWeight;
+    plan: StoryPlan;
+    slotSeq: number;
+    life: { actor: string; target: string | null };
+    left: number;
+    node: Node;
 }
 
 export interface StoryDebugView {
@@ -99,6 +115,11 @@ export class LifeStoryHost {
     /** 存檔事件紀錄的快照（複本）；換時段時才重讀，record 之後標記為過期 */
     private saved: LifeStoryState = emptyLifeStory();
     private savedSlot = -1;
+    /** 同一對、同一季是否已問過主公（記憶體內，不進存檔） */
+    private lordAsked: Record<string, boolean> = {};
+    private lordPending: LordPending | null = null;
+    /** 這一件吵架主公選了什麼（只有問過才有值；commit 時記 lord_step_in） */
+    private perfChoice: LordChoice | null = null;
 
     public constructor(private readonly o: LifeStoryHostOpts) {
         this.rnd = o.rnd ?? Math.random;
@@ -115,6 +136,8 @@ export class LifeStoryHost {
         if (this.disposed) return;
         const watching = this.o.watching();
         this.clock.advance(dt, watching);
+        const pend = this.lordPending;
+        if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
         if (perf) {
             if (perf.slotSeq !== this.o.slotSeq() || (this.perfLife && this.o.interrupted([this.perfLife.actor, this.perfLife.target ?? '']))) {
@@ -131,14 +154,54 @@ export class LifeStoryHost {
 
     /** 換時段（recompute 呼叫）：還在演的事一律取消 */
     public onSlotChanged(): void {
+        if (this.lordPending) this.cancelLord();
         if (this.perf) this.cancelStory();
     }
 
     /** 開發測試用：立即排一件事；沒有合適的事回 false */
     public fireNow(weight: LifeHappeningWeight): boolean {
         if (this.disposed) return false;
+        if (this.lordPending) this.cancelLord();
         if (this.perf) this.cancelStory();
         return this.begin(weight);
+    }
+
+    /**
+     * 開發測試用：不靠隨機，直接排一對指定的吵架（quarrel）或和好（reconcile）。
+     * 兩人取大街上第一對不忙的人；沒有就回 false。
+     */
+    public fireDebugPair(kind: 'quarrel' | 'reconcile'): boolean {
+        if (this.disposed) return false;
+        if (this.lordPending) this.cancelLord();
+        if (this.perf) this.cancelStory();
+        const list = this.o.actors().filter((a) => !a.busy && !!a.root && a.root.isValid);
+        let a: StoryHostActor | null = null;
+        let b: StoryHostActor | null = null;
+        for (let i = 0; i < list.length && !b; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+                if (list[i].realId !== list[j].realId && list[i].sceneId === list[j].sceneId) { a = list[i]; b = list[j]; break; }
+            }
+        }
+        if (!a || !b) return false;
+        const atSec = this.clock.atSec;
+        const quarrel = kind === 'quarrel';
+        const ruleId = quarrel ? 'debug_quarrel' : 'reconcile_after_quarrel';
+        const plan: StoryPlan = {
+            ruleId,
+            input: {
+                kind: quarrel ? 'quarrel' : 'reconcile', weight: 'small', actorId: a.realId, targetId: b.realId,
+                outcome: quarrel ? 'fail' : 'success', sceneId: a.sceneId, season: this.o.season(), slotSeq: this.o.slotSeq(),
+                atSec, causeId: null, reason: quarrel ? 'relation.rival' : 'story.apology', extra: { rule: ruleId },
+            },
+            moveTo: null, targetMoveTo: null,
+            affinityActionId: quarrel ? 'life_auto_quarrel' : 'life_auto_reconcile',
+            moodDelta: quarrel ? { actor: -3, target: -3 } : { actor: 2, target: 2 },
+            lineKeys: quarrel
+                ? { actor: 'life.story.quarrel_after_jealous.actor.0', target: 'life.story.quarrel_after_jealous.target.0' }
+                : { actor: 'life.story.reconcile_after_quarrel.actor.0', target: 'life.story.reconcile_after_quarrel.target.0' },
+        };
+        this.realToLife = { [a.realId]: a.lifeId, [b.realId]: b.lifeId };
+        return this.adoptPlan('small', plan, { actor: a.lifeId, target: b.lifeId });
     }
 
     private begin(weight: LifeHappeningWeight): boolean {
@@ -167,10 +230,94 @@ export class LifeStoryHost {
             this.director.done(weight, null, atSec);
             return false;
         }
+        return this.adoptPlan(weight, plan, { actor: actorLife, target: targetLife });
+    }
+
+    /** 接手一件已選好的事：吵架且主公可插手就先問（畫三選一），否則直接開演 */
+    private adoptPlan(weight: LifeHappeningWeight, plan: StoryPlan, life: { actor: string; target: string | null }): boolean {
+        const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+        const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+        if (layer && lay && this.o.watching()
+            && shouldAskLord(this.lordAsked, plan.input.actorId, plan.input.targetId, this.o.season(), plan.input.kind, lay.fits)) {
+            this.lordAsked[lordAskKey(plan.input.actorId, plan.input.targetId ?? '', this.o.season())] = true;
+            this.lordPending = { weight, plan, slotSeq: this.o.slotSeq(), life, left: LORD_CHOICE_SEC, node: this.buildLordPanel(layer.node, lay.panel, lay.buttons) };
+            return true;
+        }
         this.perf = new StoryPerformance(weight, plan, this.o.slotSeq());
-        this.perfLife = { actor: actorLife, target: targetLife };
+        this.perfLife = life;
         this.perfReported = false;
         return true;
+    }
+
+    private tickLord(p: LordPending, dt: number, watching: boolean): void {
+        if (p.slotSeq !== this.o.slotSeq() || this.o.interrupted([p.life.actor, p.life.target ?? ''])) { this.cancelLord(); return; }
+        // 開著別的頁或小遊戲：不再等，當看戲照常演（演出本身會暫停）
+        if (!watching) { this.resolveLord('watch'); return; }
+        p.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        if (p.left <= 0) this.resolveLord('watch');
+    }
+
+    /** 主公選了（或沒選＝看戲）：收掉三選一，照選擇開演 */
+    public resolveLord(choice: LordChoice): void {
+        const p = this.lordPending;
+        if (!p) return;
+        this.lordPending = null;
+        if (p.node.isValid) p.node.destroy();
+        this.perfChoice = choice;
+        // TODO lordDeeds 呼叫點：主公插手的紀錄要接功績時，從這裡讀 choice（目前只在事件簿記 lord_step_in，不另存）
+        this.perf = new StoryPerformance(p.weight, applyLordChoice(p.plan, choice), this.o.slotSeq());
+        this.perfLife = p.life;
+        this.perfReported = false;
+    }
+
+    /** 正在等主公選（三選一畫面開著） */
+    public isLordPending(): boolean {
+        return this.lordPending !== null;
+    }
+
+    /** 等主公時被打斷（換時段、被抓、進劇情）：不問、不 emit，排程器當沒演成 */
+    private cancelLord(): void {
+        const p = this.lordPending;
+        if (!p) return;
+        this.lordPending = null;
+        if (p.node.isValid) p.node.destroy();
+        this.director.done(p.weight, null, this.clock.atSec);
+    }
+
+    /** 三顆配圖大按鈕（程式畫的暫代圖示）；座標都在畫布中心原點下 */
+    private buildLordPanel(parent: Node, panel: Rect, buttons: Rect[]): Node {
+        const root = newUiNode('LifeLordChoice', parent);
+        const title = makeLabel(root, 'Title', FONT_SIZE, BUBBLE_TEXT);
+        title.string = this.lineLordText('life.lord.ask');
+        placeBox(title.node, panel.x, panel.y + panel.h - 26, panel.w, 26);
+        const fills = ['F3D6C9', 'E6EEF5', 'F7E7B5'];
+        for (let i = 0; i < LORD_CHOICES.length && i < buttons.length; i++) {
+            const choice = LORD_CHOICES[i];
+            const r = buttons[i];
+            const btn = newUiNode(`LifeLordBtn_${choice}`, root);
+            placeBox(btn, r.x, r.y, r.w, r.h);
+            const g = btn.addComponent(Graphics);
+            g.fillColor = hexToColor(fills[i]);
+            g.strokeColor = BUBBLE_EDGE;
+            g.lineWidth = 2;
+            g.roundRect(0, 0, r.w, r.h, 12);
+            g.fill();
+            g.stroke();
+            paintLordIcon(g, choice, r.w / 2, r.h * 0.62, Math.min(r.w, r.h) * 0.2);
+            const lb = makeLabel(btn, 'Text', FONT_SIZE, BUBBLE_TEXT);
+            lb.string = this.lineLordText(`life.lord.choice.${choice}`);
+            placeBox(lb.node, 0, 0, r.w, r.h * 0.3);
+            lb.node.setPosition(r.w / 2, r.h * 0.15, 0);
+            fitLabel(lb, r.w, r.h * 0.3, 4);
+            const stop = (e: EventTouch): void => { e.propagationStopped = true; };
+            btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => stop(e));
+            btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.resolveLord(choice); });
+        }
+        return root;
+    }
+
+    private lineLordText(key: string): string {
+        return this.o.tr(key, LIFE_LORD_LINES_ZH[key] ?? '');
     }
 
     private moversArrived(perf: StoryPerformance): boolean {
@@ -197,7 +344,7 @@ export class LifeStoryHost {
             else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); }
             else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) this.say(life.target, perf.plan.lineKeys.target); }
             else if (cue === 'commit') this.commit(perf);
-            else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; }
+            else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; this.perfChoice = null; }
         }
     }
 
@@ -222,6 +369,15 @@ export class LifeStoryHost {
         this.director.done(perf.weight, res.event ?? { actorId: plan.input.actorId, targetId: plan.input.targetId }, this.clock.atSec);
         // 結算後只記一次；好感、心情已在 commitStory 套完，record 本身不再動它們
         if (res.event) this.record(res.event);
+        // 主公插手：記 lord_step_in 進事件簿（前因＝這次吵架）；不進存檔，免得蓋掉吵架的接續
+        const choice = this.perfChoice;
+        this.perfChoice = null;
+        if (choice !== null) {
+            this.log.emit({
+                ...plan.input, kind: 'lord_step_in', outcome: lordEventOutcome(choice), causeId: res.event ? res.event.id : null,
+                effects: {}, extra: { choice },
+            });
+        }
     }
 
     // ───────────────────────────── 存檔接續 ─────────────────────────────
@@ -278,12 +434,14 @@ export class LifeStoryHost {
 
     /** 取消：不 emit、不扣好感；圖示與泡泡清掉；通知排程器沒演成 */
     public cancelStory(): void {
+        if (this.lordPending) this.cancelLord();
         const perf = this.perf;
         if (!perf) return;
         perf.cancel();
         this.clearVisuals();
         this.perf = null;
         this.perfLife = null;
+        this.perfChoice = null;
         if (!this.perfReported) {
             this.perfReported = true;
             this.director.done(perf.weight, null, this.clock.atSec);
@@ -413,11 +571,41 @@ export class LifeStoryHost {
 
     public dispose(): void {
         if (this.disposed) return;
-        try { this.cancelStory(); } catch (e) { console.error('[LifeStoryHost.dispose] cancel 失敗', e); }
+        try { this.cancelLord(); this.cancelStory(); } catch (e) { console.error('[LifeStoryHost.dispose] cancel 失敗', e); }
         this.disposed = true;
         this.unsub?.();
         this.unsub = null;
         this.log.clear();
         this.recent = [];
+    }
+}
+
+/** 主公三選一的暫代圖示（程式畫）：勸架＝停止牌、看戲＝眼睛、搧風點火＝火苗 */
+function paintLordIcon(g: Graphics, choice: LordChoice, cx: number, cy: number, r: number): void {
+    g.lineWidth = 2;
+    if (choice === 'stop') {
+        g.fillColor = hexToColor('C0392B');
+        g.circle(cx, cy, r);
+        g.fill();
+        g.fillColor = hexToColor('FFFFFF');
+        g.rect(cx - r * 0.6, cy - r * 0.14, r * 1.2, r * 0.28);
+        g.fill();
+    } else if (choice === 'watch') {
+        g.strokeColor = BUBBLE_TEXT;
+        g.ellipse(cx, cy, r * 1.3, r * 0.75);
+        g.stroke();
+        g.fillColor = BUBBLE_TEXT;
+        g.circle(cx, cy, r * 0.35);
+        g.fill();
+    } else {
+        g.fillColor = hexToColor('E67E22');
+        g.moveTo(cx, cy + r * 1.1);
+        g.lineTo(cx - r * 0.8, cy - r * 0.2);
+        g.lineTo(cx - r * 0.2, cy + r * 0.1);
+        g.lineTo(cx, cy - r * 0.9);
+        g.lineTo(cx + r * 0.3, cy + r * 0.1);
+        g.lineTo(cx + r * 0.8, cy - r * 0.2);
+        g.close();
+        g.fill();
     }
 }

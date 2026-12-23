@@ -1267,6 +1267,7 @@ export class LifeProtoScene extends Component {
             applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
             readStory: () => services().session.lifeStory,
             recordStory: (h) => services().session.recordLifeStory(h),
+            lordLayer: () => this.lordLayer(),
             addMood: (lifeId, delta) => {
                 const st = this.states.find((s) => s.generalId === lifeId);
                 if (st) st.mood = clampMood((st.mood ?? 0) + delta);
@@ -1275,6 +1276,13 @@ export class LifeProtoScene extends Component {
             bodyH: (lifeId) => { const a = find(lifeId); return a ? this.bodyH(a) : 0; },
             headH: () => this.layout.headH,
         });
+    }
+
+    /** 主公插手吵架的版面：只在大街（非店內）、畫面已建好時給；avoid 含找人鈕與其他浮層，三選一不可蓋住 */
+    private lordLayer(): { node: Node; w: number; h: number; avoid: FindRect[] } | null {
+        if (!this.built || this.isShopInterior()) return null;
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        return { node: this.node, w: this.w, h: this.h, avoid: [...this.findAvoid, { x: find.x, y: find.y, w: find.w, h: find.h }] };
     }
 
     /** 劇情走位：沿用 applySnapshot 的走法（走過去、不瞬移）；沒有這個場景的格子回 false */
@@ -1308,6 +1316,18 @@ export class LifeProtoScene extends Component {
     /** 只給開發測試：立即排一件小事或大事；沒有合適的事回 false */
     public debugStoryFire(weight: LifeHappeningWeight): boolean {
         return this.story?.fireNow(weight) ?? false;
+    }
+
+    /** 只給開發測試：直接排一對吵架（quarrel）或和好（reconcile），不靠隨機；大街上沒有兩個不忙的人回 false */
+    public debugStoryPair(kind: 'quarrel' | 'reconcile'): boolean {
+        return this.story?.fireDebugPair(kind) ?? false;
+    }
+
+    /** 只給開發測試：替正在等的主公插手三選一直接選（stop／watch／fan）；沒有在等回 false */
+    public debugLordPick(choice: 'stop' | 'watch' | 'fan'): boolean {
+        if (!this.story?.isLordPending()) return false;
+        this.story.resolveLord(choice);
+        return true;
     }
 
     /** 換時段：需求衰減、低需求者改去對應店、到店回升（snapshot 已算好、尚未套用時呼叫） */
