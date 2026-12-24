@@ -35,6 +35,8 @@ import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
 import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
+import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -194,6 +196,7 @@ export class LobbyHallScreenBinder {
     private _fx: HallSeasonFxLayer | null = null;
     private _fxSeason: HallSeason | null = null;
     private _crowd: HallStageCrowd | null = null;
+    private _sunBeams: HallSunBeamLayer | null = null;
     private _stage: LobbyHallStageController | null = null;
     private _bubbleTimer: ReturnType<typeof setTimeout> | null = null;
     /** 泡泡同一時間只有一個：誰開著、計時代號（連點不疊、舊計時不誤關） */
@@ -655,6 +658,44 @@ export class LobbyHallScreenBinder {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);
         }
+        this._refreshSunBeams(seasonIndex, theme.daypart);
+    }
+
+    /** Screen-only weather for the home-city province; clear days get sunbeams behind characters and UI. */
+    private _refreshSunBeams(seasonIndex: number, daypart: 'day' | 'night'): void {
+        // The static design sunrays sit above the wall panels and ignore weather; the beam layer replaces them.
+        const designRays = findUcufNode(this._screenRoot, 'lobby-hall-screen.sunrays');
+        if (designRays) designRays.active = false;
+        let seat: string | null = null;
+        try {
+            seat = services().session.playerHallMapSeat;
+        } catch {
+            /* session not ready: use the default province */
+        }
+        const weather = deriveHallWeather({ province: hallWeatherProvince(seat), seasonIndex, dateKey: hallWeatherDateKey(new Date()) });
+        this._sunBeams = this._sunBeams ?? this._createSunBeamLayer();
+        if (!this._sunBeams) return;
+        const size = view.getVisibleSize();
+        this._sunBeams.show(weather, daypart, size.width, size.height);
+    }
+
+    /** Directly above the background (and night tint), so characters, panels and text stay on top. */
+    private _createSunBeamLayer(): HallSunBeamLayer | null {
+        const backdrop = findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')
+            ?? findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
+        const parent = backdrop?.parent;
+        if (!backdrop || !parent) return null;
+        const node = new Node('HallSunBeams');
+        node.layer = this._screenRoot.layer;
+        node.addComponent(UITransform);
+        // The hall host survives scene changes: drop the layer left by an earlier binder.
+        for (const stale of parent.children.filter((child) => child.name === node.name)) {
+            stale.removeFromParent();
+            stale.destroy();
+        }
+        parent.addChild(node);
+        node.setSiblingIndex(backdrop.getSiblingIndex() + 1);
+        return node.addComponent(HallSunBeamLayer);
     }
 
     /**

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "$note": "Lobby weather shown on screen only; battle weather still comes from battle-weather-season.json. Season keys follow GameClock.currentSeason (1 spring .. 4 winter). Weights are provisional.",
+  "defaultProvince": "jing",
+  "noSnowProvinces": ["jiao"],
+  "seasons": {
+    "1": { "clear": 50, "cloudy": 15, "rain": 22, "fog": 13 },
+    "2": { "clear": 55, "cloudy": 15, "rain": 30 },
+    "3": { "clear": 55, "cloudy": 25, "rain": 10, "fog": 10 },
+    "4": { "clear": 45, "cloudy": 25, "snow": 22, "rain": 3, "fog": 5 }
+  }
+}
