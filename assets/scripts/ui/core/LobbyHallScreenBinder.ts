@@ -34,6 +34,10 @@ import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
 import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
+import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -193,6 +197,8 @@ export class LobbyHallScreenBinder {
     private _fx: HallSeasonFxLayer | null = null;
     private _fxSeason: HallSeason | null = null;
     private _crowd: HallStageCrowd | null = null;
+    private _sunBeams: HallSunBeamLayer | null = null;
+    private _weatherFx: AmbientWeatherLayer | null = null;
     private _stage: LobbyHallStageController | null = null;
     private _bubbleTimer: ReturnType<typeof setTimeout> | null = null;
     /** 泡泡同一時間只有一個：誰開著、計時代號（連點不疊、舊計時不誤關） */
@@ -645,6 +651,59 @@ export class LobbyHallScreenBinder {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);
         }
+        this._refreshWeather(seasonIndex, theme.daypart);
+    }
+
+    /** Screen-only weather for the home-city province: sunbeams on clear days, plus particles. */
+    private _refreshWeather(seasonIndex: number, daypart: 'day' | 'night'): void {
+        // The static design sunrays sit above the wall panels and ignore weather; the beam layer replaces them.
+        const designRays = findUcufNode(this._screenRoot, 'lobby-hall-screen.sunrays');
+        if (designRays) designRays.active = false;
+        let seat: string | null = null;
+        try {
+            seat = services().session.playerHallMapSeat;
+        } catch {
+            /* session not ready: use the default province */
+        }
+        const dateKey = hallWeatherDateKey(new Date());
+        const weather = deriveHallWeather({ province: hallWeatherProvince(seat), seasonIndex, dateKey });
+        const forced = parseForcedWeather(typeof location === 'undefined' ? null : location.search);
+        const plan = resolveAmbientPlan({ weather, seasonIndex, dateKey, forced });
+        const size = view.getVisibleSize();
+        this._weatherFx = this._weatherFx ?? this._createWeatherLayer();
+        this._weatherFx.show(plan.effects, size.width, size.height);
+        // Weather particles replace the season particles so the two never stack.
+        if (this._fx) this._fx.node.active = plan.effects.length === 0;
+        this._sunBeams = this._sunBeams ?? this._createSunBeamLayer();
+        this._sunBeams?.show(plan.sky, daypart, size.width, size.height);
+    }
+
+    /** Above characters, below the top bar and panels. */
+    private _createWeatherLayer(): AmbientWeatherLayer {
+        const node = new Node('HallWeatherFx');
+        node.layer = this._screenRoot.layer;
+        node.addComponent(UITransform);
+        this._insertAfterSandbox(node);
+        return node.addComponent(AmbientWeatherLayer);
+    }
+
+    /** Directly above the background (and night tint), so characters, panels and text stay on top. */
+    private _createSunBeamLayer(): HallSunBeamLayer | null {
+        const backdrop = findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')
+            ?? findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
+        const parent = backdrop?.parent;
+        if (!backdrop || !parent) return null;
+        const node = new Node('HallSunBeams');
+        node.layer = this._screenRoot.layer;
+        node.addComponent(UITransform);
+        // The hall host survives scene changes: drop the layer left by an earlier binder.
+        for (const stale of parent.children.filter((child) => child.name === node.name)) {
+            stale.removeFromParent();
+            stale.destroy();
+        }
+        parent.addChild(node);
+        node.setSiblingIndex(backdrop.getSiblingIndex() + 1);
+        return node.addComponent(HallSunBeamLayer);
     }
 
     /**

@@ -1,0 +1,56 @@
+{
+  "schema": "scene-tint.v1",
+  "draft": true,
+  "note": "色溫草案：只影響背景與面板底色，不動立繪、數字、按鈕文字。所有數字為估算，待美術確認。tint 為疊色相對中性灰 128 的偏移（每通道 -80～80）。weather 沒有資料時由 battle-weather-season.json 季節權重固定雜湊抽出。",
+  "limits": {
+    "temp": { "min": -0.6, "max": 0.6 },
+    "value": { "min": -0.6, "max": 0.25 },
+    "sat": { "min": -0.6, "max": 0.4 },
+    "tint": { "min": -80, "max": 80 },
+    "strength": { "min": 0, "max": 0.4 }
+  },
+  "transitionSec": 0.6,
+  "period": {
+    "dawn":      { "label": "清晨", "temp": 0.12, "value": 0.0,   "sat": 0.04,  "tint": [30, 45, -15], "strength": 0.10 },
+    "morning":   { "label": "上午", "temp": -0.08, "value": 0.04, "sat": 0.0,   "tint": [-10, 10, 30], "strength": 0.06 },
+    "noon":      { "label": "正午", "temp": 0.18, "value": 0.06,  "sat": 0.0,   "tint": [30, 20, -20], "strength": 0.04 },
+    "dusk":      { "label": "傍晚", "temp": 0.06, "value": -0.08, "sat": -0.04, "tint": [35, -5, 35],  "strength": 0.12 },
+    "night":     { "label": "夜",   "temp": -0.06, "value": -0.25, "sat": -0.10, "tint": [20, -10, 50], "strength": 0.18 },
+    "lateNight": { "label": "深夜", "temp": -0.04, "value": -0.42, "sat": -0.25, "tint": [0, 0, 20],   "strength": 0.10 }
+  },
+  "province": {
+    "sili":   { "name": "司隸", "note": "適中（基準）", "temp": 0.0,   "value": 0.0,  "sat": 0.0,   "tint": [0, 0, 0],    "strength": 0.0 },
+    "yu":     { "name": "豫州", "note": "適中（基準）", "temp": 0.0,   "value": 0.0,  "sat": 0.0,   "tint": [0, 0, 0],    "strength": 0.0 },
+    "yan":    { "name": "兗州", "note": "估算：平原偏暖一點", "temp": 0.02, "value": 0.0, "sat": 0.0, "tint": [0, 0, 0], "strength": 0.0 },
+    "xu":     { "name": "徐州", "note": "估算：淮北偏濕", "temp": 0.0,  "value": 0.0,  "sat": 0.02,  "tint": [0, 15, 5],   "strength": 0.03 },
+    "qing":   { "name": "青州", "note": "估算：濱海偏濕", "temp": -0.02, "value": 0.0, "sat": 0.0,   "tint": [-5, 15, 15], "strength": 0.03 },
+    "ji":     { "name": "冀州", "note": "估算：平原偏涼", "temp": -0.04, "value": 0.0, "sat": -0.02, "tint": [0, 0, 0],    "strength": 0.0 },
+    "you":    { "name": "幽州", "note": "偏冷乾", "temp": -0.15, "value": 0.02, "sat": -0.10, "tint": [-10, 0, 25], "strength": 0.03 },
+    "bing":   { "name": "并州", "note": "估算：高原乾冷", "temp": -0.12, "value": 0.02, "sat": -0.08, "tint": [0, 0, 15], "strength": 0.02 },
+    "liang":  { "name": "涼州", "note": "偏冷乾", "temp": -0.15, "value": 0.03, "sat": -0.12, "tint": [-5, 0, 15], "strength": 0.02 },
+    "jing":   { "name": "荊州", "note": "偏濕潤青綠", "temp": -0.03, "value": 0.0, "sat": 0.05, "tint": [-10, 30, 10], "strength": 0.06 },
+    "yang":   { "name": "揚州", "note": "偏濕潤青綠（建業所在）", "temp": -0.03, "value": 0.0, "sat": 0.05, "tint": [-10, 30, 10], "strength": 0.06 },
+    "yi":     { "name": "益州", "note": "多霧灰綠", "temp": 0.0, "value": -0.03, "sat": -0.20, "tint": [-5, 20, 0], "strength": 0.12 },
+    "jiao":   { "name": "交州", "note": "偏熱金", "temp": 0.20, "value": 0.0, "sat": 0.08, "tint": [40, 25, -20], "strength": 0.05 }
+  },
+  "season": {
+    "spring": { "label": "春", "note": "粉綠", "temp": 0.02, "value": 0.0, "sat": -0.02, "tint": [35, 55, 25], "strength": 0.07 },
+    "summer": { "label": "夏", "note": "濃", "temp": 0.05, "value": 0.04, "sat": 0.15, "tint": [0, 0, 0], "strength": 0.0 },
+    "autumn": { "label": "秋", "note": "金", "temp": 0.12, "value": 0.0, "sat": 0.02, "tint": [50, 30, -20], "strength": 0.08 },
+    "winter": { "label": "冬", "note": "藍白", "temp": -0.18, "value": 0.05, "sat": -0.20, "tint": [10, 20, 50], "strength": 0.08 }
+  },
+  "weather": {
+    "clear":  { "label": "晴", "temp": 0.0,   "value": 0.03,  "sat": 0.05,  "tint": [0, 0, 0],     "strength": 0.0 },
+    "cloudy": { "label": "陰", "temp": 0.0,   "value": -0.06, "sat": -0.18, "tint": [0, 0, 10],    "strength": 0.05 },
+    "rain":   { "label": "雨", "temp": 0.0,   "value": -0.12, "sat": -0.10, "tint": [-10, 0, 30],  "strength": 0.10 },
+    "snow":   { "label": "雪", "temp": -0.10, "value": 0.12,  "sat": -0.25, "tint": [40, 50, 70],  "strength": 0.12 },
+    "fog":    { "label": "霧", "temp": 0.0,   "value": 0.02,  "sat": -0.30, "tint": [60, 60, 60],  "strength": 0.20 }
+  },
+  "battleWeatherToTint": {
+    "SUNNY": "clear",
+    "RAINY": "rain",
+    "THUNDER": "rain",
+    "FOG": "fog",
+    "WINDY": "cloudy"
+  }
+}
