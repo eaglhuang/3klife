@@ -1,0 +1,6 @@
+{
+  "task": "test/stack-1224-n",
+  "requests": [
+    { "key": "toast.daily_jade_streak_note", "zhTW": "連登滿七天", "screen": "toast", "maxWidth": 10, "note": "領獎畫面靈玉列下方的小字，只留文字、不帶數字（數字已在上面的獎勵列）。" }
+  ]
+}

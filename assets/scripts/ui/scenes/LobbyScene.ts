@@ -1512,8 +1512,8 @@ export class LobbyScene extends Component {
         const session = services().session;
         // Daily jade is credited asynchronously (login and first outing of the day), so listen before the login is recorded
         this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean }) => {
-            // Streak bonus is shown as a small note under the gems row, reusing the old toast.daily_jade_streak key (amount = this grant's total)
-            const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: String(payload.amount) } } : undefined;
+            // Streak bonus is shown as a small note under the gems row, text only, no number (the amount is already in the gems row)
+            const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak_note', zhTW: '連登滿七天' } } : undefined;
             void this._eventModals.reward(rewardNotice('daily_jade', { gems: payload.amount }, [], 'town', [], notes));
         }));
         const foodBefore = session.military.food;
