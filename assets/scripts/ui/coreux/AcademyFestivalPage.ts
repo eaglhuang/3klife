@@ -66,8 +66,8 @@ export class AcademyFestivalPage {
     public show(parent: Node, input: AcademyFestivalPageInput, deps: AcademyFestivalPageDeps): Promise<boolean> | null {
         this.close();
         const visible = view.getVisibleSize();
-        // 簡單頁一旦切過去就不切回完整演出
-        let simple = !this._enabled || input.resultOnly === true || visible.height <= visible.width;
+        // 每次重畫都依當下尺寸重算：橫向→簡單頁，直式（含方形過渡首繪）→完整演出
+        let simple = !this._enabled || input.resultOnly === true || visible.height < visible.width;
         let phase: AcademyFestivalPhase = 'intro';
         let progress = 0;
         let idle = 0;
@@ -77,8 +77,11 @@ export class AcademyFestivalPage {
         const result = new Promise<boolean>((resolve) => { done = resolve; });
         const texts = { lookup: (k: string) => deps.lookup(k), ...(deps.nameOf ? { nameOf: (id: string) => deps.nameOf!(id) } : {}) };
         const draw = (s: UxPageSize): ReturnType<typeof academyFestivalScreen> => {
-            if (!simple && s.height <= s.width) { simple = true; stopClock(); }
-            // 轉橫式改走簡單頁：上一張舞台圖在重畫時放手，下一次重畫清掉快取
+            // 只有真的橫向才走簡單頁；方形是打包版的過渡首繪。尺寸每次改變都重算
+            const wantSimple = !this._enabled || input.resultOnly === true || s.height < s.width;
+            if (wantSimple && !simple) { simple = true; stopClock(); }
+            else if (!wantSimple && simple) { simple = false; startPhase('intro'); }
+            // 簡單頁：上一張舞台圖在重畫時放手，下一次重畫清掉快取
             if (simple) releaseStageArt();
             return simple
                 ? academyFestivalResultScreen(s.width, s.height, input, texts, s.insets)
@@ -126,12 +129,12 @@ export class AcademyFestivalPage {
             });
             stop = () => { live = false; cancel(); };
         };
-        const enter = (next: AcademyFestivalPhase): void => {
+        /** 只換段、開計時器，不重畫（給 draw 內部用，避免重入） */
+        const startPhase = (next: AcademyFestivalPhase): void => {
             stopClock();
             phase = next;
             progress = 0;
             idle = 0;
-            page.render();
             let live = true;
             const cancel = this._clock(ACADEMY_FESTIVAL_PHASE_MS[next], (t) => {
                 if (!live || this._close !== close || progress >= 1) return;
@@ -142,6 +145,10 @@ export class AcademyFestivalPage {
                 if (progress >= 1) { live = false; startIdle(); }
             });
             stop = () => { live = false; cancel(); };
+        };
+        const enter = (next: AcademyFestivalPhase): void => {
+            startPhase(next);
+            page.render();
         };
         this._close = close;
         page.node.on?.(Node.EventType.NODE_DESTROYED, () => { close(false); });
