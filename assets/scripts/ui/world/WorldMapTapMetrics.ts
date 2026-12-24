@@ -51,6 +51,9 @@ export function cardCenter(W: number, H: number, cardW: number, cardH: number, e
     return { x: -W / 2 + cardW / 2 + edge, y: -H / 2 + cardH / 2 + edge };
 }
 
+/** 資訊卡文字版位倍數：譯文可比 zhTW 寬 1.5 倍，故文字按 版寬／1.5 排版（超過就縮字）。 */
+export const CARD_TEXT_SLOT_RATIO = 1.5;
+
 /** 橫式資訊卡字級下限（相對原字級的比例）；直式下限為 CARD_MIN_PT 點。 */
 export const CARD_LANDSCAPE_MIN_RATIO = 0.7;
 

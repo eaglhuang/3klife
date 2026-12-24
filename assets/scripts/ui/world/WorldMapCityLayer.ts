@@ -148,6 +148,12 @@ export class WorldMapCityLayer {
         this._rangeCapPx = capPx;
     }
 
+    /** 語系切換：城名重設文字（節點不重建）；州名請再呼叫 setProvinces。 */
+    public refreshNames(): void {
+        for (const slot of this._labels) slot.label.string = cityName(slot.city);
+        this._layoutLabels();
+    }
+
     public setProvinces(seeds: readonly ProvinceSeed[]): void {
         this._seeds = seeds;
         this._buildProvinces();
