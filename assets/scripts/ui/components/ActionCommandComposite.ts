@@ -23,6 +23,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
  * Unity 對照：UltimateButtonController + ActionBtnGroup，但透過 CompositePanel 統一管理
  */
 import { _decorator, Button, Canvas, Color, Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { activeBattlePhoneFrame, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { ULTIMATE_READY_PULSE, ultimateRingState } from '../../core/systems/UltimateRingView';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
@@ -663,6 +664,7 @@ export class ActionCommandComposite extends CompositePanel {
             { minX: Math.min(aLocal, bLocal), maxX: Math.max(aLocal, bLocal) },
             hitH,
         );
+        hint.setScale(1, 1, 1);
         hint.setPosition(layout.x, layout.y, 0);
         hint.getComponent(UITransform)!.setContentSize(layout.width, hitH);
         const g = hint.getComponent(Graphics)!;
@@ -676,6 +678,16 @@ export class ActionCommandComposite extends CompositePanel {
         const textNode = hint.getChildByName('Text')!;
         textNode.setPosition(0, -hitH / 2 + END_TURN_HINT_HEIGHT / 2, 0);
         textNode.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
+        const phone = activeBattlePhoneFrame();
+        if (phone) {
+            // 手機：放在鼓舞條上方、右緣切齊結束回合鈕，字放大到看得清楚
+            const { spBar, endTurn } = { spBar: phone.layout.spBar, endTurn: phone.layout.buttons.endTurn! };
+            const k = (phone.unitsPerPx * 14) / 32;
+            hint.setScale(k, k, 1);
+            const w = (layout.width * k) / phone.unitsPerPx;
+            const h = (hitH * k) / phone.unitsPerPx;
+            moveToPhoneRect(hint, phone, { x: endTurn.x + endTurn.w - w, y: spBar.y - 8 - h, w, h }, canvasNode);
+        }
     }
 
     private _ensureEndTurnHint(): Node | null {

@@ -609,6 +609,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     ));
   }
 
+  /** 畫面轉向時取消手上的兵卡，不部署 */
+  public cancelDrag(): void { this.endDrag(); }
+
   private endDrag(): void {
     if (this._dragState === DeployDragState.Idle) return;
     emitDeployDragDebug('DeployComposite', 'end-drag', {

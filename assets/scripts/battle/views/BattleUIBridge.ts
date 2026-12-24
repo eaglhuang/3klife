@@ -65,6 +65,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { isBoardPanning } from '../shared/BattleBoardFocus';
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
 import { deployCellHint } from '../shared/DeployCellHint';
 import { decideNewbieTapDeploy } from '../shared/NewbieTapDeploy';
@@ -112,7 +113,7 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
 import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig, type VictoryRewards } from '../../core/systems/BattleVictoryRewards';
-import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
+import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
 import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
@@ -897,6 +898,9 @@ export class BattleUIBridge {
     // 敵方音量改由 sfx-volume.json 的 cue 表決定（PROG-2-11106）；我方維持 0.6
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
+
+  /** 戰功清單文字（手機版「戰況」用） */
+  public get featRows(): readonly string[] { return this._feats?.rows ?? []; }
 
   /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
   public qaSetFeatsOpen(open: boolean): boolean {
@@ -2446,7 +2450,9 @@ export class BattleUIBridge {
     if (!rewards || rewards !== this._victoryRewards) return;
     const granted = settlement.aftermath ? rewardsAsGranted(rewards, settlement.aftermath) : { rewards, capped: undefined };
     const ep = services().session.roster.find((g) => g.id === this.ctx.pg?.id)?.ep ?? null;
-    const view = this._presentVictory(granted.rewards, ep, granted.capped);
+    const maxSlots = (victoryResultConfigJson as unknown as BattleVictoryResultConfig).loot.maxVisibleSlots;
+    const shown = rewardsWithExtras(granted.rewards, settlement, this.ctx.pg?.id ?? null, maxSlots);
+    const view = this._presentVictory(shown, ep, granted.capped);
     if (view) this.ctx.resultPopup?.updateVictoryView?.(view);
   }
 
@@ -2461,7 +2467,7 @@ export class BattleUIBridge {
       };
       const names = {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
-        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name),
+        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? '教官券' : null)),
       };
       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
       const before = this._careerEpBefore;
@@ -2702,9 +2708,9 @@ export class BattleUIBridge {
         for (const line of lossLines) this.appendLog(line);
         this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
-      // 第一場仗連線券（PROG-2-12389）：與開局券湊成一次十連，告訴玩家可以去教官池
+      // 第一場仗教官券（PROG-2-12389）：與開局券湊成一次十連，告訴玩家可以去教官池
       if ((settlement.firstBattleTickets ?? 0) > 0) {
-        const ticketLine = hlTranslate('battle.result.firstBattleTickets', '連線券 ×{0}，可以去教官池十連', settlement.firstBattleTickets ?? 0);
+        const ticketLine = hlTranslate('battle.result.firstBattleTickets', '教官券 ×{0}，可以去教官池十連', settlement.firstBattleTickets ?? 0);
         this.appendLog(ticketLine);
         this.ctx.resultPopup?.appendDetails?.([ticketLine]);
       }
@@ -2811,7 +2817,7 @@ export class BattleUIBridge {
 
   /** 點天氣小標：顯示該天氣程式實際生效的效果（一行，走 toast） */
   private showWeatherHint(weather: string | null): void {
-    const text = weatherBattleHint((key, zh, ...args) => services().i18n.tr(key, zh, ...args), weather);
+    const text = weatherBattleHint((key, ...args) => services().i18n.t(key, ...args), weather);
     if (text) this.ctx.deployRuntime?.showToast(text, 3);
   }
 
@@ -2893,9 +2899,13 @@ export class BattleUIBridge {
 
   /** 點到的螢幕位置是否落在可互動 UI 上；只在短點擊時才呼叫（PROG-2-10858） */
   private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
+    // 觸控座標是螢幕實體像素，介面外框是設計座標；手機高解析度螢幕兩者差好幾倍，要先換算
+    const vp = view.getViewportRect?.();
+    const x = (screenX - (vp?.x ?? 0)) / (view.getScaleX?.() || 1);
+    const y = (screenY - (vp?.y ?? 0)) / (view.getScaleY?.() || 1);
     return this._collectInteractiveUi(anchor).some((n) => {
       const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
-      return !!box && pointInRect(screenX, screenY, box);
+      return !!box && pointInRect(x, y, box);
     });
   }
 
@@ -2948,7 +2958,7 @@ export class BattleUIBridge {
       // 點空地格（沒有 buff）：顯示該地形程式實際生效的效果（一行，走 toast）
       renderer.hideTileBuffInfo();
       const terrain = state?.getCell(cell.lane, cell.depth)?.terrain ?? null;
-      const text = terrainBattleHint((key, zh, ...args) => services().i18n.tr(key, zh, ...args), terrain);
+      const text = terrainBattleHint((key, ...args) => services().i18n.t(key, ...args), terrain);
       if (text) this.ctx.deployRuntime?.showToast(text, 3);
       return;
     }
@@ -2978,6 +2988,8 @@ export class BattleUIBridge {
   private handleBoardRelease(screenX: number, screenY: number): void {
     // cut-in 播放中：這次點擊只用來跳過，不能點穿到棋盤落子或選目標
     if (isUltCutinPlaying()) return;
+    // 手機直拿拖曳戰場後的放手，不算點格子
+    if (isBoardPanning()) return;
     if (this.ctx.skillTargetingFlow?.isPending) {
       this.ctx.skillTargetingFlow.handleSkillTargetClick(screenX, screenY);
       return;

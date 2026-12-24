@@ -125,6 +125,9 @@ export class BattleResourceBar extends Component {
         return this.sections[0]?.root.active ?? false;
     }
 
+    /** 最近一次的軍勢／糧草（手機版血條格用） */
+    public get current(): ResourceSnapshot | null { return this.snapshot; }
+
     private build(): void {
         const node = this.node;
         node.addComponent(UITransform);

@@ -52,6 +52,11 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
         this._applyView();
     }
 
+    /** 軍師與關卡戰法摘要文字（手機版放進「戰況」） */
+    public get summaryText(): string { return this._view?.summaryText ?? ''; }
+    /** 鼓舞條的目前值（手機版自己畫） */
+    public get wisdom(): { ratio: number; text: string } { return { ratio: this._view?.wisdomRatio ?? 0, text: this._view?.wisdomValueText ?? '' }; }
+
     /** 智謀滿格：從能量條頂端往外噴金色粒子（規格 §E） */
     public playSurge(): void {
         const track = this._templateBinder?.getNode('wisdomTrack');
