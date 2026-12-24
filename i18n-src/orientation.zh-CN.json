@@ -1,8 +1,8 @@
 {
-  "orientation.demo.title": "要横屏切换示范",
+  "orientation.demo.title": "直横屏切换示范",
   "orientation.demo.auto": "自动",
   "orientation.demo.landscape": "横屏",
-  "orientation.demo.portrait": "要屏",
-  "orientation.demo.info": "当太：{0}　设计 {1}×{2}",
-  "orientation.demo.content": "中央内容区（刀改尺寸位备书拿重建节点）"
+  "orientation.demo.portrait": "直屏",
+  "orientation.demo.info": "目前：{0}　设计 {1}×{2}",
+  "orientation.demo.content": "中央内容区（只改尺寸位置，不重建节点）"
 }
