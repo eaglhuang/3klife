@@ -118,7 +118,9 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     const b = h - inset.bottom;
     const boardTop = t + 112;
     const officerY = b - 244;
-    const board = rect(0, boardTop, w, officerY - 7 - boardTop);
+    // 部將整列放在鼓舞條下方
+    const spY = officerY - 24;
+    const board = rect(0, boardTop, w, spY - 7 - boardTop);
     // 操作列：計謀 60、奧義 80 固定，其餘寬度分給出陣與結束回合
     const gap = span >= 366 ? 12 : PHONE_MIN_GAP;
     const rest = span - gap * 3 - PHONE_MAIN_TOUCH - 80;
@@ -142,7 +144,7 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
             auto: rect(r - 104, t + 4, 48, 48),
             menu: rect(r - 48, t + 4, 48, 48),
             tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
-            officer: rect(l, officerY, 56, 56),
+            officer: rect(l, officerY, span, 56),
             tactics: rect(l, b - 72, PHONE_MAIN_TOUCH, 60),
             ultimate: rect(ultX, b - 84, 80, 80),
             duel: rect(duelX, b - 72, duelW, 60),
@@ -150,7 +152,7 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
             home: rect(r - 64, board.y + board.h - 53, 64, 48),
         },
         bars: rect(l, t + 60, span, 46),
-        spBar: rect(l + 68, b - 224, span - 68, 16),
+        spBar: rect(l, spY, span, 16),
         toast: rect(l + (span - toastW) / 2, boardTop + 6, toastW, 30),
         board,
         menuPanel,
