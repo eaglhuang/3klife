@@ -1,6 +1,6 @@
 // @spec-source → 學府手機版「風華祭大賽結果」頁
 /**
- * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 第一名勝利舞台。
+ * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 前三名頒獎舞台（進場後循環待機，點任何地方即收起）。
  *
  * 呼叫入口：AcademyFlowController 在第 31 回合按確認時或事後補演時（看完回 true，流程才發獎）。
  * 本頁只顯示算好的結果，不發獎、不寫存檔。橫屏、旗標關、resultOnly、演到一半轉橫屏：改簡單結果頁。
@@ -11,6 +11,8 @@
 import { Node, Tween, tween, view } from 'cc';
 import { academyFestivalResultScreen, academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFestivalPhase } from './AcademyFestivalLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
+import { academyFestivalHasStage } from './AcademyFestivalStageLayout';
+import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { UxPage, type UxPageSize } from './UxPage';
 
 /** 完整演出的獨立開關：關掉只剩簡單結果頁 */
@@ -29,8 +31,11 @@ export type AcademyFestivalPageFactory = (parent: Node, draw: (s: UxPageSize) =>
 export type AcademyFestivalClock = (ms: number, onTick: (progress: number) => void) => () => void;
 
 export const ACADEMY_FESTIVAL_PHASE_MS: Readonly<Record<AcademyFestivalPhase, number>> = {
-    intro: 1400, rounds: 6000, ranking: 1400, stage: 1500,
+    intro: 1400, rounds: 6000, ranking: 1400, stage: 2600,
 };
+/** 舞台待機一輪的長度；每輪重畫 ACADEMY_FESTIVAL_IDLE_STEPS 次（約 30fps） */
+export const ACADEMY_FESTIVAL_IDLE_MS = 8000;
+const ACADEMY_FESTIVAL_IDLE_STEPS = 240;
 
 const uxPage: AcademyFestivalPageFactory = (parent, draw, onAction) => new UxPage(parent, 'AcademyFestivalPage', draw, onAction);
 
@@ -60,6 +65,7 @@ export class AcademyFestivalPage {
         let simple = !this._enabled || input.resultOnly === true || visible.height <= visible.width;
         let phase: AcademyFestivalPhase = 'intro';
         let progress = 0;
+        let idle = 0;
         let stop: (() => void) | null = null;
         const stopClock = (): void => { stop?.(); stop = null; };
         let done: (finished: boolean) => void = () => undefined;
@@ -69,7 +75,7 @@ export class AcademyFestivalPage {
             if (!simple && s.height <= s.width) { simple = true; stopClock(); }
             return simple
                 ? academyFestivalResultScreen(s.width, s.height, input, texts, s.insets)
-                : academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets);
+                : academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets, idle);
         };
         const page = this._factory(parent, draw, (action) => {
             if (this._close !== close) return;
@@ -81,10 +87,10 @@ export class AcademyFestivalPage {
             }
             if (action !== 'next') return;
             // 動畫中先演完；演完再按才換段
-            if (progress < 1) { stopClock(); progress = 1; page.render(); return; }
+            if (progress < 1) { stopClock(); progress = 1; page.render(); startIdle(); return; }
             if (phase === 'intro') enter('rounds');
             else if (phase === 'rounds') enter('ranking');
-            else if (phase === 'ranking' && input.result.reward.winStage) enter('stage');
+            else if (phase === 'ranking' && academyFestivalHasStage(input.result.rank)) enter('stage');
             else close(true);
         });
         let off: (() => void) | null = null;
@@ -96,10 +102,26 @@ export class AcademyFestivalPage {
             if (page.node.isValid !== false) { page.hide(); page.node.destroy(); }
             done(finished);
         };
+        /** 舞台演完後花瓣、燈籠、同伴繼續動；開了「減少動態」就停在定格 */
+        const startIdle = (): void => {
+            if (phase !== 'stage' || this._close !== close || loadReduceMotionPref()) return;
+            let live = true;
+            const cancel = this._clock(ACADEMY_FESTIVAL_IDLE_MS, (t) => {
+                if (!live || this._close !== close) return;
+                if (page.node.isValid === false) { close(false); return; }
+                if (t >= 1) { live = false; idle = 0; startIdle(); return; }
+                const step = Math.floor(t * ACADEMY_FESTIVAL_IDLE_STEPS) / ACADEMY_FESTIVAL_IDLE_STEPS;
+                if (step === idle) return;
+                idle = step;
+                page.render();
+            });
+            stop = () => { live = false; cancel(); };
+        };
         const enter = (next: AcademyFestivalPhase): void => {
             stopClock();
             phase = next;
             progress = 0;
+            idle = 0;
             page.render();
             let live = true;
             const cancel = this._clock(ACADEMY_FESTIVAL_PHASE_MS[next], (t) => {
@@ -107,6 +129,8 @@ export class AcademyFestivalPage {
                 if (page.node.isValid === false) { close(false); return; }
                 progress = Math.min(1, t);
                 page.render();
+                // 下一拍再接待機，避免在時鐘自己的回呼裡換時鐘
+                if (progress >= 1) { live = false; startIdle(); }
             });
             stop = () => { live = false; cancel(); };
         };

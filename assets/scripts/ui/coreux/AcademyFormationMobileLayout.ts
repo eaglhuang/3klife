@@ -46,8 +46,10 @@ const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 const PAD = 10;
 const GAP = 6;
 /** 返回與確定鈕高（邏輯）：360×640 上約 56.9 螢幕像素 */
-const TAP = 64;
-const ARROW_W = 44;
+const TAP = 68;
+const ARROW_W = 68;
+/** 字級下限（邏輯）：360×640 時 1 邏輯＝約 0.889 螢幕像素，16 邏輯≈14.2px */
+const FONT_MIN = 16;
 const CARD_MIN_W = 86;
 const BOND_MAX = 100;
 
@@ -65,7 +67,7 @@ export function academyFormationMobileScreen(
     const avatars: FormationAvatar[] = [];
     const badges: UxItem[] = [];
     const text = (value: string, size: number, color: 'cream' | 'ink' | 'brown' | 'red' | 'hi', bx: number, by: number, bw: number, bh: number, extra: { align?: 'left' | 'center' | 'right'; wrap?: boolean; bold?: boolean; outline?: string } = {}): void => {
-        items.push({ k: 'text', text: value, size, color, bold: extra.bold ?? true, x: bx, y: by, w: bw, h: bh, align: extra.align, wrap: extra.wrap, outline: extra.outline, ...(extra.wrap ? { valign: 'middle' as const } : {}) });
+        items.push({ k: 'text', text: value, size: Math.max(FONT_MIN, size), color, bold: extra.bold ?? true, x: bx, y: by, w: bw, h: bh, align: extra.align, wrap: extra.wrap, outline: extra.outline, ...(extra.wrap ? { valign: 'middle' as const } : {}) });
     };
 
     // 頂列：紅色斜帶標題、右上返回、說明
@@ -99,8 +101,8 @@ export function academyFormationMobileScreen(
         if (enabled[id]) items.push({ k: 'button', name: `Formation_${id}`, action: id, style: 'row', label: '', x: sx, y: sy, w: seatW, h: seatH });
         items.push({ k: 'box', style: 'paper', paint: info ? CARD_ON : CARD_EMPTY, x: sx, y: sy, w: seatW, h: seatH });
         if (borrow) {
-            badges.push({ k: 'box', style: 'tag', x: sx + seatW - 26, y: sy + 4, w: 22, h: 20 });
-            badges.push({ k: 'text', text: '友', size: 13, color: 'cream', bold: true, align: 'center', x: sx + seatW - 26, y: sy + 4, w: 22, h: 20 });
+            badges.push({ k: 'box', style: 'tag', x: sx + seatW - 30, y: sy + 3, w: 26, h: 24 });
+            badges.push({ k: 'text', text: '友', size: FONT_MIN, color: 'cream', bold: true, align: 'center', x: sx + seatW - 30, y: sy + 3, w: 26, h: 24 });
         }
         if (!info) {
             text('＋', 40, 'brown', sx, sy + seatH / 2 - 34, seatW, 46, { align: 'center' });
@@ -161,7 +163,7 @@ export function academyFormationMobileScreen(
             text(reason || twoLines(t[kind === 'own' ? `supportPickOwnName${i}` : `supportPickBorrowName${i}`] ?? ''), 12, reason ? 'red' : 'ink', cx + 3, nameY, cw - 6, ry + cardH - nameY - 3, { align: 'center', wrap: true });
             if (selected) {
                 badges.push({ k: 'box', style: 'tag', paint: { fill: '#3d7a45', line: 0, radius: 18 }, x: cx + cw - 23, y: ry + 3, w: 20, h: 20 });
-                badges.push({ k: 'text', text: '✓', size: 14, color: 'cream', bold: true, align: 'center', x: cx + cw - 23, y: ry + 3, w: 20, h: 20 });
+                badges.push({ k: 'text', text: '✓', size: FONT_MIN, color: 'cream', bold: true, align: 'center', x: cx + cw - 23, y: ry + 3, w: 20, h: 20 });
             }
         });
         return at;

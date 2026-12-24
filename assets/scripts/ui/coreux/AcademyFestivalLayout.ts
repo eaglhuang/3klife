@@ -3,7 +3,7 @@
  * AcademyFestivalLayout — 仲秋・桂月風華祭 8 人排名賽的直式版面（純 TS，不依賴 cc）。
  *
  * 分數、名次、獎勵都是 AcademyFestivalContest 算好的，本檔只排版，不算分、不發獎、不寫存檔。
- * 四段畫面：登場 intro → 回合分數 rounds → 名次 ranking → 第一名的勝利舞台 stage；progress 0～1 控制該段動態。
+ * 四段畫面：登場 intro → 回合分數 rounds → 名次 ranking → 前三名的頒獎舞台 stage（排版在 AcademyFestivalStageLayout）；progress 0～1 控制該段動態。
  * 同團與對手的挑法固定（同 seed 同結果），圖只取逐張看過的端莊 Q 版清單。
  * 新文案走翻譯鍵（i18n-requests/academy-festival-1224.json），語系檔還沒收之前退回這裡的繁中。
  * 邏輯尺寸下字級最小 16（360×640 換算 ≈ 14 螢幕像素）。
@@ -14,6 +14,7 @@ import { generalIdFromKey } from '../../core/systems/GeneralArtPaths';
 import { RIVAL_CHIBI_BY_FACTION, chibiOf, studentChibiOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
 import { academyRivalFactionOf } from './AcademyRivalLayout';
 import { BUTTON, CARD, CHIP, SKIN, flat, glyph } from './AcademyMobileSkin';
+import { academyFestivalHasStage, academyFestivalStageItems } from './AcademyFestivalStageLayout';
 import { uxBackdrop, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 const K = 'ui.academy.festivalpage.';
@@ -41,6 +42,16 @@ export const ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW: Readonly<Record<string, strin
     [`${K}toRank`]: '看名次',
     [`${K}continue`]: '繼續',
     [`${K}skip`]: '跳過',
+    [`${K}title.stage2`]: '風華榜眼！',
+    [`${K}title.stage3`]: '風華探花！',
+    [`${K}stage.line2`]: '{0}拿下第二名，掌聲不斷！',
+    [`${K}stage.line3`]: '{0}拿下第三名，前途可期！',
+    [`${K}place`]: '第 {0} 名',
+    [`${K}reward.knowledge`]: '學識點',
+    [`${K}reward.affinity`]: '好感',
+    [`${K}cheer.1`]: '實至名歸！',
+    [`${K}cheer.2`]: '太精彩了！',
+    [`${K}cheer.3`]: '請客請客！',
 };
 
 export type AcademyFestivalPhase = 'intro' | 'rounds' | 'ranking' | 'stage';
@@ -158,7 +169,7 @@ export function academyFestivalRoundAt(progress: number, rounds: number): { roun
 
 export function academyFestivalScreen(
     width: number, height: number, input: AcademyFestivalPageInput, phase: AcademyFestivalPhase, progress: number,
-    texts: AcademyFestivalTexts, insets: UxInsets = ZERO,
+    texts: AcademyFestivalTexts, insets: UxInsets = ZERO, idle = 0,
 ): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
     const r = input.result;
@@ -168,8 +179,21 @@ export function academyFestivalScreen(
     const iw = w - PAD * 2;
     const t = (key: string, ...args: (string | number)[]): string => textOf(texts.lookup, K + key, ...args);
     const nameOf = (id: string): string => (texts.nameOf ?? academyFestivalNameOf)(id);
+    const target = { gender: input.studentGender, age: input.studentAge };
+    const artId = input.studentArtId ?? input.studentId;
+    const studentShadow = studentShadowOf(target);
+    const studentPaths = [...studentChibiOf(artId, target), ...studentHeroOf(artId, target).filter((p) => p !== studentShadow), studentShadow];
+    const npcShadow = studentShadowOf({ gender: 'm' });
+    const npcPaths = (id: string): string[] => [...chibiOf(id), npcShadow];
+    if (phase === 'stage') {
+        return {
+            frame: f,
+            items: academyFestivalStageItems(f, { result: r, teammates: input.cast.teammates, studentName: input.studentName, rewardGranted: input.rewardGranted === true },
+                progress, idle, { t, nameOf, studentPaths, studentShadow, npcPaths, npcShadow }),
+        };
+    }
     const out: UxItem[] = uxBackdrop(f, BG, 0.85);
-    out.push({ k: 'box', style: 'cover', paint: flat(phase === 'stage' ? '#f7c94855' : SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
+    out.push({ k: 'box', style: 'cover', paint: flat(SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
     // 動畫中點畫面任何地方＝直接演完
     if (!done) out.push({ k: 'image', path: '', bright: 1, x: 0, y: 0, w: f.w, h: f.h, action: 'next' });
 
@@ -181,18 +205,10 @@ export function academyFestivalScreen(
         out.push({ k: 'image', path: paths[0], ...(paths.length > 1 ? { alts: paths.slice(1) } : {}), shadowPath: shadow, bright: 1, fit: 'contain', ...rect });
     };
 
-    const target = { gender: input.studentGender, age: input.studentAge };
-    const artId = input.studentArtId ?? input.studentId;
-    const studentShadow = studentShadowOf(target);
-    const studentPaths = [...studentChibiOf(artId, target), ...studentHeroOf(artId, target).filter((p) => p !== studentShadow), studentShadow];
-    const npcShadow = studentShadowOf({ gender: 'm' });
-    const npcPaths = (id: string): string[] => [...chibiOf(id), npcShadow];
-
     const title = phase === 'intro' ? t('title.intro')
         : phase === 'rounds' ? t('title.round', academyFestivalRoundAt(progress, r.roundScores.length).round + 1, r.roundScores.length)
-        : phase === 'ranking' ? t('title.rank', r.rank)
-        : t('title.stage');
-    card({ x: left, y: y + PAD, w: iw, h: TITLE_H }, phase === 'stage' ? { ...CHIP, fill: SKIN.gold } : CHIP);
+        : t('title.rank', r.rank);
+    card({ x: left, y: y + PAD, w: iw, h: TITLE_H }, CHIP);
     label(title, 26, { x: left + 14, y: y + PAD + 8, w: iw - 28, h: TITLE_H - 16 });
     let cy = y + PAD + TITLE_H + GAP;
     // 今日手感小圖示（index 同 contest field）
@@ -311,32 +327,10 @@ export function academyFestivalScreen(
             label(academyFestivalScoreText(row.total), 20, { x: rx + rw - scoreW - 8, y: ry + 8, w: scoreW, h: rowH - 20 }, SKIN.ink, undefined, 'right');
         });
         if (input.rewardGranted) { cy += rows.length * rowH + 2; rewardLine(); }
-    } else {
-        const lineH = 76;
-        const rewardH = input.rewardGranted ? 48 : 0;
-        const heroH = Math.round(Math.max(160, Math.min(460, bottom - cy - lineH - rewardH - 60 - GAP * 3)));
-        cy += Math.max(0, (bottom - cy - 60 - heroH - lineH - rewardH - GAP * 3) / 2);
-        const flags = [0.04, 0.2, 0.72, 0.88];
-        flags.forEach((fx, i) => {
-            const fall = clamp01(progress * 1.4 - i * 0.1);
-            out.push(...glyph(i % 2 ? 'cha' : 'flag', { x: left + iw * fx, y: cy + easeOut(fall) * (30 + i * 14), w: 36, h: 36 }, i % 2 ? SKIN.pink : SKIN.coral));
-        });
-        cy += 60;
-        const grow = 0.8 + 0.2 * easeOut(progress / 0.5);
-        picture(studentPaths, studentShadow, { x: left + (iw * (1 - grow)) / 2, y: cy + heroH * (1 - grow), w: iw * grow, h: heroH * grow });
-        // 舞台台面
-        out.push({ k: 'box', style: 'paper', paint: { fill: SKIN.wood, edge: SKIN.gold, line: 6, radius: 28 }, x: left + 24, y: cy + heroH, w: iw - 48, h: GAP + 8 });
-        cy += heroH + GAP * 2 + 8;
-        card({ x: left, y: cy, w: iw, h: lineH });
-        const say = t('stage.line', input.studentName);
-        const fit = uxFitText(say, iw - 32, lineH - 16, 20, FONT_MIN);
-        out.push({ k: 'text', text: say, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'center', valign: 'middle', x: left + 16, y: cy + 8, w: iw - 32, h: lineH - 16 });
-        cy += lineH + GAP;
-        if (input.rewardGranted) rewardLine();
     }
 
     // 按鈕：主要鈕在右下；還能跳過的段落在左邊放「跳過」
-    const skippable = phase === 'intro' || phase === 'rounds' || (phase === 'ranking' && r.reward.winStage);
+    const skippable = phase === 'intro' || phase === 'rounds' || (phase === 'ranking' && academyFestivalHasStage(r.rank));
     const by = y + h - PAD - ACADEMY_FESTIVAL_BTN_H;
     if (skippable) {
         out.push({ k: 'button', name: 'FestivalSkip', action: 'skip', style: 'dark', paint: BUTTON.white, label: t('skip'), size: 20, x: left, y: by, w: SKIP_W, h: ACADEMY_FESTIVAL_BTN_H });
