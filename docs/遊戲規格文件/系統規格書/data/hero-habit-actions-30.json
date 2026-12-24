@@ -1,0 +1,246 @@
+{
+  "version": "1.0",
+  "note": "武將習慣小動作 30 個（10 身分 + 20 個性）。女性與學生端莊、只用五種動作。",
+  "items": [
+    {
+      "id": "hab_01",
+      "bindType": "身分",
+      "bind": "主公",
+      "intervalSec": 45,
+      "skipWhen": "吵架或下雨躲雨時",
+      "action": "停步微微拉長挺胸，緩慢轉向左右巡視街景。"
+    },
+    {
+      "id": "hab_02",
+      "bindType": "身分",
+      "bind": "猛將",
+      "intervalSec": 35,
+      "skipWhen": "書肆靜讀或打工時",
+      "action": "原地重重小跳一下，肩頭挺直站穩。"
+    },
+    {
+      "id": "hab_03",
+      "bindType": "身分",
+      "bind": "軍師",
+      "intervalSec": 40,
+      "skipWhen": "慌亂閃雷或奔跑時",
+      "action": "慢步走兩步後停下，微微低頭（壓扁）沉思兩秒。"
+    },
+    {
+      "id": "hab_04",
+      "bindType": "身分",
+      "bind": "文官",
+      "intervalSec": 40,
+      "skipWhen": "下雨快跑時",
+      "action": "端正站定，輕輕左右微晃調整儀態。"
+    },
+    {
+      "id": "hab_05",
+      "bindType": "身分",
+      "bind": "商人",
+      "intervalSec": 30,
+      "skipWhen": "安睡或祈福時",
+      "action": "路過每處攤位門口必定急停轉向瞄一眼。"
+    },
+    {
+      "id": "hab_06",
+      "bindType": "身分",
+      "bind": "學生",
+      "intervalSec": 40,
+      "skipWhen": "奔跑追逐時",
+      "action": "端莊停步，小幅壓扁縮放行禮後再繼續走。"
+    },
+    {
+      "id": "hab_07",
+      "bindType": "身分",
+      "bind": "醫者",
+      "intervalSec": 45,
+      "skipWhen": "戰鬥或急行時",
+      "action": "走過同伴身邊會微停半秒、轉向確認狀態。"
+    },
+    {
+      "id": "hab_08",
+      "bindType": "身分",
+      "bind": "工匠",
+      "intervalSec": 35,
+      "skipWhen": "靜坐歇息時",
+      "action": "在鐵匠鋪或木工所前停步，規律上下微彈兩下。"
+    },
+    {
+      "id": "hab_09",
+      "bindType": "身分",
+      "bind": "樂師",
+      "intervalSec": 40,
+      "skipWhen": "吵架或躲雷時",
+      "action": "待機時會跟著輕微節拍左右規律搖晃。"
+    },
+    {
+      "id": "hab_10",
+      "bindType": "身分",
+      "bind": "長老",
+      "intervalSec": 50,
+      "skipWhen": "下雨避雨時",
+      "action": "固定慢速行走，每五步停下輕輕喘氣（小幅壓扁）。"
+    },
+    {
+      "id": "hab_11",
+      "bindType": "個性",
+      "bind": "愛乾淨",
+      "intervalSec": 25,
+      "skipWhen": "奔跑或打工時",
+      "action": "每走兩步就停下原地輕抖兩下（整理衣襬）。"
+    },
+    {
+      "id": "hab_12",
+      "bindType": "個性",
+      "bind": "好勝",
+      "intervalSec": 35,
+      "skipWhen": "休息睡覺時",
+      "action": "停步時會突然大幅拉長縮放挺胸一次。"
+    },
+    {
+      "id": "hab_13",
+      "bindType": "個性",
+      "bind": "貪吃",
+      "intervalSec": 30,
+      "skipWhen": "剛吃飽或安睡時",
+      "action": "經過酒館或熟食攤附近一定急停轉向停一秒。"
+    },
+    {
+      "id": "hab_14",
+      "bindType": "個性",
+      "bind": "膽小",
+      "intervalSec": 30,
+      "skipWhen": "熟悉家中休息時",
+      "action": "轉角前先小幅壓扁停半秒左右張望才繼續走。"
+    },
+    {
+      "id": "hab_15",
+      "bindType": "個性",
+      "bind": "沈穩",
+      "intervalSec": 45,
+      "skipWhen": "閃電受驚時",
+      "action": "固定保持慢速直線行走，偶爾微晃點頭。"
+    },
+    {
+      "id": "hab_16",
+      "bindType": "個性",
+      "bind": "好動",
+      "intervalSec": 20,
+      "skipWhen": "上課或祈福時",
+      "action": "待機超過三秒就會忍不住原地輕跳一下。"
+    },
+    {
+      "id": "hab_17",
+      "bindType": "個性",
+      "bind": "急性子",
+      "intervalSec": 25,
+      "skipWhen": "打瞌睡時",
+      "action": "快步走到目的地後仍原地來回踩踏兩步。"
+    },
+    {
+      "id": "hab_18",
+      "bindType": "個性",
+      "bind": "愛面子",
+      "intervalSec": 35,
+      "skipWhen": "獨處無人處",
+      "action": "只要旁邊有人經過，立刻悄悄拉長縮放站直。"
+    },
+    {
+      "id": "hab_19",
+      "bindType": "個性",
+      "bind": "豪爽",
+      "intervalSec": 35,
+      "skipWhen": "喪親悼念時",
+      "action": "與熟人擦肩而過時原地大跳一下打招呼。"
+    },
+    {
+      "id": "hab_20",
+      "bindType": "個性",
+      "bind": "孤僻",
+      "intervalSec": 40,
+      "skipWhen": "結義慶祝時",
+      "action": "一旦有人走近兩步內，立刻轉向並微移拉開距離。"
+    },
+    {
+      "id": "hab_21",
+      "bindType": "個性",
+      "bind": "粗心",
+      "intervalSec": 35,
+      "skipWhen": "端莊典禮時",
+      "action": "走幾步會突然急停轉頭回望後方，好像忘帶東西。"
+    },
+    {
+      "id": "hab_22",
+      "bindType": "個性",
+      "bind": "愛鬧",
+      "intervalSec": 25,
+      "skipWhen": "吵架或躲雷時",
+      "action": "待機時偶爾原地快速連跳兩下自得其樂。"
+    },
+    {
+      "id": "hab_23",
+      "bindType": "個性",
+      "bind": "猶豫",
+      "intervalSec": 30,
+      "skipWhen": "緊急撤退時",
+      "action": "在岔路口會向左轉半步又向右轉半步才出發。"
+    },
+    {
+      "id": "hab_24",
+      "bindType": "個性",
+      "bind": "體貼",
+      "intervalSec": 40,
+      "skipWhen": "獨自快跑時",
+      "action": "與同伴同行時會故意放慢速度，停下等對方跟上。"
+    },
+    {
+      "id": "hab_25",
+      "bindType": "個性",
+      "bind": "守禮",
+      "intervalSec": 45,
+      "skipWhen": "奔跑避雨時",
+      "action": "進出店門口前必定停步小幅壓扁行禮。"
+    },
+    {
+      "id": "hab_26",
+      "bindType": "個性",
+      "bind": "好學",
+      "intervalSec": 40,
+      "skipWhen": "酒館聚餐時",
+      "action": "路過書肆或藏書閣一定慢下來轉頭多看一眼。"
+    },
+    {
+      "id": "hab_27",
+      "bindType": "個性",
+      "bind": "勤勞",
+      "intervalSec": 35,
+      "skipWhen": "深夜安睡時",
+      "action": "即使放假閒晃也會定期快步走兩圈像在巡視。"
+    },
+    {
+      "id": "hab_28",
+      "bindType": "個性",
+      "bind": "愛犯睏",
+      "intervalSec": 30,
+      "skipWhen": "戰場或考試時",
+      "action": "待機站久了就會緩慢壓扁下沉，再猛然彈起。"
+    },
+    {
+      "id": "hab_29",
+      "bindType": "個性",
+      "bind": "坦白",
+      "intervalSec": 40,
+      "skipWhen": "靜默祈福時",
+      "action": "看到不順眼的事會當場停步微微搖晃表示不贊同。"
+    },
+    {
+      "id": "hab_30",
+      "bindType": "個性",
+      "bind": "好奇",
+      "intervalSec": 25,
+      "skipWhen": "下雨快閃時",
+      "action": "只要附近有人冒圖示，就會立刻轉向並往前湊半步。"
+    }
+  ]
+}
