@@ -9,5 +9,19 @@
   "battle.rotate.siege_cost": "攻城已扣主將壽命，先不打也不會退回",
   "battle.tactic.defense_siege": "守城戰",
   "battle.strategist.unassigned": "未派軍師",
-  "battle.tally.short_count": "缺 {0}"
+  "battle.tally.short_count": "缺 {0}",
+  "battle.phone.menu": "選單",
+  "battle.phone.help": "說明",
+  "battle.phone.help_show": "目前提示",
+  "battle.phone.own_hp": "我城 {0}/{1}",
+  "battle.phone.enemy_hp": "敵城 {0}/{1}",
+  "battle.phone.can_cast": "可發動",
+  "battle.phone.home": "回到我方",
+  "battle.phone.no_skill": "無主動技",
+  "battle.intent.short.master": "敵情：可能走{0}（把握很高）",
+  "battle.intent.short.advanced": "敵情：可能走{0}（把握不低）",
+  "battle.intent.short.basic": "敵情：可能走{0}（只是猜測）",
+  "battle.intent.short.none": "敵情：可能不增兵",
+  "battle.intent.short.blind": "敵情：看不透",
+  "item.name.mentorTickets": "教官券"
 }
