@@ -19,3 +19,15 @@ export function createOutingPanelArtSuite(): TestSuite {
 
     return suite;
 }
+
+export function createOutingBoxClaimWiringSuite(): TestSuite {
+    const suite = new TestSuite('OutingBoxClaimWiring (盲盒入帳接線)');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts'), 'utf8');
+
+    suite.test('入帳一律先載獎勵設定：重開遊戲補發時套件才找得到', () => {
+        assert.equals(1, src.split('session.claimOutingBox(').length - 1);
+        assert.equals(true, /await services\(\)\.loadBloodlineRuleTables\(\);\s*return services\(\)\.session\.claimOutingBox\(/.test(src));
+    });
+
+    return suite;
+}
