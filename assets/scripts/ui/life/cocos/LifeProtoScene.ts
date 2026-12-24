@@ -1786,6 +1786,14 @@ export class LifeProtoScene extends Component {
         this.btnBackLabel = label;
     }
 
+    /** 給大廳入口用（LifeStreetEntry）：場景建好且沒有進行中的流程才開找人頁 */
+    public openFindPerson(): boolean {
+        if (!this.built || !this.opts.visit || this.findBlocked()) return false;
+        this.closeFindStack();
+        this.openFind();
+        return true;
+    }
+
     private openFind(): void {
         if (this.node.getChildByName('LifeFindPage')) return;
         const resolver = new FindPersonResolver(this.registry);
