@@ -3,6 +3,7 @@ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { AudioClip, AudioSource, Node, Tween, assetManager, director, tween } from "cc";
 import { AUDIO_PREFS_KEY, parseAudioPrefs, type AudioPrefs } from "./BattleSettingsView";
 import { installUiClickSfx } from "./UiClickSfx";
+import { installTapGuard } from "./TapGuard";
 import { createClipLoadTracker, createUiSfxPlayer, uiSfxClipNames } from "./UiSfxTable";
 
 /** 介面音效所在的 audio bundle（與戰場相同），只按需載入用到的單一 clip。 */
@@ -101,6 +102,7 @@ export class AudioSystem {
 
         this.prefs = parseAudioPrefs(this._readPrefs());
         installUiClickSfx(this);
+        installTapGuard();
         this.preloadUiSfxClips();
     }
 

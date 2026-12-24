@@ -1,3 +1,4 @@
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
 import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
@@ -3253,7 +3254,7 @@ export class LobbyScene extends Component {
         this._jobChange = jobChange;
         this._jobChangeHost = await this._mountPreviewScreenHost('JobChangeHost', 'job-change-screen', [
             { buttonId: 'btnCloseJob', handler: () => { this._closeJobChange(); } },
-            { buttonId: 'btnBuyOrder', handler: () => { void this._onClickBuyJobOrder(jobChange); } },
+            { buttonId: 'btnBuyOrder', handler: () => { void tapGuard.runExclusive(() => this._onClickBuyJobOrder(jobChange)); } },
             { buttonId: 'btnPrevGeneral', handler: () => { jobChange.cycleGeneral(-1); this._refreshJobChange(); } },
             { buttonId: 'btnNextGeneral', handler: () => { jobChange.cycleGeneral(1); this._refreshJobChange(); } },
             { buttonId: 'btnSubWarrior', handler: () => { jobChange.selectSubClass('Warrior'); this._refreshJobChange(); } },
@@ -3866,7 +3867,7 @@ export class LobbyScene extends Component {
     private async _mountExtremeTask(): Promise<void> {
         this._extremeTaskHost = await this._mountPreviewScreenHost('ExtremeTaskHost', 'extreme-task-screen', [
             { buttonId: 'btnClose', handler: () => { this._closeExtremeTask(); } },
-            { buttonId: 'btnChallenge', handler: () => { void this._onClickExtremeChallenge(); } },
+            { buttonId: 'btnChallenge', handler: () => { void tapGuard.runExclusive(() => this._onClickExtremeChallenge()); } },
         ]);
         this._extremeTaskHost.node.active = false;
         await this._claimExtremeRewards();
@@ -9586,6 +9587,8 @@ export class LobbyScene extends Component {
                 }
                 this._gachaConfirmKey = null;
             }
+            // One paid pull at a time (tap guard)
+            await tapGuard.runExclusive(async () => {
             if (plan.run === 'gold') await this._runGoldSummon();
             else if (plan.run === 'ticket') await this._runTicketSummon();
             else if (plan.run === 'pool') {
@@ -9595,6 +9598,7 @@ export class LobbyScene extends Component {
                 else if (poolIndex === GACHA_POOL_INDEX.limited) await this._runLimitedSummon(plan.count);
                 else await this._runLocalGacha(plan.count);
             }
+            });
         } finally { this._gachaPullPending = false; }
     }
 
@@ -11273,6 +11277,10 @@ export class LobbyScene extends Component {
 
     /** 開戰：攻城戰先扣主將的攻城壽命（存檔後才切場景），其餘直接切場景 */
     private async _enterBattle(battleTactic?: BattleTactic): Promise<void> {
+        await tapGuard.runExclusive(() => this._startBattle(battleTactic));
+    }
+
+    private async _startBattle(battleTactic?: BattleTactic): Promise<void> {
         await this._ensureWeatherSeasonTable();
         if (!(await this._askScoutBeforeSortie())) return;
         const params = this._buildBattleEntryParams(battleTactic ?? await this._resolveSceneGambit());

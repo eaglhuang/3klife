@@ -11,6 +11,7 @@
  * 整棵節點掛在畫布最上層並改 UI_2D 層，演出期間擋觸控，避免玩家在演出中操作戰場。
  * 只建一次節點、演出後銷毀；立繪讀取失敗就不畫立繪，照樣說話（不補假圖）。
  */
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import { BlockInputEvents, Color, Graphics, Label, Layers, Mask, Node, Sprite, UITransform, view, type SpriteFrame } from 'cc';
 import { loadGeneralBust, loadGeneralPortrait } from '../../ui/core/GeneralAvatarLoader';
 
@@ -218,6 +219,7 @@ export class EnemyLastWordsStage {
         this.portrait.sizeMode = Sprite.SizeMode.CUSTOM;
         this.portraitNode = portraitNode;
 
+        tapGuard.markRapid(root); // tap-to-advance dialogue
         root.on(Node.EventType.TOUCH_END, () => this.advance());
         setLayerDeep(root, Layers.Enum.UI_2D);
         // 掛在畫布最上層（HUD 之後加入才會蓋在其上）

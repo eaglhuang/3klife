@@ -12,6 +12,7 @@
  *
  * Unity 對照：像一個 DialogueStage prefab，Show(plan) 回傳 Task，跳過時 Task 以 skipped 完成。
  */
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Rect, UITransform, Vec3, Canvas, director, tween, Tween, input, Input } from 'cc';
 import { fitBottom, funStageLayout, portraitUpperRect, type FunStageLayout } from './FunStageLayout';
 
@@ -453,6 +454,7 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
         void loadSlots(n, plan).then(async () => {
             if (done) return;
             if (plan.mode === 'modal') {
+                tapGuard.markRapid(n.root); // tap-to-advance dialogue
                 n.root.on(Node.EventType.TOUCH_END, () => next());
                 n.skip.on(Node.EventType.TOUCH_END, (e: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e.stopPropagation?.(); finish(false); });
                 next();

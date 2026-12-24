@@ -1,4 +1,5 @@
 // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import { Button, Color, Graphics, Label, Node, Rect, Sprite, SpriteFrame, UIOpacity, UITransform, Widget, tween } from 'cc';
 import { fullScreenPanelScale } from './GachaFullScreenPanel';
 import { disableCharCache } from './LabelCjkCache';
@@ -769,7 +770,7 @@ export class GachaFlowCoordinator {
             return;
         }
         this._resultRepullPending = true;
-        Promise.resolve(action()).catch((error) => {
+        tapGuard.runExclusive(action).catch((error) => {
             UCUFLogger.warn(LogCategory.LIFECYCLE, '[GachaFlowCoordinator] repull action failed', error);
         }).then(() => { this._resultRepullPending = false; });
     }

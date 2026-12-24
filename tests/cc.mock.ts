@@ -109,7 +109,8 @@ export class Sprite {
     declare static SizeMode: any;
     declare static Type: any;
 }
-export class UIOpacity { opacity = 255; }
+export class UIOpacity { opacity = 255; isValid = true; }
+export class Event { type = ''; }
 /** 全螢幕攔截點擊（奧義 cut-in 疊層，PROG-2-2250） */
 export class BlockInputEvents { }
 export class Prefab { decRef(): void { /* mock */ } }
@@ -152,6 +153,7 @@ export class Node {
         return cur;
     }
     emit(event: string, arg?: any): void { this.__emit(event, arg); }
+    dispatchEvent(event: { type: string }): void { this.__emit(event.type, event); }
     off(event: string, handler?: (arg?: any) => void, _target?: any): void {
         if (!handler) { this._handlers.delete(event); return; }
         const list = this._handlers.get(event);
