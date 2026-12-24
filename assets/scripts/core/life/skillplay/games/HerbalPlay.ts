@@ -38,8 +38,9 @@ const art: ArtPart[] = [
     { id: 'carry', slot: 'feedback', shape: 'herb_icon', source: 'vector', fx: 0, fy: 0, fw: 0.1, fh: 0.14 },
 ];
 const controls: PlayControl[] = [
-    { id: 'scale', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'wrap', labelKey: 'life.play.herbal2.wrap', kind: 'tap', shape: 'button', fx: 0.72, fy: 0, fw: 0.26, fh: 0.11, tint: 'good' },
+    // 拖曳區讓出底部按鈕帶（手機拇指區），拖曳與按鈕不重疊；包起來鈕加高到約 80 設計 px
+    { id: 'scale', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0.14, fw: 1, fh: 0.86 },
+    { id: 'wrap', labelKey: 'life.play.herbal2.wrap', kind: 'tap', shape: 'button', fx: 0.6, fy: 0, fw: 0.38, fh: 0.14, tint: 'good' },
 ];
 
 export const HERBAL_DEF: SkillPlayDef = {
