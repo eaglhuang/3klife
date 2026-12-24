@@ -40,7 +40,7 @@ export const sceneLoadState = new LoadProgressState();
  * 總數未知時光棒改為來回流動的一段光，不捏造百分比。樣式全在這張表，畫面端只切 data-mode 與寬度。
  */
 export const SCENE_LOAD_PROGRESS_CSS = `
-#scene-load-progress{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(440px,86vw);
+#scene-load-progress{position:fixed;left:50%;bottom:calc(28px + var(--sai-bottom,0px));transform:translateX(-50%);width:min(440px,86vw);
   box-sizing:border-box;padding:10px 16px 12px;pointer-events:none;z-index:2147483647;display:flex;flex-direction:column;
   align-items:stretch;gap:8px;background:linear-gradient(180deg,rgba(28,22,10,.86),rgba(10,8,4,.9));
   border:1px solid rgba(212,175,55,.55);border-radius:4px;
