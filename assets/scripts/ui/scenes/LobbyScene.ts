@@ -235,6 +235,7 @@ import { AcademyGraduationController } from '../core/AcademyGraduationController
 import { AcademyGradResultPage } from '../coreux/AcademyGradResultPage';
 import { AcademyGradSeqPage } from '../coreux/AcademyGradSeqPage';
 import { AcademyRivalPage } from '../coreux/AcademyRivalPage';
+import { AcademyFestivalPage } from '../coreux/AcademyFestivalPage';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
@@ -500,6 +501,7 @@ import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
+import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { AcademyEnrollPage } from '../coreux/AcademyEnrollPage';
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
@@ -594,6 +596,7 @@ export class LobbyScene extends Component {
     /** 學府上課直屏（coreux）頁；旗標關時恆為 null */
     private _academySessionPage: UxPage | null = null;
     private readonly _academyRivalPage = new AcademyRivalPage();
+    private readonly _academyFestivalPage = new AcademyFestivalPage();
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
@@ -2160,6 +2163,7 @@ export class LobbyScene extends Component {
             apply: (host, view) => {
                 // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
                 if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
+                rememberAcademyView(host, view);
                 if (host.binder) applyFlowView(host.binder, view);
                 // 直式打斷彈窗：卡片高度貼內容（橫式版面沒有對應節點，不動）
                 if (host.node.name === 'AcademyInterruptHost') applyInterruptCardFit(host.node, view);
@@ -2183,12 +2187,20 @@ export class LobbyScene extends Component {
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
             onChanged: () => { this._refreshCityHub(); },
-            onSessionClosed: () => { this._academyRivalPage.close(); this._closeAcademySessionPage(); },
+            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._closeAcademySessionPage(); },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {
                 lookup: (key: string): string => services().i18n.t(key),
                 onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
             }),
+            // 第 31 回合結算按確認時，直式演風華祭排名賽
+            festival: {
+                available: () => this._academyFestivalPage.available,
+                show: (input) => this._academyFestivalPage.show(this.node, input, {
+                    lookup: (key: string): string => services().i18n.t(key),
+                    onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
+                }),
+            },
             onGraduated: (snapshot) => { void this._settleAcademyGraduation(snapshot); },
         });
         await this._academyFlow.mount();
@@ -8705,6 +8717,8 @@ export class LobbyScene extends Component {
         // 沒有直屏版面的畫面直拿時整頁縮放：建完版面、確認沒有直屏版面才套（有直屏版面的套了會縮太小）
         const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
         host.landscapeOnly = landscapeOnly;
+        const academy = isAcademyHostName(hostName);
+        if (academy) host.rebuildWhileReloadDeferred = () => !!this._academySessionPage || anyAcademyHostOpen(this.node.children);
         if (!restored || !host.binder) await host.showScreen(screenId);
         if (scalable && !host.hasPortraitVariant) fitLandscapeHost(hostNode);
         SceneLoadProgress.step();
@@ -8712,6 +8726,7 @@ export class LobbyScene extends Component {
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
         host.onOrientationRebuilt = () => {
             try { this._bindScreenButtons(host, bindings); } catch (e) { console.warn(`[LobbyScene] ${hostName} 方向重建後重綁失敗`, e); }
+            if (academy) redrawAcademyHost(host, this._academyFlow);
         };
         hostNode.active = false;
         if (retain) this._retention.register(hostName, hostNode);

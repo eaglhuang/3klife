@@ -10,11 +10,11 @@ import { enrollView, type EnrollViewModel } from '../assets/scripts/ui/core/Acad
 import {
     ACADEMY_ENROLL_PAGE_FALLBACK, academyEnrollMobileScreen, type AcademyEnrollPageData,
 } from '../assets/scripts/ui/coreux/AcademyEnrollMobileLayout';
-import type { UxButton, UxItem } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxLineCount, uxTextWidth, UX_LINE, type UxButton, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
 
 const identity = (k: string): string => k;
 
-function data(patch: Partial<EnrollViewModel> = {}): AcademyEnrollPageData {
+function data(patch: Partial<EnrollViewModel> = {}, lookup: (k: string) => string = identity): AcademyEnrollPageData {
     const vm: EnrollViewModel = {
         childCount: 2, childIndex: 0, child: { id: 'zhao-yun', name: '趙雲', age: 17, stats: { str: 79, lea: 77, int: 66, pol: 59, cha: 76 } },
         yearsShort: 0, ancestorRecommended: true, mentorSlots: 4,
@@ -23,7 +23,7 @@ function data(patch: Partial<EnrollViewModel> = {}): AcademyEnrollPageData {
         courseBias: { available: true, stat: null }, tokens: 3, needToken: false, notice: '', canEnroll: true, ...patch,
     };
     return {
-        view: enrollView(vm, identity), vm,
+        view: enrollView(vm, lookup), vm,
         student: vm.child ? { artId: vm.child.id, gender: '男', age: 17 } : null,
         mentorArt: [{ generalId: 'zhou-yu' }, { generalId: 'zhuge-liang' }, null, null],
     };
@@ -81,6 +81,38 @@ export function createAcademyEnrollMobileLayoutSuite(): TestSuite {
         const hero = images.find((i) => i.fit === 'hero')!;
         assert.isTrue(!!hero.shadowPath && [hero.path, ...(hero.alts ?? [])].indexOf(hero.shadowPath) >= 0, '有剪影備援');
         assert.equals(s.avatars.map((a) => a.info.generalId).join(), 'zhou-yu,zhuge-liang');
+    });
+
+    suite.test('四語的「即將開放」都縮在書院卡裡（含 360×640）', () => {
+        for (const lang of ['zh-TW', 'zh-CN', 'ja', 'en']) {
+            const dict = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'i18n', `${lang}.json`), 'utf8')) as Record<string, string>;
+            const lookup = (k: string): string => dict[k] ?? k;
+            const soon = lookup('ui.academy.flow.soon').replace(/\s/g, '');
+            for (const [w, h] of PHONES) {
+                const c = phoneCanvas(w, h);
+                const s = academyEnrollMobileScreen(c.width, c.height, data({}, lookup), lookup, false);
+                const cards = buttons(s.items).filter((b) => /^EnrollAcademy[1-4]$/.test(b.name));
+                const labels = s.items.filter((i): i is UxText => i.k === 'text' && i.text.replace(/\s/g, '') === soon);
+                // 三欄兩列的矮機型只畫鎖頭，不寫字
+                for (const t of labels) {
+                    const card = cards.find((b) => t.x >= b.x && t.x + t.w <= b.x + b.w && t.y >= b.y && t.y + t.h <= b.y + b.h);
+                    assert.isTrue(!!card, `${lang} ${w}x${h} 字框出卡`);
+                    const lines = t.text.split('\n');
+                    for (const line of lines) assert.isTrue(uxTextWidth(line, t.size) + 6 <= card!.w, `${lang} ${w}x${h} 字寬出卡 ${line}`);
+                    assert.isTrue(lines.length * t.size * UX_LINE <= t.h + 0.5, `${lang} ${w}x${h} 行高出框`);
+                    assert.isTrue(t.size * s.frame.scale * c.scale >= 13.9, `${lang} ${w}x${h} 小字`);
+                }
+                // 書院名稱（含三欄兩列的長語言）行高也要裝得進自己的字框、字框不出卡
+                for (let i = 0; i < 5; i++) {
+                    const name = (data({}, lookup).view.texts![`acAcademyLabel${i}`]).replace(/^[▶>]\s*/, '').split('\n')[0];
+                    const t = s.items.find((x): x is UxText => x.k === 'text' && x.text === name)!;
+                    const card = buttons(s.items).find((b) => b.name === `EnrollAcademy${i}`)!;
+                    assert.isTrue(t.x >= card.x && t.x + t.w <= card.x + card.w && t.y >= card.y && t.y + t.h <= card.y + card.h + 0.5, `${lang} ${w}x${h} ${name} 字框出卡`);
+                    assert.isTrue(uxLineCount(t.text, t.size, t.w) * t.size * UX_LINE <= t.h + 1.5, `${lang} ${w}x${h} ${name} 行數裝不下`);
+                }
+                if (lang !== 'en') assert.equals(labels.length, 4, `${lang} ${w}x${h} 四張未開放卡都要有字`);
+            }
+        }
     });
 
     suite.test('說明面板只留關閉鈕，收得回去', () => {

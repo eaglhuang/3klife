@@ -105,8 +105,12 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
-import { academyMobileDataOf } from './AcademyMobileData';
+import { academyMobileDataOf, mentorArtIdOf } from './AcademyMobileData';
 import type { AcademyRivalPageInput } from '../coreux/AcademyRivalLayout';
+import { academyFestivalCast, type AcademyFestivalPageInput } from '../coreux/AcademyFestivalLayout';
+import { academyFestivalResultOf, claimAcademyFestivalReward } from '../../core/systems/nurture/AcademyFestivalClaim';
+import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
+import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
@@ -300,6 +304,11 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
+    /** 風華祭排名賽頁：第 31 回合按確認時演；available＝false（橫屏、旗標關）就不比也不發獎 */
+    festival?: {
+        available(): boolean;
+        show(input: AcademyFestivalPageInput): Promise<boolean> | null;
+    };
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
     /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
@@ -502,6 +511,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _t(key: string, ...args: (string | number)[]): string {
         return academyTextOf(this._lookup, K + key, ...args);
+    }
+
+    /** 轉向就地重建宿主後：直式入學／支援編組頁是宿主的子節點，要重新掛上 */
+    public redrawAfterRebuild(host: H): void {
+        if (host === this._enrollHost) this._refreshEnroll();
+        else if (host === this._formationHost) this._refreshFormation();
     }
 
     public get enrollHost(): H | null {
@@ -1918,7 +1933,49 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             if (this._settle !== settle) return;
         }
+        if (settle && snap && settle.turn === autumnFestivalEndTurn() && this._deps.festival?.available()) {
+            this._rivalShowing = true;
+            try {
+                if (!(await this._playFestival(snap.childId))) return;
+            } catch (err) {
+                console.warn('[AcademyFlow] 風華祭大賽頁失敗，照原流程確認', err);
+            } finally {
+                this._rivalShowing = false;
+            }
+            if (this._settle !== settle) return;
+        }
         await this.confirm();
+    }
+
+    /**
+     * 風華祭排名賽：先發獎並落盤（已領過就不再發），再演。回 false＝存檔失敗或畫面中途收掉，這次先不確認；
+     * 下次按確認重演同一場（種子固定），不重複領獎。
+     */
+    private async _playFestival(childId: string): Promise<boolean> {
+        const record = this._store.read();
+        if (!record || !this._deps.festival) return true;
+        const snap = record.committed;
+        const child = this._deps.roster().find((g) => g.id === childId);
+        const artId = child?.portraitKey?.trim() || childId;
+        const cast = academyFestivalCast(snap.prngSeedHex, artId);
+        const result = academyFestivalResultOf(snap, cast);
+        const sparring = academyCourseRoster(snap).map((m) => mentorArtIdOf(m.id) ?? m.id);
+        const claimed = claimAcademyFestivalReward(snap, result, [...cast.teammates, ...sparring]);
+        if (claimed !== snap) {
+            this._store.replace({ ...record, committed: claimed });
+            try {
+                await this._persist();
+            } catch {
+                this._store.replace(record);
+                this._deps.toast(this._t('sess.err.save'));
+                return false;
+            }
+        }
+        const shown = this._deps.festival.show({
+            result, cast, studentId: childId, studentName: child?.name ?? childId, studentArtId: artId,
+            studentGender: child?.gender, studentAge: child?.age, rewardGranted: true,
+        });
+        return !shown || await shown;
     }
 
     private _rivalShowing = false;

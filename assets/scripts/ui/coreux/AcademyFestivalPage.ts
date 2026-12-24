@@ -2,11 +2,8 @@
 /**
  * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 第一名勝利舞台。
  *
- * 呼叫入口（目前沒有任何流程呼叫它，開關 ACADEMY_FESTIVAL_PAGE_ON 預設關）：
- *   const cast = academyFestivalCast(seedKey, studentArtId);
- *   const result = runAcademyFestivalContest(seedHex, [學員, ...cast.teammates, ...cast.rivals 的五維與心情]);
- *   await page.show(parent, { result, cast, studentName, studentId, ... }, { lookup, nameOf, onLocaleChanged });
- * 本頁只顯示算好的結果，不發獎、不寫存檔。橫屏、旗標關：show 回 null。
+ * 呼叫入口：AcademyFlowController 在第 31 回合按確認時（先由 AcademyFestivalClaim 算結果並發獎，再 show）。
+ * 本頁只顯示算好的結果，不發獎、不寫存檔。橫屏、旗標關：available 為 false、show 回 null。
  * show 的 Promise：看完（或跳過到名次後收起）＝true；中途被收掉（轉橫屏、關畫面）＝false。
  *
  * Unity 對照：結算前插播的過場 Panel，用 coroutine 等它關閉。
@@ -16,8 +13,8 @@ import { academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFesti
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 import { UxPage, type UxPageSize } from './UxPage';
 
-/** 本頁獨立開關：回合流程與獎勵保存定案前保持關閉 */
-export const ACADEMY_FESTIVAL_PAGE_ON = false;
+/** 本頁獨立開關：關掉就不演、也不發風華祭獎勵 */
+export const ACADEMY_FESTIVAL_PAGE_ON = true;
 
 export interface AcademyFestivalPageDeps {
     lookup(key: string): string;
@@ -54,6 +51,11 @@ export class AcademyFestivalPage {
 
     public get open(): boolean {
         return this._close !== null;
+    }
+
+    /** 現在呼叫 show 會不會演（旗標開且直式）；呼叫端先問過才發獎 */
+    public get available(): boolean {
+        return this._portrait();
     }
 
     private _portrait(): boolean {

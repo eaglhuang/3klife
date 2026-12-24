@@ -34,7 +34,7 @@ export function buildAcademyGradResultView(
         grade: result.grade,
         scoreLabel: texts.academyGradStatTotal ?? '',
         stats: Object.entries(generalStatsOf(result.general)).map(([key, value]) => ({
-            label: t(`ui.academy.ceremony.stat.${key}`, STAT_FALLBACK[key] ?? key), value, pct: value,
+            label: t(`ui.academy.ceremony.stat.${key}`, STAT_FALLBACK[key] ?? key), value, pct: value, key,
         })),
         tactics: [],
         tacticsLimit: '',
@@ -45,6 +45,8 @@ export function buildAcademyGradResultView(
         result: {
             lines: present([texts.academyGradTactics, texts.academyGradTraits, texts.academyGradCareerMark]),
             recapLabel: t('academy.grad.recap_btn', '回顧與典禮'),
+            gainsLabel: t('academy.grad.gains', '本年收穫'),
+            moreLabel: t('academy.grad.more', '看全部'),
             recap: present([texts.academyGradRecap, texts.academyGradCeremony]),
             // 查得到餘額字才代表有戰法可買區（沒接商店或帳本時不顯示）
             shop: texts.academyGradShopBalance

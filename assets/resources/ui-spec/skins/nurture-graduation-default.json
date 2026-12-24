@@ -57,31 +57,31 @@
     },
     "academy.interrupt.m.backdrop.bg": {
       "kind": "color-rect",
-      "color": "#00000099"
+      "color": "#143A5099"
     },
     "academy.interrupt.m.stroke.bg": {
       "kind": "color-rect",
-      "color": "#3B2A17",
+      "color": "#3FB6E6",
       "alpha": 255
     },
     "academy.interrupt.m.paper.bg": {
       "kind": "color-rect",
-      "color": "#F4E3B5",
+      "color": "#FFFFFF",
       "alpha": 255
     },
     "academy.interrupt.m.band.bg": {
       "kind": "color-rect",
-      "color": "#B3261E",
+      "color": "#E0574A",
       "alpha": 255
     },
     "academy.interrupt.m.option.bg": {
       "kind": "color-rect",
-      "color": "#E8D5A3",
+      "color": "#D8F7EE",
       "alpha": 255
     },
     "academy.interrupt.m.confirm.bg": {
       "kind": "color-rect",
-      "color": "#C98A1B",
+      "color": "#14806A",
       "alpha": 255
     },
     "academy.interrupt.m.label.title": {
@@ -98,7 +98,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 72,
       "lineHeight": 100,
-      "color": "#3B2A17",
+      "color": "#1D4457",
       "overflow": "CLAMP"
     },
     "academy.interrupt.m.label.hint": {
@@ -106,7 +106,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 61,
       "lineHeight": 78,
-      "color": "#6B5030",
+      "color": "#5F7F8C",
       "overflow": "CLAMP"
     },
     "academy.interrupt.m.label.option": {
@@ -114,7 +114,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 61,
       "lineHeight": 78,
-      "color": "#3B2A17",
+      "color": "#1D4457",
       "overflow": "CLAMP",
       "isBold": true
     },
@@ -123,7 +123,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 72,
       "lineHeight": 89,
-      "color": "#3B2A17",
+      "color": "#FFFFFF",
       "overflow": "CLAMP",
       "isBold": true
     }

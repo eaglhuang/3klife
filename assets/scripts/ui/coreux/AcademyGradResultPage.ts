@@ -15,7 +15,8 @@ export class AcademyGradResultPage {
     private _page: UxPage | null = null;
     private _view: AcademyGradView | null = null;
     private _press: (action: string) => void = () => undefined;
-    private _panel: 'recap' | 'shop' | undefined;
+    private _panel: 'recap' | 'shop' | 'detail' | undefined;
+    private _pageNo = 0;
 
     constructor(private readonly _enabled: boolean = ACADEMY_MOBILE_UI_ON) {}
 
@@ -25,12 +26,13 @@ export class AcademyGradResultPage {
         if (!data || !academyGradUseMobile(size.width, size.height, this._enabled)) {
             if (this._page?.node.isValid) this._page.hide();
             this._panel = undefined;
+            this._pageNo = 0;
             return false;
         }
         if (!this._page || !this._page.node.isValid || this._page.node.parent !== parent) {
             this._page = new UxPage(parent, 'AcademyGradResultPage', (s) => {
                 const v = this._view!;
-                return academyGradScreen(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel } }, s.insets);
+                return academyGradScreen(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
             }, (action) => this.onAction(action));
         }
         this._view = data;
@@ -44,8 +46,12 @@ export class AcademyGradResultPage {
     }
 
     public onAction(action: string): void {
-        if (action === 'open:recap' || action === 'open:shop') this._panel = action === 'open:shop' ? 'shop' : 'recap';
+        const open = /^open:(recap|shop|detail)$/.exec(action);
+        if (open) { this._panel = open[1] as 'recap' | 'shop' | 'detail'; this._pageNo = 0; }
         else if (action === 'panel:close') this._panel = undefined;
+        // 按鈕到首末頁會停用，版面端另外夾回範圍
+        else if (action === 'panel:prev') this._pageNo = Math.max(0, this._pageNo - 1);
+        else if (action === 'panel:next') this._pageNo += 1;
         else { this._press(action); return; }
         this._page?.render();
     }
