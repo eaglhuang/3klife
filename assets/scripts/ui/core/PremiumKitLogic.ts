@@ -524,3 +524,30 @@ export interface PremiumGlassPanelLayout {
 export function layoutGlassPanel(width: number, height: number, bare: boolean): PremiumGlassPanelLayout {
     return { width: Math.max(0, width), height: Math.max(0, height), backed: !bare };
 }
+
+/**
+ * Straight edge segments [x1, y1, x2, y2] for a centered box (origin at its center).
+ * The frame art only paints the corners, so these lines fill the gaps between corner insets.
+ * Returns none when the box is too small to keep a straight run.
+ */
+export function frameEdgeSegments(width: number, height: number, inset: number, thickness: number): Array<[number, number, number, number]> {
+    const w = Math.max(0, width);
+    const h = Math.max(0, height);
+    const i = Math.max(0, inset);
+    const t = Math.max(0, thickness) / 2;
+    if (w <= 2 * i || h <= 2 * i) return [];
+    const left = -w / 2 + i;
+    const right = w / 2 - i;
+    const top = h / 2 - t;
+    const bottom = -h / 2 + t;
+    const vLeft = -w / 2 + t;
+    const vRight = w / 2 - t;
+    const vTop = h / 2 - i;
+    const vBottom = -h / 2 + i;
+    return [
+        [left, top, right, top],
+        [left, bottom, right, bottom],
+        [vLeft, vBottom, vLeft, vTop],
+        [vRight, vBottom, vRight, vTop],
+    ];
+}

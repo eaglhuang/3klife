@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
     estimateTextWidth, fitPremiumText, glassStateAlphaScale, isPremiumKitManifest, layoutGlassPanel, layoutPremiumBar, layoutPremiumPlaque,
-    layoutPremiumPlate, layoutPremiumSeal, layoutSquareIcon, normalizePremiumStyle, parseHexRgb, pickPremiumState, premiumGlassPlateInput,
+    frameEdgeSegments, layoutPremiumPlate, layoutPremiumSeal, layoutSquareIcon, normalizePremiumStyle, parseHexRgb, pickPremiumState, premiumGlassPlateInput,
     premiumPlateFit, placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderGlassPlate,
     renderPremiumPlaceholder,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
@@ -265,6 +265,34 @@ export function createPremiumKitLogicSuite(): TestSuite {
         assert.equals(bare.height, 80);
         assert.equals(layoutGlassPanel(-10, -4, false).width, 0);
         assert.equals(layoutGlassPanel(-10, -4, false).height, 0);
+    });
+
+    suite.test('premium components pass child node names as string literals, not bare identifiers', () => {
+        const compDir = path.resolve(__dirname, '../assets/scripts/ui/components');
+        const files = fs.readdirSync(compDir).filter((f) => f.startsWith('Premium') && f.endsWith('.ts'));
+        assert.isTrue(files.length > 0, 'premium component sources found');
+        // Flags a bare Capitalized identifier (e.g. Icon) passed as a child name. Lowercase parameters such as `name` are allowed.
+        const bare = /(getChildByName|premiumSprite|premiumLabel)\(\s*(?:[\w.]+\s*,\s*)?([A-Z][\w$]*)\s*\)/g;
+        const offenders: string[] = [];
+        for (const f of files) {
+            const src = fs.readFileSync(path.join(compDir, f), 'utf8');
+            let m: RegExpExecArray | null;
+            while ((m = bare.exec(src)) !== null) {
+                offenders.push(`${f}: ${m[0]}`);
+            }
+        }
+        assert.equals(offenders.length, 0, `bare child-name identifiers: ${offenders.join(' | ')}`);
+    });
+
+    suite.test('frame edges: four straight runs between the corner insets, none for a box too small', () => {
+        const segs = frameEdgeSegments(100, 60, 24, 2);
+        assert.equals(segs.length, 4);
+        const top = segs[0];
+        assert.equals(top[1], 29); // top run sits at h/2 - thickness/2
+        assert.equals(top[0], -26); // starts after the left corner inset
+        assert.equals(top[2], 26);
+        assert.equals(frameEdgeSegments(40, 100, 24, 2).length, 0, 'too narrow for two insets');
+        assert.equals(frameEdgeSegments(100, 40, 24, 2).length, 0, 'too short for two insets');
     });
 
     return suite;
