@@ -7,7 +7,7 @@ import { view } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { phoneCanvas, PHONES } from './helpers/PortraitPhoneScale';
 import { AcademyGradSeqPage } from '../assets/scripts/ui/coreux/AcademyGradSeqPage';
-import type { UxButton, UxRect, UxItem } from '../assets/scripts/ui/coreux/UxDraw';
+import type { UxButton, UxImage, UxRect, UxItem, UxFrame } from '../assets/scripts/ui/coreux/UxDraw';
 import { settleAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduationSettle';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
@@ -37,14 +37,14 @@ function graduated() {
 }
 
 function start(size: { width: number; height: number }, enabled = true, lookup: (k: string) => string = zh) {
-    const state = { renders: 0, hidden: 0, destroyed: 0, off: 0, items: [] as UxItem[], press: (_a: string) => undefined as void, locale: () => undefined as void };
+    const state = { renders: 0, hidden: 0, destroyed: 0, off: 0, items: [] as UxItem[], frame: null as UxFrame | null, press: (_a: string) => undefined as void, locale: () => undefined as void };
     const page = new AcademyGradSeqPage(enabled, (_parent, draw, onAction) => {
         state.press = onAction;
         return {
             node: { isValid: true, destroy: () => { state.destroyed++; } } as never,
             show: () => undefined,
             hide: () => { state.hidden++; },
-            render: () => { state.renders++; state.items = draw({ ...size, portrait: true, insets: { left: 0, right: 0, top: 0, bottom: 0 } }).items; },
+            render: () => { state.renders++; const d = draw({ ...size, portrait: true, insets: { left: 0, right: 0, top: 0, bottom: 0 } }); state.items = d.items; state.frame = d.frame; },
         };
     });
     const original = view.getVisibleSize;
@@ -60,6 +60,8 @@ function start(size: { width: number; height: number }, enabled = true, lookup: 
 }
 
 const buttons = (items: UxItem[]): UxButton[] => items.filter((i): i is UxButton => i.k === 'button');
+/** 螢幕像素＝設計單位 × frame.scale × 畫布換算（同 AcademyMobileMenuRest1224） */
+const screenPx = (size: number, frame: UxFrame, c: { scale: number }): number => size * frame.scale * c.scale;
 const texts = (items: UxItem[]): string[] => items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
 const overlap = (a: UxRect, b: UxRect): boolean =>
     Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
@@ -74,7 +76,7 @@ export function createAcademyGradSeqEntrySuite(): TestSuite {
         assert.isFalse(start(PHONE, false).shown);
     });
 
-    suite.test('典禮三段 → 成績單 → 收起；只有這兩段', () => {
+    suite.test('典禮三段 → 成績單 → 點一下收起；只有這兩段', () => {
         const { page, state, shown } = start(PHONE);
         assert.isTrue(shown);
         for (let i = 0; i < 3; i++) {
@@ -83,6 +85,7 @@ export function createAcademyGradSeqEntrySuite(): TestSuite {
         }
         assert.isTrue(texts(state.items).includes('成績單'));
         assert.isTrue(page.open);
+        assert.isFalse(buttons(state.items).some((b) => b.name === 'GradSeqNext'), '成績單不該有收下／繼續鈕');
         state.press('next');
         assert.isFalse(page.open);
         assert.equals(1, state.destroyed);
@@ -113,18 +116,43 @@ export function createAcademyGradSeqEntrySuite(): TestSuite {
         assert.isTrue(buttons(state.items).some((b) => b.label === 'Skip'));
     });
 
-    suite.test('手機尺寸：按鈕不重疊、不出界、手指按得到，文字框不超出按鈕區', () => {
+    suite.test('成績單：整個畫面都是點擊目標（action next），沒有按鈕', () => {
+        const { state } = start(PHONE);
+        for (let i = 0; i < 3; i++) state.press('next');
+        const tap = state.items.find((x): x is UxImage => x.k === 'image' && x.action === 'next');
+        assert.isTrue(!!tap, '成績單缺全畫面點擊目標');
+        assert.equals(0, tap!.x);
+        assert.equals(0, tap!.y);
+        assert.equals(state.frame!.w, tap!.w);
+        assert.equals(state.frame!.h, tap!.h);
+        assert.isFalse(buttons(state.items).some((b) => b.name === 'GradSeqNext'));
+    });
+
+    suite.test('手機尺寸：典禮的按鈕不重疊、不出界、手指按得到；成績單文字不出界、字 ≥ 14 螢幕像素（含 360×640）', () => {
         for (const [w, h] of PHONES) {
             const canvas = phoneCanvas(w, h);
             const { state } = start({ width: canvas.width, height: canvas.height });
-            for (let i = 0; i < 4; i++) {
-                const [skip, next] = [state.items.find((x) => x.k === 'button' && x.name === 'GradSeqSkip') as UxButton, state.items.find((x) => x.k === 'button' && x.name === 'GradSeqNext') as UxButton];
-                assert.isFalse(overlap(skip, next));
-                for (const item of state.items) {
-                    if (item.k === 'text') assert.isTrue(item.y + item.h <= next.y, `${w}x${h} 第 ${i} 頁文字壓到繼續鈕：${item.text}`);
+            const skip = state.items.find((x) => x.k === 'button' && x.name === 'GradSeqSkip') as UxButton;
+            const next = state.items.find((x) => x.k === 'button' && x.name === 'GradSeqNext') as UxButton;
+            assert.isFalse(overlap(skip, next));
+            const fc = phoneCanvas(w, h);
+            for (const item of state.items) {
+                if (item.k === 'text') {
+                    assert.isTrue(item.y + item.h <= next.y, `${w}x${h} 典禮文字壓到繼續鈕：${item.text}`);
+                    assert.isTrue(screenPx(item.size, state.frame!, fc) >= 14 - 0.01, `${w}x${h} 典禮文字「${item.text}」${screenPx(item.size, state.frame!, fc).toFixed(1)} < 14`);
                 }
-                assert.isTrue(next.h >= 60 && skip.h >= 60);
-                if (i < 3) state.press('next');
+            }
+            assert.isTrue(next.h >= 60 && skip.h >= 60);
+            for (let i = 0; i < 3; i++) state.press('next');
+            const f = state.frame!;
+            const k = f.scale * canvas.scale;
+            const skip2 = state.items.find((x) => x.k === 'button' && x.name === 'GradSeqSkip') as UxButton;
+            assert.isTrue(skip2.h * k >= 48 && skip2.w * k >= 48, `${w}x${h} 成績單跳過鈕太小`);
+            for (const item of state.items) {
+                if (item.k === 'text') {
+                    assert.isTrue(item.x >= 0 && item.y >= 0 && item.x + item.w <= f.w + 0.01 && item.y + item.h <= f.h + 0.01, `${w}x${h} 成績單文字出界：${item.text}`);
+                    assert.isTrue(screenPx(item.size, f, canvas) >= 14 - 0.01, `${w}x${h} 成績單文字「${item.text}」${screenPx(item.size, f, canvas).toFixed(1)} < 14`);
+                }
             }
         }
     });
