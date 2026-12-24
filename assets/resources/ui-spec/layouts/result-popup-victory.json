@@ -1323,83 +1323,71 @@
           },
           {
             "type": "container",
-            "name": "FoldRow",
-            "id": "foldRow",
+            "name": "ButtonRow",
+            "id": "buttonRow",
             "width": "100%",
-            "height": "9%",
+            "height": "19%",
             "layout": {
-              "type": "vertical",
-              "spacing": 4
+              "type": "horizontal",
+              "spacing": 16,
+              "justifyContent": "end"
             },
             "children": [
               {
                 "type": "button",
                 "name": "BtnReportToggle",
                 "id": "btnReportToggle",
-                "width": "100%",
+                "width": "18%",
                 "height": "100%",
                 "skinSlot": "common.button.secondary",
                 "textKey": "ui.result.victory.report.toggle",
-                "_comment": "戰報折疊條：收合高約 28 設計像素（1080 版約 10%）；點開後顯示 reportBody",
+                "_comment": "戰報鈕：併在按鈕列最左；點開後顯示 reportBody",
                 "onClick": "onClickReportToggle"
-              },
-              {
-                "type": "panel",
-                "name": "ReportBody",
-                "id": "reportBody",
-                "width": "100%",
-                "height": "0%",
-                "skinSlot": "popup.detail.bg",
-                "active": false,
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "ReportText",
-                    "id": "reportText",
-                    "widget": {
-                      "top": 6,
-                      "bottom": 6,
-                      "left": 16,
-                      "right": 16
-                    },
-                    "width": "100%",
-                    "height": "100%",
-                    "styleSlot": "popup.label.verdict"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "container",
-            "name": "ButtonRow",
-            "id": "buttonRow",
-            "width": "100%",
-            "height": "12%",
-            "layout": {
-              "type": "horizontal",
-              "spacing": 16
-            },
-            "children": [
-              {
-                "type": "button",
-                "name": "BtnHome",
-                "id": "btnHome",
-                "width": "48%",
-                "height": "100%",
-                "skinSlot": "common.button.secondary",
-                "textKey": "ui.result.victory.btn.home",
-                "onClick": "onClickHome"
               },
               {
                 "type": "button",
                 "name": "BtnAgain",
                 "id": "btnAgain",
-                "width": "48%",
+                "width": "34%",
                 "height": "100%",
-                "skinSlot": "common.button.primary",
+                "skinSlot": "common.button.secondary",
                 "textKey": "ui.result.victory.btn.again",
                 "onClick": "onClickAgain"
+              },
+              {
+                "type": "button",
+                "name": "BtnHome",
+                "id": "btnHome",
+                "width": "44%",
+                "height": "100%",
+                "skinSlot": "common.button.primary",
+                "textKey": "ui.result.victory.btn.home",
+                "onClick": "onClickHome"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "ReportBody",
+            "id": "reportBody",
+            "width": "100%",
+            "height": "0%",
+            "skinSlot": "popup.detail.bg",
+            "active": false,
+            "children": [
+              {
+                "type": "label",
+                "name": "ReportText",
+                "id": "reportText",
+                "widget": {
+                  "top": 6,
+                  "bottom": 6,
+                  "left": 16,
+                  "right": 16
+                },
+                "width": "100%",
+                "height": "100%",
+                "styleSlot": "popup.label.verdict"
               }
             ]
           }

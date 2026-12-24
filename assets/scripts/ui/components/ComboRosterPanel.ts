@@ -8,6 +8,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, UITransform } from 'cc';
 import { comboRowText, type ComboEntry, type ComboLookup, type ComboNameOf } from '../../core/systems/ComboRoster';
 import { currentRealPerDesign, readableScaleFor } from '../core/BattleReadableScale';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 
 const { ccclass } = _decorator;
@@ -26,8 +27,13 @@ const ENTRY_FONT_REAL_PX = 0.5;
 const TEXT = new Color(255, 246, 220, 255);
 const READY = new Color(150, 232, 140, 255);
 const MISSING = new Color(196, 186, 166, 255);
-const PLATE = new Color(38, 32, 24, 252);
-const BUTTON_FILL = new Color(112, 72, 28, 255);
+/** 尊爵寶藍（與戰果頁同一組）；金框與按鈕材質由 PremiumSortieSkin 套上 */
+const PLATE = new Color(16, 48, 95, 252);
+const ROW_FILL = new Color(31, 74, 148, 255);
+const BUTTON_FILL = new Color(31, 74, 148, 255);
+/** 名單頁翻頁／返回鈕的觸控下限與字的下限（螢幕 CSS px） */
+const SHEET_BUTTON_CSS_PX = 60;
+const SHEET_FONT_CSS_PX = 11;
 const BORDER = new Color(226, 196, 126, 255);
 
 export interface ComboRosterDeps {
@@ -57,6 +63,20 @@ export function entryButtonBox(width: number, height: number, wanted: number): {
     }
     const h = Math.min(wanted, ENTRY_TITLE_ROW_MAX_H);
     return { width: width * 0.4, height: h, x: width * 0.12, y: height / 2 - 12 - h / 2 };
+}
+
+/**
+ * 名單頁版面（純函式）：cssScale＝螢幕 CSS px／設計像素。底列按鈕至少 60px（卡片太矮時最多佔兩成），
+ * 名單列排在標題與底列之間，字至少 11px。
+ */
+export function comboSheetLayout(height: number, cssScale: number): { buttonH: number; bottomY: number; rowTop: number; rowH: number; headFont: number; statusFont: number } {
+    const s = cssScale > 0 ? cssScale : 1;
+    const buttonH = Math.min(Math.max(BUTTON_H, Math.ceil(SHEET_BUTTON_CSS_PX / s)), Math.floor(height * 0.2));
+    const bottomY = -height / 2 + 16 + buttonH / 2;
+    const rowTop = height * 0.39;
+    const rowH = (rowTop - (bottomY + buttonH / 2 + 12)) / ROWS;
+    const min = Math.ceil(SHEET_FONT_CSS_PX / s);
+    return { buttonH, bottomY, rowTop, rowH, headFont: Math.max(24, min + 3), statusFont: Math.max(20, min) };
 }
 
 interface Row {
@@ -141,26 +161,27 @@ export class ComboRosterPanel extends Component {
         const titleNode = this.label(sheet, 'Title', width * 0.6, BUTTON_H, 32);
         titleNode.setPosition(0, height * 0.45);
         this.text(titleNode).string = deps.t('combo.title');
-        const rowTop = height * 0.38;
-        const rowH = (height * 0.74) / ROWS;
+        const { buttonH, bottomY, rowTop, rowH, headFont, statusFont } = comboSheetLayout(height, currentScreenCssScale());
         for (let i = 0; i < ROWS; i++) {
             const node = this.child(sheet, `Row${i}`, width * 0.94, rowH * 0.92);
             node.setPosition(0, rowTop - rowH * (i + 0.5));
-            const head = this.label(node, 'Pair', width * 0.92, rowH * 0.46, 24);
+            draw(node.addComponent(Graphics), width * 0.94, rowH * 0.92, ROW_FILL);
+            const head = this.label(node, 'Pair', width * 0.9, rowH * 0.46, headFont);
             head.setPosition(0, rowH * 0.22);
-            const status = this.label(node, 'Status', width * 0.92, rowH * 0.42, 20);
+            const status = this.label(node, 'Status', width * 0.9, rowH * 0.42, statusFont);
             status.setPosition(0, -rowH * 0.2);
             this.rows.push({ node, title: this.text(head), status: this.text(status) });
         }
         this.emptyNode = this.label(sheet, 'Empty', width * 0.8, BUTTON_H, 26);
         this.text(this.emptyNode).string = deps.t('combo.empty');
-        const bottom = -height * 0.45;
-        this.button(sheet, 'Prev', width * 0.2, -width * 0.36, bottom, () => this.turn(-1)).string = deps.t('combo.prev');
-        this.button(sheet, 'Next', width * 0.2, -width * 0.13, bottom, () => this.turn(1)).string = deps.t('combo.next');
-        const pageNode = this.label(sheet, 'Page', width * 0.14, BUTTON_H, 24);
-        pageNode.setPosition(width * 0.08, bottom);
+        // 返回固定在右下角
+        const plate = { height: buttonH, fontSize: headFont };
+        this.button(sheet, 'Prev', width * 0.2, -width * 0.36, bottomY, () => this.turn(-1), plate).string = deps.t('combo.prev');
+        this.button(sheet, 'Next', width * 0.2, -width * 0.13, bottomY, () => this.turn(1), plate).string = deps.t('combo.next');
+        const pageNode = this.label(sheet, 'Page', width * 0.14, buttonH, headFont);
+        pageNode.setPosition(width * 0.08, bottomY);
         this.pageLabel = this.text(pageNode);
-        this.button(sheet, 'Close', width * 0.22, width * 0.33, bottom, () => this.close()).string = deps.t('combo.close');
+        this.button(sheet, 'Close', width * 0.24, width * 0.34, bottomY, () => this.close(), plate).string = deps.t('combo.close');
         sheet.active = false;
         this.refresh();
     }

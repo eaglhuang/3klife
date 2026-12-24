@@ -223,6 +223,36 @@ async function dressComboEntry(card: Node, slot: Node | null | undefined): Promi
     await dressPremiumPlate(entry, 'secondary');
 }
 
+/** 名單頁（程式建的節點）：標題換大理石匾、列加共用金框、翻頁寶藍、返回金 */
+async function dressComboSheet(card: Node): Promise<void> {
+    const sheet = card.getChildByName('ComboRosterPanel')?.getChildByName('Sheet');
+    const size = sheet?.getComponent(UITransform);
+    const kit = await PremiumKit.load();
+    if (!sheet || !size || !kit || !sheet.isValid) return;
+    const title = sheet.getChildByName('Title');
+    if (title) {
+        let holder = sheet.getChildByName('TitlePlaque');
+        if (!holder) {
+            holder = new Node('TitlePlaque');
+            holder.layer = sheet.layer;
+            holder.parent = sheet;
+            holder.addComponent(UITransform);
+        }
+        holder.setPosition(title.position);
+        const scale = Math.min(110, size.height * 0.09) / (kit.manifest.kit.plaque.cssSize[1] / currentScreenCssScale());
+        holder.setScale(scale, scale, 1);
+        PremiumPlaque.attach(holder, { text: { key: 'combo.title', zhTW: '合攻與組合奧義' }, width: (size.width * 0.5) / scale });
+        title.active = false;
+    }
+    await Promise.all([
+        dressPremiumFrame(sheet),
+        ...sheet.children.filter((child) => /^Row\d+$/.test(child.name)).map((row) => dressPremiumFrame(row)),
+        dressPremiumPlate(sheet.getChildByName('Prev'), 'secondary'),
+        dressPremiumPlate(sheet.getChildByName('Next'), 'secondary'),
+        dressPremiumPlate(sheet.getChildByName('Close'), 'primary'),
+    ]);
+}
+
 export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieAvatarIds, deck: ReadonlyArray<string | null>): Promise<void> {
     for (const id of HIDDEN_INFO) {
         const node = binder.getNode(id);
@@ -262,6 +292,6 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
             : binder.getNode('sortiePanel')?.getChildByName(name) ?? null;
         jobs.push(dressPremiumFrame(panel));
     }
-    if (card) jobs.push(dressComboEntry(card, binder.getNode('sortieComboSlot')));
+    if (card) jobs.push(dressComboEntry(card, binder.getNode('sortieComboSlot')), dressComboSheet(card));
     await Promise.all(jobs);
 }

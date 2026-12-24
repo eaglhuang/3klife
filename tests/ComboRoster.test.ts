@@ -9,7 +9,7 @@ import {
     combosOfTally, comboHandSources, comboRowText, listCombos, readyCombos, type ComboContext,
 } from '../assets/scripts/core/systems/ComboRoster';
 import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPairs';
-import { entryButtonBox, entryButtonMetrics } from '../assets/scripts/ui/components/ComboRosterPanel';
+import { comboSheetLayout, entryButtonBox, entryButtonMetrics } from '../assets/scripts/ui/components/ComboRosterPanel';
 import { assert, TestSuite } from './TestRunner';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -103,6 +103,15 @@ export function createComboRosterSuite(): TestSuite {
         assert.isTrue(box.x - box.width / 2 + 540 >= 700, '左緣在標題文字右邊');
         assert.equals(1056, box.x + box.width / 2 + 540);
         assert.equals(432, entryButtonBox(1080, 760, 60).width, '橫式不變');
+    });
+
+    suite.test('名單頁版面：手機橫屏底列至少 60px、字至少 11px，名單不壓到底列', () => {
+        const scale = 375 / 1080;
+        const l = comboSheetLayout(1040, scale);
+        assert.isTrue(l.buttonH * scale >= 60);
+        assert.isTrue(l.statusFont * scale >= 11);
+        assert.isTrue(l.rowTop - l.rowH * 6 >= l.bottomY + l.buttonH / 2);
+        assert.equals(60, comboSheetLayout(1040, 1).buttonH);
     });
 
     return suite;
