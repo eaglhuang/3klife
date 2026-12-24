@@ -31,7 +31,7 @@ export const SKIN = {
     /** 進度條填色用同一張淺色貼圖乘上能力色 */
     barFill: kit('bar_fill', 10, 20),
     /** 五維：順序同畫面 武力、統率、智力、政治、魅力；圓章與條色（魅力用玫瑰粉） */
-    stats: ['#e0485a', '#3f8fe0', '#9a6ae8', '#2fbf7a', '#ee7aa8'].map((tint, i) => ({
+    stats: ['#ff8090', '#70c0ff', '#c8a0ff', '#60f0b0', '#ffa0d0'].map((tint, i) => ({
         medal: `${DIR}medal_${i}/texture`,
         icon: `icons/academy/academy_attribute_${['strength', 'leadership', 'intelligence', 'politics', 'charisma'][i]}/texture`,
         fill: tint })),
