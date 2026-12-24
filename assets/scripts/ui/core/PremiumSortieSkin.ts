@@ -24,7 +24,7 @@ const BUTTON_KINDS: Readonly<Record<string, PremiumButtonKind>> = {
     btnPrevStrategist: 'square', btnNextStrategist: 'square', btnPrevDeputy: 'square', btnNextDeputy: 'square',
     btnSavePreset: 'square', btnApplyPreset: 'square', btnUndoBestLineup: 'square',
     btnClearStrategist: 'secondary', btnClearDeputy: 'secondary', btnBestLineup: 'secondary', btnPickDeck: 'secondary',
-    btnInvite: 'secondary', btnToggleSceneGambit: 'secondary',
+    btnInvite: 'secondary', btnToggleSceneGambit: 'secondary', btnTallyOverview: 'secondary',
     btnLeadHelp: 'square', btnStrategistHelp: 'square', btnDeputyHelp: 'square',
 };
 

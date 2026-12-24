@@ -65,7 +65,7 @@
               "left": 464,
               "top": 24
             },
-            "width": 896,
+            "width": 560,
             "height": 48,
             "text": "",
             "styleSlot": "sortie.label.name",
@@ -79,7 +79,7 @@
               "left": 464,
               "top": 82
             },
-            "width": 896,
+            "width": 560,
             "height": 36,
             "text": "",
             "styleSlot": "sortie.label.meta",
@@ -154,6 +154,33 @@
             "text": "",
             "styleSlot": "sortie.label.body",
             "fontSize": 32
+          },
+          {
+            "type": "button",
+            "name": "BtnTallyOverview",
+            "id": "btnTallyOverview",
+            "widget": {
+              "left": 1048,
+              "top": 14
+            },
+            "width": 300,
+            "height": 122,
+            "skinSlot": "sortie.button.secondary",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnTallyOverviewLabel",
+                "id": "tallyOverviewLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "sortie.label.button"
+              }
+            ]
           },
           {
             "type": "container",
@@ -300,33 +327,6 @@
                     "text": "",
                     "styleSlot": "sortie.label.button",
                     "fontSize": 32
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "BtnTallyOverview",
-                "id": "btnTallyOverview",
-                "widget": {
-                  "left": 1090,
-                  "top": 0
-                },
-                "width": 180,
-                "height": 40,
-                "skinSlot": "sortie.button.secondary",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnTallyOverviewLabel",
-                    "id": "tallyOverviewLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 32,
-                    "text": "",
-                    "styleSlot": "sortie.label.button"
                   }
                 ]
               },

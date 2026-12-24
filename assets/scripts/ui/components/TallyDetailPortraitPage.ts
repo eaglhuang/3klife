@@ -177,7 +177,8 @@ export class TallyDetailPortraitPage {
         const top = size.height / 2 - portraitSafeInsets().top;
         text(panel, lore.title, { x: 0, y: top - 100, width: size.width - 380, height: 120 }, 64, GOLD);
         text(panel, lore.summary, { x: 0, y: top - 340, width, height: 200 }, 44, SOFT);
-        text(panel, lore.body, { x: 0, y: top - 920, width, height: 900 }, 42);
+        const bodyHeight = Math.min(900, size.height / 2 + top - 510);
+        text(panel, lore.body, { x: 0, y: top - 470 - bodyHeight / 2, width, height: bodyHeight }, 42);
         this._root.children.find((c) => c.name === 'BtnBack')?.setSiblingIndex(this._root.children.length - 1);
         this._lore = panel;
     }

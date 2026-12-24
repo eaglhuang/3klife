@@ -173,7 +173,12 @@ export function layoutTallyDetail(input: TallyDetailLayoutInput): TallyDetailLay
     const top = height / 2 - safeTop;
     const bottom = -height / 2 + safeBottom;
     const inner = width - SIDE * 2;
-    const textWidth = inner - DETAIL_TEXT_INSET;
+    // Landscape: art on the left, stats and text in a column on the right.
+    const wide = width > height;
+    const artWidth = wide ? inner * 0.36 : inner;
+    const column = wide ? inner - artWidth - GAP : inner;
+    const columnX = wide ? inner / 2 - column / 2 : 0;
+    const textWidth = column - DETAIL_TEXT_INSET;
     const wanted = input.sections.map((s) => SECTION_HEAD + SECTION_PAD
         + s.lines.reduce((n, line) => n + detailLineCount(line, textWidth), 0) * DETAIL_LINE_HEIGHT);
     const buttonRoom = input.hasButton ? BUTTON + GAP : 0;
@@ -182,16 +187,19 @@ export function layoutTallyDetail(input: TallyDetailLayoutInput): TallyDetailLay
     const gaps = wanted.length * GAP;
     const total = wanted.reduce((n, h) => n + h, 0);
     // Art takes what the text leaves; sections are squeezed only when the art hits its minimum.
-    const artHeight = Math.max(ART_MIN, room - gaps - total);
-    const squeeze = total > 0 ? Math.min(1, (room - gaps - artHeight) / total) : 1;
+    const artHeight = wide ? top - HEADER - bottom - SIDE : Math.max(ART_MIN, room - gaps - total);
+    const textRoom = wide ? room - gaps : room - gaps - artHeight;
+    const squeeze = total > 0 ? Math.min(1, textRoom / total) : 1;
 
     let y = top - HEADER;
     const take = (h: number): DetailBox => {
-        const cell = { x: 0, y: y - h / 2, width: inner, height: h };
+        const cell = { x: columnX, y: y - h / 2, width: column, height: h };
         y -= h + GAP;
         return cell;
     };
-    const art = take(artHeight);
+    const art = wide
+        ? { x: -inner / 2 + artWidth / 2, y: top - HEADER - artHeight / 2, width: artWidth, height: artHeight }
+        : take(artHeight);
     const stats = input.hasStats ? take(STATS) : null;
     const sections = wanted.map((h) => take(h * squeeze));
     const button = input.hasButton

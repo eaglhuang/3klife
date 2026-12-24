@@ -59,5 +59,15 @@ export function createTallyDetailPortraitSuite(): TestSuite {
         });
     }
 
+    suite.test('橫式：圖在左、數值與文字在右，全部在畫面內且不重疊', () => {
+        const line = { title: '兵種特性', lines: ['衝鋒時傷害提高。'] };
+        const l = layoutTallyDetail({ width: 2340, height: 1080, safeTop: 20, safeBottom: 40, hasStats: true, hasButton: true, sections: [line, line] });
+        const right = [l.stats!, ...l.sections, l.button!];
+        for (const cell of right) assert.isTrue(cell.x - cell.width / 2 >= l.art.x + l.art.width / 2);
+        for (const cell of [l.art, ...right]) assert.isTrue(cell.y - cell.height / 2 >= -500);
+        for (let i = 1; i < right.length; i++) assert.isTrue(right[i].y + right[i].height / 2 <= right[i - 1].y - right[i - 1].height / 2);
+        assert.isTrue(l.sections.every((c) => c.height >= 100));
+    });
+
     return suite;
 }
