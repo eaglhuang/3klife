@@ -10,7 +10,7 @@ import type { UISkinManifest } from './UISpecTypes';
 
 export const PREMIUM_KIT_SKIN_PATH = 'ui-spec/skins/premium-kit-default';
 
-export type PremiumButtonKind = 'primary' | 'secondary' | 'tab' | 'price';
+export type PremiumButtonKind = 'primary' | 'secondary' | 'tab' | 'price' | 'square';
 export type PremiumButtonState = 'normal' | 'pressed' | 'disabled' | 'selected';
 
 export interface PremiumButtonSpec {
@@ -55,6 +55,27 @@ export interface PremiumPlaceholderSpec {
     ringWidth?: number;
 }
 
+/** Decorative seal or emblem. Carries no touch area: it blocks input underneath instead of firing clicks. */
+export interface PremiumSealSpec {
+    skin: string;
+    /** Source texture size [w, h] in pixels. */
+    texture: [number, number];
+    cssSize: [number, number];
+    /** Optional short glyph style slot. */
+    label: string;
+}
+
+/** Display title plate with a single line of text that shrinks to a minimum css size, then wraps. */
+export interface PremiumPlaqueSpec {
+    skin: string;
+    texture: [number, number];
+    cssSize: [number, number];
+    /** Text area inset [left, top, right, bottom] in texture pixels. */
+    textInset: [number, number, number, number];
+    minFontCssPx: number;
+    label: string;
+}
+
 export interface PremiumKitSpec {
     minTouchCssPx: number;
     minFontCssPx: number;
@@ -65,6 +86,8 @@ export interface PremiumKitSpec {
     progress: PremiumProgressSpec;
     frames: Record<string, { skin: string; texture: [number, number] }>;
     placeholders: Record<string, PremiumPlaceholderSpec>;
+    seal: PremiumSealSpec;
+    plaque: PremiumPlaqueSpec;
     /** Reserved: one shared sprite material path (sheen later). Empty = none. */
     sharedMaterial: string;
 }
@@ -76,7 +99,8 @@ export interface PremiumKitManifest extends UISkinManifest {
 export function isPremiumKitManifest(value: unknown): value is PremiumKitManifest {
     if (typeof value !== 'object' || value === null || !('slots' in value) || !('kit' in value)) return false;
     const kit = value.kit;
-    return typeof kit === 'object' && kit !== null && 'buttons' in kit && 'progress' in kit && 'frames' in kit && 'placeholders' in kit;
+    return typeof kit === 'object' && kit !== null && 'buttons' in kit && 'progress' in kit && 'frames' in kit && 'placeholders' in kit
+        && 'seal' in kit && 'plaque' in kit;
 }
 
 export function pickPremiumState(flags: { disabled: boolean; pressed: boolean; selected: boolean }): PremiumButtonState {
@@ -168,6 +192,55 @@ export function layoutPremiumPlate(input: PremiumPlateInput): PremiumPlateLayout
         textX: (left - right) * scale / 2,
         textY: (bottom - top) * scale / 2,
     };
+}
+
+export interface PremiumSquareIconLayout {
+    /** Icon edge length in design units (square). */
+    size: number;
+    /** Icon center offset from the plate center; positive is up. */
+    y: number;
+}
+
+/** Icon sits centered when alone; with a short text it moves to the upper part of the plate. */
+export function layoutSquareIcon(width: number, height: number, hasText: boolean): PremiumSquareIconLayout {
+    const edge = Math.max(0, Math.min(width, height));
+    if (!hasText) return { size: edge * 0.6, y: 0 };
+    return { size: edge * 0.5, y: height * 0.14 };
+}
+
+export interface PremiumPlaqueLayout {
+    width: number;
+    height: number;
+    /** Design units per texture pixel. */
+    scale: number;
+    textWidth: number;
+    textHeight: number;
+    fontSize: number;
+    wrap: boolean;
+}
+
+/** Title plate: fixed css size, text shrinks to the css minimum (never smaller), then wraps. */
+export function layoutPremiumPlaque(spec: PremiumPlaqueSpec, cssScale: number, text: string, fontCssPx: number, width?: number): PremiumPlaqueLayout {
+    const [, texH] = spec.texture;
+    const height = spec.cssSize[1] / cssScale;
+    const plateWidth = width ?? spec.cssSize[0] / cssScale;
+    const scale = height / texH;
+    const [left, top, right, bottom] = spec.textInset;
+    const textWidth = Math.max(0, plateWidth - (left + right) * scale);
+    const textHeight = Math.max(0, height - (top + bottom) * scale);
+    const fit = fitPremiumText(text, textWidth, Math.ceil(fontCssPx / cssScale), Math.ceil(spec.minFontCssPx / cssScale));
+    return { width: plateWidth, height, scale, textWidth, textHeight, fontSize: fit.fontSize, wrap: fit.wrap };
+}
+
+export interface PremiumSealLayout {
+    width: number;
+    height: number;
+    /** A seal never takes touches; it only blocks input underneath it. */
+    blocksTouch: boolean;
+}
+
+export function layoutPremiumSeal(spec: PremiumSealSpec, cssScale: number): PremiumSealLayout {
+    return { width: spec.cssSize[0] / cssScale, height: spec.cssSize[1] / cssScale, blocksTouch: true };
 }
 
 export interface PremiumBarLayout {

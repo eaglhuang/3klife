@@ -7,7 +7,7 @@ import { _decorator, Component, Label, Node, Sprite, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { currentScreenCssScale } from '../core/ReadableText';
 import {
-    estimateTextWidth, fitPremiumText, layoutPremiumPlate, pickPremiumState,
+    estimateTextWidth, fitPremiumText, layoutPremiumPlate, layoutSquareIcon, pickPremiumState,
     PremiumButtonKind, PremiumButtonState,
 } from '../core/PremiumKitLogic';
 import { PremiumKit, premiumLabel, premiumSprite, premiumString, PremiumText, refreshPremiumFont } from './PremiumKit';
@@ -17,6 +17,8 @@ const { ccclass } = _decorator;
 export interface PremiumButtonOptions {
     kind: PremiumButtonKind;
     text?: PremiumText;
+    /** Resources path of a sprite frame drawn above the text (square kind: icon plus optional short text). */
+    icon?: string;
     /** Design units; omitted = the config css size, widened to reserve 1.5x the text width. */
     width?: number;
     height?: number;
@@ -75,6 +77,7 @@ export class PremiumButton extends Component {
         if (!kit || !this.isValid) return;
         const spec = kit.manifest.kit.buttons[this._opts.kind];
         const skin = await kit.buttonSkin(spec.skin, spec.texture);
+        const icon = this._opts.icon ? await PremiumKit.loadIcon(this._opts.icon) : null;
         // A newer refresh owns the node.
         if (!this.isValid || seq !== this._renderSeq) return;
 
@@ -117,6 +120,18 @@ export class PremiumButton extends Component {
         const boxHeight = fit.wrap ? layout.height : Math.max(layout.textHeight, label.lineHeight);
         label.node.getComponent(UITransform)!.setContentSize(layout.textWidth, boxHeight);
         label.node.setPosition(layout.textX, layout.textY, 0);
+
+        const iconNode = this.node.getChildByName(Icon);
+        if (!icon) {
+            if (iconNode) iconNode.active = false;
+            return;
+        }
+        const iconLayout = layoutSquareIcon(layout.width, layout.height, text.length > 0);
+        const iconSprite = premiumSprite(this.node, Icon);
+        iconSprite.spriteFrame = icon;
+        iconSprite.node.active = true;
+        iconSprite.node.getComponent(UITransform)!.setContentSize(iconLayout.size, iconLayout.size);
+        iconSprite.node.setPosition(0, iconLayout.y, 0);
     }
 
     protected onDestroy(): void {
