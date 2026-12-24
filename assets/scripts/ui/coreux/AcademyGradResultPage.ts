@@ -9,32 +9,43 @@ import { Node, view } from 'cc';
 import { academyGradScreen, type AcademyGradView } from './AcademyGradLayout';
 import { academyGradUseMobile } from './AcademyGradMobileLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
-import { UxPage } from './UxPage';
+import { UxPage, type UxPageSize } from './UxPage';
+
+export type AcademyGradResultPageLike = Pick<UxPage, 'node' | 'show' | 'hide' | 'render'>;
+export type AcademyGradResultPageFactory = (parent: Node, draw: (s: UxPageSize) => ReturnType<typeof academyGradScreen>, onAction: (a: string) => void) => AcademyGradResultPageLike;
+
+const uxPage: AcademyGradResultPageFactory = (parent, draw, onAction) => new UxPage(parent, 'AcademyGradResultPage', draw, onAction);
 
 export class AcademyGradResultPage {
-    private _page: UxPage | null = null;
+    private _page: AcademyGradResultPageLike | null = null;
     private _view: AcademyGradView | null = null;
+    /** 上次 sync 是否要求顯示（轉向時據此決定要不要重畫） */
+    private _open = false;
     private _press: (action: string) => void = () => undefined;
     private _panel: 'recap' | 'shop' | 'detail' | undefined;
     private _pageNo = 0;
 
-    constructor(private readonly _enabled: boolean = ACADEMY_MOBILE_UI_ON) {}
+    constructor(private readonly _enabled: boolean = ACADEMY_MOBILE_UI_ON, private readonly _factory: AcademyGradResultPageFactory = uxPage) {}
 
     /** data 為 null、橫屏或旗標關時收起；回傳目前是否顯示 */
     public sync(parent: Node, data: AcademyGradView | null, press: (action: string) => void): boolean {
         const size = view.getVisibleSize();
         if (!data || !academyGradUseMobile(size.width, size.height, this._enabled)) {
             if (this._page?.node.isValid) this._page.hide();
+            this._open = false;
             this._panel = undefined;
             this._pageNo = 0;
             return false;
         }
         if (!this._page || !this._page.node.isValid || this._page.node.parent !== parent) {
-            this._page = new UxPage(parent, 'AcademyGradResultPage', (s) => {
+            this._page = this._factory(parent, (s) => {
                 const v = this._view!;
                 return academyGradScreen(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
             }, (action) => this.onAction(action));
+            // 轉向：直式重畫手機版、橫屏收起（不畫舊橫版）；面板與頁碼保留，不重置
+            this._page.node.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._applyOrientation(); });
         }
+        this._open = true;
         this._view = data;
         this._press = press;
         this._page.node.setSiblingIndex(parent.children.length - 1);
@@ -43,6 +54,18 @@ export class AcademyGradResultPage {
         this._page.show();
         this._page.render();
         return true;
+    }
+
+    private _applyOrientation(): void {
+        const page = this._page;
+        if (!page || !page.node.isValid) return;
+        const size = view.getVisibleSize();
+        if (academyGradUseMobile(size.width, size.height, this._enabled)) {
+            page.show();
+            page.render();
+        } else {
+            page.hide();
+        }
     }
 
     public onAction(action: string): void {

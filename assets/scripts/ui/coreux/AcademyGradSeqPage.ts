@@ -74,7 +74,8 @@ export class AcademyGradSeqPage {
             else page.render();
         });
         this._page = page;
-        page.node.on?.(Node.EventType.SIZE_CHANGED, () => { if (this._page === page && !this._portrait()) this.close(); });
+        // 轉向：直式露出演出（進度保留）、橫屏收起露出原結業頁；不關掉、不重播，轉回直式會接著演
+        page.node.on?.(Node.EventType.SIZE_CHANGED, () => { if (this._page === page) this._applyOrientation(page); });
         this._off = deps.onLocaleChanged?.(() => {
             if (page.node.isValid === false) this.close();
             else page.render();
@@ -83,6 +84,17 @@ export class AcademyGradSeqPage {
         page.render();
         this.raise();
         return true;
+    }
+
+    private _applyOrientation(page: AcademyGradSeqPageLike): void {
+        if (page.node.isValid === false) return;
+        if (this._portrait()) {
+            page.show();
+            page.render();
+            this.raise();
+        } else {
+            page.hide();
+        }
     }
 
     /** 原結業彈窗與手機版結業頁會把自己抬到最上層；之後呼叫本方法把演出放回上面 */

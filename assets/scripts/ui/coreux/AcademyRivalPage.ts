@@ -74,7 +74,7 @@ export class AcademyRivalPage {
             done(continued);
         };
         this._close = close;
-        page.node.on?.(Node.EventType.SIZE_CHANGED, () => { if (!this._portrait()) close(false); });
+        // 轉向不收掉：UxPage 會依當下尺寸重畫（橫屏畫簡單排版、有繼續鈕），進度保留，流程照樣等這個 Promise
         page.node.on?.(Node.EventType.NODE_DESTROYED, () => { close(false); });
         off = deps.onLocaleChanged?.(() => {
             if (page.node.isValid === false) close(false);
