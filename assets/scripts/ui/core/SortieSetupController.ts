@@ -282,7 +282,7 @@ export class SortieSetupController {
             pickLeadLabel: t('sortie.commander.pick'),
             deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
             pickDeckLabel: t('sortie.deck.pick'),
-            tallyOverviewLabel: t('ui.tally.overview.open'),
+            tallyOverviewLabel: this._tr('ui.tally.overview.open', '虎符總覽'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: t('sortie.none'),
             strategistInfo: t('sortie.strategist.info'),
@@ -316,6 +316,8 @@ export class SortieSetupController {
             // 舊「一鍵推薦編制」鈕已併入一鍵最佳陣容：節點保留隱藏（LobbyScene 仍綁定 btnRecommend，刪節點會開窗 throw）
             btnRecommend: false,
             sortieEmptyHint: commander === null,
+            // 虎符總覽入口只在直版顯示（總覽為直版頁；要控制顯示，放 enabled 只會變灰、仍壓在更換卡組上）
+            btnTallyOverview: peekOrientation() === 'portrait' && commander !== null,
             btnToggleSceneGambit: false,
         };
         const enabled: Record<string, boolean> = {
@@ -323,8 +325,6 @@ export class SortieSetupController {
             btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
-            // 虎符總覽入口只在直版顯示（總覽為直版頁）
-            btnTallyOverview: peekOrientation() === 'portrait' && commander !== null,
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,

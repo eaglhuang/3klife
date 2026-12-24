@@ -46,8 +46,10 @@ export function isHallIdle(activeHostNames: readonly string[]): boolean {
  * Whether the hall may switch to the design size of `to` right now. Applying it while the hall cannot be reloaded
  * draws the old layout inside the new design size (overlapping panels), so the old design is kept instead.
  * Exception: a landscape-only screen asked the player to rotate, so rotating must take effect.
+ * `rebuildsInPlace`: open screens that re-mount their own layout on rotation (sortie setup etc.) do not hold the
+ * design size; they need the change event to fire. The hall behind them reloads once they are closed.
  */
-export function mayApplyHallOrientation(hallReady: boolean, activeHostNames: readonly string[], to: 'portrait' | 'landscape', table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS): boolean {
-    if (hallReady && isHallIdle(activeHostNames)) return true;
+export function mayApplyHallOrientation(hallReady: boolean, activeHostNames: readonly string[], to: 'portrait' | 'landscape', table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS, rebuildsInPlace: (hostName: string) => boolean = () => false): boolean {
+    if (hallReady && isHallIdle(activeHostNames.filter((n) => !rebuildsInPlace(n)))) return true;
     return to === 'landscape' && activeHostNames.some((n) => tierOf(n, table) === 'landscape');
 }

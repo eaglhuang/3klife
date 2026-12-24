@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, mayApplyHallOrientation, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -89,6 +89,16 @@ export function createScreenOrientationTierSuite(): TestSuite {
             }
         }
         assert.ok(!Object.values(SCREEN_TIERS).includes('landscape'));
+    });
+
+    suite.test('轉向：會自己換版面的畫面開著時照樣套用新方向；其他子畫面仍按住舊尺寸', () => {
+        const names = ['Background', 'LobbyHallHost', 'SortieSetupHost'];
+        const sortie = (n: string): boolean => n === 'SortieSetupHost';
+        assert.equal(mayApplyHallOrientation(true, names, 'landscape'), false);
+        assert.equal(mayApplyHallOrientation(true, names, 'landscape', undefined, sortie), true);
+        assert.equal(mayApplyHallOrientation(true, names, 'portrait', undefined, sortie), true);
+        assert.equal(mayApplyHallOrientation(false, names, 'landscape', undefined, sortie), false);
+        assert.equal(mayApplyHallOrientation(true, [...names, 'OpeningIntroHost'], 'landscape', undefined, sortie), false);
     });
 
     return suite;
