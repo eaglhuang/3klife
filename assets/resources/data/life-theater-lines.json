@@ -121,6 +121,1506 @@
       "zh-CN": "",
       "en": "",
       "ja": ""
+    },
+    "life.theater.t01.title": {
+      "zh-TW": "三顧書鋪",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.allusion": {
+      "zh-TW": "三顧茅廬",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.trigger": {
+      "zh-TW": "書肆最後一卷孤本，兩人搶成一團。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.end.watch": {
+      "zh-TW": "臉紅啥啊，桌底那疊書都快堆成塔了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.title": {
+      "zh-TW": "草船借傘",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.allusion": {
+      "zh-TW": "草船借箭",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.trigger": {
+      "zh-TW": "午後驟雨雙雙沒帶傘，硬要演一齣。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.end.persuade": {
+      "zh-TW": "謝主公傘！這身水擰出來能澆半畝菜！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.title": {
+      "zh-TW": "空城擺棋",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.allusion": {
+      "zh-TW": "空城計",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.trigger": {
+      "zh-TW": "茶館只剩一空桌，兩個對頭狹路相逢。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.end.watch": {
+      "zh-TW": "對坐十息不說話，茶碗快盯出洞了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.title": {
+      "zh-TW": "刮骨怕針",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.allusion": {
+      "zh-TW": "刮骨療毒",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.trigger": {
+      "zh-TW": "操練扭傷被拖進醫館，偏要裝硬漢。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.beat1": {
+      "zh-TW": "放開我！刮骨都不怕，下盤棋再治！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.beat2": {
+      "zh-TW": "別晃了，我只是拿細銀針沾點酒。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.beat3": {
+      "zh-TW": "救命啊！這針比敵軍長矛還嚇人！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.end.persuade": {
+      "zh-TW": "有主公在，我才沒抖，真的沒抖！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.end.watch": {
+      "zh-TW": "你笑什麼？我那是怕冷，才不是躲！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t04.end.fan": {
+      "zh-TW": "大號藥膏帖？快貼！順便遮住我的臉！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.title": {
+      "zh-TW": "望梅酸倒",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.allusion": {
+      "zh-TW": "望梅止渴",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.trigger": {
+      "zh-TW": "酒館喝乾喉嚨，摸遍口袋空空如也。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.beat1": {
+      "zh-TW": "別慌！前頭山坡有整片大青梅林！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.beat2": {
+      "zh-TW": "咽口水……我先啃一口青梅乾頂著！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.beat3": {
+      "zh-TW": "哎呀酸死我了！快張嘴，同甘共苦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.end.persuade": {
+      "zh-TW": "主公這碗甘草茶，簡直救了兩條命！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.end.watch": {
+      "zh-TW": "別笑了，嘴角抽筋了，誰先眨眼誰輸！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t05.end.fan": {
+      "zh-TW": "連吃三顆？來啊，酸到哭也不認輸！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.title": {
+      "zh-TW": "摔杯搶先",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.allusion": {
+      "zh-TW": "摔杯為號",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.trigger": {
+      "zh-TW": "約好比武後喝水，偏偏手滑釀大禍。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.beat1": {
+      "zh-TW": "手一滑……摔杯為號！開戰啦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.beat2": {
+      "zh-TW": "真暗號？看招！我等這刻等太久了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.beat3": {
+      "zh-TW": "停停停！兵丁怎麼衝進來搬木靶了？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.end.persuade": {
+      "zh-TW": "行，杯子我賠，咱倆下次用木碗！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.end.watch": {
+      "zh-TW": "全場愣著做啥，幫我把杯渣掃一掃啊！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t06.end.fan": {
+      "zh-TW": "再摔一隻？那你先去掌櫃那兒賒帳！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.title": {
+      "zh-TW": "七步買糖",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.allusion": {
+      "zh-TW": "七步成詩",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.trigger": {
+      "zh-TW": "路過雜貨鋪，盯著麥芽糖死不肯走。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.beat1": {
+      "zh-TW": "走七步，說得出好理由才准買糖！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.beat2": {
+      "zh-TW": "一步乖，兩步可愛，三步你最愛偷懶！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.beat3": {
+      "zh-TW": "掌櫃別多送啊！我剛立的威嚴全沒了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.end.persuade": {
+      "zh-TW": "謝主公！回頭一定把牙刷乾淨……呃！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.end.watch": {
+      "zh-TW": "別憋笑了，嘴角都快翹上天去了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t07.end.fan": {
+      "zh-TW": "別問當年！誰小時候沒哭著討過糖？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.title": {
+      "zh-TW": "單刀搶肉",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.allusion": {
+      "zh-TW": "單刀赴會",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.trigger": {
+      "zh-TW": "酒館最後一塊烤肉，兩雙眼睛死盯。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.beat1": {
+      "zh-TW": "一支竹箸闖龍潭，這塊肉我吃定了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.beat2": {
+      "zh-TW": "擺滿酒壺嚇唬你，敢動手就喝趴下！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.beat3": {
+      "zh-TW": "好啊！兩雙筷子一夾，肉飛湯碗裡了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.end.persuade": {
+      "zh-TW": "再切一盤？行，算你今日識相一次！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.end.watch": {
+      "zh-TW": "盯著空盤嘆啥氣，趕緊把湯喝了吧！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t08.end.fan": {
+      "zh-TW": "泡過更入味？你先撈，燙嘴別喊疼！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.title": {
+      "zh-TW": "錦囊拿錯",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.allusion": {
+      "zh-TW": "錦囊妙計",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.trigger": {
+      "zh-TW": "軍師府交代急務，慌忙掏出舊布囊。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.beat1": {
+      "zh-TW": "此乃機密錦囊，開封前先屏住呼吸！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.beat2": {
+      "zh-TW": "咦？裡面寫著……買鹽巴和曬魚乾？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.beat3": {
+      "zh-TW": "咳！這正是考驗臨危不亂的妙計！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.end.persuade": {
+      "zh-TW": "主公明察！曬魚乾確實關乎軍糧大計！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.end.watch": {
+      "zh-TW": "別悶著笑了，肩膀抖得跟篩子似的！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t09.end.fan": {
+      "zh-TW": "第二枚？別拆！萬一是洗衣帳單怎辦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.title": {
+      "zh-TW": "桃園結帳",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.allusion": {
+      "zh-TW": "桃園三結義",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.trigger": {
+      "zh-TW": "酒足飯飽搶著結帳，腰間突然一空。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.beat1": {
+      "zh-TW": "同甘共苦！這頓飯錢誰敢跟我搶？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.beat2": {
+      "zh-TW": "摸腰間……等等，我的錢袋哪去了？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.beat3": {
+      "zh-TW": "嘿嘿，主公您坐這兒，真是緣分啊！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.end.persuade": {
+      "zh-TW": "主公大恩！下回我一定記得帶錢袋！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.end.watch": {
+      "zh-TW": "別盯著帳牌啊，真留人洗碗我先跑！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t10.end.fan": {
+      "zh-TW": "猜枚押佩劍？來！輸的連酒壺一起押！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.title": {
+      "zh-TW": "折箭綁錯",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.allusion": {
+      "zh-TW": "折箭教子",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.trigger": {
+      "zh-TW": "校場拾柴教團結，偏偏力氣太大。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.beat1": {
+      "zh-TW": "看好了！這捆箭綁一起誰也折不斷！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.beat2": {
+      "zh-TW": "咔嚓！咦？怎麼直接劈成兩半了？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.beat3": {
+      "zh-TW": "呃……這叫做天生神力，算你過關！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.end.persuade": {
+      "zh-TW": "對對對，咱不講柴枝，改練弓馬武藝！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.end.watch": {
+      "zh-TW": "這回綁兩倍粗，我就不信還折得斷！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t11.end.fan": {
+      "zh-TW": "換我示範？咳，今日手腕有點酸！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.title": {
+      "zh-TW": "讓梨太小",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.allusion": {
+      "zh-TW": "孔融讓梨",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.trigger": {
+      "zh-TW": "雜貨鋪挑梨解暑，偏要考究孝悌。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.beat1": {
+      "zh-TW": "學古人讓梨，挑小的才算懂規矩！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.beat2": {
+      "zh-TW": "好啊！我乖乖挑這顆最小的塞懷裡！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.beat3": {
+      "zh-TW": "咬一口……怎麼比大的還甜十倍？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.end.persuade": {
+      "zh-TW": "主公再挑一顆，這回大家切塊平分！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.end.watch": {
+      "zh-TW": "手比嘴快嘛，連梨核都快被你啃沒了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t12.end.fan": {
+      "zh-TW": "早算出哪顆最甜？好哇，鬼靈精一個！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.title": {
+      "zh-TW": "割席改畫線",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.allusion": {
+      "zh-TW": "管寧割席",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.trigger": {
+      "zh-TW": "曬藥偷畫棋盤，差點當街動剪刀。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.beat1": {
+      "zh-TW": "敢偷畫棋盤？拿剪刀來，今日割席！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.beat2": {
+      "zh-TW": "剪刀放下，陳皮當兵紅棗當帥行吧？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.beat3": {
+      "zh-TW": "哼，你這步走歪了，看我吃你藥丸！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.end.persuade": {
+      "zh-TW": "曬藥不忘動腦，行，今天就饒你一回！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.end.watch": {
+      "zh-TW": "別看呆了，再不落子我要贏光你的草！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t13.end.fan": {
+      "zh-TW": "還有藥沒翻？糟糕，別告訴我焦了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.title": {
+      "zh-TW": "舉案齊眉翻碗",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.allusion": {
+      "zh-TW": "舉案齊眉",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.trigger": {
+      "zh-TW": "端粥學古禮，舉得太高差點翻車。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.beat1": {
+      "zh-TW": "看我舉案齊眉，穩穩端過這道門檻！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.beat2": {
+      "zh-TW": "哎呀遮住眼睛了，腳下那是啥草繩？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.beat3": {
+      "zh-TW": "碗接住了！可我的袖子全是米湯啊！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.end.persuade": {
+      "zh-TW": "謝主公遞布，下回舉到胸口就行啦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.end.watch": {
+      "zh-TW": "嘴唸小心，袖子擦完還偷舔米湯？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t14.end.fan": {
+      "zh-TW": "端涼水練手？那先往你鞋尖上灑一碗！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.title": {
+      "zh-TW": "程門看成打鐵",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.allusion": {
+      "zh-TW": "程門立雪",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.trigger": {
+      "zh-TW": "天冷在鐵匠鋪苦等，竟被誤會買刀。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.beat1": {
+      "zh-TW": "學古人求學，站門口不動半個時辰！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.beat2": {
+      "zh-TW": "客官久等！三把柴刀剛打好，趁熱拿！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.beat3": {
+      "zh-TW": "哎？我只是想來問昨晚兵書怎麼解！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.end.persuade": {
+      "zh-TW": "烤火細談最實在，柴刀先放一邊吧！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.end.watch": {
+      "zh-TW": "拿著柴刀發愣啥，總不能真送我吧？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t15.end.fan": {
+      "zh-TW": "先幫打一天鐵？那兵書明天再背也行！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.title": {
+      "zh-TW": "懸梁刺股扎手",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.allusion": {
+      "zh-TW": "懸梁刺股",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.trigger": {
+      "zh-TW": "熬夜背方劑頻打盹，掏銀針嚇醒自己。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.beat1": {
+      "zh-TW": "今日誓不打盹，定要學古人苦讀！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.beat2": {
+      "zh-TW": "哎呀手一滑，銀針扎破乾菊花袋了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.beat3": {
+      "zh-TW": "哈啾！滿頭乾菊花，咱倆改賣花茶吧？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.end.persuade": {
+      "zh-TW": "謝主公拿掃帚，這滿地菊花真香啊！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.end.watch": {
+      "zh-TW": "快拍拍頭上的花瓣，再笑我要打噴嚏！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t16.end.fan": {
+      "zh-TW": "掃起來煮茶？行啊，順便洗洗塵灰！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.title": {
+      "zh-TW": "負荊請罪背錯",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.allusion": {
+      "zh-TW": "負荊請罪",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.trigger": {
+      "zh-TW": "練兵遲到想負荊認錯，出門抓錯一捆。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.beat1": {
+      "zh-TW": "我知罪！背這捆荊條來任憑處置！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.beat2": {
+      "zh-TW": "你背一捆灶柴進校場，想烤肉給我吃？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.beat3": {
+      "zh-TW": "壞了！我把灶房的柴和荊條捆反了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.end.persuade": {
+      "zh-TW": "免罰？太好啦！這柴正好省下搬回去！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.end.watch": {
+      "zh-TW": "別笑啦！晚上燒柴煮湯算我請客成吧？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t17.end.fan": {
+      "zh-TW": "火折子也沒帶？那咱倆今晚啃生蘿蔔？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.title": {
+      "zh-TW": "聞雞起舞吵全街",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.allusion": {
+      "zh-TW": "聞雞起舞",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.trigger": {
+      "zh-TW": "約好天亮對練，半夜聽見一聲雞叫。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.beat1": {
+      "zh-TW": "雞叫啦！快提槍衝去演武場搶頭香！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.beat2": {
+      "zh-TW": "劈完三招才發現，月亮還掛在屋頂呢！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.beat3": {
+      "zh-TW": "巷口那隻公雞，肯定是做夢叫早了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.end.persuade": {
+      "zh-TW": "回被窩再睡？槍都拔出來怎麼算？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.end.watch": {
+      "zh-TW": "別揉眼睛啦，誰叫你耳朵比狗還靈！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t18.end.fan": {
+      "zh-TW": "再練三十招？行！順便把鄰居也吵醒！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.title": {
+      "zh-TW": "鐵杵磨成繡花針",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.allusion": {
+      "zh-TW": "鐵杵磨針",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.trigger": {
+      "zh-TW": "排隊磨佩劍越磨越嗨，停不下來。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.beat1": {
+      "zh-TW": "瞧這手藝，水滴石穿也不過如此！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.beat2": {
+      "zh-TW": "閃開！我幫你磨到能照見每根汗毛！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.beat3": {
+      "zh-TW": "救命！我的寬劍怎麼瘦成一根竹籤了？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.end.persuade": {
+      "zh-TW": "重鍛加寬？鐵匠您千萬別把鐵省著用！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.end.watch": {
+      "zh-TW": "發呆幹啥，這瘦劍剔牙還挺順手！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t19.end.fan": {
+      "zh-TW": "插豆藤？這可是祖傳寶劍非竹竿！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.title": {
+      "zh-TW": "畫餅充飢當真賣",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.allusion": {
+      "zh-TW": "畫餅充飢",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.trigger": {
+      "zh-TW": "糧倉清點新糧，餓昏頭竟然動了真格。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.beat1": {
+      "zh-TW": "木板上畫個大圓餅，估估今年收成！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.beat2": {
+      "zh-TW": "好香！快拿籃來，這餅怎拿不起？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.beat3": {
+      "zh-TW": "醒醒！熱麥餅早就擺在木板旁邊啦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.end.persuade": {
+      "zh-TW": "真麥餅好甜！剛才差點啃到一嘴木屑！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.end.watch": {
+      "zh-TW": "別笑我傻，餓起來連磚頭都像鍋盔！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t20.end.fan": {
+      "zh-TW": "再畫肉羹？行啊，先把鍋畫出來！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.title": {
+      "zh-TW": "伯牙絕弦斷魚線",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.allusion": {
+      "zh-TW": "高山流水",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.trigger": {
+      "zh-TW": "河邊釣魚偏要吹笛助興，結果出大事。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.end.persuade": {
+      "zh-TW": "好啦不摔笛！下回改釣蛤蜊總行了吧？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.title": {
+      "zh-TW": "鑿壁偷光驚鄰居",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.allusion": {
+      "zh-TW": "鑿壁偷光",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.trigger": {
+      "zh-TW": "夜裡想借鄰房燈光，悄悄撥開木縫。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.beat1": {
+      "zh-TW": "隔壁燈火真亮，撥開這條木縫借點光！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.beat2": {
+      "zh-TW": "哪來的小賊！吃我一記曬乾大藥槌！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.beat3": {
+      "zh-TW": "哎唷我的腦門！這藥槌比磚頭還硬！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.end.persuade": {
+      "zh-TW": "主公點兩盞燈？早點說我頭就免腫了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.end.watch": {
+      "zh-TW": "別揉額頭罵啦，腫得跟雙胞胎似的！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t22.end.fan": {
+      "zh-TW": "牆縫夠看字？只夠看清我有多倒楣！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.title": {
+      "zh-TW": "樂不思蜀釣一天",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.allusion": {
+      "zh-TW": "樂不思蜀",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.trigger": {
+      "zh-TW": "河邊垂釣忘記交差，轉眼夕陽西下。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.beat1": {
+      "zh-TW": "最後一條就收竿！說真的不騙你！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.beat2": {
+      "zh-TW": "瞧我桶裡半隻河蟹，今晚加菜穩了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.beat3": {
+      "zh-TW": "糟了，主公在身後！快把竿藏草裡！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.end.persuade": {
+      "zh-TW": "再釣一刻鐘？不上鉤我就跳河！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.end.watch": {
+      "zh-TW": "主公蹲這麼近，小心別把河蟹嚇跑啦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t23.end.fan": {
+      "zh-TW": "靠半隻蟹？喝湯也能飽，將就嘛！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.title": {
+      "zh-TW": "盲人摸象猜藥材",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.allusion": {
+      "zh-TW": "盲人摸象",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.trigger": {
+      "zh-TW": "藥鋪矇眼比猜藥材，越猜越離譜。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.beat1": {
+      "zh-TW": "這塊疙瘩滑溜溜，八成是縮小版山藥！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.beat2": {
+      "zh-TW": "圓圓硬硬的，絕對是風乾甜糖丸！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.beat3": {
+      "zh-TW": "摘布一看……老薑配蓮子？虧大了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.end.persuade": {
+      "zh-TW": "謝藥師解圍，我剛才差點拿薑當點心！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.end.watch": {
+      "zh-TW": "這不叫猜錯，是藥鋪的光線太暗了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t24.end.fan": {
+      "zh-TW": "真吞一顆乾蓮子？苦到我舌頭都打結！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.title": {
+      "zh-TW": "擊鼓罵曹打錯拍",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.allusion": {
+      "zh-TW": "擊鼓罵曹",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.trigger": {
+      "zh-TW": "演武場擊鼓助威，越敲越嗨完全失控。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.beat1": {
+      "zh-TW": "咚咚咚！聽我念段順口溜提提神！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.beat2": {
+      "zh-TW": "這拍子太帶勁，我腳步都要跟不上啦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.beat3": {
+      "zh-TW": "完蛋！鼓槌甩進沙坑，差點飛出校場！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.end.persuade": {
+      "zh-TW": "兵丁快幫忙拾槌，這鼓面還沒破呢！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.end.watch": {
+      "zh-TW": "主公竟還拍手？那我下次連鑼一起敲！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t25.end.fan": {
+      "zh-TW": "再敲一輪更快的？手腕斷了我可不賠！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.title": {
+      "zh-TW": "三分天下分烤魚",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.allusion": {
+      "zh-TW": "三分天下",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.trigger": {
+      "zh-TW": "河邊烤起一條大魚，當場演起分地盤。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.beat1": {
+      "zh-TW": "樹枝畫圖！這條烤魚咱們三分天下！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.beat2": {
+      "zh-TW": "魚肚肉最肥，我先據守這中原要衝！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.beat3": {
+      "zh-TW": "魚頭魚尾歸我，剩下的魚刺封給你管！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.end.persuade": {
+      "zh-TW": "主公一刀平分，這下誰也沒話說啦！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.end.watch": {
+      "zh-TW": "別光顧著搶魚肚，魚皮焦了算誰的？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t26.end.fan": {
+      "zh-TW": "魚尾最適合建都？你先嚼完那根大刺！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.title": {
+      "zh-TW": "割鬚棄袍剪錯角",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.allusion": {
+      "zh-TW": "割鬚棄袍",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.trigger": {
+      "zh-TW": "鐵匠鋪試穿紅袍，熱心幫忙出大包。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.beat1": {
+      "zh-TW": "快看這紅袍，一轉圈宛如戰神下凡！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.beat2": {
+      "zh-TW": "袍尾快掃到爐火啦！我幫你喀嚓一剪！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.beat3": {
+      "zh-TW": "天哪！紅袍變短褂，露出一雙膝蓋了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.end.persuade": {
+      "zh-TW": "短褂好騎馬？涼快總比著火強！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.end.watch": {
+      "zh-TW": "別安慰我了，你手裡的剪刀還在抖呢！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t27.end.fan": {
+      "zh-TW": "另一邊也剪短？那咱倆乾脆改穿短褲！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.title": {
+      "zh-TW": "既生瑜何生亮比",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.allusion": {
+      "zh-TW": "既生瑜亮",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.trigger": {
+      "zh-TW": "兩個對頭搶精鐵，比誰錘得更狠。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.beat1": {
+      "zh-TW": "讓開！論錘鐵力道，天下唯我排第一！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.beat2": {
+      "zh-TW": "哼！看我把這塊鐵捶成歪歪扭扭的花！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.beat3": {
+      "zh-TW": "鐵匠竟說這花別緻，要掛門口當招牌？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.end.persuade": {
+      "zh-TW": "各打各的？下次絕不跟這傢伙搶！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.end.watch": {
+      "zh-TW": "盯著鐵花幹啥，這手藝怕是絕後了吧？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t28.end.fan": {
+      "zh-TW": "刻上咱倆大名？休想！丟人別拉上我！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.title": {
+      "zh-TW": "煮酒論英雄搶鋤",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.allusion": {
+      "zh-TW": "煮酒論雄",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.trigger": {
+      "zh-TW": "去農田拔草，握鋤頭也要論英雄。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.beat1": {
+      "zh-TW": "天下拔草好漢，算來唯有你我二人！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.beat2": {
+      "zh-TW": "轟隆！打雷了，我手滑把鋤頭丟水溝！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.beat3": {
+      "zh-TW": "遞布給你……哎唷我也踩滑跌泥裡！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.end.persuade": {
+      "zh-TW": "收工啦！快撈鋤頭，泥乾臉上了！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.end.watch": {
+      "zh-TW": "兩張泥巴臉互相看，怎麼越看越好笑！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t29.end.fan": {
+      "zh-TW": "站門口曬太陽？泥巴殼會裂成龜甲吧！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.title": {
+      "zh-TW": "暗度陳倉搶頭香",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.allusion": {
+      "zh-TW": "暗度陳倉",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.trigger": {
+      "zh-TW": "排隊買熱包子，兩個對頭各懷鬼胎。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.beat1": {
+      "zh-TW": "掌櫃！正門隊伍這般長，還有包子嗎？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.beat2": {
+      "zh-TW": "嘿嘿，我繞後巷抄近路，看你怎麼搶！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.beat3": {
+      "zh-TW": "蒸籠端來前門啦，最後兩籠我全拿走！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.end.persuade": {
+      "zh-TW": "分你幾顆？算了，趁熱拿別燙手！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.end.watch": {
+      "zh-TW": "從後巷繞回來啦？前門早收攤囉！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t30.end.fan": {
+      "zh-TW": "聲東擊西？吃包子也得講兵法嘛！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
     }
   }
 }
