@@ -406,9 +406,20 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     void Promise.all([sceneReady, studentReady]).catch(() => undefined).then(() => startShow());
 
     // ── 閃光（蓄勢爆發：暖金色、低透明度，不做白閃）──
-    const flash = fillRect(root, 'Flash', W, H, 0, 0, hex(SKIN.goldPale));
-    const flashOp = flash.addComponent(UIOpacity);
-    flashOp.opacity = 0;
+    // 閃光：UIOpacity 套在 Graphics 上實測無效（整片不透明），所以把透明度直接寫進 fillColor 的 alpha 重畫
+    const flash = mk(root, 'Flash', W, H, 0, 0);
+    const flashG = flash.addComponent(Graphics);
+    const flashRgb = hex(SKIN.goldPale);
+    let flashAlpha = 0;
+    const paintFlash = (alpha: number): void => {
+        flashG.clear();
+        if (alpha > 0) {
+            flashG.fillColor = new Color(flashRgb.r, flashRgb.g, flashRgb.b, alpha);
+            flashG.rect(-W / 2, -H / 2, W, H);
+            flashG.fill();
+        }
+        flashAlpha = alpha;
+    };
     flash.active = false;
 
     // ── 爆竹／煙火粒子層（單一 Graphics 節點）──
@@ -700,10 +711,12 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         const ph = lessonPhaseAt(ms, hasBurst);
         if (ph.burstT >= 0) {
             flash.active = true;
-            setOp(flashOp, Math.sin(ph.burstT * Math.PI) * 45);
+            const a = Math.max(0, Math.min(255, Math.round(Math.sin(ph.burstT * Math.PI) * 45)));
+            if (a !== flashAlpha) paintFlash(a);
             setOp(burstOp, Math.sin(ph.burstT * Math.PI) * 255);
         } else {
             flash.active = false;
+            if (flashAlpha !== 0) paintFlash(0);
             setOp(burstOp, ph.phase === 'enter' ? (1 - ph.t) * 255 : 0);
         }
         for (let idx = 0; idx < actors.length; idx++) {

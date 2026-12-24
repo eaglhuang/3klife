@@ -9,7 +9,7 @@ import { phoneCanvas, PHONES } from './helpers/PortraitPhoneScale';
 import { runAcademyFestivalContest } from '../assets/scripts/core/systems/nurture/AcademyFestivalContest';
 import { ACADEMY_FESTIVAL_PAGE_ON, AcademyFestivalPage } from '../assets/scripts/ui/coreux/AcademyFestivalPage';
 import {
-    ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalRanking, academyFestivalScreen,
+    ACADEMY_FESTIVAL_GENERIC_NAME_KEY, ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalNameOf, academyFestivalRanking, academyFestivalScreen,
     type AcademyFestivalPageInput, type AcademyFestivalPhase,
 } from '../assets/scripts/ui/coreux/AcademyFestivalLayout';
 import { ACADEMY_FESTIVAL_GAIN_AT, ACADEMY_FESTIVAL_GAIN_STEP, ACADEMY_FESTIVAL_STAGE_MS, ACADEMY_FESTIVAL_STAGE_THEME } from '../assets/scripts/ui/coreux/AcademyFestivalStageLayout';
@@ -81,6 +81,18 @@ export function createAcademyFestivalPageSuite(): TestSuite {
             assert.isTrue(all.every((g) => approved.has(g)));
             assert.equals(all.join(), [...academyFestivalCast('s', id).teammates, ...academyFestivalCast('s', id).rivals].join());
         }
+    });
+
+    suite.test('先祖教官生鍵去前綴查名；查不到回通用稱呼，不露出原 id', () => {
+        const generic = '教官';
+        for (const raw of ['sima-hui', 'zhao-yun']) {
+            assert.equals(academyFestivalNameOf(raw, 'X'), academyFestivalNameOf(`MENTOR_ANCESTOR_${raw}`, 'X'));
+        }
+        assert.equals(generic, academyFestivalNameOf('MENTOR_ANCESTOR_no-such-general', generic));
+        assert.equals(generic, academyFestivalNameOf('no-such-general', generic));
+        assert.equals(ACADEMY_FESTIVAL_GENERIC_NAME_KEY, 'ui.general.overview.role.Mentor');
+        const named = texts(academyFestivalScreen(1080, 1920, input(100, true), 'ranking', 1, { lookup: (k) => k }).items);
+        assert.isFalse(named.some((t) => t.includes('MENTOR_ANCESTOR_')));
     });
 
     suite.test('名次表與引擎名次一致', () => {

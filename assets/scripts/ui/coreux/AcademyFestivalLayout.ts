@@ -122,8 +122,13 @@ const NAME_BY_ID: ReadonlyMap<string, string> = new Map(
     ((generalsIndexRaw as unknown as { data?: { uid?: string; name?: string }[] }).data ?? [])
         .flatMap((row) => (row.uid && row.name ? [[row.uid, row.name] as const] : [])),
 );
-export function academyFestivalNameOf(id: string): string {
-    return NAME_BY_ID.get(generalIdFromKey(id)) ?? id;
+/** 先祖教官的生鍵是 MENTOR_ANCESTOR_<武將 id>：去前綴再查名；查不到回通用稱呼（不回原 id） */
+const MENTOR_ANCESTOR_PREFIX = 'MENTOR_ANCESTOR_';
+/** 通用稱呼翻譯鍵（已存在：ui.general.overview.role.Mentor＝教官） */
+export const ACADEMY_FESTIVAL_GENERIC_NAME_KEY = 'ui.general.overview.role.Mentor';
+export function academyFestivalNameOf(id: string, generic = '教官'): string {
+    const raw = id.startsWith(MENTOR_ANCESTOR_PREFIX) ? id.slice(MENTOR_ANCESTOR_PREFIX.length) : id;
+    return NAME_BY_ID.get(generalIdFromKey(raw)) ?? generic;
 }
 
 export interface AcademyFestivalRankRow {
@@ -191,7 +196,7 @@ export function academyFestivalScreen(
     const left = x + PAD;
     const iw = w - PAD * 2;
     const t = (key: string, ...args: (string | number)[]): string => textOf(texts.lookup, K + key, ...args);
-    const nameOf = (id: string): string => (texts.nameOf ?? academyFestivalNameOf)(id);
+    const nameOf = (id: string): string => texts.nameOf ? texts.nameOf(id) : academyFestivalNameOf(id, texts.lookup(ACADEMY_FESTIVAL_GENERIC_NAME_KEY));
     const target = { gender: input.studentGender, age: input.studentAge };
     const artId = input.studentArtId ?? input.studentId;
     const studentShadow = studentShadowOf(target);
