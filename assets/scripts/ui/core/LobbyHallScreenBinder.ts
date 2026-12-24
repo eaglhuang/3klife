@@ -19,7 +19,8 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, setHallHonorGap, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -296,6 +297,8 @@ export class LobbyHallScreenBinder {
         const chrome = resolveHallLandscapeChrome(cfg, scale);
         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
         setHallHonorGap(cfg.honorWallGap);
+        // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）
+        setHallStreetBottom(resolveHallStreetBottom(cfg, scale, chrome.streetScale, STREET_ENTRY_LAYOUT.bottomFrac * design.height));
         this._applyLandscapeSides(chrome);
         this._applyLandscapeDock(chrome);
         this._applyLandscapeText(resolveHallLandscapeText(cfg, scale));

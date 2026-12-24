@@ -66,11 +66,12 @@ export function mailboxEntrySize(portrait: boolean): { width: number; height: nu
 }
 
 /** 橫屏：排在「出去逛逛」左邊同一列，不疊在它上面，也不碰上方的榮譽牆鈕與下方的推進一季 */
-export function mailboxEntryAnchor(portrait: boolean, canvasW = 1920, canvasH = 1080, streetScale = 1, streetInset = 0): MailboxAnchor {
+export function mailboxEntryAnchor(portrait: boolean, canvasW = 1920, canvasH = 1080, streetScale = 1, streetInset = 0, streetBottom = 0): MailboxAnchor {
     if (portrait) return { bottom: PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT + MAILBOX_GAP, right: 20 };
     const street = STREET_ENTRY_LAYOUT;
     return {
-        bottom: Math.round(street.bottomFrac * canvasH),
+        // 逛逛鈕矮螢幕抬高時信箱跟著同一列（streetBottom > 0）
+        bottom: streetBottom > 0 ? Math.round(streetBottom) : Math.round(street.bottomFrac * canvasH),
         // 逛逛鈕小視窗會以中心放大並右移到安全區內：信箱讓出放大多出的半邊（預設倍率 1、無安全區＝原值）
         right: Math.round(Math.max(street.rightFrac * canvasW, streetInset)) + street.width + Math.ceil((Math.max(1, streetScale) - 1) * street.width / 2) + MAILBOX_GAP,
     };
@@ -80,16 +81,16 @@ export function mailboxEntryAnchor(portrait: boolean, canvasW = 1920, canvasH = 
  * 橫屏右側按鈕矩形（左下原點、設計單位）：逛逛鈕（含放大與安全區）、榮譽牆入口（含新 bottom）、榮譽牆提示、信箱入口。
  * 供「兩兩不重疊」測試使用；逛逛鈕以中心放大的最保守範圍計。
  */
-export function landscapeRightRects(canvasW: number, canvasH: number, streetScale: number, streetInset: number, honorGap: number): { street: LobbyRect; honor: LobbyRect; hint: LobbyRect; mailbox: LobbyRect } {
+export function landscapeRightRects(canvasW: number, canvasH: number, streetScale: number, streetInset: number, honorGap: number, streetBottom = 0): { street: LobbyRect; honor: LobbyRect; hint: LobbyRect; mailbox: LobbyRect } {
     const st = STREET_ENTRY_LAYOUT;
     const s = Math.max(1, streetScale);
     const e = entryButtonLayout('landscape');
     const sx = canvasW - Math.max(st.rightFrac * canvasW, streetInset) - st.width;
-    const sy = st.bottomFrac * canvasH;
+    const sy = streetBottom > 0 ? streetBottom : st.bottomFrac * canvasH;
     const street = { x: sx - (s - 1) * st.width / 2, y: sy - (s - 1) * st.height / 2, w: st.width * s, h: st.height * s };
-    const honor = { x: canvasW - e.right - e.button.width, y: honorBottomLandscape(canvasH, s, honorGap), w: e.button.width, h: e.button.height };
+    const honor = { x: canvasW - e.right - e.button.width, y: honorBottomLandscape(canvasH, s, honorGap, streetBottom), w: e.button.width, h: e.button.height };
     const hint = { x: honor.x + honor.w - e.hint.width, y: honor.y + honor.h + 4, w: e.hint.width, h: e.hint.height };
-    const m = mailboxEntryAnchor(false, canvasW, canvasH, s, streetInset);
+    const m = mailboxEntryAnchor(false, canvasW, canvasH, s, streetInset, streetBottom);
     const size = mailboxEntrySize(false);
     const mailbox = { x: canvasW - m.right - size.width, y: m.bottom, w: size.width, h: size.height };
     return { street, honor, hint, mailbox };

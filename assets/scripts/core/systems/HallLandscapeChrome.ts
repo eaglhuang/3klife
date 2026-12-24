@@ -17,8 +17,11 @@ export interface HallLandscapeChromeConfig {
     /** 武將腳底與底部導覽上緣之間至少留的設計單位間距 */
     stageDockClearance: number;
     /** Short-landscape readability floors in CSS px; applied only when the view scale is below maxScale */
-    text?: { minFontCss: number; minButtonCss: number; maxScale: number };
+    text?: { minFontCss: number; minButtonCss: number; maxScale: number; advanceButtonCss?: number; streetGapCss?: number };
 }
+
+/** 「推進一季」鈕在版面上的底距（設計單位），與 resolveHallLandscapeText 的 div_16 規格同值 */
+export const HALL_ADVANCE_BOTTOM = 16;
 
 export interface HallLandscapeChrome {
     /** 出去逛逛鈕的放大倍率（≥1，乘在原設計尺寸上） */
@@ -73,6 +76,33 @@ export function getHallStreetScale(): number {
 }
 export function getHallStreetInset(): number {
     return streetInsetNow;
+}
+
+/**
+ * 矮螢幕時「出去逛逛」鈕的底邊（設計單位，未放大前）；0 表示沿用版面預設（底 = 畫布高 × bottomFrac）。
+ * 逛逛鈕要抬高，才能在「推進一季」上方留下間距；binder 寫、LifeStreetEntry／LobbyEntryButtons／信箱錨點讀。
+ */
+let streetBottomNow = 0;
+export function setHallStreetBottom(bottom: number): void {
+    streetBottomNow = bottom > 0 && Number.isFinite(bottom) ? bottom : 0;
+}
+export function getHallStreetBottom(): number {
+    return streetBottomNow;
+}
+
+/**
+ * 逛逛鈕需要抬到的底邊（設計單位）：逛逛鈕（以中心放大）的縮放後下緣，要在「推進一季」上緣之上留 streetGapCss。
+ * 回傳 0 表示不必抬（寬螢幕或預設位置已夠），沿用版面原值。
+ */
+export function resolveHallStreetBottom(cfg: Readonly<HallLandscapeChromeConfig>, scale: number, streetScale: number, defaultBottom: number): number {
+    const t = cfg.text;
+    if (!t || !(scale > 0) || !Number.isFinite(scale) || scale >= t.maxScale) return 0;
+    const s = streetScale >= 1 && Number.isFinite(streetScale) ? streetScale : 1;
+    const advanceTop = HALL_ADVANCE_BOTTOM + Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale);
+    const gap = Math.ceil((t.streetGapCss ?? 8) / scale);
+    // 縮放以中心為準：縮放後下緣 = 未放大底邊 − (s−1)×高／2
+    const bottom = Math.ceil(advanceTop + gap + (s - 1) * HALL_STREET_BASE.height / 2);
+    return bottom > defaultBottom ? bottom : 0;
 }
 
 /** 目前橫屏的榮譽牆與逛逛鈕間距（設計單位）；binder 寫、LobbyEntryButtons 讀 */
@@ -181,6 +211,8 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     specs.push(box('div_4', 640, 84, { alignLeft: 0 }), box('div_5', 528, 2 * line, { alignLeft: 92 }), text('div_6', 528), text('div_7', 528));
     // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box
     specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: 640 - 72 });
-    specs.push(box('div_16', 200, button, { bottom: 16 }), box('span_5', 200, button, { font }));
+    // 推進一季鈕單獨要求 advanceButtonCss（預設同 minButtonCss）；底距與 resolveHallStreetBottom 的 HALL_ADVANCE_BOTTOM 同值
+    const advance = Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale);
+    specs.push(box('div_16', 200, advance, { bottom: HALL_ADVANCE_BOTTOM }), box('span_5', 200, advance, { font }));
     return specs;
 }
