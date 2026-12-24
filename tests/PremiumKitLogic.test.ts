@@ -267,5 +267,22 @@ export function createPremiumKitLogicSuite(): TestSuite {
         assert.equals(layoutGlassPanel(-10, -4, false).height, 0);
     });
 
+    suite.test('premium components pass child node names as string literals, not bare identifiers', () => {
+        const compDir = path.resolve(__dirname, '../assets/scripts/ui/components');
+        const files = fs.readdirSync(compDir).filter((f) => f.startsWith('Premium') && f.endsWith('.ts'));
+        assert.isTrue(files.length > 0, 'premium component sources found');
+        // Flags a bare Capitalized identifier (e.g. Icon) passed as a child name. Lowercase parameters such as `name` are allowed.
+        const bare = /(getChildByName|premiumSprite|premiumLabel)\(\s*(?:[\w.]+\s*,\s*)?([A-Z][\w$]*)\s*\)/g;
+        const offenders: string[] = [];
+        for (const f of files) {
+            const src = fs.readFileSync(path.join(compDir, f), 'utf8');
+            let m: RegExpExecArray | null;
+            while ((m = bare.exec(src)) !== null) {
+                offenders.push(`${f}: ${m[0]}`);
+            }
+        }
+        assert.equals(offenders.length, 0, `bare child-name identifiers: ${offenders.join(' | ')}`);
+    });
+
     return suite;
 }

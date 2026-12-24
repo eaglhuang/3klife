@@ -126,13 +126,13 @@ export class PremiumButton extends Component {
         label.node.getComponent(UITransform)!.setContentSize(layout.textWidth, boxHeight);
         label.node.setPosition(layout.textX, layout.textY, 0);
 
-        const iconNode = this.node.getChildByName(Icon);
+        const iconNode = this.node.getChildByName('Icon');
         if (!icon) {
             if (iconNode) iconNode.active = false;
             return;
         }
         const iconLayout = layoutSquareIcon(layout.width, layout.height, text.length > 0);
-        const iconSprite = premiumSprite(this.node, Icon);
+        const iconSprite = premiumSprite(this.node, 'Icon');
         iconSprite.spriteFrame = icon;
         iconSprite.node.active = true;
         iconSprite.node.getComponent(UITransform)!.setContentSize(iconLayout.size, iconLayout.size);
