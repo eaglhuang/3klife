@@ -457,7 +457,8 @@ export class UxPainter {
         this._setImageTap(slot, !!item.action);
         slot.view.getComponent(UITransform)!.setContentSize(item.w, item.h);
         const shade = Math.round(255 * item.bright);
-        slot.bg.color = new Color(shade, shade, shade, 255);
+        const tone = item.tint ? hex(item.tint) : new Color(255, 255, 255, 255);
+        slot.bg.color = new Color(Math.round(tone.r * shade / 255), Math.round(tone.g * shade / 255), Math.round(tone.b * shade / 255), 255);
         slot.edge.clear();
         if (item.framed) {
             const lw = UX_FRAME.line * (this._frame!.portrait ? 0.5 : 1);

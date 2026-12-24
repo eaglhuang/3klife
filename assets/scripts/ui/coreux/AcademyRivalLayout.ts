@@ -8,9 +8,11 @@
  * 邏輯尺寸下字級最小 16（360×640 換算 ≈ 14 螢幕像素）。
  */
 import type { AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
-import { studentChibiOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import generalsIndexRaw from '../../../resources/data/generals-index.json';
+import { rivalChibiOf, studentChibiOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
 import { BUTTON, CARD, CHIP, SKIN, flat, glyph } from './AcademyMobileSkin';
 import { uxBackdrop, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { generalIdFromKey } from '../../core/systems/GeneralArtPaths';
 
 const K = 'ui.academy.rivalpage.';
 
@@ -37,10 +39,21 @@ export interface AcademyRivalPageInput {
     readonly studentArtId?: string;
     readonly studentGender?: string | null;
     readonly studentAge?: number | null;
+    /** 學生陣營；沒給就查武將索引（子嗣查不到＝勁敵用預設 Q 版） */
+    readonly studentFaction?: string | null;
 }
 
-/** 勁敵是虛構同窗，沒有專屬圖：走學生剪影後備（性別目前一律 m） */
-const RIVAL_LOOK = { gender: 'm' } as const;
+/** 武將索引（generals-index）的陣營：只用來找學生自己的陣營；查不到（子嗣等）回 null，勁敵改用預設 */
+const FACTION_BY_ID: ReadonlyMap<string, string> = new Map(
+    ((generalsIndexRaw as unknown as { data?: { uid?: string; faction?: string }[] }).data ?? [])
+        .flatMap((row) => (row.uid && row.faction ? [[row.uid, row.faction] as const] : [])),
+);
+export function academyRivalFactionOf(artId: string): string | null {
+    return FACTION_BY_ID.get(generalIdFromKey(artId)) ?? null;
+}
+
+/** 勁敵 Q 版的淡色調（乘在圖上，讓它和學生本人不同色） */
+export const RIVAL_PIC_TINT = '#f4d0c8';
 const BG = 'life/scenes/edu_academy';
 const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 const PAD = 12;
@@ -110,15 +123,19 @@ export function academyRivalScreen(
     const artId = input.studentArtId ?? input.studentId;
     const shadow = studentShadowOf(target);
     const studentPaths = [...studentChibiOf(artId, target), ...studentHeroOf(artId, target).filter((p) => p !== shadow), shadow];
-    const rivalShadow = studentShadowOf(RIVAL_LOOK);
+    // 勁敵：同陣營的核可 Q 版全身（固定挑選、不會是學生本人）；載不到才退回剪影
+    const rivalShadow = studentShadowOf({ gender: 'm' });
+    const faction = input.studentFaction !== undefined ? input.studentFaction : academyRivalFactionOf(artId);
+    const rivalPaths = rivalChibiOf(r.schoolId, faction, artId);
     const sides = [
         { name: input.studentName, paths: studentPaths, shadow, score: r.playerScore, won: done && r.outcome === 'win', tint: SKIN.tealDeep },
-        { name: rivalName, paths: [rivalShadow], shadow: rivalShadow, score: r.rivalScore, won: done && r.outcome === 'lose', tint: SKIN.coral },
+        { name: rivalName, paths: [...rivalPaths, rivalShadow], shadow: rivalShadow, score: r.rivalScore, won: done && r.outcome === 'lose', tint: SKIN.coral, picTint: RIVAL_PIC_TINT },
     ];
     sides.forEach((s, i) => {
         const cx = left + i * (colW + GAP);
         out.push({
             k: 'image', path: s.paths[0], ...(s.paths.length > 1 ? { alts: s.paths.slice(1) } : {}), shadowPath: s.shadow, bright: 1, fit: 'contain',
+            ...(s.picTint ? { tint: s.picTint } : {}),
             x: cx, y: cy, w: colW, h: heroH,
         });
         const nameY = cy + heroH + 4;

@@ -6,8 +6,11 @@ import { assert, TestSuite } from './TestRunner';
 import { phoneCanvas, PHONES } from './helpers/PortraitPhoneScale';
 import { AcademyRivalPage } from '../assets/scripts/ui/coreux/AcademyRivalPage';
 import { AcademyFlowController } from '../assets/scripts/ui/core/AcademyFlowController';
-import { academyRivalScreen, academyRivalShownScore } from '../assets/scripts/ui/coreux/AcademyRivalLayout';
-import type { UxButton, UxItem, UxRect } from '../assets/scripts/ui/coreux/UxDraw';
+import { academyRivalScreen, academyRivalShownScore, RIVAL_PIC_TINT } from '../assets/scripts/ui/coreux/AcademyRivalLayout';
+import { CHIBI_GENERAL_IDS, RIVAL_CHIBI_BY_FACTION, rivalChibiOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
+import type { UxButton, UxImage, UxItem, UxRect } from '../assets/scripts/ui/coreux/UxDraw';
+import * as fs from 'fs';
+import * as path from 'path';
 import type { AcademyRivalResult } from '../assets/scripts/core/systems/nurture/AcademyRival';
 
 const result = (outcome: AcademyRivalResult['outcome'], exam: AcademyRivalResult['exam'] = 'midterm'): AcademyRivalResult => ({
@@ -72,6 +75,40 @@ export function createAcademyRivalPageSuite(): TestSuite {
         assert.equals(before + 1, state.renders);
         page.close();
         assert.isFalse(await shown!);
+    });
+
+    suite.test('勁敵 Q 版：核可清單的圖都在、同陣營、固定不變、不會是學生本人', () => {
+        const dir = path.join(__dirname, '..', 'assets', 'resources', 'sprites', 'generals', 'chibi');
+        for (const ids of Object.values(RIVAL_CHIBI_BY_FACTION)) for (const id of ids) {
+            assert.isTrue(CHIBI_GENERAL_IDS.includes(id), `清單外 ${id}`);
+            assert.isTrue(fs.existsSync(path.join(dir, `${id.replace(/-/g, '_')}_chibi.png`)), `缺圖 ${id}`);
+        }
+        const key = 'ACAD_YINGCHUAN';
+        assert.equals(rivalChibiOf(key, 'shu', 'zhao-yun').join(), rivalChibiOf(key, 'shu', 'zhao-yun').join());
+        for (const k of ['ACAD_A', 'ACAD_B', 'ACAD_C', 'ACAD_D', 'ACAD_YINGCHUAN']) {
+            const [p] = rivalChibiOf(k, 'shu', 'zhao-yun');
+            assert.isTrue(RIVAL_CHIBI_BY_FACTION.shu.some((g) => p.endsWith(`${g.replace(/-/g, '_')}_chibi`)), `非 shu ${k} ${p}`);
+            assert.isFalse(p.includes('zhao_yun_chibi'), '不可是學生本人');
+        }
+        assert.equals(rivalChibiOf(key, null, 'zhao-yun').join(), rivalChibiOf(key, 'no-such', 'zhao-yun').join());
+        assert.isTrue(rivalChibiOf(key, null, 'zhao-yun')[0].includes('liu_bei_chibi'));
+        assert.isTrue(rivalChibiOf(key, 'wei', 'liu-bei')[0].includes('_chibi'));
+        assert.isFalse(rivalChibiOf(key, 'shu', 'liu-bei')[0].includes('liu_bei_chibi'));
+    });
+
+    suite.test('勁敵換成同陣營 Q 版（不是剪影）；學生是子嗣查不到陣營時用預設', () => {
+        const rivalImage = (items: UxItem[]): UxImage => (items.filter((i): i is UxImage => i.k === 'image' && i.fit === 'contain'))[1];
+        const shu = rivalImage(academyRivalScreen(PHONE.width, PHONE.height, input('win'), 1, lookup).items);
+        assert.isTrue(RIVAL_CHIBI_BY_FACTION.shu.some((g) => shu.path.endsWith(`${g.replace(/-/g, '_')}_chibi`)), shu.path);
+        assert.isTrue(shu.path !== shu.shadowPath);
+        assert.equals(RIVAL_PIC_TINT, shu.tint);
+        const stu = academyRivalScreen(PHONE.width, PHONE.height, input('win'), 1, lookup).items.filter((i): i is UxImage => i.k === 'image' && i.fit === 'contain')[0];
+        assert.isTrue(stu.tint === undefined, '學生不套勁敵色調');
+        const child = { ...input('win'), studentId: 'child-x', studentFaction: null };
+        const d = rivalImage(academyRivalScreen(PHONE.width, PHONE.height, child, 1, lookup).items);
+        assert.isTrue(d.path.endsWith('liu_bei_chibi'), d.path);
+        const wei = rivalImage(academyRivalScreen(PHONE.width, PHONE.height, { ...input('win'), studentFaction: 'wei' }, 1, lookup).items);
+        assert.isTrue(RIVAL_CHIBI_BY_FACTION.wei.some((g) => wei.path.endsWith(`${g.replace(/-/g, '_')}_chibi`)), wei.path);
     });
 
     suite.test('分數滾到引擎給的值', () => {
