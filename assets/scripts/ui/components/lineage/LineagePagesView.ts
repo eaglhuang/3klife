@@ -24,6 +24,7 @@ import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './Linea
 import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC, type LineageCellSize } from './LineageTreeCellLayout';
 import { lineageCardDrawEntry } from './LineageCardDrawEntry';
 import { dojoCandidateRowsFromSession, paintDojoCandidates } from './LineageDojoCandidates';
+import { isLineageDojoPageShown } from '../general-detail/DetailFindButtonRule';
 import {
     addLineageNode, drawLineageFrame, formatLineageText, lineageLabel, paintLineageCard, paintLineageTreePage,
     type LineageTextTranslator,
@@ -68,6 +69,8 @@ export interface LineagePagesContent {
     /** 看其他道場的資料來源與名單（道場 id）；沒有 port 或 DOJO_BROWSE_ENABLED 關閉時不畫「看其他道場」 */
     dojoPort?: DojoSnapshotPort;
     dojoIds?: readonly string[];
+    /** Called on every repaint with whether the dojo page (sub tab or browse list) is shown */
+    onDojoPageChange?: (shown: boolean) => void;
 }
 
 /** 看其他道場：名單頁碼；dojoId 有值＝看詳情（rows／summary 為非同步載入結果，null＝載入中） */
@@ -521,6 +524,9 @@ function render(root: Node): void {
         // 頁尾中心偏右是「看其他道場」（0.36 寬起算），抽傳承卡放在它左邊，避免重疊
         paintButton(drawNode, drawEntry.label, width * 0.12, (footerH - height) / 2, drawW, drawH, false);
     }
+
+    // Report the dojo page state so the host can show or hide its find-person button
+    state.content.onDojoPageChange?.(isLineageDojoPageShown(state.tab, !!state.browse));
 }
 
 /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */

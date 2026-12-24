@@ -82,7 +82,8 @@ import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
-import { LifeFindButton } from '../life/cocos/LifeFindButton';
+import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
+import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
@@ -555,6 +556,10 @@ export class LobbyScene extends Component {
     private _extremeTaskMessage = '';
     private _listPanel: GeneralListComposite | null = null;
     private _detailPanel: GeneralDetailComposite | null = null;
+    /** Find-person button on the general detail panel; shown only on the Bloodline main tab's dojo page */
+    private _detailFindButton: LifeFindButtonHandle | null = null;
+    /** Whether the lineage dojo page is currently shown inside the detail panel */
+    private _detailDojoPageShown = false;
     private _lobbyMainHost: UIScreenPreviewHost | null = null;
     private _gachaHost: UIScreenPreviewHost | null = null;
     private _seasonHud: SeasonHudController<UIScreenPreviewHost> | null = null;
@@ -1026,7 +1031,10 @@ export class LobbyScene extends Component {
         this._detailPanel = detailNode?.getComponent(GeneralDetailComposite) || detailNode?.addComponent(GeneralDetailComposite) || null;
         this._ensureWidget(detailNode);
         // 武將詳情（傳承／道場分頁）的找人鈕：先關詳情面板，再走大街找人
-        if (detailNode) this._mountFindPersonButton(detailNode, () => this._detailPanel?.hide());
+        if (detailNode) {
+            this._detailFindButton = this._mountFindPersonButton(detailNode, () => this._detailPanel?.hide());
+            this._refreshDetailFindButton();
+        }
 
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
@@ -6916,16 +6924,23 @@ export class LobbyScene extends Component {
     }
 
     /** 彈窗右下角的找人鈕（共用 LifeFindButton）：點了先關自己的彈窗，再走大街找人 */
-    private _mountFindPersonButton(host: Node, closeSelf: () => void): void {
-        if (host.getChildByName('LifeFindButton')) return;
+    private _mountFindPersonButton(host: Node, closeSelf: () => void): LifeFindButtonHandle | null {
+        if (host.getChildByName('LifeFindButton')) return null;
         const size = host.getComponent(UITransform);
-        LifeFindButton.mount(host, size?.width || 1920, size?.height || 1080, {
+        return LifeFindButton.mount(host, size?.width || 1920, size?.height || 1080, {
             t: (key) => services().i18n.t(key),
             onTap: () => {
                 closeSelf();
                 void openStreetFindPerson(this.node);
             },
         });
+    }
+
+    /** Detail panel find button: visible only on the Bloodline main tab while the dojo page is shown */
+    private _refreshDetailFindButton(dojoPageShown?: boolean): void {
+        if (dojoPageShown !== undefined) this._detailDojoPageShown = dojoPageShown;
+        const mainTab = this._detailPanel?.activeTab ?? null;
+        this._detailFindButton?.setVisible(isDetailFindButtonVisible(mainTab, this._detailDojoPageShown));
     }
 
     private _closeBondingSetup(): void {
@@ -9010,7 +9025,7 @@ export class LobbyScene extends Component {
         const stage = services().session.displayStage;
         const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage);
         // 命分頁預設改畫傳承 7 格（取代舊 14 人樹；PROG-2-10688）
-        showDs3LineageTreePage(panel, lineageTreeViewModelFor(general), key => services().i18n.t(key));
+        showDs3LineageTreePage(panel, lineageTreeViewModelFor(general), key => services().i18n.t(key), shown => this._refreshDetailFindButton(shown));
         panel.onCardPeek = (view) => this._showToast(`${view.title}：${view.tendency}`);
         panel.node.active = true;
         // 本代武將的大頭像＋一句台詞（PROG-2-10129）
@@ -10134,6 +10149,7 @@ export class LobbyScene extends Component {
                 this._bindCharacterDs3OverviewButtons();
             }
             if (tab === 'Bloodline') this._bindCharacterDs3BloodlineVignette();
+            this._refreshDetailFindButton();
         };
         await this._showCharacterFormalGeneral(config);
     }
