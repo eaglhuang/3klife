@@ -9,9 +9,11 @@
  * 配色集中在下方常數（取自生活打工面板的紙色與墨色）；不用橘色做進度或跳字。
  * 面板節點名稱固定，重複 show 會先拆掉舊的。
  */
-import { Button, Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
+import { Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
 import { applyAvatarKeepRatio } from '../components/AvatarContain';
+import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from '../mission/MissionIconModel';
+import { services } from '../../core/managers/ServiceLoader';
 
 export const OUTING_PANEL_NAME = 'outingPanel';
 
@@ -28,6 +30,7 @@ const ROW_GAP = 10;
 const ROW_PAD = 12;
 const THUMB = 52;
 const ICON = 30;
+const REWARD_SIZE = 26;
 const TEAM_SIZE = 72;
 const TEAM_HEIGHT = 112;
 
@@ -86,6 +89,8 @@ export interface OutingPanelButton {
     thumb?: string;
     /** 右側屬性圖示（resources 路徑，不含 /spriteFrame）；沒給就不畫 */
     icon?: string;
+    /** 獎勵圖示（統一領獎畫面同款圖集格）；沒給就不畫 */
+    rewards?: readonly MissionIcon[];
     onClick: () => void;
 }
 
@@ -101,6 +106,23 @@ export function estimateBodyHeight(body: string, panelWidth: number): number {
     const perLine = Math.max(8, Math.floor((panelWidth - BODY_PAD * 2) / BODY_SIZE));
     const lines = body.split('\n').reduce((n, seg) => n + Math.max(1, Math.ceil(seg.length / perLine)), 0);
     return lines * BODY_LINE + BODY_PAD;
+}
+
+
+/** 統一領獎同款圖集：一次載入整張，每種圖示切一格（快取） */
+const rewardFrames = new Map<MissionIcon, SpriteFrame>();
+function rewardFrame(icon: MissionIcon): Promise<SpriteFrame | null> {
+    const hit = rewardFrames.get(icon);
+    if (hit) return Promise.resolve(hit);
+    return services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH).then((source) => {
+        const r = missionIconRect(icon);
+        const frame = new SpriteFrame();
+        frame.texture = source.texture as Texture2D;
+        frame.rect = new Rect(r.x, r.y, r.width, r.height);
+        frame.originalSize = new Size(r.width, r.height);
+        rewardFrames.set(icon, frame);
+        return frame;
+    }).catch(() => null);
 }
 
 export class OutingPanel {
@@ -187,7 +209,12 @@ export class OutingPanel {
             }
             left = cx + THUMB / 2 + 10;
         }
-        const right = b.icon ? w / 2 - ROW_PAD - ICON - 8 : w / 2 - ROW_PAD;
+        const rewardW = (b.rewards?.length ?? 0) * (REWARD_SIZE + 4);
+        const right = (b.icon ? w / 2 - ROW_PAD - ICON - 8 : w / 2 - ROW_PAD) - rewardW;
+        b.rewards?.forEach((ic, i) => {
+            const rx = right + 4 + REWARD_SIZE / 2 + i * (REWARD_SIZE + 4);
+            this._reward(node, ic, rx, 0, REWARD_SIZE);
+        });
         const textW = Math.max(60, right - left);
         const cx = (left + right) / 2;
         if (b.sub) {
@@ -210,6 +237,15 @@ export class OutingPanel {
             frame.node.setPosition(x, y + 20, 0);
             frame.render({ generalId: m.id, rarityTier: null, level: null, name: null, nameOverlay: false });
             this._text(parent, 'teamName', m.name, x, y - 40, slot, 24, SUB_SIZE, Label.HorizontalAlign.CENTER, this.C.inkMuted);
+        });
+    }
+
+    private _reward(parent: Node, icon: MissionIcon, x: number, y: number, size: number): void {
+        const node = this._box('rewardIcon', x, y, size, size, this.C.inkOnPrimary, null, parent, 0);
+        const sprite = node.addComponent(Sprite);
+        void rewardFrame(icon).then((frame) => {
+            if (!frame || !node.isValid) return;
+            applyAvatarKeepRatio(sprite, frame, { w: size, h: size });
         });
     }
 

@@ -17,6 +17,7 @@ import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, rou
 import { services } from '../../core/managers/ServiceLoader';
 import { OutingPanel, outingColorsOf, type OutingPanelButton } from './OutingPanel';
 import { parsePaletteFile } from '../core/UIPalette';
+import type { MissionIcon } from '../mission/MissionIconModel';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
@@ -32,6 +33,9 @@ export interface OutingRosterEntry {
     /** 政治（百分制，經 StatLayers.percentStatOf 取得）；缺值顯示 0 */
     pol?: number;
 }
+
+/** 出巡可得獎勵的圖示（統一領獎同款圖集）：民心、糧草、滿分盲盒；對應 RewardScreen 的 morale→fame、blindbox→chestMedium */
+const OUTING_REWARD_ICONS: readonly MissionIcon[] = ['fame', 'grain', 'chestMedium'];
 
 const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
 
@@ -151,6 +155,7 @@ export class OutingFlow {
             sub: t('ui.outing.board.route', '路程 {0} 點', routePoints(task.distance))
                 + (task.volunteers.length ? '　' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
             thumb: OUTING_FAMILY_ART[task.family],
+            rewards: OUTING_REWARD_ICONS,
             onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
         })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
     }
