@@ -1815,6 +1815,13 @@ export class LifeProtoScene extends Component {
         const realId = this.realIdOfActor(lifeId);
         // 行程與行蹤只在開頁時算一次
         const entry = this.findRoster(true).find((e) => e.generalId === lifeId);
+        // 本頁的作息連今天走過的一起列
+        if (entry && this.actors.some((a) => a.id === lifeId)) {
+            entry.itinerary = this.scheduleProvider.itinerary({
+                data: this.lifeData, quarter: this.quarter, states: this.states, personId: lifeId,
+                currentSlotSeq: this.slotSeq, currentSceneId: entry.sceneId || null, includePast: true,
+            });
+        }
         const close = (): void => { delete this.pageClosers[LIFE_PROFILE_PAGE]; page.close(); };
         const page: LifeProfilePage = LifeProfilePage.open(this.node, this.w, this.h, {
             t: this.t,
@@ -1866,7 +1873,7 @@ export class LifeProtoScene extends Component {
             place,
             awayText,
             figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
-            timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current })),
+            timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
             events: profileSectionOpen('events', summary)
                 ? profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '' }))
                 : 'locked',

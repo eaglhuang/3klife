@@ -122,6 +122,15 @@ export function createLifeWhereaboutsSuite(): TestSuite {
         assert.isTrue(it[0].current, '第一段含目前時段');
     });
 
+    suite.test('本日行程 includePast：走過的時段另外標 past，不和目前併段', () => {
+        const cur = 7 * 2 + 3;
+        const it = dayItinerary({ data, quarter: 1, states, personId: who, currentSlotSeq: cur, includePast: true });
+        assert.equals(1, it[0].slot, '從第 1 時段開始');
+        assert.isTrue(!!it[0].past);
+        assert.isTrue(it.every((e) => (e.past ? e.endSlot < 4 : e.slot >= 4)));
+        assert.equals(1, it.filter((e) => e.current && !e.past).length);
+    });
+
     suite.test('本日行程：目前時段用畫面正在用的地點（currentSceneId 覆蓋）', () => {
         const cur = 7 * 2 + 3;
         const it = dayItinerary({ data, quarter: 1, states, personId: who, currentSlotSeq: cur, currentSceneId: 'zz_override' });
