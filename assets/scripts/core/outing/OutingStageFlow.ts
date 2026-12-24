@@ -11,6 +11,7 @@
 import {
     LANE_POOL_ROLE, OutingCard, OutingCardPool, OutingFamily, OutingOption, OutingRole, addTags, hashSeed, optionState, pickCard, seededRandom,
 } from './OutingCardPool';
+import { UnitType, counterModifier, enemyUnitFor } from './OutingReveal';
 
 export type OutingDistance = 'near' | 'mid' | 'far';
 export type OutingPersonality = 'bold' | 'cautious' | 'crafty' | 'merchant';
@@ -29,6 +30,8 @@ export interface OutingActor {
     personality: OutingPersonality;
     /** 豪勇局看 str/lea，商路局看 cha/int */
     stats: { str: number; lea: number; int: number; cha: number };
+    /** 領隊武將的兵種（主兵種）；揭曉卡的剋制修正以此為我方兵種 */
+    troop?: UnitType | null;
 }
 
 export interface OutingRun {
@@ -89,13 +92,20 @@ const PERSONALITY_BONUS: Record<OutingPersonality, Record<OutingFamily, number>>
 
 function clamp(v: number, lo: number, hi: number): number { return v < lo ? lo : v > hi ? hi : v; }
 
-/** 該選項的成功率：能力、個性、伏筆強化、段數風險 */
-export function successRate(actor: OutingActor, run: OutingRun, option: OutingOption): number {
+/** 揭曉卡的剋制修正（+0.25／-0.25／0）：我方兵種對上種子決定的敵方兵種；非揭曉卡恆為 0 */
+export function revealShift(actor: OutingActor, run: OutingRun, card: OutingCard): number {
+    if (card.role !== 'reveal') return 0;
+    return counterModifier(actor.troop ?? null, enemyUnitFor(run.seed, card.id));
+}
+
+/** 該選項的成功率：能力、個性、伏筆強化、段數風險、揭曉剋制 */
+export function successRate(actor: OutingActor, run: OutingRun, option: OutingOption, card: OutingCard): number {
     const power = run.family === 'H' ? Math.max(actor.stats.str, actor.stats.lea) : Math.max(actor.stats.cha, actor.stats.int);
     let rate = 0.6 + (power - 70) * 0.004;
     rate += PERSONALITY_BONUS[actor.personality][run.family];
     if (optionState(option, run.tags) === 'boost') rate += BOOST_BONUS;
     rate -= (stageCount(run.distance) - 2) * EXTRA_STAGE_RISK;
+    rate += revealShift(actor, run, card);
     return clamp(rate, 0.05, 0.95);
 }
 
@@ -105,7 +115,7 @@ const MAP_EFFECT = /民心|治安|糧產/;
 export function isKeyCard(card: OutingCard, actor: OutingActor, run: OutingRun): boolean {
     if (card.generalName && card.generalName !== '通用') return true;
     if (card.options.some(o => MAP_EFFECT.test(o.effectsText))) return true;
-    const best = Math.max(...card.options.map(o => successRate(actor, run, o)));
+    const best = Math.max(...card.options.map(o => successRate(actor, run, o, card)));
     return best < KEY_CARD_RATE;
 }
 
@@ -114,7 +124,7 @@ export function autoPickOption(card: OutingCard, actor: OutingActor, run: Outing
     const boosted = card.options.filter(o => optionState(o, run.tags) === 'boost');
     if (boosted.length > 0) return boosted[0];
     if (actor.personality === 'cautious' || actor.personality === 'crafty') {
-        return card.options.reduce((a, b) => (successRate(actor, run, b) > successRate(actor, run, a) ? b : a));
+        return card.options.reduce((a, b) => (successRate(actor, run, b, card) > successRate(actor, run, a, card) ? b : a));
     }
     return card.options[0];
 }
@@ -123,7 +133,7 @@ export function autoPickOption(card: OutingCard, actor: OutingActor, run: Outing
 export function chooseOption(card: OutingCard, optionKey: string, actor: OutingActor, run: OutingRun): OutingRun {
     const option = card.options.find(o => o.key === optionKey);
     if (!option) throw new Error(`OutingStageFlow: ${card.id} 沒有選項 ${optionKey}`);
-    const rate = successRate(actor, run, option);
+    const rate = successRate(actor, run, option, card);
     const roll = seededRandom(hashSeed(`${run.seed}#roll#${run.stageIndex}#${card.id}#${optionKey}`))();
     const success = roll < rate;
     const entry: OutingStageLog = {

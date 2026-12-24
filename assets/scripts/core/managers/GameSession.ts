@@ -4484,7 +4484,7 @@ export class GameSession implements AcademyRecordPort {
      * 每日靈玉入帳：逐份經 reward.claim（金額在 reward-config.json 的 BUNDLE_DAILY_JADE_*），重送回「已領過」不重複入帳；
      * 連線模式（伺服器會覆蓋本機 gems）不發；有新入帳才發 DailyJadeGranted 讓畫面出提示。失敗只記警告、不擋登入。
      */
-    private async _claimDailyJade(claims: readonly SupportTicketClaim[]): Promise<{ ok: boolean; amount: number }> {
+    private async _claimDailyJade(claims: readonly SupportTicketClaim[], origin: 'login' | 'outing' = 'login'): Promise<{ ok: boolean; amount: number }> {
         // 沒有可領的（沒綁 API／無套件／連線模式）視為成功：沒有待發放的東西
         if (!this._rewardApi || claims.length === 0) return { ok: true, amount: 0 };
         if (DAILY_JADE_CONFIG.skipWhenServerLinked && this._dailyJadeServerProbe()) return { ok: true, amount: 0 };
@@ -4504,7 +4504,8 @@ export class GameSession implements AcademyRecordPort {
                 console.warn('[GameSession] 每日靈玉領取例外', error);
             }
         }
-        if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak });
+        // origin 讓畫面分辨來源：出巡來源的小提示由 ServiceLoader 略過（統一領獎畫面只顯示一次）
+        if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak, origin });
         return { ok, amount };
     }
 
@@ -4516,7 +4517,7 @@ export class GameSession implements AcademyRecordPort {
     public async claimOutingDailyJade(epochMs: number, retreated = false): Promise<number | null> {
         const claim = dailyOutingJadeClaim(loginDayOf(epochMs), DAILY_JADE_CONFIG, retreated);
         if (!claim) return 0;
-        const res = await this._claimDailyJade([claim]);
+        const res = await this._claimDailyJade([claim], 'outing');
         // 失敗回 null；成功回本次實際入帳的靈玉（同日重送為 0）
         return res.ok ? res.amount : null;
     }

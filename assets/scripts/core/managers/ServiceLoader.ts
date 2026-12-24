@@ -274,7 +274,9 @@ export class ServiceLoader {
         this.battle.setEventSystem(this.event);
         this.game.setEventSystem(this.event);
         // 每日靈玉入帳提示：圖示＋數字為主（靈玉 +50；連登滿週另標連登加贈）
-        this.event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean }) => {
+        this.event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean; origin?: 'login' | 'outing' }) => {
+            // 出巡來源不跳小提示：出巡結束的統一領獎畫面會顯示靈玉，數字只出現一次
+            if (payload.origin === 'outing') return;
             const key = payload.streak ? 'toast.daily_jade_streak' : 'toast.daily_jade';
             this.event.emit('SHOW_TOAST', { message: this.i18n.t(key, String(payload.amount)), duration: 2.5 });
         });

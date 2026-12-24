@@ -172,22 +172,22 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         assert.equals(Math.round(DAILY_JADE_CONFIG.outingFirst.amount * 0.7), DAILY_JADE_CONFIG.outingFirst.retreatAmount);
     });
 
-    suite.test('出巡靈玉發放回報成敗：成功／同日重送 true；API 回失敗或拋錯 false（呼叫端保留快照）；沒綁 API true', async () => {
+    suite.test('出巡靈玉發放回報成敗：成功回實得靈玉（100）；同日重送回 0（仍是成功）；API 回失敗或拋錯回 null（呼叫端保留快照）；沒綁 API 回 0（沒有可發放的）', async () => {
         const { session, wallet } = await rig();
-        assert.equals(true, (await session.claimOutingDailyJade(DAY_ONE)) !== null);
-        assert.equals(true, (await session.claimOutingDailyJade(DAY_ONE + 3_600_000)) !== null, '同日重送視為成功');
+        assert.equals(100, await session.claimOutingDailyJade(DAY_ONE), '首次成功回實得 100');
+        assert.equals(0, await session.claimOutingDailyJade(DAY_ONE + 3_600_000), '同日重送實得 0（不是失敗）');
         assert.equals(100, wallet.balance('gems'));
 
         const failing = await rig({ bindApi: false });
         failing.session.setRewardApi({ cmd: async () => ({ v: 1, reqId: 'r', ok: false, errorCode: 'E', reason: 'E', message: 'm', retryable: true, serverTime: 0 }) } as never);
-        assert.equals(null, await failing.session.claimOutingDailyJade(DAY_ONE), 'API 失敗要回 false');
+        assert.equals(null, await failing.session.claimOutingDailyJade(DAY_ONE), 'API 失敗要回 null');
 
         const throwing = await rig({ bindApi: false });
         throwing.session.setRewardApi({ cmd: async () => { throw new Error('boom'); } } as never);
-        assert.equals(null, await throwing.session.claimOutingDailyJade(DAY_ONE), '例外要回 false');
+        assert.equals(null, await throwing.session.claimOutingDailyJade(DAY_ONE), '例外要回 null');
 
         const unbound = await rig({ bindApi: false });
-        assert.equals(true, (await unbound.session.claimOutingDailyJade(DAY_ONE)) !== null, '沒綁 API 沒有可發放的，視為成功');
+        assert.equals(0, await unbound.session.claimOutingDailyJade(DAY_ONE), '沒綁 API 沒有可發放的，回 0（不是失敗）');
     });
 
     suite.test('出巡：連線模式不發', async () => {
