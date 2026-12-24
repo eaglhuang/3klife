@@ -308,6 +308,48 @@
       "screen": "outing",
       "maxWidth": 6,
       "note": "盒子獎項：血統資源。"
+    },
+    {
+      "key": "ui.outing.retreat.btn",
+      "zhTW": "撤退（保留七成獎勵）",
+      "screen": "outing",
+      "maxWidth": 10,
+      "note": "出巡每段結束可按的撤退鈕。"
+    },
+    {
+      "key": "ui.outing.retreat.confirm_title",
+      "zhTW": "確定撤退？",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "撤退確認面板標題。"
+    },
+    {
+      "key": "ui.outing.retreat.confirm_body",
+      "zhTW": "撤退會保留目前已得獎勵的七成，不給盲盒，這趟到此結束。",
+      "screen": "outing",
+      "maxWidth": 30,
+      "note": "撤退確認說明。"
+    },
+    {
+      "key": "ui.outing.retreat.confirm",
+      "zhTW": "確定撤退",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "撤退確認鈕。"
+    },
+    {
+      "key": "ui.outing.retreat.cancel",
+      "zhTW": "繼續出巡",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "撤退確認的取消鈕。"
+    },
+    {
+      "key": "ui.outing.result.retreat",
+      "zhTW": "出巡撤退",
+      "screen": "outing",
+      "maxWidth": 5,
+      "note": "撤退後結果面板標題。"
     }
   ]
 }

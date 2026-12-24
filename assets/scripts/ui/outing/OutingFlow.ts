@@ -143,14 +143,28 @@ export class OutingFlow {
         if (!session.isKey()) {
             buttons.push({ label: t('ui.outing.card.auto', '交給武將自己決定'), highlight: false, onClick: () => { session.autoStep(); this._showCard(session, place); } });
         }
+        // 段末撤退：走過至少一段才有（session.retreat 會回 null 擋住第一段）；按了要確認
+        if (session.stageIndex > 0) {
+            buttons.push({ label: t('ui.outing.retreat.btn', '撤退（保留七成獎勵）'), highlight: false, onClick: () => this._confirmRetreat(session, place) });
+        }
         this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${c.title}`), body, buttons);
+    }
+
+    private _confirmRetreat(session: OutingSession, place: string): void {
+        this._panel.show(t('ui.outing.retreat.confirm_title', '確定撤退？'),
+            t('ui.outing.retreat.confirm_body', '撤退會保留目前已得獎勵的七成，不給盲盒，這趟到此結束。'),
+            [
+                { label: t('ui.outing.retreat.confirm', '確定撤退'), highlight: true, onClick: () => this._showResult(session.retreat()) },
+                { label: t('ui.outing.retreat.cancel', '繼續出巡'), highlight: false, onClick: () => this._showCard(session, place) },
+            ]);
     }
 
     private _showResult(r: OutingResult | null): void {
         if (!r) { this._showBoard(); return; }
         if (!this._finishedReported) { this._finishedReported = true; this._onFinished?.(r); }
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
-        const title = r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
+        const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
+            : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
         const tail = [
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
             { label: t('ui.outing.close', '關閉'), onClick: () => this.close() },
