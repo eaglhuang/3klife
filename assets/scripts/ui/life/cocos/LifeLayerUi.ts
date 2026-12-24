@@ -15,6 +15,8 @@ import { cropFace, holdTexture, dropUnusedTexture, hexToColor, makeLabel, newUiN
 export type LifeColorName = 'lifeWhite' | 'lifeMist' | 'lifeTeal' | 'lifeTealDeep' | 'lifeInk' | 'lifeCoral' | 'lifeBlue' | 'lifeGray' | 'lifeGrayDeep';
 
 const STYLE_D = parsePaletteFile(paletteJson)?.styles.D;
+/** 五維英文欄位名 → 色票五維鍵（資料在 ui-palette.json 的 D.toneKeys） */
+const TONE_KEYS: Readonly<Record<string, string>> = (paletteJson as unknown as { styles: { D: { toneKeys: Record<string, string> } } }).styles.D.toneKeys;
 
 /** 色票值帶中文說明（如「#3fb6e6 天藍」），只取色碼 */
 const hexOf = (v: string | undefined): string | undefined => v?.match(/#[0-9a-fA-F]{6}/)?.[0];
@@ -123,7 +125,7 @@ export interface PersonCardData {
 /** 活動色標的主色：色票 D 套五維 */
 export function activityColor(activity: string, alpha = 255): Color {
     const five = STYLE_D?.五維 as Readonly<Record<string, string>> | undefined;
-    return hexToColor(hexOf(five?.[paletteToneKey(activityTone(activity))]) ?? String(tokens.colors.lifeTeal), alpha);
+    return hexToColor(hexOf(five?.[paletteToneKey(activityTone(activity), TONE_KEYS)]) ?? String(tokens.colors.lifeTeal), alpha);
 }
 
 /** 頭像＋名字＋正在做什麼的卡片（中心原點）；點卡片不穿透 */

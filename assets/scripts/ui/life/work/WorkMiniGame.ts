@@ -31,9 +31,15 @@ import {
 } from '../../../core/life/work/FishingMiniGameRules';
 import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
 import { HerbMiniGameView } from './HerbMiniGameView';
+import { openTeaMiniGame } from './TeaMiniGameView';
 import {
     createWorkFeelState, judgeFromPoints, stepWorkFeel, WORK_FEEL_COMBO_KEY, type WorkFeelCue, type WorkFeelState,
 } from '../../../core/life/work/WorkMiniGameFeel';
+
+import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+import { playWorkFxForCue } from './WorkMiniGameFx';
+import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
 
 const { ccclass } = _decorator;
 
@@ -45,6 +51,8 @@ type Kind = 'smithy' | 'fishing';
 const SMITHY_SHOP = 'mkt_smithy';
 /** 採藥打工（4×3 格）：畫面在 HerbMiniGameView.ts */
 const PHARMACY_SHOP = 'mkt_pharmacy';
+/** 茶藝打工（點茶擊拂，拖曳畫圈）：畫面在 TeaMiniGameView.ts */
+const TEAHOUSE_SHOP = 'mkt_teahouse';
 /** 釣魚打工掛的地點 id：沿用 v13 既有的渡口碼頭 out_ferry（life.scene.out_ferry 四語已有）。 */
 const FISHING_SHOP: string | null = 'out_ferry';
 const FALLBACK_W = 720;
@@ -131,6 +139,9 @@ class WorkMiniGameView extends Component {
     private shakeTotalMs = 1;
     private flashMs = 0;
     private particles: Array<{ x: number; y: number; vx: number; vy: number; age: number; life: number; color: Color }> = [];
+    /** 第一次玩示範（有才非 null）；示範期間不計時、不計分 */
+    private demo: WorkMiniDemoHandle | null = null;
+    private langOff: (() => void) | null = null;
 
     setup(root: Node, opts: WorkMiniGameOpts, onDone: WorkMiniGameDone, kind: Kind): void {
         this.root = root;
@@ -143,6 +154,27 @@ class WorkMiniGameView extends Component {
         this.fitRoot();
         this.buildLayout();
         view.on('canvas-resize', this.onCanvasResize, this);
+        this.listenLocale();
+        if (!isWorkTutorialSeen(workTutorialRead, kind)) this.showDemo(0);
+    }
+
+    /** 切語言當場重畫（relayout 會沿用示範進度）；關閉時 detach 移除 */
+    private listenLocale(): void {
+        try {
+            this.langOff = services().i18n.onLocaleChanged(() => this.relayout());
+        } catch {
+            this.langOff = null;
+        }
+    }
+
+    /** 開示範（第一次玩自動開，或按「?」重看）；示範期間遊戲時間不前進 */
+    private showDemo(startMs: number): void {
+        if (this.phase !== 'play') return;
+        this.demo?.destroy();
+        this.demo = startWorkMiniDemo(this.root, this.kind, this.vw, this.vh, () => {
+            this.demo = null;
+            markWorkTutorialSeen(workTutorialWrite, this.kind);
+        }, startMs);
     }
 
     /** 本小遊戲的 i18n 鍵：work.mini.<kind>.<name> */
@@ -159,6 +191,8 @@ class WorkMiniGameView extends Component {
     /** 移除 canvas-resize 監聽（關閉或銷毀都會呼叫，可重複呼叫） */
     private detach(): void {
         view.off('canvas-resize', this.onCanvasResize, this);
+        this.langOff?.();
+        this.langOff = null;
     }
 
     override onDestroy(): void {
@@ -207,9 +241,13 @@ class WorkMiniGameView extends Component {
 
     /** 清掉舊的子節點後依目前尺寸重排（canvas-resize 時用） */
     private relayout(): void {
+        const at = this.demo ? this.demo.elapsedMs() : null;
+        this.demo?.destroy();
+        this.demo = null;
         this.root.removeAllChildren();
         this.buildLayout();
         this.draw();
+        if (at !== null) this.showDemo(at);
     }
 
     private buildLayout(): void {
@@ -246,6 +284,8 @@ class WorkMiniGameView extends Component {
         this.hitBtn = this.makeButton(root, txt(hitKey), this.lay.hit, 40, () => this.onHit());
         // 返回鍵在右上
         this.makeButton(root, txt('life.shop_game.leave'), this.lay.leave, 30, () => this.onLeave());
+        // 「?」重看示範（返回鍵左邊）
+        this.makeButton(root, '?', { x: this.lay.leave.x - 118, y: this.lay.leave.y, w: 56, h: 56 }, 36, () => this.showDemo(0));
         this.draw();
     }
 
@@ -302,6 +342,11 @@ class WorkMiniGameView extends Component {
         if (this.phase !== 'play') return;
         this.wallMs += dt * 1000;
         this.stepFx(dt);
+        if (this.demo) {
+            this.demo.update(dt);
+            this.draw();
+            return;
+        }
         if (this.stopMs > 0) {
             this.stopMs -= dt * 1000; // 停格：遊戲時間不前進
         } else {
@@ -322,7 +367,7 @@ class WorkMiniGameView extends Component {
     }
 
     private onHit(): void {
-        if (this.phase !== 'play') return;
+        if (this.phase !== 'play' || this.demo) return;
         const before = this.scoreNow();
         if (this.smithy) swingSmithy(this.smithy, this.elapsedMs);
         else if (this.fishing) swingFishing(this.fishing, this.elapsedMs);
@@ -336,6 +381,7 @@ class WorkMiniGameView extends Component {
 
     /** 把手感 cue 變成演出：震動、停格、縮放彈跳、粒子、浮字、連擊、大成功閃光 */
     private applyCue(cue: WorkFeelCue): void {
+        playWorkFxForCue(cue);
         this.shakeAmp = cue.shakePx;
         this.shakeTotalMs = Math.max(1, cue.shakeMs);
         this.shakeLeftMs = cue.shakeMs;
@@ -564,7 +610,7 @@ class WorkMiniGameView extends Component {
 }
 
 /**
- * 打開打工小遊戲。鐵匠（mkt_smithy）與釣魚（FISHING_SHOP）有畫面；其他店直接 onDone(null)。
+ * 打開打工小遊戲。鐵匠（mkt_smithy）、釣魚（FISHING_SHOP）、採藥（mkt_pharmacy）、茶藝（mkt_teahouse）有畫面；其他店直接 onDone(null)。
  * host 是要掛畫面的節點；畫面會加在 host 底下，結束或離開後自行銷毀。
  */
 export function openWorkMiniGame(host: Node, opts: WorkMiniGameOpts, onDone: WorkMiniGameDone): void {
@@ -573,6 +619,10 @@ export function openWorkMiniGame(host: Node, opts: WorkMiniGameOpts, onDone: Wor
         herbRoot.layer = host.layer;
         host.addChild(herbRoot);
         herbRoot.addComponent(HerbMiniGameView).setup(herbRoot, opts, onDone);
+        return;
+    }
+    if (opts.shopId === TEAHOUSE_SHOP) {
+        openTeaMiniGame(host, opts, onDone);
         return;
     }
     const kind = kindOf(opts.shopId);

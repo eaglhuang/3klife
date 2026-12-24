@@ -28,6 +28,7 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
+import { peekOrientation } from './OrientationManager';
 import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
@@ -52,6 +53,7 @@ import {
     type SortieRosterRecord,
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
+import { battlePowerText, powerStatText } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -280,6 +282,7 @@ export class SortieSetupController {
             pickLeadLabel: t('sortie.commander.pick'),
             deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
             pickDeckLabel: t('sortie.deck.pick'),
+            tallyOverviewLabel: t('ui.tally.overview.open'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: t('sortie.none'),
             strategistInfo: t('sortie.strategist.info'),
@@ -320,6 +323,8 @@ export class SortieSetupController {
             btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
+            // 虎符總覽入口只在直版顯示（總覽為直版頁）
+            btnTallyOverview: peekOrientation() === 'portrait' && commander !== null,
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
@@ -337,16 +342,16 @@ export class SortieSetupController {
         }
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
-        texts.sortieCommander = t('sortie.commander', commander.name, String(statOf(commander, 'lea')));
-        texts.sortieCommander += '\n' + t('sortie.commander.stats', String(statOf(commander, 'str')), String(statOf(commander, 'int')), String(statOf(commander, 'lea')), String(statOf(commander, 'pol')));
+        texts.sortieCommander = t('sortie.commander', commander.name, powerStatText(commander, 'lea', t) ?? '0');
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatText(commander, 'str', t) ?? '0', powerStatText(commander, 'int', t) ?? '0', powerStatText(commander, 'lea', t) ?? '0', powerStatText(commander, 'pol', t) ?? '0');
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;
             texts.strategistName = s.name;
             texts.strategistInfo = t(
                 'sortie.strategist.detail',
-                String(statOf(s, 'int')),
-                String(statOf(s, 'pol')),
+                battlePowerText(statOf(s, 'int'), t),
+                battlePowerText(statOf(s, 'pol'), t),
                 String(b.maxTacticBonus),
                 String(b.startTacticBonus),
                 t(TACTIC_POINTS_NOTE_KEY),
@@ -357,8 +362,8 @@ export class SortieSetupController {
             texts.deputyName = d.name;
             texts.deputyInfo = t(
                 'sortie.deputy.detail',
-                String(statOf(d, 'lea')),
-                String(statOf(d, 'pol')),
+                battlePowerText(statOf(d, 'lea'), t),
+                battlePowerText(statOf(d, 'pol'), t),
                 String(summary.deputyBonus.startingFoodBonus),
             );
         }
@@ -419,15 +424,18 @@ export class SortieSetupController {
         return sortieBondHintOf(dep.enabled ?? BOND_MORALE_HINT_ENABLED, dep.battleKind(), commander.id, summary.deputy?.id, summary.strategist?.id, dep.pairAffinity);
     }
 
-    /** 出戰卡組 4 槽的文字：有手動卡組就依序顯示；沒有時顯示預設（目錄前幾張）並標註「預設」 */
-    private _deckSlotTexts(texts: Record<string, string>): void {
+    /** 出戰卡組 4 槽目前放的卡（空槽為 null）：有手動卡組就依序，沒有時用目錄前幾張 */
+    deckSlotCards(): Array<SortieDeckCardInfo | null> {
         const cards = this._deps.prebattle?.cards() ?? [];
         const manual = this._deps.session.deck;
-        const useDefault = manual.length === 0;
-        const ids = useDefault ? cards.slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId) : manual;
-        for (let slot = 0; slot < PLAYER_DECK_MAX_SIZE; slot += 1) {
-            const id = ids[slot];
-            const card = id === undefined ? undefined : cards.find((c) => c.cardId === id);
+        const ids = manual.length === 0 ? cards.slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId) : manual;
+        return Array.from({ length: PLAYER_DECK_MAX_SIZE }, (_, slot) => cards.find((c) => c.cardId === ids[slot]) ?? null);
+    }
+
+    /** 出戰卡組 4 槽的文字：預設卡組標註「預設」 */
+    private _deckSlotTexts(texts: Record<string, string>): void {
+        const useDefault = this._deps.session.deck.length === 0;
+        for (const [slot, card] of this.deckSlotCards().entries()) {
             if (!card) {
                 texts[`deckSlotLabel${slot}`] = this._t('sortie.deck.empty');
                 continue;

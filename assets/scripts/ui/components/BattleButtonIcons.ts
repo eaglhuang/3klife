@@ -15,9 +15,9 @@ export interface IconPen {
     close(): void;
 }
 
-export type BattleIconId = 'auto' | 'delegate' | 'speed' | 'log' | 'settings' | 'exit' | 'endturn' | 'sortie' | 'tactics';
+export type BattleIconId = 'auto' | 'delegate' | 'speed' | 'log' | 'settings' | 'exit' | 'endturn' | 'sortie' | 'tactics' | 'menu' | 'help';
 
-export const BATTLE_ICON_IDS: readonly BattleIconId[] = ['auto', 'delegate', 'speed', 'log', 'settings', 'exit', 'endturn', 'sortie', 'tactics'];
+export const BATTLE_ICON_IDS: readonly BattleIconId[] = ['auto', 'delegate', 'speed', 'log', 'settings', 'exit', 'endturn', 'sortie', 'tactics', 'menu', 'help'];
 
 const PI = Math.PI;
 
@@ -83,6 +83,16 @@ export function drawBattleIcon(pen: IconPen, id: BattleIconId, size: number): vo
         case 'sortie':
             poly([[-0.4, -0.4], [0.4, 0.4]]);
             poly([[0.06, 0.4], [0.4, 0.4], [0.4, 0.06]]);
+            break;
+        case 'menu':
+            poly([[-0.36, 0.26], [0.36, 0.26]]);
+            poly([[-0.36, 0], [0.36, 0]]);
+            poly([[-0.36, -0.26], [0.36, -0.26]]);
+            break;
+        case 'help':
+            // 問號：上弧、下勾、底點
+            poly([[-0.2, 0.2], [-0.12, 0.38], [0.1, 0.4], [0.22, 0.24], [0.14, 0.06], [0, -0.04], [0, -0.16]]);
+            pen.circle(0, -0.34 * s, 0.04 * s);
             break;
         case 'tactics': {
             const pts: Array<[number, number]> = [];

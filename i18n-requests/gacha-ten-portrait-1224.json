@@ -1,0 +1,131 @@
+{
+  "task": "gacha-ten-portrait-1224",
+  "requests": [
+    {
+      "key": "ui.gacha.ten.subtitle",
+      "zhTW": "十連全收結果",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Subtitle under the pool name on the portrait ten-pull result; every general is kept."
+    },
+    {
+      "key": "ui.gacha.ten.subtitle_single",
+      "zhTW": "召喚結果",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Subtitle on the portrait result of a single pull."
+    },
+    {
+      "key": "ui.gacha.ten.top",
+      "zhTW": "{0}・最高 {1}",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "{0} is the subtitle, {1} the best rarity label (SR/SSR/UR). Keep the separator short."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_title",
+      "zhTW": "要重轉嗎？",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Title of the confirm dialog before rerolling the free opening ten-pull."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_message",
+      "zhTW": "這批 {0} 位會全部換掉",
+      "screen": "gacha-pull-result",
+      "maxWidth": 14,
+      "note": "{0} is the number of generals that will be replaced."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_warning",
+      "zhTW": "包含 {0} {1}，換掉後無法找回",
+      "screen": "gacha-pull-result",
+      "maxWidth": 18,
+      "note": "{0} rarity label, {1} general name. Warns that the best general is lost."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_keep",
+      "zhTW": "保留 {0} {1}",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Caption above the left button. {0} rarity label, {1} general name."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_no",
+      "zhTW": "不重轉",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "Big left button: do not reroll. Very short."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_new",
+      "zhTW": "換一批新的 {0} 位",
+      "screen": "gacha-pull-result",
+      "maxWidth": 11,
+      "note": "Caption above the right button. {0} number of generals."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_yes",
+      "zhTW": "重轉",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "Big right button: reroll. Very short."
+    },
+    {
+      "key": "ui.gacha.ten.reroll_foot",
+      "zhTW": "重轉免費，不限次數",
+      "screen": "gacha-pull-result",
+      "maxWidth": 12,
+      "note": "Small footnote: rerolling is free and unlimited."
+    },
+    {
+      "key": "ui.gacha.ten.leave_title",
+      "zhTW": "收下並離開？",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Title of the confirm dialog shown by the close (X) button."
+    },
+    {
+      "key": "ui.gacha.ten.leave_message",
+      "zhTW": "這批 {0} 位會全部收下",
+      "screen": "gacha-pull-result",
+      "maxWidth": 14,
+      "note": "{0} is the number of generals that will be kept."
+    },
+    {
+      "key": "ui.gacha.ten.leave_warning",
+      "zhTW": "離開後就不能再重轉",
+      "screen": "gacha-pull-result",
+      "maxWidth": 12,
+      "note": "Warns that free rerolls end once the player leaves."
+    },
+    {
+      "key": "ui.gacha.ten.leave_stay",
+      "zhTW": "留在這裡看",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Caption above the left button: stay on this page."
+    },
+    {
+      "key": "ui.gacha.ten.leave_no",
+      "zhTW": "再看一下",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "Big left button: keep looking. Very short."
+    },
+    {
+      "key": "ui.gacha.ten.leave_go",
+      "zhTW": "回到遊戲",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "Caption above the right button: back into the game."
+    },
+    {
+      "key": "ui.gacha.ten.leave_yes",
+      "zhTW": "收下離開",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "Big right button: keep all and leave. Very short."
+    }
+  ]
+}

@@ -9,13 +9,44 @@
  */
 import { Button, Color, Label, Node, UITransform, Widget } from 'cc';
 import type { UITemplateBinder } from './UITemplateBinder';
-import { formatGachaWalletStrip } from '../../core/gacha/GachaButtonRules';
+import { formatGachaWalletStrip, GACHA_WALLET_DISPLAY_ORDER, GACHA_WALLET_PRIMARY } from '../../core/gacha/GachaButtonRules';
+import { services } from '../../core/managers/ServiceLoader';
+import { currentScreenCssScale } from './ReadableText';
 import type { GachaWalletDto } from '../../core/gacha/GachaApi';
 import { SolidBackground } from '../components/SolidBackground';
 import { GACHA_NODES } from './GachaScreenNodes';
 import { setBannerHeadRoom } from './GachaPortraitBaseline';
 import { peekOrientation } from './OrientationManager';
 import { findFreeSlot, rateEntrySize, type Rect } from '../../core/gacha/InstructorRatePage';
+
+/**
+ * A plain text button for the entries added at runtime. Built from scratch so that the return button
+ * is never used as a clone source (its return events and art stay its own).
+ */
+export function createGachaPlainButton(parent: Node, name: string, text: string, width: number, height: number): Node {
+    const node = new Node(name);
+    node.layer = parent.layer;
+    node.parent = parent;
+    node.addComponent(UITransform).setContentSize(width, height);
+    const widget = node.addComponent(Widget);
+    widget.isAlignTop = true;
+    widget.top = 24;
+    widget.alignMode = Widget.AlignMode.ALWAYS;
+    node.addComponent(SolidBackground).color = new Color(36, 44, 62, 235);
+    node.addComponent(Button).transition = Button.Transition.NONE;
+    const labelNode = new Node('Label');
+    labelNode.layer = node.layer;
+    labelNode.parent = node;
+    labelNode.addComponent(UITransform).setContentSize(width, height);
+    const label = labelNode.addComponent(Label);
+    label.string = text;
+    label.fontSize = 22;
+    label.color = Color.WHITE;
+    label.overflow = Label.Overflow.SHRINK;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+    return node;
+}
 
 export const GACHA_WALLET_STRIP_NODE = 'GachaWalletStrip';
 export const GACHA_POOL_DETAIL_NODE = 'BtnPoolDetail';
@@ -26,12 +57,12 @@ export const GACHA_POOL_DETAIL_NODE = 'BtnPoolDetail';
  */
 export const GACHA_PORTRAIT_TOP = {
     /** 第一排：返回、傭兵（池名與詳情在版面檔） */
-    back: { left: 24, width: 180, height: 122, fontSize: 33 },
+    back: { left: 24, width: 250, height: 122, fontSize: 33 },
     mercenary: { left: 216, width: 130, height: 122, fontSize: 38 },
-    /** 第二排：全部資源 */
-    wallet: { top: 158, width: 1032, height: 92, fontSize: 33, lineHeight: 42 },
+    /** Second row: main currencies and the "more" button. */
+    wallet: { top: 148, width: 1032, height: 92, fontSize: 33, lineHeight: 42 },
     /** 第三排：天命商店入口 */
-    briefTop: 262,
+    briefTop: 272,
     /** 大卡上緣 396＋框內留白，扣掉橫屏原本就留的 24 */
     headRoom: 396 + 20 - 24,
 } as const;
@@ -54,23 +85,62 @@ function arrangeGachaPortraitTop(host: Node): void {
         label.lineHeight = Math.round(box.fontSize * 1.25);
     };
     resize('GachaReturnToLobby', GACHA_PORTRAIT_TOP.back);
+    // The leave button is fixed to the top-right corner (right-anchored, see LobbyScene._ensureGachaReturnButton).
+    const back = host.getChildByName('GachaReturnToLobby')?.getComponent(Widget);
+    if (back) { back.isAlignLeft = false; back.isAlignRight = true; back.right = 24; back.updateAlignment(); }
     resize('GachaMercenaryEntry', GACHA_PORTRAIT_TOP.mercenary);
     const brief = host.getChildByPath(`GachaDs3/GachaDs3_body/${GACHA_NODES.poolBrief}`)?.getComponent(Widget);
     if (brief) { brief.top = GACHA_PORTRAIT_TOP.briefTop; brief.updateAlignment(); }
 }
 
-/** 在轉蛋畫面右欄中段的空白帶（機率表與「我的餘額」之間，立繪蓋不到；原本放頂部被立繪蓋住）顯示全部可消耗資源；沒有節點時建立一次，之後只改字。 */
+const WALLET_MORE_BUTTON = 'BtnWalletMore';
+const WALLET_PANEL = 'GachaWalletPanel';
+/** Smallest touch target in CSS pixels. */
+const WALLET_TOUCH_CSS = 44;
+
+function walletText(node: Node, name: string, fontSize: number): Label {
+    let child = node.getChildByName(name);
+    if (!child) {
+        child = new Node(name);
+        child.layer = node.layer;
+        child.parent = node;
+        child.addComponent(UITransform);
+        const label = child.addComponent(Label);
+        label.color = new Color(255, 233, 166, 255);
+        label.enableOutline = true;
+        label.outlineColor = new Color(42, 24, 2, 255);
+        label.outlineWidth = 2;
+        label.isBold = true;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+        label.overflow = Label.Overflow.SHRINK;
+        label.cacheMode = Label.CacheMode.NONE;
+    }
+    const label = child.getComponent(Label)!;
+    label.fontSize = fontSize;
+    label.lineHeight = Math.round(fontSize * 1.35);
+    return label;
+}
+
+/**
+ * Wallet row of the gacha page: spirit jade and summon tickets, plus a "more" button that opens
+ * the full list. Nodes are built once; later calls only rewrite the text.
+ */
 export function updateGachaWalletStrip(host: Node | null, wallet: Readonly<Partial<GachaWalletDto>>): void {
     if (!host?.isValid) return;
     arrangeGachaPortraitTop(host);
     const portrait = peekOrientation() === 'portrait';
     const wide = GACHA_PORTRAIT_TOP.wallet;
+    const width = portrait ? wide.width : 540;
+    const fontSize = portrait ? wide.fontSize : 24;
+    const touch = Math.ceil(WALLET_TOUCH_CSS / currentScreenCssScale());
+    const height = Math.max(portrait ? wide.height : 60, touch);
     let node = host.getChildByName(GACHA_WALLET_STRIP_NODE);
     if (!node) {
         node = new Node(GACHA_WALLET_STRIP_NODE);
         node.layer = host.layer;
         node.parent = host;
-        node.addComponent(UITransform).setContentSize(portrait ? wide.width : 540, portrait ? wide.height : 120);
+        node.addComponent(UITransform);
         const widget = node.addComponent(Widget);
         if (portrait) {
             widget.isAlignHorizontalCenter = true;
@@ -82,24 +152,57 @@ export function updateGachaWalletStrip(host: Node | null, wallet: Readonly<Parti
         widget.isAlignTop = true;
         widget.top = portrait ? wide.top : 600;
         widget.alignMode = Widget.AlignMode.ALWAYS;
-        node.addComponent(SolidBackground).color = new Color(10, 14, 22, 170);
-        const label = node.addComponent(Label);
-        label.fontSize = portrait ? wide.fontSize : 24;
-        label.lineHeight = portrait ? wide.lineHeight : 36;
-        label.enableWrapText = true;
-        label.color = new Color(245, 210, 122, 255);
-        label.horizontalAlign = Label.HorizontalAlign.CENTER;
-        label.verticalAlign = Label.VerticalAlign.CENTER;
-        label.overflow = Label.Overflow.SHRINK;
-        label.cacheMode = Label.CacheMode.NONE;
     }
-    const label = node.getComponent(Label);
-    if (label) {
-        // 七項分三行（3／2／2；直屏較寬分兩行 4／3），不靠自動換行，避免數字被攔腰折斷
-        const items = formatGachaWalletStrip(wallet).split('　');
-        label.string = (portrait ? [items.slice(0, 4), items.slice(4)] : [items.slice(0, 3), items.slice(3, 5), items.slice(5)]).map((row) => row.join('　')).join('\n');
+    node.getComponent(UITransform)?.setContentSize(width, height);
+
+    const buttonWidth = Math.max(touch, fontSize * 4);
+    const items = walletText(node, 'Primary', fontSize);
+    items.node.getComponent(UITransform)?.setContentSize(width - buttonWidth * 2, height);
+    items.string = formatGachaWalletStrip(wallet, GACHA_WALLET_PRIMARY);
+
+    let button = node.getChildByName(WALLET_MORE_BUTTON);
+    if (!button) {
+        button = new Node(WALLET_MORE_BUTTON);
+        button.layer = node.layer;
+        button.parent = node;
+        button.addComponent(UITransform);
+        button.addComponent(SolidBackground).color = new Color(54, 84, 108, 235);
+        button.addComponent(Button).transition = Button.Transition.NONE;
+        const strip = node;
+        button.on(Button.EventType.CLICK, () => {
+            const panel = strip.getChildByName(WALLET_PANEL);
+            if (panel) panel.active = !panel.active;
+            raiseGachaWalletStrip(strip.parent);
+        });
     }
-    node.setSiblingIndex(host.children.length - 1);
+    button.getComponent(UITransform)?.setContentSize(buttonWidth, height);
+    button.setPosition((width - buttonWidth) / 2, 0, 0);
+    const caption = walletText(button, 'Label', fontSize);
+    caption.node.getComponent(UITransform)?.setContentSize(buttonWidth, height);
+    caption.string = services().i18n.tr('ui.gacha.wallet.more', '更多');
+
+    let panel = node.getChildByName(WALLET_PANEL);
+    if (!panel) {
+        panel = new Node(WALLET_PANEL);
+        panel.layer = node.layer;
+        panel.parent = node;
+        panel.addComponent(UITransform);
+        panel.addComponent(SolidBackground).color = new Color(10, 14, 22, 245);
+        panel.addComponent(Button).transition = Button.Transition.NONE;
+        const opened = panel;
+        panel.on(Button.EventType.CLICK, () => { opened.active = false; });
+        panel.active = false;
+    }
+    const rows = GACHA_WALLET_DISPLAY_ORDER.length;
+    const panelHeight = Math.round(fontSize * 1.35) * rows + 32;
+    const panelWidth = Math.min(width, fontSize * 14);
+    panel.getComponent(UITransform)?.setContentSize(panelWidth, panelHeight);
+    // Portrait opens downwards over the banner; landscape opens upwards to stay on screen.
+    panel.setPosition((width - panelWidth) / 2, (portrait ? -1 : 1) * (height + panelHeight) / 2, 0);
+    const all = walletText(panel, 'All', fontSize);
+    all.node.getComponent(UITransform)?.setContentSize(panelWidth, panelHeight);
+    all.string = formatGachaWalletStrip(wallet).split('　').join('\n');
+    raiseGachaWalletStrip(host);
 }
 
 /** 切池、載入立繪後把資源列再拉回最上層，避免被後掛上的池子內容蓋住。 */

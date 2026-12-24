@@ -23,6 +23,8 @@ import { _decorator, Button, Label, Layout, Node, ScrollView, Tween, tween, UIOp
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { pushLogLine } from '../../battle/shared/BattleLogLines';
+import { retranslateLogLines, type LogLineSource } from '../../battle/shared/BattleLogRetranslate';
+import { battleTr } from '../../core/managers/BattleTr';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { BattleLogRunLabels } from './BattleLogRunLabels';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
@@ -63,6 +65,9 @@ export class BattleLogComposite extends CompositePanel {
 
     // ── 私有狀態 ─────────────────────────────────────────────────────────────
     private readonly _lines: string[] = [];
+    /** 與 _lines 逐格對齊：鍵＋參數來源（appendTr 寫入），沒有來源的行為 null */
+    private readonly _srcs: (LogLineSource | null)[] = [];
+    private _unsubLocale: (() => void) | null = null;
     /** 分陣營色的文字段落（PROG-2-11101） */
     private readonly _runLabels = new BattleLogRunLabels();
     private _contentNode: Node | null = null;
@@ -103,6 +108,8 @@ export class BattleLogComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        this._unsubLocale?.();
+        this._unsubLocale = null;
         // 場景切換／銷毀時節點可能已先被釋放；對已銷毀節點 getComponent 會讀 null 的元件表而崩潰（PROG-2 編輯器戰鬥結尾崩潰）
         const panel = this._logPanelNode;
         if (panel?.isValid) {
@@ -125,6 +132,7 @@ export class BattleLogComposite extends CompositePanel {
             await super.mount('battle-log-screen');
             this._isMounted = true;
             this.clear();
+            if (!this._unsubLocale) this._unsubLocale = services().i18n?.onLocaleChanged(() => this._retranslate()) ?? null;
         } catch (e) {
             UCUFLogger.warn(LogCategory.UI, '[BattleLogComposite] mount 失敗', e);
             this._isMounted = true;
@@ -135,6 +143,7 @@ export class BattleLogComposite extends CompositePanel {
     /** 清空日誌。Unity 對照：ClearLog() */
     public clear(): void {
         this._lines.length = 0;
+        this._srcs.length = 0;
         this._flush();
     }
 
@@ -144,12 +153,30 @@ export class BattleLogComposite extends CompositePanel {
      * Unity 對照：AppendLine(string text)
      */
     public append(text: string): void {
+        this._pushLine(text, null);
+    }
+
+    /**
+     * 追加一行「鍵＋參數」的戰報；語系切換時會用同一組參數重譯，已在畫面上的行也會跟著變。
+     * 鍵未載入或缺譯時顯示繁中預設字（battleTr 的退回規則）。
+     */
+    public appendTr(key: string, fallback: string, ...args: (string | number)[]): void {
+        this._pushLine(battleTr(key, fallback, ...args), { key, fallback, args });
+    }
+
+    private _pushLine(text: string, src: LogLineSource | null): void {
         if (!text) return;
-        pushLogLine(this._lines, text);
+        if (!pushLogLine(this._lines, text)) this._srcs.push(src);
         while (this._lines.length > Math.max(1, this.maxLines)) {
             this._lines.shift();
+            this._srcs.shift();
         }
         this._flush();
+    }
+
+    /** 語系切換：依來源重譯畫面上的戰報行 */
+    private _retranslate(): void {
+        if (retranslateLogLines(this._lines, this._srcs, battleTr)) this._flush();
     }
 
     public waitUntilReady(timeoutMs = 5000): Promise<boolean> {
@@ -249,7 +276,9 @@ export class BattleLogComposite extends CompositePanel {
         let textHeight = this._runLabels.render(this.logLabel, this._lines);
         // 一則日誌可能含多行又會自動換行，只限制則數不夠：總高度超過上限時依實際高度再裁掉最舊的幾則。
         while (textHeight > BATTLE_LOG_MAX_LABEL_HEIGHT && this._lines.length > 1) {
-            this._lines.splice(0, Math.max(1, Math.ceil(this._lines.length * 0.1)));
+            const drop = Math.max(1, Math.ceil(this._lines.length * 0.1));
+            this._lines.splice(0, drop);
+            this._srcs.splice(0, drop);
             textHeight = this._runLabels.render(this.logLabel, this._lines);
         }
 
@@ -385,6 +414,13 @@ export class BattleLogComposite extends CompositePanel {
         this._logPanelNode?.getComponent(Widget)?.updateAlignment();
         this._logPanelNode?.getComponent(Layout)?.updateLayout();
         this._flush();
+    }
+
+    /** 手機版：由選單開關戰報（重複設同一個值不會動） */
+    public setLogOpen(open: boolean): void {
+        if (this._collapsed === !open) return;
+        this._collapsed = !open;
+        this._applyCollapsedState(this._collapsed, false);
     }
 
     private _onCollapseClick(): void {

@@ -14,6 +14,7 @@ const BODY_FONT = 72;
 const BODY_LINE = 100;
 const BODY_MIN = 200;
 const HINT_H = 78;
+const HINT_FONT = 61;
 const OPTION_H = 199;
 const OPTION_GAP = 28;
 const OPTION_W = 802;
@@ -36,14 +37,16 @@ export function interruptCardFit(view: Readonly<AcademyFlowViewState>): Interrup
     const options = [0, 1, 2].filter((i) => view.actives?.[`interruptOption${i}`]);
     // 說明換行多時按鈕跟著長高，字不被裁掉
     const heights = options.map((i) => Math.max(OPTION_H, uxLineCount(view.texts?.[`interruptOptionLabel${i}`] ?? '', OPTION_FONT, OPTION_W) * OPTION_LINE + OPTION_PAD));
+    // 提示一行放不下就兩行，第二行不被裁掉
+    const hintH = Math.max(1, uxLineCount(view.texts?.interruptHint ?? '', HINT_FONT, BODY_W)) * HINT_H;
     const optionsH = options.length ? heights.reduce((sum, h) => sum + h + OPTION_GAP, 18) : 0;
-    const fixed = BODY_TOP + 27 + HINT_H + 39 + optionsH + CONFIRM_H + BOTTOM + STROKE_PAD;
+    const fixed = BODY_TOP + 27 + hintH + 39 + optionsH + CONFIRM_H + BOTTOM + STROKE_PAD;
     const wanted = Math.max(BODY_MIN, uxLineCount(body, BODY_FONT, BODY_W) * BODY_LINE);
     const bodyH = Math.min(wanted, STROKE_MAX - fixed);
     const rows: Record<string, { top: number; height: number }> = { AcademyInterruptBodyLabel: { top: BODY_TOP, height: bodyH } };
     const hintTop = BODY_TOP + bodyH + 27;
-    rows.AcademyInterruptHintLabel = { top: hintTop, height: HINT_H };
-    let top = hintTop + HINT_H + 39;
+    rows.AcademyInterruptHintLabel = { top: hintTop, height: hintH };
+    let top = hintTop + hintH + 39;
     options.forEach((i, k) => {
         rows[`AcademyInterruptOption${i}`] = { top, height: heights[k] };
         rows[`AcademyInterruptOptionLabel${i}`] = { top: 17, height: heights[k] - OPTION_PAD };

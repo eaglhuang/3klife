@@ -59,6 +59,7 @@ export function createAmbientWeatherFxSuite(): TestSuite {
             assert.isTrue(full <= AMBIENT_CONFIG.maxParticles.desktop && lite <= AMBIENT_CONFIG.maxParticles.mobile, kind);
             assert.isTrue(lite < full && ambientParticleCount(kind, 'weak', false) <= lite, kind);
             assert.isTrue(ambientParticleCount(kind, 'lite', true) < lite, kind);
+            assert.equals(Math.round(AMBIENT_CONFIG.kinds[kind].count.mobile * 0.5), ambientParticleCount(kind, 'weak', false), 'weak phones get half');
         }
         const huge = { ...AMBIENT_CONFIG, kinds: { ...AMBIENT_CONFIG.kinds, rain: { ...AMBIENT_CONFIG.kinds.rain, count: { desktop: 9999, mobile: 9999 } } } };
         assert.equals(AMBIENT_CONFIG.maxParticles.desktop, ambientParticleCount('rain', 'full', false, huge));

@@ -53,6 +53,20 @@ export function createOutingSessionSuite(): TestSuite {
         assert.isTrue(s.finished);
     });
 
+    suite.test('交給武將（單段）：關鍵卡不動、非關鍵卡只前進一段', () => {
+        const s = new OutingSession(pool(), box(), task('far'), actor, '徐州', 'save');
+        let guard = 0;
+        while (!s.isKey() && !s.finished && guard++ < 10) {
+            const before = s.stageIndex;
+            assert.isTrue(s.autoStep());
+            assert.equals(before + 1, s.stageIndex);
+        }
+        if (s.finished) return;
+        const idx = s.stageIndex;
+        assert.isFalse(s.autoStep());
+        assert.equals(idx, s.stageIndex);
+    });
+
     suite.test('盲盒只在滿分時給；未滿分為 null', () => {
         let perfect = 0, imperfect = 0;
         for (let i = 0; i < 80; i++) {

@@ -126,7 +126,7 @@ export function createBattleSupportRowSuite(): TestSuite {
     suite.test('彈卡內容：屬性、戰法、狀態；沒有戰法與狀態顯示「無」', () => {
         const v = buildSupportSlotView(tr, { role: 'logistics', general: GUAN, foodCapBonus: 100 });
         const lines = supportCardLines(tr, v);
-        assert.contains(lines.join('\n'), '武 97　統 95　智 75　政 62');
+        assert.contains(lines.join('\n'), '武 293　統 287　智 227　政 187');
         assert.contains(lines.join('\n'), '戰法：青龍斬');
         assert.contains(lines.join('\n'), '狀態：疾行(2)');
         const bare = buildSupportSlotView(tr, { role: 'logistics', general: { id: 'x', name: '無名' } });

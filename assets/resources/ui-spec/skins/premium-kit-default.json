@@ -1,0 +1,481 @@
+{
+  "id": "premium-kit-default",
+  "version": 1,
+  "bundle": "resources",
+  "atlasPolicy": "none",
+  "slots": {
+    "premium.button.primary": {
+      "kind": "button-skin",
+      "normal": "ui/premium/btn_main_n",
+      "pressed": "ui/premium/btn_main_p",
+      "disabled": "ui/premium/btn_main_d",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        48,
+        0,
+        48
+      ]
+    },
+    "premium.button.secondary": {
+      "kind": "button-skin",
+      "normal": "ui/premium/btn_sub_n",
+      "pressed": "ui/premium/btn_sub_p",
+      "disabled": "ui/premium/btn_sub_d",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        48,
+        0,
+        48
+      ]
+    },
+    "premium.button.tab": {
+      "kind": "button-skin",
+      "normal": "ui/premium/tab_off",
+      "pressed": "ui/premium/tab_on",
+      "disabled": "",
+      "spriteType": "simple",
+      "border": [
+        0,
+        36,
+        0,
+        36
+      ],
+      "selected": "ui/premium/tab_on"
+    },
+    "premium.button.price": {
+      "kind": "button-skin",
+      "normal": "ui/premium/pill_walnut",
+      "pressed": "ui/premium/pill_walnut",
+      "disabled": "ui/premium/pill_walnut",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        44,
+        0,
+        44
+      ]
+    },
+    "premium.progress.track": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/bar_track",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        14,
+        0,
+        14
+      ]
+    },
+    "premium.progress.fill": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/bar_fill",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        10,
+        0,
+        10
+      ]
+    },
+    "premium.frame.gold": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/frame_titan",
+      "spriteType": "sliced",
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "premium.button.square": {
+      "kind": "button-skin",
+      "normal": "ui/premium/sq_main_n",
+      "pressed": "ui/premium/sq_main_p",
+      "disabled": "ui/premium/sq_main_d",
+      "spriteType": "sliced",
+      "border": [
+        34,
+        34,
+        34,
+        34
+      ]
+    },
+    "premium.seal.round": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/seal_round",
+      "spriteType": "simple",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "premium.plate.marble": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/plaque_marble",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        48,
+        0,
+        48
+      ]
+    },
+    "premium.text.square": {
+      "kind": "label-style",
+      "fontSize": 16,
+      "color": "#4A2C06",
+      "isBold": true
+    },
+    "premium.text.title": {
+      "kind": "label-style",
+      "fontSize": 22,
+      "color": "#2B1B05",
+      "isBold": true
+    },
+    "premium.text.primary": {
+      "kind": "label-style",
+      "fontSize": 22,
+      "color": "#4A2C06",
+      "isBold": true
+    },
+    "premium.text.secondary": {
+      "kind": "label-style",
+      "fontSize": 20,
+      "color": "#FFFFFF",
+      "isBold": true,
+      "outlineColor": "#0B4A3A",
+      "outlineWidth": 2
+    },
+    "premium.text.tab": {
+      "kind": "label-style",
+      "fontSize": 14,
+      "color": "#4A2C06",
+      "isBold": true
+    },
+    "premium.text.price": {
+      "kind": "label-style",
+      "fontSize": 18,
+      "color": "#FFE9A6",
+      "isBold": true,
+      "outlineColor": "#2A1802",
+      "outlineWidth": 2
+    },
+    "premium.text.progress": {
+      "kind": "label-style",
+      "fontSize": 14,
+      "color": "#FFE9A6",
+      "isBold": true,
+      "outlineColor": "#3B2506",
+      "outlineWidth": 2
+    },
+    "premium.text.disabled": {
+      "kind": "label-style",
+      "fontSize": 16,
+      "color": "#33312C",
+      "isBold": true
+    }
+  },
+  "kit": {
+    "minTouchCssPx": 44,
+    "minFontCssPx": 14,
+    "textReserve": 1.5,
+    "texturePxPerCssPx": 2,
+    "buttons": {
+      "primary": {
+        "skin": "premium.button.primary",
+        "texture": [
+          112,
+          120
+        ],
+        "cssSize": [
+          320,
+          70
+        ],
+        "textInset": [
+          48,
+          14,
+          48,
+          14
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.primary",
+          "pressed": "premium.text.primary",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.primary"
+        }
+      },
+      "secondary": {
+        "skin": "premium.button.secondary",
+        "texture": [
+          112,
+          120
+        ],
+        "cssSize": [
+          260,
+          60
+        ],
+        "textInset": [
+          48,
+          14,
+          48,
+          14
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.secondary",
+          "pressed": "premium.text.secondary",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.secondary"
+        }
+      },
+      "tab": {
+        "skin": "premium.button.tab",
+        "texture": [
+          88,
+          88
+        ],
+        "cssSize": [
+          88,
+          76
+        ],
+        "textInset": [
+          17,
+          29,
+          17,
+          30
+        ],
+        "stretch": false,
+        "labels": {
+          "normal": "premium.text.tab",
+          "pressed": "premium.text.tab",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.tab"
+        }
+      },
+      "price": {
+        "skin": "premium.button.price",
+        "texture": [
+          300,
+          88
+        ],
+        "cssSize": [
+          220,
+          48
+        ],
+        "textInset": [
+          48,
+          13,
+          48,
+          13
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.price",
+          "pressed": "premium.text.price",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.price"
+        }
+      },
+      "square": {
+        "skin": "premium.button.square",
+        "texture": [
+          96,
+          96
+        ],
+        "cssSize": [
+          96,
+          96
+        ],
+        "textInset": [
+          34,
+          50,
+          34,
+          8
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.square",
+          "pressed": "premium.text.square",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.square"
+        }
+      }
+    },
+    "seal": {
+      "skin": "premium.seal.round",
+      "texture": [
+        88,
+        88
+      ],
+      "cssSize": [
+        88,
+        88
+      ],
+      "label": "premium.text.square"
+    },
+    "plaque": {
+      "skin": "premium.plate.marble",
+      "texture": [
+        300,
+        92
+      ],
+      "cssSize": [
+        300,
+        92
+      ],
+      "textInset": [
+        48,
+        0,
+        48,
+        0
+      ],
+      "minFontCssPx": 14,
+      "label": "premium.text.title"
+    },
+    "progress": {
+      "track": "premium.progress.track",
+      "fill": "premium.progress.fill",
+      "texture": [
+        80,
+        28
+      ],
+      "fillTexture": [
+        60,
+        20
+      ],
+      "cssSize": [
+        300,
+        22
+      ],
+      "fillInset": [
+        14,
+        4,
+        14,
+        4
+      ],
+      "tints": {
+        "gold": "#D4AF37",
+        "jade": "#2E8B57",
+        "violet": "#6A4C9C"
+      },
+      "label": "premium.text.progress"
+    },
+    "frames": {
+      "gold": {
+        "skin": "premium.frame.gold",
+        "texture": [
+          96,
+          96
+        ]
+      }
+    },
+    "placeholders": {
+      "premium.button.primary": {
+        "base": "#D4AF37",
+        "radius": 14,
+        "edge": 2
+      },
+      "premium.button.secondary": {
+        "base": "#2A3A5A",
+        "radius": 12,
+        "edge": 2
+      },
+      "premium.button.square": {
+        "base": "#D4AF37",
+        "radius": 14,
+        "edge": 2
+      },
+      "premium.button.tab": {
+        "base": "#1A2040",
+        "radius": 10,
+        "edge": 2
+      },
+      "premium.button.price": {
+        "base": "#D4AF37",
+        "radius": 12,
+        "edge": 2
+      },
+      "premium.progress.track": {
+        "base": "#1A2040",
+        "radius": 8,
+        "edge": 2
+      },
+      "premium.frame.gold": {
+        "base": "#D4AF37",
+        "mode": "ring",
+        "radius": 12,
+        "ringWidth": 4
+      },
+      "premium.progress.fill": {
+        "base": "#FFFFFF",
+        "radius": 6,
+        "edge": 2
+      }
+    },
+    "sharedMaterial": "ui/premium/sheen",
+    "sheen": {
+      "enabled": true,
+      "sweepSec": 1.2,
+      "restSec": 4.5,
+      "angleDeg": 15,
+      "halfWidth": 34,
+      "coreWidth": 9,
+      "tailOffset": 48,
+      "tailHalfWidth": 4,
+      "tailCoreWidth": 2,
+      "tailStrength": 0.7,
+      "mainStrength": 0.2,
+      "subStrength": 0.1,
+      "frameStrength": 0.16,
+      "rimHalfWidth": 18,
+      "ceiling": 0.97,
+      "rimMask": "ui/premium/rim_main"
+    },
+    "glass": {
+      "pressedAlphaScale": 1.6,
+      "disabledAlphaScale": 0.5,
+      "panel": {
+        "texture": [
+          64,
+          64
+        ],
+        "border": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "fill": "#0B2D63",
+        "fillAlpha": 0.55,
+        "edge": "#9FD8FF",
+        "edgeAlpha": 0.4,
+        "edgeWidth": 2,
+        "radius": 16
+      },
+      "secondary": {
+        "texture": [
+          112,
+          120
+        ],
+        "border": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "fill": "#3F7FD0",
+        "fillAlpha": 0.35,
+        "edge": "#CDEEFF",
+        "edgeAlpha": 0.9,
+        "edgeWidth": 2,
+        "radius": 14
+      }
+    }
+  }
+}

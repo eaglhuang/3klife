@@ -143,6 +143,7 @@ import { DEFEAT_VFX, clampDefeatOffsetY, defeatTextKeyOf, defeatTextOffsetOf,def
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
 import { DeployMoveGate } from "../shared/DeployMoveGate";
 import { KeyedMaterialCache } from "./UnitMaterialCache";
+import { focusBoardCell } from '../shared/BattleBoardFocus';
 import { UnitChibiPlaceholder } from "./UnitChibiPlaceholder";
 import { SkillPreviewBadges } from './SkillPreviewBadges';
 import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
@@ -660,6 +661,7 @@ export class UnitRenderer extends Component {
 
   public async playDeploy(unit: TroopUnit | null): Promise<void> {
     if (!unit) return;
+    focusBoardCell(unit.lane, unit.depth);
 
     let view = this.unitViews.get(unit.id);
     if (!view) {
@@ -749,6 +751,7 @@ export class UnitRenderer extends Component {
 
   public animateMove(unit: TroopUnit | null, fromLane: number, fromDepth: number, forcedMoveReason?: string): void {
     if (!unit) return;
+    focusBoardCell(unit.lane, unit.depth);
     // 出兵演出未完成：這一段移動排隊，目標格取事件當下的格（同回合連走幾格時每格都照原順序播）（PROG-2-10674）
     const toLane = unit.lane;
     const toDepth = unit.depth;
@@ -1055,6 +1058,7 @@ export class UnitRenderer extends Component {
    * 沒傳就自己規劃一份（PROG-2-11072）。
    */
   public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): void {
+    focusBoardCell(defenderLane, defenderDepth);
     const attackerUnit = this.findUnitById(attackerId);
     const attackPlan = plan ?? planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
     // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊；PROG-2-11072：兵種攻擊檔案可換分動作與倍率
@@ -1107,6 +1111,7 @@ export class UnitRenderer extends Component {
 
   public playAttackGeneralAnimation(attackerId: string, defenderFaction: Faction): void {
     const attackerUnit = this.findUnitById(attackerId);
+    if (attackerUnit) focusBoardCell(attackerUnit.lane, attackerUnit.depth);
     const attackPlan = planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
     this.spineUnits.play(attackerId, 'attack', attackPlan.style, attackPlan);
     const attackerNode = this.resolveCombatNode(attackerId);
@@ -2196,6 +2201,7 @@ export class UnitRenderer extends Component {
   }
 
   public playCastRelease(opts: { faction: Faction; profile: CastProfile; ultimate: boolean; skillName?: string; cells?: ReadonlyArray<{ lane: number; depth: number }> }): void {
+    if (opts.cells?.length) focusBoardCell(opts.cells[0].lane, opts.cells[0].depth);
     const cfg = getBattleJuice();
     if (!cfg.cast.enabled) return;
     try {

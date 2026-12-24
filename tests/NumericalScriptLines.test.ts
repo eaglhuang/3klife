@@ -51,6 +51,20 @@ export function createNumericalScriptLinesSuite(): TestSuite {
         assert.equals(0, notices(() => resolver.resolveCombat(attacker, defender, services())).length);
     });
 
+    suite.test('SP 打滿當下就發出更新事件（戰場介面靠它立即刷新，不用等下一個動作）', () => {
+        const { ctrl, resolver } = battle();
+        const killer = troop('killer', Faction.Player, 3, 3);
+        const victim = troop('victim', Faction.Enemy, 2, 2);
+        for (const unit of [killer, victim]) ctrl.state.addUnit(unit);
+        const player = ctrl.state.playerGeneral!;
+        player.currentSp = player.maxSp - 1;
+        const seen: string[] = [];
+        const off = services().event.on(EVENT_NAMES.GeneralSpChanged, (d: { faction: Faction; sp: number; maxSp: number }) => { seen.push(`${d.faction}:${d.sp}/${d.maxSp}`); });
+        resolver.onUnitKilled(victim, killer, services());
+        off?.();
+        assert.equals(`${Faction.Player}:${player.maxSp}/${player.maxSp}`, seen.join('|'));
+    });
+
     suite.test('SP 蓄滿：玩家跨過滿格才說，已滿與敵方都不說', () => {
         const { ctrl, resolver } = battle();
         const killer = troop('killer', Faction.Player, 3, 3);

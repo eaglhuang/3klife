@@ -1,0 +1,96 @@
+{
+  "task": "academy-rival-1224",
+  "requests": [
+    {
+      "key": "ui.academy.rivalpage.title.midterm",
+      "zhTW": "期中比試",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "比試結果頁標題（期中）"
+    },
+    {
+      "key": "ui.academy.rivalpage.title.final",
+      "zhTW": "期末比試",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "比試結果頁標題（期末）"
+    },
+    {
+      "key": "ui.academy.rivalpage.vs",
+      "zhTW": "對決",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "雙方中間的圓章"
+    },
+    {
+      "key": "ui.academy.rivalpage.verdict.win",
+      "zhTW": "勝利！",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "勝負大字（玩家勝）"
+    },
+    {
+      "key": "ui.academy.rivalpage.verdict.lose",
+      "zhTW": "惜敗",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "勝負大字（玩家負）"
+    },
+    {
+      "key": "ui.academy.rivalpage.verdict.draw",
+      "zhTW": "平手",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "勝負大字（平手）"
+    },
+    {
+      "key": "ui.academy.rivalpage.rolling",
+      "zhTW": "比分揭曉中…",
+      "screen": "academy",
+      "maxWidth": 14,
+      "note": "分數滾動中"
+    },
+    {
+      "key": "ui.academy.rivalpage.diff.win",
+      "zhTW": "你比{0}多了 {1} 分",
+      "screen": "academy",
+      "maxWidth": 20,
+      "note": "{0}勁敵名、{1}分差"
+    },
+    {
+      "key": "ui.academy.rivalpage.diff.lose",
+      "zhTW": "{0}比你多 {1} 分",
+      "screen": "academy",
+      "maxWidth": 20,
+      "note": "{0}勁敵名、{1}分差"
+    },
+    {
+      "key": "ui.academy.rivalpage.diff.draw.near",
+      "zhTW": "你和{0}只差 {1} 分",
+      "screen": "academy",
+      "maxWidth": 20,
+      "note": "平手但有小分差；{0}勁敵名、{1}分差"
+    },
+    {
+      "key": "ui.academy.rivalpage.diff.draw.even",
+      "zhTW": "你和{0}同分",
+      "screen": "academy",
+      "maxWidth": 20,
+      "note": "同分；{0}勁敵名"
+    },
+    {
+      "key": "ui.academy.rivalpage.reveal",
+      "zhTW": "直接看結果",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "滾動中按鈕：跳過滾動"
+    },
+    {
+      "key": "ui.academy.rivalpage.continue",
+      "zhTW": "繼續",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "看完結果的大按鈕"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
  * ResultPopupComposite — 戰鬥結果彈窗（Composite 版）
  * Wave 2 migration from ResultPopup - shows victory/defeat/stalemate results
  */
-import { styleBattleDialogButton } from './BattleDialogStyle';
+import { dressResultButton, dressResultPanel, RESULT_POPUP_FILL } from './PremiumResultPopupSkin';
 import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget, view } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -39,6 +39,8 @@ const RESULT_MOUNT_MAX_MS = 15000;
 
 /** 勝利版面子節點名（PROG-2-11494）；與舊結算卡並存，切換時只改 active */
 const VICTORY_PANEL_NODE = 'VictoryResult';
+/** 建議鈕文字離按鈕左右邊的留白（設計單位） */
+const ADVICE_LABEL_PAD = 16;
 
 const { ccclass } = _decorator;
 
@@ -111,6 +113,8 @@ const VERDICT_FONT = { fontSize: 32, lineHeight: 42 } as const;
 const DETAIL_MIN_HEIGHT = 120;
 /** 結算按鈕觸控下限（螢幕 CSS px） */
 const RESULT_TOUCH_MIN_PX = 48;
+/** 橫屏主要按鈕（返回大廳、再戰、建議）觸控下限；直屏的舊卡只在阿米小教學出現，高度沒有餘裕，維持 48 */
+const RESULT_MAIN_TOUCH_PX = 60;
 
 /**
  * 手機小螢幕放大明細字（PROG-2-9433）：812×375 時 26px 只剩約 9 CSS px，放大到至少 12 CSS px；
@@ -260,6 +264,7 @@ export class ResultPopupComposite extends CompositePanel {
         for (const layout of subLayouts) layout.updateLayout?.();
         // 勝利版面的立繪框隨版面變，依當下框尺寸重算比例
         this._victoryPanel?.refitHeroAvatar();
+        this._victoryPanel?.fitSafeArea();
         this.node.updateWorldTransform?.();
     }
 
@@ -696,7 +701,14 @@ export class ResultPopupComposite extends CompositePanel {
         }
         if (showAdvice) {
             const label = advice!.getComponentInChildren(Label);
-            if (label) label.string = this._adviceLabel!;
+            if (label) {
+                label.string = this._adviceLabel!;
+                // 三顆並排時按鈕變窄，字框跟著按鈕寬、放不下就縮字
+                label.overflow = Label.Overflow.SHRINK;
+                label.enableWrapText = false;
+                const box = label.node.getComponent(UITransform);
+                box?.setContentSize(Math.max(8, width - ADVICE_LABEL_PAD * 2), box.contentSize.height);
+            }
         }
         layout?.updateLayout();
     }
@@ -938,18 +950,21 @@ export class ResultPopupComposite extends CompositePanel {
      */
     private _applyTouchHeights(binder: UITemplateBinder): void {
         const scale = currentScreenCssScale();
-        const grow = (node: Node | null | undefined): number => {
+        const visible = view.getVisibleSize();
+        const mainPx = visible.width > visible.height ? RESULT_MAIN_TOUCH_PX : RESULT_TOUCH_MIN_PX;
+        const grow = (node: Node | null | undefined, minPx: number = RESULT_TOUCH_MIN_PX): number => {
             const tf = node?.getComponent(UITransform);
             if (!tf) return 0;
             const base = tf.contentSize.height;
-            const next = Math.ceil(enforceTouchMinDesign(base, scale, RESULT_TOUCH_MIN_PX));
+            const next = Math.ceil(enforceTouchMinDesign(base, scale, minPx));
             if (next <= base) return 0;
             tf.setContentSize(tf.contentSize.width, next);
             return next - base;
         };
         this._toggleGrowth = grow(binder.getButton('BtnToggleDetail')?.node);
-        this._rowGrowth = grow(binder.getNode('ButtonRow'));
-        for (const name of ['BtnBack', 'BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) grow(binder.getButton(name)?.node);
+        this._rowGrowth = grow(binder.getNode('ButtonRow'), mainPx);
+        for (const name of ['BtnBack', 'BtnReplay', 'BtnAdvice']) grow(binder.getButton(name)?.node, mainPx);
+        grow(binder.getButton('BtnAmiRetry')?.node);
     }
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
@@ -957,12 +972,11 @@ export class ResultPopupComposite extends CompositePanel {
         view.off('canvas-resize', this._onCanvasResize, this);
         view.on('canvas-resize', this._onCanvasResize, this);
         this._applyTouchHeights(binder);
-        // 戰場深金風按鈕（PROG-2-10322，同 BattleDialogStyle）：返回／展開為銅邊，再戰／建議／阿米重打為金邊
-        styleBattleDialogButton(binder.getButton('BtnBack')?.node, { variant: 'secondary', fontSize: 28 });
-        styleBattleDialogButton(binder.getButton('BtnToggleDetail')?.node, { variant: 'secondary', fontSize: 24 });
-        styleBattleDialogButton(binder.getButton('BtnReplay')?.node, { variant: 'gold', fontSize: 28, bold: true });
-        styleBattleDialogButton(binder.getButton('BtnAdvice')?.node, { variant: 'gold', fontSize: 28, bold: true });
-        styleBattleDialogButton(binder.getButton('BtnAmiRetry')?.node, { variant: 'gold', fontSize: 28, bold: true });
+        // 尊爵外觀：返回／展開寶藍，再戰／建議／阿米重打金；卡片與明細區寶藍底＋金框
+        for (const name of ['BtnBack', 'BtnToggleDetail']) dressResultButton(binder.getButton(name)?.node, 'secondary');
+        for (const name of ['BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) dressResultButton(binder.getButton(name)?.node, 'primary');
+        void dressResultPanel(binder.getNode('Card'), RESULT_POPUP_FILL.card);
+        for (const name of ['DetailScroll', 'AmiBubble']) void dressResultPanel(binder.getNode(name), RESULT_POPUP_FILL.panel);
         binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this._onClickBack, this);
         binder.getButton('BtnReplay')?.node.on(Button.EventType.CLICK, this._onClickReplay, this);
         binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);

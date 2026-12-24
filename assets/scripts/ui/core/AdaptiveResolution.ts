@@ -24,7 +24,10 @@ export function resolveResolutionPolicy(
     designWidth: number,
     designHeight: number,
     battleFixedHeight: boolean,
+    designHeld = false,
 ): number {
+    // A held design must keep its exact canvas size, otherwise widgets stretch over each other.
+    if (designHeld) return ResolutionPolicy.SHOW_ALL;
     if (battleFixedHeight) return ResolutionPolicy.FIXED_HEIGHT;
     return pickResolutionPolicy(frameWidth, frameHeight, designWidth, designHeight);
 }
@@ -33,6 +36,12 @@ let installed = false;
 let currentPolicy: number | null = null;
 let battleFixedHeight = false;
 let applyNow: (() => void) | null = null;
+let designHeld = false;
+
+/** A rotation is being held back (see OrientationManager); set before the design size is re-applied. */
+export function setDesignHeld(on: boolean): void {
+    designHeld = on;
+}
 
 /**
  * 別處（OrientationManager 換設計解析度）直接改了策略時回報，讓快取跟實際一致。
@@ -55,7 +64,7 @@ export function installAdaptiveResolution(): void {
     const apply = (): void => {
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
-        const next = resolveResolutionPolicy(frame.width, frame.height, design.width, design.height, battleFixedHeight);
+        const next = resolveResolutionPolicy(frame.width, frame.height, design.width, design.height, battleFixedHeight, designHeld);
         if (next === currentPolicy) return;
         currentPolicy = next;
         view.setResolutionPolicy(next);

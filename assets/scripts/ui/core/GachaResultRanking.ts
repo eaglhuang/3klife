@@ -6,6 +6,7 @@
 import type { LocalGachaResultEntry } from '../../core/services/LocalGachaService';
 import { INSTRUCTOR_GACHA_RESULT_POOL_ID } from '../../core/gacha/InstructorGachaScreen';
 import { resolveCommercialBand, type CommercialBand } from '../../core/utils/CommercialRarityBand';
+import { percentView } from '../../core/systems/StatLayers';
 
 const RARITY_RANK: Readonly<Record<string, number>> = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
 
@@ -34,7 +35,7 @@ export const COMMERCIAL_BAND_TO_DISPLAY_TIER: Readonly<Record<CommercialBand, st
 export function commercialDisplayTier(entry: Pick<LocalGachaResultEntry, 'general' | 'rarityTier'> & { poolId?: string }): string {
     // 教官卡的稀有度是「卡」的稀有度，不是武將的：沒有五維可推算，直接用抽到的等階
     if (entry.poolId === INSTRUCTOR_GACHA_RESULT_POOL_ID) return entry.rarityTier;
-    const g = entry.general;
+    const g = percentView(entry.general);
     const result = resolveCommercialBand({
         id: g.id, gender: g.gender, characterCategory: g.characterCategory,
         str: g.str, int: g.int, lea: g.lea, pol: g.pol, cha: g.cha,

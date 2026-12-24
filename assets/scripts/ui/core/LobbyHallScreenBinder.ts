@@ -19,7 +19,8 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, setHallHonorGap, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -302,6 +303,8 @@ export class LobbyHallScreenBinder {
         const chrome = resolveHallLandscapeChrome(cfg, scale);
         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
         setHallHonorGap(cfg.honorWallGap);
+        // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）
+        setHallStreetBottom(resolveHallStreetBottom(cfg, scale, chrome.streetScale, STREET_ENTRY_LAYOUT.bottomFrac * design.height));
         this._applyLandscapeSides(chrome);
         this._applyLandscapeDock(chrome);
         this._applyLandscapeText(resolveHallLandscapeText(cfg, scale));
@@ -394,6 +397,13 @@ export class LobbyHallScreenBinder {
     }
 
     /** 同步幕府大廳頂列資源、官職主將與季節時辰 */
+    /** Top bar value label of a resource; reward numbers fly to it */
+    resourceNode(res: 'gold' | 'silver' | 'gems' | 'grain' | 'troops'): Node | null {
+        const name = { gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' }[res];
+        const node = this._findDescendantByName(this._screenRoot, name);
+        return node?.activeInHierarchy ? node : null;
+    }
+
     setTopbar(view: LobbyHallTopbarView): void {
         const formatVal = (val: number | string | undefined): string | null => {
             if (val === undefined) return null;
@@ -621,6 +631,11 @@ export class LobbyHallScreenBinder {
     /** 場景銷毀時呼叫：只停輪換計時器，不碰正在一起被銷毀的人群節點（PROG-2-9103） */
     stopStageTicking(): void {
         this._crowd?.unschedule(this._tickStage);
+        // A pending bubble timeout would otherwise walk the destroyed screen tree
+        if (this._bubbleTimer) {
+            clearTimeout(this._bubbleTimer);
+            this._bubbleTimer = null;
+        }
     }
 
     /** 離開大廳時呼叫：停止輪換並清掉人群 */

@@ -66,6 +66,8 @@ import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
 import type { CityListEntry, CityListStrip } from '../coreux/CityListLayout';
 import type { CityCardLabels } from '../coreux/CityCardModel';
 import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapRules';
+import { CARD_TEXT_SLOT_RATIO, cardCenter, cardFloorFont, cardScale, cardTextFont, pickRadiusUi, tapSlopUi } from './WorldMapTapMetrics';
+import { services } from '../../core/managers/ServiceLoader';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
@@ -90,10 +92,10 @@ const OVERLAY_EDGE_ALPHA = 70;
 const OVERLAY_GROW_PX = 12;
 const ZOOM_MAX = 4;
 const WHEEL_STEP = 1.15;
-const CLICK_SLOP_PX = 12;
-const PICK_RADIUS_PX = 26;
 const CARD_W = 300;
 const CARD_H = 104;
+/** 資訊卡離畫面邊的距離（設計單位，橫式原值；直式乘 upp） */
+const CARD_EDGE = 18;
 /** 資訊卡易主紀錄每行高度（最多 3 行；有紀錄才加高卡片） */
 const CARD_HIST_LINE_H = 18;
 const CARD_HIST_FONT = 14;
@@ -129,18 +131,6 @@ function hexRgb(hex: string): { r: number; g: number; b: number } | null {
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
-/** 在已畫好底框的鈕上畫 ✕。 */
-function drawCross(g: Graphics, size: number): void {
-    const r = size * 0.24;
-    g.strokeColor = new Color(255, 240, 210, 255);
-    g.lineWidth = Math.max(3, size * 0.08);
-    g.moveTo(-r, -r);
-    g.lineTo(r, r);
-    g.moveTo(-r, r);
-    g.lineTo(r, -r);
-    g.stroke();
-}
-
 function child(parent: Node, name: string, w = 0, h = 0): Node {
     const n = new Node(name);
     n.layer = parent.layer;
@@ -165,7 +155,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cities: WorldMapCityLayer | null = null;
     private _frontier: FrontierSilhouetteLayer | null = null;
     /** 本季部族近況（事發城 id → 已組好的文字行）；只用於資訊卡，不進存檔 */
-    private _frontierRecent = new Map<string, string[]>();
+    /** 近況原始資料（語系切換時重新組字）：城 id → 部族／行動 */
+    private _frontierRecent = new Map<string, { tribeId: string; kind: string; repelled: boolean }[]>();
+    private _unsubLocale: (() => void) | null = null;
+    private _showLabel: Label | null = null;
+    private _backLabel: Label | null = null;
+    private _refreshAutoText: (() => void) | null = null;
     private _swayRaw: unknown = null;
     private _anim: WorldMapAnimLayer | null = null;
     private _card: Node | null = null;
@@ -174,7 +169,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardProv: Label | null = null;
     private _cardHist: Label | null = null;
     private _cardBg: Graphics | null = null;
-    private _cardH = CARD_H;
+    /** 目前卡片的易主／近況行數（重排用） */
+    private _cardLines = 0;
     /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
     private _history = new Map<string, readonly string[]>();
     /** 資訊卡「近三季大事」段（城 id → 已組好的文字行，含標題） */
@@ -298,6 +294,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._bar = child(root, 'topBar').addComponent(Graphics);
         this._title = this._labelChild(root, 'title', 26, 0, 0);
         this._title.string = tr('world.map.title', '天下大地圖');
+        const i18n = services().i18n;
+        this._unsubLocale = i18n ? i18n.onLocaleChanged(() => this._onLocaleChanged()) : null;
         this._closeBtn = child(root, 'close', CLOSE_W, CLOSE_H);
         const closeBg = this._closeBtn.addComponent(Graphics);
         closeBg.fillColor = new Color(70, 52, 36, 240);
@@ -306,7 +304,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         closeBg.roundRect(-CLOSE_W / 2, -CLOSE_H / 2, CLOSE_W, CLOSE_H, 8);
         closeBg.fill();
         closeBg.stroke();
-        drawCross(closeBg, CLOSE_H);
+        const backLabel = this._labelChild(this._closeBtn, 'label', 18, 0, 0);
+        backLabel.string = tr('ui.back', '返回');
+        backLabel.color = new Color(255, 240, 210, 255);
+        this._backLabel = backLabel;
         this._closeBtn.on(Node.EventType.TOUCH_END, () => {
             this.hide();
         });
@@ -321,6 +322,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         showBg.stroke();
         const showLabel = this._labelChild(this._showBtn, 'label', 18, 0, 0);
         showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+        this._showLabel = showLabel;
         showLabel.color = new Color(255, 240, 210, 255);
         this._showBtn.on(Node.EventType.TOUCH_END, () => {
             if (this.onSeasonShowRequest) this.onSeasonShowRequest();
@@ -344,6 +346,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 : tr('world.map.seasonAuto.off', '換季自動演：關');
         };
         refreshAuto();
+        this._refreshAutoText = refreshAuto;
         this._autoBtn.on(Node.EventType.TOUCH_END, () => {
             setSeasonAutoShowOn(!isSeasonAutoShowOn());
             refreshAuto();
@@ -357,6 +360,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     protected onDestroy(): void {
+        this._unsubLocale?.();
+        this._unsubLocale = null;
         this._show?.dispose();
         this._show = null;
         this._releaseTerrain();
@@ -446,13 +451,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._frontierRecent.clear();
         for (const p of plans) {
             if (!p.recent) continue;
-            const tribe = tr(`world.frontier.${p.tribeId}`, TRIBE_NAMES[p.tribeId] ?? p.tribeId);
-            const act = p.recent.repelled
-                ? tr('world.frontier.recent.repelled', '被擊退')
-                : tr(`world.frontier.recent.${p.recent.kind}`, ACT_NAMES[p.recent.kind] ?? '來犯');
-            const line = `${tr('world.frontier.recent.prefix', '本季')}${tribe}${act}`;
             const arr = this._frontierRecent.get(p.recent.cityId) ?? [];
-            arr.push(line);
+            arr.push({ tribeId: p.tribeId, kind: p.recent.kind, repelled: !!p.recent.repelled });
             this._frontierRecent.set(p.recent.cityId, arr);
         }
         if (this._selected && this._card?.active) this._showCard(this._selected);
@@ -664,7 +664,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._clampPan(W, H);
         this._applyTransform();
         this._drawBar(W, H, barH);
-        this._card?.setPosition(-W / 2 + CARD_W / 2 + 18, -H / 2 + this._cardH / 2 + 18, 0);
+        this._layoutCard(this._cardLines);
     }
 
     /** 標題列底色與標題：橫式置中，直式靠左（讓出右上按鈕）。 */
@@ -734,7 +734,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             n.getComponent(UITransform)?.setContentSize(r.w, r.h);
             n.setPosition(r.x, r.y, 0);
             // 畫出來的鈕（手機放大；電腦維持原樣）與字級；✕ 鈕是正方形
-            const drawW = n === this._closeBtn ? m.drawH : baseW * m.k;
+            const drawW = baseW * m.k;
             const g = n.getComponent(Graphics);
             if (g) {
                 g.clear();
@@ -744,7 +744,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 g.roundRect(-drawW / 2, -m.drawH / 2, drawW, m.drawH, 8 * Math.min(m.k, 2));
                 g.fill();
                 g.stroke();
-                if (n === this._closeBtn) drawCross(g, m.drawH);
             }
             const lb = n.getChildByName('label')?.getComponent(Label);
             if (lb) {
@@ -819,7 +818,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             const d = this._pointerDist();
             if (this._pinchDist > 0 && d > 0) this._setZoom(this._zoom * (d / this._pinchDist));
             this._pinchDist = d;
-            this._moved += CLICK_SLOP_PX + 1;
+            this._moved += tapSlopUi(this._unitsPerPt(ui.height)) + 1;
         }
     }
 
@@ -829,7 +828,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const wasSingle = this._pointers.size === 1 && this._pointers.has(id);
         const loc = e.getUILocation();
         this._pointers.end(id);
-        if (!wasSingle || this._moved > CLICK_SLOP_PX) return;
+        const ui = this.node.getComponent(UITransform);
+        if (!wasSingle || this._moved > tapSlopUi(this._unitsPerPt(ui?.height ?? 0))) return;
         // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
         if (!mapTapAccepted(e.target === this.node, this._isUnderMap(e.target))) return;
         if (this._show?.running) {
@@ -863,11 +863,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!ui || !this._cities) return;
         const local = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
         const scale = this._fit * this._zoom;
-        const cityR = PICK_RADIUS_PX / scale;
+        const cityR = pickRadiusUi(this._unitsPerPt(this.node.getComponent(UITransform)?.height ?? 0)) / scale;
         // 同一點先看邊疆、再看州牌框、城，最後看州範圍（resolveMapPick 定優先序）
         const frontierId = frontierCardOn() ? this._frontierHitAt(local.x, local.y, cityR) : null;
         const labelId = this._cities.labelAt(local.x, local.y);
-        const city = this._cities.nearestCity(local.x, local.y, cityR);
+        // 只點得到目前畫得出來的城（名字縮放隱藏、無流亡標記的城不算）
+        const city = this._cities.nearestDrawnCity(local.x, local.y, cityR);
         const provId = labelId ?? this._cities.provinceAt(local.x, local.y, PROVINCE_PICK_PX / scale);
         const pick = resolveMapPick({ frontier: frontierId !== null, label: labelId !== null, city: city !== null, province: provId !== null });
         switch (pick) {
@@ -979,7 +980,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const prov = PROVINCES.find((p) => p.id === city.province);
         const hist = this._history.get(city.id) ?? [];
         const lord = exiledLordAt(this._exiled, city.province);
-        const frontierLines = this._frontierRecent.get(city.id) ?? [];
+        const frontierLines = this._frontierLinesOf(city.id);
         const page = openCityCardPage(this.node, {
             input: {
                 name: cityName(city),
@@ -1005,44 +1006,93 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cardName.string = cityName(city);
         // 持有者有色但沒帶名字（本期只有州色）時寫「有主」，不可誤寫成無主
         const ownerText = owner ? (owner.name ?? tr('world.map.owner.some', '有主')) : tr('world.map.owner.none', '無主');
-        this._cardOwner.string = `${tr('world.map.card.owner', '持有')}：${ownerText}`;
-        this._cardProv.string = `${tr('world.map.card.province', '州')}：${prov ? tr(`world.province.${prov.id}`, prov.name) : city.province}`;
+        this._cardOwner.string = tr('world.map.card.ownerLine', '持有：{0}').replace('{0}', ownerText);
+        const provText = prov ? tr(`world.province.${prov.id}`, prov.name) : city.province;
+        this._cardProv.string = tr('world.map.card.provinceLine', '州：{0}').replace('{0}', provText);
         const hist = this._history.get(city.id) ?? [];
         // 流亡君主所在州：州座仍在、勢力失城（PROG-2-12300），資訊卡標在最上面
         const lord = exiledLordAt(this._exiled, city.province);
-        const frontierLines = this._frontierRecent.get(city.id) ?? [];
+        const frontierLines = this._frontierLinesOf(city.id);
         const recentEv = this._recentEv.get(city.id) ?? [];
-        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...frontierLines, ...hist, ...recentEv] : [...frontierLines, ...hist, ...recentEv];
+        const lines = lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord), ...frontierLines, ...hist, ...recentEv] : [...frontierLines, ...hist, ...recentEv];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
     }
 
+    /** 近況行：部族＋行動，走翻譯鍵整句組（語序由譯文決定）。 */
+    private _frontierLinesOf(cityId: string): string[] {
+        return (this._frontierRecent.get(cityId) ?? []).map((p) => {
+            const tribe = tr(`world.frontier.${p.tribeId}`, TRIBE_NAMES[p.tribeId] ?? p.tribeId);
+            const act = p.repelled
+                ? tr('world.frontier.recent.repelled', '被擊退')
+                : tr(`world.frontier.recent.${p.kind}`, ACT_NAMES[p.kind] ?? '來犯');
+            return tr('world.frontier.recent.line', '本季{0}{1}').replace('{0}', tribe).replace('{1}', act);
+        });
+    }
+
+    /** 語系切換：標題、按鈕、州名、城名、卡片重畫（不重建節點）。 */
+    private _onLocaleChanged(): void {
+        if (this._title) this._title.string = tr('world.map.title', '天下大地圖');
+        if (this._showLabel) this._showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+        if (this._backLabel) this._backLabel.string = tr('ui.back', '返回');
+        this._refreshAutoText?.();
+        this._cities?.setProvinces(PROVINCE_SEEDS.map((p) => ({ ...p, name: tr(`world.province.${p.id}`, p.name) })));
+        this._cities?.refreshNames();
+        if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
     /** 依易主紀錄行數重畫卡片底並重排文字（沒有紀錄時維持原高度，不留空段落）。 */
     private _layoutCard(histLines: number): void {
         if (!this._card || !this._cardBg) return;
-        const h = histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H;
-        this._cardH = h;
+        this._cardLines = histLines;
+        // 直式：字級與卡片依 upp 放大到約 14 點，置於下方置中；橫式 k＝1，維持左下角原位（加高往上長）
+        const parentUi = this.node.getComponent(UITransform);
+        const W = parentUi?.width ?? 0;
+        const H = parentUi?.height ?? 0;
+        const upp = this._unitsPerPt(H);
+        const portrait = W < H;
+        const edge = portrait ? CARD_EDGE * upp : CARD_EDGE;
+        const k = cardScale(W, H, upp, CARD_W, CARD_HIST_FONT, edge);
+        const cw = CARD_W * k;
+        const h = (histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H) * k;
         const ui = this._card.getComponent(UITransform);
-        if (ui) ui.setContentSize(CARD_W, h);
+        if (ui) ui.setContentSize(cw, h);
         const g = this._cardBg;
         g.clear();
         g.fillColor = new Color(40, 30, 22, 232);
         g.strokeColor = new Color(214, 188, 128, 255);
         g.lineWidth = 2;
-        g.roundRect(-CARD_W / 2, -h / 2, CARD_W, h, 10);
+        g.roundRect(-cw / 2, -h / 2, cw, h, 10 * k);
         g.fill();
         g.stroke();
-        this._cardName?.node.setPosition(0, h / 2 - 22, 0);
-        this._cardOwner?.node.setPosition(0, h / 2 - 48, 0);
-        this._cardProv?.node.setPosition(0, h / 2 - 78, 0);
+        // 字級（橫式等於原設計字級）與位置
+        // 超寬自動縮字：各行放不下時縮到可讀下限（直式 14 點、橫式 0.7 倍），不溢出卡片
+        const textW = (cw - 2 * 10 * k) / CARD_TEXT_SLOT_RATIO;
+        const fitLabel = (lb: Label | null, base: number, texts: readonly string[], y: number): void => {
+            if (!lb) return;
+            const pt = base * k;
+            const size = Math.round(cardTextFont(texts, pt, textW, cardFloorFont(portrait, upp, pt)));
+            lb.fontSize = size;
+            lb.lineHeight = size + 4;
+            lb.node.setPosition(0, y, 0);
+        };
+        fitLabel(this._cardName, 20, [this._cardName?.string ?? ''], h / 2 - 22 * k);
+        fitLabel(this._cardOwner, 15, [this._cardOwner?.string ?? ''], h / 2 - 48 * k);
+        fitLabel(this._cardProv, 15, [this._cardProv?.string ?? ''], h / 2 - 78 * k);
         if (this._cardHist) {
             this._cardHist.node.active = histLines > 0;
-            this._cardHist.node.setPosition(0, -h / 2 + (histLines * CARD_HIST_LINE_H) / 2 + 8, 0);
+            const histTexts = (this._cardHist.string ?? '').split('\n');
+            const histPt = CARD_HIST_FONT * k;
+            const histSize = Math.round(cardTextFont(histTexts, histPt, textW, cardFloorFont(portrait, upp, histPt)));
+            this._cardHist.fontSize = histSize;
+            this._cardHist.lineHeight = CARD_HIST_LINE_H * k;
+            this._cardHist.node.setPosition(0, -h / 2 + (histLines * CARD_HIST_LINE_H * k) / 2 + 8 * k, 0);
         }
-        // 卡片底邊固定在左下角，加高時往上長
-        const parentUi = this.node.getComponent(UITransform);
-        if (parentUi) this._card.setPosition(-parentUi.width / 2 + CARD_W / 2 + 18, -parentUi.height / 2 + h / 2 + 18, 0);
+        if (parentUi) {
+            const c = cardCenter(W, H, cw, h, edge, portrait);
+            this._card.setPosition(c.x, c.y, 0);
+        }
     }
 
     /**

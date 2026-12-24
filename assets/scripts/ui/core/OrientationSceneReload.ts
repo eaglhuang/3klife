@@ -22,6 +22,11 @@ export interface SceneReloadEnv {
     beforeReload?(): Promise<boolean>;
 }
 
+/** 畫面主機遇到方向改變要不要就地重建：場景不靠重載、或畫面正開著且要求就地重建 */
+export function hostRebuildsInPlace(reloadHandlesScene: boolean, rebuildWhileVisible: boolean, visible: boolean): boolean {
+    return !reloadHandlesScene || (rebuildWhileVisible && visible);
+}
+
 /** 擋切換的守衛：回傳字串＝不可切換的原因（會遺失玩家輸入或進行中的操作）；回 null＝可切換 */
 export type SwitchGuard = () => string | null;
 
@@ -95,6 +100,13 @@ export class OrientationSceneReloader {
         };
     }
 
+    /** The hall was just built for this orientation (it can differ from the last reload after visiting other scenes). */
+    markBuilt(orientation: Orientation): void {
+        this._built = orientation;
+        this._latest = orientation;
+        this._pendingOrientation = null;
+    }
+
     /** 有延後的重載且現在可重載了就補做；大廳殿回到最上層、背景掛載完成時呼叫 */
     flushPending(): boolean {
         if (this._pendingOrientation === null) return false;
@@ -163,6 +175,9 @@ export function orientationReloadHandlesCurrentScene(): boolean { return active?
 
 /** 玩家主動切換方向前先問：回字串＝被擋的原因 */
 export function checkOrientationSwitchAllowed(): string | null { return active?.checkSwitchAllowed() ?? null; }
+
+/** Called when the hall starts building its layout. */
+export function markOrientationBuilt(orientation: Orientation): void { active?.markBuilt(orientation); }
 
 /** 大廳殿回到最上層時呼叫：補做被延後的重載 */
 export function flushPendingOrientationReload(): boolean { return active?.flushPending() ?? false; }

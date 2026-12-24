@@ -1,4 +1,5 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)、戰場部署系統.md (doc_spec_0040)；PROG-2-1429 依建檔紀錄補標出處
+import { appendLogTr } from './BattleLogAppend';
 import { IBattleHUDLike, IBattleLogLike, IBattleScenePanelLike, IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents';
 import { playTurnBannerOn } from './TurnBannerPresenter';
 import { Faction, TroopType } from '../../core/config/Constants';
@@ -156,7 +157,7 @@ export class BattleSceneFlow {
 
     const battleLogPanel = this.ctx.getBattleLogPanel();
     battleLogPanel?.clear();
-    battleLogPanel?.append(battleTr('battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood));
+    appendLogTr(battleLogPanel, 'battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood);
     for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) battleLogPanel?.append(line);
     // 照軍師建議再戰（PROG-2-9712）：開場把提醒寫進戰報並跳提示
     const tip = consumeBattleTip();

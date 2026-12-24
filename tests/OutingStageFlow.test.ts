@@ -34,26 +34,28 @@ export function createOutingStageFlowSuite(): TestSuite {
     suite.test('每多一段失敗風險 +10%：同選項遠距比近距低 20 個百分點', () => {
         const pool = loadPool();
         const card = pool.get('H11')!;
-        const near = successRate(bold, startRun('m', 's', 'H', 'near'), card.options[0]);
-        const far = successRate(bold, startRun('m', 's', 'H', 'far'), card.options[0]);
+        const near = successRate(bold, startRun('m', 's', 'H', 'near'), card.options[0], card);
+        const far = successRate(bold, startRun('m', 's', 'H', 'far'), card.options[0], card);
         assert.equals(20, Math.round((near - far) * 100));
     });
 
     suite.test('個性與能力：豪勇局猛將成功率高於商人；商路局反之', () => {
         const pool = loadPool();
-        const h = pool.get('H11')!.options[0];
-        const m = pool.get('M09')!.options[0];
-        assert.isTrue(successRate(bold, startRun('m', 's', 'H', 'mid'), h) > successRate(trader, startRun('m', 's', 'H', 'mid'), h));
-        assert.isTrue(successRate(trader, startRun('m', 's', 'M', 'mid'), m) > successRate(bold, startRun('m', 's', 'M', 'mid'), m));
+        const hc = pool.get('H11')!;
+        const mc = pool.get('M09')!;
+        const h = hc.options[0];
+        const m = mc.options[0];
+        assert.isTrue(successRate(bold, startRun('m', 's', 'H', 'mid'), h, hc) > successRate(trader, startRun('m', 's', 'H', 'mid'), h, hc));
+        assert.isTrue(successRate(trader, startRun('m', 's', 'M', 'mid'), m, mc) > successRate(bold, startRun('m', 's', 'M', 'mid'), m, mc));
     });
 
     suite.test('伏筆強化：選了伏筆後，揭曉卡對應選項成功率 +25 個百分點', () => {
         const pool = loadPool();
         let run = startRun('m', 's', 'H', 'mid');
         const h02 = pool.get('H02')!;
-        const before = successRate(bold, run, h02.options[0]);
+        const before = successRate(bold, run, h02.options[0], h02);
         run = chooseOption(pool.get('H01')!, 'A', bold, run);
-        const after = successRate(bold, run, h02.options[0]);
+        const after = successRate(bold, run, h02.options[0], h02);
         assert.equals(25, Math.round((after - before) * 100));
     });
 

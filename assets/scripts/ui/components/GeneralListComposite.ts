@@ -24,6 +24,7 @@ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
+import { generalListTops } from '../core/GeneralListLayout';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -34,6 +35,7 @@ import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
+import { powerStatText } from '../../core/systems/StatLayers';
 
 const { ccclass } = _decorator;
 
@@ -378,11 +380,11 @@ export class GeneralListComposite extends CompositePanel {
                 set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
                 set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
             }
-            set('Str',     g.str   ?? 0);
-            set('Int',     g.int   ?? 0);
-            set('Lea',     g.lea   ?? 0);
-            set('Pol',     g.pol   ?? 0);
-            set('Cha',     g.cha   ?? 0);
+            set('Str',     powerStatText(g, 'str') ?? 0);
+            set('Int',     powerStatText(g, 'int') ?? 0);
+            set('Lea',     powerStatText(g, 'lea') ?? 0);
+            set('Pol',     powerStatText(g, 'pol') ?? 0);
+            set('Cha',     powerStatText(g, 'cha') ?? 0);
             set('Luk',     g.luk   ?? 0);
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));
@@ -691,14 +693,16 @@ export class GeneralListComposite extends CompositePanel {
             this._npcDialogueMenuNode = null;
             this._npcDialogueContextOptions = [];
             this._npcDialogueSelectedContext = null;
-            this._setWidgetTop(HEADER_ROW_REL_PATH, 24);
-            this._setWidgetTop(LIST_REL_PATH, 68);
+            const tops = generalListTops(this._portrait, false);
+            this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
+            this._setWidgetTop(LIST_REL_PATH, tops.list);
             return;
         }
 
         this._ensureNpcDialogueDevToolbar(listPanel);
-        this._setWidgetTop(HEADER_ROW_REL_PATH, 134);
-        this._setWidgetTop(LIST_REL_PATH, 178);
+        const devTops = generalListTops(this._portrait, true);
+        this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
+        this._setWidgetTop(LIST_REL_PATH, devTops.list);
     }
 
     private _ensureNpcDialogueDevToolbar(listPanel: Node): void {

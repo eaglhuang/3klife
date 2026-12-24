@@ -64,6 +64,8 @@ export interface IBattleLogLike {
     node: Node;
     clear(): void;
     append(text: string): void;
+    /** 鍵＋參數的戰報（語系切換會重譯）；測試替身可不實作 */
+    appendTr?(key: string, fallback: string, ...args: (string | number)[]): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     /** 委任鈕亮暗（PROG-2-1766）；測試替身可不實作 */
     setDelegateActive?(active: boolean): void;
@@ -153,6 +155,10 @@ export interface IDeployRuntimeLike {
     registerDragDropCallback(callback: (x: number, y: number) => void): void;
     /** 拖曳中回報手指螢幕座標；結束拖曳時回報 null（PROG-2-1880） */
     registerDragHoverCallback?(callback: (point: { x: number; y: number } | null) => void): void;
+    /** 正在拖兵卡 */
+    readonly dragging?: boolean;
+    /** 取消手上的兵卡（畫面轉向時） */
+    cancelDrag?(): void;
     updateSkillStatus(available: boolean): void;
     /** 軍勢／糧草有變動時重畫常駐資源列（doc_spec_1341）；舊版部署面板沒有 */
     refreshResources?(): void;

@@ -26,6 +26,10 @@ import {
 } from '../../../core/life/work/HerbMiniGameRules';
 import type { WorkMiniGrade } from '../../../core/life/work/WorkMiniGameRules';
 import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
+import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+import { playWorkFxForCue } from './WorkMiniGameFx';
+import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
 
 const { ccclass } = _decorator;
 
@@ -97,6 +101,9 @@ export class HerbMiniGameView extends Component {
     private lblInfo!: Label;
     private lblResult!: Label;
     private cellCenters: Vec3[] = [];
+    /** 第一次玩示範（有才非 null）；示範期間不計時、不計分 */
+    private demo: WorkMiniDemoHandle | null = null;
+    private langOff: (() => void) | null = null;
 
     setup(root: Node, opts: HerbMiniGameOpts, onDone: HerbMiniGameDone): void {
         this.root = root;
@@ -106,6 +113,27 @@ export class HerbMiniGameView extends Component {
         this.fitRoot();
         this.buildLayout();
         view.on('canvas-resize', this.onCanvasResize, this);
+        this.listenLocale();
+        if (!isWorkTutorialSeen(workTutorialRead, 'herb')) this.showDemo(0);
+    }
+
+    /** 切語言當場重畫（relayout 會沿用示範進度）；關閉時 detach 移除 */
+    private listenLocale(): void {
+        try {
+            this.langOff = services().i18n.onLocaleChanged(() => this.relayout());
+        } catch {
+            this.langOff = null;
+        }
+    }
+
+    /** 開示範（第一次玩自動開，或按「?」重看） */
+    private showDemo(startMs: number): void {
+        if (this.phase !== 'play') return;
+        this.demo?.destroy();
+        this.demo = startWorkMiniDemo(this.root, 'herb', this.vw, this.vh, () => {
+            this.demo = null;
+            markWorkTutorialSeen(workTutorialWrite, 'herb');
+        }, startMs);
     }
 
     private onCanvasResize = (): void => {
@@ -116,6 +144,8 @@ export class HerbMiniGameView extends Component {
 
     private detach(): void {
         view.off('canvas-resize', this.onCanvasResize, this);
+        this.langOff?.();
+        this.langOff = null;
     }
 
     override onDestroy(): void {
@@ -159,9 +189,13 @@ export class HerbMiniGameView extends Component {
     }
 
     private relayout(): void {
+        const at = this.demo ? this.demo.elapsedMs() : null;
+        this.demo?.destroy();
+        this.demo = null;
         this.root.removeAllChildren();
         this.buildLayout();
         this.draw();
+        if (at !== null) this.showDemo(at);
     }
 
     private buildLayout(): void {
@@ -214,6 +248,8 @@ export class HerbMiniGameView extends Component {
         }
 
         this.makeButton(root, txt('life.shop_game.leave'), this.lay.leave, 30, () => this.onLeave());
+        // 「?」重看示範（返回鍵左邊）
+        this.makeButton(root, '?', { x: this.lay.leave.x - 118, y: this.lay.leave.y, w: 56, h: 56 }, 36, () => this.showDemo(0));
 
         // 特效層放最上面：粒子與大成功閃光
         const fx = new Node('Fx');
@@ -284,6 +320,11 @@ export class HerbMiniGameView extends Component {
         if (this.phase !== 'play') return;
         this.wallMs += dt * 1000;
         this.stepFx(dt);
+        if (this.demo) {
+            this.demo.update(dt);
+            this.draw();
+            return;
+        }
         this.elapsedMs += dt * 1000;
         tickHerb(this.run, this.elapsedMs);
         this.draw();
@@ -291,7 +332,7 @@ export class HerbMiniGameView extends Component {
     }
 
     private onTap(cell: number): void {
-        if (this.phase !== 'play') return;
+        if (this.phase !== 'play' || this.demo) return;
         const j = this.activeIndex(cell);
         const ok = tapHerb(this.run, this.elapsedMs, cell);
         if (!ok) return;
@@ -306,6 +347,7 @@ export class HerbMiniGameView extends Component {
     }
 
     private applyCue(cue: WorkFeelCue, cell: number, kind: 'herb' | 'poison' | 'empty'): void {
+        playWorkFxForCue(cue);
         this.shakeAmp = cue.shakePx;
         this.shakeTotalMs = Math.max(1, cue.shakeMs);
         this.shakeLeftMs = cue.shakeMs;

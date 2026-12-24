@@ -1,0 +1,47 @@
+{
+  "task": "academy-enroll-mobile-1224",
+  "requests": [
+    {
+      "key": "ui.academy.enrollpage.mentors_title",
+      "zhTW": "教官（點頭像更換）",
+      "screen": "academy",
+      "maxWidth": 16,
+      "note": "教官區標題"
+    },
+    {
+      "key": "ui.academy.enrollpage.ancestor_tag",
+      "zhTW": "先祖",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "教官頭像左上小標"
+    },
+    {
+      "key": "ui.academy.enrollpage.bias_short",
+      "zhTW": "偏向：{0}",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "課程偏向鈕；{0}能力名"
+    },
+    {
+      "key": "ui.academy.enrollpage.bias_none_short",
+      "zhTW": "偏向：不偏向",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "課程偏向鈕（未選）"
+    },
+    {
+      "key": "ui.academy.enrollpage.help_title",
+      "zhTW": "入學說明",
+      "screen": "academy",
+      "maxWidth": 14,
+      "note": "說明面板標題"
+    },
+    {
+      "key": "ui.academy.enrollpage.help_close",
+      "zhTW": "知道了",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "說明面板關閉鈕"
+    }
+  ]
+}

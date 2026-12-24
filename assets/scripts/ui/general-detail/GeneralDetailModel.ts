@@ -23,14 +23,17 @@ import { kinLevelBetween } from '../../core/systems/KinBattleEffects';
 import type { DynamicRelation } from '../../core/systems/KinRelation';
 import { buildRelationGraph } from '../../core/systems/RelationGraph';
 import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
+import { withInheritedUltimates } from '../../core/systems/UltimateSlotUnlock';
 import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
 import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPower';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import type { LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
+import { powerStatText, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 export interface GeneralDetailContext {
     general: GeneralConfig;
@@ -80,9 +83,11 @@ export interface StageView {
     action: { label: string; enabled: boolean } | null;
 }
 export interface MoveView { name: string; brief: string; full: string }
-export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string }
+export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string; arts: ArtView[] }
+/** 全部奧義（含還沒打開的）；查不到定義的名字留空，不露程式代號 */
+export interface ArtView extends MoveView { locked: boolean }
 export interface LifeView { rows: Array<{ skillId: string; name: string; level: string; hobby: boolean; ratio: number }>; note: string }
-export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean }
+export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean; hearts: number | null }
 export interface BondsView { stage: string; valueText: string; ratio: number; hint: string; rows: BondRow[] }
 
 const STAGES = affinityStages.stages as AffinityStageTable;
@@ -143,7 +148,8 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
             const value = Math.round(layer?.current ?? layer?.base ?? resolveStat(general, id) ?? 0);
             const luckHidden = id === 'luk' && !lukVisible;
             const hidden = luckHidden || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
-            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? (luckHidden ? '???' : '？') : String(value) };
+            const shown = id === 'luk' ? String(value) : powerStatText(general, id as LayeredStatKey) ?? String(value);
+            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? (luckHidden ? '???' : '？') : shown };
         }),
         troopsText: TROOPS
             .map(({ id, key, zh }) => ({ label: gameText(ctx, key) || zh, grade: aptitude?.[id] ?? '' }))
@@ -151,6 +157,60 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
             .map((row) => `${row.label} ${row.grade}`)
             .join('・'),
     };
+}
+
+export interface StatCardView { name: string; born: string; grown: string; use: string; luck: string }
+/** 五維小卡：天生值、實力值（天賦還沒看清就不露）、這項在遊戲裡管什麼 */
+export function buildStatCard(ctx: GeneralDetailContext, index: number): StatCardView {
+    const layers = ctx.general.dualLayerStats as Record<string, { current?: number; base?: number; revelationLevel?: string } | undefined> | undefined;
+    const t = textOf(ctx);
+    const id = STAT_POWER_KEYS[index];
+    const rows = buildStats(ctx).stats;
+    const row = rows[STATS.findIndex((stat) => stat.id === id)];
+    const layer = layers?.[id];
+    const hidden = layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
+    const grown = hidden ? undefined : statPowerOf(ctx.general, id);
+    const luck = rows[STATS.length - 1];
+    return {
+        name: row.label,
+        born: t('stat_born', hidden ? '？' : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
+        grown: grown === undefined ? '' : t('stat_grown', grouped(grown)),
+        use: t(`stat_use_${id}` as GeneralDetailTextId),
+        luck: `${luck.label}　${luck.value}`,
+    };
+}
+
+export interface PowerView { value: string; grade: string | null }
+
+/** 戰力（全武將都有，算法在 shared/StatPower）；評級章只有結業生有，沒有回 null */
+export function buildPower(general: GeneralConfig): PowerView | null {
+    const score = powerScoreOf(general);
+    if (score === undefined) return null;
+    const rating = (general as { graduationRating?: string }).graduationRating;
+    return { value: grouped(score), grade: rating && ['S', 'A', 'B', 'C'].includes(rating) ? rating : null };
+}
+
+export type TroopKind = 'cavalry' | 'infantry' | 'archer' | 'siege';
+export interface HeroInfo { title: string; line: string; troop: TroopKind | null; rarity: string; aptitudes: Array<{ troop: TroopKind; grade: string }> }
+const APTITUDE_ORDER = 'SABCD';
+
+/** 大畫面的稱號、資訊列（陣營・最擅長的兵種・年齡）；缺哪項就少哪項 */
+export function buildHeroInfo(ctx: GeneralDetailContext): HeroInfo {
+    const general = ctx.general as GeneralConfig & { title?: string; age?: number };
+    const aptitude = general.troopAptitude as Record<string, string | undefined> | undefined;
+    const rank = (id: string): number => { const at = APTITUDE_ORDER.indexOf(aptitude?.[id] || '?'); return at < 0 ? 99 : at; };
+    const best = [...TROOPS].sort((a, b) => rank(a.id) - rank(b.id))[0];
+    const has = rank(best.id) < 99;
+    const troop = has ? gameText(ctx, best.key) || best.zh : '';
+    const who = buildGeneralDetailIdentity(ctx.general, null);
+    const faction = who.faction === '—' ? '' : who.faction;
+    const t = textOf(ctx);
+    const line = faction && troop && general.age ? t('hero_line', faction, troop, general.age)
+        : faction && troop ? t('hero_line_noage', faction, troop) : buildHead(ctx).sub;
+    const aptitudes = TROOPS.filter((item) => rank(item.id) < 99)
+        .map((item) => ({ troop: item.id.toLowerCase() as TroopKind, grade: aptitude![item.id]! }));
+    const rarity = pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }));
+    return { title: (general.title ?? '').replace(/[【】]/g, '').trim(), line, troop: has ? best.id.toLowerCase() as TroopKind : null, rarity, aptitudes };
 }
 
 /** 故事：傳聞、小故事的解鎖規則和血統小傳同一份 */
@@ -251,9 +311,9 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     const general = ctx.general;
     const move = (name: string, full: string): MoveView => ({ name, brief: briefOf(full), full });
     const ids = general.tacticSlots?.length ? general.tacticSlots.map((slot) => slot.tacticId) : general.learnedTactics ?? [];
-    const slots = general.ultimateSlots ?? [];
+    const slots = withInheritedUltimates(general.ultimateSlots, general.inheritedUltimates);
     const life = general.rebirthCount ?? 1;
-    const opened = slots.filter((slot) => (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
+    const opened = slots.filter((slot) => slot.isUnlocked === true || (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
     const left = slots.length - opened.length;
     return {
         tactics: ids.map((id) => {
@@ -266,6 +326,10 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
         }),
         ultimateTitle: slots.length > 0 ? `${t('ultimate')} ${t('page', opened.length, slots.length)}` : t('ultimate'),
         leftNote: left > 0 ? t('ultimate_left', left) : '',
+        arts: slots.map((slot) => {
+            const def = ctx.ultimates.get(slot.ultimateId);
+            return { ...move(def?.name ?? '', def?.description ?? ''), locked: !opened.includes(slot) };
+        }),
     };
 }
 
@@ -317,6 +381,8 @@ export function buildBonds(ctx: GeneralDetailContext): BondsView {
                 intimacy: node.intimacy === null ? '' : t('intimacy', Math.round(node.intimacy)),
                 comboText: chance > 0 ? t('combo', Math.round(chance * 100)) : '',
                 canOpen: ctx.inRoster(node.id),
+                // 親密度 0～100 換成 5 顆心；史實關係沒有親密度就不畫
+                hearts: node.intimacy === null ? null : Math.max(0, Math.min(5, Math.round(node.intimacy / 20))),
             };
         }),
     };

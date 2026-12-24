@@ -18,6 +18,8 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { SolidBackground } from './SolidBackground';
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
+import { activeBattlePhoneFrame } from '../core/BattlePhoneFrame';
+import { PremiumGlassPanel } from './PremiumGlassPanel';
 
 /** 小窗卡片寬（設計 px）；標題、關閉鈕、取消鈕、技能列都由這個寬度往內推，不各自寫死 */
 const POPUP_CARD_WIDTH = 320;
@@ -25,6 +27,7 @@ const POPUP_CARD_WIDTH = 320;
 const POPUP_PADDING = 16;
 /** 窄螢幕字級下限：最小字 16 設計字 × 此比例 ≈ 實際 11px 以上 */
 const POPUP_READABLE_TARGET = 0.7;
+const POPUP_PHONE_TARGET = 1;
 /** 精力不足的原因寫在列內顯示的秒數 */
 const ROW_REASON_SHOW_SEC = 2.5;
 /** 技能列、關閉鈕、取消鈕的設計尺寸（1920 時維持原值） */
@@ -320,7 +323,8 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
 
             const background = rowNode.addComponent(SolidBackground);
             const grayedOut = !!skill.used || !!skill.pending || lacksResource;
-            background.color = grayedOut ? new Color(36, 28, 22, 120) : new Color(36, 28, 22, 235);
+            const [r, g, b] = activeBattlePhoneFrame() ? [34, 70, 128] : [36, 28, 22];
+            background.color = new Color(r, g, b, grayedOut ? 120 : 235);
 
             const button = rowNode.addComponent(Button);
             button.target = rowNode;
@@ -396,7 +400,10 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
      * 窄螢幕時整張小窗等比放大，技能列與關閉、取消鈕加高到觸控下限；1920x1080 時倍數為 1，尺寸與原值相同。
      */
     private _applyReadableScale(): void {
-        const k = readablePanelScale(POPUP_READABLE_TARGET);
+        // 手機戰場：字放大（18 級約等於 18px），卡片換 HUD 同款輕透底板
+        const phone = activeBattlePhoneFrame() !== null;
+        const k = readablePanelScale(phone ? POPUP_PHONE_TARGET : POPUP_READABLE_TARGET);
+        if (phone && this._dialogCard) void PremiumGlassPanel.skinOwnSprite(this._dialogCard);
         this._readableK = k;
         if (this._dialogCard) this._dialogCard.setScale(k, k, 1);
         const closeTf = this._closeNode?.getComponent(UITransform);

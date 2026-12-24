@@ -7,6 +7,7 @@ import { join } from 'path';
 import {
     findMissingPaletteFields, overlayPaletteTokens, parsePaletteFile, resolvePaletteForScreen, type PaletteFile,
 } from '../assets/scripts/ui/core/UIPalette';
+import { SKIN } from '../assets/scripts/ui/coreux/AcademyMobileSkin';
 
 const cc = require('cc');
 const { UISpecLoader } = require('../assets/scripts/ui/core/UISpecLoader');
@@ -142,6 +143,15 @@ export function createUIPaletteEntrySuite(): TestSuite {
         const loader = new UISpecLoader(rm);
         const tokens = await withResourceIndex([], () => loader.loadDesignTokensForScreen('demo-shop-screen'));
         assert.equals(true, tokens === base);
+    });
+
+    suite.test('學府手機版色票與入口的生活模擬套一致', () => {
+        const life = parsePaletteFile(shippedRaw)?.styles['D'];
+        const codes = [...(life?.主色 ?? []), ...(life?.輔色 ?? [])].map((v) => v.split(' ')[0]);
+        assert.equals(codes.join(','), [SKIN.sky, SKIN.teal, SKIN.white, SKIN.gold, SKIN.pink, SKIN.wood].join(','));
+        assert.equals(life?.底色墨 ?? '', SKIN.ink);
+        const dims = ['武', '統', '智', '政', '魅'].map((d) => life?.五維?.[d] ?? '');
+        assert.equals(dims.join(','), [SKIN.stat.str, SKIN.stat.lea, SKIN.stat.int, SKIN.stat.pol, SKIN.stat.cha].join(','));
     });
 
     return suite;

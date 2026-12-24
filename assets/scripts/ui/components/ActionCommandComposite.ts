@@ -23,6 +23,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
  * Unity 對照：UltimateButtonController + ActionBtnGroup，但透過 CompositePanel 統一管理
  */
 import { _decorator, Button, Canvas, Color, Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { activeBattlePhoneFrame, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { ULTIMATE_READY_PULSE, ultimateRingState } from '../../core/systems/UltimateRingView';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
@@ -86,6 +87,7 @@ export class ActionCommandComposite extends CompositePanel {
     private _tacticsButton: Button | null = null;
     /** 這次按壓已進入長按預覽（CLICK 要略過） */
     private _tacticsPreviewHeld: () => boolean = () => false;
+    private _ultimateHelpHeld: () => boolean = () => false;
     private _previewHintShown = false;
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
@@ -311,6 +313,12 @@ export class ActionCommandComposite extends CompositePanel {
         // 奧義大圓點擊
         this._ultimateBtnNode = binder.getNode('UltimateBtn');
         this._ultimateBtnNode?.on(Button.EventType.CLICK, this._onUltimateClick, this);
+        // 手機：長按看奧義說明，放開不施放
+        if (this._ultimateBtnNode) {
+            this._ultimateHelpHeld = bindLongPressPreview(this, this._ultimateBtnNode,
+                () => { if (activeBattlePhoneFrame()) services().event.emit('battle-ultimate-help', undefined); },
+                () => undefined);
+        }
 
         // 語系字串晚到或切換語系時，動態字（奧義、計謀）要跟著重繪；onDestroy 取消（PROG-2-10124）
         this._unsubLocaleRefresh?.();
@@ -516,6 +524,7 @@ export class ActionCommandComposite extends CompositePanel {
      * Unity 對照：UltimateButton.OnClick() → 檢查 sp >= maxSp → ShowSkillSelectPopup()
      */
     private _onUltimateClick(): void {
+        if (activeBattlePhoneFrame() && this._ultimateHelpHeld()) return;
         const isReady = this._maxSp > 0 && this._currentSp >= this._maxSp;
         if (!isReady) {
             services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.charging_detail', String(this._currentSp), String(this._maxSp), String(this._maxSp)) });
@@ -663,6 +672,7 @@ export class ActionCommandComposite extends CompositePanel {
             { minX: Math.min(aLocal, bLocal), maxX: Math.max(aLocal, bLocal) },
             hitH,
         );
+        hint.setScale(1, 1, 1);
         hint.setPosition(layout.x, layout.y, 0);
         hint.getComponent(UITransform)!.setContentSize(layout.width, hitH);
         const g = hint.getComponent(Graphics)!;
@@ -676,6 +686,16 @@ export class ActionCommandComposite extends CompositePanel {
         const textNode = hint.getChildByName('Text')!;
         textNode.setPosition(0, -hitH / 2 + END_TURN_HINT_HEIGHT / 2, 0);
         textNode.getComponent(UITransform)!.setContentSize(layout.width - 16, END_TURN_HINT_HEIGHT - 8);
+        const phone = activeBattlePhoneFrame();
+        if (phone) {
+            // 手機：放在鼓舞條上方、右緣切齊結束回合鈕，字放大到看得清楚
+            const { spBar, endTurn } = { spBar: phone.layout.spBar, endTurn: phone.layout.buttons.endTurn! };
+            const k = (phone.unitsPerPx * 14) / 32;
+            hint.setScale(k, k, 1);
+            const w = (layout.width * k) / phone.unitsPerPx;
+            const h = (hitH * k) / phone.unitsPerPx;
+            moveToPhoneRect(hint, phone, { x: endTurn.x + endTurn.w - w, y: spBar.y - 8 - h, w, h }, canvasNode);
+        }
     }
 
     private _ensureEndTurnHint(): Node | null {

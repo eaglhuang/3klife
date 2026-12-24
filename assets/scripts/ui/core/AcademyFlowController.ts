@@ -105,7 +105,13 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
-import { academyMobileDataOf } from './AcademyMobileData';
+import { academyMobileDataOf, mentorArtIdOf } from './AcademyMobileData';
+import type { AcademyRivalPageInput } from '../coreux/AcademyRivalLayout';
+import { academyFestivalCast, type AcademyFestivalPageInput } from '../coreux/AcademyFestivalLayout';
+import { academyFestivalAffinityGains, academyFestivalOwed, academyFestivalResultOf, claimAcademyFestivalReward } from '../../core/systems/nurture/AcademyFestivalClaim';
+import { festivalRewardOfRank } from '../../core/systems/nurture/AcademyFestivalContest';
+import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
+import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
@@ -156,6 +162,7 @@ import {
     type AcademySupportFormationState,
 } from './AcademySupportFormationView';
 import type { FormationMentorInfo, FormationPageData } from '../coreux/AcademyFormationMobileLayout';
+import type { AcademyEnrollPageData } from '../coreux/AcademyEnrollMobileLayout';
 import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
 import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
 import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -248,7 +255,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     apply(host: H, view: AcademyFlowViewState): void;
     bringToFront(host: H): void;
     lookup(): AcademyFlowTextLookup;
-    toast(message: string): void;
+    /** seconds 沒給＝照接線端預設 */
+    toast(message: string, seconds?: number): void;
     // 資料來源
     roster(): readonly AcademyChildLike[];
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
@@ -296,6 +304,14 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
+    /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
+    showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
+    /** 風華祭排名賽頁：第 31 回合按確認時演，看完才發獎；回 null＝顯示不了（保留，之後補演），false＝中途收掉 */
+    festival?: {
+        show(input: AcademyFestivalPageInput): Promise<boolean> | null;
+        /** 沒在勝利舞台上領的（第 4～8 名、簡單結果頁）：已入帳存檔後開統一領獎畫面，收下才 resolve */
+        reward?(knowledge: number, affinity: readonly { generalId: string; delta: number }[]): Promise<void>;
+    };
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
     /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
@@ -313,6 +329,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 直式手機版支援編組畫面：每次編組畫面更新時帶資料與按鈕分派（action＝按鈕 id） */
     supportFormationPage?(host: H, data: FormationPageData, press: (buttonId: string) => void): void;
+    /** 直式手機版入學畫面：每次入學畫面更新時帶資料來源（切語言時重取）與按鈕分派（action＝按鈕 id） */
+    enrollPage?(host: H, data: () => AcademyEnrollPageData, press: (buttonId: string) => void): void;
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
@@ -498,6 +516,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return academyTextOf(this._lookup, K + key, ...args);
     }
 
+    /** 轉向就地重建宿主後：直式入學／支援編組頁是宿主的子節點，要重新掛上 */
+    public redrawAfterRebuild(host: H): void {
+        if (host === this._enrollHost) this._refreshEnroll();
+        else if (host === this._formationHost) this._refreshFormation();
+    }
+
     public get enrollHost(): H | null {
         return this._enrollHost;
     }
@@ -534,7 +558,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'outingMenuClose', handler: () => this.closeOuting() },
             ...Array.from({ length: ACADEMY_OUTING_MENU_SLOTS }, (_, i) => ({ buttonId: `outingItem${i}`, handler: () => { void this.pickOuting(i); } })),
             { buttonId: 'btnAcPrayerOk', handler: () => { void this.dismissPrayer(); } },
-            { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
+            { buttonId: 'btnAcConfirm', handler: () => { void this._confirmByPlayer(); } },
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
             { buttonId: 'btnAcSkip', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); } },
@@ -568,6 +592,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...Array.from({ length: ACADEMY_TACTIC_REPLACE_MAX_ROWS }, (_, i) => ({ buttonId: `tacticReplaceItem${i}`, handler: () => this.pickTacticReplace(i) })),
         ];
         await this._hydrate();
+        this._enrollBindings = enrollBindings;
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
@@ -850,7 +875,31 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _refreshEnroll(): void {
-        if (this._enrollHost) this._deps.apply(this._enrollHost, enrollView(this._enrollModel(), this._lookup));
+        if (!this._enrollHost) return;
+        this._deps.apply(this._enrollHost, enrollView(this._enrollModel(), this._lookup));
+        this._deps.enrollPage?.(this._enrollHost, () => this._enrollPageData(), (buttonId) => {
+            this._enrollBindings.find((b) => b.buttonId === buttonId)?.handler();
+        });
+    }
+
+    private _enrollBindings: AcademyButtonBinding[] = [];
+
+    /** 直式入學畫面的資料：按鈕狀態與文字沿用 enrollView，另帶學員立繪與教官頭像欄位 */
+    private _enrollPageData(): AcademyEnrollPageData {
+        const vm = this._enrollModel();
+        const child = this._currentChild();
+        const chosen = this._chosenMentors();
+        return {
+            view: enrollView(vm, this._lookup),
+            vm,
+            student: child ? { artId: child.portraitKey?.trim() || child.id, gender: child.gender, age: child.age } : null,
+            mentorArt: Array.from({ length: vm.mentorSlots }, (_, i) => {
+                const card = chosen[i];
+                if (!card?.sourceGeneralId) return null;
+                const snapshot = card.generalSnapshot as { rarityTier?: string; gender?: string } | undefined;
+                return { generalId: card.sourceGeneralId, rarityTier: snapshot?.rarityTier, gender: snapshot?.gender, stars: card.stars };
+            }),
+        };
     }
 
     /**
@@ -909,7 +958,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._picked = [];
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
-            this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)));
+            this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
             const enrolled = this._snapshot();
             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
             this._deps.onChanged?.();
@@ -1085,6 +1134,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._refreshSession();
         this._refreshInterrupt();
         this._maybeOpenTacticReplace();
+        void this._makeUpFestival();
     }
 
     /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
@@ -1822,7 +1872,47 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 把結業交給結業卡（onGraduated）並記下已觸發 */
     private _fireGraduated(snap: Readonly<AcademyStateSnapshot>): void {
         this._graduationFired = true;
-        this._deps.onGraduated?.(snap);
+        if (this._deps.festival && this._festivalOwed(snap)) void this._graduateAfterFestival(snap);
+        else this._deps.onGraduated?.(snap);
+    }
+
+    /** 結業後沒有「下次」，漏掉的風華祭先補演再結算；中途收掉就先不結算，下次再來 */
+    private async _graduateAfterFestival(snap: Readonly<AcademyStateSnapshot>): Promise<void> {
+        if (!(await this._runMissedFestival(snap.childId))) { this._graduationFired = false; return; }
+        this._deps.onGraduated?.(this._snapshot() ?? snap);
+    }
+
+    /** 漏掉的風華祭；已結業且結算過的舊紀錄不再補 */
+    private _festivalOwed(snap: Readonly<AcademyStateSnapshot>): boolean {
+        if (!academyFestivalOwed(snap)) return false;
+        return !snap.graduated || !this._deps.roster().find((g) => g.id === snap.childId)?.graduationRating;
+    }
+
+    /** 進學府時補演（QA 快進、顯示不了或上次中途關掉而漏掉的） */
+    private async _makeUpFestival(): Promise<void> {
+        const snap = this._snapshot();
+        if (!snap || !this._deps.festival || this._rivalShowing || !this._festivalOwed(snap)) return;
+        // 第 31 回合的結算還沒按確認：按下去時本來就會演
+        if (this._mode === 'settling' && this._settle?.turn === autumnFestivalEndTurn()) return;
+        if (snap.graduated) {
+            if (!this._graduationFired && !this._prayer) this._fireGraduated(snap);
+            return;
+        }
+        if (await this._runMissedFestival(snap.childId)) this._refreshSession();
+    }
+
+    /** 回 false＝這次沒領成（中途收掉、存檔失敗）；演出出錯回 true，不擋後面流程（紀錄保留） */
+    private async _runMissedFestival(childId: string): Promise<boolean> {
+        if (this._rivalShowing) return false;
+        this._rivalShowing = true;
+        try {
+            return await this._playFestival(childId);
+        } catch (err) {
+            console.warn('[AcademyFlow] 風華祭補演失敗', err);
+            return true;
+        } finally {
+            this._rivalShowing = false;
+        }
     }
 
     /** 祈禱結果面板的確定鈕（演出中也可當跳過）：收起面板；被擋住的結業結算此時才開 */
@@ -1865,6 +1955,98 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._fireGraduated(snap);
         return true;
     }
+
+    /** 玩家按的「確認」：這回合有勁敵比分就先演比試結果頁，看完才走原本的 confirm（期末因此是比試→典禮→成績單→結業頁） */
+    private async _confirmByPlayer(): Promise<void> {
+        if (this._rivalShowing) return;
+        const settle = this._mode === 'settling' && !this._busy ? this._settle : null;
+        const snap = this._snapshot();
+        if (settle?.rival && snap && this._deps.showRivalResult) {
+            this._rivalShowing = true;
+            try {
+                const child = this._deps.roster().find((g) => g.id === snap.childId);
+                const shown = this._deps.showRivalResult({
+                    result: settle.rival, studentId: snap.childId, studentName: child?.name ?? snap.childId,
+                    studentArtId: child?.portraitKey?.trim() || snap.childId, studentGender: child?.gender, studentAge: child?.age,
+                });
+                if (shown && !(await shown)) return;
+            } catch (err) {
+                console.warn('[AcademyFlow] 勁敵比試頁失敗，照原流程確認', err);
+            } finally {
+                this._rivalShowing = false;
+            }
+            if (this._settle !== settle) return;
+        }
+        if (settle && snap && settle.turn === autumnFestivalEndTurn() && this._deps.festival) {
+            this._rivalShowing = true;
+            try {
+                if (!(await this._playFestival(snap.childId))) return;
+            } catch (err) {
+                console.warn('[AcademyFlow] 風華祭大賽頁失敗，照原流程確認', err);
+            } finally {
+                this._rivalShowing = false;
+            }
+            if (this._settle !== settle) return;
+        }
+        await this.confirm();
+    }
+
+    /**
+     * 風華祭排名賽：先記下名次（還沒領）並落盤 → 演 → 看完才發獎落盤；已領過直接回 true。
+     * 回 false＝存檔失敗或畫面中途收掉，下次再演同一名次；顯示不了（show 回 null）保留紀錄、回 true 放行。
+     * 補演時五維可能已經變了：算出的名次與當初不同，就只秀定案名次的簡單結果頁，不讓人重抽。
+     */
+    private async _playFestival(childId: string): Promise<boolean> {
+        const record = this._store.read();
+        if (!record || !this._deps.festival) return true;
+        const snap = record.committed;
+        if (snap.festivalContest?.rewardClaimed === true) return true;
+        const child = this._deps.roster().find((g) => g.id === childId);
+        const artId = child?.portraitKey?.trim() || childId;
+        const cast = academyFestivalCast(snap.prngSeedHex, artId);
+        const fresh = academyFestivalResultOf(snap, cast);
+        const rank = snap.festivalContest?.rank ?? fresh.rank;
+        const result = rank === fresh.rank ? fresh : { ...fresh, rank, reward: festivalRewardOfRank(rank) };
+        if (!snap.festivalContest && !(await this._saveFestival(record, { ...snap, festivalContest: { rank, rewardClaimed: false } }))) return false;
+        const affinityIds = (state: Readonly<AcademyStateSnapshot>): string[] =>
+            [...cast.teammates, ...academyCourseRoster(state).map((m) => mentorArtIdOf(m.id) ?? m.id)];
+        let onStage = false;
+        const shown = this._deps.festival.show({
+            result, cast, studentId: childId, studentName: child?.name ?? childId, studentArtId: artId,
+            studentGender: child?.gender, studentAge: child?.age, rewardGranted: true, resultOnly: rank !== fresh.rank,
+            affinity: academyFestivalAffinityGains(snap, result, affinityIds(snap)), onStageReward: () => { onStage = true; },
+        });
+        if (!shown) return true;
+        if (!(await shown)) return false;
+        const after = this._store.read();
+        if (!after || after.committed.childId !== snap.childId) return false;
+        const ids = affinityIds(after.committed);
+        const claimed = claimAcademyFestivalReward(after.committed, result, ids);
+        if (claimed === after.committed) return true;
+        if (!(await this._saveFestival(after, claimed))) return false;
+        if (!onStage) {
+            try {
+                await this._deps.festival.reward?.(result.reward.knowledgePoints, academyFestivalAffinityGains(after.committed, result, ids));
+            } catch (err) {
+                console.warn('[AcademyFlow] 風華祭領獎畫面失敗（獎勵已入帳）', err);
+            }
+        }
+        return true;
+    }
+
+    private async _saveFestival(record: NonNullable<ReturnType<AcademyRecordCache['read']>>, committed: AcademyStateSnapshot): Promise<boolean> {
+        this._store.replace({ ...record, committed });
+        try {
+            await this._persist();
+            return true;
+        } catch {
+            this._store.replace(record);
+            this._deps.toast(this._t('sess.err.save'));
+            return false;
+        }
+    }
+
+    private _rivalShowing = false;
 
     /** 結算畫面的「確認」：確認紀錄後回到可操作狀態；已結業則關閉修業畫面 */
     public async confirm(): Promise<void> {
@@ -2455,7 +2637,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 return;
             }
             case 'shop': this.openShop(); return;
-            case 'confirm': await this.confirm(); return;
+            case 'confirm': await this._confirmByPlayer(); return;
             case 'eventA': await this.pickEventOption('A'); return;
             case 'eventB': await this.pickEventOption('B'); return;
             case 'interrupt': await this.resolveInterrupt(); return;

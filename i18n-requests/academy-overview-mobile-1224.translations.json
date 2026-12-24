@@ -1,0 +1,18 @@
+{
+  "task": "academy-overview-mobile-1224",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in academy-overview-mobile-1224.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "academy.grad.gains": "This Year",
+      "academy.grad.more": "See All"
+    },
+    "zh-CN": {
+      "academy.grad.gains": "本年收获",
+      "academy.grad.more": "查看全部"
+    },
+    "ja": {
+      "academy.grad.gains": "今年の成果",
+      "academy.grad.more": "すべて見る"
+    }
+  }
+}

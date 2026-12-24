@@ -32,15 +32,15 @@ class FakeWallet implements WalletAuthority {
 
 const child = (): GeneralConfig => ({ id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30 }) as unknown as GeneralConfig;
 
-async function rig(opts: { bindApi?: boolean; serverLinked?: boolean } = {}): Promise<{ session: GameSession; wallet: FakeWallet; toasts: Array<{ amount: number; streak: boolean }> }> {
+async function rig(opts: { bindApi?: boolean; serverLinked?: boolean } = {}): Promise<{ session: GameSession; wallet: FakeWallet; toasts: Array<{ amount: number; streak: boolean; streakAmount: number }> }> {
     const session = new GameSession();
     session.setRosterStore(new InMemoryRosterStore([child()]));
     session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
     session.setRandomSource(() => 0.4);
     session.setDailyJadeServerProbe(() => opts.serverLinked === true);
-    const toasts: Array<{ amount: number; streak: boolean }> = [];
+    const toasts: Array<{ amount: number; streak: boolean; streakAmount: number }> = [];
     session.setEventEmitter({
-        emit: (name: string, payload?: unknown) => { if (name === GAME_SESSION_EVENTS.DailyJadeGranted) toasts.push(payload as { amount: number; streak: boolean }); },
+        emit: (name: string, payload?: unknown) => { if (name === GAME_SESSION_EVENTS.DailyJadeGranted) toasts.push(payload as { amount: number; streak: boolean; streakAmount: number }); },
     });
     await session.load();
     const wallet = new FakeWallet();
@@ -123,9 +123,11 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         for (let i = 0; i < 6; i++) { session.recordLoginAt(DAY_ONE + i * DAY_MS); await settle(); }
         assert.equals(300, wallet.balance('gems'));
         assert.equals(false, toasts[toasts.length - 1].streak);
+        assert.equals(0, toasts[toasts.length - 1].streakAmount);
         session.recordLoginAt(DAY_ONE + 6 * DAY_MS); await settle();
         assert.equals(300 + 50 + 175, wallet.balance('gems'));
         assert.equals(225, toasts[toasts.length - 1].amount);
+        assert.equals(175, toasts[toasts.length - 1].streakAmount, '連登小字只顯示加贈那段');
         assert.equals(true, toasts[toasts.length - 1].streak);
         session.recordLoginAt(DAY_ONE + 6 * DAY_MS + 5000); await settle();
         assert.equals(525, wallet.balance('gems'), '同日再登入不重領加贈');
@@ -159,6 +161,35 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         session.recordLoginAt(DAY_ONE + DAY_MS); await settle();
         assert.equals(250, wallet.balance('gems'), '登入 50 與出巡 100 各領各的');
         assert.equals(null, dailyOutingJadeClaim('2026-12-01', { ...DAILY_JADE_CONFIG, outingFirst: { ...DAILY_JADE_CONFIG.outingFirst, enabled: false } }));
+    });
+
+    suite.test('出巡撤退：靈玉 ×0.7 取整（70），同日 grantKey 相同不重複入帳', async () => {
+        const { session, wallet, toasts } = await rig();
+        await session.claimOutingDailyJade(DAY_ONE, true); await settle();
+        assert.equals(70, wallet.balance('gems'));
+        assert.equals(70, toasts[0].amount);
+        await session.claimOutingDailyJade(DAY_ONE + 3_600_000); await settle();
+        assert.equals(70, wallet.balance('gems'), '同日撤退後再完整出巡不再給');
+        assert.equals(70, DAILY_JADE_CONFIG.outingFirst.retreatAmount);
+        assert.equals(Math.round(DAILY_JADE_CONFIG.outingFirst.amount * 0.7), DAILY_JADE_CONFIG.outingFirst.retreatAmount);
+    });
+
+    suite.test('出巡靈玉發放回報成敗：成功回實得靈玉（100）；同日重送回 0（仍是成功）；API 回失敗或拋錯回 null（呼叫端保留快照）；沒綁 API 回 0（沒有可發放的）', async () => {
+        const { session, wallet } = await rig();
+        assert.equals(100, await session.claimOutingDailyJade(DAY_ONE), '首次成功回實得 100');
+        assert.equals(0, await session.claimOutingDailyJade(DAY_ONE + 3_600_000), '同日重送實得 0（不是失敗）');
+        assert.equals(100, wallet.balance('gems'));
+
+        const failing = await rig({ bindApi: false });
+        failing.session.setRewardApi({ cmd: async () => ({ v: 1, reqId: 'r', ok: false, errorCode: 'E', reason: 'E', message: 'm', retryable: true, serverTime: 0 }) } as never);
+        assert.equals(null, await failing.session.claimOutingDailyJade(DAY_ONE), 'API 失敗要回 null');
+
+        const throwing = await rig({ bindApi: false });
+        throwing.session.setRewardApi({ cmd: async () => { throw new Error('boom'); } } as never);
+        assert.equals(null, await throwing.session.claimOutingDailyJade(DAY_ONE), '例外要回 null');
+
+        const unbound = await rig({ bindApi: false });
+        assert.equals(0, await unbound.session.claimOutingDailyJade(DAY_ONE), '沒綁 API 沒有可發放的，回 0（不是失敗）');
     });
 
     suite.test('出巡：連線模式不發', async () => {

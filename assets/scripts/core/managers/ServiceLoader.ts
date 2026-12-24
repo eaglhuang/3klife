@@ -102,6 +102,7 @@ import { isApiFail } from "../../shared/api/ApiProtocol";
 import { evaluateInsight, type InsightDecision } from "../dialogue/NpcDialogueCache";
 import { FriendshipService } from "../services/FriendshipService";
 import { FUN_STAGE_LINES_JSON, normalizeStageLines, setStageLines } from '../fun/FunStageLines';
+import { percentView, setGraduationSnapshotSource } from '../systems/StatLayers';
 import { FRIENDSHIP_ACTION_WEIGHTS_JSON } from "../systems/FriendshipActionEngine";
 import { DEFAULT_STORY_CONFIG, normalizeStoryConfig, STORY_CONFIG_JSON, type StoryConfigV1 } from "../../shared/story/StoryConfig";
 import { ITEM_CONFIG_JSON, normalizeItemConfig, DEFAULT_ITEM_CONFIG, type ItemConfigV1 } from "../../shared/item/ItemConfig";
@@ -173,13 +174,15 @@ export class ServiceLoader {
                 hasCommonAncestor: false,
             }).synergyBonus;
             return computeFamilyCompatibilityK({
-                fatherStats: father.stats,
-                motherStats: mother.stats,
+                fatherStats: percentView(father).stats,
+                motherStats: percentView(mother).stats,
                 pairRecord,
                 epithetSynergyBonus,
             }).totalK;
         },
     });
+    /** 舊培育畢業生的戰場外數值要畢業快照：接一次，所有走 StatLayers 的呼叫端都吃得到 */
+    private readonly statSnapshots = setGraduationSnapshotSource((childId) => this.nurture.graduationStatsJsonOf(childId));
     /** loadUltimateDefinitions() 載入後的奧義母表（只留 id 與繼承基因）；子嗣奧義覺醒用 */
     private ultimateDefinitions: ChildUltimateDefinition[] = [];
     /** 奧義 id → 顯示名（PROG-2-1780）；loadUltimateDefinitions() 載入，含沒有繼承基因的奧義 */
@@ -273,11 +276,6 @@ export class ServiceLoader {
 
         this.battle.setEventSystem(this.event);
         this.game.setEventSystem(this.event);
-        // 每日靈玉入帳提示：圖示＋數字為主（靈玉 +50；連登滿週另標連登加贈）
-        this.event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean }) => {
-            const key = payload.streak ? 'toast.daily_jade_streak' : 'toast.daily_jade';
-            this.event.emit('SHOW_TOAST', { message: this.i18n.t(key, String(payload.amount)), duration: 2.5 });
-        });
         // 戰場招式名走 i18n（battle.skill_name.<id>）；語系切換後 t() 即時反映
         setBattleSkillNameTranslator((key, ...args) => this.i18n.t(key, ...args));
         this.effect.setup(this.pool);

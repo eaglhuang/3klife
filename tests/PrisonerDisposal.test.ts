@@ -138,7 +138,7 @@ export function createPrisonerDisposalSuite(): TestSuite {
         assert.equals('黃金 2000、城市兵源 500', v.texts.optRecruitSub);
         assert.equals('每季情報 7、資源 85', v.texts.optImprisonSub);
         assert.equals('名聲 +300', v.texts.optReleaseSub);
-        assert.equals('魏  武力 90  統率 88', v.texts.dispMeta);
+        assert.equals('魏  武力 272  統率 266', v.texts.dispMeta);
         assert.isTrue(!v.enabled.btnDispSecondary);
         await c.confirm();
         assert.equals('回大廳', c.getView().texts.btnDispPrimaryLabel);
@@ -148,9 +148,9 @@ export function createPrisonerDisposalSuite(): TestSuite {
     suite.test('武將名旁的陣營不露出英文代碼：enemy 顯示「在野」，蜀魏吳照舊', () => {
         const { c, prison } = rig({ uids: ['a'] });
         (prison.pending[0].target as { faction: string }).faction = 'enemy';
-        assert.equals('在野  武力 90  統率 88', c.getView().texts.dispMeta);
+        assert.equals('在野  武力 272  統率 266', c.getView().texts.dispMeta);
         (prison.pending[0].target as { faction: string }).faction = 'shu';
-        assert.equals('蜀  武力 90  統率 88', c.getView().texts.dispMeta);
+        assert.equals('蜀  武力 272  統率 266', c.getView().texts.dispMeta);
         assert.isFalse(/enemy/i.test(c.getView().texts.dispMeta));
     });
 

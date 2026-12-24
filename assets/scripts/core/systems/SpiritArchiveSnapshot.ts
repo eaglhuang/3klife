@@ -14,6 +14,7 @@
  * 之後 UI 只拿來顯示，不會再改它。
  */
 import { BATTLE_MILESTONES, BattleRecordLike, milestoneDisplayName } from './BattleRecordStats';
+import { percentStatOf } from './StatLayers';
 
 export interface SpiritSnapshotStats {
     str: number;
@@ -109,10 +110,10 @@ export function buildSpiritArchiveSnapshot(
     context: SpiritSnapshotContext,
 ): SpiritArchiveSnapshot {
     const stats: SpiritSnapshotStats = {
-        str: finiteOrZero(general.str),
-        int: finiteOrZero(general.int),
-        lea: finiteOrZero(general.lea),
-        pol: finiteOrZero(general.pol),
+        str: finiteOrZero(percentStatOf(general, 'str')),
+        int: finiteOrZero(percentStatOf(general, 'int')),
+        lea: finiteOrZero(percentStatOf(general, 'lea')),
+        pol: finiteOrZero(percentStatOf(general, 'pol')),
         luk: finiteOrZero(general.luk),
     };
     return {

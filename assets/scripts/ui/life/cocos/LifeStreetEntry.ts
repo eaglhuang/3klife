@@ -27,7 +27,7 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
-import { getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -169,6 +169,14 @@ export class LifeStreetEntryButton extends Component {
         if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
         const w = this.node.getComponent(Widget);
         if (!w) return;
+        // 矮螢幕：逛逛鈕抬高到推進一季上方（絕對距離）；寬螢幕沿用百分比 11.5%
+        const lift = getHallStreetBottom();
+        const absBottom = lift > 0;
+        if (w.isAbsoluteBottom !== absBottom || w.bottom !== (absBottom ? lift : 0.115)) {
+            w.isAbsoluteBottom = absBottom;
+            w.bottom = absBottom ? lift : 0.115;
+            w.updateAlignment();
+        }
         const inset = getHallStreetInset();
         // 預設右緣 2%（百分比）；安全區比它大時改用絕對距離
         if (inset > 0) {

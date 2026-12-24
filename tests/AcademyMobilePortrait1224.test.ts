@@ -116,7 +116,7 @@ export function createAcademyMobilePortrait1224Suite(): TestSuite {
         const bg = skin.slots['academy.interrupt.m.backdrop.bg'].color ?? '';
         assert.equals(9, bg.length, '背景色帶 alpha');
         assert.isTrue(parseInt(bg.slice(7, 9), 16) < 255, '背景不是全不透明');
-        assert.equals('#B3261E', skin.slots['academy.interrupt.m.band.bg'].color);
+        assert.equals('#E0574A', skin.slots['academy.interrupt.m.band.bg'].color);
         const layout = readJson<{ root: unknown }>('assets/resources/ui-spec/layouts/academy-interrupt-main.portrait.json');
         const all: Array<{ name: string; height?: number; type?: string; id?: string }> = [];
         const walk = (n: { name: string; height?: number; children?: unknown[]; type?: string; id?: string }): void => {

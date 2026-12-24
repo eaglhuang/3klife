@@ -63,9 +63,9 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
         return {
             portrait, scale, w, h,
             bar: { x: 0, y: 0, w, h: 110 },
-            back: { x: 16, y: 12, w: 148, h: 86 },
-            title: { x: 182, y: 14, w: w - 202, h: 48 },
-            sub: { x: 182, y: 62, w: w - 202, h: 34 },
+            back: { x: w - 196, y: 12, w: 176, h: 96 },
+            title: { x: 24, y: 14, w: w - 236, h: 48 },
+            sub: { x: 24, y: 62, w: w - 236, h: 34 },
             art: { x: 0, y: 110, w, h: 454 },
             figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
             nth: { x: 20, y: 130, w: 176, h: 50 },
@@ -207,8 +207,8 @@ export function moveColumns(L: GeneralDetailLayout): { tactics: MoveColumn; ulti
     const cellH = L.portrait ? 112 : 116;
     const column = (cx: number, cw: number, y: number): MoveColumn => ({
         head: { x: cx, y, w: cw - 220, h: 52 },
-        pager: { x: cx + cw - 210, y: y - 4, w: 210, h: 58 },
-        cells: [0, 1].map((i) => ({ x: cx, y: y + 60 + i * (cellH + 14), w: cw, h: cellH })),
+        pager: { x: cx + cw - 210, y: y - (L.portrait ? 20 : 4), w: 210, h: L.portrait ? 84 : 58 },
+        cells: [0, 1].map((i) => ({ x: cx, y: y + (L.portrait ? 64 : 60) + i * (cellH + 14), w: cw, h: cellH })),
     });
     if (L.portrait) return { tactics: column(x, w, L.panel.y + 130), ultimates: column(x, w, L.panel.y + 452) };
     const each = (w - 28) / 2;
@@ -221,7 +221,7 @@ export function lifeRects(L: GeneralDetailLayout): { cells: PickerRect[]; note: 
     const cells = grid(L, L.panel.y + (P ? 126 : 126), P ? 142 : 112, 12);
     const last = cells[CARDS_PER_PAGE - 1];
     const y = last.y + last.h + 12;
-    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + 10, w: 210, h: 58 } };
+    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + (P ? 0 : 10), w: 210, h: P ? 84 : 58 } };
 }
 
 export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; all: PickerRect; cells: PickerRect[]; empty: PickerRect }
@@ -229,22 +229,28 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
     const P = L.portrait;
-    const others = P ? 200 : 160;
-    const cells = grid(L, y + others + 60, P ? 130 : 116, 12);
+    const others = P ? 216 : 160;
+    const cells = grid(L, y + others + (P ? 64 : 60), P ? 130 : 116, 12);
     return {
         head: { x, y: y + 18, w: w * 0.45, h: 54 },
         value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
         bar: { x, y: y + 80, w, h: 26 },
         hint: { x, y: y + 112, w: w - 290, h: 42 },
-        all: { x: x + w - 270, y: y + 106, w: 270, h: 48 },
+        all: { x: x + w - 270, y: y + (P ? 110 : 106), w: 270, h: P ? 86 : 48 },
         others: { x, y: y + others, w: w - 230, h: 52 },
-        pager: { x: x + w - 210, y: y + others - 4, w: 210, h: 58 },
+        pager: { x: x + w - 210, y: y + others - (P ? 20 : 4), w: 210, h: P ? 84 : 58 },
         cells,
         empty: { x, y: cells[0].y, w, h: 220 },
     };
 }
 
-export interface PopupRects { box: PickerRect; title: PickerRect; left: PickerRect; right: PickerRect; relation: PickerRect; body: PickerRect; close: PickerRect; go: PickerRect; wide: PickerRect }
+export interface PopupRects {
+    box: PickerRect; title: PickerRect; left: PickerRect; right: PickerRect; relation: PickerRect; body: PickerRect; close: PickerRect; go: PickerRect; wide: PickerRect;
+    /** 關係小視窗三鈕並排（關掉／看他的關係／人生檔案） */
+    closeTrio: PickerRect; goTrio: PickerRect; lifeTrio: PickerRect;
+    /** 關係小視窗沒有「看他的關係」時：關掉、人生檔案各占一半 */
+    closeHalf: PickerRect; lifeHalf: PickerRect;
+}
 /** 中間的小視窗：標題、兩個頭像夾關係名（看招式時沒有）、說明、按鈕；long 是看生平長文 */
 export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false): PopupRects {
     const P = L.portrait;
@@ -259,7 +265,15 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
     const bodyY = y + (faces ? 124 + face : 106);
     const footY = y + h - 152;
     const closeW = iw * 0.4;
+    const gap = 16;
+    const trio = (iw - gap * 2) / 3;
+    const half = (iw - gap) / 2;
     return {
+        closeTrio: { x: ix, y: footY, w: trio, h: 112 },
+        goTrio: { x: ix + trio + gap, y: footY, w: trio, h: 112 },
+        lifeTrio: { x: ix + (trio + gap) * 2, y: footY, w: trio, h: 112 },
+        closeHalf: { x: ix, y: footY, w: half, h: 112 },
+        lifeHalf: { x: ix + half + gap, y: footY, w: half, h: 112 },
         box: { x, y, w, h },
         title: { x: ix, y: y + 34, w: iw, h: 60 },
         left: { x: x + w / 2 - 110 - face, y: y + 106, w: face, h: face },
@@ -269,5 +283,95 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
         close: { x: ix, y: footY, w: closeW, h: 112 },
         go: { x: ix + closeW + 20, y: footY, w: iw - closeW - 20, h: 112 },
         wide: { x: ix, y: footY, w: iw, h: 112 },
+    };
+}
+
+export interface TallRects {
+    figure: { x: number; y: number; h: number }; shade: PickerRect;
+    banner: PickerRect; title: PickerRect; back: PickerRect;
+    prev: PickerRect; next: PickerRect; nth: PickerRect; gift: PickerRect; more: PickerRect; stage: PickerRect; life: PickerRect;
+    /** 右側：戰法圓章／關係頭像，每格下面掛名牌 */
+    rail: PickerRect[]; caps: PickerRect[]; faces: PickerRect[]; faceCaps: PickerRect[];
+    scroll: PickerRect; scrollHead: PickerRect; arts: PickerRect[]; artNames: PickerRect[]; artPager: PickerRect;
+    all: PickerRect; you: PickerRect; flags: PickerRect[]; flagPager: PickerRect;
+    tabs: PickerRect[]; lifePanel: PickerRect;
+}
+/** 右側一次放幾枚戰法、卷軸一次放幾枚奧義、右側幾個頭像、下方幾面旗 */
+export const RAIL_PER_PAGE = 4;
+export const ARTS_PER_PAGE = 5;
+export const RAIL_FACES = 3;
+export const FLAGS_PER_PAGE = 3;
+
+/** 直屏技能、關係兩頁：照 824×1784 的線稿換算；上半部貼頂、下半部貼底 */
+export function tallRects(L: GeneralDetailLayout): TallRects {
+    const u = 780 / 824;
+    const ox = (L.w - 780) / 2;
+    const extra = L.h - 1784 * u;
+    const at = (x: number, y: number, w: number, h: number): PickerRect => ({ x: ox + x * u, y: y * u, w: w * u, h: h * u });
+    const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
+    const each = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
+    return {
+        figure: { x: L.w / 2, y: 90, h: L.h - 200 },
+        shade: { x: 0, y: L.h - 620, w: L.w, h: 620 },
+        banner: at(28, 30, 112, 316), title: at(150, 46, 56, 124), back: at(682, 20, 122, 122),
+        prev: at(20, 374, 90, 90), next: at(116, 374, 90, 90), nth: at(20, 466, 186, 36),
+        gift: at(24, 520, 112, 112), more: at(24, 660, 112, 112), stage: low(20, 980, 130, 130), life: low(16, 1116, 134, 134),
+        rail: each(RAIL_PER_PAGE, (i) => at(648, 206 + i * 192, 132, 132)),
+        caps: each(RAIL_PER_PAGE, (i) => at(618, 334 + i * 192, 192, 46)),
+        faces: each(RAIL_FACES, (i) => at(642, 204 + i * 244, 128, 128)),
+        faceCaps: each(RAIL_FACES, (i) => at(618, 338 + i * 244, 180, 78)),
+        scroll: low(14, 1300, 796, 300), scrollHead: low(322, 1270, 180, 56),
+        arts: each(ARTS_PER_PAGE, (i) => low(48 + i * 152, 1352, 120, 120)),
+        artNames: each(ARTS_PER_PAGE, (i) => low(40 + i * 152, 1490, 136, 70)),
+        artPager: low(208, 1186, 408, 80),
+        all: low(20, 1270, 160, 160), you: low(18, 1446, 172, 168),
+        flags: each(FLAGS_PER_PAGE, (i) => low(208 + i * 204, 1262, 176, 354)),
+        flagPager: low(300, 1170, 320, 80),
+        tabs: each(GENERAL_DETAIL_TAB_COUNT, (i) => low(12 + i * 163, 1636, 148, 140)),
+        lifePanel: { x: 20, y: L.h - 1010, w: L.w - 40, h: 850 },
+    };
+}
+
+/** 直屏能力頁（大畫面）：照定稿的 412×892 座標換算。多出的高度給鑄金框與立繪，框以下整塊下移。 */
+export interface HeroRects {
+    tally: PickerRect; cards: PickerRect; cardsBar: PickerRect; back: PickerRect;
+    frame: PickerRect; stage: PickerRect; clip: PickerRect; art: PickerRect; shade: PickerRect; sparks: PickerRect[];
+    badge: PickerRect; plate: PickerRect; plateText: PickerRect;
+    stars: PickerRect[]; rarity: PickerRect; rank: PickerRect; name: PickerRect; line: PickerRect;
+    powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
+    side: PickerRect[]; prev: PickerRect; next: PickerRect;
+    aptitudes: PickerRect[]; stats: PickerRect[]; gear: PickerRect; main: PickerRect; star: PickerRect;
+}
+/** 定稿寬 412 → 設計寬 780 */
+export const HERO_UNIT = 780 / 412;
+
+/** 能力頁人物取景（定稿座標），全武將共用：放大倍率、人物中心 x、原圖頂端 y；原圖照比例，超出格子的裁掉 */
+export const HERO_FIGURE = { zoom: 1.26, centerX: 196, top: 84 };
+
+export function heroRects(L: GeneralDetailLayout): HeroRects {
+    const u = HERO_UNIT;
+    const ox = (L.w - 780) / 2;
+    const extra = L.h - 892 * u;
+    const at = (x: number, y: number, w: number, h: number): PickerRect => ({ x: ox + x * u, y: y * u, w: w * u, h: h * u });
+    /** 跟著框底走 */
+    const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
+    const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
+    const { zoom, centerX, top } = HERO_FIGURE;
+    const art = at(centerX - 200 * zoom, top, 400 * zoom, 556 * zoom);
+    return {
+        tally: at(4, 64, 56, 56), cards: at(62, 66, 200, 32), cardsBar: at(62, 102, 184, 11), back: at(344, 66, 52, 52),
+        frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
+        art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
+        sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
+        badge: at(-8, 118, 72, 72), plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
+        stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
+        rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
+        powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),
+        // 右緣收在框內（406→398），鈕距 14
+        side: Array.from({ length: 5 }, (_, i) => at(354, 174 + i * 58, 44, 44)),
+        prev: at(14, 420, 44, 44), next: at(354, 478, 44, 44),
+        aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
+        stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),
+        gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
     };
 }

@@ -1,4 +1,5 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+import { tapGuard } from '../systems/TapGuardCore';
 import { backdropIndexBelowOwner, isNodeShown, pickBackdropOwnerIndex } from './UIBackdropLayout';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
@@ -237,6 +238,7 @@ export class UIManager {
                 break;
         }
         this._syncUIBackdrop();
+        tapGuard.markTransition();
         return true;
     }
 
@@ -267,6 +269,7 @@ export class UIManager {
                 break;
         }
         this._syncUIBackdrop();
+        tapGuard.markTransition();
         return true;
     }
 

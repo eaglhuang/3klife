@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "academy-midterm-main",
+  "layoutPortrait": "academy-midterm-main.portrait",
   "skin": "academy-midterm-default",
   "validation": {
     "devices": [

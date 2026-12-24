@@ -1,0 +1,245 @@
+// @spec-source → 手機戰場版面規格-1222（使用者 2026-12-22 核可示意圖）
+/**
+ * BattlePhoneLayout — 手機戰場版面（純函式，不依賴 cc）
+ *
+ * 單位是手機螢幕 px，左上角為原點；呼叫端用當下的縮放倍率換成設計單位。
+ * 只在畫面短邊小於 600 px 時使用；平板與電腦維持原版面。
+ *
+ * Unity 對照：像把 RectTransform 的 anchor 與 offset 集中寫在一個函式裡，轉向時整份重算。
+ */
+export interface PhoneRect { x: number; y: number; w: number; h: number }
+export interface PhoneInsets { left: number; right: number; top: number; bottom: number }
+
+/** 常駐元件；可點的至少 48x48（主要按鈕：兵卡、計謀、出陣、奧義、結束回合至少 60x60）、間隔至少 8 */
+export type PhoneHudId =
+    | 'status' | 'speed' | 'auto' | 'menu'
+    | 'tally0' | 'tally1' | 'tally2' | 'tally3'
+    | 'officer' | 'tactics' | 'duel' | 'ultimate' | 'skillHelp' | 'endTurn' | 'home';
+
+export type PhoneMenuId = 'delegate' | 'log' | 'setting' | 'help' | 'exit';
+
+export interface BattlePhoneLayout {
+    orientation: 'landscape' | 'portrait';
+    buttons: Partial<Record<PhoneHudId, PhoneRect>>;
+    /** 不用點：血條那格、鼓舞條、提示訊息 */
+    bars: PhoneRect;
+    spBar: PhoneRect;
+    toast: PhoneRect;
+    /** 直拿時戰場可用的範圍；橫拿為整個畫面 */
+    board: PhoneRect;
+    menuPanel: PhoneRect;
+    menuItems: Record<PhoneMenuId, PhoneRect>;
+    officerPanel: PhoneRect;
+    officerFaces: PhoneRect[];
+    officerCasts: PhoneRect[];
+    officerClose: PhoneRect;
+    tutorial: PhoneRect;
+    tutorialNext: PhoneRect;
+    tutorialFold: PhoneRect;
+}
+
+export const PHONE_SHORT_SIDE_MAX = 600;
+/** 直拿戰場的總開關；關掉就回到「請把手機轉橫」，橫拿不受影響 */
+export const PHONE_PORTRAIT_SWITCH = { enabled: true };
+export const PHONE_MIN_TOUCH = 48;
+export const PHONE_MIN_GAP = 8;
+/** 戰鬥中一直要按的主要按鈕：兵卡、計謀、出陣、奧義、結束回合 */
+export const PHONE_MAIN_TOUCH = 60;
+/** 沒有瀏海時左右至少留的邊距 */
+const SIDE_MIN = 12;
+const OFFICER_COUNT = 4;
+/** 部將列一格的寬與格距（橫拿）；最多主將＋4 位副將 */
+export const PHONE_OFFICER_CELL = 52;
+export const PHONE_OFFICER_CELL_GAP = 4;
+const OFFICER_ROW_MAX = PHONE_OFFICER_CELL * 5 + PHONE_OFFICER_CELL_GAP * 4;
+
+const rect = (x: number, y: number, w: number, h: number): PhoneRect => ({ x, y, w, h });
+
+export function isPhoneBattleScreen(width: number, height: number): boolean {
+    const short = Math.min(width, height);
+    return short > 0 && short < PHONE_SHORT_SIDE_MAX;
+}
+
+function menuItemsOf(p: PhoneRect): Record<PhoneMenuId, PhoneRect> {
+    const cell = (col: number, row: number): PhoneRect => rect(p.x + 12 + col * 92, p.y + 10 + row * 68, 84, 60);
+    // 退出獨自放右下，與其他鈕隔一格，避免誤按
+    return { delegate: cell(0, 0), log: cell(1, 0), setting: cell(2, 0), help: cell(0, 1), exit: cell(2, 1) };
+}
+
+function tutorialOf(p: PhoneRect): Pick<BattlePhoneLayout, 'tutorial' | 'tutorialNext' | 'tutorialFold'> {
+    const foldX = p.x + p.w - 8 - 48;
+    return { tutorial: p, tutorialNext: rect(foldX - 8 - 84, p.y + 12, 84, 48), tutorialFold: rect(foldX, p.y + 12, 48, 48) };
+}
+
+const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+
+function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
+    const l = Math.max(SIDE_MIN, inset.left);
+    const r = w - Math.max(SIDE_MIN, inset.right);
+    const t = inset.top;
+    const b = h - Math.max(SIDE_MIN, inset.bottom + 3);
+    const barsX = l + 144;
+    const bars = rect(barsX, t + 8, r - 172 - barsX, 48);
+    const toastW = Math.min(340, bars.w);
+    // 矮螢幕（高度扣掉網址列後常見）四張直排會被下緣切掉：改兩欄兩列，其他元件往右讓一欄
+    const grid = t + 66 + 4 * 66 + 3 * PHONE_MIN_GAP > b;
+    const tally = (i: number): PhoneRect => (grid
+        ? rect(l + Math.floor(i / 2) * 74, t + 64 + (i % 2) * 74, 66, 66)
+        : rect(l, t + 66 + i * 74, 66, 66));
+    const side = grid ? l + 148 : l + 74;
+    const officerPanel = rect(side, b - 140, 408, 142);
+    const menuPanel = rect(r - 292, t + 64, 292, 148);
+    return {
+        orientation: 'landscape',
+        buttons: {
+            status: rect(l, t + 8, 132, 48),
+            speed: rect(r - 160, t + 8, 48, 48),
+            auto: rect(r - 104, t + 8, 48, 48),
+            menu: rect(r - 48, t + 8, 48, 48),
+            tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
+            // 左下整列，右端讓出奧義說明鈕
+            officer: rect(l + 74, b - 56, Math.min(OFFICER_ROW_MAX, r - 280 - (l + 74)), 56),
+            skillHelp: rect(r - 272, b - 48, 48, 48),
+            tactics: rect(r - 128, b - 128, 60, 60),
+            duel: rect(r - 60, b - 128, 60, 60),
+            ultimate: rect(r - 216, b - 80, 80, 80),
+            endTurn: rect(r - 128, b - 60, 128, 60),
+        },
+        bars,
+        spBar: rect(r - 100, b - 148, 100, 16),
+        toast: rect(bars.x + (bars.w - toastW) / 2, t + 66, toastW, 30),
+        board: rect(0, 0, w, h),
+        menuPanel,
+        menuItems: menuItemsOf(menuPanel),
+        officerPanel,
+        officerFaces: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 22 + i * 84, officerPanel.y + 8, 56, 56)),
+        officerCasts: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 12 + i * 84, officerPanel.y + 86, 76, 48)),
+        officerClose: rect(officerPanel.x + 348, officerPanel.y + 12, 48, 48),
+        ...tutorialOf(rect(side, t + 62, 300, 72)),
+    };
+}
+
+function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
+    const l = Math.max(SIDE_MIN, inset.left);
+    const r = w - Math.max(SIDE_MIN, inset.right);
+    const span = r - l;
+    const t = inset.top;
+    const b = h - inset.bottom;
+    const boardTop = t + 112;
+    const officerY = b - 244;
+    // 部將整列放在鼓舞條下方
+    const spY = officerY - 24;
+    const board = rect(0, boardTop, w, spY - 7 - boardTop);
+    // 操作列：計謀 60、奧義 80 固定，其餘寬度分給出陣與結束回合
+    const gap = PHONE_MIN_GAP;
+    // 奧義右邊是「？」鈕；窄機時奧義略縮，讓出陣與結束回合仍有 60
+    const fixed = gap * 4 + PHONE_MAIN_TOUCH + PHONE_MIN_TOUCH;
+    const ultW = Math.min(80, span - fixed - PHONE_MAIN_TOUCH * 2);
+    const rest = span - fixed - ultW;
+    const duelW = Math.max(PHONE_MAIN_TOUCH, Math.round(rest * 0.416));
+    const ultX = l + PHONE_MAIN_TOUCH + gap;
+    const helpX = ultX + ultW + gap;
+    const duelX = helpX + PHONE_MIN_TOUCH + gap;
+    const endX = duelX + duelW + gap;
+    const cardW = (span - PHONE_MIN_GAP * 3) / 4;
+    const tally = (i: number): PhoneRect => rect(l + i * (cardW + PHONE_MIN_GAP), b - 180, cardW, 84);
+    const menuPanel = rect(r - 292, t + 60, 292, 148);
+    // 直拿放不下橫拿的 408 寬，關閉鈕改放上方標題列
+    const officerPanel = rect(l, officerY - 8 - 198, span, 198);
+    const castW = Math.min(76, (span - 16 - PHONE_MIN_GAP * (OFFICER_COUNT - 1)) / OFFICER_COUNT);
+    const step = (span - 16 - castW) / (OFFICER_COUNT - 1);
+    const toastW = Math.min(340, span);
+    return {
+        orientation: 'portrait',
+        buttons: {
+            status: rect(l, t + 4, span - 168, 48),
+            speed: rect(r - 160, t + 4, 48, 48),
+            auto: rect(r - 104, t + 4, 48, 48),
+            menu: rect(r - 48, t + 4, 48, 48),
+            tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
+            officer: rect(l, officerY, span, 56),
+            tactics: rect(l, b - 72, PHONE_MAIN_TOUCH, 60),
+            ultimate: rect(ultX, b - 84, ultW, 80),
+            skillHelp: rect(helpX, b - 66, PHONE_MIN_TOUCH, PHONE_MIN_TOUCH),
+            duel: rect(duelX, b - 72, duelW, 60),
+            endTurn: rect(endX, b - 72, r - endX, 60),
+            home: rect(r - 64, board.y + board.h - 53, 64, 48),
+        },
+        bars: rect(l, t + 60, span, 46),
+        spBar: rect(l, spY, span, 16),
+        toast: rect(l + (span - toastW) / 2, boardTop + 6, toastW, 30),
+        board,
+        menuPanel,
+        menuItems: menuItemsOf(menuPanel),
+        officerPanel,
+        officerFaces: range(OFFICER_COUNT).map((i) => rect(l + 8 + (castW - 56) / 2 + i * step, officerPanel.y + 64, 56, 56)),
+        officerCasts: range(OFFICER_COUNT).map((i) => rect(l + 8 + i * step, officerPanel.y + 142, castW, 48)),
+        officerClose: rect(r - 56, officerPanel.y + 8, 48, 48),
+        ...tutorialOf(rect(l, boardTop + 4, span, 72)),
+    };
+}
+
+/** 戰場上方提示條（戰場提示、尚未部署）的字級與行高，手機 px */
+export const PHONE_NOTICE_FONT = 14;
+export const PHONE_NOTICE_LINE = 18;
+
+export const PHONE_TUTORIAL_FONT = 13;
+export const PHONE_TUTORIAL_LINE = 17;
+
+/**
+ * 教學卡：短句文字在左、鈕在右（固定高 72）；長句改成文字滿寬在上、鈕在下，卡片往下長，
+ * 最多到戰場範圍的一半高，再長就由文字框縮字。
+ */
+export function phoneTutorialPlan(layout: BattlePhoneLayout, chars: number): { card: PhoneRect; text: PhoneRect; next: PhoneRect; fold: PhoneRect } {
+    const t = layout.tutorial;
+    const sideW = layout.tutorialNext.x - t.x - 12 - 8;
+    const lines = (w: number): number => Math.ceil(chars / Math.max(1, Math.floor(w / PHONE_TUTORIAL_FONT)));
+    if (lines(sideW) * PHONE_TUTORIAL_LINE <= t.h - 8) {
+        return { card: t, text: rect(t.x + 12, t.y + 4, sideW, t.h - 8), next: layout.tutorialNext, fold: layout.tutorialFold };
+    }
+    const textW = t.w - 24;
+    const maxText = layout.board.h / 2 - 72;
+    const textH = Math.min(lines(textW) * PHONE_TUTORIAL_LINE + 4, maxText);
+    const btnY = t.y + 8 + textH + 6;
+    return {
+        card: rect(t.x, t.y, t.w, 8 + textH + 6 + 48 + 8),
+        text: rect(t.x + 12, t.y + 8, textW, textH),
+        next: { ...layout.tutorialNext, y: btnY },
+        fold: { ...layout.tutorialFold, y: btnY },
+    };
+}
+
+/** 兵卡超過 4 張時，把 4 格的總範圍重新均分（橫拿往下排、直拿往右排） */
+export function phoneTallyRects(layout: BattlePhoneLayout, count: number): PhoneRect[] {
+    const first = layout.buttons.tally0!;
+    const last = layout.buttons.tally3!;
+    if (count <= 4) return [first, layout.buttons.tally1!, layout.buttons.tally2!, last].slice(0, Math.max(0, count));
+    if (layout.orientation === 'landscape') {
+        // 兩欄版：超過四張時每欄往下均分，欄數不變
+        if (layout.buttons.tally2!.x !== first.x) {
+            const rows = Math.ceil(count / 2);
+            const rowH = (last.y + last.h - first.y - PHONE_MIN_GAP * (rows - 1)) / rows;
+            return range(count).map((i) => rect(first.x + Math.floor(i / rows) * 74, first.y + (i % rows) * (rowH + PHONE_MIN_GAP), first.w, rowH));
+        }
+        const h = (last.y + last.h - first.y - PHONE_MIN_GAP * (count - 1)) / count;
+        return range(count).map((i) => rect(first.x, first.y + i * (h + PHONE_MIN_GAP), first.w, h));
+    }
+    const w = (last.x + last.w - first.x - PHONE_MIN_GAP * (count - 1)) / count;
+    return range(count).map((i) => rect(first.x + i * (w + PHONE_MIN_GAP), first.y, w, first.h));
+}
+
+/** 這個尺寸的手機可以直拿打（平板仍要轉橫） */
+export function supportsPortraitBattle(width: number, height: number): boolean {
+    return PHONE_PORTRAIT_SWITCH.enabled && height > width && isPhoneBattleScreen(width, height);
+}
+
+/** 手機戰場現在這個方向能不能直接打：橫拿一定可以，直拿看直拿開關。能打就不蓋「請把手機轉橫」 */
+export function phoneBattlePlayable(width: number, height: number): boolean {
+    return isPhoneBattleScreen(width, height) && (width >= height || PHONE_PORTRAIT_SWITCH.enabled);
+}
+
+/** 平板、電腦回 null（維持原版面） */
+export function battlePhoneLayout(width: number, height: number, inset: PhoneInsets): BattlePhoneLayout | null {
+    if (!isPhoneBattleScreen(width, height)) return null;
+    return width >= height ? landscape(width, height, inset) : portrait(width, height, inset);
+}

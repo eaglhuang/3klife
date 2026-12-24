@@ -218,3 +218,80 @@ export function lessonParticlesAt(sceneMs: number, heads: readonly LessonPoint[]
 export function lessonRainbowAlpha(sceneMs: number, burstCount: number): number {
     return burstCount >= 3 ? clamp01((sceneMs - 1400) / 500) : 0;
 }
+
+// ── 飄字（+N）的字寬夾限與同時段錯開（純計算；場景只負責把結果套到節點）──
+
+/** 粗體數字與加號的字寬估算：每字約 0.62 em（偏大，寧可多留空） */
+export const LESSON_FLOAT_CHAR_EM = 0.62;
+/** 飄字放大的最大倍率（規劃用，蓋過出現時的彈跳與縮放） */
+export const LESSON_FLOAT_PEAK = 1.35;
+
+/** 飄字的半寬（畫面單位）：chars 個字、字級 size、總縮放 scale；outline 為描邊寬（左右各加一次） */
+export function lessonFloatHalfWidth(chars: number, size: number, scale: number, outline: number): number {
+    return (Math.max(0, chars) * size * LESSON_FLOAT_CHAR_EM * scale) / 2 + outline * scale;
+}
+
+/** 中心 x 夾進 [-halfScreen + margin, halfScreen - margin]，並計入字寬的一半；字寬放不下時置中 */
+export function clampFloatX(x: number, halfW: number, halfScreen: number, margin: number): number {
+    const lim = Math.max(0, halfScreen - margin - halfW);
+    return x < -lim ? -lim : x > lim ? lim : x;
+}
+
+export interface LessonFloatBox {
+    /** 出現時間（演出毫秒） */
+    startMs: number;
+    /** 出現位置（畫面單位，未夾限） */
+    x: number;
+    y: number;
+    /** 最大放大時的半寬與半高 */
+    halfW: number;
+    halfH: number;
+}
+
+export interface LessonFloatSpot { x: number; y: number }
+
+export interface LessonFloatOpts {
+    /** 畫面半寬，與夾限邊距 */
+    halfScreen: number;
+    margin: number;
+    /** 車道間距（x）與列距（y） */
+    stepX: number;
+    stepY: number;
+    /** 出現時間差在此毫秒內視為同時段 */
+    overlapMs: number;
+}
+
+const FLOAT_LANE_ORDER = [0, -1, 1, -2, 2, -3, 3];
+const FLOAT_ROW_ORDER = [0, 1, -1, 2, -2];
+const FLOAT_GAP = 4;
+
+/**
+ * 同時段的飄字錯開：依出現順序為每顆挑一個位置（先試同一列的左右車道，再試上下列），
+ * 與同時段已排好的字框不重疊；全部排不下就取重疊最少者。每個位置的 x 都已夾進畫面。
+ */
+export function placeLessonFloats(boxes: readonly LessonFloatBox[], opts: LessonFloatOpts): LessonFloatSpot[] {
+    const placed: { startMs: number; x: number; y: number; halfW: number; halfH: number }[] = [];
+    const out: LessonFloatSpot[] = [];
+    for (const b of boxes) {
+        let best: LessonFloatSpot = { x: clampFloatX(b.x, b.halfW, opts.halfScreen, opts.margin), y: b.y };
+        let bestHit = Infinity;
+        let found = false;
+        for (const r of FLOAT_ROW_ORDER) {
+            for (const k of FLOAT_LANE_ORDER) {
+                const x = clampFloatX(b.x + k * opts.stepX, b.halfW, opts.halfScreen, opts.margin);
+                const y = b.y + r * opts.stepY;
+                let hit = 0;
+                for (const p of placed) {
+                    if (Math.abs(p.startMs - b.startMs) >= opts.overlapMs) continue;
+                    if (Math.abs(x - p.x) < b.halfW + p.halfW + FLOAT_GAP && Math.abs(y - p.y) < b.halfH + p.halfH + FLOAT_GAP) hit++;
+                }
+                if (hit === 0) { best = { x, y }; found = true; break; }
+                if (hit < bestHit) { bestHit = hit; best = { x, y }; }
+            }
+            if (found) break;
+        }
+        placed.push({ startMs: b.startMs, x: best.x, y: best.y, halfW: b.halfW, halfH: b.halfH });
+        out.push(best);
+    }
+    return out;
+}

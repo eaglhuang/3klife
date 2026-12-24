@@ -22,6 +22,7 @@ import { offlinePersonalityOf, type OfflineBehaviorGeneral } from './OfflinePers
 import { resolveMaxLifespan } from './GeneralAging';
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
 import chronicleConfigData from '../../../resources/data/season-chronicle-config.json';
+import { addPercentBonus } from './StatLayers';
 
 export interface SeasonChronicleConfig {
     /** 季報是否出市井奇遇二選一；false 時不產生，舊紀錄原樣留在存檔、只是不顯示也不能作答 */
@@ -296,7 +297,7 @@ export function applyEncounterToRoster<T extends EncounterRosterGeneral>(
             next = { ...next, troopAptitude: aptitude };
         }
         if (g.id === leadId && (effect.leadStr ?? 0) > 0) {
-            next = { ...next, str: Math.min(SEASON_CHRONICLE_TUNING.strCap, (g.str ?? 0) + (effect.leadStr ?? 0)) };
+            next = addPercentBonus(next, 'str', effect.leadStr ?? 0, SEASON_CHRONICLE_TUNING.strCap);
         }
         if ((effect.maxVitality ?? 0) > 0) next = { ...next, maxVitality: vitalityMaxOf(g) + (effect.maxVitality ?? 0) };
         if ((effect.elderLifespan ?? 0) > 0 && (g.age ?? 0) >= SEASON_CHRONICLE_TUNING.elderAge) {

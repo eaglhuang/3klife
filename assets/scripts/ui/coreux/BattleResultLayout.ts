@@ -10,21 +10,25 @@ import type { BattleResultT } from './BattleResultText';
 import { UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxHero, uxLineCount, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export const BATTLE_RESULT_BG = 'life/scenes/mil_arena';
-/** 獎勵格一排三個；最多兩排，多的併進最後一格之後不再顯示（結算端已限制可見格數） */
-const colsOf = (p: boolean): number => (p ? 3 : 4);
+/** 尊爵寶藍面板；用這個外框的方框會另外套共用金框（PremiumResultSkin） */
+export const RESULT_PANEL_PAINT = { fill: '#1f4a94', edge: '#c9b36a', line: 3, radius: 16 } as const;
+/** 面板裡的列 */
+const RESULT_ROW_PAINT = { fill: '#173b7a', edge: '#4d6fae', line: 2, radius: 12 } as const;
+/** 獎勵格一排四個；最多兩排，多的併進最後一格之後不再顯示（結算端已限制可見格數） */
+const REWARD_COLS = 4;
 const REWARD_ROWS_MAX = 2;
 
 type Screen = { frame: UxFrame; items: UxItem[] };
 
 const sizes = (p: boolean) => ({
-    pad: p ? 12 : 28, gap: p ? 8 : 16, btnH: p ? 58 : 116,
+    pad: p ? 12 : 28, gap: p ? 8 : 16, btnH: p ? 62 : 126,
     head: p ? 17 : 36, headH: p ? 26 : 56, body: p ? 15 : 33, small: p ? 13 : 29, big: p ? 20 : 44,
     rowH: p ? 50 : 92, cellH: p ? 84 : 150, line: p ? 22 : 44,
 });
 
 function panel(out: UxItem[], r: UxRect, head: string, p: boolean, style: 'row' | 'rowOn' = 'row'): void {
     const z = sizes(p);
-    out.push({ k: 'box', style, ...r });
+    out.push({ k: 'box', style, paint: RESULT_PANEL_PAINT, ...r });
     out.push({ k: 'text', text: head, size: z.head, bold: true, color: 'hi', x: r.x + z.pad, y: r.y + (p ? 4 : 6), w: r.w - z.pad * 2, h: z.headH - (p ? 4 : 6) });
 }
 
@@ -74,7 +78,7 @@ function expRows(out: UxItem[], view: BattleResultView, r: UxRect, rowH: number,
         const badgeW = e.badge ? Math.ceil(uxTextWidth(e.badge, z.small)) + (p ? 14 : 30) : 0;
         const nameW = Math.ceil(uxTextWidth(e.name, z.body)) + 4;
         const lvX = nameX + nameW + 8;
-        out.push({ k: 'box', style: 'row', x: r.x, y, w: r.w, h: rowH });
+        out.push({ k: 'box', style: 'row', paint: RESULT_ROW_PAINT, x: r.x, y, w: r.w, h: rowH });
         out.push({ k: 'head', id: e.id, x: r.x + 4, y: y + (rowH - head) / 2, w: head, h: head });
         out.push({ k: 'text', text: e.name, size: z.body, bold: true, color: 'cream', x: nameX, y: y + 3, w: nameW, h: rowH * 0.5 });
         out.push({ k: 'text', text: e.level, size: z.small, color: 'dim', x: lvX, y: y + 3, w: Math.ceil(uxTextWidth(e.level, z.small)) + 4, h: rowH * 0.5 });
@@ -95,7 +99,7 @@ function causeHeight(view: BattleResultView, w: number, size: number): number {
 
 /** 勝因卡：一個框，上行卡頭（首功武將名字，或「這場的勝因」），下行一句主因 */
 function causeCard(out: UxItem[], view: BattleResultView, r: UxRect, size: number): void {
-    out.push({ k: 'box', style: 'rowOn', x: r.x, y: r.y, w: r.w, h: r.h });
+    out.push({ k: 'box', style: 'rowOn', paint: RESULT_PANEL_PAINT, x: r.x, y: r.y, w: r.w, h: r.h });
     const head = size * 1.3;
     out.push({ k: 'text', text: view.cardHead ?? '', size, bold: true, color: 'hi', x: r.x + 10, y: r.y + 8, w: r.w - 20, h: head });
     out.push({ k: 'text', text: view.cardLine ?? '', size, color: 'cream', wrap: true, x: r.x + 10, y: r.y + 8 + head, w: r.w - 20, h: r.h - 16 - head });
@@ -103,7 +107,6 @@ function causeCard(out: UxItem[], view: BattleResultView, r: UxRect, size: numbe
 
 function rewardCells(out: UxItem[], rewards: readonly ResultRewardView[], r: UxRect, p: boolean): void {
     const z = sizes(p);
-    const REWARD_COLS = colsOf(p);
     const list = rewards.slice(0, REWARD_COLS * REWARD_ROWS_MAX);
     const rows = Math.ceil(list.length / REWARD_COLS);
     const cellW = (r.w - z.gap * (REWARD_COLS - 1)) / REWARD_COLS;
@@ -114,7 +117,7 @@ function rewardCells(out: UxItem[], rewards: readonly ResultRewardView[], r: UxR
         const lh = z.small * 1.3;
         const vh = z.big * 1.2;
         const y0 = y + (cellH - lh * 2 - vh) / 2;
-        out.push({ k: 'box', style: 'rowOn', x, y, w: cellW, h: cellH });
+        out.push({ k: 'box', style: 'rowOn', paint: RESULT_PANEL_PAINT, x, y, w: cellW, h: cellH });
         out.push({ k: 'text', text: c.label, size: z.small, color: 'dim', align: 'center', x: x + 4, y: y0, w: cellW - 8, h: lh });
         out.push({ k: 'text', text: c.value, size: Math.min(z.big, Math.floor((cellW - 8) / Math.max(1, uxTextWidth(c.value, 1)))), bold: true, color: 'hi', align: 'center', x: x + 4, y: y0 + lh, w: cellW - 8, h: vh });
         out.push({ k: 'text', text: c.dest, size: z.small, color: 'cream', align: 'center', x: x + 4, y: y0 + lh + vh, w: cellW - 8, h: lh });
@@ -161,7 +164,7 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
     // 面板高度（由下往上）
     const panels: { h: number; draw: (r: UxRect) => void }[] = [];
     if (win) {
-        const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 6) / colsOf(true)));
+        const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 6) / REWARD_COLS));
         const rewardsH = view.rewards.length === 0 ? z.headH + 30 : z.headH + rows * z.cellH + (rows - 1) * z.gap + 10;
         panels.push({ h: rewardsH, draw: (r) => {
             panel(out, r, view.rewardsHead, true);
@@ -253,8 +256,8 @@ function mainLandscape(f: UxFrame, out: UxItem[], view: BattleResultView, t: Bat
     buttons(f, out, { x: colX, y: btnY, w: colW, h: z.btnH }, view, t);
     let cursor = btnY - z.gap;
     if (view.outcome === 'win') {
-        const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 8) / colsOf(false)));
-        const cellH = 140;
+        const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 8) / REWARD_COLS));
+        const cellH = 132;
         const rewardsH = view.rewards.length === 0 ? z.headH + 60 : z.headH + rows * cellH + (rows - 1) * z.gap + 14;
         cursor -= rewardsH;
         const r = { x: colX, y: cursor, w: colW, h: rewardsH };
@@ -321,13 +324,13 @@ function reportScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
     if (hasGoals) {
         const goalsTotal = z.headH + view.goals.reduce((s, g) => s + goalsH(g) + z.gap / 2, 0) + 6;
         gr = { x: left, y: top, w: colW, h: p ? goalsTotal : bottom - top };
-        out.push({ k: 'box', style: 'row', ...gr });
+        out.push({ k: 'box', style: 'row', paint: RESULT_PANEL_PAINT, ...gr });
         out.push({ k: 'text', text: view.goalsHead, size: z.head, bold: true, color: 'hi', x: gr.x + z.pad, y: gr.y + 4, w: gr.w - z.pad * 2, h: z.headH - 4 });
         let yy = gr.y + z.headH;
         for (const g of view.goals) {
             const rh = goalsH(g);
             const badge = p ? 34 : 76;
-            out.push({ k: 'box', style: g.ok ? 'rowDone' : 'row', x: gr.x + 8, y: yy, w: gr.w - 16, h: rh });
+            out.push({ k: 'box', style: g.ok ? 'rowDone' : 'row', paint: RESULT_ROW_PAINT, x: gr.x + 8, y: yy, w: gr.w - 16, h: rh });
             out.push({ k: 'box', style: 'badge', x: gr.x + 14, y: yy + (rh - badge) / 2, w: badge, h: badge });
             out.push({ k: 'text', text: g.mark, size: p ? 20 : 44, bold: true, color: g.ok ? 'ink' : 'red', align: 'center', valign: 'middle', x: gr.x + 14, y: yy + (rh - badge) / 2, w: badge, h: badge });
             const tx = gr.x + 14 + badge + 10;
@@ -339,12 +342,12 @@ function reportScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
     }
     // 這場的重點
     const kr = !hasGoals ? { x: left, y: top, w: colW, h: bottom - top } : p ? { x: left, y: gr.y + gr.h + z.gap, w: colW, h: bottom - (gr.y + gr.h + z.gap) } : { x: left + colW + z.gap, y: top, w: colW, h: bottom - top };
-    out.push({ k: 'box', style: 'row', ...kr });
+    out.push({ k: 'box', style: 'row', paint: RESULT_PANEL_PAINT, ...kr });
     out.push({ k: 'text', text: view.keyHead, size: z.head, bold: true, color: 'hi', x: kr.x + z.pad, y: kr.y + 4, w: kr.w - z.pad * 2, h: z.headH - 4 });
     let ky = kr.y + z.headH;
     if (view.highlight) {
         const hh = p ? 56 : 120;
-        out.push({ k: 'box', style: 'rowOn', x: kr.x + 8, y: ky, w: kr.w - 16, h: hh });
+        out.push({ k: 'box', style: 'rowOn', paint: RESULT_ROW_PAINT, x: kr.x + 8, y: ky, w: kr.w - 16, h: hh });
         const head = hh - 8;
         out.push({ k: 'head', id: view.highlight.id, x: kr.x + 12, y: ky + 4, w: head, h: head });
         out.push({ k: 'text', text: view.highlight.tag, size: z.small, color: 'dim', x: kr.x + 12 + head + 8, y: ky + 4, w: kr.w - head - 40, h: Math.ceil(z.small * 1.3) });

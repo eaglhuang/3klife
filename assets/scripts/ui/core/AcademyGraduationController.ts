@@ -14,6 +14,8 @@
  */
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import type { AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
+import { buildAcademyGradResultView } from '../coreux/AcademyGradResultModel';
+import type { AcademyGradView } from '../coreux/AcademyGradLayout';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { buildGraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import { buildGraduationSettleInput, type AcademyGraduationWireResult } from '../../core/systems/nurture/AcademyGraduationWire';
@@ -57,6 +59,8 @@ export interface AcademyGraduationDeps<H extends MentorHoldingsHostLike> {
     onSequence?(result: AcademyGraduationWireResult, snapshot: Readonly<AcademyStateSnapshot>): void;
     /** 期末加點（PROG-2-12508）：結業寫回後、開結算窗前呼叫；回傳套好加點的武將（已存檔），null 代表沒改 */
     finalAlloc?(result: AcademyGraduationWireResult): Promise<GeneralConfig | null>;
+    /** 直式手機版結業頁：view 為 null 代表收起；橫屏與旗標關由宿主那端不畫。press 收 close／buy:N */
+    mobilePage?(view: AcademyGradView | null, press: (action: string) => void): void;
 }
 
 export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
@@ -69,6 +73,11 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     private _spent = 0;
     private _rowIds: string[] = [];
     private _buying = false;
+    private _open = false;
+    private _result: AcademyGraduationWireResult | null = null;
+    /** 目前寫進彈窗的字與顯示狀態；手機版結業頁用同一份 */
+    private _texts: Record<string, string> = {};
+    private _actives: Record<string, boolean> = {};
 
     constructor(private readonly _deps: AcademyGraduationDeps<H>) {}
 
@@ -89,6 +98,32 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
 
     public setOpen(open: boolean): void {
         if (this._host) this._host.node.active = open;
+        this._open = open;
+        this.refreshPage();
+    }
+
+    /** 回顧卡文字（由宿主算好後寫入） */
+    public setRecap(text: string): void {
+        this._setTexts({ academyGradRecap: text });
+        this.refreshPage();
+    }
+
+    /** 重畫手機版結業頁（宿主把彈窗抬到最上層後要再呼叫一次） */
+    public refreshPage(): void {
+        if (!this._deps.mobilePage) return;
+        const view = this._open && this._result
+            ? buildAcademyGradResultView(this._result, this._texts, this._actives, this._deps.view().lookup)
+            : null;
+        this._deps.mobilePage(view, (action) => {
+            if (action === 'close') { this.setOpen(false); return; }
+            const buy = /^buy:(\d+)$/.exec(action);
+            if (buy) void this.buyRow(Number(buy[1]));
+        });
+    }
+
+    private _setTexts(texts: Record<string, string>): void {
+        Object.assign(this._texts, texts);
+        this._host?.binder?.setTexts(texts);
     }
 
     /** 結業並顯示結算；成功回傳結果，失敗回傳 null（名冊不變） */
@@ -115,7 +150,10 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         }
         const view = this._deps.view();
         const generalName = view.generalName ?? result.general.name;
-        this._host?.binder?.setTexts({ ...academyGraduationTexts(result, { ...view, generalName }) });
+        this._result = result;
+        this._texts = {};
+        this._actives = {};
+        this._setTexts({ ...academyGraduationTexts(result, { ...view, generalName }) });
         this._showCeremony(result, snapshot);
         this._startShop(generalId, result, snapshot);
         this.setOpen(true);
@@ -129,7 +167,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         try {
             const settled = settleAcademyGraduation(result.general, result.snapshot, buildGraduationSettleInput(snapshot));
             const text = academyCeremonyText(buildGraduationCeremonyModel(settled), this._deps.view().lookup);
-            this._host?.binder?.setTexts({ academyGradCeremony: text });
+            this._setTexts({ academyGradCeremony: text });
         } catch {
             // 典禮是加分顯示，算不出來不擋結業結算
         }
@@ -169,8 +207,10 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         };
         this._rowIds = model.rows.map((r) => r.id);
         const { texts, actives } = academyGraduationShopView(model, this._deps.view());
-        this._host?.binder?.setTexts(texts);
+        this._setTexts(texts);
+        Object.assign(this._actives, actives);
         this._host?.binder?.setActives(actives);
+        this.refreshPage();
     }
 
     /** 買第 index 列的戰法：算價 → 授予 → 成功才扣點存帳本 → 更新畫面 */

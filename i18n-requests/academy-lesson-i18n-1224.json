@@ -1,0 +1,47 @@
+{
+  "task": "academy-lesson-i18n-1224",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.lesson.gain",
+      "zhTW": "{0} +{1}",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "上課演出成果卡第一列：能力名加增量（{0}＝能力名，{1}＝增量）。"
+    },
+    {
+      "key": "ui.academy.mobile.lesson.gainMentor",
+      "zhTW": "{0} +{1}  (+{2})",
+      "screen": "academy",
+      "maxWidth": 16,
+      "note": "上課成果卡：能力名、學員增量、陪練友情加成量（{2}）。"
+    },
+    {
+      "key": "ui.academy.mobile.lesson.statFailed",
+      "zhTW": "{0}  {1}",
+      "screen": "academy",
+      "maxWidth": 14,
+      "note": "上課成果卡：失手時的能力名加「這次沒練成」（{1}＝失手字樣）。"
+    },
+    {
+      "key": "ui.academy.mobile.lesson.extraGain",
+      "zhTW": "{0} +{1}",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "上課成果卡底列：陪練名或其他能力代號加增量。"
+    },
+    {
+      "key": "ui.academy.mobile.lesson.moodChange",
+      "zhTW": "{0} → {1}",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "上課結算後的心情變化：訓練前心情 → 訓練後心情（名稱由引擎給）。"
+    },
+    {
+      "key": "ui.academy.mobile.lesson.speedNow",
+      "zhTW": "{0} ×{1}",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "演出加速鈕：「加速」後接目前倍速數字。"
+    }
+  ]
+}

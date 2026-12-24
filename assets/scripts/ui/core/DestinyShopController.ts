@@ -24,19 +24,57 @@ export interface DestinyShopView {
     enabled: Record<string, boolean>;
 }
 
+/** Translation lookup: returns the zh-TW template for `key` (the fallback is used when the key is missing). */
+export type DestinyShopTr = (key: string, zhTW: string) => string;
+
+/** zh-TW fallback text for every key the controller shows; `{0}`, `{1}` are filled in by position. */
+const ZH_TW: Record<string, string> = {
+    'destiny.shop.blocked.noCredit': '天命值未滿 {0}，尚無兌換資格',
+    'destiny.shop.blocked.notInPool': '這位不在本池，無法兌換',
+    'destiny.shop.blocked.notSsr': '天命商店只能兌換 SSR',
+    'destiny.shop.tag': '▸ 天命商店',
+    'destiny.shop.tag.ready': '▸ 天命商店（可兌換）',
+    'destiny.shop.noShop': '此池不累計天命值',
+    'destiny.shop.value': '天命值：{0}/{1}',
+    'destiny.shop.withCredits': '{0} · 可換 {1} 次',
+    'destiny.shop.creditsLine': '可兌換 {0} 次 · 再抽 {1} 抽得下一次',
+    'destiny.shop.armed': '命運之輪已轉至盡頭——再按一次確認兌換「{0}」。',
+    'destiny.shop.done': '已兌換「{0}」。',
+    'destiny.shop.title': '天命商店 · {0}',
+    'destiny.shop.emptyHint': '本池目前沒有可兌換的 SSR。',
+    'destiny.shop.target': '兌換對象：{0}（SSR）',
+    'destiny.shop.targetNone': '兌換對象：－',
+    'destiny.shop.rule': '每在本池累計 {0} 抽，可任選一位本池 SSR 兌換；兌換不算抽數，資格不會過期。',
+    'destiny.shop.confirm': '確認兌換',
+    'destiny.shop.exchange': '兌換',
+};
+
+const zhFallbackTr: DestinyShopTr = (_key, zhTW) => zhTW;
+
+/** Looks up a key and fills its `{n}` placeholders by position. */
+function tx(tr: DestinyShopTr, key: string, ...args: Array<string | number>): string {
+    const template = tr(key, ZH_TW[key]);
+    return template.replace(/\{(\d+)\}/g, (match, index: string) => (Number(index) < args.length ? String(args[Number(index)]) : match));
+}
+
 export interface DestinyShopDeps {
     credits(poolId: string): number;
     pullsToNext(poolId: string): number;
-    /** 兌換成功回傳 reason = null */
+    /** Optional translation lookup; without it the zh-TW fallback text is used. */
+    tr?: DestinyShopTr;
     /** 兌換成功 reason = null；走共通 API 時回傳 Promise（redeem 是命令） */
     exchange(poolId: string, targetId: string): { reason: DestinyShopBlockReason | null } | Promise<{ reason: DestinyShopBlockReason | null }>;
 }
 
-const BLOCK_TEXT: Record<DestinyShopBlockReason, string> = {
-    'no-credit': `天命值未滿 ${DESTINY_SHOP_PULLS_PER_EXCHANGE}，尚無兌換資格`,
-    'not-in-pool': '這位不在本池，無法兌換',
-    'not-ssr': '天命商店只能兌換 SSR',
+const BLOCK_KEY: Record<DestinyShopBlockReason, string> = {
+    'no-credit': 'destiny.shop.blocked.noCredit',
+    'not-in-pool': 'destiny.shop.blocked.notInPool',
+    'not-ssr': 'destiny.shop.blocked.notSsr',
 };
+
+function blockText(tr: DestinyShopTr, reason: DestinyShopBlockReason): string {
+    return reason === 'no-credit' ? tx(tr, BLOCK_KEY[reason], DESTINY_SHOP_PULLS_PER_EXCHANGE) : tx(tr, BLOCK_KEY[reason]);
+}
 
 /** 天命值（本輪已累計抽數）＝ 每輪抽數 − 距下次資格的抽數 */
 export function destinyValue(pullsToNext: number): number {
@@ -44,12 +82,34 @@ export function destinyValue(pullsToNext: number): number {
 }
 
 /** 轉蛋頁左上角入口的兩行字；hasShop = false 表示該池沒有天命商店（紅顏池） */
-export function destinyBriefTexts(credits: number, pullsToNext: number, hasShop: boolean): { tag: string; line: string } {
-    if (!hasShop) return { tag: '▸ 天命商店', line: '此池不累計天命值' };
-    const value = `天命值：${destinyValue(pullsToNext)}/${DESTINY_SHOP_PULLS_PER_EXCHANGE}`;
+export function destinyBriefTexts(credits: number, pullsToNext: number, hasShop: boolean, tr: DestinyShopTr = zhFallbackTr): { tag: string; line: string } {
+    if (!hasShop) return { tag: tx(tr, 'destiny.shop.tag'), line: tx(tr, 'destiny.shop.noShop') };
+    const value = tx(tr, 'destiny.shop.value', destinyValue(pullsToNext), DESTINY_SHOP_PULLS_PER_EXCHANGE);
     return credits > 0
-        ? { tag: '▸ 天命商店（可兌換）', line: `${value} · 可換 ${credits} 次` }
-        : { tag: '▸ 天命商店', line: value };
+        ? { tag: tx(tr, 'destiny.shop.tag.ready'), line: tx(tr, 'destiny.shop.withCredits', value, credits) }
+        : { tag: tx(tr, 'destiny.shop.tag'), line: value };
+}
+
+/** Minimum gap between the arming tap and the confirming tap (double-tap guard). */
+export const DESTINY_CONFIRM_GAP_MS = 500;
+
+/** Returns false for a tap that follows the previous accepted tap too closely. */
+export function createTapGuard(minMs = DESTINY_CONFIRM_GAP_MS, now: () => number = Date.now): () => boolean {
+    let last = Number.NEGATIVE_INFINITY;
+    return () => {
+        const at = now();
+        if (at - last < minMs) return false;
+        last = at;
+        return true;
+    };
+}
+
+/** The two halves of the credits line; portrait shows them in separate boxes. */
+export function destinyCreditLines(credits: number, pullsToNext: number, tr: DestinyShopTr = zhFallbackTr): [string, string] {
+    return [
+        tx(tr, 'destiny.shop.value', destinyValue(pullsToNext), DESTINY_SHOP_PULLS_PER_EXCHANGE),
+        tx(tr, 'destiny.shop.creditsLine', credits, pullsToNext),
+    ];
 }
 
 export class DestinyShopController {
@@ -59,6 +119,7 @@ export class DestinyShopController {
     private _targetId: string | null = null;
     private _armedId: string | null = null;
     private _notice = '';
+    private _busy = false;
 
     constructor(private readonly _deps: DestinyShopDeps) {}
 
@@ -92,19 +153,31 @@ export class DestinyShopController {
     /** 第一次按只標記待確認；同一位再按一次才兌換。回傳是否真的兌換成功 */
     exchange(): boolean | Promise<boolean> {
         const current = this._resolve();
-        if (!current) return false;
+        // A redeem still in flight must not be sent twice.
+        if (!current || this._busy) return false;
         if (this._armedId !== current.id) {
             this._armedId = current.id;
-            this._notice = `命運之輪已轉至盡頭——再按一次確認兌換「${current.name}」。`;
+            this._notice = tx(this._tr(), 'destiny.shop.armed', current.name);
             return false;
         }
         this._armedId = null;
         const finish = ({ reason }: { reason: DestinyShopBlockReason | null }): boolean => {
-            this._notice = reason ? BLOCK_TEXT[reason] : `已兌換「${current.name}」。`;
+            this._notice = reason ? blockText(this._tr(), reason) : tx(this._tr(), 'destiny.shop.done', current.name);
             return reason === null;
         };
         const out = this._deps.exchange(this._poolId, current.id);
-        return out instanceof Promise ? out.then(finish) : finish(out);
+        if (!(out instanceof Promise)) return finish(out);
+        this._busy = true;
+        return out.then(finish).finally(() => { this._busy = false; });
+    }
+
+    /** Numbers the portrait page draws as a bar and two lines. */
+    progress(): { ratio: number; lines: [string, string] } {
+        const pullsToNext = this._deps.pullsToNext(this._poolId);
+        return {
+            ratio: destinyValue(pullsToNext) / DESTINY_SHOP_PULLS_PER_EXCHANGE,
+            lines: destinyCreditLines(this._deps.credits(this._poolId), pullsToNext, this._tr()),
+        };
     }
 
     getView(): DestinyShopView {
@@ -112,15 +185,16 @@ export class DestinyShopController {
         const credits = this._deps.credits(this._poolId);
         const pullsToNext = this._deps.pullsToNext(this._poolId);
         const list = this._candidates;
+        const tr = this._tr();
 
         const texts: Record<string, string> = {
-            dshopTitle: `天命商店 · ${this._title}`,
+            dshopTitle: tx(tr, 'destiny.shop.title', this._title),
             dshopPager: current ? `${list.indexOf(current) + 1} / ${list.length}` : '0 / 0',
-            dshopCredits: `天命值：${destinyValue(pullsToNext)}/${DESTINY_SHOP_PULLS_PER_EXCHANGE} · 可兌換 ${credits} 次 · 再抽 ${pullsToNext} 抽得下一次`,
-            dshopEmptyHint: '本池目前沒有可兌換的 SSR。',
-            dshopTarget: current ? `兌換對象：${current.name}（SSR）` : '兌換對象：－',
-            dshopRule: `每在本池累計 ${DESTINY_SHOP_PULLS_PER_EXCHANGE} 抽，可任選一位本池 SSR 兌換；兌換不算抽數，資格不會過期。`,
-            exchangeDestinyLabel: current && this._armedId === current.id ? '確認兌換' : '兌換',
+            dshopCredits: destinyCreditLines(credits, pullsToNext, tr).join(' · '),
+            dshopEmptyHint: tx(tr, 'destiny.shop.emptyHint'),
+            dshopTarget: current ? tx(tr, 'destiny.shop.target', current.name) : tx(tr, 'destiny.shop.targetNone'),
+            dshopRule: tx(tr, 'destiny.shop.rule', DESTINY_SHOP_PULLS_PER_EXCHANGE),
+            exchangeDestinyLabel: current && this._armedId === current.id ? tx(tr, 'destiny.shop.confirm') : tx(tr, 'destiny.shop.exchange'),
             dshopNotice: this._notice,
         };
         const actives: Record<string, boolean> = {
@@ -131,9 +205,13 @@ export class DestinyShopController {
             btnCloseDestiny: true,
             btnPrevDestiny: list.length > 1,
             btnNextDestiny: list.length > 1,
-            btnExchangeDestiny: current !== null && credits > 0,
+            btnExchangeDestiny: current !== null && credits > 0 && !this._busy,
         };
         return { texts, actives, enabled };
+    }
+
+    private _tr(): DestinyShopTr {
+        return this._deps.tr ?? zhFallbackTr;
     }
 
     private _resolve(): DestinyShopCandidate | null {

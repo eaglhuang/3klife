@@ -9,6 +9,7 @@
 import type { GeneralConfig } from '../models/GeneralUnit';
 import { recommendChildCareerRole } from './ChildAptitudeInheritance';
 import { applyJobChange, JobChangeResult, JobClass } from './JobChange';
+import { percentView } from './StatLayers';
 
 export type JobWiringGeneral = GeneralConfig & {
     primaryClass?: JobClass;
@@ -25,7 +26,8 @@ function average(values: Array<number | undefined>): number {
 }
 
 /** 武官看武力與統率，文官看智識與政治；缺欄位時只平均現有欄位，全缺為 0。 */
-export function primaryAbilityOf(general: JobWiringGeneral, primaryClass: JobClass): number {
+export function primaryAbilityOf(source: JobWiringGeneral, primaryClass: JobClass): number {
+    const general = percentView(source);
     return primaryClass === 'Warrior'
         ? average([general.str, general.lea])
         : average([general.int, general.pol]);
@@ -38,13 +40,14 @@ export function primaryAbilityOf(general: JobWiringGeneral, primaryClass: JobCla
 export function resolvePrimaryClass(general: JobWiringGeneral): JobClass {
     if (general.primaryClass) return general.primaryClass;
     if (general.careerClass) return general.careerClass;
+    const view = percentView(general);
     return recommendChildCareerRole(
         {
-            str: general.str ?? general.stats?.str ?? 0,
-            int: general.int ?? general.stats?.int ?? 0,
-            lea: general.lea ?? general.stats?.lea ?? 0,
-            pol: general.pol ?? general.stats?.pol ?? 0,
-            cha: general.cha ?? general.stats?.cha,
+            str: view.str ?? view.stats?.str ?? 0,
+            int: view.int ?? view.stats?.int ?? 0,
+            lea: view.lea ?? view.stats?.lea ?? 0,
+            pol: view.pol ?? view.stats?.pol ?? 0,
+            cha: view.cha ?? view.stats?.cha,
         },
         general.genes,
     ).fateClass;

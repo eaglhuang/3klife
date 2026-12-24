@@ -2,8 +2,10 @@
  * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
  */
 import { assert, TestSuite } from './TestRunner';
-import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, hostRebuildsInPlace, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
 import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
+import { OrientationController } from '../assets/scripts/ui/core/OrientationCore';
+import { mayApplyHallOrientation } from '../assets/scripts/ui/core/ScreenOrientationTier';
 
 function makeEnv(scene: string) {
     const timers: Array<{ fn: () => void; cleared: boolean }> = [];
@@ -52,6 +54,63 @@ export function createOrientationSceneReloadSuite(): TestSuite {
         env.fire();
         assert.equals(1, env.reloads.length);
         assert.equals('LobbyScene', env.reloads[0]);
+    });
+
+    suite.test('rebuilt hall resets the built orientation, so turning back still reloads', () => {
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach({ ...mgr, orientation: 'portrait' });
+        r.markBuilt('landscape');
+        mgr.emit('portrait');
+        env.fire();
+        assert.equals(1, env.reloads.length);
+    });
+
+    suite.test('held change keeps the design size until the gate opens', () => {
+        let open = false;
+        let frame = { width: 900, height: 400 };
+        const applied: number[] = [];
+        const held: number[] = [];
+        let changed = 0;
+        const c = new OrientationController({
+            getFrame: () => frame,
+            getSafeInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+            applyDesign: (w) => { applied.push(w); },
+            loadPref: () => null,
+            savePref: () => undefined,
+            driverLock: () => undefined,
+            canApply: () => open,
+            holdDesign: (w) => { held.push(w); },
+        });
+        c.on('changed', () => { changed++; });
+        frame = { width: 400, height: 900 };
+        c.refresh();
+        assert.isTrue(c.hasDeferred);
+        assert.equals('landscape', c.orientation);
+        assert.equals(1, applied.length);
+        assert.equals(0, changed);
+        c.refresh();
+        assert.equals(1, held.length);
+        frame = { width: 900, height: 400 };
+        c.refresh();
+        assert.equals(2, applied.length);
+        assert.isFalse(c.hasDeferred);
+        frame = { width: 400, height: 900 };
+        c.refresh();
+        open = true;
+        c.refresh();
+        assert.isFalse(c.hasDeferred);
+        assert.equals('portrait', c.orientation);
+        assert.equals(1, changed);
+    });
+
+    suite.test('hall gate: popup or mounting holds; a landscape-only screen lets the rotation through', () => {
+        assert.isTrue(mayApplyHallOrientation(true, ['LobbyHallHost'], 'portrait', {}));
+        assert.isFalse(mayApplyHallOrientation(false, ['LobbyHallHost'], 'portrait', {}));
+        assert.isFalse(mayApplyHallOrientation(true, ['OnboardingTutorialHost'], 'portrait', {}));
+        assert.isTrue(mayApplyHallOrientation(true, ['MapHost'], 'landscape', { MapHost: 'landscape' }));
+        assert.isFalse(mayApplyHallOrientation(true, ['MapHost'], 'portrait', { MapHost: 'landscape' }));
     });
 
     suite.test('非大廳場景：不重載、也不接手', () => {
@@ -236,6 +295,13 @@ export function createOrientationSceneReloadSuite(): TestSuite {
 
     suite.test('去抖時間約 300 毫秒', () => {
         assert.equals(300, SCENE_RELOAD_DEBOUNCE_MS);
+    });
+
+    suite.test('畫面就地重建：非重載場景照舊；大廳只有開著且要求的畫面', () => {
+        assert.isTrue(hostRebuildsInPlace(false, false, false));
+        assert.isTrue(hostRebuildsInPlace(true, true, true));
+        assert.isTrue(!hostRebuildsInPlace(true, true, false));
+        assert.isTrue(!hostRebuildsInPlace(true, false, true));
     });
 
     return suite;

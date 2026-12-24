@@ -10,6 +10,7 @@
  * Unity 對照：一張 ScriptableObject 對照表＋一個只讀的 Lookup 服務；缺圖時 Sprite 留空、文字照常顯示。
  */
 import iconMapJson from '../../../resources/data/academy-icon-map.json';
+import { STAT_ICONS } from '../../shared/StatIconConfig';
 
 export type AcademyIconGroup = 'stat' | 'training' | 'mood' | 'outing';
 
@@ -54,4 +55,14 @@ export async function loadAcademyIcon<T>(paths: readonly string[], load: (path: 
         }
     }
     return null;
+}
+
+/**
+ * 五屬性共用圖示的資源路徑（唯一來源：shared/StatIconConfig 的 STAT_ICONS）。
+ * STAT_ICONS 的路徑帶結尾 /texture，但 SpriteFrame 載入器與大圖快取都是自己補 /spriteFrame、/texture，
+ * 所以這裡去掉結尾的 /texture，回傳「stem」；查不到回傳 null。
+ */
+export function statIconStem(stat: string): string | null {
+    const hit = STAT_ICONS.find((s) => s.id === stat);
+    return hit ? hit.icon.replace(/\/texture$/, '') : null;
 }

@@ -30,7 +30,16 @@ export function createAcademyFormationMobileLayoutSuite(): TestSuite {
                 const buttons = s.items.filter((i): i is UxButton => i.k === 'button');
                 for (const action of ['supportFormationClose', 'supportFormationConfirm']) {
                     const b = buttons.find((i) => i.action === action)!;
-                    assert.isTrue(b.h * k >= 56 && b.w * k >= 56, `${dw}x${dh} ${action} ${b.w * k}x${b.h * k}`);
+                    assert.isTrue(b.h * k >= 60 && b.w * k >= 60, `${dw}x${dh} ${action} ${b.w * k}x${b.h * k}`);
+                }
+                for (const b of buttons) {
+                    if (b.name.startsWith('Formation_') && (b.name.endsWith('Prev') || b.name.endsWith('Next'))) {
+                        assert.isTrue(b.w * k >= 60 && b.h * k >= 60, `${dw}x${dh} 翻頁鈕 ${b.name} ${b.w * k}x${b.h * k}`);
+                    }
+                }
+                const texts = s.items.filter((i) => i.k === 'text').concat(s.badges.filter((i) => i.k === 'text'));
+                for (const t of texts) {
+                    assert.isTrue(t.k === 'text' && t.size * k >= 14, `${dw}x${dh} 字級過小 ${t.k === 'text' ? t.text : ''} ${t.k === 'text' ? t.size * k : 0}`);
                 }
                 for (let i = 0; i < buttons.length; i++) {
                     const a = buttons[i];
