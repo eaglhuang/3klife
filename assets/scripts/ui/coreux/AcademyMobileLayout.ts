@@ -127,6 +127,26 @@ function helpButton(out: UxItem[], r: UxRect): void {
     glossButton(out, { k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', paint: BUTTON.white, label: '？', size: 26, ...r });
 }
 
+/**
+ * 學府手機直式：一般快訊的中心比例（畫面高度比例，由上往下）。
+ * 放在「頭上心情泡泡」之下、「屬性圓鈕（含陪練頭像）」之上，蓋的是角色下半身。
+ * 與 academyMobileScreen 同一套幾何（circleTop），版面一改這裡會跟著動。
+ */
+export function academyMobileToastTopRatio(width: number, height: number, insets: UxInsets = { top: 0, bottom: 0, left: 0, right: 0 }): number {
+    if (!(width > 0) || !(height > 0)) return ACADEMY_MOBILE_TOAST_FALLBACK_RATIO;
+    const f = uxFrame(width, height, insets);
+    const { y: sy, h: sh } = f.safe;
+    const profileY = sy + sh - 6 - PROFILE_H;
+    const actionY = profileY - 16 - TAP;
+    const circleTop = actionY - 8 - SEL_D - PILL_H + 6;
+    // 快訊中心＝圓鈕頂端上方 38 設計像素（快訊半高約 15，再留 8 給陪練頭像與間距）
+    const designY = circleTop - 38;
+    const screenY = (sy + designY) * f.scale;
+    return Math.min(0.9, Math.max(0.05, screenY / height));
+}
+/** 無效尺寸時退回的比例（與 ToastPlacement 的學府預設相同） */
+const ACADEMY_MOBILE_TOAST_FALLBACK_RATIO = 0.25;
+
 export function academyMobileScreen(
     width: number, height: number, view: AcademySessionPageView, ex: AcademySessionExtra, mobile: AcademyMobileData,
     insets: UxInsets, opts: AcademyMobileOptions,
