@@ -8,5 +8,20 @@
     "2": { "clear": 55, "cloudy": 15, "rain": 30 },
     "3": { "clear": 55, "cloudy": 25, "rain": 10, "fog": 10 },
     "4": { "clear": 45, "cloudy": 25, "snow": 22, "rain": 3, "fog": 5 }
+  },
+  "effects": {
+    "dryDay": { "1": "sakura", "3": "maple" },
+    "storm": { "seasons": [2], "chance": 0.5 },
+    "maxParticles": { "desktop": 120, "mobile": 70 },
+    "weakCountScale": 0.6,
+    "reduceMotion": { "countScale": 0.5, "speedScale": 0.6, "flashScale": 0.4 },
+    "kinds": {
+      "rain": { "count": { "desktop": 90, "mobile": 40 }, "color": "#BCD2EC", "alpha": { "min": 0.35, "max": 0.65 }, "size": { "min": 22, "max": 40 }, "vx": { "min": 190, "max": 250 }, "vy": { "min": 950, "max": 1250 }, "swayPx": 0, "swayPeriodSec": 1, "spin": 0 },
+      "snow": { "count": { "desktop": 80, "mobile": 36 }, "color": "#FFFFFF", "alpha": { "min": 0.55, "max": 0.95 }, "size": { "min": 3, "max": 7 }, "vx": { "min": -22, "max": 18 }, "vy": { "min": 35, "max": 80 }, "swayPx": 28, "swayPeriodSec": 5, "spin": 0.6 },
+      "fog": { "count": { "desktop": 6, "mobile": 3 }, "color": "#E4EAEE", "alpha": { "min": 0.16, "max": 0.26 }, "size": { "min": 700, "max": 1100 }, "vx": { "min": 8, "max": 24 }, "vy": { "min": -2, "max": 2 }, "swayPx": 0, "swayPeriodSec": 9, "spin": 0 },
+      "sakura": { "count": { "desktop": 60, "mobile": 28 }, "color": "#F7B6C8", "alpha": { "min": 0.55, "max": 0.95 }, "size": { "min": 8, "max": 15 }, "vx": { "min": 10, "max": 45 }, "vy": { "min": 35, "max": 70 }, "swayPx": 24, "swayPeriodSec": 4.2, "spin": 1.6 },
+      "maple": { "count": { "desktop": 36, "mobile": 18 }, "color": "#D9542A", "alpha": { "min": 0.65, "max": 0.95 }, "size": { "min": 11, "max": 19 }, "vx": { "min": -50, "max": -10 }, "vy": { "min": 45, "max": 85 }, "swayPx": 30, "swayPeriodSec": 3.6, "spin": 1.2 }
+    },
+    "lightning": { "color": "#F2F6FF", "alpha": 0.3, "intervalSec": { "min": 8, "max": 15 }, "durationSec": 0.45 }
   }
 }
