@@ -113,8 +113,10 @@
     "premium.text.price": {
       "kind": "label-style",
       "fontSize": 18,
-      "color": "#3B2506",
-      "isBold": true
+      "color": "#FFE9A6",
+      "isBold": true,
+      "outlineColor": "#2A1802",
+      "outlineWidth": 2
     },
     "premium.text.progress": {
       "kind": "label-style",

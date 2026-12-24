@@ -143,6 +143,9 @@ export async function dressGachaPage(root: Node, getNode: (name: string) => Node
         dressPremiumPlate(getNode(GACHA_NODES.poolNext), 'secondary'),
         dressPremiumFrame(getNode('GachaDs3_div_1')),
     ]);
+    // The pity title sits on the dark backdrop: the pool tint (purple, etc.) is unreadable there.
+    const pityTitle = getNode(GACHA_NODES.pityTitle);
+    if (pityTitle) await styleLabels(labelsOf(pityTitle), 'premium.text.progress', 14);
     // Cost rows sit inside the pull buttons, so they are dressed after the button label style.
     for (const cost of [GACHA_NODES.pullSingleCost, GACHA_NODES.pullTenCost]) {
         await dressPremiumPlate(getNode(cost)?.parent ?? null, 'price');
