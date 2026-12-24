@@ -78,6 +78,13 @@ function emoteOfPlan(plan: StoryPlan): CityEmote {
     return info ? emoteOfWhyIcon(info.icon) : 'exclaim';
 }
 
+/** 點泡泡插手的三選一：只換台詞與表情，不給獎勵、不改好感、不記大事 */
+const PEEK_CHOICES = ['greet', 'cheer', 'ignore'] as const;
+export type PeekChoice = typeof PEEK_CHOICES[number];
+const PEEK_EMOTE: Readonly<Record<PeekChoice, CityEmote>> = { greet: 'heart', cheer: 'exclaim', ignore: 'sweat' };
+/** 插手後的反應泡泡停留秒數 */
+const PEEK_REACT_SEC = 6;
+
 /** 場景提供的一位武將（生活 id 與正式 id 分開） */
 export interface StoryHostActor {
     lifeId: string;
@@ -220,6 +227,10 @@ export class LifeStoryHost {
     /** 同一對、同一季是否已問過主公（記憶體內，不進存檔） */
     private lordAsked: Record<string, boolean> = {};
     private lordPending: LordPending | null = null;
+    /** 玩家點泡泡進來看：ask＝等三選一，react＝看反應；期間原本的演出停住 */
+    private peek: { phase: 'ask' | 'react'; left: number; node: Node | null } | null = null;
+    /** 這件事已經插手過 */
+    private peeked: StoryPerformance | null = null;
     /** 這一件吵架主公選了什麼（只有問過才有值；commit 時記 lord_step_in） */
     private perfChoice: LordChoice | null = null;
     /** 目前這件事兩人有走到一起演 */
@@ -264,6 +275,7 @@ export class LifeStoryHost {
         if (run) { this.tickTheater(run, dt, watching); return; }
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
+        if (this.peek) { this.tickPeek(this.peek, dt, watching); return; }
         const perf = this.perf;
         if (perf) {
             if (perf.slotSeq !== this.o.slotSeq() || (this.perfLife && this.o.interrupted([this.perfLife.actor, this.perfLife.target ?? '']))) {
@@ -280,7 +292,7 @@ export class LifeStoryHost {
 
     /** 安全網：一件事最長 INTERACTION_MAX_SEC 秒（不管有沒有在看）；看著就照跳過結算，沒看著就取消 */
     private expire(dt: number, watching: boolean): boolean {
-        if (!this.perf && !this.lordPending && !this.theater) return false;
+        if (this.peek || (!this.perf && !this.lordPending && !this.theater)) return false; // 插手中：停住，不算超時
         this.perfAge += typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
         if (this.perfAge < INTERACTION_MAX_SEC) return false;
         if (watching) this.skipStory(); else this.cancelStory();
@@ -565,6 +577,7 @@ export class LifeStoryHost {
         const run = this.theater;
         if (run) { this.runTheater(run, run.perf.skip()); return; }
         if (this.lordPending) this.resolveLord('watch');
+        this.closePeek();
         const perf = this.perf;
         if (perf) this.runCues(perf, perf.skip());
     }
@@ -610,7 +623,7 @@ export class LifeStoryHost {
     }
 
     /** 三顆配圖大按鈕（圖載不到時保留程式畫的暫代圖示）＋兩位當事人頭像與名字 */
-    private buildLordPanel(parent: Node, lay: LordChoiceLayout, life: { actor: string; target: string | null }, heading?: string): Node {
+    private buildLordPanel(parent: Node, lay: LordChoiceLayout, life: { actor: string; target: string | null }, heading?: string, peek = false): Node {
         const root = newUiNode('LifeLordChoice', parent);
         const nameOf = (id: string): string => (this.o.nameOf ? this.o.nameOf(id) : '');
         const ids = [life.actor, life.target ?? ''];
@@ -632,21 +645,32 @@ export class LifeStoryHost {
             this.label(root, `Name_${i}`, nameOf(ids[i]), lay.names[i], lay.names[i].h * 0.85);
         });
         const fills = ['F3D6C9', 'E6EEF5', 'F7E7B5'];
-        for (let i = 0; i < LORD_CHOICES.length && i < lay.buttons.length; i++) {
-            const choice = LORD_CHOICES[i];
+        const choices: ReadonlyArray<LordChoice | PeekChoice> = peek ? PEEK_CHOICES : LORD_CHOICES;
+        for (let i = 0; i < choices.length && i < lay.buttons.length; i++) {
+            const choice = choices[i];
             const r = lay.buttons[i];
-            const btn = newUiNode(`LifeLordBtn_${choice}`, root);
+            const btn = newUiNode(`${peek ? 'LifePeekBtn' : 'LifeLordBtn'}_${choice}`, root);
             placeBox(btn, r.x, r.y, r.w, r.h);
             this.roundBox(btn, r.w, r.h, fills[i]);
             const textH = lay.font * 1.25;
             const size = r.h - textH - 4;
             const icon = newUiNode('Icon', btn);
-            paintLordIcon(icon.addComponent(Graphics), choice, r.w / 2, textH + size / 2, size * 0.4);
-            this.loadPicture(btn, `life/street/${LORD_ART[choice]}`, r.w / 2, textH + size / 2, size, icon);
-            this.label(btn, 'Text', this.lineLordText(`life.lord.choice.${choice}`), { x: 0, y: 0, w: r.w, h: textH }, lay.font);
+            if (peek) {
+                icon.setPosition(r.w / 2, textH + size / 2, 0);
+                paintCityEmote(icon.addComponent(Graphics), PEEK_EMOTE[choice as PeekChoice], size * 0.4);
+            } else {
+                const lord = choice as LordChoice;
+                paintLordIcon(icon.addComponent(Graphics), lord, r.w / 2, textH + size / 2, size * 0.4);
+                this.loadPicture(btn, `life/street/${LORD_ART[lord]}`, r.w / 2, textH + size / 2, size, icon);
+            }
+            const textKey = choice === 'greet' ? 'life.street.popup.greet' : peek ? `life.peek.${choice}` : `life.lord.choice.${choice}`;
+            this.label(btn, 'Text', this.lineLordText(textKey), { x: 0, y: 0, w: r.w, h: textH }, lay.font);
             const stop = (e: EventTouch): void => { e.propagationStopped = true; };
             btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => stop(e));
-            btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.resolveLord(choice); });
+            btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                stop(e);
+                if (peek) this.resolvePeek(choice as PeekChoice); else this.resolveLord(choice as LordChoice);
+            });
         }
         return root;
     }
@@ -1151,6 +1175,7 @@ export class LifeStoryHost {
             this.director.done(run.weight, null, this.clock.atSec);
             return;
         }
+        this.closePeek();
         const perf = this.perf;
         if (!perf) return;
         perf.cancel();
@@ -1226,6 +1251,78 @@ export class LifeStoryHost {
         const icon = newUiNode('Emote', box);
         icon.setPosition(PAD_X / 2 + iconW / 2, boxH / 2, 0);
         paintCityEmote(icon.addComponent(Graphics), emote, font * 0.6);
+        if (this.canPeek()) {
+            box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+            box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.openPeek(); });
+        }
+    }
+
+    /** 兩人的一般互動才能插手；吵架與短劇有自己的三選一 */
+    private canPeek(): boolean {
+        const perf = this.perf;
+        return !!perf && !this.peek && this.peeked !== perf && !this.theater && !!this.perfLife?.target && perf.plan.input.kind !== 'quarrel';
+    }
+
+    /** 點泡泡進去看：兩人走到一起、跳出三選一；沒有版面（店內）就不動作 */
+    public openPeek(): void {
+        const life = this.perfLife;
+        const perf = this.perf;
+        if (!life || !life.target || !perf || !this.canPeek() || !this.viewing()) return;
+        const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+        const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+        if (!layer || !lay || !lay.fits) return;
+        if (!this.staged && this.o.stage) {
+            const spot = this.o.stage.begin(life.actor, life.target, !loadReduceMotionPref());
+            this.staged = !!spot;
+            if (spot) this.buildStageViews(layer.node, layer.w, layer.h, spot);
+        }
+        this.peeked = perf;
+        this.peek = { phase: 'ask', left: LORD_CHOICE_SEC, node: this.buildLordPanel(layer.node, lay, life, this.lineLordText('life.peek.title'), true) };
+        this.raiseSkip();
+    }
+
+    /** 插手：只換台詞與表情 */
+    public resolvePeek(choice: PeekChoice): void {
+        const p = this.peek;
+        const life = this.perfLife;
+        if (!p || p.phase !== 'ask' || !life || !life.target) return;
+        if (p.node && p.node.isValid) p.node.destroy();
+        p.node = null;
+        p.phase = 'react';
+        p.left = PEEK_REACT_SEC;
+        const ids = [life.actor, life.target];
+        ids.forEach((id) => { this.removeChild(id, BUBBLE_NODE); this.removeChild(id, ICON_NODE); });
+        const n = this.pick(ACTOR_CHAT_LINE_COUNT);
+        const m = (n + 1 + this.pick(ACTOR_CHAT_LINE_COUNT - 1)) % ACTOR_CHAT_LINE_COUNT;
+        const keys = choice === 'greet' ? [`life.street.chat.${n}`, `life.street.chat.${m}`]
+            : choice === 'cheer' ? ['life.story.banter_rival.actor.0', 'life.story.banter_rival.target.0'] : null;
+        ids.forEach((id, i) => {
+            if (keys) this.say(id, keys[i], PEEK_EMOTE[choice]); else this.emote(id, PEEK_EMOTE[choice]);
+            if (this.staged && choice !== 'ignore' && !loadReduceMotionPref()) this.o.stage?.react(id, 'hop');
+        });
+    }
+
+    private tickPeek(p: { phase: 'ask' | 'react'; left: number }, dt: number, watching: boolean): void {
+        const perf = this.perf;
+        const life = this.perfLife;
+        if (!perf || !life || perf.slotSeq !== this.o.slotSeq() || this.o.interrupted([life.actor, life.target ?? ''])) { this.cancelStory(); return; }
+        if (!watching) {
+            if (p.phase === 'ask') this.resolvePeek('ignore');
+            return;
+        }
+        p.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        if (p.left > 0) return;
+        if (p.phase === 'ask') { this.resolvePeek('ignore'); return; }
+        // 反應看完：照原本結果結算收場
+        this.closePeek();
+        this.runCues(perf, perf.skip());
+    }
+
+    private closePeek(): void {
+        const p = this.peek;
+        if (!p) return;
+        this.peek = null;
+        if (p.node && p.node.isValid) p.node.destroy();
     }
 
     private clearVisuals(): void {

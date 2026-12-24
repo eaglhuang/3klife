@@ -3,6 +3,7 @@
  * 用場景實際使用的類別／純函式長時間模擬。
  */
 import * as fs from 'fs';
+import { Node } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { canSkipSlot, canWatchStory, type SlotSkipState } from '../assets/scripts/ui/life/LifeSlotSkip';
 import { LifeStoryHost } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
@@ -106,6 +107,43 @@ function run(seed: number, seconds: number, watch: (sec: number) => boolean) {
 
 export function createLifeStreetStallSuite(): TestSuite {
     const suite = new TestSuite('LifeStreetStall (大街不卡死)');
+
+    suite.test('點泡泡插手：停住不超時，只換台詞；結算一次、好感動作不多不少', () => {
+        const friendships: string[] = [];
+        const said: string[] = [];
+        const host = new LifeStoryHost({
+            tr: (key: string, fallback: string) => TABLE[key] || fallback,
+            actors: () => ['a', 'b'].map((id): StoryHostActor => ({
+                lifeId: id, realId: id, sceneId: 'mkt_street', root: { isValid: true, getChildByName: () => null } as never,
+                busy: false, onStage: true, arrived: true, rawPersonality: 'Loyal', mood: 0,
+                needs: { hunger: 80, sleep: 80, fun: 80, social: 80 },
+            })),
+            openScenes: () => ['mkt_street'], watching: () => true, interrupted: () => false,
+            season: () => 1, slotSeq: () => 1, affinityOf: () => 0,
+            applyFriendship: (id) => { friendships.push(id); }, addMood: () => undefined, walkTo: () => true,
+            bodyH: () => 100, headH: () => 40, rnd: mulberry32(3), readStory: () => emptyLifeStory(),
+            lordLayer: () => ({ node: new Node('layer'), w: 390, h: 844, avoid: [] }),
+        });
+        const h = host as unknown as Record<string, unknown>;
+        h.say = (_id: string, key: string) => { said.push(key); };
+        h.showIcon = () => undefined;
+        h.emote = () => undefined;
+        h.buildLordPanel = () => new Node('panel');
+        const step = (sec: number) => { for (let i = 0; i < sec * 10; i++) host.tickStory(0.1); };
+        assert.isTrue(host.fireDebugPair('reconcile'));
+        step(2);
+        host.openPeek();
+        assert.isTrue(!!h.peek, '應開出插手三選一');
+        step(5);
+        assert.equals(0, friendships.length, '選之前停住，不結算');
+        said.length = 0;
+        host.resolvePeek('cheer');
+        assert.equals('life.story.banter_rival.actor.0,life.story.banter_rival.target.0', said.join(','));
+        step(7);
+        assert.equals(1, friendships.length, '反應看完照原結果結算一次');
+        assert.isFalse(host.isPerforming());
+        host.dispose();
+    });
 
     suite.test('劇場自己在演：跳過鈕收起，但仍算在看（否則永遠不推進）', () => {
         const s: SlotSkipState = { ...calm, performing: true };

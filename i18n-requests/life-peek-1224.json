@@ -1,0 +1,8 @@
+{
+  "task": "life-peek-1224",
+  "requests": [
+    { "key": "life.peek.title", "zhTW": "要插手嗎？", "screen": "life", "maxWidth": 10, "note": "點街上泡泡後的三選一標題" },
+    { "key": "life.peek.cheer", "zhTW": "起鬨", "screen": "life", "maxWidth": 5, "note": "大按鈕字；在旁邊鬧他們" },
+    { "key": "life.peek.ignore", "zhTW": "裝沒看到", "screen": "life", "maxWidth": 5, "note": "大按鈕字；不理會" }
+  ]
+}
