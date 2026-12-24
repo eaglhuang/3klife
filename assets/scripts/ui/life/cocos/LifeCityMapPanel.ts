@@ -16,6 +16,8 @@ import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
+import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
+import type { MapWeatherState } from './LifeMapWeather';
 import type { MapCam } from '../LifeMarketMapModel';
 import type { LifeSlot } from '../../../core/life/types';
 import { doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../LifeLayerModel';
@@ -72,6 +74,8 @@ export interface CityMapHost {
     onEnter(sceneId: string, action: CitySpotAction): void;
     /** 標題列右邊的錢數；沒給就不顯示 */
     money?(): string;
+    /** 全城圖與市井街的天氣跟哪個季節、出身地走；沒給就不畫天氣 */
+    weather?(): MapWeatherState;
     /** 第一、二層的重要武將；沒給就不畫 */
     layer?: CityLayerHost;
 }
@@ -279,6 +283,7 @@ export class LifeCityMapPanel extends Component {
         const art = makeBox(this.content, 'MapArt', C_PARCHMENT);
         this.put(art, w / 2, y0 + size.h / 2, size.w, size.h);
         this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`, true);
+        mountMapWeather(this.content, this.weatherEffects(), w, h); // 蓋在地圖上，名牌、人頭、按鈕在它上面
 
         const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
         const plates: Node[] = [];
@@ -347,6 +352,11 @@ export class LifeCityMapPanel extends Component {
             const count = this.text('life.layers.city_count', '{0} 位武將在城中', String(this.people().length));
             this.bottomPill(`${count}　・　${this.tr('life.layers.tap_head', '點人頭')}`);
         }
+    }
+
+    private weatherEffects(): ReturnType<typeof mapWeatherEffects> {
+        const state = this.host.weather?.();
+        return state ? mapWeatherEffects(state, new Date(), typeof location === 'undefined' ? null : location.search) : [];
     }
 
     /** 頭一律用現有 Q 版大頭 */
@@ -448,6 +458,7 @@ export class LifeCityMapPanel extends Component {
         };
         this.market = LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam, padBottom }, {
             tr: (k, zh) => this.tr(k, zh),
+            weather: this.weatherEffects(),
             spot: (id) => {
                 const s = findSpot(this.city, id);
                 return s ? { name: s.name, preparing: isPreparing(s) } : null;

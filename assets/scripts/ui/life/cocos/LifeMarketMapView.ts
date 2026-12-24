@@ -14,6 +14,8 @@ import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '
 import type { MapCam, MapSize, MarketMapFile, MarketShop } from '../LifeMarketMapModel';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import type { CityQHeadOptions } from './LifeCityQHeadLayer';
+import { mountMapWeather } from './LifeMapWeather';
+import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
 import { lifeColor, plateText, roundPlate } from './LifeLayerUi';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
@@ -22,6 +24,8 @@ export interface MarketMapHost {
     /** 景點的名字與是否籌備中 */
     spot(id: string): { name: string; preparing: boolean } | null;
     onSpot(id: string): void;
+    /** 今天的天氣粒子；空的或沒給就不畫 */
+    weather?: readonly AmbientKind[];
     /** 鏡頭動了；宿主記住，下次回來接著看 */
     onCam(cam: MapCam): void;
     /** 看到整條街的哪一段：起點與寬度（0～1） */
@@ -56,6 +60,8 @@ export class LifeMarketMapView extends Component {
     private view: MapSize = { w: 1, h: 1 };
     private cam: MapCam = { k: 1, x: 0, y: 0 };
     private world!: Node;
+    /** 天氣層：疊在街景圖上、人頭與店名下；鏡頭動時反向抵銷，固定在畫面上 */
+    private weather: Node | null = null;
     private readonly fingers = new Map<number, { x: number; y: number }>();
     /** 這次按下後手指走了多遠；雙指過就不算點 */
     private moved = 0;
@@ -84,6 +90,7 @@ export class LifeMarketMapView extends Component {
         base.rect(0, 0, MAP.width, MAP.height);
         base.fill();
         STREET_ART.forEach((path, i) => this.picture(path, (MAP.width / STREET_ART.length) * i, 0, MAP.width / STREET_ART.length, MAP.height));
+        this.weather = mountMapWeather(this.world, host.weather ?? [], view.w, view.h);
         const signs = MAP.shops.filter((s) => this.signText(s) !== '').map((s) => {
             const b = signBox(s, this.signText(s), MAP_SIZE);
             return [b.x / MAP.width, b.y / MAP.height, (b.x + b.w) / MAP.width, (b.y + b.h) / MAP.height] as const;
@@ -145,6 +152,8 @@ export class LifeMarketMapView extends Component {
         this.cam = cam;
         this.world.setScale(cam.k, cam.k, 1);
         this.world.setPosition(cam.x, cam.y, 0);
+        this.weather?.setScale(1 / cam.k, 1 / cam.k, 1);
+        this.weather?.setPosition((this.view.w / 2 - cam.x) / cam.k, (this.view.h / 2 - cam.y) / cam.k, 0);
         this.host.onCam(cam);
         const span = MAP.width * cam.k;
         this.host.onScroll?.(-cam.x / span, Math.min(1, this.view.w / span));

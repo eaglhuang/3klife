@@ -2143,6 +2143,10 @@ export class LifeProtoScene extends Component {
                     },
                 },
                 canEnter: (id) => !!this.registry.getScene(id),
+                weather: () => ({
+                    seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1,
+                    seatId: services().session.playerHallMapSeat,
+                }),
                 // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
                 onEnter: (id) => { this.enterScene(id); },
                 money: () => {
