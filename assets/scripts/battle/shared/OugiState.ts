@@ -29,6 +29,8 @@ export class OugiState {
     public readonly nullify = new Map<Faction, number>();
     /** 吸收遠程攻擊：陣營 → 剩餘回合 */
     public readonly absorbRanged = new Map<Faction, number>();
+    /** 敵方意圖揭示：陣營 → 剩餘回合 */
+    public readonly revealIntent = new Map<Faction, number>();
     /** 全場水域：原地形備份 */
     public water: { turnsLeft: number; original: Map<string, TerrainType> } | null = null;
 
@@ -50,6 +52,7 @@ export class OugiState {
         this.riverPlainBoost.clear();
         this.nullify.clear();
         this.absorbRanged.clear();
+        this.revealIntent.clear();
         this.water = null;
     }
 }

@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-ougi-text-1224",
+  "requests": [
+    {
+      "key": "battle.intent.ougi",
+      "zhTW": "錦囊妙計：敵軍下回合出兵看{0}（仍可能改手）",
+      "screen": "battle",
+      "maxWidth": 26,
+      "note": "諸葛亮奧義放出後，敵方預告小條的文字；{0}是路線名。"
+    }
+  ]
+}

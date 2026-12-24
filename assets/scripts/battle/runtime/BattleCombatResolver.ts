@@ -277,6 +277,12 @@ export class BattleCombatResolver {
     }
     // 主將 HP 以整數結算（HUD 不顯示小數）；命中至少 1 點，閃避已在上方提前返回
     const damage = Math.max(1, Math.round(rawDamage));
+    // 草船借箭：遠程部隊射本陣的傷害也吸收，轉成自軍護盾
+    if (isRangedAttack(attacker.attackRange) && this.context.state.ougi?.absorbRanged.has(enemyFaction)) {
+      const receiver = this.absorbShieldReceiver(enemyFaction);
+      if (receiver) this.grantAbsorbShield(receiver, damage, svc);
+      return;
+    }
     general.takeDamage(damage);
     this.grantSp(attacker.faction, GAME_CONFIG.spPerDamagingHit, svc);
     svc.event.emit(EVENT_NAMES.GeneralDamaged, {
@@ -778,8 +784,12 @@ export class BattleCombatResolver {
     // 弱點標記（司馬懿狼顧之相）：標記方造成的傷害提高
     const mark = this.context.state.ougi?.marks.get(unit.id);
     if (mark && mark.faction === attackerFaction) damage = Math.floor(damage * (1 + mark.bonus));
-    // 草船借箭：遠程部隊的攻擊被吸收
-    if (this.isAbsorbedRanged(unit.faction, options.attackerId)) { this.emitDamageBlocked(unit, damage, attackerFaction, options.attackerId, 'invincible', svc); return; }
+    // 草船借箭：遠程部隊的攻擊被吸收，轉成挨打部隊的護盾
+    if (this.isAbsorbedRanged(unit.faction, options.attackerId)) {
+      this.emitDamageBlocked(unit, damage, attackerFaction, options.attackerId, 'invincible', svc);
+      this.grantAbsorbShield(unit, damage, svc);
+      return;
+    }
     // 生死相隨（PROG-2-10204）：致命傷害時相鄰戰友／義兄弟有機率介入，分攤一部分傷害
     if (!options.skipKinRescue) damage = this.resolveKinRescue(unit, damage, attackerFaction, options, svc);
     // 護盾吸收量（PROG-2-9437）：只給畫面決定跳字與格擋演出，不改結算
@@ -879,6 +889,21 @@ export class BattleCombatResolver {
     });
     if (helper.isDead()) this.onUnitKilled(helper, null, svc);
     return rescuedDamage;
+  }
+
+  private grantAbsorbShield(unit: TroopUnit, amount: number, svc: ReturnType<typeof services>): void {
+    if (!(amount > 0)) return;
+    unit.shield += amount;
+    svc.event.emit(EVENT_NAMES.ShieldGranted, { unitId: unit.id, amount, lane: unit.lane, depth: unit.depth });
+  }
+
+  /** 本陣被吸收的傷害給誰：主將部隊，沒上場時給最前排部隊 */
+  private absorbShieldReceiver(faction: Faction): TroopUnit | null {
+    const generalId = faction === Faction.Player ? this.context.getPlayerGeneralUnitId() : this.context.getEnemyGeneralUnitId();
+    const generalUnit = generalId ? this.context.state.units.get(generalId) : undefined;
+    if (generalUnit && !generalUnit.isDead() && generalUnit.faction === faction) return generalUnit;
+    const dir = faction === Faction.Player ? 1 : -1;
+    return this.getFactionUnits(faction).filter((u) => !u.isDead()).sort((a, b) => (b.depth - a.depth) * dir || a.lane - b.lane)[0] ?? null;
   }
 
   /** 這次攻擊是否來自遠程部隊，且守方正在吸收遠程攻擊 */
@@ -1102,10 +1127,8 @@ export class BattleCombatResolver {
   }
 
   private canAttackGeneral(unit: TroopUnit): boolean {
-    // 韜光養晦：隱匿中的主將本陣打不到；草船借箭：遠程部隊射本陣也被吸收
-    const defender = unit.faction === Faction.Player ? Faction.Enemy : Faction.Player;
-    if (this.context.state.ougi?.stealth.has(defender)) return false;
-    if (isRangedAttack(unit.attackRange) && this.context.state.ougi?.absorbRanged.has(defender)) return false;
+    // 韜光養晦：隱匿中的主將本陣打不到
+    if (this.context.state.ougi?.stealth.has(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     if (this.isGeneralFleeImmune(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     if (this.isFactionHiddenFrom(unit.faction, unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) {
       return false;

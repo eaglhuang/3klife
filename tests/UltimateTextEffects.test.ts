@@ -173,9 +173,13 @@ export function createUltimateTextEffectsSuite(): TestSuite {
 
     suite.test('司馬懿反間奪心：1 名敵軍倒戈 2 回合', () => {
         const a = unit('a', E, 2, 5);
-        const ctrl = setup([a, unit('b', E, 1, 5, { attack: 10 })]);
+        const b = unit('b', E, 1, 5, { attack: 10 });
+        const far = unit('far', E, 0, 2, { attack: 10 });
+        const ctrl = setup([a, b, far]);
         assert.isTrue(cast(ctrl, 'ult-sima-yi-3'));
         assert.equals(P, a.faction);
+        assert.equals(-15, b.morale);
+        assert.equals(0, far.morale);
         endRound(ctrl);
         endRound(ctrl);
         assert.equals(E, a.faction);
@@ -240,17 +244,47 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(cast(ctrl, 'ult-zhuge-liang-2'));
         strike(ctrl, me, 100, archer);
         assert.equals(1000, me.currentHp);
-        strike(ctrl, me, 100, melee);
-        assert.equals(900, me.currentHp);
+        assert.equals(100, me.shield);
+        strike(ctrl, me, 150, melee);
+        assert.equals(950, me.currentHp);
     });
 
-    suite.test('諸葛亮草船借箭：遠程部隊打我方本陣也被吸收', () => {
+    suite.test('諸葛亮草船借箭：遠程部隊射本陣不扣主將血，傷害轉成自軍護盾', () => {
         const archer = unit('archer', E, 2, 0, { attackRange: 3 });
-        const ctrl = setup([unit('me', P, 4, 3), archer]);
-        const resolver = (ctrl as unknown as { combatResolver: { buildAttackAction(u: TroopUnit): { targetId: string | null } | null } }).combatResolver;
-        assert.equals(null, resolver.buildAttackAction(archer)!.targetId);
+        const me = unit('me', P, 4, 3);
+        const ctrl = setup([me, archer]);
         assert.isTrue(cast(ctrl, 'ult-zhuge-liang-2'));
-        assert.equals(null, resolver.buildAttackAction(archer));
+        const hp = ctrl.state.playerGeneral!.currentHp;
+        (ctrl as unknown as { combatResolver: { damageEnemyGeneral(u: TroopUnit, s: unknown): void } }).combatResolver.damageEnemyGeneral(archer, services());
+        assert.equals(hp, ctrl.state.playerGeneral!.currentHp);
+        assert.isTrue(me.shield > 0);
+    });
+
+    suite.test('郭嘉鬼謀先機：偷敵主將 20% 精力；敵方沒精力就不生效', () => {
+        const ctrl = setup([unit('a', E, 2, 5)]);
+        const enemy = ctrl.state.enemyGeneral!;
+        const mine = ctrl.state.playerGeneral!;
+        enemy.vitality = 0;
+        assert.isFalse(cast(ctrl, 'ult-guo-jia-1'));
+        enemy.vitality = enemy.maxVitality;
+        mine.vitality = 70;
+        const seen: number[] = [];
+        services().event.on(EVENT_NAMES.GeneralVitalityChanged, (d: { faction: Faction; vitality: number }) => { if (d.faction === P) seen.push(d.vitality); });
+        const stolen = Math.floor(enemy.maxVitality * 0.2);
+        assert.isTrue(cast(ctrl, 'ult-guo-jia-1'));
+        assert.equals(enemy.maxVitality - stolen, enemy.vitality);
+        // 先拿到偷來的精力，之後才扣本招自身的精力成本
+        assert.equals(70 + stolen, seen[0]);
+    });
+
+    suite.test('諸葛亮錦囊妙計：掛上揭示 2 回合', () => {
+        const ctrl = setup([unit('a', E, 2, 5)]);
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-1'));
+        assert.isTrue(ctrl.state.ougi.revealIntent.has(P));
+        endRound(ctrl);
+        assert.isTrue(ctrl.state.ougi.revealIntent.has(P));
+        endRound(ctrl);
+        assert.isFalse(ctrl.state.ougi.revealIntent.has(P));
     });
 
     return suite;

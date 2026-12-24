@@ -18,6 +18,7 @@ import { BattleSkillTargetSelector } from '../skills/BattleSkillTargetSelector';
 import type { BattleState } from '../models/BattleState';
 import { selectSingleTarget } from '../shared/SingleExecute';
 import { countDown } from '../shared/OugiState';
+import { shiftMorale } from '../shared/Morale';
 
 export const OUGI_PARAMS = {
     luBuPurePct: 0.8,
@@ -45,6 +46,9 @@ export const OUGI_PARAMS = {
     waterDamagePct: 0.3,
     boostTurns: 3,
     absorbTurns: 1,
+    vitalityStealPct: 0.2,
+    moraleDrop: 15,
+    revealTurns: 2,
 } as const;
 
 export interface OugiEffectInput {
@@ -321,13 +325,19 @@ const simaYi2: OugiEffect = (i) => {
     return done(i, self ? [{ unitUid: self.id, notes: 'stealth' }] : [], ['stealth']);
 };
 
-/** 司馬懿・反間奪心：1 名敵將倒戈 2 回合（「忠誠」戰場沒有對應，未做） */
+/** 司馬懿・反間奪心：1 名敵將倒戈 2 回合，周遭（一圈內）敵軍士氣下降 */
 const simaYi3: OugiEffect = (i) => {
     const foes = foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId);
     const target = lockedOr(foes, i.request.targetUnitUid) ?? byAttackDesc(foes)[0];
     if (!target) return noTarget(i);
     if (!i.context.controlUnit?.(target, i.faction, OUGI_PARAMS.defectTurns)) return noTarget(i);
-    return done(i, [{ unitUid: target.id, notes: `control:${OUGI_PARAMS.defectTurns}` }], [`defect:${target.id}`]);
+    const deltas: OugiDelta[] = [{ unitUid: target.id, notes: `control:${OUGI_PARAMS.defectTurns}` }];
+    for (const unit of foesOf(i)) {
+        if (unit.id === target.id || Math.abs(unit.lane - target.lane) > 1 || Math.abs(unit.depth - target.depth) > 1) continue;
+        shiftMorale(unit, -OUGI_PARAMS.moraleDrop);
+        deltas.push({ unitUid: unit.id, notes: `morale:-${OUGI_PARAMS.moraleDrop}` });
+    }
+    return done(i, deltas, [`defect:${target.id}`]);
 };
 
 /** 貂蟬・連環離間：2 名敵軍互相標記，承受共享傷害 */
@@ -387,10 +397,36 @@ const zhouYu2: OugiEffect = (i) => {
     return done(i, [], ['nullify-ready']);
 };
 
-/** 諸葛亮・草船借箭：吸收遠程攻擊 1 回合（「彈藥」戰場沒有對應，未做） */
+/** 諸葛亮・草船借箭：吸收遠程攻擊 1 回合，吸收到的傷害轉成自軍護盾 */
 const zhugeLiang2: OugiEffect = (i) => {
     i.state.ougi.absorbRanged.set(i.faction, guardTurns(i, OUGI_PARAMS.absorbTurns));
     return done(i, [], ['absorb-ranged']);
+};
+
+/** 郭嘉・鬼謀先機：偷取敵方主將 20%（精力上限計）精力；敵方沒有精力可偷就不生效、不扣資源 */
+const guoJia1: OugiEffect = (i) => {
+    const caster = i.context.getCasterGeneral(i.faction);
+    const enemy = i.state.getGeneral(opponentOf(i.faction));
+    if (!caster || !enemy) return noTarget(i);
+    const stolen = Math.min(enemy.vitality, Math.floor(enemy.maxVitality * OUGI_PARAMS.vitalityStealPct));
+    if (!(stolen > 0)) return noTarget(i);
+    const change = (general: typeof enemy, faction: Faction, next: number) => {
+        const before = general.vitality;
+        general.vitality = next;
+        // 事件只帶陣營，畫面當成主將的精力；副將施放時不發
+        if (before !== next && general === i.state.getGeneral(faction)) {
+            services().event.emit(EVENT_NAMES.GeneralVitalityChanged, { faction, vitality: next, maxVitality: general.maxVitality, before });
+        }
+    };
+    change(enemy, opponentOf(i.faction), enemy.vitality - stolen);
+    change(caster, i.faction, Math.min(caster.maxVitality, caster.vitality + stolen));
+    return done(i, [], [`steal-vitality:${stolen}`]);
+};
+
+/** 諸葛亮・錦囊妙計：本回合與下回合，敵方出兵路線預告不受軍師智力與視野限制 */
+const zhugeLiang1: OugiEffect = (i) => {
+    i.state.ougi.revealIntent.set(i.faction, OUGI_PARAMS.revealTurns);
+    return done(i, [], ['reveal-intent']);
 };
 
 export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
@@ -412,6 +448,8 @@ export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-sun-quan-5': sunQuan5,
     'ult-zhou-yu-2': zhouYu2,
     'ult-zhuge-liang-2': zhugeLiang2,
+    'ult-guo-jia-1': guoJia1,
+    'ult-zhuge-liang-1': zhugeLiang1,
 };
 
 export function ougiTextEffectOf(ultimateId: string | null | undefined): OugiEffect | null {
@@ -464,6 +502,7 @@ export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, 
     countDown(ougi.dodge);
     countDown(ougi.riverPlainBoost);
     countDown(ougi.absorbRanged);
+    countDown(ougi.revealIntent);
     if (ougi.water && (ougi.water.turnsLeft -= 1) <= 0) {
         for (const [key, terrain] of ougi.water.original) {
             const [lane, depth] = key.split(',').map(Number);
