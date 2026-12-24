@@ -8,6 +8,7 @@
  */
 import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { sessionClip } from './AcademySessionLayout';
+import { academyShopMobileItems } from './AcademyShopMobileLayout';
 import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionTextLookup } from './AcademySessionPageModel';
 import { sessionText } from './AcademySessionPageModel';
 import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
@@ -132,49 +133,11 @@ export function academyMobilePanelScreen(
     }
 
     if (ex.shop) {
-        const s = ex.shop;
+        // 商店直式版面（與其他學府手機頁同一套：標題在左、返回右上、全寬卡、底部大鈕）
         backdrop(out, fr.f, opts.art, mobile, ex);
-        txt(out, `${s.title}　${s.balance}`, 18, 'cream', rectOf(x, top, titleW, TAP), { bold: true, align: 'left' });
-        txt(out, s.seasonLine, FONT, 'cream', rectOf(x, top + TAP, w, 20), { align: 'left' });
-        let y = top + TAP + 26;
-        // 分頁列：上一頁、頁碼、下一頁、關閉
-        const footY = bottom - TAP;
-        const closeAction = s.close.action;
-        if (s.tabs.length > 0) {
-            const tw = (w - GAP * (s.tabs.length - 1)) / s.tabs.length;
-            s.tabs.forEach((t, i) => {
-                out.push({ k: 'button', name: `MobileShopTab${i}`, action: t.action, style: t.on ? 'rowOn' : 'row', label: t.label, size: FONT + 2, x: x + i * (tw + GAP), y, w: tw, h: TAP });
-                regions.push({ name: `shopTab${i}`, rect: rectOf(x + i * (tw + GAP), y, tw, TAP) });
-            });
-            y += TAP + GAP;
-        }
-        const listBottom = footY - GAP - TAP - GAP;
-        if (s.rows.length === 0) {
-            txt(out, s.empty, FONT + 2, 'cream', rectOf(x, y + 8, w, 40), { wrap: true });
-        }
-        // 每列：名稱、價格、說明三行文字（上方 66 點），下方全寬購買鈕（高 60）
-        const rowH = 140;
-        const boxH = 132;
-        const maxRows = Math.max(0, Math.floor((listBottom - y) / rowH));
-        s.rows.slice(0, maxRows).forEach((row, i) => {
-            const ry = y + i * rowH;
-            out.push({ k: 'box', style: 'paper', x, y: ry, w, h: boxH });
-            txt(out, sessionClip(row.name, 18, w - 24), 18, 'ink', rectOf(x + 12, ry + 6, w - 24, 24), { bold: true, align: 'left' });
-            const priceLine = row.orig ? `${row.price}　${row.orig}` : row.price;
-            txt(out, sessionClip(priceLine, FONT, w - 24), FONT, 'brown', rectOf(x + 12, ry + 30, w - 24, 20), { align: 'left' });
-            const note = row.actionEnabled ? row.note : (row.reason || row.note);
-            txt(out, sessionClip(note, FONT, w - 24), FONT, 'ink', rectOf(x + 12, ry + 46, w - 24, 18), { align: 'left' });
-            fullButton(out, regions, `MobileShopBuy${i}`, `shopbuy:${i}`, 'dark', row.actionLabel, !row.actionEnabled, x + 4, ry + 68, w - 8);
-        });
-        if (s.pageInfo) txt(out, s.pageInfo, FONT, 'cream', rectOf(x, footY - GAP - 22, w, 22));
-        const fw = (w - GAP * 2) / 3;
-        out.push({ k: 'button', name: 'MobileShopPrev', action: s.prev.action, style: 'dark', label: s.prev.label, size: FONT + 2, disabled: !s.prev.enabled, x, y: footY, w: fw, h: TAP });
-        regions.push({ name: 'shopPrev', rect: rectOf(x, footY, fw, TAP) });
-        out.push({ k: 'button', name: 'MobileShopNext', action: s.next.action, style: 'dark', label: s.next.label, size: FONT + 2, disabled: !s.next.enabled, x: x + fw + GAP, y: footY, w: fw, h: TAP });
-        regions.push({ name: 'shopNext', rect: rectOf(x + fw + GAP, footY, fw, TAP) });
-        out.push({ k: 'button', name: 'MobileShopClose', action: closeAction, style: 'gold', label: s.close.label, size: FONT + 2, x: x + (fw + GAP) * 2, y: footY, w: fw, h: TAP });
-        regions.push({ name: 'shopClose', rect: rectOf(x + (fw + GAP) * 2, footY, fw, TAP) });
-        backButton(out, regions, fr, closeAction, T('back', '返回'));
+        const shopScreen = academyShopMobileItems(fr.f, ex.shop, T('back', '返回'));
+        out.push(...shopScreen.items);
+        regions.push(...shopScreen.regions);
         return { frame: fr.f, items: out, fx: [], regions };
     }
 
