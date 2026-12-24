@@ -15,6 +15,7 @@ import {
     DEFAULT_ENEMY_INTENT_CONFIG,
     enemyIntentChipRect,
     enemyIntentChipText,
+    enemyIntentShortText,
     enemyIntentText,
     forecastEnemyLanes,
     parseEnemyIntentConfig,
@@ -23,6 +24,7 @@ import {
 } from '../shared/EnemyIntentForecast';
 import { battleTr } from '../../core/managers/BattleTr';
 import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+import { activeBattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
 import { currentScreenCssScale } from '../../ui/core/ReadableText';
 
 export class EnemyIntentView {
@@ -32,6 +34,8 @@ export class EnemyIntentView {
     private _label: Label | null = null;
     private _planned: { turn: number; lanes: readonly number[] } | null = null;
     private _loggedTurn = 0;
+    private _shortText = '';
+    private _fullText = '';
     /** 畫布尺寸變動（轉向）時重算小條位置 */
     private readonly _onCanvasResize = (): void => { this._render(); };
 
@@ -59,6 +63,9 @@ export class EnemyIntentView {
             .catch(() => undefined);
     }
 
+    /** 手機版用：短句（常駐）與完整句（戰況面板）；沒有預告時皆為空字串 */
+    public get texts(): { short: string; full: string } { return { short: this._shortText, full: this._fullText }; }
+
     public dispose(): void {
         for (const unsubscribe of this._unsubscribes.splice(0)) unsubscribe();
         if (this._canvas.isValid) this._canvas.off?.(Node.EventType.SIZE_CHANGED, this._onCanvasResize, this);
@@ -68,7 +75,9 @@ export class EnemyIntentView {
     }
 
     private _render(): void {
+        this._shortText = '';
         const text = this._text();
+        this._fullText = text;
         if (!text) {
             if (this._node?.isValid) this._node.active = false;
             return;
@@ -82,7 +91,8 @@ export class EnemyIntentView {
         // 頂緣固定，高度貼合字級
         rect.height = type.height;
         const node = this._node!;
-        node.active = true;
+        // 手機版改放在血條那格的第二行，這個小條不顯示
+        node.active = !activeBattlePhoneFrame();
         // 位置由畫布比例算出（錨點在畫布中央，y 向上為正）；不用 Widget，避免和其他 HUD 的錨點規則疊加
         node.setPosition(rect.x + rect.width / 2 - canvasSize.width / 2, canvasSize.height / 2 - rect.y - rect.height / 2, 0);
         node.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
@@ -133,6 +143,7 @@ export class EnemyIntentView {
             turn: planned.turn,
             salt: ctrl.state.getGeneral(Faction.Enemy)?.id ?? '',
         }, this._config);
+        this._shortText = enemyIntentShortText(forecast, battleTr);
         return enemyIntentText(forecast, advisor.name, battleTr);
     }
 

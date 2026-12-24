@@ -158,6 +158,16 @@ export function forecastEnemyLanes(input: EnemyIntentInput, config: EnemyIntentC
     return { band, lanes: lanes.sort((a, b) => a - b) };
 }
 
+/** 手機版短句：不帶軍師名；完整句放在「戰況」裡 */
+export function enemyIntentShortText(forecast: EnemyIntentForecast, tr: BattleLabelTranslate = identityTranslate): string {
+    if (forecast.band === 'blind') return tr('battle.intent.short.blind', '敵情：看不透');
+    if (forecast.lanes.length === 0) return tr('battle.intent.short.none', '敵情：可能不增兵');
+    const names = forecast.lanes.map((lane) => tr('battle.lane.label', '第 {0} 路', lane + 1)).join(tr('battle.lane.join', '、'));
+    if (forecast.band === 'master') return tr('battle.intent.short.master', '敵情：可能走{0}（把握很高）', names);
+    if (forecast.band === 'advanced') return tr('battle.intent.short.advanced', '敵情：可能走{0}（把握不低）', names);
+    return tr('battle.intent.short.basic', '敵情：可能走{0}（只是猜測）', names);
+}
+
 /** 預告文字（路線以 1 起算） */
 export function enemyIntentText(forecast: EnemyIntentForecast, advisorName: string, tr: BattleLabelTranslate = identityTranslate): string {
     if (forecast.band === 'blind') return tr('battle.intent.blind', '{0}：看不透敵軍的下一步', advisorName);

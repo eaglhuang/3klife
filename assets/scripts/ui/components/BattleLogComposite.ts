@@ -416,6 +416,13 @@ export class BattleLogComposite extends CompositePanel {
         this._flush();
     }
 
+    /** 手機版：由選單開關戰報（重複設同一個值不會動） */
+    public setLogOpen(open: boolean): void {
+        if (this._collapsed === !open) return;
+        this._collapsed = !open;
+        this._applyCollapsedState(this._collapsed, false);
+    }
+
     private _onCollapseClick(): void {
         this._collapsed = !this._collapsed;
         this._applyCollapsedState(this._collapsed, true);

@@ -14,11 +14,14 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *      移動超過門檻 → 拖曳部署（CardDragStart）。按住時卡片以 scale tween 浮起（重用卡節點本身）
  *   5. 派不出去的卡（軍勢、糧草、條件不足）灰態，右上角掛紅色缺口徽章（數字），卡名維持可讀；點擊仍可查看資訊
  */
-import { _decorator, Button, Canvas, Color, EventTouch, Graphics, instantiate, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
+import { _decorator, Button, Canvas, Color, EventTouch, Graphics, instantiate, Label, Layout, Node, ResolutionPolicy, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { BATTLE_HIT_MIN_PX, designToScreenScale, enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { pickResolutionPolicy } from '../core/AdaptiveResolution';
 import { TALLY_TEMPLATE_CARD_COUNT, extraTallyCardSlots, retargetTallySlotName } from '../../core/systems/TallyCardSlots';
 import { services } from '../../core/managers/ServiceLoader';
+import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame, type BattlePhoneFrame } from '../core/BattlePhoneFrame';
+import { phoneTallyRects } from '../../core/systems/BattlePhoneLayout';
+import { applyTallyPhoneFace, clearTallyPhoneFace } from './TallyPhoneFace';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UI_EVENTS } from '../core/UIEvents';
@@ -207,6 +210,8 @@ export class TigerTallyComposite extends CompositePanel {
         this._syncRainbowTimer();
         // 與 mount 成對解除視窗尺寸監聽
         view.off('canvas-resize', this._onCanvasResize, this);
+        this._unwatchPhone?.();
+        this._unwatchPhone = null;
         this.unmount();
         this._isMounted = false;
     }
@@ -236,6 +241,7 @@ export class TigerTallyComposite extends CompositePanel {
             // 轉向後版面會覆寫卡片高度，監聽視窗尺寸變動重排（不可重複註冊）
             view.off('canvas-resize', this._onCanvasResize, this);
             view.on('canvas-resize', this._onCanvasResize, this);
+            this._unwatchPhone ??= watchBattlePhoneFrame((changed) => this._onPhoneFrame(changed));
             // 診斷：mount 完成後記錄位置資訊
             const root = this.node.children[0];
             if (root) {
@@ -257,6 +263,60 @@ export class TigerTallyComposite extends CompositePanel {
         if (!this.isValid || !this._isMounted) return;
         this._populateCards();
     };
+
+    private _unwatchPhone: (() => void) | null = null;
+    /** 目前卡片是否停在手機格位上（離開手機尺寸時要還原） */
+    private _onPhoneSlots = false;
+
+    private _onPhoneFrame(changed: boolean): void {
+        if (!this.isValid || !this._isMounted) return;
+        if (changed) { this._populateCards(); return; }
+        // 欄位的 Widget 重新對齊時會把整列帶走，發現位置跑掉就擺回去
+        const phone = activeBattlePhoneFrame();
+        if (phone) this._cardNodes.forEach((card) => { if (card.active) this._placePhoneCard(card, phone); });
+    }
+
+    /** 手機格位：改內容尺寸而不是縮放（按住浮起的動畫會把縮放寫回 1）；回傳尺寸有沒有變 */
+    private _placePhoneCard(cardNode: Node, phone: BattlePhoneFrame): boolean {
+        const ui = cardNode.getComponent(UITransform);
+        const canvas = canvasNodeOf(this.node);
+        const slot = phoneTallyRects(phone.layout, Math.max(4, this._cards.length))[this._cardNodes.indexOf(cardNode)];
+        if (!ui || !canvas || !slot) return false;
+        const column = cardNode.parent?.getComponent(Layout);
+        if (column?.enabled) column.enabled = false;
+        this._onPhoneSlots = true;
+        const w = slot.w * phone.unitsPerPx;
+        const h = slot.h * phone.unitsPerPx;
+        const resized = Math.abs(ui.width - w) > 0.5 || Math.abs(ui.height - h) > 0.5;
+        if (resized) ui.setContentSize(w, h);
+        moveToPhoneRect(cardNode, phone, slot, canvas);
+        return resized;
+    }
+
+    private _leavePhoneSlots(): void {
+        this._onPhoneSlots = false;
+        for (const card of this._cardNodes) {
+            clearTallyPhoneFace(card);
+            const widget = card.getComponent(Widget);
+            if (widget) widget.enabled = true;
+            const column = card.parent?.getComponent(Layout);
+            if (column) column.enabled = true;
+        }
+    }
+
+    private _applyPhoneFace(cardNode: Node, data: TallyCardData): void {
+        const phone = activeBattlePhoneFrame();
+        if (!phone) return;
+        const status = this._statusOf(data);
+        applyTallyPhoneFace(cardNode, phone.unitsPerPx, {
+            unitType: data.unitType,
+            name: battleUnitLabel(data.unitType, data.unitName, battleTr),
+            troops: status ? { need: status.troops.need, gap: status.troops.gap, plain: status.plain === true } : null,
+            food: status ? { need: status.food.need, gap: status.food.gap } : null,
+            badge: tallyShortBadgeOf(status, tallyText)?.text ?? null,
+            blocked: !!data.isDisabled || !!data.deployLock || (status !== null && status.kind !== 'ok'),
+        });
+    }
 
     public setCards(cards: TallyCardData[]): void {
         this._cards = cards;
@@ -481,6 +541,7 @@ export class TigerTallyComposite extends CompositePanel {
             const mask = this._slotNode(`DisabledMask${slot}`);
             if (mask) mask.active = true;
         }
+        this._applyPhoneFace(cardNode, data);
     }
 
     private _applyDeployStatusBody(cardNode: Node, slot: number, data: TallyCardData): void {
@@ -851,7 +912,11 @@ export class TigerTallyComposite extends CompositePanel {
         }
         // 卡的寬與位置都換到快覽所在節點的座標（已乘過父層縮放，例如 touchEnlarge），快覽寬度才跟著實際卡寬走
         const card = this._cardRectInSelf(cardUi);
-        const width = Math.round((card.right - card.left) * PEEK_WIDTH_RATIO);
+        // 手機卡片太窄，快覽改固定 240 px 寬並放大，內文約 12 px
+        const phone = activeBattlePhoneFrame();
+        const zoom = phone ? (phone.unitsPerPx * 12) / 18 : 1;
+        panel.setScale(zoom, zoom, 1);
+        const width = Math.round(phone ? (240 * phone.unitsPerPx) / zoom : (card.right - card.left) * PEEK_WIDTH_RATIO);
         const inner = width - PEEK_PAD * 2;
         const title = panel.getChildByName('Title')!.getComponent(Label)!;
         const body = panel.getChildByName('Body')!.getComponent(Label)!;
@@ -883,8 +948,8 @@ export class TigerTallyComposite extends CompositePanel {
             cardLeft: card.left,
             cardRight: card.right,
             cardCenterY: card.centerY,
-            panelWidth: width,
-            panelHeight: height,
+            panelWidth: width * zoom,
+            panelHeight: height * zoom,
             gap: PEEK_GAP,
             bounds: this._visibleBoundsInSelf(),
         });
@@ -1116,6 +1181,16 @@ export class TigerTallyComposite extends CompositePanel {
     private _enforceCardTouchMin(cardNode: Node): void {
         const ui = cardNode.getComponent(UITransform);
         if (!ui) return;
+        const phone = activeBattlePhoneFrame();
+        if (phone) {
+            if (this._placePhoneCard(cardNode, phone)) {
+                for (const childWidget of cardNode.getComponentsInChildren(Widget)) if (childWidget.node !== cardNode) childWidget.updateAlignment();
+                // updateAlignment 可能連父節點一起對齊，最後再擺一次
+                this._placePhoneCard(cardNode, phone);
+            }
+            return;
+        }
+        if (this._onPhoneSlots) this._leavePhoneSlots();
         // 先讓版面 Widget 還原寬度，再以它為基準撐觸控下限；否則連續轉向會越撐越大（冪等）
         cardNode.getComponent(Widget)?.updateAlignment();
         const frame = view.getFrameSize();

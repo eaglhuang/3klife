@@ -2,13 +2,21 @@ import { TestSuite, assert } from './TestRunner';
 import { Node } from 'cc';
 import { isResultNodeOpen, setRotateOverlaySuppressor, shouldShowRotateOverlay } from '../assets/scripts/ui/core/RotateOverlaySuppress';
 import { needsRotate, shouldShowRotateGate } from '../assets/scripts/battle/views/BattleRotateGate';
+import { PHONE_PORTRAIT_SWITCH } from '../assets/scripts/core/systems/BattlePhoneLayout';
 
 export function createBattleRotateGateSuite(): TestSuite {
   const suite = new TestSuite('BattleRotateGate');
 
-  suite.test('直拿手機才要轉橫；轉橫後放行', () => {
-    assert.isTrue(needsRotate(390, 844, true));
+  suite.test('直拿平板才要轉橫；手機有直拿版面、轉橫後都放行', () => {
+    assert.isTrue(needsRotate(820, 1180, true));
+    assert.isTrue(!needsRotate(1180, 820, true));
+    assert.isTrue(!needsRotate(390, 844, true));
     assert.isTrue(!needsRotate(844, 390, true));
+  });
+
+  suite.test('直拿開關關掉時，手機照舊要轉橫', () => {
+    PHONE_PORTRAIT_SWITCH.enabled = false;
+    try { assert.isTrue(needsRotate(390, 844, true)); } finally { PHONE_PORTRAIT_SWITCH.enabled = true; }
   });
 
   suite.test('桌面窄視窗與尺寸未就緒不擋', () => {

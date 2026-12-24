@@ -6,6 +6,7 @@ import { IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents'
 // Unity 對照：BattleCameraSetup + BattleSceneInitializer 靜態工具類別
 
 import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color, JsonAsset, Rect, Vec3, resources, view } from "cc";
+import { supportsPortraitBattle } from '../../core/systems/BattlePhoneLayout';
 import { battleCameraFovForAspect } from "../shared/PortraitBattleCamera";
 
 import { BattleTactic, TroopType } from "../../core/config/Constants";
@@ -53,7 +54,9 @@ const BATTLE_BASE_FOV_DEG = 30;
 function applyPortraitAwareFov(cam: Camera): void {
   const vis = view.getVisibleSize();
   if (!(vis.width > 0) || !(vis.height > 0)) return;
-  cam.fov = battleCameraFovForAspect(BATTLE_BASE_FOV_DEG, vis.width / vis.height);
+  // 手機直拿由 PhonePortraitBoard 縮放並左右拖曳，視角要和橫拿相同，底圖磚線才對得上
+  const frame = view.getFrameSize();
+  cam.fov = supportsPortraitBattle(frame.width, frame.height) ? BATTLE_BASE_FOV_DEG : battleCameraFovForAspect(BATTLE_BASE_FOV_DEG, vis.width / vis.height);
 }
 
 let fovResizeHandler: (() => void) | null = null;

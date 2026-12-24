@@ -9,6 +9,7 @@ import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
 import { stepToastFx, TOAST_FX_OUT_MS, type ToastFx } from '../../core/systems/ToastMotion';
+import { activeBattlePhoneFrame, phoneRectToCanvas } from '../core/BattlePhoneFrame';
 import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -332,6 +333,17 @@ export class ToastMessageComposite extends CompositePanel {
         const root = this.node.getChildByName('ToastRoot');
         if (!root) return;
         const { width, height, origin } = this._canvasMetrics();
+        const phone = activeBattlePhoneFrame();
+        if (phone) {
+            // 手機：一律放在血條下方，不擋戰場中央；太寬就等比縮到格子內
+            const r = phoneRectToCanvas(phone, phone.layout.toast);
+            const w = root.getComponent(UITransform)?.width ?? 0;
+            const k = w > r.w ? r.w / w : 1;
+            root.setScale(k, k, 1);
+            root.setWorldPosition(origin.x + r.x, origin.y + r.y, 0);
+            return;
+        }
+        root.setScale(1, 1, 1);
         if (center) {
             root.setWorldPosition(origin.x, origin.y, 0);
             return;

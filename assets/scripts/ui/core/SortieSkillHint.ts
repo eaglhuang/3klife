@@ -7,7 +7,7 @@
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 import { resolveUltimateChoices, type UltimateChoice } from '../../core/systems/UltimateChoice';
-import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
+import { isUltimateSlotUnlocked, withInheritedUltimates } from '../../core/systems/UltimateSlotUnlock';
 
 /** 通用奧義 id（與 GAME_CONFIG.genericUltimate.skillId 相同；UI 層不引用 Constants，這裡寫字面值，見測試） */
 const GENERIC_ULTIMATE_SKILL_ID = 'generic-all-out-charge';
@@ -23,7 +23,7 @@ export interface SortieSkillHint {
     choices: UltimateChoice[];
 }
 
-type SkillSlotSource = Pick<GeneralConfig, 'tacticSlots' | 'ultimateSlots'> & Partial<Pick<GeneralConfig, 'rebirthCount' | 'skillId' | 'battlePrimarySkillId'>>;
+type SkillSlotSource = Pick<GeneralConfig, 'tacticSlots' | 'ultimateSlots' | 'inheritedUltimates'> & Partial<Pick<GeneralConfig, 'rebirthCount' | 'skillId' | 'battlePrimarySkillId'>>;
 
 /**
  * @param defs 奧義定義（用來讀 battleSkillId）；未載入時傳空 Map，選招會退回主技能。
@@ -31,15 +31,16 @@ type SkillSlotSource = Pick<GeneralConfig, 'tacticSlots' | 'ultimateSlots'> & Pa
 export function sortieSkillHintOf(general: SkillSlotSource | undefined, defs: ReadonlyMap<string, { battleSkillId?: string | null }> = new Map()): SortieSkillHint {
     const hint: SortieSkillHint = { tacticIds: [], ultimateIds: [], lockedUltimates: [], choices: [] };
     if (!general) return hint;
+    const slots = withInheritedUltimates(general.ultimateSlots, general.inheritedUltimates);
     hint.choices = resolveUltimateChoices(
-        { ultimateSlots: general.ultimateSlots ?? [], rebirthCount: general.rebirthCount, skillId: general.skillId, battlePrimarySkillId: general.battlePrimarySkillId },
+        { ultimateSlots: slots, rebirthCount: general.rebirthCount, skillId: general.skillId, battlePrimarySkillId: general.battlePrimarySkillId },
         defs,
         GENERIC_ULTIMATE_SKILL_ID,
     );
     for (const slot of general.tacticSlots ?? []) {
         if (slot.tacticId) hint.tacticIds.push(slot.tacticId);
     }
-    for (const slot of general.ultimateSlots ?? []) {
+    for (const slot of slots) {
         if (!slot.ultimateId) continue;
         // 解鎖判定與戰場同源：轉數夠或學府提前送（見 UltimateSlotUnlock.ts）
         if (isUltimateSlotUnlocked(slot, general.rebirthCount)) hint.ultimateIds.push(slot.ultimateId);
