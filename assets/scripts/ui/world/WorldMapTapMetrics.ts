@@ -50,3 +50,38 @@ export function cardCenter(W: number, H: number, cardW: number, cardH: number, e
     if (portrait) return { x: 0, y: -H / 2 + edge + cardH / 2 };
     return { x: -W / 2 + cardW / 2 + edge, y: -H / 2 + cardH / 2 + edge };
 }
+
+/** 橫式資訊卡字級下限（相對原字級的比例）；直式下限為 CARD_MIN_PT 點。 */
+export const CARD_LANDSCAPE_MIN_RATIO = 0.7;
+
+/** 單一字元寬度估算（em）：CJK／全形 1，ASCII 半形 0.6，空白 0.3。 */
+function charEm(code: number): number {
+    if (code === 0x20) return 0.3;
+    if (code < 0x80) return 0.6;
+    return 1;
+}
+
+/** 一行文字寬度估算（em）。 */
+export function lineEm(text: string): number {
+    let w = 0;
+    for (const ch of text) w += charEm(ch.codePointAt(0) ?? 0);
+    return w;
+}
+
+/**
+ * 資訊卡文字字級：各行在 maxW（設計單位）內放得下就維持 baseFont；超寬時等比縮小，
+ * 但不低於 minFont（可讀下限）。寬度估算用 em 近似，非精確量測。
+ */
+export function cardTextFont(lines: readonly string[], baseFont: number, maxW: number, minFont: number): number {
+    let em = 0;
+    for (const s of lines) em = Math.max(em, lineEm(s));
+    if (em <= 0 || !(maxW > 0)) return baseFont;
+    if (em * baseFont <= maxW) return baseFont;
+    const fit = maxW / em;
+    return Math.max(Math.min(minFont, baseFont), fit);
+}
+
+/** 資訊卡文字字級下限：直式 CARD_MIN_PT 點（依 upp 換算），橫式為 fontPt 的 CARD_LANDSCAPE_MIN_RATIO。 */
+export function cardFloorFont(portrait: boolean, upp: number, fontPt: number): number {
+    return portrait ? CARD_MIN_PT * unitsOf(upp) : fontPt * CARD_LANDSCAPE_MIN_RATIO;
+}

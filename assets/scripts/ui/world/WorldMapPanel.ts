@@ -66,7 +66,7 @@ import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
 import type { CityListEntry, CityListStrip } from '../coreux/CityListLayout';
 import type { CityCardLabels } from '../coreux/CityCardModel';
 import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapRules';
-import { cardCenter, cardScale, pickRadiusUi, tapSlopUi } from './WorldMapTapMetrics';
+import { cardCenter, cardFloorFont, cardScale, cardTextFont, pickRadiusUi, tapSlopUi } from './WorldMapTapMetrics';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
@@ -1047,18 +1047,25 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         g.fill();
         g.stroke();
         // 字級（橫式等於原設計字級）與位置
-        const setLabel = (lb: Label | null, base: number, y: number): void => {
+        // 超寬自動縮字：各行放不下時縮到可讀下限（直式 14 點、橫式 0.7 倍），不溢出卡片
+        const textW = cw - 2 * 10 * k;
+        const fitLabel = (lb: Label | null, base: number, texts: readonly string[], y: number): void => {
             if (!lb) return;
-            lb.fontSize = Math.round(base * k);
-            lb.lineHeight = lb.fontSize + 4;
+            const pt = base * k;
+            const size = Math.round(cardTextFont(texts, pt, textW, cardFloorFont(portrait, upp, pt)));
+            lb.fontSize = size;
+            lb.lineHeight = size + 4;
             lb.node.setPosition(0, y, 0);
         };
-        setLabel(this._cardName, 20, h / 2 - 22 * k);
-        setLabel(this._cardOwner, 15, h / 2 - 48 * k);
-        setLabel(this._cardProv, 15, h / 2 - 78 * k);
+        fitLabel(this._cardName, 20, [this._cardName?.string ?? ''], h / 2 - 22 * k);
+        fitLabel(this._cardOwner, 15, [this._cardOwner?.string ?? ''], h / 2 - 48 * k);
+        fitLabel(this._cardProv, 15, [this._cardProv?.string ?? ''], h / 2 - 78 * k);
         if (this._cardHist) {
             this._cardHist.node.active = histLines > 0;
-            this._cardHist.fontSize = Math.round(CARD_HIST_FONT * k);
+            const histTexts = (this._cardHist.string ?? '').split('\n');
+            const histPt = CARD_HIST_FONT * k;
+            const histSize = Math.round(cardTextFont(histTexts, histPt, textW, cardFloorFont(portrait, upp, histPt)));
+            this._cardHist.fontSize = histSize;
             this._cardHist.lineHeight = CARD_HIST_LINE_H * k;
             this._cardHist.node.setPosition(0, -h / 2 + (histLines * CARD_HIST_LINE_H * k) / 2 + 8 * k, 0);
         }

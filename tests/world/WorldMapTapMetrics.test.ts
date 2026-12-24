@@ -2,7 +2,7 @@
  * 大地圖點擊半徑／容差與直式城資訊卡尺寸（PROG-2-12782）：桌機不變、手機放大、卡片不超出畫面。
  */
 import { assert, TestSuite } from '../TestRunner';
-import { cardCenter, cardScale, pickRadiusUi, tapSlopUi, CARD_MIN_PT } from '../../assets/scripts/ui/world/WorldMapTapMetrics';
+import { cardCenter, cardFloorFont, cardScale, cardTextFont, lineEm, pickRadiusUi, tapSlopUi, CARD_MIN_PT } from '../../assets/scripts/ui/world/WorldMapTapMetrics';
 
 export function createWorldMapTapMetricsSuite(): TestSuite {
     const suite = new TestSuite('WorldMapTapMetrics (點城半徑、點擊容差、直式資訊卡)');
@@ -52,6 +52,38 @@ export function createWorldMapTapMetricsSuite(): TestSuite {
         const l = cardCenter(1920, 1080, 300, 104, 18, false);
         assert.equals(-1920 / 2 + 150 + 18, l.x);
         assert.equals(-1080 / 2 + 52 + 18, l.y);
+    });
+
+    suite.test('資訊卡文字：放得下就維持原字級，不縮', () => {
+        assert.equals(14, cardTextFont(['短句'], 14, 270, 10));
+        assert.equals(14, cardTextFont([''], 14, 270, 10), '空行不縮');
+        assert.equals(14, cardTextFont(['a'.repeat(10)], 14, 270, 10), '10 個 ASCII 寬約 84，放得下');
+    });
+
+    suite.test('資訊卡文字：超寬的長城名或長歷史行會縮字，且寬度不超出卡片', () => {
+        const long = '長'.repeat(40);
+        const maxW = 270;
+        const f = cardTextFont([long], 20, maxW, 5);
+        assert.equals(true, f < 20, '超寬要縮');
+        assert.equals(true, lineEm(long) * f <= maxW + 1e-6, '縮後寬不超出');
+        const hist = ['某'.repeat(22) + '事件', '短'];
+        const g = cardTextFont(hist, 14, maxW, 5);
+        assert.equals(true, g < 14, '歷史行超寬要縮');
+        assert.equals(true, lineEm(hist[0]) * g <= maxW + 1e-6, '最長行縮後寬不超出');
+    });
+
+    suite.test('資訊卡文字：縮字不低於可讀下限（不低於 minFont）', () => {
+        const huge = '字'.repeat(500);
+        assert.equals(14, cardTextFont([huge], 20, 270, 14), '下限 14 時不縮到 14 以下');
+        const f = cardTextFont([huge], 20, 270, 14);
+        assert.equals(true, f >= 14, '字級不低於下限');
+    });
+
+    suite.test('資訊卡字級下限：直式 14 點（依 upp），橫式為原字級的 0.7 倍', () => {
+        const upp = 1080 / 390;
+        assert.equals(true, Math.abs(cardFloorFont(true, upp, 20) - CARD_MIN_PT * upp) < 1e-6, '直式下限 = 14 點');
+        assert.equals(true, Math.abs(cardFloorFont(false, 1, 20) - 14) < 1e-6, '橫式 20 × 0.7 = 14');
+        assert.equals(true, Math.abs(cardFloorFont(false, 1, 15) - 10.5) < 1e-6, '橫式 15 × 0.7 = 10.5');
     });
 
     return suite;
