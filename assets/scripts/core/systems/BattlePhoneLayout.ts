@@ -14,7 +14,7 @@ export interface PhoneInsets { left: number; right: number; top: number; bottom:
 export type PhoneHudId =
     | 'status' | 'speed' | 'auto' | 'menu'
     | 'tally0' | 'tally1' | 'tally2' | 'tally3'
-    | 'officer' | 'tactics' | 'duel' | 'ultimate' | 'endTurn' | 'home';
+    | 'officer' | 'tactics' | 'duel' | 'ultimate' | 'skillHelp' | 'endTurn' | 'home';
 
 export type PhoneMenuId = 'delegate' | 'log' | 'setting' | 'help' | 'exit';
 
@@ -48,6 +48,10 @@ export const PHONE_MAIN_TOUCH = 60;
 /** 沒有瀏海時左右至少留的邊距 */
 const SIDE_MIN = 12;
 const OFFICER_COUNT = 4;
+/** 部將列一格的寬與格距（橫拿）；最多主將＋4 位副將 */
+export const PHONE_OFFICER_CELL = 52;
+export const PHONE_OFFICER_CELL_GAP = 4;
+const OFFICER_ROW_MAX = PHONE_OFFICER_CELL * 5 + PHONE_OFFICER_CELL_GAP * 4;
 
 const rect = (x: number, y: number, w: number, h: number): PhoneRect => ({ x, y, w, h });
 
@@ -90,7 +94,9 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
             tally1: rect(l, t + 140, 66, 66),
             tally2: rect(l, t + 214, 66, 66),
             tally3: rect(l, t + 288, 66, 66),
-            officer: rect(l + 88, b - 56, 56, 56),
+            // 左下整列，右端讓出奧義說明鈕
+            officer: rect(l + 74, b - 56, Math.min(OFFICER_ROW_MAX, r - 280 - (l + 74)), 56),
+            skillHelp: rect(r - 272, b - 48, 48, 48),
             tactics: rect(r - 128, b - 128, 60, 60),
             duel: rect(r - 60, b - 128, 60, 60),
             ultimate: rect(r - 216, b - 80, 80, 80),
@@ -118,13 +124,19 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     const b = h - inset.bottom;
     const boardTop = t + 112;
     const officerY = b - 244;
-    const board = rect(0, boardTop, w, officerY - 7 - boardTop);
+    // 部將整列放在鼓舞條下方
+    const spY = officerY - 24;
+    const board = rect(0, boardTop, w, spY - 7 - boardTop);
     // 操作列：計謀 60、奧義 80 固定，其餘寬度分給出陣與結束回合
-    const gap = span >= 366 ? 12 : PHONE_MIN_GAP;
-    const rest = span - gap * 3 - PHONE_MAIN_TOUCH - 80;
+    const gap = PHONE_MIN_GAP;
+    // 奧義右邊是「？」鈕；窄機時奧義略縮，讓出陣與結束回合仍有 60
+    const fixed = gap * 4 + PHONE_MAIN_TOUCH + PHONE_MIN_TOUCH;
+    const ultW = Math.min(80, span - fixed - PHONE_MAIN_TOUCH * 2);
+    const rest = span - fixed - ultW;
     const duelW = Math.max(PHONE_MAIN_TOUCH, Math.round(rest * 0.416));
     const ultX = l + PHONE_MAIN_TOUCH + gap;
-    const duelX = ultX + 80 + gap;
+    const helpX = ultX + ultW + gap;
+    const duelX = helpX + PHONE_MIN_TOUCH + gap;
     const endX = duelX + duelW + gap;
     const cardW = (span - PHONE_MIN_GAP * 3) / 4;
     const tally = (i: number): PhoneRect => rect(l + i * (cardW + PHONE_MIN_GAP), b - 180, cardW, 84);
@@ -142,15 +154,16 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
             auto: rect(r - 104, t + 4, 48, 48),
             menu: rect(r - 48, t + 4, 48, 48),
             tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
-            officer: rect(l, officerY, 56, 56),
+            officer: rect(l, officerY, span, 56),
             tactics: rect(l, b - 72, PHONE_MAIN_TOUCH, 60),
-            ultimate: rect(ultX, b - 84, 80, 80),
+            ultimate: rect(ultX, b - 84, ultW, 80),
+            skillHelp: rect(helpX, b - 66, PHONE_MIN_TOUCH, PHONE_MIN_TOUCH),
             duel: rect(duelX, b - 72, duelW, 60),
             endTurn: rect(endX, b - 72, r - endX, 60),
             home: rect(r - 64, board.y + board.h - 53, 64, 48),
         },
         bars: rect(l, t + 60, span, 46),
-        spBar: rect(l + 68, b - 224, span - 68, 16),
+        spBar: rect(l, spY, span, 16),
         toast: rect(l + (span - toastW) / 2, boardTop + 6, toastW, 30),
         board,
         menuPanel,

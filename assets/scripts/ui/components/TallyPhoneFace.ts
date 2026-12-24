@@ -87,9 +87,19 @@ export function applyTallyPhoneFace(card: Node, u: number, data: TallyPhoneFaceD
     face.getComponent(UITransform)!.setContentSize(size.width, size.height);
     const g = face.getComponent(Graphics) ?? face.addComponent(Graphics);
     g.clear();
-    g.fillColor = new Color(14, 10, 8, data.blocked ? 190 : 140);
-    g.roundRect(-size.width / 2 + 3 * u, -size.height / 2 + 3 * u, size.width - 6 * u, size.height - 6 * u, 5 * u);
-    g.fill();
+    // 夠寬夠高的卡（直拿）露出卡圖，字收在下方兩列；其餘維持整面壓暗
+    const banded = w >= 76 && h >= 58;
+    const inner = size.height - 6 * u;
+    if (!banded || data.blocked) {
+        g.fillColor = new Color(10, 22, 44, data.blocked ? 190 : 140);
+        g.roundRect(-size.width / 2 + 3 * u, -size.height / 2 + 3 * u, size.width - 6 * u, inner, 5 * u);
+        g.fill();
+    }
+    if (banded) {
+        g.fillColor = new Color(11, 45, 99, 200);
+        g.roundRect(-size.width / 2 + 3 * u, -size.height / 2 + 3 * u, size.width - 6 * u, Math.min(inner, 38 * u), 5 * u);
+        g.fill();
+    }
 
     // 三列：圖示＋名稱、兵、糧；高度不夠（5 張以上）時兵糧併成一列
     const rows = h >= 58 ? 3 : 2;
@@ -99,15 +109,20 @@ export function applyTallyPhoneFace(card: Node, u: number, data: TallyPhoneFaceD
     icon.getComponent(UITransform)!.setContentSize(ICON_BASE, ICON_BASE);
     TroopTypeBadge.mount(icon, { size: ICON_BASE }).setType(data.unitType);
     icon.setScale((ICON_PX * u) / ICON_BASE, (ICON_PX * u) / ICON_BASE, 1);
-    icon.setPosition((-w / 2 + 4 + ICON_PX / 2) * u, rowY(0) * u, 0);
-    const nameW = w - ICON_PX - 10;
-    put(labelOf(face, 'Name'), data.name, 13, u, w / 2 - 4 - nameW / 2, rowY(0), nameW, data.blocked ? DIM : IVORY);
+    icon.setPosition((-w / 2 + 4 + ICON_PX / 2) * u, (banded ? h / 2 - 4 - ICON_PX / 2 : rowY(0)) * u, 0);
+    const nameW = banded ? w - 8 : w - ICON_PX - 10;
+    put(labelOf(face, 'Name'), data.name, banded ? 14 : 13, u, banded ? 0 : w / 2 - 4 - nameW / 2, banded ? -h / 2 + 30 : rowY(0), nameW, data.blocked ? DIM : IVORY);
 
     const troops = data.troops ? battleTr(data.troops.plain ? 'battle.deploy.cost.plain_troops' : 'battle.deploy.cost.troops', '兵 {0}', data.troops.need) : '';
     const food = data.food ? battleTr('battle.deploy.cost.food', '糧 {0}', data.food.need) : '';
     const troopColor = data.troops && data.troops.gap > 0 ? SHORT : OK;
     const foodColor = data.food && data.food.gap > 0 ? SHORT : GRAIN;
-    if (rows === 3) {
+    if (banded) {
+        const troopW = (w - 8) * 0.58;
+        const foodW = w - 8 - troopW;
+        put(labelOf(face, 'Troops'), troops, 13, u, (-(w - 8) + troopW) / 2, -h / 2 + 12, troopW, troopColor);
+        put(labelOf(face, 'Food'), food, 13, u, (w - 8 - foodW) / 2, -h / 2 + 12, foodW, foodColor);
+    } else if (rows === 3) {
         put(labelOf(face, 'Troops'), troops, 13, u, 0, rowY(1), w - 8, troopColor);
         put(labelOf(face, 'Food'), food, 13, u, 0, rowY(2), w - 8, foodColor);
     } else {
