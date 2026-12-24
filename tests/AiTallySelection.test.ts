@@ -29,7 +29,7 @@ export function createAiTallySelectionSuite(): TestSuite {
         assert.equals('own', aiSelectTally(lubu, [strong, own])?.uid);
     });
 
-    suite.test('評分：適性效率 × 品質 × (1 + 星級 × 0.08)', () => {
+    suite.test('評分：適性效率 × 品質 × 星級倍率（starStatMultiplier）', () => {
         near(1.2 * 1.15 * 1.08, scoreTallyForAi(lubu, tally('a')));
         near(0.8 * 1.5 * 1.24, scoreTallyForAi(lubu, tally('b', { troopType: 'ARCHER', quality: 'UR', stars: 3 })));
     });

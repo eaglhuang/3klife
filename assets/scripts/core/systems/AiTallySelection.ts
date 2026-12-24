@@ -4,7 +4,7 @@
  *
  * 規格偽碼：
  * 1. 優先裝備自己名號的虎符（Resonance_Template === Template_ID，血脈共鳴）。
- * 2. 否則依「兵種適性效率 × 品質加成 × (1 + 星級 × 0.08)」取最高分。
+ * 2. 否則依「兵種適性效率 × 品質加成 × 星級倍率（starStatMultiplier）」取最高分。
  *
  * 暫定（可逆）：
  * - 虎符沒有兵種、或武將沒有該兵種適性時，適性視為 B（1.0）。
@@ -15,7 +15,7 @@
  */
 import type { TigerTallyCard } from '../models/TigerTallyCard';
 import { BATTLE_POWER_CONSTANTS, type AptitudeGrade } from './BattlePowerRating';
-import { readCardStarState } from './TigerTallyStar';
+import { readCardStarState, starStatMultiplier } from './TigerTallyStar';
 
 export interface AiTallyGeneral {
     templateId: string;
@@ -40,7 +40,7 @@ export function scoreTallyForAi(general: AiTallyGeneral, tally: TigerTallyCard):
     const star = readCardStarState(tally).star;
     return aptitudeEfficiency(general, tally.troopType)
         * BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality]
-        * (1 + star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR);
+        * starStatMultiplier(star);
 }
 
 /** 挑一張虎符；共鳴優先，否則取最高分；沒有可選時回 null */
