@@ -687,6 +687,8 @@ export class LobbyScene extends Component {
     private _dailyReport: DailyReportController | null = null;
     /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
     private _dailyReportDeferred = false;
+    /** Daily supply is settled once per scene load, when the lobby is entered (not at load: a new game resets it) */
+    private _subsidySettled = false;
     /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
     private _deferredSeasonReportOpen: (() => void) | null = null;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
@@ -1548,7 +1550,6 @@ export class LobbyScene extends Component {
         let loginGold = 0;
         session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); loginGold += amount; });
         void this._eventModals.reward(rewardNotice('dispatch', { gold: loginGold, grain: session.military.food - foodBefore }));
-        this._claimDailySubsidy();
         this._showDailyNews();
         return loaded;
     }
@@ -1574,6 +1575,9 @@ export class LobbyScene extends Component {
 
     /** 每日補貼（ECO-06，PROG-2-1340）：登入後低資源才補；黃金入錢包，有補才跳領獎畫面並存檔 */
     private _claimDailySubsidy(): void {
+        // Once per scene load, and only once the opening is over: a new game started by the opening resets the record
+        if (this._subsidySettled || !this._openingUiReady || this._isOpeningInProgress()) return;
+        this._subsidySettled = true;
         const gacha = this._localGachaService;
         const session = services().session;
         const grants = session.claimDailySubsidy(Date.now(), gacha.getCurrencyAmount('gold'), (amount) => { gacha.grantCurrency('gold', amount); });
@@ -4518,6 +4522,7 @@ export class LobbyScene extends Component {
 
     /** 開場、季報等遮擋狀態變動時一併重查（季報彈窗與孩子成長小事彈窗都有待開請求） */
     private _refreshPopupAvailability(): void {
+        this._claimDailySubsidy();
         this._seasonChroniclePopup?.refreshAvailability();
         void this._childGrowthPopup?.refreshAvailability();
     }

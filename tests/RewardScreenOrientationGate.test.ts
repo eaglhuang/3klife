@@ -21,5 +21,11 @@ export function createRewardScreenOrientationGateSuite(): TestSuite {
         assert.contains(scene, "if (this._rewardScreen?.isOpen) names.push('RewardScreen');");
         assert.contains(scene, 'return to ? mayApplyHallOrientation(this._hallMountsDone, names, to,');
     });
+    suite.test('場景接線：每日補給不在讀檔時結算，改在大廳就緒且開場結束後結算一次（新局會洗掉讀檔時的結算）', () => {
+        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.notContains(scene, 'this._claimDailySubsidy();\n        this._showDailyNews();');
+        assert.contains(scene, 'if (this._subsidySettled || !this._openingUiReady || this._isOpeningInProgress()) return;');
+        assert.contains(scene, 'private _refreshPopupAvailability(): void {\n        this._claimDailySubsidy();');
+    });
     return suite;
 }
