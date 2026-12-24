@@ -13,7 +13,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, Sprite, UITransform, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
-import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
 import type { SupportSlotView } from '../../core/systems/BattleSupportRow';
 import { findNodeDeep } from '../core/BattleTouchEnlargeApplier';
 import {
@@ -598,7 +598,8 @@ export class BattlePhoneHud extends Component {
 
     /** 戰報面板借用原節點，放大後擺在戰場中間 */
     private _placeLog(frame: BattlePhoneFrame): void {
-        const host = this._find(BattleLogComposite)?.node;
+        const log = this._find(BattleLogComposite);
+        const host = log?.node;
         let node: Node | null = null;
         // 掛載節點與面板同名，要從子節點開始找
         for (const child of host?.children ?? []) node ??= findNodeDeep(child, 'BattleLogPanel');
@@ -609,7 +610,10 @@ export class BattlePhoneHud extends Component {
         const b = frame.layout.board;
         const top = Math.max(b.y, frame.layout.bars.y + frame.layout.bars.h + 8);
         const areaH = b.y + b.h - 12 - top;
-        const k = Math.min(u, (b.w * (frame.layout.orientation === 'portrait' ? 0.9 : 0.6) * u) / tf.width, (areaH * u) / tf.height);
+        const maxWidth = b.w * (frame.layout.orientation === 'portrait' ? 0.9 : 0.6);
+        const fit = phoneLogFit(u, maxWidth, areaH, tf.width, log!.logFontSize);
+        log!.setPhonePanelHeight(fit.panelHeight);
+        const k = fit.scale;
         void PremiumGlassPanel.skinOwnSprite(node);
         const header = node.getChildByName('Header');
         if (header) void PremiumGlassPanel.skinOwnSprite(header);
@@ -624,6 +628,7 @@ export class BattlePhoneHud extends Component {
         this._logBase = null;
         if (!base?.node.isValid) return;
         base.node.setScale(base.scale);
+        this._find(BattleLogComposite)?.setPhonePanelHeight(0);
         const widget = base.node.getComponent(Widget);
         if (widget) { widget.enabled = true; widget.updateAlignment(); }
     }
