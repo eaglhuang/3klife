@@ -1,0 +1,1038 @@
+{
+  "version": "1.0",
+  "note": "學府校園事件 30 則。學生一律端莊（無戀愛、飲酒、賭博、體罰）、零台詞、不取笑外表體型出身。",
+  "items": [
+    {
+      "id": "acad_01",
+      "timing": "上課",
+      "title": "講堂裡的連環點頭",
+      "mentorRelated": true,
+      "scene": "禮樂課講到長段，前排兩名學子同步緩慢壓扁縮放打盹，教官突然停下轉身。",
+      "moodEffect": {
+        "mood": "不調",
+        "note": "疲態更明顯，多出「先起身致歉並請教重點」穩妥選項。"
+      },
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "順勢答出剛才重點，化險為夷"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "答成早膳菜色，滿堂忍笑冒流汗"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "輕輕提醒同窗回神，教官讚許友愛"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "提醒聲太大，兩人都站直發愣"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_02",
+      "timing": "上課",
+      "title": "書法課墨跡飛到袖口",
+      "mentorRelated": false,
+      "scene": "專心臨帖時筆鋒一抖，學子原地僵住壓扁縮放盯著桌面。",
+      "options": [
+        {
+          "stat": "政治",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "冷靜換紙補寫，字跡反而更工整"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "越擦越花，連額角都沾上一點墨"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "順勢把墨點改畫成山水小石，教官稱巧"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "勉強補救，仍舊留下一塊圓點"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_03",
+      "timing": "上課",
+      "title": "兵法課推演走成死胡同",
+      "mentorRelated": true,
+      "scene": "教官指著沙盤請學子接續行軍，眾人屏氣圍看。",
+      "options": [
+        {
+          "stat": "統率",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "臨機改採側翼迂迴，獲教官點頭"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "把自家糧道堵成死結，自己先冒頭暈"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "坦率承認盲點並反向設伏，頗具奇思"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "中規中矩收兵，無功無過"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_04",
+      "timing": "上課",
+      "title": "禮儀課揖禮撞到節拍",
+      "mentorRelated": false,
+      "scene": "全班整齊行禮練習，唯有兩人節奏快了半拍原地互看。",
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "端正一笑順勢重新對拍，儀態大方"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "越急越亂，連行兩次禮才停住"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "主動輕聲數拍幫助旁人同步，整齊劃一"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "勉強跟上最後一拍"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_05",
+      "timing": "上課",
+      "title": "算學課進位算成兩倍",
+      "mentorRelated": true,
+      "scene": "教官請學子核對模擬糧倉帳目，數字突然暴增引起一陣小騷動。",
+      "options": [
+        {
+          "stat": "政治",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "立刻細查出進位誤差，帳目清清楚楚"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "越算越糊塗，差點把明年的糧也算進去"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "用簡易分組速算驗證，贏得稱讚"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "花了不少時間才算回正確數值"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_06",
+      "timing": "考試",
+      "title": "策論收卷前的最後一筆",
+      "mentorRelated": false,
+      "scene": "考場收卷鐘聲將響，學子原地小幅急抖，墨點差點沾到卷角。",
+      "moodEffect": {
+        "mood": "絕好調",
+        "note": "思緒澄明，收尾速度加快且可多選「順勢補一句點睛結語」。"
+      },
+      "options": [
+        {
+          "stat": "政治",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "冷靜收尾條理清晰，名次小進"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "字寫太快連成一團，被扣卷面分"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "刪繁就簡補上關鍵一策，教官點頭"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "勉強寫完，表現平穩"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_07",
+      "timing": "考試",
+      "title": "射藝考核遇上側風",
+      "mentorRelated": true,
+      "scene": "校場旗幟忽然斜吹，眾學子停在起射線前調整姿勢。",
+      "chainNext": "acad_08",
+      "options": [
+        {
+          "stat": "武力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "憑紮實腕力頂住風勢穩穩命中"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "箭矢被風吹偏，插進草垛邊角"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "略微修正瞄點順風送靶，驚艷全場"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "等風勢稍緩才放，成績平穩"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_08",
+      "timing": "考試",
+      "title": "放榜前的無聲緊張",
+      "mentorRelated": false,
+      "scene": "接續射藝考核，學子站在榜牆外左右踱步，冒出細汗。",
+      "chainPrev": "acad_07",
+      "moodEffect": {
+        "mood": "絕不調",
+        "note": "心態緊繃，多出「深呼吸閉目定神」選項以減輕失常。"
+      },
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "大方與同窗互相勉勵，心情舒暢"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "越安慰別人自己越緊張，原地打轉"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "沉穩分析得失整理心態，準備下一課"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "安靜等完放榜，心情漸平"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_09",
+      "timing": "考試",
+      "title": "騎射考題臨時加難",
+      "mentorRelated": true,
+      "scene": "教官臨時將靜止靶換成較遠距離，考場氣氛瞬間緊繃。",
+      "options": [
+        {
+          "stat": "武力",
+          "reward": "大",
+          "success": {
+            "dir": "好",
+            "reason": "果斷拉滿弓力遠射中標，名列前茅"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "用力過猛差點把弦撥偏，略失分數"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "穩定節奏先求穩中，成績穩定"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "保守完成考核，表現中規中矩"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_10",
+      "timing": "考試",
+      "title": "背誦抽籤抽中最長篇",
+      "mentorRelated": false,
+      "scene": "抽中全冊最長一章，學子瞬間僵住壓扁縮放。",
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "靠平時記憶穩穩背完整章，獲甲等"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "背到中間突然串到下一章的開頭"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "聲調抑揚頓挫氣勢足，補回印象分"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "磕磕絆絆背完，剛好過關"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_11",
+      "timing": "同窗",
+      "title": "藏書閣裡同找一卷舊典",
+      "mentorRelated": false,
+      "scene": "兩名同窗同時停在書架前轉向彼此，眼神鎖定同一層典籍。",
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "約定輪流共讀筆記，情誼升溫"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "各自客氣謙讓，最後誰都沒先拿"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "互問章節後意外找到更全的合訂本"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "抽太急碰落灰塵，兩人齊打噴嚏"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_12",
+      "timing": "同窗",
+      "title": "午休共用一張長案",
+      "mentorRelated": false,
+      "scene": "兩名同窗並肩抄書，手肘不知不覺越來越靠近中線。",
+      "moodEffect": {
+        "mood": "好調",
+        "note": "心情愉悅，主動禮讓時更容易獲得額外同窗默契。"
+      },
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "默契對視一笑，各自往旁挪開一點"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "客氣讓完反而雙雙貼在桌角寫字"
+          }
+        },
+        {
+          "stat": "政治",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "約好分區整理書簡，效率雙雙提升"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "剛分好界線就不小心把對方紙卷碰捲"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_13",
+      "timing": "同窗",
+      "title": "幫同窗找回遺失玉佩",
+      "mentorRelated": false,
+      "scene": "同窗在走廊焦急原地轉圈，額頭直冒流汗。",
+      "chainNext": "acad_14",
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "沿著早課動線細找，順利在石階旁尋回"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "找了半天只尋回一枚掉落的竹籤"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "請幾位同窗分工尋找，很快就找到"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "人太多擠成一團，還差點找不到起點"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_14",
+      "timing": "同窗",
+      "title": "同窗回贈自抄重點筆記",
+      "mentorRelated": false,
+      "scene": "接續尋物風波，同窗端莊遞來一疊工整筆記。",
+      "chainPrev": "acad_13",
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "兩人對照討論，雙雙悟出解題新法"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "禮貌收下筆記，各自回座溫習"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "回以同樣用心的整理，友誼更穩固"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "一翻頁不小心把夾在裡面的書籤吹落"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_15",
+      "timing": "同窗",
+      "title": "陪練互糾步法誤差",
+      "mentorRelated": true,
+      "scene": "兩名學子在演武場並肩反覆練習轉身步法。",
+      "moodEffect": {
+        "mood": "好調",
+        "note": "專注度高，練完後額外提升配合感。"
+      },
+      "options": [
+        {
+          "stat": "武力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "反覆練習把步法踩穩，體魄增長"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "轉太急兩腳互絆，各自小跳穩身"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "互相喊拍調整，節奏愈發純熟"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "練習平平穩穩結束"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_16",
+      "timing": "宿敵",
+      "title": "校場射藝前的無聲較勁",
+      "mentorRelated": false,
+      "scene": "兩名宿敵並排站定起射線，同時大幅拉長縮放挺胸，互不鬆氣。",
+      "moodEffect": {
+        "mood": "不調",
+        "note": "容易心浮氣躁，多出「退半步穩住呼吸」選項。"
+      },
+      "options": [
+        {
+          "stat": "武力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "穩穩拉滿箭勢命中，士氣大振"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "硬撐太久手臂微抖，箭偏到草垛邊"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "沉著按節奏放箭，贏得旁觀喝采"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "雙方成績平手，各自收箭"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_17",
+      "timing": "宿敵",
+      "title": "答辯題撞上同一論點",
+      "mentorRelated": false,
+      "scene": "兩人起身發表見解竟說到一塊去，同時僵住轉向對方。",
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "立刻補充更深一層例證，略勝一籌"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "急著反駁反而講亂自己的邏輯"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "大方承認所見略同，展現氣度"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "各自補完結尾，場面平靜收場"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_18",
+      "timing": "宿敵",
+      "title": "書架走廊的狹路相逢",
+      "mentorRelated": false,
+      "scene": "兩人各自捧著厚卷迎面走來，卡在書架通道中央。",
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "端莊側身讓行，對方略感意外"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "兩人同步左右微移卡了一秒才過"
+          }
+        },
+        {
+          "stat": "政治",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "淡淡點頭互不糾纏，保持分寸"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "肩膀輕蹭到書卷，兩人都僵了一瞬"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_19",
+      "timing": "宿敵",
+      "title": "馬步比耐久誰先晃",
+      "mentorRelated": false,
+      "scene": "晨操期間兩人默默比誰站得最穩，臉上卻裝作若無其事。",
+      "moodEffect": {
+        "mood": "絕好調",
+        "note": "狀態極佳，穩站到底幾乎不會失誤。"
+      },
+      "options": [
+        {
+          "stat": "武力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "紋絲不動站到收操，贏得敬重"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "最後一刻腳底微晃，被旁邊看個正著"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "按教官口令收勢，不做多餘耗力"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "平穩結束晨操"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_20",
+      "timing": "宿敵",
+      "title": "同組整理典籍被迫合作",
+      "mentorRelated": false,
+      "scene": "教官把兩名宿敵分到同一排書架，氣氛微冷但仍須完成。",
+      "options": [
+        {
+          "stat": "政治",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "俐落分工各自處理，提前完成任務"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "互不確認分類方式，重複放錯兩次"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "以事論事客氣配合，宿怨略微軟化"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "沉默做完，一句多餘話都沒說"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_21",
+      "timing": "風華祭前",
+      "title": "彩棚燈序排成波浪",
+      "mentorRelated": false,
+      "scene": "學府中庭端莊試排燈籠站位，卻怎麼對齊都像歪了一格。",
+      "chainNext": "acad_22",
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "笑著帶大家重新對齊，中庭氣氛融洽"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "越指揮越亂，全員站在原位頭暈"
+          }
+        },
+        {
+          "stat": "政治",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "分工清楚按高矮排列，一次排好獲讚"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "勉強排整齊，耗掉不少時間"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_22",
+      "timing": "風華祭前",
+      "title": "總彩排走位轉太快",
+      "mentorRelated": false,
+      "scene": "接續中庭佈置，風華祭禮樂總彩排時隊伍轉彎略擠。",
+      "chainPrev": "acad_21",
+      "moodEffect": {
+        "mood": "絕不調",
+        "note": "容易分心踩錯點，多出「放慢步幅跟隨領隊」保守選項。"
+      },
+      "options": [
+        {
+          "stat": "統率",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "穩穩壓住隊伍節拍，彩排順利落幕"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "步子邁太大，差點和前排轉成同方向"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "從容調整儀態，連教官都誇有風範"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "順利走完，細節尚需微調"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_23",
+      "timing": "風華祭前",
+      "title": "名冊抄錄多出一個空行",
+      "mentorRelated": false,
+      "scene": "祭典前夕核對登台次序，突然發現順序差了一格。",
+      "options": [
+        {
+          "stat": "政治",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "細心比對逐一重排，零差錯收尾"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "急著劃掉重抄，弄花半邊邊角"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "迅速找到漏掉的名字補齊，獲得信任"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "費了點功夫才查明原委"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_24",
+      "timing": "風華祭前",
+      "title": "迎賓儀態臨時抽查",
+      "mentorRelated": true,
+      "scene": "教官突襲檢查迎賓站姿與問候節奏，全員瞬間挺直。",
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "進退有度端莊得體，當選示範代表"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "緊張到行禮停太久，忘記何時起身"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "穩穩帶動左右同窗保持整齊"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "安穩通過檢查"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_25",
+      "timing": "風華祭前",
+      "title": "樂器調音差了半音",
+      "mentorRelated": false,
+      "scene": "合奏排練前大家總覺得哪裡怪怪的，原地側耳細聽。",
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "敏銳辨出偏音處，合奏頓時和諧"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "調錯弦差點高出一個調，眾人愣住"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "舒緩氣氛重來一遍，反而配合更好"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "請教樂師幫忙校準收場"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_26",
+      "timing": "放假日",
+      "title": "休沐日去書肆挑閒書",
+      "mentorRelated": false,
+      "scene": "難得放假，學子悠閒逛進書肆慢步挑選想看的傳記。",
+      "moodEffect": {
+        "mood": "普通",
+        "note": "身心平穩，選中合適讀物後可安穩回復狀態。"
+      },
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "意外翻到絕佳注解本，收穫滿滿"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "逛了一圈空手而歸，但也挺放鬆"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "與掌櫃聊得投機，得知好書到貨消息"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "拿書時手滑碰歪一疊，忙著扶好"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_27",
+      "timing": "放假日",
+      "title": "後園樹蔭下對弈",
+      "mentorRelated": false,
+      "scene": "休沐午後涼風微拂，學子在樹下端莊擺開棋局。",
+      "options": [
+        {
+          "stat": "智力",
+          "reward": "中",
+          "success": {
+            "dir": "好",
+            "reason": "弈出妙手贏得一局，神清氣爽"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "太專心算路，一抬頭天色已近黃昏"
+          }
+        },
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "不計勝負相談甚歡，心情愉悅"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "下成和局收棋散步"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_28",
+      "timing": "放假日",
+      "title": "去郊外河堤踏青",
+      "mentorRelated": false,
+      "scene": "陽光晴好，學子沿著河岸緩步伸展筋骨。",
+      "options": [
+        {
+          "stat": "武力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "走完長堤步伐輕快，體魄微漲"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "走太久略覺腿酸，回府早早歇息"
+          }
+        },
+        {
+          "stat": "統率",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "順道觀察水文地形，收穫意外心得"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "看風景忘記看路，踩到淺淺草坑"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_29",
+      "timing": "放假日",
+      "title": "整理行囊預備新學期",
+      "mentorRelated": false,
+      "scene": "把桌面與書箱一一歸置整齊，井井有條。",
+      "options": [
+        {
+          "stat": "政治",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "整理出遺忘的舊筆記，溫故知新"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "規矩整理完畢，心情踏實"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "重新規劃讀書順序，條理更清晰"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "把下週要用的書誤收進箱底"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acad_30",
+      "timing": "放假日",
+      "title": "茶館聽長者說古今事",
+      "mentorRelated": false,
+      "scene": "安靜坐在茶館角落，聽見鄰桌長者娓娓道來往年掌故。",
+      "options": [
+        {
+          "stat": "魅力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "謙遜請教細節，長者欣然指點"
+          },
+          "fail": {
+            "dir": "普通",
+            "reason": "靜靜聽完一段，略長見聞"
+          }
+        },
+        {
+          "stat": "智力",
+          "reward": "小",
+          "success": {
+            "dir": "好",
+            "reason": "從掌故中印證書上典故，豁然開朗"
+          },
+          "fail": {
+            "dir": "壞",
+            "reason": "記錯人名順序，回去查書才發現"
+          }
+        }
+      ]
+    }
+  ]
+}
