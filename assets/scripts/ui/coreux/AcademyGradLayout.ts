@@ -303,7 +303,7 @@ function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void
     out.push({ k: 'text', text: v.subtitle, size: 11, color: 'dim', align: 'right', x: x + pad + 130, y: y + pad + 14, w: iw - 142, h: 18 });
     let cy = y + pad + 44 + GAP_P;
     const cw = (iw - GAP_P * 2) / 3;
-    const ch = 96;
+    const ch = 116;
     v.slots.forEach((s, i) => {
         const cx = x + pad + (i % 3) * (cw + GAP_P);
         const ry = cy + Math.floor(i / 3) * (ch + GAP_P);
@@ -311,7 +311,8 @@ function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void
         if (s.id) {
             out.push({ k: 'head', id: s.id, x: cx + (cw - 44) / 2, y: ry + 6, w: 44, h: 44 });
             out.push({ k: 'text', text: s.name, size: 12, color: 'hi', bold: true, align: 'center', x: cx, y: ry + 54, w: cw, h: 18 });
-            out.push({ k: 'text', text: s.line, size: 10, color: 'dim', align: 'center', x: cx, y: ry + 72, w: cw, h: 16 });
+            // 16 邏輯≈360×640 的 14px 以上；單行放不下就換行（框高容兩行）
+            out.push({ k: 'text', text: s.line, size: 16, color: 'dim', align: 'center', wrap: true, valign: 'middle', x: cx, y: ry + 74, w: cw, h: 38 });
         } else {
             out.push({ k: 'text', text: s.emptyLabel ?? '空位', size: 13, color: 'dim', align: 'center', x: cx, y: ry + 38, w: cw, h: 20 });
         }
