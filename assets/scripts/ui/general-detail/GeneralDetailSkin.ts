@@ -42,7 +42,7 @@ export const SKIN = {
     badges: Object.fromEntries(Object.entries({ UR: 'ur', SSR: 'ssr', S: 'ssr', SR: 'sr', A: 'sr', base: 'n' }).map(([rank, tone]) => [rank, `${DIR}badge_${tone}/texture`])) as Record<string, string>,
     art: [
         'bg.jpg', 'stage.jpg', 'shade', 'spark', 'title', 'tally', 'star_on', 'star_off',
-        'dia_cavalry', 'dia_infantry', 'dia_archer', 'dia_siege',
+        'gl_cavalry', 'gl_infantry', 'gl_archer', 'gl_siege',
         'ic_skills', 'ic_bonds', 'ic_story', 'ic_gift', 'ic_more', 'ic_back', 'ic_gear', 'ic_rank',
     ].map((file) => ({ name: file.replace('.jpg', ''), path: `${DIR}${file.replace('.jpg', '')}/texture` })),
     /** 字型只用裝置內建的：書法字沒有的裝置會退回明體 */

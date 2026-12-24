@@ -164,9 +164,12 @@ const POWER_KINDS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
  */
 export function buildPower(general: GeneralConfig): PowerView | null {
     const { prowess, graduationRating } = general as GeneralConfig & { prowess?: Partial<Record<string, number>>; graduationRating?: string };
-    if (!prowess || !graduationRating || !['S', 'A', 'B', 'C'].includes(graduationRating)) return null;
-    if (!POWER_KINDS.every((kind) => Number.isFinite(prowess[kind]))) return null;
-    return { value: grouped(POWER_KINDS.reduce((sum, kind) => sum + prowess[kind]!, 0)), grade: graduationRating };
+    if (!graduationRating || !['S', 'A', 'B', 'C'].includes(graduationRating)) return null;
+    // 培育結業寫平面欄位 prowess；學府結業只寫 dualLayerStats[key].prowess（AcademyGraduation.syncGrownStatsToDetailSources）
+    const layers = general.dualLayerStats as Record<string, { prowess?: number } | undefined> | undefined;
+    const values = POWER_KINDS.map((kind) => prowess?.[kind] ?? layers?.[kind]?.prowess);
+    if (!values.every((value) => Number.isFinite(value))) return null;
+    return { value: grouped(values.reduce<number>((sum, value) => sum + value!, 0)), grade: graduationRating };
 }
 
 export type TroopKind = 'cavalry' | 'infantry' | 'archer' | 'siege';

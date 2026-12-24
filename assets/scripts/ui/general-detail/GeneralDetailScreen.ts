@@ -15,6 +15,7 @@ import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/Life
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { PremiumButton } from '../components/PremiumButton';
 import { premiumChild, premiumLabel, premiumSprite } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
@@ -110,7 +111,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private readonly _tools = new Set<Node>();
     private readonly _sky: Sprite;
     private readonly _stage: Sprite;
-    /** 立繪和它的投影裁在同一格裡 */
+    /** 立繪和它背後的柔影裁在同一格裡 */
     private readonly _clip: Node;
     private readonly _figureShadow: Sprite;
     private readonly _shadeArt: Sprite;
@@ -167,7 +168,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._clip = this._child('Clip', this._root);
         this._clip.addComponent(Mask).type = Mask.Type.RECT;
         this._figureShadow = this._sprite('FigureShadow', this._clip);
-        this._figureShadow.color = new Color(6, 14, 40, 130);
+        this._figureShadow.color = new Color(6, 14, 40, 170);
         this._figure = this._sprite('Figure', this._clip);
         this._shadeArt = this._sprite('Shade', this._root);
         this._frame = this._sprite('Frame', this._root);
@@ -716,8 +717,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._hot('cardsHot', star ? { x: R.tally.x, y: R.tally.y, w: R.cards.x + R.cards.w - R.tally.x, h: R.tally.h } : null, toStar);
         this._tool('hBack', R.back, 'ic_back', () => this._handlers?.onBack());
 
-        if (info.troop) this._image('badge', `dia_${info.troop}`, R.badge);
-        this._image('plate', 'title', R.plate);
+        if (info.troop) this._diamond('badge', info.troop, R.badge);
+        this._skinSprite(this._decorSprite('plate'), SKIN.gold.n, R.plate);
         const plate = this._text('hPlate', info.title || head.tags[1], R.plateText, 34, K.ink, 'center', true);
         this._brush(plate);
 
@@ -731,7 +732,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._outline(this._text('hLine', info.line, R.line, 27, K.number, 'left', true), 4);
         info.aptitudes.forEach((apt, i) => {
             const r = R.aptitudes[i];
-            this._image(`apt${i}`, `dia_${apt.troop}`, { x: r.x, y: r.y, w: r.h, h: r.h });
+            this._diamond(`apt${i}`, apt.troop, { x: r.x, y: r.y, w: r.h, h: r.h });
             this._outline(this._text(`aptG${i}`, apt.grade, { x: r.x + r.h, y: r.y, w: r.w - r.h, h: r.h }, 28, K.number, 'left', true), 3);
         });
 
@@ -783,6 +784,16 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));
         this._skinSprite(this._decorSprite('mainGlow'), SKIN.mainGlow, { x: R.main.x - 14, y: R.main.y - 10, w: R.main.w + 28, h: R.main.h + 26 });
         this._renderMain(R.main, canStar ? 'star_title' : 'gift', canStar ? [] : [head.name], canStar ? toStar : gift);
+    }
+
+    /** 兵種菱形：同一張金鈦方鈕貼圖轉 45 度當底，上面疊深褐兵種記號 */
+    private _diamond(key: string, troop: string, r: PickerRect): void {
+        const side = r.w * 0.66;
+        const base = this._decorSprite(`${key}D`);
+        this._skinSprite(base, SKIN.seal.n, { x: r.x + (r.w - side) / 2, y: r.y + (r.h - side) / 2, w: side, h: side });
+        base.node.angle = 45;
+        this._image(key, `gl_${troop}`, r);
+        this._decorSprite(key).color = hex(K.ink);
     }
 
     /** 主鈕用直屏組共用的 PremiumButton；貼圖與字色在 ui-spec/skins/premium-kit-default.json */
@@ -905,6 +916,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         premiumSprite(node, 'Plate');
         premiumLabel(node, 'Caption');
         this._place(node, r);
+        // 元件用的畫面縮放估得偏小，會把方鈕撐大到互相貼住；照它撐出的邊長排內容，再整顆縮回版面尺寸（觸控仍 ≥44px）
+        const side = Math.max(r.h, 44 / currentScreenCssScale());
+        node.setScale(r.h / side, r.h / side, 1);
         PremiumButton.attach(node, { kind: 'square', width: r.w, height: r.h, onClick: press });
         let icon = node.getChildByName('Art')?.getComponent(Sprite) ?? null;
         if (!icon) icon = this._sprite('Art', node);
@@ -912,17 +926,18 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         icon.node.active = !!frame;
         icon.spriteFrame = frame ?? null;
         icon.color = hex(K.ink);
-        const size = Math.min(r.w, r.h) * (caption ? 0.5 : 0.62);
+        const size = side * (caption ? 0.5 : 0.62);
         icon.node.getComponent(UITransform)!.setContentSize(size, size);
-        icon.node.setPosition(0, caption ? r.h * 0.12 : 0, 0);
+        icon.node.setPosition(0, caption ? side * 0.12 : 0, 0);
         let label = node.getChildByName('Title')?.getComponent(Label) ?? null;
         if (!label) {
             label = this._label('Title', node, 22, K.ink, 'center', true);
             label.overflow = Label.Overflow.SHRINK;
         }
         label.string = caption;
-        label.node.getComponent(UITransform)!.setContentSize(r.w * 0.86, r.h * 0.3);
-        label.node.setPosition(0, -r.h * 0.27, 0);
+        label.fontSize = Math.round(22 * side / r.h);
+        label.node.getComponent(UITransform)!.setContentSize(side * 0.86, side * 0.3);
+        label.node.setPosition(0, -side * 0.27, 0);
     }
 
     private _brush(label: Label): void {
@@ -1262,11 +1277,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const w = frame ? (at.h * frame.originalSize.width) / frame.originalSize.height : 0;
         const x = at.x - clip.x - clip.w / 2;
         const y = clip.y + clip.h / 2 - at.y - at.h / 2;
-        this._figureShadow.spriteFrame = frame;
-        for (const [sprite, dx, dy] of [[this._figure, 0, 0], [this._figureShadow, 12, -16]] as const) {
-            sprite.node.getComponent(UITransform)!.setContentSize(w, at.h);
-            sprite.node.setPosition(x + dx, y + dy, 0);
-        }
+        this._figure.node.getComponent(UITransform)!.setContentSize(w, at.h);
+        this._figure.node.setPosition(x, y, 0);
+        // 身後的柔影：放射狀光點染深、拉成橢圓；不複製立繪輪廓，免得像剪紙
+        this._figureShadow.spriteFrame = frame ? this._skin.get(this._pathOf('spark')) ?? null : null;
+        this._figureShadow.node.getComponent(UITransform)!.setContentSize(at.h * 0.62, at.h * 0.92);
+        this._figureShadow.node.setPosition(x + 6, y - at.h * 0.04, 0);
     }
 
     private _tryFigure(paths: readonly string[], generalId: string): void {

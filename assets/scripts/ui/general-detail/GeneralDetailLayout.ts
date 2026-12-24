@@ -341,7 +341,7 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
     const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
     const art = at(-18, 88, 400, 556);
     return {
-        tally: at(4, 64, 56, 56), cards: at(62, 66, 200, 32), cardsBar: at(62, 102, 184, 11), back: at(350, 66, 52, 52),
+        tally: at(4, 64, 56, 56), cards: at(62, 66, 200, 32), cardsBar: at(62, 102, 184, 11), back: at(344, 66, 52, 52),
         frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
         art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
         sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
@@ -349,8 +349,9 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
         rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),
-        side: Array.from({ length: 5 }, (_, i) => at(362, 174 + i * 58, 44, 44)),
-        prev: at(4, 420, 44, 44), next: at(362, 478, 44, 44),
+        // 右緣收在框內（406→398），鈕距 14
+        side: Array.from({ length: 5 }, (_, i) => at(354, 174 + i * 58, 44, 44)),
+        prev: at(14, 420, 44, 44), next: at(354, 478, 44, 44),
         aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
         stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),
         gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
