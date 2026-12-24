@@ -248,6 +248,8 @@ export interface LifeChoice {
     generalId: string;
     sceneId: string;
     reason: LifeChoiceReason;
+    /** 作息範本套上時的活動文字鍵（LifeRoutine）；不存檔 */
+    activityKey?: string;
 }
 
 export interface LifeSnapshot {

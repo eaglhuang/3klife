@@ -200,7 +200,11 @@ import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { StreetWeather, mapWeatherEffects, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
-import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
+import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../../core/systems/HallWeather';
+import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
+import type { RoutineFacts, RoutineFile } from '../../../core/life/LifeRoutine';
+import routinesJson from '../../../../resources/data/life-hero-routines.json';
+import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import type { LayerPerson } from '../LifeLayerModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
@@ -758,7 +762,9 @@ export class LifeProtoScene extends Component {
         this.t = t;
         this.onExit = onExit;
         this.opts = options;
+        // 注入的行程以它為準；預設行程才疊武將作息範本
         this.scheduleProvider = options.schedule ?? DEFAULT_SCHEDULE_PROVIDER;
+        if (!options.schedule) this.scheduleProvider = createRoutineScheduleProvider(DEFAULT_SCHEDULE_PROVIDER, routinesJson as unknown as RoutineFile, (id) => this.routineFactsOf(id));
         this.buildAll();
     }
 
@@ -1354,6 +1360,27 @@ export class LifeProtoScene extends Component {
         this.refreshPairs();
     }
 
+    /** 作息範本要看的現況；讀不到的項目留空（不觸發改道） */
+    private routineFactsOf(lifeId: string): RoutineFacts {
+        const realId = this.realIdOfActor(lifeId);
+        const facts: RoutineFacts = {
+            age: (generalsJson as unknown as { id: string; age?: number }[]).find((g) => g.id === realId)?.age,
+            archetype: (scheduleJson as unknown as { generals: Record<string, { archetype?: string }> }).generals[lifeId]?.archetype,
+            lowMood: (this.states.find((s) => s.generalId === lifeId)?.mood ?? 0) < 0,
+        };
+        try {
+            const session = services().session;
+            const seasonIndex = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
+            facts.rain = deriveHallWeather({ province: hallWeatherProvince(session.playerHallMapSeat), seasonIndex, dateKey: hallWeatherDateKey(new Date()) }) === 'rain';
+            facts.lowMood = facts.lowMood || session.mindMoodOf(realId) === 'LOW';
+            const season = this.absSeason();
+            const events = session.lifeProfileOf(realId)?.events.filter((e) => e.season === season) ?? [];
+            facts.quarrel = events.some((e) => e.type === 'quarrel');
+            facts.sworn = events.some((e) => e.type === 'sworn');
+        } catch { /* 開發原型沒有存檔服務 */ }
+        return facts;
+    }
+
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
         return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined) ?? this.scheduleProvider.sceneOf(snap, id);
@@ -1886,7 +1913,7 @@ export class LifeProtoScene extends Component {
             place,
             awayText,
             figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
-            timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
+            timeline: (entry?.itinerary ?? []).map((i) => ({ activityKey: i.activityKey, sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
             timelineNeed: session.lifeUnlockNeed(realId, 'places'),
             events: profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '', locked: !profileEventPublic(e.type) && !!eventsNeed })),
             eventsNeed,
