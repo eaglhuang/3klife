@@ -77,7 +77,10 @@
         "Wise": 1,
         "Playful": 0
       },
-      "act": "serve"
+      "act": "serve",
+      "gold": 12,
+      "exp": 2,
+      "perSeason": 4
     },
     "mkt_grocery": {
       "skillIds": [
