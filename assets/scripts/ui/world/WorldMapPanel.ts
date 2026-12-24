@@ -131,18 +131,6 @@ function hexRgb(hex: string): { r: number; g: number; b: number } | null {
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
-/** 在已畫好底框的鈕上畫 ✕。 */
-function drawCross(g: Graphics, size: number): void {
-    const r = size * 0.24;
-    g.strokeColor = new Color(255, 240, 210, 255);
-    g.lineWidth = Math.max(3, size * 0.08);
-    g.moveTo(-r, -r);
-    g.lineTo(r, r);
-    g.moveTo(-r, r);
-    g.lineTo(r, -r);
-    g.stroke();
-}
-
 function child(parent: Node, name: string, w = 0, h = 0): Node {
     const n = new Node(name);
     n.layer = parent.layer;
@@ -171,6 +159,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _frontierRecent = new Map<string, { tribeId: string; kind: string; repelled: boolean }[]>();
     private _unsubLocale: (() => void) | null = null;
     private _showLabel: Label | null = null;
+    private _backLabel: Label | null = null;
     private _refreshAutoText: (() => void) | null = null;
     private _swayRaw: unknown = null;
     private _anim: WorldMapAnimLayer | null = null;
@@ -315,7 +304,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         closeBg.roundRect(-CLOSE_W / 2, -CLOSE_H / 2, CLOSE_W, CLOSE_H, 8);
         closeBg.fill();
         closeBg.stroke();
-        drawCross(closeBg, CLOSE_H);
+        const backLabel = this._labelChild(this._closeBtn, 'label', 18, 0, 0);
+        backLabel.string = tr('ui.back', '返回');
+        backLabel.color = new Color(255, 240, 210, 255);
+        this._backLabel = backLabel;
         this._closeBtn.on(Node.EventType.TOUCH_END, () => {
             this.hide();
         });
@@ -742,7 +734,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             n.getComponent(UITransform)?.setContentSize(r.w, r.h);
             n.setPosition(r.x, r.y, 0);
             // 畫出來的鈕（手機放大；電腦維持原樣）與字級；✕ 鈕是正方形
-            const drawW = n === this._closeBtn ? m.drawH : baseW * m.k;
+            const drawW = baseW * m.k;
             const g = n.getComponent(Graphics);
             if (g) {
                 g.clear();
@@ -752,7 +744,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 g.roundRect(-drawW / 2, -m.drawH / 2, drawW, m.drawH, 8 * Math.min(m.k, 2));
                 g.fill();
                 g.stroke();
-                if (n === this._closeBtn) drawCross(g, m.drawH);
             }
             const lb = n.getChildByName('label')?.getComponent(Label);
             if (lb) {
@@ -1044,6 +1035,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _onLocaleChanged(): void {
         if (this._title) this._title.string = tr('world.map.title', '天下大地圖');
         if (this._showLabel) this._showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+        if (this._backLabel) this._backLabel.string = tr('ui.back', '返回');
         this._refreshAutoText?.();
         this._cities?.setProvinces(PROVINCE_SEEDS.map((p) => ({ ...p, name: tr(`world.province.${p.id}`, p.name) })));
         this._cities?.refreshNames();
