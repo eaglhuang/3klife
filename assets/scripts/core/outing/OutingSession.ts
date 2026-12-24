@@ -131,6 +131,12 @@ export class OutingSession {
         return !!c && isKeyCard(c, this.actor, this.run);
     }
 
+    /** 最近一段的判定（畫面回饋用，只在記憶體）；還沒走過一段回 null */
+    lastStage(): { cardId: string; optionKey: string; success: boolean } | null {
+        const l = this.run.log[this.run.log.length - 1];
+        return l ? { cardId: l.cardId, optionKey: l.optionKey, success: l.success } : null;
+    }
+
     choose(key: string): void {
         const c = this.card();
         if (!c) return;

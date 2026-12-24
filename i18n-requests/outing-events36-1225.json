@@ -1731,19 +1731,19 @@
       "note": "失敗結果（方向：壞）"
     },
     {
-      "key": "ui.outing.region.dir.好",
+      "key": "ui.outing.region.dir.good",
       "zhTW": "好",
       "screen": "outing",
       "note": "結果方向：好"
     },
     {
-      "key": "ui.outing.region.dir.普通",
+      "key": "ui.outing.region.dir.normal",
       "zhTW": "普通",
       "screen": "outing",
       "note": "結果方向：普通"
     },
     {
-      "key": "ui.outing.region.dir.壞",
+      "key": "ui.outing.region.dir.bad",
       "zhTW": "壞",
       "screen": "outing",
       "note": "結果方向：壞"

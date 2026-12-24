@@ -487,6 +487,39 @@ export function regionCardsFor(placeName: string): OutingCard[] {
     }));
 }
 
+/** 結果方向的翻譯鍵（好／普通／壞） */
+export const REGION_DIR_KEY: Record<RegionDir, string> = {
+    '好': 'ui.outing.region.dir.good',
+    '普通': 'ui.outing.region.dir.normal',
+    '壞': 'ui.outing.region.dir.bad',
+};
+
+export interface RegionOutcomeView {
+    dir: RegionDir;
+    dirKey: string;
+    reason: string;
+    reasonKey: string;
+}
+
+/** 地區事件某選項某結果（成功或失敗）的方向與原因；不是地區事件回 undefined */
+export function regionOutcomeOf(cardId: string, optionKey: string, success: boolean): RegionOutcomeView | undefined {
+    for (const r of OUTING_REGIONS) {
+        const prefix = `RG-${r.regionId}-`;
+        if (cardId.indexOf(prefix) !== 0) continue;
+        const ev = r.events.find(e => e.id === cardId.slice(prefix.length));
+        const opt = ev?.options.find(o => o.key === optionKey);
+        if (!ev || !opt) return undefined;
+        const outcome = success ? opt.success : opt.fail;
+        return {
+            dir: outcome.dir,
+            dirKey: REGION_DIR_KEY[outcome.dir],
+            reason: outcome.reason,
+            reasonKey: regionTextKey(r.regionId, ev.id, `opt_${opt.key}_${success ? 'ok' : 'ng'}`),
+        };
+    }
+    return undefined;
+}
+
 /** 出巡卡池併入目的地的地區事件；沒有地區事件時原樣回傳 */
 export function withRegionCards(pool: OutingCardPool, placeName: string): OutingCardPool {
     const extra = regionCardsFor(placeName);

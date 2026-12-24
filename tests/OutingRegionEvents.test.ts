@@ -2,7 +2,7 @@
  * OutingRegionEvents.test.ts — 出巡地區事件池（36 則：每地區 6 則、連續事件、翻譯鍵、併入卡池與種子抽卡）。
  */
 import { TestSuite, assert } from './TestRunner';
-import { OUTING_REGIONS, regionCardsFor, regionTextKey, withRegionCards } from '../assets/scripts/core/outing/OutingRegionEvents';
+import { OUTING_REGIONS, REGION_DIR_KEY, regionCardsFor, regionOutcomeOf, regionTextKey, withRegionCards } from '../assets/scripts/core/outing/OutingRegionEvents';
 import { OutingCardPool, pickCard } from '../assets/scripts/core/outing/OutingCardPool';
 import { OutingSession } from '../assets/scripts/core/outing/OutingSession';
 import { OutingActor } from '../assets/scripts/core/outing/OutingStageFlow';
@@ -139,6 +139,20 @@ export function createOutingRegionEventsSuite(): TestSuite {
         assert.equals('H', fore.family);
         const next = pickCard(pool, { family: 'H', usedIds: [fore.id], stageIndex: 1, seed: 'CHAIN#1' });
         assert.equals('RG-jz-e04', next?.id);
+    });
+
+    suite.test('結果方向查詢：成功取 success、失敗取 fail；非地區卡回 undefined', () => {
+        const e = OUTING_REGIONS[0].events[0];
+        const o = e.options[0];
+        const id = `RG-${OUTING_REGIONS[0].regionId}-${e.id}`;
+        const ok = regionOutcomeOf(id, o.key, true)!;
+        const ng = regionOutcomeOf(id, o.key, false)!;
+        assert.equals(o.success.dir, ok.dir);
+        assert.equals(o.fail.dir, ng.dir);
+        assert.equals(regionTextKey(OUTING_REGIONS[0].regionId, e.id, `opt_${o.key}_ok`), ok.reasonKey);
+        assert.equals(REGION_DIR_KEY[ok.dir], ok.dirKey);
+        assert.isTrue(regionOutcomeOf('RG-xx-e01', 'A', true) === undefined);
+        assert.isTrue(regionOutcomeOf('P-ABC', 'A', true) === undefined);
     });
 
     suite.test('同種子同結果：地區卡池抽卡可重現', () => {
