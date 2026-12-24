@@ -7,9 +7,9 @@
 const icon = (name: string): string => `ui/stat-icons/stat_${name}/texture`;
 
 export const STAT_ICONS = [
-    { id: 'str', icon: icon('str'), color: '#ff8090' },
-    { id: 'lea', icon: icon('ldr'), color: '#70c0ff' },
-    { id: 'int', icon: icon('int'), color: '#c8a0ff' },
-    { id: 'pol', icon: icon('pol'), color: '#60f0b0' },
-    { id: 'cha', icon: icon('cha'), color: '#ffa0d0' },
+    { id: 'str', icon: icon('str'), color: '#e8473b' },
+    { id: 'lea', icon: icon('ldr'), color: '#3f8cf0' },
+    { id: 'int', icon: icon('int'), color: '#9a66e6' },
+    { id: 'pol', icon: icon('pol'), color: '#34b563' },
+    { id: 'cha', icon: icon('cha'), color: '#ee62a2' },
 ] as const;

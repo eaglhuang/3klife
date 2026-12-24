@@ -16,6 +16,7 @@ import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPa
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { PremiumButton } from '../components/PremiumButton';
 import { premiumChild, premiumLabel, premiumSprite } from '../components/PremiumKit';
@@ -768,14 +769,20 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         SKIN.stats.forEach((skin, i) => {
             const r = R.stats[i];
             const row = view.stats[i];
-            const size = 36 * u;
-            this._imagePath(`object${i}`, skin.icon, { x: r.x + (r.w - size) / 2, y: r.y - u, w: size, h: size });
-            // 單字標籤接在數字前面；英文是三、四個字母，標籤格加寬
+            // 單字標籤接在數字前面同一行；太長放不下（例如英文）就改放圖示下方
             const short = t(`stat_short_${STAT_ICONS[i].id}` as GeneralDetailTextId);
-            const split = r.w * (short.length > 1 ? 0.52 : 0.3);
-            const label = this._text(`statL${i}`, short, { x: r.x, y: r.y + 37 * u, w: split, h: 30 * u }, short.length > 1 ? 30 : 36, K.number, 'right', true);
+            const labelW = estimateTextWidth(short, 32) + 4;
+            const valueW = estimateTextWidth(row.value, 48);
+            // 五格一起決定，才不會有的同行、有的上下
+            const inline = STAT_ICONS.every((stat) => estimateTextWidth(t(`stat_short_${stat.id}` as GeneralDetailTextId), 32) + 4 + estimateTextWidth('100', 48) <= r.w);
+            const size = (inline ? 36 : 29) * u;
+            this._imagePath(`object${i}`, skin.icon, { x: r.x + (r.w - size) / 2, y: r.y - (inline ? u : 3 * u), w: size, h: size });
+            const left = r.x + (r.w - labelW - valueW) / 2;
+            const labelAt = inline ? { x: left, y: r.y + 37 * u, w: labelW, h: 30 * u } : { x: r.x, y: r.y + 27 * u, w: r.w, h: 18 * u };
+            const label = this._text(`statL${i}`, short, labelAt, inline ? 32 : 30, K.number, 'center', true);
             this._outline(label, 5);
-            const value = this._text(`statV${i}`, row.value, { x: r.x + split + 3, y: r.y + 37 * u, w: r.w - split - 3, h: 30 * u }, 48, K.number, 'left', true);
+            const valueAt = inline ? { x: left + labelW, y: r.y + 37 * u, w: valueW, h: 30 * u } : { x: r.x, y: r.y + 45 * u, w: r.w, h: 25 * u };
+            const value = this._text(`statV${i}`, row.value, valueAt, 48, K.number, 'center', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
             const amount = Number(row.value);
