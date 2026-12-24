@@ -1941,6 +1941,13 @@ export class LifeProtoScene extends Component {
                 if (page && FIND_BUTTON_SHOW_PAGES.indexOf(n) >= 0) this.collectButtonRects(page, avoid);
             });
             if (this.mindPanelOpen() && this.mindPanel) avoid.push(...this.mindPanel.occupiedRects());
+            // 店內的練習木牌貼近底部，找人鈕讓開不蓋住
+            if (this.isShopInterior()) {
+                for (const ps of this.practiceSpots) {
+                    const ut = ps.node.getComponent(UITransform);
+                    if (ut && ps.node.active) avoid.push({ x: ps.node.position.x + this.panX, y: ps.node.position.y, w: ut.contentSize.width, h: ut.contentSize.height });
+                }
+            }
             const key = JSON.stringify(avoid);
             if (key !== this.findAvoidKey) {
                 this.findAvoidKey = key;
