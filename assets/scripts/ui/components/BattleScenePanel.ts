@@ -254,13 +254,16 @@ export class BattleScenePanel extends Component {
         const target = show && current.target ? findNodeDeep(canvas, current.target) : null;
         this._setTutorialCardOpen(show);
         const sig = ['phone', frame.key, show, text, target?.activeInHierarchy === true].join('|');
-        if (sig === this._guideLayoutSig) return;
+        const changed = sig !== this._guideLayoutSig;
         this._guideLayoutSig = sig;
-        binder.setActives({ guideCard: show, guideResume: false });
-        binder.setTexts({ guideText: text });
+        if (changed) {
+            binder.setActives({ guideCard: show, guideResume: false });
+            binder.setTexts({ guideText: text });
+        }
         if (!show) setNeedDeployHintGuideBottom(null);
         const visibleTarget = target?.activeInHierarchy && target.worldScale.x > 0 ? target : null;
-        placeTutorialTarget(binder, visibleTarget);
+        if (changed) placeTutorialTarget(binder, visibleTarget);
+        // 卡片與按鈕每次巡檢都重放：轉向後畫布補縮放會把停用的版面 Widget 套回去（收起蓋住下一則）
         if (!show) return;
         const { layout, unitsPerPx: u } = frame;
         const plan = phoneTutorialPlan(layout, text.length);
@@ -284,6 +287,7 @@ export class BattleScenePanel extends Component {
             tf.setContentSize(plan.text.w * u, plan.text.h * u);
             moveToPhoneRect(label.node, frame, plan.text, canvas);
         }
+        if (!changed) return;
         if (visibleTarget?.name === ROUND_GUIDE_TARGET) ringTutorialHighlight(binder.getNode('tutorialHighlight') ?? null);
         else for (const child of binder.getNode('tutorialHighlight')?.children ?? []) child.active = child.name !== 'HighlightRing';
     }

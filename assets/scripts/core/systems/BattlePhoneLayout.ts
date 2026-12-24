@@ -249,6 +249,11 @@ export function needDeployHintTop(toast: { y: number; h: number }, cardBottom: n
     return Math.max(toast.y + toast.h + 4, cardBottom === null ? 0 : cardBottom + 4);
 }
 
+/** 一般提示條上緣：教學卡開著就排到卡片與「尚未部署」那一行的下面 */
+export function phoneToastTop(toast: { y: number; h: number }, cardBottom: number | null): number {
+    return cardBottom === null ? toast.y : needDeployHintTop(toast, cardBottom) + PHONE_NOTICE_LINE + 12;
+}
+
 /** 手機戰報內文目標字級（手機 px） */
 export const PHONE_LOG_FONT_PX = 15;
 

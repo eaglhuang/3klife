@@ -97,7 +97,9 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.equal(mayApplyHallOrientation(true, names, 'landscape'), false);
         assert.equal(mayApplyHallOrientation(true, names, 'landscape', undefined, sortie), true);
         assert.equal(mayApplyHallOrientation(true, names, 'portrait', undefined, sortie), true);
-        assert.equal(mayApplyHallOrientation(false, names, 'landscape', undefined, sortie), false);
+        assert.equal(mayApplyHallOrientation(false, names, 'landscape', undefined, sortie), true);
+        // 實包根因：編制頁底下還開著出身頁，蓋住的頁面不該擋轉向
+        assert.equal(mayApplyHallOrientation(true, ['Background', 'OriginPickPage', 'LobbyHallHost', 'SortieSetupHost'], 'portrait', undefined, sortie), true);
         assert.equal(mayApplyHallOrientation(true, [...names, 'OpeningIntroHost'], 'landscape', undefined, sortie), false);
     });
 

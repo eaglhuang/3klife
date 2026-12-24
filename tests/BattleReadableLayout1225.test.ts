@@ -1,6 +1,6 @@
 /** BattleReadableLayout1225.test.ts — 手機詳細戰報字級、敗北「戰況」框高度 */
 import { assert, TestSuite } from './TestRunner';
-import { phoneLogFit, PHONE_LOG_FONT_PX } from '../assets/scripts/core/systems/BattlePhoneLayout';
+import { needDeployHintTop, phoneLogFit, phoneToastTop, PHONE_LOG_FONT_PX, PHONE_NOTICE_LINE } from '../assets/scripts/core/systems/BattlePhoneLayout';
 import { resultDetailGrowth, stackResultRow } from '../assets/scripts/ui/components/ResultFitSize';
 
 export function createBattleReadableLayout1225Suite(): TestSuite {
@@ -21,6 +21,12 @@ export function createBattleReadableLayout1225Suite(): TestSuite {
         assert.equals(0, resultDetailGrowth(200, 260, 700, 4000));
         assert.isTrue(stackResultRow(280, 70));
         assert.isFalse(stackResultRow(140, 70));
+    });
+
+    suite.test('開場目標提示排在教學卡與「尚未部署」行下面', () => {
+        const toast = { y: 100, h: 30 };
+        assert.equals(100, phoneToastTop(toast, null));
+        assert.isTrue(phoneToastTop(toast, 204) >= needDeployHintTop(toast, 204) + PHONE_NOTICE_LINE + 8);
     });
 
     return suite;

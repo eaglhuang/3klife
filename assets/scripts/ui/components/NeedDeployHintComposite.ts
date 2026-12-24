@@ -42,6 +42,15 @@ export function setNeedDeployHintGuideBottom(bottom: number | null): void {
     if (guideCardBottom === bottom) return;
     guideCardBottom = bottom;
     for (const hint of Array.from(liveHints)) hint.replaceOnPhone();
+    for (const watcher of Array.from(cardWatchers)) watcher();
+}
+
+const cardWatchers = new Set<() => void>();
+export function guideCardBottomPx(): number | null { return guideCardBottom; }
+/** 教學卡下緣變動時通知（提示條跟著讓位）；回傳取消訂閱 */
+export function watchGuideCardBottom(watcher: () => void): () => void {
+    cardWatchers.add(watcher);
+    return () => { cardWatchers.delete(watcher); };
 }
 
 @ccclass('NeedDeployHintComposite')
