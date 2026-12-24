@@ -14,7 +14,7 @@ import clipsJson from '../assets/resources/data/q-motion-clips.json';
 import catalogJson from '../assets/resources/data/life-skill-catalog.json';
 import requestJson from '../i18n-requests/life-work-1223.json';
 
-const VENUES = ['mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'mkt_grocery'];
+const VENUES = ['mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'mkt_grocery', 'out_ferry', 'mkt_pharmacy'];
 const who = (generalId: string, personality: LifeWorker['personality'], level = 0): LifeWorker => ({ generalId, personality, levelOf: () => level });
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
 const slice = (personalGold: Record<string, number> = {}): EconomySaveSlice => ({ treasury: { gold: 500, grain: 7 }, personalGold });
@@ -38,7 +38,7 @@ function shop(purse: LifePurse) {
 export function createLifeWorkSuite(): TestSuite {
     const suite = new TestSuite('LifeWork');
 
-    suite.test('資料：四家店、三種結果都有台詞與動作，動作片段與技能都存在', () => {
+    suite.test('資料：六家店（含採藥）、三種結果都有台詞與動作，動作片段與技能都存在', () => {
         assert.equals(Object.keys(LIFE_WORK.jobs).sort().join(), VENUES.slice().sort().join());
         const clips = (clipsJson as { clips: Record<string, unknown> }).clips;
         const catalog = JSON.stringify(catalogJson);
