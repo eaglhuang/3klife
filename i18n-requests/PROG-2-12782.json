@@ -4,6 +4,9 @@
     { "key": "world.frontier.recent.line", "zhTW": "本季{0}{1}", "screen": "world", "maxWidth": 12, "note": "大地圖城資訊卡近況行。{0}＝部族名，{1}＝行動（劫掠／入侵／朝貢／議和／起事／被擊退）。整句組字，語序依譯文調整；例：本季羌族劫掠。" },
     { "key": "world.map.card.ownerLine", "zhTW": "持有：{0}", "screen": "world", "maxWidth": 16, "note": "大地圖城資訊卡持有者行。{0}＝君主或勢力名，或「無主」「有主」「邊疆部族」。" },
     { "key": "world.map.card.provinceLine", "zhTW": "州：{0}", "screen": "world", "maxWidth": 12, "note": "大地圖城資訊卡所在州行。{0}＝州名。" },
-    { "key": "world.map.card.exiledLine", "zhTW": "流亡君主駐此：{0}", "screen": "world", "maxWidth": 20, "note": "大地圖城資訊卡：流亡君主駐在本州時的首行。{0}＝君主名。" }
+    { "key": "world.map.card.exiledLine", "zhTW": "流亡君主駐此：{0}", "screen": "world", "maxWidth": 20, "note": "大地圖城資訊卡：流亡君主駐在本州時的首行。{0}＝君主名。" },
+    {"key": "world.map.card.hist.when", "zhTW": "{0}{1}", "screen": "world", "maxWidth": 10, "note": "大地圖城資訊卡易主行的季別前綴。{0}＝年別（今年／去年／前年／N年前），{1}＝季名（春夏秋冬）。例：今年秋。"},
+    {"key": "world.map.card.hist.pair", "zhTW": "{0}→{1}", "screen": "world", "maxWidth": 14, "note": "大地圖城資訊卡易主行，季序不明時用。{0}＝原持有者（無主則為「無主」），{1}＝新持有者；語序依譯文調整。"},
+    {"key": "world.map.card.ev.line", "zhTW": "{0}：{1}", "screen": "world", "maxWidth": 18, "note": "大地圖城資訊卡大事行的季別前綴。{0}＝季別（今年秋／去年春…），{1}＝事件句（見 world.map.card.ev.* 各句）。"}
   ]
 }

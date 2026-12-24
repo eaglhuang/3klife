@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from '../TestRunner';
 import {
-    CityOwnerHistory, historyLine, historyLines, recordOwnerChange, recentOwnerChanges, seasonWhen,
+    CityOwnerHistory, historyLine, historyLines, recordOwnerChange, recentOwnerChanges, seasonWhen, fillSlots,
 } from '../../assets/scripts/core/world/CityOwnerHistory';
 
 const t = (_k: string, zh: string): string => zh;
@@ -59,6 +59,30 @@ export function createCityOwnerHistorySuite(): TestSuite {
         assert.equals(2, lines.length);
         assert.equals('今年秋：曹操軍→劉備軍', lines[0]);
         assert.equals('去年秋：袁紹軍→曹操軍', lines[1]);
+    });
+
+    suite.test('整句走翻譯鍵：無季別用 pair 鍵、有季別用 line 鍵，譯文換語序也照譯文', () => {
+        const seen: string[] = [];
+        const en = (k: string, zh: string): string => {
+            seen.push(k);
+            const map: Record<string, string> = {
+                'world.map.card.hist.pair': '{1} from {0}',
+                'world.map.card.hist.line': '{0}: {1}->{2}',
+                'world.map.card.hist.when': '{1} {0}',
+                'battle.env.season.3': 'Autumn',
+                'world.map.card.hist.year.last': 'Last',
+            };
+            return map[k] ?? zh;
+        };
+        assert.equals('曹操軍 from 袁紹軍', historyLine({ season: null, fromNation: 'yuan', toNation: 'wei' }, null, nameOf, en));
+        assert.equals('Autumn Last: 袁紹軍->曹操軍', historyLine({ season: 6, fromNation: 'yuan', toNation: 'wei' }, 11, nameOf, en));
+        assert.equals(true, seen.includes('world.map.card.hist.pair') && seen.includes('world.map.card.hist.line'));
+    });
+
+    suite.test('fillSlots 單次掃描：值裡含占位符也不會被再替換；缺的編號保留原樣', () => {
+        assert.equals('a{1}b{1}', fillSlots('{0}{1}', { 0: 'a{1}b' }));
+        assert.equals('X{1}Y', fillSlots('{0}{1}', { 0: 'X{1}Y', 1: '' }));
+        assert.equals('{2}', fillSlots('{2}', { 1: 'z' }));
     });
 
     return suite;
