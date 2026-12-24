@@ -28,7 +28,7 @@ const FISHING_ONLY = ['wait', 'bite'];
 export function createWorkMiniGameTextSuite(): TestSuite {
     const suite = new TestSuite('WorkMiniGameText（打工小遊戲繁中保底）');
     const reqs = new Map<string, string>();
-    for (const f of ['work-mini-smithy-1223b.json', 'work-mini-fishing-1224.json', 'work-mini-feel-1224.json', 'work-mini-herb-1224.json', 'work-mini-tutorial-1224.json']) {
+    for (const f of ['work-mini-smithy-1223b.json', 'work-mini-fishing-1224.json', 'work-mini-feel-1224.json', 'work-mini-herb-1224.json', 'work-mini-tea-1224.json', 'work-mini-tutorial-1224.json']) {
         for (const r of readRequests(f)) reqs.set(r.key, r.zhTW);
     }
 

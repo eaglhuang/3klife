@@ -31,6 +31,7 @@ import {
 } from '../../../core/life/work/FishingMiniGameRules';
 import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
 import { HerbMiniGameView } from './HerbMiniGameView';
+import { openTeaMiniGame } from './TeaMiniGameView';
 import {
     createWorkFeelState, judgeFromPoints, stepWorkFeel, WORK_FEEL_COMBO_KEY, type WorkFeelCue, type WorkFeelState,
 } from '../../../core/life/work/WorkMiniGameFeel';
@@ -50,6 +51,8 @@ type Kind = 'smithy' | 'fishing';
 const SMITHY_SHOP = 'mkt_smithy';
 /** 採藥打工（4×3 格）：畫面在 HerbMiniGameView.ts */
 const PHARMACY_SHOP = 'mkt_pharmacy';
+/** 茶藝打工（點茶擊拂，拖曳畫圈）：畫面在 TeaMiniGameView.ts */
+const TEAHOUSE_SHOP = 'mkt_teahouse';
 /** 釣魚打工掛的地點 id：沿用 v13 既有的渡口碼頭 out_ferry（life.scene.out_ferry 四語已有）。 */
 const FISHING_SHOP: string | null = 'out_ferry';
 const FALLBACK_W = 720;
@@ -607,7 +610,7 @@ class WorkMiniGameView extends Component {
 }
 
 /**
- * 打開打工小遊戲。鐵匠（mkt_smithy）與釣魚（FISHING_SHOP）有畫面；其他店直接 onDone(null)。
+ * 打開打工小遊戲。鐵匠（mkt_smithy）、釣魚（FISHING_SHOP）、採藥（mkt_pharmacy）、茶藝（mkt_teahouse）有畫面；其他店直接 onDone(null)。
  * host 是要掛畫面的節點；畫面會加在 host 底下，結束或離開後自行銷毀。
  */
 export function openWorkMiniGame(host: Node, opts: WorkMiniGameOpts, onDone: WorkMiniGameDone): void {
@@ -616,6 +619,10 @@ export function openWorkMiniGame(host: Node, opts: WorkMiniGameOpts, onDone: Wor
         herbRoot.layer = host.layer;
         host.addChild(herbRoot);
         herbRoot.addComponent(HerbMiniGameView).setup(herbRoot, opts, onDone);
+        return;
+    }
+    if (opts.shopId === TEAHOUSE_SHOP) {
+        openTeaMiniGame(host, opts, onDone);
         return;
     }
     const kind = kindOf(opts.shopId);
