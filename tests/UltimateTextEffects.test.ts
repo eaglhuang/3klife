@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+import { executeBattleEnemyDeployPhase } from '../assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase';
 import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
 import { EVENT_NAMES, Faction, StatusEffect, TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
 import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -74,6 +75,33 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(500, b.currentHp);
     });
 
+    suite.test('呂布天下無雙：合計 3 回合，每回合一支；之後不再打', () => {
+        const units = [0, 1, 2, 3].map((lane) => unit(`e${lane}`, E, lane, 6, { hp: 10000 }));
+        const ctrl = setup(units);
+        assert.isTrue(cast(ctrl, 'ult-lu-bu-5'));
+        const total = () => units.reduce((sum, u) => sum + u.currentHp, 0);
+        const afterCast = total();
+        endRound(ctrl);
+        const second = total();
+        endRound(ctrl);
+        const third = total();
+        endRound(ctrl);
+        assert.isTrue(second < afterCast && third < second);
+        assert.equals(third, total());
+        assert.equals(0, ctrl.state.ougi.followUps.length);
+    });
+
+    suite.test('每招跳一句畫面提示，重複的回合不再跳', () => {
+        const ctrl = setup([unit('a', E, 2, 5, { hp: 10000 })]);
+        const lines: string[] = [];
+        services().event.on(EVENT_NAMES.BattleSkillNotice, (line: string) => { lines.push(line); });
+        assert.isTrue(cast(ctrl, 'ult-lu-bu-5'));
+        endRound(ctrl);
+        endRound(ctrl);
+        const hint = services().i18n.t('battle.ougi.hint.ult_lu_bu_5');
+        assert.equals(1, lines.filter((line) => line === hint || line.indexOf('天下無雙：') === 0).length);
+    });
+
     suite.test('司馬懿狼顧之相：不直接扣血，之後我方打他 +35%', () => {
         const a = unit('a', E, 2, 5); const me = unit('me', P, 2, 1);
         const ctrl = setup([a, me]);
@@ -90,14 +118,19 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(60, me.shield);
     });
 
-    suite.test('諸葛亮空城退敵：全敵後退 3 格並減速，不扣血', () => {
+    suite.test('諸葛亮空城退敵：全敵每回合後退 1 格並減速，連 3 回合，不扣血', () => {
         const a = unit('a', E, 2, 2); const b = unit('b', E, 2, 3);
         const ctrl = setup([a, b]);
         assert.isTrue(cast(ctrl, 'ult-zhuge-liang-4'));
-        assert.equals(6, b.depth);
-        assert.equals(5, a.depth);
+        assert.equals(4, b.depth);
+        assert.equals(3, a.depth);
         assert.isTrue(has('a', StatusEffect.Slow) && has('b', StatusEffect.Slow));
         assert.equals(1000, a.currentHp);
+        const followUp = ctrl.state.ougi.followUps[0];
+        assert.equals(2, followUp.turnsLeft);
+        followUp.run();
+        assert.equals(5, b.depth);
+        assert.equals(4, a.depth);
     });
 
     suite.test('張飛蛇矛裂陣：直線敵軍吃三段傷害，不暈眩', () => {
@@ -115,12 +148,13 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         const me = unit('me', P, 2, 2); const near = unit('near', E, 2, 3); const far = unit('far', E, 2, 6);
         const ctrl = setup([me, near, far]);
         assert.isTrue(cast(ctrl, 'ult-zhang-fei-5'));
-        assert.equals(950, near.currentHp);
+        assert.equals(850, near.currentHp);
         assert.equals(1000, far.currentHp);
         ctrl['skillDispatcher'].buildBattleSkillExecutionContext().applyBuff(me, StatusEffect.Stun, 2);
         assert.isFalse(has('me', StatusEffect.Stun));
         endRound(ctrl);
-        assert.equals(900, near.currentHp);
+        assert.equals(700, near.currentHp);
+        assert.isTrue(ctrl.state.ougi.shocks.has('me'));
     });
 
     suite.test('趙雲單騎救主：瀕死友軍撤回後方並回 30% HP；沒有瀕死友軍就不生效', () => {
@@ -185,18 +219,29 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(100, ctrl.state.playerGeneral!.currentSp);
     });
 
-    suite.test('司馬懿反間奪心：1 名敵軍倒戈 2 回合', () => {
+    suite.test('司馬懿反間奪心：倒戈 4 回合、周遭士氣 -40', () => {
         const a = unit('a', E, 2, 5);
         const b = unit('b', E, 1, 5, { attack: 10 });
         const far = unit('far', E, 0, 2, { attack: 10 });
         const ctrl = setup([a, b, far]);
         assert.isTrue(cast(ctrl, 'ult-sima-yi-3'));
         assert.equals(P, a.faction);
-        assert.equals(-15, b.morale);
+        assert.equals(-40, b.morale);
         assert.equals(0, far.morale);
-        endRound(ctrl);
+        for (let round = 0; round < 3; round++) endRound(ctrl);
+        assert.equals(P, a.faction);
         endRound(ctrl);
         assert.equals(E, a.faction);
+    });
+
+    suite.test('司馬懿反間奪心：連 4 回合，接連有人倒戈', () => {
+        const units = [0, 1, 2, 3, 4].map((lane) => unit(`e${lane}`, E, lane, 6, { attack: 100 + lane }));
+        const ctrl = setup(units);
+        assert.isTrue(cast(ctrl, 'ult-sima-yi-3'));
+        const turned = () => units.filter((u) => u.faction === P).length;
+        assert.equals(1, turned());
+        endRound(ctrl);
+        assert.equals(2, turned());
     });
 
     suite.test('貂蟬連環離間：兩名敵軍互相分攤傷害', () => {
@@ -238,6 +283,46 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         const resolver = (ctrl as unknown as { combatResolver: { getUnitTerrainDefenseMultiplier(u: TroopUnit): number } }).combatResolver;
         assert.isTrue(Math.abs(resolver.getUnitTerrainDefenseMultiplier(me) - 1.05) < 1e-9);
         assert.equals(1, resolver.getUnitTerrainDefenseMultiplier(a));
+    });
+
+    suite.test('孫權江東帝業：敵軍本回合與之後 2 回合每回合最多增援一隊，之後解除', () => {
+        const ctrl = setup([unit('me', P, 2, 1)]);
+        assert.isTrue(cast(ctrl, 'ult-sun-quan-5'));
+        const spawned = (): number => {
+            let count = 0;
+            executeBattleEnemyDeployPhase({
+                state: ctrl.state,
+                enemyAi: { decideDeploy: () => [0, 1, 2].map((lane) => ({ lane, type: TroopType.Infantry })) } as never,
+                turnManager: { enemyFood: 100 } as never,
+                turn: 3,
+                difficultyBonus: 0,
+                spawnEnemyUnit: () => { count += 1; },
+                isCellMovementBlocked: () => false,
+            });
+            return count;
+        };
+        for (let turn = 0; turn < 3; turn++) {
+            assert.equals(1, spawned());
+            endRound(ctrl);
+        }
+        assert.equals(3, spawned());
+    });
+
+    suite.test('敵方放江東帝業：我方之後 3 回合每回合只能派一隊', () => {
+        const ctrl = setup([unit('me', P, 2, 1), unit('a', E, 2, 5)]);
+        const turnManager = (ctrl as unknown as { turnManager: { canDeployPlayer(): boolean; notePlayerDeployment(): void } }).turnManager;
+        ctrl.state.enemyGeneral!.currentSp = ctrl.state.enemyGeneral!.maxSp;
+        ctrl['skillDispatcher'].dispatchDirectBattleSkill(
+            ULTIMATES.find((u) => u.id === 'ult-sun-quan-5')!.battleSkillId as string, SkillSourceType.Ultimate, E, { ultimateId: 'ult-sun-quan-5' });
+        for (let round = 0; round < 3; round++) {
+            endRound(ctrl);
+            assert.isTrue(turnManager.canDeployPlayer());
+            turnManager.notePlayerDeployment();
+            assert.isFalse(turnManager.canDeployPlayer());
+        }
+        endRound(ctrl);
+        turnManager.notePlayerDeployment();
+        assert.isTrue(turnManager.canDeployPlayer());
     });
 
     suite.test('周瑜曲有誤周郎顧：敵方下一次群體技能無效，只擋一次', () => {

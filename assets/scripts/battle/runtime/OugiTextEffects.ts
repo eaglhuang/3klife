@@ -9,6 +9,7 @@
 import { EVENT_NAMES, Faction, GAME_CONFIG, StatusEffect, TerrainType, TroopType } from '../../core/config/Constants';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { services } from '../../core/managers/ServiceLoader';
+import { battleTr } from '../../core/managers/BattleTr';
 import { terrainGradeOf, battleAptitudeProfileOf } from '../../core/systems/BattleAptitude';
 import { BattleSkillTargetMode, type BattleSkillRequest, type SkillExecutionResult } from '../../shared/SkillRuntimeContract';
 import type { BattleSkillExecutionContext } from '../skills/BattleSkillResolver';
@@ -22,13 +23,16 @@ import { shiftMorale } from '../shared/Morale';
 
 export const OUGI_PARAMS = {
     luBuPurePct: 0.8,
+    luBuTurns: 3,
     markBonus: 0.35,
     markTurns: 2,
     drainPct: 0.3,
     knockbackCells: 3,
+    emptyFortCells: 1,
+    emptyFortTurns: 3,
     slowTurns: 2,
-    shockPct: 0.05,
-    shockTurns: 3,
+    shockPct: 0.15,
+    shockTurns: 4,
     rescueThreshold: 0.3,
     rescueHealPct: 0.3,
     charmMissChance: 0.25,
@@ -37,7 +41,8 @@ export const OUGI_PARAMS = {
     surrenderMax: 0.3,
     surrenderTurns: 9999,
     stealthTurns: 1,
-    defectTurns: 2,
+    defectTurns: 4,
+    counterSpyTurns: 4,
     linkShareRatio: 0.5,
     dodgeBonus: 0.3,
     dodgeTurns: 1,
@@ -47,7 +52,9 @@ export const OUGI_PARAMS = {
     boostTurns: 3,
     absorbTurns: 1,
     vitalityStealPct: 0.2,
-    moraleDrop: 15,
+    moraleDrop: 40,
+    /** 限增援持續幾次出兵（含施放當回合）：本回合＋之後 2 回合 */
+    reinforceLimitTurns: 3,
     revealTurns: 2,
 } as const;
 
@@ -142,6 +149,30 @@ function noTarget(i: OugiEffectInput): SkillExecutionResult {
     };
 }
 
+/** 附加效果自動重複：施放當下由呼叫端做第一次，之後每輪結束再做一次，合計 turns 次 */
+function repeatEachRound(i: OugiEffectInput, turns: number, run: (again: OugiEffectInput) => void): void {
+    if (turns <= 1) return;
+    // 副將施放時，之後幾回合仍用當下那位施放者算傷害
+    const caster = i.context.getCasterGeneral(i.faction);
+    const again: OugiEffectInput = { ...i, context: { ...i.context, getCasterGeneral: () => caster } };
+    // 敵方在自己回合施放，緊接著就是輪末；先空過一次，避免同一回合連打兩下
+    i.state.ougi.followUps.push({ turnsLeft: turns - 1, delay: i.faction === Faction.Enemy ? 1 : 0, run: () => run(again) });
+}
+
+/** 原效果重複施放 turns 次；第一次沒生效就不排後續 */
+function repeated(effect: OugiEffect, turns: () => number): OugiEffect {
+    return (i) => {
+        const first = effect(i);
+        if (first.applied) repeatEachRound(i, turns(), effect);
+        return first;
+    };
+}
+
+/** 限制對方增援：turns 回合內每回合最多一隊 */
+function limitReinforcement(i: OugiEffectInput, turns: number): void {
+    i.state.ougi.reinforceLimit.set(opponentOf(i.faction), guardTurns(i, turns));
+}
+
 function hit(i: OugiEffectInput, unit: TroopUnit, damage: number, deltas: OugiDelta[]): void {
     i.context.applyDamage(unit, damage, i.faction);
     deltas.push({ unitUid: unit.id, deltaHp: -damage });
@@ -165,7 +196,7 @@ function retreat(i: OugiEffectInput, unit: TroopUnit, cells: number): number {
 
 // ── A：接上既有機制 ──
 
-/** 呂布・天下無雙：單一目標最大 HP 80% 純傷害 */
+/** 呂布・天下無雙：單一目標最大 HP 80% 純傷害（連 3 回合） */
 const luBu5: OugiEffect = (i) => {
     const foes = foesOf(i);
     const target = lockedOr(foes, i.request.targetUnitUid) ?? lowestHp(foes, null);
@@ -196,7 +227,7 @@ const diaoChan4: OugiEffect = (i) => {
     return done(i, [{ unitUid: self.id, notes: `shield:${gained}` }], [`drain:${target.id}:${gained}`]);
 };
 
-/** 諸葛亮・空城退敵：全體敵軍後退 3 格並減速 2 回合 */
+/** 諸葛亮・空城退敵：全體敵軍後退 1 格並減速 2 回合（連 3 回合） */
 const zhugeLiang4: OugiEffect = (i) => {
     const dir = forwardOf(opponentOf(i.faction));
     // 最後排先退，才不會擋住前面的人
@@ -204,7 +235,7 @@ const zhugeLiang4: OugiEffect = (i) => {
     if (!foes.length) return noTarget(i);
     const deltas: OugiDelta[] = [];
     for (const unit of foes) {
-        deltas.push({ unitUid: unit.id, notes: `knockback:${retreat(i, unit, OUGI_PARAMS.knockbackCells)}` });
+        deltas.push({ unitUid: unit.id, notes: `knockback:${retreat(i, unit, OUGI_PARAMS.emptyFortCells)}` });
         buff(i, unit, StatusEffect.Slow, OUGI_PARAMS.slowTurns, deltas);
     }
     return done(i, deltas, ['retreat']);
@@ -325,7 +356,7 @@ const simaYi2: OugiEffect = (i) => {
     return done(i, self ? [{ unitUid: self.id, notes: 'stealth' }] : [], ['stealth']);
 };
 
-/** 司馬懿・反間奪心：1 名敵將倒戈 2 回合，周遭（一圈內）敵軍士氣下降 */
+/** 司馬懿・反間奪心：1 名敵將倒戈 4 回合，周遭（一圈內）敵軍士氣下降（連 4 回合） */
 const simaYi3: OugiEffect = (i) => {
     const foes = foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId);
     const target = lockedOr(foes, i.request.targetUnitUid) ?? byAttackDesc(foes)[0];
@@ -385,9 +416,10 @@ const guanYu3: OugiEffect = (i) => {
     return done(i, deltas, ['flood']);
 };
 
-/** 孫權・江東帝業：我方水域與平原加成翻倍 3 回合 */
+/** 孫權・江東帝業：我方水域與平原加成翻倍 3 回合，敵軍本回合與之後 2 回合每回合最多增援一隊 */
 const sunQuan5: OugiEffect = (i) => {
     i.state.ougi.riverPlainBoost.set(i.faction, OUGI_PARAMS.boostTurns);
+    limitReinforcement(i, OUGI_PARAMS.reinforceLimitTurns);
     return done(i, [], ['river-plain-boost']);
 };
 
@@ -430,10 +462,10 @@ const zhugeLiang1: OugiEffect = (i) => {
 };
 
 export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
-    'ult-lu-bu-5': luBu5,
+    'ult-lu-bu-5': repeated(luBu5, () => OUGI_PARAMS.luBuTurns),
     'ult-sima-yi-1': simaYi1,
     'ult-diao-chan-4': diaoChan4,
-    'ult-zhuge-liang-4': zhugeLiang4,
+    'ult-zhuge-liang-4': repeated(zhugeLiang4, () => OUGI_PARAMS.emptyFortTurns),
     'ult-zhang-fei-3': zhangFei3,
     'ult-zhang-fei-5': zhangFei5,
     'ult-zhao-yun-2': zhaoYun2,
@@ -441,7 +473,7 @@ export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-diao-chan-1': diaoChan1,
     'ult-cao-cao-5': caoCao5,
     'ult-sima-yi-2': simaYi2,
-    'ult-sima-yi-3': simaYi3,
+    'ult-sima-yi-3': repeated(simaYi3, () => OUGI_PARAMS.counterSpyTurns),
     'ult-diao-chan-2': diaoChan2,
     'ult-cao-zhi-2': caoZhi2,
     'ult-guan-yu-3': guanYu3,
@@ -451,6 +483,25 @@ export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-guo-jia-1': guoJia1,
     'ult-zhuge-liang-1': zhugeLiang1,
 };
+
+/** 每招一句畫面提示（施放生效時跳一次）；鍵值見 i18n-requests/PROG-2-ougi-table-v3-1224.json */
+const OUGI_HINTS: Readonly<Record<string, string>> = {
+    'ult-cao-cao-5': '天下歸心：對方有人被說服，當場投降過來',
+    'ult-lu-bu-5': '天下無雙：呂布連三回合，每回合重創對方一支部隊',
+    'ult-sima-yi-3': '反間奪心：對方猛將接連倒戈，身邊的人沒了鬥志',
+    'ult-zhuge-liang-4': '空城退敵：對方連三回合向後退，腳步也慢了',
+    'ult-zhang-fei-5': '長坂戰神：張飛大吼，身邊的敵人連四回合受重創',
+    'ult-sun-quan-5': '江東帝業：封住長江，本回合與之後兩回合，對方每回合只能增援一隊',
+};
+
+export function ougiHintKeyOf(ultimateId: string): string {
+    return `battle.ougi.hint.${ultimateId.replace(/-/g, '_')}`;
+}
+
+export function ougiHintLine(ultimateId: string | null | undefined): string | null {
+    const fallback = ultimateId ? OUGI_HINTS[ultimateId] : undefined;
+    return fallback ? battleTr(ougiHintKeyOf(ultimateId as string), fallback) : null;
+}
 
 export function ougiTextEffectOf(ultimateId: string | null | undefined): OugiEffect | null {
     return (ultimateId && OUGI_TEXT_EFFECTS[ultimateId]) || null;
@@ -503,6 +554,7 @@ export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, 
     countDown(ougi.riverPlainBoost);
     countDown(ougi.absorbRanged);
     countDown(ougi.revealIntent);
+    countDown(ougi.reinforceLimit);
     if (ougi.water && (ougi.water.turnsLeft -= 1) <= 0) {
         for (const [key, terrain] of ougi.water.original) {
             const [lane, depth] = key.split(',').map(Number);
@@ -510,5 +562,14 @@ export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, 
             if (cell) cell.terrain = terrain;
         }
         ougi.water = null;
+    }
+    for (const followUp of ougi.followUps.slice()) {
+        if (followUp.delay > 0) {
+            followUp.delay -= 1;
+            continue;
+        }
+        followUp.run();
+        followUp.turnsLeft -= 1;
+        if (followUp.turnsLeft <= 0) ougi.followUps.splice(ougi.followUps.indexOf(followUp), 1);
     }
 }

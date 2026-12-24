@@ -1,0 +1,82 @@
+{
+  "task": "PROG-2-ougi-table-v3-1224",
+  "requests": [
+    {
+      "key": "battle.ougi.hint.ult_cao_cao_5",
+      "zhTW": "天下歸心：對方有人被說服，當場投降過來",
+      "screen": "battle",
+      "maxWidth": 33,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "battle.ougi.hint.ult_lu_bu_5",
+      "zhTW": "天下無雙：呂布連三回合，每回合重創對方一支部隊",
+      "screen": "battle",
+      "maxWidth": 31,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "battle.ougi.hint.ult_sima_yi_3",
+      "zhTW": "反間奪心：對方猛將接連倒戈，身邊的人沒了鬥志",
+      "screen": "battle",
+      "maxWidth": 33,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "battle.ougi.hint.ult_zhuge_liang_4",
+      "zhTW": "空城退敵：對方連三回合向後退，腳步也慢了",
+      "screen": "battle",
+      "maxWidth": 27,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "battle.ougi.hint.ult_zhang_fei_5",
+      "zhTW": "長坂戰神：張飛大吼，身邊的敵人連四回合受重創",
+      "screen": "battle",
+      "maxWidth": 40,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "battle.ougi.hint.ult_sun_quan_5",
+      "zhTW": "江東帝業：封住長江，本回合與之後兩回合，對方每回合只能增援一隊",
+      "screen": "battle",
+      "maxWidth": 41,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "ultimate.desc.ult_lu_bu_5",
+      "zhTW": "連續 3 回合，每回合對一支敵軍造成最大兵力 80% 的純傷害。",
+      "screen": "general-detail",
+      "maxWidth": 40,
+      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
+    },
+    {
+      "key": "ultimate.desc.ult_sima_yi_3",
+      "zhTW": "連續 4 回合，每回合使 1 名敵將倒戈 4 回合，並降低周遭敵軍士氣。",
+      "screen": "general-detail",
+      "maxWidth": 39,
+      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
+    },
+    {
+      "key": "ultimate.desc.ult_zhuge_liang_4",
+      "zhTW": "連續 3 回合，全體敵軍後退 1 格並減速。",
+      "screen": "general-detail",
+      "maxWidth": 29,
+      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
+    },
+    {
+      "key": "ultimate.desc.ult_zhang_fei_5",
+      "zhTW": "自身免疫控制，周圍敵軍連續 4 回合受到最大兵力 15% 的震盪傷害。",
+      "screen": "general-detail",
+      "maxWidth": 43,
+      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
+    },
+    {
+      "key": "ultimate.desc.ult_sun_quan_5",
+      "zhTW": "我軍水域與平原加成翻倍 3 回合；本回合與之後 2 回合，敵軍每回合最多增援一隊。",
+      "screen": "general-detail",
+      "maxWidth": 54,
+      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
+    }
+  ]
+}

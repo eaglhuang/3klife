@@ -2006,7 +2006,8 @@ export class BattleController {
     estimator.deployPreference = this.enemyAi.deployPreference;
     estimator.tallyTroopTypes = this.enemyAi.tallyTroopTypes;
     const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
-    const lanes = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    const planned = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    const lanes = this.state.ougi.reinforceLimit.has(Faction.Enemy) ? planned.slice(0, 1) : planned;
     services().event.emit(EVENT_NAMES.EnemyIntentChanged, { turn, lanes });
     return lanes;
   }
@@ -2470,6 +2471,7 @@ export class BattleController {
       else if (target.id === this.enemyGeneralUnitId) this.combatResolver.onGeneralUnitKilled(Faction.Enemy, svc);
       this.combatResolver.onUnitKilled(target, null, svc);
     });
+    this.turnManager.playerReinforceCap = this.state.ougi.reinforceLimit.has(Faction.Player) ? 1 : null;
     this.expireSummons(svc.battle.getSnapshot().turn);
     this.updateLastSpurtMode();
     this.burnLastSpurtStamina();

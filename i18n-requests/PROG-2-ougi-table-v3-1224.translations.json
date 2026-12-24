@@ -1,0 +1,45 @@
+{
+  "task": "PROG-2-ougi-table-v3-1224",
+  "note": "zh-CN/en/ja 對照；zhTW 在同名 request 檔。",
+  "translations": {
+    "zh-CN": {
+      "battle.ougi.hint.ult_cao_cao_5": "天下归心：对方有人被说服，当场投降过来",
+      "battle.ougi.hint.ult_lu_bu_5": "天下无双：吕布连三回合，每回合重创对方一支部队",
+      "battle.ougi.hint.ult_sima_yi_3": "反间夺心：对方猛将接连倒戈，身边的人没了斗志",
+      "battle.ougi.hint.ult_zhuge_liang_4": "空城退敌：对方连三回合向后退，脚步也慢了",
+      "battle.ougi.hint.ult_zhang_fei_5": "长坂战神：张飞大吼，身边的敌人连四回合受重创",
+      "battle.ougi.hint.ult_sun_quan_5": "江东帝业：封住长江，本回合与之后两回合，对方每回合只能增援一队",
+      "ultimate.desc.ult_lu_bu_5": "连续 3 回合，每回合对一支敌军造成最大兵力 80% 的纯伤害。",
+      "ultimate.desc.ult_sima_yi_3": "连续 4 回合，每回合使 1 名敌将倒戈 4 回合，并降低周遭敌军士气。",
+      "ultimate.desc.ult_zhuge_liang_4": "连续 3 回合，全体敌军后退 1 格并减速。",
+      "ultimate.desc.ult_zhang_fei_5": "自身免疫控制，周围敌军连续 4 回合受到最大兵力 15% 的震荡伤害。",
+      "ultimate.desc.ult_sun_quan_5": "我军水域与平原加成翻倍 3 回合；本回合与之后 2 回合，敌军每回合最多增援一队。"
+    },
+    "en": {
+      "battle.ougi.hint.ult_cao_cao_5": "Realm Turns to Him: some foes are won over and defect on the spot",
+      "battle.ougi.hint.ult_lu_bu_5": "Peerless: for 3 turns, Lü Bu cripples one enemy unit each turn",
+      "battle.ougi.hint.ult_sima_yi_3": "Heart Theft: strong foes keep defecting; those nearby lose morale",
+      "battle.ougi.hint.ult_zhuge_liang_4": "Empty Fort: foes fall back for 3 turns and move slower",
+      "battle.ougi.hint.ult_zhang_fei_5": "War God of Changban: Zhang Fei roars; nearby foes take heavy damage for 4 turns",
+      "battle.ougi.hint.ult_sun_quan_5": "Founding of Wu: the Yangtze is sealed; foes send only 1 squad per turn this turn and the next 2",
+      "ultimate.desc.ult_lu_bu_5": "For 3 turns, deal pure damage equal to 80% of max troops to one enemy each turn.",
+      "ultimate.desc.ult_sima_yi_3": "For 4 turns, each turn turns 1 enemy for 4 turns and lowers morale around it.",
+      "ultimate.desc.ult_zhuge_liang_4": "For 3 turns, all enemies fall back 1 tile and are slowed.",
+      "ultimate.desc.ult_zhang_fei_5": "Immune to control; nearby enemies take 15% of max troops as shock damage for 4 turns.",
+      "ultimate.desc.ult_sun_quan_5": "Doubles allied river and plain bonuses for 3 turns; this turn and the next 2, enemies reinforce at most 1 squad per turn."
+    },
+    "ja": {
+      "battle.ougi.hint.ult_cao_cao_5": "天下帰心：敵の一部が心服し、その場で寝返る",
+      "battle.ougi.hint.ult_lu_bu_5": "天下無双：呂布が3ターン連続で敵1部隊に痛撃を与える",
+      "battle.ougi.hint.ult_sima_yi_3": "反間奪心：敵の猛者が次々と寝返り、周囲の士気が下がる",
+      "battle.ougi.hint.ult_zhuge_liang_4": "空城の計：敵は3ターン続けて後退し、足も鈍る",
+      "battle.ougi.hint.ult_zhang_fei_5": "長坂の戦神：張飛の一喝で周囲の敵が4ターン大打撃を受ける",
+      "battle.ougi.hint.ult_sun_quan_5": "江東の帝業：長江を封鎖。このターンと次の2ターン、敵の増援は毎ターン1部隊のみ",
+      "ultimate.desc.ult_lu_bu_5": "3ターン連続で、毎ターン敵1部隊に最大兵力の80%の固定ダメージ。",
+      "ultimate.desc.ult_sima_yi_3": "4ターン連続で、毎ターン敵1部隊を4ターン寝返らせ、周囲の士気を下げる。",
+      "ultimate.desc.ult_zhuge_liang_4": "3ターン連続で、敵全体が1マス後退し鈍足になる。",
+      "ultimate.desc.ult_zhang_fei_5": "行動阻害を無効化し、周囲の敵に4ターン最大兵力15%の震撃。",
+      "ultimate.desc.ult_sun_quan_5": "味方の水域・平地補正が3ターン倍増。このターンと次の2ターン、敵の増援は毎ターン1部隊まで。"
+    }
+  }
+}

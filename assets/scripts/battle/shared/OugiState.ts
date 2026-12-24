@@ -11,7 +11,14 @@ export interface OugiMark { faction: Faction; bonus: number; turnsLeft: number; 
 export interface OugiStealth { unitId: string | null; turnsLeft: number; }
 export interface OugiShock { faction: Faction; unitId: string; pct: number; turnsLeft: number; }
 
+/** 附加效果的後續一次：每輪結束跑 run，跑滿 turnsLeft 次移除；delay＝先空過幾個輪末 */
+export interface OugiFollowUp { turnsLeft: number; delay: number; run: () => void; }
+
 export class OugiState {
+    /** 自動重複的附加效果（依登記順序執行） */
+    public readonly followUps: OugiFollowUp[] = [];
+    /** 限制增援：被限制的陣營 → 剩餘回合（每回合最多增援一隊） */
+    public readonly reinforceLimit = new Map<Faction, number>();
     /** 弱點標記：被標記單位 id */
     public readonly marks = new Map<string, OugiMark>();
     public readonly stealth = new Map<Faction, OugiStealth>();
@@ -44,6 +51,8 @@ export class OugiState {
     }
 
     public clear(): void {
+        this.followUps.length = 0;
+        this.reinforceLimit.clear();
         this.marks.clear();
         this.stealth.clear();
         this.charmed.clear();
