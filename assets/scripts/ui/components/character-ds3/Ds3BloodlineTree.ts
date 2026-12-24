@@ -71,7 +71,7 @@ export function ensureDs3BloodlineTree(host: Node, _subjectName: string, clanTie
 }
 
 /** 命分頁左區畫傳承／道場兩分頁；每次刷新在 ensureDs3BloodlineTree 之後呼叫 */
-export function showDs3LineageTreePage(panel: Ds3LineagePanel, vm: LineageTreePageViewModel, translate: LineageTextTranslator): Node {
+export function showDs3LineageTreePage(panel: Ds3LineagePanel, vm: LineageTreePageViewModel, translate: LineageTextTranslator, onDojoPageChange?: (shown: boolean) => void): Node {
     const self = vm.cells[0];
     return paintLineagePages(panel.node, {
         treeVm: vm,
@@ -81,5 +81,6 @@ export function showDs3LineageTreePage(panel: Ds3LineagePanel, vm: LineageTreePa
         onDrawLineageCard: openLineageCardGacha,
         dojoPort: localFakeDojoPort(dojoVisitStoreFromSession()),
         dojoIds: LOCAL_FAKE_DOJO_IDS,
+        onDojoPageChange,
     });
 }

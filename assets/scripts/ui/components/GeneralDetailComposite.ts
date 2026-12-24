@@ -33,6 +33,11 @@ export class GeneralDetailComposite extends CompositePanel {
     /** 直屏新畫面要攔返回鈕時設（回傳 true 代表攔下來） */
     public onRequestCloseIntercept: (() => boolean) | null = null;
 
+    /** Currently selected main tab (read-only query for host widgets) */
+    public get activeTab(): TabKey {
+        return this._activeTab;
+    }
+
     private _isMounted = false;
     private _activeTab: TabKey = 'Overview';
     private _currentConfig: GeneralConfig | null = null;
