@@ -13,6 +13,7 @@ import {
 
 export class PremiumKit {
     private static _request: Promise<PremiumKit | null> | null = null;
+    private static readonly _icons = new Map<string, Promise<SpriteFrame | null>>();
     private readonly _buttons = new Map<string, Promise<ResolvedButtonSkin | null>>();
     private readonly _placeholders = new Map<string, SpriteFrame>();
 
@@ -37,6 +38,25 @@ export class PremiumKit {
         });
         PremiumKit._request = request;
         return request;
+    }
+
+    /** Icon sprite frames from resources, cached per path; null when the path cannot be loaded. */
+    static loadIcon(path: string): Promise<SpriteFrame | null> {
+        let icon = PremiumKit._icons.get(path);
+        if (!icon) {
+            icon = new Promise<SpriteFrame | null>((resolve) => {
+                resources.load(path, SpriteFrame, (err, frame) => {
+                    if (err || !frame) {
+                        UCUFLogger.warn(LogCategory.UI, `[PremiumKit] cannot load icon ${path}`);
+                        resolve(null);
+                        return;
+                    }
+                    resolve(frame);
+                });
+            });
+            PremiumKit._icons.set(path, icon);
+        }
+        return icon;
     }
 
     border(slotId: string): [number, number, number, number] {
