@@ -9,5 +9,22 @@
   "academy.stat_delta.cap_stat": "属性已满",
   "ui.academy.flow.canteen.short": "食堂",
   "ui.academy.flow.canteen.effect_energy": "精力 +{0}",
-  "ui.academy.flow.canteen.effect_mood": "心情 +{0}"
+  "ui.academy.flow.canteen.effect_mood": "心情 +{0}",
+  "ui.academy.help.session.title": "修业说明",
+  "ui.academy.help.session.body": "训练会让对应的五维增加，数字条会跟着往上加。心情高低会改变增量的百分比，心情低落时先休息。友情训练：同门教官羁绊达彩圈（{0}）且站得意课时，该课效果乘以 {1} 倍。羁绊圈：单圈（{2}，银灰细环）、双圈（{3}，金色双环）、彩圈（{0}，五色环）。单圈、双圈的训练加成：{4}。",
+  "ui.academy.help.session.ring_on": "已开放，依设定计算",
+  "ui.academy.help.session.ring_off": "目前未开放，暂无加成",
+  "ui.academy.session.train_failed": "训练失败，这次没有成长",
+  "ui.academy.session.capped": "已达上限，这次没有增加",
+  "ui.academy.session.help_close": "知道了",
+  "ui.academy.flow.outing_mood_up": "{0}，心情变好了",
+  "ui.academy.flow.outing_mood_down": "{0}，心情变差了",
+  "ui.academy.mood_turn.UP_PRAISE.line": "同窗当众夸你文章写得好，心情变好了",
+  "ui.academy.mood_turn.UP_TEA.line": "学长请你喝了一碗热茶，心情变好了",
+  "ui.academy.mood_turn.UP_BOOK.line": "在书架角落翻到一本好书，心情变好了",
+  "ui.academy.mood_turn.UP_WEATHER.line": "今天天气特别好，心情变好了",
+  "ui.academy.mood_turn.DOWN_CALLED.line": "被先生当众点名答不出来，心情变差了",
+  "ui.academy.mood_turn.DOWN_QUARREL.line": "和同窗为小事拌嘴，心情变差了",
+  "ui.academy.mood_turn.DOWN_RAIN.line": "忽然下雨淋湿了衣裳，心情变差了",
+  "ui.academy.mood_turn.DOWN_PEN.line": "心爱的毛笔不见了，心情变差了"
 }
