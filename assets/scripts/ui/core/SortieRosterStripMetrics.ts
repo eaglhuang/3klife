@@ -6,5 +6,5 @@
 export interface StripCellFonts { name: number; badge: number; reason: number; }
 
 export function stripCellMetrics(orientation: 'landscape' | 'portrait' = 'landscape'): StripCellFonts {
-    return orientation === 'portrait' ? { name: 28, badge: 24, reason: 24 } : { name: 16, badge: 14, reason: 12 };
+    return orientation === 'portrait' ? { name: 28, badge: 26, reason: 26 } : { name: 16, badge: 14, reason: 12 };
 }
