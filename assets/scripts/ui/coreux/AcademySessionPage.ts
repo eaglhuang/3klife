@@ -142,7 +142,6 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const startLesson = (input: AcademySessionInput, pre: MobileTrainPre, failed: boolean, deltas: TrainDelta[]): void => {
         const post = input.extra?.mobile ?? pre.mobile;
         const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
-        const T = (key: string, fallback: string): string => sessionText(host.lookup, `ui.academy.mobile.${key}`, fallback);
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
@@ -158,7 +157,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             before: pre.before,
             after,
             cap: post.statCap,
-            texts: { skip: T('skip', '跳過'), speed: T('speed', '加速'), failed: T('missed', '這次沒練成'), burst: T('burst', '蓄勢爆發'), statName: pre.name },
+            tr: (key, fallback, ...args) => sessionText(host.lookup, key, fallback, ...args),
             // 心情：訓練前快照與結算後的心情都有才填入；缺一邊就不畫
             ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };

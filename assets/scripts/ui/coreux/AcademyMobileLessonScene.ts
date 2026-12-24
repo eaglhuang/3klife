@@ -368,12 +368,16 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     });
 
     // ── 失敗與蓄勢字樣 ──
-    const failLabel = mkLabel(root, 'Failed', input.texts.failed, 40, new Color(120, 150, 230, 255), 0, groundY + studentH + 60, W);
+    // 文字一律由 input.tr 取（鍵＋zh 預設值）；字串在 relabel() 統一設定，語系切換時重套
+    const failedTextOf = (): string => input.tr('ui.academy.mobile.missed', '這次沒練成');
+    const failLabel = mkLabel(root, 'Failed', '', 40, new Color(120, 150, 230, 255), 0, groundY + studentH + 60, W);
+    shrink(failLabel, W);
     const failOp = failLabel.node.addComponent(UIOpacity);
     failOp.opacity = 0;
     failLabel.node.setScale(u, u, 1);
     failLabel.node.active = input.failed;
-    const burstLabel = mkLabel(root, 'BurstText', input.texts.burst, 34, new Color(255, 230, 120, 255), 0, H * 0.3, W);
+    const burstLabel = mkLabel(root, 'BurstText', '', 34, new Color(255, 230, 120, 255), 0, H * 0.3, W);
+    shrink(burstLabel, W);
     const burstOp = burstLabel.node.addComponent(UIOpacity);
     burstOp.opacity = 0;
     burstLabel.node.setScale(u, u, 1);
@@ -395,21 +399,31 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     barOp.opacity = 0;
     // 心情變化（選填）：結算條下方一行，與結算條同時淡入；沒有心情資料就不畫
     let moodOp: UIOpacity | null = null;
-    if (input.mood) {
+    let moodLabel: Label | null = null;
+    const moodTextOf = (): string => {
         const m = input.mood;
-        const moodText = m.before.id === m.after.id ? m.after.label : `${m.before.label} → ${m.after.label}`;
+        if (!m) return '';
+        return m.before.id === m.after.id ? m.after.label : input.tr('ui.academy.mobile.lesson.moodChange', '{0} → {1}', m.before.label, m.after.label);
+    };
+    if (input.mood) {
         // 心情行放在結算條上方（下方是按鈕列）
-        const moodLabel = mkLabel(root, 'MoodText', moodText, 28, new Color(255, 245, 220, 255), 0, barY + (barH / 2 + 22) * u, barW);
-        moodLabel.node.setScale(u, u, 1);
-        moodOp = moodLabel.node.addComponent(UIOpacity);
+        const ml = mkLabel(root, 'MoodText', '', 28, new Color(255, 245, 220, 255), 0, barY + (barH / 2 + 22) * u, barW);
+        shrink(ml, barW);
+        ml.node.setScale(u, u, 1);
+        moodLabel = ml;
+        moodOp = ml.node.addComponent(UIOpacity);
         moodOp.opacity = 0;
     }
     fillRect(bar, 'Plate', barW, barH, 0, 0, new Color(250, 240, 215, 240));
     const mentorSum = input.split.mentors.reduce((a, m) => a + m.amount, 0);
-    // 沒有增量就不寫「+0」：失敗寫沒練成，已達上限只寫能力名
-    const headText = gain > 0 ? input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '')
-        : input.failed ? input.texts.statName + '  ' + input.texts.failed : input.texts.statName;
-    shrink(mkLabel(bar, 'Stat', headText, 34, new Color().fromHEX(PALETTE_RESULT_TEXT), -barW / 2 + 16, barRowStatY, barW - 32, true), barW - 32);
+    // 沒有增量就不寫「+0」：失敗寫沒練成，已達上限只寫能力名（整句用帶參數的鍵，不做字串相加）
+    const headTextOf = (): string => gain > 0
+        ? (mentorSum > 0
+            ? input.tr('ui.academy.mobile.lesson.gainMentor', '{0} +{1}  (+{2})', input.title, gain, mentorSum)
+            : input.tr('ui.academy.mobile.lesson.gain', '{0} +{1}', input.title, gain))
+        : input.failed ? input.tr('ui.academy.mobile.lesson.statFailed', '{0}  {1}', input.title, failedTextOf()) : input.title;
+    const statLabel = mkLabel(bar, 'Stat', '', 34, new Color().fromHEX(PALETTE_RESULT_TEXT), -barW / 2 + 16, barRowStatY, barW - 32, true);
+    shrink(statLabel, barW - 32);
     const trackW = barW - 32;
     fillRect(bar, 'TrackEdge', trackW + 8, 30, 0, barRowTrackY, new Color().fromHEX(PALETTE_INK));
     fillRect(bar, 'Track', trackW, 22, 0, barRowTrackY, new Color().fromHEX(PALETTE_BAR_TRACK));
@@ -429,12 +443,17 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         }
     };
     fillTo(input.before);
-    const extraParts = input.split.mentors.filter((m) => m.amount > 0).map((m) => m.name + ' +' + m.amount)
-        .concat(input.extraGains.filter((e) => e.amount > 0).map((e) => e.stat.toUpperCase() + ' +' + e.amount));
-    if (extraParts.length > 0) {
+    const extraTextOf = (): string => input.split.mentors.filter((m) => m.amount > 0)
+        .map((m) => input.tr('ui.academy.mobile.lesson.extraGain', '{0} +{1}', m.name, m.amount))
+        .concat(input.extraGains.filter((e) => e.amount > 0)
+            .map((e) => input.tr('ui.academy.mobile.lesson.extraGain', '{0} +{1}', e.stat.toUpperCase(), e.amount)))
+        .join('   ');
+    let extraLabel: Label | null = null;
+    if (input.split.mentors.some((m) => m.amount > 0) || input.extraGains.some((e) => e.amount > 0)) {
         const extraX = -barW / 2 + 16 + valueReserve + 8;
         const extraW = barW - 16 - valueReserve - 8 - 16;
-        shrink(mkLabel(bar, 'Extra', extraParts.join('   '), 30, new Color(120, 80, 50, 255), extraX, barRowFootY, extraW, true), extraW);
+        extraLabel = mkLabel(bar, 'Extra', '', 30, new Color(120, 80, 50, 255), extraX, barRowFootY, extraW, true);
+        shrink(extraLabel, extraW);
     }
     const barTargetX = 0;
     // 數字飛進結算條時落在進度條上
@@ -501,17 +520,33 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         g.fill();
         g.stroke();
         const l = mkLabel(n, 'Text', text, 32, new Color(70, 45, 25, 255), 0, 0, BTN_W);
+        shrink(l, BTN_W);
         n.on(Node.EventType.TOUCH_END, (e?: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e?.stopPropagation?.(); if (alive) onTap(); });
         return l;
     };
-    const speedText = (): string => input.texts.speed.replace(/\s*[×x]\s*\d+\s*$/, '').trim() + ' ×' + clock.speed;
-    const speedLabel = makeBtn('SpeedBtn', speedText(), -W / 2 + inset.left + (12 + BTN_W / 2) * u, () => {
+    const speedText = (): string => input.tr('ui.academy.mobile.lesson.speedNow', '{0} ×{1}', input.tr('ui.academy.mobile.speed', '加速'), clock.speed);
+    const speedLabel = makeBtn('SpeedBtn', '', -W / 2 + inset.left + (12 + BTN_W / 2) * u, () => {
         clock.setSpeed(clock.speed === 1 ? 2 : 1);
         speedLabel.string = speedText();
     });
-    makeBtn('SkipBtn', input.texts.skip, W / 2 - inset.right - (12 + BTN_W / 2) * u, () => { clock.skip(); finish(); });
+    const skipLabel = makeBtn('SkipBtn', '', W / 2 - inset.right - (12 + BTN_W / 2) * u, () => { clock.skip(); finish(); });
     // 演完停在結算條時，點一下畫面就結束
     root.on(Node.EventType.TOUCH_END, () => { if (alive && reached) finish(); });
+
+    // ── 文字重套：開場時套一次；之後語系切換（演出仍開著）就當場重套，只改字串、不重建節點 ──
+    let offLocale: (() => void) | null = null;
+    function relabel(): void {
+        if (!alive) return;
+        failLabel.string = failedTextOf();
+        burstLabel.string = input.tr('ui.academy.mobile.burst', '蓄勢爆發');
+        statLabel.string = headTextOf();
+        if (extraLabel) extraLabel.string = extraTextOf();
+        if (moodLabel) moodLabel.string = moodTextOf();
+        speedLabel.string = speedText();
+        skipLabel.string = input.tr('ui.academy.mobile.skip', '跳過');
+    }
+    relabel();
+    try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
 
     // ── 每幀更新：只改屬性（位置、縮放、角度、透明度），不建節點 ──
     const setOp = (o: UIOpacity | null, v: number): void => { if (o) o.opacity = Math.max(0, Math.min(255, Math.round(v))); };
@@ -648,6 +683,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         clearTimeout(lateStart);
         Tween.stopAllByTarget(driver);
         Tween.stopAllByTarget(rootOp);
+        if (offLocale) { try { offLocale(); } catch { /* 服務已拆除 */ } offLocale = null; }
         if (fx.isValid) fx.clear();
         if (root.isValid) root.destroy();
         try { services().resource.releaseByTag(tag); } catch { /* 服務已拆除 */ }
