@@ -1110,7 +1110,7 @@
       "templateId": "GEN_WU_SUN_QUAN",
       "slot": 5,
       "name": "江東帝業",
-      "description": "我軍水域與平原加成翻倍 3 回合；本回合與之後 2 回合，敵軍每回合最多增援一隊。",
+      "description": "我軍水域與平原加成翻倍 3 回合；本回合與之後兩回合，敵軍每回合最多增援一隊。",
       "unlockReincarnation": 5,
       "vitalityCostPct": 0.1,
       "scalingStat": "lea",

@@ -13,7 +13,7 @@
       "ultimate.desc.ult_sima_yi_3": "连续 4 回合，每回合使 1 名敌将倒戈 4 回合，并降低周遭敌军士气。",
       "ultimate.desc.ult_zhuge_liang_4": "连续 3 回合，全体敌军后退 1 格并减速。",
       "ultimate.desc.ult_zhang_fei_5": "自身免疫控制，周围敌军连续 4 回合受到最大兵力 15% 的震荡伤害。",
-      "ultimate.desc.ult_sun_quan_5": "我军水域与平原加成翻倍 3 回合；本回合与之后 2 回合，敌军每回合最多增援一队。"
+      "ultimate.desc.ult_sun_quan_5": "我军水域与平原加成翻倍 3 回合；本回合与之后两回合，敌军每回合最多增援一队。"
     },
     "en": {
       "battle.ougi.hint.ult_cao_cao_5": "Realm Turns to Him: some foes are won over and defect on the spot",
@@ -21,12 +21,12 @@
       "battle.ougi.hint.ult_sima_yi_3": "Heart Theft: strong foes keep defecting; those nearby lose morale",
       "battle.ougi.hint.ult_zhuge_liang_4": "Empty Fort: foes fall back for 3 turns and move slower",
       "battle.ougi.hint.ult_zhang_fei_5": "War God of Changban: Zhang Fei roars; nearby foes take heavy damage for 4 turns",
-      "battle.ougi.hint.ult_sun_quan_5": "River sealed: foes get 1 squad/turn for 3 turns",
+      "battle.ougi.hint.ult_sun_quan_5": "River sealed: foes get 1 squad/turn, now and next 2",
       "ultimate.desc.ult_lu_bu_5": "For 3 turns, deal pure damage equal to 80% of max troops to one enemy each turn.",
       "ultimate.desc.ult_sima_yi_3": "For 4 turns, each turn turns 1 enemy for 4 turns and lowers morale around it.",
       "ultimate.desc.ult_zhuge_liang_4": "For 3 turns, all enemies fall back 1 tile and are slowed.",
       "ultimate.desc.ult_zhang_fei_5": "Immune to control; nearby enemies take 15% of max troops as shock damage for 4 turns.",
-      "ultimate.desc.ult_sun_quan_5": "River/plain bonus x2 (3 turns); foes 1 squad/turn."
+      "ultimate.desc.ult_sun_quan_5": "River/plain x2 (3 turns); foes 1 squad/turn, now and next 2."
     },
     "ja": {
       "battle.ougi.hint.ult_cao_cao_5": "天下帰心：敵の一部が心服し、その場で寝返る",

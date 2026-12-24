@@ -73,7 +73,7 @@
     },
     {
       "key": "ultimate.desc.ult_sun_quan_5",
-      "zhTW": "我軍水域與平原加成翻倍 3 回合；本回合與之後 2 回合，敵軍每回合最多增援一隊。",
+      "zhTW": "我軍水域與平原加成翻倍 3 回合；本回合與之後兩回合，敵軍每回合最多增援一隊。",
       "screen": "general-detail",
       "maxWidth": 54,
       "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"

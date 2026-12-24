@@ -125,6 +125,8 @@ export interface IBattleEntryParams {
   qaEnemyGeneralHp?: number;
   /** 我方主將進場名聲（可選，PROG-2-9394，QA 直進入口用）：驗證戰中升階用，只影響這一場，不寫存檔；正式入口不帶 */
   qaPlayerGeneralFame?: number;
+  /** 僅 qa 直進入口：我方主將只帶這一招奧義且開戰 SP 全滿（拍片／實點用） */
+  qaPlayerUltimateId?: string;
   /** 盟軍援軍（PROG-2-12169）：第 2 回合自動到場、全自動作戰；沒有就不帶。troop 是 TroopType 字串 */
   allyAid?: { generalName: string; nationName: string; troop: string; ref?: { battleId: string; nationId: string; generalId: string; enemyNationId?: string } };
   /** 英靈夢回教學戰的傳說英靈（OPEN-13）：只有教學戰帶入，勝利時產出初始虎符；預設沒有 */
