@@ -486,7 +486,7 @@ import { workDisplayName } from '../../core/life/LifeWorks';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
-import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
+import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, restoreDs3RightColumn, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
 import { lineageTreeViewModelFor } from '../components/lineage/LineagePagesView';
 import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
 import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
@@ -9295,6 +9295,7 @@ export class LobbyScene extends Component {
         const tree = hostNode?.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME);
         if (tree) tree.active = onBloodline;
         if (onBloodline) this._refreshCharacterDs3BloodlineTree();
+        else if (hostNode) restoreDs3RightColumn(hostNode);
         const factorHex = hostNode?.getChildByName(FACTOR_HEX_NODE_NAME);
         if (factorHex) factorHex.active = onBloodline;
         const expertButton = hostNode?.getChildByName(EXPERT_VIEW_NODE_NAME);
