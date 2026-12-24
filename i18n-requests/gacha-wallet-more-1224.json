@@ -1,0 +1,6 @@
+{
+  "task": "gacha-contrast-1224",
+  "requests": [
+    { "key": "ui.gacha.wallet.more", "zhTW": "更多", "screen": "gacha", "maxWidth": 4, "note": "轉蛋頁貨幣列的按鈕，點開列出全部貨幣；再點收起。" }
+  ]
+}
