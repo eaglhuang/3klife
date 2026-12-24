@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
 import { createMotionState, tickChat, type MotionField, type MotionPerson } from '../assets/scripts/ui/life/LifeStreetMotion';
-import { itemsAt, miniBeats, periodOfSlot, pickMini, pickWeatherMini, pickWorkMini, poseAt, weatherPoolOf, type MiniBeat, type MiniFile, type MiniItem } from '../assets/scripts/ui/life/LifeMiniModel';
+import { itemsAt, miniBeats, periodOfSlot, pickMini, pickTimedMini, pickWorkMini, timedItemsAt, poseAt, weatherPoolOf, type MiniBeat, type MiniFile, type MiniItem } from '../assets/scripts/ui/life/LifeMiniModel';
 
 const file = JSON.parse(fs.readFileSync('assets/resources/data/life-mini-interactions.json', 'utf8')) as MiniFile;
 const OPS = ['in', 'fwd', 'ret', 'chase', 'leave', 'back', 'face', 'hop', 'hop2', 'squash', 'stretch', 'sway', 'spin', 'still', 'crouch', 'rise'];
@@ -61,7 +61,7 @@ export function createLifeMiniModelSuite(): TestSuite {
         assert.equals(0, state.chat!.t);
     });
 
-    const EMOTES = ['heart', 'anger', 'sweat', 'exclaim', 'question', 'music', 'starry', 'dizzy', 'fire', 'snicker'];
+    const EMOTES = ['heart', 'anger', 'sweat', 'exclaim', 'question', 'music', 'starry', 'dizzy', 'fire', 'snicker', 'scroll'];
 
     suite.test('打工與天氣轉換完整：id、3 拍、合法動作與既有圖示、單雙人', () => {
         const work = ['tea', 'smi', 'pha', 'tav'].reduce((l: string[], k) => l.concat([1, 2, 3].map((n) => `job_${k}_${n}`)), []);
@@ -69,7 +69,7 @@ export function createLifeMiniModelSuite(): TestSuite {
         const wx = ['rain', 'snow', 'sakura', 'maple', 'fog', 'thunder'].reduce((l: string[], k) => l.concat([1, 2, 3, 4].map((n) => `wx_${k}_${n}`)), []);
         assert.equals(wx.join(), file.weather.map((i) => i.id).join());
         assert.equals('60,90,120,60,90,60,120,90,90,120,60,90,90,120,60,90,60,90,120,90,45,60,90,60', file.weather.map((i) => i.cooldownSec).join());
-        [...file.work, ...file.weather].forEach((i) => {
+        [...file.work, ...file.weather, ...file.daily].forEach((i) => {
             assert.equals(3, i.beats.length, i.id);
             i.beats.forEach((b) => {
                 b.a.concat(b.b).forEach((op) => assert.isTrue(OPS.indexOf(op) >= 0, `${i.id} ${op}`));
@@ -93,7 +93,7 @@ export function createLifeMiniModelSuite(): TestSuite {
         assert.equals(null, weatherPoolOf([]));
         const people = [{ id: 'x', personality: 'Loyal' as const }, { id: 'y', personality: 'Loyal' as const }];
         const pick = (pool: 'rain' | 'maple', now: number, last: Record<string, number>, near = true, rel: 'stranger' | 'rival' = 'stranger') =>
-            pickWeatherMini(file.weather, pool, people, () => rel, () => near, now, last, () => 0);
+            pickTimedMini(timedItemsAt(file, 'none', pool), people, () => rel, () => near, now, last, () => 0);
         const last: Record<string, number> = {};
         const seen: string[] = [];
         for (let p = pick('rain', 0, last); p; p = pick('rain', 0, last)) { last[p.item.id] = 0; seen.push(p.item.id); }
@@ -104,6 +104,22 @@ export function createLifeMiniModelSuite(): TestSuite {
         assert.equals(null, pick('maple', 1, onlyPair));
         assert.equals(null, pick('maple', 1, onlyPair, false, 'rival'));
         assert.equals('wx_maple_2', pick('maple', 1, onlyPair, true, 'rival')!.item.id);
+    });
+
+    suite.test('日常片段：沒接打工的 12 則；依店取、沒人不演、同一套冷卻', () => {
+        const ids = ['boo', 'tai', 'inn', 'str'].reduce((l: string[], k) => l.concat([1, 2, 3].map((n) => `job_${k}_${n}`)), []);
+        assert.equals(ids.join(), file.daily.map((i) => i.id).join());
+        assert.equals('job_boo_1,job_boo_2,job_boo_3', timedItemsAt(file, 'mkt_bookshop', null).map((i) => i.id).join());
+        assert.equals(7, timedItemsAt(file, 'mkt_street', 'rain').length);
+        assert.equals(0, timedItemsAt(file, 'mkt_smithy', null).length);
+        const items = timedItemsAt(file, 'mkt_inn', null);
+        const one = [{ id: 'x', personality: 'Loyal' as const }];
+        const pick = (people: typeof one, now: number, last: Record<string, number>) =>
+            pickTimedMini(items, people, () => 'friend', () => true, now, last, () => 0);
+        assert.equals(null, pick([], 0, {}));
+        const last: Record<string, number> = { job_inn_1: 0, job_inn_2: 0 };
+        assert.equals(null, pick(one, 89, last));
+        assert.isTrue(!!pick(one, 90, last));
     });
 
     return suite;
