@@ -37,6 +37,8 @@ export interface FindHost {
     /** 去茶館打聽一個人；沒有接存檔（開發原型）就不給鈕 */
     inquire?: (generalId: string) => void;
     onClose: () => void;
+    /** 看戲：關掉找人頁後帶去有戲的地方；沒給就不放鈕 */
+    watchShow?: () => void;
 }
 
 const SWIPE_REL = 0.06;
@@ -118,7 +120,10 @@ export class LifeFindPage extends LifePageBase {
         const arrowW = portrait && more ? w * 0.08 : 0;
         const moreH = !portrait && more ? btnH * 0.9 : 0;
         const cw = (side.w - gap * 2 - arrowW) / cols;
-        const ch = (side.h - btnH - moreH - gap * 3) / rows;
+        // 看戲鈕：直式和「看全部的人」並排，橫式疊在它上面
+        const show = this.host.watchShow;
+        const showH = show && !portrait ? btnH + gap : 0;
+        const ch = (side.h - btnH - showH - moreH - gap * 3) / rows;
         const frameOn = isAvatarFramePickerEnabled();
         people.slice(win.start, win.end).forEach((p, i) => {
             const x = side.x + gap + (i % cols) * cw;
@@ -133,10 +138,16 @@ export class LifeFindPage extends LifePageBase {
         if (more) {
             const next = (): void => { this.topRow = win.end >= people.length ? 0 : this.topRow + 1; this.render(); };
             if (portrait) this.button('More', '›', side.x + side.w - gap - arrowW, side.y + btnH + gap * 2, arrowW, ch, false, next);
-            else this.button('More', this.tr('life.find.page.more', '下一排'), side.x + gap, side.y + btnH + gap * 1.5, side.w - gap * 2, moreH * 0.75, false, next);
+            else this.button('More', this.tr('life.find.page.more', '下一排'), side.x + gap, side.y + btnH + showH + gap * 1.5, side.w - gap * 2, moreH * 0.75, false, next);
         }
-        this.button('All', this.tr('life.find.page.all', '看全部的人'), side.x + gap, side.y + gap, side.w - gap * 2, btnH, false,
+        const allW = show && portrait ? (side.w - gap * 3) / 2 : side.w - gap * 2;
+        this.button('All', this.tr('life.find.page.all', '看全部的人'), side.x + gap, side.y + gap, allW, btnH, false,
             () => { this.all = true; this.topRow = 0; this.query = ''; this.render(); });
+        if (show) {
+            const sx = portrait ? side.x + gap * 2 + allW : side.x + gap;
+            const sy = portrait ? side.y + gap : side.y + gap * 2 + btnH;
+            this.button('Show', this.tr('life.theater.watch', '看戲'), sx, sy, allW, btnH, true, () => { this.close(); show(); });
+        }
     }
 
     /**

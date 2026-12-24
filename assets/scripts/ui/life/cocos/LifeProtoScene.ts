@@ -144,7 +144,8 @@ import { FindPersonResolver } from '../FindPersonResolver';
 import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
 import { LifeFindButton } from './LifeFindButton';
 import type { LifeFindButtonHandle } from './LifeFindButton';
-import { layoutBottomRow, layoutFindButton, type Rect as FindRect } from '../LifeFindButtonLayout';
+import { theaterBadge } from './LifeTheaterBadge';
+import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
@@ -676,6 +677,11 @@ export class LifeProtoScene extends Component {
     private social: LifeStreetSocialHost | null = null;
     /** 武將自己過日子（事件簿只在記憶體） */
     private story: LifeStoryHost | null = null;
+    /** 玩家點了看戲：等走到場景、畫面清空就開演 */
+    private pendingShow: { sceneId: string; left: number } | null = null;
+    private showBadge: Node | null = null;
+    private showBadgeKey = '';
+    private showBadgeWait = 0;
     private marriagePage: LifeMarriagePage | null = null;
     private streetChat: UxPage | null = null;
     private weddingGuest: UxPage | null = null;
@@ -1435,6 +1441,55 @@ export class LifeProtoScene extends Component {
         });
     }
 
+    /** 有戲可看的地方：打烊的店不算，目前場景排第一，再來大街 */
+    private showSpots(): { sceneId: string; leadLifeId: string }[] {
+        const rank = (id: string): number => (id === this.practiceSceneId ? 0 : id === STREET_SCENE_ID ? 1 : 2);
+        return (this.story?.theaterSpots(false) ?? [])
+            .filter((s) => s.sceneId === STREET_SCENE_ID || !this.venueClosedNow(s.sceneId))
+            .sort((a, b) => rank(a.sceneId) - rank(b.sceneId));
+    }
+
+    private noShowHint(): void {
+        services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.theater.none', '現在沒有戲可看'), duration: 2 });
+    }
+
+    /** 看戲：leadLifeId 有給就去他那裡，沒給挑第一個有戲的地方 */
+    private watchShow(leadLifeId?: string): void {
+        const spots = this.showSpots();
+        const spot = spots.filter((s) => s.leadLifeId === leadLifeId)[0] ?? spots[0];
+        if (!spot) { this.noShowHint(); return; }
+        this.closeFindStack();
+        if (spot.sceneId !== this.practiceSceneId && !this.visitLife(spot.leadLifeId)) return;
+        this.pendingShow = { sceneId: spot.sceneId, left: 4 };
+    }
+
+    /** 每幀：接手待演的戲；每半秒更新目前場景的「有戲」泡泡 */
+    private tickShowEntry(dt: number): void {
+        const story = this.story;
+        if (!story || !this.opts.visit) return;
+        const want = this.pendingShow;
+        if (want) {
+            want.left -= dt;
+            if (this.practiceSceneId === want.sceneId && story.playTheater(want.sceneId)) this.pendingShow = null;
+            else if (want.left <= 0) { this.pendingShow = null; this.noShowHint(); }
+        }
+        this.showBadgeWait -= dt;
+        if (this.showBadgeWait > 0 && !story.isPerforming()) return;
+        this.showBadgeWait = 0.5;
+        const spot = !story.isPerforming() && canWatchStory(this.slotSkipState())
+            ? story.theaterSpots(true).filter((s) => s.sceneId === this.practiceSceneId)[0] : undefined;
+        const a = spot ? this.actors.find((x) => x.id === spot.leadLifeId) : undefined;
+        const key = a ? `${a.id}|${this.practiceSceneId}` : '';
+        if (key === this.showBadgeKey && (!a || this.showBadge?.isValid)) return;
+        this.showBadgeKey = key;
+        if (this.showBadge?.isValid) this.showBadge.destroy();
+        this.showBadge = null;
+        if (!a) return;
+        const u = unitOf(this.w, this.h);
+        this.showBadge = theaterBadge(a.view.root, this.tOrZh('life.theater.has_show', '有戲'), this.bodyH(a) + 27 * u, u,
+            () => this.watchShow(a.id));
+    }
+
     private theaterBondCache: { seq: number; src: ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> } | null = null;
     /** 短劇挑戲時會逐對查關係，身分紀錄每個時段取一次 */
     private theaterBonds(): ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> {
@@ -1740,6 +1795,7 @@ export class LifeProtoScene extends Component {
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
             go: (_sceneId, lifeId) => { this.cookingPanel?.close(); this.visitLife(lifeId); },
             onClose: () => this.cookingPanel?.resumeAfterFind(),
+            watchShow: this.opts.visit ? () => { this.cookingPanel?.close(); this.watchShow(); } : undefined,
         });
         this.refreshFindButton();
     }
@@ -2063,6 +2119,8 @@ export class LifeProtoScene extends Component {
                     slot: () => slotOfSeq(this.slotSeq),
                     t: (key, ...args) => this.t(key, ...args),
                     realIdOf: (id) => this.realIdOfActor(id),
+                    showLeads: () => this.showSpots().map((s) => s.leadLifeId),
+                    watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
                     chat: (id) => {
                         const who = this.actors.find((a) => a.id === id);
                         if (!who) return false;
@@ -4770,6 +4828,7 @@ export class LifeProtoScene extends Component {
         this.tickFirstGuide(dt);
         this.stepActors(dt);
         this.story?.tickStory(dt);
+        this.tickShowEntry(dt);
         this.stepStoryZoom(dt);
         this.civilians?.tick(dt);
         this.passerbyTalk?.tick(dt);

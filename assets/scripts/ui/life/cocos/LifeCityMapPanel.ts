@@ -26,6 +26,7 @@ import { showLifeHeadBubble } from './LifeHeadBubble';
 import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { theaterBadge } from './LifeTheaterBadge';
 import { findButtonSize, layoutFindButton, unitOf } from '../LifeFindButtonLayout';
 import { pinArea, portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
@@ -83,6 +84,9 @@ export interface CityLayerHost {
     realIdOf(id: string): string;
     /** 聊天：宿主接手（會先關掉地圖）回 true；不在名單的人回 false */
     chat(id: string): boolean;
+    /** 有戲可看的人（生活 id）與點了泡泡之後；沒給就不放 */
+    showLeads?: () => string[];
+    watchShow?: (id: string) => void;
 }
 
 const { ccclass } = _decorator;
@@ -387,6 +391,7 @@ export class LifeCityMapPanel extends Component {
         const people = this.people();
         this.peopleSig = placeSignature(people);
         let openId = '';
+        const leads = this.host.layer?.watchShow ? this.host.layer.showLeads?.() ?? [] : [];
         for (const pin of placePins(people, rects, d)) {
             const p = pin.person;
             const head = roundHead(this.content, `Pin_${p.id}`, d, p.avatar, p.female);
@@ -398,6 +403,10 @@ export class LifeCityMapPanel extends Component {
             tail.lineTo(0, -d * 0.7);
             tail.close();
             tail.fill();
+            if (leads.indexOf(p.id) >= 0) {
+                const u = unitOf(this.w, this.h);
+                theaterBadge(head, this.tr('life.theater.has_show', '有戲'), d / 2 + 23 * u, u, () => this.host.layer?.watchShow?.(p.id));
+            }
             head.on(Node.EventType.TOUCH_START, () => undefined);
             head.on(Node.EventType.TOUCH_END, () => {
                 const again = openId === p.id && !!this.card?.isValid;
