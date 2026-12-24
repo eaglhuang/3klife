@@ -3,6 +3,7 @@
  * AcademyMobileLessonScene — 學府手機版「上課演出」（全螢幕蓋層，引擎結算後才建立，不影響結果）。
  * 時間軸與分配在 AcademyLessonTimeline／AcademyLessonSplit（純函式）；這裡只負責畫面。
  * 單一 tween 推進時間，每幀只改節點的位置／縮放／角度／透明度，不重建節點、不換圖。
+ * 各課動作、道具剪影、大成功與失手反應在 AcademyLessonActs（資料）與 LessonActRig（節點）。
  *
  * 生命週期：演完停在結算條 LESSON_HOLD_MS 毫秒（或玩家點一下／按跳過）後淡出 0.2 秒，本場景「自己銷毀」再呼叫 onDone；
  * 所以 onDone 被呼叫時全螢幕擋點擊的節點已經不在。呼叫端之後再呼叫 handle.dispose() 無作用，也安全。
@@ -21,6 +22,8 @@ import {
     chibiOf, courseIconOf, headOf, sceneOf, studentChibiOf, studentHeroOf, studentShadowOf,
 } from './AcademyMobileArt';
 import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
+import { LessonActRig } from './AcademyMobileFx';
+import { LESSON_BOTCH_MS } from './AcademyLessonActs';
 import { LESSON_CHUNK_LIFE_MS, LessonClock, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
 import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
 
@@ -38,9 +41,6 @@ const BTN_W = 150;
 const BTN_H = 68;
 /** 數字滾動時數值放大的持續時間（毫秒） */
 const ROLL_POP_MS = 260;
-
-type ActStyle = 'jump' | 'thrust' | 'sway';
-const ACT_STYLE: Record<AcademyStatKey, ActStyle> = { str: 'thrust', int: 'sway', lea: 'sway', pol: 'sway', cha: 'jump' };
 
 interface Actor {
     root: Node;
@@ -146,28 +146,6 @@ function drawLessonParticles(g: Graphics, list: readonly LessonParticle[], arc: 
 
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-
-interface ActPose { dx: number; dy: number; sx: number; sy: number; rot: number; star: number }
-
-/**
- * 單次動作的姿態（t 為該次內、已扣掉錯開延遲的進度 0～1）：
- * 0～0.3 準備（下蹲蓄力）→ 0.3～0.7 動作（跳，或揮、前後移動）→ 0.7～1 成果（彈起＋星光）。
- * side：學員在左為 1、陪練在右為 -1（前進方向朝中間）。
- */
-function actPose(style: ActStyle, t: number, side: number): ActPose {
-    if (t < 0.3) {
-        const k = t / 0.3;
-        return { dx: 0, dy: 0, sx: lerp(1, 1.08, k), sy: lerp(1, 0.84, k), rot: 0, star: 0 };
-    }
-    if (t < 0.7) {
-        const s = Math.sin(((t - 0.3) / 0.4) * Math.PI);
-        if (style === 'jump') return { dx: 0, dy: 80 * s, sx: 1 - 0.04 * s, sy: 1 + 0.06 * s, rot: 0, star: 0 };
-        if (style === 'thrust') return { dx: side * 64 * s, dy: 0, sx: 1, sy: 1, rot: -side * 6 * s, star: 0 };
-        return { dx: side * 18 * s, dy: -6 * s, sx: 1, sy: 1, rot: -side * 12 * s, star: 0 };
-    }
-    const b = Math.sin(((t - 0.7) / 0.3) * Math.PI);
-    return { dx: 0, dy: 24 * b, sx: 1 + 0.06 * b, sy: 1 - 0.04 * b, rot: 0, star: b };
-}
 
 export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, onDone: () => void): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
@@ -314,6 +292,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, clampX(fracs[i] * W - W / 2, mentorH), mentorH); });
     // 學員站最前面（陪練在旁邊、稍後面）
     if (studentNode) (studentNode as Node).setSiblingIndex(stage.children.length - 1);
+
+    // 道具與反應：疊在自己的角色正上方（後面的角色道具不蓋到前面的人）
+    const rigs: LessonActRig[] = actors.map((a, idx) => {
+        const great = hasBurst && (a === student || a.burst);
+        const rig = new LessonActRig(stage, input.stat, input.failed ? 'fail' : great ? 'great' : 'good', idx, a.h, a.homeX, a.homeY, a.homeX < 0 ? 1 : -1);
+        rig.root.setSiblingIndex(a.root.getSiblingIndex() + 1);
+        rig.root.active = a.root.active;
+        return rig;
+    });
 
     // 背景圖：橫圖置中裁切滿版；載到才換上，等太久先開演
     const sceneReady = loadFrame(sceneOf(input.stat)).then((f) => {
@@ -495,53 +482,37 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             flash.active = false;
             setOp(burstOp, ph.phase === 'enter' ? (1 - ph.t) * 255 : 0);
         }
-        const style = ACT_STYLE[input.stat] || 'sway';
-        actors.forEach((a, idx) => {
+        for (let idx = 0; idx < actors.length; idx++) {
+            const a = actors[idx];
+            const rig = rigs[idx];
+            // 陪練圖晚到才啟用：道具跟著出現
+            rig.root.active = a.root.active;
             // 進場不淡入、不從場外滑入：第一格人物就在位置上（不會空場地）
             setOp(a.op, 255);
-            let dx = 0;
-            let dy = 0;
-            let rot = 0;
-            let sx = 1;
-            let sy = 1;
-            let starA = 0;
+            const side = a.homeX < 0 ? 1 : -1;
+            const pz = rig.pose(ms);
+            const dx = side * pz.dx * a.h;
+            const dy = pz.dy * a.h;
+            let rot = -side * pz.lean;
             if (ph.phase === 'burst' && a.burst && hasBurst) {
                 setOp(a.op, 255 * (0.3 + 0.7 * ph.t));
-                dx = 0;
                 rot = Math.sin(ph.t * 40) * 6;
-            }
-            if (ph.phase === 'act' && !input.failed) {
-                // 三段一次：準備（下蹲）→ 動作（跳／揮）→ 成果（彈起＋星光）；學員與陪練依序錯開
-                const delay = 0.12 * idx;
-                const lt = Math.max(0, Math.min(1, (ph.actT - delay) / (1 - delay)));
-                const pz = actPose(style, lt, a.homeX < 0 ? 1 : -1);
-                dx += pz.dx;
-                dy += pz.dy;
-                rot += pz.rot;
-                sx = pz.sx;
-                sy = pz.sy;
-                starA = pz.star;
-            }
-            if (input.failed && (ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done')) {
-                dy = -6;
-                rot = idx === 0 ? -8 : -4;
-                dx = idx === 0 ? Math.sin(ms / 60) * 3 : 0;
             }
             a.root.setPosition(a.homeX + dx, a.homeY + dy, 0);
             a.root.setRotationFromEuler(0, 0, rot);
             let sc = 1;
             if (ph.phase === 'burst' && a.burst && hasBurst) sc = 1 + 0.12 * Math.abs(Math.sin(ph.t * 20));
             else if (a.burst && hasBurst && ph.phase === 'enter') sc = lerp(1.12, 1, ph.t);
-            a.root.setScale(sc * sx, sc * sy, 1);
+            a.root.setScale(sc * pz.sx, sc * pz.sy, 1);
             if (a.auraOp) {
                 const on = hasBurst && (ph.phase === 'burst' || (ph.phase === 'enter' && ph.t < 0.6));
                 setOp(a.auraOp, on ? (ph.phase === 'burst' ? ph.t : 1 - ph.t / 0.6) * 255 : 0);
                 if (a.aura) a.aura.setRotationFromEuler(0, 0, ms * 0.12);
             }
-            setOp(a.starOp, starA * 255);
-            const ss = 0.6 + 0.6 * starA;
+            setOp(a.starOp, pz.star * 255);
+            const ss = 0.6 + 0.6 * pz.star;
             a.star.setScale(ss, ss, 1);
-        });
+        }
         const parts = lessonParticlesAt(ms, heads, sky);
         const arcA = lessonRainbowAlpha(ms, burstActors.length);
         if (parts.length > 0 || arcA > 0 || fxDirty) {
@@ -570,7 +541,8 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
                 setOp(c.op, 255 * (1 - e * 0.6));
             }
         }
-        if (input.failed) setOp(failOp, ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done' ? 255 * (ph.phase === 'act' ? ph.t : 1) : 0);
+        // 失手字樣跟著失手瞬間出現
+        if (input.failed) setOp(failOp, (ms - LESSON_BOTCH_MS) * 1.2);
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
         setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 3) : 255) : 0);
         setOp(moodOp, showBar && ph.phase !== 'act' ? 255 : 0);

@@ -4,6 +4,11 @@
 import { TestSuite, assert } from './TestRunner';
 import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, fitChunksToGain, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
 import { LESSON_MAX_PARTICLES, LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
+import {
+    LESSON_ACT_FX_COUNT, LESSON_REACT_FX_COUNT, createLessonActPose, createLessonFxPose,
+    lessonActFxAt, lessonActPoseAt, lessonPropSpec, lessonReactFxAt, lessonReactShapes,
+} from '../assets/scripts/ui/coreux/AcademyLessonActs';
+import type { LessonActPose, LessonOutcome } from '../assets/scripts/ui/coreux/AcademyLessonActs';
 import { LESSON_SCENE_MS } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
 
 let seed = 12345;
@@ -134,6 +139,73 @@ export function createAcademyLessonSceneSuite(): TestSuite {
             assert.isTrue(fitted.every((c) => c.value > 0));
         }
         assert.equals(0, fitChunksToGain([{ source: 'a', value: 5 }], 0).length);
+    });
+
+    const STATS = ['str', 'int', 'lea', 'pol', 'cha'] as const;
+    const OUTCOMES: readonly LessonOutcome[] = ['great', 'good', 'fail'];
+    const at = (stat: typeof STATS[number], ms: number, o: LessonOutcome = 'good', order = 0): LessonActPose => lessonActPoseAt(stat, ms, o, order, createLessonActPose());
+    /** 一段時間內的姿態軌跡（用來比較兩段動作是否不同） */
+    const track = (stat: typeof STATS[number], o: LessonOutcome, from: number, to: number): number[] => {
+        const out: number[] = [];
+        for (let ms = from; ms <= to; ms += 50) { const p = at(stat, ms, o); out.push(p.dx, p.dy, p.lean / 90, p.sy, p.tx, p.ty, p.tr / 90); }
+        return out;
+    };
+    const gap = (a: number[], b: number[]): number => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+
+    suite.test('動作：五課兩兩明顯不同，且都真的在動', () => {
+        for (const a of STATS) {
+            const ta = track(a, 'good', 900, 2200);
+            const moved = ta.some((v, i) => Math.abs(v - ta[i % 7]) > 0.1);
+            assert.isTrue(moved, `${a} 要有動作`);
+            for (const b of STATS) if (a !== b) assert.isTrue(gap(ta, track(b, 'good', 900, 2200)) > 0.15, `${a} vs ${b}`);
+        }
+    });
+
+    suite.test('反應：大成功、一般、失手定格各不相同；大成功跳得最高', () => {
+        for (const stat of STATS) {
+            const end = OUTCOMES.map((o) => track(stat, o, LESSON_SCENE_MS, LESSON_SCENE_MS));
+            assert.isTrue(gap(end[0], end[1]) > 0.03, `${stat} great/good`);
+            assert.isTrue(gap(end[1], end[2]) > 0.1, `${stat} good/fail`);
+            assert.isTrue(at(stat, LESSON_SCENE_MS, 'fail').sy < 0.9, `${stat} 垂頭`);
+            const peak = (o: LessonOutcome): number => { let m = 0; for (let ms = 2250; ms <= 2800; ms += 10) m = Math.max(m, at(stat, ms, o).dy); return m; };
+            assert.isTrue(peak('great') > peak('good') + 0.08, `${stat} 跳高`);
+        }
+    });
+
+    suite.test('姿態：全程數值有限、幅度受限、逐幀不跳格，寫進同一物件', () => {
+        const p = createLessonActPose();
+        for (const stat of STATS) for (const o of OUTCOMES) for (let order = 0; order < 4; order++) {
+            let prev: LessonActPose | null = null;
+            for (let ms = 0; ms <= LESSON_SCENE_MS; ms += 8) {
+                assert.isTrue(lessonActPoseAt(stat, ms, o, order, p) === p);
+                assert.isTrue(Object.values(p).every((v) => Number.isFinite(v)), `${stat} ${o} ${ms}`);
+                assert.isTrue(Math.abs(p.dx) < 0.3 && p.dy > -0.1 && p.dy < 0.35 && p.sy > 0.75 && p.sy < 1.2 && p.sx > 0.85 && p.sx < 1.2, `${stat} ${o} ${ms}`);
+                if (prev) assert.isTrue(Math.abs(p.dx - prev.dx) < 0.06 && Math.abs(p.dy - prev.dy) < 0.06 && Math.abs(p.sy - prev.sy) < 0.06 && Math.abs(p.ty - prev.ty) < 0.09, `跳格 ${stat} ${o} ${order} ${ms}`);
+                prev = { ...p };
+            }
+        }
+        assert.equals(at('str', 0).dx, at('str', 900).dx);
+        assert.equals(at('str', 99999).sy, at('str', LESSON_SCENE_MS).sy);
+    });
+
+    suite.test('道具與特效：每課都有道具剪影，特效節點值有限', () => {
+        const f = createLessonFxPose();
+        for (const stat of STATS) {
+            const spec = lessonPropSpec(stat);
+            assert.isTrue(spec.tool.shapes.length > 0 && spec.fx.length > 0, stat);
+            for (const o of OUTCOMES) for (let ms = 0; ms <= LESSON_SCENE_MS; ms += 40) {
+                const p = at(stat, ms, o);
+                for (let i = 0; i < LESSON_ACT_FX_COUNT[stat]; i++) {
+                    lessonActFxAt(stat, p, i, f);
+                    assert.isTrue(Object.values(f).every((v) => Number.isFinite(v)) && f.alpha >= 0 && f.alpha <= 1, `${stat} fx ${ms}`);
+                }
+                for (let i = 0; i < LESSON_REACT_FX_COUNT[o]; i++) {
+                    lessonReactFxAt(o, ms, i, f);
+                    assert.isTrue(Object.values(f).every((v) => Number.isFinite(v)) && f.alpha >= 0 && f.alpha <= 1, `${o} react ${ms}`);
+                }
+            }
+        }
+        for (const o of OUTCOMES) for (let i = 0; i < LESSON_REACT_FX_COUNT[o]; i++) assert.isTrue(lessonReactShapes(o, i).length > 0);
     });
 
     return suite;
