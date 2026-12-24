@@ -242,6 +242,7 @@ import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta } from '../../core/outing/OutingRetreat';
 import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -2342,7 +2343,7 @@ export class LobbyScene extends Component {
     /** 出巡卡局最小版入口（文字面板；旗標預設開，結果暫不寫回州郡） */
     /** 上次出巡中途強制關遊戲：自動撤退結算一次（已得獎勵×0.7、不給盲盒）；結算成功才清，只結算一次 */
     private async _settleInflightOuting(): Promise<void> {
-        const snap = peekInflight(sys.localStorage);
+        const snap = peekInflight(outingInflightStore());
         if (!snap) return;
         try {
             const ok = await this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
@@ -2352,7 +2353,7 @@ export class LobbyScene extends Component {
             console.warn('[LobbyScene] 出巡快照結算失敗，保留待下次', err);
             return;
         }
-        clearInflight(sys.localStorage);
+        clearInflight(outingInflightStore());
     }
 
     private _openOuting(): void {
@@ -2368,7 +2369,7 @@ export class LobbyScene extends Component {
                 return n;
             }),
             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
-            { save: (p) => saveInflight(sys.localStorage, { season, ...p }), clear: () => clearInflight(sys.localStorage) });
+            { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
         void this._outingFlow.open();
     }
 
