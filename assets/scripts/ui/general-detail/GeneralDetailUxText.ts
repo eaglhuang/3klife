@@ -111,6 +111,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     combo: '兩人的部隊站在隔壁時，有 {0}% 機會一起追打。',
     close: '關掉',
     see_other: '看{0}的關係',
+    life_profile: '人生檔案',
     rel_COUPLE: '夫妻',
     rel_SWORN: '義兄弟',
     rel_MASTER_STUDENT: '師徒',

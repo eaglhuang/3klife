@@ -244,7 +244,13 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
     };
 }
 
-export interface PopupRects { box: PickerRect; title: PickerRect; left: PickerRect; right: PickerRect; relation: PickerRect; body: PickerRect; close: PickerRect; go: PickerRect; wide: PickerRect }
+export interface PopupRects {
+    box: PickerRect; title: PickerRect; left: PickerRect; right: PickerRect; relation: PickerRect; body: PickerRect; close: PickerRect; go: PickerRect; wide: PickerRect;
+    /** 關係小視窗三鈕並排（關掉／看他的關係／人生檔案） */
+    closeTrio: PickerRect; goTrio: PickerRect; lifeTrio: PickerRect;
+    /** 關係小視窗沒有「看他的關係」時：關掉、人生檔案各占一半 */
+    closeHalf: PickerRect; lifeHalf: PickerRect;
+}
 /** 中間的小視窗：標題、兩個頭像夾關係名（看招式時沒有）、說明、按鈕；long 是看生平長文 */
 export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false): PopupRects {
     const P = L.portrait;
@@ -259,7 +265,15 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
     const bodyY = y + (faces ? 124 + face : 106);
     const footY = y + h - 152;
     const closeW = iw * 0.4;
+    const gap = 16;
+    const trio = (iw - gap * 2) / 3;
+    const half = (iw - gap) / 2;
     return {
+        closeTrio: { x: ix, y: footY, w: trio, h: 112 },
+        goTrio: { x: ix + trio + gap, y: footY, w: trio, h: 112 },
+        lifeTrio: { x: ix + (trio + gap) * 2, y: footY, w: trio, h: 112 },
+        closeHalf: { x: ix, y: footY, w: half, h: 112 },
+        lifeHalf: { x: ix + half + gap, y: footY, w: half, h: 112 },
         box: { x, y, w, h },
         title: { x: ix, y: y + 34, w: iw, h: 60 },
         left: { x: x + w / 2 - 110 - face, y: y + 106, w: face, h: face },

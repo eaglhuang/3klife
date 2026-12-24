@@ -7,7 +7,7 @@
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Button, director, Node, view } from 'cc';
+import { Button, Canvas, director, Node, view } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
@@ -23,6 +23,7 @@ import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../component
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
+import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -187,6 +188,7 @@ function handlersOf(): GeneralDetailHandlers {
                 },
             });
         },
+        onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
         onGift: () => openGiftPanel(open),
         onGacha: () => {
             closeGeneralDetailPortraitScreen();
@@ -207,6 +209,27 @@ async function attachEquip(open: Open): Promise<void> {
     // 等待期間使用者已經離開裝備頁：就不接，節點留在舊畫面
     if (current?.screen !== open.screen || open.screen.page !== 'gear') return;
     open.screen.attachEmbed(slot);
+}
+
+/** 往上找掛 Canvas 的節點（大街入口要用大廳的 Canvas） */
+function canvasOf(node: Node): Node | null {
+    for (let n: Node | null = node; n; n = n.parent) if (n.getComponent(Canvas)) return n;
+    return null;
+}
+
+/** 關係小視窗的「人生檔案」：藏起武將詳情進大街；大街開不了就還原武將詳情，不卡住畫面 */
+async function openLifeProfileFromDetail(open: Open, generalId: string): Promise<void> {
+    const screen = open.screen;
+    const canvas = canvasOf(screen.node);
+    if (!canvas || !screen.node.isValid) return;
+    screen.node.active = false;
+    screen.setDwellVisible(false);
+    let ok = false;
+    try { ok = await openStreetLifeProfile(canvas, generalId); } catch { ok = false; }
+    if (ok || !screen.node.isValid) return;
+    screen.node.active = true;
+    screen.setDwellVisible(true);
+    screen.refresh();
 }
 
 /** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */

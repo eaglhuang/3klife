@@ -161,6 +161,13 @@
       "screen": "general",
       "maxWidth": 20,
       "note": "點戰力數字跳出的一句說明"
+    },
+    {
+      "key": "ui.general.ux.life_profile",
+      "zhTW": "人生檔案",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "關係小視窗底部按鈕，開該武將的大街人生檔案"
     }
   ]
 }
