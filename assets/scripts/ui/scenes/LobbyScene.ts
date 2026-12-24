@@ -532,6 +532,9 @@ const { ccclass } = _decorator;
 
 
 @ccclass('LobbyScene')
+/** 結緣／祠堂彈窗的底部按鈕列高度（占彈窗高的比例）；找人鈕讓開這一列，落在它上方靠右 */
+const FIND_ABOVE_BOTTOM_ROW = 0.16;
+
 export class LobbyScene extends Component {
 
     private _generals: GeneralConfig[] = [];
@@ -1732,7 +1735,7 @@ export class LobbyScene extends Component {
         });
         await shrine.mount();
         this._clanShrine = shrine;
-        if (shrine.host) this._mountFindPersonButton(shrine.host.node, () => shrine.setOpen(false));
+        if (shrine.host) this._mountFindPersonButton(shrine.host.node, () => shrine.setOpen(false), FIND_ABOVE_BOTTOM_ROW);
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.ClanPrestigeChanged, (payload: ClanPrestigeChangedPayload) => { shrine.onPrestigeChanged(payload); }),
             services().event.on(GAME_SESSION_EVENTS.Loaded, () => { shrine.refresh(); }),
@@ -3385,7 +3388,7 @@ export class LobbyScene extends Component {
             },
         ]);
 
-        this._mountFindPersonButton(this._bondingHost.node, () => this._closeBondingSetup());
+        this._mountFindPersonButton(this._bondingHost.node, () => this._closeBondingSetup(), FIND_ABOVE_BOTTOM_ROW);
 
         // 父方在左、母方在右，各掛一棵 3 代祖先樹（版面節點 FatherTree / MotherTree）
         this._fatherTree = this._mountTreePanel(this._bondingHost.node, 'FatherTree');
@@ -7096,11 +7099,12 @@ export class LobbyScene extends Component {
     }
 
     /** 彈窗右下角的找人鈕（共用 LifeFindButton）：點了先關自己的彈窗，再走大街找人 */
-    private _mountFindPersonButton(host: Node, closeSelf: () => void): LifeFindButtonHandle | null {
+    private _mountFindPersonButton(host: Node, closeSelf: () => void, bottomReserve = 0): LifeFindButtonHandle | null {
         if (host.getChildByName('LifeFindButton')) return null;
         const size = host.getComponent(UITransform);
         return LifeFindButton.mount(host, size?.width || 1920, size?.height || 1080, {
             t: (key) => services().i18n.t(key),
+            bottomReserve,
             onTap: () => {
                 closeSelf();
                 void openStreetFindPerson(this.node);
