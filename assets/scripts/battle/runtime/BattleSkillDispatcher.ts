@@ -568,6 +568,11 @@ export class BattleSkillDispatcher {
     this.ancestralSpiritUsed.clear();
   }
 
+  /** 本場這招奧義是否已生效過（E-9 每場每個奧義 1 次；主將用）；委任代打選招用 */
+  public hasUsedUltimate(faction: Faction, ultimateId: string): boolean {
+    return this.usedUltimates.has(`${faction}:${ultimateId}`);
+  }
+
   private usedUltimateKey(request: BattleSkillRequest): string | null {
     if (request.sourceType !== SkillSourceType.Ultimate || !request.ultimateId) return null;
     const general = this.resolveCasterGeneral(request);

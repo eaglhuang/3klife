@@ -38,6 +38,7 @@ import { stepDeputyAutoCast, type DeputyPersonality } from '../shared/DeputyAuto
 import { nextCastBatchId } from '../shared/CastBatchOrder';
 import { offlinePersonalityOf } from '../../core/systems/OfflinePersonalityBehavior';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
+import { choiceSpendsSp } from '../../core/systems/UltimateChoice';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
 import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchestrator';
 import { executeBattleCombatPhase } from '../runtime/phases/BattleCombatPhase';
@@ -1014,7 +1015,12 @@ export class BattleController {
     const targetUnitUid = pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy));
     if (!targetUnitUid) return done;
     if (general.canUseSkill()) {
-      const ultimate = buildUltimateSkills(general)[0];
+      // 繼承奧義與主技能兩招（UltimateChoice）：先放還沒用過的繼承奧義；之後主技能另外給一招（見下方）
+      const choices = buildUltimateSkills(general);
+      const ults = choices.filter((c) => !c.primaryExtra);
+      const extra = choices.find((c) => c.primaryExtra);
+      const inhUnused = ults.find((c) => c.inherited && !this.skillDispatcher.hasUsedUltimate(Faction.Player, c.ultimateId ?? ''));
+      const ultimate = inhUnused ?? ults.find((c) => !c.inherited) ?? ults[0];
       // 委任代打同敵方：SP 滿還要過奧義判斷（IQ 比例門檻＋家族審批），不符合就留著 SP 不放（PROG-2-9723）
       // 教學戰旁路（PROG-2-10074）：首戰 SP 滿就放，不過 IQ／敵方隊數判斷，讓新手首戰一定看到放招
       const shouldCast = !!ultimate && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
@@ -1031,6 +1037,22 @@ export class BattleController {
           ultimateId: ultimate.ultimateId ?? null,
           targetUnitUid,
         });
+      }
+      // SP 仍滿就接主技能：繼承奧義放了（不扣 SP）、已用過、或本回合判斷不放，都不能卡住主技能
+      if (extra && general.canUseSkill() && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
+        Faction.Player,
+        general,
+        this.delegateUltimateIq(this.delegateQuality),
+        this.state.aiUltimateRules,
+        '',
+        true,
+      )))) {
+        const primaryCast = this.triggerPlayerBattleSkill(extra.skillId, SkillSourceType.Ultimate, {
+          targetMode: resolveBattleSkillTargetMode(extra.skillId, BattleSkillTargetMode.EnemyAll),
+          ultimateId: null,
+          targetUnitUid,
+        });
+        done.ultimate = done.ultimate || primaryCast;
       }
     }
     const tactic = this.getPlayerSeedTacticDescriptor();
@@ -1880,7 +1902,10 @@ export class BattleController {
     const result = this.skillDispatcher.dispatchDirectBattleSkill(skillId, sourceType, Faction.Player, options);
     if (!result.applied) return false;
 
-    general.currentSp = 0;
+    // 繼承奧義依 INHERITED_ULTIMATE_SHARES_SP 決定扣不扣 SP；其餘招式一律歸零
+    const inheritedNoSp = sourceType === SkillSourceType.Ultimate && !!options.ultimateId
+      && !choiceSpendsSp({ inherited: general.ultimateSlots.some((s) => s.ultimateId === options.ultimateId && s.inherited === true) });
+    if (!inheritedNoSp) general.currentSp = 0;
     services().event.emit(EVENT_NAMES.GeneralSpChanged, {
       faction: Faction.Player,
       sp: general.currentSp,

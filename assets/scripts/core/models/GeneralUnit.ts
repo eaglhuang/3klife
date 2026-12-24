@@ -25,6 +25,8 @@ export interface GeneralUltimateSlotConfig {
   notes?: string;
   /** 解鎖狀態（PROG-2-1059 寫入存檔）：轉數夠，或學府結業提前送；為 true 就算解鎖 */
   isUnlocked?: boolean;
+  /** 子嗣繼承來的奧義為 true：施放時不扣 SP（見 UltimateChoice.INHERITED_ULTIMATE_SHARES_SP） */
+  inherited?: boolean;
   /** 奧義等級（PROG-2-1251）：重複抽到時已解鎖欄位升級；缺欄位視為 Lv 1 */
   ultLevel?: number;
 }

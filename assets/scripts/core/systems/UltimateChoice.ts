@@ -15,6 +15,8 @@ export interface UltimateChoiceSlot {
     unlockReincarnation: number;
     /** 學府提前送的奧義為 true */
     isUnlocked?: boolean;
+    /** 子嗣繼承來的奧義（inheritedUltimates）為 true；與主技能「兩招都能放」（見 INHERITED_ULTIMATE_SHARES_SP） */
+    inherited?: boolean;
 }
 
 export interface UltimateChoiceGeneral {
@@ -24,13 +26,27 @@ export interface UltimateChoiceGeneral {
     skillId?: string | null;
 }
 
+/**
+ * 繼承奧義是否與主技能共用一條 SP。
+ * - false（現行採用）：繼承奧義施放時不扣 SP（額外一招），主技能照常耗 SP，主技能施放頻率不變。
+ * - true：與其他招共用 SP，放任一招就歸零（舊行為，供試算比較）。
+ */
+export const INHERITED_ULTIMATE_SHARES_SP = false;
+
 export interface UltimateChoice {
     /** 戰場實際施放的招式 id（battleSkillId 或主技能或通用奧義） */
     skillId: string;
     /** 來自哪個奧義槽；後備招為 null */
     ultimateId: string | null;
-    /** slot：奧義槽；primary：主技能後備；generic：通用奧義後備 */
-    source: 'slot' | 'primary' | 'generic';
+    /** slot：奧義槽；primary：主技能後備；generic：通用奧義後備；primary-extra：有繼承奧義時另外給的主技能 */
+    source: 'slot' | 'primary' | 'generic' | 'primary-extra';
+    /** 這招是繼承奧義（source 為 slot 時才可能為 true） */
+    inherited?: boolean;
+}
+
+/** 這一招施放時是否扣 SP（繼承奧義依 INHERITED_ULTIMATE_SHARES_SP；其餘一律扣） */
+export function choiceSpendsSp(choice: Pick<UltimateChoice, 'inherited'>, sharesSp: boolean = INHERITED_ULTIMATE_SHARES_SP): boolean {
+    return !choice.inherited || sharesSp;
 }
 
 export function resolveUltimateChoices(
@@ -46,9 +62,14 @@ export function resolveUltimateChoices(
     for (const slot of unlocked) {
         const skillId = defs.get(slot.ultimateId)?.battleSkillId ?? primary;
         if (!skillId) continue;
-        fromSlots.push({ skillId, ultimateId: slot.ultimateId, source: 'slot' });
+        fromSlots.push(slot.inherited ? { skillId, ultimateId: slot.ultimateId, source: 'slot', inherited: true } : { skillId, ultimateId: slot.ultimateId, source: 'slot' });
     }
-    if (fromSlots.length > 0) return fromSlots;
+    if (fromSlots.length > 0) {
+        // 有繼承奧義且有主技能：主技能另外給一招（排在最後），兩招都能放
+        const hasInherited = unlocked.some((slot) => slot.inherited);
+        if (hasInherited && primary) fromSlots.push({ skillId: primary, ultimateId: null, source: 'primary-extra' });
+        return fromSlots;
+    }
     if (primary) return [{ skillId: primary, ultimateId: null, source: 'primary' }];
     return [{ skillId: genericSkillId, ultimateId: null, source: 'generic' }];
 }
