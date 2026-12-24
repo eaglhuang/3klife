@@ -18,6 +18,8 @@ const ROW_HEIGHT = 88;
 const ROW_GAP = 14;
 const PRIMARY_WIDTH = 360;
 const CORNER_SIZE = 76;
+/** 關閉鈕點擊區：166 設計單位（直屏 1080 寬約 60px，不低於 44px） */
+const CORNER_HIT_SIZE = 166;
 const TITLE_HEIGHT = 72;
 const FILL = new Color(255, 249, 236, 246);
 const BORDER = new Color(120, 200, 165, 255);
@@ -67,6 +69,15 @@ export class OutingPanel {
             const x = PANEL_WIDTH / 2 - CORNER_SIZE / 2 - 12;
             const y = height / 2 - CORNER_SIZE / 2 - 12;
             this._button(panel, 'outingCorner', b.label, x, y, CORNER_SIZE, CORNER_SIZE, false, b.onClick, 22);
+            // 點擊區加大到 166 設計單位（直屏約 60px），圖示大小不變；透明、只收點擊
+            const corner = panel.getChildByName('outingCorner');
+            if (corner) {
+                const hit = new Node('outingCornerHit');
+                hit.layer = corner.layer;
+                hit.parent = corner;
+                hit.addComponent(UITransform).setContentSize(CORNER_HIT_SIZE, CORNER_HIT_SIZE);
+                hit.addComponent(Button).node.on(Button.EventType.CLICK, () => b.onClick(), this);
+            }
         });
         this._panel = panel;
     }
