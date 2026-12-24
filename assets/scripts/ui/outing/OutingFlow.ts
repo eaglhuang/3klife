@@ -13,7 +13,7 @@ import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../c
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
-import { OutingPanel } from './OutingPanel';
+import { OutingPanel, type OutingPanelButton } from './OutingPanel';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
@@ -105,7 +105,7 @@ export class OutingFlow {
         }
         const board = generateBoard(this._roster.map(toBoardGeneral), this._seasonSeed, this._saveSeed);
         const body = t('ui.outing.board.body', '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。');
-        this._panel.show(t('ui.outing.board.title', '出巡任務板'), body, board.slice(0, 6).map((task, i) => ({
+        this._panel.show(t('ui.outing.board.title', '出巡任務板'), body, board.slice(0, 6).map((task, i): OutingPanelButton => ({
             label: t('ui.outing.board.task', '{0}{1}・{2}途{3}',
                 task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '',
                 familyName(task.family),
