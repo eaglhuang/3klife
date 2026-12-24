@@ -195,23 +195,11 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(has('me', StatusEffect.Haste) && !has('a', StatusEffect.Haste));
     });
 
-    suite.test('貂蟬閉月傾城：最近三支定身 2 回合，其餘緩速，全軍出手常落空，不倒戈', () => {
-        const units = [2, 3, 4, 5, 6].map((depth, i) => unit(`e${depth}`, E, i, depth));
-        const ctrl = setup(units);
+    suite.test('貂蟬閉月傾城：只魅惑前排', () => {
+        const ctrl = setup([unit('front', E, 2, 3), unit('back', E, 2, 5)]);
         assert.isTrue(cast(ctrl, 'ult-diao-chan-1'));
-        assert.isTrue(['e2', 'e3', 'e4'].every((id) => has(id, StatusEffect.Stun)));
-        assert.isTrue(['e5', 'e6'].every((id) => !has(id, StatusEffect.Stun) && has(id, StatusEffect.Slow)));
-        assert.isTrue(units.every((u) => u.faction === E && ctrl.state.ougi.charmed.has(u.id)));
-        endRound(ctrl);
-        assert.isTrue(has('e2', StatusEffect.Stun));
-        endRound(ctrl);
-        assert.isFalse(has('e2', StatusEffect.Stun));
-    });
-
-    suite.test('貂蟬閉月傾城：不會定住全軍（只有一支時不定身）', () => {
-        const ctrl = setup([unit('only', E, 2, 3)]);
-        assert.isTrue(cast(ctrl, 'ult-diao-chan-1'));
-        assert.isFalse(has('only', StatusEffect.Stun));
+        assert.isTrue(ctrl.state.ougi.charmed.has('front'));
+        assert.isFalse(ctrl.state.ougi.charmed.has('back'));
     });
 
     suite.test('曹操天下歸心：擲骰成功者倒向我方，失敗者不動', () => {

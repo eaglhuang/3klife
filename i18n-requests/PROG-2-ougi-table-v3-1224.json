@@ -178,17 +178,10 @@
     },
     {
       "key": "battle.ougi.hint.ult_diao_chan_1",
-      "zhTW": "閉月傾城：對方看呆了，走不動也打不準",
+      "zhTW": "閉月傾城：對方前排看呆了，出手常落空",
       "screen": "battle",
-      "maxWidth": 29,
+      "maxWidth": 36,
       "note": "奧義生效時的一句畫面提示／戰報。"
-    },
-    {
-      "key": "ultimate.desc.ult_diao_chan_1",
-      "zhTW": "最近的 3 支敵軍看呆 2 回合無法行動（不會定住全軍），其餘緩速且出手常落空，持續 4 回合。",
-      "screen": "general-detail",
-      "maxWidth": 53,
-      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
     },
     {
       "key": "battle.ougi.hint.ult_diao_chan_2",
