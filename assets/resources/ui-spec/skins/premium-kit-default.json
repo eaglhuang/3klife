@@ -6,9 +6,9 @@
   "slots": {
     "premium.button.primary": {
       "kind": "button-skin",
-      "normal": "ui/premium/btn_main_n",
-      "pressed": "ui/premium/btn_main_p",
-      "disabled": "ui/premium/btn_main_d",
+      "normal": "",
+      "pressed": "",
+      "disabled": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -19,9 +19,9 @@
     },
     "premium.button.secondary": {
       "kind": "button-skin",
-      "normal": "ui/premium/btn_jade_n",
-      "pressed": "ui/premium/btn_jade_p",
-      "disabled": "ui/premium/btn_jade_d",
+      "normal": "",
+      "pressed": "",
+      "disabled": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -32,9 +32,9 @@
     },
     "premium.button.tab": {
       "kind": "button-skin",
-      "normal": "ui/premium/tab_n",
-      "pressed": "ui/premium/tab_p",
-      "disabled": "ui/premium/tab_d",
+      "normal": "",
+      "pressed": "",
+      "disabled": "",
       "spriteType": "simple",
       "border": [
         0,
@@ -42,13 +42,13 @@
         0,
         0
       ],
-      "selected": "ui/premium/tab_p"
+      "selected": ""
     },
     "premium.button.price": {
       "kind": "button-skin",
-      "normal": "ui/premium/plate_price_n",
-      "pressed": "ui/premium/plate_price_p",
-      "disabled": "ui/premium/plate_price_d",
+      "normal": "",
+      "pressed": "",
+      "disabled": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -59,7 +59,7 @@
     },
     "premium.progress.track": {
       "kind": "sprite-frame",
-      "path": "ui/premium/bar_track_n",
+      "path": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -70,7 +70,7 @@
     },
     "premium.progress.fill.gold": {
       "kind": "sprite-frame",
-      "path": "ui/premium/bar_fill_gold_n",
+      "path": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -81,7 +81,7 @@
     },
     "premium.progress.fill.jade": {
       "kind": "sprite-frame",
-      "path": "ui/premium/bar_fill_jade_n",
+      "path": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -92,7 +92,7 @@
     },
     "premium.progress.fill.violet": {
       "kind": "sprite-frame",
-      "path": "ui/premium/bar_fill_violet_n",
+      "path": "",
       "spriteType": "sliced",
       "border": [
         0,
@@ -103,7 +103,7 @@
     },
     "premium.frame.gold": {
       "kind": "sprite-frame",
-      "path": "ui/premium/frame_gold_n",
+      "path": "",
       "spriteType": "sliced",
       "border": [
         24,
@@ -286,6 +286,54 @@
           240,
           240
         ]
+      }
+    },
+    "placeholders": {
+      "premium.button.primary": {
+        "base": "#D4AF37",
+        "radius": 14,
+        "edge": 2
+      },
+      "premium.button.secondary": {
+        "base": "#2A3A5A",
+        "radius": 12,
+        "edge": 2
+      },
+      "premium.button.tab": {
+        "base": "#1A2040",
+        "radius": 10,
+        "edge": 2
+      },
+      "premium.button.price": {
+        "base": "#D4AF37",
+        "radius": 12,
+        "edge": 2
+      },
+      "premium.progress.track": {
+        "base": "#1A2040",
+        "radius": 8,
+        "edge": 2
+      },
+      "premium.progress.fill.gold": {
+        "base": "#D4AF37",
+        "radius": 6,
+        "edge": 2
+      },
+      "premium.progress.fill.jade": {
+        "base": "#2E8B57",
+        "radius": 6,
+        "edge": 2
+      },
+      "premium.progress.fill.violet": {
+        "base": "#6A4C9C",
+        "radius": 6,
+        "edge": 2
+      },
+      "premium.frame.gold": {
+        "base": "#D4AF37",
+        "mode": "ring",
+        "radius": 16,
+        "ringWidth": 4
       }
     }
   }

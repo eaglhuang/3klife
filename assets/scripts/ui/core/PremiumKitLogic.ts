@@ -35,6 +35,20 @@ export interface PremiumProgressSpec {
     label: string;
 }
 
+export type PremiumPlaceholderMode = 'fill' | 'ring';
+
+/** Code placeholder used when a slot has no texture path. Colors are design tokens as hex. */
+export interface PremiumPlaceholderSpec {
+    base: string;
+    mode?: PremiumPlaceholderMode;
+    /** Corner radius in texture pixels. */
+    radius?: number;
+    /** Lit top edge and shaded bottom edge height in texture pixels (fill mode). */
+    edge?: number;
+    /** Metal ring thickness in texture pixels (ring mode). */
+    ringWidth?: number;
+}
+
 export interface PremiumKitSpec {
     minTouchCssPx: number;
     minFontCssPx: number;
@@ -44,6 +58,7 @@ export interface PremiumKitSpec {
     buttons: Record<PremiumButtonKind, PremiumButtonSpec>;
     progress: PremiumProgressSpec;
     frames: Record<string, { skin: string; texture: [number, number] }>;
+    placeholders: Record<string, PremiumPlaceholderSpec>;
 }
 
 export interface PremiumKitManifest extends UISkinManifest {
@@ -53,7 +68,7 @@ export interface PremiumKitManifest extends UISkinManifest {
 export function isPremiumKitManifest(value: unknown): value is PremiumKitManifest {
     if (typeof value !== 'object' || value === null || !('slots' in value) || !('kit' in value)) return false;
     const kit = value.kit;
-    return typeof kit === 'object' && kit !== null && 'buttons' in kit && 'progress' in kit && 'frames' in kit;
+    return typeof kit === 'object' && kit !== null && 'buttons' in kit && 'progress' in kit && 'frames' in kit && 'placeholders' in kit;
 }
 
 export function pickPremiumState(flags: { disabled: boolean; pressed: boolean; selected: boolean }): PremiumButtonState {
@@ -196,4 +211,117 @@ export function premiumPlateFit(width: number, height: number, cssScale: number,
     const touch = minTouchCssPx / cssScale;
     const scale = height > 0 && height < touch ? height / touch : 1;
     return { width: width / scale, height: height / scale, scale };
+}
+
+export type PremiumRgb = [number, number, number];
+
+/** Parses "#RRGGBB" (the config form). Anything else returns black. */
+export function parseHexRgb(hex: string): PremiumRgb {
+    const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
+    if (!m) return [0, 0, 0];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function mixChannel(a: number, b: number, t: number): number {
+    return Math.round(a + (b - a) * t);
+}
+
+function mixRgb(a: PremiumRgb, b: PremiumRgb, t: number): PremiumRgb {
+    return [mixChannel(a[0], b[0], t), mixChannel(a[1], b[1], t), mixChannel(a[2], b[2], t)];
+}
+
+const METAL_LIGHT: PremiumRgb = [246, 231, 176];
+const METAL_DARK: PremiumRgb = [110, 78, 24];
+
+/** Flat base color per button state; the same rule for every kind. */
+export function placeholderToneRgb(base: PremiumRgb, state: PremiumButtonState): PremiumRgb {
+    if (state === 'pressed') return mixRgb(base, [0, 0, 0], 0.14);
+    if (state === 'disabled') return mixRgb(base, [90, 94, 104], 0.6);
+    if (state === 'selected') return mixRgb(base, [255, 255, 255], 0.16);
+    return base;
+}
+
+/** Coverage (0..1) of a rounded rect inset by `inset`, sampled at pixel center (px, py). */
+function roundRectCoverage(px: number, py: number, w: number, h: number, inset: number, radius: number): number {
+    const x0 = inset;
+    const y0 = inset;
+    const x1 = w - inset;
+    const y1 = h - inset;
+    if (radius <= 0) return px > x0 && px < x1 && py > y0 && py < y1 ? 1 : 0;
+    const cx = Math.min(Math.max(px, x0 + radius), x1 - radius);
+    const cy = Math.min(Math.max(py, y0 + radius), y1 - radius);
+    const d = Math.hypot(px - cx, py - cy);
+    return Math.min(1, Math.max(0, radius - d + 0.5));
+}
+
+/** Solid fill: lit top edge, slightly shaded bottom edge. */
+function fillRowRgb(base: PremiumRgb, y: number, h: number, edge: number): PremiumRgb {
+    if (edge <= 0) return base;
+    const lit = y < edge ? (edge - y) / edge : 0;
+    const shaded = y >= h - edge ? (y - (h - edge) + 1) / edge : 0;
+    return mixRgb(mixRgb(base, [255, 255, 255], 0.5 * lit), [0, 0, 0], 0.22 * shaded);
+}
+
+/** Thin metal ring: light at the top, dark at the bottom, base color at the middle. */
+function metalRowRgb(base: PremiumRgb, y: number, h: number): PremiumRgb {
+    const t = (y + 0.5) / h;
+    return t < 0.5 ? mixRgb(METAL_LIGHT, base, t * 2) : mixRgb(base, METAL_DARK, (t - 0.5) * 2);
+}
+
+export interface PremiumPlaceholderInput {
+    width: number;
+    height: number;
+    base: PremiumRgb;
+    mode: PremiumPlaceholderMode;
+    radius: number;
+    edge: number;
+    ringWidth: number;
+}
+
+/** RGBA8888 pixels, row 0 first. Transparent outside the rounded corners. */
+export function renderPremiumPlaceholder(input: PremiumPlaceholderInput): Uint8Array {
+    const { width, height, base, mode, radius, edge, ringWidth } = input;
+    const data = new Uint8Array(width * height * 4);
+    const innerRadius = Math.max(0, radius - ringWidth);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const px = x + 0.5;
+            const py = y + 0.5;
+            const outer = roundRectCoverage(px, py, width, height, 0, radius);
+            let alpha = outer;
+            let rgb: PremiumRgb;
+            if (mode === 'ring') {
+                const inner = roundRectCoverage(px, py, width, height, ringWidth, innerRadius);
+                alpha = outer * (1 - inner);
+                rgb = metalRowRgb(base, y, height);
+            } else {
+                rgb = fillRowRgb(base, y, height, edge);
+            }
+            const i = (y * width + x) * 4;
+            data[i] = rgb[0];
+            data[i + 1] = rgb[1];
+            data[i + 2] = rgb[2];
+            data[i + 3] = Math.round(alpha * 255);
+        }
+    }
+    return data;
+}
+
+/** Placeholder input for a config spec, a texture size and a button state. */
+export function premiumPlaceholderInput(
+    spec: PremiumPlaceholderSpec,
+    size: [number, number],
+    state: PremiumButtonState,
+): PremiumPlaceholderInput {
+    const mode: PremiumPlaceholderMode = spec.mode ?? 'fill';
+    return {
+        width: size[0],
+        height: size[1],
+        base: placeholderToneRgb(parseHexRgb(spec.base), state),
+        mode,
+        radius: spec.radius ?? 0,
+        edge: spec.edge ?? 2,
+        ringWidth: spec.ringWidth ?? 4,
+    };
 }

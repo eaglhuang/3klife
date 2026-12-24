@@ -3,15 +3,18 @@
  * PremiumKit — shared loading and node helpers of the premium UI kit (royal-blue glass and gold).
  * Skin data goes through UISkinResolver; the config is loaded once and frames are cached.
  */
-import { Color, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { Color, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
 import { ResolvedButtonSkin, UISkinResolver } from '../core/UISkinResolver';
-import { isPremiumKitManifest, PREMIUM_KIT_SKIN_PATH, PremiumKitManifest } from '../core/PremiumKitLogic';
+import {
+    isPremiumKitManifest, PREMIUM_KIT_SKIN_PATH, PremiumButtonState, PremiumKitManifest, premiumPlaceholderInput, renderPremiumPlaceholder,
+} from '../core/PremiumKitLogic';
 
 export class PremiumKit {
     private static _request: Promise<PremiumKit | null> | null = null;
     private readonly _buttons = new Map<string, Promise<ResolvedButtonSkin | null>>();
+    private readonly _placeholders = new Map<string, SpriteFrame>();
 
     private constructor(readonly manifest: PremiumKitManifest, readonly resolver: UISkinResolver) {}
 
@@ -52,21 +55,55 @@ export class PremiumKit {
         frame.insetLeft = left;
     }
 
-    buttonSkin(slotId: string): Promise<ResolvedButtonSkin | null> {
+    /** size = the config texture size; used only for slots with no path (code placeholder). */
+    buttonSkin(slotId: string, size: [number, number]): Promise<ResolvedButtonSkin | null> {
         let skin = this._buttons.get(slotId);
         if (!skin) {
             skin = this.resolver.getButtonSkin(slotId).then((s) => {
-                if (s) [s.normal, s.pressed, s.disabled, s.selected].forEach((f) => this._applyBorder(slotId, f));
-                return s;
+                const got: ResolvedButtonSkin = s ?? { normal: null, pressed: null, hover: null, disabled: null, selected: null };
+                const pick = (frame: SpriteFrame | null, state: PremiumButtonState) => frame ?? this._placeholderFrame(slotId, size, state);
+                const resolved: ResolvedButtonSkin = {
+                    normal: pick(got.normal, 'normal'),
+                    pressed: pick(got.pressed, 'pressed'),
+                    hover: got.hover,
+                    disabled: pick(got.disabled, 'disabled'),
+                    selected: pick(got.selected, 'selected'),
+                    border: got.border,
+                };
+                if (!s && !resolved.normal) return null;
+                [resolved.normal, resolved.pressed, resolved.disabled, resolved.selected].forEach((f) => this._applyBorder(slotId, f));
+                return resolved;
             });
             this._buttons.set(slotId, skin);
         }
         return skin;
     }
 
-    async frame(slotId: string): Promise<SpriteFrame | null> {
-        const frame = await this.resolver.getSpriteFrame(slotId);
+    /** size = the config texture size; used only when the slot has no path (code placeholder). */
+    async frame(slotId: string, size: [number, number]): Promise<SpriteFrame | null> {
+        const loaded = await this.resolver.getSpriteFrame(slotId);
+        const frame = loaded ?? this._placeholderFrame(slotId, size, 'normal');
         this._applyBorder(slotId, frame);
+        return frame;
+    }
+
+    /**
+     * Code placeholder: a flat token-colored plate (or a thin metal ring) generated at the config size.
+     * Cached per slot and state; returns null when the config has no placeholder for the slot.
+     */
+    private _placeholderFrame(slotId: string, size: [number, number], state: PremiumButtonState): SpriteFrame | null {
+        const spec = this.manifest.kit.placeholders[slotId];
+        if (!spec) return null;
+        const key = `${slotId}|${state}`;
+        const cached = this._placeholders.get(key);
+        if (cached) return cached;
+        const input = premiumPlaceholderInput(spec, size, state);
+        const texture = new Texture2D();
+        texture.reset({ width: input.width, height: input.height, format: Texture2D.PixelFormat.RGBA8888 });
+        texture.uploadData(renderPremiumPlaceholder(input));
+        const frame = new SpriteFrame();
+        frame.texture = texture;
+        this._placeholders.set(key, frame);
         return frame;
     }
 

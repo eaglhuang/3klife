@@ -47,7 +47,7 @@ export class PremiumProgressBar extends Component {
         if (!kit || !this.isValid) return;
         const spec = kit.manifest.kit.progress;
         const fillSlot = spec.fills[this._opts.fill ?? 'gold'] ?? spec.fills.gold;
-        const [trackFrame, fillFrame] = await Promise.all([kit.frame(spec.track), kit.frame(fillSlot)]);
+        const [trackFrame, fillFrame] = await Promise.all([kit.frame(spec.track, spec.texture), kit.frame(fillSlot, spec.texture)]);
         if (!this.isValid || seq !== this._renderSeq) return;
 
         const cssScale = currentScreenCssScale();

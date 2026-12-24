@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlate, pickPremiumState, premiumPlateFit,
-    PremiumButtonKind, PremiumKitManifest,
+    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlate, parseHexRgb, pickPremiumState, premiumPlateFit,
+    placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderPremiumPlaceholder,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
 import { TestSuite, assert } from './TestRunner';
 
@@ -69,31 +69,58 @@ export function createPremiumKitLogicSuite(): TestSuite {
         assert.isTrue(full.fillX + full.fillSpriteWidth * full.fillScale <= 150);
     });
 
-    suite.test('config matches the shipped textures and their .meta borders', () => {
+    suite.test('config without a texture path is covered by a code placeholder', () => {
         const { slots, kit } = loadManifest();
-        const check = (file: string, border: number[], size?: [number, number]) => {
-            const png = fs.readFileSync(path.join(RESOURCES, `${file}.png`));
-            const meta = JSON.parse(fs.readFileSync(path.join(RESOURCES, `${file}.png.meta`), 'utf8'));
-            const data = meta.subMetas.f9941.userData;
-            assert.equals([data.borderTop, data.borderRight, data.borderBottom, data.borderLeft].join(), border.join(), file);
-            assert.equals([data.width, data.height].join(), [png.readUInt32BE(16), png.readUInt32BE(20)].join(), file);
-            if (size) assert.equals([data.width, data.height].join(), size.join(), file);
-        };
-        for (const kind of KINDS) {
-            const spec = kit.buttons[kind];
-            const slot = slots[spec.skin];
-            if (slot.kind !== 'button-skin') throw new Error(`${spec.skin} is not a button skin`);
-            for (const file of [slot.normal, slot.pressed, slot.disabled, slot.selected]) {
-                if (file) check(file, slot.border ?? [], spec.texture);
-            }
-            for (const label of Object.values(spec.labels)) assert.equals(slots[label]?.kind, 'label-style', label);
-        }
-        const sprites = [kit.progress.track, ...Object.values(kit.progress.fills), kit.frames.gold.skin];
-        for (const id of sprites) {
+        const ids = [
+            ...KINDS.map((k) => kit.buttons[k].skin),
+            kit.progress.track,
+            ...Object.values(kit.progress.fills),
+            kit.frames.gold.skin,
+        ];
+        for (const id of ids) {
             const slot = slots[id];
-            if (slot.kind !== 'sprite-frame') throw new Error(`${id} is not a sprite frame`);
-            check(slot.path, slot.border ?? []);
+            const paths = slot.kind === 'button-skin' ? [slot.normal, slot.pressed, slot.disabled, slot.selected] : [slot.kind === 'sprite-frame' ? slot.path : undefined];
+            for (const path of paths) {
+                assert.equals(path ?? '', '', `${id} path must be empty until a real texture is shipped`);
+            }
+            assert.isTrue(kit.placeholders[id] !== undefined, `${id} needs a placeholder`);
         }
+        for (const kind of KINDS) {
+            for (const label of Object.values(kit.buttons[kind].labels)) assert.equals(slots[label]?.kind, 'label-style', label);
+        }
+    });
+
+    suite.test('placeholder plate: lit top, shaded bottom, rounded corners, solid middle', () => {
+        const input = premiumPlaceholderInput({ base: '#D4AF37', radius: 10, edge: 2 }, [40, 30], 'normal');
+        const px = renderPremiumPlaceholder(input);
+        assert.equals(px.length, 40 * 30 * 4);
+        const at = (x: number, y: number) => px.slice((y * 40 + x) * 4, (y * 40 + x) * 4 + 4);
+        assert.equals(at(0, 0)[3], 0);
+        assert.equals(at(39, 29)[3], 0);
+        assert.equals(at(20, 15)[3], 255);
+        assert.isTrue(at(20, 0)[0] > at(20, 15)[0], 'top edge is lighter than the middle');
+        assert.isTrue(at(20, 29)[0] < at(20, 15)[0], 'bottom edge is darker than the middle');
+        assert.equals(at(20, 10).join(), at(20, 20).join(), 'middle is one flat color');
+    });
+
+    suite.test('placeholder ring: transparent inside, opaque on the metal edge', () => {
+        const input = premiumPlaceholderInput({ base: '#D4AF37', mode: 'ring', radius: 12, ringWidth: 4 }, [60, 60], 'normal');
+        const px = renderPremiumPlaceholder(input);
+        const at = (x: number, y: number) => px[(y * 60 + x) * 4 + 3];
+        assert.equals(at(30, 30), 0);
+        assert.equals(at(30, 1), 255);
+        assert.equals(at(1, 30), 255);
+    });
+
+    suite.test('placeholder states: pressed darker, disabled grayer, selected lighter', () => {
+        const base = parseHexRgb('#2A3A5A');
+        const sum = (c: [number, number, number]) => c[0] + c[1] + c[2];
+        assert.isTrue(sum(placeholderToneRgb(base, 'pressed')) < sum(base));
+        assert.isTrue(sum(placeholderToneRgb(base, 'selected')) > sum(base));
+        assert.equals(placeholderToneRgb(base, 'normal').join(), base.join());
+        assert.equals(placeholderToneRgb(base, 'disabled').join() !== base.join(), true);
+        assert.equals(parseHexRgb('#D4AF37').join(), [212, 175, 55].join());
+        assert.equals(parseHexRgb('bad').join(), [0, 0, 0].join());
     });
 
     suite.test('display plate keeps its design size below the touch minimum', () => {
