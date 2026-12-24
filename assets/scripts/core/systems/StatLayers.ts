@@ -11,7 +11,10 @@
  * - 百分制值（percentStatOf / percentView）：戰場外的計算用（內政、戰力、遺傳、稀有度…），上限同上。
  * - 實力值（powerStatOf）：戰場外畫面顯示用 = 百分制值 × POWER_PER_BATTLE_STAT，上限 POWER_DISPLAY_CAP。
  *
- * 戰鬥值與百分制值只有舊培育畢業生不同：戰場外每項取「prowess ÷ 2」與天生資質較高者（沒練到＝0 的沿用資質）。
+ * 戰鬥值與百分制值只有舊培育畢業生不同（戰場外每項）：
+ * - 有畢業快照：max(快照 prowess ÷ 2, 天生資質) + 事件總增量 ÷ 2，下限 天生資質 − 5、上限 120。
+ *   事件總增量 = 現在 prowess − 快照 prowess（快照來自培育紀錄，由 setGraduationSnapshotSource 接線，不另存欄位）。
+ * - 沒有快照：取「prowess ÷ 2」與天生資質較高者（沒練到＝0 的沿用資質）。
  *
  * Unity 對照：像一個靜態的 StatConverter，ScriptableObject 裡的原始值不動，讀的人一律經過它。
  */
@@ -25,6 +28,8 @@ export const NURTURE_PROWESS_PER_BATTLE_STAT = 2;
 export const BATTLE_STAT_CAP = 120;
 /** 畫面實力值上限（戰鬥值上限換成實力值，超過的畫面一起截） */
 export const POWER_DISPLAY_CAP = Math.floor(BATTLE_STAT_CAP * POWER_PER_BATTLE_STAT);
+/** 舊培育畢業生：畢業後的負面事件最多讓戰場外數值低於天生資質這麼多 */
+export const APTITUDE_FLOOR_SLACK = 5;
 /** 大數值存檔欄位的硬天花板（學府單項上限） */
 const STORED_POWER_MAX = 500;
 
@@ -41,6 +46,7 @@ type Loose = Record<string, unknown> & {
     dualLayerStats?: Partial<Record<string, Record<string, unknown>>>;
     graduationRating?: unknown;
     academyGradSettled?: unknown;
+    oathGift?: { kind?: unknown; stat?: unknown; bonus?: unknown };
     statLayer?: unknown;
 };
 
@@ -57,6 +63,24 @@ let warn: (message: string) => void = (message) => console.warn(message);
 export function setStatLayerLogger(logger: (message: string) => void): void {
     warn = logger;
     warnedIds.clear();
+}
+
+/** 取某武將培育畢業當下的 prowess（紀錄列的 final_stats_json）；查無回 undefined */
+export type GraduationSnapshotSource = (generalId: string) => string | undefined;
+let snapshotSource: GraduationSnapshotSource | undefined;
+/** 由組裝服務的地方接一次；沒接（純函式呼叫端、工具腳本）就走「沒有快照」的算法 */
+export function setGraduationSnapshotSource(source: GraduationSnapshotSource | undefined): void {
+    snapshotSource = source;
+}
+
+function snapshotProwessOf(g: Loose, key: LayeredStatKey): number | undefined {
+    const json = g.id === undefined ? undefined : snapshotSource?.(g.id);
+    if (!json) return undefined;
+    try {
+        return num((JSON.parse(json) as Partial<Record<string, unknown>> | null)?.[key]);
+    } catch {
+        return undefined;
+    }
 }
 
 export function statLayerOf(general: object): StatLayer {
@@ -97,13 +121,32 @@ function rawBattleStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number 
     return layer === 'academy' ? stored / POWER_PER_BATTLE_STAT : stored;
 }
 
-/** 戰場外未取整、未截頂的百分制值：舊培育畢業生不低於天生資質，其餘同戰鬥值 */
+/**
+ * 畢業後的結義贈禮同時加了 prowess（算在事件增量裡）與屬性頁根基：回傳根基裡重複的那一份。
+ * 畢業前收的贈禮名冊原欄位也有加（根基沒有高出原欄位），回 0。
+ */
+function giftCountedInEvents(g: Loose, key: LayeredStatKey): number {
+    const gift = g.oathGift;
+    if (gift?.kind !== 'stat' || gift.stat !== key) return 0;
+    const stored = storedOf(g, key);
+    const aptitude = nurtureAptitudeOf(g, key);
+    if (stored === undefined || aptitude === undefined) return 0;
+    return Math.max(0, Math.min(aptitude - stored, num(gift.bonus) ?? 0));
+}
+
+/** 戰場外未取整、未截頂的百分制值：公式見檔頭；舊培育畢業生以外同戰鬥值 */
 function rawPercentStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number | undefined {
     const raw = rawBattleStat(g, key, layer);
     if (layer !== 'nurture') return raw;
     const aptitude = nurtureAptitudeOf(g, key);
     if (raw === undefined || aptitude === undefined) return raw ?? aptitude;
-    return Math.max(raw, aptitude);
+    const prowess = num(g.prowess?.[key]);
+    const snapshot = prowess === undefined ? undefined : snapshotProwessOf(g, key);
+    if (prowess === undefined || snapshot === undefined) return Math.max(raw, aptitude);
+    const root = aptitude - giftCountedInEvents(g, key);
+    const eventDelta = (prowess - snapshot) / NURTURE_PROWESS_PER_BATTLE_STAT;
+    const value = Math.max(snapshot / NURTURE_PROWESS_PER_BATTLE_STAT, root) + eventDelta;
+    return Math.max(root - APTITUDE_FLOOR_SLACK, value);
 }
 
 /**
