@@ -181,6 +181,7 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
+import type { LayerPerson } from '../LifeLayerModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
@@ -332,6 +333,7 @@ const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
+const STREET_DAILY_ACTS: boolean = false;
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 /** 新版「走過去聊」換掉現有聊天入口（預設關，PM 12/17） */
 const LIFE_NEW_STREET_CHAT = false;
@@ -2017,6 +2019,19 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => {
             if (this.node.getChildByName('LifeCityMapPanel')) return;
             const map = LifeCityMapPanel.open(this.node, this.t, {
+                layer: {
+                    people: () => this.layerPeople(),
+                    slot: () => slotOfSeq(this.slotSeq),
+                    t: (key, ...args) => this.t(key, ...args),
+                    realIdOf: (id) => this.realIdOfActor(id),
+                    chat: (id) => {
+                        const who = this.actors.find((a) => a.id === id);
+                        if (!who) return false;
+                        this.closeFindStack();
+                        this.chatWith(who);
+                        return true;
+                    },
+                },
                 canEnter: (id) => !!this.registry.getScene(id),
                 // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
                 onEnter: (id) => { this.enterScene(id); },
@@ -2030,6 +2045,22 @@ export class LifeProtoScene extends Component {
         this.btnCityMap = btn;
         this.btnCityMapLabel = label;
         this.relayout();
+    }
+
+    /** 第一、二層地圖上的重要武將：此刻在哪、在做什麼 */
+    private layerPeople(): LayerPerson[] {
+        const slot = slotOfSeq(this.slotSeq);
+        return this.actors.map((a): LayerPerson => {
+            const sceneId = this.venueChoiceOf(a.id, this.snapshot) ?? a.sceneId;
+            const nameKey = this.registry.getScene(sceneId)?.nameKey;
+            const hp = this.headPickOf(a.id);
+            return {
+                id: a.id, realId: this.realIdOfActor(a.id), name: this.nameOf(a.id),
+                female: this.candidateOf(a.id)?.gender === 'f',
+                sceneId, place: nameKey ? this.t(nameKey) : '',
+                activity: activityOf(this.cfg, sceneId, slot), avatar: hp.path,
+            };
+        });
     }
 
     /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */
@@ -4777,6 +4808,8 @@ export class LifeProtoScene extends Component {
     }
 
     private stepDailyActs(dt: number, field: MotionField, people: MotionPerson[], blocked: boolean): void {
+        // 大街的全身人物不演吃、買、下棋；第二層改由大頭小事件呈現，全身版留給建築內
+        if (!STREET_DAILY_ACTS) { this.dailyActs.clear(); return; }
         const greets = this.dailyActs.step(dt, {
             field, people, motion: this.motion, blocked, habitId: this.habits.active?.id,
             slot: slotOfSeq(this.slotSeq), rng: Math.random,
