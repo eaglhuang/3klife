@@ -20,6 +20,7 @@
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
+import { buildAcademyOutingCandidates } from '../../core/systems/nurture/AcademyOutingCandidates';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
@@ -43,6 +44,8 @@ import {
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
 import { chronicleLineText } from './AcademyChronicleText';
+import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../../core/systems/nurture/AcademyMoodEvents';
+import { ACADEMY_MOOD_STAGES, moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
@@ -102,11 +105,12 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
+import { academyMobileDataOf } from './AcademyMobileData';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
 import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
-import type { AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
+import { academyOutingResultNeedsPopup, academyOutingMoodToastKey, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
@@ -151,6 +155,7 @@ import {
     type AcademySupportOwnCandidate,
     type AcademySupportFormationState,
 } from './AcademySupportFormationView';
+import type { FormationMentorInfo, FormationPageData } from '../coreux/AcademyFormationMobileLayout';
 import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
 import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
 import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -200,6 +205,10 @@ export interface AcademyChildLike {
     id: string;
     name: string;
     age?: number;
+    /** 本人立繪的 id（學府手機版用） */
+    portraitKey?: string;
+    /** 性別（學府手機版挑學生圖與剪影用） */
+    gender?: string;
     status?: string;
     fatherId?: string;
     motherId?: string;
@@ -215,6 +224,8 @@ export interface AcademyChildLike {
     adoptSource?: string;
     graduationRating?: string;
     captivity?: unknown;
+    /** 宿敵武將 id（外出相遇候選用）；缺值＝沒有宿敵資料 */
+    rivalIds?: readonly string[];
     /** 家學層級與歷屆結業紀錄（舊檔缺值＝零級、無紀錄）；課程偏向選單用 */
     houseLearning?: unknown;
     academyGraduateHistory?: unknown;
@@ -242,6 +253,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     roster(): readonly AcademyChildLike[];
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
     nurtureBlockReasons(childId: string): readonly string[];
+    /** 查任一武將目前狀態（宿敵可能不在玩家名冊內）；回 null＝不在場。沒接時宿敵只認名冊裡找得到的 */
+    generalLookup?(id: string): { id: string; status?: string; captivity?: unknown } | null;
     loadMentorCards(): Promise<MentorCard[]>;
     lockedMentorIds(childId?: string): readonly string[];
     tokensLeft(): number;
@@ -298,6 +311,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 直式手機版支援編組畫面：每次編組畫面更新時帶資料與按鈕分派（action＝按鈕 id） */
+    supportFormationPage?(host: H, data: FormationPageData, press: (buttonId: string) => void): void;
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
@@ -464,6 +479,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _formationNotice: string | null = null;
     /** 編組已確定，enroll 不再攔截（只在確定鈕觸發的那一次入學有效） */
     private _formationConfirmed = false;
+    private _formationBindings: readonly AcademyButtonBinding[] = [];
     /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
     private _replaceHost: H | null = null;
     private _summerEventHost: H | null = null;
@@ -546,6 +562,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...Array.from({ length: ACADEMY_SUPPORT_BORROW_ROWS }, (_, i) => ({ buttonId: `supportPickBorrow${i}`, handler: () => this.pickSupportBorrow(i) })),
             ...Array.from({ length: ACADEMY_SUPPORT_OWN_SLOTS }, (_, i) => ({ buttonId: `supportSlot${i}`, handler: () => this._editFormation((state) => applyAcademySupportSlotClear(state, i)) })),
         ];
+        this._formationBindings = formationBindings;
         const replaceBindings: AcademyButtonBinding[] = [
             { buttonId: 'tacticReplaceGiveUp', handler: () => this.giveUpTacticReplace() },
             ...Array.from({ length: ACADEMY_TACTIC_REPLACE_MAX_ROWS }, (_, i) => ({ buttonId: `tacticReplaceItem${i}`, handler: () => this.pickTacticReplace(i) })),
@@ -1097,8 +1114,31 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         pickAcademyOutingMenuItem(model, id, (picked: AcademyOutingMenuPickId) => { void this._commitOuting(picked); });
     }
 
+    /**
+     * 外出前把相遇候選名單寫進快照（沿用既有欄位 outingEncounterCandidates，不新增存檔欄位），
+     * 並標記未落盤；act() 會先落盤再送權威端，兩邊用同一份名單與同一個種子抽，重播一致。
+     */
+    private _writeOutingCandidates(): void {
+        if (!ACADEMY_MOOD_STAGES.enabled) return; // 五段心情旗標關閉時外出相遇維持 v13 行為（不寫候選名單）
+        const record = this._store.read();
+        if (!record) return;
+        const snap = record.committed;
+        const child = this._deps.roster().find((g) => g.id === snap.childId);
+        const candidates = buildAcademyOutingCandidates({
+            selfId: snap.childId,
+            roster: this._deps.roster(),
+            rivalIds: child?.rivalIds ?? [],
+            lookup: this._deps.generalLookup,
+        });
+        const old = snap.outingEncounterCandidates ?? [];
+        if (old.length === candidates.length && old.every((id, i) => id === candidates[i])) return;
+        this._store.replace({ ...record, committed: { ...snap, outingEncounterCandidates: candidates } });
+        this._unsaved = true;
+    }
+
     private async _commitOuting(id: AcademyOutingMenuPickId): Promise<void> {
         this._outingOpen = false;
+        if (id !== 'recuperate') this._writeOutingCandidates();
         await this.act(id === 'recuperate'
             ? { actionType: 'RECUPERATE' }
             : { actionType: 'OUTING', selectedOptionId: id });
@@ -1398,6 +1438,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
+            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         });
         this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
@@ -1478,11 +1519,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportTermTheme(before.committed, next);
             this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);
+            this._reportMoodTurn(before.committed, next);
             this._reportHiddenEvent(next);
             this._reportSecretEvent(next);
             this._reportBreakthrough(next);
             const outingModel = academyOutingResultPopupOf(before.committed, next);
-            if (outingModel) this._outingResult = { model: outingModel, helpOpen: false };
+            // 只有「有相遇或特別事件」才跳彈窗；心情升降與其餘外出結果一律用一行浮字帶過（結業彈窗不在此處，照舊）
+            if (outingModel) {
+                if (academyOutingResultNeedsPopup(outingModel)) this._outingResult = { model: outingModel, helpOpen: false };
+                // 每次外出結算都用一行浮字帶過：事件標題＋心情變好／變差（心情不變只顯示標題）
+                const title = academyTextOf(this._lookup, outingModel.titleKey);
+                const moodKey = academyOutingMoodToastKey(outingModel);
+                this._deps.toast(moodKey ? this._t(moodKey, title) : title);
+            }
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';
@@ -1583,6 +1632,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** P1 每回合心情起伏：本步新增的「心情起伏」紀事，把原因句跳成浮字（缺譯退回繁中） */
+    private _reportMoodTurn(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        for (const c of next.chronicles.slice(prev.chronicles.length)) {
+            if (!c.descArgs || c.descArgs[0] !== ACADEMY_CHRONICLE_TAG_MOOD_TURN) continue;
+            const key = String(c.descArgs[1]);
+            const localized = this._lookup(key);
+            this._deps.toast(localized === key ? (moodTurnEventZhTw(key) ?? key) : localized);
+        }
+    }
 
     /** 期中打斷點出現時（獎懲已在出現時結算）：取紀事最後一筆達標／未達標，顯示在彈窗內文，玩家選方針前就看得到 */
     private _midtermResultLine(snap: Readonly<AcademyStateSnapshot>): string | null {
@@ -1942,7 +2001,33 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _refreshFormation(): void {
         const model = this._formationModel();
-        if (this._formationHost && model) this._deps.apply(this._formationHost, academySupportFormationView(model, this._lookup, this._formationNotice));
+        if (!this._formationHost || !model || !this._formation) return;
+        const view = academySupportFormationView(model, this._lookup, this._formationNotice);
+        this._deps.apply(this._formationHost, view);
+        this._deps.supportFormationPage?.(this._formationHost, this._formationPageData(view, model, this._formation.state), (buttonId) => {
+            this._formationBindings.find((b) => b.buttonId === buttonId)?.handler();
+        });
+    }
+
+    /** 直式畫面的圖像資料：只取現有的教官卡與借用候選欄位 */
+    private _formationPageData(view: FormationPageData['view'], model: ReturnType<typeof buildAcademySupportFormationModel>, state: AcademySupportFormationState): FormationPageData {
+        const ancestors = this._ancestors as Set<string>;
+        const own = (generalId: string): FormationMentorInfo => {
+            const card = this._candidates.find((c) => c.sourceGeneralId === generalId);
+            if (!card) return { generalId };
+            const def = this._mentorDef(card, 0, ancestors);
+            const snapshot = card.generalSnapshot as { rarityTier?: string; gender?: string } | undefined;
+            return { generalId, rarityTier: snapshot?.rarityTier, gender: snapshot?.gender, stars: card.stars, statKey: def.specialty, bond: def.initialBond };
+        };
+        // 借來的羈絆上限只有個位數，與自有的 100 分制不同尺，不畫羈絆條
+        const borrowed = (row: (typeof model.borrowRows)[number]['candidate']): FormationMentorInfo => ({ generalId: row.generalId });
+        const borrowedSlot = model.borrowCandidates.find((c) => c.cardKey === state.borrowedCardKey);
+        return {
+            view,
+            slots: [...state.ownSlots.map((gid) => (gid === null ? null : own(gid))), borrowedSlot ? borrowed(borrowedSlot) : null],
+            own: model.ownRows.map((r) => own(r.generalId)),
+            borrow: model.borrowRows.map((r) => borrowed(r.candidate)),
+        };
     }
 
     private _editFormation(edit: (state: Readonly<AcademySupportFormationState>) => AcademySupportFormationState): void {
@@ -2352,6 +2437,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
+            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         });
     }
 

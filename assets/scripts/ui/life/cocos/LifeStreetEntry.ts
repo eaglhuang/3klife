@@ -19,6 +19,7 @@ import budgetJson from '../../../../resources/data/q-anim-budget.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import streetVisitorPoolJson from '../../../../resources/data/life-street-visitor-pool.json';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
+import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import {
     buildStreetRoster, claimStreetFirstVisitReward, markStreetRewardClaimed, openStreetFirstVisit, streetEntryState, toLifeId,
 } from '../StreetEntry';
@@ -275,6 +276,10 @@ export class LifeStreetEntryButton extends Component {
             if (!this.canvas.isValid) return;
             const friendship = FriendshipService.getInstance();
             const budget = (budgetJson as unknown as { tiers: Record<string, { maxActors: number }> }).tiers[(streetJson as unknown as { tier: string }).tier];
+            // 行蹤唯一來源：占用登記＋出征倒數（同一份判斷，街上名單與找人頁共用）
+            const occupancy = s.session.occupancyHost.service;
+            const whereaboutsNow = (realId: string) => whereaboutsOf(realId, occupancy.query(realId),
+                s.session.gameTime.totalSeasonsElapsed, Date.now(), s.session.travel);
             const roster = buildStreetRoster({
                 retainers: owned,
                 visitors,
@@ -282,6 +287,7 @@ export class LifeStreetEntryButton extends Component {
                 maxActors: streetActorCap(budget.maxActors, owned.length, (streetJson as unknown as { tier: string }).tier),
                 maxVisitors: 4,
                 hasFigure: (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null,
+                isAway: (id) => whereaboutsNow(id).away,
             });
             const visit = openStreetFirstVisit();
             const layer = new Node(LAYER_NODE);
@@ -305,6 +311,7 @@ export class LifeStreetEntryButton extends Component {
                         isVassal: (id) => owned.some((g) => g.id === id),
                         inquired: (id) => s.session.findInquiredIds().indexOf(roster.realIdOf[id] ?? id) >= 0,
                         inquire: (id) => { void s.session.recordFindInquiry(roster.realIdOf[id] ?? id); },
+                        whereabouts: (id) => whereaboutsNow(roster.realIdOf[id] ?? id),
                         office: (id) => {
                             const post = s.session.governanceAssignments.find((a) => a.generalUid === (roster.realIdOf[id] ?? id));
                             return post ? TASK_LABEL[post.task as keyof typeof TASK_LABEL] ?? '' : '';

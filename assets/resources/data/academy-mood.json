@@ -6,6 +6,8 @@
   "stageMinMood": [0, 10, 30, 60, 80],
   "stageAnchorMood": [5, 20, 45, 70, 90],
   "trainSuccessModPct": [-20, -10, 0, 10, 20],
+  "gainPct": [85, 92, 100, 110, 116],
+  "trainCoefPct": 112,
   "injuryChanceMul": [2, 1.5, 1, 1, 1],
   "normalStage": 2,
   "idleRecoverStages": 1,
@@ -14,5 +16,23 @@
     "LISTEN_OPERA": { "stageDelta": 1, "cost": 0 },
     "BANQUET": { "stageDelta": 2, "cost": 300 }
   },
-  "trainFailStageDelta": -1
+  "trainFailStageDelta": -1,
+  "p1": {
+    "_note": "P1 對準占比（總PM 12/23 裁定，五段開關開啟時才生效，機率以百分比表示，皆用該局種子按回合重播）。trainSuccessDropPct：訓練成功後額外掉 1 段的機率。restHighHold：true＝休息時好／極好不再掉回普通；從差／極差休息仍升 1 段。restNormalRisePct：休息時從普通升 1 段的機率（試算後定 0）。turnUpPct／turnDownPct：每回合相遇或事件 +1 段／-1 段的機率（同一擲骰，先 up 區間再 down 區間）。",
+    "trainSuccessDropPct": 20,
+    "restHighHold": true,
+    "restNormalRisePct": 0,
+    "turnUpPct": 5,
+    "turnDownPct": 20,
+    "turnEvents": [
+      { "id": "UP_PRAISE", "dir": "up", "lineKey": "ui.academy.mood_turn.UP_PRAISE.line", "zhTW": "同窗當眾誇你文章寫得好，心情變好了" },
+      { "id": "UP_TEA", "dir": "up", "lineKey": "ui.academy.mood_turn.UP_TEA.line", "zhTW": "學長請你喝了一碗熱茶，心情變好了" },
+      { "id": "UP_BOOK", "dir": "up", "lineKey": "ui.academy.mood_turn.UP_BOOK.line", "zhTW": "在書架角落翻到一本好書，心情變好了" },
+      { "id": "UP_WEATHER", "dir": "up", "lineKey": "ui.academy.mood_turn.UP_WEATHER.line", "zhTW": "今天天氣特別好，心情變好了" },
+      { "id": "DOWN_CALLED", "dir": "down", "lineKey": "ui.academy.mood_turn.DOWN_CALLED.line", "zhTW": "被先生當眾點名答不出來，心情變差了" },
+      { "id": "DOWN_QUARREL", "dir": "down", "lineKey": "ui.academy.mood_turn.DOWN_QUARREL.line", "zhTW": "和同窗為小事拌嘴，心情變差了" },
+      { "id": "DOWN_RAIN", "dir": "down", "lineKey": "ui.academy.mood_turn.DOWN_RAIN.line", "zhTW": "忽然下雨淋濕了衣裳，心情變差了" },
+      { "id": "DOWN_PEN", "dir": "down", "lineKey": "ui.academy.mood_turn.DOWN_PEN.line", "zhTW": "心愛的毛筆不見了，心情變差了" }
+    ]
+  }
 }

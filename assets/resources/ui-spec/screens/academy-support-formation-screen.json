@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "academy-support-formation-main",
+  "layoutPortrait": "academy-support-formation-main.portrait",
   "skin": "academy-support-formation-default",
   "validation": {
     "devices": [

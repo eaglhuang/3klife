@@ -191,7 +191,8 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
         assert.isTrue(ps.indexOf("spots.forEach(({ spot }) => buttons.push({ id: `spot:${spot.skillId}`") >= 0, '練習點 id 用 skill id');
         assert.isTrue(ps.indexOf('console.warn(`[shopEntry] ${venueId} 按鈕與入口清單不一致`);') >= 0, '按鈕與清單不一致會回報');
         const kinds = read('assets/scripts/ui/life/LifeShopEntryKinds.ts');
-        for (const id of ['consume', 'cooking', 'story_listen', 'story_enter', 'work_labor', 'work_play', 'trade_shop', 'trade_talk', 'bank_exchange', 'bank_talk', 'market_sell', 'listing_board', 'horse_market', 'stable', 'play', 'look']) {
+        // work_labor 已於 46069cfaeb 停用（改由來打工鈕接進工作店），場景不再產生該按鈕，故不列入兩邊對照
+        for (const id of ['consume', 'cooking', 'story_listen', 'story_enter', 'work_play','trade_shop', 'trade_talk', 'bank_exchange', 'bank_talk', 'market_sell', 'listing_board', 'horse_market', 'stable', 'play', 'look']) {
             assert.isTrue(ps.indexOf(`'${id}'`) >= 0 && kinds.indexOf(`'${id}'`) >= 0, `id ${id} 兩邊都要有`);
         }
     });

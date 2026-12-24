@@ -12,7 +12,7 @@ import {
     DEFAULT_FIRST_VISIT_HINT_CONFIG, advanceFirstVisitHint, currentFirstVisitHintStep, firstVisitHintRect,
     firstVisitSkipRect, loadFirstVisitHint, saveFirstVisitHint, skipFirstVisitHint,
 } from '../LifeFirstVisitHint';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { fitButtonLabel, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
 export class LifeFirstVisitHintView {
@@ -54,7 +54,7 @@ export class LifeFirstVisitHintView {
         const skip = firstVisitSkipRect(r);
         placeBox(this._skipNode, skip.x, skip.y, skip.w, skip.h);
         fitLabel(this._text, r.w - skip.w - 24, r.h, 12);
-        fitLabel(this._skip, skip.w, skip.h);
+        fitButtonLabel(this._skip, skip.w, skip.h, 22);
     }
 
     /** 進入生活圈時呼叫：已看過就什麼都不顯示 */

@@ -171,3 +171,13 @@ export function applyNodeOverrides<T extends OverridableNode>(root: T, overrides
 export function needsOrientationRebuild(mounted: Orientation, current: Orientation, hasPortraitVariant: boolean): boolean {
     return hasPortraitVariant && mounted !== current;
 }
+
+/**
+ * 版面掛好後再核對一次方向：載入途中方向改了（例如上一場景的橫屏鎖在換場後才解開）時，
+ * 方向事件還沒訂閱、重複請求又會被略過，只能在這裡補掛，否則直拿手機會停在橫式版面。
+ */
+export async function remountIfOrientationMoved(
+    mounted: Orientation, hasPortraitVariant: boolean, current: () => Orientation, remount: () => Promise<void>,
+): Promise<void> {
+    if (needsOrientationRebuild(mounted, current(), hasPortraitVariant)) await remount();
+}

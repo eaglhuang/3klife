@@ -8,13 +8,13 @@
 import { Color, Graphics, Label, Node } from 'cc';
 import type { HintStorage } from '../LifeFirstVisitHint';
 import {
-    FIRST_GUIDE_SKIP_KEY, FIRST_GUIDE_STEPS, applyGuideEvent, currentGuideStep, firstGuideIconRect, firstGuideRect, firstGuideSkipRect,
+    FIRST_GUIDE_SKIP_KEY, FIRST_GUIDE_STEPS, applyGuideEvent, currentGuideStep, firstGuideFontSize, firstGuideIconRect, firstGuideRect, firstGuideSkipRect,
     guideVisible, loadFirstGuide, resolveGuideAvailability, saveFirstGuide, skipFirstGuide,
 } from '../LifeFirstGuide';
 import type { FirstGuideState, GuideAvailability, GuideBlockedContext, GuideEvent } from '../LifeFirstGuide';
 import type { GuideRect, GuideStepId } from '../LifeFirstGuide';
 import { streetTopBarH } from '../LifePortraitLayout';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
+import { fitButtonLabel, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
 
 /** 中文後備字（缺譯時用；四語表由翻譯管理員併入） */
 export const FIRST_GUIDE_FALLBACK: Readonly<Record<string, string>> = {
@@ -32,6 +32,7 @@ export class LifeFirstGuideView {
     private readonly _skipNode: Node;
     private readonly _icon: Graphics;
     private _earlyTap = false;
+    private _rect: GuideRect = { x: 0, y: 0, w: 0, h: 0 };
     private _iconSize = 0;
     private _state: FirstGuideState;
 
@@ -46,7 +47,7 @@ export class LifeFirstGuideView {
         const iconNode = newUiNode('Icon', this._bubble);
         this._icon = iconNode.addComponent(Graphics);
         this._text = makeLabel(this._bubble, 'Text', 24, new Color(60, 40, 20, 255), 'left');
-        this._text.enableWrapText = false;
+        this._text.enableWrapText = true; // 長語系換行，不靠縮小
         this._skipNode = makeBox(this._root, 'SkipBtn', hexToColor('EADBC0', 255));
         onTapButton(this._skipNode, () => this._skipAll());
         this._skip = makeLabel(this._skipNode, 'SkipText', 20, new Color(110, 80, 50, 255), 'center');
@@ -57,10 +58,16 @@ export class LifeFirstGuideView {
     public get done(): boolean { return this._state.done; }
     public get state(): Readonly<FirstGuideState> { return this._state; }
     public get visible(): boolean { return this._root.active; }
+    /** 泡泡佔的矩形（父節點左下為原點）；別的按鈕要避開它 */
+    public get bubbleRect(): GuideRect { return this._rect; }
 
     public layout(parentW: number, parentH: number): void {
         const r = firstGuideRect(parentW, parentH, streetTopBarH(parentW, parentH) / parentH);
+        this._rect = r;
         const ic = firstGuideIconRect(r);
+        const font = firstGuideFontSize(parentW, parentH);
+        this._text.fontSize = font;
+        this._text.lineHeight = Math.round(font * 1.2);
         this._icon.node.setPosition(ic.x - r.x + ic.w / 2, ic.y - r.y + ic.h / 2, 0);
         this._iconSize = ic.w;
         this._drawIcon();
@@ -70,7 +77,9 @@ export class LifeFirstGuideView {
         placeBox(this._skipNode, s.x, s.y, s.w, s.h);
         const padX = r.h * 0.2 + ic.w;
         fitLabel(this._text, r.w - s.w - 12 - padX + 2 * padX, r.h, padX);
-        fitLabel(this._skip, s.w, s.h);
+        fitButtonLabel(this._skip, s.w, s.h, 20);
+        this._skip.fontSize = Math.max(this._skip.fontSize, font);
+        this._skip.lineHeight = Math.round(this._skip.fontSize * 1.2);
     }
 
     /** 玩家做到的動作（任何時候都記，就算泡泡此刻被讓位藏起來） */

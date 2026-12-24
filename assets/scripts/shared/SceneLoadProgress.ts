@@ -1,5 +1,10 @@
 // @spec-source → Issue #2074；PROG-2-2216，Web 場景載入回饋。
 /** 不依賴 Cocos 資源／Canvas 的 Web 覆蓋層：跨場景且不受 startup opacity=0 影響。 */
+/** 總數未知時的說法（玩家看得懂）；LoadingScene 會換成 i18n 的 loading.progress.unknownTotal */
+let unknownTotalTemplate = '準備中：已完成 {0} 項';
+export function setUnknownTotalTemplate(template: string): void {
+    if (template.includes('{0}')) unknownTotalTemplate = template;
+}
 export class LoadProgressState {
     public phase = '';
     public completed = 0;
@@ -23,7 +28,7 @@ export class LoadProgressState {
     }
     get text(): string {
         if (this.failed) return '載入失敗，請重新整理後再試。';
-        if (this.total === null) return `${this.phase}… 已完成 ${this.completed} 個介面`;
+        if (this.total === null) return unknownTotalTemplate.replace('{0}', String(this.completed));
         return `${this.phase}… ${Math.floor(Math.min(1, this.completed / this.total) * 100)}%（${this.completed}/${this.total}）`;
     }
 }
@@ -35,7 +40,7 @@ export const sceneLoadState = new LoadProgressState();
  * 總數未知時光棒改為來回流動的一段光，不捏造百分比。樣式全在這張表，畫面端只切 data-mode 與寬度。
  */
 export const SCENE_LOAD_PROGRESS_CSS = `
-#scene-load-progress{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(440px,86vw);
+#scene-load-progress{position:fixed;left:50%;bottom:calc(28px + var(--sai-bottom,0px));transform:translateX(-50%);width:min(440px,86vw);
   box-sizing:border-box;padding:10px 16px 12px;pointer-events:none;z-index:2147483647;display:flex;flex-direction:column;
   align-items:stretch;gap:8px;background:linear-gradient(180deg,rgba(28,22,10,.86),rgba(10,8,4,.9));
   border:1px solid rgba(212,175,55,.55);border-radius:4px;

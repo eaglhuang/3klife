@@ -1,0 +1,61 @@
+{
+  "task": "PROG-2-mood-turn-1223",
+  "requests": [
+    {
+      "key": "ui.academy.mood_turn.UP_PRAISE.line",
+      "zhTW": "同窗當眾誇你文章寫得好，心情變好了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.UP_TEA.line",
+      "zhTW": "學長請你喝了一碗熱茶，心情變好了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.UP_BOOK.line",
+      "zhTW": "在書架角落翻到一本好書，心情變好了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.UP_WEATHER.line",
+      "zhTW": "今天天氣特別好，心情變好了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.DOWN_CALLED.line",
+      "zhTW": "被先生當眾點名答不出來，心情變差了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.DOWN_QUARREL.line",
+      "zhTW": "和同窗為小事拌嘴，心情變差了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.DOWN_RAIN.line",
+      "zhTW": "忽然下雨淋濕了衣裳，心情變差了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    },
+    {
+      "key": "ui.academy.mood_turn.DOWN_PEN.line",
+      "zhTW": "心愛的毛筆不見了，心情變差了",
+      "screen": "academy-session",
+      "maxWidth": 24,
+      "note": "P1 每回合心情起伏的浮字原因句（五段開啟時）。"
+    }
+  ]
+}
