@@ -211,11 +211,16 @@ async function attachEquip(open: Open): Promise<void> {
     open.screen.attachEmbed(slot);
 }
 
-/** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */
+/** 往上找掛 Canvas 的節點（大街入口要用大廳的 Canvas） */
+function canvasOf(node: Node): Node | null {
+    for (let n: Node | null = node; n; n = n.parent) if (n.getComponent(Canvas)) return n;
+    return null;
+}
+
 /** 關係小視窗的「人生檔案」：藏起武將詳情進大街；大街開不了就還原武將詳情，不卡住畫面 */
 async function openLifeProfileFromDetail(open: Open, generalId: string): Promise<void> {
     const screen = open.screen;
-    const canvas = screen.node.getComponentInParent(Canvas)?.node;
+    const canvas = canvasOf(screen.node);
     if (!canvas || !screen.node.isValid) return;
     screen.node.active = false;
     screen.setDwellVisible(false);
@@ -227,6 +232,7 @@ async function openLifeProfileFromDetail(open: Open, generalId: string): Promise
     screen.refresh();
 }
 
+/** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */
 function openGiftPanel(open: Open): void {
     const root = open.host.node.parent;
     if (!root) return;
