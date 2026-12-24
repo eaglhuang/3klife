@@ -90,8 +90,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
 import { LifeStoryHost } from './LifeStoryHost';
-import { theaterBondOf, theaterKillKin, theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
-import type { TheaterBondSource } from '../../../core/life/LifeTheater';
+import { theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
 import type { StoryHostActor } from './LifeStoryHost';
 import { personalityFrom } from '../LifeStoryFlow';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
@@ -1366,9 +1365,9 @@ export class LifeProtoScene extends Component {
             season: () => this.absSeason(),
             slotSeq: () => this.slotSeq,
             affinityOf: (a, b) => services().session.pairAffinity(a, b),
-            relationOf: (a, b) => theaterBondOf(this.theaterBonds(), a, b)
+            relationOf: (a, b) => this.theaterBonds().bondOf(a, b)
                 ?? theaterRelationFromAffinity(services().session.pairAffinity(a, b)),
-            killKinOf: (a, b) => theaterKillKin(this.theaterBonds(), a, b)
+            killKinOf: (a, b) => this.theaterBonds().killKin(a, b)
                 || services().session.pairAffinity(a, b) <= -60,
             applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
             purseOf: (id) => { const e = services().session.economySlice; return e ? e.personalGold[id] ?? 0 : null; },
@@ -1391,10 +1390,10 @@ export class LifeProtoScene extends Component {
         });
     }
 
-    private theaterBondCache: { seq: number; src: TheaterBondSource } | null = null;
+    private theaterBondCache: { seq: number; src: ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> } | null = null;
     /** 短劇挑戲時會逐對查關係，身分紀錄每個時段取一次 */
-    private theaterBonds(): TheaterBondSource {
-        if (this.theaterBondCache?.seq !== this.slotSeq) this.theaterBondCache = { seq: this.slotSeq, src: services().session.lifeTheaterBondSource() };
+    private theaterBonds(): ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> {
+        if (this.theaterBondCache?.seq !== this.slotSeq) this.theaterBondCache = { seq: this.slotSeq, src: services().session.lifeTheaterBonds() };
         return this.theaterBondCache.src;
     }
 

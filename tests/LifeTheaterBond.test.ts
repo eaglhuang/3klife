@@ -2,9 +2,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { normalizeLifeTheaterData, pickTheater, theaterBondOf, theaterKillKin, type TheaterBondSource } from '../assets/scripts/core/life/LifeTheater';
+import { normalizeLifeTheaterData, pickTheater } from '../assets/scripts/core/life/LifeTheater';
 import { adaptRelationSeeds } from '../assets/scripts/shared/HeroRelationSeeds';
-import type { KinContext } from '../assets/scripts/shared/LifeProfileStore';
+import { theaterBondOf, theaterKillKin, type KinContext, type TheaterBondSource } from '../assets/scripts/shared/LifeProfileStore';
 
 const ROOT = path.resolve(__dirname, '..');
 
