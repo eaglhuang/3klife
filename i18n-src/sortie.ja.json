@@ -68,5 +68,8 @@
   "sortie.block.retiredMentor.fix": "退役した教官は出陣できません。別の武将を選んでください",
   "sortie.block.dead": "死去している",
   "sortie.block.dead.fix": "死去した武将は出征できません",
-  "sortie.invite.noAlly": "招待できる同盟勢力が今はいない"
+  "sortie.invite.noAlly": "招待できる同盟勢力が今はいない",
+  "sortie.bondMorale.line": "絆 士気+{n}",
+  "sortie.bondMorale.pair": "{a}と{b}は親しい",
+  "sortie.bondMorale.ineffective": "この戦場は無効"
 }
