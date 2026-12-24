@@ -21,6 +21,7 @@ import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieRosterStrip } from '../../core/SortieRosterStrip';
 import { DetailSubWindow } from '../../core/DetailSubWindow';
 import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sortieSkillHintOf } from '../../core/SortieSkillHint';
+import { dressSortiePage } from '../../core/PremiumSortieSkin';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../../components/general-detail/SkillDefinitionCache';
 import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../../core/SortieSetupController';
 import type { DeckSelectController } from '../../core/DeckSelectController';
@@ -116,6 +117,10 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         { buttonId: 'btnToggleSceneGambit', handler: () => { void sortie.toggleSceneGambit().then(() => { refreshSortieSetup(ctx); }); } },
         // 邀請援軍（PROG-2-11964、PROG-2-12182）：對盟友發邀請，結果走 sortieNotice
         { buttonId: 'btnInvite', handler: () => { sortie.invite(); refreshSortieSetup(ctx); } },
+        // 「？」說明鈕：主將看奧義／戰法，參謀官、後勤官看加成說明
+        { buttonId: 'btnLeadHelp', handler: () => { openLeadSkillHint(ctx); } },
+        { buttonId: 'btnStrategistHelp', handler: () => { openSupportHint(ctx, 'strategist'); } },
+        { buttonId: 'btnDeputyHelp', handler: () => { openSupportHint(ctx, 'deputy'); } },
     ]);
     await mountComboRoster(ctx, sortie);
     // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
@@ -234,6 +239,34 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
     applyFlowView(binder, ctx.sortie.getView());
     ctx.sortieStrip?.setCells(ctx.sortie.rosterStripCells());
     ctx.comboRoster?.refresh();
+    dressSortieLook(ctx);
+}
+
+/** 尊爵外觀與主將／敵將／支援官頭像（只改外觀，可重複呼叫） */
+function dressSortieLook(ctx: LobbySortieSetupContext): void {
+    const binder = ctx.sortieHost?.binder;
+    if (!binder || !ctx.sortie) return;
+    const lead = ctx.sortie.commander()?.id ?? null;
+    const support = lead ? services().session.getSortieSupportSummary(lead) : null;
+    void dressSortiePage(binder, {
+        enemy: ctx.currentEncounter()?.enemyGeneralId ?? null,
+        lead,
+        strategist: support?.strategist?.id ?? null,
+        deputy: support?.deputy?.id ?? null,
+    }).catch((error) => { UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制外觀套用失敗', error); });
+}
+
+function openLeadSkillHint(ctx: LobbySortieSetupContext): void {
+    const lead = ctx.sortie?.commander();
+    const node = ctx.sortieHost?.node;
+    if (lead && node) void openSortieSkillHint(ctx, { id: lead.id, name: lead.name }, node);
+}
+
+function openSupportHint(ctx: LobbySortieSetupContext, role: SortieRole): void {
+    const node = ctx.sortieHost?.node;
+    if (!ctx.sortie || !node) return;
+    const { texts } = ctx.sortie.getView();
+    hintWindowFor(node)?.open({ title: texts[`${role}Title`], kindLabel: texts[`${role}Name`], body: texts[`${role}Info`] });
 }
 
 /** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
@@ -256,10 +289,22 @@ function canvasOf(start: Node): Node | null {
 let skillHintWindow: DetailSubWindow | null = null;
 let skillHintCanvas: Node | null = null;
 
-/** 底列頭像右上角「？」：開這位武將的奧義／軍師戰法說明（圖示在底列，文字收在這裡；PROG-2-12588） */
-async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: SortieStripCell, stripNode: Node): Promise<void> {
-    const canvas = canvasOf(stripNode);
-    if (!canvas) return;
+/** 說明子視窗（全頁共用一個） */
+function hintWindowFor(start: Node): DetailSubWindow | null {
+    const canvas = canvasOf(start);
+    if (!canvas) return null;
+    if (!skillHintWindow || skillHintCanvas !== canvas) {
+        skillHintWindow?.destroy();
+        skillHintWindow = new DetailSubWindow(canvas);
+        skillHintCanvas = canvas;
+    }
+    return skillHintWindow;
+}
+
+/** 底列「？」或長按、主將卡「？」：開這位武將的奧義／軍師戰法說明（PROG-2-12588） */
+async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: Pick<SortieStripCell, 'id' | 'name'>, startNode: Node): Promise<void> {
+    const hintWindow = hintWindowFor(startNode);
+    if (!hintWindow) return;
     try {
         const [tactics, ultimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
         const general = (services().session.roster ?? ctx.generals).find((g) => g.id === cell.id);
@@ -277,12 +322,7 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: SortieStr
                 return text === key ? undefined : text;
             },
         });
-        if (!skillHintWindow || skillHintCanvas !== canvas) {
-            skillHintWindow?.destroy();
-            skillHintWindow = new DetailSubWindow(canvas);
-            skillHintCanvas = canvas;
-        }
-        skillHintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body });
+        hintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body });
     } catch (error) {
         UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 編隊技能提示載入失敗', error);
     }

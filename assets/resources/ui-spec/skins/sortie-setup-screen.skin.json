@@ -11,18 +11,18 @@
     },
     "sortie.card.bg": {
       "kind": "color-rect",
-      "color": "#17120c",
+      "color": "#1c4f96",
       "alpha": 246,
       "cornerRadius": 12,
-      "borderColor": "#8a6e1f",
+      "borderColor": "#e8d9a8",
       "borderWidth": 2
     },
     "sortie.slot.bg": {
       "kind": "color-rect",
-      "color": "#1d1609",
+      "color": "#173b7a",
       "alpha": 240,
       "cornerRadius": 10,
-      "borderColor": "#8a6e1f",
+      "borderColor": "#c9b36a",
       "borderWidth": 2
     },
     "sortie.button.bg": {
@@ -69,7 +69,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "#b8ad94",
+      "color": "#cfe0ff",
       "overflow": "SHRINK",
       "isBold": false
     },
@@ -78,7 +78,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 30,
-      "color": "#d9d2bf",
+      "color": "#eef3ff",
       "overflow": "CLAMP",
       "isBold": false
     },
@@ -101,18 +101,18 @@
     },
     "sortie.leader.frame": {
       "kind": "color-rect",
-      "color": "#1a1408",
+      "color": "#173b7a",
       "alpha": 235,
       "cornerRadius": 10,
-      "borderColor": "#d4af37",
+      "borderColor": "#c9b36a",
       "borderWidth": 3
     },
     "sortie.advisor.bg": {
       "kind": "color-rect",
-      "color": "#120e07",
+      "color": "#173b7a",
       "alpha": 235,
       "cornerRadius": 10,
-      "borderColor": "#6a5418",
+      "borderColor": "#c9b36a",
       "borderWidth": 2
     },
     "sortie.button.primary": {

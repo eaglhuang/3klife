@@ -22,6 +22,8 @@ const WHITE = new Color(255, 255, 255, 255);
 const NEW_COLOR = new Color(229, 71, 47, 255);
 /** 拖曳超過這個距離才算捲動，否則視為點擊 */
 const TAP_SLOP = 8;
+/** 按住超過這個時間（毫秒）開技能說明 */
+const LONG_PRESS_MS = 350;
 /** 頭像框粗細與外擴（女粉紅、男淺藍） */
 const FRAME_WIDTH = 3;
 const FRAME_PAD = 2;
@@ -56,6 +58,9 @@ export class SortieRosterStrip {
     private _dragStartX = 0;
     private _dragBaseScroll = 0;
     private _dragMoved = 0;
+    private _holdTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 這次按壓已經開過說明，放開時不再當點擊 */
+    private _held = false;
 
     constructor(
         private readonly _host: Node,
@@ -93,6 +98,7 @@ export class SortieRosterStrip {
 
     /** 視窗關閉時釋放頭像引用，避免留著大圖（手機記憶體優先） */
     releaseAvatars(): void {
+        this._cancelHold();
         for (const cell of this._pool) {
             cell.avatar.spriteFrame = null;
             cell.frame.clear();
@@ -198,6 +204,7 @@ export class SortieRosterStrip {
         const badge = this._label(root, 'New', fm.badge, -CELL_WIDTH / 2 + 18, CELL_HEIGHT / 2 - 12);
         const reason = this._label(root, 'Reason', fm.reason, 0, -CELL_HEIGHT / 2 + 14);
         reason.overflow = Label.Overflow.SHRINK;
+        name.overflow = Label.Overflow.SHRINK;
 
         const avatarY = avatarNode.position.y;
         const half = AVATAR_SIZE / 2;
@@ -248,12 +255,36 @@ export class SortieRosterStrip {
         this._dragStartX = event.getUILocation().x;
         this._dragBaseScroll = this._scrollX;
         this._dragMoved = 0;
+        this._held = false;
+        this._cancelHold();
+        const cell = this._cellAt(event);
+        if (!this._onInfo || !cell || (cell.ultimateCount === 0 && cell.tacticCount === 0)) return;
+        this._holdTimer = setTimeout(() => {
+            this._holdTimer = null;
+            if (!this._host.isValid || !this._host.activeInHierarchy) return;
+            this._held = true;
+            this._onInfo?.(cell);
+        }, LONG_PRESS_MS);
+    }
+
+    private _cancelHold(): void {
+        if (this._holdTimer !== null) clearTimeout(this._holdTimer);
+        this._holdTimer = null;
+    }
+
+    /** 觸點所在的資料格；沒有就 null */
+    private _cellAt(event: EventTouch): SortieStripCell | null {
+        const p = event.getUILocation();
+        const local = this._host.getComponent(UITransform)?.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0), new Vec3());
+        if (!local) return null;
+        return this._cells[Math.floor((local.x + this._viewportWidth() / 2 + this._scrollX) / (CELL_WIDTH + CELL_GAP))] ?? null;
     }
 
     private _onTouchMove(event: EventTouch): void {
         const dx = event.getUILocation().x - this._dragStartX;
         this._dragMoved = Math.max(this._dragMoved, Math.abs(dx));
         if (this._dragMoved <= TAP_SLOP) return;
+        this._cancelHold();
         this._scrollX = this._clamp(this._dragBaseScroll - dx);
         this._layout();
     }
@@ -269,7 +300,8 @@ export class SortieRosterStrip {
     }
 
     private _onTouchEnd(event: EventTouch): void {
-        if (this._dragMoved > TAP_SLOP) return;
+        this._cancelHold();
+        if (this._held || this._dragMoved > TAP_SLOP) return;
         // convertToNodeSpaceAR 第一參數是 Vec3 世界座標，不可傳兩個數字（否則 transformMat4 讀 x 失敗）
         const p = event.getUILocation();
         const local = this._host.getComponent(UITransform)?.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0), new Vec3());
