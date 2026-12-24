@@ -8,7 +8,8 @@
  */
 import { EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { SPOT_DIM_ALPHA, SPOT_TEX_SIZE, spotlightPixels, spotlightSquare, spotlightSurround } from '../LifeSpotlight';
-import { LifeHappeningLog } from '../../../core/life/LifeHappening';
+import { LIFE_HAPPENING_LOG_MAX, LifeHappeningLog } from '../../../core/life/LifeHappening';
+import type { ActualSpot } from '../../../core/life/LifeWhereabouts';
 import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
 import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core/life/LifeStoryPlanner';
@@ -1079,6 +1080,21 @@ export class LifeStoryHost {
             });
         });
         return out.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+    }
+
+    /**
+     * 某人（生活層 id 與正式 id 都給）有時段的實際事件地點：存檔大事（舊的在前）＋本次事件簿（舊的在前）。
+     * 作息時間軸用它蓋過公式算的走過格子（actualPastScenes 再依季與今天篩）。
+     */
+    public actualSpotsOf(lifeId: string, realId: string): ActualSpot[] {
+        this.ensureSaved();
+        const out: ActualSpot[] = [];
+        this.saved.big.forEach((ev) => {
+            if (ev.actorId === realId || ev.targetId === realId) out.push({ season: ev.season, slotSeq: ev.slotSeq, sceneId: ev.sceneId });
+        });
+        const live = this.log.recentOf(lifeId, LIFE_HAPPENING_LOG_MAX).concat(lifeId === realId ? [] : this.log.recentOf(realId, LIFE_HAPPENING_LOG_MAX));
+        live.reverse().forEach((e) => out.push({ season: e.season, slotSeq: e.slotSeq, sceneId: e.sceneId }));
+        return out;
     }
 
     /** 已在別處結算好的事（例：打工工錢已入帳）：只記進事件簿與存檔，不再動好感、心情，也不再發錢 */

@@ -96,7 +96,7 @@ import { LifeStoryHost } from './LifeStoryHost';
 import { theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
 import type { StoryHostActor } from './LifeStoryHost';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
-import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
+import { actualPastScenes, whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
 import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
@@ -1817,9 +1817,11 @@ export class LifeProtoScene extends Component {
         const entry = this.findRoster(true).find((e) => e.generalId === lifeId);
         // 本頁的作息連今天走過的一起列
         if (entry && this.actors.some((a) => a.id === lifeId)) {
+            // 今天走過的格子：有實際事件（打工、大事等）的時段以實際地點為準，其餘照公式
+            const actualPast = actualPastScenes(this.story?.actualSpotsOf(lifeId, realId) ?? [], this.absSeason(), this.slotSeq);
             entry.itinerary = this.scheduleProvider.itinerary({
                 data: this.lifeData, quarter: this.quarter, states: this.states, personId: lifeId,
-                currentSlotSeq: this.slotSeq, currentSceneId: entry.sceneId || null, includePast: true,
+                currentSlotSeq: this.slotSeq, currentSceneId: entry.sceneId || null, includePast: true, actualPast,
             });
         }
         const close = (): void => { delete this.pageClosers[LIFE_PROFILE_PAGE]; page.close(); };
