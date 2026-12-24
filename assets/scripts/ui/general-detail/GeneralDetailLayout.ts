@@ -272,44 +272,41 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
     };
 }
 
-/** 直屏能力頁（大畫面）：鑄金框裝立繪，右側功能鈕、五維、下方升星。多出的高度都給立繪。 */
+/** 直屏能力頁（大畫面）：照定稿的 412×892 座標換算。多出的高度給鑄金框與立繪，框以下整塊下移。 */
 export interface HeroRects {
-    back: PickerRect; more: PickerRect; cards: PickerRect; cardsBar: PickerRect;
-    frame: PickerRect; plate: PickerRect; rarity: PickerRect; nth: PickerRect;
-    prev: PickerRect; next: PickerRect; side: PickerRect[];
-    stars: PickerRect; name: PickerRect; sub: PickerRect; powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
-    stats: PickerRect[]; luck: PickerRect; troops: PickerRect;
-    gear: PickerRect; main: PickerRect; stage: PickerRect;
+    tally: PickerRect; cards: PickerRect; cardsBar: PickerRect; back: PickerRect;
+    frame: PickerRect; stage: PickerRect; clip: PickerRect; art: PickerRect; shade: PickerRect; sparks: PickerRect[];
+    badge: PickerRect; plate: PickerRect; plateText: PickerRect;
+    stars: PickerRect[]; rarity: PickerRect; rank: PickerRect; name: PickerRect; line: PickerRect;
+    powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
+    side: PickerRect[]; prev: PickerRect; next: PickerRect;
+    aptitudes: PickerRect[]; stats: PickerRect[]; gear: PickerRect; main: PickerRect; star: PickerRect;
 }
+/** 定稿寬 412 → 設計寬 780 */
+export const HERO_UNIT = 780 / 412;
 
 export function heroRects(L: GeneralDetailLayout): HeroRects {
-    const { w, h } = L;
-    const frame = { x: 16, y: 132, w: w - 32, h: h - 132 - 430 };
-    const right = frame.x + frame.w;
-    const bottom = frame.y + frame.h;
+    const u = HERO_UNIT;
+    const ox = (L.w - 780) / 2;
+    const extra = L.h - 892 * u;
+    const at = (x: number, y: number, w: number, h: number): PickerRect => ({ x: ox + x * u, y: y * u, w: w * u, h: h * u });
+    /** 跟著框底走 */
+    const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
+    const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
+    const art = at(-18, 88, 400, 556);
     return {
-        back: { x: w - 116, y: 14, w: 96, h: 96 },
-        more: { x: w - 232, y: 14, w: 96, h: 96 },
-        cards: { x: 24, y: 24, w: 360, h: 44 },
-        cardsBar: { x: 24, y: 76, w: 360, h: 22 },
-        frame,
-        plate: { x: w / 2 - 180, y: frame.y - 16, w: 360, h: 78 },
-        rarity: { x: frame.x + 22, y: frame.y + 82, w: 210, h: 52 },
-        nth: { x: frame.x + 22, y: frame.y + 142, w: 210, h: 44 },
-        prev: { x: frame.x + 14, y: frame.y + 560, w: 92, h: 92 },
-        next: { x: right - 108, y: frame.y + 610, w: 92, h: 92 },
-        side: Array.from({ length: 4 }, (_, i) => ({ x: right - 122, y: frame.y + 80 + i * 130, w: 108, h: 122 })),
-        stars: { x: frame.x + 30, y: bottom - 320, w: 320, h: 48 },
-        name: { x: frame.x + 30, y: bottom - 270, w: 440, h: 122 },
-        sub: { x: frame.x + 30, y: bottom - 100, w: 290, h: 48 },
-        powerLabel: { x: right - 420, y: bottom - 148, w: 250, h: 36 },
-        power: { x: right - 420, y: bottom - 112, w: 250, h: 82 },
-        grade: { x: right - 158, y: bottom - 158, w: 136, h: 136 },
-        stats: row(24, w - 48, 5, bottom + 12, 176, 12),
-        luck: { x: 24, y: bottom + 194, w: 180, h: 40 },
-        troops: { x: 214, y: bottom + 194, w: w - 238, h: 40 },
-        gear: { x: 24, y: h - 180, w: 130, h: 140 },
-        main: { x: 172, y: h - 176, w: w - 344, h: 132 },
-        stage: { x: w - 154, y: h - 180, w: 130, h: 140 },
+        tally: at(4, 64, 56, 56), cards: at(62, 66, 200, 32), cardsBar: at(62, 102, 184, 11), back: at(350, 66, 52, 52),
+        frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
+        art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
+        sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
+        badge: at(-8, 118, 72, 72), plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
+        stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
+        rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
+        powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),
+        side: Array.from({ length: 5 }, (_, i) => at(364, 176 + i * 50, 44, 44)),
+        prev: at(4, 420, 44, 44), next: at(364, 430, 44, 44),
+        aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
+        stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),
+        gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
     };
 }

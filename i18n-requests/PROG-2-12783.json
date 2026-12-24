@@ -9,11 +9,25 @@
       "note": "武將大畫面，戰力數字上方的小標"
     },
     {
-      "key": "ui.general.ux.gift_short",
-      "zhTW": "送禮",
+      "key": "ui.general.ux.hero_line",
+      "zhTW": "{0}・{1}・{2} 歲",
       "screen": "general",
-      "maxWidth": 3,
-      "note": "武將大畫面右側小圓鈕下的字"
+      "maxWidth": 14,
+      "note": "大畫面名字下的資訊列；{0}=陣營，{1}=兵種，{2}=年齡"
+    },
+    {
+      "key": "ui.general.ux.hero_line_noage",
+      "zhTW": "{0}・{1}",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "同上，沒有年齡時；{0}=陣營，{1}=兵種"
+    },
+    {
+      "key": "ui.general.ux.tally_mark",
+      "zhTW": "虎",
+      "screen": "general",
+      "maxWidth": 1,
+      "note": "左上紅色印章裡的一個字（虎符的虎）"
     }
   ]
 }

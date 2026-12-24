@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "cf154fb5-7739-4c14-baa9-3b7f2497ef0a",
+  "uuid": "2fb96660-1f19-42b3-85a1-a1111112db1a",
   "files": [
     ".json",
     ".png"
@@ -10,8 +10,8 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "cf154fb5-7739-4c14-baa9-3b7f2497ef0a@6c48a",
-      "displayName": "plate_price_n",
+      "uuid": "2fb96660-1f19-42b3-85a1-a1111112db1a@6c48a",
+      "displayName": "spark",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "cf154fb5-7739-4c14-baa9-3b7f2497ef0a",
+        "imageUuidOrDatabaseUri": "2fb96660-1f19-42b3-85a1-a1111112db1a",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "cf154fb5-7739-4c14-baa9-3b7f2497ef0a@6c48a"
+    "redirect": "2fb96660-1f19-42b3-85a1-a1111112db1a@6c48a"
   }
 }

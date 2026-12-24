@@ -8,25 +8,27 @@
  *
  * Unity 對照：一個全螢幕 Panel 的 View 腳本。
  */
-import { BlockInputEvents, Game, game, Graphics, Label, Mask, Node, resources, ScrollView, Size, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+import { BlockInputEvents, Color, Game, game, Graphics, Label, Mask, Node, resources, ScrollView, Size, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/LifeSkillArtPaths';
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+import { PremiumButton } from '../components/PremiumButton';
+import { premiumChild } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
-    bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, heroRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
+    bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
     statsRects, storyRects,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
 import {
-    buildBonds, buildHead, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary,
+    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary,
     type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
 } from './GeneralDetailModel';
-import { generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
+import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
@@ -51,7 +53,7 @@ export interface GeneralDetailHandlers {
     onDwell?(generalId: string, sec: number): void;
 }
 
-type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string };
+type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string } | { kind: 'stat' };
 
 const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page: GeneralDetailPage }> = [
     { id: 'tab_stats', page: 'stats' },
@@ -62,7 +64,6 @@ const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page: GeneralDetailPage }> 
 ];
 /** 皮的色票；換色只改 GeneralDetailSkin */
 const K = SKIN.color;
-type Glyph = 'back' | 'more' | 'skills' | 'bonds' | 'story' | 'gift' | 'gear' | 'stage';
 const noop = (): void => undefined;
 
 /** 一格技能小圖；png 的 meta 是 texture 型別，要載 Texture2D 再包成 SpriteFrame */
@@ -97,12 +98,19 @@ class SkillIcon {
 interface EmbedHome { node: Node; parent: Node; index: number; scale: Vec3; position: Vec3; anchor: { x: number; y: number } }
 
 export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> {
-    /** 立繪裁在框內；下緣用同一層上的漸層收掉 */
+    private readonly _sky: Sprite;
+    private readonly _stage: Sprite;
+    /** 立繪和它的投影裁在同一格裡 */
     private readonly _clip: Node;
-    private readonly _fade: Graphics;
+    private readonly _figureShadow: Sprite;
+    private readonly _shadeArt: Sprite;
     private readonly _frame: Sprite;
-    private readonly _plate: Sprite;
-    private readonly _statIcons: Sprite[] = [];
+    /** 框上的裝飾、五維章、星星、進度條：按名字重用 */
+    private readonly _decor: Node;
+    private readonly _images = new Map<string, Sprite>();
+    /** 立繪要擺的位置：中心 x、頂端 y、高度；寬度照原圖比例算 */
+    private _figureAt = { x: 0, y: 0, h: 0 };
+    private _clipAt: PickerRect = { x: 0, y: 0, w: 0, h: 0 };
     /** 皮的貼圖，載到一張補畫一次；沒載到時用向量底頂著 */
     private readonly _skin = new Map<string, SpriteFrame>();
     private readonly _figure: Sprite;
@@ -140,14 +148,17 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
     constructor(parent: Node) {
         super(parent, 'GeneralDetailScreen');
+        this._sky = this._sprite('Sky', this._root);
+        this._stage = this._sprite('Stage', this._root);
         this._clip = this._child('Clip', this._root);
         this._clip.addComponent(Mask).type = Mask.Type.RECT;
+        this._figureShadow = this._sprite('FigureShadow', this._clip);
+        this._figureShadow.color = new Color(6, 14, 40, 130);
         this._figure = this._sprite('Figure', this._clip);
-        this._fade = this._child('Fade', this._clip).addComponent(Graphics);
+        this._shadeArt = this._sprite('Shade', this._root);
         this._frame = this._sprite('Frame', this._root);
-        this._plate = this._sprite('Plate', this._root);
         this._front = this._child('Front', this._root).addComponent(Graphics);
-        for (let i = 0; i < SKIN.stats.length; i++) this._statIcons.push(this._sprite(`Stat${i}`, this._root));
+        this._decor = this._child('Decor', this._root);
         this._loadSkin();
         for (let i = 0; i < CARDS_PER_PAGE; i++) {
             this._faces.push(new GeneralRingAvatar(this._root, 80, `Face${i}`));
@@ -327,14 +338,15 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         for (const face of this._faces) face.node.active = false;
         for (const icon of this._icons) icon.sprite.node.active = false;
         this._embedScroll.active = this._page === 'gear';
-        this._sky();
-        this._frame.node.active = this._plate.node.active = false;
-        for (const icon of this._statIcons) icon.node.active = false;
+        this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
+        this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
+        this._images.forEach((sprite) => { sprite.node.active = false; });
+        const main = this._layer.getChildByName('Btn_main');
+        if (main) main.active = false;
 
         const hero = L.portrait && this._page === 'stats';
         if (!hero) {
-            this._showFigure(ctx, L.figure, L.art);
-            this._fade.clear();
+            this._showFigure(ctx, { x: L.figure.x + L.figure.w / 2, y: L.figure.y, h: 1200 }, L.art);
             if (L.sheet) {
                 this._panel(L.sheet, 0, K.panel);
                 this._panel({ ...L.sheet, h: 4 }, 0, K.edge);
@@ -409,147 +421,108 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._hot(name, press ? { ...r, h: Math.max(r.h, 84) } : null, press ?? noop);
     }
 
-    /** 能力頁（大畫面）：鑄金框裡的立繪、右側功能鈕、框內星數與戰力、下方五維和升星 */
+    /** 能力頁（大畫面）：照定稿排。打光都是貼圖，位置在 heroRects */
     private _renderHero(L: GeneralDetailLayout, ctx: GeneralDetailContext, head: ReturnType<typeof buildHead>, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
         const R = heroRects(L);
+        const u = HERO_UNIT;
+        const info = buildHeroInfo(ctx);
         const view = buildStats(ctx);
         const star = starSummary(ctx);
         const canStar = star !== null;
         const toStar = (): void => this._go('star');
 
-        this._showFigure(ctx, { x: R.frame.x + (R.frame.w - R.frame.h) / 2, y: R.frame.y, w: R.frame.h, h: R.frame.h }, { x: R.frame.x + 10, y: R.frame.y + 10, w: R.frame.w - 20, h: R.frame.h - 20 });
-        // 立繪台的底色要在立繪後面，所以畫在最底層（那一層不跟著縮放，座標要自己乘）
-        const stage = this._shade;
-        stage.fillColor = hex(K.stage);
-        stage.rect((R.frame.x - L.w / 2) * L.scale, (L.h / 2 - R.frame.y - R.frame.h) * L.scale, R.frame.w * L.scale, R.frame.h * L.scale);
-        stage.fill();
-        // 人物背後的奶金光暈
-        stage.fillColor = hex(K.glow, 9);
-        for (let i = 2; i <= 9; i++) {
-            stage.circle(0, (L.h / 2 - R.frame.y - R.frame.h * 0.34) * L.scale, (R.frame.w * L.scale * i) / 19);
-            stage.fill();
-        }
-        this._drawFade(R.frame, 460);
-        if (!this._skinSprite(this._frame, SKIN.frame, R.frame, 1.25)) {
-            const g = this._ink;
-            g.strokeColor = hex(K.edge);
-            g.lineWidth = 8;
-            g.roundRect(R.frame.x - L.w / 2, L.h / 2 - R.frame.y - R.frame.h, R.frame.w, R.frame.h, 18);
-            g.stroke();
-        }
+        this._art(this._stage, 'stage', R.stage);
+        this._showFigure(ctx, { x: R.art.x + R.art.w / 2, y: R.art.y, h: R.art.h }, R.clip);
+        this._art(this._shadeArt, 'shade', R.shade);
+        this._skinSprite(this._frame, SKIN.frame, R.frame, u / 2);
+        R.sparks.forEach((r, i) => this._image(`spark${i}`, 'spark', r));
 
-        this._seal('hBack', R.back, 'back', () => this._handlers?.onBack());
-        this._seal('hMore', R.more, 'more', () => this._handlers?.onMore());
         if (star) {
-            this._outline(this._text('cards', star.cardsText, R.cards, 34, K.number, 'left', true), 4);
-            this._bar(R.cardsBar, star.ratio);
+            this._image('tally', 'tally', R.tally);
+            this._brush(this._text('hTally', t('tally_mark'), R.tally, 46, '#ffe9d0', 'center', true));
+            this._outline(this._text('cards', star.cardsText, R.cards, 40, K.number, 'left', true), 4);
+            this._imageBar('cardsBar', R.cardsBar, star.ratio, SKIN.cardsTint);
         }
-        this._hot('cardsHot', star ? { x: R.cards.x, y: R.cards.y, w: R.cards.w, h: 90 } : null, toStar);
+        this._hot('cardsHot', star ? { x: R.tally.x, y: R.tally.y, w: R.cards.x + R.cards.w - R.tally.x, h: R.tally.h } : null, toStar);
+        this._tool('hBack', R.back, 'ic_back', () => this._handlers?.onBack());
 
-        if (!this._skinSprite(this._plate, SKIN.plate, R.plate)) this._panel(R.plate, 20, K.picked, K.dim);
-        this._text('hRank', head.tags[1], { x: R.plate.x + 40, y: R.plate.y, w: R.plate.w - 80, h: R.plate.h }, 34, K.ink, 'center', true);
-        this._hot('hRank', canStar ? { ...R.plate, h: 90 } : null, toStar);
-        this._panel(R.rarity, 12, K.cardDeep, K.edge);
-        this._text('hRarity', head.tags[0], { x: R.rarity.x + 8, y: R.rarity.y, w: R.rarity.w - 16, h: R.rarity.h }, 30, K.gold, 'center', true);
-        if (head.nthText) this._outline(this._text('hNth', head.nthText, R.nth, 26, K.text, 'left', true), 3);
-        else this._text('hNth', '', null, 26, K.text, 'left');
-        this._button('prev', head.canCycle ? R.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
-        this._button('next', head.canCycle ? R.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
+        if (info.troop) this._image('badge', `dia_${info.troop}`, R.badge);
+        this._image('plate', 'title', R.plate);
+        const plate = this._text('hPlate', info.title || head.tags[1], R.plateText, 34, K.ink, 'center', true);
+        this._brush(plate);
 
-        const gift = (): void => this._handlers?.onGift(ctx.general.id);
-        const side: Array<{ name: string; glyph: Glyph; text: string; press: () => void }> = [
-            { name: 'skills', glyph: 'skills', text: t('tab_skills'), press: () => this._go('skills') },
-            { name: 'bonds', glyph: 'bonds', text: t('tab_bonds'), press: () => this._go('bonds') },
-            { name: 'story', glyph: 'story', text: t('tab_story'), press: () => this._go('story') },
-        ];
-        // 子嗣沒有升星，主鈕給送禮，右側就不重複放
-        if (canStar) side.push({ name: 'giftSide', glyph: 'gift', text: t('gift_short'), press: gift });
-        side.forEach((item, i) => this._labelled(item.name, R.side[i], item.glyph, item.text, item.press));
+        R.stars.forEach((r, i) => { if (star) this._image(`star${i}`, i < star.stars ? 'star_on' : 'star_off', r); });
+        this._outline(this._text('hRank', canStar ? `${head.tags[1]} ›` : head.tags[1], R.rank, 24, K.text, 'left', true), 3);
+        this._hot('hRank', canStar ? { ...R.rank, y: R.rarity.y, h: 84 } : null, toStar);
+        const name = this._text('hName', head.name, R.name, 116, K.number, 'left', true);
+        this._brush(name);
+        name.spacingX = 10;
+        this._outline(name, 8);
+        this._outline(this._text('hLine', info.line, R.line, 27, K.number, 'left', true), 4);
+        info.aptitudes.forEach((apt, i) => {
+            const r = R.aptitudes[i];
+            this._image(`apt${i}`, `dia_${apt.troop}`, { x: r.x, y: r.y, w: r.h, h: r.h });
+            this._outline(this._text(`aptG${i}`, apt.grade, { x: r.x + r.h, y: r.y, w: r.w - r.h, h: r.h }, 28, K.number, 'left', true), 3);
+        });
 
-        if (star) this._stars(R.stars, star.stars);
-        this._outline(this._text('hName', head.name, R.name, 100, K.number, 'left', true), 7);
-        this._outline(this._text('hSub', head.sub, R.sub, 32, K.text, 'left', true), 4);
         const power = buildPower(ctx.general);
         if (power) {
-            this._outline(this._text('powerLabel', t('power'), R.powerLabel, 30, K.text, 'right', true), 3);
-            this._outline(this._text('power', power.value, R.power, 68, K.number, 'right', true), 6);
-            const g = this._ink;
-            const cx = R.grade.x + R.grade.w / 2 - L.w / 2;
-            const cy = L.h / 2 - R.grade.y - R.grade.h / 2;
-            g.fillColor = hex(K.dim);
-            g.circle(cx, cy, R.grade.w / 2);
-            g.fill();
-            g.fillColor = hex(K.gold);
-            g.circle(cx, cy, R.grade.w / 2 - 9);
-            g.fill();
-            this._text('grade', power.grade, R.grade, 76, K.ink, 'center', true);
+            this._outline(this._text('hRarity', head.tags[0], R.rarity, 24, K.gold, 'left', true), 3);
+            this._outline(this._text('powerLabel', t('power'), R.powerLabel, 24, K.gold, 'right', true), 3);
+            const value = this._text('power', power.value, R.power, 72, K.number, 'right', true);
+            value.fontFamily = SKIN.font.number;
+            this._outline(value, 6);
+            this._imagePath('gem', SKIN.badge, R.grade);
+            this._text('grade', power.grade, R.grade, 50, K.ink, 'center', true);
+        } else {
+            // 沒結業紀錄算不出戰力：同一個位置改放稀有度徽章
+            this._imagePath('gem', SKIN.badge, R.grade);
+            this._text('rarityBadge', info.rarity, R.grade, 40, K.ink, 'center', true);
         }
+
+        const gift = (): void => this._handlers?.onGift(ctx.general.id);
+        const side: Array<[string, string, () => void]> = [
+            ['skills', 'ic_skills', () => this._go('skills')],
+            ['bonds', 'ic_bonds', () => this._go('bonds')],
+            ['story', 'ic_story', () => this._go('story')],
+        ];
+        // 子嗣沒有升星，主鈕給送禮，右側就不重複放
+        if (canStar) side.push(['giftSide', 'ic_gift', gift]);
+        side.push(['hMore', 'ic_more', () => this._handlers?.onMore()]);
+        side.forEach(([key, icon, press], i) => this._tool(key, R.side[i], icon, press));
+        this._button('prev', head.canCycle ? R.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
+        this._button('next', head.canCycle ? R.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
 
         SKIN.stats.forEach((skin, i) => {
             const r = R.stats[i];
             const row = view.stats[i];
-            this._panel(r, 18, K.cardDeep, K.dim);
-            const icon = this._statIcons[i];
-            const frame = this._skin.get(skin.icon);
-            icon.node.active = !!frame;
-            icon.spriteFrame = frame ?? null;
-            this._place(icon.node, { x: r.x + (r.w - 78) / 2, y: r.y + 6, w: 78, h: 78 });
-            this._outline(this._text(`statV${i}`, row.value, { x: r.x + 4, y: r.y + 82, w: r.w - 8, h: 48 }, 46, K.number, 'center', true), 4);
-            this._text(`statL${i}`, row.label, { x: r.x + 4, y: r.y + 130, w: r.w - 8, h: 26 }, 24, K.text, 'center');
-            const value = Number(row.value);
-            this._bar({ x: r.x + 10, y: r.y + r.h - 18, w: r.w - 20, h: 14 }, Number.isFinite(value) ? value / 100 : 0, skin.bar);
+            const medal = 52 * u;
+            const spot = { x: r.x + (r.w - medal) / 2, y: r.y - 2 * u, w: medal, h: medal };
+            this._imagePath(`medal${i}`, skin.medal, spot);
+            this._imagePath(`object${i}`, skin.icon, { x: spot.x + medal * 0.08, y: spot.y + medal * 0.06, w: medal * 0.84, h: medal * 0.84 });
+            const value = this._text(`statV${i}`, row.value, { x: r.x, y: r.y + 38 * u, w: r.w, h: 32 * u }, 52, K.number, 'center', true);
+            value.fontFamily = SKIN.font.number;
+            this._outline(value, 5);
+            const amount = Number(row.value);
+            this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.12, y: r.y + 72 * u, w: r.w * 0.76, h: 8 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
+            // 名稱、運氣、兵種適性收在點開的小卡裡
+            this._hot(`stat${i}`, r, () => this._open({ kind: 'stat' }));
         });
-        const luck = view.stats[SKIN.stats.length];
-        this._text('luckL', luck.label, { ...R.luck, w: R.luck.w * 0.55 }, 28, K.sub, 'left');
-        this._text('luckV', luck.value, { ...R.luck, x: R.luck.x + R.luck.w * 0.55, w: R.luck.w * 0.45 }, 32, K.number, 'left', true);
-        this._text('troops', view.troopsText ? t('troops_line', view.troopsText) : '', R.troops, 28, K.text, 'right');
 
-        this._labelled('gear', R.gear, 'gear', t('tab_gear'), () => this._go('gear'));
-        this._labelled('stage', R.stage, 'stage', t('stage_title'), () => this._go('stage'));
-        if (canStar) this._button('star', R.main, { label: t('star_title'), size: 52, kind: 'gold', press: toStar });
-        else this._button('gift', R.main, { label: t('gift', head.name), size: 42, kind: 'gold', press: gift });
+        this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
+        this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));
+        this._renderMain(R.main, canStar ? 'star_title' : 'gift', canStar ? [] : [head.name], canStar ? toStar : gift);
     }
 
-    /** 整頁的寶藍漸層和頂上的金光 */
-    private _sky(): void {
-        const size = this._parent.getComponent(UITransform)!.contentSize;
-        const g = this._shade;
-        g.clear();
-        const stops = [hex(K.skyTop), hex(K.skyMid), hex(K.skyLow)];
-        const bands = 48;
-        for (let i = 0; i < bands; i++) {
-            const p = (i / (bands - 1)) * 2;
-            const from = stops[p < 1 ? 0 : 1];
-            const to = stops[p < 1 ? 1 : 2];
-            const k = p < 1 ? p : p - 1;
-            const color = hex(K.skyTop);
-            color.set(from.r + (to.r - from.r) * k, from.g + (to.g - from.g) * k, from.b + (to.b - from.b) * k, 255);
-            g.fillColor = color;
-            g.rect(-size.width / 2, size.height / 2 - (size.height * (i + 1)) / bands, size.width, size.height / bands + 1);
-            g.fill();
-        }
-        g.fillColor = hex(K.glow, 12);
-        for (let i = 1; i <= 8; i++) {
-            g.circle(0, size.height / 2, (size.width * i) / 11);
-            g.fill();
-        }
-    }
-
-    /** 立繪下半身的漸層：一層層往上疊，沒有硬邊 */
-    private _drawFade(frame: PickerRect, height: number): void {
-        const g = this._fade;
-        g.clear();
-        g.node.setPosition(0, 0, 0);
-        const bottom = -(frame.h - 20) / 2;
-        g.fillColor = hex(K.fade, 20);
-        for (let i = 1; i <= 34; i++) {
-            g.rect(-frame.w / 2, bottom, frame.w, (height * i) / 34);
-            g.fill();
-        }
+    /** 主鈕用直屏組共用的 PremiumButton；貼圖與字色在 ui-spec/skins/premium-kit-default.json */
+    private _renderMain(r: PickerRect, id: GeneralDetailTextId, args: string[], press: () => void): void {
+        const node = premiumChild(this._layer, 'Btn_main');
+        node.active = true;
+        this._place(node, r);
+        PremiumButton.attach(node, { kind: 'primary', text: { key: `ui.general.ux.${id}`, zhTW: GENERAL_DETAIL_TEXT[id], args }, width: r.w, height: r.h, onClick: press });
     }
 
     private _loadSkin(): void {
-        const images: SkinImage[] = [SKIN.frame, SKIN.plate, SKIN.gold.n, SKIN.gold.d, SKIN.goldSmall.n, SKIN.goldSmall.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d];
         const load = (path: string, inset?: SkinImage): void => {
             resources.load(path, Texture2D, (error, texture) => {
                 if (error || !texture || !this.node.isValid) return;
@@ -566,8 +539,51 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
                 if (this.node.active) this.refresh();
             });
         };
-        for (const image of images) load(image.path, image);
-        for (const stat of SKIN.stats) load(stat.icon);
+        const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
+            SKIN.barTrack, SKIN.barFill];
+        for (const image of sliced) load(image.path, image);
+        for (const stat of SKIN.stats) { load(stat.medal); load(stat.icon); }
+        for (const art of SKIN.art) load(art.path);
+        load(SKIN.badge);
+    }
+
+    private _pathOf(art: string): string {
+        return SKIN.art.find((item) => item.name === art)?.path ?? '';
+    }
+
+    /** 整張貼到指定的 Sprite；還沒載到就先不顯示 */
+    private _art(sprite: Sprite, art: string, r: PickerRect, path = this._pathOf(art)): void {
+        const frame = this._skin.get(path);
+        sprite.node.active = !!frame;
+        if (!frame) return;
+        sprite.spriteFrame = frame;
+        this._place(sprite.node, r);
+    }
+
+    private _decorSprite(key: string): Sprite {
+        let sprite = this._images.get(key);
+        if (!sprite) {
+            sprite = this._sprite(key, this._decor);
+            this._images.set(key, sprite);
+        }
+        return sprite;
+    }
+
+    private _image(key: string, art: string, r: PickerRect): void {
+        this._art(this._decorSprite(key), art, r);
+    }
+
+    private _imagePath(key: string, path: string, r: PickerRect): void {
+        this._art(this._decorSprite(key), '', r, path);
+    }
+
+    /** 鑄金槽加填色 */
+    private _imageBar(key: string, r: PickerRect, ratio: number, tint: string): void {
+        this._skinSprite(this._decorSprite(`${key}T`), SKIN.barTrack, r);
+        const w = r.w * Math.max(0, Math.min(1, ratio));
+        const bar = this._decorSprite(`${key}F`);
+        bar.color = hex(tint);
+        if (w >= r.h) this._skinSprite(bar, SKIN.barFill, { x: r.x, y: r.y + r.h * 0.08, w, h: r.h * 0.84 });
     }
 
     /** 把一張皮貼到格子上：依高度等比縮放，兩端的造型不變形，中段拉長。貼圖還沒到回 false */
@@ -594,7 +610,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         }
         const state = view.kind === 'off' ? 'd' : 'n';
         const square = r.w < r.h * 1.4;
-        const set = square ? SKIN.seal : view.kind !== 'gold' ? SKIN.jade : r.w >= r.h * 2.6 ? SKIN.gold : SKIN.goldSmall;
+        const set = square ? SKIN.seal : view.kind === 'gold' ? SKIN.gold : SKIN.jade;
         const image = set[state];
         if (this._skinSprite(skin, image, r)) {
             node.getChildByName('Bg')!.getComponent(Graphics)!.clear();
@@ -606,65 +622,21 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         else this._outline(label, 3);
     }
 
-    /** 銅印小圓鈕：圖示用向量畫 */
-    private _seal(name: string, r: PickerRect, glyph: Glyph, press: () => void): void {
+    /** 銅印小鈕加圖示 */
+    private _tool(name: string, r: PickerRect, art: string, press: () => void): void {
         this._button(name, r, { label: '', size: 30, kind: 'dark', press });
         const node = this._layer.getChildByName(`Btn_${name}`)!;
-        let g = node.getChildByName('Glyph')?.getComponent(Graphics) ?? null;
-        if (!g) g = this._child('Glyph', node).addComponent(Graphics);
-        this._glyph(g, glyph, Math.min(r.w, r.h) * 0.22);
+        let icon = node.getChildByName('Art')?.getComponent(Sprite) ?? null;
+        if (!icon) icon = this._sprite('Art', node);
+        const frame = this._skin.get(this._pathOf(art));
+        icon.node.active = !!frame;
+        icon.spriteFrame = frame ?? null;
+        const size = Math.min(r.w, r.h) * 0.62;
+        icon.node.getComponent(UITransform)!.setContentSize(size, size);
     }
 
-    /** 圓鈕加下面一行名稱 */
-    private _labelled(name: string, r: PickerRect, glyph: Glyph, text: string, press: () => void): void {
-        const d = Math.min(r.w, r.h - 30);
-        this._seal(name, { x: r.x + (r.w - d) / 2, y: r.y, w: d, h: d }, glyph, press);
-        this._outline(this._text(`${name}Cap`, text, { x: r.x, y: r.y + d, w: r.w, h: r.h - d }, 26, K.text, 'center', true), 3);
-    }
-
-    /** 缺的小圖示先用向量圖頂著；u 是半徑 */
-    private _glyph(g: Graphics, glyph: Glyph, u: number): void {
-        g.clear();
-        g.strokeColor = g.fillColor = hex(K.number);
-        g.lineWidth = Math.max(5, u * 0.22);
-        const line = (...p: number[]): void => {
-            g.moveTo(p[0] * u, p[1] * u);
-            for (let i = 2; i < p.length; i += 2) g.lineTo(p[i] * u, p[i + 1] * u);
-            g.stroke();
-        };
-        if (glyph === 'back') {
-            line(-0.2, 0.8, -0.9, 0.2, -0.2, -0.4);
-            line(-0.9, 0.2, 0.4, 0.2, 0.8, -0.2, 0.8, -0.7);
-        } else if (glyph === 'more') {
-            for (const x of [-0.7, 0, 0.7]) g.circle(x * u, 0, u * 0.2);
-            g.fill();
-        } else if (glyph === 'skills') {
-            line(-0.7, -0.7, 0.8, 0.8);
-            line(0.35, 0.85, 0.85, 0.85, 0.85, 0.35);
-            line(-0.75, -0.1, -0.1, -0.75);
-        } else if (glyph === 'bonds') {
-            g.circle(-0.45 * u, 0.35 * u, 0.34 * u);
-            g.circle(0.45 * u, 0.35 * u, 0.34 * u);
-            g.stroke();
-            line(-1, -0.7, -0.45, -0.15, 0, -0.55, 0.45, -0.15, 1, -0.7);
-        } else if (glyph === 'story') {
-            line(0, 0.55, -0.9, 0.75, -0.9, -0.55, 0, -0.75, 0.9, -0.55, 0.9, 0.75, 0, 0.55, 0, -0.75);
-        } else if (glyph === 'gift') {
-            line(-0.75, 0.2, -0.75, -0.75, 0.75, -0.75, 0.75, 0.2);
-            line(-0.9, 0.2, 0.9, 0.2, 0.9, 0.5, -0.9, 0.5, -0.9, 0.2);
-            line(0, -0.75, 0, 0.5, -0.5, 0.95, 0, 0.5, 0.5, 0.95);
-        } else if (glyph === 'gear') {
-            line(0, 0.9, 0.8, 0.6, 0.65, -0.35, 0, -0.9, -0.65, -0.35, -0.8, 0.6, 0, 0.9);
-            line(0, 0.45, 0, -0.4);
-        } else {
-            const p: number[] = [];
-            for (let i = 0; i <= 10; i++) {
-                const far = i % 2 === 0 ? 1 : 0.45;
-                const a = Math.PI / 2 + (i * Math.PI) / 5;
-                p.push(far * Math.cos(a), far * Math.sin(a));
-            }
-            line(...p);
-        }
+    private _brush(label: Label): void {
+        label.fontFamily = SKIN.font.brush;
     }
 
     private _outline(label: Label, width: number): void {
@@ -860,6 +832,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         } else if (popup.kind === 'move') {
             this._text('popTitle', popup.move.name, R.title, 42, K.gold, 'center', true);
             this._paragraph('popMove', popup.move.full, R.body, 34, K.text, 'left');
+        } else if (popup.kind === 'stat') {
+            const view = buildStats(ctx);
+            this._text('popTitle', t('tab_stats'), R.title, 42, K.gold, 'center', true);
+            const rows = [0, 2, 4].map((i) => view.stats.slice(i, i + 2).map((row) => `${row.label}　${row.value}`).join('　　　'));
+            if (view.troopsText) rows.push(t('troops_line', view.troopsText));
+            this._paragraph('popStat', rows.join('\n'), R.body, 34, K.text, 'center');
         } else if (popup.kind === 'bio') {
             this._text('popTitle', t('bio'), R.title, 42, K.gold, 'center', true);
             this._paragraph('popBio', popup.text, R.body, 32, K.text, 'left');
@@ -973,10 +951,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     /** 立繪：同一位不重載；第一個路徑沒有圖就試下一個 */
-    private _showFigure(ctx: GeneralDetailContext, r: PickerRect, clip: PickerRect): void {
+    private _showFigure(ctx: GeneralDetailContext, at: { x: number; y: number; h: number }, clip: PickerRect): void {
         this._place(this._clip, clip);
-        this._figure.node.getComponent(UITransform)!.setContentSize(r.w, r.h);
-        this._figure.node.setPosition(r.x + r.w / 2 - clip.x - clip.w / 2, clip.y + clip.h / 2 - r.y - r.h / 2, 0);
+        this._figureAt = at;
+        this._clipAt = clip;
+        this._fitFigure();
         const general = ctx.general;
         if (this._figureFor === general.id) return;
         this._releaseFigure();
@@ -985,11 +964,28 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._tryFigure([art.primary].concat(art.fallbacks), general.id);
     }
 
+    /** 高度固定，寬度照原圖比例，超出的裁掉：不拉寬也不壓扁 */
+    private _fitFigure(): void {
+        const frame = this._figure.spriteFrame;
+        const at = this._figureAt;
+        const clip = this._clipAt;
+        const w = frame ? (at.h * frame.originalSize.width) / frame.originalSize.height : 0;
+        const x = at.x - clip.x - clip.w / 2;
+        const y = clip.y + clip.h / 2 - at.y - at.h / 2;
+        this._figureShadow.spriteFrame = frame;
+        for (const [sprite, dx, dy] of [[this._figure, 0, 0], [this._figureShadow, 12, -16]] as const) {
+            sprite.node.getComponent(UITransform)!.setContentSize(w, at.h);
+            sprite.node.setPosition(x + dx, y + dy, 0);
+        }
+    }
+
     private _tryFigure(paths: readonly string[], generalId: string): void {
         if (paths.length === 0 || !this.node.isValid || this._figureFor !== generalId) return;
         this._figureHandle = getBigImageCache().acquire(paths[0].replace(/\/spriteFrame$/, ''), {
             onFull: (frame) => {
-                if (this.node.isValid && this._figureFor === generalId) this._figure.spriteFrame = frame;
+                if (!this.node.isValid || this._figureFor !== generalId) return;
+                this._figure.spriteFrame = frame;
+                this._fitFigure();
             },
             onError: () => {
                 // 晚一拍再換下一張：失敗可能在 acquire 還沒回傳時就通知
@@ -1005,7 +1001,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
     private _releaseFigure(): void {
         // 先從畫面拿掉再放開，貼圖才真的釋放
-        this._figure.spriteFrame = null;
+        this._figure.spriteFrame = this._figureShadow.spriteFrame = null;
         this._figureHandle?.release();
         this._figureHandle = null;
         this._figureFor = '';

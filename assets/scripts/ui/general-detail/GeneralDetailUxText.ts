@@ -110,7 +110,9 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     bio: '生平',
     read: '看全文 ›',
     power: '戰力',
-    gift_short: '送禮',
+    hero_line: '{0}・{1}・{2} 歲',
+    hero_line_noage: '{0}・{1}',
+    tally_mark: '虎',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 
