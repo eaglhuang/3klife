@@ -799,6 +799,8 @@ export class LobbyScene extends Component {
     private _spiritFamilyOverviewHost: UIScreenPreviewHost | null = null;
     private _hallThemeFrame: HallThemeFrame | null = null;
     private _bloodlineMirrorLoadingHost: UIScreenPreviewHost | null = null;
+    /** Re-applies the runtime texts of a mirror page after its layout is rebuilt */
+    private readonly _mirrorRedraw = new Map<UIScreenPreviewHost, () => void>();
     private _bloodlineMirrorAwakeningHost: UIScreenPreviewHost | null = null;
     private _bloodlineMirrorAscensionHost: UIScreenPreviewHost | null = null;
     private _bloodlineMirrorUnownedHost: UIScreenPreviewHost | null = null;
@@ -8476,6 +8478,13 @@ export class LobbyScene extends Component {
             { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
         ]);
 
+        // Rotation while a mirror page is open (or before it is shown): rebuild in place and restore its runtime texts
+        for (const host of [this._spiritFamilyOverviewHost, this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
+            if (!host) continue;
+            host.rebuildWhileHidden = true;
+            rebuildOnRotate(host, () => { this._mirrorRedraw.get(host)?.(); });
+        }
+
         // 命鏡低頻動效（BMV3-04）：霧化、呼吸光、英靈淡閃
         for (const host of [this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
             if (host) startMirrorAmbientMotion(host);
@@ -9327,8 +9336,12 @@ export class LobbyScene extends Component {
                 this._bringNodeToFront(host.node);
                 await host.showScreen('bloodline-mirror-loading-screen');
                 const overviewPayload = payload as SpiritFamilyOverviewOpenPayload | undefined;
-                this._applySpiritFamilyOverviewState(host.binder, overviewPayload);
-                await this._applyBloodlineMirrorTip(host.binder, overviewPayload);
+                const redraw = async (): Promise<void> => {
+                    this._applySpiritFamilyOverviewState(host.binder, overviewPayload);
+                    await this._applyBloodlineMirrorTip(host.binder, overviewPayload);
+                };
+                this._mirrorRedraw.set(host, () => { void redraw(); });
+                await redraw();
             },
             hide: () => {
                 this._spiritFamilyOverviewHost!.node.active = false;
@@ -9909,7 +9922,9 @@ export class LobbyScene extends Component {
     /** 開命鏡結果頁並蓋上結果文字；按鈕沿用 goBack，回到開啟前的畫面。 */
     private async _showBloodlineStageResult(uiId: UIID, host: UIScreenPreviewHost | null, texts: MirrorStageResultTexts): Promise<void> {
         await services().ui.open(uiId);
-        host?.binder?.setTexts(texts);
+        if (!host) return;
+        this._mirrorRedraw.set(host, () => { host.binder?.setTexts(texts); });
+        host.binder?.setTexts(texts);
     }
 
     /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
@@ -9952,8 +9967,7 @@ export class LobbyScene extends Component {
     public async openBloodlineInfusionResult(card: SpiritCard, duplicateCardValue: number, generalId?: string): Promise<boolean> {
         const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId);
         if (!texts) return false;
-        await services().ui.open(UIID.BloodlineMirrorAscension);
-        this._bloodlineMirrorAscensionHost?.binder?.setTexts(texts);
+        await this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, texts);
         return true;
     }
 
