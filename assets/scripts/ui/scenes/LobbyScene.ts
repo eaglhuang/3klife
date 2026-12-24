@@ -1441,9 +1441,9 @@ export class LobbyScene extends Component {
     }
 
     protected onDestroy(): void {
+        this._cancelMountScheduler();
         this._outingFlow?.dispose();
         clearReturnFromBattle();
-        this._cancelMountScheduler();
         this.unschedule(this._tickRotateGate);
         this.unschedule(this._tickOverlayRules);
         setOrientationReloadGate(null);

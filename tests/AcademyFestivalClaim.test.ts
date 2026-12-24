@@ -314,14 +314,25 @@ export function createAcademyFestivalClaimSuite(): TestSuite {
         }
     });
 
-    suite.test('直式演到一半轉橫屏：改簡單結果頁，不中斷', async () => {
+    suite.test('直式演到一半轉橫屏：停在原段落、不重播不中斷，看完只回報一次', async () => {
         const p = show({ width: 1080, height: 1920 }, true);
         assert.isFalse(simple(p.items()));
-        p.rotate({ width: 1920, height: 1080 });
-        assert.isTrue(simple(p.items()));
-        assert.isTrue(p.page.open);
+        p.press('next'); // 先把開場演完，再按一次換到下一段
         p.press('next');
-        assert.isTrue(await p.shown!);
+        p.rotate({ width: 1920, height: 1080 });
+        assert.isFalse(simple(p.items()), '轉橫屏不退成簡單結果頁');
+        assert.isTrue(p.page.open, '轉向不中斷');
+        assert.isTrue(p.items().filter((i) => i.k === 'text').length > 0, '轉向後仍有畫面');
+        let settled = 0;
+        let result = false;
+        void p.shown!.then((r) => { settled++; result = r; });
+        for (let i = 0; i < 10 && p.page.open; i++) p.press('next');
+        await p.shown!;
+        assert.isFalse(p.page.open, '按到最後頁會關');
+        assert.equals(1, settled, '看完只回報一次');
+        assert.isTrue(result, '看完回 true，流程才發獎（獎勵只入帳一次）');
+        p.press('next');
+        assert.equals(1, settled, '關閉後再按不會重複回報');
     });
 
     suite.test('簡單結果頁：橫直屏手機字≥12px、鈕≥60px、不出界、字放得下', () => {
