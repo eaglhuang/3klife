@@ -191,6 +191,11 @@ export class Node {
         return this._components.find(c => c instanceof type) || null;
     }
 
+    getComponents<T = any>(type: (new (...args: any[]) => T) | string): T[] {
+        if (!type || typeof type !== 'function') return [];
+        return this._components.filter(c => c instanceof type) as T[];
+    }
+
     addChild(node: Node): void { node.parent = this; }
     insertChild(node: Node, _index: number): void { node.parent = this; }
     getChildByName(name: string): Node | null { return this.children.find(c => c.name === name) || null; }
