@@ -175,6 +175,188 @@
       "screen": "general",
       "maxWidth": 8,
       "note": "關係頁沒有任何關係時的按鈕，點了開大街"
+    },
+    {
+      "key": "ui.general.ux.id_no",
+      "zhTW": "編號",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_title",
+      "zhTW": "官職",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_template",
+      "zhTW": "模板",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_faction",
+      "zhTW": "陣營",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_gender",
+      "zhTW": "性別",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_role",
+      "zhTW": "角色",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_status",
+      "zhTW": "狀態",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_age",
+      "zhTW": "年齡",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_growth",
+      "zhTW": "成長",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；成長曲線小標"
+    },
+    {
+      "key": "ui.general.ux.id_source",
+      "zhTW": "來源",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_unknown",
+      "zhTW": "未知",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁；查不到資料時的值"
+    },
+    {
+      "key": "ui.general.ux.age_fmt",
+      "zhTW": "{0} 歲",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁年齡；{0}=歲數"
+    },
+    {
+      "key": "ui.general.ux.career_none",
+      "zhTW": "尚未出征",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；沒有出征紀錄"
+    },
+    {
+      "key": "ui.general.ux.career_line",
+      "zhTW": "{0} 勝 {1} 敗 斬 {2} 人",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "資料頁生涯；{0}=勝場 {1}=敗場 {2}=擊殺數"
+    },
+    {
+      "key": "ui.general.ux.career_rate",
+      "zhTW": "勝率 {0}%",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "資料頁生涯；{0}=勝率百分比"
+    },
+    {
+      "key": "ui.general.ux.career_rate_none",
+      "zhTW": "勝率 —",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；沒有出征紀錄"
+    },
+    {
+      "key": "ui.general.ux.career_wins",
+      "zhTW": "勝場",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_losses",
+      "zhTW": "敗場",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_kills",
+      "zhTW": "擊殺數",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_damage",
+      "zhTW": "傷害總量",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_guard",
+      "zhTW": "守護力",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_season",
+      "zhTW": "本季",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁生涯；本賽季小標"
+    },
+    {
+      "key": "ui.general.ux.career_season_line",
+      "zhTW": "{0} 勝 {1} 敗 斬 {2} 人",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "資料頁生涯；本季，{0}=勝 {1}=敗 {2}=擊殺"
+    },
+    {
+      "key": "ui.general.ux.career_milestones",
+      "zhTW": "里程碑",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁生涯；小標"
+    },
+    {
+      "key": "ui.general.ux.career_milestones_none",
+      "zhTW": "尚未達成",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；沒有里程碑"
+    },
+    {
+      "key": "ui.general.ux.career_retire",
+      "zhTW": "退役評價",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；小標"
     }
   ]
 }
