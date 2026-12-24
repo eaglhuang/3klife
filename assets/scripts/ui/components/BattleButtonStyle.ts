@@ -400,7 +400,8 @@ export class BattleButtonStyle extends Component {
         const id = this._opts.icon;
         if (!g || !id) return;
         g.clear();
-        g.lineWidth = 2.2;
+        // 手機版面把圖示放大兩三倍，線寬要跟著加粗，不然只剩髮絲線
+        g.lineWidth = this._iconSizeResolved > 40 ? this._iconSizeResolved / 12 : 2.2;
         g.lineCap = Graphics.LineCap.ROUND;
         g.lineJoin = Graphics.LineJoin.ROUND;
         g.strokeColor = rgba(v.icon, 255);

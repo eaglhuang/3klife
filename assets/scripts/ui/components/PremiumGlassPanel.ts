@@ -3,9 +3,11 @@
  * PremiumGlassPanel — translucent blue backing of the 'glass' style. Pass `bare: true` for a row
  * (for example an officer list) that keeps its box but draws no backing plate.
  */
-import { _decorator, Component, Node, Sprite, UITransform } from 'cc';
+import { _decorator, Color, Component, Node, Sprite, UITransform } from 'cc';
 import { layoutGlassPanel } from '../core/PremiumKitLogic';
 import { PremiumKit, premiumSprite } from './PremiumKit';
+import { SolidBackground } from './SolidBackground';
+import { GradientBackground } from './GradientBackground';
 
 const { ccclass } = _decorator;
 
@@ -26,6 +28,24 @@ export class PremiumGlassPanel extends Component {
         const panel = node.getComponent(PremiumGlassPanel) ?? node.addComponent(PremiumGlassPanel);
         panel.setup(options);
         return panel;
+    }
+
+    /**
+     * Swaps a node's own flat backing for the glass plate without adding a child (safe inside Layout nodes).
+     * Used by phone battle popups whose backing comes from a ui-spec skin.
+     */
+    static async skinOwnSprite(node: Node): Promise<void> {
+        const kit = await PremiumKit.load();
+        if (!kit || !node.isValid) return;
+        for (const flat of [node.getComponent(SolidBackground), node.getComponent(GradientBackground)]) {
+            if (flat) flat.enabled = false;
+        }
+        const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
+        sprite.enabled = true;
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.type = Sprite.Type.SLICED;
+        sprite.spriteFrame = kit.glassFrame('panel', 'normal');
+        sprite.color = new Color(255, 255, 255, 255);
     }
 
     setup(options: PremiumGlassPanelOptions): void {
