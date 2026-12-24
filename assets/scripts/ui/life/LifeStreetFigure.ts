@@ -36,26 +36,101 @@ export interface StreetPerson { readonly id: string; readonly sceneId: string }
 /**
  * 大街站位：左右平均散開、前後錯開。大致照所在店家由左到右排，所以人還是靠近他要去的店。
  * 每人附一塊自己的走動範圍，走動時也不會擠到一起。
+ * avoid＝會蓋住小人的浮層（世界座標、與 layout 同一座標系）：站位不進去。
+ * 理想站位若已不互疊、也沒進浮層，就照舊算法輸出（結果不變）；否則改用逐一挑位（找最近的不擠、不進浮層的位置）。
  */
-export function spreadStreetPeople(people: readonly StreetPerson[], layout: StreetLayout, viewH: number): Record<string, { x: number; y: number; yard: Rect }> {
+export function spreadStreetPeople(people: readonly StreetPerson[], layout: StreetLayout, viewH: number, avoid: readonly Rect[] = []): Record<string, { x: number; y: number; yard: Rect }> {
     const g = layout.ground;
     const centerX: Record<string, number> = {};
     for (const c of layout.cells) centerX[c.sceneId] = c.cell.x + c.cell.w / 2;
     const sorted = people.slice().sort((a, b) => (centerX[a.sceneId] ?? 0) - (centerX[b.sceneId] ?? 0) || (a.id < b.id ? -1 : 1));
     const slotW = g.w / Math.max(1, sorted.length);
+    const portrait = layout.portrait;
+    const bandOf = (y: number) => Math.max(g.y, y - g.h * 0.1);
+    const topOf = (y: number) => Math.min(g.y + g.h, y + g.h * 0.1);
+    const bodyAt = (x: number, y: number): Box => ({ x, y, w: streetBodyWidth(viewH, portrait, y), h: streetFigureHeight(viewH, portrait, y) });
+    const hitsAvoid = (b: Box): boolean => avoid.some((r) => boxHitsRect(b, r));
+    const idealX = sorted.map((_, i) => g.x + slotW * (i + 0.5));
+    const idealY = sorted.map((_, i) => g.y + g.h * DEPTH_PATTERN[i % DEPTH_PATTERN.length]);
+    const idealBodies = sorted.map((_, i) => bodyAt(idealX[i], idealY[i]));
+    let clean = !idealBodies.some((b) => hitsAvoid(b));
+    for (let i = 0; clean && i < idealBodies.length; i++) for (let j = i + 1; j < idealBodies.length; j++) if (bodiesCrowded(idealBodies[i], idealBodies[j])) { clean = false; break; }
     const out: Record<string, { x: number; y: number; yard: Rect }> = {};
+    if (clean) {
+        sorted.forEach((p, i) => {
+            const x = idealX[i];
+            const y = idealY[i];
+            const y0 = bandOf(y);
+            const top = topOf(y);
+            // 走動範圍收在自己那一格內（身體最寬的時候是腳在最低處）：鄰居的身體就不會疊上來
+            const half = Math.max(0, slotW / 2 - streetBodyWidth(viewH, portrait, y0) / 2);
+            out[p.id] = { x, y, yard: { x: x - half, y: y0, w: half * 2, h: top - y0 } };
+        });
+        return out;
+    }
+    // 逐一挑位：每人在六個前後排的候選點中，取「離理想位置最近、不擠到已排好的人、不進浮層」的一個
+    const placed: { x: number; y: number; body: Box }[] = [];
+    const picks = sorted.map((_, i) => {
+        const want = i % DEPTH_PATTERN.length;
+        const cands: { x: number; y: number; cost: number }[] = [];
+        DEPTH_PATTERN.forEach((f, r) => {
+            const y = g.y + g.h * f;
+            const bw = streetBodyWidth(viewH, portrait, y);
+            const step = Math.max(1, bw / 8);
+            for (let x = g.x + bw / 2; x <= g.x + g.w - bw / 2 + 1e-6; x += step) {
+                cands.push({ x, y, cost: Math.abs(x - idealX[i]) + Math.abs(r - want) * slotW * 0.5 });
+            }
+        });
+        cands.sort((a, b) => a.cost - b.cost || a.x - b.x || a.y - b.y);
+        const ok = cands.find((c) => {
+            const b = bodyAt(c.x, c.y);
+            return !hitsAvoid(b) && !placed.some((q) => bodiesCrowded(q.body, b));
+        });
+        const pick = ok ?? { x: idealX[i], y: idealY[i] };
+        placed.push({ x: pick.x, y: pick.y, body: bodyAt(pick.x, pick.y) });
+        return pick;
+    });
+    // 走動範圍：不跨到鄰居的那一半、不進浮層（與鄰居同一高度帶才有影響）
     sorted.forEach((p, i) => {
-        const x = g.x + slotW * (i + 0.5);
-        const y = g.y + g.h * DEPTH_PATTERN[i % DEPTH_PATTERN.length];
-        const band = g.h * 0.1;
-        const y0 = Math.max(g.y, y - band);
-        const top = Math.min(g.y + g.h, y + band);
-        // 走動範圍收在自己那一格內（身體最寬的時候是腳在最低處）：鄰居的身體就不會疊上來
-        const half = Math.max(0, slotW / 2 - streetBodyWidth(viewH, layout.portrait, y0) / 2);
-        out[p.id] = { x, y, yard: { x: x - half, y: y0, w: half * 2, h: top - y0 } };
+        const { x, y } = picks[i];
+        const y0 = bandOf(y);
+        const top = topOf(y);
+        const bwMax = streetBodyWidth(viewH, portrait, y0);
+        const spanLo = y0;
+        const spanHi = top + streetFigureHeight(viewH, portrait, y0);
+        let lo = g.x + bwMax / 2;
+        let hi = g.x + g.w - bwMax / 2;
+        picks.forEach((q, j) => {
+            if (j === i) return;
+            const bq = streetBodyWidth(viewH, portrait, bandOf(q.y));
+            const hq = streetFigureHeight(viewH, portrait, bandOf(q.y));
+            if (q.y >= spanHi || q.y + hq <= spanLo) return;
+            const mid = (q.x + x) / 2;
+            const gap = (bwMax + bq) / 4;
+            if (q.x < x) lo = Math.max(lo, mid + gap);
+            else if (q.x > x) hi = Math.min(hi, mid - gap);
+        });
+        for (const r of avoid) {
+            if (r.y + r.h <= spanLo || r.y >= spanHi) continue;
+            const rc = r.x + r.w / 2;
+            if (rc < x) lo = Math.max(lo, r.x + r.w + bwMax / 2);
+            else hi = Math.min(hi, r.x - bwMax / 2);
+        }
+        lo = Math.min(lo, x);
+        hi = Math.max(hi, x);
+        out[p.id] = { x, y, yard: { x: lo, y: y0, w: hi - lo, h: top - y0 } };
     });
     return out;
 }
+
+/** 身體矩形（腳在 y、中心在 x）與矩形（左下角原點）是否有重疊 */
+function boxHitsRect(b: Box, r: Rect): boolean {
+    const bl = b.x - b.w / 2;
+    const br = b.x + b.w / 2;
+    return bl < r.x + r.w && r.x < br && b.y < r.y + r.h && r.y < b.y + b.h;
+}
+
+interface Box { x: number; y: number; w: number; h: number }
 
 /** 身體寬約為身高的 0.7（與點選範圍同一個比例） */
 export const BODY_W_FRAC = 0.7;

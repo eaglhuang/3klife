@@ -642,6 +642,8 @@ export class LifeProtoScene extends Component {
     private swipeHint: Label | null = null;
     private swipeHintBg: Node | null = null;
     private swipeHintKey = '';
+    /** 「往右滑」底板目前的矩形（畫面座標）；隱藏時為 null */
+    private swipeHintRect: Rect | null = null;
     /** 圓角底板：子節點 Graphics；只在尺寸或半徑改變時重畫 */
     private swipeHintRound: Node | null = null;
     private swipeHintShape = new SwipeHintShapeCache();
@@ -3010,6 +3012,19 @@ export class LifeProtoScene extends Component {
         return this.isBigHeadStreet() && this.isPlayerStreet() ? longStreetWorldWidth(base, this.h) : base;
     }
 
+    /** 大街上會蓋住小人的浮層（找人鈕、信封鈕、路上事件橫條）；站位要讓開它們（畫面座標，原點在中心） */
+    private streetOverlayRects(): Rect[] {
+        const out: Rect[] = [];
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        out.push({ x: find.x, y: find.y, w: find.w, h: find.h });
+        const bar = this.streetEncounter?.barRect() ?? null;
+        if (bar) out.push({ x: bar.x, y: bar.y, w: bar.w, h: bar.h });
+        const box = layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
+        if (box.fits) out.push({ x: box.x, y: box.y, w: box.w, h: box.h });
+        if (this.swipeHintRect) out.push(this.swipeHintRect);
+        return out;
+    }
+
     /** 玩家大街的散開站位（只排站得出來的人）；原型街回空物件，沿用各店門前的站位 */
     private streetSpots(people: readonly { id: string; sceneId: string; shown: boolean }[]): ReturnType<typeof spreadStreetPeople> {
         this.streetOverflow = new Set<string>();
@@ -3017,13 +3032,16 @@ export class LifeProtoScene extends Component {
         // 橫式只排「站在大街上」的人；店裡的人不佔格（否則街上的人會擠在左邊）
         if (!this.layout.portrait) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
-            const spots = spreadLandscapeFigures(onStreet, this.w, this.h, this.feetBand(this.streetWorldW()));
+            const spots = spreadLandscapeFigures(onStreet, this.w, this.h, this.feetBand(this.streetWorldW()), this.streetOverlayRects());
             // 排不下的（超過上限）不站出來，改列頭像欄
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
         }
         // 只排站在大街上的人：店裡的人不佔格，不然街上的人會擠在一邊
-        return spreadStreetPeople(people.filter((p) => p.shown && (!this.streetBandOn || p.sceneId === STREET_SCENE_ID)), this.layout, this.h);
+        // 浮層是畫面固定的，街景可平移：站位以「開場鏡位」換算成世界座標避讓（不做跟隨）
+        const panOpen = clampPan(this.worldW, this.worldW, this.w);
+        const avoid = this.streetOverlayRects().map((r) => ({ x: r.x - panOpen, y: r.y, w: r.w, h: r.h }));
+        return spreadStreetPeople(people.filter((p) => p.shown && (!this.streetBandOn || p.sceneId === STREET_SCENE_ID)), this.layout, this.h, avoid);
     }
 
     /** 帶路家臣優先挑站得出來（有全身圖）的；一位都沒有就照原名單 */
@@ -4086,6 +4104,7 @@ export class LifeProtoScene extends Component {
         if (!n || this.anyOverlayOpen()) {
             if (this.swipeHint) this.swipeHint.node.active = false;
             if (this.swipeHintBg) this.swipeHintBg.active = false;
+            this.swipeHintRect = null;
             return;
         }
         // 每幀都會進來：家數、尺寸、文字沒變就只把它顯示出來
@@ -4120,6 +4139,7 @@ export class LifeProtoScene extends Component {
         const bgX = this.w / 2 - bgW - this.w * 0.02;
         const bgY = -this.h / 2 + this.h * 0.1 + bgH / 2;
         placeBox(this.swipeHintBg, bgX, bgY, bgW, bgH);
+        this.swipeHintRect = { x: bgX, y: bgY, w: bgW, h: bgH };
         // 圓角只在尺寸或半徑改變時重畫（文字變化不重畫）
         const radius = swipeHintRadius(bgH, css);
         if (this.swipeHintRound && this.swipeHintShape.update(bgW, bgH, radius)) {
