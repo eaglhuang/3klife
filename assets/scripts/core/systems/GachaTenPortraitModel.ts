@@ -46,7 +46,11 @@ export function gachaTenSubtitle(t: GachaTenTranslate | undefined, count: number
     return isPlainBatch(topLabel) ? base : gachaTenText(t, 'ui.gacha.ten.top', base, topLabel);
 }
 
-export interface GachaTenConfirmSide { readonly caption: string; readonly button: string }
+export interface GachaTenConfirmSide {
+    readonly caption: string;
+    /** Button word as key plus fallback: the shared button translates it itself */
+    readonly button: { readonly key: GachaTenTextKey; readonly zhTW: string };
+}
 
 export interface GachaTenConfirm {
     readonly title: string;
@@ -59,14 +63,18 @@ export interface GachaTenConfirm {
     readonly foot: string;
 }
 
+function buttonText(key: GachaTenTextKey): GachaTenConfirmSide['button'] {
+    return { key, zhTW: GACHA_TEN_TEXT_ZH_TW[key] };
+}
+
 export function rerollConfirm(t: GachaTenTranslate | undefined, count: number, topLabel: string, topName: string): GachaTenConfirm {
     const tx = (key: GachaTenTextKey, ...args: string[]): string => gachaTenText(t, key, ...args);
     return {
         title: tx('ui.gacha.ten.reroll_title'),
         message: tx('ui.gacha.ten.reroll_message', String(count)),
         warning: tx('ui.gacha.ten.reroll_warning', topLabel, topName),
-        no: { caption: tx('ui.gacha.ten.reroll_keep', topLabel, topName), button: tx('ui.gacha.ten.reroll_no') },
-        yes: { caption: tx('ui.gacha.ten.reroll_new', String(count)), button: tx('ui.gacha.ten.reroll_yes') },
+        no: { caption: tx('ui.gacha.ten.reroll_keep', topLabel, topName), button: buttonText('ui.gacha.ten.reroll_no') },
+        yes: { caption: tx('ui.gacha.ten.reroll_new', String(count)), button: buttonText('ui.gacha.ten.reroll_yes') },
         foot: tx('ui.gacha.ten.reroll_foot'),
     };
 }
@@ -78,8 +86,8 @@ export function leaveConfirm(t: GachaTenTranslate | undefined, count: number, fr
         title: tx('ui.gacha.ten.leave_title'),
         message: tx('ui.gacha.ten.leave_message', String(count)),
         warning: freeReroll ? tx('ui.gacha.ten.leave_warning') : '',
-        no: { caption: tx('ui.gacha.ten.leave_stay'), button: tx('ui.gacha.ten.leave_no') },
-        yes: { caption: tx('ui.gacha.ten.leave_go'), button: tx('ui.gacha.ten.leave_yes') },
+        no: { caption: tx('ui.gacha.ten.leave_stay'), button: buttonText('ui.gacha.ten.leave_no') },
+        yes: { caption: tx('ui.gacha.ten.leave_go'), button: buttonText('ui.gacha.ten.leave_yes') },
         foot: '',
     };
 }
