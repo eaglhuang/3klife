@@ -332,6 +332,14 @@ export class LifeCityQHeadModel {
         this.show(a, r.emote, r.line);
     }
 
+    /** 站住（圓形選單開著時）；屋裡、飛行中、被抓著不動 */
+    public stand(id: string, sec: number): void {
+        const a = this.find(id);
+        if (!a || a.state === 'held' || a.state === 'fly' || a.state === 'inside') return;
+        this.release(a);
+        this.enter(a, 'idle', sec);
+    }
+
     /** 勸和：鬥嘴中的兩人各退一步。不影響好感 */
     public mediate(id: string): boolean {
         const a = this.find(id);

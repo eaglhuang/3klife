@@ -1,0 +1,61 @@
+/**
+ * LifeVenueDoings — 店內每個人「各做不同事」（純邏輯，不 import cc）
+ *
+ *  - 行程動作（打鐵、聊天、喝酒、端茶，見 LifeShopScene）優先；閒著的人依店的偏好各分一件不同的事。
+ *  - 事情沿用 LifeDailyActs 的種類（吃東西、買東西、下棋、練武）加上喝酒、聊天。
+ *  - 同樣輸入得到同樣結果；下棋要兩個人，湊不到就改做別的。
+ */
+import { DAILY_ACT_ICONS } from './LifeDailyActs';
+import { shopActIcon, type ShopAct } from './LifeShopScene';
+
+export type VenueDoing = 'drink' | 'chat' | 'eat' | 'chess' | 'drill' | 'buy' | 'smith' | 'serve';
+
+const DEFAULT_POOL: readonly VenueDoing[] = ['chat', 'eat', 'chess', 'drink', 'drill', 'buy'];
+
+const POOL_BY_VENUE: Readonly<Record<string, readonly VenueDoing[]>> = {
+    mkt_teahouse: ['chat', 'chess', 'eat', 'drink'],
+    mkt_tavern: ['drink', 'eat', 'chat', 'chess'],
+    mkt_inn: ['eat', 'drink', 'chat', 'chess'],
+    mkt_smithy: ['drill', 'chat', 'eat', 'drink'],
+};
+
+function poolOf(venueId: string): readonly VenueDoing[] {
+    const own = POOL_BY_VENUE[venueId];
+    if (own) return own;
+    if (venueId.indexOf('mil_') === 0) return ['drill', 'chess', 'chat', 'eat', 'drink'];
+    if (venueId.indexOf('mkt_') === 0) return ['buy', 'chat', 'eat', 'chess', 'drink'];
+    return DEFAULT_POOL;
+}
+
+/** ids 依站位傳入；scheduled 是行程已排好的動作（idle＝沒事） */
+export function assignVenueDoings(venueId: string, ids: readonly string[], scheduled: Readonly<Record<string, ShopAct>>): Record<string, VenueDoing> {
+    const out: Record<string, VenueDoing> = {};
+    const used: VenueDoing[] = [];
+    const free: string[] = [];
+    ids.slice().sort().forEach((id) => {
+        const act = scheduled[id];
+        if (act && act !== 'idle') { out[id] = act; used.push(act); } else free.push(id);
+    });
+    const pool = poolOf(venueId);
+    let turn = 0;
+    for (let i = 0; i < free.length; i++) {
+        if (out[free[i]]) continue;
+        let doing = pool.filter((d) => used.indexOf(d) < 0 && (d !== 'chess' || i + 1 < free.length))[0];
+        while (!doing) {
+            const next = pool[turn++ % pool.length];
+            if (next !== 'chess') doing = next;
+        }
+        out[free[i]] = doing;
+        used.push(doing);
+        if (doing === 'chess') out[free[++i]] = 'chess';
+    }
+    return out;
+}
+
+/** 頭上的動作圖示（resources 路徑，不含 /texture） */
+export function venueDoingIcon(venueId: string, doing: VenueDoing): string | null {
+    if (doing === 'smith' || doing === 'serve') return shopActIcon(venueId, doing);
+    if (doing === 'drink') return 'life/skill-art/cooking_brew';
+    if (doing === 'chat') return 'life/skill-art/storytelling';
+    return DAILY_ACT_ICONS[doing];
+}

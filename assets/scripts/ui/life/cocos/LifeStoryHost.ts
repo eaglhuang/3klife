@@ -17,10 +17,12 @@ import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/Life
 import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import theaterJson from '../../../../resources/data/life-theater-30.json';
+import theaterLinesJson from '../../../../resources/data/life-theater-lines.json';
+import { services } from '../../../core/managers/ServiceLoader';
 import { dayOfSeq } from '../../../core/life/LifeClock';
 import { lifePairKey } from '../../../core/life/LifeStorySave';
 import {
-    affinityActionForTier, markTheaterPlayed, normalizeLifeTheaterData, pickTheater, theaterRelationFromAffinity, TheaterPerformance, translatedTheaters,
+    affinityActionForTier, markTheaterPlayed, normalizeLifeTheaterData, pickTheater, theaterRelationFromAffinity, TheaterPerformance, playableTheaters,
 } from '../../../core/life/LifeTheater';
 import type { TheaterCue, TheaterEnding, TheaterEntry, TheaterRelation } from '../../../core/life/LifeTheater';
 import {
@@ -44,6 +46,15 @@ import { INTERACTION_MAX_SEC } from '../LifeStreetMotion';
 import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
+
+/** 短劇台詞原文（依目前語系；該語系空白就當沒有） */
+function theaterLine(key: string): string {
+    const row = (theaterLinesJson as unknown as { lines: Record<string, Record<string, string>> }).lines[key];
+    if (!row) return '';
+    let locale = 'zh-TW';
+    try { locale = services().i18n.currentLocale; } catch { /* 測試環境沒有服務：用繁中 */ }
+    return row[locale] ?? '';
+}
 
 const ICON_NODE = 'LifeStoryIcon';
 const BUBBLE_NODE = 'LifeStoryBubble';
@@ -852,7 +863,7 @@ export class LifeStoryHost {
 
     /** 有翻譯、人數關係場景相符、今天這幾對沒演過，才開一齣；否則回 false 走平常的事 */
     private beginTheater(weight: LifeHappeningWeight, list: readonly StoryHostActor[]): boolean {
-        const ready = translatedTheaters(this.theaters, (key) => isShowableLine(this.o.tr(key, ''), key));
+        const ready = playableTheaters(this.theaters, (key) => isShowableLine(this.lineText(key), key));
         if (ready.length === 0 || this.rnd() >= THEATER_CHANCE) return false;
         const day = dayOfSeq(this.o.slotSeq());
         if (day !== this.theaterDay) { this.theaterDay = day; this.theaterPlayed = []; }
@@ -926,7 +937,7 @@ export class LifeStoryHost {
         const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
         if (!layer || !lay || !lay.fits) { this.runTheater(run, run.perf.choose('watch')); return; }
         run.ids.forEach((id) => this.removeChild(id, ICON_NODE));
-        run.node = this.buildLordPanel(layer.node, lay, { actor: run.ids[0], target: run.ids[1] }, this.o.tr(run.perf.theater.titleKey, ''));
+        run.node = this.buildLordPanel(layer.node, lay, { actor: run.ids[0], target: run.ids[1] }, this.o.tr(run.perf.theater.titleKey, '') || undefined);
         this.raiseSkip();
     }
 
@@ -1106,7 +1117,7 @@ export class LifeStoryHost {
     }
 
     private lineText(key: string): string {
-        return this.o.tr(key, LIFE_STORY_LINES_ZH[key] ?? LIFE_LORD_LINES_ZH[key] ?? '');
+        return this.o.tr(key, LIFE_STORY_LINES_ZH[key] ?? LIFE_LORD_LINES_ZH[key] ?? theaterLine(key));
     }
 
     private say(lifeId: string, key: string): void {

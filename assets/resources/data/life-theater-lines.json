@@ -1,0 +1,126 @@
+{
+  "schema": "life-theater-lines.v1",
+  "note": "短劇台詞原文。四語欄位；空字串＝該語系還沒有，該語系不上場。由 tools_node/import-skit-lines.js 併入。",
+  "lines": {
+    "life.theater.t01.beat1": {
+      "zh-TW": "呼……此書難得，容我先寐片刻！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.beat2": {
+      "zh-TW": "在下誠心拜請，還望高人讓出此卷！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.beat3": {
+      "zh-TW": "掌櫃竟說……桌底還有十本同款？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.end.persuade": {
+      "zh-TW": "各拿一本平分茶錢，倒也體面！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t01.end.fan": {
+      "zh-TW": "再拜一拜也無妨，禮多人不怪嘛！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.beat1": {
+      "zh-TW": "看我這招草車借傘，雨再大也別怕！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.beat2": {
+      "zh-TW": "快躲進來！哎呀，竹筐怎麼掀翻了？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.beat3": {
+      "zh-TW": "濕是濕了些，這計策倒還算高明！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.end.watch": {
+      "zh-TW": "哈哈哈，你這身落湯雞也不遑多讓！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t02.end.fan": {
+      "zh-TW": "成啊！再跑一趟，順便借頂鬥笠！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.beat1": {
+      "zh-TW": "茶涼風靜，閣下不妨先坐下來喝口？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.beat2": {
+      "zh-TW": "這壺裡莫非有詐？我偏要坐著瞧瞧！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.beat3": {
+      "zh-TW": "掌櫃，你端白開水來拆我台幹啥？",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.end.persuade": {
+      "zh-TW": "既蒙主公賜真茶，便姑且同飲一盞。",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t03.end.fan": {
+      "zh-TW": "哼，這茶館裡哪來的伏兵，少嚇人！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.beat1": {
+      "zh-TW": "聽我吹這一曲，保證魚兒爭相上鉤！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.beat2": {
+      "zh-TW": "別吹了！你這調子嚇得我手一抖！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.beat3": {
+      "zh-TW": "魚沒了，線也斷了，真想摔了這笛！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.end.watch": {
+      "zh-TW": "好啦好啦，明日再戰，魚總歸跑不掉！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    },
+    "life.theater.t21.end.fan": {
+      "zh-TW": "跳下去徒手抓？你先跳，我幫你望風！",
+      "zh-CN": "",
+      "en": "",
+      "ja": ""
+    }
+  }
+}
