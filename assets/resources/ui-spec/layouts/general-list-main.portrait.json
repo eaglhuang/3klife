@@ -453,7 +453,7 @@
         "name": "BtnBack",
         "widget": {
           "top": 24,
-          "left": 24
+          "right": 24
         },
         "width": 204,
         "height": 122,
