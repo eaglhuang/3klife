@@ -13,7 +13,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, Sprite, UITransform, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
-import { PHONE_MIN_GAP, PHONE_PORTRAIT_SWITCH, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
 import type { SupportSlotView } from '../../core/systems/BattleSupportRow';
 import { findNodeDeep } from '../core/BattleTouchEnlargeApplier';
 import {
@@ -41,6 +41,8 @@ export interface BattlePhoneHudHost {
     goHome(): void;
     /** 長按奧義鈕時的說明 */
     ultimateHelp(): Promise<{ title: string; body: string } | null>;
+    /** 部將列第一格 */
+    commander(): { generalId: string; name: string } | null;
 }
 
 type PanelId = 'none' | 'menu' | 'help' | 'status' | 'officer' | 'log' | 'skill';
@@ -58,7 +60,6 @@ const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
 const MUTED = new Color(180, 170, 155, 255);
-const RED = new Color(196, 36, 32, 255);
 const PLATE_EDGE = new Color(150, 116, 60, 255);
 const OWN_BAR = new Color(52, 122, 214, 255);
 const ENEMY_BAR = new Color(178, 48, 78, 255);
@@ -206,7 +207,13 @@ export class BattlePhoneHud extends Component {
             () => this._toggle('menu'), battleTr('battle.phone.menu', '選單'));
         const officer = this._officerBtn = this._node('Officer', base, frame, buttons.officer!);
         officer.addComponent(Button).transition = Button.Transition.NONE;
-        officer.on(Button.EventType.CLICK, () => this._later(() => this._toggle('officer')), this);
+        officer.on(Button.EventType.CLICK, () => this._later(() => { if (this._officers().length > 0) this._toggle('officer'); }), this);
+
+        const help = this._button('SkillHelp', base, frame, buttons.skillHelp!, { variant: 'secondary' }, () => {
+            if (this._panel === 'skill') this._openPanel('none'); else this._showUltimateHelp();
+        });
+        const mark = { x: 0, y: 0, w: buttons.skillHelp!.w, h: buttons.skillHelp!.h };
+        this._text(help, 'Mark', frame, mark, mark, 24, IVORY).string = '?';
 
         if (buttons.home) {
             this._homeBtn = this._button('Home', base, frame, buttons.home, { variant: 'secondary', captionKey: 'battle.phone.home' },
@@ -261,7 +268,7 @@ export class BattlePhoneHud extends Component {
         const officers = this._officers();
         const own = battleTr('battle.phone.own_hp', '我城 {0}/{1}', Math.round(s.player.hp), s.player.max);
         const foe = battleTr('battle.phone.enemy_hp', '敵城 {0}/{1}', Math.round(s.enemy.hp), s.enemy.max);
-        const sig = JSON.stringify([s, res, sp, intent, officers.map((v) => [v.generalId, v.title, v.name, v.ready && !!v.activeSkillName]), own]);
+        const sig = JSON.stringify([s, res, sp, intent, officers.map((v) => [v.generalId, v.title, v.name, v.ready && !!v.activeSkillName]), this._host!.commander(), own]);
         if (sig === this._drawSig) return;
         this._drawSig = sig;
 
@@ -297,59 +304,54 @@ export class BattlePhoneHud extends Component {
         this._text(spNode, 'Name', frame, { x: 6, y: 0, w: 32, h: sr.h }, sr, 11, IVORY, 'left').string = battleTr('battle.hud.morale_meter', '鼓舞');
         this._text(spNode, 'Value', frame, { x: 40, y: 0, w: sr.w - 46, h: sr.h }, sr, 11, IVORY, 'right').string = sp.text;
 
-        this._drawOfficerButton(frame, officers);
+        this._drawOfficerRow(frame, officers);
     }
 
-    private _drawOfficerButton(frame: BattlePhoneFrame, officers: SupportSlotView[]): void {
+    /** 部將整列（無底框）：主將排第一、框加粗；整列是同一顆鈕，點了開副將面板 */
+    private _drawOfficerRow(frame: BattlePhoneFrame, officers: SupportSlotView[]): void {
         const node = this._officerBtn!;
         const rect = frame.layout.buttons.officer!;
-        node.active = officers.length > 0;
-        if (officers.length === 0) return;
-        if (frame.layout.orientation === 'portrait') { this._drawOfficerRow(node, frame, rect, officers); return; }
         const u = frame.unitsPerPx;
-        const lead = officers[0];
-        const count = officers.length;
-        const ready = officers.some((v) => v.ready && !!v.activeSkillName);
-        this._face(node, frame, rect.w, lead.generalId!, ready);
-        // 角標：還有幾位副將收在裡面
-        const badge = this._child(node, 'More');
-        badge.active = count > 1;
-        if (count > 1) {
-            const g = this._pen(badge);
-            g.fillColor = RED;
-            g.circle(0, 0, 10 * u);
-            g.fill();
-            badge.setPosition((rect.w / 2 - 6) * u, (rect.h / 2 - 6) * u, 0);
-            const box = { x: 0, y: 0, w: 18, h: 16 };
-            this._text(badge, 'Text', frame, box, box, 11, IVORY).string = `+${count - 1}`;
-        }
-        this._readyTag(node, frame, 0, (-rect.h / 2 + 4) * u, ready);
-    }
-
-    /** 直拿：部將整列（無底框），每格頭像＋職稱＋姓名；整列仍是同一顆鈕，點了開副將面板 */
-    private _drawOfficerRow(node: Node, frame: BattlePhoneFrame, rect: PhoneRect, officers: SupportSlotView[]): void {
-        const u = frame.unitsPerPx;
-        PremiumGlassPanel.attach(node, { width: rect.w * u, height: rect.h * u, bare: true });
-        const shown = officers.slice(0, 4);
-        const cellW = (rect.w - PHONE_MIN_GAP * 3) / 4;
-        for (let i = 0; i < 4; i++) {
+        const lead = this._host!.commander();
+        const shown = [
+            ...(lead ? [{ generalId: lead.generalId, name: lead.name, title: battleTr('prebattle.role.commander', '主將'), ready: false, commander: true }] : []),
+            ...officers.map((v) => ({ generalId: v.generalId!, name: v.name, title: v.title, ready: v.ready && !!v.activeSkillName, commander: false })),
+        ].slice(0, 5);
+        node.active = shown.length > 0;
+        if (shown.length === 0) return;
+        // 直拿撐滿整列；橫拿只佔用得到的寬度，少擋戰場
+        const portrait = frame.layout.orientation === 'portrait';
+        const gap = portrait ? PHONE_MIN_GAP : PHONE_OFFICER_CELL_GAP;
+        const slots = portrait ? Math.max(4, shown.length) : shown.length;
+        const cellW = portrait ? (rect.w - gap * (slots - 1)) / slots : Math.min(PHONE_OFFICER_CELL, (rect.w - gap * (slots - 1)) / slots);
+        const rowW = portrait ? rect.w : cellW * slots + gap * (slots - 1);
+        this._node('Officer', this._base!, frame, { x: rect.x, y: rect.y, w: rowW, h: rect.h });
+        PremiumGlassPanel.attach(node, { width: rowW * u, height: rect.h * u, bare: true });
+        // 格子夠寬：頭像左、職稱姓名右；否則頭像上、姓名下
+        const beside = cellW >= 80;
+        const size = beside ? 44 : 40;
+        for (let i = 0; i < 5; i++) {
             const cell = this._child(node, `Officer${i}`);
             const v = shown[i];
             cell.active = v !== undefined;
             if (!v) continue;
             const box = { x: 0, y: 0, w: cellW, h: rect.h };
             cell.getComponent(UITransform)!.setContentSize(box.w * u, box.h * u);
-            cell.setPosition((-rect.w / 2 + i * (cellW + PHONE_MIN_GAP) + cellW / 2) * u, 0, 0);
-            const ready = v.ready && !!v.activeSkillName;
-            const size = 44;
+            cell.setPosition((-rowW / 2 + i * (cellW + gap) + cellW / 2) * u, 0, 0);
             const face = this._child(cell, 'Face');
             face.getComponent(UITransform)!.setContentSize(size * u, size * u);
-            face.setPosition((-cellW / 2 + size / 2) * u, 3 * u, 0);
-            this._face(face, frame, size, v.generalId!, ready);
-            const textW = cellW - size - 2;
-            this._text(cell, 'Role', frame, { x: size + 2, y: 8, w: textW, h: 17 }, box, 11, MUTED, 'left').string = v.title;
-            this._text(cell, 'Name', frame, { x: size + 2, y: 27, w: textW, h: 20 }, box, 14, IVORY, 'left').string = v.name;
-            this._readyTag(cell, frame, face.position.x, (-rect.h / 2 + 7) * u, ready);
+            face.setPosition(beside ? (-cellW / 2 + size / 2) * u : 0, beside ? 3 * u : ((rect.h - size) / 2) * u, 0);
+            this._face(face, frame, size, v.generalId, v.ready, v.commander);
+            const role = this._child(cell, 'Role');
+            role.active = beside;
+            if (beside) {
+                const textW = cellW - size - 2;
+                this._text(cell, 'Role', frame, { x: size + 2, y: 8, w: textW, h: 17 }, box, 11, v.commander ? GOLD : MUTED, 'left').string = v.title;
+                this._text(cell, 'Name', frame, { x: size + 2, y: 27, w: textW, h: 20 }, box, 14, IVORY, 'left').string = v.name;
+            } else {
+                this._text(cell, 'Name', frame, { x: 0, y: rect.h - 16, w: cellW, h: 16 }, box, 12, v.commander ? GOLD : IVORY).string = v.name;
+            }
+            this._readyTag(cell, frame, face.position.x, beside ? (-rect.h / 2 + 7) * u : face.position.y - (size / 2 - 7) * u, v.ready);
         }
     }
 
@@ -664,7 +666,7 @@ export class BattlePhoneHud extends Component {
     }
 
     /** 圓形頭像＋外圈；可發動時外圈加亮並多一圈光 */
-    private _face(node: Node, frame: BattlePhoneFrame, sizePx: number, generalId: string, ready: boolean): void {
+    private _face(node: Node, frame: BattlePhoneFrame, sizePx: number, generalId: string, ready: boolean, bold = false): void {
         const u = frame.unitsPerPx;
         const d = (sizePx - 6) * u;
         const holder = this._child(node, 'FaceMask');
@@ -684,8 +686,8 @@ export class BattlePhoneHud extends Component {
             ring.circle(0, 0, d / 2 + 4 * u);
             ring.stroke();
         }
-        ring.lineWidth = 3 * u;
-        ring.strokeColor = ready ? GOLD : PLATE_EDGE;
+        ring.lineWidth = (bold ? 5 : 3) * u;
+        ring.strokeColor = ready || bold ? GOLD : PLATE_EDGE;
         ring.circle(0, 0, d / 2 + u);
         ring.stroke();
         const target = sprite;

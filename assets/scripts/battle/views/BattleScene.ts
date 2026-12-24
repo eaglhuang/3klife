@@ -499,6 +499,10 @@ export class BattleScene extends Component {
           intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),
+          commander: () => {
+            const general = this.ctrl?.state.playerGeneral;
+            return general ? { generalId: general.id, name: general.name } : null;
+          },
           ultimateHelp: () => {
             const general = this.ctrl?.state.playerGeneral;
             return general ? battleUltimateHelp(general) : Promise.resolve(null);
