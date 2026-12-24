@@ -8,7 +8,7 @@
 import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
 import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
-import { getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { mindBadgeText, mindMailState, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
@@ -181,7 +181,7 @@ export class MindRequestPanel {
         const portrait = peekOrientation() === 'portrait';
         this._resizeEntry(mailboxEntrySize(portrait));
         const canvas = this.entry.parent?.getComponent(UITransform)?.contentSize;
-        const anchor = mailboxEntryAnchor(portrait, canvas?.width || undefined, canvas?.height || undefined, getHallStreetScale(), getHallStreetInset());
+        const anchor = mailboxEntryAnchor(portrait, canvas?.width || undefined, canvas?.height || undefined, getHallStreetScale(), getHallStreetInset(), getHallStreetBottom());
         if (widget.bottom !== anchor.bottom || widget.right !== anchor.right) {
             widget.bottom = anchor.bottom;
             widget.right = anchor.right;

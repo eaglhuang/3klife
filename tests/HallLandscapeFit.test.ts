@@ -3,7 +3,7 @@
  * 直屏：hallBgPortraitRect 與 resolveHallTheme 的 portraitFit 輸出必須與改動前一致。
  */
 import { assert, TestSuite } from './TestRunner';
-import { landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, landscapeSideMargin, HALL_STREET_BASE, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
+import { landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin, HALL_STREET_BASE, HALL_ADVANCE_BOTTOM, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
 import { honorBottomLandscape, type LobbyRect } from '../assets/scripts/ui/core/LobbyEntryLayout';
 import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
 import hallThemeJson from '../assets/resources/data/hall-map/hall-theme.json';
@@ -125,7 +125,8 @@ export function createHallLandscapeFitSuite(): TestSuite {
         for (const [w, h] of SIZES) {
             const css = h / 1080;
             const c = resolveHallLandscapeChrome(chromeCfg, css);
-            const r = landscapeRightRects(w / css, 1080, c.streetScale, c.sideInset, chromeCfg.honorWallGap);
+            const lift = resolveHallStreetBottom(chromeCfg, css, c.streetScale, 0.115 * 1080);
+            const r = landscapeRightRects(w / css, 1080, c.streetScale, c.sideInset, chromeCfg.honorWallGap, lift);
             const named: Array<[string, LobbyRect]> = [['出去逛逛', r.street], ['榮譽牆', r.honor], ['榮譽牆提示', r.hint], ['信箱', r.mailbox]];
             for (let i = 0; i < named.length; i++) {
                 for (let j = i + 1; j < named.length; j++) {
@@ -200,6 +201,17 @@ export function createHallLandscapeFitSuite(): TestSuite {
         assert.equals(105, of('div_18').height);
     });
 
+    suite.test('892x412: top-bar date (div_10) and map caption (span_53) are at least 12 CSS px', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        const scale = 412 / 1080;
+        const specs = resolveHallLandscapeText(cfg, scale);
+        for (const n of ['div_10', 'span_53']) {
+            const s = specs.filter((x) => x.name === `LobbyHallScreen_${n}`)[0];
+            assert.equals(true, s !== undefined, n);
+            assert.equals(true, s.font! * scale >= 12, n);
+        }
+    });
+
     suite.test('892x412: enlarged cards, altar and advance button stay inside their bounds', () => {
         const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
         const specs = resolveHallLandscapeText(cfg, 412 / 1080);
@@ -208,7 +220,26 @@ export function createHallLandscapeFitSuite(): TestSuite {
         assert.equals(true, of('div_27').top! + of('div_27').height! <= footerTop);
         assert.equals(true, 122 + of('section_1').height! <= of('div_61').top!);
         assert.equals(true, of('div_61').top! + of('div_61').height! <= 941);
-        assert.equals(true, 1080 - of('div_16').bottom! - of('div_16').height! >= 954);
+        assert.equals(true, 1080 - of('div_16').bottom! - of('div_16').height! >= 948);
+    });
+
+    suite.test('892x412：推進一季高 ≥44 css；出去逛逛（縮放後）與推進一季留 ≥8 css；榮譽牆頂不超過勢力牆底 328；信箱不碰推進鈕', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        const css = 412 / 1080;
+        const c = resolveHallLandscapeChrome(cfg, css);
+        const canvasW = 892 / css;
+        const lift = resolveHallStreetBottom(cfg, css, c.streetScale, 0.115 * 1080);
+        assert.equals(true, lift > 0);
+        const r = landscapeRightRects(canvasW, 1080, c.streetScale, c.sideInset, cfg.honorWallGap, lift);
+        const advH = Math.ceil(44 / css);
+        const adv: LobbyRect = { x: canvasW - c.sideInset - 200, y: HALL_ADVANCE_BOTTOM, w: 200, h: advH };
+        assert.equals(true, advH * css >= 44 - 1e-6);
+        assert.equals(true, r.street.h * css >= 44 - 1e-6);
+        assert.equals(false, overlap(adv, r.street));
+        assert.equals(true, r.street.y - (adv.y + adv.h) >= 8 / css - 1e-6);
+        const wallBottom = 1080 - 122 - 630;
+        assert.equals(true, r.honor.y + r.honor.h <= wallBottom + 1e-6);
+        assert.equals(false, overlap(adv, r.mailbox));
     });
 
     suite.test('1920x886 and 1920x1080: no text overrides at all', () => {
