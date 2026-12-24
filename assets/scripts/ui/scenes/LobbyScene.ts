@@ -1034,7 +1034,13 @@ export class LobbyScene extends Component {
         // A rotation reloads the hall. While mounting, or with a sub screen / popup open, the current design size is
         // kept (no overlap, no lost state) and the change is applied once the hall is idle again.
         markOrientationBuilt(peekOrientation());
-        setOrientationReloadGate((to) => (to ? mayApplyHallOrientation(this._hallMountsDone, this._activeCanvasHostNames(), to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(this._activeCanvasHostNames())));
+        setOrientationReloadGate((to) => {
+            // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
+            // otherwise the design size changes under an open card and the orientation is never redone on close
+            const names = this._activeCanvasHostNames();
+            if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(names);
+        });
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         this._watchLobbyPanels();
