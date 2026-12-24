@@ -11,7 +11,7 @@ import type { AcademyFlowTextLookup, AcademyFlowViewState, EnrollViewModel } fro
 import type { FormationMentorInfo } from './AcademyFormationMobileLayout';
 import { studentHeroOf, studentShadowOf } from './AcademyMobileArt';
 import { BUTTON, CARD, SKIN, PILL, flat, glyph, type GlyphName } from './AcademyMobileSkin';
-import { uxFitText, uxFrame, uxTextWidth, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
+import { uxFitText, uxFrame, uxTextWidth, UX_LINE, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 
 export interface AcademyEnrollPageData {
     view: AcademyFlowViewState;
@@ -82,6 +82,14 @@ function button(out: UxItem[], b: Omit<UxButton, 'k' | 'style'>): void {
     out.push({ k: 'button', style: 'dark', offPaint: BUTTON.off, ...b });
     const inset = Math.max(10, b.w * 0.14);
     out.push({ k: 'box', style: 'paper', paint: flat(SKIN.gloss), ...rect(b.x + inset, b.y + 5, b.w - inset * 2, Math.min(b.h * 0.2, 14)) });
+}
+
+/** 「即將開放」畫在圖框裡：一行放不下就拆兩行，字級不縮（手機上仍 ≥14px） */
+function soonLines(status: string, width: number): string[] {
+    if (uxTextWidth(status, FONT) + 6 <= width) return [status];
+    const chars = [...status];
+    const half = Math.ceil(chars.length / 2);
+    return status.includes(' ') ? status.split(' ') : [chars.slice(0, half).join(''), chars.slice(half).join('')];
 }
 
 /** 整張卡可點：按鈕墊底，內容畫在上面 */
@@ -175,7 +183,7 @@ export function academyEnrollMobileScreen(
     const cardW = (iw - GAP * (cols - 1)) / cols;
     /** 矮機型又要排兩列：名字疊在圖上，鎖頭代替「即將開放」字樣 */
     const overlay = compact && cardRows > 1;
-    const cardH = cardRows === 1 ? (compact ? ACADEMY_H - 8 : ACADEMY_H) : overlay ? 72 : 90;
+    const cardH = cardRows === 1 ? (compact ? ACADEMY_H - 4 : ACADEMY_H) : overlay ? 72 : 90;
     /** 圖下方留給名字的高度：一列五張時名字可能兩行 */
     const nameH = cardRows === 1 ? 56 : 48;
     const academyH = cardRows * cardH + (cardRows - 1) * GAP;
@@ -235,13 +243,26 @@ export function academyEnrollMobileScreen(
         if (open) {
             out.push({ k: 'dot', color: SKIN.teal, ...rect(cx + cardW - 24, cy - 4, 26, 26) });
             out.push(...glyph('check', rect(cx + cardW - 19, cy + 1, 16, 16), SKIN.white, 0.18));
+        } else if (overlay) {
+            // 名字要用整張卡（長語言三行），鎖頭移到右上角
+            const badge = rect(cx + cardW - 24, cy - 4, 26, 26);
+            out.push({ k: 'dot', color: SKIN.slate, ...badge });
+            out.push({ k: 'shape', color: SKIN.white, paths: LOCK, ...rect(badge.x + 5, badge.y + 5, 16, 16) });
+            out.push({ k: 'shape', color: SKIN.white, paths: SHACKLE, stroke: 2.5, ...rect(badge.x + 5, badge.y + 5, 16, 16) });
         } else {
             const lx = cx + cardW / 2 - 9;
-            out.push({ k: 'shape', color: SKIN.white, paths: LOCK, ...rect(lx, cy + 7, 18, 18) });
-            out.push({ k: 'shape', color: SKIN.white, paths: SHACKLE, stroke: 2.5, ...rect(lx, cy + 7, 18, 18) });
-            if (!overlay) txt(out, status ?? '', FONT, SKIN.white, rect(cx + 1, art.y + artH - 24, cardW - 2, 22), { outline: SKIN.slate });
+            const lines = status ? soonLines(status, art.w) : [];
+            // 兩行字佔滿圖框時不再畫鎖頭，免得疊在一起
+            if (lines.length < 2) {
+                out.push({ k: 'shape', color: SKIN.white, paths: LOCK, ...rect(lx, cy + 7, 18, 18) });
+                out.push({ k: 'shape', color: SKIN.white, paths: SHACKLE, stroke: 2.5, ...rect(lx, cy + 7, 18, 18) });
+            }
+            if (lines.length) {
+                const th = Math.ceil(lines.length * FONT * UX_LINE);
+                txt(out, lines.join('\n'), FONT, SKIN.white, rect(art.x, art.y + art.h - th, art.w, th), { wrap: true, outline: SKIN.slate });
+            }
         }
-        if (overlay) txt(out, name, FONT, SKIN.white, rect(cx + 4, cy + 22, cardW - 8, cardH - 24), { wrap: true, outline: SKIN.ink });
+        if (overlay) txt(out, name, FONT, SKIN.white, rect(cx + 4, cy + 1, cardW - 8, cardH - 2), { wrap: true, outline: SKIN.ink });
         else txt(out, name, FONT, open ? SKIN.tealDeep : SKIN.dim, rect(cx + 2, cy + 5 + artH, cardW - 4, cardH - artH - 7), { wrap: true });
     });
 

@@ -1,16 +1,15 @@
 /**
  * AcademyFestivalContest.test.ts — 仲秋・桂月風華祭 8 人排名賽：勝率量測（5000 種子）、確定性、名次與獎勵。
  *
- * 量測（種子 deriveRngSeed('measure-1224', i)，i = 0..4999）：
- *   - 同實力一對一：0.4976（目標 ≈ 50%）
- *   - 實力高一成一對一：0.6962（目標 ≈ 70%）
- *   - 學員高一成、其餘 7 人同實力的 8 人場第一名率：0.3172
- * 解讀採用「心情每回合 ±70 浮動」；若只用運氣 ±8%，一對一約 98%，見報告。
+ * 量測（20000 種子，心情 60）：一對一同實力 0.500、高一成 0.701、高兩成 0.843；8 人場第一名 0.126／0.348／0.567。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
     playAcademyFestivalRounds,
+    playAcademyFestivalMatch,
     runAcademyFestivalContest,
+    festivalTurnScore,
+    ACADEMY_FESTIVAL_FORM_PCT,
     festivalStatScore,
     ACADEMY_FESTIVAL_CONTEST_ROUNDS,
     ACADEMY_FESTIVAL_FIELD_SIZE,
@@ -64,41 +63,57 @@ export function createAcademyFestivalContestSuite(): TestSuite {
         assert.isFalse(JSON.stringify(a) === JSON.stringify(c));
     });
 
-    suite.test('同實力一對一勝率接近 50%（5000 種子：實測 0.4976）', () => {
+    const duel = (a: AcademyFestivalContestant, b: AcademyFestivalContestant): number => {
         let wins = 0;
         for (let i = 0; i < MEASURE_N; i++) {
-            const s = playAcademyFestivalRounds(deriveRngSeed('measure-1224', i), [
-                { id: 'a', stats: flatStats(60), mood: 60 },
-                { id: 'b', stats: flatStats(60), mood: 60 },
-            ]);
+            const s = playAcademyFestivalRounds(deriveRngSeed('measure-1224', i), [a, b]);
             if (sum(s[0]) > sum(s[1])) wins++;
         }
-        const rate = wins / MEASURE_N;
-        assert.inRange(rate, 0.47, 0.53);
-    });
-
-    suite.test('實力高一成一對一約 70%（5000 種子：實測 0.6962）', () => {
-        let wins = 0;
-        for (let i = 0; i < MEASURE_N; i++) {
-            const s = playAcademyFestivalRounds(deriveRngSeed('measure-1224', i), [
-                { id: 'a', stats: flatStats(66), mood: 60 },
-                { id: 'b', stats: flatStats(60), mood: 60 },
-            ]);
-            if (sum(s[0]) > sum(s[1])) wins++;
-        }
-        const rate = wins / MEASURE_N;
-        assert.inRange(rate, 0.67, 0.73);
-    });
-
-    suite.test('8 人場：學員高一成、其餘同實力的第一名率（5000 種子：實測 0.3172）', () => {
+        return wins / MEASURE_N;
+    };
+    const firstRate = (player: AcademyFestivalContestant): number => {
         let first = 0;
         for (let i = 0; i < MEASURE_N; i++) {
-            const field = eightField({ id: 'p', stats: flatStats(66), mood: 60 }, 60, 60);
-            const res = runAcademyFestivalContest(deriveRngSeed('measure8-1224', i), field);
-            if (res.rank === 1) first++;
+            if (runAcademyFestivalContest(deriveRngSeed('measure8-1224', i), eightField(player, 60, 60)).rank === 1) first++;
         }
-        const rate = first / MEASURE_N;
-        assert.inRange(rate, 0.28, 0.36);
+        return first / MEASURE_N;
+    };
+    const one = (stat: number, mood: number): AcademyFestivalContestant => ({ id: 'p', stats: flatStats(stat), mood });
+
+    suite.test('一對一勝率：同實力約 50%、高一成 70%±2、高兩成約 84%', () => {
+        const rates = [duel(one(60, 60), one(60, 60)), duel(one(66, 60), one(60, 60)), duel(one(72, 60), one(60, 60))];
+        console.log('[festival] duel same/+10%/+20%', rates.join(' '));
+        assert.inRange(rates[0], 0.47, 0.53);
+        assert.inRange(rates[1], 0.68, 0.72);
+        assert.inRange(rates[2], 0.81, 0.87);
+    });
+
+    suite.test('8 人場第一名率：同實力約 1/8、高一成約 35%、高兩成約 57%', () => {
+        const rates = [firstRate(one(60, 60)), firstRate(one(66, 60)), firstRate(one(72, 60))];
+        console.log('[festival] 8p first same/+10%/+20%', rates.join(' '));
+        assert.inRange(rates[0], 0.11, 0.14);
+        assert.inRange(rates[1], 0.32, 0.38);
+        assert.inRange(rates[2], 0.53, 0.60);
+    });
+
+    suite.test('心情有差：同實力 80 對 60 一對一約 77%，40 對 60 約 21%', () => {
+        const rates = [duel(one(60, 80), one(60, 60)), duel(one(60, 40), one(60, 60))];
+        console.log('[festival] mood 80v60 / 40v60', rates.join(' '));
+        assert.inRange(rates[0], 0.74, 0.80);
+        assert.inRange(rates[1], 0.18, 0.25);
+    });
+
+    suite.test('今日手感：每人一個值、整場不變、在 ±14%；心情照存檔值', () => {
+        const field = eightField(one(60, 60), 60, 60);
+        const match = playAcademyFestivalMatch(deriveRngSeed('form-1224', 3), field);
+        assert.equals(8, match.forms.length);
+        match.scores.forEach((list, i) => {
+            assert.inRange(match.forms[i], -ACADEMY_FESTIVAL_FORM_PCT, ACADEMY_FESTIVAL_FORM_PCT);
+            for (const score of list) {
+                assert.inRange(score, festivalTurnScore(60, 60, -8, match.forms[i]) - 1e-9, festivalTurnScore(60, 60, 8, match.forms[i]) + 1e-9);
+            }
+        });
+        assert.equals(JSON.stringify(match.forms), JSON.stringify(runAcademyFestivalContest(deriveRngSeed('form-1224', 3), field).forms));
     });
 
     suite.test('結果結構：4 回合分數、總分＝回合加總、文案鍵合法、名次 1–8', () => {

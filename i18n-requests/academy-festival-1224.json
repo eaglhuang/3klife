@@ -18,6 +18,10 @@
     {"key":"ui.academy.festivalpage.reveal","zhTW":"直接看分數","zhCN":"直接看分数","ja":"点数を見る","en":"Show Scores","screen":"academy","maxWidth":12,"note":"滾動中主按鈕"},
     {"key":"ui.academy.festivalpage.toRank","zhTW":"看名次","zhCN":"看名次","ja":"順位を見る","en":"See Ranking","screen":"academy","maxWidth":12,"note":"回合演完主按鈕"},
     {"key":"ui.academy.festivalpage.continue","zhTW":"繼續","zhCN":"继续","ja":"次へ","en":"Continue","screen":"academy","maxWidth":10,"note":"繼續大按鈕"},
-    {"key":"ui.academy.festivalpage.skip","zhTW":"跳過","zhCN":"跳过","ja":"スキップ","en":"Skip","screen":"academy","maxWidth":8,"note":"跳過按鈕"}
+    {"key":"ui.academy.festivalpage.skip","zhTW":"跳過","zhCN":"跳过","ja":"スキップ","en":"Skip","screen":"academy","maxWidth":8,"note":"跳過按鈕"},
+    {"key":"ui.academy.festivalpage.form.self.good","zhTW":"你今天手感火熱！","zhCN":"你今天手感火热！","ja":"今日は絶好調！","en":"You're on fire today!","screen":"academy","maxWidth":36,"note":"今日手感好"},
+    {"key":"ui.academy.festivalpage.form.self.even","zhTW":"你今天手感平穩。","zhCN":"你今天手感平稳。","ja":"今日はいつも通り。","en":"You're steady today.","screen":"academy","maxWidth":36,"note":"今日手感普通"},
+    {"key":"ui.academy.festivalpage.form.self.bad","zhTW":"你今天手感有點卡。","zhCN":"你今天手感有点卡。","ja":"今日は少し不調。","en":"You're a bit off today.","screen":"academy","maxWidth":36,"note":"今日手感差"},
+    {"key":"ui.academy.festivalpage.form.other","zhTW":"手感最旺的對手是{0}。","zhCN":"手感最旺的对手是{0}。","ja":"絶好調の相手は{0}。","en":"Hottest rival today: {0}","screen":"academy","maxWidth":40,"note":"{0}對手名"}
   ]
 }

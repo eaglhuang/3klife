@@ -112,8 +112,17 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.isTrue(draw(true).includes('學識點 +30・好感 +6'));
     });
 
-    suite.test('開關預設關；橫屏與旗標關不開', () => {
-        assert.isFalse(ACADEMY_FESTIVAL_PAGE_ON);
+    suite.test('開場列出自己與對手的手感；名次頁看得到獎勵', () => {
+        const data = input(70, true);
+        const intro = texts(academyFestivalScreen(1080, 1920, data, 'intro', 1, { lookup: (k) => k }).items);
+        assert.isTrue(intro.some((t) => t.startsWith('你今天手感')));
+        assert.isTrue(intro.some((t) => t.startsWith('手感最旺的對手是')));
+        const ranking = texts(academyFestivalScreen(1080, 1920, data, 'ranking', 1, { lookup: (k) => k }).items);
+        assert.isTrue(ranking.some((t) => t.startsWith('學識點 +')));
+    });
+
+    suite.test('開關開；橫屏與旗標關不開', () => {
+        assert.isTrue(ACADEMY_FESTIVAL_PAGE_ON);
         assert.isFalse(new AcademyFestivalPage().open);
         assert.isTrue(open({ width: 1920, height: 1080 }, input(100)).shown === null);
         assert.isTrue(open(PHONE, input(100), false).shown === null);

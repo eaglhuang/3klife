@@ -39,6 +39,7 @@ export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: Mobi
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
+import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
 
 const PAD = 8;
 /** 按鈕高（設計單位）：360x640 矮機型換算約 0.89 螢幕像素／單位，68 單位 ≈ 60 螢幕像素以上 */
@@ -480,7 +481,6 @@ function columnHeads(
 /** 事件／祈禱／打斷的大面板（稿件 C）：左上名牌、右上？與返回、中央半身立繪（cover 置中裁切，不變形）、下方台詞框、全寬選項鈕（左標題、右效果） */
 function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile: AcademyMobileData, panel: NonNullable<AcademySessionExtra['panel']>, opts: AcademyMobileOptions, T: (key: string, fallback: string) => string): void {
     const pad = 12;
-    const btnH = TAP;
     const gap = 8;
     const { x: sx, y: sy, w: sw, h: sh } = f.safe;
     const top = sy + 4;
@@ -498,15 +498,18 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     backButton(out, T('back', '返回'), rectOf(backX, top + 4, backW, TAP));
     regions.push({ name: 'back', rect: rectOf(backX, top + 4, backW, TAP) });
     // 由下往上排：選項鈕 → 台詞框 → 立繪（立繪的下緣接在台詞框上緣，cover 置中裁切，不變形）
-    const nBtn = panel.buttons.length;
-    const btnsH = nBtn * btnH + Math.max(0, nBtn - 1) * gap;
+    // 選項長句換行、按鈕跟著長高（版面在 AcademyMobileEventChoices）
+    const blocks = eventChoiceBlocks(panel.buttons, sw - PAD * 2);
+    const btnsH = eventChoicesHeight(blocks);
     const btnTop = sy + sh - 6 - btnsH;
     const titleH = panel.title ? 24 : 0;
-    const fit = uxFitText(panel.body, sw - PAD * 2 - pad * 2, 120, 17, FONT);
-    const bodyH = Math.max(40, Math.min(120, fit.height)) + 4;
+    const heroTop = top + TAP + 8;
+    // 台詞框依剩下的空間加高，立繪至少留 220
+    const bodyMax = Math.max(120, Math.min(260, btnTop - gap - heroTop - 220 - titleH - pad * 2));
+    const fit = uxFitText(panel.body, sw - PAD * 2 - pad * 2, bodyMax, 17, FONT);
+    const bodyH = Math.max(40, Math.min(bodyMax, fit.height)) + 4;
     const dialogH = pad + titleH + bodyH + pad;
     const dialogY = btnTop - gap - dialogH;
-    const heroTop = top + TAP + 8;
     out.push(studentImage(opts.art, mobile, rectOf(sx, heroTop, sw, Math.max(1, dialogY - heroTop))));
     // 下方台詞框
     const dx = sx + PAD;
@@ -519,19 +522,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
         y += titleH;
     }
     out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', tint: SKIN.ink, wrap: true, valign: 'top', align: 'left', x: dx + pad, y, w: dw - pad * 2, h: bodyH });
-    // 選項：全寬大鈕；有效果欄位才左標題、右效果兩欄，沒有就單欄置中
-    let by = btnTop;
-    panel.buttons.forEach((b, i) => {
-        const effect = b.effect ?? '';
-        const leftW = effect ? Math.round(dw * 0.6) : dw - 32;
-        const labelAlign = effect ? 'left' : 'center';
-        out.push({ k: 'box', style: 'paper', paint: flat(SKIN.shadow), ...rectOf(dx + 1, by + 4, dw - 2, btnH) });
-        out.push({ k: 'button', name: `MobilePanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', paint: i === 0 ? { ...BUTTON.white, fill: SKIN.mint, edge: SKIN.teal } : BUTTON.white, offPaint: BUTTON.off, label: '', size: 18, disabled: !b.enabled, x: dx, y: by, w: dw, h: btnH });
-        txt(out, sessionClip(b.label, 18, leftW), 18, SKIN.ink, rectOf(dx + 16, by + (btnH - 24) / 2, leftW, 24), { align: labelAlign });
-        if (effect) out.push({ k: 'text', text: effect, size: FONT, color: 'ink', tint: SKIN.tealDeep, bold: true, align: 'right', wrap: true, valign: 'middle', x: dx + 16 + leftW, y: by + 4, w: dw - 32 - leftW, h: btnH - 8 });
-        regions.push({ name: `panelBtn${i}`, rect: rectOf(dx, by, dw, btnH) });
-        by += btnH + gap;
-    });
+    drawEventChoices(out, panel.buttons, blocks, dx, btnTop, dw).forEach((rect, i) => regions.push({ name: `panelBtn${i}`, rect }));
     regions.push({ name: 'panel', rect: rectOf(dx, dialogY, dw, btnTop + btnsH - dialogY) });
 }
 

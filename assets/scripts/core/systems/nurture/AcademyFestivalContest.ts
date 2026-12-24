@@ -2,14 +2,15 @@
  * AcademyFestivalContest — 仲秋・桂月風華祭 8 人排名賽純邏輯（不依賴 cc）。
  *
  * - 8 人：學員（index 0）、3 位同團（1–3）、4 位對手（4–7）；共 4 回合（沿用 AcademyAutumnFestival）。
- * - 每回合分數 = (70% × 五維分 + 30% × 心情分) × (1 + 運氣)。
+ * - 每回合分數 = (70% × 五維分 + 30% × 心情) × (1 + 今日手感) × (1 + 回合運氣)。
  *   · 五維分（0–100）= 魅力40、智力20、統率15、政治15、武力10 的加權平均；呼叫端須先把五維換算到 0–100。
  *   · 運氣：每回合整數 -8%～+8%，由種子決定（同種子可重播）。
- *   · 心情分（解讀，待定案）：每回合 = 存檔心情 ± 70 的浮動，夾在 0～100。
+ *   · 心情：存檔值原樣計入，整場不變。
+ *   · 今日手感：每人每場抽一次整數 -14%～+14%，整場不變（使用者定案：同心情、實力高一成時一對一勝率 70%±2）。
  * - 名次：總分高者先；同分者 index 小者先。只有前三名算得獎；第 1 名多一段勝利舞台旗標。
  * - 獎勵：第1名學識點 30＋好感 6；第2名 20／4；第3名 10／2；第 4～8 名為參加獎 5／1（不算得獎）。
  *
- * 尚未接入畫面或存檔；種子由呼叫端給（建議 deriveRngSeed 推導），本檔不寫存檔欄位。
+ * 種子由呼叫端給（deriveRngSeed 推導）；發獎與存檔欄位在 AcademyFestivalClaim，本檔不寫存檔。
  */
 import { AcademyRng } from './AcademyDeterministicRng';
 import { festivalRoundNarration } from './AcademyAutumnFestival';
@@ -32,8 +33,16 @@ export const ACADEMY_FESTIVAL_STAT_WEIGHT_PCT: Readonly<Record<AcademyStatKey, n
 };
 /** 運氣每回合上下限（%，整數均勻） */
 export const ACADEMY_FESTIVAL_LUCK_PCT = 8;
-/** 心情每回合浮動上下限（解讀值；見檔頭與測試報告） */
-export const ACADEMY_FESTIVAL_MOOD_SWING = 70;
+/** 今日手感上下限（%，整數均勻，每人每場一個值） */
+export const ACADEMY_FESTIVAL_FORM_PCT = 14;
+
+export type AcademyFestivalFormTier = 'good' | 'even' | 'bad';
+
+/** 手感分三檔給畫面：上下各三分之一多一點算好／差 */
+export function festivalFormTier(formPct: number): AcademyFestivalFormTier {
+    const edge = Math.ceil(ACADEMY_FESTIVAL_FORM_PCT / 3);
+    return formPct >= edge ? 'good' : formPct <= -edge ? 'bad' : 'even';
+}
 
 export interface AcademyFestivalContestant {
     readonly id: string;
@@ -62,6 +71,8 @@ export interface AcademyFestivalContestResult {
     readonly playerTotal: number;
     /** 學員名次 1–8 */
     readonly rank: number;
+    /** 8 人的今日手感（%），index 同 totals */
+    readonly forms: readonly number[];
     readonly reward: AcademyFestivalReward;
 }
 
@@ -91,34 +102,41 @@ export function festivalStatScore(stats: Readonly<AcademyStats>): number {
     return total / 100;
 }
 
-/** 單回合分數：(70% 五維 + 30% 心情) × (1 + 運氣%)。心情已夾在 0–100。 */
-export function festivalTurnScore(statScore: number, moodRound: number, luckPct: number): number {
-    const base = (ACADEMY_FESTIVAL_STAT_SHARE_PCT * statScore + ACADEMY_FESTIVAL_MOOD_SHARE_PCT * moodRound) / 100;
-    return base * (100 + luckPct) / 100;
+/** 單回合分數：(70% 五維 + 30% 心情) × (1 + 手感%) × (1 + 運氣%)。心情夾在 0–100。 */
+export function festivalTurnScore(statScore: number, mood: number, luckPct: number, formPct = 0): number {
+    const base = (ACADEMY_FESTIVAL_STAT_SHARE_PCT * statScore + ACADEMY_FESTIVAL_MOOD_SHARE_PCT * clamp(mood, 0, 100)) / 100;
+    return base * (100 + formPct) / 100 * (100 + luckPct) / 100;
 }
 
 /**
- * 依種子跑 N 人（N ≥ 2）各回合分數；不做名次與獎勵。
- * 抽樣順序固定：回合 → 人員 index → 心情、運氣，同種子必得同結果。
+ * 依種子跑 N 人（N ≥ 2）的今日手感與各回合分數；不做名次與獎勵。
+ * 抽樣順序固定：先每人手感（依 index），再回合 → 人員 index 的運氣，同種子必得同結果。
  */
-export function playAcademyFestivalRounds(
+export function playAcademyFestivalMatch(
     seedHex: string,
     field: readonly AcademyFestivalContestant[],
-): number[][] {
+): { forms: number[]; scores: number[][] } {
     if (field.length < 2) throw new Error('AcademyFestivalContest: 至少需要 2 人');
     const rng = new AcademyRng(seedHex);
     const stat = field.map(c => festivalStatScore(c.stats));
     for (const c of field) assertFinite(c.mood, `心情 ${c.id}`);
+    const roll = (pct: number, label: string): number => rng.nextInt(2 * pct + 1, label) - pct;
+    const forms = field.map((_, i) => roll(ACADEMY_FESTIVAL_FORM_PCT, `festival-form-e${i}`));
     const scores: number[][] = field.map(() => []);
     for (let r = 0; r < ACADEMY_FESTIVAL_CONTEST_ROUNDS; r++) {
         for (let i = 0; i < field.length; i++) {
-            const moodRoll = rng.nextInt(2 * ACADEMY_FESTIVAL_MOOD_SWING + 1, `festival-mood-r${r}-e${i}`) - ACADEMY_FESTIVAL_MOOD_SWING;
-            const luck = rng.nextInt(2 * ACADEMY_FESTIVAL_LUCK_PCT + 1, `festival-luck-r${r}-e${i}`) - ACADEMY_FESTIVAL_LUCK_PCT;
-            const moodRound = clamp(field[i].mood + moodRoll, 0, 100);
-            scores[i].push(festivalTurnScore(stat[i], moodRound, luck));
+            scores[i].push(festivalTurnScore(stat[i], field[i].mood, roll(ACADEMY_FESTIVAL_LUCK_PCT, `festival-luck-r${r}-e${i}`), forms[i]));
         }
     }
-    return scores;
+    return { forms, scores };
+}
+
+/** 只要各回合分數時用 */
+export function playAcademyFestivalRounds(
+    seedHex: string,
+    field: readonly AcademyFestivalContestant[],
+): number[][] {
+    return playAcademyFestivalMatch(seedHex, field).scores;
 }
 
 function totalOf(list: readonly number[]): number {
@@ -135,7 +153,7 @@ export function runAcademyFestivalContest(
     if (field.length !== ACADEMY_FESTIVAL_FIELD_SIZE) {
         throw new Error(`AcademyFestivalContest: 必須正好 ${ACADEMY_FESTIVAL_FIELD_SIZE} 人，收到 ${field.length}`);
     }
-    const scores = playAcademyFestivalRounds(seedHex, field);
+    const { forms, scores } = playAcademyFestivalMatch(seedHex, field);
     const totals = scores.map(totalOf);
     const order = field.map((_, i) => i).sort((a, b) => totals[b] - totals[a] || a - b);
     const rank = order.indexOf(0) + 1;
@@ -167,6 +185,7 @@ export function runAcademyFestivalContest(
         totals,
         playerTotal: totals[0],
         rank,
+        forms,
         reward,
     };
 }
