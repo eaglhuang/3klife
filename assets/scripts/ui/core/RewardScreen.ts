@@ -10,15 +10,17 @@
  * RewardScreen, awaits show() and destroys it. Never do both for one gain. Two reward screens never
  * overlap (rewardStage), but a screen of its own does not wait for other kinds of popup.
  */
-import { Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
+import { Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3 } from 'cc';
 import {
-    REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
-    type RewardItem, type RewardNote, type RewardNotice, type RewardResource, type RewardText,
+    isResourceRow, REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
+    type RewardGoods, type RewardItem, type RewardNote, type RewardNotice, type RewardResource, type RewardText,
 } from '../../core/reward/RewardScreenLogic';
+import { services } from '../../core/managers/ServiceLoader';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import type { MissionIcon } from '../mission/MissionIconModel';
 import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from '../mission/MissionScreenBase';
 import { flashGlow, GAIN_AT, GAIN_STEP, popNode } from './RewardMotion';
+import { rewardGoodsIcon, rewardGoodsName, rewardGoodsValue } from './RewardGoodsView';
 import { rewardScreenLayout, type RewardScreenLayout } from './RewardScreenLayout';
 
 export interface RewardScreenDeps {
@@ -53,6 +55,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private readonly _rowFaces: GeneralRingAvatar[] = [];
     /** Small source lines under resource rows, by cell index */
     private readonly _rowNotes: Label[] = [];
+    /** Sprite frame path each goods row is waiting for, by cell index */
+    private readonly _rowArt: string[] = [];
     /** Timers of the reveal and of the collect phase */
     private readonly _clock = { t: 0 };
     private readonly _raiser = { t: 0 };
@@ -107,7 +111,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
      */
     public fly(notice: RewardNotice | null): Promise<void> {
         if (!notice || !this.alive() || this.node.active || this.isBusy) return Promise.resolve();
-        const items = rewardItems(notice.amounts, notice.affinity);
+        const items = rewardItems(notice.amounts, notice.affinity, notice.items);
         if (!items.some((item) => this._flyTarget(item))) return Promise.resolve();
         const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
         this.reserve(notice);
@@ -237,11 +241,11 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
 
     private _items(): RewardItem[] {
         const notice = this._flow.current!;
-        return rewardItems(notice.amounts, notice.affinity);
+        return rewardItems(notice.amounts, notice.affinity, notice.items);
     }
 
     private _flyTarget(item: RewardItem): Node | null {
-        return item.res === 'affinity' ? null : this._deps.flyTarget?.(item.res) ?? null;
+        return isResourceRow(item) ? this._deps.flyTarget?.(item.res) ?? null : null;
     }
 
     private _title(): Label {
@@ -268,7 +272,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._text('source', this._tr(rewardSourceText(notice)), L.source, 34, C.sub, 'center');
         items.forEach((item, i) => {
             this._cells[i] ??= this._makeCell();
-            this._renderRow(i, item, item.res !== 'affinity' ? notice.notes?.[item.res] : undefined);
+            this._renderRow(i, item, isResourceRow(item) ? notice.notes?.[item.res] : undefined);
         });
         this._renderHint();
     }
@@ -276,6 +280,11 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     /** Affinity rows show the general's face where other rows show the resource icon */
     private _renderRow(i: number, item: RewardItem, note?: RewardNote): void {
         const cell = this._cells[i];
+        this._rowArt[i] = '';
+        if (item.res === 'item') {
+            this._renderGoodsRow(i, item.goods);
+            return;
+        }
         const person = item.res === 'affinity' ? item : null;
         const icon: MissionIcon = item.res !== 'affinity' ? ICON[item.res] : item.amount < 0 ? 'relationDown' : 'friend';
         const label = person?.name ? this._tr(REWARD_TEXT.affinityOf, person.name) : this._tr(REWARD_NAME[item.res]);
@@ -291,6 +300,29 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         face.node.active = true;
         face.node.setPosition(cell.icon.node.position);
         face.render({ generalId: person.generalId, tier: 1, gain: 0, gainText: '' });
+    }
+
+    private _renderGoodsRow(i: number, goods: RewardGoods): void {
+        const cell = this._cells[i];
+        const art = rewardGoodsIcon(goods);
+        const value = rewardGoodsValue(goods);
+        const name = this._tr(rewardGoodsName(goods));
+        this._renderCell(cell, { icon: art.icon, value: value ? this._tr(value.text, ...value.args) : name, label: value ? name : '' }, this._layout.gains[i], this._layout.portrait);
+        cell.icon.node.active = true;
+        this._renderRowNote(i, cell, undefined);
+        if (this._rowFaces[i]) this._rowFaces[i].node.active = false;
+        if (art.path) this._loadRowArt(i, cell.icon, art.path);
+    }
+
+    /** A missing picture keeps the default icon */
+    private _loadRowArt(i: number, sprite: Sprite, path: string): void {
+        this._rowArt[i] = path;
+        void services().resource.loadSpriteFrame(path).then((frame) => {
+            if (!frame || !this.alive() || !sprite.isValid || this._rowArt[i] !== path) return;
+            // Forget the sheet icon so a late load of it cannot cover this picture
+            Reflect.set(sprite, '_missionIcon', undefined);
+            sprite.spriteFrame = frame;
+        }).catch(() => undefined);
     }
 
     /** Small line under the row's label; hidden when the row has no source note */
@@ -365,7 +397,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
                 onUpdate: () => {
                     if (!this.alive()) return;
                     items.forEach((item, i) => {
-                        if (item.res === 'affinity') return;
+                        if (!isResourceRow(item)) return;
                         const done = rolledAmount(item.amount, roll.p);
                         this.hold.release(item.res, done - released[i]);
                         released[i] = done;
@@ -379,7 +411,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private _finishCollect(items: readonly RewardItem[], released: readonly number[]): void {
         if (!this.alive()) return;
         items.forEach((item, i) => {
-            if (item.res !== 'affinity') this.hold.release(item.res, item.amount - released[i]);
+            if (isResourceRow(item)) this.hold.release(item.res, item.amount - released[i]);
         });
         this._deps.refreshBar?.();
         this._clearFlights();

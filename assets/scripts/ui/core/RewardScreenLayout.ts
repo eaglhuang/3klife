@@ -16,20 +16,27 @@ export interface RewardScreenLayout extends MissionPageLayout {
 }
 
 const PAD = 32;
+const MIN_ART = 140;
 
 export function rewardScreenLayout(screenW: number, screenH: number, gains: number): RewardScreenLayout {
-    const P = missionPageLayout(screenW, screenH);
+    const base = missionPageLayout(screenW, screenH);
     // Keep the top resource bar free so the numbers have somewhere visible to fly to
-    const top = P.portrait ? 170 : 130;
-    const cardW = P.portrait ? P.w - 40 : Math.min(1200, P.w - 128);
-    const x = (P.w - cardW) / 2 + PAD;
-    const w = cardW - PAD * 2;
-    const g = gainRects(x, 0, w, gains, P.portrait ? 3 : 5, P.portrait ? 208 : 112, P.portrait ? 168 : 100, P.portrait ? w : 420);
+    const reserve = base.portrait ? 170 : 130;
     const titleH = 90;
     const sourceH = 56;
     const hintH = 64;
-    const fixed = PAD + titleH + 12 + 16 + sourceH + 16 + g.h + 16 + hintH + PAD;
-    const artH = Math.max(140, Math.min(P.portrait ? 520 : 340, P.h - top - 24 - fixed));
+    const rowsOf = (x: number, w: number) => gainRects(x, 0, w, gains, base.portrait ? 3 : 5, base.portrait ? 208 : 112, base.portrait ? 168 : 100, base.portrait ? w : 420);
+    const fixedOf = (gridH: number): number => PAD + titleH + 12 + 16 + sourceH + 16 + gridH + 16 + hintH + PAD;
+    // Too many rows: shrink the whole page instead of letting the card leave the screen
+    const fit = Math.min(1, (base.h - reserve) / (fixedOf(rowsOf(0, base.w).h) + MIN_ART + 24));
+    const P = { ...base, scale: base.scale * fit, w: base.w / fit, h: base.h / fit };
+    const top = reserve / fit;
+    const cardW = P.portrait ? P.w - 40 : Math.min(1200, P.w - 128);
+    const x = (P.w - cardW) / 2 + PAD;
+    const w = cardW - PAD * 2;
+    const g = rowsOf(x, w);
+    const fixed = fixedOf(g.h);
+    const artH = Math.max(MIN_ART, Math.min(P.portrait ? 520 : 340, P.h - top - 24 - fixed));
     const cardH = fixed + artH;
     const card = { x: (P.w - cardW) / 2, y: top + Math.max(0, (P.h - top - 24 - cardH) / 2), w: cardW, h: cardH };
     const title = { x, y: card.y + PAD, w, h: titleH };

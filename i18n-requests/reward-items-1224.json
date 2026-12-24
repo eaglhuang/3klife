@@ -1,0 +1,26 @@
+{
+  "task": "reward-items-1224",
+  "requests": [
+    {
+      "key": "ui.reward.item.skill_levels",
+      "zhTW": "Lv{0}→Lv{1}",
+      "screen": "reward",
+      "maxWidth": 10,
+      "note": "Skill level-up on the reward screen. {0} old level, {1} new level."
+    },
+    {
+      "key": "ui.reward.item.product_count",
+      "zhTW": "×{0}",
+      "screen": "reward",
+      "maxWidth": 6,
+      "note": "Number of products received. {0} count."
+    },
+    {
+      "key": "ui.reward.item.product",
+      "zhTW": "物品",
+      "screen": "reward",
+      "maxWidth": 6,
+      "note": "Generic name of an item, shown while the specific name has no translation."
+    }
+  ]
+}
