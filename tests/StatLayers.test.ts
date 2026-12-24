@@ -6,10 +6,14 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     addPercentBonus, battleStatOf, battleView, innateStatOf, percentStatOf, percentView, powerStatOf, powerStatText, setStatLayerLogger, statLayerOf,
-    LAYERED_STAT_KEYS, POWER_DISPLAY_CAP,
+    LAYERED_STAT_KEYS, POWER_DISPLAY_CAP, setGraduationSnapshotSource,
 } from '../assets/scripts/core/systems/StatLayers';
 import { buildBattleConfig } from '../assets/scripts/core/systems/BattleRoster';
 import { applyEncounterToRoster } from '../assets/scripts/core/systems/SeasonChronicle';
+import { NurtureService } from '../assets/scripts/core/services/NurtureService';
+import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { emptySwornState, formPact } from '../assets/scripts/core/systems/SwornPact';
+import { DEFAULT_OATH_CONFIG } from '../assets/scripts/core/systems/OathConfig';
 import { statOf } from '../assets/scripts/core/systems/BreedingSystem';
 import { resolveRarityTier } from '../assets/scripts/core/utils/RarityResolver';
 import { commercialDisplayTier } from '../assets/scripts/ui/core/GachaResultRanking';
@@ -138,6 +142,100 @@ export function createStatLayersSuite(): TestSuite {
                 assert.equals(prowess[key], (g as unknown as { prowess: Record<string, number> }).prowess[key], label);
             }
         }
+    });
+
+    /** 舊培育畢業生：資質 str 60、畢業實力 180（戰場 90）；patch 是畢業後的現況 */
+    const grad = (patch: object = {}): GeneralConfig => general({
+        graduationRating: 'A', str: 60, int: 80, prowess: { str: 180, int: 100 },
+        dualLayerStats: { str: { base: 60, current: 60, prowess: 180 } }, ...patch,
+    });
+    const withSnapshot = (json: string | undefined, run: () => void): void => {
+        setGraduationSnapshotSource((id) => (id === 'g' ? json : undefined));
+        try { run(); } finally { setGraduationSnapshotSource(undefined); }
+    };
+    const SNAPSHOT = JSON.stringify({ str: 180, int: 100, lea: 0, pol: 0, cha: 0 });
+
+    suite.test('舊培育畢業生有快照：max(快照÷2, 資質) + 事件增量÷2；戰場仍是 prowess ÷ 2', () => {
+        withSnapshot(SNAPSHOT, () => {
+            assert.equals(90, percentStatOf(grad(), 'str'), '沒有事件＝快照÷2');
+            assert.equals(80, percentStatOf(grad(), 'int'), '沒有事件＝資質');
+            const up = addPercentBonus(grad(), 'int', 4);
+            assert.equals(84, percentStatOf(up, 'int'), '資質高於實力時事件加成仍看得到');
+            assert.equals(54, battleStatOf(up, 'int'));
+            assert.equals(95, percentStatOf(addPercentBonus(grad(), 'str', 5), 'str'));
+            assert.equals(87, percentStatOf(addPercentBonus(grad(), 'str', -3), 'str'));
+        });
+    });
+
+    suite.test('舊培育畢業生有快照：下限 資質 − 5、上限 120', () => {
+        withSnapshot(SNAPSHOT, () => {
+            assert.equals(75, percentStatOf(addPercentBonus(grad(), 'int', -30), 'int'));
+            assert.equals(120, percentStatOf(addPercentBonus(grad(), 'str', 100), 'str'));
+            assert.equals(POWER_DISPLAY_CAP, powerStatOf(addPercentBonus(grad(), 'str', 100), 'str'));
+        });
+    });
+
+    suite.test('舊培育畢業生沒有快照（查無、壞資料、未接線）：維持取較高者', () => {
+        const up = addPercentBonus(grad(), 'int', 4);
+        assert.equals(80, percentStatOf(up, 'int'));
+        withSnapshot(undefined, () => assert.equals(80, percentStatOf(up, 'int')));
+        withSnapshot('{bad', () => assert.equals(80, percentStatOf(up, 'int')));
+    });
+
+    suite.test('畢業後結義贈禮：根基與 prowess 都加了，戰場外只算一次；畢業前收的不扣', () => {
+        const session = new GameSession() as unknown as {
+            _roster: { getAll(): GeneralConfig[]; replaceAll(next: GeneralConfig[]): void };
+            _swornState: unknown;
+            _rollOathGiftFor(childId: string, stage: 'birth'): void;
+        };
+        const pact = formPact(emptySwornState(), ['dad', 'uncle'], 1, () => 100, DEFAULT_OATH_CONFIG);
+        assert.isTrue(pact.ok);
+        session._swornState = (pact as { state: unknown }).state;
+        let roster: GeneralConfig[] = [];
+        session._roster = { getAll: () => roster, replaceAll: (next) => { roster = next; } };
+        let checked = false;
+        for (let i = 0; i < 500 && !checked; i++) {
+            const id = `kid${i}`;
+            roster = [grad({ id, fatherId: 'dad', str: 100, int: 80 }), general({ id: 'uncle' })];
+            roster[0].dualLayerStats!.str = { base: 100, current: 100, prowess: 180 } as never;
+            session._rollOathGiftFor(id, 'birth');
+            const after = roster.find((g) => g.id === id)!;
+            const gift = (after as unknown as { oathGift?: { kind: string; stat?: string; bonus?: number } }).oathGift;
+            if (gift?.kind !== 'stat' || gift.stat !== 'str') continue;
+            checked = true;
+            assert.equals(100 + gift.bonus!, innateStatOf(after, 'str'), '屬性頁根基有加');
+            setGraduationSnapshotSource((x) => (x === id ? SNAPSHOT : undefined));
+            try {
+                assert.equals(100 + gift.bonus!, percentStatOf(after, 'str'), '只算一次');
+                // 畢業前收的贈禮：名冊原欄位也有加，事件增量 0
+                const before = grad({ id, str: 100 + gift.bonus!, oathGift: gift, dualLayerStats: { str: { current: 100 + gift.bonus! } } });
+                assert.equals(100 + gift.bonus!, percentStatOf(before, 'str'));
+            } finally {
+                setGraduationSnapshotSource(undefined);
+            }
+        }
+        assert.isTrue(checked, '沒擲到武力贈禮');
+    });
+
+    suite.test('學府畢業生（÷3.02）：事件加成本來就看得到，不需要快照', () => {
+        const g = general({ graduationRating: 'B', str: 200 });
+        const up = addPercentBonus(g, 'str', 5);
+        assert.equals(215, powerStatOf(up, 'str'));
+        assert.equals(percentStatOf(g, 'str')! + 5, percentStatOf(up, 'str'));
+    });
+
+    suite.test('培育服務的快照：取最近一次培育紀錄，不取學府紀錄', () => {
+        const service = new NurtureService({ getAll: () => [], replaceAll: () => undefined } as never, {});
+        service.restoreState({
+            sessions: [], admission: { season: 0, used: 0 },
+            graduationRecords: [
+                { child_uid: 'g', final_stats_json: '{"str":100}' },
+                { child_uid: 'g', final_stats_json: SNAPSHOT },
+                { child_uid: 'g', final_stats_json: '{"str":400}', source: 'academy' },
+            ] as never,
+        });
+        assert.equals(SNAPSHOT, service.graduationStatsJsonOf('g'));
+        assert.isTrue(service.graduationStatsJsonOf('other') === undefined);
     });
 
     suite.test('沒有結業標記的舊大數值：讀出時換算、只記一次 log、不改原資料', () => {
