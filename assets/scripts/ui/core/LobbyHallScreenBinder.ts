@@ -686,7 +686,7 @@ export class LobbyHallScreenBinder {
         const plan = resolveAmbientPlan({ weather, seasonIndex, dateKey, forced });
         const size = view.getVisibleSize();
         this._weatherFx = this._weatherFx ?? this._createWeatherLayer();
-        this._weatherFx.show(plan.effects, size.width, size.height);
+        this._weatherFx.show(plan.effects, size.width, size.height, daypart === 'day');
         // Weather particles replace the season particles so the two never stack.
         if (this._fx) this._fx.node.active = plan.effects.length === 0;
         this._sunBeams = this._sunBeams ?? this._createSunBeamLayer();
