@@ -3,7 +3,7 @@
  * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 前三名頒獎舞台（進場後循環待機，點任何地方即收起）。
  *
  * 呼叫入口：AcademyFlowController 在第 31 回合按確認時或事後補演時（看完回 true，流程才發獎）。
- * 本頁只顯示算好的結果，不發獎、不寫存檔。從舞台收起會呼叫 input.onStageReward；其他收法由流程開統一領獎畫面。橫屏、旗標關、resultOnly、演到一半轉橫屏：改簡單結果頁。
+ * 本頁只顯示算好的結果，不發獎、不寫存檔。從舞台收起會呼叫 input.onStageReward；其他收法由流程開統一領獎畫面。開場就是橫屏、旗標關、resultOnly：簡單結果頁。演到一半轉橫屏停在原段落，只重排版面。
  * show 的 Promise：看完（或跳過到名次後收起）＝true；中途被收掉（關畫面、節點銷毀）＝false。
  *
  * Unity 對照：結算前插播的過場 Panel，用 coroutine 等它關閉。
@@ -14,6 +14,7 @@ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { ACADEMY_FESTIVAL_STAGE_MS, academyFestivalHasStage } from './AcademyFestivalStageLayout';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { uxPortraitColumn } from './UxDraw';
 import { UxPage, type UxPageSize } from './UxPage';
 
 /** 完整演出的獨立開關：關掉只剩簡單結果頁 */
@@ -66,7 +67,7 @@ export class AcademyFestivalPage {
     public show(parent: Node, input: AcademyFestivalPageInput, deps: AcademyFestivalPageDeps): Promise<boolean> | null {
         this.close();
         const visible = view.getVisibleSize();
-        // 每次重畫都依當下尺寸重算：橫向→簡單頁，直式（含方形過渡首繪）→完整演出
+        // 開場是橫向→簡單頁，之後轉直式才開演；直式（含方形過渡首繪）→完整演出，開演後不再退回簡單頁
         let simple = !this._enabled || input.resultOnly === true || visible.height < visible.width;
         let phase: AcademyFestivalPhase = 'intro';
         let progress = 0;
@@ -77,15 +78,13 @@ export class AcademyFestivalPage {
         const result = new Promise<boolean>((resolve) => { done = resolve; });
         const texts = { lookup: (k: string) => deps.lookup(k), ...(deps.nameOf ? { nameOf: (id: string) => deps.nameOf!(id) } : {}) };
         const draw = (s: UxPageSize): ReturnType<typeof academyFestivalScreen> => {
-            // 只有真的橫向才走簡單頁；方形是打包版的過渡首繪。尺寸每次改變都重算
-            const wantSimple = !this._enabled || input.resultOnly === true || s.height < s.width;
-            if (wantSimple && !simple) { simple = true; stopClock(); }
-            else if (!wantSimple && simple) { simple = false; startPhase('intro'); }
+            // 只有還停在簡單頁、轉成直式時才開演；演過的段落不重播
+            if (simple && this._enabled && input.resultOnly !== true && s.height >= s.width) { simple = false; startPhase('intro'); }
             // 簡單頁：上一張舞台圖在重畫時放手，下一次重畫清掉快取
             if (simple) releaseStageArt();
             return simple
                 ? academyFestivalResultScreen(s.width, s.height, input, texts, s.insets)
-                : academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets, idle);
+                : uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyFestivalScreen(width, height, input, phase, progress, texts, insets, idle));
         };
         const page = this._factory(parent, draw, (action) => {
             if (this._close !== close) return;

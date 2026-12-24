@@ -45,6 +45,25 @@ export function createAcademyGradResultRotate1225Suite(): TestSuite {
         assert.equals(1, state.made);
     });
 
+    suite.test('收起的節點收不到尺寸事件：靠父節點轉回直式露出', () => {
+        let parentResize = (): void => undefined;
+        const parent = { children: [] as unknown[], getChildByName: () => null, on: (_e: string, fn: () => void, ctx: unknown) => { parentResize = fn.bind(ctx); } };
+        const state = { shows: 0, resize: (() => undefined) as () => void };
+        const node = { isValid: true, active: false, parent, setSiblingIndex: () => undefined, on: (_e: string, fn: () => void) => { state.resize = fn; } };
+        const page = new AcademyGradResultPage(true, () => ({
+            node: node as never,
+            show: () => { node.active = true; state.shows++; },
+            hide: () => { node.active = false; },
+            render: () => undefined,
+        }));
+        withSize(PHONE, () => page.sync(parent as never, {} as AcademyGradView, () => undefined));
+        withSize(LANDSCAPE, () => state.resize());
+        assert.isFalse(node.active);
+        withSize(PHONE, () => parentResize());
+        assert.isTrue(node.active);
+        assert.equals(2, state.shows);
+    });
+
     suite.test('橫屏時已收起：轉向事件不會把頁面露出來', () => {
         const parent = { children: [] as unknown[], getChildByName: () => null };
         const state = { shows: 0, hides: 0, resize: (() => undefined) as () => void };
