@@ -19,7 +19,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, setHallHonorGap, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, setHallHonorGap, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -292,11 +292,46 @@ export class LobbyHallScreenBinder {
     private _applyLandscapeChrome(cfg: NonNullable<NonNullable<HallThemeConfig['landscape']>['chrome']>): void {
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
-        const chrome = resolveHallLandscapeChrome(cfg, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
+        const scale = cssPerDesignUnit(frame.width, frame.height, design.width, design.height);
+        const chrome = resolveHallLandscapeChrome(cfg, scale);
         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
         setHallHonorGap(cfg.honorWallGap);
         this._applyLandscapeSides(chrome);
         this._applyLandscapeDock(chrome);
+        this._applyLandscapeText(resolveHallLandscapeText(cfg, scale));
+    }
+
+    /** Short landscape only (empty list otherwise): resize nodes and raise fonts, then re-run widgets and layouts */
+    private _applyLandscapeText(specs: ReturnType<typeof resolveHallLandscapeText>): void {
+        const touched: Node[] = [];
+        for (const spec of specs) {
+            const node = this._findDescendantByName(this._screenRoot, spec.name);
+            if (!node) continue;
+            const transform = node.getComponent(UITransform);
+            if (transform) transform.setContentSize(spec.width ?? transform.width, spec.height ?? transform.height);
+            const widget = node.getComponent(Widget);
+            if (widget) {
+                if (spec.top !== undefined && widget.isAlignTop) widget.top = spec.top;
+                if (spec.bottom !== undefined && widget.isAlignBottom) widget.bottom = spec.bottom;
+                if (spec.right !== undefined && widget.isAlignRight) widget.right = spec.right;
+            }
+            const parent = node.parent?.getComponent(UITransform);
+            if (transform && parent && spec.alignLeft !== undefined) node.setPosition(spec.alignLeft + transform.width / 2 - parent.width / 2, node.position.y, 0);
+            if (transform && parent && spec.alignRight !== undefined) node.setPosition(parent.width / 2 - spec.alignRight - transform.width / 2, node.position.y, 0);
+            const layout = node.getComponent(Layout);
+            if (layout && spec.padLeft !== undefined) layout.paddingLeft = spec.padLeft;
+            const label = node.getComponent(Label);
+            if (label && spec.font !== undefined) {
+                label.fontSize = spec.font;
+                label.lineHeight = spec.font + 4;
+                if (spec.clip) label.overflow = Label.Overflow.CLAMP;
+            }
+            touched.push(node);
+        }
+        for (const node of touched) node.getComponent(Widget)?.updateAlignment();
+        for (const node of touched) for (const child of node.children) if (child.name.endsWith('_baseSkin')) child.getComponent(Widget)?.updateAlignment();
+        for (const node of touched) node.getComponent(Layout)?.updateLayout();
+        for (const node of touched) node.parent?.getComponent(Layout)?.updateLayout();
     }
 
     private _applyLandscapeSides(chrome: Readonly<HallLandscapeChrome>): void {

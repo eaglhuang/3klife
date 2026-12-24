@@ -5,6 +5,7 @@
  *
  * Unity 對照：一個帶物件池的 View，SetItems() 後把用不到的 GameObject 設 inactive。
  */
+import { STUDENT_RIM_OFFSETS, STUDENT_RIM_RGB, STUDENT_SHADOW_RGB } from './AcademyMobileArt';
 import { Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
@@ -14,7 +15,7 @@ import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxButtonInnerW, uxContain, uxCover, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
 
@@ -24,8 +25,8 @@ interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
-interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null }
-interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void }
+interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null }
+interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
 
@@ -144,7 +145,8 @@ export class UxPainter {
 
     private _box(i: number, item: UxBox): BoxSlot {
         const slot = this._boxes[i] ??= this._newGraphics('Box');
-        if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, UX_BOX[item.style]); return slot; }
+        if (item.slant || item.tail) { this._shape(slot.g, item); return slot; }
+        if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, item.paint ?? UX_BOX[item.style]); return slot; }
         // 標題列只有下緣一條金線
         const { fill, edge, line } = UX_BOX.header;
         const lw = line * (this._frame!.portrait ? 0.5 : 1);
@@ -156,6 +158,39 @@ export class UxPainter {
         slot.g.rect(-item.w / 2, -item.h / 2, item.w, lw);
         slot.g.fill();
         return slot;
+    }
+
+    /** 斜切色帶（右緣下短上長）與右側帶尖角的圓角對話框 */
+    private _shape(g: Graphics, item: UxBox): void {
+        const paint: UxPaint = item.paint ?? UX_BOX[item.style];
+        const k = this._frame!.portrait ? 0.5 : 1;
+        const hw = item.w / 2;
+        const hh = item.h / 2;
+        if (item.tail) this._paint(g, item.w, item.h, paint);
+        else g.clear();
+        g.fillColor = hex(paint.fill);
+        g.lineWidth = paint.line * k;
+        if (paint.edge) g.strokeColor = hex(paint.edge);
+        if (item.tail) {
+            // 尖角：填色蓋掉那一段框線，只描尖角的兩個斜邊
+            const x = hw - paint.line * k;
+            g.moveTo(x, -item.tail * 0.8);
+            g.lineTo(hw + item.tail, 0);
+            g.lineTo(x, item.tail * 0.8);
+            g.close();
+            g.fill();
+            g.moveTo(x, -item.tail * 0.8);
+            g.lineTo(hw + item.tail, 0);
+            g.lineTo(x, item.tail * 0.8);
+        } else {
+            g.moveTo(-hw, -hh);
+            g.lineTo(hw - (item.slant ?? 0), -hh);
+            g.lineTo(hw, hh);
+            g.lineTo(-hw, hh);
+            g.close();
+            g.fill();
+        }
+        if (paint.edge && paint.line > 0) g.stroke();
     }
 
     private _newGraphics(name: string): BoxSlot {
@@ -186,7 +221,10 @@ export class UxPainter {
         label.fontSize = item.size * k;
         label.lineHeight = Math.round(item.size * (item.wrap ? UX_LINE : 1.25) * k);
         label.isBold = !!item.bold;
-        label.color = hex(UX_TEXT[item.color]);
+        label.color = hex(item.tint ?? UX_TEXT[item.color]);
+        // 節點重複使用：描邊每次都要重設
+        label.enableOutline = !!item.outline;
+        if (item.outline) { label.outlineColor = hex(item.outline); label.outlineWidth = 3 * k; }
         label.horizontalAlign = item.align === 'center' ? Label.HorizontalAlign.CENTER : item.align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.LEFT;
         label.verticalAlign = item.valign === 'top' ? Label.VerticalAlign.TOP : Label.VerticalAlign.CENTER;
         label.string = item.text;
@@ -209,23 +247,25 @@ export class UxPainter {
             bustView.active = false;
             const ring = this._child('Ring', node).addComponent(Graphics);
             const bond = this._child('BondRing', node).addComponent(Graphics);
-            slot = this._heads[i] = { node, g, face, ring, bond, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false, bust: false, gen: 0, bustView, bustImg, bustHandle: null };
+            slot = this._heads[i] = { node, g, face, ring, bond, hide: false, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false, bust: false, gen: 0, bustView, bustImg, bustHandle: null };
         }
         slot.opacity.opacity = item.faded ? 150 : 255;
         const tier: BondRingTier = item.bond ?? 'none';
         const bust = !!item.bust && !!item.square;
-        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square && slot.bust === bust) return slot;
+        const hide = !!item.hideIfMissing;
+        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square && slot.bust === bust && slot.hide === hide) return slot;
         // 換人、換大小、換圖種：先讓半身像節點放手再還圖；同時作廢舊人的晚到回呼
         this._releaseBust(slot);
         slot.id = item.id;
         slot.size = item.w;
         slot.square = !!item.square;
         slot.bust = bust;
+        slot.hide = hide;
         const r = item.w / 2;
         slot.face.spriteFrame = null;
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
-        this._drawDisc(slot.g, r, true);
-        this._drawRing(slot.ring, r, undefined);
+        if (hide) { slot.g.clear(); slot.ring.clear(); }
+        else { this._drawDisc(slot.g, r, true); this._drawRing(slot.ring, r, undefined); }
         slot.bondTier = tier;
         paintBondRing(slot.bond, r, tier);
         if (slot.square) {
@@ -242,16 +282,18 @@ export class UxPainter {
         if (!id) return slot;
         const gen = slot.gen;
         const same = (): boolean => slot.node.isValid && slot.gen === gen;
+        const ring = (): void => { void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined); };
         const showAvatar = (): void => {
             void (slot.square ? loadGeneralAvatar(id, false) : loadAvatarTalkHead(id)).then((frame) => {
                 if (!frame || !same()) return;
                 if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
                 slot.face.spriteFrame = frame;
+                if (slot.hide) ring();
             }).catch(() => undefined);
         };
         if (bust) this._loadBust(slot, id, same, showAvatar);
         else showAvatar();
-        void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined);
+        if (!hide) ring();
         return slot;
     }
 
@@ -384,7 +426,7 @@ export class UxPainter {
             const hero = this._child('Hero', view).addComponent(Sprite);
             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             const edge = this._child('Edge', node).addComponent(Graphics);
-            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', heroId: '', handle: null, rect: null, failed: false, miss: null, tapOn: false, tap: () => { const a = slot?.rect?.action; if (a) this._onAction(a); } };
+            slot = pool[i] = { node, view, mask, bg, hero, edge, rims: [], path: '', want: '', heroId: '', handle: null, rect: null, failed: false, miss: null, tapOn: false, tap: () => { slot.node.setScale(1, 1, 1); const a = slot?.rect?.action; if (a) this._onAction(a); }, down: () => { if (slot.rect?.action) slot.node.setScale(0.94, 0.94, 1); }, up: () => slot.node.setScale(1, 1, 1) };
         }
         slot.rect = item;
         this._setImageTap(slot, !!item.action);
@@ -399,37 +441,68 @@ export class UxPainter {
             slot.edge.rect(-item.w / 2, -item.h / 2, item.w, item.h);
             slot.edge.stroke();
         }
-        if (slot.path !== item.path) this._loadBg(slot, item.path);
+        if (slot.want !== item.path) { slot.want = item.path; this._loadBg(slot, item.path, item.alts ?? []); }
         else this._fitBg(slot);
         this._showMiss(slot);
+        this._showShadow(slot);
         this._hero(slot, item);
         return slot;
     }
 
     /** 只有 action 有值的圖才掛觸控監聽（沒有 action 的圖不攔觸控，底下的按鈕照常按得到）；slot 重用、action 沒了就移除 */
     private _setImageTap(slot: ImageSlot, on: boolean): void {
-        if (on && !slot.tapOn) { slot.view.on(Node.EventType.TOUCH_END, slot.tap); slot.tapOn = true; }
-        else if (!on && slot.tapOn) { slot.view.off(Node.EventType.TOUCH_END, slot.tap); slot.tapOn = false; }
+        if (on && !slot.tapOn) { slot.view.on(Node.EventType.TOUCH_START, slot.down); slot.view.on(Node.EventType.TOUCH_END, slot.tap); slot.view.on(Node.EventType.TOUCH_CANCEL, slot.up); slot.tapOn = true; }
+        else if (!on && slot.tapOn) { slot.view.off(Node.EventType.TOUCH_START, slot.down); slot.view.off(Node.EventType.TOUCH_END, slot.tap); slot.view.off(Node.EventType.TOUCH_CANCEL, slot.up); slot.tapOn = false; slot.node.setScale(1, 1, 1); }
     }
 
-    private _loadBg(slot: ImageSlot, path: string): void {
+    private _loadBg(slot: ImageSlot, path: string, alts: readonly string[] = []): void {
         slot.bg.spriteFrame = null;
+        for (const rim of slot.rims) { rim.spriteFrame = null; rim.node.active = false; }
         slot.handle?.release();
         slot.handle = null;
         slot.path = path;
         slot.failed = false;
         if (!path) return;
-        slot.handle = getBigImageCache().acquire(path, {
+        slot.handle = getBigImageCache().acquire(uxImageStem(path), {
             onFull: (frame) => {
                 if (!slot.node.isValid || slot.path !== path) return;
                 slot.bg.spriteFrame = frame;
                 this._fitBg(slot);
+                this._showShadow(slot);
             },
             onError: () => {
                 if (!slot.node.isValid || slot.path !== path) return;
+                // 還有備援路徑就換下一個；want 不變，重畫不會重載
+                if (alts.length > 0) { this._loadBg(slot, alts[0], alts.slice(1)); return; }
                 slot.failed = true;
                 this._showMiss(slot);
             },
+        });
+    }
+
+    /** 載到的是剪影底圖時：本體壓成深褐、後面墊幾張偏移的淡金色同圖當邊；不是就收起來 */
+    private _showShadow(slot: ImageSlot): void {
+        const item = slot.rect;
+        const frame = slot.bg.spriteFrame;
+        const on = !!item?.shadowPath && !!frame && slot.path === item.shadowPath;
+        for (const rim of slot.rims) rim.node.active = on;
+        if (!on) return;
+        slot.bg.color = new Color(...STUDENT_SHADOW_RGB, 255);
+        const size = slot.bg.node.getComponent(UITransform)!;
+        const pos = slot.bg.node.position;
+        const px = Math.max(1.5, item.w * 0.008);
+        STUDENT_RIM_OFFSETS.forEach(([dx, dy], i) => {
+            let rim = slot.rims[i];
+            if (!rim) {
+                rim = slot.rims[i] = this._child('Rim', slot.view).addComponent(Sprite);
+                rim.sizeMode = Sprite.SizeMode.CUSTOM;
+                rim.node.setSiblingIndex(0);
+            }
+            rim.node.active = true;
+            rim.spriteFrame = frame;
+            rim.color = new Color(...STUDENT_RIM_RGB, 255);
+            rim.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+            rim.node.setPosition(pos.x + dx * px, pos.y + dy * px, 0);
         });
     }
 
@@ -459,8 +532,15 @@ export class UxPainter {
         if (!frame || !rect) return;
         const size = frame.originalSize;
         const box = { x: 0, y: 0, w: rect.w, h: rect.h };
-        const fit = rect.fit === 'contain' ? uxContain(box, size.width, size.height) : uxCover(box, size.width, size.height);
+        let fit = rect.fit === 'contain' ? uxContain(box, size.width, size.height) : uxCover(box, size.width, size.height);
+        let dy = 0;
+        if (rect.fit === 'hero') {
+            const s = Math.min(rect.w * 1.4 / size.width, rect.h / size.height);
+            fit = { x: 0, y: 0, w: size.width * s, h: size.height * s };
+            dy = (rect.h - fit.h) / 2;
+        }
         slot.bg.node.getComponent(UITransform)!.setContentSize(fit.w, fit.h);
+        slot.bg.node.setPosition(0, dy, 0);
     }
 
     private _hero(slot: ImageSlot, item: UxImage): void {
@@ -511,10 +591,13 @@ export class UxPainter {
     private _releaseImage(slot: ImageSlot): void {
         this._releaseHero(slot);
         slot.bg.spriteFrame = null;
+        for (const rim of slot.rims) { rim.spriteFrame = null; rim.node.active = false; }
         slot.handle?.release();
         slot.handle = null;
         slot.path = '';
+        slot.want = '';
         slot.failed = false;
+        for (const rim of slot.rims) { rim.spriteFrame = null; rim.node.active = false; }
     }
 
     private _button(i: number, item: UxButton): ButtonSlot {
@@ -525,12 +608,19 @@ export class UxPainter {
             const label = this._newLabel(this._child('Text', node));
             const sub = this._newLabel(this._child('Sub', node));
             for (const l of [label, sub]) { l.horizontalAlign = Label.HorizontalAlign.CENTER; l.verticalAlign = Label.VerticalAlign.CENTER; l.enableWrapText = false; }
-            const created: ButtonSlot = { node, g, button: node.addComponent(Button), label, sub, action: '', disabled: false };
+            const button = node.addComponent(Button);
+            // 按下縮到 0.94、放開回彈（Cocos Button 內建 SCALE，0.1 秒）；不重畫整頁
+            button.transition = Button.Transition.SCALE;
+            const tune = button as Button & { zoomScale: number; duration: number };
+            tune.zoomScale = 0.94;
+            tune.duration = 0.1;
+            const created: ButtonSlot = { node, g, button, label, sub, action: '', disabled: false };
             node.on(Button.EventType.CLICK, () => { if (!created.disabled) this._onAction(created.action); });
             slot = this._buttons[i] = created;
         }
         const portrait = this._frame!.portrait;
-        const look = UX_BUTTON[item.style];
+        const base = UX_BUTTON[item.style];
+        const look = item.paint ? { ...base, ...item.paint } : base;
         const text = item.disabled ? UX_DISABLED.text : look.text;
         slot.node.name = item.name;
         slot.action = item.action;

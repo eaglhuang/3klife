@@ -7,6 +7,7 @@
  */
 import type { MindRequest, MindRequestKind } from '../../core/mind/MindTypes';
 import type { SeasonDigestNote } from '../../core/systems/SeasonDigest';
+import type { LifeLetterMail } from '../../core/life/LifeLetters';
 import type { SeasonDigestRowView } from '../components/mind/SeasonDigestView';
 import type { MailboxT, MailboxTextKey } from './MailboxText';
 
@@ -33,7 +34,8 @@ export interface MailButton { accept: boolean; label: string }
 export interface MailItem {
     key: string;
     id: string;
-    type: 'letter' | 'note';
+    /** letter：心智請求；note：季報紀要；life：武將寫來的生活圈來信（整封信就是內文） */
+    type: 'letter' | 'note' | 'life';
     /** 來信的武將；紀要為空字串 */
     generalId: string;
     title: string;
@@ -90,6 +92,16 @@ export function letterItem(r: MindRequest, nameOf: (id: string) => string, t: Ma
     };
 }
 
+/** 武將來信：寄信人是武將，內文由 host 傳入（整封信，不包引號）；沒有按鈕，靠「去見一面」「知道了」 */
+export function lifeLetterItem(mail: LifeLetterMail, nameOf: (id: string) => string, bodyText: string, t: MailboxT): MailItem {
+    return {
+        key: `life:${mail.id}`, id: mail.id, type: 'life', generalId: mail.senderId, title: nameOf(mail.senderId),
+        sub: t('ui.mailbox.kind.life'), tag: mail.read ? '' : t('ui.season_digest.unread'),
+        done: mail.read, pending: false, unread: !mail.read,
+        kindLine: t('ui.mailbox.kind.life'), body: bodyText, buttons: [], canOpen: true,
+    };
+}
+
 /** row 是 SeasonDigestView 算好的紀要列（文字、能不能「去看看」都照它的） */
 export function noteItem(note: SeasonDigestNote, row: SeasonDigestRowView, t: MailboxT): MailItem {
     return {
@@ -101,9 +113,17 @@ export function noteItem(note: SeasonDigestNote, row: SeasonDigestRowView, t: Ma
     };
 }
 
-/** 剛打開時的順序：等你回的信、新紀要、看過的紀要、處理過的信 */
+/**
+ * 剛打開時的順序：等你回的信、未讀來信、新紀要、看過的紀要、已讀來信、處理過的信。
+ * 舊信與紀要之間的相對順序不變（來信插在中間，數字只是排序用）。
+ */
 export function mailOrder(items: readonly MailItem[]): string[] {
-    const rank = (m: MailItem): number => (m.pending ? 0 : m.type === 'note' ? (m.unread ? 1 : 2) : 3);
+    const rank = (m: MailItem): number => {
+        if (m.pending) return 0;
+        if (m.type === 'life') return m.unread ? 1 : 3.5;
+        if (m.type === 'note') return m.unread ? 2 : 3;
+        return 4;
+    };
     return items.map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i).map(({ m }) => m.key);
 }
 
@@ -113,11 +133,14 @@ export function keepMailOrder(items: readonly MailItem[], order: readonly string
     return items.map((m, i) => ({ m, r: at.get(m.key) ?? order.length + i })).sort((a, b) => a.r - b.r).map(({ m }) => m);
 }
 
-/** 「看下一封」：從目前這封往後找等你回的信（繞一圈），沒有就找還沒看的紀要 */
+/** 「看下一封」：從目前這封往後找等你回的信（繞一圈），沒有就找未讀來信，再找還沒看的紀要 */
 export function nextMail(items: readonly MailItem[], currentKey: string): MailItem | null {
     const at = items.findIndex((m) => m.key === currentKey);
     const ring = [...items.slice(at + 1), ...items.slice(0, Math.max(0, at))];
-    return ring.find((m) => m.pending) ?? ring.find((m) => m.type === 'note' && m.unread) ?? null;
+    return ring.find((m) => m.pending)
+        ?? ring.find((m) => m.type === 'life' && m.unread)
+        ?? ring.find((m) => m.type === 'note' && m.unread)
+        ?? null;
 }
 
 export function mailSummary(items: readonly MailItem[], answered: boolean, t: MailboxT): string {

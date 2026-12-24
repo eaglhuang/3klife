@@ -15,10 +15,14 @@ function fakeScene(visit: StreetFirstVisit): { self: Fake; calls: string[] } {
     const self: Fake = Object.create(LifeProtoScene.prototype);
     self.opts = { visit };
     self.cfg = { names: {} };
+    self.greeting = Object.create(null); // 打招呼狀態（點人停步轉身），這裡只驗流程
+    self.anim = { setFacing: () => undefined, play: () => undefined };
     self.t = (k: string) => k;
     self.hud = { showLine: () => undefined, refresh: () => undefined, showComplete: () => undefined };
     self.flashActor = () => { calls.push('flash'); };
     self.openTalk = (a: { id: string }) => { calls.push(`talk:${a.id}`); };
+    // 打招呼（greetActor）另有自己的測試；這裡只要它不出錯、不影響開劇情頁的斷言
+    self.greetActor = () => undefined;
     self.onVisitCompleted = () => { calls.push('done'); };
     return { self, calls };
 }

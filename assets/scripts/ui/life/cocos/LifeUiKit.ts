@@ -6,7 +6,9 @@
  * 呼叫端只要減掉「畫面一半」就能放進以中心為原點的根節點。
  * 白色貼圖全遊戲只建一張：用 Sprite.color 上色，不為每個方塊配一張圖。
  */
-import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, Rect } from 'cc';
+import { buttonFontSize } from '../LifeButtonFont';
+import { faceCropOf } from '../LifeActorHead';
 
 let whiteFrame: SpriteFrame | null = null;
 
@@ -32,6 +34,14 @@ export function holdTexture(node: Node, tex: Texture2D): void {
 export function dropUnusedTexture(tex: Texture2D): void {
     tex.addRef();
     tex.decRef();
+}
+
+/** 全身圖當頭像時把 frame 裁成臉；回傳 frame 實際的寬高 */
+export function cropFace(frame: SpriteFrame, path: string, tex: Texture2D): { width: number; height: number } {
+    const c = faceCropOf(path, tex.width, tex.height);
+    if (!c) return { width: tex.width, height: tex.height };
+    frame.rect = new Rect(c.x, c.y, c.size, c.size);
+    return { width: c.size, height: c.size };
 }
 
 export function hexToColor(hex: string, alpha = 255): Color {
@@ -86,6 +96,25 @@ export function makeLabel(parent: Node, name: string, fontSize: number, color: C
 export function fitLabel(lb: Label, w: number, h: number, padX = 0): void {
     lb.node.setPosition(padX, 0, 0);
     lb.node.getComponent(UITransform)!.setContentSize(Math.max(0, w - padX * 2), h);
+}
+
+/**
+ * 按鈕文字：字級依按鈕高（不小於 base，也不小於高的 30%），撐滿按鈕。
+ * 按鈕尺寸之後改了，就再呼叫一次，字會跟著變（不能只在建立時定字級）。
+ */
+export function fitButtonLabel(lb: Label, w: number, h: number, base: number, padX = 0): void {
+    const fs = buttonFontSize(h, base);
+    lb.fontSize = fs;
+    lb.lineHeight = Math.round(fs * 1.2);
+    fitLabel(lb, w, h, padX);
+}
+
+/** 建按鈕文字節點並排好（字級規則同 fitButtonLabel） */
+export function makeButtonLabel(btn: Node, color: Color, text: string, w: number, h: number, base: number, padX = 0): Label {
+    const lb = makeLabel(btn, 'Text', buttonFontSize(h, base), color);
+    fitButtonLabel(lb, w, h, base, padX);
+    lb.string = text;
+    return lb;
 }
 
 /**

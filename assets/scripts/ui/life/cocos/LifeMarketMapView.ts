@@ -69,11 +69,11 @@ export class LifeMarketMapView extends Component {
     private readonly frames: SpriteFrame[] = [];
     private readonly textures: Texture2D[] = [];
 
-    public static mount(parent: Node, at: { w: number; h: number; cam: MapCam | null }, host: MarketMapHost): LifeMarketMapView {
+    public static mount(parent: Node, at: { w: number; h: number; cam: MapCam | null; padBottom?: number }, host: MarketMapHost): LifeMarketMapView {
         const n = newUiNode('MarketMap', parent);
         n.getComponent(UITransform)!.setContentSize(at.w, at.h);
         const v = n.addComponent(LifeMarketMapView);
-        v.init({ w: at.w, h: at.h }, at.cam, host);
+        v.init({ w: at.w, h: at.h, padBottom: at.padBottom ?? 0 }, at.cam, host);
         return v;
     }
 

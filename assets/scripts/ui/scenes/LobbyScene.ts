@@ -488,6 +488,9 @@ import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpe
 import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
+import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
+import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
+import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
@@ -2038,6 +2041,7 @@ export class LobbyScene extends Component {
             initial: session.getAcademyRecord()?.borrowLedger,
             onChange: (ledger) => { void this._academyFlow?.recordBorrowLedger(ledger); },
         }) : null;
+        const formationPage = new AcademyFormationPage();
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
             // 學府台詞（PROG-2-11573／11578）：沒接就不顯示台詞；性格取入學武將，查不到回空字串由選句器退回預設
             lineBank: this._academyLines,
@@ -2051,13 +2055,17 @@ export class LobbyScene extends Component {
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
-            mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
+            mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
             // PROG-2-12595：季事件三選項彈窗、期中專用畫面宿主；旗標預設關閉，宿主掛著但不顯示
             mountEventHost: (bindings) => this._mountPreviewScreenHost('AcademyEventHost', 'academy-event-screen', bindings),
             mountMidtermHost: (bindings) => this._mountPreviewScreenHost('AcademyMidtermHost', 'academy-midterm-screen', bindings),
             // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
             mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
-            mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
+            // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
+            mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
+            // 直式手機版支援編組畫面（旗標關就維持原版）
+            supportFormationPage: ACADEMY_MOBILE_UI_ON ? (host, data, press) => { formationPage.sync(host.node, data, press); } : undefined,
             mountTacticReplaceHost: (bindings) => this._mountPreviewScreenHost('AcademyTacticReplaceHost', 'academy-tactic-replace-screen', bindings),
             mountSummerEventHost: (bindings) => this._mountPreviewScreenHost('AcademySummerEventHost', 'academy-summer-event-popup-screen', bindings),
             ...(borrowConfig && borrow ? {
@@ -2094,6 +2102,8 @@ export class LobbyScene extends Component {
                 // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
                 if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
                 if (host.binder) applyFlowView(host.binder, view);
+                // 直式打斷彈窗：卡片高度貼內容（橫式版面沒有對應節點，不動）
+                if (host.node.name === 'AcademyInterruptHost') applyInterruptCardFit(host.node, view);
             },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
@@ -8527,6 +8537,7 @@ export class LobbyScene extends Component {
         screenId: string,
         bindings: ScreenButtonBinding[] = [],
         retain = true,
+        landscapeOnly = false,
     ): Promise<UIScreenPreviewHost> {
         // 戰鬥回來先取停放的節點（Issue #2120）；拿到就不重建，只重綁按鈕
         const restored = retain ? this._retention.take(hostName, this.node) : null;
@@ -8551,6 +8562,7 @@ export class LobbyScene extends Component {
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
         // 沒有直屏版面的畫面直拿時整頁縮放：建完版面、確認沒有直屏版面才套（有直屏版面的套了會縮太小）
         const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
+        host.landscapeOnly = landscapeOnly;
         if (!restored || !host.binder) await host.showScreen(screenId);
         if (scalable && !host.hasPortraitVariant) fitLandscapeHost(hostNode);
         SceneLoadProgress.step();

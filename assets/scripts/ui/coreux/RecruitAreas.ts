@@ -4,14 +4,16 @@
  * 不在生活層名冊裡的武將、或場景名查不到的，回 null（畫面就不出傳聞，不亂編地點）。
  * Unity 對照：一個把 Snapshot 轉成地名的小 Adapter。
  */
-import { buildSnapshot, defaultStatesFromRoster } from '../../core/life/LifeSceneChooser';
+import { defaultStatesFromRoster } from '../../core/life/LifeSceneChooser';
+import { DEFAULT_SCHEDULE_PROVIDER } from '../../core/life/LifeScheduleProvider';
+import type { ScheduleProvider } from '../../core/life/LifeScheduleProvider';
 import type { LifeData, LifeSnapshot } from '../../core/life/types';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { UxLookup } from './UxText';
 
 /** 依名冊與時段算出目前快照；同一輸入必得同一結果 */
-export function lifeSnapshotNow(data: LifeData, quarter: number, slotSeq: number): LifeSnapshot {
-    return buildSnapshot({ data, quarter, slotSeq, states: defaultStatesFromRoster(data) });
+export function lifeSnapshotNow(data: LifeData, quarter: number, slotSeq: number, schedule: ScheduleProvider = DEFAULT_SCHEDULE_PROVIDER): LifeSnapshot {
+    return schedule.snapshot({ data, quarter, slotSeq, states: defaultStatesFromRoster(data) });
 }
 
 /** 名冊用底線（zhuge_liang），武將表用連字號（zhuge-liang）；兩種都找 */

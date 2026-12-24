@@ -2,7 +2,8 @@
  * LifePageBase — 生活圈整頁共用的底：全螢幕底色、頂列、框、字、鈕、圖（貼圖整頁只載一次，關頁放掉）
  */
 import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
-import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { makeBox, makeLabel, newUiNode, placeBox, cropFace } from './LifeUiKit';
+import { buttonFontSize } from '../LifeButtonFont';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import type { Translate } from './LifePanelView';
 
@@ -72,7 +73,8 @@ export abstract class LifePageBase {
 
     protected button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
         const btn = this.round(name, x, y, w, h, primary ? C_GOLD_BTN : C_DARK_BTN);
-        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.3, this.minFont())), primary ? C_INK : C_TEXT);
+        // 字級走 LifeButtonFont 規則（向上取整，字高 ≥ 按鈕高三成；舊版 Math.round 會低於三成）
+        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_INK : C_TEXT);
         lb.string = title;
         lb.overflow = Label.Overflow.SHRINK;
         placeBox(lb.node, 0, 0, w, h);
@@ -105,9 +107,10 @@ export abstract class LifePageBase {
             frame.texture = tex;
             const sprite = holder.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            const art = cropFace(frame, path, tex);
             sprite.spriteFrame = frame;
-            const k = size / Math.max(tex.width, tex.height);
-            placeBox(holder, x + (size - tex.width * k) / 2, y + (size - tex.height * k) / 2, tex.width * k, tex.height * k);
+            const k = size / Math.max(art.width, art.height);
+            placeBox(holder, x + (size - art.width * k) / 2, y + (size - art.height * k) / 2, art.width * k, art.height * k);
         };
         const cached = this.textures.get(path);
         if (cached) { apply(cached); return; }

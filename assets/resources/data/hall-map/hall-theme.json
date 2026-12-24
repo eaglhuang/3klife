@@ -17,7 +17,8 @@
       "dockButton": { "minWidth": 64, "minHeight": 44 },
       "sideInset": 44,
       "honorWallGap": 12,
-      "stageDockClearance": 12
+      "stageDockClearance": 12,
+      "text": { "minFontCss": 12, "minButtonCss": 40, "maxScale": 0.6 }
     }
   },
   "night": { "startHour": 18, "endHour": 6 },

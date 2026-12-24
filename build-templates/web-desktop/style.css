@@ -5,16 +5,20 @@ html, body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: #0d0a06 url("boot-bg.jpg") center / cover no-repeat;
+  /* Plain dark colour: it is what shows in the safe-area margins around the game. */
+  background: #0d0a06;
 }
 
 /* Fill the window, including areas wider than 16:9.
    The engine uses FIXED_HEIGHT on wide screens; UI stays in the design safe area. */
+/* The whole game is inset from the notch and home indicator here, once, for every screen.
+   responsive-frame.js subtracts the same --sai-* values from the size it gives the engine. */
 #GameDiv {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: var(--sai-top);
+  left: var(--sai-left);
+  width: calc(100% - var(--sai-left) - var(--sai-right));
+  height: calc(100% - var(--sai-top) - var(--sai-bottom));
   border: 0;
   margin: 0;
   padding: 0;
@@ -32,10 +36,16 @@ html, body {
 }
 
 :root {
-  --safe-top: env(safe-area-inset-top);
-  --safe-right: env(safe-area-inset-right);
-  --safe-bottom: env(safe-area-inset-bottom);
-  --safe-left: env(safe-area-inset-left);
+  --sai-top: env(safe-area-inset-top, 0px);
+  --sai-right: env(safe-area-inset-right, 0px);
+  --sai-bottom: env(safe-area-inset-bottom, 0px);
+  --sai-left: env(safe-area-inset-left, 0px);
+  /* The engine builds sys.getSafeAreaRect() from --safe-*. The canvas is already inset,
+     so these stay 0 and screens that avoid the safe area themselves do not inset twice. */
+  --safe-top: 0px;
+  --safe-right: 0px;
+  --safe-bottom: 0px;
+  --safe-left: 0px;
 }
 
 /* 啟動底圖：與 #GameDiv 同樣鋪滿視窗，標題掛好後移除（PROG-2-2240） */
@@ -52,7 +62,7 @@ html, body {
 
 /* 直拿時橫式啟動圖用 cover 會把標題左右切掉：改固定寬度置中，邊緣漸層融進底色 */
 @media (orientation: portrait) {
-  html, body, #web-boot-backdrop {
+  #web-boot-backdrop {
     background:
       linear-gradient(to bottom, #0d0a06 calc(50% - 53vw), transparent calc(50% - 30vw), transparent calc(50% + 24vw), #0d0a06 calc(50% + 53vw)),
       linear-gradient(to right, #0d0a06, transparent 12%, transparent 95%, #0d0a06),

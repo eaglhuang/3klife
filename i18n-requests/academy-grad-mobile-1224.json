@@ -1,0 +1,6 @@
+{
+  "task": "academy-grad-mobile-1224",
+  "requests": [
+    { "key": "academy.grad.back", "zhTW": "返回", "screen": "academy", "maxWidth": 2, "note": "畢業成績手機版右上返回鈕，動作同收下鈕（close）。中文備援已填。" }
+  ]
+}

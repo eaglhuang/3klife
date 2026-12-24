@@ -83,5 +83,21 @@ export function createLifeProtoSceneWiringSuite(): TestSuite {
         assert.isTrue(guardAt > 0 && newAt > guardAt, 'mount 要先查已有的市民層節點再建新的');
     });
 
+    suite.test('大街接武將信箱：入口自己隱藏、找人接 visitGeneral、不傳來信、回應處留 TODO（原始碼守衛）', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+        assert.isTrue(src.indexOf('new MindRequestPanel({') > 0, '要建 MindRequestPanel');
+        assert.isTrue(src.indexOf('hideEntry: true') > 0, '入口由本場景自己放');
+        assert.isTrue(src.indexOf('onFind: (generalId) => { this.visitGeneral(generalId); }') > 0, '去見一面接 visitGeneral');
+        assert.isTrue(src.indexOf('// TODO lordDeeds 呼叫點') > 0, '回應處要留 TODO');
+        assert.isTrue(src.indexOf('lifeLetters') < 0 && src.indexOf('markLifeLetterRead') < 0, '本版不接武將來信');
+        assert.isTrue(src.indexOf('this.mindPanel.occupiedRects()') > 0, '找人鈕避讓信箱佔用區');
+        assert.isTrue(src.indexOf("|| this.mindPanelOpen(),") > 0, '信箱開著時跳過鈕不可用');
+    });
+
+    suite.test('信箱面板列入「帶我去會關掉」的頁面清單', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/life/LifeFindButtonPages.ts'), 'utf8');
+        assert.isTrue(src.indexOf("'MindMailboxPanel'") > src.indexOf('FIND_BUTTON_SHOW_PAGES'), '要列在 FIND_BUTTON_SHOW_PAGES');
+    });
+
     return suite;
 }
