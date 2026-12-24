@@ -14,6 +14,9 @@ const PANEL_WIDTH = 640;
 const BODY_HEIGHT = 300;
 const ROW_HEIGHT = 64;
 const ROW_GAP = 10;
+/** 關閉鈕點擊區高度：166 設計單位（直屏 1080 寬約 60px） */
+const CLOSE_BUTTON_SIZE = 166;
+const CLOSE_LABEL = '關閉';
 const TITLE_HEIGHT = 72;
 const FILL = new Color(24, 30, 44, 240);
 const BORDER = new Color(200, 170, 110, 255);
@@ -32,14 +35,19 @@ export class OutingPanel {
 
     public show(title: string, body: string, buttons: readonly OutingPanelButton[]): void {
         this.hide();
-        const height = TITLE_HEIGHT + BODY_HEIGHT + buttons.length * (ROW_HEIGHT + ROW_GAP) + ROW_GAP * 2;
+        const rowH = (b: OutingPanelButton): number => (b.label === CLOSE_LABEL ? CLOSE_BUTTON_SIZE : ROW_HEIGHT);
+        const rowsTotal = buttons.reduce((sum, b) => sum + rowH(b) + ROW_GAP, 0);
+        const height = TITLE_HEIGHT + BODY_HEIGHT + rowsTotal + ROW_GAP * 2;
         const panel = this._box(OUTING_PANEL_NAME, 0, 0, PANEL_WIDTH, height, FILL, this._host);
         this._text(panel, 'outingTitle', title, 0, height / 2 - TITLE_HEIGHT / 2, PANEL_WIDTH - 40, TITLE_HEIGHT, 34);
         this._text(panel, 'outingBody', body, 0, height / 2 - TITLE_HEIGHT - BODY_HEIGHT / 2, PANEL_WIDTH - 60, BODY_HEIGHT, 26, Label.HorizontalAlign.LEFT);
+        let cursor = height / 2 - TITLE_HEIGHT - BODY_HEIGHT - ROW_GAP;
         buttons.forEach((b, i) => {
-            const y = height / 2 - TITLE_HEIGHT - BODY_HEIGHT - ROW_HEIGHT / 2 - i * (ROW_HEIGHT + ROW_GAP) - ROW_GAP;
-            const node = this._box(`outingBtn${i}`, 0, y, PANEL_WIDTH - 60, ROW_HEIGHT, b.highlight ? ROW_BOOST : ROW_FILL, panel);
-            this._text(node, 'label', b.label, 0, 0, PANEL_WIDTH - 80, ROW_HEIGHT, 26);
+            const h = rowH(b);
+            const y = cursor - h / 2;
+            cursor -= h + ROW_GAP;
+            const node = this._box(`outingBtn${i}`, 0, y, PANEL_WIDTH - 60, h, b.highlight ? ROW_BOOST : ROW_FILL, panel);
+            this._text(node, 'label', b.label, 0, 0, PANEL_WIDTH - 80, h, 26);
             node.addComponent(Button).node.on(Button.EventType.CLICK, () => b.onClick(), this);
         });
         this._panel = panel;
