@@ -4,29 +4,29 @@
  * 由上而下：小場景（所在地背景＋全身 Q 版＋心聲）、今天作息、人生大事、最要好／最僵、去找他／送禮。
  * 資料全由呼叫端組好給（data()）；本頁只畫，不猜。顏色讀共用色票。
  */
-import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
-import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
-import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
+import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, tween, Tween, UITransform, Vec3 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
-import { PROFILE_EVENT_ROWS, type Locked } from '../LifeProfilePageModel';
+import { PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
+import { assignVenueDoings, venueDoingIcon, type VenueDoing } from '../LifeVenueDoings';
 import { gridWindow } from '../LifeWorksListModel';
-import type { VenueSlotsFile } from '../LifeVenueSlots';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { paintCityEmote } from './LifeCityEmoteArt';
+import { lifeColor, qHeadPath, type LifeColorName } from './LifeLayerUi';
 import { LifePageBase } from './LifePageBase';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
-import { LifeVenueFigureLayer } from './LifeVenueFigureLayer';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import type { Translate } from './LifePanelView';
-import { hexToColor, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { cropFace, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 export const LIFE_PROFILE_PAGE = 'LifeProfilePage';
 
 export interface ProfileSlotView { sceneId: string; sceneName: string; slot: number; current: boolean; past?: boolean }
-export interface ProfileEventView { type: string; target: string; targetName: string }
+export interface ProfileEventView { type: string; target: string; targetName: string; locked?: boolean }
 export interface ProfileBondView { target: string; name: string; reasonKey: string }
 
 export interface LifeProfileData {
@@ -36,16 +36,21 @@ export interface LifeProfileData {
     /** 沒資料給 null（不顯示） */
     moodKey: string | null;
     moodZh: string;
-    /** 不知道他在哪（熟悉度不足）＝'locked'；不在街上給 null */
-    place: { sceneId: string; sceneName: string } | Locked | null;
+    /** 此刻在哪（永遠看得到）；不在街上給 null */
+    place: { sceneId: string; sceneName: string } | null;
     /** 不在街上時的一行字（在哪、何時回來） */
     awayText: string;
     /** 全身 Q 版圖路徑（不含副檔名）；沒有就 null，不拿別人頂 */
     figure: string | null;
     timeline: ProfileSlotView[];
-    events: ProfileEventView[] | Locked;
-    best: ProfileBondView | Locked | null;
-    worst: ProfileBondView | Locked | null;
+    /** 過去與之後的時段還差什麼才看得到；null＝看得到 */
+    timelineNeed: UnlockNeed | null;
+    events: ProfileEventView[];
+    eventsNeed: UnlockNeed | null;
+    best: ProfileBondView | null;
+    bestNeed: UnlockNeed | null;
+    worst: ProfileBondView | null;
+    worstNeed: UnlockNeed | null;
 }
 
 export interface LifeProfileHost {
@@ -60,10 +65,17 @@ export interface LifeProfileHost {
     onClose: () => void;
 }
 
-const color = (name: keyof typeof tokens.colors, alpha = 255): Color => hexToColor(String(tokens.colors[name]), alpha);
+const color = (name: LifeColorName, alpha = 255): Color => lifeColor(name, alpha);
+/** 沒有所在場景（出征等）時的背景 */
+const STREET_SCENE = 'mkt_street';
+const EVENT_ICON: Readonly<Record<string, CityEmote>> = {
+    sworn: 'heart', married: 'heart', reconcile: 'music', quarrel: 'anger', worked: 'coin', workGreat: 'coin',
+    rewarded: 'starry', beautyFirst: 'starry', beautyPlace: 'starry', bigWin: 'exclaim', promoted: 'exclaim',
+    defeat: 'sweat', captured: 'sweat', punished: 'sweat', betrayal: 'anger', kinDeath: 'tear', childBorn: 'music',
+};
 
 export class LifeProfilePage extends LifePageBase {
-    private figures: LifeVenueFigureLayer | null = null;
+    private readonly breathing: Node[] = [];
     private gift: GiftPickPanel | null = null;
     private picked = -1;
     private said = '';
@@ -89,8 +101,7 @@ export class LifeProfilePage extends LifePageBase {
     public close(): void {
         this.gift?.hide();
         this.gift = null;
-        this.figures?.hide();
-        this.figures = null;
+        this.stopBreath();
         this.destroyPage();
         this.host.onClose();
     }
@@ -102,22 +113,61 @@ export class LifeProfilePage extends LifePageBase {
     /** 內容欄寬：直式吃滿，橫式置中一欄 */
     private get colW(): number { return Math.min(this.w, this.h * 0.56) * 0.94; }
 
-    private card(name: string, top: number, height: number, fill: Color = color('lifeWhite')): number {
+    /** 圓角面板；shadow＝底下墊一層淡影 */
+    private panel(name: string, x: number, y: number, w: number, h: number, fill: Color, edge: Color | null = null, radius?: number, shadow = false): Node {
+        const n = newUiNode(name, this.content);
+        placeBox(n, x, y, w, h);
+        const g = n.addComponent(Graphics);
+        const r = Math.min(radius ?? Math.min(this.w, this.h) * 0.04, w / 2, h / 2);
+        if (shadow) {
+            g.fillColor = color('lifeTealDeep', 28);
+            g.roundRect(0, -Math.max(3, h * 0.025), w, h, r);
+            g.fill();
+        }
+        g.fillColor = fill;
+        g.roundRect(0, 0, w, h, r);
+        g.fill();
+        if (edge) {
+            g.strokeColor = edge;
+            g.lineWidth = Math.max(2, Math.min(this.w, this.h) * 0.006);
+            g.roundRect(0, 0, w, h, r);
+            g.stroke();
+        }
+        return n;
+    }
+
+    private card(name: string, top: number, height: number): number {
         const cw = this.colW;
-        this.box(name, -cw / 2, top - height, cw, height, fill, color('lifeGray'));
+        this.panel(name, -cw / 2, top - height, cw, height, color('lifeWhite'), null, undefined, true);
         return top - height;
+    }
+
+    /** 區塊標題：左側色條＋字 */
+    private heading(name: string, value: string, x: number, y: number, w: number, h: number): void {
+        this.panel(`${name}Bar`, x + 12, y + h * 0.15, Math.max(4, h * 0.22), h * 0.7, color('lifeTeal'));
+        this.line(name, value, x + 12 + h * 0.45, y, w, h, h * 0.72, color('lifeInk'), 'left');
+    }
+
+    /** 現有表情圖示（圓底） */
+    private badge(name: string, emote: CityEmote, cx: number, cy: number, r: number, fill: Color): void {
+        this.panel(`${name}Disc`, cx - r, cy - r, r * 2, r * 2, fill, null, r);
+        const n = newUiNode(`${name}Icon`, this.content);
+        n.setPosition(cx, cy, 0);
+        paintCityEmote(n.addComponent(Graphics), emote, r * 0.58);
     }
 
     private line(name: string, value: string, x: number, y: number, w: number, h: number, size: number, c: Color = color('lifeInk'), align: 'center' | 'left' = 'center'): Label {
         return this.text(name, value, x, y, w, h, size, c, align);
     }
 
-    private pill(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
-        const btn = this.box(name, x, y, w, h, color(primary ? 'lifeTeal' : 'lifeWhite'), color('lifeTeal'));
-        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.4, this.minFont())), color(primary ? 'lifeWhite' : 'lifeTealDeep'));
+    private pill(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void, emote?: CityEmote): void {
+        const btn = this.panel(name, x, y, w, h, color(primary ? 'lifeTeal' : 'lifeWhite'), color(primary ? 'lifeWhite' : 'lifeTeal'), h / 2, true);
+        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.38, this.minFont())), color(primary ? 'lifeWhite' : 'lifeTealDeep'));
         lb.string = title;
         lb.overflow = Label.Overflow.SHRINK;
-        placeBox(lb.node, 0, 0, w, h);
+        const inset = emote ? h * 0.8 : h * 0.2;
+        placeBox(lb.node, inset, 0, w - inset - h * 0.2, h);
+        if (emote) this.badge(`${name}Emote`, emote, x + h * 0.6, y + h / 2, h * 0.3, color('lifeMist'));
         btn.on(Node.EventType.TOUCH_END, onTap);
     }
 
@@ -132,100 +182,113 @@ export class LifeProfilePage extends LifePageBase {
         return pickActorHeadPath(realId, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
     }
 
-    /** 上鎖：剪影（圓頭＋肩）與一句話 */
-    private locked(name: string, x: number, y: number, w: number, h: number): void {
-        const size = Math.min(w, h) * 0.5;
-        const n = newUiNode(`${name}Shadow`, this.content);
-        placeBox(n, x + (w - size) / 2, y + h - size, size, size);
-        const g = n.addComponent(Graphics);
-        g.fillColor = color('lifeGrayDeep', 150);
-        g.circle(size / 2, size * 0.66, size * 0.24);
-        g.fill();
-        g.roundRect(size * 0.14, 0, size * 0.72, size * 0.38, size * 0.18);
-        g.fill();
-        this.line(`${name}Locked`, this.zh('life.file.locked'), x, y, w, h - size, h * 0.14, color('lifeGrayDeep'));
+    private needText(need: UnlockNeed): string {
+        if (need.times > 0 && need.days > 0) return this.zh('life.file.unlock.both', String(need.times), String(need.days));
+        return need.days > 0 ? this.zh('life.file.unlock.days', String(need.days)) : this.zh('life.file.unlock.times', String(need.times));
+    }
+
+    private stopBreath(): void {
+        for (const n of this.breathing) Tween.stopAllByTarget(n);
+        this.breathing.length = 0;
     }
 
     private render(): void {
         if (!this.root.isValid) return;
+        this.stopBreath();
         this.content?.destroy();
-        this.figures?.hide();
         this.content = newUiNode('Content', this.root);
         const d = this.host.data();
         this.me = d.realId;
-        const { h } = this;
+        const { w, h } = this;
         const cw = this.colW;
         const left = -cw / 2;
         const gap = h * 0.012;
         let top = h / 2 - gap;
+        this.panel('Sky', -w / 2, h * 0.14, w, h * 0.36, color('lifeBlue', 45), null, 0);
 
         // 頂列：標題左、返回右上
         const barH = h * 0.065;
-        this.line('PageTitle', this.zh('life.file.title'), left, top - barH, cw * 0.6, barH, barH * 0.5, color('lifeInk'), 'left');
+        this.line('PageTitle', this.zh('life.file.title'), left, top - barH, cw * 0.6, barH, barH * 0.55, color('lifeInk'), 'left');
         this.pill('Back', '↩', cw / 2 - barH, top - barH, barH, barH, true,
             () => { if (this.allEvents) { this.allEvents = false; this.render(); } else this.close(); });
         top -= barH + gap;
-        if (this.allEvents && d.events !== 'locked') { this.renderAllEvents(d, d.events, top); return; }
+        if (this.allEvents) { this.renderAllEvents(d, d.events, top); return; }
 
-        top = this.renderScene(d, top, h * 0.25) - gap;
+        top = this.renderScene(d, top, h * 0.28) - gap;
         top = this.renderToday(d, top, h * 0.14) - gap;
-        top = this.renderEvents(d, top, h * 0.2) - gap;
+        top = this.renderEvents(d, top, h * 0.195) - gap;
 
-        const bondH = h * 0.155;
+        const bondH = h * 0.14;
         const bw = (cw - gap) / 2;
-        this.renderBond('Best', 'life.file.best', d.best, left, top - bondH, bw, bondH, color('lifeTeal'), '♥');
-        this.renderBond('Worst', 'life.file.worst', d.worst, left + bw + gap, top - bondH, bw, bondH, color('lifeCoral'), '⚡');
+        this.renderBond('Best', 'life.file.best', d.best, d.bestNeed, left, top - bondH, bw, bondH, 'lifeTeal', 'heart');
+        this.renderBond('Worst', 'life.file.worst', d.worst, d.worstNeed, left + bw + gap, top - bondH, bw, bondH, 'lifeCoral', 'anger');
 
         // 底部大按鈕：常用的「去找他」放右下
-        const btnH = h * 0.08;
+        const btnH = h * 0.075;
         const by = -h / 2 + gap;
         const giftW = cw * 0.36;
-        this.pill('Gift', this.zh('life.file.gift'), left, by, giftW, btnH, false, () => this.openGift(d.realId));
+        this.pill('Gift', this.zh('life.file.gift'), left, by, giftW, btnH, false, () => this.openGift(d.realId), 'heart');
         const find = this.host.find;
-        if (find) this.pill('Find', this.zh('life.file.find'), left + giftW + gap, by, cw - giftW - gap, btnH, true, () => { this.close(); find(); });
+        if (find) this.pill('Find', this.zh('life.file.find'), left + giftW + gap, by, cw - giftW - gap, btnH, true, () => { this.close(); find(); }, 'exclaim');
     }
 
+    private doingOf(sceneId: string, realId: string): VenueDoing {
+        return assignVenueDoings(sceneId, [realId], {})[realId];
+    }
+
+    /** 上段：背景＝所在店或大街；名條在上，左下全身小人、右下心裡話，三塊互不重疊 */
     private renderScene(d: LifeProfileData, top: number, height: number): number {
         const cw = this.colW;
         const x = -cw / 2;
         const y = this.card('Scene', top, height);
         const place = d.place;
-        if (place && place !== 'locked') this.sceneArt(place.sceneId, x + 4, y + 4, cw - 8, height - 8);
+        this.sceneArt(place?.sceneId ?? STREET_SCENE, x + 6, y + 6, cw - 12, height - 12);
 
-        // 名字列：小頭像、名字、心情
-        const head = height * 0.24;
-        const nameY = y + height - head - 8;
-        this.box('NameBar', x + 8, nameY - 4, cw * 0.72, head + 8, color('lifeWhite', 235), color('lifeGray'));
-        this.picture(this.head(d.realId), x + 12, nameY, head);
-        this.line('Name', d.name, x + head + 18, nameY + head * 0.4, cw * 0.72 - head - 16, head * 0.6, head * 0.46, color('lifeInk'), 'left');
-        const sub = [place && place !== 'locked' ? place.sceneName : d.awayText, d.moodKey ? this.tr(d.moodKey, d.moodZh) : ''].filter((s) => !!s).join('・');
-        this.line('Sub', sub, x + head + 18, nameY, cw * 0.72 - head - 16, head * 0.4, head * 0.3, color('lifeTealDeep'), 'left');
+        const m = Math.max(8, cw * 0.028);
+        const barH = height * 0.24;
+        const barY = y + height - m - barH;
+        this.panel('NameBar', x + m, barY, cw - m * 2, barH, color('lifeWhite', 238), null, barH / 2);
+        const head = barH * 0.86;
+        this.picture(this.head(d.realId), x + m + barH * 0.25, barY + (barH - head) / 2, head);
+        const tx = x + m + barH * 0.25 + head + m;
+        const tw = x + cw - m - barH * 0.4 - tx;
+        this.line('Name', d.name, tx, barY + barH * 0.44, tw, barH * 0.5, barH * 0.38, color('lifeInk'), 'left');
+        const doing = place ? this.zh(`life.file.doing.${this.doingOf(place.sceneId, d.realId)}`) : '';
+        const sub = [place ? place.sceneName : d.awayText, doing, d.moodKey ? this.tr(d.moodKey, d.moodZh) : ''].filter((s) => !!s).join('・');
+        this.line('Sub', sub, tx, barY + barH * 0.06, tw, barH * 0.38, barH * 0.26, color('lifeTealDeep'), 'left');
 
-        if (place === 'locked') {
-            this.locked('Place', x, y + height * 0.06, cw, height * 0.62);
-        } else if (place && d.figure) {
-            const shown = this.showFigure(place.sceneId, d, x, y, cw, height);
-            if (!shown) this.fullBody(d.figure, x + cw * 0.26, y + 8, height * 0.62);
+        const zoneY = y + m;
+        const zoneH = barY - m - zoneY;
+        const split = x + cw * 0.48;
+        if (d.figure) this.fullBody(d.figure, (x + m + split) / 2, zoneY, split - x - m * 2, zoneH);
+        const bx = split + m;
+        const bw = x + cw - m - bx;
+        const bh = zoneH * 0.68;
+        const by = zoneY + zoneH - bh;
+        const tail = newUiNode('SayTail', this.content);
+        tail.setPosition(bx, by + bh * 0.4, 0);
+        const g = tail.addComponent(Graphics);
+        g.fillColor = color('lifeWhite', 242);
+        g.moveTo(2, m);
+        g.lineTo(-m, -m * 0.4);
+        g.lineTo(2, -m * 0.4);
+        g.close();
+        g.fill();
+        this.panel('Say', bx, by, bw, bh, color('lifeWhite', 242));
+        this.sayLabel = this.line('SayText', this.said, bx + m, by + m * 0.6, bw - m * 2, bh - m * 1.2, height * 0.065);
+        if (place) {
+            const icon = venueDoingIcon(place.sceneId, this.doingOf(place.sceneId, d.realId));
+            const r = Math.min((by - zoneY) * 0.5, cw * 0.07);
+            if (icon && r > 8) {
+                this.panel('DoingDisc', bx, zoneY, r * 2, r * 2, color('lifeWhite', 242), color('lifeTeal'), r);
+                this.picture(`${icon}/texture`, bx + r * 0.35, zoneY + r * 0.35, r * 1.3);
+            }
         }
-        // 心聲
-        const sw = cw * 0.46;
-        this.box('Say', x + cw - sw - 8, y + 8, sw, height * 0.34, color('lifeWhite', 235), color('lifeTeal'));
-        this.sayLabel = this.line('SayText', this.said, x + cw - sw, y + 12, sw - 16, height * 0.34 - 8, height * 0.075);
         return y;
     }
 
-    /** 店內全身小人元件；該場景沒站位回 false */
-    private showFigure(sceneId: string, d: LifeProfileData, x: number, y: number, w: number, h: number): boolean {
-        this.figures?.hide();
-        this.figures = new LifeVenueFigureLayer(this.content!);
-        const slots = { ...(venueSlotsJson as unknown as VenueSlotsFile), bodyHeightFrac: 0.6 };
-        const shown = this.figures.show(sceneId, [{ id: d.realId, path: d.figure!, sortKey: d.realId }],
-            { x, y, w, h }, false, slots, () => undefined, (key, zh) => this.tr(key, zh));
-        return shown.length > 0;
-    }
-
-    /** 該場景沒站位：整張全身圖站在左下（不裁臉） */
-    private fullBody(path: string, cx: number, y: number, h: number): void {
+    /** 他的全身圖：等比放進框內、腳踩框底，輕微呼吸 */
+    private fullBody(path: string, cx: number, y: number, maxW: number, maxH: number): void {
         const holder = newUiNode('FullBody', this.content);
         resources.load(`${path}/texture`, Texture2D, (err, tex) => {
             if (err || !tex || !holder.isValid) return;
@@ -234,8 +297,10 @@ export class LifeProfilePage extends LifePageBase {
             const sprite = holder.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.spriteFrame = frame;
-            const w = h * (tex.width / Math.max(1, tex.height));
-            placeBox(holder, cx - w / 2, y, w, h);
+            const k = Math.min(maxW / Math.max(1, tex.width), maxH / Math.max(1, tex.height) / 1.02);
+            placeBox(holder, cx - (tex.width * k) / 2, y, tex.width * k, tex.height * k);
+            this.breathing.push(holder);
+            tween(holder).to(1.2, { scale: new Vec3(1, 1.018, 1) }, { easing: 'sineInOut' }).to(1.2, { scale: new Vec3(1, 1, 1) }, { easing: 'sineInOut' }).union().repeatForever().start();
         });
     }
 
@@ -265,35 +330,42 @@ export class LifeProfilePage extends LifePageBase {
         });
     }
 
+    /** 今天：一排圓點時間軸；現在這格永遠看得到，其餘依熟悉度 */
     private renderToday(d: LifeProfileData, top: number, height: number): number {
         const cw = this.colW;
         const x = -cw / 2;
         const y = this.card('Today', top, height);
-        this.line('TodayTitle', this.zh('life.file.today'), x + 14, y + height * 0.72, cw * 0.4, height * 0.26, height * 0.17, color('lifeTealDeep'), 'left');
-        if (d.place === 'locked') { this.locked('Today', x, y + 4, cw, height * 0.7); return y; }
+        this.heading('TodayTitle', this.zh('life.file.today'), x, y + height * 0.73, cw * 0.3, height * 0.22);
         const list = d.timeline;
         const go = this.host.go;
-        const sel = list[this.picked];
-        if (sel && !sel.past && go) {
-            this.pill('See', this.zh('life.file.see'), x + cw * 0.55, y + height * 0.72, cw * 0.42, height * 0.26, true,
+        const need = d.timelineNeed;
+        const sel = need ? undefined : list[this.picked];
+        if (need) {
+            this.line('TodayNeed', this.needText(need), x + cw * 0.36, y + height * 0.73, cw * 0.61, height * 0.22, height * 0.13, color('lifeGrayDeep'));
+        } else if (sel && !sel.past && go) {
+            this.pill('See', this.zh('life.file.see'), x + cw * 0.55, y + height * 0.71, cw * 0.42, height * 0.26, true,
                 () => { this.close(); go(sel.sceneId); });
         }
-        // 一天最多七段：超過四段分兩排
-        const perRow = Math.max(1, list.length > 4 ? Math.ceil(list.length / 2) : list.length);
-        const rowH = height * 0.66 / Math.max(1, Math.ceil(list.length / perRow));
-        const sw = (cw - 12) / perRow;
+        if (list.length === 0) return y;
+        const sw = (cw - 12) / list.length;
+        const dia = Math.min(sw * 0.8, height * 0.36);
+        const cy = y + height * 0.52;
+        this.panel('Track', x + 6 + sw / 2, cy - 2, sw * (list.length - 1), 4, color('lifeMist'), null, 2);
         list.forEach((s, i) => {
-            const sx = x + 6 + sw * (i % perRow);
-            const sy = y + 6 + height * 0.66 - rowH * (Math.floor(i / perRow) + 1);
-            const on = !s.past && (i === this.picked || (this.picked < 0 && s.current));
-            const edge = color(s.past ? 'lifeGray' : 'lifeTeal');
-            this.box(`Slot${i}`, sx + 3, sy + 2, sw - 6, rowH - 4, color(s.past ? 'lifeGray' : on ? 'lifeTeal' : 'lifeMist', s.past ? 110 : 255), edge);
-            const ink = color(s.past ? 'lifeGrayDeep' : on ? 'lifeWhite' : 'lifeInk');
-            this.line(`SlotPlace${i}`, s.sceneName, sx + 6, sy + rowH * 0.45, sw - 12, rowH * 0.5, height * 0.13, ink);
+            const sx = x + 6 + sw * i;
+            const hidden = !!need && !s.current;
+            const on = !hidden && !s.past && (i === this.picked || (this.picked < 0 && s.current));
+            const r = (on ? dia * 1.14 : dia) / 2;
+            this.panel(`Slot${i}`, sx + sw / 2 - r, cy - r, r * 2, r * 2, color(hidden || s.past ? 'lifeGray' : on ? 'lifeTeal' : 'lifeMist'), on ? color('lifeWhite') : null, r);
+            const icon = hidden ? null : venueDoingIcon(s.sceneId, this.doingOf(s.sceneId, d.realId));
+            if (icon) this.picture(`${icon}/texture`, sx + sw / 2 - r * 0.68, cy - r * 0.68, r * 1.36);
+            else this.line(`SlotHide${i}`, '?', sx, cy - r, sw, r * 2, r, color('lifeGrayDeep'));
+            const ink = color(hidden || s.past ? 'lifeGrayDeep' : 'lifeInk');
+            if (!hidden) this.line(`SlotPlace${i}`, s.sceneName, sx + 1, y + height * 0.17, sw - 2, height * 0.15, height * 0.11, ink);
             const when = s.current ? this.zh('life.file.now') : this.zh(`life.file.slot.${s.slot}`);
-            this.line(`SlotWhen${i}`, when, sx + 6, sy + 3, sw - 12, rowH * 0.42, height * 0.11, ink);
-            // 走過的時段只看不點
-            if (!s.past) this.tap(`SlotHit${i}`, sx, sy, sw, rowH, () => { this.picked = i; this.render(); });
+            this.line(`SlotWhen${i}`, when, sx + 1, y + height * 0.03, sw - 2, height * 0.13, height * 0.1, s.current ? color('lifeTealDeep') : color('lifeGrayDeep'));
+            // 走過或看不到的時段不點
+            if (!s.past && !hidden) this.tap(`SlotHit${i}`, sx, y, sw, height * 0.7, () => { this.picked = i; this.render(); });
         });
         return y;
     }
@@ -303,29 +375,37 @@ export class LifeProfilePage extends LifePageBase {
         const x = -cw / 2;
         const y = this.card('Events', top, height);
         const titleH = height * 0.18;
-        this.line('EventsTitle', this.zh('life.file.events'), x + 14, y + height - titleH - 4, cw * 0.6, titleH, titleH * 0.66, color('lifeTealDeep'), 'left');
-        const body = height - titleH - 10;
-        if (d.events === 'locked') { this.locked('Events', x, y + 4, cw, body); return y; }
+        this.heading('EventsTitle', this.zh('life.file.events'), x, y + height - titleH - 6, cw * 0.45, titleH);
+        const body = height - titleH - 14;
         if (d.events.length === 0) {
             this.line('NoEvent', this.zh('life.file.events.none'), x, y + 4, cw, body, titleH * 0.66, color('lifeGrayDeep'));
             return y;
         }
         const rh = body / PROFILE_EVENT_ROWS;
-        const more = d.events.length > PROFILE_EVENT_ROWS;
-        d.events.slice(0, more ? 2 : PROFILE_EVENT_ROWS).forEach((e, i) => {
-            const ry = y + 4 + body - rh * (i + 1);
-            this.eventRow(d, e, i, x, ry, cw, rh);
-            if (e.target) this.tap(`EventHit${i}`, x, ry, cw, rh, () => this.host.openOther(e.target));
-        });
-        if (more) {
-            this.pill('AllEvents', this.zh('life.file.events.all', String(d.events.length)), x + 10, y + 6, cw - 20, rh * 1.8, true,
+        if (d.events.length > PROFILE_EVENT_ROWS) {
+            this.pill('AllEvents', this.zh('life.file.events.all', String(d.events.length)), x + cw * 0.56, y + height - titleH - 7, cw * 0.41, titleH, true,
                 () => { this.allEvents = true; this.eventTop = 0; this.render(); });
         }
+        d.events.slice(0, PROFILE_EVENT_ROWS).forEach((e, i) => {
+            const ry = y + 6 + body - rh * (i + 1);
+            this.eventRow(d, e, i, x, ry, cw, rh);
+            if (e.target && !e.locked) this.tap(`EventHit${i}`, x, ry, cw, rh, () => this.host.openOther(e.target));
+        });
         return y;
     }
 
+    /** 一件大事：圖示＋句子＋對象頭像；上鎖的私事只給標題剪影與解鎖條件 */
     private eventRow(d: LifeProfileData, e: ProfileEventView, i: number, x: number, y: number, w: number, h: number): void {
-        this.line(`Event${i}`, this.eventText(d, e), x + 14, y, w - h - 30, h, Math.min(h * 0.5, this.w * 0.042), color('lifeInk'), 'left');
+        const r = h * 0.4;
+        const tx = x + 14 + r * 2 + 8;
+        if (e.locked && d.eventsNeed) {
+            this.panel(`Event${i}Dot`, x + 14, y + h / 2 - r, r * 2, r * 2, color('lifeGray'), null, r);
+            this.panel(`Event${i}Ghost`, tx, y + h * 0.3, w * 0.3, h * 0.4, color('lifeGray'), null, h * 0.2);
+            this.line(`Event${i}Need`, this.needText(d.eventsNeed), x + w * 0.5, y, w * 0.47, h, h * 0.42, color('lifeGrayDeep'));
+            return;
+        }
+        this.badge(`Event${i}`, EVENT_ICON[e.type] ?? 'question', x + 14 + r, y + h / 2, r, color('lifeMist'));
+        this.line(`Event${i}`, this.eventText(d, e), tx, y, x + w - h - 14 - tx, h, Math.min(h * 0.5, this.w * 0.042), color('lifeInk'), 'left');
         if (e.target) this.picture(this.head(e.target), x + w - h - 10, y + 2, h - 4);
     }
 
@@ -343,7 +423,7 @@ export class LifeProfilePage extends LifePageBase {
         this.eventTop = win.topRow;
         events.slice(win.start, win.end).forEach((e, i) => {
             const y = top - rh - i * (rh + gap);
-            this.box(`Row${i}`, x, y, cw, rh, color('lifeWhite'), color('lifeGray'));
+            this.panel(`Row${i}`, x, y, cw, rh, color('lifeWhite'), null, undefined, true);
             this.eventRow(d, e, i, x, y, cw, rh);
         });
         // 整塊清單收手勢：滑動捲一頁，沒滑動才算點那一列
@@ -362,7 +442,7 @@ export class LifeProfilePage extends LifePageBase {
             const local = area.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
             const ay = local.y + area.position.y;
             const hit = events[win.start + Math.floor((top - ay) / (rh + gap))];
-            if (hit?.target) this.host.openOther(hit.target);
+            if (hit?.target && !hit.locked) this.host.openOther(hit.target);
         });
         this.pill('Less', this.zh('life.file.events.back'), x, -h / 2 + gap, cw, btnH, true, () => { this.allEvents = false; this.render(); });
     }
@@ -374,22 +454,51 @@ export class LifeProfilePage extends LifePageBase {
         return line ? this.tr(line.key, LIFE_EVENT_ZH[line.key], ...line.args) : this.zh(`life.file.event.${e.type}`, e.targetName);
     }
 
-    private renderBond(name: string, titleKey: string, bond: ProfileBondView | Locked | null, x: number, y: number, w: number, h: number, accent: Color, face: string): void {
-        this.box(name, x, y, w, h, color('lifeWhite'), accent);
-        this.line(`${name}Title`, this.zh(titleKey), x, y + h * 0.78, w, h * 0.2, h * 0.14, accent);
-        if (bond === 'locked') { this.locked(name, x, y + 4, w, h * 0.72); return; }
+    /** 最要好／最僵；熟悉度未到時給本人立繪的黑色剪影與解鎖條件 */
+    private renderBond(name: string, titleKey: string, bond: ProfileBondView | null, need: UnlockNeed | null, x: number, y: number, w: number, h: number, accent: LifeColorName, icon: CityEmote): void {
+        this.panel(name, x, y, w, h, color('lifeWhite'), color(accent), undefined, true);
+        this.line(`${name}Title`, this.zh(titleKey), x, y + h * 0.76, w, h * 0.2, h * 0.14, color(accent));
         if (!bond) {
             this.line(`${name}None`, this.zh('life.file.none'), x, y + 4, w, h * 0.7, h * 0.13, color('lifeGrayDeep'));
             return;
         }
+        if (need) {
+            const d2 = h * 0.5;
+            this.panel(`${name}Disc`, x + (w - d2) / 2, y + h * 0.24, d2, d2, color('lifeMist'), null, d2 / 2);
+            this.shadowHead(bond.target, x + (w - d2 * 0.86) / 2, y + h * 0.24 + d2 * 0.07, d2 * 0.86);
+            this.line(`${name}Need`, this.needText(need), x + 6, y + h * 0.04, w - 12, h * 0.17, h * 0.11, color('lifeGrayDeep'));
+            return;
+        }
         const size = Math.min(w * 0.34, h * 0.42);
-        const hy = y + h * 0.34;
+        const hy = y + h * 0.33;
         this.picture(this.head(this.me), x + w * 0.06, hy, size);
-        this.line(`${name}Face`, face, x + w * 0.4, hy, w * 0.2, size, size * 0.5, accent);
+        this.badge(`${name}Face`, icon, x + w / 2, hy + size / 2, Math.min(w * 0.11, size * 0.4), color('lifeMist'));
         this.picture(this.head(bond.target), x + w * 0.94 - size, hy, size);
-        this.line(`${name}Name`, bond.name, x + 4, y + h * 0.18, w - 8, h * 0.16, h * 0.12);
-        this.line(`${name}Why`, this.zh(bond.reasonKey), x + 4, y + 4, w - 8, h * 0.15, h * 0.11, color('lifeGrayDeep'));
+        this.line(`${name}Name`, bond.name, x + 4, y + h * 0.17, w - 8, h * 0.16, h * 0.12);
+        this.line(`${name}Why`, this.zh(bond.reasonKey), x + 4, y + 3, w - 8, h * 0.14, h * 0.11, color('lifeGrayDeep'));
         this.tap(`${name}Hit`, x, y, w, h, () => this.host.openOther(bond.target));
+    }
+
+    /** 本人立繪染黑當剪影（只用去背的 Q 版圖；沒有就畫問號，不拿別人頂） */
+    private shadowHead(realId: string, x: number, y: number, size: number): void {
+        const path = qHeadPath(realId, null);
+        if (!path) {
+            this.line('Unknown', '?', x, y, size, size, size * 0.6, color('lifeGrayDeep'));
+            return;
+        }
+        const holder = newUiNode('Silhouette', this.content);
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex || !holder.isValid) return;
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            const art = cropFace(frame, path, tex);
+            const sprite = holder.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            sprite.color = new Color(0, 0, 0, 200);
+            const k = size / Math.max(1, art.width, art.height);
+            placeBox(holder, x + (size - art.width * k) / 2, y + (size - art.height * k) / 2, art.width * k, art.height * k);
+        });
     }
 
     /** 送禮：和圓形選單、說話頁同一支 GameSession.giftLifeWork */

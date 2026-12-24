@@ -187,7 +187,7 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
 import { LIFE_PROFILE_PAGE, LifeProfilePage, type LifeProfileData, type ProfileBondView } from './LifeProfilePage';
-import { bestRelation, profileEvents, profileSectionOpen, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
+import { bestRelation, profileEventPublic, profileEvents, profileUnlockNeed, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
@@ -1856,17 +1856,18 @@ export class LifeProtoScene extends Component {
             const key = this.registry.getScene(id)?.nameKey;
             return key ? this.t(key) : '';
         };
-        // 知道他在哪多少，沿用找人頁的判斷（場景以下的等級＝上鎖）
+        // 他此刻在哪、在做什麼永遠看得到；找人頁的判斷只用來知道他是否不在街上
         const view = entry && new FindPersonResolver(this.registry).resolve(entry, this.opts.find?.intel() ?? this.cfg.intel);
         let place: LifeProfileData['place'] = null;
         let awayText = '';
         if (view?.away) awayText = findSentence(view, (k, ...a) => this.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a)).short;
-        else if (view) place = view.jump && view.level >= 2 ? { sceneId: entry!.sceneId, sceneName: sceneName(entry!.sceneId) } : 'locked';
+        else if (entry?.sceneId) place = { sceneId: entry.sceneId, sceneName: sceneName(entry.sceneId) };
         const summary = session.lordBondSummary(realId);
         const file = session.lifeFileOf(realId);
         const bond = (r: ProfileRelation | null): ProfileBondView | null =>
             r ? { target: r.target, name: nameById(r.target), reasonKey: relationReasonKey(r) } : null;
         const mood = session.mindMoodOf(realId);
+        const eventsNeed = profileUnlockNeed('events', summary);
         return {
             realId,
             name: nameById(realId),
@@ -1876,11 +1877,13 @@ export class LifeProtoScene extends Component {
             awayText,
             figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
             timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
-            events: profileSectionOpen('events', summary)
-                ? profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '' }))
-                : 'locked',
-            best: profileSectionOpen('bonds', summary) ? bond(bestRelation(file.relations)) : 'locked',
-            worst: profileSectionOpen('grudges', summary) ? bond(worstRelation(file.relations)) : 'locked',
+            timelineNeed: profileUnlockNeed('places', summary),
+            events: profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '', locked: !profileEventPublic(e.type) && !!eventsNeed })),
+            eventsNeed,
+            best: bond(bestRelation(file.relations)),
+            bestNeed: profileUnlockNeed('bonds', summary),
+            worst: bond(worstRelation(file.relations)),
+            worstNeed: profileUnlockNeed('grudges', summary),
         };
     }
 

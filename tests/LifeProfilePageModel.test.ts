@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { bestRelation, profileEvents, profileSectionOpen, relationReasonKey, worstRelation } from '../assets/scripts/ui/life/LifeProfilePageModel';
+import { bestRelation, profileEvents, profileEventPublic, profileSectionOpen, profileUnlockNeed, relationReasonKey, worstRelation } from '../assets/scripts/ui/life/LifeProfilePageModel';
 
 export function createLifeProfilePageModelSuite(): TestSuite {
     const suite = new TestSuite('LifeProfilePageModel');
@@ -29,6 +29,20 @@ export function createLifeProfilePageModelSuite(): TestSuite {
         assert.equals('c', worstRelation(list)!.target);
         assert.equals(null, worstRelation([rel('a', 'companion', 30)]));
         assert.equals('life.file.grudge.H', relationReasonKey(list[2]));
+    });
+
+    suite.test('解鎖條件照真實門檻算', () => {
+        const some = { actions: [{ kind: 'gift', count: 10 }, { kind: 'payroll', count: 50 }], maxStreak: 1 };
+        assert.equals(null, profileUnlockNeed('places', some));
+        const need = profileUnlockNeed('events', some)!;
+        assert.equals(2, need.times);
+        assert.equals(3, need.days);
+        assert.equals(0, profileUnlockNeed('bonds', { actions: [{ kind: 'gift', count: 29 }], maxStreak: 7 })!.days);
+    });
+
+    suite.test('公開大事不鎖、私事才鎖', () => {
+        assert.equals(true, ['sworn', 'married', 'rewarded', 'beautyFirst', 'bigWin'].every(profileEventPublic));
+        assert.equals(false, ['quarrel', 'worked', 'kinDeath', 'betrayal'].some(profileEventPublic));
     });
 
     return suite;
