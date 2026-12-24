@@ -149,5 +149,11 @@
   "life.need.sleep": "精力",
   "life.need.social": "名声",
   "life.need.fun": "志",
-  "life.wish.claimed": "金+{0} 糧+{1}"
+  "life.wish.claimed": "金+{0} 糧+{1}",
+  "life.street.pair.unavailable": "今はできない",
+  "life.street.pair.seasonCap": "今季はもう十分",
+  "life.street.pair.cooldown": "また今度ね",
+  "life.street.pair.noChange": "関係は不変",
+  "life.street.popup.greet": "挨拶",
+  "life.street.popup.look": "様子を見る"
 }
