@@ -360,6 +360,8 @@ import { pendingPrisonerBadgeView } from '../core/PendingPrisonerBadge';
 import { isOnboardingComplete } from '../../core/systems/OnboardingTutorial';
 import { prisonMenuView } from '../core/LobbyPrisonEntry';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
+import { PRISON_PAGE_SIZE } from '../core/PrisonCellController';
+import { dressPortraitPopup } from '../core/PortraitPopupSkin';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
@@ -7215,7 +7217,13 @@ export class LobbyScene extends Component {
                 session: services().session,
                 translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; },
                 grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }); },
-                mountHost: (hostName, screenId, bindings: PrisonCellButtonBinding[]) => this._mountPreviewScreenHost(hostName, screenId, bindings),
+                mountHost: async (hostName, screenId, bindings: PrisonCellButtonBinding[]) => {
+                    const host = await this._mountPreviewScreenHost(hostName, screenId, bindings);
+                    host.rebuildWhileHidden = true;
+                    rebuildOnRotate(host, () => { this._prisonCell?.relayout(); });
+                    return host;
+                },
+                decorate: (binder) => { dressPortraitPopup(binder, ['btnClosePrison', 'btnPrisonPrev', 'btnPrisonNext', ...Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => `btnPrisonVisit${i}`)]); },
                 bringToFront: (node) => this._bringNodeToFront(node),
             });
         }
