@@ -3488,6 +3488,7 @@ export class LifeProtoScene extends Component {
             doingOf: (id) => this.venueFigures?.doingOf(id),
             anchorOf: (id) => this.venueFigures?.anchorOf(id) ?? null,
             say: (id, text) => { this.venueFigures?.say(id, text); },
+            perform: (id, act) => { this.venueFigures?.playPair(id, act); },
             openStory: (id, line) => {
                 const who = this.actors.find((x) => x.id === id);
                 if (who && this.isShopInterior()) this.openFigureStory(who, this.practiceSceneId, line);
