@@ -167,7 +167,7 @@ function statColumns(stats: readonly AcademyGradStat[], iw: number): number {
 }
 
 function statCard(out: UxItem[], stats: readonly AcademyGradStat[], cols: number, r: UxRect): void {
-    card(out, r, { ...CARD, radius: 36 });
+    card(out, r, { ...OPAQUE, radius: 36 });
     const colW = (r.w - 12) / cols;
     stats.forEach((s, i) => {
         const key = STATS.find((k) => k === s.key) ?? STATS[i % STATS.length];
@@ -195,15 +195,33 @@ function chips(out: UxItem[], title: string, values: readonly string[], x: numbe
     return y + 26 + CHIP_H + 8;
 }
 
+/** 大立繪：寬＝畫面寬×HERO_SCALE，等比不變形（高＝寬×HERO_ASPECT）；水平偏移讓臉在畫面中央，臉頂貼在主體頂端下方 */
+const HERO_SCALE = 1.4;
+const HERO_ASPECT = 1.5;
+/** 臉在立繪中的位置（占寬、占高比例；以 1024×1536 立繪量得） */
+const HERO_FACE_X = 0.527;
+const HERO_FACE_TOP = 0.153;
+/** 資訊卡不透明（底色 #fffffff2 會透出腿） */
+const OPAQUE: UxPaintSpec = { ...CARD, fill: '#ffffff' };
+
+/** 先畫立繪：排在標題、返回鈕與資訊卡之下（外框裁在畫面內） */
+function gradHero(f: UxFrame, v: AcademyGradView, bodyTop: number, out: UxItem[]): void {
+    const iw = f.w * HERO_SCALE;
+    const ih = iw * HERO_ASPECT;
+    const r = rect(f.w / 2 - HERO_FACE_X * iw, bodyTop + 4 - HERO_FACE_TOP * ih, iw, ih);
+    out.push({ k: 'image', path: '', bright: 1, ...r, portrait: { id: v.heroId, contain: true, ...r } });
+}
+
 function gradMain(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const { x, y, w, h } = f.safe;
     const iw = w - PAD * 2;
     const left = x + PAD;
+    const bodyTop = y + PAD + TAP + GAP;
 
+    gradHero(f, v, bodyTop, out);
     gradTop(f, v.title, v.subtitle, v.backLabel ?? '返回', 'close', out);
     gradActions(f, v, out);
 
-    const bodyTop = y + PAD + TAP + GAP;
     const bodyBottom = y + h - PAD - BAR_H - GAP * 2;
     const cols = statColumns(v.stats, iw);
     const statH = Math.ceil(v.stats.length / cols) * STAT_H + 4;
@@ -220,18 +238,15 @@ function gradMain(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const gainsY = bodyBottom - gainsH;
     const statY = gainsY - (gainsH ? GAP : 0) - statH;
     const nameY = statY - GAP - NAME_H;
-    const heroH = nameY - GAP - bodyTop;
 
-    // ── 大立繪與評級章 ──
-    const heroRect = rect(left, bodyTop, iw, heroH + 14);
-    out.push({ k: 'image', path: '', bright: 1, ...heroRect, portrait: { id: v.heroId, contain: true, ...heroRect } });
+    // ── 評級章（右上，不擋臉）──
     const stamp = rect(left + iw - 84, bodyTop + 6, 82, 82);
     out.push({ k: 'dot', color: SKIN.white, ...stamp });
     out.push({ k: 'dot', color: SKIN.coral, ...rect(stamp.x + 5, stamp.y + 5, 72, 72) });
     txt(out, v.grade, 44, SKIN.white, rect(stamp.x + 5, stamp.y + 13, 72, 56));
 
     // ── 名牌：名字配頭像 ──
-    card(out, rect(left, nameY, iw, NAME_H), { ...CARD, radius: PILL });
+    card(out, rect(left, nameY, iw, NAME_H), { ...OPAQUE, radius: PILL });
     out.push({ k: 'head', id: v.heroId, x: left + 6, y: nameY + 4, w: 52, h: 52 });
     const scoreW = Math.min(iw - 170, Math.ceil(uxTextWidth(v.scoreLabel, FONT) + 24));
     txt(out, v.heroName, 22, SKIN.ink, rect(left + 66, nameY + 15, iw - 66 - scoreW - 16, 30), { align: 'left' });
@@ -244,7 +259,7 @@ function gradMain(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     statCard(out, v.stats, cols, rect(left, statY, iw, statH));
     if (!gainsH) return;
 
-    card(out, rect(left, gainsY, iw, gainsH), { ...CARD, radius: 36 });
+    card(out, rect(left, gainsY, iw, gainsH), { ...OPAQUE, radius: 36 });
     const cx = left + 16;
     if (!v.result) {
         const next = chips(out, v.tacticsLimit, v.tactics, cx, gainsY + 8, cw);
