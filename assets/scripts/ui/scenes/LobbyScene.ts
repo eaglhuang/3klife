@@ -248,6 +248,7 @@ import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing
 import { retreatDelta, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
@@ -2383,6 +2384,14 @@ export class LobbyScene extends Component {
     /** 出巡卡局最小版入口（文字面板；旗標預設開，結果暫不寫回州郡） */
     /** 上次出巡中途強制關遊戲：自動撤退結算一次（已得獎勵×0.7、不給盲盒）；結算成功才清，只結算一次 */
     private async _settleInflightOuting(): Promise<void> {
+        // 上次錦囊還沒領（關閉、強制關閉後）：重開時補發一次，走同一條領獎顯示；領後清待領，只發一次
+        const pending = resolvePendingOnResume(outingInflightStore(), (seed) => services().session.hasOutingBoxGrant(seed));
+        if (pending && !this._outingFlow) {
+            const resume = new OutingFlow(this.node, [], 'lobby', 'resume', () => undefined, undefined,
+                (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));
+            resume.setBoxStore(outingInflightStore());
+            resume.resumePendingBox(pending);
+        }
         const snap = peekInflight(outingInflightStore());
         if (!snap) return;
         try {
@@ -2415,6 +2424,7 @@ export class LobbyScene extends Component {
             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
         this._outingFlow.setSeasonIndex(services().session.gameTime.currentSeason);
+        this._outingFlow.setBoxStore(outingInflightStore());
         // 總結頁按「看獎勵」才顯示統一領獎畫面（結算若還沒完成，完成時再顯示）
         // OutingFlow 會先等結算完成才呼叫：有領獎才顯示，並回傳這趟實得呈現給總結頁後續判斷
         this._outingFlow.setStoryDone(() => { this._flushOutingNotice(); return this._outingPlan; });

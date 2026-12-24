@@ -4582,6 +4582,12 @@ export class GameSession implements AcademyRecordPort {
      * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
      * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
      */
+    /** 這趟出巡盲盒是否已在主存檔的發放紀錄裡（已領記號與入帳同一次存檔）；重開補發前先查 */
+    public hasOutingBoxGrant(seed: string): boolean {
+        const key = outingBoxGrantKey(seed);
+        return this._rewardMeta.grants.some((g) => g.key === key);
+    }
+
     public async claimOutingBox(type: string, amount: number, seed: string, actorId = ''): Promise<number | null> {
         if (!this._rewardApi) return null;
         try {
@@ -4591,9 +4597,12 @@ export class GameSession implements AcademyRecordPort {
             if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
             const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
             const applied = plan?.[0]?.applied?.amount;
-            return typeof applied === 'number' ? applied : amount;
+            const credited = typeof applied === 'number' ? applied : amount;
+            // 入帳後立刻存檔（grant 紀錄隨 rewardMeta 存）；存檔失敗回 null，呼叫端保留待領，重送靠 grantKey 冪等不重發
+            if (this._autoSave && this._save) await this.save();
+            return credited;
         } catch (error) {
-            console.warn('[GameSession] 出巡盲盒入帳例外', error);
+            console.warn('[GameSession] 出巡盲盒入帳或存檔失敗', error);
             return null;
         }
     }
