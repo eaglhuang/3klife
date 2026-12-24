@@ -187,6 +187,9 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
+import { StreetWeather, mapWeatherEffects, mountStreetWeather, pinToScreen } from './LifeMapWeather';
+import type { MapWeatherState } from './LifeMapWeather';
+import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
 import type { LayerPerson } from '../LifeLayerModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
@@ -566,6 +569,7 @@ export class LifeProtoScene extends Component {
     private quarter = 1;
     private startQuarter = 1;
     private slotSeq = 0;
+    private readonly streetWeather = new StreetWeather();
     /** 大街補位名單（進街與換時段時重算，同一時段內不變） */
     private streetFillSet = new Set<string>();
     /** 玩家在店內時段跨到打烊：等面板關了再回大街；倒數中則是先顯示「打烊了」 */
@@ -1786,6 +1790,14 @@ export class LifeProtoScene extends Component {
         this.btnBackLabel = label;
     }
 
+    /** 給大廳入口用（LifeStreetEntry）：場景建好且沒有進行中的流程才開找人頁 */
+    public openFindPerson(): boolean {
+        if (!this.built || !this.opts.visit || this.findBlocked()) return false;
+        this.closeFindStack();
+        this.openFind();
+        return true;
+    }
+
     private openFind(): void {
         if (this.node.getChildByName('LifeFindPage')) return;
         const resolver = new FindPersonResolver(this.registry);
@@ -2135,6 +2147,7 @@ export class LifeProtoScene extends Component {
                     },
                 },
                 canEnter: (id) => !!this.registry.getScene(id),
+                weather: () => this.weatherState(),
                 // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
                 onEnter: (id) => { this.enterScene(id); },
                 money: () => {
@@ -2147,6 +2160,23 @@ export class LifeProtoScene extends Component {
         this.btnCityMap = btn;
         this.btnCityMapLabel = label;
         this.relayout();
+    }
+
+    private weatherState(): MapWeatherState {
+        return {
+            seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1,
+            seatId: services().session.playerHallMapSeat,
+        };
+    }
+
+    /** 天氣只在戶外大街；進店、對話、小遊戲或任何疊層開著就拆掉 */
+    private syncStreetWeather(): void {
+        const show = this.isPlayerStreet() && !this.anyOverlayOpen();
+        const now = new Date();
+        const key = show ? `${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
+        const node = this.streetWeather.sync(show, key, () => mountStreetWeather(this.worldNode,
+            mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search), this.w, this.h));
+        if (node) pinToScreen(node, this.worldNode);
     }
 
     /** 第一、二層地圖上的重要武將：此刻在哪、在做什麼 */
@@ -4935,6 +4965,7 @@ export class LifeProtoScene extends Component {
         this.lighting.update(dt);
         this.refreshSwipeHint();
         this.updateOverlays(dt);
+        this.syncStreetWeather();
 
         this.sortAcc += dt;
         if (this.sortAcc > 0.3) {

@@ -83,7 +83,8 @@ import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
 import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
-import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
+import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
+import { LifeFindButton } from '../life/cocos/LifeFindButton';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
@@ -1049,6 +1050,8 @@ export class LobbyScene extends Component {
         const detailNode = this.node.getChildByName('GeneralDetailComposite');
         this._detailPanel = detailNode?.getComponent(GeneralDetailComposite) || detailNode?.addComponent(GeneralDetailComposite) || null;
         this._ensureWidget(detailNode);
+        // 武將詳情（傳承／道場分頁）的找人鈕：先關詳情面板，再走大街找人
+        if (detailNode) this._mountFindPersonButton(detailNode, () => this._detailPanel?.hide());
 
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
@@ -1720,6 +1723,7 @@ export class LobbyScene extends Component {
         });
         await shrine.mount();
         this._clanShrine = shrine;
+        if (shrine.host) this._mountFindPersonButton(shrine.host.node, () => shrine.setOpen(false));
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.ClanPrestigeChanged, (payload: ClanPrestigeChangedPayload) => { shrine.onPrestigeChanged(payload); }),
             services().event.on(GAME_SESSION_EVENTS.Loaded, () => { shrine.refresh(); }),
@@ -3348,6 +3352,8 @@ export class LobbyScene extends Component {
                 },
             },
         ]);
+
+        this._mountFindPersonButton(this._bondingHost.node, () => this._closeBondingSetup());
 
         // 父方在左、母方在右，各掛一棵 3 代祖先樹（版面節點 FatherTree / MotherTree）
         this._fatherTree = this._mountTreePanel(this._bondingHost.node, 'FatherTree');
@@ -7055,6 +7061,19 @@ export class LobbyScene extends Component {
         this._refreshBondingSetup();
         await this._bonding.open();
         this._refreshBondingSetup();
+    }
+
+    /** 彈窗右下角的找人鈕（共用 LifeFindButton）：點了先關自己的彈窗，再走大街找人 */
+    private _mountFindPersonButton(host: Node, closeSelf: () => void): void {
+        if (host.getChildByName('LifeFindButton')) return;
+        const size = host.getComponent(UITransform);
+        LifeFindButton.mount(host, size?.width || 1920, size?.height || 1080, {
+            t: (key) => services().i18n.t(key),
+            onTap: () => {
+                closeSelf();
+                void openStreetFindPerson(this.node);
+            },
+        });
     }
 
     private _closeBondingSetup(): void {

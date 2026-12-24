@@ -23,6 +23,7 @@ export class Color {
         return this;
     }
     clone(): Color { return new Color(this.r, this.g, this.b, this.a); }
+    static fromHEX<T extends Color>(out: T, hex: string): T { return out.fromHEX(hex); }
     /** 與引擎相同：#RRGGBB 或 #RRGGBBAA */
     fromHEX(hex: string): this {
         const h = hex.replace("#", "");

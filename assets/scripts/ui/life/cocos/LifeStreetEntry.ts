@@ -68,6 +68,17 @@ export function currentStreetEntryState(): ReturnType<typeof streetEntryState> {
     });
 }
 
+/**
+ * 大廳其他頁面的公開入口：走「出去逛逛」同一套流程進大街，場景好了就開找人頁（大街已開著就直接開）。
+ * 大街未開放會跳上鎖提示並回 false；進場失敗、首訪帶路等不能找人時也回 false。
+ * 呼叫端若自己開著彈窗，請先關掉，免得蓋在大街上面。
+ */
+export async function openStreetFindPerson(canvas: Node): Promise<boolean> {
+    LifeStreetEntryButton.install(canvas);
+    const button = canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton);
+    return button ? button.enterAndFind() : false;
+}
+
 function toReal(g: GeneralConfig): RealGeneral {
     return { id: g.id, name: g.name, gender: g.gender, faction: g.faction as unknown as string };
 }
@@ -249,6 +260,15 @@ export class LifeStreetEntryButton extends Component {
         this.acc = 0;
         this.applyLandscapeChrome();
         this.refresh();
+    }
+
+    /** openStreetFindPerson 用：進大街（或沿用已開的大街）後開找人頁 */
+    public async enterAndFind(): Promise<boolean> {
+        const state = currentStreetEntryState();
+        if (!state.open) { this.onTap(); return false; }
+        await this.openStreet();
+        const scene = this.canvas.getChildByName(LAYER_NODE)?.getComponent(LifeProtoScene);
+        return scene ? scene.openFindPerson() : false;
     }
 
     private onTap(): void {
