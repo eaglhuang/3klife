@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "bonding-setup-main",
+  "layoutPortrait": "bonding-setup-main.portrait",
   "skin": "bonding-setup-screen.skin",
   "validation": {
     "devices": [

@@ -6,53 +6,60 @@
   "slots": {
     "bonding.backdrop.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 200
+      "color": "lifeInk",
+      "alpha": 160
     },
     "bonding.card.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 246
+      "color": "lifeWhite",
+      "alpha": 255,
+      "cornerRadius": 40
     },
     "bonding.seat.commonFrame": {
       "kind": "color-rect",
-      "color": "#C8321E00",
-      "borderColor": "#E0392B",
-      "borderWidth": 3
+      "color": "#FFFFFF00",
+      "borderColor": "lifeTeal",
+      "borderWidth": 2,
+      "cornerRadius": 8
     },
     "bonding.potential.track": {
       "kind": "color-rect",
-      "color": "#3A3A3A"
+      "color": "lifeGray",
+      "alpha": 255,
+      "cornerRadius": 6
     },
     "bonding.potential.cap": {
       "kind": "color-rect",
-      "color": "#7A6636"
+      "color": "lifeGrayDeep"
     },
     "bonding.potential.awakened": {
       "kind": "color-rect",
-      "color": "#F0CF75"
+      "color": "lifeCoral"
     },
     "bonding.slot.bg": {
       "kind": "color-rect",
-      "color": "backgroundMid",
-      "alpha": 230
+      "color": "lifeMist",
+      "alpha": 255,
+      "cornerRadius": 28
     },
     "bonding.button.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 160
+      "color": "lifeTeal",
+      "alpha": 255,
+      "cornerRadius": 24
     },
     "bonding.button.confirm.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 220
+      "color": "lifeCoral",
+      "alpha": 255,
+      "cornerRadius": 40
     },
     "bonding.label.title": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 32,
       "lineHeight": 40,
-      "color": "secondaryLight",
+      "color": "lifeTealDeep",
       "isBold": true,
       "overflow": "CLAMP"
     },
@@ -61,7 +68,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 30,
       "lineHeight": 38,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "isBold": true,
       "overflow": "SHRINK"
     },
@@ -70,7 +77,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 28,
       "lineHeight": 36,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "isBold": true,
       "overflow": "SHRINK"
     },
@@ -79,7 +86,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 28,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "SHRINK"
     },
     "bonding.label.chip": {
@@ -87,7 +94,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "isBold": true,
       "overflow": "SHRINK"
     },
@@ -96,7 +103,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 16,
       "lineHeight": 20,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "SHRINK",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER"
@@ -106,7 +113,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 18,
       "lineHeight": 24,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "SHRINK"
     },
     "bonding.label.body": {
@@ -114,7 +121,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 30,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "RESIZE_HEIGHT"
     },
     "bonding.label.log": {
@@ -122,7 +129,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "SHRINK"
     },
     "bonding.label.button": {
@@ -130,25 +137,25 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 28,
-      "color": "secondaryLight",
+      "color": "lifeWhite",
       "isBold": true,
       "overflow": "CLAMP"
     },
     "bonding.avatar.ring": {
       "kind": "color-rect",
-      "color": "#2E2422",
+      "color": "lifeWhite",
       "alpha": 255,
       "cornerRadius": 56,
       "borderWidth": 3,
-      "borderColor": "#E8BE60"
+      "borderColor": "lifeTeal"
     },
     "bonding.sage.ring": {
       "kind": "color-rect",
-      "color": "#2E2422",
+      "color": "lifeWhite",
       "alpha": 255,
       "cornerRadius": 15,
       "borderWidth": 2,
-      "borderColor": "#E8BE60"
+      "borderColor": "lifeTeal"
     },
     "bonding.avatar": {
       "kind": "sprite-frame",
@@ -161,6 +168,12 @@
       "path": "sprites/ui_avatars/unknown_avatar_f",
       "expectedWidth": 256,
       "expectedHeight": 256
+    },
+    "bonding.button.back.bg": {
+      "kind": "color-rect",
+      "color": "lifeBlue",
+      "alpha": 255,
+      "cornerRadius": 75
     }
   }
 }
