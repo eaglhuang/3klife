@@ -45,8 +45,7 @@ function requests(): Request[] {
         .map((r) => ({ key: r.key, zhTW: r.zhTW, zhCN: tr['zh-CN'][r.key], ja: tr.ja[r.key], en: tr.en[r.key] }));
 }
 
-/** stage 預設明確打開（舞台開關）；要驗舞台關閉時傳 false */
-function open(size: { width: number; height: number }, data: AcademyFestivalPageInput, enabled = true, stage = true) {
+function open(size: { width: number; height: number }, data: AcademyFestivalPageInput, enabled = true) {
     const state = { destroyed: 0, off: 0, items: [] as UxItem[], press: (_a: string) => undefined as void, tick: (_t: number) => undefined as void, locale: () => undefined as void, lang: '' };
     const page = new AcademyFestivalPage(enabled, (_p, draw, onAction) => {
         state.press = onAction;
@@ -55,7 +54,7 @@ function open(size: { width: number; height: number }, data: AcademyFestivalPage
             show: () => undefined, hide: () => undefined,
             render: () => { state.items = draw({ ...size, portrait: true, insets: { left: 0, right: 0, top: 0, bottom: 0 } }).items; },
         };
-    }, (_ms, onTick) => { state.tick = onTick; return () => undefined; }, stage);
+    }, (_ms, onTick) => { state.tick = onTick; return () => undefined; });
     const original = view.getVisibleSize;
     (view as { getVisibleSize: unknown }).getVisibleSize = () => size;
     let shown: Promise<boolean> | null = null;
@@ -178,7 +177,7 @@ export function createAcademyFestivalPageSuite(): TestSuite {
     });
 
     suite.test('舞台演完接待機；點畫面只領一次', async () => {
-        const { state, shown } = open(PHONE, input(100, true), true, true);
+        const { state, shown } = open(PHONE, input(100, true));
         state.press('skip');
         state.press('next'); state.press('next');
         assert.equals('風華首席', texts(state.items)[0]);
@@ -229,8 +228,8 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.isFalse(open(PHONE, input(100), false).shown === null);
     });
 
-    suite.test('第一名：登場→回合→名次→舞台→收起回 true（舞台開關開）', async () => {
-        const { page, state, shown } = open(PHONE, input(100), true, true);
+    suite.test('第一名：登場→回合→名次→舞台→收起回 true', async () => {
+        const { page, state, shown } = open(PHONE, input(100));
         const title = (): string => texts(state.items)[0];
         const next = (): void => { state.press('next'); };
         assert.equals('桂月風華祭', title());
@@ -249,29 +248,8 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.equals(1, state.off);
     });
 
-    suite.test('舞台關閉：前三名名次頁後直接收起、獎勵只回一次（不上舞台）', async () => {
-        for (const rank of [1, 2, 3]) {
-            const data = input(100, true);
-            const { page, state, shown } = open(PHONE, { ...data, result: { ...data.result, rank } }, true, false);
-            const next = (): void => { state.press('next'); };
-            next(); next();
-            state.tick(0.6);
-            next(); next();
-            assert.equals(`你是第 ${rank} 名！`, texts(state.items)[0]);
-            assert.isTrue(buttons(state.items).some((b) => b.name === 'FestivalNext' && b.label === '繼續'));
-            assert.isFalse(texts(state.items).some((t) => t === '風華首席！' || t === '風華榜眼！' || t === '風華探花！'));
-            next(); next();
-            assert.isTrue(await shown!);
-            assert.isFalse(page.open);
-            assert.equals(1, state.destroyed);
-            assert.equals(1, state.off);
-            next();
-            assert.equals(1, state.destroyed);
-        }
-    });
-
     suite.test('跳過到名次；沒得第一沒有舞台', async () => {
-        const { state, shown } = open(PHONE, input(0), true, true);
+        const { state, shown } = open(PHONE, input(0));
         state.press('skip');
         assert.equals('你是第 8 名！', texts(state.items)[0]);
         assert.isFalse(buttons(state.items).some((b) => b.action === 'skip'));
