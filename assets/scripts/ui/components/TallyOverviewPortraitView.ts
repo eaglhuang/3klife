@@ -12,7 +12,8 @@ import { layoutTallyOverview, type TallyOverviewCell, type TallyOverviewGrid } f
 import type { TallyCardData } from '../../shared/TallyCardContract';
 import { paintPortraitBackdrop, paintPortraitBox, portraitSafeInsets, showContainedArt } from '../core/PortraitPageKit';
 import { dressPremiumPlate } from '../core/PremiumPageSkin';
-import { spiritTallyDetailOfTally } from '../core/SpiritTallyDetailView';
+import { linkedTallyNote } from '../core/LinkedTallyNote';
+import { openTallyDetailPortrait, type TallyDetailPortraitPage } from './TallyDetailPortraitPage';
 
 export interface TallyOverviewEntry {
     data: TallyCardData;
@@ -73,7 +74,7 @@ export class TallyOverviewPortraitView {
     private readonly _height: number;
     private readonly _press: TallyCardPressController;
     private _peek: Node | null = null;
-    private _detail: Node | null = null;
+    private _detail: TallyDetailPortraitPage | null = null;
     private _timer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(canvas: Node, entries: readonly TallyOverviewEntry[], private readonly _onClosed: () => void) {
@@ -95,7 +96,7 @@ export class TallyOverviewPortraitView {
 
         const back = box(this._root, 'BtnBack', { x: size.width / 2 - 96, y: this._layout.titleY, width: 132, height: 132 });
         text(back, '✕', 0, 132, 100, 64);
-        back.on(Node.EventType.TOUCH_END, () => this._back(), this);
+        back.on(Node.EventType.TOUCH_END, () => this.close(), this);
         void dressPremiumPlate(back, 'secondary');
     }
 
@@ -106,16 +107,6 @@ export class TallyOverviewPortraitView {
         if (!this._root.isValid) return;
         this._root.destroy();
         this._onClosed();
-    }
-
-    private _back(): void {
-        if (!this._detail) {
-            this.close();
-            return;
-        }
-        this._detail.destroy();
-        this._detail = null;
-        this._grid.active = true;
     }
 
     private _buildCard(entry: TallyOverviewEntry, index: number, cell: TallyOverviewCell): void {
@@ -199,24 +190,10 @@ export class TallyOverviewPortraitView {
         if (this._detail) return;
         this._hidePeek();
         this._grid.active = false;
-        const texts = spiritTallyDetailOfTally(entry.data).texts;
-        const width = this._width - 80;
-        const bodyTop = this._layout.titleY - 170;
-        const bodyHeight = bodyTop + this._height / 2 - portraitSafeInsets().bottom - 40;
-        const page = box(this._root, 'Detail', { x: 0, y: bodyTop - bodyHeight / 2, width, height: bodyHeight });
-        paintPortraitBox(page);
-        const half = bodyHeight / 2;
-        art(box(page, 'Art', { x: 0, y: half - bodyHeight * 0.2 - 20, width: width - 40, height: bodyHeight * 0.4 }), entry.data);
-        let y = half - bodyHeight * 0.4 - 40;
-        const row = (value: string, height: number, size: number, color: Color = WHITE): void => {
-            if (value) text(page, value, y - height / 2, width - 60, height, size, color);
-            y -= height;
-        };
-        row(entry.face.name, 90, 64, entry.accent);
-        row([entry.face.tier, entry.face.starsText, entry.face.ownerLine].filter(Boolean).join('　'), 70, 44, GOLD);
-        const rest = y + half - 20;
-        row(texts.SummaryText ?? '', rest * 0.5, 42);
-        row(texts.LoreBody ?? '', rest * 0.5, 40, SOFT);
-        this._detail = page;
+        this._detail = openTallyDetailPortrait(this._root, { width: this._width, height: this._height }, entry.data,
+            linkedTallyNote(entry.data), () => {
+                this._detail = null;
+                if (this._grid.isValid) this._grid.active = true;
+            });
     }
 }

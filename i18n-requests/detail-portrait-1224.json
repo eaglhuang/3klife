@@ -1,0 +1,19 @@
+{
+  "task": "detail-portrait-1224",
+  "requests": [
+    {
+      "key": "ui.tally.detail.summary",
+      "zhTW": "摘要・來源",
+      "screen": "tally",
+      "maxWidth": 8,
+      "note": "虎符／英靈卡直版詳情的區塊標題；下面列虎符描述、取得方式、陣營來源。"
+    },
+    {
+      "key": "ui.tally.detail.lore_button",
+      "zhTW": "典故",
+      "screen": "tally",
+      "maxWidth": 5,
+      "note": "直版詳情右下按鈕，點開虎符的歷史典故；短詞。"
+    }
+  ]
+}

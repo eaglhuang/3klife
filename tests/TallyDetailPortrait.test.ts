@@ -1,0 +1,42 @@
+/** TallyDetailPortrait.test.ts — portrait tally detail content and geometry */
+import { assert, TestSuite } from './TestRunner';
+import { layoutTallyDetail, tallyDetailContent } from '../assets/scripts/ui/core/TallyDetailPortraitModel';
+import type { TallyCardData } from '../assets/scripts/shared/TallyCardContract';
+
+const DATA: TallyCardData = {
+    unitType: 'cavalry', unitName: '白馬義從', unitSub: '騎兵虎符', atk: 86, def: 62, hp: 900, spd: 95, cost: 30,
+    rarity: 'epic', stars: '★★★★', traits: ['衝鋒'], abilities: [], desc: '機動突擊的白馬騎隊。',
+    source: { faction: '群雄', origin: '名將虎符', obtainHint: '名將池轉蛋' },
+    lore: { title: '白馬義從', body: '公孫瓚麾下的精銳白馬騎兵。' },
+};
+
+export function createTallyDetailPortraitSuite(): TestSuite {
+    const suite = new TestSuite('TallyDetailPortrait (直屏虎符詳情)');
+
+    suite.test('數值讀卡片資料，典故不在區塊內，空區塊不畫', () => {
+        const content = tallyDetailContent(DATA, { traits: 'T', abilities: 'A', summary: 'S' });
+        assert.equals('86,62,900,95,30', content.stats.map((s) => s.value).join(','));
+        assert.equals('T,S', content.sections.map((s) => s.title).join(','));
+        assert.isTrue(!content.sections.some((s) => s.lines.join().includes('公孫瓚')));
+        assert.equals('公孫瓚麾下的精銳白馬騎兵。', content.lore?.body);
+    });
+
+    for (const height of [1920, 2337]) {
+        suite.test(`${height} 高：區塊不重疊、避開安全區、按鈕達 44 css`, () => {
+            const content = tallyDetailContent(DATA, { traits: 'T', abilities: 'A', summary: 'S' });
+            const layout = layoutTallyDetail({
+                width: 1080, height, safeTop: 120, safeBottom: 90, hasStats: true, hasButton: true, sections: content.sections,
+            });
+            const button = layout.button!;
+            const stack = [layout.art, layout.stats!, ...layout.sections, button];
+            for (let i = 1; i < stack.length; i++) {
+                assert.isTrue(stack[i].y + stack[i].height / 2 <= stack[i - 1].y - stack[i - 1].height / 2);
+            }
+            assert.isTrue(button.y - button.height / 2 >= -height / 2 + 90);
+            assert.isTrue(layout.close.y + layout.close.height / 2 <= height / 2 - 120);
+            assert.isTrue(button.height >= 123 && layout.close.width >= 123);
+        });
+    }
+
+    return suite;
+}
