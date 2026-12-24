@@ -11,7 +11,7 @@ import {
 /** 參數順序：實際值在前、期望值在後 */
 const assert = { equals: (actual: unknown, expected: unknown) => A.equals(expected, actual), isTrue: A.isTrue };
 
-const KINDS: WorkTutorialKind[] = ['smithy', 'fishing', 'herb'];
+const KINDS: WorkTutorialKind[] = ['smithy', 'fishing', 'herb', 'tea'];
 
 export function createWorkMiniGameTutorialSuite(): TestSuite {
     const suite = new TestSuite('WorkMiniGameTutorial（打工示範時序）');

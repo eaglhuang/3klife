@@ -10,7 +10,7 @@
  * 同一組輸入永遠得到同一組輸出，方便測試。
  */
 
-export type WorkTutorialKind = 'smithy' | 'fishing' | 'herb';
+export type WorkTutorialKind = 'smithy' | 'fishing' | 'herb' | 'tea';
 export type WorkTutorialSide = 'success' | 'fail';
 
 /** 每段（成功、失敗）長度 */

@@ -1,0 +1,96 @@
+{
+  "task": "work-mini-tea-1224",
+  "requests": [
+    {
+      "key": "work.mini.tea.title",
+      "zhTW": "茶藝打工",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "茶藝打工小遊戲畫面標題（清風茶館）。"
+    },
+    {
+      "key": "work.mini.tea.howto_short",
+      "zhTW": "沿圓圈拖手指畫圈攪拌，把白沫打勻；一圈太快沫會散，太慢會超時。",
+      "screen": "work",
+      "maxWidth": 60,
+      "note": "玩法一行說清楚：沿軌道畫圈、太快沫散、太慢超時。語氣白話。"
+    },
+    {
+      "key": "work.mini.tea.pay",
+      "zhTW": "工錢：搞砸 {0}、普通 {1}、很好 {2}（歸打工的武將）。",
+      "screen": "work",
+      "maxWidth": 40,
+      "note": "會賺多少的說明；{0} {1} {2} 依序為搞砸、普通、很好的工錢數字，不要改動位置。"
+    },
+    {
+      "key": "work.mini.tea.progress",
+      "zhTW": "已打 {0}／{1} 圈・剩 {2} 秒",
+      "screen": "work",
+      "maxWidth": 24,
+      "note": "進度列；{0} 已打圈數、{1} 總圈數、{2} 剩餘秒數。"
+    },
+    {
+      "key": "work.mini.tea.hint",
+      "zhTW": "放開＝暫停",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "軌道旁的提示：手指放開時進度暫停、不扣分。"
+    },
+    {
+      "key": "work.mini.tea.scatter",
+      "zhTW": "太快了，沫散了",
+      "screen": "work",
+      "maxWidth": 12,
+      "note": "一圈不到 1 秒、沫散時跳出的浮字；短促，不嚇人。"
+    },
+    {
+      "key": "work.mini.tea.timeout",
+      "zhTW": "太慢了，超時",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "一圈超過 6 秒、超時時跳出的浮字。"
+    },
+    {
+      "key": "work.mini.tea.result.0",
+      "zhTW": "茶湯糊了……",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "茶藝結算搞砸時的一行結果。"
+    },
+    {
+      "key": "work.mini.tea.result.1",
+      "zhTW": "茶湯還行。",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "茶藝結算普通時的一行結果。"
+    },
+    {
+      "key": "work.mini.tea.result.2",
+      "zhTW": "茶香四溢！",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "茶藝結算很好時的一行結果（店主的台詞味道）。"
+    },
+    {
+      "key": "work.mini.tea.reward",
+      "zhTW": "領到工錢 {0}",
+      "screen": "work",
+      "maxWidth": 12,
+      "note": "結算工錢；{0} 為金額。"
+    },
+    {
+      "key": "work.mini.tea.tutorial.ok",
+      "zhTW": "沫打勻了",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "第一次玩示範：成功段的判定字，沫均勻。"
+    },
+    {
+      "key": "work.mini.tea.tutorial.ng",
+      "zhTW": "太快了",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "第一次玩示範：失敗段的判定字，畫太快。"
+    }
+  ]
+}
