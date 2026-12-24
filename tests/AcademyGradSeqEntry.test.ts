@@ -37,12 +37,12 @@ function graduated() {
 }
 
 function start(size: { width: number; height: number }, enabled = true, lookup: (k: string) => string = zh) {
-    const state = { renders: 0, hidden: 0, destroyed: 0, off: 0, items: [] as UxItem[], frame: null as UxFrame | null, press: (_a: string) => undefined as void, locale: () => undefined as void };
+    const state = { renders: 0, shown: 0, hidden: 0, destroyed: 0, off: 0, items: [] as UxItem[], frame: null as UxFrame | null, press: (_a: string) => undefined as void, locale: () => undefined as void, resize: (() => undefined) as () => void };
     const page = new AcademyGradSeqPage(enabled, (_parent, draw, onAction) => {
         state.press = onAction;
         return {
-            node: { isValid: true, destroy: () => { state.destroyed++; } } as never,
-            show: () => undefined,
+            node: { isValid: true, destroy: () => { state.destroyed++; }, on: (_e: string, fn: () => void) => { state.resize = fn; } } as never,
+            show: () => { state.shown++; },
             hide: () => { state.hidden++; },
             render: () => { state.renders++; const d = draw({ ...size, portrait: true, insets: { left: 0, right: 0, top: 0, bottom: 0 } }); state.items = d.items; state.frame = d.frame; },
         };
@@ -70,6 +70,25 @@ const PHONE = { width: 1080, height: 1920 };
 
 export function createAcademyGradSeqEntrySuite(): TestSuite {
     const suite = new TestSuite('AcademyGradSeqEntry (結業典禮與成績單入口)');
+
+    suite.test('轉橫屏收起、轉回直式接著演（不關掉、不重播）', () => {
+        const { page, state } = start(PHONE);
+        const withSize = (size: { width: number; height: number }, fn: () => void): void => {
+            const original = view.getVisibleSize;
+            (view as { getVisibleSize: unknown }).getVisibleSize = () => size;
+            try { fn(); } finally { (view as { getVisibleSize: unknown }).getVisibleSize = original; }
+        };
+        withSize({ width: 1920, height: 1080 }, () => state.resize());
+        assert.equals(1, state.hidden);
+        assert.isTrue(page.open);
+        assert.equals(0, state.destroyed);
+        const before = state.renders;
+        withSize(PHONE, () => state.resize());
+        assert.equals(2, state.shown);
+        assert.equals(before + 1, state.renders);
+        assert.isTrue(page.open);
+        assert.equals(0, state.destroyed);
+    });
 
     suite.test('橫屏與旗標關不演', () => {
         assert.isFalse(start({ width: 1920, height: 1080 }).shown);
