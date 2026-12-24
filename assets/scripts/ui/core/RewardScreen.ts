@@ -4,10 +4,15 @@
  *
  * It never grants or saves: callers credit first, then hand the amounts here. While it is open the
  * top resource bar shows the old values (RewardHold) and rolls up as the numbers land.
+ *
+ * Which entry to use: inside the lobby call LobbyEventModals.reward(), which also waits for season
+ * and domestic popups. A full-screen flow outside that queue (an academy festival) creates its own
+ * RewardScreen, awaits show() and destroys it. Never do both for one gain. Two reward screens never
+ * overlap (rewardStage), but a screen of its own does not wait for other kinds of popup.
  */
 import { Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import {
-    REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardTitle, rolledAmount,
+    REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
     type RewardItem, type RewardNotice, type RewardResource, type RewardText,
 } from '../../core/reward/RewardScreenLogic';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
@@ -20,17 +25,18 @@ export interface RewardScreenDeps {
     /** Translation with a zh-TW fallback (I18nSystem.tr) */
     tr(key: string, zhTW: string, ...args: string[]): string;
     onLocaleChanged(handler: () => void): () => void;
-    /** Label of this resource in the top bar; null when the bar does not show it */
-    flyTarget(res: RewardResource): Node | null;
+    /** Label of this resource in the top bar; null or omitted when there is none, so nothing flies */
+    flyTarget?(res: RewardResource): Node | null;
     /** Redraw the top bar, which reads its values through `hold` */
-    refreshBar(): void;
+    refreshBar?(): void;
 }
 
-const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium' };
+const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
 const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
 const GLOW = '#ffcf4d';
 const ART_AT = 0.6;
 const MAX_FACES = 5;
+const ROW_FACE = 60;
 const FLY_SECONDS = 0.55;
 const ROLL_SECONDS = 0.6;
 
@@ -43,6 +49,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private readonly _flash: Node;
     private readonly _cells: Cell[] = [];
     private readonly _flyRoot: Node;
+    /** Avatars of affinity rows, by cell index */
+    private readonly _rowFaces: GeneralRingAvatar[] = [];
     /** Timers of the reveal and of the collect phase */
     private readonly _clock = { t: 0 };
     private readonly _raiser = { t: 0 };
@@ -60,10 +68,19 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._unsubscribe = _deps.onLocaleChanged(() => { if (this.node.active && this._flow.current && this._flow.phase !== 'collecting') this._render(); });
     }
 
+    /** A reward is open or waiting for another reward screen to close */
+    public get isBusy(): boolean {
+        return this._flow.phase !== 'idle';
+    }
+
+    public alive(): boolean {
+        return this.node.isValid;
+    }
+
     /** The top bar keeps the old values from now on, for a notice that is shown later with `reserved` */
     public reserve(notice: RewardNotice): void {
         this.hold.hold(notice.amounts);
-        this._deps.refreshBar();
+        this._deps.refreshBar?.();
     }
 
     /** Queue one reward; resolves when the screen has been collected and is gone */
@@ -71,18 +88,18 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         if (!notice || !this.node.isValid) return Promise.resolve();
         const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
         if (!reserved) this.reserve(notice);
-        if (this._flow.push(notice)) this._open();
+        if (this._flow.push(notice)) rewardStage.take(this, () => this._open());
         return done;
     }
 
     /**
      * Numbers only, no card: for a reward another screen has just presented (the mission report).
-     * Does nothing while the card is open or when the top bar shows none of these resources.
+     * Does nothing while the card is open or waiting, or when the top bar shows none of these resources.
      */
     public fly(notice: RewardNotice | null): Promise<void> {
-        if (!notice || !this.node.isValid || this.node.active) return Promise.resolve();
-        const items = rewardItems(notice.amounts);
-        if (!items.some((item) => this._deps.flyTarget(item.res))) return Promise.resolve();
+        if (!notice || !this.node.isValid || this.node.active || this.isBusy) return Promise.resolve();
+        const items = rewardItems(notice.amounts, notice.affinity);
+        if (!items.some((item) => this._flyTarget(item))) return Promise.resolve();
         const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
         this.reserve(notice);
         this._flow.push(notice);
@@ -95,17 +112,18 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     }
 
     public close(): void {
+        const wasBusy = this.isBusy;
         this._stop();
         Tween.stopAllByTarget(this._raiser);
         this._flow.reset();
         this.hold.clear();
         this._flyRoot.destroyAllChildren();
-        this._faces.forEach((face) => face.clear());
+        [...this._faces, ...this._rowFaces].forEach((face) => face?.clear());
         this._scene.release();
-        if (this.node.active) {
-            this._hide();
-            this._deps.refreshBar();
-        }
+        if (this.node.active) this._hide();
+        // A screen closed while still waiting for its turn was holding old values too
+        if (wasBusy) this._deps.refreshBar?.();
+        rewardStage.leave(this);
         const waiters = this._waiters;
         this._waiters = [];
         waiters.forEach((resolve) => resolve());
@@ -141,7 +159,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     }
 
     private _play(): void {
-        const items = rewardItems(this._flow.current!.amounts);
+        const items = this._items();
         const title = this._title();
         this._flash.active = false;
         this._cells.forEach((c) => { c.node.active = false; });
@@ -169,7 +187,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._stop();
         this._flash.active = false;
         this._faceRoot.setScale(1, 1, 1);
-        rewardItems(this._flow.current!.amounts).forEach((_, i) => {
+        this._items().forEach((_, i) => {
             const node = this._cells[i].node;
             node.setScale(1, 1, 1);
             node.active = true;
@@ -187,6 +205,15 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         return this._deps.tr(text.key, text.zhTW, ...args);
     }
 
+    private _items(): RewardItem[] {
+        const notice = this._flow.current!;
+        return rewardItems(notice.amounts, notice.affinity);
+    }
+
+    private _flyTarget(item: RewardItem): Node | null {
+        return item.res === 'affinity' ? null : this._deps.flyTarget?.(item.res) ?? null;
+    }
+
     private _title(): Label {
         return this._text('title', this._tr(rewardTitle(this._flow.current!)), this._layout.title, 58, C.title, 'center', true);
     }
@@ -198,7 +225,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     /** Draws texts and art only; which rewards are visible belongs to the reveal */
     private _render(): void {
         const notice = this._flow.current!;
-        const items = rewardItems(notice.amounts);
+        const items = this._items();
         const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length));
         this._shade.clear();
         this._shade.fillColor = hex(C.back, 215);
@@ -211,9 +238,28 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._text('source', this._tr(rewardSourceText(notice)), L.source, 34, C.sub, 'center');
         items.forEach((item, i) => {
             this._cells[i] ??= this._makeCell();
-            this._renderCell(this._cells[i], { icon: ICON[item.res], value: this._amountText(item), label: this._tr(REWARD_NAME[item.res]) }, L.gains[i], L.portrait);
+            this._renderRow(i, item);
         });
         this._renderHint();
+    }
+
+    /** Affinity rows show the general's face where other rows show the resource icon */
+    private _renderRow(i: number, item: RewardItem): void {
+        const cell = this._cells[i];
+        const person = item.res === 'affinity' ? item : null;
+        const icon: MissionIcon = item.res !== 'affinity' ? ICON[item.res] : item.amount < 0 ? 'relationDown' : 'friend';
+        const label = person?.name ? this._tr(REWARD_TEXT.affinityOf, person.name) : this._tr(REWARD_NAME[item.res]);
+        const tone = person && person.amount < 0 ? 'short' : undefined;
+        this._renderCell(cell, { icon, value: this._amountText(item), label, tone }, this._layout.gains[i], this._layout.portrait);
+        cell.icon.node.active = !person;
+        if (!person) {
+            if (this._rowFaces[i]) this._rowFaces[i].node.active = false;
+            return;
+        }
+        const face = this._rowFaces[i] ??= new GeneralRingAvatar(cell.node, ROW_FACE, 'RowFace');
+        face.node.active = true;
+        face.node.setPosition(cell.icon.node.position);
+        face.render({ generalId: person.generalId, tier: 1, gain: 0, gainText: '' });
     }
 
     private _amountText(item: RewardItem): string {
@@ -244,11 +290,11 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private _collect(startAt?: (i: number) => Vec3): void {
         this._stop();
         Tween.stopAllByTarget(this._raiser);
-        const items = rewardItems(this._flow.current!.amounts);
+        const items = this._items();
         const space = this._flyRoot.parent!.getComponent(UITransform)!;
         const flights = items.map((item, i) => {
             const from = startAt ? startAt(i) : space.convertToNodeSpaceAR(this._cells[i].node.worldPosition);
-            const target = this._deps.flyTarget(item.res);
+            const target = this._flyTarget(item);
             // A resource the top bar does not show stays where it is collected from
             const to = target?.isValid ? space.convertToNodeSpaceAR(target.worldPosition) : null;
             return { item, from, to };
@@ -256,6 +302,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         // Clear the card so the top bar is visible while it counts
         this._root.active = false;
         this._shade.node.active = false;
+        const released = items.map(() => 0);
+        // No top bar to count into: nothing to wait for
+        if (flights.every(({ to }) => !to)) {
+            this._finishCollect(items, released);
+            return;
+        }
         flights.forEach(({ item, from, to }, i) => {
             if (!to) return;
             const label = this._label(`Fly${i}`, this._flyRoot, 44, C.title, 'center', true);
@@ -266,27 +318,35 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         });
         const landed = FLY_SECONDS + items.length * 0.06;
         const roll = { p: 0 };
-        const released = items.map(() => 0);
         tween(this._clock).delay(landed).call(() => {
             tween(roll).to(ROLL_SECONDS, { p: 1 }, {
                 onUpdate: () => {
                     if (!this.node.isValid) return;
                     items.forEach((item, i) => {
+                        if (item.res === 'affinity') return;
                         const done = rolledAmount(item.amount, roll.p);
                         this.hold.release(item.res, done - released[i]);
                         released[i] = done;
                     });
-                    this._deps.refreshBar();
+                    this._deps.refreshBar?.();
                 },
             }).start();
         }).delay(ROLL_SECONDS + 0.1).call(() => this._finishCollect(items, released)).start();
     }
 
     private _finishCollect(items: readonly RewardItem[], released: readonly number[]): void {
-        items.forEach((item, i) => this.hold.release(item.res, item.amount - released[i]));
-        this._deps.refreshBar();
+        items.forEach((item, i) => {
+            if (item.res !== 'affinity') this.hold.release(item.res, item.amount - released[i]);
+        });
+        this._deps.refreshBar?.();
         this._flyRoot.destroyAllChildren();
-        if (this._flow.collected()) this._open();
-        else this.close();
+        if (!this._flow.collected()) {
+            this.close();
+            return;
+        }
+        // Numbers-only flights hold no turn, so the queued card may have to wait for another screen
+        let opened = false;
+        rewardStage.take(this, () => { opened = true; this._open(); });
+        if (!opened) this._hide();
     }
 }

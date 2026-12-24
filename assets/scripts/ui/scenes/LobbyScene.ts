@@ -2322,7 +2322,8 @@ export class LobbyScene extends Component {
         );
         this._outingSeasonApplied.applied = res.seasonTotal;
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
-        if (real !== 0) this._showToast(`出巡之後，民心 ${real > 0 ? '+' : ''}${real}`);
+        // Already written above; shown on the reward screen together with the daily jade of the first outing
+        void this._eventModals.reward(rewardNotice('outing', { morale: real }));
     }
 
     private _openAcademyFlow(): void {

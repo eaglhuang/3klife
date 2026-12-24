@@ -4,10 +4,10 @@
  * Presentation only: every amount here was already credited by the caller. The screen never grants
  * or saves anything, so closing the game while it is open can neither lose nor repeat a reward.
  */
-export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox'] as const;
+export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox', 'knowledge'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
 export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
-    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic';
+    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -17,13 +17,20 @@ export interface RewardArt {
     generalIds: readonly string[];
 }
 
+/** Affinity gained or lost with one general; `name` only changes the row's caption */
+export interface RewardAffinity { generalId: string; delta: number; name?: string }
+
 export interface RewardNotice {
     sources: readonly RewardSource[];
     amounts: RewardAmounts;
     art: RewardArt;
+    affinity?: readonly RewardAffinity[];
 }
 
-export interface RewardItem { res: RewardResource; amount: number }
+/** One row of the screen; affinity rows carry their general and never reach the top bar */
+export type RewardItem =
+    | { res: RewardResource; amount: number }
+    | { res: 'affinity'; amount: number; generalId: string; name?: string };
 
 /** i18n key plus the zh-TW text shown until the translator adds the key */
 export interface RewardText { key: string; zhTW: string }
@@ -35,6 +42,7 @@ export const REWARD_TEXT = {
     tapCollect: { key: 'ui.reward.tap_collect', zhTW: '點畫面任何地方收下' },
     titleMerged: { key: 'ui.reward.title.merged', zhTW: '多筆收穫' },
     sourceMerged: { key: 'ui.reward.source.merged', zhTW: '這次的收穫一起送到了' },
+    affinityOf: { key: 'ui.reward.affinity_of', zhTW: '{0}的好感' },
 } as const;
 
 export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
@@ -47,6 +55,7 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     promotion: { key: 'ui.reward.title.promotion', zhTW: '官職晉升' },
     tournament: { key: 'ui.reward.title.tournament', zhTW: '賽季獎勵' },
     domestic: { key: 'ui.reward.title.domestic', zhTW: '內政成果' },
+    festival: { key: 'ui.reward.title.festival', zhTW: '風華祭獎勵' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
@@ -58,8 +67,9 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     promotion: { key: 'ui.reward.source.promotion', zhTW: '朝廷的晉升賞賜' },
     tournament: { key: 'ui.reward.source.tournament', zhTW: '名將挑戰賽的賽季賞金' },
     domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
+    festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },
 };
-export const REWARD_NAME: Readonly<Record<RewardResource, RewardText>> = {
+export const REWARD_NAME: Readonly<Record<RewardItem['res'], RewardText>> = {
     gold: { key: 'ui.reward.res.gold', zhTW: '黃金' },
     grain: { key: 'ui.reward.res.grain', zhTW: '糧草' },
     troops: { key: 'ui.reward.res.troops', zhTW: '城市兵源' },
@@ -67,18 +77,33 @@ export const REWARD_NAME: Readonly<Record<RewardResource, RewardText>> = {
     gems: { key: 'ui.reward.res.gems', zhTW: '靈玉' },
     morale: { key: 'ui.reward.res.morale', zhTW: '民心' },
     blindbox: { key: 'ui.reward.res.blindbox', zhTW: '盲盒' },
+    knowledge: { key: 'ui.reward.res.knowledge', zhTW: '學識點' },
+    affinity: { key: 'ui.reward.res.affinity', zhTW: '好感' },
 };
 
-/** Only morale can be lost; every other resource drops negative amounts */
+/** Among resources only morale can be lost; the others drop negative amounts */
 const shownAmount = (res: RewardResource, value: number | undefined): number => {
     if (value === undefined || !Number.isFinite(value)) return 0;
     const whole = Math.trunc(value);
     return res === 'morale' || whole > 0 ? whole : 0;
 };
 
-/** Rows in a fixed order; empty amounts are dropped */
-export function rewardItems(amounts: Readonly<RewardAmounts>): RewardItem[] {
-    return REWARD_RESOURCES.map((res) => ({ res, amount: shownAmount(res, amounts[res]) })).filter((item) => item.amount !== 0);
+/** One entry per general in first-seen order; changes that cancel out are dropped */
+function sumAffinity(list: readonly RewardAffinity[]): RewardAffinity[] {
+    const byId = new Map<string, RewardAffinity>();
+    for (const { generalId, delta, name } of list) {
+        if (!generalId || !Number.isFinite(delta)) continue;
+        const held = byId.get(generalId);
+        byId.set(generalId, { generalId, delta: (held?.delta ?? 0) + Math.trunc(delta), name: name ?? held?.name });
+    }
+    return Array.from(byId.values()).filter((entry) => entry.delta !== 0);
+}
+
+/** Resource rows in a fixed order, then one affinity row per general; empty amounts are dropped */
+export function rewardItems(amounts: Readonly<RewardAmounts>, affinity: readonly RewardAffinity[] = []): RewardItem[] {
+    const rows: RewardItem[] = REWARD_RESOURCES.map((res) => ({ res, amount: shownAmount(res, amounts[res]) })).filter((item) => item.amount !== 0);
+    for (const { generalId, delta, name } of sumAffinity(affinity)) rows.push({ res: 'affinity', amount: delta, generalId, name });
+    return rows;
 }
 
 /** What a domestic task credited, by its output resource; fame has no reward row */
@@ -96,9 +121,12 @@ export function pickRewardArt(generalIds: readonly string[], place: RewardPlace)
 }
 
 /** A notice with nothing to show is not worth a screen */
-export function rewardNotice(source: RewardSource, amounts: Readonly<RewardAmounts>, generalIds: readonly string[] = [], place: RewardPlace = 'town'): RewardNotice | null {
-    if (rewardItems(amounts).length === 0) return null;
-    return { sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place) };
+export function rewardNotice(
+    source: RewardSource, amounts: Readonly<RewardAmounts>, generalIds: readonly string[] = [], place: RewardPlace = 'town',
+    affinity: readonly RewardAffinity[] = [],
+): RewardNotice | null {
+    if (rewardItems(amounts, affinity).length === 0) return null;
+    return { sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place), affinity: sumAffinity(affinity) };
 }
 
 export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNotice {
@@ -112,6 +140,7 @@ export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNoti
         sources: Array.from(new Set([...a.sources, ...b.sources])),
         amounts,
         art: pickRewardArt([...a.art.generalIds, ...b.art.generalIds], place),
+        affinity: sumAffinity([...(a.affinity ?? []), ...(b.affinity ?? [])]),
     };
 }
 
@@ -187,7 +216,9 @@ export class RewardHold {
     private readonly _held = new Map<RewardResource, number>();
 
     hold(amounts: Readonly<RewardAmounts>): void {
-        for (const item of rewardItems(amounts)) this._held.set(item.res, (this._held.get(item.res) ?? 0) + item.amount);
+        for (const item of rewardItems(amounts)) {
+            if (item.res !== 'affinity') this._held.set(item.res, (this._held.get(item.res) ?? 0) + item.amount);
+        }
     }
 
     release(res: RewardResource, amount: number): void {
@@ -204,6 +235,50 @@ export class RewardHold {
 
     clear(): void { this._held.clear(); }
 }
+
+/** Someone who wants to put a reward screen up; a dead owner loses its turn */
+export interface RewardStageOwner { alive(): boolean }
+
+/**
+ * Lets only one reward screen be visible at a time, whoever owns it. Later owners wait their turn
+ * in arrival order and are opened when the holder leaves.
+ */
+export class RewardStage {
+    private _holder: RewardStageOwner | null = null;
+    private _waiting: Array<{ owner: RewardStageOwner; open: () => void }> = [];
+
+    /** Opens now when the stage is free or already the owner's, otherwise later */
+    take(owner: RewardStageOwner, open: () => void): void {
+        if (this._holder === owner) {
+            open();
+            return;
+        }
+        if (!this._waiting.some((turn) => turn.owner === owner)) this._waiting.push({ owner, open });
+        this._advance();
+    }
+
+    /** Gives up the stage or the place in line */
+    leave(owner: RewardStageOwner): void {
+        this._waiting = this._waiting.filter((turn) => turn.owner !== owner);
+        if (this._holder === owner) this._holder = null;
+        this._advance();
+    }
+
+    private _advance(): void {
+        if (this._holder?.alive()) return;
+        this._holder = null;
+        const next = this._waiting.shift();
+        if (!next) return;
+        if (!next.owner.alive()) {
+            this._advance();
+            return;
+        }
+        this._holder = next.owner;
+        next.open();
+    }
+}
+
+export const rewardStage = new RewardStage();
 
 /** Part of `total` that has landed at progress p (0..1), eased out; integer and exact at both ends */
 export function rolledAmount(total: number, p: number): number {
