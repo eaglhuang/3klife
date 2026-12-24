@@ -1,9 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlaque, layoutPremiumPlate, layoutPremiumSeal,
-    layoutSquareIcon, parseHexRgb, pickPremiumState, premiumPlateFit,
-    placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderPremiumPlaceholder,
+    estimateTextWidth, fitPremiumText, glassStateAlphaScale, isPremiumKitManifest, layoutGlassPanel, layoutPremiumBar, layoutPremiumPlaque,
+    layoutPremiumPlate, layoutPremiumSeal, layoutSquareIcon, normalizePremiumStyle, parseHexRgb, pickPremiumState, premiumGlassPlateInput,
+    premiumPlateFit, placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderGlassPlate,
+    renderPremiumPlaceholder,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
 import { TestSuite, assert } from './TestRunner';
 
@@ -199,6 +200,71 @@ export function createPremiumKitLogicSuite(): TestSuite {
         checkShipped(kit.plaque.skin, kit.plaque.texture);
         assert.equals(slots[kit.seal.label]?.kind, 'label-style');
         assert.equals(slots[kit.plaque.label]?.kind, 'label-style');
+    });
+
+    suite.test('style name: only "glass" switches; anything else is premium', () => {
+        assert.equals(normalizePremiumStyle(undefined), 'premium');
+        assert.equals(normalizePremiumStyle('premium'), 'premium');
+        assert.equals(normalizePremiumStyle('glass'), 'glass');
+        assert.equals(normalizePremiumStyle('Glass'), 'premium');
+    });
+
+    suite.test('glass config ships with valid colors, alphas and a texture size matching the secondary button', () => {
+        const { kit } = loadManifest();
+        const plates = [kit.glass.panel, kit.glass.secondary];
+        for (const plate of plates) {
+            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(plate.fill), `fill ${plate.fill}`);
+            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(plate.edge), `edge ${plate.edge}`);
+            assert.isTrue(plate.fillAlpha > 0 && plate.fillAlpha <= 1, 'fill alpha range');
+            assert.isTrue(plate.edgeAlpha > 0 && plate.edgeAlpha <= 1, 'edge alpha range');
+            assert.isTrue(plate.edgeWidth >= 0 && plate.radius >= 0, 'edge and radius are not negative');
+        }
+        assert.equals(kit.glass.secondary.texture.join(), kit.buttons.secondary.texture.join(), 'secondary texture size');
+        assert.isTrue(kit.glass.pressedAlphaScale > 1, 'pressed glass is brighter');
+        assert.isTrue(kit.glass.disabledAlphaScale > 0 && kit.glass.disabledAlphaScale < 1, 'disabled glass is dimmer');
+    });
+
+    suite.test('glass plate: transparent outside the corners, translucent fill, brighter thin edge', () => {
+        const spec = loadManifest().kit.glass.secondary;
+        const input = premiumGlassPlateInput(spec, [40, 30], 1);
+        const px = renderGlassPlate(input);
+        assert.equals(px.length, 40 * 30 * 4);
+        const at = (x: number, y: number) => px.slice((y * 40 + x) * 4, (y * 40 + x) * 4 + 4);
+        assert.equals(at(0, 0)[3], 0, 'corner is transparent');
+        const center = at(20, 15)[3];
+        assert.isTrue(Math.abs(center - Math.round(spec.fillAlpha * 255)) <= 1, 'center alpha equals fill alpha');
+        assert.isTrue(center < 255, 'center is see-through');
+        assert.isTrue(at(20, 0)[3] > center, 'edge is more opaque than the fill');
+        const edgeRgb = parseHexRgb(spec.edge);
+        const e = at(20, 0);
+        assert.isTrue(Math.abs(e[0] - edgeRgb[0]) < 40 && Math.abs(e[2] - edgeRgb[2]) < 40, 'edge carries the edge color');
+    });
+
+    suite.test('glass state scale: pressed is more opaque, disabled is more transparent, normal keeps the base', () => {
+        const glass = loadManifest().kit.glass;
+        const base = glass.secondary.fillAlpha;
+        const alphaOf = (state: 'normal' | 'pressed' | 'disabled') => {
+            const input = premiumGlassPlateInput(glass.secondary, [10, 10], glassStateAlphaScale(glass, state));
+            return input.fillAlpha;
+        };
+        assert.isTrue(Math.abs(alphaOf('normal') - base) < 1e-9, 'normal keeps the base alpha');
+        assert.isTrue(alphaOf('pressed') > alphaOf('normal'), 'pressed > normal');
+        assert.isTrue(alphaOf('disabled') < alphaOf('normal'), 'disabled < normal');
+        assert.isTrue(premiumGlassPlateInput(glass.secondary, [10, 10], 100).fillAlpha <= 1, 'alpha is clamped to 1');
+        assert.equals(premiumGlassPlateInput(glass.secondary, [10, 10], -5).fillAlpha, 0);
+    });
+
+    suite.test('bare row keeps its box without a backing plate; a panel keeps its size', () => {
+        const panel = layoutGlassPanel(300, 80, false);
+        assert.isTrue(panel.backed);
+        assert.equals(panel.width, 300);
+        assert.equals(panel.height, 80);
+        const bare = layoutGlassPanel(300, 80, true);
+        assert.isFalse(bare.backed);
+        assert.equals(bare.width, 300);
+        assert.equals(bare.height, 80);
+        assert.equals(layoutGlassPanel(-10, -4, false).width, 0);
+        assert.equals(layoutGlassPanel(-10, -4, false).height, 0);
     });
 
     return suite;
