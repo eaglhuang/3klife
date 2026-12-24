@@ -9,7 +9,7 @@
  * 配色集中在下方常數（取自生活打工面板的紙色與墨色）；不用橘色做進度或跳字。
  * 面板節點名稱固定，重複 show 會先拆掉舊的。
  */
-import { Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
 import { applyAvatarKeepRatio } from '../components/AvatarContain';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from '../mission/MissionIconModel';
@@ -305,9 +305,12 @@ export class OutingPanel {
     private _image(parent: Node, path: string, x: number, y: number, w: number, h: number, name: string): void {
         const node = this._box(name, x, y, w, h, this.C.imageBack, null, parent, 0);
         const sprite = node.addComponent(Sprite);
-        resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => {
-            if (err || !frame || !node.isValid) return;
+        // 走統一資源層（與統一領獎同款）：會補 texture 路徑，單純 /spriteFrame 讀不到時不留空框
+        services().resource.loadSpriteFrame(path).then((frame) => {
+            if (!node.isValid) return;
             applyAvatarKeepRatio(sprite, frame, { w, h });
+        }).catch(() => {
+            if (node.isValid) node.active = false;
         });
     }
 
