@@ -108,7 +108,8 @@ import { academySessionExtraOf } from './AcademySessionExtra';
 import { academyMobileDataOf, mentorArtIdOf } from './AcademyMobileData';
 import type { AcademyRivalPageInput } from '../coreux/AcademyRivalLayout';
 import { academyFestivalCast, type AcademyFestivalPageInput } from '../coreux/AcademyFestivalLayout';
-import { academyFestivalResultOf, claimAcademyFestivalReward } from '../../core/systems/nurture/AcademyFestivalClaim';
+import { academyFestivalOwed, academyFestivalResultOf, claimAcademyFestivalReward } from '../../core/systems/nurture/AcademyFestivalClaim';
+import { festivalRewardOfRank } from '../../core/systems/nurture/AcademyFestivalContest';
 import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
 import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
@@ -304,9 +305,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
-    /** 風華祭排名賽頁：第 31 回合按確認時演；available＝false（橫屏、旗標關）就不比也不發獎 */
+    /** 風華祭排名賽頁：第 31 回合按確認時演，看完才發獎；回 null＝顯示不了（保留，之後補演），false＝中途收掉 */
     festival?: {
-        available(): boolean;
         show(input: AcademyFestivalPageInput): Promise<boolean> | null;
     };
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
@@ -1131,6 +1131,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._refreshSession();
         this._refreshInterrupt();
         this._maybeOpenTacticReplace();
+        void this._makeUpFestival();
     }
 
     /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
@@ -1868,7 +1869,47 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 把結業交給結業卡（onGraduated）並記下已觸發 */
     private _fireGraduated(snap: Readonly<AcademyStateSnapshot>): void {
         this._graduationFired = true;
-        this._deps.onGraduated?.(snap);
+        if (this._deps.festival && this._festivalOwed(snap)) void this._graduateAfterFestival(snap);
+        else this._deps.onGraduated?.(snap);
+    }
+
+    /** 結業後沒有「下次」，漏掉的風華祭先補演再結算；中途收掉就先不結算，下次再來 */
+    private async _graduateAfterFestival(snap: Readonly<AcademyStateSnapshot>): Promise<void> {
+        if (!(await this._runMissedFestival(snap.childId))) { this._graduationFired = false; return; }
+        this._deps.onGraduated?.(this._snapshot() ?? snap);
+    }
+
+    /** 漏掉的風華祭；已結業且結算過的舊紀錄不再補 */
+    private _festivalOwed(snap: Readonly<AcademyStateSnapshot>): boolean {
+        if (!academyFestivalOwed(snap)) return false;
+        return !snap.graduated || !this._deps.roster().find((g) => g.id === snap.childId)?.graduationRating;
+    }
+
+    /** 進學府時補演（QA 快進、顯示不了或上次中途關掉而漏掉的） */
+    private async _makeUpFestival(): Promise<void> {
+        const snap = this._snapshot();
+        if (!snap || !this._deps.festival || this._rivalShowing || !this._festivalOwed(snap)) return;
+        // 第 31 回合的結算還沒按確認：按下去時本來就會演
+        if (this._mode === 'settling' && this._settle?.turn === autumnFestivalEndTurn()) return;
+        if (snap.graduated) {
+            if (!this._graduationFired && !this._prayer) this._fireGraduated(snap);
+            return;
+        }
+        if (await this._runMissedFestival(snap.childId)) this._refreshSession();
+    }
+
+    /** 回 false＝這次沒領成（中途收掉、存檔失敗）；演出出錯回 true，不擋後面流程（紀錄保留） */
+    private async _runMissedFestival(childId: string): Promise<boolean> {
+        if (this._rivalShowing) return false;
+        this._rivalShowing = true;
+        try {
+            return await this._playFestival(childId);
+        } catch (err) {
+            console.warn('[AcademyFlow] 風華祭補演失敗', err);
+            return true;
+        } finally {
+            this._rivalShowing = false;
+        }
     }
 
     /** 祈禱結果面板的確定鈕（演出中也可當跳過）：收起面板；被擋住的結業結算此時才開 */
@@ -1933,7 +1974,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             if (this._settle !== settle) return;
         }
-        if (settle && snap && settle.turn === autumnFestivalEndTurn() && this._deps.festival?.available()) {
+        if (settle && snap && settle.turn === autumnFestivalEndTurn() && this._deps.festival) {
             this._rivalShowing = true;
             try {
                 if (!(await this._playFestival(snap.childId))) return;
@@ -1948,34 +1989,45 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
-     * 風華祭排名賽：先發獎並落盤（已領過就不再發），再演。回 false＝存檔失敗或畫面中途收掉，這次先不確認；
-     * 下次按確認重演同一場（種子固定），不重複領獎。
+     * 風華祭排名賽：先記下名次（還沒領）並落盤 → 演 → 看完才發獎落盤；已領過直接回 true。
+     * 回 false＝存檔失敗或畫面中途收掉，下次再演同一名次；顯示不了（show 回 null）保留紀錄、回 true 放行。
+     * 補演時五維可能已經變了：算出的名次與當初不同，就只秀定案名次的簡單結果頁，不讓人重抽。
      */
     private async _playFestival(childId: string): Promise<boolean> {
         const record = this._store.read();
         if (!record || !this._deps.festival) return true;
         const snap = record.committed;
+        if (snap.festivalContest?.rewardClaimed === true) return true;
         const child = this._deps.roster().find((g) => g.id === childId);
         const artId = child?.portraitKey?.trim() || childId;
         const cast = academyFestivalCast(snap.prngSeedHex, artId);
-        const result = academyFestivalResultOf(snap, cast);
-        const sparring = academyCourseRoster(snap).map((m) => mentorArtIdOf(m.id) ?? m.id);
-        const claimed = claimAcademyFestivalReward(snap, result, [...cast.teammates, ...sparring]);
-        if (claimed !== snap) {
-            this._store.replace({ ...record, committed: claimed });
-            try {
-                await this._persist();
-            } catch {
-                this._store.replace(record);
-                this._deps.toast(this._t('sess.err.save'));
-                return false;
-            }
-        }
+        const fresh = academyFestivalResultOf(snap, cast);
+        const rank = snap.festivalContest?.rank ?? fresh.rank;
+        const result = rank === fresh.rank ? fresh : { ...fresh, rank, reward: festivalRewardOfRank(rank) };
+        if (!snap.festivalContest && !(await this._saveFestival(record, { ...snap, festivalContest: { rank, rewardClaimed: false } }))) return false;
         const shown = this._deps.festival.show({
             result, cast, studentId: childId, studentName: child?.name ?? childId, studentArtId: artId,
-            studentGender: child?.gender, studentAge: child?.age, rewardGranted: true,
+            studentGender: child?.gender, studentAge: child?.age, rewardGranted: true, resultOnly: rank !== fresh.rank,
         });
-        return !shown || await shown;
+        if (!shown) return true;
+        if (!(await shown)) return false;
+        const after = this._store.read();
+        if (!after || after.committed.childId !== snap.childId) return false;
+        const sparring = academyCourseRoster(after.committed).map((m) => mentorArtIdOf(m.id) ?? m.id);
+        const claimed = claimAcademyFestivalReward(after.committed, result, [...cast.teammates, ...sparring]);
+        return claimed === after.committed || this._saveFestival(after, claimed);
+    }
+
+    private async _saveFestival(record: NonNullable<ReturnType<AcademyRecordCache['read']>>, committed: AcademyStateSnapshot): Promise<boolean> {
+        this._store.replace({ ...record, committed });
+        try {
+            await this._persist();
+            return true;
+        } catch {
+            this._store.replace(record);
+            this._deps.toast(this._t('sess.err.save'));
+            return false;
+        }
     }
 
     private _rivalShowing = false;

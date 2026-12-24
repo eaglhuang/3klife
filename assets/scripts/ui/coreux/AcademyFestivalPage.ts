@@ -2,18 +2,18 @@
 /**
  * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 第一名勝利舞台。
  *
- * 呼叫入口：AcademyFlowController 在第 31 回合按確認時（先由 AcademyFestivalClaim 算結果並發獎，再 show）。
- * 本頁只顯示算好的結果，不發獎、不寫存檔。橫屏、旗標關：available 為 false、show 回 null。
- * show 的 Promise：看完（或跳過到名次後收起）＝true；中途被收掉（轉橫屏、關畫面）＝false。
+ * 呼叫入口：AcademyFlowController 在第 31 回合按確認時或事後補演時（看完回 true，流程才發獎）。
+ * 本頁只顯示算好的結果，不發獎、不寫存檔。橫屏、旗標關、resultOnly、演到一半轉橫屏：改簡單結果頁。
+ * show 的 Promise：看完（或跳過到名次後收起）＝true；中途被收掉（關畫面、節點銷毀）＝false。
  *
  * Unity 對照：結算前插播的過場 Panel，用 coroutine 等它關閉。
  */
 import { Node, Tween, tween, view } from 'cc';
-import { academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFestivalPhase } from './AcademyFestivalLayout';
+import { academyFestivalResultScreen, academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFestivalPhase } from './AcademyFestivalLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 import { UxPage, type UxPageSize } from './UxPage';
 
-/** 本頁獨立開關：關掉就不演、也不發風華祭獎勵 */
+/** 完整演出的獨立開關：關掉只剩簡單結果頁 */
 export const ACADEMY_FESTIVAL_PAGE_ON = true;
 
 export interface AcademyFestivalPageDeps {
@@ -53,19 +53,11 @@ export class AcademyFestivalPage {
         return this._close !== null;
     }
 
-    /** 現在呼叫 show 會不會演（旗標開且直式）；呼叫端先問過才發獎 */
-    public get available(): boolean {
-        return this._portrait();
-    }
-
-    private _portrait(): boolean {
-        const size = view.getVisibleSize();
-        return this._enabled && size.height > size.width;
-    }
-
     public show(parent: Node, input: AcademyFestivalPageInput, deps: AcademyFestivalPageDeps): Promise<boolean> | null {
         this.close();
-        if (!this._portrait()) return null;
+        const visible = view.getVisibleSize();
+        // 簡單頁一旦切過去就不切回完整演出
+        let simple = !this._enabled || input.resultOnly === true || visible.height <= visible.width;
         let phase: AcademyFestivalPhase = 'intro';
         let progress = 0;
         let stop: (() => void) | null = null;
@@ -73,8 +65,15 @@ export class AcademyFestivalPage {
         let done: (finished: boolean) => void = () => undefined;
         const result = new Promise<boolean>((resolve) => { done = resolve; });
         const texts = { lookup: (k: string) => deps.lookup(k), ...(deps.nameOf ? { nameOf: (id: string) => deps.nameOf!(id) } : {}) };
-        const page = this._factory(parent, (s) => academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets), (action) => {
+        const draw = (s: UxPageSize): ReturnType<typeof academyFestivalScreen> => {
+            if (!simple && s.height <= s.width) { simple = true; stopClock(); }
+            return simple
+                ? academyFestivalResultScreen(s.width, s.height, input, texts, s.insets)
+                : academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets);
+        };
+        const page = this._factory(parent, draw, (action) => {
             if (this._close !== close) return;
+            if (simple) { if (action === 'next') close(true); return; }
             if (action === 'skip') {
                 if (phase === 'intro' || phase === 'rounds') enter('ranking');
                 else close(true);
@@ -112,7 +111,6 @@ export class AcademyFestivalPage {
             stop = () => { live = false; cancel(); };
         };
         this._close = close;
-        page.node.on?.(Node.EventType.SIZE_CHANGED, () => { if (!this._portrait()) close(false); });
         page.node.on?.(Node.EventType.NODE_DESTROYED, () => { close(false); });
         off = deps.onLocaleChanged?.(() => {
             if (page.node.isValid === false) close(false);
@@ -120,7 +118,8 @@ export class AcademyFestivalPage {
         }) ?? null;
         page.show();
         this._raise(page.node);
-        enter('intro');
+        if (simple) page.render();
+        else enter('intro');
         return result;
     }
 

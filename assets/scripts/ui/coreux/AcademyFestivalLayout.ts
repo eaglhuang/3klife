@@ -61,8 +61,10 @@ export interface AcademyFestivalPageInput {
     readonly studentArtId?: string;
     readonly studentGender?: string | null;
     readonly studentAge?: number | null;
-    /** 呼叫端真的發了獎勵才給 true；預設不顯示獎勵（本頁不發獎） */
+    /** 看完會發獎才給 true；預設不顯示獎勵（本頁不發獎） */
     readonly rewardGranted?: boolean;
+    /** 只秀簡單結果頁（補演時逐回合分數已對不上定案名次） */
+    readonly resultOnly?: boolean;
 }
 
 function stableHash(text: string): number {
@@ -345,5 +347,57 @@ export function academyFestivalScreen(
         k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint: BUTTON.green,
         label: t(main), size: 24, x: mx, y: by, w: left + iw - mx, h: ACADEMY_FESTIVAL_BTN_H,
     });
+    return { frame: f, items: out };
+}
+
+/** 簡單結果頁（橫屏、旗標關、補演）：名次＋學員＋獎勵＋繼續鈕；橫直屏都能排 */
+export function academyFestivalResultScreen(
+    width: number, height: number, input: AcademyFestivalPageInput, texts: AcademyFestivalTexts, insets: UxInsets = ZERO,
+): { frame: UxFrame; items: UxItem[] } {
+    const f = uxFrame(width, height, insets);
+    const wide = !f.portrait;
+    const { x, y, w, h } = f.safe;
+    const pad = wide ? 28 : PAD;
+    const gap = wide ? 20 : GAP;
+    const t = (key: string, ...args: (string | number)[]): string => textOf(texts.lookup, K + key, ...args);
+    const out: UxItem[] = uxBackdrop(f, BG, 0.85);
+    const label = (text: string, size: number, rect: UxRect, tint: string = SKIN.ink): void => {
+        out.push({ k: 'text', text, size: fitLine(text, size, rect.w), color: 'ink', tint, bold: true, align: 'center', ...rect });
+    };
+    const card = (rect: UxRect, paint = CARD): void => { out.push({ k: 'box', style: 'paper', paint, ...rect }); };
+    const r = input.result;
+    const titleH = wide ? 100 : TITLE_H;
+    const btnH = wide ? 180 : ACADEMY_FESTIVAL_BTN_H;
+    card({ x: x + pad, y: y + pad, w: w - pad * 2, h: titleH }, CHIP);
+    label(t('title.intro'), wide ? 48 : 26, { x: x + pad + 14, y: y + pad + 10, w: w - pad * 2 - 28, h: titleH - 20 });
+    const top = y + pad + titleH + gap;
+    const by = y + h - pad - btnH;
+    const target = { gender: input.studentGender, age: input.studentAge };
+    const shadow = studentShadowOf(target);
+    const artId = input.studentArtId ?? input.studentId;
+    const paths = [...studentChibiOf(artId, target), ...studentHeroOf(artId, target).filter((p) => p !== shadow), shadow];
+    // 橫屏：左圖右字；直屏：上圖下字
+    const half = w / 2;
+    const colX = wide ? x + half : x + pad;
+    const colW = wide ? half - pad : w - pad * 2;
+    const nameH = wide ? 70 : 36;
+    const rankH = wide ? 180 : 92;
+    const rewardH = input.rewardGranted ? (wide ? 100 : 48) : 0;
+    const textH = rankH + (rewardH ? rewardH + gap : 0);
+    const heroH = wide ? by + btnH - top - nameH - gap : Math.max(120, Math.min(360, by - top - nameH - textH - gap * 3));
+    const heroW = wide ? half - pad * 2 : w - pad * 2;
+    const nameW = Math.min(heroW, wide ? 420 : 200);
+    out.push({ k: 'image', path: paths[0], ...(paths.length > 1 ? { alts: paths.slice(1) } : {}), shadowPath: shadow, bright: 1, fit: 'contain', x: x + pad, y: top, w: heroW, h: heroH });
+    card({ x: x + pad + (heroW - nameW) / 2, y: top + heroH, w: nameW, h: nameH }, CHIP);
+    label(input.studentName, wide ? 36 : 18, { x: x + pad + (heroW - nameW) / 2 + 10, y: top + heroH + 8, w: nameW - 20, h: nameH - 16 });
+    let cy = wide ? top + Math.max(0, (by - gap - top - textH) / 2) : top + heroH + nameH + gap;
+    card({ x: colX, y: cy, w: colW, h: rankH }, { ...CARD, fill: SKIN.goldPale, edge: SKIN.gold });
+    label(t('title.rank', r.rank), wide ? 72 : 36, { x: colX + 14, y: cy + 14, w: colW - 28, h: rankH - 28 });
+    cy += rankH + gap;
+    if (input.rewardGranted) {
+        card({ x: colX, y: cy, w: colW, h: rewardH }, { ...CHIP, fill: SKIN.mint });
+        label(t('reward', r.reward.knowledgePoints, r.reward.affinityGain), wide ? 40 : 18, { x: colX + 14, y: cy + 10, w: colW - 28, h: rewardH - 20 }, SKIN.tealDeep);
+    }
+    out.push({ k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint: BUTTON.green, label: t('continue'), size: wide ? 48 : 24, x: colX, y: by, w: colW, h: btnH });
     return { frame: f, items: out };
 }

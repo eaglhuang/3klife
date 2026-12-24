@@ -4,10 +4,12 @@
  * - 學員五維＝現值 ÷ 單項上限 × 100；心情取存檔值（缺值 60）。
  * - 同團與對手：每人一個固定的實力浮動（學員五維 ±10%）；心情以 60 為底 ±10（不跟著學員心情走，心情好壞才有差）。
  * - 種子只用入學根種子與學員 id：重整、重進都是同一場比賽。
- * - 發獎：committed.festivalContest.rewardClaimed 為 true 就原樣回傳，不重發。
+ * - 紀錄：開演前寫 {rank, rewardClaimed:false}（名次定案、還沒領），看完才發獎改 true；true 就原樣回傳，不重發。
+ * - 漏掉的比賽（已過第 31 回合仍未領）由流程在下次進學府或結業前補演。
  */
 import { deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
 import { AcademyRng } from './AcademyDeterministicRng';
+import { autumnFestivalEndTurn } from './AcademyAutumnFestival';
 import { runAcademyFestivalContest, type AcademyFestivalContestant, type AcademyFestivalContestResult } from './AcademyFestivalContest';
 import { earnSnapshotKnowledge } from './AcademyKnowledgeLedger';
 import { ACADEMY_GROWTH_RULES, clampMood } from './AcademyGrowthRules';
@@ -24,6 +26,11 @@ const BOND_MAX = 100;
 export interface AcademyFestivalFieldIds {
     readonly teammates: readonly string[];
     readonly rivals: readonly string[];
+}
+
+/** 已過風華祭回合、獎勵還沒領（含舊存檔沒有欄位） */
+export function academyFestivalOwed(snapshot: Readonly<AcademyStateSnapshot>): boolean {
+    return snapshot.festivalContest?.rewardClaimed !== true && snapshot.currentTurn > autumnFestivalEndTurn();
 }
 
 /** 8 人名單：0＝學員，接著同團 3、對手 4 */

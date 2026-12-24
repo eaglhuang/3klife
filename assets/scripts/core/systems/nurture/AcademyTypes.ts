@@ -454,7 +454,7 @@ export interface AcademyStateSnapshot {
     schoolEventDoneIds?: string[];
     /** 已抽過校內事件的季序（0～3）；校內事件與季事件互斥而順延時不記入（PROG-2-11179） */
     schoolEventsDrawn?: number[];
-    /** 風華祭排名賽的名次與領獎紀錄（第 31 回合確認時寫入）；缺值＝還沒比過（舊存檔亦同） */
+    /** 風華祭排名賽的名次與領獎紀錄：rewardClaimed=false＝名次已定、還沒看完領獎；缺值＝還沒比過（舊存檔亦同） */
     festivalContest?: { rank: number; rewardClaimed: boolean };
     /** 已出遊過的季序（1 起算，G15）；舊快照缺值視為空 */
     outingUsedSeasons?: number[];
