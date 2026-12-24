@@ -26,6 +26,7 @@ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, 
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
+import { bioUnlockNeed, type BioSection, type UnlockNeed } from '../../shared/LifeBiographyView';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
@@ -2701,6 +2702,10 @@ export class GameSession implements AcademyRecordPort {
     public lordBondSummary(generalId: string): LordDeedSummary {
         const key = this._lordBondKey(generalId);
         return lordBondSummaryFn(this._lordDeeds, key ?? '');
+    }
+    /** 人生檔案某段還差什麼才看得到（null＝已開放）；推算值只在這裡用。 */
+    public lifeUnlockNeed(generalId: string, section: BioSection): UnlockNeed | null {
+        return bioUnlockNeed(section, this.lordBondSummary(generalId));
     }
     /** 匯出介面：只含代號與數字。 */
     public lordBondExport(generalIds?: readonly string[]): string { return lordBondExportFn(this._lordDeeds, generalIds); }

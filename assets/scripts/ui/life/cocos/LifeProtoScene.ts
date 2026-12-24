@@ -187,7 +187,7 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
 import { LIFE_PROFILE_PAGE, LifeProfilePage, type LifeProfileData, type ProfileBondView } from './LifeProfilePage';
-import { bestRelation, profileEventPublic, profileEvents, profileUnlockNeed, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
+import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
@@ -1862,12 +1862,11 @@ export class LifeProtoScene extends Component {
         let awayText = '';
         if (view?.away) awayText = findSentence(view, (k, ...a) => this.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a)).short;
         else if (entry?.sceneId) place = { sceneId: entry.sceneId, sceneName: sceneName(entry.sceneId) };
-        const summary = session.lordBondSummary(realId);
         const file = session.lifeFileOf(realId);
         const bond = (r: ProfileRelation | null): ProfileBondView | null =>
             r ? { target: r.target, name: nameById(r.target), reasonKey: relationReasonKey(r) } : null;
         const mood = session.mindMoodOf(realId);
-        const eventsNeed = profileUnlockNeed('events', summary);
+        const eventsNeed = session.lifeUnlockNeed(realId, 'events');
         return {
             realId,
             name: nameById(realId),
@@ -1877,13 +1876,13 @@ export class LifeProtoScene extends Component {
             awayText,
             figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
             timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
-            timelineNeed: profileUnlockNeed('places', summary),
+            timelineNeed: session.lifeUnlockNeed(realId, 'places'),
             events: profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '', locked: !profileEventPublic(e.type) && !!eventsNeed })),
             eventsNeed,
             best: bond(bestRelation(file.relations)),
-            bestNeed: profileUnlockNeed('bonds', summary),
+            bestNeed: session.lifeUnlockNeed(realId, 'bonds'),
             worst: bond(worstRelation(file.relations)),
-            worstNeed: profileUnlockNeed('grudges', summary),
+            worstNeed: session.lifeUnlockNeed(realId, 'grudges'),
         };
     }
 

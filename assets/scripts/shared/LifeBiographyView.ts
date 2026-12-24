@@ -83,6 +83,22 @@ export function familiarityLevel(facts: BioFamiliarityFacts): BioLevel {
     return level;
 }
 
+/** 還差什麼才看得到某一段：times＝再往來幾次；days＝要連續往來幾天（已達標給 0） */
+export interface UnlockNeed { times: number; days: number }
+
+/** 照熟悉度真實門檻算；已解鎖回 null */
+export function bioUnlockNeed(
+    section: BioSection,
+    sum: { actions: ReadonlyArray<{ kind: string; count: number }>; maxStreak: number },
+): UnlockNeed | null {
+    let interactions = 0;
+    for (const a of sum.actions) if (!UNCOUNTED_ACTIONS.has(a.kind)) interactions += a.count;
+    const need = BIO_SECTION_MIN_LEVEL[section];
+    if (familiarityLevel({ interactions, maxStreak: sum.maxStreak }) >= need) return null;
+    const rule = BIO_LEVEL_RULES.filter((r) => r.level === need)[0];
+    return { times: Math.max(0, rule.interactions - interactions), days: sum.maxStreak < rule.maxStreak ? rule.maxStreak : 0 };
+}
+
 export interface BioActionRow {
     kind: string;
     count: number;
