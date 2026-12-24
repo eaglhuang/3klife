@@ -4,12 +4,13 @@
 import { assert, TestSuite } from './TestRunner';
 import { academySessionPageView, type AcademySessionExtra, type AcademySessionInput, type SessionCourseInput } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
-import { academyMobileEligible, academyMobileScreen, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
+import { academyMobileEligible, academyMobileScreen, statIconPath, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
 import { uxFitText, uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
 import { courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
 import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
 import { ACADEMY_COURSE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
+import { PHONES, phoneCanvas } from './helpers/PortraitPhoneScale';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -287,6 +288,48 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         assert.isTrue(t.includes('284'));
         assert.isTrue(t.includes('28'));
         assert.isFalse(t.some((x) => x.includes('ui.academy')), '畫面不可露出 key');
+    });
+
+    suite.test('結算卡：名字配頭像、五屬性扁平圖示＋增加量跳字、字 ≥ 16 螢幕像素；陪練頭像留在卡片上方', () => {
+        const panel = { title: '', body: '第 1 回合結算\n武力 +35\n含師承共鳴加成 186%\n精力 100 → 78\n學識點 20 → 21\n紀事：重大共鳴：名師與專屬機制達成大共鳴（1）', buttons: [{ action: 'confirm', label: '下一回合', enabled: true }] };
+        const art: MobileArt = { ...ART, studentHeadOf: () => ['avatars/student'], mentorHeadOf: (id) => [`qhead/${id}`] };
+        for (const [dw, dh] of PHONES) {
+            const c = phoneCanvas(dw, dh);
+            const ex = extra(null, 4, { panel });
+            const view = academySessionPageView(inputOf(ex), NO_I18N);
+            const settleFrom = ex.mobile!.stats.map((s) => ({ stat: s.stat, value: s.stat === 'str' ? s.value - 35 : s.value }));
+            const screen = academyMobileScreen(c.width, c.height, view, ex, ex.mobile!, { left: 0, right: 0, top: 0, bottom: 0 }, { art, lookup: NO_I18N, menuOpen: false, hidePanel: false, settleFrom });
+            const k = screen.frame.scale * c.scale;
+            const card = screen.regions.find((r) => r.name === 'panel')!.rect;
+            assert.isTrue(card.y >= 0 && card.y + card.h <= screen.frame.h + 0.5, `${dw}x${dh} 卡片出界`);
+            // 吞點擊層之後的才是結算卡自己畫的（之前的是被蓋住的狀態卡）
+            const from = screen.items.findIndex((i) => i.k === 'image' && i.action === 'noop');
+            const inCard = texts(screen.items.slice(from));
+            const sheetTexts = inCard.filter((t) => ['趙', '第', '含', '武', '魅'].some((h) => t.text.includes(h)));
+            assert.isTrue(sheetTexts.length > 0);
+            for (const t of sheetTexts) assert.isTrue(t.size * k >= 15.9, `${dw}x${dh} 「${t.text}」字 ${(t.size * k).toFixed(1)}`);
+            for (const stat of STATS) assert.isTrue(screen.items.some((i) => i.k === 'image' && i.path === statIconPath(stat) && i.y >= card.y), `缺圖示 ${stat}`);
+            // 內文不縮字（縮了手機上就小於 16），也不重複圖示已經跳出的那一句
+            const body = inCard.find((t) => t.text.includes('學識點 20'))!;
+            assert.isFalse(body.text.includes('武力 +35'));
+            assert.isTrue(uxFitText(body.text, body.w, body.h, body.size, body.size).fits, `${dw}x${dh} 內文放不下`);
+            const pops = screen.fx.filter((a) => a.kind === 'pop');
+            assert.equals(1, pops.length);
+            assert.equals('+35', pops[0].text);
+            assert.isTrue(screen.items.some((i) => i.k === 'image' && i.path === 'avatars/student' && i.y >= card.y), '卡片要有學員頭像');
+            const heads = screen.items.filter((i): i is UxImage => i.k === 'image' && i.path.startsWith('qhead/'));
+            assert.equals(4, heads.length, `${dw}x${dh} 陪練頭像`);
+            assert.isTrue(heads.every((h) => h.y + h.h <= card.y + 0.5), `${dw}x${dh} 陪練被卡片蓋住`);
+        }
+    });
+
+    suite.test('共用屬性圖示：路徑讀設定檔，圖與匯入設定都在 resources 內', () => {
+        for (const stat of STATS) {
+            const file = path.join(__dirname, '..', 'assets', 'resources', `${statIconPath(stat)}.png`);
+            assert.isTrue(fs.existsSync(file) && fs.existsSync(`${file}.meta`), `缺圖 ${file}`);
+        }
+        const circles = build(390, 844, extra('str')).items.filter((i) => i.k === 'image' && i.path === statIconPath('cha'));
+        assert.isTrue(circles.length > 0, '選課圓鈕要用共用圖示');
     });
 
     suite.test('台詞在左側泡泡，與右側陪練欄不重疊；演出中不顯示結算彈窗', () => {

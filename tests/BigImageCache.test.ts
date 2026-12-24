@@ -30,6 +30,24 @@ function makeLoader(sizes: Record<string, number> = {}) {
 export function createBigImageCacheSuite(): TestSuite {
     const suite = new TestSuite('BigImageCache 場景大圖載入器 (PROG-2-12215)');
 
+    suite.test('purge：指定前綴沒人引用的立即放掉，引用中與其他圖保留', () => {
+        const m = makeLoader();
+        const cache = new BigImageCache<Img>(m.loader, { maxEntries: 5, budgetBytes: 1000 });
+        const a = cache.acquire('life/festival-stage/bg');
+        const b = cache.acquire('life/other');
+        const c = cache.acquire('life/festival-stage/moon');
+        m.flush();
+        a.release();
+        b.release();
+        cache.purge('life/festival-stage/');
+        assert.equals(false, cache.has('life/festival-stage/bg'));
+        assert.equals(true, cache.has('life/other'));
+        assert.equals(true, cache.has('life/festival-stage/moon'));
+        c.release();
+        cache.purge('life/festival-stage/');
+        assert.equals(false, cache.has('life/festival-stage/moon'));
+    });
+
     suite.test('引用計數：同路徑兩次 acquire 只載一次，兩邊放手前不淘汰', () => {
         const m = makeLoader();
         const c = new BigImageCache<Img>(m.loader, { maxEntries: 1, budgetBytes: 1000 });

@@ -11,6 +11,7 @@
 import { Node, Tween, tween, view } from 'cc';
 import { academyFestivalResultScreen, academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFestivalPhase } from './AcademyFestivalLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
+import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { ACADEMY_FESTIVAL_STAGE_MS, academyFestivalHasStage } from './AcademyFestivalStageLayout';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { UxPage, type UxPageSize } from './UxPage';
@@ -45,6 +46,10 @@ const tweenClock: AcademyFestivalClock = (ms, onTick) => {
     return () => { Tween.stopAllByTarget(clock); };
 };
 
+/** 月下舞台貼圖（約 9MB）只在舞台上用：離開舞台就從快取放掉 */
+export const ACADEMY_FESTIVAL_STAGE_ART = 'life/festival-stage/';
+const releaseStageArt = (): void => getBigImageCache().purge(ACADEMY_FESTIVAL_STAGE_ART);
+
 export class AcademyFestivalPage {
     private _close: ((finished: boolean) => void) | null = null;
 
@@ -73,6 +78,8 @@ export class AcademyFestivalPage {
         const texts = { lookup: (k: string) => deps.lookup(k), ...(deps.nameOf ? { nameOf: (id: string) => deps.nameOf!(id) } : {}) };
         const draw = (s: UxPageSize): ReturnType<typeof academyFestivalScreen> => {
             if (!simple && s.height <= s.width) { simple = true; stopClock(); }
+            // 轉橫式改走簡單頁：上一張舞台圖在重畫時放手，下一次重畫清掉快取
+            if (simple) releaseStageArt();
             return simple
                 ? academyFestivalResultScreen(s.width, s.height, input, texts, s.insets)
                 : academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets, idle);
@@ -101,6 +108,7 @@ export class AcademyFestivalPage {
             off?.();
             if (finished && !simple && phase === 'stage') input.onStageReward?.();
             if (page.node.isValid !== false) { page.hide(); page.node.destroy(); }
+            releaseStageArt();
             done(finished);
         };
         /** 舞台演完後花瓣、燈籠、同伴繼續動；開了「減少動態」就停在定格 */

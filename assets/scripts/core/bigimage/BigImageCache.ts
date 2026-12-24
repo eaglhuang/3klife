@@ -176,6 +176,22 @@ export class BigImageCache<T> {
         this.maxEntries = saved[0]; this.budgetBytes = saved[1];
     }
 
+    /** 指定前綴的圖不留快取（離開佔記憶體的畫面時用）：沒人引用的立即放掉，還在載的載完就放；仍被引用的不動 */
+    purge(prefix: string): void {
+        this.entries.forEach((e) => {
+            if (!e.path.startsWith(prefix) || e.refs > 0) return;
+            if (e.state !== 'ready') { this.whenReady(e, () => this.drop(e)); return; }
+            this.drop(e);
+        });
+    }
+
+    private drop(e: Entry<T>): void {
+        if (e.refs > 0 || this.entries.get(e.path) !== e) return;
+        this.entries.delete(e.path);
+        this.evictions++;
+        if (e.asset !== null) this.loader.dispose(e.asset);
+    }
+
     private ref(path: string): Entry<T> {
         let e = this.entries.get(path);
         if (e) { this.hits++; } else { e = this.create(path); }

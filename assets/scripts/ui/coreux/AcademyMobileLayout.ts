@@ -20,6 +20,8 @@ export interface MobileArt {
     studentHeroOf(id: string, target?: { gender?: string | null; age?: number | null }): string[];
     studentShadowOf(target?: { gender?: string | null; age?: number | null }): string;
     studentHeadOf(id: string): string[];
+    /** 陪練 Q 頭圖路徑候選；有給就直接畫圖，沒給走 UxHead */
+    mentorHeadOf?(id: string): string[];
 }
 
 export interface AcademyMobileOptions {
@@ -29,16 +31,19 @@ export interface AcademyMobileOptions {
     menuOpen: boolean;
     /** 上課演出播放中：先不顯示結算彈窗 */
     hidePanel: boolean;
+    /** 上課前的五圍；結算卡用它算各項增加量（沒給就只列目前數值） */
+    settleFrom?: readonly { stat: AcademyStatKey; value: number }[];
 }
 
 /** 蓄勢爆發的動態錨點：重畫時由 AcademyMobileFx 對應節點；蓄勢中的陪練頭像也由它畫（會晃動），UxPainter 不畫這一顆 */
-export interface MobileFxAnchor { key: string; kind: 'column' | 'mini'; x: number; y: number; w: number; h: number; head?: UxHead }
+export interface MobileFxAnchor { key: string; kind: 'column' | 'mini' | 'pop'; x: number; y: number; w: number; h: number; head?: UxHead; text?: string; size?: number; color?: string }
 /** 重要元素的位置（測試用：不重疊、不出界） */
 export interface MobileRegion { name: string; rect: UxRect }
 export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: MobileFxAnchor[]; regions: MobileRegion[] }
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
+import statIconsJson from '../../../resources/data/stat-icons.json';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
 
 const PAD = 8;
@@ -95,6 +100,23 @@ function glossButton(out: UxItem[], b: UxButton): void {
     out.push(shadow);
     out.push({ offPaint: BUTTON.off, ...b });
     gloss(out, b);
+}
+
+/** 全遊戲共用的扁平屬性圖示（路徑在 data/stat-icons.json）；疊在原本的色圓向量圖示上，缺圖就露出原畫法 */
+export function statIconPath(stat: AcademyStatKey): string {
+    return `${statIconsJson.basePath}${statIconsJson.stat[stat]}`;
+}
+function statIcon(out: UxItem[], stat: AcademyStatKey, r: UxRect): void {
+    out.push({ k: 'image', path: statIconPath(stat), bright: 1, fit: 'contain', ...r });
+}
+
+/** 陪練頭像：有圖路徑就畫圓底＋圖（自己持有貼圖引用，不受別處釋放影響） */
+function mentorHead(out: UxItem[], art: MobileArt, head: UxHead): void {
+    const paths = art.mentorHeadOf?.(head.id) ?? [];
+    if (paths.length === 0) { out.push(head); return; }
+    const r = rectOf(head.x, head.y, head.w, head.h);
+    out.push({ k: 'dot', color: SKIN.white, ...r });
+    out.push({ k: 'image', ...imageOf(paths), bright: 1, fit: 'contain', ...rectOf(r.x + 2, r.y + 2, r.w - 4, r.h - 4) });
 }
 
 /** 右上返回與說明（選課、事件共用） */
@@ -191,6 +213,7 @@ export function academyMobileScreen(
         const iconR = rectOf(courseR.x + 10, cardY + 14, 52, 52);
         out.push({ k: 'dot', color: SKIN.stat[selStat], ...iconR });
         out.push(...glyph(selStat, rectOf(iconR.x + 11, iconR.y + 11, 30, 30), SKIN.white));
+        statIcon(out, selStat, iconR);
         const gain = `+${selCourse.gain}`;
         const gainW = Math.max(64, Math.ceil(uxTextWidth(gain, 36)) + 8);
         const gainX = courseR.x + courseR.w - gainW - 10;
@@ -246,28 +269,35 @@ export function academyMobileScreen(
         const by = headerBottom + 16;
         out.push({ k: 'box', style: 'paper', paint: CHIP, ...rectOf(bx, by, 62, 42) });
         out.push(...glyph(selStat, rectOf(bx + 17, by + 7, 28, 28), SKIN.stat[selStat], 0.11));
+        statIcon(out, selStat, rectOf(bx + 15, by + 5, 32, 32));
         out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx + 2, by + 39, 13, 13) });
         out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx - 5, by + 52, 8, 8) });
     }
+    // 結算卡高度先算好：台詞泡泡與右側陪練都要讓開它
+    const sheetBottom = sy + sh - 4;
+    const sheet = panelKind === 'confirm';
+    // 增加量已經用圖示跳字顯示，內文同一句「能力 +N」不重複（省下的行數讓字不必縮小）
+    const shownGains = mobile.stats.map((s) => `${s.name} +${s.value - (opts.settleFrom?.find((b) => b.stat === s.stat)?.value ?? s.value)}`);
+    const plan = sheet && panel ? sheetPlan(panel.body, shownGains, sw - PAD * 2, sheetBottom - headerBottom - 180) : null;
+    const sheetTop = plan ? sheetBottom - plan.h : 0;
     if (view.dialogue) {
         const bw = Math.min(150, Math.round(sw * 0.38));
         const fit = uxFitText(view.dialogue, bw - 20, 84, FONT, FONT);
         const bh = Math.min(fit.height, 84) + 18;
         // 靠臉左邊，但不壓到課程圓鈕
-        const by = Math.max(headerBottom + 56, Math.min(sy + sh * 0.36, circleTop - 12 - bh));
+        const by = Math.max(headerBottom + 56, Math.min(sy + sh * 0.36, (sheet ? sheetTop - 8 : circleTop - 12) - bh));
         out.push({ k: 'box', style: 'paper', paint: { ...CARD, radius: 36 }, tail: 9, ...rectOf(sx + PAD, by, bw, bh) });
         out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 10, y: by + 6, w: bw - 20, h: bh - 12 });
         reg('bubble', rectOf(sx + PAD, by, bw, bh));
     }
 
     // 右側直排陪練 Q 頭：全部會來的陪練
-    columnHeads(out, fx, regions, mobile.mentors.filter((m) => !m.noHead), sx + sw - 12, headerBottom + 14, circleTop - 16, T('full', '滿'));
+    columnHeads(out, fx, regions, opts.art, mobile.mentors.filter((m) => !m.noHead), sx + sw - 12, headerBottom + 14, sheet ? sheetTop - 6 : circleTop - 16, T('full', '滿'), sheet);
 
     // 學員狀態卡：頭像名字、學識點、精力、五圍
     profileCard(out, regions, opts.art, mobile, selStat, rectOf(sx + PAD, profileY, sw - PAD * 2, PROFILE_H), T);
 
     // 確認結算的矮卡會蓋住圓鈕與功能鈕：這些不畫也不收點擊（卡片關掉後才回來）
-    const sheet = panelKind === 'confirm';
     // 五顆課程圓鈕
     const circles = sheet ? [] : ex.courses;
     const totalW = circles.reduce((a, c) => a + (c.selected ? SEL_D : smallD), 0);
@@ -286,6 +316,7 @@ export function academyMobileScreen(
         out.push({ k: 'box', style: 'paper', paint: flat(SKIN.gloss), ...rectOf(r.x + d * 0.26, r.y + 7, d * 0.48, d * 0.16) });
         const iconS = Math.round(d * 0.46);
         out.push(...glyph(stat, rectOf(mid - iconS / 2, r.y + (d - iconS) / 2, iconS, iconS), SKIN.white, 0.11));
+        if (c.enabled) statIcon(out, stat, rectOf(r.x + 4, r.y + 4, d - 8, d - 8));
         // 名牌
         const name = mc?.name ?? c.label;
         const nameSize = c.selected ? 16 : FONT;
@@ -307,7 +338,7 @@ export function academyMobileScreen(
             const hr = rectOf(r.x + d - hs + 2 - j * (hs - 4), r.y - 8 + j * 3, hs, hs);
             const head: UxHead = { k: 'head', id: m.id, hideIfMissing: true, ...hr };
             if (m.burst) fx.push({ key: `mini:${stat}:${j}:${m.id}`, kind: 'mini', ...hr, head });
-            else out.push(head);
+            else mentorHead(out, opts.art, head);
         });
         if (c.enabled) {
             out.push({ k: 'image', path: '', bright: 1, ...r, action: c.selected ? 'train' : c.action });
@@ -345,7 +376,7 @@ export function academyMobileScreen(
     // 疊層（確認結算矮卡、選單）開著：底下的按鈕、點圖、區域全部拿掉，只留疊層自己的可點項
     if (panelKind === 'confirm' && panel) {
         stripUnderlying(out, regions);
-        confirmSheet(out, regions, panel, mobile, sy + sh - 228, sy + sh - 4, sx, sw, opts.art);
+        confirmSheet(out, fx, regions, panel, mobile, plan!, sheetTop, sx, sw, opts);
     } else if (opts.menuOpen) {
         stripUnderlying(out, regions);
         menuSheet(out, regions, ex, f, sy + sh - 4, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
@@ -433,13 +464,15 @@ function profileCard(out: UxItem[], regions: MobileRegion[], art: MobileArt, mob
 
 /** 右側直排陪練 Q 頭：高度不夠時縮小到 34，再不夠只畫放得下的並標「+N」 */
 function columnHeads(
-    out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], mentors: readonly MobileMentor[],
+    out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], art: MobileArt, mentors: readonly MobileMentor[],
     rightX: number, top: number, bottom: number, fullText: string,
+    /** 結算卡開著：只留頭像與專長章（不畫好感條），蓄勢的人也畫靜態頭像 */
+    compact: boolean,
 ): void {
     if (mentors.length === 0) return;
     const avail = Math.max(0, bottom - top);
     const gaugeH = 18;
-    const slotOf = (head: number): number => head + 4 + gaugeH + 6;
+    const slotOf = (head: number): number => compact ? head + 8 : head + 4 + gaugeH + 6;
     let head = 52;
     while (head > 34 && slotOf(head) * mentors.length > avail) head--;
     const slot = slotOf(head);
@@ -452,13 +485,15 @@ function columnHeads(
         const y = top + i * slot;
         // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
         const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
-        if (m.burst) fx.push({ key: `col:${i}:${m.id}`, kind: 'column', x, y, w: head, h: head, head: item });
-        else out.push(item);
+        if (m.burst && !compact) fx.push({ key: `col:${i}:${m.id}`, kind: 'column', x, y, w: head, h: head, head: item });
+        else mentorHead(out, art, item);
         if (m.specialty) {
             out.push({ k: 'dot', color: SKIN.white, x: x - 8, y: y - 4, w: 24, h: 24 });
             out.push({ k: 'dot', color: SKIN.stat[m.specialty], x: x - 6, y: y - 2, w: 20, h: 20 });
             out.push(...glyph(m.specialty, rectOf(x - 2, y + 2, 12, 12), SKIN.white, 0.13));
+            statIcon(out, m.specialty, rectOf(x - 7, y - 3, 22, 22));
         }
+        if (compact) continue;
         const gy = y + head + 4;
         if (m.bond >= 100) {
             out.push({ k: 'box', style: 'badge', paint: flat(SKIN.pink), x, y: gy, w: head, h: gaugeH });
@@ -526,28 +561,71 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     regions.push({ name: 'panel', rect: rectOf(dx, dialogY, dw, btnTop + btnsH - dialogY) });
 }
 
-/** 結算確認矮卡：米色卡＋左上斜角色帶（學員頭像與名字）＋內文置中＋全寬金鈕 */
-function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, top: number, bottom: number, sx: number, sw: number, art: MobileArt): void {
+/** 結算卡的字級與各列高（設計單位；360x640 換算後字仍有 16 螢幕像素） */
+const SHEET_FONT = 18;
+const SHEET_RIBBON = 40;
+const SHEET_STATS = 100;
+
+interface SheetPlan { title: string; body: string; bodyH: number; h: number }
+
+/** 內文第一行當卡片標題；卡高跟著內容長，最高到 maxH（再長才縮字） */
+function sheetPlan(text: string, shown: readonly string[], w: number, maxH: number): SheetPlan {
+    const lines = text.split('\n').filter((line) => shown.indexOf(line.trim()) < 0);
+    const title = lines.length > 1 ? lines[0] : '';
+    // 短行兩兩併在同一列（矮機型才放得下 16 像素的字）
+    const rows: string[] = [];
+    for (const line of lines.slice(title ? 1 : 0)) {
+        const joined = rows.length > 0 ? `${rows[rows.length - 1]}　${line}` : '';
+        if (joined && uxTextWidth(joined, SHEET_FONT) <= w - 32) rows[rows.length - 1] = joined;
+        else rows.push(line);
+    }
+    const body = rows.join('\n');
+    const fixed = 10 + SHEET_RIBBON + 6 + SHEET_STATS + 6 + 8 + TAP + 12;
+    const want = Math.ceil(uxFitText(body, w - 24, 400, SHEET_FONT, SHEET_FONT).height) + 6;
+    const bodyH = Math.max(SHEET_FONT * 2, Math.min(want, maxH - fixed));
+    return { title, body, bodyH, h: fixed + bodyH };
+}
+
+/** 結算卡：名字配頭像＋回合標題、五屬性圖示（增加的跳數字）、其餘紀錄、全寬按鈕 */
+function confirmSheet(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, plan: SheetPlan, top: number, sx: number, sw: number, opts: AcademyMobileOptions): void {
     const pad = 12;
-    const btnH = TAP;
-    const ribbonH = 36;
     const x = sx + PAD;
     const w = sw - PAD * 2;
-    const h = bottom - top - 2;
+    const h = plan.h;
     card(out, rectOf(x, top, w, h), true, { ...CARD, fill: SKIN.white });
     out.push({ k: 'image', path: '', bright: 1, x, y: top, w, h, action: 'noop' });
-    const rw = Math.min(w - 40, Math.max(150, Math.ceil(uxTextWidth(mobile.studentName, 18)) + 80));
-    out.push({ k: 'box', style: 'tag', paint: flat(SKIN.mint), x: x + 10, y: top + 12, w: rw, h: ribbonH });
-    out.push(...studentPlate(art, mobile, rectOf(x + 16, top + 14, ribbonH - 4, ribbonH - 4)));
-    txt(out, mobile.studentName, 18, SKIN.tealDeep, rectOf(x + ribbonH + 24, top + 17, rw - ribbonH - 34, ribbonH - 10), { align: 'left' });
-    const bodyY = top + 12 + ribbonH + 6;
-    const bodyH = top + h - pad - btnH - 8 - bodyY;
-    const fit = uxFitText(panel.body, w - pad * 2, bodyH, 17, FONT);
-    out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y: bodyY, w: w - pad * 2, h: bodyH });
-    const b = panel.buttons[0];
-    if (b) {
-        glossButton(out, { k: 'button', name: 'MobilePanel0', action: b.action, style: 'gold', paint: BUTTON.green, mark: 'check', label: sessionClip(b.label, 20, w - pad * 2 - 60), size: 20, disabled: !b.enabled, x: x + pad, y: top + h - pad - btnH, w: w - pad * 2, h: btnH });
-        regions.push({ name: 'panelBtn0', rect: rectOf(x + pad, top + h - pad - btnH, w - pad * 2, btnH) });
+    const ry = top + 10;
+    const nameW = Math.ceil(uxTextWidth(mobile.studentName, SHEET_FONT)) + 8;
+    const rw = Math.min(w - 20, nameW + SHEET_RIBBON + 20);
+    out.push({ k: 'box', style: 'tag', paint: flat(SKIN.mint), x: x + 10, y: ry, w: rw, h: SHEET_RIBBON });
+    out.push(...studentPlate(opts.art, mobile, rectOf(x + 16, ry + 2, SHEET_RIBBON - 4, SHEET_RIBBON - 4)));
+    txt(out, mobile.studentName, SHEET_FONT, SKIN.tealDeep, rectOf(x + SHEET_RIBBON + 18, ry + 8, nameW, 24), { align: 'left' });
+    const titleX = x + 10 + rw + 8;
+    txt(out, sessionClip(plan.title, SHEET_FONT, x + w - pad - titleX), SHEET_FONT, SKIN.ink, rectOf(titleX, ry + 8, x + w - pad - titleX, 24), { align: 'right' });
+    const statsY = ry + SHEET_RIBBON + 6;
+    const cw = (w - 12) / Math.max(1, mobile.stats.length);
+    mobile.stats.forEach((s, i) => {
+        const cx = x + 6 + i * cw;
+        const mid = cx + cw / 2;
+        const before = opts.settleFrom?.find((b) => b.stat === s.stat)?.value;
+        const gain = before === undefined ? 0 : s.value - before;
+        if (gain > 0) out.push({ k: 'box', style: 'rowOn', paint: flat(SKIN.statPale[s.stat], 28), ...rectOf(cx + 2, statsY, cw - 4, SHEET_STATS) });
+        const iconR = rectOf(mid - 20, statsY + 4, 40, 40);
+        out.push({ k: 'dot', color: SKIN.stat[s.stat], ...iconR });
+        out.push(...glyph(s.stat, rectOf(mid - 12, statsY + 12, 24, 24), SKIN.white, 0.11));
+        statIcon(out, s.stat, iconR);
+        txt(out, s.name, SHEET_FONT, SKIN.ink, rectOf(cx, statsY + 44, cw, 22));
+        txt(out, String(s.value), SHEET_FONT, SKIN.stat[s.stat], rectOf(cx, statsY + 64, cw, gain > 0 ? 18 : 24));
+        if (gain > 0) fx.push({ key: `pop:${s.stat}:${mobile.turnNo}:${gain}`, kind: 'pop', ...rectOf(cx, statsY + 79, cw, 22), text: `+${gain}`, size: 24, color: SKIN.stat[s.stat] });
+    });
+    const bodyY = statsY + SHEET_STATS + 6;
+    const fit = uxFitText(plan.body, w - pad * 2, plan.bodyH, SHEET_FONT, FONT);
+    out.push({ k: 'text', text: plan.body, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y: bodyY, w: w - pad * 2, h: plan.bodyH });
+    const btn = panel.buttons[0];
+    if (btn) {
+        const br = rectOf(x + pad, top + h - 12 - TAP, w - pad * 2, TAP);
+        glossButton(out, { k: 'button', name: 'MobilePanel0', action: btn.action, style: 'gold', paint: BUTTON.green, mark: 'check', label: sessionClip(btn.label, 22, br.w - 60), size: 22, disabled: !btn.enabled, ...br });
+        regions.push({ name: 'panelBtn0', rect: br });
     }
     regions.push({ name: 'panel', rect: rectOf(x, top, w, h) });
 }

@@ -23,6 +23,7 @@ import {
     STUDENT_RIM_OFFSETS, STUDENT_RIM_RGB, STUDENT_SHADOW_RGB,
     chibiOf, headOf, sceneOf, studentChibiOf, studentHeadOf, studentHeroOf, studentShadowOf,
 } from './AcademyMobileArt';
+import { statIconPath } from './AcademyMobileLayout';
 import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
 import { LessonActRig } from './AcademyMobileFx';
 import { LESSON_BOTCH_MS } from './AcademyLessonActs';
@@ -431,6 +432,16 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     disc(titleNode, 'IconRing', 28, -titleW / 2 + 40, -2, SKIN.white);
     disc(titleNode, 'IconDisc', 25, -titleW / 2 + 40, -2, statHex);
     icon(titleNode, statKey, 30, -titleW / 2 + 40, -2, SKIN.white);
+    /** 共用扁平屬性圖示疊在向量圖示上；載不到就維持原畫法 */
+    const flatIcon = (host: Node, size: number, x: number, y: number): void => {
+        void loadFrame([statIconPath(statKey)]).then((f) => {
+            if (!f || !alive) return;
+            const s = mk(host, 'StatFlat', size, size, x, y).addComponent(Sprite);
+            s.sizeMode = Sprite.SizeMode.CUSTOM;
+            s.spriteFrame = f;
+        });
+    };
+    flatIcon(titleNode, 52, -titleW / 2 + 40, -2);
     shrink(mkLabel(titleNode, 'Text', input.title, 26, hex(SKIN.ink), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
 
     // ── 頭上的心情泡泡與想的課（心情沒資料就不畫心情；失敗不畫想課泡泡）──
@@ -561,6 +572,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         : input.failed ? input.tr('ui.academy.mobile.lesson.statFailed', '{0}  {1}', input.title, failedTextOf()) : input.title;
     disc(bar, 'StatDisc', 16, -barW / 2 + 32, barRowStatY, statHex);
     icon(bar, statKey, 20, -barW / 2 + 32, barRowStatY, SKIN.white, 0.13);
+    flatIcon(bar, 34, -barW / 2 + 32, barRowStatY);
     const statLabel = mkLabel(bar, 'Stat', '', 24, hex(SKIN.ink), -barW / 2 + 56, barRowStatY, barW - 72, true);
     shrink(statLabel, barW - 72);
     const trackW = barW - 32;
