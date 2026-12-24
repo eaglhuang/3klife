@@ -14,6 +14,7 @@ import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/LifeSkillArtPaths';
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
+import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { PremiumButton } from '../components/PremiumButton';
@@ -26,7 +27,7 @@ import {
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
 import {
-    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary,
+    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
     type ArtView, type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
 } from './GeneralDetailModel';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
@@ -54,7 +55,7 @@ export interface GeneralDetailHandlers {
     onDwell?(generalId: string, sec: number): void;
 }
 
-type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string } | { kind: 'stat' };
+type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string } | { kind: 'stat'; index: number };
 
 const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page: GeneralDetailPage }> = [
     { id: 'tab_stats', page: 'stats' },
@@ -767,17 +768,20 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         SKIN.stats.forEach((skin, i) => {
             const r = R.stats[i];
             const row = view.stats[i];
-            const medal = 52 * u;
-            const spot = { x: r.x + (r.w - medal) / 2, y: r.y - 2 * u, w: medal, h: medal };
-            this._imagePath(`medal${i}`, skin.medal, spot);
-            this._imagePath(`object${i}`, skin.icon, { x: spot.x + medal * 0.08, y: spot.y + medal * 0.06, w: medal * 0.84, h: medal * 0.84 });
-            const value = this._text(`statV${i}`, row.value, { x: r.x, y: r.y + 38 * u, w: r.w, h: 32 * u }, 52, K.number, 'center', true);
+            const size = 36 * u;
+            this._imagePath(`object${i}`, skin.icon, { x: r.x + (r.w - size) / 2, y: r.y - u, w: size, h: size });
+            // 單字標籤接在數字前面；英文是三、四個字母，標籤格加寬
+            const short = t(`stat_short_${STAT_ICONS[i].id}` as GeneralDetailTextId);
+            const split = r.w * (short.length > 1 ? 0.52 : 0.3);
+            const label = this._text(`statL${i}`, short, { x: r.x, y: r.y + 37 * u, w: split, h: 30 * u }, short.length > 1 ? 30 : 36, K.number, 'right', true);
+            this._outline(label, 5);
+            const value = this._text(`statV${i}`, row.value, { x: r.x + split + 3, y: r.y + 37 * u, w: r.w - split - 3, h: 30 * u }, 48, K.number, 'left', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
             const amount = Number(row.value);
-            this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.12, y: r.y + 72 * u, w: r.w * 0.76, h: 8 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
-            // 名稱、運氣、兵種適性收在點開的小卡裡
-            this._hot(`stat${i}`, r, () => this._open({ kind: 'stat' }));
+            this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.12, y: r.y + 71 * u, w: r.w * 0.76, h: 7 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
+            // 天生值、實力值、用途收在點開的小卡裡
+            this._hot(`stat${i}`, r, () => this._open({ kind: 'stat', index: i }));
         });
 
         this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
@@ -824,7 +828,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
             SKIN.barTrack, SKIN.barFill, SKIN.mainGlow];
         for (const image of sliced) load(image.path, image);
-        for (const stat of SKIN.stats) { load(stat.medal); load(stat.icon); }
+        for (const stat of SKIN.stats) load(stat.icon);
         for (const art of SKIN.art) load(art.path);
         for (const path of new Set(Object.values(SKIN.badges))) load(path);
     }
@@ -1138,11 +1142,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._text('popTitle', popup.move.name, R.title, 42, K.gold, 'center', true);
             this._paragraph('popMove', popup.move.full, R.body, 34, K.text, 'left');
         } else if (popup.kind === 'stat') {
-            const view = buildStats(ctx);
-            this._text('popTitle', t('tab_stats'), R.title, 42, K.gold, 'center', true);
-            const rows = [0, 2, 4].map((i) => view.stats.slice(i, i + 2).map((row) => `${row.label}　${row.value}`).join('　　　'));
-            if (view.troopsText) rows.push(t('troops_line', view.troopsText));
-            this._paragraph('popStat', rows.join('\n'), R.body, 34, K.text, 'center');
+            const card = buildStatCard(ctx, popup.index);
+            this._text('popTitle', card.name, R.title, 42, K.gold, 'center', true);
+            this._paragraph('popStat', [card.born, card.grown, card.use, card.luck].filter((line) => line).join('\n'), R.body, 34, K.text, 'center');
         } else if (popup.kind === 'bio') {
             this._text('popTitle', t('bio'), R.title, 42, K.gold, 'center', true);
             this._paragraph('popBio', popup.text, R.body, 32, K.text, 'left');

@@ -128,6 +128,7 @@ export function starSummary(ctx: GeneralDetailContext): StarSummary | null {
 const STATS = [
     { id: 'str', zh: '武力' }, { id: 'lea', zh: '統率' }, { id: 'int', zh: '智力' }, { id: 'pol', zh: '政治' }, { id: 'cha', zh: '魅力' }, { id: 'luk', zh: '運氣' },
 ] as const;
+const POWER_KINDS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 const TROOPS = [
     { id: 'CAVALRY', key: 'ui.apt.cavalry', zh: '騎兵' }, { id: 'INFANTRY', key: 'ui.apt.infantry', zh: '步兵' },
     { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
@@ -155,8 +156,29 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
     };
 }
 
+export interface StatCardView { name: string; born: string; grown: string; use: string; luck: string }
+/** 五維小卡：天生值、實力值（沒有實力層資料就空字串，畫面不畫）、這項在遊戲裡管什麼 */
+export function buildStatCard(ctx: GeneralDetailContext, index: number): StatCardView {
+    const general = ctx.general as GeneralConfig & { prowess?: Partial<Record<string, number>> };
+    const layers = general.dualLayerStats as Record<string, { current?: number; base?: number; prowess?: number; revelationLevel?: string } | undefined> | undefined;
+    const t = textOf(ctx);
+    const id = POWER_KINDS[index];
+    const rows = buildStats(ctx).stats;
+    const row = rows[STATS.findIndex((stat) => stat.id === id)];
+    const layer = layers?.[id];
+    const hidden = layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
+    const grown = general.prowess?.[id] ?? layer?.prowess;
+    const luck = rows[STATS.length - 1];
+    return {
+        name: row.label,
+        born: t('stat_born', hidden ? '？' : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
+        grown: Number.isFinite(grown) ? t('stat_grown', grouped(grown!)) : '',
+        use: t(`stat_use_${id}` as GeneralDetailTextId),
+        luck: `${luck.label}　${luck.value}`,
+    };
+}
+
 export interface PowerView { value: string; grade: string }
-const POWER_KINDS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 
 /**
  * 戰力與評級章：只有學府結業、存檔裡真的有五項實力層和評級的人才有。
