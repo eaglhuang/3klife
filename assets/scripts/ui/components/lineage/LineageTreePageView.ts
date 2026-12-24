@@ -9,21 +9,22 @@
  */
 import { Color, Graphics, Label, Node, UITransform } from 'cc';
 import type { LineageTreeCell, LineageTreePageViewModel, LineageTreeText } from '../../../core/systems/LineageTreePageModel';
+import { lifeColor } from '../../life/cocos/LifeLayerUi';
 import { lineageCellCenter, lineageCellSize, type LineageCellSize } from './LineageTreeCellLayout';
 
 export const LINEAGE_TREE_PAGE_NODE_NAME = 'LineageTreePage';
 
-const FRAME_FEMALE = new Color().fromHEX('#FF8FB8');
-const FRAME_MALE = new Color().fromHEX('#8FD0FF');
-const FRAME_EMPTY = new Color().fromHEX('#5A5448');
-const CELL_FILL = new Color(38, 32, 24, 255);
-const EMPTY_FILL = new Color(26, 23, 18, 255);
-const TEXT_MAIN = new Color().fromHEX('#E8E4DC');
-const TEXT_SUB = new Color().fromHEX('#B0A880');
-const TEXT_TITLE = new Color().fromHEX('#FFE088');
-const TEXT_EMPTY = new Color().fromHEX('#8C8575');
+const FRAME_FEMALE = lifeColor('lifeCoral');
+const FRAME_MALE = lifeColor('lifeTeal');
+const FRAME_EMPTY = lifeColor('lifeGray');
+const CELL_FILL = lifeColor('lifeMist');
+const EMPTY_FILL = lifeColor('lifeWhite');
+const TEXT_MAIN = lifeColor('lifeInk');
+const TEXT_SUB = lifeColor('lifeInk');
+const TEXT_TITLE = lifeColor('lifeTealDeep');
+const TEXT_EMPTY = lifeColor('lifeGrayDeep');
 
-const CELL_RADIUS = 10;
+const CELL_RADIUS = 24;
 
 /** 文字替換：key 找不到翻譯時原樣顯示 key，{name} 這類占位由 params 代入 */
 export type LineageTextTranslator = (key: string) => string;
