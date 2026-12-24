@@ -13,9 +13,9 @@ export function isWorkVenue(venueId: string): boolean {
     return WORK_VENUE_IDS.indexOf(venueId) >= 0;
 }
 
-/** 要先玩小遊戲再結算的店；其他店直接擲結果 */
+/** 要先玩小遊戲再結算的店（鐵匠、藥鋪採藥）；其他店直接擲結果 */
 export function workUsesMiniGame(venueId: string): boolean {
-    return venueId === 'mkt_smithy';
+    return venueId === 'mkt_smithy' || venueId === 'mkt_pharmacy';
 }
 
 /** 阻擋原因的翻譯鍵 */
