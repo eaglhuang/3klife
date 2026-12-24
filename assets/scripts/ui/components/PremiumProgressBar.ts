@@ -11,8 +11,10 @@ const { ccclass } = _decorator;
 export interface PremiumProgressOptions {
     /** 0..1 */
     ratio: number;
-    /** Key of kit.progress.fills in the config (gold / jade / violet). */
+    /** Key of kit.progress.tints in the config (gold / jade / violet). */
     fill?: string;
+    /** Ability color as hex; wins over `fill`. */
+    color?: string;
     text?: PremiumText;
     width?: number;
     height?: number;
@@ -46,12 +48,15 @@ export class PremiumProgressBar extends Component {
         const kit = await PremiumKit.load();
         if (!kit || !this.isValid) return;
         const spec = kit.manifest.kit.progress;
-        const fillSlot = spec.fills[this._opts.fill ?? 'gold'] ?? spec.fills.gold;
-        const [trackFrame, fillFrame] = await Promise.all([kit.frame(spec.track), kit.frame(fillSlot)]);
+        const [trackFrame, fillFrame] = await Promise.all([
+            kit.frame(spec.track, spec.texture),
+            kit.frame(spec.fill, spec.fillTexture),
+        ]);
         if (!this.isValid || seq !== this._renderSeq) return;
 
         const cssScale = currentScreenCssScale();
-        const layout = layoutPremiumBar(spec, kit.border(fillSlot), this._opts.ratio, cssScale, this._opts.width, this._opts.height);
+        const tint = this._opts.color ?? spec.tints[this._opts.fill ?? 'gold'] ?? spec.tints.gold;
+        const layout = layoutPremiumBar(spec, kit.border(spec.fill), this._opts.ratio, cssScale, this._opts.width, this._opts.height);
         (this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform))
             .setContentSize(layout.width, layout.height);
 
@@ -64,10 +69,11 @@ export class PremiumProgressBar extends Component {
         const fill = premiumSprite(this.node, 'Fill');
         fill.type = Sprite.Type.SLICED;
         fill.spriteFrame = fillFrame;
+        fill.color = kit.resolver.resolveColor(tint);
         fill.node.active = layout.fillSpriteWidth > 0;
         const fillTransform = fill.node.getComponent(UITransform)!;
         fillTransform.setAnchorPoint(0, 0.5);
-        fillTransform.setContentSize(layout.fillSpriteWidth, spec.texture[1]);
+        fillTransform.setContentSize(layout.fillSpriteWidth, layout.fillSpriteHeight);
         fill.node.setScale(layout.fillScale, layout.fillScale, 1);
         fill.node.setPosition(layout.fillX, 0, 0);
 
