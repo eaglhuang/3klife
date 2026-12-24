@@ -15,7 +15,8 @@ import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentatio
 import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
 import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
-import { assignVenueDoings, venueDoingIcon, type VenueDoing } from '../LifeVenueDoings';
+import { lifeColor, lifeWoodColor } from './LifeLayerUi';
+import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, type VenueDoingProp } from '../LifeVenueDoings';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
@@ -31,9 +32,15 @@ const BREATH_SCALE = 1.018;
 const BUBBLE_SEC = 2.2;
 const BUBBLE_GAP_SEC = 3.5;
 const SHADOW = new Color(0, 0, 0, 95);
-const BUBBLE_FILL = hexToColor('FFF8E7');
-const BUBBLE_EDGE = hexToColor('C8B48A');
-const BUBBLE_TEXT = hexToColor('3A2E1F');
+const BUBBLE_FILL = lifeColor('lifeWhite');
+const BUBBLE_EDGE = lifeWoodColor();
+const BUBBLE_TEXT = lifeColor('lifeInk');
+/** 頭上圖示、手上持物、桌上道具的邊長（占身高比例） */
+const ACT_ICON_FRAC = 0.32;
+const HAND_PROP_FRAC = 0.36;
+const TABLE_PROP_FRAC = 0.46;
+/** 身前桌面高度（占身高比例）；坐著的人沿用座位的桌子 */
+const PROP_TABLE_FRAC = 0.24;
 
 export interface VenueFigureEntry {
     /** 場景內角色 id（點擊回呼用） */
@@ -234,6 +241,68 @@ export class LifeVenueFigureLayer {
         }
         const icon = venueDoingIcon(venueId, act);
         if (icon) this.addActIcon(group, icon, at, token);
+        const prop = venueDoingProp(venueId, act);
+        if (prop) this.addProp(group, prop, at, amp, phase, token);
+    }
+
+    /** 持物／桌上道具：蓋在身體前面；站著的人身前補一張小桌，手上的東西跟著上下晃 */
+    private addProp(group: Node, prop: VenueDoingProp, at: { cx: number; headY: number; fh: number }, amp: number, phase: number, token: number): void {
+        const seated = !!group.getChildByName('Table');
+        const footY = group.getChildByName('Shadow')?.position.y ?? at.headY - at.fh;
+        const onTable = prop.on === 'table';
+        const s = at.fh * (onTable ? TABLE_PROP_FRAC : HAND_PROP_FRAC);
+        const tableTop = footY + at.fh * (seated ? SEAT_TABLE_FRAC : PROP_TABLE_FRAC);
+        if (onTable && !seated) this.addTable(group, at.cx, footY, s, at.fh * PROP_TABLE_FRAC);
+        const half = this.viewHalfW - s / 2;
+        const x = Math.max(-half, Math.min(half, onTable ? at.cx : at.cx + at.fh * 0.2));
+        const y = onTable ? tableTop - s * 0.18 : footY + at.fh * 0.22;
+        const n = prop.icon ? this.addImage(group, 'Prop', prop.icon, x - s / 2, y, s, token) : this.addBowl(group, x, tableTop, s);
+        if (!onTable) {
+            this.bodies.push(n);
+            tween(n).delay(phase).by(0.3, { position: new Vec3(0, amp * 1.6, 0) }, { easing: 'sineInOut' }).by(0.3, { position: new Vec3(0, -amp * 1.6, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();
+        }
+    }
+
+    /** 碗筷（沒有現成圖，先用簡筆畫）；cx 為碗中心、y 為桌面 */
+    private addBowl(group: Node, cx: number, y: number, s: number): Node {
+        const n = newUiNode('Bowl', group);
+        n.setPosition(cx, y, 0);
+        const g = n.addComponent(Graphics);
+        const r = s * 0.32;
+        g.fillColor = lifeColor('lifeWhite');
+        g.strokeColor = lifeColor('lifeInk');
+        g.lineWidth = Math.max(2, s * 0.03);
+        g.moveTo(-r, r * 0.85);
+        g.bezierCurveTo(-r, -r * 0.3, r, -r * 0.3, r, r * 0.85);
+        g.close();
+        g.fill();
+        g.stroke();
+        g.strokeColor = lifeWoodColor();
+        g.lineWidth = Math.max(3, s * 0.045);
+        g.moveTo(-r * 0.2, r * 0.95);
+        g.lineTo(r * 1.35, r * 1.6);
+        g.moveTo(r * 0.1, r * 0.9);
+        g.lineTo(r * 1.5, r * 1.25);
+        g.stroke();
+        return n;
+    }
+
+    /** 一張 resources 小圖（左下角 x, y、邊長 s）；載不到就不畫 */
+    private addImage(group: Node, name: string, path: string, x: number, y: number, s: number, token: number): Node {
+        const n = makeBox(group, name, new Color(255, 255, 255, 255));
+        placeBox(n, x, y, s, s);
+        const sp = n.getComponent(Sprite)!;
+        sp.enabled = false; // 圖還沒到之前不畫白方塊
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex || token !== this.token || !n.isValid) return;
+            tex.addRef();
+            this.textures.push(tex);
+            const f = new SpriteFrame();
+            f.texture = tex;
+            sp.spriteFrame = f;
+            sp.enabled = true;
+        });
+        return n;
     }
 
     /** 這個人正在做什麼（沒畫出來回 undefined） */
@@ -245,19 +314,20 @@ export class LifeVenueFigureLayer {
         return f ? { x: f.cx, headY: f.headY, unit: f.unit } : null;
     }
 
-    /** 頭上的動作圖示（resources 小圖；載不到就不畫） */
+    /** 頭上的動作圖示（白底圓牌＋現有小圖） */
     private addActIcon(group: Node, icon: string, at: { cx: number; headY: number; fh: number }, token: number): void {
-        const s = at.fh * 0.22;
-        const n = makeBox(group, 'ActIcon', new Color(255, 255, 255, 255));
-        placeBox(n, at.cx - s / 2, at.headY + s * 0.1, s, s);
-        resources.load(`${icon}/texture`, Texture2D, (err, tex) => {
-            if (err || !tex || token !== this.token || !n.isValid) return;
-            tex.addRef();
-            this.textures.push(tex);
-            const f = new SpriteFrame();
-            f.texture = tex;
-            n.getComponent(Sprite)!.spriteFrame = f;
-        });
+        const s = at.fh * ACT_ICON_FRAC;
+        const y = at.headY + s * 0.1;
+        const back = newUiNode('ActIconPlate', group);
+        back.setPosition(at.cx, y + s / 2, 0);
+        const g = back.addComponent(Graphics);
+        g.fillColor = lifeColor('lifeWhite', 235);
+        g.strokeColor = lifeWoodColor();
+        g.lineWidth = Math.max(2, s * 0.05);
+        g.circle(0, 0, s * 0.56);
+        g.fill();
+        g.stroke();
+        this.addImage(group, 'ActIcon', icon, at.cx - s / 2, y, s, token);
     }
 
     /** 兩人面對面輪流冒泡：A 說、隔一拍 B 說，循環；換店或離開（token 變了）就停 */

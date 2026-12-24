@@ -1,0 +1,19 @@
+{
+  "task": "life-workbtn-1224",
+  "requests": [
+    {
+      "key": "life.work.enter.left",
+      "zhTW": "打工賺錢\n工錢{0}金 剩{1}次",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "店門頁打工鈕兩行。{0}＝工錢（數字或範圍），{1}＝本季剩餘次數。"
+    },
+    {
+      "key": "life.work.enter.nobody",
+      "zhTW": "打工賺錢 工錢{0}金\n要有家臣在店裡",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "店門頁打工鈕，店裡沒有自家家臣時。{0}＝工錢。"
+    }
+  ]
+}

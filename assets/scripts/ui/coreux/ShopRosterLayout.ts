@@ -182,7 +182,8 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
             const x = col.x + i * (hbw + between);
             const fit = (d.icon ?? '').indexOf('life/skill-art/') === 0 ? 'contain' : 'cover';
             out.push({ k: 'image', framed: true, path: d.icon ?? view.bg, bright: 1, fit, action: d.action, x, y: iconY, w: hbw, h: iconH });
-            out.push({ k: 'button', name: `BtnRosterHero${i}`, action: d.action, style: 'gold', label: d.label, size: css(18), x, y: btnY, w: hbw, h: btnH });
+            const two = d.label.indexOf('\n') >= 0; // 兩行字（打工鈕）縮小並換行
+            out.push({ k: 'button', name: `BtnRosterHero${i}`, action: d.action, style: 'gold', label: d.label, size: two ? uxFitText(d.label, uxButtonInnerW(hbw, p), btnH - 6, css(16), min).size : css(18), wrap: two, x, y: btnY, w: hbw, h: btnH });
         });
         const row: { name: string; action: string; label: string; style: 'dark' | 'gold' }[] = [
             ...extras.map((d, i) => ({ name: `BtnRosterExtra${i}`, action: d.action, label: d.label, style: 'dark' as const })),

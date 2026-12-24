@@ -52,6 +52,17 @@ export function assignVenueDoings(venueId: string, ids: readonly string[], sched
     return out;
 }
 
+/** 動作道具：table＝身前擺一張桌子放東西；hand＝拿在手上（icon 為現有圖，碗筷沒有圖＝null，畫面用簡筆畫） */
+export interface VenueDoingProp { readonly on: 'table' | 'hand'; readonly icon: string | null }
+
+/** 聊天沒有道具（只有頭上圖示）回 null */
+export function venueDoingProp(venueId: string, doing: VenueDoing): VenueDoingProp | null {
+    if (doing === 'chat') return null;
+    if (doing === 'eat') return { on: 'table', icon: null };
+    if (doing === 'chess' || doing === 'drink') return { on: 'table', icon: venueDoingIcon(venueId, doing) };
+    return { on: 'hand', icon: venueDoingIcon(venueId, doing) };
+}
+
 /** 頭上的動作圖示（resources 路徑，不含 /texture） */
 export function venueDoingIcon(venueId: string, doing: VenueDoing): string | null {
     if (doing === 'smith' || doing === 'serve') return shopActIcon(venueId, doing);

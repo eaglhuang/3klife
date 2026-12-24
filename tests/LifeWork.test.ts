@@ -13,6 +13,9 @@ import { LIFE_WORK_FX_IDS, workFxShapes } from '../assets/scripts/ui/life/LifeWo
 import clipsJson from '../assets/resources/data/q-motion-clips.json';
 import catalogJson from '../assets/resources/data/life-skill-catalog.json';
 import requestJson from '../i18n-requests/life-work-1223.json';
+import enterRequestJson from '../i18n-requests/life-workbtn-1224.json';
+import { LIFE_WORK_ENTER_ZH } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
+import { workEnterText, workWageText } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
 
 const VENUES = ['mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'mkt_grocery', 'out_ferry', 'mkt_pharmacy'];
 const who = (generalId: string, personality: LifeWorker['personality'], level = 0): LifeWorker => ({ generalId, personality, levelOf: () => level });
@@ -55,6 +58,15 @@ export function createLifeWorkSuite(): TestSuite {
             assert.equals(steps.reduce((n, st) => n + st.sec, 0) <= 3, true, `${act} 超過 3 秒`);
         }
         for (const q of LIFE_WORK.quirks) assert.equals(!!LIFE_WORK.lines[`life.work.quirk.${q.id}`], true, `${q.id} 缺台詞`);
+    });
+
+    suite.test('店門打工鈕：工錢（店覆寫／全域）與剩餘次數寫在整句裡', () => {
+        assert.equals(workWageText('mkt_pharmacy'), '12');
+        assert.equals(workWageText('mkt_smithy'), '4～18');
+        const zh = (k: string): string => LIFE_WORK_ENTER_ZH[k];
+        assert.equals(workEnterText('out_ferry', 3, zh), '打工賺錢\n工錢12金 剩3次');
+        assert.equals(workEnterText('mkt_smithy', null, zh), '打工賺錢 工錢4～18金\n要有家臣在店裡');
+        for (const r of enterRequestJson.requests) assert.equals(r.zhTW, LIFE_WORK_ENTER_ZH[r.key]);
     });
 
     suite.test('翻譯需求檔與備援中文一致', () => {

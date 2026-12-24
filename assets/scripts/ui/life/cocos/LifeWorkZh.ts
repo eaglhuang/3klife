@@ -19,6 +19,12 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
     'life.work.no.quota': '這季已經打滿工了',
 };
 
+/** 店門頁打工鈕的中文後備；內容與 i18n-requests/life-workbtn-1224.json 相同 */
+export const LIFE_WORK_ENTER_ZH: Readonly<Record<string, string>> = {
+    'life.work.enter.left': '打工賺錢\n工錢{0}金 剩{1}次',
+    'life.work.enter.nobody': '打工賺錢 工錢{0}金\n要有家臣在店裡',
+};
+
 /** 取中文後備：先看本表，再看台詞／故事資料，最後才是鍵本身 */
 export function workZhOf(key: string): string {
     if (Object.prototype.hasOwnProperty.call(LIFE_WORK_ZH, key)) return LIFE_WORK_ZH[key];
