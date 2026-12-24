@@ -13,7 +13,7 @@ import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../c
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
-import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf } from '../../core/outing/OutingPresentation';
+import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf, type OutingAttrStats } from '../../core/outing/OutingPresentation';
 import { services } from '../../core/managers/ServiceLoader';
 import { OutingPanel, type OutingPanelButton } from './OutingPanel';
 
@@ -28,6 +28,8 @@ export interface OutingRosterEntry {
     name: string;
     personality?: { type?: string };
     str?: number; lea?: number; int?: number; cha?: number;
+    /** 政治（百分制，經 StatLayers.percentStatOf 取得）；缺值顯示 0 */
+    pol?: number;
 }
 
 const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
@@ -64,6 +66,11 @@ function loadJson(path: string): Promise<unknown> {
     return new Promise((resolve, reject) => {
         resources.load(path, JsonAsset, (err, asset) => (err || !asset ? reject(err ?? new Error(path)) : resolve(asset.json)));
     });
+}
+
+/** 五屬性（武統智政魅）；政治缺值當 0 */
+function attrsOf(r: OutingRosterEntry): OutingAttrStats {
+    return { str: r.str ?? 50, lea: r.lea ?? 50, int: r.int ?? 50, cha: r.cha ?? 50, pol: r.pol ?? 0 };
 }
 
 function toBoardGeneral(r: OutingRosterEntry): BoardGeneral {
@@ -155,15 +162,15 @@ export class OutingFlow {
         const ordered = [rec, ...names.filter(n => n !== rec)].slice(0, 4);
         const recEntry = this._roster.find(r => r.name === rec);
         const reason = recEntry ? (() => {
-            const top = topAttrOf(toBoardGeneral(recEntry));
+            const top = topAttrOf(attrsOf(recEntry));
             return t('ui.outing.pick.reason', '{0}最高（{1}）', t(OUTING_ATTR_TEXT[top.key].key, OUTING_ATTR_TEXT[top.key].zh), top.value);
         })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
             t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : ''),
             ordered.map(n => {
                 const r = this._roster.find(x => x.name === n);
-                const g = r ? toBoardGeneral(r) : null;
-                const attrs = g ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　魅 {3}', g.str, g.lea, g.int, g.cha) : '';
+                const a = r ? attrsOf(r) : null;
+                const attrs = a ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　政 {3}　魅 {4}', a.str, a.lea, a.int, a.pol ?? 0, a.cha) : '';
                 return {
                     label: n === rec ? t('ui.outing.pick.recommended', '{0}（推薦）', n) : n,
                     sub: attrs,
