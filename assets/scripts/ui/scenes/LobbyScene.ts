@@ -841,6 +841,8 @@ export class LobbyScene extends Component {
     private _sandtableTerritoryPanel: SandtableTerritoryComposite | null = null;
     /** 人物頁目前分頁；DS3 分頁切換會帶 Record 等非預覽分頁，所以用完整的 TabKey */
     private _characterDs3ActiveTab: TabKey = 'Overview';
+    /** 命分頁時收起的能力頁側欄是否由我們收的（離開命分頁再還原，不動其他地方藏的鈕） */
+    private _ds3StatsSideHidden = false;
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
     private _giftPanel: GiftPickPanel | null = null;
@@ -9297,6 +9299,14 @@ export class LobbyScene extends Component {
         if (factorHex) factorHex.active = onBloodline;
         const expertButton = hostNode?.getChildByName(EXPERT_VIEW_NODE_NAME);
         if (expertButton) expertButton.active = onBloodline;
+        // 能力頁的左側側欄（武將日誌、版本圖鑑、禮物、調職、志願、總 TP…）在命分頁不屬於這一頁，收起來讓傳承／道場左欄撐滿
+        if (onBloodline !== this._ds3StatsSideHidden) {
+            for (const name of ['btnGeneralJournal', 'btnSoulInject', GALLERY_ENTRY_NODE_NAME, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, TOTAL_TP_NODE_NAME]) {
+                const n = hostNode?.getChildByName(name);
+                if (n) n.active = !onBloodline;
+            }
+            this._ds3StatsSideHidden = onBloodline;
+        }
         const binder = this._characterDs3Host?.binder;
         if (!binder) {
             return;
