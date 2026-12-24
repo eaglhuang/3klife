@@ -48,6 +48,10 @@ export interface OrientationEnv {
     getDeviceOrientation?(): Orientation | null;
     /** 輸入框有焦點時不切換（軟鍵盤會改變視窗大小） */
     isTextInputFocused?(): boolean;
+    /** False = keep the current design size for now (the scene built for it cannot be rebuilt yet). */
+    canApply?(to: Orientation): boolean;
+    /** The change is being held: show the current design size whole (letterboxed) in the rotated frame. */
+    holdDesign?(width: number, height: number): void;
 }
 
 export interface OrientationEvents {
@@ -63,6 +67,7 @@ export class OrientationController {
     private readonly _locks: Array<{ owner: string; orientation: Orientation }> = [];
     private readonly _listeners: { [K in keyof OrientationEvents]: Set<Listener<K>> } = { changing: new Set(), changed: new Set() };
     private _info: OrientationInfo;
+    private _deferred = false;
 
     constructor(private readonly env: OrientationEnv) {
         this._mode = parseMode(env.loadPref());
@@ -75,6 +80,8 @@ export class OrientationController {
     get mode(): OrientationMode { return this._mode; }
     get orientation(): Orientation { return this._resolved; }
     get info(): OrientationInfo { return this._info; }
+    /** A change was held back by env.canApply; call refresh() again later. */
+    get hasDeferred(): boolean { return this._deferred; }
 
     on<K extends keyof OrientationEvents>(event: K, cb: Listener<K>): () => void {
         this._listeners[event].add(cb as never);
@@ -108,7 +115,18 @@ export class OrientationController {
         if (this.env.isTextInputFocused?.()) return;
         const frame = this.env.getFrame();
         const next = resolveOrientation(this._mode, frame.width, frame.height, this._locks.map((l) => l.orientation), this.env.getDeviceOrientation?.() ?? null);
-        if (next === this._resolved) return;
+        const wasDeferred = this._deferred;
+        this._deferred = next !== this._resolved && this.env.canApply?.(next) === false;
+        if (this._deferred) {
+            const held = designSizeFor(this._resolved);
+            if (!wasDeferred) this.env.holdDesign?.(held.width, held.height);
+            return;
+        }
+        if (next === this._resolved) {
+            // Turned back while held: restore the normal resolution policy.
+            if (wasDeferred) this._apply(next);
+            return;
+        }
         const from = this._resolved;
         this._emit('changing', { from, to: next });
         this._resolved = next;
