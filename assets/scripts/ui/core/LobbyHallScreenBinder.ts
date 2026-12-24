@@ -391,6 +391,13 @@ export class LobbyHallScreenBinder {
     }
 
     /** 同步幕府大廳頂列資源、官職主將與季節時辰 */
+    /** Top bar value label of a resource; reward numbers fly to it */
+    resourceNode(res: 'gold' | 'silver' | 'gems' | 'grain' | 'troops'): Node | null {
+        const name = { gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' }[res];
+        const node = this._findDescendantByName(this._screenRoot, name);
+        return node?.activeInHierarchy ? node : null;
+    }
+
     setTopbar(view: LobbyHallTopbarView): void {
         const formatVal = (val: number | string | undefined): string | null => {
             if (val === undefined) return null;
