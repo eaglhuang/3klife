@@ -11,6 +11,10 @@ import {
 import { buildBattleConfig } from '../assets/scripts/core/systems/BattleRoster';
 import { applyEncounterToRoster } from '../assets/scripts/core/systems/SeasonChronicle';
 import { statOf } from '../assets/scripts/core/systems/BreedingSystem';
+import { resolveRarityTier } from '../assets/scripts/core/utils/RarityResolver';
+import { commercialDisplayTier } from '../assets/scripts/ui/core/GachaResultRanking';
+import { resolveCommercialBand } from '../assets/scripts/core/utils/CommercialRarityBand';
+import { inferRarityTier } from '../assets/scripts/core/gacha/GachaRarity';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/shared/CommonEnums';
 
@@ -62,6 +66,36 @@ export function createStatLayersSuite(): TestSuite {
         assert.equals(101, percentStatOf(config, 'int'), '戰場物件不可再除一次');
         assert.equals(305, powerStatOf(config, 'int'), '戰場物件用取整後的戰鬥值 101 換回 305（原值 304）');
         assert.equals(120, statOf(g, 'str'), '遺傳用百分制戰鬥值');
+    });
+
+    suite.test('名將稀有度逐項不變（含不看既有標記、只用五維判定的路徑）', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/generals.json'), 'utf8'));
+        const list = (Array.isArray(raw) ? raw : raw.generals) as GeneralConfig[];
+        // 換算前的雙軸規則：原始欄位直接比預設門檻
+        const tierOf = (v: number, legendary: number, epic: number, rare: number): number => v >= legendary ? 3 : v >= epic ? 2 : v >= rare ? 1 : 0;
+        const names = ['common', 'rare', 'epic', 'legendary'];
+        for (const g of list) {
+            const source = g as unknown as Record<string, number | undefined>;
+            const all = ['str', 'int', 'lea', 'pol', 'cha', 'luk'].map((k) => source[k]).filter((v): v is number => typeof v === 'number');
+            const five = ['str', 'int', 'lea', 'pol', 'cha'].map((k) => source[k]).filter((v): v is number => typeof v === 'number');
+            const max = Math.max(0, ...all);
+            const avg = five.length ? five.reduce((a, b) => a + b, 0) / five.length : 0;
+            const legacy = names[Math.max(tierOf(max, 95, 80, 65), tierOf(avg, 80, 65, 50))];
+            const bare = { ...g, rarityTier: undefined, characterCategory: undefined };
+            assert.equals(legacy, resolveRarityTier(bare), `${g.id} 五維判定`);
+            const tier = inferRarityTier(g);
+            const before = resolveCommercialBand({ ...(g as unknown as { id: string }), tier }).band;
+            const after = resolveCommercialBand({ ...(percentView(g) as unknown as { id: string }), tier }).band;
+            assert.equals(before, after, `${g.id} 七色`);
+        }
+    });
+
+    suite.test('學府畢業生稀有度先換成百分制再判', () => {
+        const g = general({ graduationRating: 'C', str: 200, int: 150, lea: 120, pol: 100, cha: 90 });
+        assert.equals('rare', resolveRarityTier(g), '200 換算後 66，不可當 200 判成 legendary');
+        const same = general({ str: 66, int: 50, lea: 40, pol: 33, cha: 30 });
+        assert.equals(resolveRarityTier(same), resolveRarityTier(g));
+        assert.equals(commercialDisplayTier({ general: same, rarityTier: 'rare' }), commercialDisplayTier({ general: g, rarityTier: 'rare' }));
     });
 
     suite.test('舊培育畢業生：戰場仍是實力層 ÷ 2、上限 120，畫面為戰鬥值 × 3.02', () => {

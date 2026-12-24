@@ -3786,8 +3786,9 @@ export class GameSession implements AcademyRecordPort {
         const [father, mother] = female(first) && !female(second) ? [second, first] : [first, second];
         const facts = (x: typeof first | undefined): NewbornParent | undefined => {
             if (!x?.g) return undefined;
-            const raw = x.g as unknown as Record<string, unknown>;
-            const stat = (key: 'str' | 'int' | 'pol' | 'cha'): number | undefined => { const v = Number(raw[key] ?? x.g!.stats?.[key]); return Number.isFinite(v) && v > 0 ? v : undefined; };
+            const view = percentView(x.g);
+            const raw = view as unknown as Record<string, unknown>;
+            const stat = (key: 'str' | 'int' | 'pol' | 'cha'): number | undefined => { const v = Number(raw[key] ?? view.stats?.[key]); return Number.isFinite(v) && v > 0 ? v : undefined; };
             const born = readNewbornSnapshot(this._lordDeeds, x.id);
             const own = born ? restoreNewborn(x.id, born) : null;
             return { str: stat('str'), int: stat('int'), pol: stat('pol'), cha: stat('cha'), ...(own ? { innate: own.innate, persona: own.persona, sociability: own.sociability } : {}) };
