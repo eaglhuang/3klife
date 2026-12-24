@@ -29,6 +29,7 @@ import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
+import type { TheaterBondSource } from '../life/LifeTheater';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
@@ -116,6 +117,7 @@ import { DEFAULT_OATH_CONFIG, normalizeOathConfig, type OathConfig } from '../sy
 import { holdBanquet, planBondPayment, type BanquetResult } from '../systems/WineBanquet';
 import {
     swornBrothersOf,
+    nemesesOf,
     cloneSwornState, emptySwornState, formPact, isEmptySwornState, normalizeSwornState, severTies,
     type FormPactResult, type SeverResult, type SwornState,
 } from '../systems/SwornPact';
@@ -3720,6 +3722,16 @@ export class GameSession implements AcademyRecordPort {
             siblingsOf: (id) => seeds.siblingsOf(id),
             clanmatesOf: (id) => seeds.clanmatesOf(id),
             bloodlineOf: (id) => byId.get(id)?.bloodlineId ?? '',
+        };
+    }
+
+    /** 短劇用的身分紀錄：只讀現有家譜、盟約、人生檔案，不寫入 */
+    public lifeTheaterBondSource(): TheaterBondSource {
+        return {
+            state: this._lordDeeds,
+            kin: this._lifeKin(this._roster.getAll().concat(this._generalTemplates)),
+            seeds: this._lifeSeeds,
+            severed: (a, b) => nemesesOf(this._swornState, a).indexOf(b) >= 0,
         };
     }
 

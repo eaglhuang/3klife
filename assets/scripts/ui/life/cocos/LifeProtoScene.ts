@@ -90,6 +90,8 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
 import { LifeStoryHost } from './LifeStoryHost';
+import { theaterBondOf, theaterKillKin, theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
+import type { TheaterBondSource } from '../../../core/life/LifeTheater';
 import type { StoryHostActor } from './LifeStoryHost';
 import { personalityFrom } from '../LifeStoryFlow';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
@@ -1364,6 +1366,10 @@ export class LifeProtoScene extends Component {
             season: () => this.absSeason(),
             slotSeq: () => this.slotSeq,
             affinityOf: (a, b) => services().session.pairAffinity(a, b),
+            relationOf: (a, b) => theaterBondOf(this.theaterBonds(), a, b)
+                ?? theaterRelationFromAffinity(services().session.pairAffinity(a, b)),
+            killKinOf: (a, b) => theaterKillKin(this.theaterBonds(), a, b)
+                || services().session.pairAffinity(a, b) <= -60,
             applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
             purseOf: (id) => { const e = services().session.economySlice; return e ? e.personalGold[id] ?? 0 : null; },
             readStory: () => services().session.lifeStory,
@@ -1383,6 +1389,13 @@ export class LifeProtoScene extends Component {
             bodyH: (lifeId) => { const a = find(lifeId); return a ? this.bodyH(a) : 0; },
             headH: () => this.layout.headH,
         });
+    }
+
+    private theaterBondCache: { seq: number; src: TheaterBondSource } | null = null;
+    /** 短劇挑戲時會逐對查關係，身分紀錄每個時段取一次 */
+    private theaterBonds(): TheaterBondSource {
+        if (this.theaterBondCache?.seq !== this.slotSeq) this.theaterBondCache = { seq: this.slotSeq, src: services().session.lifeTheaterBondSource() };
+        return this.theaterBondCache.src;
     }
 
     /** 主公插手吵架的版面：只在大街（非店內）、畫面已建好時給；avoid 含找人鈕與其他浮層，三選一不可蓋住 */
