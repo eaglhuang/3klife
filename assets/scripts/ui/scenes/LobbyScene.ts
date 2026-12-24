@@ -2321,7 +2321,7 @@ export class LobbyScene extends Component {
         );
         this._outingSeasonApplied.applied = res.seasonTotal;
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
-        if (real !== 0) this._showToast(`出巡之後，民心 ${real > 0 ? '+' : ''}${real}`);
+        // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
         const notice = rewardNotice('outing', { morale: real, gems, blindbox: boxes }, [], 'town');
         if (notice) void this._rewards().show(notice);
