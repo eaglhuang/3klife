@@ -6,7 +6,7 @@
  * Unity 對照：一個帶物件池的 View，SetItems() 後把用不到的 GameObject 設 inactive。
  */
 import { STUDENT_RIM_OFFSETS, STUDENT_RIM_RGB, STUDENT_SHADOW_RGB } from './AcademyMobileArt';
-import { Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
+import { Button, Color, Font, Graphics, Label, Mask, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { services } from '../../core/managers/ServiceLoader';
@@ -253,6 +253,21 @@ export class UxPainter {
         label.horizontalAlign = item.align === 'center' ? Label.HorizontalAlign.CENTER : item.align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.LEFT;
         label.verticalAlign = item.valign === 'top' ? Label.VerticalAlign.TOP : Label.VerticalAlign.CENTER;
         label.string = item.text;
+        this._useFont(label, item.font);
+    }
+
+    private readonly _fonts = new WeakMap<Label, string>();
+
+    /** 指定字型的文字：載到前先用系統字；節點重複使用時換回系統字 */
+    private _useFont(label: Label, path?: string): void {
+        if (this._fonts.get(label) === path) return;
+        label.font = null;
+        if (!path) { this._fonts.delete(label); return; }
+        this._fonts.set(label, path);
+        resources.load(path, Font, (err, font) => {
+            if (err || !label.node.isValid || this._fonts.get(label) !== path) return;
+            label.font = font;
+        });
     }
 
     private _head(i: number, item: UxHead): HeadSlot {
@@ -458,7 +473,8 @@ export class UxPainter {
         slot.view.getComponent(UITransform)!.setContentSize(item.w, item.h);
         const shade = Math.round(255 * item.bright);
         const tone = item.tint ? hex(item.tint) : new Color(255, 255, 255, 255);
-        slot.bg.color = new Color(Math.round(tone.r * shade / 255), Math.round(tone.g * shade / 255), Math.round(tone.b * shade / 255), 255);
+        slot.bg.color = new Color(Math.round(tone.r * shade / 255), Math.round(tone.g * shade / 255), Math.round(tone.b * shade / 255), Math.round(255 * (item.alpha ?? 1)));
+        slot.node.angle = item.angle ?? 0;
         slot.edge.clear();
         if (item.framed) {
             const lw = UX_FRAME.line * (this._frame!.portrait ? 0.5 : 1);

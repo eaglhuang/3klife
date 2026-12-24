@@ -1,8 +1,9 @@
-// @spec-source → 學府手機版「風華祭勝利舞台」（樣稿 風華祭勝利舞台-樣稿-1224；裝飾改絲綢垂幔、燈籠串、花瓣與金箔）
+// @spec-source → 學府手機版「風華祭勝利舞台」（樣稿 風華祭勝利舞台-樣稿-1224；月下舞台 A：超大滿月、藍絲幔、燈籠、花瓣與螢火）
 /**
  * AcademyFestivalStageLayout — 風華祭前三名的直式頒獎舞台（純 TS，不依賴 cc）。
  *
- * 背景、色調、裝飾開關與配色全部讀 resources/data/academy-festival-stage.json。
+ * 背景、各圖層位置（設計稿座標換算成比例）、圖檔路徑、動態與配色全部讀
+ * resources/data/academy-festival-stage.json；圖層沒給 path 就用向量佔位。換圖改座標只改 JSON。
  * 金、銀、銅共用同一座舞台，只換配色與稱號。progress 0～1 是一次性的進場（主角落地、全場一亮、
  * 同伴齊跳、數字累加）；idle 0～1 是進場後循環的待機（花瓣飄落、燈籠輕晃、同伴輪流跳）。
  * 同色的花瓣、金箔、燈籠零件都併在同一個向量節點，節點數不隨片數增加（手機記憶體）。
@@ -10,10 +11,30 @@
  */
 import type { AcademyFestivalContestResult } from '../../core/systems/nurture/AcademyFestivalContest';
 import themeRaw from '../../../resources/data/academy-festival-stage.json';
-import { BUTTON, CARD, SKIN, flat, glyph } from './AcademyMobileSkin';
+import { SKIN, flat, glyph } from './AcademyMobileSkin';
 import { uxFitText, uxTextWidth, type UxFrame, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 
-/** 舞台外觀設定（換圖換色只改 JSON） */
+/** 循環動態（跟著 idle 0～1 走）：rotate＝擺幾度、scale＝放大幅度、alpha＝最淡透明度 */
+export interface AcademyFestivalStageMotion {
+    readonly rotate?: number;
+    readonly scale?: number;
+    readonly alpha?: number;
+    readonly cycles?: number;
+    readonly phase?: number;
+}
+/** 一個圖層：rect＝設計稿座標 [x,y,w,h]；path 空字串＝用佔位；paths＝前三名各用一張；anchor＝按寬等比縮放時的對位點 */
+export interface AcademyFestivalStageLayer {
+    readonly rect?: readonly number[];
+    readonly path?: string;
+    readonly paths?: readonly string[];
+    readonly anchor?: readonly number[];
+    readonly motion?: AcademyFestivalStageMotion;
+    /** 圖上已經有名次數字 */
+    readonly numbered?: boolean;
+}
+export type AcademyFestivalStageLayerName = keyof typeof themeRaw.layers;
+
+/** 舞台外觀設定（換圖換色改座標只改 JSON） */
 export const ACADEMY_FESTIVAL_STAGE_THEME = themeRaw;
 
 /** 舞台進場長度（progress 0→1） */
@@ -55,7 +76,8 @@ export interface AcademyFestivalStageKit {
     readonly npcShadow: string;
 }
 
-const BTN_H = 72;
+/** 按鈕最小高度（360×640 手機上仍有 60px） */
+const BTN_MIN = 70;
 const PAD = 12;
 const FONT_MIN = 16;
 
@@ -76,8 +98,6 @@ export function academyFestivalStageItems(
 ): UxItem[] {
     const p = clamp01(progress);
     const { x, y, w, h } = f.safe;
-    const left = x + PAD;
-    const iw = w - PAD * 2;
     const cx = x + w / 2;
     const rank = input.result.rank;
     const theme = ACADEMY_FESTIVAL_STAGE_THEME;
@@ -85,21 +105,52 @@ export function academyFestivalStageItems(
     const suffix = rank === 2 || rank === 3 ? String(rank) : '';
     const full = { x: 0, y: 0, w: f.w, h: f.h };
 
-    // 由下往上的高度分配：按鈕 → 獎勵 → 同伴 → 主角
-    const btnTop = y + h - PAD - BTN_H;
-    const rewardH = input.rewardGranted ? 60 : 0;
-    const rewardTop = btnTop - 10 - rewardH;
-    const mateH = 132;
-    const mateTop = rewardTop - (rewardH ? 8 : 0) - mateH;
-    const floorY = mateTop - 46;
-    // 賀詞尺寸先算：長語言換兩行時主角區往下讓，名次徽章才不會被蓋到
-    const say = kit.t(`stage.line${suffix}`, input.studentName);
-    const sayW = Math.min(iw - 16, Math.max(200, uxTextWidth(say, FONT_MIN) + 40));
-    const fit = uxFitText(say, sayW - 20, 48, FONT_MIN, FONT_MIN);
-    const sayH = Math.max(28, Math.min(50, fit.height + 6));
-    const champTop = y + Math.max(118, 88 + sayH + 10);
-    const champH = Math.min(380, floorY - champTop);
-    const feetY = Math.min(floorY, champTop + champH + Math.max(0, (floorY - champTop - champH) / 2));
+    const layer = (name: AcademyFestivalStageLayerName): AcademyFestivalStageLayer => theme.layers[name];
+    const [canvasW = 1, canvasH = 1] = theme.canvas;
+    /** 設計稿座標 → 畫面（寬高各自照比例）；minH＝高度下限，以中心往外長 */
+    const rectOf = (name: AcademyFestivalStageLayerName, minH = 0): UxRect => {
+        const [dx = 0, dy = 0, dw = 0, dh = 0] = layer(name).rect ?? [];
+        const rh = Math.max(minH, (dh / canvasH) * f.h);
+        return { x: (dx / canvasW) * f.w, y: ((dy + dh / 2) / canvasH) * f.h - rh / 2, w: (dw / canvasW) * f.w, h: rh };
+    };
+    /** 有 anchor 的圖層：照寬度等比縮放，圖不變形、貼邊的仍貼邊 */
+    const artRect = (name: AcademyFestivalStageLayerName): UxRect => {
+        const { anchor, rect } = layer(name);
+        if (!anchor) return rectOf(name);
+        const [dx = 0, dy = 0, dw = 0, dh = 0] = rect ?? [];
+        const [ax = 0, ay = 0] = anchor;
+        const k = f.w / canvasW;
+        return { x: ((dx + ax * dw) / canvasW) * f.w - ax * dw * k, y: ((dy + ay * dh) / canvasH) * f.h - ay * dh * k, w: dw * k, h: dh * k };
+    };
+    const wave = (cycles: number, phase = 0): number => Math.sin((idle * cycles + phase) * Math.PI * 2);
+    /** 依 motion 算這一格的位置、角度與透明度（旋轉繞 anchor 點） */
+    const moved = (name: AcademyFestivalStageLayerName, r: UxRect): UxRect & { angle?: number; alpha?: number } => {
+        const m = layer(name).motion;
+        if (!m) return r;
+        const t = wave(m.cycles ?? 1, m.phase);
+        const [ax = 0.5, ay = 0.5] = layer(name).anchor ?? [];
+        const grow = 1 + (m.scale ?? 0) * (0.5 + t / 2);
+        const angle = (m.rotate ?? 0) * t;
+        const px = r.x + r.w * ax;
+        const py = r.y + r.h * ay;
+        const ox = (0.5 - ax) * r.w * grow;
+        const oy = (0.5 - ay) * r.h * grow;
+        const a = (angle * Math.PI) / 180;
+        const w2 = r.w * grow;
+        const h2 = r.h * grow;
+        return {
+            x: px + ox * Math.cos(a) + oy * Math.sin(a) - w2 / 2,
+            y: py - ox * Math.sin(a) + oy * Math.cos(a) - h2 / 2,
+            w: w2, h: h2,
+            ...(m.rotate ? { angle } : {}),
+            ...(m.alpha !== undefined ? { alpha: m.alpha + (1 - m.alpha) * (0.5 + t / 2) } : {}),
+        };
+    };
+
+    const champ = rectOf('champion');
+    const feetY = champ.y + champ.h;
+    const btnRect = rectOf('button', BTN_MIN);
+    const btnTop = Math.min(btnRect.y, y + h - btnRect.h - 4);
 
     const out: UxItem[] = [];
     /** 絕對座標的多邊形／折線，全部併成一個向量節點 */
@@ -112,6 +163,16 @@ export function academyFestivalStageItems(
         return pts;
     };
     const box = (rect: UxRect, paint: UxPaintSpec): void => { out.push({ k: 'box', style: 'paper', paint, ...rect }); };
+    /** 圖層有給圖檔就畫圖（回 true），沒有回 false 讓呼叫端畫佔位 */
+    const art = (name: AcademyFestivalStageLayerName, rect: UxRect = artRect(name)): boolean => {
+        const path = layer(name).paths?.[rank - 1] || layer(name).path;
+        if (path) out.push({ k: 'image', path, bright: 1, fit: 'contain', ...moved(name, rect) });
+        return !!path;
+    };
+    const plate = (name: AcademyFestivalStageLayerName, rect: UxRect, edge: string = theme.plate.edge): void => {
+        if (!art(name, rect)) box(rect, { fill: theme.plate.fill, edge, line: theme.plate.line, radius: theme.plate.radius });
+    };
+
     const label = (text: string, size: number, rect: UxRect, tint: string = SKIN.ink, outline?: string, align: 'left' | 'center' = 'center'): void => {
         out.push({ k: 'text', text, size: fitLine(text, size, rect.w), color: 'ink', tint, bold: true, align, ...(outline ? { outline } : {}), ...rect });
     };
@@ -122,93 +183,65 @@ export function academyFestivalStageItems(
     // 夜景：背景壓暗偏藍 → 夜色罩
     out.push({ k: 'box', style: 'cover', ...full });
     out.push({ k: 'image', path: theme.background.path, bright: theme.background.bright, tint: theme.background.tint, ...full });
-    out.push({ k: 'box', style: 'cover', paint: flat(theme.background.overlay, 0), ...full });
+    if (theme.background.overlay) out.push({ k: 'box', style: 'cover', paint: flat(theme.background.overlay, 0), ...full });
     // 點畫面任何地方＝繼續鈕（動畫中先演完，演完就領獎收起）
     out.push({ k: 'image', path: '', bright: 1, action: 'next', ...full });
 
-    // 滿月（佔位）：主角正後方
-    if (theme.moon.enabled) {
-        const d = Math.min(champH * theme.moon.radius * 2, w - 8);
-        const my = feetY - champH * 0.62;
-        box({ x: cx - d * 0.6, y: my - d * 0.6, w: d * 1.2, h: d * 1.2 }, flat(theme.moon.glow));
-        box({ x: cx - d / 2, y: my - d / 2, w: d, h: d }, flat(theme.moon.color));
+    // 月暈與超大滿月：主角正後方
+    const moonR = artRect('moon');
+    const moonX = moonR.x + moonR.w / 2;
+    const moonY = moonR.y + moonR.h / 2;
+    const moonD = Math.min(moonR.w, moonR.h);
+    if (!art('moonGlow')) {
+        const glow = Math.min(moonD * 1.14, f.w);
+        box({ x: moonX - glow / 2, y: moonY - glow / 2, w: glow, h: glow }, flat(theme.moon.glow));
     }
+    if (!art('moon')) box({ x: moonX - moonD / 2, y: moonY - moonD / 2, w: moonD, h: moonD }, flat(theme.moon.color));
 
-    // 聚光：落地那一下全場一亮
+    // 月光束：從月心灑到舞台，跟著月暈一起呼吸；落地那一下全場一亮
     const landed = 0.3;
     const flash = p < landed ? 0 : 1 - span(p, landed, 0.62);
     const hex2 = (v: number): string => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
-    const beam = (topX: number, botX: number, half: number, alpha: number): void => {
-        shape(`${theme.spotlight.beam}${hex2(alpha)}`, [[topX - 10, 0, topX + 10, 0, botX + half, feetY + 10, botX - half, feetY + 10]]);
-    };
-    const lift = flash * 46;
-    beam(x + w * 0.04, cx - 16, 66, 24 + lift);
-    beam(x + w * 0.96, cx + 16, 66, 24 + lift);
-    beam(cx, cx, 108, 14 + lift * 0.6);
-    beam(cx, cx, 56, 18 + lift * 0.6);
-    const haloY = feetY - champH * 0.45;
-    for (const [r, alpha] of [[0.52, 7], [0.45, 8], [0.38, 10], [0.31, 12], [0.24, 14], [0.17, 16]] as const) {
-        const d = Math.min(champH * r * 2, w - 8);
-        box({ x: cx - d / 2, y: haloY - d / 2, w: d, h: d }, flat(`${theme.spotlight.halo}${hex2(alpha + flash * 24)}`));
+    const beams: number[][] = [];
+    for (let i = -2; i <= 2; i++) {
+        const bx = cx + i * f.w * 0.17;
+        const half = f.w * (0.045 - Math.abs(i) * 0.006);
+        beams.push([moonX - 6, moonY, moonX + 6, moonY, bx + half, feetY + 30, bx - half, feetY + 30]);
     }
+    shape(`${theme.spotlight.beam}${hex2(16 + wave(2) * 6 + flash * 36)}`, beams);
 
-    // 絲綢垂幔：上緣三道弧形帷、左右兩幅束起的長幔
-    const { main: silk, dark: silkDark, light: silkLight } = theme.silk;
-    const sideDrop = feetY - 40;
-    if (theme.silk.enabled) {
-        for (const side of [0, 1]) {
-            const mx = (v: number): number => (side ? f.w - v : v);
-            const poly = (pts: number[]): number[] => pts.map((v, i) => (i % 2 ? v : mx(v)));
-            shape(silkDark, [poly([0, 0, x + 46, 0, x + 34, sideDrop * 0.34, x + 12, sideDrop * 0.58, x + 26, sideDrop * 0.8, x + 34, sideDrop, 0, sideDrop + 14])]);
-            shape(silk, [poly([0, 0, x + 28, 0, x + 18, sideDrop * 0.34, x + 6, sideDrop * 0.58, x + 12, sideDrop * 0.82, x + 16, sideDrop + 6, 0, sideDrop + 10])]);
-            shape(silkLight, [poly([x + 9, 0, x + 6, sideDrop * 0.34, x + 3, sideDrop * 0.57]), poly([x + 36, 0, x + 27, sideDrop * 0.3, x + 11, sideDrop * 0.56])], 3);
-            shape(medal.main, [poly([0, sideDrop * 0.55, x + 14, sideDrop * 0.57, x + 14, sideDrop * 0.61, 0, sideDrop * 0.6])]);
-        }
-        const swagW = f.w / 3;
-        const swags: number[][] = [];
-        const hems: number[][] = [];
-        const folds: number[][] = [];
-        for (let i = 0; i < 3; i++) {
-            const pts = [i * swagW, 0];
-            const hem: number[] = [];
-            const fold: number[] = [];
-            for (let j = 0; j <= 10; j++) {
-                const u = j / 10;
-                const sx = i * swagW + u * swagW;
-                const sag = Math.sin(u * Math.PI);
-                hem.push(sx, y + 14 + sag * 30);
-                fold.push(sx, y + 6 + sag * 17);
-            }
-            pts.push(...hem, (i + 1) * swagW, 0);
-            swags.push(pts);
-            hems.push(hem);
-            folds.push(fold);
-        }
-        shape(silk, swags);
-        shape(silkLight, folds, 4);
-        shape(medal.main, hems, 3);
-    }
+    // 藍絲幔：左右兩幅束起的長幔
+    const { main: silk, dark: silkDark, light: silkLight, trim } = theme.curtain;
+    (['curtainLeft', 'curtainRight'] as const).forEach((name, side) => {
+        if (art(name)) return;
+        const r = artRect(name);
+        /** u＝0 貼畫面外緣、1＝幔最寬處；v＝由上到下 */
+        const poly = (pts: number[]): number[] => pts.map((n, i) => (i % 2 ? r.y + n * r.h : side ? r.x + r.w - n * r.w : r.x + n * r.w));
+        shape(silkDark, [poly([0, 0, 1, 0, 0.74, 0.34, 0.26, 0.57, 0.57, 0.78, 0.74, 0.96, 0, 1])]);
+        shape(silk, [poly([0, 0, 0.61, 0, 0.39, 0.34, 0.13, 0.57, 0.26, 0.8, 0.35, 0.97, 0, 0.99])]);
+        shape(silkLight, [poly([0.2, 0, 0.13, 0.34, 0.07, 0.56]), poly([0.78, 0, 0.59, 0.3, 0.24, 0.55])], 3);
+        shape(trim, [poly([1, 0, 0.74, 0.34, 0.26, 0.57, 0.57, 0.78, 0.74, 0.96])], 2);
+        shape(trim, [poly([0, 0.54, 0.3, 0.56, 0.3, 0.595, 0, 0.585])]);
+    });
 
-    // 燈籠串：左右各一串三盞，隨待機輕晃
+    // 燈籠：有圖就擺圖；佔位是一串三盞
     const glows: number[][] = [];
     const cords: number[][] = [];
     const bodies: number[][] = [];
     const ribs: number[][] = [];
     const caps: number[][] = [];
-    for (const side of theme.lanterns.enabled ? [0, 1] : []) {
-        const lx = side ? x + w - 34 : x + 34;
-        const topY = y + 34;
+    (['lanternLeft', 'lanternRight', 'lanternSmall'] as const).forEach((name, side) => {
+        if (art(name)) return;
+        const area = artRect(name);
+        const lx = area.x + area.w / 2;
         const sway = Math.sin((idle * 3 + side * 0.4) * Math.PI * 2) * 4;
-        const gap = Math.max(40, Math.min(64, (mateTop - topY - (side ? 150 : 262)) / 2.5));
-        // 左串讓開名次牌
-        const first = topY + (side ? 118 : 240);
-        const cord = [lx, topY];
+        const cord = [lx, area.y];
         for (let n = 0; n < 3; n++) {
-            const ly = first + n * gap;
+            const ly = area.y + area.h * (0.15 + n * 0.3);
             const dx = lx + sway * (0.5 + n * 0.35);
-            const r = n === 1 ? 17 : 14;
+            const r = Math.min(area.w * 0.34, n === 1 ? 17 : 14);
             cord.push(dx, ly);
-            glows.push(ellipse(dx, ly, r * 1.9, r * 1.7, 18));
+            glows.push(ellipse(dx, ly, r * 1.4, r * 1.35, 18));
             bodies.push(ellipse(dx, ly, r, r * 0.88, 18));
             ribs.push([dx - r * 0.4, ly - r * 0.78, dx - r * 0.62, ly, dx - r * 0.4, ly + r * 0.78], [dx + r * 0.4, ly - r * 0.78, dx + r * 0.62, ly, dx + r * 0.4, ly + r * 0.78]);
             caps.push([dx - r * 0.5, ly - r - 2, dx + r * 0.5, ly - r - 2, dx + r * 0.5, ly - r * 0.75, dx - r * 0.5, ly - r * 0.75]);
@@ -216,8 +249,8 @@ export function academyFestivalStageItems(
             if (n === 2) caps.push([dx - 2.5, ly + r, dx + 2.5, ly + r, dx + 5, ly + r + 16, dx - 5, ly + r + 16]);
         }
         cords.push(cord);
-    }
-    if (theme.lanterns.enabled) {
+    });
+    if (cords.length) {
         shape(theme.lanterns.cord, cords, 1.5);
         shape(theme.lanterns.glow, glows);
         shape(theme.lanterns.body, bodies);
@@ -225,165 +258,207 @@ export function academyFestivalStageItems(
         shape(theme.lanterns.cap, caps);
     }
 
-    // 舞台：下層鼓台＋上層圓台＋台緣燈
-    const rx = Math.min(184, iw / 2);
-    const lowY = feetY + 30;
-    const drum = (dy: number, drx: number, dry: number, depth: number, side: string, top: string, rim: string): void => {
-        const wall = [dy ? cx - drx : cx - drx, dy];
+    // 舞台：有圖就一張；佔位是下層鼓台＋上層圓台＋台緣燈
+    const stage = rectOf('platform');
+    const low = { x: stage.x, y: feetY, w: stage.w, h: stage.h * 0.37 };
+    const up = { x: stage.x + stage.w * 0.21, y: feetY - stage.h * 0.09, w: stage.w * 0.58, h: stage.h * 0.27 };
+    const drum = (r: UxRect, side: string, top: string, rim: string): void => {
+        const drx = r.w / 2;
+        const dry = r.h * 0.32;
+        const depth = r.h - dry * 2;
+        const dcx = r.x + drx;
+        const dy = r.y + dry;
+        const wall = [dcx - drx, dy];
         for (let i = 0; i <= 14; i++) {
             const a = Math.PI - (i / 14) * Math.PI;
-            wall.push(cx + drx * Math.cos(a), dy + depth + dry * Math.sin(a));
+            wall.push(dcx + drx * Math.cos(a), dy + depth + dry * Math.sin(a));
         }
-        wall.push(cx + drx, dy);
+        wall.push(dcx + drx, dy);
         shape(side, [wall]);
-        shape(rim, [ellipse(cx, dy, drx, dry, 32)]);
-        shape(top, [ellipse(cx, dy, drx - 4, dry - 3, 32)]);
+        shape(rim, [ellipse(dcx, dy, drx, dry, 32)]);
+        shape(top, [ellipse(dcx, dy, drx - 4, dry - 3, 32)]);
     };
-    drum(lowY, rx, 30, 26, theme.platform.side, theme.platform.top, medal.main);
-    drum(feetY, rx * 0.56, 19, 24, medal.main, theme.platform.upperTop, SKIN.white);
-    shape('#0b253d40', [ellipse(cx, feetY, rx * 0.34, 10)]);
-    const lamps: number[][] = [];
-    for (let i = 0; i < 11; i++) {
-        const a = Math.PI * (0.06 + (i / 10) * 0.88);
-        const tw = 3.2 + Math.sin((idle * 6 + i * 0.5) * Math.PI) ** 2 * 1.4 + flash * 1.6;
-        lamps.push(ellipse(cx + (rx - 2) * Math.cos(a), lowY + 30 * Math.sin(a) + 3, tw, tw, 8));
+    if (!art('platform')) {
+        drum(low, theme.platform.side, theme.platform.top, medal.main);
+        const lamps: number[][] = [];
+        const lrx = low.w / 2;
+        const lry = low.h * 0.32;
+        for (let i = 0; i < 11; i++) {
+            const a = Math.PI * (0.06 + (i / 10) * 0.88);
+            const tw = 3.2 + Math.sin((idle * 6 + i * 0.5) * Math.PI) ** 2 * 1.4 + flash * 1.6;
+            lamps.push(ellipse(low.x + lrx + (lrx - 2) * Math.cos(a), low.y + lry * (1 + Math.sin(a)) + 3, tw, tw, 8));
+        }
+        shape(theme.platform.lamp, lamps);
+        drum(up, theme.platform.upperSide, theme.platform.upperTop, medal.main);
     }
-    shape(theme.platform.lamp, lamps);
+    shape('#0b253d40', [ellipse(cx, feetY, up.w * 0.3, 10)]);
 
-    // 花瓣與細金箔：併成三個節點
-    const fall = p * 0.33 + idle;
+    // 落花（銀＋金）：成對錯開半個畫面，一輪落半屏剛好接上；避開字與卡片
+    const k = f.w / canvasW;
     const petals: number[][][] = [[], []];
-    const foil: number[][] = [];
-    for (let i = 0; i < theme.petals.count + theme.foil.count; i++) {
-        const py = frac(noise(i, 1) + fall) * (f.h + 20) - 10;
-        const px = noise(i, 2) * f.w + Math.sin((idle * 2 + noise(i, 3)) * Math.PI * 2) * 12;
+    const fall = p * 0.16 + idle * 0.5;
+    for (let n = 0; n < theme.petals.count * 2; n++) {
+        const i = n >> 1;
+        const size = (13 + noise(i, 5) ** 2 * 28) * k * 0.045;
+        const py = frac(noise(i, 1) + (n % 2) * 0.5 + fall) * f.h;
+        const px = noise(i, 2) * f.w + wave(2, noise(i, 3)) * 15 * k;
+        const dx = px / k;
+        const dy = (py / f.h) * canvasH;
+        if (theme.petals.exclude.some(([x0 = 0, y0 = 0, x1 = 0, y1 = 0]) => dx > x0 && dx < x1 && dy > y0 && dy < y1)) continue;
         const a = (noise(i, 4) + idle * (i % 3 + 1)) * Math.PI * 2;
-        const c = Math.cos(a);
-        const s = Math.sin(a);
-        const local = (pts: number[]): number[] => {
-            const res: number[] = [];
-            for (let j = 0; j < pts.length; j += 2) res.push(px + pts[j] * c - pts[j + 1] * s, py + pts[j] * s + pts[j + 1] * c);
-            return res;
-        };
-        if (i < theme.petals.count) petals[i % 2].push(local([-7, 0, -3, -4, 3, -4.5, 7, -1.5, 5, 0, 7, 1.5, 3, 4.5, -3, 4]));
-        else foil.push(local([-1.6, -4, 1.6, -3, 1.2, 4, -2, 3]));
+        const c = Math.cos(a) * size;
+        const s = Math.sin(a) * size;
+        const pts = [-7, 0, -3, -4, 3, -4.5, 7, -1.5, 5, 0, 7, 1.5, 3, 4.5, -3, 4];
+        const res: number[] = [];
+        for (let j = 0; j < pts.length; j += 2) res.push(px + pts[j] * c - pts[j + 1] * s, py + pts[j] * s + pts[j + 1] * c);
+        petals[noise(i, 6) < theme.petals.goldRatio ? 1 : 0].push(res);
     }
     shape(theme.petals.colors[0], petals[0]);
     shape(theme.petals.colors[1], petals[1]);
-    shape(theme.foil.color, foil);
+    // 螢火：分三組明滅
+    const [fx0 = 0, fy0 = 0, fx1 = 0, fy1 = 0] = theme.fireflies.region;
+    for (let g = 0; g < 3; g++) {
+        const dots: number[][] = [];
+        for (let i = g; i < theme.fireflies.count; i += 3) {
+            const px = (fx0 + noise(i, 7) * (fx1 - fx0) + wave(1, noise(i, 8)) * 20) * k;
+            const py = ((fy0 + noise(i, 9) * (fy1 - fy0) + wave(1, noise(i, 10)) * 20) / canvasH) * f.h;
+            const r = 1.2 + noise(i, 11) * 1.4;
+            dots.push(ellipse(px, py, r, r, 8));
+        }
+        shape(`${theme.fireflies.color}${hex2(165 + wave(g + 2, g / 3) * 89)}`, dots);
+    }
 
-    // 稱號緞帶
-    const by = y + 34;
-    const bw = iw - 20;
-    const bx = left + 10;
-    shape(medal.deep, [
-        [bx - 8, by + 14, bx + 26, by + 14, bx + 26, by + 54, bx - 8, by + 54, bx + 6, by + 34],
-        [bx + bw + 8, by + 14, bx + bw - 26, by + 14, bx + bw - 26, by + 54, bx + bw + 8, by + 54, bx + bw - 6, by + 34],
-    ]);
-    box({ x: bx + 12, y: by, w: bw - 24, h: 50 }, { fill: medal.main, edge: SKIN.white, line: 6, radius: 28 });
-    label(kit.t(`title.stage${suffix}`), 32, { x: bx + 22, y: by + 4, w: bw - 44, h: 42 }, SKIN.white, medal.deep);
+    // 稱號：月白淡金書法字（字走翻譯鍵，不畫死在圖上）
+    art('titleArt');
+    const titleRect = rectOf('title');
+    titleRect.y = Math.max(titleRect.y, y + 2);
+    const titleText = kit.t(`title.stage${suffix}`);
+    out.push({ k: 'text', text: titleText, size: fitLine(titleText, theme.title.size, titleRect.w - 8), color: 'cream', tint: theme.title.color, outline: theme.title.outline, font: theme.title.font, bold: true, align: 'center', ...titleRect });
 
-    // 一句賀詞（長語言最多兩行）
-    const sayY = by + 54;
-    box({ x: cx - sayW / 2, y: sayY, w: sayW, h: sayH }, { fill: '#fffffff2', edge: medal.main, line: 5, radius: 32 });
-    out.push({ k: 'text', text: say, size: fit.size, color: 'ink', tint: SKIN.tealDeep, bold: true, wrap: true, align: 'center', valign: 'middle', x: cx - sayW / 2 + 10, y: sayY + 1, w: sayW - 20, h: sayH - 2 });
+    // 一句賀詞（長語言最多兩行）；一行放得下時兩側加細線
+    const sayRect = rectOf('say', 47);
+    const say = kit.t(`stage.line${suffix}`, input.studentName);
+    const fit = uxFitText(say, sayRect.w - 8, sayRect.h, FONT_MIN, FONT_MIN);
+    const oneLine = fit.height < FONT_MIN * 2;
+    if (!art('say', sayRect) && oneLine) {
+        const reach = cx - uxTextWidth(say, fit.size) / 2 - 10;
+        const lineY = sayRect.y + 14;
+        if (reach > 30) {
+            shape(theme.say.line, [[20, lineY, reach, lineY], [f.w - reach, lineY, f.w - 20, lineY]], 1);
+            shape(theme.say.line, [ellipse(20, lineY, 2.5, 2.5, 8), ellipse(f.w - 20, lineY, 2.5, 2.5, 8)]);
+        }
+    }
+    out.push({ k: 'text', text: say, size: fit.size, color: 'cream', tint: theme.say.color, outline: theme.say.outline, bold: true, wrap: true, align: 'center', valign: 'top', x: sayRect.x + 4, y: sayRect.y, w: sayRect.w - 8, h: oneLine ? 28 : sayRect.h });
 
     // 主角：由上落下、落地壓一下
     const drop = span(p, 0, landed);
     const squash = Math.sin(span(p, landed, 0.42) * Math.PI);
     const bob = p >= 1 ? Math.abs(Math.sin(idle * 8 * Math.PI)) * 4 : 0;
-    const champW = Math.max(150, Math.min(240, iw - 180));
-    const ch = champH * (1 - squash * 0.06);
-    const cw = champW * (1 + squash * 0.06);
+    const ch = champ.h * (1 - squash * 0.06);
+    const cw = champ.w * (1 + squash * 0.06);
     const cyTop = feetY + 4 - ch - (1 - drop * drop) * 90 - bob;
-    picture(kit.studentPaths, kit.studentShadow, { x: cx - cw / 2, y: Math.max(0, cyTop), w: cw, h: ch });
+    picture(kit.studentPaths, kit.studentShadow, { x: champ.x + (champ.w - cw) / 2, y: Math.max(0, cyTop), w: cw, h: ch });
 
-    // 名次徽章：桂葉環＋名次＋總分
-    const pop = span(p, 0.34, 0.52);
-    const scale = pop <= 0 ? 0.6 : 0.6 + 0.4 * pop + Math.sin(pop * Math.PI) * 0.18;
-    const mcx = x + 58;
-    const mcy = champTop + 36;
-    const mr = 27 * scale;
-    const leaves: number[][] = [];
-    for (const dir of [-1, 1]) {
-        for (let i = 0; i < 6; i++) {
-            const a = Math.PI / 2 + dir * (0.45 + i * 0.4);
-            const lx = mcx + (mr + 7 * scale) * Math.cos(a);
-            const ly = mcy + (mr + 7 * scale) * Math.sin(a);
-            const tx = -Math.sin(a) * dir * 9 * scale;
-            const ty = Math.cos(a) * dir * 9 * scale;
-            leaves.push([lx - tx, ly - ty, lx + Math.cos(a) * 4 * scale, ly + Math.sin(a) * 4 * scale, lx + tx, ly + ty, lx - Math.cos(a) * 4 * scale, ly - Math.sin(a) * 4 * scale]);
+    // 名次徽章：彈出；圖上沒數字時才另外寫
+    const t = (p * ACADEMY_FESTIVAL_STAGE_MS) / 1000 - 0.9;
+    const scale = Math.max(0.3, academyFestivalPopScale(t * 0.6));
+    const badge = artRect('badge');
+    const mcx = badge.x + badge.w / 2;
+    const mcy = badge.y + badge.h / 2;
+    const medalArt = art('badge', { x: mcx - (badge.w * scale) / 2, y: mcy - (badge.h * scale) / 2, w: badge.w * scale, h: badge.h * scale });
+    /** 佔位徽章含桂葉約是圓半徑的 2.8 倍 */
+    const mr = (Math.min(badge.w, badge.h) / 2.8) * scale;
+    if (!medalArt) {
+        const leaves: number[][] = [];
+        for (const dir of [-1, 1]) {
+            for (let i = 0; i < 6; i++) {
+                const a = Math.PI / 2 + dir * (0.45 + i * 0.4);
+                const lx = mcx + (mr + 7 * scale) * Math.cos(a);
+                const ly = mcy + (mr + 7 * scale) * Math.sin(a);
+                const tx = -Math.sin(a) * dir * 9 * scale;
+                const ty = Math.cos(a) * dir * 9 * scale;
+                leaves.push([lx - tx, ly - ty, lx + Math.cos(a) * 4 * scale, ly + Math.sin(a) * 4 * scale, lx + tx, ly + ty, lx - Math.cos(a) * 4 * scale, ly - Math.sin(a) * 4 * scale]);
+            }
         }
+        shape(medal.main, leaves);
+        box({ x: mcx - mr, y: mcy - mr, w: mr * 2, h: mr * 2 }, { fill: medal.pale, edge: medal.main, line: 10, radius: 999 });
     }
-    shape(medal.main, leaves);
-    box({ x: mcx - mr, y: mcy - mr, w: mr * 2, h: mr * 2 }, { fill: medal.pale, edge: medal.main, line: 10, radius: 999 });
-    label(String(rank), Math.round(30 * Math.min(1.2, scale)), { x: mcx - mr, y: mcy - mr, w: mr * 2, h: mr * 2 }, medal.deep);
-    const plate = { x: mcx - 48, y: mcy + 34, w: 96, h: 54 };
-    box(plate, { ...CARD, radius: 32 });
-    label(kit.t('place', rank), FONT_MIN, { x: plate.x + 4, y: plate.y + 4, w: plate.w - 8, h: 22 }, SKIN.dim);
-    label(input.result.playerTotal.toFixed(1), 22, { x: plate.x + 4, y: plate.y + 24, w: plate.w - 8, h: 27 }, medal.deep);
+    if (!medalArt || !layer('badge').numbered) label(String(rank), Math.round(30 * Math.min(1.2, scale)), { x: mcx - mr, y: mcy - mr, w: mr * 2, h: mr * 2 }, medal.deep);
+    const score = rectOf('scorePlate', 56);
+    plate('scorePlate', score);
+    label(kit.t('place', rank), FONT_MIN, { x: score.x + 4, y: score.y + score.h / 2 - 24, w: score.w - 8, h: 22 }, theme.plate.dim);
+    label(input.result.playerTotal.toFixed(1), 22, { x: score.x + 4, y: score.y + score.h / 2 - 1, w: score.w - 8, h: 27 }, medal.main);
 
     // 主角名牌
-    const nameW = Math.min(220, Math.max(140, uxTextWidth(input.studentName, 20) + 40));
-    const nameY = feetY + 16;
-    box({ x: cx - nameW / 2, y: nameY, w: nameW, h: 34 }, { fill: SKIN.white, edge: medal.main, line: 6, radius: 999 });
-    label(input.studentName, 20, { x: cx - nameW / 2 + 10, y: nameY + 3, w: nameW - 20, h: 28 });
+    const nameRect = rectOf('nameplate', 30);
+    const nameW = Math.min(nameRect.w, Math.max(140, uxTextWidth(input.studentName, 20) + 40));
+    const nameBox = { x: nameRect.x + (nameRect.w - nameW) / 2, y: nameRect.y, w: nameW, h: nameRect.h };
+    plate('nameplate', nameBox, medal.main);
+    label(input.studentName, 20, { x: nameBox.x + 10, y: nameBox.y + (nameBox.h - 28) / 2, w: nameW - 20, h: 28 }, theme.plate.text);
 
     // 同伴歡呼：落地瞬間齊跳一次，之後輪流小跳
     const together = Math.sin(span(p, landed, 0.52) * Math.PI) * 22;
-    const colW = iw / 3;
+    const mates = rectOf('mates');
+    const colW = mates.w / 3;
+    const nameTop = mates.y + mates.h - 24;
     input.teammates.slice(0, 3).forEach((id, i) => {
         const hop = together + (p >= 1 ? Math.abs(Math.sin((idle * 6 + i / 3) * Math.PI)) * 9 : 0);
-        const colX = left + i * colW;
-        const imgH = 82;
-        const imgY = mateTop + 28 + 22 - hop;
-        shape('#0b253d40', [ellipse(colX + colW / 2, mateTop + mateH - 24, 26 - hop * 0.3, 6, 14)]);
-        picture(kit.npcPaths(id), kit.npcShadow, { x: colX + 14, y: imgY, w: colW - 28, h: imgH });
+        const colX = mates.x + i * colW;
+        const imgY = mates.y + 32 - hop;
+        shape('#0b253d40', [ellipse(colX + colW / 2, nameTop, 26 - hop * 0.3, 6, 14)]);
+        picture(kit.npcPaths(id), kit.npcShadow, { x: colX + 14, y: imgY, w: colW - 28, h: mates.h - 50 });
         const name = kit.nameOf(id);
         const nw = Math.min(colW - 4, Math.max(64, uxTextWidth(name, FONT_MIN) + 20));
-        box({ x: colX + (colW - nw) / 2, y: mateTop + mateH - 24, w: nw, h: 24 }, flat(SKIN.slate));
-        label(name, FONT_MIN, { x: colX + (colW - nw) / 2 + 4, y: mateTop + mateH - 23, w: nw - 8, h: 22 }, SKIN.white);
+        plate('mateName', { x: colX + (colW - nw) / 2, y: nameTop, w: nw, h: 24 });
+        label(name, FONT_MIN, { x: colX + (colW - nw) / 2 + 4, y: nameTop + 1, w: nw - 8, h: 22 }, theme.plate.text);
         // 台詞泡泡＋笑臉
         if (p < landed) return;
         const cheer = kit.t(`cheer.${i + 1}`);
         const textW = Math.min(colW - 30, uxTextWidth(cheer, FONT_MIN) + 2);
         const pw = textW + 28;
         const px = colX + (colW - pw) / 2;
-        const bubbleY = mateTop + 20 - hop;
-        box({ x: px, y: bubbleY, w: pw, h: 28 }, flat(SKIN.white));
-        out.push(...glyph('tail', { x: px + pw / 2 - 5, y: bubbleY + 27, w: 10, h: 6 }, SKIN.white));
-        out.push(...glyph('faceHappy', { x: px + 4, y: bubbleY + 4, w: 20, h: 20 }, SKIN.coral));
-        label(cheer, FONT_MIN, { x: px + 24, y: bubbleY + 3, w: textW, h: 22 }, SKIN.ink, undefined, 'left');
+        const bubbleY = mates.y + 2 - hop;
+        if (!art('bubble', { x: px, y: bubbleY, w: pw, h: 33 })) {
+            box({ x: px, y: bubbleY, w: pw, h: 28 }, flat(theme.plate.fill));
+            out.push(...glyph('tail', { x: px + pw / 2 - 5, y: bubbleY + 27, w: 10, h: 6 }, theme.plate.fill));
+        }
+        out.push(...glyph('faceHappy', { x: px + 4, y: bubbleY + 4, w: 20, h: 20 }, medal.main));
+        label(cheer, FONT_MIN, { x: px + 24, y: bubbleY + 3, w: textW, h: 22 }, theme.plate.text, undefined, 'left');
     });
 
     // 實際入帳的獎勵：節奏同統一領獎畫面，輪到時直接彈出數字（兩邊都沒有音效）
     if (input.rewardGranted) {
-        const rw = (iw - 10) / 2;
-        const card = (i: number, name: string, value: string, color: string, icon: 'int' | 'heart'): void => {
-            const rxx = left + i * (rw + 10);
-            box({ x: rxx, y: rewardTop, w: rw, h: rewardH }, { ...CARD, radius: 40 });
-            box({ x: rxx + 8, y: rewardTop + 10, w: 40, h: 40 }, { fill: color, edge: SKIN.white, line: 5, radius: 999 });
-            const g = { x: rxx + 16, y: rewardTop + 18, w: 24, h: 24 };
+        const look = theme.card;
+        const card = (i: number, layerName: 'rewardKnowledge' | 'rewardAffinity', name: string, value: string, color: string, iconFill: string, icon: 'int' | 'heart'): void => {
+            const r = rectOf(layerName, 56);
+            const mid = r.y + r.h / 2;
+            if (!art(layerName, r)) box(r, { fill: look.fill, edge: look.edge, line: look.line, radius: look.radius });
+            box({ x: r.x + 8, y: mid - 20, w: 40, h: 40 }, { fill: iconFill, edge: look.edge, line: 3, radius: 999 });
+            const g = { x: r.x + 16, y: mid - 12, w: 24, h: 24 };
             if (icon === 'int') out.push(...glyph('int', g, SKIN.white, 0.11));
             else {
                 const hx = g.x + g.w / 2;
                 const hy = g.y + g.h / 2;
                 shape(SKIN.white, [[hx, hy + 11, hx - 8, hy + 3, hx - 11, hy - 3, hx - 8, hy - 8, hx - 3, hy - 8, hx, hy - 4, hx + 3, hy - 8, hx + 8, hy - 8, hx + 11, hy - 3, hx + 8, hy + 3]]);
             }
-            label(name, FONT_MIN, { x: rxx + 54, y: rewardTop + 3, w: rw - 60, h: 21 }, SKIN.dim, undefined, 'left');
+            label(name, FONT_MIN, { x: r.x + 54, y: mid - 27, w: r.w - 60, h: 21 }, look.nameColor, undefined, 'left');
             const pop = academyFestivalPopScale((p * ACADEMY_FESTIVAL_STAGE_MS) / 1000 - ACADEMY_FESTIVAL_GAIN_AT - i * ACADEMY_FESTIVAL_GAIN_STEP);
-            if (pop > 0) label(`+${value}`, Math.round(28 * pop), { x: rxx + 54, y: rewardTop + 23, w: rw - 60, h: 36 }, color, SKIN.white, 'left');
+            if (pop > 0) label(`+${value}`, Math.round(28 * pop), { x: r.x + 54, y: mid - 6, w: r.w - 60, h: 33 }, color, undefined, 'left');
         };
-        card(0, kit.t('reward.knowledge'), String(input.result.reward.knowledgePoints), '#1f8fc4', 'int');
-        card(1, kit.t('reward.affinity'), input.affinityText, '#e2557f', 'heart');
+        card(0, 'rewardKnowledge', kit.t('reward.knowledge'), String(input.result.reward.knowledgePoints), look.knowledgeValue, look.knowledgeIcon, 'int');
+        card(1, 'rewardAffinity', kit.t('reward.affinity'), input.affinityText, look.affinityValue, look.affinityIcon, 'heart');
     }
 
     // 落地閃光
     if (flash > 0) out.push({ k: 'box', style: 'cover', paint: flat(`${theme.spotlight.flash}${hex2(flash * flash * 90)}`, 0), ...full });
 
-    out.push({
-        k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint: BUTTON.green,
-        label: kit.t('continue'), size: 24, x: left, y: btnTop, w: iw, h: BTN_H,
-    });
+    art('foreground');
+    const btn = { x: btnRect.x, y: btnTop, w: btnRect.w, h: btnRect.h };
+    const skin = theme.button;
+    // 有按鈕圖時底色透明，只留字
+    const paint = art('button', btn)
+        ? { fill: '#00000000', line: 0, radius: skin.radius, text: skin.text }
+        : { fill: skin.fill, edge: skin.edge, line: skin.line, radius: skin.radius, text: skin.text };
+    out.push({ k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint, label: kit.t('continue'), size: 24, ...btn });
     return out;
 }
