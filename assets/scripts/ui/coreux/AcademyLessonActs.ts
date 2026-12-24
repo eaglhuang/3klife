@@ -375,7 +375,6 @@ const GOLD = rgba(MOBILE_STAT_COLOR.cha);
 const NOTE = rgba(PALETTE_FX_TEXT);
 // 色票沒有的中性色：紙、鐵、膚
 const PAPER = [250, 242, 218, 255];
-const STEEL = [225, 232, 240, 255];
 const SKIN = [244, 204, 168, 255];
 
 export interface LessonPropSpec {
@@ -387,17 +386,11 @@ export interface LessonPropSpec {
     fx: LessonShape[];
 }
 
-const SPEAR: LessonShape[] = [
-    line(INK, 0.034, 0, -0.2, 0, 0.44), line(WOOD_HI, 0.018, 0, -0.195, 0, 0.44),
-    poly(RED, -0.05, 0.4, 0.05, 0.4, 0.022, 0.45, -0.022, 0.45),
-    poly(INK, -0.052, 0.45, 0, 0.62, 0.052, 0.45), poly(STEEL, -0.036, 0.458, 0, 0.595, 0.036, 0.458),
-    circle(SKIN, 0, 0, 0.034), circle(SKIN, 0, -0.1, 0.03),
-];
-
 const PROPS: Readonly<Record<AcademyStatKey, LessonPropSpec>> = {
     str: {
+        // 練武不畫長柄道具：角色原圖多已持兵器，再畫會變成兩件（只留刀光與動作）
         base: [],
-        tool: { at: [0.2, 0.38], follow: true, shapes: SPEAR },
+        tool: { at: [0.2, 0.38], follow: true, shapes: [] },
         part: { at: [0, 0], follow: true, shapes: [] },
         // 刀光：前方一彎月牙
         fx: [

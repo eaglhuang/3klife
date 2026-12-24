@@ -3,7 +3,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, fitChunksToGain, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
-import { LESSON_MAX_PARTICLES, LessonClock, lessonArrivedSum, lessonChunkAt, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
+import { LESSON_MAX_PARTICLES, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonFloatHalfWidth, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
 import {
     LESSON_ACT_FX_COUNT, LESSON_REACT_FX_COUNT, createLessonActPose, createLessonFxPose,
     lessonActFxAt, lessonActPoseAt, lessonPropSpec, lessonReactFxAt, lessonReactShapes,
@@ -141,6 +141,39 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         assert.equals(0, fitChunksToGain([{ source: 'a', value: 5 }], 0).length);
     });
 
+    suite.test('飄字：最左車道與放大時仍在畫面內', () => {
+        const halfScreen = 540;
+        const margin = 32;
+        const half = lessonFloatHalfWidth(3, 60, 1.35 * 2.67, 12);
+        const x = clampFloatX(-700, half, halfScreen, margin);
+        assert.isTrue(x - half >= -halfScreen + margin - 1e-9, `左界 ${x}`);
+        assert.equals(x, clampFloatX(x, half, halfScreen, margin));
+        const spots = placeLessonFloats([{ startMs: 900, x: -520, y: 0, halfW: half, halfH: 60 * 0.5 * 1.35 * 2.67 }], { halfScreen, margin, stepX: 60 * 2.67, stepY: 216, overlapMs: 800 });
+        assert.isTrue(spots[0].x - half >= -halfScreen + margin - 1e-9, `車道 ${spots[0].x}`);
+        const s135 = clampFloatX(-500, lessonFloatHalfWidth(2, 48, 1.35 * 2.67, 12), halfScreen, margin);
+        assert.isTrue(s135 >= -halfScreen + margin, `兩位數 ${s135}`);
+    });
+
+    suite.test('飄字：兩位數比一位數寬，放不下就置中不出界', () => {
+        assert.isTrue(lessonFloatHalfWidth(3, 60, 1, 12) > lessonFloatHalfWidth(2, 48, 1, 12));
+        assert.equals(0, clampFloatX(300, 900, 540, 32));
+    });
+
+    suite.test('飄字：同時段連續兩個不重疊', () => {
+        const u = 2.67;
+        const halfScreen = 540;
+        const mk = (startMs: number, text: string, size: number): { startMs: number; x: number; y: number; halfW: number; halfH: number } => ({
+            startMs, x: -200, y: 300, halfW: lessonFloatHalfWidth(text.length, size, 1.35 * u, 12), halfH: size * 0.5 * 1.35 * u,
+        });
+        const boxes = [mk(900, '+10', 60), mk(950, '+9', 48), mk(980, '+10', 60)];
+        const spots = placeLessonFloats(boxes, { halfScreen, margin: 32, stepX: 60 * u, stepY: 216, overlapMs: 800 });
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+            const overlap = Math.abs(spots[i].x - spots[j].x) < boxes[i].halfW + boxes[j].halfW && Math.abs(spots[i].y - spots[j].y) < boxes[i].halfH + boxes[j].halfH;
+            assert.isTrue(!overlap, `${i} 與 ${j} 重疊`);
+        }
+        for (const s of spots) assert.isTrue(Math.abs(s.x) <= halfScreen, `出界 ${s.x}`);
+    });
+
     const STATS = ['str', 'int', 'lea', 'pol', 'cha'] as const;
     const OUTCOMES: readonly LessonOutcome[] = ['great', 'good', 'fail'];
     const at = (stat: typeof STATS[number], ms: number, o: LessonOutcome = 'good', order = 0): LessonActPose => lessonActPoseAt(stat, ms, o, order, createLessonActPose());
@@ -192,7 +225,7 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         const f = createLessonFxPose();
         for (const stat of STATS) {
             const spec = lessonPropSpec(stat);
-            assert.isTrue(spec.tool.shapes.length > 0 && spec.fx.length > 0, stat);
+            assert.isTrue((spec.tool.shapes.length > 0 || stat === 'str') && spec.fx.length > 0, stat);
             for (const o of OUTCOMES) for (let ms = 0; ms <= LESSON_SCENE_MS; ms += 40) {
                 const p = at(stat, ms, o);
                 for (let i = 0; i < LESSON_ACT_FX_COUNT[stat]; i++) {
