@@ -16,7 +16,7 @@ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 
 export const ACADEMY_GRAD_BG = 'life/scenes/edu_academy';
 
-export interface AcademyGradStat { label: string; value: number; pct: number }
+export interface AcademyGradStat { label: string; value: number; pct: number; /** str／lea／int／pol／cha；手機版用來上色，沒給＝依順序 */ key?: string }
 
 export interface AcademyGradView {
     title: string;
@@ -51,8 +51,13 @@ export interface AcademyGradResult {
     recap: string[];
     /** null＝這次沒有戰法可買區 */
     shop: { label: string; balance: string; rows: string[]; empty: string } | null;
-    /** 目前打開的子頁 */
-    panel?: 'recap' | 'shop';
+    /** 目前打開的子頁（detail＝本年收穫全文） */
+    panel?: 'recap' | 'shop' | 'detail';
+    /** 子頁目前第幾頁（0 起算，超出會夾回範圍） */
+    page?: number;
+    /** 手機版收穫卡的標題與「看全部」鈕字（沒給用中文備援） */
+    gainsLabel?: string;
+    moreLabel?: string;
 }
 
 export interface AcademySupportSlot {

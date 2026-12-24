@@ -1,0 +1,55 @@
+{
+  "task": "academy-overview-mobile-1224",
+  "requests": [
+    {
+      "key": "academy.grad.back",
+      "zhTW": "返回",
+      "zhCN": "返回",
+      "en": "Back",
+      "ja": "戻る",
+      "screen": "academy",
+      "maxWidth": 2,
+      "note": "畢業成績手機版右上返回鈕"
+    },
+    {
+      "key": "academy.grad.recap_btn",
+      "zhTW": "回顧與典禮",
+      "zhCN": "回顾与典礼",
+      "en": "Recap",
+      "ja": "振り返り",
+      "screen": "academy",
+      "maxWidth": 5,
+      "note": "下排左鈕：回顧卡與典禮文字"
+    },
+    {
+      "key": "academy.grad.shop_btn",
+      "zhTW": "買戰法",
+      "zhCN": "买战法",
+      "en": "Buy Tactics",
+      "ja": "戦法購入",
+      "screen": "academy",
+      "maxWidth": 5,
+      "note": "下排中鈕：學識點買戰法"
+    },
+    {
+      "key": "academy.grad.gains",
+      "zhTW": "本年收穫",
+      "zhCN": "本年收获",
+      "en": "This Year",
+      "ja": "今年の成果",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "收穫卡與子頁標題"
+    },
+    {
+      "key": "academy.grad.more",
+      "zhTW": "看全部",
+      "zhCN": "查看全部",
+      "en": "See All",
+      "ja": "すべて見る",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "收穫太長時打開全文"
+    }
+  ]
+}

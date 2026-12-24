@@ -123,6 +123,27 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
         assert.equals('GradClose,GradRecap,GradShop', buttonsOf(v, 1080, 1920).map((b) => b.name).filter((n) => n !== 'GradBack').sort().join(','));
     });
 
+    suite.test('生活模擬風：文字很長時給「看全部」與翻頁，按鈕 ≥ 60px、字 ≥ 14px，不出界', async () => {
+        const v = (await openController()).page()!;
+        const long = Array.from({ length: 60 }, (_, i) => `第 ${i + 1} 件收穫：家學與戰法都有長進`).join('\n');
+        const data: AcademyGradView = { ...v, result: { ...v.result!, lines: [long], recap: [long] } };
+        for (const [sw, sh] of PHONES) {
+            const c = phoneCanvas(sw, sh);
+            for (const panel of [undefined, 'detail', 'recap', 'shop'] as const) {
+                const s = academyGradScreen(c.width, c.height, { ...data, result: { ...data.result!, panel, page: 1 } });
+                const px = s.frame.scale * c.scale;
+                for (const i of s.items) {
+                    if (i.k === 'button') assert.isTrue(i.h * px >= 60, `按鈕太小 ${sw} ${i.name} ${i.h * px}`);
+                    if (i.k === 'text') assert.isTrue(i.size * px >= 14, `字太小 ${sw} ${panel} ${i.text.slice(0, 12)} ${i.size * px}`);
+                    if (i.k === 'button' || i.k === 'text') assert.isTrue(i.x >= -0.5 && i.y >= -0.5 && i.x + i.w <= s.frame.w + 0.5 && i.y + i.h <= s.frame.h + 0.5, `出界 ${panel}`);
+                }
+                const names = s.items.map((i) => (i.k === 'button' ? i.name : ''));
+                if (!panel) assert.isTrue(names.includes('GradDetail'), '缺看全部');
+                if (panel === 'detail' || panel === 'recap') assert.isTrue(names.includes('GradPagePrev') && names.includes('GradPageNext'), '缺翻頁鈕');
+            }
+        }
+    });
+
     suite.test('橫屏版面不受結算資料影響', async () => {
         const v = (await openController()).page()!;
         const names = buttonsOf(v, 1600, 816).map((b) => b.name);
