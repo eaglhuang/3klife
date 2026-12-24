@@ -1,0 +1,6 @@
+{
+  "task": "academy-interrupt-resonance-1224",
+  "requests": [
+    {"key":"ui.academy.int.resonance.body","zhTW":"武將與您心意相通，請見證這一刻","screen":"academy","maxWidth":30,"note":"重大共鳴打斷彈窗內文（只有單一「見證」鈕時用；取代「選定後不可取消，請作答」）"}
+  ]
+}
