@@ -35,6 +35,8 @@ export interface OutingResult {
     skillExp: number;
     /** 段末撤退：數值獎勵已×0.7、不給盲盒 */
     retreated: boolean;
+    /** 玩家主動按撤退（不扣民心）；被迫返回與強制關閉的自動撤退沒有這個旗標 */
+    voluntary?: boolean;
     /** 這趟走過的路線（執行期紀錄，不進存檔；總結頁用） */
     route: OutingRouteStop[];
 }
@@ -178,6 +180,7 @@ export class OutingSession {
             bubble: returnBubble(this.actor.name, this.placeName, false),
             skillExp: retreatScale(skillExpReward(this.task.distance)),
             retreated: true,
+            voluntary: true,
             route: this.route(),
         };
         return this._retreated;

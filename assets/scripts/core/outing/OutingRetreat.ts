@@ -12,6 +12,16 @@ export function retreatScale(n: number): number {
     return Math.round(n * RETREAT_KEEP);
 }
 
+/**
+ * 主動撤退（玩家自己按確定撤退）不扣民心：民心變動只留正的部分，零勝場也不扣。
+ * 被迫返回（打輸回來、強制關遊戲的自動撤退）不走這裡，照原本寫回。
+ */
+export function voluntaryRetreatDelta(delta: StatDelta): StatDelta {
+    const out: StatDelta = { ...delta };
+    if (out.morale !== undefined) out.morale = Math.max(0, out.morale);
+    return out;
+}
+
 /** 撤退後的寫回量：每個欄位各自 ×0.7 取整 */
 export function retreatDelta(delta: StatDelta): StatDelta {
     const out: StatDelta = {};

@@ -245,7 +245,7 @@ import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGra
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
-import { retreatDelta } from '../../core/outing/OutingRetreat';
+import { retreatDelta, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
@@ -2427,7 +2427,7 @@ export class LobbyScene extends Component {
         if (notice) void this._eventModals.reward(notice);
     }
 
-    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean; route?: readonly unknown[] }, boxes = 0): Promise<boolean> {
+    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean; voluntary?: boolean; route?: readonly unknown[] }, boxes = 0): Promise<boolean> {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
@@ -2437,7 +2437,9 @@ export class LobbyScene extends Component {
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
-        const delta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
+        const retreatedDelta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
+        // 主動撤退不扣民心（總PM 裁定）；被迫返回照原本寫回
+        const delta = r.voluntary ? voluntaryRetreatDelta(retreatedDelta) : retreatedDelta;
         const res = applyWriteback(
             { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
             { morale: delta.morale ?? 0 },
