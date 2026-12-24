@@ -13,6 +13,8 @@ import mapJson from '../../../../resources/data/life-market-map.json';
 import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '../LifeMarketMapModel';
 import type { MapCam, MapSize, MarketMapFile, MarketShop } from '../LifeMarketMapModel';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
+import type { CityQHeadOptions } from './LifeCityQHeadLayer';
+import { lifeColor, plateText, roundPlate } from './LifeLayerUi';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
 export interface MarketMapHost {
@@ -22,6 +24,10 @@ export interface MarketMapHost {
     onSpot(id: string): void;
     /** 鏡頭動了；宿主記住，下次回來接著看 */
     onCam(cam: MapCam): void;
+    /** 小人頭的設定；onTap 由這裡轉成 onPerson */
+    heads?: Omit<CityQHeadOptions, 'onTap'>;
+    /** 點了某個人：id 與他的頭在本畫面的位置（左下原點座標系的中心原點） */
+    onPerson?(id: string, at: { x: number; y: number; r: number; root: Node }): void;
 }
 
 const MAP = mapJson as unknown as MarketMapFile;
@@ -31,11 +37,13 @@ const DIR = 'life/market_map';
 const TAP_SLOP = 12;
 /** 小人的點擊範圍至少這麼寬（畫面單位，直徑） */
 const HEAD_TAP = 88;
-const C_GROUND = new Color(150, 128, 92, 255);
-const C_PLATE = new Color(74, 42, 22, 235);
-const C_PLATE_PREP = new Color(84, 84, 92, 235);
-const C_PLATE_LINE = new Color(224, 180, 104, 255);
-const C_TEXT = new Color(255, 246, 224, 255);
+/** 第二層的頭比全城圖大 */
+const HEAD_SCALE = 1.35;
+const C_GROUND = lifeColor('lifeMist');
+const C_PLATE = lifeColor('lifeTealDeep', 235);
+const C_PLATE_PREP = lifeColor('lifeGrayDeep', 235);
+const C_PLATE_LINE = lifeColor('lifeMist');
+const C_TEXT = lifeColor('lifeWhite');
 const C_SHADOW = new Color(40, 24, 12, 80);
 const C_WOOD = new Color(122, 78, 44, 255);
 const C_WOOD_DARK = new Color(78, 46, 26, 255);
@@ -63,6 +71,7 @@ export class LifeMarketMapView extends Component {
     /** 這次按下後手指走了多遠；雙指過就不算點 */
     private moved = 0;
     private people!: LifeCityQHeadLayer;
+    private hint: Node | null = null;
     /** 按下時旁邊的小人；放開時他可能已經走開了 */
     private aimed: string | null = null;
     private readonly sprites: Sprite[] = [];
@@ -96,7 +105,8 @@ export class LifeMarketMapView extends Component {
             const b = signBox(s, this.signText(s), MAP_SIZE);
             return [b.x / MAP.width, b.y / MAP.height, (b.x + b.w) / MAP.width, (b.y + b.h) / MAP.height] as const;
         });
-        this.people = LifeCityQHeadLayer.mount(this.world, { x: 0, y: 0, w: MAP.width, h: MAP.height }, { ...MAP.roads, signs }, (k, zh) => host.tr(k, zh));
+        this.people = LifeCityQHeadLayer.mount(this.world, { x: 0, y: 0, w: MAP.width, h: MAP.height }, { ...MAP.roads, headW: MAP.roads.headW * HEAD_SCALE, signs }, (k, zh) => host.tr(k, zh),
+            { ...host.heads, onTap: (id) => this.personTapped(id) });
         for (const s of MAP.shops) this.plate(s);
         this.moveCam(cam ? clampCam(cam, view, MAP_SIZE) : startCam(view, MAP_SIZE));
 
@@ -105,6 +115,31 @@ export class LifeMarketMapView extends Component {
         this.node.on(Node.EventType.TOUCH_END, this.onEnd, this);
         this.node.on(Node.EventType.TOUCH_CANCEL, this.onCancel, this);
         this.node.on(Node.EventType.MOUSE_WHEEL, this.onWheel, this);
+        if (view.h > view.w) this.buildHint();
+    }
+
+    /** 直式只看得到一段街：提示可以左右拖，拖過就收起 */
+    private buildHint(): void {
+        const w = this.view.w * 0.8;
+        const h = w * 0.11;
+        this.hint = roundPlate(this.node, 'DragHint', w, h, 'lifeWhite', 'lifeTeal');
+        this.hint.setPosition(this.view.w / 2, this.view.h * 0.3, 0);
+        plateText(this.hint, this.host.tr('life.layers.drag_hint', '← 左右拖動看整條街 →'), Math.round(h * 0.42), 'lifeTealDeep', 0, 0, w * 0.92, h);
+    }
+
+    /** 讓這個人站住 sec 秒 */
+    public standPerson(id: string, sec: number): void { this.people.stand(id, sec); }
+
+    public pokePerson(id: string): void { this.people.poke(id); }
+
+    public personRoot(id: string): { root: Node; tall: number } | null { return this.people.headOf(id); }
+
+    private personTapped(id: string): void {
+        const head = this.people.headOf(id);
+        if (!head || !this.host.onPerson) return;
+        const { k, x, y } = this.cam;
+        const tall = head.tall * k;
+        this.host.onPerson(id, { x: x + head.x * k - this.view.w / 2, y: y + head.y * k + tall / 2, r: tall / 2, root: head.root });
     }
 
     protected onDestroy(): void {
@@ -152,6 +187,7 @@ export class LifeMarketMapView extends Component {
         this.moved += Math.hypot(dx, dy);
         if (!other) {
             if (this.moved < TAP_SLOP) return;
+            if (this.hint) this.hint.active = false;
             this.moveCam(clampCam({ k: this.cam.k, x: this.cam.x + dx, y: this.cam.y + dy }, this.view, MAP_SIZE));
             return;
         }
@@ -164,7 +200,7 @@ export class LifeMarketMapView extends Component {
 
     private onEnd(e: EventTouch): void {
         if (!this.fingers.delete(e.getID() ?? 0) || this.fingers.size > 0 || this.moved >= TAP_SLOP) return;
-        if (this.aimed) { this.people.poke(this.aimed); return; }
+        if (this.aimed) { this.people.tap(this.aimed); return; }
         if (this.people.justPoked) return;
         const p = this.toLocal(e);
         const s = shopAt(MAP.shops, this.cam, p.x, p.y, (s) => this.signText(s));

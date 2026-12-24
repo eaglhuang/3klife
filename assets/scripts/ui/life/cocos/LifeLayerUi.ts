@@ -1,0 +1,99 @@
+/**
+ * LifeLayerUi — 生活圈第一、二層共用的畫面零件：色票、圓角牌、圓形頭像、狀態卡
+ * 顏色一律讀共用色票 ui-design-tokens.json 的 life* 項目。
+ */
+import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
+import { holdTexture, dropUnusedTexture, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
+
+export type LifeColorName = 'lifeWhite' | 'lifeMist' | 'lifeTeal' | 'lifeTealDeep' | 'lifeInk' | 'lifeCoral' | 'lifeGray' | 'lifeGrayDeep';
+
+export function lifeColor(name: LifeColorName, alpha = 255): Color {
+    return hexToColor(String(tokens.colors[name]), alpha);
+}
+
+/** 置中的圓角牌（節點原點＝牌中心） */
+export function roundPlate(parent: Node, name: string, w: number, h: number, fill: LifeColorName, line: LifeColorName | null = null): Node {
+    const n = newUiNode(name, parent);
+    const ui = n.getComponent(UITransform)!;
+    ui.setAnchorPoint(0.5, 0.5);
+    ui.setContentSize(w, h);
+    const g = n.addComponent(Graphics);
+    g.fillColor = lifeColor(fill);
+    g.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.3);
+    g.fill();
+    if (line) {
+        g.strokeColor = lifeColor(line);
+        g.lineWidth = 3;
+        g.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.3);
+        g.stroke();
+    }
+    return n;
+}
+
+/** 牌上的字：中心＝(x, y)，太長自動縮小 */
+export function plateText(parent: Node, text: string, size: number, color: LifeColorName, x: number, y: number, w: number, h: number, align: 'center' | 'left' = 'center'): Label {
+    const lb = makeLabel(parent, 'Text', size, lifeColor(color), align);
+    lb.node.setPosition(x - w / 2, y - h / 2, 0);
+    lb.node.getComponent(UITransform)!.setContentSize(w, h);
+    lb.string = text;
+    return lb;
+}
+
+/** 圓底頭像（中心原點）；沒圖就只有圓底。貼圖跟著節點借還 */
+export function roundHead(parent: Node, name: string, d: number, path: string | null, female: boolean): Node {
+    const n = newUiNode(name, parent);
+    const ui = n.getComponent(UITransform)!;
+    ui.setAnchorPoint(0.5, 0.5);
+    ui.setContentSize(d, d);
+    const g = n.addComponent(Graphics);
+    g.fillColor = lifeColor('lifeMist');
+    g.circle(0, 0, d / 2);
+    g.fill();
+    g.strokeColor = lifeColor(female ? 'lifeCoral' : 'lifeTeal');
+    g.lineWidth = Math.max(3, d * 0.07);
+    g.circle(0, 0, d / 2);
+    g.stroke();
+    if (path) {
+        const img = newUiNode('Img', n);
+        const iu = img.getComponent(UITransform)!;
+        iu.setAnchorPoint(0.5, 0.5);
+        const sp = img.addComponent(Sprite);
+        sp.sizeMode = Sprite.SizeMode.CUSTOM;
+        iu.setContentSize(d * 0.86, d * 0.86);
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) return;
+            if (!img.isValid) { dropUnusedTexture(tex); return; }
+            holdTexture(img, tex);
+            const f = new SpriteFrame();
+            f.texture = tex;
+            sp.spriteFrame = f;
+            const k = (d * 0.86) / Math.max(1, tex.width, tex.height);
+            iu.setContentSize(tex.width * k, tex.height * k);
+        });
+    }
+    return n;
+}
+
+export interface PersonCardData {
+    readonly name: string;
+    readonly doing: string;
+    readonly avatar: string | null;
+    readonly female: boolean;
+}
+
+/** 頭像＋名字＋正在做什麼的卡片（中心原點）；點卡片不穿透 */
+export function personCard(parent: Node, data: PersonCardData, w: number, h: number): Node {
+    const card = roundPlate(parent, 'LifePersonCard', w, h, 'lifeWhite', 'lifeTeal');
+    const d = h * 0.72;
+    roundHead(card, 'Head', d, data.avatar, data.female).setPosition(-w / 2 + d / 2 + h * 0.14, 0, 0);
+    const left = -w / 2 + d + h * 0.28;
+    const tw = w / 2 - left - h * 0.14;
+    const x = left + tw / 2;
+    plateText(card, data.name, Math.round(h * 0.26), 'lifeTealDeep', x, data.doing ? h * 0.18 : 0, tw, h * 0.36, 'left');
+    if (data.doing) plateText(card, data.doing, Math.round(h * 0.2), 'lifeInk', x, -h * 0.2, tw, h * 0.34, 'left');
+    const stop = (e: EventTouch): void => { if (e) e.propagationStopped = true; };
+    card.on(Node.EventType.TOUCH_START, stop);
+    card.on(Node.EventType.TOUCH_END, stop);
+    return card;
+}

@@ -8,32 +8,59 @@
  *  - 兩位宿敵鬥嘴時，兩人中間出現「勸和」鈕。
  *  - 換頁時會整層重建，貼圖在 onDestroy 歸還。
  */
-import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, input, Input, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+import { _decorator, Component, EventMouse, EventTouch, Graphics, input, Input, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import dataJson from '../../../../resources/data/life-city-qheads.json';
+import { DAILY_ACT_THOUGHTS, dailyActOf, planDailyActs } from '../LifeDailyActs';
+import type { DailyActAssignment } from '../LifeDailyActs';
+import type { LifeSlot } from '../../../core/life/types';
+import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { LifeCityQHeadModel } from '../LifeCityQHeadModel';
 import type { CityLine, CityQHeadFile, CityQView, CityRoads } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
+import { lifeColor } from './LifeLayerUi';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
 /** 頭像：box＝有畫到的範圍（左、上、寬、高，原圖像素）；h＝顯示高度的加權，帽飾高的人大一點、會冒出圓框 */
-interface CastEntry { readonly id: string; readonly path: string; readonly box: readonly [number, number, number, number]; readonly h: number; readonly female: boolean; readonly name: CityLine }
+export interface CastEntry { readonly id: string; readonly path: string; readonly box?: readonly [number, number, number, number]; readonly h: number; readonly female: boolean; readonly name: CityLine }
 interface HeadNodes { root: Node; shadow: Node; token: Node; img: Node; tall: number; emote: Node; bubble: Node; text: Label; shownEmote: string; shownLine: string; bubbleW: number }
 export interface CityMapRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 
+/** 第二層（區）用的設定：大頭、指定先上街的人、點人回呼、日常小事件 */
+export interface CityQHeadOptions {
+    readonly sizeScale?: number;
+    /** 一定上街的人（真的在這一區的武將） */
+    readonly people?: readonly CastEntry[];
+    /** 人在別處的武將（realId，底線或連字號皆可），不拿來湊熱鬧 */
+    readonly elsewhere?: readonly string[];
+    readonly onTap?: (id: string) => void;
+    /** 給了才演日常小事件（LifeDailyActs） */
+    readonly slot?: LifeSlot;
+}
+
+/** 沒有全身圖的平民路人不上街 */
+const CIVILIANS = ['drunkard', 'scholar', 'blacksmith'];
+const ACT_TICK_SEC = 1.5;
+const norm = (id: string): string => id.replace(/_/g, '-');
+
 const LONG_PRESS_SEC = 0.3;
 const DRAG_START = 0.4;
-const C_BUBBLE = new Color(255, 250, 236, 245);
-const C_LINE = new Color(96, 60, 34, 255);
-const C_TEXT = new Color(62, 38, 24, 255);
-const C_DISC = new Color(42, 36, 29, 255);
-const C_RING_M = new Color(127, 211, 255, 255);
-const C_RING_F = new Color(255, 111, 174, 255);
-const C_NAME_BG = new Color(20, 14, 8, 190);
-const C_NAME = new Color(255, 248, 230, 255);
-const C_CALM = new Color(46, 118, 92, 255);
-const C_SHADOW = new Color(40, 24, 12, 95);
+const C_BUBBLE = lifeColor('lifeWhite', 245);
+const C_LINE = lifeColor('lifeTeal');
+const C_TEXT = lifeColor('lifeInk');
+const C_DISC = lifeColor('lifeWhite');
+const C_RING_M = lifeColor('lifeTeal');
+const C_RING_F = lifeColor('lifeCoral');
+const C_NAME_BG = lifeColor('lifeTealDeep', 220);
+const C_NAME = lifeColor('lifeWhite');
+const C_CALM = lifeColor('lifeTealDeep');
+const C_SHADOW = lifeColor('lifeInk', 70);
 
 const { ccclass } = _decorator;
+
+/** 街上路人裡的某一位（名字、頭像），給狀態卡用 */
+export function qheadCast(id: string): CastEntry | null {
+    return (dataJson as unknown as { cast: CastEntry[] }).cast.find((c) => c.id === id) ?? null;
+}
 
 @ccclass('LifeCityQHeadLayer')
 export class LifeCityQHeadLayer extends Component {
@@ -49,12 +76,18 @@ export class LifeCityQHeadLayer extends Component {
     private signNode!: Node;
     private calm!: Node;
     private calmId = '';
+    private opts: CityQHeadOptions = {};
+    private acts: DailyActAssignment[] = [];
+    private actNow = 0;
+    private actAcc = 0;
+    private readonly actIcons = new LifeDailyActIcons();
 
-    public static mount(parent: Node, map: CityMapRect, roads: CityRoads, tr: (key: string, zh: string) => string): LifeCityQHeadLayer {
+    public static mount(parent: Node, map: CityMapRect, roads: CityRoads, tr: (key: string, zh: string) => string, opts: CityQHeadOptions = {}): LifeCityQHeadLayer {
         const n = newUiNode('CityQHeads', parent);
         n.setPosition(map.x, map.y, 0);
         n.getComponent(UITransform)!.setContentSize(map.w, map.h);
         const layer = n.addComponent(LifeCityQHeadLayer);
+        layer.opts = opts;
         layer.init(map, roads, tr);
         return layer;
     }
@@ -70,6 +103,20 @@ export class LifeCityQHeadLayer extends Component {
 
     public poke(id: string): void { this.model.poke(id); }
 
+    /** 短按：戳一下，再通知宿主 */
+    public tap(id: string): void {
+        this.model.poke(id);
+        this.opts?.onTap?.(id);
+    }
+
+    public stand(id: string, sec: number): void { this.model.stand(id, sec); }
+
+    /** 這顆頭目前的節點、腳底位置（這一層的座標）與高度 */
+    public headOf(id: string): { root: Node; x: number; y: number; tall: number } | null {
+        const h = this.heads.get(id);
+        return h ? { root: h.root, x: h.root.position.x, y: h.root.position.y, tall: h.tall } : null;
+    }
+
     private init(map: CityMapRect, roads: CityRoads, tr: (key: string, zh: string) => string): void {
         this.tr = tr;
         this.mapW = map.w;
@@ -77,7 +124,11 @@ export class LifeCityQHeadLayer extends Component {
         const file = dataJson as unknown as CityQHeadFile;
         const all = (dataJson as unknown as { cast: CastEntry[] }).cast;
         // 每次進來抽幾位上街，太多人會擠
-        const cast = all.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).slice(0, roads.count).map((v) => v.c);
+        const mine = this.opts.people ?? [];
+        const taken = mine.map((c) => norm(c.id)).concat((this.opts.elsewhere ?? []).map(norm));
+        const pool = all.filter((c) => CIVILIANS.indexOf(c.id) < 0 && taken.indexOf(norm(c.id)) < 0);
+        const extra = pool.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((v) => v.c);
+        const cast = mine.concat(extra).slice(0, roads.count);
         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
         const crowd = newUiNode('Crowd', this.node);
         this.signNode = newUiNode('Signs', this.node);
@@ -98,6 +149,26 @@ export class LifeCityQHeadLayer extends Component {
         }
         this.model.update(dt);
         this.draw();
+        this.stepActs(dt);
+    }
+
+    /** 日常小事件：吃東西、買東西、下棋……頭旁掛念頭小圖與手上的東西 */
+    private stepActs(dt: number): void {
+        const slot = this.opts?.slot;
+        if (slot === undefined) return;
+        this.actNow += dt;
+        this.actAcc += dt;
+        if (this.actAcc >= ACT_TICK_SEC) {
+            this.actAcc = 0;
+            this.acts = planDailyActs({ people: Array.from(this.heads.keys()).map((id) => ({ id })), prev: this.acts, now: this.actNow, slot, affinity: () => 0, rng: Math.random });
+        }
+        const size = this.model.headSize;
+        for (const [id, h] of Array.from(this.heads.entries())) {
+            const busy = !h.root.active || h.shownEmote !== '' || h.shownLine !== '';
+            const act = busy ? null : dailyActOf(this.acts, id, this.actNow);
+            this.actIcons.sync(id, h.root, act?.holdIcon ?? null, size * 0.5, size * 0.25, size * 0.45);
+            this.actIcons.syncThought(id, h.root, act ? DAILY_ACT_THOUGHTS[act.act] : null, -size * 0.45, h.tall + size * 0.15, size * 0.2);
+        }
     }
 
     protected onDestroy(): void {
@@ -117,7 +188,7 @@ export class LifeCityQHeadLayer extends Component {
     private buildHead(c: CastEntry, crowd: Node, over: Node): HeadNodes {
         const size = this.model.headSize;
         const faceH = size * 0.85 * c.h;
-        const faceW = (faceH * c.box[2]) / c.box[3];
+        const faceW = c.box ? (faceH * c.box[2]) / c.box[3] : faceH;
         const tall = Math.max(size, faceH + size * 0.04);
         const root = newUiNode(`Q_${c.id}`, crowd);
         const ui = root.getComponent(UITransform)!;
@@ -220,7 +291,8 @@ export class LifeCityQHeadLayer extends Component {
             this.textures.push(tex);
             const f = new SpriteFrame();
             f.texture = tex;
-            f.rect = new Rect(c.box[0], c.box[1], c.box[2], c.box[3]);
+            if (c.box) f.rect = new Rect(c.box[0], c.box[1], c.box[2], c.box[3]);
+            else sp.node.getComponent(UITransform)!.setContentSize(sp.node.getComponent(UITransform)!.height * tex.width / Math.max(1, tex.height), sp.node.getComponent(UITransform)!.height);
             this.frames.push(f);
             sp.spriteFrame = f;
         });
@@ -264,7 +336,7 @@ export class LifeCityQHeadLayer extends Component {
         if (!s || s.touch !== (e.getID() ?? 0)) return;
         this.press = null;
         if (s.held) this.model.drop(s.id);
-        else if (tap) this.model.poke(s.id);
+        else if (tap) this.tap(s.id);
     }
 
     private tryGrab(): void {
