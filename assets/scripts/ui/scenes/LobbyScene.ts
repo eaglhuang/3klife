@@ -1488,9 +1488,10 @@ export class LobbyScene extends Component {
         // 登入（連續登入 PROG-2-0987、三國日報 PROG-2-1170、離線互動 PROG-2-1193）：讀檔後記一次，當天第一次登入會生成日報
         const session = services().session;
         // Daily jade is credited asynchronously (login and first outing of the day), so listen before the login is recorded
-        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean }) => {
-            // Streak bonus is shown as a small note under the gems row, reusing the old toast.daily_jade_streak key (amount = this grant's total)
-            const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: String(payload.amount) } } : undefined;
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean; streakAmount: number }) => {
+            // Streak bonus is shown as a small note under the gems row, reusing the old toast.daily_jade_streak key.
+            // The arg is only the streak part, so the note does not read as the whole daily grant.
+            const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: String(payload.streakAmount) } } : undefined;
             void this._eventModals.reward(rewardNotice('daily_jade', { gems: payload.amount }, [], 'town', [], notes));
         }));
         const foodBefore = session.military.food;
