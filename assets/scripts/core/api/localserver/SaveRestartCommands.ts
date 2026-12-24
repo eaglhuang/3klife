@@ -8,6 +8,7 @@
 import type { SaveBriefDto, SaveRestartInfoResult, SaveRestartResultDto } from '../../../shared/api/ApiCommands';
 import { ApiError } from '../../../shared/api/ApiErrors';
 import type { LocalApiAdapter } from './LocalApiAdapter';
+import { sealSaves } from './SaveCommands';
 
 export interface SaveRestartHost {
     describeCurrent(): Promise<SaveBriefDto | null>;
@@ -31,6 +32,8 @@ export function registerSaveRestartCommands(adapter: LocalApiAdapter, getHost: (
             throw new ApiError('SAVE_FAILED', 'RESTORE_FAILED');
         }
         if (res.ok === false) throw new ApiError('SAVE_FAILED', res.reason);
+        // Saves still arriving before the reload would overwrite the new game with the old one.
+        sealSaves(adapter);
         return { result: { ok: true } };
     };
 
