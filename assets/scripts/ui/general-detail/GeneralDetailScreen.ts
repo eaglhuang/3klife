@@ -364,7 +364,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._tools.forEach((node) => { node.active = false; });
 
         const hero = L.portrait && this._page === 'stats';
-        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds');
+        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds' || this._page === 'gear' || this._page === 'story');
         if (!tall) this._openBubble = '';
         if (!hero && !tall) {
             this._showFigure(ctx, { x: L.figure.x + L.figure.w / 2, y: L.figure.y, h: 1200 }, L.art);
@@ -462,7 +462,13 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
         if (this._page === 'bonds') this._renderTallBonds(L, ctx, t);
         else if (this._page === 'skills') this._renderTallSkills(L, ctx, t);
-        else {
+        else if (this._page === 'story' || this._page === 'gear') {
+            // 故事、裝備：和直屏技能、關係同一版型，內容放在中間的格子（lifePanel），底下圓鈕照舊
+            this._panel(R.lifePanel, 22, K.cardDeep, K.edge);
+            const body = { ...L, panel: R.lifePanel };
+            if (this._page === 'gear') this._fitEmbed(body);
+            else this._renderStory(body, ctx, t);
+        } else {
             this._round('tallTactic', R.rail[0], t('tactic'), () => this._go('skills'), 'ssr', 'ic_skills');
             this._panel(R.lifePanel, 22, K.cardDeep, K.edge);
             this._renderLife({ ...L, panel: R.lifePanel }, ctx, t);
