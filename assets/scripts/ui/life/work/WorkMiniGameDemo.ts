@@ -42,6 +42,9 @@ const C_DIM = hex(UX_TEXT.dim);
 const C_TRACK = hex(UX_BOX.bar.fill);
 const C_TRACK_EDGE = hex(UX_BOX.bar.edge!);
 const C_WATER = hex(UX_BOX.rowR.edge!, 150);
+const C_BAND = hex(UX_BOX.rowR.edge!, 110);
+/** 沫散後的灰色（集中常數，與 TeaMiniGameView 相同） */
+const C_FOAM_GREY = new Color(138, 138, 138, 255);
 
 /** 文字：有譯文用譯文，沒有用繁中保底（不露出鍵名） */
 export function workMiniTxt(key: string, ...args: Array<string | number>): string {
@@ -147,8 +150,8 @@ export function startWorkMiniDemo(
         g.fill();
         g.stroke();
         const tapped = f.tapped;
-        const fingerX = 0;
-        const fingerY = kind === 'smithy' ? -fh * 0.3 : kind === 'fishing' ? -fh * 0.38 : -fh * 0.05;
+        let fingerX = 0;
+        let fingerY = kind === 'smithy' ? -fh * 0.3 : kind === 'fishing' ? -fh * 0.38 : -fh * 0.05;
 
         if (kind === 'smithy') {
             const barW = fw * 0.8;
@@ -198,6 +201,31 @@ export function startWorkMiniDemo(
                 g.rect(-fw * 0.4, -fh / 2 + 10, fw * 0.8 * remain, 16);
                 g.fill();
             }
+        } else if (kind === 'tea') {
+            // 茶藝：碗中一圈軌道，手指沿圈畫；成功段慢畫、沫厚轉金；失敗段快畫、沫散成灰
+            const R = Math.min(fw, fh) * 0.3;
+            const bowlR = R * 0.95;
+            g.fillColor = C_TRACK;
+            g.strokeColor = C_TRACK_EDGE;
+            g.lineWidth = 3;
+            g.circle(0, 0, bowlR);
+            g.fill();
+            g.stroke();
+            g.strokeColor = C_BAND;
+            g.lineWidth = R * 0.6;
+            g.circle(0, 0, R);
+            g.stroke();
+            const foamR = side === 'success' ? bowlR * (0.35 + 0.6 * t) : bowlR * 0.5;
+            g.fillColor = side === 'success' ? C_HI : C_FOAM_GREY;
+            g.strokeColor = C_INK;
+            g.lineWidth = 3;
+            g.circle(0, 0, foamR);
+            g.fill();
+            g.stroke();
+            // 手指位置：成功段一圈約 5 秒，失敗段約 1.7 秒一圈
+            const ang = -Math.PI / 2 + Math.PI * 2 * t * (side === 'success' ? 1 : 3);
+            fingerX = Math.cos(ang) * R;
+            fingerY = Math.sin(ang) * R;
         } else {
             // 採藥：一格，成功是藥草（三片葉），失敗是毒草（紅球黑點）
             const s = fh * 0.55;
