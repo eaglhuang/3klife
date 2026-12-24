@@ -58,3 +58,8 @@ export function mayApplyHallOrientation(hallReady: boolean, activeHostNames: rea
     if (hallReady && top === undefined) return true;
     return to === 'landscape' && activeHostNames.some((n) => tierOf(n, table) === 'landscape');
 }
+
+/** Whether the lobby may reload for a rotation now: mounts finished, no opening step running, nothing but the hall on screen. */
+export function canReloadHall(mountsDone: boolean, openingInProgress: boolean, activeHostNames: readonly string[]): boolean {
+    return mountsDone && !openingInProgress && isHallIdle(activeHostNames);
+}

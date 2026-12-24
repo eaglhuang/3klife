@@ -4,7 +4,7 @@
  * 做法：以該列既有的「探望」按鈕為樣板 instantiate，清掉它複製來的 clickEvents，
  * 依序放在探望按鈕左側，依 PrisonCellController.getView() 的 enabled／texts 更新。
  */
-import { Button, Color, instantiate, Label, Node, UITransform, Vec3 } from 'cc';
+import { Button, Color, instantiate, Label, Node, UITransform, Vec3, Widget } from 'cc';
 import type { PrisonCellView } from './PrisonCellController';
 
 const GAP = 12;
@@ -30,6 +30,9 @@ interface RowButtons {
 function cloneButton(template: Node, name: string, onClick: () => void): Node {
     const node = instantiate(template);
     node.name = name;
+    // the copied Widget would pull the clone back onto the template on the next resize
+    const widget = node.getComponent(Widget);
+    if (widget) widget.enabled = false;
     const btn = node.getComponent(Button);
     if (btn) btn.clickEvents = [];
     node.on(Button.EventType.CLICK, onClick, node);
@@ -58,15 +61,19 @@ export function mountPrisonActionButtons(opts: PrisonActionButtonsOptions): Pris
         return { recruit, release, ransom };
     });
 
+    // the button's own caption is a direct child; a premium plate adds its own empty Label deeper down
+    const captionOf = (node: Node): Label | null =>
+        node.children.find((child) => child.getComponent(Label) !== null)?.getComponent(Label) ?? null;
+
     const setLabel = (node: Node, text: string): void => {
-        const label = node.getComponentInChildren(Label);
+        const label = captionOf(node);
         if (label) label.string = text;
     };
 
     const paint = (node: Node, enabled: boolean): void => {
         const btn = node.getComponent(Button);
         if (btn) btn.interactable = enabled;
-        const label = node.getComponentInChildren(Label);
+        const label = captionOf(node);
         if (label) label.color = enabled ? new Color(255, 255, 255, 255) : new Color(120, 120, 120, 255);
     };
 

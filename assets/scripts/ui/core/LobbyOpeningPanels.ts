@@ -256,6 +256,12 @@ export class LobbyOpeningPanels {
         return true;
     }
 
+    /** Redraw the current destiny round after the result screen was rebuilt; no-op before the first roll or once closed. */
+    public async redrawDestiny(): Promise<void> {
+        if (!this._destiny || this._destinyAdvanced || this._destiny.state.phase === 'idle') return;
+        await this._presentDestiny();
+    }
+
     /** 新局信件讀完後要接著做的下一步 */
     private _afterLetter: (() => void) | null = null;
 

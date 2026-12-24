@@ -4,6 +4,7 @@
  * LobbyScene keeps one-line delegating methods with the original names.
  */
 import { rebuildOnRotate } from '../../core/OrientationSceneReload';
+import { dressPortraitPopup } from '../../core/PortraitPopupSkin';
 import type { Node } from 'cc';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import type { GeneralVersionRecord } from '../../../core/models/GeneralVersion';
@@ -15,7 +16,7 @@ import { LobbyRankingBoardView } from '../../../core/systems/annual_ranking/Lobb
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { GeneralVersionGalleryController } from '../../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../../core/HonorWallCollectionController';
-import { LobbyRankingBoardController } from '../../core/LobbyRankingBoardController';
+import { LobbyRankingBoardController, LOBBY_RANKING_ROWS } from '../../core/LobbyRankingBoardController';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import type { ScreenButtonBinding } from './LobbyConstants';
 
@@ -112,7 +113,13 @@ export class LobbyRecordsPanels {
             { buttonId: 'btnNextBoard', handler: () => { board.nextBoard(); this.refreshRankingBoard(); } },
             { buttonId: 'btnClose', handler: () => this.closeRankingBoard() },
         ]);
-        if (this.rankingBoardHost) this.rankingBoardHost.node.active = false;
+        const host = this.rankingBoardHost;
+        if (!host) return;
+        host.node.active = false;
+        const dress = (): void => { if (host.binder) dressPortraitPopup(host.binder, ['btnClose', 'btnPrevBoard', 'btnNextBoard']); };
+        host.rebuildWhileHidden = true;
+        rebuildOnRotate(host, () => { dress(); this.refreshRankingBoard(); });
+        dress();
     }
 
     openRankingBoard(): void {
@@ -133,6 +140,11 @@ export class LobbyRecordsPanels {
         if (!binder || !this.rankingBoard) return;
         const view = this.rankingBoard.getFlowView();
         applyFlowView(binder, { texts: view.texts, actives: view.visible, enabled: view.enabled });
+        // portrait rows sit on a plate (landscape rows do not): hide the plate with its empty row
+        for (let i = 0; i < LOBBY_RANKING_ROWS; i++) {
+            const plate = binder.getNode(`lrbRow${i}`)?.parent;
+            if (plate?.name === `LrbRowPlate${i}`) plate.active = view.visible[`lrbRow${i}`] === true;
+        }
     }
 
     /** 歷年榮譽牆 COL 分頁（PROG-2-10284）：以 honor-wall-panel-screen 組裝並對接共通存檔與獎勵徽章 */

@@ -375,6 +375,8 @@ import { pendingPrisonerBadgeView } from '../core/PendingPrisonerBadge';
 import { isOnboardingComplete } from '../../core/systems/OnboardingTutorial';
 import { prisonMenuView } from '../core/LobbyPrisonEntry';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
+import { PRISON_PAGE_SIZE } from '../core/PrisonCellController';
+import { dressPortraitPopup } from '../core/PortraitPopupSkin';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
@@ -830,6 +832,8 @@ export class LobbyScene extends Component {
     private _spiritFamilyOverviewHost: UIScreenPreviewHost | null = null;
     private _hallThemeFrame: HallThemeFrame | null = null;
     private _bloodlineMirrorLoadingHost: UIScreenPreviewHost | null = null;
+    /** Re-applies the runtime texts of a mirror page after its layout is rebuilt */
+    private readonly _mirrorRedraw = new Map<UIScreenPreviewHost, () => void>();
     private _bloodlineMirrorAwakeningHost: UIScreenPreviewHost | null = null;
     private _bloodlineMirrorAscensionHost: UIScreenPreviewHost | null = null;
     private _bloodlineMirrorUnownedHost: UIScreenPreviewHost | null = null;
@@ -1034,7 +1038,7 @@ export class LobbyScene extends Component {
         // A rotation reloads the hall. While mounting, or with a sub screen / popup open, the current design size is
         // kept (no overlap, no lost state) and the change is applied once the hall is idle again.
         markOrientationBuilt(peekOrientation());
-        setOrientationReloadGate((to) => (to ? mayApplyHallOrientation(this._hallMountsDone, this._activeCanvasHostNames(), to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(this._activeCanvasHostNames())));
+        this._installReloadGate();
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         this._watchLobbyPanels();
@@ -3916,6 +3920,10 @@ export class LobbyScene extends Component {
                     const host = await this._mountPreviewScreenHost(name, screen, bindings, false);
                     // 宿命轉蛋是選核心主將前的強制步驟：遮罩下的大廳按鈕不能點
                     if (screen === 'destiny-opening-screen') host.node.addComponent(BlockInputEvents);
+                    this._rebuildOpeningHost(host, () => {
+                        if (screen === 'opening-letter-screen') this._openingPanels?.refreshOpeningLetter();
+                        if (screen === 'onboarding-tutorial-screen') this._openingPanels?.refreshOnboarding();
+                    });
                     return host;
                 },
                 bringToFront: node => this._bringNodeToFront(node),
@@ -3952,6 +3960,15 @@ export class LobbyScene extends Component {
         return this._openingPanels;
     }
 
+    /**
+     * Opening pages rebuild in place on rotation (the scene reload is deferred until the opening ends).
+     * Hidden ones rebuild too: they are mounted up front and shown in a later step.
+     */
+    private _rebuildOpeningHost(host: UIScreenPreviewHost, redraw: () => void): void {
+        host.rebuildWhileHidden = true;
+        rebuildOnRotate(host, () => { redraw(); this._keepOpeningOnTop(); });
+    }
+
     /** 宿命池結果畫面的宿主（重轉時沿用） */
     private _destinyPoolHost: UIScreenPreviewHost | null = null;
 
@@ -3983,7 +4000,11 @@ export class LobbyScene extends Component {
         this._destinyPoolHostLoad ??= (this._destinyPoolHost
             ? Promise.resolve(this._destinyPoolHost)
             : this._mountPreviewScreenHost('DestinyPoolHost', GACHA_PULL_RESULT_SCREEN_ID, [], false))
-            .then(host => { this._destinyPoolHost = host; return host; })
+            .then(host => {
+                this._destinyPoolHost = host;
+                rebuildOnRotate(host, () => { void this._openingPanels?.redrawDestiny().then(() => this._keepOpeningOnTop()); });
+                return host;
+            })
             .catch(error => { this._destinyPoolHostLoad = null; throw error; });
         return this._destinyPoolHostLoad;
     }
@@ -3996,12 +4017,24 @@ export class LobbyScene extends Component {
     /** 宿命池按確定後、開新局前：三位 14 歲少年名將挑一位（重用開場信件同款面板版型）。 */
     private async _pickStarterYouth(options: readonly StarterYouthOption[]): Promise<string> {
         this._youthPickOptions = options;
-        const host = this._youthPickHost ?? await this._mountPreviewScreenHost(
-            'YouthPickHost', 'youth-pick-screen',
-            [0, 1, 2, 3, 4].map(i => ({ buttonId: `btnYouthPick${i}`, handler: () => { this._resolveYouthPick(i); } })),
-            false,
-        );
-        this._youthPickHost = host;
+        let host = this._youthPickHost;
+        if (!host) {
+            const mounted = await this._mountPreviewScreenHost(
+                'YouthPickHost', 'youth-pick-screen',
+                [0, 1, 2, 3, 4].map(i => ({ buttonId: `btnYouthPick${i}`, handler: () => { this._resolveYouthPick(i); } })),
+                false,
+            );
+            this._rebuildOpeningHost(mounted, () => { this._renderYouthPick(mounted); });
+            host = this._youthPickHost = mounted;
+        }
+        this._renderYouthPick(host);
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        return await new Promise<string>(resolve => { this._youthPickResolve = resolve; });
+    }
+
+    private _renderYouthPick(host: UIScreenPreviewHost): void {
+        const options = this._youthPickOptions;
         const i18n = services().i18n;
         const texts: Record<string, string> = {
             youthPickTitle: i18n.t('ui.opening.youth_pick.title'),
@@ -4024,9 +4057,6 @@ export class LobbyScene extends Component {
             }
         });
         host.binder?.setTexts(texts);
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        return await new Promise<string>(resolve => { this._youthPickResolve = resolve; });
     }
 
     private _resolveYouthPick(index: number): void {
@@ -5197,6 +5227,7 @@ export class LobbyScene extends Component {
         this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
             { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
         ], false);
+        this._rebuildOpeningHost(this._introHost, () => { this._refreshIntro(); });
         if (this._isNewPlayer) {
             this._openingFlow.start();
             this._recordOpeningPhase();
@@ -5379,6 +5410,7 @@ export class LobbyScene extends Component {
             this._showcaseHost = await this._mountPreviewScreenHost('InitialShowcaseHost', 'initial-showcase-screen', [
                 { buttonId: 'btnShowcaseNext', handler: () => { this._onClickShowcaseNext(); } },
             ], false);
+            this._rebuildOpeningHost(this._showcaseHost, () => { this._refreshShowcase(); });
         }
         this._showcaseHost.node.active = true;
         this._bringNodeToFront(this._showcaseHost.node);
@@ -6560,6 +6592,12 @@ export class LobbyScene extends Component {
         return !!host?.rebuildWhileVisible && host.hasPortraitVariant;
     }
 
+    /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
+     *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
+    private _installReloadGate(): void {
+        setOrientationReloadGate((to) => !this._isOpeningInProgress() && (to ? mayApplyHallOrientation(this._hallMountsDone, this._activeCanvasHostNames(), to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(this._activeCanvasHostNames())));
+    }
+
     private _activeCanvasHostNames(): string[] {
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         const names: string[] = [];
@@ -7420,7 +7458,13 @@ export class LobbyScene extends Component {
                 session: services().session,
                 translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; },
                 grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }); },
-                mountHost: (hostName, screenId, bindings: PrisonCellButtonBinding[]) => this._mountPreviewScreenHost(hostName, screenId, bindings),
+                mountHost: async (hostName, screenId, bindings: PrisonCellButtonBinding[]) => {
+                    const host = await this._mountPreviewScreenHost(hostName, screenId, bindings);
+                    host.rebuildWhileHidden = true;
+                    rebuildOnRotate(host, () => { this._prisonCell?.relayout(); });
+                    return host;
+                },
+                decorate: (binder) => { dressPortraitPopup(binder, ['btnClosePrison', 'btnPrisonPrev', 'btnPrisonNext', ...Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => `btnPrisonVisit${i}`)]); },
                 bringToFront: (node) => this._bringNodeToFront(node),
             });
         }
@@ -8709,6 +8753,13 @@ export class LobbyScene extends Component {
             { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
         ]);
 
+        // Rotation while a mirror page is open (or before it is shown): rebuild in place and restore its runtime texts
+        for (const host of [this._spiritFamilyOverviewHost, this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
+            if (!host) continue;
+            host.rebuildWhileHidden = true;
+            rebuildOnRotate(host, () => { this._mirrorRedraw.get(host)?.(); });
+        }
+
         // 命鏡低頻動效（BMV3-04）：霧化、呼吸光、英靈淡閃
         for (const host of [this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
             if (host) startMirrorAmbientMotion(host);
@@ -9572,8 +9623,12 @@ export class LobbyScene extends Component {
                 this._bringNodeToFront(host.node);
                 await host.showScreen('bloodline-mirror-loading-screen');
                 const overviewPayload = payload as SpiritFamilyOverviewOpenPayload | undefined;
-                this._applySpiritFamilyOverviewState(host.binder, overviewPayload);
-                await this._applyBloodlineMirrorTip(host.binder, overviewPayload);
+                const redraw = async (): Promise<void> => {
+                    this._applySpiritFamilyOverviewState(host.binder, overviewPayload);
+                    await this._applyBloodlineMirrorTip(host.binder, overviewPayload);
+                };
+                this._mirrorRedraw.set(host, () => { void redraw(); });
+                await redraw();
             },
             hide: () => {
                 this._spiritFamilyOverviewHost!.node.active = false;
@@ -10158,7 +10213,9 @@ export class LobbyScene extends Component {
     /** 開命鏡結果頁並蓋上結果文字；按鈕沿用 goBack，回到開啟前的畫面。 */
     private async _showBloodlineStageResult(uiId: UIID, host: UIScreenPreviewHost | null, texts: MirrorStageResultTexts): Promise<void> {
         await services().ui.open(uiId);
-        host?.binder?.setTexts(texts);
+        if (!host) return;
+        this._mirrorRedraw.set(host, () => { host.binder?.setTexts(texts); });
+        host.binder?.setTexts(texts);
     }
 
     /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
@@ -10201,8 +10258,7 @@ export class LobbyScene extends Component {
     public async openBloodlineInfusionResult(card: SpiritCard, duplicateCardValue: number, generalId?: string): Promise<boolean> {
         const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId);
         if (!texts) return false;
-        await services().ui.open(UIID.BloodlineMirrorAscension);
-        this._bloodlineMirrorAscensionHost?.binder?.setTexts(texts);
+        await this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, texts);
         return true;
     }
 

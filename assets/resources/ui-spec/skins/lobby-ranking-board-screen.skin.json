@@ -38,6 +38,53 @@
       "lineHeight": 28,
       "color": "secondaryLight",
       "overflow": "SHRINK"
+    },
+    "lrb.p.card.bg": {
+      "kind": "color-rect",
+      "color": "#0F1E4A",
+      "alpha": 250
+    },
+    "lrb.p.row.bg": {
+      "kind": "color-rect",
+      "color": "#1C357A",
+      "alpha": 240
+    },
+    "lrb.p.button.bg": {
+      "kind": "color-rect",
+      "color": "#1C357A",
+      "alpha": 240
+    },
+    "lrb.p.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 56,
+      "lineHeight": 66,
+      "color": "#F2D27A",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "lrb.p.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 42,
+      "lineHeight": 52,
+      "color": "#F4F1E6",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "lrb.p.label.note": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 50,
+      "color": "#F4F1E6",
+      "overflow": "CLAMP",
+      "isBold": false
+    },
+    "lrb.p.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "#050A18",
+      "alpha": 215
     }
   }
 }

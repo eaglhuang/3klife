@@ -291,6 +291,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
     public rebuildWhileReloadDeferred: (() => boolean) | null = null;
     /** 開著時轉向要就地重建（大廳的場景重載在子畫面開著時會延後，舊方向版面會被切掉、按鈕按不到） */
     public rebuildWhileVisible = false;
+    /** With rebuildWhileVisible: rebuild even while hidden (pages mounted up front and shown later) */
+    public rebuildWhileHidden = false;
     /** 只用橫屏版面（不套直屏變體）；學府打斷宿主在 ACADEMY_MOBILE_UI_ON 關閉時設為 true，掛載前設定 */
     public landscapeOnly = false;
     /** 目前畫面的直屏節點改版表；插槽片段是切換時才載入，載入後也要套同一份 */
@@ -313,8 +315,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         if (!mgr) return;
         this._unsubOrientation = mgr.on('changed', (info) => {
             if (!this._isHostUsable()) return;
-            // 大廳由換場景重載處理方向改變（做法 C）；例外：開著且要求就地重建的畫面，或大廳彈窗開著使重載延後的宿主
-            if (!hostRebuildsInPlace(orientationReloadHandlesCurrentScene(), this.rebuildWhileVisible, this.node.activeInHierarchy) && !this.rebuildWhileReloadDeferred?.()) return;
+            // 大廳由換場景重載處理方向改變（做法 C）；例外：開著且要求就地重建的畫面（隱藏中也要重建的宿主），或大廳彈窗開著使重載延後的宿主
+            if (!hostRebuildsInPlace(orientationReloadHandlesCurrentScene(), this.rebuildWhileVisible, this.rebuildWhileHidden || this.node.activeInHierarchy) && !this.rebuildWhileReloadDeferred?.()) return;
             if (!needsOrientationRebuild(this._mountedOrientation, info.orientation, this._hasPortraitVariant)) return;
             // 重建會回到 JSON 預設狀態：先記下執行期設過的 active（例如 show() 關掉的節點），重建後補回
             const activeSnapshot = this._binder?.snapshotActives() ?? {};

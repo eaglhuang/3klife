@@ -11,14 +11,15 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources, Vec2 } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
-import { peekOrientation } from '../core/OrientationManager';
+import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+import { createRotateRemount } from '../core/OrientationSceneReload';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
@@ -218,12 +219,19 @@ export class GeneralListComposite extends CompositePanel {
     private _npcDialogueDevEntry = false;
     private _avatarRows: Array<{ row: Node; generalId: string; requested: boolean }> = [];
     private _avatarScrollBound = false;
-    /** 掛載時的版本；轉向時場景會重載，不必中途換 */
+    /** Layout variant this panel was mounted with; the scene reload is deferred while the list is open, so it remounts itself */
     private _portrait = false;
+    private _offRotate: (() => void) | null = null;
+    private readonly _remountOnRotate = createRotateRemount(
+        () => this.isValid && this.node.active && this._isMounted && this._portrait !== (peekOrientation() === 'portrait'),
+        () => this._remount(),
+    );
 
     // ── 生命週期 ─────────────────────────────────────────────
 
     protected onDestroy(): void {
+        this._offRotate?.();
+        this._offRotate = null;
         this.unmount();
         this._isMounted = false;
         this._binder = null;
@@ -253,11 +261,8 @@ export class GeneralListComposite extends CompositePanel {
             nodeActive: this.node.active,
         });
 
-        if (!this._isMounted) {
-            this._clearLegacySceneChildren();
-            this._portrait = peekOrientation() === 'portrait';
-            await this.mount('general-list-screen');
-            this._isMounted = true;
+        if (!this._isMounted || this._portrait !== (peekOrientation() === 'portrait')) {
+            await this._mountScreen();
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] mount completed', {
                 childCount: this.node.children.length,
             });
@@ -272,6 +277,32 @@ export class GeneralListComposite extends CompositePanel {
             sortKey: this._sortKey,
             sortAsc: this._sortAsc,
         });
+    }
+
+    private async _mountScreen(): Promise<void> {
+        if (this._isMounted) this.unmount();
+        this._isMounted = false;
+        this._clearLegacySceneChildren();
+        this._avatarScrollBound = false;
+        this._glossaryPopup = null;
+        this._npcDialogueMenuNode = null;
+        this._headerBaseLabels = {};
+        this._portrait = peekOrientation() === 'portrait';
+        await this.mount('general-list-screen');
+        this._isMounted = true;
+        this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
+    }
+
+    /** Rotation while open: same data, filter, sort and retirement selection, back at the same top row */
+    private async _remount(): Promise<void> {
+        const scroll = (): ScrollView | null => this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(ScrollView) ?? null;
+        const topRow = Math.floor((scroll()?.getScrollOffset().y ?? 0) / this._rowPitch());
+        await this._mountScreen();
+        this._syncNpcDialogueDevToolbarVisibility();
+        this._ensureRetirementToolbar();
+        await this._repopulate();
+        if (topRow > 0) scroll()?.scrollToOffset(new Vec2(0, topRow * this._rowPitch()));
+        this._loadVisibleAvatars();
     }
 
     public hide(): void {
@@ -570,6 +601,8 @@ export class GeneralListComposite extends CompositePanel {
     /** 清除場景中遺留的舊版 GeneralList 子節點，避免與新 screen 疊在一起。 */
     private _clearLegacySceneChildren(): void {
         for (const child of [...this.node.children]) {
+            // detach first: destroy() is deferred and a remount must not find the old __safeArea
+            child.removeFromParent();
             child.destroy();
         }
     }
