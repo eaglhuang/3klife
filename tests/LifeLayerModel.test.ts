@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { LIFE_GRAY_DISTRICTS, doingText, enterableDistricts, inDistrict, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
+import { LIFE_GRAY_DISTRICTS, activityTone, doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
 import type { LayerPerson, LifeDistrict } from '../assets/scripts/ui/life/LifeLayerModel';
 
 const DISTRICTS = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-districts.json'), 'utf8')) as { districts: LifeDistrict[] }).districts;
@@ -36,8 +36,8 @@ export function createLifeLayerModelSuite(): TestSuite {
         assert.isFalse(placeSignature(a) === placeSignature([who('a', 'gov_hall'), a[1], a[2]]));
     });
 
-    suite.test('正在做什麼是整句，缺譯用中文後備；不認得的活動算閒晃', () => {
-        const tr = (_k: string, zh: string, ...args: string[]): string => zh.replace('{0}', args[0]);
+    suite.test('正在做什麼是整句帶地點參數；不認得的活動算閒晃', () => {
+        const tr = (k: string, ...args: string[]): string => ({ 'life.layers.doing.drink': '在{0}喝酒', 'life.layers.doing.idle': '在{0}閒晃' } as Record<string, string>)[k].replace('{0}', args[0]);
         assert.equals('在酒樓喝酒', doingText('drink', '酒樓', tr));
         assert.equals('在酒樓閒晃', doingText('???', '酒樓', tr));
     });
@@ -50,6 +50,12 @@ export function createLifeLayerModelSuite(): TestSuite {
         const have = street.shops.map((v) => v.spot);
         assert.equals('', want.filter((id) => have.indexOf(id) < 0).join());
         assert.isTrue(street.shops.every((v) => v.x - v.w / 2 >= 0 && v.x + v.w / 2 <= street.width && v.base >= 0 && v.base + v.h <= street.height));
+    });
+
+    suite.test('狀態卡：五種心情都有表情圖，每種活動都有色票五維色', () => {
+        for (const m of ['warm', 'cold', 'angry', 'drunk', 'neutral'] as const) assert.isTrue(!!MOOD_EMOTE[m]);
+        const palette = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'ui-palette.json'), 'utf8')) as { styles: { D: { 五維: Record<string, string> } } };
+        for (const a of ['sleep', 'train', 'drink', 'read', 'tea', 'idle', 'quarrel', 'reconcile', '???']) assert.isTrue(!!palette.styles.D.五維[activityTone(a)]);
     });
 
     return suite;

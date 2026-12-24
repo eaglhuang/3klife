@@ -32,11 +32,12 @@ export function createLifeLayers34Suite(): TestSuite {
         assert.equals(solo.b, 'eat');
         for (const k of Object.keys(d)) assert.isTrue(!!venueDoingIcon('mkt_teahouse', d[k]));
     });
-    suite.test('短劇樣品：台詞表接上的 4 齣能上場，其餘不上', () => {
+    suite.test('短劇台詞：30 齣三拍三結局齊全（上不上場另由關係決定）', () => {
         const read = (f: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', f), 'utf8'));
         const lines = read('life-theater-lines.json').lines;
         const ready = playableTheaters(normalizeLifeTheaterData(read('life-theater-30.json')), (k) => !!lines[k]?.['zh-TW']);
-        assert.equals('t01,t02,t03,t21', ready.map((t) => t.id).sort().join());
+        assert.equals(30, ready.length);
+        assert.isTrue(ready.every((t) => t.endings.every((e) => !!lines[e.textKey]?.['zh-TW'])), '三個結局都要有台詞');
     });
     return suite;
 }

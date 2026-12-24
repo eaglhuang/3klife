@@ -15,7 +15,7 @@ import catalogJson from '../assets/resources/data/life-skill-catalog.json';
 import requestJson from '../i18n-requests/life-work-1223.json';
 import enterRequestJson from '../i18n-requests/life-workbtn-1224.json';
 import { LIFE_WORK_ENTER_ZH } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
-import { workEnterText, workWageText } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
+import { playButtonKey, workEnterText, workWageText } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
 
 const VENUES = ['mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'mkt_grocery', 'out_ferry', 'mkt_pharmacy'];
 const who = (generalId: string, personality: LifeWorker['personality'], level = 0): LifeWorker => ({ generalId, personality, levelOf: () => level });
@@ -219,6 +219,11 @@ export function createLifeWorkSuite(): TestSuite {
         assert.isFalse(desk.work(req('out_ferry'), 'ok').ok);
         assert.equals(desk.left('zhao-yun', '190-1', 'out_ferry'), 0);
         assert.equals(desk.left('zhao-yun', '190-1', 'mkt_smithy'), LIFE_WORK.perSeason - 4);
+    });
+
+    suite.test('打工店的小玩法鈕改叫免費練習，其他店照舊', () => {
+        assert.equals('life.shop_game.free_practice', playButtonKey('mkt_smithy'));
+        assert.equals('life.shop_game.play', playButtonKey('mkt_gamble_none'));
     });
 
     return suite;

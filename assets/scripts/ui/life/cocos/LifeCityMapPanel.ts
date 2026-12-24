@@ -18,7 +18,7 @@ import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
 import type { MapCam } from '../LifeMarketMapModel';
 import type { LifeSlot } from '../../../core/life/types';
-import { doingText, enterableDistricts, inDistrict, placePins, placeSignature } from '../LifeLayerModel';
+import { doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../LifeLayerModel';
 import type { LayerPerson, LifeDistrict, ZoneRect } from '../LifeLayerModel';
 import { RADIAL_MENU_MAX_SEC } from '../LifeRadialMenuModel';
 import { qheadCast } from './LifeCityQHeadLayer';
@@ -29,6 +29,18 @@ import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } fro
 import { findButtonSize } from '../LifeFindButtonLayout';
 import { portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
+
+/** doingText 的中文後備；{0}＝地點 */
+const DOING_ZH: Readonly<Record<string, string>> = {
+    'life.layers.doing.sleep': '在{0}睡覺',
+    'life.layers.doing.train': '在{0}練功',
+    'life.layers.doing.drink': '在{0}喝酒',
+    'life.layers.doing.read': '在{0}看書',
+    'life.layers.doing.tea': '在{0}喝茶',
+    'life.layers.doing.idle': '在{0}閒晃',
+    'life.layers.doing.quarrel': '在{0}跟人鬥嘴',
+    'life.layers.doing.reconcile': '在{0}跟人和好',
+};
 
 const C_SCRIM = lifeColor('lifeInk', 170);
 const C_PANEL = lifeColor('lifeTealDeep', 250);
@@ -340,7 +352,7 @@ export class LifeCityMapPanel extends Component {
     }
 
     private doingOf(p: LayerPerson): string {
-        return doingText(p.activity, p.place, (k, zh, ...a) => this.text(k, zh, ...a));
+        return doingText(p.activity, p.place, (k, ...a) => this.text(k, DOING_ZH[k], ...a));
     }
 
     /** 左下的圓角長條（右邊留給找人鈕）；回傳節點與寬高 */
@@ -380,7 +392,7 @@ export class LifeCityMapPanel extends Component {
                 const size = this.cardSize();
                 const cx = Math.max(size.w / 2 + 4, Math.min(this.w - size.w / 2 - 4, pin.x));
                 const above = pin.y + d / 2 + size.h / 2 + 4;
-                this.card = personCard(this.content, { name: p.name, doing: this.doingOf(p), avatar: p.avatar, female: p.female }, size.w, size.h);
+                this.card = personCard(this.content, { name: p.name, doing: this.doingOf(p), avatar: p.avatar, female: p.female, activity: p.activity, mood: p.mood ? MOOD_EMOTE[p.mood] : null }, size.w, size.h);
                 this.card.setPosition(cx, above + size.h / 2 < this.h * 0.9 ? above : pin.y - d / 2 - size.h / 2 - 4, 0);
             });
         }
@@ -455,6 +467,8 @@ export class LifeCityMapPanel extends Component {
             doing: person ? this.doingOf(person) : this.doingOf({ activity: 'idle', place: this.zoneName('mkt') } as LayerPerson),
             avatar: person ? person.avatar : cast ? `${cast.path}/texture` : null,
             female: person ? person.female : !!cast?.female,
+            activity: person?.activity,
+            mood: person?.mood ? MOOD_EMOTE[person.mood] : null,
         }, size.w, size.h);
         this.card.setPosition(w / 2, bottom + size.h / 2, 0);
     }

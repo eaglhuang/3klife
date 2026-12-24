@@ -27,7 +27,7 @@ import {
 import type { TheaterCue, TheaterEnding, TheaterEntry, TheaterRelation } from '../../../core/life/LifeTheater';
 import {
     buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
-    isShowableLine, LifeStoryOpening, angerAnchor,
+    isShowableLine, localizedLine, LifeStoryOpening, angerAnchor,
 } from '../LifeStoryFlow';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { pickPortraitPath } from '../LifeActorHead';
@@ -47,13 +47,13 @@ import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
 
-/** 短劇台詞原文（依目前語系；該語系空白就當沒有） */
+/** 短劇台詞原文（依目前語系；該語系空白就顯示繁中） */
 function theaterLine(key: string): string {
     const row = (theaterLinesJson as unknown as { lines: Record<string, Record<string, string>> }).lines[key];
     if (!row) return '';
     let locale = 'zh-TW';
     try { locale = services().i18n.currentLocale; } catch { /* 測試環境沒有服務：用繁中 */ }
-    return row[locale] ?? '';
+    return localizedLine(row, locale);
 }
 
 const ICON_NODE = 'LifeStoryIcon';
