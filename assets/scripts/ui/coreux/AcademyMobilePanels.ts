@@ -15,8 +15,11 @@ import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
 import type { MobileArt, AcademyMobileScreen, MobileRegion } from './AcademyMobileLayout';
 
 const PAD = 8;
-const TAP = 60;
+/** 按鈕高（設計單位）：與 AcademyMobileLayout 同，360x640 約 60 螢幕像素以上 */
+const TAP = 68;
 const FONT = 14;
+/** 返回鈕字級 */
+const BTN_FONT = 16;
 const GAP = 8;
 const BACK_W = 64;
 
@@ -57,7 +60,7 @@ function backdrop(out: UxItem[], f: UxFrame, art: MobileArt, mobile: AcademyMobi
 
 /** 右上返回鈕：動作同面板的關閉動作 */
 function backButton(out: UxItem[], regions: MobileRegion[], fr: ReturnType<typeof frameOf>, action: string, label: string): void {
-    out.push({ k: 'button', name: 'MobileBack', action, style: 'danger', label, size: FONT, icon: 'left', x: fr.backX, y: fr.top, w: BACK_W, h: TAP });
+    out.push({ k: 'button', name: 'MobileBack', action, style: 'danger', label, size: BTN_FONT, icon: 'left', x: fr.backX, y: fr.top, w: BACK_W, h: TAP });
     regions.push({ name: 'back', rect: rectOf(fr.backX, fr.top, BACK_W, TAP) });
 }
 
