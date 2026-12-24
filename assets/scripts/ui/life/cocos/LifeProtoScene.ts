@@ -47,6 +47,7 @@ import { layoutLordChoice } from '../LifeLordStepIn';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import duoLinesJson from '../../../../resources/data/life-duo-lines.json';
 import { planShopScene, type ShopScenePerson } from '../LifeShopScene';
+import { LifeVenueCardHost } from './LifeVenueCardHost';
 import { LIFE_SHOP_SCENE_ZH } from './LifeShopSceneZh';
 import type { DuoLine } from '../LifeDuoLines';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
@@ -612,6 +613,7 @@ export class LifeProtoScene extends Component {
     private civilians: CivilianStreetLayer | null = null;
     /** 店內全身小人層（PROG-2-12532） */
     private venueFigures: LifeVenueFigureLayer | null = null;
+    private venueCard: LifeVenueCardHost | null = null;
     /** 左側頭像欄：在場但沒有全身圖（或站位滿了）的武將 */
     private avatarColumn: LifeVenueRosterRailView | null = null;
     private passerbyTalk: PasserbyTalkLayer | null = null;
@@ -3416,6 +3418,7 @@ export class LifeProtoScene extends Component {
         const layer = this.venueFigures;
         if (!layer) return;
         layer.hide();
+        this.venueCard?.close();
         this.figureShown = new Set<string>();
         const inShop = this.isShopInterior();
         const onStreet = !this.opts.visit || this.isPlayerStreet();
@@ -3427,8 +3430,11 @@ export class LifeProtoScene extends Component {
         const people: ShopScenePerson[] = [];
         const slotNow = slotOfSeq(this.slotSeq);
         for (const a of this.actors) {
-            if (a.sceneId !== this.practiceSceneId || !a.figure) continue;
-            entries.push({ id: a.id, path: a.figure.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: this.walkSheetOf(a.id) });
+            if (a.sceneId !== this.practiceSceneId) continue;
+            const own = a.figure ? null : this.headPickOf(a.id); // 沒全身圖：本人大頭坐桌後（借來的臉不用）
+            const art = a.figure ?? (own && !own.borrowed ? own.path : null);
+            if (!art) continue;
+            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure });
             people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow), working: this.workedHere.has(a.id) });
         }
         const duoLines = (duoLinesJson as unknown as { lines: DuoLine[] }).lines;
@@ -3445,7 +3451,34 @@ export class LifeProtoScene extends Component {
     /** 點店內小人：進劇情畫面（PROG-2-12533）：店景當底、武將名與一句話、做事／搭話／離開 */
     private onVenueFigureTap(id: string): void {
         const a = this.actors.find((x) => x.id === id);
-        if (a) this.openFigureStory(a, this.practiceSceneId, this.nextChatLine(a));
+        if (a) this.venueCardHost().open(id);
+    }
+
+    /** 建築內的圓形選單、狀態卡與挑句（LifeVenueCardHost） */
+    private venueCardHost(): LifeVenueCardHost {
+        return this.venueCard ??= new LifeVenueCardHost({
+            parent: this.node,
+            size: () => ({ w: this.w, h: this.h }),
+            tr: (key, fallback, ...args) => this.tr(key, fallback, ...args),
+            realIdOf: (id) => this.realIdOfActor(id),
+            nameOf: (id) => this.nameOf(id),
+            headPath: (id) => this.headPickOf(id).path,
+            personality: (id) => this.rosterPersonalityOf(id),
+            mood: (id) => this.states.find((s) => s.generalId === id)?.mood ?? 0,
+            needs: (id) => this.social?.needsOf(id) ?? null,
+            presentIds: () => this.actors.filter((a) => a.sceneId === this.practiceSceneId).map((a) => a.id),
+            venueId: () => this.practiceSceneId,
+            slot: () => slotOfSeq(this.slotSeq),
+            season: () => String(seasonOfQuarter(this.quarter)),
+            doingOf: (id) => this.venueFigures?.doingOf(id),
+            anchorOf: (id) => this.venueFigures?.anchorOf(id) ?? null,
+            say: (id, text) => { this.venueFigures?.say(id, text); },
+            openStory: (id, line) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (who && this.isShopInterior()) this.openFigureStory(who, this.practiceSceneId, line);
+            },
+            storyOpen: () => !!this.node.getChildByName('FigureStory')?.active,
+        });
     }
 
     /** 依目前季度與時段更新時段光線（大街與店內共用；轉向後 relayout 會再呼叫） */
@@ -3483,7 +3516,7 @@ export class LifeProtoScene extends Component {
             page.node.destroy();
             if (action.startsWith('who:')) {
                 const other = this.actors.find((x) => x.id === action.slice(4)) ?? a;
-                this.openFigureStory(other, venueId, this.nextChatLine(other));
+                this.venueCardHost().story(other.id);
                 return;
             }
             if (action === 'leave') return;
@@ -3491,7 +3524,7 @@ export class LifeProtoScene extends Component {
             const kind = plan.kinds[idx];
             if (kind === 'do') this.openVenueChoice(a, venueId);
             else if (kind === 'practice' && spot) this.onPracticeSpot(spot);
-            else this.openFigureStory(a, venueId, this.nextChatLine(a));
+            else this.venueCardHost().story(a.id);
         });
         page.show();
         page.render();
@@ -4619,6 +4652,7 @@ export class LifeProtoScene extends Component {
         this.anim.update(dt);
         this.syncWalkFigures(dt);
         this.venueFigures?.tick(dt);
+        this.venueCard?.tick(dt, !this.isShopInterior() || !!this.node.getChildByName('FigureStory')?.active);
         this.symbols.tick(dt);
         this.lighting.update(dt);
         this.refreshSwipeHint();
@@ -5084,6 +5118,7 @@ export class LifeProtoScene extends Component {
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('venueFigures.hide', () => this.venueFigures?.hide());
+        step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('dailyActIcons.clear', () => this.dailyActIcons.clear());
         step('radial.close', () => this.radial?.close());
         step('walkFigures.clear', () => this.clearWalkFigures());

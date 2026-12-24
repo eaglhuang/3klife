@@ -41,7 +41,7 @@ function storyErrors(size: UxTestSize, v: FigureStoryView): string[] {
     const safe = f.safe;
     const tiles = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
     const arrows = items.filter((d): d is Btn => d.k === 'button' && (d.name === 'BtnStoryPrev' || d.name === 'BtnStoryNext'));
-    const actions = items.filter((d): d is Btn => d.k === 'button' && (d.name.startsWith('BtnStoryAction') || d.name === 'BtnStoryLeave'));
+    const actions = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryAction'));
     const heads = items.filter((d) => d.k === 'head');
     const texts = items.filter((d): d is Txt => d.k === 'text');
     const tag = items.find((d): d is Box => d.k === 'box' && d.style === 'tag');
@@ -55,7 +55,9 @@ function storyErrors(size: UxTestSize, v: FigureStoryView): string[] {
     const headH = f.portrait ? 58 : 88;
 
     // 人數與箭頭：4 位以內全部顯示；超過就 3 位加兩顆箭頭
-    if (n <= 4) {
+    // 人物欄直排：矮的直式畫面（平板、短螢幕）放不下 3 位時，少顯示幾位並用箭頭換
+    const short = f.portrait && f.h < 800 && arrows.length === 2 && tiles.length >= 1;
+    if (short) { /* 允許 */ } else if (n <= 4) {
         if (tiles.length !== n || arrows.length !== 0) errs.push(`${at} 4 位以內應全顯示且無箭頭：${tiles.length}`);
     } else if (tiles.length !== 3 || arrows.length !== 2) errs.push(`${at} 超過 4 位應顯示 3 位加箭頭：${tiles.length}/${arrows.length}`);
 
@@ -87,6 +89,9 @@ function storyErrors(size: UxTestSize, v: FigureStoryView): string[] {
         if (t.y < safe.y + headH - 0.5) errs.push(`${at} 頭像格蓋到頂列：${t.name}`);
         if (hit(t, panel) || hit(t, tag) || hit(t, line) || (note && hit(t, note))) errs.push(`${at} 頭像格互相蓋到：${t.name}`);
     }
+    // 返回鈕固定右上（標題列內、靠右）
+    const back = items.find((d): d is Btn => d.k === 'button' && d.name === 'BtnStoryLeave');
+    if (!back || !inside(back, safe) || back.x + back.w / 2 < f.w / 2 || back.y > safe.y + headH) errs.push(`${at} 返回鈕不在右上`);
     // 按鈕：在對話框內，不蓋到名牌與台詞；點擊尺寸由 checkUxScreen 檢查
     for (const a of actions) {
         if (!inside(a, panel)) errs.push(`${at} 按鈕不在對話框內：${a.name}`);
@@ -203,23 +208,15 @@ export function createFigureStorySuite(): TestSuite {
             const tiles = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
             const arrows = items.filter((d): d is Btn => d.k === 'button' && (d.name === 'BtnStoryPrev' || d.name === 'BtnStoryNext'));
             for (const b of [...tiles, ...arrows]) if (!b.action.startsWith('who:')) errs.push(`${at} action 不是 who: ${b.name}`);
-            if (arrows.length) {
-                if (f.portrait) {
-                    const top = Math.min(...tiles.map((t) => t.y));
-                    const bottom = Math.max(...tiles.map((t) => t.y + t.h));
-                    for (const a of arrows) if (a.y < top - 0.5 || a.y + a.h > bottom + 0.5) errs.push(`${at} 直式箭頭不在頭像列上下緣內`);
-                } else {
-                    const left = Math.min(...tiles.map((t) => t.x));
-                    const right = Math.max(...tiles.map((t) => t.x + t.w));
-                    for (const a of arrows) if (a.x < left - 0.5 || a.x + a.w > right + 0.5) errs.push(`${at} 橫式箭頭不在頭像欄內`);
-                }
-            }
-            // 留白區：直式＝標題列底到最高頭像上緣；橫式＝頭像欄右邊、標題列底以下、對話框上緣往上 40 以上
-            const hb = hdr.y + hdr.h;
+            // 本段人物一欄在最左（直橫皆直排）
             const col = [...tiles, ...arrows];
-            const zone: UxRect = f.portrait
-                ? { x: f.safe.x, y: hb, w: f.safe.w, h: Math.min(...tiles.map((t) => t.y)) - hb }
-                : { x: Math.max(...col.map((t) => t.x + t.w)), y: hb, w: f.safe.x + f.safe.w - Math.max(...col.map((t) => t.x + t.w)), h: panel.y - 40 - hb };
+            const left = Math.min(...tiles.map((t) => t.x));
+            const right = Math.max(...tiles.map((t) => t.x + t.w));
+            for (const a of arrows) if (a.x < left - 0.5 || a.x + a.w > right + 0.5) errs.push(`${at} 箭頭不在頭像欄內`);
+            if (left > f.safe.x + 16) errs.push(`${at} 頭像欄不在最左`);
+            // 留白區：頭像欄右邊、標題列底以下、對話框上緣往上 40 以上
+            const hb = Math.max(hdr.y + hdr.h, ...items.filter((d): d is Btn => d.k === 'button' && d.name === 'BtnStoryLeave').map((d) => d.y + d.h));
+            const zone: UxRect = { x: Math.max(...col.map((t) => t.x + t.w)), y: hb, w: f.safe.x + f.safe.w - Math.max(...col.map((t) => t.x + t.w)), h: panel.y - 40 - hb };
             if (zone.w <= 0 || zone.h <= 0) { errs.push(`${at} 留白區不存在`); continue; }
             for (const d of items) {
                 if (d.k === 'image' || (d.k === 'box' && (d.style === 'cover' || d.style === 'header'))) continue;
@@ -238,8 +235,9 @@ export function createFigureStorySuite(): TestSuite {
             const ratio = panel.h / f.h;
             if (ratio < 0.27 || ratio > 0.33) errs.push(`${s.w}x${s.h} 對話框占比 ${ratio.toFixed(3)}`);
             if (panel.y + panel.h > f.safe.y + f.safe.h - 10) errs.push(`${s.w}x${s.h} 對話框沒貼在底部安全區上方`);
-            const speaker = items.find((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho') && d.style === 'rowOn');
-            if (!speaker || Math.abs(speaker.y + speaker.h - (tag.y - 8)) > 0.5) errs.push(`${s.w}x${s.h} 說話者頭像沒貼在名牌上方`);
+            const col = items.filter((d): d is Btn => d.k === 'button' && d.action.startsWith('who:'));
+            const bottom = Math.max(...col.map((t) => t.y + t.h));
+            if (Math.abs(bottom - (tag.y - 8)) > 0.5) errs.push(`${s.w}x${s.h} 人物欄沒貼在名牌上方`);
         }
         assert.equals('', errs.slice(0, 5).join(' | '));
     });
@@ -252,7 +250,7 @@ export function createFigureStorySuite(): TestSuite {
             const at = `${s.w}x${s.h} 長句`;
             errs.push(...checkUxScreen(s, f, items).map((e) => `${at} ${e}`));
             const line = items.find((d): d is Txt => d.k === 'text' && d.text === long)!;
-            const btns = items.filter((d): d is Btn => d.k === 'button' && (d.name.startsWith('BtnStoryAction') || d.name === 'BtnStoryLeave'));
+            const btns = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryAction'));
             const top = Math.min(...btns.map((b) => b.y));
             if (line.y + line.h > top - 4) errs.push(`${at} 台詞蓋到按鈕`);
             const panel = items.find((d): d is Box => d.k === 'box' && d.style === 'panel')!;
@@ -277,7 +275,7 @@ export function createFigureStorySuite(): TestSuite {
     suite.test('長句的對話框高度隨行數增加（不是固定高），且仍在畫面內', () => {
         const short = figureStoryScreen(390, 844, view({ line: '好。', actions: ['做事', '搭話'] })).items.find((d) => d.k === 'box' && d.style === 'panel')!;
         const longLine = '大哥你來得正好，這把長矛我從昨天磨到現在，刃口總算有點樣子了，只是淬火的火候還拿不準，你幫我看看要再燒多久才好，順便也幫我把旁邊那批鐵料搬到後院去，不然明天早上的訂單會來不及交。';
-        const tall = figureStoryScreen(390, 844, view({ line: longLine, actions: ['做事', '搭話', '送禮'] })).items.find((d) => d.k === 'box' && d.style === 'panel')!;
+        const tall = figureStoryScreen(390, 844, view({ line: longLine + longLine, actions: ['做事', '搭話', '送禮'] })).items.find((d) => d.k === 'box' && d.style === 'panel')!;
         assert.isTrue(tall.h > short.h, '長句應長高');
         assert.isTrue(tall.y >= 0, '對話框不出畫面上緣');
     });

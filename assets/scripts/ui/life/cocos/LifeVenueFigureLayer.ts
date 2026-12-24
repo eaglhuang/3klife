@@ -2,7 +2,8 @@
  * LifeVenueFigureLayer.ts — 店內全身小人層（PROG-2-12532）
  *
  *  - 進店（非大街）時，在場景底圖上依站位放武將的 Q 版全身圖：近大遠小、近的蓋住遠的（站位與縮放見 LifeVenueSlots）。
- *  - 沒有 Q 版圖的人不畫（呼叫端沿用現況小圓點頭像），所以缺圖不會壞畫面。
+ *  - 沒有 Q 版全身圖的人：呼叫端給本人大頭（seated），坐在桌後遮住下半身；連大頭都沒有才不畫（左側頭像欄）。絕不借別人的圖。
+ *  - 每個人做不同的事（LifeVenueDoings）：行程動作優先，閒著的人分吃喝、聊天、下棋、練武等。
  *  - 點小人回呼 onTap(id)；觸控要 TOUCH_START 與 TOUCH_END 都接，否則點擊會穿到底下的場景。
  *  - 每人一組節點：腳下影子＋身體（輕微呼吸，腳底不動）；泡泡另放最上層，不會被近處的人蓋住。
  *  - 店裡有設泡泡（life-venue-slots.json 的 bubbles）時，由實際畫出的人中最遠的那位（y 最小）隔幾秒冒一次；say() 可讓指定的人說話。
@@ -12,11 +13,13 @@
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
 import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
 import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
+import { assignVenueDoings, venueDoingIcon, type VenueDoing } from '../LifeVenueDoings';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
-import { shopActIcon, type ShopAct, type ShopScenePlan, type ShopSceneTalk } from '../LifeShopScene';
+import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
 
 /** 店內動作：第一組對話開始的延遲秒數、動作的小節奏（打鐵、舉杯、點頭、端茶） */
 const TALK_START_SEC = 1.5;
@@ -41,12 +44,18 @@ export interface VenueFigureEntry {
     readonly sortKey: string;
     /** 走路格圖設定（有＝站著的待機格圖，載入失敗就退回上面的全身圖）；沒有就只畫全身圖 */
     readonly walk?: WalkSheetConfig | null;
+    /** path 是本人大頭（沒有全身圖）：畫在桌後，下半身遮住 */
+    readonly seated?: boolean;
 }
 
 export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
 
 /** 已載入的小人：頭頂位置（泡泡用） */
 interface ShownFigure { readonly cx: number; readonly headY: number; readonly unit: number }
+
+/** 大頭座位：大頭邊長與桌面高度占身高的比例 */
+const SEAT_HEAD_FRAC = 0.66;
+const SEAT_TABLE_FRAC = 0.34;
 
 export class LifeVenueFigureLayer {
     private readonly root: Node;
@@ -59,6 +68,7 @@ export class LifeVenueFigureLayer {
     private bubbleRoot: Node | null = null;
     private bubble: Node | null = null;
     private viewHalfW = 0;
+    private doings: Readonly<Record<string, VenueDoing>> = {};
 
     constructor(parent: Node) {
         this.root = newUiNode('VenueFigures', parent);
@@ -79,7 +89,8 @@ export class LifeVenueFigureLayer {
         const bubble = slots.bubbles?.[venueId];
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
         const talks = plan?.talks ?? [];
-        const acts: Readonly<Record<string, ShopAct>> = plan?.acts ?? {};
+        const doings = assignVenueDoings(venueId, placed.map((p) => bySortKey.get(p.id)?.id ?? p.id), plan?.acts ?? {});
+        this.doings = doings;
         // placed 依 y 由小到大，第一位就是實際畫出的人中最遠的那位（只有一人就是他）
         const speaker = talks.length > 0 ? undefined : bySortKey.get(placed[0].id)?.id;
         // 先建：貼圖已快取時載入回呼可能立刻執行；下面每人依序插到它前面，所以泡泡永遠在最上層
@@ -124,10 +135,33 @@ export class LifeVenueFigureLayer {
                     this.bodies.push(node);
                     this.breathe(node, p.order * 0.35);
                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
-                    this.decorate(node, group, venueId, acts[e.id] ?? 'idle', { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token);
+                    this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token);
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
+            const loadSeat = (): void => {
+                resources.load(`${e.path}/texture`, Texture2D, (err, tex) => {
+                    if (err || !tex || token !== this.token || !node.isValid) return;
+                    tex.addRef();
+                    this.textures.push(tex);
+                    const f = new SpriteFrame();
+                    f.texture = tex;
+                    cropFace(f, e.path, tex);
+                    node.getComponent(Sprite)!.spriteFrame = f;
+                    const side = fh * SEAT_HEAD_FRAC;
+                    const left = venueFigureClampLeft(cx - side / 2, side, viewW);
+                    const mid = left + side / 2;
+                    const tableTop = footY + fh * SEAT_TABLE_FRAC;
+                    placeBox(node, left, tableTop - side * 0.12, side, side);
+                    this.addTable(group, mid, footY, side, fh * SEAT_TABLE_FRAC);
+                    group.active = true;
+                    const headY = tableTop + side * 0.88;
+                    this.figures.set(e.id, { cx: mid, headY, unit: rect.h });
+                    this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token);
+                    if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
+                });
+            };
+            if (e.seated) { loadSeat(); continue; }
             if (!e.walk) { loadFull(); continue; }
             // 有走路格圖：先載格圖，載失敗才退回全身圖（loadFull）
             const cfg = e.walk;
@@ -153,7 +187,7 @@ export class LifeVenueFigureLayer {
                 this.walkViews.push(view);
                 group.active = true;
                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
-                this.decorate(view.node, group, venueId, acts[e.id] ?? 'idle', { cx: bodyX, headY: footY + fh, fh }, p.order, token);
+                this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token);
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
@@ -161,26 +195,54 @@ export class LifeVenueFigureLayer {
         return shown;
     }
 
+    /** 座位前的小桌：遮住大頭圖以下的位置 */
+    private addTable(group: Node, cx: number, footY: number, side: number, h: number): void {
+        const n = newUiNode('Table', group);
+        n.setPosition(cx, footY, 0);
+        const g = n.addComponent(Graphics);
+        const w = side * 1.15;
+        g.fillColor = hexToColor(String(tokens.colors.surfaceMidGray));
+        g.roundRect(-w * 0.36, 0, w * 0.72, h * 0.8, h * 0.12);
+        g.fill();
+        g.fillColor = hexToColor(String(tokens.colors.surfaceControl));
+        g.strokeColor = hexToColor(String(tokens.colors.textMidGray));
+        g.lineWidth = 2;
+        g.roundRect(-w / 2, h * 0.68, w, h * 0.32, h * 0.12);
+        g.fill();
+        g.stroke();
+    }
+
     /**
-     * 店內動作（程式動畫）：鐵匠打鐵＝上下敲；酒樓喝酒＝舉杯搖晃；茶館聊天＝點頭；端茶端酒＝小步側移。
-     * 動作掛在身體節點上（只動位置或角度，不碰呼吸的縮放）；頭上放一個動作圖示。idle 不動。
+     * 店內動作（程式動畫）：打鐵＝上下敲；練武＝左右出招；喝酒、吃東西＝舉杯搖晃；聊天、下棋＝點頭；端茶、買東西＝小步側移。
+     * 動作掛在身體節點上（只動位置或角度，不碰呼吸的縮放）；頭上放一個動作圖示。
      */
-    private decorate(target: Node, group: Node, venueId: string, act: ShopAct, at: { cx: number; headY: number; fh: number }, order: number, token: number): void {
-        if (act === 'idle' || !target.isValid) return;
+    private decorate(target: Node, group: Node, venueId: string, act: VenueDoing | undefined, at: { cx: number; headY: number; fh: number }, order: number, token: number): void {
+        if (!act || !target.isValid) return;
         const amp = at.fh * 0.03;
         const phase = order * 0.3;
         this.bodies.push(target); // hide() 會停掉這裡的 tween
         if (act === 'smith') {
             tween(target).delay(phase).by(0.2, { position: new Vec3(0, -amp, 0) }, { easing: 'quadOut' }).by(0.2, { position: new Vec3(0, amp, 0) }, { easing: 'quadIn' }).delay(0.5).union().repeatForever().start();
-        } else if (act === 'drink') {
+        } else if (act === 'drill') {
+            tween(target).delay(phase).by(0.18, { position: new Vec3(amp * 1.5, 0, 0) }, { easing: 'quadOut' }).by(0.3, { position: new Vec3(-amp * 1.5, 0, 0) }, { easing: 'quadIn' }).delay(0.7).union().repeatForever().start();
+        } else if (act === 'drink' || act === 'eat') {
             tween(target).delay(phase).to(0.6, { eulerAngles: new Vec3(0, 0, 5) }, { easing: 'sineInOut' }).to(0.6, { eulerAngles: new Vec3(0, 0, -5) }, { easing: 'sineInOut' }).to(0.3, { eulerAngles: new Vec3(0, 0, 0) }).delay(0.6).union().repeatForever().start();
-        } else if (act === 'chat') {
+        } else if (act === 'chat' || act === 'chess') {
             tween(target).delay(phase).by(0.5, { position: new Vec3(0, amp * 0.6, 0) }, { easing: 'sineInOut' }).by(0.5, { position: new Vec3(0, -amp * 0.6, 0) }, { easing: 'sineInOut' }).delay(1.4).union().repeatForever().start();
-        } else if (act === 'serve') {
+        } else {
             tween(target).delay(phase).by(0.7, { position: new Vec3(amp, 0, 0) }, { easing: 'sineInOut' }).by(0.7, { position: new Vec3(-amp, 0, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();
         }
-        const icon = shopActIcon(venueId, act);
+        const icon = venueDoingIcon(venueId, act);
         if (icon) this.addActIcon(group, icon, at, token);
+    }
+
+    /** 這個人正在做什麼（沒畫出來回 undefined） */
+    public doingOf(id: string): VenueDoing | undefined { return this.figures.has(id) ? this.doings[id] : undefined; }
+
+    /** 頭頂位置（畫面中心為原點）與身高基準；沒畫出來回 null */
+    public anchorOf(id: string): { x: number; headY: number; unit: number } | null {
+        const f = this.figures.get(id);
+        return f ? { x: f.cx, headY: f.headY, unit: f.unit } : null;
     }
 
     /** 頭上的動作圖示（resources 小圖；載不到就不畫） */

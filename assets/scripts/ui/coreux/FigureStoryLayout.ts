@@ -2,8 +2,9 @@
 /**
  * FigureStoryLayout — 店內劇情模式（純 TS）：店景變暗；說話的人頭像放大（其他人一般大小），名字在照片下方。
  * 對話框左上有名牌（壓在框上緣），名牌右邊可放一行小字（交情數字與提示）。
- * 橫式：頭像直排在左、對話框在右下、按鈕橫排一列。直式：對話框占下半、頭像橫排在名牌正上方並置中、按鈕直排。
- * 一次最多顯示 4 位；超過時顯示 3 位加兩顆箭頭（直式 ◀▶、橫式 ▲▼）。字串由呼叫端備好（已翻譯）。
+ * 本段人物（名字配頭像）直排在最左，每人可點可聊；返回鈕固定右上。
+ * 橫式：對話框在右下。直式：對話框占下半，人物欄在對話框上方。按鈕一律橫排一列。
+ * 一次最多顯示 4 位；超過時顯示 3 位加兩顆箭頭（▲▼）。字串由呼叫端備好（已翻譯）。
  */
 import headCropJson from '../../../resources/data/story-head-crop.json';
 import { UX_LINE, UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxBox, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
@@ -128,7 +129,7 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const gap = p ? 6 : 8;
     const headH = p ? 58 : 88;
     // 頭像是方形，邊長與按鈕的最小點擊尺寸相同（換算後 ≥ 44 css px）
-    const tileW = p ? 72 : UX_MIN.landscape.tap;
+    const tileW = p ? 66 : UX_MIN.landscape.tap;
     const nameH = p ? 18 : 30;
     const tileH = tileW + nameH;
     const arrowTap = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
@@ -142,8 +143,8 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const btnH = p ? UX_MIN.portrait.tap : 110;
     const btnGap = p ? 8 : 12;
     const lineSize = p ? 17 : 34;
-    const nButtons = view.actions.length + 1;
-    const stackH = p ? nButtons * btnH + (nButtons - 1) * btnGap : btnH;
+    const nButtons = view.actions.length; // 離開鈕在右上，不占按鈕列
+    const stackH = btnH; // 選項橫排一列，左側人物欄才放得下
     const boxBottom = bottom - 14;
     // 直式對話框：高度貼合內容（台詞按實際行數算，最多占畫面高 30%），至少占畫面高 28%，
     // 且至少放得下兩行最小字（與下方檢查一致）；頭像列與名牌跟著對話框上緣走，框變高時頭像一起往下，不留空。
@@ -159,9 +160,9 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
 
     const fits = (count: number, arrows: boolean): boolean => {
         const items = count + (arrows ? 2 : 0);
-        const tiles = (count - 1) * (p ? tileW : tileH) + (p ? speakerW : speakerH);
+        const tiles = (count - 1) * tileH + speakerH;
         const along = tiles + (arrows ? 2 * arrowTap : 0) + (items - 1) * gap;
-        return p ? along <= w - 24 : along <= bottom - 10 - colTop;
+        return along <= (p ? tag.y - 8 : bottom - 10) - colTop;
     };
     const plan = planCast(view.people.length, fits);
     const shown = storyPeopleShown(view.people, view.speakerId, plan.count);
@@ -171,7 +172,7 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const nextId = view.people[(at + 1) % n]?.id ?? view.speakerId;
 
     const slots: Slot[] = [];
-    const arrowW = p ? arrowTap : speakerW;
+    const arrowW = speakerW;
     if (plan.arrows) slots.push({ w: arrowW, h: arrowTap, arrow: 'prev', idx: -1, speaker: false });
     shown.forEach((q, i) => {
         const sp = q.id === view.speakerId;
@@ -179,29 +180,23 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     });
     if (plan.arrows) slots.push({ w: arrowW, h: arrowTap, arrow: 'next', idx: -1, speaker: false });
 
-    // 頭像與名牌的位置：直式橫排、底邊貼齊名牌上方並置中；橫式直排、靠左對齊
+    // 本段人物：靠左直排。直式欄底貼著名牌上方，橫式從標題下方排起
     const placed: { s: Slot; x: number; y: number }[] = [];
-    if (p) {
-        const rowBottom = tag.y - 8;
-        const total = slots.reduce((a, s) => a + s.w, 0) + gap * (slots.length - 1);
-        let cx = x + (w - total) / 2;
-        for (const s of slots) {
-            placed.push({ s, x: cx, y: s.arrow ? rowBottom - speakerH / 2 - arrowTap / 2 : rowBottom - s.h });
-            cx += s.w + gap;
-        }
-    } else {
-        let cy = colTop;
-        for (const s of slots) {
-            placed.push({ s, x: x + 12 + (speakerW - s.w) / 2, y: cy });
-            cy += s.h + gap;
-        }
+    const colH = slots.reduce((a, s) => a + s.h, 0) + gap * Math.max(0, slots.length - 1);
+    let cy = p ? Math.max(colTop, tag.y - 8 - colH) : colTop;
+    for (const s of slots) {
+        placed.push({ s, x: x + 12 + (speakerW - s.w) / 2, y: cy });
+        cy += s.h + gap;
     }
 
+    const backW = p ? 72 : 170;
+    const backH = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
     const out: UxItem[] = [
         { k: 'box', style: 'cover', x: 0, y: 0, w: f.w, h: f.h },
         { k: 'image', path: view.bg, bright: 0.45, x: 0, y: 0, w: f.w, h: f.h },
         { k: 'box', style: 'header', x: 0, y: 0, w: f.w, h: y + headH },
-        { k: 'text', text: view.shopName, size: p ? 20 : 36, bold: true, color: 'hi', x: x + 14, y: y + 8, w: w - 28, h: headH - 16 },
+        { k: 'text', text: view.shopName, size: p ? 20 : 36, bold: true, color: 'hi', x: x + 14, y: y + 8, w: w - 36 - backW, h: headH - 16 },
+        { k: 'button', name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel, size: p ? 16 : 30, x: x + w - 12 - backW, y: y + Math.max(0, (headH - backH) / 2), w: backW, h: backH },
     ];
 
     for (const { s, x: sx, y: sy } of placed) {
@@ -209,10 +204,7 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
             const prev = s.arrow === 'prev';
             const name = prev ? 'BtnStoryPrev' : 'BtnStoryNext';
             const action = `who:${prev ? prevId : nextId}`;
-            // 直式照 repo coreux 翻頁鈕的寫法（icon left/right）；橫式無左右圖示，用 ▲▼ 字
-            out.push(p
-                ? { k: 'button', name, action, style: 'dark', icon: prev ? 'left' : 'right', x: sx, y: sy, w: s.w, h: s.h }
-                : { k: 'button', name, action, style: 'dark', label: prev ? '▲' : '▼', size: 36, x: sx, y: sy, w: s.w, h: s.h });
+            out.push({ k: 'button', name, action, style: 'dark', label: prev ? '▲' : '▼', size: p ? 18 : 36, x: sx, y: sy, w: s.w, h: s.h });
             continue;
         }
         const q = s.who;
@@ -247,15 +239,14 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
 
     const btns: StoryBtn[] = [
         ...view.actions.map((label, i): StoryBtn => ({ name: `BtnStoryAction${i}`, action: `action:${i}`, style: 'gold', label })),
-        { name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel },
     ];
     const bw = (box.w - pad * 2 - btnGap * (nButtons - 1)) / nButtons;
     btns.forEach((b, i) => {
         out.push({
-            k: 'button', name: b.name, action: b.action, style: b.style, label: b.label, size: p ? 17 : 32,
-            x: p ? box.x + pad : box.x + pad + i * (bw + btnGap),
-            y: p ? btnBottom - (nButtons - i) * btnH - (nButtons - i - 1) * btnGap : btnBottom - btnH,
-            w: p ? box.w - pad * 2 : bw,
+            k: 'button', name: b.name, action: b.action, style: b.style, label: b.label, size: p ? 16 : 32,
+            x: box.x + pad + i * (bw + btnGap),
+            y: btnBottom - btnH,
+            w: bw,
             h: btnH,
         });
     });
@@ -263,16 +254,16 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
 }
 
 /** 劇情畫面的空處（邏輯單位，左上為原點）：需求條放這裡。上緣＝標題列底；下緣＝對話框上緣再往上 40；
- *  頭像直排（左側欄）時左緣＝頭像右緣，橫排時下緣＝頭像最上緣。放不下（寬或高 ≤ 0）回傳 null。 */
+ *  左緣＝左側人物欄右緣。放不下（寬或高 ≤ 0）回傳 null。 */
 export function storyFreeRect(items: readonly UxItem[], frame: UxFrame): UxRect | null {
     const header = items.find((d): d is UxBox => d.k === 'box' && d.style === 'header');
     const panel = items.find((d): d is UxBox => d.k === 'box' && d.style === 'panel');
     if (!header || !panel) return null;
     const heads = items.filter((d): d is UxButton => d.k === 'button' && d.action.startsWith('who:'));
-    const row = heads.some((t) => t.x + t.w > panel.x); // 說話的人頭像較大，不能用 y 相同來判斷橫排
-    const top = header.y + header.h;
-    const bottom = row ? Math.min(...heads.map((t) => t.y)) : panel.y - 40;
-    const left = !row && heads.length ? Math.max(...heads.map((t) => t.x + t.w)) : frame.safe.x;
+    const back = items.find((d): d is UxButton => d.k === 'button' && d.action === 'leave');
+    const top = Math.max(header.y + header.h, back ? back.y + back.h : 0); // 右上返回鈕可能比標題列高一點
+    const bottom = panel.y - 40;
+    const left = heads.length ? Math.max(...heads.map((t) => t.x + t.w)) : frame.safe.x;
     const right = frame.safe.x + frame.safe.w;
     if (right - left <= 0 || bottom - top <= 0) return null;
     return { x: left, y: top, w: right - left, h: bottom - top };
