@@ -77,6 +77,8 @@ export function academyInterruptView(vm: Readonly<InterruptViewModel>, lookup: A
     const keys = season ? null : academyInterruptTextKeys(vm.kind);
     let title = keys?.titleKey ? academyTextOf(lookup, keys.titleKey) : '';
     let body = keys?.textKey ? academyTextOf(lookup, keys.textKey, title) : '';
+    // 共鳴只有單一「見證」鈕，不能沿用「選定後不可取消，請作答」（該句只適用選擇型）
+    if (vm.kind === 'RESONANCE') body = t('resonance.body');
     if (season) {
         title = academyTextOf(lookup, `${FLOW_K}int.kind.SEASON_EVENT`);
         const sgBody = findSummerGradEvent(vm.seasonEventId);
