@@ -11,7 +11,7 @@
 import { Node, Tween, tween, view } from 'cc';
 import { academyFestivalResultScreen, academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFestivalPhase } from './AcademyFestivalLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
-import { academyFestivalHasStage } from './AcademyFestivalStageLayout';
+import { ACADEMY_FESTIVAL_STAGE_ENABLED, academyFestivalHasStage } from './AcademyFestivalStageLayout';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { UxPage, type UxPageSize } from './UxPage';
 
@@ -52,6 +52,7 @@ export class AcademyFestivalPage {
         private readonly _enabled: boolean = ACADEMY_MOBILE_UI_ON && ACADEMY_FESTIVAL_PAGE_ON,
         private readonly _factory: AcademyFestivalPageFactory = uxPage,
         private readonly _clock: AcademyFestivalClock = tweenClock,
+        private readonly _stage: boolean = ACADEMY_FESTIVAL_STAGE_ENABLED,
     ) {}
 
     public get open(): boolean {
@@ -90,7 +91,7 @@ export class AcademyFestivalPage {
             if (progress < 1) { stopClock(); progress = 1; page.render(); startIdle(); return; }
             if (phase === 'intro') enter('rounds');
             else if (phase === 'rounds') enter('ranking');
-            else if (phase === 'ranking' && academyFestivalHasStage(input.result.rank)) enter('stage');
+            else if (phase === 'ranking' && academyFestivalHasStage(input.result.rank, this._stage)) enter('stage');
             else close(true);
         });
         let off: (() => void) | null = null;
