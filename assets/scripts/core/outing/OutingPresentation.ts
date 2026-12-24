@@ -1,0 +1,56 @@
+/**
+ * OutingPresentation — 出巡畫面的純資料（不 import 'cc'）。
+ *
+ * 屬性圖示、流派配圖、路程點數、判定屬性都在這裡，畫面只讀。
+ * 判定屬性與 OutingStageFlow.successRate 同一條規則：H 看武／統取高，M 看魅／智取高。
+ */
+import type { OutingFamily } from './OutingCardPool';
+import type { OutingDistance } from './OutingStageFlow';
+import { stageCount } from './OutingStageFlow';
+
+export type OutingAttrKey = 'str' | 'lea' | 'int' | 'cha';
+
+/** 屬性圖示（既有 academy 屬性圖；resources 相對路徑，載入時加 /spriteFrame） */
+export const OUTING_ATTR_ICON: Readonly<Record<OutingAttrKey, string>> = {
+    str: 'icons/academy/academy_attribute_strength',
+    lea: 'icons/academy/academy_attribute_leadership',
+    int: 'icons/academy/academy_attribute_intelligence',
+    cha: 'icons/academy/academy_attribute_charisma',
+};
+
+/** 屬性翻譯鍵與中文後備 */
+export const OUTING_ATTR_TEXT: Readonly<Record<OutingAttrKey, { key: string; zh: string }>> = {
+    str: { key: 'ui.outing.attr.str', zh: '武' },
+    lea: { key: 'ui.outing.attr.lea', zh: '統' },
+    int: { key: 'ui.outing.attr.int', zh: '智' },
+    cha: { key: 'ui.outing.attr.cha', zh: '魅' },
+};
+
+/** 流派配圖：目前沒有地區個別美術，先用既有場景圖依流派分（H 軍城、M 大街） */
+export const OUTING_FAMILY_ART: Readonly<Record<OutingFamily, string>> = {
+    H: 'life/scenes/mil_city',
+    M: 'life/scenes/mkt_street',
+};
+
+export interface OutingAttrStats { str: number; lea: number; int: number; cha: number }
+
+/** 本流派的判定屬性：H 取武與統較高者（同分取武），M 取魅與智較高者（同分取魅） */
+export function powerAttrOf(family: OutingFamily, stats: OutingAttrStats): OutingAttrKey {
+    if (family === 'H') return stats.lea > stats.str ? 'lea' : 'str';
+    return stats.int > stats.cha ? 'int' : 'cha';
+}
+
+/** 路程點數（段數）：近 2、中 3、遠 4 */
+export function routePoints(distance: OutingDistance): number {
+    return stageCount(distance);
+}
+
+/** 四屬性依固定順序列出（政治不在武將資料內，不列） */
+export const OUTING_ATTR_ORDER: readonly OutingAttrKey[] = ['str', 'lea', 'int', 'cha'];
+
+/** 推薦理由用的最高屬性（同分依固定順序取先者） */
+export function topAttrOf(stats: OutingAttrStats): { key: OutingAttrKey; value: number } {
+    let best: OutingAttrKey = OUTING_ATTR_ORDER[0];
+    OUTING_ATTR_ORDER.forEach((k) => { if (stats[k] > stats[best]) best = k; });
+    return { key: best, value: stats[best] };
+}

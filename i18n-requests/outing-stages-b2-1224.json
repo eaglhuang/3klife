@@ -1,0 +1,14 @@
+{
+  "task": "outing-stages-b2-1224",
+  "requests": [
+    { "key": "ui.outing.attr.str", "zhTW": "武", "screen": "outing", "maxWidth": 2, "note": "屬性名：武力（出巡選人與判定圖示旁）。" },
+    { "key": "ui.outing.attr.lea", "zhTW": "統", "screen": "outing", "maxWidth": 2, "note": "屬性名：統率。" },
+    { "key": "ui.outing.attr.int", "zhTW": "智", "screen": "outing", "maxWidth": 2, "note": "屬性名：智力。" },
+    { "key": "ui.outing.attr.cha", "zhTW": "魅", "screen": "outing", "maxWidth": 2, "note": "屬性名：魅力。" },
+    { "key": "ui.outing.board.route", "zhTW": "路程 {0} 點", "screen": "outing", "maxWidth": 10, "note": "任務板每張卡的路程點數（近 2、中 3、遠 4）。" },
+    { "key": "ui.outing.pick.attrs", "zhTW": "武 {0}　統 {1}　智 {2}　魅 {3}", "screen": "outing", "maxWidth": 30, "note": "選人列的四屬性數值；政治不在武將資料內，暫不列。" },
+    { "key": "ui.outing.pick.reason", "zhTW": "{0}最高（{1}）", "screen": "outing", "maxWidth": 16, "note": "推薦理由的一段：最高屬性名與數值。" },
+    { "key": "ui.outing.pick.reason_line", "zhTW": "推薦理由：{0}", "screen": "outing", "maxWidth": 24, "note": "選人頁的推薦理由行。" },
+    { "key": "ui.outing.card.rate", "zhTW": "成功 {0}%", "screen": "outing", "maxWidth": 8, "note": "事件卡選項的成功率小字。" }
+  ]
+}
