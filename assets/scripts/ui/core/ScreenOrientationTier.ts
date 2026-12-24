@@ -41,3 +41,8 @@ const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Bac
 export function isHallIdle(activeHostNames: readonly string[]): boolean {
     return activeHostNames.every((n) => HALL_IDLE_HOSTS.has(n));
 }
+
+/** Whether the lobby may reload for a rotation now: mounts finished, no opening step running, nothing but the hall on screen. */
+export function canReloadHall(mountsDone: boolean, openingInProgress: boolean, activeHostNames: readonly string[]): boolean {
+    return mountsDone && !openingInProgress && isHallIdle(activeHostNames);
+}

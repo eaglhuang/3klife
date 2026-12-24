@@ -6,7 +6,7 @@ import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, canReloadHall } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -998,6 +998,7 @@ export class LobbyScene extends Component {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
+        this._installReloadGate();
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         this._watchLobbyPanels();
@@ -3708,6 +3709,10 @@ export class LobbyScene extends Component {
                     const host = await this._mountPreviewScreenHost(name, screen, bindings, false);
                     // 宿命轉蛋是選核心主將前的強制步驟：遮罩下的大廳按鈕不能點
                     if (screen === 'destiny-opening-screen') host.node.addComponent(BlockInputEvents);
+                    this._rebuildOpeningHost(host, () => {
+                        if (screen === 'opening-letter-screen') this._openingPanels?.refreshOpeningLetter();
+                        if (screen === 'onboarding-tutorial-screen') this._openingPanels?.refreshOnboarding();
+                    });
                     return host;
                 },
                 bringToFront: node => this._bringNodeToFront(node),
@@ -3744,6 +3749,15 @@ export class LobbyScene extends Component {
         return this._openingPanels;
     }
 
+    /**
+     * Opening pages rebuild in place on rotation (the scene reload is deferred until the opening ends).
+     * Hidden ones rebuild too: they are mounted up front and shown in a later step.
+     */
+    private _rebuildOpeningHost(host: UIScreenPreviewHost, redraw: () => void): void {
+        host.rebuildWhileHidden = true;
+        rebuildOnRotate(host, () => { redraw(); this._keepOpeningOnTop(); });
+    }
+
     /** 宿命池結果畫面的宿主（重轉時沿用） */
     private _destinyPoolHost: UIScreenPreviewHost | null = null;
 
@@ -3775,7 +3789,11 @@ export class LobbyScene extends Component {
         this._destinyPoolHostLoad ??= (this._destinyPoolHost
             ? Promise.resolve(this._destinyPoolHost)
             : this._mountPreviewScreenHost('DestinyPoolHost', GACHA_PULL_RESULT_SCREEN_ID, [], false))
-            .then(host => { this._destinyPoolHost = host; return host; })
+            .then(host => {
+                this._destinyPoolHost = host;
+                rebuildOnRotate(host, () => { void this._openingPanels?.redrawDestiny().then(() => this._keepOpeningOnTop()); });
+                return host;
+            })
             .catch(error => { this._destinyPoolHostLoad = null; throw error; });
         return this._destinyPoolHostLoad;
     }
@@ -3788,12 +3806,24 @@ export class LobbyScene extends Component {
     /** 宿命池按確定後、開新局前：三位 14 歲少年名將挑一位（重用開場信件同款面板版型）。 */
     private async _pickStarterYouth(options: readonly StarterYouthOption[]): Promise<string> {
         this._youthPickOptions = options;
-        const host = this._youthPickHost ?? await this._mountPreviewScreenHost(
-            'YouthPickHost', 'youth-pick-screen',
-            [0, 1, 2, 3, 4].map(i => ({ buttonId: `btnYouthPick${i}`, handler: () => { this._resolveYouthPick(i); } })),
-            false,
-        );
-        this._youthPickHost = host;
+        let host = this._youthPickHost;
+        if (!host) {
+            const mounted = await this._mountPreviewScreenHost(
+                'YouthPickHost', 'youth-pick-screen',
+                [0, 1, 2, 3, 4].map(i => ({ buttonId: `btnYouthPick${i}`, handler: () => { this._resolveYouthPick(i); } })),
+                false,
+            );
+            this._rebuildOpeningHost(mounted, () => { this._renderYouthPick(mounted); });
+            host = this._youthPickHost = mounted;
+        }
+        this._renderYouthPick(host);
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        return await new Promise<string>(resolve => { this._youthPickResolve = resolve; });
+    }
+
+    private _renderYouthPick(host: UIScreenPreviewHost): void {
+        const options = this._youthPickOptions;
         const i18n = services().i18n;
         const texts: Record<string, string> = {
             youthPickTitle: i18n.t('ui.opening.youth_pick.title'),
@@ -3816,9 +3846,6 @@ export class LobbyScene extends Component {
             }
         });
         host.binder?.setTexts(texts);
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        return await new Promise<string>(resolve => { this._youthPickResolve = resolve; });
     }
 
     private _resolveYouthPick(index: number): void {
@@ -4988,6 +5015,7 @@ export class LobbyScene extends Component {
         this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
             { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
         ], false);
+        this._rebuildOpeningHost(this._introHost, () => { this._refreshIntro(); });
         if (this._isNewPlayer) {
             this._openingFlow.start();
             this._recordOpeningPhase();
@@ -5170,6 +5198,7 @@ export class LobbyScene extends Component {
             this._showcaseHost = await this._mountPreviewScreenHost('InitialShowcaseHost', 'initial-showcase-screen', [
                 { buttonId: 'btnShowcaseNext', handler: () => { this._onClickShowcaseNext(); } },
             ], false);
+            this._rebuildOpeningHost(this._showcaseHost, () => { this._refreshShowcase(); });
         }
         this._showcaseHost.node.active = true;
         this._bringNodeToFront(this._showcaseHost.node);
@@ -6334,13 +6363,16 @@ export class LobbyScene extends Component {
                 this._rotateGate?.hide();
             },
         });
-        // 方向改變會重載大廳：背景掛載沒完成、或開著子畫面／彈窗時先不重載（記待重載），回到殿內才補做
-        setOrientationReloadGate(() => this._hallMountsDone && isHallIdle(this._activeCanvasHostNames()));
         this.schedule(this._tickRotateGate, 0.3);
         this.schedule(this._tickOverlayRules, 0.4);
     }
 
     private _hallMountsDone = false;
+
+    /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost. */
+    private _installReloadGate(): void {
+        setOrientationReloadGate(() => canReloadHall(this._hallMountsDone, this._isOpeningInProgress(), this._activeCanvasHostNames()));
+    }
 
     private _activeCanvasHostNames(): string[] {
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;

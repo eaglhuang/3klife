@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, canReloadHall, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -24,6 +24,12 @@ export function createScreenOrientationTierSuite(): TestSuite {
         // 武將閒聊泡泡不算子畫面，轉向時不等它消失；泡泡加彈窗仍要等
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'AvatarTalkBubble']), true);
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'AvatarTalkBubble', 'DailyReportHost']), false);
+    });
+    suite.test('rotation reload waits for mounts, the opening and any sub screen', () => {
+        assert.equal(canReloadHall(true, false, IDLE_ACTIVE), true);
+        assert.equal(canReloadHall(false, false, IDLE_ACTIVE), false);
+        assert.equal(canReloadHall(true, true, IDLE_ACTIVE), false);
+        assert.equal(canReloadHall(true, false, [...IDLE_ACTIVE, 'YouthPickHost']), false);
     });
     suite.test('直屏彈窗宿主不會被遮罩擋住，遮罩自己標 portrait', () => {
         for (const n of [...LOBBY_POPUP_HOST_ORDER, 'DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']) assert.notEqual(tierOf(n), 'landscape', n);
