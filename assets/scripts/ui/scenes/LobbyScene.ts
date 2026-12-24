@@ -7467,6 +7467,8 @@ export class LobbyScene extends Component {
     private async _mountDestinyShop(): Promise<void> {
         const gacha = this._localGachaService;
         const shop = new DestinyShopController({
+            // 天命商店文案走翻譯鍵；zh-TW 後備由控制器提供
+            tr: (key, zhTW) => services().i18n.tr(key, zhTW),
             // 已走共通 API 的池（名將池）：額度讀 reward.pity 累計計數（開店與兌換後刷新快取）；其餘池仍讀舊保底表
             credits: (poolId) => this._destinyTallies.get(poolId)?.credits ?? gacha.getDestinyShopCredits(poolId),
             pullsToNext: (poolId) => this._destinyTallies.get(poolId)?.toNext ?? gacha.getPullsToNextDestinyCredit(poolId),
