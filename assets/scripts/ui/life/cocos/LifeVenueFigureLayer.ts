@@ -162,7 +162,7 @@ export class LifeVenueFigureLayer {
     }
 
     /**
-     * 店內動作（程式動畫）：鐵匠打鐵＝上下敲；酒館喝酒＝舉杯搖晃；茶館聊天＝點頭；端茶端酒＝小步側移。
+     * 店內動作（程式動畫）：鐵匠打鐵＝上下敲；酒樓喝酒＝舉杯搖晃；茶館聊天＝點頭；端茶端酒＝小步側移。
      * 動作掛在身體節點上（只動位置或角度，不碰呼吸的縮放）；頭上放一個動作圖示。idle 不動。
      */
     private decorate(target: Node, group: Node, venueId: string, act: ShopAct, at: { cx: number; headY: number; fh: number }, order: number, token: number): void {

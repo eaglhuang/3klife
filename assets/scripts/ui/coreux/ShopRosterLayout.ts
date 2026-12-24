@@ -18,7 +18,7 @@ export const SHOP_ROSTER_PLAY_ICON: Record<string, string> = {
     mkt_inn: 'life/skill-art/cooking_brew',
     mkt_bookshop: 'life/skill-art/chess_art',
     mkt_teahouse: 'life/skill-art/music_tea',
-    mkt_grocery: 'life/skill-art/play/ingredient_vegetable',
+    mkt_grocery: 'life/skill-art/foraging',
 };
 export function shopRosterPlayIcon(venueId: string): string | null {
     return SHOP_ROSTER_PLAY_ICON[venueId] ?? null;

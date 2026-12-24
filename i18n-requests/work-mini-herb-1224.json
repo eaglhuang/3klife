@@ -1,0 +1,82 @@
+{
+  "task": "work-mini-herb-1224",
+  "requests": [
+    {
+      "key": "work.mini.herb.title",
+      "zhTW": "採藥打工",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "採藥打工小遊戲畫面標題。"
+    },
+    {
+      "key": "work.mini.herb.howto_short",
+      "zhTW": "草叢冒出藥草就點一下採下；點到毒草要扣分，連採藥草有連擊加分。",
+      "screen": "work",
+      "maxWidth": 60,
+      "note": "玩法一行說清楚：點藥草採、點毒草扣分、連採有加分。語氣白話。"
+    },
+    {
+      "key": "work.mini.herb.pay",
+      "zhTW": "工錢：搞砸 {0}、普通 {1}、很好 {2}（歸打工的武將）。",
+      "screen": "work",
+      "maxWidth": 40,
+      "note": "會賺多少的說明；{0} {1} {2} 依序為搞砸、普通、很好的工錢數字，不要改動位置。"
+    },
+    {
+      "key": "work.mini.herb.progress",
+      "zhTW": "已採 {0}／{1} 株・剩 {2} 秒",
+      "screen": "work",
+      "maxWidth": 24,
+      "note": "進度列；{0} 已採株數、{1} 總株數、{2} 剩餘秒數。"
+    },
+    {
+      "key": "work.mini.herb.pick",
+      "zhTW": "採到！",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "點到藥草時跳出的浮字；短促。"
+    },
+    {
+      "key": "work.mini.herb.poison",
+      "zhTW": "誤採毒草！",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "點到毒草時跳出的浮字；警示但不嚇人。"
+    },
+    {
+      "key": "work.mini.herb.empty",
+      "zhTW": "撲空了",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "點到空格或已縮回去的草時跳出的浮字。"
+    },
+    {
+      "key": "work.mini.herb.result.0",
+      "zhTW": "採壞了……",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "採藥結算搞砸時的一行結果。"
+    },
+    {
+      "key": "work.mini.herb.result.1",
+      "zhTW": "採到一些，還行。",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "採藥結算普通時的一行結果。"
+    },
+    {
+      "key": "work.mini.herb.result.2",
+      "zhTW": "滿籃藥草！",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "採藥結算很好時的一行結果。"
+    },
+    {
+      "key": "work.mini.herb.reward",
+      "zhTW": "領到工錢 {0}",
+      "screen": "work",
+      "maxWidth": 12,
+      "note": "結算工錢；{0} 為金額。"
+    }
+  ]
+}

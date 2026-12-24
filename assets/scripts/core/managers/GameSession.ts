@@ -24,7 +24,7 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
@@ -116,6 +116,7 @@ import { DEFAULT_OATH_CONFIG, normalizeOathConfig, type OathConfig } from '../sy
 import { holdBanquet, planBondPayment, type BanquetResult } from '../systems/WineBanquet';
 import {
     swornBrothersOf,
+    nemesesOf,
     cloneSwornState, emptySwornState, formPact, isEmptySwornState, normalizeSwornState, severTies,
     type FormPactResult, type SeverResult, type SwornState,
 } from '../systems/SwornPact';
@@ -3721,6 +3722,17 @@ export class GameSession implements AcademyRecordPort {
             clanmatesOf: (id) => seeds.clanmatesOf(id),
             bloodlineOf: (id) => byId.get(id)?.bloodlineId ?? '',
         };
+    }
+
+    /** 短劇用的身分查詢：只讀現有家譜、盟約、人生檔案，不寫入；回傳的物件可重複查多對 */
+    public lifeTheaterBonds(): { bondOf(a: string, b: string): 'family' | 'oath' | 'mentor' | null; killKin(a: string, b: string): boolean } {
+        const src: TheaterBondSource = {
+            state: this._lordDeeds,
+            kin: this._lifeKin(this._roster.getAll().concat(this._generalTemplates)),
+            seeds: this._lifeSeeds,
+            severed: (a, b) => nemesesOf(this._swornState, a).indexOf(b) >= 0,
+        };
+        return { bondOf: (a, b) => theaterBondOf(src, a, b), killKin: (a, b) => theaterKillKin(src, a, b) };
     }
 
     /** 記一件大事到各人檔案；內部出錯吞掉，不影響原動作 */

@@ -575,3 +575,41 @@ export function refuseTeamChance(state: LifeProfileState, ctx: KinContext, a: st
     }
     return worst <= -90 ? 1 : worst <= -70 ? 0.5 : 0;
 }
+
+export interface TheaterBondSource {
+    readonly state: LifeProfileState;
+    /** 血緣、結親、結義（現有家譜、盟約、史實底稿） */
+    readonly kin: KinContext;
+    /** 人生檔案的史實底稿 */
+    readonly seeds: RelationSeedTable;
+    /** 是否割袍斷義 */
+    severed(a: string, b: string): boolean;
+}
+
+function relationsBothWays(src: TheaterBondSource, a: string, b: string): LifeRelation[] {
+    const out: LifeRelation[] = [];
+    for (const [x, y] of [[a, b], [b, a]]) {
+        for (const r of (readLifeProfile(src.state, x)?.relations ?? []).concat(src.seeds.feelingsOf(x))) {
+            if (r.target === y) out.push(r);
+        }
+    }
+    return out;
+}
+
+/** 殺親之仇（含結義被殺）：任一方的人生檔案記著不化解的仇 */
+export function theaterKillKin(src: TheaterBondSource, a: string, b: string): boolean {
+    return relationsBothWays(src, a, b).some(isPermanentGrudge);
+}
+
+/** 紀錄裡的身分關係：親子（含手足、夫妻）、結義、師徒；查無資料、有深仇或割袍回 null（改看好感） */
+export function theaterBondOf(src: TheaterBondSource, a: string, b: string): 'family' | 'oath' | 'mentor' | null {
+    if (a === b || src.severed(a, b)) return null;
+    const rels = relationsBothWays(src, a, b);
+    if (rels.some(isPermanentGrudge)) return null;
+    const kin = kinKindOf(src.kin, a, b);
+    if (kin === 'sworn') return 'oath';
+    if (kin !== null && kin !== 'clan') return 'family';
+    if (rels.some((r) => r.kind === 'married')) return 'family';
+    if (rels.some((r) => r.kind === 'sworn')) return 'oath';
+    return rels.some((r) => r.kind === 'mentor') ? 'mentor' : null;
+}

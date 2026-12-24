@@ -90,13 +90,14 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
 import { LifeStoryHost } from './LifeStoryHost';
+import { theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
 import type { StoryHostActor } from './LifeStoryHost';
 import { personalityFrom } from '../LifeStoryFlow';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
-import type { LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
+import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
 import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
@@ -105,7 +106,8 @@ import { workZhOf } from './LifeWorkZh';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
-import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../LifeWorkButtonPlan';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame } from '../LifeWorkButtonPlan';
+import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
@@ -126,7 +128,11 @@ import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, S
 import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
-import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
+import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
+import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
+import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
+import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
+import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
@@ -266,7 +272,7 @@ function consumeRuleOf(venueId: string): ConsumeShopRule | null {
 import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
 import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
-import { LifeCookingShopPanel } from './LifeCookingShopPanel';
+import { LifeCookingShopPanel, type LifeCookingShopHandle } from './LifeCookingShopPanel';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
@@ -502,6 +508,11 @@ export class LifeProtoScene extends Component {
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
     private readonly habits = createHabitState();
+    /** 日常動作（吃、買、下棋、練武、結伴、招手） */
+    private readonly dailyActs = new LifeDailyActsRunner();
+    private readonly dailyActIcons = new LifeDailyActIcons();
+    /** 點人的圓形選單（第一次點人時才建） */
+    private radial: LifeRadialMenuHost | null = null;
     /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
     private insideId: string | null = null;
     private avoidAge = 0;
@@ -671,7 +682,7 @@ export class LifeProtoScene extends Component {
     private workBtnKey = '';
     /** 打工演出中的武將（演出時站定，不能重按，找人鈕隱藏）；null＝沒在演 */
     private workActing: Actor | null = null;
-    /** 演出用的頭部錨點（掛在武將節點底下，演完清掉） */
+    /** 打工用的暫時節點：小遊戲畫面，或演出用的頭部錨點（掛在武將節點底下）；完了清掉 */
     private workAnchor: Node | null = null;
     /** 本時段已在店裡打過工的武將（換時段清空）；店內據此改做端茶、打鐵等動作 */
     private readonly workedHere = new Set<string>();
@@ -679,6 +690,8 @@ export class LifeProtoScene extends Component {
     private findShown = false;
     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
     private pageClosers: Record<string, () => void> = {};
+    /** 開著的做菜面板（找人頁蓋上來時暫停；找人「帶我去」時收工） */
+    private cookingPanel: LifeCookingShopHandle | null = null;
     /** 目前找人鈕避讓的矩形（疊著要放的頁面時，頁面按鈕的位置） */
     private findAvoid: FindRect[] = [];
     private findAvoidKey = '';
@@ -1356,6 +1369,10 @@ export class LifeProtoScene extends Component {
             season: () => this.absSeason(),
             slotSeq: () => this.slotSeq,
             affinityOf: (a, b) => services().session.pairAffinity(a, b),
+            relationOf: (a, b) => this.theaterBonds().bondOf(a, b)
+                ?? theaterRelationFromAffinity(services().session.pairAffinity(a, b)),
+            killKinOf: (a, b) => this.theaterBonds().killKin(a, b)
+                || services().session.pairAffinity(a, b) <= -60,
             applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
             purseOf: (id) => { const e = services().session.economySlice; return e ? e.personalGold[id] ?? 0 : null; },
             readStory: () => services().session.lifeStory,
@@ -1375,6 +1392,13 @@ export class LifeProtoScene extends Component {
             bodyH: (lifeId) => { const a = find(lifeId); return a ? this.bodyH(a) : 0; },
             headH: () => this.layout.headH,
         });
+    }
+
+    private theaterBondCache: { seq: number; src: ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> } | null = null;
+    /** 短劇挑戲時會逐對查關係，身分紀錄每個時段取一次 */
+    private theaterBonds(): ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> {
+        if (this.theaterBondCache?.seq !== this.slotSeq) this.theaterBondCache = { seq: this.slotSeq, src: services().session.lifeTheaterBonds() };
+        return this.theaterBondCache.src;
     }
 
     /** 主公插手吵架的版面：只在大街（非店內）、畫面已建好時給；avoid 含找人鈕與其他浮層，三選一不可蓋住 */
@@ -1673,10 +1697,17 @@ export class LifeProtoScene extends Component {
             generalOf: (realId) => (generalsJson as unknown as GeneralConfig[]).find((g) => g.id === realId),
             levelOf: (realId) => rosterLevelOf(services().session.roster.find((g) => g.id === realId)),
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
-            go: (_sceneId, lifeId) => { this.visitLife(lifeId); },
-            onClose: () => undefined,
+            go: (_sceneId, lifeId) => { this.cookingPanel?.close(); this.visitLife(lifeId); },
+            onClose: () => this.cookingPanel?.resumeAfterFind(),
         });
         this.refreshFindButton();
+    }
+
+    /** 做菜面板上的找人鈕：暫停計時，開找人頁（關掉後接著做） */
+    private openFindFromCooking(): void {
+        if (!this.cookingPanel || this.node.getChildByName('LifeFindPage')) return;
+        this.cookingPanel.pauseForFind();
+        this.openFind();
     }
 
     /** 武將信箱（大街）：面板由本場景建、入口自己的面板入口隱藏；回應走 session，來信先不接（武將來信本版不上） */
@@ -1913,6 +1944,13 @@ export class LifeProtoScene extends Component {
                 if (page && FIND_BUTTON_SHOW_PAGES.indexOf(n) >= 0) this.collectButtonRects(page, avoid);
             });
             if (this.mindPanelOpen() && this.mindPanel) avoid.push(...this.mindPanel.occupiedRects());
+            // 店內的練習木牌貼近底部，找人鈕讓開不蓋住
+            if (this.isShopInterior()) {
+                for (const ps of this.practiceSpots) {
+                    const ut = ps.node.getComponent(UITransform);
+                    if (ut && ps.node.active) avoid.push({ x: ps.node.position.x + this.panX, y: ps.node.position.y, w: ut.contentSize.width, h: ut.contentSize.height });
+                }
+            }
             const key = JSON.stringify(avoid);
             if (key !== this.findAvoidKey) {
                 this.findAvoidKey = key;
@@ -2081,7 +2119,8 @@ export class LifeProtoScene extends Component {
         if (!visit || !hud || visit.phase !== 'searching') {
             this.firstGuide?.notify('actor_opened');
             this.greetActor(hit, tapX);
-            if (visit) this.openTalk(hit); else this.chatBubble(hit);
+            // 街上點人先跳圓形選單（聊天才進原流程）；頭像欄、劇情中照舊
+            if (tapX === undefined || !this.openRadial(hit)) this.chatWith(hit);
             // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
             if (!this.talk) this.social?.showNeeds(hit.id);
             this.showStoryWhy(hit);
@@ -2102,6 +2141,61 @@ export class LifeProtoScene extends Component {
         }
         // 找人階段一律開劇情頁（目標、非目標、已找過都一樣）
         this.openTalk(hit);
+    }
+
+    private chatWith(a: Actor): void {
+        if (this.opts.visit) this.openTalk(a); else this.chatBubble(a);
+    }
+
+    /** 劇情、說話頁、打工、帶路中不跳選單 */
+    private radialBlocked(a: Actor): boolean {
+        return !a.view.root.active || this.practiceSceneId !== STREET_SCENE_ID || !!this.talk || !!this.marriagePage
+            || !!this.streetEncounter?.busy || !!this.story?.isPerforming() || !!this.storyHold[a.id]
+            || a === this.grabbedActor || a === this.workActing || a === this.escortActor;
+    }
+
+    private openRadial(a: Actor): boolean {
+        if (this.radialBlocked(a)) return false;
+        this.radial ??= new LifeRadialMenuHost({
+            parent: this.node,
+            t: (key, ...args) => this.tr(key, RADIAL_ZH[key] ?? '', ...args),
+            realIdOf: (id) => this.realIdOfActor(id),
+            onChat: (id) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (!who) return;
+                this.social?.hideNeeds();
+                this.chatWith(who);
+            },
+            perform: (id, act) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (!who) return;
+                this.greeting[who.id] = { dir: 0, t: 0 }; // 站住跳一下
+                who.clip = act === 'eat' ? 'sit' : 'nod';
+                this.anim.play(who.handle, who.clip);
+                this.startGesture(who, null, act === 'eat' ? 'hungry' : 'exclaim', this.greetSec);
+            },
+            say: (id, text) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (who) showLifeHeadBubble(who.view.root, who.id, text, this.bodyH(who) + 4);
+            },
+        });
+        const h = this.bodyH(a);
+        this.radial.open(a.id, {
+            w: this.w, h: this.h, headX: a.walker.x + this.panX, headY: a.walker.y + h * 0.8, headR: h * 0.25,
+            bottom: Math.round(this.h * 0.16), top: Math.round(this.h * 0.14),
+        });
+        return true;
+    }
+
+    /** 選單開著時那位停步；被劇情打斷就收掉 */
+    private tickRadial(dt: number): void {
+        const menu = this.radial;
+        if (!menu?.isOpen) return;
+        const a = this.actors.find((x) => x.id === menu.targetId);
+        menu.tick(dt, !a || this.radialBlocked(a), this.w, this.h);
+        if (!a || !menu.isOpen) return;
+        const g = this.greeting[a.id] ?? (this.greeting[a.id] = { dir: 0, t: this.greetHopSec });
+        g.t = Math.min(g.t, this.greetHopSec);
     }
 
     private readonly chatTaps = new Map<string, number>();
@@ -4020,20 +4114,41 @@ export class LifeProtoScene extends Component {
         const a = this.workPerson();
         if (!a || this.workActing) return;
         const req = this.workRequest(a);
-        const out = this.workDesk().work(req);
+        const desk = this.workDesk();
+        if (!workUsesMiniGame(req.venueId)) { this.settleWork(a, desk.work(req)); return; }
+        const blocked = desk.blockOf(req);
+        if (blocked) { this.settleWork(a, { ok: false, reason: blocked }); return; }
+        this.workActing = a; // 玩的時候人站定、不能重按
+        this.refreshFindButton();
+        this.refreshWorkButton();
+        openWorkMiniGame(this.node, { shopId: req.venueId, generalId: req.worker.generalId }, (played) => {
+            if (this.workActing !== a) return;
+            this.workActing = null;
+            this.workAnchor = null; // 小遊戲畫面自己銷毀
+            const out = this.workDesk().workMini(req, played);
+            if (out) { this.settleWork(a, out); return; }
+            this.refreshFindButton();
+            this.refreshWorkButton();
+        });
+        this.workAnchor = this.node.getChildByName('WorkMiniGame');
+    }
+
+    /** 結算結果：擋下就說原因；成功就記事件、演一段再給結果 */
+    private settleWork(a: Actor, out: LifeWorkOutcome): void {
         if (out.ok === false) {
             services().event.emit('SHOW_TOAST', { message: this.workText(workBlockKey(out.reason)), duration: 2 });
             this.refreshWorkButton();
             return;
         }
         const r = out.result;
-        this.workActing = a;
         this.workedHere.add(a.id);
+        // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
+        this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
+        if (!a.view.root.isValid) { this.finishWork(a, r); return; } // 玩的時候人已經離場
+        this.workActing = a;
         const anchor = newUiNode('LifeWorkAnchor', a.view.root);
         anchor.setPosition(0, this.bodyH(a) - this.layout.headH * 0.5, 0); // 頭的中心
         this.workAnchor = anchor;
-        // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
-        this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
         this.refreshFindButton();
         this.refreshWorkButton();
         LifeWorkActView.play(anchor, workActSteps(r.act), this.layout.headH, {
@@ -4111,10 +4226,12 @@ export class LifeProtoScene extends Component {
         if (this.node.getChildByName('CookingShopPanel')) return;
         const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
         const generalId = present ? this.realIdOfActor(present.id) : (this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID);
-        LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
+        const find = this.opts.visit ? { t: this.t, onTap: () => this.openFindFromCooking() } : undefined;
+        this.cookingPanel = LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
+            this.cookingPanel = null;
             if (!result) return;
             this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
-        }, () => this.groceryWalletPort().balance('gold'), lifeHintStorage());
+        }, () => this.groceryWalletPort().balance('gold'), lifeHintStorage(), find);
     }
 
     /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */
@@ -4501,6 +4618,7 @@ export class LifeProtoScene extends Component {
         let arrivedAny = false;
         setBubbleView(this.bubbleViewFn);
         this.stepGestures(dt);
+        this.tickRadial(dt);
         if (this.sceneLineLeft > 0) {
             const free = !this.firstGuide?.visible;
             this.sceneLineLabel.node.active = free;
@@ -4567,6 +4685,7 @@ export class LifeProtoScene extends Component {
             a.view.setFullBodyHeight(this.bodyH(a)); // 走遠變小、走近變大
             this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
         }
+        this.syncDailyActIcons();
         if (arrivedAny) this.refreshPairs();
         this.refreshWorkButton();
         for (const p of this.pairIds) {
@@ -4592,6 +4711,7 @@ export class LifeProtoScene extends Component {
         const directed: Record<string, boolean> = Object.create(null);
         if (!this.streetBandOn || this.practiceSceneId !== STREET_SCENE_ID) {
             this.playHabit(cancelHabit(this.habits));
+            this.dailyActs.clear();
             return { directed, speeds: Object.create(null) };
         }
         const chat = this.motion.chat;
@@ -4638,6 +4758,7 @@ export class LifeProtoScene extends Component {
         });
         for (const e of step.events) this.playChat(e);
         planStrolls(this.motion, field, people, dt, rnd);
+        this.stepDailyActs(dt, field, people, blocked || !!z || !!this.streetChat || this.grab.phase !== 'idle' || !!this.grabbedActor);
         // 鏡頭內至少 4 人（聊天中的兩人不挪）
         this.viewSnapSec = Math.max(0, this.viewSnapSec - dt);
         if (!blocked && !z) {
@@ -4653,6 +4774,33 @@ export class LifeProtoScene extends Component {
         // 讓場子的路人快步走
         if (z) for (const p of people) if (!p.held && p.walker.phase === 'walk') step.speeds[p.id] = this.cfg.walk.speedPxPerSec * 2;
         return { directed, speeds: step.speeds };
+    }
+
+    private stepDailyActs(dt: number, field: MotionField, people: MotionPerson[], blocked: boolean): void {
+        const greets = this.dailyActs.step(dt, {
+            field, people, motion: this.motion, blocked, habitId: this.habits.active?.id,
+            slot: slotOfSeq(this.slotSeq), rng: Math.random,
+            affinity: (a, b) => services().session.pairAffinity(this.realIdOfActor(a), this.realIdOfActor(b)),
+        });
+        for (const g of greets) {
+            const a = this.actors.find((x) => x.id === g.id);
+            if (a) this.startGesture(a, 'nod', 'music', g.sec);
+        }
+    }
+
+    /** 持物圖示：過期、被佔住、看不到的一律清掉 */
+    private syncDailyActIcons(): void {
+        for (const a of this.actors) {
+            const show = a.view.root.active && a !== this.grabbedActor && a.id !== this.insideId
+                && !this.greeting[a.id] && !this.storyHold[a.id];
+            const bodyH = this.bodyH(a);
+            this.dailyActIcons.sync(a.id, a.view.root, show ? this.dailyActs.iconOf(a.id) : null,
+                bodyH * 0.3, bodyH * 0.4, Math.max(16, bodyH * 0.24));
+            // 念頭小圖：有泡泡或手勢表情時讓開
+            const act = show && !this.gestures[a.id] && !hasLifeBubble(a.view.root) ? this.dailyActs.actOf(a.id) : null;
+            const r = Math.max(8, bodyH * 0.1);
+            this.dailyActIcons.syncThought(a.id, a.view.root, act ? DAILY_ACT_THOUGHTS[act.act] : null, -bodyH * 0.3, bodyH + r, r);
+        }
     }
 
     private playHabit(events: HabitEvent[]): void {
@@ -4903,6 +5051,8 @@ export class LifeProtoScene extends Component {
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('venueFigures.hide', () => this.venueFigures?.hide());
+        step('dailyActIcons.clear', () => this.dailyActIcons.clear());
+        step('radial.close', () => this.radial?.close());
         step('walkFigures.clear', () => this.clearWalkFigures());
         step('walkSheets.release', () => releaseWalkSheetTextures());
         step('avatarColumn.destroy', () => this.avatarColumn?.destroy());

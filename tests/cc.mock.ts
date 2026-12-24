@@ -3,6 +3,7 @@
  */
 
 export class Vec3 {
+    static readonly ZERO: Vec3 = new Vec3(0, 0, 0);
     constructor(public x = 0, public y = 0, public z = 0) {}
     static scaleAndAdd(out: Vec3, a: Vec3, b: Vec3, scale: number): Vec3 {
         out.x = a.x + b.x * scale; out.y = a.y + b.y * scale; out.z = a.z + b.z * scale;
@@ -235,6 +236,7 @@ export class Component {
     public node = new Node();
     public isValid = true;
     scheduleOnce(fn: () => void, _delay: number): void { fn(); }
+    protected onDestroy(): void { /* mock：生命週期空實作，供子類 override */ }
     declare enabled: boolean;
     getComponent<T = any>(type: (new (...args: any[]) => T) | string): T | null { return this.node.getComponent(type); }
     addComponent<T = any>(type: (new (...args: any[]) => T) | string): T { return this.node.addComponent(type); }
@@ -481,8 +483,8 @@ export const view = {
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getScaleX: (): number => 1,
     setResolutionPolicy: (_policy: number): void => undefined,
-    on: (_event: string, _cb: () => void): void => undefined,
-    off: (_event: string, _cb: () => void): void => undefined,
+    on: (_event: string, _cb: () => void, _target?: any): void => undefined,
+    off: (_event: string, _cb: () => void, _target?: any): void => undefined,
 };
 
 /** Spine 組件最小型別替身（只供 SpineGeneralOverlay 型別檢查；測試以執行期 stub 替換實作）。 */

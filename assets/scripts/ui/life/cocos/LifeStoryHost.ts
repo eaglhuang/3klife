@@ -16,9 +16,16 @@ import { emptyLifeStory, lastPairEvents } from '../../../core/life/LifeStorySave
 import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/LifeStorySave';
 import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
+import theaterJson from '../../../../resources/data/life-theater-30.json';
+import { dayOfSeq } from '../../../core/life/LifeClock';
+import { lifePairKey } from '../../../core/life/LifeStorySave';
+import {
+    affinityActionForTier, markTheaterPlayed, normalizeLifeTheaterData, pickTheater, theaterRelationFromAffinity, TheaterPerformance, translatedTheaters,
+} from '../../../core/life/LifeTheater';
+import type { TheaterCue, TheaterEnding, TheaterEntry, TheaterRelation } from '../../../core/life/LifeTheater';
 import {
     buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
-    isShowableLine, LifeStoryOpening,
+    isShowableLine, LifeStoryOpening, angerAnchor,
 } from '../LifeStoryFlow';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { pickPortraitPath } from '../LifeActorHead';
@@ -95,6 +102,12 @@ export interface LifeStoryHostOpts {
     bodyH(lifeId: string): number;
     headH(): number;
     rnd?: () => number;
+    /** 選填：小劇場資料（預設讀 life-theater-30.json） */
+    theaters?: unknown;
+    /** 選填：兩人的身分關係（正式 id）；沒給就只看好感分 peer／friend／rival */
+    relationOf?(realA: string, realB: string): TheaterRelation | null;
+    /** 選填：是否殺親之仇；沒給就把好感 -60 以下當作可能是 */
+    killKinOf?(realA: string, realB: string): boolean;
     /** 選填：讀存檔的事件紀錄（session.lifeStory 複本）；進場與每個時段開始時讀一次，不每幀呼叫 */
     readStory?(): LifeStoryState;
     /** 選填：每件事結算後呼叫一次（接 session.recordLifeStory）；收到的 id 已換成正式 id */
@@ -121,6 +134,19 @@ const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 
 // 集合 1.4＋三選一 8＋這段 5.4＝14.8 秒，壓在互動上限內
 const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2, sayHoldSec: 2, replyHoldSec: 2, tailSec: 1.2 };
 const ANGER_NODE = 'LifeStoryAnger';
+/** 排一件事時改演短劇的機率（只在有翻譯好的劇目時才擲） */
+const THEATER_CHANCE = 0.35;
+
+/** 演出中的一齣短劇；ids＝在場人的生活層 id，前兩位走到一起 */
+interface TheaterRun {
+    weight: LifeHappeningWeight;
+    perf: TheaterPerformance;
+    ids: string[];
+    realIds: string[];
+    sceneId: string;
+    slotSeq: number;
+    node: Node | null;
+}
 const FLOAT_NODE = 'LifeStoryFloat';
 const LORD_ART: Readonly<Record<LordChoice, string>> = { stop: 'brawl_mediate', watch: 'brawl_watch', fan: 'brawl_instigate' };
 
@@ -141,13 +167,13 @@ export interface StoryDebugView {
     recent: Array<{ id: string; kind: string; weight: string; actorId: string; targetId: string | null; outcome: string; sceneId: string; reason: string; causeId: string | null; atSec: number }>;
 }
 
-/** 怒氣符號貼著頭：頭頂取全身圖（Head/FullBody）實際圖高與錨點；沒有全身圖就用身高 */
+/** 怒氣符號貼著頭：讀全身圖（Head/FullBody）實際圖高、錨點與翻面；走路格圖時 Head 關著，只用身高 */
 function angerPosOf(root: Node, bodyH: number, r: number): { x: number; y: number } {
-    const fb = root.getChildByName('Head')?.getChildByName('FullBody');
-    const ui = fb?.getComponent(UITransform);
-    if (!fb || !ui || !(ui.height > 0)) return { x: r * 1.2, y: bodyH };
-    const top = (1 - ui.anchorY) * ui.height;
-    return { x: ui.width * 0.2 + r * 0.5, y: top - r * 0.3 };
+    const head = root.getChildByName('Head');
+    const fb = head && head.active !== false ? head.getChildByName('FullBody') : null;
+    const ui = fb && fb.active !== false ? fb.getComponent(UITransform) : null;
+    if (!head || !ui) return angerAnchor({ bodyH, r });
+    return angerAnchor({ bodyH, r, imgH: ui.height, anchorY: ui.anchorY, headY: head.position?.y, scaleX: head.scale?.x, scaleY: head.scale?.y });
 }
 
 export class LifeStoryHost {
@@ -182,10 +208,16 @@ export class LifeStoryHost {
     private floats: { node: Node; maxY: number }[] = [];
     /** 小劇場的壓暗與跳過鈕 */
     private stageNodes: Node[] = [];
+    private theater: TheaterRun | null = null;
+    private readonly theaters: TheaterEntry[];
+    /** 今天演過短劇的對（只在記憶體） */
+    private theaterDay = -1;
+    private theaterPlayed: string[] = [];
 
     public constructor(private readonly o: LifeStoryHostOpts) {
         this.rnd = o.rnd ?? Math.random;
         this.director = new LifeStoryDirector(null, this.rnd);
+        this.theaters = normalizeLifeTheaterData(o.theaters ?? theaterJson);
         this.unsub = this.log.subscribe((e) => {
             this.recent.push(e);
             if (this.recent.length > RECENT_MAX) this.recent.splice(0, this.recent.length - RECENT_MAX);
@@ -202,7 +234,10 @@ export class LifeStoryHost {
         this.floats = this.floats.filter((f) => f.node.isValid);
         this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position?.x ?? 0, Math.min(maxY, (n.position?.y ?? 0) + dt * this.o.headH() * 0.25), 0));
         this.tickOpening();
+        this.followAnger();
         if (this.expire(dt, watching)) return;
+        const run = this.theater;
+        if (run) { this.tickTheater(run, dt, watching); return; }
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
@@ -221,7 +256,7 @@ export class LifeStoryHost {
 
     /** 安全網：一件事最長 INTERACTION_MAX_SEC 秒（不管有沒有在看）；看著就照跳過結算，沒看著就取消 */
     private expire(dt: number, watching: boolean): boolean {
-        if (!this.perf && !this.lordPending) return false;
+        if (!this.perf && !this.lordPending && !this.theater) return false;
         this.perfAge += typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
         if (this.perfAge < INTERACTION_MAX_SEC) return false;
         if (watching) this.skipStory(); else this.cancelStory();
@@ -236,7 +271,7 @@ export class LifeStoryHost {
     /** 到時間還沒看到雙人互動／劇情就自己排一件 */
     private tickOpening(): void {
         const due = this.opening.due();
-        if (!due || this.lordPending || !this.o.openingState) return;
+        if (!due || this.lordPending || this.theater || !this.o.openingState) return;
         const st = this.o.openingState();
         // 帶路中不帶近鏡頭演劇情
         if (!st.clear || (due === 'drama' && st.escorting)) return;
@@ -353,14 +388,14 @@ export class LifeStoryHost {
     /** 換時段（recompute 呼叫）：還在演的事一律取消 */
     public onSlotChanged(): void {
         if (this.lordPending) this.cancelLord();
-        if (this.perf) this.cancelStory();
+        if (this.perf || this.theater) this.cancelStory();
     }
 
     /** 開發測試用：立即排一件事；沒有合適的事回 false */
     public fireNow(weight: LifeHappeningWeight): boolean {
         if (this.disposed) return false;
         if (this.lordPending) this.cancelLord();
-        if (this.perf) this.cancelStory();
+        if (this.perf || this.theater) this.cancelStory();
         return this.begin(weight);
     }
 
@@ -371,7 +406,7 @@ export class LifeStoryHost {
     public fireDebugPair(kind: 'quarrel' | 'reconcile'): boolean {
         if (this.disposed) return false;
         if (this.lordPending) this.cancelLord();
-        if (this.perf) this.cancelStory();
+        if (this.perf || this.theater) this.cancelStory();
         const list = this.o.actors().filter((a) => !a.busy && !!a.root && a.root.isValid);
         let a: StoryHostActor | null = null;
         let b: StoryHostActor | null = null;
@@ -390,6 +425,7 @@ export class LifeStoryHost {
         const atSec = this.clock.atSec;
         const list = this.o.actors();
         this.realToLife = {};
+        if (this.beginTheater(weight, list)) return true;
         const sources = list.map((a) => {
             const dup = Object.prototype.hasOwnProperty.call(this.realToLife, a.realId);
             if (!dup) this.realToLife[a.realId] = a.lifeId;
@@ -467,6 +503,8 @@ export class LifeStoryHost {
 
     /** 主公選了（或沒選＝看戲）：收掉三選一，照選擇開演 */
     public resolveLord(choice: LordChoice): void {
+        const run = this.theater;
+        if (run) { this.runTheater(run, run.perf.choose(choice === 'stop' ? 'persuade' : choice)); return; }
         const p = this.lordPending;
         if (!p) return;
         this.lordPending = null;
@@ -480,7 +518,7 @@ export class LifeStoryHost {
 
     /** 正在等主公選（三選一畫面開著） */
     public isLordPending(): boolean {
-        return this.lordPending !== null;
+        return this.lordPending !== null || this.theater?.perf.phase === 'ask';
     }
 
     /** 等主公時被打斷（換時段、被抓、進劇情）：不問、不 emit，排程器當沒演成 */
@@ -500,6 +538,8 @@ export class LifeStoryHost {
 
     /** 跳過小劇場：事情照樣結算，直接收場 */
     public skipStory(): void {
+        const run = this.theater;
+        if (run) { this.runTheater(run, run.perf.skip()); return; }
         if (this.lordPending) this.resolveLord('watch');
         const perf = this.perf;
         if (perf) this.runCues(perf, perf.skip());
@@ -546,14 +586,14 @@ export class LifeStoryHost {
     }
 
     /** 三顆配圖大按鈕（圖載不到時保留程式畫的暫代圖示）＋兩位當事人頭像與名字 */
-    private buildLordPanel(parent: Node, lay: LordChoiceLayout, life: { actor: string; target: string | null }): Node {
+    private buildLordPanel(parent: Node, lay: LordChoiceLayout, life: { actor: string; target: string | null }, heading?: string): Node {
         const root = newUiNode('LifeLordChoice', parent);
         const nameOf = (id: string): string => (this.o.nameOf ? this.o.nameOf(id) : '');
         const ids = [life.actor, life.target ?? ''];
         const back = newUiNode('Back', root);
         placeBox(back, lay.panel.x, lay.panel.y, lay.panel.w, lay.panel.h);
         this.roundBox(back, lay.panel.w, lay.panel.h, 'FFF6E0');
-        const title = this.lineLordText('life.lord.title_pair').replace('{a}', nameOf(ids[0])).replace('{b}', nameOf(ids[1]));
+        const title = heading ?? this.lineLordText('life.lord.title_pair').replace('{a}', nameOf(ids[0])).replace('{b}', nameOf(ids[1]));
         this.label(root, 'Title', title, lay.title, lay.font, 2);
         lay.avatars.forEach((r, i) => {
             const av = newUiNode(`Avatar_${i}`, root);
@@ -653,7 +693,7 @@ export class LifeStoryHost {
         [life.actor, life.target ?? ''].forEach((id) => {
             const root = this.rootOf(id);
             if (!root) return;
-            const r = Math.max(12, this.o.headH() * 0.4);
+            const r = this.angerR();
             const n = newUiNode(ANGER_NODE, root);
             const p = angerPosOf(root, this.o.bodyH(id), r);
             n.setPosition(p.x, p.y, 0);
@@ -666,6 +706,23 @@ export class LifeStoryHost {
                 g.lineTo(sx * r * 0.3, sy * r);
             });
             g.stroke();
+        });
+    }
+
+    private angerR(): number {
+        return Math.max(12, this.o.headH() * 0.4);
+    }
+
+    /** 兩人走到定位時身高、朝向會變：怒氣每幀跟著頭 */
+    private followAnger(): void {
+        const life = this.perfLife ?? this.lordPending?.life;
+        if (!life) return;
+        [life.actor, life.target ?? ''].forEach((id) => {
+            const root = this.rootOf(id);
+            const n = root ? root.getChildByName(ANGER_NODE) : null;
+            if (!root || !n || !n.isValid) return;
+            const p = angerPosOf(root, this.o.bodyH(id), this.angerR());
+            n.setPosition(p.x, p.y, 0);
         });
     }
 
@@ -712,11 +769,12 @@ export class LifeStoryHost {
 
     /** 有事件正在演或在等主公選（大街閒聊要讓路） */
     public isPerforming(): boolean {
-        return !!this.perf || !!this.lordPending;
+        return !!this.perf || !!this.lordPending || !!this.theater;
     }
 
     /** 正在演小劇場（教學條要先收起來） */
     public isDrama(): boolean {
+        if (this.theater) return true;
         const plan = this.lordPending ? this.lordPending.plan : this.perf?.plan;
         return !!plan && theaterOf(plan.input) !== null;
     }
@@ -790,6 +848,142 @@ export class LifeStoryHost {
         }
     }
 
+    // ───────────────────────────── 短劇 ─────────────────────────────
+
+    /** 有翻譯、人數關係場景相符、今天這幾對沒演過，才開一齣；否則回 false 走平常的事 */
+    private beginTheater(weight: LifeHappeningWeight, list: readonly StoryHostActor[]): boolean {
+        const ready = translatedTheaters(this.theaters, (key) => isShowableLine(this.o.tr(key, ''), key));
+        if (ready.length === 0 || this.rnd() >= THEATER_CHANCE) return false;
+        const day = dayOfSeq(this.o.slotSeq());
+        if (day !== this.theaterDay) { this.theaterDay = day; this.theaterPlayed = []; }
+        const atSec = this.clock.atSec;
+        const free = list.filter((a) => !a.busy && a.onStage !== false && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
+        const scenes: string[] = [];
+        free.forEach((a) => { if (scenes.indexOf(a.sceneId) < 0) scenes.push(a.sceneId); });
+        for (let s = 0; s < scenes.length; s++) {
+            const here = free.filter((a) => a.sceneId === scenes[s]);
+            const play = pickTheater(ready, {
+                sceneId: scenes[s], presentIds: here.map((a) => a.realId), lordPresent: true,
+                relationOf: (a, b) => (this.o.relationOf ? this.o.relationOf(a, b) : theaterRelationFromAffinity(this.o.affinityOf(a, b))),
+                killKinOf: (a, b) => (this.o.killKinOf ? this.o.killKinOf(a, b) : this.o.affinityOf(a, b) <= -60),
+                playedPairKeysToday: this.theaterPlayed, rng: this.rnd,
+            });
+            if (!play) continue;
+            const ids = play.ids.map((real) => here.filter((a) => a.realId === real)[0].lifeId);
+            play.ids.forEach((real, i) => { this.realToLife[real] = ids[i]; });
+            const run: TheaterRun = {
+                weight, perf: new TheaterPerformance(play.theater), ids, realIds: play.ids.slice(), sceneId: scenes[s], slotSeq: this.o.slotSeq(), node: null,
+            };
+            this.theater = run;
+            this.perfAge = 0;
+            this.perfLife = { actor: ids[0], target: ids[1] };
+            const spot = this.o.stage && this.viewing() ? this.o.stage.begin(ids[0], ids[1], true) : null;
+            this.staged = !!spot;
+            const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+            if (spot && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
+            return true;
+        }
+        return false;
+    }
+
+    private tickTheater(run: TheaterRun, dt: number, watching: boolean): void {
+        if (run.slotSeq !== this.o.slotSeq() || this.o.interrupted(run.ids)) { this.cancelStory(); return; }
+        if (!watching) {
+            // 開著別的頁：問主公中就當看戲，其餘暫停（超過上限由 expire 收掉）
+            if (run.perf.phase === 'ask') this.runTheater(run, run.perf.choose('watch'));
+            return;
+        }
+        this.runTheater(run, run.perf.tick(dt));
+    }
+
+    private runTheater(run: TheaterRun, cues: TheaterCue[]): void {
+        for (let i = 0; i < cues.length && this.theater === run; i++) {
+            const cue = cues[i];
+            if (cue.type === 'beat') this.theaterBeat(run, cue.index);
+            else if (cue.type === 'ask') this.theaterAsk(run);
+            else if (cue.type === 'ending') this.theaterEnd(run, cue.ending);
+            else if (cue.type === 'commit') this.theaterCommit(run, cue.ending);
+            else {
+                this.director.done(run.weight, { actorId: run.realIds[0], targetId: run.realIds[1] }, this.clock.atSec);
+                this.closeTheater(run);
+            }
+        }
+    }
+
+    /** 三拍輪流講；講的人動一下，聽的人頭上出表情 */
+    private theaterBeat(run: TheaterRun, index: number): void {
+        const speaker = run.ids[index % run.ids.length];
+        const listener = run.ids[(index + 1) % run.ids.length];
+        run.ids.forEach((id) => { this.removeChild(id, BUBBLE_NODE); this.removeChild(id, ICON_NODE); });
+        this.say(speaker, run.perf.theater.beatKeys[index]);
+        this.emote(listener, index === 0 ? 'question' : index === 1 ? 'exclaim' : 'sweat');
+        if (this.staged) this.o.stage?.react(speaker, index === 2 ? 'shake' : 'hop');
+    }
+
+    /** 問主公；畫面放不下或沒在看就當看戲 */
+    private theaterAsk(run: TheaterRun): void {
+        const layer = this.o.lordLayer && this.viewing() ? this.o.lordLayer() : null;
+        const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+        if (!layer || !lay || !lay.fits) { this.runTheater(run, run.perf.choose('watch')); return; }
+        run.ids.forEach((id) => this.removeChild(id, ICON_NODE));
+        run.node = this.buildLordPanel(layer.node, lay, { actor: run.ids[0], target: run.ids[1] }, this.o.tr(run.perf.theater.titleKey, ''));
+        this.raiseSkip();
+    }
+
+    private theaterEnd(run: TheaterRun, ending: TheaterEnding): void {
+        if (run.node && run.node.isValid) run.node.destroy();
+        run.node = null;
+        run.ids.forEach((id) => { this.removeChild(id, BUBBLE_NODE); this.removeChild(id, ICON_NODE); });
+        this.say(run.ids[0], ending.textKey);
+        const up = ending.affinityTier.indexOf('升') >= 0;
+        if (ending.affinityTier === '大降') this.showAnger({ actor: run.ids[0], target: run.ids[1] });
+        else run.ids.forEach((id, i) => { if (i > 0) this.emote(id, up ? 'heart' : 'anger'); });
+        if (this.staged) run.ids.forEach((id) => this.o.stage?.react(id, up ? 'hop' : 'shake'));
+    }
+
+    /** 結算：每一對套一次好感動作；大升／大降另記進兩人的人生檔案 */
+    private theaterCommit(run: TheaterRun, ending: TheaterEnding): void {
+        const tier = ending.affinityTier;
+        const action = affinityActionForTier(tier);
+        const ids = run.realIds;
+        const before = this.o.affinityOf(ids[0], ids[1]);
+        this.opening.noteDrama();
+        this.theaterPlayed = markTheaterPlayed(this.theaterPlayed, {
+            theater: run.perf.theater, ids, pairKeys: ids.reduce<string[]>((out, a, i) => out.concat(ids.slice(i + 1).map((b) => lifePairKey(a, b))), []),
+        });
+        for (let i = 0; i < ids.length; i++) {
+            for (let j = i + 1; j < ids.length; j++) {
+                if (action !== null) this.o.applyFriendship(action, ids[i], ids[j]);
+                if (tier !== '大升' && tier !== '大降') continue;
+                const up = tier === '大升';
+                this.record(this.log.emit({
+                    kind: up ? 'befriend' : 'quarrel', weight: 'big', actorId: ids[i], targetId: ids[j], outcome: up ? 'success' : 'fail', sceneId: run.sceneId,
+                    season: this.o.season(), slotSeq: this.o.slotSeq(), atSec: this.clock.atSec, causeId: null,
+                    reason: up ? 'relation.friend' : 'relation.rival', effects: {}, extra: { ruleId: `theater_${run.perf.theater.id}` },
+                }));
+            }
+        }
+        if (this.staged && action !== null) this.floatAffinity(Math.round(this.o.affinityOf(ids[0], ids[1]) - before));
+    }
+
+    /** 收場（演完或取消）：三選一、泡泡、表情、壓暗、站位全收 */
+    private closeTheater(run: TheaterRun): void {
+        this.theater = null;
+        if (run.node && run.node.isValid) run.node.destroy();
+        run.ids.forEach((id) => { [ICON_NODE, BUBBLE_NODE, ANGER_NODE, FLOAT_NODE].forEach((name) => this.removeChild(id, name)); });
+        this.clearStage({ actor: run.ids[0], target: run.ids[1] });
+        this.perfLife = null;
+    }
+
+    private emote(lifeId: string, kind: Parameters<typeof paintCityEmote>[1]): void {
+        const root = this.rootOf(lifeId);
+        if (!root) return;
+        const r = Math.max(10, this.o.headH() * 0.35);
+        const n = newUiNode(ICON_NODE, root);
+        n.setPosition(0, this.o.bodyH(lifeId) + r * 1.2, 0);
+        paintCityEmote(n.addComponent(Graphics), kind, r);
+    }
+
     // ───────────────────────────── 存檔接續 ─────────────────────────────
 
     /** 生活層 id → 正式 id 對照（與畫面 actors() 同步；寫入與讀取都用這一份） */
@@ -859,6 +1053,12 @@ export class LifeStoryHost {
     /** 取消：不 emit、不扣好感；圖示與泡泡清掉；通知排程器沒演成 */
     public cancelStory(): void {
         if (this.lordPending) this.cancelLord();
+        const run = this.theater;
+        if (run) {
+            this.closeTheater(run);
+            this.director.done(run.weight, null, this.clock.atSec);
+            return;
+        }
         const perf = this.perf;
         if (!perf) return;
         perf.cancel();
@@ -948,6 +1148,7 @@ export class LifeStoryHost {
     /** 這個人現在正在演（算忙） */
     public isBusy(lifeId: string): boolean {
         const life = this.perfLife;
+        if (this.theater) return this.theater.ids.indexOf(lifeId) >= 0;
         return !!this.perf && !!life && (life.actor === lifeId || life.target === lifeId);
     }
 

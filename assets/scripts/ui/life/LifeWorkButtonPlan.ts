@@ -13,6 +13,11 @@ export function isWorkVenue(venueId: string): boolean {
     return WORK_VENUE_IDS.indexOf(venueId) >= 0;
 }
 
+/** 要先玩小遊戲再結算的店（鐵匠、藥鋪採藥、渡口釣魚）；其他店直接擲結果 */
+export function workUsesMiniGame(venueId: string): boolean {
+    return venueId === 'mkt_smithy' || venueId === 'mkt_pharmacy' || venueId === 'out_ferry';
+}
+
 /** 阻擋原因的翻譯鍵 */
 export function workBlockKey(reason: LifeWorkBlock): string {
     return `life.work.no.${reason}`;
