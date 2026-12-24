@@ -26,6 +26,11 @@ const PRIMARY_FILL = new Color(46, 168, 124, 255);
 const CORNER_FILL = new Color(255, 255, 255, 255);
 const TEXT = new Color(52, 58, 62, 255);
 const TEXT_ON_PRIMARY = new Color(255, 255, 255, 255);
+/** 隊伍區：預留三個頭像位（第一版單人，空位畫空框） */
+export const TEAM_SLOTS = 3;
+const TEAM_HEIGHT = 120;
+const SLOT_SIZE = 96;
+const SLOT_GAP = 24;
 
 export interface OutingPanelButton {
     label: string;
@@ -46,12 +51,13 @@ export class OutingPanel {
         this.hide();
         const corners = buttons.filter((b) => b.corner);
         const rows = buttons.filter((b) => !b.corner);
-        const height = TITLE_HEIGHT + BODY_HEIGHT + rows.length * (ROW_HEIGHT + ROW_GAP) + ROW_GAP * 2;
+        const height = TITLE_HEIGHT + BODY_HEIGHT + TEAM_HEIGHT + rows.length * (ROW_HEIGHT + ROW_GAP) + ROW_GAP * 2;
         const panel = this._box(OUTING_PANEL_NAME, 0, 0, PANEL_WIDTH, height, FILL, this._host);
         this._text(panel, 'outingTitle', title, -CORNER_SIZE / 2 - 8, height / 2 - TITLE_HEIGHT / 2, PANEL_WIDTH - CORNER_SIZE * 2 - 24, TITLE_HEIGHT, 34);
         this._text(panel, 'outingBody', body, 0, height / 2 - TITLE_HEIGHT - BODY_HEIGHT / 2, PANEL_WIDTH - 60, BODY_HEIGHT, 28, Label.HorizontalAlign.LEFT);
+        this._team(panel, height / 2 - TITLE_HEIGHT - BODY_HEIGHT - TEAM_HEIGHT / 2);
         rows.forEach((b, i) => {
-            const y = height / 2 - TITLE_HEIGHT - BODY_HEIGHT - ROW_HEIGHT / 2 - i * (ROW_HEIGHT + ROW_GAP) - ROW_GAP;
+            const y = height / 2 - TITLE_HEIGHT - BODY_HEIGHT - TEAM_HEIGHT - ROW_HEIGHT / 2 - i * (ROW_HEIGHT + ROW_GAP) - ROW_GAP;
             // 主要行動靠右下；一般列滿寬
             const w = b.highlight ? PRIMARY_WIDTH : PANEL_WIDTH - 60;
             const x = b.highlight ? PANEL_WIDTH / 2 - 30 - PRIMARY_WIDTH / 2 : 0;
@@ -63,6 +69,15 @@ export class OutingPanel {
             this._button(panel, 'outingCorner', b.label, x, y, CORNER_SIZE, CORNER_SIZE, false, b.onClick, 22);
         });
         this._panel = panel;
+    }
+
+    /** 隊伍區的空頭像框；之後接上武將頭像時改這裡 */
+    private _team(parent: Node, y: number): void {
+        const total = TEAM_SLOTS * SLOT_SIZE + (TEAM_SLOTS - 1) * SLOT_GAP;
+        for (let i = 0; i < TEAM_SLOTS; i++) {
+            const x = -total / 2 + SLOT_SIZE / 2 + i * (SLOT_SIZE + SLOT_GAP);
+            this._box(`outingTeamSlot${i}`, x, y, SLOT_SIZE, SLOT_SIZE, ROW_FILL, parent);
+        }
     }
 
     public hide(): void {

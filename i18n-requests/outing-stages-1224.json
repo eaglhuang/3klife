@@ -378,6 +378,55 @@
       "screen": "outing",
       "maxWidth": 10,
       "note": "岔路選項：下一段只抽伏筆卡（揭曉仍優先）。"
+    },
+    {
+      "key": "ui.outing.board.body_weather",
+      "zhTW": "本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。\n天氣：{0}",
+      "screen": "outing",
+      "maxWidth": 40,
+      "note": "出巡任務板的說明，含天氣一行（{0}＝天氣名）。"
+    },
+    {
+      "key": "ui.outing.card.body_weather",
+      "zhTW": "{0}\n天氣：{1}",
+      "screen": "outing",
+      "maxWidth": 40,
+      "note": "事件卡內文後接天氣一行（{0}＝卡文，{1}＝天氣名）。"
+    },
+    {
+      "key": "ui.outing.weather.clear",
+      "zhTW": "晴",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "天氣名：晴。只是氣氛文字。"
+    },
+    {
+      "key": "ui.outing.weather.breeze",
+      "zhTW": "微風",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "天氣名：微風。只是氣氛文字。"
+    },
+    {
+      "key": "ui.outing.weather.drizzle",
+      "zhTW": "細雨",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "天氣名：細雨。只是氣氛文字。"
+    },
+    {
+      "key": "ui.outing.weather.fog",
+      "zhTW": "薄霧",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "天氣名：薄霧。只是氣氛文字。"
+    },
+    {
+      "key": "ui.outing.weather.snow",
+      "zhTW": "小雪",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "天氣名：小雪。只是氣氛文字。"
     }
   ]
 }

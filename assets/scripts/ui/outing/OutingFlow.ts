@@ -7,7 +7,7 @@
  * 文字一律走 tr(鍵, 預設中文)；新鍵申請在 i18n-requests/outing-stages-1224.json。
  */
 import { JsonAsset, Node, resources } from 'cc';
-import { OutingCardPool } from '../../core/outing/OutingCardPool';
+import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
@@ -29,6 +29,17 @@ export interface OutingRosterEntry {
 }
 
 const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
+
+/** 天氣只換氣氛文字，不影響成功率與獎勵 */
+const WEATHERS = ['clear', 'breeze', 'drizzle', 'fog', 'snow'] as const;
+type Weather = typeof WEATHERS[number];
+const WEATHER_FALLBACK: Record<Weather, string> = { clear: '晴', breeze: '微風', drizzle: '細雨', fog: '薄霧', snow: '小雪' };
+
+/** 天氣由種子抽：同一季、同一存檔永遠同一種 */
+export function weatherOf(seed: string): Weather {
+    const r = seededRandom(hashSeed(`${seed}#weather`))();
+    return WEATHERS[Math.min(WEATHERS.length - 1, Math.floor(r * WEATHERS.length))];
+}
 
 /** 取翻譯並填入 {0}、{1}…（只做佔位替換，不拼句子） */
 function t(key: string, fallback: string, ...args: Array<string | number>): string {
@@ -104,7 +115,7 @@ export class OutingFlow {
             return;
         }
         const board = generateBoard(this._roster.map(toBoardGeneral), this._seasonSeed, this._saveSeed);
-        const body = t('ui.outing.board.body', '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。');
+        const body = t('ui.outing.board.body_weather', '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。\n天氣：{0}', this._weatherName());
         this._panel.show(t('ui.outing.board.title', '出巡任務板'), body, board.slice(0, 6).map((task, i): OutingPanelButton => ({
             label: t('ui.outing.board.task', '{0}{1}・{2}途{3}',
                 task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '',
@@ -113,6 +124,11 @@ export class OutingFlow {
                 task.volunteers.length ? ' ' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
             onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
         })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
+    }
+
+    private _weatherName(): string {
+        const k = weatherOf(this._seasonSeed + '#' + this._saveSeed);
+        return tr(`ui.outing.weather.${k}`, WEATHER_FALLBACK[k]);
     }
 
     private _showPick(task: BoardTask, place: string): void {
@@ -145,7 +161,8 @@ export class OutingFlow {
         if (!c) { this._showResult(session.result()); return; }
         const opts = session.options();
         const stage = t('ui.outing.stage', '第 {0}／共 {1} 段', session.stageIndex + 1, session.totalStages);
-        const body = session.isKey() ? `${c.desc}\n${t('ui.outing.card.key', '（關鍵時刻）')}` : c.desc;
+        const text = session.isKey() ? `${c.desc}\n${t('ui.outing.card.key', '（關鍵時刻）')}` : c.desc;
+        const body = t('ui.outing.card.body_weather', '{0}\n天氣：{1}', text, this._weatherName());
         const buttons = opts.map(o => ({
             label: t('ui.outing.card.option', '{0}（成功 {1}%）{2}', o.label, Math.round(o.rate * 100),
                 o.boosted ? t('ui.outing.card.boosted', ' ★伏筆') : ''),
