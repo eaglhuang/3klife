@@ -13,6 +13,8 @@ export interface UxPageSize { width: number; height: number; insets: UxInsets; p
 export class UxPage {
     public readonly node: Node;
     private readonly _painter: UxPainter;
+    /** 畫完一次後的外觀加工（例如套共用材質）；沒設定就不做事 */
+    public afterRender: ((painter: Node, frame: UxFrame, items: readonly UxItem[]) => void) | null = null;
 
     constructor(parent: Node, name: string, private readonly _draw: (size: UxPageSize) => { frame: UxFrame; items: UxItem[] }, onAction: (action: string) => void) {
         this.node = new Node(name);
@@ -47,5 +49,6 @@ export class UxPage {
     public render(): void {
         const { frame, items } = this._draw(this.size());
         this._painter.render(frame, items);
+        this.afterRender?.(this._painter.node, frame, items);
     }
 }

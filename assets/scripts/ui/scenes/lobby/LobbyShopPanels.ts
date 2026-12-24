@@ -8,6 +8,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { ITEM_SHOP_OFFERS } from '../../../core/systems/ItemShopPricing';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
+import { dressShopChoosePage } from '../../core/PremiumPageSkin';
 import { ShopMainController } from '../../core/ShopMainController';
 import { ShopChooseController, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
 import { peekOrientation } from '../../core/OrientationManager';
@@ -87,7 +88,11 @@ export class LobbyShopPanels {
     refreshShopMain(): void {
         const binder = this.shopMainHost?.binder;
         if (!binder) return;
-        if (this._shopChoose) applyFlowView(binder, this._shopChoose.getView() as ShopChooseView);
+        if (this._shopChoose) {
+            const view: ShopChooseView = this._shopChoose.getView();
+            applyFlowView(binder, view);
+            void dressShopChoosePage((name) => binder.getNode(name), (id) => !!view.enabled[id], SHOP_TABS.length, SHOP_TILE_SLOTS);
+        }
         else if (this._shopMain) applyFlowView(binder, this._shopMain.getView());
     }
 }

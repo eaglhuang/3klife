@@ -20,6 +20,7 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
 import { VictoryConfettiPool } from './VictoryConfettiPool';
 import { applyAvatarKeepRatio } from './AvatarContain';
 import { writeNextStepLine } from './ResultNextStepLine';
+import { dressResultBar, dressResultButton, dressResultPanel, fitResultCardToSafeArea, raiseResultFonts, RESULT_POPUP_FILL } from './PremiumResultPopupSkin';
 
 const { ccclass } = _decorator;
 
@@ -56,9 +57,6 @@ function hexColor(hex: string, alpha = 255): Color {
 
 /** 版面中戰利品格數（與 battle-victory-result.json loot.maxVisibleSlots 一致；多出的格不掛載） */
 const LOOT_SLOT_COUNT = 8;
-
-/** 結算卡垂直排列的列間隙數（標題列、主內容、戰報折疊、按鈕列四列） */
-const CARD_FLOW_GAPS = 3;
 
 export interface VictoryResultHandlers {
     onHome?: () => void;
@@ -218,6 +216,7 @@ export class VictoryResultComposite extends CompositePanel {
         this._setAvatar('heroAvatar', view.heroGeneralId, seq);
         this._applyNextStep();
         this._applyReport();
+        this.fitSafeArea();
 
         for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
             const cell = view.exp[i];
@@ -236,6 +235,7 @@ export class VictoryResultComposite extends CompositePanel {
             const noteLabel = binder.getLabel(`expNote${i}`);
             if (noteLabel) noteLabel.color = hexColor(cell.levelUpText !== null ? NOTE_LEVEL_UP : NOTE_NEAR);
             this._setFillRatio(`expBarFill${i}`, `expBarTrack${i}`, cell.barRatio);
+            void dressResultBar(binder.getNode(`expBarTrack${i}`), binder.getNode(`expBarFill${i}`), cell.barRatio);
             this._setAvatar(`expAvatar${i}`, cell.generalId, seq);
         }
 
@@ -269,7 +269,9 @@ export class VictoryResultComposite extends CompositePanel {
         const base = this._cardBaseSpacing;
         const taken = writeNextStepLine(node, this._nextStepText, base);
         const reserved = (node.getComponent(UITransform)?.contentSize.height ?? 0) + base;
-        layout.spacingY = taken > 0 ? base : base + reserved / CARD_FLOW_GAPS;
+        // 列間隙：直式版面四列（多一條戰報折疊列）三個間隙，橫式三列兩個
+        const gaps = this._binder?.getNode('foldRow') ? 3 : 2;
+        layout.spacingY = taken > 0 ? base : base + reserved / gaps;
         layout.updateLayout();
     }
 
@@ -286,9 +288,27 @@ export class VictoryResultComposite extends CompositePanel {
             const holder = binder.getNode(`expAvatarMask${i}`);
             if (holder && !holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
         }
+        this._dressPremium(binder);
         this._bindClick('btnHome', () => this._handlers.onHome?.());
         this._bindClick('btnAgain', () => this._handlers.onAgain?.());
         this._bindClick('btnReportToggle', () => this._toggleReport());
+    }
+
+    /** 尊爵外觀：寶藍面板＋金框；回大廳金、其餘寶藍（只換外觀） */
+    private _dressPremium(binder: UITemplateBinder): void {
+        dressResultButton(binder.getNode('btnHome'), 'primary');
+        for (const id of ['btnAgain', 'btnReportToggle', 'lootMore']) dressResultButton(binder.getNode(id), 'secondary');
+        void dressResultPanel(binder.getNode('victoryCard'), RESULT_POPUP_FILL.card);
+        for (const id of ['poseColumn', 'expPanel', 'lootPanel', 'prestigePanel', 'reportBody']) {
+            void dressResultPanel(binder.getNode(id), RESULT_POPUP_FILL.panel);
+        }
+        for (let i = 0; i < LOOT_SLOT_COUNT; i++) void dressResultPanel(binder.getNode(`lootSlot${i}`), RESULT_POPUP_FILL.card, false);
+        raiseResultFonts(binder.getNode('victoryCard'));
+    }
+
+    /** 轉向或視窗改大小後由 ResultPopupComposite 呼叫 */
+    fitSafeArea(): void {
+        fitResultCardToSafeArea(this._binder?.getNode('victoryCard'));
     }
 
     /** 設定戰報（首功、勝因）文字（已翻譯）；須在 show() 前呼叫。null＝沒有戰報。 */
@@ -312,7 +332,8 @@ export class VictoryResultComposite extends CompositePanel {
     private _toggleReport(): void {
         const binder = this._binder;
         const body = binder?.getNode('reportBody');
-        const fold = binder?.getNode('foldRow');
+        // 橫式版面的戰報鈕併在按鈕列，沒有獨立折疊列
+        const fold = binder?.getNode('foldRow') ?? binder?.getNode('buttonRow');
         if (!binder || !body || !fold || this._reportText === null) return;
         if (body.active) {
             body.active = false;
