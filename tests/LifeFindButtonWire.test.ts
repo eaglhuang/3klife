@@ -63,8 +63,20 @@ export function createLifeFindButtonWireSuite(): TestSuite {
         const body = SCENE_SRC.slice(SCENE_SRC.indexOf('private watchShow('), SCENE_SRC.indexOf('private tickShowEntry('));
         const close = body.indexOf('this.closeFindStack()');
         assert.isTrue(close >= 0 && close < body.indexOf('this.noShowHint()'));
-        assert.isTrue(body.indexOf('this.visitLife(spot.leadLifeId, true)') > 0);
+        assert.isTrue(body.indexOf('this.visitLife(spot.leadLifeId, true, spot.sceneId)') > 0);
         assert.isTrue(SCENE_SRC.indexOf('!forShow && ENCOUNTER_SCENES.has(sceneId)') > 0);
+    });
+
+    suite.test('看戲去的場景就是戲所在場景（不依領頭人的店選擇改去別處）', () => {
+        const visit = SCENE_SRC.slice(SCENE_SRC.indexOf('private visitLife('), SCENE_SRC.indexOf('private closeFindStack('));
+        assert.isTrue(visit.indexOf('const sceneId = toScene ?? plan.sceneId;') > 0);
+    });
+
+    suite.test('大街疊上來時提示條抬到最上層（壓在 StreetLayer 之上）', () => {
+        const entry = read('assets/scripts/ui/life/cocos/LifeStreetEntry.ts');
+        const add = entry.indexOf('this.canvas.addChild(layer);');
+        const toast = entry.indexOf("getChildByName('ToastContainer')?.setSiblingIndex(this.canvas.children.length - 1)");
+        assert.isTrue(add > 0 && toast > add);
     });
 
     suite.test('帶我去要關的頁面只挑疊著的要放頁，順序固定', () => {
