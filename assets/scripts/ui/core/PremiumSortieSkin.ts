@@ -3,7 +3,7 @@
  * PremiumSortieSkin — 把出征編制畫面換成尊爵共用元件的外觀。
  * 只管外觀：版位全在 sortie-setup-main(.portrait).json，按鈕事件與文字仍是原本的節點。可重複呼叫。
  */
-import { Button, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
+import { Button, Color, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
 import { PremiumKit } from '../components/PremiumKit';
 import { PremiumPlaque } from '../components/PremiumPlaque';
 import { services } from '../../core/managers/ServiceLoader';
@@ -12,6 +12,8 @@ import { currentScreenCssScale } from './ReadableText';
 import { dressPremiumFrame, dressPremiumPlate } from './PremiumPageSkin';
 import type { UITemplateBinder } from './UITemplateBinder';
 import type { PremiumButtonKind } from './PremiumKitLogic';
+import { PREMIUM_LINE_ICONS } from './PremiumLineIcons';
+import { sortieTroopArtPath } from './SortieTroopArt';
 
 /** 虎符圖鑑內容：兵種名 → 現有卡圖 */
 const CODEX_JSON = 'ui-spec/content/elite-troop-codex-v1';
@@ -24,6 +26,12 @@ const BUTTON_KINDS: Readonly<Record<string, PremiumButtonKind>> = {
     btnClearStrategist: 'secondary', btnClearDeputy: 'secondary', btnBestLineup: 'secondary', btnPickDeck: 'secondary',
     btnInvite: 'secondary', btnToggleSceneGambit: 'secondary',
     btnLeadHelp: 'square', btnStrategistHelp: 'square', btnDeputyHelp: 'square',
+};
+
+/** 按鈕 id → 字上方的線圖示 */
+const BUTTON_ICONS: Readonly<Record<string, string>> = {
+    btnSavePreset: PREMIUM_LINE_ICONS.save, btnApplyPreset: PREMIUM_LINE_ICONS.apply,
+    btnUndoBestLineup: PREMIUM_LINE_ICONS.undo, btnCloseSortie: PREMIUM_LINE_ICONS.back,
 };
 
 const FRAMED_PANELS = ['SortieLeaderFrame', 'StrategistColumn', 'DeputyColumn'];
@@ -128,13 +136,13 @@ function unitFrame(path: string): Promise<SpriteFrame | null> {
     return frame;
 }
 
-/** 卡組槽：有現有兵種卡圖就放圖、名字移到下方；沒有圖維持原本只寫名字 */
+/** 卡組槽：放兵種卡圖（沒有自己的就借同類圖）、名字移到下方；都沒有才只寫名字 */
 async function dressDeckSlot(binder: UITemplateBinder, index: number, unitName: string | null): Promise<void> {
     const label = binder.getNode(`deckSlotLabel${index}`);
     const slot = label?.parent;
     const box = slot?.getComponent(UITransform);
     if (!label || !slot || !box) return;
-    const path = unitName ? (await codexArtByTroop()).get(unitName) ?? '' : '';
+    const path = unitName ? sortieTroopArtPath(unitName, await codexArtByTroop()) : '';
     if (!label.isValid) return;
     let holder = slot.getChildByName('UnitArt');
     if (!holder) {
@@ -171,6 +179,34 @@ async function dressTitle(card: Node, title: Label | null | undefined): Promise<
     holder.setScale(scale, scale, 1);
     PremiumPlaque.attach(holder, { text: { key: 'sortie.title', zhTW: '出征編制' }, width: box.width / scale });
     title.node.active = false;
+}
+
+/** 圖示在上、原本的字移到下方；圖示跟字同色，停用時淡掉。圖示載不到就維持只有字 */
+async function dressLineIcon(node: Node, path: string): Promise<void> {
+    const frame = await PremiumKit.loadIcon(path);
+    const box = node.getComponent(UITransform);
+    const label = node.children.map((child) => child.getComponent(Label)).find((found) => !!found);
+    if (!frame || !box || !label || !node.isValid) return;
+    let icon = node.getChildByName('LineIcon');
+    if (!icon) {
+        icon = new Node('LineIcon');
+        icon.layer = node.layer;
+        icon.parent = node;
+        icon.addComponent(UITransform);
+        icon.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+    }
+    const sprite = icon.getComponent(Sprite)!;
+    sprite.spriteFrame = frame;
+    const tint = label.color;
+    const enabled = node.getComponent(Button)?.interactable ?? true;
+    sprite.color = new Color(tint.r, tint.g, tint.b, enabled ? 255 : 128);
+    const size = Math.min(box.width, box.height) * 0.42;
+    icon.getComponent(UITransform)!.setContentSize(size, size);
+    icon.setPosition(0, box.height * 0.16, 0);
+    const widget = label.node.getComponent(Widget);
+    if (widget) widget.enabled = false;
+    label.node.getComponent(UITransform)!.setContentSize(box.width * 0.86, box.height * 0.34);
+    label.node.setPosition(0, -box.height * 0.22, 0);
 }
 
 /** 合攻組合入口鈕（程式建的節點）搬到版面預留的位置並換材質 */
@@ -215,7 +251,9 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
             shrink(label);
         }
         const button = node.getComponent(Button);
-        jobs.push(dressPremiumPlate(node, kind, { disabled: button ? !button.interactable : false }));
+        const plate = dressPremiumPlate(node, kind, { disabled: button ? !button.interactable : false });
+        const icon = BUTTON_ICONS[id];
+        jobs.push(icon ? plate.then(() => dressLineIcon(node, icon)) : plate);
     }
     // 面板沒有對應的共用元件：底色沿用版面 skin，只加共用金框
     for (const name of FRAMED_PANELS) {
