@@ -327,8 +327,8 @@ import { PRENATAL_FAMILY_CONFIG, commitPrenatalFamilyResolve, pendingPrenatalFam
 import type { FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult } from '../../shared/api/ApiCommands';
 import type { ChildGrowthHost, ChildTalkOutcome, GrowthEventResolveOutcome } from '../api/localserver/ChildGrowthCommands';
 import { childTalkTopicFor, loadChildTalkConfig, type ChildTalkConfig } from '../systems/ChildTalk';
-import { bloodlineSilverCost, emptyBloodlineEventState, loadBloodlineY3Y5Events, type BloodlineEventState, type BloodlineEventTable } from '../systems/BloodlineY3Y5Events';
-import { applyBloodlineEffectsToLedger, applyBloodlineStatDeltas, isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, queueBloodlineGrowthEvents, resolvePendingBloodlineEvent, type PendingBloodlineEvent } from '../systems/BloodlineGrowthSettlement';
+import { bloodlineSilverCost, bloodlineStatDeltas, emptyBloodlineEventState, loadBloodlineY3Y5Events, type BloodlineEventState, type BloodlineEventTable } from '../systems/BloodlineY3Y5Events';
+import { applyBloodlineEffectsToLedger, applyBloodlineStatDeltas, BLOODLINE_STAT_CAP, isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, queueBloodlineGrowthEvents, resolvePendingBloodlineEvent, type PendingBloodlineEvent } from '../systems/BloodlineGrowthSettlement';
 import { cloneFunState, emptyFunState, isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
 import { getStageLines, queueVictoryChat, victoryBandOf } from '../fun/FunStageLines';
 import { CHILD_FAVOR_DEFAULT, addChildFavor, addChildInteraction, childInteractionCountOf, childTalkCountOf, childTalkedThisYear, cloneChildLedger, childFavorOf, recordChildTalk, emptyChildLedger, isEmptyChildLedger, normalizeChildLedger, seedChildFavor, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
@@ -567,6 +567,7 @@ import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuni
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
 import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
 import type { FamousHorseData } from '../systems/riding/FamousHorseEvents';
+import { addPercentBonus, battleStatOf, battleView, percentStatOf, percentView, statLayerOf, type LayeredStatKey } from '../systems/StatLayers';
 
 /** 倉庫擴容次數的庫存標記道具 id（PROG-2-1103） */
 export const WAREHOUSE_EXPANSION_ITEM = 'warehouse.expansion';
@@ -1004,7 +1005,9 @@ function withCommanderMember(members: SortieMember[], commanderUid: string | nul
     return [...members, { id: commanderUid }];
 }
 
-function toSortieMember(g: GeneralConfig): SortieMember {
+function toSortieMember(source: GeneralConfig): SortieMember {
+    // 軍師／副將的加成在戰場生效，用戰鬥值
+    const g = battleView(source);
     return {
         id: g.id,
         int: g.int ?? g.stats?.int,
@@ -2424,9 +2427,9 @@ export class GameSession implements AcademyRecordPort {
                 return this._rosterRead()
                     .filter((g) => (g.age ?? minAge) >= minAge && checkDeployable(g, { nurturingIds: nurturing }).eligible)
                     .map((g) => {
-                        const raw = g as unknown as Record<string, unknown>;
+                        const raw = percentView(g) as unknown as Record<string, unknown>;
                         const stats: Record<string, number> = {};
-                        for (const key of ['str', 'int', 'lea', 'pol', 'cha']) stats[key] = Number(raw[key] ?? g.stats?.[key as 'str'] ?? 0);
+                        for (const key of ['str', 'int', 'lea', 'pol', 'cha']) stats[key] = Number(raw[key] ?? percentView(g).stats?.[key as 'str'] ?? 0);
                         return { id: g.id, name: g.name, gender: g.gender === '女' || g.gender === 'female' ? 'female' : 'male', personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]), stats };
                     });
             },
@@ -3798,8 +3801,9 @@ export class GameSession implements AcademyRecordPort {
         const [father, mother] = female(first) && !female(second) ? [second, first] : [first, second];
         const facts = (x: typeof first | undefined): NewbornParent | undefined => {
             if (!x?.g) return undefined;
-            const raw = x.g as unknown as Record<string, unknown>;
-            const stat = (key: 'str' | 'int' | 'pol' | 'cha'): number | undefined => { const v = Number(raw[key] ?? x.g!.stats?.[key]); return Number.isFinite(v) && v > 0 ? v : undefined; };
+            const view = percentView(x.g);
+            const raw = view as unknown as Record<string, unknown>;
+            const stat = (key: 'str' | 'int' | 'pol' | 'cha'): number | undefined => { const v = Number(raw[key] ?? view.stats?.[key]); return Number.isFinite(v) && v > 0 ? v : undefined; };
             const born = readNewbornSnapshot(this._lordDeeds, x.id);
             const own = born ? restoreNewborn(x.id, born) : null;
             return { str: stat('str'), int: stat('int'), pol: stat('pol'), cha: stat('cha'), ...(own ? { innate: own.innate, persona: own.persona, sociability: own.sociability } : {}) };
@@ -4211,10 +4215,14 @@ export class GameSession implements AcademyRecordPort {
             updated.oathGift = gift;
             if (gift.kind === 'stat' && gift.stat && GIFT_STAT_KEYS.includes(gift.stat) && typeof gift.bonus === 'number') {
                 const key = gift.stat;
-                const top = updated[key];
-                if (typeof top === 'number') updated[key] = top + gift.bonus;
-                const stats = updated.stats as Record<string, number> | undefined;
-                if (stats && typeof stats[key] === 'number') updated.stats = { ...stats, [key]: stats[key] + gift.bonus };
+                if (statLayerOf(updated) === 'percent') {
+                    const top = updated[key];
+                    if (typeof top === 'number') updated[key] = top + gift.bonus;
+                    const stats = updated.stats as Record<string, number> | undefined;
+                    if (stats && typeof stats[key] === 'number') updated.stats = { ...stats, [key]: stats[key] + gift.bonus };
+                } else {
+                    Object.assign(updated, addPercentBonus(updated, key as LayeredStatKey, gift.bonus));
+                }
                 const layers = updated.dualLayerStats as Record<string, { base?: number; current?: number }> | undefined;
                 const layer = layers?.[key];
                 if (layers && layer) updated.dualLayerStats = { ...layers, [key]: { ...layer, ...(typeof layer.base === 'number' ? { base: layer.base + gift.bonus } : {}), ...(typeof layer.current === 'number' ? { current: layer.current + gift.bonus } : {}) } };
@@ -4322,10 +4330,19 @@ export class GameSession implements AcademyRecordPort {
         const roster = this._roster.getAll();
         const child = roster.find((g) => g.id === childId);
         if (!child) return;
-        const current = { str: child.str ?? child.stats?.str ?? 0, int: child.int ?? child.stats?.int ?? 0, lea: child.lea ?? child.stats?.lea ?? 0, pol: child.pol ?? child.stats?.pol ?? 0, cha: child.cha ?? child.stats?.cha ?? 0 };
-        const next = applyBloodlineStatDeltas(current, effects);
-        if (!next) return;
-        this._roster.replaceAll(roster.map((g) => (g.id === childId ? { ...g, ...next, stats: { ...(g.stats ?? {}), ...next } } : g)));
+        let patched: GeneralConfig;
+        if (statLayerOf(child) === 'percent') {
+            const current = { str: child.str ?? child.stats?.str ?? 0, int: child.int ?? child.stats?.int ?? 0, lea: child.lea ?? child.stats?.lea ?? 0, pol: child.pol ?? child.stats?.pol ?? 0, cha: child.cha ?? child.stats?.cha ?? 0 };
+            const next = applyBloodlineStatDeltas(current, effects);
+            if (!next) return;
+            patched = { ...child, ...next, stats: { ...(child.stats ?? {}), ...next } };
+        } else {
+            // 大數值層：只把事件的增減量換算後寫回（正向加成不會把超過百分制上限的原值改小）
+            const deltas = Object.entries(bloodlineStatDeltas(effects)) as [LayeredStatKey, number][];
+            if (deltas.length === 0) return;
+            patched = deltas.reduce((g, [key, delta]) => addPercentBonus(g, key, delta, BLOODLINE_STAT_CAP), child);
+        }
+        this._roster.replaceAll(roster.map((g) => (g.id === childId ? patched : g)));
     }
 
     /** 新手樂趣四功能狀態（唯讀複本；寫入走 setFunState） */
@@ -5095,7 +5112,7 @@ export class GameSession implements AcademyRecordPort {
         ]);
         if (taken.has(target.id)) return null;
         const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
-        const persuader = persuaderId ? this._roster.getAll().find((g) => g.id === persuaderId) : undefined;
+        const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
         const record = createPowRecord(
             { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as Parameters<typeof createPowRecord>[0],
             { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
@@ -5182,7 +5199,7 @@ export class GameSession implements AcademyRecordPort {
         const target = entry.target as GeneralConfig | undefined;
         if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
         const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
-        const persuader = persuaderId ? this._roster.getAll().find((g) => g.id === persuaderId) : undefined;
+        const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
         const rate = persuadeRate(
             { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
             { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as PowTarget,
@@ -5614,6 +5631,7 @@ export class GameSession implements AcademyRecordPort {
     public rivalBattleSquadWithIds(): Array<BattleGeneral & { readonly id: string }> {
         return this._roster.getAll()
             .filter((g) => g.status !== 'dead' && !this._assignBlocked(g.id, 'sortie'))
+            .map((general) => percentView(general))
             .map((g) => ({ id: g.id, name: g.name, str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0 }))
             .sort((a, b) => generalPower(b) - generalPower(a))
             .slice(0, 3);
@@ -5712,6 +5730,7 @@ export class GameSession implements AcademyRecordPort {
     private _tournamentEntrants(): TournamentEntrant[] {
         return this._roster.getAll()
             .filter((g) => g.status !== 'dead')
+            .map((general) => percentView(general))
             .map((g) => ({ id: g.id, power: generalPower({ name: g.name, str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0 }) }))
             .sort((a, b) => b.power - a.power)
             .slice(0, 3);
@@ -5912,8 +5931,11 @@ export class GameSession implements AcademyRecordPort {
             }
         }
         if (general && effect.strExp) {
-            const str = strAfterExp(general.str ?? 0, effect.strExp);
-            if (str !== (general.str ?? 0)) this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? { ...g, str } : g)));
+            // 加成以百分制計；大數值層由 addPercentBonus 換算後寫回（不會把原值改小）
+            // 增量以戰鬥值起算（寫回的是實力層），不讓天生資質墊高的戰場外數值吃掉戰場成長
+            const percent = battleStatOf(general, 'str') ?? 0;
+            const gain = strAfterExp(percent, effect.strExp) - percent;
+            if (gain > 0) this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? addPercentBonus(g, 'str', gain, SEASON_PERSONALITY_TUNING.strCap) : g)));
         }
         const state = this._seasonPersonality;
         this._seasonPersonality = {
@@ -6274,7 +6296,7 @@ export class GameSession implements AcademyRecordPort {
         const foodBonus = support.deputyBonus.startingFoodBonus;
         const commander = this._roster.getAll().find((g) => g.id === generalId);
         return {
-            commandCapacity: computeCommandCapacity({ lea: config.lea ?? config.stats?.lea ?? 0, generalRank: commander?.generalRank, fameBonus: commander?.generalFame }),
+            commandCapacity: computeCommandCapacity({ lea: battleStatOf(config, 'lea') ?? 0, generalRank: commander?.generalRank, fameBonus: commander?.generalFame }),
             cityTroops: this._military.cityTroops,
             ...(stageSortieCap !== undefined ? { stageSortieCap } : {}),
             food: this._military.food,
@@ -6855,7 +6877,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 派遣評分用的武將資料：角色標籤取 careerClass／role，日誌標籤取該武將日誌類別（暫定） */
     private _dispatchGeneralOf(general: { id: string }): DispatchGeneral {
-        const raw = general as unknown as Record<string, unknown>;
+        const raw = percentView(general) as unknown as Record<string, unknown>;
         const stats: Partial<Record<DispatchStatKey, number>> = {};
         for (const key of ['str', 'int', 'lea', 'pol', 'cha'] as DispatchStatKey[]) {
             if (typeof raw[key] === 'number') stats[key] = raw[key] as number;
@@ -7102,8 +7124,15 @@ export class GameSession implements AcademyRecordPort {
         return { str: stats.str * efficiency, int: stats.int * efficiency, pol: stats.pol * efficiency, cha: stats.cha * efficiency };
     }
 
+    /** 名冊武將的百分制唯讀複本（給計算用，不可寫回） */
+    private _percentGeneral(generalId: string): GeneralConfig | undefined {
+        const general = this._roster.getAll().find((g) => g.id === generalId);
+        return general ? percentView(general) : undefined;
+    }
+
     /** 武將的內政用屬性（頂層欄位優先，舊資料退回 stats 子物件）。 */
-    public domesticStatsOf(general: GeneralConfig): DomesticStats {
+    public domesticStatsOf(source: GeneralConfig): DomesticStats {
+        const general = percentView(source);
         return {
             str: general.str ?? general.stats?.str ?? 0,
             int: general.int ?? general.stats?.int ?? 0,
@@ -7448,7 +7477,7 @@ export class GameSession implements AcademyRecordPort {
         const pending = this._pendingSceneGambit;
         if (!pending || pending.disarmed) return null;
         const general = this._roster.getAll().find((g) => g.id === generalId);
-        const outcome = resolveSceneGambit(pending.tactic, general?.int ?? general?.stats?.int ?? 0, this.intel, roll());
+        const outcome = resolveSceneGambit(pending.tactic, (general ? percentStatOf(general, 'int') : undefined) ?? 0, this.intel, roll());
         if (outcome.kind === 'blocked') return outcome;
         this._pendingSceneGambit = null;
         if (this._autoSave && this._save) await this.save();
@@ -7578,9 +7607,10 @@ export class GameSession implements AcademyRecordPort {
             if (!occupied.allowed) block.push(occupied.blockedBy?.kind === 'nursing' ? 'nursing' : occupied.blockedBy?.kind === 'mentorAssign' ? 'mentor' : 'occupied');
             if (this._sortieSupport.strategistUid === g.id || this._sortieSupport.deputyUid === g.id) block.push('on-sortie');
             if (this._travel?.targetId === g.id) block.push('traveling');
-            const raw = g as unknown as Record<string, unknown>;
+            const view = percentView(g);
+            const raw = view as unknown as Record<string, unknown>;
             const stat = (key: MissionStatKey): number | undefined => {
-                const value = raw[key] ?? g.stats?.[key];
+                const value = raw[key] ?? view.stats?.[key];
                 return typeof value === 'number' ? value : undefined;
             };
             return {
@@ -8225,7 +8255,7 @@ export class GameSession implements AcademyRecordPort {
     public getSortieSupportSummary(commanderUid: string): SortieSupportSummary {
         const deployable = this.getDeployableGenerals();
         const members = withCommanderMember(deployable.map(toSortieMember), commanderUid);
-        const byId = new Map(deployable.map((g) => [g.id, g]));
+        const byId = new Map(deployable.map((g) => [g.id, battleView(g)]));
         const pick = (uid: string | null): GeneralConfig | null => (uid && uid !== commanderUid ? byId.get(uid) ?? null : null);
         const fits = (st: GeneralConfig | null, dp: GeneralConfig | null): boolean =>
             validateSortieLoadout({ commanderUid, strategistUid: st?.id ?? null, deputyUid: dp?.id ?? null }, members).ok;
@@ -11311,7 +11341,7 @@ export class GameSession implements AcademyRecordPort {
                 skills: deriveStartSkills(DEFAULT_LIFE_SKILLS, { ...o.baseStats }).levels,
             })),
         }));
-        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女').map((g) => ({
+        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女').map((general) => percentView(general)).map((g) => ({
             generalId: g.id,
             female: true,
             skills: this._lifeSkills.levels(g.id, { str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0, pol: g.pol ?? 0, cha: g.cha ?? 0 }),

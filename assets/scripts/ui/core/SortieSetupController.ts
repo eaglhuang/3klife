@@ -52,6 +52,7 @@ import {
     type SortieRosterRecord,
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
+import { battlePowerText, powerStatText } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -337,16 +338,16 @@ export class SortieSetupController {
         }
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
-        texts.sortieCommander = t('sortie.commander', commander.name, String(statOf(commander, 'lea')));
-        texts.sortieCommander += '\n' + t('sortie.commander.stats', String(statOf(commander, 'str')), String(statOf(commander, 'int')), String(statOf(commander, 'lea')), String(statOf(commander, 'pol')));
+        texts.sortieCommander = t('sortie.commander', commander.name, powerStatText(commander, 'lea', t) ?? '0');
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatText(commander, 'str', t) ?? '0', powerStatText(commander, 'int', t) ?? '0', powerStatText(commander, 'lea', t) ?? '0', powerStatText(commander, 'pol', t) ?? '0');
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;
             texts.strategistName = s.name;
             texts.strategistInfo = t(
                 'sortie.strategist.detail',
-                String(statOf(s, 'int')),
-                String(statOf(s, 'pol')),
+                battlePowerText(statOf(s, 'int'), t),
+                battlePowerText(statOf(s, 'pol'), t),
                 String(b.maxTacticBonus),
                 String(b.startTacticBonus),
                 t(TACTIC_POINTS_NOTE_KEY),
@@ -357,8 +358,8 @@ export class SortieSetupController {
             texts.deputyName = d.name;
             texts.deputyInfo = t(
                 'sortie.deputy.detail',
-                String(statOf(d, 'lea')),
-                String(statOf(d, 'pol')),
+                battlePowerText(statOf(d, 'lea'), t),
+                battlePowerText(statOf(d, 'pol'), t),
                 String(summary.deputyBonus.startingFoodBonus),
             );
         }

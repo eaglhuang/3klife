@@ -17,6 +17,7 @@ import { isLukVisible } from '../../../core/systems/LuckVisibility';
 import { lukHiddenText, withLuckFallback } from '../../core/LuckTexts';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
+import { POWER_DISPLAY_CAP, innateStatOf, powerStatOf, powerStatText, type LayeredStatKey } from '../../../core/systems/StatLayers';
 
 type StatKey = keyof GeneralStatsConfig;
 
@@ -83,7 +84,6 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
         statBarFillAlpha: 232,
         vitalBarMaxWidth: 149,
         vitalBarHeight: 10,
-        prowessScaleFactor: 17,
     };
 
     _lastData: GeneralConfig | null = null;
@@ -288,25 +288,28 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
             if (!row) return;
 
             const stat = cfg.dualLayerStats?.[def.key];
-            const talentCurrent = stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0;
-            // When no explicit prowess (dualLayerStats not populated), scale raw 0-100 stat to
-            // the 0-2000 prowess range expected by the bar formula (HTML: prowess/20 as %).
-            const prowess = stat?.prowess != null ? stat.prowess : Math.round(talentCurrent * this._metrics.prowessScaleFactor);
+            // 左欄＝天生根基（百分制），右欄＝實力值；運氣不分層，兩欄都是原值
+            const isLuk = def.key === 'luk';
+            const layeredKey = def.key as LayeredStatKey;
+            const talentCurrent = isLuk
+                ? stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0
+                : innateStatOf(cfg, layeredKey);
+            const prowess = isLuk ? talentCurrent ?? 0 : powerStatOf(cfg, layeredKey) ?? 0;
 
             this._setLabel(row.label, def.chineseLabel, this._tokenColor(def.colorToken));
             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
             // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「???」與解鎖提示，條長歸零
             const lukHidden = def.key === 'luk' && !isLukVisible({ isVisible: cfg.lukVisible });
-            this._setLabel(row.talent, lukHidden ? '???' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
+            this._setLabel(row.talent, lukHidden ? '???' : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
             this._setLabel(row.arrow, '→', this._tokenColor('outline'));
             this._setLabel(
                 row.prowess,
-                lukHidden ? lukHiddenText(withLuckFallback((key, ...args) => services().i18n.t(key, ...args))) : prowess.toLocaleString(),
+                lukHidden ? lukHiddenText(withLuckFallback((key, ...args) => services().i18n.t(key, ...args))) : isLuk ? prowess.toLocaleString() : powerStatText(cfg, layeredKey, (key) => services().i18n.t(key)) ?? '—',
                 this._tokenColor('gdv3NumProwess'),
             );
             this._setBarWidth(
                 row.barFill,
-                lukHidden ? 0 : Math.min(this._metrics.statBarMaxWidth, prowess / 20 * this._metrics.statBarMaxWidth / 100),
+                lukHidden ? 0 : Math.min(this._metrics.statBarMaxWidth, prowess / POWER_DISPLAY_CAP * this._metrics.statBarMaxWidth),
                 this._tokenColor(def.colorToken),
                 this._metrics.statBarHeight,
                 this._metrics.statBarFillAlpha,
@@ -360,10 +363,11 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
             ? rankRaw.trim().toUpperCase()
             : typeof rankRaw === 'number'
                 ? `${Math.round(rankRaw)}`
-                : 'A';
+                : '';
 
+        // 沒有評級資料就不顯示（不給假的 A）
         this._set(this._lTotalRankBadge, rank);
-        this._set(this._lTotalRankText, '良才美質');
+        this._set(this._lTotalRankText, rank ? '良才美質' : '');
     }
 
     private _setLabel(label: Label, text: string, colorHex?: string): void {

@@ -515,8 +515,7 @@
     "statBarHeight": 8,
     "statBarFillAlpha": 232,
     "vitalBarMaxWidth": 149,
-    "vitalBarHeight": 10,
-    "prowessScaleFactor": 17
+    "vitalBarHeight": 10
   },
   "motion": {
     "durFast": "150ms",

@@ -9,6 +9,7 @@
  * Unity 對照：像開局時依 ScriptableObject 表把每個 AI 陣營的 Unit 清單實例化出來。
  */
 import type { TigerTallyQuality } from '../models/TigerTallyCard';
+import { percentView } from './StatLayers';
 
 export interface RivalTallyConfig {
     readonly id: string;
@@ -58,7 +59,8 @@ export interface RivalNationRoster {
 export const RIVAL_DEFAULT_AGE = 30;
 export const RIVAL_DEFAULT_VITALITY = 100;
 
-function officerOf(source: RivalGeneralSource): RivalOfficer {
+function officerOf(original: RivalGeneralSource): RivalOfficer {
+    const source = percentView(original);
     return {
         generalId: source.id,
         age: source.age ?? RIVAL_DEFAULT_AGE,

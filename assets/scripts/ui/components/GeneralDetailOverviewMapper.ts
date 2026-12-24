@@ -31,6 +31,7 @@ import type { PlayerInventory } from '../../core/systems/PlayerInventory';
 import { resolveRarityTier } from '../../core/utils/RarityResolver';
 import { resolveCommercialBand } from '../../core/utils/CommercialRarityBand';
 import { UNNAMED_BLOODLINE, bloodlineDisplayName, playerFacingNote } from '../../core/utils/PlayerFacingText';
+import { innateStatOf, percentStatOf, powerStatOf, powerStatText, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 /** 年齡加上器局巔峰曲線（培育武將才有，PROG-2-1822）；格子窄，只放曲線名 */
 function ageWithPeakCurve(config: { age?: number }): string {
@@ -328,11 +329,11 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
         },
         cards: {
             coreStatsSummary: [
-                `武 ${formatStatValue(str)}`,
-                `統 ${formatStatValue(lea)}`,
-                `魅 ${formatStatValue(cha)}`,
-                `智 ${formatStatValue(int)}`,
-                `政 ${formatStatValue(pol)}`,
+                `武 ${powerStatText(config, 'str') ?? formatStatValue(str)}`,
+                `統 ${powerStatText(config, 'lea') ?? formatStatValue(lea)}`,
+                `魅 ${powerStatText(config, 'cha') ?? formatStatValue(cha)}`,
+                `智 ${powerStatText(config, 'int') ?? formatStatValue(int)}`,
+                `政 ${powerStatText(config, 'pol') ?? formatStatValue(pol)}`,
                 `運 ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
             ].join(' / '),
             roleSummary: buildRoleSummary(str, int, lea),
@@ -507,11 +508,11 @@ function buildDualLayerStats(
 }> {
     const entries = OVERVIEW_STAT_KEYS.map((key) => {
         const explicit = config.dualLayerStats?.[key];
-        const base = explicit?.base ?? resolveStat(config, key) ?? null;
+        const base = explicit?.base ?? (key === 'luk' ? resolveStat(config, key) : innateStatOf(config, key as LayeredStatKey)) ?? null;
         const current = explicit?.current ?? base;
         const maxPotential = explicit?.maxPotential ?? inferMaxPotential(base);
         const revelationLevel = explicit?.revelationLevel ?? (base !== null ? 'EXACT' : 'HIDDEN');
-        const prowess = explicit?.prowess ?? inferProwess(base);
+        const prowess = key === 'luk' ? explicit?.prowess ?? base : powerStatOf(config, key as LayeredStatKey) ?? null;
 
         return [
             key,
@@ -545,9 +546,6 @@ function inferMaxPotential(base: number | null): number | null {
     return Math.min(120, base + 8);
 }
 
-function inferProwess(base: number | null): number | null {
-    return base;
-}
 function buildTrainingProfile(config: GeneralConfig): GeneralDetailOverviewContentState['trainingProfile'] {
     const profile = config.trainingProfile;
     if (!profile && !config.role && !config.status) {
@@ -603,6 +601,7 @@ function isCivilDetailProfile(config: GeneralConfig): boolean {
 }
 
 function resolveStat(config: GeneralConfig, key: keyof GeneralStatsConfig): number | undefined {
+    if (key !== 'luk') return percentStatOf(config, key as LayeredStatKey);
     const nested = config.stats?.[key];
     if (nested !== undefined) {
         return nested;
@@ -801,11 +800,11 @@ function resolveCommercialRarity(config: GeneralConfig) {
         id: config.id,
         gender: config.gender,
         characterCategory: config.characterCategory,
-        str: config.str,
-        int: config.int,
-        lea: config.lea,
-        pol: config.pol,
-        cha: config.cha,
+        str: percentStatOf(config, 'str'),
+        int: percentStatOf(config, 'int'),
+        lea: percentStatOf(config, 'lea'),
+        pol: percentStatOf(config, 'pol'),
+        cha: percentStatOf(config, 'cha'),
         troopAptitude: config.troopAptitude,
         terrainAptitude: config.terrainAptitude,
         weatherAptitude: config.weatherAptitude,

@@ -35,6 +35,7 @@ import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
+import { powerStatText } from '../../core/systems/StatLayers';
 
 const { ccclass } = _decorator;
 
@@ -379,11 +380,11 @@ export class GeneralListComposite extends CompositePanel {
                 set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
                 set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
             }
-            set('Str',     g.str   ?? 0);
-            set('Int',     g.int   ?? 0);
-            set('Lea',     g.lea   ?? 0);
-            set('Pol',     g.pol   ?? 0);
-            set('Cha',     g.cha   ?? 0);
+            set('Str',     powerStatText(g, 'str') ?? 0);
+            set('Int',     powerStatText(g, 'int') ?? 0);
+            set('Lea',     powerStatText(g, 'lea') ?? 0);
+            set('Pol',     powerStatText(g, 'pol') ?? 0);
+            set('Cha',     powerStatText(g, 'cha') ?? 0);
             set('Luk',     g.luk   ?? 0);
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));

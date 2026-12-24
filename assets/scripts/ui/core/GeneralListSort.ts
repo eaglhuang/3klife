@@ -8,6 +8,7 @@
  * Unity 對照：List<T>.Sort 搭配自訂 IComparer，缺值統一放尾端。
  */
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import { LAYERED_STAT_KEYS, powerStatOf, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 export type GeneralSortKey = 'name' | 'gender' | 'age' | 'str' | 'int' | 'lea' | 'pol' | 'cha' | 'luk' | 'troop' | 'faction';
 
@@ -25,6 +26,8 @@ function sortValue(g: GeneralConfig, key: GeneralSortKey): unknown {
         const rank = bestTroopRank(g);
         return rank > 0 ? rank : undefined;
     }
+    // 五維用實力值排序，名將與畢業生同一把尺
+    if ((LAYERED_STAT_KEYS as readonly string[]).includes(key)) return powerStatOf(g, key as LayeredStatKey);
     return (g as unknown as Record<string, unknown>)[key];
 }
 

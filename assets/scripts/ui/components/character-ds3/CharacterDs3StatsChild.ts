@@ -12,6 +12,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { describeVitality } from '../../core/LifeVitalityPresenter';
 import { loyaltyGaugeOf, type LoyaltyTier } from '../../../core/systems/LoyaltyGauge';
 import { placeDs3BarFill } from './Ds3BarFill';
+import { POWER_DISPLAY_CAP, innateStatOf, powerStatOf, powerStatText, type LayeredStatKey } from '../../../core/systems/StatLayers';
 
 /** 忠誠度條（HUM-04）顏色：正常沿用金色，低於 60 橙色、低於 30 紅色 */
 const LOYALTY_TIER_HEX: Record<LoyaltyTier, string> = {
@@ -64,7 +65,7 @@ const STAT_DEFS: StatRowDefinition[] = [
     { key: 'luk', colorToken: 'gdv3StatLuk' },
 ];
 
-const PROWESS_MAX = 2000;
+const PROWESS_MAX = POWER_DISPLAY_CAP;
 const TAG_SLOT_COUNT = 2;
 const BAR_GRADIENT_START_ALPHA = 136;
 const BAR_CORNER_RADIUS = 3;
@@ -133,7 +134,6 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
         radarAxisLineWidth: 0.7,
         radarOutlineWidth: 2,
         radarMarkerRadius: 4,
-        prowessScaleFactor: 17,
     };
 
     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
@@ -365,15 +365,18 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
             }
 
             const stat = cfg.dualLayerStats?.[def.key];
-            const current = Math.round(stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0);
-            const prowess = stat?.prowess != null
-                ? Math.round(stat.prowess)
-                : Math.round(current * this._metrics.prowessScaleFactor);
+            // 左欄＝天生根基（百分制），右欄＝實力值；運氣不分層
+            const isLuk = def.key === 'luk';
+            const current = Math.round((isLuk ? stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) : innateStatOf(cfg, def.key as LayeredStatKey)) ?? 0);
+            const prowess = isLuk ? current : powerStatOf(cfg, def.key as LayeredStatKey) ?? 0;
 
             const view = buildDs3StatRow(stat?.revelationLevel, current, prowess);
             binding.current.string = view.talent;
             binding.current.color = this._hexToColor(this._tokenColor(def.colorToken, '#8CCFC4'));
-            binding.prowess.string = view.prowess;
+            // 截頂的項目在數字旁邊標「滿」
+            binding.prowess.string = !isLuk && view.prowess === prowess.toLocaleString()
+                ? powerStatText(cfg, def.key as LayeredStatKey, (key) => this.t(key)) ?? view.prowess
+                : view.prowess;
             binding.prowess.color = this._hexToColor(this._tokenColor('gdv3NumProwess', '#E8D8A0'));
             if (binding.max) binding.max.string = view.max;
             this._setBarRatio(binding.barTrack, binding.barFill, view.barRatio);

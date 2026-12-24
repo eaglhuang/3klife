@@ -102,6 +102,7 @@ import { isApiFail } from "../../shared/api/ApiProtocol";
 import { evaluateInsight, type InsightDecision } from "../dialogue/NpcDialogueCache";
 import { FriendshipService } from "../services/FriendshipService";
 import { FUN_STAGE_LINES_JSON, normalizeStageLines, setStageLines } from '../fun/FunStageLines';
+import { percentView } from '../systems/StatLayers';
 import { FRIENDSHIP_ACTION_WEIGHTS_JSON } from "../systems/FriendshipActionEngine";
 import { DEFAULT_STORY_CONFIG, normalizeStoryConfig, STORY_CONFIG_JSON, type StoryConfigV1 } from "../../shared/story/StoryConfig";
 import { ITEM_CONFIG_JSON, normalizeItemConfig, DEFAULT_ITEM_CONFIG, type ItemConfigV1 } from "../../shared/item/ItemConfig";
@@ -173,8 +174,8 @@ export class ServiceLoader {
                 hasCommonAncestor: false,
             }).synergyBonus;
             return computeFamilyCompatibilityK({
-                fatherStats: father.stats,
-                motherStats: mother.stats,
+                fatherStats: percentView(father).stats,
+                motherStats: percentView(mother).stats,
                 pairRecord,
                 epithetSynergyBonus,
             }).totalK;

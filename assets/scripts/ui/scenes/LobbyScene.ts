@@ -518,6 +518,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
+import { battleStatOf, percentView } from '../../core/systems/StatLayers';
 const { ccclass } = _decorator;
 
 
@@ -1887,7 +1888,7 @@ export class LobbyScene extends Component {
         session.recordAutoResolveBattle({
             battleType: 'AUTO_RESOLVE',
             seed: `${clock.currentYear}-${clock.currentSeason}-${encounter.id}`,
-            lineup: [player ? { id: player.id, str: player.str, int: player.int, lea: player.lea, currentHp: player.hp, maxHp: player.hp } : null],
+            lineup: [player ? { id: player.id, str: battleStatOf(player, 'str'), int: battleStatOf(player, 'int'), lea: battleStatOf(player, 'lea'), currentHp: player.hp, maxHp: player.hp } : null],
             tileState: { encounterId: encounter.id, offBoard: true },
             tactics: [],
             win: resolution.result === 'player-win',
@@ -2357,7 +2358,7 @@ export class LobbyScene extends Component {
     private _openOuting(): void {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
-        const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        const roster = this._generals.map((source) => percentView(source)).map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
         // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
         const boxKeys = new Set<string>();
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),

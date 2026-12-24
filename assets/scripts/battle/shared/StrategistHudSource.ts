@@ -21,6 +21,7 @@ import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../c
 import { environmentBonusText, type EnvironmentFactor } from '../../core/systems/EnvironmentBonus';
 import { sceneGambitGateOf } from './SceneGambitTrigger';
 import { counterTagLabel } from '../../core/systems/LoadoutCheck';
+import { toPower } from '../../core/systems/StatLayers';
 
 /** 格子備註 → 互動物件類別 */
 const OBJECT_KIND_BY_NOTE: Readonly<Record<string, InteractiveObjectKind>> = {
@@ -61,7 +62,7 @@ export function strategistHudInputOf(state: BattleState, missingCounters: readon
     missingCounters: missingCounters.map((g) => counterTagLabel(g, tr)),
     executing: state.battleTactic !== BattleTactic.Normal
       // 守城戰時我方非攻城，不顯示「攻城戰」；沒派參謀官（strategist 為空）顯示「未派軍師」且不寫智力
-      ? { name: strategist ? strategist.name : tr('battle.strategist.unassigned', '未派軍師'), ...(strategist ? { int: strategist.int } : {}), tactic: state.siegeDefender === Faction.Player && state.battleTactic === BattleTactic.Siege ? tr('battle.tactic.defense_siege', '守城戰') : battleTacticLabel(state.battleTactic), ...(intel ? { intel } : {}) }
+      ? { name: strategist ? strategist.name : tr('battle.strategist.unassigned', '未派軍師'), ...(strategist && typeof strategist.int === 'number' ? { int: toPower(strategist.int) } : {}), tactic: state.siegeDefender === Faction.Player && state.battleTactic === BattleTactic.Siege ? tr('battle.tactic.defense_siege', '守城戰') : battleTacticLabel(state.battleTactic), ...(intel ? { intel } : {}) }
       : undefined,
   };
 }
