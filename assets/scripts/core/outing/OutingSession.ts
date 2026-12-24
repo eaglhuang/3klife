@@ -64,6 +64,15 @@ export class OutingSession {
     }
 
     get finished(): boolean { return this._retreated !== null || isFinished(this.run); }
+    /** 這趟的追蹤用 id（run.seed） */
+    get runId(): string { return this.run.seed; }
+
+    /** 進行中已得數值（強制關遊戲的快照用）；還沒走過一段回 null */
+    progress(): { runId: string; wins: number; stages: number; rewardMult: number } | null {
+        const log = this.run.log;
+        if (log.length === 0 || this.finished) return null;
+        return { runId: this.run.seed, wins: log.filter(l => l.success).length, stages: log.length, rewardMult: OUTING_REWARD_MULT[this.task.distance] };
+    }
     get stageIndex(): number { return this.run.stageIndex; }
     /** 這趟總段數（近 2、中 3、遠 4） */
     get totalStages(): number { return stageCount(this.task.distance); }

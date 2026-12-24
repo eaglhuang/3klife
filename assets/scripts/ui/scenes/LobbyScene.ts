@@ -237,6 +237,7 @@ import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta } from '../../core/outing/OutingRetreat';
+import { clearInflight, saveInflight, takeInflight } from '../../core/outing/OutingInflight';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -994,6 +995,7 @@ export class LobbyScene extends Component {
     async start() {
         SceneLoadProgress.begin('正在準備大廳');
         try {
+        this._settleInflightOuting();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
@@ -2262,13 +2264,22 @@ export class LobbyScene extends Component {
     private _outingFlow: OutingFlow | null = null;
 
     /** 出巡卡局最小版入口（文字面板；旗標預設開，結果暫不寫回州郡） */
+    /** 上次出巡中途強制關遊戲：自動撤退結算一次（已得獎勵×0.7、不給盲盒）；取出即清，只結算一次 */
+    private _settleInflightOuting(): void {
+        const snap = takeInflight(sys.localStorage);
+        if (!snap) return;
+        this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+    }
+
     private _openOuting(): void {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
         const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
-            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));
+            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId),
+            // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結束清掉
+            { save: (p) => saveInflight(sys.localStorage, { season, ...p }), clear: () => clearInflight(sys.localStorage) });
         void this._outingFlow.open();
     }
 

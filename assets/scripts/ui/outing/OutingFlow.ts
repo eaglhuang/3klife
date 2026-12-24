@@ -15,6 +15,12 @@ import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
 import { OutingPanel } from './OutingPanel';
 
+/** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
+export interface OutingInflightIo {
+    save(p: { runId: string; wins: number; stages: number; rewardMult: number }): void;
+    clear(): void;
+}
+
 export interface OutingRosterEntry {
     id?: string;
     name: string;
@@ -63,7 +69,9 @@ export class OutingFlow {
         /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示） */
         private readonly _onFinished?: (r: OutingResult) => void,
         /** 開盲盒入帳（走 reward.claim；冪等鍵由呼叫端用 seed 組）。回實際入帳量，失敗回 null。沒給就維持只顯示（舊行為），獎池不裁減 */
-        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>) {
+        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>,
+        /** 進行中快照；沒給就不存（舊行為） */
+        private readonly _inflight?: OutingInflightIo) {
         this._panel = new OutingPanel(host);
     }
 
@@ -129,6 +137,8 @@ export class OutingFlow {
 
     private _showCard(session: OutingSession, place: string): void {
         if (session.finished) { this._showResult(session.result()); return; }
+        const prog = session.progress();
+        if (prog) this._inflight?.save(prog);
         // 段與段之間先問岔路，選完才抽下一張卡
         if (session.laneOpen) { this._showLane(session, place); return; }
         const c = session.card();
@@ -174,6 +184,8 @@ export class OutingFlow {
     }
 
     private _showResult(r: OutingResult | null): void {
+        // 出巡已結算（正常或撤退）：清掉快照，大廳不會再當成強制關閉
+        this._inflight?.clear();
         if (!r) { this._showBoard(); return; }
         if (!this._finishedReported) { this._finishedReported = true; this._onFinished?.(r); }
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
