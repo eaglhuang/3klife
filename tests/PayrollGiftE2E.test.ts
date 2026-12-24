@@ -13,6 +13,7 @@
  * 「該武將欠薪 2 季」，之後一切（庫存、扣貨、忠誠、存讀檔）都走真實路徑。
  */
 import { assert, TestSuite } from './TestRunner';
+import { TapGuard } from '../assets/scripts/core/systems/TapGuardCore';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -87,6 +88,22 @@ export function createPayrollGiftE2ESuite(): TestSuite {
         const good = DEFAULT_LIFE_GOODS.get(GOOD_ID);
         assert.isTrue(good !== undefined, '成品 good_smithing 需存在');
         assert.equals(giftLoyaltyOf(good!.basePrice, DEFAULT_PAYROLL_GIFT_CONFIG), 1);
+    });
+
+    suite.test('double tap: unguarded consumes two goods, guarded consumes one', async () => {
+        const run = async (guard: TapGuard | null): Promise<number> => {
+            const store = new PlayerSaveService(new MemoryStorageAdapter());
+            const rig = makeRig(store);
+            rig.session.startNewGame(7);
+            injectArrears(rig.session);
+            await grantStock(rig, 3);
+            const gift = () => rig.session.giftPayrollRelief(GEN_ID, GOOD_ID);
+            const tapOnce = () => (guard ? guard.runExclusive(gift) : gift());
+            await Promise.all([tapOnce(), tapOnce()]);
+            return rig.session.itemCount(ITEM_ID);
+        };
+        assert.equals(1, await run(null), 'without a guard both in-flight gifts are charged');
+        assert.equals(2, await run(new TapGuard()), 'guarded handler charges once');
     });
 
     suite.test('(1) 送一件：庫存扣一、忠誠增量等於 PayrollGiftRule，府庫黃金不動', async () => {
