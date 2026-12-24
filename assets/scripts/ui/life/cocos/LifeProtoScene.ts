@@ -3268,7 +3268,9 @@ export class LifeProtoScene extends Component {
         const rects = this.treasuryBar?.rects;
         let rect = null;
         if (rects && this.slotSkipAllowed()) {
+            const find = layoutFindButton(this.w, this.h, this.findAvoid);
             rect = placeSlotSkipButton({
+                above: this.isShopInterior() ? null : { x: find.x + this.w / 2, y: find.y + this.h / 2, w: find.w, h: find.h },
                 viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
                 bar: rects.bar, arrears: rects.arrears,
                 blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : []), ...this.storySkipBlocked()],
@@ -4260,14 +4262,26 @@ export class LifeProtoScene extends Component {
         return this.tOrZh(key, workZhOf(key));
     }
 
-    /** 每次狀態可能變時重算：有家臣在店裡才顯示；被擋就顯示原因，否則顯示本季剩幾次 */
+    /** 這家打工店裡沒有自家家臣（走到一半的也算有，避免鈕跳字） */
+    private workNeedsHand(): boolean {
+        if (!this.workSlotOn() || !this.built) return false;
+        const owned = ownedLivingGenerals(services().session.roster);
+        return !this.actors.some((x) => x.sceneId === this.practiceSceneId && owned.some((g) => g.id === this.realIdOfActor(x.id)));
+    }
+
+    /** 每次狀態可能變時重算：有家臣在店裡顯示打工（被擋就顯示原因，否則本季剩幾次）；沒人就顯示「派人來打工」 */
     private refreshWorkButton(): void {
         const btn = this.workBtn;
         const label = this.workLabel;
         if (!btn || !label || !btn.isValid || !this.built) return;
         const a = this.workPerson();
-        const show = !!a && !this.workActing;
+        const send = !a && this.workNeedsHand();
+        const show = (!!a || send) && !this.workActing;
         let key = show ? 'show' : 'hide';
+        if (send) {
+            key = 'send';
+            if (key !== this.workBtnKey) label.string = this.workText('life.work.send');
+        }
         if (a) {
             const req = this.workRequest(a);
             const desk = this.workDesk();
@@ -4283,6 +4297,8 @@ export class LifeProtoScene extends Component {
     /** 按「來打工」：先過 LifeWorkDesk（擋下就說原因），過了就發工錢、記次數與經驗，再演出 */
     private onWorkTap(): void {
         const a = this.workPerson();
+        // 店裡沒人：開找人頁挑人（沒有現成的派工選人流程）
+        if (!a && !this.workActing && this.workNeedsHand()) { this.openFind(); return; }
         if (!a || this.workActing) return;
         const req = this.workRequest(a);
         const desk = this.workDesk();
