@@ -80,9 +80,11 @@ export interface StageView {
     action: { label: string; enabled: boolean } | null;
 }
 export interface MoveView { name: string; brief: string; full: string }
-export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string }
+export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string; arts: ArtView[] }
+/** 全部奧義（含還沒打開的）；查不到定義的名字留空，不露程式代號 */
+export interface ArtView extends MoveView { locked: boolean }
 export interface LifeView { rows: Array<{ skillId: string; name: string; level: string; hobby: boolean; ratio: number }>; note: string }
-export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean }
+export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean; hearts: number | null }
 export interface BondsView { stage: string; valueText: string; ratio: number; hint: string; rows: BondRow[] }
 
 const STAGES = affinityStages.stages as AffinityStageTable;
@@ -303,6 +305,10 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
         }),
         ultimateTitle: slots.length > 0 ? `${t('ultimate')} ${t('page', opened.length, slots.length)}` : t('ultimate'),
         leftNote: left > 0 ? t('ultimate_left', left) : '',
+        arts: slots.map((slot) => {
+            const def = ctx.ultimates.get(slot.ultimateId);
+            return { ...move(def?.name ?? '', def?.description ?? ''), locked: !opened.includes(slot) };
+        }),
     };
 }
 
@@ -354,6 +360,8 @@ export function buildBonds(ctx: GeneralDetailContext): BondsView {
                 intimacy: node.intimacy === null ? '' : t('intimacy', Math.round(node.intimacy)),
                 comboText: chance > 0 ? t('combo', Math.round(chance * 100)) : '',
                 canOpen: ctx.inRoster(node.id),
+                // 親密度 0～100 換成 5 顆心；史實關係沒有親密度就不畫
+                hearts: node.intimacy === null ? null : Math.max(0, Math.min(5, Math.round(node.intimacy / 20))),
             };
         }),
     };

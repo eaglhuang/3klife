@@ -21,12 +21,12 @@ import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
     bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
-    statsRects, storyRects,
+    statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
 import {
     buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary,
-    type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
+    type ArtView, type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
 } from './GeneralDetailModel';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
@@ -94,6 +94,12 @@ class SkillIcon {
     }
 }
 
+/** 直屏技能、關係兩頁的圓章分頁圖示，順序同 TABS */
+const TAB_ICON = ['ic_rank', 'ic_skills', 'ic_gear', 'ic_bonds', 'ic_story'];
+/** 一行拉丁字母的名字直著排會散掉，維持橫排 */
+const vertical = (text: string): string => (/[\u3400-\u9fff]/.test(text) ? Array.from(text).join('\n') : text);
+type Text = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
+
 /** 右側鈕圖示下的小字 */
 const SIDE_LABEL: Record<string, GeneralDetailTextId> = { skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
 
@@ -139,6 +145,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
     private _busy = false;
+    /** 直屏技能頁點開的小卡（戰法 t0、奧義 a0、與你 you）；空字串＝沒開 */
+    private _bubble = '';
+    /** 蓋在頭像上的小牌（關係類別），要比頭像晚建立 */
+    private readonly _over: Graphics;
     /** 停留計時：開啟、換人、關閉、切前後景時接線 */
     private readonly _dwell = new LordDwellTimer({
         now: () => Date.now(),
@@ -164,10 +174,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._front = this._child('Front', this._root).addComponent(Graphics);
         this._decor = this._child('Decor', this._root);
         this._loadSkin();
-        for (let i = 0; i < CARDS_PER_PAGE; i++) {
-            this._faces.push(new GeneralRingAvatar(this._root, 80, `Face${i}`));
-            this._icons.push(new SkillIcon(this._sprite(`Icon${i}`, this._root)));
-        }
+        for (let i = 0; i < RAIL_FACES + FLAGS_PER_PAGE; i++) this._faces.push(new GeneralRingAvatar(this._root, 80, `Face${i}`));
+        for (let i = 0; i < CARDS_PER_PAGE; i++) this._icons.push(new SkillIcon(this._sprite(`Icon${i}`, this._root)));
+        this._over = this._child('Over', this._root).addComponent(Graphics);
         this._pop = this._child('Popup', this._root);
         this._pop.addComponent(BlockInputEvents);
         this._popInk = this._child('Bg', this._pop).addComponent(Graphics);
@@ -302,6 +311,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const prev = this._page;
         this._page = page;
         this._popup = null;
+        this._bubble = '';
         this._pages.tactics = this._pages.ultimates = this._pages.life = this._pages.bonds = 0;
         if (prev === 'gear' && page !== 'gear') this.detachEmbed();
         this.refresh();
@@ -337,6 +347,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const L = this._beginPage(generalDetailLayout);
         this._clearItems();
         this._front.clear();
+        this._over.clear();
         this._ink = this._front;
         this._layer = this._root;
         for (const face of this._faces) face.node.active = false;
@@ -350,7 +361,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._tools.forEach((node) => { node.active = false; });
 
         const hero = L.portrait && this._page === 'stats';
-        if (!hero) {
+        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds');
+        if (!tall) this._bubble = '';
+        if (!hero && !tall) {
             this._showFigure(ctx, { x: L.figure.x + L.figure.w / 2, y: L.figure.y, h: 1200 }, L.art);
             if (L.sheet) {
                 this._panel(L.sheet, 0, K.panel);
@@ -362,10 +375,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const name = ctx.general.name;
         const head = buildHead(ctx);
         const inner = this._page === 'star' || this._page === 'stage';
-        if (!hero) this._panel(inner ? L.tall : L.panel, 22, K.cardDeep, K.edge);
+        if (!hero && !tall) this._panel(inner ? L.tall : L.panel, 22, K.cardDeep, K.edge);
 
         if (hero) {
             this._renderHero(L, ctx, head, t);
+        } else if (tall) {
+            this._renderTall(L, ctx, head, t);
         } else if (starUp) {
             this._head(L, t('back_to', name), t('star_title'), starUp.sub, () => this._go('stats'));
             this._renderStarUp(L, starUp, t);
@@ -404,6 +419,256 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             }
         }
         this._renderPopup(L, ctx, t);
+        if (!this._popup && tall) this._renderBubble(L, ctx, t);
+    }
+
+    /** 直屏技能、生活技能、關係：立繪占滿，東西貼左右兩邊和下方 */
+    private _renderTall(L: GeneralDetailLayout, ctx: GeneralDetailContext, head: ReturnType<typeof buildHead>, t: Text): void {
+        const R = tallRects(L);
+        this._showFigure(ctx, R.figure, { x: 0, y: 0, w: L.w, h: L.h });
+        this._art(this._shadeArt, 'shade', R.shade);
+
+        const b = R.banner;
+        this._flag(b, K.cardDeep);
+        const label = this._text('tallName', vertical(head.name), { x: b.x + 8, y: b.y + 18, w: b.w - 16, h: b.h - 66 }, 62, K.gold, 'center', true);
+        label.enableWrapText = true;
+        label.lineHeight = 68;
+        this._brush(label);
+        this._outline(label, 4);
+        const title = buildHeroInfo(ctx).title;
+        if (title) {
+            this._panel(R.title, 10, K.cardDeep, K.edge);
+            const tag = this._text('tallTitle', vertical(title), { x: R.title.x + 4, y: R.title.y + 6, w: R.title.w - 8, h: R.title.h - 12 }, 28, K.text, 'center', true);
+            tag.enableWrapText = true;
+            tag.lineHeight = 34;
+        }
+        this._round('tallBack', R.back, t('back'), () => this._handlers?.onBack(), 'ssr', 'ic_back');
+        if (head.canCycle) {
+            this._round('tallPrev', R.prev, '‹', () => this._switchTo(() => this._handlers?.onCycle(-1)), 'n');
+            this._round('tallNext', R.next, '›', () => this._switchTo(() => this._handlers?.onCycle(1)), 'n');
+            if (head.nthText) this._outline(this._text('tallNth', head.nthText, R.nth, 24, K.text, 'center', true), 3);
+        }
+        this._round('tallGift', R.gift, t('side_gift'), () => this._handlers?.onGift(ctx.general.id), 'ssr', 'ic_gift');
+        this._round('tallMore', R.more, t('more'), () => this._handlers?.onMore(), 'n', 'ic_more');
+
+        TABS.forEach((tab, i) => {
+            const on = tab.page === this._page || (tab.page === 'skills' && this._page === 'life');
+            const r = R.tabs[i];
+            this._round(`tallTab${i}`, on ? { x: r.x - 5, y: r.y - 14, w: r.w + 10, h: r.h + 10 } : r, t(tab.id), () => this._go(tab.page), on ? 'ur' : 'n', TAB_ICON[i]);
+        });
+
+        if (this._page === 'bonds') this._renderTallBonds(L, ctx, t);
+        else if (this._page === 'skills') this._renderTallSkills(L, ctx, t);
+        else {
+            this._round('tallTactic', R.rail[0], t('tactic'), () => this._go('skills'), 'ssr', 'ic_skills');
+            this._panel(R.lifePanel, 22, K.cardDeep, K.edge);
+            this._renderLife({ ...L, panel: R.lifePanel }, ctx, t);
+            this._text('lifeHead', t('life'), { x: R.lifePanel.x + 28, y: R.lifePanel.y + 30, w: R.lifePanel.w - 56, h: 60 }, 42, K.gold, 'center', true);
+        }
+    }
+
+    private _renderTallSkills(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
+        const R = tallRects(L);
+        const view = buildSkills(ctx);
+        const toggle = (key: string) => (): void => {
+            this._bubble = this._bubble === key ? '' : key;
+            this.refresh();
+        };
+        const rail = pageOf(view.tactics, this._pages.tactics, RAIL_PER_PAGE);
+        rail.items.forEach((move, i) => {
+            const at = rail.page * RAIL_PER_PAGE + i;
+            this._round(`tactic${i}`, R.rail[i], '', toggle(`t${at}`), this._bubble === `t${at}` ? 'ur' : 'ssr', 'ic_skills');
+            this._capsule(R.caps[i]);
+            this._text(`tacticName${i}`, move.name, this._inset(R.caps[i], 10), 28, K.text, 'center', true);
+            this._hot(`tacticCap${i}`, R.caps[i], toggle(`t${at}`));
+        });
+        const last = R.caps[RAIL_PER_PAGE - 1];
+        this._pager('tactics', { x: L.w - 232, y: last.y + last.h + 6, w: 220, h: 84 }, rail.page, rail.pages, t);
+        if (view.tactics.length === 0) {
+            this._capsule(R.caps[0]);
+            this._paragraph('tacticNone', t('tactic_none'), this._inset(R.caps[0], 6), 26, K.text, 'center');
+        }
+        this._round('tallStage', R.stage, t('stage_title'), () => this._go('stage'), 'ssr', 'ic_rank');
+        this._round('tallLife', R.life, t('life'), () => this._go('life'), 'ssr');
+
+        // 奧義卷軸：兩端軸桿＋紙面
+        const s = R.scroll;
+        this._panel(s, 10, K.panel, K.edge);
+        this._panel({ x: s.x - 10, y: s.y - 14, w: 24, h: s.h + 28 }, 12, K.dim, K.edge);
+        this._panel({ x: s.x + s.w - 14, y: s.y - 14, w: 24, h: s.h + 28 }, 12, K.dim, K.edge);
+        this._panel(R.scrollHead, 10, K.cardDeep, K.edge);
+        this._text('artHead', t('ultimate'), R.scrollHead, 34, K.gold, 'center', true);
+        const arts = pageOf<ArtView>(view.arts, this._pages.ultimates, ARTS_PER_PAGE);
+        // 不滿五招時置中
+        const shift = (ARTS_PER_PAGE - arts.items.length) * (R.arts[1].x - R.arts[0].x) / 2;
+        arts.items.forEach((art, i) => {
+            const at = arts.page * ARTS_PER_PAGE + i;
+            const seal = { ...R.arts[i], x: R.arts[i].x + shift };
+            const nameAt = { ...R.artNames[i], x: R.artNames[i].x + shift };
+            const mark = art.locked ? t('locked') : Array.from(art.name)[0] ?? '';
+            this._round(`art${i}`, seal, mark, toggle(`a${at}`), art.locked ? 'n' : 'ssr');
+            this._paragraph(`artName${i}`, art.name, nameAt, 26, art.locked ? K.sub : K.text, 'center');
+        });
+        if (view.arts.length === 0) this._paragraph('artNone', t('ultimate_none'), this._inset(s, 30), 30, K.sub, 'center');
+        this._pager('ultimates', R.artPager, arts.page, arts.pages, t);
+    }
+
+    private _renderTallBonds(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
+        const R = tallRects(L);
+        const view = buildBonds(ctx);
+        const hearts = (n: number): string => '♥'.repeat(n) + '♡'.repeat(5 - n);
+        const open = (row: BondRow) => (): void => this._open({ kind: 'bond', row });
+        view.rows.slice(0, RAIL_FACES).forEach((row, i) => {
+            const face = R.faces[i];
+            const cap = R.faceCaps[i];
+            this._imagePath(`ring${i}`, SKIN.badges.SSR, { x: face.x - 8, y: face.y - 8, w: face.w + 16, h: face.h + 16 });
+            this._face(this._faces[i], row.id, face);
+            this._capsule(cap);
+            this._text(`railName${i}`, row.name, { x: cap.x + 8, y: cap.y + 2, w: cap.w - 16, h: row.hearts === null ? cap.h - 4 : cap.h * 0.54 }, 28, K.text, 'center', true);
+            if (row.hearts !== null) this._text(`railHeart${i}`, hearts(row.hearts), { x: cap.x + 8, y: cap.y + cap.h * 0.54, w: cap.w - 16, h: cap.h * 0.42 }, 24, '#ff9bb0', 'center', true);
+            const badge = { x: face.x + face.w - 40, y: face.y - 14, w: 76, h: 44 };
+            this._plate(this._over, badge, K.seal, K.edge);
+            this._text(`railRel${i}`, row.relation, this._inset(badge, 4), 26, K.text, 'center', true);
+            this._hot(`rail${i}`, { x: cap.x, y: face.y, w: cap.w, h: cap.y + cap.h - face.y }, open(row));
+        });
+
+        const rest = pageOf(view.rows.slice(RAIL_FACES), this._pages.bonds, FLAGS_PER_PAGE);
+        rest.items.forEach((row, i) => {
+            const f = R.flags[i];
+            const k = RAIL_FACES + i;
+            this._flag(f, K.card);
+            const size = f.w - 40;
+            this._face(this._faces[k], row.id, { x: f.x + 20, y: f.y + 20, w: size, h: size });
+            const y = f.y + size + 28;
+            this._text(`flagName${i}`, row.name, { x: f.x + 8, y, w: f.w - 16, h: 42 }, 32, K.text, 'center', true);
+            if (row.hearts !== null) this._text(`flagHeart${i}`, hearts(row.hearts), { x: f.x + 8, y: y + 42, w: f.w - 16, h: 32 }, 24, '#ff9bb0', 'center', true);
+            const badge = { x: f.x + 26, y: y + 80, w: f.w - 52, h: 44 };
+            this._panel(badge, 8, K.seal, K.edge);
+            this._text(`flagRel${i}`, row.relation, this._inset(badge, 6), 28, K.text, 'center', true);
+            this._hot(`flag${i}`, f, open(row));
+        });
+        this._pager('bonds', R.flagPager, rest.page, rest.pages, t);
+        if (view.rows.length === 0) {
+            const box = { x: R.flags[0].x, y: R.flags[0].y, w: R.flags[2].x + R.flags[2].w - R.flags[0].x, h: R.flags[0].h };
+            this._panel(box, 18, K.panel, K.edge);
+            this._text('tallNone', t('bonds_none'), { x: box.x + 24, y: box.y + 40, w: box.w - 48, h: 60 }, 36, K.gold, 'center', true);
+            this._paragraph('tallNoneSub', t('bonds_none_sub'), { x: box.x + 30, y: box.y + 120, w: box.w - 60, h: box.h - 150 }, 28, K.sub, 'center');
+        }
+
+        this._round('tallAll', R.all, '', () => this._handlers?.onOpenRelations?.(), 'ssr');
+        this._paragraph('tallAllText', t('bonds_all_round'), this._inset(R.all, 34), 32, K.ink, 'center');
+        const you = R.you;
+        this._panel(you, 18, K.cardDeep, K.edge);
+        this._text('youHead', t('bond_you'), { x: you.x + 10, y: you.y + 8, w: you.w - 20, h: 36 }, 28, K.gold, 'center', true);
+        this._text('youStage', view.stage, { x: you.x + 10, y: you.y + 46, w: you.w - 20, h: 36 }, 28, K.text, 'center', true);
+        this._text('youValue', view.valueText, { x: you.x + 10, y: you.y + 82, w: you.w - 20, h: 34 }, 26, K.sub, 'center');
+        this._bar({ x: you.x + 14, y: you.y + you.h - 34, w: you.w - 28, h: 20 }, view.ratio);
+        this._hot('youCard', view.hint ? you : null, () => {
+            this._bubble = this._bubble === 'you' ? '' : 'you';
+            this.refresh();
+        });
+    }
+
+    /** 點了才出現的小卡；不壓暗畫面，點卡片本身收掉 */
+    private _renderBubble(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
+        const key = this._bubble;
+        if (!key) return;
+        const R = tallRects(L);
+        const at = Number(key.slice(1));
+        let name = '';
+        let body = '';
+        let card: PickerRect = { x: L.w / 2 - 280, y: R.scroll.y - 270, w: 560, h: 220 };
+        let point = 0;
+        if (key === 'you') {
+            const view = buildBonds(ctx);
+            name = t('with_you');
+            body = view.hint;
+        } else {
+            const view = buildSkills(ctx);
+            if (key[0] === 't') {
+                const move = view.tactics[at];
+                if (!move) return;
+                name = move.name;
+                body = move.full;
+                const seal = R.rail[at % RAIL_PER_PAGE];
+                card = { x: seal.x - 420, y: seal.y - 20, w: 400, h: 230 };
+                point = seal.y + seal.h / 2;
+            } else {
+                const art = view.arts[at];
+                if (!art) return;
+                name = art.name;
+                body = art.locked ? t('art_locked') : art.full;
+            }
+        }
+        this._pop.active = true;
+        this._place(this._pop, { x: 0, y: 0, w: L.w, h: L.h });
+        // 大小歸零：外層不擋點擊，只有卡片自己能點
+        this._pop.getComponent(UITransform)!.setContentSize(0, 0);
+        this._pop.setSiblingIndex(this._root.children.length - 1);
+        this._popFaces.forEach((face) => { face.node.active = false; });
+        this._layer = this._pop;
+        this._ink = this._popInk;
+        this._popInk.clear();
+        this._panel(card, 20, K.cardDeep, K.edge);
+        if (point) this._panel({ x: card.x + card.w - 2, y: point - 8, w: 22, h: 16 }, 4, K.edge);
+        this._text('bubName', name, { x: card.x + 20, y: card.y + 12, w: card.w - 40, h: 48 }, 36, K.gold, 'center', true);
+        this._paragraph('bubBody', body, { x: card.x + 24, y: card.y + 66, w: card.w - 48, h: card.h - 80 }, 28, K.text, 'center');
+        this._hot('bubble', card, () => {
+            this._bubble = '';
+            this.refresh();
+        });
+        this._layer = this._root;
+        this._ink = this._front;
+    }
+
+    /** 圓章鈕：稀有度圓章當底，上面放圖示和小字 */
+    private _round(name: string, r: PickerRect, caption: string, press: () => void, tone: 'ur' | 'ssr' | 'n', art = ''): void {
+        this._imagePath(`${name}Seal`, SKIN.badges[tone === 'ur' ? 'UR' : tone === 'ssr' ? 'SSR' : 'base'], r);
+        const side = Math.min(r.w, r.h);
+        if (art) {
+            const size = side * (caption ? 0.42 : 0.56);
+            this._image(`${name}Art`, art, { x: r.x + (r.w - size) / 2, y: r.y + (caption ? r.h * 0.16 : (r.h - size) / 2), w: size, h: size });
+            this._decorSprite(`${name}Art`).color = hex(K.ink);
+        }
+        const h = art ? r.h * 0.26 : r.h * 0.6;
+        const box = { x: r.x + r.w * 0.12, y: art ? r.y + r.h * 0.58 : r.y + (r.h - h) / 2, w: r.w * 0.76, h };
+        this._text(`${name}Text`, caption, box, art ? 26 : caption.length > 1 ? 30 : 56, K.ink, 'center', true);
+        this._hot(name, r, press);
+    }
+
+    /** 燕尾旗：上端橫桿、下緣開叉 */
+    private _flag(r: PickerRect, fill: string): void {
+        const g = this._ink;
+        const x = r.x - this._layout.w / 2;
+        const top = this._layout.h / 2 - r.y;
+        const low = top - r.h;
+        g.fillColor = hex(fill);
+        g.strokeColor = hex(K.edge);
+        g.lineWidth = 3;
+        g.moveTo(x, top);
+        g.lineTo(x + r.w, top);
+        g.lineTo(x + r.w, low);
+        g.lineTo(x + r.w / 2, low + 34);
+        g.lineTo(x, low);
+        g.close();
+        g.fill();
+        g.stroke();
+        this._panel({ x: r.x - 8, y: r.y - 10, w: r.w + 16, h: 18 }, 9, K.dim, K.edge);
+    }
+
+    private _capsule(r: PickerRect): void {
+        this._panel(r, 18, K.cardDeep, K.edge);
+    }
+
+    private _inset(r: PickerRect, d: number): PickerRect {
+        return { x: r.x + d, y: r.y, w: r.w - d * 2, h: r.h };
+    }
+
+    private _plate(g: Graphics, r: PickerRect, fill: string, stroke: string): void {
+        const ink = this._ink;
+        this._ink = g;
+        this._panel(r, 8, fill, stroke);
+        this._ink = ink;
     }
 
     private _head(L: GeneralDetailLayout, back: string, title: string, sub: string, press: () => void): void {
@@ -576,6 +841,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     private _image(key: string, art: string, r: PickerRect): void {
+        this._decorSprite(key).color = Color.WHITE;
         this._art(this._decorSprite(key), art, r);
     }
 

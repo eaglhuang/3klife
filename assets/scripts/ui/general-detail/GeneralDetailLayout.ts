@@ -272,6 +272,52 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
     };
 }
 
+export interface TallRects {
+    figure: { x: number; y: number; h: number }; shade: PickerRect;
+    banner: PickerRect; title: PickerRect; back: PickerRect;
+    prev: PickerRect; next: PickerRect; nth: PickerRect; gift: PickerRect; more: PickerRect; stage: PickerRect; life: PickerRect;
+    /** 右側：戰法圓章／關係頭像，每格下面掛名牌 */
+    rail: PickerRect[]; caps: PickerRect[]; faces: PickerRect[]; faceCaps: PickerRect[];
+    scroll: PickerRect; scrollHead: PickerRect; arts: PickerRect[]; artNames: PickerRect[]; artPager: PickerRect;
+    all: PickerRect; you: PickerRect; flags: PickerRect[]; flagPager: PickerRect;
+    tabs: PickerRect[]; lifePanel: PickerRect;
+}
+/** 右側一次放幾枚戰法、卷軸一次放幾枚奧義、右側幾個頭像、下方幾面旗 */
+export const RAIL_PER_PAGE = 4;
+export const ARTS_PER_PAGE = 5;
+export const RAIL_FACES = 3;
+export const FLAGS_PER_PAGE = 3;
+
+/** 直屏技能、關係兩頁：照 824×1784 的線稿換算；上半部貼頂、下半部貼底 */
+export function tallRects(L: GeneralDetailLayout): TallRects {
+    const u = 780 / 824;
+    const ox = (L.w - 780) / 2;
+    const extra = L.h - 1784 * u;
+    const at = (x: number, y: number, w: number, h: number): PickerRect => ({ x: ox + x * u, y: y * u, w: w * u, h: h * u });
+    const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
+    const each = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
+    return {
+        figure: { x: L.w / 2, y: 90, h: L.h - 200 },
+        shade: { x: 0, y: L.h - 620, w: L.w, h: 620 },
+        banner: at(28, 30, 112, 316), title: at(150, 46, 56, 124), back: at(682, 20, 122, 122),
+        prev: at(20, 374, 90, 90), next: at(116, 374, 90, 90), nth: at(20, 466, 186, 36),
+        gift: at(24, 520, 112, 112), more: at(24, 660, 112, 112), stage: low(20, 980, 130, 130), life: low(16, 1116, 134, 134),
+        rail: each(RAIL_PER_PAGE, (i) => at(648, 206 + i * 192, 132, 132)),
+        caps: each(RAIL_PER_PAGE, (i) => at(618, 334 + i * 192, 192, 46)),
+        faces: each(RAIL_FACES, (i) => at(642, 204 + i * 244, 128, 128)),
+        faceCaps: each(RAIL_FACES, (i) => at(618, 338 + i * 244, 180, 78)),
+        scroll: low(14, 1300, 796, 300), scrollHead: low(322, 1270, 180, 56),
+        arts: each(ARTS_PER_PAGE, (i) => low(48 + i * 152, 1352, 120, 120)),
+        artNames: each(ARTS_PER_PAGE, (i) => low(40 + i * 152, 1490, 136, 70)),
+        artPager: low(208, 1186, 408, 80),
+        all: low(20, 1270, 160, 160), you: low(18, 1446, 172, 168),
+        flags: each(FLAGS_PER_PAGE, (i) => low(208 + i * 204, 1262, 176, 354)),
+        flagPager: low(300, 1170, 320, 80),
+        tabs: each(GENERAL_DETAIL_TAB_COUNT, (i) => low(12 + i * 163, 1636, 148, 140)),
+        lifePanel: { x: 20, y: L.h - 1010, w: L.w - 40, h: 850 },
+    };
+}
+
 /** 直屏能力頁（大畫面）：照定稿的 412×892 座標換算。多出的高度給鑄金框與立繪，框以下整塊下移。 */
 export interface HeroRects {
     tally: PickerRect; cards: PickerRect; cardsBar: PickerRect; back: PickerRect;

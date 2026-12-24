@@ -35,6 +35,41 @@
       "screen": "general",
       "maxWidth": 4,
       "note": "大畫面右側方鈕圖示下的小字"
+    },
+    {
+      "key": "ui.general.ux.bonds_all_round",
+      "zhTW": "全部關係",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "關係頁左下圓鈕"
+    },
+    {
+      "key": "ui.general.ux.bond_you",
+      "zhTW": "與你",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "關係頁左下小卡標題"
+    },
+    {
+      "key": "ui.general.ux.back",
+      "zhTW": "返回",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "右上圓形返回鈕"
+    },
+    {
+      "key": "ui.general.ux.locked",
+      "zhTW": "鎖",
+      "screen": "general",
+      "maxWidth": 1,
+      "note": "還沒打開的奧義圓章上的字"
+    },
+    {
+      "key": "ui.general.ux.art_locked",
+      "zhTW": "復生後才會打開這一招。",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "點上鎖奧義的小卡"
     }
   ]
 }
