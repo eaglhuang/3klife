@@ -9,7 +9,7 @@
  *
  * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
  */
-import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
+import { Button, Graphics, Label, Node, UITransform } from 'cc';
 import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
 import { lifeColor, qHeadPath, roundHead, type LifeColorName } from '../../life/cocos/LifeLayerUi';
 import { isDojoVisitPort } from '../../../core/api/dojo/DojoSnapshotPort';
@@ -33,7 +33,7 @@ export const LINEAGE_PAGES_NODE_NAME = 'LineagePages';
 export type LineagePageTab = 'tree' | 'house';
 
 /** 道場頁本人卡的師恩行顏色（比結業稱號淡一階，仍是傳承頁的暖金系） */
-const GRATITUDE_COLOR = new Color().fromHEX('#E8C77A');
+const GRATITUDE_COLOR = lifeColor('lifeTealDeep');
 
 /** 分頁鈕列、頁尾（門第）各佔宿主高的比例，其餘是頁面內容 */
 const TAB_BAR_FRAC = 0.09;
@@ -48,12 +48,12 @@ const TABS: ReadonlyArray<{ tab: LineagePageTab; nodeName: string; labelKey: str
     { tab: 'house', nodeName: 'Tab_House', labelKey: 'lineage.house.title' },
 ];
 
-const TAB_FILL_ON = new Color(92, 74, 36, 255);
-const TAB_FILL_OFF = new Color(38, 32, 24, 255);
-const TAB_BORDER_ON = new Color().fromHEX('#FFE088');
-const TAB_BORDER_OFF = new Color().fromHEX('#5A5448');
-const TEXT_ON = new Color().fromHEX('#FFE088');
-const TEXT_OFF = new Color().fromHEX('#B0A880');
+const TAB_FILL_ON = lifeColor('lifeTeal');
+const TAB_FILL_OFF = lifeColor('lifeMist');
+const TAB_BORDER_ON = lifeColor('lifeTeal');
+const TAB_BORDER_OFF = lifeColor('lifeTeal');
+const TEXT_ON = lifeColor('lifeWhite');
+const TEXT_OFF = lifeColor('lifeInk');
 
 export interface LineagePagesContent {
     treeVm: LineageTreePageViewModel;
@@ -451,6 +451,11 @@ function render(root: Node): void {
     const height = root.getComponent(UITransform)?.height ?? 0;
     const { translate, treeVm, clanName } = state.content;
 
+    // 整頁白底圓角板（墊在最底層）
+    const sheet = addLineageNode(root, 'LifeSheet', 0, 0, width, height);
+    sheet.setSiblingIndex(0);
+    drawLineageFrame(sheet, width, height, lifeColor('lifeWhite'), lifeColor('lifeMist'));
+
     const tabH = height * TAB_BAR_FRAC;
     const footerH = height * FOOTER_FRAC;
     const bodyH = height - tabH - footerH;
@@ -503,7 +508,7 @@ function render(root: Node): void {
     }
 
     const footer = lineageLabel(root, 'ClanLine', (LINEAGE_LEFT_RESERVE_FRAC / 2) * width, (footerH - height) / 2,
-        width * (1 - LINEAGE_LEFT_RESERVE_FRAC), footerH, Math.round(footerH * 0.45), TEXT_ON);
+        width * (1 - LINEAGE_LEFT_RESERVE_FRAC), footerH, Math.round(footerH * 0.45), TEXT_OFF);
     footer.string = clanName ? formatLineageText({ key: 'lineage.house.clanTier', params: { name: clanName } }, translate) : '';
 
     // 抽傳承卡小入口：頁尾（看其他道場左側）；沒有開啟函式就隱藏（節點重用，所以每次都要明確設定）

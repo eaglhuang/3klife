@@ -4,15 +4,15 @@
  * 資料：session.lifeDojoCandidates()；子嗣不是武將、不可招募，這裡只顯示，沒有任何按鈕。
  * 直式寬度：一列最多 3 位，超出以「+N」收；文字用 SHRINK 不溢出。
  */
-import { Color } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { dojoCandidateRows, type DojoCandidateRow } from '../../life/LifeBondsUiModel';
+import { lifeColor } from '../../life/cocos/LifeLayerUi';
 import { addLineageNode, lineageLabel, type LineageTextTranslator } from './LineageTreePageView';
 import type { Node } from 'cc';
 
 export const DOJO_CANDIDATES_NODE_NAME = 'DojoCandidates';
 const MAX_SHOWN = 3;
-const TEXT_COLOR = new Color().fromHEX('#E8C77A');
+const TEXT_COLOR = lifeColor('lifeTealDeep');
 const FALLBACK: Readonly<Record<string, string>> = {
     'lineage.dojo.candidates.title': '候補名單',
     'lineage.dojo.candidates.row': '{a}與{b}之子　{n}季',
