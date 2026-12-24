@@ -38,6 +38,7 @@ import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionServ
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
+import type { GreetMood } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
@@ -2063,6 +2064,7 @@ export class LifeProtoScene extends Component {
                 female: this.candidateOf(a.id)?.gender === 'f',
                 sceneId, place: nameKey ? this.t(nameKey) : '',
                 activity: activityOf(this.cfg, sceneId, slot), avatar: hp.path,
+                mood: this.greetMoodFor(this.realIdOfActor(a.id)),
             };
         });
     }
@@ -2278,12 +2280,17 @@ export class LifeProtoScene extends Component {
         if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
     }
 
+    /** 打招呼與地圖狀態卡共用的心情規則 */
+    private greetMoodFor(realId: string): GreetMood {
+        const flags = greetStoryFlagsOf(services().session.lifeStory, realId);
+        return greetMoodOf({ friendship: FriendshipService.getInstance().get(realId), quarrelPending: flags.quarrelPending, drunk: flags.drunk });
+    }
+
     /** 缺一般台詞時的原本挑句：心情→往事→好感→退回 nextChatLine */
     private greetFallbackLine(a: Actor): string | null {
         const realId = this.realIdOfActor(a.id);
         const friendship = FriendshipService.getInstance().get(realId);
-        const flags = greetStoryFlagsOf(services().session.lifeStory, realId);
-        const mood = greetMoodOf({ friendship, quarrelPending: flags.quarrelPending, drunk: flags.drunk });
+        const mood = this.greetMoodFor(realId);
         const affinity = services().dialogue.affinityLineSource(() => services().i18n.currentLocale);
         void affinity.ensure('greet');
         return pickGreetText(mood, {

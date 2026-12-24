@@ -18,7 +18,7 @@ import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
 import type { MapCam } from '../LifeMarketMapModel';
 import type { LifeSlot } from '../../../core/life/types';
-import { doingText, enterableDistricts, inDistrict, placePins, placeSignature } from '../LifeLayerModel';
+import { doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../LifeLayerModel';
 import type { LayerPerson, LifeDistrict, ZoneRect } from '../LifeLayerModel';
 import { RADIAL_MENU_MAX_SEC } from '../LifeRadialMenuModel';
 import { qheadCast } from './LifeCityQHeadLayer';
@@ -380,7 +380,7 @@ export class LifeCityMapPanel extends Component {
                 const size = this.cardSize();
                 const cx = Math.max(size.w / 2 + 4, Math.min(this.w - size.w / 2 - 4, pin.x));
                 const above = pin.y + d / 2 + size.h / 2 + 4;
-                this.card = personCard(this.content, { name: p.name, doing: this.doingOf(p), avatar: p.avatar, female: p.female }, size.w, size.h);
+                this.card = personCard(this.content, { name: p.name, doing: this.doingOf(p), avatar: p.avatar, female: p.female, activity: p.activity, mood: p.mood ? MOOD_EMOTE[p.mood] : null }, size.w, size.h);
                 this.card.setPosition(cx, above + size.h / 2 < this.h * 0.9 ? above : pin.y - d / 2 - size.h / 2 - 4, 0);
             });
         }
@@ -455,6 +455,8 @@ export class LifeCityMapPanel extends Component {
             doing: person ? this.doingOf(person) : this.doingOf({ activity: 'idle', place: this.zoneName('mkt') } as LayerPerson),
             avatar: person ? person.avatar : cast ? `${cast.path}/texture` : null,
             female: person ? person.female : !!cast?.female,
+            activity: person?.activity,
+            mood: person?.mood ? MOOD_EMOTE[person.mood] : null,
         }, size.w, size.h);
         this.card.setPosition(w / 2, bottom + size.h / 2, 0);
     }

@@ -4,6 +4,9 @@
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { actorHeadPaths } from '../LifeActorHead';
+import { activityTone } from '../LifeLayerModel';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { paintCityEmote } from './LifeCityEmoteArt';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
 import paletteJson from '../../../../resources/ui-spec/ui-palette.json';
 import { parsePaletteFile } from '../../core/UIPalette';
@@ -111,6 +114,16 @@ export interface PersonCardData {
     readonly doing: string;
     readonly avatar: string | null;
     readonly female: boolean;
+    /** 活動代號（色標用）；沒給算閒晃 */
+    readonly activity?: string;
+    /** 心情表情圖；沒給不畫 */
+    readonly mood?: CityEmote | null;
+}
+
+/** 活動色標的主色：色票 D 套五維 */
+export function activityColor(activity: string, alpha = 255): Color {
+    const five = STYLE_D?.五維 as Readonly<Record<string, string>> | undefined;
+    return hexToColor(hexOf(five?.[activityTone(activity)]) ?? String(tokens.colors.lifeTeal), alpha);
 }
 
 /** 頭像＋名字＋正在做什麼的卡片（中心原點）；點卡片不穿透 */
@@ -121,8 +134,35 @@ export function personCard(parent: Node, data: PersonCardData, w: number, h: num
     const left = -w / 2 + d + h * 0.28;
     const tw = w / 2 - left - h * 0.14;
     const x = left + tw / 2;
-    plateText(card, data.name, Math.round(h * 0.26), 'lifeTealDeep', x, data.doing ? h * 0.18 : 0, tw, h * 0.36, 'left');
-    if (data.doing) plateText(card, data.doing, Math.round(h * 0.2), 'lifeInk', x, -h * 0.2, tw, h * 0.34, 'left');
+    const moodR = data.mood ? h * 0.16 : 0;
+    const nameW = tw - moodR * 2.6;
+    plateText(card, data.name, Math.round(h * 0.26), 'lifeTealDeep', left + nameW / 2, data.doing ? h * 0.18 : 0, nameW, h * 0.36, 'left');
+    if (data.mood) {
+        const badge = newUiNode('Mood', card);
+        badge.setPosition(left + tw - moodR * 1.25, data.doing ? h * 0.19 : 0, 0);
+        const g = badge.addComponent(Graphics);
+        g.fillColor = lifeColor('lifeMist');
+        g.circle(0, 0, moodR * 1.3);
+        g.fill();
+        paintCityEmote(newUiNode('Emote', badge).addComponent(Graphics), data.mood, moodR);
+    }
+    if (data.doing) {
+        const font = Math.round(h * 0.2);
+        const chipH = h * 0.34;
+        const dot = chipH * 0.18;
+        const chipW = Math.min(tw, Array.from(data.doing).length * font + dot * 2 + chipH * 0.9);
+        const chip = newUiNode('ActivityChip', card);
+        chip.setPosition(left + chipW / 2, -h * 0.2, 0);
+        const g = chip.addComponent(Graphics);
+        g.fillColor = activityColor(data.activity ?? 'idle', 45);
+        g.roundRect(-chipW / 2, -chipH / 2, chipW, chipH, chipH / 2);
+        g.fill();
+        g.fillColor = activityColor(data.activity ?? 'idle');
+        g.circle(-chipW / 2 + chipH * 0.35 + dot, 0, dot);
+        g.fill();
+        const textW = chipW - dot * 2 - chipH * 0.7;
+        plateText(chip, data.doing, font, 'lifeInk', chipW / 2 - chipH * 0.2 - textW / 2, 0, textW, chipH, 'left');
+    }
     const stop = (e: EventTouch): void => { if (e) e.propagationStopped = true; };
     card.on(Node.EventType.TOUCH_START, stop);
     card.on(Node.EventType.TOUCH_END, stop);

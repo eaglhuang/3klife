@@ -5,6 +5,8 @@
  */
 
 /** 後山、河邊的灰階暫代底開關。正式底圖到位前保持關閉，玩家進不去 */
+import type { GreetMood } from '../../core/life/LifeGreetLine';
+import type { CityEmote } from './LifeCityQHeadModel';
 export const LIFE_GRAY_DISTRICTS = false;
 
 export interface LifeDistrict {
@@ -29,6 +31,33 @@ export interface LayerPerson {
     readonly activity: string;
     /** resources 路徑（含 /texture）；沒圖＝null */
     readonly avatar: string | null;
+    /** 打招呼同一套心情規則（greetMoodOf）；沒給就不畫心情圖 */
+    readonly mood?: GreetMood;
+}
+
+/** 心情 → 狀態卡上的表情圖（沿用城市小人的表情貼圖） */
+export const MOOD_EMOTE: Readonly<Record<GreetMood, CityEmote>> = {
+    warm: 'heart',
+    angry: 'anger',
+    drunk: 'dizzy',
+    cold: 'sweat',
+    neutral: 'music',
+};
+
+/** 活動 → 色票 D 套五維的欄位名 */
+const ACTIVITY_TONE: Readonly<Record<string, string>> = {
+    train: '武',
+    quarrel: '武',
+    read: '智',
+    tea: '政',
+    idle: '政',
+    sleep: '統',
+    drink: '魅',
+    reconcile: '魅',
+};
+
+export function activityTone(activity: string): string {
+    return ACTIVITY_TONE[activity] ?? ACTIVITY_TONE.idle;
 }
 
 /** 玩家進得去的區：有正式底圖的，或開關打開時全部 */
