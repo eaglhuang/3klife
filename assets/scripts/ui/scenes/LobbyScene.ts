@@ -247,7 +247,7 @@ import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
-import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
@@ -2377,7 +2377,7 @@ export class LobbyScene extends Component {
         const snap = peekInflight(outingInflightStore());
         if (!snap) return;
         try {
-            const ok = await this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+            const ok = await this._applyOutingResult(snap.season, forcedCloseSettle(snap));
             if (!ok) return; // 發放失敗：保留快照，下次進大廳再結算
         } catch (err) {
             // 發放失敗：保留快照，下次進大廳再結算

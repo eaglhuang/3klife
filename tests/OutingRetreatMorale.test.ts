@@ -4,6 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { resultToDelta } from '../assets/scripts/core/outing/OutingWriteback';
 import { retreatDelta, voluntaryRetreatDelta } from '../assets/scripts/core/outing/OutingRetreat';
+import { forcedCloseSettle } from '../assets/scripts/core/outing/OutingInflight';
 
 export function createOutingRetreatMoraleSuite(): TestSuite {
     const suite = new TestSuite('OutingRetreatMorale (撤退民心規則)');
@@ -34,6 +35,15 @@ export function createOutingRetreatMoraleSuite(): TestSuite {
         assert.equals(3, v.security ?? 0);
         assert.equals(-1, v.grain ?? 0);
         assert.equals(-2, src.morale);
+    });
+
+    suite.test('強制關閉的自動撤退走 voluntary：零勝場不扣民心，且仍是撤退（不給盲盒）', () => {
+        const p = forcedCloseSettle({ wins: 0, stages: 2, rewardMult: 1 });
+        assert.equals(true, p.retreated);
+        assert.equals(true, p.voluntary);
+        assert.equals(false, p.perfect);
+        const v = voluntaryRetreatDelta(retreatDelta(resultToDelta(p.wins, p.stages, p.rewardMult, p.perfect)));
+        assert.equals(0, v.morale ?? 0);
     });
 
     return suite;
