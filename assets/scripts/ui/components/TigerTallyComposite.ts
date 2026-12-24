@@ -159,7 +159,6 @@ interface PressHandlers {
     cancel: (ev: EventTouch) => void;
 }
 
-@ccclass('TigerTallyComposite')
 /** 直屏虎符總覽：戰場列與編制頁共用；statusOf 由呼叫端給（沒有出牌狀態時傳回 null）。回傳的 view 由呼叫端保管。 */
 export function openTallyOverview(
     canvas: Node,
@@ -196,6 +195,7 @@ function tallyPeekContentOf(data: TallyCardData, status: DeployShortfall | null)
     }, tallyText);
 }
 
+@ccclass('TigerTallyComposite')
 export class TigerTallyComposite extends CompositePanel {
     private _templateBinder: UITemplateBinder | null = null;
     private _cards: TallyCardData[] = [];
