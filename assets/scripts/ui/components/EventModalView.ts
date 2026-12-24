@@ -94,7 +94,6 @@ export class EventModalView {
     private _drop(): void {
         if (this._root?.isValid) {
             this._root.active = false;
-            this._root.removeFromParent();
             this._root.destroy();
         }
         this._root = null;
