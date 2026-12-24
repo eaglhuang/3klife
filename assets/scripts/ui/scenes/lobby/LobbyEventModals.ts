@@ -41,6 +41,7 @@ export class LobbyEventModals {
         onError: (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] event modal failed', error); },
     });
     private _ticking = false;
+    private _disposed = false;
 
     constructor(private readonly _ctx: LobbyEventModalsContext) {}
 
@@ -54,13 +55,15 @@ export class LobbyEventModals {
 
     /** Outcomes of one season that are still waiting are shown on a single card */
     public domestic(cues: readonly OutcomeCue[]): void {
+        if (this._disposed) return;
         for (const cue of cues) void this._enqueue('domestic-outcome', this._ctx.season(), { type: 'domestic', cue });
     }
 
     /** Already credited by the caller; the top bar holds the old values until the screen is collected */
     public reward(...notices: ReadonlyArray<RewardNotice | null>): Promise<void> {
         const real = notices.filter((notice): notice is RewardNotice => notice !== null);
-        if (real.length === 0 || !this._ctx.node().isValid) return Promise.resolve();
+        // Late async callers: a destroyed component no longer has a node at all
+        if (real.length === 0 || this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
         for (const notice of real) this._ctx.rewards().reserve(notice);
         return this._enqueue('reward', null, { type: 'reward', notices: real });
     }
@@ -82,12 +85,14 @@ export class LobbyEventModals {
     }
 
     public dispose(): void {
+        this._disposed = true;
         this._stopTicking();
         this._coordinator.dispose();
         this._domestic.dispose();
     }
 
     private _enqueue(kind: EventModalKind, season: number | null, modal: LobbyModal): Promise<void> {
+        if (this._disposed) return Promise.resolve();
         this._startTicking();
         return this._coordinator.enqueue(kind, season, modal);
     }
