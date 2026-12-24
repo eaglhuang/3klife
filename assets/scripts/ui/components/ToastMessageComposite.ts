@@ -10,6 +10,7 @@ import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClai
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
 import { stepToastFx, TOAST_FX_OUT_MS, type ToastFx } from '../../core/systems/ToastMotion';
 import { activeBattlePhoneFrame, phoneRectToCanvas } from '../core/BattlePhoneFrame';
+import { PHONE_NOTICE_FONT, PHONE_NOTICE_LINE } from '../../core/systems/BattlePhoneLayout';
 import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -328,6 +329,23 @@ export class ToastMessageComposite extends CompositePanel {
         return { width: size.width, height: size.height, origin: canvasNode ? canvasNode.worldPosition : new Vec3() };
     }
 
+    /** 手機：整條改成提示格的寬、字 14px 起換行往下長（整條等比縮小會讓字只剩幾 px）；回傳條高 */
+    private _sizePhoneToast(root: Node, width: number, minHeight: number, unitsPerPx: number): number {
+        const label = this._messageLabel;
+        const tf = label?.node.getComponent(UITransform);
+        const rootTf = root.getComponent(UITransform);
+        if (!label || !tf || !rootTf) return minHeight;
+        label.fontSize = Math.round(PHONE_NOTICE_FONT * unitsPerPx);
+        label.lineHeight = Math.round(PHONE_NOTICE_LINE * unitsPerPx);
+        label.overflow = Label.Overflow.RESIZE_HEIGHT;
+        label.enableWrapText = true;
+        tf.width = width - 16 * unitsPerPx;
+        (label as unknown as { updateRenderData?: (force: boolean) => void }).updateRenderData?.(true);
+        const height = Math.max(minHeight, tf.height + 8 * unitsPerPx);
+        rootTf.setContentSize(width, height);
+        return height;
+    }
+
     /** 依規則把 ToastRoot 放到標題列之下的空帶；重要提示再往上貼齊軍勢列下緣；center 時放畫布正中央（棋盤與底排之間）。 */
     private _placeToastRoot(center = false, important = false): void {
         const root = this.node.getChildByName('ToastRoot');
@@ -337,10 +355,10 @@ export class ToastMessageComposite extends CompositePanel {
         if (phone) {
             // 手機：一律放在血條下方，不擋戰場中央；太寬就等比縮到格子內
             const r = phoneRectToCanvas(phone, phone.layout.toast);
-            const w = root.getComponent(UITransform)?.width ?? 0;
-            const k = w > r.w ? r.w / w : 1;
-            root.setScale(k, k, 1);
-            root.setWorldPosition(origin.x + r.x, origin.y + r.y, 0);
+            const h = this._sizePhoneToast(root, r.w, r.h, phone.unitsPerPx);
+            root.setScale(1, 1, 1);
+            // 多行時往下長，上緣固定在提示格上緣
+            root.setWorldPosition(origin.x + r.x, origin.y + r.y + (r.h - h) / 2, 0);
             return;
         }
         root.setScale(1, 1, 1);

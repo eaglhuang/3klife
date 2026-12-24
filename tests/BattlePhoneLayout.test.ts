@@ -12,6 +12,8 @@ const SIZES: [number, number, PhoneInsets][] = [
     [390, 844, NOTCH_V], [375, 812, NOTCH_V], [360, 800, NONE],
     // 網頁版把畫面整個內縮到安全區內，引擎拿到的 iPhone 尺寸
     [750, 369, NONE], [390, 763, NONE],
+    // 矮橫拿（瀏覽器列吃掉高度）：兵卡改兩欄
+    [892, 319, NONE], [812, 331, NONE],
 ];
 const E = 0.001;
 const near = (a: PhoneRect, b: PhoneRect, gap: number): boolean =>

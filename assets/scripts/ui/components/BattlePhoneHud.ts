@@ -323,9 +323,11 @@ export class BattlePhoneHud extends Component {
         const rect = frame.layout.buttons.officer!;
         const u = frame.unitsPerPx;
         const lead = this._host!.commander();
+        // 軍師槽就是主將本人：併進主將那一格（可發動標記跟著帶過來），不再列第二次
+        const own = lead ? officers.find((v) => v.generalId === lead.generalId) : undefined;
         const shown = [
-            ...(lead ? [{ generalId: lead.generalId, name: lead.name, title: battleTr('prebattle.role.commander', '主將'), ready: false, commander: true }] : []),
-            ...officers.map((v) => ({ generalId: v.generalId!, name: v.name, title: v.title, ready: v.ready && !!v.activeSkillName, commander: false })),
+            ...(lead ? [{ generalId: lead.generalId, name: lead.name, title: battleTr('prebattle.role.commander', '主將'), ready: !!own && own.ready && !!own.activeSkillName, commander: true }] : []),
+            ...officers.filter((v) => v !== own).map((v) => ({ generalId: v.generalId!, name: v.name, title: v.title, ready: v.ready && !!v.activeSkillName, commander: false })),
         ].slice(0, 5);
         node.active = shown.length > 0;
         if (shown.length === 0) return;
@@ -532,10 +534,10 @@ export class BattlePhoneHud extends Component {
         const w = Math.min(320, frame.width / u - from.x * 2);
         const maxText = frame.height / u - top - 12 - 20;
         const box = this._panelBox(frame, { x: from.x, y: top, w, h: 40 });
-        const label = this._text(box, 'Body', frame, { x: 12, y: 10, w: w - 24, h: 20 }, { x: 0, y: 0, w, h: 40 }, 14, IVORY, 'left');
+        const label = this._text(box, 'Body', frame, { x: 12, y: 10, w: w - 24, h: 22 }, { x: 0, y: 0, w, h: 40 }, 16, IVORY, 'left');
         label.enableWrapText = true;
         label.verticalAlign = Label.VerticalAlign.TOP;
-        label.lineHeight = Math.round(19 * u);
+        label.lineHeight = Math.round(22 * u);
         label.overflow = Label.Overflow.RESIZE_HEIGHT;
         label.string = content;
         label.updateRenderData(true);
@@ -607,7 +609,10 @@ export class BattlePhoneHud extends Component {
         const b = frame.layout.board;
         const top = Math.max(b.y, frame.layout.bars.y + frame.layout.bars.h + 8);
         const areaH = b.y + b.h - 12 - top;
-        const k = Math.min(u * 0.8, (b.w * 0.6 * u) / tf.width, (areaH * u) / tf.height);
+        const k = Math.min(u, (b.w * (frame.layout.orientation === 'portrait' ? 0.9 : 0.6) * u) / tf.width, (areaH * u) / tf.height);
+        void PremiumGlassPanel.skinOwnSprite(node);
+        const header = node.getChildByName('Header');
+        if (header) void PremiumGlassPanel.skinOwnSprite(header);
         node.setScale(k, k, 1);
         const w = (tf.width * k) / u;
         const h = (tf.height * k) / u;

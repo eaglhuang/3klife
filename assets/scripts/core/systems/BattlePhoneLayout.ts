@@ -81,7 +81,13 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
     const barsX = l + 144;
     const bars = rect(barsX, t + 8, r - 172 - barsX, 48);
     const toastW = Math.min(340, bars.w);
-    const officerPanel = rect(l + 74, b - 140, 408, 142);
+    // 矮螢幕（高度扣掉網址列後常見）四張直排會被下緣切掉：改兩欄兩列，其他元件往右讓一欄
+    const grid = t + 66 + 4 * 66 + 3 * PHONE_MIN_GAP > b;
+    const tally = (i: number): PhoneRect => (grid
+        ? rect(l + Math.floor(i / 2) * 74, t + 64 + (i % 2) * 74, 66, 66)
+        : rect(l, t + 66 + i * 74, 66, 66));
+    const side = grid ? l + 148 : l + 74;
+    const officerPanel = rect(side, b - 140, 408, 142);
     const menuPanel = rect(r - 292, t + 64, 292, 148);
     return {
         orientation: 'landscape',
@@ -90,10 +96,7 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
             speed: rect(r - 160, t + 8, 48, 48),
             auto: rect(r - 104, t + 8, 48, 48),
             menu: rect(r - 48, t + 8, 48, 48),
-            tally0: rect(l, t + 66, 66, 66),
-            tally1: rect(l, t + 140, 66, 66),
-            tally2: rect(l, t + 214, 66, 66),
-            tally3: rect(l, t + 288, 66, 66),
+            tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
             // 左下整列，右端讓出奧義說明鈕
             officer: rect(l + 74, b - 56, Math.min(OFFICER_ROW_MAX, r - 280 - (l + 74)), 56),
             skillHelp: rect(r - 272, b - 48, 48, 48),
@@ -112,7 +115,7 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
         officerFaces: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 22 + i * 84, officerPanel.y + 8, 56, 56)),
         officerCasts: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 12 + i * 84, officerPanel.y + 86, 76, 48)),
         officerClose: rect(officerPanel.x + 348, officerPanel.y + 12, 48, 48),
-        ...tutorialOf(rect(l + 74, t + 62, 300, 72)),
+        ...tutorialOf(rect(side, t + 62, 300, 72)),
     };
 }
 
@@ -176,6 +179,10 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     };
 }
 
+/** 戰場上方提示條（戰場提示、尚未部署）的字級與行高，手機 px */
+export const PHONE_NOTICE_FONT = 14;
+export const PHONE_NOTICE_LINE = 18;
+
 export const PHONE_TUTORIAL_FONT = 13;
 export const PHONE_TUTORIAL_LINE = 17;
 
@@ -208,6 +215,12 @@ export function phoneTallyRects(layout: BattlePhoneLayout, count: number): Phone
     const last = layout.buttons.tally3!;
     if (count <= 4) return [first, layout.buttons.tally1!, layout.buttons.tally2!, last].slice(0, Math.max(0, count));
     if (layout.orientation === 'landscape') {
+        // 兩欄版：超過四張時每欄往下均分，欄數不變
+        if (layout.buttons.tally2!.x !== first.x) {
+            const rows = Math.ceil(count / 2);
+            const rowH = (last.y + last.h - first.y - PHONE_MIN_GAP * (rows - 1)) / rows;
+            return range(count).map((i) => rect(first.x + Math.floor(i / rows) * 74, first.y + (i % rows) * (rowH + PHONE_MIN_GAP), first.w, rowH));
+        }
         const h = (last.y + last.h - first.y - PHONE_MIN_GAP * (count - 1)) / count;
         return range(count).map((i) => rect(first.x, first.y + i * (h + PHONE_MIN_GAP), first.w, h));
     }
