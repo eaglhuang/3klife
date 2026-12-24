@@ -23,10 +23,11 @@ export const SKIN = {
         picked: '#f6dc8c', starOff: '#31518f', barTrack: '#0c1f4a', barFill: '#2fb8a0', seal: '#a8231b',
     },
     /** 金鈦拉絲＋細倒角亮邊：和直屏組共用元件同一批貼圖 */
-    frame: kit('frame_titan', 24, 96, 24),
+    frame: image('edge_titan', 24, 96, 24),
+    mainGlow: image('main_glow', 60, 152),
     gold: { n: kit('btn_main_n', 48, 120), d: kit('btn_main_d', 48, 120) },
     jade: { n: kit('btn_sub_n', 48, 120), d: kit('btn_sub_d', 48, 120) },
-    seal: { n: image('btn_seal_n', 34, 96, 34), d: image('btn_seal_d', 34, 96, 34) },
+    seal: { n: kit('sq_main_n', 34, 96, 34), d: kit('sq_main_d', 34, 96, 34) },
     barTrack: kit('bar_track', 14, 28),
     /** 進度條填色用同一張淺色貼圖乘上能力色 */
     barFill: kit('bar_fill', 10, 20),
@@ -37,8 +38,8 @@ export const SKIN = {
         fill: tint })),
     cardsTint: '#2fd0a8',
     /** 不拉伸的整張圖（光效、裝飾、小圖示），用名字取 */
-    /** 評級／稀有度圓章（v5-final，共用元件還沒接） */
-    badge: `${DIR}seal_round/texture`,
+        /** 稀有度／評級圓章各用不同材質：UR 珠光、SSR 亮金、SR 銀、其餘銅；戰力評級 S 比照 SSR、A 比照 SR */
+    badges: Object.fromEntries(Object.entries({ UR: 'ur', SSR: 'ssr', S: 'ssr', SR: 'sr', A: 'sr', base: 'n' }).map(([rank, tone]) => [rank, `${DIR}badge_${tone}/texture`])) as Record<string, string>,
     art: [
         'bg.jpg', 'stage.jpg', 'shade', 'spark', 'title', 'tally', 'star_on', 'star_off',
         'dia_cavalry', 'dia_infantry', 'dia_archer', 'dia_siege',

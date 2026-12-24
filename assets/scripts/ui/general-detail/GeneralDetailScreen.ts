@@ -16,7 +16,7 @@ import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPa
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { PremiumButton } from '../components/PremiumButton';
-import { premiumChild } from '../components/PremiumKit';
+import { premiumChild, premiumLabel, premiumSprite } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
@@ -94,10 +94,14 @@ class SkillIcon {
     }
 }
 
+/** 右側鈕圖示下的小字 */
+const SIDE_LABEL: Record<string, GeneralDetailTextId> = { skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
+
 /** 裝備頁接進來的舊節點，離開時要還原到原位 */
 interface EmbedHome { node: Node; parent: Node; index: number; scale: Vec3; position: Vec3; anchor: { x: number; y: number } }
 
 export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> {
+    private readonly _tools = new Set<Node>();
     private readonly _sky: Sprite;
     private readonly _stage: Sprite;
     /** 立繪和它的投影裁在同一格裡 */
@@ -343,6 +347,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._images.forEach((sprite) => { sprite.node.active = false; });
         const main = this._layer.getChildByName('Btn_main');
         if (main) main.active = false;
+        this._tools.forEach((node) => { node.active = false; });
 
         const hero = L.portrait && this._page === 'stats';
         if (!hero) {
@@ -472,11 +477,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const value = this._text('power', power.value, R.power, 72, K.number, 'right', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 6);
-            this._imagePath('gem', SKIN.badge, R.grade);
+            this._imagePath('gem', SKIN.badges[power.grade] ?? SKIN.badges.base, R.grade);
             this._text('grade', power.grade, R.grade, 50, K.ink, 'center', true);
         } else {
             // 沒結業紀錄算不出戰力：同一個位置改放稀有度徽章
-            this._imagePath('gem', SKIN.badge, R.grade);
+            this._imagePath('gem', SKIN.badges[info.rarity] ?? SKIN.badges.base, R.grade);
             this._text('rarityBadge', info.rarity, R.grade, 40, K.ink, 'center', true);
         }
 
@@ -489,7 +494,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         // 子嗣沒有升星，主鈕給送禮，右側就不重複放
         if (canStar) side.push(['giftSide', 'ic_gift', gift]);
         side.push(['hMore', 'ic_more', () => this._handlers?.onMore()]);
-        side.forEach(([key, icon, press], i) => this._tool(key, R.side[i], icon, press));
+        side.forEach(([key, icon, press], i) => this._tool(key, R.side[i], icon, press, t(SIDE_LABEL[key])));
         this._button('prev', head.canCycle ? R.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
         this._button('next', head.canCycle ? R.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
 
@@ -511,6 +516,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
         this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
         this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));
+        this._skinSprite(this._decorSprite('mainGlow'), SKIN.mainGlow, { x: R.main.x - 14, y: R.main.y - 10, w: R.main.w + 28, h: R.main.h + 26 });
         this._renderMain(R.main, canStar ? 'star_title' : 'gift', canStar ? [] : [head.name], canStar ? toStar : gift);
     }
 
@@ -540,11 +546,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             });
         };
         const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
-            SKIN.barTrack, SKIN.barFill];
+            SKIN.barTrack, SKIN.barFill, SKIN.mainGlow];
         for (const image of sliced) load(image.path, image);
         for (const stat of SKIN.stats) { load(stat.medal); load(stat.icon); }
         for (const art of SKIN.art) load(art.path);
-        load(SKIN.badge);
+        for (const path of new Set(Object.values(SKIN.badges))) load(path);
     }
 
     private _pathOf(art: string): string {
@@ -617,22 +623,40 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         }
         skin.node.setPosition(0, 0, 0);
         const label = node.getChildByName('Label')!.getComponent(Label)!;
-        label.color = hex(view.kind === 'gold' ? K.ink : K.text);
-        if (view.kind === 'gold') label.enableOutline = false;
+        // 金色底（主鈕與方鈕）用深褐字，不描邊
+        const onGold = view.kind === 'gold' || square;
+        label.color = hex(onGold ? K.ink : K.text);
+        if (onGold) label.enableOutline = false;
         else this._outline(label, 3);
     }
 
-    /** 銅印小鈕加圖示 */
-    private _tool(name: string, r: PickerRect, art: string, press: () => void): void {
-        this._button(name, r, { label: '', size: 30, kind: 'dark', press });
-        const node = this._layer.getChildByName(`Btn_${name}`)!;
+    /** 方鈕用直屏組共用的 PremiumButton（kind 'square'），上面疊深褐圖示和小字 */
+    private _tool(name: string, r: PickerRect, art: string, press: () => void, caption = ''): void {
+        const node = premiumChild(this._layer, `Btn_${name}`);
+        node.active = true;
+        this._tools.add(node);
+        // 元件的底板和字是非同步建立的，先占好順序，圖示才不會被蓋住
+        premiumSprite(node, 'Plate');
+        premiumLabel(node, 'Caption');
+        this._place(node, r);
+        PremiumButton.attach(node, { kind: 'square', width: r.w, height: r.h, onClick: press });
         let icon = node.getChildByName('Art')?.getComponent(Sprite) ?? null;
         if (!icon) icon = this._sprite('Art', node);
         const frame = this._skin.get(this._pathOf(art));
         icon.node.active = !!frame;
         icon.spriteFrame = frame ?? null;
-        const size = Math.min(r.w, r.h) * 0.62;
+        icon.color = hex(K.ink);
+        const size = Math.min(r.w, r.h) * (caption ? 0.5 : 0.62);
         icon.node.getComponent(UITransform)!.setContentSize(size, size);
+        icon.node.setPosition(0, caption ? r.h * 0.12 : 0, 0);
+        let label = node.getChildByName('Title')?.getComponent(Label) ?? null;
+        if (!label) {
+            label = this._label('Title', node, 22, K.ink, 'center', true);
+            label.overflow = Label.Overflow.SHRINK;
+        }
+        label.string = caption;
+        label.node.getComponent(UITransform)!.setContentSize(r.w * 0.86, r.h * 0.3);
+        label.node.setPosition(0, -r.h * 0.27, 0);
     }
 
     private _brush(label: Label): void {

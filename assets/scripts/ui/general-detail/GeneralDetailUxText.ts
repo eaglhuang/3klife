@@ -19,6 +19,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     tab_bonds: '關係',
     tab_story: '故事',
     more: '更多',
+    side_gift: '送禮',
     gift: '送禮給{0}',
     cards: '同名卡 {0}／{1}',
     star_full: '已滿 5 星',
