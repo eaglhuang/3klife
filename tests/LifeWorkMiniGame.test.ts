@@ -21,9 +21,10 @@ function setup() {
 export function createLifeWorkMiniGameSuite(): TestSuite {
     const suite = new TestSuite('LifeWorkMiniGame（小遊戲結算）');
 
-    suite.test('鐵匠鋪與藥鋪走小遊戲', () => {
+    suite.test('鐵匠鋪、藥鋪與渡口走小遊戲', () => {
         assert.isTrue(workUsesMiniGame('mkt_smithy'));
         assert.isTrue(workUsesMiniGame('mkt_pharmacy'));
+        assert.isTrue(workUsesMiniGame('out_ferry'));
         assert.isFalse(workUsesMiniGame('mkt_tavern'));
     });
 

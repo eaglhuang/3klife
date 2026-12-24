@@ -17,6 +17,12 @@ export interface LifeWorkJob {
     /** 個性合不合適：1 很合、0 沒影響、-1 很不合 */
     readonly personalityFit: Readonly<Record<GeneralPersonalityType, number>>;
     readonly act: string;
+    /** 可選：這家店的工錢（整數，四種結果都付這個數）；沒填沿用全域 gold 表 */
+    readonly gold?: number;
+    /** 可選：這家店的經驗（整數，四種結果都給這個數）；沒填沿用全域 exp 表 */
+    readonly exp?: number;
+    /** 可選：這家店每季可打工次數；沒填沿用全域 perSeason */
+    readonly perSeason?: number;
 }
 
 /** 招牌橋段：某武將在某些店，某種結果的機會變高 */
@@ -78,6 +84,12 @@ export function workJobOf(venueId: string, file: LifeWorkFile = LIFE_WORK): Life
     return Object.prototype.hasOwnProperty.call(file.jobs, venueId) ? file.jobs[venueId] : null;
 }
 
+/** 這家店每季可打工次數：店有填就用店的，否則用全域 perSeason */
+export function workPerSeasonOf(venueId: string, file: LifeWorkFile = LIFE_WORK): number {
+    const job = workJobOf(venueId, file);
+    return job && typeof job.perSeason === 'number' ? job.perSeason : file.perSeason;
+}
+
 function bestSkill(job: LifeWorkJob, worker: LifeWorker): { id: string; level: number } {
     let best = { id: job.skillIds[0], level: 0 };
     for (const id of job.skillIds) {
@@ -129,8 +141,8 @@ export function rollLifeWork(venueId: string, worker: LifeWorker, rng: () => num
         venueId,
         generalId: worker.generalId,
         grade,
-        gold: file.gold[grade],
-        exp: file.exp[grade],
+        gold: typeof job.gold === 'number' ? job.gold : file.gold[grade],
+        exp: typeof job.exp === 'number' ? job.exp : file.exp[grade],
         skillId: bestSkill(job, worker).id,
         lineKey: hit ? `life.work.quirk.${hit.id}` : line,
         storyKey: hit ? null : pick(fitting.length > 0 ? fitting : tales) ?? null,

@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { LIFE_WORK, rollLifeWork, workActSteps, workChances } from '../assets/scripts/core/life/work/LifeWork';
+import { LIFE_WORK, rollLifeWork, workActSteps, workChances, workPerSeasonOf } from '../assets/scripts/core/life/work/LifeWork';
 import type { LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
 import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../assets/scripts/core/life/work/LifeWorkDesk';
@@ -175,6 +175,38 @@ export function createLifeWorkSuite(): TestSuite {
             assert.equals(/null/.test(JSON.stringify(shapes)), false, `${fx} 有無效數字`);
         }
         assert.equals(workFxShapes('spark', 1.01).length + workFxShapes('toString', 0.5).length, 0);
+    });
+
+    suite.test('每店覆寫：渡口釣魚 12 金／2 經驗／每季 4 次；其他店沿用全域', () => {
+        const ferry = LIFE_WORK.jobs.out_ferry;
+        assert.equals(ferry.gold, 12);
+        assert.equals(ferry.exp, 2);
+        assert.equals(ferry.perSeason, 4);
+        const w = who('zhao-yun', 'Loyal');
+        for (const g of ['great', 'ok', 'flop'] as const) {
+            const r = rollLifeWork('out_ferry', w, () => 0.5, LIFE_WORK, g);
+            assert.equals(r!.gold, 12);
+            assert.equals(r!.exp, 2);
+        }
+        const smithy = rollLifeWork('mkt_smithy', w, () => 0.5, LIFE_WORK, 'great');
+        assert.equals(smithy!.gold, LIFE_WORK.gold.great);
+        assert.equals(smithy!.exp, LIFE_WORK.exp.great);
+        assert.equals(workPerSeasonOf('mkt_smithy'), LIFE_WORK.perSeason);
+        assert.equals(workPerSeasonOf('out_ferry'), 4);
+    });
+
+    suite.test('每店次數：渡口本季第 5 次擋下，鐵匠不受影響', () => {
+        let quota = emptyPracticeQuota();
+        const desk = new LifeWorkDesk({
+            purse: { ready: true, earn: () => true } as unknown as LifePurse, rng: () => 0.99, isBusy: () => false,
+            quota: () => quota, commit: (_g, _s, _e, q) => { quota = q; },
+        });
+        const worker = who('zhao-yun', 'Loyal');
+        const req = (venueId: string) => ({ venueId, worker, seasonKey: '190-1' });
+        for (let i = 0; i < 4; i++) assert.isTrue(desk.work(req('out_ferry'), 'ok').ok);
+        assert.isFalse(desk.work(req('out_ferry'), 'ok').ok);
+        assert.equals(desk.left('zhao-yun', '190-1', 'out_ferry'), 0);
+        assert.equals(desk.left('zhao-yun', '190-1', 'mkt_smithy'), LIFE_WORK.perSeason - 4);
     });
 
     return suite;

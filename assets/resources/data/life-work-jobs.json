@@ -98,7 +98,10 @@
         "Wise": 0,
         "Playful": 0
       },
-      "act": "fish"
+      "act": "fish",
+      "gold": 12,
+      "exp": 2,
+      "perSeason": 4
     }
   },
   "quirks": [
