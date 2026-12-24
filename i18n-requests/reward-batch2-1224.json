@@ -1,0 +1,10 @@
+{
+  "task": "reward-batch2-1224",
+  "requests": [
+    { "key": "ui.reward.amount_loss", "zhTW": "-{0}", "screen": "reward-screen", "maxWidth": 8, "note": "減少的數量；{0} 是數字" },
+    { "key": "ui.reward.title.outing", "zhTW": "出巡所得", "screen": "reward-screen", "maxWidth": 16, "note": "出巡獎勵的標題" },
+    { "key": "ui.reward.source.outing", "zhTW": "武將出巡帶回", "screen": "reward-screen", "maxWidth": 40, "note": "出巡獎勵的來源說明" },
+    { "key": "ui.reward.res.morale", "zhTW": "民心", "screen": "reward-screen", "maxWidth": 12, "note": "獎勵資源名：民心，可增可減" },
+    { "key": "ui.reward.res.blindbox", "zhTW": "盲盒", "screen": "reward-screen", "maxWidth": 12, "note": "獎勵資源名：盲盒（個數）" }
+  ]
+}

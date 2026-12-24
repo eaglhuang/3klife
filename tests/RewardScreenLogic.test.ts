@@ -93,6 +93,20 @@ export function createRewardScreenLogicSuite(): TestSuite {
         assert.equals(100, hold.shown('gold', 100));
     });
 
+    suite.test('morale may be lost: the loss is kept, merged and held; blindbox counts only upward', () => {
+        const lost = rewardNotice('outing', { morale: -5, blindbox: -1 })!;
+        assert.equals('morale:-5', rewardItems(lost.amounts).map((i) => `${i.res}:${i.amount}`).join(','));
+        assert.equals(-8, mergeRewardNotices(lost, rewardNotice('outing', { morale: -3 })!).amounts.morale);
+        assert.equals(undefined, mergeRewardNotices(lost, rewardNotice('outing', { morale: 5, blindbox: 1 })!).amounts.morale);
+        const hold = new RewardHold();
+        hold.hold(lost.amounts);
+        assert.equals(55, hold.shown('morale', 50));
+        hold.release('morale', -2);
+        assert.equals(53, hold.shown('morale', 50));
+        hold.release('morale', -3);
+        assert.equals(50, hold.shown('morale', 50));
+    });
+
     suite.test('text keys are unique and every amount keeps its placeholder', () => {
         const all = [...Object.values(REWARD_TEXT), ...Object.values(REWARD_TITLE), ...Object.values(REWARD_SOURCE), ...Object.values(REWARD_NAME)];
         assert.equals(all.length, new Set(all.map((t) => t.key)).size);

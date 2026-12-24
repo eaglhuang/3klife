@@ -5,7 +5,7 @@
  * It never grants or saves: callers credit first, then hand the amounts here. While it is open the
  * top resource bar shows the old values (RewardHold) and rolls up as the numbers land.
  */
-import { Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
+import { Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
 import {
     REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardTitle, rolledAmount,
     type RewardItem, type RewardNotice, type RewardResource, type RewardText,
@@ -26,7 +26,7 @@ export interface RewardScreenDeps {
     refreshBar(): void;
 }
 
-const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret' };
+const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium' };
 const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
 const GLOW = '#ffcf4d';
 const ART_AT = 0.6;
@@ -198,7 +198,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     }
 
     private _amountText(item: RewardItem): string {
-        return this._tr(REWARD_TEXT.amount, item.amount.toLocaleString('en-US'));
+        const text = item.amount < 0 ? REWARD_TEXT.amountLoss : REWARD_TEXT.amount;
+        return this._tr(text, Math.abs(item.amount).toLocaleString('en-US'));
     }
 
     private _renderArt(notice: RewardNotice): void {
@@ -229,13 +230,15 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const flights = items.map((item, i) => {
             const from = space.convertToNodeSpaceAR(this._cells[i].node.worldPosition);
             const target = this._deps.flyTarget(item.res);
-            const to = target?.isValid ? space.convertToNodeSpaceAR(target.worldPosition) : new Vec3(0, space.height / 2 - 40, 0);
+            // A resource the top bar does not show stays where it is collected from
+            const to = target?.isValid ? space.convertToNodeSpaceAR(target.worldPosition) : null;
             return { item, from, to };
         });
         // Clear the card so the top bar is visible while it counts
         this._root.active = false;
         this._shade.node.active = false;
         flights.forEach(({ item, from, to }, i) => {
+            if (!to) return;
             const label = this._label(`Fly${i}`, this._flyRoot, 44, C.title, 'center', true);
             label.overflow = Label.Overflow.NONE;
             label.string = this._amountText(item);

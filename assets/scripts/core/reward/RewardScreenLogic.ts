@@ -4,9 +4,9 @@
  * Presentation only: every amount here was already credited by the caller. The screen never grants
  * or saves anything, so closing the game while it is open can neither lose nor repeat a reward.
  */
-export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems'] as const;
+export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
-export type RewardSource = 'daily_supply' | 'season_income' | 'mission';
+export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -29,6 +29,7 @@ export interface RewardText { key: string; zhTW: string }
 
 export const REWARD_TEXT = {
     amount: { key: 'ui.reward.amount', zhTW: '+{0}' },
+    amountLoss: { key: 'ui.reward.amount_loss', zhTW: '-{0}' },
     tapShow: { key: 'ui.reward.tap_show', zhTW: '點畫面任何地方，全部顯示' },
     tapCollect: { key: 'ui.reward.tap_collect', zhTW: '點畫面任何地方收下' },
     titleMerged: { key: 'ui.reward.title.merged', zhTW: '多筆收穫' },
@@ -39,11 +40,13 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.title.daily_supply', zhTW: '每日補給' },
     season_income: { key: 'ui.reward.title.season_income', zhTW: '本季收入' },
     mission: { key: 'ui.reward.title.mission', zhTW: '任務獎勵' },
+    outing: { key: 'ui.reward.title.outing', zhTW: '出巡所得' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
     season_income: { key: 'ui.reward.source.season_income', zhTW: '領地本季的營收' },
     mission: { key: 'ui.reward.source.mission', zhTW: '武將完成任務帶回' },
+    outing: { key: 'ui.reward.source.outing', zhTW: '武將出巡帶回' },
 };
 export const REWARD_NAME: Readonly<Record<RewardResource, RewardText>> = {
     gold: { key: 'ui.reward.res.gold', zhTW: '黃金' },
@@ -51,13 +54,20 @@ export const REWARD_NAME: Readonly<Record<RewardResource, RewardText>> = {
     troops: { key: 'ui.reward.res.troops', zhTW: '城市兵源' },
     silver: { key: 'ui.reward.res.silver', zhTW: '銀兩' },
     gems: { key: 'ui.reward.res.gems', zhTW: '靈玉' },
+    morale: { key: 'ui.reward.res.morale', zhTW: '民心' },
+    blindbox: { key: 'ui.reward.res.blindbox', zhTW: '盲盒' },
 };
 
-const positive = (value: number | undefined): number => (value !== undefined && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
+/** Only morale can be lost; every other resource drops negative amounts */
+const shownAmount = (res: RewardResource, value: number | undefined): number => {
+    if (value === undefined || !Number.isFinite(value)) return 0;
+    const whole = Math.trunc(value);
+    return res === 'morale' || whole > 0 ? whole : 0;
+};
 
-/** Rows in a fixed order; zero and negative amounts are dropped */
+/** Rows in a fixed order; empty amounts are dropped */
 export function rewardItems(amounts: Readonly<RewardAmounts>): RewardItem[] {
-    return REWARD_RESOURCES.map((res) => ({ res, amount: positive(amounts[res]) })).filter((item) => item.amount > 0);
+    return REWARD_RESOURCES.map((res) => ({ res, amount: shownAmount(res, amounts[res]) })).filter((item) => item.amount !== 0);
 }
 
 /** Generals win over places: one portrait for one general, a group for several */
@@ -67,7 +77,7 @@ export function pickRewardArt(generalIds: readonly string[], place: RewardPlace)
     return { kind: ids.length === 1 ? 'general' : 'group', generalIds: ids };
 }
 
-/** A notice with nothing positive to show is not worth a screen */
+/** A notice with nothing to show is not worth a screen */
 export function rewardNotice(source: RewardSource, amounts: Readonly<RewardAmounts>, generalIds: readonly string[] = [], place: RewardPlace = 'town'): RewardNotice | null {
     if (rewardItems(amounts).length === 0) return null;
     return { sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place) };
@@ -76,8 +86,8 @@ export function rewardNotice(source: RewardSource, amounts: Readonly<RewardAmoun
 export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNotice {
     const amounts: RewardAmounts = {};
     for (const res of REWARD_RESOURCES) {
-        const sum = positive(a.amounts[res]) + positive(b.amounts[res]);
-        if (sum > 0) amounts[res] = sum;
+        const sum = shownAmount(res, a.amounts[res]) + shownAmount(res, b.amounts[res]);
+        if (sum !== 0) amounts[res] = sum;
     }
     const place: RewardPlace = a.art.kind === 'yamen' || b.art.kind === 'yamen' ? 'yamen' : 'town';
     return {
@@ -163,8 +173,10 @@ export class RewardHold {
     }
 
     release(res: RewardResource, amount: number): void {
-        const left = (this._held.get(res) ?? 0) - Math.max(0, amount);
-        if (left > 0) this._held.set(res, left);
+        const held = this._held.get(res) ?? 0;
+        const left = held - amount;
+        // A held loss is negative; either way the hold ends once it reaches or passes zero
+        if (held > 0 ? left > 0 : left < 0) this._held.set(res, left);
         else this._held.delete(res);
     }
 
