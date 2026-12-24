@@ -241,8 +241,6 @@ import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta } from '../../core/outing/OutingRetreat';
 import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
-import { rewardNotice } from '../../core/reward/RewardScreenLogic';
-import { RewardScreen } from '../core/RewardScreen';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';

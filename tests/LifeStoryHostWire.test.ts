@@ -67,7 +67,7 @@ export function createLifeStoryHostWireSuite(): TestSuite {
     suite.test('寫死的 Loyal 改讀真實個性', () => {
         const s = read(SCENE);
         assert.notContains(s, "personality: 'Loyal'");
-        assert.contains(s, 'personalityFrom(this.rosterPersonalityOf(present.id))');
+        assert.contains(s, 'rawPersonality: this.rosterPersonalityOf(a.id)');
     });
 
     suite.test('點小人：why 走 toast（不蓋需求條與劇情頁），且在需求條之後；往事只偶爾出現', () => {
