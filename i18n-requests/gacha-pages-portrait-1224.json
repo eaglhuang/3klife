@@ -1,0 +1,152 @@
+{
+  "task": "gacha-pages-portrait-1224",
+  "requests": [
+    {
+      "key": "ui.tally.overview.title",
+      "zhTW": "虎符總覽",
+      "screen": "tally-overview",
+      "maxWidth": 8,
+      "note": "直屏虎符總覽頁（戰場虎符卡列開啟）。頁面標題。"
+    },
+    {
+      "key": "ui.tally.overview.hint",
+      "zhTW": "點卡看詳情・長按快覽",
+      "screen": "tally-overview",
+      "maxWidth": 16,
+      "note": "直屏虎符總覽頁（戰場虎符卡列開啟）。標題下的操作提示。"
+    },
+    {
+      "key": "ui.tally.overview.open",
+      "zhTW": "虎符總覽",
+      "screen": "tally-overview",
+      "maxWidth": 6,
+      "note": "出征編制頁（直版）：更換卡組鈕旁的虎符總覽入口，空間窄。"
+    },
+    {
+      "key": "destiny.shop.blocked.noCredit",
+      "zhTW": "天命值未滿 {0}，尚無兌換資格",
+      "screen": "destiny-shop",
+      "maxWidth": 40,
+      "note": "兌換被擋的原因文字；{0} 是每次兌換所需抽數。"
+    },
+    {
+      "key": "destiny.shop.blocked.notInPool",
+      "zhTW": "這位不在本池，無法兌換",
+      "screen": "destiny-shop",
+      "maxWidth": 20,
+      "note": "兌換被擋：目標不在本池。"
+    },
+    {
+      "key": "destiny.shop.blocked.notSsr",
+      "zhTW": "天命商店只能兌換 SSR",
+      "screen": "destiny-shop",
+      "maxWidth": 20,
+      "note": "兌換被擋：目標不是 SSR。"
+    },
+    {
+      "key": "destiny.shop.tag",
+      "zhTW": "▸ 天命商店",
+      "screen": "destiny-shop",
+      "maxWidth": 12,
+      "note": "轉蛋頁左上角入口的標題（一般）。"
+    },
+    {
+      "key": "destiny.shop.tag.ready",
+      "zhTW": "▸ 天命商店（可兌換）",
+      "screen": "destiny-shop",
+      "maxWidth": 16,
+      "note": "轉蛋頁左上角入口的標題（已有可兌換次數）。"
+    },
+    {
+      "key": "destiny.shop.noShop",
+      "zhTW": "此池不累計天命值",
+      "screen": "destiny-shop",
+      "maxWidth": 24,
+      "note": "轉蛋頁左上角入口：此池沒有天命商店。"
+    },
+    {
+      "key": "destiny.shop.value",
+      "zhTW": "天命值：{0}/{1}",
+      "screen": "destiny-shop",
+      "maxWidth": 16,
+      "note": "天命值進度，{0} 已累計抽數、{1} 為每次兌換所需抽數。"
+    },
+    {
+      "key": "destiny.shop.withCredits",
+      "zhTW": "{0} · 可換 {1} 次",
+      "screen": "destiny-shop",
+      "maxWidth": 24,
+      "note": "天命值加可兌換次數。"
+    },
+    {
+      "key": "destiny.shop.creditsLine",
+      "zhTW": "可兌換 {0} 次 · 再抽 {1} 抽得下一次",
+      "screen": "destiny-shop",
+      "maxWidth": 30,
+      "note": "可兌換次數與距下一次資格的抽數。"
+    },
+    {
+      "key": "destiny.shop.armed",
+      "zhTW": "命運之輪已轉至盡頭——再按一次確認兌換「{0}」。",
+      "screen": "destiny-shop",
+      "maxWidth": 60,
+      "note": "第一次按兌換後的提示；{0} 是角色名。"
+    },
+    {
+      "key": "destiny.shop.done",
+      "zhTW": "已兌換「{0}」。",
+      "screen": "destiny-shop",
+      "maxWidth": 30,
+      "note": "兌換成功提示；{0} 是角色名。"
+    },
+    {
+      "key": "destiny.shop.title",
+      "zhTW": "天命商店 · {0}",
+      "screen": "destiny-shop",
+      "maxWidth": 24,
+      "note": "天命商店頁標題；{0} 是池名。"
+    },
+    {
+      "key": "destiny.shop.emptyHint",
+      "zhTW": "本池目前沒有可兌換的 SSR。",
+      "screen": "destiny-shop",
+      "maxWidth": 40,
+      "note": "本池沒有可兌換 SSR 時的提示。"
+    },
+    {
+      "key": "destiny.shop.target",
+      "zhTW": "兌換對象：{0}（SSR）",
+      "screen": "destiny-shop",
+      "maxWidth": 30,
+      "note": "目前選中的兌換對象；{0} 是角色名。"
+    },
+    {
+      "key": "destiny.shop.targetNone",
+      "zhTW": "兌換對象：－",
+      "screen": "destiny-shop",
+      "maxWidth": 12,
+      "note": "沒有兌換對象時的文字。"
+    },
+    {
+      "key": "destiny.shop.rule",
+      "zhTW": "每在本池累計 {0} 抽，可任選一位本池 SSR 兌換；兌換不算抽數，資格不會過期。",
+      "screen": "destiny-shop",
+      "maxWidth": 80,
+      "note": "兌換規則說明；{0} 是每次兌換所需抽數。"
+    },
+    {
+      "key": "destiny.shop.confirm",
+      "zhTW": "確認兌換",
+      "screen": "destiny-shop",
+      "maxWidth": 12,
+      "note": "兌換鈕：第二次按下確認時的文字。"
+    },
+    {
+      "key": "destiny.shop.exchange",
+      "zhTW": "兌換",
+      "screen": "destiny-shop",
+      "maxWidth": 8,
+      "note": "兌換鈕的一般文字。"
+    }
+  ]
+}

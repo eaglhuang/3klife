@@ -29,6 +29,7 @@ import { tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieD
 import { emitDeployDragDebug, isCardTap } from './DeployDragDebug';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
+import { TallyOverviewPortraitView, type TallyOverviewEntry } from './TallyOverviewPortraitView';
 import { redrawIfDrawKeyChanged } from './ShortBandRedraw';
 import {
     buildTallyCardFaceB,
@@ -54,7 +55,7 @@ import {
     type CardPressAction,
 } from '../../core/systems/TallyCardPress';
 import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
-import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
+import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf, type TallyPeekContent } from '../../core/systems/TallyCardPeek';
 import { setNeedDeployHintPeekSuppressed } from './NeedDeployHintComposite';
 import { TALLY_COLUMN_MAX_WIDTH, TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset, tallyShortBadgeWidth } from '../../core/systems/TallyPanelLayout';
 
@@ -159,6 +160,42 @@ interface PressHandlers {
 }
 
 @ccclass('TigerTallyComposite')
+/** 直屏虎符總覽：戰場列與編制頁共用；statusOf 由呼叫端給（沒有出牌狀態時傳回 null）。回傳的 view 由呼叫端保管。 */
+export function openTallyOverview(
+    canvas: Node,
+    cards: readonly TallyCardData[],
+    statusOf: (data: TallyCardData) => DeployShortfall | null,
+    onClosed: () => void,
+): Promise<TallyOverviewPortraitView | null> {
+    return loadTallyCardTheme().then((theme) => {
+        if (!canvas.isValid) return null;
+        const entries = cards.map((data): TallyOverviewEntry => {
+            const face = buildTallyCardFaceB({ ...localizeTallyCard(data, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, tallyText);
+            return {
+                data,
+                face,
+                accent: theme ? toColor(theme.frameTiers[tallyFrameTierOfCard(theme, face)].accent) : GRAIN_COST_COLOR,
+                shortText: tallyShortBadgeOf(statusOf(data), tallyText)?.text ?? '',
+                peek: () => tallyPeekContentOf(data, statusOf(data)),
+            };
+        });
+        return new TallyOverviewPortraitView(canvas, entries, onClosed);
+    });
+}
+
+/** 長按快覽的內容（戰場列與總覽共用） */
+function tallyPeekContentOf(data: TallyCardData, status: DeployShortfall | null): TallyPeekContent {
+    return buildTallyPeek({
+        name: battleUnitLabel(data.unitType, data.unitName, battleTr),
+        unitType: data.unitType,
+        tier: resolveTallyTier(data),
+        starLevel: resolveTallyStarLevel(data),
+        shortfall: status,
+        effectText: tallyEffectText(localizeTallyCard(data, battleTr)),
+        pending: isTallyCardPendingEffect(data),
+    }, tallyText);
+}
+
 export class TigerTallyComposite extends CompositePanel {
     private _templateBinder: UITemplateBinder | null = null;
     private _cards: TallyCardData[] = [];
@@ -868,16 +905,7 @@ export class TigerTallyComposite extends CompositePanel {
     private _showPeek(cardNode: Node, data: TallyCardData): void {
         const cardUi = cardNode.getComponent(UITransform);
         if (!cardUi) return;
-        const tier = resolveTallyTier(data);
-        const content = buildTallyPeek({
-            name: battleUnitLabel(data.unitType, data.unitName, battleTr),
-            unitType: data.unitType,
-            tier,
-            starLevel: resolveTallyStarLevel(data),
-            shortfall: this._statusOf(data),
-            effectText: tallyEffectText(localizeTallyCard(data, battleTr)),
-            pending: isTallyCardPendingEffect(data),
-        }, tallyText);
+        const content = tallyPeekContentOf(data, this._statusOf(data));
 
         let panel = this._peekNode;
         if (!panel || !panel.isValid) {

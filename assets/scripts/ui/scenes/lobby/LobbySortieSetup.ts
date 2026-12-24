@@ -3,7 +3,7 @@
  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import type { Node } from 'cc';
+import { Canvas, type Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
@@ -27,6 +27,9 @@ import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type S
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
+import { buildBattleHandLoadout } from '../../../battle/views/BattleSceneLoader';
+import { openTallyOverview } from '../../components/TigerTallyComposite';
+import type { TallyOverviewPortraitView } from '../../components/TallyOverviewPortraitView';
 
 /** Narrow view of LobbyScene used by the sortie setup window (host mounting, pickers, state slots). */
 export interface LobbySortieSetupContext {
@@ -102,6 +105,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         { buttonId: 'btnCloseSortie', handler: () => { cancelSortieSetup(ctx); } },
         { buttonId: 'btnPickLead', handler: () => { openHostFromSortie(ctx, ctx.leadSelect); } },
         { buttonId: 'btnPickDeck', handler: () => { openHostFromSortie(ctx, ctx.deckSelect); } },
+        { buttonId: 'btnTallyOverview', handler: () => { openSortieTallyOverview(ctx); } },
         { buttonId: 'btnRecommend', handler: () => { void sortie.recommend().then(() => { refreshSortieSetup(ctx); }); } },
         { buttonId: 'btnBestLineup', handler: () => { void sortie.applyBestLineup().then(() => { refreshSortieSetup(ctx); }); } },
         { buttonId: 'btnUndoBestLineup', handler: () => { void sortie.undoBestLineup().then(() => { refreshSortieSetup(ctx); }); } },
@@ -234,7 +238,23 @@ export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
     ctx.loadoutGate.reset();
 }
 
+/** 編制頁的虎符總覽（直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */
+let tallyOverviewView: TallyOverviewPortraitView | null = null;
+
+function openSortieTallyOverview(ctx: LobbySortieSetupContext): void {
+    if (tallyOverviewView?.isOpen) return;
+    let canvas: Node | null = ctx.sortieHost?.binder?.getNode('btnTallyOverview') ?? null;
+    while (canvas && !canvas.getComponent(Canvas)) canvas = canvas.parent;
+    if (!canvas) return;
+    const session = services().session;
+    const { cards } = buildBattleHandLoadout(session.deck, '', session.tallyCards);
+    void openTallyOverview(canvas, cards, () => null, () => { tallyOverviewView = null; })
+        .then((view) => { tallyOverviewView = view; });
+}
+
 export function closeSortieSetup(ctx: LobbySortieSetupContext): void {
+    tallyOverviewView?.close();
+    tallyOverviewView = null;
     ctx.comboRoster?.close();
     if (ctx.sortieHost) {
         ctx.sortieHost.node.active = false;

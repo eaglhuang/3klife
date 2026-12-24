@@ -304,6 +304,34 @@
                 ]
               },
               {
+                "type": "button",
+                "name": "BtnTallyOverview",
+                "id": "btnTallyOverview",
+                "widget": {
+                  "left": 430,
+                  "top": 432
+                },
+                "width": 300,
+                "height": 88,
+                "skinSlot": "sortie.button.secondary",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnTallyOverviewLabel",
+                    "id": "tallyOverviewLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 56,
+                    "text": "",
+                    "styleSlot": "sortie.label.button",
+                    "fontSize": 32
+                  }
+                ]
+              },
+              {
                 "type": "panel",
                 "name": "DeckSlot0",
                 "widget": {
