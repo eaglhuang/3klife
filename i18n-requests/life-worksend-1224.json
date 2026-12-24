@@ -3,10 +3,94 @@
   "requests": [
     {
       "key": "life.work.send",
-      "zhTW": "找人來",
+      "zhTW": "派人來打工",
       "screen": "life",
       "maxWidth": 12,
       "note": "打工店裡沒有家臣時的按鈕，點了開找人頁。"
+    },
+    {
+      "key": "life.work.send.title",
+      "zhTW": "派誰去打工",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "選人頁標題"
+    },
+    {
+      "key": "life.work.send.back",
+      "zhTW": "返回",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "選人頁返回鈕"
+    },
+    {
+      "key": "life.work.send.go",
+      "zhTW": "派去",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "列上的派出鈕"
+    },
+    {
+      "key": "life.work.send.more",
+      "zhTW": "更多",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "換頁"
+    },
+    {
+      "key": "life.work.send.none",
+      "zhTW": "沒有可以派的家臣",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "沒有人可派"
+    },
+    {
+      "key": "life.work.send.skill",
+      "zhTW": "{0} {1} 級",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "{0} 技能名，{1} 等級"
+    },
+    {
+      "key": "life.work.send.going",
+      "zhTW": "{0}出發去打工了",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "{0} 人名"
+    },
+    {
+      "key": "life.work.send.mood.warm",
+      "zhTW": "心情：熱絡",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "選人頁心情"
+    },
+    {
+      "key": "life.work.send.mood.neutral",
+      "zhTW": "心情：平常",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "選人頁心情"
+    },
+    {
+      "key": "life.work.send.mood.cold",
+      "zhTW": "心情：冷淡",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "選人頁心情"
+    },
+    {
+      "key": "life.work.send.mood.angry",
+      "zhTW": "心情：在生氣",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "選人頁心情"
+    },
+    {
+      "key": "life.work.send.mood.drunk",
+      "zhTW": "心情：喝醉了",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "選人頁心情"
     }
   ]
 }
