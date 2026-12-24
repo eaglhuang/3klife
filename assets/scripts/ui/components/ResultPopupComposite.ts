@@ -27,7 +27,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { applyAvatarKeepRatio } from './AvatarContain';
-import { pickResultFitSize, victoryPanelNeedsRebuild, type FitSize } from './ResultFitSize';
+import { pickResultFitSize, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
 import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
@@ -250,6 +250,7 @@ export class ResultPopupComposite extends CompositePanel {
         const fit = pickResultFitSize({ w: view.getVisibleSize().width, h: view.getVisibleSize().height },
             parentTf ? { w: parentTf.width, h: parentTf.height } : null);
         this.node.getComponent(UITransform)?.setContentSize(fit.w, fit.h);
+        this._applyDetailArea();
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         const childWidgets = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Widget) => Widget[] })
             .getComponentsInChildren?.(Widget) ?? [];
@@ -635,8 +636,15 @@ export class ResultPopupComposite extends CompositePanel {
         const target = this._compactDetailHeight !== null
             ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
             : available;
-        scrollTf.setContentSize(scrollTf.contentSize.width, target);
-        cardTf.setContentSize(cardTf.contentSize.width, this._cardBaseHeight - (available - target));
+        const cardHeight = this._cardBaseHeight - (available - target);
+        // 明細（例如敗北的軍師診斷）放不下時往下長，不讓文字被切掉
+        const content = this._binder?.getNode('DetailScroll')?.getComponent(ScrollView)?.content;
+        const extra = content && this._activeRowCount > 0
+            ? resultDetailGrowth(this._measureDetailContent(content, this._activeRowCount), target, cardHeight,
+                this.node.getComponent(UITransform)?.contentSize.height ?? 0)
+            : 0;
+        scrollTf.setContentSize(scrollTf.contentSize.width, target + extra);
+        cardTf.setContentSize(cardTf.contentSize.width, cardHeight + extra);
         cardNode?.getComponent(Layout)?.updateLayout();
     }
 
@@ -839,12 +847,17 @@ export class ResultPopupComposite extends CompositePanel {
         const valueX = data.key.length > 0 ? s.keyWidth + s.keyGap : 0;
         const inner = width - s.insetLeft - s.insetRight;
         const keyH = this._styleLabel(row.getChildByName('Key'), data.key, s.keyWidth, s.rowFontSize, s.rowLineHeight, s.keyColor, true, Label.HorizontalAlign.RIGHT);
-        const valueH = this._styleLabel(row.getChildByName('Value'), data.value, inner - valueX, s.rowFontSize, s.rowLineHeight, s.valueColor, false, Label.HorizontalAlign.LEFT);
-        const height = Math.max(keyH, valueH) + s.rowPadding * 2;
+        let valueH = this._styleLabel(row.getChildByName('Value'), data.value, inner - valueX, s.rowFontSize, s.rowLineHeight, s.valueColor, false, Label.HorizontalAlign.LEFT);
+        const stacked = valueX > 0 && stackResultRow(valueH, s.rowLineHeight);
+        if (stacked) {
+            this._styleLabel(row.getChildByName('Key'), data.key, inner, s.rowFontSize, s.rowLineHeight, s.keyColor, true, Label.HorizontalAlign.LEFT);
+            valueH = this._styleLabel(row.getChildByName('Value'), data.value, inner, s.rowFontSize, s.rowLineHeight, s.valueColor, false, Label.HorizontalAlign.LEFT);
+        }
+        const height = (stacked ? keyH + valueH : Math.max(keyH, valueH)) + s.rowPadding * 2;
         row.getComponent(UITransform)?.setContentSize(width, height);
         const left = -width / 2 + s.insetLeft;
         row.getChildByName('Key')?.setPosition(left, height / 2 - s.rowPadding, 0);
-        row.getChildByName('Value')?.setPosition(left + valueX, height / 2 - s.rowPadding, 0);
+        row.getChildByName('Value')?.setPosition(stacked ? left : left + valueX, height / 2 - s.rowPadding - (stacked ? keyH : 0), 0);
         const g = this._prepareBg(row, width, height);
         if (g && zebra) {
             g.fillColor = s.zebraColor;

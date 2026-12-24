@@ -21,7 +21,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Label, Layout, Node, ScrollView, Tween, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
-import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
+import { BATTLE_LOG_EXPANDED_HEIGHT_RATIO, BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
 import { pushLogLine } from '../../battle/shared/BattleLogLines';
 import { retranslateLogLines, type LogLineSource } from '../../battle/shared/BattleLogRetranslate';
 import { battleTr } from '../../core/managers/BattleTr';
@@ -79,6 +79,8 @@ export class BattleLogComposite extends CompositePanel {
     /** 標題列高度（首次量到後固定；捲動區吃整數行後不能再用「面板－捲動區」反推） */
     private _logHeaderHeight = 0;
     private _btnExpandLog: Node | null = null;
+    /** 手機版指定的面板高度（設計單位）；0＝照規格比例 */
+    private _phoneHeight = 0;
     private _isMounted = false;
     private readonly _readyWaiters: Array<(ready: boolean) => void> = [];
     // 控制列狀態
@@ -404,7 +406,9 @@ export class BattleLogComposite extends CompositePanel {
             this._logHeaderHeight = Math.max(0, panelTf.height - scrollTf.height);
         }
         const lineH = this.logLabel?.lineHeight || this.logLabel?.fontSize || 0;
-        const h = computeBattleLogHeights(this._logBaseHeight, this._logHeaderHeight, view.getVisibleSize().height || 1080, this._logExpanded, lineH);
+        const h = this._phoneHeight > 0
+            ? computeBattleLogHeights(this._phoneHeight, this._logHeaderHeight, this._phoneHeight / BATTLE_LOG_EXPANDED_HEIGHT_RATIO, false, lineH)
+            : computeBattleLogHeights(this._logBaseHeight, this._logHeaderHeight, view.getVisibleSize().height || 1080, this._logExpanded, lineH);
         panelTf.setContentSize(panelTf.width, h.panel);
         scrollTf.setContentSize(scrollTf.width, h.scroll);
         const viewTf = this.scrollView.content?.parent?.getComponent(UITransform);
@@ -415,6 +419,17 @@ export class BattleLogComposite extends CompositePanel {
         this._logPanelNode?.getComponent(Layout)?.updateLayout();
         this._flush();
     }
+
+    /** 手機版：面板高度由手機版面決定（0＝還原），展開鈕在手機版不需要 */
+    public setPhonePanelHeight(height: number): void {
+        if (this._phoneHeight === height) return;
+        this._phoneHeight = height;
+        if (this._btnExpandLog) this._btnExpandLog.active = height <= 0;
+        this._applyLogExpanded();
+    }
+
+    /** 內文字級（設計單位） */
+    public get logFontSize(): number { return this.logLabel?.fontSize || 24; }
 
     /** 手機版：由選單開關戰報（重複設同一個值不會動） */
     public setLogOpen(open: boolean): void {

@@ -248,3 +248,15 @@ export function battlePhoneLayout(width: number, height: number, inset: PhoneIns
 export function needDeployHintTop(toast: { y: number; h: number }, cardBottom: number | null): number {
     return Math.max(toast.y + toast.h + 4, cardBottom === null ? 0 : cardBottom + 4);
 }
+
+/** 手機戰報內文目標字級（手機 px） */
+export const PHONE_LOG_FONT_PX = 15;
+
+/**
+ * 手機戰報：以內文看得清楚決定整塊縮放（設計單位 → 畫布單位），寬度不超過戰場的比例；
+ * 面板高度反推成「剛好填滿可用區域」的設計高度，不再靠整塊縮小去塞高度。
+ */
+export function phoneLogFit(unitsPerPx: number, maxWidthPx: number, areaHeightPx: number, panelWidth: number, fontSize: number): { scale: number; panelHeight: number } {
+    const scale = Math.min(PHONE_LOG_FONT_PX / fontSize, maxWidthPx / panelWidth) * unitsPerPx;
+    return { scale, panelHeight: Math.floor((areaHeightPx * unitsPerPx) / scale) };
+}

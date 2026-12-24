@@ -28,7 +28,6 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
-import { peekOrientation } from './OrientationManager';
 import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
@@ -316,8 +315,7 @@ export class SortieSetupController {
             // 舊「一鍵推薦編制」鈕已併入一鍵最佳陣容：節點保留隱藏（LobbyScene 仍綁定 btnRecommend，刪節點會開窗 throw）
             btnRecommend: false,
             sortieEmptyHint: commander === null,
-            // 虎符總覽入口只在直版顯示（總覽為直版頁；要控制顯示，放 enabled 只會變灰、仍壓在更換卡組上）
-            btnTallyOverview: peekOrientation() === 'portrait' && commander !== null,
+            btnTallyOverview: commander !== null,
             btnToggleSceneGambit: false,
         };
         const enabled: Record<string, boolean> = {

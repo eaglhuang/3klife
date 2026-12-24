@@ -133,6 +133,9 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
     const rebind = host.onOrientationRebuilt;
     host.onOrientationRebuilt = (...args) => {
         rebind?.(...args);
+        // 總覽頁依開啟時的畫面大小排版，轉向後收掉回到編制頁
+        tallyOverviewView?.close();
+        tallyOverviewView = null;
         void mountSortieWidgets(ctx, sortie).then(() => { refreshSortieSetup(ctx); });
     };
     const refresh = (): void => { refreshSortieSetup(ctx); };
@@ -238,7 +241,7 @@ export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
     ctx.loadoutGate.reset();
 }
 
-/** 編制頁的虎符總覽（直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */
+/** 編制頁的虎符總覽（橫直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */
 let tallyOverviewView: TallyOverviewPortraitView | null = null;
 
 function openSortieTallyOverview(ctx: LobbySortieSetupContext): void {
