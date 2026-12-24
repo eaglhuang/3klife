@@ -9,6 +9,8 @@
  */
 import { _decorator, Button } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
+import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+import { createRotateRemount } from '../core/OrientationSceneReload';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import {
     buildLeaderboardPanelTexts,
@@ -43,11 +45,16 @@ export class LobbyLeaderboardComposite extends CompositePanel {
     private _roster: readonly (LeaderboardSource & { name?: string })[] = [];
     private _metric: LeaderboardMetric = 'damage';
     private _isMounted = false;
+    private _portrait = false;
+    private _offRotate: (() => void) | null = null;
+    private readonly _remountOnRotate = createRotateRemount(
+        () => this.isValid && this.node.active && this._isMounted && this._portrait !== (peekOrientation() === 'portrait'),
+        async () => { await this._mountScreen(); this._applyTexts(); },
+    );
 
     public async show(payload?: LobbyLeaderboardOpenPayload): Promise<void> {
-        if (!this._isMounted) {
-            await this.mount(SCREEN_ID);
-            this._isMounted = true;
+        if (!this._isMounted || this._portrait !== (peekOrientation() === 'portrait')) {
+            await this._mountScreen();
         }
 
         this._roster = payload?.roster ?? [];
@@ -61,6 +68,26 @@ export class LobbyLeaderboardComposite extends CompositePanel {
 
     public hide(): void {
         this.node.active = false;
+    }
+
+    protected onDestroy(): void {
+        this._offRotate?.();
+        this._offRotate = null;
+    }
+
+    private async _mountScreen(): Promise<void> {
+        if (this._isMounted) {
+            this.unmount();
+            for (const child of [...this.node.children]) {
+                child.removeFromParent();
+                child.destroy();
+            }
+        }
+        this._isMounted = false;
+        this._portrait = peekOrientation() === 'portrait';
+        await this.mount(SCREEN_ID);
+        this._isMounted = true;
+        this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
     }
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {

@@ -2,7 +2,7 @@
  * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
  */
 import { assert, TestSuite } from './TestRunner';
-import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, hostRebuildsInPlace, rebuildOnRotate, type SceneReloadEnv, type RotatableHost } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, hostRebuildsInPlace, rebuildOnRotate, createRotateRemount, type SceneReloadEnv, type RotatableHost } from '../assets/scripts/ui/core/OrientationSceneReload';
 import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
 
 function makeEnv(scene: string) {
@@ -248,6 +248,25 @@ export function createOrientationSceneReloadSuite(): TestSuite {
         rebuildOnRotate(null, () => { calls.push('x'); });
     });
 
+    suite.test('panel remount on rotation: calls do not overlap and it repeats until up to date', async () => {
+        let wanted = 1;
+        let mounted = 0;
+        let calls = 0;
+        const run = createRotateRemount(() => mounted !== wanted, async () => {
+            calls++;
+            const target = wanted;
+            await Promise.resolve();
+            mounted = target;
+        });
+        const first = run();
+        wanted = 2;
+        await run();
+        await first;
+        assert.equals(2, mounted);
+        assert.equals(2, calls);
+        await run();
+        assert.equals(2, calls);
+    });
     suite.test('畫面就地重建：非重載場景照舊；大廳只有開著且要求的畫面', () => {
         assert.isTrue(hostRebuildsInPlace(false, false, false));
         assert.isTrue(hostRebuildsInPlace(true, true, true));
