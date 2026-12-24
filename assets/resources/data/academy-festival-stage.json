@@ -1,0 +1,16 @@
+{
+  "note": "風華祭頒獎舞台外觀。換背景、色調、裝飾只改本檔；顏色用 #RRGGBB 或 #RRGGBBAA。",
+  "background": { "path": "life/scenes/edu_music", "bright": 0.9, "tint": "#b8c4ff", "overlay": "#0c174070" },
+  "moon": { "enabled": true, "radius": 0.34, "color": "#eef4ff", "glow": "#bcd2ff30" },
+  "spotlight": { "beam": "#fff0b8", "halo": "#ffe58a", "flash": "#fff6d0" },
+  "medals": [
+    { "main": "#f7c948", "pale": "#fff3c4", "deep": "#8a5a00" },
+    { "main": "#c3d2e2", "pale": "#f3f7fb", "deep": "#43586f" },
+    { "main": "#d9915a", "pale": "#fbe3d0", "deep": "#7a3f17" }
+  ],
+  "silk": { "enabled": true, "main": "#a5283f", "dark": "#741a30", "light": "#e0647455" },
+  "lanterns": { "enabled": true, "body": "#ff8a3d", "glow": "#ffb04a3a", "cap": "#f7c948", "cord": "#f7c948aa", "rib": "#ffe7a8aa" },
+  "petals": { "count": 18, "colors": ["#ffb7cc", "#ff8fae"] },
+  "foil": { "count": 16, "color": "#ffd75e" },
+  "platform": { "side": "#5b1c3a", "top": "#f0d29c", "upperTop": "#fff1cf", "lamp": "#fffbe6" }
+}

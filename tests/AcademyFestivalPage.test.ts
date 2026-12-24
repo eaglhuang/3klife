@@ -112,7 +112,43 @@ export function createAcademyFestivalPageSuite(): TestSuite {
     suite.test('沒發獎就不顯示獎勵', () => {
         const draw = (granted: boolean): string[] => texts(academyFestivalScreen(1080, 1920, input(100, granted), 'stage', 1, { lookup: (k) => k }).items);
         assert.isFalse(draw(false).some((t) => t.includes('學識點')));
-        assert.isTrue(draw(true).includes('學識點 +30・好感 +6'));
+        assert.isTrue(['學識點', '+30', '好感', '+6'].every((v) => draw(true).includes(v)));
+    });
+
+    suite.test('前三名同一舞台（配稱號與名次）、進場與待機每一格都在畫面內、整頁可點', () => {
+        const data = input(100, true);
+        const titles = ['風華首席！', '風華榜眼！', '風華探花！'];
+        for (const rank of [1, 2, 3]) {
+            const ranked = { ...data, result: { ...data.result, rank } };
+            for (const [sw, sh] of PHONES) {
+                const c = phoneCanvas(sw, sh);
+                for (const [p, idle] of [[0, 0], [0.3, 0], [0.45, 0], [0.7, 0], [1, 0], [1, 0.37], [1, 0.9]]) {
+                    const sc = academyFestivalScreen(c.width, c.height, ranked, 'stage', p, { lookup: (k) => k }, undefined, idle);
+                    assert.equals(titles[rank - 1], texts(sc.items)[0]);
+                    assert.isTrue(texts(sc.items).includes(`第 ${rank} 名`));
+                    assert.isTrue(sc.items.some((i) => i.k === 'image' && i.action === 'next' && i.w === sc.frame.w && i.h === sc.frame.h));
+                    for (const item of sc.items) {
+                        assert.isTrue(item.x >= -0.01 && item.y >= -0.01 && item.x + item.w <= sc.frame.w + 0.01 && item.y + item.h <= sc.frame.h + 0.01, `${rank}/${p} ${item.k} 出界`);
+                    }
+                    assert.isTrue(sc.items.length < 110, `節點過多 ${sc.items.length}`);
+                }
+            }
+        }
+    });
+
+    suite.test('舞台演完接待機；點畫面只領一次', async () => {
+        const { state, shown } = open(PHONE, input(100, true));
+        state.press('skip');
+        state.press('next'); state.press('next');
+        assert.equals('風華首席！', texts(state.items)[0]);
+        state.tick(1);
+        const drawn = state.items;
+        state.tick(0.25);
+        assert.isFalse(state.items === drawn);
+        state.press('next');
+        state.press('next');
+        assert.isTrue(await shown!);
+        assert.equals(1, state.destroyed);
     });
 
     suite.test('開場列出自己與對手的手感；名次頁看得到獎勵', () => {

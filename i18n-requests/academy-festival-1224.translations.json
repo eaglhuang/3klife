@@ -24,7 +24,17 @@
       "ui.academy.festivalpage.form.self.good": "You're on fire today!",
       "ui.academy.festivalpage.form.self.even": "You're steady today.",
       "ui.academy.festivalpage.form.self.bad": "You're a bit off today.",
-      "ui.academy.festivalpage.form.other": "Hottest rival today: {0}"
+      "ui.academy.festivalpage.form.other": "Hottest rival today: {0}",
+      "ui.academy.festivalpage.title.stage2": "Second Honors!",
+      "ui.academy.festivalpage.title.stage3": "Third Honors!",
+      "ui.academy.festivalpage.stage.line2": "{0} takes second to loud applause!",
+      "ui.academy.festivalpage.stage.line3": "{0} takes third, a rising star!",
+      "ui.academy.festivalpage.place": "No. {0}",
+      "ui.academy.festivalpage.reward.knowledge": "Lore",
+      "ui.academy.festivalpage.reward.affinity": "Bond",
+      "ui.academy.festivalpage.cheer.1": "Bravo!",
+      "ui.academy.festivalpage.cheer.2": "Amazing!",
+      "ui.academy.festivalpage.cheer.3": "Treat us!"
     },
     "zh-CN": {
       "ui.academy.festivalpage.title.intro": "桂月风华祭",
@@ -48,7 +58,17 @@
       "ui.academy.festivalpage.form.self.good": "你今天手感火热！",
       "ui.academy.festivalpage.form.self.even": "你今天手感平稳。",
       "ui.academy.festivalpage.form.self.bad": "你今天手感有点卡。",
-      "ui.academy.festivalpage.form.other": "手感最旺的对手是{0}。"
+      "ui.academy.festivalpage.form.other": "手感最旺的对手是{0}。",
+      "ui.academy.festivalpage.title.stage2": "风华榜眼！",
+      "ui.academy.festivalpage.title.stage3": "风华探花！",
+      "ui.academy.festivalpage.stage.line2": "{0}拿下第二名，掌声不断！",
+      "ui.academy.festivalpage.stage.line3": "{0}拿下第三名，前途可期！",
+      "ui.academy.festivalpage.place": "第 {0} 名",
+      "ui.academy.festivalpage.reward.knowledge": "学识点",
+      "ui.academy.festivalpage.reward.affinity": "好感",
+      "ui.academy.festivalpage.cheer.1": "实至名归！",
+      "ui.academy.festivalpage.cheer.2": "太精彩了！",
+      "ui.academy.festivalpage.cheer.3": "请客请客！"
     },
     "ja": {
       "ui.academy.festivalpage.title.intro": "桂月の風華祭",
@@ -72,7 +92,17 @@
       "ui.academy.festivalpage.form.self.good": "今日は絶好調！",
       "ui.academy.festivalpage.form.self.even": "今日はいつも通り。",
       "ui.academy.festivalpage.form.self.bad": "今日は少し不調。",
-      "ui.academy.festivalpage.form.other": "絶好調の相手は{0}。"
+      "ui.academy.festivalpage.form.other": "絶好調の相手は{0}。",
+      "ui.academy.festivalpage.title.stage2": "風華の第二席！",
+      "ui.academy.festivalpage.title.stage3": "風華の第三席！",
+      "ui.academy.festivalpage.stage.line2": "{0}は二位、拍手が鳴りやまない！",
+      "ui.academy.festivalpage.stage.line3": "{0}は三位、これからが楽しみ！",
+      "ui.academy.festivalpage.place": "第{0}位",
+      "ui.academy.festivalpage.reward.knowledge": "学識点",
+      "ui.academy.festivalpage.reward.affinity": "好感",
+      "ui.academy.festivalpage.cheer.1": "お見事！",
+      "ui.academy.festivalpage.cheer.2": "すごい！",
+      "ui.academy.festivalpage.cheer.3": "おごって！"
     }
   }
 }
