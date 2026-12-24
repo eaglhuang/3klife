@@ -2,7 +2,8 @@
 /** PremiumFrame — hollow gold nine-slice frame laid over a node of any size. */
 import { _decorator, Component, Node, Sprite, UITransform } from 'cc';
 import { currentScreenCssScale } from '../core/ReadableText';
-import { PremiumKit, premiumSprite } from './PremiumKit';
+import { frameEdgeSegments } from '../core/PremiumKitLogic';
+import { PREMIUM_TITANIUM_EDGE, PremiumKit, premiumFrameEdges, premiumSprite } from './PremiumKit';
 
 const { ccclass } = _decorator;
 
@@ -36,5 +37,10 @@ export class PremiumFrame extends Component {
         sprite.spriteFrame = spriteFrame;
         sprite.node.getComponent(UITransform)!.setContentSize(host.width / scale, host.height / scale);
         sprite.node.setScale(scale, scale, 1);
+        // The gold frame art only paints the corners; draw thin titanium lines along the straight sides.
+        // Corner border is in texture px; the sprite is scaled by 'scale', so the inset is scaled the same way.
+        const cornerInset = Math.max(...kit.border(spec.skin)) * scale;
+        const segments = frameEdgeSegments(host.width, host.height, cornerInset, 2);
+        premiumFrameEdges(this.node, segments, PREMIUM_TITANIUM_EDGE, 2);
     }
 }

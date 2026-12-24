@@ -3,7 +3,7 @@
  * PremiumKit — shared loading and node helpers of the premium UI kit (royal-blue glass and gold).
  * Skin data goes through UISkinResolver; the config is loaded once and frames are cached.
  */
-import { Color, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
 import { ResolvedButtonSkin, UISkinResolver } from '../core/UISkinResolver';
@@ -216,4 +216,23 @@ export function refreshPremiumFont(label: Label): void {
     const font = services().i18n.getFont('body');
     label.useSystemFont = !font;
     if (font) label.font = font;
+}
+
+/** Titanium tone for the code-drawn edge lines of the gold frame (the frame art has corners only). */
+export const PREMIUM_TITANIUM_EDGE = new Color(196, 204, 214, 255);
+
+/** Draws thin straight lines on a child 'Edges' node; segments are centered on the parent anchor. */
+export function premiumFrameEdges(parent: Node, segments: Array<[number, number, number, number]>, color: Color, thickness: number): void {
+    const node = premiumChild(parent, 'Edges');
+    node.setPosition(0, 0, 0);
+    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+    g.clear();
+    if (segments.length === 0) return;
+    g.strokeColor = color;
+    g.lineWidth = thickness;
+    for (const [x1, y1, x2, y2] of segments) {
+        g.moveTo(x1, y1);
+        g.lineTo(x2, y2);
+    }
+    g.stroke();
 }

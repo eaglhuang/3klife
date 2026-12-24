@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
     estimateTextWidth, fitPremiumText, glassStateAlphaScale, isPremiumKitManifest, layoutGlassPanel, layoutPremiumBar, layoutPremiumPlaque,
-    layoutPremiumPlate, layoutPremiumSeal, layoutSquareIcon, normalizePremiumStyle, parseHexRgb, pickPremiumState, premiumGlassPlateInput,
+    frameEdgeSegments, layoutPremiumPlate, layoutPremiumSeal, layoutSquareIcon, normalizePremiumStyle, parseHexRgb, pickPremiumState, premiumGlassPlateInput,
     premiumPlateFit, placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderGlassPlate,
     renderPremiumPlaceholder,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
@@ -282,6 +282,17 @@ export function createPremiumKitLogicSuite(): TestSuite {
             }
         }
         assert.equals(offenders.length, 0, `bare child-name identifiers: ${offenders.join(' | ')}`);
+    });
+
+    suite.test('frame edges: four straight runs between the corner insets, none for a box too small', () => {
+        const segs = frameEdgeSegments(100, 60, 24, 2);
+        assert.equals(segs.length, 4);
+        const top = segs[0];
+        assert.equals(top[1], 29); // top run sits at h/2 - thickness/2
+        assert.equals(top[0], -26); // starts after the left corner inset
+        assert.equals(top[2], 26);
+        assert.equals(frameEdgeSegments(40, 100, 24, 2).length, 0, 'too narrow for two insets');
+        assert.equals(frameEdgeSegments(100, 40, 24, 2).length, 0, 'too short for two insets');
     });
 
     return suite;
