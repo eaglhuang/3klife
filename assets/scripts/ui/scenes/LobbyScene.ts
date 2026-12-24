@@ -1033,7 +1033,7 @@ export class LobbyScene extends Component {
         // A rotation reloads the hall. While mounting, or with a sub screen / popup open, the current design size is
         // kept (no overlap, no lost state) and the change is applied once the hall is idle again.
         markOrientationBuilt(peekOrientation());
-        setOrientationReloadGate((to) => (to ? mayApplyHallOrientation(this._hallMountsDone, this._activeCanvasHostNames(), to) : this._hallMountsDone && isHallIdle(this._activeCanvasHostNames())));
+        setOrientationReloadGate((to) => (to ? mayApplyHallOrientation(this._hallMountsDone, this._activeCanvasHostNames(), to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(this._activeCanvasHostNames())));
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         this._watchLobbyPanels();
@@ -6536,6 +6536,12 @@ export class LobbyScene extends Component {
     }
 
     private _hallMountsDone = false;
+
+    /** 開著時會自己換版面的宿主：不需要為它按住舊設計尺寸（否則收不到方向改變，停在舊的窄版面） */
+    private _hostRebuildsOnRotate(name: string): boolean {
+        const host = this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName(name)?.getComponent(UIScreenPreviewHost);
+        return !!host?.rebuildWhileVisible && host.hasPortraitVariant;
+    }
 
     private _activeCanvasHostNames(): string[] {
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;

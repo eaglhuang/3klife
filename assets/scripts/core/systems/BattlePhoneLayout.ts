@@ -243,3 +243,8 @@ export function battlePhoneLayout(width: number, height: number, inset: PhoneIns
     if (!isPhoneBattleScreen(width, height)) return null;
     return width >= height ? landscape(width, height, inset) : portrait(width, height, inset);
 }
+
+/** 提示上緣：預設在戰場提示格下一行；教學卡開著就再往下讓到卡片下緣之後 */
+export function needDeployHintTop(toast: { y: number; h: number }, cardBottom: number | null): number {
+    return Math.max(toast.y + toast.h + 4, cardBottom === null ? 0 : cardBottom + 4);
+}

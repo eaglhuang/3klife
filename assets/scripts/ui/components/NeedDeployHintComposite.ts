@@ -8,7 +8,7 @@
  */
 import { _decorator, Label, UITransform } from 'cc';
 import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame } from '../core/BattlePhoneFrame';
-import { PHONE_NOTICE_FONT, PHONE_NOTICE_LINE } from '../../core/systems/BattlePhoneLayout';
+import { needDeployHintTop, PHONE_NOTICE_FONT, PHONE_NOTICE_LINE } from '../../core/systems/BattlePhoneLayout';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { services } from '../../core/managers/ServiceLoader';
@@ -33,6 +33,15 @@ let infoWindowCovers = false;
 export function setNeedDeployHintInfoCovered(covered: boolean): void {
     infoWindowCovers = covered;
     for (const hint of Array.from(liveHints)) hint.applyActive();
+}
+
+/** 手機教學卡下緣（版面 px）；null＝教學卡沒開。提示要排在卡片下面，不能疊在教學字上 */
+let guideCardBottom: number | null = null;
+
+export function setNeedDeployHintGuideBottom(bottom: number | null): void {
+    if (guideCardBottom === bottom) return;
+    guideCardBottom = bottom;
+    for (const hint of Array.from(liveHints)) hint.replaceOnPhone();
 }
 
 @ccclass('NeedDeployHintComposite')
@@ -85,12 +94,18 @@ export class NeedDeployHintComposite extends CompositePanel {
         const label = binder.getLabel('NeedDeployText');
         if (!label) return;
         label.string = services().i18n.t(NEED_DEPLOY_HINT_KEY);
+        this._label = label;
         this._unwatchPhone?.();
         this._unwatchPhone = watchBattlePhoneFrame(() => this._applyPhone(label));
         this._applyPhone(label);
     }
 
     private _unwatchPhone: (() => void) | null = null;
+    private _label: Label | null = null;
+
+    public replaceOnPhone(): void {
+        if (this._label?.isValid) this._applyPhone(this._label);
+    }
 
     /** 手機：字 14px、擺在戰場提示格的下一行（設計稿 18 級在手機上只剩 6px） */
     private _applyPhone(label: Label): void {
@@ -102,7 +117,7 @@ export class NeedDeployHintComposite extends CompositePanel {
         if (!phone || !root || !canvas || !textTf || !rootTf) return;
         const u = phone.unitsPerPx;
         const t = phone.layout.toast;
-        const slot = { x: t.x, y: t.y + t.h + 4, w: t.w, h: PHONE_NOTICE_LINE + 8 };
+        const slot = { x: t.x, y: needDeployHintTop(t, guideCardBottom), w: t.w, h: PHONE_NOTICE_LINE + 8 };
         label.fontSize = Math.round(PHONE_NOTICE_FONT * u);
         label.lineHeight = Math.round(PHONE_NOTICE_LINE * u);
         textTf.setContentSize(slot.w * u, slot.h * u);

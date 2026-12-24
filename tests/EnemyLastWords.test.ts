@@ -4,6 +4,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { enemyLastWordsStageLayoutOf } from '../assets/scripts/battle/views/EnemyLastWordsStage';
+import { needDeployHintTop } from '../assets/scripts/core/systems/BattlePhoneLayout';
 import {
     ENEMY_LAST_WORDS_LOCALES,
     enemyLastWordsOutcomeOf,
@@ -90,6 +92,24 @@ export function createEnemyLastWordsSuite(): TestSuite {
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.isTrue(src.includes('!enemy.isDead()'), '戰後台詞應以敵將是否陣亡為條件');
         assert.isTrue(src.includes('_playEnemyLastWords(enemy, outcome)'), '結算前應播放敵將台詞');
+    });
+
+    suite.test('過場版面：直式半身像整張在畫面內、疊在面板上方，台詞欄為正寬度；橫式照舊', () => {
+        for (const [w, h] of [[1920, 3697], [1920, 4155], [1080, 1920], [3069, 1080], [1920, 1080]]) {
+            const L = enemyLastWordsStageLayoutOf(w, h);
+            const top = L.panelY + L.bustBottom + L.bustH;
+            assert.isTrue(top <= h / 2, `頭頂出畫面 ${w}x${h}`);
+            assert.isTrue(L.bustW <= w, `立繪比畫面寬 ${w}x${h}`);
+            assert.isTrue(L.panelY - L.panelH / 2 >= -h / 2, `面板出畫面 ${w}x${h}`);
+            assert.isTrue(L.panelW / 2 - L.pad - L.textLeft > L.fontSize * 8, `台詞欄太窄 ${w}x${h}`);
+        }
+    });
+
+    suite.test('部署提示：教學卡開著時排在卡片下面，不疊字', () => {
+        const toast = { y: 66, h: 30 };
+        assert.equals(100, needDeployHintTop(toast, null));
+        assert.equals(100, needDeployHintTop(toast, 80));
+        assert.equals(244, needDeployHintTop(toast, 240));
     });
 
     return suite;
