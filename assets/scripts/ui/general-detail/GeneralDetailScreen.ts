@@ -168,7 +168,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._sky = this._sprite('Sky', this._root);
         this._stage = this._sprite('Stage', this._root);
         this._clip = this._child('Clip', this._root);
-        this._clip.addComponent(Mask).type = Mask.Type.RECT;
+        this._clip.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         this._figureShadow = this._sprite('FigureShadow', this._clip);
         this._figureShadow.color = new Color(6, 14, 40, 170);
         this._figure = this._sprite('Figure', this._clip);
@@ -189,7 +189,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._embedScroll = this._child('EmbedScroll', this._root);
         this._embedScroll.addComponent(ScrollView);
         this._embedView = this._child('EmbedView', this._embedScroll);
-        this._embedView.addComponent(Mask).type = Mask.Type.RECT;
+        this._embedView.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         this._embedContent = this._child('EmbedContent', this._embedView);
         this._embedContent.getComponent(UITransform)!.setAnchorPoint(0.5, 1);
         const scroll = this._embedScroll.getComponent(ScrollView)!;
