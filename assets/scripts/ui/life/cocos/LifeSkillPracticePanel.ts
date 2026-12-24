@@ -795,7 +795,7 @@ export class LifeSkillPracticePanel extends Component {
             skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
             product: out.productGrant ? { nameKey: prod?.nameKey ?? '', count: out.productGrant.count } : null,
         });
-        const notice = rewardNotice('mission', {}, [], 'town', [], undefined, goods);
+        const notice = rewardNotice('practice', {}, [], 'town', [], undefined, goods);
         if (!notice) return;
         const i18n = services().i18n;
         const screen = new RewardScreen(this.node, {
