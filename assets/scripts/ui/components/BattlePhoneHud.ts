@@ -132,9 +132,10 @@ export class BattlePhoneHud extends Component {
 
     private _switch(next: BattlePhoneFrame | null): void {
         this._openPanel('none');
-        this._base?.destroy();
-        this._overlay?.destroy();
-        this._plates?.destroy();
+        // destroy() 要到影格結束才生效，先移出父節點，重建時 _child 才不會撿回這批快銷毀的節點
+        this._drop(this._base);
+        this._drop(this._overlay);
+        this._drop(this._plates);
         this._base = this._overlay = this._officerBtn = this._homeBtn = this._plates = null;
         this._drawSig = '';
         restorePhoneFits();
@@ -158,7 +159,10 @@ export class BattlePhoneHud extends Component {
             if (!node || !rect) continue;
             fitToPhoneRect(node, frame, rect, this._canvas);
             // 奧義鈕沿用自己的圓形美術
-            node.getComponent(BattleButtonStyle)?.setPremiumSkin(name === 'EndTurnBtn' ? 'primary' : 'glass');
+            const style = node.getComponent(BattleButtonStyle);
+            style?.setPremiumSkin(name === 'EndTurnBtn' ? 'primary' : 'glass');
+            // 轉向後引擎重算文字時可能把說明字框寫成別的尺寸（字跟著縮小），每拍擺回
+            style?.syncParts();
         }
         this._orderPlates();
         if (this._homeBtn) {
@@ -170,6 +174,12 @@ export class BattlePhoneHud extends Component {
         if (this._panel === 'log') this._placeLog(frame);
         else this._find(BattleLogComposite)?.setLogOpen(false);
         if (this._panel !== 'none' && this._panel !== 'log') this._drawPanel(frame);
+    }
+
+    private _drop(node: Node | null): void {
+        if (!node?.isValid) return;
+        node.removeFromParent();
+        node.destroy();
     }
 
     private _hide(node: Node): void {
@@ -385,7 +395,7 @@ export class BattlePhoneHud extends Component {
         this._panel = id;
         this._panelSig = '';
         setBattlePhoneOverlayOpen(id !== 'none');
-        this._base?.getChildByName('LogShade')?.destroy();
+        if (this._base?.isValid) this._drop(this._base.getChildByName('LogShade'));
         const overlay = this._overlay;
         if (overlay?.isValid) {
             overlay.destroyAllChildren();
@@ -423,7 +433,7 @@ export class BattlePhoneHud extends Component {
         if (sig === this._panelSig || !this._overlay) return;
         this._panelSig = sig;
         const old = this._overlay.getChildByName('Panel');
-        if (old) { old.removeFromParent(); old.destroy(); }
+        this._drop(old);
         if (this._panel === 'menu') this._drawMenu(frame);
         else if (this._panel === 'help') this._drawHelp(frame);
         else if (this._panel === 'status') this._drawStatus(frame);

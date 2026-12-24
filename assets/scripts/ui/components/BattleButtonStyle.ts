@@ -145,6 +145,9 @@ export class BattleButtonStyle extends Component {
         this._refresh(true);
     }
 
+    /** 只重擺圖示與說明字、不重畫底板；可每拍呼叫（尺寸沒變就沒有動作） */
+    public syncParts(): void { this._layoutParts(); }
+
     /** 目前狀態（測試與除錯用） */
     public getState(): BattleButtonState { return pickBattleButtonState(this._flags); }
 

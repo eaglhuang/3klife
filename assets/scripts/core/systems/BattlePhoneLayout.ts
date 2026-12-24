@@ -220,6 +220,11 @@ export function supportsPortraitBattle(width: number, height: number): boolean {
     return PHONE_PORTRAIT_SWITCH.enabled && height > width && isPhoneBattleScreen(width, height);
 }
 
+/** 手機戰場現在這個方向能不能直接打：橫拿一定可以，直拿看直拿開關。能打就不蓋「請把手機轉橫」 */
+export function phoneBattlePlayable(width: number, height: number): boolean {
+    return isPhoneBattleScreen(width, height) && (width >= height || PHONE_PORTRAIT_SWITCH.enabled);
+}
+
 /** 平板、電腦回 null（維持原版面） */
 export function battlePhoneLayout(width: number, height: number, inset: PhoneInsets): BattlePhoneLayout | null {
     if (!isPhoneBattleScreen(width, height)) return null;
