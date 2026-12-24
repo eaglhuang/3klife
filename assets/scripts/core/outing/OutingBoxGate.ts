@@ -40,3 +40,36 @@ export class OutingBoxGate {
         return { kind: 'ok', pending: p, applied };
     }
 }
+
+/** 待領盒子的本機快照鍵（獨立於進行中快照；結算成功清進行中快照時不會把它一起清掉） */
+export const OUTING_PENDING_BOX_KEY = 'outing-pending-box-1224';
+
+/** 與 sys.localStorage 同形的最小介面 */
+export interface PendingBoxStore {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+    removeItem(key: string): void;
+}
+
+/** 記下待領（錦囊一產生就記，關閉／強制關閉後重開都能補發）；寫入失敗只吞掉 */
+export function savePendingBox(store: PendingBoxStore, p: PendingOutingBox): void {
+    try { store.setItem(OUTING_PENDING_BOX_KEY, JSON.stringify({ v: 1, ...p })); } catch { /* 寫不進就只靠本次記憶體 */ }
+}
+
+/** 讀待領（只讀不清）；壞掉或沒有回 null */
+export function peekPendingBox(store: PendingBoxStore): PendingOutingBox | null {
+    let raw: string | null = null;
+    try { raw = store.getItem(OUTING_PENDING_BOX_KEY); } catch { return null; }
+    if (raw === null) return null;
+    try {
+        const o = JSON.parse(raw) as Partial<PendingOutingBox> & { v?: number; box?: { type?: unknown; amount?: unknown } };
+        if (o.v !== 1 || typeof o.boxName !== 'string' || typeof o.seed !== 'string' || typeof o.actorId !== 'string') return null;
+        if (!o.box || typeof o.box.type !== 'string' || typeof o.box.amount !== 'number') return null;
+        return { boxName: o.boxName, box: { type: o.box.type, amount: o.box.amount }, seed: o.seed, actorId: o.actorId };
+    } catch { return null; }
+}
+
+/** 領過（入帳成功）才清；順序是先入帳再清，入帳重送靠 grantKey（出巡種子）冪等擋重複 */
+export function clearPendingBox(store: PendingBoxStore): void {
+    try { store.removeItem(OUTING_PENDING_BOX_KEY); } catch { /* 清不掉下次會再領，grantKey 擋重複 */ }
+}

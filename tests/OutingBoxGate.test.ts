@@ -4,7 +4,9 @@
  * 鎖住：沒開就關 → 自動領一次；已開再關 → 不重發；入帳中再點 → 不重送；失敗保留待領可重試；沒有待領 → 不領。
  */
 import { assert, TestSuite } from './TestRunner';
-import { OutingBoxGate, PendingOutingBox } from '../assets/scripts/core/outing/OutingBoxGate';
+import { OutingBoxGate, PendingOutingBox, clearPendingBox, peekPendingBox, savePendingBox } from '../assets/scripts/core/outing/OutingBoxGate';
+
+class MemStore { public m = new Map<string, string>(); getItem(k: string) { return this.m.has(k) ? this.m.get(k)! : null; } setItem(k: string, v: string) { this.m.set(k, v); } removeItem(k: string) { this.m.delete(k); } }
 
 const pending = (seed = 's1'): PendingOutingBox => ({ boxName: '小錦囊盒', box: { type: 'gold', amount: 120 }, seed, actorId: '' });
 
@@ -80,6 +82,55 @@ export function createOutingBoxGateSuite(): TestSuite {
         const seeds: string[] = [];
         await gate.claimOnce(async (p) => { seeds.push(p.seed); return 120; });
         assert.equals('s2', seeds[0]);
+    });
+
+    suite.test('錦囊產生即記待領；關閉後重開（新 gate 讀快照）補發一次；領後清，再重開不再發', async () => {
+        const store = new MemStore();
+        const first = new OutingBoxGate();
+        const p = pending('s9');
+        first.arm(p); savePendingBox(store, p);
+        // 玩家直接關閉（沒按打開）→ 領一次
+        let calls = 0;
+        const claim = async () => { calls++; return 120; };
+        const ok = await first.claimOnce(claim);
+        assert.equals('ok', ok.kind);
+        clearPendingBox(store);
+        // 重開：快照已清，不補發
+        const reopen = peekPendingBox(store);
+        assert.equals(null, reopen);
+        assert.equals(1, calls);
+    });
+
+    suite.test('強制關閉後重開：快照還在就補發一次；補發失敗保留快照、下次再補', async () => {
+        const store = new MemStore();
+        savePendingBox(store, pending('s7'));
+        const resumed = peekPendingBox(store);
+        assert.equals('s7', resumed!.seed);
+        const gate = new OutingBoxGate();
+        gate.arm(resumed!);
+        assert.equals('fail', (await gate.claimOnce(async () => null)).kind);
+        assert.equals('s7', peekPendingBox(store)!.seed);
+        const gate2 = new OutingBoxGate();
+        gate2.arm(peekPendingBox(store)!);
+        assert.equals('ok', (await gate2.claimOnce(async () => 120)).kind);
+        clearPendingBox(store);
+        assert.equals(null, peekPendingBox(store));
+    });
+
+    suite.test('連點兩下：入帳中第二次回 busy，只入帳一次；壞掉的快照視為沒有', async () => {
+        const store = new MemStore();
+        store.setItem('outing-pending-box-1224', '{bad');
+        assert.equals(null, peekPendingBox(store));
+        const gate = new OutingBoxGate();
+        gate.arm(pending('s5'));
+        let calls = 0;
+        let release: (v: number) => void = () => undefined;
+        const slow = () => { calls++; return new Promise<number | null>((res) => { release = res; }); };
+        const a = gate.claimOnce(slow);
+        assert.equals('busy', (await gate.claimOnce(slow)).kind);
+        release(120);
+        assert.equals('ok', (await a).kind);
+        assert.equals(1, calls);
     });
 
     return suite;
