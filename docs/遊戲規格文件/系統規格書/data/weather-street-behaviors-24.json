@@ -1,0 +1,246 @@
+{
+  "version": "1.0",
+  "note": "天氣與街上行為對照表 24 個（6 天氣 × 4 行為）。閃電只嚇一跳躲起來、零台詞。",
+  "items": [
+    {
+      "id": "wx_rain_1",
+      "weather": "雨",
+      "personality": "愛乾淨／愛面子",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "快步衝向最近屋檐下停步，原地微抖整理儀態。",
+      "icons": "新圖示:驚嘆 → 流汗"
+    },
+    {
+      "id": "wx_rain_2",
+      "weather": "雨",
+      "personality": "沈穩",
+      "actors": 1,
+      "durationSec": 10,
+      "cooldownSec": 90,
+      "action": "維持原本慢走速度，靠邊沿屋檐安靜前行。",
+      "icons": "音符"
+    },
+    {
+      "id": "wx_rain_3",
+      "weather": "雨",
+      "personality": "豪爽／好動",
+      "actors": 2,
+      "durationSec": 9,
+      "cooldownSec": 120,
+      "action": "兩人停在街心原地連續對跳，毫不在意雨勢轉大。",
+      "icons": "愛心／音符"
+    },
+    {
+      "id": "wx_rain_4",
+      "weather": "雨",
+      "personality": "膽小",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "壓扁縮放小碎步閃進店門旁，時不時轉頭偷看外面。",
+      "icons": "流汗 → 新圖示:疑問"
+    },
+    {
+      "id": "wx_snow_1",
+      "weather": "雪",
+      "personality": "好動／稚氣",
+      "actors": 2,
+      "durationSec": 10,
+      "cooldownSec": 90,
+      "action": "兩人在空地輪流來回小跑對跳，像在玩雪球打鬧。",
+      "icons": "音符 → 愛心"
+    },
+    {
+      "id": "wx_snow_2",
+      "weather": "雪",
+      "personality": "怕冷／體弱",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "大幅壓扁縮放原地連抖，快步縮進最近的店門口。",
+      "icons": "流汗"
+    },
+    {
+      "id": "wx_snow_3",
+      "weather": "雪",
+      "personality": "沈穩／孤僻",
+      "actors": 1,
+      "durationSec": 10,
+      "cooldownSec": 120,
+      "action": "放慢腳步仰頭停佇數秒，享受雪景靜謐。",
+      "icons": "新圖示:閃光"
+    },
+    {
+      "id": "wx_snow_4",
+      "weather": "雪",
+      "personality": "愛面子",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 90,
+      "action": "強裝不冷大幅拉長挺胸快步走，背後卻偶爾抖一下。",
+      "icons": "新圖示:火焰 → 流汗"
+    },
+    {
+      "id": "wx_sakura_1",
+      "weather": "櫻花",
+      "personality": "感性／文雅",
+      "actors": 1,
+      "durationSec": 10,
+      "cooldownSec": 90,
+      "action": "在落櫻最多處慢步停下，輕微左右搖晃賞景。",
+      "icons": "愛心"
+    },
+    {
+      "id": "wx_sakura_2",
+      "weather": "櫻花",
+      "personality": "好友／結義",
+      "actors": 2,
+      "durationSec": 10,
+      "cooldownSec": 120,
+      "action": "兩人並肩慢步停在樹影下，同時小跳示意花瓣飄落。",
+      "icons": "新圖示:閃光 → 愛心"
+    },
+    {
+      "id": "wx_sakura_3",
+      "weather": "櫻花",
+      "personality": "好動",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "原地連續轉圈小跳，試著追著飄過的花瓣跑。",
+      "icons": "音符"
+    },
+    {
+      "id": "wx_sakura_4",
+      "weather": "櫻花",
+      "personality": "貪吃",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 90,
+      "action": "看一眼落櫻就立刻轉向茶館或點心攤快步走去。",
+      "icons": "新圖示:閃光"
+    },
+    {
+      "id": "wx_maple_1",
+      "weather": "楓葉",
+      "personality": "沈穩",
+      "actors": 1,
+      "durationSec": 10,
+      "cooldownSec": 90,
+      "action": "放緩走速沿著街邊緩行，不時停步轉向遠處。",
+      "icons": "音符"
+    },
+    {
+      "id": "wx_maple_2",
+      "weather": "楓葉",
+      "personality": "對頭（非殺親）",
+      "actors": 2,
+      "durationSec": 9,
+      "cooldownSec": 120,
+      "action": "兩人同時停在落葉堆旁互瞪半秒，隨後各朝反方向走開。",
+      "icons": "生氣 → 流汗"
+    },
+    {
+      "id": "wx_maple_3",
+      "weather": "楓葉",
+      "personality": "愛鬧",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "刻意走到街心連跳兩下，踩出聲響自得其樂。",
+      "icons": "新圖示:偷笑"
+    },
+    {
+      "id": "wx_maple_4",
+      "weather": "楓葉",
+      "personality": "感性",
+      "actors": 1,
+      "durationSec": 10,
+      "cooldownSec": 90,
+      "action": "站在檐下微縮靜望，頭上緩緩冒出愛心與音符。",
+      "icons": "愛心"
+    },
+    {
+      "id": "wx_fog_1",
+      "weather": "霧",
+      "personality": "謹慎／膽小",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "放慢速度走兩步停一步，頻繁左右轉向確認周圍。",
+      "icons": "新圖示:疑問"
+    },
+    {
+      "id": "wx_fog_2",
+      "weather": "霧",
+      "personality": "粗心",
+      "actors": 2,
+      "durationSec": 9,
+      "cooldownSec": 90,
+      "action": "兩人在霧中慢慢走近，差點撞上同時猛然彈開。",
+      "icons": "新圖示:驚嘆 → 流汗"
+    },
+    {
+      "id": "wx_fog_3",
+      "weather": "霧",
+      "personality": "孤僻",
+      "actors": 1,
+      "durationSec": 10,
+      "cooldownSec": 120,
+      "action": "安心地趁霧氣大走慢步，享受沒人看見的自在。",
+      "icons": "音符"
+    },
+    {
+      "id": "wx_fog_4",
+      "weather": "霧",
+      "personality": "好勝",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 90,
+      "action": "硬是照平常快步直走，結果走偏了趕緊轉向折返。",
+      "icons": "新圖示:火焰 → 頭暈"
+    },
+    {
+      "id": "wx_thunder_1",
+      "weather": "閃電",
+      "personality": "膽小",
+      "actors": 1,
+      "durationSec": 7,
+      "cooldownSec": 45,
+      "action": "原地猛然跳高並大幅壓扁，隨後快步躲進屋檐角落。",
+      "icons": "新圖示:驚嘆 → 流汗"
+    },
+    {
+      "id": "wx_thunder_2",
+      "weather": "閃電",
+      "personality": "豪爽／硬漢",
+      "actors": 1,
+      "durationSec": 8,
+      "cooldownSec": 60,
+      "action": "先嚇得微跳一下，隨即硬撐拉長挺胸裝作若無其事。",
+      "icons": "新圖示:驚嘆 → 音符"
+    },
+    {
+      "id": "wx_thunder_3",
+      "weather": "閃電",
+      "personality": "好友／師徒",
+      "actors": 2,
+      "durationSec": 9,
+      "cooldownSec": 90,
+      "action": "兩人同時嚇得彈開一跳，隨即靠攏並排躲進店門口。",
+      "icons": "新圖示:驚嘆 → 愛心"
+    },
+    {
+      "id": "wx_thunder_4",
+      "weather": "閃電",
+      "personality": "愛面子",
+      "actors": 1,
+      "durationSec": 7,
+      "cooldownSec": 60,
+      "action": "僵在原地假裝沒聽到，停兩秒後悄悄加快腳步進店。",
+      "icons": "流汗"
+    }
+  ]
+}

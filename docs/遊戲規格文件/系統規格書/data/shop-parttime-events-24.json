@@ -1,0 +1,326 @@
+{
+  "version": "1.0",
+  "note": "店家打工小情境 24 則（8 店 × 3 結果）。10 秒內、零台詞、無道具換裝。",
+  "items": [
+    {
+      "id": "job_tea_1",
+      "shop": "mkt_teahouse",
+      "shopZh": "論道茶館",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "快步在各桌點間停頓微縮（鞠躬上茶）",
+        "回櫃台原地小跳",
+        "滿意站定微晃"
+      ],
+      "icons": "音符 → 新圖示:閃光"
+    },
+    {
+      "id": "job_tea_2",
+      "shop": "mkt_teahouse",
+      "shopZh": "論道茶館",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "端步太快急停大幅壓扁",
+        "原地連抖兩下",
+        "轉背縮成一團"
+      ],
+      "icons": "新圖示:驚嘆 → 流汗"
+    },
+    {
+      "id": "job_tea_3",
+      "shop": "mkt_teahouse",
+      "shopZh": "論道茶館",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "剛好路過的好友",
+      "beats": [
+        "微縮鞠躬上茶給客人",
+        "兩人對視同時彈跳一下",
+        "並肩原地連跳致意"
+      ],
+      "icons": "新圖示:疑問 → 愛心"
+    },
+    {
+      "id": "job_smi_1",
+      "shop": "mkt_smithy",
+      "shopZh": "鐵匠鋪",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "爐前規律拉長壓扁（拉風箱）",
+        "轉向門口微晃喘氣",
+        "原地連跳兩下"
+      ],
+      "icons": "新圖示:火焰 → 音符"
+    },
+    {
+      "id": "job_smi_2",
+      "shop": "mkt_smithy",
+      "shopZh": "鐵匠鋪",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "用力拉長忽然卡住不動",
+        "大幅壓扁連抖兩下",
+        "轉身冒汗慢步退開"
+      ],
+      "icons": "新圖示:火焰 → 頭暈"
+    },
+    {
+      "id": "job_smi_3",
+      "shop": "mkt_smithy",
+      "shopZh": "鐵匠鋪",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "同事合作",
+      "beats": [
+        "兩人並排同步拉長壓扁",
+        "對看一眼同時跳高",
+        "輪流原地轉圈慶祝"
+      ],
+      "icons": "新圖示:火焰 → 新圖示:閃光"
+    },
+    {
+      "id": "job_pha_1",
+      "shop": "mkt_pharmacy",
+      "shopZh": "藥鋪",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "藥櫃前反覆小幅前傾點頭（量藥）",
+        "停頓確認後輕跳一下",
+        "滿意左右微晃"
+      ],
+      "icons": "新圖示:疑問 → 音符"
+    },
+    {
+      "id": "job_pha_2",
+      "shop": "mkt_pharmacy",
+      "shopZh": "藥鋪",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "前傾量藥忽然猛然向後彈跳（打噴嚏）",
+        "連續原地跳兩下",
+        "壓扁縮放停住"
+      ],
+      "icons": "新圖示:驚嘆 → 流汗"
+    },
+    {
+      "id": "job_pha_3",
+      "shop": "mkt_pharmacy",
+      "shopZh": "藥鋪",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "客人感謝",
+      "beats": [
+        "完成量藥微縮示意",
+        "客人開心地原地連跳兩下",
+        "雙方同時微縮回禮"
+      ],
+      "icons": "音符 → 愛心"
+    },
+    {
+      "id": "job_boo_1",
+      "shop": "mkt_bookshop",
+      "shopZh": "書肆",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "書架間左右快移停頓（翻找）",
+        "拉長縮放示意取高處",
+        "原地小跳站定"
+      ],
+      "icons": "新圖示:竹簡 → 音符"
+    },
+    {
+      "id": "job_boo_2",
+      "shop": "mkt_bookshop",
+      "shopZh": "書肆",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "拉長縮放踮太高忽然歪倒壓扁",
+        "驚慌左右晃兩下",
+        "默默站起整理自己"
+      ],
+      "icons": "新圖示:竹簡 → 頭暈"
+    },
+    {
+      "id": "job_boo_3",
+      "shop": "mkt_bookshop",
+      "shopZh": "書肆",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "路過對頭",
+      "beats": [
+        "兩人在書架兩側同時翻找",
+        "轉頭對上眼同時僵住",
+        "居然同時冒出閃光各點一次頭"
+      ],
+      "icons": "新圖示:驚嘆 → 新圖示:閃光"
+    },
+    {
+      "id": "job_tai_1",
+      "shop": "mkt_tailor",
+      "shopZh": "布莊",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "在布架前慢步橫移數次（丈量）",
+        "微縮確認後拉長挺胸",
+        "原地輕快一跳"
+      ],
+      "icons": "新圖示:閃光 → 音符"
+    },
+    {
+      "id": "job_tai_2",
+      "shop": "mkt_tailor",
+      "shopZh": "布莊",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "橫移丈量太快轉暈原地打轉",
+        "急停大幅壓扁",
+        "頭冒頭暈站不穩"
+      ],
+      "icons": "新圖示:疑問 → 頭暈"
+    },
+    {
+      "id": "job_tai_3",
+      "shop": "mkt_tailor",
+      "shopZh": "布莊",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "同事合作",
+      "beats": [
+        "兩人面對面反覆拉開距離又靠近",
+        "同時停步滿意點頭",
+        "齊步小跳收工"
+      ],
+      "icons": "新圖示:閃光 → 愛心"
+    },
+    {
+      "id": "job_tav_1",
+      "shop": "mkt_tavern",
+      "shopZh": "酒館",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "在桌位間快步折返穿梭",
+        "短暫停步微縮示意",
+        "回櫃台穩穩站定"
+      ],
+      "icons": "音符 → 新圖示:閃光"
+    },
+    {
+      "id": "job_tav_2",
+      "shop": "mkt_tavern",
+      "shopZh": "酒館",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "快步穿梭忽然急轉煞不住滑步",
+        "撞空原地彈開",
+        "尷尬縮成一團"
+      ],
+      "icons": "新圖示:驚嘆 → 流汗"
+    },
+    {
+      "id": "job_tav_3",
+      "shop": "mkt_tavern",
+      "shopZh": "酒館",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "路過好友",
+      "beats": [
+        "照常快步巡桌",
+        "突然停住與熟人對跳一下",
+        "開心原地轉圈"
+      ],
+      "icons": "新圖示:疑問 → 愛心"
+    },
+    {
+      "id": "job_inn_1",
+      "shop": "mkt_inn",
+      "shopZh": "客棧",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "門口反覆微縮鞠躬（迎客）",
+        "引導方向快走兩步",
+        "回門口端正站定"
+      ],
+      "icons": "音符 → 愛心"
+    },
+    {
+      "id": "job_inn_2",
+      "shop": "mkt_inn",
+      "shopZh": "客棧",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "迎客太熱情連跳撞到空氣急停",
+        "頭暈左右微晃",
+        "慌忙站直裝沒事"
+      ],
+      "icons": "新圖示:驚嘆 → 頭暈"
+    },
+    {
+      "id": "job_inn_3",
+      "shop": "mkt_inn",
+      "shopZh": "客棧",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "路過結義",
+      "beats": [
+        "標準迎客微縮鞠躬",
+        "看清來人立刻驚喜連跳",
+        "並肩笑著進店"
+      ],
+      "icons": "新圖示:驚嘆 → 愛心"
+    },
+    {
+      "id": "job_str_1",
+      "shop": "mkt_street",
+      "shopZh": "街坊大街",
+      "outcome": "順利",
+      "actors": 1,
+      "beats": [
+        "攤前左右快轉身大幅拉長（叫賣）",
+        "原地小跳招攬",
+        "滿意微晃收勢"
+      ],
+      "icons": "新圖示:火焰 → 音符"
+    },
+    {
+      "id": "job_str_2",
+      "shop": "mkt_street",
+      "shopZh": "街坊大街",
+      "outcome": "出包",
+      "actors": 1,
+      "beats": [
+        "叫賣太用力突然壓扁（破音喘氣）",
+        "停頓兩秒冒冷汗",
+        "默默蹲低恢復"
+      ],
+      "icons": "新圖示:火焰 → 流汗"
+    },
+    {
+      "id": "job_str_3",
+      "shop": "mkt_street",
+      "shopZh": "街坊大街",
+      "outcome": "意外驚喜",
+      "actors": 2,
+      "note": "同事合作",
+      "beats": [
+        "兩人背對背各向兩側連跳叫賣",
+        "同時回身互看滿意",
+        "擊掌感（對跳）慶祝"
+      ],
+      "icons": "新圖示:閃光 → 愛心"
+    }
+  ]
+}
