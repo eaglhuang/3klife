@@ -403,10 +403,11 @@ export class LifeCityMapPanel extends Component {
         this.closeCard();
         this.radial ??= this.buildRadial(layer);
         const size = this.cardSize();
-        const bottom = findButtonSize(w, h).h + 20;
+        // 讓開右下的找人鈕（含它的下緣留白）
+        const bottom = findButtonSize(w, h).h * 1.35;
         this.radial.open(id, { w, h, headX: at.x, headY: at.y - h / 2, headR: at.r, bottom: Math.round(bottom + size.h), top: Math.round(barH) });
         this.market?.standPerson(id, RADIAL_MENU_MAX_SEC);
-        // 狀態卡放在找人鈕上面，蓋在選單的透明底板之上
+        // 狀態卡放在找人鈕上面；選單收掉時一起收
         this.card = personCard(this.content, {
             name,
             doing: person ? this.doingOf(person) : this.doingOf({ activity: 'idle', place: this.zoneName('mkt') } as LayerPerson),
