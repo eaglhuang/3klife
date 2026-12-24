@@ -232,6 +232,22 @@
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
       "isBold": true
-    }
+    },
+    "academy.midterm.m.label.title": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 78, "lineHeight": 94, "color": "#F4E3B5", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.subtitle": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#D9BE84", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.badge": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#F4E3B5", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.heading": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 56, "lineHeight": 67, "color": "#4A3414", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.marker": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#FBE6D0", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.segment": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#2A2118", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.tick": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#6B5230", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.noteLeft": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#6B5230", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.noteRight": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#7A5E30", "horizontalAlign": "RIGHT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.statName": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#3B2A17", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.statValue": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 60, "lineHeight": 72, "color": "#5A3F18", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.seal": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 60, "lineHeight": 72, "color": "#FBE6D0", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.policyName": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 56, "lineHeight": 67, "color": "#3B2A17", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.midterm.m.label.policyDesc": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#6B5230", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.hint": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#D9BE84", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.midterm.m.label.confirm": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 56, "lineHeight": 67, "color": "#FBE6D0", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true}
   }
 }
