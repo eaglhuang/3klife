@@ -1,0 +1,292 @@
+{
+  "id": "premium-kit-default",
+  "version": 1,
+  "bundle": "resources",
+  "atlasPolicy": "none",
+  "slots": {
+    "premium.button.primary": {
+      "kind": "button-skin",
+      "normal": "ui/premium/btn_main_n",
+      "pressed": "ui/premium/btn_main_p",
+      "disabled": "ui/premium/btn_main_d",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        150,
+        0,
+        150
+      ]
+    },
+    "premium.button.secondary": {
+      "kind": "button-skin",
+      "normal": "ui/premium/btn_jade_n",
+      "pressed": "ui/premium/btn_jade_p",
+      "disabled": "ui/premium/btn_jade_d",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        90,
+        0,
+        90
+      ]
+    },
+    "premium.button.tab": {
+      "kind": "button-skin",
+      "normal": "ui/premium/tab_n",
+      "pressed": "ui/premium/tab_p",
+      "disabled": "ui/premium/tab_d",
+      "spriteType": "simple",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "selected": "ui/premium/tab_p"
+    },
+    "premium.button.price": {
+      "kind": "button-skin",
+      "normal": "ui/premium/plate_price_n",
+      "pressed": "ui/premium/plate_price_p",
+      "disabled": "ui/premium/plate_price_d",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        62,
+        0,
+        62
+      ]
+    },
+    "premium.progress.track": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/bar_track_n",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        22,
+        0,
+        22
+      ]
+    },
+    "premium.progress.fill.gold": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/bar_fill_gold_n",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        20,
+        0,
+        20
+      ]
+    },
+    "premium.progress.fill.jade": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/bar_fill_jade_n",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        20,
+        0,
+        20
+      ]
+    },
+    "premium.progress.fill.violet": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/bar_fill_violet_n",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        20,
+        0,
+        20
+      ]
+    },
+    "premium.frame.gold": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/frame_gold_n",
+      "spriteType": "sliced",
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "premium.text.primary": {
+      "kind": "label-style",
+      "fontSize": 22,
+      "color": "#4A2C06",
+      "isBold": true
+    },
+    "premium.text.secondary": {
+      "kind": "label-style",
+      "fontSize": 20,
+      "color": "#FFFFFF",
+      "isBold": true,
+      "outlineColor": "#0B4A3A",
+      "outlineWidth": 2
+    },
+    "premium.text.tab": {
+      "kind": "label-style",
+      "fontSize": 14,
+      "color": "#4A2C06",
+      "isBold": true
+    },
+    "premium.text.price": {
+      "kind": "label-style",
+      "fontSize": 18,
+      "color": "#3B2506",
+      "isBold": true
+    },
+    "premium.text.progress": {
+      "kind": "label-style",
+      "fontSize": 14,
+      "color": "#FFE9A6",
+      "isBold": true,
+      "outlineColor": "#3B2506",
+      "outlineWidth": 2
+    },
+    "premium.text.disabled": {
+      "kind": "label-style",
+      "fontSize": 16,
+      "color": "#33312C",
+      "isBold": true
+    }
+  },
+  "kit": {
+    "minTouchCssPx": 44,
+    "minFontCssPx": 14,
+    "textReserve": 1.5,
+    "texturePxPerCssPx": 2,
+    "buttons": {
+      "primary": {
+        "skin": "premium.button.primary",
+        "texture": [
+          640,
+          140
+        ],
+        "cssSize": [
+          320,
+          70
+        ],
+        "textInset": [
+          160,
+          20,
+          160,
+          20
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.primary",
+          "pressed": "premium.text.primary",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.primary"
+        }
+      },
+      "secondary": {
+        "skin": "premium.button.secondary",
+        "texture": [
+          520,
+          120
+        ],
+        "cssSize": [
+          260,
+          60
+        ],
+        "textInset": [
+          60,
+          16,
+          60,
+          16
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.secondary",
+          "pressed": "premium.text.secondary",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.secondary"
+        }
+      },
+      "tab": {
+        "skin": "premium.button.tab",
+        "texture": [
+          176,
+          152
+        ],
+        "cssSize": [
+          88,
+          76
+        ],
+        "textInset": [
+          34,
+          50,
+          34,
+          52
+        ],
+        "stretch": false,
+        "labels": {
+          "normal": "premium.text.tab",
+          "pressed": "premium.text.tab",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.tab"
+        }
+      },
+      "price": {
+        "skin": "premium.button.price",
+        "texture": [
+          440,
+          96
+        ],
+        "cssSize": [
+          220,
+          48
+        ],
+        "textInset": [
+          70,
+          14,
+          70,
+          14
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.price",
+          "pressed": "premium.text.price",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.price"
+        }
+      }
+    },
+    "progress": {
+      "track": "premium.progress.track",
+      "fills": {
+        "gold": "premium.progress.fill.gold",
+        "jade": "premium.progress.fill.jade",
+        "violet": "premium.progress.fill.violet"
+      },
+      "texture": [
+        600,
+        44
+      ],
+      "cssSize": [
+        300,
+        22
+      ],
+      "fillInset": [
+        22,
+        8,
+        22,
+        8
+      ],
+      "label": "premium.text.progress"
+    },
+    "frames": {
+      "gold": {
+        "skin": "premium.frame.gold",
+        "texture": [
+          240,
+          240
+        ]
+      }
+    }
+  }
+}
