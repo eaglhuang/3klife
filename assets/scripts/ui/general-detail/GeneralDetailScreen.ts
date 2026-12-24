@@ -18,6 +18,7 @@ import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
+import { readableFontSize } from '../../shared/ReadableFontSize';
 import { PremiumButton } from '../components/PremiumButton';
 import { premiumChild, premiumLabel, premiumSprite } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
@@ -54,6 +55,8 @@ export interface GeneralDetailHandlers {
     onOpenRelations?(): void;
     /** 關係小視窗的「人生檔案」鈕：畫面已先關小視窗；呼叫端負責開大街檔案，失敗要還原畫面 */
     onLifeProfile?(generalId: string): void | Promise<unknown>;
+    /** 關係頁沒有任何關係時的「去生活圈認識人」鈕；沒接就不畫這顆鈕 */
+    onGoLife?(): void;
     /** 停留結算（只算前景，3 秒以上才有）；呼叫端把它記成主公互動 visit */
     onDwell?(generalId: string, sec: number): void;
 }
@@ -366,7 +369,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._tools.forEach((node) => { node.active = false; });
 
         const hero = L.portrait && this._page === 'stats';
-        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds');
+        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds' || this._page === 'gear' || this._page === 'story');
         if (!tall) this._openBubble = '';
         if (!hero && !tall) {
             this._showFigure(ctx, { x: L.figure.x + L.figure.w / 2, y: L.figure.y, h: 1200 }, L.art);
@@ -464,7 +467,13 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
         if (this._page === 'bonds') this._renderTallBonds(L, ctx, t);
         else if (this._page === 'skills') this._renderTallSkills(L, ctx, t);
-        else {
+        else if (this._page === 'story' || this._page === 'gear') {
+            // 故事、裝備：和直屏技能、關係同一版型，內容放在中間的格子（lifePanel），底下圓鈕照舊
+            this._panel(R.lifePanel, 22, K.cardDeep, K.edge);
+            const body = { ...L, panel: R.lifePanel };
+            if (this._page === 'gear') this._fitEmbed(body);
+            else this._renderStory(body, ctx, t);
+        } else {
             this._round('tallTactic', R.rail[0], t('tactic'), () => this._go('skills'), 'ssr', 'ic_skills');
             this._panel(R.lifePanel, 22, K.cardDeep, K.edge);
             this._renderLife({ ...L, panel: R.lifePanel }, ctx, t);
@@ -557,7 +566,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const box = { x: R.flags[0].x, y: R.flags[0].y, w: R.flags[2].x + R.flags[2].w - R.flags[0].x, h: R.flags[0].h };
             this._panel(box, 18, K.panel, K.edge);
             this._text('tallNone', t('bonds_none'), { x: box.x + 24, y: box.y + 40, w: box.w - 48, h: 60 }, 36, K.gold, 'center', true);
-            this._paragraph('tallNoneSub', t('bonds_none_sub'), { x: box.x + 30, y: box.y + 120, w: box.w - 60, h: box.h - 150 }, 28, K.sub, 'center');
+            this._paragraph('tallNoneSub', t('bonds_none_sub'), { x: box.x + 30, y: box.y + 120, w: box.w - 60, h: box.h - 210 }, 28, K.sub, 'center');
+            if (this._handlers?.onGoLife) {
+                this._button('tallGoLife', { x: box.x + 30, y: box.y + box.h - 84, w: box.w - 60, h: 64 }, { label: t('bonds_go_life'), size: 30, kind: 'gold', press: () => this._handlers?.onGoLife?.() });
+            }
         }
 
         this._round('tallAll', R.all, t('bonds_all_round'), () => this._handlers?.onOpenRelations?.(), 'ssr');
@@ -942,18 +954,20 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         icon.node.active = !!frame;
         icon.spriteFrame = frame ?? null;
         icon.color = hex(K.ink);
-        const size = side * (caption ? 0.5 : 0.62);
+        // 圖示放大；字在圖示下方，兩者不疊
+        const size = side * (caption ? 0.56 : 0.7);
         icon.node.getComponent(UITransform)!.setContentSize(size, size);
-        icon.node.setPosition(0, caption ? side * 0.12 : 0, 0);
+        icon.node.setPosition(0, caption ? side * 0.15 : 0, 0);
         let label = node.getChildByName('Title')?.getComponent(Label) ?? null;
         if (!label) {
             label = this._label('Title', node, 22, K.ink, 'center', true);
             label.overflow = Label.Overflow.SHRINK;
         }
         label.string = caption;
-        label.fontSize = Math.round(22 * side / r.h);
+        // 字至少 12 CSS px（設計字級 22 起算，不夠就放大）；字往下挪，免得和圖示疊
+        label.fontSize = Math.round(readableFontSize(22, currentScreenCssScale(), 12) * side / r.h);
         label.node.getComponent(UITransform)!.setContentSize(side * 0.86, side * 0.3);
-        label.node.setPosition(0, -side * 0.27, 0);
+        label.node.setPosition(0, -side * 0.31, 0);
     }
 
     private _brush(label: Label): void {

@@ -24,6 +24,7 @@ import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
 import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
+import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -161,6 +162,11 @@ function handlersOf(): GeneralDetailHandlers {
                 screen.refresh();
                 return true;
             };
+        },
+        // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
+        onGoLife: () => {
+            const canvas = director.getScene()?.getChildByName('Canvas');
+            if (canvas) LifeProtoEntry.openStreet(canvas);
         },
         onOpenRelations: () => {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
