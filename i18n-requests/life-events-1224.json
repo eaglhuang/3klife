@@ -1,0 +1,54 @@
+{
+  "task": "life-events-1224",
+  "requests": [
+    {
+      "key": "life.event.worked",
+      "zhTW": "{0}第一次到店裡打工。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：第一次打工。{0}=武將名"
+    },
+    {
+      "key": "life.event.work_great",
+      "zhTW": "{0}打工大成功，老闆讚不絕口。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：打工大成功。{0}=武將名"
+    },
+    {
+      "key": "life.event.quarrel",
+      "zhTW": "{0}和{1}吵了一架。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：吵架。{0}=本人 {1}=對方"
+    },
+    {
+      "key": "life.event.quarrel_alone",
+      "zhTW": "{0}跟人吵了一架。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "同上，對方已不可考。{0}=本人"
+    },
+    {
+      "key": "life.event.reconcile",
+      "zhTW": "{0}和{1}和好了。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：和好。{0}=本人 {1}=對方"
+    },
+    {
+      "key": "life.event.reconcile_alone",
+      "zhTW": "{0}跟人和好了。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "同上，對方已不可考。{0}=本人"
+    },
+    {
+      "key": "life.event.rewarded",
+      "zhTW": "{0}在年終典禮上拿下榜首。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：年終典禮風雲榜第一名。{0}=武將名"
+    }
+  ]
+}
