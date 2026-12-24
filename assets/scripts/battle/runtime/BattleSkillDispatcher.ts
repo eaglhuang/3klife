@@ -35,6 +35,7 @@ import {
 } from '../../shared/SkillRuntimeContract';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
+import { ultimateDisplayName } from '../shared/UltimateNameLabel';
 import { dispatchSpecialRule, type SpecialRuleDispatchResult } from '../skills/special/SpecialRuleDispatch';
 import type { UltimateSpecialRuleDef } from '../../shared/SkillRuntimeContract';
 import { selfBurstBlocksEffect, startSelfBurst } from '../shared/SelfBurstWindow';
@@ -525,7 +526,7 @@ export class BattleSkillDispatcher {
     const caster = this.resolveCasterGeneral(request);
     if (!request.ultimateId || !caster) return result;
     const def = this.context.getUltimateDamageDef?.(request.ultimateId);
-    const line = ultimateCastLine({ ultimateId: request.ultimateId, slot: def?.slot, generalName: caster.name, ultimateName: def?.name }, battleTr);
+    const line = ultimateCastLine({ ultimateId: request.ultimateId, slot: def?.slot, generalName: caster.name, ultimateName: def?.name ? ultimateDisplayName(request.ultimateId, def.name, battleTr) : undefined }, battleTr);
     if (!line) return result;
     services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
     return { ...result, battleLogLines: [line, ...result.battleLogLines] };

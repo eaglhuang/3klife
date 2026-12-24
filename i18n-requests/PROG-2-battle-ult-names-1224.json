@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-battle-ult-names-1224",
+  "requests": [
+    {
+      "key": "ultimate.name.ult_diao_chan_1",
+      "zhTW": "閉月傾城",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-diao-chan-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_diao_chan_2",
+      "zhTW": "連環離間",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-diao-chan-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_diao_chan_3",
+      "zhTW": "貂影惑心",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-diao-chan-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_diao_chan_4",
+      "zhTW": "紅顏絕計",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-diao-chan-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_diao_chan_5",
+      "zhTW": "傾國斷魂",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-diao-chan-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_lu_bu_1",
+      "zhTW": "方天畫戟",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-lu-bu-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_lu_bu_2",
+      "zhTW": "轅門射戟",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-lu-bu-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_lu_bu_3",
+      "zhTW": "人中呂布",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-lu-bu-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_lu_bu_4",
+      "zhTW": "赤兔飛馳",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-lu-bu-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_lu_bu_5",
+      "zhTW": "天下無雙",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-lu-bu-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guan_yu_1",
+      "zhTW": "青龍偃月",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guan-yu-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guan_yu_2",
+      "zhTW": "過五關斬六將",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guan-yu-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guan_yu_3",
+      "zhTW": "水淹七軍",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guan-yu-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guan_yu_4",
+      "zhTW": "義薄雲天",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guan-yu-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guan_yu_5",
+      "zhTW": "武聖降臨",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guan-yu-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_liu_bei_1",
+      "zhTW": "仁德號召",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-liu-bei-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_liu_bei_2",
+      "zhTW": "桃園同心",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-liu-bei-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_liu_bei_3",
+      "zhTW": "昭烈仁政",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-liu-bei-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_liu_bei_4",
+      "zhTW": "漢室餘暉",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-liu-bei-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_liu_bei_5",
+      "zhTW": "興復漢祚",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-liu-bei-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhang_fei_1",
+      "zhTW": "當陽怒吼",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhang-fei-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhang_fei_2",
+      "zhTW": "萬夫莫敵",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhang-fei-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhang_fei_3",
+      "zhTW": "蛇矛裂陣",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhang-fei-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhang_fei_4",
+      "zhTW": "燕人威喝",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhang-fei-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhang_fei_5",
+      "zhTW": "長坂戰神",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhang-fei-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhao_yun_1",
+      "zhTW": "龍膽·破軍",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhao-yun-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhao_yun_2",
+      "zhTW": "單騎救主",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhao-yun-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhao_yun_3",
+      "zhTW": "七進七出",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhao-yun-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhao_yun_4",
+      "zhTW": "常山之誓",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhao-yun-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhao_yun_5",
+      "zhTW": "白馬銀槍·不滅",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhao-yun-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhuge_liang_1",
+      "zhTW": "錦囊妙計",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhuge-liang-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhuge_liang_2",
+      "zhTW": "草船借箭",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhuge-liang-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhuge_liang_3",
+      "zhTW": "火燒連營",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhuge-liang-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhuge_liang_4",
+      "zhTW": "空城退敵",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhuge-liang-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhuge_liang_5",
+      "zhTW": "出師表·星落",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhuge-liang-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_cao_1",
+      "zhTW": "魏武揮鞭",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-cao-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_cao_2",
+      "zhTW": "唯才是舉",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-cao-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_cao_3",
+      "zhTW": "挾天子令",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-cao-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_cao_4",
+      "zhTW": "對酒當歌",
+      "screen": "battle",
+      "maxWidth": 7,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-cao-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_cao_5",
+      "zhTW": "天下歸心",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-cao-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_zhi_1",
+      "zhTW": "七步成章",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-zhi-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_zhi_2",
+      "zhTW": "洛神賦影",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-zhi-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_zhi_3",
+      "zhTW": "建安風骨",
+      "screen": "battle",
+      "maxWidth": 7,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-zhi-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_zhi_4",
+      "zhTW": "才華橫溢",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-zhi-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_cao_zhi_5",
+      "zhTW": "魂筆驚世",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-cao-zhi-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guo_jia_1",
+      "zhTW": "鬼謀先機",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guo-jia-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guo_jia_2",
+      "zhTW": "十勝定論",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guo-jia-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guo_jia_3",
+      "zhTW": "奇策連環",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guo-jia-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guo_jia_4",
+      "zhTW": "遺計定北",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guo-jia-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_guo_jia_5",
+      "zhTW": "奉孝天機",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-guo-jia-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sima_yi_1",
+      "zhTW": "狼顧之相",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sima-yi-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sima_yi_2",
+      "zhTW": "韜光養晦",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sima-yi-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sima_yi_3",
+      "zhTW": "反間奪心",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sima-yi-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sima_yi_4",
+      "zhTW": "高平陵變",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sima-yi-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sima_yi_5",
+      "zhTW": "晉基初奠",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sima-yi-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sun_quan_1",
+      "zhTW": "江東虎視",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sun-quan-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sun_quan_2",
+      "zhTW": "坐斷東南",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sun-quan-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sun_quan_3",
+      "zhTW": "制衡吳都",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sun-quan-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sun_quan_4",
+      "zhTW": "碧眼統軍",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sun-quan-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sun_quan_5",
+      "zhTW": "江東帝業",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sun-quan-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhou_yu_1",
+      "zhTW": "赤壁炎策",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhou-yu-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhou_yu_2",
+      "zhTW": "曲有誤周郎顧",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhou-yu-2）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhou_yu_3",
+      "zhTW": "火鳳連營",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhou-yu-3）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhou_yu_4",
+      "zhTW": "都督節制",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhou-yu-4）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhou_yu_5",
+      "zhTW": "江左天焰",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhou-yu-5）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_wei_yan_1",
+      "zhTW": "子午奇襲",
+      "screen": "battle",
+      "maxWidth": 7,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-wei-yan-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_xiahou_dun_1",
+      "zhTW": "拔矢啖睛",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-xiahou-dun-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_zhang_he_1",
+      "zhTW": "巧變連營",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-zhang-he-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_sun_ce_1",
+      "zhTW": "小霸王之威",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-sun-ce-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_gan_ning_1",
+      "zhTW": "百騎劫營",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-gan-ning-1）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_guan_yu_slash",
+      "zhTW": "月牙刀斬·極意",
+      "screen": "battle",
+      "maxWidth": 18,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-guan-yu-slash）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_lu_bu_rampage",
+      "zhTW": "天下無雙·極意",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-lu-bu-rampage）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_tally_hundred_steps",
+      "zhTW": "百步穿楊·極意",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-tally-hundred-steps）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_tally_charge",
+      "zhTW": "騎兵衝鋒·極意",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-tally-charge）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_zhou_yu_inferno",
+      "zhTW": "周瑜炎陣·極意",
+      "screen": "battle",
+      "maxWidth": 19,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-zhou-yu-inferno）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_tally_wei_zhen_hua_xia",
+      "zhTW": "威震華夏·極意",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-tally-wei-zhen-hua-xia）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_liu_bei_rally",
+      "zhTW": "仁德號召·極意",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-liu-bei-rally）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_you_qi_counter",
+      "zhTW": "游騎反擊·極意",
+      "screen": "battle",
+      "maxWidth": 19,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-you-qi-counter）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_lian_huan_chain",
+      "zhTW": "連環計·極意",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-lian-huan-chain）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_guo_jia_foresight",
+      "zhTW": "鬼謀先機·極意",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-guo-jia-foresight）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_cao_cao_tactics",
+      "zhTW": "兵不厭詐·極意",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-cao-cao-tactics）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_sun_quan_tide",
+      "zhTW": "江潮列陣·極意",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-sun-quan-tide）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_sima_yi_shadow",
+      "zhTW": "司馬影策·極意",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-sima-yi-shadow）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_zhang_fei_roar",
+      "zhTW": "震軍怒喝·極意",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-zhang-fei-roar）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_cao_cao_ult_revive",
+      "zhTW": "唯才是舉·極意",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-cao-cao-ult-revive）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_liu_bei_reset",
+      "zhTW": "漢室餘暉·極意",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-liu-bei-reset）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_eight_formation",
+      "zhTW": "八陣圖·極意",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-eight-formation）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_sow_discord",
+      "zhTW": "離間·極意",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-sow-discord）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_sun_ce_conqueror",
+      "zhTW": "小霸王之威·極意",
+      "screen": "battle",
+      "maxWidth": 22,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-sun-ce-conqueror）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_zhao_yun_pierce",
+      "zhTW": "龍膽·破軍·極意",
+      "screen": "battle",
+      "maxWidth": 20,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-zhao-yun-pierce）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_cao_cao_revelry",
+      "zhTW": "對酒當歌·極意",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-cao-cao-revelry）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_zhuge_liang_storm",
+      "zhTW": "諸葛風暴·極意",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-zhuge-liang-storm）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_cao_cao_ult_control",
+      "zhTW": "挾天子令·極意",
+      "screen": "battle",
+      "maxWidth": 22,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-cao-cao-ult-control）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_gan_ning_night_raid",
+      "zhTW": "百騎劫營·極意",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-gan-ning-night-raid）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_cao_zhi_verse",
+      "zhTW": "七步成章·極意",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-cao-zhi-verse）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_tally_fire_god_hunt",
+      "zhTW": "火神狩獵·極意",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-tally-fire-god-hunt）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_tally_poison_arrow",
+      "zhTW": "毒箭·極意",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-tally-poison-arrow）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_diao_chan_charm",
+      "zhTW": "閉月傾城·極意",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-diao-chan-charm）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_xiahou_dun_eye_devour",
+      "zhTW": "拔矢啖睛·極意",
+      "screen": "battle",
+      "maxWidth": 21,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-xiahou-dun-eye-devour）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    },
+    {
+      "key": "ultimate.name.ult_tpl_zhao_yun_immortal",
+      "zhTW": "白馬銀槍·不滅·極意",
+      "screen": "battle",
+      "maxWidth": 24,
+      "note": "戰場奧義名（ultimate-definitions.json 的 ult-tpl-zhao-yun-immortal）；顯示在奧義選擇按鈕、施放句。名字要短，保留「·極意」等記號的語意。"
+    }
+  ]
+}
