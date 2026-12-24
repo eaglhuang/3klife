@@ -1,0 +1,362 @@
+{
+  "task": "life-profile-page-1224",
+  "requests": [
+    {
+      "key": "life.file.title",
+      "zhTW": "人生檔案",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.open",
+      "zhTW": "人生檔案",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.today",
+      "zhTW": "今天",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.now",
+      "zhTW": "現在",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.see",
+      "zhTW": "去那裡看他",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.events",
+      "zhTW": "人生大事",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.events.none",
+      "zhTW": "還沒闖出什麼名堂",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.best",
+      "zhTW": "最要好",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.worst",
+      "zhTW": "最僵",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.none",
+      "zhTW": "還沒有",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.locked",
+      "zhTW": "再熟一點就看得到",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.find",
+      "zhTW": "去找他",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.gift",
+      "zhTW": "送禮",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.1",
+      "zhTW": "清晨",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.2",
+      "zhTW": "早上",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.3",
+      "zhTW": "中午",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.4",
+      "zhTW": "下午",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.5",
+      "zhTW": "傍晚",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.6",
+      "zhTW": "晚上",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.slot.7",
+      "zhTW": "深夜",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.sworn",
+      "zhTW": "和{0}結拜了",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生檔案頁；{0} 人名"
+    },
+    {
+      "key": "life.file.event.married",
+      "zhTW": "和{0}成親了",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生檔案頁；{0} 人名"
+    },
+    {
+      "key": "life.file.event.childBorn",
+      "zhTW": "家裡添了孩子",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.bigWin",
+      "zhTW": "打了一場大勝仗",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.defeat",
+      "zhTW": "吃了一場敗仗",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.promoted",
+      "zhTW": "升官了",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.rewarded",
+      "zhTW": "得了賞",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.captured",
+      "zhTW": "被俘虜過",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.betrayal",
+      "zhTW": "遭人背叛",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.punished",
+      "zhTW": "受了責罰",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.event.kinDeath",
+      "zhTW": "失去了親人",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.bond.sworn",
+      "zhTW": "結拜的兄弟",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.bond.married",
+      "zhTW": "枕邊人",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.bond.mentor",
+      "zhTW": "師徒一場",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.bond.gratitude",
+      "zhTW": "欠著一份恩情",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.bond.companion",
+      "zhTW": "常常混在一起",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.P",
+      "zhTW": "殺父母之仇",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.Q",
+      "zhTW": "殺子之仇",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.R",
+      "zhTW": "殺配偶之仇",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.O",
+      "zhTW": "殺結義兄弟之仇",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.B",
+      "zhTW": "手足的舊帳",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.L",
+      "zhTW": "兩家的舊怨",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.F",
+      "zhTW": "為好友記恨",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.I",
+      "zhTW": "上一代傳下的仇",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.H",
+      "zhTW": "以前就不和",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.file.grudge.N",
+      "zhTW": "就是合不來",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁"
+    },
+    {
+      "key": "life.radial.file",
+      "zhTW": "人生檔案",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "街上點人的圓形選單鈕"
+    },
+    {
+      "key": "life.file.mood.EAGER",
+      "zhTW": "幹勁十足",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案心情"
+    },
+    {
+      "key": "life.file.mood.HIGH",
+      "zhTW": "心情不錯",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案心情"
+    },
+    {
+      "key": "life.file.mood.NORMAL",
+      "zhTW": "心情平常",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案心情"
+    },
+    {
+      "key": "life.file.mood.LOW",
+      "zhTW": "悶悶不樂",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案心情"
+    }
+  ]
+}

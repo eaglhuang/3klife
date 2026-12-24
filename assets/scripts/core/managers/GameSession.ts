@@ -24,7 +24,7 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
@@ -2658,6 +2658,12 @@ export class GameSession implements AcademyRecordPort {
     /** 讀一位武將的人生檔案（只供讀取）。不得用於價格、促銷。 */
     public lifeProfileOf(generalId: string): LifeProfile | null { return readLifeProfile(this._lordDeeds, generalId); }
     /** 同上，但還沒有紀錄（含舊存檔）時給預設檔案；不寫入存檔 */
+    /** 人生檔案頁唯讀用：大事與關係（沒有紀錄回空陣列） */
+    public lifeFileOf(generalId: string): Pick<LifeProfile, 'events' | 'relations'> {
+        const p = this.lifeProfileOf(generalId);
+        return { events: p?.events ?? [], relations: p?.relations ?? [] };
+    }
+
     public lifeProfileOrDefaultOf(generalId: string): LifeProfile {
         return this.lifeProfileOf(generalId) ?? emptyLifeProfile(this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds))));
     }
@@ -2748,6 +2754,10 @@ export class GameSession implements AcademyRecordPort {
     }
 
     public recordLifeStory(happening: LifeHappening): void {
+        const notes = lifeEventsOfHappening(this._lordDeeds, happening);
+        for (const n of notes) this._noteLifeEvent([n.id], n.type, n.target);
+        // 打工結算的存檔在發事件之前，這裡補存一次
+        if (happening.kind === 'work' && notes.length > 0 && this._autoSave && this._save) void this.save();
         const causeIndex = this._lifeStoryCause.causeIndexOf(happening.causeId);
         const out = recordLifeStoryDetailed(this._lifeStory, happening, { causeIndex });
         if (!out.changed) return;
@@ -3754,6 +3764,12 @@ export class GameSession implements AcademyRecordPort {
         } catch {
             // 記錄失敗不影響玩法
         }
+    }
+
+    /** 年終典禮榜首記一件得獎大事；只收自家名冊的武將，同季重複呼叫不重記 */
+    public noteLifeAward(generalIds: readonly string[]): void {
+        const own = generalIds.filter((id) => this._roster.getAll().some((g) => g.id === id));
+        this._noteLifeEvent(own, 'rewarded');
     }
 
     /** 結義、結親：雙方各記一段關係與一件大事 */

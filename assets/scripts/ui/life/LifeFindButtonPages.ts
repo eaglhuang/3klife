@@ -10,6 +10,7 @@
 export const FIND_BUTTON_HIDE_PAGES: readonly string[] = [
     'LifeFindPage',
     'LifeWorkSendPage',
+    'LifeProfilePage',
     'LifeSkillPractice',
     'LifeShopGame',
     'LifeEncounter',

@@ -366,6 +366,34 @@ export function addLifeEvent(p: LifeProfile, event: LifeEvent): void {
     p.events.push({ ...event });
 }
 
+/** 結算事件裡要記進人生檔案的欄位（LifeHappening 的子集） */
+export interface LifeHappeningFacts {
+    readonly kind: string;
+    readonly actorId: string;
+    readonly targetId?: string | null;
+    readonly extra?: Readonly<Record<string, unknown>>;
+}
+
+export interface LifeEventNote { id: string; type: LifeEventType; target: string }
+
+/**
+ * 一件生活事件要寫哪些大事：打工只記第一次與大成功；吵架、和好兩邊各記一筆並記對方。
+ * 「第一次」靠檔案裡還有沒有打工大事判斷，舊的被淘汰後會再記一次（不另加存檔欄位）。
+ */
+export function lifeEventsOfHappening(state: LifeProfileState, h: LifeHappeningFacts): LifeEventNote[] {
+    if (!h.actorId) return [];
+    if (h.kind === 'work') {
+        if (h.extra?.grade === 'great') return [{ id: h.actorId, type: 'workGreat', target: '' }];
+        const seen = readLifeProfile(state, h.actorId)?.events.some((e) => e.type === 'worked' || e.type === 'workGreat');
+        return seen ? [] : [{ id: h.actorId, type: 'worked', target: '' }];
+    }
+    if ((h.kind !== 'quarrel' && h.kind !== 'reconcile') || !h.targetId || h.targetId === h.actorId) return [];
+    return [
+        { id: h.actorId, type: h.kind, target: h.targetId },
+        { id: h.targetId, type: h.kind, target: h.actorId },
+    ];
+}
+
 export function nudgeTrait(p: LifeProfile, trait: LifeTrait, delta: number): void {
     p.traits[trait] = Math.max(-TRAIT_DELTA_LIMIT, Math.min(TRAIT_DELTA_LIMIT, (p.traits[trait] ?? 0) + roundHalfUp(delta)));
 }

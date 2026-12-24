@@ -98,6 +98,17 @@ export function buildFameBoard(
     return { id, entries, seconds, playerInTop3: entries.some((e) => e.isPlayer && e.rank <= 3) };
 }
 
+/** 各風雲榜的自家榜首武將 id（不重複） */
+export function fameChampionIds(boards: readonly CeremonyBoard[]): string[] {
+    const ids: string[] = [];
+    for (const board of boards) {
+        for (const e of board.entries) {
+            if (e.rank === 1 && e.isPlayer && e.generalId && ids.indexOf(e.generalId) < 0) ids.push(e.generalId);
+        }
+    }
+    return ids;
+}
+
 /**
  * 決定第 2 幕播哪些榜：名門榜固定第一個；風雲榜最多 2 個，
  * 優先序「玩家自家有人入前三 > 新人王 > 原榜順序（ceremonyOrder）」，沒資料的榜不播。
