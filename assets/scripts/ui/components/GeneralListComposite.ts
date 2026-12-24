@@ -24,6 +24,7 @@ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
+import { generalListTops } from '../core/GeneralListLayout';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -691,14 +692,16 @@ export class GeneralListComposite extends CompositePanel {
             this._npcDialogueMenuNode = null;
             this._npcDialogueContextOptions = [];
             this._npcDialogueSelectedContext = null;
-            this._setWidgetTop(HEADER_ROW_REL_PATH, 24);
-            this._setWidgetTop(LIST_REL_PATH, 68);
+            const tops = generalListTops(this._portrait, false);
+            this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
+            this._setWidgetTop(LIST_REL_PATH, tops.list);
             return;
         }
 
         this._ensureNpcDialogueDevToolbar(listPanel);
-        this._setWidgetTop(HEADER_ROW_REL_PATH, 134);
-        this._setWidgetTop(LIST_REL_PATH, 178);
+        const devTops = generalListTops(this._portrait, true);
+        this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
+        this._setWidgetTop(LIST_REL_PATH, devTops.list);
     }
 
     private _ensureNpcDialogueDevToolbar(listPanel: Node): void {
