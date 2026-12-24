@@ -4,6 +4,8 @@
  *
  * Unity 對照：一份 ScriptableObject 主題檔。
  */
+import { STAT_ICONS } from '../../shared/StatIconConfig';
+
 const DIR = 'ui/general-detail-sapphire/';
 
 /** 貼圖：路徑與來源圖的左右九宮格邊距（像素） */
@@ -31,18 +33,15 @@ export const SKIN = {
     barTrack: kit('bar_track', 14, 28),
     /** 進度條填色用同一張淺色貼圖乘上能力色 */
     barFill: kit('bar_fill', 10, 20),
-    /** 五維：順序同畫面 武力、統率、智力、政治、魅力；圓章與條色（魅力用玫瑰粉） */
-    stats: ['#ff8090', '#70c0ff', '#c8a0ff', '#60f0b0', '#ffa0d0'].map((tint, i) => ({
-        medal: `${DIR}medal_${i}/texture`,
-        icon: `icons/academy/academy_attribute_${['strength', 'leadership', 'intelligence', 'politics', 'charisma'][i]}/texture`,
-        fill: tint })),
+    /** 五維：圖示與代表色在共用的 StatIconConfig */
+    stats: STAT_ICONS.map((stat) => ({ icon: stat.icon, fill: stat.color })),
     cardsTint: '#2fd0a8',
     /** 不拉伸的整張圖（光效、裝飾、小圖示），用名字取 */
         /** 稀有度／評級圓章各用不同材質：UR 珠光、SSR 亮金、SR 銀、其餘銅；戰力評級 S 比照 SSR、A 比照 SR */
     badges: Object.fromEntries(Object.entries({ UR: 'ur', SSR: 'ssr', S: 'ssr', SR: 'sr', A: 'sr', base: 'n' }).map(([rank, tone]) => [rank, `${DIR}badge_${tone}/texture`])) as Record<string, string>,
     art: [
         'bg.jpg', 'stage.jpg', 'shade', 'spark', 'title', 'tally', 'star_on', 'star_off',
-        'dia_cavalry', 'dia_infantry', 'dia_archer', 'dia_siege',
+        'gl_cavalry', 'gl_infantry', 'gl_archer', 'gl_siege',
         'ic_skills', 'ic_bonds', 'ic_story', 'ic_gift', 'ic_more', 'ic_back', 'ic_gear', 'ic_rank',
     ].map((file) => ({ name: file.replace('.jpg', ''), path: `${DIR}${file.replace('.jpg', '')}/texture` })),
     /** 字型只用裝置內建的：書法字沒有的裝置會退回明體 */

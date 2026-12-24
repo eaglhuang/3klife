@@ -35,6 +35,132 @@
       "screen": "general",
       "maxWidth": 4,
       "note": "大畫面右側方鈕圖示下的小字"
+    },
+    {
+      "key": "ui.general.ux.bonds_all_round",
+      "zhTW": "全部關係",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "關係頁左下圓鈕"
+    },
+    {
+      "key": "ui.general.ux.bond_you",
+      "zhTW": "與你",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "關係頁左下小卡標題"
+    },
+    {
+      "key": "ui.general.ux.back",
+      "zhTW": "返回",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "右上圓形返回鈕"
+    },
+    {
+      "key": "ui.general.ux.locked",
+      "zhTW": "鎖",
+      "screen": "general",
+      "maxWidth": 1,
+      "note": "還沒打開的奧義圓章上的字"
+    },
+    {
+      "key": "ui.general.ux.art_locked",
+      "zhTW": "復生後才會打開這一招。",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "點上鎖奧義的小卡"
+    },
+    {
+      "key": "ui.general.ux.stat_short_str",
+      "zhTW": "武",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "五維單字標籤；英文建議 STR，日文建議 武"
+    },
+    {
+      "key": "ui.general.ux.stat_short_lea",
+      "zhTW": "統",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "五維單字標籤；英文建議 LEAD，日文建議 統"
+    },
+    {
+      "key": "ui.general.ux.stat_short_int",
+      "zhTW": "智",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "五維單字標籤；英文建議 INT，日文建議 智"
+    },
+    {
+      "key": "ui.general.ux.stat_short_pol",
+      "zhTW": "政",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "五維單字標籤；英文建議 POL，日文建議 政"
+    },
+    {
+      "key": "ui.general.ux.stat_short_cha",
+      "zhTW": "魅",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "五維單字標籤；英文建議 CHA，日文建議 魅"
+    },
+    {
+      "key": "ui.general.ux.stat_born",
+      "zhTW": "天生值 {0}",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "五維小卡；{0}=數值"
+    },
+    {
+      "key": "ui.general.ux.stat_grown",
+      "zhTW": "實力值 {0}",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "五維小卡；{0}=數值"
+    },
+    {
+      "key": "ui.general.ux.stat_use_str",
+      "zhTW": "影響戰場血量。",
+      "screen": "general",
+      "maxWidth": 18,
+      "note": "五維小卡"
+    },
+    {
+      "key": "ui.general.ux.stat_use_lea",
+      "zhTW": "影響戰場血量，和副將能帶的糧草。",
+      "screen": "general",
+      "maxWidth": 36,
+      "note": "五維小卡"
+    },
+    {
+      "key": "ui.general.ux.stat_use_int",
+      "zhTW": "決定能帶幾招戰法，也影響軍師戰力。",
+      "screen": "general",
+      "maxWidth": 36,
+      "note": "五維小卡"
+    },
+    {
+      "key": "ui.general.ux.stat_use_pol",
+      "zhTW": "影響內政產出和太守的金錢收入。",
+      "screen": "general",
+      "maxWidth": 36,
+      "note": "五維小卡"
+    },
+    {
+      "key": "ui.general.ux.stat_use_cha",
+      "zhTW": "影響外交、市場收益和勸降俘虜。",
+      "screen": "general",
+      "maxWidth": 36,
+      "note": "五維小卡"
+    },
+    {
+      "key": "ui.general.ux.power_hint",
+      "zhTW": "專長越突出，戰力越高",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "點戰力數字跳出的一句說明"
     }
   ]
 }

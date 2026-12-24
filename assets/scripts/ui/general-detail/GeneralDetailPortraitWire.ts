@@ -25,6 +25,7 @@ import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetail
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
+import { SKIN } from './GeneralDetailSkin';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 
@@ -164,7 +165,8 @@ function handlersOf(): GeneralDetailHandlers {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
             const t = (id: Parameters<typeof generalDetailText>[1], ...args: Array<string | number>) => generalDetailText(lookup, id, ...args);
             openGeneralRelationPage({
-                host: open.host.node,
+                // 掛在新畫面自己身上；掛舊畫面會被新畫面整個蓋住
+                host: open.screen.node,
                 uid: open.config.id,
                 title: t('rel_title'),
                 sub: open.config.name ?? '',
@@ -175,6 +177,14 @@ function handlersOf(): GeneralDetailHandlers {
                 more: (n) => t('rel_more', n),
                 back: t('rel_back'),
                 onBack: () => undefined,
+                // 和武將大畫面同一套寶藍琉璃金
+                theme: {
+                    cover: { fill: SKIN.color.skyMid, line: 0, radius: 0 },
+                    header: { fill: SKIN.color.cardDeep, edge: SKIN.color.edge, line: 3, radius: 0 },
+                    panel: { fill: SKIN.color.panel, edge: SKIN.color.edge, line: 4, radius: 22 },
+                    row: { fill: SKIN.color.card, edge: SKIN.color.dim, line: 3, radius: 16 },
+                    button: { fill: SKIN.color.picked, edge: '#ffffff', line: 4, radius: 28, text: SKIN.color.ink },
+                },
             });
         },
         onGift: () => openGiftPanel(open),

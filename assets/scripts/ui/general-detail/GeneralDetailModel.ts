@@ -29,6 +29,7 @@ import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../
 import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
 import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPower';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import type { LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
@@ -82,9 +83,11 @@ export interface StageView {
     action: { label: string; enabled: boolean } | null;
 }
 export interface MoveView { name: string; brief: string; full: string }
-export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string }
+export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string; arts: ArtView[] }
+/** 全部奧義（含還沒打開的）；查不到定義的名字留空，不露程式代號 */
+export interface ArtView extends MoveView { locked: boolean }
 export interface LifeView { rows: Array<{ skillId: string; name: string; level: string; hobby: boolean; ratio: number }>; note: string }
-export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean }
+export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean; hearts: number | null }
 export interface BondsView { stage: string; valueText: string; ratio: number; hint: string; rows: BondRow[] }
 
 const STAGES = affinityStages.stages as AffinityStageTable;
@@ -156,18 +159,35 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
     };
 }
 
-export interface PowerView { value: string; grade: string }
-const POWER_KINDS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
+export interface StatCardView { name: string; born: string; grown: string; use: string; luck: string }
+/** 五維小卡：天生值、實力值（天賦還沒看清就不露）、這項在遊戲裡管什麼 */
+export function buildStatCard(ctx: GeneralDetailContext, index: number): StatCardView {
+    const layers = ctx.general.dualLayerStats as Record<string, { current?: number; base?: number; revelationLevel?: string } | undefined> | undefined;
+    const t = textOf(ctx);
+    const id = STAT_POWER_KEYS[index];
+    const rows = buildStats(ctx).stats;
+    const row = rows[STATS.findIndex((stat) => stat.id === id)];
+    const layer = layers?.[id];
+    const hidden = layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
+    const grown = hidden ? undefined : statPowerOf(ctx.general, id);
+    const luck = rows[STATS.length - 1];
+    return {
+        name: row.label,
+        born: t('stat_born', hidden ? '？' : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
+        grown: grown === undefined ? '' : t('stat_grown', grouped(grown)),
+        use: t(`stat_use_${id}` as GeneralDetailTextId),
+        luck: `${luck.label}　${luck.value}`,
+    };
+}
 
-/**
- * 戰力與評級章：只有學府結業、存檔裡真的有五項實力層和評級的人才有。
- * 戰力 = 五項實力層相加；缺任何一項就回 null，畫面整塊不畫（不拿百分制去乘、不給預設評級）。
- */
+export interface PowerView { value: string; grade: string | null }
+
+/** 戰力（全武將都有，算法在 shared/StatPower）；評級章只有結業生有，沒有回 null */
 export function buildPower(general: GeneralConfig): PowerView | null {
-    const { prowess, graduationRating } = general as GeneralConfig & { prowess?: Partial<Record<string, number>>; graduationRating?: string };
-    if (!prowess || !graduationRating || !['S', 'A', 'B', 'C'].includes(graduationRating)) return null;
-    if (!POWER_KINDS.every((kind) => Number.isFinite(prowess[kind]))) return null;
-    return { value: grouped(POWER_KINDS.reduce((sum, kind) => sum + prowess[kind]!, 0)), grade: graduationRating };
+    const score = powerScoreOf(general);
+    if (score === undefined) return null;
+    const rating = (general as { graduationRating?: string }).graduationRating;
+    return { value: grouped(score), grade: rating && ['S', 'A', 'B', 'C'].includes(rating) ? rating : null };
 }
 
 export type TroopKind = 'cavalry' | 'infantry' | 'archer' | 'siege';
@@ -306,6 +326,10 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
         }),
         ultimateTitle: slots.length > 0 ? `${t('ultimate')} ${t('page', opened.length, slots.length)}` : t('ultimate'),
         leftNote: left > 0 ? t('ultimate_left', left) : '',
+        arts: slots.map((slot) => {
+            const def = ctx.ultimates.get(slot.ultimateId);
+            return { ...move(def?.name ?? '', def?.description ?? ''), locked: !opened.includes(slot) };
+        }),
     };
 }
 
@@ -357,6 +381,8 @@ export function buildBonds(ctx: GeneralDetailContext): BondsView {
                 intimacy: node.intimacy === null ? '' : t('intimacy', Math.round(node.intimacy)),
                 comboText: chance > 0 ? t('combo', Math.round(chance * 100)) : '',
                 canOpen: ctx.inRoster(node.id),
+                // 親密度 0～100 換成 5 顆心；史實關係沒有親密度就不畫
+                hearts: node.intimacy === null ? null : Math.max(0, Math.min(5, Math.round(node.intimacy / 20))),
             };
         }),
     };
