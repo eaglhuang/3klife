@@ -1,0 +1,8 @@
+{
+  "task": "weather-particles-1224",
+  "requests": [
+    { "key": "ui.settings.weatherfx.label", "zhTW": "天氣特效", "screen": "settings", "maxWidth": 6, "note": "設定頁開關名稱（雨雪霧落花閃電）；介面尚未製作，排 12/25。" },
+    { "key": "ui.settings.weatherfx.on", "zhTW": "開", "screen": "settings", "maxWidth": 4, "note": "天氣特效開關狀態：開啟。" },
+    { "key": "ui.settings.weatherfx.off", "zhTW": "關", "screen": "settings", "maxWidth": 4, "note": "天氣特效開關狀態：關閉。" }
+  ]
+}
