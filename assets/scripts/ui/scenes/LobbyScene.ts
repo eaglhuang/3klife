@@ -1441,6 +1441,7 @@ export class LobbyScene extends Component {
     }
 
     protected onDestroy(): void {
+        this._outingFlow?.dispose();
         clearReturnFromBattle();
         this._cancelMountScheduler();
         this.unschedule(this._tickRotateGate);
@@ -2396,7 +2397,7 @@ export class LobbyScene extends Component {
     }
 
     private _openOuting(): void {
-        this._outingFlow?.close();
+        this._outingFlow?.dispose();
         const season = services().session.gameTime.totalSeasonsElapsed;
         // 五維經 StatLayers 換算（百分制值），不直接讀欄位
         const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality,
