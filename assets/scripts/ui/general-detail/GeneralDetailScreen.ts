@@ -441,7 +441,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._image('tally', 'tally', R.tally);
             this._brush(this._text('hTally', t('tally_mark'), R.tally, 46, '#ffe9d0', 'center', true));
             this._outline(this._text('cards', star.cardsText, R.cards, 40, K.number, 'left', true), 4);
-            this._imageBar('cardsBar', R.cardsBar, star.ratio, SKIN.cardsFill);
+            this._imageBar('cardsBar', R.cardsBar, star.ratio, SKIN.cardsTint);
         }
         this._hot('cardsHot', star ? { x: R.tally.x, y: R.tally.y, w: R.cards.x + R.cards.w - R.tally.x, h: R.tally.h } : null, toStar);
         this._tool('hBack', R.back, 'ic_back', () => this._handlers?.onBack());
@@ -472,12 +472,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const value = this._text('power', power.value, R.power, 72, K.number, 'right', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 6);
-            this._image('gem', 'gem', R.grade);
-            this._outline(this._text('grade', power.grade, R.grade, 50, '#ffffff', 'center', true), 5);
+            this._imagePath('gem', SKIN.badge, R.grade);
+            this._text('grade', power.grade, R.grade, 50, K.ink, 'center', true);
         } else {
             // 沒結業紀錄算不出戰力：同一個位置改放稀有度徽章
-            this._image('gem', 'gem', R.grade);
-            this._outline(this._text('rarityBadge', info.rarity, R.grade, 40, '#ffffff', 'center', true), 5);
+            this._imagePath('gem', SKIN.badge, R.grade);
+            this._text('rarityBadge', info.rarity, R.grade, 40, K.ink, 'center', true);
         }
 
         const gift = (): void => this._handlers?.onGift(ctx.general.id);
@@ -540,10 +540,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             });
         };
         const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
-            SKIN.barTrack, SKIN.cardsFill, ...SKIN.stats.map((stat) => stat.fill)];
+            SKIN.barTrack, SKIN.barFill];
         for (const image of sliced) load(image.path, image);
         for (const stat of SKIN.stats) { load(stat.medal); load(stat.icon); }
         for (const art of SKIN.art) load(art.path);
+        load(SKIN.badge);
     }
 
     private _pathOf(art: string): string {
@@ -577,11 +578,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     /** 鑄金槽加填色 */
-    private _imageBar(key: string, r: PickerRect, ratio: number, fill: SkinImage): void {
+    private _imageBar(key: string, r: PickerRect, ratio: number, tint: string): void {
         this._skinSprite(this._decorSprite(`${key}T`), SKIN.barTrack, r);
         const w = r.w * Math.max(0, Math.min(1, ratio));
         const bar = this._decorSprite(`${key}F`);
-        if (w >= r.h) this._skinSprite(bar, fill, { x: r.x, y: r.y + r.h * 0.08, w, h: r.h * 0.84 });
+        bar.color = hex(tint);
+        if (w >= r.h) this._skinSprite(bar, SKIN.barFill, { x: r.x, y: r.y + r.h * 0.08, w, h: r.h * 0.84 });
     }
 
     /** 把一張皮貼到格子上：依高度等比縮放，兩端的造型不變形，中段拉長。貼圖還沒到回 false */
