@@ -51,10 +51,23 @@ export function applyWriteback(values: StatValues, delta: StatDelta, seasonAppli
     return { values: out, applied, seasonTotal };
 }
 
-/** 路上事件民心：中 +1、大 +2、小 0（小暫不入帳，待「同行兩人好感」入口確認） */
-export const EVENT_MORALE_BY_REWARD: Record<'小' | '中' | '大', number> = { '小': 0, '中': 1, '大': 2 };
-/** 一趟事件民心合計上限 */
-export const EVENT_MORALE_CAP = 2;
+/** 路上事件民心：中 +1、大 +1（大另有特別演出）、小 0（小只演出不給東西） */
+export const EVENT_MORALE_BY_REWARD: Record<'小' | '中' | '大', number> = { '小': 0, '中': 1, '大': 1 };
+/** 一趟事件民心合計上限（與整趟民心共用每季 ±10 上限，見 applyWriteback） */
+export const EVENT_MORALE_CAP = 1;
+
+/** 成功的事件裡有沒有大／小級距（只給演出用，不入帳；一趟可能多次，只記有無） */
+export function eventHighlightOf(log: ReadonlyArray<{ cardId: string; optionKey: string; success: boolean }>): { big: boolean; small: boolean } {
+    let big = false;
+    let small = false;
+    for (const l of log) {
+        if (!l.success) continue;
+        const g = regionRewardOf(l.cardId, l.optionKey);
+        if (g === '大') big = true;
+        if (g === '小') small = true;
+    }
+    return { big, small };
+}
 
 /** 一趟路上事件的民心合計：只計成功的選項；由各段紀錄（卡＋選項）決定，可重算 */
 export function eventMoraleOf(log: ReadonlyArray<{ cardId: string; optionKey: string; success: boolean }>): number {

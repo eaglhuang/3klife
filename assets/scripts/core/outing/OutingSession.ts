@@ -14,7 +14,7 @@ import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
 import type { BoardTask } from './OutingBoard';
 import { retreatScale } from './OutingRetreat';
-import { eventMoraleOf } from './OutingWriteback';
+import { eventHighlightOf, eventMoraleOf } from './OutingWriteback';
 import type { OutingRouteStop } from './OutingStory';
 import { OutingLane, applyLane, forkOpen } from './OutingFork';
 import { unitOfTroop } from './OutingReveal';
@@ -40,6 +40,8 @@ export interface OutingResult {
     voluntary?: boolean;
     /** 路上事件民心（已夾上限、撤退前的完整量；撤退折扣由結算端處理）；只在記憶體與進行中快照 */
     eventMorale?: number;
+    /** 路上事件演出：有成功的大事件（特別演出）／小事件（只演出一句）；不入帳 */
+    eventHighlight?: { big: boolean; small: boolean };
     /** 這趟走過的路線（執行期紀錄，不進存檔；總結頁用） */
     route: OutingRouteStop[];
 }
@@ -191,6 +193,7 @@ export class OutingSession {
             retreated: true,
             voluntary: true,
             eventMorale: eventMoraleOf(log),
+            eventHighlight: eventHighlightOf(log),
             route: this.route(),
         };
         return this._retreated;
@@ -214,6 +217,7 @@ export class OutingSession {
             skillExp: skillExpReward(this.task.distance),
             retreated: false,
             eventMorale: eventMoraleOf(log),
+            eventHighlight: eventHighlightOf(log),
             route: this.route(),
         };
     }
