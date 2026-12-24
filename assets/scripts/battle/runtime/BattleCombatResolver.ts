@@ -1102,8 +1102,10 @@ export class BattleCombatResolver {
   }
 
   private canAttackGeneral(unit: TroopUnit): boolean {
-    // 韜光養晦：隱匿中的主將本陣打不到
-    if (this.context.state.ougi?.stealth.has(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
+    // 韜光養晦：隱匿中的主將本陣打不到；草船借箭：遠程部隊射本陣也被吸收
+    const defender = unit.faction === Faction.Player ? Faction.Enemy : Faction.Player;
+    if (this.context.state.ougi?.stealth.has(defender)) return false;
+    if (isRangedAttack(unit.attackRange) && this.context.state.ougi?.absorbRanged.has(defender)) return false;
     if (this.isGeneralFleeImmune(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     if (this.isFactionHiddenFrom(unit.faction, unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) {
       return false;

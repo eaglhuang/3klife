@@ -244,5 +244,14 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(900, me.currentHp);
     });
 
+    suite.test('諸葛亮草船借箭：遠程部隊打我方本陣也被吸收', () => {
+        const archer = unit('archer', E, 2, 0, { attackRange: 3 });
+        const ctrl = setup([unit('me', P, 4, 3), archer]);
+        const resolver = (ctrl as unknown as { combatResolver: { buildAttackAction(u: TroopUnit): { targetId: string | null } | null } }).combatResolver;
+        assert.equals(null, resolver.buildAttackAction(archer)!.targetId);
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-2'));
+        assert.equals(null, resolver.buildAttackAction(archer));
+    });
+
     return suite;
 }
