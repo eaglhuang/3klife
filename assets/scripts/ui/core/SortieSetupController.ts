@@ -28,6 +28,7 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
+import { peekOrientation } from './OrientationManager';
 import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
@@ -280,6 +281,7 @@ export class SortieSetupController {
             pickLeadLabel: t('sortie.commander.pick'),
             deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
             pickDeckLabel: t('sortie.deck.pick'),
+            tallyOverviewLabel: t('ui.tally.overview.open'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: t('sortie.none'),
             strategistInfo: t('sortie.strategist.info'),
@@ -320,6 +322,8 @@ export class SortieSetupController {
             btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
+            // 虎符總覽入口只在直版顯示（總覽為直版頁）
+            btnTallyOverview: peekOrientation() === 'portrait' && commander !== null,
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,

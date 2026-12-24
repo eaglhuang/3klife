@@ -26,8 +26,6 @@ import { tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieD
 import { emitDeployDragDebug, isCardTap } from './DeployDragDebug';
 import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
-import { peekOrientation } from '../core/OrientationManager';
-import { dressPremiumPlate } from '../core/PremiumPageSkin';
 import { TallyOverviewPortraitView, type TallyOverviewEntry } from './TallyOverviewPortraitView';
 import { redrawIfDrawKeyChanged } from './ShortBandRedraw';
 import {
@@ -159,6 +157,42 @@ interface PressHandlers {
 }
 
 @ccclass('TigerTallyComposite')
+/** 直屏虎符總覽：戰場列與編制頁共用；statusOf 由呼叫端給（沒有出牌狀態時傳回 null）。回傳的 view 由呼叫端保管。 */
+export function openTallyOverview(
+    canvas: Node,
+    cards: readonly TallyCardData[],
+    statusOf: (data: TallyCardData) => DeployShortfall | null,
+    onClosed: () => void,
+): Promise<TallyOverviewPortraitView | null> {
+    return loadTallyCardTheme().then((theme) => {
+        if (!canvas.isValid) return null;
+        const entries = cards.map((data): TallyOverviewEntry => {
+            const face = buildTallyCardFaceB({ ...localizeTallyCard(data, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, tallyText);
+            return {
+                data,
+                face,
+                accent: theme ? toColor(theme.frameTiers[tallyFrameTierOfCard(theme, face)].accent) : GRAIN_COST_COLOR,
+                shortText: tallyShortBadgeOf(statusOf(data), tallyText)?.text ?? '',
+                peek: () => tallyPeekContentOf(data, statusOf(data)),
+            };
+        });
+        return new TallyOverviewPortraitView(canvas, entries, onClosed);
+    });
+}
+
+/** 長按快覽的內容（戰場列與總覽共用） */
+function tallyPeekContentOf(data: TallyCardData, status: DeployShortfall | null): TallyPeekContent {
+    return buildTallyPeek({
+        name: battleUnitLabel(data.unitType, data.unitName, battleTr),
+        unitType: data.unitType,
+        tier: resolveTallyTier(data),
+        starLevel: resolveTallyStarLevel(data),
+        shortfall: status,
+        effectText: tallyEffectText(localizeTallyCard(data, battleTr)),
+        pending: isTallyCardPendingEffect(data),
+    }, tallyText);
+}
+
 export class TigerTallyComposite extends CompositePanel {
     private _templateBinder: UITemplateBinder | null = null;
     private _cards: TallyCardData[] = [];
@@ -183,9 +217,6 @@ export class TigerTallyComposite extends CompositePanel {
     private readonly _pressTimers: Array<(() => void) | null> = [];
     /** 長按快覽面板：全列只建一個、重用 */
     private _peekNode: Node | null = null;
-    /** Portrait only: the button under the column and the full-page overview it opens. */
-    private _overviewEntry: Node | null = null;
-    private _overview: TallyOverviewPortraitView | null = null;
     private readonly _warnedFallbacks = new Set<string>();
     /** 結束回合被擋的輕閃動畫（PROG-2-10812） */
     private _flashTween: Tween<Node> | null = null;
@@ -204,7 +235,6 @@ export class TigerTallyComposite extends CompositePanel {
         this._press.dispose();
         this._peekNode?.destroy();
         this._peekNode = null;
-        this._overview?.close();
         this._cardPrototype?.destroy();
         this._cardPrototype = null;
         this._extraNodes.clear();
@@ -262,8 +292,6 @@ export class TigerTallyComposite extends CompositePanel {
 
     private readonly _runCanvasResize = (): void => {
         if (!this.isValid || !this._isMounted) return;
-        // The overview is laid out for one screen size; reopen it after a resize.
-        this._overview?.close();
         this._populateCards();
     };
 
@@ -697,86 +725,6 @@ export class TigerTallyComposite extends CompositePanel {
         for (let i = this._cards.length; i < this._cardNodes.length; i++) {
             this._cardNodes[i].active = false;
         }
-        this._syncOverviewEntry();
-    }
-
-    /** Portrait: a button below the last card opens the overview. Landscape keeps the column as it is. */
-    private _syncOverviewEntry(): void {
-        const last = this._cardNodes[Math.min(this._cards.length, this._cardNodes.length) - 1];
-        const cardUi = last?.getComponent(UITransform);
-        if (peekOrientation() !== 'portrait' || !cardUi) {
-            if (this._overviewEntry) this._overviewEntry.active = false;
-            this._overview?.close();
-            return;
-        }
-        let entry = this._overviewEntry;
-        if (!entry || !entry.isValid) {
-            entry = new Node('TallyOverviewEntry');
-            entry.layer = this.node.layer;
-            entry.addComponent(UITransform);
-            const caption = new Node('Caption');
-            caption.layer = entry.layer;
-            caption.addComponent(UITransform).setContentSize(180, 80);
-            const label = caption.addComponent(Label);
-            label.fontSize = 42;
-            label.lineHeight = 50;
-            label.isBold = true;
-            label.overflow = Label.Overflow.SHRINK;
-            label.string = services().i18n.tr('ui.tally.overview.open', '虎符總覽');
-            entry.addChild(caption);
-            entry.on(Node.EventType.TOUCH_END, this.openOverview, this);
-            this.node.addChild(entry);
-            this._overviewEntry = entry;
-        }
-        // 132 design units stay above the 44 css px touch size on a portrait phone.
-        const width = 200;
-        const height = 132;
-        entry.getComponent(UITransform)!.setContentSize(width, height);
-        const card = this._cardRectInSelf(cardUi);
-        const bounds = this._visibleBoundsInSelf();
-        const half = (card.right - card.left) * (cardUi.height / Math.max(1, cardUi.width)) / 2;
-        entry.setPosition(
-            Math.max(bounds.minX + width / 2, (card.left + card.right) / 2),
-            Math.max(bounds.minY + height / 2, card.centerY - half - height / 2 - 8),
-            0,
-        );
-        entry.active = true;
-        void dressPremiumPlate(entry, 'secondary');
-    }
-
-    /** Full-page list of the current cards (tap for detail, hold for the quick view). */
-    public openOverview(): void {
-        if (this._overview?.isOpen || this._cards.length === 0) return;
-        let canvasNode: Node | null = this.node;
-        while (canvasNode && !canvasNode.getComponent(Canvas)) canvasNode = canvasNode.parent;
-        if (!canvasNode) return;
-        this._resetPressAll();
-        void loadTallyCardTheme().then((theme) => {
-            if (!this.isValid || this._overview?.isOpen || !canvasNode?.isValid) return;
-            const entries = this._cards.map((data): TallyOverviewEntry => {
-                const face = buildTallyCardFaceB({ ...localizeTallyCard(data, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, tallyText);
-                return {
-                    data,
-                    face,
-                    accent: theme ? toColor(theme.frameTiers[tallyFrameTierOfCard(theme, face)].accent) : GRAIN_COST_COLOR,
-                    shortText: tallyShortBadgeOf(this._statusOf(data), tallyText)?.text ?? '',
-                    peek: () => this._peekContentOf(data),
-                };
-            });
-            this._overview = new TallyOverviewPortraitView(canvasNode, entries, () => { this._overview = null; });
-        });
-    }
-
-    private _peekContentOf(data: TallyCardData): TallyPeekContent {
-        return buildTallyPeek({
-            name: battleUnitLabel(data.unitType, data.unitName, battleTr),
-            unitType: data.unitType,
-            tier: resolveTallyTier(data),
-            starLevel: resolveTallyStarLevel(data),
-            shortfall: this._statusOf(data),
-            effectText: tallyEffectText(localizeTallyCard(data, battleTr)),
-            pending: isTallyCardPendingEffect(data),
-        }, tallyText);
     }
 
     /**
@@ -896,7 +844,7 @@ export class TigerTallyComposite extends CompositePanel {
     private _showPeek(cardNode: Node, data: TallyCardData): void {
         const cardUi = cardNode.getComponent(UITransform);
         if (!cardUi) return;
-        const content = this._peekContentOf(data);
+        const content = tallyPeekContentOf(data, this._statusOf(data));
 
         let panel = this._peekNode;
         if (!panel || !panel.isValid) {
