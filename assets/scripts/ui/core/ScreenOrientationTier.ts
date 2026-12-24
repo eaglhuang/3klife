@@ -46,10 +46,15 @@ export function isHallIdle(activeHostNames: readonly string[]): boolean {
  * Whether the hall may switch to the design size of `to` right now. Applying it while the hall cannot be reloaded
  * draws the old layout inside the new design size (overlapping panels), so the old design is kept instead.
  * Exception: a landscape-only screen asked the player to rotate, so rotating must take effect.
- * `rebuildsInPlace`: open screens that re-mount their own layout on rotation (sortie setup etc.) do not hold the
- * design size; they need the change event to fire. The hall behind them reloads once they are closed.
+ * `rebuildsInPlace`: when the topmost open screen (names are in sibling order) re-mounts its own layout on rotation
+ * (sortie setup etc.), the design size follows even if other screens are open underneath; it needs the change event
+ * to fire. The hall behind reloads once they are closed.
  */
 export function mayApplyHallOrientation(hallReady: boolean, activeHostNames: readonly string[], to: 'portrait' | 'landscape', table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS, rebuildsInPlace: (hostName: string) => boolean = () => false): boolean {
-    if (hallReady && isHallIdle(activeHostNames.filter((n) => !rebuildsInPlace(n)))) return true;
+    const blockers = activeHostNames.filter((n) => !HALL_IDLE_HOSTS.has(n));
+    const top = blockers[blockers.length - 1];
+    // 看得到的是最上面那頁：它會自己換版面就放行，下面蓋住的頁面（例如還沒選完的出身頁）不擋
+    if (top !== undefined && rebuildsInPlace(top)) return true;
+    if (hallReady && top === undefined) return true;
     return to === 'landscape' && activeHostNames.some((n) => tierOf(n, table) === 'landscape');
 }

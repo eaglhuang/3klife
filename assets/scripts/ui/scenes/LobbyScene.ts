@@ -6539,6 +6539,8 @@ export class LobbyScene extends Component {
 
     /** 開著時會自己換版面的宿主：不需要為它按住舊設計尺寸（否則收不到方向改變，停在舊的窄版面） */
     private _hostRebuildsOnRotate(name: string): boolean {
+        // 虎符總覽不換版面，但編制頁重建時會把它收掉
+        if (name === 'TallyOverviewPortrait') return true;
         const host = this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName(name)?.getComponent(UIScreenPreviewHost);
         return !!host?.rebuildWhileVisible && host.hasPortraitVariant;
     }
