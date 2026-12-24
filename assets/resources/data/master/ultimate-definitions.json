@@ -730,7 +730,7 @@
       "templateId": "GEN_WEI_CAO_CAO",
       "slot": 5,
       "name": "天下歸心",
-      "description": "嘗試招降全體敵軍，依魅力差判定成功率。",
+      "description": "嘗試招降全體敵軍，基本成功率 10%，依魅力差增減，最高 30%。",
       "unlockReincarnation": 5,
       "vitalityCostPct": 0.1,
       "scalingStat": "cha",

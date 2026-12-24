@@ -33,8 +33,8 @@ export const OUGI_PARAMS = {
     rescueHealPct: 0.3,
     charmMissChance: 0.25,
     charmTurns: 2,
-    surrenderBase: 0.2,
-    surrenderMax: 0.6,
+    surrenderBase: 0.1,
+    surrenderMax: 0.3,
     surrenderTurns: 9999,
     stealthTurns: 1,
     defectTurns: 2,
@@ -299,7 +299,7 @@ const diaoChan1: OugiEffect = (i) => {
     return done(i, deltas, ['charm-front']);
 };
 
-/** 曹操・天下歸心：嘗試招降全體敵軍，成功率依魅力差 */
+/** 曹操・天下歸心：嘗試招降全體敵軍，基本成功率 10%，依魅力差增減，最高 30% */
 const caoCao5: OugiEffect = (i) => {
     const caster = i.context.getCasterGeneral(i.faction);
     const enemyGeneral = i.state.getGeneral(opponentOf(i.faction));

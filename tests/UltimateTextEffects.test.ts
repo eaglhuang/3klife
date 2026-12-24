@@ -160,6 +160,20 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(E, b.faction);
     });
 
+    suite.test('曹操天下歸心：成功率最高 30%，魅力相同時 10%', () => {
+        const run = (random: number, evenCha: boolean): Faction => {
+            const u = unit('a', E, 2, 5);
+            const ctrl = setup([u], random);
+            if (evenCha) (ctrl.state.playerGeneral as unknown as { cha: number }).cha = ctrl.state.enemyGeneral!.cha;
+            cast(ctrl, 'ult-cao-cao-5');
+            return u.faction;
+        };
+        assert.equals(P, run(0.29, false));
+        assert.equals(E, run(0.31, false));
+        assert.equals(P, run(0.09, true));
+        assert.equals(E, run(0.11, true));
+    });
+
     suite.test('司馬懿韜光養晦：隱匿到回合結束，現身回滿 SP', () => {
         const me = unit('me', P, 2, 1);
         const ctrl = setup([me]);
