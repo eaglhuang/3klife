@@ -12,6 +12,7 @@ import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../c
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { buildOutingStory, harvestOf, type OutingStoryView } from '../../core/outing/OutingStory';
+import type { OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
 import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf, type OutingAttrStats } from '../../core/outing/OutingPresentation';
@@ -100,8 +101,10 @@ export class OutingFlow {
     /** 天氣視覺（只畫氣氛，螢幕層；不影響判定與獎勵）：季節序號由呼叫端給 */
     private _ambient: Node | null = null;
     private _seasonIndex = 1;
-    /** 總結頁按下「看獎勵」時呼叫（大廳據此才顯示統一領獎畫面） */
-    private _onStoryDone: (() => void) | null = null;
+    /** 總結頁按下「看獎勵」時呼叫：大廳顯示統一領獎畫面（如有），回傳這趟實得的領獎呈現 */
+    private _onStoryDone: (() => OutingRewardPlan | null | Promise<OutingRewardPlan | null>) | null = null;
+    /** 結算完成的訊號（成功或失敗都會 resolve）；按看獎勵前要等它 */
+    private _settled: Promise<void> = Promise.resolve();
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
@@ -118,7 +121,7 @@ export class OutingFlow {
     private readonly _host: Node;
 
     /** 總結頁按鈕的接線：大廳傳入，按下後才顯示統一領獎畫面 */
-    public setStoryDone(cb: () => void): void { this._onStoryDone = cb; }
+    public setStoryDone(cb: () => OutingRewardPlan | null | Promise<OutingRewardPlan | null>): void { this._onStoryDone = cb; }
 
     /** 季節序號（1 春 .. 4 冬，與 GameClock.currentSeason 同義） */
     public setSeasonIndex(index: number): void { this._seasonIndex = index; }
@@ -315,9 +318,9 @@ export class OutingFlow {
         // 沒有可結算的（第一段就撤退）：清掉快照
         if (!r) { this._inflight?.clear(); this._showBoard(); return; }
         // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
-        if (!this._finishedReported) { this._finishedReported = true; void this._settle(r); }
+        if (!this._finishedReported) { this._finishedReported = true; this._settled = this._settle(r); }
         const story = buildOutingStory(r.route, harvestOf(r, this._boxNameOf(r)), r.retreated, (key, zh) => (key ? tr(key, zh) : zh));
-        if (!story) { this._showResultPanel(r); return; }
+        if (!story) { void this._afterStory(r); return; }
         this._showStory(r, story);
     }
 
@@ -333,7 +336,7 @@ export class OutingFlow {
         const body = `${story.lines.join('\n')}\n\n${story.harvest}`;
         const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
         this._panel.show(title, body, [
-            { label: t('ui.outing.story.next', '看獎勵'), highlight: true, onClick: () => { this._onStoryDone?.(); this._showResultPanel(r); } },
+            { label: t('ui.outing.story.next', '看獎勵'), highlight: true, onClick: () => { void this._afterStory(r); } },
         ], {
             image: this._task ? OUTING_FAMILY_ART[this._task.family] : undefined,
             team,
@@ -341,8 +344,31 @@ export class OutingFlow {
         });
     }
 
-    private _showResultPanel(r: OutingResult): void {
-        this._last = () => this._showResultPanel(r);
+    /** 總結頁之後：等結算完，大廳顯示領獎（如有）；有領獎或有盲盒才進結果面板，否則顯示「平安回來了」 */
+    private async _afterStory(r: OutingResult): Promise<void> {
+        await this._settled;
+        const plan = (await this._onStoryDone?.()) ?? null;
+        const drop = plan?.moraleDrop ?? 0;
+        if ((plan?.hasReward ?? false) || r.box) { this._showResultPanel(r, drop); return; }
+        this._showFarewell(r, drop);
+    }
+
+    /** 民心被扣的小字（只在總結之後的面板出現，不進領獎畫面） */
+    private _moraleDropLine(drop: number): string {
+        return drop < 0 ? `\n${t('ui.outing.result.morale_drop', '民心 {0}（撤退的代價）', drop)}` : '';
+    }
+
+    private _showFarewell(r: OutingResult, drop: number): void {
+        this._last = () => this._showFarewell(r, drop);
+        const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
+        this._panel.show(t('ui.outing.farewell.title', '平安回來了'), `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}`, [
+            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
+            { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
+        ]);
+    }
+
+    private _showResultPanel(r: OutingResult, drop = 0): void {
+        this._last = () => this._showResultPanel(r, drop);
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
         const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
@@ -350,11 +376,11 @@ export class OutingFlow {
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
             { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ];
-        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}`, tail); return; }
+        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}`, tail); return; }
         // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
-        this._panel.show(title, `${lines}\n\n${r.bubble}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
+        this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
             { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
             ...tail,
         ]);
