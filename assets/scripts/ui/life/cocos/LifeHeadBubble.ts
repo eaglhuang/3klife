@@ -4,7 +4,8 @@
  * 街上 overlay 開著時由 StreetQHeadProto 畫，這裡不重複畫（見 StreetBubbleEvents.shouldDrawFallbackBubble）。
  * 同一武將新泡泡取代舊的；LIFE_HEAD_BUBBLE_SEC 秒後移除。找不到節點時不畫（呼叫端已有 toast）。
  */
-import { Color, Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
+import { Color, Graphics, Label, Node, sys, Tween, tween, UITransform } from 'cc';
+import { sunBeamDeviceTier } from '../../../core/systems/HallWeather';
 import { layoutBubble } from '../LifeTextLayout';
 import { BUBBLE_MARGIN, placeBubble } from '../LifeBubblePlace';
 import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
@@ -24,6 +25,18 @@ const MIN_W = 80;
 
 /** 每位武將目前掛著的泡泡（key＝武將 id），新的來了就先移除舊的 */
 const shown = new Map<string, Node>();
+
+/** 同畫面最多幾個泡泡；弱機（沿用大廳特效的效能分級）減半 */
+export function bubbleCap(): number {
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    const memoryGb: unknown = nav ? Reflect.get(nav, 'deviceMemory') : undefined;
+    const tier = sunBeamDeviceTier({
+        isMobile: sys?.isMobile === true,
+        memoryGb: typeof memoryGb === 'number' ? memoryGb : undefined,
+        cores: nav?.hardwareConcurrency,
+    });
+    return tier === 'off' ? 1 : 2; // off＝弱手機
+}
 
 /** zoom＝世界層目前的放大倍率（泡泡反向補償，字不跟著放大）；font＝依畫面大小定的固定字級 */
 export type ScaledView = BubbleView & { zoom?: number; font?: number };
@@ -49,6 +62,11 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
     for (let i = painted.length - 1; i >= 0; i--) {
         const p = painted[i];
         if (p.anchor === anchor || !p.box.isValid || !p.anchor.isValid) painted.splice(i, 1);
+    }
+    // 超過上限：收掉最舊的
+    while (painted.length >= bubbleCap()) {
+        const old = painted.shift()!;
+        if (old.box.isValid) { Tween.stopAllByTarget(old.box); old.box.destroy(); }
     }
     const ax = anchor.position?.x ?? 0;
     const ay = anchor.position?.y ?? 0;

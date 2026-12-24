@@ -171,12 +171,12 @@ export function theaterOf(input: Pick<LifeHappeningInput, 'kind' | 'targetId'>):
 
 // ─── 進大街保底（雙人互動、一齣劇情） ───────────────────────────────────────
 
-/** 進大街後幾秒還沒有雙人互動就強制配一組（要求 60 秒內看得到） */
-export const OPENING_DUO_SEC = 20;
+/** 進大街後幾秒還沒有雙人互動就強制配一組（要求 5 秒內看得到） */
+export const OPENING_DUO_SEC = 2;
 /** 幾秒還沒演過劇情就保底演一齣（要求 180 秒內） */
 export const OPENING_DRAMA_SEC = 100;
 /** 保底排不出來（人還沒走到、被擋住）多久後再試 */
-export const OPENING_RETRY_SEC = 3;
+export const OPENING_RETRY_SEC = 1;
 
 /** 本次進大街的保底計時：時間照走（首訪帶路／尋找、疊層都不凍結），只記在記憶體 */
 export class LifeStoryOpening {

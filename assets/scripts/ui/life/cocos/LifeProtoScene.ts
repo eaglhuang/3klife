@@ -96,7 +96,7 @@ import { LifeStoryHost } from './LifeStoryHost';
 import { theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
 import type { StoryHostActor } from './LifeStoryHost';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
-import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
+import { actualPastScenes, whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
 import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
@@ -187,7 +187,7 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
 import { LIFE_PROFILE_PAGE, LifeProfilePage, type LifeProfileData, type ProfileBondView } from './LifeProfilePage';
-import { bestRelation, profileEvents, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
+import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
@@ -1817,9 +1817,11 @@ export class LifeProtoScene extends Component {
         const entry = this.findRoster(true).find((e) => e.generalId === lifeId);
         // 本頁的作息連今天走過的一起列
         if (entry && this.actors.some((a) => a.id === lifeId)) {
+            // 今天走過的格子：有實際事件（打工、大事等）的時段以實際地點為準，其餘照公式
+            const actualPast = actualPastScenes(this.story?.actualSpotsOf(lifeId, realId) ?? [], this.absSeason(), this.slotSeq);
             entry.itinerary = this.scheduleProvider.itinerary({
                 data: this.lifeData, quarter: this.quarter, states: this.states, personId: lifeId,
-                currentSlotSeq: this.slotSeq, currentSceneId: entry.sceneId || null, includePast: true,
+                currentSlotSeq: this.slotSeq, currentSceneId: entry.sceneId || null, includePast: true, actualPast,
             });
         }
         const close = (): void => { delete this.pageClosers[LIFE_PROFILE_PAGE]; page.close(); };
@@ -1854,16 +1856,17 @@ export class LifeProtoScene extends Component {
             const key = this.registry.getScene(id)?.nameKey;
             return key ? this.t(key) : '';
         };
-        // 知道他在哪多少，沿用找人頁的判斷（場景以下的等級＝上鎖）
+        // 他此刻在哪、在做什麼永遠看得到；找人頁的判斷只用來知道他是否不在街上
         const view = entry && new FindPersonResolver(this.registry).resolve(entry, this.opts.find?.intel() ?? this.cfg.intel);
         let place: LifeProfileData['place'] = null;
         let awayText = '';
         if (view?.away) awayText = findSentence(view, (k, ...a) => this.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a)).short;
-        else if (view) place = view.jump && view.level >= 2 ? { sceneId: entry!.sceneId, sceneName: sceneName(entry!.sceneId) } : 'locked';
+        else if (entry?.sceneId) place = { sceneId: entry.sceneId, sceneName: sceneName(entry.sceneId) };
         const file = session.lifeFileOf(realId);
         const bond = (r: ProfileRelation | null): ProfileBondView | null =>
             r ? { target: r.target, name: nameById(r.target), reasonKey: relationReasonKey(r) } : null;
         const mood = session.mindMoodOf(realId);
+        const eventsNeed = session.lifeUnlockNeed(realId, 'events');
         return {
             realId,
             name: nameById(realId),
@@ -1873,11 +1876,13 @@ export class LifeProtoScene extends Component {
             awayText,
             figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
             timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
-            events: session.lifeSectionOpen(realId, 'events')
-                ? profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '' }))
-                : 'locked',
-            best: session.lifeSectionOpen(realId, 'bonds') ? bond(bestRelation(file.relations)) : 'locked',
-            worst: session.lifeSectionOpen(realId, 'grudges') ? bond(worstRelation(file.relations)) : 'locked',
+            timelineNeed: session.lifeUnlockNeed(realId, 'places'),
+            events: profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '', locked: !profileEventPublic(e.type) && !!eventsNeed })),
+            eventsNeed,
+            best: bond(bestRelation(file.relations)),
+            bestNeed: session.lifeUnlockNeed(realId, 'bonds'),
+            worst: bond(worstRelation(file.relations)),
+            worstNeed: session.lifeUnlockNeed(realId, 'grudges'),
         };
     }
 

@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import type { OccupancyRecord } from '../assets/scripts/shared/occupancy/OccupancyTypes';
-import { whereaboutsOf, dayItinerary, NOT_AWAY } from '../assets/scripts/core/life/LifeWhereabouts';
+import { whereaboutsOf, dayItinerary, actualPastScenes, NOT_AWAY } from '../assets/scripts/core/life/LifeWhereabouts';
 import { buildSnapshot, defaultStatesFromRoster, activeRosterIds } from '../assets/scripts/core/life/LifeSceneChooser';
 import type { LifeData } from '../assets/scripts/core/life/types';
 
@@ -147,6 +147,30 @@ export function createLifeWhereaboutsSuite(): TestSuite {
 
     suite.test('找不到該人（不在名冊）回空陣列', () => {
         assert.equals(0, dayItinerary({ data, quarter: 1, states, personId: 'nobody_xyz', currentSlotSeq: 0 }).length);
+    });
+
+    suite.test('實際事件地點：只取同季、同一天、過去的時段；同時段取最後一件', () => {
+        const m = actualPastScenes([
+            { season: 5, slotSeq: 15, sceneId: 'zz_first' },
+            { season: 5, slotSeq: 15, sceneId: 'zz_last' },
+            { season: 4, slotSeq: 14, sceneId: 'zz_oldseason' },
+            { season: 5, slotSeq: 7, sceneId: 'zz_otherday' },
+            { season: 5, slotSeq: 17, sceneId: 'zz_now' },
+            { season: 5, slotSeq: 16, sceneId: '' },
+        ], 5, 17);
+        assert.equals(1, m.size, '只留一格');
+        assert.equals('zz_last', m.get(15) as string);
+    });
+
+    suite.test('本日行程：過去時段有實際地點就用它，目前時段與其他格不變', () => {
+        const cur = 7 * 2 + 3; // seq 17：第 3 日第 4 時段
+        const base = dayItinerary({ data, quarter: 1, states, personId: who, currentSlotSeq: cur, includePast: true });
+        const actualPast = new Map<number, string>([[15, 'zz_real']]);
+        const it = dayItinerary({ data, quarter: 1, states, personId: who, currentSlotSeq: cur, includePast: true, actualPast });
+        const hit = it.find((e) => e.past && e.slot === 2 && e.endSlot === 2);
+        assert.isTrue(!!hit, '第 2 時段單獨成段');
+        assert.equals('zz_real', (hit as { sceneId: string }).sceneId);
+        assert.equals(base.find((e) => e.current)?.sceneId, it.find((e) => e.current)?.sceneId, '目前時段不變');
     });
 
     return suite;

@@ -6,6 +6,8 @@
  */
 import { BIO_SECTION_MIN_LEVEL, familiarityLevel, type BioSection } from '../../shared/LifeBiographyView';
 
+export { bioUnlockNeed as profileUnlockNeed, type UnlockNeed } from '../../shared/LifeBiographyView';
+
 /** 卡片放得下幾件；超過就只列一部分並給「看全部」 */
 export const PROFILE_EVENT_ROWS = 4;
 
@@ -17,7 +19,10 @@ export const PROFILE_EVENT_TYPES: readonly string[] = [
 export interface ProfileRelation { target: string; kind: string; strength: number; cause: string; brief?: boolean }
 export interface ProfileEvent { type: string; season: number; target: string }
 
-export type Locked = 'locked';
+/** 公開的大事（大家都知道，不上鎖）；其餘是私事，要熟了才看得到 */
+export const PROFILE_PUBLIC_EVENT_TYPES: readonly string[] = ['sworn', 'married', 'bigWin', 'rewarded', 'beautyFirst', 'beautyPlace'];
+
+export const profileEventPublic = (type: string): boolean => PROFILE_PUBLIC_EVENT_TYPES.indexOf(type) >= 0;
 
 export function profileSectionOpen(
     section: BioSection,
