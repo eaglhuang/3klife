@@ -178,14 +178,14 @@
     },
     {
       "key": "life.work.out_ferry.great.2",
-      "zhTW": "這條大魚，被老闆搶去加菜。",
+      "zhTW": "大魚被老闆搶去加菜。",
       "screen": "life",
       "maxWidth": 12,
       "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
     },
     {
       "key": "life.work.out_ferry.ok.1",
-      "zhTW": "一竿一竿等，等到日頭西斜。",
+      "zhTW": "一竿一竿等到日頭西斜。",
       "screen": "life",
       "maxWidth": 12,
       "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
@@ -199,14 +199,14 @@
     },
     {
       "key": "life.work.out_ferry.flop.1",
-      "zhTW": "沒釣到魚，先釣起一隻靴子。",
+      "zhTW": "沒釣到魚，先釣起靴子。",
       "screen": "life",
       "maxWidth": 12,
       "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
     },
     {
       "key": "life.work.out_ferry.flop.2",
-      "zhTW": "甩竿太用力，人跟著掉進河裡。",
+      "zhTW": "甩竿太猛，人栽進河裡。",
       "screen": "life",
       "maxWidth": 12,
       "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"

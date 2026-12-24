@@ -34,7 +34,7 @@ export function createLifeWorkPlayerSceneSuite(): TestSuite {
     const suite = new TestSuite('LifeWorkPlayerScene（打工接進玩家大街）');
 
     suite.test('工作店就是四家店；非工作店不出現來打工鈕', () => {
-        assert.equals(WORK_VENUE_IDS.slice().sort().join(), ['mkt_grocery', 'mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'out_ferry'].join());
+        assert.equals(WORK_VENUE_IDS.slice().sort().join(), ['mkt_grocery', 'mkt_pharmacy', 'mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'out_ferry'].join());
         assert.isTrue(isWorkVenue('mkt_tavern'));
         assert.isFalse(isWorkVenue('gov_library'));
     });
