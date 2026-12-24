@@ -3,8 +3,9 @@
  * hero, a reveal flash that one tap skips, and the two-button confirm card.
  * Texts and rules come from core/systems/GachaTenPortraitModel.
  */
-import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { BlockInputEvents, Button, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import type { GachaTenConfirm, GachaTenConfirmSide } from '../../core/systems/GachaTenPortraitModel';
+import { PremiumButton } from '../components/PremiumButton';
 
 const GOLD_LIGHT = new Color(255, 226, 140, 255);
 const SILVER_LIGHT = new Color(224, 236, 255, 255);
@@ -12,6 +13,10 @@ const RAYS_NODE = 'HeroRays';
 const RAY_COUNT = 16;
 const RAY_RADIUS = 760;
 const REVEAL_SECONDS = 0.7;
+const PLATE_NODE = 'PremiumPlate';
+/** Glow centre above the middle of the page, where the hero stands */
+const BACKDROP_CENTRE_Y = 320;
+const BACKDROP_RADIUS = 1200;
 /** Larger than any screen in design units, so shades need no resize handling */
 const COVER = 6000;
 
@@ -26,6 +31,59 @@ function child(parent: Node, name: string, w = 0, h = 0, x = 0, y = 0): Node {
 
 function tint(color: Color, alpha: number): Color {
     return new Color(color.r, color.g, color.b, alpha);
+}
+
+/** Royal blue radial backdrop under the showcase, instead of the landscape page's indoor art */
+export function drawRoyalBackdrop(stage: Node, showcase: Node): void {
+    const existing = stage.getChildByName('RoyalBackdrop');
+    if (existing) return;
+    const node = child(stage, 'RoyalBackdrop', COVER, COVER);
+    node.setSiblingIndex(showcase.getSiblingIndex());
+    const g = node.addComponent(Graphics);
+    const edge = new Color(10, 24, 68, 255);
+    const centre = new Color(52, 112, 214, 255);
+    g.fillColor = edge;
+    g.rect(-COVER / 2, -COVER / 2, COVER, COVER);
+    g.fill();
+    // Many faint rings of growing brightness read as a smooth radial gradient
+    const rings = 40;
+    for (let i = 1; i <= rings; i += 1) {
+        const t = i / rings;
+        const mix = (from: number, to: number): number => Math.round(from + (to - from) * t);
+        g.fillColor = new Color(mix(edge.r, centre.r), mix(edge.g, centre.g), mix(edge.b, centre.b), 255);
+        g.circle(0, BACKDROP_CENTRE_Y, BACKDROP_RADIUS * (1 - t) + 120);
+        g.fill();
+    }
+}
+
+/**
+ * Puts the shared premium plate on a layout button. Display only: the layout node keeps its own
+ * click handler, so the flow and its double-tap guard stay as they are.
+ */
+export function dressLayoutButton(button: Node, kind: 'primary' | 'secondary', caption: string, note: Node | null): void {
+    const box = button.getComponent(UITransform);
+    if (!box) return;
+    const own = button.getComponent(Sprite);
+    if (own) own.enabled = false;
+    const painted = button.getComponent(Graphics);
+    if (painted) painted.enabled = false;
+    const label = button.getComponent(Label);
+    if (label) label.enabled = false;
+    const press = button.getComponent(Button);
+    if (press) {
+        press.transition = Button.Transition.SCALE;
+        press.zoomScale = 0.96;
+    }
+    const plate = button.getChildByName(PLATE_NODE) ?? child(button, PLATE_NODE);
+    for (const other of button.children) other.active = other === plate || other === note;
+    plate.setSiblingIndex(0);
+    plate.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height, 0);
+    PremiumButton.attach(plate, { kind, text: caption, width: box.width, height: box.height, interactive: false });
+    if (!note) return;
+    // The cost line sits under the plate, in the blank bottom strip
+    const widget = note.getComponent(Widget);
+    if (widget) widget.enabled = false;
+    note.setPosition((0.5 - box.anchorX) * box.width, -box.anchorY * box.height - 22, 0);
 }
 
 /** One rays node per showcase, centred on the hero portrait and drawn below everything else */
@@ -160,13 +218,14 @@ export function openTenConfirm(screen: Node, options: GachaTenDialogOptions): No
         mark(panel, yes, 130, 40);
         text(panel, view.caption, 36, Color.WHITE, -100, 420);
         const button = child(panel, 'Button', 400, 160, 0, -235);
-        box(button, 400, 160, 40, yes ? new Color(46, 104, 214, 255) : gold, Color.WHITE);
-        text(button, view.button, 52, yes ? Color.WHITE : new Color(70, 46, 12, 255), 0, 370);
-        button.on(Node.EventType.TOUCH_END, () => {
-            if (done) return;
-            done = true;
-            root.destroy();
-            if (yes) options.onYes();
+        PremiumButton.attach(button, {
+            kind: yes ? 'secondary' : 'primary', text: view.button, width: 400, height: 160,
+            onClick: () => {
+                if (done) return;
+                done = true;
+                root.destroy();
+                if (yes) options.onYes();
+            },
         });
         return picture;
     };

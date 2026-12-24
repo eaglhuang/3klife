@@ -25,7 +25,7 @@ import {
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
 import { gachaTenSubtitle, isPlainBatch, leaveConfirm, rerollConfirm } from '../../core/systems/GachaTenPortraitModel';
-import { drawHeroRays, openTenConfirm, playReveal } from './GachaTenPortraitFx';
+import { dressLayoutButton, drawHeroRays, drawRoyalBackdrop, openTenConfirm, playReveal } from './GachaTenPortraitFx';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
 import { centeredTop } from './GachaFitRules';
@@ -520,7 +520,7 @@ export class GachaFlowCoordinator {
         this._showcaseIntros.clear();
         this._showRealStars = badges !== null;
         this._applyNotice(binder);
-        this._showBackdrop(binder);
+        if (!portrait) this._showBackdrop(binder);
         this._bindCardTaps(binder, results.length, hideHero);
         this._markSpeaking(binder, topResult && !hideHero ? results.indexOf(topResult) : -1);
         if (topResult) this._announceShowcase(binder, topResult.general.id, false);
@@ -556,6 +556,11 @@ export class GachaFlowCoordinator {
             repullNode.getComponent(Button) ?? repullNode.addComponent(Button);
             repullNode.off(Button.EventType.CLICK, this._onResultRepullTen, this);
             repullNode.on(Button.EventType.CLICK, this._onResultRepullTen, this);
+        }
+        // Portrait buttons wear the shared premium plates: gold for keeping, royal blue for repulling
+        if (portrait) {
+            if (backNode) dressLayoutButton(backNode, 'primary', backText, null);
+            if (repullNode) dressLayoutButton(repullNode, 'secondary', repullText, flow.costText ? binder.getNode('GachaPullResult_repull_cost') : null);
         }
     }
 
@@ -727,6 +732,16 @@ export class GachaFlowCoordinator {
             frame.roundRect(-box.width / 2 - grow, -box.height / 2 - grow, box.width + grow * 2, box.height + grow * 2, 14);
             frame.stroke();
         }
+        // Portrait: a white pointer above the chosen avatar
+        if (this._portraitPage) {
+            const top = box.height / 2 + 6;
+            frame.fillColor = Color.WHITE;
+            frame.moveTo(-20, top + 20);
+            frame.lineTo(20, top + 20);
+            frame.lineTo(0, top - 2);
+            frame.close();
+            frame.fill();
+        }
     }
 
     /** 室內底圖：墊在立繪和面板後面，畫面收起時放開大圖 */
@@ -839,6 +854,7 @@ export class GachaFlowCoordinator {
         const showcase: Node | null = binder.getNode('GachaPullResult_hero_showcase');
         const hero: Node | null = binder.getNode('GachaPullResult_hero_portrait');
         if (!stage?.parent || !showcase || !hero) return;
+        drawRoyalBackdrop(stage, showcase);
         playReveal(stage.parent, drawHeroRays(showcase, hero, plain), plain);
     }
 
