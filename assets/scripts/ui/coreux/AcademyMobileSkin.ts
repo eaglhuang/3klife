@@ -4,22 +4,31 @@
  * 選課頁與上課頁共用；版面元件不散寫色碼，一律從這裡取。
  * 圓角與框線是 UxStyle 單位（直式除以 2）；PILL＝半圓端。
  */
+import paletteJson from '../../../resources/ui-spec/ui-palette.json';
+import { parsePaletteFile } from '../core/UIPalette';
 import type { UxButton, UxPaintSpec, UxRect, UxShape } from './UxDraw';
 import type { AcademyStatKey } from './AcademyMobileTypes';
 
 export const PILL = 999;
 
+/** 共用色票入口（ui-palette.json）的「生活模擬」套；不看入口的 enabled 開關（那只管 design tokens 疊色） */
+const LIFE = parsePaletteFile(paletteJson)?.styles.D;
+/** 入口的值形如「#3fb6e6 天藍」，只取色碼；讀不到時用後面的備援值 */
+const hex = (value: string | undefined, fallback: string): string => /#[0-9a-fA-F]{6}/.exec(value ?? '')?.[0] ?? fallback;
+const dimColor = (name: string, fallback: string): string => hex(LIFE?.五維?.[name], fallback);
+
+/** 色票入口沒有的色（dim、panel、深淺變化、底槽、心情等）直接寫在這裡 */
 export const SKIN = {
-    ink: '#1d4457',
+    ink: hex(LIFE?.底色墨, '#1d4457'),
     dim: '#5f7f8c',
-    white: '#ffffff',
+    white: hex(LIFE?.主色?.[2], '#ffffff'),
     /** 面板白 95% */
     panel: '#fffffff2',
-    wood: '#d9aa6a',
-    sky: '#3fb6e6',
-    teal: '#2fb89a', tealDeep: '#14806a', mint: '#d8f7ee',
-    gold: '#f7c948', goldDeep: '#8a5a00', goldPale: '#fff3c4',
-    pink: '#ff9bb8',
+    wood: hex(LIFE?.輔色?.[2], '#d9aa6a'),
+    sky: hex(LIFE?.主色?.[0], '#3fb6e6'),
+    teal: hex(LIFE?.主色?.[1], '#2fb89a'), tealDeep: '#14806a', mint: '#d8f7ee',
+    gold: hex(LIFE?.輔色?.[0], '#f7c948'), goldDeep: '#8a5a00', goldPale: '#fff3c4',
+    pink: hex(LIFE?.輔色?.[1], '#ff9bb8'),
     coral: '#e0574a',
     slate: '#33566a',
     track: '#d5e6ee',
@@ -29,7 +38,10 @@ export const SKIN = {
     mist: '#eaf7ff38',
     offFill: '#c9d5da', offText: '#5f737d',
     /** 五維色（武紅、統藍、智紫、政青綠、魅粉） */
-    stat: { str: '#e0574a', lea: '#2c9fdc', int: '#8b6bd8', pol: '#2fb89a', cha: '#f2799c' } as Readonly<Record<AcademyStatKey, string>>,
+    stat: {
+        str: dimColor('武', '#e0574a'), lea: dimColor('統', '#2c9fdc'), int: dimColor('智', '#8b6bd8'),
+        pol: dimColor('政', '#2fb89a'), cha: dimColor('魅', '#f2799c'),
+    } as Readonly<Record<AcademyStatKey, string>>,
     /** 五維淡底（選中的屬性格） */
     statPale: { str: '#fde6e3', lea: '#def1fb', int: '#ece5fa', pol: '#ddf5ef', cha: '#fde6ed' } as Readonly<Record<AcademyStatKey, string>>,
     mood: { EXCELLENT: '#2fb86a', GOOD: '#3cc47c', NORMAL: '#f7c948', LOW: '#f0913e', VERY_LOW: '#e0574a' } as Readonly<Record<string, string>>,
