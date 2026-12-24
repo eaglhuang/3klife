@@ -373,11 +373,22 @@ export class OutingFlow {
         return this._box?.kinds[r.box.kind]?.name ?? r.box.kind;
     }
 
+    /** 路上事件演出（不入帳）：大事件一段特別演出、小事件一句好笑的話 */
+    private _eventPerformLines(r: OutingResult): string {
+        const h = r.eventHighlight;
+        if (!h) return '';
+        let out = '';
+        if (h.big) out += `\n\n${t('ui.outing.story.event_big', '路上遇到大事：全隊停下來看了一場好戲，大家記了很久。')}`;
+        if (h.small) out += `\n\n${t('ui.outing.story.event_small', '路上遇到小事：有人差點把帽子丟進水溝，大家笑了一路。')}`;
+        return out;
+    }
+
     /** 這趟的故事（總結頁）：路線圖＋每段一句＋最大收穫；按「看獎勵」才接統一領獎畫面與原本的結果面板 */
     private _showStory(r: OutingResult, story: OutingStoryView): void {
         this._last = () => this._showStory(r, story);
         const title = r.retreated ? t('ui.outing.story.title_retreat', '這趟的故事（撤退）') : t('ui.outing.story.title', '這趟的故事');
-        const body = `${story.lines.join('\n')}\n\n${story.harvest}`;
+        const perform = this._eventPerformLines(r);
+        const body = `${story.lines.join('\n')}${perform}\n\n${story.harvest}`;
         const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
         this._panel.show(title, body, [
             { label: t('ui.outing.story.next', '看獎勵'), highlight: true, onClick: () => { void this._afterStory(r); } },

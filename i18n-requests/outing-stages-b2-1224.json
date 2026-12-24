@@ -805,6 +805,20 @@
       "screen": "outing",
       "maxWidth": 16,
       "note": "出巡結果面板：路上事件帶來的民心增量（單獨一行）。"
+    },
+    {
+      "key": "ui.outing.story.event_big",
+      "zhTW": "路上遇到大事：全隊停下來看了一場好戲，大家記了很久。",
+      "screen": "outing",
+      "maxWidth": 40,
+      "note": "出巡總結頁：路上大事件的特別演出（不入帳）。"
+    },
+    {
+      "key": "ui.outing.story.event_small",
+      "zhTW": "路上遇到小事：有人差點把帽子丟進水溝，大家笑了一路。",
+      "screen": "outing",
+      "maxWidth": 40,
+      "note": "出巡總結頁：路上小事件的一句演出（不給東西）。"
     }
   ]
 }
