@@ -494,6 +494,7 @@ import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/A
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
+import { AcademyEnrollPage } from '../coreux/AcademyEnrollPage';
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
@@ -2055,6 +2056,7 @@ export class LobbyScene extends Component {
             onChange: (ledger) => { void this._academyFlow?.recordBorrowLedger(ledger); },
         }) : null;
         const formationPage = new AcademyFormationPage();
+        const enrollPage = new AcademyEnrollPage({ lookup: (key) => services().i18n.t(key), onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler) });
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
             // 學府台詞（PROG-2-11573／11578）：沒接就不顯示台詞；性格取入學武將，查不到回空字串由選句器退回預設
             lineBank: this._academyLines,
@@ -2067,6 +2069,8 @@ export class LobbyScene extends Component {
             lastGraduate: () => session.lastAcademyGraduate,
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
+            // 直式手機版入學畫面（旗標關或橫屏時維持原版）
+            enrollPage: ACADEMY_MOBILE_UI_ON ? (host, data, press) => { enrollPage.sync(host.node, data, press); } : undefined,
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),

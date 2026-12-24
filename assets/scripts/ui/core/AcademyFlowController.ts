@@ -157,6 +157,7 @@ import {
     type AcademySupportFormationState,
 } from './AcademySupportFormationView';
 import type { FormationMentorInfo, FormationPageData } from '../coreux/AcademyFormationMobileLayout';
+import type { AcademyEnrollPageData } from '../coreux/AcademyEnrollMobileLayout';
 import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
 import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
 import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -316,6 +317,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 直式手機版支援編組畫面：每次編組畫面更新時帶資料與按鈕分派（action＝按鈕 id） */
     supportFormationPage?(host: H, data: FormationPageData, press: (buttonId: string) => void): void;
+    /** 直式手機版入學畫面：每次入學畫面更新時帶資料來源（切語言時重取）與按鈕分派（action＝按鈕 id） */
+    enrollPage?(host: H, data: () => AcademyEnrollPageData, press: (buttonId: string) => void): void;
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
@@ -571,6 +574,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ...Array.from({ length: ACADEMY_TACTIC_REPLACE_MAX_ROWS }, (_, i) => ({ buttonId: `tacticReplaceItem${i}`, handler: () => this.pickTacticReplace(i) })),
         ];
         await this._hydrate();
+        this._enrollBindings = enrollBindings;
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
@@ -853,7 +857,31 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _refreshEnroll(): void {
-        if (this._enrollHost) this._deps.apply(this._enrollHost, enrollView(this._enrollModel(), this._lookup));
+        if (!this._enrollHost) return;
+        this._deps.apply(this._enrollHost, enrollView(this._enrollModel(), this._lookup));
+        this._deps.enrollPage?.(this._enrollHost, () => this._enrollPageData(), (buttonId) => {
+            this._enrollBindings.find((b) => b.buttonId === buttonId)?.handler();
+        });
+    }
+
+    private _enrollBindings: AcademyButtonBinding[] = [];
+
+    /** 直式入學畫面的資料：按鈕狀態與文字沿用 enrollView，另帶學員立繪與教官頭像欄位 */
+    private _enrollPageData(): AcademyEnrollPageData {
+        const vm = this._enrollModel();
+        const child = this._currentChild();
+        const chosen = this._chosenMentors();
+        return {
+            view: enrollView(vm, this._lookup),
+            vm,
+            student: child ? { artId: child.portraitKey?.trim() || child.id, gender: child.gender, age: child.age } : null,
+            mentorArt: Array.from({ length: vm.mentorSlots }, (_, i) => {
+                const card = chosen[i];
+                if (!card?.sourceGeneralId) return null;
+                const snapshot = card.generalSnapshot as { rarityTier?: string; gender?: string } | undefined;
+                return { generalId: card.sourceGeneralId, rarityTier: snapshot?.rarityTier, gender: snapshot?.gender, stars: card.stars };
+            }),
+        };
     }
 
     /**
