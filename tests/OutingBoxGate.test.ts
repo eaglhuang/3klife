@@ -4,7 +4,7 @@
  * 鎖住：沒開就關 → 自動領一次；已開再關 → 不重發；入帳中再點 → 不重送；失敗保留待領可重試；沒有待領 → 不領。
  */
 import { assert, TestSuite } from './TestRunner';
-import { OutingBoxGate, PendingOutingBox, clearPendingBox, peekPendingBox, savePendingBox } from '../assets/scripts/core/outing/OutingBoxGate';
+import { OutingBoxGate, PendingOutingBox, clearPendingBox, peekPendingBox, resolvePendingOnResume, savePendingBox } from '../assets/scripts/core/outing/OutingBoxGate';
 
 class MemStore { public m = new Map<string, string>(); getItem(k: string) { return this.m.has(k) ? this.m.get(k)! : null; } setItem(k: string, v: string) { this.m.set(k, v); } removeItem(k: string) { this.m.delete(k); } }
 
@@ -131,6 +131,39 @@ export function createOutingBoxGateSuite(): TestSuite {
         release(120);
         assert.equals('ok', (await a).kind);
         assert.equals(1, calls);
+    });
+
+    suite.test('存完還沒清待領就被關：重開時主存檔已有已領記號 → 只清待領、不再發', async () => {
+        const store = new MemStore();
+        const p = pending('s11');
+        savePendingBox(store, p);
+        const gate = new OutingBoxGate();
+        gate.arm(p);
+        let calls = 0;
+        assert.equals('ok', (await gate.claimOnce(async () => { calls++; return 120; })).kind);
+        // 此時還沒 clearPendingBox 就被關（快照仍在）；重開只查主存檔記號
+        const resumed = resolvePendingOnResume(store, (seed) => seed === 's11');
+        assert.equals(null, resumed);
+        assert.equals(null, peekPendingBox(store));
+        assert.equals(1, calls);
+    });
+
+    suite.test('重開且主存檔沒有記號 → 回待領交給補發，快照保留', () => {
+        const store = new MemStore();
+        savePendingBox(store, pending('s12'));
+        const resumed = resolvePendingOnResume(store, () => false);
+        assert.equals('s12', resumed!.seed);
+        assert.equals('s12', peekPendingBox(store)!.seed);
+    });
+
+    suite.test('存檔失敗（入帳回 null）→ 待領保留，重開仍補發', async () => {
+        const store = new MemStore();
+        const p = pending('s13');
+        savePendingBox(store, p);
+        const gate = new OutingBoxGate();
+        gate.arm(p);
+        assert.equals('fail', (await gate.claimOnce(async () => null)).kind);
+        assert.equals('s13', resolvePendingOnResume(store, () => false)!.seed);
     });
 
     return suite;

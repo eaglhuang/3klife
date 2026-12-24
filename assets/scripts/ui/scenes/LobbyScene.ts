@@ -248,7 +248,7 @@ import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing
 import { retreatDelta, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
-import { peekPendingBox } from '../../core/outing/OutingBoxGate';
+import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
@@ -2385,7 +2385,7 @@ export class LobbyScene extends Component {
     /** 上次出巡中途強制關遊戲：自動撤退結算一次（已得獎勵×0.7、不給盲盒）；結算成功才清，只結算一次 */
     private async _settleInflightOuting(): Promise<void> {
         // 上次錦囊還沒領（關閉、強制關閉後）：重開時補發一次，走同一條領獎顯示；領後清待領，只發一次
-        const pending = peekPendingBox(outingInflightStore());
+        const pending = resolvePendingOnResume(outingInflightStore(), (seed) => services().session.hasOutingBoxGrant(seed));
         if (pending && !this._outingFlow) {
             const resume = new OutingFlow(this.node, [], 'lobby', 'resume', () => undefined, undefined,
                 (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));

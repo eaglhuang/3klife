@@ -73,3 +73,14 @@ export function peekPendingBox(store: PendingBoxStore): PendingOutingBox | null 
 export function clearPendingBox(store: PendingBoxStore): void {
     try { store.removeItem(OUTING_PENDING_BOX_KEY); } catch { /* 清不掉下次會再領，grantKey 擋重複 */ }
 }
+
+/**
+ * 重開時的待領判定：主存檔已有這趟的 grantKey（已領記號，與入帳同一次存檔）→ 只清待領、不再發，回 null；
+ * 沒有 → 回待領，交給呼叫端補發。granted 由呼叫端用主存檔的 grant 紀錄查（outingBoxGrantKey(seed)）。
+ */
+export function resolvePendingOnResume(store: PendingBoxStore, granted: (seed: string) => boolean): PendingOutingBox | null {
+    const p = peekPendingBox(store);
+    if (!p) return null;
+    if (granted(p.seed)) { clearPendingBox(store); return null; }
+    return p;
+}

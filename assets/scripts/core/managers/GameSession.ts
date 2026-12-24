@@ -4582,6 +4582,12 @@ export class GameSession implements AcademyRecordPort {
      * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
      * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
      */
+    /** 這趟出巡盲盒是否已在主存檔的發放紀錄裡（已領記號與入帳同一次存檔）；重開補發前先查 */
+    public hasOutingBoxGrant(seed: string): boolean {
+        const key = outingBoxGrantKey(seed);
+        return this._rewardMeta.grants.some((g) => g.key === key);
+    }
+
     public async claimOutingBox(type: string, amount: number, seed: string, actorId = ''): Promise<number | null> {
         if (!this._rewardApi) return null;
         try {
