@@ -155,7 +155,10 @@ class HerbalInstance implements SkillPlayInstance {
         const rx = [...this.needs.map((n) => ({ herb: n.herb, text: String(n.qian), done: this.packed.has(n.herb) })), { herb: this.harm, text: '✕', done: false }];
         const carry = this.grab && this.grab.kind !== 'weight' ? this.grab : null;
         const carried = carry ? (carry.kind === 'herb' ? carry.herb : this.onPan) : null;
+        // 下一步提示：藥與錢數都對、秤桿持平時，「包起來」鈕亮起（good），否則維持暗色
+        const ready = this.onPan !== null && this.needs.some((n) => n.herb === this.onPan && !this.packed.has(n.herb) && this.amount === n.qian && this.mark === n.qian);
         const parts: PartState[] = [
+            { id: 'wrap', tint: ready ? 'good' : 'none' },
             { id: 'slip', tint: (['cold', 'hot', 'ok'] as const)[this.sym] },
             ...rx.map((r, i): PartState => ({ id: `rx${i}`, tint: r.done ? 'gray' : TINTS[r.herb], text: r.done ? '✓' : r.text })),
             ...HERB_DRAWERS.map((_, i): PartState => ({ id: `h${i}`, tint: TINTS[i] })),
