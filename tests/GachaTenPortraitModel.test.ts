@@ -69,5 +69,31 @@ export function createGachaTenPortraitModelSuite(): TestSuite {
         for (const { text } of captured) assert.isTrue(typeof text?.key === 'string' && typeof text?.zhTW === 'string' && text.zhTW !== '');
     });
 
+    suite.test('confirm cards: each button closes the card once, only the yes side acts', () => {
+        const clicks: Array<() => void> = [];
+        const attach = PremiumButton.attach;
+        const restore = fakeDrawing();
+        PremiumButton.attach = (_node, options) => { clicks.push(options.onClick!); return undefined as unknown as PremiumButton; };
+        try {
+            for (const model of [rerollConfirm(undefined, 10, 'SSR', 'x'), leaveConfirm(undefined, 10, true)]) {
+                for (const yes of [false, true]) {
+                    clicks.length = 0;
+                    let acted = 0;
+                    let closed = 0;
+                    const root = openTenConfirm(new Node('screen'), { model, face: Promise.resolve(null), onYes: () => { acted++; } });
+                    root.destroy = () => { closed++; return true; };
+                    const click = clicks[yes ? 1 : 0];
+                    click();
+                    click();
+                    assert.equals(1, closed);
+                    assert.equals(yes ? 1 : 0, acted);
+                }
+            }
+        } finally {
+            PremiumButton.attach = attach;
+            restore();
+        }
+    });
+
     return suite;
 }

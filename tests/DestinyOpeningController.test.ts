@@ -88,6 +88,24 @@ export function createDestinyOpeningControllerSuite(): TestSuite {
         assert.isFalse(await controller.confirm(), '不能重複開局');
     });
 
+    suite.test('抽蛋來源回全同一人／有重複／十位全新：都能按確定開局，名冊沒有重複武將', async () => {
+        const fresh = makeController();
+        fresh.controller.roll();
+        const unique = [...fresh.controller.getView().rolledIds];
+        const batches = { same: unique.map(() => unique[0]), repeated: [...unique.slice(0, 9), unique[0]], unique };
+        for (const [name, ids] of Object.entries(batches)) {
+            const session = newSession();
+            const controller = new DestinyOpeningController({
+                config: () => heroPool, generals: () => generals, session, random: () => 0.3, seed: () => 7,
+                onStarted: () => undefined, rollRound: async () => [...ids],
+            });
+            assert.isTrue(await controller.rollAsync(), name);
+            assert.equals(10, new Set(controller.getView().rolledIds).size, name);
+            assert.isTrue(await controller.confirm(), name);
+            assert.equals(session.roster.length, new Set(session.roster.map(g => g.id)).size, name);
+        }
+    });
+
     suite.test('確定前先三選一挑少年名將：選誰就送誰，名單照設定', async () => {
         const offered: string[][] = [];
         const controller = new DestinyOpeningController({
