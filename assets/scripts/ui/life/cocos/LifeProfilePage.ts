@@ -11,7 +11,7 @@ import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
-import { PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
+import { majorEventRow, PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
 import { assignVenueDoings, venueDoingIcon, type VenueDoing } from '../LifeVenueDoings';
 import { gridWindow } from '../LifeWorksListModel';
 import type { CityEmote } from '../LifeCityQHeadModel';
@@ -449,6 +449,8 @@ export class LifeProfilePage extends LifePageBase {
 
     /** 打工、吵架、和好、得獎用資料層的句子；其餘用本頁固定句型 */
     private eventText(d: LifeProfileData, e: ProfileEventView): string {
+        const major = majorEventRow(e.type);
+        if (major) return this.zh(major.titleKey);
         const line = lifeEventLine({ type: e.type as Parameters<typeof lifeEventLine>[0]['type'], season: 0, target: e.target },
             (id) => (id === d.realId ? d.name : e.targetName), d.realId);
         return line ? this.tr(line.key, LIFE_EVENT_ZH[line.key], ...line.args) : this.zh(`life.file.event.${e.type}`, e.targetName);

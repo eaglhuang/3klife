@@ -1,0 +1,82 @@
+{
+  "schema": "life-major-events.v1",
+  "version": "1.0",
+  "note": "人生大事（人生檔案）標題對照。來源：Antigravity 武將人生大事表 hero-life-events-60.json（planning/antigravity a5834803f5）。只收已有寫入來源的事件；同一存檔型別對到多個來源 id 時共用一筆（存檔只記型別、季、對象，分不出來源）。重要度：大 > 中 > 小，人生檔案依此排序，同重要度再依季節新舊。型別不在此表的大事，重要度視為中。零台詞、零 reaction。",
+  "rows": [
+    {
+      "ids": [
+        "le_27"
+      ],
+      "type": "married",
+      "importance": "大",
+      "titleKey": "life.file.major.le_27",
+      "rank": 3
+    },
+    {
+      "ids": [
+        "le_36"
+      ],
+      "type": "sworn",
+      "importance": "大",
+      "titleKey": "life.file.major.le_36",
+      "rank": 3
+    },
+    {
+      "ids": [
+        "le_28"
+      ],
+      "type": "childBorn",
+      "importance": "大",
+      "titleKey": "life.file.major.le_28",
+      "rank": 3
+    },
+    {
+      "ids": [
+        "le_33",
+        "le_34",
+        "le_43"
+      ],
+      "type": "kinDeath",
+      "importance": "大",
+      "titleKey": "life.file.major.le_33",
+      "rank": 3
+    },
+    {
+      "ids": [
+        "le_06"
+      ],
+      "type": "defeat",
+      "importance": "大",
+      "titleKey": "life.file.major.le_06",
+      "rank": 3
+    },
+    {
+      "ids": [
+        "le_37"
+      ],
+      "type": "reconcile",
+      "importance": "中",
+      "titleKey": "life.file.major.le_37",
+      "rank": 2
+    },
+    {
+      "ids": [
+        "le_19"
+      ],
+      "type": "workGreat",
+      "importance": "中",
+      "titleKey": "life.file.major.le_19",
+      "rank": 2
+    },
+    {
+      "ids": [
+        "le_44",
+        "le_41"
+      ],
+      "type": "quarrel",
+      "importance": "大",
+      "titleKey": "life.file.major.le_44",
+      "rank": 3
+    }
+  ]
+}
