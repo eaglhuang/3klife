@@ -162,7 +162,13 @@ export class OutingFlow {
         const opts = session.options();
         const stage = t('ui.outing.stage', '第 {0}／共 {1} 段', session.stageIndex + 1, session.totalStages);
         const text = session.isKey() ? `${c.desc}\n${t('ui.outing.card.key', '（關鍵時刻）')}` : c.desc;
-        const body = t('ui.outing.card.body_weather', '{0}\n天氣：{1}', text, this._weatherName());
+        // 揭曉卡：一句話說明成功率為什麼變高／變低（shift 與選項 rate 同一來源，見 OutingSession.options）
+        const shift = opts.length > 0 ? opts[0].revealShift : 0;
+        const body = shift > 0
+            ? t('ui.outing.card.body_reveal_up', '{0}\n天氣：{1}\n我方兵種克制敵方，揭曉成功率提高。', text, this._weatherName())
+            : shift < 0
+                ? t('ui.outing.card.body_reveal_down', '{0}\n天氣：{1}\n我方兵種被敵方克制，揭曉成功率降低。', text, this._weatherName())
+                : t('ui.outing.card.body_weather', '{0}\n天氣：{1}', text, this._weatherName());
         const buttons = opts.map(o => ({
             label: t('ui.outing.card.option', '{0}（成功 {1}%）{2}', o.label, Math.round(o.rate * 100),
                 o.boosted ? t('ui.outing.card.boosted', ' ★伏筆') : ''),

@@ -427,6 +427,20 @@
       "screen": "outing",
       "maxWidth": 4,
       "note": "天氣名：小雪。只是氣氛文字。"
+    },
+    {
+      "key": "ui.outing.card.body_reveal_up",
+      "zhTW": "{0}\n天氣：{1}\n我方兵種克制敵方，揭曉成功率提高。",
+      "screen": "outing",
+      "maxWidth": 30,
+      "note": "揭曉卡內文：我方兵種剋制敵方時，說明成功率變高。{0} 卡文、{1} 天氣。"
+    },
+    {
+      "key": "ui.outing.card.body_reveal_down",
+      "zhTW": "{0}\n天氣：{1}\n我方兵種被敵方克制，揭曉成功率降低。",
+      "screen": "outing",
+      "maxWidth": 30,
+      "note": "揭曉卡內文：我方兵種被剋制時，說明成功率變低。{0} 卡文、{1} 天氣。"
     }
   ]
 }
