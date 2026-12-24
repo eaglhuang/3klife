@@ -62,10 +62,10 @@ export function createGeneralDetailModelSuite(): TestSuite {
             tidy('內頁', [L.tall, L.wide], all);
             if (L.portrait) {
                 const v = heroRects(L);
-                tidy('大畫面', [v.cards, v.cardsBar, v.more, v.back, ...v.stats, v.luck, v.troops, v.gear, v.main, v.stage], all);
-                tidy('框內下方', [v.stars, v.name, v.sub, v.power, v.grade], v.frame);
-                tidy('框內兩側', [v.rarity, v.nth, v.prev, v.next, ...v.side], v.frame);
-                assert.isTrue(v.frame.h >= L.h * 0.6, '立繪不到六成');
+                tidy('大畫面', [v.tally, v.cards, v.cardsBar, v.back, ...v.stats, v.gear, v.main, v.star], all);
+                tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
+                tidy('右側鈕', [...v.side, v.next, v.prev], v.frame);
+                assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
             }
             const st = statsRects(L);
             tidy('能力', [...st.stats, st.troops], L.panel);
