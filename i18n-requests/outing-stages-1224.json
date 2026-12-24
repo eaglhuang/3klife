@@ -360,24 +360,24 @@
     },
     {
       "key": "ui.outing.lane.body",
-      "zhTW": "第 {0}／共 {1} 段結束，下一段怎麼走？穩行與險行只影響下一段的成功率。",
+      "zhTW": "第 {0}／共 {1} 段結束，下一段會遇上哪一類事件？只影響下一段。",
       "screen": "outing",
-      "maxWidth": 32,
-      "note": "岔路說明；{0} 已走段數、{1} 總段數。"
+      "maxWidth": 30,
+      "note": "岔路面板說明（段與段之間問一次）。"
     },
     {
       "key": "ui.outing.lane.steady",
-      "zhTW": "穩行（下一段成功率 +{0}%）",
+      "zhTW": "穩行：日常事件",
       "screen": "outing",
-      "maxWidth": 12,
-      "note": "穩行選項；{0} 為加成百分比（5）。"
+      "maxWidth": 10,
+      "note": "岔路選項：下一段只抽日常單張卡。"
     },
     {
       "key": "ui.outing.lane.wild",
-      "zhTW": "險行（下一段成功率 −{0}%）",
+      "zhTW": "險行：伏筆事件",
       "screen": "outing",
-      "maxWidth": 12,
-      "note": "險行選項；{0} 為減成百分比（10）。"
+      "maxWidth": 10,
+      "note": "岔路選項：下一段只抽伏筆卡（揭曉仍優先）。"
     }
   ]
 }

@@ -9,7 +9,7 @@
  * - 種子 = 任務 id + 存檔種子；讀檔結果不變；不新增存檔欄位。
  */
 import {
-    OutingCard, OutingCardPool, OutingFamily, OutingOption, addTags, hashSeed, optionState, pickCard, seededRandom,
+    LANE_POOL_ROLE, OutingCard, OutingCardPool, OutingFamily, OutingOption, OutingRole, addTags, hashSeed, optionState, pickCard, seededRandom,
 } from './OutingCardPool';
 
 export type OutingDistance = 'near' | 'mid' | 'far';
@@ -41,8 +41,8 @@ export interface OutingRun {
     tags: string[];
     /** 各段結果紀錄 */
     log: OutingStageLog[];
-    /** 岔路：本段（下一張卡）的成功率加減；選完岔路後只用在下一次判定，判定後歸零 */
-    rateShift?: number;
+    /** 岔路：最近一次選的事件類型（穩行＝單張卡、險行＝伏筆卡）；只對 laneStage 那一張卡生效 */
+    laneKind?: 'steady' | 'wild';
     /** 岔路：最近一次選岔路時的段序（與 stageIndex 相同代表這一段已選過） */
     laneStage?: number;
 }
@@ -69,9 +69,15 @@ export function startRun(missionId: string, saveSeed: string, family: OutingFami
 
 export function isFinished(run: OutingRun): boolean { return run.stageIndex >= stageCount(run.distance); }
 
+/** 目前這一張卡該用的事件類型：只有剛選過岔路的那一段才有（判定後自然失效） */
+function laneRoleFor(run: OutingRun): OutingRole | undefined {
+    if (run.laneKind === undefined || run.laneStage !== run.stageIndex) return undefined;
+    return LANE_POOL_ROLE[run.laneKind];
+}
+
 export function currentCard(pool: OutingCardPool, run: OutingRun): OutingCard | null {
     if (isFinished(run)) return null;
-    return pickCard(pool, { family: run.family, usedIds: run.usedIds, stageIndex: run.stageIndex, seed: run.seed });
+    return pickCard(pool, { family: run.family, usedIds: run.usedIds, stageIndex: run.stageIndex, seed: run.seed, role: laneRoleFor(run) });
 }
 
 const PERSONALITY_BONUS: Record<OutingPersonality, Record<OutingFamily, number>> = {
@@ -90,7 +96,6 @@ export function successRate(actor: OutingActor, run: OutingRun, option: OutingOp
     rate += PERSONALITY_BONUS[actor.personality][run.family];
     if (optionState(option, run.tags) === 'boost') rate += BOOST_BONUS;
     rate -= (stageCount(run.distance) - 2) * EXTRA_STAGE_RISK;
-    rate += run.rateShift ?? 0;
     return clamp(rate, 0.05, 0.95);
 }
 
@@ -131,7 +136,6 @@ export function chooseOption(card: OutingCard, optionKey: string, actor: OutingA
         usedIds: run.usedIds.concat(card.id),
         tags: addTags(run.tags, option),
         log: run.log.concat(entry),
-        rateShift: 0,
     };
 }
 
