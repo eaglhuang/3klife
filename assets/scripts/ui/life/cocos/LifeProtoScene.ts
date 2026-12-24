@@ -1515,7 +1515,7 @@ export class LifeProtoScene extends Component {
         const spot = spots.filter((s) => s.leadLifeId === leadLifeId)[0] ?? spots[0];
         if (!spot) { this.noShowHint(); return; }
         // 看戲過去時不開奇遇面板，不然面板蓋住、戲演不起來
-        if (spot.sceneId !== this.practiceSceneId && !this.visitLife(spot.leadLifeId, true)) return;
+        if (spot.sceneId !== this.practiceSceneId && !this.visitLife(spot.leadLifeId, true, spot.sceneId)) return;
         this.pendingShow = { sceneId: spot.sceneId, left: 4 };
     }
 
@@ -2142,12 +2142,13 @@ export class LifeProtoScene extends Component {
         this.showHintLine(this.tOrZh(key, LIFE_WHEREABOUTS_ZH[key] ?? key));
     }
 
-    private visitLife(lifeId: string, forShow = false): boolean {
+    /** toScene＝看戲時戲所在的場景：一定切到那裡（不再依領頭人的店選擇改去別處，否則戲演不起來） */
+    private visitLife(lifeId: string, forShow = false, toScene?: string): boolean {
         const plan = planVisit(lifeId, this.actors.map((x) => ({ id: x.id, sceneId: x.sceneId })),
             (id) => this.venueChoiceOf(id, this.snapshot), this.opts.roster?.awayIds ?? []);
         if (plan.kind === 'away') { this.findHint('life.find.visit.away'); return false; }
         if (plan.kind === 'none') { this.findHint('life.find.visit.none'); return false; }
-        const sceneId = plan.sceneId;
+        const sceneId = toScene ?? plan.sceneId;
         if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return false; }
         // 切過去前先關掉下面疊著的頁面（找人頁自己已關）
         this.closeFindStack();
