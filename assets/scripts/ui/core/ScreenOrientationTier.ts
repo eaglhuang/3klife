@@ -41,3 +41,13 @@ const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Bac
 export function isHallIdle(activeHostNames: readonly string[]): boolean {
     return activeHostNames.every((n) => HALL_IDLE_HOSTS.has(n));
 }
+
+/**
+ * Whether the hall may switch to the design size of `to` right now. Applying it while the hall cannot be reloaded
+ * draws the old layout inside the new design size (overlapping panels), so the old design is kept instead.
+ * Exception: a landscape-only screen asked the player to rotate, so rotating must take effect.
+ */
+export function mayApplyHallOrientation(hallReady: boolean, activeHostNames: readonly string[], to: 'portrait' | 'landscape', table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS): boolean {
+    if (hallReady && isHallIdle(activeHostNames)) return true;
+    return to === 'landscape' && activeHostNames.some((n) => tierOf(n, table) === 'landscape');
+}

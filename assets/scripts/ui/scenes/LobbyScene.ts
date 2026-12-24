@@ -1,12 +1,12 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
-import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
+import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -996,6 +996,10 @@ export class LobbyScene extends Component {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
+        // A rotation reloads the hall. While mounting, or with a sub screen / popup open, the current design size is
+        // kept (no overlap, no lost state) and the change is applied once the hall is idle again.
+        markOrientationBuilt(peekOrientation());
+        setOrientationReloadGate((to) => (to ? mayApplyHallOrientation(this._hallMountsDone, this._activeCanvasHostNames(), to) : this._hallMountsDone && isHallIdle(this._activeCanvasHostNames())));
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         this._watchLobbyPanels();
@@ -6326,8 +6330,6 @@ export class LobbyScene extends Component {
                 this._rotateGate?.hide();
             },
         });
-        // 方向改變會重載大廳：背景掛載沒完成、或開著子畫面／彈窗時先不重載（記待重載），回到殿內才補做
-        setOrientationReloadGate(() => this._hallMountsDone && isHallIdle(this._activeCanvasHostNames()));
         this.schedule(this._tickRotateGate, 0.3);
         this.schedule(this._tickOverlayRules, 0.4);
     }

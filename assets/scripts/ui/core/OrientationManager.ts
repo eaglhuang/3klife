@@ -1,16 +1,18 @@
 // @spec-source → docs/遊戲規格文件/系統規格書/直屏橫屏切換與區域版面規格書.md (§4.1 方向管理器)
-import { Canvas, Director, director, sys, view } from 'cc';
+import { Canvas, Director, director, ResolutionPolicy, sys, view } from 'cc';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
-import { noteAppliedResolutionPolicy, pickResolutionPolicy } from './AdaptiveResolution';
+import { noteAppliedResolutionPolicy, pickResolutionPolicy, setDesignHeld } from './AdaptiveResolution';
 import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from './OrientationCore';
 import type { Orientation } from './OrientationRegions';
-import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
+import { OrientationSceneReloader, sceneReloadsOnOrientation, setActiveSceneReloader } from './OrientationSceneReload';
 import { RotateToLandscapeOverlay } from './RotateToLandscapeOverlay';
 import { shouldShowRotateOverlay } from './RotateOverlaySuppress';
 import { isBattlePaused, setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 
 const RESIZE_DEBOUNCE_MS = 150;
+/** How often a held-back orientation change is retried. */
+const DEFERRED_RETRY_MS = 300;
 
 /** 平台驅動：網頁盡力嘗試瀏覽器方向鎖（桌面與多數手機瀏覽器會拒絕，忽略）；原生驅動之後在此接 Android／iOS */
 function driverLock(orientation: Orientation): void {
@@ -81,24 +83,31 @@ function createCocosEnv(): OrientationEnv {
         },
         getSafeInsets: () => computeSafeInsets(view.getVisibleSize(), sys.getSafeAreaRect?.() ?? null),
         applyDesign: (w, h, frameW, frameH) => {
+            setDesignHeld(false);
             const policy = pickResolutionPolicy(frameW, frameH, w, h);
             noteAppliedResolutionPolicy(policy); // 先記再套：套用時會觸發 canvas-resize，快取要已經是新值
             view.setDesignResolutionSize(w, h, policy);
+        },
+        holdDesign: (w, h) => {
+            setDesignHeld(true);
+            noteAppliedResolutionPolicy(ResolutionPolicy.SHOW_ALL);
+            view.setDesignResolutionSize(w, h, ResolutionPolicy.SHOW_ALL);
         },
         loadPref,
         savePref,
         driverLock,
         getDeviceOrientation,
         isTextInputFocused,
+        canApply: (to) => !reloadGate || !sceneReloadsOnOrientation(director.getScene()?.name ?? '') || reloadGate(to),
     };
 }
 
 let autoDetect = false;
-let reloadGate: (() => boolean) | null = null;
+let reloadGate: ((to?: Orientation) => boolean) | null = null;
 let controller: OrientationController | null = null;
 
 /** 大廳登記：此刻重載會不會丟東西（開著子畫面／彈窗、背景還在掛載就回 false）；離開大廳傳 null */
-export function setOrientationReloadGate(gate: (() => boolean) | null): void { reloadGate = gate; }
+export function setOrientationReloadGate(gate: ((to?: Orientation) => boolean) | null): void { reloadGate = gate; }
 let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
@@ -134,6 +143,7 @@ export function getOrientationManager(): OrientationController {
     reloader.attach(controller);
     setActiveSceneReloader(reloader);
     installNonLobbyLandscapeLock(controller);
+    setInterval(() => { if (controller?.hasDeferred) controller.refresh(); }, DEFERRED_RETRY_MS);
     const kick = (): void => {
         if (resizeTimer !== null) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => { resizeTimer = null; controller?.refresh(); }, RESIZE_DEBOUNCE_MS);
