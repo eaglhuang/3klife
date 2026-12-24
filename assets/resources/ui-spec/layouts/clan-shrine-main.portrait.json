@@ -114,12 +114,23 @@
             ]
           },
           {
+            "type": "container",
+            "name": "ClanShrineChildHead",
+            "id": "shrineChildHead",
+            "widget": {
+              "top": 702,
+              "left": 24
+            },
+            "width": 150,
+            "height": 150
+          },
+          {
             "type": "label",
             "name": "ClanShrineChildInfoLabel",
             "id": "shrineChildInfo",
             "widget": {
-              "top": 704,
-              "left": 24,
+              "top": 706,
+              "left": 190,
               "right": 24
             },
             "height": 56,
@@ -133,7 +144,7 @@
             "id": "btnChildNext",
             "widget": {
               "top": 764,
-              "left": 24
+              "right": 24
             },
             "width": 320,
             "height": 120,

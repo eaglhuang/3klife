@@ -107,6 +107,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
             texts: { ...base.texts, ...talk.texts, ...care.texts },
             actives: { ...base.actives, ...talk.actives, ...care.actives },
             enabled: { ...base.enabled, ...talk.enabled, ...care.enabled },
+            heads: talk.heads,
         });
     }
 
