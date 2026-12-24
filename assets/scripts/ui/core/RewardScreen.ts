@@ -13,7 +13,7 @@
 import { Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import {
     REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
-    type RewardItem, type RewardNotice, type RewardResource, type RewardText,
+    type RewardItem, type RewardNote, type RewardNotice, type RewardResource, type RewardText,
 } from '../../core/reward/RewardScreenLogic';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import type { MissionIcon } from '../mission/MissionIconModel';
@@ -51,6 +51,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private readonly _flyRoot: Node;
     /** Avatars of affinity rows, by cell index */
     private readonly _rowFaces: GeneralRingAvatar[] = [];
+    /** Small source lines under resource rows, by cell index */
+    private readonly _rowNotes: Label[] = [];
     /** Timers of the reveal and of the collect phase */
     private readonly _clock = { t: 0 };
     private readonly _raiser = { t: 0 };
@@ -238,13 +240,13 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._text('source', this._tr(rewardSourceText(notice)), L.source, 34, C.sub, 'center');
         items.forEach((item, i) => {
             this._cells[i] ??= this._makeCell();
-            this._renderRow(i, item);
+            this._renderRow(i, item, item.res !== 'affinity' ? notice.notes?.[item.res] : undefined);
         });
         this._renderHint();
     }
 
     /** Affinity rows show the general's face where other rows show the resource icon */
-    private _renderRow(i: number, item: RewardItem): void {
+    private _renderRow(i: number, item: RewardItem, note?: RewardNote): void {
         const cell = this._cells[i];
         const person = item.res === 'affinity' ? item : null;
         const icon: MissionIcon = item.res !== 'affinity' ? ICON[item.res] : item.amount < 0 ? 'relationDown' : 'friend';
@@ -252,6 +254,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const tone = person && person.amount < 0 ? 'short' : undefined;
         this._renderCell(cell, { icon, value: this._amountText(item), label, tone }, this._layout.gains[i], this._layout.portrait);
         cell.icon.node.active = !person;
+        this._renderRowNote(i, cell, note);
         if (!person) {
             if (this._rowFaces[i]) this._rowFaces[i].node.active = false;
             return;
@@ -260,6 +263,17 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         face.node.active = true;
         face.node.setPosition(cell.icon.node.position);
         face.render({ generalId: person.generalId, tier: 1, gain: 0, gainText: '' });
+    }
+
+    /** Small line under the row's label; hidden when the row has no source note */
+    private _renderRowNote(i: number, cell: Cell, note: RewardNote | undefined): void {
+        const label = this._rowNotes[i] ??= this._label('RowNote', cell.node, 22, C.sub, 'left');
+        label.node.active = !!note;
+        if (!note) return;
+        const at = cell.label.node.position;
+        label.node.setPosition(at.x, at.y - 30, 0);
+        label.node.getComponent(UITransform)!.setContentSize(cell.label.node.getComponent(UITransform)!.width, 26);
+        label.string = this._tr(note, note.arg ?? '');
     }
 
     private _amountText(item: RewardItem): string {

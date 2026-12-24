@@ -20,11 +20,15 @@ export interface RewardArt {
 /** Affinity gained or lost with one general; `name` only changes the row's caption */
 export interface RewardAffinity { generalId: string; delta: number; name?: string }
 
+/** Small line under a resource row, e.g. where a bonus came from; `arg` fills the {0} of the text */
+export interface RewardNote extends RewardText { arg?: string }
+
 export interface RewardNotice {
     sources: readonly RewardSource[];
     amounts: RewardAmounts;
     art: RewardArt;
     affinity?: readonly RewardAffinity[];
+    notes?: Partial<Record<RewardResource, RewardNote>>;
 }
 
 /** One row of the screen; affinity rows carry their general and never reach the top bar */
@@ -123,10 +127,13 @@ export function pickRewardArt(generalIds: readonly string[], place: RewardPlace)
 /** A notice with nothing to show is not worth a screen */
 export function rewardNotice(
     source: RewardSource, amounts: Readonly<RewardAmounts>, generalIds: readonly string[] = [], place: RewardPlace = 'town',
-    affinity: readonly RewardAffinity[] = [],
+    affinity: readonly RewardAffinity[] = [], notes?: RewardNotice['notes'],
 ): RewardNotice | null {
     if (rewardItems(amounts, affinity).length === 0) return null;
-    return { sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place), affinity: sumAffinity(affinity) };
+    return {
+        sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place), affinity: sumAffinity(affinity),
+        ...(notes ? { notes: { ...notes } } : {}),
+    };
 }
 
 export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNotice {
@@ -141,6 +148,7 @@ export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNoti
         amounts,
         art: pickRewardArt([...a.art.generalIds, ...b.art.generalIds], place),
         affinity: sumAffinity([...(a.affinity ?? []), ...(b.affinity ?? [])]),
+        ...(a.notes || b.notes ? { notes: { ...b.notes, ...a.notes } } : {}),
     };
 }
 

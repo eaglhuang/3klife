@@ -72,6 +72,16 @@ export function createRewardScreenLogicSuite(): TestSuite {
         assert.equals(200, flow.current!.amounts.gold);
     });
 
+    suite.test('a row note survives notice creation and merging; it is keyed by resource', () => {
+        const note = { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: '225' };
+        const streak = rewardNotice('daily_jade', { gems: 225 }, [], 'town', [], { gems: note })!;
+        assert.equals('225', streak.notes!.gems!.arg!);
+        assert.isTrue(rewardNotice('daily_jade', { gems: 50 })!.notes === undefined);
+        const merged = mergeRewardNotices(streak, daily());
+        assert.equals(note.key, merged.notes!.gems!.key);
+        assert.isTrue(mergeRewardNotices(daily(), streak).notes!.gems !== undefined);
+    });
+
     suite.test('hold shows the old balance and rolls up to the real one without touching it', () => {
         const hold = new RewardHold();
         hold.hold({ gold: 150 });
