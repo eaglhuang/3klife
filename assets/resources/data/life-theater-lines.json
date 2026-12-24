@@ -4,1623 +4,1623 @@
   "lines": {
     "life.theater.t01.beat1": {
       "zh-TW": "呼……此書難得，容我先寐片刻！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "呼……神书难得，容我先睡一觉！",
+      "en": "Rare book! ...zzz. Nap first, okay?",
+      "ja": "ぐう…希少本だ、まず一眠り…"
     },
     "life.theater.t01.beat2": {
       "zh-TW": "在下誠心拜請，還望高人讓出此卷！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "在下三鞠躬！求高人把书让给我！",
+      "en": "I bow thrice! O great sage, hand it over!",
+      "ja": "三度お辞儀！先生、その本をぜひ！"
     },
     "life.theater.t01.beat3": {
       "zh-TW": "掌櫃竟說……桌底還有十本同款？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "掌柜说……桌底还有十本一样的？",
+      "en": "Shopkeeper: \"Ten more under here!\"",
+      "ja": "店主「下にあと十冊ありますよ」？"
     },
     "life.theater.t01.end.persuade": {
       "zh-TW": "各拿一本平分茶錢，倒也體面！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "一人一本，茶钱对半，体面！",
+      "en": "One each, split the tea. So classy!",
+      "ja": "一冊ずつで茶代は折半、粋だね！"
     },
     "life.theater.t01.end.fan": {
       "zh-TW": "再拜一拜也無妨，禮多人不怪嘛！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再拜一拜嘛，礼多人不怪！",
+      "en": "One more bow! Manners are free!",
+      "ja": "もう一回お辞儀！礼はタダだし！"
     },
     "life.theater.t02.beat1": {
       "zh-TW": "看我這招草車借傘，雨再大也別怕！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "看我草车借伞，多大雨都不怕！",
+      "en": "Behold! Straw cart, free umbrellas!",
+      "ja": "秘策・草車で傘借り！雨なんか平気！"
     },
     "life.theater.t02.beat2": {
       "zh-TW": "快躲進來！哎呀，竹筐怎麼掀翻了？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "快躲进来！哎呀，竹筐咋翻了？",
+      "en": "Quick, get under! Uh... why'd it flip?",
+      "ja": "早く入れ！あれ、カゴがひっくり返った？"
     },
     "life.theater.t02.beat3": {
       "zh-TW": "濕是濕了些，這計策倒還算高明！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "湿是湿了点，这计策还挺高明！",
+      "en": "A bit soggy, but what a brilliant plan!",
+      "ja": "びしょ濡れだが、見事な策だろう！"
     },
     "life.theater.t02.end.watch": {
       "zh-TW": "哈哈哈，你這身落湯雞也不遑多讓！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哈哈哈，你这落汤鸡也没好到哪去！",
+      "en": "Ha! Look who is the drowned chicken!",
+      "ja": "ははは、そっちも立派な濡れ鼠だ！"
     },
     "life.theater.t02.end.fan": {
       "zh-TW": "成啊！再跑一趟，順便借頂鬥笠！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "行！再跑一趟，顺手借顶斗笠！",
+      "en": "Deal! Round two, and we borrow a hat!",
+      "ja": "よし、もう一走り！笠も借りよう！"
     },
     "life.theater.t03.beat1": {
       "zh-TW": "茶涼風靜，閣下不妨先坐下來喝口？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "茶凉风静，阁下不坐下喝一口？",
+      "en": "Calm breeze, cool tea. Care to sit... hm?",
+      "ja": "茶も冷め風も静か。まあ一杯どう？"
     },
     "life.theater.t03.beat2": {
       "zh-TW": "這壺裡莫非有詐？我偏要坐著瞧瞧！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "这壶里莫非有诈？我偏坐着瞧！",
+      "en": "Trick teapot? I'll sit and call it!",
+      "ja": "その急須、罠だな？座って見破る！"
     },
     "life.theater.t03.beat3": {
       "zh-TW": "掌櫃，你端白開水來拆我台幹啥？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "掌柜，端白开水来拆我台是吧？",
+      "en": "Plain water?! You ruined my bluff!",
+      "ja": "店主、白湯で台無しにする気か！"
     },
     "life.theater.t03.end.persuade": {
       "zh-TW": "既蒙主公賜真茶，便姑且同飲一盞。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "既蒙主公赐真茶，便共饮一杯。",
+      "en": "Real tea from my lord? Fine, one cup.",
+      "ja": "本物の茶を賜るなら、一杯だけな。"
     },
     "life.theater.t03.end.fan": {
       "zh-TW": "哼，這茶館裡哪來的伏兵，少嚇人！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哼，茶馆哪来的伏兵，少吓人！",
+      "en": "Ambush in a teahouse? Nice try!",
+      "ja": "ふん、茶屋に伏兵？脅かすな！"
     },
     "life.theater.t21.beat1": {
       "zh-TW": "聽我吹這一曲，保證魚兒爭相上鉤！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "听我吹这一曲，包管鱼儿抢着上钩！",
+      "en": "One tune and the fish will beg to bite!",
+      "ja": "この一曲で魚が行列して食いつくぞ！"
     },
     "life.theater.t21.beat2": {
       "zh-TW": "別吹了！你這調子嚇得我手一抖！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别吹了！你这调子吓得我手一抖！",
+      "en": "Stop! That tune made my hands jump!",
+      "ja": "やめろ！その音色で手がビクッた！"
     },
     "life.theater.t21.beat3": {
       "zh-TW": "魚沒了，線也斷了，真想摔了這笛！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "鱼没了，线也断了，真想摔了笛！",
+      "en": "No fish, no line. This flute must die!",
+      "ja": "魚も糸もサヨナラ、笛を叩き割りたい！"
     },
     "life.theater.t21.end.watch": {
       "zh-TW": "好啦好啦，明日再戰，魚總歸跑不掉！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "好啦好啦，明天再战，鱼跑不了！",
+      "en": "There, there. The fish aren't going far!",
+      "ja": "まあまあ、明日再戦。魚は逃げないさ！"
     },
     "life.theater.t21.end.fan": {
       "zh-TW": "跳下去徒手抓？你先跳，我幫你望風！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "跳下去徒手抓？你先跳，我望风！",
+      "en": "Grab 'em by hand? You first. I'll watch!",
+      "ja": "素手で捕る？お先にどうぞ、見張るよ！"
     },
     "life.theater.t01.title": {
       "zh-TW": "三顧書鋪",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "三顾书铺",
+      "en": "3 Visits",
+      "ja": "三顧の書肆"
     },
     "life.theater.t01.allusion": {
       "zh-TW": "三顧茅廬",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "三顾茅庐",
+      "en": "Hut Visits",
+      "ja": "三顧の礼"
     },
     "life.theater.t01.trigger": {
       "zh-TW": "書肆最後一卷孤本，兩人搶成一團。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "书肆只剩一卷孤本，两人抢成一团。",
+      "en": "Last copy in the shop. Tug-of-war time!",
+      "ja": "本屋に残る最後の一巻、二人で奪い合い。"
     },
     "life.theater.t01.end.watch": {
       "zh-TW": "臉紅啥啊，桌底那疊書都快堆成塔了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "脸红啥？桌底那摞书都成塔了！",
+      "en": "Why blush? That pile's a pagoda now!",
+      "ja": "何を赤面？机の下は本の塔だぞ！"
     },
     "life.theater.t02.title": {
       "zh-TW": "草船借傘",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "草船借伞",
+      "en": "Cart Trick",
+      "ja": "草船で傘"
     },
     "life.theater.t02.allusion": {
       "zh-TW": "草船借箭",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "草船借箭",
+      "en": "Get Arrows",
+      "ja": "草船借箭"
     },
     "life.theater.t02.trigger": {
       "zh-TW": "午後驟雨雙雙沒帶傘，硬要演一齣。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "午后骤雨都没带伞，硬要演一出。",
+      "en": "Sudden rain, no umbrella. Cue the drama!",
+      "ja": "突然の雨に傘なし、なのに一芝居。"
     },
     "life.theater.t02.end.persuade": {
       "zh-TW": "謝主公傘！這身水擰出來能澆半畝菜！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "谢主公伞！这身水能浇半亩菜！",
+      "en": "Thanks, my lord! I could water a farm!",
+      "ja": "傘に感謝！絞れば畑半分うるおう！"
     },
     "life.theater.t03.title": {
       "zh-TW": "空城擺棋",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "空城摆棋",
+      "en": "Fort Bluff",
+      "ja": "空城の卓"
     },
     "life.theater.t03.allusion": {
       "zh-TW": "空城計",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "空城计",
+      "en": "Bluff",
+      "ja": "空城計"
     },
     "life.theater.t03.trigger": {
       "zh-TW": "茶館只剩一空桌，兩個對頭狹路相逢。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "茶馆只剩一张空桌，冤家路窄。",
+      "en": "One free table, two rivals. Oh, great.",
+      "ja": "茶屋の空席は一つ、宿敵と鉢合わせ。"
     },
     "life.theater.t03.end.watch": {
       "zh-TW": "對坐十息不說話，茶碗快盯出洞了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "干瞪十口气，茶碗都盯穿了！",
+      "en": "Ten silent breaths. That cup's scared!",
+      "ja": "無言でにらめっこ、茶碗に穴が開くぞ！"
     },
     "life.theater.t04.title": {
       "zh-TW": "刮骨怕針",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "刮骨怕针",
+      "en": "Pin Panic",
+      "ja": "針は怖い"
     },
     "life.theater.t04.allusion": {
       "zh-TW": "刮骨療毒",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "刮骨疗毒",
+      "en": "Bone Scrub",
+      "ja": "骨を削る"
     },
     "life.theater.t04.trigger": {
       "zh-TW": "操練扭傷被拖進醫館，偏要裝硬漢。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "操练扭伤被拖进医馆，偏装硬汉。",
+      "en": "Sprained at drill. Still acting tough.",
+      "ja": "訓練で捻挫して医館へ、でも強がる。"
     },
     "life.theater.t04.beat1": {
       "zh-TW": "放開我！刮骨都不怕，下盤棋再治！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "放开我！刮骨都不怕，下盘棋再治！",
+      "en": "Unhand me! Bone scraping? Chess first!",
+      "ja": "放せ！骨削りも平気だ、まず一局！"
     },
     "life.theater.t04.beat2": {
       "zh-TW": "別晃了，我只是拿細銀針沾點酒。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别晃了，就拿根小银针沾点酒。",
+      "en": "Hold still. It's one teeny needle.",
+      "ja": "動くな、細い針に酒つけるだけだ。"
     },
     "life.theater.t04.beat3": {
       "zh-TW": "救命啊！這針比敵軍長矛還嚇人！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "救命！这针比敌军长矛还吓人！",
+      "en": "Help! That needle beats any spear!",
+      "ja": "助けて！敵の槍より針が怖い！"
     },
     "life.theater.t04.end.persuade": {
       "zh-TW": "有主公在，我才沒抖，真的沒抖！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "有主公在，我才没抖，真没抖！",
+      "en": "My lord's here. I'm NOT shaking. Not!",
+      "ja": "主公の前だ、震えてない！本当だ！"
     },
     "life.theater.t04.end.watch": {
       "zh-TW": "你笑什麼？我那是怕冷，才不是躲！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "笑啥？我那是怕冷，才不是躲！",
+      "en": "What's funny? I was cold, not hiding!",
+      "ja": "何が可笑しい？寒いだけで逃げてない！"
     },
     "life.theater.t04.end.fan": {
       "zh-TW": "大號藥膏帖？快貼！順便遮住我的臉！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "特大号膏药？快贴！顺便盖住我脸！",
+      "en": "Giant plaster? Yes! Cover my face too!",
+      "ja": "特大の膏薬？貼れ！ついでに顔も隠せ！"
     },
     "life.theater.t05.title": {
       "zh-TW": "望梅酸倒",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "望梅酸倒",
+      "en": "Sour Plums",
+      "ja": "梅で撃沈"
     },
     "life.theater.t05.allusion": {
       "zh-TW": "望梅止渴",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "望梅止渴",
+      "en": "Plum Trick",
+      "ja": "梅で渇き癒"
     },
     "life.theater.t05.trigger": {
       "zh-TW": "酒館喝乾喉嚨，摸遍口袋空空如也。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "酒馆里喝干喉咙，兜里空空如也。",
+      "en": "Parched at the tavern, pockets empty.",
+      "ja": "酒場で喉はカラカラ、懐もカラカラ。"
     },
     "life.theater.t05.beat1": {
       "zh-TW": "別慌！前頭山坡有整片大青梅林！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别慌！前面山坡全是大青梅林！",
+      "en": "Relax! Plum trees just over that hill!",
+      "ja": "慌てるな！この先は青梅の森だ！"
     },
     "life.theater.t05.beat2": {
       "zh-TW": "咽口水……我先啃一口青梅乾頂著！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "咽口水……我先啃口梅干顶着！",
+      "en": "Gulp... I'll just nibble a dried plum!",
+      "ja": "ごくり…まず梅干しを一口かじる！"
     },
     "life.theater.t05.beat3": {
       "zh-TW": "哎呀酸死我了！快張嘴，同甘共苦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "酸死我了！快张嘴，有难同当！",
+      "en": "SOUR! Open up, we suffer together!",
+      "ja": "すっぱ！口開けろ、道連れだ！"
     },
     "life.theater.t05.end.persuade": {
       "zh-TW": "主公這碗甘草茶，簡直救了兩條命！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公这碗甘草茶，救了两条命！",
+      "en": "My lord's licorice tea saved two lives!",
+      "ja": "主公の甘草茶で命が二つ助かった！"
     },
     "life.theater.t05.end.watch": {
       "zh-TW": "別笑了，嘴角抽筋了，誰先眨眼誰輸！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别笑了，嘴抽筋了，谁眨眼谁输！",
+      "en": "Stop, my face cramped! First blink loses!",
+      "ja": "口がつった！先にまばたきした方が負け！"
     },
     "life.theater.t05.end.fan": {
       "zh-TW": "連吃三顆？來啊，酸到哭也不認輸！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "连吃三颗？来啊，酸哭也不认输！",
+      "en": "Three in a row? Bring it! Tears and all!",
+      "ja": "三粒連続？来い！泣いても負けん！"
     },
     "life.theater.t06.title": {
       "zh-TW": "摔杯搶先",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "摔杯抢先",
+      "en": "Cup Jumped",
+      "ja": "杯の早とち"
     },
     "life.theater.t06.allusion": {
       "zh-TW": "摔杯為號",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "摔杯为号",
+      "en": "Cup Signal",
+      "ja": "杯が合図"
     },
     "life.theater.t06.trigger": {
       "zh-TW": "約好比武後喝水，偏偏手滑釀大禍。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "约好比武后喝水，偏偏手滑闯祸。",
+      "en": "Spar, then drink. Then a cup slips.",
+      "ja": "手合わせ後に一服、のはずが手が滑る。"
     },
     "life.theater.t06.beat1": {
       "zh-TW": "手一滑……摔杯為號！開戰啦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "手一滑……摔杯为号！开打！",
+      "en": "Oops, cup smash! That means WAR!",
+      "ja": "手が滑っ…杯の合図だ！開戦！"
     },
     "life.theater.t06.beat2": {
       "zh-TW": "真暗號？看招！我等這刻等太久了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "真暗号？看招！我等这刻太久了！",
+      "en": "The real signal?! HAVE AT YOU! Finally!",
+      "ja": "本物の合図？覚悟！待ってたぜ！"
     },
     "life.theater.t06.beat3": {
       "zh-TW": "停停停！兵丁怎麼衝進來搬木靶了？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "停停停！士兵咋冲进来搬木靶了？",
+      "en": "Stop stop! Why are guards moving targets?",
+      "ja": "待て待て！兵が的を運びに来たぞ？"
     },
     "life.theater.t06.end.persuade": {
       "zh-TW": "行，杯子我賠，咱倆下次用木碗！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "行，杯子我赔，下次咱用木碗！",
+      "en": "Fine, I'll pay. Wooden bowls next time!",
+      "ja": "はい弁償する。次は木の椀な！"
     },
     "life.theater.t06.end.watch": {
       "zh-TW": "全場愣著做啥，幫我把杯渣掃一掃啊！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "全愣着干啥，帮我扫扫碎杯啊！",
+      "en": "Don't just stare. Help me sweep up!",
+      "ja": "突っ立ってないで破片掃いてくれ！"
     },
     "life.theater.t06.end.fan": {
       "zh-TW": "再摔一隻？那你先去掌櫃那兒賒帳！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再摔一个？那你先找掌柜赊账！",
+      "en": "Smash another? Run a tab with the boss!",
+      "ja": "もう一個割る？先に店にツケろ！"
     },
     "life.theater.t07.title": {
       "zh-TW": "七步買糖",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "七步买糖",
+      "en": "Candy Walk",
+      "ja": "七歩で飴"
     },
     "life.theater.t07.allusion": {
       "zh-TW": "七步成詩",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "七步成诗",
+      "en": "7-Step Ode",
+      "ja": "七歩の詩"
     },
     "life.theater.t07.trigger": {
       "zh-TW": "路過雜貨鋪，盯著麥芽糖死不肯走。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "路过杂货铺，盯着麦芽糖不肯走。",
+      "en": "Glued to the malt candy at the shop.",
+      "ja": "雑貨屋の水飴を見つめて動かない。"
     },
     "life.theater.t07.beat1": {
       "zh-TW": "走七步，說得出好理由才准買糖！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "走七步，说出好理由才给买糖！",
+      "en": "Seven steps. Good reason, or no candy!",
+      "ja": "七歩だ！いい理由が出たら飴を買う！"
     },
     "life.theater.t07.beat2": {
       "zh-TW": "一步乖，兩步可愛，三步你最愛偷懶！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "一步乖，两步萌，三步你最懒！",
+      "en": "Step 1: good. 2: cute. 3: still lazy!",
+      "ja": "一歩で良い子、三歩でサボる！"
     },
     "life.theater.t07.beat3": {
       "zh-TW": "掌櫃別多送啊！我剛立的威嚴全沒了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "掌柜别多送啊！我的威严全没了！",
+      "en": "No freebies! There goes my authority!",
+      "ja": "おまけするな！威厳が台無しだ！"
     },
     "life.theater.t07.end.persuade": {
       "zh-TW": "謝主公！回頭一定把牙刷乾淨……呃！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "谢主公！回去一定刷牙……呃！",
+      "en": "Thank you! I'll brush my teeth... urk!",
+      "ja": "ありがとう！歯は磨きま…うっ！"
     },
     "life.theater.t07.end.watch": {
       "zh-TW": "別憋笑了，嘴角都快翹上天去了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别憋笑了，嘴角都翘上天了！",
+      "en": "Stop it. Your grin's touching the sky!",
+      "ja": "にやけるな、口角が天まで届くぞ！"
     },
     "life.theater.t07.end.fan": {
       "zh-TW": "別問當年！誰小時候沒哭著討過糖？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别问当年！谁小时候没哭着要糖？",
+      "en": "Don't ask! We all bawled for candy once!",
+      "ja": "昔は聞くな！飴で泣かない子はいない！"
     },
     "life.theater.t08.title": {
       "zh-TW": "單刀搶肉",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "单刀抢肉",
+      "en": "Meat Duel",
+      "ja": "単刀で肉"
     },
     "life.theater.t08.allusion": {
       "zh-TW": "單刀赴會",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "单刀赴会",
+      "en": "Lone Blade",
+      "ja": "単刀赴会"
     },
     "life.theater.t08.trigger": {
       "zh-TW": "酒館最後一塊烤肉，兩雙眼睛死盯。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "酒馆最后一块烤肉，两双眼死盯。",
+      "en": "One last slice of roast. Four eyes lock.",
+      "ja": "最後の焼肉一切れ、四つの目が釘付け。"
     },
     "life.theater.t08.beat1": {
       "zh-TW": "一支竹箸闖龍潭，這塊肉我吃定了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "一支筷子闯龙潭，这肉归我了！",
+      "en": "One chopstick, one dragon's den. MINE!",
+      "ja": "箸一本で敵地へ！この肉はいただく！"
     },
     "life.theater.t08.beat2": {
       "zh-TW": "擺滿酒壺嚇唬你，敢動手就喝趴下！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "摆满酒壶吓唬你，敢动就喝趴下！",
+      "en": "Wall of wine jugs! Touch it, drink them!",
+      "ja": "酒壺の陣だ！手を出せば酔い潰すぞ！"
     },
     "life.theater.t08.beat3": {
       "zh-TW": "好啊！兩雙筷子一夾，肉飛湯碗裡了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "好啊！两双筷子一夹，肉飞汤里了！",
+      "en": "Tug of chopsticks... and SPLASH! Soup!",
+      "ja": "箸で引っ張り合い…肉は汁へ！"
     },
     "life.theater.t08.end.persuade": {
       "zh-TW": "再切一盤？行，算你今日識相一次！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再切一盘？行，算你今天识相！",
+      "en": "Another plate? Smart move, for once!",
+      "ja": "もう一皿？今日は物分かりがいいな！"
     },
     "life.theater.t08.end.watch": {
       "zh-TW": "盯著空盤嘆啥氣，趕緊把湯喝了吧！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "盯着空盘叹啥气，快把汤喝了！",
+      "en": "Quit mourning the plate. Drink the soup!",
+      "ja": "空の皿を嘆くな、早く汁を飲め！"
     },
     "life.theater.t08.end.fan": {
       "zh-TW": "泡過更入味？你先撈，燙嘴別喊疼！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "泡过更入味？你先捞，烫嘴别喊！",
+      "en": "Soup-soaked is tastier? You fish it out!",
+      "ja": "汁染みで旨い？お前が先に掬え！"
     },
     "life.theater.t09.title": {
       "zh-TW": "錦囊拿錯",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "锦囊拿错",
+      "en": "Wrong Bag",
+      "ja": "袋違い"
     },
     "life.theater.t09.allusion": {
       "zh-TW": "錦囊妙計",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "锦囊妙计",
+      "en": "Magic Bag",
+      "ja": "錦嚢の妙計"
     },
     "life.theater.t09.trigger": {
       "zh-TW": "軍師府交代急務，慌忙掏出舊布囊。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "军师府交代急务，慌忙掏出旧布囊。",
+      "en": "Urgent orders! Out comes an old pouch.",
+      "ja": "軍師府の急用、慌てて古い袋を出す。"
     },
     "life.theater.t09.beat1": {
       "zh-TW": "此乃機密錦囊，開封前先屏住呼吸！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "此乃机密锦囊，开封前先屏住气！",
+      "en": "A top-secret pouch! Hold your breath!",
+      "ja": "これぞ極秘の錦袋、息を止めよ！"
     },
     "life.theater.t09.beat2": {
       "zh-TW": "咦？裡面寫著……買鹽巴和曬魚乾？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "咦？上面写着……买盐、晒鱼干？",
+      "en": "Secret orders: \"Buy salt. Dry fish.\"",
+      "ja": "極秘指令「塩を買え、魚を干せ」？"
     },
     "life.theater.t09.beat3": {
       "zh-TW": "咳！這正是考驗臨危不亂的妙計！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "咳！这正是考验临危不乱的妙计！",
+      "en": "Ahem! It's a test of staying calm!",
+      "ja": "ゴホン！これぞ平常心を試す妙策！"
     },
     "life.theater.t09.end.persuade": {
       "zh-TW": "主公明察！曬魚乾確實關乎軍糧大計！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公明察！晒鱼干关乎军粮大计！",
+      "en": "My lord! Dried fish IS army strategy!",
+      "ja": "主公！干し魚は兵糧の一大事です！"
     },
     "life.theater.t09.end.watch": {
       "zh-TW": "別悶著笑了，肩膀抖得跟篩子似的！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别憋笑了，肩膀抖得像筛子！",
+      "en": "Stop it. Your shoulders are giggling.",
+      "ja": "笑いをこらえても肩がガクガクだぞ！"
     },
     "life.theater.t09.end.fan": {
       "zh-TW": "第二枚？別拆！萬一是洗衣帳單怎辦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "第二个？别拆！万一是洗衣账单呢！",
+      "en": "Pouch two? Don't! It may be laundry bills!",
+      "ja": "二つ目？開けるな！洗濯代の請求かも！"
     },
     "life.theater.t10.title": {
       "zh-TW": "桃園結帳",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "桃园结账",
+      "en": "Peach Bill",
+      "ja": "桃園の会計"
     },
     "life.theater.t10.allusion": {
       "zh-TW": "桃園三結義",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "桃园三结义",
+      "en": "Peach Oath",
+      "ja": "桃園の誓い"
     },
     "life.theater.t10.trigger": {
       "zh-TW": "酒足飯飽搶著結帳，腰間突然一空。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "酒足饭饱抢着结账，腰间突然一空。",
+      "en": "Fight to pay the bill... with no purse.",
+      "ja": "会計を奪い合うと、腰が急に軽い。"
     },
     "life.theater.t10.beat1": {
       "zh-TW": "同甘共苦！這頓飯錢誰敢跟我搶？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "同甘共苦！这顿饭钱谁敢跟我抢？",
+      "en": "Sworn siblings! Nobody else pays!",
+      "ja": "苦楽は共に！この勘定は誰にも譲らん！"
     },
     "life.theater.t10.beat2": {
       "zh-TW": "摸腰間……等等，我的錢袋哪去了？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "摸摸腰间……等等，我钱袋呢？",
+      "en": "Pat, pat... wait. Where's my purse?",
+      "ja": "腰を探って…待て、財布がない？"
     },
     "life.theater.t10.beat3": {
       "zh-TW": "嘿嘿，主公您坐這兒，真是緣分啊！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "嘿嘿，主公您坐这儿，真有缘啊！",
+      "en": "Heh, my lord! Fancy meeting you here!",
+      "ja": "へへ、主公！いやぁご縁ですなぁ！"
     },
     "life.theater.t10.end.persuade": {
       "zh-TW": "主公大恩！下回我一定記得帶錢袋！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公大恩！下回我一定记得带钱！",
+      "en": "Bless you! Next time I'll bring money!",
+      "ja": "大恩に感謝！次は財布を忘れません！"
     },
     "life.theater.t10.end.watch": {
       "zh-TW": "別盯著帳牌啊，真留人洗碗我先跑！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别盯账牌了，真要洗碗我先跑！",
+      "en": "Quit eyeing the bill. Dishes? I'm gone!",
+      "ja": "伝票を見るな、皿洗いなら先に逃げる！"
     },
     "life.theater.t10.end.fan": {
       "zh-TW": "猜枚押佩劍？來！輸的連酒壺一起押！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "划拳押佩剑？来！输的连酒壶押上！",
+      "en": "Bet swords on a game? Jugs too! Go!",
+      "ja": "剣を賭けて勝負？酒壺も乗せるぞ！"
     },
     "life.theater.t11.title": {
       "zh-TW": "折箭綁錯",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "折箭绑错",
+      "en": "Arrow Snap",
+      "ja": "矢の束ね損"
     },
     "life.theater.t11.allusion": {
       "zh-TW": "折箭教子",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "折箭教子",
+      "en": "Arrow Talk",
+      "ja": "折れぬ矢"
     },
     "life.theater.t11.trigger": {
       "zh-TW": "校場拾柴教團結，偏偏力氣太大。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "校场拾柴教团结，偏偏力气太大。",
+      "en": "A unity lesson, ruined by big muscles.",
+      "ja": "薪で団結を説くも、怪力すぎた。"
     },
     "life.theater.t11.beat1": {
       "zh-TW": "看好了！這捆箭綁一起誰也折不斷！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "看好了！这捆箭绑一起谁也折不断！",
+      "en": "Watch! Bundled, these can't be broken!",
+      "ja": "見よ！束ねた矢は誰にも折れぬ！"
     },
     "life.theater.t11.beat2": {
       "zh-TW": "咔嚓！咦？怎麼直接劈成兩半了？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "咔嚓！咦？咋直接劈两半了？",
+      "en": "SNAP! Huh? Clean in half?!",
+      "ja": "バキッ！え？真っ二つ？"
     },
     "life.theater.t11.beat3": {
       "zh-TW": "呃……這叫做天生神力，算你過關！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "呃……这叫天生神力，算你过关！",
+      "en": "Uh... god-given strength. You pass!",
+      "ja": "えー…これは天性の怪力、合格！"
     },
     "life.theater.t11.end.persuade": {
       "zh-TW": "對對對，咱不講柴枝，改練弓馬武藝！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "对对对，不讲柴枝，改练弓马！",
+      "en": "Yes! Forget sticks, let's train riding!",
+      "ja": "そうそう、枝はやめて弓馬の稽古だ！"
     },
     "life.theater.t11.end.watch": {
       "zh-TW": "這回綁兩倍粗，我就不信還折得斷！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "这回捆两倍粗，不信还折得断！",
+      "en": "Double the bundle! Snap THAT, I dare you!",
+      "ja": "今度は倍の太さだ、折れるもんか！"
     },
     "life.theater.t11.end.fan": {
       "zh-TW": "換我示範？咳，今日手腕有點酸！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "换我示范？咳，今天手腕有点酸！",
+      "en": "My turn? Ahem, sore wrist today!",
+      "ja": "私がお手本？ゴホ、今日は手首がね！"
     },
     "life.theater.t12.title": {
       "zh-TW": "讓梨太小",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "让梨太小",
+      "en": "Tiny Pear",
+      "ja": "梨が小さい"
     },
     "life.theater.t12.allusion": {
       "zh-TW": "孔融讓梨",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "孔融让梨",
+      "en": "Pear Yield",
+      "ja": "孔融の梨"
     },
     "life.theater.t12.trigger": {
       "zh-TW": "雜貨鋪挑梨解暑，偏要考究孝悌。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "杂货铺挑梨解暑，偏要考究孝悌。",
+      "en": "Picking pears, with a manners exam.",
+      "ja": "暑気払いの梨選び、なぜか礼儀の試験。"
     },
     "life.theater.t12.beat1": {
       "zh-TW": "學古人讓梨，挑小的才算懂規矩！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "学古人让梨，挑小的才算懂规矩！",
+      "en": "Do as the ancients: take the tiny pear!",
+      "ja": "古人に倣え、小さい梨を選ぶのが礼儀！"
     },
     "life.theater.t12.beat2": {
       "zh-TW": "好啊！我乖乖挑這顆最小的塞懷裡！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "好啊！我乖乖挑最小的揣怀里！",
+      "en": "Sure! Tiny one, straight into my pocket!",
+      "ja": "はーい！一番小さいのを懐へ！"
     },
     "life.theater.t12.beat3": {
       "zh-TW": "咬一口……怎麼比大的還甜十倍？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "咬一口……咋比大的甜十倍？",
+      "en": "Chomp... way sweeter than big ones?!",
+      "ja": "一口…大きいのより十倍甘い？"
     },
     "life.theater.t12.end.persuade": {
       "zh-TW": "主公再挑一顆，這回大家切塊平分！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公再挑一个，这回切开平分！",
+      "en": "Pick one more, my lord. We'll split it!",
+      "ja": "もう一個どうぞ、今度は切って山分け！"
     },
     "life.theater.t12.end.watch": {
       "zh-TW": "手比嘴快嘛，連梨核都快被你啃沒了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "手比嘴快，梨核都快啃没了！",
+      "en": "Fast hands! You've eaten half the core!",
+      "ja": "手が早い！梨の芯まで消えかけてる！"
     },
     "life.theater.t12.end.fan": {
       "zh-TW": "早算出哪顆最甜？好哇，鬼靈精一個！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "早算准哪个最甜？好个鬼灵精！",
+      "en": "You knew it was sweetest? Sneaky imp!",
+      "ja": "一番甘いと読んでた？ずる賢いな！"
     },
     "life.theater.t13.title": {
       "zh-TW": "割席改畫線",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "割席改画线",
+      "en": "Mat Cutting",
+      "ja": "割席ならず線"
     },
     "life.theater.t13.allusion": {
       "zh-TW": "管寧割席",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "管宁割席",
+      "en": "Split Mat",
+      "ja": "管寧の絶交"
     },
     "life.theater.t13.trigger": {
       "zh-TW": "曬藥偷畫棋盤，差點當街動剪刀。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "晒药偷画棋盘，差点当街动剪刀。",
+      "en": "A sly game board nearly gets scissored.",
+      "ja": "薬干し中に隠れ碁盤、鋏沙汰寸前。"
     },
     "life.theater.t13.beat1": {
       "zh-TW": "敢偷畫棋盤？拿剪刀來，今日割席！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "敢偷画棋盘？拿剪刀来，今日割席！",
+      "en": "A secret board?! Scissors! Mats get cut!",
+      "ja": "隠れて碁盤だと？鋏を持て、絶交だ！"
     },
     "life.theater.t13.beat2": {
       "zh-TW": "剪刀放下，陳皮當兵紅棗當帥行吧？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "剪刀放下，陈皮当兵红枣当帅行不？",
+      "en": "Drop it! Peels as pawns, date as general?",
+      "ja": "鋏を置け！陳皮が兵、棗が将でどう？"
     },
     "life.theater.t13.beat3": {
       "zh-TW": "哼，你這步走歪了，看我吃你藥丸！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哼，这步走歪了，看我吃你药丸！",
+      "en": "Bad move! I'm eating your herb pill!",
+      "ja": "ふん、悪手だな。丸薬はもらった！"
     },
     "life.theater.t13.end.persuade": {
       "zh-TW": "曬藥不忘動腦，行，今天就饒你一回！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "晒药不忘动脑，行，今天饶你！",
+      "en": "Drying herbs AND thinking? You're spared!",
+      "ja": "薬干しに頭の体操、今日は許そう！"
     },
     "life.theater.t13.end.watch": {
       "zh-TW": "別看呆了，再不落子我要贏光你的草！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别看傻了，再不落子药草全归我！",
+      "en": "Wake up! Move, or I win all your herbs!",
+      "ja": "呆けるな、打たねば薬草は総取りだ！"
     },
     "life.theater.t13.end.fan": {
       "zh-TW": "還有藥沒翻？糟糕，別告訴我焦了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "还有药没翻？糟，别告诉我焦了！",
+      "en": "Herbs not flipped? Don't say they burned!",
+      "ja": "裏返してない薬？焦げたとか言うな！"
     },
     "life.theater.t14.title": {
       "zh-TW": "舉案齊眉翻碗",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "举案齐眉翻碗",
+      "en": "Porridge Bow",
+      "ja": "眉の高さで粥"
     },
     "life.theater.t14.allusion": {
       "zh-TW": "舉案齊眉",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "举案齐眉",
+      "en": "Brow Tray",
+      "ja": "挙案斉眉"
     },
     "life.theater.t14.trigger": {
       "zh-TW": "端粥學古禮，舉得太高差點翻車。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "端粥学古礼，举得太高差点翻车。",
+      "en": "Porridge held too high. Disaster looms.",
+      "ja": "古礼でお粥を運ぶも、高すぎて大惨事。"
     },
     "life.theater.t14.beat1": {
       "zh-TW": "看我舉案齊眉，穩穩端過這道門檻！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "看我举案齐眉，稳稳迈过这门槛！",
+      "en": "Tray at eyebrow height! Smooth as silk!",
+      "ja": "眉の高さにお膳、敷居も華麗に！"
     },
     "life.theater.t14.beat2": {
       "zh-TW": "哎呀遮住眼睛了，腳下那是啥草繩？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哎呀挡眼睛了，脚下是啥草绳？",
+      "en": "Can't see! What's that rope by my feet?",
+      "ja": "前が見えん！足元の縄は何だ？"
     },
     "life.theater.t14.beat3": {
       "zh-TW": "碗接住了！可我的袖子全是米湯啊！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "碗接住了！可我袖子全是米汤！",
+      "en": "Saved the bowl! My sleeves got the rest!",
+      "ja": "椀は死守！でも袖がおかゆまみれ！"
     },
     "life.theater.t14.end.persuade": {
       "zh-TW": "謝主公遞布，下回舉到胸口就行啦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "谢主公递布，下回举到胸口就行！",
+      "en": "Thanks for the rag. Chest-high next time!",
+      "ja": "布に感謝！次は胸の高さで十分！"
     },
     "life.theater.t14.end.watch": {
       "zh-TW": "嘴唸小心，袖子擦完還偷舔米湯？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "嘴说小心，擦完袖子还偷舔米汤？",
+      "en": "\"Careful\"? Then you licked your sleeve!",
+      "ja": "慎重と言いつつ、袖のおかゆを舐めた？"
     },
     "life.theater.t14.end.fan": {
       "zh-TW": "端涼水練手？那先往你鞋尖上灑一碗！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "端凉水练手？那先泼你鞋尖一碗！",
+      "en": "Practice with water? Your shoes go first!",
+      "ja": "水で練習？まず君の靴に一杯だ！"
     },
     "life.theater.t15.title": {
       "zh-TW": "程門看成打鐵",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "程门看成打铁",
+      "en": "Snow Vigil",
+      "ja": "雪の門と鍛冶屋"
     },
     "life.theater.t15.allusion": {
       "zh-TW": "程門立雪",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "程门立雪",
+      "en": "Snow Wait",
+      "ja": "程門立雪"
     },
     "life.theater.t15.trigger": {
       "zh-TW": "天冷在鐵匠鋪苦等，竟被誤會買刀。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "天冷在铁匠铺苦等，竟被当成买刀。",
+      "en": "Waiting in the cold, taken for a buyer.",
+      "ja": "寒い鍛冶屋でじっと待てば、客扱い。"
     },
     "life.theater.t15.beat1": {
       "zh-TW": "學古人求學，站門口不動半個時辰！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "学古人求学，门口一动不动一时辰！",
+      "en": "Like true scholars: freeze at the door!",
+      "ja": "古人に倣い、戸口で不動の一時間！"
     },
     "life.theater.t15.beat2": {
       "zh-TW": "客官久等！三把柴刀剛打好，趁熱拿！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "客官久等！三把柴刀刚打好，趁热！",
+      "en": "Sorry for the wait! Three hot cleavers!",
+      "ja": "お待ち！鉈三本、熱いうちにどうぞ！"
     },
     "life.theater.t15.beat3": {
       "zh-TW": "哎？我只是想來問昨晚兵書怎麼解！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哎？我只是来问昨晚兵书咋解！",
+      "en": "What? I just had a homework question!",
+      "ja": "え？兵法書の解き方を聞きに来ただけ！"
     },
     "life.theater.t15.end.persuade": {
       "zh-TW": "烤火細談最實在，柴刀先放一邊吧！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "烤火细聊最实在，柴刀先放一边！",
+      "en": "Chat by the fire. Park the cleavers!",
+      "ja": "火にあたって語ろう、鉈は置いといて！"
     },
     "life.theater.t15.end.watch": {
       "zh-TW": "拿著柴刀發愣啥，總不能真送我吧？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "拿着柴刀发啥呆，总不能真送我？",
+      "en": "Why so blank? Not free, are they?",
+      "ja": "鉈持って固まるな。まさかタダじゃ？"
     },
     "life.theater.t15.end.fan": {
       "zh-TW": "先幫打一天鐵？那兵書明天再背也行！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "先帮打一天铁？那兵书明天背也行！",
+      "en": "A day at the forge? Homework can wait!",
+      "ja": "一日鍛冶？なら兵法は明日でいいな！"
     },
     "life.theater.t16.title": {
       "zh-TW": "懸梁刺股扎手",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "悬梁刺股扎手",
+      "en": "Cram Jab",
+      "ja": "梁と錐で手チク"
     },
     "life.theater.t16.allusion": {
       "zh-TW": "懸梁刺股",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "悬梁刺股",
+      "en": "No Dozing",
+      "ja": "懸梁刺股"
     },
     "life.theater.t16.trigger": {
       "zh-TW": "熬夜背方劑頻打盹，掏銀針嚇醒自己。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "熬夜背方打瞌睡，掏银针吓醒自己。",
+      "en": "Dozing over remedies? Out comes a needle.",
+      "ja": "徹夜の薬方暗記、眠気覚ましに銀の針。"
     },
     "life.theater.t16.beat1": {
       "zh-TW": "今日誓不打盹，定要學古人苦讀！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "今天誓不打盹，定要学古人苦读！",
+      "en": "No dozing! I study like the ancients!",
+      "ja": "居眠り禁止！古人のように猛勉強だ！"
     },
     "life.theater.t16.beat2": {
       "zh-TW": "哎呀手一滑，銀針扎破乾菊花袋了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哎呀手一滑，银针扎破干菊花袋！",
+      "en": "Oops! The needle popped the flower sack!",
+      "ja": "手が滑って菊の袋に針がブスッ！"
     },
     "life.theater.t16.beat3": {
       "zh-TW": "哈啾！滿頭乾菊花，咱倆改賣花茶吧？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哈啾！满头干菊花，咱改卖花茶？",
+      "en": "Achoo! We're covered. Sell flower tea?",
+      "ja": "ハクション！菊まみれだ、花茶屋やる？"
     },
     "life.theater.t16.end.persuade": {
       "zh-TW": "謝主公拿掃帚，這滿地菊花真香啊！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "谢主公拿扫帚，这满地菊花真香！",
+      "en": "Thanks for the broom. Smells amazing!",
+      "ja": "箒に感謝！床一面の菊、いい香り！"
     },
     "life.theater.t16.end.watch": {
       "zh-TW": "快拍拍頭上的花瓣，再笑我要打噴嚏！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "快拍掉头上花瓣，再笑我打喷嚏！",
+      "en": "Petals off your head! I'm gonna sneeze!",
+      "ja": "頭の花びら払え！くしゃみが出る！"
     },
     "life.theater.t16.end.fan": {
       "zh-TW": "掃起來煮茶？行啊，順便洗洗塵灰！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "扫起来煮茶？行啊，顺便洗洗灰！",
+      "en": "Sweep it into tea? Sure, rinse the dust!",
+      "ja": "掃いてお茶に？いいね、埃は洗えよ！"
     },
     "life.theater.t17.title": {
       "zh-TW": "負荊請罪背錯",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "负荆请罪背错",
+      "en": "Wrong Thorns",
+      "ja": "お詫びの荊違い"
     },
     "life.theater.t17.allusion": {
       "zh-TW": "負荊請罪",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "负荆请罪",
+      "en": "Thorn Plea",
+      "ja": "負荊請罪"
     },
     "life.theater.t17.trigger": {
       "zh-TW": "練兵遲到想負荊認錯，出門抓錯一捆。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "练兵迟到想负荆认错，出门抓错一捆。",
+      "en": "Late for drill. Grabbed the wrong bundle.",
+      "ja": "訓練に遅刻、お詫びの束を取り違える。"
     },
     "life.theater.t17.beat1": {
       "zh-TW": "我知罪！背這捆荊條來任憑處置！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "我知罪！背这捆荆条任凭处置！",
+      "en": "I'm guilty! Whip me with these thorns!",
+      "ja": "私が悪い！この茨で存分に罰を！"
     },
     "life.theater.t17.beat2": {
       "zh-TW": "你背一捆灶柴進校場，想烤肉給我吃？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "背一捆柴进校场，想给我烤肉？",
+      "en": "Firewood to drill? Hosting a barbecue?",
+      "ja": "薪を背負って練兵場？焼肉でもする気？"
     },
     "life.theater.t17.beat3": {
       "zh-TW": "壞了！我把灶房的柴和荊條捆反了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "坏了！厨房的柴和荆条捆反了！",
+      "en": "Oh no! Grabbed the kitchen firewood!",
+      "ja": "しまった！台所の薪と取り違えた！"
     },
     "life.theater.t17.end.persuade": {
       "zh-TW": "免罰？太好啦！這柴正好省下搬回去！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "免罚？太好啦！这柴正好搬回去！",
+      "en": "No penalty? Yay! I'll lug the wood home!",
+      "ja": "お咎めなし？やった！薪は持ち帰る！"
     },
     "life.theater.t17.end.watch": {
       "zh-TW": "別笑啦！晚上燒柴煮湯算我請客成吧？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别笑啦！晚上烧柴煮汤算我请！",
+      "en": "Quit laughing! Soup tonight, my treat!",
+      "ja": "笑うな！今夜はこの薪で汁をおごる！"
     },
     "life.theater.t17.end.fan": {
       "zh-TW": "火折子也沒帶？那咱倆今晚啃生蘿蔔？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "火折子也没带？今晚啃生萝卜？",
+      "en": "No tinder either? Raw radish for dinner?",
+      "ja": "火種もない？今夜は生大根かじり？"
     },
     "life.theater.t18.title": {
       "zh-TW": "聞雞起舞吵全街",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "闻鸡起舞吵全街",
+      "en": "Rooster Wake-Up",
+      "ja": "鶏の舞で町が起きる"
     },
     "life.theater.t18.allusion": {
       "zh-TW": "聞雞起舞",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "闻鸡起舞",
+      "en": "Early Bird",
+      "ja": "聞鶏起舞"
     },
     "life.theater.t18.trigger": {
       "zh-TW": "約好天亮對練，半夜聽見一聲雞叫。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "约好天亮对练，半夜听见一声鸡叫。",
+      "en": "Spar at dawn. Rooster crows at midnight.",
+      "ja": "夜明けに稽古の約束、夜中に鶏が一声。"
     },
     "life.theater.t18.beat1": {
       "zh-TW": "雞叫啦！快提槍衝去演武場搶頭香！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "鸡叫啦！快提枪冲去演武场抢头香！",
+      "en": "Cock-a-doodle! Grab spears! Be first!",
+      "ja": "鶏が鳴いた！槍持って一番乗りだ！"
     },
     "life.theater.t18.beat2": {
       "zh-TW": "劈完三招才發現，月亮還掛在屋頂呢！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "劈完三招才发现，月亮还挂屋顶呢！",
+      "en": "Three swings in... the moon's still up!",
+      "ja": "三手振って気づく、月がまだ屋根の上！"
     },
     "life.theater.t18.beat3": {
       "zh-TW": "巷口那隻公雞，肯定是做夢叫早了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "巷口那只公鸡，肯定做梦叫早了！",
+      "en": "That rooster was crowing in his sleep!",
+      "ja": "あの路地の鶏、絶対寝ぼけて鳴いた！"
     },
     "life.theater.t18.end.persuade": {
       "zh-TW": "回被窩再睡？槍都拔出來怎麼算？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "回被窝再睡？枪都拔出来了咋算？",
+      "en": "Back to bed? My spear's already out!",
+      "ja": "二度寝？抜いた槍はどうするんだ？"
     },
     "life.theater.t18.end.watch": {
       "zh-TW": "別揉眼睛啦，誰叫你耳朵比狗還靈！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别揉眼啦，谁让你耳朵比狗还灵！",
+      "en": "Don't rub your eyes, Sir Dog Ears!",
+      "ja": "目をこするな、犬より耳がいいくせに！"
     },
     "life.theater.t18.end.fan": {
       "zh-TW": "再練三十招？行！順便把鄰居也吵醒！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再练三十招？行！顺便吵醒邻居！",
+      "en": "Thirty more moves? Wake the neighbors!",
+      "ja": "あと三十手？よし、隣も起こそう！"
     },
     "life.theater.t19.title": {
       "zh-TW": "鐵杵磨成繡花針",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "铁杵磨成绣花针",
+      "en": "Sword to Needle",
+      "ja": "鉄杵を磨き過ぎて針"
     },
     "life.theater.t19.allusion": {
       "zh-TW": "鐵杵磨針",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "铁杵磨针",
+      "en": "Grind Away",
+      "ja": "磨杵作針"
     },
     "life.theater.t19.trigger": {
       "zh-TW": "排隊磨佩劍越磨越嗨，停不下來。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "排队磨佩剑越磨越嗨，停不下来。",
+      "en": "Sword sharpening gets way too fun.",
+      "ja": "剣研ぎ待ち、研ぎ出したら止まらない。"
     },
     "life.theater.t19.beat1": {
       "zh-TW": "瞧這手藝，水滴石穿也不過如此！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "瞧这手艺，水滴石穿也不过如此！",
+      "en": "Behold my skill! Water wishes it could!",
+      "ja": "この腕前、雨垂れ石を穿つも真っ青！"
     },
     "life.theater.t19.beat2": {
       "zh-TW": "閃開！我幫你磨到能照見每根汗毛！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "闪开！我帮你磨到能照出每根汗毛！",
+      "en": "Move! I'll polish it till it shows pores!",
+      "ja": "どけ！産毛が映るまで研いでやる！"
     },
     "life.theater.t19.beat3": {
       "zh-TW": "救命！我的寬劍怎麼瘦成一根竹籤了？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "救命！我的宽剑咋瘦成竹签了？",
+      "en": "Help! My broadsword is now a toothpick!",
+      "ja": "助けて！幅広の剣が竹串に！"
     },
     "life.theater.t19.end.persuade": {
       "zh-TW": "重鍛加寬？鐵匠您千萬別把鐵省著用！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "重锻加宽？铁匠您可千万别省铁！",
+      "en": "Reforge it wider? Don't skimp on iron!",
+      "ja": "打ち直して幅広に？鉄はケチるなよ！"
     },
     "life.theater.t19.end.watch": {
       "zh-TW": "發呆幹啥，這瘦劍剔牙還挺順手！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "发啥呆，这瘦剑剔牙还挺顺手！",
+      "en": "Why so glum? Great for picking teeth!",
+      "ja": "呆けるな、爪楊枝には最高だぞ！"
     },
     "life.theater.t19.end.fan": {
       "zh-TW": "插豆藤？這可是祖傳寶劍非竹竿！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "插豆藤？这可是祖传宝剑不是竹竿！",
+      "en": "A bean pole?! That's a family heirloom!",
+      "ja": "豆の支柱？家宝の剣だぞ、竿じゃない！"
     },
     "life.theater.t20.title": {
       "zh-TW": "畫餅充飢當真賣",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "画饼充饥当真卖",
+      "en": "Painted Pie",
+      "ja": "画餅を本気で食う"
     },
     "life.theater.t20.allusion": {
       "zh-TW": "畫餅充飢",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "画饼充饥",
+      "en": "Fake Feast",
+      "ja": "画餅充飢"
     },
     "life.theater.t20.trigger": {
       "zh-TW": "糧倉清點新糧，餓昏頭竟然動了真格。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "粮仓清点新粮，饿昏头竟动了真格。",
+      "en": "Counting grain so hungry he means it.",
+      "ja": "米蔵の新穀検め、空腹でつい本気に。"
     },
     "life.theater.t20.beat1": {
       "zh-TW": "木板上畫個大圓餅，估估今年收成！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "木板上画个大圆饼，估估今年收成！",
+      "en": "I'll draw a big pie chart of the harvest!",
+      "ja": "板に大きな餅を描いて収穫を見積もる！"
     },
     "life.theater.t20.beat2": {
       "zh-TW": "好香！快拿籃來，這餅怎拿不起？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "好香！快拿篮来，这饼咋拿不起？",
+      "en": "Smells great! Why won't it lift off?",
+      "ja": "いい匂い！なぜこの餅は持てない？"
     },
     "life.theater.t20.beat3": {
       "zh-TW": "醒醒！熱麥餅早就擺在木板旁邊啦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "醒醒！热麦饼早摆在木板旁边啦！",
+      "en": "Wake up! The real pie is right beside it!",
+      "ja": "起きろ！本物の麦餅は板の横だ！"
     },
     "life.theater.t20.end.persuade": {
       "zh-TW": "真麥餅好甜！剛才差點啃到一嘴木屑！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "真麦饼好甜！差点啃一嘴木屑！",
+      "en": "Real pie! I nearly got a mouthful of wood!",
+      "ja": "本物は甘い！危うく木くずを食う所！"
     },
     "life.theater.t20.end.watch": {
       "zh-TW": "別笑我傻，餓起來連磚頭都像鍋盔！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别笑我傻，饿了看砖头都像锅盔！",
+      "en": "No laughing. Starving, bricks look tasty!",
+      "ja": "笑うな、腹ぺこなら煉瓦もパンだ！"
     },
     "life.theater.t20.end.fan": {
       "zh-TW": "再畫肉羹？行啊，先把鍋畫出來！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再画肉羹？行啊，先把锅画出来！",
+      "en": "Draw meat stew next? Pot first!",
+      "ja": "次は肉スープ？まず鍋を描け！"
     },
     "life.theater.t21.title": {
       "zh-TW": "伯牙絕弦斷魚線",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "伯牙绝弦断鱼线",
+      "en": "Snapped Line",
+      "ja": "伯牙の糸は釣り糸"
     },
     "life.theater.t21.allusion": {
       "zh-TW": "高山流水",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "高山流水",
+      "en": "Soulmates",
+      "ja": "高山流水"
     },
     "life.theater.t21.trigger": {
       "zh-TW": "河邊釣魚偏要吹笛助興，結果出大事。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "河边钓鱼偏要吹笛助兴，结果出大事。",
+      "en": "Fishing with flute music. Big mistake.",
+      "ja": "川釣りに笛の伴奏、そして大事件。"
     },
     "life.theater.t21.end.persuade": {
       "zh-TW": "好啦不摔笛！下回改釣蛤蜊總行了吧？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "好啦不摔！下回改摸蛤蜊总行吧？",
+      "en": "Fine, flute lives. Clams next time, okay?",
+      "ja": "笛は許す！次は蛤拾いでいいだろ？"
     },
     "life.theater.t22.title": {
       "zh-TW": "鑿壁偷光驚鄰居",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "凿壁偷光惊邻居",
+      "en": "Light Thief",
+      "ja": "壁穴の光でお隣仰天"
     },
     "life.theater.t22.allusion": {
       "zh-TW": "鑿壁偷光",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "凿壁偷光",
+      "en": "Wall Peek",
+      "ja": "鑿壁偸光"
     },
     "life.theater.t22.trigger": {
       "zh-TW": "夜裡想借鄰房燈光，悄悄撥開木縫。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "夜里想借邻房灯光，悄悄拨开木缝。",
+      "en": "Borrowing lamplight through a tiny crack.",
+      "ja": "夜、隣の灯りを借りようと隙間をそっと。"
     },
     "life.theater.t22.beat1": {
       "zh-TW": "隔壁燈火真亮，撥開這條木縫借點光！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "隔壁灯真亮，拨开墙缝借点光！",
+      "en": "Bright next door! Borrow it via this crack!",
+      "ja": "隣は明るい！板の隙間から拝借っと！"
     },
     "life.theater.t22.beat2": {
       "zh-TW": "哪來的小賊！吃我一記曬乾大藥槌！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哪来的小贼！吃我一记大药槌！",
+      "en": "Thief! Taste my dried-herb mallet!",
+      "ja": "どこの盗人だ！薬の大槌を食らえ！"
     },
     "life.theater.t22.beat3": {
       "zh-TW": "哎唷我的腦門！這藥槌比磚頭還硬！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哎哟我的脑门！这药槌比砖还硬！",
+      "en": "OW, my forehead! Harder than a brick!",
+      "ja": "あいたた、おでこが！煉瓦より硬い！"
     },
     "life.theater.t22.end.persuade": {
       "zh-TW": "主公點兩盞燈？早點說我頭就免腫了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公点两盏灯？早说我头就不肿了！",
+      "en": "Two free lamps? My head wishes you'd said!",
+      "ja": "灯り二つ？早く言えばこぶは無かった！"
     },
     "life.theater.t22.end.watch": {
       "zh-TW": "別揉額頭罵啦，腫得跟雙胞胎似的！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别揉着脑门骂啦，肿得像双胞胎！",
+      "en": "Stop rubbing. Now you have a twin head!",
+      "ja": "おでこを擦るな、こぶが双子みたい！"
     },
     "life.theater.t22.end.fan": {
       "zh-TW": "牆縫夠看字？只夠看清我有多倒楣！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "墙缝够看字？只够看清我多倒霉！",
+      "en": "Read by that crack? Only my bad luck!",
+      "ja": "隙間で読める？読めるのは不運だけ！"
     },
     "life.theater.t23.title": {
       "zh-TW": "樂不思蜀釣一天",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "乐不思蜀钓一天",
+      "en": "Fishing Trance",
+      "ja": "蜀も忘れて一日釣り"
     },
     "life.theater.t23.allusion": {
       "zh-TW": "樂不思蜀",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "乐不思蜀",
+      "en": "No Home",
+      "ja": "楽不思蜀"
     },
     "life.theater.t23.trigger": {
       "zh-TW": "河邊垂釣忘記交差，轉眼夕陽西下。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "河边垂钓忘记交差，转眼夕阳西下。",
+      "en": "Fishing, duty forgotten. Sun's setting.",
+      "ja": "川で釣りに夢中、報告忘れて日が暮れた。"
     },
     "life.theater.t23.beat1": {
       "zh-TW": "最後一條就收竿！說真的不騙你！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "最后一条就收竿！真的不骗你！",
+      "en": "One last fish, then I quit! For real!",
+      "ja": "あと一匹で終わる！本当だって！"
     },
     "life.theater.t23.beat2": {
       "zh-TW": "瞧我桶裡半隻河蟹，今晚加菜穩了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "看我桶里半只河蟹，今晚加菜稳了！",
+      "en": "Half a crab! Tonight we feast!",
+      "ja": "桶に蟹が半匹、今夜はごちそうだ！"
     },
     "life.theater.t23.beat3": {
       "zh-TW": "糟了，主公在身後！快把竿藏草裡！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "糟了，主公在身后！快把竿藏草里！",
+      "en": "My lord's behind us! Hide the rods!",
+      "ja": "まずい、後ろに主公！竿を草に隠せ！"
     },
     "life.theater.t23.end.persuade": {
       "zh-TW": "再釣一刻鐘？不上鉤我就跳河！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再钓一刻钟？不上钩我就跳河！",
+      "en": "Fifteen more minutes? Or I jump in!",
+      "ja": "あと少しだけ！釣れねば川に飛び込む！"
     },
     "life.theater.t23.end.watch": {
       "zh-TW": "主公蹲這麼近，小心別把河蟹嚇跑啦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公蹲这么近，别吓跑我的河蟹！",
+      "en": "Too close, my lord! You'll spook the crab!",
+      "ja": "主公、近いです！蟹が逃げちゃう！"
     },
     "life.theater.t23.end.fan": {
       "zh-TW": "靠半隻蟹？喝湯也能飽，將就嘛！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "靠半只蟹？喝汤也能饱，将就嘛！",
+      "en": "Half a crab? Make soup. It'll do!",
+      "ja": "蟹半匹？汁にすれば腹は膨れるさ！"
     },
     "life.theater.t24.title": {
       "zh-TW": "盲人摸象猜藥材",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "盲人摸象猜药材",
+      "en": "Blind Guessing",
+      "ja": "目隠し生薬当て"
     },
     "life.theater.t24.allusion": {
       "zh-TW": "盲人摸象",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "盲人摸象",
+      "en": "Blind Feel",
+      "ja": "群盲撫象"
     },
     "life.theater.t24.trigger": {
       "zh-TW": "藥鋪矇眼比猜藥材，越猜越離譜。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "药铺蒙眼比猜药材，越猜越离谱。",
+      "en": "Blind herb guessing goes off a cliff.",
+      "ja": "薬屋で目隠し当て比べ、どんどん迷走。"
     },
     "life.theater.t24.beat1": {
       "zh-TW": "這塊疙瘩滑溜溜，八成是縮小版山藥！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "这疙瘩滑溜溜，八成是迷你山药！",
+      "en": "Lumpy and slimy... a baby yam!",
+      "ja": "このヌルヌルのコブ、ミニ山芋だな！"
     },
     "life.theater.t24.beat2": {
       "zh-TW": "圓圓硬硬的，絕對是風乾甜糖丸！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "圆圆硬硬的，绝对是风干甜糖丸！",
+      "en": "Round and hard... definitely candy!",
+      "ja": "丸くて硬い…干した飴玉に違いない！"
     },
     "life.theater.t24.beat3": {
       "zh-TW": "摘布一看……老薑配蓮子？虧大了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "摘布一看……老姜配莲子？亏大了！",
+      "en": "Peek... ginger and lotus seed? Robbed!",
+      "ja": "目隠しを取れば…生姜と蓮の実？大損！"
     },
     "life.theater.t24.end.persuade": {
       "zh-TW": "謝藥師解圍，我剛才差點拿薑當點心！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "谢药师解围，刚才差点拿姜当点心！",
+      "en": "Saved! I almost snacked on raw ginger!",
+      "ja": "薬師様に感謝！生姜を菓子にする所！"
     },
     "life.theater.t24.end.watch": {
       "zh-TW": "這不叫猜錯，是藥鋪的光線太暗了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "这不叫猜错，是药铺光线太暗了！",
+      "en": "Not wrong. This shop is just too dark!",
+      "ja": "外したんじゃない、店が暗すぎる！"
     },
     "life.theater.t24.end.fan": {
       "zh-TW": "真吞一顆乾蓮子？苦到我舌頭都打結！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "真吞颗干莲子？苦得我舌头打结！",
+      "en": "Eat a dried lotus seed? My tongue knotted!",
+      "ja": "蓮の実を丸飲み？苦くて舌がもつれる！"
     },
     "life.theater.t25.title": {
       "zh-TW": "擊鼓罵曹打錯拍",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "击鼓骂曹打错拍",
+      "en": "Offbeat Rant",
+      "ja": "太鼓で曹操罵り乱打"
     },
     "life.theater.t25.allusion": {
       "zh-TW": "擊鼓罵曹",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "击鼓骂曹",
+      "en": "Drum Diss",
+      "ja": "撃鼓罵曹"
     },
     "life.theater.t25.trigger": {
       "zh-TW": "演武場擊鼓助威，越敲越嗨完全失控。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "演武场击鼓助威，越敲越嗨完全失控。",
+      "en": "Cheer drumming spirals out of control.",
+      "ja": "演武場の応援太鼓、乗りすぎて大暴走。"
     },
     "life.theater.t25.beat1": {
       "zh-TW": "咚咚咚！聽我念段順口溜提提神！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "咚咚咚！听我来段顺口溜提提神！",
+      "en": "Boom boom boom! Here comes my rhyme!",
+      "ja": "ドンドンドン！景気づけに一節いくぞ！"
     },
     "life.theater.t25.beat2": {
       "zh-TW": "這拍子太帶勁，我腳步都要跟不上啦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "这拍子太带劲，脚步都跟不上啦！",
+      "en": "What a beat! My feet can't keep up!",
+      "ja": "ノリが良すぎて足が追いつかん！"
     },
     "life.theater.t25.beat3": {
       "zh-TW": "完蛋！鼓槌甩進沙坑，差點飛出校場！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "完蛋！鼓槌甩进沙坑，差点飞出校场！",
+      "en": "Uh-oh! Drumstick's in orbit! Sandpit!",
+      "ja": "終わった！バチが砂場へ、場外寸前！"
     },
     "life.theater.t25.end.persuade": {
       "zh-TW": "兵丁快幫忙拾槌，這鼓面還沒破呢！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "士兵快帮忙捡槌，鼓面还没破呢！",
+      "en": "Soldiers, fetch! The drum's still alive!",
+      "ja": "兵よバチを拾え、太鼓はまだ無事だ！"
     },
     "life.theater.t25.end.watch": {
       "zh-TW": "主公竟還拍手？那我下次連鑼一起敲！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公还拍手？下回我连锣一起敲！",
+      "en": "My lord's clapping? Next time, gongs too!",
+      "ja": "主公が拍手？次は銅鑼もまとめて叩く！"
     },
     "life.theater.t25.end.fan": {
       "zh-TW": "再敲一輪更快的？手腕斷了我可不賠！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "再来一轮更快的？手腕断了不赔！",
+      "en": "Faster round? Snapped wrists, no refunds!",
+      "ja": "もっと速く？手首が折れても知らんぞ！"
     },
     "life.theater.t26.title": {
       "zh-TW": "三分天下分烤魚",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "三分天下分烤鱼",
+      "en": "Fish Kingdoms",
+      "ja": "焼き魚で天下三分"
     },
     "life.theater.t26.allusion": {
       "zh-TW": "三分天下",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "三分天下",
+      "en": "3 Realms",
+      "ja": "天下三分"
     },
     "life.theater.t26.trigger": {
       "zh-TW": "河邊烤起一條大魚，當場演起分地盤。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "河边烤起一条大鱼，当场演起分地盘。",
+      "en": "One big grilled fish. Turf war begins.",
+      "ja": "川辺で大魚を焼けば、領土分割が開幕。"
     },
     "life.theater.t26.beat1": {
       "zh-TW": "樹枝畫圖！這條烤魚咱們三分天下！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "树枝画图！这条烤鱼咱三分天下！",
+      "en": "Map time! We split this fish in three!",
+      "ja": "枝で地図を描く！焼き魚で天下三分だ！"
     },
     "life.theater.t26.beat2": {
       "zh-TW": "魚肚肉最肥，我先據守這中原要衝！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "鱼肚最肥，我先据守这中原要冲！",
+      "en": "Belly's fattest. I hold the heartland!",
+      "ja": "脂の乗った腹、この中原は私が守る！"
     },
     "life.theater.t26.beat3": {
       "zh-TW": "魚頭魚尾歸我，剩下的魚刺封給你管！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "鱼头鱼尾归我，鱼刺封给你管！",
+      "en": "Head and tail: mine. Bones: your kingdom!",
+      "ja": "頭と尾は私、骨はお前の領地に任命！"
     },
     "life.theater.t26.end.persuade": {
       "zh-TW": "主公一刀平分，這下誰也沒話說啦！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "主公一刀平分，这下谁也没话说！",
+      "en": "My lord's one clean cut. No complaints!",
+      "ja": "主公の一刀で山分け、文句なし！"
     },
     "life.theater.t26.end.watch": {
       "zh-TW": "別光顧著搶魚肚，魚皮焦了算誰的？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别光抢鱼肚，鱼皮焦了算谁的？",
+      "en": "Belly hog! Who gets the burnt skin?",
+      "ja": "腹ばかり奪うな、焦げた皮は誰の分？"
     },
     "life.theater.t26.end.fan": {
       "zh-TW": "魚尾最適合建都？你先嚼完那根大刺！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "鱼尾最适合建都？先嚼完那根大刺！",
+      "en": "Capital at the tail? Finish that bone first!",
+      "ja": "尾に都？先にその大骨を噛み切れ！"
     },
     "life.theater.t27.title": {
       "zh-TW": "割鬚棄袍剪錯角",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "割须弃袍剪错角",
+      "en": "Robe Snip",
+      "ja": "髭でなく裾を切る"
     },
     "life.theater.t27.allusion": {
       "zh-TW": "割鬚棄袍",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "割须弃袍",
+      "en": "Shed Robe",
+      "ja": "割鬚棄袍"
     },
     "life.theater.t27.trigger": {
       "zh-TW": "鐵匠鋪試穿紅袍，熱心幫忙出大包。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "铁匠铺试穿红袍，热心帮忙出大包。",
+      "en": "A new red robe meets a helpful friend.",
+      "ja": "鍛冶屋で赤衣の試着、親切心が大惨事。"
     },
     "life.theater.t27.beat1": {
       "zh-TW": "快看這紅袍，一轉圈宛如戰神下凡！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "快看这红袍，一转圈战神下凡！",
+      "en": "Behold my red robe! One spin, war god!",
+      "ja": "見よ赤の衣、ひと回りで軍神降臨！"
     },
     "life.theater.t27.beat2": {
       "zh-TW": "袍尾快掃到爐火啦！我幫你喀嚓一剪！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "袍尾快燎到炉火啦！我帮你咔嚓！",
+      "en": "Your hem's near the forge! SNIP!",
+      "ja": "裾が炉に触れる！俺がチョキンと！"
     },
     "life.theater.t27.beat3": {
       "zh-TW": "天哪！紅袍變短褂，露出一雙膝蓋了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "天哪！红袍变短褂，膝盖露出来了！",
+      "en": "Gah! My robe's a vest! Hello, knees!",
+      "ja": "ひぇ！衣が短衣に、膝が丸出し！"
     },
     "life.theater.t27.end.persuade": {
       "zh-TW": "短褂好騎馬？涼快總比著火強！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "短褂好骑马？凉快总比着火强！",
+      "en": "Good for riding? Breezy beats burnt!",
+      "ja": "乗馬向き？燃えるより涼しい方がまし！"
     },
     "life.theater.t27.end.watch": {
       "zh-TW": "別安慰我了，你手裡的剪刀還在抖呢！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "别安慰我了，你剪刀还在抖呢！",
+      "en": "Save it. Your scissors are still shaking!",
+      "ja": "慰めはいい、お前の鋏まだ震えてる！"
     },
     "life.theater.t27.end.fan": {
       "zh-TW": "另一邊也剪短？那咱倆乾脆改穿短褲！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "另一边也剪短？咱干脆改穿短裤！",
+      "en": "Trim the other side? Let's just wear shorts!",
+      "ja": "反対側も切る？もう短パンにしよう！"
     },
     "life.theater.t28.title": {
       "zh-TW": "既生瑜何生亮比",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "既生瑜何生亮比",
+      "en": "Why Him Too?!",
+      "ja": "瑜と亮の鍛冶勝負"
     },
     "life.theater.t28.allusion": {
       "zh-TW": "既生瑜亮",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "既生瑜亮",
+      "en": "Born Rival",
+      "ja": "瑜亮の嘆き"
     },
     "life.theater.t28.trigger": {
       "zh-TW": "兩個對頭搶精鐵，比誰錘得更狠。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "两个冤家抢精铁，比谁锤得更狠。",
+      "en": "Two rivals, one iron bar, two hammers.",
+      "ja": "宿敵同士で鉄の奪い合い、槌の力比べ。"
     },
     "life.theater.t28.beat1": {
       "zh-TW": "讓開！論錘鐵力道，天下唯我排第一！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "让开！论打铁力道，天下我第一！",
+      "en": "Move! Best hammer arm under heaven: ME!",
+      "ja": "どけ！槌の力なら天下一は俺だ！"
     },
     "life.theater.t28.beat2": {
       "zh-TW": "哼！看我把這塊鐵捶成歪歪扭扭的花！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "哼！看我把这铁锤成歪歪扭扭的花！",
+      "en": "Hmph! I'll beat this into a wonky flower!",
+      "ja": "ふん！この鉄を歪んだ花にしてやる！"
     },
     "life.theater.t28.beat3": {
       "zh-TW": "鐵匠竟說這花別緻，要掛門口當招牌？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "铁匠竟说这花别致，要挂门口当招牌？",
+      "en": "Smith loves the flower? It's the shop sign?!",
+      "ja": "鍛冶屋が絶賛、その花が店の看板に？"
     },
     "life.theater.t28.end.persuade": {
       "zh-TW": "各打各的？下次絕不跟這傢伙搶！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "各打各的？下次绝不跟这家伙抢！",
+      "en": "Own anvils? Never racing HIM again!",
+      "ja": "別々に打つ？こいつとは二度と争わん！"
     },
     "life.theater.t28.end.watch": {
       "zh-TW": "盯著鐵花幹啥，這手藝怕是絕後了吧？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "盯着铁花干啥，这手艺怕是绝后了！",
+      "en": "Why stare? That art dies with you, surely!",
+      "ja": "鉄の花に見とれるな、その技は一代限り！"
     },
     "life.theater.t28.end.fan": {
       "zh-TW": "刻上咱倆大名？休想！丟人別拉上我！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "刻上咱俩大名？休想！丢人别拉我！",
+      "en": "Sign both names? No way! Shame's all yours!",
+      "ja": "二人の名を刻む？恥なら一人でかけ！"
     },
     "life.theater.t29.title": {
       "zh-TW": "煮酒論英雄搶鋤",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "煮酒论英雄抢锄",
+      "en": "Hoe Heroes",
+      "ja": "鍬で英雄論争奪戦"
     },
     "life.theater.t29.allusion": {
       "zh-TW": "煮酒論雄",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "煮酒论雄",
+      "en": "Hero Talk",
+      "ja": "煮酒論英雄"
     },
     "life.theater.t29.trigger": {
       "zh-TW": "去農田拔草，握鋤頭也要論英雄。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "去农田拔草，握锄头也要论英雄。",
+      "en": "Weeding day, and still ranking heroes.",
+      "ja": "畑の草むしりでも、鍬を握って英雄論。"
     },
     "life.theater.t29.beat1": {
       "zh-TW": "天下拔草好漢，算來唯有你我二人！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "天下拔草好汉，唯有你我二人！",
+      "en": "The only weeding heroes: you and me!",
+      "ja": "天下の草むしり英雄は君と余のみ！"
     },
     "life.theater.t29.beat2": {
       "zh-TW": "轟隆！打雷了，我手滑把鋤頭丟水溝！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "轰隆！打雷了，我手滑锄头掉水沟！",
+      "en": "KABOOM! Thunder! My hoe's in the ditch!",
+      "ja": "ゴロゴロ！雷で鍬が溝へポーン！"
     },
     "life.theater.t29.beat3": {
       "zh-TW": "遞布給你……哎唷我也踩滑跌泥裡！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "递布给你……哎哟我也滑进泥里！",
+      "en": "Here's a rag... whoa, mud for me too!",
+      "ja": "布をどうぞ…うわ、私まで泥へ！"
     },
     "life.theater.t29.end.persuade": {
       "zh-TW": "收工啦！快撈鋤頭，泥乾臉上了！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "收工啦！快捞锄头，泥都干脸上了！",
+      "en": "Done! Grab the hoe, my face is setting!",
+      "ja": "撤収！鍬を拾え、顔の泥が固まる！"
     },
     "life.theater.t29.end.watch": {
       "zh-TW": "兩張泥巴臉互相看，怎麼越看越好笑！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "两张泥脸对着看，咋越看越好笑！",
+      "en": "Two mud faces. It just gets funnier!",
+      "ja": "泥顔同士、見るほど笑える！"
     },
     "life.theater.t29.end.fan": {
       "zh-TW": "站門口曬太陽？泥巴殼會裂成龜甲吧！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "站门口晒太阳？泥壳会裂成龟甲吧！",
+      "en": "Sun ourselves? We'll crack like turtles!",
+      "ja": "戸口で日干し？亀の甲羅みたいに割れる！"
     },
     "life.theater.t30.title": {
       "zh-TW": "暗度陳倉搶頭香",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "暗度陈仓抢头香",
+      "en": "Sneaky Buns",
+      "ja": "陳倉流で一番乗り"
     },
     "life.theater.t30.allusion": {
       "zh-TW": "暗度陳倉",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "暗度陈仓",
+      "en": "Back Route",
+      "ja": "暗渡陳倉"
     },
     "life.theater.t30.trigger": {
       "zh-TW": "排隊買熱包子，兩個對頭各懷鬼胎。",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "排队买热包子，两个冤家各怀鬼胎。",
+      "en": "Bun queue. Two rivals, two sneaky plans.",
+      "ja": "熱々包子の行列、宿敵二人に各々の企み。"
     },
     "life.theater.t30.beat1": {
       "zh-TW": "掌櫃！正門隊伍這般長，還有包子嗎？",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "掌柜！正门队这么长，还有包子吗？",
+      "en": "Boss! Line's huge! Any buns left?",
+      "ja": "店主！表は大行列、包子はまだある？"
     },
     "life.theater.t30.beat2": {
       "zh-TW": "嘿嘿，我繞後巷抄近路，看你怎麼搶！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "嘿嘿，我抄后巷近路，看你咋抢！",
+      "en": "Heh, back alley shortcut! Beat that!",
+      "ja": "へへ、裏道を抜けるぞ、勝てるかな！"
     },
     "life.theater.t30.beat3": {
       "zh-TW": "蒸籠端來前門啦，最後兩籠我全拿走！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "蒸笼端到前门啦，最后两笼我全包！",
+      "en": "Steamers out front! Last two, all mine!",
+      "ja": "蒸籠は表に来た！最後の二つは全部俺！"
     },
     "life.theater.t30.end.persuade": {
       "zh-TW": "分你幾顆？算了，趁熱拿別燙手！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "分你几个？算了，趁热拿别烫手！",
+      "en": "Want some? Fine. Careful, they're hot!",
+      "ja": "分けろ？ほら熱いうちに、火傷するな！"
     },
     "life.theater.t30.end.watch": {
       "zh-TW": "從後巷繞回來啦？前門早收攤囉！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "从后巷绕回来啦？前门早收摊喽！",
+      "en": "Back-alley hero? Front's sold out!",
+      "ja": "裏道からお帰り？表はとっくに店じまい！"
     },
     "life.theater.t30.end.fan": {
       "zh-TW": "聲東擊西？吃包子也得講兵法嘛！",
-      "zh-CN": "",
-      "en": "",
-      "ja": ""
+      "zh-CN": "声东击西？吃包子也得讲兵法嘛！",
+      "en": "A feint? Even buns need strategy!",
+      "ja": "陽動作戦？包子にも兵法は要るのさ！"
     }
   }
 }
