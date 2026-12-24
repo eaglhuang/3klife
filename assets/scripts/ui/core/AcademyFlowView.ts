@@ -307,6 +307,9 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.shop.bought': '學會了：{0}（花 {1} 點）',
     'ui.academy.flow.shop.upgraded': '學堂升到 {0} 級（花 {1} 點）',
     'ui.academy.flow.shop.slot_full': '戰法格已滿，先到戰法欄替換再買',
+    // 外出結算浮字：心情變好／變差一句（{0} 為事件標題；PROG-2-mood-float-1223、academy-outing-mood-1224）
+    'ui.academy.flow.outing_mood_up': '{0}，心情變好了',
+    'ui.academy.flow.outing_mood_down': '{0}，心情變差了',
 };
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
