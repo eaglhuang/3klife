@@ -8,7 +8,7 @@
 import { OutingCard, OutingCardPool } from './OutingCardPool';
 import {
     OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, autoPickOption, chooseOption, currentCard,
-    isFinished, isKeyCard, startRun, successRate,
+    isFinished, isKeyCard, stageCount, startRun, successRate,
 } from './OutingStageFlow';
 import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
@@ -60,6 +60,8 @@ export class OutingSession {
 
     get finished(): boolean { return isFinished(this.run); }
     get stageIndex(): number { return this.run.stageIndex; }
+    /** 這趟總段數（近 2、中 3、遠 4） */
+    get totalStages(): number { return stageCount(this.task.distance); }
     get actorName(): string { return this.actor.name; }
 
     card(): OutingCard | null { return currentCard(this.pool, this.run); }
