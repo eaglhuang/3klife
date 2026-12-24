@@ -79,6 +79,17 @@ export async function openStreetFindPerson(canvas: Node): Promise<boolean> {
     return button ? button.enterAndFind() : false;
 }
 
+/**
+ * 別組（關係頁、大地圖等）用的公開入口：進大街（或沿用已開的大街）後開某人的人生檔案。
+ * generalId 是正式武將 id（如 'zhang-fei'）。大街未開放、進場失敗或正在進行流程時回 false。
+ * 用法：closeMyPopup(); const ok = await openStreetLifeProfile(canvas, 'guan-yu');
+ */
+export async function openStreetLifeProfile(canvas: Node, generalId: string): Promise<boolean> {
+    LifeStreetEntryButton.install(canvas);
+    const button = canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton);
+    return button ? button.enterAndShowProfile(generalId) : false;
+}
+
 function toReal(g: GeneralConfig): RealGeneral {
     return { id: g.id, name: g.name, gender: g.gender, faction: g.faction as unknown as string };
 }
@@ -261,6 +272,14 @@ export class LifeStreetEntryButton extends Component {
         await this.openStreet();
         const scene = this.canvas.getChildByName(LAYER_NODE)?.getComponent(LifeProtoScene);
         return scene ? scene.openFindPerson() : false;
+    }
+
+    /** openStreetLifeProfile 用 */
+    public async enterAndShowProfile(generalId: string): Promise<boolean> {
+        if (!currentStreetEntryState().open) { this.onTap(); return false; }
+        await this.openStreet();
+        const scene = this.canvas.getChildByName(LAYER_NODE)?.getComponent(LifeProtoScene);
+        return scene ? scene.openLifeProfile(generalId) : false;
     }
 
     private onTap(): void {

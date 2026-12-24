@@ -4,9 +4,9 @@
  * 版面座標＝場景中心為原點、y 往上。按鈕排在頭的左右兩欄，水平上永遠不蓋到頭；
  * 貼邊時兩欄改排到同一側，整組上下夾在畫面內。
  */
-export type RadialAction = 'chat' | 'gift' | 'eat' | 'spar' | 'cancel';
+export type RadialAction = 'chat' | 'gift' | 'eat' | 'spar' | 'file' | 'cancel';
 
-export const RADIAL_ACTIONS: readonly RadialAction[] = ['chat', 'gift', 'eat', 'spar', 'cancel'];
+export const RADIAL_ACTIONS: readonly RadialAction[] = ['chat', 'gift', 'eat', 'spar', 'file', 'cancel'];
 
 /** 選單最多開多久（秒）；加上打招呼的收尾仍在「互動 ≤15 秒」內 */
 export const RADIAL_MENU_MAX_SEC = 12;
@@ -46,5 +46,5 @@ export function radialLayout(i: RadialLayoutInput): RadialLayout {
     const maxY = i.h / 2 - i.top - d / 2;
     const y0 = Math.min(maxY, Math.max(minY, i.headY));
     const at = (id: RadialAction, col: number, row: number): RadialButtonPos => ({ id, x: cols[col], y: y0 - step * row });
-    return { d, buttons: [at('chat', 0, 0), at('gift', 1, 0), at('eat', 0, 1), at('spar', 1, 1), at('cancel', 0, 2)] };
+    return { d, buttons: [at('chat', 0, 0), at('gift', 1, 0), at('eat', 0, 1), at('spar', 1, 1), at('file', 1, 2), at('cancel', 0, 2)] };
 }

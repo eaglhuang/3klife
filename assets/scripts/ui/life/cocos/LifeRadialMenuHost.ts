@@ -19,6 +19,7 @@ export const RADIAL_ZH: Readonly<Record<string, string>> = {
     'life.radial.gift': '送禮',
     'life.radial.eat': '一起吃飯',
     'life.radial.spar': '切磋',
+    'life.radial.file': '人生檔案',
     'life.radial.cancel': '取消',
     'life.radial.eat_done': '這頓飯吃得開心！好感 +{0}',
     'life.radial.spar_done': '打得痛快！好感 +{0}',
@@ -31,6 +32,8 @@ export interface LifeRadialMenuDeps {
     t: (key: string, ...args: string[]) => string;
     realIdOf: (lifeId: string) => string;
     onChat: (lifeId: string) => void;
+    /** 沒給就不放「人生檔案」鈕 */
+    onFile?: (lifeId: string) => void;
     /** 一起吃飯／切磋的動作演出 */
     perform: (lifeId: string, act: 'eat' | 'spar') => void;
     say: (lifeId: string, text: string) => void;
@@ -67,7 +70,7 @@ export class LifeRadialMenuHost {
         scrim.on(Node.EventType.TOUCH_MOVE, stop);
         scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.close(); });
         const layout = radialLayout(at);
-        for (const b of layout.buttons) this.addButton(root, b.id, b.x, b.y, layout.d);
+        for (const b of layout.buttons) if (b.id !== 'file' || this.o.onFile) this.addButton(root, b.id, b.x, b.y, layout.d);
         this.unsubLocale = services().i18n.onLocaleChanged(() => this.relabel());
     }
 
@@ -112,6 +115,7 @@ export class LifeRadialMenuHost {
         if (id === 'gift') { this.openGift(); return; }
         this.close();
         if (id === 'chat') this.o.onChat(lifeId);
+        else if (id === 'file') this.o.onFile?.(lifeId);
         else if (id === 'eat' || id === 'spar') this.doPair(lifeId, id);
     }
 

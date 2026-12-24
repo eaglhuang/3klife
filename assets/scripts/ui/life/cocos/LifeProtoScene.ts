@@ -186,6 +186,10 @@ import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
+import { LIFE_PROFILE_PAGE, LifeProfilePage, type LifeProfileData, type ProfileBondView } from './LifeProfilePage';
+import { bestRelation, profileEvents, profileSectionOpen, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
+import { findSentence } from './LifeFindSentence';
+import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { StreetWeather, mapWeatherEffects, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
@@ -1170,7 +1174,7 @@ export class LifeProtoScene extends Component {
 
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
-        const panels = ['LifeFindPage', 'LifeWorkSendPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+        const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
             'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
         return !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
@@ -1346,7 +1350,7 @@ export class LifeProtoScene extends Component {
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
     private socialBlocked(allowTalk: boolean): boolean {
-        const panels = ['LifeFindPage', 'LifeWorkSendPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
+        const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
         const visit = this.opts.visit;
         return isSocialBlocked({
             overlayOpen: (!allowTalk && !!this.talk) || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
@@ -1798,6 +1802,93 @@ export class LifeProtoScene extends Component {
         return true;
     }
 
+    /** 給別組呼叫（大廳走 openStreetLifeProfile）：正式武將 id（如 zhang-fei）開人生檔案 */
+    public openLifeProfile(generalId: string): boolean {
+        if (!this.built || this.findBlocked()) return false;
+        this.closeFindStack();
+        this.openProfile(this.lifeIdOf(generalId));
+        return true;
+    }
+
+    private openProfile(lifeId: string): void {
+        if (this.node.getChildByName(LIFE_PROFILE_PAGE)) return;
+        const realId = this.realIdOfActor(lifeId);
+        // 行程與行蹤只在開頁時算一次
+        const entry = this.findRoster(true).find((e) => e.generalId === lifeId);
+        const close = (): void => { delete this.pageClosers[LIFE_PROFILE_PAGE]; page.close(); };
+        const page: LifeProfilePage = LifeProfilePage.open(this.node, this.w, this.h, {
+            t: this.t,
+            data: () => this.profileData(lifeId, entry),
+            thought: (show) => this.profileThought(lifeId, show),
+            go: (sceneId) => {
+                if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return; }
+                if (sceneId === this.venueChoiceOf(lifeId, this.snapshot)) this.visitLife(lifeId);
+                else { this.closeTalk(); this.enterScene(sceneId); }
+            },
+            find: this.actors.some((a) => a.id === lifeId) ? () => { this.visitLife(lifeId); } : undefined,
+            openOther: (otherId) => {
+                if (otherId === realId) return;
+                close();
+                this.openProfile(this.lifeIdOf(otherId));
+            },
+            onClose: () => { delete this.pageClosers[LIFE_PROFILE_PAGE]; this.refreshFindButton(); },
+        });
+        this.pageClosers[LIFE_PROFILE_PAGE] = close;
+        this.refreshFindButton();
+    }
+
+    private profileData(lifeId: string, entry: FindPersonEntry | undefined): LifeProfileData {
+        const session = services().session;
+        const realId = this.realIdOfActor(lifeId);
+        const nameById = (id: string): string => session.roster.find((g) => g.id === id)?.name
+            ?? (generalsJson as unknown as GeneralConfig[]).find((g) => g.id === id)?.name ?? this.nameOf(this.lifeIdOf(id));
+        const sceneName = (id: string): string => {
+            const key = this.registry.getScene(id)?.nameKey;
+            return key ? this.t(key) : '';
+        };
+        // 知道他在哪多少，沿用找人頁的判斷（場景以下的等級＝上鎖）
+        const view = entry && new FindPersonResolver(this.registry).resolve(entry, this.opts.find?.intel() ?? this.cfg.intel);
+        let place: LifeProfileData['place'] = null;
+        let awayText = '';
+        if (view?.away) awayText = findSentence(view, (k, ...a) => this.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a)).short;
+        else if (view) place = view.jump && view.level >= 2 ? { sceneId: entry!.sceneId, sceneName: sceneName(entry!.sceneId) } : 'locked';
+        const summary = session.lordBondSummary(realId);
+        const file = session.lifeFileOf(realId);
+        const bond = (r: ProfileRelation | null): ProfileBondView | null =>
+            r ? { target: r.target, name: nameById(r.target), reasonKey: relationReasonKey(r) } : null;
+        const mood = session.mindMoodOf(realId);
+        return {
+            realId,
+            name: nameById(realId),
+            moodKey: mood ? `life.file.mood.${mood}` : null,
+            moodZh: mood ? LIFE_PROFILE_ZH[`life.file.mood.${mood}`] : '',
+            place,
+            awayText,
+            figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
+            timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current })),
+            events: profileSectionOpen('events', summary)
+                ? profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '' }))
+                : 'locked',
+            best: profileSectionOpen('bonds', summary) ? bond(bestRelation(file.relations)) : 'locked',
+            worst: profileSectionOpen('grudges', summary) ? bond(worstRelation(file.relations)) : 'locked',
+        };
+    }
+
+    /** 心聲：先提最近的事，其次中台日常問候檔，最後點人台詞；都是現有台詞 */
+    private profileThought(lifeId: string, show: (line: string) => void): void {
+        const realId = this.realIdOfActor(lifeId);
+        const recalled = this.story?.recallLineFor(realId);
+        if (recalled) { show(recalled); return; }
+        const addr = generalLineAddress('daily', 'greet');
+        const fallback = this.t(actorChatKey(lifeId, 0));
+        const pick = (): void => show(this.generalLines.line(addr.dir, realId, addr.keys) ?? fallback);
+        if (this.generalLines.hasFile(DAILY_LOBBY_DIR, realId)) { pick(); return; }
+        resources.load(generalLinePath(DAILY_LOBBY_DIR, realId), JsonAsset, (err, asset) => {
+            if (!err && asset) this.generalLines.setFile(DAILY_LOBBY_DIR, realId, asset.json);
+            pick();
+        });
+    }
+
     private openFind(): void {
         if (this.node.getChildByName('LifeFindPage')) return;
         const resolver = new FindPersonResolver(this.registry);
@@ -1811,6 +1902,7 @@ export class LifeProtoScene extends Component {
             levelOf: (realId) => rosterLevelOf(services().session.roster.find((g) => g.id === realId)),
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
             go: (_sceneId, lifeId) => { this.cookingPanel?.close(); this.visitLife(lifeId); },
+            openFile: (lifeId) => { this.cookingPanel?.close(); this.openProfile(lifeId); },
             onClose: () => this.cookingPanel?.resumeAfterFind(),
             watchShow: this.opts.visit ? () => { this.cookingPanel?.close(); this.watchShow(); } : undefined,
         });
@@ -2324,6 +2416,7 @@ export class LifeProtoScene extends Component {
             parent: this.node,
             t: (key, ...args) => this.tr(key, RADIAL_ZH[key] ?? '', ...args),
             realIdOf: (id) => this.realIdOfActor(id),
+            onFile: (id) => this.openProfile(id),
             onChat: (id) => {
                 const who = this.actors.find((x) => x.id === id);
                 if (!who) return;

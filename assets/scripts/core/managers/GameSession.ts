@@ -2648,6 +2648,12 @@ export class GameSession implements AcademyRecordPort {
     /** 讀一位武將的人生檔案（只供讀取）。不得用於價格、促銷。 */
     public lifeProfileOf(generalId: string): LifeProfile | null { return readLifeProfile(this._lordDeeds, generalId); }
     /** 同上，但還沒有紀錄（含舊存檔）時給預設檔案；不寫入存檔 */
+    /** 人生檔案頁唯讀用：大事與關係（沒有紀錄回空陣列） */
+    public lifeFileOf(generalId: string): Pick<LifeProfile, 'events' | 'relations'> {
+        const p = this.lifeProfileOf(generalId);
+        return { events: p?.events ?? [], relations: p?.relations ?? [] };
+    }
+
     public lifeProfileOrDefaultOf(generalId: string): LifeProfile {
         return this.lifeProfileOf(generalId) ?? emptyLifeProfile(this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds))));
     }
