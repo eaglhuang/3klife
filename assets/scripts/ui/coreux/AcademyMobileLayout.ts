@@ -36,10 +36,8 @@ export interface MobileFxAnchor { key: string; kind: 'column' | 'mini'; x: numbe
 export interface MobileRegion { name: string; rect: UxRect }
 export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: MobileFxAnchor[]; regions: MobileRegion[] }
 
-/** 五課圓鈕底色（稿件 A） */
-export const MOBILE_STAT_COLOR: Readonly<Record<AcademyStatKey, string>> = {
-    str: '#b8382c', lea: '#2f5f9e', int: '#6a4aa3', pol: '#3d7a45', cha: '#d58a1f',
-};
+export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
+import { MOBILE_STAT_COLOR, PALETTE_BOND, PALETTE_BAR_TRACK, PALETTE_ENERGY_LOW, PALETTE_ENERGY_OK, PALETTE_FX_TEXT } from './AcademyMobilePalette';
 
 /** 稿件 A 的卡片樣式：米色紙底、深褐框（圓角與框線是 UxStyle 單位，直式除以 2） */
 const INK_EDGE = '#3f2618';
@@ -169,8 +167,8 @@ export function academyMobileScreen(
     const moodW = backX + backW - helpX;
     const energyW = goalW;
     const ratio = mobile.energyMax > 0 ? Math.max(0, Math.min(1, mobile.energy / mobile.energyMax)) : 0;
-    out.push({ k: 'box', style: 'bar', paint: { fill: '#2c2410', edge: INK_EDGE, line: 6, radius: 24 }, ...rectOf(goalX, row2Y, energyW, row2H) });
-    if (ratio > 0) out.push({ k: 'box', style: 'barFill', paint: { fill: ratio < 0.35 ? '#e2673a' : '#2fb8a6', line: 0, radius: 20 }, ...rectOf(goalX + 3, row2Y + 3, Math.max(row2H - 6, (energyW - 6) * ratio), row2H - 6) });
+    out.push({ k: 'box', style: 'bar', paint: { fill: PALETTE_BAR_TRACK, edge: INK_EDGE, line: 6, radius: 24 }, ...rectOf(goalX, row2Y, energyW, row2H) });
+    if (ratio > 0) out.push({ k: 'box', style: 'barFill', paint: { fill: ratio < 0.35 ? PALETTE_ENERGY_LOW : PALETTE_ENERGY_OK, line: 0, radius: 20 }, ...rectOf(goalX + 3, row2Y + 3, Math.max(row2H - 6, (energyW - 6) * ratio), row2H - 6) });
     out.push({ k: 'text', text: `${T('energy', '精力')}　${mobile.energy}/${mobile.energyMax}`, size: FONT, color: 'cream', tint: '#ffffff', outline: INK_EDGE, bold: true, align: 'left', x: goalX + 10, y: row2Y + 2, w: energyW - 14, h: row2H - 4 });
     reg('energy', rectOf(goalX, row2Y, energyW, row2H));
     if (ex.mood) {
@@ -228,7 +226,7 @@ export function academyMobileScreen(
     if (selCourse && statIndex >= 0 && selCourse.gain > 0) {
         const cw = Math.max(cellW, 64);
         const cx = Math.min(Math.max(cellX(statIndex) + cellW / 2 - cw / 2, sx + PAD), sx + sw - PAD - cw);
-        out.push({ k: 'text', text: `+${selCourse.gain}`, size: 28, color: 'hi', tint: '#ff8a1f', outline: '#ffffff', bold: true, align: 'center', x: cx, y: chipY, w: cw, h: chipH });
+        out.push({ k: 'text', text: `+${selCourse.gain}`, size: 28, color: 'hi', tint: PALETTE_FX_TEXT, outline: INK_EDGE, bold: true, align: 'center', x: cx, y: chipY, w: cw, h: chipH });
         reg('gain', rectOf(cx, chipY, cw, chipH));
     }
     // 五圍列：米色卡（課色標題、大等第、數值），最右是學識點
@@ -398,9 +396,9 @@ function columnHeads(
             out.push({ k: 'box', style: 'badge', x, y: gy, w: head, h: gaugeH });
             txt(out, fullText, FONT, 'ink', rectOf(x, gy - 1, head, gaugeH + 2), { bold: true });
         } else {
-            out.push({ k: 'box', style: 'bar', x, y: gy + 3, w: head, h: 10 });
+            out.push({ k: 'box', style: 'bar', paint: { fill: PALETTE_BAR_TRACK, edge: INK_EDGE, line: 3, radius: 6 }, x, y: gy + 3, w: head, h: 10 });
             const fill = Math.max(6, (head - 4) * (m.bond / 100));
-            out.push({ k: 'box', style: 'barFill', x: x + 2, y: gy + 5, w: fill, h: 6 });
+            out.push({ k: 'box', style: 'barFill', paint: { fill: PALETTE_BOND, line: 0, radius: 4 }, x: x + 2, y: gy + 5, w: fill, h: 6 });
         }
     }
     const used = n * slot;

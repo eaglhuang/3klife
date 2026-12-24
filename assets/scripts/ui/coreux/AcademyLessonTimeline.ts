@@ -10,9 +10,11 @@ export const LESSON_ENTER_END_MS = 900;
 export const LESSON_ACT_END_MS = 2400;
 export const LESSON_ACT_COUNT = 3;
 /** 噴出數字從出現到飛進結算條的單顆時間 */
-export const LESSON_CHUNK_LIFE_MS = 700;
+export const LESSON_CHUNK_LIFE_MS = 1000;
+/** 單顆數字出現後停在空中的時間（毫秒，至少 0.8 秒才開始飛） */
+export const LESSON_CHUNK_RISE_MS = 800;
 /** 數字出現的時間窗（演出時間，毫秒）：在動作段前半依序噴出，確保 2400 前全部飛完 */
-export const LESSON_CHUNK_WINDOW_MS = 800;
+export const LESSON_CHUNK_WINDOW_MS = 500;
 
 export type LessonPhaseName = 'burst' | 'enter' | 'act' | 'settle' | 'done';
 
@@ -74,9 +76,8 @@ export function lessonChunkAt(sceneMs: number, index: number, count: number): Le
     const local = sceneMs - lessonChunkStartMs(index, count);
     if (local < 0) return { phase: 'wait', t: 0 };
     if (local >= LESSON_CHUNK_LIFE_MS) return { phase: 'gone', t: 1 };
-    const half = LESSON_CHUNK_LIFE_MS / 2;
-    if (local < half) return { phase: 'rise', t: local / half };
-    return { phase: 'fly', t: (local - half) / half };
+    if (local < LESSON_CHUNK_RISE_MS) return { phase: 'rise', t: local / LESSON_CHUNK_RISE_MS };
+    return { phase: 'fly', t: (local - LESSON_CHUNK_RISE_MS) / (LESSON_CHUNK_LIFE_MS - LESSON_CHUNK_RISE_MS) };
 }
 
 /** 到演出時間 sceneMs 為止已飛進結算條的數字總和（values 為各顆數值） */
