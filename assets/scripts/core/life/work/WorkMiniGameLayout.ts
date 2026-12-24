@@ -97,6 +97,15 @@ export function workMiniLayout(vw: number, vh: number): WorkMiniLayout {
     return { orientation: 'landscape', top, info, visual, result, hit, leave };
 }
 
+/** 文字字級（設計單位）：直式沿用原值；橫式 info 37、top／result 40（畫面縮放約 0.38）。 */
+export interface WorkMiniFontSizes { readonly top: number; readonly info: number; readonly result: number }
+
+export function workMiniFontSizes(orientation: 'portrait' | 'landscape'): WorkMiniFontSizes {
+    return orientation === 'landscape'
+        ? { top: 40, info: 37, result: 40 }
+        : { top: 34, info: 26, result: 34 };
+}
+
 /** 矩形是否完全在視窗內（含邊界） */
 export function rectInside(r: WorkMiniRect, vw: number, vh: number): boolean {
     return r.x - r.w / 2 >= -vw / 2 && r.x + r.w / 2 <= vw / 2 &&

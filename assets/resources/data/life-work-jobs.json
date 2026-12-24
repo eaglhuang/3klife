@@ -36,6 +36,18 @@
       },
       "act": "hammer"
     },
+    "mkt_pharmacy": {
+      "skillIds": [
+        "decoction"
+      ],
+      "personalityFit": {
+        "Loyal": 0.5,
+        "Brave": -0.5,
+        "Wise": 1,
+        "Playful": -1
+      },
+      "act": "herb"
+    },
     "mkt_tavern": {
       "skillIds": [
         "cooking_brew",
@@ -169,6 +181,40 @@
     "lu_bu_scare": "scare"
   },
   "acts": {
+    "herb_great": [
+        {
+            "clip": "jump",
+            "sec": 0.5,
+            "fx": "cheer"
+        },
+        {
+            "clip": "nod",
+            "sec": 0.5,
+            "fx": "coin"
+        }
+    ],
+    "herb_ok": [
+        {
+            "clip": "nod",
+            "sec": 0.5
+        },
+        {
+            "clip": "idle",
+            "sec": 0.6
+        }
+    ],
+    "herb_flop": [
+        {
+            "clip": "shake",
+            "sec": 0.5,
+            "fx": "spill"
+        },
+        {
+            "clip": "sit",
+            "sec": 0.8,
+            "fx": "dizzy"
+        }
+    ],
     "hammer_great": [
       {
         "clip": "nod",
@@ -421,6 +467,12 @@
     "life.work.out_ferry.ok.2": "魚是小了點，錢倒沒少。",
     "life.work.out_ferry.flop.1": "沒釣到魚，先釣起一隻靴子。",
     "life.work.out_ferry.flop.2": "甩竿太用力，人跟著掉進河裡。",
+    "life.work.mkt_pharmacy.great.1": "採到的藥草又嫩又整齊，掌櫃直說今年最好。",
+    "life.work.mkt_pharmacy.great.2": "一鍋藥下去，連隔壁都聞得到香。",
+    "life.work.mkt_pharmacy.ok.1": "藥草採夠了，只是有兩株看不準，少了點成色。",
+    "life.work.mkt_pharmacy.ok.2": "分揀時挑出幾株毒草，總算沒出事。",
+    "life.work.mkt_pharmacy.flop.1": "一把草分不清，差點把毒草當薄荷。",
+    "life.work.mkt_pharmacy.flop.2": "蹲太久，腿麻到站不起來。",
     "life.work.quirk.zhang_fei_tea": "杯子太薄！不怪俺！",
     "life.work.quirk.zhang_fei_tavern": "賣一碗，俺陪三碗！",
     "life.work.quirk.lu_bu_scare": "我只是笑一笑，人呢？",
