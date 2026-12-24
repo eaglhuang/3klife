@@ -145,6 +145,9 @@ import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
 import { LifeFindButton } from './LifeFindButton';
 import type { LifeFindButtonHandle } from './LifeFindButton';
 import { theaterBadge } from './LifeTheaterBadge';
+import { LifeWorkSendPage } from './LifeWorkSendPage';
+import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
+import { workJobOf } from '../../../core/life/work/LifeWork';
 import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
@@ -677,6 +680,8 @@ export class LifeProtoScene extends Component {
     private social: LifeStreetSocialHost | null = null;
     /** 武將自己過日子（事件簿只在記憶體） */
     private story: LifeStoryHost | null = null;
+    /** 派去打工的人：walk＝在路上，work＝到店等開工；只在記憶體，換時段就作廢 */
+    private workSend: { id: string; venueId: string; slotSeq: number; phase: 'walk' | 'work'; left: number } | null = null;
     /** 玩家點了看戲：等走到場景、畫面清空就開演 */
     private pendingShow: { sceneId: string; left: number } | null = null;
     private showBadge: Node | null = null;
@@ -1161,7 +1166,7 @@ export class LifeProtoScene extends Component {
 
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
-        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+        const panels = ['LifeFindPage', 'LifeWorkSendPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
             'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
         return !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
@@ -1337,7 +1342,7 @@ export class LifeProtoScene extends Component {
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
     private socialBlocked(allowTalk: boolean): boolean {
-        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
+        const panels = ['LifeFindPage', 'LifeWorkSendPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
         const visit = this.opts.visit;
         return isSocialBlocked({
             overlayOpen: (!allowTalk && !!this.talk) || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
@@ -4285,8 +4290,9 @@ export class LifeProtoScene extends Component {
     private workPerson(): Actor | null {
         if (!this.workSlotOn() || !this.built) return null;
         const owned = ownedLivingGenerals(services().session.roster);
-        return this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && !!x.figure
-            && owned.some((g) => g.id === this.realIdOfActor(x.id))) ?? null;
+        const here = this.actors.filter((x) => x.arrived && x.sceneId === this.practiceSceneId && !!x.figure
+            && owned.some((g) => g.id === this.realIdOfActor(x.id)));
+        return here.find((x) => x.id === this.workSend?.id) ?? here[0] ?? null;
     }
 
     private workerOf(a: Actor, realId: string): LifeWorker {
@@ -4298,10 +4304,10 @@ export class LifeProtoScene extends Component {
         };
     }
 
-    private workRequest(a: Actor): LifeWorkRequest {
+    private workRequest(a: Actor, venueId: string = this.practiceSceneId): LifeWorkRequest {
         const realId = this.realIdOfActor(a.id);
         const t = services().session.gameTime;
-        return { venueId: this.practiceSceneId, worker: this.workerOf(a, realId), seasonKey: seasonKeyOf(t.currentYear, t.currentSeason) };
+        return { venueId, worker: this.workerOf(a, realId), seasonKey: seasonKeyOf(t.currentYear, t.currentSeason) };
     }
 
     /** 店門頁打工鈕文字；不是打工店（或不是可打工的大街）回 null。次數看店裡第一位自家家臣 */
@@ -4355,8 +4361,8 @@ export class LifeProtoScene extends Component {
     /** 按「來打工」：先過 LifeWorkDesk（擋下就說原因），過了就發工錢、記次數與經驗，再演出 */
     private onWorkTap(): void {
         const a = this.workPerson();
-        // 店裡沒人：開找人頁挑人（沒有現成的派工選人流程）
-        if (!a && !this.workActing && this.workNeedsHand()) { this.openFind(); return; }
+        // 店裡沒人：挑一位家臣派過來
+        if (!a && !this.workActing && this.workNeedsHand()) { this.openWorkSend(); return; }
         if (!a || this.workActing) return;
         const req = this.workRequest(a);
         const desk = this.workDesk();
@@ -4389,7 +4395,8 @@ export class LifeProtoScene extends Component {
         this.workedHere.add(a.id);
         // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
         this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
-        if (!a.view.root.isValid) { this.finishWork(a, r); return; } // 玩的時候人已經離場
+        // 人已離場，或店內畫面（街上小人收起、演出不會走）：直接給結果
+        if (!a.view.root.isValid || !this.actorLayer.active) { this.finishWork(a, r); return; }
         this.workActing = a;
         const anchor = newUiNode('LifeWorkAnchor', a.view.root);
         anchor.setPosition(0, this.bodyH(a) - this.layout.headH * 0.5, 0); // 頭的中心
@@ -4417,6 +4424,92 @@ export class LifeProtoScene extends Component {
             status: text.status,
             buttons: [{ label: this.t('life.street_shop.close') }],
         });
+    }
+
+    /** 選人派去打工：列出自家家臣、這份工用的技能、心情；不能派的寫原因 */
+    private openWorkSend(): void {
+        const venueId = this.practiceSceneId;
+        if (this.node.getChildByName('LifeWorkSendPage')) return;
+        if (this.venueClosedNow(venueId)) { this.showClosedLine(); return; }
+        const session = services().session;
+        const owned = ownedLivingGenerals(session.roster);
+        const skills = workJobOf(venueId)?.skillIds ?? [];
+        const rows = this.actors
+            .filter((a) => !!a.figure && a !== this.grabbedActor && a !== this.escortActor && owned.some((g) => g.id === this.realIdOfActor(a.id)))
+            .map((a) => {
+                const req = this.workRequest(a, venueId);
+                const best = skills.slice().sort((x, y) => req.worker.levelOf(y) - req.worker.levelOf(x))[0] ?? '';
+                const def = DEFAULT_LIFE_CATALOG.skills.find((s) => s.id === best);
+                const skill = def ? this.tOrZh(def.nameKey ?? `life.skill.${best}`, def.name ?? best) : best;
+                const blocked = this.workDesk().blockOf(req);
+                return {
+                    id: a.id, name: this.nameOf(a.id), head: this.headPickOf(a.id).path,
+                    skill: this.workText('life.work.send.skill').replace('{0}', skill).replace('{1}', String(req.worker.levelOf(best))),
+                    mood: this.workText(`life.work.send.mood.${this.greetMoodFor(req.worker.generalId)}`),
+                    blocked: blocked ? this.workText(workBlockKey(blocked)) : null,
+                };
+            })
+            .sort((x, y) => Number(!!x.blocked) - Number(!!y.blocked));
+        const close = (): void => { delete this.pageClosers['LifeWorkSendPage']; page.close(); };
+        const page = LifeWorkSendPage.open(this.node, this.w, this.h, this.t, {
+            title: this.workText('life.work.send.title'), back: this.workText('life.work.send.back'),
+            empty: this.workText('life.work.send.none'), more: this.workText('life.work.send.more'),
+            go: this.workText('life.work.send.go'), rows,
+        }, (id) => { close(); this.sendToWork(id, venueId); }, close);
+        this.pageClosers['LifeWorkSendPage'] = close;
+    }
+
+    /** 街上有這家店就回大街看他走過去；沒有（城外的店）就直接開工 */
+    private sendToWork(id: string, venueId: string): void {
+        const a = this.actors.find((x) => x.id === id);
+        if (!a) return;
+        services().event.emit('SHOW_TOAST', { message: this.workText('life.work.send.going').replace('{0}', this.nameOf(id)), duration: 2 });
+        if (!cellOf(this.layout, venueId)) { this.startWork(a, venueId); return; }
+        this.enterScene(STREET_SCENE_ID);
+        venueCommands.assign(id, venueId);
+        this.applySnapshot(false);
+        this.workSend = { id, venueId, slotSeq: this.slotSeq, phase: 'walk', left: 40 };
+    }
+
+    /** 每幀：鏡頭跟著走路的人，到店後進店開工；換時段或玩家走去別處就不再自動接手 */
+    private tickWorkSend(dt: number): void {
+        const job = this.workSend;
+        if (!job) return;
+        job.left -= dt;
+        const a = this.actors.find((x) => x.id === job.id);
+        const here = this.practiceSceneId;
+        if (!a || job.left <= 0 || job.slotSeq !== this.slotSeq || (here !== STREET_SCENE_ID && here !== job.venueId)) { this.workSend = null; return; }
+        if (job.phase === 'walk') {
+            if (here === STREET_SCENE_ID && this.worldW > this.w && !this.storyZoom && this.panMoved <= PAN_TAP_SLOP) {
+                this.panX = clampPan(-a.walker.x, this.worldW, this.w);
+                this.worldNode.setPosition(this.panX, 0, 0);
+            }
+            if (!a.arrived || a.sceneId !== job.venueId) return;
+            job.phase = 'work';
+            job.left = 10;
+            if (here !== job.venueId) this.enterScene(job.venueId);
+            return;
+        }
+        if (here !== job.venueId || !canWatchStory(this.slotSkipState()) || this.workPerson()?.id !== job.id) return;
+        this.onWorkTap();
+        this.workSend = null;
+    }
+
+    /** 不用走路直接開工（城外的店） */
+    private startWork(a: Actor, venueId: string): void {
+        const req = this.workRequest(a, venueId);
+        const desk = this.workDesk();
+        const blocked = desk.blockOf(req);
+        if (blocked || !workUsesMiniGame(venueId)) { this.settleWork(a, desk.work(req)); return; }
+        this.workActing = a;
+        openWorkMiniGame(this.node, { shopId: venueId, generalId: req.worker.generalId }, (played) => {
+            if (this.workActing !== a) return;
+            this.workActing = null;
+            this.workAnchor = null;
+            const out = this.workDesk().workMini(req, played);
+            if (out) this.settleWork(a, out);
+        });
+        this.workAnchor = this.node.getChildByName('WorkMiniGame');
     }
 
     /** 清掉演出中的錨點與狀態（離場或演完都呼叫；錨點掛在武將底下，武將先清也不會留殘） */
@@ -4829,6 +4922,7 @@ export class LifeProtoScene extends Component {
         this.stepActors(dt);
         this.story?.tickStory(dt);
         this.tickShowEntry(dt);
+        this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
         this.civilians?.tick(dt);
         this.passerbyTalk?.tick(dt);
