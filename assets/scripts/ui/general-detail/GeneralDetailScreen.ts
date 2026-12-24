@@ -18,6 +18,7 @@ import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
+import { readableFontSize } from '../../shared/ReadableFontSize';
 import { PremiumButton } from '../components/PremiumButton';
 import { premiumChild, premiumLabel, premiumSprite } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
@@ -951,18 +952,20 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         icon.node.active = !!frame;
         icon.spriteFrame = frame ?? null;
         icon.color = hex(K.ink);
-        const size = side * (caption ? 0.5 : 0.62);
+        // 圖示放大；字在圖示下方，兩者不疊
+        const size = side * (caption ? 0.56 : 0.7);
         icon.node.getComponent(UITransform)!.setContentSize(size, size);
-        icon.node.setPosition(0, caption ? side * 0.12 : 0, 0);
+        icon.node.setPosition(0, caption ? side * 0.15 : 0, 0);
         let label = node.getChildByName('Title')?.getComponent(Label) ?? null;
         if (!label) {
             label = this._label('Title', node, 22, K.ink, 'center', true);
             label.overflow = Label.Overflow.SHRINK;
         }
         label.string = caption;
-        label.fontSize = Math.round(22 * side / r.h);
+        // 字至少 12 CSS px（設計字級 22 起算，不夠就放大）；字往下挪，免得和圖示疊
+        label.fontSize = Math.round(readableFontSize(22, currentScreenCssScale(), 12) * side / r.h);
         label.node.getComponent(UITransform)!.setContentSize(side * 0.86, side * 0.3);
-        label.node.setPosition(0, -side * 0.27, 0);
+        label.node.setPosition(0, -side * 0.31, 0);
     }
 
     private _brush(label: Label): void {
