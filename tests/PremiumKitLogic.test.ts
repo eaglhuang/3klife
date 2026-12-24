@@ -5,6 +5,9 @@ import {
     layoutSquareIcon, parseHexRgb, pickPremiumState, premiumPlateFit,
     placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderPremiumPlaceholder,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
+import {
+    DEFAULT_PREMIUM_SHEEN, premiumButtonSheenRole, sheenAxis, sheenBandWeight, sheenCenter, sheenProgress, sheenTint,
+} from '../assets/scripts/ui/core/PremiumSheenLogic';
 import { TestSuite, assert } from './TestRunner';
 
 const RESOURCES = path.resolve(__dirname, '../assets/resources');
@@ -199,6 +202,50 @@ export function createPremiumKitLogicSuite(): TestSuite {
         checkShipped(kit.plaque.skin, kit.plaque.texture);
         assert.equals(slots[kit.seal.label]?.kind, 'label-style');
         assert.equals(slots[kit.plaque.label]?.kind, 'label-style');
+    });
+
+    suite.test('sheen sweeps 1.2 s with ease in-out, then rests 4.5 s', () => {
+        const cfg = DEFAULT_PREMIUM_SHEEN;
+        assert.equals(sheenProgress(0, cfg), 0);
+        assert.equals(Math.round((sheenProgress(0.6, cfg) ?? -1) * 100), 50);
+        assert.isTrue((sheenProgress(0.3, cfg) ?? 1) < 0.25);
+        assert.isTrue((sheenProgress(0.9, cfg) ?? 0) > 0.75);
+        assert.equals(sheenProgress(1.3, cfg), null);
+        assert.equals(sheenProgress(5.6, cfg), null);
+        assert.equals(sheenProgress(5.7, cfg), 0);
+    });
+
+    suite.test('sheen band starts and ends fully off screen', () => {
+        const cfg = DEFAULT_PREMIUM_SHEEN;
+        const [x, y] = sheenAxis(cfg.angleDeg);
+        assert.isTrue(x > 0 && y < 0);
+        const start = sheenCenter(0, 1000, 2000, cfg, 0.5);
+        const end = sheenCenter(1, 1000, 2000, cfg, 0.5);
+        assert.isTrue(start + (cfg.tailOffset + cfg.tailHalfWidth) / 0.5 <= y * 2000 + 0.001);
+        assert.isTrue(end - cfg.halfWidth / 0.5 >= x * 1000 - 0.001);
+    });
+
+    suite.test('sheen band weight and per role tint', () => {
+        assert.equals(sheenBandWeight(0, 34, 9), 1);
+        assert.equals(sheenBandWeight(34, 34, 9), 0);
+        const roles = [sheenTint('main'), sheenTint('sub'), sheenTint('frame'), sheenTint('rim'), sheenTint('off')];
+        assert.equals(new Set(roles.map((c) => c.join())).size, roles.length);
+        assert.equals(premiumButtonSheenRole('primary', 'normal', false), 'main');
+        assert.equals(premiumButtonSheenRole('secondary', 'normal', false), 'sub');
+        assert.equals(premiumButtonSheenRole('primary', 'disabled', false), 'off');
+        assert.equals(premiumButtonSheenRole('primary', 'normal', true), 'off');
+        assert.equals(premiumButtonSheenRole('price', 'normal', false), null);
+        assert.equals(premiumButtonSheenRole('tab', 'selected', false), null);
+    });
+
+    suite.test('config ships the shared material, its effect and the rim mask', () => {
+        const { kit } = loadManifest();
+        const material: { _effectAsset: { __uuid__: string } } = JSON.parse(
+            fs.readFileSync(path.join(RESOURCES, `${kit.sharedMaterial}.mtl`), 'utf8'));
+        const effect: { uuid: string } = JSON.parse(
+            fs.readFileSync(path.join(RESOURCES, 'effects/ui-premium-sheen.effect.meta'), 'utf8'));
+        assert.equals(material._effectAsset.__uuid__, effect.uuid);
+        assert.isTrue(fs.existsSync(path.join(RESOURCES, `${kit.sheen?.rimMask}.png`)));
     });
 
     return suite;

@@ -1,0 +1,116 @@
+// Shared sheen for premium UI sprites. The role (main/sub/frame/rim/off) is encoded in the
+// vertex color, see sheenTint() in ui/core/PremiumSheenLogic.ts.
+CCEffect %{
+  techniques:
+  - name: transparent
+    passes:
+    - vert: sheen-vs:vert
+      frag: sheen-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        sheenBand: { value: [0, 1, 0, 0] }
+        sheenTail: { value: [0, 1, 0, 0] }
+        sheenLevel: { value: [0, 0, 0, 1] }
+        sheenAxis: { value: [1, 0, 1, 0] }
+}%
+
+CCProgram sheen-vs %{
+  precision highp float;
+
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  #if SAMPLE_FROM_RT
+    #include <common/common-define>
+  #endif
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 color;
+  out vec2 uv0;
+  out vec2 v_world;
+
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    // Batched UI vertices are already in world space.
+    v_world = pos.xy;
+
+    #if USE_PIXEL_ALIGNMENT
+      pos = cc_matView * pos;
+      pos.xyz = floor(pos.xyz);
+      pos = cc_matProj * pos;
+    #else
+      pos = cc_matViewProj * pos;
+    #endif
+
+    uv0 = a_texCoord;
+    #if SAMPLE_FROM_RT
+      CC_HANDLE_RT_SAMPLE_FLIP(uv0);
+    #endif
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram sheen-fs %{
+  precision highp float;
+
+  in vec4 color;
+  in vec2 uv0;
+  in vec2 v_world;
+
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+
+  uniform Sheen {
+    vec4 sheenBand;  // center, half width, core width, enable
+    vec4 sheenTail;  // offset, half width, core width, strength
+    vec4 sheenLevel; // main, sub, frame, rim half width
+    vec4 sheenAxis;  // axis x, axis y, ceiling, unused
+  };
+
+  float bandWeight (float distance, float halfWidth, float core) {
+    return 1.0 - smoothstep(core, max(halfWidth, core + 0.001), abs(distance));
+  }
+
+  vec4 frag () {
+    vec4 o = texture(cc_spriteTexture, uv0);
+    float d = dot(v_world, sheenAxis.xy) - sheenBand.x;
+
+    // Bevel glint overlay: white, masked by the texture alpha.
+    if (color.g < 0.5) {
+      float glint = sheenLevel.z * bandWeight(d, sheenLevel.w, 0.0) * sheenBand.w;
+      return vec4(1.0, 1.0, 1.0, o.a * color.a * glint);
+    }
+
+    float level = 0.0;
+    if (color.r > 0.998) {
+      level = color.g < 0.998 ? sheenLevel.z : (color.b < 0.998 ? sheenLevel.y : sheenLevel.x);
+    }
+    float band = max(bandWeight(d, sheenBand.y, sheenBand.z),
+      sheenTail.w * bandWeight(d - sheenTail.x, sheenTail.y, sheenTail.z));
+    float k = level * band * sheenBand.w;
+    // Linear add proportional to the base brightness, so the peak reads as "k brighter".
+    float luma = dot(o.rgb, vec3(0.299, 0.587, 0.114));
+    o.rgb = min(o.rgb + vec3(k * luma), max(o.rgb, vec3(sheenAxis.z)));
+    o.a *= color.a;
+    return o;
+  }
+}%

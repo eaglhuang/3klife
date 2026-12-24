@@ -10,7 +10,9 @@ import {
     estimateTextWidth, fitPremiumText, layoutPremiumPlate, layoutSquareIcon, pickPremiumState,
     PremiumButtonKind, PremiumButtonState,
 } from '../core/PremiumKitLogic';
+import { premiumButtonSheenRole } from '../core/PremiumSheenLogic';
 import { PremiumKit, premiumLabel, premiumSprite, premiumString, PremiumText, refreshPremiumFont } from './PremiumKit';
+import { PremiumSheen } from './PremiumSheen';
 
 const { ccclass } = _decorator;
 
@@ -26,6 +28,8 @@ export interface PremiumButtonOptions {
     selected?: boolean;
     /** false = display only (a price tag): no touch handling. Defaults to true. */
     interactive?: boolean;
+    /** false = no light sweep (tabs drawn with button art). Defaults to true. */
+    sheen?: boolean;
     onClick?: () => void;
 }
 
@@ -36,6 +40,7 @@ export class PremiumButton extends Component {
     private _unsubLocale: (() => void) | null = null;
     private _listening = false;
     private _renderSeq = 0;
+    private _sheenHeld = false;
 
     static attach(node: Node, options: PremiumButtonOptions): PremiumButton {
         const button = node.getComponent(PremiumButton) ?? node.addComponent(PremiumButton);
@@ -66,6 +71,13 @@ export class PremiumButton extends Component {
     setSelected(selected: boolean): void {
         this._flags.selected = selected;
         void this.refresh();
+    }
+
+    /** For dressed plates whose host node owns the touches: the light stops while held. */
+    setSheenHeld(held: boolean): void {
+        if (this._sheenHeld === held) return;
+        this._sheenHeld = held;
+        void this._applySheen();
     }
 
     get state(): PremiumButtonState { return pickPremiumState(this._flags); }
@@ -132,6 +144,44 @@ export class PremiumButton extends Component {
         iconSprite.node.active = true;
         iconSprite.node.getComponent(UITransform)!.setContentSize(iconLayout.size, iconLayout.size);
         iconSprite.node.setPosition(0, iconLayout.y, 0);
+        await this._applySheen();
+    }
+
+    /** Runs after the button is drawn, so a slow or failed material never hides it. */
+    private async _applySheen(): Promise<void> {
+        const kit = await PremiumKit.load();
+        const sheen = kit ? await kit.sheen() : null;
+        const plateNode = this.isValid ? this.node.getChildByName('Plate') : null;
+        const plate = plateNode?.getComponent(Sprite);
+        if (!kit || !sheen || !plateNode || !plate) return;
+
+        const role = premiumButtonSheenRole(this._opts.kind, this.state, this._sheenHeld || this._opts.sheen === false);
+        if (role) PremiumSheen.apply(plate, sheen.material, role);
+        else PremiumSheen.clear(plate);
+
+        const lit = role === 'main' || role === 'sub';
+        const existing = this.node.getChildByName('Rim');
+        if (!sheen.rim || (!lit && !existing)) {
+            if (existing) existing.active = false;
+            return;
+        }
+        // Same nine-slice layout as the plate, between the plate and the caption.
+        const rim = premiumSprite(this.node, 'Rim');
+        rim.node.active = lit;
+        if (!lit) return;
+        PremiumSheen.apply(rim, sheen.material, 'rim');
+        const spec = kit.manifest.kit.buttons[this._opts.kind];
+        const [top, right, bottom, left] = kit.border(spec.skin);
+        sheen.rim.insetTop = top;
+        sheen.rim.insetRight = right;
+        sheen.rim.insetBottom = bottom;
+        sheen.rim.insetLeft = left;
+        rim.type = Sprite.Type.SLICED;
+        rim.spriteFrame = sheen.rim;
+        const size = plateNode.getComponent(UITransform)!;
+        rim.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+        rim.node.setScale(plateNode.scale);
+        rim.node.setSiblingIndex(plateNode.getSiblingIndex() + 1);
     }
 
     protected onDestroy(): void {
