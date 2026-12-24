@@ -11,7 +11,7 @@
  */
 import {
     BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, sys,
-    tween, Tween, UIOpacity, UITransform,
+    LabelOutline, tween, Tween, UIOpacity, UITransform,
 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadFirstAvailableArtCandidate } from '../../core/systems/GeneralArtPaths';
@@ -26,6 +26,7 @@ import { LessonActRig } from './AcademyMobileFx';
 import { LESSON_BOTCH_MS } from './AcademyLessonActs';
 import { LESSON_CHUNK_LIFE_MS, LessonClock, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
 import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
+import { MOBILE_STAT_COLOR, PALETTE_BAR_TRACK, PALETTE_FX_TEXT, PALETTE_INK, PALETTE_RESULT_TEXT } from './AcademyMobilePalette';
 
 /** 候選載圖等多久（毫秒）還沒好就先用替代畫面開演 */
 const LOAD_WAIT_MS = 1500;
@@ -56,7 +57,7 @@ interface Actor {
     starOp: UIOpacity;
 }
 
-interface ChunkView { node: Node; op: UIOpacity; label: Label; source: string; value: number; fromX: number; fromY: number }
+interface ChunkView { node: Node; op: UIOpacity; halo: Node; haloOp: UIOpacity; label: Label; source: string; value: number; fromX: number; fromY: number }
 
 let sceneSeq = 0;
 
@@ -399,11 +400,13 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 沒有增量就不寫「+0」：失敗寫沒練成，已達上限只寫能力名
     const headText = gain > 0 ? input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '')
         : input.failed ? input.texts.statName + '  ' + input.texts.failed : input.texts.statName;
-    shrink(mkLabel(bar, 'Stat', headText, 34, new Color(90, 50, 30, 255), -barW / 2 + 16, 48, barW - 32, true), barW - 32);
+    shrink(mkLabel(bar, 'Stat', headText, 34, new Color().fromHEX(PALETTE_RESULT_TEXT), -barW / 2 + 16, 48, barW - 32, true), barW - 32);
     const trackW = barW - 32;
-    fillRect(bar, 'Track', trackW, 22, 0, 18, new Color(80, 62, 48, 255));
-    const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, 18, new Color(240, 150, 60, 255), true);
-    const valueLabel = mkLabel(bar, 'Value', String(input.before), 30, new Color(90, 50, 30, 255), 0, -14, barW);
+    fillRect(bar, 'TrackEdge', trackW + 8, 30, 0, 18, new Color().fromHEX(PALETTE_INK));
+    fillRect(bar, 'Track', trackW, 22, 0, 18, new Color().fromHEX(PALETTE_BAR_TRACK));
+    const statHex = MOBILE_STAT_COLOR[input.stat as AcademyStatKey] ?? MOBILE_STAT_COLOR.str;
+    const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, 18, new Color().fromHEX(statHex), true);
+    const valueLabel = mkLabel(bar, 'Value', String(input.before), 30, new Color().fromHEX(PALETTE_RESULT_TEXT), 0, -14, barW);
     const capOf = Math.max(1, input.cap, input.after, input.before);
     let shownValue = NaN;
     const fillTo = (v: number): void => {
@@ -431,7 +434,19 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const chunkViews: ChunkView[] = chunks.map((c, i) => {
         const a = c.source === LESSON_BASE_SOURCE ? student : actors.find((x) => x.id === c.source) || student;
         const big = c.value >= 10;
-        const l = mkLabel(root, 'Num' + i, '+' + c.value, big ? 40 : 32, new Color(255, 150, 30, 255), 0, 0, 160);
+        // 飄字放大 1.5 倍：亮黃字＋深色粗描邊；底層第二圈用能力色描邊
+        const size = big ? 60 : 48;
+        const halo = mkLabel(root, 'NumHalo' + i, '+' + c.value, size, new Color().fromHEX(statHex), 0, 0, 240);
+        const haloOut = halo.node.addComponent(LabelOutline);
+        haloOut.color = new Color().fromHEX(statHex);
+        haloOut.width = 12;
+        const haloOp = halo.node.addComponent(UIOpacity);
+        haloOp.opacity = 0;
+        halo.node.active = false;
+        const l = mkLabel(root, 'Num' + i, '+' + c.value, size, new Color().fromHEX(PALETTE_FX_TEXT), 0, 0, 240);
+        const lOut = l.node.addComponent(LabelOutline);
+        lOut.color = new Color().fromHEX(PALETTE_INK);
+        lOut.width = 4;
         const op = l.node.addComponent(UIOpacity);
         op.opacity = 0;
         l.node.active = false;
@@ -439,7 +454,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         const lane = (i % 3) - 1;
         const side = a.homeX < 0 ? 1 : -1;
         const jx = side * a.h * 0.42 + lane * 44 * u; // 車道間距 ≥ 一個字寬（最大字級 40）
-        return { node: l.node, op, label: l, source: c.source, value: c.value, fromX: a.homeX + jx, fromY: a.homeY + a.h * 0.7 };
+        return { node: l.node, op, halo: halo.node, haloOp, label: l, source: c.source, value: c.value, fromX: a.homeX + jx, fromY: a.homeY + a.h * 0.7 };
     });
 
     // ── 按鈕：左下加速、右下跳過（避開安全區）──
@@ -523,28 +538,34 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         for (let i = 0; i < chunkViews.length; i++) {
             const c = chunkViews[i];
             const st = lessonChunkAt(ms, i, chunkViews.length);
-            if (st.phase === 'wait' || st.phase === 'gone') { c.node.active = false; continue; }
+            if (st.phase === 'wait' || st.phase === 'gone') { c.node.active = false; c.halo.active = false; continue; }
             c.node.active = true;
+            c.halo.active = true;
             if (st.phase === 'rise') {
                 const e = easeOut(st.t);
                 // 上升不得碰到標題條：到標題下緣前淡出消失
                 const rawY = c.fromY + 70 * e;
-                c.node.setPosition(c.fromX, Math.min(rawY, titleCeilingY), 0);
-                const s = 0.6 + 0.5 * e;
-                c.node.setScale(s * u, s * u, 1);
-                setOp(c.op, 255 * Math.max(0, Math.min(1, (titleCeilingY - rawY) / (40 * u))));
+                // 出現時彈一下（前 25%）
+                const pop = st.t < 0.25 ? Math.sin((st.t / 0.25) * Math.PI) * 0.25 : 0;
+                const s = 0.6 + 0.5 * e + pop;
+                const alpha = 255 * Math.max(0, Math.min(1, (titleCeilingY - rawY) / (40 * u)));
+                for (const n of [c.halo, c.node]) { n.setPosition(c.fromX, Math.min(rawY, titleCeilingY), 0); n.setScale(s * u, s * u, 1); }
+                setOp(c.op, alpha);
+                setOp(c.haloOp, alpha);
             } else {
                 const e = st.t * st.t;
-                c.node.setPosition(lerp(c.fromX, barTargetX, e), lerp(Math.min(c.fromY + 70, titleCeilingY), barTargetY, e), 0);
+                const px = lerp(c.fromX, barTargetX, e);
+                const py = lerp(Math.min(c.fromY + 70, titleCeilingY), barTargetY, e);
                 const s = lerp(1.1, 0.5, e);
-                c.node.setScale(s * u, s * u, 1);
+                for (const n of [c.halo, c.node]) { n.setPosition(px, py, 0); n.setScale(s * u, s * u, 1); }
                 setOp(c.op, 255 * (1 - e * 0.6));
+                setOp(c.haloOp, 255 * (1 - e * 0.6));
             }
         }
         // 失手字樣跟著失手瞬間出現
         if (input.failed) setOp(failOp, (ms - LESSON_BOTCH_MS) * 1.2);
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
-        setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 3) : 255) : 0);
+        setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 8) : 255) : 0);
         setOp(moodOp, showBar && ph.phase !== 'act' ? 255 : 0);
         const arrived = input.failed ? 0 : lessonArrivedSum(ms, values);
         let v: number;
