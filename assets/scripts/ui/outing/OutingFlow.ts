@@ -113,7 +113,10 @@ export class OutingFlow {
             highlight: o.boosted,
             onClick: () => { session.choose(o.key); this._showCard(session, place); },
         }));
-        buttons.push({ label: '交給武將自己決定', highlight: false, onClick: () => { session.auto(); this._showCard(session, place); } });
+        // 關鍵卡不給自動鈕：關鍵卡一定要玩家自己選（點了原地不動是這裡的 bug）
+        if (!session.isKey()) {
+            buttons.push({ label: '交給武將自己決定', highlight: false, onClick: () => { session.autoStep(); this._showCard(session, place); } });
+        }
         this._panel.show(`${place}・${c.title}`, body, buttons);
     }
 
