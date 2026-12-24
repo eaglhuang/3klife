@@ -737,7 +737,7 @@
                     "name": "KinshipLampLine",
                     "id": "kinshipLampLine",
                     "widget": {
-                      "top": 168,
+                      "top": 172,
                       "left": 24,
                       "right": 24
                     },
@@ -1621,7 +1621,7 @@
                 "name": "FactorCapLabel",
                 "id": "factorCapLabel",
                 "widget": {
-                  "top": 1254,
+                  "top": 1258,
                   "left": 16,
                   "right": 16
                 },
@@ -1636,7 +1636,7 @@
                 "width": 330,
                 "height": 260,
                 "widget": {
-                  "top": 990,
+                  "top": 996,
                   "left": 0
                 },
                 "skinSlot": "bonding.slot.bg",
@@ -2049,7 +2049,7 @@
                 "width": 330,
                 "height": 260,
                 "widget": {
-                  "top": 990,
+                  "top": 996,
                   "right": 0
                 },
                 "skinSlot": "bonding.slot.bg",
