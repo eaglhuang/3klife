@@ -161,6 +161,35 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         assert.equals(null, dailyOutingJadeClaim('2026-12-01', { ...DAILY_JADE_CONFIG, outingFirst: { ...DAILY_JADE_CONFIG.outingFirst, enabled: false } }));
     });
 
+    suite.test('出巡撤退：靈玉 ×0.7 取整（70），同日 grantKey 相同不重複入帳', async () => {
+        const { session, wallet, toasts } = await rig();
+        await session.claimOutingDailyJade(DAY_ONE, true); await settle();
+        assert.equals(70, wallet.balance('gems'));
+        assert.equals(70, toasts[0].amount);
+        await session.claimOutingDailyJade(DAY_ONE + 3_600_000); await settle();
+        assert.equals(70, wallet.balance('gems'), '同日撤退後再完整出巡不再給');
+        assert.equals(70, DAILY_JADE_CONFIG.outingFirst.retreatAmount);
+        assert.equals(Math.round(DAILY_JADE_CONFIG.outingFirst.amount * 0.7), DAILY_JADE_CONFIG.outingFirst.retreatAmount);
+    });
+
+    suite.test('出巡靈玉發放回報成敗：成功／同日重送 true；API 回失敗或拋錯 false（呼叫端保留快照）；沒綁 API true', async () => {
+        const { session, wallet } = await rig();
+        assert.equals(true, await session.claimOutingDailyJade(DAY_ONE));
+        assert.equals(true, await session.claimOutingDailyJade(DAY_ONE + 3_600_000), '同日重送視為成功');
+        assert.equals(100, wallet.balance('gems'));
+
+        const failing = await rig({ bindApi: false });
+        failing.session.setRewardApi({ cmd: async () => ({ v: 1, reqId: 'r', ok: false, errorCode: 'E', reason: 'E', message: 'm', retryable: true, serverTime: 0 }) } as never);
+        assert.equals(false, await failing.session.claimOutingDailyJade(DAY_ONE), 'API 失敗要回 false');
+
+        const throwing = await rig({ bindApi: false });
+        throwing.session.setRewardApi({ cmd: async () => { throw new Error('boom'); } } as never);
+        assert.equals(false, await throwing.session.claimOutingDailyJade(DAY_ONE), '例外要回 false');
+
+        const unbound = await rig({ bindApi: false });
+        assert.equals(true, await unbound.session.claimOutingDailyJade(DAY_ONE), '沒綁 API 沒有可發放的，視為成功');
+    });
+
     suite.test('出巡：連線模式不發', async () => {
         const { session, wallet } = await rig({ serverLinked: true });
         await session.claimOutingDailyJade(DAY_ONE);

@@ -4,13 +4,22 @@
  *
  * 資料：卡池與盲盒表從 resources 讀；武將名冊由呼叫端傳入；存檔種子由呼叫端傳入。
  * 這一版只畫文字、不寫回州郡與存檔（寫回由後續接線卡決定），先讓大廳點得到、能玩一輪。
+ * 文字一律走 tr(鍵, 預設中文)；新鍵申請在 i18n-requests/outing-stages-1224.json。
  */
 import { JsonAsset, Node, resources } from 'cc';
-import { OutingCardPool } from '../../core/outing/OutingCardPool';
+import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
-import { OutingPanel } from './OutingPanel';
+import { LANE_CHOICES } from '../../core/outing/OutingFork';
+import { tr } from '../world/anim/WorldMapI18n';
+import { OutingPanel, type OutingPanelButton } from './OutingPanel';
+
+/** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
+export interface OutingInflightIo {
+    save(p: { runId: string; wins: number; stages: number; rewardMult: number }): void;
+    clear(): void;
+}
 
 export interface OutingRosterEntry {
     id?: string;
@@ -20,8 +29,34 @@ export interface OutingRosterEntry {
 }
 
 const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
-const FAMILY_NAME = { H: '豪勇遠征', M: '商路奇遇' } as const;
-const DISTANCE_NAME = { near: '近', mid: '中', far: '遠' } as const;
+
+/** 天氣只換氣氛文字，不影響成功率與獎勵 */
+const WEATHERS = ['clear', 'breeze', 'drizzle', 'fog', 'snow'] as const;
+type Weather = typeof WEATHERS[number];
+const WEATHER_FALLBACK: Record<Weather, string> = { clear: '晴', breeze: '微風', drizzle: '細雨', fog: '薄霧', snow: '小雪' };
+
+/** 天氣由種子抽：同一季、同一存檔永遠同一種 */
+export function weatherOf(seed: string): Weather {
+    const r = seededRandom(hashSeed(`${seed}#weather`))();
+    return WEATHERS[Math.min(WEATHERS.length - 1, Math.floor(r * WEATHERS.length))];
+}
+
+/** 取翻譯並填入 {0}、{1}…（只做佔位替換，不拼句子） */
+function t(key: string, fallback: string, ...args: Array<string | number>): string {
+    let s = tr(key, fallback);
+    args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
+    return s;
+}
+
+function familyName(f: 'H' | 'M'): string {
+    return f === 'H' ? t('ui.outing.family.H', '豪勇遠征') : t('ui.outing.family.M', '商路奇遇');
+}
+
+function distanceName(d: 'near' | 'mid' | 'far'): string {
+    if (d === 'near') return t('ui.outing.distance.near', '近');
+    if (d === 'mid') return t('ui.outing.distance.mid', '中');
+    return t('ui.outing.distance.far', '遠');
+}
 
 function loadJson(path: string): Promise<unknown> {
     return new Promise((resolve, reject) => {
@@ -42,10 +77,12 @@ export class OutingFlow {
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
-        /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示） */
-        private readonly _onFinished?: (r: OutingResult) => void,
+        /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示）。回 false（或拋錯）代表發放失敗：快照保留待下次結算 */
+        private readonly _onFinished?: (r: OutingResult) => void | boolean | Promise<void | boolean>,
         /** 開盲盒入帳（走 reward.claim；冪等鍵由呼叫端用 seed 組）。回實際入帳量，失敗回 null。沒給就維持只顯示（舊行為），獎池不裁減 */
-        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>) {
+        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>,
+        /** 進行中快照；沒給就不存（舊行為） */
+        private readonly _inflight?: OutingInflightIo) {
         this._panel = new OutingPanel(host);
     }
 
@@ -59,7 +96,8 @@ export class OutingFlow {
             }
         } catch (err) {
             console.warn('[OutingFlow] 資料載入失敗', err);
-            this._panel.show('出巡', '出巡資料暫時讀不到，稍後再試。', [{ label: '關閉', onClick: () => this.close() }]);
+            this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.load_fail', '出巡資料暫時讀不到，稍後再試。'),
+                [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
             return;
         }
         this._showBoard();
@@ -72,15 +110,25 @@ export class OutingFlow {
 
     private _showBoard(): void {
         if (this._roster.length === 0) {
-            this._panel.show('出巡', '麾下還沒有武將可以派出去。', [{ label: '關閉', onClick: () => this.close() }]);
+            this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
+                [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
             return;
         }
         const board = generateBoard(this._roster.map(toBoardGeneral), this._seasonSeed, this._saveSeed);
-        const body = '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。';
-        this._panel.show('出巡任務板', body, board.slice(0, 6).map((t, i) => ({
-            label: `${t.easy ? '【輕鬆】' : ''}${FAMILY_NAME[t.family]}・${DISTANCE_NAME[t.distance]}途${t.volunteers.length ? ' ★' + t.volunteers.join('、') : ''}`,
-            onClick: () => this._showPick(t, PLACES[i % PLACES.length]),
-        })).concat([{ label: '關閉', onClick: () => this.close() }]));
+        const body = t('ui.outing.board.body_weather', '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。\n天氣：{0}', this._weatherName());
+        this._panel.show(t('ui.outing.board.title', '出巡任務板'), body, board.slice(0, 6).map((task, i): OutingPanelButton => ({
+            label: t('ui.outing.board.task', '{0}{1}・{2}途{3}',
+                task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '',
+                familyName(task.family),
+                distanceName(task.distance),
+                task.volunteers.length ? ' ' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
+            onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
+        })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
+    }
+
+    private _weatherName(): string {
+        const k = weatherOf(this._seasonSeed + '#' + this._saveSeed);
+        return tr(`ui.outing.weather.${k}`, WEATHER_FALLBACK[k]);
     }
 
     private _showPick(task: BoardTask, place: string): void {
@@ -88,12 +136,13 @@ export class OutingFlow {
         const rec = recommendLineup(bg, task.family, 1)[0];
         const names = this._roster.map(r => r.name);
         const ordered = [rec, ...names.filter(n => n !== rec)].slice(0, 4);
-        this._panel.show(`${FAMILY_NAME[task.family]}・派誰去？`, `目的地：${place}\n小米推薦：${rec}（只是建議，派誰你決定）`,
+        this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
+            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec),
             ordered.map(n => ({
-                label: n === rec ? `${n}（推薦）` : n,
+                label: n === rec ? t('ui.outing.pick.recommended', '{0}（推薦）', n) : n,
                 highlight: n === rec,
                 onClick: () => this._start(task, place, this._roster.find(r => r.name === n)!),
-            })).concat([{ label: '返回', highlight: false, onClick: () => this._showBoard() }]));
+            })).concat([{ label: t('ui.outing.back', '返回'), highlight: false, onClick: () => this._showBoard() }]));
     }
 
     private _start(task: BoardTask, place: string, who: OutingRosterEntry): void {
@@ -103,35 +152,81 @@ export class OutingFlow {
     }
 
     private _showCard(session: OutingSession, place: string): void {
-        if (session.finished) { this._showResult(session); return; }
+        if (session.finished) { this._showResult(session.result()); return; }
+        const prog = session.progress();
+        if (prog) this._inflight?.save(prog);
+        // 段與段之間先問岔路，選完才抽下一張卡
+        if (session.laneOpen) { this._showLane(session, place); return; }
         const c = session.card();
-        if (!c) { this._showResult(session); return; }
+        if (!c) { this._showResult(session.result()); return; }
         const opts = session.options();
-        const body = `${c.desc}${session.isKey() ? '\n（關鍵時刻）' : ''}`;
+        const stage = t('ui.outing.stage', '第 {0}／共 {1} 段', session.stageIndex + 1, session.totalStages);
+        const text = session.isKey() ? `${c.desc}\n${t('ui.outing.card.key', '（關鍵時刻）')}` : c.desc;
+        const body = t('ui.outing.card.body_weather', '{0}\n天氣：{1}', text, this._weatherName());
         const buttons = opts.map(o => ({
-            label: `${o.label}（成功 ${Math.round(o.rate * 100)}%）${o.boosted ? ' ★伏筆' : ''}`,
+            label: t('ui.outing.card.option', '{0}（成功 {1}%）{2}', o.label, Math.round(o.rate * 100),
+                o.boosted ? t('ui.outing.card.boosted', ' ★伏筆') : ''),
             highlight: o.boosted,
             onClick: () => { session.choose(o.key); this._showCard(session, place); },
         }));
-        buttons.push({ label: '交給武將自己決定', highlight: false, onClick: () => { session.auto(); this._showCard(session, place); } });
-        this._panel.show(`${place}・${c.title}`, body, buttons);
+        // 關鍵卡不給自動鈕：關鍵卡一定要玩家自己選（點了原地不動是這裡的 bug）
+        if (!session.isKey()) {
+            buttons.push({ label: t('ui.outing.card.auto', '交給武將自己決定'), highlight: false, onClick: () => { session.autoStep(); this._showCard(session, place); } });
+        }
+        // 段末撤退：走過至少一段才有（session.retreat 會回 null 擋住第一段）；按了要確認
+        if (session.stageIndex > 0) {
+            buttons.push({ label: t('ui.outing.retreat.btn', '撤退（保留七成獎勵）'), highlight: false, onClick: () => this._confirmRetreat(session, place) });
+        }
+        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${c.title}`), body, buttons);
     }
 
-    private _showResult(session: OutingSession): void {
-        const r = session.result();
-        if (!r) { this._showBoard(); return; }
-        if (!this._finishedReported) { this._finishedReported = true; this._onFinished?.(r); }
+    private _showLane(session: OutingSession, place: string): void {
+        const body = t('ui.outing.lane.body', '第 {0}／共 {1} 段結束，下一段會遇上哪一類事件？只影響下一段。', session.stageIndex, session.totalStages);
+        this._panel.show(t('ui.outing.lane.title', '{0}・岔路', place), body, LANE_CHOICES.map(l => ({
+            label: l === 'steady'
+                ? t('ui.outing.lane.steady', '穩行：日常事件')
+                : t('ui.outing.lane.wild', '險行：伏筆事件'),
+            highlight: false,
+            onClick: () => { session.chooseLane(l); this._showCard(session, place); },
+        })));
+    }
+
+    private _confirmRetreat(session: OutingSession, place: string): void {
+        this._panel.show(t('ui.outing.retreat.confirm_title', '確定撤退？'),
+            t('ui.outing.retreat.confirm_body', '撤退會保留目前已得獎勵的七成，不給盲盒，這趟到此結束。'),
+            [
+                { label: t('ui.outing.retreat.confirm', '確定撤退'), highlight: true, onClick: () => this._showResult(session.retreat()) },
+                { label: t('ui.outing.retreat.cancel', '繼續出巡'), highlight: false, onClick: () => this._showCard(session, place) },
+            ]);
+    }
+
+    private _showResult(r: OutingResult | null): void {
+        // 沒有可結算的（第一段就撤退）：清掉快照
+        if (!r) { this._inflight?.clear(); this._showBoard(); return; }
+        // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
+        if (!this._finishedReported) { this._finishedReported = true; void this._settle(r); }
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
-        const title = r.perfect ? '出巡大成功' : '出巡結束';
-        const tail = [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }];
+        const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
+            : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
+        const tail = [
+            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
+            { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
+        ];
         if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}`, tail); return; }
         // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
-        this._panel.show(title, `${lines}\n\n${r.bubble}\n\n滿分！獲得一個「${boxName}」`, [
-            { label: `打開「${boxName}」`, highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
+        this._panel.show(title, `${lines}\n\n${r.bubble}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
+            { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
             ...tail,
         ]);
+    }
+
+    private async _settle(r: OutingResult): Promise<void> {
+        if (!this._onFinished) { this._inflight?.clear(); return; }
+        let ok = false;
+        try { ok = (await this._onFinished(r)) !== false; } catch (err) { console.warn('[OutingFlow] 出巡結算例外', err); }
+        if (ok) this._inflight?.clear();
     }
 
     private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string, actorId: string): Promise<void> {
@@ -139,15 +234,19 @@ export class OutingFlow {
         let applied: number | null = null;
         try { applied = await this._claimBox(box, seed, actorId); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); }
         if (applied === null) {
-            this._panel.show(`打開「${boxName}」`, '這個盒子暫時打不開，稍後再試。', [
-                { label: '再試一次', highlight: true, onClick: () => { void this._openBox(boxName, box, seed, actorId); } },
-                { label: '關閉', onClick: () => this.close() },
+            this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.fail', '這個盒子暫時打不開，稍後再試。'), [
+                { label: t('ui.outing.box.retry', '再試一次'), highlight: true, onClick: () => { void this._openBox(boxName, box, seed, actorId); } },
+                { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
             ]);
             return;
         }
         if (applied === 0) {
-            this._panel.show(`打開「${boxName}」`, `盒子裡是：${this._boxLabel(box.type, box.amount)}\n已經滿額了，這次沒有入帳。`,
-                [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }]);
+            this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName),
+                t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount)),
+                [
+                    { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
+                    { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
+                ]);
             return;
         }
         // 顯示入帳實際數量（糧草滿倉會被截斷，以真正入帳為準）；重送回同一結果
@@ -155,16 +254,19 @@ export class OutingFlow {
     }
 
     private _boxLabel(type: string, amount: number): string {
-        const names: Record<string, string> = {
+        const fallback: Record<string, string> = {
             grain: '糧草', gold: '黃金', fame: '名聲', generalExp: '武將生平功業', officerExp: '官職經驗', troops: '兵力',
             generalCard: '武將卡', legacyCard: '傳承卡', bloodlineResource: '血統資源',
         };
-        return `${names[type] ?? type} ×${amount}`;
+        const name = tr(`ui.outing.item.${type}`, fallback[type] ?? type);
+        return t('ui.outing.item.amount', '{0} ×{1}', name, amount);
     }
 
     private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {
         const what = this._boxLabel(box.type, box.amount);
-        this._panel.show(`打開「${boxName}」`, `盒子裡是：${what}`,
-            [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }]);
+        this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.reveal', '盒子裡是：{0}', what), [
+            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
+            { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
+        ]);
     }
 }

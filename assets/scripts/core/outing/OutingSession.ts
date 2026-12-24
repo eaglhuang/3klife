@@ -7,12 +7,14 @@
  */
 import { OutingCard, OutingCardPool } from './OutingCardPool';
 import {
-    OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, chooseOption, currentCard, isFinished,
-    isKeyCard, startRun, successRate,
+    OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, autoPickOption, chooseOption, currentCard,
+    isFinished, isKeyCard, stageCount, startRun, successRate,
 } from './OutingStageFlow';
 import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
 import type { BoardTask } from './OutingBoard';
+import { retreatScale } from './OutingRetreat';
+import { OutingLane, applyLane, forkOpen } from './OutingFork';
 
 export interface OutingResult {
     /** 這次出巡的種子（任務 id＋存檔種子）；盲盒入帳的冪等鍵用 */
@@ -27,6 +29,8 @@ export interface OutingResult {
     diary: DiaryPanel[];
     bubble: string;
     skillExp: number;
+    /** 段末撤退：數值獎勵已×0.7、不給盲盒 */
+    retreated: boolean;
 }
 
 export interface OutingOptionView { key: string; label: string; effectsText: string; boosted: boolean; rate: number }
@@ -45,6 +49,7 @@ export function actorFromGeneral(g: { id?: string; name?: string; personality?: 
 
 export class OutingSession {
     private run: OutingRun;
+    private _retreated: OutingResult | null = null;
 
     constructor(
         private readonly pool: OutingCardPool,
@@ -58,8 +63,19 @@ export class OutingSession {
         this.run = startRun(task.id, saveSeed, task.family, task.distance);
     }
 
-    get finished(): boolean { return isFinished(this.run); }
+    get finished(): boolean { return this._retreated !== null || isFinished(this.run); }
+    /** 這趟的追蹤用 id（run.seed） */
+    get runId(): string { return this.run.seed; }
+
+    /** 進行中已得數值（強制關遊戲的快照用）；還沒走過一段回 null */
+    progress(): { runId: string; wins: number; stages: number; rewardMult: number } | null {
+        const log = this.run.log;
+        if (log.length === 0 || this.finished) return null;
+        return { runId: this.run.seed, wins: log.filter(l => l.success).length, stages: log.length, rewardMult: OUTING_REWARD_MULT[this.task.distance] };
+    }
     get stageIndex(): number { return this.run.stageIndex; }
+    /** 這趟總段數（近 2、中 3、遠 4） */
+    get totalStages(): number { return stageCount(this.task.distance); }
     get actorName(): string { return this.actor.name; }
 
     card(): OutingCard | null { return currentCard(this.pool, this.run); }
@@ -93,7 +109,48 @@ export class OutingSession {
         return r.stoppedAt !== null;
     }
 
+    /** 段與段之間是否該問岔路（畫面應先問、再顯示下一張卡） */
+    get laneOpen(): boolean { return this._retreated === null && forkOpen(this.run); }
+
+    /** 岔路：選穩行或險行，只影響下一段的一次判定 */
+    chooseLane(lane: OutingLane): void { this.run = applyLane(this.run, lane); }
+
+    /**
+     * 交給武將：只替目前這一段自動選一次。關鍵卡不動、回傳 false（畫面應隱藏此鈕）。
+     * 舊的 auto() 在關鍵卡上原地不動，畫面重畫後看起來就是「點了沒反應」。
+     */
+    autoStep(): boolean {
+        const c = this.card();
+        if (!c || isKeyCard(c, this.actor, this.run)) return false;
+        this.run = chooseOption(c, autoPickOption(c, this.actor, this.run).key, this.actor, this.run);
+        return true;
+    }
+
+    /**
+     * 段末撤退：已得數值獎勵×0.7 取整、不給盲盒；只記憶體。
+     * 只能在走過至少一段後呼叫；沒有任何已完成段時回 null。
+     */
+    retreat(): OutingResult | null {
+        if (this._retreated) return this._retreated;
+        const log = this.run.log;
+        if (log.length === 0 || isFinished(this.run)) return null;
+        const wins = log.filter(l => l.success).length;
+        this._retreated = {
+            seed: this.run.seed,
+            actorId: this.actor.id ?? '',
+            perfect: false, wins, stages: log.length,
+            rewardMult: OUTING_REWARD_MULT[this.task.distance],
+            box: null,
+            diary: buildDiary(this.actor.name, this.placeName, log),
+            bubble: returnBubble(this.actor.name, this.placeName, false),
+            skillExp: retreatScale(skillExpReward(this.task.distance)),
+            retreated: true,
+        };
+        return this._retreated;
+    }
+
     result(): OutingResult | null {
+        if (this._retreated) return this._retreated;
         if (!this.finished) return null;
         const log = this.run.log;
         const wins = log.filter(l => l.success).length;
@@ -108,6 +165,7 @@ export class OutingSession {
             diary: buildDiary(this.actor.name, this.placeName, log),
             bubble: returnBubble(this.actor.name, this.placeName, perfect),
             skillExp: skillExpReward(this.task.distance),
+            retreated: false,
         };
     }
 }

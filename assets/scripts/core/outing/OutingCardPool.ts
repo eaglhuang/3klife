@@ -9,6 +9,10 @@
 export type OutingFamily = 'H' | 'M';
 export type OutingRole = 'foreshadow' | 'reveal' | 'single' | 'contrast';
 
+/** 岔路二選一對應的事件卡池（穩行＝日常單張、險行＝伏筆卡） */
+export type OutingLaneKind = 'steady' | 'wild';
+export const LANE_POOL_ROLE: Record<OutingLaneKind, OutingRole> = { steady: 'single', wild: 'foreshadow' };
+
 export interface OutingOption {
     key: string;
     label: string;
@@ -106,6 +110,8 @@ export interface PickContext {
     stageIndex: number;
     /** 抽卡種子（任務 id + 存檔種子） */
     seed: string;
+    /** 岔路指定的事件類型（只影響這一張）；沒有或該類已出完時走預設抽法 */
+    role?: OutingRole;
 }
 
 /**
@@ -121,7 +127,11 @@ export function pickCard(pool: OutingCardPool, ctx: PickContext): OutingCard | n
     const pending = family.filter(c => c.role === 'reveal' && c.pairWith && used.has(c.pairWith));
     const fresh = family.filter(c => c.role === 'foreshadow' || c.role === 'single');
     const rand = seededRandom(hashSeed(`${ctx.seed}#${ctx.stageIndex}`));
-    const bucket = pending.length > 0 ? pending : fresh;
+    // 岔路指定類型：險行（伏筆）仍先出揭曉配對；穩行只抽單張。指定類沒卡時退回預設
+    const wanted = ctx.role === 'single' ? fresh.filter(c => c.role === 'single')
+        : ctx.role === 'foreshadow' ? fresh.filter(c => c.role === 'foreshadow') : [];
+    const preferred = pending.length > 0 && ctx.role !== 'single' ? pending : wanted.length > 0 ? wanted : null;
+    const bucket = preferred ?? (pending.length > 0 ? pending : fresh);
     if (bucket.length === 0) return null;
     return bucket[Math.floor(rand() * bucket.length)];
 }
