@@ -34,5 +34,7 @@ export function openGeneralRelationPage(deps: RelationPageDeps): void {
         page.node.destroy();
         deps.onBack();
     });
+    // UxPage 建好時是關著的，要先打開才看得到
+    page.show();
     page.render();
 }
