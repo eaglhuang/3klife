@@ -128,7 +128,12 @@ export function createLifeStreetStallSuite(): TestSuite {
         h.say = (_id: string, key: string) => { said.push(key); };
         h.showIcon = () => undefined;
         h.emote = () => undefined;
-        h.buildLordPanel = () => new Node('panel');
+        // 整套一起跑時，前面的測試可能動過 Node.prototype；假面板自帶 destroy，這題不依賴別的測試的收尾
+        h.buildLordPanel = () => {
+            const panel = new Node('panel');
+            Object.defineProperty(panel, 'destroy', { value: () => true, configurable: true });
+            return panel;
+        };
         const step = (sec: number) => { for (let i = 0; i < sec * 10; i++) host.tickStory(0.1); };
         assert.isTrue(host.fireDebugPair('reconcile'));
         step(2);

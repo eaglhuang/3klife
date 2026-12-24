@@ -308,10 +308,10 @@
                 "name": "BtnTallyOverview",
                 "id": "btnTallyOverview",
                 "widget": {
-                  "left": 400,
-                  "top": 622
+                  "left": -8,
+                  "top": -156
                 },
-                "width": 300,
+                "width": 250,
                 "height": 88,
                 "skinSlot": "sortie.button.secondary",
                 "children": [
