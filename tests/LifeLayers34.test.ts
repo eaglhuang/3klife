@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { lineWeights, pickLifeLine, type LinePickRules, type PickedLine } from '../assets/scripts/core/life/LifeLinePicker';
+import { normalizeLifeTheaterData, playableTheaters } from '../assets/scripts/core/life/LifeTheater';
 import { assignVenueDoings, venueDoingIcon } from '../assets/scripts/ui/life/LifeVenueDoings';
 
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-line-pick-rules.json'), 'utf8')) as LinePickRules;
@@ -30,6 +31,12 @@ export function createLifeLayers34Suite(): TestSuite {
         const solo = assignVenueDoings('mkt_teahouse', ['a', 'b'], { a: 'chat' });
         assert.equals(solo.b, 'eat');
         for (const k of Object.keys(d)) assert.isTrue(!!venueDoingIcon('mkt_teahouse', d[k]));
+    });
+    suite.test('短劇樣品：台詞表接上的 4 齣能上場，其餘不上', () => {
+        const read = (f: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', f), 'utf8'));
+        const lines = read('life-theater-lines.json').lines;
+        const ready = playableTheaters(normalizeLifeTheaterData(read('life-theater-30.json')), (k) => !!lines[k]?.['zh-TW']);
+        assert.equals('t01,t02,t03,t21', ready.map((t) => t.id).sort().join());
     });
     return suite;
 }

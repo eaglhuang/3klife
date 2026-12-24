@@ -247,6 +247,14 @@ export function translatedTheaters(list: readonly TheaterEntry[], has: (key: str
     return list.filter((t) => theaterTextKeys(t).every(has));
 }
 
+/**
+ * 能上場的劇目：三拍台詞齊全、至少兩個結局有台詞。缺的結局不說話；缺標題沿用「甲與乙」。
+ * 典故、起因目前畫面不顯示，不列必要條件。
+ */
+export function playableTheaters(list: readonly TheaterEntry[], has: (key: string) => boolean): TheaterEntry[] {
+    return list.filter((t) => t.beatKeys.every(has) && t.endings.filter((e) => has(e.textKey)).length >= 2);
+}
+
 /** 沒有身分關係資料時的退路：只看好感 */
 export function theaterRelationFromAffinity(affinity: number): TheaterRelation {
     return affinity >= 30 ? 'friend' : affinity <= -20 ? 'rival' : 'peer';
