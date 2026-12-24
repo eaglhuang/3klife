@@ -122,10 +122,15 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         { buttonId: 'btnStrategistHelp', handler: () => { openSupportHint(ctx, 'strategist'); } },
         { buttonId: 'btnDeputyHelp', handler: () => { openSupportHint(ctx, 'deputy'); } },
     ]);
-    await mountComboRoster(ctx, sortie);
-    // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
-    const stripNode = ctx.sortieHost.binder?.getNode('sortieRosterStrip') ?? null;
-    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(cell); }, (cell) => { void openSortieSkillHint(ctx, cell, stripNode); }) : null;
+    await mountSortieWidgets(ctx, sortie);
+    // 開著時轉向：就地換成該方向的版面（按鈕由大廳重綁），再把程式掛的元件與內容補回
+    const host = ctx.sortieHost;
+    host.rebuildWhileVisible = true;
+    const rebind = host.onOrientationRebuilt;
+    host.onOrientationRebuilt = (...args) => {
+        rebind?.(...args);
+        void mountSortieWidgets(ctx, sortie).then(() => { refreshSortieSetup(ctx); });
+    };
     const refresh = (): void => { refreshSortieSetup(ctx); };
     const event = services().event;
     ctx.sessionEventUnsubscribers.push(
@@ -135,6 +140,14 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         event.on(GAME_SESSION_EVENTS.DeckChanged, refresh),
         event.on(GAME_SESSION_EVENTS.Loaded, refresh),
     );
+}
+
+/** 版面建好後由程式掛上的元件：合攻名單與底部武將頭像列（版面重建後要重掛） */
+async function mountSortieWidgets(ctx: LobbySortieSetupContext, sortie: SortieSetupController): Promise<void> {
+    await mountComboRoster(ctx, sortie);
+    // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
+    const stripNode = ctx.sortieHost?.binder?.getNode('sortieRosterStrip') ?? null;
+    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(cell); }, (cell) => { void openSortieSkillHint(ctx, cell, stripNode); }) : null;
 }
 
 /** 戰前推薦權重（PROG-2-9910 的 JSON）；讀取或驗證失敗回傳 null，編制視窗的推薦鈕會停用 */

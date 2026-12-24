@@ -22,6 +22,11 @@ export interface SceneReloadEnv {
     beforeReload?(): Promise<boolean>;
 }
 
+/** 畫面主機遇到方向改變要不要就地重建：場景不靠重載、或畫面正開著且要求就地重建 */
+export function hostRebuildsInPlace(reloadHandlesScene: boolean, rebuildWhileVisible: boolean, visible: boolean): boolean {
+    return !reloadHandlesScene || (rebuildWhileVisible && visible);
+}
+
 /** 擋切換的守衛：回傳字串＝不可切換的原因（會遺失玩家輸入或進行中的操作）；回 null＝可切換 */
 export type SwitchGuard = () => string | null;
 
