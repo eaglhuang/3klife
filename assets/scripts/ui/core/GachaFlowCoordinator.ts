@@ -24,7 +24,8 @@ import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
-import { gachaTenSubtitle } from '../../core/systems/GachaTenPortraitModel';
+import { gachaTenSubtitle, isPlainBatch, leaveConfirm, rerollConfirm } from '../../core/systems/GachaTenPortraitModel';
+import { drawHeroRays, openTenConfirm, playReveal } from './GachaTenPortraitFx';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
 import { centeredTop } from './GachaFitRules';
@@ -141,6 +142,9 @@ export class GachaFlowCoordinator {
     private _resultRepullPending = false;
     /** The result page on screen uses the portrait layout */
     private _portraitPage = false;
+    /** Data of the portrait confirm cards for the batch on screen */
+    private _portraitBatch = { count: 0, topLabel: '', topName: '', topId: '', freeReroll: false };
+    private _confirmDialog: Node | null = null;
     /** 展示區目前顯示的武將 id（切換才換畫面／跳提示）與本輪結果、台詞表（PROG-2-9143） */
     private _showcaseId: string | null = null;
     private _showcaseResults: LocalGachaResultEntry[] = [];
@@ -524,6 +528,14 @@ export class GachaFlowCoordinator {
         this._resultBackAction = flow.onBack;
         this._resultCloseAction = flow.onClose ?? flow.onBack;
         this._resultRepullAction = repull;
+        if (this._confirmDialog?.isValid) this._confirmDialog.destroy();
+        if (portrait) {
+            this._portraitBatch = {
+                count: results.length, topLabel, topName: topResult?.general.name ?? '', topId: topResult?.general.id ?? '',
+                freeReroll: repull !== null && !flow.costText,
+            };
+            this._revealPortrait(binder, isPlainBatch(topLabel));
+        }
 
         const backNode = binder.getNode('GachaPullResult_back');
         if (backNode) {
@@ -787,7 +799,13 @@ export class GachaFlowCoordinator {
 
     private _onResultBack(): void { this._runResultAction(this._resultBackAction); }
 
-    private _onResultClose(): void { this._runResultAction(this._resultCloseAction); }
+    private _onResultClose(): void {
+        const run = (): void => this._runResultAction(this._resultCloseAction);
+        if (!this._portraitPage) { run(); return; }
+        // Leaving never accepts silently on portrait
+        const batch = this._portraitBatch;
+        this._askOnPortrait(leaveConfirm(this._options.translate, batch.count, batch.freeReroll), run);
+    }
 
     private _runResultAction(action: (() => void | Promise<void>) | null): void {
         if (!action || this._resultRepullPending) {
@@ -800,6 +818,31 @@ export class GachaFlowCoordinator {
     }
 
     private _onResultRepullTen(): void {
+        const batch = this._portraitBatch;
+        // Paid repulls keep their own cost confirmation
+        if (!this._portraitPage || !batch.freeReroll) { this._repull(); return; }
+        this._askOnPortrait(rerollConfirm(this._options.translate, batch.count, batch.topLabel, batch.topName), () => this._repull());
+    }
+
+    private _askOnPortrait(model: ReturnType<typeof leaveConfirm>, onYes: () => void): void {
+        const stage: Node | null = this._showcaseBinder?.getNode?.('GachaPullResult_stage') ?? null;
+        if (!stage?.parent || this._confirmDialog?.isValid || this._resultRepullPending) return;
+        const id = this._portraitBatch.topId;
+        this._confirmDialog = openTenConfirm(stage.parent, {
+            model, onYes,
+            face: resolveGachaArtId(id).then((artId) => loadGeneralAvatar(artId)),
+        });
+    }
+
+    private _revealPortrait(binder: any, plain: boolean): void {
+        const stage: Node | null = binder.getNode('GachaPullResult_stage');
+        const showcase: Node | null = binder.getNode('GachaPullResult_hero_showcase');
+        const hero: Node | null = binder.getNode('GachaPullResult_hero_portrait');
+        if (!stage?.parent || !showcase || !hero) return;
+        playReveal(stage.parent, drawHeroRays(showcase, hero, plain), plain);
+    }
+
+    private _repull(): void {
         const action = this._resultRepullAction;
         if (!action || this._resultRepullPending) {
             return;
