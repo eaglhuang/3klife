@@ -9,7 +9,7 @@
  *  - 只算狀態，不存檔、不給獎勵；畫面由 cocos/LifeCityQHeadLayer 依 views() 畫。
  *  - 亂數由呼叫端傳入，方便測試重現。
  */
-export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music' | 'sleep' | 'tear' | 'starry' | 'dizzy' | 'hungry' | 'coin';
+export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music' | 'sleep' | 'tear' | 'starry' | 'dizzy' | 'hungry' | 'coin' | 'fire' | 'snicker' | 'scroll';
 
 export interface CityLine { readonly key: string; readonly zh: string }
 export type CityPoint = readonly [number, number];

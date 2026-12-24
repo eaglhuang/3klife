@@ -4,8 +4,10 @@
  * 街上 overlay 開著時由 StreetQHeadProto 畫，這裡不重複畫（見 StreetBubbleEvents.shouldDrawFallbackBubble）。
  * 同一武將新泡泡取代舊的；LIFE_HEAD_BUBBLE_SEC 秒後移除。找不到節點時不畫（呼叫端已有 toast）。
  */
-import { Color, Graphics, Label, Node, sys, Tween, tween, UITransform } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, sys, Tween, tween, UITransform } from 'cc';
 import { sunBeamDeviceTier } from '../../../core/systems/HallWeather';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { paintCityEmote } from './LifeCityEmoteArt';
 import { layoutBubble } from '../LifeTextLayout';
 import { BUBBLE_MARGIN, placeBubble } from '../LifeBubblePlace';
 import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
@@ -121,20 +123,33 @@ export function removeLifeHeadBubble(key: string): void {
  * @param key    武將 id，同 key 的舊泡泡會被取代
  * @param topY   泡泡底邊的 y（相對 anchor 原點，通常是頭高＋一點間距）
  */
-export function showLifeHeadBubble(anchor: Node | null, key: string, text: string, topY: number): void {
+export function showLifeHeadBubble(
+    anchor: Node | null, key: string, text: string, topY: number, emote?: CityEmote, onTap?: () => void,
+): void {
     if (!anchor || !anchor.isValid || !text) return;
     removeLifeHeadBubble(key);
 
     const font = Math.max(FONT_SIZE, viewProvider?.().font ?? FONT_SIZE);
-    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)));
-    const w = lay.w;
+    const iconW = emote ? Math.round(font * 1.6) : 0;
+    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)) - iconW);
+    const w = lay.w + iconW;
     const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE);
 
     const lb: Label = makeLabel(box, 'Text', font, TEXT);
     lb.lineHeight = lay.lineH;
     lb.string = lay.lines.join('\n');
-    fitLabel(lb, w, lay.h, PAD_X);
+    fitLabel(lb, lay.w, lay.h, PAD_X);
     lb.enableWrapText = true;
+    if (emote) {
+        lb.node.setPosition(iconW + PAD_X, 0, 0);
+        const icon = newUiNode('Emote', box);
+        icon.setPosition(PAD_X / 2 + iconW / 2, lay.h / 2, 0);
+        paintCityEmote(icon.addComponent(Graphics), emote, font * 0.6);
+    }
+    if (onTap) {
+        box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; onTap(); });
+    }
 
     shown.set(key, box);
     tween(box)

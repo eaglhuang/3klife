@@ -123,6 +123,13 @@ import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/li
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { paintCityEmote } from './LifeCityEmoteArt';
+import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
+import miniJson from '../../../../resources/data/life-mini-interactions.json';
+import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick } from '../LifeMiniModel';
+import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
+import { personalityFrom } from '../LifeStoryFlow';
+import { relationKindOf } from '../StreetPairMenuModel';
+import { REST_POSE } from '../LifeMiniModel';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
 import type { HabitEvent } from '../LifeStreetHabits';
@@ -536,6 +543,10 @@ export class LifeProtoScene extends Component {
     private avoidCache: Record<string, boolean> = Object.create(null);
     /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
     private chatHop: Record<string, number> = Object.create(null);
+    /** 小互動演出（大街或店內同時只有一場） */
+    private mini: { player: LifeMiniPlayer; street: boolean; scene: string; slotSeq: number } | null = null;
+    private miniRecent: string[] = [];
+    private shopMiniIn = 0;
     private chatLine = 0;
     private readonly bubbleViewFn = () => this.bubbleView();
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
@@ -3707,6 +3718,9 @@ export class LifeProtoScene extends Component {
     private refreshVenueFigures(): void {
         const layer = this.venueFigures;
         if (!layer) return;
+        this.stopMini();
+        this.shopMiniIn = 0;
+        layer.onBubbleTap = (id) => this.startShopMini(id);
         layer.hide();
         this.venueCard?.close();
         this.figureShown = new Set<string>();
@@ -3732,6 +3746,7 @@ export class LifeProtoScene extends Component {
         const shown = layer.show(this.practiceSceneId, entries, art, this.h > this.w,
             venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id), (key, zh) => this.tr(key, zh), plan);
         for (const id of shown) this.figureShown.add(id);
+        if (shown.length >= 2) this.shopMiniIn = 3;
         // 店裡沒人：給一句說明（有人但沒全身圖的，人在左側頭像欄，不算沒人）
         if (!this.actors.some((a) => a.sceneId === this.practiceSceneId)) {
             layer.showHint(this.tr('life.shop.empty_hint', LIFE_SHOP_SCENE_ZH['life.shop.empty_hint']), art);
@@ -5058,6 +5073,7 @@ export class LifeProtoScene extends Component {
         this.tickFirstGuide(dt);
         this.stepActors(dt);
         this.story?.tickStory(dt);
+        this.tickMini(dt);
         this.tickShowEntry(dt);
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
@@ -5236,6 +5252,8 @@ export class LifeProtoScene extends Component {
             blocked,
             walkSpeed: this.cfg.walk.speedPxPerSec,
             rnd,
+            scoreOf: (x, y) => this.pickMiniFor(STREET_SCENE_ID, [x, y])?.score ?? 0,
+            hold: !!this.mini?.street,
         });
         for (const e of step.events) this.playChat(e);
         planStrolls(this.motion, field, people, dt, rnd);
@@ -5352,7 +5370,9 @@ export class LifeProtoScene extends Component {
         const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
         if (e.kind === 'meet') {
             this.chatLine = Math.floor(Math.random() * ACTOR_CHAT_LINE_COUNT);
+            this.startStreetMini(e.aId, e.bId);
         } else if (e.kind === 'line') {
+            if (this.mini?.street) return;
             const a = find(e.speakerId);
             if (!a) return;
             const key = `life.street.chat.${(this.chatLine + e.turn) % ACTOR_CHAT_LINE_COUNT}`;
@@ -5360,7 +5380,10 @@ export class LifeProtoScene extends Component {
             const other = find(e.listenerId);
             if (other) removeLifeHeadBubble(other.id);
             this.chatHop[a.id] = 0.6;
-            if (text && text !== key) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
+            if (text && text !== key) {
+                const emote = (['music', 'question', 'exclaim'] as const)[e.turn % 3];
+                showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4, emote, () => this.peekStreetChat(e.speakerId, e.listenerId));
+            }
         } else if (e.kind === 'bye') {
             // 道別：不說台詞，兩人點點頭、冒個開心的符號
             for (const id of [e.aId, e.bId]) {
@@ -5369,9 +5392,130 @@ export class LifeProtoScene extends Component {
                 if (p) this.startGesture(p, 'nod', 'music', CHAT_BYE_SEC);
             }
         } else if (e.aborted) {
+            if (this.mini?.street) this.stopMini();
             // 被劇情打斷：收掉閒聊泡泡；點人打招呼的泡泡留著
             for (const id of [e.aId, e.bId]) if (!this.greeting[id]) removeLifeHeadBubble(id);
         }
+    }
+
+    // ───────────────────────────── 小互動 ─────────────────────────────
+
+    private pickMiniFor(place: string, ids: readonly string[]): MiniPick | null {
+        const file = miniJson as unknown as MiniFile;
+        return pickMini(
+            itemsAt(file, place, slotOfSeq(this.slotSeq)),
+            ids.map((id) => ({ id, personality: personalityFrom(this.rosterPersonalityOf(id)) })),
+            (a, b) => relationKindOf(services().session.pairAffinity(this.realIdOfActor(a), this.realIdOfActor(b))),
+            Math.random, this.miniRecent,
+        );
+    }
+
+    private miniPanelHost(): MiniPanelHost {
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        return {
+            parent: this.node, w: this.w, h: this.h,
+            avoid: [...this.findAvoid, { x: find.x, y: find.y, w: find.w, h: find.h }],
+            tr: (key, zh) => this.tr(key, zh),
+        };
+    }
+
+    private streetStageActor(a: Actor): MiniStageActor {
+        let moved = false;
+        return {
+            bubbleAt: () => (a.view.root.isValid
+                ? { node: a.view.root, topY: this.bodyH(a) + 4, size: Math.max(28, Math.round(this.layout.headH * 0.8)) }
+                : null),
+            pose: (pose, facing) => {
+                if (!a.view.root.isValid) return;
+                const p = pose ?? REST_POSE;
+                if (pose || moved) {
+                    const bodyH = this.bodyH(a);
+                    a.view.root.setPosition(a.walker.x + p.dx * bodyH * 0.4 * facing, a.walker.y + p.dy * bodyH, 0);
+                    a.view.root.setScale(p.sx, p.sy, 1);
+                }
+                if (pose) {
+                    moved = true;
+                    this.anim.setFacing(a.handle, (p.away ? -facing : facing) as 1 | -1);
+                    a.dir = a.walker.dir;
+                } else if (moved) {
+                    moved = false;
+                    this.anim.setFacing(a.handle, a.walker.dir);
+                }
+            },
+        };
+    }
+
+    private playMini(
+        a: MiniStageActor, b: MiniStageActor, facingA: 1 | -1, pick: MiniPick, street: boolean, play: boolean,
+    ): LifeMiniPlayer {
+        this.stopMini();
+        const player = new LifeMiniPlayer({
+            a, b, facingA,
+            beats: play ? miniBeats(pick.item, pick.relation) : [],
+            reactions: pick.item.reactions,
+            reduceMotion: loadReduceMotionPref(),
+            panel: () => this.miniPanelHost(),
+        });
+        this.mini = { player, street, scene: this.practiceSceneId, slotSeq: this.slotSeq };
+        if (this.venueFigures) this.venueFigures.quiet = !street;
+        if (play) this.miniRecent = this.miniRecent.concat(pick.item.id).slice(-6);
+        return player;
+    }
+
+    /** 兩人走到一起：這個時段有適合的小互動就演，沒有就照舊閒聊 */
+    private startStreetMini(aId: string, bId: string): void {
+        const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
+        const a = this.actors.find((x) => x.id === pick?.a);
+        const b = this.actors.find((x) => x.id === pick?.b);
+        if (!pick || !a || !b) return;
+        this.playMini(this.streetStageActor(a), this.streetStageActor(b), a.walker.x <= b.walker.x ? 1 : -1, pick, true, true);
+    }
+
+    /** 點街上閒聊泡泡：直接出三選一 */
+    private peekStreetChat(aId: string, bId: string): void {
+        const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
+        const a = this.actors.find((x) => x.id === pick?.a);
+        const b = this.actors.find((x) => x.id === pick?.b);
+        if (!pick || !a || !b || this.mini) return;
+        const player = this.playMini(this.streetStageActor(a), this.streetStageActor(b), a.walker.x <= b.walker.x ? 1 : -1, pick, true, false);
+        if (!player.ask()) this.stopMini();
+        else removeLifeHeadBubble(aId);
+    }
+
+    /** 店內：play＝演一場；否則是點台詞泡泡直接出三選一 */
+    private startShopMini(speaker?: string): void {
+        const layer = this.venueFigures;
+        if (!layer || this.mini || !this.isShopInterior()) return;
+        const shown = layer.shownIds();
+        const pick = this.pickMiniFor(this.practiceSceneId, speaker ? [speaker, ...shown.filter((id) => id !== speaker).slice(0, 1)] : shown);
+        const a = pick ? layer.stageActor(pick.a) : null;
+        const b = pick ? layer.stageActor(pick.b) : null;
+        if (!pick || !a || !b) return;
+        const player = this.playMini(a, b, layer.facingOf(pick.a, pick.b), pick, false, !speaker);
+        if (speaker && !player.ask()) this.stopMini();
+    }
+
+    private tickMini(dt: number): void {
+        if (this.shopMiniIn > 0) {
+            this.shopMiniIn -= dt;
+            if (this.shopMiniIn <= 0) this.startShopMini();
+        }
+        const m = this.mini;
+        if (!m) return;
+        if (m.scene !== this.practiceSceneId || m.slotSeq !== this.slotSeq) { this.stopMini(); return; }
+        m.player.tick(dt);
+        if (!m.player.done) return;
+        this.mini = null;
+        if (this.venueFigures) this.venueFigures.quiet = false;
+        const chat = this.motion.chat;
+        if (m.street && chat && chat.phase === 'talk') { chat.phase = 'bye'; chat.t = CHAT_BYE_SEC; }
+    }
+
+    private stopMini(): void {
+        const m = this.mini;
+        this.mini = null;
+        m?.player.stop();
+        if (this.venueFigures) this.venueFigures.quiet = false;
     }
 
     private sortActors(): void {
@@ -5535,6 +5679,7 @@ export class LifeProtoScene extends Component {
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
+        step('mini.stop', () => this.stopMini());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('dailyActIcons.clear', () => this.dailyActIcons.clear());

@@ -32,7 +32,7 @@ export function itemsAt(file: MiniFile, place: string, slot: number): MiniItem[]
 }
 
 export interface MiniPerson { id: string; personality: StoryPersonality }
-export interface MiniPick { item: MiniItem; a: string; b: string; relation: MiniRelation }
+export interface MiniPick { item: MiniItem; a: string; b: string; relation: MiniRelation; score: number }
 
 /** 有交情（好友／對頭）的兩人優先 */
 export function bondScore(relation: MiniRelation): number {
@@ -60,7 +60,7 @@ export function pickMini(
                 if (item.needs && item.needs !== relation) continue;
                 const fit = (a.personality === item.roles[0] ? 2 : 0) + (b.personality === item.roles[1] ? 2 : 0);
                 const score = fit + bondScore(relation) - (recent.indexOf(item.id) >= 0 ? 4 : 0) + rnd() * 2;
-                if (score > top) { top = score; best = { item, a: a.id, b: b.id, relation }; }
+                if (score > top) { top = score; best = { item, a: a.id, b: b.id, relation, score }; }
             }
         }
     }
@@ -74,7 +74,7 @@ export function miniBeats(item: MiniItem, relation: MiniRelation): MiniBeat[] {
 }
 
 /** dx＝往對方靠近的身寬倍數；dy＝身高倍數；away＝背對對方 */
-export interface MiniPose { dx: number; dy: number; sx: number; sy: number; away: boolean }
+export interface MiniPose { dx: number; dy: number; sx: number; sy: number; away: boolean; low?: boolean }
 export const REST_POSE: MiniPose = { dx: 0, dy: 0, sx: 1, sy: 1, away: false };
 
 const SHIFT: Readonly<Record<string, number>> = { fwd: 0.2, ret: -0.25, chase: 0.6, leave: -1 };
@@ -84,6 +84,8 @@ function applyOp(base: MiniPose, op: string, t: number): MiniPose {
     const wave = Math.sin(Math.PI * t);
     if (op === 'in') p.dx = base.dx - 0.6 * (1 - t);
     else if (SHIFT[op] !== undefined) { p.dx = base.dx + SHIFT[op] * t; if (op === 'leave') p.away = true; if (op === 'chase') p.away = false; }
+    else if (op === 'crouch') p.low = true;
+    else if (op === 'rise') p.low = false;
     else if (op === 'back') p.away = true;
     else if (op === 'face') p.away = false;
     else if (op === 'hop') p.dy = 0.14 * wave;
@@ -107,5 +109,6 @@ export function poseAt(beats: readonly MiniBeat[], side: 'a' | 'b', index: numbe
             pose = local >= 1 ? { ...next, dy: 0, sx: 1, sy: 1 } : next;
         }
     }
-    return pose;
+    // 蹲低（閃到腰）會一直維持到 rise
+    return pose.low ? { ...pose, sx: 1.12, sy: 0.82 } : pose;
 }
