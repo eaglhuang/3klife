@@ -22,6 +22,11 @@ export function voluntaryRetreatDelta(delta: StatDelta): StatDelta {
     return out;
 }
 
+/** 撤退的路上事件民心：向下取整（不足 1 就不給） */
+export function retreatEventMorale(n: number): number {
+    return Math.floor(n * RETREAT_KEEP);
+}
+
 /** 撤退後的寫回量：每個欄位各自 ×0.7 取整 */
 export function retreatDelta(delta: StatDelta): StatDelta {
     const out: StatDelta = {};

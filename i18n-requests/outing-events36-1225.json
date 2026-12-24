@@ -1,0 +1,1764 @@
+{
+  "task": "OUTING-EVENTS36-1225",
+  "source": "origin/planning/antigravity 0aa26e1583 outing-region-events-36.json",
+  "requests": [
+    {
+      "key": "ui.outing.region.jz.e01.title",
+      "zhTW": "麥田裡的懶惰看守",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）標題"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.desc",
+      "zhTW": "巡視麥田時兩名看守原地大幅壓扁縮放打瞌睡，旁邊麻雀滿地跳。",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.opt_A_ok",
+      "zhTW": "立規矩整頓農紀",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.opt_A_ng",
+      "zhTW": "喊太用力嚇跑看守反而沒人趕鳥",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.opt_B_ok",
+      "zhTW": "體恤辛勞改輪班制，民心更穩",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e01.opt_B_ng",
+      "zhTW": "管太鬆，隔日麥穗被麻雀啄禿一角",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.title",
+      "zhTW": "河堤老樹擋住糧車",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）標題"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.desc",
+      "zhTW": "數輛運糧車卡在窄道前原地停住，眾人圍著路邊歪樹左右微移。",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.opt_A",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.opt_A_ok",
+      "zhTW": "帶頭推開樹幹疏通糧道",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.opt_A_ng",
+      "zhTW": "推歪樹枝反彈掃翻自己帽子，耽誤半晌",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.opt_B_ok",
+      "zhTW": "改從乾涸河灘繞道，既快又省力",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e02.opt_B_ng",
+      "zhTW": "繞道繞得遠些，平安但多花腳程",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.title",
+      "zhTW": "村口比誰扛糧袋穩",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）標題"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.desc",
+      "zhTW": "豐收日農夫們在打穀場原地連跳起鬨，拉隊伍下場比試。",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.opt_A",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.opt_A_ok",
+      "zhTW": "穩穩扛到終點，全村喝采聲震天",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.opt_A_ng",
+      "zhTW": "轉身耍帥腳滑壓扁在地，逗笑全村",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.opt_B_ok",
+      "zhTW": "笑著讓給老農並幫扶起，贏得人心",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e03.opt_B_ng",
+      "zhTW": "謙讓過頭冷場片刻，大家繼續各玩各的",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.title",
+      "zhTW": "豐收宴上誤喝烈酒",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）標題"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.desc",
+      "zhTW": "接續打穀場比試，村長熱心遞酒，幾人晃來晃去冒出頭暈。",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.opt_A_ok",
+      "zhTW": "借機談妥來年賦稅減免試辦，皆大歡喜",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.opt_A_ng",
+      "zhTW": "醉話講太大聲，許諾太多難以收尾",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.opt_B",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.opt_B_ok",
+      "zhTW": "及時叫停整隊回營，軍紀無虞",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e04.opt_B_ng",
+      "zhTW": "自己也晃了兩下差點走反營門方向",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.title",
+      "zhTW": "穀倉裡跑進大野狗",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）標題"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.desc",
+      "zhTW": "糧倉門口一陣雞飛狗跳，護衛左右亂跳閃避追趕。",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.opt_A_ok",
+      "zhTW": "用肉乾引出倉外關門，一粒糧都沒灑",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.opt_A_ng",
+      "zhTW": "野狗搶完肉乾又衝回倉裡繞三圈",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.opt_B",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.opt_B_ok",
+      "zhTW": "俐落擋在門框將野狗嚇跑",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e05.opt_B_ng",
+      "zhTW": "撲空撞倒空糧筐，自己蓋在筐底下",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.title",
+      "zhTW": "集市假銀風波",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）標題"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.desc",
+      "zhTW": "攤販與買客在街口原地互跳對峙，圍觀群眾越聚越多。",
+      "screen": "outing",
+      "note": "出巡地區事件（冀州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.opt_A_ok",
+      "zhTW": "當場釐清來源並立下辨偽告示，商市大安",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.opt_A_ng",
+      "zhTW": "判太急誤罰無辜老攤販，街坊怨聲起",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.opt_B_ok",
+      "zhTW": "細看成色識破伎倆，安靜化解",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jz.e06.opt_B_ng",
+      "zhTW": "雙方各執一詞，只好暫停交易",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.title",
+      "zhTW": "渡船爭搶先後",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）標題"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.desc",
+      "zhTW": "碼頭兩隊商旅原地互跳卡位不肯讓，河邊渡船搖晃停著不動。",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.opt_A_ok",
+      "zhTW": "排定貨物輕重先後，商路順暢",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.opt_A_ng",
+      "zhTW": "商販各自咕噥，排隊更快但效率持平",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.opt_B",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.opt_B_ok",
+      "zhTW": "氣勢震懾兩隊瞬間立正讓路",
+      "screen": "outing",
+      "note": "成功結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e01.opt_B_ng",
+      "zhTW": "太兇嚇到船夫，渡船延遲半日",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.title",
+      "zhTW": "蓮塘裡迷路的小鴨群",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）標題"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.desc",
+      "zhTW": "水鄉岸邊一群鴨子搖晃穿過官道，擋住巡視隊伍。",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.opt_A",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.opt_A_ok",
+      "zhTW": "耐心等鴨群走過，百姓拍手稱讚",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.opt_A_ng",
+      "zhTW": "試著學鴨叫吸引，結果整群跟著隊伍跑",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.opt_B",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.opt_B_ok",
+      "zhTW": "整齊分隊引導鴨群回塘，場面有序",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e02.opt_B_ng",
+      "zhTW": "吹哨太大聲，鴨子嚇得四處亂飛",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.title",
+      "zhTW": "霧鎖漢水找錯渡口",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）標題"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.desc",
+      "zhTW": "晨霧濃重看不清對岸，隊伍在江邊停步左右轉向猶豫。",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.opt_A_ok",
+      "zhTW": "聽水聲辨認主渡口，準時抵達對岸",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.opt_A_ng",
+      "zhTW": "辨錯回音走到蘆葦灘，鞋底全沾泥",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.opt_B_ok",
+      "zhTW": "請當地老漁翁帶路並記下潮汐規律",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e03.opt_B_ng",
+      "zhTW": "安全等霧散才渡江，多耗半個時辰",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.title",
+      "zhTW": "對岸茶攤的濕衣尷尬",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）標題"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.desc",
+      "zhTW": "接續渡江，數人站在茶攤前原地壓扁縮放，忙著避開旁人目光。",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.opt_A",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.opt_A_ok",
+      "zhTW": "大方自嘲烘衣，贏得對岸鄉親好感",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.opt_A_ng",
+      "zhTW": "越解釋越像掉進河裡，被笑了一路",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.opt_B",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.opt_B_ok",
+      "zhTW": "快速換裝整隊出發，恢復儀態",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e04.opt_B_ng",
+      "zhTW": "匆忙上路，袍角仍濕噠噠拍腿",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.title",
+      "zhTW": "竹排比賽誤當軍演",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）標題"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.desc",
+      "zhTW": "河面兩支漁家竹排競速，岸邊新兵看得熱血沸騰原地跳躍。",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.opt_A_ok",
+      "zhTW": "順勢當水戰觀摩，士氣小漲",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.opt_A_ng",
+      "zhTW": "新兵也跳下淺水亂划，濺得滿岸泥",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.opt_B_ok",
+      "zhTW": "嘉獎勝出漁戶並約定平時協助巡江",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e05.opt_B_ng",
+      "zhTW": "賞完後大家仍各自回船捕魚",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.title",
+      "zhTW": "祠堂前的舊石碑爭論",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）標題"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.desc",
+      "zhTW": "鄉老圍著石碑爭論字跡年代，原地你來我往搖頭晃腦。",
+      "screen": "outing",
+      "note": "出巡地區事件（荊州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.opt_A_ok",
+      "zhTW": "辨出古體年號化解爭端，聲望大增",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.opt_A_ng",
+      "zhTW": "猜錯朝代被鄉老微笑著逐字糾正",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.opt_B_ok",
+      "zhTW": "提議兩派共同重拓留存，和氣收場",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jnz.e06.opt_B_ng",
+      "zhTW": "眾人各退一步，石碑暫時擱置",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.title",
+      "zhTW": "棧道落石擋路",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）標題"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.desc",
+      "zhTW": "山道窄處突然震動，護衛紛紛後跳，路中堆起碎石無法通行。",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.opt_A",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.opt_A_ok",
+      "zhTW": "帶頭推開大石，士氣大振",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.opt_A_ng",
+      "zhTW": "硬推閃到腰，行程耽誤並略損士氣",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.opt_B_ok",
+      "zhTW": "勘察旁邊小徑繞行，省力又安全",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e01.opt_B_ng",
+      "zhTW": "繞路走得較遠，平安但多花時間",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.title",
+      "zhTW": "山猴偷搶乾糧袋",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）標題"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.desc",
+      "zhTW": "林間傳來騷動，幾人原地急轉向追趕空氣，乾糧差點飛走。",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.opt_A",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.opt_A_ok",
+      "zhTW": "氣勢震退山猴保住乾糧",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.opt_A_ng",
+      "zhTW": "追兩步踩滑草坡，自己摔進落葉堆",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.opt_B_ok",
+      "zhTW": "分出小半枚野果平息騷動，氣氛輕鬆",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e02.opt_B_ng",
+      "zhTW": "野果分不夠，更多猴子跳下來圍觀",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.title",
+      "zhTW": "蜀錦攤上的挑色難題",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）標題"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.desc",
+      "zhTW": "山城集市織品琳瑯滿目，隨行人員左右徘徊挑得頭暈。",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.opt_A",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.opt_A_ok",
+      "zhTW": "大方稱讚當地織工手藝，商戶樂開懷",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.opt_A_ng",
+      "zhTW": "誇得太籠統，織工只是禮貌點頭",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.opt_B_ok",
+      "zhTW": "順勢洽談軍袍布料長期採辦，省力省心",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e03.opt_B_ng",
+      "zhTW": "議價說太硬，商戶轉頭收起好料",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.title",
+      "zhTW": "溫泉蒸汽讓人迷糊",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）標題"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.desc",
+      "zhTW": "山谷溫泉熱氣瀰漫，眾人停在池邊開始大幅度搖晃打盹。",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.opt_A_ok",
+      "zhTW": "限時輪休後準時整隊，體力恢復佳",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.opt_A_ng",
+      "zhTW": "喊起床喊太早，大家一臉頭暈上路",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.opt_B_ok",
+      "zhTW": "順便與當地藥農閒話得知山路捷徑",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e04.opt_B_ng",
+      "zhTW": "單純舒坦歇息一場",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.title",
+      "zhTW": "梯田水渠被枯葉堵住",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）標題"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.desc",
+      "zhTW": "山腰水渠水流停滯，農夫們急得原地來回踱步。",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.opt_A_ok",
+      "zhTW": "協調上下梯田輪灌，爭端平息",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.opt_A_ng",
+      "zhTW": "排程搞反讓下田先乾半日，忙著賠罪",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.opt_B_ok",
+      "zhTW": "設法加一道簡易竹柵，往後不怕堵",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e05.opt_B_ng",
+      "zhTW": "只通了眼前這段，幾天後還得再清",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.title",
+      "zhTW": "夜宿山寺聽錯鐘聲",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）標題"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.desc",
+      "zhTW": "半夜風大誤撞古鐘，全隊彈跳起來以為緊急集合。",
+      "screen": "outing",
+      "note": "出巡地區事件（益州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.opt_A_ok",
+      "zhTW": "順勢誇獎眾人反應迅速，化驚為喜",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.opt_A_ng",
+      "zhTW": "點名時才發現自己穿反外袍",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.opt_B_ok",
+      "zhTW": "立刻查出是風吹鐘繩，眾人安心回睡",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yz.e06.opt_B_ng",
+      "zhTW": "折騰半晌才各自散回",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.title",
+      "zhTW": "烈馬受驚亂竄",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）標題"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.desc",
+      "zhTW": "市集邊一匹烈馬受驚，眾人四散彈跳閃避，場中一團亂。",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.opt_A",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.opt_A_ok",
+      "zhTW": "俐落攔下安撫，贏得邊塞喝采",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.opt_A_ng",
+      "zhTW": "衝太猛驚嚇馬匹，撞翻攤位損及名聲",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.opt_B_ok",
+      "zhTW": "放慢走速輕聲安撫，馬匹自行冷靜",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e01.opt_B_ng",
+      "zhTW": "馬匹自行跑回馬廄，虛驚一場",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.title",
+      "zhTW": "沙塵突來遮住旗幟",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）標題"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.desc",
+      "zhTW": "邊塞大風吹起黃沙，隊伍緊縮成一團原地左右搖晃。",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.opt_A_ok",
+      "zhTW": "迅速結成半圓避風隊形，無人走散",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.opt_A_ng",
+      "zhTW": "喊口令吃了一嘴沙，咳到隊伍笑開",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.opt_B_ok",
+      "zhTW": "提前尋到背風土坡躲過一陣",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e02.opt_B_ng",
+      "zhTW": "硬著頭皮逆風走過，全員滿頭沙",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.title",
+      "zhTW": "羌商馬市比誰眼力好",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）標題"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.desc",
+      "zhTW": "馬市交易熱絡，商旅比劃著請隊伍挑出最健壯的戰馬。",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.opt_A_ok",
+      "zhTW": "一眼挑中隱藏良駒，商旅刮目相看",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.opt_A_ng",
+      "zhTW": "挑中一匹只會原地轉圈的倔馬",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.opt_B_ok",
+      "zhTW": "坦率請教本地馬夫，結下好交情",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e03.opt_B_ng",
+      "zhTW": "照建議買到普通好馬，平平無奇",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.title",
+      "zhTW": "烽火台誤點狼煙",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）標題"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.desc",
+      "zhTW": "新兵燒乾草取暖冒出黑煙，遠方隊伍緊張地原地急跳。",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.opt_A_ok",
+      "zhTW": "即時派信使澄清並嚴申煙規",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.opt_A_ng",
+      "zhTW": "傳話傳太慢，鄰哨白跑一趟罵聲連連",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.opt_B_ok",
+      "zhTW": "順道向鄰哨補給乾糧致意，化險為夷",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e04.opt_B_ng",
+      "zhTW": "口頭解釋完畢，各自收隊",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.title",
+      "zhTW": "綠洲水井排隊爭執",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）標題"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.desc",
+      "zhTW": "正午日頭毒辣，旅隊與當地牧民在井邊對峙卡位。",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.opt_A_ok",
+      "zhTW": "訂立人畜分時取水法，雙贏獲讚",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.opt_A_ng",
+      "zhTW": "時間排錯讓兩邊同時擠爆井口",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.opt_B_ok",
+      "zhTW": "主動讓牧民先飲，換來邊塞美名",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e05.opt_B_ng",
+      "zhTW": "隊伍多等了半晌才輪到",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.title",
+      "zhTW": "烤全羊邊的比力氣",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）標題"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.desc",
+      "zhTW": "營火旁邊塞壯漢熱情邀戰，眾人圍圈彈跳起鬨。",
+      "screen": "outing",
+      "note": "出巡地區事件（涼州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.opt_A",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.opt_A_ok",
+      "zhTW": "穩穩贏下比試，全場敬服",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.opt_A_ng",
+      "zhTW": "咬牙撐太久最後當場壓扁投降",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.opt_B_ok",
+      "zhTW": "輸得乾脆又大方敬酒，反而最受歡迎",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.lz.e06.opt_B_ng",
+      "zhTW": "握手言和各自回去吃肉",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.title",
+      "zhTW": "說書人散播誇張傳聞",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）標題"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.desc",
+      "zhTW": "驛站茶寮旁聚滿人圍聽，說書人原地連跳講得離譜到好笑。",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.opt_A",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.opt_A_ok",
+      "zhTW": "順勢一笑置之，百姓覺得主公大度",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.opt_A_ng",
+      "zhTW": "聽眾當作奇談，話題迅速轉向別處",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.opt_B",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.opt_B_ok",
+      "zhTW": "悄悄託人補上真實事蹟，傳聞轉成美談",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e01.opt_B_ng",
+      "zhTW": "越澄清越被當作掩飾，流言反而更旺",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.title",
+      "zhTW": "古道驛站信使撞車",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）標題"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.desc",
+      "zhTW": "兩名快信差官同時衝進院子差點撞翻，原地對跳急煞車。",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.opt_A_ok",
+      "zhTW": "重排進出動線，驛務更利落",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.opt_A_ng",
+      "zhTW": "差點把兩封公文袋給對調送錯",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.opt_B_ok",
+      "zhTW": "優化交接簿記，長遠節省時辰",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e02.opt_B_ng",
+      "zhTW": "登記表改完仍舊靠吼叫提醒",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.title",
+      "zhTW": "學宮外偶遇辯論大戰",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）標題"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.desc",
+      "zhTW": "幾名士子站在門口輪流拉長挺胸辯論，吸引路人停步。",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.opt_A_ok",
+      "zhTW": "一句切中要害，士子紛紛點頭拜服",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.opt_A_ng",
+      "zhTW": "講太快咬到舌頭，全場尷尬微笑",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.opt_B_ok",
+      "zhTW": "溫和稱讚兩派見解，雙方和解散場",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e03.opt_B_ng",
+      "zhTW": "士子禮貌致意後轉頭繼續吵",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.title",
+      "zhTW": "酒肆裡的無名詩稿",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）標題"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.desc",
+      "zhTW": "接續辯論後，酒肆掌櫃遞來一張剛才士子遺落的草稿。",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.opt_A_ok",
+      "zhTW": "看出背後治世之才，記下姓名留待舉薦",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.opt_A_ng",
+      "zhTW": "字跡潦草猜了半天仍看不懂末句",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.opt_B_ok",
+      "zhTW": "託驛站完整送還失主，傳為美談",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e04.opt_B_ng",
+      "zhTW": "差役不小心把草稿摺歪沾了茶水",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.title",
+      "zhTW": "官道修橋缺了木楔",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）標題"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.desc",
+      "zhTW": "橋頭工匠急得連跳比劃，差最後一步卻少幾枚木楔。",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.opt_A_ok",
+      "zhTW": "立刻調動鄰村餘料補齊，提前通橋",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.opt_A_ng",
+      "zhTW": "調料誤送去另一座橋，白等一天",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.opt_B",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.opt_B_ok",
+      "zhTW": "親自幫扛備木穩定橋面，工匠佩服",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e05.opt_B_ng",
+      "zhTW": "幫了忙但還是得等木楔到",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.title",
+      "zhTW": "官倉查鼠鬧出烏龍",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）標題"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.desc",
+      "zhTW": "聽見牆角細響全員緊張圍攏，結果衝出來一隻胖野貓。",
+      "screen": "outing",
+      "note": "出巡地區事件（豫州）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.opt_A_ok",
+      "zhTW": "笑稱貓兒替我們守糧，化解尷尬",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.opt_A_ng",
+      "zhTW": "自己嚇得原地跳最高被眾人看見",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.opt_B_ok",
+      "zhTW": "順勢改善倉門防鼠細縫，未雨綢繆",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.yuz.e06.opt_B_ng",
+      "zhTW": "巡查一圈確認糧袋完好",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.title",
+      "zhTW": "船塢新船試水偏航",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）標題"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.desc",
+      "zhTW": "新船剛離岸就打起轉來，岸上工匠急得原地亂跳。",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.opt_A_ok",
+      "zhTW": "一眼指出舵角偏斜，修正後破浪飛馳",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.opt_A_ng",
+      "zhTW": "建議調整相反，新船多轉了兩圈",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.opt_B",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.opt_B_ok",
+      "zhTW": "迅速號令拉回纜繩，保住新船完好",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e01.opt_B_ng",
+      "zhTW": "纜繩一繃眾人同時後跌成一排",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.title",
+      "zhTW": "水網小橋窄到難會車",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）標題"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.desc",
+      "zhTW": "兩側菜農與巡隊同時停在石橋中央，左右晃動僵持。",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.opt_A",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.opt_A_ok",
+      "zhTW": "主動退下橋頭讓菜農先過，贏得稱讚",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.opt_A_ng",
+      "zhTW": "兩邊一起慢吞吞擠過去",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.opt_B",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.opt_B_ok",
+      "zhTW": "當場豎立單向通行規矩，後人便利",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e02.opt_B_ng",
+      "zhTW": "規矩講太複雜，菜農聽完原地頭暈",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.title",
+      "zhTW": "採菱小舟飄進軍港",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）標題"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.desc",
+      "zhTW": "少女採菱小舟誤入停泊區，護衛們愣在岸邊不敢亂動。",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.opt_A",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.opt_A_ok",
+      "zhTW": "溫和指引安全航道，百姓安心離去",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.opt_A_ng",
+      "zhTW": "指揮手勢太大把小舟嚇得轉半圈",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.opt_B",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.opt_B_ok",
+      "zhTW": "加設醒目水標防止誤入，紀律嚴明",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e03.opt_B_ng",
+      "zhTW": "大喊停船嚇得菱角撒了一池",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.title",
+      "zhTW": "梅雨季節甲板發滑",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）標題"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.desc",
+      "zhTW": "連日細雨讓碼頭木板滑不留腳，隊員走一步晃三晃。",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.opt_A",
+      "zhTW": "以智力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.opt_A_ok",
+      "zhTW": "想到鋪撒粗沙防滑，眾人通行穩當",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.opt_A_ng",
+      "zhTW": "沙子撒不勻，自己先表演一段滑步",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.opt_B",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.opt_B_ok",
+      "zhTW": "憑紮實下盤穩穩走完並扶起同伴",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e04.opt_B_ng",
+      "zhTW": "硬撐跨大步結果直接劈叉壓扁",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.title",
+      "zhTW": "漁市搶購首網肥蟹",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）標題"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.desc",
+      "zhTW": "早晨漁市人聲鼎沸，群眾原地跳動爭搶剛上岸的蟹籠。",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.opt_A",
+      "zhTW": "以政治應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.opt_A_ok",
+      "zhTW": "臨時分流維持市序，漁市生意興隆",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.opt_A_ng",
+      "zhTW": "分流隊伍反成兩倍長，怨聲四起",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.opt_B",
+      "zhTW": "以魅力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.opt_B_ok",
+      "zhTW": "笑著與攤販約定軍民各取所需",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e05.opt_B_ng",
+      "zhTW": "沒搶到頭網，改買第二輪普通魚貨",
+      "screen": "outing",
+      "note": "失敗結果（方向：普通）"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.title",
+      "zhTW": "湖邊賞荷誤踩泥灘",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）標題"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.desc",
+      "zhTW": "水岸風光怡人，眾人一邊轉頭看景一邊不知不覺走進軟泥。",
+      "screen": "outing",
+      "note": "出巡地區事件（江東）場景敘述"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.opt_A",
+      "zhTW": "以統率應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.opt_A_ok",
+      "zhTW": "冷靜下令原地拉成一排陸續拔腳",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.opt_A_ng",
+      "zhTW": "越用力越陷越深，半隊鞋都留在泥裡",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.opt_B",
+      "zhTW": "以武力應對",
+      "screen": "outing",
+      "note": "選項文字（模板：依屬性）"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.opt_B_ok",
+      "zhTW": "俐落發力跳上硬岸並順手拉起眾人",
+      "screen": "outing",
+      "note": "成功結果（方向：好）"
+    },
+    {
+      "key": "ui.outing.region.jd.e06.opt_B_ng",
+      "zhTW": "落地力道太猛濺了後排一身泥點",
+      "screen": "outing",
+      "note": "失敗結果（方向：壞）"
+    },
+    {
+      "key": "ui.outing.region.dir.good",
+      "zhTW": "好",
+      "screen": "outing",
+      "note": "結果方向：好"
+    },
+    {
+      "key": "ui.outing.region.dir.normal",
+      "zhTW": "普通",
+      "screen": "outing",
+      "note": "結果方向：普通"
+    },
+    {
+      "key": "ui.outing.region.dir.bad",
+      "zhTW": "壞",
+      "screen": "outing",
+      "note": "結果方向：壞"
+    },
+    {
+      "key": "ui.outing.region.result",
+      "zhTW": "結果：{0}・{1}",
+      "screen": "outing",
+      "note": "選完地區事件後的結果列（{0}=方向 好／普通／壞，{1}=原因）"
+    },
+    {
+      "key": "ui.outing.region.body_with_result",
+      "zhTW": "{0}\n\n{1}",
+      "screen": "outing",
+      "note": "結果列接在下一張卡內文上方"
+    }
+  ]
+}
