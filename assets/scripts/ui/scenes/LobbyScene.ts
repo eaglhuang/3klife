@@ -236,6 +236,7 @@ import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGra
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
+import { retreatDelta } from '../../core/outing/OutingRetreat';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -2275,14 +2276,17 @@ export class LobbyScene extends Component {
     private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
 
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
-    private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean }): void {
+    private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): void {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         void session.claimOutingDailyJade(Date.now());
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
+        // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
+        const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
+        const delta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
         const res = applyWriteback(
             { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
-            { morale: resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect).morale ?? 0 },
+            { morale: delta.morale ?? 0 },
             this._outingSeasonApplied.applied,
         );
         this._outingSeasonApplied.applied = res.seasonTotal;
