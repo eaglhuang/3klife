@@ -187,7 +187,7 @@ import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.p
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
 import { LIFE_PROFILE_PAGE, LifeProfilePage, type LifeProfileData, type ProfileBondView } from './LifeProfilePage';
-import { bestRelation, profileEvents, profileSectionOpen, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
+import { bestRelation, profileEvents, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
@@ -1860,7 +1860,6 @@ export class LifeProtoScene extends Component {
         let awayText = '';
         if (view?.away) awayText = findSentence(view, (k, ...a) => this.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a)).short;
         else if (view) place = view.jump && view.level >= 2 ? { sceneId: entry!.sceneId, sceneName: sceneName(entry!.sceneId) } : 'locked';
-        const summary = session.lordBondSummary(realId);
         const file = session.lifeFileOf(realId);
         const bond = (r: ProfileRelation | null): ProfileBondView | null =>
             r ? { target: r.target, name: nameById(r.target), reasonKey: relationReasonKey(r) } : null;
@@ -1874,11 +1873,11 @@ export class LifeProtoScene extends Component {
             awayText,
             figure: pickVenueFigurePath(realId, (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null),
             timeline: (entry?.itinerary ?? []).map((i) => ({ sceneId: i.sceneId, sceneName: sceneName(i.sceneId), slot: i.slot, current: i.current, past: i.past })),
-            events: profileSectionOpen('events', summary)
+            events: session.lifeSectionOpen(realId, 'events')
                 ? profileEvents(file.events).map((e) => ({ type: e.type, target: e.target, targetName: e.target ? nameById(e.target) : '' }))
                 : 'locked',
-            best: profileSectionOpen('bonds', summary) ? bond(bestRelation(file.relations)) : 'locked',
-            worst: profileSectionOpen('grudges', summary) ? bond(worstRelation(file.relations)) : 'locked',
+            best: session.lifeSectionOpen(realId, 'bonds') ? bond(bestRelation(file.relations)) : 'locked',
+            worst: session.lifeSectionOpen(realId, 'grudges') ? bond(worstRelation(file.relations)) : 'locked',
         };
     }
 

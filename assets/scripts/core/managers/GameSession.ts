@@ -26,6 +26,7 @@ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, 
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
+import { BIO_SECTION_MIN_LEVEL, familiarityLevel, type BioSection } from '../../shared/LifeBiographyView';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
@@ -2711,6 +2712,13 @@ export class GameSession implements AcademyRecordPort {
     public lordBondSummary(generalId: string): LordDeedSummary {
         const key = this._lordBondKey(generalId);
         return lordBondSummaryFn(this._lordDeeds, key ?? '');
+    }
+    /** 人生檔案分頁是否開放（熟悉度門檻）；推算值只在這裡用，場景只拿布林。 */
+    public lifeSectionOpen(generalId: string, section: BioSection): boolean {
+        const summary = this.lordBondSummary(generalId);
+        let interactions = 0;
+        for (const a of summary.actions) if (a.kind !== 'payroll') interactions += a.count;
+        return familiarityLevel({ interactions, maxStreak: summary.maxStreak }) >= BIO_SECTION_MIN_LEVEL[section];
     }
     /** 匯出介面：只含代號與數字。 */
     public lordBondExport(generalIds?: readonly string[]): string { return lordBondExportFn(this._lordDeeds, generalIds); }
