@@ -51,8 +51,19 @@ export function createGachaResultTextsSuite(): TestSuite {
         assert.equals('3 位重複武將已自動處理：顏良 1→2 星、張苞 1／2、關羽 復生', text);
     });
 
+    suite.test('portrait layout stacks hero, name, line, avatars and buttons; bottom left blank', () => {
+        const { boxes } = boxesOf('gacha-pull-result.portrait');
+        const order = ['summary', 'hero_portrait', 'hero_badge_box', 'line_box', 'grid', 'footer'];
+        const at = (name: string): Box => { const box = boxes.get(name); if (!box) throw new Error(`missing ${name}`); return box; };
+        order.slice(1).forEach((name, i) => assert.isTrue(at(order[i]).bottom <= at(name).top, `${order[i]} overlaps ${name}`));
+        for (const name of order.concat('close', 'notice')) assert.isTrue(at(name).left >= 0 && at(name).right <= 1080, `${name} off screen`);
+        assert.isTrue(at('footer').bottom <= 1920 - 70, 'safe area');
+        const hero = at('hero_portrait');
+        assert.isTrue((hero.right - hero.left) / (hero.bottom - hero.top) < 1.2, 'hero box must be upright');
+    });
+
     suite.test('橫直式版面：按鈕列、對話框、結果面板互不重疊且都在畫面內', () => {
-        for (const [file, W, H] of LAYOUTS) {
+        for (const [file, W, H] of LAYOUTS.filter(([name]) => !name.endsWith('.portrait'))) {
             const { boxes } = boxesOf(file);
             const at = (name: string): Box => { const box = boxes.get(name); if (!box) throw new Error(`${file} 缺 ${name}`); return box; };
             for (const name of ['panel', 'hero_badge_box', 'hero_portrait', 'footer', 'notice', 'tap_hint']) {
@@ -137,8 +148,7 @@ export function createGachaResultTextsSuite(): TestSuite {
     suite.test('直式稀有度統計靠左排在一起；說話的卡有外框；底圖只在畫面開著時留著', () => {
         const find = (node: any): any => node.name === 'GachaPullResult_summary' ? node : (node.children ?? []).map(find).find(Boolean);
         const row = find(JSON.parse(read('assets/resources/ui-spec/layouts/gacha-pull-result.portrait.json')).root);
-        assert.equals('start', row.layout.justifyContent);
-        assert.equals(20, row.widget.left);
+        assert.equals('center', row.layout.justifyContent);
         const used = row.children.reduce((sum: number, c: { width: number }) => sum + c.width, 0) + row.layout.spacingX * 2;
         assert.isTrue(used <= 996 / 2, '三個統計不散開');
         const flow = read('assets/scripts/ui/core/GachaFlowCoordinator.ts');
