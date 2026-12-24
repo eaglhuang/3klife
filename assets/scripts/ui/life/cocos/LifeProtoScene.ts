@@ -125,7 +125,7 @@ import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHe
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
 import miniJson from '../../../../resources/data/life-mini-interactions.json';
-import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick } from '../LifeMiniModel';
+import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHER_GAP_SEC, pickWeatherMini, pickWorkMini, weatherPoolOf } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
 import { personalityFrom } from '../LifeStoryFlow';
 import { relationKindOf } from '../StreetPairMenuModel';
@@ -200,6 +200,7 @@ import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { StreetWeather, mapWeatherEffects, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
+import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
 import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../../core/systems/HallWeather';
 import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
 import type { RoutineFacts, RoutineFile } from '../../../core/life/LifeRoutine';
@@ -548,7 +549,20 @@ export class LifeProtoScene extends Component {
     /** 聊天中跳一下的剩餘秒數（lifeId → 秒） */
     private chatHop: Record<string, number> = Object.create(null);
     /** 小互動演出（大街或店內同時只有一場） */
-    private mini: { player: LifeMiniPlayer; street: boolean; scene: string; slotSeq: number } | null = null;
+    private mini: {
+        player: LifeMiniPlayer; street: boolean; scene: string; slotSeq: number;
+        /** 天氣行為：池子與站定的人 */
+        weather?: { pool: string; ids: readonly string[] };
+        /** 打工情境演完（含被打斷）要做的事 */
+        onDone?: () => void;
+    } | null = null;
+    /** 街上目前畫出的天氣粒子；沒畫天氣層時是空的 */
+    private streetWeatherFx: readonly AmbientKind[] = [];
+    private weatherClock = 0;
+    private weatherWait = MINI_WEATHER_GAP_SEC;
+    private readonly weatherLastAt: Record<string, number> = Object.create(null);
+    /** 剛滑過街道的剩餘秒數：滑動中不開新的天氣行為 */
+    private panQuiet = 0;
     private miniRecent: string[] = [];
     private shopMiniIn = 0;
     private chatLine = 0;
@@ -2316,9 +2330,13 @@ export class LifeProtoScene extends Component {
     private syncStreetWeather(): void {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
+        if (!show) this.streetWeatherFx = [];
         const key = show ? `${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
-        const node = this.streetWeather.sync(show, key, () => mountStreetWeather(this.worldNode,
-            mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search), this.w, this.h));
+        const node = this.streetWeather.sync(show, key, () => {
+            // 粒子與街上行為用同一份結果
+            this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
+            return mountStreetWeather(this.worldNode, this.streetWeatherFx, this.w, this.h);
+        });
         if (node) pinToScreen(node, this.worldNode);
     }
 
@@ -4046,6 +4064,7 @@ export class LifeProtoScene extends Component {
         const dx = x - this.panLastX;
         this.panLastX = x;
         this.panMoved += Math.abs(dx);
+        if (this.panMoved > PAN_TAP_SLOP) this.panQuiet = 1;
         if (this.panMoved <= PAN_TAP_SLOP) return;
         if (this.storyZoom) return; // 小劇場鏡頭固定
         this.panX = clampPan(this.panX + dx, this.worldW, this.w);
@@ -4575,6 +4594,8 @@ export class LifeProtoScene extends Component {
         // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
         this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
         // 人已離場，或店內畫面（街上小人收起、演出不會走）：直接給結果
+        // 有情境資料的店：店內人形演一段，演完再給結果
+        if (a.view.root.isValid && !this.actorLayer.active && this.playWorkMini(a, r)) return;
         if (!a.view.root.isValid || !this.actorLayer.active) { this.finishWork(a, r); return; }
         this.workActing = a;
         const anchor = newUiNode('LifeWorkAnchor', a.view.root);
@@ -5101,6 +5122,7 @@ export class LifeProtoScene extends Component {
         this.stepActors(dt);
         this.story?.tickStory(dt);
         this.tickMini(dt);
+        this.tickWeatherMini(dt);
         this.tickShowEntry(dt);
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
@@ -5172,6 +5194,11 @@ export class LifeProtoScene extends Component {
             }
             const hold = this.storyHold[a.id];
             if (hold) { this.stepStoryHold(a, hold, dt); continue; }
+            if (this.inWeatherMini(a.id)) {
+                // 天氣行為中：站定，位置由小互動播放器控制
+                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
+                continue;
+            }
             const cell = L.cells[a.cellIndex];
             const stationary = isStationary(activityOf(cfg, a.sceneId, slot)) && a.arrived;
             const before = a.walker.phase;
@@ -5244,9 +5271,9 @@ export class LifeProtoScene extends Component {
             if (!a.view.root.active || a.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(a.id)) continue;
             const chatting = !!chat && (a.id === chat.aId || a.id === chat.bId);
             const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
-                || !!this.greeting[a.id] || !!this.storyHold[a.id] || (!chatting && hasLifeBubble(a.view.root));
+                || !!this.greeting[a.id] || !!this.storyHold[a.id] || this.inWeatherMini(a.id) || (!chatting && hasLifeBubble(a.view.root));
             if (a.arrived) directed[a.id] = true;
-            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing;
+            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inWeatherMini(a.id);
             people.push({ id: a.id, walker: a.walker, held, stopped });
         }
         const field = streetMotionField(this.layout, this.w, this.h, this.panX);
@@ -5491,6 +5518,7 @@ export class LifeProtoScene extends Component {
 
     /** 兩人走到一起：這個時段有適合的小互動就演，沒有就照舊閒聊 */
     private startStreetMini(aId: string, bId: string): void {
+        if (this.mini?.weather) return;
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
@@ -5534,6 +5562,7 @@ export class LifeProtoScene extends Component {
         if (!m.player.done) return;
         this.mini = null;
         if (this.venueFigures) this.venueFigures.quiet = false;
+        this.afterMini(m);
         const chat = this.motion.chat;
         if (m.street && chat && chat.phase === 'talk') { chat.phase = 'bye'; chat.t = CHAT_BYE_SEC; }
     }
@@ -5543,6 +5572,99 @@ export class LifeProtoScene extends Component {
         this.mini = null;
         m?.player.stop();
         if (this.venueFigures) this.venueFigures.quiet = false;
+        if (m) this.afterMini(m);
+    }
+
+    private afterMini(m: NonNullable<LifeProtoScene['mini']>): void {
+        for (const id of m.weather?.ids ?? []) {
+            const a = this.actors.find((x) => x.id === id);
+            if (a) a.clip = ''; // 下一幀接回走路或站著的動作
+        }
+        m.onDone?.();
+    }
+
+    private inWeatherMini(id: string): boolean {
+        return !!this.mini?.weather && this.mini.weather.ids.indexOf(id) >= 0;
+    }
+
+    /** 打工演出：依結果播一則；沒有資料或人沒畫出來回 false */
+    private playWorkMini(a: Actor, r: LifeWorkResult): boolean {
+        const layer = this.venueFigures;
+        const item = pickWorkMini((miniJson as unknown as MiniFile).work, r.venueId, r.grade);
+        if (!layer || !item || this.practiceSceneId !== r.venueId) return false;
+        const me = layer.stageActor(a.id);
+        if (!me) return false;
+        // 雙人情境：店裡有好友優先；只有自己就演單人那一側
+        const friendly = (id: string): number => Number(relationKindOf(services().session.pairAffinity(this.realIdOfActor(a.id), this.realIdOfActor(id))) === 'friend');
+        const mateId = item.actors === 2 ? layer.shownIds().filter((id) => id !== a.id).sort((x, y) => friendly(y) - friendly(x))[0] : undefined;
+        const mate = mateId ? layer.stageActor(mateId) : null;
+        this.stopMini();
+        this.workActing = a;
+        const player = new LifeMiniPlayer({
+            a: me, b: mate ?? undefined, facingA: mateId ? layer.facingOf(a.id, mateId) : 1,
+            beats: item.beats, reduceMotion: loadReduceMotionPref(), panel: () => null,
+        });
+        this.mini = {
+            player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq,
+            onDone: () => { if (this.workActing === a) this.finishWork(a, r); },
+        };
+        layer.quiet = true;
+        this.refreshFindButton();
+        this.refreshWorkButton();
+        return true;
+    }
+
+    /** 大街上可以演天氣行為嗎（拖曳、長按、彈窗、劇情中都不行） */
+    private weatherStageClear(): boolean {
+        return this.isPlayerStreet() && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
+            && !this.story?.isPerforming() && !this.storyZoom && !this.radial?.isOpen && Object.keys(this.storyHold).length === 0;
+    }
+
+    private tickWeatherMini(dt: number): void {
+        this.weatherClock += dt;
+        if (this.panQuiet > 0) this.panQuiet -= dt;
+        const pool = weatherPoolOf(this.streetWeatherFx);
+        const running = this.mini?.weather;
+        if (running) {
+            // 天氣換了、畫面被佔住、演員被點或被帶走：立刻收掉
+            const taken = running.ids.some((id) => !!this.greeting[id] || !this.actors.some((a) => a.id === id && a.view.root.active));
+            if (running.pool !== pool || taken || !this.weatherStageClear()) this.stopMini();
+            return;
+        }
+        if (!pool || this.mini || this.panQuiet > 0 || !this.weatherStageClear()) return;
+        this.weatherWait -= dt;
+        if (this.weatherWait > 0) return;
+        this.weatherWait = 1; // 這次挑不到人，一秒後再看
+        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const chat = this.motion.chat;
+        const free = this.actors.filter((a) => a.view.root.active && a.sceneId === STREET_SCENE_ID && a.arrived
+            && !this.streetOverflow.has(a.id) && a.id !== this.insideId && a.id !== this.habits.active?.id
+            && a !== this.grabbedActor && a !== this.escortActor && a !== this.workActing
+            && !this.greeting[a.id] && !this.gestures[a.id] && a.id !== chat?.aId && a.id !== chat?.bId
+            && !hasLifeBubble(a.view.root) && a.walker.x >= field.viewL && a.walker.x <= field.viewR);
+        const of = (id: string): Actor => free.find((a) => a.id === id)!;
+        const pick = pickWeatherMini(
+            (miniJson as unknown as MiniFile).weather, pool,
+            free.map((a) => ({ id: a.id, personality: personalityFrom(this.rosterPersonalityOf(a.id)) })),
+            (x, y) => relationKindOf(services().session.pairAffinity(this.realIdOfActor(x), this.realIdOfActor(y))),
+            (x, y) => Math.abs(of(x).walker.x - of(y).walker.x) <= field.bodyW(of(x).walker.y) * 3,
+            this.weatherClock, this.weatherLastAt, Math.random,
+        );
+        if (!pick) return;
+        const a = of(pick.a);
+        const b = pick.b ? of(pick.b) : null;
+        for (const p of b ? [a, b] : [a]) { p.clip = 'idle'; this.anim.play(p.handle, 'idle'); }
+        const player = new LifeMiniPlayer({
+            a: this.streetStageActor(a), b: b ? this.streetStageActor(b) : undefined,
+            facingA: b ? (a.walker.x <= b.walker.x ? 1 : -1) : a.dir,
+            beats: pick.item.beats, reduceMotion: loadReduceMotionPref(), panel: () => null,
+        });
+        this.mini = {
+            player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq,
+            weather: { pool, ids: b ? [a.id, b.id] : [a.id] },
+        };
+        this.weatherLastAt[pick.item.id] = this.weatherClock;
+        this.weatherWait = MINI_WEATHER_GAP_SEC;
     }
 
     private sortActors(): void {
