@@ -112,5 +112,11 @@ export function createFirstBattleTicketsSuite(): TestSuite {
         assert.equals(5, s.wallet.balance('mentorTickets'));
     });
 
+    suite.test('季首勝軍令狀：回報實際入帳張數，同季第二場不再回報', async () => {
+        const { session } = await rig();
+        assert.equals(1, (await session.recordBattle([], 'player-win', {})).quickResolveWrits);
+        assert.equals(undefined, (await session.recordBattle([], 'player-win', {})).quickResolveWrits);
+    });
+
     return suite;
 }

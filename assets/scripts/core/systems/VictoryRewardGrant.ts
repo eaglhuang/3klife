@@ -9,7 +9,8 @@
  */
 import type { BattleAftermathLedger, LootDrop } from './BattleAftermath';
 import { GENERAL_FAME_AWARD } from './GeneralRankProgress';
-import type { VictoryRewards } from './BattleVictoryRewards';
+import type { VictoryLootDrop, VictoryRewards } from './BattleVictoryRewards';
+import { ITEM_QUICK_RESOLVE_WRIT } from './ItemDef';
 
 /** 勝利入帳單：有這張單時，取代 BATTLE_AFTERMATH_TUNING 的勝利獎勵與戰利品擲骰 */
 export interface VictoryGrant {
@@ -70,3 +71,26 @@ export function rewardsAsGranted(rewards: VictoryRewards, ledger: Readonly<Battl
     return { rewards: { ...rewards, loot }, capped };
 }
 
+/** 勝利獎勵單以外、同一場另外入帳的東西（recordBattle 回報實際數量） */
+export interface ExtraBattleGrants {
+    quickResolveWrits?: number;
+    firstBattleTickets?: number;
+    duelFame?: Readonly<Record<string, number>>;
+}
+
+/** 把另外入帳的軍令狀、教官券、單挑名聲併進勝利畫面；排在最前面，超過可見格數的算進「全部」 */
+export function rewardsWithExtras(rewards: VictoryRewards, extras: ExtraBattleGrants, commanderId: string | null, maxVisibleSlots: number): VictoryRewards {
+    const drops: VictoryLootDrop[] = [
+        { id: 'mentorTickets', qty: extras.firstBattleTickets ?? 0 },
+        { id: ITEM_QUICK_RESOLVE_WRIT, qty: extras.quickResolveWrits ?? 0 },
+    ].filter((d) => d.qty > 0).map((d) => ({ kind: 'item' as const, ...d, rarity: 'R' as const, glow: 'soft' }));
+    const fame = commanderId ? extras.duelFame?.[commanderId] ?? 0 : 0;
+    if (drops.length === 0 && fame === 0) return rewards;
+    const loot = [...drops, ...rewards.loot];
+    return {
+        ...rewards,
+        loot,
+        lootOverflow: drops.length > 0 ? Math.max(rewards.lootOverflow, loot.length - maxVisibleSlots) : rewards.lootOverflow,
+        prestige: { ...rewards.prestige, fame: rewards.prestige.fame + fame },
+    };
+}
