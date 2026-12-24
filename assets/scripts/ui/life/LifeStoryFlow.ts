@@ -205,6 +205,10 @@ export class LifeStoryOpening {
 }
 
 /** 泡泡文字可不可以顯示：非空白、不是文字 key */
+export function localizedLine(row: Readonly<Record<string, string>>, locale: string): string {
+    return row[locale]?.trim() ? row[locale] : row['zh-TW'] ?? '';
+}
+
 export function isShowableLine(text: string, key: string): boolean {
     const t = typeof text === 'string' ? text.trim() : '';
     return t !== '' && t !== key && !/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/.test(t);

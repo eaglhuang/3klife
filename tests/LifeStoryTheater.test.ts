@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { LifeStoryHost } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
 import type { StoryHostActor } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
-import { isShortOfMoney, StoryPerformance, theaterOf } from '../assets/scripts/ui/life/LifeStoryFlow';
+import { isShortOfMoney, localizedLine, StoryPerformance, theaterOf } from '../assets/scripts/ui/life/LifeStoryFlow';
 import type { StoryTheater } from '../assets/scripts/ui/life/LifeStoryFlow';
 import { emptyLifeStory, recordLifeStory, type LifeStoryState } from '../assets/scripts/core/life/LifeStorySave';
 import type { LifeHappening } from '../assets/scripts/core/life/LifeHappening';
@@ -59,8 +59,8 @@ interface Hit {
 const IDS = ['1', '2', '3', '4'];
 const DT = 0.25;
 
-/** 跑正式排程直到演出指定的小劇場；skip＝一開演就按跳過 */
-function runUntil(want: StoryTheater, skip = false): Hit | null {
+/** 跑正式排程直到演出指定的小劇場；skip＝一開演就按跳過（'skit'＝30 齣短劇） */
+function runUntil(want: StoryTheater | 'skit', skip = false): Hit | null {
     const restoreStub = patchStubNoops();
     try {
         return runUntilBody(want, skip);
@@ -69,7 +69,7 @@ function runUntil(want: StoryTheater, skip = false): Hit | null {
     }
 }
 
-function runUntilBody(want: StoryTheater, skip: boolean): Hit | null {
+function runUntilBody(want: StoryTheater | 'skit', skip: boolean): Hit | null {
     for (let seed = 1; seed <= 60; seed++) {
         const nodes: Record<string, Node> = {};
         IDS.forEach((i) => { const n = new Node('L' + i); Object.defineProperty(n, 'isValid', { value: true }); nodes['L' + i] = n; });
@@ -113,8 +113,19 @@ function runUntilBody(want: StoryTheater, skip: boolean): Hit | null {
             host.tickStory(DT);
             sec += DT;
             if (host.isDrama() && skip) {
-                const kind = (host as unknown as { perf: { plan: StoryPlan } }).perf.plan.input.kind;
-                if (kind === want) {
+                // 短劇走 host.theater，沒有 perf
+                const inner = host as unknown as { perf: { plan: StoryPlan } | null; theater: unknown };
+                if (want === 'skit' && inner.theater) {
+                    const applied = friendship.length;
+                    host.skipStory();
+                    const closed = !host.isDrama() && !inner.theater && endedAt === sec;
+                    const settled = friendship.length;
+                    host.skipStory();
+                    host.tickStory(DT);
+                    const once = settled > applied && friendship.length === settled;
+                    return { state, event: events[events.length - 1], sec: sec - beganAt, friendship, host, ended: closed && once };
+                }
+                if (inner.perf && inner.perf.plan.input.kind === want) {
                     host.skipStory();
                     const ev = events[events.length - 1];
                     return { state, event: ev, sec: sec - beganAt, friendship, host, ended: endedAt >= 0 && !host.isDrama() && events.length === before + 1 };
@@ -162,6 +173,15 @@ export function createLifeStoryTheaterSuite(): TestSuite {
         assert.isTrue(h.event.causeId !== null, '前因是那次喝酒');
     });
 
+    suite.test('短劇台詞：該語系空字串或缺欄位都顯示繁中', () => {
+        const row = { 'zh-TW': '繁', 'zh-CN': '', en: '  ' };
+        for (const locale of ['zh-CN', 'en', 'ja']) assert.equals('繁', localizedLine(row, locale));
+        assert.equals('Hi', localizedLine({ 'zh-TW': '繁', en: 'Hi' }, 'en'));
+    });
+    suite.test('短劇按跳過：當下收場，好感只套一次', () => {
+        const h = runUntil('skit', true);
+        assert.isTrue(h !== null && h.ended, '短劇跳過要立刻收場且只結算一次');
+    });
     suite.test('跳過：立刻收場，事情只結算一次', () => {
         const h = runUntil('quarrel', true);
         assert.isTrue(h !== null && h.ended, '跳過後要收場且結算一次');

@@ -30,6 +30,18 @@ import { findButtonSize } from '../LifeFindButtonLayout';
 import { portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
 
+/** doingText 的中文後備；{0}＝地點 */
+const DOING_ZH: Readonly<Record<string, string>> = {
+    'life.layers.doing.sleep': '在{0}睡覺',
+    'life.layers.doing.train': '在{0}練功',
+    'life.layers.doing.drink': '在{0}喝酒',
+    'life.layers.doing.read': '在{0}看書',
+    'life.layers.doing.tea': '在{0}喝茶',
+    'life.layers.doing.idle': '在{0}閒晃',
+    'life.layers.doing.quarrel': '在{0}跟人鬥嘴',
+    'life.layers.doing.reconcile': '在{0}跟人和好',
+};
+
 const C_SCRIM = lifeColor('lifeInk', 170);
 const C_PANEL = lifeColor('lifeTealDeep', 250);
 const C_INNER = lifeColor('lifeTeal');
@@ -340,7 +352,7 @@ export class LifeCityMapPanel extends Component {
     }
 
     private doingOf(p: LayerPerson): string {
-        return doingText(p.activity, p.place, (k, zh, ...a) => this.text(k, zh, ...a));
+        return doingText(p.activity, p.place, (k, ...a) => this.text(k, DOING_ZH[k], ...a));
     }
 
     /** 左下的圓角長條（右邊留給找人鈕）；回傳節點與寬高 */

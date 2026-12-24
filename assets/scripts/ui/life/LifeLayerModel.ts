@@ -77,21 +77,10 @@ export function inDistrict(d: LifeDistrict, sceneId: string): boolean {
 
 const ACTIVITIES = ['sleep', 'train', 'drink', 'read', 'tea', 'idle', 'quarrel', 'reconcile'];
 
-/** 「正在做什麼」整句；{0}＝地點 */
-export const DOING_ZH: Readonly<Record<string, string>> = {
-    sleep: '在{0}睡覺',
-    train: '在{0}練功',
-    drink: '在{0}喝酒',
-    read: '在{0}看書',
-    tea: '在{0}喝茶',
-    idle: '在{0}閒晃',
-    quarrel: '在{0}跟人鬥嘴',
-    reconcile: '在{0}跟人和好',
-};
-
-export function doingText(activity: string, place: string, tr: (key: string, zh: string, ...args: string[]) => string): string {
+/** 「正在做什麼」整句翻譯鍵；參數＝地點（中文後備在 cocos 端） */
+export function doingText(activity: string, place: string, tr: (key: string, ...args: string[]) => string): string {
     const act = ACTIVITIES.indexOf(activity) >= 0 ? activity : 'idle';
-    return tr(`life.layers.doing.${act}`, DOING_ZH[act], place);
+    return tr(`life.layers.doing.${act}`, place);
 }
 
 /** 只在有人換地點（或名單變了）時不同 */

@@ -36,8 +36,8 @@ export function createLifeLayerModelSuite(): TestSuite {
         assert.isFalse(placeSignature(a) === placeSignature([who('a', 'gov_hall'), a[1], a[2]]));
     });
 
-    suite.test('正在做什麼是整句，缺譯用中文後備；不認得的活動算閒晃', () => {
-        const tr = (_k: string, zh: string, ...args: string[]): string => zh.replace('{0}', args[0]);
+    suite.test('正在做什麼是整句帶地點參數；不認得的活動算閒晃', () => {
+        const tr = (k: string, ...args: string[]): string => ({ 'life.layers.doing.drink': '在{0}喝酒', 'life.layers.doing.idle': '在{0}閒晃' } as Record<string, string>)[k].replace('{0}', args[0]);
         assert.equals('在酒樓喝酒', doingText('drink', '酒樓', tr));
         assert.equals('在酒樓閒晃', doingText('???', '酒樓', tr));
     });
