@@ -86,7 +86,7 @@ export class OutingFlow {
         } catch (err) {
             console.warn('[OutingFlow] 資料載入失敗', err);
             this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.load_fail', '出巡資料暫時讀不到，稍後再試。'),
-                [{ label: t('ui.outing.close', '關閉'), onClick: () => this.close() }]);
+                [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
             return;
         }
         this._showBoard();
@@ -100,7 +100,7 @@ export class OutingFlow {
     private _showBoard(): void {
         if (this._roster.length === 0) {
             this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
-                [{ label: t('ui.outing.close', '關閉'), onClick: () => this.close() }]);
+                [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
             return;
         }
         const board = generateBoard(this._roster.map(toBoardGeneral), this._seasonSeed, this._saveSeed);
@@ -112,7 +112,7 @@ export class OutingFlow {
                 distanceName(task.distance),
                 task.volunteers.length ? ' ' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
             onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
-        })).concat([{ label: t('ui.outing.close', '關閉'), onClick: () => this.close() }]));
+        })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
     }
 
     private _showPick(task: BoardTask, place: string): void {
@@ -193,7 +193,7 @@ export class OutingFlow {
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
         const tail = [
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
-            { label: t('ui.outing.close', '關閉'), onClick: () => this.close() },
+            { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ];
         if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}`, tail); return; }
         // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）
@@ -212,7 +212,7 @@ export class OutingFlow {
         if (applied === null) {
             this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.fail', '這個盒子暫時打不開，稍後再試。'), [
                 { label: t('ui.outing.box.retry', '再試一次'), highlight: true, onClick: () => { void this._openBox(boxName, box, seed, actorId); } },
-                { label: t('ui.outing.close', '關閉'), onClick: () => this.close() },
+                { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
             ]);
             return;
         }
@@ -221,7 +221,7 @@ export class OutingFlow {
                 t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount)),
                 [
                     { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
-                    { label: t('ui.outing.close', '關閉'), onClick: () => this.close() },
+                    { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
                 ]);
             return;
         }
@@ -242,7 +242,7 @@ export class OutingFlow {
         const what = this._boxLabel(box.type, box.amount);
         this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.reveal', '盒子裡是：{0}', what), [
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
-            { label: t('ui.outing.close', '關閉'), onClick: () => this.close() },
+            { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ]);
     }
 }
