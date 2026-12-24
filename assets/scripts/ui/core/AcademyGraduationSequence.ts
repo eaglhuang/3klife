@@ -57,6 +57,8 @@ export interface GraduationSequenceInput {
     readonly tacticName?: (tacticId: string) => string | undefined;
     /** 因子是否已寫回傳承名冊（傳承系統沒有公開查詢，由宿主依寫回結果傳入） */
     readonly factorsWritten?: boolean;
+    /** 只演這幾段（順序仍照固定順序）；沒給＝全部 */
+    readonly only?: readonly GraduationStageId[];
 }
 
 export interface GraduationSequenceHandlers {
@@ -84,7 +86,7 @@ export class AcademyGraduationSequence {
             ? buildAcademyCeremonyViewModel(this._input.snapshot, { careerClass: _input.careerClass, startSeason: _input.startSeason })
             : null;
         this._settleModel = _input.settle ? buildGraduationCeremonyModel(_input.settle) : null;
-        this.stages = this._ceremony ? GRADUATION_STAGE_ORDER.filter((s) => this._hasStage(s)) : [];
+        this.stages = this._ceremony ? GRADUATION_STAGE_ORDER.filter((s) => (_input.only?.includes(s) ?? true) && this._hasStage(s)) : [];
         this._finished = this.stages.length === 0;
     }
 
@@ -201,7 +203,7 @@ export function createGraduationSequence(input: GraduationSequenceInput, handler
 }
 
 /** 宿主環境（語系、傳承存檔、名稱查表）；不含單次結業的資料 */
-export type GraduationSequenceEnv = Pick<GraduationSequenceInput, 'saveSlice' | 'lookup' | 'generalName' | 'careerClass' | 'startSeason' | 'tacticName' | 'factorsWritten'>;
+export type GraduationSequenceEnv = Pick<GraduationSequenceInput, 'saveSlice' | 'lookup' | 'generalName' | 'careerClass' | 'startSeason' | 'tacticName' | 'factorsWritten' | 'only'>;
 
 /**
  * 由結業結果組出串接器。結業有走結算入口（帶結算後快照）時，用同一份輸入重算結算結果給典禮用

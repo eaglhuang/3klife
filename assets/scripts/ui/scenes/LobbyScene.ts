@@ -233,6 +233,7 @@ import { MentorBorrowController } from '../core/MentorBorrowController';
 import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { AcademyGradResultPage } from '../coreux/AcademyGradResultPage';
+import { AcademyGradSeqPage } from '../coreux/AcademyGradSeqPage';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
@@ -1924,9 +1925,17 @@ export class LobbyScene extends Component {
     /** 學府結業結算彈窗（PROG-2-1956）：結業時呼叫 GameSession.graduateFromAcademy，顯示評級、新戰法、新特質 */
     private async _mountAcademyGraduation(): Promise<void> {
         const gradPage = new AcademyGradResultPage();
+        const gradSeq = new AcademyGradSeqPage();
         this._academyGraduation = new AcademyGraduationController<UIScreenPreviewHost>({
             // 直式手機版結業頁（ACADEMY_MOBILE_UI_ON 關或橫屏時不畫，照舊彈窗）
-            mobilePage: (page, press) => { gradPage.sync(this.node, page, press); },
+            mobilePage: (page, press) => { gradPage.sync(this.node, page, press); gradSeq.raise(); },
+            // 直式時結業後先演典禮、成績單，看完或跳過露出結業頁（橫屏與旗標關不演）
+            onSequence: (result, snapshot) => {
+                gradSeq.start(this.node, result, snapshot, {
+                    lookup: (key: string): string => services().i18n.t(key),
+                    onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
+                });
+            },
             mountHost: (bindings) => this._mountPreviewScreenHost('AcademyGraduationHost', 'academy-graduation-result-screen', bindings),
             // 結業改送 academy.graduate（PROG-2-12701）：快照取自權威端修業紀錄，畫面端只帶學員
             graduate: (generalId) => new AcademyApiClient(services().api).graduate(generalId),
