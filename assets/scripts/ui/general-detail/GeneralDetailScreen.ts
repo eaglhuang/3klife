@@ -52,6 +52,8 @@ export interface GeneralDetailHandlers {
     onAwaken(generalId: string): void | Promise<unknown>;
     /** 關係頁入口鈕：開「武將詳情・關係」獨立頁 */
     onOpenRelations?(): void;
+    /** 關係小視窗的「人生檔案」鈕：畫面已先關小視窗；呼叫端負責開大街檔案，失敗要還原畫面 */
+    onLifeProfile?(generalId: string): void | Promise<unknown>;
     /** 停留結算（只算前景，3 秒以上才有）；呼叫端把它記成主公互動 visit */
     onDwell?(generalId: string, sec: number): void;
 }
@@ -1163,10 +1165,20 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._paragraph('popBio', popup.text, R.body, 32, K.text, 'left');
         }
         const canGo = !!bond?.canOpen;
-        this._button('popClose', canGo ? R.close : R.wide, { label: t('close'), size: 36, kind: 'dark', press: () => this._open(null) });
-        this._button('popGo', canGo ? R.go : null, {
-            label: bond ? t('see_other', bond.name) : '', size: 40, kind: 'gold',
+        // 關係小視窗：三鈕並排（有「看他的關係」時）或兩鈕各半；其他小視窗維持原本的版面
+        this._button('popClose', bond ? (canGo ? R.closeTrio : R.closeHalf) : canGo ? R.close : R.wide, { label: t('close'), size: 36, kind: 'dark', press: () => this._open(null) });
+        this._button('popGo', canGo ? (bond ? R.goTrio : R.go) : null, {
+            label: bond ? t('see_other', bond.name) : '', size: bond ? 34 : 40, kind: 'gold',
             press: () => { if (bond) this._switchTo(() => this._handlers?.onLookAt(bond.id), 'bonds'); },
+        });
+        this._button('popLife', bond ? (canGo ? R.lifeTrio : R.lifeHalf) : null, {
+            label: t('life_profile'), size: bond && canGo ? 34 : 36, kind: 'dark',
+            press: () => {
+                if (!bond) return;
+                // 先關自己的小視窗，再交給呼叫端開人生檔案
+                this._open(null);
+                void this._handlers?.onLifeProfile?.(bond.id);
+            },
         });
         this._layer = this._root;
         this._ink = this._front;

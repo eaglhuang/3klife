@@ -7,7 +7,7 @@
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Button, director, Node, view } from 'cc';
+import { Button, Canvas, director, Node, view } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
@@ -23,6 +23,7 @@ import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../component
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
+import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -187,6 +188,7 @@ function handlersOf(): GeneralDetailHandlers {
                 },
             });
         },
+        onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
         onGift: () => openGiftPanel(open),
         onGacha: () => {
             closeGeneralDetailPortraitScreen();
@@ -210,6 +212,21 @@ async function attachEquip(open: Open): Promise<void> {
 }
 
 /** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */
+/** 關係小視窗的「人生檔案」：藏起武將詳情進大街；大街開不了就還原武將詳情，不卡住畫面 */
+async function openLifeProfileFromDetail(open: Open, generalId: string): Promise<void> {
+    const screen = open.screen;
+    const canvas = screen.node.getComponentInParent(Canvas)?.node;
+    if (!canvas || !screen.node.isValid) return;
+    screen.node.active = false;
+    screen.setDwellVisible(false);
+    let ok = false;
+    try { ok = await openStreetLifeProfile(canvas, generalId); } catch { ok = false; }
+    if (ok || !screen.node.isValid) return;
+    screen.node.active = true;
+    screen.setDwellVisible(true);
+    screen.refresh();
+}
+
 function openGiftPanel(open: Open): void {
     const root = open.host.node.parent;
     if (!root) return;
