@@ -3,7 +3,7 @@
  * PremiumResultPopupSkin — 橫屏戰果彈窗（勝利、敗北、平手）的尊爵外觀。
  * 只管外觀：版位、事件與文字仍是原本的節點；共用元件載不到時保留原本畫面。
  */
-import { Color, Graphics, Label, Node, sys, UITransform, view } from 'cc';
+import { Color, Graphics, Label, Node, sys, Tween, tween, UITransform, view } from 'cc';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { dressPremiumFrame, dressPremiumPlate, hidePremiumBackground } from '../core/PremiumPageSkin';
@@ -96,6 +96,65 @@ export function raiseResultFonts(root: Node | null | undefined): void {
         label.lineHeight = Math.ceil(min * 1.1);
         label.overflow = Label.Overflow.SHRINK;
     }
+}
+
+/** 跳數字中途的字串：只動第一段數字，前後文字照舊 */
+export function countUpText(text: string, p: number): string {
+    const k = Math.min(1, Math.max(0, p));
+    return text.replace(/\d[\d,]*/, (m) => {
+        const value = Math.round(Number(m.replace(/,/g, '')) * k);
+        return m.includes(',') ? value.toLocaleString('en-US') : String(value);
+    });
+}
+
+const counting = new WeakMap<Label, { p: number }>();
+
+/** 數字從 0 跳到定值；沒有數字的字串不動。重呼叫會先停掉上一輪 */
+export function countUpLabel(label: Label | null | undefined, sec = 0.8): void {
+    if (!label) return;
+    const last = counting.get(label);
+    if (last) Tween.stopAllByTarget(last);
+    const full = label.string;
+    if (!/\d/.test(full)) return;
+    const state = { p: 0 };
+    counting.set(label, state);
+    label.string = countUpText(full, 0);
+    let shown = label.string;
+    const write = (): void => {
+        // 期間別人改過這行字（結算資料更新）就讓給新字
+        if (!label.isValid || label.string !== shown) { Tween.stopAllByTarget(state); return; }
+        shown = countUpText(full, state.p);
+        label.string = shown;
+    };
+    tween(state).to(sec, { p: 1 }, { onUpdate: write }).call(() => { state.p = 1; write(); }).start();
+}
+
+const RAYS = 'PremiumRays';
+const RAY_COUNT = 12;
+
+/** 立繪背後的放射金光；still＝減少動態時不轉 */
+export function showResultRays(host: Node | null | undefined, still: boolean): void {
+    const size = host?.getComponent(UITransform);
+    if (!host || !size) return;
+    const art = artUnder(host, RAYS);
+    art.parent?.setSiblingIndex(0);
+    art.setPosition(size.width * (0.5 - size.anchorX), size.height * (0.5 - size.anchorY), 0);
+    const g = art.getComponent(Graphics) ?? art.addComponent(Graphics);
+    const radius = Math.min(size.width, size.height) * 0.62;
+    g.clear();
+    g.fillColor = new Color(255, 214, 110, 46);
+    for (let i = 0; i < RAY_COUNT; i++) {
+        const a = (i * Math.PI * 2) / RAY_COUNT;
+        const half = Math.PI / RAY_COUNT / 2;
+        g.moveTo(0, 0);
+        g.lineTo(Math.cos(a - half) * radius, Math.sin(a - half) * radius);
+        g.lineTo(Math.cos(a + half) * radius, Math.sin(a + half) * radius);
+        g.close();
+    }
+    g.fill();
+    Tween.stopAllByTarget(art);
+    art.angle = 0;
+    if (!still) tween(art).by(24, { angle: 360 }).repeatForever().start();
 }
 
 /** 置中的卡片要縮多少才完全落在安全區內（不放大） */
