@@ -3,6 +3,7 @@
 import { _decorator, Component, Node, Sprite, UITransform } from 'cc';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { PremiumKit, premiumSprite } from './PremiumKit';
+import { PremiumSheen } from './PremiumSheen';
 
 const { ccclass } = _decorator;
 
@@ -36,5 +37,7 @@ export class PremiumFrame extends Component {
         sprite.spriteFrame = spriteFrame;
         sprite.node.getComponent(UITransform)!.setContentSize(host.width / scale, host.height / scale);
         sprite.node.setScale(scale, scale, 1);
+        const sheen = await kit.sheen();
+        if (sheen && sprite.isValid) PremiumSheen.apply(sprite, sheen.material, 'frame');
     }
 }

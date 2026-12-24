@@ -6,6 +6,7 @@
  * resources/ui-spec/skins/premium-kit-default.json (a UISkinManifest plus a `kit` section),
  * so replacing the placeholder art only touches that file.
  */
+import type { PremiumSheenConfig } from './PremiumSheenLogic';
 import type { UISkinManifest } from './UISpecTypes';
 
 export const PREMIUM_KIT_SKIN_PATH = 'ui-spec/skins/premium-kit-default';
@@ -65,8 +66,10 @@ export interface PremiumKitSpec {
     progress: PremiumProgressSpec;
     frames: Record<string, { skin: string; texture: [number, number] }>;
     placeholders: Record<string, PremiumPlaceholderSpec>;
-    /** Reserved: one shared sprite material path (sheen later). Empty = none. */
+    /** resources path of the one shared sheen material. Empty = none. */
     sharedMaterial: string;
+    /** Omitted fields fall back to DEFAULT_PREMIUM_SHEEN. */
+    sheen?: Partial<PremiumSheenConfig>;
 }
 
 export interface PremiumKitManifest extends UISkinManifest {

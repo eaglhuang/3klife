@@ -10,6 +10,8 @@ import { ResolvedButtonSkin, UISkinResolver } from '../core/UISkinResolver';
 import {
     isPremiumKitManifest, PREMIUM_KIT_SKIN_PATH, PremiumButtonState, PremiumKitManifest, premiumPlaceholderInput, renderPremiumPlaceholder,
 } from '../core/PremiumKitLogic';
+import { DEFAULT_PREMIUM_SHEEN } from '../core/PremiumSheenLogic';
+import { PremiumSheen, PremiumSheenAssets } from './PremiumSheen';
 
 export class PremiumKit {
     private static _request: Promise<PremiumKit | null> | null = null;
@@ -37,6 +39,12 @@ export class PremiumKit {
         });
         PremiumKit._request = request;
         return request;
+    }
+
+    /** null = no sheen (disabled in config or the material failed to load). */
+    sheen(): Promise<PremiumSheenAssets | null> {
+        const { sharedMaterial, sheen } = this.manifest.kit;
+        return PremiumSheen.load(sharedMaterial, { ...DEFAULT_PREMIUM_SHEEN, ...sheen });
     }
 
     border(slotId: string): [number, number, number, number] {

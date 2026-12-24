@@ -309,6 +309,24 @@
         "edge": 2
       }
     },
-    "sharedMaterial": ""
+    "sharedMaterial": "ui/premium/sheen",
+    "sheen": {
+      "enabled": true,
+      "sweepSec": 1.2,
+      "restSec": 4.5,
+      "angleDeg": 15,
+      "halfWidth": 34,
+      "coreWidth": 9,
+      "tailOffset": 48,
+      "tailHalfWidth": 4,
+      "tailCoreWidth": 2,
+      "tailStrength": 0.7,
+      "mainStrength": 0.2,
+      "subStrength": 0.1,
+      "frameStrength": 0.16,
+      "rimHalfWidth": 18,
+      "ceiling": 0.97,
+      "rimMask": "ui/premium/rim_main"
+    }
   }
 }

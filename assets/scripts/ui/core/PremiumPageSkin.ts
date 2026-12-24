@@ -4,7 +4,7 @@
  * Appearance only: the host node keeps its events, Button component and texts.
  * The art lives under a holder node without UITransform, so a parent cc.Layout ignores it.
  */
-import { Graphics, Label, Node, Sprite, UITransform, Widget } from 'cc';
+import { Button, Graphics, Label, Node, Sprite, UITransform, Widget } from 'cc';
 import { PremiumButton } from '../components/PremiumButton';
 import { PremiumFrame } from '../components/PremiumFrame';
 import { PremiumKit } from '../components/PremiumKit';
@@ -21,6 +21,8 @@ const ART = 'PremiumArt';
 
 export interface PremiumPlateOptions {
     disabled?: boolean;
+    /** false = no light sweep. */
+    sheen?: boolean;
 }
 
 /** Hide the flat background drawn by the node itself (children are not touched). */
@@ -50,10 +52,23 @@ function artUnder(parent: Node, name: string): Node {
     return art;
 }
 
-function attachPlate(art: Node, kind: PremiumButtonKind, width: number, height: number, disabled: boolean): void {
+function attachPlate(art: Node, kind: PremiumButtonKind, width: number, height: number, disabled: boolean, sheen = true): PremiumButton {
     const fit = premiumPlateFit(width, height, currentScreenCssScale());
     art.setScale(fit.scale, fit.scale, 1);
-    PremiumButton.attach(art, { kind, width: fit.width, height: fit.height, disabled, interactive: false });
+    return PremiumButton.attach(art, { kind, width: fit.width, height: fit.height, disabled, sheen, interactive: false });
+}
+
+const heldHosts = new WeakSet<Node>();
+
+/** The art takes no touches itself; follow the host's so the light stops while pressed. */
+function holdSheenWhilePressed(host: Node, plate: PremiumButton): void {
+    // Only nodes that already take touches: a new listener would start swallowing them.
+    if (heldHosts.has(host) || !(host.getComponent(Button) || host.hasEventListener(Node.EventType.TOUCH_END))) return;
+    heldHosts.add(host);
+    const hold = (held: boolean) => () => { if (plate.isValid) plate.setSheenHeld(held); };
+    host.on(Node.EventType.TOUCH_START, hold(true));
+    host.on(Node.EventType.TOUCH_END, hold(false));
+    host.on(Node.EventType.TOUCH_CANCEL, hold(false));
 }
 
 async function styleLabels(labels: Label[], slot: string, minFontCss: number): Promise<void> {
@@ -96,7 +111,7 @@ export async function dressPremiumPlate(node: Node | null, kind: PremiumButtonKi
     hidePremiumBackground(node);
     const art = artUnder(node, HOLDER);
     art.parent?.setSiblingIndex(0);
-    attachPlate(art, kind, size.width, size.height, !!options.disabled);
+    holdSheenWhilePressed(node, attachPlate(art, kind, size.width, size.height, !!options.disabled, options.sheen !== false));
     await styleLabels(labelsOf(node), `premium.text.${kind}`, 14);
 }
 
@@ -165,7 +180,7 @@ export async function dressShopChoosePage(
         // The selection overlay still tracks the current tab; only its flat art is replaced.
         const overlay = getNode(`ShopTabSel${i}`);
         if (overlay) hidePremiumBackground(overlay);
-        jobs.push(dressPremiumPlate(getNode(`BtnShopTab${i}`), overlay?.active ? 'primary' : 'secondary'));
+        jobs.push(dressPremiumPlate(getNode(`BtnShopTab${i}`), overlay?.active ? 'primary' : 'secondary', { sheen: false }));
     }
     for (let i = 0; i < tiles; i++) jobs.push(dressPremiumPriceUnder(getNode(`ShopTilePrice${i}`), 300));
     await Promise.all(jobs);
