@@ -301,7 +301,7 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
         sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
         badge: at(-8, 118, 72, 72), plate: at(131, 140, 150, 40), plateText: at(141, 140, 130, 28),
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
-        rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 215, 20),
+        rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 604, 90, 90),
         side: Array.from({ length: 5 }, (_, i) => at(346, 180 + i * 58, 46, 46)),
         prev: at(20, 420, 46, 46), next: at(346, 478, 46, 46),
