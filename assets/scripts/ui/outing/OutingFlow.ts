@@ -13,6 +13,8 @@ import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../c
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
+import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf } from '../../core/outing/OutingPresentation';
+import { services } from '../../core/managers/ServiceLoader';
 import { OutingPanel, type OutingPanelButton } from './OutingPanel';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
@@ -74,6 +76,11 @@ export class OutingFlow {
     private _pool: OutingCardPool | null = null;
     private _box: MysteryBoxTable | null = null;
     private _finishedReported = false;
+    /** 目前畫面的重畫函式（切語言時重畫，文字才會跟著變） */
+    private _last: (() => void) | null = null;
+    private _task: BoardTask | null = null;
+    private _who: OutingRosterEntry | null = null;
+    private _unsubLocale: (() => void) | null = null;
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
@@ -87,6 +94,10 @@ export class OutingFlow {
     }
 
     public async open(): Promise<void> {
+        try {
+            this._unsubLocale?.();
+            this._unsubLocale = services().i18n?.onLocaleChanged(() => this._last?.()) ?? null;
+        } catch { this._unsubLocale = null; }
         try {
             if (!this._pool) this._pool = OutingCardPool.fromJson(await loadJson('data/outing-cards') as never);
             if (!this._box) {
@@ -104,11 +115,14 @@ export class OutingFlow {
     }
 
     public close(): void {
+        this._unsubLocale?.();
+        this._unsubLocale = null;
         this._panel.hide();
         this._onClose();
     }
 
     private _showBoard(): void {
+        this._last = () => this._showBoard();
         if (this._roster.length === 0) {
             this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
                 [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
@@ -117,11 +131,13 @@ export class OutingFlow {
         const board = generateBoard(this._roster.map(toBoardGeneral), this._seasonSeed, this._saveSeed);
         const body = t('ui.outing.board.body_weather', '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。\n天氣：{0}', this._weatherName());
         this._panel.show(t('ui.outing.board.title', '出巡任務板'), body, board.slice(0, 6).map((task, i): OutingPanelButton => ({
-            label: t('ui.outing.board.task', '{0}{1}・{2}途{3}',
+            label: t('ui.outing.board.task', '{0}{1}・{2}途',
                 task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '',
                 familyName(task.family),
-                distanceName(task.distance),
-                task.volunteers.length ? ' ' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
+                distanceName(task.distance)),
+            sub: t('ui.outing.board.route', '路程 {0} 點', routePoints(task.distance))
+                + (task.volunteers.length ? '　' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
+            thumb: OUTING_FAMILY_ART[task.family],
             onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
         })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
     }
@@ -132,26 +148,42 @@ export class OutingFlow {
     }
 
     private _showPick(task: BoardTask, place: string): void {
+        this._last = () => this._showPick(task, place);
         const bg = this._roster.map(toBoardGeneral);
         const rec = recommendLineup(bg, task.family, 1)[0];
         const names = this._roster.map(r => r.name);
         const ordered = [rec, ...names.filter(n => n !== rec)].slice(0, 4);
+        const recEntry = this._roster.find(r => r.name === rec);
+        const reason = recEntry ? (() => {
+            const top = topAttrOf(toBoardGeneral(recEntry));
+            return t('ui.outing.pick.reason', '{0}最高（{1}）', t(OUTING_ATTR_TEXT[top.key].key, OUTING_ATTR_TEXT[top.key].zh), top.value);
+        })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
-            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec),
-            ordered.map(n => ({
-                label: n === rec ? t('ui.outing.pick.recommended', '{0}（推薦）', n) : n,
-                highlight: n === rec,
-                onClick: () => this._start(task, place, this._roster.find(r => r.name === n)!),
-            })).concat([{ label: t('ui.outing.back', '返回'), highlight: false, onClick: () => this._showBoard() }]));
+            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : ''),
+            ordered.map(n => {
+                const r = this._roster.find(x => x.name === n);
+                const g = r ? toBoardGeneral(r) : null;
+                const attrs = g ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　魅 {3}', g.str, g.lea, g.int, g.cha) : '';
+                return {
+                    label: n === rec ? t('ui.outing.pick.recommended', '{0}（推薦）', n) : n,
+                    sub: attrs,
+                    generalId: r?.id ?? null,
+                    highlight: n === rec,
+                    onClick: () => this._start(task, place, this._roster.find(x => x.name === n)!),
+                };
+            }).concat([{ label: t('ui.outing.back', '返回'), highlight: false, onClick: () => this._showBoard() }]));
     }
 
     private _start(task: BoardTask, place: string, who: OutingRosterEntry): void {
         this._finishedReported = false;
+        this._task = task;
+        this._who = who;
         const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed);
         this._showCard(session, place);
     }
 
     private _showCard(session: OutingSession, place: string): void {
+        this._last = () => this._showCard(session, place);
         if (session.finished) { this._showResult(session.result()); return; }
         const prog = session.progress();
         if (prog) this._inflight?.save(prog);
@@ -169,9 +201,13 @@ export class OutingFlow {
             : shift < 0
                 ? t('ui.outing.card.body_reveal_down', '{0}\n天氣：{1}\n我方兵種被敵方克制，揭曉成功率降低。', text, this._weatherName())
                 : t('ui.outing.card.body_weather', '{0}\n天氣：{1}', text, this._weatherName());
+        // 選項右側圖示：本段判定用的屬性（與成功率同一條規則，見 OutingPresentation.powerAttrOf）
+        const power = this._task && this._who ? powerAttrOf(this._task.family, toBoardGeneral(this._who)) : null;
+        const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
         const buttons = opts.map(o => ({
-            label: t('ui.outing.card.option', '{0}（成功 {1}%）{2}', o.label, Math.round(o.rate * 100),
-                o.boosted ? t('ui.outing.card.boosted', ' ★伏筆') : ''),
+            label: o.label,
+            sub: t('ui.outing.card.rate', '成功 {0}%', Math.round(o.rate * 100)) + (o.boosted ? t('ui.outing.card.boosted', '　★伏筆') : ''),
+            icon: power ? OUTING_ATTR_ICON[power] : undefined,
             highlight: o.boosted,
             onClick: () => { session.choose(o.key); this._showCard(session, place); },
         }));
@@ -183,10 +219,15 @@ export class OutingFlow {
         if (session.stageIndex > 0) {
             buttons.push({ label: t('ui.outing.retreat.btn', '撤退（保留七成獎勵）'), highlight: false, onClick: () => this._confirmRetreat(session, place) });
         }
-        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${c.title}`), body, buttons);
+        const view = {
+            image: this._task ? OUTING_FAMILY_ART[this._task.family] : undefined,
+            team,
+        };
+        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${c.title}`), body, buttons, view);
     }
 
     private _showLane(session: OutingSession, place: string): void {
+        this._last = () => this._showLane(session, place);
         const body = t('ui.outing.lane.body', '第 {0}／共 {1} 段結束，下一段會遇上哪一類事件？只影響下一段。', session.stageIndex, session.totalStages);
         this._panel.show(t('ui.outing.lane.title', '{0}・岔路', place), body, LANE_CHOICES.map(l => ({
             label: l === 'steady'
@@ -207,6 +248,7 @@ export class OutingFlow {
     }
 
     private _showResult(r: OutingResult | null): void {
+        this._last = r ? () => this._showResult(r) : () => this._showBoard();
         // 沒有可結算的（第一段就撤退）：清掉快照
         if (!r) { this._inflight?.clear(); this._showBoard(); return; }
         // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
