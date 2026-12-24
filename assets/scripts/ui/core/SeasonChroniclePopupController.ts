@@ -163,12 +163,17 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
 
     /** 逃生路徑：點 backdrop 或按 Esc 都走同一個關閉閘門（只關季報，不動其他彈窗） */
     private _bindEscapeRoutes(root: Node): void {
-        const dismiss = makeChronicleDismiss(() => this.isOpen, () => this.close());
-        const backdrop = root.getChildByName?.('SeasonChronicleBackdrop');
-        backdrop?.on(Node.EventType.TOUCH_END, (_event: EventTouch) => { dismiss(); });
+        const dismiss = this._bindBackdrop(root);
         input.on(Input.EventType.KEY_DOWN, (event: EventKeyboard) => {
             if (event.keyCode === KeyCode.ESCAPE) dismiss();
         });
+    }
+
+    private _bindBackdrop(root: Node): () => void {
+        const dismiss = makeChronicleDismiss(() => this.isOpen, () => this.close());
+        const backdrop = root.getChildByName?.('SeasonChronicleBackdrop');
+        backdrop?.on(Node.EventType.TOUCH_END, (_event: EventTouch) => { dismiss(); });
+        return dismiss;
     }
 
     public get host(): H | null {
@@ -223,6 +228,13 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
         if (next === this._page) return;
         this._page = next;
         this._render();
+    }
+
+    /** 版面重建後重畫目前頁，並把點背景關閉綁回新節點 */
+    public rerender(): void {
+        if (!this._host) return;
+        this._bindBackdrop(this._host.node as unknown as Node);
+        if (this.isOpen) this._render();
     }
 
     /** 奇遇還沒抉擇時不收起 */

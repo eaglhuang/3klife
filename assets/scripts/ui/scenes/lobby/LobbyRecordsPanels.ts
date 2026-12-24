@@ -3,6 +3,7 @@
  * Method bodies were moved from LobbyScene.ts; `this._x` scene access goes through LobbyRecordsContext.
  * LobbyScene keeps one-line delegating methods with the original names.
  */
+import { rebuildOnRotate } from '../../core/OrientationSceneReload';
 import type { Node } from 'cc';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import type { GeneralVersionRecord } from '../../../core/models/GeneralVersion';
@@ -141,6 +142,7 @@ export class LobbyRecordsPanels {
         if (this.honorWallHost) {
             this.honorWallHost.node.active = false;
         }
+        rebuildOnRotate(this.honorWallHost, () => { this.refreshHonorWall(); });
     }
 
     openHonorWall(): void {
