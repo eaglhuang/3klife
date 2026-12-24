@@ -3,20 +3,27 @@
  * PremiumSortieSkin — 把出征編制畫面換成尊爵共用元件的外觀。
  * 只管外觀：版位全在 sortie-setup-main(.portrait).json，按鈕事件與文字仍是原本的節點。可重複呼叫。
  */
-import { Button, Label, Node, Sprite, UITransform, Widget } from 'cc';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { Button, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
+import { PremiumKit } from '../components/PremiumKit';
+import { PremiumPlaque } from '../components/PremiumPlaque';
+import { services } from '../../core/managers/ServiceLoader';
+import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { currentScreenCssScale } from './ReadableText';
 import { dressPremiumFrame, dressPremiumPlate } from './PremiumPageSkin';
 import type { UITemplateBinder } from './UITemplateBinder';
 import type { PremiumButtonKind } from './PremiumKitLogic';
 
-/** 按鈕 id → 材質（primary 金、secondary 寶藍） */
+/** 虎符圖鑑內容：兵種名 → 現有卡圖 */
+const CODEX_JSON = 'ui-spec/content/elite-troop-codex-v1';
+
+/** 按鈕 id → 材質（primary 金、secondary 寶藍、square 方鈕） */
 const BUTTON_KINDS: Readonly<Record<string, PremiumButtonKind>> = {
-    btnCloseSortie: 'primary', btnPickLead: 'primary', btnConfirmSortie: 'primary',
-    btnPrevStrategist: 'primary', btnNextStrategist: 'primary', btnPrevDeputy: 'primary', btnNextDeputy: 'primary',
-    btnSavePreset: 'primary', btnApplyPreset: 'primary', btnUndoBestLineup: 'primary',
+    btnCloseSortie: 'square', btnPickLead: 'primary', btnConfirmSortie: 'primary',
+    btnPrevStrategist: 'square', btnNextStrategist: 'square', btnPrevDeputy: 'square', btnNextDeputy: 'square',
+    btnSavePreset: 'square', btnApplyPreset: 'square', btnUndoBestLineup: 'square',
     btnClearStrategist: 'secondary', btnClearDeputy: 'secondary', btnBestLineup: 'secondary', btnPickDeck: 'secondary',
     btnInvite: 'secondary', btnToggleSceneGambit: 'secondary',
-    btnLeadHelp: 'secondary', btnStrategistHelp: 'secondary', btnDeputyHelp: 'secondary',
+    btnLeadHelp: 'square', btnStrategistHelp: 'square', btnDeputyHelp: 'square',
 };
 
 const FRAMED_PANELS = ['SortieLeaderFrame', 'StrategistColumn', 'DeputyColumn'];
@@ -37,13 +44,14 @@ export interface SortieAvatarIds {
     deputy: string | null;
 }
 
+/** 主將另外放全身立繪 */
 const AVATAR_SLOTS: ReadonlyArray<[string, keyof SortieAvatarIds]> = [
-    ['sortieEnemyAvatar', 'enemy'], ['sortieLeadAvatar', 'lead'],
+    ['sortieEnemyAvatar', 'enemy'],
     ['sortieStrategistAvatar', 'strategist'], ['sortieDeputyAvatar', 'deputy'],
 ];
 
-/** 每個版位目前要顯示的武將；非同步載圖回來時用來擋掉過期的結果 */
-const boundAvatar = new WeakMap<Node, string>();
+/** 每個版位目前要顯示的圖；非同步載圖回來時用來擋掉過期的結果 */
+const boundArt = new WeakMap<Node, string>();
 
 function shrink(label: Label | null | undefined): void {
     if (!label) return;
@@ -51,26 +59,118 @@ function shrink(label: Label | null | undefined): void {
     label.overflow = Label.Overflow.SHRINK;
 }
 
-async function setAvatar(slot: Node | null | undefined, id: string | null): Promise<void> {
+/** 版位裡放一張圖：等比塞進版位、腳底對齊；key 相同就不重載，載不到就留空 */
+async function setArt(slot: Node | null | undefined, key: string, load: () => Promise<SpriteFrame | null>): Promise<void> {
     if (!slot) return;
-    let art = slot.getChildByName('Avatar');
+    let art = slot.getChildByName('Art');
     if (!art) {
-        art = new Node('Avatar');
+        art = new Node('Art');
         art.layer = slot.layer;
         art.parent = slot;
         art.addComponent(UITransform);
         art.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+        art.setSiblingIndex(0);
     }
-    const size = slot.getComponent(UITransform)!;
-    art.getComponent(UITransform)!.setContentSize(size.width, size.height);
     const sprite = art.getComponent(Sprite)!;
-    const key = id ?? '';
-    if (boundAvatar.get(slot) === key && sprite.spriteFrame) return;
-    if (boundAvatar.get(slot) !== key) sprite.spriteFrame = null;
-    boundAvatar.set(slot, key);
-    if (!id) return;
-    const frame = await loadGeneralAvatar(id);
-    if (frame && art.isValid && boundAvatar.get(slot) === key) sprite.spriteFrame = frame;
+    if (boundArt.get(slot) === key && sprite.spriteFrame) return;
+    if (boundArt.get(slot) !== key) sprite.spriteFrame = null;
+    boundArt.set(slot, key);
+    if (!key) return;
+    const frame = await load();
+    if (!frame || !art.isValid || boundArt.get(slot) !== key) return;
+    sprite.spriteFrame = frame;
+    const box = slot.getComponent(UITransform)!;
+    const source = frame.originalSize;
+    const k = source && source.width > 0 && source.height > 0 ? Math.min(box.width / source.width, box.height / source.height) : 0;
+    const width = k > 0 ? source.width * k : box.width;
+    const height = k > 0 ? source.height * k : box.height;
+    art.getComponent(UITransform)!.setContentSize(width, height);
+    art.setPosition(0, (height - box.height) / 2, 0);
+}
+
+/** 主將全身立繪；沒有立繪的武將退回頭像 */
+async function loadLeadArt(id: string): Promise<SpriteFrame | null> {
+    return (await loadGeneralPortrait(id)) ?? loadGeneralAvatar(id);
+}
+
+let codexArt: Promise<ReadonlyMap<string, string>> | null = null;
+const unitFrames = new Map<string, Promise<SpriteFrame | null>>();
+
+interface CodexContent { states?: Record<string, { entries?: Array<{ troopName?: string; cardArtResource?: string; artReady?: boolean }> }> }
+
+function codexArtByTroop(): Promise<ReadonlyMap<string, string>> {
+    codexArt ??= services().resource.loadJson<CodexContent>(CODEX_JSON).then((json) => {
+        const found = new Map<string, string>();
+        for (const state of Object.values(json.states ?? {})) {
+            for (const e of state.entries ?? []) {
+                if (e.troopName && e.cardArtResource && e.artReady !== false) found.set(e.troopName, e.cardArtResource);
+            }
+        }
+        return found;
+    }).catch(() => new Map<string, string>());
+    return codexArt;
+}
+
+/** 圖鑑卡圖是 image 匯入（沒有 spriteFrame 子資源），這裡自己包一層 */
+function unitFrame(path: string): Promise<SpriteFrame | null> {
+    let frame = unitFrames.get(path);
+    if (!frame) {
+        frame = services().resource.loadImageAsset(path).then((image: ImageAsset) => {
+            const texture = new Texture2D();
+            texture.image = image;
+            const made = new SpriteFrame();
+            made.texture = texture;
+            made.packable = false;
+            return made;
+        }).catch(() => null);
+        unitFrames.set(path, frame);
+    }
+    return frame;
+}
+
+/** 卡組槽：有現有兵種卡圖就放圖、名字移到下方；沒有圖維持原本只寫名字 */
+async function dressDeckSlot(binder: UITemplateBinder, index: number, unitName: string | null): Promise<void> {
+    const label = binder.getNode(`deckSlotLabel${index}`);
+    const slot = label?.parent;
+    const box = slot?.getComponent(UITransform);
+    if (!label || !slot || !box) return;
+    const path = unitName ? (await codexArtByTroop()).get(unitName) ?? '' : '';
+    if (!label.isValid) return;
+    let holder = slot.getChildByName('UnitArt');
+    if (!holder) {
+        holder = new Node('UnitArt');
+        holder.layer = slot.layer;
+        holder.parent = slot;
+        holder.addComponent(UITransform);
+    }
+    const captionHeight = path ? Math.round(box.height * 0.3) : box.height - 16;
+    holder.getComponent(UITransform)!.setContentSize(box.width - 12, box.height - captionHeight - 8);
+    holder.setPosition(0, captionHeight / 2, 0);
+    const widget = label.getComponent(Widget);
+    if (widget) widget.enabled = false;
+    label.getComponent(UITransform)!.setContentSize(box.width - 16, captionHeight);
+    label.setPosition(0, path ? (captionHeight - box.height) / 2 + 2 : 0, 0);
+    await setArt(holder, path, () => unitFrame(path));
+}
+
+/** 標題換大理石匾（共用元件）：照標題版位高度整塊縮放；元件載不到就留原本文字 */
+async function dressTitle(card: Node, title: Label | null | undefined): Promise<void> {
+    const kit = await PremiumKit.load();
+    const box = title?.node.getComponent(UITransform);
+    if (!kit || !title || !box || !title.isValid || !card.isValid) return;
+    let holder = card.getChildByName('TitlePlaque');
+    if (!holder) {
+        holder = new Node('TitlePlaque');
+        holder.layer = card.layer;
+        holder.parent = card;
+        holder.addComponent(UITransform);
+    }
+    title.node.getComponent(Widget)?.updateAlignment();
+    holder.setPosition(title.node.position);
+    const scale = box.height / (kit.manifest.kit.plaque.cssSize[1] / currentScreenCssScale());
+    holder.setScale(scale, scale, 1);
+    PremiumPlaque.attach(holder, { text: { key: 'sortie.title', zhTW: '出征編制' }, width: box.width / scale });
+    title.node.active = false;
 }
 
 /** 合攻組合入口鈕（程式建的節點）搬到版面預留的位置並換材質 */
@@ -87,14 +187,21 @@ async function dressComboEntry(card: Node, slot: Node | null | undefined): Promi
     await dressPremiumPlate(entry, 'secondary');
 }
 
-export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieAvatarIds): Promise<void> {
+export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieAvatarIds, deck: ReadonlyArray<string | null>): Promise<void> {
     for (const id of HIDDEN_INFO) {
         const node = binder.getNode(id);
         if (node) node.active = false;
     }
     for (const id of SHRINK_LABELS) shrink(binder.getLabel(id));
     const card = binder.getNode('sortieCard');
-    const jobs: Promise<void>[] = AVATAR_SLOTS.map(([slot, who]) => setAvatar(binder.getNode(slot), avatars[who]));
+    const jobs: Promise<void>[] = AVATAR_SLOTS.map(([slot, who]) => {
+        const id = avatars[who] ?? '';
+        return setArt(binder.getNode(slot), id, () => loadGeneralAvatar(id));
+    });
+    const lead = avatars.lead ?? '';
+    jobs.push(setArt(binder.getNode('sortieLeadAvatar'), lead, () => loadLeadArt(lead)));
+    deck.forEach((unit, index) => { jobs.push(dressDeckSlot(binder, index, unit)); });
+    if (card) jobs.push(dressTitle(card, binder.getLabel('sortieTitle')));
     for (const [id, kind] of Object.entries(BUTTON_KINDS)) {
         const node = binder.getNode(id);
         if (!node) continue;

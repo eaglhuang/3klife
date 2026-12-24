@@ -12,9 +12,10 @@ import { computeStripWindow, clampStripScroll, stripFrameRgb } from './SortieRos
 import type { SortieStripCell } from './SortieSetupController';
 import { peekOrientation } from './OrientationManager';
 import { stripCellMetrics } from './SortieRosterStripMetrics';
+import { currentScreenCssScale } from './ReadableText';
 
 const CELL_WIDTH = 120;
-const CELL_HEIGHT = 128;
+const CELL_HEIGHT = 156;
 const CELL_GAP = 8;
 const AVATAR_SIZE = 72;
 const GRAY = new Color(110, 110, 110, 255);
@@ -27,8 +28,15 @@ const LONG_PRESS_MS = 350;
 /** 頭像框粗細與外擴（女粉紅、男淺藍） */
 const FRAME_WIDTH = 3;
 const FRAME_PAD = 2;
-/** 技能提示小圖示半徑與顏色（奧金、戰藍、？灰） */
+/** 「？」鈕半徑 */
 const ICON_R = 12;
+/** 「奧／戰」字在手機上的最小 css px；圓底半徑跟著字放大 */
+const BADGE_MIN_CSS = 14;
+/** 由上往下：頭像、奧／戰列、姓名（相對格子中心） */
+const AVATAR_Y = CELL_HEIGHT / 2 - AVATAR_SIZE / 2;
+const BADGE_Y = -18;
+const NAME_Y = -60;
+/** 技能提示顏色（奧金、戰藍、？灰） */
 const ICON_ULTIMATE = new Color(200, 140, 30, 255);
 const ICON_TACTIC = new Color(50, 110, 190, 255);
 const ICON_HELP = new Color(90, 90, 90, 255);
@@ -187,7 +195,7 @@ export class SortieRosterStrip {
         const avatarNode = new Node('Avatar');
         avatarNode.layer = root.layer;
         avatarNode.addComponent(UITransform).setContentSize(AVATAR_SIZE, AVATAR_SIZE);
-        avatarNode.setPosition(new Vec3(0, CELL_HEIGHT / 2 - AVATAR_SIZE / 2 - 4, 0));
+        avatarNode.setPosition(new Vec3(0, AVATAR_Y, 0));
         avatarNode.parent = root;
         const avatar = avatarNode.addComponent(Sprite);
         avatar.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -200,38 +208,40 @@ export class SortieRosterStrip {
         const frame = frameNode.addComponent(Graphics);
 
         const fm = stripCellMetrics(peekOrientation());
-        const name = this._label(root, 'Name', fm.name, 0, -CELL_HEIGHT / 2 + 40);
+        const name = this._label(root, 'Name', fm.name, 0, NAME_Y);
         const badge = this._label(root, 'New', fm.badge, -CELL_WIDTH / 2 + 18, CELL_HEIGHT / 2 - 12);
-        const reason = this._label(root, 'Reason', fm.reason, 0, -CELL_HEIGHT / 2 + 14);
+        const reason = this._label(root, 'Reason', fm.reason, 0, AVATAR_Y - AVATAR_SIZE / 2 + fm.reason / 2 + 2);
         reason.overflow = Label.Overflow.SHRINK;
         name.overflow = Label.Overflow.SHRINK;
 
         const avatarY = avatarNode.position.y;
         const half = AVATAR_SIZE / 2;
-        const ultimateIcon = this._icon(root, 'UltimateIcon', '奧', ICON_ULTIMATE, -half + ICON_R, avatarY - half + ICON_R);
-        const tacticIcon = this._icon(root, 'TacticIcon', '戰', ICON_TACTIC, -half + ICON_R * 3 + 2, avatarY - half + ICON_R);
+        const badgeFont = Math.max(ICON_R + 4, Math.ceil(BADGE_MIN_CSS / currentScreenCssScale()));
+        const badgeR = Math.min(Math.ceil(badgeFont / 2) + 4, CELL_WIDTH / 4);
+        const ultimateIcon = this._icon(root, 'UltimateIcon', '奧', ICON_ULTIMATE, -badgeR - 2, BADGE_Y, badgeR, badgeFont);
+        const tacticIcon = this._icon(root, 'TacticIcon', '戰', ICON_TACTIC, badgeR + 2, BADGE_Y, badgeR, badgeFont);
         const helpIcon = this._icon(root, 'HelpIcon', '？', ICON_HELP, half - ICON_R, avatarY + half - ICON_R);
         return { root, avatar, frame, frameKey: '', name, badge, reason, ultimateIcon, tacticIcon, helpIcon, boundId: null };
     }
 
     /** 小圓形圖示（Graphics 畫圓＋單字 Label），不載圖檔 */
-    private _icon(parent: Node, name: string, glyph: string, color: Color, x: number, y: number): Node {
+    private _icon(parent: Node, name: string, glyph: string, color: Color, x: number, y: number, radius = ICON_R, fontSize = ICON_R + 4): Node {
         const node = new Node(name);
         node.layer = parent.layer;
-        node.addComponent(UITransform).setContentSize(ICON_R * 2, ICON_R * 2);
+        node.addComponent(UITransform).setContentSize(radius * 2, radius * 2);
         node.setPosition(new Vec3(x, y, 0));
         node.parent = parent;
         const g = node.addComponent(Graphics);
         g.fillColor = color;
-        g.circle(0, 0, ICON_R);
+        g.circle(0, 0, radius);
         g.fill();
         const textNode = new Node('Glyph');
         textNode.layer = parent.layer;
-        textNode.addComponent(UITransform).setContentSize(ICON_R * 2, ICON_R * 2);
+        textNode.addComponent(UITransform).setContentSize(radius * 2, radius * 2);
         textNode.parent = node;
         const label = textNode.addComponent(Label);
-        label.fontSize = ICON_R + 4;
-        label.lineHeight = ICON_R + 6;
+        label.fontSize = fontSize;
+        label.lineHeight = fontSize + 2;
         label.string = glyph;
         label.color = WHITE;
         node.active = false;
@@ -292,7 +302,7 @@ export class SortieRosterStrip {
     /** 觸點是否落在該格頭像右上角的「？」（放寬到 1.5 倍半徑，好點） */
     private _hitHelp(localX: number, localY: number, index: number): boolean {
         const cx = -this._viewportWidth() / 2 + index * (CELL_WIDTH + CELL_GAP) + CELL_WIDTH / 2 - this._scrollX;
-        const avatarY = CELL_HEIGHT / 2 - AVATAR_SIZE / 2 - 4;
+        const avatarY = AVATAR_Y;
         const hx = cx + AVATAR_SIZE / 2 - ICON_R;
         const hy = avatarY + AVATAR_SIZE / 2 - ICON_R;
         const reach = ICON_R * 1.5;

@@ -49,10 +49,10 @@
             "id": "sortieTitle",
             "widget": {
               "left": 24,
-              "top": 36
+              "top": 6
             },
             "width": 300,
-            "height": 56,
+            "height": 130,
             "text": "",
             "styleSlot": "sortie.label.title",
             "fontSize": 32
@@ -184,10 +184,10 @@
                     "id": "sortieCommander",
                     "widget": {
                       "left": 16,
-                      "top": 224
+                      "top": 270
                     },
                     "width": 388,
-                    "height": 170,
+                    "height": 142,
                     "text": "",
                     "styleSlot": "sortie.label.name",
                     "fontSize": 32
@@ -225,11 +225,11 @@
                     "name": "SortieLeadAvatar",
                     "id": "sortieLeadAvatar",
                     "widget": {
-                      "left": 60,
-                      "top": 12
+                      "left": 40,
+                      "top": 4
                     },
-                    "width": 200,
-                    "height": 200,
+                    "width": 240,
+                    "height": 264,
                     "children": []
                   },
                   {

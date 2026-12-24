@@ -49,10 +49,10 @@
             "id": "sortieTitle",
             "widget": {
               "left": 270,
-              "top": 60
+              "top": 16
             },
             "width": 540,
-            "height": 64,
+            "height": 166,
             "text": "",
             "styleSlot": "sortie.label.title",
             "fontSize": 40
@@ -184,10 +184,10 @@
                     "id": "sortieCommander",
                     "widget": {
                       "left": 232,
-                      "top": 16
+                      "top": 12
                     },
-                    "width": 448,
-                    "height": 140,
+                    "width": 338,
+                    "height": 152,
                     "text": "",
                     "styleSlot": "sortie.label.name",
                     "fontSize": 32
@@ -225,11 +225,11 @@
                     "name": "SortieLeadAvatar",
                     "id": "sortieLeadAvatar",
                     "widget": {
-                      "left": 36,
-                      "top": 12
+                      "left": 10,
+                      "top": 8
                     },
-                    "width": 160,
-                    "height": 160,
+                    "width": 214,
+                    "height": 284,
                     "children": []
                   },
                   {
@@ -237,10 +237,10 @@
                     "name": "BtnLeadHelp",
                     "id": "btnLeadHelp",
                     "widget": {
-                      "left": 54,
-                      "top": 172
+                      "left": 572,
+                      "top": 16
                     },
-                    "width": 124,
+                    "width": 122,
                     "height": 122,
                     "skinSlot": "sortie.button.tertiary",
                     "children": [
