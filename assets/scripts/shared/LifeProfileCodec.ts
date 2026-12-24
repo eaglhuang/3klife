@@ -9,6 +9,7 @@
  *   - 關係：對象編號(共用字典 lordDict) + 種類 + 強度 + 原因 + 季序。
  *   - 大事：類別 + 季序 + [.對象編號]。
  * 天生層不存。代號表只增不改、不重用；任一段壞掉整串視為讀不懂（呼叫端原樣保留）。
+ * 例外：格式正確但類別代號不認得的大事（新版寫的）只略過那一筆，原片段留在 unknownEvents，寫回時照抄。
  */
 export const LIFE_PROFILE_CODEC_VERSION = 1;
 
@@ -72,6 +73,8 @@ export interface LifeProfile {
     skills: string[];
     relations: LifeRelation[];
     events: LifeEvent[];
+    /** 不認得類別的大事原片段（只在記憶體；寫回時併回大事段）。沒有就不帶 */
+    unknownEvents?: string[];
 }
 
 /** 縮成一行的關係讀回時的概略強度（都低於好友與深仇門檻） */
@@ -97,6 +100,20 @@ const b36 = (n: number): string => roundHalfUp(n).toString(36);
 /** 文字欄位不可含分隔字元 */
 const clean = (s: string): string => s.replace(/[|,;*]/g, '');
 
+/** 大事片段的季序（只認已通過大事格式的片段） */
+const seasonOf = (item: string): number => parseInt(item.slice(1).split('.')[0], 36);
+
+/** 未知片段依季序併回大事段（同季排在認得的後面） */
+function mergeEvents(known: Array<{ season: number; text: string }>, unknown: readonly string[]): string {
+    const out = known.slice();
+    for (const text of unknown) {
+        const season = seasonOf(text);
+        const at = out.findIndex((x) => x.season > season);
+        out.splice(at < 0 ? out.length : at, 0, { season, text });
+    }
+    return out.map((x) => x.text).join(',');
+}
+
 /** 編碼。關係與大事的對象必須已在字典內（否則丟錯） */
 export function encodeLifeProfile(p: LifeProfile, dictIds: readonly string[]): string {
     const index = new Map(dictIds.map((id, i) => [id, i]));
@@ -115,7 +132,7 @@ export function encodeLifeProfile(p: LifeProfile, dictIds: readonly string[]): s
     }).join(',');
     // 容量壓縮過的淡關係只留「對象＋類型」
     const relations = p.relations.map((r) => `${ref(r.target)}${LIFE_RELATION_CODES[r.kind]}${r.brief ? '' : `${b36(r.strength)}${r.cause}${b36(r.season)}`}`).join(',');
-    const events = p.events.map((e) => `${LIFE_EVENT_CODES[e.type]}${b36(e.season)}${e.target ? `.${ref(e.target)}` : ''}`).join(',');
+    const events = mergeEvents(p.events.map((e) => ({ season: e.season, text: `${LIFE_EVENT_CODES[e.type]}${b36(e.season)}${e.target ? `.${ref(e.target)}` : ''}` })), p.unknownEvents ?? []);
     return [String(LIFE_PROFILE_CODEC_VERSION), TIER_CODES[p.tier], traits, clean(p.job), places, p.skills.map(clean).join(','), relations, events].join('|');
 }
 
@@ -163,7 +180,12 @@ export function decodeLifeProfile(raw: unknown, dictIds: readonly string[]): Lif
         if (!m) return null;
         const type = EVENT_NAMES[m[1]];
         const target = m[3] === undefined ? '' : dictIds[parseInt(m[3], 36)];
-        if (!type || target === undefined) return null;
+        if (!type) {
+            // 對象編號超出字典的未知片段不留：日後字典增長會指到別人
+            if (target !== undefined) (out.unknownEvents || (out.unknownEvents = [])).push(item);
+            continue;
+        }
+        if (target === undefined) return null;
         out.events.push({ type, season: parseInt(m[2], 36), target });
     }
     return out;

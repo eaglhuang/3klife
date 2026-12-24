@@ -144,6 +144,8 @@ export interface ItineraryEntry {
     /** 連續同一地點的最後一個時段 */
     endSlot: LifeSlot;
     sceneId: string;
+    /** 作息範本的活動文字鍵；改道到別處就沒有 */
+    activityKey?: string;
     /** 目前時段是否落在這一段 */
     current: boolean;
     /** 今天已走過（只有 includePast 才會出現） */
@@ -212,12 +214,13 @@ export function dayItinerary(input: DayItineraryInput): ItineraryEntry[] {
         const current = seq === input.currentSlotSeq;
         const actual = past ? input.actualPast?.get(seq) : undefined;
         const sceneId = current && input.currentSceneId ? input.currentSceneId : (actual ?? choice.sceneId);
+        const activityKey = sceneId === choice.sceneId ? choice.activityKey : undefined;
         const last = out.length > 0 ? out[out.length - 1] : null;
-        if (last && last.sceneId === sceneId && !!last.past === past) {
+        if (last && last.sceneId === sceneId && last.activityKey === activityKey && !!last.past === past) {
             last.endSlot = slot;
             last.current = last.current || current;
         } else {
-            out.push({ slot, endSlot: slot, sceneId, current, ...(past ? { past } : {}) });
+            out.push({ slot, endSlot: slot, sceneId, current, ...(activityKey ? { activityKey } : {}), ...(past ? { past } : {}) });
         }
     }
     return missing ? [] : out;

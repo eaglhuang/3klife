@@ -220,7 +220,7 @@
     },
     {
       "key": "life.file.bond.sworn",
-      "zhTW": "結拜的兄弟",
+      "zhTW": "結拜的知交",
       "screen": "life",
       "maxWidth": 12,
       "note": "人生檔案頁"
@@ -276,7 +276,7 @@
     },
     {
       "key": "life.file.grudge.O",
-      "zhTW": "殺結義兄弟之仇",
+      "zhTW": "殺結義知交之仇",
       "screen": "life",
       "maxWidth": 14,
       "note": "人生檔案頁"
@@ -385,6 +385,62 @@
       "screen": "life",
       "maxWidth": 14,
       "note": "人生大事展開鈕"
+    },
+    {
+      "key": "life.file.major.le_27",
+      "zhTW": "喜結連理成親",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_36",
+      "zhTW": "結為金蘭之交",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_28",
+      "zhTW": "家裡添了新成員",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_33",
+      "zhTW": "至親辭世哀慟",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_06",
+      "zhTW": "沙場失利退軍",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_37",
+      "zhTW": "宿怨終得冰釋",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_19",
+      "zhTW": "營生大有斬獲",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_44",
+      "zhTW": "當眾口角失和",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
     }
   ]
 }

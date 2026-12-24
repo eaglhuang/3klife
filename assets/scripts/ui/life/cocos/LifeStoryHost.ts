@@ -230,7 +230,7 @@ export class LifeStoryHost {
     /** 玩家點泡泡進來看：ask＝等三選一，react＝看反應；期間原本的演出停住 */
     private peek: { phase: 'ask' | 'react'; left: number; node: Node | null } | null = null;
     /** 這件事已經插手過 */
-    private peeked: StoryPerformance | null = null;
+    private peeked: StoryPerformance | TheaterRun | null = null;
     /** 這一件吵架主公選了什麼（只有問過才有值；commit 時記 lord_step_in） */
     private perfChoice: LordChoice | null = null;
     /** 目前這件事兩人有走到一起演 */
@@ -272,7 +272,7 @@ export class LifeStoryHost {
         this.followAnger();
         if (this.expire(dt, watching)) return;
         const run = this.theater;
-        if (run) { this.tickTheater(run, dt, watching); return; }
+        if (run && !this.peek) { this.tickTheater(run, dt, watching); return; }
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         if (this.peek) { this.tickPeek(this.peek, dt, watching); return; }
@@ -575,7 +575,7 @@ export class LifeStoryHost {
     /** 跳過小劇場：事情照樣結算，直接收場 */
     public skipStory(): void {
         const run = this.theater;
-        if (run) { this.runTheater(run, run.perf.skip()); return; }
+        if (run) { this.closePeek(); this.runTheater(run, run.perf.skip()); return; }
         if (this.lordPending) this.resolveLord('watch');
         this.closePeek();
         const perf = this.perf;
@@ -1168,6 +1168,7 @@ export class LifeStoryHost {
 
     /** 取消：不 emit、不扣好感；圖示與泡泡清掉；通知排程器沒演成 */
     public cancelStory(): void {
+        this.closePeek();
         if (this.lordPending) this.cancelLord();
         const run = this.theater;
         if (run) {
@@ -1257,34 +1258,42 @@ export class LifeStoryHost {
         }
     }
 
-    /** 兩人的一般互動才能插手；吵架與短劇有自己的三選一 */
+    /** 兩人的互動、吵架、短劇都能插手；正在問主公時不行 */
     private canPeek(): boolean {
-        const perf = this.perf;
-        return !!perf && !this.peek && this.peeked !== perf && !this.theater && !!this.perfLife?.target && perf.plan.input.kind !== 'quarrel';
+        const run = this.theater;
+        const now = run ?? this.perf;
+        if (!now || this.peek || this.lordPending || this.peeked === now) return false;
+        return run ? run.perf.phase !== 'ask' : !!this.perfLife?.target;
     }
 
     /** 點泡泡進去看：兩人走到一起、跳出三選一；沒有版面（店內）就不動作 */
     public openPeek(): void {
-        const life = this.perfLife;
-        const perf = this.perf;
-        if (!life || !life.target || !perf || !this.canPeek() || !this.viewing()) return;
+        const life = this.peekPair();
+        const now = this.theater ?? this.perf;
+        if (!life || !life.target || !now || !this.canPeek() || !this.viewing()) return;
         const layer = this.o.lordLayer ? this.o.lordLayer() : null;
         const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
         if (!layer || !lay || !lay.fits) return;
-        if (!this.staged && this.o.stage) {
+        if (!this.theater && !this.staged && this.o.stage) {
             const spot = this.o.stage.begin(life.actor, life.target, !loadReduceMotionPref());
             this.staged = !!spot;
             if (spot) this.buildStageViews(layer.node, layer.w, layer.h, spot);
         }
-        this.peeked = perf;
+        this.peeked = now;
         this.peek = { phase: 'ask', left: LORD_CHOICE_SEC, node: this.buildLordPanel(layer.node, lay, life, this.lineLordText('life.peek.title'), true) };
         this.raiseSkip();
+    }
+
+    /** 插手時的兩位當事人：短劇取前兩位 */
+    private peekPair(): { actor: string; target: string | null } | null {
+        const run = this.theater;
+        return run ? { actor: run.ids[0], target: run.ids[1] } : this.perfLife;
     }
 
     /** 插手：只換台詞與表情 */
     public resolvePeek(choice: PeekChoice): void {
         const p = this.peek;
-        const life = this.perfLife;
+        const life = this.peekPair();
         if (!p || p.phase !== 'ask' || !life || !life.target) return;
         if (p.node && p.node.isValid) p.node.destroy();
         p.node = null;
@@ -1303,8 +1312,8 @@ export class LifeStoryHost {
     }
 
     private tickPeek(p: { phase: 'ask' | 'react'; left: number }, dt: number, watching: boolean): void {
-        const perf = this.perf;
-        const life = this.perfLife;
+        const perf = this.theater ?? this.perf;
+        const life = this.peekPair();
         if (!perf || !life || perf.slotSeq !== this.o.slotSeq() || this.o.interrupted([life.actor, life.target ?? ''])) { this.cancelStory(); return; }
         if (!watching) {
             if (p.phase === 'ask') this.resolvePeek('ignore');
@@ -1315,7 +1324,7 @@ export class LifeStoryHost {
         if (p.phase === 'ask') { this.resolvePeek('ignore'); return; }
         // 反應看完：照原本結果結算收場
         this.closePeek();
-        this.runCues(perf, perf.skip());
+        if (!this.theater && this.perf) this.runCues(this.perf, this.perf.skip()); // 短劇：接著演
     }
 
     private closePeek(): void {

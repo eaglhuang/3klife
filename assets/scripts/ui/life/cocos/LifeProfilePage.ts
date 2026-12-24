@@ -11,7 +11,7 @@ import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
-import { PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
+import { majorEventRow, PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
 import { assignVenueDoings, venueDoingIcon, type VenueDoing } from '../LifeVenueDoings';
 import { gridWindow } from '../LifeWorksListModel';
 import type { CityEmote } from '../LifeCityQHeadModel';
@@ -20,12 +20,13 @@ import { lifeColor, qHeadPath, type LifeColorName } from './LifeLayerUi';
 import { LifePageBase } from './LifePageBase';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
+import { LIFE_ROUTINE_ZH } from './LifeRoutineText';
 import type { Translate } from './LifePanelView';
 import { cropFace, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 export const LIFE_PROFILE_PAGE = 'LifeProfilePage';
 
-export interface ProfileSlotView { sceneId: string; sceneName: string; slot: number; current: boolean; past?: boolean }
+export interface ProfileSlotView { sceneId: string; sceneName: string; slot: number; current: boolean; past?: boolean; activityKey?: string }
 export interface ProfileEventView { type: string; target: string; targetName: string; locked?: boolean }
 export interface ProfileBondView { target: string; name: string; reasonKey: string }
 
@@ -343,8 +344,14 @@ export class LifeProfilePage extends LifePageBase {
         if (need) {
             this.line('TodayNeed', this.needText(need), x + cw * 0.36, y + height * 0.73, cw * 0.61, height * 0.22, height * 0.13, color('lifeGrayDeep'));
         } else if (sel && !sel.past && go) {
-            this.pill('See', this.zh('life.file.see'), x + cw * 0.55, y + height * 0.71, cw * 0.42, height * 0.26, true,
+            this.pill('See', this.zh('life.file.see'), x + cw * 0.68, y + height * 0.71, cw * 0.29, height * 0.26, true,
                 () => { this.close(); go(sel.sceneId); });
+        }
+        // 作息活動：顯示點到的那段，沒點就顯示現在
+        const shown = need ? undefined : sel ?? list.find((s) => s.current);
+        if (shown?.activityKey) {
+            this.line('TodayDoing', this.tr(shown.activityKey, LIFE_ROUTINE_ZH[shown.activityKey] ?? ''),
+                x + cw * 0.28, y + height * 0.73, cw * (sel && !sel.past && go ? 0.39 : 0.69), height * 0.22, height * 0.11, color('lifeGrayDeep'));
         }
         if (list.length === 0) return y;
         const sw = (cw - 12) / list.length;
@@ -449,6 +456,8 @@ export class LifeProfilePage extends LifePageBase {
 
     /** 打工、吵架、和好、得獎用資料層的句子；其餘用本頁固定句型 */
     private eventText(d: LifeProfileData, e: ProfileEventView): string {
+        const major = majorEventRow(e.type);
+        if (major) return this.zh(major.titleKey);
         const line = lifeEventLine({ type: e.type as Parameters<typeof lifeEventLine>[0]['type'], season: 0, target: e.target },
             (id) => (id === d.realId ? d.name : e.targetName), d.realId);
         return line ? this.tr(line.key, LIFE_EVENT_ZH[line.key], ...line.args) : this.zh(`life.file.event.${e.type}`, e.targetName);

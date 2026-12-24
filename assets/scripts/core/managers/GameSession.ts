@@ -24,7 +24,7 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { bioUnlockNeed, type BioSection, type UnlockNeed } from '../../shared/LifeBiographyView';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
@@ -10180,6 +10180,7 @@ export class GameSession implements AcademyRecordPort {
             this._recordMindBattle(deployedIds, result === 'player-win', options);
             if (result === 'enemy-win') this._noteLifeEvent(this._journalSubjects(deployedIds).map((x) => x.uid), 'defeat');
             if (result === 'player-win' && !options.defense) this._queueVictoryChat(deployedIds, options);
+            if (isFirstBigWinDue(this._lordDeeds, this._leadGeneralId, deployedIds, result)) this._noteLifeEvent([this._leadGeneralId as string], 'bigWin');
         }
         const comradeChanged = this._recordBattleComrades(result, Boolean(options.sortie));
         const mercenaryChanged = this._recordTrialMercenaryBattles(deployedIds, result);
@@ -10436,10 +10437,12 @@ export class GameSession implements AcademyRecordPort {
             lordNameOf: (leaderId) => this._generalTemplates.find((g) => g.id === leaderId)?.name,
             exemptIds: exempt,
         });
+        const ownCapturedIds = new Set(records.filter((r) => r.capturedFaction === Faction.Player).map((r) => r.capturedGeneralId));
         const notices: TallyLine[] = [];
         let next = roster;
         for (const outcome of outcomes) {
             notices.push(captureNoticeSpec(outcome.verdict, outcome.generalName, outcome.captorName));
+            if (ownCapturedIds.has(outcome.generalId)) this._noteLifeEvent([outcome.generalId], 'captured');
             if (outcome.verdict === 'beheaded') {
                 next = next.map((g) => (g.id === outcome.generalId ? { ...g, status: GENERAL_STATUS_DEAD } : g));
                 this._farewellLetters = appendFarewellLetter(this._farewellLetters, createEpitaphLetter({

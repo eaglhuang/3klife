@@ -135,7 +135,7 @@ function weight(r: LifeRelation): number {
 
 const EVENT_WEIGHT: Readonly<Partial<Record<LifeEventType, number>>> = { kinDeath: 3, sworn: 3, married: 3, childBorn: 3, betrayal: 2, captured: 2 };
 
-/** 依等級裁到上限：永久仇恨不丟；大事先丟分量輕、年代舊的 */
+/** 依等級裁到上限：永久仇恨不丟；大事先丟分量輕、年代舊的。不認得的大事佔名額，輕的認得大事丟完才丟它 */
 function trim(p: LifeProfile): LifeProfile {
     const limit = LIFE_TIER_LIMITS[p.tier];
     if (p.relations.length > limit.relations) {
@@ -143,12 +143,13 @@ function trim(p: LifeProfile): LifeProfile {
         const rest = p.relations.filter((r) => !isVitalRelation(r)).sort((a, b) => weight(b) - weight(a));
         p.relations = kept.concat(rest.slice(0, Math.max(0, limit.relations - kept.length)));
     }
-    while (p.events.length > limit.events) {
+    while (p.events.length + (p.unknownEvents?.length ?? 0) > limit.events) {
         let drop = 0;
         for (let i = 1; i < p.events.length; i++) {
             if ((EVENT_WEIGHT[p.events[i].type] ?? 1) < (EVENT_WEIGHT[p.events[drop].type] ?? 1)) drop = i;
         }
-        p.events.splice(drop, 1);
+        if (p.unknownEvents?.length && (p.events.length === 0 || (EVENT_WEIGHT[p.events[drop].type] ?? 1) > 1)) p.unknownEvents.shift();
+        else p.events.splice(drop, 1);
     }
     return p;
 }
@@ -203,6 +204,7 @@ export function compactLifeProfiles(state: LifeProfileState): number {
     eachRelation((_p, r) => { r.brief = true; });
     eachProfile((p) => p.events.forEach((e) => { if (!VITAL_EVENTS.has(e.type)) e.target = ''; }));
     eachProfile((p) => { p.events = p.events.filter((e) => VITAL_EVENTS.has(e.type)); });
+    eachProfile((p) => { delete p.unknownEvents; });
     eachProfile((p) => { p.places = p.places.slice(0, 1); p.skills = p.skills.slice(0, 1); });
     eachProfile((p) => { p.places = []; p.skills = []; });
     eachRelation((p, r) => { p.relations = p.relations.filter((o) => o !== r); });
@@ -392,6 +394,12 @@ export function lifeEventsOfHappening(state: LifeProfileState, h: LifeHappeningF
         { id: h.actorId, type: h.kind, target: h.targetId },
         { id: h.targetId, type: h.kind, target: h.actorId },
     ];
+}
+
+/** 首任主帥凱旋（le_02）：主將在出征名單內且會戰勝，檔案還沒有 bigWin 才記一次 */
+export function isFirstBigWinDue(state: LifeProfileState, generalId: string | null, deployedIds: readonly string[], result: string): boolean {
+    if (result !== 'player-win' || !generalId || !deployedIds.includes(generalId)) return false;
+    return !readLifeProfile(state, generalId)?.events.some((e) => e.type === 'bigWin');
 }
 
 export function nudgeTrait(p: LifeProfile, trait: LifeTrait, delta: number): void {

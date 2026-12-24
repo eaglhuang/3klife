@@ -10,7 +10,9 @@
  *  - 圖載入後水平夾在可見畫面內（左右各留 3%），影子與泡泡跟著新位置。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
-import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
+import { REST_POSE } from '../LifeMiniModel';
+import type { MiniStageActor } from './LifeMiniPlayer';
+import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
 import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
 import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
 import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -83,6 +85,11 @@ export class LifeVenueFigureLayer {
     private viewHalfW = 0;
     private doings: Readonly<Record<string, VenueDoing>> = {};
     private pair: { fx: Node; group: Node } | null = null;
+
+    /** 點店內台詞泡泡（插手三選一） */
+    public onBubbleTap: ((id: string) => void) | null = null;
+    /** 小互動演出中：不冒台詞泡泡 */
+    public quiet = false;
 
     constructor(parent: Node) {
         this.root = newUiNode('VenueFigures', parent);
@@ -415,6 +422,46 @@ export class LifeVenueFigureLayer {
     /** 這個人正在做什麼（沒畫出來回 undefined） */
     public doingOf(id: string): VenueDoing | undefined { return this.figures.has(id) ? this.doings[id] : undefined; }
 
+    /** 目前畫出來的人 */
+    public shownIds(): string[] { return Array.from(this.figures.keys()); }
+
+    /** 給小互動用的演員；沒畫出來回 null */
+    public stageActor(id: string): MiniStageActor | null {
+        const f = this.figures.get(id);
+        const group = this.root.isValid ? this.root.getChildByName(`Fig_${id}`) : null;
+        const body = group?.getChildByName('Body');
+        if (!f || !group || !body) return null;
+        const size = Math.round(f.unit * 0.055);
+        const h = f.unit * 0.22;
+        let mark: Node | null = null;
+        let moving = false;
+        return {
+            bubbleAt: () => {
+                if (!group.isValid) return null;
+                if (!mark?.isValid) {
+                    mark = newUiNode('MiniMark', group);
+                    mark.setPosition(f.cx, f.headY, 0);
+                }
+                return { node: mark, topY: 4, size };
+            },
+            pose: (pose, facing) => {
+                if (!group.isValid || !body.isValid) return;
+                if (pose && !moving) { moving = true; Tween.stopAllByTarget(body); }
+                const p = pose ?? REST_POSE;
+                group.setPosition(p.dx * h * 0.4 * facing, p.dy * h, 0);
+                body.setScale(p.sx, p.sy, 1);
+                body.setRotationFromEuler(0, p.away ? 180 : 0, 0);
+                if (!pose && moving) { moving = false; this.breathe(body, 0); }
+                if (!pose && mark?.isValid) mark.destroy();
+            },
+        };
+    }
+
+    /** 兩人誰在左邊：回傳 a 面向 b 的方向 */
+    public facingOf(a: string, b: string): 1 | -1 {
+        return (this.figures.get(a)?.cx ?? 0) <= (this.figures.get(b)?.cx ?? 0) ? 1 : -1;
+    }
+
     /** 頭頂位置（畫面中心為原點）與身高基準；沒畫出來回 null */
     public anchorOf(id: string): { x: number; headY: number; unit: number } | null {
         const f = this.figures.get(id);
@@ -482,7 +529,7 @@ export class LifeVenueFigureLayer {
     public say(id: string, text: string, seconds = BUBBLE_SEC): boolean {
         const f = this.figures.get(id);
         const root = this.bubbleRoot;
-        if (!f || !root?.isValid || !text) return false;
+        if (!f || !root?.isValid || !text || this.quiet) return false;
         this.clearBubble();
         const font = Math.round(f.unit * 0.03);
         const h = Math.round(font * 1.9);
@@ -508,6 +555,8 @@ export class LifeVenueFigureLayer {
         lb.string = text;
         fitLabel(lb, w, h, font * 0.5);
         this.bubble = box;
+        box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.onBubbleTap?.(id); });
         tween(box).delay(seconds).call(() => { if (this.bubble === box) this.clearBubble(); }).start();
         return true;
     }

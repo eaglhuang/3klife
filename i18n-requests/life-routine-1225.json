@@ -1,0 +1,425 @@
+{
+  "task": "life-routine-1225",
+  "requests": [
+    {
+      "key": "life.routine.rt_child_01.morning",
+      "zhTW": "跟著大人慢逛早市攤位",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・好動作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_01.noon",
+      "zhTW": "由大人陪同在河邊小跑",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・好動作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_01.evening",
+      "zhTW": "回府整理小物歇息",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・好動作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_01.lateNight",
+      "zhTW": "安睡待機",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・好動作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_01.alt",
+      "zhTW": "由大人陪同在廊下聽雨",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・好動作息遇到「下雨」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_02.morning",
+      "zhTW": "由大人牽著沿早點攤走",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・貪吃作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_02.noon",
+      "zhTW": "由大人帶進酒館角落用午膳",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・貪吃作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_02.evening",
+      "zhTW": "滿足地回府慢步",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・貪吃作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_02.lateNight",
+      "zhTW": "安睡待機",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・貪吃作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_02.alt",
+      "zhTW": "由大人帶去雜貨鋪看點心散心",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・貪吃作息遇到「心情差」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_03.morning",
+      "zhTW": "獨自在安靜後花園看花",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・孤僻作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_03.noon",
+      "zhTW": "靜靜整理自己的小物",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・孤僻作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_03.evening",
+      "zhTW": "與家中親人共進晚膳",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・孤僻作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_03.lateNight",
+      "zhTW": "安睡待機",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・孤僻作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_child_03.alt",
+      "zhTW": "由親人帶去藏書閣安靜翻畫卷",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：幼年・孤僻作息遇到「下雨」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.morning",
+      "zhTW": "獨自練箭拉弓",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・好勝作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.noon",
+      "zhTW": "專心聽講記筆記",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・好勝作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.evening",
+      "zhTW": "找陪練切磋練手",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・好勝作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.lateNight",
+      "zhTW": "早早歇息養神",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・好勝作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.alt",
+      "zhTW": "改去空校場獨自加練冷靜",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・好勝作息遇到「剛吵架」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.morning",
+      "zhTW": "去布莊端詳衣料顏色",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・愛面子作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.noon",
+      "zhTW": "在人最多的大街緩步",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・愛面子作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.evening",
+      "zhTW": "挑靠窗位子端坐品茶",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・愛面子作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.lateNight",
+      "zhTW": "整理衣冠準備就寢",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・愛面子作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.alt",
+      "zhTW": "改去聽曲戲館坐雅席避雨",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・愛面子作息遇到「下雨」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.morning",
+      "zhTW": "避開大街到竹林散步",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・孤僻作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.noon",
+      "zhTW": "躲在藏書閣角落翻卷",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・孤僻作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.evening",
+      "zhTW": "獨自吹風發呆",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・孤僻作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.lateNight",
+      "zhTW": "深夜仍在竹林靜坐",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・孤僻作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.alt",
+      "zhTW": "罕見陪新結義的人坐茶館角落",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：少年・孤僻作息遇到「剛結拜」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.morning",
+      "zhTW": "兵營操練督軍",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・豪爽作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.noon",
+      "zhTW": "去鐵匠鋪檢視兵刃",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・豪爽作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.evening",
+      "zhTW": "與同僚飲酒吃肉",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・豪爽作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.lateNight",
+      "zhTW": "酒意未退仍去巡城牆",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・豪爽作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.alt",
+      "zhTW": "獨自去演武場打木樁發洩",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・豪爽作息遇到「剛吵架」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.morning",
+      "zhTW": "太守府快速處理公務",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・貪吃作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.noon",
+      "zhTW": "直奔酒館點招牌肉菜",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・貪吃作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.evening",
+      "zhTW": "邊吃邊逛晚間熟食攤",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・貪吃作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.lateNight",
+      "zhTW": "夜宵後乾脆在客棧歇腳",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・貪吃作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.alt",
+      "zhTW": "改加點一壺熱湯慢慢解悶",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・貪吃作息遇到「心情差」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.morning",
+      "zhTW": "幕府議事廳端坐進言",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・愛面子作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.noon",
+      "zhTW": "茶館與人高談闊論",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・愛面子作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.evening",
+      "zhTW": "戲館看戲兼與鄉里寒暄",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・愛面子作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.lateNight",
+      "zhTW": "滿意回府安歇",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・愛面子作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.alt",
+      "zhTW": "改在酒館大設宴席風光慶祝",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：壯年・愛面子作息遇到「剛結拜」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.morning",
+      "zhTW": "論道茶館靜坐品茶",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・沈穩作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.noon",
+      "zhTW": "藏書閣查閱舊典",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・沈穩作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.evening",
+      "zhTW": "後花園緩步散心",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・沈穩作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.lateNight",
+      "zhTW": "安睡待機",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・沈穩作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.alt",
+      "zhTW": "留府內窗邊靜聽雨聲品茶",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・沈穩作息遇到「下雨」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.morning",
+      "zhTW": "清早去大街買熱早點",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・貪吃作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.noon",
+      "zhTW": "酒館慢用軟爛湯麵",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・貪吃作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.evening",
+      "zhTW": "茶館配點心聽閒話",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・貪吃作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.lateNight",
+      "zhTW": "拍拍肚子安心就寢",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・貪吃作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.alt",
+      "zhTW": "改去澡堂泡澡解乏散心",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・貪吃作息遇到「心情差」時的改道活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.morning",
+      "zhTW": "寺廟靜坐避開人潮",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・孤僻作息的早上活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.noon",
+      "zhTW": "竹林緩步聽風",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・孤僻作息的中午活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.evening",
+      "zhTW": "獨坐後花園看暮色",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・孤僻作息的傍晚活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.lateNight",
+      "zhTW": "偶爾留在寺廟禪房靜夜",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・孤僻作息的深夜活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.alt",
+      "zhTW": "閉門在家靜歇整理舊簡",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：老年・孤僻作息遇到「下雨」時的改道活動。敘述句、非台詞。"
+    }
+  ]
+}

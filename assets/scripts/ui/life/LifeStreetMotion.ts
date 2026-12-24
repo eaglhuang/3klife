@@ -233,11 +233,25 @@ export function planStrolls(state: MotionState, field: MotionField, people: read
     }
 }
 
-/** 挑畫面上看得到、最近的兩個有空的人 */
-function pickPair(field: MotionField, people: readonly MotionPerson[]): [MotionPerson, MotionPerson] | null {
+/** 挑畫面上看得到的兩個有空的人：有給 scoreOf 就依交情與個性挑（太遠扣分），沒給挑最近的 */
+function pickPair(
+    field: MotionField, people: readonly MotionPerson[], scoreOf?: (a: string, b: string) => number,
+): [MotionPerson, MotionPerson] | null {
     const list = people.filter((p) => !p.held && p.walker.x >= field.viewL && p.walker.x <= field.viewR)
         .sort((a, b) => a.walker.x - b.walker.x);
     let best: [MotionPerson, MotionPerson] | null = null;
+    if (scoreOf) {
+        let top = -Infinity;
+        const span = Math.max(1, field.viewR - field.viewL);
+        for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+                if (field.avoid?.(list[i].id, list[j].id)) continue;
+                const score = scoreOf(list[i].id, list[j].id) - ((list[j].walker.x - list[i].walker.x) / span) * 2;
+                if (score > top) { top = score; best = [list[i], list[j]]; }
+            }
+        }
+        return best;
+    }
     for (let i = 0; i + 1 < list.length; i++) {
         if (field.avoid?.(list[i].id, list[i + 1].id)) continue;
         if (!best || list[i + 1].walker.x - list[i].walker.x < best[1].walker.x - best[0].walker.x) best = [list[i], list[i + 1]];
@@ -275,7 +289,12 @@ export function meetingSpots(
  */
 export function tickChat(
     state: MotionState, field: MotionField, people: readonly MotionPerson[], dt: number,
-    o: { blocked: boolean; walkSpeed: number; rnd: () => number },
+    o: {
+        blocked: boolean; walkSpeed: number; rnd: () => number;
+        scoreOf?: (a: string, b: string) => number;
+        /** 兩人正在演小互動：聊天停在原地等它演完 */
+        hold?: boolean;
+    },
 ): { events: ChatEvent[]; speeds: Record<string, number> } {
     const events: ChatEvent[] = [];
     const speeds: Record<string, number> = Object.create(null);
@@ -283,7 +302,7 @@ export function tickChat(
     if (!chat) {
         state.chatIn -= dt;
         if (state.chatIn > 0 || o.blocked) return { events, speeds };
-        const pair = pickPair(field, people);
+        const pair = pickPair(field, people, o.scoreOf);
         if (!pair) { state.chatIn = CHAT_RETRY_SEC; return { events, speeds }; }
         const [a, b] = pair;
         const m = meetingSpots(field, a.walker, b.walker, people.filter((p) => p.held).map(claimOf));
@@ -306,6 +325,7 @@ export function tickChat(
         for (const p of [a, b]) if (p && !p.held) { state.idle[p.id] = 0; state.rest[p.id] = 0; }
     };
     if (!a || !b || a.held || b.held || o.blocked) { end(true); return { events, speeds }; }
+    if (o.hold && chat.phase === 'talk') return { events, speeds };
     chat.t += dt;
     chat.age = (chat.age ?? 0) + dt;
     if (chat.age >= INTERACTION_MAX_SEC) {

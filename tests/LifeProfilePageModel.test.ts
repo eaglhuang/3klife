@@ -1,5 +1,6 @@
 import { TestSuite, assert } from './TestRunner';
-import { bestRelation, profileEvents, profileEventPublic, profileSectionOpen, profileUnlockNeed, relationReasonKey, worstRelation } from '../assets/scripts/ui/life/LifeProfilePageModel';
+import { bestRelation, majorEventRow, majorEventRows, profileEventRank, profileEvents, profileEventPublic, profileSectionOpen, profileUnlockNeed, relationReasonKey, worstRelation } from '../assets/scripts/ui/life/LifeProfilePageModel';
+import { LIFE_PROFILE_ZH } from '../assets/scripts/ui/life/cocos/LifeProfileZh';
 
 export function createLifeProfilePageModelSuite(): TestSuite {
     const suite = new TestSuite('LifeProfilePageModel');
@@ -13,9 +14,33 @@ export function createLifeProfilePageModelSuite(): TestSuite {
         assert.equals(false, profileSectionOpen('grudges', mid));
     });
 
-    suite.test('大事只留有句型的、新的在前', () => {
+    suite.test('大事只留有句型的；重要度大在前，同重要度新的在前', () => {
         const out = profileEvents([{ type: 'sworn', season: 1, target: 'a' }, { type: 'threshold', season: 9, target: '' }, { type: 'rewarded', season: 3, target: '' }]);
-        assert.equals('rewarded,sworn', out.map((e) => e.type).join());
+        assert.equals('sworn,rewarded', out.map((e) => e.type).join());
+    });
+
+    suite.test('大事依重要度排序，再依季節新舊', () => {
+        const out = profileEvents([
+            { type: 'workGreat', season: 5, target: '' },
+            { type: 'married', season: 1, target: 'a' },
+            { type: 'quarrel', season: 9, target: 'b' },
+            { type: 'childBorn', season: 2, target: 'c' },
+        ]);
+        assert.equals('quarrel,childBorn,married,workGreat', out.map((e) => e.type).join());
+    });
+
+    suite.test('大事標題對照：大中小數值與標題鍵', () => {
+        assert.equals(3, profileEventRank('married'));
+        assert.equals(2, profileEventRank('reconcile'));
+        assert.equals(3, profileEventRank('bigWin'));
+        assert.equals('life.file.major.le_37', majorEventRow('reconcile')!.titleKey);
+        assert.equals('life.file.major.le_02', majorEventRow('bigWin')!.titleKey);
+        for (const r of majorEventRows()) assert.isTrue(LIFE_PROFILE_ZH[r.titleKey] !== undefined);
+    });
+
+    suite.test('結拜顯示不分男女：知交', () => {
+        assert.equals('結拜的知交', LIFE_PROFILE_ZH['life.file.bond.sworn']);
+        assert.equals('life.file.bond.sworn', relationReasonKey({ target: 'a', kind: 'sworn', strength: 80, cause: 'N' }));
     });
 
     suite.test('大事超過四件全部保留，給展開用', () => {
