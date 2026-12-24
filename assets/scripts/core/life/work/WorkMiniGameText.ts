@@ -2,7 +2,7 @@
  * WorkMiniGameText — 打工小遊戲文字的繁中保底（不依賴 cc）。
  *
  * 用途：i18n 尚未載入或缺鍵時，畫面改顯示這裡的繁中原文，不露出 key。
- * 原文與 i18n-requests/work-mini-smithy-1223b.json、work-mini-fishing-1224.json 的 zhTW 欄一致；
+ * 原文與 i18n-requests/work-mini-smithy-1223b.json、work-mini-fishing-1224.json、work-mini-feel-1224.json（、work-mini-herb-1224.json）的 zhTW 欄一致；
  * tests/WorkMiniGameText.test.ts 會逐條比對，改一邊就會紅。
  * life.shop_game.leave 已在四語檔內，這裡只留保底。
  */
@@ -29,6 +29,11 @@ export const WORK_MINI_ZH_TW: Readonly<Record<string, string>> = {
     'work.mini.fishing.result.1': '釣到幾條，還行。',
     'work.mini.fishing.result.2': '滿載而歸！',
     'work.mini.fishing.reward': '領到工錢 {0}',
+    'work.mini.feel.perfect': '正中！',
+    'work.mini.feel.good': '還行',
+    'work.mini.feel.miss': '沒敲到',
+    'work.mini.feel.big': '大成功！',
+    'work.mini.feel.combo': '連擊 {0}',
 };
 
 /** 取保底繁中原文；查不到回傳 key 本身。 */

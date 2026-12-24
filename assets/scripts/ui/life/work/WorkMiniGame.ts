@@ -12,7 +12,8 @@
  * 顏色一律取 ui/coreux/UxStyle.ts 的共用色票，進度條與文字用高對比加描邊，不用橘色。
  */
 import {
-    _decorator, BlockInputEvents, Canvas, Color, Component, Graphics, Label, LabelOutline, Node, UITransform, Vec3, view, Widget,
+    _decorator, BlockInputEvents, Canvas, Color, Component, Graphics, Label, LabelOutline, Node, Tween, tween, UITransform,
+    v3, Vec3, view, Widget,
 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LIFE_WORK } from '../../../core/life/work/LifeWork';
@@ -29,6 +30,9 @@ import {
     type FishingRun,
 } from '../../../core/life/work/FishingMiniGameRules';
 import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
+import {
+    createWorkFeelState, judgeFromPoints, stepWorkFeel, WORK_FEEL_COMBO_KEY, type WorkFeelCue, type WorkFeelState,
+} from '../../../core/life/work/WorkMiniGameFeel';
 
 const { ccclass } = _decorator;
 
@@ -112,6 +116,18 @@ class WorkMiniGameView extends Component {
     lay!: WorkMiniLayout;
     private vw = FALLBACK_W;
     private vh = FALLBACK_H;
+    /** 手感狀態（連擊）；只由 stepWorkFeel 推進 */
+    feel: WorkFeelState = createWorkFeelState();
+    private hitBtn: Node | null = null;
+    private basePos: Vec3 = new Vec3();
+    /** 停格剩餘毫秒：停格期間不推進遊戲時間 */
+    private stopMs = 0;
+    private wallMs = 0;
+    private shakeAmp = 0;
+    private shakeLeftMs = 0;
+    private shakeTotalMs = 1;
+    private flashMs = 0;
+    private particles: Array<{ x: number; y: number; vx: number; vy: number; age: number; life: number; color: Color }> = [];
 
     setup(root: Node, opts: WorkMiniGameOpts, onDone: WorkMiniGameDone, kind: Kind): void {
         this.root = root;
@@ -183,6 +199,7 @@ class WorkMiniGameView extends Component {
         this.vh = vh;
         ui.setContentSize(vw, vh);
         if (!root.getComponent(BlockInputEvents)) root.addComponent(BlockInputEvents); // 蓋住時點不到底下的場景
+        this.basePos = root.position.clone();
     }
 
     /** 清掉舊的子節點後依目前尺寸重排（canvas-resize 時用） */
@@ -223,7 +240,7 @@ class WorkMiniGameView extends Component {
 
         this.lblResult = this.makeLabel(root, 'Result', this.lay.result, fs.result);
         const hitKey = this.kind === 'smithy' ? 'work.mini.smithy.hit' : 'work.mini.fishing.hit';
-        this.makeButton(root, txt(hitKey), this.lay.hit, 40, () => this.onHit());
+        this.hitBtn = this.makeButton(root, txt(hitKey), this.lay.hit, 40, () => this.onHit());
         // 返回鍵在右上
         this.makeButton(root, txt('life.shop_game.leave'), this.lay.leave, 30, () => this.onLeave());
         this.draw();
@@ -248,7 +265,7 @@ class WorkMiniGameView extends Component {
         return lbl;
     }
 
-    private makeButton(parent: Node, label: string, r: WorkMiniRect, fontSize: number, onClick: () => void): void {
+    private makeButton(parent: Node, label: string, r: WorkMiniRect, fontSize: number, onClick: () => void): Node {
         const n = new Node('Btn');
         n.layer = parent.layer;
         n.addComponent(UITransform).setContentSize(r.w, r.h);
@@ -275,13 +292,20 @@ class WorkMiniGameView extends Component {
         n.setPosition(r.x, r.y, 0);
         n.on(Node.EventType.TOUCH_START, onClick, this);
         parent.addChild(n);
+        return n;
     }
 
     update(dt: number): void {
         if (this.phase !== 'play') return;
-        this.elapsedMs += dt * 1000;
-        if (this.smithy) tickSmithy(this.smithy, this.elapsedMs);
-        else if (this.fishing) tickFishing(this.fishing, this.elapsedMs);
+        this.wallMs += dt * 1000;
+        this.stepFx(dt);
+        if (this.stopMs > 0) {
+            this.stopMs -= dt * 1000; // 停格：遊戲時間不前進
+        } else {
+            this.elapsedMs += dt * 1000;
+            if (this.smithy) tickSmithy(this.smithy, this.elapsedMs);
+            else if (this.fishing) tickFishing(this.fishing, this.elapsedMs);
+        }
         this.draw();
         // 結果欄：開場先空白，遊戲進行中才寫「等魚／咬鉤」提示
         if (this.phase === 'play' && this.fishing) {
@@ -290,12 +314,117 @@ class WorkMiniGameView extends Component {
         this.checkEnd();
     }
 
+    private scoreNow(): number {
+        return this.smithy ? this.smithy.score : this.fishing ? this.fishing.score : 0;
+    }
+
     private onHit(): void {
         if (this.phase !== 'play') return;
+        const before = this.scoreNow();
         if (this.smithy) swingSmithy(this.smithy, this.elapsedMs);
         else if (this.fishing) swingFishing(this.fishing, this.elapsedMs);
+        const judge = judgeFromPoints(this.scoreNow() - before);
+        const r = stepWorkFeel(this.feel, judge);
+        this.feel = r.state;
+        this.applyCue(r.cue);
         this.draw();
         this.checkEnd();
+    }
+
+    /** 把手感 cue 變成演出：震動、停格、縮放彈跳、粒子、浮字、連擊、大成功閃光 */
+    private applyCue(cue: WorkFeelCue): void {
+        this.shakeAmp = cue.shakePx;
+        this.shakeTotalMs = Math.max(1, cue.shakeMs);
+        this.shakeLeftMs = cue.shakeMs;
+        this.stopMs = Math.max(this.stopMs, cue.hitStopMs);
+        if (this.hitBtn) {
+            Tween.stopAllByTarget(this.hitBtn);
+            this.hitBtn.setScale(1, 1, 1);
+            tween(this.hitBtn)
+                .to(0.05, { scale: v3(cue.scale, cue.scale, 1) })
+                .to(0.12, { scale: v3(1, 1, 1) })
+                .start();
+        }
+        const v = this.lay.visual;
+        const cx = v.x;
+        const cy = v.y;
+        const color = cue.judge === 'perfect' ? hexColor(UX_TEXT.hi) : cue.judge === 'good' ? hexColor(UX_TEXT.cream) : hexColor(UX_TEXT.dim);
+        const n = cue.particles;
+        for (let i = 0; i < n; i++) {
+            const ang = (i / Math.max(1, n)) * Math.PI * 2;
+            const sp = 120 + 60 * (i % 3);
+            this.particles.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp + 80, age: 0, life: 0.55, color });
+        }
+        if (cue.bigSuccess) this.flashMs = 220;
+        this.spawnFloat(txt(cue.floatTextKey), cue.bigSuccess ? 56 : 34, color, cx, cy + 10);
+        if (cue.comboText) {
+            this.spawnFloat(txt(WORK_FEEL_COMBO_KEY, cue.comboText.arg), 30, hexColor(UX_TEXT.hi), cx, cy - 70);
+        }
+    }
+
+    /** 浮字：向上飄、放大後移除（Label＋黑描邊，高對比） */
+    private spawnFloat(text: string, size: number, color: Color, x: number, y: number): void {
+        const n = new Node('Float');
+        n.layer = this.root.layer;
+        n.addComponent(UITransform).setContentSize(this.vw * 0.8, size * 2);
+        const lbl = n.addComponent(Label);
+        lbl.string = text;
+        lbl.fontSize = size;
+        lbl.lineHeight = Math.round(size * 1.2);
+        lbl.color = color;
+        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
+        lbl.verticalAlign = Label.VerticalAlign.CENTER;
+        lbl.overflow = Label.Overflow.SHRINK;
+        const outline = n.addComponent(LabelOutline);
+        outline.color = C_INK;
+        outline.width = 3;
+        n.setPosition(x, y, 0);
+        n.setScale(0.6, 0.6, 1);
+        this.root.addChild(n);
+        tween(n)
+            .to(0.12, { scale: v3(1.15, 1.15, 1) })
+            .to(0.1, { scale: v3(1, 1, 1) })
+            .by(0.5, { position: v3(0, 80, 0) })
+            .call(() => { if (n.isValid) n.destroy(); })
+            .start();
+    }
+
+    /** 每幀推進震動、粒子、閃光（停格時震動與粒子照常） */
+    private stepFx(dt: number): void {
+        const ms = dt * 1000;
+        if (this.shakeLeftMs > 0) {
+            this.shakeLeftMs -= ms;
+            const amp = this.shakeAmp * Math.max(0, this.shakeLeftMs) / this.shakeTotalMs;
+            this.root.setPosition(
+                this.basePos.x + Math.sin(this.wallMs / 14) * amp,
+                this.basePos.y + Math.cos(this.wallMs / 19) * amp * 0.6,
+                0,
+            );
+            if (this.shakeLeftMs <= 0) this.root.setPosition(this.basePos.x, this.basePos.y, 0);
+        }
+        this.flashMs = Math.max(0, this.flashMs - ms);
+        for (const p of this.particles) {
+            p.age += dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy -= 520 * dt;
+        }
+        this.particles = this.particles.filter((p) => p.age < p.life);
+    }
+
+    /** 粒子與大成功閃光（畫在 Bar 圖層，浮字與按鈕在其上） */
+    private drawFx(g: Graphics): void {
+        if (this.flashMs > 0) {
+            g.fillColor = hexColor(UX_TEXT.hi, Math.round(90 * this.flashMs / 220));
+            g.rect(-this.vw / 2, -this.vh / 2, this.vw, this.vh);
+            g.fill();
+        }
+        for (const p of this.particles) {
+            const a = Math.round(255 * (1 - p.age / p.life));
+            g.fillColor = new Color(p.color.r, p.color.g, p.color.b, a);
+            g.circle(p.x, p.y, 4);
+            g.fill();
+        }
     }
 
     private onLeave(): void {
@@ -342,6 +471,7 @@ class WorkMiniGameView extends Component {
 
         if (this.smithy) this.drawSmithy();
         else this.drawFishing();
+        this.drawFx(this.g);
     }
 
     private drawSmithy(): void {
