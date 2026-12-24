@@ -19,6 +19,7 @@ import { isFixedTileState } from "../shared/TileStateRules";
 import type { WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
 import type { SalvageTotals } from "../../core/systems/StrategistHud";
 import { FORTRESS_MAX_HP } from "../../core/systems/FortressBarView";
+import { OugiState } from '../shared/OugiState';
 
 export interface GridCell {
   lane: number;
@@ -91,6 +92,8 @@ export interface ActionResetState {
 
 export class BattleState {
   public readonly cells: GridCell[] = [];
+  /** 奧義文字效果的戰中狀態（OugiState） */
+  public readonly ougi = new OugiState();
   public readonly units = new Map<string, TroopUnit>();
   public readonly tileBuffs = new Map<string, TileBuff>();
   public readonly tileEffects = new Map<string, TileEffect>();
@@ -252,6 +255,7 @@ export class BattleState {
     this.weatherSchedule = [];
     this.battleTactic = battleTactic ?? BattleTactic.Normal;
     this.sceneFlags = { stealthOpenTurns: 0, nightRaid: false, nightRaidOpenTurns: 0 };
+    this.ougi.clear();
     this.controlledUnits.clear();
     this.fallenUnits = [];
     this.visionRadius = null;
@@ -334,6 +338,7 @@ export class BattleState {
   /** 控制敵兵 turns 回合（PROG-2-1335 挾天子令）：陣營改為施放者陣營，期滿由 tickControlledUnits 換回 */
   public controlUnit(unit: TroopUnit, casterFaction: Faction, turns: number): boolean {
     if (unit.faction === casterFaction || this.controlledUnits.has(unit.id)) return false;
+    if (this.ougi.isControlImmune(unit.id)) return false;
     this.controlledUnits.set(unit.id, { originalFaction: unit.faction, turnsLeft: turns });
     unit.faction = casterFaction;
     return true;

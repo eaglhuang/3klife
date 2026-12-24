@@ -1,0 +1,74 @@
+// @spec-source → 奧義系統.md (doc_spec_0030)；PROG-2 奧義「文字即效果」(2026-12-24 使用者定案)
+/**
+ * OugiState — 個人奧義文字效果的戰中狀態（只活在這一場戰鬥，不寫存檔）。
+ * 所有回合數在「一整輪結束」（我方＋敵方）時倒數。
+ * Unity 對照：像掛在戰場 Manager 上的一組執行期 Dictionary，BattleState.reset 時清掉。
+ */
+import { APTITUDE_MODIFIERS, type ResolvedAptitude } from '../../core/systems/BattleAptitude';
+import { Faction, TerrainType } from '../../core/config/Constants';
+
+export interface OugiMark { faction: Faction; bonus: number; turnsLeft: number; }
+export interface OugiStealth { unitId: string | null; turnsLeft: number; }
+export interface OugiShock { faction: Faction; unitId: string; pct: number; turnsLeft: number; }
+
+export class OugiState {
+    /** 弱點標記：被標記單位 id */
+    public readonly marks = new Map<string, OugiMark>();
+    public readonly stealth = new Map<Faction, OugiStealth>();
+    /** 魅惑：單位 id → 剩餘回合 */
+    public readonly charmed = new Map<string, number>();
+    public charmMissChance = 0.25;
+    /** 閃避提升：單位 id → 剩餘回合 */
+    public readonly dodge = new Map<string, number>();
+    public dodgeBonus = 0.3;
+    /** 無雙狀態（免控＋震盪）：單位 id */
+    public readonly shocks = new Map<string, OugiShock>();
+    /** 水域／平原加成翻倍：陣營 → 剩餘回合 */
+    public readonly riverPlainBoost = new Map<Faction, number>();
+    /** 無效化敵方群體技能次數 */
+    public readonly nullify = new Map<Faction, number>();
+    /** 吸收遠程攻擊：陣營 → 剩餘回合 */
+    public readonly absorbRanged = new Map<Faction, number>();
+    /** 全場水域：原地形備份 */
+    public water: { turnsLeft: number; original: Map<string, TerrainType> } | null = null;
+
+    public isStealthedUnit(unitId: string): boolean {
+        for (const s of this.stealth.values()) if (s.unitId === unitId) return true;
+        return false;
+    }
+
+    public isControlImmune(unitId: string): boolean {
+        return this.shocks.has(unitId);
+    }
+
+    public clear(): void {
+        this.marks.clear();
+        this.stealth.clear();
+        this.charmed.clear();
+        this.dodge.clear();
+        this.shocks.clear();
+        this.riverPlainBoost.clear();
+        this.nullify.clear();
+        this.absorbRanged.clear();
+        this.water = null;
+    }
+}
+
+/** 回合倒數共用：值減 1，歸零移除 */
+export function countDown<K>(map: Map<K, number>): void {
+    for (const [key, turns] of Array.from(map)) {
+        if (turns <= 1) map.delete(key);
+        else map.set(key, turns - 1);
+    }
+}
+
+/** 地形適性的正加成翻倍（攻、防、移動）；負面適性不動 */
+export function doubleTerrainBonus(aptitude: ResolvedAptitude): ResolvedAptitude {
+    const t = APTITUDE_MODIFIERS[aptitude.terrain];
+    return {
+        ...aptitude,
+        attackMultiplier: t.atk > 0 ? aptitude.attackMultiplier * (1 + 2 * t.atk) / (1 + t.atk) : aptitude.attackMultiplier,
+        defenseMultiplier: t.def > 0 ? aptitude.defenseMultiplier * (1 + 2 * t.def) / (1 + t.def) : aptitude.defenseMultiplier,
+        moveDelta: aptitude.moveDelta + Math.max(0, t.move),
+    };
+}

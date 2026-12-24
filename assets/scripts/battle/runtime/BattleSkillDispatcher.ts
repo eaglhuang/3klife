@@ -36,7 +36,7 @@ import {
 import { services } from '../../core/managers/ServiceLoader';
 import { dispatchSpecialRule, type SpecialRuleDispatchResult } from '../skills/special/SpecialRuleDispatch';
 import type { UltimateSpecialRuleDef } from '../../shared/SkillRuntimeContract';
-import { selfBurstBlocksEffect, startSelfBurst } from '../shared/SelfBurstWindow';
+import { isControlEffect, selfBurstBlocksEffect, startSelfBurst } from '../shared/SelfBurstWindow';
 import { startTeamAura, teamAuraResistsDebuff } from '../shared/TeamAura';
 import { resolveTeamRecover } from '../shared/TeamRecover';
 import { MORALE_DURATION_TURNS } from '../shared/Morale';
@@ -51,6 +51,7 @@ export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 export const VITALITY_EXHAUSTED_LINE = '精力耗盡，無法發動戰法';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
 import { markPendingComboUltimate } from '../shared/ComboCutinCap';
+import { consumeOugiNullify, ougiTextEffectOf } from './OugiTextEffects';
 import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
 
@@ -105,6 +106,8 @@ export class BattleSkillDispatcher {
   /** 施放期間的副將；null 代表由主將施放。只在 withDeputyCaster 內有值 */
   private deputyCaster: GeneralUnit | null = null;
   private quietBlock = false;
+  /** 上一次施放被「曲有誤周郎顧」看破：資源照扣，但不套任何後續效果 */
+  private lastCastNullified = false;
 
   constructor(
     private readonly context: BattleSkillDispatcherContext,
@@ -168,7 +171,7 @@ export class BattleSkillDispatcher {
 
     const result = this.executeBattleSkillRequest(this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options));
     // 自身爆發家族奧義施放成功後開窗（SYS-SKILL-ULT-0001）；非爆發奧義 startSelfBurst 原樣回傳
-    if (result.applied && options.ultimateId) {
+    if (result.applied && options.ultimateId && !this.lastCastNullified) {
       const state = this.context.state;
       const before = state.getSelfBurst(casterFaction);
       const after = startSelfBurst(before, options.ultimateId);
@@ -228,6 +231,7 @@ export class BattleSkillDispatcher {
       for (const effect of massDebuffStatusesFor(params, i)) {
         // 與單體 debuff 同規則：爆發免控、全隊抗性先判
         if (selfBurstBlocksEffect(state.getSelfBurst(opponent), effect)) continue;
+        if (state.ougi.isControlImmune(t.id) && isControlEffect(effect)) continue;
         if (teamAuraResistsDebuff(state.getTeamAura(opponent), effect, svc.session.randomSource())) continue;
         svc.buff.applyBuff(t.id, effect, params.statusTurns);
         svc.event.emit(EVENT_NAMES.BuffApplied, { unitId: t.id, effect, turns: params.statusTurns });
@@ -377,6 +381,8 @@ export class BattleSkillDispatcher {
       ?? this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options);
     if (!isBattleSkillImplemented(request.battleSkillId)) return null;
     if (!checkTacticWeather(resolveBattleSkillProfile(request.battleSkillId)?.tags ?? [], this.context.state.weather).allowed) return null;
+    // 文字效果奧義不走共用戰法結算，用共用戰法算出來的預覽會是錯的
+    if (ougiTextEffectOf(request.ultimateId)) return null;
     if (!this.checkTacticConditions(request).ok) return null;
     const usedKey = this.usedUltimateKey(request);
     if (usedKey && this.usedUltimates.has(usedKey)) return null;
@@ -479,7 +485,7 @@ export class BattleSkillDispatcher {
       };
     }
     const { request: ultimateRequest, combo } = this.withUltimateModifiers(request);
-    const executed = this.skillExecutor.execute(ultimateRequest, this.buildBattleSkillExecutionContext());
+    const executed = this.executeEffect(ultimateRequest);
     const comboLine = combo && executed.applied
       ? comboUltimateLogLine(combo, (key, ...args) => services().i18n.t(key, ...args))
       : null;
@@ -492,9 +498,28 @@ export class BattleSkillDispatcher {
         services().event.emit(EVENT_NAMES.BattleSkillNotice, comboLine);
         markPendingComboUltimate(); // 只給畫面層限制 cut-in 時長，不影響結算
       }
-      return this.tryAncestralSpirit(ultimateRequest, announced);
+      return this.lastCastNullified ? announced : this.tryAncestralSpirit(ultimateRequest, announced);
     }
     return result;
+  }
+
+  /** 看破 → 文字效果奧義（依 ultimateId）→ 共用戰法執行器 */
+  private executeEffect(request: BattleSkillRequest): SkillExecutionResult {
+    const context = this.buildBattleSkillExecutionContext();
+    const { state } = this.context;
+    const faction = this.resolveCasterGeneral(request)?.faction ?? (request.ownerUid as Faction);
+    const nullified = consumeOugiNullify(state, faction, request);
+    this.lastCastNullified = !!nullified;
+    if (nullified) return nullified;
+    const effect = request.sourceType === SkillSourceType.Ultimate ? ougiTextEffectOf(request.ultimateId) : null;
+    if (!effect) return this.skillExecutor.execute(request, context);
+    const playerUnitId = this.context.getPlayerGeneralUnitId();
+    const enemyUnitId = this.context.getEnemyGeneralUnitId();
+    return effect({
+      request, context, state, faction,
+      generalUnitId: faction === Faction.Player ? playerUnitId : enemyUnitId,
+      enemyGeneralUnitId: faction === Faction.Player ? enemyUnitId : playerUnitId,
+    });
   }
 
   /**
@@ -799,6 +824,7 @@ export class BattleSkillDispatcher {
       applyBuff: (unit: TroopUnit, effect: StatusEffect, turns: number) => {
         // 自身爆發免控（SYS-SKILL-ULT-0001）：窗口期間擋下控制類狀態
         if (selfBurstBlocksEffect(state.getSelfBurst(unit.faction), effect)) return;
+        if (state.ougi.isControlImmune(unit.id) && isControlEffect(effect)) return;
         const svc = services();
         // 全隊抗性（曹植建安風骨，SYS-SKILL-ULT-0003）：負面狀態依機率抵抗，擲骰走戰場亂數源
         if (teamAuraResistsDebuff(state.getTeamAura(unit.faction), effect, svc.session.randomSource())) return;

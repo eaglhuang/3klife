@@ -1,0 +1,248 @@
+/**
+ * UltimateTextEffects — 個人奧義「文字即效果」的最小行為測試（每招一條）。
+ * 透過 BattleController 走正式施放流程；敵我部隊直接放到棋盤上。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { assert, TestSuite } from './TestRunner';
+import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
+import { EVENT_NAMES, Faction, StatusEffect, TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
+import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { SkillSourceType, type CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
+
+const ULTIMATES = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'master', 'ultimate-definitions.json'), 'utf-8')) as { data: CanonicalUltimateDefinition[] }).data;
+
+function general(id: string, faction: Faction, cha: number): GeneralUnit {
+    return new GeneralUnit({
+        id, name: id, faction, hp: 100000, maxSp: 100, initialSp: 0, str: 90, int: 80, lea: 70, cha,
+        skillId: 'none', battlePrimarySkillId: 'none', tacticSlots: [],
+    } as unknown as GeneralConfig);
+}
+
+function unit(id: string, faction: Faction, lane: number, depth: number, stats: { hp?: number; attack?: number; attackRange?: number } = {}): TroopUnit {
+    const u = new TroopUnit(id, TroopType.Infantry, faction, { hp: stats.hp ?? 1000, attack: stats.attack ?? 100, defense: 0, moveRange: 0, attackRange: stats.attackRange ?? 1 });
+    u.moveTo(lane, depth);
+    return u;
+}
+
+function setup(units: TroopUnit[], random = 0.99): BattleController {
+    services().initialize();
+    services().session.setRandomSource(() => random);
+    seedUltimateDataForHeadless(ULTIMATES, {});
+    const ctrl = new BattleController();
+    ctrl.initBattle(general('p', Faction.Player, 90), general('e', Faction.Enemy, 60));
+    ctrl.state.playerGeneral!.currentSp = ctrl.state.playerGeneral!.maxSp;
+    for (const u of units) ctrl.state.addUnit(u);
+    return ctrl;
+}
+
+function cast(ctrl: BattleController, ultimateId: string): boolean {
+    const def = ULTIMATES.find((u) => u.id === ultimateId) as CanonicalUltimateDefinition;
+    return ctrl.triggerPlayerBattleSkill(def.battleSkillId as string, SkillSourceType.Ultimate, { targetMode: def.targetMode as never, ultimateId });
+}
+
+function has(id: string, effect: StatusEffect): boolean {
+    return services().buff.hasBuff(id, effect);
+}
+
+/** 直接觸發整輪結束的倒數（不跑移動與交戰） */
+function endRound(ctrl: BattleController): void {
+    (ctrl as unknown as { finalizeRuntimeTurnCycle(): void }).finalizeRuntimeTurnCycle();
+}
+
+/** 走正式傷害入口打一下 */
+function strike(ctrl: BattleController, target: TroopUnit, damage: number, attacker: TroopUnit): void {
+    (ctrl as unknown as { combatResolver: { applyUnitDamage(u: TroopUnit, d: number, f: Faction, o: object): void } }).combatResolver
+        .applyUnitDamage(target, damage, attacker.faction, { attackerId: attacker.id, attackerLane: attacker.lane, attackerDepth: attacker.depth, allowDamageLink: true });
+}
+
+const P = Faction.Player;
+const E = Faction.Enemy;
+
+export function createUltimateTextEffectsSuite(): TestSuite {
+    const suite = new TestSuite('UltimateTextEffects (奧義文字即效果)');
+
+    suite.test('呂布天下無雙：只打一個目標，扣最大 HP 80%', () => {
+        const a = unit('a', E, 2, 5); const b = unit('b', E, 1, 5, { hp: 500 });
+        a.currentHp = 900;
+        const ctrl = setup([a, b]);
+        assert.isTrue(cast(ctrl, 'ult-lu-bu-5'));
+        assert.equals(100, a.currentHp);
+        assert.equals(500, b.currentHp);
+    });
+
+    suite.test('司馬懿狼顧之相：不直接扣血，之後我方打他 +35%', () => {
+        const a = unit('a', E, 2, 5); const me = unit('me', P, 2, 1);
+        const ctrl = setup([a, me]);
+        assert.isTrue(cast(ctrl, 'ult-sima-yi-1'));
+        assert.equals(1000, a.currentHp);
+        strike(ctrl, a, 100, me);
+        assert.equals(865, a.currentHp);
+    });
+
+    suite.test('貂蟬紅顏絕計：最高攻敵軍的 30% 攻擊轉成自身護盾', () => {
+        const me = unit('me', P, 2, 1);
+        const ctrl = setup([me, unit('a', E, 2, 5, { attack: 200 }), unit('b', E, 1, 5)]);
+        assert.isTrue(cast(ctrl, 'ult-diao-chan-4'));
+        assert.equals(60, me.shield);
+    });
+
+    suite.test('諸葛亮空城退敵：全敵後退 3 格並減速，不扣血', () => {
+        const a = unit('a', E, 2, 2); const b = unit('b', E, 2, 3);
+        const ctrl = setup([a, b]);
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-4'));
+        assert.equals(6, b.depth);
+        assert.equals(5, a.depth);
+        assert.isTrue(has('a', StatusEffect.Slow) && has('b', StatusEffect.Slow));
+        assert.equals(1000, a.currentHp);
+    });
+
+    suite.test('張飛蛇矛裂陣：直線敵軍吃三段傷害，不暈眩', () => {
+        const a = unit('a', E, 2, 4, { hp: 100000 });
+        const ctrl = setup([unit('me', P, 2, 0), a]);
+        let hits = 0;
+        services().event.on(EVENT_NAMES.UnitDamaged, () => { hits += 1; });
+        assert.isTrue(cast(ctrl, 'ult-zhang-fei-3'));
+        assert.isTrue(a.currentHp < 100000);
+        assert.isFalse(has('a', StatusEffect.Stun));
+        assert.equals(3, hits);
+    });
+
+    suite.test('張飛長坂戰神：周圍敵軍持續震盪、遠的不受傷，期間免控', () => {
+        const me = unit('me', P, 2, 2); const near = unit('near', E, 2, 3); const far = unit('far', E, 2, 6);
+        const ctrl = setup([me, near, far]);
+        assert.isTrue(cast(ctrl, 'ult-zhang-fei-5'));
+        assert.equals(950, near.currentHp);
+        assert.equals(1000, far.currentHp);
+        ctrl['skillDispatcher'].buildBattleSkillExecutionContext().applyBuff(me, StatusEffect.Stun, 2);
+        assert.isFalse(has('me', StatusEffect.Stun));
+        endRound(ctrl);
+        assert.equals(900, near.currentHp);
+    });
+
+    suite.test('趙雲單騎救主：瀕死友軍撤回後方並回 30% HP；沒有瀕死友軍就不生效', () => {
+        const hurt = unit('hurt', P, 1, 4);
+        const ctrl = setup([hurt, unit('a', E, 2, 6)]);
+        assert.isFalse(cast(ctrl, 'ult-zhao-yun-2'));
+        hurt.currentHp = 100;
+        assert.isTrue(cast(ctrl, 'ult-zhao-yun-2'));
+        assert.equals(400, hurt.currentHp);
+        assert.equals(1, hurt.depth);
+    });
+
+    suite.test('孫權制衡吳都：敵方增益轉到我方', () => {
+        const me = unit('me', P, 2, 1); const a = unit('a', E, 2, 5);
+        const ctrl = setup([me, a]);
+        a.shield = 80;
+        services().buff.applyBuff('a', StatusEffect.Haste, 2);
+        assert.isTrue(cast(ctrl, 'ult-sun-quan-3'));
+        assert.equals(80, me.shield);
+        assert.equals(0, a.shield);
+        assert.isTrue(has('me', StatusEffect.Haste) && !has('a', StatusEffect.Haste));
+    });
+
+    suite.test('貂蟬閉月傾城：只魅惑前排', () => {
+        const ctrl = setup([unit('front', E, 2, 3), unit('back', E, 2, 5)]);
+        assert.isTrue(cast(ctrl, 'ult-diao-chan-1'));
+        assert.isTrue(ctrl.state.ougi.charmed.has('front'));
+        assert.isFalse(ctrl.state.ougi.charmed.has('back'));
+    });
+
+    suite.test('曹操天下歸心：擲骰成功者倒向我方，失敗者不動', () => {
+        const a = unit('a', E, 2, 5);
+        assert.isTrue(cast(setup([a], 0), 'ult-cao-cao-5'));
+        assert.equals(P, a.faction);
+        const b = unit('b', E, 2, 5);
+        assert.isTrue(cast(setup([b], 0.99), 'ult-cao-cao-5'));
+        assert.equals(E, b.faction);
+    });
+
+    suite.test('司馬懿韜光養晦：隱匿到回合結束，現身回滿 SP', () => {
+        const me = unit('me', P, 2, 1);
+        const ctrl = setup([me]);
+        assert.isTrue(cast(ctrl, 'ult-sima-yi-2'));
+        assert.isTrue(ctrl.state.ougi.isStealthedUnit('me'));
+        ctrl.state.playerGeneral!.currentSp = 0;
+        endRound(ctrl);
+        assert.isFalse(ctrl.state.ougi.isStealthedUnit('me'));
+        assert.equals(100, ctrl.state.playerGeneral!.currentSp);
+    });
+
+    suite.test('司馬懿反間奪心：1 名敵軍倒戈 2 回合', () => {
+        const a = unit('a', E, 2, 5);
+        const ctrl = setup([a, unit('b', E, 1, 5, { attack: 10 })]);
+        assert.isTrue(cast(ctrl, 'ult-sima-yi-3'));
+        assert.equals(P, a.faction);
+        endRound(ctrl);
+        endRound(ctrl);
+        assert.equals(E, a.faction);
+    });
+
+    suite.test('貂蟬連環離間：兩名敵軍互相分攤傷害', () => {
+        const a = unit('a', E, 2, 5); const b = unit('b', E, 1, 5); const me = unit('me', P, 2, 1);
+        const ctrl = setup([a, b, me]);
+        assert.isTrue(cast(ctrl, 'ult-diao-chan-2'));
+        strike(ctrl, a, 100, me);
+        assert.equals(950, b.currentHp);
+        strike(ctrl, b, 100, me);
+        assert.equals(850, a.currentHp);
+    });
+
+    suite.test('曹植洛神賦影：自身閃避提升，最近敵軍失去行動 1 回合', () => {
+        const ctrl = setup([unit('me', P, 2, 1), unit('near', E, 2, 3), unit('far', E, 2, 6)]);
+        assert.isTrue(cast(ctrl, 'ult-cao-zhi-2'));
+        assert.isTrue(ctrl.state.ougi.dodge.has('me'));
+        assert.isTrue(has('near', StatusEffect.Stun));
+        assert.isFalse(has('far', StatusEffect.Stun));
+    });
+
+    suite.test('關羽水淹七軍：全場水域 2 回合後復原，非水戰敵軍扣 30%', () => {
+        const a = unit('a', E, 2, 5);
+        const ctrl = setup([a]);
+        assert.isTrue(cast(ctrl, 'ult-guan-yu-3'));
+        assert.equals(700, a.currentHp);
+        assert.equals(TerrainType.River, ctrl.state.getCell(0, 0)!.terrain);
+        endRound(ctrl);
+        assert.equals(TerrainType.River, ctrl.state.getCell(0, 0)!.terrain);
+        endRound(ctrl);
+        assert.equals(TerrainType.Plain, ctrl.state.getCell(0, 0)!.terrain);
+    });
+
+    suite.test('孫權江東帝業：我方水域地形防禦加成翻倍，敵方不變', () => {
+        const me = unit('me', P, 2, 1); const a = unit('a', E, 2, 5);
+        const ctrl = setup([me, a]);
+        ctrl.state.getCell(2, 1)!.terrain = TerrainType.River;
+        ctrl.state.getCell(2, 5)!.terrain = TerrainType.River;
+        assert.isTrue(cast(ctrl, 'ult-sun-quan-5'));
+        const resolver = (ctrl as unknown as { combatResolver: { getUnitTerrainDefenseMultiplier(u: TroopUnit): number } }).combatResolver;
+        assert.isTrue(Math.abs(resolver.getUnitTerrainDefenseMultiplier(me) - 1.05) < 1e-9);
+        assert.equals(1, resolver.getUnitTerrainDefenseMultiplier(a));
+    });
+
+    suite.test('周瑜曲有誤周郎顧：敵方下一次群體技能無效，只擋一次', () => {
+        const me = unit('me', P, 2, 1);
+        const ctrl = setup([me, unit('a', E, 2, 5)]);
+        assert.isTrue(cast(ctrl, 'ult-zhou-yu-2'));
+        const enemyCast = () => ctrl['skillDispatcher'].dispatchDirectBattleSkill('zhang-fei-roar', SkillSourceType.SeedTactic, E);
+        assert.isTrue(enemyCast().applied);
+        assert.isFalse(has('me', StatusEffect.Stun));
+        enemyCast();
+        assert.isTrue(has('me', StatusEffect.Stun));
+    });
+
+    suite.test('諸葛亮草船借箭：遠程攻擊被吸收，近戰照打', () => {
+        const me = unit('me', P, 2, 1);
+        const archer = unit('archer', E, 2, 5, { attackRange: 3 }); const melee = unit('melee', E, 2, 2);
+        const ctrl = setup([me, archer, melee]);
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-2'));
+        strike(ctrl, me, 100, archer);
+        assert.equals(1000, me.currentHp);
+        strike(ctrl, me, 100, melee);
+        assert.equals(900, me.currentHp);
+    });
+
+    return suite;
+}

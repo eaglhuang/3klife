@@ -1,0 +1,475 @@
+// @spec-source → 奧義系統.md (doc_spec_0030)；PROG-2 奧義「文字即效果」(2026-12-24 使用者定案)
+/**
+ * OugiTextEffects — 「文字與效果不符者以文字為準」的個人奧義結算。
+ * 以 ultimateId 分流：列在 OUGI_TEXT_EFFECTS 的奧義不走共用 battleSkillId 的 resolver，
+ * 其他共用同一招的奧義完全不受影響。下列數值規格沒寫，取最接近的既有招式（暫定）。
+ *
+ * Unity 對照：像 Dictionary<ultimateId, IAbilityEffect>，查到就用專屬效果，查不到走通用流程。
+ */
+import { EVENT_NAMES, Faction, GAME_CONFIG, StatusEffect, TerrainType, TroopType } from '../../core/config/Constants';
+import type { TroopUnit } from '../../core/models/TroopUnit';
+import { services } from '../../core/managers/ServiceLoader';
+import { terrainGradeOf, battleAptitudeProfileOf } from '../../core/systems/BattleAptitude';
+import { BattleSkillTargetMode, type BattleSkillRequest, type SkillExecutionResult } from '../../shared/SkillRuntimeContract';
+import type { BattleSkillExecutionContext } from '../skills/BattleSkillResolver';
+import { BattleSkillDamageResolver } from '../skills/BattleSkillDamageResolver';
+import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
+import { BattleSkillTargetSelector } from '../skills/BattleSkillTargetSelector';
+import type { BattleState } from '../models/BattleState';
+import { selectSingleTarget } from '../shared/SingleExecute';
+import { countDown } from '../shared/OugiState';
+
+export const OUGI_PARAMS = {
+    luBuPurePct: 0.8,
+    markBonus: 0.35,
+    markTurns: 2,
+    drainPct: 0.3,
+    knockbackCells: 3,
+    slowTurns: 2,
+    shockPct: 0.05,
+    shockTurns: 3,
+    rescueThreshold: 0.3,
+    rescueHealPct: 0.3,
+    charmMissChance: 0.25,
+    charmTurns: 2,
+    surrenderBase: 0.2,
+    surrenderMax: 0.6,
+    surrenderTurns: 9999,
+    stealthTurns: 1,
+    defectTurns: 2,
+    linkShareRatio: 0.5,
+    dodgeBonus: 0.3,
+    dodgeTurns: 1,
+    luoShenCharmTurns: 1,
+    waterTurns: 2,
+    waterDamagePct: 0.3,
+    boostTurns: 3,
+    absorbTurns: 1,
+} as const;
+
+export interface OugiEffectInput {
+    request: BattleSkillRequest;
+    context: BattleSkillExecutionContext;
+    state: BattleState;
+    faction: Faction;
+    /** 施放方主將化身的單位 id；沒有上場時為 null */
+    generalUnitId: string | null;
+    /** 對方主將化身的單位 id；招降與倒戈不能選它 */
+    enemyGeneralUnitId: string | null;
+}
+
+/**
+ * 回合在「整輪結束」倒數。敵方是在自己的回合施放，若不多給 1 回合，只維持到該輪結束的防禦效果等於沒有作用。
+ */
+function guardTurns(i: OugiEffectInput, turns: number): number {
+    return i.faction === Faction.Enemy ? turns + 1 : turns;
+}
+
+type OugiDelta = SkillExecutionResult['deltas'][number];
+type OugiEffect = (input: OugiEffectInput) => SkillExecutionResult;
+
+const POSITIVE_EFFECTS: readonly StatusEffect[] = [StatusEffect.Haste, StatusEffect.Fortified, StatusEffect.Invincible];
+const GROUP_TARGET_MODES: readonly BattleSkillTargetMode[] = [
+    BattleSkillTargetMode.EnemyAll, BattleSkillTargetMode.Line, BattleSkillTargetMode.Fan, BattleSkillTargetMode.Area,
+    BattleSkillTargetMode.Tile, BattleSkillTargetMode.AdjacentTiles, BattleSkillTargetMode.AroundSelf,
+];
+
+function opponentOf(faction: Faction): Faction {
+    return faction === Faction.Player ? Faction.Enemy : Faction.Player;
+}
+
+/** 前進方向（我方 +1、敵方 −1，與自動移動階段一致） */
+function forwardOf(faction: Faction): number {
+    return faction === Faction.Player ? 1 : -1;
+}
+
+function alive(units: TroopUnit[]): TroopUnit[] {
+    return units.filter((u) => !u.isDead());
+}
+
+function foesOf(i: OugiEffectInput): TroopUnit[] {
+    return alive(i.context.getOpposingUnits(i.faction));
+}
+
+function alliesOf(i: OugiEffectInput): TroopUnit[] {
+    return alive(i.context.getFactionUnits(i.faction));
+}
+
+/** 「自身」＝主將化身；沒上場時用己方最前面的部隊代表 */
+function selfUnit(i: OugiEffectInput): TroopUnit | null {
+    const general = i.generalUnitId ? i.context.getUnit(i.generalUnitId) : null;
+    if (general && !general.isDead() && general.faction === i.faction) return general;
+    const dir = forwardOf(i.faction);
+    return alliesOf(i).sort((a, b) => (b.depth - a.depth) * dir || a.lane - b.lane)[0] ?? null;
+}
+
+function lockedOr(units: TroopUnit[], uid: string | null | undefined): TroopUnit | null {
+    return uid ? units.find((u) => u.id === uid) ?? null : null;
+}
+
+function byAttackDesc(units: TroopUnit[]): TroopUnit[] {
+    return units.sort((a, b) => b.getEffectiveAttack() - a.getEffectiveAttack() || (a.id < b.id ? -1 : 1));
+}
+
+function lowestHp(units: TroopUnit[], lockedId: string | null | undefined): TroopUnit | null {
+    return selectSingleTarget(units.map((u) => ({ id: u.id, currentHp: u.currentHp, maxHp: u.getEffectiveMaxHp(), attack: 0, isDead: () => u.isDead(), unit: u })), 'lowest-hp-ratio', lockedId ?? null)?.unit ?? null;
+}
+
+function done(i: OugiEffectInput, deltas: OugiDelta[], lines: string[]): SkillExecutionResult {
+    i.context.emitSkillEffect(i.request.battleSkillId, i.faction);
+    return {
+        requestId: `${i.request.ownerUid}:${i.request.battleSkillId}`,
+        battleSkillId: i.request.battleSkillId,
+        applied: true,
+        deltas,
+        battleLogLines: lines.map((line) => `${i.request.ultimateId}:${line}`),
+    };
+}
+
+/** 沒有合法目標：不生效、不扣任何資源 */
+function noTarget(i: OugiEffectInput): SkillExecutionResult {
+    return {
+        requestId: `${i.request.ownerUid}:${i.request.battleSkillId}`,
+        battleSkillId: i.request.battleSkillId,
+        applied: false,
+        blockedReason: 'no-target',
+        deltas: [],
+        battleLogLines: [`${i.request.ultimateId} found no target`],
+    };
+}
+
+function hit(i: OugiEffectInput, unit: TroopUnit, damage: number, deltas: OugiDelta[]): void {
+    i.context.applyDamage(unit, damage, i.faction);
+    deltas.push({ unitUid: unit.id, deltaHp: -damage });
+}
+
+function buff(i: OugiEffectInput, unit: TroopUnit, effect: StatusEffect, turns: number, deltas: OugiDelta[]): void {
+    i.context.applyBuff(unit, effect, turns);
+    deltas.push({ unitUid: unit.id, addBuffs: [effect], notes: `duration:${turns}` });
+}
+
+/** 朝己方後方退最多 cells 格，撞到人或擋路格就停；回傳實際退的格數 */
+function retreat(i: OugiEffectInput, unit: TroopUnit, cells: number): number {
+    const back = -forwardOf(unit.faction);
+    let moved = 0;
+    while (moved < cells && i.context.isCellFreeForPush?.(unit.lane, unit.depth + back)) {
+        i.context.pushUnitTo?.(unit, unit.lane, unit.depth + back);
+        moved += 1;
+    }
+    return moved;
+}
+
+// ── A：接上既有機制 ──
+
+/** 呂布・天下無雙：單一目標最大 HP 80% 純傷害 */
+const luBu5: OugiEffect = (i) => {
+    const foes = foesOf(i);
+    const target = lockedOr(foes, i.request.targetUnitUid) ?? lowestHp(foes, null);
+    if (!target) return noTarget(i);
+    const deltas: OugiDelta[] = [];
+    hit(i, target, Math.floor(target.getEffectiveMaxHp() * OUGI_PARAMS.luBuPurePct), deltas);
+    return done(i, deltas, [`pure:${target.id}`]);
+};
+
+/** 司馬懿・狼顧之相：標記最弱的敵軍，我方對其傷害 +35% */
+const simaYi1: OugiEffect = (i) => {
+    const foes = foesOf(i);
+    const target = lockedOr(foes, i.request.targetUnitUid) ?? lowestHp(foes, null);
+    if (!target) return noTarget(i);
+    i.state.ougi.marks.set(target.id, { faction: i.faction, bonus: OUGI_PARAMS.markBonus, turnsLeft: OUGI_PARAMS.markTurns });
+    return done(i, [{ unitUid: target.id, notes: 'mark' }], [`mark:${target.id}`]);
+};
+
+/** 貂蟬・紅顏絕計：吸敵方最高攻 30% 轉自身護盾 */
+const diaoChan4: OugiEffect = (i) => {
+    const target = byAttackDesc(foesOf(i))[0];
+    const self = selfUnit(i);
+    if (!target || !self) return noTarget(i);
+    const shield = Math.floor(target.getEffectiveAttack() * OUGI_PARAMS.drainPct);
+    const gained = Math.max(0, shield - self.shield);
+    self.shield += gained;
+    if (gained > 0) services().event.emit(EVENT_NAMES.ShieldGranted, { unitId: self.id, amount: gained, lane: self.lane, depth: self.depth });
+    return done(i, [{ unitUid: self.id, notes: `shield:${gained}` }], [`drain:${target.id}:${gained}`]);
+};
+
+/** 諸葛亮・空城退敵：全體敵軍後退 3 格並減速 2 回合 */
+const zhugeLiang4: OugiEffect = (i) => {
+    const dir = forwardOf(opponentOf(i.faction));
+    // 最後排先退，才不會擋住前面的人
+    const foes = foesOf(i).sort((a, b) => (a.depth - b.depth) * dir);
+    if (!foes.length) return noTarget(i);
+    const deltas: OugiDelta[] = [];
+    for (const unit of foes) {
+        deltas.push({ unitUid: unit.id, notes: `knockback:${retreat(i, unit, OUGI_PARAMS.knockbackCells)}` });
+        buff(i, unit, StatusEffect.Slow, OUGI_PARAMS.slowTurns, deltas);
+    }
+    return done(i, deltas, ['retreat']);
+};
+
+/** 張飛・蛇矛裂陣：直線敵軍連續穿刺 3 次，逐段增傷（數值沿用趙雲直線三連擊） */
+const zhangFei3: OugiEffect = (i) => {
+    const profile = resolveBattleSkillProfile('zhao-yun-pierce');
+    const caster = i.context.getCasterGeneral(i.faction);
+    if (!profile || !caster) return noTarget(i);
+    const targets = new BattleSkillTargetSelector().selectTargets({ ...i.request, targetMode: BattleSkillTargetMode.Line }, profile, i.context);
+    if (!targets.length) return noTarget(i);
+    const resolver = new BattleSkillDamageResolver();
+    const deltas: OugiDelta[] = [];
+    let hits = 0;
+    for (let stage = 0; stage < (profile.hitStageMultipliers?.length ?? 1); stage += 1) {
+        for (const unit of targets) {
+            if (unit.isDead()) continue;
+            hit(i, unit, resolver.resolveDamage(profile, caster, unit, i.context, hits, stage, i.request.ultimateAttack), deltas);
+            hits += 1;
+        }
+    }
+    return done(i, deltas, ['pierce']);
+};
+
+/** 震盪：以 unit 為中心周圍一圈的敵軍各扣最大 HP 比例 */
+function shockAround(state: BattleState, unit: TroopUnit, pct: number, damage: (target: TroopUnit, amount: number) => void): void {
+    for (const target of Array.from(state.units.values())) {
+        if (target.faction === unit.faction || target.isDead()) continue;
+        if (Math.abs(target.lane - unit.lane) > 1 || Math.abs(target.depth - unit.depth) > 1) continue;
+        damage(target, Math.floor(target.getEffectiveMaxHp() * pct));
+    }
+}
+
+/** 張飛・長坂戰神：自身免控，周圍敵軍持續受震盪傷害 */
+const zhangFei5: OugiEffect = (i) => {
+    const self = selfUnit(i);
+    if (!self) return noTarget(i);
+    const buffs = services().buff;
+    for (const effect of [StatusEffect.Stun, StatusEffect.Rooted, StatusEffect.Slow]) buffs.removeBuff(self.id, effect);
+    // 施放當下震一次，之後每輪結束再震，合計 shockTurns 次
+    i.state.ougi.shocks.set(self.id, { faction: i.faction, unitId: self.id, pct: OUGI_PARAMS.shockPct, turnsLeft: OUGI_PARAMS.shockTurns });
+    const deltas: OugiDelta[] = [{ unitUid: self.id, notes: 'control-immune' }];
+    shockAround(i.state, self, OUGI_PARAMS.shockPct, (target, amount) => hit(i, target, amount, deltas));
+    return done(i, deltas, [`shock:${self.id}`]);
+};
+
+/** 趙雲・單騎救主：救回一名瀕死友軍（兵力低於 30%），回復 30% HP */
+const zhaoYun2: OugiEffect = (i) => {
+    const dying = alliesOf(i).filter((u) => u.currentHp / u.getEffectiveMaxHp() < OUGI_PARAMS.rescueThreshold);
+    const target = lockedOr(dying, i.request.targetUnitUid) ?? lowestHp(dying, null);
+    if (!target) return noTarget(i);
+    const moved = retreat(i, target, OUGI_PARAMS.knockbackCells);
+    i.context.healUnit(target, Math.floor(target.getEffectiveMaxHp() * OUGI_PARAMS.rescueHealPct), i.faction);
+    return done(i, [{ unitUid: target.id, notes: `rescue:${moved}` }], [`rescue:${target.id}`]);
+};
+
+/** 孫權・制衡吳都：敵方增益最多的部隊，增益整批轉給我方自身 */
+const sunQuan3: OugiEffect = (i) => {
+    const buffs = services().buff;
+    const self = selfUnit(i);
+    const count = (u: TroopUnit) => buffs.getBuffs(u.id).filter((b) => POSITIVE_EFFECTS.indexOf(b.effect) >= 0).length + (u.shield > 0 ? 1 : 0) + (u.morale > 0 ? 1 : 0);
+    const source = foesOf(i).sort((a, b) => count(b) - count(a) || b.shield - a.shield || (a.id < b.id ? -1 : 1))[0];
+    if (!self || !source || count(source) === 0) return noTarget(i);
+    const deltas: OugiDelta[] = [];
+    for (const entry of buffs.getBuffs(source.id).filter((b) => POSITIVE_EFFECTS.indexOf(b.effect) >= 0)) {
+        buffs.removeBuff(source.id, entry.effect);
+        deltas.push({ unitUid: source.id, removeBuffs: [entry.effect] });
+        buff(i, self, entry.effect, entry.remainingTurns, deltas);
+    }
+    self.shield += source.shield;
+    source.shield = 0;
+    self.morale = Math.max(self.morale, source.morale);
+    self.moraleTurns = Math.max(self.moraleTurns, source.moraleTurns);
+    source.morale = 0;
+    source.moraleTurns = 0;
+    return done(i, deltas, [`transfer:${source.id}:${self.id}`]);
+};
+
+/** 貂蟬・閉月傾城：魅惑敵軍前排，使其攻擊我軍的機率下降 */
+const diaoChan1: OugiEffect = (i) => {
+    const foes = foesOf(i);
+    if (!foes.length) return noTarget(i);
+    const dir = forwardOf(opponentOf(i.faction));
+    const front = Math.max(...foes.map((u) => u.depth * dir));
+    i.state.ougi.charmMissChance = OUGI_PARAMS.charmMissChance;
+    const deltas: OugiDelta[] = [];
+    for (const unit of foes.filter((u) => u.depth * dir === front)) {
+        i.state.ougi.charmed.set(unit.id, OUGI_PARAMS.charmTurns);
+        deltas.push({ unitUid: unit.id, notes: 'charm' });
+    }
+    return done(i, deltas, ['charm-front']);
+};
+
+/** 曹操・天下歸心：嘗試招降全體敵軍，成功率依魅力差 */
+const caoCao5: OugiEffect = (i) => {
+    const caster = i.context.getCasterGeneral(i.faction);
+    const enemyGeneral = i.state.getGeneral(opponentOf(i.faction));
+    // 敵方主將化身不能招降（勝負判定靠它）
+    const foes = foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId);
+    if (!caster || !foes.length) return noTarget(i);
+    const chance = Math.min(OUGI_PARAMS.surrenderMax, Math.max(0, OUGI_PARAMS.surrenderBase + (caster.cha - (enemyGeneral?.cha ?? 0)) / 100));
+    const random = i.context.randomSource ?? Math.random;
+    const deltas: OugiDelta[] = [];
+    for (const unit of foes) {
+        if (random() >= chance * (1 - unit.controlResistChance)) continue;
+        if (i.context.controlUnit?.(unit, i.faction, OUGI_PARAMS.surrenderTurns)) deltas.push({ unitUid: unit.id, notes: 'surrender' });
+    }
+    return done(i, deltas, [`surrender:${deltas.length}/${foes.length}`]);
+};
+
+// ── B：新增的戰場規則 ──
+
+/** 司馬懿・韜光養晦：隱匿 1 回合，現身時回滿 SP */
+const simaYi2: OugiEffect = (i) => {
+    const self = selfUnit(i);
+    i.state.ougi.stealth.set(i.faction, { unitId: self?.id ?? null, turnsLeft: guardTurns(i, OUGI_PARAMS.stealthTurns) });
+    return done(i, self ? [{ unitUid: self.id, notes: 'stealth' }] : [], ['stealth']);
+};
+
+/** 司馬懿・反間奪心：1 名敵將倒戈 2 回合（「忠誠」戰場沒有對應，未做） */
+const simaYi3: OugiEffect = (i) => {
+    const foes = foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId);
+    const target = lockedOr(foes, i.request.targetUnitUid) ?? byAttackDesc(foes)[0];
+    if (!target) return noTarget(i);
+    if (!i.context.controlUnit?.(target, i.faction, OUGI_PARAMS.defectTurns)) return noTarget(i);
+    return done(i, [{ unitUid: target.id, notes: `control:${OUGI_PARAMS.defectTurns}` }], [`defect:${target.id}`]);
+};
+
+/** 貂蟬・連環離間：2 名敵軍互相標記，承受共享傷害 */
+const diaoChan2: OugiEffect = (i) => {
+    const [a, b] = byAttackDesc(foesOf(i));
+    if (!a || !b) return noTarget(i);
+    i.context.registerDamageLink(a, [b], OUGI_PARAMS.linkShareRatio, i.request.battleSkillId);
+    i.context.registerDamageLink(b, [a], OUGI_PARAMS.linkShareRatio, i.request.battleSkillId);
+    return done(i, [{ unitUid: a.id, notes: 'link' }, { unitUid: b.id, notes: 'link' }], [`link:${a.id}:${b.id}`]);
+};
+
+/** 曹植・洛神賦影：自身閃避提升，魅惑最近敵軍 1 回合（魅惑沿用既有的暈眩近似） */
+const caoZhi2: OugiEffect = (i) => {
+    const self = selfUnit(i);
+    if (!self) return noTarget(i);
+    i.state.ougi.dodgeBonus = OUGI_PARAMS.dodgeBonus;
+    i.state.ougi.dodge.set(self.id, guardTurns(i, OUGI_PARAMS.dodgeTurns));
+    const deltas: OugiDelta[] = [{ unitUid: self.id, notes: 'dodge' }];
+    const distance = (u: TroopUnit) => Math.abs(u.lane - self.lane) + Math.abs(u.depth - self.depth);
+    const nearest = foesOf(i).sort((a, b) => distance(a) - distance(b) || (a.id < b.id ? -1 : 1))[0];
+    if (nearest) buff(i, nearest, StatusEffect.Stun, OUGI_PARAMS.luoShenCharmTurns, deltas);
+    return done(i, deltas, ['luo-shen']);
+};
+
+/** 關羽・水淹七軍：全場變水域 2 回合，非水戰適性的敵軍大傷 */
+const guanYu3: OugiEffect = (i) => {
+    const original = i.state.ougi.water?.original ?? new Map<string, TerrainType>();
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+        for (let depth = 0; depth < GAME_CONFIG.GRID_DEPTH; depth++) {
+            const cell = i.state.getCell(lane, depth);
+            if (!cell) continue;
+            const key = `${lane},${depth}`;
+            if (!original.has(key)) original.set(key, cell.terrain);
+            cell.terrain = TerrainType.River;
+        }
+    }
+    i.state.ougi.water = { turnsLeft: OUGI_PARAMS.waterTurns, original };
+    const grade = terrainGradeOf(battleAptitudeProfileOf(i.state.getGeneral(opponentOf(i.faction))), TerrainType.River);
+    const deltas: OugiDelta[] = [];
+    if (grade !== 'S' && grade !== 'A') {
+        for (const unit of foesOf(i)) {
+            if (unit.type !== TroopType.Navy) hit(i, unit, Math.floor(unit.getEffectiveMaxHp() * OUGI_PARAMS.waterDamagePct), deltas);
+        }
+    }
+    return done(i, deltas, ['flood']);
+};
+
+/** 孫權・江東帝業：我方水域與平原加成翻倍 3 回合 */
+const sunQuan5: OugiEffect = (i) => {
+    i.state.ougi.riverPlainBoost.set(i.faction, OUGI_PARAMS.boostTurns);
+    return done(i, [], ['river-plain-boost']);
+};
+
+/** 周瑜・曲有誤周郎顧：無效化敵方下 1 次群體技能 */
+const zhouYu2: OugiEffect = (i) => {
+    i.state.ougi.nullify.set(i.faction, 1);
+    return done(i, [], ['nullify-ready']);
+};
+
+/** 諸葛亮・草船借箭：吸收遠程攻擊 1 回合（「彈藥」戰場沒有對應，未做） */
+const zhugeLiang2: OugiEffect = (i) => {
+    i.state.ougi.absorbRanged.set(i.faction, guardTurns(i, OUGI_PARAMS.absorbTurns));
+    return done(i, [], ['absorb-ranged']);
+};
+
+export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
+    'ult-lu-bu-5': luBu5,
+    'ult-sima-yi-1': simaYi1,
+    'ult-diao-chan-4': diaoChan4,
+    'ult-zhuge-liang-4': zhugeLiang4,
+    'ult-zhang-fei-3': zhangFei3,
+    'ult-zhang-fei-5': zhangFei5,
+    'ult-zhao-yun-2': zhaoYun2,
+    'ult-sun-quan-3': sunQuan3,
+    'ult-diao-chan-1': diaoChan1,
+    'ult-cao-cao-5': caoCao5,
+    'ult-sima-yi-2': simaYi2,
+    'ult-sima-yi-3': simaYi3,
+    'ult-diao-chan-2': diaoChan2,
+    'ult-cao-zhi-2': caoZhi2,
+    'ult-guan-yu-3': guanYu3,
+    'ult-sun-quan-5': sunQuan5,
+    'ult-zhou-yu-2': zhouYu2,
+    'ult-zhuge-liang-2': zhugeLiang2,
+};
+
+export function ougiTextEffectOf(ultimateId: string | null | undefined): OugiEffect | null {
+    return (ultimateId && OUGI_TEXT_EFFECTS[ultimateId]) || null;
+}
+
+/** 對方若備好「無效化」，這次群體技能就被看破（用掉一次）；回傳看破的結果，沒有則 null */
+export function consumeOugiNullify(state: BattleState, casterFaction: Faction, request: BattleSkillRequest): SkillExecutionResult | null {
+    const defender = opponentOf(casterFaction);
+    const charges = state.ougi.nullify.get(defender);
+    if (!charges || GROUP_TARGET_MODES.indexOf(request.targetMode) < 0) return null;
+    if (charges <= 1) state.ougi.nullify.delete(defender);
+    else state.ougi.nullify.set(defender, charges - 1);
+    return {
+        requestId: `${request.ownerUid}:${request.battleSkillId}`,
+        battleSkillId: request.battleSkillId,
+        applied: true,
+        deltas: [],
+        battleLogLines: [`ult-zhou-yu-2:nullified:${request.battleSkillId}`],
+    };
+}
+
+/** 一整輪結束：震盪傷害、現身回 SP、水域復原、各種回合倒數 */
+export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, amount: number, faction: Faction) => void): void {
+    const ougi = state.ougi;
+    for (const [unitId, shock] of Array.from(ougi.shocks)) {
+        const unit = state.units.get(unitId);
+        shock.turnsLeft -= 1;
+        if (!unit || unit.isDead() || shock.turnsLeft <= 0) {
+            ougi.shocks.delete(unitId);
+            continue;
+        }
+        shockAround(state, unit, shock.pct, (target, amount) => damage(target, amount, shock.faction));
+    }
+    for (const [faction, stealth] of Array.from(ougi.stealth)) {
+        stealth.turnsLeft -= 1;
+        if (stealth.turnsLeft > 0) continue;
+        ougi.stealth.delete(faction);
+        const general = state.getGeneral(faction);
+        if (general && !general.isDead()) {
+            general.addSp(general.maxSp);
+            services().event.emit(EVENT_NAMES.GeneralSpChanged, { faction, sp: general.currentSp, maxSp: general.maxSp });
+        }
+    }
+    for (const [unitId, mark] of Array.from(ougi.marks)) {
+        mark.turnsLeft -= 1;
+        if (mark.turnsLeft <= 0) ougi.marks.delete(unitId);
+    }
+    countDown(ougi.charmed);
+    countDown(ougi.dodge);
+    countDown(ougi.riverPlainBoost);
+    countDown(ougi.absorbRanged);
+    if (ougi.water && (ougi.water.turnsLeft -= 1) <= 0) {
+        for (const [key, terrain] of ougi.water.original) {
+            const [lane, depth] = key.split(',').map(Number);
+            const cell = state.getCell(lane, depth);
+            if (cell) cell.terrain = terrain;
+        }
+        ougi.water = null;
+    }
+}
