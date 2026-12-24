@@ -69,6 +69,7 @@
     "test:atm-start-entry": "node tools_node/test/atm-start-entry.test.js",
     "test:atm-kickoff-doctor-flow": "node tools_node/test/atm-kickoff-doctor-flow.integration.test.js",
     "test:legacy-h2u-first-win-regression": "node tools_node/test/legacy-h2u-first-win-regression.test.js",
+    "test:hardcode-text:rebuild": "ts-node --transpile-only -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/hardcodeText/rebuild.ts",
     "test:life-i18n": "node tools_node/test/life-i18n-completeness.test.js && node tools_node/check-life-i18n.js",
     "test:atm-flow": "node tools_node/test/atm-flow.test.js",
     "test:task-id-reservation": "node tools_node/test/task-id-guard-flow.test.js && node tools_node/test/task-id-remote-occupancy.test.js && node tools_node/test/task-id-cross-clone-reservation.test.js",
