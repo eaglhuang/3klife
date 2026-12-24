@@ -74,8 +74,21 @@ export interface AcademyFestivalPageInput {
     readonly studentAge?: number | null;
     /** 看完會發獎才給 true；預設不顯示獎勵（本頁不發獎） */
     readonly rewardGranted?: boolean;
+    /** 每位對象實際會加到的好感（academyFestivalAffinityGains）；沒給就顯示名次表的數字 */
+    readonly affinity?: readonly { readonly generalId: string; readonly delta: number }[];
+    /** 在勝利舞台上看完獎勵才收起時呼叫；沒呼叫就由流程另開統一領獎畫面 */
+    onStageReward?(): void;
     /** 只秀簡單結果頁（補演時逐回合分數已對不上定案名次） */
     readonly resultOnly?: boolean;
+}
+
+/** 好感數字：各對象實加值相同給一個數，有人接近滿級而不同就給「最少~最多」 */
+export function academyFestivalAffinityText(input: AcademyFestivalPageInput): string {
+    const deltas = input.affinity?.map((entry) => entry.delta) ?? [];
+    if (deltas.length === 0) return String(input.result.reward.affinityGain);
+    const min = Math.min(...deltas);
+    const max = Math.max(...deltas);
+    return min === max ? String(max) : `${min}~${max}`;
 }
 
 function stableHash(text: string): number {
@@ -188,7 +201,7 @@ export function academyFestivalScreen(
     if (phase === 'stage') {
         return {
             frame: f,
-            items: academyFestivalStageItems(f, { result: r, teammates: input.cast.teammates, studentName: input.studentName, rewardGranted: input.rewardGranted === true },
+            items: academyFestivalStageItems(f, { result: r, teammates: input.cast.teammates, studentName: input.studentName, rewardGranted: input.rewardGranted === true, affinityText: academyFestivalAffinityText(input) },
                 progress, idle, { t, nameOf, studentPaths, studentShadow, npcPaths, npcShadow }),
         };
     }
@@ -222,7 +235,7 @@ export function academyFestivalScreen(
     };
     const rewardLine = (): void => {
         card({ x: left, y: cy, w: iw, h: 42 }, { ...CHIP, fill: SKIN.mint });
-        label(t('reward', r.reward.knowledgePoints, r.reward.affinityGain), 18, { x: left + 14, y: cy + 8, w: iw - 28, h: 26 }, SKIN.tealDeep);
+        label(t('reward', r.reward.knowledgePoints, academyFestivalAffinityText(input)), 18, { x: left + 14, y: cy + 8, w: iw - 28, h: 26 }, SKIN.tealDeep);
     };
     const bottom = y + h - PAD - ACADEMY_FESTIVAL_BTN_H - GAP;
 
@@ -390,7 +403,7 @@ export function academyFestivalResultScreen(
     cy += rankH + gap;
     if (input.rewardGranted) {
         card({ x: colX, y: cy, w: colW, h: rewardH }, { ...CHIP, fill: SKIN.mint });
-        label(t('reward', r.reward.knowledgePoints, r.reward.affinityGain), wide ? 40 : 18, { x: colX + 14, y: cy + 10, w: colW - 28, h: rewardH - 20 }, SKIN.tealDeep);
+        label(t('reward', r.reward.knowledgePoints, academyFestivalAffinityText(input)), wide ? 40 : 18, { x: colX + 14, y: cy + 10, w: colW - 28, h: rewardH - 20 }, SKIN.tealDeep);
     }
     out.push({ k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint: BUTTON.green, label: t('continue'), size: wide ? 48 : 24, x: colX, y: by, w: colW, h: btnH });
     return { frame: f, items: out };

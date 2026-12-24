@@ -16,6 +16,21 @@ import { uxFitText, uxTextWidth, type UxFrame, type UxItem, type UxPaintSpec, ty
 /** 舞台外觀設定（換圖換色只改 JSON） */
 export const ACADEMY_FESTIVAL_STAGE_THEME = themeRaw;
 
+/** 舞台進場長度（progress 0→1） */
+export const ACADEMY_FESTIVAL_STAGE_MS = 2600;
+/** 獎勵跳出的節奏，和統一領獎畫面（RewardMotion）一致：秒 */
+export const ACADEMY_FESTIVAL_GAIN_AT = 1.2;
+export const ACADEMY_FESTIVAL_GAIN_STEP = 0.42;
+
+/** 跳出後第 t 秒的字級倍率（同 RewardMotion.popNode：0.3 → 1.14 → 1）；還沒輪到回 0 */
+export function academyFestivalPopScale(t: number): number {
+    if (t < 0) return 0;
+    if (t >= 0.3) return 1;
+    if (t >= 0.16) return 1.14 - ((t - 0.16) / 0.14) * 0.14;
+    const u = t / 0.16;
+    return 0.3 + 0.84 * u * (2 - u);
+}
+
 /** 前三名才上舞台 */
 export function academyFestivalHasStage(rank: number): boolean {
     return rank >= 1 && rank <= 3;
@@ -26,6 +41,8 @@ export interface AcademyFestivalStageInput {
     readonly teammates: readonly string[];
     readonly studentName: string;
     readonly rewardGranted: boolean;
+    /** 實際加到的好感（各對象不同時是範圍寫法） */
+    readonly affinityText: string;
 }
 
 export interface AcademyFestivalStageKit {
@@ -44,7 +61,6 @@ const FONT_MIN = 16;
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const span = (p: number, from: number, to: number): number => clamp01((p - from) / (to - from));
-const easeOut = (v: number): number => 1 - (1 - v) ** 3;
 const frac = (v: number): number => v - Math.floor(v);
 /** 固定的假亂數：同一格永遠同一個值 */
 const noise = (i: number, salt: number): number => frac(Math.sin(i * 127.1 + salt * 311.7) * 43758.5453);
@@ -340,12 +356,10 @@ export function academyFestivalStageItems(
         label(cheer, FONT_MIN, { x: px + 24, y: bubbleY + 3, w: textW, h: 22 }, SKIN.ink, undefined, 'left');
     });
 
-    // 實際入帳的獎勵：數字由 0 跳上去
+    // 實際入帳的獎勵：節奏同統一領獎畫面，輪到時直接彈出數字（兩邊都沒有音效）
     if (input.rewardGranted) {
-        const count = easeOut(span(p, 0.45, 0.85));
-        const beat = Math.sin(span(p, 0.85, 1) * Math.PI);
         const rw = (iw - 10) / 2;
-        const card = (i: number, name: string, value: number, color: string, icon: 'int' | 'heart'): void => {
+        const card = (i: number, name: string, value: string, color: string, icon: 'int' | 'heart'): void => {
             const rxx = left + i * (rw + 10);
             box({ x: rxx, y: rewardTop, w: rw, h: rewardH }, { ...CARD, radius: 40 });
             box({ x: rxx + 8, y: rewardTop + 10, w: 40, h: 40 }, { fill: color, edge: SKIN.white, line: 5, radius: 999 });
@@ -357,10 +371,11 @@ export function academyFestivalStageItems(
                 shape(SKIN.white, [[hx, hy + 11, hx - 8, hy + 3, hx - 11, hy - 3, hx - 8, hy - 8, hx - 3, hy - 8, hx, hy - 4, hx + 3, hy - 8, hx + 8, hy - 8, hx + 11, hy - 3, hx + 8, hy + 3]]);
             }
             label(name, FONT_MIN, { x: rxx + 54, y: rewardTop + 3, w: rw - 60, h: 21 }, SKIN.dim, undefined, 'left');
-            label(`+${Math.round(value * count)}`, Math.round(28 + beat * 6), { x: rxx + 54, y: rewardTop + 23, w: rw - 60, h: 36 }, color, SKIN.white, 'left');
+            const pop = academyFestivalPopScale((p * ACADEMY_FESTIVAL_STAGE_MS) / 1000 - ACADEMY_FESTIVAL_GAIN_AT - i * ACADEMY_FESTIVAL_GAIN_STEP);
+            if (pop > 0) label(`+${value}`, Math.round(28 * pop), { x: rxx + 54, y: rewardTop + 23, w: rw - 60, h: 36 }, color, SKIN.white, 'left');
         };
-        card(0, kit.t('reward.knowledge'), input.result.reward.knowledgePoints, '#1f8fc4', 'int');
-        card(1, kit.t('reward.affinity'), input.result.reward.affinityGain, '#e2557f', 'heart');
+        card(0, kit.t('reward.knowledge'), String(input.result.reward.knowledgePoints), '#1f8fc4', 'int');
+        card(1, kit.t('reward.affinity'), input.affinityText, '#e2557f', 'heart');
     }
 
     // 落地閃光

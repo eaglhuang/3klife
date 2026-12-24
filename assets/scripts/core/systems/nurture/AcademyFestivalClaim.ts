@@ -58,6 +58,17 @@ export function academyFestivalResultOf(
     return runAcademyFestivalContest(seed, academyFestivalFieldOf(snapshot, cast));
 }
 
+/** 本次每位對象實際會加到的好感（重複的只算一次；上限 100，已滿為 0）。發獎與畫面數字都用這份 */
+export function academyFestivalAffinityGains(
+    snapshot: Readonly<AcademyStateSnapshot>, result: Readonly<AcademyFestivalContestResult>, affinityIds: readonly string[],
+): { generalId: string; delta: number }[] {
+    const bonds = snapshot.schoolMentorBond ?? {};
+    return Array.from(new Set(affinityIds), (generalId) => {
+        const now = bonds[generalId] ?? 0;
+        return { generalId, delta: Math.max(now, Math.min(BOND_MAX, now + result.reward.affinityGain)) - now };
+    });
+}
+
 /**
  * 發獎：學識點記入帳本（來源 festival），好感給 affinityIds（同團＋本局陪練，重複的只加一次），並記下名次。
  * 已領過回傳傳入的同一個物件。回傳新物件，不改傳入值。
@@ -67,9 +78,8 @@ export function claimAcademyFestivalReward(
 ): AcademyStateSnapshot {
     if (snapshot.festivalContest?.rewardClaimed === true) return snapshot;
     const bonds = { ...(snapshot.schoolMentorBond ?? {}) };
-    for (const id of new Set(affinityIds)) {
-        const now = bonds[id] ?? 0;
-        bonds[id] = Math.max(now, Math.min(BOND_MAX, now + result.reward.affinityGain));
+    for (const { generalId, delta } of academyFestivalAffinityGains(snapshot, result, affinityIds)) {
+        bonds[generalId] = (bonds[generalId] ?? 0) + delta;
     }
     return {
         ...snapshot,

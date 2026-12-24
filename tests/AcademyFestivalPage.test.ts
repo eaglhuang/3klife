@@ -12,6 +12,8 @@ import {
     ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalRanking, academyFestivalScreen,
     type AcademyFestivalPageInput, type AcademyFestivalPhase,
 } from '../assets/scripts/ui/coreux/AcademyFestivalLayout';
+import { ACADEMY_FESTIVAL_GAIN_AT, ACADEMY_FESTIVAL_GAIN_STEP, ACADEMY_FESTIVAL_STAGE_MS } from '../assets/scripts/ui/coreux/AcademyFestivalStageLayout';
+import { GAIN_AT, GAIN_STEP } from '../assets/scripts/ui/core/RewardMotion';
 import { RIVAL_CHIBI_BY_FACTION } from '../assets/scripts/ui/coreux/AcademyMobileArt';
 import { uxTextWidth, type UxButton, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 
@@ -151,6 +153,27 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.equals(1, state.destroyed);
     });
 
+    suite.test('舞台獎勵：節奏同統一領獎、直接彈出實加數字', () => {
+        assert.equals(GAIN_AT, ACADEMY_FESTIVAL_GAIN_AT);
+        assert.equals(GAIN_STEP, ACADEMY_FESTIVAL_GAIN_STEP);
+        const data = { ...input(100, true), affinity: [{ generalId: 'a', delta: 2 }, { generalId: 'b', delta: 6 }] };
+        const at = (seconds: number): string[] => texts(academyFestivalScreen(1080, 1920, data, 'stage', seconds / (ACADEMY_FESTIVAL_STAGE_MS / 1000), { lookup: (k) => k }).items);
+        assert.isFalse(at(1.1).some((t) => t.startsWith('+')));
+        assert.isTrue(at(1.4).includes('+30'));
+        assert.isFalse(at(1.4).includes('+2~6'));
+        assert.isTrue(at(2.6).includes('+2~6'));
+        assert.isTrue(texts(academyFestivalScreen(1080, 1920, data, 'ranking', 1, { lookup: (k) => k }).items).some((t) => t.endsWith('好感 +2~6')));
+    });
+    suite.test('只有從舞台收起才回報已在舞台領', async () => {
+        for (const [stat, expected] of [[100, 1], [0, 0]] as const) {
+            let seen = 0;
+            const { state, shown } = open(PHONE, { ...input(stat, true), onStageReward: () => { seen++; } });
+            state.press('skip');
+            state.press('next'); state.press('next'); state.press('next'); state.press('next');
+            assert.isTrue(await shown!);
+            assert.equals(expected, seen);
+        }
+    });
     suite.test('開場列出自己與對手的手感；名次頁看得到獎勵', () => {
         const data = input(70, true);
         const intro = texts(academyFestivalScreen(1080, 1920, data, 'intro', 1, { lookup: (k) => k }).items);
