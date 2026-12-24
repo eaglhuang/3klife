@@ -4,7 +4,7 @@
   "statLabels": {
     "str": { "zh-TW": "武力", "zh-CN": "武力", "ja": "武力", "en": "Strength" },
     "lea": { "zh-TW": "統率", "zh-CN": "统率", "ja": "統率", "en": "Leadership" },
-    "int": { "zh-TW": "智略", "zh-CN": "智略", "ja": "知略", "en": "Intellect" },
+    "int": { "zh-TW": "智力", "zh-CN": "智力", "ja": "知略", "en": "Intellect" },
     "pol": { "zh-TW": "政略", "zh-CN": "政略", "ja": "政略", "en": "Politics" },
     "cha": { "zh-TW": "魅力", "zh-CN": "魅力", "ja": "魅力", "en": "Charisma" }
   },
@@ -68,7 +68,7 @@
     { "id": "closing.B.default", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，有進步就是好事。", "zh-CN": "B 级结业，有进步就是好事。", "ja": "B評価での卒業、伸びたことがなによりの収穫だ。", "en": "Graduated with a B grade. Progress is what counts." } },
     { "id": "closing.B.default2", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，及格線上摸到幾次，還不錯，下次目標是稍微往上一點。", "zh-CN": "B 级结业，及格线上摸到几次，还不错，下次目标是稍微往上一点。", "ja": "B評価での卒業。合格ライン上をうろうろしたが、次は少しだけ上を目指そう。", "en": "Graduated with a B. Hovered just above the pass line. Next time, aim a little higher." } },
     { "id": "closing.B.default3", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，像一顆還沒完全熟的果子，再放幾天就甜了。", "zh-CN": "B 级结业，像一颗还没完全熟的果子，再放几天就甜了。", "ja": "B評価での卒業。まだ熟しきらない果実だけど、もう少し置けば甘くなる。", "en": "Graduated with a B. Like a fruit not quite ripe yet; give it a few more days." } },
-    { "id": "closing.B.default4", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，智略拖後腿，魅力倒是很會撐場面。", "zh-CN": "B 级结业，智略拖后腿，魅力倒是很会撑场面。", "ja": "B評価での卒業。知略は足を引っぱったが、魅力はよく場を持たせた。", "en": "Graduated with a B. Intellect dragged a little, but Charisma carried the room." } },
+    { "id": "closing.B.default4", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，智力拖後腿，魅力倒是很會撐場面。", "zh-CN": "B 级结业，智力拖后腿，魅力倒是很会撑场面。", "ja": "B評価での卒業。知略は足を引っぱったが、魅力はよく場を持たせた。", "en": "Graduated with a B. Intellect dragged a little, but Charisma carried the room." } },
     { "id": "closing.B.default5", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，師父說你的毛病不是懶，是太愛想。", "zh-CN": "B 级结业，师父说你的毛病不是懒，是太爱想。", "ja": "B評価での卒業。師匠いわく、お前の欠点は怠けではなく考えすぎだそうだ。", "en": "Graduated with a B. Your mentor says your flaw isn't laziness, it's overthinking." } },
     { "id": "closing.B.default6", "grade": "B", "requires": [], "text": { "zh-TW": "B 級結業，成績單寫得平平，但你交上去的那份自我檢討寫得很精彩。", "zh-CN": "B 级结业，成绩单写得平平，但你交上去的那份自我检讨写得很精彩。", "ja": "B評価での卒業。成績表は平凡だが、提出した反省文はなかなか見事だった。", "en": "Graduated with a B. The report card is plain, but your self-reflection essay was a masterpiece." } },
     { "id": "closing.C.midterm", "grade": "C", "requires": ["midtermPerfect"], "text": { "zh-TW": "期中拿滿分，C 級也有亮點。", "zh-CN": "期中拿满分，C 级也有亮点。", "ja": "中間試験は満点、C評価でも光る場面があった。", "en": "A perfect midterm, and a bright spot in a C grade." } },

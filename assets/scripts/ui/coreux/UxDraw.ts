@@ -87,6 +87,29 @@ export function uxFrame(width: number, height: number, insets: UxInsets = NO_INS
     };
 }
 
+/**
+ * 只有直式版面的頁面在橫拿時用：照直式排在畫面中間一欄（寬＝高×9/16），滿版底圖與全畫面點擊層仍鋪滿。
+ * 直式與方形原樣交給 build。
+ */
+export function uxPortraitColumn(
+    width: number, height: number, insets: UxInsets,
+    build: (width: number, height: number, insets: UxInsets) => { frame: UxFrame; items: UxItem[] },
+): { frame: UxFrame; items: UxItem[] } {
+    if (height >= width) return build(width, height, insets);
+    const inner = build(Math.round(height * 9 / 16), height, { left: 0, right: 0, top: insets.top, bottom: insets.bottom });
+    const f = inner.frame;
+    const w = width / f.scale;
+    const dx = (w - f.w) / 2;
+    const shift = <T extends UxRect>(r: T): T => ({ ...r, x: r.x + dx });
+    const items = inner.items.map((i): UxItem => {
+        if (i.x <= 0 && i.y <= 0 && i.w >= f.w && i.h >= f.h) return { ...i, x: 0, w };
+        if (i.k === 'image') return { ...shift(i), ...(i.portrait ? { portrait: shift(i.portrait) } : {}), ...(i.miss ? { miss: shift(i.miss) } : {}) };
+        if (i.k === 'icon') return { ...shift(i), ...(i.miss ? { miss: shift(i.miss) } : {}) };
+        return shift(i);
+    });
+    return { frame: { ...f, w, safe: shift(f.safe) }, items };
+}
+
 /** 估算字寬：全形算 1、半形算 0.58（略為高估，寧可先換行） */
 export function uxTextWidth(text: string, size: number): number {
     let cells = 0;

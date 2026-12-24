@@ -3,7 +3,7 @@
  * AcademyGradSeqPage — 直式時在原結業頁上面依序演結業典禮、成績單，演完或跳過就收起露出原結業頁。
  *
  * 只開串接器的 ceremony、reportCard 兩段：其餘段落（因子、覺醒、傳承）沒啟用；本頁不發獎、不寫存檔。
- * 橫屏、旗標關、或中途轉成橫屏時不顯示。
+ * 橫屏或旗標關時不開演；開演後轉橫屏仍在原段落，改排在中間一欄。
  *
  * Unity 對照：蓋在結算 Panel 上的過場 Panel，看完 Destroy。
  */
@@ -16,6 +16,7 @@ import { createGraduationSequenceFromResult, type AcademyGraduationSequence } fr
 import { academyGradSeqScreen } from './AcademyGradSeqLayout';
 import { academyGradUseMobile } from './AcademyGradMobileLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
+import { uxPortraitColumn } from './UxDraw';
 import { UxPage, type UxPageSize } from './UxPage';
 
 export interface AcademyGradSeqDeps {
@@ -65,17 +66,17 @@ export class AcademyGradSeqPage {
         const page = this._factory(parent, (s) => {
             const stage = sequence.stage === 'reportCard' ? 'reportCard' : 'ceremony';
             const flow = sequence.view()!;
-            return academyGradSeqScreen(s.width, s.height, {
+            return uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyGradSeqScreen(width, height, {
                 stage, view: flow, heroId: result.general.id, heroName: result.general.name, grade: result.grade,
-            }, deps.lookup, s.insets);
+            }, deps.lookup, insets));
         }, (action) => {
             if (action === 'next') sequence.tap(sequence.stage === 'reportCard' ? 'reportNext' : 'ceremonyNext');
             if (action === 'skip' || sequence.finished) this.close();
             else page.render();
         });
         this._page = page;
-        // 轉向：直式露出演出（進度保留）、橫屏收起露出原結業頁；不關掉、不重播，轉回直式會接著演
-        page.node.on?.(Node.EventType.SIZE_CHANGED, () => { if (this._page === page) this._applyOrientation(page); });
+        // 轉向：頁面一直開著（隱藏的節點收不到尺寸事件，收起就叫不回來）；UxPage 自己重畫，這裡只抬回最上層
+        page.node.on?.(Node.EventType.SIZE_CHANGED, () => { if (this._page === page) this.raise(); });
         this._off = deps.onLocaleChanged?.(() => {
             if (page.node.isValid === false) this.close();
             else page.render();
@@ -84,17 +85,6 @@ export class AcademyGradSeqPage {
         page.render();
         this.raise();
         return true;
-    }
-
-    private _applyOrientation(page: AcademyGradSeqPageLike): void {
-        if (page.node.isValid === false) return;
-        if (this._portrait()) {
-            page.show();
-            page.render();
-            this.raise();
-        } else {
-            page.hide();
-        }
     }
 
     /** 原結業彈窗與手機版結業頁會把自己抬到最上層；之後呼叫本方法把演出放回上面 */
