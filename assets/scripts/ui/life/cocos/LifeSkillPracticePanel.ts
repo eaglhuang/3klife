@@ -12,6 +12,7 @@
  *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
+import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
@@ -275,6 +276,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     public init(t: Translate, onClose: () => void, opts: PracticeOpenOptions): void {
+        tapGuard.markRapid(this.node); // practice mini-games need fast repeated taps
         this.t = withPlayFallback(t);
         this.onClose = onClose;
         this.howToStore = opts.storage ?? null;

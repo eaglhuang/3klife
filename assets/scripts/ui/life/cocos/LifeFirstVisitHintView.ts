@@ -6,6 +6,7 @@
  *  - 文字走 t(key)（字串在 life-first-visit-hint.json 的 i18n 區塊，併入四語系表後生效）。
  *  - 節點皆設 UI_2D 層（newUiNode 內建）。
  */
+import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { Color, Label, Node } from 'cc';
 import type { HintStorage, FirstVisitHintConfig, FirstVisitHintState } from '../LifeFirstVisitHint';
 import {
@@ -34,6 +35,7 @@ export class LifeFirstVisitHintView {
         const root = newUiNode('LifeFirstVisitHint', parent);
         this._root = root;
         this._bubble = makeBox(root, 'Bubble', hexToColor('FFF6E0', 235));
+        tapGuard.markRapid(this._bubble); // tap-to-advance text
         this._bubble.on(Node.EventType.TOUCH_END, () => this._advance());
         this._text = makeLabel(this._bubble, 'Text', 26, new Color(60, 40, 20, 255), 'left');
         // 英文、日文步驟較長：允許換行成兩行，SHRINK 只在兩行仍放不下時才縮字（否則單行會縮到看不清）

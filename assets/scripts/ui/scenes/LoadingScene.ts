@@ -1,4 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import {
     _decorator,
     Component,
@@ -858,11 +859,11 @@ export class LoadingScene extends Component {
         }
 
         const btnBindings: Array<[string, () => void]> = [
-            ['Pull1Btn',      () => { void this._onPreviewGachaPull(1); }],
-            ['Pull10Btn',     () => { void this._onPreviewGachaPull(10); }],
+            ['Pull1Btn',      () => { void tapGuard.runExclusive(() => this._onPreviewGachaPull(1)); }],
+            ['Pull10Btn',     () => { void tapGuard.runExclusive(() => this._onPreviewGachaPull(10)); }],
             ['HistoryBtn',    () => { this._onPreviewGachaHistory(); }],
-            ['GoldSummonBtn', () => { void this._onPreviewGoldSummon(); }],
-            ['UseTicketBtn',  () => { void this._onPreviewTicketSummon(); }],
+            ['GoldSummonBtn', () => { void tapGuard.runExclusive(() => this._onPreviewGoldSummon()); }],
+            ['UseTicketBtn',  () => { void tapGuard.runExclusive(() => this._onPreviewTicketSummon()); }],
             ['BackBtn',       () => { void this._onPreviewGachaBack(); }],
         ];
         for (const [id, handler] of btnBindings) {

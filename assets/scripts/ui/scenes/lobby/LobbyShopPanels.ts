@@ -3,6 +3,7 @@
  * Method bodies moved from LobbyScene.ts; scene access goes through LobbyShopContext.
  * LobbyScene keeps one-line delegating methods with the original names.
  */
+import { tapGuard } from '../../../core/systems/TapGuardCore';
 import type { Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { ITEM_SHOP_OFFERS } from '../../../core/systems/ItemShopPricing';
@@ -66,7 +67,7 @@ export class LobbyShopPanels {
             { buttonId: 'btnShopBack', handler: () => { choose.cancel(); this.ctx.returnToLobbyHall(); } },
             { buttonId: 'btnShopBuy', handler: () => { choose.askBuy(); after(); } },
             { buttonId: 'btnShopNo', handler: () => { choose.cancel(); after(); } },
-            { buttonId: 'btnShopYes', handler: () => { void choose.confirmBuy().then(() => { this.ctx.refreshWalletPreviewState(); after(); }); } },
+            { buttonId: 'btnShopYes', handler: () => { void tapGuard.runExclusive(() => choose.confirmBuy().then(() => { this.ctx.refreshWalletPreviewState(); after(); })); } },
         ];
         for (let i = 0; i < SHOP_TILE_SLOTS; i++) bindings.push({ buttonId: `btnShopTile${i}`, handler: () => { choose.select(i); after(); } });
         SHOP_TABS.forEach((tab, i) => bindings.push({ buttonId: `btnShopTab${i}`, handler: () => { choose.selectTab(tab); after(); } }));

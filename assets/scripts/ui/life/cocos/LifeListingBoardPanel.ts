@@ -9,6 +9,7 @@
  *  - 單頁最多顯示 LISTING_VISIBLE_ROWS 列，其餘以「另有 N 筆」一行帶過（尚未做捲動）。
  *  - 文字全走 i18n 鍵（t 由 open() 注入）。
  */
+import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
@@ -179,7 +180,7 @@ export class LifeListingBoardPanel extends Component {
             const buyLb = makeLabel(buyBtn, 'Label', 15, C_TEXT);
             buyLb.string = this.buyText();
             const idx = i;
-            tapButton(buyBtn, () => void this.buy(idx));
+            tapButton(buyBtn, () => void tapGuard.runExclusive(() => this.buy(idx)));
             this.rowNodes.push(root);
             this.rowLbs.push(lb);
             this.buyNodes.push(buyBtn);

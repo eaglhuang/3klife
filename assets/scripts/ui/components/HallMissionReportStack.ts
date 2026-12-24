@@ -7,6 +7,7 @@
  * - 全程式建構，只用一組節點重複換內容（不隨卡數增減節點）；頭像只載當張那一位。
  * - 回傳的 Promise 在最後一張看完、或按「全部略過」時完成；呼叫端接著開季報。
  */
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UITransform, Vec3, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { chainTagText } from '../../core/mission/MissionChain';
@@ -103,6 +104,7 @@ export class HallMissionReportStack {
         mask.fill();
         // 遮罩吃掉點擊，避免點穿到大廳
         // 點卡片外面也翻下一張；最後一張點了就收起（_advance 處理）
+        tapGuard.markRapid(root); // tap to flip through reports
         root.on(Node.EventType.TOUCH_END, (event?: StopEvent) => { if (event) event.propagationStopped = true; this._advance(); });
 
         // 疊在後面的卡背（最多露出兩張），暗示還有幾張

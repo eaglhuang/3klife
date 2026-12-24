@@ -8,6 +8,7 @@
  *
  * Unity 對照：等同 MonoBehaviour 完整搬進 CompositePanel 容器，spec 已覆蓋全部 UI 節點。
  */
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import {
   deployHowToFix,
   deploySheetTitleKey,
@@ -452,6 +453,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   }
 
   protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+    tapGuard.markRapid(this.node); // battle unit placement stays unthrottled
     emitDeployDragDebug('DeployComposite', 'on-after-build-ready');
     this.infoRow = binder.getNode('InfoRow') ?? binder.getNodeByPath('InfoRow');
     if (this.infoRow) {
