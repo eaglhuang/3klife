@@ -1,0 +1,26 @@
+{
+  "task": "gacha-pages-portrait-1224",
+  "requests": [
+    {
+      "key": "ui.tally.overview.title",
+      "zhTW": "虎符總覽",
+      "screen": "tally-overview",
+      "maxWidth": 8,
+      "note": "直屏虎符總覽頁（戰場虎符卡列開啟）。頁面標題。"
+    },
+    {
+      "key": "ui.tally.overview.hint",
+      "zhTW": "點卡看詳情・長按快覽",
+      "screen": "tally-overview",
+      "maxWidth": 16,
+      "note": "直屏虎符總覽頁（戰場虎符卡列開啟）。標題下的操作提示。"
+    },
+    {
+      "key": "ui.tally.overview.open",
+      "zhTW": "虎符總覽",
+      "screen": "tally-overview",
+      "maxWidth": 6,
+      "note": "直屏虎符總覽頁（戰場虎符卡列開啟）。虎符卡列下方的開啟按鈕，空間窄。"
+    }
+  ]
+}
