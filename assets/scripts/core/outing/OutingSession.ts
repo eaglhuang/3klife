@@ -14,6 +14,7 @@ import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
 import type { BoardTask } from './OutingBoard';
 import { retreatScale } from './OutingRetreat';
+import { eventMoraleOf } from './OutingWriteback';
 import type { OutingRouteStop } from './OutingStory';
 import { OutingLane, applyLane, forkOpen } from './OutingFork';
 import { unitOfTroop } from './OutingReveal';
@@ -37,6 +38,8 @@ export interface OutingResult {
     retreated: boolean;
     /** 玩家主動按撤退（不扣民心）；被迫返回與強制關閉的自動撤退沒有這個旗標 */
     voluntary?: boolean;
+    /** 路上事件民心（已夾上限、撤退前的完整量；撤退折扣由結算端處理）；只在記憶體與進行中快照 */
+    eventMorale?: number;
     /** 這趟走過的路線（執行期紀錄，不進存檔；總結頁用） */
     route: OutingRouteStop[];
 }
@@ -87,10 +90,10 @@ export class OutingSession {
     get runId(): string { return this.run.seed; }
 
     /** 進行中已得數值（強制關遊戲的快照用）；還沒走過一段回 null */
-    progress(): { runId: string; wins: number; stages: number; rewardMult: number } | null {
+    progress(): { runId: string; wins: number; stages: number; rewardMult: number; eventMorale: number } | null {
         const log = this.run.log;
         if (log.length === 0 || this.finished) return null;
-        return { runId: this.run.seed, wins: log.filter(l => l.success).length, stages: log.length, rewardMult: OUTING_REWARD_MULT[this.task.distance] };
+        return { runId: this.run.seed, wins: log.filter(l => l.success).length, stages: log.length, rewardMult: OUTING_REWARD_MULT[this.task.distance], eventMorale: eventMoraleOf(log) };
     }
     /** 路線：每走過一段一站（地名、事件標題、成敗）；只在記憶體 */
     route(): OutingRouteStop[] {
@@ -187,6 +190,7 @@ export class OutingSession {
             skillExp: retreatScale(skillExpReward(this.task.distance)),
             retreated: true,
             voluntary: true,
+            eventMorale: eventMoraleOf(log),
             route: this.route(),
         };
         return this._retreated;
@@ -209,6 +213,7 @@ export class OutingSession {
             bubble: returnBubble(this.actor.name, this.placeName, perfect),
             skillExp: skillExpReward(this.task.distance),
             retreated: false,
+            eventMorale: eventMoraleOf(log),
             route: this.route(),
         };
     }

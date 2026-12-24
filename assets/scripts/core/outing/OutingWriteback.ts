@@ -6,6 +6,8 @@
  * - 本季已寫入量（seasonApplied）由呼叫端從既有季事件紀錄取得，這裡不新增存檔欄位。
  * - 冷落的州：多季無人去、且現有民心或治安偏低 → 下滑與敵將更難，全部由現有地圖值推導。
  */
+import { regionRewardOf } from './OutingRegionEvents';
+
 export type ProvinceStat = 'morale' | 'security' | 'grain' | 'favor';
 export type StatValues = Record<ProvinceStat, number>;
 export type StatDelta = Partial<Record<ProvinceStat, number>>;
@@ -47,6 +49,22 @@ export function applyWriteback(values: StatValues, delta: StatDelta, seasonAppli
         seasonTotal[stat] = used + (applied[stat] as number);
     }
     return { values: out, applied, seasonTotal };
+}
+
+/** 路上事件民心：中 +1、大 +2、小 0（小暫不入帳，待「同行兩人好感」入口確認） */
+export const EVENT_MORALE_BY_REWARD: Record<'小' | '中' | '大', number> = { '小': 0, '中': 1, '大': 2 };
+/** 一趟事件民心合計上限 */
+export const EVENT_MORALE_CAP = 2;
+
+/** 一趟路上事件的民心合計：只計成功的選項；由各段紀錄（卡＋選項）決定，可重算 */
+export function eventMoraleOf(log: ReadonlyArray<{ cardId: string; optionKey: string; success: boolean }>): number {
+    let sum = 0;
+    for (const l of log) {
+        if (!l.success) continue;
+        const g = regionRewardOf(l.cardId, l.optionKey);
+        if (g) sum += EVENT_MORALE_BY_REWARD[g];
+    }
+    return Math.min(EVENT_MORALE_CAP, sum);
 }
 
 export interface NeglectInfo { neglected: boolean; seasonsAway: number; moraleDrift: number; securityDrift: number; harderEnemy: boolean }

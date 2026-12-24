@@ -6,7 +6,7 @@
  * - 結果只採方向（好／普通／壞）；成功與否仍由 OutingStageFlow.successRate 決定，方向由成功／失敗的那一邊取出。
  * - 屬性（統率、武力、智力、魅力、政治）對應既有流派：武力、統率 → H；智力、魅力、政治 → M。
  *   成功率算法仍依 run.family，選項屬性本身不進成功率（既有規則，未改）。
- * - 大／中／小獎勵級距只保留在 reward 欄位，沒有對應的既有數值，目前不入帳（待決定）。
+ * - 大／中／小獎勵級距：成功才入帳，換成路上民心（中 +1、大 +2；小 暫不入帳，見 OutingEventMorale）。
  * - 連續事件（3 組）：前段為伏筆卡（role foreshadow），後段為揭曉卡（role reveal + pairWith）；沿用 pickCard，不新增存檔欄位。
  * - 選項 bonusOption（10 則，需個性或關係）：既有機制沒有個性／關係，未實作。
  * - 原文沒有選項字，選項文字為「以{屬性}應對」模板，走翻譯鍵。
@@ -485,6 +485,17 @@ export function regionCardsFor(placeName: string): OutingCard[] {
             requires: [],
         })),
     }));
+}
+
+/** 地區事件某選項的獎勵級距（小／中／大）；不是地區事件回 undefined */
+export function regionRewardOf(cardId: string, optionKey: string): RegionReward | undefined {
+    for (const r of OUTING_REGIONS) {
+        const prefix = `RG-${r.regionId}-`;
+        if (cardId.indexOf(prefix) !== 0) continue;
+        const ev = r.events.find(e => e.id === cardId.slice(prefix.length));
+        return ev?.options.find(o => o.key === optionKey)?.reward;
+    }
+    return undefined;
 }
 
 /** 結果方向的翻譯鍵（好／普通／壞） */
