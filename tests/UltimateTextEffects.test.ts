@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+import { OUGI_TEXT_EFFECTS, ougiHintLine } from '../assets/scripts/battle/runtime/OugiTextEffects';
 import { executeBattleEnemyDeployPhase } from '../assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase';
 import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
 import { EVENT_NAMES, Faction, StatusEffect, TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
@@ -102,13 +103,13 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(1, lines.filter((line) => line === hint || line.indexOf('天下無雙：') === 0).length);
     });
 
-    suite.test('司馬懿狼顧之相：不直接扣血，之後我方打他 +35%', () => {
+    suite.test('司馬懿狼顧之相：不直接扣血，之後我方打他 +30%', () => {
         const a = unit('a', E, 2, 5); const me = unit('me', P, 2, 1);
         const ctrl = setup([a, me]);
         assert.isTrue(cast(ctrl, 'ult-sima-yi-1'));
         assert.equals(1000, a.currentHp);
         strike(ctrl, a, 100, me);
-        assert.equals(865, a.currentHp);
+        assert.equals(870, a.currentHp);
     });
 
     suite.test('貂蟬紅顏絕計：最高攻敵軍的 30% 攻擊轉成自身護盾', () => {
@@ -157,14 +158,30 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(ctrl.state.ougi.shocks.has('me'));
     });
 
-    suite.test('趙雲單騎救主：瀕死友軍撤回後方並回 30% HP；沒有瀕死友軍就不生效', () => {
+    suite.test('趙雲單騎救主：救兵力低於 70% 的友軍並回滿；沒有傷兵就不生效', () => {
         const hurt = unit('hurt', P, 1, 4);
         const ctrl = setup([hurt, unit('a', E, 2, 6)]);
         assert.isFalse(cast(ctrl, 'ult-zhao-yun-2'));
-        hurt.currentHp = 100;
+        hurt.currentHp = 600;
         assert.isTrue(cast(ctrl, 'ult-zhao-yun-2'));
-        assert.equals(400, hurt.currentHp);
+        assert.equals(1000, hurt.currentHp);
         assert.equals(1, hurt.depth);
+    });
+
+    suite.test('趙雲單騎救主：連 3 回合護他打不死、每回合逼退敵軍 3 格', () => {
+        const hurt = unit('hurt', P, 1, 4); const a = unit('a', E, 2, 1);
+        hurt.currentHp = 600;
+        const ctrl = setup([hurt, a]);
+        assert.isTrue(cast(ctrl, 'ult-zhao-yun-2'));
+        assert.equals(4, a.depth);
+        for (let round = 1; round < 3; round++) {
+            endRound(ctrl);
+            assert.isTrue(has('hurt', StatusEffect.Invincible));
+        }
+        assert.equals(7, a.depth);
+        endRound(ctrl);
+        assert.isFalse(has('hurt', StatusEffect.Invincible));
+        assert.equals(0, ctrl.state.ougi.followUps.length);
     });
 
     suite.test('孫權制衡吳都：敵方增益轉到我方', () => {
@@ -178,11 +195,23 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(has('me', StatusEffect.Haste) && !has('a', StatusEffect.Haste));
     });
 
-    suite.test('貂蟬閉月傾城：只魅惑前排', () => {
-        const ctrl = setup([unit('front', E, 2, 3), unit('back', E, 2, 5)]);
+    suite.test('貂蟬閉月傾城：最近三支定身 2 回合，其餘緩速，全軍出手常落空，不倒戈', () => {
+        const units = [2, 3, 4, 5, 6].map((depth, i) => unit(`e${depth}`, E, i, depth));
+        const ctrl = setup(units);
         assert.isTrue(cast(ctrl, 'ult-diao-chan-1'));
-        assert.isTrue(ctrl.state.ougi.charmed.has('front'));
-        assert.isFalse(ctrl.state.ougi.charmed.has('back'));
+        assert.isTrue(['e2', 'e3', 'e4'].every((id) => has(id, StatusEffect.Stun)));
+        assert.isTrue(['e5', 'e6'].every((id) => !has(id, StatusEffect.Stun) && has(id, StatusEffect.Slow)));
+        assert.isTrue(units.every((u) => u.faction === E && ctrl.state.ougi.charmed.has(u.id)));
+        endRound(ctrl);
+        assert.isTrue(has('e2', StatusEffect.Stun));
+        endRound(ctrl);
+        assert.isFalse(has('e2', StatusEffect.Stun));
+    });
+
+    suite.test('貂蟬閉月傾城：不會定住全軍（只有一支時不定身）', () => {
+        const ctrl = setup([unit('only', E, 2, 3)]);
+        assert.isTrue(cast(ctrl, 'ult-diao-chan-1'));
+        assert.isFalse(has('only', StatusEffect.Stun));
     });
 
     suite.test('曹操天下歸心：擲骰成功者倒向我方，失敗者不動', () => {
@@ -262,11 +291,11 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isFalse(has('far', StatusEffect.Stun));
     });
 
-    suite.test('關羽水淹七軍：全場水域 2 回合後復原，非水戰敵軍扣 30%', () => {
+    suite.test('關羽水淹七軍：全場水域 2 回合後復原，非水戰敵軍扣 64%', () => {
         const a = unit('a', E, 2, 5);
         const ctrl = setup([a]);
         assert.isTrue(cast(ctrl, 'ult-guan-yu-3'));
-        assert.equals(700, a.currentHp);
+        assert.equals(360, a.currentHp);
         assert.equals(TerrainType.River, ctrl.state.getCell(0, 0)!.terrain);
         endRound(ctrl);
         assert.equals(TerrainType.River, ctrl.state.getCell(0, 0)!.terrain);
@@ -359,12 +388,10 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(me.shield > 0);
     });
 
-    suite.test('郭嘉鬼謀先機：偷敵主將 20% 精力；敵方沒精力就不生效', () => {
-        const ctrl = setup([unit('a', E, 2, 5)]);
+    suite.test('郭嘉鬼謀先機：偷敵主將 20% 精力，我軍連 3 回合疾行', () => {
+        const ctrl = setup([unit('me', P, 2, 1), unit('a', E, 2, 5)]);
         const enemy = ctrl.state.enemyGeneral!;
         const mine = ctrl.state.playerGeneral!;
-        enemy.vitality = 0;
-        assert.isFalse(cast(ctrl, 'ult-guo-jia-1'));
         enemy.vitality = enemy.maxVitality;
         mine.vitality = 70;
         const seen: number[] = [];
@@ -374,6 +401,18 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(enemy.maxVitality - stolen, enemy.vitality);
         // 先拿到偷來的精力，之後才扣本招自身的精力成本
         assert.equals(70 + stolen, seen[0]);
+        for (let round = 0; round < 3; round++) {
+            assert.isTrue(has('me', StatusEffect.Haste));
+            endRound(ctrl);
+        }
+        assert.isFalse(has('me', StatusEffect.Haste));
+    });
+
+    suite.test('郭嘉鬼謀先機：敵方沒精力可偷也照樣給疾行', () => {
+        const ctrl = setup([unit('me', P, 2, 1)]);
+        ctrl.state.enemyGeneral!.vitality = 0;
+        assert.isTrue(cast(ctrl, 'ult-guo-jia-1'));
+        assert.isTrue(has('me', StatusEffect.Haste));
     });
 
     suite.test('諸葛亮錦囊妙計：掛上揭示 2 回合', () => {
@@ -384,6 +423,112 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(ctrl.state.ougi.revealIntent.has(P));
         endRound(ctrl);
         assert.isFalse(ctrl.state.ougi.revealIntent.has(P));
+    });
+
+    suite.test('張飛蛇矛裂陣：下回合再刺一次', () => {
+        const a = unit('a', E, 2, 4, { hp: 100000 });
+        const ctrl = setup([unit('me', P, 2, 0), a]);
+        assert.isTrue(cast(ctrl, 'ult-zhang-fei-3'));
+        const first = 100000 - a.currentHp;
+        endRound(ctrl);
+        assert.isTrue(100000 - a.currentHp > first);
+        const second = a.currentHp;
+        endRound(ctrl);
+        assert.equals(second, a.currentHp);
+    });
+
+    suite.test('周瑜曲有誤周郎顧／諸葛亮草船借箭：對方全軍連續扣血', () => {
+        const a = unit('a', E, 2, 5);
+        const ctrl = setup([a]);
+        assert.isTrue(cast(ctrl, 'ult-zhou-yu-2'));
+        assert.equals(750, a.currentHp);
+        endRound(ctrl);
+        assert.equals(500, a.currentHp);
+        endRound(ctrl);
+        assert.equals(500, a.currentHp);
+        const b = unit('b', E, 2, 5);
+        const boats = setup([b]);
+        assert.isTrue(cast(boats, 'ult-zhuge-liang-2'));
+        for (let round = 0; round < 5; round++) endRound(boats);
+        assert.equals(600, b.currentHp);
+    });
+
+    suite.test('司馬懿狼顧之相：本回合與下回合對方只能增援一隊；沒有敵軍也能放', () => {
+        const ctrl = setup([unit('me', P, 2, 1)]);
+        assert.isTrue(cast(ctrl, 'ult-sima-yi-1'));
+        assert.equals(2, ctrl.state.ougi.reinforceLimit.get(E));
+        endRound(ctrl);
+        assert.isTrue(ctrl.state.ougi.reinforceLimit.has(E));
+        endRound(ctrl);
+        assert.isFalse(ctrl.state.ougi.reinforceLimit.has(E));
+    });
+
+    suite.test('諸葛亮錦囊妙計：連 3 回合除掉最猛的一支，對方士氣下降', () => {
+        const units = [0, 1, 2, 3, 4].map((lane) => unit(`e${lane}`, E, lane, 6, { attack: 100 + lane }));
+        const ctrl = setup(units);
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-1'));
+        const dead = () => units.filter((u) => u.isDead()).length;
+        assert.equals(1, dead());
+        assert.isTrue(units[4].isDead());
+        assert.equals(-40, units[0].morale);
+        for (let round = 0; round < 3; round++) endRound(ctrl);
+        assert.equals(3, dead());
+    });
+
+    suite.test('貂蟬紅顏絕計：連 4 回合除掉最猛的一支', () => {
+        const units = [0, 1, 2, 3, 4].map((lane) => unit(`e${lane}`, E, lane, 6, { attack: 100 + lane }));
+        const ctrl = setup([unit('me', P, 2, 1), ...units]);
+        assert.isTrue(cast(ctrl, 'ult-diao-chan-4'));
+        for (let round = 0; round < 5; round++) endRound(ctrl);
+        assert.equals(4, units.filter((u) => u.isDead()).length);
+    });
+
+    suite.test('貂蟬連環離間：接連有人倒戈、對方士氣下降', () => {
+        const units = [0, 1, 2, 3, 4].map((lane) => unit(`e${lane}`, E, lane, 6, { attack: 100 + lane }));
+        const ctrl = setup(units);
+        assert.isTrue(cast(ctrl, 'ult-diao-chan-2'));
+        assert.equals(P, units[4].faction);
+        assert.equals(-30, units[0].morale);
+        endRound(ctrl);
+        assert.equals(P, units[4].faction);
+        assert.equals(1, units.filter((u) => u.faction === P).length);
+        for (let round = 0; round < 5; round++) endRound(ctrl);
+        assert.equals(0, units.filter((u) => u.faction === P).length);
+    });
+
+    suite.test('曹植洛神賦影：我軍連 3 回合疾行', () => {
+        const ctrl = setup([unit('me', P, 2, 1), unit('a', E, 2, 5)]);
+        assert.isTrue(cast(ctrl, 'ult-cao-zhi-2'));
+        for (let round = 0; round < 3; round++) {
+            assert.isTrue(has('me', StatusEffect.Haste));
+            endRound(ctrl);
+        }
+        assert.isFalse(has('me', StatusEffect.Haste));
+    });
+
+    for (const [ultimateId, name] of [['ult-sun-quan-3', '孫權制衡吳都'], ['ult-sima-yi-2', '司馬懿韜光養晦']]) {
+        suite.test(`${name}：陣亡部隊滿血歸隊，連 2 回合、每回合最多 3 支，主將化身除外`, () => {
+            const units = [0, 1, 2, 3, 4].map((lane) => unit(`m${lane}`, P, lane, 1));
+            const avatar = unit('player-general-x', P, 0, 0);
+            const ctrl = setup([avatar, ...units, unit('a', E, 2, 6)]);
+            for (const u of [avatar, ...units]) {
+                u.currentHp = 0;
+                ctrl.state.removeUnit(u.id);
+            }
+            const revived: string[] = [];
+            services().event.on(EVENT_NAMES.UnitRevived, (d: { unitId: string }) => { revived.push(d.unitId); });
+            assert.isTrue(cast(ctrl, ultimateId));
+            assert.equals(3, revived.length);
+            assert.equals(1000, ctrl.state.units.get('m0')!.currentHp);
+            endRound(ctrl);
+            assert.equals(5, revived.length);
+            assert.isFalse(ctrl.state.units.has('player-general-x'));
+        });
+    }
+
+    suite.test('二十招都有畫面提示', () => {
+        for (const id of Object.keys(OUGI_TEXT_EFFECTS)) assert.isTrue(!!ougiHintLine(id), id);
+        assert.equals(20, Object.keys(OUGI_TEXT_EFFECTS).length);
     });
 
     return suite;

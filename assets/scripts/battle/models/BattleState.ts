@@ -359,8 +359,8 @@ export class BattleState {
    * 復活一名指定陣營的陣亡兵（PROG-2-1334）：依陣亡先後取第一個，放回原格；原格被占就放最近的空格。
    * 沒有可復活的兵或沒有空格時回傳 null，紀錄保留。
    */
-  public reviveFallenUnit(faction: Faction, hpRatio: number): TroopUnit | null {
-    const index = this.fallenUnits.findIndex(unit => unit.faction === faction);
+  public reviveFallenUnit(faction: Faction, hpRatio: number, accept: (unit: TroopUnit) => boolean = () => true): TroopUnit | null {
+    const index = this.fallenUnits.findIndex(unit => unit.faction === faction && accept(unit));
     if (index < 0) return null;
     const unit = this.fallenUnits[index];
     const cell = this.nearestEmptyCell(unit.lane, unit.depth);

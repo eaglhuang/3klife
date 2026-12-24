@@ -19,12 +19,12 @@ import { BattleSkillTargetSelector } from '../skills/BattleSkillTargetSelector';
 import type { BattleState } from '../models/BattleState';
 import { selectSingleTarget } from '../shared/SingleExecute';
 import { countDown } from '../shared/OugiState';
-import { shiftMorale } from '../shared/Morale';
+import { clearMorale, shiftMorale } from '../shared/Morale';
 
 export const OUGI_PARAMS = {
     luBuPurePct: 0.8,
     luBuTurns: 3,
-    markBonus: 0.35,
+    markBonus: 0.3,
     markTurns: 2,
     drainPct: 0.3,
     knockbackCells: 3,
@@ -33,10 +33,17 @@ export const OUGI_PARAMS = {
     slowTurns: 2,
     shockPct: 0.15,
     shockTurns: 4,
-    rescueThreshold: 0.3,
-    rescueHealPct: 0.3,
-    charmMissChance: 0.25,
-    charmTurns: 2,
+    rescueThreshold: 0.7,
+    rescueHealPct: 1,
+    /** 單騎救主：護主突圍合計回合、路線半徑、每回合逼退格數 */
+    escortTurns: 3,
+    escortLanes: 4,
+    escortCells: 3,
+    /** 閉月傾城：最近幾支定身（至少留一支沒定住）、定身回合、全軍緩速與命中下降回合 */
+    charmHoldCount: 3,
+    charmHoldTurns: 2,
+    charmTurns: 4,
+    charmMissChance: 0.5,
     surrenderBase: 0.1,
     surrenderMax: 0.3,
     surrenderTurns: 9999,
@@ -48,7 +55,24 @@ export const OUGI_PARAMS = {
     dodgeTurns: 1,
     luoShenCharmTurns: 1,
     waterTurns: 2,
-    waterDamagePct: 0.3,
+    waterDamagePct: 0.64,
+    spearTurns: 2,
+    /** 附加效果：火燒／箭雨的扣血比例與次數 */
+    fireBackPct: 0.25,
+    fireBackTurns: 2,
+    arrowBackPct: 0.1,
+    arrowBackTurns: 4,
+    ambushTurns: 3,
+    ambushMoraleDrop: 40,
+    ambushMoraleTurns: 4,
+    poisonTurns: 4,
+    discordTurns: 5,
+    discordMoraleDrop: 30,
+    discordMoraleTurns: 3,
+    rallyCount: 3,
+    rallyTurns: 2,
+    hasteTurns: 3,
+    wolfBlockTurns: 2,
     boostTurns: 3,
     absorbTurns: 1,
     vitalityStealPct: 0.2,
@@ -157,6 +181,65 @@ function repeatEachRound(i: OugiEffectInput, turns: number, run: (again: OugiEff
     const again: OugiEffectInput = { ...i, context: { ...i.context, getCasterGeneral: () => caster } };
     // 敵方在自己回合施放，緊接著就是輪末；先空過一次，避免同一回合連打兩下
     i.state.ougi.followUps.push({ turnsLeft: turns - 1, delay: i.faction === Faction.Enemy ? 1 : 0, run: () => run(again) });
+}
+
+/** 附加效果：現在做一次，之後每輪結束再做，合計 turns 次 */
+function echo(i: OugiEffectInput, turns: number, run: (again: OugiEffectInput) => void): void {
+    run(i);
+    repeatEachRound(i, turns, run);
+}
+
+/** 原效果＋附加效果。always＝原效果沒有目標時照樣施放（扣資源、發附加效果） */
+function plus(base: OugiEffect, extra: (i: OugiEffectInput) => void, always = false): OugiEffect {
+    return (i) => {
+        let result = base(i);
+        if (!result.applied) {
+            if (!always) return result;
+            result = done(i, [], ['extra-only']);
+        }
+        extra(i);
+        return result;
+    };
+}
+
+/** 對方主將以外、攻擊最高的一支直接除掉 */
+function removeStrongest(i: OugiEffectInput): void {
+    const target = byAttackDesc(foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId))[0];
+    if (target) hit(i, target, target.getEffectiveMaxHp(), []);
+}
+
+/** 對方主將以外的全部部隊各扣最大兵力比例 */
+function burnAll(i: OugiEffectInput, pct: number): void {
+    for (const unit of foesOf(i)) {
+        if (unit.id !== i.enemyGeneralUnitId) hit(i, unit, Math.floor(unit.getEffectiveMaxHp() * pct), []);
+    }
+}
+
+function shakeAll(i: OugiEffectInput, drop: number): void {
+    for (const unit of foesOf(i)) shiftMorale(unit, -drop);
+}
+
+/** 對方主將以外攻擊最高的一支倒戈 1 回合 */
+function sowDefector(i: OugiEffectInput): void {
+    const target = byAttackDesc(foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId))[0];
+    if (target) i.context.controlUnit?.(target, i.faction, guardTurns(i, 1));
+}
+
+function hasteAllies(i: OugiEffectInput): void {
+    for (const unit of alliesOf(i)) i.context.applyBuff(unit, StatusEffect.Haste, guardTurns(i, 1));
+}
+
+/** 陣亡部隊滿血歸隊（主將化身除外），每次最多 rallyCount 支 */
+function rallyFallen(i: OugiEffectInput): void {
+    for (let n = 0; n < OUGI_PARAMS.rallyCount; n++) {
+        const unit = i.state.reviveFallenUnit(i.faction, 1, (u) => u.id.indexOf('-general-') < 0);
+        if (!unit) return;
+        unit.shield = 0;
+        clearMorale(unit);
+        i.state.unitDots.delete(unit.id);
+        i.state.unitBurns.delete(unit.id);
+        services().event.emit(EVENT_NAMES.UnitRevived, { unitId: unit.id, lane: unit.lane, depth: unit.depth, faction: unit.faction, type: unit.type, unitName: unit.name });
+    }
 }
 
 /** 原效果重複施放 turns 次；第一次沒生效就不排後續 */
@@ -283,13 +366,26 @@ const zhangFei5: OugiEffect = (i) => {
     return done(i, deltas, [`shock:${self.id}`]);
 };
 
-/** 趙雲・單騎救主：救回一名瀕死友軍（兵力低於 30%），回復 30% HP */
+/** 護住 wardId：打不死、加快，並把附近路線的敵軍往後逼退 */
+function escort(i: OugiEffectInput, wardId: string): void {
+    const ward = i.context.getUnit(wardId);
+    if (!ward || ward.isDead() || ward.faction !== i.faction) return;
+    i.context.applyBuff(ward, StatusEffect.Invincible, guardTurns(i, 1));
+    i.context.applyBuff(ward, StatusEffect.Haste, guardTurns(i, 1));
+    const dir = forwardOf(opponentOf(i.faction));
+    // 最後排先退，才不會擋住前面的人
+    const near = foesOf(i).filter((u) => Math.abs(u.lane - ward.lane) <= OUGI_PARAMS.escortLanes).sort((a, b) => (a.depth - b.depth) * dir);
+    for (const unit of near) retreat(i, unit, OUGI_PARAMS.escortCells);
+}
+
+/** 趙雲・單騎救主：救回一名兵力低於 70% 的友軍並回滿；連 3 回合護他打不死、逼退敵軍讓他突圍 */
 const zhaoYun2: OugiEffect = (i) => {
     const dying = alliesOf(i).filter((u) => u.currentHp / u.getEffectiveMaxHp() < OUGI_PARAMS.rescueThreshold);
     const target = lockedOr(dying, i.request.targetUnitUid) ?? lowestHp(dying, null);
     if (!target) return noTarget(i);
     const moved = retreat(i, target, OUGI_PARAMS.knockbackCells);
     i.context.healUnit(target, Math.floor(target.getEffectiveMaxHp() * OUGI_PARAMS.rescueHealPct), i.faction);
+    echo(i, OUGI_PARAMS.escortTurns, (again) => escort(again, target.id));
     return done(i, [{ unitUid: target.id, notes: `rescue:${moved}` }], [`rescue:${target.id}`]);
 };
 
@@ -315,19 +411,26 @@ const sunQuan3: OugiEffect = (i) => {
     return done(i, deltas, [`transfer:${source.id}:${self.id}`]);
 };
 
-/** 貂蟬・閉月傾城：魅惑敵軍前排，使其攻擊我軍的機率下降 */
+/** 貂蟬・閉月傾城：敵軍看呆——最近幾支走不動也打不到人，其餘走得慢、出手常落空 */
 const diaoChan1: OugiEffect = (i) => {
     const foes = foesOf(i);
     if (!foes.length) return noTarget(i);
     const dir = forwardOf(opponentOf(i.faction));
-    const front = Math.max(...foes.map((u) => u.depth * dir));
-    i.state.ougi.charmMissChance = OUGI_PARAMS.charmMissChance;
+    // 走在最前面（離我方最近）的先被定住；不可定住全軍
+    const held = [...foes].sort((a, b) => (b.depth - a.depth) * dir || a.lane - b.lane)
+        .slice(0, Math.min(OUGI_PARAMS.charmHoldCount, foes.length - 1));
     const deltas: OugiDelta[] = [];
-    for (const unit of foes.filter((u) => u.depth * dir === front)) {
-        i.state.ougi.charmed.set(unit.id, OUGI_PARAMS.charmTurns);
-        deltas.push({ unitUid: unit.id, notes: 'charm' });
-    }
-    return done(i, deltas, ['charm-front']);
+    for (const unit of held) buff(i, unit, StatusEffect.Stun, guardTurns(i, OUGI_PARAMS.charmHoldTurns), deltas);
+    const heldIds = new Set(held.map((u) => u.id));
+    i.state.ougi.charmMissChance = OUGI_PARAMS.charmMissChance;
+    // 之後新出場的敵軍同樣看呆（只緩速與落空，不定身）
+    echo(i, OUGI_PARAMS.charmTurns, (again) => {
+        for (const unit of foesOf(again)) {
+            again.state.ougi.charmed.set(unit.id, guardTurns(again, 1));
+            if (!heldIds.has(unit.id)) again.context.applyBuff(unit, StatusEffect.Slow, guardTurns(again, 1));
+        }
+    });
+    return done(i, deltas, [`charm:${held.length}/${foes.length}`]);
 };
 
 /** 曹操・天下歸心：嘗試招降全體敵軍，基本成功率 10%，依魅力差增減，最高 30% */
@@ -463,25 +566,31 @@ const zhugeLiang1: OugiEffect = (i) => {
 
 export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-lu-bu-5': repeated(luBu5, () => OUGI_PARAMS.luBuTurns),
-    'ult-sima-yi-1': simaYi1,
-    'ult-diao-chan-4': diaoChan4,
+    'ult-sima-yi-1': plus(simaYi1, (i) => limitReinforcement(i, OUGI_PARAMS.wolfBlockTurns), true),
+    'ult-diao-chan-4': plus(diaoChan4, (i) => echo(i, OUGI_PARAMS.poisonTurns, removeStrongest)),
     'ult-zhuge-liang-4': repeated(zhugeLiang4, () => OUGI_PARAMS.emptyFortTurns),
-    'ult-zhang-fei-3': zhangFei3,
+    'ult-zhang-fei-3': repeated(zhangFei3, () => OUGI_PARAMS.spearTurns),
     'ult-zhang-fei-5': zhangFei5,
     'ult-zhao-yun-2': zhaoYun2,
-    'ult-sun-quan-3': sunQuan3,
+    'ult-sun-quan-3': plus(sunQuan3, (i) => echo(i, OUGI_PARAMS.rallyTurns, rallyFallen), true),
     'ult-diao-chan-1': diaoChan1,
     'ult-cao-cao-5': caoCao5,
-    'ult-sima-yi-2': simaYi2,
+    'ult-sima-yi-2': plus(simaYi2, (i) => echo(i, OUGI_PARAMS.rallyTurns, rallyFallen)),
     'ult-sima-yi-3': repeated(simaYi3, () => OUGI_PARAMS.counterSpyTurns),
-    'ult-diao-chan-2': diaoChan2,
-    'ult-cao-zhi-2': caoZhi2,
+    'ult-diao-chan-2': plus(diaoChan2, (i) => {
+        echo(i, OUGI_PARAMS.discordTurns, sowDefector);
+        echo(i, OUGI_PARAMS.discordMoraleTurns, (again) => shakeAll(again, OUGI_PARAMS.discordMoraleDrop));
+    }),
+    'ult-cao-zhi-2': plus(caoZhi2, (i) => echo(i, OUGI_PARAMS.hasteTurns, hasteAllies)),
     'ult-guan-yu-3': guanYu3,
     'ult-sun-quan-5': sunQuan5,
-    'ult-zhou-yu-2': zhouYu2,
-    'ult-zhuge-liang-2': zhugeLiang2,
-    'ult-guo-jia-1': guoJia1,
-    'ult-zhuge-liang-1': zhugeLiang1,
+    'ult-zhou-yu-2': plus(zhouYu2, (i) => echo(i, OUGI_PARAMS.fireBackTurns, (again) => burnAll(again, OUGI_PARAMS.fireBackPct))),
+    'ult-zhuge-liang-2': plus(zhugeLiang2, (i) => echo(i, OUGI_PARAMS.arrowBackTurns, (again) => burnAll(again, OUGI_PARAMS.arrowBackPct))),
+    'ult-guo-jia-1': plus(guoJia1, (i) => echo(i, OUGI_PARAMS.hasteTurns, hasteAllies), true),
+    'ult-zhuge-liang-1': plus(zhugeLiang1, (i) => {
+        echo(i, OUGI_PARAMS.ambushTurns, removeStrongest);
+        echo(i, OUGI_PARAMS.ambushMoraleTurns, (again) => shakeAll(again, OUGI_PARAMS.ambushMoraleDrop));
+    }),
 };
 
 /** 每招一句畫面提示（施放生效時跳一次）；鍵值見 i18n-requests/PROG-2-ougi-table-v3-1224.json */
@@ -492,6 +601,20 @@ const OUGI_HINTS: Readonly<Record<string, string>> = {
     'ult-zhuge-liang-4': '空城退敵：對方連三回合向後退，腳步也慢了',
     'ult-zhang-fei-5': '長坂戰神：張飛大吼，身邊的敵人連四回合受重創',
     'ult-sun-quan-5': '江東帝業：封住長江，本回合與之後兩回合，對方每回合只能增援一隊',
+    'ult-zhang-fei-3': '蛇矛裂陣：張飛直線猛刺，下回合再刺一次',
+    'ult-guan-yu-3': '水淹七軍：大水淹沒戰場，不懂水戰的部隊重傷',
+    'ult-zhou-yu-2': '曲有誤周郎顧：周瑜看破下一招，連兩回合火燒對方全軍',
+    'ult-zhuge-liang-2': '草船借箭：收下來箭化為護盾，再連四回合射回去',
+    'ult-sima-yi-1': '狼顧之相：斷了對方糧道，本回合與下一回合只能增援一隊',
+    'ult-zhuge-liang-1': '錦囊妙計：伏兵連三回合除掉對方最猛的部隊',
+    'ult-diao-chan-4': '紅顏絕計：連四回合毒倒對方最猛的部隊',
+    'ult-diao-chan-1': '閉月傾城：對方看呆了，走不動也打不準',
+    'ult-diao-chan-2': '連環離間：對方互相猜忌，接連有人倒戈',
+    'ult-sun-quan-3': '制衡吳都：奪走對方強化，陣亡部隊滿血歸隊',
+    'ult-sima-yi-2': '韜光養晦：暫且隱忍，敗退部隊重整歸隊',
+    'ult-guo-jia-1': '鬼謀先機：偷走對方精力，我軍連三回合搶快行軍',
+    'ult-cao-zhi-2': '洛神賦影：身法飄忽惑敵，我軍連三回合步伐輕快',
+    'ult-zhao-yun-2': '單騎救主：趙雲護住傷兵，連三回合逼退對方突圍',
 };
 
 export function ougiHintKeyOf(ultimateId: string): string {
