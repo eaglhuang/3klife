@@ -3,7 +3,7 @@
   "requests": [
     {
       "key": "life.work.send",
-      "zhTW": "派人來打工",
+      "zhTW": "找人來",
       "screen": "life",
       "maxWidth": 12,
       "note": "打工店裡沒有家臣時的按鈕，點了開找人頁。"
