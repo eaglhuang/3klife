@@ -10,7 +10,7 @@
  */
 import {
     BlockInputEvents, Canvas, Color, Component, Graphics, Label, LabelOutline, Node, Tween, tween, UITransform,
-    v3, Vec3, view, Widget, _decorator, sys,
+    v3, Vec3, view, Widget, _decorator,
 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LIFE_WORK } from '../../../core/life/work/LifeWork';
@@ -29,6 +29,7 @@ import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
 import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
 import { playWorkFxForCue } from './WorkMiniGameFx';
 import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
 
 const { ccclass } = _decorator;
 
@@ -113,7 +114,7 @@ export class HerbMiniGameView extends Component {
         this.buildLayout();
         view.on('canvas-resize', this.onCanvasResize, this);
         this.listenLocale();
-        if (!isWorkTutorialSeen((k) => sys.localStorage.getItem(k), 'herb')) this.showDemo(0);
+        if (!isWorkTutorialSeen(workTutorialRead, 'herb')) this.showDemo(0);
     }
 
     /** 切語言當場重畫（relayout 會沿用示範進度）；關閉時 detach 移除 */
@@ -131,7 +132,7 @@ export class HerbMiniGameView extends Component {
         this.demo?.destroy();
         this.demo = startWorkMiniDemo(this.root, 'herb', this.vw, this.vh, () => {
             this.demo = null;
-            markWorkTutorialSeen((k, v) => sys.localStorage.setItem(k, v), 'herb');
+            markWorkTutorialSeen(workTutorialWrite, 'herb');
         }, startMs);
     }
 

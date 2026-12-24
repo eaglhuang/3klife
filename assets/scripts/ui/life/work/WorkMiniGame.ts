@@ -13,7 +13,7 @@
  */
 import {
     _decorator, BlockInputEvents, Canvas, Color, Component, Graphics, Label, LabelOutline, Node, Tween, tween, UITransform,
-    v3, Vec3, view, Widget, sys,
+    v3, Vec3, view, Widget,
 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LIFE_WORK } from '../../../core/life/work/LifeWork';
@@ -38,6 +38,7 @@ import {
 import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
 import { playWorkFxForCue } from './WorkMiniGameFx';
 import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
 
 const { ccclass } = _decorator;
 
@@ -151,7 +152,7 @@ class WorkMiniGameView extends Component {
         this.buildLayout();
         view.on('canvas-resize', this.onCanvasResize, this);
         this.listenLocale();
-        if (!isWorkTutorialSeen((k) => sys.localStorage.getItem(k), kind)) this.showDemo(0);
+        if (!isWorkTutorialSeen(workTutorialRead, kind)) this.showDemo(0);
     }
 
     /** 切語言當場重畫（relayout 會沿用示範進度）；關閉時 detach 移除 */
@@ -169,7 +170,7 @@ class WorkMiniGameView extends Component {
         this.demo?.destroy();
         this.demo = startWorkMiniDemo(this.root, this.kind, this.vw, this.vh, () => {
             this.demo = null;
-            markWorkTutorialSeen((k, v) => sys.localStorage.setItem(k, v), this.kind);
+            markWorkTutorialSeen(workTutorialWrite, this.kind);
         }, startMs);
     }
 
