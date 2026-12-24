@@ -20,7 +20,7 @@ export function createGeneralDetailEquipSkinSuite(): TestSuite {
         assert.equals(SKIN.color.card, look?.top);
         assert.equals(SKIN.color.cardDeep, look?.bottom);
         assert.equals(SKIN.color.edge, look?.edge);
-        assert.equals(true, look!.top.startsWith('#') && look!.top !== '#000000');
+        assert.equals(true, look!.top.startsWith('#') && (look!.top as string) !== '#000000');
     });
 
     suite.test('圖示指向已列入預載的 ic_gear 貼圖', () => {
