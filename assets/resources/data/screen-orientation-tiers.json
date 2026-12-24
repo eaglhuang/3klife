@@ -62,6 +62,8 @@
     "FactorFeedbackHost": "portrait",
     "AcademyGraduationHost": "portrait",
     "AcademyInterruptHost": "portrait",
+    "AcademyMidtermHost": "portrait",
+    "AcademyProgressReviewHost": "portrait",
     "AcademySupportFormationHost": "portrait",
     "MentorCardDetailHost": "portrait",
     "JournalHubHost": "portrait",
