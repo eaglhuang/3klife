@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { LIFE_GRAY_DISTRICTS, activityTone, doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
+import { LIFE_GRAY_DISTRICTS, activityTone, doingText, enterableDistricts, inDistrict, MOOD_EMOTE, paletteToneKey, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
 import type { LayerPerson, LifeDistrict } from '../assets/scripts/ui/life/LifeLayerModel';
 
 const DISTRICTS = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-districts.json'), 'utf8')) as { districts: LifeDistrict[] }).districts;
@@ -55,7 +55,7 @@ export function createLifeLayerModelSuite(): TestSuite {
     suite.test('狀態卡：五種心情都有表情圖，每種活動都有色票五維色', () => {
         for (const m of ['warm', 'cold', 'angry', 'drunk', 'neutral'] as const) assert.isTrue(!!MOOD_EMOTE[m]);
         const palette = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'ui-palette.json'), 'utf8')) as { styles: { D: { 五維: Record<string, string> } } };
-        for (const a of ['sleep', 'train', 'drink', 'read', 'tea', 'idle', 'quarrel', 'reconcile', '???']) assert.isTrue(!!palette.styles.D.五維[activityTone(a)]);
+        for (const a of ['sleep', 'train', 'drink', 'read', 'tea', 'idle', 'quarrel', 'reconcile', '???']) assert.isTrue(!!palette.styles.D.五維[paletteToneKey(activityTone(a))]);
     });
 
     return suite;

@@ -4,7 +4,7 @@
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { actorHeadPaths } from '../LifeActorHead';
-import { activityTone } from '../LifeLayerModel';
+import { activityTone, paletteToneKey } from '../LifeLayerModel';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
@@ -123,7 +123,7 @@ export interface PersonCardData {
 /** 活動色標的主色：色票 D 套五維 */
 export function activityColor(activity: string, alpha = 255): Color {
     const five = STYLE_D?.五維 as Readonly<Record<string, string>> | undefined;
-    return hexToColor(hexOf(five?.[activityTone(activity)]) ?? String(tokens.colors.lifeTeal), alpha);
+    return hexToColor(hexOf(five?.[paletteToneKey(activityTone(activity))]) ?? String(tokens.colors.lifeTeal), alpha);
 }
 
 /** 頭像＋名字＋正在做什麼的卡片（中心原點）；點卡片不穿透 */

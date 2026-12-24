@@ -44,20 +44,37 @@ export const MOOD_EMOTE: Readonly<Record<GreetMood, CityEmote>> = {
     neutral: 'music',
 };
 
-/** 活動 → 色票 D 套五維的欄位名（資料欄位名：武、智、政、統、魅；用 unicode 寫法，程式碼不放中文字面） */
-const ACTIVITY_TONE: Readonly<Record<string, string>> = {
-    train: '\u6b66',
-    quarrel: '\u6b66',
-    read: '\u667a',
-    tea: '\u653f',
-    idle: '\u653f',
-    sleep: '\u7d71',
-    drink: '\u9b45',
-    reconcile: '\u9b45',
+/** 五維欄位名（英文，與學府 AcademyStatKey 一致） */
+export type LifeTone = 'str' | 'int' | 'lea' | 'pol' | 'cha';
+
+/** 色票 ui-palette.json 的 D 套五維鍵仍是中文（資料值，來源檔不改）；這裡做對應 */
+const PALETTE_TONE_KEY: Readonly<Record<LifeTone, string>> = {
+    str: '武',
+    int: '智',
+    lea: '統',
+    pol: '政',
+    cha: '魅',
 };
 
-export function activityTone(activity: string): string {
+/** 活動 → 五維欄位名 */
+const ACTIVITY_TONE: Readonly<Record<string, LifeTone>> = {
+    train: 'str',
+    quarrel: 'str',
+    read: 'int',
+    tea: 'pol',
+    idle: 'pol',
+    sleep: 'lea',
+    drink: 'cha',
+    reconcile: 'cha',
+};
+
+export function activityTone(activity: string): LifeTone {
     return ACTIVITY_TONE[activity] ?? ACTIVITY_TONE.idle;
+}
+
+/** 五維欄位名 → 色票 D 套五維的中文鍵 */
+export function paletteToneKey(tone: LifeTone): string {
+    return PALETTE_TONE_KEY[tone];
 }
 
 /** 玩家進得去的區：有正式底圖的，或開關打開時全部 */
