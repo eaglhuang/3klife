@@ -66,8 +66,8 @@ export class OutingFlow {
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
-        /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示） */
-        private readonly _onFinished?: (r: OutingResult) => void,
+        /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示）。回 false（或拋錯）代表發放失敗：快照保留待下次結算 */
+        private readonly _onFinished?: (r: OutingResult) => void | boolean | Promise<void | boolean>,
         /** 開盲盒入帳（走 reward.claim；冪等鍵由呼叫端用 seed 組）。回實際入帳量，失敗回 null。沒給就維持只顯示（舊行為），獎池不裁減 */
         private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>,
         /** 進行中快照；沒給就不存（舊行為） */
@@ -184,10 +184,10 @@ export class OutingFlow {
     }
 
     private _showResult(r: OutingResult | null): void {
-        // 出巡已結算（正常或撤退）：清掉快照，大廳不會再當成強制關閉
-        this._inflight?.clear();
-        if (!r) { this._showBoard(); return; }
-        if (!this._finishedReported) { this._finishedReported = true; this._onFinished?.(r); }
+        // 沒有可結算的（第一段就撤退）：清掉快照
+        if (!r) { this._inflight?.clear(); this._showBoard(); return; }
+        // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
+        if (!this._finishedReported) { this._finishedReported = true; void this._settle(r); }
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
         const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
@@ -203,6 +203,13 @@ export class OutingFlow {
             { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
             ...tail,
         ]);
+    }
+
+    private async _settle(r: OutingResult): Promise<void> {
+        if (!this._onFinished) { this._inflight?.clear(); return; }
+        let ok = false;
+        try { ok = (await this._onFinished(r)) !== false; } catch (err) { console.warn('[OutingFlow] 出巡結算例外', err); }
+        if (ok) this._inflight?.clear();
     }
 
     private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string, actorId: string): Promise<void> {

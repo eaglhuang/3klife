@@ -2270,7 +2270,8 @@ export class LobbyScene extends Component {
         const snap = peekInflight(sys.localStorage);
         if (!snap) return;
         try {
-            await this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+            const ok = await this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+            if (!ok) return; // 發放失敗：保留快照，下次進大廳再結算
         } catch (err) {
             // 發放失敗：保留快照，下次進大廳再結算
             console.warn('[LobbyScene] 出巡快照結算失敗，保留待下次', err);
@@ -2286,7 +2287,7 @@ export class LobbyScene extends Component {
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
             (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId),
-            // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結束清掉
+            // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
             { save: (p) => saveInflight(sys.localStorage, { season, ...p }), clear: () => clearInflight(sys.localStorage) });
         void this._outingFlow.open();
     }
@@ -2295,11 +2296,13 @@ export class LobbyScene extends Component {
     private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
 
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
-    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): Promise<void> {
+    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): Promise<boolean> {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
-        await session.claimOutingDailyJade(Date.now(), r.retreated === true);
+        // 發放失敗就整筆不寫回（回 false），呼叫端保留快照，下次再結算，避免寫回一半
+        const jadeOk = await session.claimOutingDailyJade(Date.now(), r.retreated === true);
+        if (!jadeOk) return false;
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
@@ -2312,6 +2315,7 @@ export class LobbyScene extends Component {
         this._outingSeasonApplied.applied = res.seasonTotal;
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
         if (real !== 0) this._showToast(`出巡之後，民心 ${real > 0 ? '+' : ''}${real}`);
+        return true;
     }
 
     private _openAcademyFlow(): void {

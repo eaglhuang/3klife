@@ -4470,34 +4470,39 @@ export class GameSession implements AcademyRecordPort {
      * 每日靈玉入帳：逐份經 reward.claim（金額在 reward-config.json 的 BUNDLE_DAILY_JADE_*），重送回「已領過」不重複入帳；
      * 連線模式（伺服器會覆蓋本機 gems）不發；有新入帳才發 DailyJadeGranted 讓畫面出提示。失敗只記警告、不擋登入。
      */
-    private async _claimDailyJade(claims: readonly SupportTicketClaim[]): Promise<void> {
-        if (!this._rewardApi || claims.length === 0) return;
-        if (DAILY_JADE_CONFIG.skipWhenServerLinked && this._dailyJadeServerProbe()) return;
+    private async _claimDailyJade(claims: readonly SupportTicketClaim[]): Promise<boolean> {
+        // 沒有可領的（沒綁 API／無套件／連線模式）視為成功：沒有待發放的東西
+        if (!this._rewardApi || claims.length === 0) return true;
+        if (DAILY_JADE_CONFIG.skipWhenServerLinked && this._dailyJadeServerProbe()) return true;
         let amount = 0;
         let streak = false;
+        let ok = true;
         for (const claim of claims) {
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
-                if (isApiFail(res)) { console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
+                if (isApiFail(res)) { ok = false; console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
                 const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
                 if (replayed) continue;
                 amount += dailyJadeAmountOf(claim.bundleId);
                 if (claim.bundleId === DAILY_JADE_CONFIG.streak.bundleId) streak = true;
             } catch (error) {
+                ok = false;
                 console.warn('[GameSession] 每日靈玉領取例外', error);
             }
         }
         if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak });
+        return ok;
     }
 
     /**
      * 連線券免費來源（SUP-11）：逐份經 reward.claim 入帳（張數在 reward-config.json 的 BUNDLE_SUPPORT_TICKET_*）。
      * grantKey 讓重送冪等；沒綁 API（純邏輯測試）就不發；失敗只記警告、不擋結業或登入。
      */
-    /** 每天第一次完成出巡任務 +靈玉（出巡結束時呼叫）；同日第二次、連點都由 grantKey 擋下；連線模式先不發 */
-    public async claimOutingDailyJade(epochMs: number, retreated = false): Promise<void> {
+    /** 每天第一次完成出巡任務 +靈玉（出巡結束時呼叫）；同日第二次、連點都由 grantKey 擋下；連線模式先不發。回報發放是否成功（失敗時呼叫端保留快照待重試） */
+    public async claimOutingDailyJade(epochMs: number, retreated = false): Promise<boolean> {
         const claim = dailyOutingJadeClaim(loginDayOf(epochMs), DAILY_JADE_CONFIG, retreated);
-        if (claim) await this._claimDailyJade([claim]);
+        if (!claim) return true;
+        return this._claimDailyJade([claim]);
     }
 
     /**
