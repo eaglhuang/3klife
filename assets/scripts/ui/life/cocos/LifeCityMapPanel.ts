@@ -26,8 +26,9 @@ import { showLifeHeadBubble } from './LifeHeadBubble';
 import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { findButtonSize } from '../LifeFindButtonLayout';
-import { portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
+import { theaterBadge } from './LifeTheaterBadge';
+import { findButtonSize, layoutFindButton, unitOf } from '../LifeFindButtonLayout';
+import { pinArea, portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
 
 /** doingText 的中文後備；{0}＝地點 */
@@ -83,6 +84,9 @@ export interface CityLayerHost {
     realIdOf(id: string): string;
     /** 聊天：宿主接手（會先關掉地圖）回 true；不在名單的人回 false */
     chat(id: string): boolean;
+    /** 有戲可看的人（生活 id）與點了泡泡之後；沒給就不放 */
+    showLeads?: () => string[];
+    watchShow?: (id: string) => void;
 }
 
 const { ccclass } = _decorator;
@@ -280,9 +284,15 @@ export class LifeCityMapPanel extends Component {
         const plates: Node[] = [];
         // 直式：名牌字固定級數、寬度依字寬（LifeCityMapPlates），不再靠縮字
         const fontPx = portrait ? portraitPlateFontPx(w, h) : 0;
+        // 底部是全城提示條與找人鈕，名牌要在它們上面
+        const find = layoutFindButton(w, h);
+        const bandTop = find.y + h / 2 + find.h + 8 * unitOf(w, h);
         const specs = portrait ? portraitZonePlates(cfg.areas, { x0, y0, w: size.w, h: size.h },
             (id) => `${this.zoneName(id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(spotsInZone(this.city, id).length))}`,
-            this.tr('life.citymap.here', '你在這裡'), fontPx) : [];
+            this.tr('life.citymap.here', '你在這裡'), fontPx, bandTop) : [];
+        const headD = Math.min(size.w, size.h) * (portrait ? 0.1 : 0.09);
+        const rects: { id: string; x: number; y: number; w: number; h: number }[] = [];
+        let pinD = headD;
         for (const z of cfg.areas) {
             const cx = x0 + (z.x + z.w / 2) * size.w;
             const zy = y0 + z.y * size.h;
@@ -295,23 +305,32 @@ export class LifeCityMapPanel extends Component {
                 this.render();
             };
             this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
+            const zone = { x: x0 + z.x * size.w, y: zy, w: z.w * size.w, h: zh };
+            const addPins = (name: { cx: number; cy: number; w: number; h: number }, here: { cy: number; h: number } | null): void => {
+                const area = pinArea(zone, name, here, headD);
+                rects.push({ id: z.id, x: area.x, y: area.y, w: area.w, h: area.h });
+                pinD = Math.min(pinD, area.d);
+            };
             if (portrait) {
                 for (const p of specs) {
                     if (p.key !== `Plate_${z.id}` && !(p.key === 'Here' && z.id === 'mkt')) continue;
                     plates.push(this.button(p.key, p.key === 'Here' ? C_HERE : C_PLATE, p.text, p.cx, p.cy, p.w, p.h, open, fontPx));
                 }
+                addPins(specs.filter((p) => p.key === `Plate_${z.id}`)[0], z.id === 'mkt' ? specs.filter((p) => p.key === 'Here')[0] : null);
                 continue;
             }
             const count = spotsInZone(this.city, z.id).length;
             const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
-            plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open));
-            if (z.id === 'mkt') {
-                plates.push(this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open));
+            const name = { cx: inMap(plateH * 2.5), cy: Math.max(zy + plateH * 0.7, bandTop + plateH / 2), w: plateH * 5, h: plateH };
+            plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, name.cx, name.cy, name.w, name.h, open));
+            const here = z.id === 'mkt' ? { cy: zy + zh - plateH * 0.5, h: plateH } : null;
+            if (here) {
+                plates.push(this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), here.cy, plateH * 3.6, here.h, open));
             }
+            addPins(name, here);
         }
 
-        const rects = cfg.areas.map((z) => ({ id: z.id, x: x0 + z.x * size.w, y: y0 + (z.y + z.h * 0.35) * size.h, w: z.w * size.w, h: z.h * size.h * 0.65 }));
-        this.renderPins(rects, Math.min(size.w, size.h) * (portrait ? 0.1 : 0.09));
+        this.renderPins(rects, pinD);
 
         // 開關打開時，暫代區在地圖上方各有一顆入口
         enterableDistricts(DISTRICTS).filter((d) => d.kind === 'gray').forEach((d, i) => {
@@ -372,6 +391,7 @@ export class LifeCityMapPanel extends Component {
         const people = this.people();
         this.peopleSig = placeSignature(people);
         let openId = '';
+        const leads = this.host.layer?.watchShow ? this.host.layer.showLeads?.() ?? [] : [];
         for (const pin of placePins(people, rects, d)) {
             const p = pin.person;
             const head = roundHead(this.content, `Pin_${p.id}`, d, p.avatar, p.female);
@@ -383,6 +403,10 @@ export class LifeCityMapPanel extends Component {
             tail.lineTo(0, -d * 0.7);
             tail.close();
             tail.fill();
+            if (leads.indexOf(p.id) >= 0) {
+                const u = unitOf(this.w, this.h);
+                theaterBadge(head, this.tr('life.theater.has_show', '有戲'), d / 2 + 23 * u, u, () => this.host.layer?.watchShow?.(p.id));
+            }
             head.on(Node.EventType.TOUCH_START, () => undefined);
             head.on(Node.EventType.TOUCH_END, () => {
                 const again = openId === p.id && !!this.card?.isValid;

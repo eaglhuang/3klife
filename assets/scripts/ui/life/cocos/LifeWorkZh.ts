@@ -7,6 +7,7 @@ import { LIFE_WORK } from '../../../core/life/work/LifeWork';
 
 export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
     'life.work.come': '來打工',
+    'life.work.send': '派人來打工',
     'life.work.left': '本季還能打工 {0} 次',
     'life.work.pay': '{0}領到工錢 {1} 金，收進私房錢',
     'life.work.grade.great': '做得漂亮',

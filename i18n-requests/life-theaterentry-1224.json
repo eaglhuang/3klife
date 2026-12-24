@@ -1,0 +1,8 @@
+{
+  "task": "life-theaterentry-1224",
+  "requests": [
+    { "key": "life.theater.has_show", "zhTW": "有戲", "screen": "life", "maxWidth": 4, "note": "武將頭上可點的泡泡，點了演短劇。" },
+    { "key": "life.theater.watch", "zhTW": "看戲", "screen": "life", "maxWidth": 8, "note": "找人頁按鈕。" },
+    { "key": "life.theater.none", "zhTW": "現在沒有戲可看", "screen": "life", "maxWidth": 18, "note": "沒有可演的短劇時的提示。" }
+  ]
+}

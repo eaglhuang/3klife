@@ -1,0 +1,12 @@
+{
+  "task": "life-worksend-1224",
+  "requests": [
+    {
+      "key": "life.work.send",
+      "zhTW": "派人來打工",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "打工店裡沒有家臣時的按鈕，點了開找人頁。"
+    }
+  ]
+}

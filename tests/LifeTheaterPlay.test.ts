@@ -119,6 +119,17 @@ export function createLifeTheaterPlaySuite(): TestSuite {
         assert.equals(r.actions.length, 0);
     }));
 
+    suite.test('手動看戲：列得出有戲的場景、點了就演、好感只走一次', withStub(() => {
+        const r = run('大升', fake);
+        assert.equals(r.host.theaterSpots(true).map((s) => s.sceneId + ':' + s.leadLifeId).join(), 'mkt_street:L1');
+        assert.isFalse(r.host.playTheater('mkt_teahouse'), '沒戲的場景');
+        assert.isTrue(r.host.playTheater('mkt_street'));
+        for (let i = 0; i < 300 && r.host.isPerforming(); i++) r.host.tickStory(0.1);
+        assert.equals(r.actions.join(), 'life_auto_reconcile');
+        assert.equals(r.host.theaterSpots(true).length, 0, '同日同對演過就沒戲');
+        assert.isFalse(r.host.playTheater('mkt_street'));
+    }));
+
     suite.test('問主公沒回答就當看戲；跳過只結算一次', () => {
         const p = new TheaterPerformance(normalizeLifeTheaterData(raw('大升'))[0]);
         assert.equals(p.skip().map((c) => c.type).join(), 'commit,done');

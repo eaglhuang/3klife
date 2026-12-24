@@ -34,7 +34,11 @@
             "type": "label",
             "name": "ClanShrineTitleLabel",
             "id": "shrineTitle",
-            "widget": { "top": 24, "left": 24, "right": 24 },
+            "widget": {
+              "top": 56,
+              "left": 200,
+              "right": 200
+            },
             "height": 80,
             "fontSize": 52,
             "text": "祠堂",
@@ -44,7 +48,11 @@
             "type": "label",
             "name": "ClanShrineTierLabel",
             "id": "shrineTier",
-            "widget": { "top": 120, "left": 24, "right": 24 },
+            "widget": {
+              "top": 200,
+              "left": 24,
+              "right": 24
+            },
             "height": 80,
             "fontSize": 44,
             "text": "",
@@ -54,7 +62,11 @@
             "type": "label",
             "name": "ClanShrinePrestigeLabel",
             "id": "shrinePrestige",
-            "widget": { "top": 216, "left": 24, "right": 24 },
+            "widget": {
+              "top": 290,
+              "left": 24,
+              "right": 24
+            },
             "height": 56,
             "fontSize": 36,
             "text": "",
@@ -64,7 +76,11 @@
             "type": "label",
             "name": "ClanShrineProgressLabel",
             "id": "shrineProgress",
-            "widget": { "top": 280, "left": 24, "right": 24 },
+            "widget": {
+              "top": 350,
+              "left": 24,
+              "right": 24
+            },
             "height": 56,
             "fontSize": 36,
             "text": "",
@@ -73,7 +89,11 @@
           {
             "type": "panel",
             "name": "ClanShrineBenefitsBox",
-            "widget": { "top": 352, "left": 24, "right": 24 },
+            "widget": {
+              "top": 420,
+              "left": 24,
+              "right": 24
+            },
             "height": 260,
             "skinSlot": "clan.shrine.row.bg",
             "children": [
@@ -81,7 +101,11 @@
                 "type": "label",
                 "name": "ClanShrineBenefitsLabel",
                 "id": "shrineBenefits",
-                "widget": { "top": 12, "left": 16, "right": 16 },
+                "widget": {
+                  "top": 12,
+                  "left": 16,
+                  "right": 16
+                },
                 "height": 236,
                 "fontSize": 36,
                 "text": "",
@@ -93,7 +117,11 @@
             "type": "label",
             "name": "ClanShrineChildInfoLabel",
             "id": "shrineChildInfo",
-            "widget": { "top": 636, "left": 24, "right": 24 },
+            "widget": {
+              "top": 704,
+              "left": 24,
+              "right": 24
+            },
             "height": 56,
             "fontSize": 36,
             "text": "",
@@ -103,7 +131,10 @@
             "type": "button",
             "name": "ClanShrineChildNextButton",
             "id": "btnChildNext",
-            "widget": { "top": 700, "left": 24 },
+            "widget": {
+              "top": 764,
+              "left": 24
+            },
             "width": 320,
             "height": 120,
             "skinSlot": "clan.shrine.button.bg",
@@ -112,7 +143,11 @@
                 "type": "label",
                 "name": "ClanShrineChildNextButtonLabel",
                 "id": "btnChildNextLabel",
-                "widget": { "top": 24, "left": 8, "right": 8 },
+                "widget": {
+                  "top": 24,
+                  "left": 8,
+                  "right": 8
+                },
                 "height": 72,
                 "fontSize": 40,
                 "text": "換一位",
@@ -124,7 +159,11 @@
             "type": "label",
             "name": "ClanShrineChildLineLabel",
             "id": "shrineChildLine",
-            "widget": { "top": 830, "left": 24, "right": 24 },
+            "widget": {
+              "top": 896,
+              "left": 24,
+              "right": 24
+            },
             "height": 100,
             "fontSize": 36,
             "text": "",
@@ -134,7 +173,11 @@
             "type": "button",
             "name": "ClanShrineChildTalkButton",
             "id": "btnChildTalk",
-            "widget": { "top": 938, "left": 24, "right": 24 },
+            "widget": {
+              "top": 990,
+              "left": 24,
+              "right": 24
+            },
             "height": 120,
             "skinSlot": "clan.shrine.button.bg",
             "children": [
@@ -142,7 +185,11 @@
                 "type": "label",
                 "name": "ClanShrineChildTalkButtonLabel",
                 "id": "btnChildTalkLabel",
-                "widget": { "top": 24, "left": 8, "right": 8 },
+                "widget": {
+                  "top": 24,
+                  "left": 8,
+                  "right": 8
+                },
                 "height": 72,
                 "fontSize": 40,
                 "text": "親子談話",
@@ -154,7 +201,11 @@
             "type": "label",
             "name": "ClanShrineInfantLineLabel",
             "id": "shrineInfantLine",
-            "widget": { "top": 1074, "left": 24, "right": 24 },
+            "widget": {
+              "top": 1122,
+              "left": 24,
+              "right": 24
+            },
             "height": 100,
             "fontSize": 36,
             "text": "",
@@ -164,7 +215,11 @@
             "type": "button",
             "name": "ClanShrineInfantPatButton",
             "id": "btnInfantPat",
-            "widget": { "top": 1182, "left": 24, "right": 24 },
+            "widget": {
+              "top": 1216,
+              "left": 24,
+              "right": 24
+            },
             "height": 120,
             "skinSlot": "clan.shrine.button.bg",
             "children": [
@@ -172,7 +227,11 @@
                 "type": "label",
                 "name": "ClanShrineInfantPatButtonLabel",
                 "id": "btnInfantPatLabel",
-                "widget": { "top": 24, "left": 8, "right": 8 },
+                "widget": {
+                  "top": 24,
+                  "left": 8,
+                  "right": 8
+                },
                 "height": 72,
                 "fontSize": 40,
                 "text": "摸摸頭",
@@ -184,7 +243,11 @@
             "type": "label",
             "name": "ClanShrinePrenatalLineLabel",
             "id": "shrinePrenatalLine",
-            "widget": { "top": 1318, "left": 24, "right": 24 },
+            "widget": {
+              "top": 1348,
+              "left": 24,
+              "right": 24
+            },
             "height": 100,
             "fontSize": 36,
             "text": "",
@@ -194,7 +257,11 @@
             "type": "button",
             "name": "ClanShrinePrenatalBlessButton",
             "id": "btnPrenatalBlessing",
-            "widget": { "top": 1426, "left": 24, "right": 24 },
+            "widget": {
+              "top": 1442,
+              "left": 24,
+              "right": 24
+            },
             "height": 120,
             "skinSlot": "clan.shrine.button.bg",
             "children": [
@@ -202,7 +269,11 @@
                 "type": "label",
                 "name": "ClanShrinePrenatalBlessButtonLabel",
                 "id": "btnPrenatalBlessingLabel",
-                "widget": { "top": 24, "left": 8, "right": 8 },
+                "widget": {
+                  "top": 24,
+                  "left": 8,
+                  "right": 8
+                },
                 "height": 72,
                 "fontSize": 40,
                 "text": "胎教祈福",
@@ -214,41 +285,57 @@
             "type": "button",
             "name": "ClanShrineClaimButton",
             "id": "btnClaimShrine",
-            "widget": { "top": 1580, "left": 24, "right": 24 },
-            "height": 120,
-            "skinSlot": "clan.shrine.button.bg",
+            "widget": {
+              "bottom": 40,
+              "right": 24
+            },
+            "height": 160,
+            "skinSlot": "clan.shrine.claim.bg",
             "children": [
               {
                 "type": "label",
                 "name": "ClanShrineClaimButtonLabel",
                 "id": "shrineClaimLabel",
-                "widget": { "top": 24, "left": 8, "right": 8 },
+                "widget": {
+                  "top": 44,
+                  "left": 8,
+                  "right": 8
+                },
                 "height": 72,
-                "fontSize": 40,
+                "fontSize": 48,
                 "text": "領取供奉",
                 "styleSlot": "clan.shrine.label.button"
               }
-            ]
+            ],
+            "width": 640
           },
           {
             "type": "button",
             "name": "ClanShrineCloseButton",
             "id": "btnCloseShrine",
-            "widget": { "top": 1724, "left": 24, "right": 24 },
-            "height": 120,
-            "skinSlot": "clan.shrine.button.bg",
+            "widget": {
+              "top": 24,
+              "right": 24
+            },
+            "height": 160,
+            "skinSlot": "clan.shrine.back.bg",
             "children": [
               {
                 "type": "label",
                 "name": "ClanShrineCloseButtonLabel",
                 "id": "shrineCloseLabel",
-                "widget": { "top": 24, "left": 8, "right": 8 },
+                "widget": {
+                  "top": 44,
+                  "left": 4,
+                  "right": 4
+                },
                 "height": 72,
                 "fontSize": 40,
                 "text": "關閉",
                 "styleSlot": "clan.shrine.label.button"
               }
-            ]
+            ],
+            "width": 160
           }
         ]
       }

@@ -65,7 +65,7 @@
             },
             "width": 110,
             "height": 48,
-            "skinSlot": "bonding.button.bg",
+            "skinSlot": "bonding.button.back.bg",
             "children": [
               {
                 "type": "label",
@@ -2641,7 +2641,7 @@
             "width": 180,
             "height": 40,
             "text": "求籤令 ×0",
-            "styleSlot": "bonding.label.button"
+            "styleSlot": "bonding.label.meta"
           },
           {
             "type": "container",

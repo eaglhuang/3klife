@@ -861,24 +861,76 @@ export class LifeStoryHost {
 
     // ───────────────────────────── 短劇 ─────────────────────────────
 
-    /** 有翻譯、人數關係場景相符、今天這幾對沒演過，才開一齣；否則回 false 走平常的事 */
-    private beginTheater(weight: LifeHappeningWeight, list: readonly StoryHostActor[]): boolean {
-        const ready = playableTheaters(this.theaters, (key) => isShowableLine(this.lineText(key), key));
-        if (ready.length === 0 || this.rnd() >= THEATER_CHANCE) return false;
+    private readyTheaters(): TheaterEntry[] {
+        return playableTheaters(this.theaters, (key) => isShowableLine(this.lineText(key), key));
+    }
+
+    /** 今天這幾對演過的不算（換天清掉） */
+    private rollTheaterDay(): void {
         const day = dayOfSeq(this.o.slotSeq());
         if (day !== this.theaterDay) { this.theaterDay = day; this.theaterPlayed = []; }
+    }
+
+    /** onStageOnly＝false：別的場景裡沒顯示的人也算（手動看戲會先帶玩家過去） */
+    private theaterFree(list: readonly StoryHostActor[], onStageOnly: boolean): StoryHostActor[] {
         const atSec = this.clock.atSec;
-        const free = list.filter((a) => !a.busy && a.onStage !== false && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
+        return list.filter((a) => !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
+    }
+
+    private theaterAt(ready: readonly TheaterEntry[], sceneId: string, here: readonly StoryHostActor[], rng: () => number) {
+        return pickTheater(ready, {
+            sceneId, presentIds: here.map((a) => a.realId), lordPresent: true,
+            relationOf: (a, b) => (this.o.relationOf ? this.o.relationOf(a, b) : theaterRelationFromAffinity(this.o.affinityOf(a, b))),
+            killKinOf: (a, b) => (this.o.killKinOf ? this.o.killKinOf(a, b) : this.o.affinityOf(a, b) <= -60),
+            playedPairKeysToday: this.theaterPlayed, rng,
+        });
+    }
+
+    /** 手動看戲用的固定亂數：同一時段泡泡指的和實際演的是同一齣 */
+    private readonly slotRng = (): number => (this.o.slotSeq() * 0.618) % 1;
+
+    /** 現在有戲可演的場景與領頭的人（不排戲、不擲機率）；onStageOnly＝只看畫面上的人 */
+    public theaterSpots(onStageOnly: boolean): { sceneId: string; leadLifeId: string }[] {
+        if (this.disposed || this.theater || this.lordPending) return [];
+        const ready = this.readyTheaters();
+        if (ready.length === 0) return [];
+        this.rollTheaterDay();
+        const free = this.theaterFree(this.o.actors(), onStageOnly);
+        const out: { sceneId: string; leadLifeId: string }[] = [];
+        const seen: string[] = [];
+        free.forEach((actor) => {
+            const sceneId = actor.sceneId;
+            if (seen.indexOf(sceneId) >= 0) return;
+            seen.push(sceneId);
+            const here = free.filter((a) => a.sceneId === sceneId);
+            const play = this.theaterAt(ready, sceneId, here, this.slotRng);
+            if (play) out.push({ sceneId, leadLifeId: here.filter((a) => a.realId === play.ids[0])[0].lifeId });
+        });
+        return out;
+    }
+
+    /** 玩家點了看戲：演這個場景的戲（不擲機率；好感照舊走每對每季上限）。沒得演或沒在看回 false */
+    public playTheater(sceneId: string): boolean {
+        if (this.theater) return true;
+        if (this.disposed || !this.o.watching() || !this.theaterSpots(true).some((s) => s.sceneId === sceneId)) return false;
+        if (this.lordPending) this.cancelLord();
+        if (this.perf) this.cancelStory();
+        this.forced = false;
+        this.realToLife = {};
+        return this.beginTheater('small', this.o.actors(), sceneId);
+    }
+
+    /** 有翻譯、人數關係場景相符、今天這幾對沒演過，才開一齣；否則回 false 走平常的事。only＝玩家指定場景（不擲機率） */
+    private beginTheater(weight: LifeHappeningWeight, list: readonly StoryHostActor[], only?: string): boolean {
+        const ready = this.readyTheaters();
+        if (ready.length === 0 || (only === undefined && this.rnd() >= THEATER_CHANCE)) return false;
+        this.rollTheaterDay();
+        const free = this.theaterFree(list, true);
         const scenes: string[] = [];
-        free.forEach((a) => { if (scenes.indexOf(a.sceneId) < 0) scenes.push(a.sceneId); });
+        free.forEach((a) => { if (scenes.indexOf(a.sceneId) < 0 && (only === undefined || a.sceneId === only)) scenes.push(a.sceneId); });
         for (let s = 0; s < scenes.length; s++) {
             const here = free.filter((a) => a.sceneId === scenes[s]);
-            const play = pickTheater(ready, {
-                sceneId: scenes[s], presentIds: here.map((a) => a.realId), lordPresent: true,
-                relationOf: (a, b) => (this.o.relationOf ? this.o.relationOf(a, b) : theaterRelationFromAffinity(this.o.affinityOf(a, b))),
-                killKinOf: (a, b) => (this.o.killKinOf ? this.o.killKinOf(a, b) : this.o.affinityOf(a, b) <= -60),
-                playedPairKeysToday: this.theaterPlayed, rng: this.rnd,
-            });
+            const play = this.theaterAt(ready, scenes[s], here, only === undefined ? this.rnd : this.slotRng);
             if (!play) continue;
             const ids = play.ids.map((real) => here.filter((a) => a.realId === real)[0].lifeId);
             play.ids.forEach((real, i) => { this.realToLife[real] = ids[i]; });
