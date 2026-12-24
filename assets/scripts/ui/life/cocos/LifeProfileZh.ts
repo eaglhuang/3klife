@@ -46,6 +46,8 @@ export const LIFE_PROFILE_ZH: Readonly<Record<string, string>> = {
     'life.file.major.le_37': '宿怨終得冰釋',
     'life.file.major.le_19': '營生大有斬獲',
     'life.file.major.le_44': '當眾口角失和',
+    'life.file.major.le_02': '首任主帥凱旋',
+    'life.file.major.le_07': '戰陣失手被俘',
     'life.file.mood.EAGER': '幹勁十足',
     'life.file.mood.HIGH': '心情不錯',
     'life.file.mood.NORMAL': '心情平常',

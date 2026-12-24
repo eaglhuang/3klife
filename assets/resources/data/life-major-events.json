@@ -77,6 +77,24 @@
       "importance": "大",
       "titleKey": "life.file.major.le_44",
       "rank": 3
+    },
+    {
+      "ids": [
+        "le_02"
+      ],
+      "type": "bigWin",
+      "importance": "大",
+      "titleKey": "life.file.major.le_02",
+      "rank": 3
+    },
+    {
+      "ids": [
+        "le_07"
+      ],
+      "type": "captured",
+      "importance": "大",
+      "titleKey": "life.file.major.le_07",
+      "rank": 3
     }
   ]
 }

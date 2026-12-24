@@ -32,9 +32,9 @@ export function createLifeProfilePageModelSuite(): TestSuite {
     suite.test('大事標題對照：大中小數值與標題鍵', () => {
         assert.equals(3, profileEventRank('married'));
         assert.equals(2, profileEventRank('reconcile'));
-        assert.equals(2, profileEventRank('bigWin'));
+        assert.equals(3, profileEventRank('bigWin'));
         assert.equals('life.file.major.le_37', majorEventRow('reconcile')!.titleKey);
-        assert.equals(null, majorEventRow('bigWin'));
+        assert.equals('life.file.major.le_02', majorEventRow('bigWin')!.titleKey);
         for (const r of majorEventRows()) assert.isTrue(LIFE_PROFILE_ZH[r.titleKey] !== undefined);
     });
 

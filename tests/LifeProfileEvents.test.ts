@@ -1,7 +1,8 @@
 import { TestSuite, assert } from './TestRunner';
+import majorEventsData from '../assets/resources/data/life-major-events.json';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import {
-    LIFE_BYTES_LIMIT, LIFE_TIER_LIMITS, addLifeEvent, lifeEventsOfHappening, readLifeProfile, updateLifeProfile,
+    LIFE_BYTES_LIMIT, LIFE_TIER_LIMITS, addLifeEvent, isFirstBigWinDue, lifeEventsOfHappening, readLifeProfile, updateLifeProfile,
     type LifeProfileState,
 } from '../assets/scripts/shared/LifeProfileStore';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../assets/scripts/shared/LifeProfileEventLine';
@@ -80,6 +81,26 @@ export function createLifeProfileEventsSuite(): TestSuite {
         session.noteBeautyAward(own, 2);
         assert.equals('beautyPlace', session.lifeFileOf(own).events.filter((e) => e.type.startsWith('beauty')).map((e) => e.type).join());
         assert.equals(null, session.lifeProfileOf('not-mine'));
+    });
+
+    suite.test('首任主帥凱旋只記一次，且主將需在出征名單內', () => {
+        const state: LifeProfileState = {};
+        assert.equals(false, isFirstBigWinDue(state, 'a', ['a'], 'enemy-win'));
+        assert.equals(false, isFirstBigWinDue(state, 'a', ['b'], 'player-win'));
+        assert.equals(false, isFirstBigWinDue(state, null, ['a'], 'player-win'));
+        assert.equals(true, isFirstBigWinDue(state, 'a', ['a', 'b'], 'player-win'));
+        updateLifeProfile(state, 'a', 'mid', (p) => addLifeEvent(p, { type: 'bigWin', season: 1, target: '' }));
+        assert.equals(false, isFirstBigWinDue(state, 'a', ['a'], 'player-win'));
+    });
+
+    suite.test('大事對照表含首勝與被俘兩列', () => {
+        const rows = (majorEventsData as { rows: { type: string; ids: string[]; titleKey: string }[] }).rows;
+        const bigWin = rows.find((r) => r.type === 'bigWin');
+        const captured = rows.find((r) => r.type === 'captured');
+        assert.equals('le_02', bigWin!.ids[0]);
+        assert.equals('life.file.major.le_02', bigWin!.titleKey);
+        assert.equals('le_07', captured!.ids[0]);
+        assert.equals('life.file.major.le_07', captured!.titleKey);
     });
 
     return suite;
