@@ -412,7 +412,7 @@ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
-import { rewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+import { rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
 import { RewardScreen } from '../core/RewardScreen';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
@@ -1491,6 +1491,13 @@ export class LobbyScene extends Component {
     }
 
     private _rewardScreen: RewardScreen | null = null;
+
+    /** Mission gains as a reward notice; the faces are those who brought something back */
+    private _missionRewardNotice(cards: readonly HallMissionReportCard[]): RewardNotice | null {
+        const sum = (pick: (card: HallMissionReportCard) => number): number => cards.reduce((total, card) => total + Math.max(0, pick(card)), 0);
+        const earners = cards.filter((card) => card.gains.grain > 0 || card.gains.gold > 0 || card.gains.silver > 0).map((card) => card.generalId);
+        return rewardNotice('mission', { gold: sum((c) => c.gains.gold), grain: sum((c) => c.gains.grain), silver: sum((c) => c.gains.silver) }, earners);
+    }
 
     /** Shared reward screen, built on first use */
     private _rewards(): RewardScreen {
@@ -7839,8 +7846,12 @@ export class LobbyScene extends Component {
             let adults = adultIds();
             const hall = { settled: 0, succeeded: 0, grain: 0, gold: 0, silver: 0, generalExp: 0 };
             const hallCards: HallMissionReportCard[] = [];
+            const income = { gold: 0, grain: 0, troops: 0 };
             const result = await fastForwardSeasons(async () => {
                 const payload = await this._advanceSeasonWithSalaries();
+                income.gold += payload.seasonIncome?.gold ?? 0;
+                income.grain += payload.seasonIncome?.food ?? 0;
+                income.troops += payload.seasonIncome?.troops ?? 0;
                 const report = payload.hallMissionReport;
                 if (report) {
                     hall.settled += report.settled; hall.succeeded += report.succeeded;
@@ -7861,16 +7872,16 @@ export class LobbyScene extends Component {
             });
             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）
             if (hall.settled > 0) {
-                const gained = [
-                    hall.grain > 0 ? `糧草 +${hall.grain}` : '', hall.gold > 0 ? `金 +${hall.gold}` : '', hall.silver > 0 ? `銀兩 +${hall.silver}` : '',
-                    hall.generalExp > 0 ? `武將經驗 +${hall.generalExp}` : '',
-                ].filter((text) => text.length > 0).join('、');
+                // Resources go to the reward screen below; only the experience total stays in the toast
+                const gained = hall.generalExp > 0 ? `武將經驗 +${hall.generalExp}` : '';
                 services().event.emit('SHOW_TOAST', {
                     message: `大廳任務回報 ${hall.settled} 件：成功 ${hall.succeeded}、失敗 ${hall.settled - hall.succeeded}${gained ? `
 入帳 ${gained}` : ''}`,
                     duration: 3.5,
                 });
             }
+            void this._rewards().show(rewardNotice('season_income', income, [], 'yamen'));
+            void this._rewards().show(this._missionRewardNotice(hallCards));
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();
             // 快轉期間累積的回報卡合成一疊，最後一次看（逐季不彈窗；PROG-2-9966）
@@ -8105,13 +8116,21 @@ export class LobbyScene extends Component {
         try {
             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
-            const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections } = await this._advanceSeasonWithSalaries();
+            const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome } = await this._advanceSeasonWithSalaries();
             const died = agingEvents.filter((event) => event.type === 'died').length;
             const suffix = died > 0 ? `（${died} 位武將離世）` : '';
             services().event.emit('SHOW_TOAST', {
                 message: `進入${seasonText(advance.current)}${suffix}`,
                 duration: 2,
             });
+            // Show what this season brought before the other popups. With the mission report stack off, mission
+            // gains would otherwise arrive silently, so they join this screen.
+            const rewardShown: Array<Promise<void>> = [];
+            const incomeNotice = seasonIncome ? rewardNotice('season_income', { gold: seasonIncome.gold, grain: seasonIncome.food, troops: seasonIncome.troops }, [], 'yamen') : null;
+            const missionNotice = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).showMissionStack ? null : this._missionRewardNotice(hallMissionReport?.cards ?? []);
+            for (const notice of [incomeNotice, missionNotice]) {
+                if (notice) rewardShown.push(this._rewards().show(notice));
+            }
             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();
@@ -8196,7 +8215,9 @@ export class LobbyScene extends Component {
                     queue.done();
                 }
             };
-            void drain().then(afterNews, (error) => {
+            // The season popups start once the reward is collected
+            if (rewardShown.length > 0) this._seasonFlowPending = true;
+            void (rewardShown.length > 0 ? Promise.all(rewardShown).then(drain) : drain()).then(afterNews, (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 換季前段彈窗佇列失敗，略過直接進後續流程', error);
                 afterNews();
             });
