@@ -27,6 +27,7 @@ import {
 import type { WorkMiniGrade } from '../../../core/life/work/WorkMiniGameRules';
 import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
 import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+import { playWorkFxForCue } from './WorkMiniGameFx';
 import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
 
 const { ccclass } = _decorator;
@@ -345,6 +346,7 @@ export class HerbMiniGameView extends Component {
     }
 
     private applyCue(cue: WorkFeelCue, cell: number, kind: 'herb' | 'poison' | 'empty'): void {
+        playWorkFxForCue(cue);
         this.shakeAmp = cue.shakePx;
         this.shakeTotalMs = Math.max(1, cue.shakeMs);
         this.shakeLeftMs = cue.shakeMs;

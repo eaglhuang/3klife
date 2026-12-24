@@ -36,6 +36,7 @@ import {
 } from '../../../core/life/work/WorkMiniGameFeel';
 
 import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+import { playWorkFxForCue } from './WorkMiniGameFx';
 import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
 
 const { ccclass } = _decorator;
@@ -376,6 +377,7 @@ class WorkMiniGameView extends Component {
 
     /** 把手感 cue 變成演出：震動、停格、縮放彈跳、粒子、浮字、連擊、大成功閃光 */
     private applyCue(cue: WorkFeelCue): void {
+        playWorkFxForCue(cue);
         this.shakeAmp = cue.shakePx;
         this.shakeTotalMs = Math.max(1, cue.shakeMs);
         this.shakeLeftMs = cue.shakeMs;
