@@ -49,13 +49,17 @@ export interface UxButton extends UxRect {
     mark?: UxButtonMark;
     /** 覆寫按鈕顏色與外框（停用時不套用） */
     paint?: UxPaintSpec & { text: string; sub?: string };
+    /** 停用時的顏色；沒給＝全遊戲共用的停用樣式 */
+    offPaint?: UxPaintSpec & { text: string; sub?: string };
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */
 export function uxMarkSize(size: number): number { return size * 0.9; }
 /** 實心圓點（勢力色點等）；color 為 #RRGGBB */
 export interface UxDot extends UxRect { k: 'dot'; color: string }
-export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot | UxIcon;
+/** 向量圖示：paths 是 0～1 的折線 [x,y,x,y…]（左上原點）；有 stroke＝描線，沒有＝填滿 */
+export interface UxShape extends UxRect { k: 'shape'; color: string; paths: ReadonlyArray<ReadonlyArray<number>>; stroke?: number }
+export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot | UxIcon | UxShape;
 
 export interface UxFrame {
     portrait: boolean;
