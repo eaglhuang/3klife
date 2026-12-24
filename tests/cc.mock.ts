@@ -111,6 +111,7 @@ export class Sprite {
     declare type: number;
     declare trim: boolean;
     declare grayscale: boolean;
+    declare customMaterial: any;
     declare fillRange: number;
     declare static SizeMode: any;
     declare static Type: any;
@@ -303,6 +304,9 @@ export function isValid(value: unknown, _strict?: boolean): boolean { return val
 export const js = {
     getClassByName(_name: string): unknown { return null; },
 };
+
+/** 遊戲主迴圈替身（totalTime：毫秒；PremiumSheen 的全域時鐘用） */
+export const game = { totalTime: 0, frameTime: 16 };
 
 export const sys = {
     isBrowser: false,
