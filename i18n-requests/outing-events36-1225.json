@@ -1747,6 +1747,18 @@
       "zhTW": "壞",
       "screen": "outing",
       "note": "結果方向：壞"
+    },
+    {
+      "key": "ui.outing.region.result",
+      "zhTW": "結果：{0}・{1}",
+      "screen": "outing",
+      "note": "選完地區事件後的結果列（{0}=方向 好／普通／壞，{1}=原因）"
+    },
+    {
+      "key": "ui.outing.region.body_with_result",
+      "zhTW": "{0}\n\n{1}",
+      "screen": "outing",
+      "note": "結果列接在下一張卡內文上方"
     }
   ]
 }

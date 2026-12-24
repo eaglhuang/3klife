@@ -12,6 +12,7 @@ import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../c
 import { OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
+import { regionOutcomeOf, type RegionOutcomeView } from '../../core/outing/OutingRegionEvents';
 import { buildOutingStory, harvestOf, type OutingStoryView } from '../../core/outing/OutingStory';
 import type { OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
@@ -98,6 +99,8 @@ export class OutingFlow {
     private _last: (() => void) | null = null;
     private _task: BoardTask | null = null;
     private _who: OutingRosterEntry | null = null;
+    /** 上一段地區事件的結果（方向＋原因），下一張卡顯示一次；只在記憶體 */
+    private _outcome: RegionOutcomeView | null = null;
     /** 滿分盲盒待領：離開結果面板的任何路徑都會先領一次（只發一次） */
     private readonly _boxGate = new OutingBoxGate();
     /** 待領盒子的本機快照（記下待領、領後清）；沒給就只存在記憶體（舊行為） */
@@ -272,6 +275,7 @@ export class OutingFlow {
         this._task = task;
         this._who = who;
         const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed);
+        this._outcome = null;
         this._showCard(session, place);
     }
 
@@ -304,11 +308,11 @@ export class OutingFlow {
             sub: t('ui.outing.card.rate', '成功 {0}%', Math.round(o.rate * 100)) + (o.boosted ? t('ui.outing.card.boosted', '　★伏筆') : ''),
             icon: power ? OUTING_ATTR_ICON[power] : undefined,
             highlight: o.boosted,
-            onClick: () => { session.choose(o.key); this._showCard(session, place); },
+            onClick: () => { session.choose(o.key); this._outcome = this._outcomeOf(session); this._showCard(session, place); },
         }));
         // 關鍵卡不給自動鈕：關鍵卡一定要玩家自己選（點了原地不動是這裡的 bug）
         if (!session.isKey()) {
-            buttons.push({ label: t('ui.outing.card.auto', '交給武將自己決定'), highlight: false, onClick: () => { session.autoStep(); this._showCard(session, place); } });
+            buttons.push({ label: t('ui.outing.card.auto', '交給武將自己決定'), highlight: false, onClick: () => { this._outcome = null; session.autoStep(); this._showCard(session, place); } });
         }
         // 段末撤退：走過至少一段才有（session.retreat 會回 null 擋住第一段）；按了要確認
         if (session.stageIndex > 0) {
@@ -319,7 +323,17 @@ export class OutingFlow {
             team,
         };
         const title = c.titleKey ? t(c.titleKey, c.title) : c.title;
-        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), body, buttons, view);
+        const shown = this._outcome
+            ? t('ui.outing.region.body_with_result', '{0}\n\n{1}', t('ui.outing.region.result', '結果：{0}・{1}', t(this._outcome.dirKey, this._outcome.dir), t(this._outcome.reasonKey, this._outcome.reason)), body)
+            : body;
+        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), shown, buttons, view);
+    }
+
+    /** 最近一段的地區結果（一般卡回 null） */
+    private _outcomeOf(session: OutingSession): RegionOutcomeView | null {
+        const last = session.lastStage();
+        if (!last) return null;
+        return regionOutcomeOf(last.cardId, last.optionKey, last.success) ?? null;
     }
 
     private _showLane(session: OutingSession, place: string): void {
