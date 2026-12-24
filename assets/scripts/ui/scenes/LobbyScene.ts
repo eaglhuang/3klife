@@ -246,6 +246,7 @@ import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta } from '../../core/outing/OutingRetreat';
+import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
@@ -2397,8 +2398,8 @@ export class LobbyScene extends Component {
             str: percentStatOf(g, 'str'), lea: percentStatOf(g, 'lea'), int: percentStatOf(g, 'int'), cha: percentStatOf(g, 'cha'), pol: percentStatOf(g, 'pol') }));
         // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
         const boxKeys = new Set<string>();
-        this._outingStoryDone = false;
         this._outingNoticePending = null;
+        this._outingPlan = { amounts: {}, moraleDrop: 0, hasReward: false };
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
             (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId).then((n) => {
@@ -2409,7 +2410,8 @@ export class LobbyScene extends Component {
             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
         this._outingFlow.setSeasonIndex(services().session.gameTime.currentSeason);
         // 總結頁按「看獎勵」才顯示統一領獎畫面（結算若還沒完成，完成時再顯示）
-        this._outingFlow.setStoryDone(() => { this._outingStoryDone = true; this._flushOutingNotice(); });
+        // OutingFlow 會先等結算完成才呼叫：有領獎才顯示，並回傳這趟實得呈現給總結頁後續判斷
+        this._outingFlow.setStoryDone(() => { this._flushOutingNotice(); return this._outingPlan; });
         void this._outingFlow.open();
     }
 
@@ -2418,8 +2420,9 @@ export class LobbyScene extends Component {
 
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
     /** 出巡總結頁：領獎畫面等玩家按下總結頁才顯示（只顯示，不影響入帳） */
-    private _outingStoryDone = false;
     private _outingNoticePending: NonNullable<ReturnType<typeof rewardNotice>> | null = null;
+    /** 這趟結算的領獎呈現（只列正的實得量；民心扣減走總結頁小字；全零不出領獎） */
+    private _outingPlan: OutingRewardPlan = { amounts: {}, moraleDrop: 0, hasReward: false };
 
     private _flushOutingNotice(): void {
         const notice = this._outingNoticePending;
@@ -2447,12 +2450,13 @@ export class LobbyScene extends Component {
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
         // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
-        const notice = rewardNotice('outing', { morale: real, gems, blindbox: boxes }, [], 'town');
+        const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes });
+        this._outingPlan = plan;
+        const notice = plan.hasReward ? rewardNotice('outing', plan.amounts, [], 'town') : null;
         if (!notice) return true;
         // 有總結頁（有路線）：先存著，玩家按下總結頁的「看獎勵」才顯示；沒有路線（自動撤退結算）照舊立即顯示
         if (r.route && r.route.length > 0) {
             this._outingNoticePending = notice;
-            if (this._outingStoryDone) this._flushOutingNotice();
             return true;
         }
         void this._eventModals.reward(notice);
