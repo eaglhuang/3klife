@@ -531,10 +531,10 @@ const { ccclass } = _decorator;
 
 
 
-@ccclass('LobbyScene')
 /** 結緣／祠堂彈窗的底部按鈕列高度（占彈窗高的比例）；找人鈕讓開這一列，落在它上方靠右 */
 const FIND_ABOVE_BOTTOM_ROW = 0.16;
 
+@ccclass('LobbyScene')
 export class LobbyScene extends Component {
 
     private _generals: GeneralConfig[] = [];
