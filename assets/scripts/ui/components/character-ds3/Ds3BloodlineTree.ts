@@ -6,7 +6,7 @@
  * 這裡只管左區底板與位置，分頁內容在 LineagePagesView。
  * 檔名與底板節點名沿用舊名（LobbyScene 與線上試玩檢查依賴）。
  */
-import { BlockInputEvents, Color, Graphics, Node, UITransform } from 'cc';
+import { BlockInputEvents, Color, Graphics, Layout, Node, UITransform, Vec3, Widget } from 'cc';
 import type { AncestorPeekView } from '../../../core/systems/AncestorTreeLayout';
 import type { MilestoneStage } from '../../../core/systems/FamilyMilestone';
 import type { LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
@@ -15,7 +15,7 @@ import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
 import { dojoVisitStoreFromSession, lineageHouseViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
 import { LOCAL_FAKE_DOJO_IDS, localFakeDojoPort } from '../../../core/api/dojo/LocalFakeDojoTable';
 import type { LineageTextTranslator } from '../lineage/LineageTreePageView';
-import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
+import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineLayout, type Ds3BloodlineLayout } from './Ds3BloodlineTreeGeometry';
 
 export const DS3_BLOODLINE_TREE_NODE_NAME = 'Ds3BloodlineTree';
 
@@ -39,18 +39,102 @@ export interface Ds3LineagePanel {
     loadForGeneral(generalId: string): Promise<void>;
 }
 
-/** 依主體尺寸把左區撐滿（左到右欄、上到下），並重畫底板 */
-function fitRegion(root: Node, host: Node): void {
+const RIGHT_COLUMN_NODE_NAME = 'CharacterDs3Main_div_6';
+const CONTENT_SLOT_NODE_NAME = 'ContentSlot';
+const TAB_RAIL_NODE_NAME = 'CharacterDs3Main_div_7';
+
+interface NodeMemo { node: Node; pos: Vec3; width: number; height: number }
+interface RightColumnMemo {
+    nodes: NodeMemo[];
+    widgets: Array<{ widget: Widget; enabled: boolean }>;
+    layouts: Array<{ layout: Layout; enabled: boolean }>;
+}
+/** 直拿時改過版面的右欄：記住原本的位置與尺寸，橫拿或離開命分頁時還原 */
+const rightColumnMemos = new WeakMap<Node, RightColumnMemo>();
+
+function findDescendant(root: Node, name: string): Node | null {
+    for (const child of root.children) {
+        if (child.name === name) return child;
+        const hit = findDescendant(child, name);
+        if (hit) return hit;
+    }
+    return null;
+}
+
+function memoOf(node: Node): NodeMemo {
+    const transform = node.getComponent(UITransform);
+    return { node, pos: node.position.clone(), width: transform?.width ?? 0, height: transform?.height ?? 0 };
+}
+
+function setSize(node: Node, width: number, height: number): void {
+    node.getComponent(UITransform)?.setContentSize(width, height);
+}
+
+/** 直拿：右欄移到主體底部整寬，內容在上、分頁鈕橫排在底；舊版面（Widget／Layout）先記下來再關掉 */
+function applyPortraitRightColumn(host: Node, layout: Ds3BloodlineLayout): void {
+    const column = findDescendant(host, RIGHT_COLUMN_NODE_NAME);
+    if (!column || column.parent !== host) return;
+    const slot = findDescendant(column, CONTENT_SLOT_NODE_NAME);
+    const rail = findDescendant(column, TAB_RAIL_NODE_NAME);
+    if (!rightColumnMemos.has(column)) {
+        const railButtons = rail ? rail.children.map(memoOf) : [];
+        rightColumnMemos.set(column, {
+            nodes: [column, slot, rail].filter((n): n is Node => !!n).map(memoOf).concat(railButtons),
+            widgets: column.getComponents(Widget).map(widget => ({ widget, enabled: widget.enabled })),
+            layouts: [column, rail].filter((n): n is Node => !!n).flatMap(n => n.getComponents(Layout)).map(l => ({ layout: l, enabled: l.enabled })),
+        });
+    }
+    const memo = rightColumnMemos.get(column)!;
+    for (const w of memo.widgets) w.widget.enabled = false;
+    for (const l of memo.layouts) l.layout.enabled = false;
+    const rc = layout.rightColumn;
+    column.setPosition(rc.x, rc.y, column.position.z);
+    setSize(column, rc.width, rc.height);
+    if (slot) {
+        slot.setPosition(0, layout.railHeight / 2, slot.position.z);
+        setSize(slot, rc.width, layout.contentHeight);
+    }
+    if (rail) {
+        rail.setPosition(0, -rc.height / 2 + layout.railHeight / 2, rail.position.z);
+        setSize(rail, rc.width, layout.railHeight);
+        const buttons = rail.children;
+        buttons.forEach((button, i) => {
+            button.setPosition(-rc.width / 2 + ((i + 0.5) * rc.width) / buttons.length, 0, button.position.z);
+        });
+    }
+}
+
+/** 還原右欄為橫拿版面（Widget 與 Layout 重新打開、位置尺寸放回原值）；沒改過時不動 */
+export function restoreDs3RightColumn(host: Node): void {
+    const column = findDescendant(host, RIGHT_COLUMN_NODE_NAME);
+    const memo = column ? rightColumnMemos.get(column) : undefined;
+    if (!column || !memo) return;
+    for (const m of memo.nodes) {
+        m.node.setPosition(m.pos);
+        setSize(m.node, m.width, m.height);
+    }
+    for (const w of memo.widgets) w.widget.enabled = w.enabled;
+    for (const l of memo.layouts) l.layout.enabled = l.enabled;
+    rightColumnMemos.delete(column);
+}
+
+/** 依主體尺寸把左區撐滿並重畫底板；直拿時同時把右欄排到底部，橫拿則還原右欄 */
+function fitRegion(root: Node, host: Node): Ds3BloodlineLayout {
     const hostTransform = host.getComponent(UITransform);
-    const region = ds3BloodlineRegion(hostTransform?.width ?? DS3_DESIGN_WIDTH, hostTransform?.height ?? DS3_DESIGN_HEIGHT);
-    root.setPosition(region.x, 0, root.position.z);
+    const layout = ds3BloodlineLayout(hostTransform?.width ?? DS3_DESIGN_WIDTH, hostTransform?.height ?? DS3_DESIGN_HEIGHT);
+    const region = layout.region;
+    if (layout.orientation === 'portrait') applyPortraitRightColumn(host, layout);
+    else restoreDs3RightColumn(host);
+    root.setPosition(region.x, region.y, root.position.z);
     root.getComponent(UITransform)?.setContentSize(region.width, region.height);
     const background = root.getComponent(Graphics);
-    if (!background) return;
-    background.clear();
-    background.fillColor = BACKGROUND;
-    background.rect(-region.width / 2, -region.height / 2, region.width, region.height);
-    background.fill();
+    if (background) {
+        background.clear();
+        background.fillColor = BACKGROUND;
+        background.rect(-region.width / 2, -region.height / 2, region.width, region.height);
+        background.fill();
+    }
+    return layout;
 }
 
 function buildRegion(host: Node): Node {
