@@ -4,7 +4,7 @@
  * 由上而下：小場景（所在地背景＋全身 Q 版＋心聲）、今天作息、人生大事、最要好／最僵、去找他／送禮。
  * 資料全由呼叫端組好給（data()）；本頁只畫，不猜。顏色讀共用色票。
  */
-import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
 import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -13,7 +13,8 @@ import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
-import type { Locked } from '../LifeProfilePageModel';
+import { PROFILE_EVENT_ROWS, type Locked } from '../LifeProfilePageModel';
+import { gridWindow } from '../LifeWorksListModel';
 import type { VenueSlotsFile } from '../LifeVenueSlots';
 import { LifePageBase } from './LifePageBase';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
@@ -24,7 +25,7 @@ import { hexToColor, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeU
 
 export const LIFE_PROFILE_PAGE = 'LifeProfilePage';
 
-export interface ProfileSlotView { sceneId: string; sceneName: string; slot: number; current: boolean }
+export interface ProfileSlotView { sceneId: string; sceneName: string; slot: number; current: boolean; past?: boolean }
 export interface ProfileEventView { type: string; target: string; targetName: string }
 export interface ProfileBondView { target: string; name: string; reasonKey: string }
 
@@ -60,7 +61,6 @@ export interface LifeProfileHost {
 }
 
 const color = (name: keyof typeof tokens.colors, alpha = 255): Color => hexToColor(String(tokens.colors[name]), alpha);
-const SLOT_SHOW = 5;
 
 export class LifeProfilePage extends LifePageBase {
     private figures: LifeVenueFigureLayer | null = null;
@@ -69,6 +69,8 @@ export class LifeProfilePage extends LifePageBase {
     private said = '';
     private sayLabel: Label | null = null;
     private me = '';
+    private allEvents = false;
+    private eventTop = 0;
 
     private constructor(parent: Node, w: number, h: number, private readonly host: LifeProfileHost) {
         super(parent, LIFE_PROFILE_PAGE, w, h, host.t);
@@ -160,8 +162,10 @@ export class LifeProfilePage extends LifePageBase {
         // 頂列：標題左、返回右上
         const barH = h * 0.065;
         this.line('PageTitle', this.zh('life.file.title'), left, top - barH, cw * 0.6, barH, barH * 0.5, color('lifeInk'), 'left');
-        this.pill('Back', '↩', cw / 2 - barH, top - barH, barH, barH, true, () => this.close());
+        this.pill('Back', '↩', cw / 2 - barH, top - barH, barH, barH, true,
+            () => { if (this.allEvents) { this.allEvents = false; this.render(); } else this.close(); });
         top -= barH + gap;
+        if (this.allEvents && d.events !== 'locked') { this.renderAllEvents(d, d.events, top); return; }
 
         top = this.renderScene(d, top, h * 0.25) - gap;
         top = this.renderToday(d, top, h * 0.14) - gap;
@@ -267,23 +271,29 @@ export class LifeProfilePage extends LifePageBase {
         const y = this.card('Today', top, height);
         this.line('TodayTitle', this.zh('life.file.today'), x + 14, y + height * 0.72, cw * 0.4, height * 0.26, height * 0.17, color('lifeTealDeep'), 'left');
         if (d.place === 'locked') { this.locked('Today', x, y + 4, cw, height * 0.7); return y; }
-        const list = d.timeline.slice(0, SLOT_SHOW);
+        const list = d.timeline;
         const go = this.host.go;
         const sel = list[this.picked];
-        if (sel && go) {
+        if (sel && !sel.past && go) {
             this.pill('See', this.zh('life.file.see'), x + cw * 0.55, y + height * 0.72, cw * 0.42, height * 0.26, true,
                 () => { this.close(); go(sel.sceneId); });
         }
-        const sw = (cw - 12) / Math.max(1, list.length);
+        // 一天最多七段：超過四段分兩排
+        const perRow = Math.max(1, list.length > 4 ? Math.ceil(list.length / 2) : list.length);
+        const rowH = height * 0.66 / Math.max(1, Math.ceil(list.length / perRow));
+        const sw = (cw - 12) / perRow;
         list.forEach((s, i) => {
-            const sx = x + 6 + sw * i;
-            const on = i === this.picked || (this.picked < 0 && s.current);
-            this.box(`Slot${i}`, sx + 3, y + 6, sw - 6, height * 0.64, color(on ? 'lifeTeal' : 'lifeMist'), color('lifeTeal'));
-            const ink = color(on ? 'lifeWhite' : 'lifeInk');
-            this.line(`SlotPlace${i}`, s.sceneName, sx + 6, y + height * 0.32, sw - 12, height * 0.32, height * 0.15, ink);
+            const sx = x + 6 + sw * (i % perRow);
+            const sy = y + 6 + height * 0.66 - rowH * (Math.floor(i / perRow) + 1);
+            const on = !s.past && (i === this.picked || (this.picked < 0 && s.current));
+            const edge = color(s.past ? 'lifeGray' : 'lifeTeal');
+            this.box(`Slot${i}`, sx + 3, sy + 2, sw - 6, rowH - 4, color(s.past ? 'lifeGray' : on ? 'lifeTeal' : 'lifeMist', s.past ? 110 : 255), edge);
+            const ink = color(s.past ? 'lifeGrayDeep' : on ? 'lifeWhite' : 'lifeInk');
+            this.line(`SlotPlace${i}`, s.sceneName, sx + 6, sy + rowH * 0.45, sw - 12, rowH * 0.5, height * 0.13, ink);
             const when = s.current ? this.zh('life.file.now') : this.zh(`life.file.slot.${s.slot}`);
-            this.line(`SlotWhen${i}`, when, sx + 6, y + 10, sw - 12, height * 0.24, height * 0.12, ink);
-            this.tap(`SlotHit${i}`, sx, y + 6, sw, height * 0.64, () => { this.picked = i; this.render(); });
+            this.line(`SlotWhen${i}`, when, sx + 6, sy + 3, sw - 12, rowH * 0.42, height * 0.11, ink);
+            // 走過的時段只看不點
+            if (!s.past) this.tap(`SlotHit${i}`, sx, sy, sw, rowH, () => { this.picked = i; this.render(); });
         });
         return y;
     }
@@ -300,16 +310,61 @@ export class LifeProfilePage extends LifePageBase {
             this.line('NoEvent', this.zh('life.file.events.none'), x, y + 4, cw, body, titleH * 0.66, color('lifeGrayDeep'));
             return y;
         }
-        const rh = body / 4;
-        d.events.forEach((e, i) => {
+        const rh = body / PROFILE_EVENT_ROWS;
+        const more = d.events.length > PROFILE_EVENT_ROWS;
+        d.events.slice(0, more ? 2 : PROFILE_EVENT_ROWS).forEach((e, i) => {
             const ry = y + 4 + body - rh * (i + 1);
-            this.line(`Event${i}`, this.eventText(d, e), x + 14, ry, cw - rh - 30, rh, rh * 0.5, color('lifeInk'), 'left');
-            if (e.target) {
-                this.picture(this.head(e.target), x + cw - rh - 10, ry + 2, rh - 4);
-                this.tap(`EventHit${i}`, x, ry, cw, rh, () => this.host.openOther(e.target));
-            }
+            this.eventRow(d, e, i, x, ry, cw, rh);
+            if (e.target) this.tap(`EventHit${i}`, x, ry, cw, rh, () => this.host.openOther(e.target));
         });
+        if (more) {
+            this.pill('AllEvents', this.zh('life.file.events.all', String(d.events.length)), x + 10, y + 6, cw - 20, rh * 1.8, true,
+                () => { this.allEvents = true; this.eventTop = 0; this.render(); });
+        }
         return y;
+    }
+
+    private eventRow(d: LifeProfileData, e: ProfileEventView, i: number, x: number, y: number, w: number, h: number): void {
+        this.line(`Event${i}`, this.eventText(d, e), x + 14, y, w - h - 30, h, Math.min(h * 0.5, this.w * 0.042), color('lifeInk'), 'left');
+        if (e.target) this.picture(this.head(e.target), x + w - h - 10, y + 2, h - 4);
+    }
+
+    /** 全部大事：上下滑看更多；點有對象的一列開對方 */
+    private renderAllEvents(d: LifeProfileData, events: readonly ProfileEventView[], top: number): void {
+        const { h } = this;
+        const cw = this.colW;
+        const x = -cw / 2;
+        const gap = h * 0.012;
+        const btnH = h * 0.08;
+        const bottom = -h / 2 + gap + btnH + gap;
+        const rh = h * 0.085;
+        const rows = Math.max(1, Math.floor((top - bottom) / (rh + gap)));
+        const win = gridWindow(events.length, 1, rows, this.eventTop);
+        this.eventTop = win.topRow;
+        events.slice(win.start, win.end).forEach((e, i) => {
+            const y = top - rh - i * (rh + gap);
+            this.box(`Row${i}`, x, y, cw, rh, color('lifeWhite'), color('lifeGray'));
+            this.eventRow(d, e, i, x, y, cw, rh);
+        });
+        // 整塊清單收手勢：滑動捲一頁，沒滑動才算點那一列
+        const area = newUiNode('ListHit', this.content);
+        placeBox(area, x, bottom, cw, top - bottom);
+        area.on(Node.EventType.TOUCH_START, () => undefined);
+        area.on(Node.EventType.TOUCH_END, (ev: EventTouch) => {
+            const at = ev.getUILocation();
+            const from = ev.getUIStartLocation();
+            const dy = at.y - from.y;
+            if (Math.abs(dy) >= h * 0.06) {
+                this.eventTop += (dy > 0 ? 1 : -1) * Math.max(1, rows - 1);
+                this.render();
+                return;
+            }
+            const local = area.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
+            const ay = local.y + area.position.y;
+            const hit = events[win.start + Math.floor((top - ay) / (rh + gap))];
+            if (hit?.target) this.host.openOther(hit.target);
+        });
+        this.pill('Less', this.zh('life.file.events.back'), x, -h / 2 + gap, cw, btnH, true, () => { this.allEvents = false; this.render(); });
     }
 
     /** 打工、吵架、和好、得獎用資料層的句子；其餘用本頁固定句型 */

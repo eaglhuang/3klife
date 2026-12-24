@@ -6,11 +6,12 @@
  */
 import { BIO_SECTION_MIN_LEVEL, familiarityLevel, type BioSection } from '../../shared/LifeBiographyView';
 
+/** 卡片放得下幾件；超過就只列一部分並給「看全部」 */
 export const PROFILE_EVENT_ROWS = 4;
 
 /** 有固定句型的大事類型（threshold 是內部門檻，不顯示） */
 export const PROFILE_EVENT_TYPES: readonly string[] = [
-    'sworn', 'married', 'childBorn', 'bigWin', 'defeat', 'promoted', 'rewarded', 'captured', 'betrayal', 'punished', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile',
+    'sworn', 'married', 'childBorn', 'bigWin', 'defeat', 'promoted', 'rewarded', 'captured', 'betrayal', 'punished', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile', 'beautyFirst', 'beautyPlace',
 ];
 
 export interface ProfileRelation { target: string; kind: string; strength: number; cause: string; brief?: boolean }
@@ -33,7 +34,6 @@ export function profileEvents(events: readonly ProfileEvent[]): ProfileEvent[] {
         .map((e, i) => ({ e, i }))
         .filter((x) => PROFILE_EVENT_TYPES.indexOf(x.e.type) >= 0)
         .sort((a, b) => b.e.season - a.e.season || b.i - a.i)
-        .slice(0, PROFILE_EVENT_ROWS)
         .map((x) => x.e);
 }
 

@@ -60,7 +60,7 @@ export const BIO_RECENT_DEEDS = 5;
 /** 「常去哪裡」顯示幾處（暫定） */
 export const BIO_PLACE_SHOW = 3;
 /** 近況大事只顯示這幾類（敗仗、成親、得子、結義、喪親、打工、吵架、和好、得獎） */
-const BIO_EVENT_TYPES: ReadonlySet<string> = new Set<string>(['defeat', 'married', 'childBorn', 'sworn', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile', 'rewarded']);
+const BIO_EVENT_TYPES: ReadonlySet<string> = new Set<string>(['defeat', 'married', 'childBorn', 'sworn', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile', 'rewarded', 'beautyFirst', 'beautyPlace']);
 /** 結交類關係（4 級起可見） */
 const BIO_BOND_KINDS: ReadonlySet<string> = new Set<string>(['married', 'sworn', 'companion', 'gratitude', 'mentor']);
 

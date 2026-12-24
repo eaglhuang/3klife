@@ -532,7 +532,7 @@ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
-import { pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
+import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
 import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
 import { bumpSeasonDeed, type LordDeedKey } from '../systems/DailyLordNews';
@@ -3770,6 +3770,13 @@ export class GameSession implements AcademyRecordPort {
     public noteLifeAward(generalIds: readonly string[]): void {
         const own = generalIds.filter((id) => this._roster.getAll().some((g) => g.id === id));
         this._noteLifeEvent(own, 'rewarded');
+    }
+
+    /** 美女大會頒獎：有名望獎的名次才記；只收自家名冊的武將，同季重複呼叫不重記 */
+    public noteBeautyAward(generalId: string, rank: number): void {
+        if (!((loadBeautyShowData().placeFame[rank - 1] ?? 0) > 0)) return;
+        if (!this._roster.getAll().some((g) => g.id === generalId)) return;
+        this._noteLifeEvent([generalId], rank === 1 ? 'beautyFirst' : 'beautyPlace');
     }
 
     /** 結義、結親：雙方各記一段關係與一件大事 */
@@ -11387,8 +11394,14 @@ export class GameSession implements AcademyRecordPort {
     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
     private _runWorldStage(): void {
         const season = this._clock.state.totalSeasonsElapsed;
-        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty: this._beautyContestInput() });
+        const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
+        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty });
         this._rivals = { nations: out.nations };
+        // 本季真的辦了大會且我方有派人：同一份輸入、同一季重抽結果相同，取我方名次
+        if (out.inputs.some((e) => e.kind === 'beauty_show' && e.involvesPlayer)) {
+            const mine = drawBeautyShow({ season, ...beauty })?.ranking.find((r) => r.side === 'player');
+            if (mine) this.noteBeautyAward(mine.generalId, mine.rank);
+        }
         const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
         this._worldStage = done.save;
         // 三國日報天下大勢段：本季事件交給日報輪流報（DailyWorldNews）

@@ -357,6 +357,34 @@
       "screen": "life",
       "maxWidth": 12,
       "note": "人生檔案心情"
+    },
+    {
+      "key": "life.event.beauty_first",
+      "zhTW": "{0}在美女大會奪下第一。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：美女大會。{0}=武將名"
+    },
+    {
+      "key": "life.event.beauty_place",
+      "zhTW": "{0}在美女大會上榜。",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "人生大事：美女大會。{0}=武將名"
+    },
+    {
+      "key": "life.file.events.all",
+      "zhTW": "看全部 {0} 件",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生大事展開鈕"
+    },
+    {
+      "key": "life.file.events.back",
+      "zhTW": "收起來",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "人生大事展開鈕"
     }
   ]
 }

@@ -6,6 +6,8 @@ export const LIFE_PROFILE_ZH: Readonly<Record<string, string>> = {
     'life.file.now': '現在',
     'life.file.see': '去那裡看他',
     'life.file.events': '人生大事',
+    'life.file.events.all': '看全部 {0} 件',
+    'life.file.events.back': '收起來',
     'life.file.events.none': '還沒闖出什麼名堂',
     'life.file.best': '最要好',
     'life.file.worst': '最僵',

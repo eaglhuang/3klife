@@ -29,10 +29,10 @@ export const VENUE_CARD_ZH: Readonly<Record<string, string>> = {
     'life.card.doing.smith': '打鐵中',
     'life.card.doing.serve': '幫忙中',
     'life.card.doing.idle': '閒坐中',
-    'life.card.need.hunger': '飽食',
-    'life.card.need.sleep': '精神',
-    'life.card.need.fun': '樂趣',
-    'life.card.need.social': '交際',
+    'life.need.hunger': '飽食',
+    'life.need.sleep': '精力',
+    'life.need.fun': '志向',
+    'life.need.social': '名望',
 };
 
 /** 心情（−50～50）分三段 */
@@ -60,6 +60,7 @@ export interface LifeVenueCardDeps {
     doingOf: (id: string) => VenueDoing | undefined;
     anchorOf: (id: string) => { x: number; headY: number; unit: number } | null;
     say: (id: string, text: string) => void;
+    openFile?: (id: string) => void;
     /** 一起吃飯／切磋的動作演出 */
     perform: (id: string, act: 'eat' | 'spar') => void;
     /** 進第四層劇情畫面 */
@@ -86,6 +87,7 @@ export class LifeVenueCardHost {
             realIdOf: o.realIdOf,
             onChat: (id) => this.story(id),
             perform: o.perform,
+            onFile: o.openFile,
             say: o.say,
         });
     }
@@ -215,7 +217,7 @@ export class LifeVenueCardHost {
         const slotW = rest / keys.length;
         keys.forEach((k, i) => {
             const bx = x + slotW * i;
-            const key = `life.card.need.${k}`;
+            const key = `life.need.${k}`;
             this.text(card, `NeedName_${k}`, this.o.tr(key, VENUE_CARD_ZH[key]), bx, pad + row * 0.8, slotW * 0.9, row);
             const bar = makeBox(card, `NeedBg_${k}`, color('surfaceMidGray'));
             placeBox(bar, bx + slotW * 0.1, pad + row * 0.3, slotW * 0.7, row * 0.35);

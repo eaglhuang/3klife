@@ -12,6 +12,8 @@ export const LIFE_EVENT_ZH: Readonly<Record<string, string>> = Object.freeze({
     'life.event.reconcile': '{0}和{1}和好了。',
     'life.event.reconcile_alone': '{0}跟人和好了。',
     'life.event.rewarded': '{0}在年終典禮上拿下榜首。',
+    'life.event.beauty_first': '{0}在美女大會奪下第一。',
+    'life.event.beauty_place': '{0}在美女大會上榜。',
 });
 
 export interface LifeEventLine {
@@ -26,6 +28,8 @@ export function lifeEventLine(event: LifeEvent, nameOf: (id: string) => string, 
         case 'worked': return { key: 'life.event.worked', args: [self] };
         case 'workGreat': return { key: 'life.event.work_great', args: [self] };
         case 'rewarded': return { key: 'life.event.rewarded', args: [self] };
+        case 'beautyFirst': return { key: 'life.event.beauty_first', args: [self] };
+        case 'beautyPlace': return { key: 'life.event.beauty_place', args: [self] };
         case 'quarrel':
         case 'reconcile':
             return event.target
