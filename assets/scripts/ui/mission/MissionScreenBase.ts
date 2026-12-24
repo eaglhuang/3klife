@@ -170,7 +170,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     public destroy(): void {
         this.close();
         if (this._parent.isValid) this._parent.off(Node.EventType.SIZE_CHANGED, this._onResize, this);
-        this.node.destroy();
+        // A scene change destroys child nodes before the owner's onDestroy runs
+        if (this.node.isValid !== false) this.node.destroy();
     }
 
     /** 畫面大小變了：用手上的資料重畫 */
@@ -189,6 +190,7 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     }
 
     protected _hide(): void {
+        if (this.node.isValid === false) return;
         Tween.stopAllByTarget(this.node.getComponent(UIOpacity)!);
         this.node.active = false;
     }

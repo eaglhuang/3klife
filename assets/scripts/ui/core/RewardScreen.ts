@@ -58,6 +58,10 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private readonly _raiser = { t: 0 };
     private readonly _unsubscribe: () => void;
     private _waiters: Array<() => void> = [];
+    /** Count-up tween of the top bar; a plain object, so the engine does not stop it with the node */
+    private _roll: { p: number } | null = null;
+    /** Set once the node is being destroyed (scene change): nothing may draw or wait after that */
+    private _gone = false;
 
     constructor(parent: Node, private readonly _deps: RewardScreenDeps) {
         super(parent, 'RewardScreen');
@@ -67,7 +71,9 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._flash.addComponent(Graphics);
         this._flyRoot = this._child('Fly', this.node);
         this.node.on(Node.EventType.TOUCH_END, this._onTap, this);
-        this._unsubscribe = _deps.onLocaleChanged(() => { if (this.node.active && this._flow.current && this._flow.phase !== 'collecting') this._render(); });
+        // Fires before the children are destroyed, and also when nobody calls destroy()
+        this.node.once(Node.EventType.NODE_DESTROYED, this._onNodeDestroyed, this);
+        this._unsubscribe = _deps.onLocaleChanged(() => { if (this.alive() && this.node.active && this._flow.current && this._flow.phase !== 'collecting') this._render(); });
     }
 
     /** A reward is open or waiting for another reward screen to close */
@@ -76,18 +82,19 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     }
 
     public alive(): boolean {
-        return this.node.isValid;
+        return !this._gone && this.node.isValid;
     }
 
     /** The top bar keeps the old values from now on, for a notice that is shown later with `reserved` */
     public reserve(notice: RewardNotice): void {
+        if (!this.alive()) return;
         this.hold.hold(notice.amounts);
         this._deps.refreshBar?.();
     }
 
     /** Queue one reward; resolves when the screen has been collected and is gone */
     public show(notice: RewardNotice | null, reserved = false): Promise<void> {
-        if (!notice || !this.node.isValid) return Promise.resolve();
+        if (!notice || !this.alive()) return Promise.resolve();
         const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
         if (!reserved) this.reserve(notice);
         if (this._flow.push(notice)) rewardStage.take(this, () => this._open());
@@ -99,7 +106,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
      * Does nothing while the card is open or waiting, or when the top bar shows none of these resources.
      */
     public fly(notice: RewardNotice | null): Promise<void> {
-        if (!notice || !this.node.isValid || this.node.active || this.isBusy) return Promise.resolve();
+        if (!notice || !this.alive() || this.node.active || this.isBusy) return Promise.resolve();
         const items = rewardItems(notice.amounts, notice.affinity);
         if (!items.some((item) => this._flyTarget(item))) return Promise.resolve();
         const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
@@ -117,14 +124,16 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const wasBusy = this.isBusy;
         this._stop();
         Tween.stopAllByTarget(this._raiser);
+        this._stopRoll();
         this._flow.reset();
         this.hold.clear();
-        this._flyRoot.destroyAllChildren();
+        this._clearFlights();
         [...this._faces, ...this._rowFaces].forEach((face) => face?.clear());
         this._scene.release();
-        if (this.node.active) this._hide();
-        // A screen closed while still waiting for its turn was holding old values too
-        if (wasBusy) this._deps.refreshBar?.();
+        if (this.alive() && this.node.active) this._hide();
+        // A screen closed while still waiting for its turn was holding old values too.
+        // Not while being destroyed: the top bar belongs to the same dying scene.
+        if (wasBusy && !this._gone) this._deps.refreshBar?.();
         rewardStage.leave(this);
         const waiters = this._waiters;
         this._waiters = [];
@@ -136,12 +145,31 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         super.destroy();
     }
 
+    private _onNodeDestroyed(): void {
+        this._gone = true;
+        this._unsubscribe();
+        this.close();
+    }
+
+    /** A destroyed node has no child list any more */
+    private _clearFlights(): void {
+        if (!this._flyRoot.isValid) return;
+        this._flyRoot.children.forEach((node) => Tween.stopAllByTarget(node));
+        this._flyRoot.destroyAllChildren();
+    }
+
+    private _stopRoll(): void {
+        if (this._roll) Tween.stopAllByTarget(this._roll);
+        this._roll = null;
+    }
+
     protected _onResize(): void {
-        if (!this.node.active || !this._flow.current || this._flow.phase === 'collecting') return;
+        if (!this.alive() || !this.node.active || !this._flow.current || this._flow.phase === 'collecting') return;
         this._render();
     }
 
     private _open(): void {
+        if (!this.alive()) return;
         this._stop();
         const wasClosed = !this.node.active;
         this._bringUp();
@@ -331,11 +359,11 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
             tween(label.node).delay(i * 0.06).to(FLY_SECONDS, { position: to }, { easing: 'quadIn' }).call(() => { label.node.active = false; }).start();
         });
         const landed = FLY_SECONDS + items.length * 0.06;
-        const roll = { p: 0 };
+        const roll = this._roll = { p: 0 };
         tween(this._clock).delay(landed).call(() => {
             tween(roll).to(ROLL_SECONDS, { p: 1 }, {
                 onUpdate: () => {
-                    if (!this.node.isValid) return;
+                    if (!this.alive()) return;
                     items.forEach((item, i) => {
                         if (item.res === 'affinity') return;
                         const done = rolledAmount(item.amount, roll.p);
@@ -349,11 +377,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     }
 
     private _finishCollect(items: readonly RewardItem[], released: readonly number[]): void {
+        if (!this.alive()) return;
         items.forEach((item, i) => {
             if (item.res !== 'affinity') this.hold.release(item.res, item.amount - released[i]);
         });
         this._deps.refreshBar?.();
-        this._flyRoot.destroyAllChildren();
+        this._clearFlights();
         if (!this._flow.collected()) {
             this.close();
             return;

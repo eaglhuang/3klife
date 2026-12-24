@@ -1606,6 +1606,8 @@ export class LobbyScene extends Component {
                 void this._playOfficerPromotionFreeze(payload.tiers)
                     .then(() => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, toastsEndAt - Date.now()))))
                     .then(() => {
+                        // The scene may be gone by now; the gold was credited before the animation
+                        if (!this.isValid) return;
                         services().event.emit('HIDE_TOAST'); // 還沒播完的提示直接收掉，避免蓋住彈窗標題
                         this._showRankUnlockPopup(payload.tiers);
                         const lead = services().session.leadGeneralId;
@@ -8236,6 +8238,8 @@ export class LobbyScene extends Component {
             };
             const drain = async (): Promise<void> => {
                 for (let entry = queue.next(); entry; entry = queue.next()) {
+                    // A scene change resolves the open popup; the rest has no lobby left to show on
+                    if (!this.isValid) return;
                     this._seasonPopupCloser = null;
                     this._refreshSeasonSkipAll();
                     const stepDone = runStep(entry.kind);
