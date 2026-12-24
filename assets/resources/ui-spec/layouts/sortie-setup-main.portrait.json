@@ -308,8 +308,8 @@
                 "name": "BtnTallyOverview",
                 "id": "btnTallyOverview",
                 "widget": {
-                  "left": 430,
-                  "top": 432
+                  "left": 400,
+                  "top": 622
                 },
                 "width": 300,
                 "height": 88,
