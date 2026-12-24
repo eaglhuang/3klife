@@ -1,21 +1,117 @@
 {
   "task": "PROG-2-reward-screen-1224",
   "requests": [
-    { "key": "ui.reward.amount", "zhTW": "+{0}", "screen": "reward-screen", "maxWidth": 8, "note": "獎勵數量；{0} 是數字" },
-    { "key": "ui.reward.tap_show", "zhTW": "點畫面任何地方，全部顯示", "screen": "reward-screen", "maxWidth": 40, "note": "動畫播放中的提示" },
-    { "key": "ui.reward.tap_collect", "zhTW": "點畫面任何地方收下", "screen": "reward-screen", "maxWidth": 40, "note": "可收下時的提示" },
-    { "key": "ui.reward.title.merged", "zhTW": "多筆收穫", "screen": "reward-screen", "maxWidth": 16, "note": "多筆獎勵合成一次時的標題" },
-    { "key": "ui.reward.source.merged", "zhTW": "這次的收穫一起送到了", "screen": "reward-screen", "maxWidth": 40, "note": "多筆合併時的來源說明" },
-    { "key": "ui.reward.title.daily_supply", "zhTW": "每日補給", "screen": "reward-screen", "maxWidth": 16 },
-    { "key": "ui.reward.title.season_income", "zhTW": "本季收入", "screen": "reward-screen", "maxWidth": 16 },
-    { "key": "ui.reward.title.mission", "zhTW": "任務獎勵", "screen": "reward-screen", "maxWidth": 16 },
-    { "key": "ui.reward.source.daily_supply", "zhTW": "太守府今日撥給的補給", "screen": "reward-screen", "maxWidth": 40 },
-    { "key": "ui.reward.source.season_income", "zhTW": "領地本季的營收", "screen": "reward-screen", "maxWidth": 40 },
-    { "key": "ui.reward.source.mission", "zhTW": "武將完成任務帶回", "screen": "reward-screen", "maxWidth": 40 },
-    { "key": "ui.reward.res.gold", "zhTW": "黃金", "screen": "reward-screen", "maxWidth": 12 },
-    { "key": "ui.reward.res.grain", "zhTW": "糧草", "screen": "reward-screen", "maxWidth": 12 },
-    { "key": "ui.reward.res.troops", "zhTW": "城市兵源", "screen": "reward-screen", "maxWidth": 12 },
-    { "key": "ui.reward.res.silver", "zhTW": "銀兩", "screen": "reward-screen", "maxWidth": 12 },
-    { "key": "ui.reward.res.gems", "zhTW": "靈玉", "screen": "reward-screen", "maxWidth": 12 }
+    {
+      "key": "ui.reward.amount",
+      "zhTW": "+{0}",
+      "screen": "reward-screen",
+      "maxWidth": 8,
+      "note": "獎勵數量；{0} 是數字"
+    },
+    {
+      "key": "ui.reward.tap_show",
+      "zhTW": "點畫面任何地方，全部顯示",
+      "screen": "reward-screen",
+      "maxWidth": 40,
+      "note": "動畫播放中的提示"
+    },
+    {
+      "key": "ui.reward.tap_collect",
+      "zhTW": "點畫面任何地方收下",
+      "screen": "reward-screen",
+      "maxWidth": 40,
+      "note": "可收下時的提示"
+    },
+    {
+      "key": "ui.reward.title.merged",
+      "zhTW": "多筆收穫",
+      "screen": "reward-screen",
+      "maxWidth": 16,
+      "note": "多筆獎勵合成一次時的標題"
+    },
+    {
+      "key": "ui.reward.source.merged",
+      "zhTW": "這次的收穫一起送到了",
+      "screen": "reward-screen",
+      "maxWidth": 40,
+      "note": "多筆合併時的來源說明"
+    },
+    {
+      "key": "ui.reward.title.daily_supply",
+      "zhTW": "每日補給",
+      "screen": "reward-screen",
+      "maxWidth": 16,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.title.daily_supply）。"
+    },
+    {
+      "key": "ui.reward.title.season_income",
+      "zhTW": "本季收入",
+      "screen": "reward-screen",
+      "maxWidth": 16,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.title.season_income）。"
+    },
+    {
+      "key": "ui.reward.title.mission",
+      "zhTW": "任務獎勵",
+      "screen": "reward-screen",
+      "maxWidth": 16,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.title.mission）。"
+    },
+    {
+      "key": "ui.reward.source.daily_supply",
+      "zhTW": "太守府今日撥給的補給",
+      "screen": "reward-screen",
+      "maxWidth": 40,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.source.daily_supply）。"
+    },
+    {
+      "key": "ui.reward.source.season_income",
+      "zhTW": "領地本季的營收",
+      "screen": "reward-screen",
+      "maxWidth": 40,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.source.season_income）。"
+    },
+    {
+      "key": "ui.reward.source.mission",
+      "zhTW": "武將完成任務帶回",
+      "screen": "reward-screen",
+      "maxWidth": 40,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.source.mission）。"
+    },
+    {
+      "key": "ui.reward.res.gold",
+      "zhTW": "黃金",
+      "screen": "reward-screen",
+      "maxWidth": 12,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.res.gold）。"
+    },
+    {
+      "key": "ui.reward.res.grain",
+      "zhTW": "糧草",
+      "screen": "reward-screen",
+      "maxWidth": 12,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.res.grain）。"
+    },
+    {
+      "key": "ui.reward.res.troops",
+      "zhTW": "城市兵源",
+      "screen": "reward-screen",
+      "maxWidth": 12,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.res.troops）。"
+    },
+    {
+      "key": "ui.reward.res.silver",
+      "zhTW": "銀兩",
+      "screen": "reward-screen",
+      "maxWidth": 12,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.res.silver）。"
+    },
+    {
+      "key": "ui.reward.res.gems",
+      "zhTW": "靈玉",
+      "screen": "reward-screen",
+      "maxWidth": 12,
+      "note": "統一領獎畫面的文字（鍵：ui.reward.res.gems）。"
+    }
   ]
 }
