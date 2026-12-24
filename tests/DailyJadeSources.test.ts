@@ -161,6 +161,17 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         assert.equals(null, dailyOutingJadeClaim('2026-12-01', { ...DAILY_JADE_CONFIG, outingFirst: { ...DAILY_JADE_CONFIG.outingFirst, enabled: false } }));
     });
 
+    suite.test('出巡撤退：靈玉 ×0.7 取整（70），同日 grantKey 相同不重複入帳', async () => {
+        const { session, wallet, toasts } = await rig();
+        await session.claimOutingDailyJade(DAY_ONE, true); await settle();
+        assert.equals(70, wallet.balance('gems'));
+        assert.equals(70, toasts[0].amount);
+        await session.claimOutingDailyJade(DAY_ONE + 3_600_000); await settle();
+        assert.equals(70, wallet.balance('gems'), '同日撤退後再完整出巡不再給');
+        assert.equals(70, DAILY_JADE_CONFIG.outingFirst.retreatAmount);
+        assert.equals(Math.round(DAILY_JADE_CONFIG.outingFirst.amount * 0.7), DAILY_JADE_CONFIG.outingFirst.retreatAmount);
+    });
+
     suite.test('出巡：連線模式不發', async () => {
         const { session, wallet } = await rig({ serverLinked: true });
         await session.claimOutingDailyJade(DAY_ONE);

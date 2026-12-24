@@ -164,6 +164,13 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_DAILY_JADE_OUTING_RETREAT",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gems", "amount": 70 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_OUTING_BOX_GRAIN_200",
       "kind": "reward",
       "effects": [{ "kind": "grain", "amount": 200 }],

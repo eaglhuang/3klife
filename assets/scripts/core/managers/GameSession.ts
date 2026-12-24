@@ -4495,8 +4495,8 @@ export class GameSession implements AcademyRecordPort {
      * grantKey 讓重送冪等；沒綁 API（純邏輯測試）就不發；失敗只記警告、不擋結業或登入。
      */
     /** 每天第一次完成出巡任務 +靈玉（出巡結束時呼叫）；同日第二次、連點都由 grantKey 擋下；連線模式先不發 */
-    public async claimOutingDailyJade(epochMs: number): Promise<void> {
-        const claim = dailyOutingJadeClaim(loginDayOf(epochMs));
+    public async claimOutingDailyJade(epochMs: number, retreated = false): Promise<void> {
+        const claim = dailyOutingJadeClaim(loginDayOf(epochMs), DAILY_JADE_CONFIG, retreated);
         if (claim) await this._claimDailyJade([claim]);
     }
 

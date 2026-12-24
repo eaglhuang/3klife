@@ -2279,7 +2279,8 @@ export class LobbyScene extends Component {
     private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): void {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
-        void session.claimOutingDailyJade(Date.now());
+        // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
+        void session.claimOutingDailyJade(Date.now(), r.retreated === true);
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);

@@ -17,6 +17,9 @@
     "enabled": true,
     "bundleId": "BUNDLE_DAILY_JADE_OUTING",
     "amount": 100,
+    "retreatBundleId": "BUNDLE_DAILY_JADE_OUTING_RETREAT",
+    "retreatAmount": 70,
+    "_retreatComment": "撤退時 ×0.7 取整（總PM：已得獎勵保留七成）；同日 grantKey 相同，仍只入帳一次。",
     "_comment": "每天第一次完成出巡任務 +100（不要求滿分）；grantKey 含日期，同日第二次出巡不再給。取代原本『每日任務全完成』（專案沒有每日任務紀錄）。"
   }
 }
