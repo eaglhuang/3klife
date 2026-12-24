@@ -60,6 +60,7 @@ export interface LifeVenueCardDeps {
     doingOf: (id: string) => VenueDoing | undefined;
     anchorOf: (id: string) => { x: number; headY: number; unit: number } | null;
     say: (id: string, text: string) => void;
+    openFile?: (id: string) => void;
     /** 一起吃飯／切磋的動作演出 */
     perform: (id: string, act: 'eat' | 'spar') => void;
     /** 進第四層劇情畫面 */
@@ -86,6 +87,7 @@ export class LifeVenueCardHost {
             realIdOf: o.realIdOf,
             onChat: (id) => this.story(id),
             perform: o.perform,
+            onFile: o.openFile,
             say: o.say,
         });
     }

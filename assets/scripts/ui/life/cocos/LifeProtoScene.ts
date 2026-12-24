@@ -1822,6 +1822,7 @@ export class LifeProtoScene extends Component {
             thought: (show) => this.profileThought(lifeId, show),
             go: (sceneId) => {
                 if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return; }
+                this.closeFindStack();
                 if (sceneId === this.venueChoiceOf(lifeId, this.snapshot)) this.visitLife(lifeId);
                 else { this.closeTalk(); this.enterScene(sceneId); }
             },
@@ -2230,6 +2231,7 @@ export class LifeProtoScene extends Component {
                     realIdOf: (id) => this.realIdOfActor(id),
                     showLeads: () => this.showSpots().map((s) => s.leadLifeId),
                     watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
+                    openFile: (id) => this.openProfile(id),
                     chat: (id) => {
                         const who = this.actors.find((a) => a.id === id);
                         if (!who) return false;
@@ -3744,6 +3746,7 @@ export class LifeProtoScene extends Component {
             mood: (id) => this.states.find((s) => s.generalId === id)?.mood ?? 0,
             needs: (id) => this.social?.needsOf(id) ?? null,
             presentIds: () => this.actors.filter((a) => a.sceneId === this.practiceSceneId).map((a) => a.id),
+            openFile: (id) => this.openProfile(id),
             venueId: () => this.practiceSceneId,
             slot: () => slotOfSeq(this.slotSeq),
             season: () => String(seasonOfQuarter(this.quarter)),

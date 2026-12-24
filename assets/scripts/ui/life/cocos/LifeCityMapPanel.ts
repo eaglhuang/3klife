@@ -88,6 +88,8 @@ export interface CityLayerHost {
     realIdOf(id: string): string;
     /** 聊天：宿主接手（會先關掉地圖）回 true；不在名單的人回 false */
     chat(id: string): boolean;
+    /** 開此人的人生檔案；沒給就不放鈕 */
+    openFile?(id: string): void;
     /** 有戲可看的人（生活 id）與點了泡泡之後；沒給就不放 */
     showLeads?: () => string[];
     watchShow?: (id: string) => void;
@@ -519,6 +521,7 @@ export class LifeCityMapPanel extends Component {
             },
             realIdOf: (id) => layer.realIdOf(id),
             onChat: (id) => { if (!layer.chat(id)) this.market?.pokePerson(id); },
+            onFile: layer.openFile ? (id) => layer.openFile?.(id) : undefined,
             perform: (id) => { this.market?.pokePerson(id); },
             say: (id, text) => {
                 const head = this.market?.personRoot(id);
