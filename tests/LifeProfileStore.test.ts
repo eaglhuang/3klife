@@ -11,6 +11,7 @@ import {
 } from '../assets/scripts/shared/LifeProfileStore';
 import { encounterAllowed } from '../assets/scripts/shared/LifeSchedule';
 import { record } from '../assets/scripts/shared/LordDeedsStore';
+import { decodeLordDict, encodeLordDict } from '../assets/scripts/shared/LordDeedsCodec';
 import { adaptRelationSeeds } from '../assets/scripts/shared/HeroRelationSeeds';
 import { NEW_SAVE_ROOTS, expandDeferredRoots } from '../assets/scripts/core/systems/SyncDeltaDefer';
 import { lifeKillersOfBattle } from '../assets/scripts/core/systems/LifeProfileBattle';
@@ -116,6 +117,21 @@ export function createLifeProfileStoreSuite(): TestSuite {
         assert.equals(original, s.lifeProfile!.p!['me~kept1'], '原字串保留');
         assert.equals(newDict, s.lordDeeds!['lordDict~kept1'], '原字典保留');
         assert.equals('general', readLifeProfile(s, 'me')!.job, '往返後仍在');
+    });
+
+    suite.test('守門：共用字典格式與指紋不可改（改了玩家的關係與大事會消失）', () => {
+        // 紅燈＝不要改下面的期望值。舊存檔靠這些值認字典；一變就換代，畫面上的關係與帶對象的大事全部清空。
+        const why = '改到字典格式／指紋：舊存檔的關係與大事會被清掉。還原改動，或先做舊格式讀取分支並請總 PM 裁定';
+        const ids = ['guan-yu', 'a%b|c,d;e', '_', 'liu-bei'];
+        const dict = '1|1j9atyk|guan-yu,a%25b%7Cc%2Cd%3Be,%5F,liu-bei';
+        assert.equals(dict, encodeLordDict(ids), why);
+        assert.equals(ids.join(' '), decodeLordDict(dict).ids.join(' '), why);
+        const s: LifeProfileState = { lordDict: dict, lifeProfile: { d: '4.nxvb2g', p: { me: '1|f|||||3S2iN1|W1.3' } } };
+        assert.equals('liu-bei', readLifeProfile(s, 'me')!.relations[0]?.target ?? '', why);
+        updateLifeProfile(s, 'me', 'fine', (q) => addLifeEvent(q, { type: 'defeat', season: 1, target: 'new-one' }));
+        assert.equals('guan-yu a%b|c,d;e _ liu-bei new-one', decodeLordDict(s.lordDict).ids.join(' '), `只能往後加。${why}`);
+        assert.equals('5.1gs65jj', s.lifeProfile!.d, why);
+        assert.equals(undefined, s.lifeProfile!.p!['me~kept1'], why);
     });
 
     suite.test('字典只增不改時，互動底層續寫不影響檔案', () => {
