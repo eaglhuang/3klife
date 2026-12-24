@@ -9,5 +9,19 @@
   "battle.rotate.siege_cost": "Siege lifespan cost is not refunded",
   "battle.tactic.defense_siege": "Defense",
   "battle.strategist.unassigned": "No Advisor",
-  "battle.tally.short_count": "Need {0}"
+  "battle.tally.short_count": "Need {0}",
+  "battle.phone.menu": "Menu",
+  "battle.phone.help": "Help",
+  "battle.phone.help_show": "Current Tip",
+  "battle.phone.own_hp": "Our city {0}/{1}",
+  "battle.phone.enemy_hp": "Enemy city {0}/{1}",
+  "battle.phone.can_cast": "Ready",
+  "battle.phone.home": "Our Side",
+  "battle.phone.no_skill": "No active",
+  "battle.intent.short.master": "Enemy may take {0} (very likely)",
+  "battle.intent.short.advanced": "Enemy may take {0} (likely)",
+  "battle.intent.short.basic": "Enemy may take {0} (a guess)",
+  "battle.intent.short.none": "Intel: no reinforcements likely",
+  "battle.intent.short.blind": "Intel: unreadable",
+  "item.name.mentorTickets": "Mentor Ticket"
 }
