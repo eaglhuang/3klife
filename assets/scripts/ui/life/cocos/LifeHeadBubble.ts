@@ -35,7 +35,7 @@ export function bubbleCap(): number {
         memoryGb: typeof memoryGb === 'number' ? memoryGb : undefined,
         cores: nav?.hardwareConcurrency,
     });
-    return tier === 'weak' || tier === 'off' ? 1 : 2;
+    return tier === 'off' ? 1 : 2; // off＝弱手機
 }
 
 /** zoom＝世界層目前的放大倍率（泡泡反向補償，字不跟著放大）；font＝依畫面大小定的固定字級 */
