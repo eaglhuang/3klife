@@ -28,6 +28,13 @@
       "screen": "general",
       "maxWidth": 1,
       "note": "左上紅色印章裡的一個字（虎符的虎）"
+    },
+    {
+      "key": "ui.general.ux.side_gift",
+      "zhTW": "送禮",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "大畫面右側方鈕圖示下的小字"
     }
   ]
 }
