@@ -16,6 +16,7 @@ import type { BoardTask } from './OutingBoard';
 import { retreatScale } from './OutingRetreat';
 import { OutingLane, applyLane, forkOpen } from './OutingFork';
 import { unitOfTroop } from './OutingReveal';
+import { regionIdOf, withRegionCards } from './OutingRegionEvents';
 import { mainTroopTypeOf } from '../systems/TigerTally';
 
 export interface OutingResult {
@@ -36,7 +37,7 @@ export interface OutingResult {
 }
 
 export interface OutingOptionView {
-    key: string; label: string; effectsText: string; boosted: boolean; rate: number;
+    key: string; label: string; labelKey?: string; effectsText: string; boosted: boolean; rate: number;
     /** 揭曉剋制修正（+0.25／-0.25／0）：畫面據此顯示「為什麼變高／變低」，與 rate 同一來源 */
     revealShift: number;
 }
@@ -58,11 +59,12 @@ export function actorFromGeneral(g: {
 }
 
 export class OutingSession {
+    private readonly pool: OutingCardPool;
     private run: OutingRun;
     private _retreated: OutingResult | null = null;
 
     constructor(
-        private readonly pool: OutingCardPool,
+        basePool: OutingCardPool,
         private readonly boxTable: MysteryBoxTable,
         private readonly task: BoardTask,
         private readonly actor: OutingActor,
@@ -70,7 +72,9 @@ export class OutingSession {
         saveSeed: string,
         private readonly difficulty: string = 'NORMAL',
     ) {
-        this.run = startRun(task.id, saveSeed, task.family, task.distance);
+        this.pool = withRegionCards(basePool, placeName);
+        const region = regionIdOf(placeName);
+        this.run = { ...startRun(task.id, saveSeed, task.family, task.distance), ...(region ? { region } : {}) };
     }
 
     get finished(): boolean { return this._retreated !== null || isFinished(this.run); }
@@ -95,7 +99,7 @@ export class OutingSession {
         const c = this.card();
         if (!c) return [];
         return c.options.map(o => ({
-            key: o.key, label: o.label, effectsText: o.effectsText,
+            key: o.key, label: o.label, ...(o.labelKey ? { labelKey: o.labelKey } : {}), effectsText: o.effectsText,
             boosted: o.requires.length > 0 && o.requires.every(t => this.run.tags.indexOf(t) >= 0),
             rate: successRate(this.actor, this.run, o, c),
             revealShift: revealShift(this.actor, this.run, c),

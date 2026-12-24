@@ -16,6 +16,8 @@ export const LANE_POOL_ROLE: Record<OutingLaneKind, OutingRole> = { steady: 'sin
 export interface OutingOption {
     key: string;
     label: string;
+    /** 地區事件的選項翻譯鍵（有才走翻譯，沒有用 label） */
+    labelKey?: string;
     /** 原文效果（數值結構化由後續卡處理） */
     effectsText: string;
     grants: string[];
@@ -28,6 +30,13 @@ export interface OutingCard {
     role: OutingRole;
     title: string;
     desc: string;
+    /** 地區事件：標題／敘述的翻譯鍵（有才走翻譯，沒有用 title／desc） */
+    titleKey?: string;
+    descKey?: string;
+    /** 地區事件的場景圖（life/scenes 路徑）；沒有就用流派配圖 */
+    scene?: string;
+    /** 地區事件所屬地區代號；出巡在該地區時優先抽到 */
+    region?: string;
     terrain?: string;
     generalName?: string;
     pairWith?: string;
@@ -112,6 +121,8 @@ export interface PickContext {
     seed: string;
     /** 岔路指定的事件類型（只影響這一張）；沒有或該類已出完時走預設抽法 */
     role?: OutingRole;
+    /** 出巡地區代號；有地區事件時，同類候選先從本地區抽 */
+    region?: string;
 }
 
 /**
@@ -131,7 +142,13 @@ export function pickCard(pool: OutingCardPool, ctx: PickContext): OutingCard | n
     const wanted = ctx.role === 'single' ? fresh.filter(c => c.role === 'single')
         : ctx.role === 'foreshadow' ? fresh.filter(c => c.role === 'foreshadow') : [];
     const preferred = pending.length > 0 && ctx.role !== 'single' ? pending : wanted.length > 0 ? wanted : null;
-    const bucket = preferred ?? (pending.length > 0 ? pending : fresh);
+    // 地區事件優先：候選裡有本地區的卡就只從那些抽（揭曉配對不受影響）
+    const local = (list: OutingCard[]): OutingCard[] => {
+        if (!ctx.region) return list;
+        const mine = list.filter(c => c.region === ctx.region);
+        return mine.length > 0 ? mine : list;
+    };
+    const bucket = preferred === pending ? pending : preferred !== null ? local(preferred) : pending.length > 0 ? pending : local(fresh);
     if (bucket.length === 0) return null;
     return bucket[Math.floor(rand() * bucket.length)];
 }

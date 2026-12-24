@@ -2,74 +2,634 @@
   "task": "outing-stages-b2-1224",
   "requests": [
     {
-      "key": "ui.outing.attr.str",
-      "zhTW": "武",
+      "key": "ui.outing.region.xz.e1.title",
+      "zhTW": "田埂截路",
       "screen": "outing",
-      "maxWidth": 2,
-      "note": "屬性名：武力（出巡選人與判定圖示旁）。"
+      "maxWidth": 6,
+      "note": "徐州地區事件「田埂截路」的標題（出巡卡局面板）。"
     },
     {
-      "key": "ui.outing.attr.lea",
-      "zhTW": "統",
+      "key": "ui.outing.region.xz.e1.desc",
+      "zhTW": "麥田小徑上橫著一輛翻倒的糧車，車夫急得直跺腳。",
       "screen": "outing",
-      "maxWidth": 2,
-      "note": "屬性名：統率。"
+      "maxWidth": 27,
+      "note": "徐州地區事件的情境敘述。"
     },
     {
-      "key": "ui.outing.attr.int",
-      "zhTW": "智",
+      "key": "ui.outing.region.xz.e1.opt_A",
+      "zhTW": "幫忙扶車",
       "screen": "outing",
-      "maxWidth": 2,
-      "note": "屬性名：智力。"
+      "maxWidth": 6,
+      "note": "徐州「田埂截路」的選項 A（按鈕文字）。"
     },
     {
-      "key": "ui.outing.attr.pol",
-      "zhTW": "政",
-      "screen": "outing",
-      "maxWidth": 2,
-      "note": "屬性名：政治。"
-    },
-    {
-      "key": "ui.outing.attr.cha",
-      "zhTW": "魅",
-      "screen": "outing",
-      "maxWidth": 2,
-      "note": "屬性名：魅力。"
-    },
-    {
-      "key": "ui.outing.board.route",
-      "zhTW": "路程 {0} 點",
-      "screen": "outing",
-      "maxWidth": 10,
-      "note": "任務板每張卡的路程點數（近 2、中 3、遠 4）。"
-    },
-    {
-      "key": "ui.outing.pick.attrs",
-      "zhTW": "武 {0}　統 {1}　智 {2}　政 {3}　魅 {4}",
-      "screen": "outing",
-      "maxWidth": 40,
-      "note": "選人列的五屬性數值（武統智政魅）。"
-    },
-    {
-      "key": "ui.outing.pick.reason",
-      "zhTW": "{0}最高（{1}）",
-      "screen": "outing",
-      "maxWidth": 16,
-      "note": "推薦理由的一段：最高屬性名與數值。"
-    },
-    {
-      "key": "ui.outing.pick.reason_line",
-      "zhTW": "推薦理由：{0}",
-      "screen": "outing",
-      "maxWidth": 24,
-      "note": "選人頁的推薦理由行。"
-    },
-    {
-      "key": "ui.outing.card.rate",
-      "zhTW": "成功 {0}%",
+      "key": "ui.outing.region.xz.e1.opt_B",
+      "zhTW": "驅趕路邊野狗",
       "screen": "outing",
       "maxWidth": 8,
-      "note": "事件卡選項的成功率小字。"
+      "note": "徐州「田埂截路」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e1.opt_C",
+      "zhTW": "繞道另走",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "徐州「田埂截路」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e2.title",
+      "zhTW": "果園說客",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "徐州地區事件「果園說客」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e2.desc",
+      "zhTW": "果園主人想把陳年果子賣給過路商隊，價錢談不攏。",
+      "screen": "outing",
+      "maxWidth": 27,
+      "note": "徐州地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xz.e2.opt_A",
+      "zhTW": "以理講價",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "徐州「果園說客」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e2.opt_B",
+      "zhTW": "請嘗鮮示好",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "徐州「果園說客」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e2.opt_C",
+      "zhTW": "直接收下白送",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "徐州「果園說客」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e3.title",
+      "zhTW": "演武場挑戰",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "徐州地區事件「演武場挑戰」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e3.desc",
+      "zhTW": "城外演武場擺下擂台，有人點名要與出巡武將比試。",
+      "screen": "outing",
+      "maxWidth": 27,
+      "note": "徐州地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xz.e3.opt_A",
+      "zhTW": "應戰比武",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "徐州「演武場挑戰」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e3.opt_B",
+      "zhTW": "以謀取勝",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "徐州「演武場挑戰」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xz.e3.opt_C",
+      "zhTW": "婉拒走人",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "徐州「演武場挑戰」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e1.title",
+      "zhTW": "舊書攤殘卷",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "洛陽地區事件「舊書攤殘卷」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e1.desc",
+      "zhTW": "書攤老闆說有半卷前朝軍策，開價不低。",
+      "screen": "outing",
+      "maxWidth": 22,
+      "note": "洛陽地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.ly.e1.opt_A",
+      "zhTW": "殺價買下",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽「舊書攤殘卷」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e1.opt_B",
+      "zhTW": "借閱抄錄",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽「舊書攤殘卷」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e1.opt_C",
+      "zhTW": "轉手賣給書商",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "洛陽「舊書攤殘卷」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e2.title",
+      "zhTW": "客棧夜談",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽地區事件「客棧夜談」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e2.desc",
+      "zhTW": "客棧裡幾個商人為了路線吵起來，請你評理。",
+      "screen": "outing",
+      "maxWidth": 24,
+      "note": "洛陽地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.ly.e2.opt_A",
+      "zhTW": "公正評斷",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽「客棧夜談」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e2.opt_B",
+      "zhTW": "順勢拉攏",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽「客棧夜談」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e2.opt_C",
+      "zhTW": "假裝沒聽見",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "洛陽「客棧夜談」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e3.title",
+      "zhTW": "城門盤查",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽地區事件「城門盤查」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e3.desc",
+      "zhTW": "城門守將懷疑隊伍夾帶違禁物，要求開箱。",
+      "screen": "outing",
+      "maxWidth": 23,
+      "note": "洛陽地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.ly.e3.opt_A",
+      "zhTW": "坦然開箱",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽「城門盤查」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e3.opt_B",
+      "zhTW": "以勢壓人",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "洛陽「城門盤查」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.ly.e3.opt_C",
+      "zhTW": "出示通關文書",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "洛陽「城門盤查」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e1.title",
+      "zhTW": "溪水暴漲",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都地區事件「溪水暴漲」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e1.desc",
+      "zhTW": "山溪突然暴漲，渡口只剩一根獨木橋。",
+      "screen": "outing",
+      "maxWidth": 21,
+      "note": "成都地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.cd.e1.opt_A",
+      "zhTW": "揹物涉水",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「溪水暴漲」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e1.opt_B",
+      "zhTW": "砍竹架橋",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「溪水暴漲」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e1.opt_C",
+      "zhTW": "等水退再過",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "成都「溪水暴漲」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e2.title",
+      "zhTW": "茶攤說書",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都地區事件「茶攤說書」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e2.desc",
+      "zhTW": "茶攤說書人講起蜀中舊事，圍觀的人越聚越多。",
+      "screen": "outing",
+      "maxWidth": 25,
+      "note": "成都地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.cd.e2.opt_A",
+      "zhTW": "上台助講",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「茶攤說書」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e2.opt_B",
+      "zhTW": "付錢點曲",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「茶攤說書」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e2.opt_C",
+      "zhTW": "悄悄離開",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「茶攤說書」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e3.title",
+      "zhTW": "竹林伏影",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都地區事件「竹林伏影」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e3.desc",
+      "zhTW": "竹林深處傳來弓弦聲，似乎有人埋伏。",
+      "screen": "outing",
+      "maxWidth": 21,
+      "note": "成都地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.cd.e3.opt_A",
+      "zhTW": "持械搜林",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「竹林伏影」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e3.opt_B",
+      "zhTW": "高聲喊話",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「竹林伏影」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.cd.e3.opt_C",
+      "zhTW": "原地戒備",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "成都「竹林伏影」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e1.title",
+      "zhTW": "渡船搶位",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東地區事件「渡船搶位」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e1.desc",
+      "zhTW": "渡口船家的位子被另一隊人搶走，雙方劍拔弩張。",
+      "screen": "outing",
+      "maxWidth": 26,
+      "note": "江東地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.jd.e1.opt_A",
+      "zhTW": "出面調停",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「渡船搶位」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e1.opt_B",
+      "zhTW": "硬搶船位",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「渡船搶位」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e1.opt_C",
+      "zhTW": "讓出半程",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「渡船搶位」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e2.title",
+      "zhTW": "港口行商",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東地區事件「港口行商」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e2.desc",
+      "zhTW": "港口商人想用一船貨換你們的馬匹。",
+      "screen": "outing",
+      "maxWidth": 20,
+      "note": "江東地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.jd.e2.opt_A",
+      "zhTW": "細算換價",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「港口行商」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e2.opt_B",
+      "zhTW": "以情誼換",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「港口行商」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e2.opt_C",
+      "zhTW": "拒絕交易",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「港口行商」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e3.title",
+      "zhTW": "烽燧示警",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東地區事件「烽燧示警」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e3.desc",
+      "zhTW": "遠處烽燧燃起狼煙，不知是敵是友。",
+      "screen": "outing",
+      "maxWidth": 20,
+      "note": "江東地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.jd.e3.opt_A",
+      "zhTW": "上山查看",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「烽燧示警」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e3.opt_B",
+      "zhTW": "點火回應",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「烽燧示警」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.jd.e3.opt_C",
+      "zhTW": "就地紮營",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "江東「烽燧示警」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e1.title",
+      "zhTW": "校場點兵",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌地區事件「校場點兵」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e1.desc",
+      "zhTW": "許昌校場正在點兵，主將請你的人暫代一隊。",
+      "screen": "outing",
+      "maxWidth": 24,
+      "note": "許昌地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xc.e1.opt_A",
+      "zhTW": "勇往直前",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「校場點兵」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e1.opt_B",
+      "zhTW": "演練陣型",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「校場點兵」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e1.opt_C",
+      "zhTW": "推辭婉拒",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「校場點兵」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e2.title",
+      "zhTW": "馬廄風波",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌地區事件「馬廄風波」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e2.desc",
+      "zhTW": "驛站馬廄裡的良駒受驚，馬夫束手無策。",
+      "screen": "outing",
+      "maxWidth": 22,
+      "note": "許昌地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xc.e2.opt_A",
+      "zhTW": "親自安撫",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「馬廄風波」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e2.opt_B",
+      "zhTW": "請人牽制",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「馬廄風波」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e2.opt_C",
+      "zhTW": "讓馬夫再試",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "許昌「馬廄風波」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e3.title",
+      "zhTW": "驛站公文",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌地區事件「驛站公文」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e3.desc",
+      "zhTW": "驛站小吏拿來一封待蓋印的公文，格式有些問題。",
+      "screen": "outing",
+      "maxWidth": 26,
+      "note": "許昌地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xc.e3.opt_A",
+      "zhTW": "核對修改",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「驛站公文」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e3.opt_B",
+      "zhTW": "蓋印放行",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「驛站公文」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xc.e3.opt_C",
+      "zhTW": "請示上官",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "許昌「驛站公文」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e1.title",
+      "zhTW": "林間落石",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽地區事件「林間落石」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e1.desc",
+      "zhTW": "山路上滾下碎石，前頭有人受困。",
+      "screen": "outing",
+      "maxWidth": 19,
+      "note": "襄陽地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xy.e1.opt_A",
+      "zhTW": "衝上救人",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「林間落石」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e1.opt_B",
+      "zhTW": "指揮避開",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「林間落石」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e1.opt_C",
+      "zhTW": "繞路而行",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「林間落石」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e2.title",
+      "zhTW": "隱士棋局",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽地區事件「隱士棋局」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e2.desc",
+      "zhTW": "山中隱士邀你對弈一局，說輸的人要留下一件事。",
+      "screen": "outing",
+      "maxWidth": 26,
+      "note": "襄陽地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xy.e2.opt_A",
+      "zhTW": "認真應弈",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「隱士棋局」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e2.opt_B",
+      "zhTW": "以話套交情",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "襄陽「隱士棋局」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e2.opt_C",
+      "zhTW": "藉故推辭",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「隱士棋局」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e3.title",
+      "zhTW": "古城遺跡",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽地區事件「古城遺跡」的標題（出巡卡局面板）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e3.desc",
+      "zhTW": "斷壁殘垣裡掘出一批舊兵器，眾人都想搶先一步。",
+      "screen": "outing",
+      "maxWidth": 26,
+      "note": "襄陽地區事件的情境敘述。"
+    },
+    {
+      "key": "ui.outing.region.xy.e3.opt_A",
+      "zhTW": "先搶先得",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「古城遺跡」的選項 A（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e3.opt_B",
+      "zhTW": "登記交官",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「古城遺跡」的選項 B（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.region.xy.e3.opt_C",
+      "zhTW": "分給隨從",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "襄陽「古城遺跡」的選項 C（按鈕文字）。"
     }
   ]
 }

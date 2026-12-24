@@ -248,7 +248,8 @@ export class OutingFlow {
         if (!c) { this._showResult(session.result()); return; }
         const opts = session.options();
         const stage = t('ui.outing.stage', '第 {0}／共 {1} 段', session.stageIndex + 1, session.totalStages);
-        const text = session.isKey() ? `${c.desc}\n${t('ui.outing.card.key', '（關鍵時刻）')}` : c.desc;
+        const desc = c.descKey ? t(c.descKey, c.desc) : c.desc;
+        const text = session.isKey() ? `${desc}\n${t('ui.outing.card.key', '（關鍵時刻）')}` : desc;
         // 揭曉卡：一句話說明成功率為什麼變高／變低（shift 與選項 rate 同一來源，見 OutingSession.options）
         const shift = opts.length > 0 ? opts[0].revealShift : 0;
         const body = shift > 0
@@ -260,7 +261,7 @@ export class OutingFlow {
         const power = this._task && this._who ? powerAttrOf(this._task.family, toBoardGeneral(this._who)) : null;
         const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
         const buttons = opts.map(o => ({
-            label: o.label,
+            label: o.labelKey ? t(o.labelKey, o.label) : o.label,
             sub: t('ui.outing.card.rate', '成功 {0}%', Math.round(o.rate * 100)) + (o.boosted ? t('ui.outing.card.boosted', '　★伏筆') : ''),
             icon: power ? OUTING_ATTR_ICON[power] : undefined,
             highlight: o.boosted,
@@ -275,10 +276,11 @@ export class OutingFlow {
             buttons.push({ label: t('ui.outing.retreat.btn', '撤退（保留七成獎勵）'), highlight: false, onClick: () => this._confirmRetreat(session, place) });
         }
         const view = {
-            image: this._task ? OUTING_FAMILY_ART[this._task.family] : undefined,
+            image: c.scene ?? (this._task ? OUTING_FAMILY_ART[this._task.family] : undefined),
             team,
         };
-        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${c.title}`), body, buttons, view);
+        const title = c.titleKey ? t(c.titleKey, c.title) : c.title;
+        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), body, buttons, view);
     }
 
     private _showLane(session: OutingSession, place: string): void {
