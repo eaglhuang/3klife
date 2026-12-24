@@ -3,10 +3,11 @@
  * 顏色一律讀共用色票 ui-design-tokens.json 的 life* 項目。
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { actorHeadPaths } from '../LifeActorHead';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
-import { holdTexture, dropUnusedTexture, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
+import { cropFace, holdTexture, dropUnusedTexture, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 
-export type LifeColorName = 'lifeWhite' | 'lifeMist' | 'lifeTeal' | 'lifeTealDeep' | 'lifeInk' | 'lifeCoral' | 'lifeGray' | 'lifeGrayDeep';
+export type LifeColorName = 'lifeWhite' | 'lifeMist' | 'lifeTeal' | 'lifeTealDeep' | 'lifeInk' | 'lifeCoral' | 'lifeBlue' | 'lifeGray' | 'lifeGrayDeep';
 
 export function lifeColor(name: LifeColorName, alpha = 255): Color {
     return hexToColor(String(tokens.colors[name]), alpha);
@@ -29,6 +30,13 @@ export function roundPlate(parent: Node, name: string, w: number, h: number, fil
         g.stroke();
     }
     return n;
+}
+
+/** 現有 Q 版大頭優先（qhead → 全身 Q 版裁臉）；都沒有才用原本的頭像 */
+export function qHeadPath(realId: string, fallback: string | null): string | null {
+    const [qhead, , chibi] = actorHeadPaths(realId);
+    for (const p of [qhead, chibi]) if (resources.getInfoWithPath(p, Texture2D) !== null) return p;
+    return fallback;
 }
 
 /** 牌上的字：中心＝(x, y)，太長自動縮小 */
@@ -67,9 +75,10 @@ export function roundHead(parent: Node, name: string, d: number, path: string | 
             holdTexture(img, tex);
             const f = new SpriteFrame();
             f.texture = tex;
+            const size = cropFace(f, path.replace(/\/texture$/, ''), tex); // Q 版全身圖只取臉
             sp.spriteFrame = f;
-            const k = (d * 0.86) / Math.max(1, tex.width, tex.height);
-            iu.setContentSize(tex.width * k, tex.height * k);
+            const k = (d * 0.86) / Math.max(1, size.width, size.height);
+            iu.setContentSize(size.width * k, size.height * k);
         });
     }
     return n;

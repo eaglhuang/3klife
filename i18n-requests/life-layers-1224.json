@@ -2,13 +2,6 @@
   "task": "life-layers-1224",
   "requests": [
     {
-      "key": "life.layers.drag_hint",
-      "zhTW": "← 左右拖動看整條街 →",
-      "screen": "life",
-      "maxWidth": 24,
-      "note": "直屏商店街拖動提示"
-    },
-    {
       "key": "life.layers.placeholder",
       "zhTW": "暫代",
       "screen": "life",
@@ -84,6 +77,27 @@
       "screen": "life",
       "maxWidth": 18,
       "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.city_count",
+      "zhTW": "{0} 位武將在城中",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "第一層底部；{0}＝人數"
+    },
+    {
+      "key": "life.layers.tap_head",
+      "zhTW": "點人頭",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "第一層底部提示"
+    },
+    {
+      "key": "life.layers.whole_city",
+      "zhTW": "全城",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "第二層底部導覽"
     }
   ]
 }

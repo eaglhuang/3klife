@@ -42,5 +42,15 @@ export function createLifeLayerModelSuite(): TestSuite {
         assert.equals('在酒樓閒晃', doingText('???', '酒樓', tr));
     });
 
+    suite.test('第二層長街：市井與酒樓區的店都點得到（大街本身除外），點擊範圍在地圖內', () => {
+        const read = <T>(f: string): T => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', f), 'utf8')) as T;
+        const street = read<{ width: number; height: number; shops: { spot: string | null; x: number; base: number; w: number; h: number }[] }>('life-market-street.json');
+        const city = read<{ spots: { id: string; district: string }[] }>('life-city-map.luoyang.json');
+        const want = city.spots.filter((v) => (v.district === 'market' || v.district === 'commerce') && v.id !== 'mkt_street').map((v) => v.id);
+        const have = street.shops.map((v) => v.spot);
+        assert.equals('', want.filter((id) => have.indexOf(id) < 0).join());
+        assert.isTrue(street.shops.every((v) => v.x - v.w / 2 >= 0 && v.x + v.w / 2 <= street.width && v.base >= 0 && v.base + v.h <= street.height));
+    });
+
     return suite;
 }

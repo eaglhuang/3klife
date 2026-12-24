@@ -17,6 +17,7 @@ import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { LifeCityQHeadModel } from '../LifeCityQHeadModel';
 import type { CityLine, CityQHeadFile, CityQView, CityRoads } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
+import { faceCropOf } from '../LifeActorHead';
 import { lifeColor } from './LifeLayerUi';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
@@ -35,6 +36,8 @@ export interface CityQHeadOptions {
     readonly onTap?: (id: string) => void;
     /** 給了才演日常小事件（LifeDailyActs） */
     readonly slot?: LifeSlot;
+    /** 大頭一直彈跳（第二層） */
+    readonly bounce?: boolean;
 }
 
 /** 沒有全身圖的平民路人不上街 */
@@ -76,6 +79,7 @@ export class LifeCityQHeadLayer extends Component {
     private signNode!: Node;
     private calm!: Node;
     private calmId = '';
+    private beat = 0;
     private opts: CityQHeadOptions = {};
     private acts: DailyActAssignment[] = [];
     private actNow = 0;
@@ -148,6 +152,7 @@ export class LifeCityQHeadLayer extends Component {
             if (p.sec >= LONG_PRESS_SEC) this.tryGrab();
         }
         this.model.update(dt);
+        this.beat += dt;
         this.draw();
         this.stepActs(dt);
     }
@@ -291,7 +296,9 @@ export class LifeCityQHeadLayer extends Component {
             this.textures.push(tex);
             const f = new SpriteFrame();
             f.texture = tex;
+            const face = c.box ? null : faceCropOf(c.path, tex.width, tex.height); // 全身 Q 版圖只取臉
             if (c.box) f.rect = new Rect(c.box[0], c.box[1], c.box[2], c.box[3]);
+            else if (face) f.rect = new Rect(face.x, face.y, face.size, face.size);
             else sp.node.getComponent(UITransform)!.setContentSize(sp.node.getComponent(UITransform)!.height * tex.width / Math.max(1, tex.height), sp.node.getComponent(UITransform)!.height);
             this.frames.push(f);
             sp.spriteFrame = f;
@@ -362,10 +369,13 @@ export class LifeCityQHeadLayer extends Component {
         const size = this.model.headSize;
         if (h.root.active !== v.visible) h.root.active = v.visible;
         h.root.setPosition(v.x, v.y, 0);
-        const lift = Math.min(1, v.hop / size);
+        // 第二層：站著也彈；各人錯開節拍
+        const calm = v.state === 'walk' || v.state === 'idle' || v.state === 'talk';
+        const hop = this.opts?.bounce && calm ? Math.max(v.hop, Math.abs(Math.sin(this.beat * 4.5 + v.id.length * 1.3)) * size * 0.2) : v.hop;
+        const lift = Math.min(1, hop / size);
         h.shadow.setScale(1 - lift * 0.35, 1 - lift * 0.35, 1);
         h.shadow.active = v.state !== 'held';
-        h.token.setPosition(0, v.hop, 0);
+        h.token.setPosition(0, hop, 0);
         h.token.setScale(2 - v.squash, v.squash, 1);
         h.token.angle = v.rot;
         h.img.setScale(v.dir, 1, 1); // 頭像原圖朝右
