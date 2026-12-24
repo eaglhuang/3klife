@@ -187,3 +187,13 @@ export function layoutPremiumBar(
         fillX: -w / 2 + left * trackScale,
     };
 }
+
+/**
+ * Plate art of an exact design size even below the touch minimum (display-only plates):
+ * the plate is laid out larger and the node scaled down by `scale`.
+ */
+export function premiumPlateFit(width: number, height: number, cssScale: number, minTouchCssPx = 44): { width: number; height: number; scale: number } {
+    const touch = minTouchCssPx / cssScale;
+    const scale = height > 0 && height < touch ? height / touch : 1;
+    return { width: width / scale, height: height / scale, scale };
+}

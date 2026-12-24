@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlate, pickPremiumState,
+    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlate, pickPremiumState, premiumPlateFit,
     PremiumButtonKind, PremiumKitManifest,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
 import { TestSuite, assert } from './TestRunner';
@@ -94,6 +94,14 @@ export function createPremiumKitLogicSuite(): TestSuite {
             if (slot.kind !== 'sprite-frame') throw new Error(`${id} is not a sprite frame`);
             check(slot.path, slot.border ?? []);
         }
+    });
+
+    suite.test('display plate keeps its design size below the touch minimum', () => {
+        const fit = premiumPlateFit(100, 60, PHONE);
+        assert.equals(Math.round(fit.height * fit.scale), 60);
+        assert.equals(Math.round(fit.width * fit.scale), 100);
+        assert.equals(Math.round(fit.height * PHONE), 44);
+        assert.equals(premiumPlateFit(100, 300, PHONE).scale, 1);
     });
 
     return suite;
