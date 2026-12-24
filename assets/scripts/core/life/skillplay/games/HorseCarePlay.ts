@@ -148,6 +148,8 @@ class HorseCareInstance implements SkillPlayInstance {
             { id: 'agitation', value: this.agitation, tint: red ? 'hot' : 'ok' },
             { id: 'brush', dx: at.x - 0.5, dy: at.y - 0.5, visible: true },
             { id: 'sweat', visible: red || fast },
+            // 下一步提示：焦躁過紅線時拍撫鈕亮起（hot），平時維持 good 樣式
+            { id: 'pat', tint: red ? 'hot' : 'good' },
         ];
         this.dirt.forEach((d, i) => {
             parts.push({ id: `dust${i}_0`, visible: d > 0, value: d });
