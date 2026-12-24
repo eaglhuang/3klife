@@ -171,6 +171,16 @@ export function percentStatOf(general: object, key: LayeredStatKey): number | un
     return raw === undefined ? undefined : Math.min(BATTLE_STAT_CAP, Math.round(raw));
 }
 
+/** 百分制值換成畫面實力值（共用算法，StatPower 讀這裡）：× POWER_PER_BATTLE_STAT 取整，上限 POWER_DISPLAY_CAP */
+export function percentToPower(percent: number): number {
+    return Math.min(POWER_DISPLAY_CAP, Math.round(percent * POWER_PER_BATTLE_STAT));
+}
+
+/** 戰力分數取整（畫面顯示用） */
+export function roundPower(value: number): number {
+    return Math.round(value);
+}
+
 /** 畫面顯示的實力值 */
 export function powerStatOf(general: object, key: LayeredStatKey): number | undefined {
     const layer = statLayerOf(general);
