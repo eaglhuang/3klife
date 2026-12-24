@@ -67,6 +67,14 @@ export function layoutTopBar(i: TopBarInput): TopBarLayout {
     return { close, show, auto, barH: top + hitH + gap };
 }
 
+/**
+ * 大地圖底層不透明底的大小：至少蓋住面板本身與可見畫面（含安全區），
+ * 直拿或縮小到 0.6 倍時，上下不會透出大廳。visW／visH 取不到時當 0，只用面板尺寸。
+ */
+export function opaqueBackdropSize(W: number, H: number, visW: number, visH: number): { w: number; h: number } {
+    return { w: Math.max(W, visW, 0), h: Math.max(H, visH, 0) };
+}
+
 /** 地圖適配縮放：鋪滿寬 W、高 H-barH 的區域（不留黑邊）。 */
 export function coverFit(W: number, H: number, barH: number, mapW: number, mapH: number): number {
     const fit = Math.max(W / mapW, (H - barH) / mapH);

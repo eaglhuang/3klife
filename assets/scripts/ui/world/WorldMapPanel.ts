@@ -12,6 +12,7 @@
  * QA：模組載入時註冊 __worldMapQa（7456 console）；見 anim/WorldMapQaHook.ts。
  */
 import {
+    BlockInputEvents,
     Color,
     Component,
     EventMouse,
@@ -44,7 +45,7 @@ import { LABEL_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCit
 import { getMapTextureProvider } from './MapTextureProvider';
 import { fitSpriteToSize } from './WorldMapSpriteFit';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
-import { buttonMetrics, cityLabelBoost, homeZoom, layoutTopBar, coverFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
+import { buttonMetrics, cityLabelBoost, homeZoom, layoutTopBar, coverFit, opaqueBackdropSize, PointerTracker, type BtnRect } from './WorldMapTopBar';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
@@ -227,6 +228,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const node = new Node(PANEL_NAME);
         node.layer = parent.layer;
         node.addComponent(UITransform);
+        // 開著時擋住觸控穿透到大廳；地圖自己的拖曳與按鈕是子節點，照常收到事件
+        node.addComponent(BlockInputEvents);
         const w = node.addComponent(Widget);
         w.isAlignTop = true;
         w.isAlignBottom = true;
@@ -651,9 +654,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!ui || !this._content || !this._bg) return;
         const W = ui.width;
         const H = ui.height;
+        // 底層鋪滿不透明底（含安全區），縮小或直拿時上下不透出大廳
+        const vs = view.getVisibleSize();
+        const bg = opaqueBackdropSize(W, H, vs.width, vs.height);
         this._bg.clear();
-        this._bg.fillColor = new Color(18, 14, 10, 236);
-        this._bg.rect(-W / 2, -H / 2, W, H);
+        this._bg.fillColor = new Color(18, 14, 10, 255);
+        this._bg.rect(-bg.w / 2, -bg.h / 2, bg.w, bg.h);
         this._bg.fill();
         const barH = this._layoutButtons(W, H);
         this._barH = barH;
