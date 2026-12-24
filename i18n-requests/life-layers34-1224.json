@@ -63,34 +63,6 @@
       "screen": "life",
       "maxWidth": 8,
       "note": "建築內下方人物狀態卡的目前在做的事。"
-    },
-    {
-      "key": "life.card.need.hunger",
-      "zhTW": "飽食",
-      "screen": "life",
-      "maxWidth": 4,
-      "note": "建築內下方人物狀態卡的需求條名稱。"
-    },
-    {
-      "key": "life.card.need.sleep",
-      "zhTW": "精神",
-      "screen": "life",
-      "maxWidth": 4,
-      "note": "建築內下方人物狀態卡的需求條名稱。"
-    },
-    {
-      "key": "life.card.need.fun",
-      "zhTW": "樂趣",
-      "screen": "life",
-      "maxWidth": 4,
-      "note": "建築內下方人物狀態卡的需求條名稱。"
-    },
-    {
-      "key": "life.card.need.social",
-      "zhTW": "交際",
-      "screen": "life",
-      "maxWidth": 4,
-      "note": "建築內下方人物狀態卡的需求條名稱。"
     }
   ]
 }
