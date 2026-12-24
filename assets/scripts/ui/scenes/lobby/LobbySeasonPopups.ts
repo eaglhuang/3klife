@@ -13,6 +13,8 @@ import { isReturnFromBattle } from '../../../core/systems/PostBattleQuietGate';
 import { buildChronicleDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../../core/systems/SeasonDigest';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SeasonEventPopupController } from '../../core/SeasonEventPopupController';
+import { seasonEventModalModel } from '../../core/SeasonEventModalModel';
+import type { SeasonEventModalHost } from '../../core/SeasonEventModalHost';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../../core/SeasonChroniclePopupController';
 import { chronicleCardHeightFor } from '../../core/SeasonChronicleLayout';
 import { peekOrientation } from '../../core/OrientationManager';
@@ -22,6 +24,7 @@ import type { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { seasonClockOf, seasonText } from './LobbySceneHelpers';
 import type { ScreenButtonBinding } from './LobbyConstants';
+import type { LobbyEventModals } from './LobbyEventModals';
 
 /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
 export interface LobbySeasonPopupsContext {
@@ -39,7 +42,8 @@ export interface LobbySeasonPopupsContext {
     bringNodeToFront(node: import('cc').Node): void;
     isOpeningInProgress(): boolean;
     showNotOpenYet(): void;
-    seasonEventPopup: SeasonEventPopupController<UIScreenPreviewHost> | null;
+    seasonEventPopup: SeasonEventPopupController<SeasonEventModalHost> | null;
+    readonly eventModals: LobbyEventModals;
     seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null;
     seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null;
 }
@@ -47,9 +51,12 @@ export interface LobbySeasonPopupsContext {
 /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */
 export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Promise<void> {
     const wallet = ctx.goldWallet;
-    const popup = new SeasonEventPopupController<UIScreenPreviewHost>({
-        mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonEventHost', 'season-event-screen', bindings),
-        apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+    const popup: SeasonEventPopupController<SeasonEventModalHost> = new SeasonEventPopupController<SeasonEventModalHost>({
+        mountHost: async () => ctx.eventModals.seasonEventHost((optionIndex) => popup.respond(optionIndex)),
+        apply: (host, view) => {
+            const instance = services().session.pendingSeasonEvent;
+            if (instance) host.render(seasonEventModalModel(instance, view, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)));
+        },
         next: () => services().session.pendingSeasonEvent,
         resolve: async (optionIndex) => {
             const result = await services().session.resolveSeasonEvent(optionIndex, {
@@ -65,13 +72,14 @@ export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Prom
     await popup.mount();
     ctx.seasonEventPopup = popup;
     ctx.sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.Loaded, () => { syncSeasonEventPopup(ctx); }));
+    ctx.sessionEventUnsubscribers.push(services().i18n.onLocaleChanged(() => { if (popup.host?.node.active) popup.tryOpen(); }));
     syncSeasonEventPopup(ctx);
 }
 
 export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
     ctx.mindPanel?.refresh();
-    const popup = ctx.seasonEventPopup;
-    if (popup?.host && popup.tryOpen()) ctx.bringNodeToFront(popup.host.node);
+    // The modal queue opens it and puts it on top when its turn comes
+    ctx.seasonEventPopup?.tryOpen();
 }
 
 /**

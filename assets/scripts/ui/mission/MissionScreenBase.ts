@@ -35,7 +35,7 @@ export interface MissionPageSize { portrait: boolean; scale: number; w: number; 
 
 let _icons: Promise<Map<MissionIcon, SpriteFrame>> | null = null;
 /** 圖集只載一次，用到的格子才切；失敗下次重試 */
-function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
+export function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
     _icons ??= Promise.resolve(new Map<MissionIcon, SpriteFrame>());
     return Promise.all([_icons, services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH)]).then(([cache, source]) => {
         let frame = cache.get(icon);

@@ -48,6 +48,8 @@ export class DomesticOutcomeView {
     private _taskLabel!: Label;
     private _hint!: Label;
     private _run: OutcomeRun | null = null;
+    /** Other outcomes of the same season listed under the animated one */
+    private _more = '';
     private _resolve: (() => void) | null = null;
     /** 每次 show 遞增；非同步載圖回來時比對，避免舊圖蓋到新演出 */
     private _token = 0;
@@ -55,15 +57,17 @@ export class DomesticOutcomeView {
     get active(): boolean { return !!this._root?.isValid && this._root.active && this._run !== null; }
 
     /** 掛在 host（一般傳 Canvas 節點）最上層；同時只演一則，重複呼叫會先收起前一則 */
-    show(host: Node, cue: OutcomeCue): Promise<void> {
+    show(host: Node, cue: OutcomeCue, more: readonly OutcomeCue[] = []): Promise<void> {
         this.dismiss();
         const root = this._ensureBuilt(host);
         const token = ++this._token;
         const reduceMotion = loadReduceMotionPref();
         const run = startOutcomeRun(cue, reduceMotion);
         this._run = run;
-        this._value.string = outcomeDisplayText(run, frameOfRun(run));
-        this._taskLabel.string = services().i18n.t('ui.domesticOutcome.task', this._kindName(cue.taskId));
+        this._more = more.map((other) => `\n${other.resourceLabel} +${other.amount}`).join('');
+        this._value.string = outcomeDisplayText(run, frameOfRun(run)) + this._more;
+        const kinds = Array.from(new Set([cue, ...more].map((item) => item.taskId)), (id) => this._kindName(id));
+        this._taskLabel.string = services().i18n.t('ui.domesticOutcome.task', kinds.join('·'));
         this._hint.string = services().i18n.t('ui.domesticOutcome.skip');
         this._applyArt(cue.taskId, token);
         root.active = true;
@@ -124,7 +128,7 @@ export class DomesticOutcomeView {
     /** 把一幀畫到節點：數字、插圖透明度、光暈、粒子、提示文字 */
     private _render(frame: OutcomeFrame): void {
         if (!this._run) return;
-        this._value.string = outcomeDisplayText(this._run, frame);
+        this._value.string = outcomeDisplayText(this._run, frame) + this._more;
         this._artOpacity.opacity = Math.round(255 * frame.illustrationAlpha);
         this._hint.string = services().i18n.t(frame.done ? 'ui.domesticOutcome.close' : 'ui.domesticOutcome.skip');
         this._glow.node.active = frame.glow > 0;
@@ -289,7 +293,7 @@ export class DomesticOutcomeView {
         this._image.node.getComponent(UITransform)!.setContentSize(artW, artH);
 
         this._glow.node.setPosition(0, this._artY(), 0);
-        this._layoutText(this._value.node, this._value, 0, -h * 0.2, w * 0.9, h * 0.1, Math.max(16, Math.round(h * 0.07)));
+        this._layoutText(this._value.node, this._value, 0, -h * 0.2, w * 0.9, h * (this._more ? 0.16 : 0.1), Math.max(16, Math.round(h * (this._more ? 0.05 : 0.07))));
         this._layoutText(this._taskLabel.node, this._taskLabel, 0, -h * 0.31, w * 0.9, h * 0.07, Math.max(12, Math.round(h * 0.045)));
         this._layoutText(this._hint.node, this._hint, 0, -h * 0.43, w * 0.9, h * 0.07, Math.max(12, Math.round(h * 0.04)));
     }

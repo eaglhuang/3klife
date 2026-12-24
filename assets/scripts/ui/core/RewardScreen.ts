@@ -1,0 +1,352 @@
+/**
+ * RewardScreen — the shared "you received something" screen. Thin cc view over RewardScreenLogic,
+ * built on the mission report's base, palette and reveal rhythm.
+ *
+ * It never grants or saves: callers credit first, then hand the amounts here. While it is open the
+ * top resource bar shows the old values (RewardHold) and rolls up as the numbers land.
+ *
+ * Which entry to use: inside the lobby call LobbyEventModals.reward(), which also waits for season
+ * and domestic popups. A full-screen flow outside that queue (an academy festival) creates its own
+ * RewardScreen, awaits show() and destroys it. Never do both for one gain. Two reward screens never
+ * overlap (rewardStage), but a screen of its own does not wait for other kinds of popup.
+ */
+import { Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
+import {
+    REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
+    type RewardItem, type RewardNotice, type RewardResource, type RewardText,
+} from '../../core/reward/RewardScreenLogic';
+import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+import type { MissionIcon } from '../mission/MissionIconModel';
+import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from '../mission/MissionScreenBase';
+import { flashGlow, GAIN_AT, GAIN_STEP, popNode } from './RewardMotion';
+import { rewardScreenLayout, type RewardScreenLayout } from './RewardScreenLayout';
+
+export interface RewardScreenDeps {
+    /** Translation with a zh-TW fallback (I18nSystem.tr) */
+    tr(key: string, zhTW: string, ...args: string[]): string;
+    onLocaleChanged(handler: () => void): () => void;
+    /** Label of this resource in the top bar; null or omitted when there is none, so nothing flies */
+    flyTarget?(res: RewardResource): Node | null;
+    /** Redraw the top bar, which reads its values through `hold` */
+    refreshBar?(): void;
+}
+
+const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
+const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
+const GLOW = '#ffcf4d';
+const ART_AT = 0.6;
+const MAX_FACES = 5;
+const ROW_FACE = 60;
+const FLY_SECONDS = 0.55;
+const ROLL_SECONDS = 0.6;
+
+export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+    public readonly hold = new RewardHold();
+    private readonly _flow = new RewardFlow();
+    private readonly _scene: MissionSceneArt;
+    private readonly _faces: GeneralRingAvatar[] = [];
+    private readonly _faceRoot: Node;
+    private readonly _flash: Node;
+    private readonly _cells: Cell[] = [];
+    private readonly _flyRoot: Node;
+    /** Avatars of affinity rows, by cell index */
+    private readonly _rowFaces: GeneralRingAvatar[] = [];
+    /** Timers of the reveal and of the collect phase */
+    private readonly _clock = { t: 0 };
+    private readonly _raiser = { t: 0 };
+    private readonly _unsubscribe: () => void;
+    private _waiters: Array<() => void> = [];
+
+    constructor(parent: Node, private readonly _deps: RewardScreenDeps) {
+        super(parent, 'RewardScreen');
+        this._scene = new MissionSceneArt(this._root);
+        this._faceRoot = this._child('Faces', this._root);
+        this._flash = this._child('Flash', this._root);
+        this._flash.addComponent(Graphics);
+        this._flyRoot = this._child('Fly', this.node);
+        this.node.on(Node.EventType.TOUCH_END, this._onTap, this);
+        this._unsubscribe = _deps.onLocaleChanged(() => { if (this.node.active && this._flow.current && this._flow.phase !== 'collecting') this._render(); });
+    }
+
+    /** A reward is open or waiting for another reward screen to close */
+    public get isBusy(): boolean {
+        return this._flow.phase !== 'idle';
+    }
+
+    public alive(): boolean {
+        return this.node.isValid;
+    }
+
+    /** The top bar keeps the old values from now on, for a notice that is shown later with `reserved` */
+    public reserve(notice: RewardNotice): void {
+        this.hold.hold(notice.amounts);
+        this._deps.refreshBar?.();
+    }
+
+    /** Queue one reward; resolves when the screen has been collected and is gone */
+    public show(notice: RewardNotice | null, reserved = false): Promise<void> {
+        if (!notice || !this.node.isValid) return Promise.resolve();
+        const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
+        if (!reserved) this.reserve(notice);
+        if (this._flow.push(notice)) rewardStage.take(this, () => this._open());
+        return done;
+    }
+
+    /**
+     * Numbers only, no card: for a reward another screen has just presented (the mission report).
+     * Does nothing while the card is open or waiting, or when the top bar shows none of these resources.
+     */
+    public fly(notice: RewardNotice | null): Promise<void> {
+        if (!notice || !this.node.isValid || this.node.active || this.isBusy) return Promise.resolve();
+        const items = rewardItems(notice.amounts, notice.affinity);
+        if (!items.some((item) => this._flyTarget(item))) return Promise.resolve();
+        const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
+        this.reserve(notice);
+        this._flow.push(notice);
+        this._flow.tap();
+        this._flow.tap();
+        this._bringUp();
+        this._fadeIn();
+        this._collect((i) => new Vec3((i - (items.length - 1) / 2) * 220, 0, 0));
+        return done;
+    }
+
+    public close(): void {
+        const wasBusy = this.isBusy;
+        this._stop();
+        Tween.stopAllByTarget(this._raiser);
+        this._flow.reset();
+        this.hold.clear();
+        this._flyRoot.destroyAllChildren();
+        [...this._faces, ...this._rowFaces].forEach((face) => face?.clear());
+        this._scene.release();
+        if (this.node.active) this._hide();
+        // A screen closed while still waiting for its turn was holding old values too
+        if (wasBusy) this._deps.refreshBar?.();
+        rewardStage.leave(this);
+        const waiters = this._waiters;
+        this._waiters = [];
+        waiters.forEach((resolve) => resolve());
+    }
+
+    public override destroy(): void {
+        this._unsubscribe();
+        super.destroy();
+    }
+
+    protected _onResize(): void {
+        if (!this.node.active || !this._flow.current || this._flow.phase === 'collecting') return;
+        this._render();
+    }
+
+    private _open(): void {
+        this._stop();
+        const wasClosed = !this.node.active;
+        this._bringUp();
+        this._root.active = true;
+        this._shade.node.active = true;
+        this._render();
+        this._play();
+        if (wasClosed) this._fadeIn();
+        // Panels opened later (daily news, season popups) must not cover an uncollected reward
+        Tween.stopAllByTarget(this._raiser);
+        tween(this._raiser).delay(0.2).call(() => { if (this.node.isValid) this.node.setSiblingIndex(this._parent.children.length - 1); }).union().repeatForever().start();
+    }
+
+    private _stop(): void {
+        Tween.stopAllByTarget(this._clock);
+        for (const node of [this._flash, this._faceRoot, this._scene.node, ...this._cells.map((c) => c.node)]) Tween.stopAllByTarget(node);
+    }
+
+    private _play(): void {
+        const items = this._items();
+        const title = this._title();
+        this._flash.active = false;
+        this._cells.forEach((c) => { c.node.active = false; });
+        popNode(title.node, 1.9, 1);
+        this._faceRoot.setScale(0, 0, 1);
+        const at = (time: number, run: () => void): void => { tween(this._clock).delay(time).call(run).start(); };
+        at(ART_AT, () => popNode(this._faceRoot, 0.3, 1.14));
+        items.forEach((item, i) => at(GAIN_AT + i * GAIN_STEP, () => this._popGain(i)));
+        at(GAIN_AT + items.length * GAIN_STEP, () => {
+            this._flow.animationDone();
+            this._renderHint();
+        });
+    }
+
+    private _popGain(i: number): void {
+        const node = this._cells[i].node;
+        node.active = true;
+        popNode(node, 0.3, 1.14);
+        const r = this._layout.gains[i];
+        this._place(this._flash, r);
+        flashGlow(this._flash, r.w, r.h, (g) => { g.fillColor = hex(GLOW, 42); });
+    }
+
+    private _showAll(): void {
+        this._stop();
+        this._flash.active = false;
+        this._faceRoot.setScale(1, 1, 1);
+        this._items().forEach((_, i) => {
+            const node = this._cells[i].node;
+            node.setScale(1, 1, 1);
+            node.active = true;
+        });
+        this._renderHint();
+    }
+
+    private _onTap(): void {
+        const tap = this._flow.tap();
+        if (tap === 'finish') this._showAll();
+        else if (tap === 'collect') this._collect();
+    }
+
+    private _tr(text: RewardText, ...args: string[]): string {
+        return this._deps.tr(text.key, text.zhTW, ...args);
+    }
+
+    private _items(): RewardItem[] {
+        const notice = this._flow.current!;
+        return rewardItems(notice.amounts, notice.affinity);
+    }
+
+    private _flyTarget(item: RewardItem): Node | null {
+        return item.res === 'affinity' ? null : this._deps.flyTarget?.(item.res) ?? null;
+    }
+
+    private _title(): Label {
+        return this._text('title', this._tr(rewardTitle(this._flow.current!)), this._layout.title, 58, C.title, 'center', true);
+    }
+
+    private _renderHint(): void {
+        this._text('hint', this._tr(this._flow.phase === 'animating' ? REWARD_TEXT.tapShow : REWARD_TEXT.tapCollect), this._layout.hint, 30, C.sub, 'center');
+    }
+
+    /** Draws texts and art only; which rewards are visible belongs to the reveal */
+    private _render(): void {
+        const notice = this._flow.current!;
+        const items = this._items();
+        const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length));
+        this._shade.clear();
+        this._shade.fillColor = hex(C.back, 215);
+        const size = this.node.getComponent(UITransform)!.contentSize;
+        this._shade.rect(-size.width / 2, -size.height / 2, size.width, size.height);
+        this._shade.fill();
+        this._panel(L.card, 30, C.panel, C.gold);
+        this._title();
+        this._renderArt(notice);
+        this._text('source', this._tr(rewardSourceText(notice)), L.source, 34, C.sub, 'center');
+        items.forEach((item, i) => {
+            this._cells[i] ??= this._makeCell();
+            this._renderRow(i, item);
+        });
+        this._renderHint();
+    }
+
+    /** Affinity rows show the general's face where other rows show the resource icon */
+    private _renderRow(i: number, item: RewardItem): void {
+        const cell = this._cells[i];
+        const person = item.res === 'affinity' ? item : null;
+        const icon: MissionIcon = item.res !== 'affinity' ? ICON[item.res] : item.amount < 0 ? 'relationDown' : 'friend';
+        const label = person?.name ? this._tr(REWARD_TEXT.affinityOf, person.name) : this._tr(REWARD_NAME[item.res]);
+        const tone = person && person.amount < 0 ? 'short' : undefined;
+        this._renderCell(cell, { icon, value: this._amountText(item), label, tone }, this._layout.gains[i], this._layout.portrait);
+        cell.icon.node.active = !person;
+        if (!person) {
+            if (this._rowFaces[i]) this._rowFaces[i].node.active = false;
+            return;
+        }
+        const face = this._rowFaces[i] ??= new GeneralRingAvatar(cell.node, ROW_FACE, 'RowFace');
+        face.node.active = true;
+        face.node.setPosition(cell.icon.node.position);
+        face.render({ generalId: person.generalId, tier: 1, gain: 0, gainText: '' });
+    }
+
+    private _amountText(item: RewardItem): string {
+        const text = item.amount < 0 ? REWARD_TEXT.amountLoss : REWARD_TEXT.amount;
+        return this._tr(text, Math.abs(item.amount).toLocaleString('en-US'));
+    }
+
+    private _renderArt(notice: RewardNotice): void {
+        const r = this._layout.art;
+        const kind = notice.art.kind;
+        const faces = notice.art.generalIds.slice(0, MAX_FACES);
+        this._place(this._scene.node, r);
+        this._scene.render(SCENE[kind === 'yamen' ? 'yamen' : 'town'], r.w, r.h, 24, 0, faces.length > 0 ? 130 : 0);
+        this._place(this._faceRoot, r);
+        const size = faces.length > 0 ? Math.min(r.h * 0.7, 260, (r.w - 40) / (faces.length * 1.1)) : 0;
+        faces.forEach((id, i) => {
+            this._faces[i] ??= new GeneralRingAvatar(this._faceRoot, size, `Face${i}`);
+            const face = this._faces[i];
+            face.node.active = true;
+            face.resize(size);
+            face.node.setPosition((i - (faces.length - 1) / 2) * size * 1.1, 0, 0);
+            face.render({ generalId: id, tier: 1, gain: 0, gainText: '' });
+        });
+        for (const face of this._faces.slice(faces.length)) face.node.active = false;
+    }
+
+    /** Numbers fly to the top bar, which then rolls up to the real balance */
+    private _collect(startAt?: (i: number) => Vec3): void {
+        this._stop();
+        Tween.stopAllByTarget(this._raiser);
+        const items = this._items();
+        const space = this._flyRoot.parent!.getComponent(UITransform)!;
+        const flights = items.map((item, i) => {
+            const from = startAt ? startAt(i) : space.convertToNodeSpaceAR(this._cells[i].node.worldPosition);
+            const target = this._flyTarget(item);
+            // A resource the top bar does not show stays where it is collected from
+            const to = target?.isValid ? space.convertToNodeSpaceAR(target.worldPosition) : null;
+            return { item, from, to };
+        });
+        // Clear the card so the top bar is visible while it counts
+        this._root.active = false;
+        this._shade.node.active = false;
+        const released = items.map(() => 0);
+        // No top bar to count into: nothing to wait for
+        if (flights.every(({ to }) => !to)) {
+            this._finishCollect(items, released);
+            return;
+        }
+        flights.forEach(({ item, from, to }, i) => {
+            if (!to) return;
+            const label = this._label(`Fly${i}`, this._flyRoot, 44, C.title, 'center', true);
+            label.overflow = Label.Overflow.NONE;
+            label.string = this._amountText(item);
+            label.node.setPosition(from);
+            tween(label.node).delay(i * 0.06).to(FLY_SECONDS, { position: to }, { easing: 'quadIn' }).call(() => { label.node.active = false; }).start();
+        });
+        const landed = FLY_SECONDS + items.length * 0.06;
+        const roll = { p: 0 };
+        tween(this._clock).delay(landed).call(() => {
+            tween(roll).to(ROLL_SECONDS, { p: 1 }, {
+                onUpdate: () => {
+                    if (!this.node.isValid) return;
+                    items.forEach((item, i) => {
+                        if (item.res === 'affinity') return;
+                        const done = rolledAmount(item.amount, roll.p);
+                        this.hold.release(item.res, done - released[i]);
+                        released[i] = done;
+                    });
+                    this._deps.refreshBar?.();
+                },
+            }).start();
+        }).delay(ROLL_SECONDS + 0.1).call(() => this._finishCollect(items, released)).start();
+    }
+
+    private _finishCollect(items: readonly RewardItem[], released: readonly number[]): void {
+        items.forEach((item, i) => {
+            if (item.res !== 'affinity') this.hold.release(item.res, item.amount - released[i]);
+        });
+        this._deps.refreshBar?.();
+        this._flyRoot.destroyAllChildren();
+        if (!this._flow.collected()) {
+            this.close();
+            return;
+        }
+        // Numbers-only flights hold no turn, so the queued card may have to wait for another screen
+        let opened = false;
+        rewardStage.take(this, () => { opened = true; this._open(); });
+        if (!opened) this._hide();
+    }
+}

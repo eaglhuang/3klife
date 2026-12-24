@@ -12,6 +12,7 @@ import { isGoodTier, type HallMissionReportCardWithLine } from '../../core/missi
 import type { MissionTier } from '../../core/mission/MissionTypes';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import type { PickerRect } from '../core/GeneralPickerLayout';
+import { flashGlow, GAIN_AT, GAIN_STEP, popNode } from '../core/RewardMotion';
 import type { MissionCell } from './MissionDetailModel';
 import { missionResultLayout, type MissionResultLayout } from './MissionResultLayout';
 import { buildMissionResultScreen, textUnits, type MissionResultContext, type MissionResultView } from './MissionResultModel';
@@ -27,10 +28,8 @@ const LOOK: Readonly<Record<MissionTier, Look>> = {
 const GLOW = '#ffcf4d';
 const STAMP_TILT = 6;
 const STAMP_SIZE = 72;
-/** 蓋章後多久武將開口、第一個獎勵再等多久、獎勵之間隔多久（秒） */
+/** 蓋章後多久武將開口（秒）；獎勵節奏與彈跳、光暈和領獎畫面共用（RewardMotion） */
 const SAY_AT = 0.6;
-const GAIN_AT = 1.2;
-const GAIN_STEP = 0.42;
 const STARS = 10;
 
 export class MissionResultScreen extends MissionScreenBase<MissionResultLayout> {
@@ -136,7 +135,7 @@ export class MissionResultScreen extends MissionScreenBase<MissionResultLayout> 
         this._flash.active = false;
         this._cells.forEach((c) => { c.node.active = false; });
         this._renderGo(v, false);
-        this._pop(this._stamp, 1.9, 1);
+        popNode(this._stamp, 1.9, 1);
         if (v.tier === 'critical') this._burst();
         else this._stars.active = false;
         const at = (time: number, run: () => void): void => { tween(this._clock).delay(time).call(run).start(); };
@@ -151,27 +150,10 @@ export class MissionResultScreen extends MissionScreenBase<MissionResultLayout> 
         const node = this._cells[i].node;
         node.active = true;
         node.setSiblingIndex(this._gainRoot.children.length - 1);
-        this._pop(node, 0.3, 1.14);
+        popNode(node, 0.3, 1.14);
         const r = this._layout.gains[i];
-        const g = this._flash.getComponent(Graphics)!;
-        this._flash.active = true;
         this._place(this._flash, r);
-        g.clear();
-        g.fillColor = hex(gain.tone === 'short' ? C.badEdge : GLOW, 42);
-        for (const pad of [12, 22, 32, 42]) {
-            g.roundRect(-r.w / 2 - pad, -r.h / 2 - pad, r.w + pad * 2, r.h + pad * 2, 22 + pad);
-            g.fill();
-        }
-        Tween.stopAllByTarget(this._flash);
-        this._flash.setScale(1.06, 1.06, 1);
-        tween(this._flash).delay(0.12).to(GAIN_STEP - 0.14, { scale: new Vec3(0.7, 0.7, 1) }).call(() => { this._flash.active = false; }).start();
-    }
-
-    /** 從 from 倍彈到 peak 倍，再回到原本大小 */
-    private _pop(node: Node, from: number, peak: number): void {
-        Tween.stopAllByTarget(node);
-        node.setScale(from, from, 1);
-        tween(node).to(0.16, { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' }).to(0.14, { scale: new Vec3(1, 1, 1) }).start();
+        flashGlow(this._flash, r.w, r.h, (g) => { g.fillColor = hex(gain.tone === 'short' ? C.badEdge : GLOW, 42); });
     }
 
     private _burst(): void {
