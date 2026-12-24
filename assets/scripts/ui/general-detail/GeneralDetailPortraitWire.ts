@@ -165,7 +165,8 @@ function handlersOf(): GeneralDetailHandlers {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
             const t = (id: Parameters<typeof generalDetailText>[1], ...args: Array<string | number>) => generalDetailText(lookup, id, ...args);
             openGeneralRelationPage({
-                host: open.host.node,
+                // 掛在新畫面自己身上；掛舊畫面會被新畫面整個蓋住
+                host: open.screen.node,
                 uid: open.config.id,
                 title: t('rel_title'),
                 sub: open.config.name ?? '',

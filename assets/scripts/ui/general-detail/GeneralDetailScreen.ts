@@ -558,8 +558,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._paragraph('tallNoneSub', t('bonds_none_sub'), { x: box.x + 30, y: box.y + 120, w: box.w - 60, h: box.h - 150 }, 28, K.sub, 'center');
         }
 
-        this._round('tallAll', R.all, '', () => this._handlers?.onOpenRelations?.(), 'ssr');
-        this._paragraph('tallAllText', t('bonds_all_round'), this._inset(R.all, 34), 32, K.ink, 'center');
+        this._round('tallAll', R.all, t('bonds_all_round'), () => this._handlers?.onOpenRelations?.(), 'ssr');
         const you = R.you;
         this._panel(you, 18, K.cardDeep, K.edge);
         this._text('youHead', t('bond_you'), { x: you.x + 10, y: you.y + 8, w: you.w - 20, h: 36 }, 28, K.gold, 'center', true);
