@@ -180,7 +180,7 @@ import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
-import { DomesticOutcomeView } from '../components/DomesticOutcomeView';
+import { LobbyEventModals } from './lobby/LobbyEventModals';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
@@ -258,6 +258,7 @@ import { claimToddlerBond, normalizeToddlerPool, TODDLER_POOL_JSON } from '../..
 import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
 import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/MarriageOathMatchmaker';
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
+import type { SeasonEventModalHost } from '../core/SeasonEventModalHost';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
 import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedbackPopupController';
@@ -592,7 +593,7 @@ export class LobbyScene extends Component {
     private readonly _academyLines = new AcademyLineBank(createResourcesLifeSkillLineLoader(), Math.random, ACADEMY_LINES_PATH);
     /** 祠堂聲望畫面（PROG-2-1958） */
     private _clanShrine: ClanShrineController<UIScreenPreviewHost> | null = null;
-    private _seasonEventPopup: SeasonEventPopupController<UIScreenPreviewHost> | null = null;
+    private _seasonEventPopup: SeasonEventPopupController<SeasonEventModalHost> | null = null;
     /** 武將信箱面板（PROG-2-9150）：右上角入口＋請求列表 */
     private _mindPanel: MindRequestPanel | null = null;
     private _seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null = null;
@@ -1405,6 +1406,7 @@ export class LobbyScene extends Component {
         setOrientationReloadGate(null);
         this._rotateGate?.hide();
         this._rotateGate = null;
+        this._eventModals.dispose();
         this._rewardScreen?.destroy();
         this._rewardScreen = null;
         this._seasonNewsPopup.dispose();
@@ -1517,7 +1519,7 @@ export class LobbyScene extends Component {
         if (!dailySubsidyText(grants)) return;
         void session.save().catch(() => undefined);
         // Already credited and saved above; the screen only presents it
-        void this._rewards().show(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
+        void this._eventModals.reward(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
     }
 
     /**
@@ -3314,7 +3316,7 @@ export class LobbyScene extends Component {
             toast,
             onDone: () => {
                 const cue = domestic.takeOutcomeCue();
-                if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
+                if (cue) this._eventModals.domestic([cue]);
                 this._refreshLobbyHallTopbar();
             },
             onError: (error) => {
@@ -4148,6 +4150,7 @@ export class LobbyScene extends Component {
             isOpeningInProgress: () => scene._isOpeningInProgress(),
             showNotOpenYet: () => scene._showNotOpenYet(),
             get seasonEventPopup() { return scene._seasonEventPopup; }, set seasonEventPopup(v) { scene._seasonEventPopup = v; },
+            get eventModals() { return scene._eventModals; },
             get seasonChroniclePopup() { return scene._seasonChroniclePopup; }, set seasonChroniclePopup(v) { scene._seasonChroniclePopup = v; },
             get seasonPassPanel() { return scene._seasonPassPanel; }, set seasonPassPanel(v) { scene._seasonPassPanel = v; },
         };
@@ -6218,17 +6221,17 @@ export class LobbyScene extends Component {
 
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
-    /** 內政成果演出（PROG-2-11293）：派將入帳後播插圖＋數字飄字＋光暈，節點重用 */
-    private readonly _domesticOutcome = new DomesticOutcomeView();
-    /** 換季內政成果演出的排隊鏈：一個項目播完（點擊收起）才播下一個 */
-    private _domesticOutcomeChain: Promise<void> = Promise.resolve();
+    /** Season events, domestic outcomes (PROG-2-11293) and reward screens open one at a time */
+    private readonly _eventModals = new LobbyEventModals({
+        node: () => this.node,
+        rewards: () => this._rewards(),
+        season: () => services().session.gameTime.totalSeasonsElapsed,
+        bringNodeToFront: (node) => this._bringNodeToFront(node),
+    });
 
-    /** 換季結算後依序播放每個有產出的內政項目（PROG-2-11293） */
+    /** 換季結算後播放每個有產出的內政項目（PROG-2-11293）；同季排隊中的合併成一張 */
     private _playDomesticSeasonCues(cues: ReadonlyArray<{ taskId: DomesticTaskId; label: string; resourceLabel: string; amount: number }>): void {
-        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
-        this._domesticOutcomeChain = this._domesticOutcomeChain.then(async () => {
-            for (const cue of cues) await this._domesticOutcome.show(host, cue);
-        });
+        this._eventModals.domestic(cues);
     }
     /** 換季前段彈窗佇列（任務回報疊 → 季報 → 季末小報，PROG-2-11020）；換季流程進行中才有 */
     private _seasonPopupQueue: SeasonPopupQueue | null = null;
@@ -7880,8 +7883,7 @@ export class LobbyScene extends Component {
                     duration: 3.5,
                 });
             }
-            void this._rewards().show(rewardNotice('season_income', income, [], 'yamen'));
-            void this._rewards().show(this._missionRewardNotice(hallCards));
+            void this._eventModals.reward(rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();
             // 快轉期間累積的回報卡合成一疊，最後一次看（逐季不彈窗；PROG-2-9966）
@@ -8125,12 +8127,9 @@ export class LobbyScene extends Component {
             });
             // Show what this season brought before the other popups. With the mission report stack off, mission
             // gains would otherwise arrive silently, so they join this screen.
-            const rewardShown: Array<Promise<void>> = [];
             const incomeNotice = seasonIncome ? rewardNotice('season_income', { gold: seasonIncome.gold, grain: seasonIncome.food, troops: seasonIncome.troops }, [], 'yamen') : null;
             const missionNotice = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).showMissionStack ? null : this._missionRewardNotice(hallMissionReport?.cards ?? []);
-            for (const notice of [incomeNotice, missionNotice]) {
-                if (notice) rewardShown.push(this._rewards().show(notice));
-            }
+            void this._eventModals.reward(incomeNotice, missionNotice);
             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();
@@ -8215,9 +8214,10 @@ export class LobbyScene extends Component {
                     queue.done();
                 }
             };
-            // The season popups start once the reward is collected
-            if (rewardShown.length > 0) this._seasonFlowPending = true;
-            void (rewardShown.length > 0 ? Promise.all(rewardShown).then(drain) : drain()).then(afterNews, (error) => {
+            // The season popups start once the queued modals (domestic outcomes, rewards) are done
+            const modalsOpen = !this._eventModals.isIdle();
+            if (modalsOpen) this._seasonFlowPending = true;
+            void (modalsOpen ? this._eventModals.whenIdle().then(() => (this.isValid ? drain() : undefined)) : drain()).then(afterNews, (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 換季前段彈窗佇列失敗，略過直接進後續流程', error);
                 afterNews();
             });

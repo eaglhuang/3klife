@@ -60,12 +60,17 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._unsubscribe = _deps.onLocaleChanged(() => { if (this.node.active && this._flow.current && this._flow.phase !== 'collecting') this._render(); });
     }
 
-    /** Queue one reward; resolves when the screen has been collected and is gone */
-    public show(notice: RewardNotice | null): Promise<void> {
-        if (!notice || !this.node.isValid) return Promise.resolve();
-        const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
+    /** The top bar keeps the old values from now on, for a notice that is shown later with `reserved` */
+    public reserve(notice: RewardNotice): void {
         this.hold.hold(notice.amounts);
         this._deps.refreshBar();
+    }
+
+    /** Queue one reward; resolves when the screen has been collected and is gone */
+    public show(notice: RewardNotice | null, reserved = false): Promise<void> {
+        if (!notice || !this.node.isValid) return Promise.resolve();
+        const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
+        if (!reserved) this.reserve(notice);
         if (this._flow.push(notice)) this._open();
         return done;
     }
