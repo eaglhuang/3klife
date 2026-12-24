@@ -8,6 +8,7 @@
  */
 import type { GeneralConfig, GeneralStatsConfig } from '../models/GeneralUnit';
 import type { AptitudeGrade } from '../systems/BattleAptitude';
+import { percentView } from '../systems/StatLayers';
 
 export interface YouthAgeRatio {
     age: number;
@@ -219,7 +220,7 @@ export function promoteYouthToAdult(graduated: GeneralConfig, before: GeneralCon
     for (const key of [...STAT_KEYS, 'luk'] as const) {
         const full = statOf(adult, key);
         if (typeof full !== 'number') continue;
-        const gain = Math.max(0, (statOf(graduated, key) ?? 0) - (statOf(before, key) ?? 0));
+        const gain = Math.max(0, (statOf(percentView(graduated), key) ?? 0) - (statOf(before, key) ?? 0));
         (next as unknown as Record<string, number>)[key] = full + gain;
         stats[key] = full + gain;
     }

@@ -1,0 +1,121 @@
+/**
+ * StatLayers.test.ts — 兩層數值的唯一換算處：名將結果不變、大數值換算、事件加成、守門掃描
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { assert, TestSuite } from './TestRunner';
+import {
+    addPercentBonus, percentStatOf, percentView, powerStatOf, powerStatText, setStatLayerLogger, statLayerOf,
+    LAYERED_STAT_KEYS, POWER_DISPLAY_CAP,
+} from '../assets/scripts/core/systems/StatLayers';
+import { buildBattleConfig } from '../assets/scripts/core/systems/BattleRoster';
+import { applyEncounterToRoster } from '../assets/scripts/core/systems/SeasonChronicle';
+import { statOf } from '../assets/scripts/core/systems/BreedingSystem';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { Faction } from '../assets/scripts/shared/CommonEnums';
+
+const ROOT = path.resolve(__dirname, '..');
+const general = (patch: object): GeneralConfig => ({ id: 'g', name: 'g', hp: 100, ...patch }) as unknown as GeneralConfig;
+const academy = (): GeneralConfig => general({
+    graduationRating: 'S', str: 410, int: 304, lea: 84, pol: 500, cha: 200,
+    stats: { str: 410, int: 304 }, dualLayerStats: { str: { current: 66, prowess: 410 } },
+});
+
+function walk(dir: string, out: string[] = []): string[] {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) walk(p, out);
+        else if (e.name.endsWith('.ts')) out.push(p);
+    }
+    return out;
+}
+
+export function createStatLayersSuite(): TestSuite {
+    const suite = new TestSuite('StatLayers');
+
+    suite.test('百分制名將：戰場數值與換算前的原值完全相同，物件不加任何欄位', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/generals.json'), 'utf8'));
+        const list = (Array.isArray(raw) ? raw : raw.generals) as GeneralConfig[];
+        assert.isTrue(list.length > 200, `名將筆數 ${list.length}`);
+        for (const g of list) {
+            const source = g as unknown as Record<string, unknown> & { stats?: Record<string, number> };
+            const config = buildBattleConfig(g, Faction.Player) as unknown as Record<string, unknown>;
+            for (const key of LAYERED_STAT_KEYS) {
+                const direct = source[key] ?? source.stats?.[key];
+                assert.equals(typeof direct === 'number' ? direct : 0, config[key], `${g.id}.${key}`);
+            }
+            assert.isTrue(percentView(g) === g, `${g.id} 應原物件回傳`);
+            assert.isFalse('statLayer' in config, `${g.id} 不應加記號`);
+        }
+    });
+
+    suite.test('學府畢業生：實力 ÷ 3.02、上限 120；畫面截在 362 並標滿；原物件不改', () => {
+        const g = academy();
+        const config = buildBattleConfig(g, Faction.Player);
+        assert.equals(120, config.str);
+        assert.equals(101, config.int);
+        assert.equals(28, config.lea);
+        assert.equals(410, g.str);
+        assert.equals(POWER_DISPLAY_CAP, powerStatOf(g, 'str'));
+        assert.equals('362 滿', powerStatText(g, 'str'));
+        assert.equals('304', powerStatText(g, 'int'));
+        assert.equals(101, percentStatOf(config, 'int'), '戰場物件不可再除一次');
+        assert.equals(305, powerStatOf(config, 'int'), '戰場物件用取整後的戰鬥值 101 換回 305（原值 304）');
+        assert.equals(120, statOf(g, 'str'), '遺傳用百分制戰鬥值');
+    });
+
+    suite.test('舊培育畢業生：戰場仍是實力層 ÷ 2、上限 120，畫面為戰鬥值 × 3.02', () => {
+        const g = general({ graduationRating: 'A', str: 60, int: 50, lea: 40, pol: 30, cha: 20, prowess: { str: 180, int: 400, lea: 100, pol: 0, cha: 10 } });
+        assert.equals('nurture', statLayerOf(g));
+        const config = buildBattleConfig(g, Faction.Player);
+        assert.equals(90, config.str);
+        assert.equals(120, config.int);
+        assert.equals(272, powerStatOf(g, 'str'));
+    });
+
+    suite.test('沒有結業標記的舊大數值：讀出時換算、只記一次 log、不改原資料', () => {
+        const logs: string[] = [];
+        setStatLayerLogger((m) => logs.push(m));
+        const g = general({ id: 'old', str: 302, int: 80 });
+        assert.equals(100, percentStatOf(g, 'str'));
+        assert.equals(302, powerStatOf(g, 'str'));
+        assert.equals(1, logs.length);
+        assert.equals(302, g.str);
+        setStatLayerLogger((m) => console.warn(m));
+    });
+
+    suite.test('百分制加成寫回大數值要 × 3.02，不會把原值砍小', () => {
+        const low = general({ graduationRating: 'B', str: 200, stats: { str: 200 }, dualLayerStats: { str: { current: 66, prowess: 200 } } });
+        const up = addPercentBonus(low, 'str', 5, 100);
+        assert.equals(215, up.str);
+        assert.equals(215, up.stats!.str);
+        assert.equals(215, up.dualLayerStats!.str!.prowess);
+        assert.equals(66, up.dualLayerStats!.str!.current);
+        const [kept] = applyEncounterToRoster([academy()] as never[], 'g', { leadStr: 3 } as never, () => 100) as unknown as GeneralConfig[];
+        assert.equals(410, kept.str, '年節事件不可把 410 砍成 100');
+        const [famed] = applyEncounterToRoster([general({ str: 98 })] as never[], 'g', { leadStr: 5 } as never, () => 100) as unknown as GeneralConfig[];
+        assert.equals(100, famed.str);
+    });
+
+    suite.test('守門：換算係數只能寫在 StatLayers', () => {
+        const banned: ReadonlyArray<[RegExp, string]> = [
+            [/\b3\.02\b/, '3.02'],
+            [/prowessScaleFactor|PROWESS_PER_BATTLE_STAT\s*=/, '舊換算常數'],
+            [/prowess[^\n]*[*/]\s*(17|3\.2|2)\b/i, 'prowess 直接乘除常數'],
+            [/(str|int|lea|pol|cha|current|talent)\w*\)?\s*[*/]\s*(17|3\.2)\b/, '五維直接乘除常數'],
+        ];
+        const hits: string[] = [];
+        for (const file of walk(path.join(ROOT, 'assets/scripts'))) {
+            if (file.endsWith('StatLayers.ts')) continue;
+            fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+                const code = line.replace(/\/\/.*$|^\s*\/?\*.*$/, '');
+                for (const [pattern, label] of banned) {
+                    if (pattern.test(code)) hits.push(`${path.relative(ROOT, file)}:${i + 1} ${label}`);
+                }
+            });
+        }
+        assert.equals('', hits.join('\n'));
+    });
+
+    return suite;
+}

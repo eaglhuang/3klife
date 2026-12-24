@@ -7,6 +7,7 @@
  * 規格只列 1~4 月；5~12 月依使用者裁定（PROG-2-1616）按季節主題推算，皆暫定待審。月份不在 1~12 回 null。
  */
 import { arenaScoreOfTeam, counterOf, survivalFactorOf, terrainMultiplierOf, type ArenaMember } from './ArenaScore';
+import { percentStatOf } from './StatLayers';
 
 export type MonthlyScenarioRule =
     | { kind: 'ban-tactic-tag'; tag: string }
@@ -149,7 +150,7 @@ export function monthlyScenarioMemberOf(scenario: Readonly<MonthlyScenario>, gen
     const best = Object.values(aptitude).filter((r) => RANK_ORDER.includes(r)).sort((a, b) => RANK_ORDER.indexOf(a) - RANK_ORDER.indexOf(b))[0];
     const terrain = rule.kind === 'aptitude-bonus' ? aptitude[rule.troop] ?? 'B' : best ?? 'B';
     return {
-        str: general.str ?? 0, int: general.int ?? 0, lea: general.lea ?? 0, luk: general.luk ?? 0,
+        str: percentStatOf(general, 'str') ?? 0, int: percentStatOf(general, 'int') ?? 0, lea: percentStatOf(general, 'lea') ?? 0, luk: general.luk ?? 0,
         tacticPoints: 0, terrain, hp: 1, maxHp: 1,
         troopAptitude: aptitude, tacticTags: general.tacticTags ?? [],
     };

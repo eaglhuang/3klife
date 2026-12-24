@@ -23,8 +23,8 @@ export function createCharacterDs3StatsRowsSuite(): TestSuite {
         assert.equals('傾', buildDs3StatRow('TENDENCY', 80, 1000).talent);
         assert.equals('待', buildDs3StatRow('TENDENCY', 80, 1000).prowess);
         assert.equals('~', buildDs3StatRow('RANGE', 80, 1000).prowess);
-        assert.equals(0.5, buildDs3StatRow('RANGE', 80, 1000).barRatio);
-        assert.equals('/2000', buildDs3StatRow(undefined, 80, 1000).max);
+        assert.equals(0.5, buildDs3StatRow('RANGE', 80, 181).barRatio);
+        assert.equals('/362', buildDs3StatRow(undefined, 80, 181).max);
         assert.equals(1, buildDs3StatRow('EXACT', 100, 3000).barRatio);
     });
 

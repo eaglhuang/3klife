@@ -1,3 +1,4 @@
+import { battlePowerText } from '../../core/systems/StatLayers';
 // @spec-source → 主戰場UI規格補充_v3.md (doc_ui_0003) §v3-5 主將屬性戰法快覽小窗；PROG-2-1864
 /**
  * GeneralQuickViewTexts — 武將快覽小窗各欄位要顯示的文字
@@ -58,7 +59,7 @@ export function generalQuickViewTexts(data: GeneralQuickViewData): Record<string
         gqAtk: `⚔ 攻：${mask ?? data.atk}`,
         gqDef: `🛡 防：${mask ?? data.def}`,
         gqSpd: data.spd != null ? `🐎 速：${mask ?? data.spd}` : '',
-        gqInt: data.int != null ? `🧠 智：${mask ?? data.int}` : '',
+        gqInt: data.int != null ? `🧠 智：${mask ?? battlePowerText(data.int)}` : '',
     };
     const skills = data.skills ?? [];
     for (let i = 0; i < QUICK_VIEW_SKILL_ROWS; i++) texts[`gqSkill${i + 1}`] = skills[i] ?? EMPTY_SKILL;

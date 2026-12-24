@@ -14,6 +14,7 @@ import { AptitudeProfile, troopGradeOf } from './BattleAptitude';
 import { predictBattleOutcome, PredictionResult } from './BattlePowerPrediction';
 import { buildRatingEnv } from './BattleModifiers';
 import { calculateBattlePowerRating, RatingGeneral, RatingSupport, RatingTroop } from './BattlePowerRating';
+import { percentView } from './StatLayers';
 
 /** 粗估用的步兵數值（暫定，與 F-5 兵種基礎無直接對照） */
 export const SORTIE_PREDICT_TROOP: RatingTroop = { baseType: 'INFANTRY', attack: 40, defense: 20, move: 3, range: 1, isSpecial: false };
@@ -31,7 +32,8 @@ function statOf(g: GeneralConfig, key: StatKey): number {
     return typeof nested === 'number' ? nested : 0;
 }
 
-function ratingGeneralOf(g: GeneralConfig): RatingGeneral {
+function ratingGeneralOf(source: GeneralConfig): RatingGeneral {
+    const g = percentView(source);
     const profile = g as unknown as AptitudeProfile;
     return {
         str: statOf(g, 'str'),

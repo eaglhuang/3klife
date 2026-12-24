@@ -17,6 +17,7 @@ import {
     type MindValence,
     type MindWeight,
 } from './MindTypes';
+import { percentStatOf } from '../systems/StatLayers';
 
 interface RuleBase { valence: MindValence; weight: MindWeight }
 
@@ -106,7 +107,8 @@ export function effectiveValence(event: Readonly<Pick<MindEvent, 'valence' | 'we
 export interface PersonalityVector { bold: number; prudent: number; warm: number; whim: number }
 
 function statOf(g: MindGeneralView, key: 'str' | 'int' | 'lea' | 'pol' | 'cha' | 'luk'): number {
-    return g[key] ?? g.stats?.[key] ?? 0;
+    if (key === 'luk') return g[key] ?? g.stats?.[key] ?? 0;
+    return percentStatOf(g, key) ?? 0;
 }
 
 /** 性格向量（不落地、只算）：主軸 0.6、其餘 0.2，再依屬性各最多 ±0.15 微調。 */

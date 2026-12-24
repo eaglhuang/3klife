@@ -18,6 +18,7 @@ import { EssayCardCategory, type YingchuanMentorDef } from './nurture/YingchuanA
 import type { AcademyStateSnapshot } from './nurture/AcademyTypes';
 import type { AncestralStars } from './nurture/AcademyInheritAndMarks';
 import { tacticBlockReason } from './nurture/AcademySkillPointLedger';
+import { percentView } from './StatLayers';
 
 export type LegacyStatKey = 'str' | 'int' | 'lea' | 'pol' | 'cha';
 const LEGACY_STATS: readonly LegacyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
@@ -59,7 +60,7 @@ export interface LegacyExtractOptions {
 }
 
 function statOf(g: GeneralConfig, key: LegacyStatKey): number {
-    const v = (g as unknown as Record<string, unknown>)[key];
+    const v = (percentView(g) as unknown as Record<string, unknown>)[key];
     return typeof v === 'number' && Number.isFinite(v) ? v : 0;
 }
 

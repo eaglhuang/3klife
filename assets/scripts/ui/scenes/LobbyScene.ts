@@ -505,6 +505,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
+import { percentStatOf, percentView } from '../../core/systems/StatLayers';
 const { ccclass } = _decorator;
 
 
@@ -1838,7 +1839,7 @@ export class LobbyScene extends Component {
         session.recordAutoResolveBattle({
             battleType: 'AUTO_RESOLVE',
             seed: `${clock.currentYear}-${clock.currentSeason}-${encounter.id}`,
-            lineup: [player ? { id: player.id, str: player.str, int: player.int, lea: player.lea, currentHp: player.hp, maxHp: player.hp } : null],
+            lineup: [player ? { id: player.id, str: percentStatOf(player, 'str'), int: percentStatOf(player, 'int'), lea: percentStatOf(player, 'lea'), currentHp: player.hp, maxHp: player.hp } : null],
             tileState: { encounterId: encounter.id, offBoard: true },
             tactics: [],
             win: resolution.result === 'player-win',
@@ -2264,7 +2265,7 @@ export class LobbyScene extends Component {
     private _openOuting(): void {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
-        const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        const roster = this._generals.map((source) => percentView(source)).map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
             (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));

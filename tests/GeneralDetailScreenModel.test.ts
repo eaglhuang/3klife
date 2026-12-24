@@ -85,7 +85,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
     suite.test('能力：六項照順序，運氣沒公開就寫問號；兵種適性合成一行，沒資料不列', () => {
         const view = buildStats(ctx({ str: 92, lea: 88, int: 76, pol: 65, cha: 84, luk: 50, troopAptitude: { CAVALRY: 'S', INFANTRY: 'A', ARCHER: '—' } }));
         assert.equals('武力 統率 智力 政治 魅力 運氣', view.stats.map((s) => s.label).join(' '));
-        assert.equals('92 88 76 65 84 ???', view.stats.map((s) => s.value).join(' '));
+        assert.equals('278 266 230 196 254 ???', view.stats.map((s) => s.value).join(' '));
         assert.equals('騎兵 S・步兵 A', view.troopsText);
         assert.equals('', buildStats(ctx({ troopAptitude: {} })).troopsText);
         assert.equals('50', buildStats(ctx({ str: 50, lea: 50, int: 50, pol: 50, cha: 50, luk: 50, lukVisible: true })).stats[5].value);

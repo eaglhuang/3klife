@@ -25,6 +25,10 @@ import { EMPTY_PERFORMANCE, guardianPowerOf, newlyReachedMilestones, type Battle
 import { isTrialMercenary } from './PrisonerOfWar';
 import { accumulateSeasonBattle, rolloverSeason, type SeasonStats } from './BattleSeasonStats';
 import { careerEpGain, withCareerEp } from './CareerEp';
+import { NURTURE_PROWESS_PER_BATTLE_STAT, percentStatOf, statLayerOf } from './StatLayers';
+
+/** 舊培育實力層 → 戰場值的除數（本體在 StatLayers） */
+export { NURTURE_PROWESS_PER_BATTLE_STAT as PROWESS_PER_BATTLE_STAT };
 
 // ── 常數（規格有的標出處；沒有的標「暫定」）────────────────────────────────
 
@@ -37,8 +41,6 @@ export const BATTLE_MIN_VITALITY = BATTLE_VITALITY_COST;
 export const VITALITY_RECOVER_DEPLOYED = 0.1;
 export const VITALITY_RECOVER_STANDBY = 0.3;
 
-/** 戰場數值 = 實力層 ÷ 2，與畢業評級（PROWESS_PER_RATING_POINT）同一把尺（暫定）：實力層 180 ≈ 戰場 90 */
-export const PROWESS_PER_BATTLE_STAT = 2;
 /** 戰場血量 = 400 + 武力×3 + 統率×4，讓武力 90 / 統率 85 約等於內建張飛的 1000（暫定） */
 export const BATTLE_HP_BASE = 400;
 export const BATTLE_HP_PER_STR = 3;
@@ -167,13 +169,8 @@ function battleStat(
     key: (typeof BATTLE_STAT_KEYS)[number],
     multiplier: number = peakStatMultiplier(general as unknown as PeakCurveSubject, key),
 ): number {
-    const prowess = general.prowess?.[key];
-    if (typeof prowess === 'number') {
-        return Math.round((prowess / PROWESS_PER_BATTLE_STAT) * multiplier);
-    }
-    // 沒有實力層（抽卡來的成年武將）直接用卡面數值
-    const direct = general[key] ?? general.stats?.[key as keyof GeneralStatsConfig];
-    return typeof direct === 'number' ? direct : 0;
+    // 三種尺度（名將百分制／學府實力／舊培育實力層）的換算與上限都在 StatLayers
+    return percentStatOf(general, key, multiplier) ?? 0;
 }
 
 /** 戰場智力（與 buildBattleConfig 一致）：有實力層時取實力層，否則取卡面數值。戰法槽位與學戰法都用此值。 */
@@ -245,8 +242,11 @@ export function buildBattleConfig(general: GeneralConfig, faction: GeneralConfig
     const cha = battleStat(g, 'cha');
     const luk = g.luk ?? g.stats?.luk ?? 0;
     const hp = Math.round((BATTLE_HP_BASE + str * BATTLE_HP_PER_STR + lea * BATTLE_HP_PER_LEA) * fatigueHpFactor(g));
+    // 換算過的戰場物件打上記號，之後的讀者不會再除一次（名將不打，物件與原本一致）
+    const converted = statLayerOf(g) !== 'percent';
     return {
         ...g,
+        ...(converted ? { statLayer: 'battle', ...(g.stats ? { stats: { ...g.stats, str, int: intel, lea, pol, cha } } : {}) } : {}),
         faction,
         // 有實力層就用推算血量；沒有（抽卡來的成年武將）沿用卡面血量，同樣吃疲勞折扣
         hp: g.prowess || !(g.hp > 0) ? hp : Math.round(g.hp * fatigueHpFactor(g)),
