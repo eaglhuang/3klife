@@ -1,5 +1,6 @@
 {
   "note": "風華祭頒獎舞台外觀。換背景、色調、裝飾只改本檔；顏色用 #RRGGBB 或 #RRGGBBAA。",
+  "enabled": false,
   "background": { "path": "life/scenes/edu_music", "bright": 0.9, "tint": "#b8c4ff", "overlay": "#0c174070" },
   "moon": { "enabled": true, "radius": 0.34, "color": "#eef4ff", "glow": "#bcd2ff30" },
   "spotlight": { "beam": "#fff0b8", "halo": "#ffe58a", "flash": "#fff6d0" },

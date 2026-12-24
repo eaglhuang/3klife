@@ -16,9 +16,12 @@ import { uxFitText, uxTextWidth, type UxFrame, type UxItem, type UxPaintSpec, ty
 /** 舞台外觀設定（換圖換色只改 JSON） */
 export const ACADEMY_FESTIVAL_STAGE_THEME = themeRaw;
 
-/** 前三名才上舞台 */
-export function academyFestivalHasStage(rank: number): boolean {
-    return rank >= 1 && rank <= 3;
+/** 舞台總開關（JSON 的 enabled；false＝前三名走舞台加入前的結果流程，獎勵照發） */
+export const ACADEMY_FESTIVAL_STAGE_ENABLED: boolean = themeRaw.enabled !== false;
+
+/** 前三名才上舞台；開關關掉時一律不上 */
+export function academyFestivalHasStage(rank: number, enabled: boolean = ACADEMY_FESTIVAL_STAGE_ENABLED): boolean {
+    return enabled && rank >= 1 && rank <= 3;
 }
 
 export interface AcademyFestivalStageInput {
