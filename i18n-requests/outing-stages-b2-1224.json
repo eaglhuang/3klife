@@ -798,6 +798,13 @@
       "screen": "outing",
       "maxWidth": 26,
       "note": "出巡結束小字：民心被扣。{0}＝負數，例如 -1。"
+    },
+    {
+      "key": "ui.outing.result.event_morale",
+      "zhTW": "路上遇到的事：民心 +{0}",
+      "screen": "outing",
+      "maxWidth": 16,
+      "note": "出巡結果面板：路上事件帶來的民心增量（單獨一行）。"
     }
   ]
 }

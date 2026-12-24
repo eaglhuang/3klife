@@ -245,7 +245,7 @@ import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGra
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
-import { retreatDelta, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
+import { retreatDelta, retreatEventMorale, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
@@ -2414,7 +2414,7 @@ export class LobbyScene extends Component {
         // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
         const boxKeys = new Set<string>();
         this._outingNoticePending = null;
-        this._outingPlan = { amounts: {}, moraleDrop: 0, hasReward: false };
+        this._outingPlan = { amounts: {}, moraleDrop: 0, hasReward: false, eventMorale: 0 };
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
             (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId).then((n) => {
@@ -2438,7 +2438,7 @@ export class LobbyScene extends Component {
     /** 出巡總結頁：領獎畫面等玩家按下總結頁才顯示（只顯示，不影響入帳） */
     private _outingNoticePending: NonNullable<ReturnType<typeof rewardNotice>> | null = null;
     /** 這趟結算的領獎呈現（只列正的實得量；民心扣減走總結頁小字；全零不出領獎） */
-    private _outingPlan: OutingRewardPlan = { amounts: {}, moraleDrop: 0, hasReward: false };
+    private _outingPlan: OutingRewardPlan = { amounts: {}, moraleDrop: 0, hasReward: false, eventMorale: 0 };
 
     private _flushOutingNotice(): void {
         const notice = this._outingNoticePending;
@@ -2446,7 +2446,7 @@ export class LobbyScene extends Component {
         if (notice) void this._eventModals.reward(notice);
     }
 
-    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean; voluntary?: boolean; route?: readonly unknown[] }, boxes = 0): Promise<boolean> {
+    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean; voluntary?: boolean; eventMorale?: number; route?: readonly unknown[] }, boxes = 0): Promise<boolean> {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
@@ -2458,7 +2458,11 @@ export class LobbyScene extends Component {
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
         const retreatedDelta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
         // 主動撤退不扣民心（總PM 裁定）；被迫返回照原本寫回
-        const delta = r.voluntary ? voluntaryRetreatDelta(retreatedDelta) : retreatedDelta;
+        const baseDelta = r.voluntary ? voluntaryRetreatDelta(retreatedDelta) : retreatedDelta;
+        // 路上事件民心（中+1、大+2，一趟合計最多+2）與整趟結算合併成一次入帳；撤退事件部分向下取整
+        const eventRaw = Math.max(0, Math.trunc(r.eventMorale ?? 0));
+        const eventPart = r.retreated ? retreatEventMorale(eventRaw) : eventRaw;
+        const delta: StatDelta = { ...baseDelta, morale: (baseDelta.morale ?? 0) + eventPart };
         const res = applyWriteback(
             { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
             { morale: delta.morale ?? 0 },
@@ -2468,7 +2472,7 @@ export class LobbyScene extends Component {
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
         // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
-        const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes });
+        const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes, eventMorale: eventPart });
         this._outingPlan = plan;
         const notice = plan.hasReward ? rewardNotice('outing', plan.amounts, [], 'town') : null;
         if (!notice) return true;

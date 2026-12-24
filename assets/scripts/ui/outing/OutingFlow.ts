@@ -28,7 +28,7 @@ import type { HallWeather } from '../../core/systems/HallWeather';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
-    save(p: { runId: string; wins: number; stages: number; rewardMult: number }): void;
+    save(p: { runId: string; wins: number; stages: number; rewardMult: number; eventMorale?: number }): void;
     clear(): void;
 }
 
@@ -393,7 +393,8 @@ export class OutingFlow {
         await this._settled;
         const plan = (await this._onStoryDone?.()) ?? null;
         const drop = plan?.moraleDrop ?? 0;
-        if ((plan?.hasReward ?? false) || r.box) { this._showResultPanel(r, drop); return; }
+        const ev = plan?.eventMorale ?? 0;
+        if ((plan?.hasReward ?? false) || r.box) { this._showResultPanel(r, drop, ev); return; }
         this._showFarewell(r, drop);
     }
 
@@ -411,8 +412,13 @@ export class OutingFlow {
         ]);
     }
 
-    private _showResultPanel(r: OutingResult, drop = 0): void {
-        this._last = () => this._showResultPanel(r, drop);
+    /** 路上遇到的事：單獨一行（民心增量，入帳數字的一部分） */
+    private _eventLine(ev: number): string {
+        return ev > 0 ? `\n${t('ui.outing.result.event_morale', '路上遇到的事：民心 +{0}', ev)}` : '';
+    }
+
+    private _showResultPanel(r: OutingResult, drop = 0, ev = 0): void {
+        this._last = () => this._showResultPanel(r, drop, ev);
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
         const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
@@ -420,7 +426,7 @@ export class OutingFlow {
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => { void this._settleBox(() => this._showBoard()); } },
             { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ];
-        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}`, tail); return; }
+        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}${this._eventLine(ev)}${this._moraleDropLine(drop)}`, tail); return; }
         // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）；離開時若還沒開會自動領（見 _settleBox）
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
@@ -429,7 +435,7 @@ export class OutingFlow {
             this._boxGate.arm(pending);
             if (this._boxStore) savePendingBox(this._boxStore, pending);
         }
-        this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
+        this._panel.show(title, `${lines}\n\n${r.bubble}${this._eventLine(ev)}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
             { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => {
                 if (this._claimBox) void this._settleBox(() => undefined);
                 else this._showBoxReveal(boxName, box);
