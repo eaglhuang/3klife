@@ -8,7 +8,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
 import { ResolvedButtonSkin, UISkinResolver } from '../core/UISkinResolver';
 import {
-    isPremiumKitManifest, PREMIUM_KIT_SKIN_PATH, PremiumButtonState, PremiumKitManifest, premiumPlaceholderInput, renderPremiumPlaceholder,
+    glassStateAlphaScale, isPremiumKitManifest, PREMIUM_KIT_SKIN_PATH, PremiumButtonState, PremiumGlassPlateSpec, PremiumKitManifest,
+    premiumGlassPlateInput, premiumPlaceholderInput, renderGlassPlate, renderPremiumPlaceholder,
 } from '../core/PremiumKitLogic';
 
 export class PremiumKit {
@@ -16,6 +17,7 @@ export class PremiumKit {
     private static readonly _icons = new Map<string, Promise<SpriteFrame | null>>();
     private readonly _buttons = new Map<string, Promise<ResolvedButtonSkin | null>>();
     private readonly _placeholders = new Map<string, SpriteFrame>();
+    private readonly _glass = new Map<string, SpriteFrame>();
 
     private constructor(readonly manifest: PremiumKitManifest, readonly resolver: UISkinResolver) {}
 
@@ -124,6 +126,31 @@ export class PremiumKit {
         const frame = new SpriteFrame();
         frame.texture = texture;
         this._placeholders.set(key, frame);
+        return frame;
+    }
+
+    /**
+     * Code-painted translucent plate for the 'glass' style (no texture file). Cached per plate and state;
+     * the border comes from the glass config, so the look is tuned in the json only.
+     */
+    glassFrame(plate: 'panel' | 'secondary', state: PremiumButtonState): SpriteFrame {
+        const glass = this.manifest.kit.glass;
+        const spec: PremiumGlassPlateSpec = glass[plate];
+        const key = `${plate}|${state}`;
+        const cached = this._glass.get(key);
+        if (cached) return cached;
+        const input = premiumGlassPlateInput(spec, spec.texture, glassStateAlphaScale(glass, state));
+        const texture = new Texture2D();
+        texture.reset({ width: input.width, height: input.height, format: Texture2D.PixelFormat.RGBA8888 });
+        texture.uploadData(renderGlassPlate(input));
+        const frame = new SpriteFrame();
+        frame.texture = texture;
+        const [top, right, bottom, left] = spec.border;
+        frame.insetTop = top;
+        frame.insetRight = right;
+        frame.insetBottom = bottom;
+        frame.insetLeft = left;
+        this._glass.set(key, frame);
         return frame;
     }
 

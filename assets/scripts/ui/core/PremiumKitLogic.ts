@@ -76,6 +76,41 @@ export interface PremiumPlaqueSpec {
     label: string;
 }
 
+/** Visual style of a component. 'premium' is the default gold-and-lacquer look; 'glass' is the translucent blue look. */
+export type PremiumStyle = 'premium' | 'glass';
+
+/** Unknown or missing names fall back to 'premium'. */
+export function normalizePremiumStyle(value: string | undefined): PremiumStyle {
+    return value === 'glass' ? 'glass' : 'premium';
+}
+
+/** A translucent plate painted in code (no texture): tinted fill plus a thin bright edge. */
+export interface PremiumGlassPlateSpec {
+    /** Texture size [w, h] in pixels; the painted plate is generated at this size. */
+    texture: [number, number];
+    /** Nine-slice border [top, right, bottom, left] in texture pixels. */
+    border: [number, number, number, number];
+    /** Fill color (hex) and its alpha 0..1. */
+    fill: string;
+    fillAlpha: number;
+    /** Edge color (hex) and its alpha 0..1. */
+    edge: string;
+    edgeAlpha: number;
+    /** Edge thickness in texture pixels. */
+    edgeWidth: number;
+    radius: number;
+}
+
+export interface PremiumGlassSpec {
+    /** Backing of a panel (for example a row of officers). */
+    panel: PremiumGlassPlateSpec;
+    /** Secondary button in the glass style. */
+    secondary: PremiumGlassPlateSpec;
+    /** Fill alpha multipliers per state (clamped to 1). */
+    pressedAlphaScale: number;
+    disabledAlphaScale: number;
+}
+
 export interface PremiumKitSpec {
     minTouchCssPx: number;
     minFontCssPx: number;
@@ -88,6 +123,8 @@ export interface PremiumKitSpec {
     placeholders: Record<string, PremiumPlaceholderSpec>;
     seal: PremiumSealSpec;
     plaque: PremiumPlaqueSpec;
+    /** Translucent 'glass' style values (panel backing and secondary button). */
+    glass: PremiumGlassSpec;
     /** Reserved: one shared sprite material path (sheen later). Empty = none. */
     sharedMaterial: string;
 }
@@ -100,7 +137,7 @@ export function isPremiumKitManifest(value: unknown): value is PremiumKitManifes
     if (typeof value !== 'object' || value === null || !('slots' in value) || !('kit' in value)) return false;
     const kit = value.kit;
     return typeof kit === 'object' && kit !== null && 'buttons' in kit && 'progress' in kit && 'frames' in kit && 'placeholders' in kit
-        && 'seal' in kit && 'plaque' in kit;
+        && 'seal' in kit && 'plaque' in kit && 'glass' in kit;
 }
 
 export function pickPremiumState(flags: { disabled: boolean; pressed: boolean; selected: boolean }): PremiumButtonState {
@@ -412,4 +449,78 @@ export function premiumPlaceholderInput(
         edge: spec.edge ?? 2,
         ringWidth: spec.ringWidth ?? 4,
     };
+}
+
+/** Fill alpha multiplier for a glass plate in a button state; normal and selected keep the base alpha. */
+export function glassStateAlphaScale(glass: PremiumGlassSpec, state: PremiumButtonState): number {
+    if (state === 'pressed') return glass.pressedAlphaScale;
+    if (state === 'disabled') return glass.disabledAlphaScale;
+    return 1;
+}
+
+export interface PremiumGlassPlateInput {
+    width: number;
+    height: number;
+    fill: PremiumRgb;
+    /** 0..1 */
+    fillAlpha: number;
+    edge: PremiumRgb;
+    /** 0..1 */
+    edgeAlpha: number;
+    edgeWidth: number;
+    radius: number;
+}
+
+/** Glass plate input for a config spec at a size, with a fill alpha multiplier. */
+export function premiumGlassPlateInput(spec: PremiumGlassPlateSpec, size: [number, number], alphaScale: number): PremiumGlassPlateInput {
+    return {
+        width: size[0],
+        height: size[1],
+        fill: parseHexRgb(spec.fill),
+        fillAlpha: Math.min(1, Math.max(0, spec.fillAlpha * alphaScale)),
+        edge: parseHexRgb(spec.edge),
+        edgeAlpha: Math.min(1, Math.max(0, spec.edgeAlpha)),
+        edgeWidth: Math.max(0, spec.edgeWidth),
+        radius: Math.max(0, spec.radius),
+    };
+}
+
+/**
+ * RGBA8888 pixels, row 0 first, non-premultiplied. The fill is translucent over the scene,
+ * and a thin edge ring sits on the outer rim. Transparent outside the rounded corners.
+ */
+export function renderGlassPlate(input: PremiumGlassPlateInput): Uint8Array {
+    const { width, height, fill, fillAlpha, edge, edgeAlpha, edgeWidth, radius } = input;
+    const data = new Uint8Array(width * height * 4);
+    const innerRadius = Math.max(0, radius - edgeWidth);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const px = x + 0.5;
+            const py = y + 0.5;
+            const outer = roundRectCoverage(px, py, width, height, 0, radius);
+            const inner = roundRectCoverage(px, py, width, height, edgeWidth, innerRadius);
+            const fillCov = inner * fillAlpha;
+            const edgeCov = Math.max(0, outer - inner) * edgeAlpha;
+            const a = fillCov + edgeCov;
+            const i = (y * width + x) * 4;
+            if (a <= 0) continue;
+            for (let c = 0; c < 3; c++) {
+                data[i + c] = Math.round((fill[c] * fillCov + edge[c] * edgeCov) / a);
+            }
+            data[i + 3] = Math.round(Math.min(1, a) * 255);
+        }
+    }
+    return data;
+}
+
+export interface PremiumGlassPanelLayout {
+    width: number;
+    height: number;
+    /** false = bare row: no backing plate is drawn, only the layout box is kept. */
+    backed: boolean;
+}
+
+/** A panel keeps its design size; a bare row has no backing plate but keeps its box. */
+export function layoutGlassPanel(width: number, height: number, bare: boolean): PremiumGlassPanelLayout {
+    return { width: Math.max(0, width), height: Math.max(0, height), backed: !bare };
 }
