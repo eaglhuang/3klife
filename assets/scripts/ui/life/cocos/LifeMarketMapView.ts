@@ -135,7 +135,7 @@ export class LifeMarketMapView extends Component {
             this.moved = 0;
             // 明確點在店名牌上就是要進店，不算戳旁邊的人
             const { k, x, y } = this.cam;
-            this.aimed = signAt(MAP.shops, this.cam, p.x, p.y) ? null : this.people.headNear((p.x - x) / k, (p.y - y) / k, HEAD_TAP / 2 / k);
+            this.aimed = signAt(MAP.shops, this.cam, p.x, p.y, (s) => this.signText(s)) ? null : this.people.headNear((p.x - x) / k, (p.y - y) / k, HEAD_TAP / 2 / k);
         } else this.moved = Infinity;
         this.fingers.set(e.getID() ?? 0, p);
     }
@@ -167,7 +167,7 @@ export class LifeMarketMapView extends Component {
         if (this.aimed) { this.people.poke(this.aimed); return; }
         if (this.people.justPoked) return;
         const p = this.toLocal(e);
-        const s = shopAt(MAP.shops, this.cam, p.x, p.y);
+        const s = shopAt(MAP.shops, this.cam, p.x, p.y, (s) => this.signText(s));
         if (s?.spot) this.host.onSpot(s.spot);
     }
 

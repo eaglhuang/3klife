@@ -61,16 +61,28 @@ export function signBox(shop: MarketShop, text: string, map: MapSize): { x: numb
     return { x: Math.max(2, Math.min(map.w - w - 2, shop.label[0] - w / 2)), y: Math.min(map.h - h - 2, shop.label[1] - h / 2), w, h };
 }
 
-/** 點在哪家的店名牌上 */
-export function signAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number): MarketShop | null {
+/** 一家店名牌的點擊區：畫出來的整塊牌子，且不小於中心往外 46×16（手指好按） */
+export function signHitBox(shop: MarketShop, text: string): { x: number; y: number; w: number; h: number } {
+    const b = signBox(shop, text, { w: Infinity, h: Infinity });
+    const w = Math.max(b.w, LABEL_HALF_W * 2);
+    const h = Math.max(b.h, LABEL_HALF_H * 2);
+    return { x: shop.label[0] - w / 2, y: shop.label[1] - h / 2, w, h };
+}
+
+/** 點在哪家的店名牌上；textOf＝牌子上的字（沒給就只用最小點擊區） */
+export function signAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number, textOf: (s: MarketShop) => string = () => ''): MarketShop | null {
     const x = (px - cam.x) / cam.k;
     const y = (py - cam.y) / cam.k;
-    return shops.find((s) => s.spot !== null && Math.abs(x - s.label[0]) <= LABEL_HALF_W && Math.abs(y - s.label[1]) <= LABEL_HALF_H) ?? null;
+    return shops.find((s) => {
+        if (s.spot === null) return false;
+        const b = signHitBox(s, textOf(s));
+        return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    }) ?? null;
 }
 
 /** 畫面上一點點到哪家店；店名牌優先，重疊時取前面（較低）的建築 */
-export function shopAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number): MarketShop | null {
-    const named = signAt(shops, cam, px, py);
+export function shopAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number, textOf?: (s: MarketShop) => string): MarketShop | null {
+    const named = signAt(shops, cam, px, py, textOf);
     if (named) return named;
     const x = (px - cam.x) / cam.k;
     const y = (py - cam.y) / cam.k;
