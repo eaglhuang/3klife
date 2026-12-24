@@ -23,18 +23,39 @@ export interface RewardAffinity { generalId: string; delta: number; name?: strin
 /** Small line under a resource row, e.g. where a bonus came from; `arg` fills the {0} of the text */
 export interface RewardNote extends RewardText { arg?: string }
 
+/**
+ * A non-resource reward shown by name: a skill level-up or some products. Display only.
+ * `iconKey` is a mission icon name or a sprite frame path under resources.
+ */
+export interface RewardGoods {
+    kind: 'skill' | 'product';
+    iconKey?: string;
+    nameKey: string;
+    fromLevel?: number;
+    toLevel?: number;
+    count?: number;
+}
+
 export interface RewardNotice {
     sources: readonly RewardSource[];
     amounts: RewardAmounts;
     art: RewardArt;
     affinity?: readonly RewardAffinity[];
     notes?: Partial<Record<RewardResource, RewardNote>>;
+    items?: readonly RewardGoods[];
 }
 
-/** One row of the screen; affinity rows carry their general and never reach the top bar */
+/** One row of the screen; only resource rows reach the top bar. A goods row's amount is its count. */
 export type RewardItem =
     | { res: RewardResource; amount: number }
-    | { res: 'affinity'; amount: number; generalId: string; name?: string };
+    | { res: 'affinity'; amount: number; generalId: string; name?: string }
+    | { res: 'item'; amount: number; goods: RewardGoods };
+
+export type RewardResourceRow = Extract<RewardItem, { res: RewardResource }>;
+
+export function isResourceRow(item: RewardItem): item is RewardResourceRow {
+    return item.res !== 'affinity' && item.res !== 'item';
+}
 
 /** i18n key plus the zh-TW text shown until the translator adds the key */
 export interface RewardText { key: string; zhTW: string }
@@ -47,6 +68,12 @@ export const REWARD_TEXT = {
     titleMerged: { key: 'ui.reward.title.merged', zhTW: '多筆收穫' },
     sourceMerged: { key: 'ui.reward.source.merged', zhTW: '這次的收穫一起送到了' },
     affinityOf: { key: 'ui.reward.affinity_of', zhTW: '{0}的好感' },
+    skillLevels: { key: 'ui.reward.item.skill_levels', zhTW: 'Lv{0}→Lv{1}' },
+    skillLevel: { key: 'ui.bresult.exp.level', zhTW: 'Lv{0}' },
+    productCount: { key: 'ui.reward.item.product_count', zhTW: '×{0}' },
+    /** Shown while a goods name key has no translation */
+    skillName: { key: 'battle.skill_source.tactic', zhTW: '戰法' },
+    productName: { key: 'ui.reward.item.product', zhTW: '物品' },
 } as const;
 
 export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
@@ -73,7 +100,7 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
     festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },
 };
-export const REWARD_NAME: Readonly<Record<RewardItem['res'], RewardText>> = {
+export const REWARD_NAME: Readonly<Record<Exclude<RewardItem['res'], 'item'>, RewardText>> = {
     gold: { key: 'ui.reward.res.gold', zhTW: '黃金' },
     grain: { key: 'ui.reward.res.grain', zhTW: '糧草' },
     troops: { key: 'ui.reward.res.troops', zhTW: '城市兵源' },
@@ -103,9 +130,42 @@ function sumAffinity(list: readonly RewardAffinity[]): RewardAffinity[] {
     return Array.from(byId.values()).filter((entry) => entry.delta !== 0);
 }
 
-/** Resource rows in a fixed order, then one affinity row per general; empty amounts are dropped */
-export function rewardItems(amounts: Readonly<RewardAmounts>, affinity: readonly RewardAffinity[] = []): RewardItem[] {
+const wholeLevel = (value: number | undefined): number | undefined =>
+    value !== undefined && Number.isFinite(value) ? Math.trunc(value) : undefined;
+
+const pickLevel = (a: number | undefined, b: number | undefined, pick: (x: number, y: number) => number): number | undefined =>
+    a === undefined ? b : b === undefined ? a : pick(a, b);
+
+/** One entry per kind and name: product counts add up, a skill keeps its whole climb */
+export function mergeRewardGoods(list: readonly RewardGoods[]): RewardGoods[] {
+    const byKey = new Map<string, RewardGoods>();
+    for (const goods of list) {
+        if (!goods.nameKey) continue;
+        const count = goods.kind === 'product' ? Math.trunc(goods.count ?? 1) : undefined;
+        if (count !== undefined && !(count > 0)) continue;
+        const key = `${goods.kind}:${goods.nameKey}`;
+        const held = byKey.get(key);
+        const next: RewardGoods = { kind: goods.kind, nameKey: goods.nameKey };
+        const iconKey = goods.iconKey ?? held?.iconKey;
+        if (iconKey) next.iconKey = iconKey;
+        if (count !== undefined) next.count = (held?.count ?? 0) + count;
+        else {
+            const from = pickLevel(held?.fromLevel, wholeLevel(goods.fromLevel), Math.min);
+            const to = pickLevel(held?.toLevel, wholeLevel(goods.toLevel), Math.max);
+            if (from !== undefined) next.fromLevel = from;
+            if (to !== undefined) next.toLevel = to;
+        }
+        byKey.set(key, next);
+    }
+    return Array.from(byKey.values());
+}
+
+/** Resource rows in a fixed order, then goods, then one affinity row per general; empty amounts are dropped */
+export function rewardItems(
+    amounts: Readonly<RewardAmounts>, affinity: readonly RewardAffinity[] = [], goods: readonly RewardGoods[] = [],
+): RewardItem[] {
     const rows: RewardItem[] = REWARD_RESOURCES.map((res) => ({ res, amount: shownAmount(res, amounts[res]) })).filter((item) => item.amount !== 0);
+    for (const entry of mergeRewardGoods(goods)) rows.push({ res: 'item', amount: entry.count ?? 0, goods: entry });
     for (const { generalId, delta, name } of sumAffinity(affinity)) rows.push({ res: 'affinity', amount: delta, generalId, name });
     return rows;
 }
@@ -127,12 +187,14 @@ export function pickRewardArt(generalIds: readonly string[], place: RewardPlace)
 /** A notice with nothing to show is not worth a screen */
 export function rewardNotice(
     source: RewardSource, amounts: Readonly<RewardAmounts>, generalIds: readonly string[] = [], place: RewardPlace = 'town',
-    affinity: readonly RewardAffinity[] = [], notes?: RewardNotice['notes'],
+    affinity: readonly RewardAffinity[] = [], notes?: RewardNotice['notes'], items: readonly RewardGoods[] = [],
 ): RewardNotice | null {
-    if (rewardItems(amounts, affinity).length === 0) return null;
+    if (rewardItems(amounts, affinity, items).length === 0) return null;
+    const goods = mergeRewardGoods(items);
     return {
         sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place), affinity: sumAffinity(affinity),
         ...(notes ? { notes: { ...notes } } : {}),
+        ...(goods.length > 0 ? { items: goods } : {}),
     };
 }
 
@@ -143,12 +205,14 @@ export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNoti
         if (sum !== 0) amounts[res] = sum;
     }
     const place: RewardPlace = a.art.kind === 'yamen' || b.art.kind === 'yamen' ? 'yamen' : 'town';
+    const goods = mergeRewardGoods([...(a.items ?? []), ...(b.items ?? [])]);
     return {
         sources: Array.from(new Set([...a.sources, ...b.sources])),
         amounts,
         art: pickRewardArt([...a.art.generalIds, ...b.art.generalIds], place),
         affinity: sumAffinity([...(a.affinity ?? []), ...(b.affinity ?? [])]),
         ...(a.notes || b.notes ? { notes: { ...b.notes, ...a.notes } } : {}),
+        ...(goods.length > 0 ? { items: goods } : {}),
     };
 }
 
@@ -225,7 +289,7 @@ export class RewardHold {
 
     hold(amounts: Readonly<RewardAmounts>): void {
         for (const item of rewardItems(amounts)) {
-            if (item.res !== 'affinity') this._held.set(item.res, (this._held.get(item.res) ?? 0) + item.amount);
+            if (isResourceRow(item)) this._held.set(item.res, (this._held.get(item.res) ?? 0) + item.amount);
         }
     }
 
