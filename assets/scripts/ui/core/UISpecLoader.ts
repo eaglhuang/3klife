@@ -16,6 +16,7 @@ import { restyleSkinSlots } from './ThemeSkinRestyle';
 import { ThemeService } from './ThemeService';
 import type { ThemeRegistry } from './UIThemeResolver';
 import { applyNodeOverrides, pickLayoutId, pickNodeOverrides, type Orientation } from './OrientationRegions';
+import { overlayPaletteTokens, parsePaletteFile, resolvePaletteForScreen, type PaletteFile } from './UIPalette';
 
 const { ccclass } = _decorator;
 
@@ -43,6 +44,9 @@ export class UISpecLoader {
     private _recipeCache = new Map<string, FrameRecipe>();
     private _designTokens: any = null;
     private _screenDesignTokensCache = new Map<string, any>();
+    /** 三風格色票資料檔（ui-palette.json）；缺檔或解析失敗時為 null，等同未啟用 */
+    private _paletteFile: PaletteFile | null = null;
+    private _paletteLoaded = false;
     /** 主題服務（全 skin 共用）；登錄表載入失敗時維持未就緒，skin 沿用原樣 */
     private _themeService: ThemeService | null = null;
     private _themeRegistryLoaded = false;
@@ -370,10 +374,29 @@ export class UISpecLoader {
     }
 
     /**
+     * 載入三風格色票資料檔（ui-palette.json）。缺檔或讀取失敗時回 null，不阻擋畫面。
+     */
+    private async loadPaletteFile(): Promise<PaletteFile | null> {
+        if (this._paletteLoaded) return this._paletteFile;
+        this._paletteLoaded = true;
+        const palettePath = 'ui-spec/ui-palette';
+        if (!isJsonMissingFromResources(palettePath)) {
+            try {
+                this._paletteFile = parsePaletteFile(await this._rm.loadJson<unknown>(palettePath, { tags: ['UISpec'] }));
+            } catch (e) {
+                console.warn('[UISpecLoader] ui-palette.json 載入失敗，沿用原 tokens', e);
+                this._paletteFile = null;
+            }
+        }
+        return this._paletteFile;
+    }
+
+    /**
      * 載入指定 screen 的 Design Tokens（全域 token + screen local token sidecar 合併）。
      *
      * 合併順序（後者覆寫前者）：
      *   1. ui-design-tokens.json
+     *   1b. ui-palette.json 依 screenId 對照到的風格，疊到 palette 欄位（預設未啟用，不疊）
      *   2. {screenId}.local-tokens.json -> colors / typography
      *   3. {screenId}.local-tokens.json.runtimeOverrides -> colors / typography
      */
@@ -385,7 +408,9 @@ export class UISpecLoader {
             return this._screenDesignTokensCache.get(screenId);
         }
 
-        const baseTokens = await this.loadDesignTokens();
+        const globalTokens = await this.loadDesignTokens();
+        const palette = resolvePaletteForScreen(await this.loadPaletteFile(), screenId);
+        const baseTokens = palette ? overlayPaletteTokens(globalTokens, palette) : globalTokens;
         let localTokens: any = null;
         const localTokensPath = `ui-spec/screens/${screenId}.local-tokens`;
 
@@ -525,5 +550,7 @@ export class UISpecLoader {
         this._widgetCache.clear();
         this._recipeCache.clear();
         this._designTokens = null;
+        this._paletteFile = null;
+        this._paletteLoaded = false;
     }
 }
