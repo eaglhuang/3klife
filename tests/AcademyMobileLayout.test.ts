@@ -258,7 +258,9 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         const actions = buttons(open.items).map((b) => b.action);
         assert.isFalse(actions.includes('summer'));
         assert.isFalse(actions.includes('shop'));
-        assert.isTrue(actions.includes('rest') && actions.includes('menu'));
+        // 選單疊層開著：底下的休息鈕不可點；menu 動作只剩疊層自己的關閉鈕（見 AcademyMobileMenuRest1224 的疊層測試）
+        assert.isFalse(actions.includes('rest'));
+        assert.equals(buttons(open.items).filter((b) => b.action === 'menu').map((b) => b.name).join(','), 'MobileMenuClose');
     });
 
     suite.test('換課就換景、帶備援路徑；大立繪帶備援', () => {

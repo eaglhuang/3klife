@@ -1,0 +1,153 @@
+// @spec-source → 學府缺口稽核 A7（結業串接：典禮 → 成績單）；學府手機版（使用者裁定 2026-12-23）；派工 2026-12-24
+/**
+ * AcademyGradSeqLayout — 結業典禮與成績單的直式手機版面（純 TS，不依賴 cc）。
+ *
+ * 數值與文字直接取 AcademyCeremonyScreen／AcademyReportCardScreen 組好的 FlowView，本檔只排版。
+ * 右上固定「跳過」，下方一顆大的繼續鈕（動作 next），大立繪置中、紅章評級貼在右上。
+ * 新文案走翻譯鍵（i18n-requests/academy-grad-seq-1224.json），語系檔還沒收之前退回這裡的繁中。
+ */
+import type { AcademyFlowTextLookup, AcademyFlowViewState } from '../core/AcademyFlowView';
+import { gradKey, gradTextOf } from '../core/AcademyGradScreenText';
+import { uxBackdrop, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+
+export const ACADEMY_GRAD_SEQ_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    [gradKey('skip')]: '跳過',
+    [gradKey('tag.str')]: '猛將預備',
+    [gradKey('tag.lea')]: '統帥預備',
+    [gradKey('tag.int')]: '謀士預備',
+    [gradKey('tag.pol')]: '內政幹才',
+    [gradKey('tag.cha')]: '魅力人選',
+    [gradKey('tag.warrior')]: '武官路線',
+    [gradKey('tag.scholar')]: '文官路線',
+};
+
+/** 成績單標籤是引擎給的繁中字（NurtureSystem.graduationTags），畫面上換成翻譯鍵 */
+const TAG_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
+    Object.entries(ACADEMY_GRAD_SEQ_FALLBACK_ZH_TW).filter(([k]) => k.startsWith(gradKey('tag.'))).map(([k, v]) => [v, k]),
+);
+
+export interface AcademyGradSeqInput {
+    readonly stage: 'ceremony' | 'reportCard';
+    readonly view: AcademyFlowViewState;
+    readonly heroId: string;
+    readonly heroName: string;
+    readonly grade: string;
+}
+
+const BG = 'life/scenes/edu_academy';
+const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+const PAD = 10;
+const GAP = 10;
+const TAP = 60;
+const BTN_H = 64;
+const STAT_ROW = 22;
+const LINE = 21;
+const TAG_H = 40;
+const HERO_MAX = 320;
+
+function textOf(lookup: AcademyFlowTextLookup, key: string): string {
+    const localized = lookup(key);
+    return localized === key ? (ACADEMY_GRAD_SEQ_FALLBACK_ZH_TW[key] ?? gradTextOf(lookup, key)) : localized;
+}
+
+export function academyGradSeqScreen(
+    width: number, height: number, input: AcademyGradSeqInput, lookup: AcademyFlowTextLookup, insets: UxInsets = ZERO,
+): { frame: UxFrame; items: UxItem[] } {
+    const f = uxFrame(width, height, insets);
+    const out: UxItem[] = uxBackdrop(f, BG, 0.42);
+    const { x, y, w, h } = f.safe;
+    const iw = w - PAD * 2;
+    const left = x + PAD;
+    const ceremony = input.stage === 'ceremony';
+    const texts = input.view.texts;
+    const t = (name: string): string => texts[name] ?? '';
+
+    const skip = textOf(lookup, gradKey('skip'));
+    const skipW = Math.max(TAP * 2, Math.ceil(uxTextWidth(skip, 16) * 1.5 + 24));
+    out.push({ k: 'button', name: 'GradSeqSkip', action: 'skip', style: 'dark', label: skip, size: 16, x: x + w - PAD - skipW, y: y + PAD, w: skipW, h: TAP });
+    const titleW = iw - skipW - GAP;
+    const title = gradTextOf(lookup, ceremony ? 'ui.academy.ceremony.title' : gradKey('report.title'));
+    out.push({ k: 'text', text: title, size: 22, color: 'cream', bold: true, x: left, y: y + PAD, w: titleW, h: 32 });
+    out.push({ k: 'text', text: input.heroName, size: 16, color: 'dim', x: left, y: y + PAD + 34, w: titleW, h: 24 });
+
+    const btnY = y + h - PAD - BTN_H;
+    out.push({ k: 'button', name: 'GradSeqNext', action: 'next', style: 'gold', label: t(ceremony ? 'ceremonyNextLabel' : 'reportNextLabel'), size: 20, x: left, y: btnY, w: iw, h: BTN_H });
+
+    const cardY = y + PAD + TAP + GAP;
+    const cardH = btnY - GAP - cardY;
+    out.push({ k: 'box', style: 'paper', x: left, y: cardY, w: iw, h: cardH });
+    const cx = left + 12;
+    const cw = iw - 24;
+    const line = (text: string, size: number, lh: number, cy: number, bold = false): void => {
+        out.push({ k: 'text', text, size, color: 'ink', bold, align: 'center', x: cx, y: cy, w: cw, h: lh });
+    };
+
+    // 立繪以下的內容先量高度，剩下的給立繪
+    const prefix = ceremony ? 'ceremony' : 'report';
+    const stats: { label: string; value: string; fill: number }[] = [];
+    for (let i = 0; t(`${prefix}StatName${i}`); i++) {
+        stats.push({ label: t(`${prefix}StatName${i}`), value: t(`${prefix}StatValue${i}`), fill: input.view.fills?.[`${prefix}StatFill${i}`] ?? 0 });
+    }
+    const head: string[] = ceremony
+        ? [t('ceremonySummary'), t('ceremonyHonor')]
+        : [t('reportScore'), t('reportTotal'), t('reportSeasons'), t('reportPenalty')];
+    const headLines = head.filter((s) => s !== '');
+    const lines: string[] = [];
+    for (let i = 0; ceremony && i < 6; i++) if (t(`ceremonyLine${i}`)) lines.push(t(`ceremonyLine${i}`));
+    const sectionTitle = ceremony ? t('ceremonySectionTitle') : '';
+    const note = sectionTitle ? uxFitText(t('ceremonySectionNote'), cw, 66, 15, 13) : null;
+    const sectionH = note ? 8 + 24 + note.height + lines.length * LINE : 0;
+    const tags: string[] = [];
+    for (let i = 0; !ceremony && i < 3; i++) {
+        const raw = t(`reportTag${i}`);
+        if (raw) tags.push(TAG_KEYS[raw] ? textOf(lookup, TAG_KEYS[raw]) : raw);
+    }
+    const bodyH = headLines.length * LINE + 6 + stats.length * STAT_ROW + sectionH + (tags.length ? TAG_H + 8 : 0);
+
+    let cy = cardY + 10;
+    const heroH = Math.round(Math.max(96, Math.min(HERO_MAX, cardH - 24 - bodyH)));
+    const heroW = Math.min(cw, Math.round(heroH * 0.85));
+    const hx = left + (iw - heroW) / 2;
+    out.push({ k: 'image', path: '', bright: 1, x: hx, y: cy, w: heroW, h: heroH, portrait: { id: input.heroId, x: hx, y: cy, w: heroW, h: heroH } });
+    const stamp = 76;
+    out.push({ k: 'box', style: 'stickHead', x: left + iw - 12 - stamp, y: cy, w: stamp, h: stamp });
+    out.push({ k: 'text', text: input.grade, size: 40, color: 'cream', bold: true, align: 'center', x: left + iw - 12 - stamp, y: cy + 10, w: stamp, h: 56 });
+    cy += heroH + 4;
+
+    headLines.forEach((s) => { line(s, 15, LINE, cy, true); cy += LINE; });
+    cy += 6;
+    const labelW = 72;
+    const valueW = 44;
+    stats.forEach((s) => {
+        out.push({ k: 'text', text: s.label, size: 14, color: 'ink', x: cx, y: cy, w: labelW, h: 20 });
+        const bx = cx + labelW + 8;
+        const bw = cw - labelW - valueW - 16;
+        out.push({ k: 'box', style: 'bar', x: bx, y: cy + 5, w: bw, h: 10 });
+        out.push({ k: 'box', style: 'barFill', x: bx, y: cy + 5, w: bw * Math.max(0, Math.min(1, s.fill)), h: 10 });
+        out.push({ k: 'text', text: s.value, size: 14, color: 'ink', align: 'right', x: cx + cw - valueW, y: cy, w: valueW, h: 20 });
+        cy += STAT_ROW;
+    });
+
+    if (note) {
+        cy += 8;
+        const infoW = 108;
+        out.push({ k: 'text', text: sectionTitle, size: 16, color: 'red', bold: true, x: cx, y: cy, w: cw - infoW - 8, h: 22 });
+        out.push({ k: 'text', text: t('ceremonyStepInfo'), size: 13, color: 'ink', align: 'right', x: cx + cw - infoW, y: cy, w: infoW, h: 22 });
+        cy += 24;
+        out.push({ k: 'text', text: t('ceremonySectionNote'), size: note.size, color: 'ink', wrap: true, valign: 'top', align: 'center', x: cx, y: cy, w: cw, h: note.height });
+        cy += note.height;
+        lines.forEach((s) => { line(s, 14, LINE - 1, cy); cy += LINE; });
+    }
+
+    if (tags.length) {
+        cy += 8;
+        const tw = (cw - GAP * 2) / 3;
+        const start = cx + (cw - (tags.length * tw + (tags.length - 1) * GAP)) / 2;
+        tags.forEach((s, i) => {
+            const tx = start + i * (tw + GAP);
+            out.push({ k: 'box', style: 'tag', x: tx, y: cy, w: tw, h: TAG_H });
+            out.push({ k: 'text', text: s, size: 14, color: 'cream', bold: true, align: 'center', x: tx + 3, y: cy + 9, w: tw - 6, h: 22 });
+        });
+    }
+    return { frame: f, items: out };
+}

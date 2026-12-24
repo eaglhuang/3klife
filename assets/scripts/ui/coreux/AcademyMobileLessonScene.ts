@@ -3,6 +3,7 @@
  * AcademyMobileLessonScene — 學府手機版「上課演出」（全螢幕蓋層，引擎結算後才建立，不影響結果）。
  * 時間軸與分配在 AcademyLessonTimeline／AcademyLessonSplit（純函式）；這裡只負責畫面。
  * 單一 tween 推進時間，每幀只改節點的位置／縮放／角度／透明度，不重建節點、不換圖。
+ * 各課動作、道具剪影、大成功與失手反應在 AcademyLessonActs（資料）與 LessonActRig（節點）。
  *
  * 生命週期：演完停在結算條 LESSON_HOLD_MS 毫秒（或玩家點一下／按跳過）後淡出 0.2 秒，本場景「自己銷毀」再呼叫 onDone；
  * 所以 onDone 被呼叫時全螢幕擋點擊的節點已經不在。呼叫端之後再呼叫 handle.dispose() 無作用，也安全。
@@ -21,8 +22,13 @@ import {
     chibiOf, courseIconOf, headOf, sceneOf, studentChibiOf, studentHeroOf, studentShadowOf,
 } from './AcademyMobileArt';
 import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
-import { LESSON_CHUNK_LIFE_MS, LessonClock, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha } from './AcademyLessonTimeline';
-import type { LessonParticle, LessonPoint } from './AcademyLessonTimeline';
+import { LessonActRig } from './AcademyMobileFx';
+import { LESSON_BOTCH_MS } from './AcademyLessonActs';
+import {
+    LESSON_CHUNK_LIFE_MS, LESSON_CHUNK_RISE_MS, LESSON_FLOAT_PEAK, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs,
+    lessonFloatHalfWidth, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats,
+} from './AcademyLessonTimeline';
+import type { LessonFloatBox, LessonParticle, LessonPoint } from './AcademyLessonTimeline';
 import { MOBILE_STAT_COLOR, PALETTE_BAR_TRACK, PALETTE_FX_TEXT, PALETTE_INK, PALETTE_RESULT_TEXT } from './AcademyMobilePalette';
 
 /** 候選載圖等多久（毫秒）還沒好就先用替代畫面開演 */
@@ -40,9 +46,6 @@ const BTN_H = 68;
 /** 數字滾動時數值放大的持續時間（毫秒） */
 const ROLL_POP_MS = 260;
 
-type ActStyle = 'jump' | 'thrust' | 'sway';
-const ACT_STYLE: Record<AcademyStatKey, ActStyle> = { str: 'thrust', int: 'sway', lea: 'sway', pol: 'sway', cha: 'jump' };
-
 interface Actor {
     root: Node;
     id: string;
@@ -57,7 +60,9 @@ interface Actor {
     starOp: UIOpacity;
 }
 
-interface ChunkView { node: Node; op: UIOpacity; halo: Node; haloOp: UIOpacity; label: Label; source: string; value: number; fromX: number; fromY: number }
+interface ChunkView { node: Node; op: UIOpacity; halo: Node; haloOp: UIOpacity; label: Label; source: string; value: number; fromX: number; fromY: number; text: string; size: number }
+/** 飄字描邊寬（設計單位；字寬估算時左右各留一次） */
+const FLOAT_OUTLINE = 12;
 
 let sceneSeq = 0;
 
@@ -147,28 +152,6 @@ function drawLessonParticles(g: Graphics, list: readonly LessonParticle[], arc: 
 
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-
-interface ActPose { dx: number; dy: number; sx: number; sy: number; rot: number; star: number }
-
-/**
- * 單次動作的姿態（t 為該次內、已扣掉錯開延遲的進度 0～1）：
- * 0～0.3 準備（下蹲蓄力）→ 0.3～0.7 動作（跳，或揮、前後移動）→ 0.7～1 成果（彈起＋星光）。
- * side：學員在左為 1、陪練在右為 -1（前進方向朝中間）。
- */
-function actPose(style: ActStyle, t: number, side: number): ActPose {
-    if (t < 0.3) {
-        const k = t / 0.3;
-        return { dx: 0, dy: 0, sx: lerp(1, 1.08, k), sy: lerp(1, 0.84, k), rot: 0, star: 0 };
-    }
-    if (t < 0.7) {
-        const s = Math.sin(((t - 0.3) / 0.4) * Math.PI);
-        if (style === 'jump') return { dx: 0, dy: 80 * s, sx: 1 - 0.04 * s, sy: 1 + 0.06 * s, rot: 0, star: 0 };
-        if (style === 'thrust') return { dx: side * 64 * s, dy: 0, sx: 1, sy: 1, rot: -side * 6 * s, star: 0 };
-        return { dx: side * 18 * s, dy: -6 * s, sx: 1, sy: 1, rot: -side * 12 * s, star: 0 };
-    }
-    const b = Math.sin(((t - 0.7) / 0.3) * Math.PI);
-    return { dx: 0, dy: 24 * b, sx: 1 + 0.06 * b, sy: 1 - 0.04 * b, rot: 0, star: b };
-}
 
 export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, onDone: () => void): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
@@ -316,6 +299,15 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 學員站最前面（陪練在旁邊、稍後面）
     if (studentNode) (studentNode as Node).setSiblingIndex(stage.children.length - 1);
 
+    // 道具與反應：疊在自己的角色正上方（後面的角色道具不蓋到前面的人）
+    const rigs: LessonActRig[] = actors.map((a, idx) => {
+        const great = hasBurst && (a === student || a.burst);
+        const rig = new LessonActRig(stage, input.stat, input.failed ? 'fail' : great ? 'great' : 'good', idx, a.h, a.homeX, a.homeY, a.homeX < 0 ? 1 : -1);
+        rig.root.setSiblingIndex(a.root.getSiblingIndex() + 1);
+        rig.root.active = a.root.active;
+        return rig;
+    });
+
     // 背景圖：橫圖置中裁切滿版；載到才換上，等太久先開演
     const sceneReady = loadFrame(sceneOf(input.stat)).then((f) => {
         if (f) {
@@ -391,8 +383,12 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 實際增量 = 訓練後 − 訓練前（上限截掉時會小於引擎 total）；數字加總一定等於它
     const gain = input.failed ? 0 : Math.max(0, input.after - input.before);
     const barW = Math.min(W / u - 20, 370);
-    const barH = 148;
+    // 成果卡三列（由上而下）：能力名／進度條／數值與增量；列間距 14、上下留白 15，整張卡均勻分布
+    const barH = 176;
     const barY = -H * 0.26;
+    const barRowStatY = barH / 2 - 15 - 23;
+    const barRowTrackY = barRowStatY - 23 - 14 - 15;
+    const barRowFootY = barRowTrackY - 15 - 14 - 21;
     const bar = mk(root, 'Settle', barW, barH, 0, barY);
     bar.setScale(u, u, 1);
     const barOp = bar.addComponent(UIOpacity);
@@ -413,14 +409,16 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 沒有增量就不寫「+0」：失敗寫沒練成，已達上限只寫能力名
     const headText = gain > 0 ? input.texts.statName + ' +' + gain + (mentorSum > 0 ? '  (+' + mentorSum + ')' : '')
         : input.failed ? input.texts.statName + '  ' + input.texts.failed : input.texts.statName;
-    shrink(mkLabel(bar, 'Stat', headText, 34, new Color().fromHEX(PALETTE_RESULT_TEXT), -barW / 2 + 16, 48, barW - 32, true), barW - 32);
+    shrink(mkLabel(bar, 'Stat', headText, 34, new Color().fromHEX(PALETTE_RESULT_TEXT), -barW / 2 + 16, barRowStatY, barW - 32, true), barW - 32);
     const trackW = barW - 32;
-    fillRect(bar, 'TrackEdge', trackW + 8, 30, 0, 18, new Color().fromHEX(PALETTE_INK));
-    fillRect(bar, 'Track', trackW, 22, 0, 18, new Color().fromHEX(PALETTE_BAR_TRACK));
+    fillRect(bar, 'TrackEdge', trackW + 8, 30, 0, barRowTrackY, new Color().fromHEX(PALETTE_INK));
+    fillRect(bar, 'Track', trackW, 22, 0, barRowTrackY, new Color().fromHEX(PALETTE_BAR_TRACK));
     const statHex = MOBILE_STAT_COLOR[input.stat as AcademyStatKey] ?? MOBILE_STAT_COLOR.str;
-    const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, 18, new Color().fromHEX(statHex), true);
-    const valueLabel = mkLabel(bar, 'Value', String(input.before), 30, new Color().fromHEX(PALETTE_RESULT_TEXT), 0, -14, barW);
+    const fill = fillRect(bar, 'Fill', trackW, 22, -trackW / 2, barRowTrackY, new Color().fromHEX(statHex), true);
     const capOf = Math.max(1, input.cap, input.after, input.before);
+    // 第三列左邊是數值（寬度依最大可能的字數預留），右邊是增量；增量太長就縮字
+    const valueReserve = Math.ceil((String(capOf).length * 2 + 3) * 30 * 0.62) + 8;
+    const valueLabel = mkLabel(bar, 'Value', String(input.before), 30, new Color().fromHEX(PALETTE_RESULT_TEXT), -barW / 2 + 16, barRowFootY, valueReserve, true);
     let shownValue = NaN;
     const fillTo = (v: number): void => {
         fill.setScale(Math.max(0.001, Math.min(1, v / capOf)), 1, 1);
@@ -433,9 +431,14 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     fillTo(input.before);
     const extraParts = input.split.mentors.filter((m) => m.amount > 0).map((m) => m.name + ' +' + m.amount)
         .concat(input.extraGains.filter((e) => e.amount > 0).map((e) => e.stat.toUpperCase() + ' +' + e.amount));
-    if (extraParts.length > 0) shrink(mkLabel(bar, 'Extra', extraParts.join('   '), 30, new Color(120, 80, 50, 255), 0, -52, barW - 24), barW - 24);
+    if (extraParts.length > 0) {
+        const extraX = -barW / 2 + 16 + valueReserve + 8;
+        const extraW = barW - 16 - valueReserve - 8 - 16;
+        shrink(mkLabel(bar, 'Extra', extraParts.join('   '), 30, new Color(120, 80, 50, 255), extraX, barRowFootY, extraW, true), extraW);
+    }
     const barTargetX = 0;
-    const barTargetY = barY + 30 * u;
+    // 數字飛進結算條時落在進度條上
+    const barTargetY = barY + barRowTrackY * u;
 
     // 數字上升的天花板：標題條下緣再往下 12 px（與標題條同一座標系）
     const titleCeilingY = H / 2 - inset.top - (10 + titleH) * u - 12 * u;
@@ -444,30 +447,45 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // 同一時段、同一能力的併成一個數字（加總不變），避免多顆「+n」擠在同一處
     const chunks = mergeMomentChunks(fitted, (i) => Math.floor(lessonChunkStartMs(i, fitted.length) / LESSON_CHUNK_LIFE_MS), input.split.stat);
     const values = chunks.map((c) => c.value);
-    const chunkViews: ChunkView[] = chunks.map((c, i) => {
+    // 飄字位置：起點在學員／陪練的頭側，先依字寬與同時段錯開排好（最大放大時也不出界、不重疊）
+    const floatMargin = Math.max(inset.left, inset.right) + 12 * u;
+    const floatHalfScreen = W / 2;
+    const floatSize = (v: number): number => (v >= 10 ? 60 : 48);
+    const floatBoxes: LessonFloatBox[] = chunks.map((c, i) => {
         const a = c.source === LESSON_BASE_SOURCE ? student : actors.find((x) => x.id === c.source) || student;
-        const big = c.value >= 10;
+        const side = a.homeX < 0 ? 1 : -1;
+        const size = floatSize(c.value);
+        return {
+            startMs: lessonChunkStartMs(i, chunks.length),
+            x: a.homeX + side * a.h * 0.42,
+            y: a.homeY + a.h * 0.7,
+            halfW: lessonFloatHalfWidth(('+' + c.value).length, size, LESSON_FLOAT_PEAK * u, FLOAT_OUTLINE),
+            halfH: size * 0.5 * LESSON_FLOAT_PEAK * u,
+        };
+    });
+    const floatSpots = placeLessonFloats(floatBoxes, {
+        halfScreen: floatHalfScreen, margin: floatMargin, stepX: 60 * u, stepY: 60 * LESSON_FLOAT_PEAK * u, overlapMs: LESSON_CHUNK_RISE_MS,
+    });
+    const chunkViews: ChunkView[] = chunks.map((c, i) => {
         // 飄字放大 1.5 倍：亮黃字＋深色粗描邊；底層第二圈用能力色描邊
-        const size = big ? 60 : 48;
-        const halo = mkLabel(root, 'NumHalo' + i, '+' + c.value, size, new Color().fromHEX(statHex), 0, 0, 240);
+        const size = floatSize(c.value);
+        const text = '+' + c.value;
+        const halo = mkLabel(root, 'NumHalo' + i, text, size, new Color().fromHEX(statHex), 0, 0, 240);
         const haloOut = halo.node.addComponent(LabelOutline);
         haloOut.color = new Color().fromHEX(statHex);
         haloOut.width = 12;
         const haloOp = halo.node.addComponent(UIOpacity);
         haloOp.opacity = 0;
         halo.node.active = false;
-        const l = mkLabel(root, 'Num' + i, '+' + c.value, size, new Color().fromHEX(PALETTE_FX_TEXT), 0, 0, 240);
+        const l = mkLabel(root, 'Num' + i, text, size, new Color().fromHEX(PALETTE_FX_TEXT), 0, 0, 240);
         const lOut = l.node.addComponent(LabelOutline);
         lOut.color = new Color().fromHEX(PALETTE_INK);
         lOut.width = 4;
         const op = l.node.addComponent(UIOpacity);
         op.opacity = 0;
         l.node.active = false;
-        // 數字起點在學員頭頂旁（側邊），三條車道左中右輪流，相鄰數字不會疊在同一處
-        const lane = (i % 3) - 1;
-        const side = a.homeX < 0 ? 1 : -1;
-        const jx = side * a.h * 0.42 + lane * 44 * u; // 車道間距 ≥ 一個字寬（最大字級 40）
-        return { node: l.node, op, halo: halo.node, haloOp, label: l, source: c.source, value: c.value, fromX: a.homeX + jx, fromY: a.homeY + a.h * 0.7 };
+        const spot = floatSpots[i];
+        return { node: l.node, op, halo: halo.node, haloOp, label: l, source: c.source, value: c.value, fromX: spot.x, fromY: spot.y, text, size };
     });
 
     // ── 按鈕：左下加速、右下跳過（避開安全區）──
@@ -510,53 +528,37 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             flash.active = false;
             setOp(burstOp, ph.phase === 'enter' ? (1 - ph.t) * 255 : 0);
         }
-        const style = ACT_STYLE[input.stat] || 'sway';
-        actors.forEach((a, idx) => {
+        for (let idx = 0; idx < actors.length; idx++) {
+            const a = actors[idx];
+            const rig = rigs[idx];
+            // 陪練圖晚到才啟用：道具跟著出現
+            rig.root.active = a.root.active;
             // 進場不淡入、不從場外滑入：第一格人物就在位置上（不會空場地）
             setOp(a.op, 255);
-            let dx = 0;
-            let dy = 0;
-            let rot = 0;
-            let sx = 1;
-            let sy = 1;
-            let starA = 0;
+            const side = a.homeX < 0 ? 1 : -1;
+            const pz = rig.pose(ms);
+            const dx = side * pz.dx * a.h;
+            const dy = pz.dy * a.h;
+            let rot = -side * pz.lean;
             if (ph.phase === 'burst' && a.burst && hasBurst) {
                 setOp(a.op, 255 * (0.3 + 0.7 * ph.t));
-                dx = 0;
                 rot = Math.sin(ph.t * 40) * 6;
-            }
-            if (ph.phase === 'act' && !input.failed) {
-                // 三段一次：準備（下蹲）→ 動作（跳／揮）→ 成果（彈起＋星光）；學員與陪練依序錯開
-                const delay = 0.12 * idx;
-                const lt = Math.max(0, Math.min(1, (ph.actT - delay) / (1 - delay)));
-                const pz = actPose(style, lt, a.homeX < 0 ? 1 : -1);
-                dx += pz.dx;
-                dy += pz.dy;
-                rot += pz.rot;
-                sx = pz.sx;
-                sy = pz.sy;
-                starA = pz.star;
-            }
-            if (input.failed && (ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done')) {
-                dy = -6;
-                rot = idx === 0 ? -8 : -4;
-                dx = idx === 0 ? Math.sin(ms / 60) * 3 : 0;
             }
             a.root.setPosition(a.homeX + dx, a.homeY + dy, 0);
             a.root.setRotationFromEuler(0, 0, rot);
             let sc = 1;
             if (ph.phase === 'burst' && a.burst && hasBurst) sc = 1 + 0.12 * Math.abs(Math.sin(ph.t * 20));
             else if (a.burst && hasBurst && ph.phase === 'enter') sc = lerp(1.12, 1, ph.t);
-            a.root.setScale(sc * sx, sc * sy, 1);
+            a.root.setScale(sc * pz.sx, sc * pz.sy, 1);
             if (a.auraOp) {
                 const on = hasBurst && (ph.phase === 'burst' || (ph.phase === 'enter' && ph.t < 0.6));
                 setOp(a.auraOp, on ? (ph.phase === 'burst' ? ph.t : 1 - ph.t / 0.6) * 255 : 0);
                 if (a.aura) a.aura.setRotationFromEuler(0, 0, ms * 0.12);
             }
-            setOp(a.starOp, starA * 255);
-            const ss = 0.6 + 0.6 * starA;
+            setOp(a.starOp, pz.star * 255);
+            const ss = 0.6 + 0.6 * pz.star;
             a.star.setScale(ss, ss, 1);
-        });
+        }
         const parts = lessonParticlesAt(ms, heads, sky);
         const arcA = lessonRainbowAlpha(ms, burstActors.length);
         if (parts.length > 0 || arcA > 0 || fxDirty) {
@@ -578,20 +580,23 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
                 const pop = st.t < 0.25 ? Math.sin((st.t / 0.25) * Math.PI) * 0.25 : 0;
                 const s = 0.6 + 0.5 * e + pop;
                 const alpha = 255 * Math.max(0, Math.min(1, (titleCeilingY - rawY) / (40 * u)));
-                for (const n of [c.halo, c.node]) { n.setPosition(c.fromX, Math.min(rawY, titleCeilingY), 0); n.setScale(s * u, s * u, 1); }
+                // 依此刻的字寬夾進畫面（含彈跳放大）
+                const cx = clampFloatX(c.fromX, lessonFloatHalfWidth(c.text.length, c.size, s * u, FLOAT_OUTLINE), floatHalfScreen, floatMargin);
+                for (const n of [c.halo, c.node]) { n.setPosition(cx, Math.min(rawY, titleCeilingY), 0); n.setScale(s * u, s * u, 1); }
                 setOp(c.op, alpha);
                 setOp(c.haloOp, alpha);
             } else {
                 const e = st.t * st.t;
-                const px = lerp(c.fromX, barTargetX, e);
-                const py = lerp(Math.min(c.fromY + 70, titleCeilingY), barTargetY, e);
                 const s = lerp(1.1, 0.5, e);
+                const px = clampFloatX(lerp(c.fromX, barTargetX, e), lessonFloatHalfWidth(c.text.length, c.size, s * u, FLOAT_OUTLINE), floatHalfScreen, floatMargin);
+                const py = lerp(Math.min(c.fromY + 70, titleCeilingY), barTargetY, e);
                 for (const n of [c.halo, c.node]) { n.setPosition(px, py, 0); n.setScale(s * u, s * u, 1); }
                 setOp(c.op, 255 * (1 - e * 0.6));
                 setOp(c.haloOp, 255 * (1 - e * 0.6));
             }
         }
-        if (input.failed) setOp(failOp, ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done' ? 255 * (ph.phase === 'act' ? ph.t : 1) : 0);
+        // 失手字樣跟著失手瞬間出現
+        if (input.failed) setOp(failOp, (ms - LESSON_BOTCH_MS) * 1.2);
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
         setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 8) : 255) : 0);
         setOp(moodOp, showBar && ph.phase !== 'act' ? 255 : 0);

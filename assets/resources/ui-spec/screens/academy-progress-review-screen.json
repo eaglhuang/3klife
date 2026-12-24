@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "academy-progress-review-main",
+  "layoutPortrait": "academy-progress-review-main.portrait",
   "skin": "academy-progress-review-default",
   "validation": {
     "devices": [

@@ -37,14 +37,15 @@ export interface MobileRegion { name: string; rect: UxRect }
 export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: MobileFxAnchor[]; regions: MobileRegion[] }
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
-import { MOBILE_STAT_COLOR, PALETTE_BOND, PALETTE_BAR_TRACK, PALETTE_ENERGY_LOW, PALETTE_ENERGY_OK, PALETTE_FX_TEXT } from './AcademyMobilePalette';
+import { MOBILE_STAT_COLOR, PALETTE_BOND, PALETTE_BAR_TRACK, PALETTE_ENERGY_LOW, PALETTE_ENERGY_OK, PALETTE_FX_TEXT, PALETTE_TITLE_BAR, PALETTE_TITLE_TEXT } from './AcademyMobilePalette';
 
 /** 稿件 A 的卡片樣式：米色紙底、深褐框（圓角與框線是 UxStyle 單位，直式除以 2） */
 const INK_EDGE = '#3f2618';
 const CARD: UxPaintSpec = { fill: '#f7ecd0', edge: INK_EDGE, line: 6, radius: 22 };
 const CARD_ON: UxPaintSpec = { fill: '#fff6c9', edge: '#d98a14', line: 8, radius: 22 };
 const CARD_GOLD: UxPaintSpec = { fill: '#fff0b8', edge: INK_EDGE, line: 6, radius: 22 };
-const RIBBON: UxPaintSpec = { fill: '#c23a2b', edge: '#f7ecd0', line: 3, radius: 0 };
+/** 標題列（課程斜角色帶）：深墨底，字用米白（色票在 AcademyMobilePalette） */
+const RIBBON: UxPaintSpec = { fill: PALETTE_TITLE_BAR, edge: PALETTE_TITLE_TEXT, line: 3, radius: 0 };
 const BUBBLE: UxPaintSpec = { fill: '#fbf0d6', edge: '#c29445', line: 6, radius: 20 };
 const BTN_CREAM = { ...CARD, radius: 28, text: '#38230f' };
 const BTN_RED = { fill: '#b33526', edge: INK_EDGE, line: 6, radius: 24, text: '#fff6e0' };
@@ -54,8 +55,11 @@ const BTN_GOLD = { fill: '#f0bd3e', edge: INK_EDGE, line: 6, radius: 20, text: '
 const HERO_TOP = 0.2;
 
 const PAD = 8;
-const TAP = 60;
+/** 按鈕高（設計單位）：360x640 矮機型換算約 0.89 螢幕像素／單位，68 單位 ≈ 60 螢幕像素以上 */
+const TAP = 68;
 const FONT = 14;
+/** 按鈕字級（設計單位）：360x640 約 16 螢幕像素 */
+const BTN_FONT = 16;
 
 /** 要不要用手機版：直式且有手機版資料，而且沒有只有舊版面才畫得出的覆蓋面板（商店、帳本選單、外出結果、說明、清談手牌） */
 export function academyMobileEligible(portrait: boolean, ex: AcademySessionExtra | undefined, helpOpen: boolean, flagOn: boolean): boolean {
@@ -328,9 +332,14 @@ export function academyMobileScreen(
         reg('rest', rectOf(bx, barY, restW, barH));
     }
 
-    // 確認結算：矮卡蓋在圓鈕與最下排的位置
-    if (panelKind === 'confirm' && panel) confirmSheet(out, regions, panel, mobile, circleTop - 4, barY + barH, sx, sw, opts.art);
-    else if (opts.menuOpen) menuSheet(out, regions, ex, f, barY, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
+    // 疊層（確認結算矮卡、選單）開著：底下的按鈕、點圖、區域全部拿掉，只留疊層自己的可點項
+    if (panelKind === 'confirm' && panel) {
+        stripUnderlying(out, regions);
+        confirmSheet(out, regions, panel, mobile, circleTop - 4, barY + barH, sx, sw, opts.art);
+    } else if (opts.menuOpen) {
+        stripUnderlying(out, regions);
+        menuSheet(out, regions, ex, f, barY, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
+    }
     return { frame: f, items: out, fx, regions };
 }
 
@@ -413,7 +422,7 @@ function columnHeads(
 /** 事件／祈禱／打斷的大面板（稿件 C）：左上名牌、右上？與返回、中央半身立繪（cover 置中裁切，不變形）、下方台詞框、全寬選項鈕（左標題、右效果） */
 function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile: AcademyMobileData, panel: NonNullable<AcademySessionExtra['panel']>, opts: AcademyMobileOptions, T: (key: string, fallback: string) => string): void {
     const pad = 12;
-    const btnH = 60;
+    const btnH = TAP;
     const gap = 8;
     const { x: sx, y: sy, w: sw, h: sh } = f.safe;
     const top = sy + 4;
@@ -428,7 +437,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     // 右上：？與返回（位置維持）
     out.push({ k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', label: '？', size: 22, x: helpX, y: top + 4, w: TAP, h: TAP });
     regions.push({ name: 'help', rect: rectOf(helpX, top + 4, TAP, TAP) });
-    out.push({ k: 'button', name: 'MobileBack', action: 'leave', style: 'danger', label: T('back', '返回'), size: FONT, icon: 'left', x: backX, y: top + 4, w: backW, h: TAP });
+    out.push({ k: 'button', name: 'MobileBack', action: 'leave', style: 'danger', label: T('back', '返回'), size: BTN_FONT, icon: 'left', x: backX, y: top + 4, w: backW, h: TAP });
     regions.push({ name: 'back', rect: rectOf(backX, top + 4, backW, TAP) });
     // 由下往上排：選項鈕 → 台詞框 → 立繪（立繪的下緣接在台詞框上緣，cover 置中裁切，不變形）
     const nBtn = panel.buttons.length;
@@ -470,7 +479,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
 /** 結算確認矮卡：米色卡＋左上斜角色帶（學員頭像與名字）＋內文置中＋全寬金鈕 */
 function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, top: number, bottom: number, sx: number, sw: number, art: MobileArt): void {
     const pad = 12;
-    const btnH = 60;
+    const btnH = TAP;
     const ribbonH = 36;
     const x = sx + PAD;
     const w = sw - PAD * 2;
@@ -493,20 +502,29 @@ function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable
     regions.push({ name: 'panel', rect: rectOf(x, top, w, h) });
 }
 
+/** 疊層開著時拿掉底下所有可點項（按鈕、帶 action 的圖、點擊區），畫面還看得到但點不到 */
+function stripUnderlying(out: UxItem[], regions: MobileRegion[]): void {
+    for (let i = out.length - 1; i >= 0; i--) {
+        const it = out[i];
+        if (it.k === 'button' || (it.k === 'image' && !!it.action)) out.splice(i, 1);
+    }
+    regions.length = 0;
+}
+
 /** 選單：外出、食堂、夏訓、學識帳本（兩欄），點外面或「關閉」收起 */
 function menuSheet(out: UxItem[], regions: MobileRegion[], ex: AcademySessionExtra, f: UxFrame, barY: number, sx: number, sw: number, title: string, closeLabel: string): void {
-    void f;
     const entries = (ex.entries ?? []).filter((e) => e.visible);
     const pad = 10;
     const cols = 2;
-    const eh = 56;
+    const eh = TAP;
     const gap = 6;
     const rows = Math.max(1, Math.ceil(entries.length / cols));
     const h = pad + 24 + gap + rows * eh + (rows - 1) * gap + gap + TAP + pad;
     const x = sx + PAD;
     const w = sw - PAD * 2;
     const y = barY - 4 - h;
-    out.push({ k: 'image', path: '', bright: 1, x: sx, y: 0, w: sw, h: barY, action: 'menu' });
+    // 點疊層外面（整個畫面）就收起選單
+    out.push({ k: 'image', path: '', bright: 1, x: 0, y: 0, w: f.w, h: f.h, action: 'menu' });
     out.push({ k: 'box', style: 'paper', x, y, w, h });
     txt(out, title, 17, 'ink', rectOf(x + pad, y + pad, w - pad * 2, 24), { bold: true, align: 'left' });
     const ew = (w - pad * 2 - gap * (cols - 1)) / cols;
@@ -514,7 +532,7 @@ function menuSheet(out: UxItem[], regions: MobileRegion[], ex: AcademySessionExt
         const ex0 = x + pad + (i % cols) * (ew + gap);
         const ey = y + pad + 24 + gap + Math.floor(i / cols) * (eh + gap);
         const inner = ew - 14;
-        const label = fitOneLineSize(e.label, inner, 17, FONT);
+        const label = fitOneLineSize(e.label, inner, 17, BTN_FONT);
         const sub = e.sub ? entrySub(e, FONT, inner) : null;
         out.push({
             k: 'button', name: `MobileEntry${i}`, action: e.action, style: 'row', label: sessionClip(e.label, label, inner),

@@ -1,0 +1,13 @@
+{
+  "task": "academy-grad-seq-1224",
+  "requests": [
+    { "key": "ui.academy.gradscr.skip", "zhTW": "跳過", "screen": "academy", "maxWidth": 6, "note": "結業典禮／成績單右上的跳過鈕；直接看結業結算。" },
+    { "key": "ui.academy.gradscr.tag.str", "zhTW": "猛將預備", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（武力）。" },
+    { "key": "ui.academy.gradscr.tag.lea", "zhTW": "統帥預備", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（統率）。" },
+    { "key": "ui.academy.gradscr.tag.int", "zhTW": "謀士預備", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（智力）。" },
+    { "key": "ui.academy.gradscr.tag.pol", "zhTW": "內政幹才", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（政治）。" },
+    { "key": "ui.academy.gradscr.tag.cha", "zhTW": "魅力人選", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（魅力）。" },
+    { "key": "ui.academy.gradscr.tag.warrior", "zhTW": "武官路線", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（職能路線：武官）。" },
+    { "key": "ui.academy.gradscr.tag.scholar", "zhTW": "文官路線", "screen": "academy", "maxWidth": 8, "note": "成績單畢業標籤（職能路線：文官）。" }
+  ]
+}
