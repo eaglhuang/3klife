@@ -27,11 +27,17 @@ export interface PremiumButtonSpec {
 
 export interface PremiumProgressSpec {
     track: string;
-    fills: Record<string, string>;
+    /** One fill texture, tinted per ability. */
+    fill: string;
+    /** Track texture size [w, h] in pixels. */
     texture: [number, number];
+    /** Fill texture size [w, h] in pixels. */
+    fillTexture: [number, number];
     cssSize: [number, number];
     /** Fill area inset [left, top, right, bottom] inside the track, in texture pixels. */
     fillInset: [number, number, number, number];
+    /** Named tint colors (hex) for the fill; a component may also pass its own color. */
+    tints: Record<string, string>;
     label: string;
 }
 
@@ -59,6 +65,8 @@ export interface PremiumKitSpec {
     progress: PremiumProgressSpec;
     frames: Record<string, { skin: string; texture: [number, number] }>;
     placeholders: Record<string, PremiumPlaceholderSpec>;
+    /** Reserved: one shared sprite material path (sheen later). Empty = none. */
+    sharedMaterial: string;
 }
 
 export interface PremiumKitManifest extends UISkinManifest {
@@ -168,12 +176,17 @@ export interface PremiumBarLayout {
     trackScale: number;
     trackSpriteWidth: number;
     fillScale: number;
+    fillSpriteHeight: number;
     /** 0 means the fill is hidden. */
     fillSpriteWidth: number;
     /** Left edge of the fill, relative to the node center. */
     fillX: number;
 }
 
+/**
+ * The whole bar is one uniform node scale, so the nine-slice side borders grow with the
+ * display height (a 2x taller bar has 2x side borders) without any extra rule.
+ */
 export function layoutPremiumBar(
     spec: PremiumProgressSpec,
     fillBorder: [number, number, number, number],
@@ -183,11 +196,12 @@ export function layoutPremiumBar(
     height?: number,
 ): PremiumBarLayout {
     const texH = spec.texture[1];
+    const fillH = spec.fillTexture[1];
     const [left, top, right, bottom] = spec.fillInset;
     const h = height ?? spec.cssSize[1] / cssScale;
     const trackScale = h / texH;
     const w = width ?? spec.cssSize[0] / cssScale;
-    const fillScale = (texH - top - bottom) * trackScale / texH;
+    const fillScale = (texH - top - bottom) * trackScale / fillH;
     const full = Math.max(0, w - (left + right) * trackScale) / fillScale;
     const clamped = ratio > 0 ? Math.min(1, ratio) : 0;
     // A nine-slice sprite narrower than its two caps would fold over itself.
@@ -198,6 +212,7 @@ export function layoutPremiumBar(
         trackScale,
         trackSpriteWidth: w / trackScale,
         fillScale,
+        fillSpriteHeight: fillH,
         fillSpriteWidth,
         fillX: -w / 2 + left * trackScale,
     };

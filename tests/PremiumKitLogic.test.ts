@@ -60,34 +60,58 @@ export function createPremiumKitLogicSuite(): TestSuite {
 
     suite.test('progress fill clamps to the track and hides at zero', () => {
         const spec = loadManifest().kit.progress;
-        const at = (ratio: number) => layoutPremiumBar(spec, [0, 20, 0, 20], ratio, 1, 300, 22);
+        const at = (ratio: number) => layoutPremiumBar(spec, [0, 10, 0, 10], ratio, 1, 300, 22);
         assert.equals(at(0).fillSpriteWidth, 0);
         assert.equals(at(Number.NaN).fillSpriteWidth, 0);
-        assert.equals(at(0.001).fillSpriteWidth, 40);
+        assert.equals(at(0.001).fillSpriteWidth, 20);
         assert.equals(at(2).fillSpriteWidth, at(1).fillSpriteWidth);
         const full = at(1);
         assert.isTrue(full.fillX + full.fillSpriteWidth * full.fillScale <= 150);
     });
 
-    suite.test('config without a texture path is covered by a code placeholder', () => {
+    suite.test('each slot has a shipped texture or a code placeholder; shipped meta matches the config', () => {
         const { slots, kit } = loadManifest();
-        const ids = [
-            ...KINDS.map((k) => kit.buttons[k].skin),
-            kit.progress.track,
-            ...Object.values(kit.progress.fills),
-            kit.frames.gold.skin,
-        ];
-        for (const id of ids) {
-            const slot = slots[id];
-            const paths = slot.kind === 'button-skin' ? [slot.normal, slot.pressed, slot.disabled, slot.selected] : [slot.kind === 'sprite-frame' ? slot.path : undefined];
-            for (const path of paths) {
-                assert.equals(path ?? '', '', `${id} path must be empty until a real texture is shipped`);
-            }
-            assert.isTrue(kit.placeholders[id] !== undefined, `${id} needs a placeholder`);
-        }
+        const check = (file: string, border: number[], size: [number, number]) => {
+            const png = fs.readFileSync(path.join(RESOURCES, `${file}.png`));
+            const meta = JSON.parse(fs.readFileSync(path.join(RESOURCES, `${file}.png.meta`), 'utf8'));
+            const data = meta.subMetas.f9941.userData;
+            assert.equals([data.borderTop, data.borderRight, data.borderBottom, data.borderLeft].join(), border.join(), file);
+            assert.equals([data.width, data.height].join(), size.join(), file);
+            assert.equals([png.readUInt32BE(16), png.readUInt32BE(20)].join(), size.join(), `${file} png`);
+        };
+        const sizeFor = (id: string): [number, number] => {
+            if (id === kit.progress.track) return kit.progress.texture;
+            if (id === kit.progress.fill) return kit.progress.fillTexture;
+            if (id === kit.frames.gold.skin) return kit.frames.gold.texture;
+            return [0, 0];
+        };
         for (const kind of KINDS) {
-            for (const label of Object.values(kit.buttons[kind].labels)) assert.equals(slots[label]?.kind, 'label-style', label);
+            const spec = kit.buttons[kind];
+            const slot = slots[spec.skin];
+            if (slot.kind !== 'button-skin') throw new Error(`${spec.skin} is not a button skin`);
+            for (const state of [slot.normal, slot.pressed, slot.disabled, slot.selected]) {
+                if (state) check(state, slot.border ?? [], spec.texture);
+                else assert.isTrue(kit.placeholders[spec.skin] !== undefined, `${spec.skin} placeholder`);
+            }
+            for (const label of Object.values(spec.labels)) assert.equals(slots[label]?.kind, 'label-style', label);
         }
+        const sprites = [kit.progress.track, kit.progress.fill, kit.frames.gold.skin];
+        for (const id of sprites) {
+            const slot = slots[id];
+            if (slot.kind !== 'sprite-frame') throw new Error(`${id} is not a sprite frame`);
+            if (slot.path) check(slot.path, slot.border ?? [], sizeFor(id));
+            else assert.isTrue(kit.placeholders[id] !== undefined, `${id} placeholder`);
+        }
+        assert.equals(Object.keys(kit.progress.tints).join(), 'gold,jade,violet');
+        assert.equals(typeof kit.sharedMaterial, 'string');
+    });
+
+    suite.test('bar side borders scale with the display height (uniform node scale)', () => {
+        const spec = loadManifest().kit.progress;
+        const short = layoutPremiumBar(spec, [0, 10, 0, 10], 0.5, 1, 300, 22);
+        const tall = layoutPremiumBar(spec, [0, 10, 0, 10], 0.5, 1, 300, 44);
+        assert.isTrue(Math.abs(tall.trackScale / short.trackScale - 2) < 1e-9, 'track scale doubles');
+        assert.isTrue(Math.abs(tall.fillScale / short.fillScale - 2) < 1e-9, 'fill scale doubles');
     });
 
     suite.test('placeholder plate: lit top, shaded bottom, rounded corners, solid middle', () => {
