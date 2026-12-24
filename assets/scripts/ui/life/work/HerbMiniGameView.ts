@@ -424,14 +424,25 @@ export class HerbMiniGameView extends Component {
         g.strokeColor = C_INK;
         g.lineWidth = 3;
         g.fillColor = C_HERB;
+        // GraphicsComponent 沒有 save／translate／rotate／restore，改用手算旋轉後的橢圓頂點
+        const SEG = 24;
         for (const [dx, dy, rot] of [[-s * 0.55, s * 0.25, -0.6], [s * 0.55, s * 0.25, 0.6], [0, s * 0.45, 0]] as Array<[number, number, number]>) {
-            g.save();
-            g.translate(dx, dy);
-            g.rotate(rot);
-            g.ellipse(0, 0, s * 0.42, s * 0.62);
+            const c = Math.cos(rot);
+            const sn = Math.sin(rot);
+            const rx = s * 0.42;
+            const ry = s * 0.62;
+            for (let i = 0; i <= SEG; i++) {
+                const t = (i / SEG) * Math.PI * 2;
+                const x = rx * Math.cos(t);
+                const y = ry * Math.sin(t);
+                const px = dx + x * c - y * sn;
+                const py = dy + x * sn + y * c;
+                if (i === 0) g.moveTo(px, py);
+                else g.lineTo(px, py);
+            }
+            g.close();
             g.fill();
             g.stroke();
-            g.restore();
         }
         g.moveTo(0, -s * 0.9);
         g.lineTo(0, s * 0.1);
