@@ -130,6 +130,7 @@ import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleSt
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
 import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
+import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
@@ -4735,6 +4736,10 @@ export class LifeProtoScene extends Component {
             const bodyH = this.bodyH(a);
             this.dailyActIcons.sync(a.id, a.view.root, show ? this.dailyActs.iconOf(a.id) : null,
                 bodyH * 0.3, bodyH * 0.4, Math.max(16, bodyH * 0.24));
+            // 念頭小圖：有泡泡或手勢表情時讓開
+            const act = show && !this.gestures[a.id] && !hasLifeBubble(a.view.root) ? this.dailyActs.actOf(a.id) : null;
+            const r = Math.max(8, bodyH * 0.1);
+            this.dailyActIcons.syncThought(a.id, a.view.root, act ? DAILY_ACT_THOUGHTS[act.act] : null, -bodyH * 0.3, bodyH + r, r);
         }
     }
 

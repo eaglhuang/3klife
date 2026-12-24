@@ -15,6 +15,7 @@
  *  - 圖示只用專案現有資源路徑（無圖的動作為 null，見 DAILY_ACT_ICONS）。
  */
 import type { LifeSlot } from '../../core/life/types';
+import type { CityEmote } from './LifeCityQHeadModel';
 
 export type DailyActKind = 'eat' | 'buy' | 'chess' | 'drill' | 'escort' | 'greet';
 
@@ -32,6 +33,16 @@ export const DAILY_ACT_ICONS: Record<DailyActKind, string | null> = {
     drill: 'life/skill-art/sword_dance',
     escort: null, // 缺圖：結伴同行無持物圖
     greet: null, // 缺圖：招手無圖示
+};
+
+/** 找事做時頭上的念頭小圖（沿用城市地圖表情，Graphics 畫）。greet 已有招手的 music 表情，不重複。 */
+export const DAILY_ACT_THOUGHTS: Record<DailyActKind, CityEmote | null> = {
+    eat: 'hungry',
+    buy: 'coin',
+    chess: 'question', // 缺專用圖：棋盤念頭
+    drill: 'exclaim', // 缺專用圖：刀劍念頭
+    escort: 'heart', // 缺專用圖：同行念頭
+    greet: null,
 };
 
 /** 各動作持續秒數區間（含頭尾），實際值會再被 DAILY_ACT_MAX_SECONDS 夾住。 */
