@@ -9,7 +9,7 @@ import { festivalRewardOfRank } from '../assets/scripts/core/systems/nurture/Aca
 import { uxTextWidth, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
 import { phoneCanvas, PHONES } from './helpers/PortraitPhoneScale';
 import { AcademyFestivalPage } from '../assets/scripts/ui/coreux/AcademyFestivalPage';
-import { academyFestivalFieldOf, academyFestivalResultOf, claimAcademyFestivalReward } from '../assets/scripts/core/systems/nurture/AcademyFestivalClaim';
+import { academyFestivalAffinityGains, academyFestivalFieldOf, academyFestivalResultOf, claimAcademyFestivalReward } from '../assets/scripts/core/systems/nurture/AcademyFestivalClaim';
 import { createKnowledgeLedger, earnKnowledge, readKnowledgeLedger, readSnapshotKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { buildKnowledgeLedgerView } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedgerView';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
@@ -240,6 +240,38 @@ export function createAcademyFestivalClaimSuite(): TestSuite {
             assert.equals('confirm', h.log.join());
             assert.isTrue(h.committed().festivalContest === undefined);
         }
+    });
+
+    suite.test('實加好感：快滿的只加到 100、已滿為 0；發獎和畫面用同一份', () => {
+        const base = snapshot();
+        const s = { ...base, schoolMentorBond: { near: 98, full: 100 } };
+        const result = academyFestivalResultOf(s, cast(s));
+        const gains = academyFestivalAffinityGains(s, result, ['near', 'full', 'new', 'near']);
+        const each = result.reward.affinityGain;
+        assert.equals(JSON.stringify([['near', Math.min(2, each)], ['full', 0], ['new', each]]), JSON.stringify(gains.map((g) => [g.generalId, g.delta])));
+        const claimed = claimAcademyFestivalReward(s, result, ['near', 'full', 'new', 'near']);
+        for (const g of gains) assert.equals((s.schoolMentorBond as Record<string, number>)[g.generalId] ?? 0, (claimed.schoolMentorBond![g.generalId] ?? 0) - g.delta);
+    });
+
+    suite.test('舞台上領過不另開領獎畫面；其他情形入帳存檔後開一次；收掉不開、重進不重開', async () => {
+        const run = async (onStage: boolean, finished = true): Promise<string> => {
+            const h = harness(snapshot(), {});
+            (h.fake._deps.festival as unknown as { show: unknown }).show = (input: AcademyFestivalPageInput) => {
+                h.log.push('show');
+                if (onStage) input.onStageReward!();
+                return Promise.resolve(finished);
+            };
+            (h.fake._deps.festival as unknown as { reward: unknown }).reward = async (knowledge: number) => {
+                assert.isTrue(h.committed().festivalContest!.rewardClaimed);
+                h.log.push(`reward:${knowledge === gain(snapshot())}`);
+            };
+            await h.press();
+            await h.enter();
+            return h.log.join();
+        };
+        assert.equals('persist,show,persist,confirm', await run(true));
+        assert.equals('persist,show,persist,reward:true,confirm', await run(false));
+        assert.equals('persist,show', (await run(false, false)).split(',').slice(0, 2).join());
     });
 
     const show = (size: { width: number; height: number }, enabled: boolean, resultOnly = false) => {

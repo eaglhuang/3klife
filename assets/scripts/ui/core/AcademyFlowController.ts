@@ -108,7 +108,7 @@ import { academySessionExtraOf } from './AcademySessionExtra';
 import { academyMobileDataOf, mentorArtIdOf } from './AcademyMobileData';
 import type { AcademyRivalPageInput } from '../coreux/AcademyRivalLayout';
 import { academyFestivalCast, type AcademyFestivalPageInput } from '../coreux/AcademyFestivalLayout';
-import { academyFestivalOwed, academyFestivalResultOf, claimAcademyFestivalReward } from '../../core/systems/nurture/AcademyFestivalClaim';
+import { academyFestivalAffinityGains, academyFestivalOwed, academyFestivalResultOf, claimAcademyFestivalReward } from '../../core/systems/nurture/AcademyFestivalClaim';
 import { festivalRewardOfRank } from '../../core/systems/nurture/AcademyFestivalContest';
 import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
 import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
@@ -308,6 +308,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 風華祭排名賽頁：第 31 回合按確認時演，看完才發獎；回 null＝顯示不了（保留，之後補演），false＝中途收掉 */
     festival?: {
         show(input: AcademyFestivalPageInput): Promise<boolean> | null;
+        /** 沒在勝利舞台上領的（第 4～8 名、簡單結果頁）：已入帳存檔後開統一領獎畫面，收下才 resolve */
+        reward?(knowledge: number, affinity: readonly { generalId: string; delta: number }[]): Promise<void>;
     };
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
@@ -2005,17 +2007,30 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const rank = snap.festivalContest?.rank ?? fresh.rank;
         const result = rank === fresh.rank ? fresh : { ...fresh, rank, reward: festivalRewardOfRank(rank) };
         if (!snap.festivalContest && !(await this._saveFestival(record, { ...snap, festivalContest: { rank, rewardClaimed: false } }))) return false;
+        const affinityIds = (state: Readonly<AcademyStateSnapshot>): string[] =>
+            [...cast.teammates, ...academyCourseRoster(state).map((m) => mentorArtIdOf(m.id) ?? m.id)];
+        let onStage = false;
         const shown = this._deps.festival.show({
             result, cast, studentId: childId, studentName: child?.name ?? childId, studentArtId: artId,
             studentGender: child?.gender, studentAge: child?.age, rewardGranted: true, resultOnly: rank !== fresh.rank,
+            affinity: academyFestivalAffinityGains(snap, result, affinityIds(snap)), onStageReward: () => { onStage = true; },
         });
         if (!shown) return true;
         if (!(await shown)) return false;
         const after = this._store.read();
         if (!after || after.committed.childId !== snap.childId) return false;
-        const sparring = academyCourseRoster(after.committed).map((m) => mentorArtIdOf(m.id) ?? m.id);
-        const claimed = claimAcademyFestivalReward(after.committed, result, [...cast.teammates, ...sparring]);
-        return claimed === after.committed || this._saveFestival(after, claimed);
+        const ids = affinityIds(after.committed);
+        const claimed = claimAcademyFestivalReward(after.committed, result, ids);
+        if (claimed === after.committed) return true;
+        if (!(await this._saveFestival(after, claimed))) return false;
+        if (!onStage) {
+            try {
+                await this._deps.festival.reward?.(result.reward.knowledgePoints, academyFestivalAffinityGains(after.committed, result, ids));
+            } catch (err) {
+                console.warn('[AcademyFlow] 風華祭領獎畫面失敗（獎勵已入帳）', err);
+            }
+        }
+        return true;
     }
 
     private async _saveFestival(record: NonNullable<ReturnType<AcademyRecordCache['read']>>, committed: AcademyStateSnapshot): Promise<boolean> {

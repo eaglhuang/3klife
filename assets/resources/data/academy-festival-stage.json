@@ -1,17 +1,111 @@
 {
-  "note": "風華祭頒獎舞台外觀。換背景、色調、裝飾只改本檔；顏色用 #RRGGBB 或 #RRGGBBAA。",
-  "enabled": false,
-  "background": { "path": "life/scenes/edu_music", "bright": 0.9, "tint": "#b8c4ff", "overlay": "#0c174070" },
-  "moon": { "enabled": true, "radius": 0.34, "color": "#eef4ff", "glow": "#bcd2ff30" },
-  "spotlight": { "beam": "#fff0b8", "halo": "#ffe58a", "flash": "#fff6d0" },
-  "medals": [
-    { "main": "#f7c948", "pale": "#fff3c4", "deep": "#8a5a00" },
-    { "main": "#c3d2e2", "pale": "#f3f7fb", "deep": "#43586f" },
-    { "main": "#d9915a", "pale": "#fbe3d0", "deep": "#7a3f17" }
-  ],
-  "silk": { "enabled": true, "main": "#a5283f", "dark": "#741a30", "light": "#e0647455" },
-  "lanterns": { "enabled": true, "body": "#ff8a3d", "glow": "#ffb04a3a", "cap": "#f7c948", "cord": "#f7c948aa", "rib": "#ffe7a8aa" },
-  "petals": { "count": 18, "colors": ["#ffb7cc", "#ff8fae"] },
-  "foil": { "count": 16, "color": "#ffd75e" },
-  "platform": { "side": "#5b1c3a", "top": "#f0d29c", "upperTop": "#fff1cf", "lamp": "#fffbe6" }
+  "note": "風華祭頒獎舞台外觀（月下舞台 A）。換圖、改座標、改配色只改本檔。canvas 是設計稿尺寸；rect＝[x,y,寬,高] 用設計稿座標（照 layout.json 抄），程式換算成占畫面的比例。path 是 resources 下的 SpriteFrame 路徑，空字串＝用程式畫的佔位。有 anchor 的圖層按寬度等比縮放、以 anchor 點對位。motion：rotate＝左右擺幾度、scale＝放大幅度、alpha＝最淡透明度、cycles＝每 8 秒幾次（整數才接得順）、phase＝0~1 錯開。顏色用 #RRGGBB 或 #RRGGBBAA。",
+  "canvas": [780, 1688],
+  "background": {
+    "path": "life/festival-stage/bg",
+    "bright": 1,
+    "tint": "#ffffff",
+    "overlay": ""
+  },
+  "layers": {
+    "moonGlow": {"rect": [-369, -211, 1518, 1518], "path": "life/festival-stage/moon_glow", "anchor": [0.5, 0.5], "motion": {"alpha": 0.8, "scale": 0.04, "cycles": 2}},
+    "moon": {"rect": [98, 256, 584, 584], "path": "life/festival-stage/moon", "anchor": [0.5, 0.5]},
+    "curtainLeft": {"rect": [0, 0, 200, 960], "path": "life/festival-stage/silk_left", "anchor": [0, 0], "motion": {"rotate": 1.8, "cycles": 2}},
+    "curtainRight": {"rect": [580, 0, 200, 960], "path": "life/festival-stage/silk_right", "anchor": [1, 0], "motion": {"rotate": 1.8, "cycles": 2, "phase": 0.43}},
+    "lanternLeft": {"rect": [-66, 300, 200, 240], "path": "life/festival-stage/lantern", "anchor": [0.5, 0], "motion": {"rotate": 3, "alpha": 0.85, "cycles": 3}},
+    "lanternRight": {"rect": [628, 250, 200, 240], "path": "life/festival-stage/lantern", "anchor": [0.5, 0], "motion": {"rotate": 3, "alpha": 0.85, "cycles": 3, "phase": 0.33}},
+    "lanternSmall": {"rect": [588, 420, 160, 192], "path": "life/festival-stage/lantern", "anchor": [0.5, 0], "motion": {"rotate": 3, "alpha": 0.85, "cycles": 3, "phase": 0.66}},
+    "platform": {"rect": [30, 880, 720, 340], "path": "life/festival-stage/stage", "anchor": [0.5, 0.365]},
+    "titleArt": {"rect": [40, 90, 700, 210], "path": ""},
+    "title": {"rect": [60, 96, 660, 142]},
+    "say": {"rect": [60, 248, 660, 100], "path": ""},
+    "champion": {"rect": [110, 364, 560, 640]},
+    "badge": {"rect": [25, 641, 150, 150], "path": "life/festival-stage/medal_1", "anchor": [0.5, 0.5], "paths": ["life/festival-stage/medal_1", "life/festival-stage/medal_2", "life/festival-stage/medal_3"], "numbered": true},
+    "scorePlate": {"rect": [25, 815, 150, 80], "path": ""},
+    "nameplate": {"rect": [270, 1027, 240, 46], "path": ""},
+    "mates": {"rect": [29, 1130, 723, 245]},
+    "bubble": {"path": ""},
+    "mateName": {"path": ""},
+    "rewardKnowledge": {"rect": [21, 1393, 359, 114], "path": ""},
+    "rewardAffinity": {"rect": [401, 1393, 359, 114], "path": ""},
+    "button": {"rect": [40, 1540, 700, 113], "path": ""},
+    "foreground": {"rect": [0, 0, 780, 1688], "path": "", "anchor": [0.5, 0.5]}
+  },
+  "title": {
+    "size": 62,
+    "color": "#f9ecc8",
+    "outline": "#1c2456",
+    "font": "fonts/notoserif_tc/notoserif_tc"
+  },
+  "say": {
+    "color": "#eef2ff",
+    "outline": "#141c48",
+    "line": "#e8d5a0"
+  },
+  "moon": {
+    "color": "#eef4ff",
+    "glow": "#bcd2ff30"
+  },
+  "spotlight": {
+    "beam": "#dfe8ff",
+    "flash": "#f4f7ff"
+  },
+  "medals": [{"main": "#ecd694", "pale": "#fff6da", "deep": "#6e5314"}, {"main": "#c3d2e2", "pale": "#f3f7fb", "deep": "#43586f"}, {"main": "#d9915a", "pale": "#fbe3d0", "deep": "#7a3f17"}],
+  "curtain": {
+    "main": "#1b2a6b",
+    "dark": "#101a48",
+    "light": "#5a74c855",
+    "trim": "#e8d5a0"
+  },
+  "lanterns": {
+    "body": "#ffb648",
+    "glow": "#ffc25a3a",
+    "cap": "#e8d5a0",
+    "cord": "#e8d5a0aa",
+    "rib": "#ffe7a8aa"
+  },
+  "petals": {
+    "count": 28,
+    "goldRatio": 0.38,
+    "colors": ["#e6ecfa", "#f0d58a"],
+    "exclude": [[40, 80, 740, 300], [20, 640, 185, 880], [250, 415, 530, 640], [270, 1018, 510, 1080], [20, 1160, 760, 1372], [0, 1380, 780, 1688]]
+  },
+  "fireflies": {
+    "count": 32,
+    "region": [10, 600, 770, 1300],
+    "color": "#e4ff9a"
+  },
+  "platform": {
+    "side": "#161f4d",
+    "top": "#2b3a78",
+    "upperSide": "#aab6d6",
+    "upperTop": "#eef2ff",
+    "lamp": "#fff3cc"
+  },
+  "plate": {
+    "fill": "#101c46e6",
+    "edge": "#e8d5a0",
+    "line": 3,
+    "radius": 40,
+    "text": "#f4f6ff",
+    "dim": "#c3cdee"
+  },
+  "card": {
+    "fill": "#0f1a44cc",
+    "edge": "#e8d5a0",
+    "line": 3,
+    "radius": 40,
+    "nameColor": "#d5ddf6",
+    "knowledgeValue": "#f9e7ad",
+    "affinityValue": "#f9e7ad",
+    "knowledgeIcon": "#2f63a8",
+    "affinityIcon": "#c9557f"
+  },
+  "button": {
+    "fill": "#233a7a",
+    "edge": "#b9c9ee",
+    "line": 6,
+    "radius": 999,
+    "text": "#ffffff"
+  }
 }

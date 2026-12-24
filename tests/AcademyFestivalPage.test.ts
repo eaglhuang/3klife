@@ -12,6 +12,8 @@ import {
     ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalRanking, academyFestivalScreen,
     type AcademyFestivalPageInput, type AcademyFestivalPhase,
 } from '../assets/scripts/ui/coreux/AcademyFestivalLayout';
+import { ACADEMY_FESTIVAL_GAIN_AT, ACADEMY_FESTIVAL_GAIN_STEP, ACADEMY_FESTIVAL_STAGE_MS, ACADEMY_FESTIVAL_STAGE_THEME } from '../assets/scripts/ui/coreux/AcademyFestivalStageLayout';
+import { GAIN_AT, GAIN_STEP } from '../assets/scripts/ui/core/RewardMotion';
 import { RIVAL_CHIBI_BY_FACTION } from '../assets/scripts/ui/coreux/AcademyMobileArt';
 import { uxTextWidth, type UxButton, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 
@@ -30,6 +32,10 @@ function input(playerStat: number, rewardGranted = false): AcademyFestivalPageIn
 const buttons = (items: UxItem[]): UxButton[] => items.filter((i): i is UxButton => i.k === 'button');
 const texts = (items: UxItem[]): string[] => items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
 const overlap = (a: UxRect, b: UxRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** 裝飾圖（月暈、絲幔、燈籠、舞台）本來就超出畫面邊 */
+const bleeds = (i: UxItem): boolean => i.k === 'image' && i.path.startsWith('life/festival-stage/');
+const inside = (i: UxRect, f: { w: number; h: number }): boolean => i.x >= -0.01 && i.y >= -0.01 && i.x + i.w <= f.w + 0.01 && i.y + i.h <= f.h + 0.01;
 
 interface Request { key: string; zhTW: string; zhCN: string; ja: string; en: string }
 function requests(): Request[] {
@@ -96,7 +102,7 @@ export function createAcademyFestivalPageSuite(): TestSuite {
                     const sc = academyFestivalScreen(c.width, c.height, input(100, true), phase, 1, { lookup: (k) => table.get(k) ?? k });
                     const k = sc.frame.scale * c.scale;
                     for (const item of sc.items) {
-                        assert.isTrue(item.x >= -0.01 && item.y >= -0.01 && item.x + item.w <= sc.frame.w + 0.01 && item.y + item.h <= sc.frame.h + 0.01, `${phase} ${item.k} 出界`);
+                        assert.isTrue(bleeds(item) || inside(item, sc.frame), `${phase} ${item.k} 出界`);
                         if (item.k === 'text') {
                             assert.isTrue(item.size * k >= 14, `${phase} 字太小 ${item.text}`);
                             if (!item.wrap) assert.isTrue(uxTextWidth(item.text, item.size) <= item.w, `${phase} 放不下 ${item.text}`);
@@ -118,7 +124,7 @@ export function createAcademyFestivalPageSuite(): TestSuite {
 
     suite.test('前三名同一舞台（配稱號與名次）、進場與待機每一格都在畫面內、整頁可點', () => {
         const data = input(100, true);
-        const titles = ['風華首席！', '風華榜眼！', '風華探花！'];
+        const titles = ['風華首席', '風華次席', '風華三席'];
         for (const rank of [1, 2, 3]) {
             const ranked = { ...data, result: { ...data.result, rank } };
             for (const [sw, sh] of PHONES) {
@@ -129,7 +135,7 @@ export function createAcademyFestivalPageSuite(): TestSuite {
                     assert.isTrue(texts(sc.items).includes(`第 ${rank} 名`));
                     assert.isTrue(sc.items.some((i) => i.k === 'image' && i.action === 'next' && i.w === sc.frame.w && i.h === sc.frame.h));
                     for (const item of sc.items) {
-                        assert.isTrue(item.x >= -0.01 && item.y >= -0.01 && item.x + item.w <= sc.frame.w + 0.01 && item.y + item.h <= sc.frame.h + 0.01, `${rank}/${p} ${item.k} 出界`);
+                        assert.isTrue(bleeds(item) || inside(item, sc.frame), `${rank}/${p} ${item.k} 出界`);
                     }
                     assert.isTrue(sc.items.length < 110, `節點過多 ${sc.items.length}`);
                 }
@@ -137,11 +143,45 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         }
     });
 
+    suite.test('360×640 舞台定格：四語文字不相疊、圖層給 path 就畫圖', () => {
+        const all = requests();
+        const c = phoneCanvas(360, 640);
+        for (const l of ['zhTW', 'zhCN', 'ja', 'en'] as const) {
+            const table = new Map(all.map((r) => [r.key, r[l]]));
+            const sc = academyFestivalScreen(c.width, c.height, input(100, true), 'stage', 1, { lookup: (k) => table.get(k) ?? k });
+            const words = sc.items.filter((i) => i.k === 'text' || i.k === 'button');
+            for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) {
+                assert.isFalse(overlap(words[i], words[j]), `${l} 相疊 ${words[i].y} ${words[j].y}`);
+            }
+        }
+        const layers = ACADEMY_FESTIVAL_STAGE_THEME.layers as Record<string, { path?: string; paths?: string[] }>;
+        for (const l of Object.values(layers)) {
+            for (const p of [l.path, ...(l.paths ?? [])]) {
+                if (!p) continue;
+                const file = path.join(process.cwd(), 'assets/resources', p);
+                assert.isTrue(fs.existsSync(`${file}.png.meta`) || fs.existsSync(`${file}.jpg.meta`), `缺圖 ${p}`);
+            }
+        }
+        // 沒給圖用佔位、給了圖就畫圖
+        const names = Object.keys(layers).filter((n) => layers[n].path !== undefined);
+        const saved = names.map((n) => ({ ...layers[n] }));
+        const draw = (): UxItem[] => academyFestivalScreen(c.width, c.height, input(100, true), 'stage', 1, { lookup: (k) => k }).items;
+        try {
+            names.forEach((n) => { layers[n].path = ''; delete layers[n].paths; });
+            assert.isFalse(draw().some((i) => bleeds(i) && i.k === 'image' && !i.path.endsWith('/bg')));
+            names.forEach((n) => { layers[n].path = `art/${n}`; });
+            const drawn = draw();
+            for (const n of names) assert.isTrue(drawn.some((i) => i.k === 'image' && i.path === `art/${n}`), `${n} 沒畫圖`);
+        } finally {
+            names.forEach((n, i) => { Object.assign(layers[n], saved[i]); });
+        }
+    });
+
     suite.test('舞台演完接待機；點畫面只領一次', async () => {
         const { state, shown } = open(PHONE, input(100, true), true, true);
         state.press('skip');
         state.press('next'); state.press('next');
-        assert.equals('風華首席！', texts(state.items)[0]);
+        assert.equals('風華首席', texts(state.items)[0]);
         state.tick(1);
         const drawn = state.items;
         state.tick(0.25);
@@ -152,6 +192,27 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.equals(1, state.destroyed);
     });
 
+    suite.test('舞台獎勵：節奏同統一領獎、直接彈出實加數字', () => {
+        assert.equals(GAIN_AT, ACADEMY_FESTIVAL_GAIN_AT);
+        assert.equals(GAIN_STEP, ACADEMY_FESTIVAL_GAIN_STEP);
+        const data = { ...input(100, true), affinity: [{ generalId: 'a', delta: 2 }, { generalId: 'b', delta: 6 }] };
+        const at = (seconds: number): string[] => texts(academyFestivalScreen(1080, 1920, data, 'stage', seconds / (ACADEMY_FESTIVAL_STAGE_MS / 1000), { lookup: (k) => k }).items);
+        assert.isFalse(at(1.1).some((t) => t.startsWith('+')));
+        assert.isTrue(at(1.4).includes('+30'));
+        assert.isFalse(at(1.4).includes('+2~6'));
+        assert.isTrue(at(2.6).includes('+2~6'));
+        assert.isTrue(texts(academyFestivalScreen(1080, 1920, data, 'ranking', 1, { lookup: (k) => k }).items).some((t) => t.endsWith('好感 +2~6')));
+    });
+    suite.test('只有從舞台收起才回報已在舞台領', async () => {
+        for (const [stat, expected] of [[100, 1], [0, 0]] as const) {
+            let seen = 0;
+            const { state, shown } = open(PHONE, { ...input(stat, true), onStageReward: () => { seen++; } });
+            state.press('skip');
+            state.press('next'); state.press('next'); state.press('next'); state.press('next');
+            assert.isTrue(await shown!);
+            assert.equals(expected, seen);
+        }
+    });
     suite.test('開場列出自己與對手的手感；名次頁看得到獎勵', () => {
         const data = input(70, true);
         const intro = texts(academyFestivalScreen(1080, 1920, data, 'intro', 1, { lookup: (k) => k }).items);
@@ -180,7 +241,7 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         next(); next();
         assert.equals('你是第 1 名！', title());
         next(); next();
-        assert.equals('風華首席！', title());
+        assert.equals('風華首席', title());
         next(); next();
         assert.isTrue(await shown!);
         assert.isFalse(page.open);

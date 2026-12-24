@@ -3,7 +3,7 @@
  * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 前三名頒獎舞台（進場後循環待機，點任何地方即收起）。
  *
  * 呼叫入口：AcademyFlowController 在第 31 回合按確認時或事後補演時（看完回 true，流程才發獎）。
- * 本頁只顯示算好的結果，不發獎、不寫存檔。橫屏、旗標關、resultOnly、演到一半轉橫屏：改簡單結果頁。
+ * 本頁只顯示算好的結果，不發獎、不寫存檔。從舞台收起會呼叫 input.onStageReward；其他收法由流程開統一領獎畫面。橫屏、旗標關、resultOnly、演到一半轉橫屏：改簡單結果頁。
  * show 的 Promise：看完（或跳過到名次後收起）＝true；中途被收掉（關畫面、節點銷毀）＝false。
  *
  * Unity 對照：結算前插播的過場 Panel，用 coroutine 等它關閉。
@@ -11,7 +11,7 @@
 import { Node, Tween, tween, view } from 'cc';
 import { academyFestivalResultScreen, academyFestivalScreen, type AcademyFestivalPageInput, type AcademyFestivalPhase } from './AcademyFestivalLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
-import { ACADEMY_FESTIVAL_STAGE_ENABLED, academyFestivalHasStage } from './AcademyFestivalStageLayout';
+import { ACADEMY_FESTIVAL_STAGE_MS, academyFestivalHasStage } from './AcademyFestivalStageLayout';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { UxPage, type UxPageSize } from './UxPage';
 
@@ -31,7 +31,7 @@ export type AcademyFestivalPageFactory = (parent: Node, draw: (s: UxPageSize) =>
 export type AcademyFestivalClock = (ms: number, onTick: (progress: number) => void) => () => void;
 
 export const ACADEMY_FESTIVAL_PHASE_MS: Readonly<Record<AcademyFestivalPhase, number>> = {
-    intro: 1400, rounds: 6000, ranking: 1400, stage: 2600,
+    intro: 1400, rounds: 6000, ranking: 1400, stage: ACADEMY_FESTIVAL_STAGE_MS,
 };
 /** 舞台待機一輪的長度；每輪重畫 ACADEMY_FESTIVAL_IDLE_STEPS 次（約 30fps） */
 export const ACADEMY_FESTIVAL_IDLE_MS = 8000;
@@ -100,6 +100,7 @@ export class AcademyFestivalPage {
             this._close = null;
             stopClock();
             off?.();
+            if (finished && !simple && phase === 'stage') input.onStageReward?.();
             if (page.node.isValid !== false) { page.hide(); page.node.destroy(); }
             done(finished);
         };
