@@ -44,16 +44,16 @@ export const MOOD_EMOTE: Readonly<Record<GreetMood, CityEmote>> = {
     neutral: 'music',
 };
 
-/** 活動 → 色票 D 套五維的欄位名 */
+/** 活動 → 色票 D 套五維的欄位名（資料欄位名：武、智、政、統、魅；用 unicode 寫法，程式碼不放中文字面） */
 const ACTIVITY_TONE: Readonly<Record<string, string>> = {
-    train: '武',
-    quarrel: '武',
-    read: '智',
-    tea: '政',
-    idle: '政',
-    sleep: '統',
-    drink: '魅',
-    reconcile: '魅',
+    train: '\u6b66',
+    quarrel: '\u6b66',
+    read: '\u667a',
+    tea: '\u653f',
+    idle: '\u653f',
+    sleep: '\u7d71',
+    drink: '\u9b45',
+    reconcile: '\u9b45',
 };
 
 export function activityTone(activity: string): string {
