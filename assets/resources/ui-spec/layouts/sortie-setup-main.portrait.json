@@ -866,11 +866,11 @@
             "name": "BtnConfirmSortie",
             "id": "btnConfirmSortie",
             "widget": {
-              "left": 24,
-              "top": 1764
+              "left": 880,
+              "top": 16
             },
-            "width": 1032,
-            "height": 100,
+            "width": 176,
+            "height": 88,
             "skinSlot": "sortie.button.primary",
             "children": [
               {
