@@ -34,8 +34,9 @@ const art: ArtPart[] = [
     { id: 'sweat', slot: 'feedback', shape: 'sweat', source: 'vector', fx: 0.62, fy: 0.72, fw: 0.1, fh: 0.12, missingArt: '汗珠（小水滴三幀）' },
 ];
 const controls: PlayControl[] = [
-    { id: 'body', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'pat', labelKey: 'life.play.horse_care.pat', kind: 'tap', shape: 'button', fx: 0.6, fy: 0.04, fw: 0.34, fh: 0.2, tint: 'good' },
+    // 刷子拖曳區讓出底部拍撫鈕帶（拇指區），兩者不重疊；拍撫鈕加高到約 80 設計 px
+    { id: 'body', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0.16, fw: 1, fh: 0.84 },
+    { id: 'pat', labelKey: 'life.play.horse_care.pat', kind: 'tap', shape: 'button', fx: 0.58, fy: 0, fw: 0.4, fh: 0.14, tint: 'good' },
 ];
 
 export const HORSE_DEF: SkillPlayDef = {
@@ -147,6 +148,8 @@ class HorseCareInstance implements SkillPlayInstance {
             { id: 'agitation', value: this.agitation, tint: red ? 'hot' : 'ok' },
             { id: 'brush', dx: at.x - 0.5, dy: at.y - 0.5, visible: true },
             { id: 'sweat', visible: red || fast },
+            // 下一步提示：焦躁過紅線時拍撫鈕亮起（hot），平時維持 good 樣式
+            { id: 'pat', tint: red ? 'hot' : 'good' },
         ];
         this.dirt.forEach((d, i) => {
             parts.push({ id: `dust${i}_0`, visible: d > 0, value: d });
