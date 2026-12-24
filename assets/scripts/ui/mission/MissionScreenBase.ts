@@ -14,6 +14,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import type { MissionHeaderLayout } from './MissionBoardLayout';
 import type { MissionCell, MissionHeaderView } from './MissionDetailModel';
+import { pageOffsetInParent } from './MissionPageOffset';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from './MissionIconModel';
 
 export const C = {
@@ -195,10 +196,19 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
         this.node.active = false;
     }
 
+    /** Centres the page on the parent, whatever the parent's anchor is. */
+    protected _alignToParent(): void {
+        const parent = this._parent.getComponent(UITransform);
+        if (!parent) return;
+        const { x, y } = pageOffsetInParent(parent.contentSize.width, parent.contentSize.height, parent.anchorX, parent.anchorY);
+        this.node.setPosition(x, y, 0);
+    }
+
     /** 依螢幕大小取排版、鋪底色、清掉底圖層 */
     protected _beginPage(layoutOf: (w: number, h: number) => L): L {
         const size = this._parent.getComponent(UITransform)!.contentSize;
         const page = this._layout = layoutOf(size.width, size.height);
+        this._alignToParent();
         this.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
         this._shade.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
         this._shade.clear();

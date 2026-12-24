@@ -118,6 +118,7 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._flow.push(notice);
         this._flow.tap();
         this._flow.tap();
+        this._alignToParent();
         this._bringUp();
         this._fadeIn();
         this._collect((i) => new Vec3((i - (items.length - 1) / 2) * 220, 0, 0));
