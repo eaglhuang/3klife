@@ -81,6 +81,7 @@ import { UIID, LayerType } from '../../core/config/UIConfig';
 import type { GeneralConfig, GeneralDetailDefaultTab } from '../../core/models/GeneralUnit';
 import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
+import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
@@ -2375,7 +2376,9 @@ export class LobbyScene extends Component {
     private _openOuting(): void {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
-        const roster = this._generals.map((source) => percentView(source)).map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        // 五維經 StatLayers 換算（百分制值），不直接讀欄位
+        const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality,
+            str: percentStatOf(g, 'str'), lea: percentStatOf(g, 'lea'), int: percentStatOf(g, 'int'), cha: percentStatOf(g, 'cha'), pol: percentStatOf(g, 'pol') }));
         // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
         const boxKeys = new Set<string>();
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
@@ -2386,6 +2389,7 @@ export class LobbyScene extends Component {
             }),
             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
+        this._outingFlow.setSeasonIndex(services().session.gameTime.currentSeason);
         void this._outingFlow.open();
     }
 

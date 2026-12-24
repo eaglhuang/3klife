@@ -6,16 +6,21 @@
  * 這一版只畫文字、不寫回州郡與存檔（寫回由後續接線卡決定），先讓大廳點得到、能玩一輪。
  * 文字一律走 tr(鍵, 預設中文)；新鍵申請在 i18n-requests/outing-stages-1224.json。
  */
-import { JsonAsset, Node, resources } from 'cc';
+import { JsonAsset, Node, UITransform, resources } from 'cc';
 import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
-import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf } from '../../core/outing/OutingPresentation';
+import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf, type OutingAttrStats } from '../../core/outing/OutingPresentation';
 import { services } from '../../core/managers/ServiceLoader';
-import { OutingPanel, type OutingPanelButton } from './OutingPanel';
+import { OutingPanel, outingColorsOf, type OutingPanelButton } from './OutingPanel';
+import { parsePaletteFile } from '../core/UIPalette';
+import type { MissionIcon } from '../mission/MissionIconModel';
+import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+import { resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+import type { HallWeather } from '../../core/systems/HallWeather';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
@@ -28,7 +33,12 @@ export interface OutingRosterEntry {
     name: string;
     personality?: { type?: string };
     str?: number; lea?: number; int?: number; cha?: number;
+    /** 政治（百分制，經 StatLayers.percentStatOf 取得）；缺值顯示 0 */
+    pol?: number;
 }
+
+/** 出巡可得獎勵的圖示（統一領獎同款圖集）：民心、糧草、滿分盲盒；對應 RewardScreen 的 morale→fame、blindbox→chestMedium */
+const OUTING_REWARD_ICONS: readonly MissionIcon[] = ['fame', 'grain', 'chestMedium'];
 
 const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
 
@@ -66,6 +76,11 @@ function loadJson(path: string): Promise<unknown> {
     });
 }
 
+/** 五屬性（武統智政魅）；政治缺值當 0 */
+function attrsOf(r: OutingRosterEntry): OutingAttrStats {
+    return { str: r.str ?? 50, lea: r.lea ?? 50, int: r.int ?? 50, cha: r.cha ?? 50, pol: r.pol ?? 0 };
+}
+
 function toBoardGeneral(r: OutingRosterEntry): BoardGeneral {
     const a = actorFromGeneral(r);
     return { name: a.name, personality: a.personality, ...a.stats };
@@ -81,6 +96,9 @@ export class OutingFlow {
     private _task: BoardTask | null = null;
     private _who: OutingRosterEntry | null = null;
     private _unsubLocale: (() => void) | null = null;
+    /** 天氣視覺（只畫氣氛，螢幕層；不影響判定與獎勵）：季節序號由呼叫端給 */
+    private _ambient: Node | null = null;
+    private _seasonIndex = 1;
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
@@ -90,10 +108,42 @@ export class OutingFlow {
         private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>,
         /** 進行中快照；沒給就不存（舊行為） */
         private readonly _inflight?: OutingInflightIo) {
+        this._host = host;
         this._panel = new OutingPanel(host);
     }
 
+    private readonly _host: Node;
+
+    /** 季節序號（1 春 .. 4 冬，與 GameClock.currentSeason 同義） */
+    public setSeasonIndex(index: number): void { this._seasonIndex = index; }
+
+    /** 依出巡天氣切換螢幕天氣視覺；沒有層就建一個（放在面板下面） */
+    private _syncAmbient(kind: Weather): void {
+        if (!this._ambient) {
+            this._ambient = new Node('outingAmbient');
+            this._ambient.layer = this._host.layer;
+            this._ambient.parent = this._host;
+            const size = this._host.getComponent(UITransform)?.contentSize;
+            this._ambient.addComponent(UITransform).setContentSize(size?.width ?? 640, size?.height ?? 900);
+            this._ambient.addComponent(AmbientWeatherLayer);
+        }
+        const sky: HallWeather = kind === 'clear' || kind === 'breeze' ? (kind === 'clear' ? 'clear' : 'cloudy')
+            : kind === 'drizzle' ? 'rain' : kind;
+        const plan = resolveAmbientPlan({ weather: sky, seasonIndex: this._seasonIndex, dateKey: this._seasonSeed + '#' + this._saveSeed });
+        const size = this._ambient.getComponent(UITransform)?.contentSize;
+        this._ambient.getComponent(AmbientWeatherLayer)?.show(plan.effects, size?.width ?? 640, size?.height ?? 900);
+    }
+
+    private _weatherKind(): Weather {
+        return weatherOf(this._seasonSeed + '#' + this._saveSeed);
+    }
+
     public async open(): Promise<void> {
+        // 色票：生活模擬風（D 套）；讀不到就用中性色，不擋出巡
+        try {
+            const file = parsePaletteFile(await loadJson('ui-spec/ui-palette'));
+            this._panel.setColors(outingColorsOf(file?.styles.D ?? null));
+        } catch { /* 沒有色票就用中性色 */ }
         try {
             this._unsubLocale?.();
             this._unsubLocale = services().i18n?.onLocaleChanged(() => this._last?.()) ?? null;
@@ -118,11 +168,14 @@ export class OutingFlow {
         this._unsubLocale?.();
         this._unsubLocale = null;
         this._panel.hide();
+        this._ambient?.destroy();
+        this._ambient = null;
         this._onClose();
     }
 
     private _showBoard(): void {
         this._last = () => this._showBoard();
+        this._syncAmbient(this._weatherKind());
         if (this._roster.length === 0) {
             this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
                 [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
@@ -138,6 +191,7 @@ export class OutingFlow {
             sub: t('ui.outing.board.route', '路程 {0} 點', routePoints(task.distance))
                 + (task.volunteers.length ? '　' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
             thumb: OUTING_FAMILY_ART[task.family],
+            rewards: OUTING_REWARD_ICONS,
             onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
         })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
     }
@@ -155,15 +209,15 @@ export class OutingFlow {
         const ordered = [rec, ...names.filter(n => n !== rec)].slice(0, 4);
         const recEntry = this._roster.find(r => r.name === rec);
         const reason = recEntry ? (() => {
-            const top = topAttrOf(toBoardGeneral(recEntry));
+            const top = topAttrOf(attrsOf(recEntry));
             return t('ui.outing.pick.reason', '{0}最高（{1}）', t(OUTING_ATTR_TEXT[top.key].key, OUTING_ATTR_TEXT[top.key].zh), top.value);
         })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
             t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : ''),
             ordered.map(n => {
                 const r = this._roster.find(x => x.name === n);
-                const g = r ? toBoardGeneral(r) : null;
-                const attrs = g ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　魅 {3}', g.str, g.lea, g.int, g.cha) : '';
+                const a = r ? attrsOf(r) : null;
+                const attrs = a ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　政 {3}　魅 {4}', a.str, a.lea, a.int, a.pol ?? 0, a.cha) : '';
                 return {
                     label: n === rec ? t('ui.outing.pick.recommended', '{0}（推薦）', n) : n,
                     sub: attrs,
@@ -184,6 +238,7 @@ export class OutingFlow {
 
     private _showCard(session: OutingSession, place: string): void {
         this._last = () => this._showCard(session, place);
+        this._syncAmbient(this._weatherKind());
         if (session.finished) { this._showResult(session.result()); return; }
         const prog = session.progress();
         if (prog) this._inflight?.save(prog);

@@ -8,13 +8,14 @@ import type { OutingFamily } from './OutingCardPool';
 import type { OutingDistance } from './OutingStageFlow';
 import { stageCount } from './OutingStageFlow';
 
-export type OutingAttrKey = 'str' | 'lea' | 'int' | 'cha';
+export type OutingAttrKey = 'str' | 'lea' | 'int' | 'pol' | 'cha';
 
 /** 屬性圖示（既有 academy 屬性圖；resources 相對路徑，載入時加 /spriteFrame） */
 export const OUTING_ATTR_ICON: Readonly<Record<OutingAttrKey, string>> = {
     str: 'icons/academy/academy_attribute_strength',
     lea: 'icons/academy/academy_attribute_leadership',
     int: 'icons/academy/academy_attribute_intelligence',
+    pol: 'icons/academy/academy_attribute_politics',
     cha: 'icons/academy/academy_attribute_charisma',
 };
 
@@ -23,6 +24,7 @@ export const OUTING_ATTR_TEXT: Readonly<Record<OutingAttrKey, { key: string; zh:
     str: { key: 'ui.outing.attr.str', zh: '武' },
     lea: { key: 'ui.outing.attr.lea', zh: '統' },
     int: { key: 'ui.outing.attr.int', zh: '智' },
+    pol: { key: 'ui.outing.attr.pol', zh: '政' },
     cha: { key: 'ui.outing.attr.cha', zh: '魅' },
 };
 
@@ -32,7 +34,7 @@ export const OUTING_FAMILY_ART: Readonly<Record<OutingFamily, string>> = {
     M: 'life/scenes/mkt_street',
 };
 
-export interface OutingAttrStats { str: number; lea: number; int: number; cha: number }
+export interface OutingAttrStats { str: number; lea: number; int: number; cha: number; pol?: number }
 
 /** 本流派的判定屬性：H 取武與統較高者（同分取武），M 取魅與智較高者（同分取魅） */
 export function powerAttrOf(family: OutingFamily, stats: OutingAttrStats): OutingAttrKey {
@@ -45,12 +47,13 @@ export function routePoints(distance: OutingDistance): number {
     return stageCount(distance);
 }
 
-/** 四屬性依固定順序列出（政治不在武將資料內，不列） */
-export const OUTING_ATTR_ORDER: readonly OutingAttrKey[] = ['str', 'lea', 'int', 'cha'];
+/** 五屬性依固定順序列出（武、統、智、政、魅） */
+export const OUTING_ATTR_ORDER: readonly OutingAttrKey[] = ['str', 'lea', 'int', 'pol', 'cha'];
 
 /** 推薦理由用的最高屬性（同分依固定順序取先者） */
 export function topAttrOf(stats: OutingAttrStats): { key: OutingAttrKey; value: number } {
+    const val = (k: OutingAttrKey): number => stats[k] ?? 0;
     let best: OutingAttrKey = OUTING_ATTR_ORDER[0];
-    OUTING_ATTR_ORDER.forEach((k) => { if (stats[k] > stats[best]) best = k; });
-    return { key: best, value: stats[best] };
+    OUTING_ATTR_ORDER.forEach((k) => { if (val(k) > val(best)) best = k; });
+    return { key: best, value: val(best) };
 }
