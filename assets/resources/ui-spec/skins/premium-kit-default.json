@@ -436,6 +436,47 @@
       "rimHalfWidth": 18,
       "ceiling": 0.97,
       "rimMask": "ui/premium/rim_main"
-    }
+    },
+    "glass": {
+      "pressedAlphaScale": 1.6,
+      "disabledAlphaScale": 0.5,
+      "panel": {
+        "texture": [
+          64,
+          64
+        ],
+        "border": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "fill": "#0B2D63",
+        "fillAlpha": 0.55,
+        "edge": "#9FD8FF",
+        "edgeAlpha": 0.4,
+        "edgeWidth": 2,
+        "radius": 16
+      },
+      "secondary": {
+        "texture": [
+          112,
+          120
+        ],
+        "border": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "fill": "#3F7FD0",
+        "fillAlpha": 0.35,
+        "edge": "#CDEEFF",
+        "edgeAlpha": 0.9,
+        "edgeWidth": 2,
+        "radius": 14
+      }
+    },
+    "sharedMaterial": ""
   }
 }

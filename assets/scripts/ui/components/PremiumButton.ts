@@ -7,8 +7,8 @@ import { _decorator, Component, Label, Node, Sprite, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { currentScreenCssScale } from '../core/ReadableText';
 import {
-    estimateTextWidth, fitPremiumText, layoutPremiumPlate, layoutSquareIcon, pickPremiumState,
-    PremiumButtonKind, PremiumButtonState,
+    estimateTextWidth, fitPremiumText, layoutPremiumPlate, layoutSquareIcon, normalizePremiumStyle, pickPremiumState,
+    PremiumButtonKind, PremiumButtonState, PremiumStyle,
 } from '../core/PremiumKitLogic';
 import { premiumButtonSheenRole } from '../core/PremiumSheenLogic';
 import { PremiumKit, premiumLabel, premiumSprite, premiumString, PremiumText, refreshPremiumFont } from './PremiumKit';
@@ -26,6 +26,8 @@ export interface PremiumButtonOptions {
     height?: number;
     disabled?: boolean;
     selected?: boolean;
+    /** 'glass' paints the secondary kind translucent (other kinds keep the premium look). Defaults to 'premium'. */
+    style?: PremiumStyle;
     /** false = display only (a price tag): no touch handling. Defaults to true. */
     interactive?: boolean;
     /** false = no light sweep (tabs drawn with button art). Defaults to true. */
@@ -88,7 +90,9 @@ export class PremiumButton extends Component {
         const kit = await PremiumKit.load();
         if (!kit || !this.isValid) return;
         const spec = kit.manifest.kit.buttons[this._opts.kind];
-        const skin = await kit.buttonSkin(spec.skin, spec.texture);
+        // The glass style only changes the secondary kind; every other kind keeps its premium skin.
+        const glass = normalizePremiumStyle(this._opts.style) === 'glass' && this._opts.kind === 'secondary';
+        const skin = glass ? null : await kit.buttonSkin(spec.skin, spec.texture);
         const icon = this._opts.icon ? await PremiumKit.loadIcon(this._opts.icon) : null;
         // A newer refresh owns the node.
         if (!this.isValid || seq !== this._renderSeq) return;
@@ -102,7 +106,7 @@ export class PremiumButton extends Component {
         const fontSize = Math.ceil(Math.max(fontCss, tuning.minFontCssPx) / cssScale);
         const layout = layoutPremiumPlate({
             spec,
-            border: kit.border(spec.skin),
+            border: glass ? kit.manifest.kit.glass.secondary.border : kit.border(spec.skin),
             cssScale,
             minTouchCssPx: tuning.minTouchCssPx,
             textReserve: tuning.textReserve,
@@ -115,7 +119,8 @@ export class PremiumButton extends Component {
 
         const plate = premiumSprite(this.node, 'Plate');
         plate.type = spec.stretch ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
-        plate.spriteFrame = skin ? skin[state] ?? skin.normal : null;
+        if (glass) plate.spriteFrame = kit.glassFrame('secondary', state);
+        else plate.spriteFrame = skin ? skin[state] ?? skin.normal : null;
         plate.node.getComponent(UITransform)!.setContentSize(layout.spriteWidth, layout.spriteHeight);
         plate.node.setScale(layout.scale, layout.scale, 1);
 
@@ -133,13 +138,13 @@ export class PremiumButton extends Component {
         label.node.getComponent(UITransform)!.setContentSize(layout.textWidth, boxHeight);
         label.node.setPosition(layout.textX, layout.textY, 0);
 
-        const iconNode = this.node.getChildByName(Icon);
+        const iconNode = this.node.getChildByName('Icon');
         if (!icon) {
             if (iconNode) iconNode.active = false;
             return;
         }
         const iconLayout = layoutSquareIcon(layout.width, layout.height, text.length > 0);
-        const iconSprite = premiumSprite(this.node, Icon);
+        const iconSprite = premiumSprite(this.node, 'Icon');
         iconSprite.spriteFrame = icon;
         iconSprite.node.active = true;
         iconSprite.node.getComponent(UITransform)!.setContentSize(iconLayout.size, iconLayout.size);
