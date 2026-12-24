@@ -165,6 +165,7 @@ const mountedBadges = new WeakMap<Node, TroopTypeBadge>();
 export class TroopTypeBadge {
     private shownKey: string | null = null;
     private seq = 0;
+    private glyphOnly = false;
 
     constructor(private readonly parts: TroopTypeBadgeParts, private readonly loader: SpriteFrameLoader = defaultLoader) {
         parts.icon.node.active = false;
@@ -188,7 +189,7 @@ export class TroopTypeBadge {
     }
 
     /** UI 面板用：把徽章掛在既有節點上（圓章、剪影與單字都是它的子節點，與戰場同一張 battle_badge_atlas）；同一節點只掛一次，之後回傳同一個實例 */
-    static mount(host: Node, opts: { size?: number; loader?: SpriteFrameLoader } = {}): TroopTypeBadge {
+    static mount(host: Node, opts: { size?: number; loader?: SpriteFrameLoader; glyphOnly?: boolean } = {}): TroopTypeBadge {
         const cached = mountedBadges.get(host);
         if (cached) return cached;
         const tf = host.getComponent(UITransform);
@@ -211,6 +212,11 @@ export class TroopTypeBadge {
 
         const glyph = createGlyph(host, size, 0, 0);
         const badge = new TroopTypeBadge({ icon, disc, glyph }, opts.loader ?? defaultLoader);
+        // 只要單字（虎符卡菱章：底圖已烤在框圖裡）：圓章收起、不載剪影
+        if (opts.glyphOnly) {
+            disc.active = false;
+            badge.glyphOnly = true;
+        }
         mountedBadges.set(host, badge);
         return badge;
     }
@@ -226,7 +232,7 @@ export class TroopTypeBadge {
 
         this.parts.glyph.string = troopTypeGlyph(raw);
         this.showGlyph();
-        if (key.length === 0) return;
+        if (key.length === 0 || this.glyphOnly) return;
 
         void loadTroopTypeIconFrame(raw, this.loader).then((frame) => {
             if (seq !== this.seq || !this.isAlive()) return;

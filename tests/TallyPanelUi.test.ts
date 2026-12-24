@@ -40,7 +40,6 @@ import {
     tallyCardHeightFor,
     tallyColumnStackHeight,
     tallyColumnWidth,
-    tallyRarityRightInset,
     tallyShortBadgeWidth,
     TALLY_GRAIN_COST_RGBA,
 } from '../assets/scripts/core/systems/TallyPanelLayout';
@@ -276,14 +275,9 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.equals('0', formatGapShort(-5));
     });
 
-    suite.test('缺口徽章：顯示時品階字右側內縮讓出徽章，不顯示回到版面預設 12', () => {
-        assert.equals(12, tallyRarityRightInset(26, false, 26));
-        // 徽章右緣內側 = 26 - 26/4 = 19.5，再留 4
-        assert.equals(23.5, tallyRarityRightInset(26, true, 26));
-        // 膠囊變寬：右側內縮隨寬度增加，品階字讓出整段膠囊
-        assert.equals(53.5, tallyRarityRightInset(56, true, 26));
+    suite.test('缺口徽章：品階牌匾在上緣中央，徽章不再推它', () => {
         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
-        assert.contains(src, 'tallyRarityRightInset(badgeW, info !== null, SHORT_BADGE_SIZE)');
+        assert.equals(false, src.includes('rarityWidget'), '品階牌匾固定在上緣中央，缺口徽章不再推它');
         assert.contains(src, 'g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2)');
     });
 

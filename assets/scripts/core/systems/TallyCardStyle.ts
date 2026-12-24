@@ -152,6 +152,8 @@ export interface TallyCardFaceB {
     /** 例：★★☆ */
     starsText: string;
     grainText: string;
+    /** 右下圓幣裡的糧耗數字（圓幣本身就是糧耗章，不加前綴） */
+    costText: string;
     resonanceText: string;
     resonancePercent: number;
     infuseBadge: TallyInfuseBadge | null;
@@ -202,6 +204,7 @@ export function buildTallyCardFaceB(src: TallyCardFaceSource, t: TallyCardTextLo
         starsCap: cap,
         starsText: '★'.repeat(filled) + '☆'.repeat(Math.max(0, cap - filled)),
         grainText: t('ui.tally.card.grain', String(Math.max(0, Math.floor(owned ? src.cost : 0)))),
+        costText: String(Math.max(0, Math.floor(owned ? src.cost : 0))),
         resonanceText: t('ui.tally.card.resonance', String(owned ? percent : 0)),
         resonancePercent: owned ? percent : 0,
         infuseBadge,
@@ -246,6 +249,10 @@ export interface TallyCardTheme {
     frameTiers: Readonly<Record<TallyFrameTierId, TallyFrameTierTheme>>;
     /** 品階＋星級 → 外框階的對照規則 */
     frameTierRules: TallyFrameTierRules;
+    /** 正式框圖四周的留白（設計單位）：光暈與探出卡外的包角、牌匾、菱章 */
+    frameMargin?: number;
+    /** 正式框圖上的文字色；沒給就沿用外框階色 */
+    framedText?: { name: Rgba; stars: Rgba; resonance: Rgba; rarity: Rgba };
 }
 
 /** 這張卡的外框階（資料驅動；規則缺漏時退白框） */
