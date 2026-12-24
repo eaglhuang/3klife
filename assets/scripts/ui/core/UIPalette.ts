@@ -1,15 +1,15 @@
 // @spec-source → 美術方向-1224/tokens.json（經 assets/resources/ui-spec/ui-palette.json 同步）
 /**
- * UIPalette — 三種美術風格（A 青綠山水／B 夜宴琉璃／C 春日庭園）的色票解析
+ * UIPalette — 四種美術風格（A 青綠山水／B 夜宴琉璃／C 春日庭園／D 生活模擬）的色票解析
  *
  * 純函式模組：不 import 'cc'，可直接單元測試。
  * UISpecLoader.loadDesignTokensForScreen() 用它把「頁面 → 風格」的色票疊到 tokens 的 palette 欄位上。
  * 預設 enabled=false 或頁面沒有對照時，回傳 null，呼叫端原樣沿用既有 tokens。
  */
 
-export type PaletteStyleId = 'A' | 'B' | 'C';
+export type PaletteStyleId = 'A' | 'B' | 'C' | 'D';
 
-export const PALETTE_STYLE_IDS: readonly PaletteStyleId[] = ['A', 'B', 'C'];
+export const PALETTE_STYLE_IDS: readonly PaletteStyleId[] = ['A', 'B', 'C', 'D'];
 
 /** 五維名稱，順序與 tokens.json 相同 */
 export const PALETTE_FIVE_DIMENSIONS: readonly string[] = ['武', '統', '智', '政', '魅', '幸'];
@@ -155,7 +155,7 @@ function isMissingValue(v: unknown): boolean {
 }
 
 /**
- * 列出三種風格中缺少的欄位（格式：「風格.欄位」；五維則到「風格.五維.字」）。
+ * 列出各風格中缺少的欄位（格式：「風格.欄位」；五維則到「風格.五維.字」）。
  * 用來在資料檔補齊前，明確知道哪些值還沒給。
  */
 export function findMissingPaletteFields(file: PaletteFile): string[] {

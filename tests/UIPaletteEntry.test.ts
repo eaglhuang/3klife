@@ -1,5 +1,5 @@
 /**
- * UIPaletteEntry.test.ts — 三風格色票入口（頁面 → A／B／C 對照、疊到 design tokens）
+ * UIPaletteEntry.test.ts — 色票入口（頁面 → A／B／C／D 對照、疊到 design tokens）
  */
 import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
@@ -37,7 +37,7 @@ const shippedRaw: unknown = JSON.parse(
 function enabledFile(): PaletteFile {
     const parsed = parsePaletteFile({
         enabled: true,
-        screens: { 'demo-shop-screen': 'B', 'demo-stats-screen': 'A', 'demo-bad-screen': 'D' },
+        screens: { 'demo-shop-screen': 'B', 'demo-stats-screen': 'A', 'demo-bad-screen': 'E' },
         styles: {
             A: { 名稱: '青綠山水', 主色: ['#2f7a74 石綠'], 材質: '絹布', 底圖: null },
             B: { 名稱: '夜宴琉璃', 主色: ['#0b1233 深靛夜色'], 材質: '琉璃', 底圖: null },
@@ -89,10 +89,34 @@ export function createUIPaletteEntrySuite(): TestSuite {
         assert.equals(null, resolvePaletteForScreen(file, 'lobby-hall-screen'));
     });
 
-    suite.test('缺欄位清單：三風格的底圖目前皆未給值（來源 tokens.json 沒有底圖）', () => {
+    suite.test('缺欄位清單：底圖皆未給值；生活模擬另缺五維.幸、進度條（來源未給）', () => {
         const file = parsePaletteFile(shippedRaw);
         if (!file) throw new Error('shipped palette must parse');
-        assert.equals('A.底圖,B.底圖,C.底圖', findMissingPaletteFields(file).join(','));
+        assert.equals(
+            'A.底圖,B.底圖,C.底圖,D.五維.幸,D.進度條,D.底圖',
+            findMissingPaletteFields(file).join(','),
+        );
+    });
+
+    suite.test('生活模擬（D）色票取自 tokens-v2 生活套，不含虎符尊爵', () => {
+        const file = parsePaletteFile(shippedRaw);
+        const life = file?.styles['D'];
+        assert.equals('生活模擬', life?.名稱 ?? '');
+        assert.equals('#2c9fdc', life?.五維?.['統'] ?? '');
+        assert.equals('#ffffff', life?.數字描邊 ?? '');
+        assert.equals('#1d4457', life?.底色墨 ?? '');
+        assert.equals(false, JSON.stringify(shippedRaw).includes('虎符'));
+        assert.equals(true, JSON.stringify(shippedRaw).includes('"學府選課":"D"'));
+    });
+
+    suite.test('啟用後生活模擬可依畫面對照取得（D）', () => {
+        const enabledRaw: unknown = JSON.parse(
+            JSON.stringify(shippedRaw).replace('"enabled":false', '"enabled":true').replace('"screens":{}', '"screens":{"demo-school-screen":"D"}'),
+        );
+        const file = parsePaletteFile(enabledRaw);
+        const resolved = resolvePaletteForScreen(file, 'demo-school-screen');
+        assert.equals('D', resolved?.styleId ?? '');
+        assert.equals('生活模擬', resolved?.style.名稱 ?? '');
     });
 
     suite.test('loader：啟用且對照時 loadDesignTokensForScreen 帶上 palette，全域 token 保留', async () => {
