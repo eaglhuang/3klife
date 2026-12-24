@@ -27,7 +27,7 @@ export const SKIN = {
     mainGlow: image('main_glow', 60, 152),
     gold: { n: kit('btn_main_n', 48, 120), d: kit('btn_main_d', 48, 120) },
     jade: { n: kit('btn_sub_n', 48, 120), d: kit('btn_sub_d', 48, 120) },
-    seal: { n: image('btn_seal_n', 34, 96, 34), d: image('btn_seal_d', 34, 96, 34) },
+    seal: { n: kit('sq_main_n', 34, 96, 34), d: kit('sq_main_d', 34, 96, 34) },
     barTrack: kit('bar_track', 14, 28),
     /** 進度條填色用同一張淺色貼圖乘上能力色 */
     barFill: kit('bar_fill', 10, 20),

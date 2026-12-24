@@ -16,7 +16,7 @@ import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPa
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { PremiumButton } from '../components/PremiumButton';
-import { premiumChild } from '../components/PremiumKit';
+import { premiumChild, premiumLabel, premiumSprite } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
@@ -101,6 +101,7 @@ const SIDE_LABEL: Record<string, GeneralDetailTextId> = { skills: 'tab_skills', 
 interface EmbedHome { node: Node; parent: Node; index: number; scale: Vec3; position: Vec3; anchor: { x: number; y: number } }
 
 export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> {
+    private readonly _tools = new Set<Node>();
     private readonly _sky: Sprite;
     private readonly _stage: Sprite;
     /** 立繪和它的投影裁在同一格裡 */
@@ -346,6 +347,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._images.forEach((sprite) => { sprite.node.active = false; });
         const main = this._layer.getChildByName('Btn_main');
         if (main) main.active = false;
+        this._tools.forEach((node) => { node.active = false; });
 
         const hero = L.portrait && this._page === 'stats';
         if (!hero) {
@@ -628,22 +630,28 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         else this._outline(label, 3);
     }
 
-    /** 銅印小鈕加圖示 */
+    /** 方鈕用直屏組共用的 PremiumButton（kind 'square'），上面疊深褐圖示和小字 */
     private _tool(name: string, r: PickerRect, art: string, press: () => void, caption = ''): void {
-        this._button(name, r, { label: '', size: 30, kind: 'dark', press });
-        const node = this._layer.getChildByName(`Btn_${name}`)!;
+        const node = premiumChild(this._layer, `Btn_${name}`);
+        node.active = true;
+        this._tools.add(node);
+        // 元件的底板和字是非同步建立的，先占好順序，圖示才不會被蓋住
+        premiumSprite(node, 'Plate');
+        premiumLabel(node, 'Caption');
+        this._place(node, r);
+        PremiumButton.attach(node, { kind: 'square', width: r.w, height: r.h, onClick: press });
         let icon = node.getChildByName('Art')?.getComponent(Sprite) ?? null;
         if (!icon) icon = this._sprite('Art', node);
         const frame = this._skin.get(this._pathOf(art));
         icon.node.active = !!frame;
         icon.spriteFrame = frame ?? null;
+        icon.color = hex(K.ink);
         const size = Math.min(r.w, r.h) * (caption ? 0.5 : 0.62);
         icon.node.getComponent(UITransform)!.setContentSize(size, size);
         icon.node.setPosition(0, caption ? r.h * 0.12 : 0, 0);
-        icon.color = hex(K.ink);
-        let label = node.getChildByName('Caption')?.getComponent(Label) ?? null;
+        let label = node.getChildByName('Title')?.getComponent(Label) ?? null;
         if (!label) {
-            label = this._label('Caption', node, 22, K.ink, 'center', true);
+            label = this._label('Title', node, 22, K.ink, 'center', true);
             label.overflow = Label.Overflow.SHRINK;
         }
         label.string = caption;
