@@ -9311,7 +9311,11 @@ export class LobbyScene extends Component {
             entry = instantiate(template);
             entry.name = 'GachaMercenaryEntry';
             entry.parent = host.node;
-            entry.getComponent(Widget)!.left = 220;
+            // The cloned return button is right-anchored; the mercenary entry stays left-anchored.
+            const entryWidget = entry.getComponent(Widget)!;
+            entryWidget.isAlignRight = false;
+            entryWidget.isAlignLeft = true;
+            entryWidget.left = 220;
             entry.getChildByName('Label')!.getComponent(Label)!.string = '傭兵';
         }
         entry.off(Button.EventType.CLICK, undefined, this);
@@ -9324,6 +9328,8 @@ export class LobbyScene extends Component {
                 panel.getComponent(Button)!.destroy();
                 panel.getComponent(UITransform)!.setContentSize(620, 480);
                 const widget = panel.getComponent(Widget)!;
+                widget.isAlignRight = false;
+                widget.isAlignLeft = true;
                 widget.left = 24;
                 widget.top = 90;
                 const body = panel.getChildByName('Label')!;
@@ -9365,9 +9371,11 @@ export class LobbyScene extends Component {
         const transform = node.getComponent(UITransform) ?? node.addComponent(UITransform);
         transform.setContentSize(180, 52);
         const widget = node.getComponent(Widget) ?? node.addComponent(Widget);
-        widget.isAlignLeft = true;
+        // Leave button is fixed to the top-right corner.
+        widget.isAlignLeft = false;
+        widget.isAlignRight = true;
         widget.isAlignTop = true;
-        widget.left = 24;
+        widget.right = 24;
         widget.top = 24;
         widget.alignMode = Widget.AlignMode.ALWAYS;
         const background = node.getComponent(SolidBackground) ?? node.addComponent(SolidBackground);

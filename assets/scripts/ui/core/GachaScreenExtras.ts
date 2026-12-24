@@ -54,6 +54,9 @@ function arrangeGachaPortraitTop(host: Node): void {
         label.lineHeight = Math.round(box.fontSize * 1.25);
     };
     resize('GachaReturnToLobby', GACHA_PORTRAIT_TOP.back);
+    // The leave button is fixed to the top-right corner (right-anchored, see LobbyScene._ensureGachaReturnButton).
+    const back = host.getChildByName('GachaReturnToLobby')?.getComponent(Widget);
+    if (back) { back.isAlignLeft = false; back.isAlignRight = true; back.right = 24; back.updateAlignment(); }
     resize('GachaMercenaryEntry', GACHA_PORTRAIT_TOP.mercenary);
     const brief = host.getChildByPath(`GachaDs3/GachaDs3_body/${GACHA_NODES.poolBrief}`)?.getComponent(Widget);
     if (brief) { brief.top = GACHA_PORTRAIT_TOP.briefTop; brief.updateAlignment(); }
