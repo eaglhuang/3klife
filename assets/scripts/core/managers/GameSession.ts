@@ -4591,9 +4591,12 @@ export class GameSession implements AcademyRecordPort {
             if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
             const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
             const applied = plan?.[0]?.applied?.amount;
-            return typeof applied === 'number' ? applied : amount;
+            const credited = typeof applied === 'number' ? applied : amount;
+            // 入帳後立刻存檔（grant 紀錄隨 rewardMeta 存）；存檔失敗回 null，呼叫端保留待領，重送靠 grantKey 冪等不重發
+            if (this._autoSave && this._save) await this.save();
+            return credited;
         } catch (error) {
-            console.warn('[GameSession] 出巡盲盒入帳例外', error);
+            console.warn('[GameSession] 出巡盲盒入帳或存檔失敗', error);
             return null;
         }
     }
