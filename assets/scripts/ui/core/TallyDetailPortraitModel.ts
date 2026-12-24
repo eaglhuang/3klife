@@ -5,7 +5,9 @@
  */
 import type { TallyCardData } from '../../shared/TallyCardContract';
 import { resolveTallyTier } from '../../core/systems/TallyCardStyle';
-import { spiritTallyDetailOfTally } from './SpiritTallyDetailView';
+import type { SpiritCard } from '../../core/models/SpiritCard';
+import type { SpiritCardDetailLookup } from './SpiritCardDetailTexts';
+import { spiritTallyDetailOfSpirit, spiritTallyDetailOfTally } from './SpiritTallyDetailView';
 
 /** 39 design units = 14 css px on a 390-wide phone. */
 export const DETAIL_MIN_FONT = 39;
@@ -85,6 +87,37 @@ export function tallyDetailContent(data: TallyCardData, headings: DetailHeadings
         stats: tallyDetailStats(data),
         sections: tallyDetailSections(data, headings),
         lore: tallyDetailLore(data),
+    };
+}
+
+export interface SpiritDetailContent extends TallyDetailContent {
+    /** Bloodline, spirit power and tally level lines shown over the portrait. */
+    note: string;
+    medal: string;
+}
+
+/** Spirit card page: the hero's own lines plus the tally left by the same general (null when none). */
+export function spiritDetailContent(
+    card: SpiritCard,
+    tally: TallyCardData | null,
+    headings: DetailHeadings,
+    noTally: string,
+    lookup?: SpiritCardDetailLookup,
+): SpiritDetailContent {
+    const texts = spiritTallyDetailOfSpirit(card, lookup).texts;
+    const sections = tally
+        ? tallyDetailSections(tally, headings).map((s) => (s.title === headings.summary
+            ? { title: s.title, lines: [tally.unitName, ...s.lines] }
+            : s))
+        : [{ title: headings.summary, lines: [noTally] }];
+    return {
+        title: card.name,
+        sub: texts.TallyTitle,
+        stats: tally ? tallyDetailStats(tally) : [],
+        sections,
+        lore: tally ? tallyDetailLore(tally) : null,
+        note: [texts.bloodlineLevelLabel, texts.spiritPowerLabel, texts.linkedTallyLabel].join('\n'),
+        medal: resolveTallyTier({ rarity: card.rarityTier }),
     };
 }
 

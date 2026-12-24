@@ -3,7 +3,7 @@
  * Method bodies moved from LobbyScene.ts; scene access goes through LobbyCodexContext.
  * LobbyScene keeps one-line delegating methods with the original names.
  */
-import type { Node } from 'cc';
+import { UITransform, type Node } from 'cc';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import type { SpiritCard } from '../../../core/models/SpiritCard';
 import { buildTallyCardCatalog } from '../../../core/config/TallyCardCatalog';
@@ -14,7 +14,9 @@ import { buildRetireReviewTexts, RETIRE_REVIEW_OPEN_EVENT, withRetireReviewFallb
 import { buildSpiritCodexTexts, spiritCodexDetailButtonStates, spiritRelicsNewestFirst, SPIRIT_CODEX_MAX_ROWS, withSpiritCodexFallback } from '../../core/SpiritCodexController';
 import { withSpiritCardDetailFallback } from '../../core/SpiritCardDetailTexts';
 import { SPIRIT_TALLY_DETAIL_SCREEN_ID } from '../../core/SpiritTallyDetailView';
-import { spiritTallyChainView } from '../../core/SpiritTallyChain';
+import { linkedTallyOf, spiritTallyChainView, tallyCardDataOf } from '../../core/SpiritTallyChain';
+import { peekOrientation } from '../../core/OrientationManager';
+import { openSpiritDetailPortrait, type TallyDetailPortraitPage } from '../../components/TallyDetailPortraitPage';
 import { UltimateCodexController } from '../../core/UltimateCodexController';
 import type { ScreenButtonBinding } from './LobbyConstants';
 
@@ -32,6 +34,7 @@ export class LobbyCodexPanels {
     retireReviewHost: UIScreenPreviewHost | null = null;
     spiritCodexHost: UIScreenPreviewHost | null = null;
     spiritCardDetailHost: UIScreenPreviewHost | null = null;
+    private _spiritPortrait: TallyDetailPortraitPage | null = null;
     private _ultimateCodex: UltimateCodexController<UIScreenPreviewHost> | null = null;
     /** 英靈圖鑑目前列出的卡（與列上「詳情」按鈕同序） */
     private _spiritCodexShown: SpiritCard[] = [];
@@ -123,11 +126,28 @@ export class LobbyCodexPanels {
             return;
         }
         const lookup = withSpiritCardDetailFallback((key, ...args) => services().i18n.t(key, ...args));
+        this._spiritPortrait?.close();
+        if (peekOrientation() === 'portrait' && this._openSpiritPortrait(host.node, card, lookup)) return;
         // SPV-04: fill the tally / elite troop columns with the tally produced by the same general
         const view = spiritTallyChainView(card, Object.values(services().session.tallyCards), buildTallyCardCatalog().values(), lookup);
         applyFlowView(binder, { texts: view.texts, actives: {}, enabled: { btnInfuseSpiritCard: view.infuseEnabled } });
         host.node.active = true;
         this.ctx.bringNodeToFront(host.node);
+    }
+
+    /** Portrait page lives under the host, so back / page switching still hide it with the host. */
+    private _openSpiritPortrait(hostNode: Node, card: SpiritCard, lookup: (key: string, ...args: string[]) => string): boolean {
+        const size = hostNode.parent?.getComponent(UITransform);
+        if (!size) return false;
+        const tally = linkedTallyOf(card.uid, Object.values(services().session.tallyCards));
+        const data = tally ? tallyCardDataOf(tally, buildTallyCardCatalog().values()) : null;
+        hostNode.active = true;
+        this.ctx.bringNodeToFront(hostNode);
+        this._spiritPortrait = openSpiritDetailPortrait(hostNode, { width: size.width, height: size.height }, card, data, lookup, () => {
+            this._spiritPortrait = null;
+            hostNode.active = false;
+        });
+        return true;
     }
 
     closeSpiritCardDetail(): void {

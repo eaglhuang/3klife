@@ -1,15 +1,18 @@
 // @spec-source → 虎符卡面UI佈局與部隊卡圖備援渲染規格書.md（doc_spec_0355）；直屏虎符詳情
 /**
- * TallyDetailPortraitPage — the single portrait detail page shared by every tally entry.
+ * TallyDetailPortraitPage — the single portrait detail page shared by every tally and spirit card entry.
  * The lore stays behind its own button; ✕ (top right) closes the lore first, then the page.
  */
 import { BlockInputEvents, Color, Label, Node, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import type { SpiritCard } from '../../core/models/SpiritCard';
 import type { TallyCardData } from '../../shared/TallyCardContract';
+import type { SpiritCardDetailLookup } from '../core/SpiritCardDetailTexts';
+import { mirrorArtCandidates } from '../core/UIBloodlineMirrorArt';
 import { paintPortraitBackdrop, paintPortraitBox, portraitSafeInsets, showContainedArt } from '../core/PortraitPageKit';
 import { dressPremiumPlate } from '../core/PremiumPageSkin';
 import {
-    DETAIL_LINE_HEIGHT, DETAIL_MIN_FONT, DETAIL_TEXT_INSET, layoutTallyDetail, tallyDetailContent,
+    DETAIL_LINE_HEIGHT, DETAIL_MIN_FONT, DETAIL_TEXT_INSET, layoutTallyDetail, spiritDetailContent, tallyDetailContent,
     type DetailBox, type DetailHeadings, type DetailLore, type TallyDetailContent,
 } from '../core/TallyDetailPortraitModel';
 
@@ -185,4 +188,15 @@ export function openTallyDetailPortrait(parent: Node, size: { width: number; hei
     note: Promise<string> | undefined, onClosed: () => void): TallyDetailPortraitPage {
     return new TallyDetailPortraitPage(parent, size, tallyDetailContent(data, detailHeadings()),
         { art: data.artResource ? [data.artResource] : [], note }, onClosed);
+}
+
+/**
+ * Opens the spirit card detail. The infuse button is not drawn: no click handler exists for it yet.
+ */
+export function openSpiritDetailPortrait(parent: Node, size: { width: number; height: number }, card: SpiritCard,
+    tally: TallyCardData | null, lookup: SpiritCardDetailLookup, onClosed: () => void): TallyDetailPortraitPage {
+    const noTally = services().i18n.tr('ui.spirit_card.no_tally', '此英靈尚未留下虎符');
+    const content = spiritDetailContent(card, tally, detailHeadings(), noTally, lookup);
+    return new TallyDetailPortraitPage(parent, size, content,
+        { art: mirrorArtCandidates(card.uid), note: Promise.resolve(content.note), medal: content.medal }, onClosed);
 }
