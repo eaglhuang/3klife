@@ -198,10 +198,10 @@ import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, wor
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
-import { StreetWeather, mapWeatherEffects, mountStreetWeather, pinToScreen } from './LifeMapWeather';
+import { StreetWeather, mapWeatherEffects, mapWeatherRains, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
 import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
-import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../../core/systems/HallWeather';
+import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
 import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
 import type { RoutineFacts, RoutineFile } from '../../../core/life/LifeRoutine';
 import routinesJson from '../../../../resources/data/life-hero-routines.json';
@@ -1384,8 +1384,7 @@ export class LifeProtoScene extends Component {
         };
         try {
             const session = services().session;
-            const seasonIndex = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
-            facts.rain = deriveHallWeather({ province: hallWeatherProvince(session.playerHallMapSeat), seasonIndex, dateKey: hallWeatherDateKey(new Date()) }) === 'rain';
+            facts.rain = mapWeatherRains(this.weatherState(), new Date(), typeof location === 'undefined' ? null : location.search);
             facts.lowMood = facts.lowMood || session.mindMoodOf(realId) === 'LOW';
             const season = this.absSeason();
             const events = session.lifeProfileOf(realId)?.events.filter((e) => e.season === season) ?? [];

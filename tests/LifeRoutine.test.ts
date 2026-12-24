@@ -6,7 +6,8 @@ import { DEFAULT_SCHEDULE_PROVIDER } from '../assets/scripts/core/life/LifeSched
 import { createRoutineScheduleProvider, pickRoutine, routineAgeOf, routineBandOf, routineStepOf } from '../assets/scripts/core/life/LifeRoutine';
 import type { RoutineFacts, RoutineFile } from '../assets/scripts/core/life/LifeRoutine';
 import { filterStreetData } from '../assets/scripts/ui/life/LifeStreetModel';
-import { LIFE_ROUTINE_ZH } from '../assets/scripts/ui/life/cocos/LifeRoutineText';
+import { mapWeatherRains } from '../assets/scripts/ui/life/cocos/LifeMapWeather';
+import { LIFE_ROUTINE_ZH, routineWhyKey } from '../assets/scripts/ui/life/cocos/LifeRoutineText';
 import type { LifeData, LifeSnapshot } from '../assets/scripts/core/life/types';
 
 function load<T>(name: string): T {
@@ -91,6 +92,56 @@ export function createLifeRoutineSuite(): TestSuite {
         assert.equals(list[0].sceneId, 'mkt_pawn');
         const choice = provider.snapshot({ data, quarter: 0, slotSeq: 0, states }).choices[personId];
         if (choice.sceneId !== 'mkt_pawn') assert.equals(list[0].activityKey, undefined);
+    });
+
+    suite.test('躲雨跟著大街畫面天氣（含 ?weather=），人生檔案今天一致', () => {
+        const { file, data, factsOf } = setup();
+        const state = { seasonIndex: 2, seatId: null };
+        // 找一天本來就下雨的日子，確認 sunny 蓋得掉
+        let day = new Date(2026, 0, 1);
+        for (let i = 1; i < 366 && !mapWeatherRains(state, day, null); i++) day = new Date(2026, 0, 1 + i);
+        assert.isTrue(mapWeatherRains(state, day, null));
+        assert.isFalse(mapWeatherRains(state, day, '?weather=sunny'));
+        assert.isFalse(mapWeatherRains(state, day, '?weather=off'));
+        assert.isTrue(mapWeatherRains(state, day, '?weather=rain'));
+        assert.isTrue(mapWeatherRains(state, day, '?weather=lightning'));
+
+        const states = defaultStatesFromRoster(data);
+        const run = (search: string, age: number) => {
+            const provider = createRoutineScheduleProvider(DEFAULT_SCHEDULE_PROVIDER, file,
+                (id) => ({ ...factsOf(id), age, rain: mapWeatherRains(state, day, search) }));
+            let alt = 0;
+            let previous: LifeSnapshot | undefined; // 快照逐時段接續，和行程同一條鏈
+            for (let slot = 0; slot < 7; slot++) {
+                const snap = provider.snapshot({ data, quarter: 0, slotSeq: slot, states, previous });
+                previous = snap;
+                Object.keys(snap.choices).forEach((id) => {
+                    const c = snap.choices[id];
+                    const item = file.items.find((i) => c.activityKey === `life.routine.${i.id}.alt`);
+                    if (!item || item.override.cond !== '下雨') return;
+                    alt++;
+                    const list = provider.itinerary({ data, quarter: 0, states, personId: id, currentSlotSeq: slot, currentSceneId: c.sceneId });
+                    assert.equals(list[0].sceneId, c.sceneId);
+                    assert.equals(list[0].activityKey, c.activityKey);
+                });
+            }
+            return alt;
+        };
+        const total = (search: string) => [8, 15, 30, 60].reduce((n, age) => n + run(search, age), 0);
+        assert.equals(total('?weather=sunny'), 0);
+        assert.isTrue(total('?weather=rain') > 0, '下雨沒有人改道');
+    });
+
+    suite.test('為什麼去：48 句照作息資料原文，改道與無活動不可展開', () => {
+        const { file } = setup();
+        file.items.forEach((i) => {
+            (['morning', 'noon', 'evening', 'lateNight'] as const).forEach((b) => {
+                const key = routineWhyKey(`life.routine.${i.id}.${b}`);
+                assert.equals(LIFE_ROUTINE_ZH[key ?? ''], (i.slots[b] as { why?: string }).why, `${i.id}.${b}`);
+            });
+            assert.equals(routineWhyKey(`life.routine.${i.id}.alt`), null);
+        });
+        assert.equals(routineWhyKey(undefined), null);
     });
 
     return suite;

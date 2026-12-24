@@ -25,6 +25,11 @@ export function mapWeatherEffects(state: MapWeatherState, now: Date, search: str
     return resolveAmbientPlan({ weather, seasonIndex, dateKey, forced: parseForcedWeather(search) }).effects;
 }
 
+/** 大街此刻畫面上有沒有下雨；作息躲雨與畫面粒子同一份結果 */
+export function mapWeatherRains(state: MapWeatherState, now: Date, search: string | null): boolean {
+    return mapWeatherEffects(state, now, search).indexOf('rain') >= 0;
+}
+
 /** 在 parent 目前最上層加一個置中於 (w/2, h/2) 的天氣層；沒有天氣就不建節點 */
 export function mountMapWeather(parent: Node, effects: readonly AmbientKind[], w: number, h: number): Node | null {
     if (effects.length === 0) return null;
