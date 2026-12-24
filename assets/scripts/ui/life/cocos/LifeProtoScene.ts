@@ -3048,10 +3048,11 @@ export class LifeProtoScene extends Component {
             cands.push({ kind: 'general', id: o.id, dist: Math.hypot(o.walker.x - x, (o.walker.y + this.bodyH(o) * 0.6) - (y)), relation: 'neutral', busy: false });
         }
         cfgVenueIds(this.cfg).forEach((venueId, i) => {
-            const box = this.buildBoxes[i];
+            // 第二層版面丟到畫面上的店名牌；其他版面丟到建築色塊
+            const box = this.longArt ? this.longArt.plateCenter(venueId) : this.buildBoxes[i]?.position;
             if (!box) return;
             const occupant = this.actors.find((o) => o.arrived && o.sceneId === venueId && o !== a);
-            cands.push({ kind: 'venue', id: venueId, dist: Math.hypot(box.position.x - x, box.position.y - y), occupantId: occupant?.id ?? null });
+            cands.push({ kind: 'venue', id: venueId, dist: Math.hypot(box.x - x, box.y - y), occupantId: occupant?.id ?? null });
         });
         const source = { id: a.id, busy: false, venuePref: {}, itemPref: {} };
         const cool = (targetId: string) => this.grabCooldowns.get(pairKey(a.id, targetId)) ?? 0;
