@@ -47,6 +47,8 @@ import { INTERACTION_MAX_SEC } from '../LifeStreetMotion';
 import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
 
 /** 短劇台詞原文（依目前語系；該語系空白就顯示繁中） */
 function theaterLine(key: string): string {
@@ -69,6 +71,12 @@ const PAD_X = 12;
 const BOX_H = 34;
 const MIN_W = 80;
 const MAX_W = 280;
+
+/** 泡泡上的動作圖示：照這件事的原因挑 */
+function emoteOfPlan(plan: StoryPlan): CityEmote {
+    const info = whyOf(plan.input.reason);
+    return info ? emoteOfWhyIcon(info.icon) : 'exclaim';
+}
 
 /** 場景提供的一位武將（生活 id 與正式 id 分開） */
 export interface StoryHostActor {
@@ -142,6 +150,8 @@ export interface LifeStoryHostOpts {
 const GATHER_SEC = 1.4;
 /** 小劇場：全程約 10 秒，結尾留久讓結果看得到 */
 const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 2.8, replyHoldSec: 2.8, tailSec: 3 };
+/** 泡泡顯示 6 秒：有回話時兩句各自看得到 6 秒，沒回話時 say＋tail 也是 6 秒 */
+const BUBBLE_TIMING: Readonly<StoryTiming> = { iconSec: 1.5, walkMaxSec: 12, sayHoldSec: 3, replyHoldSec: 3, tailSec: 3 };
 /** 主公選完：已經站好，馬上回話 */
 // 集合 1.4＋三選一 8＋這段 5.4＝14.8 秒，壓在互動上限內
 const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2, sayHoldSec: 2, replyHoldSec: 2, tailSec: 1.2 };
@@ -473,7 +483,7 @@ export class LifeStoryHost {
         const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
         const drama = theaterOf(plan.input) !== null;
         this.perfAge = 0;
-        const spot = (drama || this.forced) && life.target && this.o.stage && this.viewing() ? this.o.stage.begin(life.actor, life.target, drama) : null;
+        const spot = (drama || this.forced) && life.target && this.o.stage && this.viewing() ? this.o.stage.begin(life.actor, life.target, drama && !loadReduceMotionPref()) : null;
         this.staged = !!spot;
         // 走到一起演就在原地講，不再各自走去別處
         const played: StoryPlan = spot ? { ...plan, moveTo: null, targetMoveTo: null } : plan;
@@ -491,7 +501,7 @@ export class LifeStoryHost {
             if (!spot) this.lordPending.node = this.buildLordPanel(layer.node, lay, life);
             return true;
         }
-        this.perf = new StoryPerformance(weight, played, this.o.slotSeq(), spot && drama ? STAGED_TIMING : undefined);
+        this.perf = new StoryPerformance(weight, played, this.o.slotSeq(), spot && drama ? STAGED_TIMING : BUBBLE_TIMING);
         this.perfLife = life;
         this.perfReported = false;
         return true;
@@ -525,7 +535,7 @@ export class LifeStoryHost {
         this.closeLordViews(p);
         this.perfChoice = choice;
         // TODO lordDeeds 呼叫點：主公插手的紀錄要接功績時，從這裡讀 choice（目前只在事件簿記 lord_step_in，不另存）
-        this.perf = new StoryPerformance(p.weight, applyLordChoice(p.plan, choice), this.o.slotSeq(), this.staged ? PICKED_TIMING : undefined);
+        this.perf = new StoryPerformance(p.weight, applyLordChoice(p.plan, choice), this.o.slotSeq(), this.staged ? PICKED_TIMING : BUBBLE_TIMING);
         this.perfLife = p.life;
         this.perfReported = false;
     }
@@ -814,15 +824,15 @@ export class LifeStoryHost {
             const cue = cues[i];
             if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan, perf.plan.input.kind === 'borrow' ? 'sorry' : undefined); }
             else if (cue === 'walk') { if (!this.startWalk(perf, life)) { this.cancelStory(); return; } }
-            else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); this.react(life.actor, perf.plan); }
-            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target); this.react(life.target, perf.plan); this.noteSeen('reply', perf); } }
+            else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor, emoteOfPlan(perf.plan)); this.react(life.actor, perf.plan); }
+            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target, emoteOfPlan(perf.plan)); this.react(life.target, perf.plan); this.noteSeen('reply', perf); } }
             else if (cue === 'commit') this.commit(perf);
             else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; this.perfChoice = null; this.forced = false; }
         }
     }
 
     private react(lifeId: string, plan: StoryPlan): void {
-        if (!this.staged) return;
+        if (!this.staged || loadReduceMotionPref()) return;
         this.o.stage?.react(lifeId, (plan.input.kind === 'quarrel' || plan.input.kind === 'borrow') && plan.input.outcome === 'fail' ? 'shake' : 'hop');
     }
 
@@ -943,7 +953,7 @@ export class LifeStoryHost {
             this.theater = run;
             this.perfAge = 0;
             this.perfLife = { actor: ids[0], target: ids[1] };
-            const spot = this.o.stage && this.viewing() ? this.o.stage.begin(ids[0], ids[1], true) : null;
+            const spot = this.o.stage && this.viewing() ? this.o.stage.begin(ids[0], ids[1], !loadReduceMotionPref()) : null;
             this.staged = !!spot;
             const layer = this.o.lordLayer ? this.o.lordLayer() : null;
             if (spot && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
@@ -983,7 +993,7 @@ export class LifeStoryHost {
         run.ids.forEach((id) => { this.removeChild(id, BUBBLE_NODE); this.removeChild(id, ICON_NODE); });
         this.say(speaker, run.perf.theater.beatKeys[index]);
         this.emote(listener, index === 0 ? 'question' : index === 1 ? 'exclaim' : 'sweat');
-        if (this.staged) this.o.stage?.react(speaker, index === 2 ? 'shake' : 'hop');
+        if (this.staged && !loadReduceMotionPref()) this.o.stage?.react(speaker, index === 2 ? 'shake' : 'hop');
     }
 
     /** 問主公；畫面放不下或沒在看就當看戲 */
@@ -1004,7 +1014,7 @@ export class LifeStoryHost {
         const up = ending.affinityTier.indexOf('升') >= 0;
         if (ending.affinityTier === '大降') this.showAnger({ actor: run.ids[0], target: run.ids[1] });
         else run.ids.forEach((id, i) => { if (i > 0) this.emote(id, up ? 'heart' : 'anger'); });
-        if (this.staged) run.ids.forEach((id) => this.o.stage?.react(id, up ? 'hop' : 'shake'));
+        if (this.staged && !loadReduceMotionPref()) run.ids.forEach((id) => this.o.stage?.react(id, up ? 'hop' : 'shake'));
     }
 
     /** 結算：每一對套一次好感動作；大升／大降另記進兩人的人生檔案 */
@@ -1191,25 +1201,31 @@ export class LifeStoryHost {
         return this.o.tr(key, LIFE_STORY_LINES_ZH[key] ?? LIFE_LORD_LINES_ZH[key] ?? theaterLine(key));
     }
 
-    private say(lifeId: string, key: string): void {
+    private say(lifeId: string, key: string, emote: CityEmote = 'exclaim'): void {
         const text = this.lineText(key);
-        if (isShowableLine(text, key)) this.showBubble(lifeId, text);
+        if (isShowableLine(text, key)) this.showBubble(lifeId, text, emote);
     }
 
-    private showBubble(lifeId: string, text: string): void {
+    /** 泡泡＝左邊動作圖示＋一句話 */
+    private showBubble(lifeId: string, text: string, emote: CityEmote): void {
         const root = this.rootOf(lifeId);
         if (!root || !text) return;
         this.removeChild(lifeId, BUBBLE_NODE);
         const font = this.bigFont();
-        const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(font * 9 + PAD_X * 2));
-        const w = lay.w;
+        const iconW = Math.round(font * 1.6);
+        const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(font * 9 + PAD_X * 2) - iconW);
+        const w = lay.w + iconW;
         const boxH = lay.h;
         const box = paintBubble(root, BUBBLE_NODE, w, boxH, this.o.bodyH(lifeId) + 4, BUBBLE_FILL, BUBBLE_EDGE);
         const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
         lb.lineHeight = lay.lineH;
         lb.string = lay.lines.join('\n');
-        fitLabel(lb, w, boxH, PAD_X);
+        fitLabel(lb, lay.w, boxH, PAD_X);
+        lb.node.setPosition(iconW + PAD_X, 0, 0);
         lb.enableWrapText = true;
+        const icon = newUiNode('Emote', box);
+        icon.setPosition(PAD_X / 2 + iconW / 2, boxH / 2, 0);
+        paintCityEmote(icon.addComponent(Graphics), emote, font * 0.6);
     }
 
     private clearVisuals(): void {
