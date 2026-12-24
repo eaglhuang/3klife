@@ -1,16 +1,38 @@
 /**
  * LifeLayerUi — 生活圈第一、二層共用的畫面零件：色票、圓角牌、圓形頭像、狀態卡
- * 顏色一律讀共用色票 ui-design-tokens.json 的 life* 項目。
+ * 顏色讀共用色票入口 ui-palette.json 的 D（生活模擬）套；該套沒有的灰、霧色沿用 ui-design-tokens.json 的 life* 項目。
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { actorHeadPaths } from '../LifeActorHead';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
+import paletteJson from '../../../../resources/ui-spec/ui-palette.json';
+import { parsePaletteFile } from '../../core/UIPalette';
 import { cropFace, holdTexture, dropUnusedTexture, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 
 export type LifeColorName = 'lifeWhite' | 'lifeMist' | 'lifeTeal' | 'lifeTealDeep' | 'lifeInk' | 'lifeCoral' | 'lifeBlue' | 'lifeGray' | 'lifeGrayDeep';
 
+const STYLE_D = parsePaletteFile(paletteJson)?.styles.D;
+
+/** 色票值帶中文說明（如「#3fb6e6 天藍」），只取色碼 */
+const hexOf = (v: string | undefined): string | undefined => v?.match(/#[0-9a-fA-F]{6}/)?.[0];
+
+/** 生活名稱 → D 套欄位 */
+const PALETTE_OF: Readonly<Partial<Record<LifeColorName, string | undefined>>> = {
+    lifeWhite: hexOf(STYLE_D?.主色?.[2]),
+    lifeTeal: hexOf(STYLE_D?.主色?.[1]),
+    lifeBlue: hexOf(STYLE_D?.主色?.[0]),
+    lifeTealDeep: hexOf(STYLE_D?.底色墨),
+    lifeInk: hexOf(STYLE_D?.底色墨),
+    lifeCoral: hexOf(STYLE_D?.輔色?.[1]),
+};
+
+/** D 套的木邊色（面板細邊） */
+export function lifeWoodColor(alpha = 255): Color {
+    return hexToColor(hexOf(STYLE_D?.輔色?.[2]) ?? String(tokens.colors.surfaceControl), alpha);
+}
+
 export function lifeColor(name: LifeColorName, alpha = 255): Color {
-    return hexToColor(String(tokens.colors[name]), alpha);
+    return hexToColor(PALETTE_OF[name] ?? String(tokens.colors[name]), alpha);
 }
 
 /** 置中的圓角牌（節點原點＝牌中心） */
