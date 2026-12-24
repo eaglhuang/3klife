@@ -105,7 +105,7 @@ import { LIFE_WORK_ENTER_ZH, workZhOf } from './LifeWorkZh';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
-import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame, workEnterText } from '../LifeWorkButtonPlan';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame, workEnterText, playButtonKey } from '../LifeWorkButtonPlan';
 import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
@@ -3919,7 +3919,7 @@ export class LifeProtoScene extends Component {
         if (items === null) return null;
         const f = shopEntryFlags(venueId);
         const buttons: ShopEntry[] = [];
-        if (f.game) buttons.push({ id: 'play', kind: 'play', label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
+        if (f.game) buttons.push({ id: 'play', kind: 'play', label: this.tOrZh(playButtonKey(venueId), '免費練習'), onTap: () => this.openShopGame(venueId) });
         // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
         if (f.sellHere) buttons.push({ id: 'market_sell', kind: 'extra', label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
         // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）

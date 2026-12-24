@@ -38,6 +38,11 @@ export function workButtonText(blocked: LifeWorkBlock | null, left: number, text
     return { title, sub };
 }
 
+/** 小玩法入口鈕：打工店叫「免費練習」（和打工賺錢分開），其他店照舊 */
+export function playButtonKey(venueId: string): string {
+    return WORK_VENUE_IDS.indexOf(venueId) >= 0 ? 'life.shop_game.free_practice' : 'life.shop_game.play';
+}
+
 /** 這家店的工錢字串：店有固定工錢就一個數，否則全域表的最低～最高 */
 export function workWageText(venueId: string): string {
     const own = workJobOf(venueId)?.gold;
