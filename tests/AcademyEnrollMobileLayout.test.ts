@@ -129,9 +129,11 @@ export function createAcademyEnrollMobileLayoutSuite(): TestSuite {
     suite.test('新翻譯鍵都有四語，繁中與程式備援一致', () => {
         const file = path.join(__dirname, '..', 'i18n-requests', 'academy-enroll-mobile-1224.json');
         const list = (JSON.parse(fs.readFileSync(file, 'utf8')) as { requests: Record<string, string>[] }).requests;
+        const tr = (JSON.parse(fs.readFileSync(file.replace(/\.json$/, '.translations.json'), 'utf8')) as { translations: Record<string, Record<string, string>> }).translations;
         assert.equals(list.map((r) => r.key).sort().join(), Object.keys(ACADEMY_ENROLL_PAGE_FALLBACK).sort().join());
         for (const r of list) {
-            for (const col of ['zhTW', 'zhCN', 'ja', 'en']) assert.isTrue(!!r[col], `${r.key} 缺 ${col}`);
+            for (const col of ['zhTW']) assert.isTrue(!!r[col], `${r.key} 缺 ${col}`);
+            for (const loc of ['zh-CN', 'ja', 'en']) assert.isTrue(!!tr[loc]?.[r.key], `${r.key} 缺 ${loc}`);
             assert.equals(r.zhTW, ACADEMY_ENROLL_PAGE_FALLBACK[r.key]);
         }
     });
