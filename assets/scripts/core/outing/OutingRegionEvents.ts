@@ -11,7 +11,7 @@
  * - 選項 bonusOption（10 則，需個性或關係）：既有機制沒有個性／關係，未實作。
  * - 原文沒有選項字，選項文字為「以{屬性}應對」模板，走翻譯鍵。
  * 文字走翻譯鍵（ui.outing.region.<地區>.<事件>.title／.desc／.opt_<選項>／.opt_<選項>_ok／_ng），中文為保底。
- * 目的地對應：冀州→洛陽、涼州→徐州 為暫定（原文地區名不在既有目的地表內）。
+ * 目的地對應（1225 總PM裁定）：冀州（平原）→徐州、涼州（馬市）→洛陽，為地形最接近的現有目的地；顯示文字不出現原地區名，地區原名只留在 zoneName 欄位。
  */
 import { OutingCard, OutingCardPool, OutingFamily, OutingRole } from './OutingCardPool';
 
@@ -61,7 +61,7 @@ export interface RegionSpec {
 
 export const OUTING_REGIONS: readonly RegionSpec[] = [
     {
-        regionId: 'jz', zoneName: '冀州', placeName: '洛陽',
+        regionId: 'jz', zoneName: '冀州', placeName: '徐州',
         events: [
             { id: 'e01', src: 'patrol_jz_01', family: 'H', role: 'single',
                 title: '麥田裡的懶惰看守', desc: '巡視麥田時兩名看守原地大幅壓扁縮放打瞌睡，旁邊麻雀滿地跳。',
@@ -114,7 +114,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '撲空撞倒空糧筐，自己蓋在筐底下' } },
                 ] },
             { id: 'e06', src: 'patrol_jz_06', family: 'M', role: 'single',
-                title: '冀州集市假銀風波', desc: '攤販與買客在街口原地互跳對峙，圍觀群眾越聚越多。',
+                title: '集市假銀風波', desc: '攤販與買客在街口原地互跳對峙，圍觀群眾越聚越多。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '大',
                         success: { dir: '好', reason: '當場釐清來源並立下辨偽告示，商市大安' },
@@ -256,7 +256,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         ],
     },
     {
-        regionId: 'lz', zoneName: '涼州', placeName: '徐州',
+        regionId: 'lz', zoneName: '涼州', placeName: '洛陽',
         events: [
             { id: 'e01', src: 'patrol_lz_01', family: 'H', role: 'single',
                 title: '烈馬受驚亂竄', desc: '市集邊一匹烈馬受驚，眾人四散彈跳閃避，場中一團亂。',
