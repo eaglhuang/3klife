@@ -1,0 +1,161 @@
+/**
+ * AcademyFestivalPage.test.ts — 風華祭大賽結果頁：選角固定、版面手機尺寸與字寬、流程與跳過、橫屏與旗標關不開。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { view } from 'cc';
+import { assert, TestSuite } from './TestRunner';
+import { phoneCanvas, PHONES } from './helpers/PortraitPhoneScale';
+import { runAcademyFestivalContest } from '../assets/scripts/core/systems/nurture/AcademyFestivalContest';
+import { ACADEMY_FESTIVAL_PAGE_ON, AcademyFestivalPage } from '../assets/scripts/ui/coreux/AcademyFestivalPage';
+import {
+    ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalRanking, academyFestivalScreen,
+    type AcademyFestivalPageInput, type AcademyFestivalPhase,
+} from '../assets/scripts/ui/coreux/AcademyFestivalLayout';
+import { RIVAL_CHIBI_BY_FACTION } from '../assets/scripts/ui/coreux/AcademyMobileArt';
+import { uxTextWidth, type UxButton, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
+
+const PHASES: AcademyFestivalPhase[] = ['intro', 'rounds', 'ranking', 'stage'];
+const PHONE = { width: 1080, height: 1920 };
+
+function input(playerStat: number, rewardGranted = false): AcademyFestivalPageInput {
+    const cast = academyFestivalCast('seed-1', 'zhao-yun');
+    const ids = ['zhao-yun', ...cast.teammates, ...cast.rivals];
+    const field = ids.map((id, i) => {
+        const v = i === 0 ? playerStat : 50;
+        return { id, stats: { str: v, int: v, lea: v, pol: v, cha: v }, mood: 60 };
+    });
+    return { result: runAcademyFestivalContest('a1b2c3d4e5f60718'.repeat(4), field), cast, studentName: '趙雲', studentId: 'zhao-yun', studentGender: '男', studentAge: 16, rewardGranted };
+}
+const buttons = (items: UxItem[]): UxButton[] => items.filter((i): i is UxButton => i.k === 'button');
+const texts = (items: UxItem[]): string[] => items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
+const overlap = (a: UxRect, b: UxRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+interface Request { key: string; zhTW: string; zhCN: string; ja: string; en: string }
+function requests(): Request[] {
+    return (JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n-requests/academy-festival-1224.json'), 'utf8')) as { requests: Request[] }).requests;
+}
+
+function open(size: { width: number; height: number }, data: AcademyFestivalPageInput, enabled = true) {
+    const state = { destroyed: 0, off: 0, items: [] as UxItem[], press: (_a: string) => undefined as void, tick: (_t: number) => undefined as void, locale: () => undefined as void, lang: '' };
+    const page = new AcademyFestivalPage(enabled, (_p, draw, onAction) => {
+        state.press = onAction;
+        return {
+            node: { isValid: true, destroy: () => { state.destroyed++; } } as never,
+            show: () => undefined, hide: () => undefined,
+            render: () => { state.items = draw({ ...size, portrait: true, insets: { left: 0, right: 0, top: 0, bottom: 0 } }).items; },
+        };
+    }, (_ms, onTick) => { state.tick = onTick; return () => undefined; });
+    const original = view.getVisibleSize;
+    (view as { getVisibleSize: unknown }).getVisibleSize = () => size;
+    let shown: Promise<boolean> | null = null;
+    try {
+        shown = page.show({} as never, data, { lookup: (k) => (state.lang && k.endsWith('.skip') ? state.lang : k), onLocaleChanged: (h) => { state.locale = h; return () => { state.off++; }; } });
+    } finally {
+        (view as { getVisibleSize: unknown }).getVisibleSize = original;
+    }
+    return { page, state, shown };
+}
+
+export function createAcademyFestivalPageSuite(): TestSuite {
+    const suite = new TestSuite('AcademyFestivalPage (風華祭大賽結果頁)');
+
+    suite.test('同團 3、對手 4：固定可重現、不重複、不含本人、都在端莊清單', () => {
+        const approved = new Set(Object.values(RIVAL_CHIBI_BY_FACTION).flat());
+        for (const id of ['zhao-yun', 'cao-cao', 'child-001']) {
+            const cast = academyFestivalCast('s', id);
+            const all = [...cast.teammates, ...cast.rivals];
+            assert.equals(3, cast.teammates.length);
+            assert.equals(4, cast.rivals.length);
+            assert.equals(7, new Set(all).size);
+            assert.isFalse(all.includes(id));
+            assert.isTrue(all.every((g) => approved.has(g)));
+            assert.equals(all.join(), [...academyFestivalCast('s', id).teammates, ...academyFestivalCast('s', id).rivals].join());
+        }
+    });
+
+    suite.test('名次表與引擎名次一致', () => {
+        for (const stat of [0, 50, 100]) {
+            const r = input(stat).result;
+            assert.equals(r.rank, academyFestivalRanking(r.totals).find((row) => row.index === 0)!.rank);
+        }
+    });
+
+    suite.test('三種手機、四段、四語：字≥14px、鈕≥60px、不出界、按鈕不相疊、字放得下', () => {
+        const all = requests();
+        assert.equals(Object.keys(ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW).length, all.length);
+        const langs = (['zhTW', 'zhCN', 'ja', 'en'] as const).map((l) => new Map(all.map((r) => [r.key, r[l]])));
+        for (const [sw, sh] of PHONES) {
+            const c = phoneCanvas(sw, sh);
+            for (const phase of PHASES) {
+                for (const table of langs) {
+                    const sc = academyFestivalScreen(c.width, c.height, input(100, true), phase, 1, { lookup: (k) => table.get(k) ?? k });
+                    const k = sc.frame.scale * c.scale;
+                    for (const item of sc.items) {
+                        assert.isTrue(item.x >= -0.01 && item.y >= -0.01 && item.x + item.w <= sc.frame.w + 0.01 && item.y + item.h <= sc.frame.h + 0.01, `${phase} ${item.k} 出界`);
+                        if (item.k === 'text') {
+                            assert.isTrue(item.size * k >= 14, `${phase} 字太小 ${item.text}`);
+                            if (!item.wrap) assert.isTrue(uxTextWidth(item.text, item.size) <= item.w, `${phase} 放不下 ${item.text}`);
+                        }
+                    }
+                    const bs = buttons(sc.items);
+                    for (const b of bs) assert.isTrue(b.h * k >= 60 && b.w * k >= 60, `${phase} 鈕太小`);
+                    if (bs.length === 2) assert.isFalse(overlap(bs[0], bs[1]));
+                }
+            }
+        }
+    });
+
+    suite.test('沒發獎就不顯示獎勵', () => {
+        const draw = (granted: boolean): string[] => texts(academyFestivalScreen(1080, 1920, input(100, granted), 'stage', 1, { lookup: (k) => k }).items);
+        assert.isFalse(draw(false).some((t) => t.includes('學識點')));
+        assert.isTrue(draw(true).includes('學識點 +30・好感 +6'));
+    });
+
+    suite.test('開關預設關；橫屏與旗標關不開', () => {
+        assert.isFalse(ACADEMY_FESTIVAL_PAGE_ON);
+        assert.isFalse(new AcademyFestivalPage().open);
+        assert.isTrue(open({ width: 1920, height: 1080 }, input(100)).shown === null);
+        assert.isTrue(open(PHONE, input(100), false).shown === null);
+    });
+
+    suite.test('第一名：登場→回合→名次→舞台→收起回 true', async () => {
+        const { page, state, shown } = open(PHONE, input(100));
+        const title = (): string => texts(state.items)[0];
+        const next = (): void => { state.press('next'); };
+        assert.equals('桂月風華祭', title());
+        next(); next();
+        assert.equals('第 1 回合（共 4 回合）', title());
+        state.tick(0.6);
+        assert.equals('第 3 回合（共 4 回合）', title());
+        next(); next();
+        assert.equals('你是第 1 名！', title());
+        next(); next();
+        assert.equals('風華首席！', title());
+        next(); next();
+        assert.isTrue(await shown!);
+        assert.isFalse(page.open);
+        assert.equals(1, state.destroyed);
+        assert.equals(1, state.off);
+    });
+
+    suite.test('跳過到名次；沒得第一沒有舞台', async () => {
+        const { state, shown } = open(PHONE, input(0));
+        state.press('skip');
+        assert.equals('你是第 8 名！', texts(state.items)[0]);
+        assert.isFalse(buttons(state.items).some((b) => b.action === 'skip'));
+        state.press('next'); state.press('next');
+        assert.isTrue(await shown!);
+    });
+
+    suite.test('換語言立刻重畫；外部收掉回 false', async () => {
+        const { page, state, shown } = open(PHONE, input(100));
+        state.lang = 'Skip';
+        state.locale();
+        assert.isTrue(buttons(state.items).some((b) => b.label === 'Skip'));
+        page.close();
+        assert.isFalse(await shown!);
+    });
+
+    return suite;
+}

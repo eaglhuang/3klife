@@ -15,7 +15,7 @@ import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
 
@@ -34,6 +34,7 @@ export class UxPainter {
     public readonly node: Node;
     private readonly _boxes: BoxSlot[] = [];
     private readonly _dots: BoxSlot[] = [];
+    private readonly _shapes: BoxSlot[] = [];
     private readonly _texts: TextSlot[] = [];
     private readonly _heads: HeadSlot[] = [];
     private readonly _icons: IconSlot[] = [];
@@ -52,12 +53,13 @@ export class UxPainter {
         this._frame = frame;
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, dot: 0, icon: 0 };
+        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, dot: 0, icon: 0, shape: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
             switch (item.k) {
                 case 'box': slot = this._box(used.box++, item); break;
                 case 'dot': slot = this._dot(used.dot++, item); break;
+                case 'shape': slot = this._pathShape(used.shape++, item); break;
                 case 'text': slot = this._text(used.text++, item); break;
                 case 'head': slot = this._head(used.head++, item); break;
                 case 'icon': slot = this._icon(used.icon++, item); break;
@@ -71,6 +73,7 @@ export class UxPainter {
         });
         this._hide(this._boxes, used.box);
         this._hide(this._dots, used.dot);
+        this._hide(this._shapes, used.shape);
         this._hide(this._texts, used.text);
         this._hide(this._heads, used.head);
         this._heads.slice(used.head).forEach((slot) => this._dropHead(slot));
@@ -140,6 +143,28 @@ export class UxPainter {
         slot.g.fillColor = hex(item.color);
         slot.g.circle(0, 0, Math.min(item.w, item.h) / 2);
         slot.g.fill();
+        return slot;
+    }
+
+    /** 向量圖示：折線座標（0～1、y 向下）換到節點中心原點、y 向上 */
+    private _pathShape(i: number, item: UxShape): BoxSlot {
+        const slot = this._shapes[i] ??= this._newGraphics('Shape');
+        const { g } = slot;
+        g.clear();
+        if (item.stroke) {
+            g.strokeColor = hex(item.color);
+            g.lineWidth = item.stroke;
+            if (Graphics.LineCap) { g.lineCap = Graphics.LineCap.ROUND; g.lineJoin = Graphics.LineJoin.ROUND; }
+        } else g.fillColor = hex(item.color);
+        for (const path of item.paths) {
+            for (let j = 0; j + 1 < path.length; j += 2) {
+                const x = (path[j] - 0.5) * item.w;
+                const y = (0.5 - path[j + 1]) * item.h;
+                if (j === 0) g.moveTo(x, y); else g.lineTo(x, y);
+            }
+            if (!item.stroke) g.close();
+        }
+        if (item.stroke) g.stroke(); else g.fill();
         return slot;
     }
 
@@ -432,7 +457,8 @@ export class UxPainter {
         this._setImageTap(slot, !!item.action);
         slot.view.getComponent(UITransform)!.setContentSize(item.w, item.h);
         const shade = Math.round(255 * item.bright);
-        slot.bg.color = new Color(shade, shade, shade, 255);
+        const tone = item.tint ? hex(item.tint) : new Color(255, 255, 255, 255);
+        slot.bg.color = new Color(Math.round(tone.r * shade / 255), Math.round(tone.g * shade / 255), Math.round(tone.b * shade / 255), 255);
         slot.edge.clear();
         if (item.framed) {
             const lw = UX_FRAME.line * (this._frame!.portrait ? 0.5 : 1);
@@ -621,12 +647,13 @@ export class UxPainter {
         const portrait = this._frame!.portrait;
         const base = UX_BUTTON[item.style];
         const look = item.paint ? { ...base, ...item.paint } : base;
-        const text = item.disabled ? UX_DISABLED.text : look.text;
+        const off = item.offPaint ?? UX_DISABLED;
+        const text = item.disabled ? off.text : look.text;
         slot.node.name = item.name;
         slot.action = item.action;
         slot.disabled = !!item.disabled;
         slot.button.interactable = !item.disabled;
-        this._paint(slot.g, item.w, item.h, item.disabled ? UX_DISABLED : look);
+        this._paint(slot.g, item.w, item.h, item.disabled ? off : look);
         const size = item.size ?? (portrait ? 15 : 34);
         // 箭頭自己畫，不用特殊符號字元
         let shift = 0;

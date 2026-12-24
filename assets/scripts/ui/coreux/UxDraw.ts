@@ -31,7 +31,7 @@ export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean;
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
 /** 人物剪影（沒有圖時畫）：依性別分髮型、兒童頭身較大；bust＝只畫頭肩（小頭像位置） */
-export interface UxImage extends UxRect { k: 'image'; /** 實際載到這條路徑時壓成深褐剪影＋淡金邊（學生沒有本人圖時用）；沒給＝行為不變 */ shadowPath?: string; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** 備援路徑：path 載入失敗時依序改試（學府手機版用）；沒給＝行為不變 */ alts?: string[]; /** contain＝整張完整放進框（圖示用）；hero＝人物大立繪：高度貼框、寬最多 1.4 倍框寬、頂端對齊；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain' | 'hero'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string }
+export interface UxImage extends UxRect { k: 'image'; /** 實際載到這條路徑時壓成深褐剪影＋淡金邊（學生沒有本人圖時用）；沒給＝行為不變 */ shadowPath?: string; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** 備援路徑：path 載入失敗時依序改試（學府手機版用）；沒給＝行為不變 */ alts?: string[]; /** contain＝整張完整放進框（圖示用）；hero＝人物大立繪：高度貼框、寬最多 1.4 倍框寬、頂端對齊；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain' | 'hero'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string; /** 色調（乘在圖上，如 '#f4d0c8'）；沒給＝行為不變 */ tint?: string }
 /**
  * 學府圖示（心情臉、五維圖示）；group／key 對照 academy-icon-map.json。
  * 圖還沒載入或缺圖時改畫 miss 文字（座標與圖示相同），不報錯、不留空格。
@@ -49,13 +49,17 @@ export interface UxButton extends UxRect {
     mark?: UxButtonMark;
     /** 覆寫按鈕顏色與外框（停用時不套用） */
     paint?: UxPaintSpec & { text: string; sub?: string };
+    /** 停用時的顏色；沒給＝全遊戲共用的停用樣式 */
+    offPaint?: UxPaintSpec & { text: string; sub?: string };
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */
 export function uxMarkSize(size: number): number { return size * 0.9; }
 /** 實心圓點（勢力色點等）；color 為 #RRGGBB */
 export interface UxDot extends UxRect { k: 'dot'; color: string }
-export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot | UxIcon;
+/** 向量圖示：paths 是 0～1 的折線 [x,y,x,y…]（左上原點）；有 stroke＝描線，沒有＝填滿 */
+export interface UxShape extends UxRect { k: 'shape'; color: string; paths: ReadonlyArray<ReadonlyArray<number>>; stroke?: number }
+export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot | UxIcon | UxShape;
 
 export interface UxFrame {
     portrait: boolean;

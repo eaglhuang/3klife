@@ -11,6 +11,7 @@
  */
 import type { AcademyStatKey } from './AcademyMobileTypes';
 import { MOBILE_STAT_COLOR, PALETTE_FX_TEXT, PALETTE_INK, PALETTE_RESULT_TEXT } from './AcademyMobilePalette';
+import { SKIN as THEME } from './AcademyMobileSkin';
 import { LESSON_ACT_COUNT, LESSON_ACT_END_MS, LESSON_ENTER_END_MS } from './AcademyLessonTimeline';
 
 export type LessonOutcome = 'great' | 'good' | 'fail';
@@ -368,10 +369,10 @@ function rgba(hex: string, a = 255): number[] {
 
 const INK = rgba(PALETTE_INK);
 const WOOD = rgba(PALETTE_RESULT_TEXT);
-const WOOD_HI = rgba(MOBILE_STAT_COLOR.cha);
+const WOOD_HI = rgba(THEME.wood);
 const RED = rgba(MOBILE_STAT_COLOR.str);
 const BLUE = rgba(MOBILE_STAT_COLOR.lea);
-const GOLD = rgba(MOBILE_STAT_COLOR.cha);
+const GOLD = rgba(THEME.gold);
 const NOTE = rgba(PALETTE_FX_TEXT);
 // 色票沒有的中性色：紙、鐵、膚
 const PAPER = [250, 242, 218, 255];
@@ -395,7 +396,7 @@ const PROPS: Readonly<Record<AcademyStatKey, LessonPropSpec>> = {
         // 刀光：前方一彎月牙
         fx: [
             poly(rgba(PALETTE_FX_TEXT, 215), -0.02, 0.4, 0.2, 0.32, 0.34, 0.14, 0.36, -0.08, 0.26, -0.26, 0.27, -0.06, 0.22, 0.12, 0.12, 0.26),
-            line(rgba(MOBILE_STAT_COLOR.cha, 230), 0.014, -0.02, 0.4, 0.2, 0.32, 0.34, 0.14, 0.36, -0.08, 0.26, -0.26),
+            line(rgba(THEME.gold, 230), 0.014, -0.02, 0.4, 0.2, 0.32, 0.34, 0.14, 0.36, -0.08, 0.26, -0.26),
         ],
     },
     lea: {

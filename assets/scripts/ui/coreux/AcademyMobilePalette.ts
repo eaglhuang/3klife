@@ -3,12 +3,11 @@
  * 上課飄字、成果條、羈絆條、精力條、標題列都從這裡取色，元件內不散寫色碼。
  * 五維色、羈絆、精力五者要一眼分得開：五維色相各不相同，羈絆用亮青，精力用金黃。
  */
+import { SKIN } from './AcademyMobileSkin';
 import type { AcademyStatKey } from './AcademyMobileTypes';
 
-/** 五課圓鈕底色（稿件 A）：武力紅、統率藍、智力紫、政治綠、魅力玫瑰粉 */
-export const MOBILE_STAT_COLOR: Readonly<Record<AcademyStatKey, string>> = {
-    str: '#b8382c', lea: '#2f5f9e', int: '#7d3fc0', pol: '#3d7a45', cha: '#e75a8f',
-};
+/** 五維色：直接用「生活模擬風」色票，選課頁與上課演出同一份 */
+export const MOBILE_STAT_COLOR: Readonly<Record<AcademyStatKey, string>> = SKIN.stat;
 
 /** 深色描邊（字與條共用） */
 export const PALETTE_INK = '#2a1a0e';

@@ -1,0 +1,322 @@
+// @spec-source → 學府手機版「風華祭大賽結果」頁；風格同 AcademyMobileSkin「生活模擬風」
+/**
+ * AcademyFestivalLayout — 仲秋・桂月風華祭 8 人排名賽的直式版面（純 TS，不依賴 cc）。
+ *
+ * 分數、名次、獎勵都是 AcademyFestivalContest 算好的，本檔只排版，不算分、不發獎、不寫存檔。
+ * 四段畫面：登場 intro → 回合分數 rounds → 名次 ranking → 第一名的勝利舞台 stage；progress 0～1 控制該段動態。
+ * 同團與對手的挑法固定（同 seed 同結果），圖只取逐張看過的端莊 Q 版清單。
+ * 新文案走翻譯鍵（i18n-requests/academy-festival-1224.json），語系檔還沒收之前退回這裡的繁中。
+ * 邏輯尺寸下字級最小 16（360×640 換算 ≈ 14 螢幕像素）。
+ */
+import type { AcademyFestivalContestResult } from '../../core/systems/nurture/AcademyFestivalContest';
+import generalsIndexRaw from '../../../resources/data/generals-index.json';
+import { generalIdFromKey } from '../../core/systems/GeneralArtPaths';
+import { RIVAL_CHIBI_BY_FACTION, chibiOf, studentChibiOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import { academyRivalFactionOf } from './AcademyRivalLayout';
+import { BUTTON, CARD, CHIP, SKIN, flat, glyph } from './AcademyMobileSkin';
+import { uxBackdrop, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+
+const K = 'ui.academy.festivalpage.';
+
+export const ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    [`${K}title.intro`]: '桂月風華祭',
+    [`${K}title.round`]: '第 {0} 回合（共 {1} 回合）',
+    [`${K}title.rank`]: '你是第 {0} 名！',
+    [`${K}title.stage`]: '風華首席！',
+    [`${K}team`]: '同團夥伴',
+    [`${K}rivals`]: '對手登場',
+    [`${K}tag.self`]: '你',
+    [`${K}tag.team`]: '同團',
+    [`${K}tag.rival`]: '對手',
+    [`${K}round`]: '第{0}回',
+    [`${K}total`]: '目前總分 {0}',
+    [`${K}stage.line`]: '{0}在月下摘得首席，全場喝采！',
+    [`${K}reward`]: '學識點 +{0}・好感 +{1}',
+    [`${K}start`]: '開賽',
+    [`${K}reveal`]: '直接看分數',
+    [`${K}toRank`]: '看名次',
+    [`${K}continue`]: '繼續',
+    [`${K}skip`]: '跳過',
+};
+
+export type AcademyFestivalPhase = 'intro' | 'rounds' | 'ranking' | 'stage';
+
+export interface AcademyFestivalCast {
+    /** 3 位同團（對應 contest field 的 1–3） */
+    readonly teammates: readonly string[];
+    /** 4 位對手（對應 contest field 的 4–7） */
+    readonly rivals: readonly string[];
+}
+
+export interface AcademyFestivalPageInput {
+    /** runAcademyFestivalContest 的結果；totals 順序＝學員、cast.teammates、cast.rivals */
+    readonly result: Readonly<AcademyFestivalContestResult>;
+    readonly cast: AcademyFestivalCast;
+    readonly studentName: string;
+    readonly studentId: string;
+    readonly studentArtId?: string;
+    readonly studentGender?: string | null;
+    readonly studentAge?: number | null;
+    /** 呼叫端真的發了獎勵才給 true；預設不顯示獎勵（本頁不發獎） */
+    readonly rewardGranted?: boolean;
+}
+
+function stableHash(text: string): number {
+    let h = 2166136261;
+    for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    return h;
+}
+
+/**
+ * 同團 3 人與對手 4 人（固定、不重複、不含學生本人）。同團取學生陣營，對手取其他陣營；
+ * 陣營查不到（子嗣等）就用 seed 固定選一個陣營。
+ */
+export function academyFestivalCast(seedKey: string, studentArtId: string, faction?: string | null): AcademyFestivalCast {
+    const own = generalIdFromKey(studentArtId);
+    const factions = Object.keys(RIVAL_CHIBI_BY_FACTION).sort();
+    const given = faction !== undefined ? faction : academyRivalFactionOf(studentArtId);
+    const home = given && RIVAL_CHIBI_BY_FACTION[given] ? given : factions[stableHash(seedKey) % factions.length];
+    const pick = (pool: readonly string[], count: number, salt: string): string[] => pool
+        .filter((id) => id !== own)
+        .map((id) => [stableHash(`${seedKey}|${salt}|${id}`), id] as const)
+        .sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))
+        .slice(0, count)
+        .map((pair) => pair[1]);
+    return {
+        teammates: pick(RIVAL_CHIBI_BY_FACTION[home], 3, 'team'),
+        rivals: pick(factions.filter((f) => f !== home).flatMap((f) => [...RIVAL_CHIBI_BY_FACTION[f]]), 4, 'rival'),
+    };
+}
+
+const NAME_BY_ID: ReadonlyMap<string, string> = new Map(
+    ((generalsIndexRaw as unknown as { data?: { uid?: string; name?: string }[] }).data ?? [])
+        .flatMap((row) => (row.uid && row.name ? [[row.uid, row.name] as const] : [])),
+);
+export function academyFestivalNameOf(id: string): string {
+    return NAME_BY_ID.get(generalIdFromKey(id)) ?? id;
+}
+
+export interface AcademyFestivalRankRow {
+    /** contest field 的 index（0＝學員） */
+    readonly index: number;
+    readonly rank: number;
+    readonly total: number;
+}
+
+/** 名次表：排序規則同 AcademyFestivalContest（總分高者先；同分 index 小者先） */
+export function academyFestivalRanking(totals: readonly number[]): AcademyFestivalRankRow[] {
+    return totals.map((total, index) => ({ total, index }))
+        .sort((a, b) => b.total - a.total || a.index - b.index)
+        .map((row, i) => ({ ...row, rank: i + 1 }));
+}
+
+const BG = 'life/scenes/edu_music';
+const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+const PAD = 12;
+const GAP = 10;
+const FONT_MIN = 16;
+const TITLE_H = 52;
+export const ACADEMY_FESTIVAL_BTN_H = 72;
+const SKIP_W = 132;
+
+type Lookup = (key: string) => string;
+export interface AcademyFestivalTexts {
+    lookup: Lookup;
+    /** 武將顯示名（依目前語言）；沒給用武將索引的名字 */
+    nameOf?(id: string): string;
+}
+
+function textOf(lookup: Lookup, key: string, ...args: (string | number)[]): string {
+    const localized = lookup(key);
+    const template = localized === key ? (ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW[key] ?? key) : localized;
+    return template.replace(/\{(\d+)\}/g, (m, i: string) => (args[Number(i)] === undefined ? m : String(args[Number(i)])));
+}
+
+/** 單行字：放不下就縮字級（下限 16；再放不下交給畫面的 SHRINK） */
+function fitLine(text: string, size: number, width: number): number {
+    let s = size;
+    while (s > FONT_MIN && uxTextWidth(text, s) > width) s--;
+    return s;
+}
+
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+const easeOut = (v: number): number => 1 - (1 - clamp01(v)) ** 3;
+export const academyFestivalScoreText = (v: number): string => v.toFixed(1);
+
+/** rounds 段的進度拆成「第幾回合（0 起）」與該回合內 0～1 */
+export function academyFestivalRoundAt(progress: number, rounds: number): { round: number; local: number } {
+    const p = clamp01(progress) * rounds;
+    const round = Math.min(rounds - 1, Math.floor(p));
+    return { round, local: clamp01(p - round) };
+}
+
+export function academyFestivalScreen(
+    width: number, height: number, input: AcademyFestivalPageInput, phase: AcademyFestivalPhase, progress: number,
+    texts: AcademyFestivalTexts, insets: UxInsets = ZERO,
+): { frame: UxFrame; items: UxItem[] } {
+    const f = uxFrame(width, height, insets);
+    const r = input.result;
+    const done = progress >= 1;
+    const { x, y, w, h } = f.safe;
+    const left = x + PAD;
+    const iw = w - PAD * 2;
+    const t = (key: string, ...args: (string | number)[]): string => textOf(texts.lookup, K + key, ...args);
+    const nameOf = (id: string): string => (texts.nameOf ?? academyFestivalNameOf)(id);
+    const out: UxItem[] = uxBackdrop(f, BG, 0.85);
+    out.push({ k: 'box', style: 'cover', paint: flat(phase === 'stage' ? '#f7c94855' : SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
+    // 動畫中點畫面任何地方＝直接演完
+    if (!done) out.push({ k: 'image', path: '', bright: 1, x: 0, y: 0, w: f.w, h: f.h, action: 'next' });
+
+    const label = (text: string, size: number, rect: UxRect, tint: string = SKIN.ink, outline?: string, align: 'left' | 'center' | 'right' = 'center'): void => {
+        out.push({ k: 'text', text, size: fitLine(text, size, rect.w), color: 'ink', tint, bold: true, align, ...(outline ? { outline } : {}), ...rect });
+    };
+    const card = (rect: UxRect, paint = CARD): void => { out.push({ k: 'box', style: 'paper', paint, ...rect }); };
+    const picture = (paths: string[], shadow: string, rect: UxRect): void => {
+        out.push({ k: 'image', path: paths[0], ...(paths.length > 1 ? { alts: paths.slice(1) } : {}), shadowPath: shadow, bright: 1, fit: 'contain', ...rect });
+    };
+
+    const target = { gender: input.studentGender, age: input.studentAge };
+    const artId = input.studentArtId ?? input.studentId;
+    const studentShadow = studentShadowOf(target);
+    const studentPaths = [...studentChibiOf(artId, target), ...studentHeroOf(artId, target).filter((p) => p !== studentShadow), studentShadow];
+    const npcShadow = studentShadowOf({ gender: 'm' });
+    const npcPaths = (id: string): string[] => [...chibiOf(id), npcShadow];
+
+    const title = phase === 'intro' ? t('title.intro')
+        : phase === 'rounds' ? t('title.round', academyFestivalRoundAt(progress, r.roundScores.length).round + 1, r.roundScores.length)
+        : phase === 'ranking' ? t('title.rank', r.rank)
+        : t('title.stage');
+    card({ x: left, y: y + PAD, w: iw, h: TITLE_H }, phase === 'stage' ? { ...CHIP, fill: SKIN.gold } : CHIP);
+    label(title, 26, { x: left + 14, y: y + PAD + 8, w: iw - 28, h: TITLE_H - 16 });
+    let cy = y + PAD + TITLE_H + GAP;
+    const bottom = y + h - PAD - ACADEMY_FESTIVAL_BTN_H - GAP;
+
+    if (phase === 'intro') {
+        const nameH = 34;
+        const rowH = 96;
+        const headH = 26;
+        const groups = nameH + 6 + (headH + rowH + 6) * 2;
+        const heroH = Math.round(Math.max(120, Math.min(360, bottom - cy - groups)));
+        const lift = Math.round((1 - easeOut(progress / 0.4)) * 40);
+        picture(studentPaths, studentShadow, { x: left, y: cy + lift, w: iw, h: heroH - lift });
+        cy += heroH;
+        card({ x: left + iw / 2 - 90, y: cy, w: 180, h: nameH }, CHIP);
+        label(input.studentName, 18, { x: left + iw / 2 - 80, y: cy + 4, w: 160, h: nameH - 8 });
+        cy += nameH + 6;
+        const groupRow = (head: string, ids: readonly string[], tint: string, from: number): void => {
+            card({ x: left, y: cy, w: iw, h: headH + rowH });
+            label(head, 17, { x: left + 14, y: cy + 4, w: iw - 28, h: headH - 4 }, tint);
+            const cw = (iw - 8) / 4;
+            const start = left + 4 + (iw - 8 - cw * ids.length) / 2;
+            ids.forEach((id, i) => {
+                // 一個接一個登場
+                const show = clamp01((progress - from - i * 0.08) / 0.2);
+                if (show <= 0) return;
+                const drop = Math.round((1 - easeOut(show)) * 24);
+                const px = start + i * cw;
+                picture(npcPaths(id), npcShadow, { x: px + 2, y: cy + headH + drop, w: cw - 4, h: rowH - 26 - drop });
+                label(nameOf(id), 16, { x: px + 2, y: cy + headH + rowH - 26, w: cw - 4, h: 22 });
+            });
+            cy += headH + rowH + 6;
+        };
+        groupRow(t('team'), input.cast.teammates, SKIN.tealDeep, 0.2);
+        groupRow(t('rivals'), input.cast.rivals, SKIN.coral, 0.45);
+    } else if (phase === 'rounds') {
+        const rounds = r.roundScores.length;
+        const { round, local } = academyFestivalRoundAt(progress, rounds);
+        const shownRolling = r.roundScores[round] * easeOut(local / 0.6);
+        const cw = (iw - 6 * (rounds - 1)) / rounds;
+        r.roundScores.forEach((score, i) => {
+            const bx = left + i * (cw + 6);
+            const passed = done || i < round || (i === round && local >= 0.6);
+            card({ x: bx, y: cy, w: cw, h: 62 }, i === round && !done ? { ...CARD, fill: SKIN.goldPale, edge: SKIN.gold, radius: 28 } : { ...CARD, radius: 28 });
+            label(t('round', i + 1), 16, { x: bx + 2, y: cy + 6, w: cw - 4, h: 22 }, SKIN.dim);
+            label(passed ? academyFestivalScoreText(score) : '—', 20, { x: bx + 2, y: cy + 30, w: cw - 4, h: 26 });
+        });
+        cy += 62 + GAP;
+        const narrationH = 112;
+        const scoreH = 72;
+        const totalH = 36;
+        const heroH = Math.round(Math.max(110, Math.min(320, bottom - cy - scoreH - narrationH - totalH - GAP * 3)));
+        const hop = done ? 0 : Math.round(Math.abs(Math.sin(local * Math.PI * 3)) * 10);
+        picture(studentPaths, studentShadow, { x: left + 40, y: cy + 10 - hop, w: iw - 80, h: heroH - 10 });
+        cy += heroH + GAP;
+        const bigScore = done ? r.roundScores[rounds - 1] : shownRolling;
+        card({ x: left + iw / 2 - 100, y: cy, w: 200, h: scoreH });
+        label(academyFestivalScoreText(bigScore), 46, { x: left + iw / 2 - 90, y: cy + 6, w: 180, h: scoreH - 12 }, SKIN.tealDeep);
+        cy += scoreH + GAP;
+        card({ x: left, y: cy, w: iw, h: narrationH });
+        const key = r.roundNarrationKeys[round];
+        const line = texts.lookup(key);
+        const say = (done || local >= 0.6) && line !== key ? line : '……';
+        const fit = uxFitText(say, iw - 32, narrationH - 16, 19, FONT_MIN);
+        out.push({ k: 'text', text: say, size: fit.size, color: 'ink', tint: SKIN.ink, wrap: true, align: 'center', valign: 'middle', x: left + 16, y: cy + 8, w: iw - 32, h: narrationH - 16 });
+        cy += narrationH + GAP;
+        let sum = 0;
+        for (let i = 0; i < rounds; i++) sum += done || i < round ? r.roundScores[i] : i === round ? shownRolling : 0;
+        label(t('total', academyFestivalScoreText(done ? r.playerTotal : sum)), 20, { x: left, y: cy, w: iw, h: totalH }, SKIN.ink, SKIN.white);
+    } else if (phase === 'ranking') {
+        const rows = academyFestivalRanking(r.totals);
+        const rowH = Math.min(76, Math.floor((bottom - cy) / rows.length));
+        rows.forEach((row, i) => {
+            // 由下往上揭曉，第一名最後出現
+            const show = clamp01((progress - (rows.length - 1 - i) * 0.1) / 0.3);
+            if (show <= 0) return;
+            const slide = Math.round((1 - easeOut(show)) * 60);
+            const ry = cy + i * rowH;
+            const self = row.index === 0;
+            const team = row.index >= 1 && row.index <= input.cast.teammates.length;
+            const id = self ? '' : team ? input.cast.teammates[row.index - 1] : input.cast.rivals[row.index - 1 - input.cast.teammates.length];
+            const rx = left + slide;
+            const rw = iw - slide;
+            card({ x: rx, y: ry, w: rw, h: rowH - 4 }, self ? { ...CARD, fill: SKIN.goldPale, edge: SKIN.gold, radius: 28 } : { ...CARD, radius: 28 });
+            label(String(row.rank), row.rank <= 3 ? 28 : 22, { x: rx + 6, y: ry + 4, w: 32, h: rowH - 12 }, row.rank <= 3 ? SKIN.goldDeep : SKIN.dim);
+            picture(self ? studentPaths : npcPaths(id), self ? studentShadow : npcShadow, { x: rx + 42, y: ry + 3, w: rowH - 10, h: rowH - 10 });
+            const nameX = rx + 42 + rowH - 4;
+            const scoreW = 74;
+            const nameW = rx + rw - scoreW - 12 - nameX;
+            label(self ? input.studentName : nameOf(id), 19, { x: nameX, y: ry + 6, w: nameW, h: (rowH - 16) / 2 + 2 }, SKIN.ink, undefined, 'left');
+            label(t(self ? 'tag.self' : team ? 'tag.team' : 'tag.rival'), 16, { x: nameX, y: ry + rowH / 2 + 1, w: nameW, h: (rowH - 16) / 2 }, self || team ? SKIN.tealDeep : SKIN.coral, undefined, 'left');
+            label(academyFestivalScoreText(row.total), 20, { x: rx + rw - scoreW - 8, y: ry + 8, w: scoreW, h: rowH - 20 }, SKIN.ink, undefined, 'right');
+        });
+    } else {
+        const lineH = 76;
+        const rewardH = input.rewardGranted ? 48 : 0;
+        const heroH = Math.round(Math.max(160, Math.min(460, bottom - cy - lineH - rewardH - 60 - GAP * 3)));
+        cy += Math.max(0, (bottom - cy - 60 - heroH - lineH - rewardH - GAP * 3) / 2);
+        const flags = [0.04, 0.2, 0.72, 0.88];
+        flags.forEach((fx, i) => {
+            const fall = clamp01(progress * 1.4 - i * 0.1);
+            out.push(...glyph(i % 2 ? 'cha' : 'flag', { x: left + iw * fx, y: cy + easeOut(fall) * (30 + i * 14), w: 36, h: 36 }, i % 2 ? SKIN.pink : SKIN.coral));
+        });
+        cy += 60;
+        const grow = 0.8 + 0.2 * easeOut(progress / 0.5);
+        picture(studentPaths, studentShadow, { x: left + (iw * (1 - grow)) / 2, y: cy + heroH * (1 - grow), w: iw * grow, h: heroH * grow });
+        // 舞台台面
+        out.push({ k: 'box', style: 'paper', paint: { fill: SKIN.wood, edge: SKIN.gold, line: 6, radius: 28 }, x: left + 24, y: cy + heroH, w: iw - 48, h: GAP + 8 });
+        cy += heroH + GAP * 2 + 8;
+        card({ x: left, y: cy, w: iw, h: lineH });
+        const say = t('stage.line', input.studentName);
+        const fit = uxFitText(say, iw - 32, lineH - 16, 20, FONT_MIN);
+        out.push({ k: 'text', text: say, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'center', valign: 'middle', x: left + 16, y: cy + 8, w: iw - 32, h: lineH - 16 });
+        cy += lineH + GAP;
+        if (input.rewardGranted) {
+            card({ x: left, y: cy, w: iw, h: rewardH - 6 }, { ...CHIP, fill: SKIN.mint });
+            label(t('reward', r.reward.knowledgePoints, r.reward.affinityGain), 18, { x: left + 14, y: cy + 8, w: iw - 28, h: rewardH - 22 }, SKIN.tealDeep);
+        }
+    }
+
+    // 按鈕：主要鈕在右下；還能跳過的段落在左邊放「跳過」
+    const skippable = phase === 'intro' || phase === 'rounds' || (phase === 'ranking' && r.reward.winStage);
+    const by = y + h - PAD - ACADEMY_FESTIVAL_BTN_H;
+    if (skippable) {
+        out.push({ k: 'button', name: 'FestivalSkip', action: 'skip', style: 'dark', paint: BUTTON.white, label: t('skip'), size: 20, x: left, y: by, w: SKIP_W, h: ACADEMY_FESTIVAL_BTN_H });
+    }
+    const main = phase === 'intro' ? 'start' : phase === 'rounds' ? (done ? 'toRank' : 'reveal') : 'continue';
+    const mx = skippable ? left + SKIP_W + GAP : left;
+    out.push({
+        k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint: BUTTON.green,
+        label: t(main), size: 24, x: mx, y: by, w: left + iw - mx, h: ACADEMY_FESTIVAL_BTN_H,
+    });
+    return { frame: f, items: out };
+}
