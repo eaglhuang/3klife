@@ -2,7 +2,7 @@
  * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
  */
 import { assert, TestSuite } from './TestRunner';
-import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, hostRebuildsInPlace, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
 import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
 import { OrientationController } from '../assets/scripts/ui/core/OrientationCore';
 import { mayApplyHallOrientation } from '../assets/scripts/ui/core/ScreenOrientationTier';
@@ -295,6 +295,13 @@ export function createOrientationSceneReloadSuite(): TestSuite {
 
     suite.test('去抖時間約 300 毫秒', () => {
         assert.equals(300, SCENE_RELOAD_DEBOUNCE_MS);
+    });
+
+    suite.test('畫面就地重建：非重載場景照舊；大廳只有開著且要求的畫面', () => {
+        assert.isTrue(hostRebuildsInPlace(false, false, false));
+        assert.isTrue(hostRebuildsInPlace(true, true, true));
+        assert.isTrue(!hostRebuildsInPlace(true, true, false));
+        assert.isTrue(!hostRebuildsInPlace(true, false, true));
     });
 
     return suite;

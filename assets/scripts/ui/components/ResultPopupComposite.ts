@@ -39,6 +39,8 @@ const RESULT_MOUNT_MAX_MS = 15000;
 
 /** 勝利版面子節點名（PROG-2-11494）；與舊結算卡並存，切換時只改 active */
 const VICTORY_PANEL_NODE = 'VictoryResult';
+/** 建議鈕文字離按鈕左右邊的留白（設計單位） */
+const ADVICE_LABEL_PAD = 16;
 
 const { ccclass } = _decorator;
 
@@ -699,7 +701,14 @@ export class ResultPopupComposite extends CompositePanel {
         }
         if (showAdvice) {
             const label = advice!.getComponentInChildren(Label);
-            if (label) label.string = this._adviceLabel!;
+            if (label) {
+                label.string = this._adviceLabel!;
+                // 三顆並排時按鈕變窄，字框跟著按鈕寬、放不下就縮字
+                label.overflow = Label.Overflow.SHRINK;
+                label.enableWrapText = false;
+                const box = label.node.getComponent(UITransform);
+                box?.setContentSize(Math.max(8, width - ADVICE_LABEL_PAD * 2), box.contentSize.height);
+            }
         }
         layout?.updateLayout();
     }
