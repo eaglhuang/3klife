@@ -15,7 +15,8 @@ import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
 import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf, type OutingAttrStats } from '../../core/outing/OutingPresentation';
 import { services } from '../../core/managers/ServiceLoader';
-import { OutingPanel, type OutingPanelButton } from './OutingPanel';
+import { OutingPanel, outingColorsOf, type OutingPanelButton } from './OutingPanel';
+import { parsePaletteFile } from '../core/UIPalette';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
@@ -101,6 +102,11 @@ export class OutingFlow {
     }
 
     public async open(): Promise<void> {
+        // 色票：生活模擬風（D 套）；讀不到就用中性色，不擋出巡
+        try {
+            const file = parsePaletteFile(await loadJson('ui-spec/ui-palette'));
+            this._panel.setColors(outingColorsOf(file?.styles.D ?? null));
+        } catch { /* 沒有色票就用中性色 */ }
         try {
             this._unsubLocale?.();
             this._unsubLocale = services().i18n?.onLocaleChanged(() => this._last?.()) ?? null;

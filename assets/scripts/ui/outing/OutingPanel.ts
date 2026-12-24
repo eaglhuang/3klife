@@ -36,18 +36,42 @@ const BODY_SIZE = 18;
 const LABEL_SIZE = 18;
 const SUB_SIZE = 16;
 
-// 色票（生活模擬風：暖紙底、墨色字、綠色主行動；沒有橘色）
-const PANEL_FILL = new Color(255, 248, 231, 250);
-const PANEL_BORDER = new Color(176, 146, 98, 255);
-const ROW_FILL = new Color(243, 234, 211, 255);
-const ROW_BORDER = new Color(200, 178, 135, 255);
-const PRIMARY_FILL = new Color(63, 143, 107, 255);
-const PRIMARY_BORDER = new Color(38, 102, 74, 255);
-const CORNER_FILL = new Color(255, 255, 255, 255);
-const INK = new Color(58, 46, 31, 255);
-const INK_MUTED = new Color(110, 92, 66, 255);
-const INK_ON_PRIMARY = new Color(255, 255, 255, 255);
-const IMAGE_BACK = new Color(40, 34, 26, 255);
+/** 出巡面板的色票（由 UIPalette 的生活模擬 D 風格取得；沒有色票時用白底墨字的中性色） */
+export interface OutingPanelColors {
+    panelFill: Color; panelBorder: Color; rowFill: Color; rowBorder: Color;
+    primaryFill: Color; primaryBorder: Color; ink: Color; inkMuted: Color; inkOnPrimary: Color;
+    cornerFill: Color; imageBack: Color;
+}
+
+const WHITE = new Color(255, 255, 255, 255);
+const INK_DEFAULT = new Color(29, 68, 87, 255);
+const NEUTRAL_COLORS: OutingPanelColors = {
+    panelFill: WHITE, panelBorder: new Color(217, 170, 106, 255), rowFill: WHITE, rowBorder: new Color(63, 182, 230, 255),
+    primaryFill: new Color(47, 184, 154, 255), primaryBorder: INK_DEFAULT, ink: INK_DEFAULT, inkMuted: INK_DEFAULT,
+    inkOnPrimary: WHITE, cornerFill: WHITE, imageBack: INK_DEFAULT,
+};
+
+/** 由生活模擬風格（UIPalette 的 D 套）轉成面板色；欄位缺或不是 #RRGGBB 就退回中性色 */
+export function outingColorsOf(style: { 主色?: string[]; 輔色?: string[]; 底色墨?: string } | null | undefined): OutingPanelColors {
+    if (!style) return NEUTRAL_COLORS;
+    const hex = (raw: string | undefined, fallback: Color): Color => {
+        const m = /#([0-9a-fA-F]{6})/.exec(raw ?? '');
+        if (!m) return fallback;
+        const n = parseInt(m[1], 16);
+        return new Color((n >> 16) & 255, (n >> 8) & 255, n & 255, 255);
+    };
+    const main = style.主色 ?? [];
+    const sub = style.輔色 ?? [];
+    const ink = hex(style.底色墨, INK_DEFAULT);
+    const sky = hex(main[0], NEUTRAL_COLORS.rowBorder);
+    const mint = hex(main[1], NEUTRAL_COLORS.primaryFill);
+    const wood = hex(sub[2], NEUTRAL_COLORS.panelBorder);
+    return {
+        panelFill: WHITE, panelBorder: wood, rowFill: WHITE, rowBorder: sky,
+        primaryFill: mint, primaryBorder: ink, ink, inkMuted: ink, inkOnPrimary: WHITE,
+        cornerFill: WHITE, imageBack: ink,
+    };
+}
 
 export interface OutingPanelButton {
     label: string;
@@ -81,6 +105,10 @@ export function estimateBodyHeight(body: string, panelWidth: number): number {
 
 export class OutingPanel {
     private _panel: Node | null = null;
+    private C: OutingPanelColors = NEUTRAL_COLORS;
+
+    /** 換色票（OutingFlow 開啟時呼叫；之後的 show 生效） */
+    public setColors(colors: OutingPanelColors): void { this.C = colors; }
 
     constructor(private readonly _host: Node) {}
 
@@ -98,12 +126,12 @@ export class OutingPanel {
         const rowsH = rows.reduce((sum, b) => sum + (b.sub ? ROW_SUB : ROW_MIN) + ROW_GAP, 0);
         const height = TITLE_HEIGHT + imageH + bodyH + teamH + rowsH + ROW_GAP;
 
-        const panel = this._box(OUTING_PANEL_NAME, 0, 0, W, height, PANEL_FILL, PANEL_BORDER, this._host, 18);
+        const panel = this._box(OUTING_PANEL_NAME, 0, 0, W, height, this.C.panelFill, this.C.panelBorder, this._host, 18);
         let top = height / 2;
 
         // 標題列（右上留給關閉鈕）
         this._text(panel, 'outingTitle', title, -CORNER_SIZE / 2 - 4, top - TITLE_HEIGHT / 2,
-            W - CORNER_SIZE * 2 - 16, TITLE_HEIGHT, TITLE_SIZE, Label.HorizontalAlign.CENTER, INK);
+            W - CORNER_SIZE * 2 - 16, TITLE_HEIGHT, TITLE_SIZE, Label.HorizontalAlign.CENTER, this.C.ink);
         top -= TITLE_HEIGHT;
 
         if (view.image) {
@@ -112,7 +140,7 @@ export class OutingPanel {
         }
 
         this._text(panel, 'outingBody', body, 0, top - bodyH / 2, W - BODY_PAD * 2, bodyH - BODY_PAD, BODY_SIZE,
-            Label.HorizontalAlign.LEFT, INK, BODY_LINE);
+            Label.HorizontalAlign.LEFT, this.C.ink, BODY_LINE);
         top -= bodyH;
 
         if (view.team && view.team.length > 0) {
@@ -142,11 +170,11 @@ export class OutingPanel {
 
     /** 一列選項：左頭像／縮圖、中間文字（主字＋副字）、右屬性圖示；整列可點 */
     private _row(parent: Node, name: string, b: OutingPanelButton, y: number, w: number, h: number): void {
-        const fill = b.highlight ? PRIMARY_FILL : ROW_FILL;
-        const border = b.highlight ? PRIMARY_BORDER : ROW_BORDER;
+        const fill = b.highlight ? this.C.primaryFill : this.C.rowFill;
+        const border = b.highlight ? this.C.primaryBorder : this.C.rowBorder;
         const node = this._box(name, 0, y, w, h, fill, border, parent, 14);
-        const textColor = b.highlight ? INK_ON_PRIMARY : INK;
-        const subColor = b.highlight ? INK_ON_PRIMARY : INK_MUTED;
+        const textColor = b.highlight ? this.C.inkOnPrimary : this.C.ink;
+        const subColor = b.highlight ? this.C.inkOnPrimary : this.C.inkMuted;
         let left = -w / 2 + ROW_PAD;
         if (b.generalId || b.thumb) {
             const cx = left + THUMB / 2;
@@ -181,12 +209,12 @@ export class OutingPanel {
             const frame = new AvatarFrame(parent, TEAM_SIZE, 'teamSlot');
             frame.node.setPosition(x, y + 20, 0);
             frame.render({ generalId: m.id, rarityTier: null, level: null, name: null, nameOverlay: false });
-            this._text(parent, 'teamName', m.name, x, y - 40, slot, 24, SUB_SIZE, Label.HorizontalAlign.CENTER, INK_MUTED);
+            this._text(parent, 'teamName', m.name, x, y - 40, slot, 24, SUB_SIZE, Label.HorizontalAlign.CENTER, this.C.inkMuted);
         });
     }
 
     private _image(parent: Node, path: string, x: number, y: number, w: number, h: number, name: string): void {
-        const node = this._box(name, x, y, w, h, IMAGE_BACK, null, parent, 0);
+        const node = this._box(name, x, y, w, h, this.C.imageBack, null, parent, 0);
         const sprite = node.addComponent(Sprite);
         resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => {
             if (err || !frame || !node.isValid) return;
@@ -196,8 +224,8 @@ export class OutingPanel {
 
     private _button(parent: Node, name: string, x: number, y: number, w: number, h: number,
         onClick: () => void, label: string): void {
-        const node = this._box(name, x, y, w, h, CORNER_FILL, PANEL_BORDER, parent, Math.min(w, h) / 2);
-        this._text(node, 'label', label, 0, 0, w - 8, h - 8, LABEL_SIZE, Label.HorizontalAlign.CENTER, INK);
+        const node = this._box(name, x, y, w, h, this.C.cornerFill, this.C.panelBorder, parent, Math.min(w, h) / 2);
+        this._text(node, 'label', label, 0, 0, w - 8, h - 8, LABEL_SIZE, Label.HorizontalAlign.CENTER, this.C.ink);
         node.addComponent(Button).node.on(Button.EventType.CLICK, () => onClick(), this);
     }
 
@@ -218,7 +246,7 @@ export class OutingPanel {
     }
 
     private _text(parent: Node, name: string, text: string, x: number, y: number, w: number, h: number, size: number,
-        align: number = Label.HorizontalAlign.CENTER, color: Color = INK, lineHeight = size + 8): void {
+        align: number = Label.HorizontalAlign.CENTER, color: Color = this.C.ink, lineHeight = size + 8): void {
         const node = new Node(name);
         node.layer = parent.layer;
         node.parent = parent;
