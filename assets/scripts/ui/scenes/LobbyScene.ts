@@ -238,6 +238,8 @@ import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta } from '../../core/outing/OutingRetreat';
 import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+import { rewardNotice } from '../../core/reward/RewardScreenLogic';
+import { RewardScreen } from '../core/RewardScreen';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -2284,9 +2286,14 @@ export class LobbyScene extends Component {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
         const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
-        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
+        // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
+        const boxKeys = new Set<string>();
+        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
-            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId),
+            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId).then((n) => {
+                if (n !== null && n > 0) boxKeys.add(`${seed}|${actorId}|${box.type}`);
+                return n;
+            }),
             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
             { save: (p) => saveInflight(sys.localStorage, { season, ...p }), clear: () => clearInflight(sys.localStorage) });
         void this._outingFlow.open();
@@ -2296,13 +2303,13 @@ export class LobbyScene extends Component {
     private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
 
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
-    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): Promise<boolean> {
+    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }, boxes = 0): Promise<boolean> {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
         // 發放失敗就整筆不寫回（回 false），呼叫端保留快照，下次再結算，避免寫回一半
-        const jadeOk = await session.claimOutingDailyJade(Date.now(), r.retreated === true);
-        if (!jadeOk) return false;
+        const gems = await session.claimOutingDailyJade(Date.now(), r.retreated === true);
+        if (gems === null) return false;
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
@@ -2315,7 +2322,22 @@ export class LobbyScene extends Component {
         this._outingSeasonApplied.applied = res.seasonTotal;
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
         if (real !== 0) this._showToast(`出巡之後，民心 ${real > 0 ? '+' : ''}${real}`);
+        // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
+        const notice = rewardNotice('outing', { morale: real, gems, blindbox: boxes }, [], 'town');
+        if (notice) void this._rewards().show(notice);
         return true;
+    }
+
+    private _rewardScreen: RewardScreen | null = null;
+
+    /** 統一領獎畫面，第一次用才建 */
+    private _rewards(): RewardScreen {
+        return this._rewardScreen ??= new RewardScreen(this.node, {
+            tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+            onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
+            flyTarget: () => null,
+            refreshBar: () => { if (this.isValid) this._refreshWalletPreviewState(); },
+        });
     }
 
     private _openAcademyFlow(): void {
