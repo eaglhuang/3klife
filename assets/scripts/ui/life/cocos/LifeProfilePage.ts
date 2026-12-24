@@ -20,7 +20,7 @@ import { lifeColor, qHeadPath, type LifeColorName } from './LifeLayerUi';
 import { LifePageBase } from './LifePageBase';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
-import { LIFE_ROUTINE_ZH, routineWhyKey } from './LifeRoutineText';
+import { LIFE_ROUTINE_ZH, routineWhyKey, whyArrowPoints } from './LifeRoutineText';
 import type { Translate } from './LifePanelView';
 import { cropFace, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
@@ -171,6 +171,19 @@ export class LifeProfilePage extends LifePageBase {
         placeBox(lb.node, inset, 0, w - inset - h * 0.2, h);
         if (emote) this.badge(`${name}Emote`, emote, x + h * 0.6, y + h / 2, h * 0.3, color('lifeMist'));
         btn.on(Node.EventType.TOUCH_END, onTap);
+    }
+
+    private whyArrow(cx: number, cy: number, r: number): void {
+        const n = newUiNode('TodayWhyArrow', this.content);
+        n.setPosition(cx, cy, 0);
+        const g = n.addComponent(Graphics);
+        g.fillColor = color('lifeTealDeep');
+        const [p0, p1, p2] = whyArrowPoints(this.whyOpen, r);
+        g.moveTo(p0[0], p0[1]);
+        g.lineTo(p1[0], p1[1]);
+        g.lineTo(p2[0], p2[1]);
+        g.close();
+        g.fill();
     }
 
     private tap(name: string, x: number, y: number, w: number, h: number, onTap: () => void): void {
@@ -359,8 +372,10 @@ export class LifeProfilePage extends LifePageBase {
         const shown = need ? undefined : sel ?? list.find((s) => s.current);
         if (shown?.activityKey) {
             const doingW = cw * (sel && !sel.past && go ? 0.39 : 0.69);
+            const arrowW = routineWhyKey(shown.activityKey) ? height * 0.12 : 0;
+            if (arrowW) this.whyArrow(x + cw * 0.28 + arrowW / 2, headY + height * 0.11, arrowW * 0.35);
             this.line('TodayDoing', this.tr(shown.activityKey, LIFE_ROUTINE_ZH[shown.activityKey] ?? ''),
-                x + cw * 0.28, headY, doingW, height * 0.22, height * 0.11, color('lifeGrayDeep'));
+                x + cw * 0.28 + arrowW, headY, doingW - arrowW, height * 0.22, height * 0.11, color('lifeGrayDeep'));
             // 整列可點（高度夠手指）：有原因的行才展開／收合
             if (routineWhyKey(shown.activityKey)) {
                 this.tap('TodayDoingHit', x, y + whyH + height * 0.7, cw * 0.28 + doingW, height * 0.3, () => { this.whyOpen = !this.whyOpen; this.render(); });
