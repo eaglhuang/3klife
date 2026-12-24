@@ -100,6 +100,11 @@ export class LifeVenueCardHost {
         this.radial.open(id, { w, h, headX: a?.x ?? 0, headY: a ? a.headY - unit * 0.04 : 0, headR: unit * 0.05, bottom: Math.round(h * 0.28), top: Math.round(h * 0.14) });
     }
 
+    /** 先把挑句用的台詞庫載好（進場景、打招呼前用）；載好後 lineFor 才有句 */
+    public prepare(): Promise<unknown> {
+        return this.ensureLines();
+    }
+
     /** 進劇情畫面（或在劇情畫面換人、再聊一句）：台詞庫載好才開 */
     public story(id: string): void {
         this.watchLocale();

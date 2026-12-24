@@ -85,15 +85,12 @@ import { OpacityLightTarget } from '../../../shared/presentation/lighting/Sprite
 import { defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { DEFAULT_SCHEDULE_PROVIDER } from '../../../core/life/LifeScheduleProvider';
 import type { ScheduleProvider } from '../../../core/life/LifeScheduleProvider';
-import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
-import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
 import { LifeStoryHost } from './LifeStoryHost';
 import { theaterRelationFromAffinity } from '../../../core/life/LifeTheater';
 import type { StoryHostActor } from './LifeStoryHost';
-import { personalityFrom } from '../LifeStoryFlow';
 import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
@@ -641,10 +638,11 @@ export class LifeProtoScene extends Component {
     private placeholderTitle!: Label;
     private placeholderTag!: Label;
     private placeholderHint!: Label;
-    /** 進場景時的生活技能場景台詞（PROG-2-10470） */
+    /** 進場景時的場景台詞條（一般台詞挑句） */
     private sceneLineLabel!: Label;
     private sceneLineBg!: Node;
     private sceneLineLeft = 0;
+    private sceneLineToken = 0;
     /** 清單按「進去」時暫時略過清單，直接走原本的店面流程 */
     private rosterBypass = false;
     /** 店主台詞服務：整段大街共用一份，記得同一店主最近幾句；離開大街時才釋放 */
@@ -2267,13 +2265,24 @@ export class LifeProtoScene extends Component {
 
     /** 打招呼的一句：心情×好感×往事挑已翻譯的句；都沒有就退回 nextChatLine（不露 key、不空泡泡） */
     private sayGreet(a: Actor): void {
+        // 先用和大街其他場景台詞同一套一般台詞挑句；缺句才退回原本的心情×好感×往事挑句
+        const shared = usableGreetText(this.venueCardHost().lineFor(a.id));
+        const text = shared ?? usableGreetText(this.greetFallbackLine(a));
+        if (!text) return; // 沒有譯文就不顯示空泡泡或 key
+        const payload = buildLineBubblePayload(a.id, text);
+        emitLineBubble(payload);
+        if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
+    }
+
+    /** 缺一般台詞時的原本挑句：心情→往事→好感→退回 nextChatLine */
+    private greetFallbackLine(a: Actor): string | null {
         const realId = this.realIdOfActor(a.id);
         const friendship = FriendshipService.getInstance().get(realId);
         const flags = greetStoryFlagsOf(services().session.lifeStory, realId);
         const mood = greetMoodOf({ friendship, quarrelPending: flags.quarrelPending, drunk: flags.drunk });
         const affinity = services().dialogue.affinityLineSource(() => services().i18n.currentLocale);
         void affinity.ensure('greet');
-        const line = pickGreetText(mood, {
+        return pickGreetText(mood, {
             moodLine: (m) => {
                 const key = greetMoodKeyOf(m);
                 if (!key) return null;
@@ -2283,11 +2292,6 @@ export class LifeProtoScene extends Component {
             recallLine: () => this.story?.recallLineFor(realId) ?? null,
             affinityLine: () => affinity.pick(realId, 'greet', friendship)?.text ?? null,
         }) ?? this.nextChatLine(a);
-        const text = usableGreetText(line);
-        if (!text) return; // 沒有譯文就不顯示空泡泡或 key
-        const payload = buildLineBubblePayload(a.id, text);
-        emitLineBubble(payload);
-        if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
     }
 
     /** 打招呼中：站定、跳一下，時間到就移除，讓主迴圈恢復走路 */
@@ -3532,23 +3536,23 @@ export class LifeProtoScene extends Component {
         this.pageClosers['FigureStory'] = () => { page.hide(); page.node.destroy(); };
     }
 
-    /** 進場景：場景內有武將且其生活技能夠等級時，顯示該技能的場景台詞；否則不顯示。 */
+    /** 進場景：場景內有武將就用一般台詞挑句（同打招呼那套）；缺句就不顯示。技能台詞只在練該技能時播（LifeSkillPracticePanel）。 */
     private showSceneLine(sceneId: string): void {
         const present = this.actors.find((a) => a.arrived && a.sceneId === sceneId);
-        let key: string | null = null;
-        if (present) {
-            let skillLevels: Record<string, number> = {};
-            try { skillLevels = services().session.lifeSkills.levels(this.realIdOfActor(present.id)); } catch { skillLevels = {}; }
-            const gender: LineGender = this.candidateOf(present.id)?.gender === 'f' ? 'female' : 'male';
-            const pick = pickSceneLine(DEFAULT_SKILL_SCENE_LINES, DEFAULT_GENERIC_SCENE_LINES,
-                { sceneId, personality: personalityFrom(this.rosterPersonalityOf(present.id)), skillLevels, gender }, Math.random);
-            key = pick?.key ?? null;
-        }
-        if (key === null) { this.hideSceneLine(); this.sceneLineLeft = 0; return; }
-        this.sceneLineLabel.string = this.t(key);
-        this.sceneLineLabel.node.active = true;
-        this.sceneLineBg.active = true;
-        this.sceneLineLeft = 4;
+        this.hideSceneLine();
+        this.sceneLineLeft = 0;
+        if (!present) return;
+        const host = this.venueCardHost();
+        const token = ++this.sceneLineToken;
+        void host.prepare().then(() => {
+            if (token !== this.sceneLineToken) return;
+            const text = host.lineFor(present.id).trim();
+            if (!text) return;
+            this.sceneLineLabel.string = text;
+            this.sceneLineLabel.node.active = true;
+            this.sceneLineBg.active = true;
+            this.sceneLineLeft = 4;
+        });
     }
 
     /** 臨時提示：借用底部場景台詞條顯示一句話（約 4 秒後由既有計時收掉） */
