@@ -78,7 +78,8 @@ export function dressLayoutButton(button: Node, kind: 'primary' | 'secondary', c
     for (const other of button.children) other.active = other === plate || other === note;
     plate.setSiblingIndex(0);
     plate.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height, 0);
-    PremiumButton.attach(plate, { kind, text: caption, width: box.width, height: box.height, interactive: false });
+    // The caption is already translated, so it goes in as the fallback of a key no table has
+    PremiumButton.attach(plate, { kind, text: { key: 'ui.gacha.ten.resolved_caption', zhTW: caption }, width: box.width, height: box.height, interactive: false });
     if (!note) return;
     // The cost line sits under the plate, in the blank bottom strip
     const widget = note.getComponent(Widget);
