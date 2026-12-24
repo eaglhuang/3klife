@@ -35,7 +35,7 @@ export interface MissionPageSize { portrait: boolean; scale: number; w: number; 
 
 let _icons: Promise<Map<MissionIcon, SpriteFrame>> | null = null;
 /** 圖集只載一次，用到的格子才切；失敗下次重試 */
-function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
+export function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
     _icons ??= Promise.resolve(new Map<MissionIcon, SpriteFrame>());
     return Promise.all([_icons, services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH)]).then(([cache, source]) => {
         let frame = cache.get(icon);
@@ -170,7 +170,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     public destroy(): void {
         this.close();
         if (this._parent.isValid) this._parent.off(Node.EventType.SIZE_CHANGED, this._onResize, this);
-        this.node.destroy();
+        // A scene change destroys child nodes before the owner's onDestroy runs
+        if (this.node.isValid !== false) this.node.destroy();
     }
 
     /** 畫面大小變了：用手上的資料重畫 */
@@ -189,6 +190,7 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     }
 
     protected _hide(): void {
+        if (this.node.isValid === false) return;
         Tween.stopAllByTarget(this.node.getComponent(UIOpacity)!);
         this.node.active = false;
     }
