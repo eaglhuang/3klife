@@ -483,6 +483,8 @@ export const view = {
     setDesignResolutionSize: (_w: number, _h: number, _policy?: number): void => undefined,
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getScaleX: (): number => 1,
+    getScaleY: (): number => 1,
+    getViewportRect: () => ({ x: 0, y: 0, width: 1920, height: 1080 }),
     setResolutionPolicy: (_policy: number): void => undefined,
     on: (_event: string, _cb: () => void, _target?: any): void => undefined,
     off: (_event: string, _cb: () => void, _target?: any): void => undefined,

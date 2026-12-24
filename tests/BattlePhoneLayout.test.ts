@@ -44,7 +44,7 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             }
             checkGroup('選單', layout.menuItems, layout.menuPanel);
             checkGroup('教學卡', { next: layout.tutorialNext, fold: layout.tutorialFold }, layout.tutorial);
-            checkGroup('發動', { ...layout.officerCasts, close: layout.officerClose }, layout.officerPanel);
+            checkGroup('發動', { ...(layout.officerCasts as unknown as Record<string, PhoneRect>), close: layout.officerClose }, layout.officerPanel);
             for (const panel of [layout.menuPanel, layout.officerPanel, layout.tutorial, layout.toast]) assert.isTrue(inside(panel, safe), `面板超出 ${text(panel)}`);
             for (const bar of [layout.bars, layout.spBar]) {
                 assert.isTrue(inside(bar, safe));
