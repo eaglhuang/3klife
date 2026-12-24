@@ -1,5 +1,5 @@
 {
-  "battle.ally.settle_relation": "盟军{0}战后：与清方邦来 {1}",
+  "battle.ally.settle_relation": "盟军{0}战后：与我方邦交 {1}",
   "battle.result.firstBattleTickets": "教官券 ×{0}，可以去教官池十连",
   "ui.battle.shield_granted.float": "护盾 +{0}",
   "ui.result.victory.exp.career": "功业 {n}",
