@@ -2399,23 +2399,9 @@ export class LobbyScene extends Component {
         );
         this._outingSeasonApplied.applied = res.seasonTotal;
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
-        // 民心不另跳 toast：數字只在統一領獎畫面出現一次
-        // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
-        const notice = rewardNotice('outing', { morale: real, gems, blindbox: boxes }, [], 'town');
-        if (notice) void this._rewards().show(notice);
+        // 民心不另跳 toast：數字只在統一領獎畫面出現一次；靈玉、盲盒也一起進同一張（入帳已在上面完成）
+        void this._eventModals.reward(rewardNotice('outing', { morale: real, gems, blindbox: boxes }, [], 'town'));
         return true;
-    }
-
-    private _rewardScreen: RewardScreen | null = null;
-
-    /** 統一領獎畫面，第一次用才建 */
-    private _rewards(): RewardScreen {
-        return this._rewardScreen ??= new RewardScreen(this.node, {
-            tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
-            onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
-            flyTarget: () => null,
-            refreshBar: () => { if (this.isValid) this._refreshWalletPreviewState(); },
-        });
     }
 
     private _openAcademyFlow(): void {

@@ -99,7 +99,8 @@ export class LobbyEventModals {
             const screen = this._ctx.rewards();
             return {
                 present: () => Promise.all(first.notices.map((notice) => screen.show(notice, true))).then(() => undefined),
-                isShowing: () => screen.node.isValid && screen.isOpen,
+                // Waiting for another reward screen to close counts as showing, so it is not dropped
+                isShowing: () => screen.node.isValid && (screen.isOpen || screen.isBusy),
                 cancel: () => { if (screen.node.isValid) screen.close(); },
             };
         }

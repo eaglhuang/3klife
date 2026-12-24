@@ -4,7 +4,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     domesticRewardAmounts, mergeRewardNotices, pickRewardArt, REWARD_NAME, REWARD_SOURCE, REWARD_TEXT, REWARD_TITLE, RewardFlow, RewardHold,
-    rewardItems, rewardNotice, rewardSourceText, rewardTitle, rolledAmount, type RewardNotice,
+    rewardItems, rewardNotice, rewardSourceText, RewardStage, rewardTitle, rolledAmount, type RewardNotice,
 } from '../assets/scripts/core/reward/RewardScreenLogic';
 import { rewardScreenLayout } from '../assets/scripts/ui/core/RewardScreenLayout';
 
@@ -114,6 +114,40 @@ export function createRewardScreenLogicSuite(): TestSuite {
         assert.equals(null, rewardNotice('domestic', domesticRewardAmounts('gold', 0)));
     });
 
+    suite.test('knowledge gets a row; affinity gets one signed row per general and is never held', () => {
+        const notice = rewardNotice('festival', { knowledge: 3 }, [], 'town', [{ generalId: 'a', delta: 5, name: 'A' }, { generalId: 'b', delta: -2 }, { generalId: 'c', delta: 0 }])!;
+        const rows = (n: RewardNotice) => rewardItems(n.amounts, n.affinity).map((i) => `${i.res === 'affinity' ? i.generalId : i.res}:${i.amount}`).join(',');
+        assert.equals('knowledge:3,a:5,b:-2', rows(notice));
+        const more = rewardNotice('festival', {}, [], 'town', [{ generalId: 'a', delta: 1 }, { generalId: 'b', delta: 2 }])!;
+        assert.equals('knowledge:3,a:6', rows(mergeRewardNotices(notice, more)));
+        assert.equals('A', mergeRewardNotices(notice, more).affinity![0].name);
+        const hold = new RewardHold();
+        hold.hold(notice.amounts);
+        assert.equals(7, hold.shown('knowledge', 10));
+    });
+
+    suite.test('one reward screen at a time: later owners wait, dead or gone owners are skipped', () => {
+        const stage = new RewardStage();
+        const opened: string[] = [];
+        let aAlive = true;
+        const a = { alive: () => aAlive };
+        const b = { alive: () => true };
+        const c = { alive: () => true };
+        stage.take(a, () => opened.push('a'));
+        stage.take(b, () => opened.push('b'));
+        stage.take(b, () => opened.push('b-again'));
+        stage.take(c, () => opened.push('c'));
+        assert.equals('a', opened.join(','));
+        stage.leave(b);
+        stage.leave(a);
+        assert.equals('a,c', opened.join(','));
+        stage.leave(c);
+        stage.take(a, () => opened.push('a'));
+        aAlive = false;
+        stage.take(b, () => opened.push('b'));
+        assert.equals('a,c,a,b', opened.join(','));
+    });
+
     suite.test('text keys are unique and every amount keeps its placeholder', () => {
         const all = [...Object.values(REWARD_TEXT), ...Object.values(REWARD_TITLE), ...Object.values(REWARD_SOURCE), ...Object.values(REWARD_NAME)];
         assert.equals(all.length, new Set(all.map((t) => t.key)).size);
@@ -122,7 +156,7 @@ export function createRewardScreenLogicSuite(): TestSuite {
 
     suite.test('layout stays inside the page in both orientations', () => {
         for (const [w, h] of [[1920, 1080], [1080, 1920]]) {
-            for (const n of [1, 3, 5]) {
+            for (const n of [1, 3, 5, 10]) {
                 const L = rewardScreenLayout(w, h, n);
                 assert.equals(n, L.gains.length);
                 for (const r of [L.card, L.title, L.art, L.source, L.hint, ...L.gains]) {
