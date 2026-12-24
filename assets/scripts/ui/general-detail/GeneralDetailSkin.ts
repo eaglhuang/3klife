@@ -36,6 +36,8 @@ export const SKIN = {
     /** 五維：圖示與代表色在共用的 StatIconConfig */
     stats: STAT_ICONS.map((stat) => ({ icon: stat.icon, fill: stat.color })),
     cardsTint: '#2fd0a8',
+    /** 裝備分頁的格子：只在直拿嵌入時換成寶藍琉璃底、金框、ic_gear 圖示；橫拿不換 */
+    equipCell: { top: '#2e60b8', bottom: '#17396f', edge: '#efca72', radius: 10, line: 2, icon: `${DIR}ic_gear/texture` },
     /** 不拉伸的整張圖（光效、裝飾、小圖示），用名字取 */
         /** 稀有度／評級圓章各用不同材質：UR 珠光、SSR 亮金、SR 銀、其餘銅；戰力評級 S 比照 SSR、A 比照 SR */
     badges: Object.fromEntries(Object.entries({ UR: 'ur', SSR: 'ssr', S: 'ssr', SR: 'sr', A: 'sr', base: 'n' }).map(([rank, tone]) => [rank, `${DIR}badge_${tone}/texture`])) as Record<string, string>,
@@ -47,3 +49,8 @@ export const SKIN = {
     /** 字型只用裝置內建的：書法字沒有的裝置會退回明體 */
     font: { brush: 'DFKai-SB, BiauKai, KaiTi, STKaiti, serif', number: 'Bahnschrift, "Segoe UI", sans-serif' },
 } as const;
+
+/** 裝備格外觀：直拿回傳寶藍琉璃格，橫拿回傳 null（維持舊樣子） */
+export function equipCellLookOf(portrait: boolean): typeof SKIN.equipCell | null {
+    return portrait ? SKIN.equipCell : null;
+}
