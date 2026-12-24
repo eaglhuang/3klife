@@ -28,6 +28,7 @@ import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../
 import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
 import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPower';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import type { LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
@@ -128,7 +129,6 @@ export function starSummary(ctx: GeneralDetailContext): StarSummary | null {
 const STATS = [
     { id: 'str', zh: '武力' }, { id: 'lea', zh: '統率' }, { id: 'int', zh: '智力' }, { id: 'pol', zh: '政治' }, { id: 'cha', zh: '魅力' }, { id: 'luk', zh: '運氣' },
 ] as const;
-const POWER_KINDS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 const TROOPS = [
     { id: 'CAVALRY', key: 'ui.apt.cavalry', zh: '騎兵' }, { id: 'INFANTRY', key: 'ui.apt.infantry', zh: '步兵' },
     { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
@@ -157,41 +157,34 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
 }
 
 export interface StatCardView { name: string; born: string; grown: string; use: string; luck: string }
-/** 五維小卡：天生值、實力值（沒有實力層資料就空字串，畫面不畫）、這項在遊戲裡管什麼 */
+/** 五維小卡：天生值、實力值（天賦還沒看清就不露）、這項在遊戲裡管什麼 */
 export function buildStatCard(ctx: GeneralDetailContext, index: number): StatCardView {
-    const general = ctx.general as GeneralConfig & { prowess?: Partial<Record<string, number>> };
-    const layers = general.dualLayerStats as Record<string, { current?: number; base?: number; prowess?: number; revelationLevel?: string } | undefined> | undefined;
+    const layers = ctx.general.dualLayerStats as Record<string, { current?: number; base?: number; revelationLevel?: string } | undefined> | undefined;
     const t = textOf(ctx);
-    const id = POWER_KINDS[index];
+    const id = STAT_POWER_KEYS[index];
     const rows = buildStats(ctx).stats;
     const row = rows[STATS.findIndex((stat) => stat.id === id)];
     const layer = layers?.[id];
     const hidden = layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
-    const grown = general.prowess?.[id] ?? layer?.prowess;
+    const grown = hidden ? undefined : statPowerOf(ctx.general, id);
     const luck = rows[STATS.length - 1];
     return {
         name: row.label,
         born: t('stat_born', hidden ? '？' : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
-        grown: Number.isFinite(grown) ? t('stat_grown', grouped(grown!)) : '',
+        grown: grown === undefined ? '' : t('stat_grown', grouped(grown)),
         use: t(`stat_use_${id}` as GeneralDetailTextId),
         luck: `${luck.label}　${luck.value}`,
     };
 }
 
-export interface PowerView { value: string; grade: string }
+export interface PowerView { value: string; grade: string | null }
 
-/**
- * 戰力與評級章：只有學府結業、存檔裡真的有五項實力層和評級的人才有。
- * 戰力 = 五項實力層相加；缺任何一項就回 null，畫面整塊不畫（不拿百分制去乘、不給預設評級）。
- */
+/** 戰力（全武將都有，算法在 shared/StatPower）；評級章只有結業生有，沒有回 null */
 export function buildPower(general: GeneralConfig): PowerView | null {
-    const { prowess, graduationRating } = general as GeneralConfig & { prowess?: Partial<Record<string, number>>; graduationRating?: string };
-    if (!graduationRating || !['S', 'A', 'B', 'C'].includes(graduationRating)) return null;
-    // 培育結業寫平面欄位 prowess；學府結業只寫 dualLayerStats[key].prowess（AcademyGraduation.syncGrownStatsToDetailSources）
-    const layers = general.dualLayerStats as Record<string, { prowess?: number } | undefined> | undefined;
-    const values = POWER_KINDS.map((kind) => prowess?.[kind] ?? layers?.[kind]?.prowess);
-    if (!values.every((value) => Number.isFinite(value))) return null;
-    return { value: grouped(values.reduce<number>((sum, value) => sum + value!, 0)), grade: graduationRating };
+    const score = powerScoreOf(general);
+    if (score === undefined) return null;
+    const rating = (general as { graduationRating?: string }).graduationRating;
+    return { value: grouped(score), grade: rating && ['S', 'A', 'B', 'C'].includes(rating) ? rating : null };
 }
 
 export type TroopKind = 'cavalry' | 'infantry' | 'archer' | 'siege';

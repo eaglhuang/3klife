@@ -154,6 +154,13 @@
       "screen": "general",
       "maxWidth": 36,
       "note": "五維小卡"
+    },
+    {
+      "key": "ui.general.ux.power_hint",
+      "zhTW": "專長越突出，戰力越高",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "點戰力數字跳出的一句說明"
     }
   ]
 }

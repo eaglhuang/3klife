@@ -56,7 +56,7 @@ export interface GeneralDetailHandlers {
     onDwell?(generalId: string, sec: number): void;
 }
 
-type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string } | { kind: 'stat'; index: number };
+type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string } | { kind: 'stat'; index: number } | { kind: 'power' };
 
 const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page: GeneralDetailPage }> = [
     { id: 'tab_stats', page: 'stats' },
@@ -740,15 +740,19 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
         const power = buildPower(ctx.general);
         if (power) {
-            this._outline(this._text('hRarity', head.tags[0], R.rarity, 24, K.gold, 'left', true), 3);
             this._outline(this._text('powerLabel', t('power'), R.powerLabel, 24, K.gold, 'right', true), 3);
             const value = this._text('power', power.value, R.power, 72, K.number, 'right', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 6);
+        }
+        // 點戰力看一句怎麼算的
+        this._hot('power', power ? { x: R.power.x, y: R.powerLabel.y, w: R.power.w, h: R.power.y + R.power.h - R.powerLabel.y } : null, () => this._open({ kind: 'power' }));
+        if (power?.grade) {
+            this._outline(this._text('hRarity', head.tags[0], R.rarity, 24, K.gold, 'left', true), 3);
             this._imagePath('gem', SKIN.badges[power.grade] ?? SKIN.badges.base, R.grade);
             this._text('grade', power.grade, R.grade, 50, K.ink, 'center', true);
         } else {
-            // 沒結業紀錄算不出戰力：同一個位置改放稀有度徽章
+            // 沒結業就沒有評級章：同一個位置放稀有度徽章
             this._imagePath('gem', SKIN.badges[info.rarity] ?? SKIN.badges.base, R.grade);
             this._text('rarityBadge', info.rarity, R.grade, 40, K.ink, 'center', true);
         }
@@ -1152,6 +1156,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const card = buildStatCard(ctx, popup.index);
             this._text('popTitle', card.name, R.title, 42, K.gold, 'center', true);
             this._paragraph('popStat', [card.born, card.grown, card.use, card.luck].filter((line) => line).join('\n'), R.body, 34, K.text, 'center');
+        } else if (popup.kind === 'power') {
+            this._text('popTitle', t('power'), R.title, 42, K.gold, 'center', true);
+            this._paragraph('popPower', t('power_hint'), R.body, 34, K.text, 'center');
         } else if (popup.kind === 'bio') {
             this._text('popTitle', t('bio'), R.title, 42, K.gold, 'center', true);
             this._paragraph('popBio', popup.text, R.body, 32, K.text, 'left');

@@ -16,6 +16,7 @@ import {
 import {
     buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
 } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
+import { statPowerOf } from '../assets/scripts/shared/StatPower';
 import { GENERAL_DETAIL_TEXT, generalDetailTextKey, type GeneralDetailTextId } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
 
 const ROOT = path.join(__dirname, '..');
@@ -99,13 +100,20 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals('50', buildStats(ctx({ str: 50, lea: 50, int: 50, pol: 50, cha: 50, luk: 50, lukVisible: true })).stats[5].value);
     });
 
-    suite.test('戰力與評級：只有結業且有五項實力層才有，缺了整塊不畫', () => {
-        const prowess = { str: 1800, lea: 1600, int: 700, pol: 420, cha: 1200 };
-        const view = buildPower({ prowess, graduationRating: 'A' } as unknown as GeneralConfig)!;
-        assert.equals('5,720|A', `${view.value}|${view.grade}`);
-        assert.equals(null, buildPower({ prowess } as unknown as GeneralConfig));
-        assert.equals(null, buildPower({ str: 90, graduationRating: 'A' } as unknown as GeneralConfig));
-        assert.equals(null, buildPower({ prowess: { str: 1 }, graduationRating: 'A' } as unknown as GeneralConfig));
+    suite.test('戰力：全武將都算，最高×3＋次高×2＋其餘×0.5；呂布 1676', () => {
+        const lubu = { str: 100, lea: 95, int: 36, pol: 22, cha: 72 };
+        const view = buildPower(lubu as unknown as GeneralConfig)!;
+        assert.equals('1,676|null', `${view.value}|${view.grade}`);
+        // 百分制換算上限 362
+        assert.equals(362, statPowerOf({ str: 130 }, 'str'));
+        assert.equals(null, buildPower({ str: 90 } as unknown as GeneralConfig));
+    });
+
+    suite.test('戰力：結業生讀實力層不再乘，有評級章', () => {
+        const layers = { str: { prowess: 410 }, lea: { prowess: 240 }, int: { prowess: 366 }, pol: { prowess: 226 }, cha: { prowess: 145 } };
+        const view = buildPower({ str: 72, lea: 62, int: 70, pol: 56, cha: 71, dualLayerStats: layers, graduationRating: 'A' } as unknown as GeneralConfig)!;
+        // 410×3＋366×2＋(240＋226＋145)×0.5
+        assert.equals('2,268|A', `${view.value}|${view.grade}`);
     });
 
     suite.test('故事：沒有生平就不寫；沒有傳聞也照樣排版', () => {

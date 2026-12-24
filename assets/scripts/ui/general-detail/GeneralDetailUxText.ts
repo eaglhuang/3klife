@@ -92,6 +92,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     stat_short_pol: '政',
     stat_short_cha: '魅',
     stat_born: '天生值 {0}',
+    power_hint: '專長越突出，戰力越高',
     stat_grown: '實力值 {0}',
     stat_use_str: '影響戰場血量。',
     stat_use_lea: '影響戰場血量，和副將能帶的糧草。',
