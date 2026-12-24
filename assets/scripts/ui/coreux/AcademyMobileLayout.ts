@@ -43,7 +43,7 @@ export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: Mobi
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
-import statIconsJson from '../../../resources/data/stat-icons.json';
+import { statIconStem } from '../core/AcademyIconMap';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
 
 const PAD = 8;
@@ -102,9 +102,9 @@ function glossButton(out: UxItem[], b: UxButton): void {
     gloss(out, b);
 }
 
-/** 全遊戲共用的扁平屬性圖示（路徑在 data/stat-icons.json）；疊在原本的色圓向量圖示上，缺圖就露出原畫法 */
+/** 全遊戲共用的扁平屬性圖示（唯一來源：shared/StatIconConfig）；疊在原本的色圓向量圖示上，缺圖就露出原畫法 */
 export function statIconPath(stat: AcademyStatKey): string {
-    return `${statIconsJson.basePath}${statIconsJson.stat[stat]}`;
+    return statIconStem(stat) ?? '';
 }
 function statIcon(out: UxItem[], stat: AcademyStatKey, r: UxRect): void {
     out.push({ k: 'image', path: statIconPath(stat), bright: 1, fit: 'contain', ...r });
@@ -447,11 +447,18 @@ function profileCard(out: UxItem[], regions: MobileRegion[], art: MobileArt, mob
     mobile.stats.forEach((s, i) => {
         const cell = rectOf(r.x + 4 + i * cw, r.y + 46, cw, 58);
         if (s.stat === selStat) out.push({ k: 'box', style: 'rowOn', paint: flat(SKIN.statPale[s.stat], 28), ...rectOf(cell.x + 1, cell.y, cell.w - 2, cell.h) });
-        const nw = Math.min(cw - 25, Math.ceil(uxTextWidth(s.name, FONT)));
-        const hx = cell.x + (cw - nw - 25) / 2;
-        out.push({ k: 'dot', color: SKIN.stat[s.stat], ...rectOf(hx, cell.y + 1, 22, 22) });
-        txt(out, s.grade, FONT, SKIN.white, rectOf(hx, cell.y + 2, 22, 20));
-        txt(out, s.name, FONT, SKIN.ink, rectOf(hx + 25, cell.y + 2, nw + 2, 20), { align: 'left' });
+        // 第一列：屬性圖示＋名稱＋評級字（評級字保留，色用屬性色）；寬度不夠時名稱先縮
+        const iconD = 20;
+        const gradeW = s.grade ? Math.ceil(uxTextWidth(s.grade, FONT)) + 2 : 0;
+        const gap = gradeW ? 2 : 0;
+        const nw = Math.max(0, Math.min(Math.ceil(uxTextWidth(s.name, FONT)), cw - iconD - 3 - gap - gradeW - 2));
+        const rowW = iconD + 3 + nw + gap + gradeW;
+        const hx = cell.x + (cw - rowW) / 2;
+        const iconR = rectOf(hx, cell.y + 2, iconD, iconD);
+        out.push({ k: 'dot', color: SKIN.stat[s.stat], ...iconR });
+        statIcon(out, s.stat, iconR);
+        txt(out, s.name, FONT, SKIN.ink, rectOf(hx + iconD + 3, cell.y + 2, nw + 2, 20), { align: 'left' });
+        if (gradeW) txt(out, s.grade, FONT, SKIN.stat[s.stat], rectOf(hx + iconD + 3 + nw + gap, cell.y + 2, gradeW, 20), { align: 'left' });
         const value = mobile.statCap > 0 ? `${s.value}/${mobile.statCap}` : String(s.value);
         txt(out, value, FONT, SKIN.stat[s.stat], rectOf(cell.x + 2, cell.y + 23, cw - 4, 22));
         const bar = rectOf(cell.x + 6, cell.y + 47, cw - 12, 7);
