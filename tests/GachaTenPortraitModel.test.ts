@@ -95,5 +95,35 @@ export function createGachaTenPortraitModelSuite(): TestSuite {
         }
     });
 
+    suite.test('confirm cards: tapping anywhere on a side answers like its button', () => {
+        const attach = PremiumButton.attach;
+        const restore = fakeDrawing();
+        const on = Node.prototype.on;
+        const taps: Array<() => void> = [];
+        PremiumButton.attach = () => undefined as unknown as PremiumButton;
+        Reflect.set(Node.prototype, 'on', function (this: Node, type: string, callback: () => void): void {
+            if (type === Node.EventType.TOUCH_END) taps.push(callback);
+        });
+        try {
+            for (const side of [0, 1]) {
+                taps.length = 0;
+                let acted = 0;
+                let closed = 0;
+                const model = leaveConfirm(undefined, 10, true);
+                const root = openTenConfirm(new Node('screen'), { model, face: Promise.resolve(null), onYes: () => { acted++; } });
+                root.destroy = () => { closed++; return true; };
+                assert.equals(2, taps.length);
+                taps[side]();
+                taps[side]();
+                assert.equals(1, closed);
+                assert.equals(side, acted);
+            }
+        } finally {
+            Reflect.set(Node.prototype, 'on', on);
+            PremiumButton.attach = attach;
+            restore();
+        }
+    });
+
     return suite;
 }
