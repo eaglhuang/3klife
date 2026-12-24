@@ -1,0 +1,15 @@
+{
+  "task": "academy-festival-1224",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in academy-festival-ledger-1224.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.ledger.source.festival": "Fête"
+    },
+    "zh-CN": {
+      "ui.academy.ledger.source.festival": "风华祭"
+    },
+    "ja": {
+      "ui.academy.ledger.source.festival": "風華祭"
+    }
+  }
+}

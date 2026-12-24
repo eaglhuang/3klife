@@ -33,7 +33,10 @@ const overlap = (a: UxRect, b: UxRect): boolean => a.x < b.x + b.w && b.x < a.x 
 
 interface Request { key: string; zhTW: string; zhCN: string; ja: string; en: string }
 function requests(): Request[] {
-    return (JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n-requests/academy-festival-1224.json'), 'utf8')) as { requests: Request[] }).requests;
+    const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n-requests', file), 'utf8')) as T;
+    const tr = read<{ translations: Record<string, Record<string, string>> }>('academy-festival-1224.translations.json').translations;
+    return read<{ requests: { key: string; zhTW: string }[] }>('academy-festival-1224.json').requests
+        .map((r) => ({ key: r.key, zhTW: r.zhTW, zhCN: tr['zh-CN'][r.key], ja: tr.ja[r.key], en: tr.en[r.key] }));
 }
 
 function open(size: { width: number; height: number }, data: AcademyFestivalPageInput, enabled = true) {
@@ -121,11 +124,11 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.isTrue(ranking.some((t) => t.startsWith('學識點 +')));
     });
 
-    suite.test('開關開；橫屏與旗標關不開', () => {
+    suite.test('開關開；橫屏與旗標關改簡單結果頁，不漏比賽', () => {
         assert.isTrue(ACADEMY_FESTIVAL_PAGE_ON);
         assert.isFalse(new AcademyFestivalPage().open);
-        assert.isTrue(open({ width: 1920, height: 1080 }, input(100)).shown === null);
-        assert.isTrue(open(PHONE, input(100), false).shown === null);
+        assert.isFalse(open({ width: 1920, height: 1080 }, input(100)).shown === null);
+        assert.isFalse(open(PHONE, input(100), false).shown === null);
     });
 
     suite.test('第一名：登場→回合→名次→舞台→收起回 true', async () => {

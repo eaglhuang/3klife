@@ -2193,9 +2193,8 @@ export class LobbyScene extends Component {
                 lookup: (key: string): string => services().i18n.t(key),
                 onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
             }),
-            // 第 31 回合結算按確認時，直式演風華祭排名賽
+            // 第 31 回合結算按確認時演風華祭排名賽（直式完整演出；橫屏或旗標關是簡單結果頁）
             festival: {
-                available: () => this._academyFestivalPage.available,
                 show: (input) => this._academyFestivalPage.show(this.node, input, {
                     lookup: (key: string): string => services().i18n.t(key),
                     onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),

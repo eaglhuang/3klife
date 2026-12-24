@@ -1,0 +1,30 @@
+{
+  "task": "academy-lesson-i18n-1224",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in academy-lesson-i18n-1224.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.mobile.lesson.gain": "{0} +{1}",
+      "ui.academy.mobile.lesson.gainMentor": "{0} +{1}  (+{2})",
+      "ui.academy.mobile.lesson.statFailed": "{0}  {1}",
+      "ui.academy.mobile.lesson.extraGain": "{0} +{1}",
+      "ui.academy.mobile.lesson.moodChange": "{0} → {1}",
+      "ui.academy.mobile.lesson.speedNow": "{0} ×{1}"
+    },
+    "zh-CN": {
+      "ui.academy.mobile.lesson.gain": "{0} +{1}",
+      "ui.academy.mobile.lesson.gainMentor": "{0} +{1}  (+{2})",
+      "ui.academy.mobile.lesson.statFailed": "{0}  {1}",
+      "ui.academy.mobile.lesson.extraGain": "{0} +{1}",
+      "ui.academy.mobile.lesson.moodChange": "{0} → {1}",
+      "ui.academy.mobile.lesson.speedNow": "{0} ×{1}"
+    },
+    "ja": {
+      "ui.academy.mobile.lesson.gain": "{0} +{1}",
+      "ui.academy.mobile.lesson.gainMentor": "{0} +{1}  (+{2})",
+      "ui.academy.mobile.lesson.statFailed": "{0}  {1}",
+      "ui.academy.mobile.lesson.extraGain": "{0} +{1}",
+      "ui.academy.mobile.lesson.moodChange": "{0} → {1}",
+      "ui.academy.mobile.lesson.speedNow": "{0} ×{1}"
+    }
+  }
+}

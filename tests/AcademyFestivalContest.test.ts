@@ -1,6 +1,7 @@
 /**
  * AcademyFestivalContest.test.ts — 仲秋・桂月風華祭 8 人排名賽：勝率量測（5000 種子）、確定性、名次與獎勵。
  *
+ * 心情向 60 收攏 35%：同實力時心情 100／20 對 60 一對一約 70%／30%。
  * 量測（20000 種子，心情 60）：一對一同實力 0.500、高一成 0.701、高兩成 0.843；8 人場第一名 0.126／0.348／0.567。
  */
 import { assert, TestSuite } from './TestRunner';
@@ -96,11 +97,17 @@ export function createAcademyFestivalContestSuite(): TestSuite {
         assert.inRange(rates[2], 0.53, 0.60);
     });
 
-    suite.test('心情有差：同實力 80 對 60 一對一約 77%，40 對 60 約 21%', () => {
-        const rates = [duel(one(60, 80), one(60, 60)), duel(one(60, 40), one(60, 60))];
-        console.log('[festival] mood 80v60 / 40v60', rates.join(' '));
-        assert.inRange(rates[0], 0.74, 0.80);
-        assert.inRange(rates[1], 0.18, 0.25);
+    suite.test('心情有差但調輕：同實力 100 對 60 一對一約 70%、20 對 60 約 30%（±3）', () => {
+        const moods = [100, 80, 60, 40, 20];
+        const duels: number[][] = [];
+        for (const mood of moods) {
+            duels.push([60, 66, 72].map(stat => duel(one(stat, mood), one(60, 60))));
+            const firsts = [60, 66, 72].map(stat => firstRate(one(stat, mood)));
+            console.log(`[festival] mood ${mood} duel ${duels[duels.length - 1].join(' ')} | 8p first ${firsts.join(' ')}`);
+        }
+        assert.inRange(duels[0][0], 0.67, 0.73);
+        assert.inRange(duels[4][0], 0.27, 0.33);
+        for (let i = 1; i < moods.length; i++) assert.isTrue(duels[i][0] < duels[i - 1][0]);
     });
 
     suite.test('今日手感：每人一個值、整場不變、在 ±14%；心情照存檔值', () => {

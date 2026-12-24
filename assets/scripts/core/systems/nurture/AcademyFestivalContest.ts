@@ -1,11 +1,12 @@
 /**
  * AcademyFestivalContest — 仲秋・桂月風華祭 8 人排名賽純邏輯（不依賴 cc）。
  *
+ * - 心情以 60 為中心收攏（只算偏離量的 35%）：同實力時心情 100 對 60 一對一約 70%、20 對 60 約 30%。
  * - 8 人：學員（index 0）、3 位同團（1–3）、4 位對手（4–7）；共 4 回合（沿用 AcademyAutumnFestival）。
  * - 每回合分數 = (70% × 五維分 + 30% × 心情) × (1 + 今日手感) × (1 + 回合運氣)。
  *   · 五維分（0–100）= 魅力40、智力20、統率15、政治15、武力10 的加權平均；呼叫端須先把五維換算到 0–100。
  *   · 運氣：每回合整數 -8%～+8%，由種子決定（同種子可重播）。
- *   · 心情：存檔值原樣計入，整場不變。
+ *   · 心情：存檔值向 60 收攏（60 + (心情−60)×35%）後計入，整場不變。
  *   · 今日手感：每人每場抽一次整數 -14%～+14%，整場不變（使用者定案：同心情、實力高一成時一對一勝率 70%±2）。
  * - 名次：總分高者先；同分者 index 小者先。只有前三名算得獎；第 1 名多一段勝利舞台旗標。
  * - 獎勵：第1名學識點 30＋好感 6；第2名 20／4；第3名 10／2；第 4～8 名為參加獎 5／1（不算得獎）。
@@ -23,6 +24,10 @@ export const ACADEMY_FESTIVAL_FIELD_SIZE = 8;
 export const ACADEMY_FESTIVAL_STAT_SHARE_PCT = 70;
 /** 心情與運氣合計佔分數的比例（%） */
 export const ACADEMY_FESTIVAL_MOOD_SHARE_PCT = 30;
+/** 心情中心值：偏離這個值的部分才打折（心情 60 的人不受影響） */
+export const ACADEMY_FESTIVAL_MOOD_NEUTRAL = 60;
+/** 心情偏離中心值的部分只算這個比例（%） */
+export const ACADEMY_FESTIVAL_MOOD_PULL_PCT = 35;
 /** 五維權重（%，合計 100） */
 export const ACADEMY_FESTIVAL_STAT_WEIGHT_PCT: Readonly<Record<AcademyStatKey, number>> = {
     cha: 40,
@@ -102,9 +107,10 @@ export function festivalStatScore(stats: Readonly<AcademyStats>): number {
     return total / 100;
 }
 
-/** 單回合分數：(70% 五維 + 30% 心情) × (1 + 手感%) × (1 + 運氣%)。心情夾在 0–100。 */
+/** 單回合分數：(70% 五維 + 30% 心情) × (1 + 手感%) × (1 + 運氣%)。心情夾在 0–100 再向中心值收攏。 */
 export function festivalTurnScore(statScore: number, mood: number, luckPct: number, formPct = 0): number {
-    const base = (ACADEMY_FESTIVAL_STAT_SHARE_PCT * statScore + ACADEMY_FESTIVAL_MOOD_SHARE_PCT * clamp(mood, 0, 100)) / 100;
+    const felt = ACADEMY_FESTIVAL_MOOD_NEUTRAL + (clamp(mood, 0, 100) - ACADEMY_FESTIVAL_MOOD_NEUTRAL) * ACADEMY_FESTIVAL_MOOD_PULL_PCT / 100;
+    const base = (ACADEMY_FESTIVAL_STAT_SHARE_PCT * statScore + ACADEMY_FESTIVAL_MOOD_SHARE_PCT * felt) / 100;
     return base * (100 + formPct) / 100 * (100 + luckPct) / 100;
 }
 
@@ -145,6 +151,13 @@ function totalOf(list: readonly number[]): number {
     return t;
 }
 
+/** 名次（1 起）對應的獎勵 */
+export function festivalRewardOfRank(rank: number): AcademyFestivalReward {
+    const awarded = rank <= AWARD_TIERS.length;
+    const tier = awarded ? AWARD_TIERS[rank - 1] : PARTICIPATION;
+    return { knowledgePoints: tier.knowledgePoints, affinityGain: tier.affinityGain, awarded, winStage: rank === 1 };
+}
+
 /** 8 人排名賽（field[0] 為學員）。 */
 export function runAcademyFestivalContest(
     seedHex: string,
@@ -172,13 +185,7 @@ export function runAcademyFestivalContest(
         roundNarrationKeys.push(key as string);
     }
 
-    const tier = rank <= AWARD_TIERS.length ? AWARD_TIERS[rank - 1] : PARTICIPATION;
-    const reward: AcademyFestivalReward = {
-        knowledgePoints: tier.knowledgePoints,
-        affinityGain: tier.affinityGain,
-        awarded: rank <= AWARD_TIERS.length,
-        winStage: rank === 1,
-    };
+    const reward = festivalRewardOfRank(rank);
     return {
         roundScores,
         roundNarrationKeys,

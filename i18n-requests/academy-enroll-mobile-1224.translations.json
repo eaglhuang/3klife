@@ -1,0 +1,30 @@
+{
+  "task": "academy-enroll-mobile-1224",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in academy-enroll-mobile-1224.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.enrollpage.mentors_title": "Mentors (tap to swap)",
+      "ui.academy.enrollpage.ancestor_tag": "Elder",
+      "ui.academy.enrollpage.bias_short": "Focus: {0}",
+      "ui.academy.enrollpage.bias_none_short": "Focus: none",
+      "ui.academy.enrollpage.help_title": "Enrollment Guide",
+      "ui.academy.enrollpage.help_close": "Got it"
+    },
+    "zh-CN": {
+      "ui.academy.enrollpage.mentors_title": "教官（点头像更换）",
+      "ui.academy.enrollpage.ancestor_tag": "先祖",
+      "ui.academy.enrollpage.bias_short": "偏向：{0}",
+      "ui.academy.enrollpage.bias_none_short": "偏向：不偏向",
+      "ui.academy.enrollpage.help_title": "入学说明",
+      "ui.academy.enrollpage.help_close": "知道了"
+    },
+    "ja": {
+      "ui.academy.enrollpage.mentors_title": "教官（タップで交代）",
+      "ui.academy.enrollpage.ancestor_tag": "先祖",
+      "ui.academy.enrollpage.bias_short": "重点：{0}",
+      "ui.academy.enrollpage.bias_none_short": "重点：なし",
+      "ui.academy.enrollpage.help_title": "入学の説明",
+      "ui.academy.enrollpage.help_close": "わかった"
+    }
+  }
+}
