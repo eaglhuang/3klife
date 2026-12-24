@@ -1,6 +1,6 @@
 // Engine hook for the global tap guard. Node.dispatchEvent is the single path every engine touch
 // takes, so it covers both Button CLICK and raw TOUCH_END listeners.
-// Off switch for QA scripts: ?tapGuard=off, localStorage tapGuard=off, or globalThis.__tapGuardOff = true.
+// Off switch for QA scripts: ?tapGuard=off in the URL, or globalThis.__tapGuardOff = true.
 import { Director, director, Event, Node, UIOpacity } from 'cc';
 import { tapGuard, TapNode } from './TapGuardCore';
 
@@ -10,8 +10,7 @@ let installed = false;
 function switchedOff(): boolean {
     try {
         if (Reflect.get(globalThis, '__tapGuardOff') === true) return true;
-        if (typeof location !== 'undefined' && /[?&]tapGuard=off\b/.test(location.search)) return true;
-        return typeof localStorage !== 'undefined' && localStorage.getItem('tapGuard') === 'off';
+        return typeof location !== 'undefined' && /[?&]tapGuard=off\b/.test(location.search);
     } catch {
         return false;
     }
