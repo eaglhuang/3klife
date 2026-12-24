@@ -9,6 +9,7 @@
 import { JsonAsset, Node, UITransform, resources } from 'cc';
 import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
+import { OutingBoxGate } from '../../core/outing/OutingBoxGate';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { buildOutingStory, harvestOf, type OutingStoryView } from '../../core/outing/OutingStory';
@@ -97,6 +98,8 @@ export class OutingFlow {
     private _last: (() => void) | null = null;
     private _task: BoardTask | null = null;
     private _who: OutingRosterEntry | null = null;
+    /** 滿分盲盒待領：離開結果面板的任何路徑都會先領一次（只發一次） */
+    private readonly _boxGate = new OutingBoxGate();
     private _unsubLocale: (() => void) | null = null;
     /** 天氣視覺（只畫氣氛，螢幕層；不影響判定與獎勵）：季節序號由呼叫端給 */
     private _ambient: Node | null = null;
@@ -173,7 +176,22 @@ export class OutingFlow {
         this._showBoard();
     }
 
+    /** 關閉：盒子還沒領就先領（畫面列出開到的內容），領完才真的關 */
     public close(): void {
+        if (this._boxGate.pending) { void this._settleBox(() => this._closeNow()); return; }
+        this._closeNow();
+    }
+
+    /** 銷毀／切場景：盒子還沒領就靜默領一次（不再秀畫面），然後直接收掉 */
+    public dispose(): void {
+        if (this._boxGate.pending && this._claimBox) {
+            const claim = this._claimBox;
+            void this._boxGate.claimOnce((p) => claim(p.box, p.seed, p.actorId)).catch(() => undefined);
+        }
+        this._closeNow();
+    }
+
+    private _closeNow(): void {
         this._unsubLocale?.();
         this._unsubLocale = null;
         this._panel.hide();
@@ -373,15 +391,19 @@ export class OutingFlow {
         const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
         const tail = [
-            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
+            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => { void this._settleBox(() => this._showBoard()); } },
             { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ];
         if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}`, tail); return; }
-        // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）
+        // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）；離開時若還沒開會自動領（見 _settleBox）
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
+        if (this._claimBox) this._boxGate.arm({ boxName, box, seed: r.seed, actorId: r.actorId });
         this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
-            { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
+            { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => {
+                if (this._claimBox) void this._settleBox(() => undefined);
+                else this._showBoxReveal(boxName, box);
+            } },
             ...tail,
         ]);
     }
@@ -393,17 +415,31 @@ export class OutingFlow {
         if (ok) this._inflight?.clear();
     }
 
-    private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string, actorId: string): Promise<void> {
-        if (!this._claimBox) { this._showBoxReveal(boxName, box); return; }
-        let applied: number | null = null;
-        try { applied = await this._claimBox(box, seed, actorId); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); }
-        if (applied === null) {
+    /**
+     * 待領盒子只領一次：入帳成功後秀結果（列出開到的內容）再由玩家關；
+     * 失敗保留待領、給「再試一次」；沒有待領（已領過）就直接走 next。入帳中再進來不重送。
+     */
+    private async _settleBox(next: () => void): Promise<void> {
+        const claim = this._claimBox;
+        const r = await this._boxGate.claimOnce(async (p) => {
+            if (!claim) return null;
+            try { return await claim(p.box, p.seed, p.actorId); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); return null; }
+        });
+        if (r.kind === 'busy') return;
+        if (r.kind === 'none') { next(); return; }
+        if (r.kind === 'fail') {
+            const { boxName } = r.pending;
             this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.fail', '這個盒子暫時打不開，稍後再試。'), [
-                { label: t('ui.outing.box.retry', '再試一次'), highlight: true, onClick: () => { void this._openBox(boxName, box, seed, actorId); } },
-                { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
+                { label: t('ui.outing.box.retry', '再試一次'), highlight: true, onClick: () => { void this._settleBox(next); } },
+                { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this._closeNow() },
             ]);
             return;
         }
+        // 入帳量以真正入帳為準（糧草滿倉會被截斷）；0 代表滿額
+        this._showBoxOutcome(r.pending.boxName, r.pending.box, r.applied);
+    }
+
+    private _showBoxOutcome(boxName: string, box: { type: string; amount: number }, applied: number): void {
         if (applied === 0) {
             this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName),
                 t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount)),
@@ -413,7 +449,6 @@ export class OutingFlow {
                 ]);
             return;
         }
-        // 顯示入帳實際數量（糧草滿倉會被截斷，以真正入帳為準）；重送回同一結果
         this._showBoxReveal(boxName, { type: box.type, amount: applied });
     }
 
