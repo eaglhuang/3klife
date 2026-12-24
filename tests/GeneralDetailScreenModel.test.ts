@@ -64,7 +64,8 @@ export function createGeneralDetailModelSuite(): TestSuite {
                 const v = heroRects(L);
                 tidy('大畫面', [v.tally, v.cards, v.cardsBar, v.back, ...v.stats, v.gear, v.main, v.star], all);
                 tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
-                tidy('右側鈕', [...v.side, v.next, v.prev], v.frame);
+                tidy('右側鈕', [...v.side, v.next, v.prev], all);
+                tidy('兵種適性', v.aptitudes, v.frame);
                 assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
             }
             const st = statsRects(L);

@@ -12,9 +12,9 @@
       "spriteType": "sliced",
       "border": [
         0,
-        150,
+        48,
         0,
-        150
+        48
       ]
     },
     "premium.button.secondary": {
@@ -25,9 +25,9 @@
       "spriteType": "sliced",
       "border": [
         0,
-        90,
+        48,
         0,
-        90
+        48
       ]
     },
     "premium.button.tab": {
@@ -123,7 +123,7 @@
       "fontSize": 20,
       "color": "#FFFFFF",
       "isBold": true,
-      "outlineColor": "#0B4A3A",
+      "outlineColor": "#0D2A66",
       "outlineWidth": 2
     },
     "premium.text.tab": {
@@ -162,18 +162,18 @@
       "primary": {
         "skin": "premium.button.primary",
         "texture": [
-          640,
-          140
+          112,
+          120
         ],
         "cssSize": [
           320,
           70
         ],
         "textInset": [
-          160,
-          20,
-          160,
-          20
+          40,
+          16,
+          40,
+          16
         ],
         "stretch": true,
         "labels": {
@@ -186,7 +186,7 @@
       "secondary": {
         "skin": "premium.button.secondary",
         "texture": [
-          520,
+          112,
           120
         ],
         "cssSize": [
@@ -194,9 +194,9 @@
           60
         ],
         "textInset": [
-          60,
+          40,
           16,
-          60,
+          40,
           16
         ],
         "stretch": true,
@@ -283,8 +283,8 @@
       "gold": {
         "skin": "premium.frame.gold",
         "texture": [
-          240,
-          240
+          96,
+          96
         ]
       }
     }

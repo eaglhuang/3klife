@@ -280,7 +280,7 @@ export interface HeroRects {
     stars: PickerRect[]; rarity: PickerRect; rank: PickerRect; name: PickerRect; line: PickerRect;
     powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
     side: PickerRect[]; prev: PickerRect; next: PickerRect;
-    stats: PickerRect[]; gear: PickerRect; main: PickerRect; star: PickerRect;
+    aptitudes: PickerRect[]; stats: PickerRect[]; gear: PickerRect; main: PickerRect; star: PickerRect;
 }
 /** 定稿寬 412 → 設計寬 780 */
 export const HERO_UNIT = 780 / 412;
@@ -293,18 +293,19 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
     /** 跟著框底走 */
     const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
     const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
-    const art = at(-14, 92, 432, 648);
+    const art = at(-18, 76, 400, 556);
     return {
         tally: at(4, 64, 56, 56), cards: at(62, 66, 200, 32), cardsBar: at(62, 102, 184, 11), back: at(350, 66, 52, 52),
-        frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(13, 92, 386, 571)),
+        frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
         art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
         sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
         badge: at(-8, 118, 72, 72), plate: at(131, 140, 150, 40), plateText: at(141, 140, 130, 28),
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
         rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 604, 90, 90),
-        side: Array.from({ length: 5 }, (_, i) => at(346, 180 + i * 58, 46, 46)),
-        prev: at(20, 420, 46, 46), next: at(346, 478, 46, 46),
+        side: Array.from({ length: 5 }, (_, i) => at(364, 176 + i * 50, 44, 44)),
+        prev: at(4, 420, 44, 44), next: at(364, 430, 44, 44),
+        aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
         stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),
         gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
     };

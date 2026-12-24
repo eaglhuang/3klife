@@ -15,6 +15,8 @@ import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/Life
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+import { PremiumButton } from '../components/PremiumButton';
+import { premiumChild } from '../components/PremiumKit';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
@@ -26,7 +28,7 @@ import {
     buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary,
     type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
 } from './GeneralDetailModel';
-import { generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
+import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
@@ -339,6 +341,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
         this._images.forEach((sprite) => { sprite.node.active = false; });
+        const main = this._layer.getChildByName('Btn_main');
+        if (main) main.active = false;
 
         const hero = L.portrait && this._page === 'stats';
         if (!hero) {
@@ -430,11 +434,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._art(this._stage, 'stage', R.stage);
         this._showFigure(ctx, { x: R.art.x + R.art.w / 2, y: R.art.y, h: R.art.h }, R.clip);
         this._art(this._shadeArt, 'shade', R.shade);
-        this._skinSprite(this._frame, SKIN.frame, R.frame, 1);
-        const stud = 24 * u;
-        [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([x, y], i) => {
-            this._image(`stud${i}`, 'stud', { x: R.frame.x + x * R.frame.w - stud / 2, y: R.frame.y + y * R.frame.h - stud / 2, w: stud, h: stud });
-        });
+        this._skinSprite(this._frame, SKIN.frame, R.frame, u / 2);
         R.sparks.forEach((r, i) => this._image(`spark${i}`, 'spark', r));
 
         if (star) {
@@ -452,7 +452,6 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._brush(plate);
 
         R.stars.forEach((r, i) => { if (star) this._image(`star${i}`, i < star.stars ? 'star_on' : 'star_off', r); });
-        this._outline(this._text('hRarity', head.tags[0], R.rarity, 24, K.gold, 'left', true), 3);
         this._outline(this._text('hRank', canStar ? `${head.tags[1]} ›` : head.tags[1], R.rank, 24, K.text, 'left', true), 3);
         this._hot('hRank', canStar ? { ...R.rank, y: R.rarity.y, h: 84 } : null, toStar);
         const name = this._text('hName', head.name, R.name, 116, K.number, 'left', true);
@@ -460,14 +459,25 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         name.spacingX = 10;
         this._outline(name, 8);
         this._outline(this._text('hLine', info.line, R.line, 27, K.number, 'left', true), 4);
+        info.aptitudes.forEach((apt, i) => {
+            const r = R.aptitudes[i];
+            this._image(`apt${i}`, `dia_${apt.troop}`, { x: r.x, y: r.y, w: r.h, h: r.h });
+            this._outline(this._text(`aptG${i}`, apt.grade, { x: r.x + r.h, y: r.y, w: r.w - r.h, h: r.h }, 28, K.number, 'left', true), 3);
+        });
+
         const power = buildPower(ctx.general);
         if (power) {
+            this._outline(this._text('hRarity', head.tags[0], R.rarity, 24, K.gold, 'left', true), 3);
             this._outline(this._text('powerLabel', t('power'), R.powerLabel, 24, K.gold, 'right', true), 3);
             const value = this._text('power', power.value, R.power, 72, K.number, 'right', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 6);
             this._image('gem', 'gem', R.grade);
             this._outline(this._text('grade', power.grade, R.grade, 50, '#ffffff', 'center', true), 5);
+        } else {
+            // 沒結業紀錄算不出戰力：同一個位置改放稀有度徽章
+            this._image('gem', 'gem', R.grade);
+            this._outline(this._text('rarityBadge', info.rarity, R.grade, 40, '#ffffff', 'center', true), 5);
         }
 
         const gift = (): void => this._handlers?.onGift(ctx.general.id);
@@ -487,20 +497,29 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const r = R.stats[i];
             const row = view.stats[i];
             const medal = 52 * u;
-            this._imagePath(`medal${i}`, skin.medal, { x: r.x + (r.w - medal) / 2, y: r.y - 2 * u, w: medal, h: medal });
+            const spot = { x: r.x + (r.w - medal) / 2, y: r.y - 2 * u, w: medal, h: medal };
+            this._imagePath(`medal${i}`, skin.medal, spot);
+            this._imagePath(`object${i}`, skin.icon, { x: spot.x + medal * 0.08, y: spot.y + medal * 0.06, w: medal * 0.84, h: medal * 0.84 });
             const value = this._text(`statV${i}`, row.value, { x: r.x, y: r.y + 38 * u, w: r.w, h: 32 * u }, 52, K.number, 'center', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
             const amount = Number(row.value);
-            this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.1, y: r.y + 71 * u, w: r.w * 0.8, h: 12 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
+            this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.12, y: r.y + 72 * u, w: r.w * 0.76, h: 8 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
             // 名稱、運氣、兵種適性收在點開的小卡裡
             this._hot(`stat${i}`, r, () => this._open({ kind: 'stat' }));
         });
 
         this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
         this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));
-        if (canStar) this._button('star', R.main, { label: t('star_title'), size: 48, kind: 'gold', press: toStar });
-        else this._button('gift', R.main, { label: t('gift', head.name), size: 42, kind: 'gold', press: gift });
+        this._renderMain(R.main, canStar ? 'star_title' : 'gift', canStar ? [] : [head.name], canStar ? toStar : gift);
+    }
+
+    /** 主鈕用直屏組共用的 PremiumButton；貼圖與字色在 ui-spec/skins/premium-kit-default.json */
+    private _renderMain(r: PickerRect, id: GeneralDetailTextId, args: string[], press: () => void): void {
+        const node = premiumChild(this._layer, 'Btn_main');
+        node.active = true;
+        this._place(node, r);
+        PremiumButton.attach(node, { kind: 'primary', text: { key: `ui.general.ux.${id}`, zhTW: GENERAL_DETAIL_TEXT[id], args }, width: r.w, height: r.h, onClick: press });
     }
 
     private _loadSkin(): void {
@@ -520,10 +539,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
                 if (this.node.active) this.refresh();
             });
         };
-        const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.goldSmall.n, SKIN.goldSmall.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
+        const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
             SKIN.barTrack, SKIN.cardsFill, ...SKIN.stats.map((stat) => stat.fill)];
         for (const image of sliced) load(image.path, image);
-        for (const stat of SKIN.stats) load(stat.medal);
+        for (const stat of SKIN.stats) { load(stat.medal); load(stat.icon); }
         for (const art of SKIN.art) load(art.path);
     }
 
@@ -589,7 +608,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         }
         const state = view.kind === 'off' ? 'd' : 'n';
         const square = r.w < r.h * 1.4;
-        const set = square ? SKIN.seal : view.kind !== 'gold' ? SKIN.jade : r.w >= r.h * 2.6 ? SKIN.gold : SKIN.goldSmall;
+        const set = square ? SKIN.seal : view.kind === 'gold' ? SKIN.gold : SKIN.jade;
         const image = set[state];
         if (this._skinSprite(skin, image, r)) {
             node.getChildByName('Bg')!.getComponent(Graphics)!.clear();

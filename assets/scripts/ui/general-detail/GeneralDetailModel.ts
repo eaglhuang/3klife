@@ -168,7 +168,7 @@ export function buildPower(general: GeneralConfig): PowerView | null {
 }
 
 export type TroopKind = 'cavalry' | 'infantry' | 'archer' | 'siege';
-export interface HeroInfo { title: string; line: string; troop: TroopKind | null }
+export interface HeroInfo { title: string; line: string; troop: TroopKind | null; rarity: string; aptitudes: Array<{ troop: TroopKind; grade: string }> }
 const APTITUDE_ORDER = 'SABCD';
 
 /** 大畫面的稱號、資訊列（陣營・最擅長的兵種・年齡）；缺哪項就少哪項 */
@@ -184,7 +184,10 @@ export function buildHeroInfo(ctx: GeneralDetailContext): HeroInfo {
     const t = textOf(ctx);
     const line = faction && troop && general.age ? t('hero_line', faction, troop, general.age)
         : faction && troop ? t('hero_line_noage', faction, troop) : buildHead(ctx).sub;
-    return { title: (general.title ?? '').replace(/[【】]/g, '').trim(), line, troop: has ? best.id.toLowerCase() as TroopKind : null };
+    const aptitudes = TROOPS.filter((item) => rank(item.id) < 99)
+        .map((item) => ({ troop: item.id.toLowerCase() as TroopKind, grade: aptitude![item.id]! }));
+    const rarity = pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }));
+    return { title: (general.title ?? '').replace(/[【】]/g, '').trim(), line, troop: has ? best.id.toLowerCase() as TroopKind : null, rarity, aptitudes };
 }
 
 /** 故事：傳聞、小故事的解鎖規則和血統小傳同一份 */
