@@ -1,42 +1,42 @@
 {
   "id": "general-list-default",
-  "version": 9,
+  "version": 10,
   "bundle": "lobby_ui",
   "atlasPolicy": "lobby_general",
   "slots": {
     "general.backdrop.scrim": {
       "kind": "color-rect",
-      "color": "surfaceDeep",
+      "color": "#102d6c",
       "alpha": 228
     },
     "general.header.bar": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
+      "color": "#17396f",
       "alpha": 255
     },
     "general.list.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
+      "color": "#0c1f4a",
       "alpha": 255
     },
     "general.row.bg": {
       "kind": "color-rect",
-      "color": "surfaceHigh",
+      "color": "#2e60b8",
       "alpha": 255
     },
     "general.button.bg": {
       "kind": "color-rect",
-      "color": "primary",
+      "color": "#1b448c",
       "alpha": 255
     },
     "general.scrollbar.track": {
       "kind": "color-rect",
-      "color": "surfaceDeep",
+      "color": "#0c1f4a",
       "alpha": 160
     },
     "general.scrollbar.thumb": {
       "kind": "color-rect",
-      "color": "secondaryLight",
+      "color": "#efca72",
       "alpha": 200
     },
     "general.header.title": {
@@ -44,7 +44,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 32,
       "lineHeight": 40,
-      "color": "secondaryLight",
+      "color": "#f6dc8c",
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
@@ -55,7 +55,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 28,
-      "color": "secondaryLight",
+      "color": "#fdf6e0",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
@@ -66,7 +66,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "secondaryLight",
+      "color": "#f6dc8c",
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
@@ -77,7 +77,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "secondaryLight",
+      "color": "#f6dc8c",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
@@ -88,7 +88,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 24,
       "lineHeight": 30,
-      "color": "textPrimary",
+      "color": "#fdf6e0",
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
@@ -99,7 +99,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "textPrimary",
+      "color": "#fdf6e0",
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK"
@@ -109,14 +109,14 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "textPrimary",
+      "color": "#fdf6e0",
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
       "overflow": "SHRINK"
     },
     "general.datalist.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
+      "color": "#0c1f4a",
       "alpha": 255
     }
   }

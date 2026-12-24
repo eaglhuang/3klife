@@ -11,7 +11,8 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Graphics, EventTouch } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources } from 'cc';
+import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
@@ -135,7 +136,14 @@ const NPC_DIALOGUE_MODEL_OPTIONS: Array<{ value: NpcDialogueModelPreset; label: 
 const RETIRE_INK = new Color(232, 220, 190, 255);
 const RETIRE_INK_DISABLED = new Color(232, 220, 190, 90);
 /** 引擎會把底圖 alpha 乘給子節點，面板底色若半透明，整張列表的字和頭像都會變暗 */
-const PANEL_BG = new Color(10, 10, 10, 255);
+const PANEL_BG = new Color(12, 31, 74, 255);
+/** 五維圖示：欄頭與直屏卡片共用 StatIconConfig；欄頭節點名與尺寸 */
+const STAT_ICON_NODE_NAME = 'StatIcon';
+const STAT_HEADER_ICON_SIZE = 56;
+const STAT_HEADER_ICON_Y = 14;
+const STAT_ICON_ROW_SIZE = 40;
+/** 直屏卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
+const ROW_STAT_ICON_ID: Record<string, string> = { Str: 'str', Lea: 'lea', Int: 'int', Pol: 'pol', Cha: 'cha' };
 /** 列高 64 + 列距 8，頭像依此換算可見範圍 */
 const ROW_PITCH = 72;
 /** 頭像載入多抓的列數，捲動時才不會一直看到空格 */
@@ -368,7 +376,16 @@ export class GeneralListComposite extends CompositePanel {
         await this.populateList(this._mainPath(LIST_REL_PATH), sorted, (g: GeneralConfig, row: Node) => {
             const set = (name: string, val: string | number) => {
                 const lbl = this._getRowLabel(row, name);
-                if (lbl) lbl.string = this._portrait && PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
+                if (!lbl) return;
+                const statIcon = this._portrait && ROW_STAT_ICON_ID[name] ? STAT_ICONS.find((s) => s.id === ROW_STAT_ICON_ID[name]) : undefined;
+                if (statIcon) {
+                    // 直屏：數字不加字，五維改共用圖示貼在格子左側（數字置中，不互相蓋住）
+                    lbl.string = String(val);
+                    const w = lbl.node.getComponent(UITransform)?.width ?? 130;
+                    this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, -w / 2 + STAT_ICON_ROW_SIZE / 2 + 2);
+                    return;
+                }
+                lbl.string = this._portrait && PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
             };
             set('Name',    g.name ?? '—');
             const age = typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—');
@@ -580,6 +597,13 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
+            const statIcon = STAT_ICONS.find((s) => s.id === sortKey);
+            if (statIcon) {
+                // 五維欄頭改用共用圖示，不顯示文字；排序中只留升降箭頭
+                this._applyStatIcon(colNode, statIcon.icon, STAT_HEADER_ICON_SIZE, STAT_HEADER_ICON_Y);
+                lbl.string = this._sortKey === sortKey ? (this._sortAsc ? '▲' : '▼') : '';
+                continue;
+            }
             const base = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
@@ -1363,6 +1387,24 @@ export class GeneralListComposite extends CompositePanel {
 
     private _getRowLabel(row: Node, nodeName: string): Label | null {
         return row.getChildByName(nodeName)?.getComponent(Label) ?? null;
+    }
+
+    /** 在節點上掛（或更新）共用五維圖示；貼圖走 resources，載入前不顯示 */
+    private _applyStatIcon(host: Node, iconPath: string, size: number, x: number, y = 0): void {
+        let iconNode = host.getChildByName(STAT_ICON_NODE_NAME);
+        if (!iconNode) {
+            iconNode = new Node(STAT_ICON_NODE_NAME);
+            iconNode.addComponent(UITransform).setContentSize(size, size);
+            host.addChild(iconNode);
+        }
+        iconNode.setPosition(x, y, 0);
+        const sprite = iconNode.getComponent(Sprite) ?? iconNode.addComponent(Sprite);
+        resources.load(iconPath, Texture2D, (error, texture) => {
+            if (error || !texture || !sprite.isValid) return;
+            const frame = new SpriteFrame();
+            frame.texture = texture;
+            sprite.spriteFrame = frame;
+        });
     }
 
     private _resolveMainRoot(): Node | null {
