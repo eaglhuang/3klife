@@ -4,9 +4,11 @@
 import { TestSuite, assert } from './TestRunner';
 
 // 畫面檔用 require 載入，免得把 cc 替身拉進型別檢查
-const { mapWeatherEffects, mountMapWeather } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as {
+const { mapWeatherEffects, mountMapWeather, StreetWeather, pinToScreen } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as {
     mapWeatherEffects(state: { seasonIndex: number; seatId: string | null }, now: Date, search: string | null): readonly string[];
     mountMapWeather(parent: unknown, effects: readonly string[], w: number, h: number): unknown;
+    StreetWeather: new () => { sync(show: boolean, key: string, build: () => unknown): unknown };
+    pinToScreen(node: unknown, world: unknown): void;
 };
 
 export function createLifeMapWeatherSuite(): TestSuite {
@@ -26,6 +28,27 @@ export function createLifeMapWeatherSuite(): TestSuite {
 
     suite.test('沒有天氣時不建節點', () => {
         assert.equals(null, mountMapWeather(null, [], 100, 100));
+    });
+
+    suite.test('大街天氣層：不重複建、不顯示就拆掉、換季重建', () => {
+        let built = 0;
+        let destroyed = 0;
+        const build = (): unknown => { built++; return { isValid: true, removeFromParent: () => undefined, destroy: () => { destroyed++; } }; };
+        const street = new StreetWeather();
+        street.sync(true, 'winter', build);
+        street.sync(true, 'winter', build);
+        assert.equals('1,0', `${built},${destroyed}`);
+        assert.equals(null, street.sync(false, '', build), '進店或開面板要拆');
+        street.sync(true, 'winter', build);
+        street.sync(true, 'spring', build);
+        assert.equals('3,2', `${built},${destroyed}`);
+    });
+
+    suite.test('街景平移、推近時天氣層固定在畫面上', () => {
+        let at = '';
+        const node = { setScale: (x: number) => { at += `s${x} `; }, setPosition: (x: number, y: number) => { at += `p${x},${y}`; } };
+        pinToScreen(node, { position: { x: -300, y: 40 }, scale: { x: 2 } });
+        assert.equals('s0.5 p150,-20', at);
     });
 
     return suite;
