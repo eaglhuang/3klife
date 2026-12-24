@@ -161,6 +161,13 @@
       "screen": "general",
       "maxWidth": 20,
       "note": "點戰力數字跳出的一句說明"
+    },
+    {
+      "key": "ui.general.ux.bonds_go_life",
+      "zhTW": "去生活圈認識人",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "關係頁沒有任何關係時的按鈕，點了開大街"
     }
   ]
 }

@@ -84,6 +84,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     bonds_none: '還沒有特別的人',
     bonds_none_sub: '帶參謀官、後勤官一起出征，打完就會變成戰友。',
     bonds_all: '看全部關係 ›',
+    bonds_go_life: '去生活圈認識人',
     bonds_all_round: '全部關係',
     bond_you: '與你',
     stat_short_str: '武',

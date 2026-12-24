@@ -52,6 +52,8 @@ export interface GeneralDetailHandlers {
     onAwaken(generalId: string): void | Promise<unknown>;
     /** 關係頁入口鈕：開「武將詳情・關係」獨立頁 */
     onOpenRelations?(): void;
+    /** 關係頁沒有任何關係時的「去生活圈認識人」鈕；沒接就不畫這顆鈕 */
+    onGoLife?(): void;
     /** 停留結算（只算前景，3 秒以上才有）；呼叫端把它記成主公互動 visit */
     onDwell?(generalId: string, sec: number): void;
 }
@@ -561,7 +563,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const box = { x: R.flags[0].x, y: R.flags[0].y, w: R.flags[2].x + R.flags[2].w - R.flags[0].x, h: R.flags[0].h };
             this._panel(box, 18, K.panel, K.edge);
             this._text('tallNone', t('bonds_none'), { x: box.x + 24, y: box.y + 40, w: box.w - 48, h: 60 }, 36, K.gold, 'center', true);
-            this._paragraph('tallNoneSub', t('bonds_none_sub'), { x: box.x + 30, y: box.y + 120, w: box.w - 60, h: box.h - 150 }, 28, K.sub, 'center');
+            this._paragraph('tallNoneSub', t('bonds_none_sub'), { x: box.x + 30, y: box.y + 120, w: box.w - 60, h: box.h - 210 }, 28, K.sub, 'center');
+            if (this._handlers?.onGoLife) {
+                this._button('tallGoLife', { x: box.x + 30, y: box.y + box.h - 84, w: box.w - 60, h: 64 }, { label: t('bonds_go_life'), size: 30, kind: 'gold', press: () => this._handlers?.onGoLife?.() });
+            }
         }
 
         this._round('tallAll', R.all, t('bonds_all_round'), () => this._handlers?.onOpenRelations?.(), 'ssr');
