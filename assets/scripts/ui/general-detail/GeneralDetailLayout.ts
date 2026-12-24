@@ -63,9 +63,9 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
         return {
             portrait, scale, w, h,
             bar: { x: 0, y: 0, w, h: 110 },
-            back: { x: 16, y: 12, w: 148, h: 86 },
-            title: { x: 182, y: 14, w: w - 202, h: 48 },
-            sub: { x: 182, y: 62, w: w - 202, h: 34 },
+            back: { x: w - 196, y: 12, w: 176, h: 96 },
+            title: { x: 24, y: 14, w: w - 236, h: 48 },
+            sub: { x: 24, y: 62, w: w - 236, h: 34 },
             art: { x: 0, y: 110, w, h: 454 },
             figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
             nth: { x: 20, y: 130, w: 176, h: 50 },
@@ -269,5 +269,47 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
         close: { x: ix, y: footY, w: closeW, h: 112 },
         go: { x: ix + closeW + 20, y: footY, w: iw - closeW - 20, h: 112 },
         wide: { x: ix, y: footY, w: iw, h: 112 },
+    };
+}
+
+/** 直屏能力頁（大畫面）：鑄金框裝立繪，右側功能鈕、五維、下方升星。多出的高度都給立繪。 */
+export interface HeroRects {
+    back: PickerRect; more: PickerRect; cards: PickerRect; cardsBar: PickerRect;
+    frame: PickerRect; plate: PickerRect; rarity: PickerRect; nth: PickerRect;
+    prev: PickerRect; next: PickerRect; side: PickerRect[];
+    stars: PickerRect; name: PickerRect; sub: PickerRect; powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
+    stats: PickerRect[]; luck: PickerRect; troops: PickerRect;
+    gear: PickerRect; main: PickerRect; stage: PickerRect;
+}
+
+export function heroRects(L: GeneralDetailLayout): HeroRects {
+    const { w, h } = L;
+    const frame = { x: 16, y: 132, w: w - 32, h: h - 132 - 430 };
+    const right = frame.x + frame.w;
+    const bottom = frame.y + frame.h;
+    return {
+        back: { x: w - 116, y: 14, w: 96, h: 96 },
+        more: { x: w - 232, y: 14, w: 96, h: 96 },
+        cards: { x: 24, y: 24, w: 360, h: 44 },
+        cardsBar: { x: 24, y: 76, w: 360, h: 22 },
+        frame,
+        plate: { x: w / 2 - 180, y: frame.y - 16, w: 360, h: 78 },
+        rarity: { x: frame.x + 22, y: frame.y + 82, w: 210, h: 52 },
+        nth: { x: frame.x + 22, y: frame.y + 142, w: 210, h: 44 },
+        prev: { x: frame.x + 14, y: frame.y + 560, w: 92, h: 92 },
+        next: { x: right - 108, y: frame.y + 610, w: 92, h: 92 },
+        side: Array.from({ length: 4 }, (_, i) => ({ x: right - 122, y: frame.y + 80 + i * 130, w: 108, h: 122 })),
+        stars: { x: frame.x + 30, y: bottom - 320, w: 320, h: 48 },
+        name: { x: frame.x + 30, y: bottom - 270, w: 440, h: 122 },
+        sub: { x: frame.x + 30, y: bottom - 100, w: 290, h: 48 },
+        powerLabel: { x: right - 420, y: bottom - 148, w: 250, h: 36 },
+        power: { x: right - 420, y: bottom - 112, w: 250, h: 82 },
+        grade: { x: right - 158, y: bottom - 158, w: 136, h: 136 },
+        stats: row(24, w - 48, 5, bottom + 12, 176, 12),
+        luck: { x: 24, y: bottom + 194, w: 180, h: 40 },
+        troops: { x: 214, y: bottom + 194, w: w - 238, h: 40 },
+        gear: { x: 24, y: h - 180, w: 130, h: 140 },
+        main: { x: 172, y: h - 176, w: w - 344, h: 132 },
+        stage: { x: w - 154, y: h - 180, w: 130, h: 140 },
     };
 }

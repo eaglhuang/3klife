@@ -153,6 +153,20 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
     };
 }
 
+export interface PowerView { value: string; grade: string }
+const POWER_KINDS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
+
+/**
+ * 戰力與評級章：只有學府結業、存檔裡真的有五項實力層和評級的人才有。
+ * 戰力 = 五項實力層相加；缺任何一項就回 null，畫面整塊不畫（不拿百分制去乘、不給預設評級）。
+ */
+export function buildPower(general: GeneralConfig): PowerView | null {
+    const { prowess, graduationRating } = general as GeneralConfig & { prowess?: Partial<Record<string, number>>; graduationRating?: string };
+    if (!prowess || !graduationRating || !['S', 'A', 'B', 'C'].includes(graduationRating)) return null;
+    if (!POWER_KINDS.every((kind) => Number.isFinite(prowess[kind]))) return null;
+    return { value: grouped(POWER_KINDS.reduce((sum, kind) => sum + prowess[kind]!, 0)), grade: graduationRating };
+}
+
 /** 故事：傳聞、小故事的解鎖規則和血統小傳同一份 */
 export function buildStory(ctx: GeneralDetailContext): StoryView {
     const view = bloodlineVignetteViewOf(ctx.general, (key, ...args) => ctx.lookup?.(key, ...args) ?? key);

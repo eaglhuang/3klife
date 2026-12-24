@@ -109,6 +109,8 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     bits: '小故事',
     bio: '生平',
     read: '看全文 ›',
+    power: '戰力',
+    gift_short: '送禮',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 

@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12783",
+  "requests": [
+    {
+      "key": "ui.general.ux.power",
+      "zhTW": "戰力",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將大畫面，戰力數字上方的小標"
+    },
+    {
+      "key": "ui.general.ux.gift_short",
+      "zhTW": "送禮",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "武將大畫面右側小圓鈕下的字"
+    }
+  ]
+}
