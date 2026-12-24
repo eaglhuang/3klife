@@ -1,0 +1,417 @@
+{
+  "version": "1.0",
+  "note": "同一武將不同年紀與個性的一天作息範本 12 種。只用現有地點、零台詞。",
+  "items": [
+    {
+      "id": "rt_child_01",
+      "age": "幼年",
+      "personality": "好動",
+      "mood": "普通",
+      "slots": {
+        "morning": {
+          "place": "mkt_street",
+          "activity": "跟著大人慢逛早市攤位",
+          "why": "好奇早市熱鬧"
+        },
+        "noon": {
+          "place": "out_river",
+          "activity": "由大人陪同在河邊小跑",
+          "why": "精力充沛想動一動",
+          "companionNote": "須有大人或年長同伴同行"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "回府整理小物歇息",
+          "why": "天暗歸家"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "安睡待機",
+          "why": "體力見底"
+        }
+      },
+      "override": {
+        "slot": "noon",
+        "cond": "下雨",
+        "altPlace": "home_garden",
+        "altActivity": "由大人陪同在廊下聽雨"
+      }
+    },
+    {
+      "id": "rt_child_02",
+      "age": "幼年",
+      "personality": "貪吃",
+      "mood": "好調",
+      "slots": {
+        "morning": {
+          "place": "mkt_street",
+          "activity": "由大人牽著沿早點攤走",
+          "why": "聞到香味走不動路",
+          "companionNote": "須有大人或年長同伴同行"
+        },
+        "noon": {
+          "place": "mkt_tavern",
+          "activity": "由大人帶進酒館角落用午膳",
+          "why": "直奔飯菜最香處",
+          "companionNote": "須有大人或年長同伴同行"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "滿足地回府慢步",
+          "why": "吃飽想歇息"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "安睡待機",
+          "why": "準備明日再吃"
+        }
+      },
+      "override": {
+        "slot": "noon",
+        "cond": "心情差",
+        "altPlace": "mkt_grocery",
+        "altActivity": "由大人帶去雜貨鋪看點心散心"
+      }
+    },
+    {
+      "id": "rt_child_03",
+      "age": "幼年",
+      "personality": "孤僻",
+      "mood": "普通",
+      "slots": {
+        "morning": {
+          "place": "home_garden",
+          "activity": "獨自在安靜後花園看花",
+          "why": "避開嘈雜大街"
+        },
+        "noon": {
+          "place": "home_nursery",
+          "activity": "靜靜整理自己的小物",
+          "why": "喜歡獨處"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "與家中親人共進晚膳",
+          "why": "只對親人放鬆"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "安睡待機",
+          "why": "安穩入眠"
+        }
+      },
+      "override": {
+        "slot": "morning",
+        "cond": "下雨",
+        "altPlace": "gov_library",
+        "altActivity": "由親人帶去藏書閣安靜翻畫卷"
+      }
+    },
+    {
+      "id": "rt_youth_01",
+      "age": "少年",
+      "personality": "好勝",
+      "mood": "好調",
+      "slots": {
+        "morning": {
+          "place": "mil_range",
+          "activity": "獨自練箭拉弓",
+          "why": "想早早超過同窗"
+        },
+        "noon": {
+          "place": "edu_academy",
+          "activity": "專心聽講記筆記",
+          "why": "目標考評名列前茅"
+        },
+        "evening": {
+          "place": "mil_arena",
+          "activity": "找陪練切磋練手",
+          "why": "狀態好趁熱打鐵"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "早早歇息養神",
+          "why": "預備明日晨操"
+        }
+      },
+      "override": {
+        "slot": "evening",
+        "cond": "剛吵架",
+        "altPlace": "mil_range",
+        "altActivity": "改去空校場獨自加練冷靜"
+      }
+    },
+    {
+      "id": "rt_youth_02",
+      "age": "少年",
+      "personality": "愛面子",
+      "mood": "普通",
+      "slots": {
+        "morning": {
+          "place": "mkt_tailor",
+          "activity": "去布莊端詳衣料顏色",
+          "why": "注重出門儀態"
+        },
+        "noon": {
+          "place": "mkt_street",
+          "activity": "在人最多的大街緩步",
+          "why": "享受旁人注視"
+        },
+        "evening": {
+          "place": "mkt_teahouse",
+          "activity": "挑靠窗位子端坐品茶",
+          "why": "維持體面風範"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "整理衣冠準備就寢",
+          "why": "明天也要好看"
+        }
+      },
+      "override": {
+        "slot": "noon",
+        "cond": "下雨",
+        "altPlace": "mkt_theater",
+        "altActivity": "改去聽曲戲館坐雅席避雨"
+      }
+    },
+    {
+      "id": "rt_youth_03",
+      "age": "少年",
+      "personality": "孤僻",
+      "mood": "不調",
+      "slots": {
+        "morning": {
+          "place": "out_bamboo",
+          "activity": "避開大街到竹林散步",
+          "why": "清靜好整理思緒"
+        },
+        "noon": {
+          "place": "gov_library",
+          "activity": "躲在藏書閣角落翻卷",
+          "why": "不想與人寒暄"
+        },
+        "evening": {
+          "place": "home_garden",
+          "activity": "獨自吹風發呆",
+          "why": "慢慢平復情緒"
+        },
+        "lateNight": {
+          "place": "out_bamboo",
+          "activity": "深夜仍在竹林靜坐",
+          "why": "睡不著想獨處"
+        }
+      },
+      "override": {
+        "slot": "evening",
+        "cond": "剛結拜",
+        "altPlace": "mkt_teahouse",
+        "altActivity": "罕見陪新結義的人坐茶館角落"
+      }
+    },
+    {
+      "id": "rt_prime_01",
+      "age": "壯年",
+      "personality": "豪爽",
+      "mood": "好調",
+      "slots": {
+        "morning": {
+          "place": "mil_barracks",
+          "activity": "兵營操練督軍",
+          "why": "早起提振士氣"
+        },
+        "noon": {
+          "place": "mkt_smithy",
+          "activity": "去鐵匠鋪檢視兵刃",
+          "why": "習慣親手打理"
+        },
+        "evening": {
+          "place": "mkt_tavern",
+          "activity": "與同僚飲酒吃肉",
+          "why": "豪氣暢談聯絡感情"
+        },
+        "lateNight": {
+          "place": "mil_city",
+          "activity": "酒意未退仍去巡城牆",
+          "why": "責任心強不放心"
+        }
+      },
+      "override": {
+        "slot": "evening",
+        "cond": "剛吵架",
+        "altPlace": "mil_arena",
+        "altActivity": "獨自去演武場打木樁發洩"
+      }
+    },
+    {
+      "id": "rt_prime_02",
+      "age": "壯年",
+      "personality": "貪吃",
+      "mood": "普通",
+      "slots": {
+        "morning": {
+          "place": "gov_office",
+          "activity": "太守府快速處理公務",
+          "why": "趕著準時去吃午膳"
+        },
+        "noon": {
+          "place": "mkt_tavern",
+          "activity": "直奔酒館點招牌肉菜",
+          "why": "吃飽才有力氣辦事"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "邊吃邊逛晚間熟食攤",
+          "why": "順路搜羅小點心"
+        },
+        "lateNight": {
+          "place": "mkt_inn",
+          "activity": "夜宵後乾脆在客棧歇腳",
+          "why": "吃太飽懶得走回府"
+        }
+      },
+      "override": {
+        "slot": "noon",
+        "cond": "心情差",
+        "altPlace": "mkt_tavern",
+        "altActivity": "改加點一壺熱湯慢慢解悶"
+      }
+    },
+    {
+      "id": "rt_prime_03",
+      "age": "壯年",
+      "personality": "愛面子",
+      "mood": "絕好調",
+      "slots": {
+        "morning": {
+          "place": "gov_hall",
+          "activity": "幕府議事廳端坐進言",
+          "why": "眾人面前展現氣度"
+        },
+        "noon": {
+          "place": "mkt_teahouse",
+          "activity": "茶館與人高談闊論",
+          "why": "喜歡成為焦點"
+        },
+        "evening": {
+          "place": "mkt_theater",
+          "activity": "戲館看戲兼與鄉里寒暄",
+          "why": "愛去人多熱鬧處"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "滿意回府安歇",
+          "why": "今日風光收尾"
+        }
+      },
+      "override": {
+        "slot": "evening",
+        "cond": "剛結拜",
+        "altPlace": "mkt_tavern",
+        "altActivity": "改在酒館大設宴席風光慶祝"
+      }
+    },
+    {
+      "id": "rt_elder_01",
+      "age": "老年",
+      "personality": "沈穩",
+      "mood": "普通",
+      "slots": {
+        "morning": {
+          "place": "mkt_teahouse",
+          "activity": "論道茶館靜坐品茶",
+          "why": "習慣清早醒神"
+        },
+        "noon": {
+          "place": "gov_library",
+          "activity": "藏書閣查閱舊典",
+          "why": "整理畢生見聞"
+        },
+        "evening": {
+          "place": "home_garden",
+          "activity": "後花園緩步散心",
+          "why": "避開喧鬧"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "安睡待機",
+          "why": "頤養天年"
+        }
+      },
+      "override": {
+        "slot": "morning",
+        "cond": "下雨",
+        "altPlace": "home_general",
+        "altActivity": "留府內窗邊靜聽雨聲品茶"
+      }
+    },
+    {
+      "id": "rt_elder_02",
+      "age": "老年",
+      "personality": "貪吃",
+      "mood": "好調",
+      "slots": {
+        "morning": {
+          "place": "mkt_street",
+          "activity": "清早去大街買熱早點",
+          "why": "就愛這口老滋味"
+        },
+        "noon": {
+          "place": "mkt_tavern",
+          "activity": "酒館慢用軟爛湯麵",
+          "why": "固定午間享受"
+        },
+        "evening": {
+          "place": "mkt_teahouse",
+          "activity": "茶館配點心聽閒話",
+          "why": "吃喝兼聽消息"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "拍拍肚子安心就寢",
+          "why": "滿足度過一日"
+        }
+      },
+      "override": {
+        "slot": "evening",
+        "cond": "心情差",
+        "altPlace": "mkt_bath",
+        "altActivity": "改去澡堂泡澡解乏散心"
+      }
+    },
+    {
+      "id": "rt_elder_03",
+      "age": "老年",
+      "personality": "孤僻",
+      "mood": "普通",
+      "slots": {
+        "morning": {
+          "place": "edu_temple",
+          "activity": "寺廟靜坐避開人潮",
+          "why": "圖個清靜"
+        },
+        "noon": {
+          "place": "out_bamboo",
+          "activity": "竹林緩步聽風",
+          "why": "不愛逛熱鬧市集"
+        },
+        "evening": {
+          "place": "home_garden",
+          "activity": "獨坐後花園看暮色",
+          "why": "安享靜謐"
+        },
+        "lateNight": {
+          "place": "edu_temple",
+          "activity": "偶爾留在寺廟禪房靜夜",
+          "why": "夜深更覺心安"
+        }
+      },
+      "override": {
+        "slot": "noon",
+        "cond": "下雨",
+        "altPlace": "home_general",
+        "altActivity": "閉門在家靜歇整理舊簡"
+      }
+    }
+  ]
+}
