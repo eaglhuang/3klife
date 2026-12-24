@@ -4,7 +4,7 @@
  * 另鎖住（2～6 位）：左右兩端各至少 1 位（端＝離中心超過街寬四分之一）、總數不變、不進避開區（頭像欄、頂欄、按鈕列）、
  * 整個身體在畫面內、走動抽樣後兩端仍有人；直式 390×844 結果與修改前相同（寫死數值）。
  */
-import type { StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
+import type { Rect, StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
 import { assert, TestSuite } from './TestRunner';
 import { bodiesCrowded, spreadStreetPeople, streetBodyWidth, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { createWalker, layoutStreet, pickWanderTarget } from '../assets/scripts/ui/life/LifeStreetModel';
@@ -182,6 +182,36 @@ export function createLifeStreetSpreadSuite(): TestSuite {
                         const body = bodyOf(s.yard.x + s.yard.w * fx, s.yard.y + s.yard.h * fy, H);
                         covers.forEach((c, i) => assert.isFalse(intersects(body, boxOf(c)), `${W}x${H} n=${n} 被第 ${i} 個右上元件蓋到（人頂 ${Math.round(body.y + body.h)}、元件底 ${Math.round(c.y)}）`));
                     }
+                }
+            }
+        }
+    });
+
+    suite.test('橫式 2～6 位＋浮層（信封鈕在右、事件橫條在左下）：身體不進浮層矩形，彼此不重疊，總數不變', () => {
+        for (const [W, H] of LANDSCAPE_SIZES) {
+            const size = 0.09 * H;
+            // 仿 LifeMailEnvelopeLayout 的位置：右側、走動帶內；仿 encounterBarRect：左下、橫條
+            const envelope: Rect = { x: W / 2 - 0.12 * W - size, y: -H / 2 + 0.19 * H, w: size, h: size };
+            const bar: Rect = { x: -W / 2 + 0.015 * W, y: -H / 2 + 0.03 * H, w: 0.33 * W, h: 0.13 * 0.11 * H };
+            const avoid = [envelope, bar];
+            for (let n = 2; n <= 6; n++) {
+                const spots = spreadLandscapeFigures(ids(n), W, H, undefined, avoid);
+                const list = Object.values(spots);
+                assert.equals(n, list.length, `${W}x${H} n=${n} 人數變了`);
+                for (const s of list) {
+                    for (const fx of [0, 1]) for (const fy of [0, 1]) {
+                        const body = bodyOf(s.yard.x + s.yard.w * fx, s.yard.y + s.yard.h * fy, H);
+                        avoid.forEach((r, i) => assert.isFalse(intersects(body, boxOf(r)), `${W}x${H} n=${n} 走動角落蓋到浮層 ${i}`));
+                    }
+                    assert.isFalse(intersects(bodyOf(s.x, s.y, H), boxOf(envelope)), `${W}x${H} n=${n} 站位蓋到信封`);
+                }
+                for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+                    for (const xa of [list[i].yard.x, list[i].yard.x + list[i].yard.w]) for (const xb of [list[j].yard.x, list[j].yard.x + list[j].yard.w])
+                        for (const fa of [0, 1]) for (const fb of [0, 1]) {
+                            const pa = bodyOf(xa, list[i].yard.y + list[i].yard.h * fa, H);
+                            const pb = bodyOf(xb, list[j].yard.y + list[j].yard.h * fb, H);
+                            assert.isFalse(bodiesCrowded(pa, pb), `${W}x${H} n=${n} 浮層下重疊`);
+                        }
                 }
             }
         }

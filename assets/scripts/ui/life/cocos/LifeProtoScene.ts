@@ -2987,6 +2987,18 @@ export class LifeProtoScene extends Component {
         return this.isBigHeadStreet() && this.isPlayerStreet() ? longStreetWorldWidth(base, this.h) : base;
     }
 
+    /** 大街上會蓋住小人的浮層（找人鈕、信封鈕、路上事件橫條）；站位要讓開它們（畫面座標，原點在中心） */
+    private streetOverlayRects(): Rect[] {
+        const out: Rect[] = [];
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        out.push({ x: find.x, y: find.y, w: find.w, h: find.h });
+        const bar = this.streetEncounter?.barRect() ?? null;
+        if (bar) out.push({ x: bar.x, y: bar.y, w: bar.w, h: bar.h });
+        const box = layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
+        if (box.fits) out.push({ x: box.x, y: box.y, w: box.w, h: box.h });
+        return out;
+    }
+
     /** 玩家大街的散開站位（只排站得出來的人）；原型街回空物件，沿用各店門前的站位 */
     private streetSpots(people: readonly { id: string; sceneId: string; shown: boolean }[]): ReturnType<typeof spreadStreetPeople> {
         this.streetOverflow = new Set<string>();
@@ -2994,7 +3006,7 @@ export class LifeProtoScene extends Component {
         // 橫式只排「站在大街上」的人；店裡的人不佔格（否則街上的人會擠在左邊）
         if (!this.layout.portrait) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
-            const spots = spreadLandscapeFigures(onStreet, this.w, this.h, this.feetBand(this.streetWorldW()));
+            const spots = spreadLandscapeFigures(onStreet, this.w, this.h, this.feetBand(this.streetWorldW()), this.streetOverlayRects());
             // 排不下的（超過上限）不站出來，改列頭像欄
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
