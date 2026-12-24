@@ -47,15 +47,6 @@ export const MOOD_EMOTE: Readonly<Record<GreetMood, CityEmote>> = {
 /** 五維欄位名（英文，與學府 AcademyStatKey 一致） */
 export type LifeTone = 'str' | 'int' | 'lea' | 'pol' | 'cha';
 
-/** 色票 ui-palette.json 的 D 套五維鍵仍是中文（資料值，來源檔不改）；這裡做對應 */
-const PALETTE_TONE_KEY: Readonly<Record<LifeTone, string>> = {
-    str: '武',
-    int: '智',
-    lea: '統',
-    pol: '政',
-    cha: '魅',
-};
-
 /** 活動 → 五維欄位名 */
 const ACTIVITY_TONE: Readonly<Record<string, LifeTone>> = {
     train: 'str',
@@ -70,11 +61,6 @@ const ACTIVITY_TONE: Readonly<Record<string, LifeTone>> = {
 
 export function activityTone(activity: string): LifeTone {
     return ACTIVITY_TONE[activity] ?? ACTIVITY_TONE.idle;
-}
-
-/** 五維欄位名 → 色票 D 套五維的中文鍵 */
-export function paletteToneKey(tone: LifeTone): string {
-    return PALETTE_TONE_KEY[tone];
 }
 
 /** 玩家進得去的區：有正式底圖的，或開關打開時全部 */

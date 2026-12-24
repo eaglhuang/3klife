@@ -2,8 +2,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { LIFE_GRAY_DISTRICTS, activityTone, doingText, enterableDistricts, inDistrict, MOOD_EMOTE, paletteToneKey, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
+import { LIFE_GRAY_DISTRICTS, activityTone, doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
 import type { LayerPerson, LifeDistrict } from '../assets/scripts/ui/life/LifeLayerModel';
+import { paletteToneKey } from '../assets/scripts/ui/life/cocos/LifePaletteToneKey';
 
 const DISTRICTS = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-districts.json'), 'utf8')) as { districts: LifeDistrict[] }).districts;
 const who = (id: string, sceneId: string): LayerPerson => ({ id, realId: id, name: id, female: false, sceneId, place: sceneId, activity: 'idle', avatar: null });

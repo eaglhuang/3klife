@@ -4,7 +4,8 @@
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { actorHeadPaths } from '../LifeActorHead';
-import { activityTone, paletteToneKey } from '../LifeLayerModel';
+import { activityTone } from '../LifeLayerModel';
+import { paletteToneKey } from './LifePaletteToneKey';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
