@@ -350,6 +350,34 @@
       "screen": "outing",
       "maxWidth": 5,
       "note": "撤退後結果面板標題。"
+    },
+    {
+      "key": "ui.outing.lane.title",
+      "zhTW": "{0}・岔路",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "岔路面板標題，{0} 為地名。"
+    },
+    {
+      "key": "ui.outing.lane.body",
+      "zhTW": "第 {0}／共 {1} 段結束，下一段怎麼走？穩行與險行只影響下一段的成功率。",
+      "screen": "outing",
+      "maxWidth": 32,
+      "note": "岔路說明；{0} 已走段數、{1} 總段數。"
+    },
+    {
+      "key": "ui.outing.lane.steady",
+      "zhTW": "穩行（下一段成功率 +{0}%）",
+      "screen": "outing",
+      "maxWidth": 12,
+      "note": "穩行選項；{0} 為加成百分比（5）。"
+    },
+    {
+      "key": "ui.outing.lane.wild",
+      "zhTW": "險行（下一段成功率 −{0}%）",
+      "screen": "outing",
+      "maxWidth": 12,
+      "note": "險行選項；{0} 為減成百分比（10）。"
     }
   ]
 }

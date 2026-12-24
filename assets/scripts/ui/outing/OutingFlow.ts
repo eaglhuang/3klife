@@ -11,6 +11,7 @@ import { OutingCardPool } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
+import { LANE_CHOICES, LANE_SHIFT } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
 import { OutingPanel } from './OutingPanel';
 
@@ -128,6 +129,8 @@ export class OutingFlow {
 
     private _showCard(session: OutingSession, place: string): void {
         if (session.finished) { this._showResult(session.result()); return; }
+        // 段與段之間先問岔路，選完才抽下一張卡
+        if (session.laneOpen) { this._showLane(session, place); return; }
         const c = session.card();
         if (!c) { this._showResult(session.result()); return; }
         const opts = session.options();
@@ -148,6 +151,17 @@ export class OutingFlow {
             buttons.push({ label: t('ui.outing.retreat.btn', '撤退（保留七成獎勵）'), highlight: false, onClick: () => this._confirmRetreat(session, place) });
         }
         this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${c.title}`), body, buttons);
+    }
+
+    private _showLane(session: OutingSession, place: string): void {
+        const body = t('ui.outing.lane.body', '第 {0}／共 {1} 段結束，下一段怎麼走？穩行與險行只影響下一段的成功率。', session.stageIndex, session.totalStages);
+        this._panel.show(t('ui.outing.lane.title', '{0}・岔路', place), body, LANE_CHOICES.map(l => ({
+            label: l === 'steady'
+                ? t('ui.outing.lane.steady', '穩行（下一段成功率 +{0}%）', Math.round(LANE_SHIFT.steady * 100))
+                : t('ui.outing.lane.wild', '險行（下一段成功率 −{0}%）', Math.round(-LANE_SHIFT.wild * 100)),
+            highlight: false,
+            onClick: () => { session.chooseLane(l); this._showCard(session, place); },
+        })));
     }
 
     private _confirmRetreat(session: OutingSession, place: string): void {

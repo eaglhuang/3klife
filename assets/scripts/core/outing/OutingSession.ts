@@ -14,6 +14,7 @@ import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
 import type { BoardTask } from './OutingBoard';
 import { retreatScale } from './OutingRetreat';
+import { OutingLane, applyLane, forkOpen } from './OutingFork';
 
 export interface OutingResult {
     /** 這次出巡的種子（任務 id＋存檔種子）；盲盒入帳的冪等鍵用 */
@@ -98,6 +99,12 @@ export class OutingSession {
         this.run = r.run;
         return r.stoppedAt !== null;
     }
+
+    /** 段與段之間是否該問岔路（畫面應先問、再顯示下一張卡） */
+    get laneOpen(): boolean { return this._retreated === null && forkOpen(this.run); }
+
+    /** 岔路：選穩行或險行，只影響下一段的一次判定 */
+    chooseLane(lane: OutingLane): void { this.run = applyLane(this.run, lane); }
 
     /**
      * 交給武將：只替目前這一段自動選一次。關鍵卡不動、回傳 false（畫面應隱藏此鈕）。

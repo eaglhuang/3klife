@@ -41,6 +41,10 @@ export interface OutingRun {
     tags: string[];
     /** 各段結果紀錄 */
     log: OutingStageLog[];
+    /** 岔路：本段（下一張卡）的成功率加減；選完岔路後只用在下一次判定，判定後歸零 */
+    rateShift?: number;
+    /** 岔路：最近一次選岔路時的段序（與 stageIndex 相同代表這一段已選過） */
+    laneStage?: number;
 }
 
 export interface OutingStageLog {
@@ -86,6 +90,7 @@ export function successRate(actor: OutingActor, run: OutingRun, option: OutingOp
     rate += PERSONALITY_BONUS[actor.personality][run.family];
     if (optionState(option, run.tags) === 'boost') rate += BOOST_BONUS;
     rate -= (stageCount(run.distance) - 2) * EXTRA_STAGE_RISK;
+    rate += run.rateShift ?? 0;
     return clamp(rate, 0.05, 0.95);
 }
 
@@ -126,6 +131,7 @@ export function chooseOption(card: OutingCard, optionKey: string, actor: OutingA
         usedIds: run.usedIds.concat(card.id),
         tags: addTags(run.tags, option),
         log: run.log.concat(entry),
+        rateShift: 0,
     };
 }
 
