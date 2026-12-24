@@ -6,7 +6,8 @@
  */
 export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
-export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing';
+export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
+    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -41,12 +42,22 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     season_income: { key: 'ui.reward.title.season_income', zhTW: '本季收入' },
     mission: { key: 'ui.reward.title.mission', zhTW: '任務獎勵' },
     outing: { key: 'ui.reward.title.outing', zhTW: '出巡所得' },
+    dispatch: { key: 'ui.reward.title.dispatch', zhTW: '派遣回報' },
+    daily_jade: { key: 'ui.reward.title.daily_jade', zhTW: '每日靈玉' },
+    promotion: { key: 'ui.reward.title.promotion', zhTW: '官職晉升' },
+    tournament: { key: 'ui.reward.title.tournament', zhTW: '賽季獎勵' },
+    domestic: { key: 'ui.reward.title.domestic', zhTW: '內政成果' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
     season_income: { key: 'ui.reward.source.season_income', zhTW: '領地本季的營收' },
     mission: { key: 'ui.reward.source.mission', zhTW: '武將完成任務帶回' },
     outing: { key: 'ui.reward.source.outing', zhTW: '武將出巡帶回' },
+    dispatch: { key: 'ui.reward.source.dispatch', zhTW: '派出的武將完工回來了' },
+    daily_jade: { key: 'ui.reward.source.daily_jade', zhTW: '今日的靈玉送到了' },
+    promotion: { key: 'ui.reward.source.promotion', zhTW: '朝廷的晉升賞賜' },
+    tournament: { key: 'ui.reward.source.tournament', zhTW: '名將挑戰賽的賽季賞金' },
+    domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
 };
 export const REWARD_NAME: Readonly<Record<RewardResource, RewardText>> = {
     gold: { key: 'ui.reward.res.gold', zhTW: '黃金' },
@@ -68,6 +79,13 @@ const shownAmount = (res: RewardResource, value: number | undefined): number => 
 /** Rows in a fixed order; empty amounts are dropped */
 export function rewardItems(amounts: Readonly<RewardAmounts>): RewardItem[] {
     return REWARD_RESOURCES.map((res) => ({ res, amount: shownAmount(res, amounts[res]) })).filter((item) => item.amount !== 0);
+}
+
+/** What a domestic task credited, by its output resource; fame has no reward row */
+export function domesticRewardAmounts(resource: string | undefined, granted: number): RewardAmounts {
+    if (resource === 'food') return { grain: granted };
+    if (resource === 'gold') return { gold: granted };
+    return resource === 'cityTroops' ? { troops: granted } : {};
 }
 
 /** Generals win over places: one portrait for one general, a group for several */

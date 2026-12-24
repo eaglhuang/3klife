@@ -413,7 +413,7 @@ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
-import { rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+import { domesticRewardAmounts, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
 import { RewardScreen } from '../core/RewardScreen';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
@@ -1486,7 +1486,15 @@ export class LobbyScene extends Component {
     private _applyLoadedSave(loaded: boolean): boolean {
         UCUFLogger.info(LogCategory.DATA, loaded ? '[LobbyScene] 已讀取玩家存檔' : '[LobbyScene] 沒有玩家存檔，從新局開始');
         // 登入（連續登入 PROG-2-0987、三國日報 PROG-2-1170、離線互動 PROG-2-1193）：讀檔後記一次，當天第一次登入會生成日報
-        services().session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); });
+        const session = services().session;
+        // Daily jade is credited asynchronously (login and first outing of the day), so listen before the login is recorded
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number }) => {
+            void this._eventModals.reward(rewardNotice('daily_jade', { gems: payload.amount }));
+        }));
+        const foodBefore = session.military.food;
+        let loginGold = 0;
+        session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); loginGold += amount; });
+        void this._eventModals.reward(rewardNotice('dispatch', { gold: loginGold, grain: session.military.food - foodBefore }));
         this._claimDailySubsidy();
         this._showDailyNews();
         return loaded;
@@ -1598,6 +1606,8 @@ export class LobbyScene extends Component {
                     .then(() => {
                         services().event.emit('HIDE_TOAST'); // 還沒播完的提示直接收掉，避免蓋住彈窗標題
                         this._showRankUnlockPopup(payload.tiers);
+                        const lead = services().session.leadGeneralId;
+                        void this._eventModals.reward(rewardNotice('promotion', { gold }, lead ? [lead] : []));
                     });
             }),
             services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => {
@@ -3299,7 +3309,14 @@ export class LobbyScene extends Component {
         services().session.bindDomesticRunner(choose);
         const ux = await services().resource.loadJson<unknown>('data/domestic-ux', { tags: ['LobbyScene'] }).catch(() => null);
         const tuning = parseDomesticUx(ux);
-        const deps = domesticSessionDeps(services().session, { choose, tuning: () => tuning, t: (key, ...args) => services().i18n.t(key, ...args.map(String)) });
+        // Only the panel presents its gain; the automatic choice at season end keeps using `choose`
+        let gained: RewardNotice | null = null;
+        const chooseInPanel = async (taskId: DomesticTaskId) => {
+            const result = await choose(taskId);
+            gained = rewardNotice('domestic', domesticRewardAmounts(result.output?.resource, result.granted), [], 'yamen');
+            return result;
+        };
+        const deps = domesticSessionDeps(services().session, { choose: chooseInPanel, tuning: () => tuning, t: (key, ...args) => services().i18n.t(key, ...args.map(String)) });
         const domestic = new DomesticPanelController(deps);
         const leave = (go: () => void) => () => { this._closeDomestic(); go(); };
         const host = this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
@@ -3317,6 +3334,9 @@ export class LobbyScene extends Component {
             onDone: () => {
                 const cue = domestic.takeOutcomeCue();
                 if (cue) this._eventModals.domestic([cue]);
+                // Queued after the outcome show; rewardNotice is null when nothing was credited
+                void this._eventModals.reward(gained);
+                gained = null;
                 this._refreshLobbyHallTopbar();
             },
             onError: (error) => {
@@ -3454,7 +3474,13 @@ export class LobbyScene extends Component {
             generalName: (id) => this._generals.find((g) => g.id === id)?.name,
             pendingRewards: (nowMs) => services().session.pendingTournamentRewards(nowMs),
             tallies: () => Object.values(services().session.tallyCards),
-            claimRewards: (nowMs) => services().session.claimTournamentRewards(nowMs, (gold) => { gacha.grantCurrency('gold', gold); }),
+            claimRewards: (nowMs) => {
+                let claimed = 0;
+                const rewards = services().session.claimTournamentRewards(nowMs, (gold) => { gacha.grantCurrency('gold', gold); claimed += gold; });
+                // The panel saves right after this returns; the screen only presents the gold
+                void this._eventModals.reward(rewardNotice('tournament', { gold: claimed }));
+                return rewards;
+            },
             playMonthly: (nowMs) => services().session.playMonthlyScenario(nowMs),
             monthlyHistory: () => services().session.monthlyScenarioHistory,
         });
@@ -8193,7 +8219,9 @@ export class LobbyScene extends Component {
             const runStep = (kind: SeasonPopupKind): Promise<void> => {
                 if (kind === 'mission-stack') {
                     this._seasonPopupCloser = () => this._missionScreens.closeReport();
-                    return this._showMissionReportStack(hallMissionReport?.cards ?? []);
+                    const cards = hallMissionReport?.cards ?? [];
+                    // The report presents the gains; once it closes they fly to the top bar (already credited)
+                    return this._showMissionReportStack(cards).then(() => (this.isValid ? this._rewards().fly(this._missionRewardNotice(cards)) : undefined));
                 }
                 if (kind === 'season-report') return showSeasonReportStep();
                 if (kind === 'lord-visit') {

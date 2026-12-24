@@ -5,7 +5,7 @@
  * It never grants or saves: callers credit first, then hand the amounts here. While it is open the
  * top resource bar shows the old values (RewardHold) and rolls up as the numbers land.
  */
-import { Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
+import { Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import {
     REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardTitle, rolledAmount,
     type RewardItem, type RewardNotice, type RewardResource, type RewardText,
@@ -72,6 +72,25 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
         if (!reserved) this.reserve(notice);
         if (this._flow.push(notice)) this._open();
+        return done;
+    }
+
+    /**
+     * Numbers only, no card: for a reward another screen has just presented (the mission report).
+     * Does nothing while the card is open or when the top bar shows none of these resources.
+     */
+    public fly(notice: RewardNotice | null): Promise<void> {
+        if (!notice || !this.node.isValid || this.node.active) return Promise.resolve();
+        const items = rewardItems(notice.amounts);
+        if (!items.some((item) => this._deps.flyTarget(item.res))) return Promise.resolve();
+        const done = new Promise<void>((resolve) => { this._waiters.push(resolve); });
+        this.reserve(notice);
+        this._flow.push(notice);
+        this._flow.tap();
+        this._flow.tap();
+        this._bringUp();
+        this._fadeIn();
+        this._collect((i) => new Vec3((i - (items.length - 1) / 2) * 220, 0, 0));
         return done;
     }
 
@@ -222,13 +241,13 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     }
 
     /** Numbers fly to the top bar, which then rolls up to the real balance */
-    private _collect(): void {
+    private _collect(startAt?: (i: number) => Vec3): void {
         this._stop();
         Tween.stopAllByTarget(this._raiser);
         const items = rewardItems(this._flow.current!.amounts);
         const space = this._flyRoot.parent!.getComponent(UITransform)!;
         const flights = items.map((item, i) => {
-            const from = space.convertToNodeSpaceAR(this._cells[i].node.worldPosition);
+            const from = startAt ? startAt(i) : space.convertToNodeSpaceAR(this._cells[i].node.worldPosition);
             const target = this._deps.flyTarget(item.res);
             // A resource the top bar does not show stays where it is collected from
             const to = target?.isValid ? space.convertToNodeSpaceAR(target.worldPosition) : null;

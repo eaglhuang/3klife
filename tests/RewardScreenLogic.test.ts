@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
-    mergeRewardNotices, pickRewardArt, REWARD_NAME, REWARD_SOURCE, REWARD_TEXT, REWARD_TITLE, RewardFlow, RewardHold,
+    domesticRewardAmounts, mergeRewardNotices, pickRewardArt, REWARD_NAME, REWARD_SOURCE, REWARD_TEXT, REWARD_TITLE, RewardFlow, RewardHold,
     rewardItems, rewardNotice, rewardSourceText, rewardTitle, rolledAmount, type RewardNotice,
 } from '../assets/scripts/core/reward/RewardScreenLogic';
 import { rewardScreenLayout } from '../assets/scripts/ui/core/RewardScreenLayout';
@@ -105,6 +105,13 @@ export function createRewardScreenLogicSuite(): TestSuite {
         assert.equals(53, hold.shown('morale', 50));
         hold.release('morale', -3);
         assert.equals(50, hold.shown('morale', 50));
+    });
+
+    suite.test('a domestic gain maps to its row; fame and a capped-out gain show nothing', () => {
+        assert.equals(7, domesticRewardAmounts('food', 7).grain);
+        assert.equals(7, domesticRewardAmounts('cityTroops', 7).troops);
+        assert.equals(null, rewardNotice('domestic', domesticRewardAmounts('fame', 7)));
+        assert.equals(null, rewardNotice('domestic', domesticRewardAmounts('gold', 0)));
     });
 
     suite.test('text keys are unique and every amount keeps its placeholder', () => {
