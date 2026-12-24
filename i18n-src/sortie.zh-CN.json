@@ -68,5 +68,8 @@
   "sortie.block.retiredMentor.fix": "退役教官不能上阵，请改派别人",
   "sortie.block.dead": "已经过世",
   "sortie.block.dead.fix": "过世的武将不能出战",
-  "sortie.invite.noAlly": "当太没书结盟书势供招邀请"
+  "sortie.invite.noAlly": "当太没书结盟书势供招邀请",
+  "sortie.bondMorale.line": "羁绊 +{n} 士气",
+  "sortie.bondMorale.pair": "{a}与{b}交情深",
+  "sortie.bondMorale.ineffective": "此战场不生效"
 }

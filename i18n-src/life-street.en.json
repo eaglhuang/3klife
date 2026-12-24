@@ -149,5 +149,11 @@
   "life.need.sleep": "Rest",
   "life.need.social": "Fame",
   "life.need.fun": "Goal",
-  "life.wish.claimed": "G+{0} Food+{1}"
+  "life.wish.claimed": "G+{0} Food+{1}",
+  "life.street.pair.unavailable": "Not possible now",
+  "life.street.pair.seasonCap": "Season limit reached",
+  "life.street.pair.cooldown": "Maybe later",
+  "life.street.pair.noChange": "No change",
+  "life.street.popup.greet": "Greet",
+  "life.street.popup.look": "See what's up"
 }

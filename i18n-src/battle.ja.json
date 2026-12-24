@@ -9,5 +9,19 @@
   "battle.rotate.siege_cost": "攻城で消費した主将の寿命は戻りません",
   "battle.tactic.defense_siege": "守城戦",
   "battle.strategist.unassigned": "軍師なし",
-  "battle.tally.short_count": "不足 {0}"
+  "battle.tally.short_count": "不足 {0}",
+  "battle.phone.menu": "メニュー",
+  "battle.phone.help": "説明",
+  "battle.phone.help_show": "今のヒント",
+  "battle.phone.own_hp": "自城 {0}/{1}",
+  "battle.phone.enemy_hp": "敵城 {0}/{1}",
+  "battle.phone.can_cast": "発動可",
+  "battle.phone.home": "自陣へ",
+  "battle.phone.no_skill": "発動技なし",
+  "battle.intent.short.master": "敵情：{0}を進む可能性（確度高）",
+  "battle.intent.short.advanced": "敵情：{0}を進む可能性（確度中）",
+  "battle.intent.short.basic": "敵情：{0}を進むかも（推測）",
+  "battle.intent.short.none": "敵情：増援はなさそう",
+  "battle.intent.short.blind": "敵情：読めない",
+  "item.name.mentorTickets": "教官チケット"
 }
