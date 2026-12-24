@@ -7,8 +7,8 @@
  */
 import { OutingCard, OutingCardPool } from './OutingCardPool';
 import {
-    OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, chooseOption, currentCard, isFinished,
-    isKeyCard, startRun, successRate,
+    OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, autoPickOption, chooseOption, currentCard,
+    isFinished, isKeyCard, startRun, successRate,
 } from './OutingStageFlow';
 import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
@@ -91,6 +91,17 @@ export class OutingSession {
         const r = autoAdvance(this.pool, this.run, this.actor);
         this.run = r.run;
         return r.stoppedAt !== null;
+    }
+
+    /**
+     * 交給武將：只替目前這一段自動選一次。關鍵卡不動、回傳 false（畫面應隱藏此鈕）。
+     * 舊的 auto() 在關鍵卡上原地不動，畫面重畫後看起來就是「點了沒反應」。
+     */
+    autoStep(): boolean {
+        const c = this.card();
+        if (!c || isKeyCard(c, this.actor, this.run)) return false;
+        this.run = chooseOption(c, autoPickOption(c, this.actor, this.run).key, this.actor, this.run);
+        return true;
     }
 
     result(): OutingResult | null {
