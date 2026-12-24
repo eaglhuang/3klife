@@ -255,7 +255,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     apply(host: H, view: AcademyFlowViewState): void;
     bringToFront(host: H): void;
     lookup(): AcademyFlowTextLookup;
-    toast(message: string): void;
+    /** seconds 沒給＝照接線端預設 */
+    toast(message: string, seconds?: number): void;
     // 資料來源
     roster(): readonly AcademyChildLike[];
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
@@ -957,7 +958,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._picked = [];
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
-            this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)));
+            this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
             const enrolled = this._snapshot();
             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
             this._deps.onChanged?.();

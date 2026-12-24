@@ -7,7 +7,7 @@
  * 重畫時只搬位置；頭像內容只在 id／尺寸變了才重畫這一顆，不重建、不每幀重畫整頁；錨點消失就銷毀；離頁 destroy() 一次停光。
  * 「減少動態」開著時只畫靜態氣流與靜止頭像，不跑 tween。
  */
-import { Color, Graphics, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { Color, Graphics, Label, LabelOutline, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { UxPainter } from './UxPainter';
 import type { UxFrame, UxHead } from './UxDraw';
@@ -54,11 +54,11 @@ export class MobileRainbowFx {
         for (const a of anchors) {
             keep.add(a.key);
             const size = Math.round(Math.min(a.w, a.h));
-            const sig = `${size}|${a.head?.id ?? ''}`;
+            const sig = `${size}|${a.head?.id ?? ''}|${a.text ?? ''}`;
             let slot = this._slots.get(a.key);
             if (!slot || slot.sig !== sig) {
                 if (slot) this._drop(slot);
-                slot = this._create(size, a.head !== undefined);
+                slot = a.kind === 'pop' ? this._createPop(a) : this._create(size, a.head !== undefined);
                 slot.sig = sig;
                 this._slots.set(a.key, slot);
             }
@@ -103,6 +103,31 @@ export class MobileRainbowFx {
         this._stop(slot);
         if (slot.node.isValid) slot.node.destroy();
         if (slot.sway?.isValid) slot.sway.destroy();
+    }
+
+    /** 結算卡的「+N」：出現時彈一下就停住（減少動態時直接停在原大小） */
+    private _createPop(a: MobileFxAnchor): FxSlot {
+        const node = new Node('GainPop');
+        node.layer = this._root.layer;
+        node.addComponent(UITransform).setContentSize(a.w, a.h);
+        this._root.addChild(node);
+        const label = node.addComponent(Label);
+        label.string = a.text ?? '';
+        label.fontSize = a.size ?? 24;
+        label.lineHeight = (a.size ?? 24) + 2;
+        label.isBold = true;
+        label.color = new Color().fromHEX(a.color ?? '#333333');
+        const outline = node.addComponent(LabelOutline);
+        outline.color = new Color(255, 255, 255, 255);
+        outline.width = 2;
+        if (!loadReduceMotionPref()) {
+            node.setScale(0.3, 0.3, 1);
+            tween(node)
+                .to(0.22, { scale: new Vec3(1.45, 1.45, 1) }, { easing: 'sineOut' })
+                .to(0.18, { scale: new Vec3(1, 1, 1) }, { easing: 'sineIn' })
+                .start();
+        }
+        return { node, size: Math.round(Math.min(a.w, a.h)), sig: '', sway: null, painter: null, headKey: '' };
     }
 
     private _create(size: number, withHead: boolean): FxSlot {

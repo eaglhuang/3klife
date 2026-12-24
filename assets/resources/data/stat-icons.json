@@ -1,0 +1,11 @@
+{
+  "note": "全遊戲共用扁平屬性圖示（美術方向-1224）。路徑相對 assets/resources；缺圖時畫面沿用向量圖示。",
+  "basePath": "icons/stat/",
+  "stat": {
+    "str": "stat_str",
+    "int": "stat_int",
+    "lea": "stat_ldr",
+    "pol": "stat_pol",
+    "cha": "stat_cha"
+  }
+}
