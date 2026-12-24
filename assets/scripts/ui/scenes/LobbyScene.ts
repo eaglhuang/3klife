@@ -367,7 +367,8 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-import { DestinyShopController } from '../core/DestinyShopController';
+import { createTapGuard, DestinyShopController } from '../core/DestinyShopController';
+import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
 import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
@@ -7494,11 +7495,17 @@ export class LobbyScene extends Component {
             },
         });
         this._destinyShop = shop;
+        const exchangeGuard = createTapGuard();
         this._destinyShopHost = await this._mountPreviewScreenHost('DestinyShopHost', 'destiny-shop-screen', [
             { buttonId: 'btnCloseDestiny', handler: () => { if (this._destinyShopHost) this._destinyShopHost.node.active = false; } },
             { buttonId: 'btnPrevDestiny', handler: () => { shop.cycle(-1); this._refreshDestinyShop(); } },
             { buttonId: 'btnNextDestiny', handler: () => { shop.cycle(1); this._refreshDestinyShop(); } },
-            { buttonId: 'btnExchangeDestiny', handler: () => { void Promise.resolve(shop.exchange()).then(() => this._refreshDestinyShop()); } },
+            { buttonId: 'btnExchangeDestiny', handler: () => {
+                if (!exchangeGuard()) return;
+                const done = shop.exchange();
+                this._refreshDestinyShop();
+                void Promise.resolve(done).then(() => this._refreshDestinyShop());
+            } },
         ]);
     }
 
@@ -7544,7 +7551,10 @@ export class LobbyScene extends Component {
 
     private _refreshDestinyShop(): void {
         const binder = this._destinyShopHost?.binder;
-        if (binder && this._destinyShop) applyFlowView(binder, this._destinyShop.getView());
+        if (binder && this._destinyShop) {
+            applyFlowView(binder, this._destinyShop.getView());
+            void dressDestinyShopPortrait(binder, this._destinyShop);
+        }
         this._refreshDestinyBrief();
     }
 

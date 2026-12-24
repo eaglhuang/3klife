@@ -8,7 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { DestinyShopController, destinyBriefTexts, type DestinyShopDeps } from '../assets/scripts/ui/core/DestinyShopController';
+import { createTapGuard, DestinyShopController, destinyBriefTexts, type DestinyShopDeps } from '../assets/scripts/ui/core/DestinyShopController';
 import { GACHA_ACTION_NODES } from '../assets/scripts/ui/core/GachaActionBindings';
 import { GACHA_NODES } from '../assets/scripts/ui/core/GachaScreenNodes';
 import type { DestinyShopBlockReason } from '../assets/scripts/core/systems/DestinyShop';
@@ -125,6 +125,26 @@ export function createDestinyShopControllerSuite(): TestSuite {
         }
         const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("'destiny-shop-screen'") && lobby.includes('destiny: () => { void this._openDestinyShop(); }'));
+    });
+
+    suite.test('防連點：太快的第二下不算；直屏版面節點齊全且掛在 screen 上', () => {
+        let at = 0;
+        const guard = createTapGuard(500, () => at);
+        assert.isTrue(guard());
+        at = 200;
+        assert.isFalse(guard());
+        at = 700;
+        assert.isTrue(guard());
+
+        const layout = readSpec<{ root: SpecNode }>('layouts/destiny-shop-main.portrait.json');
+        const ids = collectIds(layout.root, new Set());
+        const ctrl = new DestinyShopController(fakeDeps(1).deps);
+        ctrl.open('GENERAL_STANDARD_01', '名將池', SSR);
+        const view = ctrl.getView();
+        const missing = [...Object.keys(view.texts), ...Object.keys(view.actives), ...Object.keys(view.enabled)].filter((k) => !ids.has(k));
+        assert.equals('', missing.join(','));
+        assert.equals('destiny-shop-main.portrait', readSpec<{ layoutPortrait: string }>('screens/destiny-shop-screen.json').layoutPortrait);
+        assert.equals(view.texts.dshopCredits, ctrl.progress().lines.join(' · '));
     });
 
     return suite;
