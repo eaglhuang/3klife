@@ -100,11 +100,11 @@ import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
 import { LifeWorkActView } from './LifeWorkActView';
-import { workZhOf } from './LifeWorkZh';
+import { LIFE_WORK_ENTER_ZH, workZhOf } from './LifeWorkZh';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
-import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame } from '../LifeWorkButtonPlan';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame, workEnterText } from '../LifeWorkButtonPlan';
 import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
@@ -1010,6 +1010,10 @@ export class LifeProtoScene extends Component {
         const tapList: (() => void)[] = list ? list.map((e) => e.onTap ?? (() => undefined)) : [() => this.enterScene(venueId)];
         const kinds: ShopEntry['kind'][] = list ? list.map((e) => e.kind) : ['look'];
         const labels: string[] = list ? list.map((e) => e.label) : [view.enterLabel];
+        // 打工店：「進店」那顆改寫成打工賺錢（進店後按「來打工」）
+        const workLabel = this.workEnterLabel(venueId);
+        const lookAt = kinds.indexOf('look');
+        if (workLabel && lookAt >= 0) labels[lookAt] = workLabel;
         const iconOf = (i: number): string => {
             const e = list?.[i];
             if (e?.kind === 'play') return shopRosterPlayIcon(venueId) ?? view.bg;
@@ -1028,7 +1032,7 @@ export class LifeProtoScene extends Component {
             const extras = kinds.map((k, i) => ({ k, i })).filter((x) => x.k === 'extra');
             const single = heroes.length === 1 && extras.length === 0;
             const acts: ShopRosterDirect[] = [
-                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg })),
+                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single && !workLabel ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg })),
                 ...extras.map(({ i }) => ({ action: `entry:${i}`, label: labels[i] })),
             ];
             if (acts.length > 0) {
@@ -4151,6 +4155,18 @@ export class LifeProtoScene extends Component {
         const realId = this.realIdOfActor(a.id);
         const t = services().session.gameTime;
         return { venueId: this.practiceSceneId, worker: this.workerOf(a, realId), seasonKey: seasonKeyOf(t.currentYear, t.currentSeason) };
+    }
+
+    /** 店門頁打工鈕文字；不是打工店（或不是可打工的大街）回 null。次數看店裡第一位自家家臣 */
+    private workEnterLabel(venueId: string): string | null {
+        if (!this.opts.visit || !isWorkVenue(venueId)) return null;
+        const owned = ownedLivingGenerals(services().session.roster);
+        const realId = this.actors.filter((x) => x.arrived && x.sceneId === venueId)
+            .map((x) => this.realIdOfActor(x.id))
+            .find((id) => owned.some((g) => g.id === id));
+        const t = services().session.gameTime;
+        const left = realId ? this.workDesk().left(realId, seasonKeyOf(t.currentYear, t.currentSeason), venueId) : null;
+        return workEnterText(venueId, left, (k) => this.tOrZh(k, LIFE_WORK_ENTER_ZH[k] ?? k));
     }
 
     private workText(key: string): string {

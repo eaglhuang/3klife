@@ -4,7 +4,7 @@
  */
 import type { LifeWorkBlock } from '../../core/life/work/LifeWorkDesk';
 import type { LifeWorkResult } from '../../core/life/work/LifeWork';
-import { LIFE_WORK } from '../../core/life/work/LifeWork';
+import { LIFE_WORK, workJobOf } from '../../core/life/work/LifeWork';
 
 /** 可以打工的店（life-work-jobs.json 的 jobs） */
 export const WORK_VENUE_IDS: readonly string[] = Object.keys(LIFE_WORK.jobs);
@@ -36,6 +36,22 @@ export function workButtonText(blocked: LifeWorkBlock | null, left: number, text
     const title = text('life.work.come');
     const sub = blocked ? text(workBlockKey(blocked)) : text('life.work.left').replace('{0}', String(left));
     return { title, sub };
+}
+
+/** 這家店的工錢字串：店有固定工錢就一個數，否則全域表的最低～最高 */
+export function workWageText(venueId: string): string {
+    const own = workJobOf(venueId)?.gold;
+    if (typeof own === 'number') return String(own);
+    const g = LIFE_WORK.gold;
+    return `${Math.min(g.flop, g.ok, g.great)}～${Math.max(g.flop, g.ok, g.great)}`;
+}
+
+/** 店門頁「進店打工賺錢」鈕：整句翻譯鍵帶工錢與本季剩餘次數；left＝null 表示店裡沒有家臣 */
+export function workEnterText(venueId: string, left: number | null, text: WorkTextOf): string {
+    const wage = workWageText(venueId);
+    return left === null
+        ? text('life.work.enter.nobody').replace('{0}', wage)
+        : text('life.work.enter.left').replace('{0}', wage).replace('{1}', String(left));
 }
 
 /** 結算結果：標題為成績，內文為台詞（有故事再接一段），狀態列為工錢 */
