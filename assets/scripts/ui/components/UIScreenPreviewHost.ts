@@ -13,7 +13,7 @@ import { orientationReloadHandlesCurrentScene } from '../core/OrientationSceneRe
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
-import { applyNodeOverrides, needsOrientationRebuild, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
+import { applyNodeOverrides, needsOrientationRebuild, remountIfOrientationMoved, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
 
 const { ccclass, property } = _decorator;
 
@@ -249,7 +249,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             // 只在編輯器／預覽重讀最新 spec；正式版 spec 不會變，每次掛載都強制釋放會讓回大廳時重抓約 200 個 JSON（#2115）
             if (shouldReloadScreenSpecOnMount(EDITOR, PREVIEW)) this._specLoader.invalidateScreen(screenId);
 
-            const orientation = peekOrientation();
+            const orientation = this.landscapeOnly ? 'landscape' : peekOrientation();
             const { screen, layout, skin } = await this._specLoader.loadFullScreen(screenId, orientation);
             if (!this._isHostUsable()) return;
             this._layoutRoot = layout.root;
@@ -268,7 +268,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             if (!this._isHostUsable()) return;
             this._currentScreenId = screenId;
             this._mountedOrientation = orientation;
-            this._hasPortraitVariant = !!(screen.layoutPortrait || screen.portraitOverrides);
+            this._hasPortraitVariant = !this.landscapeOnly && !!(screen.layoutPortrait || screen.portraitOverrides);
             this._watchOrientation(screenId);
             await this._applyRuntimeState(screenId);
 
@@ -282,9 +282,13 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         } finally {
             this._isLoading = false;
         }
+        if (!this._isHostUsable()) return;
+        await remountIfOrientationMoved(this._mountedOrientation, this._hasPortraitVariant, peekOrientation, () => this.showScreen(screenId));
     }
 
     private _hasPortraitVariant = false;
+    /** 只用橫屏版面（不套直屏變體）；學府打斷宿主在 ACADEMY_MOBILE_UI_ON 關閉時設為 true，掛載前設定 */
+    public landscapeOnly = false;
     /** 目前畫面的直屏節點改版表；插槽片段是切換時才載入，載入後也要套同一份 */
     private _nodeOverrides: NonNullable<UIScreenSpec['portraitOverrides']> | null = null;
 

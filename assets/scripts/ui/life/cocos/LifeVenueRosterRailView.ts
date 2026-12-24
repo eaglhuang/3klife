@@ -8,7 +8,7 @@
  */
 import { Color, EventTouch, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { ROSTER_RAIL_MAX, rosterRailLayout, RosterRailScroll, type RailRect, type RosterRailView } from '../LifeVenueRosterRail';
-import { getWhiteFrame, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
+import { getWhiteFrame, makeBox, makeLabel, newUiNode, onTapButton, placeBox, cropFace } from './LifeUiKit';
 
 /** avatarPath：resources 路徑，結尾有沒有 /texture 都可以 */
 /** badge：選填角落小標（已翻譯好的字），例如借來父母臉時的「子」 */
@@ -190,6 +190,7 @@ export class LifeVenueRosterRailView {
             tex.addRef();
             const frame = new SpriteFrame();
             frame.texture = tex;
+            cropFace(frame, path, tex);
             this.frames.set(path, { tex, frame });
             this.paintFaces();
         });

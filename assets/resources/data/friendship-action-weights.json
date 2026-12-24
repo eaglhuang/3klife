@@ -433,6 +433,51 @@
       "personalityAffected": false,
       "perSeasonCap": 3,
       "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_quarrel",
+      "label": "生活圈自動連續劇：吵架（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": -2,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_reconcile",
+      "label": "生活圈自動連續劇：和好（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": 2,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_greet",
+      "label": "生活圈自動連續劇：打招呼（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": 1,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_eat_together",
+      "label": "生活圈自動連續劇：一起吃飯（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": 2,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_auto_bicker",
+      "label": "生活圈自動連續劇：鬥嘴（同一對每季最多 2 次）",
+      "tag": "life-pair",
+      "delta": -1,
+      "personalityAffected": false,
+      "perSeasonCap": 2,
+      "cooldownSeasons": 0
     }
   ]
 }

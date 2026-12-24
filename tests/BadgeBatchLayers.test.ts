@@ -13,8 +13,13 @@ const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..',
 /** 測試用 cc stub 的 Node 沒有樹狀 API；這裡暫時補上最小行為，測完還原，不影響其他測試 */
 function withNodeApi(fn: () => void): void {
     const proto = (Node as unknown as { prototype: Record<string, unknown> }).prototype;
-    const added: string[] = [];
-    const def = (k: string, v: unknown): void => { if (!(k in proto)) { proto[k] = v; added.push(k); } };
+    // 其他測試可能已在 Node.prototype 補過同名空方法：這裡一律換成自己的版本，結束後還原
+    const saved: Array<[string, PropertyDescriptor | undefined]> = [];
+    const put = (k: string, d: PropertyDescriptor): void => {
+        saved.push([k, Object.getOwnPropertyDescriptor(proto, k)]);
+        Object.defineProperty(proto, k, { ...d, configurable: true });
+    };
+    const def = (k: string, v: unknown): void => put(k, { value: v, writable: true });
     def('addChild', function (this: any, c: any) { c.parent = this; this.children.push(c); });
     def('destroy', function (this: any) {
         if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
@@ -31,9 +36,11 @@ function withNodeApi(fn: () => void): void {
         ['scale', function (this: any) { return this._scale ?? { x: 1, y: 1, z: 1 }; }],
     ];
     for (const [k, g] of getters) {
-        if (!(k in proto)) { Object.defineProperty(proto, k, { get: g, configurable: true }); added.push(k); }
+        put(k, { get: g, set: () => { /* 測試不寫入 */ } });
     }
-    try { fn(); } finally { for (const k of added) delete proto[k]; }
+    try { fn(); } finally {
+        for (const [k, d] of saved.reverse()) { if (d) Object.defineProperty(proto, k, d); else delete proto[k]; }
+    }
 }
 
 export function createBadgeBatchLayersSuite(): TestSuite {

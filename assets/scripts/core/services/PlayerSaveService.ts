@@ -26,6 +26,7 @@ import { migrateHonorWallSaveSlice, type HonorWallSaveSlice } from '../systems/H
 import { normalizeBreedingBirthRecords } from '../systems/BreedingBirthRecordSave';
 import { isEmptyChildLedger, normalizeChildLedger, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
 import { normalizeLifeBonds, normalizeLifeChildren, type LifeBond, type LifeChild } from '../life/LifeBonds';
+import { isEmptyLifeGossip, isEmptyLifeStory, normalizeLifeGossip, normalizeLifeStory, type LifeGossipState, type LifeStoryState } from '../life/LifeStorySave';
 import { isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
 import { isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, type BloodlineGrowthSave } from '../systems/BloodlineGrowthSettlement';
 import { normalizeTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
@@ -374,6 +375,10 @@ export interface PlayerSaveSnapshot {
     lifeBonds?: LifeBond[];
     /** 上列夫妻的子嗣（只作道場候補名單，非可招募武將）；空陣列不寫，舊檔缺值＝空，版號不升 */
     lifeChildren?: LifeChild[];
+    /** 生活圈事件紀錄（pairs 最近 3 件、big 最近 20 件大事）；空不寫，舊檔缺值＝空，版號不升（上限見 LifeStorySave.ts） */
+    lifeStory?: LifeStoryState;
+    /** 八卦已看（seen）與已領取（claimed）；空不寫，舊檔缺值＝空，版號不升 */
+    lifeGossip?: LifeGossipState;
     /** 主公與武將互動明細（LordDeedsStore，PROG-2-12772）：每位武將一格字串；缺值＝空，版號不升 */
     lordDeeds?: Record<string, string>;
     /** 同上的終身總結字串；缺值＝空，版號不升 */
@@ -984,6 +989,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeLifeWishClaimed(snapshot.lifeWishClaimed).length > 0 ? { lifeWishClaimed: normalizeLifeWishClaimed(snapshot.lifeWishClaimed) } : {}),
         ...(normalizeLifeBonds(snapshot.lifeBonds).length > 0 ? { lifeBonds: normalizeLifeBonds(snapshot.lifeBonds) } : {}),
         ...(normalizeLifeChildren(snapshot.lifeChildren).length > 0 ? { lifeChildren: normalizeLifeChildren(snapshot.lifeChildren) } : {}),
+        ...(isEmptyLifeStory(normalizeLifeStory(snapshot.lifeStory)) ? {} : { lifeStory: normalizeLifeStory(snapshot.lifeStory) }),
+        ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),

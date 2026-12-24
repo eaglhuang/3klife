@@ -5,10 +5,12 @@
  * 版面：直式橫式元件都在面板內、互不重疊、字放得下。
  */
 import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_MOOD_STAGE_RULES } from '../assets/scripts/core/systems/nurture/AcademyMood';
+import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../assets/scripts/core/systems/nurture/AcademyMoodEvents';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
-import { buildAcademyOutingResultModel } from '../assets/scripts/core/systems/nurture/AcademyOutingResultModel';
+import { academyOutingResultNeedsPopup, buildAcademyOutingResultModel } from '../assets/scripts/core/systems/nurture/AcademyOutingResultModel';
 import { ACADEMY_OUTING_RESULT_POPUP, academyOutingResultOn, academyOutingResultPopupOf } from '../assets/scripts/ui/core/AcademyPopupWire';
 import { academyOutingResultSessionView } from '../assets/scripts/ui/coreux/AcademyOutingResultLayout';
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
@@ -46,6 +48,7 @@ function child(): AcademyChildLike {
 }
 
 async function harness() {
+    const toasts: string[] = [];
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const session: FakeHost = { node: { active: true }, last: null };
@@ -58,7 +61,7 @@ async function harness() {
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
         lookup: () => (key: string) => key,
-        toast: () => undefined,
+        toast: (m: string) => { toasts.push(m); },
         roster: () => [child()],
         nurtureBlockReasons: () => [],
         loadMentorCards: async () => [],
@@ -77,7 +80,7 @@ async function harness() {
     await ctrl.mount();
     await ctrl.openEnroll();
     await ctrl.enroll();
-    return { ctrl };
+    return { ctrl, port, toasts };
 }
 
 async function goOuting(ctrl: AcademyFlowController<FakeHost>, place = 'market'): Promise<void> {
@@ -85,6 +88,22 @@ async function goOuting(ctrl: AcademyFlowController<FakeHost>, place = 'market')
     await ctrl.sessionAction(`outingpick:${ACADEMY_OUTING_MENU_ITEM_IDS.indexOf(place as never)}`);
     // pickOuting 內部是 void 觸發的非同步提交：等流程跑完
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+}
+
+/**
+ * 外出彈窗現在只有「有相遇」才跳，而流程測試的存檔沒有相遇候選（正式流程目前也沒有地方寫入候選），
+ * 所以這裡把一份真實引擎算出的外出結果直接放進流程物件的彈窗狀態，專測彈窗的開關與重算行為
+ * （「什麼情況會跳」由 academyOutingResultNeedsPopup 的測試負責）。
+ */
+async function openOutingPopup(): Promise<Awaited<ReturnType<typeof harness>>> {
+    const h = await harness();
+    const prev = enroll('flow');
+    const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
+    const model = buildAcademyOutingResultModel(prev, next)!;
+    const inner = h.ctrl as unknown as { _outingResult: unknown; _refreshSession(): void };
+    inner._outingResult = { model, helpOpen: false };
+    inner._refreshSession();
+    return h;
 }
 
 function inside(a: UxRect, b: UxRect): boolean {
@@ -104,14 +123,24 @@ function fakeResult(chips: number, withEnc: boolean, helpOpen: boolean): Session
     };
 }
 
+function turnEventStageDelta(prev: AcademyStateSnapshot, next: AcademyStateSnapshot): number {
+    let d = 0;
+    for (const c of next.chronicles.slice(prev.chronicles.length)) {
+        if (!c.descArgs || c.descArgs[0] !== ACADEMY_CHRONICLE_TAG_MOOD_TURN) continue;
+        const ev = ACADEMY_MOOD_STAGE_RULES.p1.turnEvents.find((e) => e.lineKey === c.descArgs![1]);
+        if (ev) d += ev.dir === 'up' ? 1 : -1;
+    }
+    return d;
+}
+
 export function createAcademyOutingResultSuite(): TestSuite {
     const suite = new TestSuite('AcademyOutingResult (外出結果小視窗)');
 
-    suite.test('旗標預設關：外出後不產生小視窗；網址參數可開可關', () => {
-        assert.isFalse(ACADEMY_OUTING_RESULT_POPUP.enabled);
+    suite.test('旗標預設開：外出後產生小視窗；網址參數可開可關', () => {
+        assert.isTrue(ACADEMY_OUTING_RESULT_POPUP.enabled);
         const prev = enroll('r1');
         const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
-        assert.equals(null, academyOutingResultPopupOf(prev, next, ''));
+        assert.isTrue(academyOutingResultPopupOf(prev, next, '') !== null);
         assert.isTrue(academyOutingResultOn('?acadOutingResult=1'));
         assert.isTrue(academyOutingResultOn('?a=2&acadOutingResult=1'));
         assert.isFalse(academyOutingResultOn('?acadOutingResult=0'));
@@ -133,6 +162,25 @@ export function createAcademyOutingResultSuite(): TestSuite {
         assert.equals(null, buildAcademyOutingResultModel(next, rest), '之後休息不重跳');
         const json = JSON.parse(JSON.stringify(next)) as AcademyStateSnapshot;
         assert.equals(null, buildAcademyOutingResultModel(json, json), '存讀檔後仍不重跳');
+    });
+
+    suite.test('彈窗條件：只有相遇才跳；心情升段、同段都只用浮字（外出固定升一段不能當條件）', () => {
+        let sawNoPopup = false;
+        let sawEncounterPopup = false;
+        for (let i = 0; i < 40; i++) {
+            // 心情 90（極好段，已在頂）與心情 45（普通段，外出會升一段）：彈窗與否一律只看相遇
+            for (const mood of [90, 45]) {
+                const prev = { ...enroll('np' + i), mood, outingEncounterCandidates: ['g-a', 'g-b'] };
+                const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
+                const m = buildAcademyOutingResultModel(prev, next)!;
+                assert.equals(m.encounter !== null, academyOutingResultNeedsPopup(m), '只有相遇才跳彈窗');
+                // 外出固定升一段；五段心情的每回合起伏若同回合有升或降，再加減一段（以紀事裡的起伏事件方向為準）
+                if (mood === 45) assert.equals(1 + turnEventStageDelta(prev, next), m.moodStageDelta, '普通段外出升一段（加上同回合起伏）');
+                if (m.encounter === null) sawNoPopup = true; else sawEncounterPopup = true;
+            }
+        }
+        assert.isTrue(sawNoPopup, '應存在「只用浮字」的外出結果（含升段卻沒相遇的）');
+        assert.isTrue(sawEncounterPopup, '應存在有相遇而跳彈窗的外出結果');
     });
 
     suite.test('訓練不產生外出結果', () => {
@@ -158,9 +206,7 @@ export function createAcademyOutingResultSuite(): TestSuite {
     suite.test('正式外出流程（旗標開）：小視窗出現一次、「？」只切換、一點關閉、重算不再出現', async () => {
         ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         try {
-            const { ctrl } = await harness();
-            assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null, '外出前沒有小視窗');
-            await goOuting(ctrl);
+            const { ctrl } = await openOutingPopup();
             const shown = ctrl.sessionReadout!.extra.outingResult;
             assert.isTrue(!!shown, '外出後小視窗出現');
             assert.isFalse(shown!.helpOpen);
@@ -180,11 +226,22 @@ export function createAcademyOutingResultSuite(): TestSuite {
     suite.test('讀檔重進（新的流程物件接手同一份存檔）不再顯示', async () => {
         ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         try {
-            const { ctrl } = await harness();
-            await goOuting(ctrl);
+            const { ctrl } = await openOutingPopup();
             assert.isTrue(!!ctrl.sessionReadout!.extra.outingResult);
             ctrl.closeAll();
             assert.isTrue(ctrl.sessionReadout == null || ctrl.sessionReadout.extra.outingResult == null, '關掉修業後小視窗狀態清空');
+        } finally {
+            ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+        }
+    });
+
+    suite.test('沒有相遇的外出（旗標開）：不跳小視窗，心情升降與結果只用一行浮字', async () => {
+        ACADEMY_OUTING_RESULT_POPUP.enabled = true;
+        try {
+            const { ctrl, toasts } = await harness();
+            await goOuting(ctrl);
+            assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null, '沒相遇不跳小視窗（即使心情升了一段）');
+            assert.isTrue(toasts.length > 0, '改用浮字帶過');
         } finally {
             ACADEMY_OUTING_RESULT_POPUP.enabled = false;
         }

@@ -175,5 +175,33 @@ export function createStreetEntrySuite(): TestSuite {
         assert.isTrue(/if \(r\.ok\) \{[\s\S]*markStreetRewardClaimed\(\);[\s\S]*await s\.session\.save\(\);/.test(body), '領獎成功後沒有 await 存檔');
     });
 
+    suite.test('isAway：不在街上的家臣不進街上名單、名額讓給其他人，但列入 awayIds 與名稱（找人用）', () => {
+        const retainers = [g('a', 'A'), g('b', 'B'), g('c', 'C'), g('d', 'D')];
+        const intimacy = (id: string) => ({ a: 90, b: 80, c: 70, d: 60 } as Record<string, number>)[id] ?? 0;
+        const r = buildStreetRoster({
+            retainers, visitors: [], intimacyOf: intimacy, maxActors: 3, maxVisitors: 0,
+            isAway: (id) => id === 'a',
+        });
+        assert.isFalse(r.lifeRoster.some((e) => e.id === 'a'), '出征者不進街上名單');
+        assert.equals(3, r.lifeRoster.length, '名額讓給其他家臣');
+        assert.equals('b,c,d', r.lifeRoster.map((e) => e.id).join(','));
+        assert.equals('a', r.awayIds.join(','));
+        assert.equals('A', r.names['a'], '找人頁要有名字');
+        assert.equals('a', r.realIdOf['a']);
+        assert.equals(false, r.candidates.some((c) => c.id === 'a'), '首訪候選也不含');
+    });
+
+    suite.test('isAway：訪客不受影響；沒傳 isAway 時 awayIds 為空、名單與原本相同', () => {
+        const retainers = [g('a', 'A'), g('b', 'B')];
+        const visitors = [g('v', 'V', '男', 'wei')];
+        const r = buildStreetRoster({ retainers, visitors, intimacyOf: () => 0, maxActors: 10, maxVisitors: 4, isAway: () => true });
+        assert.isTrue(r.lifeRoster.some((e) => e.id === 'v' && e.kind === 'visitor'), '訪客照常');
+        assert.equals(0, r.lifeRoster.filter((e) => e.kind === 'retainer').length);
+        const plain = buildStreetRoster({ retainers, visitors, intimacyOf: () => 0, maxActors: 10, maxVisitors: 4 });
+        assert.equals(0, plain.awayIds.length);
+        assert.equals(2, plain.lifeRoster.filter((e) => e.kind === 'retainer').length);
+        assert.equals(0, Object.keys(plain.awayFaction).length);
+    });
+
     return suite;
 }

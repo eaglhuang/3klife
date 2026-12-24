@@ -41,6 +41,12 @@ export class LifeStablePanel extends Component {
         this.build();
     }
 
+    /** 關閉（與「離開」鈕同一段邏輯） */
+    public close(): void {
+        if (this.node.isValid) this.node.destroy();
+        this.onClose();
+    }
+
     /** 缺譯時退回中文（四語系由翻譯管理員補；{0} 代入參數） */
     private tt(key: string, zh: string, ...args: string[]): string {
         const v = this.t(key, ...args);

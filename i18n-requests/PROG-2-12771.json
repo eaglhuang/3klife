@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12771",
+  "requests": [
+    {
+      "key": "ui.mailbox.kind.life",
+      "zhTW": "武將來信",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "信箱裡武將寫來的信的種類名（列表副標與打開後的小字）"
+    },
+    {
+      "key": "ui.mailbox.btn.find",
+      "zhTW": "去見一面",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "武將來信的主按鈕：關信箱，去那位武將所在的地方（女將也通用，所以不用「找他」）"
+    }
+  ]
+}

@@ -202,7 +202,7 @@ export function createSeasonDigestSuite(): TestSuite {
         const panel = readSource('assets/scripts/ui/components/mind/MindRequestPanel.ts');
         assert.isTrue(panel.includes('UnreadDot') && panel.includes('this._dot.active'));
         assert.isTrue(panel.includes('digest?: () => SeasonDigestNote[]'), '紀要來源是可選的');
-        assert.isTrue(panel.includes('requests.length > 0 || notes.length > 0'), '只有紀要時入口也要顯示');
+        assert.isTrue(readSource('assets/scripts/ui/components/mind/MindRequestView.ts').includes('requests.length > 0 || notes.length > 0') && panel.includes('mindMailState('), '只有紀要時入口也要顯示（入口條件在 mindMailState，面板與紅點共用）');
         const scene = readLobbySceneSources();
         assert.isTrue(scene.includes('openDigest: (id) => { this._openDigestNote(id); }'));
         assert.isTrue(scene.includes('if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle)'), '快進與隔天登入也走信箱');

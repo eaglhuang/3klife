@@ -312,6 +312,11 @@ export class LifeStreetSocialHost {
         return this.overrides;
     }
 
+    /** 某人目前四項需求（0..100）；故事排程用 */
+    public needsOf(lifeId: string): { hunger: number; sleep: number; fun: number; social: number } {
+        return this.needBook.get(this.o.realIdOf(lifeId));
+    }
+
     /** 本時段低需求改去的店（沒有回 undefined）；玩家指令優先由呼叫端處理 */
     public venueOverrideOf(lifeId: string): string | undefined {
         return this.overrides[lifeId];
