@@ -7,16 +7,18 @@
 import type { OutingFamily } from './OutingCardPool';
 import type { OutingDistance } from './OutingStageFlow';
 import { stageCount } from './OutingStageFlow';
+import { STAT_ICONS } from '../../shared/StatIconConfig';
 
 export type OutingAttrKey = 'str' | 'lea' | 'int' | 'pol' | 'cha';
 
-/** 屬性圖示（既有 academy 屬性圖；resources 相對路徑，載入時加 /spriteFrame） */
+/** 屬性圖示：讀 StatIconConfig 唯一來源（resources 相對路徑，載入時加 /spriteFrame） */
+const statIconOf = (id: OutingAttrKey): string => STAT_ICONS.find(s => s.id === id)?.icon ?? '';
 export const OUTING_ATTR_ICON: Readonly<Record<OutingAttrKey, string>> = {
-    str: 'icons/academy/academy_attribute_strength',
-    lea: 'icons/academy/academy_attribute_leadership',
-    int: 'icons/academy/academy_attribute_intelligence',
-    pol: 'icons/academy/academy_attribute_politics',
-    cha: 'icons/academy/academy_attribute_charisma',
+    str: statIconOf('str'),
+    lea: statIconOf('lea'),
+    int: statIconOf('int'),
+    pol: statIconOf('pol'),
+    cha: statIconOf('cha'),
 };
 
 /** 屬性翻譯鍵與中文後備 */

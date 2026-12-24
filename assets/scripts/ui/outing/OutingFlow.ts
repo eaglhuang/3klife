@@ -11,6 +11,7 @@ import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/Outing
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
+import { buildOutingStory, harvestOf, type OutingStoryView } from '../../core/outing/OutingStory';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
 import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf, type OutingAttrStats } from '../../core/outing/OutingPresentation';
@@ -99,6 +100,8 @@ export class OutingFlow {
     /** 天氣視覺（只畫氣氛，螢幕層；不影響判定與獎勵）：季節序號由呼叫端給 */
     private _ambient: Node | null = null;
     private _seasonIndex = 1;
+    /** 總結頁按下「看獎勵」時呼叫（大廳據此才顯示統一領獎畫面） */
+    private _onStoryDone: (() => void) | null = null;
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
@@ -113,6 +116,9 @@ export class OutingFlow {
     }
 
     private readonly _host: Node;
+
+    /** 總結頁按鈕的接線：大廳傳入，按下後才顯示統一領獎畫面 */
+    public setStoryDone(cb: () => void): void { this._onStoryDone = cb; }
 
     /** 季節序號（1 春 .. 4 冬，與 GameClock.currentSeason 同義） */
     public setSeasonIndex(index: number): void { this._seasonIndex = index; }
@@ -214,7 +220,7 @@ export class OutingFlow {
         })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
             t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : ''),
-            ordered.map(n => {
+            ordered.map((n): OutingPanelButton => {
                 const r = this._roster.find(x => x.name === n);
                 const a = r ? attrsOf(r) : null;
                 const attrs = a ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　政 {3}　魅 {4}', a.str, a.lea, a.int, a.pol ?? 0, a.cha) : '';
@@ -260,7 +266,7 @@ export class OutingFlow {
         // 選項右側圖示：本段判定用的屬性（與成功率同一條規則，見 OutingPresentation.powerAttrOf）
         const power = this._task && this._who ? powerAttrOf(this._task.family, toBoardGeneral(this._who)) : null;
         const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
-        const buttons = opts.map(o => ({
+        const buttons: OutingPanelButton[] = opts.map(o => ({
             label: o.labelKey ? t(o.labelKey, o.label) : o.label,
             sub: t('ui.outing.card.rate', '成功 {0}%', Math.round(o.rate * 100)) + (o.boosted ? t('ui.outing.card.boosted', '　★伏筆') : ''),
             icon: power ? OUTING_ATTR_ICON[power] : undefined,
@@ -310,6 +316,33 @@ export class OutingFlow {
         if (!r) { this._inflight?.clear(); this._showBoard(); return; }
         // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
         if (!this._finishedReported) { this._finishedReported = true; void this._settle(r); }
+        const story = buildOutingStory(r.route, harvestOf(r, this._boxNameOf(r)), r.retreated, (key, zh) => (key ? tr(key, zh) : zh));
+        if (!story) { this._showResultPanel(r); return; }
+        this._showStory(r, story);
+    }
+
+    private _boxNameOf(r: OutingResult): string | null {
+        if (!r.box) return null;
+        return this._box?.kinds[r.box.kind]?.name ?? r.box.kind;
+    }
+
+    /** 這趟的故事（總結頁）：路線圖＋每段一句＋最大收穫；按「看獎勵」才接統一領獎畫面與原本的結果面板 */
+    private _showStory(r: OutingResult, story: OutingStoryView): void {
+        this._last = () => this._showStory(r, story);
+        const title = r.retreated ? t('ui.outing.story.title_retreat', '這趟的故事（撤退）') : t('ui.outing.story.title', '這趟的故事');
+        const body = `${story.lines.join('\n')}\n\n${story.harvest}`;
+        const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
+        this._panel.show(title, body, [
+            { label: t('ui.outing.story.next', '看獎勵'), highlight: true, onClick: () => { this._onStoryDone?.(); this._showResultPanel(r); } },
+        ], {
+            image: this._task ? OUTING_FAMILY_ART[this._task.family] : undefined,
+            team,
+            route: story.nodes,
+        });
+    }
+
+    private _showResultPanel(r: OutingResult): void {
+        this._last = () => this._showResultPanel(r);
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
         const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');

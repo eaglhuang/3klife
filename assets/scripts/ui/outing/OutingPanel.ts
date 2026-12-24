@@ -35,6 +35,9 @@ const ICON = 30;
 const REWARD_SIZE = 26;
 const TEAM_SIZE = 72;
 const TEAM_HEIGHT = 112;
+/** 路線圖（總結頁）：節點列＋每站文字 */
+const ROUTE_HEIGHT = 130;
+const ROUTE_DOT = 12;
 
 const TITLE_SIZE = 26;
 const BODY_SIZE = 18;
@@ -101,6 +104,8 @@ export interface OutingPanelView {
     image?: string;
     /** 出戰武將（只畫有人的格，不畫空框） */
     team?: ReadonlyArray<{ id: string; name: string }>;
+    /** 路線圖（總結頁）：依序連線的節點；success 決定節點顏色 */
+    route?: ReadonlyArray<{ text: string; success: boolean }>;
 }
 
 /** 內文高度（粗估：每行字數＝寬度／字級，含換行） */
@@ -147,8 +152,9 @@ export class OutingPanel {
         const bodyH = estimateBodyHeight(body, W);
         const imageH = view.image ? IMAGE_HEIGHT : 0;
         const teamH = view.team && view.team.length > 0 ? TEAM_HEIGHT : 0;
+        const routeH = view.route && view.route.length > 0 ? ROUTE_HEIGHT : 0;
         const rowsH = rows.reduce((sum, b) => sum + (b.sub ? ROW_SUB : ROW_MIN) + ROW_GAP, 0);
-        const height = TITLE_HEIGHT + imageH + bodyH + teamH + rowsH + ROW_GAP;
+        const height = TITLE_HEIGHT + imageH + bodyH + teamH + routeH + rowsH + ROW_GAP;
 
         const panel = this._box(OUTING_PANEL_NAME, 0, 0, W, height, this.C.panelFill, this.C.panelBorder, this._host, 18);
         let top = height / 2;
@@ -170,6 +176,11 @@ export class OutingPanel {
         if (view.team && view.team.length > 0) {
             this._team(panel, view.team, top - TEAM_HEIGHT / 2);
             top -= TEAM_HEIGHT;
+        }
+
+        if (view.route && view.route.length > 0) {
+            this._route(panel, view.route, top - ROUTE_HEIGHT / 2, W);
+            top -= ROUTE_HEIGHT;
         }
 
         rows.forEach((b, i) => {
@@ -248,6 +259,37 @@ export class OutingPanel {
             frame.node.setPosition(x, y + 20, 0);
             frame.render({ generalId: m.id, rarityTier: null, level: null, name: null, nameOverlay: false });
             this._text(parent, 'teamName', m.name, x, y - 40, slot, 24, SUB_SIZE, Label.HorizontalAlign.CENTER, this.C.inkMuted);
+        });
+    }
+
+    /** 路線圖：節點依序用線連起來（Graphics 不做 save/rotate，直接畫直線）；每站下方寫一行字 */
+    private _route(parent: Node, pts: ReadonlyArray<{ text: string; success: boolean }>, y: number, W: number): void {
+        const pad = 48;
+        const span = W - pad * 2;
+        const n = pts.length;
+        const xs = pts.map((_, i) => (n > 1 ? -span / 2 + (span * i) / (n - 1) : 0));
+        const slot = n > 1 ? span / (n - 1) : span;
+        const line = this._box('outingRoute', 0, y, W, ROUTE_HEIGHT, this.C.panelFill, null, parent, 0);
+        const g = line.addComponent(Graphics);
+        g.strokeColor = this.C.inkMuted;
+        g.lineWidth = 3;
+        xs.forEach((x, i) => {
+            const py = 18;
+            if (i === 0) g.moveTo(x, py); else g.lineTo(x, py);
+        });
+        g.stroke();
+        pts.forEach((p, i) => {
+            const dot = new Node('routeDot');
+            dot.layer = parent.layer;
+            dot.parent = line;
+            dot.setPosition(xs[i], 18, 0);
+            dot.addComponent(UITransform).setContentSize(ROUTE_DOT * 2, ROUTE_DOT * 2);
+            const dg = dot.addComponent(Graphics);
+            dg.fillColor = p.success ? this.C.primaryFill : this.C.inkMuted;
+            dg.circle(0, 0, ROUTE_DOT);
+            dg.fill();
+            this._text(line, 'routeText', p.text, xs[i], -ROUTE_HEIGHT / 2 + 28, Math.max(60, slot - 6), 64, SUB_SIZE,
+                Label.HorizontalAlign.CENTER, this.C.ink, SUB_SIZE + 6);
         });
     }
 
