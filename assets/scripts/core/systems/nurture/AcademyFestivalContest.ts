@@ -1,0 +1,172 @@
+/**
+ * AcademyFestivalContest — 仲秋・桂月風華祭 8 人排名賽純邏輯（不依賴 cc）。
+ *
+ * - 8 人：學員（index 0）、3 位同團（1–3）、4 位對手（4–7）；共 4 回合（沿用 AcademyAutumnFestival）。
+ * - 每回合分數 = (70% × 五維分 + 30% × 心情分) × (1 + 運氣)。
+ *   · 五維分（0–100）= 魅力40、智力20、統率15、政治15、武力10 的加權平均；呼叫端須先把五維換算到 0–100。
+ *   · 運氣：每回合整數 -8%～+8%，由種子決定（同種子可重播）。
+ *   · 心情分（解讀，待定案）：每回合 = 存檔心情 ± 70 的浮動，夾在 0～100。
+ * - 名次：總分高者先；同分者 index 小者先。只有前三名算得獎；第 1 名多一段勝利舞台旗標。
+ * - 獎勵：第1名學識點 30＋好感 6；第2名 20／4；第3名 10／2；第 4～8 名為參加獎 5／1（不算得獎）。
+ *
+ * 尚未接入畫面或存檔；種子由呼叫端給（建議 deriveRngSeed 推導），本檔不寫存檔欄位。
+ */
+import { AcademyRng } from './AcademyDeterministicRng';
+import { festivalRoundNarration } from './AcademyAutumnFestival';
+import type { AcademyAutumnFestivalOutcome, AcademyAutumnFestivalRound } from './AcademyAutumnFestival';
+import type { AcademyStatKey, AcademyStats } from './AcademyTypes';
+
+export const ACADEMY_FESTIVAL_CONTEST_ROUNDS = 4;
+export const ACADEMY_FESTIVAL_FIELD_SIZE = 8;
+/** 五維合計佔分數的比例（%） */
+export const ACADEMY_FESTIVAL_STAT_SHARE_PCT = 70;
+/** 心情與運氣合計佔分數的比例（%） */
+export const ACADEMY_FESTIVAL_MOOD_SHARE_PCT = 30;
+/** 五維權重（%，合計 100） */
+export const ACADEMY_FESTIVAL_STAT_WEIGHT_PCT: Readonly<Record<AcademyStatKey, number>> = {
+    cha: 40,
+    int: 20,
+    lea: 15,
+    pol: 15,
+    str: 10,
+};
+/** 運氣每回合上下限（%，整數均勻） */
+export const ACADEMY_FESTIVAL_LUCK_PCT = 8;
+/** 心情每回合浮動上下限（解讀值；見檔頭與測試報告） */
+export const ACADEMY_FESTIVAL_MOOD_SWING = 70;
+
+export interface AcademyFestivalContestant {
+    readonly id: string;
+    /** 五維，每項 0–100 */
+    readonly stats: Readonly<AcademyStats>;
+    /** 存檔心情 0–100 */
+    readonly mood: number;
+}
+
+export interface AcademyFestivalReward {
+    readonly knowledgePoints: number;
+    readonly affinityGain: number;
+    /** 是否算得獎（前三名） */
+    readonly awarded: boolean;
+    /** 第 1 名勝利舞台旗標 */
+    readonly winStage: boolean;
+}
+
+export interface AcademyFestivalContestResult {
+    /** 學員每回合分數（畫面滾動用，順序即回合 1–4） */
+    readonly roundScores: readonly number[];
+    /** 學員每回合的文案鍵（ui.academy.festival.r<n>.<win|normal|lose>） */
+    readonly roundNarrationKeys: readonly string[];
+    /** 8 人總分，index 與傳入順序一致（0 = 學員） */
+    readonly totals: readonly number[];
+    readonly playerTotal: number;
+    /** 學員名次 1–8 */
+    readonly rank: number;
+    readonly reward: AcademyFestivalReward;
+}
+
+const AWARD_TIERS: readonly { knowledgePoints: number; affinityGain: number }[] = [
+    { knowledgePoints: 30, affinityGain: 6 },
+    { knowledgePoints: 20, affinityGain: 4 },
+    { knowledgePoints: 10, affinityGain: 2 },
+];
+const PARTICIPATION = { knowledgePoints: 5, affinityGain: 1 };
+
+function clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value));
+}
+
+function assertFinite(value: number, label: string): void {
+    if (!Number.isFinite(value)) throw new Error(`AcademyFestivalContest: ${label} 必須是有限數`);
+}
+
+/** 五維加權分（0–100）。各項先夾在 0–100。 */
+export function festivalStatScore(stats: Readonly<AcademyStats>): number {
+    let total = 0;
+    for (const key of Object.keys(ACADEMY_FESTIVAL_STAT_WEIGHT_PCT) as AcademyStatKey[]) {
+        const v = stats[key];
+        assertFinite(v, `五維 ${key}`);
+        total += ACADEMY_FESTIVAL_STAT_WEIGHT_PCT[key] * clamp(v, 0, 100);
+    }
+    return total / 100;
+}
+
+/** 單回合分數：(70% 五維 + 30% 心情) × (1 + 運氣%)。心情已夾在 0–100。 */
+export function festivalTurnScore(statScore: number, moodRound: number, luckPct: number): number {
+    const base = (ACADEMY_FESTIVAL_STAT_SHARE_PCT * statScore + ACADEMY_FESTIVAL_MOOD_SHARE_PCT * moodRound) / 100;
+    return base * (100 + luckPct) / 100;
+}
+
+/**
+ * 依種子跑 N 人（N ≥ 2）各回合分數；不做名次與獎勵。
+ * 抽樣順序固定：回合 → 人員 index → 心情、運氣，同種子必得同結果。
+ */
+export function playAcademyFestivalRounds(
+    seedHex: string,
+    field: readonly AcademyFestivalContestant[],
+): number[][] {
+    if (field.length < 2) throw new Error('AcademyFestivalContest: 至少需要 2 人');
+    const rng = new AcademyRng(seedHex);
+    const stat = field.map(c => festivalStatScore(c.stats));
+    for (const c of field) assertFinite(c.mood, `心情 ${c.id}`);
+    const scores: number[][] = field.map(() => []);
+    for (let r = 0; r < ACADEMY_FESTIVAL_CONTEST_ROUNDS; r++) {
+        for (let i = 0; i < field.length; i++) {
+            const moodRoll = rng.nextInt(2 * ACADEMY_FESTIVAL_MOOD_SWING + 1, `festival-mood-r${r}-e${i}`) - ACADEMY_FESTIVAL_MOOD_SWING;
+            const luck = rng.nextInt(2 * ACADEMY_FESTIVAL_LUCK_PCT + 1, `festival-luck-r${r}-e${i}`) - ACADEMY_FESTIVAL_LUCK_PCT;
+            const moodRound = clamp(field[i].mood + moodRoll, 0, 100);
+            scores[i].push(festivalTurnScore(stat[i], moodRound, luck));
+        }
+    }
+    return scores;
+}
+
+function totalOf(list: readonly number[]): number {
+    let t = 0;
+    for (const v of list) t += v;
+    return t;
+}
+
+/** 8 人排名賽（field[0] 為學員）。 */
+export function runAcademyFestivalContest(
+    seedHex: string,
+    field: readonly AcademyFestivalContestant[],
+): AcademyFestivalContestResult {
+    if (field.length !== ACADEMY_FESTIVAL_FIELD_SIZE) {
+        throw new Error(`AcademyFestivalContest: 必須正好 ${ACADEMY_FESTIVAL_FIELD_SIZE} 人，收到 ${field.length}`);
+    }
+    const scores = playAcademyFestivalRounds(seedHex, field);
+    const totals = scores.map(totalOf);
+    const order = field.map((_, i) => i).sort((a, b) => totals[b] - totals[a] || a - b);
+    const rank = order.indexOf(0) + 1;
+
+    const roundScores = scores[0];
+    const roundNarrationKeys: string[] = [];
+    for (let r = 0; r < ACADEMY_FESTIVAL_CONTEST_ROUNDS; r++) {
+        const mine = scores[0][r];
+        let higher = 0;
+        for (let i = 1; i < field.length; i++) if (scores[i][r] > mine) higher++;
+        const roundRank = higher + 1;
+        const outcome: AcademyAutumnFestivalOutcome = roundRank === 1
+            ? 'win'
+            : roundRank === field.length ? 'lose' : 'normal';
+        const key = festivalRoundNarration((r + 1) as AcademyAutumnFestivalRound, outcome);
+        roundNarrationKeys.push(key as string);
+    }
+
+    const tier = rank <= AWARD_TIERS.length ? AWARD_TIERS[rank - 1] : PARTICIPATION;
+    const reward: AcademyFestivalReward = {
+        knowledgePoints: tier.knowledgePoints,
+        affinityGain: tier.affinityGain,
+        awarded: rank <= AWARD_TIERS.length,
+        winStage: rank === 1,
+    };
+    return {
+        roundScores,
+        roundNarrationKeys,
+        totals,
+        playerTotal: totals[0],
+        rank,
+        reward,
+    };
+}
