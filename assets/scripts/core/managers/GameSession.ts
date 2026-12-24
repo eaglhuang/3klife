@@ -67,6 +67,7 @@ import { computeDiscountedTpCost, tacticTagsOf } from '../systems/WhiteFactorTra
 import { applyPassiveSave, totalTacticTpDiscount } from '../systems/MentorPassiveSavings';
 import type { GeneralConfig, GeneralTacticSlotConfig } from '../models/GeneralUnit';
 import { advanceDaughtersOneYear, assignDaughterRoute, daughtersAwaitingRoute, type AssignDaughterResult, type DaughterRecord, type DaughterRoute } from '../systems/DaughterComingOfAge';
+import { stampSnapshot } from '../services/SnapshotOrder';
 import { isAcademyRecordActive, normalizeAcademyRecord, type AcademyRecordPort, type PersistedAcademyRecord } from '../services/GameAcademySaveStore';
 import { formatSeasonLabel, GameClock, GameTimeState, SeasonAdvanceResult, SEASONS_PER_YEAR } from '../systems/GameClock';
 import { academyScoreOfGrades, type YearEndScoreInput } from '../systems/YearEndRankingService';
@@ -4670,7 +4671,12 @@ export class GameSession implements AcademyRecordPort {
     public rewardAuthority(): RewardAuthority {
         return {
             meta: () => this._rewardMeta,
-            setMeta: (meta) => { this._rewardMeta = meta; },
+            // Claim keys are committed after the wallet/item writes saved, so save once more
+            // (not awaited: this runs inside a queued command).
+            setMeta: (meta) => {
+                this._rewardMeta = meta;
+                if (this._autoSave && this._save) void this.save().catch((error) => console.warn('[GameSession] reward save failed', error));
+            },
         };
     }
 
@@ -11104,7 +11110,7 @@ export class GameSession implements AcademyRecordPort {
     /** via＝改用指定的存檔出口（命令處理器內存檔時用，避免經佇列排隊死結；見 AcademyHost.persist） */
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
         const service = via ?? this._requireSave();
-        const snapshot = this.createSnapshot();
+        const snapshot = stampSnapshot(this.createSnapshot());
         await service.save(snapshot);
         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
         return snapshot;
