@@ -34,6 +34,7 @@ import {
 } from './GeneralDetailModel';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
+import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
 export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'star' | 'stage';
@@ -291,6 +292,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         ui.setAnchorPoint(0.5, 1);
         node.setParent(this._embedContent, false);
         node.active = true;
+        // 直拿才換寶藍琉璃格；橫拿維持舊樣子
+        applyEquipCellLook(node, this._layout.portrait);
         this._fitEmbed(this._layout);
         return true;
     }
@@ -301,6 +304,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         if (!home) return;
         this._embedded = null;
         if (home.node.isValid && home.parent.isValid) {
+            restoreEquipCellLook(home.node);
             home.node.setParent(home.parent, false);
             home.node.setSiblingIndex(home.index);
             home.node.setScale(home.scale);
