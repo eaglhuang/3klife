@@ -412,6 +412,8 @@ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
+import { rewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+import { RewardScreen } from '../core/RewardScreen';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
 import ceremonyCrowdConfig from '../../../resources/data/master/ceremony-crowd-lines.json';
@@ -1403,6 +1405,8 @@ export class LobbyScene extends Component {
         setOrientationReloadGate(null);
         this._rotateGate?.hide();
         this._rotateGate = null;
+        this._rewardScreen?.destroy();
+        this._rewardScreen = null;
         this._seasonNewsPopup.dispose();
         this._missionScreensRef?.destroy();
         this._missionScreensRef = null;
@@ -1486,15 +1490,27 @@ export class LobbyScene extends Component {
         return loaded;
     }
 
-    /** 每日補貼（ECO-06，PROG-2-1340）：登入後低資源才補；黃金入錢包，有補才提示並存檔（文案暫定） */
+    private _rewardScreen: RewardScreen | null = null;
+
+    /** Shared reward screen, built on first use */
+    private _rewards(): RewardScreen {
+        return this._rewardScreen ??= new RewardScreen(this.node, {
+            tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+            onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
+            flyTarget: (res) => this._lobbyHall?.resourceNode(res) ?? null,
+            refreshBar: () => { if (this.isValid) this._refreshWalletPreviewState(); },
+        });
+    }
+
+    /** 每日補貼（ECO-06，PROG-2-1340）：登入後低資源才補；黃金入錢包，有補才跳領獎畫面並存檔 */
     private _claimDailySubsidy(): void {
         const gacha = this._localGachaService;
         const session = services().session;
         const grants = session.claimDailySubsidy(Date.now(), gacha.getCurrencyAmount('gold'), (amount) => { gacha.grantCurrency('gold', amount); });
-        const text = dailySubsidyText(grants);
-        if (!text) return;
-        services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
+        if (!dailySubsidyText(grants)) return;
         void session.save().catch(() => undefined);
+        // Already credited and saved above; the screen only presents it
+        void this._rewards().show(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
     }
 
     /**
@@ -6248,12 +6264,15 @@ export class LobbyScene extends Component {
             ? resolveHallSceneTheme({ seasonIndex: session.gameTime.currentSeason, hour }, this._hallThemeConfig).daypart === 'night'
             : (hour >= 18 || hour < 6);
         const clanCard = lobbyClanCardTexts(buildSpiritFamilyOverviewRows(Object.values(session.inventoryViews.spiritCards), (templateId) => this._generals.find((g) => g.id === templateId)?.name));
+        // Rewards still on screen are not counted yet; their numbers roll in when collected
+        const hold = this._rewardScreen?.hold;
+        const shown = (res: RewardResource, actual: number): number => hold?.shown(res, actual) ?? actual;
         this._lobbyHall.setTopbar({
-            gold: wallet.gold,
-            silver: session.silverLedger.silverBalance(),
-            gems: wallet.gems,
-            food: session.military.food,
-            troops: session.military.cityTroops,
+            gold: shown('gold', wallet.gold),
+            silver: shown('silver', session.silverLedger.silverBalance()),
+            gems: shown('gems', wallet.gems),
+            food: shown('grain', session.military.food),
+            troops: shown('troops', session.military.cityTroops),
             officerSubtitle: `官職 ${rankName} · 主將 ${leadName}`,
             portraitLeadName: leadName,
             portraitOfficerLine: `官職 ${rankName} · 蜀漢舊部`,
@@ -9836,8 +9855,9 @@ export class LobbyScene extends Component {
 
     private _refreshWalletPreviewState(): void {
         const wallet = this._localGachaService.getWalletSnapshot();
-        const gemText = `玉 ${wallet.gems.toLocaleString('zh-TW')}`;
-        const goldText = `金 ${wallet.gold.toLocaleString('zh-TW')}`;
+        const hold = this._rewardScreen?.hold;
+        const gemText = `玉 ${(hold?.shown('gems', wallet.gems) ?? wallet.gems).toLocaleString('zh-TW')}`;
+        const goldText = `金 ${(hold?.shown('gold', wallet.gold) ?? wallet.gold).toLocaleString('zh-TW')}`;
 
         this._lobbyMainHost?.binder?.setTexts({
             ResourceGold: goldText,
