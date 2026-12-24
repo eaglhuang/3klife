@@ -131,6 +131,7 @@ import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
 import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
 import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
+import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
@@ -510,6 +511,8 @@ export class LifeProtoScene extends Component {
     /** 日常動作（吃、買、下棋、練武、結伴、招手） */
     private readonly dailyActs = new LifeDailyActsRunner();
     private readonly dailyActIcons = new LifeDailyActIcons();
+    /** 點人的圓形選單（第一次點人時才建） */
+    private radial: LifeRadialMenuHost | null = null;
     /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
     private insideId: string | null = null;
     private avoidAge = 0;
@@ -2116,7 +2119,8 @@ export class LifeProtoScene extends Component {
         if (!visit || !hud || visit.phase !== 'searching') {
             this.firstGuide?.notify('actor_opened');
             this.greetActor(hit, tapX);
-            if (visit) this.openTalk(hit); else this.chatBubble(hit);
+            // 街上點人先跳圓形選單（聊天才進原流程）；頭像欄、劇情中照舊
+            if (tapX === undefined || !this.openRadial(hit)) this.chatWith(hit);
             // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
             if (!this.talk) this.social?.showNeeds(hit.id);
             this.showStoryWhy(hit);
@@ -2137,6 +2141,61 @@ export class LifeProtoScene extends Component {
         }
         // 找人階段一律開劇情頁（目標、非目標、已找過都一樣）
         this.openTalk(hit);
+    }
+
+    private chatWith(a: Actor): void {
+        if (this.opts.visit) this.openTalk(a); else this.chatBubble(a);
+    }
+
+    /** 劇情、說話頁、打工、帶路中不跳選單 */
+    private radialBlocked(a: Actor): boolean {
+        return !a.view.root.active || this.practiceSceneId !== STREET_SCENE_ID || !!this.talk || !!this.marriagePage
+            || !!this.streetEncounter?.busy || !!this.story?.isPerforming() || !!this.storyHold[a.id]
+            || a === this.grabbedActor || a === this.workActing || a === this.escortActor;
+    }
+
+    private openRadial(a: Actor): boolean {
+        if (this.radialBlocked(a)) return false;
+        this.radial ??= new LifeRadialMenuHost({
+            parent: this.node,
+            t: (key, ...args) => this.tr(key, RADIAL_ZH[key] ?? '', ...args),
+            realIdOf: (id) => this.realIdOfActor(id),
+            onChat: (id) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (!who) return;
+                this.social?.hideNeeds();
+                this.chatWith(who);
+            },
+            perform: (id, act) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (!who) return;
+                this.greeting[who.id] = { dir: 0, t: 0 }; // 站住跳一下
+                who.clip = act === 'eat' ? 'sit' : 'nod';
+                this.anim.play(who.handle, who.clip);
+                this.startGesture(who, null, act === 'eat' ? 'hungry' : 'exclaim', this.greetSec);
+            },
+            say: (id, text) => {
+                const who = this.actors.find((x) => x.id === id);
+                if (who) showLifeHeadBubble(who.view.root, who.id, text, this.bodyH(who) + 4);
+            },
+        });
+        const h = this.bodyH(a);
+        this.radial.open(a.id, {
+            w: this.w, h: this.h, headX: a.walker.x + this.panX, headY: a.walker.y + h * 0.8, headR: h * 0.25,
+            bottom: Math.round(this.h * 0.16), top: Math.round(this.h * 0.14),
+        });
+        return true;
+    }
+
+    /** 選單開著時那位停步；被劇情打斷就收掉 */
+    private tickRadial(dt: number): void {
+        const menu = this.radial;
+        if (!menu?.isOpen) return;
+        const a = this.actors.find((x) => x.id === menu.targetId);
+        menu.tick(dt, !a || this.radialBlocked(a), this.w, this.h);
+        if (!a || !menu.isOpen) return;
+        const g = this.greeting[a.id] ?? (this.greeting[a.id] = { dir: 0, t: this.greetHopSec });
+        g.t = Math.min(g.t, this.greetHopSec);
     }
 
     private readonly chatTaps = new Map<string, number>();
@@ -4559,6 +4618,7 @@ export class LifeProtoScene extends Component {
         let arrivedAny = false;
         setBubbleView(this.bubbleViewFn);
         this.stepGestures(dt);
+        this.tickRadial(dt);
         if (this.sceneLineLeft > 0) {
             const free = !this.firstGuide?.visible;
             this.sceneLineLabel.node.active = free;
@@ -4992,6 +5052,7 @@ export class LifeProtoScene extends Component {
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('dailyActIcons.clear', () => this.dailyActIcons.clear());
+        step('radial.close', () => this.radial?.close());
         step('walkFigures.clear', () => this.clearWalkFigures());
         step('walkSheets.release', () => releaseWalkSheetTextures());
         step('avatarColumn.destroy', () => this.avatarColumn?.destroy());
