@@ -2300,6 +2300,7 @@ export class LobbyScene extends Component {
             }),
             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
+        this._outingFlow.setSeasonIndex(services().session.gameTime.currentSeason);
         void this._outingFlow.open();
     }
 
