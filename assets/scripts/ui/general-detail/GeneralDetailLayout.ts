@@ -331,6 +331,9 @@ export interface HeroRects {
 /** 定稿寬 412 → 設計寬 780 */
 export const HERO_UNIT = 780 / 412;
 
+/** 能力頁人物取景（定稿座標），全武將共用：放大倍率、人物中心 x、原圖頂端 y；原圖照比例，超出格子的裁掉 */
+export const HERO_FIGURE = { zoom: 1.26, centerX: 196, top: 84 };
+
 export function heroRects(L: GeneralDetailLayout): HeroRects {
     const u = HERO_UNIT;
     const ox = (L.w - 780) / 2;
@@ -339,7 +342,8 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
     /** 跟著框底走 */
     const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
     const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
-    const art = at(-18, 88, 400, 556);
+    const { zoom, centerX, top } = HERO_FIGURE;
+    const art = at(centerX - 200 * zoom, top, 400 * zoom, 556 * zoom);
     return {
         tally: at(4, 64, 56, 56), cards: at(62, 66, 200, 32), cardsBar: at(62, 102, 184, 11), back: at(344, 66, 52, 52),
         frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
