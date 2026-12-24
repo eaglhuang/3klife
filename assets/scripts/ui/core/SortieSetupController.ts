@@ -420,15 +420,18 @@ export class SortieSetupController {
         return sortieBondHintOf(dep.enabled ?? BOND_MORALE_HINT_ENABLED, dep.battleKind(), commander.id, summary.deputy?.id, summary.strategist?.id, dep.pairAffinity);
     }
 
-    /** 出戰卡組 4 槽的文字：有手動卡組就依序顯示；沒有時顯示預設（目錄前幾張）並標註「預設」 */
-    private _deckSlotTexts(texts: Record<string, string>): void {
+    /** 出戰卡組 4 槽目前放的卡（空槽為 null）：有手動卡組就依序，沒有時用目錄前幾張 */
+    deckSlotCards(): Array<SortieDeckCardInfo | null> {
         const cards = this._deps.prebattle?.cards() ?? [];
         const manual = this._deps.session.deck;
-        const useDefault = manual.length === 0;
-        const ids = useDefault ? cards.slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId) : manual;
-        for (let slot = 0; slot < PLAYER_DECK_MAX_SIZE; slot += 1) {
-            const id = ids[slot];
-            const card = id === undefined ? undefined : cards.find((c) => c.cardId === id);
+        const ids = manual.length === 0 ? cards.slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId) : manual;
+        return Array.from({ length: PLAYER_DECK_MAX_SIZE }, (_, slot) => cards.find((c) => c.cardId === ids[slot]) ?? null);
+    }
+
+    /** 出戰卡組 4 槽的文字：預設卡組標註「預設」 */
+    private _deckSlotTexts(texts: Record<string, string>): void {
+        const useDefault = this._deps.session.deck.length === 0;
+        for (const [slot, card] of this.deckSlotCards().entries()) {
             if (!card) {
                 texts[`deckSlotLabel${slot}`] = this._t('sortie.deck.empty');
                 continue;

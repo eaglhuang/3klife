@@ -11,6 +11,8 @@ import { wireExp, wireLoot, type WireVictoryView } from './BattleResultWire';
 import { battleResultText, type BattleResultT } from './BattleResultText';
 import { UxPage } from './UxPage';
 import type { UxLookup } from './UxText';
+import { dressBattleResult } from './PremiumResultSkin';
+import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
 
 export interface BattleResultHandlers { onRetry(): void; onLobby(): void }
 
@@ -19,6 +21,7 @@ export class BattleResultPage {
     private readonly _t: BattleResultT;
     private _input: BattleResultInput | null = null;
     private _mode: ResultMode = 'main';
+    private _renderSeq = 0;
 
     constructor(parent: Node, private readonly _handlers: BattleResultHandlers, lookup?: UxLookup) {
         this._t = battleResultText(lookup);
@@ -26,6 +29,11 @@ export class BattleResultPage {
             const view = battleResultView(this._input!, this._mode, this._t);
             return battleResultScreen(width, height, view, this._t, insets);
         }, (action) => this.act(action));
+        this._page.afterRender = (painter, frame, items) => {
+            const seq = ++this._renderSeq;
+            void dressBattleResult(painter, frame, items, () => seq === this._renderSeq)
+                .catch((error) => { UCUFLogger.warn(LogCategory.UI, '[BattleResultPage] 外觀套用失敗', error); });
+        };
     }
 
     public get node(): Node { return this._page.node; }
