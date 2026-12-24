@@ -19,6 +19,26 @@ export function longStreetFit(worldW: number, viewH: number): { x: number; y: nu
     return { x: (-LONG_STREET.w * k) / 2, y: -viewH / 2, k };
 }
 
+/** 長街路面（地圖單位，左下為原點）：石板路底緣 ～ 下排店門口線（下排店面的底在 y＝115，之下才是路） */
+export const LONG_STREET_ROAD = { bottom: 75, top: 115 } as const;
+
+/** 名牌高度（畫面單位）：名牌掛在腳下，要留在路面裡 */
+export function bigHeadTagPx(viewH: number, portrait: boolean): number {
+    return 24 * Math.max(0.8, bigHeadSize(viewH, portrait, 0) / 72);
+}
+
+/**
+ * 長街上小人「腳」能站的帶（畫面中心為原點、y 向上）：下緣讓名牌留在石板路上，上緣不踩到下排店面。
+ * 腳站在店門口線以上會踩進店面，所以上緣就是店門口線；彈跳的大頭蓋在店面前面，不算踩。
+ * 路面太薄、放不下名牌時，帶會縮成一條線（下緣不超過上緣）。
+ */
+export function longStreetFeetBand(worldW: number, viewH: number, tagPx: number): { bottom: number; top: number } {
+    const fit = longStreetFit(worldW, viewH);
+    const bottom = fit.y + LONG_STREET_ROAD.bottom * fit.k + tagPx;
+    const top = fit.y + LONG_STREET_ROAD.top * fit.k;
+    return { bottom: Math.min(bottom, top), top };
+}
+
 /** 大頭直徑：跟著遠近縮放，遠處不小於看得清的下限 */
 export function bigHeadSize(viewH: number, portrait: boolean, figureH: number): number {
     return Math.max(viewH * (portrait ? 0.065 : 0.11), figureH * 0.6);
