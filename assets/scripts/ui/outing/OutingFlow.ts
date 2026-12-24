@@ -214,7 +214,7 @@ export class OutingFlow {
         })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
             t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : ''),
-            ordered.map(n => {
+            ordered.map((n): OutingPanelButton => {
                 const r = this._roster.find(x => x.name === n);
                 const a = r ? attrsOf(r) : null;
                 const attrs = a ? t('ui.outing.pick.attrs', '武 {0}　統 {1}　智 {2}　政 {3}　魅 {4}', a.str, a.lea, a.int, a.pol ?? 0, a.cha) : '';
@@ -260,7 +260,7 @@ export class OutingFlow {
         // 選項右側圖示：本段判定用的屬性（與成功率同一條規則，見 OutingPresentation.powerAttrOf）
         const power = this._task && this._who ? powerAttrOf(this._task.family, toBoardGeneral(this._who)) : null;
         const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
-        const buttons = opts.map(o => ({
+        const buttons: OutingPanelButton[] = opts.map(o => ({
             label: o.labelKey ? t(o.labelKey, o.label) : o.label,
             sub: t('ui.outing.card.rate', '成功 {0}%', Math.round(o.rate * 100)) + (o.boosted ? t('ui.outing.card.boosted', '　★伏筆') : ''),
             icon: power ? OUTING_ATTR_ICON[power] : undefined,

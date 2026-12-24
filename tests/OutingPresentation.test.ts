@@ -2,6 +2,7 @@
  * OutingPresentation.test.ts — 出巡畫面純資料（判定屬性、路程點數、流派配圖）。
  */
 import { TestSuite, assert } from './TestRunner';
+import { STAT_ICONS } from '../assets/scripts/shared/StatIconConfig';
 import { powerAttrOf, routePoints, topAttrOf, OUTING_FAMILY_ART, OUTING_ATTR_ICON } from '../assets/scripts/core/outing/OutingPresentation';
 
 export function createOutingPresentationSuite(): TestSuite {
@@ -25,7 +26,8 @@ export function createOutingPresentationSuite(): TestSuite {
 
     suite.test('最高屬性、圖示與流派配圖都有值', () => {
         assert.equals('lea', topAttrOf({ str: 20, lea: 90, int: 5, cha: 5 }).key);
-        assert.equals(true, OUTING_ATTR_ICON.cha.indexOf('academy_attribute_charisma') >= 0);
+        assert.equals(true, OUTING_ATTR_ICON.cha.indexOf('stat_cha') >= 0);
+        assert.equals(STAT_ICONS.find(s => s.id === 'cha')!.icon, OUTING_ATTR_ICON.cha);
         assert.equals(true, OUTING_FAMILY_ART.H.length > 0 && OUTING_FAMILY_ART.M.length > 0);
     });
 
