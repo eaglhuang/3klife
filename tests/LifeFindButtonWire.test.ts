@@ -48,9 +48,23 @@ export function createLifeFindButtonWireSuite(): TestSuite {
     });
 
     suite.test('要放的頁面（全城圖、作品、市集、公示欄、馬廄、劇情、雜貨店）不擋找人鈕', () => {
-        for (const n of FIND_BUTTON_SHOW_PAGES) {
+        for (const n of FIND_BUTTON_SHOW_PAGES.filter((p) => p !== 'LifeLettersPage')) {
             assert.isTrue(findButtonVisible({ ...base, openNames: [n] }), n);
         }
+    });
+
+    suite.test('來信頁開著時隱藏找人鈕，關掉恢復；看戲仍會關掉它', () => {
+        assert.isFalse(findButtonVisible({ ...base, openNames: ['LifeLettersPage'] }));
+        assert.isTrue(findButtonVisible(base));
+        assert.equals('["LifeLettersPage"]', JSON.stringify(findPagesToClose(['LifeLettersPage'])));
+    });
+
+    suite.test('看戲：先收疊著的頁面再找戲，沒戲可看才提示', () => {
+        const body = SCENE_SRC.slice(SCENE_SRC.indexOf('private watchShow('), SCENE_SRC.indexOf('private tickShowEntry('));
+        const close = body.indexOf('this.closeFindStack()');
+        assert.isTrue(close >= 0 && close < body.indexOf('this.noShowHint()'));
+        assert.isTrue(body.indexOf('this.visitLife(spot.leadLifeId, true)') > 0);
+        assert.isTrue(SCENE_SRC.indexOf('!forShow && ENCOUNTER_SCENES.has(sceneId)') > 0);
     });
 
     suite.test('帶我去要關的頁面只挑疊著的要放頁，順序固定', () => {
