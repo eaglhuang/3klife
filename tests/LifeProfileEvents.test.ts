@@ -1,4 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
+import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import {
     LIFE_BYTES_LIMIT, LIFE_TIER_LIMITS, addLifeEvent, lifeEventsOfHappening, readLifeProfile, updateLifeProfile,
     type LifeProfileState,
@@ -65,6 +66,20 @@ export function createLifeProfileEventsSuite(): TestSuite {
         const entry = (rank: number, isPlayer: boolean, generalId: string) => ({ rank, isPlayer, generalId, name: generalId, score: 1, gender: 'M' as const });
         const board = (entries: CeremonyBoard['entries']): CeremonyBoard => ({ id: 'kills', entries, seconds: 4, playerInTop3: true });
         assert.equals('a', fameChampionIds([board([entry(1, true, 'a'), entry(2, true, 'b')]), board([entry(1, false, 'c')]), board([entry(1, true, 'a')])]).join(','));
+    });
+
+    suite.test('美女大會：只記自家、有名望獎的名次', () => {
+        const session = new GameSession(71);
+        session.startNewGame(71);
+        const own = 'diao-chan';
+        (session as unknown as { _roster: { replaceAll(l: unknown[]): void } })._roster.replaceAll([{ id: own, templateId: own, name: own, faction: 'player', age: 20, status: 'Active' }]);
+        session.noteBeautyAward('not-mine', 1);
+        session.noteBeautyAward(own, 4);
+        assert.equals(0, session.lifeFileOf(own).events.filter((e) => e.type.startsWith('beauty')).length);
+        session.noteBeautyAward(own, 2);
+        session.noteBeautyAward(own, 2);
+        assert.equals('beautyPlace', session.lifeFileOf(own).events.filter((e) => e.type.startsWith('beauty')).map((e) => e.type).join());
+        assert.equals(null, session.lifeProfileOf('not-mine'));
     });
 
     return suite;

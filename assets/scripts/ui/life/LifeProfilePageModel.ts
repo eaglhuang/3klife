@@ -10,7 +10,7 @@ export const PROFILE_EVENT_ROWS = 4;
 
 /** 有固定句型的大事類型（threshold 是內部門檻，不顯示） */
 export const PROFILE_EVENT_TYPES: readonly string[] = [
-    'sworn', 'married', 'childBorn', 'bigWin', 'defeat', 'promoted', 'rewarded', 'captured', 'betrayal', 'punished', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile',
+    'sworn', 'married', 'childBorn', 'bigWin', 'defeat', 'promoted', 'rewarded', 'captured', 'betrayal', 'punished', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile', 'beautyFirst', 'beautyPlace',
 ];
 
 export interface ProfileRelation { target: string; kind: string; strength: number; cause: string; brief?: boolean }

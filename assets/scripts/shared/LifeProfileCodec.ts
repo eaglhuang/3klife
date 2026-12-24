@@ -32,6 +32,7 @@ export const LIFE_EVENT_CODES = {
     kinDeath: 'K', defeat: 'D', bigWin: 'W', sworn: 'O', married: 'M', childBorn: 'B',
     captured: 'C', promoted: 'P', betrayal: 'X', punished: 'N', rewarded: 'R', threshold: 'G',
     worked: 'J', workGreat: 'U', quarrel: 'Q', reconcile: 'H',
+    beautyFirst: 'F', beautyPlace: 'L',
 } as const;
 export type LifeEventType = keyof typeof LIFE_EVENT_CODES;
 
