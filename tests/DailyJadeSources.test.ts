@@ -32,15 +32,15 @@ class FakeWallet implements WalletAuthority {
 
 const child = (): GeneralConfig => ({ id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30 }) as unknown as GeneralConfig;
 
-async function rig(opts: { bindApi?: boolean; serverLinked?: boolean } = {}): Promise<{ session: GameSession; wallet: FakeWallet; toasts: Array<{ amount: number; streak: boolean }> }> {
+async function rig(opts: { bindApi?: boolean; serverLinked?: boolean } = {}): Promise<{ session: GameSession; wallet: FakeWallet; toasts: Array<{ amount: number; streak: boolean; streakAmount: number }> }> {
     const session = new GameSession();
     session.setRosterStore(new InMemoryRosterStore([child()]));
     session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
     session.setRandomSource(() => 0.4);
     session.setDailyJadeServerProbe(() => opts.serverLinked === true);
-    const toasts: Array<{ amount: number; streak: boolean }> = [];
+    const toasts: Array<{ amount: number; streak: boolean; streakAmount: number }> = [];
     session.setEventEmitter({
-        emit: (name: string, payload?: unknown) => { if (name === GAME_SESSION_EVENTS.DailyJadeGranted) toasts.push(payload as { amount: number; streak: boolean }); },
+        emit: (name: string, payload?: unknown) => { if (name === GAME_SESSION_EVENTS.DailyJadeGranted) toasts.push(payload as { amount: number; streak: boolean; streakAmount: number }); },
     });
     await session.load();
     const wallet = new FakeWallet();
@@ -123,9 +123,11 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         for (let i = 0; i < 6; i++) { session.recordLoginAt(DAY_ONE + i * DAY_MS); await settle(); }
         assert.equals(300, wallet.balance('gems'));
         assert.equals(false, toasts[toasts.length - 1].streak);
+        assert.equals(0, toasts[toasts.length - 1].streakAmount);
         session.recordLoginAt(DAY_ONE + 6 * DAY_MS); await settle();
         assert.equals(300 + 50 + 175, wallet.balance('gems'));
         assert.equals(225, toasts[toasts.length - 1].amount);
+        assert.equals(175, toasts[toasts.length - 1].streakAmount, '連登小字只顯示加贈那段');
         assert.equals(true, toasts[toasts.length - 1].streak);
         session.recordLoginAt(DAY_ONE + 6 * DAY_MS + 5000); await settle();
         assert.equals(525, wallet.balance('gems'), '同日再登入不重領加贈');

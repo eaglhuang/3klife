@@ -4515,21 +4515,24 @@ export class GameSession implements AcademyRecordPort {
         let amount = 0;
         let streak = false;
         let ok = true;
+        // Streak bundle part of this grant only (the streak note shows it, not the day's total)
+        let streakAmount = 0;
         for (const claim of claims) {
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
                 if (isApiFail(res)) { ok = false; console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
                 const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
                 if (replayed) continue;
-                amount += dailyJadeAmountOf(claim.bundleId);
-                if (claim.bundleId === DAILY_JADE_CONFIG.streak.bundleId) streak = true;
+                const got = dailyJadeAmountOf(claim.bundleId);
+                amount += got;
+                if (claim.bundleId === DAILY_JADE_CONFIG.streak.bundleId) { streak = true; streakAmount += got; }
             } catch (error) {
                 ok = false;
                 console.warn('[GameSession] 每日靈玉領取例外', error);
             }
         }
         // origin 讓畫面分辨來源：出巡來源的小提示由 ServiceLoader 略過（統一領獎畫面只顯示一次）
-        if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak, origin });
+        if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak, streakAmount, origin });
         return { ok, amount };
     }
 
