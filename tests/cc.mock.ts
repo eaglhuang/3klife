@@ -201,6 +201,7 @@ export class Node {
         this.children = [];
     }
 
+    hasEventListener(_type: string): boolean { return false; }
     on(event: string, handler: (arg?: any) => void, _target?: any, _useCapture?: any): void {
         const list = this._handlers.get(event) ?? [];
         list.push(handler);
