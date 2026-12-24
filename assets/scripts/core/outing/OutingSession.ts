@@ -8,12 +8,13 @@
 import { OutingCard, OutingCardPool } from './OutingCardPool';
 import {
     OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, autoPickOption, chooseOption, currentCard,
-    isFinished, isKeyCard, revealShift, stageCount, startRun, successRate,
+    isFinished, isKeyCard, revealShift, stageCount, stageKind, startRun, successRate,
 } from './OutingStageFlow';
 import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
 import type { BoardTask } from './OutingBoard';
 import { retreatScale } from './OutingRetreat';
+import type { OutingRouteStop } from './OutingStory';
 import { OutingLane, applyLane, forkOpen } from './OutingFork';
 import { unitOfTroop } from './OutingReveal';
 import { regionIdOf, withRegionCards } from './OutingRegionEvents';
@@ -34,6 +35,8 @@ export interface OutingResult {
     skillExp: number;
     /** 段末撤退：數值獎勵已×0.7、不給盲盒 */
     retreated: boolean;
+    /** 這趟走過的路線（執行期紀錄，不進存檔；總結頁用） */
+    route: OutingRouteStop[];
 }
 
 export interface OutingOptionView {
@@ -87,6 +90,21 @@ export class OutingSession {
         if (log.length === 0 || this.finished) return null;
         return { runId: this.run.seed, wins: log.filter(l => l.success).length, stages: log.length, rewardMult: OUTING_REWARD_MULT[this.task.distance] };
     }
+    /** 路線：每走過一段一站（地名、事件標題、成敗）；只在記憶體 */
+    route(): OutingRouteStop[] {
+        return this.run.log.map((l) => {
+            const c = this.pool.get(l.cardId);
+            return {
+                stageIndex: l.stageIndex,
+                kind: stageKind(this.task.distance, l.stageIndex),
+                place: this.placeName,
+                title: c?.title ?? l.cardId,
+                ...(c?.titleKey ? { titleKey: c.titleKey } : {}),
+                success: l.success,
+            };
+        });
+    }
+
     get stageIndex(): number { return this.run.stageIndex; }
     /** 這趟總段數（近 2、中 3、遠 4） */
     get totalStages(): number { return stageCount(this.task.distance); }
@@ -160,6 +178,7 @@ export class OutingSession {
             bubble: returnBubble(this.actor.name, this.placeName, false),
             skillExp: retreatScale(skillExpReward(this.task.distance)),
             retreated: true,
+            route: this.route(),
         };
         return this._retreated;
     }
@@ -181,6 +200,7 @@ export class OutingSession {
             bubble: returnBubble(this.actor.name, this.placeName, perfect),
             skillExp: skillExpReward(this.task.distance),
             retreated: false,
+            route: this.route(),
         };
     }
 }

@@ -700,6 +700,90 @@
       "screen": "outing",
       "maxWidth": 6,
       "note": "襄陽「古城遺跡」的選項 C（按鈕文字）。"
+    },
+    {
+      "key": "ui.outing.story.title",
+      "zhTW": "這趟的故事",
+      "screen": "outing",
+      "maxWidth": 12,
+      "note": "出巡總結頁標題。"
+    },
+    {
+      "key": "ui.outing.story.title_retreat",
+      "zhTW": "這趟的故事（撤退）",
+      "screen": "outing",
+      "maxWidth": 14,
+      "note": "出巡撤退時的總結頁標題。"
+    },
+    {
+      "key": "ui.outing.story.next",
+      "zhTW": "看獎勵",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "總結頁按鈕：接到統一領獎畫面。"
+    },
+    {
+      "key": "ui.outing.story.seg.arrive.win",
+      "zhTW": "抵達{0}，一切順利。",
+      "screen": "outing",
+      "maxWidth": 20,
+      "note": "總結頁每段一句：抵達站、成功。{0}＝出巡地名。"
+    },
+    {
+      "key": "ui.outing.story.seg.arrive.lose",
+      "zhTW": "抵達{0}，先吃了點小虧。",
+      "screen": "outing",
+      "maxWidth": 20,
+      "note": "總結頁每段一句：抵達站、失敗。{0}＝出巡地名。"
+    },
+    {
+      "key": "ui.outing.story.seg.progress.win",
+      "zhTW": "途中遇上「{1}」，應付得宜。",
+      "screen": "outing",
+      "maxWidth": 24,
+      "note": "總結頁每段一句：途中站、成功。{1}＝事件標題。"
+    },
+    {
+      "key": "ui.outing.story.seg.progress.lose",
+      "zhTW": "途中遇上「{1}」，沒能如願。",
+      "screen": "outing",
+      "maxWidth": 24,
+      "note": "總結頁每段一句：途中站、失敗。{1}＝事件標題。"
+    },
+    {
+      "key": "ui.outing.story.seg.closing.win",
+      "zhTW": "收尾的「{1}」，圓滿收場。",
+      "screen": "outing",
+      "maxWidth": 22,
+      "note": "總結頁每段一句：收尾站、成功。{1}＝事件標題。"
+    },
+    {
+      "key": "ui.outing.story.seg.closing.lose",
+      "zhTW": "收尾的「{1}」，留下遺憾。",
+      "screen": "outing",
+      "maxWidth": 22,
+      "note": "總結頁每段一句：收尾站、失敗。{1}＝事件標題。"
+    },
+    {
+      "key": "ui.outing.story.harvest.box",
+      "zhTW": "最大收穫：{0}",
+      "screen": "outing",
+      "maxWidth": 20,
+      "note": "總結頁最大收穫（盲盒）。{0}＝盒子名。"
+    },
+    {
+      "key": "ui.outing.story.harvest.morale",
+      "zhTW": "最大收穫：民心 +{0}",
+      "screen": "outing",
+      "maxWidth": 24,
+      "note": "總結頁最大收穫（民心）。{0}＝數量。"
+    },
+    {
+      "key": "ui.outing.story.harvest.none",
+      "zhTW": "這趟沒有特別的收穫。",
+      "screen": "outing",
+      "maxWidth": 20,
+      "note": "總結頁最大收穫：沒有可列的項目。"
     }
   ]
 }
