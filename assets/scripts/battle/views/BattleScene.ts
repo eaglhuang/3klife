@@ -55,6 +55,7 @@ import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArr
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { endTurnShouldConfirm } from '../shared/EndTurnDeployGate';
 import { BattlePhoneHud } from '../../ui/components/BattlePhoneHud';
+import { battleUltimateHelp } from './BattleUltimateHelp';
 import { activeBattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
 import { PhonePortraitBoard } from './PhonePortraitBoard';
 import { EnemyIntentView } from './EnemyIntentView';
@@ -499,6 +500,14 @@ export class BattleScene extends Component {
           intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),
+          commander: () => {
+            const general = this.ctrl?.state.playerGeneral;
+            return general ? { generalId: general.id, name: general.name } : null;
+          },
+          ultimateHelp: () => {
+            const general = this.ctrl?.state.playerGeneral;
+            return general ? battleUltimateHelp(general) : Promise.resolve(null);
+          },
         });
       }
       this.ctrl.publishEnemyIntent();

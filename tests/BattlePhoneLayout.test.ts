@@ -44,7 +44,9 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             }
             checkGroup('選單', layout.menuItems, layout.menuPanel);
             checkGroup('教學卡', { next: layout.tutorialNext, fold: layout.tutorialFold }, layout.tutorial);
-            checkGroup('發動', { ...(layout.officerCasts as unknown as Record<string, PhoneRect>), close: layout.officerClose }, layout.officerPanel);
+            const casts: Record<string, PhoneRect> = { close: layout.officerClose };
+            layout.officerCasts.forEach((r, i) => { casts[`cast${i}`] = r; });
+            checkGroup('發動', casts, layout.officerPanel);
             for (const panel of [layout.menuPanel, layout.officerPanel, layout.tutorial, layout.toast]) assert.isTrue(inside(panel, safe), `面板超出 ${text(panel)}`);
             for (const bar of [layout.bars, layout.spBar]) {
                 assert.isTrue(inside(bar, safe));
@@ -64,10 +66,10 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
         assert.equals('121,226,408,142', text(a.officerPanel));
         assert.equals('238,66,340,30', text(a.toast));
         const p = battlePhoneLayout(390, 844, NOTCH_V)!;
-        assert.equals('0,159,390,400', text(p.board));
-        assert.equals('176,738,79,60', text(p.buttons.duel));
-        assert.equals('267,738,111,60', text(p.buttons.endTurn));
-        assert.equals('314,506,64,48', text(p.buttons.home));
+        assert.equals('0,159,390,376', text(p.board));
+        assert.equals('224,738,61,60', text(p.buttons.duel));
+        assert.equals('293,738,85,60', text(p.buttons.endTurn));
+        assert.equals('314,482,64,48', text(p.buttons.home));
     });
 
     suite.test('平板與電腦不用手機版面', () => {

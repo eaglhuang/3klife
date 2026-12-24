@@ -36,6 +36,7 @@ export class Color {
 
 export class UITransform {
     width = 0; height = 0; anchorX = 0.5; anchorY = 0.5;
+    declare anchorPoint: { x: number; y: number };
     setContentSize(w: number, h: number): void { this.width = w; this.height = h; }
     getContentSize() { return { width: this.width, height: this.height }; }
     get contentSize() { return { width: this.width, height: this.height }; }
@@ -109,6 +110,8 @@ export class Sprite {
     declare sizeMode: number;
     declare type: number;
     declare trim: boolean;
+    declare grayscale: boolean;
+    declare fillRange: number;
     declare static SizeMode: any;
     declare static Type: any;
 }
@@ -127,6 +130,8 @@ export class ProgressBar {
 export class Node {
     angle = 0;
     getWorldScale(): Vec3 { return new Vec3(1, 1, 1); }
+    declare worldPosition: Vec3;
+    declare worldScale: Vec3;
     isChildOf(_parent: any): boolean { return false; }
     /** 測試用：場景根（mock 不建場景，恆為 null） */
     declare scene: any;
@@ -204,7 +209,7 @@ export class Node {
     once(event: string, handler: () => void, _target?: any): void { this.on(event, handler); }
 
     setPosition(_x: any, _y?: number, _z?: number): void {}
-    setWorldPosition(_pos: any): void {}
+    setWorldPosition(_pos: any, _y?: number, _z?: number): void {}
     setRotationFromEuler(_x: number, _y: number, _z: number): void {}
     setScale(_v: any, _y?: number, _z?: number): void {}
     get active(): boolean { return true; }
@@ -241,6 +246,8 @@ export class Component {
     public isValid = true;
     scheduleOnce(fn: () => void, _delay: number): void { fn(); }
     protected onDestroy(): void { /* mock：生命週期空實作，供子類 override */ }
+    schedule(_fn: (...args: any[]) => void, _interval?: number): void { /* mock */ }
+    unschedule(_fn: (...args: any[]) => void): void { /* mock */ }
     declare enabled: boolean;
     getComponent<T = any>(type: (new (...args: any[]) => T) | string): T | null { return this.node.getComponent(type); }
     addComponent<T = any>(type: (new (...args: any[]) => T) | string): T { return this.node.addComponent(type); }
@@ -251,7 +258,7 @@ export function instantiate(noP: any): Node {
     return new Node("New Instance");
 }
 
-export class Tween {
+export class Tween<T = any> {
     [key: string]: any;
     static stopAllByTarget(_target: any): void { /* mock */ }
 }
@@ -263,7 +270,7 @@ export function tween(_target: any) {
         union: () => tween(_target),
         repeatForever: () => tween(_target),
         call: (_fn?: () => void) => tween(_target),
-        start: () => {},
+        start: (): any => {},
     };
 }
 

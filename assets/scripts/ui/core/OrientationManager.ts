@@ -7,7 +7,7 @@ import type { Orientation } from './OrientationRegions';
 import { OrientationSceneReloader, sceneReloadsOnOrientation, setActiveSceneReloader } from './OrientationSceneReload';
 import { RotateToLandscapeOverlay } from './RotateToLandscapeOverlay';
 import { shouldShowRotateOverlay } from './RotateOverlaySuppress';
-import { supportsPortraitBattle } from '../../core/systems/BattlePhoneLayout';
+import { phoneBattlePlayable } from '../../core/systems/BattlePhoneLayout';
 import { isBattlePaused, setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 
@@ -199,8 +199,8 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
         timer = setInterval(() => {
             const f = view.getFrameSize();
             const portraitFrame = (getDeviceOrientation() ?? (f.height > f.width ? 'portrait' : 'landscape')) === 'portrait';
-            // 手機戰場有直拿版面，不再要求轉橫
-            const playable = scene.name === 'BattleScene' && supportsPortraitBattle(f.width, f.height);
+            // 手機戰場直拿橫拿都有版面，不再要求轉橫。裝置回報的方向可能比視窗尺寸晚更新，所以只看視窗
+            const playable = scene.name === 'BattleScene' && phoneBattlePlayable(f.width, f.height);
             if (!playable && shouldShowRotateOverlay(portraitFrame, continueAnywayForSession)) { overlay?.show(); pause(); }
             else { resume(); overlay?.hide(); }
         }, 400);

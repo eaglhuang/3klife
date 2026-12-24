@@ -87,6 +87,7 @@ export class ActionCommandComposite extends CompositePanel {
     private _tacticsButton: Button | null = null;
     /** 這次按壓已進入長按預覽（CLICK 要略過） */
     private _tacticsPreviewHeld: () => boolean = () => false;
+    private _ultimateHelpHeld: () => boolean = () => false;
     private _previewHintShown = false;
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
@@ -312,6 +313,12 @@ export class ActionCommandComposite extends CompositePanel {
         // 奧義大圓點擊
         this._ultimateBtnNode = binder.getNode('UltimateBtn');
         this._ultimateBtnNode?.on(Button.EventType.CLICK, this._onUltimateClick, this);
+        // 手機：長按看奧義說明，放開不施放
+        if (this._ultimateBtnNode) {
+            this._ultimateHelpHeld = bindLongPressPreview(this, this._ultimateBtnNode,
+                () => { if (activeBattlePhoneFrame()) services().event.emit('battle-ultimate-help', undefined); },
+                () => undefined);
+        }
 
         // 語系字串晚到或切換語系時，動態字（奧義、計謀）要跟著重繪；onDestroy 取消（PROG-2-10124）
         this._unsubLocaleRefresh?.();
@@ -517,6 +524,7 @@ export class ActionCommandComposite extends CompositePanel {
      * Unity 對照：UltimateButton.OnClick() → 檢查 sp >= maxSp → ShowSkillSelectPopup()
      */
     private _onUltimateClick(): void {
+        if (activeBattlePhoneFrame() && this._ultimateHelpHeld()) return;
         const isReady = this._maxSp > 0 && this._currentSp >= this._maxSp;
         if (!isReady) {
             services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.charging_detail', String(this._currentSp), String(this._maxSp), String(this._maxSp)) });

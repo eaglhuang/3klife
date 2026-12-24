@@ -13,7 +13,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, Sprite, UITransform, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
-import { PHONE_PORTRAIT_SWITCH, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
 import type { SupportSlotView } from '../../core/systems/BattleSupportRow';
 import { findNodeDeep } from '../core/BattleTouchEnlargeApplier';
 import {
@@ -27,6 +27,7 @@ import { BattleLogComposite } from './BattleLogComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { BattleScenePanel } from './BattleScenePanel';
 import { BattleSupportRowComposite } from './BattleSupportRowComposite';
+import { PremiumGlassPanel } from './PremiumGlassPanel';
 import { StrategistHudComposite } from './StrategistHudComposite';
 
 const { ccclass } = _decorator;
@@ -38,9 +39,13 @@ export interface BattlePhoneHudHost {
     /** 直拿：戰場是否停在我方這一側、移回我方 */
     atHome(): boolean;
     goHome(): void;
+    /** 長按奧義鈕時的說明 */
+    ultimateHelp(): Promise<{ title: string; body: string } | null>;
+    /** 部將列第一格 */
+    commander(): { generalId: string; name: string } | null;
 }
 
-type PanelId = 'none' | 'menu' | 'help' | 'status' | 'officer' | 'log';
+type PanelId = 'none' | 'menu' | 'help' | 'status' | 'officer' | 'log' | 'skill';
 
 const TICK_SEC = 0.25;
 /** 桌機才顯示、手機改由本元件畫的節點 */
@@ -55,13 +60,11 @@ const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
 const MUTED = new Color(180, 170, 155, 255);
-const RED = new Color(196, 36, 32, 255);
-const PLATE = new Color(18, 13, 10, 225);
-const BACKDROP = new Color(24, 18, 14, 255);
 const PLATE_EDGE = new Color(150, 116, 60, 255);
-const OWN_BAR = new Color(84, 132, 190, 255);
-const ENEMY_BAR = new Color(186, 36, 40, 255);
-const SP_BAR = new Color(176, 134, 44, 255);
+const OWN_BAR = new Color(52, 122, 214, 255);
+const ENEMY_BAR = new Color(178, 48, 78, 255);
+const SP_BAR = new Color(214, 174, 82, 255);
+const BAR_TRACK = new Color(16, 32, 66, 220);
 
 @ccclass('BattlePhoneHud')
 export class BattlePhoneHud extends Component {
@@ -78,6 +81,8 @@ export class BattlePhoneHud extends Component {
     private readonly _hiddenScales = new Map<Node, Vec3>();
     private readonly _faceOwner = new WeakMap<Node, string>();
     private _logBase: { node: Node; scale: Vec3 } | null = null;
+    private _skill: { title: string; body: string } | null = null;
+    private _unsubHelp: (() => void) | null = null;
 
     /** 掛在 Canvas 上；battle 端在 HUD 與橋接層都建好後呼叫一次 */
     public static mount(canvas: Node, host: BattlePhoneHudHost): BattlePhoneHud {
@@ -86,6 +91,8 @@ export class BattlePhoneHud extends Component {
         hud._host = host;
         view.off('canvas-resize', hud._onResize, hud);
         view.on('canvas-resize', hud._onResize, hud);
+        hud._unsubHelp?.();
+        hud._unsubHelp = services().event.on('battle-ultimate-help', () => hud._showUltimateHelp());
         hud.unschedule(hud._tick);
         hud.schedule(hud._tick, TICK_SEC);
         hud._tick();
@@ -95,6 +102,8 @@ export class BattlePhoneHud extends Component {
     public dispose(): void {
         this.unscheduleAllCallbacks();
         view.off('canvas-resize', this._onResize, this);
+        this._unsubHelp?.();
+        this._unsubHelp = null;
         this._host = null;
         resetBattlePhoneFrame();
     }
@@ -123,12 +132,14 @@ export class BattlePhoneHud extends Component {
 
     private _switch(next: BattlePhoneFrame | null): void {
         this._openPanel('none');
-        this._base?.destroy();
-        this._overlay?.destroy();
-        this._plates?.destroy();
+        // destroy() 要到影格結束才生效，先移出父節點，重建時 _child 才不會撿回這批快銷毀的節點
+        this._drop(this._base);
+        this._drop(this._overlay);
+        this._drop(this._plates);
         this._base = this._overlay = this._officerBtn = this._homeBtn = this._plates = null;
         this._drawSig = '';
         restorePhoneFits();
+        for (const [name] of REUSED) findNodeDeep(this._canvas, name)?.getComponent(BattleButtonStyle)?.setPremiumSkin(null);
         setActiveBattlePhoneFrame(next);
         if (next) { this._build(next); return; }
         for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
@@ -145,7 +156,13 @@ export class BattlePhoneHud extends Component {
         for (const [name, slot] of REUSED) {
             const node = findNodeDeep(this._canvas, name);
             const rect = frame.layout.buttons[slot];
-            if (node && rect) fitToPhoneRect(node, frame, rect, this._canvas);
+            if (!node || !rect) continue;
+            fitToPhoneRect(node, frame, rect, this._canvas);
+            // 奧義鈕沿用自己的圓形美術
+            const style = node.getComponent(BattleButtonStyle);
+            style?.setPremiumSkin(name === 'EndTurnBtn' ? 'primary' : 'glass');
+            // 轉向後引擎重算文字時可能把說明字框寫成別的尺寸（字跟著縮小），每拍擺回
+            style?.syncParts();
         }
         this._orderPlates();
         if (this._homeBtn) {
@@ -157,6 +174,12 @@ export class BattlePhoneHud extends Component {
         if (this._panel === 'log') this._placeLog(frame);
         else this._find(BattleLogComposite)?.setLogOpen(false);
         if (this._panel !== 'none' && this._panel !== 'log') this._drawPanel(frame);
+    }
+
+    private _drop(node: Node | null): void {
+        if (!node?.isValid) return;
+        node.removeFromParent();
+        node.destroy();
     }
 
     private _hide(node: Node): void {
@@ -194,7 +217,13 @@ export class BattlePhoneHud extends Component {
             () => this._toggle('menu'), battleTr('battle.phone.menu', '選單'));
         const officer = this._officerBtn = this._node('Officer', base, frame, buttons.officer!);
         officer.addComponent(Button).transition = Button.Transition.NONE;
-        officer.on(Button.EventType.CLICK, () => this._later(() => this._toggle('officer')), this);
+        officer.on(Button.EventType.CLICK, () => this._later(() => { if (this._officers().length > 0) this._toggle('officer'); }), this);
+
+        const help = this._button('SkillHelp', base, frame, buttons.skillHelp!, { variant: 'secondary' }, () => {
+            if (this._panel === 'skill') this._openPanel('none'); else this._showUltimateHelp();
+        });
+        const mark = { x: 0, y: 0, w: buttons.skillHelp!.w, h: buttons.skillHelp!.h };
+        this._text(help, 'Mark', frame, mark, mark, 24, IVORY).string = '?';
 
         if (buttons.home) {
             this._homeBtn = this._button('Home', base, frame, buttons.home, { variant: 'secondary', captionKey: 'battle.phone.home' },
@@ -219,11 +248,9 @@ export class BattlePhoneHud extends Component {
         for (const [name, r] of [['Top', { x: 0, y: 0, w, h: b.y }], ['Bottom', { x: 0, y: b.y + b.h, w, h: h - b.y - b.h }]] as const) {
             const node = this._node(name, root, frame, r);
             node.addComponent(BlockInputEvents);
-            const g = this._pen(node);
-            const c = phoneRectToCanvas(frame, r);
-            g.fillColor = BACKDROP;
-            g.rect(-c.w / 2, -c.h / 2, c.w, c.h);
-            g.fill();
+            // 輕透底板：戰場底圖透得出來；往螢幕外多畫 20，圓角不露在邊上
+            const top = name === 'Top';
+            this._glass(node, frame, { x: -20, y: top ? -20 : 0, w: r.w + 40, h: r.h + 20 }, r);
         }
         this._orderPlates();
     }
@@ -249,11 +276,9 @@ export class BattlePhoneHud extends Component {
         const sp = this._find(StrategistHudComposite)?.wisdom ?? { ratio: 0, text: '' };
         const intent = this._host!.intent().short;
         const officers = this._officers();
-        const lead = officers[0] ?? null;
-        const ready = officers.some((v) => v.ready && !!v.activeSkillName);
         const own = battleTr('battle.phone.own_hp', '我城 {0}/{1}', Math.round(s.player.hp), s.player.max);
         const foe = battleTr('battle.phone.enemy_hp', '敵城 {0}/{1}', Math.round(s.enemy.hp), s.enemy.max);
-        const sig = JSON.stringify([s, res, sp, intent, lead?.generalId, officers.length, ready, own]);
+        const sig = JSON.stringify([s, res, sp, intent, officers.map((v) => [v.generalId, v.title, v.name, v.ready && !!v.activeSkillName]), this._host!.commander(), own]);
         if (sig === this._drawSig) return;
         this._drawSig = sig;
 
@@ -265,66 +290,96 @@ export class BattlePhoneHud extends Component {
         const r = frame.layout.bars;
         const bars = base.getChildByName('Bars')!;
         const g = this._pen(bars);
-        this._plate(g, frame, r);
+        this._glass(bars, frame, { x: 0, y: 24, w: r.w, h: r.h - 24 }, r);
         const vsW = 24;
         const half = (r.w - 16 - vsW) / 2;
         const ownBox: PhoneRect = { x: 8, y: 5, w: half, h: 17 };
         const foeBox: PhoneRect = { x: 8 + half + vsW, y: 5, w: half, h: 17 };
         this._bar(g, frame, r, ownBox, s.player.hp / Math.max(1, s.player.max), OWN_BAR, false);
         this._bar(g, frame, r, foeBox, s.enemy.hp / Math.max(1, s.enemy.max), ENEMY_BAR, true);
-        this._text(bars, 'Own', frame, ownBox, r, 12, IVORY).string = own;
-        this._text(bars, 'Enemy', frame, foeBox, r, 12, IVORY).string = foe;
+        this._text(bars, 'Own', frame, ownBox, r, 14, IVORY).string = own;
+        this._text(bars, 'Enemy', frame, foeBox, r, 14, IVORY).string = foe;
         this._text(bars, 'Vs', frame, { x: 8 + half, y: 5, w: vsW, h: 17 }, r, 11, GOLD).string = 'VS';
         const troopW = res?.troops ? Math.min(72, r.w * 0.2) : 1;
         const foodW = Math.min(66, r.w * 0.18);
-        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 13, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
-        this._text(bars, 'Food', frame, { x: 12 + troopW, y: 26, w: foodW, h: 18 }, r, 13, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
+        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
+        this._text(bars, 'Food', frame, { x: 12 + troopW, y: 26, w: foodW, h: 18 }, r, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
         const intentX = 16 + troopW + foodW;
         this._text(bars, 'Intent', frame, { x: intentX, y: 26, w: r.w - 8 - intentX, h: 18 }, r, 12, ORANGE, 'right').string = intent;
 
         const sr = frame.layout.spBar;
         const spNode = base.getChildByName('SpBar')!;
         const sg = this._pen(spNode);
-        this._plate(sg, frame, sr);
-        this._bar(sg, frame, sr, { x: 2, y: 2, w: sr.w - 4, h: sr.h - 4 }, sp.ratio, SP_BAR, false);
+        this._bar(sg, frame, sr, { x: 0, y: 0, w: sr.w, h: sr.h }, sp.ratio, SP_BAR, false);
         this._text(spNode, 'Name', frame, { x: 6, y: 0, w: 32, h: sr.h }, sr, 11, IVORY, 'left').string = battleTr('battle.hud.morale_meter', '鼓舞');
         this._text(spNode, 'Value', frame, { x: 40, y: 0, w: sr.w - 46, h: sr.h }, sr, 11, IVORY, 'right').string = sp.text;
 
-        this._drawOfficerButton(frame, lead, officers.length, ready);
+        this._drawOfficerRow(frame, officers);
     }
 
-    private _drawOfficerButton(frame: BattlePhoneFrame, lead: SupportSlotView | null, count: number, ready: boolean): void {
+    /** 部將整列（無底框）：主將排第一、框加粗；整列是同一顆鈕，點了開副將面板 */
+    private _drawOfficerRow(frame: BattlePhoneFrame, officers: SupportSlotView[]): void {
         const node = this._officerBtn!;
         const rect = frame.layout.buttons.officer!;
         const u = frame.unitsPerPx;
-        node.active = lead !== null;
-        if (!lead) return;
-        this._face(node, frame, rect.w, lead.generalId!, ready);
-        // 角標：還有幾位副將收在裡面
-        const badge = this._child(node, 'More');
-        badge.active = count > 1;
-        if (count > 1) {
-            const g = this._pen(badge);
-            g.fillColor = RED;
-            g.circle(0, 0, 10 * u);
-            g.fill();
-            badge.setPosition((rect.w / 2 - 6) * u, (rect.h / 2 - 6) * u, 0);
-            const box = { x: 0, y: 0, w: 18, h: 16 };
-            this._text(badge, 'Text', frame, box, box, 11, IVORY).string = `+${count - 1}`;
+        const lead = this._host!.commander();
+        const shown = [
+            ...(lead ? [{ generalId: lead.generalId, name: lead.name, title: battleTr('prebattle.role.commander', '主將'), ready: false, commander: true }] : []),
+            ...officers.map((v) => ({ generalId: v.generalId!, name: v.name, title: v.title, ready: v.ready && !!v.activeSkillName, commander: false })),
+        ].slice(0, 5);
+        node.active = shown.length > 0;
+        if (shown.length === 0) return;
+        // 直拿撐滿整列；橫拿只佔用得到的寬度，少擋戰場
+        const portrait = frame.layout.orientation === 'portrait';
+        const gap = portrait ? PHONE_MIN_GAP : PHONE_OFFICER_CELL_GAP;
+        const slots = portrait ? Math.max(4, shown.length) : shown.length;
+        const cellW = portrait ? (rect.w - gap * (slots - 1)) / slots : Math.min(PHONE_OFFICER_CELL, (rect.w - gap * (slots - 1)) / slots);
+        const rowW = portrait ? rect.w : cellW * slots + gap * (slots - 1);
+        this._node('Officer', this._base!, frame, { x: rect.x, y: rect.y, w: rowW, h: rect.h });
+        PremiumGlassPanel.attach(node, { width: rowW * u, height: rect.h * u, bare: true });
+        // 格子夠寬：頭像左、職稱姓名右；否則頭像上、姓名下
+        const beside = cellW >= 80;
+        const size = beside ? 44 : 40;
+        for (let i = 0; i < 5; i++) {
+            const cell = this._child(node, `Officer${i}`);
+            const v = shown[i];
+            cell.active = v !== undefined;
+            if (!v) continue;
+            const box = { x: 0, y: 0, w: cellW, h: rect.h };
+            cell.getComponent(UITransform)!.setContentSize(box.w * u, box.h * u);
+            cell.setPosition((-rowW / 2 + i * (cellW + gap) + cellW / 2) * u, 0, 0);
+            const face = this._child(cell, 'Face');
+            face.getComponent(UITransform)!.setContentSize(size * u, size * u);
+            face.setPosition(beside ? (-cellW / 2 + size / 2) * u : 0, beside ? 3 * u : ((rect.h - size) / 2) * u, 0);
+            this._face(face, frame, size, v.generalId, v.ready, v.commander);
+            const role = this._child(cell, 'Role');
+            role.active = beside;
+            if (beside) {
+                const textW = cellW - size - 2;
+                this._text(cell, 'Role', frame, { x: size + 2, y: 8, w: textW, h: 17 }, box, 11, v.commander ? GOLD : MUTED, 'left').string = v.title;
+                this._text(cell, 'Name', frame, { x: size + 2, y: 27, w: textW, h: 20 }, box, 14, IVORY, 'left').string = v.name;
+            } else {
+                this._text(cell, 'Name', frame, { x: 0, y: rect.h - 16, w: cellW, h: 16 }, box, 12, v.commander ? GOLD : IVORY).string = v.name;
+            }
+            this._readyTag(cell, frame, face.position.x, beside ? (-rect.h / 2 + 7) * u : face.position.y - (size / 2 - 7) * u, v.ready);
         }
-        const tag = this._child(node, 'Ready');
+    }
+
+    private _readyTag(parent: Node, frame: BattlePhoneFrame, x: number, y: number, ready: boolean): void {
+        const u = frame.unitsPerPx;
+        const tag = this._child(parent, 'Ready');
         tag.active = ready;
-        if (ready) {
-            const g = this._pen(tag);
-            g.fillColor = GOLD;
-            g.roundRect(-22 * u, -7 * u, 44 * u, 14 * u, 7 * u);
-            g.fill();
-            tag.setPosition(0, (-rect.h / 2 + 4) * u, 0);
-            const box = { x: 0, y: 0, w: 42, h: 14 };
-            const label = this._text(tag, 'Text', frame, box, box, 11, new Color(60, 36, 8, 255));
-            label.enableOutline = false;
-            label.string = battleTr('battle.phone.can_cast', '可發動');
-        }
+        if (!ready) return;
+        const g = this._pen(tag);
+        g.fillColor = GOLD;
+        g.roundRect(-22 * u, -7 * u, 44 * u, 14 * u, 7 * u);
+        g.fill();
+        tag.setPosition(x, y, 0);
+        tag.setSiblingIndex(parent.children.length - 1);
+        const box = { x: 0, y: 0, w: 42, h: 14 };
+        const label = this._text(tag, 'Text', frame, box, box, 11, new Color(60, 36, 8, 255));
+        label.enableOutline = false;
+        label.string = battleTr('battle.phone.can_cast', '可發動');
     }
 
     // ── 面板 ─────────────────────────────────────────────────
@@ -340,7 +395,7 @@ export class BattlePhoneHud extends Component {
         this._panel = id;
         this._panelSig = '';
         setBattlePhoneOverlayOpen(id !== 'none');
-        this._base?.getChildByName('LogShade')?.destroy();
+        if (this._base?.isValid) this._drop(this._base.getChildByName('LogShade'));
         const overlay = this._overlay;
         if (overlay?.isValid) {
             overlay.destroyAllChildren();
@@ -378,15 +433,17 @@ export class BattlePhoneHud extends Component {
         if (sig === this._panelSig || !this._overlay) return;
         this._panelSig = sig;
         const old = this._overlay.getChildByName('Panel');
-        if (old) { old.removeFromParent(); old.destroy(); }
+        this._drop(old);
         if (this._panel === 'menu') this._drawMenu(frame);
         else if (this._panel === 'help') this._drawHelp(frame);
         else if (this._panel === 'status') this._drawStatus(frame);
         else if (this._panel === 'officer') this._drawOfficers(frame);
+        else if (this._panel === 'skill') this._drawSkill(frame);
     }
 
     private _panelSignature(): string {
         if (this._panel === 'status') return `status|${this._statusText()}`;
+        if (this._panel === 'skill') return `skill|${this._skill?.title}|${this._skill?.body}`;
         if (this._panel === 'officer') return `officer|${JSON.stringify(this._officers().map((v) => [v.generalId, v.name, v.ready, v.cooldownRemaining, v.state, v.activeSkillName]))}`;
         return `${this._panel}|${this._delegateOn()}|${this._hasHint()}`;
     }
@@ -394,7 +451,7 @@ export class BattlePhoneHud extends Component {
     private _panelBox(frame: BattlePhoneFrame, rect: PhoneRect): Node {
         const box = this._node('Panel', this._overlay!, frame, rect);
         box.addComponent(BlockInputEvents);
-        this._plate(this._pen(box), frame, rect);
+        this._glass(box, frame, { x: 0, y: 0, w: rect.w, h: rect.h }, { x: 0, y: 0, w: rect.w, h: rect.h });
         return box;
     }
 
@@ -451,6 +508,24 @@ export class BattlePhoneHud extends Component {
     }
 
     private _drawStatus(frame: BattlePhoneFrame): void {
+        this._drawTextPanel(frame, this._statusText());
+    }
+
+    private _showUltimateHelp(): void {
+        if (!activeBattlePhoneFrame()) return;
+        void this._host?.ultimateHelp().then((help) => {
+            if (!help || !this.isValid || !this._host || !activeBattlePhoneFrame()) return;
+            this._skill = help;
+            this._openPanel('skill');
+        }).catch(() => undefined);
+    }
+
+    private _drawSkill(frame: BattlePhoneFrame): void {
+        if (this._skill) this._drawTextPanel(frame, `${this._skill.title}\n${this._skill.body}`);
+    }
+
+    /** 戰況與奧義說明共用：戰況鈕下方的文字面板，太長就縮字 */
+    private _drawTextPanel(frame: BattlePhoneFrame, content: string): void {
         const from = frame.layout.buttons.status!;
         const u = frame.unitsPerPx;
         const top = from.y + from.h + 8;
@@ -462,7 +537,7 @@ export class BattlePhoneHud extends Component {
         label.verticalAlign = Label.VerticalAlign.TOP;
         label.lineHeight = Math.round(19 * u);
         label.overflow = Label.Overflow.RESIZE_HEIGHT;
-        label.string = this._statusText();
+        label.string = content;
         label.updateRenderData(true);
         const tf = label.node.getComponent(UITransform)!;
         let textH = tf.height / u;
@@ -474,7 +549,8 @@ export class BattlePhoneHud extends Component {
         const rect: PhoneRect = { x: from.x, y: top, w, h: textH + 20 };
         this._node('Panel', this._overlay!, frame, rect);
         label.node.setPosition(0, 0, 0);
-        this._plate(this._pen(box), frame, rect);
+        const local = { x: 0, y: 0, w: rect.w, h: rect.h };
+        this._glass(box, frame, local, local);
     }
 
     private _drawOfficers(frame: BattlePhoneFrame): void {
@@ -590,6 +666,8 @@ export class BattlePhoneHud extends Component {
         const u = frame.unitsPerPx;
         node.addComponent(Button).transition = Button.Transition.NONE;
         const style = BattleButtonStyle.attach(node, { bold: true, ...opts, fontSize: Math.round((opts.fontSize ?? 13) * u), iconSize: Math.round((opts.iconSize ?? 22) * u) });
+        // 退出保留警示紅；其餘換元件底板
+        if (opts.variant !== 'danger') style.setPremiumSkin(opts.variant === 'gold' ? 'primary' : 'glass');
         // 新字串還沒進語系檔時，樣式元件會寫出鍵名，這裡補上後備文字
         const label = style.getLabel();
         if (label && caption) label.string = caption;
@@ -598,7 +676,7 @@ export class BattlePhoneHud extends Component {
     }
 
     /** 圓形頭像＋外圈；可發動時外圈加亮並多一圈光 */
-    private _face(node: Node, frame: BattlePhoneFrame, sizePx: number, generalId: string, ready: boolean): void {
+    private _face(node: Node, frame: BattlePhoneFrame, sizePx: number, generalId: string, ready: boolean, bold = false): void {
         const u = frame.unitsPerPx;
         const d = (sizePx - 6) * u;
         const holder = this._child(node, 'FaceMask');
@@ -618,8 +696,8 @@ export class BattlePhoneHud extends Component {
             ring.circle(0, 0, d / 2 + 4 * u);
             ring.stroke();
         }
-        ring.lineWidth = 3 * u;
-        ring.strokeColor = ready ? GOLD : PLATE_EDGE;
+        ring.lineWidth = (bold ? 5 : 3) * u;
+        ring.strokeColor = ready || bold ? GOLD : PLATE_EDGE;
         ring.circle(0, 0, d / 2 + u);
         ring.stroke();
         const target = sprite;
@@ -656,19 +734,13 @@ export class BattlePhoneHud extends Component {
         return label;
     }
 
-    private _plate(g: Graphics, frame: BattlePhoneFrame, r: PhoneRect): void {
+    /** 元件的輕透底板，墊在 parent 所有內容之下；r 以 within 左上角為原點 */
+    private _glass(parent: Node, frame: BattlePhoneFrame, r: PhoneRect, within: PhoneRect): void {
         const u = frame.unitsPerPx;
-        const w = r.w * u;
-        const h = r.h * u;
-        const radius = Math.min(8 * u, h / 2);
-        g.clear();
-        g.fillColor = PLATE;
-        g.roundRect(-w / 2, -h / 2, w, h, radius);
-        g.fill();
-        g.lineWidth = u;
-        g.strokeColor = PLATE_EDGE;
-        g.roundRect(-w / 2, -h / 2, w, h, radius);
-        g.stroke();
+        const node = this._child(parent, 'Glass');
+        node.setSiblingIndex(0);
+        node.setPosition((r.x + r.w / 2 - within.w / 2) * u, (within.h / 2 - r.y - r.h / 2) * u, 0);
+        PremiumGlassPanel.attach(node, { width: r.w * u, height: r.h * u });
     }
 
     private _bar(g: Graphics, frame: BattlePhoneFrame, box: PhoneRect, r: PhoneRect, ratio: number, color: Color, fromRight: boolean): void {
@@ -677,13 +749,13 @@ export class BattlePhoneHud extends Component {
         const y = (box.h / 2 - r.y - r.h) * u;
         const w = r.w * u;
         const h = r.h * u;
-        g.fillColor = new Color(38, 24, 20, 255);
-        g.roundRect(x, y, w, h, 3 * u);
+        g.fillColor = BAR_TRACK;
+        g.roundRect(x, y, w, h, h / 2);
         g.fill();
         const fill = w * Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
         if (fill < 1) return;
         g.fillColor = color;
-        g.roundRect(fromRight ? x + w - fill : x, y, fill, h, Math.min(3 * u, fill / 2));
+        g.roundRect(fromRight ? x + w - fill : x, y, fill, h, Math.min(h / 2, fill / 2));
         g.fill();
     }
 }
