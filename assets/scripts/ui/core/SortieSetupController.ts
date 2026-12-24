@@ -282,7 +282,7 @@ export class SortieSetupController {
             pickLeadLabel: t('sortie.commander.pick'),
             deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
             pickDeckLabel: t('sortie.deck.pick'),
-            tallyOverviewLabel: t('ui.tally.overview.open'),
+            tallyOverviewLabel: this._tr('ui.tally.overview.open', '虎符總覽'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: t('sortie.none'),
             strategistInfo: t('sortie.strategist.info'),
