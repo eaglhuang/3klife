@@ -21,12 +21,12 @@
       "battle.ougi.hint.ult_sima_yi_3": "Heart Theft: strong foes keep defecting; those nearby lose morale",
       "battle.ougi.hint.ult_zhuge_liang_4": "Empty Fort: foes fall back for 3 turns and move slower",
       "battle.ougi.hint.ult_zhang_fei_5": "War God of Changban: Zhang Fei roars; nearby foes take heavy damage for 4 turns",
-      "battle.ougi.hint.ult_sun_quan_5": "Founding of Wu: the Yangtze is sealed; foes send only 1 squad per turn this turn and the next 2",
+      "battle.ougi.hint.ult_sun_quan_5": "River sealed: foes get 1 squad/turn for 3 turns",
       "ultimate.desc.ult_lu_bu_5": "For 3 turns, deal pure damage equal to 80% of max troops to one enemy each turn.",
       "ultimate.desc.ult_sima_yi_3": "For 4 turns, each turn turns 1 enemy for 4 turns and lowers morale around it.",
       "ultimate.desc.ult_zhuge_liang_4": "For 3 turns, all enemies fall back 1 tile and are slowed.",
       "ultimate.desc.ult_zhang_fei_5": "Immune to control; nearby enemies take 15% of max troops as shock damage for 4 turns.",
-      "ultimate.desc.ult_sun_quan_5": "Doubles allied river and plain bonuses for 3 turns; this turn and the next 2, enemies reinforce at most 1 squad per turn."
+      "ultimate.desc.ult_sun_quan_5": "River/plain bonus x2 (3 turns); foes 1 squad/turn."
     },
     "ja": {
       "battle.ougi.hint.ult_cao_cao_5": "天下帰心：敵の一部が心服し、その場で寝返る",
