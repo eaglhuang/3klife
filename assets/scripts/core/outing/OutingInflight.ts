@@ -78,6 +78,16 @@ export function peekInflight(store: InflightStore): OutingInflight | null {
     }
 }
 
+/**
+ * 強制關閉的自動撤退結算參數（總PM 定案：一律不扣民心，走 voluntary 同一套）。
+ * 打輸已當場結算的不經過這裡。
+ */
+export function forcedCloseSettle(snap: Pick<OutingInflight, 'wins' | 'stages' | 'rewardMult'>): {
+    wins: number; stages: number; rewardMult: number; perfect: boolean; retreated: true; voluntary: true;
+} {
+    return { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true, voluntary: true };
+}
+
 /** 正常結束或撤退後呼叫：出巡已結算，不該再被大廳當成強制關閉 */
 export function clearInflight(store: InflightStore): void {
     try { store.removeItem(OUTING_INFLIGHT_KEY); } catch { /* 忽略 */ }
