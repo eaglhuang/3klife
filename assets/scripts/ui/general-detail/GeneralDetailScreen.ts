@@ -149,7 +149,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
     private _busy = false;
     /** 直屏技能頁點開的小卡（戰法 t0、奧義 a0、與你 you）；空字串＝沒開 */
-    private _bubble = '';
+    private _openBubble = '';
     /** 蓋在頭像上的小牌（關係類別），要比頭像晚建立 */
     private readonly _over: Graphics;
     /** 停留計時：開啟、換人、關閉、切前後景時接線 */
@@ -314,7 +314,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const prev = this._page;
         this._page = page;
         this._popup = null;
-        this._bubble = '';
+        this._openBubble = '';
         this._pages.tactics = this._pages.ultimates = this._pages.life = this._pages.bonds = 0;
         if (prev === 'gear' && page !== 'gear') this.detachEmbed();
         this.refresh();
@@ -365,7 +365,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
         const hero = L.portrait && this._page === 'stats';
         const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds');
-        if (!tall) this._bubble = '';
+        if (!tall) this._openBubble = '';
         if (!hero && !tall) {
             this._showFigure(ctx, { x: L.figure.x + L.figure.w / 2, y: L.figure.y, h: 1200 }, L.art);
             if (L.sheet) {
@@ -474,13 +474,13 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const R = tallRects(L);
         const view = buildSkills(ctx);
         const toggle = (key: string) => (): void => {
-            this._bubble = this._bubble === key ? '' : key;
+            this._openBubble = this._openBubble === key ? '' : key;
             this.refresh();
         };
         const rail = pageOf(view.tactics, this._pages.tactics, RAIL_PER_PAGE);
         rail.items.forEach((move, i) => {
             const at = rail.page * RAIL_PER_PAGE + i;
-            this._round(`tactic${i}`, R.rail[i], '', toggle(`t${at}`), this._bubble === `t${at}` ? 'ur' : 'ssr', 'ic_skills');
+            this._round(`tactic${i}`, R.rail[i], '', toggle(`t${at}`), this._openBubble === `t${at}` ? 'ur' : 'ssr', 'ic_skills');
             this._capsule(R.caps[i]);
             this._text(`tacticName${i}`, move.name, this._inset(R.caps[i], 10), 28, K.text, 'center', true);
             this._hot(`tacticCap${i}`, R.caps[i], toggle(`t${at}`));
@@ -566,14 +566,14 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._text('youValue', view.valueText, { x: you.x + 10, y: you.y + 82, w: you.w - 20, h: 34 }, 26, K.sub, 'center');
         this._bar({ x: you.x + 14, y: you.y + you.h - 34, w: you.w - 28, h: 20 }, view.ratio);
         this._hot('youCard', view.hint ? you : null, () => {
-            this._bubble = this._bubble === 'you' ? '' : 'you';
+            this._openBubble = this._openBubble === 'you' ? '' : 'you';
             this.refresh();
         });
     }
 
     /** 點了才出現的小卡；不壓暗畫面，點卡片本身收掉 */
     private _renderBubble(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
-        const key = this._bubble;
+        const key = this._openBubble;
         if (!key) return;
         const R = tallRects(L);
         const at = Number(key.slice(1));
@@ -616,7 +616,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._text('bubName', name, { x: card.x + 20, y: card.y + 12, w: card.w - 40, h: 48 }, 36, K.gold, 'center', true);
         this._paragraph('bubBody', body, { x: card.x + 24, y: card.y + 66, w: card.w - 48, h: card.h - 80 }, 28, K.text, 'center');
         this._hot('bubble', card, () => {
-            this._bubble = '';
+            this._openBubble = '';
             this.refresh();
         });
         this._layer = this._root;
