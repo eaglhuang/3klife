@@ -48,6 +48,8 @@ export interface OutingRun {
     laneKind?: 'steady' | 'wild';
     /** 岔路：最近一次選岔路時的段序（與 stageIndex 相同代表這一段已選過） */
     laneStage?: number;
+    /** 出巡地區代號（地區事件優先抽卡用）；沒有就是一般卡池 */
+    region?: string;
 }
 
 export interface OutingStageLog {
@@ -80,7 +82,7 @@ function laneRoleFor(run: OutingRun): OutingRole | undefined {
 
 export function currentCard(pool: OutingCardPool, run: OutingRun): OutingCard | null {
     if (isFinished(run)) return null;
-    return pickCard(pool, { family: run.family, usedIds: run.usedIds, stageIndex: run.stageIndex, seed: run.seed, role: laneRoleFor(run) });
+    return pickCard(pool, { family: run.family, usedIds: run.usedIds, stageIndex: run.stageIndex, seed: run.seed, role: laneRoleFor(run), region: run.region });
 }
 
 const PERSONALITY_BONUS: Record<OutingPersonality, Record<OutingFamily, number>> = {
