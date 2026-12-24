@@ -1,0 +1,8 @@
+{
+  "ui.academy.outingresult.heading": "外出",
+  "ui.academy.outingresult.help": "外出で気分と気力が回復。時には出会いや出来事も。数字は今回の変化です。",
+  "ui.academy.outingresult.encounter": "{0}に会った　好感 {1}",
+  "ui.academy.outingresult.close": "閉じる",
+  "ui.academy.outingresult.mood": "気分",
+  "ui.academy.outingresult.energy": "気力"
+}

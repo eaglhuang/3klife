@@ -1,0 +1,8 @@
+{
+  "ui.academy.outingresult.heading": "Outing",
+  "ui.academy.outingresult.help": "Outings lift mood and energy, and may bring encounters. Numbers show changes.",
+  "ui.academy.outingresult.encounter": "Met {0}  Favor {1}",
+  "ui.academy.outingresult.close": "Close",
+  "ui.academy.outingresult.mood": "Mood",
+  "ui.academy.outingresult.energy": "Energy"
+}
