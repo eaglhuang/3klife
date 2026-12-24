@@ -30,6 +30,7 @@ import {
     type FishingRun,
 } from '../../../core/life/work/FishingMiniGameRules';
 import { UX_BOX, UX_BUTTON, UX_TEXT } from '../../coreux/UxStyle';
+import { HerbMiniGameView } from './HerbMiniGameView';
 import {
     createWorkFeelState, judgeFromPoints, stepWorkFeel, WORK_FEEL_COMBO_KEY, type WorkFeelCue, type WorkFeelState,
 } from '../../../core/life/work/WorkMiniGameFeel';
@@ -42,6 +43,8 @@ export type WorkMiniGameDone = (result: { grade: WorkMiniGrade } | null) => void
 type Kind = 'smithy' | 'fishing';
 
 const SMITHY_SHOP = 'mkt_smithy';
+/** 採藥打工（4×3 格）：畫面在 HerbMiniGameView.ts */
+const PHARMACY_SHOP = 'mkt_pharmacy';
 /** 釣魚打工掛的地點 id：沿用 v13 既有的渡口碼頭 out_ferry（life.scene.out_ferry 四語已有）。 */
 const FISHING_SHOP: string | null = 'out_ferry';
 const FALLBACK_W = 720;
@@ -565,6 +568,13 @@ class WorkMiniGameView extends Component {
  * host 是要掛畫面的節點；畫面會加在 host 底下，結束或離開後自行銷毀。
  */
 export function openWorkMiniGame(host: Node, opts: WorkMiniGameOpts, onDone: WorkMiniGameDone): void {
+    if (opts.shopId === PHARMACY_SHOP) {
+        const herbRoot = new Node('HerbMiniGame');
+        herbRoot.layer = host.layer;
+        host.addChild(herbRoot);
+        herbRoot.addComponent(HerbMiniGameView).setup(herbRoot, opts, onDone);
+        return;
+    }
     const kind = kindOf(opts.shopId);
     if (kind === null) {
         onDone(null);
