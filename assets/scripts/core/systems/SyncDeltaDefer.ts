@@ -14,12 +14,16 @@ export const NEW_SAVE_ROOTS: readonly string[] = ['stable', 'lifeBonds', 'lifeCh
 /** 必須一起延後、一起送的欄位組（字典與其明細、總結缺一不可；舊伺服器只收到明細會對不上編號） */
 export const SAVE_ROOT_GROUPS: readonly (readonly string[])[] = [['lordDict', 'lordDeeds', 'lordSum']];
 
+/** 單向依賴：lifeProfile 的對象用 lordDict 編號，字典延後它也要延後；只有它被拒時不連坐字典 */
+const DICT_DEPENDENT_ROOT = 'lifeProfile';
+
 /** 有一個欄位屬於某組，整組一起回傳；不屬於任何組的原樣 */
 export function expandDeferredRoots(roots: readonly string[]): string[] {
     const out = new Set(roots);
     for (const group of SAVE_ROOT_GROUPS) {
         if (group.some((r) => out.has(r))) group.forEach((r) => out.add(r));
     }
+    if (out.has('lordDict')) out.add(DICT_DEPENDENT_ROOT);
     return Array.from(out);
 }
 

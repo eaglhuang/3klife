@@ -8,6 +8,8 @@ import { EventSystem } from '../assets/scripts/core/systems/EventSystem';
 import { expandDeferredRoots, patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots, NEW_SAVE_ROOTS } from '../assets/scripts/core/systems/SyncDeltaDefer';
 import { SYNC_PATCH_ROOT_KEYS } from '../server/schema/sync06-patch-whitelist';
 import type { SyncJsonPatch } from '../shared/protocols';
+import { DeltaPatchBuilder } from '../assets/scripts/core/services/DeltaPatchBuilder';
+import { addLifeEvent, readLifeProfile, updateLifeProfile, type LifeProfileState } from '../assets/scripts/shared/LifeProfileStore';
 import { sys } from 'cc';
 
 const realFetch: typeof fetch | undefined = (globalThis as any).fetch;
@@ -125,11 +127,56 @@ export function createSyncDeltaDeferSuite(): TestSuite {
         assert.equals(1, split.send.length, '只有 roster 照常送');
         assert.equals('/roster', split.send[0].path, '其餘存檔照常');
         const deferred = new Set(expandDeferredRoots(split.held.map((p) => patchRoot(p.path)!)));
-        assert.equals(3, deferred.size, '三欄都延後');
+        assert.equals(4, deferred.size, '三欄與 lifeProfile 都延後');
         const save = { roster: [], lordDict: '1|x|a', lordDeeds: { g1: '1|1|1|0|' }, lordSum: { g1: 's' } };
         const next = withDeferredRoots(split.send, deferred, save).map((p) => p.path).sort().join(',');
         assert.equals('/lordDeeds,/lordDict,/lordSum,/roster', next, '補送時三欄一起帶');
-        assert.equals(3, expandDeferredRoots(['lordDict']).length, '只點名字典也整組延後');
+        assert.equals(4, expandDeferredRoots(['lordDict']).length, '只點名字典也整組延後');
+    });
+
+    suite.test('舊伺服器只拒收 lordDict、收得下 lifeProfile：讀回的人生檔案與字典一致；升級後補齊', async () => {
+        assert.isDefined(realFetch);
+        const local: LifeProfileState = {};
+        updateLifeProfile(local, 'g1', 'fine', (p) => addLifeEvent(p, { type: 'sworn', season: 1, target: 'g2' }));
+        const expected = JSON.stringify(readLifeProfile(local, 'g1'));
+        assert.isTrue(!!local.lordDict && expected.includes('g2'), '前提：大事對象經字典編號');
+
+        let old = true;
+        let server: Record<string, unknown> = { discoveryLevel: 1 };
+        const readBack = () => readLifeProfile(server as LifeProfileState, 'g1');
+        (sys as any).getNetworkType = () => sys.NetworkType.LAN;
+        sys.localStorage.clear();
+        const events = new EventSystem();
+        const net = new NetworkService();
+        const sync = new SyncManager();
+        net.setup(events);
+        sync.setServerUrl('http://old.example');
+        sync.setup(events, net);
+        await sync.whenHydrated();
+        (net as any)._isOnline = true;
+        (globalThis as any).fetch = async (_url: string, init: { body: string }) => {
+            const patches = (JSON.parse(init.body) as { patches: SyncJsonPatch[] }).patches;
+            const bad = old ? patches.findIndex((p) => patchRoot(p.path) === 'lordDict') : -1;
+            if (bad >= 0) {
+                return { ok: false, status: 400, json: async () => ({ success: false, message: `Patch #${bad} path is outside the save whitelist.` }), clone() { return this; } };
+            }
+            server = DeltaPatchBuilder.applyStrict(server, patches) as Record<string, unknown>;
+            return { ok: true, status: 200, json: async () => ({ success: true, newHash: 'H', newSessionSecret: 'S' }), clone() { return this; } };
+        };
+        try {
+            const cur = { discoveryLevel: 2, ...local };
+            assert.equals('synced', (await sync.syncDelta({ discoveryLevel: 1 }, cur)).status);
+            assert.equals(2, server.discoveryLevel as number, '其他欄位照送');
+            const got = readBack();
+            assert.isTrue(got === null || JSON.stringify(got) === expected, `伺服器讀回不一致：${JSON.stringify(got)}`);
+            old = false;
+            assert.equals('synced', (await sync.syncDelta(cur, { ...cur, discoveryLevel: 3 })).status);
+            assert.equals(expected, JSON.stringify(readBack()), '升級後讀回與本機一致');
+            assert.isFalse(sync.getDeferredRoots().some((r) => r === 'lordDict' || r === 'lifeProfile'), '補送後不再待補');
+        } finally {
+            (globalThis as any).fetch = realFetch;
+            await sync.flushLocalState();
+        }
     });
 
     return suite;
