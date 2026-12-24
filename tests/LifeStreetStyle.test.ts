@@ -2,7 +2,8 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { bigHeadSize, lifeStreetStyle, longStreetFit, longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { bigHeadSize, bigHeadTagPx, lifeStreetStyle, LONG_STREET_ROAD, longStreetFeetBand, longStreetFit, longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { spreadLandscapeFigures } from '../assets/scripts/ui/life/LifeStreetSpread';
 
 export function createLifeStreetStyleSuite(): TestSuite {
     const suite = new TestSuite('LifeStreetStyle / 大街第二層版面');
@@ -28,6 +29,43 @@ export function createLifeStreetStyleSuite(): TestSuite {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
         assert.isTrue(src.indexOf('this.isBigHeadStreet() ? null : this.walkSheetOf(a.id)') >= 0);
         assert.isTrue(src.indexOf('return !!this.opts.visit && lifeStreetStyle.bigHead;') >= 0);
+    });
+
+    suite.test('腳站帶：在路面裡（名牌留在石板路上），上緣不到下排店門口線之上', () => {
+        for (const [w, h] of [[412, 892], [892, 412]]) {
+            const ww = longStreetWorldWidth(w, h);
+            const fit = longStreetFit(ww, h);
+            const tag = bigHeadTagPx(h, w < h);
+            const band = longStreetFeetBand(ww, h, tag);
+            const roadBottom = fit.y + LONG_STREET_ROAD.bottom * fit.k;
+            const roadTop = fit.y + LONG_STREET_ROAD.top * fit.k;
+            assert.isTrue(band.bottom <= band.top);
+            assert.isTrue(band.top <= roadTop + 0.01);
+            assert.isTrue(band.bottom >= Math.min(roadBottom + tag, roadTop) - 0.01);
+            assert.isTrue(band.bottom >= roadBottom - 0.01);
+        }
+    });
+
+    suite.test('站位：大頭版面的每位腳都落在腳站帶內，不站進下排店面', () => {
+        for (const [w, h] of [[892, 412], [412, 892]]) {
+            const ww = longStreetWorldWidth(w, h);
+            const band = longStreetFeetBand(ww, h, bigHeadTagPx(h, w < h));
+            const spots = spreadLandscapeFigures(['a', 'b', 'c', 'd'], w, h, band);
+            const ids = Object.keys(spots);
+            assert.isTrue(ids.length === 4);
+            for (const id of ids) {
+                const sp = spots[id];
+                assert.isTrue(sp.y >= band.bottom - 0.01 && sp.y <= band.top + 0.01);
+                assert.isTrue(sp.yard.y >= band.bottom - 0.01 && sp.yard.y + sp.yard.h <= band.top + 0.01);
+            }
+        }
+    });
+
+    suite.test('說話頁底圖：新版用長街底圖或店內圖，舊版開關維持原樣', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+        assert.isTrue(src.indexOf('return (inShop ?? LONG_STREET_BG).replace') >= 0);
+        assert.isTrue(src.indexOf('LONG_STREET_BG = ') >= 0);
+        assert.isTrue(src.indexOf('const inShop = this.isShopInterior() ? sceneArtPath(this.practiceSceneId) : null;') >= 0);
     });
 
     return suite;

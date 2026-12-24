@@ -73,7 +73,7 @@ import { loadWalkSheetTexture, releaseWalkSheetTextures } from '../../../shared/
 import { findWalkSheet, type WalkSheetConfig, type WalkSheetManifest } from '../../../shared/presentation/anim/WalkSheetModel';
 import walkSheetsJson from '../../../../resources/data/life-walk-sheets.json';
 import { LifeWalkSheetFigure } from './LifeWalkSheetFigure';
-import { bigHeadSize, lifeStreetStyle, longStreetWorldWidth } from '../LifeStreetStyle';
+import { bigHeadSize, bigHeadTagPx, lifeStreetStyle, longStreetFeetBand, longStreetWorldWidth } from '../LifeStreetStyle';
 import { bigHeadPathOf, LifeStreetBigHead } from './LifeStreetBigHead';
 import { LifeStreetLongArt } from './LifeStreetLongArt';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
@@ -335,6 +335,8 @@ const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
+/** 第二層長街底圖（左半張；UxPainter 格式，不含 /spriteFrame） */
+const LONG_STREET_BG = 'life/mkt/mkt_L1_left';
 const STREET_DAILY_ACTS: boolean = false;
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 /** 新版「走過去聊」換掉現有聊天入口（預設關，PM 12/17） */
@@ -2395,8 +2397,12 @@ export class LifeProtoScene extends Component {
         });
     }
 
-    /** 大街底圖：直式用直式街景，橫式用一般大街；路徑去掉 /spriteFrame（UxPainter 會自己補） */
+    /** 大街底圖：第二層版面用長街底圖（人在店裡就用店內圖）；舊版直式用直式街景，橫式用一般大街；路徑去掉 /spriteFrame（UxPainter 會自己補） */
     private streetStoryBg(): string {
+        if (this.isBigHeadStreet()) {
+            const inShop = this.isShopInterior() ? sceneArtPath(this.practiceSceneId) : null;
+            return (inShop ?? LONG_STREET_BG).replace(/\/spriteFrame$/, '');
+        }
         const path = this.isStreetPortrait() ? PORTRAIT_STREET_ART : (sceneArtPath(STREET_SCENE_ID) ?? '');
         return path.replace(/\/spriteFrame$/, '');
     }
@@ -2732,6 +2738,12 @@ export class LifeProtoScene extends Component {
         return !!this.opts.visit && lifeStreetStyle.bigHead;
     }
 
+    /** 大頭版面的長街腳站帶（畫面座標，y 向上）；舊版或不是玩家的大街回 undefined（沿用原本的走動帶） */
+    private feetBand(worldW: number): { bottom: number; top: number } | undefined {
+        if (!this.isBigHeadStreet() || !this.isPlayerStreet()) return undefined;
+        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, this.isStreetPortrait()));
+    }
+
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
     private streetWorldW(): number {
         const base = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
@@ -2745,7 +2757,7 @@ export class LifeProtoScene extends Component {
         // 橫式只排「站在大街上」的人；店裡的人不佔格（否則街上的人會擠在左邊）
         if (!this.layout.portrait) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
-            const spots = spreadLandscapeFigures(onStreet, this.w, this.h);
+            const spots = spreadLandscapeFigures(onStreet, this.w, this.h, this.feetBand(this.streetWorldW()));
             // 排不下的（超過上限）不站出來，改列頭像欄
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
@@ -3663,8 +3675,11 @@ export class LifeProtoScene extends Component {
         this.panX = widened ? clampPan(portrait ? ww : 0, ww, w) : clampPan(this.panX, ww, w);
         const base = layoutStreet(ww, h, this.cfg);
         this.streetBandOn = this.isPlayerStreet();
-        this.layout = portrait ? squeezeToWalkBand(base, h)
-            : this.streetBandOn ? squeezeToWalkBand(base, h, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP) : base;
+        const feet = this.feetBand(ww);
+        const from = feet ? (feet.bottom + h / 2) / h : undefined;
+        const to = feet ? (feet.top + h / 2) / h : undefined;
+        this.layout = portrait ? (from !== undefined && to !== undefined ? squeezeToWalkBand(base, h, from, to) : squeezeToWalkBand(base, h))
+            : this.streetBandOn ? squeezeToWalkBand(base, h, from ?? LANDSCAPE_WALK_BOTTOM, to ?? LANDSCAPE_WALK_TOP) : base;
         const L = this.layout;
         this.worldNode.setPosition(this.panX, 0, 0);
         this.placeSceneArt();
