@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
 import { createMotionState, tickChat, type MotionField, type MotionPerson } from '../assets/scripts/ui/life/LifeStreetMotion';
-import { itemsAt, miniBeats, periodOfSlot, pickMini, poseAt, type MiniBeat, type MiniFile, type MiniItem } from '../assets/scripts/ui/life/LifeMiniModel';
+import { itemsAt, miniBeats, periodOfSlot, pickMini, pickWeatherMini, pickWorkMini, poseAt, weatherPoolOf, type MiniBeat, type MiniFile, type MiniItem } from '../assets/scripts/ui/life/LifeMiniModel';
 
 const file = JSON.parse(fs.readFileSync('assets/resources/data/life-mini-interactions.json', 'utf8')) as MiniFile;
 const OPS = ['in', 'fwd', 'ret', 'chase', 'leave', 'back', 'face', 'hop', 'hop2', 'squash', 'stretch', 'sway', 'spin', 'still', 'crouch', 'rise'];
@@ -59,6 +59,51 @@ export function createLifeMiniModelSuite(): TestSuite {
         state.chat!.t = 0;
         tickChat(state, field, people, 5, { blocked: false, walkSpeed: 100, rnd: () => 0, hold: true });
         assert.equals(0, state.chat!.t);
+    });
+
+    const EMOTES = ['heart', 'anger', 'sweat', 'exclaim', 'question', 'music', 'starry', 'dizzy', 'fire', 'snicker'];
+
+    suite.test('打工與天氣轉換完整：id、3 拍、合法動作與既有圖示、單雙人', () => {
+        const work = ['tea', 'smi', 'pha', 'tav'].reduce((l: string[], k) => l.concat([1, 2, 3].map((n) => `job_${k}_${n}`)), []);
+        assert.equals(work.join(), file.work.map((i) => i.id).join());
+        const wx = ['rain', 'snow', 'sakura', 'maple', 'fog', 'thunder'].reduce((l: string[], k) => l.concat([1, 2, 3, 4].map((n) => `wx_${k}_${n}`)), []);
+        assert.equals(wx.join(), file.weather.map((i) => i.id).join());
+        assert.equals('60,90,120,60,90,60,120,90,90,120,60,90,90,120,60,90,60,90,120,90,45,60,90,60', file.weather.map((i) => i.cooldownSec).join());
+        [...file.work, ...file.weather].forEach((i) => {
+            assert.equals(3, i.beats.length, i.id);
+            i.beats.forEach((b) => {
+                b.a.concat(b.b).forEach((op) => assert.isTrue(OPS.indexOf(op) >= 0, `${i.id} ${op}`));
+                assert.isTrue(b.a.length > 0 && EMOTES.indexOf(b.ia) >= 0, i.id);
+                if (i.actors === 2) assert.isTrue(b.b.length > 0 && EMOTES.indexOf(b.ib) >= 0, i.id);
+                else assert.equals('', b.b.join() + b.ib, i.id);
+            });
+        });
+    });
+
+    suite.test('打工依店與結果挑一則；沒資料的店回 null', () => {
+        const jobs = JSON.parse(fs.readFileSync('assets/resources/data/life-work-jobs.json', 'utf8')) as { jobs: Record<string, unknown> };
+        file.work.forEach((i) => assert.isTrue(!!jobs.jobs[i.shop], i.id));
+        assert.equals('job_smi_2', pickWorkMini(file.work, 'mkt_smithy', 'flop')!.id);
+        assert.equals(null, pickWorkMini(file.work, 'mkt_grocery', 'ok'));
+    });
+
+    suite.test('天氣：池子跟著畫面粒子；冷卻節流；雙人要夠近且交情符合', () => {
+        assert.equals('lightning', weatherPoolOf(['rain', 'lightning']));
+        assert.equals('snow', weatherPoolOf(['snow']));
+        assert.equals(null, weatherPoolOf([]));
+        const people = [{ id: 'x', personality: 'Loyal' as const }, { id: 'y', personality: 'Loyal' as const }];
+        const pick = (pool: 'rain' | 'maple', now: number, last: Record<string, number>, near = true, rel: 'stranger' | 'rival' = 'stranger') =>
+            pickWeatherMini(file.weather, pool, people, () => rel, () => near, now, last, () => 0);
+        const last: Record<string, number> = {};
+        const seen: string[] = [];
+        for (let p = pick('rain', 0, last); p; p = pick('rain', 0, last)) { last[p.item.id] = 0; seen.push(p.item.id); }
+        assert.equals(4, seen.length);
+        assert.equals(null, pick('rain', 59, last));
+        assert.isTrue(['wx_rain_1', 'wx_rain_4'].indexOf(pick('rain', 60, last)!.item.id) >= 0);
+        const onlyPair = { wx_maple_1: 0, wx_maple_3: 0, wx_maple_4: 0 };
+        assert.equals(null, pick('maple', 1, onlyPair));
+        assert.equals(null, pick('maple', 1, onlyPair, false, 'rival'));
+        assert.equals('wx_maple_2', pick('maple', 1, onlyPair, true, 'rival')!.item.id);
     });
 
     return suite;

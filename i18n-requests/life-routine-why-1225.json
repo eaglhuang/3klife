@@ -1,0 +1,341 @@
+{
+  "task": "life-routine-why-1225",
+  "requests": [
+    {
+      "key": "life.routine.rt_child_01.morning.why",
+      "zhTW": "好奇早市熱鬧",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・好動作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_01.noon.why",
+      "zhTW": "精力充沛想動一動",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・好動作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_01.evening.why",
+      "zhTW": "天暗歸家",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・好動作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_01.lateNight.why",
+      "zhTW": "體力見底",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・好動作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_02.morning.why",
+      "zhTW": "聞到香味走不動路",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・貪吃作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_02.noon.why",
+      "zhTW": "直奔飯菜最香處",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・貪吃作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_02.evening.why",
+      "zhTW": "吃飽想歇息",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・貪吃作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_02.lateNight.why",
+      "zhTW": "準備明日再吃",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・貪吃作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_03.morning.why",
+      "zhTW": "避開嘈雜大街",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・孤僻作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_03.noon.why",
+      "zhTW": "喜歡獨處",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・孤僻作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_03.evening.why",
+      "zhTW": "只對親人放鬆",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・孤僻作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_child_03.lateNight.why",
+      "zhTW": "安穩入眠",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：幼年・孤僻作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.morning.why",
+      "zhTW": "想早早超過同窗",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・好勝作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.noon.why",
+      "zhTW": "目標考評名列前茅",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・好勝作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.evening.why",
+      "zhTW": "狀態好趁熱打鐵",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・好勝作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_01.lateNight.why",
+      "zhTW": "預備明日晨操",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・好勝作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.morning.why",
+      "zhTW": "注重出門儀態",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・愛面子作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.noon.why",
+      "zhTW": "享受旁人注視",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・愛面子作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.evening.why",
+      "zhTW": "維持體面風範",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・愛面子作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_02.lateNight.why",
+      "zhTW": "明天也要好看",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・愛面子作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.morning.why",
+      "zhTW": "清靜好整理思緒",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・孤僻作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.noon.why",
+      "zhTW": "不想與人寒暄",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・孤僻作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.evening.why",
+      "zhTW": "慢慢平復情緒",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・孤僻作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_youth_03.lateNight.why",
+      "zhTW": "睡不著想獨處",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：少年・孤僻作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.morning.why",
+      "zhTW": "早起提振士氣",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・豪爽作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.noon.why",
+      "zhTW": "習慣親手打理",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・豪爽作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.evening.why",
+      "zhTW": "豪氣暢談聯絡感情",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・豪爽作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_01.lateNight.why",
+      "zhTW": "責任心強不放心",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・豪爽作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.morning.why",
+      "zhTW": "趕著準時去吃午膳",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・貪吃作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.noon.why",
+      "zhTW": "吃飽才有力氣辦事",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・貪吃作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.evening.why",
+      "zhTW": "順路搜羅小點心",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・貪吃作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_02.lateNight.why",
+      "zhTW": "吃太飽懶得走回府",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・貪吃作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.morning.why",
+      "zhTW": "眾人面前展現氣度",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・愛面子作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.noon.why",
+      "zhTW": "喜歡成為焦點",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・愛面子作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.evening.why",
+      "zhTW": "愛去人多熱鬧處",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・愛面子作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_prime_03.lateNight.why",
+      "zhTW": "今日風光收尾",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：壯年・愛面子作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.morning.why",
+      "zhTW": "習慣清早醒神",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・沈穩作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.noon.why",
+      "zhTW": "整理畢生見聞",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・沈穩作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.evening.why",
+      "zhTW": "避開喧鬧",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・沈穩作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_01.lateNight.why",
+      "zhTW": "頤養天年",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・沈穩作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.morning.why",
+      "zhTW": "就愛這口老滋味",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・貪吃作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.noon.why",
+      "zhTW": "固定午間享受",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・貪吃作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.evening.why",
+      "zhTW": "吃喝兼聽消息",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・貪吃作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_02.lateNight.why",
+      "zhTW": "滿足度過一日",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・貪吃作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.morning.why",
+      "zhTW": "圖個清靜",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・孤僻作息的早上。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.noon.why",
+      "zhTW": "不愛逛熱鬧市集",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・孤僻作息的中午。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.evening.why",
+      "zhTW": "安享靜謐",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・孤僻作息的傍晚。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    },
+    {
+      "key": "life.routine.rt_elder_03.lateNight.why",
+      "zhTW": "夜深更覺心安",
+      "screen": "life-profile",
+      "maxWidth": 24,
+      "note": "人生檔案「今天」點活動列展開的「為什麼去」：老年・孤僻作息的深夜。整句、可換行、非台詞；版面留 1.5 倍寬。"
+    }
+  ]
+}

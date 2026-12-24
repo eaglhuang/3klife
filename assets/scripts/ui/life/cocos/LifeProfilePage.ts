@@ -20,7 +20,7 @@ import { lifeColor, qHeadPath, type LifeColorName } from './LifeLayerUi';
 import { LifePageBase } from './LifePageBase';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
-import { LIFE_ROUTINE_ZH } from './LifeRoutineText';
+import { LIFE_ROUTINE_ZH, routineWhyKey } from './LifeRoutineText';
 import type { Translate } from './LifePanelView';
 import { cropFace, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
@@ -79,6 +79,7 @@ export class LifeProfilePage extends LifePageBase {
     private readonly breathing: Node[] = [];
     private gift: GiftPickPanel | null = null;
     private picked = -1;
+    private whyOpen = false;
     private said = '';
     private sayLabel: Label | null = null;
     private me = '';
@@ -215,8 +216,13 @@ export class LifeProfilePage extends LifePageBase {
         top -= barH + gap;
         if (this.allEvents) { this.renderAllEvents(d, d.events, top); return; }
 
-        top = this.renderScene(d, top, h * 0.28) - gap;
-        top = this.renderToday(d, top, h * 0.14) - gap;
+        // 展開「為什麼去」時，今天卡片加高的部分由上段場景讓出
+        const list = d.timeline;
+        const shown = d.timelineNeed ? undefined : list[this.picked] ?? list.find((s) => s.current);
+        const why = this.whyOpen ? routineWhyKey(shown?.activityKey) : null;
+        const whyH = why ? h * 0.05 : 0;
+        top = this.renderScene(d, top, h * 0.28 - whyH) - gap;
+        top = this.renderToday(d, top, h * 0.14, why, whyH) - gap;
         top = this.renderEvents(d, top, h * 0.195) - gap;
 
         const bondH = h * 0.14;
@@ -332,26 +338,33 @@ export class LifeProfilePage extends LifePageBase {
     }
 
     /** 今天：一排圓點時間軸；現在這格永遠看得到，其餘依熟悉度 */
-    private renderToday(d: LifeProfileData, top: number, height: number): number {
+    private renderToday(d: LifeProfileData, top: number, height: number, why: string | null, whyH: number): number {
         const cw = this.colW;
         const x = -cw / 2;
-        const y = this.card('Today', top, height);
-        this.heading('TodayTitle', this.zh('life.file.today'), x, y + height * 0.73, cw * 0.3, height * 0.22);
+        const y = this.card('Today', top, height + whyH);
+        const headY = y + whyH + height * 0.73;
+        this.heading('TodayTitle', this.zh('life.file.today'), x, headY, cw * 0.3, height * 0.22);
+        if (why) this.line('TodayWhy', this.tr(why, LIFE_ROUTINE_ZH[why]), x + cw * 0.03, y + height * 0.72, cw * 0.94, whyH, height * 0.11, color('lifeTealDeep'));
         const list = d.timeline;
         const go = this.host.go;
         const need = d.timelineNeed;
         const sel = need ? undefined : list[this.picked];
         if (need) {
-            this.line('TodayNeed', this.needText(need), x + cw * 0.36, y + height * 0.73, cw * 0.61, height * 0.22, height * 0.13, color('lifeGrayDeep'));
+            this.line('TodayNeed', this.needText(need), x + cw * 0.36, headY, cw * 0.61, height * 0.22, height * 0.13, color('lifeGrayDeep'));
         } else if (sel && !sel.past && go) {
-            this.pill('See', this.zh('life.file.see'), x + cw * 0.68, y + height * 0.71, cw * 0.29, height * 0.26, true,
+            this.pill('See', this.zh('life.file.see'), x + cw * 0.68, y + whyH + height * 0.71, cw * 0.29, height * 0.26, true,
                 () => { this.close(); go(sel.sceneId); });
         }
         // 作息活動：顯示點到的那段，沒點就顯示現在
         const shown = need ? undefined : sel ?? list.find((s) => s.current);
         if (shown?.activityKey) {
+            const doingW = cw * (sel && !sel.past && go ? 0.39 : 0.69);
             this.line('TodayDoing', this.tr(shown.activityKey, LIFE_ROUTINE_ZH[shown.activityKey] ?? ''),
-                x + cw * 0.28, y + height * 0.73, cw * (sel && !sel.past && go ? 0.39 : 0.69), height * 0.22, height * 0.11, color('lifeGrayDeep'));
+                x + cw * 0.28, headY, doingW, height * 0.22, height * 0.11, color('lifeGrayDeep'));
+            // 整列可點（高度夠手指）：有原因的行才展開／收合
+            if (routineWhyKey(shown.activityKey)) {
+                this.tap('TodayDoingHit', x, y + whyH + height * 0.7, cw * 0.28 + doingW, height * 0.3, () => { this.whyOpen = !this.whyOpen; this.render(); });
+            }
         }
         if (list.length === 0) return y;
         const sw = (cw - 12) / list.length;
@@ -372,7 +385,7 @@ export class LifeProfilePage extends LifePageBase {
             const when = s.current ? this.zh('life.file.now') : this.zh(`life.file.slot.${s.slot}`);
             this.line(`SlotWhen${i}`, when, sx + 1, y + height * 0.03, sw - 2, height * 0.13, height * 0.1, s.current ? color('lifeTealDeep') : color('lifeGrayDeep'));
             // 走過或看不到的時段不點
-            if (!s.past && !hidden) this.tap(`SlotHit${i}`, sx, y, sw, height * 0.7, () => { this.picked = i; this.render(); });
+            if (!s.past && !hidden) this.tap(`SlotHit${i}`, sx, y, sw, height * 0.7, () => { this.picked = i; this.whyOpen = false; this.render(); });
         });
         return y;
     }

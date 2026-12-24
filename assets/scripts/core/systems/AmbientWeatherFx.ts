@@ -75,10 +75,11 @@ export const LIGHTNING_MIN_INTERVAL_SEC = 8;
 const PARTICLE_KINDS: readonly AmbientParticleKind[] = ['rain', 'snow', 'fog', 'sakura', 'maple'];
 const FORCED: readonly AmbientForced[] = ['rain', 'snow', 'fog', 'sakura', 'maple', 'lightning', 'clear', 'cloudy', 'off'];
 
-/** QA switch: `?weather=rain` (also snow, fog, sakura, maple, lightning, clear, cloudy, off). */
+/** QA switch: `?weather=rain` (also snow, fog, sakura, maple, lightning, clear, cloudy, off; sunny = clear). */
 export function parseForcedWeather(search: string | null | undefined): AmbientForced | null {
     const match = /[?&]weather=([a-z]+)/.exec(search ?? '');
-    return FORCED.find((f) => f === match?.[1]) ?? null;
+    const name = match?.[1] === 'sunny' ? 'clear' : match?.[1];
+    return FORCED.find((f) => f === name) ?? null;
 }
 
 export interface AmbientPlan {

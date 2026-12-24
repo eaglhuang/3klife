@@ -15,7 +15,17 @@ export interface MiniItem {
     outcomes?: { friend: MiniBeat; rival: MiniBeat };
     reactions: Record<MiniChoice, MiniBeat>;
 }
-export interface MiniFile { periodSlots: Record<MiniPeriod, number[]>; items: MiniItem[] }
+/** 打工情境（依店與打工結果）；actors=1 時 b 那一側是空的 */
+export interface MiniWorkItem { id: string; shop: string; grade: 'great' | 'ok' | 'flop'; actors: 1 | 2; beats: MiniBeat[] }
+/** 天氣粒子種類（與街上天氣層同名） */
+export type MiniWeatherKind = 'rain' | 'snow' | 'fog' | 'sakura' | 'maple' | 'lightning';
+export interface MiniWeatherItem {
+    id: string; weather: MiniWeatherKind; roles: StoryPersonality[]; needs?: MiniRelation;
+    cooldownSec: number; actors: 1 | 2; beats: MiniBeat[];
+}
+export interface MiniFile {
+    periodSlots: Record<MiniPeriod, number[]>; items: MiniItem[]; work: MiniWorkItem[]; weather: MiniWeatherItem[];
+}
 
 export const MINI_BEAT_SEC = 1.6;
 export const MINI_REACT_SEC = 1.6;
@@ -111,4 +121,47 @@ export function poseAt(beats: readonly MiniBeat[], side: 'a' | 'b', index: numbe
     }
     // 蹲低（閃到腰）會一直維持到 rise
     return pose.low ? { ...pose, sx: 1.12, sy: 0.82 } : pose;
+}
+
+/** 這家店、這個打工結果對應的那一則；沒有資料回 null */
+export function pickWorkMini(items: readonly MiniWorkItem[], shop: string, grade: string): MiniWorkItem | null {
+    return items.find((i) => i.shop === shop && i.grade === grade) ?? null;
+}
+
+/** 兩則天氣行為之間至少隔幾秒（避免四則接連演完） */
+export const MINI_WEATHER_GAP_SEC = 15;
+
+/** 街上畫出的天氣粒子決定行為池：打雷天（雨＋閃電）用閃電池；沒有天氣回 null */
+export function weatherPoolOf(effects: readonly MiniWeatherKind[]): MiniWeatherKind | null {
+    return effects.indexOf('lightning') >= 0 ? 'lightning' : effects[0] ?? null;
+}
+
+export interface MiniWeatherPick { item: MiniWeatherItem; a: string; b: string | null }
+
+/**
+ * 從目前天氣池挑一則與演員：冷卻中的不挑；雙人的要站得夠近、交情符合；個性對上加分。
+ * lastAt＝各則上次開演的時刻（秒）。
+ */
+export function pickWeatherMini(
+    items: readonly MiniWeatherItem[], pool: MiniWeatherKind | null, people: readonly MiniPerson[],
+    relationOf: (a: string, b: string) => MiniRelation, near: (a: string, b: string) => boolean,
+    now: number, lastAt: Readonly<Record<string, number>>, rnd: () => number,
+): MiniWeatherPick | null {
+    let best: MiniWeatherPick | null = null;
+    let top = -Infinity;
+    for (const item of items) {
+        if (item.weather !== pool) continue;
+        if (lastAt[item.id] !== undefined && now - lastAt[item.id] < item.cooldownSec) continue;
+        const jitter = rnd() * 3;
+        for (const a of people) {
+            const partners: (MiniPerson | null)[] = item.actors === 1 ? [null]
+                : people.filter((b) => b.id !== a.id && near(a.id, b.id) && (!item.needs || relationOf(a.id, b.id) === item.needs));
+            for (const b of partners) {
+                const fit = (a.personality === item.roles[0] ? 2 : 0) + (b && b.personality === item.roles[1] ? 2 : 0);
+                const score = fit + jitter + rnd();
+                if (score > top) { top = score; best = { item, a: a.id, b: b ? b.id : null }; }
+            }
+        }
+    }
+    return best;
 }

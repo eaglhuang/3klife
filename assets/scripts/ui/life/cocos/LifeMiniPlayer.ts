@@ -26,11 +26,14 @@ export interface MiniPanelHost {
 }
 
 export interface MiniPlayerOpts {
-    a: MiniStageActor; b: MiniStageActor;
+    a: MiniStageActor;
+    /** 單人演出不帶 b */
+    b?: MiniStageActor;
     /** a 面向 b 的方向 */
     facingA: 1 | -1;
     beats: readonly MiniBeat[];
-    reactions: Readonly<Record<MiniChoice, MiniBeat>>;
+    /** 沒有三選一的演出（打工、天氣）不帶 */
+    reactions?: Readonly<Record<MiniChoice, MiniBeat>>;
     reduceMotion: boolean;
     panel: () => MiniPanelHost | null;
 }
@@ -83,7 +86,7 @@ export class LifeMiniPlayer {
 
     /** 點泡泡：停住，跳出三選一；沒有版面就照常演完 */
     public ask(): boolean {
-        if (this.phase !== 'play') return false;
+        if (this.phase !== 'play' || !this.o.reactions) return false;
         const host = this.o.panel();
         const lay = host ? layoutLordChoice(host.w, host.h, host.avoid) : null;
         if (!host || !lay || !lay.fits) return false;
@@ -120,7 +123,7 @@ export class LifeMiniPlayer {
     }
 
     public choose(choice: MiniChoice): void {
-        if (this.phase !== 'ask') return;
+        if (this.phase !== 'ask' || !this.o.reactions) return;
         this.closePanel();
         const reaction = this.o.reactions[choice];
         this.beats = this.beats.concat([reaction]);
@@ -135,7 +138,7 @@ export class LifeMiniPlayer {
         this.closePanel();
         this.clearBubbles();
         this.o.a.pose(null, this.o.facingA);
-        this.o.b.pose(null, this.o.facingA === 1 ? -1 : 1);
+        this.o.b?.pose(null, this.o.facingA === 1 ? -1 : 1);
     }
 
     private applyPose(index: number, t: number): void {
@@ -146,12 +149,13 @@ export class LifeMiniPlayer {
             return this.weak ? { ...p, sx: 1, sy: 1 } : p;
         };
         this.o.a.pose(of('a'), this.o.facingA);
-        this.o.b.pose(of('b'), facingB);
+        this.o.b?.pose(of('b'), facingB);
     }
 
     private icons(beat: MiniBeat): void {
         this.clearBubbles();
-        const list: [MiniStageActor, string][] = [[this.o.a, beat.ia], [this.o.b, beat.ib]];
+        const list: [MiniStageActor, string][] = [[this.o.a, beat.ia]];
+        if (this.o.b) list.push([this.o.b, beat.ib]);
         list.slice(0, bubbleCap()).forEach(([actor, emote]) => {
             const at = actor.bubbleAt();
             if (!at || !emote) return;
@@ -159,8 +163,11 @@ export class LifeMiniPlayer {
             const icon = newUiNode('Emote', box);
             icon.setPosition(at.size / 2, at.size / 2, 0);
             paintCityEmote(icon.addComponent(Graphics), emote as CityEmote, at.size * 0.34);
-            box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
-            box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.ask(); });
+            // 不能點的演出不收觸控，讓底下照常滑街、抓人
+            if (this.o.reactions) {
+                box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+                box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.ask(); });
+            }
             this.bubbles.push(box);
         });
     }
