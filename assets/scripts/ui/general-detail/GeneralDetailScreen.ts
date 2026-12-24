@@ -405,7 +405,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private _tag(name: string, r: PickerRect, text: string, press: (() => void) | null): void {
         this._panel(r, 16, K.cardDeep, press ? K.gold : K.dim);
         this._text(name, text, { x: r.x + 8, y: r.y, w: r.w - 16, h: r.h }, 32, K.text, 'center', true);
-        this._hot(name, press ? r : null, press ?? noop);
+        // 小牌只有 50 高，點擊區往下補到 44px 以上
+        this._hot(name, press ? { ...r, h: Math.max(r.h, 84) } : null, press ?? noop);
     }
 
     /** 能力頁（大畫面）：鑄金框裡的立繪、右側功能鈕、框內星數與戰力、下方五維和升星 */
@@ -422,6 +423,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         stage.fillColor = hex(K.stage);
         stage.rect((R.frame.x - L.w / 2) * L.scale, (L.h / 2 - R.frame.y - R.frame.h) * L.scale, R.frame.w * L.scale, R.frame.h * L.scale);
         stage.fill();
+        // 人物背後的奶金光暈
+        stage.fillColor = hex(K.glow, 9);
+        for (let i = 2; i <= 9; i++) {
+            stage.circle(0, (L.h / 2 - R.frame.y - R.frame.h * 0.34) * L.scale, (R.frame.w * L.scale * i) / 19);
+            stage.fill();
+        }
         this._drawFade(R.frame, 460);
         if (!this._skinSprite(this._frame, SKIN.frame, R.frame, 1.25)) {
             const g = this._ink;

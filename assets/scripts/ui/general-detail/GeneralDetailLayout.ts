@@ -207,8 +207,8 @@ export function moveColumns(L: GeneralDetailLayout): { tactics: MoveColumn; ulti
     const cellH = L.portrait ? 112 : 116;
     const column = (cx: number, cw: number, y: number): MoveColumn => ({
         head: { x: cx, y, w: cw - 220, h: 52 },
-        pager: { x: cx + cw - 210, y: y - 4, w: 210, h: 58 },
-        cells: [0, 1].map((i) => ({ x: cx, y: y + 60 + i * (cellH + 14), w: cw, h: cellH })),
+        pager: { x: cx + cw - 210, y: y - (L.portrait ? 20 : 4), w: 210, h: L.portrait ? 84 : 58 },
+        cells: [0, 1].map((i) => ({ x: cx, y: y + (L.portrait ? 64 : 60) + i * (cellH + 14), w: cw, h: cellH })),
     });
     if (L.portrait) return { tactics: column(x, w, L.panel.y + 130), ultimates: column(x, w, L.panel.y + 452) };
     const each = (w - 28) / 2;
@@ -221,7 +221,7 @@ export function lifeRects(L: GeneralDetailLayout): { cells: PickerRect[]; note: 
     const cells = grid(L, L.panel.y + (P ? 126 : 126), P ? 142 : 112, 12);
     const last = cells[CARDS_PER_PAGE - 1];
     const y = last.y + last.h + 12;
-    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + 10, w: 210, h: 58 } };
+    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + (P ? 0 : 10), w: 210, h: P ? 84 : 58 } };
 }
 
 export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; all: PickerRect; cells: PickerRect[]; empty: PickerRect }
@@ -229,16 +229,16 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
     const P = L.portrait;
-    const others = P ? 200 : 160;
-    const cells = grid(L, y + others + 60, P ? 130 : 116, 12);
+    const others = P ? 216 : 160;
+    const cells = grid(L, y + others + (P ? 64 : 60), P ? 130 : 116, 12);
     return {
         head: { x, y: y + 18, w: w * 0.45, h: 54 },
         value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
         bar: { x, y: y + 80, w, h: 26 },
         hint: { x, y: y + 112, w: w - 290, h: 42 },
-        all: { x: x + w - 270, y: y + 106, w: 270, h: 48 },
+        all: { x: x + w - 270, y: y + (P ? 110 : 106), w: 270, h: P ? 86 : 48 },
         others: { x, y: y + others, w: w - 230, h: 52 },
-        pager: { x: x + w - 210, y: y + others - 4, w: 210, h: 58 },
+        pager: { x: x + w - 210, y: y + others - (P ? 20 : 4), w: 210, h: P ? 84 : 58 },
         cells,
         empty: { x, y: cells[0].y, w, h: 220 },
     };
