@@ -1,0 +1,313 @@
+{
+  "task": "outing-stages-1224",
+  "requests": [
+    {
+      "key": "ui.outing.title",
+      "zhTW": "出巡",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "出巡卡局的面板標題（載入失敗時用）。"
+    },
+    {
+      "key": "ui.outing.load_fail",
+      "zhTW": "出巡資料暫時讀不到，稍後再試。",
+      "screen": "outing",
+      "maxWidth": 17,
+      "note": "載入資料失敗時的說明。"
+    },
+    {
+      "key": "ui.outing.close",
+      "zhTW": "關閉",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "出巡各面板的關閉鈕。"
+    },
+    {
+      "key": "ui.outing.back",
+      "zhTW": "返回",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "選人畫面返回任務板。"
+    },
+    {
+      "key": "ui.outing.board.empty",
+      "zhTW": "麾下還沒有武將可以派出去。",
+      "screen": "outing",
+      "maxWidth": 15,
+      "note": "沒有武將時的說明。"
+    },
+    {
+      "key": "ui.outing.board.title",
+      "zhTW": "出巡任務板",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "任務板標題。"
+    },
+    {
+      "key": "ui.outing.board.body",
+      "zhTW": "本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。",
+      "screen": "outing",
+      "maxWidth": 29,
+      "note": "任務板說明。"
+    },
+    {
+      "key": "ui.outing.board.easy",
+      "zhTW": "【輕鬆】",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "輕鬆任務前綴。"
+    },
+    {
+      "key": "ui.outing.board.volunteers",
+      "zhTW": "★ {0}",
+      "screen": "outing",
+      "maxWidth": 5,
+      "note": "武將自薦標記，{0} 為自薦武將名單。"
+    },
+    {
+      "key": "ui.outing.board.task",
+      "zhTW": "{0}{1}・{2}途{3}",
+      "screen": "outing",
+      "maxWidth": 10,
+      "note": "任務列：{0} 輕鬆標記、{1} 遠征類型、{2} 距離（近／中／遠）、{3} 自薦。"
+    },
+    {
+      "key": "ui.outing.family.H",
+      "zhTW": "豪勇遠征",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "任務類型：豪勇。"
+    },
+    {
+      "key": "ui.outing.family.M",
+      "zhTW": "商路奇遇",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "任務類型：商路。"
+    },
+    {
+      "key": "ui.outing.distance.near",
+      "zhTW": "近",
+      "screen": "outing",
+      "maxWidth": 3,
+      "note": "距離：近。"
+    },
+    {
+      "key": "ui.outing.distance.mid",
+      "zhTW": "中",
+      "screen": "outing",
+      "maxWidth": 3,
+      "note": "距離：中。"
+    },
+    {
+      "key": "ui.outing.distance.far",
+      "zhTW": "遠",
+      "screen": "outing",
+      "maxWidth": 3,
+      "note": "距離：遠。"
+    },
+    {
+      "key": "ui.outing.pick.title",
+      "zhTW": "{0}・派誰去？",
+      "screen": "outing",
+      "maxWidth": 9,
+      "note": "選人面板標題，{0} 為任務類型。"
+    },
+    {
+      "key": "ui.outing.pick.body",
+      "zhTW": "目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）",
+      "screen": "outing",
+      "maxWidth": 27,
+      "note": "選人說明，{0} 目的地、{1} 推薦武將。"
+    },
+    {
+      "key": "ui.outing.pick.recommended",
+      "zhTW": "{0}（推薦）",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "推薦武將的按鈕文字。"
+    },
+    {
+      "key": "ui.outing.stage",
+      "zhTW": "第 {0}／共 {1} 段",
+      "screen": "outing",
+      "maxWidth": 11,
+      "note": "出巡段數顯示，{0} 第幾段、{1} 共幾段。"
+    },
+    {
+      "key": "ui.outing.card.title",
+      "zhTW": "{0}・{1}",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "事件卡標題，{0} 地點、{1} 段數加卡名。"
+    },
+    {
+      "key": "ui.outing.card.key",
+      "zhTW": "（關鍵時刻）",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "關鍵卡提示，需玩家自己選。"
+    },
+    {
+      "key": "ui.outing.card.option",
+      "zhTW": "{0}（成功 {1}%）{2}",
+      "screen": "outing",
+      "maxWidth": 12,
+      "note": "選項按鈕，{0} 選項文字、{1} 成功率百分比、{2} 伏筆標記。"
+    },
+    {
+      "key": "ui.outing.card.boosted",
+      "zhTW": " ★伏筆",
+      "screen": "outing",
+      "maxWidth": 5,
+      "note": "伏筆強化選項標記。"
+    },
+    {
+      "key": "ui.outing.card.auto",
+      "zhTW": "交給武將自己決定",
+      "screen": "outing",
+      "maxWidth": 10,
+      "note": "只在非關鍵卡顯示，替這一段自動選一次。"
+    },
+    {
+      "key": "ui.outing.result.perfect",
+      "zhTW": "出巡大成功",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "結果標題（滿分）。"
+    },
+    {
+      "key": "ui.outing.result.done",
+      "zhTW": "出巡結束",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "結果標題。"
+    },
+    {
+      "key": "ui.outing.result.box",
+      "zhTW": "滿分！獲得一個「{0}」",
+      "screen": "outing",
+      "maxWidth": 13,
+      "note": "滿分後的盲盒告知，{0} 盒名。"
+    },
+    {
+      "key": "ui.outing.result.open",
+      "zhTW": "打開「{0}」",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "開盲盒按鈕，{0} 盒名。"
+    },
+    {
+      "key": "ui.outing.result.again_board",
+      "zhTW": "再看任務板",
+      "screen": "outing",
+      "maxWidth": 7,
+      "note": "結果與盲盒畫面的返回任務板鈕。"
+    },
+    {
+      "key": "ui.outing.box.title",
+      "zhTW": "打開「{0}」",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "開盒面板標題，{0} 盒名。"
+    },
+    {
+      "key": "ui.outing.box.fail",
+      "zhTW": "這個盒子暫時打不開，稍後再試。",
+      "screen": "outing",
+      "maxWidth": 17,
+      "note": "開盒失敗說明。"
+    },
+    {
+      "key": "ui.outing.box.retry",
+      "zhTW": "再試一次",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "開盒失敗的重試鈕。"
+    },
+    {
+      "key": "ui.outing.box.full",
+      "zhTW": "盒子裡是：{0}\n已經滿額了，這次沒有入帳。",
+      "screen": "outing",
+      "maxWidth": 22,
+      "note": "盒子內容已滿額，{0} 為獎項。"
+    },
+    {
+      "key": "ui.outing.box.reveal",
+      "zhTW": "盒子裡是：{0}",
+      "screen": "outing",
+      "maxWidth": 9,
+      "note": "盒子內容揭示，{0} 為獎項。"
+    },
+    {
+      "key": "ui.outing.item.amount",
+      "zhTW": "{0} ×{1}",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "獎項數量，{0} 獎項名、{1} 數量。"
+    },
+    {
+      "key": "ui.outing.item.grain",
+      "zhTW": "糧草",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "盒子獎項：糧草。"
+    },
+    {
+      "key": "ui.outing.item.gold",
+      "zhTW": "黃金",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "盒子獎項：黃金。"
+    },
+    {
+      "key": "ui.outing.item.fame",
+      "zhTW": "名聲",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "盒子獎項：名聲。"
+    },
+    {
+      "key": "ui.outing.item.generalExp",
+      "zhTW": "武將生平功業",
+      "screen": "outing",
+      "maxWidth": 8,
+      "note": "盒子獎項：武將經驗。"
+    },
+    {
+      "key": "ui.outing.item.officerExp",
+      "zhTW": "官職經驗",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "盒子獎項：官職經驗。"
+    },
+    {
+      "key": "ui.outing.item.troops",
+      "zhTW": "兵力",
+      "screen": "outing",
+      "maxWidth": 4,
+      "note": "盒子獎項：兵力。"
+    },
+    {
+      "key": "ui.outing.item.generalCard",
+      "zhTW": "武將卡",
+      "screen": "outing",
+      "maxWidth": 5,
+      "note": "盒子獎項：武將卡。"
+    },
+    {
+      "key": "ui.outing.item.legacyCard",
+      "zhTW": "傳承卡",
+      "screen": "outing",
+      "maxWidth": 5,
+      "note": "盒子獎項：傳承卡。"
+    },
+    {
+      "key": "ui.outing.item.bloodlineResource",
+      "zhTW": "血統資源",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "盒子獎項：血統資源。"
+    }
+  ]
+}
