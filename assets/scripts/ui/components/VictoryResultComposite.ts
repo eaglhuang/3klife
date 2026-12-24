@@ -20,6 +20,7 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
 import { VictoryConfettiPool } from './VictoryConfettiPool';
 import { applyAvatarKeepRatio } from './AvatarContain';
 import { writeNextStepLine } from './ResultNextStepLine';
+import { dressPremiumPlate } from '../core/PremiumPageSkin';
 
 const { ccclass } = _decorator;
 
@@ -63,6 +64,14 @@ const CARD_FLOW_GAPS = 3;
 export interface VictoryResultHandlers {
     onHome?: () => void;
     onAgain?: () => void;
+}
+
+/** 版面排好（尺寸改變）後材質要跟著重套 */
+function dressResultButton(node: Node | null | undefined, kind: 'primary' | 'secondary'): void {
+    if (!node) return;
+    const dress = (): void => { void dressPremiumPlate(node, kind); };
+    node.on(Node.EventType.SIZE_CHANGED, dress);
+    dress();
 }
 
 @ccclass('VictoryResultComposite')
@@ -286,6 +295,9 @@ export class VictoryResultComposite extends CompositePanel {
             const holder = binder.getNode(`expAvatarMask${i}`);
             if (holder && !holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
         }
+        // 尊爵外觀：回大廳金、再打一場寶藍（只換外觀）
+        dressResultButton(binder.getNode('btnHome'), 'primary');
+        dressResultButton(binder.getNode('btnAgain'), 'secondary');
         this._bindClick('btnHome', () => this._handlers.onHome?.());
         this._bindClick('btnAgain', () => this._handlers.onAgain?.());
         this._bindClick('btnReportToggle', () => this._toggleReport());
