@@ -74,7 +74,7 @@ export class PremiumButton extends Component {
         const kit = await PremiumKit.load();
         if (!kit || !this.isValid) return;
         const spec = kit.manifest.kit.buttons[this._opts.kind];
-        const skin = await kit.buttonSkin(spec.skin);
+        const skin = await kit.buttonSkin(spec.skin, spec.texture);
         // A newer refresh owns the node.
         if (!this.isValid || seq !== this._renderSeq) return;
 

@@ -27,7 +27,7 @@ export class PremiumFrame extends Component {
         const kit = await PremiumKit.load();
         const spec = kit?.manifest.kit.frames[this._style];
         if (!kit || !spec || !this.isValid) return;
-        const spriteFrame = await kit.frame(spec.skin);
+        const spriteFrame = await kit.frame(spec.skin, spec.texture);
         if (!this.isValid || seq !== this._renderSeq) return;
         const host = this.node.getComponent(UITransform)!;
         const scale = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());

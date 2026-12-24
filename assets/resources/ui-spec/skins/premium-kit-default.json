@@ -12,98 +12,76 @@
       "spriteType": "sliced",
       "border": [
         0,
-        150,
+        48,
         0,
-        150
+        48
       ]
     },
     "premium.button.secondary": {
       "kind": "button-skin",
-      "normal": "ui/premium/btn_jade_n",
-      "pressed": "ui/premium/btn_jade_p",
-      "disabled": "ui/premium/btn_jade_d",
+      "normal": "ui/premium/btn_sub_n",
+      "pressed": "ui/premium/btn_sub_p",
+      "disabled": "ui/premium/btn_sub_d",
       "spriteType": "sliced",
       "border": [
         0,
-        90,
+        48,
         0,
-        90
+        48
       ]
     },
     "premium.button.tab": {
       "kind": "button-skin",
-      "normal": "ui/premium/tab_n",
-      "pressed": "ui/premium/tab_p",
-      "disabled": "ui/premium/tab_d",
+      "normal": "ui/premium/tab_off",
+      "pressed": "ui/premium/tab_on",
+      "disabled": "",
       "spriteType": "simple",
       "border": [
         0,
+        36,
         0,
-        0,
-        0
+        36
       ],
-      "selected": "ui/premium/tab_p"
+      "selected": "ui/premium/tab_on"
     },
     "premium.button.price": {
       "kind": "button-skin",
-      "normal": "ui/premium/plate_price_n",
-      "pressed": "ui/premium/plate_price_p",
-      "disabled": "ui/premium/plate_price_d",
+      "normal": "ui/premium/pill_walnut",
+      "pressed": "ui/premium/pill_walnut",
+      "disabled": "ui/premium/pill_walnut",
       "spriteType": "sliced",
       "border": [
         0,
-        62,
+        44,
         0,
-        62
+        44
       ]
     },
     "premium.progress.track": {
       "kind": "sprite-frame",
-      "path": "ui/premium/bar_track_n",
+      "path": "ui/premium/bar_track",
       "spriteType": "sliced",
       "border": [
         0,
-        22,
+        14,
         0,
-        22
+        14
       ]
     },
-    "premium.progress.fill.gold": {
+    "premium.progress.fill": {
       "kind": "sprite-frame",
-      "path": "ui/premium/bar_fill_gold_n",
+      "path": "ui/premium/bar_fill",
       "spriteType": "sliced",
       "border": [
         0,
-        20,
+        10,
         0,
-        20
-      ]
-    },
-    "premium.progress.fill.jade": {
-      "kind": "sprite-frame",
-      "path": "ui/premium/bar_fill_jade_n",
-      "spriteType": "sliced",
-      "border": [
-        0,
-        20,
-        0,
-        20
-      ]
-    },
-    "premium.progress.fill.violet": {
-      "kind": "sprite-frame",
-      "path": "ui/premium/bar_fill_violet_n",
-      "spriteType": "sliced",
-      "border": [
-        0,
-        20,
-        0,
-        20
+        10
       ]
     },
     "premium.frame.gold": {
       "kind": "sprite-frame",
-      "path": "ui/premium/frame_gold_n",
+      "path": "ui/premium/frame_titan",
       "spriteType": "sliced",
       "border": [
         24,
@@ -162,18 +140,18 @@
       "primary": {
         "skin": "premium.button.primary",
         "texture": [
-          640,
-          140
+          112,
+          120
         ],
         "cssSize": [
           320,
           70
         ],
         "textInset": [
-          160,
-          20,
-          160,
-          20
+          48,
+          14,
+          48,
+          14
         ],
         "stretch": true,
         "labels": {
@@ -186,7 +164,7 @@
       "secondary": {
         "skin": "premium.button.secondary",
         "texture": [
-          520,
+          112,
           120
         ],
         "cssSize": [
@@ -194,10 +172,10 @@
           60
         ],
         "textInset": [
-          60,
-          16,
-          60,
-          16
+          48,
+          14,
+          48,
+          14
         ],
         "stretch": true,
         "labels": {
@@ -210,18 +188,18 @@
       "tab": {
         "skin": "premium.button.tab",
         "texture": [
-          176,
-          152
+          88,
+          88
         ],
         "cssSize": [
           88,
           76
         ],
         "textInset": [
-          34,
-          50,
-          34,
-          52
+          17,
+          29,
+          17,
+          30
         ],
         "stretch": false,
         "labels": {
@@ -234,18 +212,18 @@
       "price": {
         "skin": "premium.button.price",
         "texture": [
-          440,
-          96
+          300,
+          88
         ],
         "cssSize": [
           220,
           48
         ],
         "textInset": [
-          70,
-          14,
-          70,
-          14
+          48,
+          13,
+          48,
+          13
         ],
         "stretch": true,
         "labels": {
@@ -258,35 +236,79 @@
     },
     "progress": {
       "track": "premium.progress.track",
-      "fills": {
-        "gold": "premium.progress.fill.gold",
-        "jade": "premium.progress.fill.jade",
-        "violet": "premium.progress.fill.violet"
-      },
+      "fill": "premium.progress.fill",
       "texture": [
-        600,
-        44
+        80,
+        28
+      ],
+      "fillTexture": [
+        60,
+        20
       ],
       "cssSize": [
         300,
         22
       ],
       "fillInset": [
-        22,
-        8,
-        22,
-        8
+        14,
+        4,
+        14,
+        4
       ],
+      "tints": {
+        "gold": "#D4AF37",
+        "jade": "#2E8B57",
+        "violet": "#6A4C9C"
+      },
       "label": "premium.text.progress"
     },
     "frames": {
       "gold": {
         "skin": "premium.frame.gold",
         "texture": [
-          240,
-          240
+          96,
+          96
         ]
       }
-    }
+    },
+    "placeholders": {
+      "premium.button.primary": {
+        "base": "#D4AF37",
+        "radius": 14,
+        "edge": 2
+      },
+      "premium.button.secondary": {
+        "base": "#2A3A5A",
+        "radius": 12,
+        "edge": 2
+      },
+      "premium.button.tab": {
+        "base": "#1A2040",
+        "radius": 10,
+        "edge": 2
+      },
+      "premium.button.price": {
+        "base": "#D4AF37",
+        "radius": 12,
+        "edge": 2
+      },
+      "premium.progress.track": {
+        "base": "#1A2040",
+        "radius": 8,
+        "edge": 2
+      },
+      "premium.frame.gold": {
+        "base": "#D4AF37",
+        "mode": "ring",
+        "radius": 12,
+        "ringWidth": 4
+      },
+      "premium.progress.fill": {
+        "base": "#FFFFFF",
+        "radius": 6,
+        "edge": 2
+      }
+    },
+    "sharedMaterial": ""
   }
 }
