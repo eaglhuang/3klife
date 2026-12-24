@@ -274,6 +274,7 @@ import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/Marr
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import type { SeasonEventModalHost } from '../core/SeasonEventModalHost';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
+import { shouldPresentDailySubsidy } from '../core/DailySubsidyPopupGate';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
 import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedbackPopupController';
 import { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
@@ -687,6 +688,8 @@ export class LobbyScene extends Component {
     private _dailyReport: DailyReportController | null = null;
     /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
     private _dailyReportDeferred = false;
+    /** Daily supply is already credited and saved; only its reward screen waits for the lobby */
+    private _pendingSubsidyNotice: RewardNotice | null = null;
     /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
     private _deferredSeasonReportOpen: (() => void) | null = null;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
@@ -1573,8 +1576,26 @@ export class LobbyScene extends Component {
         const grants = session.claimDailySubsidy(Date.now(), gacha.getCurrencyAmount('gold'), (amount) => { gacha.grantCurrency('gold', amount); });
         if (!dailySubsidyText(grants)) return;
         void session.save().catch(() => undefined);
-        // Already credited and saved above; the screen only presents it
-        void this._eventModals.reward(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
+        // Already credited and saved above; only the screen is held until the opening and its popups are done
+        this._pendingSubsidyNotice = rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen');
+        this._flushPendingSubsidy();
+    }
+
+    /** Opens the held daily-supply screen once the lobby is up and no opening step, letter or tutorial is on screen */
+    private _flushPendingSubsidy(): void {
+        const notice = this._pendingSubsidyNotice;
+        if (!notice || !this.node?.isValid) return;
+        const session = services().session;
+        const open = shouldPresentDailySubsidy({
+            pending: true,
+            openingUiReady: this._openingUiReady,
+            openingInProgress: this._isOpeningInProgress(),
+            onboarding: session.onboarding,
+            openingLetter: session.openingLetter,
+        });
+        if (!open) return;
+        this._pendingSubsidyNotice = null;
+        void this._eventModals.reward(notice);
     }
 
     /**
@@ -4514,6 +4535,7 @@ export class LobbyScene extends Component {
     private _refreshPopupAvailability(): void {
         this._seasonChroniclePopup?.refreshAvailability();
         void this._childGrowthPopup?.refreshAvailability();
+        this._flushPendingSubsidy();
     }
 
     /**
