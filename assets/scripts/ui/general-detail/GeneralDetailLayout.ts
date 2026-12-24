@@ -63,9 +63,9 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
         return {
             portrait, scale, w, h,
             bar: { x: 0, y: 0, w, h: 110 },
-            back: { x: 16, y: 12, w: 148, h: 86 },
-            title: { x: 182, y: 14, w: w - 202, h: 48 },
-            sub: { x: 182, y: 62, w: w - 202, h: 34 },
+            back: { x: w - 196, y: 12, w: 176, h: 96 },
+            title: { x: 24, y: 14, w: w - 236, h: 48 },
+            sub: { x: 24, y: 62, w: w - 236, h: 34 },
             art: { x: 0, y: 110, w, h: 454 },
             figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
             nth: { x: 20, y: 130, w: 176, h: 50 },
@@ -207,8 +207,8 @@ export function moveColumns(L: GeneralDetailLayout): { tactics: MoveColumn; ulti
     const cellH = L.portrait ? 112 : 116;
     const column = (cx: number, cw: number, y: number): MoveColumn => ({
         head: { x: cx, y, w: cw - 220, h: 52 },
-        pager: { x: cx + cw - 210, y: y - 4, w: 210, h: 58 },
-        cells: [0, 1].map((i) => ({ x: cx, y: y + 60 + i * (cellH + 14), w: cw, h: cellH })),
+        pager: { x: cx + cw - 210, y: y - (L.portrait ? 20 : 4), w: 210, h: L.portrait ? 84 : 58 },
+        cells: [0, 1].map((i) => ({ x: cx, y: y + (L.portrait ? 64 : 60) + i * (cellH + 14), w: cw, h: cellH })),
     });
     if (L.portrait) return { tactics: column(x, w, L.panel.y + 130), ultimates: column(x, w, L.panel.y + 452) };
     const each = (w - 28) / 2;
@@ -221,7 +221,7 @@ export function lifeRects(L: GeneralDetailLayout): { cells: PickerRect[]; note: 
     const cells = grid(L, L.panel.y + (P ? 126 : 126), P ? 142 : 112, 12);
     const last = cells[CARDS_PER_PAGE - 1];
     const y = last.y + last.h + 12;
-    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + 10, w: 210, h: 58 } };
+    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + (P ? 0 : 10), w: 210, h: P ? 84 : 58 } };
 }
 
 export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; all: PickerRect; cells: PickerRect[]; empty: PickerRect }
@@ -229,16 +229,16 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
     const P = L.portrait;
-    const others = P ? 200 : 160;
-    const cells = grid(L, y + others + 60, P ? 130 : 116, 12);
+    const others = P ? 216 : 160;
+    const cells = grid(L, y + others + (P ? 64 : 60), P ? 130 : 116, 12);
     return {
         head: { x, y: y + 18, w: w * 0.45, h: 54 },
         value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
         bar: { x, y: y + 80, w, h: 26 },
         hint: { x, y: y + 112, w: w - 290, h: 42 },
-        all: { x: x + w - 270, y: y + 106, w: 270, h: 48 },
+        all: { x: x + w - 270, y: y + (P ? 110 : 106), w: 270, h: P ? 86 : 48 },
         others: { x, y: y + others, w: w - 230, h: 52 },
-        pager: { x: x + w - 210, y: y + others - 4, w: 210, h: 58 },
+        pager: { x: x + w - 210, y: y + others - (P ? 20 : 4), w: 210, h: P ? 84 : 58 },
         cells,
         empty: { x, y: cells[0].y, w, h: 220 },
     };
@@ -269,5 +269,47 @@ export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false)
         close: { x: ix, y: footY, w: closeW, h: 112 },
         go: { x: ix + closeW + 20, y: footY, w: iw - closeW - 20, h: 112 },
         wide: { x: ix, y: footY, w: iw, h: 112 },
+    };
+}
+
+/** 直屏能力頁（大畫面）：鑄金框裝立繪，右側功能鈕、五維、下方升星。多出的高度都給立繪。 */
+export interface HeroRects {
+    back: PickerRect; more: PickerRect; cards: PickerRect; cardsBar: PickerRect;
+    frame: PickerRect; plate: PickerRect; rarity: PickerRect; nth: PickerRect;
+    prev: PickerRect; next: PickerRect; side: PickerRect[];
+    stars: PickerRect; name: PickerRect; sub: PickerRect; powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
+    stats: PickerRect[]; luck: PickerRect; troops: PickerRect;
+    gear: PickerRect; main: PickerRect; stage: PickerRect;
+}
+
+export function heroRects(L: GeneralDetailLayout): HeroRects {
+    const { w, h } = L;
+    const frame = { x: 16, y: 132, w: w - 32, h: h - 132 - 430 };
+    const right = frame.x + frame.w;
+    const bottom = frame.y + frame.h;
+    return {
+        back: { x: w - 116, y: 14, w: 96, h: 96 },
+        more: { x: w - 232, y: 14, w: 96, h: 96 },
+        cards: { x: 24, y: 24, w: 360, h: 44 },
+        cardsBar: { x: 24, y: 76, w: 360, h: 22 },
+        frame,
+        plate: { x: w / 2 - 180, y: frame.y - 16, w: 360, h: 78 },
+        rarity: { x: frame.x + 22, y: frame.y + 82, w: 210, h: 52 },
+        nth: { x: frame.x + 22, y: frame.y + 142, w: 210, h: 44 },
+        prev: { x: frame.x + 14, y: frame.y + 560, w: 92, h: 92 },
+        next: { x: right - 108, y: frame.y + 610, w: 92, h: 92 },
+        side: Array.from({ length: 4 }, (_, i) => ({ x: right - 122, y: frame.y + 80 + i * 130, w: 108, h: 122 })),
+        stars: { x: frame.x + 30, y: bottom - 320, w: 320, h: 48 },
+        name: { x: frame.x + 30, y: bottom - 270, w: 440, h: 122 },
+        sub: { x: frame.x + 30, y: bottom - 100, w: 290, h: 48 },
+        powerLabel: { x: right - 420, y: bottom - 148, w: 250, h: 36 },
+        power: { x: right - 420, y: bottom - 112, w: 250, h: 82 },
+        grade: { x: right - 158, y: bottom - 158, w: 136, h: 136 },
+        stats: row(24, w - 48, 5, bottom + 12, 176, 12),
+        luck: { x: 24, y: bottom + 194, w: 180, h: 40 },
+        troops: { x: 214, y: bottom + 194, w: w - 238, h: 40 },
+        gear: { x: 24, y: h - 180, w: 130, h: 140 },
+        main: { x: 172, y: h - 176, w: w - 344, h: 132 },
+        stage: { x: w - 154, y: h - 180, w: 130, h: 140 },
     };
 }

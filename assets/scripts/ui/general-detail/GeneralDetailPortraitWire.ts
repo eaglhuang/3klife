@@ -54,6 +54,8 @@ interface Open {
 
 let current: Open | null = null;
 let generation = 0;
+/** 切語言時當場重畫 */
+let unsubLocale: (() => void) | null = null;
 
 /** 直屏才開新畫面（寬比高矮）；橫屏回 false，舊畫面照走 */
 export function isPortraitScreen(): boolean {
@@ -82,12 +84,16 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
     current = { screen, host, config, tactics, ultimates };
     host.onRequestCloseIntercept = null;
     screen.show(() => contextOf(), handlersOf(), 'stats');
+    unsubLocale?.();
+    unsubLocale = services().i18n.onLocaleChanged(() => { current?.screen.refresh(); });
     return true;
 }
 
 /** 關掉新畫面（舊畫面 hide 或銷毀時呼叫） */
 export function closeGeneralDetailPortraitScreen(): void {
     generation++; // 資料還在載入時也要作廢，免得關掉後新畫面才跳出來
+    unsubLocale?.();
+    unsubLocale = null;
     const open = current;
     if (!open) return;
     current = null;
