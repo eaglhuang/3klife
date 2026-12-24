@@ -54,6 +54,17 @@ export function workMiniTextWidth(text: string, fontSize: number): number {
     return em * fontSize;
 }
 
+/**
+ * 文字字級自動縮放（C 規範）：預留 1.5 倍字寬，寬度不夠就縮字，最小 12。
+ * 用 workMiniTextWidth 估寬；boxW 為文字框寬（設計單位）。
+ */
+export function workMiniFitFont(text: string, boxW: number, maxSize: number): number {
+    const perEm = workMiniTextWidth(text, 1) * 1.5;
+    if (perEm <= 0) return maxSize;
+    const fit = Math.floor(boxW / perEm);
+    return Math.max(12, Math.min(maxSize, fit));
+}
+
 function rect(x: number, y: number, w: number, h: number): WorkMiniRect {
     return { x, y, w, h };
 }
