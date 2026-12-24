@@ -90,6 +90,53 @@
         24
       ]
     },
+    "premium.button.square": {
+      "kind": "button-skin",
+      "normal": "ui/premium/sq_main_n",
+      "pressed": "ui/premium/sq_main_p",
+      "disabled": "ui/premium/sq_main_d",
+      "spriteType": "sliced",
+      "border": [
+        34,
+        34,
+        34,
+        34
+      ]
+    },
+    "premium.seal.round": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/seal_round",
+      "spriteType": "simple",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "premium.plate.marble": {
+      "kind": "sprite-frame",
+      "path": "ui/premium/plaque_marble",
+      "spriteType": "sliced",
+      "border": [
+        0,
+        48,
+        0,
+        48
+      ]
+    },
+    "premium.text.square": {
+      "kind": "label-style",
+      "fontSize": 16,
+      "color": "#4A2C06",
+      "isBold": true
+    },
+    "premium.text.title": {
+      "kind": "label-style",
+      "fontSize": 22,
+      "color": "#2B1B05",
+      "isBold": true
+    },
     "premium.text.primary": {
       "kind": "label-style",
       "fontSize": 22,
@@ -232,7 +279,62 @@
           "disabled": "premium.text.disabled",
           "selected": "premium.text.price"
         }
+      },
+      "square": {
+        "skin": "premium.button.square",
+        "texture": [
+          96,
+          96
+        ],
+        "cssSize": [
+          96,
+          96
+        ],
+        "textInset": [
+          34,
+          50,
+          34,
+          8
+        ],
+        "stretch": true,
+        "labels": {
+          "normal": "premium.text.square",
+          "pressed": "premium.text.square",
+          "disabled": "premium.text.disabled",
+          "selected": "premium.text.square"
+        }
       }
+    },
+    "seal": {
+      "skin": "premium.seal.round",
+      "texture": [
+        88,
+        88
+      ],
+      "cssSize": [
+        88,
+        88
+      ],
+      "label": "premium.text.square"
+    },
+    "plaque": {
+      "skin": "premium.plate.marble",
+      "texture": [
+        300,
+        92
+      ],
+      "cssSize": [
+        300,
+        92
+      ],
+      "textInset": [
+        48,
+        0,
+        48,
+        0
+      ],
+      "minFontCssPx": 14,
+      "label": "premium.text.title"
     },
     "progress": {
       "track": "premium.progress.track",
@@ -280,6 +382,11 @@
       "premium.button.secondary": {
         "base": "#2A3A5A",
         "radius": 12,
+        "edge": 2
+      },
+      "premium.button.square": {
+        "base": "#D4AF37",
+        "radius": 14,
         "edge": 2
       },
       "premium.button.tab": {

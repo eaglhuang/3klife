@@ -1,7 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlate, parseHexRgb, pickPremiumState, premiumPlateFit,
+    estimateTextWidth, fitPremiumText, isPremiumKitManifest, layoutPremiumBar, layoutPremiumPlaque, layoutPremiumPlate, layoutPremiumSeal,
+    layoutSquareIcon, parseHexRgb, pickPremiumState, premiumPlateFit,
     placeholderToneRgb, premiumPlaceholderInput, PremiumButtonKind, PremiumKitManifest, renderPremiumPlaceholder,
 } from '../assets/scripts/ui/core/PremiumKitLogic';
 import { TestSuite, assert } from './TestRunner';
@@ -14,7 +15,7 @@ function loadManifest(): PremiumKitManifest {
     return json;
 }
 
-const KINDS: PremiumButtonKind[] = ['primary', 'secondary', 'tab', 'price'];
+const KINDS: PremiumButtonKind[] = ['primary', 'secondary', 'tab', 'price', 'square'];
 /** Portrait phone: css px per design unit. */
 const PHONE = 0.2;
 
@@ -153,6 +154,51 @@ export function createPremiumKitLogicSuite(): TestSuite {
         assert.equals(Math.round(fit.width * fit.scale), 100);
         assert.equals(Math.round(fit.height * PHONE), 44);
         assert.equals(premiumPlateFit(100, 300, PHONE).scale, 1);
+    });
+
+    suite.test('square icon centers alone and moves up above a short text, inside the plate', () => {
+        const alone = layoutSquareIcon(100, 100, false);
+        assert.equals(alone.y, 0);
+        assert.isTrue(alone.size / 2 <= 50);
+        const withText = layoutSquareIcon(100, 100, true);
+        assert.isTrue(withText.y > 0);
+        assert.isTrue(withText.y + withText.size / 2 <= 50);
+        assert.equals(layoutSquareIcon(-10, 40, false).size, 0);
+    });
+
+    suite.test('title plate keeps its css size and shrinks text to 14 css px, then wraps', () => {
+        const spec = loadManifest().kit.plaque;
+        const short = layoutPremiumPlaque(spec, PHONE, '升星', 22);
+        assert.equals(Math.round(short.height * PHONE), 92);
+        assert.equals(short.fontSize, Math.ceil(22 / PHONE));
+        assert.isFalse(short.wrap);
+        const long = layoutPremiumPlaque(spec, PHONE, '天下太平萬事如意國泰民安天下太平萬事如意國泰民安', 22);
+        assert.equals(long.fontSize, Math.ceil(14 / PHONE));
+        assert.isTrue(long.wrap);
+        assert.isTrue(long.textWidth > 0 && long.textHeight > 0);
+    });
+
+    suite.test('seal keeps its css size and blocks input without a tap target', () => {
+        const seal = layoutPremiumSeal(loadManifest().kit.seal, PHONE);
+        assert.equals(Math.round(seal.width * PHONE), 88);
+        assert.equals(Math.round(seal.height * PHONE), 88);
+        assert.isTrue(seal.blocksTouch);
+    });
+
+    suite.test('seal and title plate textures ship with meta matching the config', () => {
+        const { slots, kit } = loadManifest();
+        const checkShipped = (id: string, size: [number, number]) => {
+            const slot = slots[id];
+            if (slot.kind !== 'sprite-frame' || !slot.path) throw new Error(`${id} is not a shipped sprite frame`);
+            const meta = JSON.parse(fs.readFileSync(path.join(RESOURCES, `${slot.path}.png.meta`), 'utf8'));
+            const data = meta.subMetas.f9941.userData;
+            assert.equals([data.borderTop, data.borderRight, data.borderBottom, data.borderLeft].join(), (slot.border ?? []).join(), id);
+            assert.equals([data.width, data.height].join(), size.join(), id);
+        };
+        checkShipped(kit.seal.skin, kit.seal.texture);
+        checkShipped(kit.plaque.skin, kit.plaque.texture);
+        assert.equals(slots[kit.seal.label]?.kind, 'label-style');
+        assert.equals(slots[kit.plaque.label]?.kind, 'label-style');
     });
 
     return suite;
