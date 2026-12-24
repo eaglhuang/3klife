@@ -33,9 +33,10 @@ export function createOutingForkSuite(): TestSuite {
     suite.test('岔路不改成功率：穩行與險行的判定率與不選時相同', () => {
         const base = { ...startRun('m', 's', 'H', 'mid'), stageIndex: 1 };
         const o = opt('A');
-        const r0 = successRate(bold, base, o);
-        assert.equals(r0, successRate(bold, applyLane(base, 'steady'), o));
-        assert.equals(r0, successRate(bold, applyLane(base, 'wild'), o));
+        const c = card('T', 'single');
+        const r0 = successRate(bold, base, o, c);
+        assert.equals(r0, successRate(bold, applyLane(base, 'steady'), o, c));
+        assert.equals(r0, successRate(bold, applyLane(base, 'wild'), o, c));
     });
 
     suite.test('穩行：下一張只抽日常單張卡；險行：下一張只抽伏筆卡', () => {

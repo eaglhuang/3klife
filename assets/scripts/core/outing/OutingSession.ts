@@ -8,13 +8,15 @@
 import { OutingCard, OutingCardPool } from './OutingCardPool';
 import {
     OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, autoPickOption, chooseOption, currentCard,
-    isFinished, isKeyCard, stageCount, startRun, successRate,
+    isFinished, isKeyCard, revealShift, stageCount, startRun, successRate,
 } from './OutingStageFlow';
 import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
 import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
 import type { BoardTask } from './OutingBoard';
 import { retreatScale } from './OutingRetreat';
 import { OutingLane, applyLane, forkOpen } from './OutingFork';
+import { unitOfTroop } from './OutingReveal';
+import { mainTroopTypeOf } from '../systems/TigerTally';
 
 export interface OutingResult {
     /** 這次出巡的種子（任務 id＋存檔種子）；盲盒入帳的冪等鍵用 */
@@ -33,17 +35,25 @@ export interface OutingResult {
     retreated: boolean;
 }
 
-export interface OutingOptionView { key: string; label: string; effectsText: string; boosted: boolean; rate: number }
+export interface OutingOptionView {
+    key: string; label: string; effectsText: string; boosted: boolean; rate: number;
+    /** 揭曉剋制修正（+0.25／-0.25／0）：畫面據此顯示「為什麼變高／變低」，與 rate 同一來源 */
+    revealShift: number;
+}
 
 const PERSONALITY_MAP: Record<string, OutingPersonality> = { Brave: 'bold', Loyal: 'cautious', Wise: 'crafty', Playful: 'merchant' };
 
 /** 既有武將設定轉成出巡用的角色；缺值用保守預設 */
-export function actorFromGeneral(g: { id?: string; name?: string; personality?: { type?: string }; str?: number; lea?: number; int?: number; cha?: number }): OutingActor {
+export function actorFromGeneral(g: {
+    id?: string; name?: string; personality?: { type?: string }; str?: number; lea?: number; int?: number; cha?: number;
+    troopAptitude?: Readonly<Record<string, string>>;
+}): OutingActor {
     return {
         ...(g.id ? { id: g.id } : {}),
         name: g.name ?? '無名',
         personality: PERSONALITY_MAP[g.personality?.type ?? ''] ?? 'cautious',
         stats: { str: g.str ?? 50, lea: g.lea ?? 50, int: g.int ?? 50, cha: g.cha ?? 50 },
+        troop: unitOfTroop(mainTroopTypeOf(g.troopAptitude)),
     };
 }
 
@@ -87,7 +97,8 @@ export class OutingSession {
         return c.options.map(o => ({
             key: o.key, label: o.label, effectsText: o.effectsText,
             boosted: o.requires.length > 0 && o.requires.every(t => this.run.tags.indexOf(t) >= 0),
-            rate: successRate(this.actor, this.run, o),
+            rate: successRate(this.actor, this.run, o, c),
+            revealShift: revealShift(this.actor, this.run, c),
         }));
     }
 
