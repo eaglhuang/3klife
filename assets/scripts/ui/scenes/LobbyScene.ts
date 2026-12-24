@@ -237,7 +237,7 @@ import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta } from '../../core/outing/OutingRetreat';
-import { clearInflight, saveInflight, takeInflight } from '../../core/outing/OutingInflight';
+import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -995,7 +995,6 @@ export class LobbyScene extends Component {
     async start() {
         SceneLoadProgress.begin('正在準備大廳');
         try {
-        this._settleInflightOuting();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
@@ -1186,6 +1185,8 @@ export class LobbyScene extends Component {
             UCUFLogger.info(LogCategory.DATA, `[GeneralCoreFields] ${formatCoreFieldCoverage(coreFieldCoverage(this._generals))}`);
             // 俘虜來投需要依 uid 查回武將配置（POW-07）
             services().session.setGeneralTemplates(this._generals);
+            // 出巡快照結算放在 session／獎勵服務就緒後（發放成功才清快照）
+            void this._settleInflightOuting();
             const encounterEnvelope = await services().resource.loadJson<{ encounters: EncounterConfig[] }>(
                 'data/encounters', { tags: ['LobbyScene'] }
             );
@@ -2264,11 +2265,18 @@ export class LobbyScene extends Component {
     private _outingFlow: OutingFlow | null = null;
 
     /** 出巡卡局最小版入口（文字面板；旗標預設開，結果暫不寫回州郡） */
-    /** 上次出巡中途強制關遊戲：自動撤退結算一次（已得獎勵×0.7、不給盲盒）；取出即清，只結算一次 */
-    private _settleInflightOuting(): void {
-        const snap = takeInflight(sys.localStorage);
+    /** 上次出巡中途強制關遊戲：自動撤退結算一次（已得獎勵×0.7、不給盲盒）；結算成功才清，只結算一次 */
+    private async _settleInflightOuting(): Promise<void> {
+        const snap = peekInflight(sys.localStorage);
         if (!snap) return;
-        this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+        try {
+            await this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+        } catch (err) {
+            // 發放失敗：保留快照，下次進大廳再結算
+            console.warn('[LobbyScene] 出巡快照結算失敗，保留待下次', err);
+            return;
+        }
+        clearInflight(sys.localStorage);
     }
 
     private _openOuting(): void {
@@ -2287,11 +2295,11 @@ export class LobbyScene extends Component {
     private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
 
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
-    private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): void {
+    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean }): Promise<void> {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
-        void session.claimOutingDailyJade(Date.now(), r.retreated === true);
+        await session.claimOutingDailyJade(Date.now(), r.retreated === true);
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);

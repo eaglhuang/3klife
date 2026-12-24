@@ -65,6 +65,19 @@ export function takeInflight(store: InflightStore): OutingInflight | null {
     }
 }
 
+/** 只讀不清：結算成功後才呼叫 clearInflight，避免發放前失敗而丟獎勵 */
+export function peekInflight(store: InflightStore): OutingInflight | null {
+    let raw: string | null = null;
+    try { raw = store.getItem(OUTING_INFLIGHT_KEY); } catch { return null; }
+    if (raw === null) return null;
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        return isInflight(parsed) ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
 /** 正常結束或撤退後呼叫：出巡已結算，不該再被大廳當成強制關閉 */
 export function clearInflight(store: InflightStore): void {
     try { store.removeItem(OUTING_INFLIGHT_KEY); } catch { /* 忽略 */ }
