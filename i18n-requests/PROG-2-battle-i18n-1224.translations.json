@@ -1,0 +1,21 @@
+{
+  "task": "PROG-2-battle-i18n-1224",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-2-battle-i18n-1224.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "battle.ult.sig.zhao_yun_3": "Changban spirit returns! Seven in, seven out!",
+      "battle.ult.sig.zhuge_liang_5": "The stars fall; the enemy is wiped out.",
+      "battle.ult.final_strike": "This is {0}'s all-out strike: [{1}]!!"
+    },
+    "zh-CN": {
+      "battle.ult.sig.zhao_yun_3": "长坂坡的英魂再现——七进七出，无人可挡！",
+      "battle.ult.sig.zhuge_liang_5": "丞相最后的计策……星辰陨落，敌军尽灭。",
+      "battle.ult.final_strike": "这是{0}的全力一击——【{1}】！！"
+    },
+    "ja": {
+      "battle.ult.sig.zhao_yun_3": "長坂の英魂、再び。七度進み七度出る！",
+      "battle.ult.sig.zhuge_liang_5": "丞相最後の計略……星は墜ち、敵軍は残らず滅びる。",
+      "battle.ult.final_strike": "これは{0}の全力の一撃——【{1}】！！"
+    }
+  }
+}

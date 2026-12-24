@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-battle-i18n-1224",
+  "requests": [
+    {
+      "key": "battle.ult.sig.zhao_yun_3",
+      "zhTW": "長坂坡的英魂再現——七進七出，無人可擋！",
+      "screen": "battle",
+      "maxWidth": 29,
+      "note": "戰場趙雲「七進七出」奧義施放時的專屬台詞（奧義大字句）。語氣熱血、短促；英文或日文可用原文風格，不必逐字對應。"
+    },
+    {
+      "key": "battle.ult.sig.zhuge_liang_5",
+      "zhTW": "丞相最後的計策……星辰隕落，敵軍盡滅。",
+      "screen": "battle",
+      "maxWidth": 27,
+      "note": "戰場諸葛亮「出師表·星落」究極奧義施放時的專屬台詞（奧義大字句）。語氣沉穩、帶悲壯感。"
+    },
+    {
+      "key": "battle.ult.final_strike",
+      "zhTW": "這是{0}的全力一擊——【{1}】！！",
+      "screen": "battle",
+      "maxWidth": 21,
+      "note": "戰場究極奧義施放句；{0} 是武將名，{1} 是奧義名（奧義名目前只有繁中，見 ultimate-definitions.json）。【】與 ！！ 保留。"
+    }
+  ]
+}

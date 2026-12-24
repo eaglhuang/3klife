@@ -64,6 +64,8 @@ export interface IBattleLogLike {
     node: Node;
     clear(): void;
     append(text: string): void;
+    /** 鍵＋參數的戰報（語系切換會重譯）；測試替身可不實作 */
+    appendTr?(key: string, fallback: string, ...args: (string | number)[]): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     /** 委任鈕亮暗（PROG-2-1766）；測試替身可不實作 */
     setDelegateActive?(active: boolean): void;

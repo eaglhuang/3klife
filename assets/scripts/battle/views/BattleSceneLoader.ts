@@ -7,6 +7,7 @@
 import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
 import { warmBattleAudio } from '../shared/BattleAudio';
 import { battleTr } from '../../core/managers/BattleTr';
+import { ultimateDisplayName } from '../shared/UltimateNameLabel';
 import { ancestorSignatureSkillOf } from '../shared/AncestralSpirit';
 import { assetManager, AudioClip } from "cc";
 import { services } from "../../core/managers/ServiceLoader";
@@ -621,7 +622,7 @@ export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
     return {
       skillId: choice.skillId,
       ultimateId: choice.ultimateId ?? undefined,
-      label: ultimateDef?.name ?? skillDef?.label ?? choice.ultimateId ?? choice.skillId,
+      label: ultimateDef?.name ? ultimateDisplayName(choice.ultimateId ?? '', ultimateDef.name, battleTr) : (skillDef?.label ?? choice.ultimateId ?? choice.skillId),
       costSp: skillDef?.costSp ?? general.maxSp,
       // 殼戰法（效果未實作）標灰態，判定只看 BattleSkillProfiles
       pending: !isBattleSkillImplemented(choice.skillId),
