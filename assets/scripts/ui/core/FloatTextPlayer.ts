@@ -4,6 +4,7 @@
  * Usage: create once per host node, call spawn() with a FloatTextRequest.
  * Planning (merge, stack, cap, timing) lives in FloatTextModel.ts.
  * Live labels are re-translated when the locale changes.
+ * The player releases itself when the host node is destroyed (scene change).
  */
 import { Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { popNode } from './RewardMotion';
@@ -35,30 +36,56 @@ export class FloatTextPlayer {
     private readonly _views = new Map<number, FloatView>();
     private _active: ActiveFloat[] = [];
     private _unsubLocale: (() => void) | null;
+    private _gone = false;
 
     constructor(options: FloatTextPlayerOptions) {
         this._opts = options;
         this._unsubLocale = options.onLocaleChanged(() => this._rerenderAll());
+        options.parent.on(Node.EventType.NODE_DESTROYED, this._onParentDestroyed, this);
     }
 
     /** Show a float. `req.at` is the caller's clock in seconds. */
     public spawn(req: FloatTextRequest): void {
+        if (!this._usable()) return;
         const plan = planFloatText(this._active, req, req.at);
         this._active = [...plan.active];
         plan.evicted.forEach((gone) => this._destroyView(gone.id));
         this._pruneViews();
 
-        const view = this._views.get(plan.spawned.id) ?? this._createView(plan.spawned.id);
+        const kept = this._views.get(plan.spawned.id);
+        const view = kept?.node.isValid ? kept : this._createView(plan.spawned.id);
         this._render(view, plan.spawned);
         this._play(view, plan.spawned);
     }
 
+    /** Safe to call more than once, and after the host node is already gone. */
     public destroy(): void {
+        if (this._gone) return;
+        if (this._opts.parent.isValid) this._opts.parent.off(Node.EventType.NODE_DESTROYED, this._onParentDestroyed, this);
+        this._release(true);
+    }
+
+    private _onParentDestroyed(): void {
+        // The engine destroys the children with the host: only stop tweens and listeners.
+        if (!this._gone) this._release(false);
+    }
+
+    private _release(destroyNodes: boolean): void {
+        this._gone = true;
         this._unsubLocale?.();
         this._unsubLocale = null;
-        this._views.forEach((view) => view.node.destroy());
+        this._views.forEach((view) => {
+            Tween.stopAllByTarget(view.node);
+            Tween.stopAllByTarget(view.opacity);
+            if (destroyNodes && view.node.isValid) view.node.destroy();
+        });
         this._views.clear();
         this._active = [];
+    }
+
+    private _usable(): boolean {
+        if (!this._gone && !this._opts.parent.isValid) this._release(false);
+        return !this._gone;
     }
 
     private _createView(id: number): FloatView {
@@ -117,7 +144,7 @@ export class FloatTextPlayer {
         if (view === undefined) return;
         Tween.stopAllByTarget(view.node);
         Tween.stopAllByTarget(view.opacity);
-        view.node.destroy();
+        if (view.node.isValid) view.node.destroy();
         this._views.delete(id);
     }
 
@@ -131,9 +158,10 @@ export class FloatTextPlayer {
 
     /** Re-translate every live float after a locale switch. */
     private _rerenderAll(): void {
+        if (!this._usable()) return;
         this._active.forEach((item) => {
             const view = this._views.get(item.id);
-            if (view !== undefined) this._render(view, item);
+            if (view !== undefined && view.node.isValid) this._render(view, item);
         });
     }
 }
