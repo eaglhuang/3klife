@@ -6,6 +6,7 @@ import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from
 import type { Orientation } from './OrientationRegions';
 import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
 import { RotateToLandscapeOverlay } from './RotateToLandscapeOverlay';
+import { shouldShowRotateOverlay } from './RotateOverlaySuppress';
 import { isBattlePaused, setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 
@@ -155,6 +156,9 @@ const SCENE_LOCK_OWNER = 'scene-landscape';
 let continueAnywayForSession = false;
 /** 玩家是否已選過「仍要繼續」（戰場內的轉橫整頁也讀這個，整場只問一次） */
 export function hasContinuedAnyway(): boolean { return continueAnywayForSession; }
+/** 「仍要繼續」被按過的次數；戰場的轉橫整頁記下進場時的值，之後變大＝本場按過（一場只問一次，下一場重算） */
+let continueAnywayCount = 0;
+export function getContinueAnywayCount(): number { return continueAnywayCount; }
 
 function installNonLobbyLandscapeLock(mgr: OrientationController): void {
     let timer: ReturnType<typeof setInterval> | null = null;
@@ -179,12 +183,12 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
         overlay = new RotateToLandscapeOverlay({
             canvas,
             t: (key) => services().i18n.t(key),
-            onContinue: () => { continueAnywayForSession = true; resume(); overlay?.hide(); },
+            onContinue: () => { continueAnywayForSession = true; continueAnywayCount++; resume(); overlay?.hide(); },
         });
         timer = setInterval(() => {
             const f = view.getFrameSize();
             const portraitFrame = (getDeviceOrientation() ?? (f.height > f.width ? 'portrait' : 'landscape')) === 'portrait';
-            if (portraitFrame && !continueAnywayForSession) { overlay?.show(); pause(); }
+            if (shouldShowRotateOverlay(portraitFrame, continueAnywayForSession)) { overlay?.show(); pause(); }
             else { resume(); overlay?.hide(); }
         }, 400);
     });

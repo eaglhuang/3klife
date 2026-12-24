@@ -32,6 +32,7 @@ export function domesticSessionDeps(session: GameSession, hooks: DomesticSession
         maxSlots: () => session.maxTaskSlots,
         eventLine: () => session.governanceEventNotice,
         journalPending: () => session.pendingMorningJournalCount + (session.seasonChronicleUnread ? 1 : 0),
+        generalOf: (uid) => find(uid),
         candidates: () => alive().map((general) => ({ id: general.id, name: general.name, stats: session.domesticStatsOf(general) })),
         assignedUid: (task) => session.governanceAssignments.find((a) => a.task === task)?.generalUid ?? null,
         assign: (task, uid) => {

@@ -8,7 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
-import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
@@ -17,12 +17,16 @@ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import rosterJson from '../../../../resources/data/life-roster.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import streetVisitorPoolJson from '../../../../resources/data/life-street-visitor-pool.json';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
 import {
     buildStreetRoster, claimStreetFirstVisitReward, markStreetRewardClaimed, openStreetFirstVisit, streetEntryState, toLifeId,
 } from '../StreetEntry';
 import type { RealGeneral } from '../StreetEntry';
+import { chibiPathOf } from '../LifeVenueFigureArt';
+import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
+import { getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -128,7 +132,30 @@ export class LifeStreetEntryButton extends Component {
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
         root.on(Node.EventType.TOUCH_END, withTapSfx(() => this.onTap()));
+        this.applyLandscapeChrome();
         this.refresh(true);
+    }
+
+    /**
+     * 橫屏：依資料檔的 CSS 像素下限放大整顆鈕（node scale），並讓右緣不小於左右安全區；直屏不動。
+     * 數值由 LobbyHallScreenBinder 依視窗算好放進 HallLandscapeChrome，這裡只讀。
+     */
+    private applyLandscapeChrome(): void {
+        if (isPortrait()) return;
+        const s = getHallStreetScale();
+        if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
+        const w = this.node.getComponent(Widget);
+        if (!w) return;
+        const inset = getHallStreetInset();
+        // 預設右緣 2%（百分比）；安全區比它大時改用絕對距離
+        if (inset > 0) {
+            const frac = 0.02 * this.canvas.getComponent(UITransform)!.width;
+            const right = Math.max(frac, inset);
+            if (w.isAbsoluteRight && w.right === right) return;
+            w.isAbsoluteRight = true;
+            w.right = right;
+            w.updateAlignment();
+        }
     }
 
     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
@@ -211,6 +238,7 @@ export class LifeStreetEntryButton extends Component {
         this.acc += dt;
         if (this.acc < POLL_SEC) return;
         this.acc = 0;
+        this.applyLandscapeChrome();
         this.refresh();
     }
 
@@ -232,8 +260,11 @@ export class LifeStreetEntryButton extends Component {
         const s = services();
         try {
             const owned = ownedLivingGenerals(s.session.roster).map(toReal);
+            // 城裡訪客：原名冊的訪客 ＋ 有全身圖的訪客池（以季為種子挑一批，已擁有者不進）
+            const seasonPick = pickStreetVisitorIds((streetVisitorPoolJson as unknown as { ids: string[] }).ids,
+                owned.map((g) => g.id), s.session.gameTime.totalSeasonsElapsed);
             const wanted = new Set((rosterJson as unknown as { generals: Array<{ id: string; kind: string }> }).generals
-                .filter((g) => g.kind === 'visitor').map((g) => g.id));
+                .filter((g) => g.kind === 'visitor').map((g) => g.id).concat(seasonPick.map((id) => toLifeId(id))));
             let visitors: RealGeneral[] = [];
             try {
                 const all = await s.resource.loadJson<GeneralConfig[]>('data/generals');
@@ -248,8 +279,9 @@ export class LifeStreetEntryButton extends Component {
                 retainers: owned,
                 visitors,
                 intimacyOf: (id) => friendship.get(id),
-                maxActors: budget.maxActors,
+                maxActors: streetActorCap(budget.maxActors, owned.length, (streetJson as unknown as { tier: string }).tier),
                 maxVisitors: 4,
+                hasFigure: (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null,
             });
             const visit = openStreetFirstVisit();
             const layer = new Node(LAYER_NODE);

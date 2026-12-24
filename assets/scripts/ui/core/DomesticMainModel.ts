@@ -15,10 +15,11 @@ import {
     domesticRingTier, DomesticUxTuning, recommendDomesticGovernor,
 } from '../../core/systems/DomesticGovernorView';
 import { bonusPercentText, magistrateGoldBonus } from '../../core/systems/ChildMagistrate';
-import type { GeneralPersonalityType } from '../../core/models/GeneralUnit';
+import type { GeneralConfig, GeneralPersonalityType } from '../../core/models/GeneralUnit';
 import type { GeneralPickerButton, GeneralPickerRow, GeneralPickerView } from './GeneralPickerLayout';
 import type { DomesticGovernorCandidate, DomesticPanelController, DomesticPanelDeps, MagistrateCandidate } from './DomesticPanelController';
 import { domesticMainText } from './DomesticText';
+import { pickerDimReason, pickerRarityTierOf } from './PickerRarity';
 
 export type DomesticSeat = DomesticTaskId | 'magistrate';
 
@@ -33,6 +34,8 @@ export interface DomesticPersonProfile {
 export type DomesticTip = DomesticAdvicePick & { raiserUid: string; governorUid: string | null };
 
 export interface DomesticMainDeps extends DomesticPanelDeps {
+    /** 用武將 id 取設定，算名單格子的稀有度（頭像框配色） */
+    generalOf?: (id: string) => GeneralConfig | undefined;
     candidates: () => DomesticGovernorCandidate[];
     assignedUid: (taskId: DomesticTaskId) => string | null;
     assign: (taskId: DomesticTaskId, uid: string | null) => boolean;
@@ -316,9 +319,12 @@ export class DomesticMainModel {
     }
 
     private _pickerRow(row: DomesticPickRow, seat: DomesticTaskId): GeneralPickerRow {
-        const base = { id: row.id, name: row.name, tier: row.tier, gain: row.gain };
+        const base = { id: row.id, name: row.name, tier: row.tier, gain: row.gain, rarityTier: pickerRarityTierOf(row.id, this._deps.generalOf) };
         if (row.seatedTask === seat) return { ...base, status: this._t('pick.status.current'), tone: 'current' };
-        if (row.blocked) return { ...base, status: this._t(`pick.status.${BLOCK_KEY[row.blocked]}`), tone: 'busy', dim: true };
+        if (row.blocked) {
+            const reason = pickerDimReason(row.id, this._t(`pick.status.${BLOCK_KEY[row.blocked]}`), domesticMainText(this._deps.t, 'ui.picker.unavailable'));
+            return { ...base, status: reason, tone: 'busy', dim: true };
+        }
         if (row.seatedTask) return { ...base, status: this._busyIn(row.seatedTask), tone: 'busy' };
         return { ...base, status: row.skillId ? this._deps.skillName(row.skillId) : this._t('pick.status.free') };
     }

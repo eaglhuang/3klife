@@ -8,12 +8,17 @@
 import { _decorator, Color, Component, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
+import qheadRoadsJson from '../../../../resources/data/life-city-qhead-roads.json';
 import areasJson from '../../../../resources/data/life-city-map-areas.json';
 import { findSpot, isPreparing, jumpToSpot, navStart, resolveSpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/LifeCityZones';
 import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
+import { LifeMarketMapView } from './LifeMarketMapView';
+import type { MapCam } from '../LifeMarketMapModel';
+import type { CityRoads } from '../LifeCityQHeadModel';
+import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -59,6 +64,8 @@ export class LifeCityMapPanel extends Component {
     private artSprites: Sprite[] = [];
     private tipLabel: Label | null = null;
     private artToken = 0;
+    /** 市井區地圖看到哪裡；進景點再回來時接著看 */
+    private marketCam: MapCam | null = null;
     /** 自己借的場景圖：紙底與地圖留到關閉，景點圖只留目前和上一張（每張 1280x720 約 3.7 MB） */
     private readonly artRefs = new ArtRefKeeper<SpriteFrame>(2);
 
@@ -146,6 +153,10 @@ export class LifeCityMapPanel extends Component {
             this.renderWorld();
             return;
         }
+        if (this.st.level === 'district' && this.zoneId === 'mkt') {
+            this.renderMarket();
+            return;
+        }
         const { w, h } = this;
         const pw = w * (h > w ? 0.96 : 0.8);
         const left = (w - pw) / 2;
@@ -196,6 +207,7 @@ export class LifeCityMapPanel extends Component {
         this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`, true);
 
         const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
+        const plates: Node[] = [];
         for (const z of cfg.areas) {
             const count = spotsInZone(this.city, z.id).length;
             const cx = x0 + (z.x + z.w / 2) * size.w;
@@ -210,21 +222,60 @@ export class LifeCityMapPanel extends Component {
             };
             this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
             const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
-            this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open);
+            plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open));
             if (z.id === 'mkt') {
-                this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
+                plates.push(this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open));
             }
         }
 
+        const heads = LifeCityQHeadLayer.mount(this.content, { x: x0, y: y0, w: size.w, h: size.h },
+            (portrait ? qheadRoadsJson.portrait : qheadRoadsJson.landscape) as unknown as CityRoads, (k, zh) => this.tr(k, zh));
+        // 名牌蓋在小人上面，不然人群會擋住市集，點不進去
+        for (const n of plates) {
+            const { x, y } = n.position;
+            n.setParent(heads.signs);
+            n.setPosition(x - x0, y - y0, 0);
+        }
+
+        this.topBar(barH, `‹ ${this.tr('life.practice.backToStreet', '回大街')}`, () => this.onClose(),
+            `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'));
+    }
+
+    /** 市井區：整張分區地圖，可拖曳縮放；點店家進景點頁，路上小人可以戳、抓、丟 */
+    private renderMarket(): void {
+        const { w, h } = this;
+        const barH = h * (h > w ? 0.09 : 0.13);
+        LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam }, {
+            tr: (k, zh) => this.tr(k, zh),
+            spot: (id) => {
+                const s = findSpot(this.city, id);
+                return s ? { name: s.name, preparing: isPreparing(s) } : null;
+            },
+            onSpot: (id) => {
+                this.st = jumpToSpot(this.city, id);
+                this.render();
+            },
+            onCam: (cam) => { this.marketCam = cam; },
+        });
+        this.topBar(barH, `‹ ${this.tr('life.citymap.back', '返回')}`, () => {
+            this.st = navStart();
+            this.render();
+        }, this.zoneName(this.zoneId), this.tr('life.citymap.marketHint', '點店家進去，按住小人可以抓起來'));
+    }
+
+    /** 滿版地圖頁的標題列：左邊返回，中間標題與提示，右邊錢數 */
+    private topBar(barH: number, back: string, onBack: () => void, title: string, hint: string): void {
+        const { w, h } = this;
         const bar = makeBox(this.content, 'TopBar', C_PANEL);
         this.put(bar, w / 2, h - barH / 2, w, barH);
+        bar.on(Node.EventType.TOUCH_START, () => undefined); // 擋住，別點到底下的地圖
         const btnW = Math.min(w * 0.24, barH * 2);
-        this.button('Close', C_INNER, `‹ ${this.tr('life.street_entry.back', '回大街')}`, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, () => this.onClose());
+        this.button('Close', C_INNER, back, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, onBack);
         const money = this.host.money?.() ?? '';
         const titleW = (money ? w * 0.68 : w * 0.96) - btnW;
         const titleX = btnW + 20 + titleW / 2;
-        this.label(this.content, `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
-        this.label(this.content, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'), Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
+        this.label(this.content, title, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
+        this.label(this.content, hint, Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
         if (money) this.label(this.content, money, Math.round(barH * 0.24), C_TEXT, w * 0.85, h - barH / 2, w * 0.28, barH * 0.8);
     }
 

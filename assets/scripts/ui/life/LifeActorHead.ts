@@ -24,6 +24,33 @@ export function pickActorHeadPath(realId: string, exists: (path: string) => bool
     return null;
 }
 
+/** 左側頭像欄（方形）用：立繪頭像優先，沒有才用 Q 頭 */
+export function pickPortraitPath(realId: string, exists: (path: string) => boolean): string | null {
+    for (const p of actorHeadPaths(realId).reverse()) if (exists(p)) return p;
+    return null;
+}
+
+/** 孩子的父／母（取自血脈圖；一般武將為 null，不借臉） */
+export interface ActorParents { readonly father: string | null; readonly mother: string | null }
+
+/** 頭像來源：path 為 null 時由畫面層用通用圖；borrowed＝借了父母的臉；sourceId＝借來的那位 id */
+export interface HeadPick { readonly path: string | null; readonly borrowed: boolean; readonly sourceId: string | null }
+
+/**
+ * 頭像候選順序：本人 → 孩子的父 → 孩子的母 → null（通用頭像）。
+ * 只有傳入父母資料（孩子）才會借；借來時名字仍是孩子自己的。
+ */
+export function pickHeadWithParents(realId: string, parents: ActorParents | null, exists: (path: string) => boolean): HeadPick {
+    const own = pickPortraitPath(realId, exists);
+    if (own) return { path: own, borrowed: false, sourceId: null };
+    for (const pid of [parents?.father ?? null, parents?.mother ?? null]) {
+        if (!pid) continue;
+        const p = pickPortraitPath(pid, exists);
+        if (p) return { path: p, borrowed: true, sourceId: pid };
+    }
+    return { path: null, borrowed: false, sourceId: null };
+}
+
 /** 點 Q 頭跳的台詞鍵：同一人連點會輪流換句 */
 export function actorChatKey(actorId: string, tapCount: number): string {
     let h = 0;

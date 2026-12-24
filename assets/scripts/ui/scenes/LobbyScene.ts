@@ -37,7 +37,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -61,7 +61,8 @@ import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapPr
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
-import { INITIAL_WALKER_STATE, planHallWalkers, type WalkerPlanState } from '../../core/systems/HallWalkerPlan';
+import { filterStageable, INITIAL_WALKER_STATE, planHallWalkers, type WalkerPlanState } from '../../core/systems/HallWalkerPlan';
+import { chibiPathOf } from '../life/LifeVenueFigureArt';
 import { HallChatStore, parseChatBook } from '../../core/systems/HallChatLines';
 import {
     createHttpChatBookFetcher,
@@ -5900,12 +5901,13 @@ export class LobbyScene extends Component {
         // 舊大廳已銷毀但計時器還在：回空名單，不再碰已清空的欄位（PROG-2-9103）
         if (!this.isValid) return { generals: [], taskMarkIds: new Set<string>() };
         const session = services().session;
-        const owned = session.hallCandidates().map(c => ({
+        // 沒有骨架也沒有 Q 版全身圖的武將不排進大廳（PROG-2-12770）；不改 hallCandidates，收藏與指派照舊
+        const owned = filterStageable(session.hallCandidates().map(c => ({
             id: c.id,
             favorite: c.favorite,
             assigned: c.assigned,
             walkable: !!wander && spinePathFor(wander, c.id) !== null,
-        }));
+        })), (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null);
         // 自告奮勇：任務資料指名的自薦者，加上武將心智算出心情 EAGER、想找差事做的人（PROG-2-9146）
         // 任務牆只算一次再逐位查（逐位重算整面牆會讓大廳每 5 秒卡一次）
         const volunteerOf = this._hallBoard?.volunteerTaskLookup() ?? null;

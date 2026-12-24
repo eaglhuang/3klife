@@ -50,6 +50,7 @@ import { desertVitalityDrain } from '../../core/systems/DesertVitality';
 import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
 import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
 import { applyMoraleFloor } from '../shared/Morale';
+import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
 import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type SummonSpec } from '../shared/SummonRule';
 import { detectRelationEvents, RelationEventLedger, type RelationEventHit } from '../../core/systems/RelationEvents';
 import { BattleCombatResolver } from '../runtime/BattleCombatResolver';
@@ -226,6 +227,13 @@ export class BattleController {
   public dynamicRelations: ReadonlyArray<KinPairLike> = [];
   /** 本場出戰名單的武將 id（義兄弟同陣士氣用）；場景注入，預設空，部署時另會併入主將與場上已有部隊的來源武將 */
   public sortieLineupIds: ReadonlyArray<string> = [];
+  /** 感情加成（甲案）：兩位武將的配對好感查詢；場景注入 FriendshipService，預設全 0（缺資料＝無加成） */
+  public bondPairValue: (a: string, b: string) => number = () => 0;
+  /**
+   * 感情加成：開戰前由場景呼叫 configureBondMorale 算一次、整場固定（主將＋副將＋軍師，不含手牌虎符來源武將）。
+   * 戰場類型不是一般單機關卡（正面表列）或沒標時為 0。紀錄同時是寫進戰鬥輸入、供重演與伺服器重算的內容。
+   */
+  private bondMoraleInput: BondMoraleInput = { kind: null, roster: [], bonus: 0 };
   /** 本場出陣過的虎符 id（PROG-2-0573：戰後依此結算戰鬥經驗） */
   private readonly _deployedTallyIds = new Set<string>();
   /** 敵將天生虎符（兵種（虎符）系統規則 7）：本場只帶一張，綁在該兵種第一次出兵的部隊上 */
@@ -515,17 +523,49 @@ export class BattleController {
   private applySwornDeployMorale(unit: TroopUnit): void {
     const source = this.sourceTemplateOfUnit(unit.id);
     if (!source) return;
+    const lineup = this.deployLineupIds(unit.id);
+    if (hasSwornBrotherInLineup(this.historicalPairs, this.dynamicRelations, source, lineup)) {
+      applyMoraleFloor(unit, SWORN_DEPLOY_MORALE);
+    }
+  }
+
+  /** 義兄弟同陣用的出戰名單 = 場景注入名單 ∪ 我方主將 ∪ 場上我方部隊（排除 excludeUnitId）的來源武將 */
+  private deployLineupIds(excludeUnitId: string): Set<string> {
     const lineup = new Set<string>(this.sortieLineupIds);
     const commander = this.state.getGeneral(Faction.Player);
     if (commander) lineup.add(commander.id);
     for (const other of this.state.units.values()) {
-      if (other.faction !== Faction.Player || other.id === unit.id) continue;
+      if (other.faction !== Faction.Player || other.id === excludeUnitId) continue;
       const otherSource = this.sourceTemplateOfUnit(other.id);
       if (otherSource) lineup.add(otherSource);
     }
-    if (hasSwornBrotherInLineup(this.historicalPairs, this.dynamicRelations, source, lineup)) {
-      applyMoraleFloor(unit, SWORN_DEPLOY_MORALE);
-    }
+    return lineup;
+  }
+
+  /** 開戰前算一次感情加成並固定（名單＝主將＋副將＋軍師）；回傳要寫進戰鬥輸入的紀錄 */
+  public configureBondMorale(kind: string | null | undefined, roster: readonly string[]): BondMoraleInput {
+    this.bondMoraleInput = buildBondMoraleInput(kind, roster, this.bondPairValue);
+    return this.getBondMoraleInput();
+  }
+
+  /** 本場感情加成紀錄（kind／roster／bonus），寫進戰鬥輸入；伺服器只信 roster 與 kind，bonus 重算 */
+  public getBondMoraleInput(): BondMoraleInput {
+    return { ...this.bondMoraleInput, roster: [...this.bondMoraleInput.roster] };
+  }
+
+  /** 感情加成（甲案）：開戰前算好的固定值 +0／+1／+2 */
+  public bondMoraleBonus(): number {
+    return this.bondMoraleInput.bonus;
+  }
+
+  /**
+   * 部署時士氣下限：義兄弟 +20（僅帶虎符）與感情加成 +1/+2 取較大者，走同一個非疊加下限（applyMoraleFloor）。
+   * 感情加成對所有我方部隊生效；義兄弟維持原本只在帶虎符時判定。
+   */
+  private applyDeployMorale(unit: TroopUnit, tallied: boolean): void {
+    const bond = this.bondMoraleBonus();
+    if (bond > 0) applyMoraleFloor(unit, bond);
+    if (tallied) this.applySwornDeployMorale(unit);
   }
 
   private bindTallyAffinity(unit: TroopUnit, ref: TallyDeployRef): void {
@@ -615,11 +655,9 @@ export class BattleController {
     // 部隊帶上主將的因子資料（genes 已由 buildBattleConfig 展開進戰場武將），供因子戰法與地形規則讀取
     unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
     unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
-    if (options.tally) {
-      this.bindTallyAffinity(unit, options.tally);
-      this.applySwornDeployMorale(unit);
-      this.refreshKinAura();
-    }
+    if (options.tally) this.bindTallyAffinity(unit, options.tally);
+    this.applyDeployMorale(unit, !!options.tally);
+    if (options.tally) this.refreshKinAura();
     this.turnManager.notePlayerDeployment();
     this.turnManager.markUnitDeployed(unit.id);
     this.checkBattleRelationEvents();

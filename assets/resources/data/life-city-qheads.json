@@ -1,0 +1,469 @@
+{
+  "_note": "城市分區地圖的 Q 頭小人：人物與台詞。cast 的 box＝頭像有畫到的範圍（左、上、寬、高，原圖像素），h＝頭像顯示高度的加權，speed＝每秒走幾個頭寬，pause＝路口停一下的機率，poke＝自己的台詞（空的用共用 poke）。pairs＝指定兩人相遇的對話，rival 可勸和。visit 的鍵＝life-market-map 的店 id，沒列的用 visitAny。武將、相遇、建築台詞取自 city-layer1-market-interactions.json。",
+  "cast": [
+    {
+      "id": "liu_bei",
+      "name": {"key": "life.street.name.liu_bei", "zh": "劉備"},
+      "female": false,
+      "speed": 0.4,
+      "pause": 0.55,
+      "path": "sprites/generals/qhead/liu_bei_qhead",
+      "box": [81, 22, 350, 478],
+      "h": 1.35,
+      "poke": [
+        {"emote": "heart", "line": {"key": "life.cityq.hero.liu_bei.1", "zh": "別戳啦，草鞋快掉囉！"}},
+        {"emote": "heart", "line": {"key": "life.cityq.hero.liu_bei.2", "zh": "哎呀，這可是仁德之頭！"}},
+        {"emote": "heart", "line": {"key": "life.cityq.hero.liu_bei.3", "zh": "有事好商量，先喝口茶！"}}
+      ]
+    },
+    {
+      "id": "zhao_yun",
+      "name": {"key": "life.street.name.zhao_yun", "zh": "趙雲"},
+      "female": false,
+      "speed": 0.7,
+      "pause": 0.25,
+      "path": "sprites/generals/qhead/zhao_yun_qhead",
+      "box": [81, 111, 349, 389],
+      "h": 1.26,
+      "poke": [
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhao_yun.1", "zh": "主公，街上人多請自重！"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhao_yun.2", "zh": "這是在考驗我的閃避嗎？"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhao_yun.3", "zh": "常山趙子龍，隨時待命！"}}
+      ]
+    },
+    {
+      "id": "zhuge_liang",
+      "name": {"key": "life.street.name.zhuge_liang", "zh": "諸葛亮"},
+      "female": false,
+      "speed": 0.35,
+      "pause": 0.6,
+      "path": "sprites/generals/qhead/zhuge_liang_qhead",
+      "box": [0, 0, 225, 256],
+      "h": 1.29,
+      "poke": [
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhuge_liang.1", "zh": "主公，羽扇都快被戳禿了！"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhuge_liang.2", "zh": "此事我早算到你會戳我。"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhuge_liang.3", "zh": "別鬧，容我再想一條妙計。"}}
+      ]
+    },
+    {
+      "id": "huang_zhong",
+      "name": {"key": "life.street.name.huang_zhong", "zh": "黃忠"},
+      "female": false,
+      "speed": 0.5,
+      "pause": 0.4,
+      "path": "sprites/generals/qhead/huang_zhong_qhead",
+      "box": [14, 0, 242, 256],
+      "h": 1.2,
+      "poke": [
+        {"emote": "music", "line": {"key": "life.cityq.hero.huang_zhong.1", "zh": "哈哈！老夫骨頭還硬朗著！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.huang_zhong.2", "zh": "別看我白髮，手腳可快啦！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.huang_zhong.3", "zh": "再戳，請你吃我一記箭靶！"}}
+      ]
+    },
+    {
+      "id": "cao_cao",
+      "name": {"key": "life.street.name.cao_cao", "zh": "曹操"},
+      "female": false,
+      "speed": 0.55,
+      "pause": 0.35,
+      "path": "sprites/generals/qhead/cao_cao_qhead",
+      "box": [0, 0, 205, 256],
+      "h": 1.35,
+      "poke": [
+        {"emote": "music", "line": {"key": "life.cityq.hero.cao_cao.1", "zh": "大膽！敢戳孟德的腦袋？"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.cao_cao.2", "zh": "哈哈，莫非想與我煮酒？"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.cao_cao.3", "zh": "頭風又犯了，別戳太陽穴！"}}
+      ]
+    },
+    {
+      "id": "zhang_liao",
+      "name": {"key": "life.street.name.zhang_liao", "zh": "張遼"},
+      "female": false,
+      "speed": 0.6,
+      "pause": 0.3,
+      "path": "sprites/generals/qhead/zhang_liao_qhead",
+      "box": [0, 0, 205, 256],
+      "h": 1.35,
+      "poke": [
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhang_liao.1", "zh": "再戳，小兒可要嚇哭囉！"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhang_liao.2", "zh": "軍務繁忙，請長話短說。"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.zhang_liao.3", "zh": "合淝來的，不怕你這點力！"}}
+      ]
+    },
+    {
+      "id": "zhang_he",
+      "name": {"key": "life.street.name.zhang_he", "zh": "張郃"},
+      "female": false,
+      "speed": 0.5,
+      "pause": 0.4,
+      "path": "sprites/generals/qhead/zhang_he_qhead",
+      "box": [0, 0, 256, 256],
+      "h": 1.13,
+      "poke": [
+        {"emote": "music", "line": {"key": "life.cityq.hero.zhang_he.1", "zh": "戳人也要講究優雅姿勢！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.zhang_he.2", "zh": "哎呀，髮冠稍微歪了半分！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.zhang_he.3", "zh": "陣法講美感，戳我算什麼！"}}
+      ]
+    },
+    {
+      "id": "sun_quan",
+      "name": {"key": "life.cityq.name.sun_quan", "zh": "孫權"},
+      "female": false,
+      "speed": 0.55,
+      "pause": 0.3,
+      "path": "sprites/generals/qhead/sun_quan_qhead",
+      "box": [50, 27, 156, 205],
+      "h": 1.35,
+      "poke": [
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.sun_quan.1", "zh": "碧眼紫髯很好奇嗎？別戳！"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.sun_quan.2", "zh": "江東事務繁重，別逗我笑。"}},
+        {"emote": "sweat", "line": {"key": "life.cityq.hero.sun_quan.3", "zh": "生子當如我？算你會說話！"}}
+      ]
+    },
+    {
+      "id": "zhou_yu",
+      "name": {"key": "life.cityq.name.zhou_yu", "zh": "周瑜"},
+      "female": false,
+      "speed": 0.55,
+      "pause": 0.35,
+      "path": "sprites/generals/qhead/zhou_yu_qhead",
+      "box": [81, 82, 350, 418],
+      "h": 1.35,
+      "poke": [
+        {"emote": "music", "line": {"key": "life.cityq.hero.zhou_yu.1", "zh": "曲有誤才回頭，戳可不算！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.zhou_yu.2", "zh": "別弄皺我這身白袍啊！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.zhou_yu.3", "zh": "哼，這點小把戲騙不了我。"}}
+      ]
+    },
+    {
+      "id": "lu_su",
+      "name": {"key": "life.cityq.name.lu_su", "zh": "魯肅"},
+      "female": false,
+      "speed": 0.45,
+      "pause": 0.45,
+      "path": "sprites/generals/qhead/lu_su_qhead",
+      "box": [81, 25, 350, 475],
+      "h": 1.35,
+      "poke": [
+        {"emote": "heart", "line": {"key": "life.cityq.hero.lu_su.1", "zh": "哈哈，有話好說別動手嘛！"}},
+        {"emote": "heart", "line": {"key": "life.cityq.hero.lu_su.2", "zh": "要借糧草還是要談生意？"}},
+        {"emote": "heart", "line": {"key": "life.cityq.hero.lu_su.3", "zh": "別急，老魯請你吃碗甜湯！"}}
+      ]
+    },
+    {
+      "id": "gan_ning",
+      "name": {"key": "life.street.name.gan_ning", "zh": "甘寧"},
+      "female": false,
+      "speed": 0.9,
+      "pause": 0.2,
+      "path": "sprites/generals/qhead/gan_ning_qhead",
+      "box": [0, 0, 223, 256],
+      "h": 1.3,
+      "poke": [
+        {"emote": "music", "line": {"key": "life.cityq.hero.gan_ning.1", "zh": "鈴鐺響囉！嚇你一跳吧！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.gan_ning.2", "zh": "敢戳錦帆賊，膽子不小嘛！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.gan_ning.3", "zh": "走啊，去市集喝兩杯去！"}}
+      ]
+    },
+    {
+      "id": "xiao_qiao",
+      "name": {"key": "life.cityq.name.xiao_qiao", "zh": "小喬"},
+      "female": true,
+      "speed": 0.4,
+      "pause": 0.55,
+      "path": "sprites/generals/qhead/xiao_qiao_qhead",
+      "box": [81, 135, 350, 365],
+      "h": 1.18,
+      "poke": [
+        {"emote": "music", "line": {"key": "life.cityq.hero.xiao_qiao.1", "zh": "嘻嘻，好癢喔別戳臉頰！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.xiao_qiao.2", "zh": "再鬧我就要告訴公瑾囉！"}},
+        {"emote": "music", "line": {"key": "life.cityq.hero.xiao_qiao.3", "zh": "市集有糖葫蘆，買給我嘛！"}}
+      ]
+    },
+    {
+      "id": "lu_bu",
+      "name": {"key": "life.cityq.name.lu_bu", "zh": "呂布"},
+      "female": false,
+      "speed": 0.95,
+      "pause": 0.2,
+      "path": "sprites/generals/qhead/lu_bu_qhead",
+      "box": [22, 23, 202, 210],
+      "h": 1.17,
+      "poke": [
+        {"emote": "anger", "line": {"key": "life.cityq.hero.lu_bu.1", "zh": "放肆！赤兔馬都要生氣了！"}},
+        {"emote": "anger", "line": {"key": "life.cityq.hero.lu_bu.2", "zh": "天下第一的頭你也敢戳？"}},
+        {"emote": "anger", "line": {"key": "life.cityq.hero.lu_bu.3", "zh": "再碰一下，方天畫戟伺候！"}}
+      ]
+    },
+    {
+      "id": "diao_chan",
+      "name": {"key": "life.street.name.diao_chan", "zh": "貂蟬"},
+      "female": true,
+      "speed": 0.48,
+      "pause": 0.45,
+      "path": "sprites/generals/qhead/diao_chan_qhead",
+      "box": [81, 125, 350, 375],
+      "h": 1.21,
+      "poke": [
+        {"emote": "heart", "line": {"key": "life.cityq.hero.diao_chan.1", "zh": "呀，嚇我一跳呢！"}},
+        {"emote": "heart", "line": {"key": "life.cityq.hero.diao_chan.2", "zh": "步搖差點掉下來啦。"}},
+        {"emote": "heart", "line": {"key": "life.cityq.hero.diao_chan.3", "zh": "今天市集真熱鬧，一起逛？"}}
+      ]
+    },
+    {
+      "id": "yuan_shao",
+      "name": {"key": "life.cityq.name.yuan_shao", "zh": "袁紹"},
+      "female": false,
+      "speed": 0.4,
+      "pause": 0.4,
+      "path": "sprites/generals/qhead/yuan_shao_qhead",
+      "box": [61, 27, 134, 208],
+      "h": 1.35,
+      "poke": [
+        {"emote": "anger", "line": {"key": "life.cityq.hero.yuan_shao.1", "zh": "無禮！我乃四世三公！"}},
+        {"emote": "anger", "line": {"key": "life.cityq.hero.yuan_shao.2", "zh": "名門體面何在？快縮手！"}},
+        {"emote": "anger", "line": {"key": "life.cityq.hero.yuan_shao.3", "zh": "哼，看你誠心就寬恕你吧。"}}
+      ]
+    },
+    {
+      "id": "drunkard",
+      "name": {"key": "life.cityq.name.drunkard", "zh": "醉漢"},
+      "female": false,
+      "speed": 0.4,
+      "pause": 0.6,
+      "path": "life/street/npc_qheads/drunkard",
+      "box": [0, 8, 241, 248],
+      "h": 1.15,
+      "poke": []
+    },
+    {
+      "id": "scholar",
+      "name": {"key": "life.cityq.name.scholar", "zh": "書生"},
+      "female": false,
+      "speed": 0.5,
+      "pause": 0.45,
+      "path": "life/street/npc_qheads/scholar",
+      "box": [28, 0, 220, 250],
+      "h": 1.25,
+      "poke": []
+    },
+    {
+      "id": "blacksmith",
+      "name": {"key": "life.cityq.name.blacksmith", "zh": "鐵匠"},
+      "female": false,
+      "speed": 0.6,
+      "pause": 0.2,
+      "path": "life/street/npc_qheads/blacksmith",
+      "box": [10, 13, 234, 243],
+      "h": 1.15,
+      "poke": []
+    }
+  ],
+  "poke": [
+    {"emote": "exclaim", "line": {"key": "life.cityq.poke.1", "zh": "哎喲！"}},
+    {"emote": "question", "line": {"key": "life.cityq.poke.2", "zh": "誰戳我？"}},
+    {"emote": "heart", "line": {"key": "life.cityq.poke.3", "zh": "嘿嘿，好癢。"}},
+    {"emote": "sweat", "line": {"key": "life.cityq.poke.4", "zh": "別鬧啦。"}},
+    {"emote": "music", "line": {"key": "life.cityq.poke.5", "zh": "今天心情好！"}},
+    {"emote": "hungry", "line": {"key": "life.cityq.poke.6", "zh": "戳到我肚子餓了。"}}
+  ],
+  "angry": [{"key": "life.cityq.angry.1", "zh": "別跑，手指給我站住！"}, {"key": "life.cityq.angry.2", "zh": "五下了！你死定了！"}],
+  "dizzy": [{"key": "life.cityq.dizzy.1", "zh": "天地在轉……"}, {"key": "life.cityq.dizzy.2", "zh": "我看到兩個你……"}],
+  "grabbed": [{"key": "life.cityq.grab.1", "zh": "放我下來！"}, {"key": "life.cityq.grab.2", "zh": "哇，好高！"}],
+  "meet": [
+    {"emoteA": "heart", "emoteB": "starry", "a": {"key": "life.cityq.meet.1", "zh": "好久不見！"}, "b": {"key": "life.cityq.meet.2", "zh": "你越來越俊了！"}},
+    {"emoteA": "music", "emoteB": "music", "a": {"key": "life.cityq.meet.3", "zh": "一起哼一段？"}, "b": {"key": "life.cityq.meet.4", "zh": "來，我起音！"}},
+    {"emoteA": "coin", "emoteB": "sweat", "a": {"key": "life.cityq.meet.5", "zh": "上次借你的錢呢？"}, "b": {"key": "life.cityq.meet.6", "zh": "呃，風好大……"}},
+    {"emoteA": "question", "emoteB": "anger", "a": {"key": "life.cityq.meet.7", "zh": "你是不是胖了？"}, "b": {"key": "life.cityq.meet.8", "zh": "你再說一次！"}},
+    {"emoteA": "hungry", "emoteB": "heart", "a": {"key": "life.cityq.meet.9", "zh": "我餓了。"}, "b": {"key": "life.cityq.meet.10", "zh": "走，我請客！"}}
+  ],
+  "bump": [
+    {"emoteA": "anger", "emoteB": "anger", "a": {"key": "life.cityq.bump.1", "zh": "走路看路！"}, "b": {"key": "life.cityq.bump.2", "zh": "你才看路！"}},
+    {"emoteA": "sweat", "emoteB": "sweat", "a": {"key": "life.cityq.bump.3", "zh": "對不住！"}, "b": {"key": "life.cityq.bump.4", "zh": "我也沒看路。"}},
+    {"emoteA": "tear", "emoteB": "sweat", "a": {"key": "life.cityq.bump.5", "zh": "我的頭……"}, "b": {"key": "life.cityq.bump.6", "zh": "揉揉就好。"}}
+  ],
+  "pairs": [
+    {
+      "ids": ["zhao_yun", "huang_zhong"],
+      "rival": false,
+      "emoteA": "heart",
+      "emoteB": "heart",
+      "a": {"key": "life.cityq.pair.enc_f09.a", "zh": "老將軍，買這麼多弓弦？"},
+      "b": {"key": "life.cityq.pair.enc_f09.b", "zh": "給年輕人做榜樣，不能鬆懈！"}
+    },
+    {
+      "ids": ["zhou_yu", "xiao_qiao"],
+      "rival": false,
+      "emoteA": "heart",
+      "emoteB": "heart",
+      "a": {"key": "life.cityq.pair.enc_f10.a", "zh": "喜歡那支玉簪嗎？買給你。"},
+      "b": {"key": "life.cityq.pair.enc_f10.b", "zh": "公瑾最好啦！再買串糖葫蘆！"}
+    },
+    {
+      "ids": ["lu_su", "zhou_yu"],
+      "rival": false,
+      "emoteA": "coin",
+      "emoteB": "coin",
+      "a": {"key": "life.cityq.pair.enc_f12.a", "zh": "公瑾，這批江南茶賣得真好！"},
+      "b": {"key": "life.cityq.pair.enc_f12.b", "zh": "子敬果然是咱們的財神爺。"}
+    },
+    {
+      "ids": ["zhuge_liang", "zhao_yun"],
+      "rival": false,
+      "emoteA": "heart",
+      "emoteB": "heart",
+      "a": {"key": "life.cityq.pair.enc_f14.a", "zh": "子龍，巡街辛苦了。"},
+      "b": {"key": "life.cityq.pair.enc_f14.b", "zh": "軍師才該早點歇息才是。"}
+    },
+    {
+      "ids": ["zhuge_liang", "zhou_yu"],
+      "rival": true,
+      "emoteA": "anger",
+      "emoteB": "anger",
+      "a": {"key": "life.cityq.pair.enc_r04.a", "zh": "都督好雅興，來買潤喉茶？"},
+      "b": {"key": "life.cityq.pair.enc_r04.b", "zh": "哼！氣色好得很，勞你費心！"}
+    },
+    {
+      "ids": ["cao_cao", "liu_bei"],
+      "rival": true,
+      "emoteA": "anger",
+      "emoteB": "anger",
+      "a": {"key": "life.cityq.pair.enc_r05.a", "zh": "玄德，今天青梅挺酸的。"},
+      "b": {"key": "life.cityq.pair.enc_r05.b", "zh": "孟德兄，我只來買草鞋呢。"}
+    },
+    {
+      "ids": ["zhang_liao", "gan_ning"],
+      "rival": true,
+      "emoteA": "anger",
+      "emoteB": "anger",
+      "a": {"key": "life.cityq.pair.enc_r08.a", "zh": "鈴鐺吵死了，安靜點！"},
+      "b": {"key": "life.cityq.pair.enc_r08.b", "zh": "怕吵別上街，老子就愛響！"}
+    },
+    {
+      "ids": ["yuan_shao", "cao_cao"],
+      "rival": true,
+      "emoteA": "anger",
+      "emoteB": "anger",
+      "a": {"key": "life.cityq.pair.enc_r09.a", "zh": "阿瞞，你這攤位也太寒酸！"},
+      "b": {"key": "life.cityq.pair.enc_r09.b", "zh": "本初兄，實用勝過虛名喔。"}
+    },
+    {
+      "ids": ["zhao_yun", "zhang_he"],
+      "rival": true,
+      "emoteA": "anger",
+      "emoteB": "anger",
+      "a": {"key": "life.cityq.pair.enc_r13.a", "zh": "儁乂兄，長槍擦得挺亮啊。"},
+      "b": {"key": "life.cityq.pair.enc_r13.b", "zh": "子龍也不差，下次演武見！"}
+    },
+    {
+      "ids": ["zhang_liao", "zhang_he"],
+      "rival": false,
+      "emoteA": "music",
+      "emoteB": "music",
+      "a": {"key": "life.cityq.pair.enc_c02.a", "zh": "今日城防排班我先盯著。"},
+      "b": {"key": "life.cityq.pair.enc_c02.b", "zh": "多謝文遠，待會換我接手。"}
+    },
+    {
+      "ids": ["liu_bei", "zhao_yun"],
+      "rival": false,
+      "emoteA": "heart",
+      "emoteB": "heart",
+      "a": {"key": "life.cityq.pair.enc_c08.a", "zh": "子龍，幫百姓修屋辛苦了。"},
+      "b": {"key": "life.cityq.pair.enc_c08.b", "zh": "分內之事，主公不必客氣。"}
+    },
+    {
+      "ids": ["cao_cao", "zhang_liao"],
+      "rival": false,
+      "emoteA": "starry",
+      "emoteB": "starry",
+      "a": {"key": "life.cityq.pair.enc_c10.a", "zh": "文遠，軍械鋪新刀試過沒？"},
+      "b": {"key": "life.cityq.pair.enc_c10.b", "zh": "鋒利無比，弟兄們很滿意！"}
+    },
+    {
+      "ids": ["liu_bei", "xiao_qiao"],
+      "rival": false,
+      "emoteA": "question",
+      "emoteB": "question",
+      "a": {"key": "life.cityq.pair.enc_s01.a", "zh": "姑娘，這條街的布莊怎麼走？"},
+      "b": {"key": "life.cityq.pair.enc_s01.b", "zh": "前面左轉，那家粉紗最美喔！"}
+    },
+    {
+      "ids": ["zhang_he", "yuan_shao"],
+      "rival": false,
+      "emoteA": "music",
+      "emoteB": "music",
+      "a": {"key": "life.cityq.pair.enc_s15.a", "zh": "這攤位擺設倒也算整齊。"},
+      "b": {"key": "life.cityq.pair.enc_s15.b", "zh": "嗯，勉強入得了本公法眼。"}
+    }
+  ],
+  "mediate": {"emoteA": "sweat", "emoteB": "heart", "a": {"key": "life.cityq.mediate.1", "zh": "看在你面子上，算了。"}, "b": {"key": "life.cityq.mediate.2", "zh": "哼，下次再比！"}},
+  "stroll": [
+    {"emote": "music", "line": {"key": "life.cityq.stroll.1", "zh": "今天逛點什麼好？"}},
+    {"emote": "sleep", "line": {"key": "life.cityq.stroll.2", "zh": "走得有點睏了。"}},
+    {"emote": "hungry", "line": {"key": "life.cityq.stroll.3", "zh": "好香，哪家在煮？"}},
+    {"emote": "question", "line": {"key": "life.cityq.stroll.4", "zh": "這家是新開的嗎？"}},
+    {"emote": "starry", "line": {"key": "life.cityq.stroll.5", "zh": "這條街真熱鬧！"}},
+    {"emote": "coin", "line": {"key": "life.cityq.stroll.6", "zh": "掌櫃，便宜點嘛。"}}
+  ],
+  "visit": {
+    "opera": [{"emote": "starry", "line": {"key": "life.cityq.visit.1", "zh": "這齣太精彩了！"}}, {"emote": "tear", "line": {"key": "life.cityq.visit.2", "zh": "結局好慘……"}}],
+    "inn": [{"emote": "sleep", "line": {"key": "life.cityq.visit.11", "zh": "睡得真飽。"}}, {"emote": "anger", "line": {"key": "life.cityq.visit.12", "zh": "隔壁打呼一整晚！"}}],
+    "bank": [{"emote": "coin", "line": {"key": "life.cityq.visit.13", "zh": "利息到手！"}}, {"emote": "exclaim", "line": {"key": "life.cityq.visit.14", "zh": "利錢這麼高？"}}],
+    "street": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.market_square.like", "zh": "哈哈，今日市集真熱鬧！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.market_square.neutral", "zh": "四處逛逛，看有啥便宜貨。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.market_square.funny_resist", "zh": "人擠人啦，快把我拎走！"}}
+    ],
+    "grocer": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.general_store.like", "zh": "掌櫃，上回的小玩意還有嗎？"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.general_store.neutral", "zh": "補點日常零碎倒也方便。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.general_store.funny_resist", "zh": "我堂堂大將來買針線？！"}}
+    ],
+    "wine": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.tavern.like", "zh": "太棒了！小二，先來兩斤肉！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.tavern.neutral", "zh": "坐下聽聽街坊八卦也好。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.tavern.funny_resist", "zh": "軍令禁酒，別害我犯戒啊！"}}
+    ],
+    "teahouse": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.teahouse.like", "zh": "好茶配說書，人生一大樂事！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.teahouse.neutral", "zh": "歇口氣，喝杯清茶再走。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.teahouse.funny_resist", "zh": "茶水淡出鳥了，我要喝酒！"}}
+    ],
+    "cloth": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.tailor.like", "zh": "這匹料子手感真柔滑！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.tailor.neutral", "zh": "順便量量新戰袍的尺寸吧。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.tailor.funny_resist", "zh": "別給我套花衣服啊喂！"}}
+    ],
+    "pharmacy": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.pharmacy.like", "zh": "備點金創藥，有備無患。"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.pharmacy.neutral", "zh": "這草藥味聞著挺提神的。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.pharmacy.funny_resist", "zh": "我沒生病！別塞苦藥給我！"}}
+    ],
+    "bookshop": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.bookstore.like", "zh": "喔！這本孤本找好久了！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.bookstore.neutral", "zh": "翻兩頁兵書消磨時光。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.bookstore.funny_resist", "zh": "看到字我就想睡覺啦！"}}
+    ],
+    "clinic": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.clinic.like", "zh": "正好調養一下舊傷。"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.clinic.neutral", "zh": "來看看大夫需不需要幫忙。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.clinic.funny_resist", "zh": "我壯得像牛，看啥大夫！"}}
+    ],
+    "smithy": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.blacksmith.like", "zh": "好火候！幫我磨亮兵器！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.blacksmith.neutral", "zh": "來瞧瞧新鍛的鐵錠成色。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.blacksmith.funny_resist", "zh": "火星濺到白袍啦，救命！"}}
+    ],
+    "carpentry": [
+      {"emote": "heart", "line": {"key": "life.cityq.drop.carpenter.like", "zh": "這手藝做攻城具一定穩！"}},
+      {"emote": "music", "line": {"key": "life.cityq.drop.carpenter.neutral", "zh": "聞著木頭香心情挺平靜。"}},
+      {"emote": "sweat", "line": {"key": "life.cityq.drop.carpenter.funny_resist", "zh": "滿地木屑，弄髒靴子啦！"}}
+    ]
+  },
+  "visitAny": [
+    {"emote": "starry", "line": {"key": "life.cityq.visitany.1", "zh": "裡面真有意思！"}},
+    {"emote": "coin", "line": {"key": "life.cityq.visitany.2", "zh": "差點又亂花錢。"}},
+    {"emote": "question", "line": {"key": "life.cityq.visitany.3", "zh": "剛剛要買什麼來著？"}}
+  ]
+}

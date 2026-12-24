@@ -53,6 +53,7 @@ import type { RankBeginResponse, RankSubmitResponse } from '../../../assets/scri
 import { isRankBoard, readRankSeason } from '../rank/RankBoard';
 import { EXPORT_COOLDOWN_MS, EXPORT_LINK_TTL_MS, EXPORT_VERSION, collectD1Export, exportDownloadPath, exportFileKey, exportKvKey, newExportToken } from '../auth/AccountExport';
 import { DO_BACKUP_VERSION, doBackupKey, nextUtcMidnight, utcDayOf } from '../retention/DoBackup';
+import { bondPairLookupFromSnapshot } from '../../../assets/scripts/core/systems/BondMoraleBonus';
 import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
 import { applyRestorePlan, type RestorePlan, type RestoreReport } from '../ops/RestoreFromBackup';
 import { LEDGER_ANOMALY_CODE, LEDGER_VERIFY_MAX_ENTRIES, LEDGER_VERIFY_ROUTE, verifyLedgerEntries } from '../../../assets/scripts/shared/reward/LedgerVerify';
@@ -1062,7 +1063,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         }
 
         // 2. 伺服器重演（快速決戰成本低，第一步在請求內跑；全面重演與佇列見第 3.2 節第二步）
-        const replay = replayRankBattle(log, roster);
+        const replay = this.replayWithBond(log, roster);
         this.ctx.storage.sql.exec('UPDATE rank_ticket SET score = ?, result_hash = ? WHERE battle_id = ?', replay.score, replay.outcomeHash, battleId);
         if (replay.outcomeHash !== localHash) {
             await this.rankAnomaly(req.playerId, 'E750', { battleId, localHash, serverHash: replay.outcomeHash }, now);
@@ -1122,7 +1123,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             "SELECT battle_id, board, player_id, season_id, roster_json, log_json, result_hash FROM rank_ticket WHERE review = 'pending' ORDER BY created_at LIMIT 1",
         ).toArray()[0];
         if (!row) return;
-        const again = replayRankBattle(JSON.parse(row.log_json) as BattleInputLog, JSON.parse(row.roster_json) as RankRoster);
+        const again = this.replayWithBond(JSON.parse(row.log_json) as BattleInputLog, JSON.parse(row.roster_json) as RankRoster);
         const ok = again.outcomeHash === row.result_hash;
         await this.env.DB.prepare("UPDATE leaderboard SET status = ?, updated_at = ? WHERE season_id = ? AND board = ? AND player_id = ? AND battle_id = ? AND status = 'review'")
             .bind(ok ? 'public' : 'rejected', now, row.season_id, row.board, row.player_id, row.battle_id).run();
@@ -1214,6 +1215,14 @@ export class PlayerAuthority extends DurableObject<Env> {
         this.setMeta('backup_rev', String(rev));
         this.setMeta('backup_ledger_id', String(ledgerId));
         return { key, ledgerRows: ledger.length, snapshotRev: rev };
+    }
+
+    /** 重演時帶伺服器自己的好感資料（最新存檔的 friendshipPairs）；沒資料則標為無法核對 */
+    private replayWithBond(log: BattleInputLog, roster: RankRoster) {
+        if (!log.bondMorale) return replayRankBattle(log, roster);
+        const body = new SqlSaveStore(this.ctx.storage.sql).latest()?.body;
+        const lookup = bondPairLookupFromSnapshot(body);
+        return replayRankBattle(log, roster, lookup.pairValue, lookup.available);
     }
 
     private backupMarks(): { rev: number; ledgerId: number } {

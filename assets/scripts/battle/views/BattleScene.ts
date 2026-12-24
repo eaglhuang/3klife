@@ -32,13 +32,14 @@ import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
 import { BattleStartupInputGate } from './BattleStartupInputGate';
 import { BattleRotateGate } from './BattleRotateGate';
+import { isResultNodeOpen, setRotateOverlaySuppressor } from '../../ui/core/RotateOverlaySuppress';
 import { PORTRAIT_BATTLE_CAMERA_SWITCH } from '../shared/PortraitBattleCamera';
 import { setBattleFixedHeightPolicy } from '../../ui/core/AdaptiveResolution';
 import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitBattlePan';
 import { battleTr } from '../../core/managers/BattleTr';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
@@ -208,6 +209,11 @@ export class BattleScene extends Component {
     this._startupOpacity.opacity = 0;
     this._startupGate = BattleStartupInputGate.attach(canvas);
     this._rotateGate = BattleRotateGate.attach(canvas);
+    const resultOpen = (): boolean => isResultNodeOpen(this.resultPopup?.node);
+    const battleEnded = (): boolean => this.ctrl?.state?.battleEndAnnounced === true;
+    this._rotateGate.setBattleProbe({ resultOpen, battleEnded });
+    // 方向管理器另有一張「請把手機轉橫」遮罩（RotateToLandscapeHost），結算時也要讓位
+    setRotateOverlaySuppressor(() => resultOpen() || battleEnded());
   }
 
   /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
@@ -432,6 +438,7 @@ export class BattleScene extends Component {
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
       this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
+      configureBondMorale(this.ctrl, encounter?.battleKind, pg.id);
       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
       SceneLoadProgress.step();
       this.battleScenePanel?.setTacticSummary(buildTacticSummary(pg).label, this.ctrl.getPlayerTacticPointState());
@@ -786,6 +793,7 @@ export class BattleScene extends Component {
     this._portraitPan?.detach();
     this._portraitPan = null;
     peekOrientationManager()?.popLock('battle');
+    setRotateOverlaySuppressor(null);
     if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) setBattleFixedHeightPolicy(false);
     uninstallBattleSfxGate();
     releaseQaGlobals(globalThis as unknown as Record<string, unknown>, this._qaOwnedGlobals);

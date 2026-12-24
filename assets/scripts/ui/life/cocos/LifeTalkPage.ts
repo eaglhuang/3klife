@@ -8,7 +8,8 @@
  */
 import { Color, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { LifeStreetTopBar, STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { streetTopBarH } from '../LifePortraitLayout';
 
 export interface TalkPageTexts {
     back: string;
@@ -90,7 +91,7 @@ export class LifeTalkPage {
 
         const x = left + w * 0.433;
         const cw = w * 0.535;
-        const bodyTop = h / 2 - h * STREET_TOP_BAR_REL;
+        const bodyTop = h / 2 - streetTopBarH(w, h);
         this.text(this.root, 'Name', t.name, x, bodyTop - h * 0.11, cw * 0.25, h * 0.08, h * 0.06, new Color(255, 244, 214, 255), 'left');
         if (this.opts.bond !== null) {
             this.text(this.root, 'BondLabel', t.bondLabel ?? '', x + cw * 0.26, bodyTop - h * 0.1, cw * 0.14, h * 0.05, h * 0.034, new Color(255, 228, 160, 255), 'left');
@@ -137,7 +138,7 @@ export class LifeTalkPage {
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.spriteFrame = frame;
             // 立繪靠左、貼底，高度不超過標題列以下
-            const maxH = h * (1 - STREET_TOP_BAR_REL);
+            const maxH = h - streetTopBarH(w, h);
             const k = Math.min(maxH / tex.height, (w * 0.4) / tex.width);
             placeBox(holder, -w / 2 + w * 0.22 - (tex.width * k) / 2, -h / 2, tex.width * k, tex.height * k);
         });

@@ -51,6 +51,7 @@ export class LifeTreasuryBar extends Component {
 
     private frame: { viewW: number; viewH: number; badge: Rect } | null = null;
     private laidOutText = '';
+    private laidOutRects: { bar: Rect; arrears: Rect | null } | null = null;
     private laidOutOwed: string | null = null;
 
     /** 掛在 host 下（重複掛載回傳既有元件）；設定讀取失敗回傳 null。 */
@@ -87,6 +88,9 @@ export class LifeTreasuryBar extends Component {
         this.refreshArrears();
     }
 
+    /** 最近一次排好的府庫條與欠薪矩形（原點左下）；供旁邊的按鈕避開 */
+    public get rects(): { bar: Rect; arrears: Rect | null } | null { return this.laidOutRects; }
+
     /** 每次版面變動（畫面大小或時段徽章位置）呼叫；純計算結果交給 LifeLayoutMetrics。 */
     public layout(viewW: number, viewH: number, badge: Rect): void {
         this.frame = { viewW, viewH, badge };
@@ -120,6 +124,7 @@ export class LifeTreasuryBar extends Component {
         const text = this.barText(gold, silver);
         const owed = this.owedText();
         const L = treasuryBarLayout(badge, viewW, viewH, text, owed);
+        this.laidOutRects = { bar: L.bar, arrears: owed !== null ? L.arrears : null };
         // 生活層根節點以中心為原點：座標減半個畫面
         const ox = -viewW / 2;
         const oy = -viewH / 2;
