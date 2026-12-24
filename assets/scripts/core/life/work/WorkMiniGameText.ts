@@ -2,7 +2,7 @@
  * WorkMiniGameText — 打工小遊戲文字的繁中保底（不依賴 cc）。
  *
  * 用途：i18n 尚未載入或缺鍵時，畫面改顯示這裡的繁中原文，不露出 key。
- * 原文與 i18n-requests/work-mini-smithy-1223b.json、work-mini-fishing-1224.json、work-mini-feel-1224.json、work-mini-herb-1224.json的 zhTW 欄一致；
+ * 原文與 i18n-requests/work-mini-smithy-1223b.json、work-mini-fishing-1224.json、work-mini-feel-1224.json、work-mini-herb-1224.json、work-mini-tutorial-1224.json的 zhTW 欄一致；
  * tests/WorkMiniGameText.test.ts 會逐條比對，改一邊就會紅。
  * life.shop_game.leave 已在四語檔內，這裡只留保底。
  */
@@ -45,6 +45,14 @@ export const WORK_MINI_ZH_TW: Readonly<Record<string, string>> = {
     'work.mini.herb.result.1': '採到一些，還行。',
     'work.mini.herb.result.2': '滿籃藥草！',
     'work.mini.herb.reward': '領到工錢 {0}',
+    'work.mini.tutorial.demo': '示範',
+    'work.mini.tutorial.skip': '點此跳過',
+    'work.mini.smithy.tutorial.ok': '綠心正中',
+    'work.mini.smithy.tutorial.ng': '太早了',
+    'work.mini.fishing.tutorial.ok': '咬鉤就收',
+    'work.mini.fishing.tutorial.ng': '太慢了',
+    'work.mini.herb.tutorial.ok': '冒出就採',
+    'work.mini.herb.tutorial.ng': '別採毒草',
 };
 
 /** 取保底繁中原文；查不到回傳 key 本身。 */

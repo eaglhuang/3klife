@@ -1,0 +1,61 @@
+{
+  "task": "work-mini-tutorial-1224",
+  "requests": [
+    {
+      "key": "work.mini.tutorial.demo",
+      "zhTW": "示範",
+      "screen": "work",
+      "maxWidth": 4,
+      "note": "第一次玩的示範角標（左上），兩字。"
+    },
+    {
+      "key": "work.mini.tutorial.skip",
+      "zhTW": "點此跳過",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "示範畫面底部提示，點任意處即跳過。四字以內。"
+    },
+    {
+      "key": "work.mini.smithy.tutorial.ok",
+      "zhTW": "綠心正中",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "鐵匠示範成功時的字，四字以內。"
+    },
+    {
+      "key": "work.mini.smithy.tutorial.ng",
+      "zhTW": "太早了",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "鐵匠示範失敗時的字（標記還沒到綠區就敲），三字。"
+    },
+    {
+      "key": "work.mini.fishing.tutorial.ok",
+      "zhTW": "咬鉤就收",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "釣魚示範成功時的字（魚咬鉤後立刻收竿），四字以內。"
+    },
+    {
+      "key": "work.mini.fishing.tutorial.ng",
+      "zhTW": "太慢了",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "釣魚示範失敗時的字（咬鉤後太晚收竿），三字。"
+    },
+    {
+      "key": "work.mini.herb.tutorial.ok",
+      "zhTW": "冒出就採",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "採藥示範成功時的字（藥草冒出就點），四字以內。"
+    },
+    {
+      "key": "work.mini.herb.tutorial.ng",
+      "zhTW": "別採毒草",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "採藥示範失敗時的字（點到毒草），四字以內。"
+    }
+  ]
+}
