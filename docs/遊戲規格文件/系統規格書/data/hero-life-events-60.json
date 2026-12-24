@@ -1,0 +1,606 @@
+{
+  "version": "1.0",
+  "note": "武將人生大事表 60 筆。男女中性用語、好壞比 6:4、過世類只安慰不搞笑、零台詞。",
+  "items": [
+    {
+      "id": "le_01",
+      "cat": "戰場",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "首次在戰場單挑獲勝",
+      "title": "首戰單挑得勝",
+      "reaction": "同行與好友來祝賀誇耀武藝；非殺親對頭吐槽對手大意。"
+    },
+    {
+      "id": "le_02",
+      "cat": "戰場",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "首次出任主帥贏得會戰",
+      "title": "首任主帥凱旋",
+      "reaction": "部屬與同僚敬酒慶賀；父母或親人叮囑莫自滿。"
+    },
+    {
+      "id": "le_03",
+      "cat": "戰場",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "單場戰役擊破敵將",
+      "title": "陣前再立新功",
+      "reaction": "好友拍肩祝賀；結義的人打趣說下回輪到我。"
+    },
+    {
+      "id": "le_04",
+      "cat": "戰場",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "成功守住被圍城池",
+      "title": "堅守城池報捷",
+      "reaction": "城中同僚齊聲慶賀；鄉里百姓敬意加深。"
+    },
+    {
+      "id": "le_05",
+      "cat": "戰場",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "戰後獲評表現優異",
+      "title": "戰後獲記一功",
+      "reaction": "同行禮貌道賀；好友起鬨要吃頓好的。"
+    },
+    {
+      "id": "le_06",
+      "cat": "戰場",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "會戰大敗撤退",
+      "title": "沙場失利退軍",
+      "reaction": "好友安撫重振士氣；對頭收起嘲諷只淡淡致意（有分寸）。"
+    },
+    {
+      "id": "le_07",
+      "cat": "戰場",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "戰敗遭敵軍俘虜",
+      "title": "戰陣失手被俘",
+      "reaction": "結義的人與親人焦急籌劃營救；同僚嘆息惋惜。"
+    },
+    {
+      "id": "le_08",
+      "cat": "戰場",
+      "polarity": "壞",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "戰場受重傷回營休養",
+      "title": "陣前負傷歸營",
+      "reaction": "醫館與親人關切照料；好友叮囑好好靜養莫逞強。"
+    },
+    {
+      "id": "le_09",
+      "cat": "戰場",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "單挑略遜一籌退場",
+      "title": "比試惜敗收場",
+      "reaction": "同行安慰勝敗常事；非殺親對頭略顯得意但留餘地。"
+    },
+    {
+      "id": "le_10",
+      "cat": "學府",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "完成學府全部課業結業",
+      "title": "學府順利結業",
+      "reaction": "教官與同窗祝賀前程；宿敵淡然約定來日再比。"
+    },
+    {
+      "id": "le_11",
+      "cat": "學府",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "一生一次",
+      "trigger": "首次考評名列前茅",
+      "title": "考核初列前茅",
+      "reaction": "親人欣慰讚許；同窗紛紛來借筆記。"
+    },
+    {
+      "id": "le_12",
+      "cat": "學府",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "風華祭獲良好評價",
+      "title": "風華祭上露鋒",
+      "reaction": "同窗與教官稱讚儀態；好友打趣往後更受矚目。"
+    },
+    {
+      "id": "le_13",
+      "cat": "學府",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "課程觸發大爆發成長",
+      "title": "課業突飛猛進",
+      "reaction": "教官點頭嘉許；陪練同窗也替你高興。"
+    },
+    {
+      "id": "le_14",
+      "cat": "學府",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "一生一次",
+      "trigger": "首次結識客座名士",
+      "title": "初見名士受教",
+      "reaction": "同窗羨慕請教心得；親人叮囑常懷敬意。"
+    },
+    {
+      "id": "le_15",
+      "cat": "學府",
+      "polarity": "壞",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "大失敗導致課程受挫",
+      "title": "課業失誤受挫",
+      "reaction": "教官鼓勵調整步調；好友輕聲安慰別太自責。"
+    },
+    {
+      "id": "le_16",
+      "cat": "學府",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "考核名次退步明顯",
+      "title": "考核成績失常",
+      "reaction": "親人勸慰重在積累；宿敵略感意外未落井下石。"
+    },
+    {
+      "id": "le_17",
+      "cat": "學府",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "長期疲憊進入低潮狀態",
+      "title": "課業勞累低潮",
+      "reaction": "同窗提醒歇息養神；教官准許適度放緩。"
+    },
+    {
+      "id": "le_18",
+      "cat": "生活圈",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "一生一次",
+      "trigger": "首次在市井交到摯友",
+      "title": "市井初結摯友",
+      "reaction": "好友相約茶館小聚；同行調侃日後多了個伴。"
+    },
+    {
+      "id": "le_19",
+      "cat": "生活圈",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "市井營生獲得豐厚進帳",
+      "title": "營生大有斬獲",
+      "reaction": "商販道賀手藝高；好友起鬨今日誰請客。"
+    },
+    {
+      "id": "le_20",
+      "cat": "生活圈",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "一生一次",
+      "trigger": "首次受邀參加茶館雅集",
+      "title": "初赴茶館雅集",
+      "reaction": "文人同僚稱讚風度；好友笑說竟然沒打瞌睡。"
+    },
+    {
+      "id": "le_21",
+      "cat": "生活圈",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "在鐵匠鋪打磨出稱手兵刃",
+      "title": "喜得稱手兵刃",
+      "reaction": "同行圍觀稱讚；好友打趣別又磨太薄。"
+    },
+    {
+      "id": "le_22",
+      "cat": "生活圈",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "於聽曲戲館度過暢快一日",
+      "title": "戲館聽曲舒心",
+      "reaction": "同坐之人相視一笑；心情平緩愉快。"
+    },
+    {
+      "id": "le_23",
+      "cat": "生活圈",
+      "polarity": "壞",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "市井營生或投資虧損",
+      "title": "買賣周轉失利",
+      "reaction": "好友拍肩安慰破財消災；親人叮囑量力而為。"
+    },
+    {
+      "id": "le_24",
+      "cat": "生活圈",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "在酒館失態或喝過頭",
+      "title": "酒館貪杯誤事",
+      "reaction": "結義的人無奈扶回；隔日同僚善意吐槽幾句。"
+    },
+    {
+      "id": "le_25",
+      "cat": "生活圈",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "因粗心弄丟隨身小物",
+      "title": "街頭遺失小物",
+      "reaction": "同行幫著沿路尋找；好友小聲吐槽太迷糊。"
+    },
+    {
+      "id": "le_26",
+      "cat": "生活圈",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "在當鋪估價吃暗虧",
+      "title": "估貨看走眼了",
+      "reaction": "好友安慰當繳學費；同行建議下回找人同行。"
+    },
+    {
+      "id": "le_27",
+      "cat": "婚嫁親子",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "正式成親完婚",
+      "title": "喜結連理成親",
+      "reaction": "親人祝福家門興旺；好友打趣往後少一人逛街。"
+    },
+    {
+      "id": "le_28",
+      "cat": "婚嫁親子",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "家中迎接新生命降生",
+      "title": "家裡添了新成員",
+      "reaction": "父母與配偶同慶；結義的人與同僚猜孩子像誰。"
+    },
+    {
+      "id": "le_29",
+      "cat": "婚嫁親子",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "子女平安長大進入少年",
+      "title": "家中後輩長成",
+      "reaction": "親人倍感欣慰；同行誇讚家教有方。"
+    },
+    {
+      "id": "le_30",
+      "cat": "婚嫁親子",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "一生一次",
+      "trigger": "子女首次入學府讀書",
+      "title": "後輩初入學府",
+      "reaction": "配偶與親人細心叮嚀；教官點頭歡迎。"
+    },
+    {
+      "id": "le_31",
+      "cat": "婚嫁親子",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "與配偶共度溫馨佳節",
+      "title": "闔家歡度佳節",
+      "reaction": "親人圍坐笑語不斷；心情平和。"
+    },
+    {
+      "id": "le_32",
+      "cat": "婚嫁親子",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "子女首次獲得獎賞肯定",
+      "title": "後輩初獲嘉獎",
+      "reaction": "父母滿心歡喜；好友誇讚青出於藍。"
+    },
+    {
+      "id": "le_33",
+      "cat": "婚嫁親子",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "配偶或至親病逝或壽終",
+      "title": "至親辭世哀慟",
+      "reaction": "好友與同僚安靜陪伴致哀（只安慰、絕不搞笑）。"
+    },
+    {
+      "id": "le_34",
+      "cat": "婚嫁親子",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "子女或父母意外身故",
+      "title": "家人離世哀傷",
+      "reaction": "結義的人與親屬默默扶持（只安慰、絕不搞笑）。"
+    },
+    {
+      "id": "le_35",
+      "cat": "婚嫁親子",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "因公長期在外疏於照料家人",
+      "title": "久未歸家生疏",
+      "reaction": "親人表達掛念；好友勸誡得空多回府走動。"
+    },
+    {
+      "id": "le_36",
+      "cat": "結義結怨",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "完成結義儀式",
+      "title": "結為金蘭之交",
+      "reaction": "結義的人互道珍重；好友起鬨提醒誰請茶。"
+    },
+    {
+      "id": "le_37",
+      "cat": "結義結怨",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "與舊日對頭化解非殺親芥蒂",
+      "title": "宿怨終得冰釋",
+      "reaction": "同行讚賞氣度；好友笑稱終於不用夾中間。"
+    },
+    {
+      "id": "le_38",
+      "cat": "結義結怨",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "獲他勢力名將賞識結交",
+      "title": "喜結異鄉知音",
+      "reaction": "同僚讚嘆交遊廣闊；親人欣慰多一份助力。"
+    },
+    {
+      "id": "le_39",
+      "cat": "結義結怨",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "患難之際獲好友伸出援手",
+      "title": "雪中送炭得助",
+      "reaction": "結義的人讚揚義氣；彼此情誼更加穩固。"
+    },
+    {
+      "id": "le_40",
+      "cat": "結義結怨",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "在市井小劇場與好友同樂",
+      "title": "街頭同樂成趣",
+      "reaction": "同行聽聞後會心一笑；成為茶餘美談。"
+    },
+    {
+      "id": "le_41",
+      "cat": "結義結怨",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "與昔日好友理念不合決裂",
+      "title": "好友反目疏遠",
+      "reaction": "同僚遺憾嘆息；結義的人試圖居中安慰。"
+    },
+    {
+      "id": "le_42",
+      "cat": "結義結怨",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "可重複",
+      "trigger": "與某武將結下深怨對立",
+      "title": "彼此結下深怨",
+      "reaction": "親人擔憂日後衝突；好友提醒處事謹慎。"
+    },
+    {
+      "id": "le_43",
+      "cat": "結義結怨",
+      "polarity": "壞",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "結義的人意外離世",
+      "title": "結義故人辭世",
+      "reaction": "同僚與親人默默致哀（只安慰、絕不搞笑）。"
+    },
+    {
+      "id": "le_44",
+      "cat": "結義結怨",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "與同行公開爭執不歡而散",
+      "title": "當眾口角失和",
+      "reaction": "好友私下勸解；旁人各自退開給台階。"
+    },
+    {
+      "id": "le_45",
+      "cat": "出巡",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "首次完成跨州出巡任務",
+      "title": "首度遠行歸來",
+      "reaction": "親人喜迎平安；同行好奇打聽各地風土。"
+    },
+    {
+      "id": "le_46",
+      "cat": "出巡",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "出巡妥善解決地方難題",
+      "title": "巡境造福一方",
+      "reaction": "鄉里百姓稱讚；同僚佩服處理手腕。"
+    },
+    {
+      "id": "le_47",
+      "cat": "出巡",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "出巡意外發掘民間良駒或人才",
+      "title": "遠行喜遇奇才",
+      "reaction": "主公與同僚欣喜；同行誇讚眼力獨到。"
+    },
+    {
+      "id": "le_48",
+      "cat": "出巡",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "於地方集市結交善緣",
+      "title": "異地廣結善緣",
+      "reaction": "同行點頭稱許；好友打趣有沒有帶特產。"
+    },
+    {
+      "id": "le_49",
+      "cat": "出巡",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "連續事件圓滿收尾",
+      "title": "巡途善後圓滿",
+      "reaction": "隨行隊伍士氣安穩；眾人齊聲賀喜。"
+    },
+    {
+      "id": "le_50",
+      "cat": "出巡",
+      "polarity": "壞",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "出巡途中遭遇意外損耗",
+      "title": "遠行遇阻損耗",
+      "reaction": "同僚幫忙整理補救；好友安慰平安最重。"
+    },
+    {
+      "id": "le_51",
+      "cat": "出巡",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "出巡判斷失誤引起小民怨",
+      "title": "處置欠妥惹議",
+      "reaction": "主公與親人溫和提點；同行協助安撫善後。"
+    },
+    {
+      "id": "le_52",
+      "cat": "出巡",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "出巡遇天氣惡劣被迫折返",
+      "title": "風雨受阻折返",
+      "reaction": "同僚慰問路上辛苦；好友打趣下回先看天色。"
+    },
+    {
+      "id": "le_53",
+      "cat": "傳承",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "正式將家業或兵權傳給後輩",
+      "title": "傳承託付後人",
+      "reaction": "親人與同僚敬重祝賀；後輩肅然承擔。"
+    },
+    {
+      "id": "le_54",
+      "cat": "傳承",
+      "polarity": "好",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "家族聲望首次躍升新階",
+      "title": "家聲再上新階",
+      "reaction": "宗族與好友同慶；結義的人舉杯道賀。"
+    },
+    {
+      "id": "le_55",
+      "cat": "傳承",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "將畢生心得留於家族紀錄",
+      "title": "著書留訓後世",
+      "reaction": "後輩敬佩翻閱；同僚稱讚深謀遠慮。"
+    },
+    {
+      "id": "le_56",
+      "cat": "傳承",
+      "polarity": "好",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "後輩繼承家風並立下大功",
+      "title": "後輩承志建功",
+      "reaction": "親人滿臉光彩；好友誇讚教導有方。"
+    },
+    {
+      "id": "le_57",
+      "cat": "傳承",
+      "polarity": "好",
+      "importance": "小",
+      "repeat": "一生一次",
+      "trigger": "年老榮退享天倫之樂",
+      "title": "功成榮退頤養",
+      "reaction": "舊部與好友相送致敬；親人陪在身旁。"
+    },
+    {
+      "id": "le_58",
+      "cat": "傳承",
+      "polarity": "壞",
+      "importance": "大",
+      "repeat": "一生一次",
+      "trigger": "武將壽終正寢走完一生",
+      "title": "名將長辭於世",
+      "reaction": "後輩、親人與舊部莊嚴悼念（只安慰、絕不搞笑）。"
+    },
+    {
+      "id": "le_59",
+      "cat": "傳承",
+      "polarity": "壞",
+      "importance": "中",
+      "repeat": "可重複",
+      "trigger": "家業傳承過程遭遇波折",
+      "title": "傳承交替生波",
+      "reaction": "宗親與同僚冷靜協助穩住局面。"
+    },
+    {
+      "id": "le_60",
+      "cat": "傳承",
+      "polarity": "壞",
+      "importance": "小",
+      "repeat": "可重複",
+      "trigger": "家族名望一時略微滑落",
+      "title": "家聲略受波及",
+      "reaction": "好友安慰風水輪流轉；親人勉勵共同撐過。"
+    }
+  ]
+}
