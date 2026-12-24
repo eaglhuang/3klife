@@ -39,8 +39,16 @@ export const OUGI_PARAMS = {
     escortTurns: 3,
     escortLanes: 4,
     escortCells: 3,
-    charmMissChance: 0.25,
-    charmTurns: 2,
+    /** 閉月傾城：最近幾支定身（至少留一支沒定住）、定身回合、全軍緩速／落空／易傷回合、逼退 */
+    charmHoldCount: 3,
+    charmHoldTurns: 2,
+    charmTurns: 4,
+    charmMissChance: 0.5,
+    charmWeakBonus: 0.3,
+    charmPushCells: 2,
+    charmPushTurns: 3,
+    /** 錦囊妙計：伏兵包圍期間全部敵軍受傷加重 */
+    ambushWeakBonus: 0.3,
     surrenderBase: 0.1,
     surrenderMax: 0.3,
     surrenderTurns: 9999,
@@ -408,19 +416,32 @@ const sunQuan3: OugiEffect = (i) => {
     return done(i, deltas, [`transfer:${source.id}:${self.id}`]);
 };
 
-/** 貂蟬・閉月傾城：魅惑敵軍前排，使其攻擊我軍的機率下降 */
+/** 貂蟬・閉月傾城：敵軍看呆——最近幾支定身，其餘緩速；全軍出手常落空、破綻大開、陣腳後退 */
 const diaoChan1: OugiEffect = (i) => {
     const foes = foesOf(i);
     if (!foes.length) return noTarget(i);
     const dir = forwardOf(opponentOf(i.faction));
-    const front = Math.max(...foes.map((u) => u.depth * dir));
-    i.state.ougi.charmMissChance = OUGI_PARAMS.charmMissChance;
+    // 走在最前面（離我方最近）的先被定住；不可定住全軍
+    const held = [...foes].sort((a, b) => (b.depth - a.depth) * dir || a.lane - b.lane)
+        .slice(0, Math.min(OUGI_PARAMS.charmHoldCount, foes.length - 1));
     const deltas: OugiDelta[] = [];
-    for (const unit of foes.filter((u) => u.depth * dir === front)) {
-        i.state.ougi.charmed.set(unit.id, OUGI_PARAMS.charmTurns);
-        deltas.push({ unitUid: unit.id, notes: 'charm' });
-    }
-    return done(i, deltas, ['charm-front']);
+    for (const unit of held) buff(i, unit, StatusEffect.Stun, guardTurns(i, OUGI_PARAMS.charmHoldTurns), deltas);
+    const heldIds = new Set(held.map((u) => u.id));
+    i.state.ougi.charmMissChance = OUGI_PARAMS.charmMissChance;
+    // 之後新出場的敵軍同樣看呆（不定身）
+    echo(i, OUGI_PARAMS.charmTurns, (again) => {
+        for (const unit of foesOf(again)) {
+            again.state.ougi.charmed.set(unit.id, guardTurns(again, 1));
+            again.state.ougi.marks.set(unit.id, { faction: again.faction, bonus: OUGI_PARAMS.charmWeakBonus, turnsLeft: guardTurns(again, 1) });
+            if (!heldIds.has(unit.id)) again.context.applyBuff(unit, StatusEffect.Slow, guardTurns(again, 1));
+        }
+    });
+    echo(i, OUGI_PARAMS.charmPushTurns, (again) => {
+        const forward = forwardOf(opponentOf(again.faction));
+        // 最後排先退，才不會擋住前面的人
+        for (const unit of [...foesOf(again)].sort((a, b) => (a.depth - b.depth) * forward)) retreat(again, unit, OUGI_PARAMS.charmPushCells);
+    });
+    return done(i, deltas, [`charm:${held.length}/${foes.length}`]);
 };
 
 /** 曹操・天下歸心：嘗試招降全體敵軍，基本成功率 10%，依魅力差增減，最高 30% */
@@ -578,7 +599,10 @@ export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-zhuge-liang-2': plus(zhugeLiang2, (i) => echo(i, OUGI_PARAMS.arrowBackTurns, (again) => burnAll(again, OUGI_PARAMS.arrowBackPct))),
     'ult-guo-jia-1': plus(guoJia1, (i) => echo(i, OUGI_PARAMS.hasteTurns, hasteAllies), true),
     'ult-zhuge-liang-1': plus(zhugeLiang1, (i) => {
-        echo(i, OUGI_PARAMS.ambushTurns, removeStrongest);
+        echo(i, OUGI_PARAMS.ambushTurns, (again) => {
+            removeStrongest(again);
+            for (const unit of foesOf(again)) again.state.ougi.marks.set(unit.id, { faction: again.faction, bonus: OUGI_PARAMS.ambushWeakBonus, turnsLeft: guardTurns(again, 1) });
+        });
         echo(i, OUGI_PARAMS.ambushMoraleTurns, (again) => shakeAll(again, OUGI_PARAMS.ambushMoraleDrop));
     }),
 };
@@ -596,9 +620,9 @@ const OUGI_HINTS: Readonly<Record<string, string>> = {
     'ult-zhou-yu-2': '曲有誤周郎顧：周瑜看破下一招，連兩回合火燒對方全軍',
     'ult-zhuge-liang-2': '草船借箭：收下來箭化為護盾，再連四回合射回去',
     'ult-sima-yi-1': '狼顧之相：斷了對方糧道，本回合與下一回合只能增援一隊',
-    'ult-zhuge-liang-1': '錦囊妙計：伏兵連三回合除掉對方最猛的部隊',
+    'ult-zhuge-liang-1': '錦囊妙計：伏兵連三回合除掉最猛的部隊，敵軍破綻大開',
     'ult-diao-chan-4': '紅顏絕計：連四回合毒倒對方最猛的部隊',
-    'ult-diao-chan-1': '閉月傾城：對方前排看呆了，出手常落空',
+    'ult-diao-chan-1': '閉月傾城：對方看呆了，破綻大開、陣腳直往後退',
     'ult-diao-chan-2': '連環離間：對方互相猜忌，接連有人倒戈',
     'ult-sun-quan-3': '制衡吳都：奪走對方強化，陣亡部隊滿血歸隊',
     'ult-sima-yi-2': '韜光養晦：暫且隱忍，敗退部隊重整歸隊',

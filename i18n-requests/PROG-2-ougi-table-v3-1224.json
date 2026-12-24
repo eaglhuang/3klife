@@ -150,16 +150,16 @@
     },
     {
       "key": "battle.ougi.hint.ult_zhuge_liang_1",
-      "zhTW": "錦囊妙計：伏兵連三回合除掉對方最猛的部隊",
+      "zhTW": "錦囊妙計：伏兵連三回合除掉最猛的部隊，敵軍破綻大開",
       "screen": "battle",
-      "maxWidth": 30,
+      "maxWidth": 36,
       "note": "奧義生效時的一句畫面提示／戰報。"
     },
     {
       "key": "ultimate.desc.ult_zhuge_liang_1",
-      "zhTW": "揭示敵軍出兵路線；連 3 回合伏兵殲滅最猛的一支敵軍（不含主將），敵軍士氣大跌。",
+      "zhTW": "揭示敵軍出兵路線；連 3 回合伏兵殲滅最猛的一支敵軍（不含主將），敵軍受傷加重 30%、士氣大跌。",
       "screen": "general-detail",
-      "maxWidth": 53,
+      "maxWidth": 61,
       "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
     },
     {
@@ -175,13 +175,6 @@
       "screen": "general-detail",
       "maxWidth": 46,
       "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
-    },
-    {
-      "key": "battle.ougi.hint.ult_diao_chan_1",
-      "zhTW": "閉月傾城：對方前排看呆了，出手常落空",
-      "screen": "battle",
-      "maxWidth": 36,
-      "note": "奧義生效時的一句畫面提示／戰報。"
     },
     {
       "key": "battle.ougi.hint.ult_diao_chan_2",
@@ -273,6 +266,20 @@
       "screen": "battle",
       "maxWidth": 20,
       "note": "戰報：陣亡部隊歸隊。{0}陣營、{1}部隊名、{2}路線。"
+    },
+    {
+      "key": "battle.ougi.hint.ult_diao_chan_1",
+      "zhTW": "閉月傾城：對方看呆了，破綻大開、陣腳直往後退",
+      "screen": "battle",
+      "maxWidth": 35,
+      "note": "奧義生效時的一句畫面提示／戰報。"
+    },
+    {
+      "key": "ultimate.desc.ult_diao_chan_1",
+      "zhTW": "敵軍看呆：最近 3 支定身 2 回合（不會定住全軍），其餘緩速；出手常落空、受傷加重 30%、連 3 回合後退。敵將放招、敵有弓兵時最好用。",
+      "screen": "general-detail",
+      "maxWidth": 78,
+      "note": "奧義招式說明（ultimate-definitions.json 的 description，目前畫面直接讀資料檔）。"
     }
   ]
 }

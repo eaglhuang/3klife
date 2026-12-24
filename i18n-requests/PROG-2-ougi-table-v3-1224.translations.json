@@ -24,11 +24,11 @@
       "ultimate.desc.ult_zhuge_liang_2": "吸收远程攻击 1 回合转为护盾；连 4 回合箭雨还射全部敌军（最大兵力 10%）。",
       "battle.ougi.hint.ult_sima_yi_1": "狼顾之相：断了对方粮道，本回合与下一回合只能增援一队",
       "ultimate.desc.ult_sima_yi_1": "盯上最弱敌军，对其伤害提升 30%；本回合与下回合敌军每回合最多增援一队。",
-      "battle.ougi.hint.ult_zhuge_liang_1": "锦囊妙计：伏兵连三回合除掉对方最猛的部队",
-      "ultimate.desc.ult_zhuge_liang_1": "揭示敌军出兵路线；连 3 回合伏兵歼灭最猛的一支敌军（不含主将），敌军士气大跌。",
+      "battle.ougi.hint.ult_zhuge_liang_1": "锦囊妙计：伏兵连三回合除掉最猛的部队，敌军破绽大开",
+      "ultimate.desc.ult_zhuge_liang_1": "揭示敌军出兵路线；连 3 回合伏兵歼灭最猛的一支敌军（不含主将），敌军受伤加重 30%、士气大跌。",
       "battle.ougi.hint.ult_diao_chan_4": "红颜绝计：连四回合毒倒对方最猛的部队",
       "ultimate.desc.ult_diao_chan_4": "吸取最高攻敌军 30% 攻击转为护盾；连 4 回合毒倒最猛的一支敌军（不含主将）。",
-      "battle.ougi.hint.ult_diao_chan_1": "闭月倾城：对方前排看呆了，出手常落空",
+      "battle.ougi.hint.ult_diao_chan_1": "闭月倾城：对方看呆了，破绽大开、阵脚直往后退",
       "battle.ougi.hint.ult_diao_chan_2": "连环离间：对方互相猜忌，接连有人倒戈",
       "ultimate.desc.ult_diao_chan_2": "2 名敌将共享伤害；连 5 回合策反最猛的一支敌军，敌军士气低落。",
       "battle.ougi.hint.ult_sun_quan_3": "制衡吴都：夺走对方强化，阵亡部队满血归队",
@@ -41,7 +41,8 @@
       "ultimate.desc.ult_cao_zhi_2": "自身闪避提升并魅惑最近敌军 1 回合；我军连 3 回合疾行。",
       "battle.ougi.hint.ult_zhao_yun_2": "单骑救主：赵云护住伤兵，连三回合逼退对方突围",
       "ultimate.desc.ult_zhao_yun_2": "救回兵力低于 70% 的友军并回满；3 回合打不死，每回合逼退附近敌军 3 格。",
-      "battle.log.rally": "{0}{1} 归队（路线 {2}）"
+      "battle.log.rally": "{0}{1} 归队（路线 {2}）",
+      "ultimate.desc.ult_diao_chan_1": "敌军看呆：最近 3 支定身 2 回合（不会定住全军），其余缓速；出手常落空、受伤加重 30%、连 3 回合后退。敌将放招、敌有弓兵时最好用。"
     },
     "en": {
       "battle.ougi.hint.ult_cao_cao_5": "Realm Turns to Him: some foes are won over and defect on the spot",
@@ -65,11 +66,11 @@
       "ultimate.desc.ult_zhuge_liang_2": "Turn ranged hits into shields for 1 turn; volley all foes for 10% over 4 turns.",
       "battle.ougi.hint.ult_sima_yi_1": "Wolf's Gaze: supplies cut; 1 squad now and next turn",
       "ultimate.desc.ult_sima_yi_1": "Mark the weakest foe (+30% damage); foes reinforce 1 squad this turn and next.",
-      "battle.ougi.hint.ult_zhuge_liang_1": "Ambush: the strongest foe falls, 3 turns running",
-      "ultimate.desc.ult_zhuge_liang_1": "Reveal enemy lanes; for 3 turns destroy the strongest foe (not the general); foe morale drops.",
+      "battle.ougi.hint.ult_zhuge_liang_1": "Ambush: the strongest foe falls 3 turns running; all exposed",
+      "ultimate.desc.ult_zhuge_liang_1": "Reveal lanes; for 3 turns destroy the strongest foe (not the general); foes take +30% damage and lose morale.",
       "battle.ougi.hint.ult_diao_chan_4": "Poison fells the strongest foe for 4 turns",
       "ultimate.desc.ult_diao_chan_4": "Drain 30% of the top attack into a shield; poison the strongest foe for 4 turns.",
-      "battle.ougi.hint.ult_diao_chan_1": "Moonlit Beauty: the front foes stare and often miss",
+      "battle.ougi.hint.ult_diao_chan_1": "Moonlit Beauty: foes stare, drop their guard and fall back",
       "battle.ougi.hint.ult_diao_chan_2": "Chained Discord: distrust spreads and foes defect",
       "ultimate.desc.ult_diao_chan_2": "Link 2 foes; for 5 turns the strongest defects; foe morale falls.",
       "battle.ougi.hint.ult_sun_quan_3": "Balance of Wu: steal buffs; the fallen return at full",
@@ -82,7 +83,8 @@
       "ultimate.desc.ult_cao_zhi_2": "Raise own evasion, charm the nearest foe 1 turn; allies gain haste for 3 turns.",
       "battle.ougi.hint.ult_zhao_yun_2": "Lone Rider shields the wounded and drives foes back",
       "ultimate.desc.ult_zhao_yun_2": "Rescue an ally under 70% and fully heal it; unkillable 3 turns, foes pushed back 3 tiles each turn.",
-      "battle.log.rally": "{0}{1} rejoins (lane {2})"
+      "battle.log.rally": "{0}{1} rejoins (lane {2})",
+      "ultimate.desc.ult_diao_chan_1": "Foes stare: 3 nearest stunned 2 turns (never all), rest slowed; they miss, take +30% and fall back 3 turns. Best vs archers or enemy ultimates."
     },
     "ja": {
       "battle.ougi.hint.ult_cao_cao_5": "天下帰心：敵の一部が心服し、その場で寝返る",
@@ -106,11 +108,11 @@
       "ultimate.desc.ult_zhuge_liang_2": "1ターン遠距離攻撃を盾に変え、4ターン敵全軍へ最大兵力10%の矢の雨。",
       "battle.ougi.hint.ult_sima_yi_1": "狼顧の相：糧道を断ち、今と次のターンの増援は1部隊のみ",
       "ultimate.desc.ult_sima_yi_1": "最も弱い敵への与ダメ+30%。このターンと次のターン、敵の増援は1部隊まで。",
-      "battle.ougi.hint.ult_zhuge_liang_1": "伏兵が3ターン、敵の最強部隊を討つ",
-      "ultimate.desc.ult_zhuge_liang_1": "敵の進路を見抜き、3ターン最強の敵部隊（主将以外）を殲滅。敵の士気低下。",
+      "battle.ougi.hint.ult_zhuge_liang_1": "錦嚢の妙計：伏兵が3ターン最強の敵を討ち、敵は隙だらけ",
+      "ultimate.desc.ult_zhuge_liang_1": "敵の進路を見抜き、3ターン最強の敵部隊（主将以外）を殲滅。敵は被害+30%、士気低下。",
       "battle.ougi.hint.ult_diao_chan_4": "毒計で4ターン、敵の最強部隊を倒す",
       "ultimate.desc.ult_diao_chan_4": "最強の敵の攻撃力30%を盾に変え、4ターン最強の敵部隊を毒で倒す。",
-      "battle.ougi.hint.ult_diao_chan_1": "閉月傾城：敵の前列は見惚れ、攻撃が外れがち",
+      "battle.ougi.hint.ult_diao_chan_1": "閉月傾城：敵は見惚れ、隙だらけで後ずさり",
       "battle.ougi.hint.ult_diao_chan_2": "連環離間：疑心が広がり、敵が次々寝返る",
       "ultimate.desc.ult_diao_chan_2": "敵2部隊の被害を共有。5ターン最強の敵が寝返り、敵の士気低下。",
       "battle.ougi.hint.ult_sun_quan_3": "呉都の均衡：強化を奪い、倒れた部隊が全快で復帰",
@@ -123,7 +125,8 @@
       "ultimate.desc.ult_cao_zhi_2": "回避上昇、最寄りの敵を1ターン魅了。味方は3ターン加速。",
       "battle.ougi.hint.ult_zhao_yun_2": "単騎救主：傷兵を守り、敵を押し返して突破",
       "ultimate.desc.ult_zhao_yun_2": "兵力70%未満の味方を全快。3ターン不死身、毎ターン敵を3マス押し返す。",
-      "battle.log.rally": "{0}{1} が復帰（レーン {2}）"
+      "battle.log.rally": "{0}{1} が復帰（レーン {2}）",
+      "ultimate.desc.ult_diao_chan_1": "敵は見惚れ、近い3部隊が2ターン行動不能（全軍は不可）、他は鈍足。攻撃が外れ、被害+30%、3ターン後退。敵将の奥義や弓兵相手に有効。"
     }
   }
 }
