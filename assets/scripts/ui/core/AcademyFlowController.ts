@@ -106,6 +106,7 @@ import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } fr
 import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
 import { academyMobileDataOf } from './AcademyMobileData';
+import type { AcademyRivalPageInput } from '../coreux/AcademyRivalLayout';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
@@ -296,6 +297,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
+    /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
+    showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
     /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
@@ -534,7 +537,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'outingMenuClose', handler: () => this.closeOuting() },
             ...Array.from({ length: ACADEMY_OUTING_MENU_SLOTS }, (_, i) => ({ buttonId: `outingItem${i}`, handler: () => { void this.pickOuting(i); } })),
             { buttonId: 'btnAcPrayerOk', handler: () => { void this.dismissPrayer(); } },
-            { buttonId: 'btnAcConfirm', handler: () => { void this.confirm(); } },
+            { buttonId: 'btnAcConfirm', handler: () => { void this._confirmByPlayer(); } },
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
             { buttonId: 'btnAcSkip', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); } },
@@ -1866,6 +1869,32 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return true;
     }
 
+    /** 玩家按的「確認」：這回合有勁敵比分就先演比試結果頁，看完才走原本的 confirm（期末因此是比試→典禮→成績單→結業頁） */
+    private async _confirmByPlayer(): Promise<void> {
+        if (this._rivalShowing) return;
+        const settle = this._mode === 'settling' && !this._busy ? this._settle : null;
+        const snap = this._snapshot();
+        if (settle?.rival && snap && this._deps.showRivalResult) {
+            this._rivalShowing = true;
+            try {
+                const child = this._deps.roster().find((g) => g.id === snap.childId);
+                const shown = this._deps.showRivalResult({
+                    result: settle.rival, studentId: snap.childId, studentName: child?.name ?? snap.childId,
+                    studentArtId: child?.portraitKey?.trim() || snap.childId, studentGender: child?.gender, studentAge: child?.age,
+                });
+                if (shown && !(await shown)) return;
+            } catch (err) {
+                console.warn('[AcademyFlow] 勁敵比試頁失敗，照原流程確認', err);
+            } finally {
+                this._rivalShowing = false;
+            }
+            if (this._settle !== settle) return;
+        }
+        await this.confirm();
+    }
+
+    private _rivalShowing = false;
+
     /** 結算畫面的「確認」：確認紀錄後回到可操作狀態；已結業則關閉修業畫面 */
     public async confirm(): Promise<void> {
         if (this._busy) return;
@@ -2455,7 +2484,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 return;
             }
             case 'shop': this.openShop(); return;
-            case 'confirm': await this.confirm(); return;
+            case 'confirm': await this._confirmByPlayer(); return;
             case 'eventA': await this.pickEventOption('A'); return;
             case 'eventB': await this.pickEventOption('B'); return;
             case 'interrupt': await this.resolveInterrupt(); return;
