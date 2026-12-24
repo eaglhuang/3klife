@@ -148,6 +148,12 @@ export class WorldMapCityLayer {
         this._rangeCapPx = capPx;
     }
 
+    /** 語系切換：城名重設文字（節點不重建）；州名請再呼叫 setProvinces。 */
+    public refreshNames(): void {
+        for (const slot of this._labels) slot.label.string = cityName(slot.city);
+        this._layoutLabels();
+    }
+
     public setProvinces(seeds: readonly ProvinceSeed[]): void {
         this._seeds = seeds;
         this._buildProvinces();
@@ -267,6 +273,22 @@ export class WorldMapCityLayer {
         let best: WorldCity | null = null;
         let bestD = maxDist;
         for (const p of this._points) {
+            const d = Math.hypot(p.x - x, p.y - y);
+            if (d <= bestD) {
+                bestD = d;
+                best = p.city;
+            }
+        }
+        return best;
+    }
+
+    /** 最近且目前畫得出來的城（名字被縮放隱藏、又無流亡標記的城不算，同 _rebuild 的條件）。 */
+    public nearestDrawnCity(x: number, y: number, maxDist: number): WorldCity | null {
+        let best: WorldCity | null = null;
+        let bestD = maxDist;
+        for (let i = 0; i < this._points.length; i++) {
+            const p = this._points[i];
+            if (!this._labels[i]?.node.active && !this._exiled.has(p.city.id)) continue;
             const d = Math.hypot(p.x - x, p.y - y);
             if (d <= bestD) {
                 bestD = d;
