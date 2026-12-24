@@ -5,6 +5,9 @@ import { assert, TestSuite } from './TestRunner';
 import { bodiesCrowded, fillStreetIds, pickFigureAt, progressChipLayout, spreadStreetPeople, STREET_PASSERBY_READY, streetBodyWidth, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { layoutStreet, type Rect, type StreetConfig, type StreetLayout } from '../assets/scripts/ui/life/LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, squeezeToWalkBand } from '../assets/scripts/ui/life/LifeStreetPortrait';
+import { layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+import { layoutMailEnvelope, encounterBarRect } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
+import { uiUnitH } from '../assets/scripts/ui/life/LifePortraitLayout';
 import { pickPortraitPath } from '../assets/scripts/ui/life/LifeActorHead';
 import { buildStreetRoster } from '../assets/scripts/ui/life/StreetEntry';
 import streetJson from '../assets/resources/data/life-proto-street.json';
@@ -175,6 +178,38 @@ export function createLifeStreetFigureSuite(): TestSuite {
         assert.isTrue(land.text.indexOf('\n') > 0 && land.fits);
         const port = progressChipLayout(long, 1080, 2337);
         assert.isTrue(port.fits && port.fontSize >= 33);
+    });
+
+    suite.test('直式人多（6～12 位）＋開場鏡位的浮層（找人、信封、事件橫條、往右滑）：身體彼此不擠、不進浮層', () => {
+        for (const [W, H] of [[1080, 2337], [390, 844]]) {
+            const ww = portraitStreetWidth(W, H);
+            const base = layoutStreet(ww, H, cfg);
+            const L = squeezeToWalkBand(base, H);
+            // 螢幕座標（中心為原點）的浮層；開場鏡位在最左邊，世界 x＝螢幕 x − panOpen
+            const find = layoutFindButton(W, H, []);
+            const bar = encounterBarRect(W, H, uiUnitH(W, H), true);
+            const mail = layoutMailEnvelope(W, H, find, [bar]);
+            const swipe: Rect = { x: W / 2 - 0.6 * W - 0.02 * W, y: -H / 2 + 0.1 * H, w: 0.6 * W, h: 0.07 * H };
+            const screenRects: Rect[] = [{ x: find.x, y: find.y, w: find.w, h: find.h }, bar, swipe];
+            if (mail.fits) screenRects.push({ x: mail.x, y: mail.y, w: mail.w, h: mail.h });
+            const panOpen = (ww - W) / 2;
+            const avoid = screenRects.map((r) => ({ ...r, x: r.x - panOpen }));
+            for (let n = 6; n <= 12; n++) {
+                const people = Array.from({ length: n }, (_, i) => ({ id: `g${i}`, sceneId: cfg.venues[i % cfg.venues.length] }));
+                const spots = spreadStreetPeople(people, L, H, avoid);
+                const list = Object.values(spots);
+                assert.equals(n, list.length, `${W}x${H} n=${n} 人數變了`);
+                const bodies = list.map((s) => ({ x: s.x, y: s.y, w: streetBodyWidth(H, true, s.y), h: streetFigureHeight(H, true, s.y) }));
+                for (let i = 0; i < bodies.length; i++) {
+                    for (const r of avoid) {
+                        const hit = bodies[i].x + bodies[i].w / 2 > r.x && bodies[i].x - bodies[i].w / 2 < r.x + r.w
+                            && bodies[i].y < r.y + r.h && r.y < bodies[i].y + bodies[i].h;
+                        assert.isFalse(hit, `${W}x${H} n=${n} 站位蓋到浮層`);
+                    }
+                    for (let j = i + 1; j < bodies.length; j++) assert.isFalse(bodiesCrowded(bodies[i], bodies[j]), `${W}x${H} n=${n} 頭像互疊`);
+                }
+            }
+        }
     });
 
     return suite;
