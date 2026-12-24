@@ -25,7 +25,7 @@ import { EMPTY_PERFORMANCE, guardianPowerOf, newlyReachedMilestones, type Battle
 import { isTrialMercenary } from './PrisonerOfWar';
 import { accumulateSeasonBattle, rolloverSeason, type SeasonStats } from './BattleSeasonStats';
 import { careerEpGain, withCareerEp } from './CareerEp';
-import { NURTURE_PROWESS_PER_BATTLE_STAT, percentStatOf, statLayerOf } from './StatLayers';
+import { NURTURE_PROWESS_PER_BATTLE_STAT, battleStatOf, statLayerOf } from './StatLayers';
 
 /** 舊培育實力層 → 戰場值的除數（本體在 StatLayers） */
 export { NURTURE_PROWESS_PER_BATTLE_STAT as PROWESS_PER_BATTLE_STAT };
@@ -170,7 +170,7 @@ function battleStat(
     multiplier: number = peakStatMultiplier(general as unknown as PeakCurveSubject, key),
 ): number {
     // 三種尺度（名將百分制／學府實力／舊培育實力層）的換算與上限都在 StatLayers
-    return percentStatOf(general, key, multiplier) ?? 0;
+    return battleStatOf(general, key, multiplier) ?? 0;
 }
 
 /** 戰場智力（與 buildBattleConfig 一致）：有實力層時取實力層，否則取卡面數值。戰法槽位與學戰法都用此值。 */

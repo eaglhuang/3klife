@@ -6,9 +6,12 @@
  * - academy：學府畢業生。str～cha 是大數值（實力，0～500），沒有 prowess。
  * - nurture：舊培育畢業生。str～cha 是百分制資質，prowess 是大數值（戰場值 = prowess ÷ 2）。
  *
- * 換出兩種值：
- * - 戰鬥值（percentStatOf / percentView）：戰場與所有計算入口用，上限 BATTLE_STAT_CAP。
- * - 實力值（powerStatOf）：畫面顯示用 = 戰鬥值 × POWER_PER_BATTLE_STAT，上限 POWER_DISPLAY_CAP。
+ * 換出三種值：
+ * - 戰鬥值（battleStatOf / battleView）：戰場與戰場推演用，上限 BATTLE_STAT_CAP。
+ * - 百分制值（percentStatOf / percentView）：戰場外的計算用（內政、戰力、遺傳、稀有度…），上限同上。
+ * - 實力值（powerStatOf）：戰場外畫面顯示用 = 百分制值 × POWER_PER_BATTLE_STAT，上限 POWER_DISPLAY_CAP。
+ *
+ * 戰鬥值與百分制值只有舊培育畢業生不同：戰場外每項取「prowess ÷ 2」與天生資質較高者（沒練到＝0 的沿用資質）。
  *
  * Unity 對照：像一個靜態的 StatConverter，ScriptableObject 裡的原始值不動，讀的人一律經過它。
  */
@@ -73,6 +76,15 @@ export function statLayerOf(general: object): StatLayer {
     return 'percent';
 }
 
+/** 舊培育畢業生的天生資質：名冊原欄位與屬性頁顯示的根基取高者 */
+function nurtureAptitudeOf(g: Loose, key: LayeredStatKey): number | undefined {
+    const stored = storedOf(g, key);
+    const layer = g.dualLayerStats?.[key];
+    const innate = num(layer?.current) ?? num(layer?.base);
+    if (stored === undefined || innate === undefined) return stored ?? innate;
+    return Math.max(stored, innate);
+}
+
 /** 未取整、未截頂的戰鬥值；缺值回 undefined */
 function rawBattleStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number | undefined {
     if (layer === 'nurture') {
@@ -85,11 +97,20 @@ function rawBattleStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number 
     return layer === 'academy' ? stored / POWER_PER_BATTLE_STAT : stored;
 }
 
+/** 戰場外未取整、未截頂的百分制值：舊培育畢業生不低於天生資質，其餘同戰鬥值 */
+function rawPercentStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number | undefined {
+    const raw = rawBattleStat(g, key, layer);
+    if (layer !== 'nurture') return raw;
+    const aptitude = nurtureAptitudeOf(g, key);
+    if (raw === undefined || aptitude === undefined) return raw ?? aptitude;
+    return Math.max(raw, aptitude);
+}
+
 /**
  * 戰鬥值（百分制尺度）。multiplier 是巔峰期倍率（只有舊培育的實力層會用到）。
  * percent 層在上限以內原樣回傳，名將結果與換算前完全相同。
  */
-export function percentStatOf(general: object, key: LayeredStatKey, multiplier = 1): number | undefined {
+export function battleStatOf(general: object, key: LayeredStatKey, multiplier = 1): number | undefined {
     const layer = statLayerOf(general);
     const raw = rawBattleStat(loose(general), key, layer);
     if (raw === undefined) return undefined;
@@ -99,6 +120,14 @@ export function percentStatOf(general: object, key: LayeredStatKey, multiplier =
     return Math.min(BATTLE_STAT_CAP, value);
 }
 
+/** 戰場外計算用的百分制值（舊培育畢業生取實力層與天生資質較高者） */
+export function percentStatOf(general: object, key: LayeredStatKey): number | undefined {
+    const layer = statLayerOf(general);
+    if (layer !== 'nurture') return battleStatOf(general, key);
+    const raw = rawPercentStat(loose(general), key, layer);
+    return raw === undefined ? undefined : Math.min(BATTLE_STAT_CAP, Math.round(raw));
+}
+
 /** 畫面顯示的實力值 */
 export function powerStatOf(general: object, key: LayeredStatKey): number | undefined {
     const layer = statLayerOf(general);
@@ -106,7 +135,7 @@ export function powerStatOf(general: object, key: LayeredStatKey): number | unde
         const stored = storedOf(loose(general), key);
         return stored === undefined ? undefined : Math.min(POWER_DISPLAY_CAP, stored);
     }
-    const raw = rawBattleStat(loose(general), key, layer);
+    const raw = rawPercentStat(loose(general), key, layer);
     return raw === undefined ? undefined : Math.min(POWER_DISPLAY_CAP, Math.round(raw * POWER_PER_BATTLE_STAT));
 }
 
@@ -140,7 +169,7 @@ export function battlePowerText(battleValue: number, lookup?: CappedLookup): str
 export function isStatCapped(general: object, key: LayeredStatKey): boolean {
     const layer = statLayerOf(general);
     if (layer === 'academy') return (storedOf(loose(general), key) ?? 0) > POWER_DISPLAY_CAP;
-    return (rawBattleStat(loose(general), key, layer) ?? 0) > BATTLE_STAT_CAP;
+    return (rawPercentStat(loose(general), key, layer) ?? 0) > BATTLE_STAT_CAP;
 }
 
 /** 天生根基（百分制）：只在名冊／屬性頁顯示；大數值層讀 dualLayerStats，沒有就是 undefined */
@@ -153,10 +182,20 @@ export function innateStatOf(general: object, key: LayeredStatKey): number | und
 }
 
 /**
- * 給計算入口用的唯讀複本：str～cha（含巢狀 stats）換成戰鬥值。
- * 不需要換算的武將原物件回傳。複本帶 statLayer='battle'，禁止寫回名冊或存檔。
+ * 給戰場外計算用的唯讀複本：str～cha（含巢狀 stats）換成百分制值。
+ * 不需要換算的武將原物件回傳。複本帶 statLayer='battle'（已換算、不可再換），禁止寫回名冊或存檔，
+ * 也不可拿去組戰場物件（戰場用 battleView 或原始名冊資料）。
  */
 export function percentView<T extends object>(general: T): T {
+    return convertedView(general, percentStatOf);
+}
+
+/** 同 percentView，但值是戰場與戰場推演用的戰鬥值 */
+export function battleView<T extends object>(general: T): T {
+    return convertedView(general, battleStatOf);
+}
+
+function convertedView<T extends object>(general: T, statOf: (g: object, key: LayeredStatKey) => number | undefined): T {
     const layer = statLayerOf(general);
     if (layer === 'battle') return general;
     const g = loose(general);
@@ -164,7 +203,7 @@ export function percentView<T extends object>(general: T): T {
     const view: Loose = { ...g, statLayer: 'battle' };
     const nested = g.stats ? { ...g.stats } : undefined;
     for (const key of LAYERED_STAT_KEYS) {
-        const value = percentStatOf(g, key);
+        const value = statOf(g, key);
         if (value === undefined) continue;
         view[key] = value;
         if (nested) nested[key] = value;

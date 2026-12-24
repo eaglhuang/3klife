@@ -4,7 +4,7 @@
  * 用法：npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js \
  *       --project tsconfig.test.json tools_node/sim-two-layer-impact.ts
  *
- * A. 舊培育畢業生：戰場外原本讀百分制資質，改後讀 min(120, round(prowess / 2))。
+ * A. 舊培育畢業生：戰場外原本讀百分制資質，改後取「min(120, round(prowess / 2))」與天生資質較高者（目標：沒有人變低）。
  * B. 沒有結業標記且任一項 > 120：改當大數值（÷ 3.02）讀。
  */
 import * as fs from 'fs';

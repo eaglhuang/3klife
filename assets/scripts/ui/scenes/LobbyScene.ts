@@ -505,7 +505,7 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
-import { percentStatOf, percentView } from '../../core/systems/StatLayers';
+import { battleStatOf, percentView } from '../../core/systems/StatLayers';
 const { ccclass } = _decorator;
 
 
@@ -1839,7 +1839,7 @@ export class LobbyScene extends Component {
         session.recordAutoResolveBattle({
             battleType: 'AUTO_RESOLVE',
             seed: `${clock.currentYear}-${clock.currentSeason}-${encounter.id}`,
-            lineup: [player ? { id: player.id, str: percentStatOf(player, 'str'), int: percentStatOf(player, 'int'), lea: percentStatOf(player, 'lea'), currentHp: player.hp, maxHp: player.hp } : null],
+            lineup: [player ? { id: player.id, str: battleStatOf(player, 'str'), int: battleStatOf(player, 'int'), lea: battleStatOf(player, 'lea'), currentHp: player.hp, maxHp: player.hp } : null],
             tileState: { encounterId: encounter.id, offBoard: true },
             tactics: [],
             win: resolution.result === 'player-win',

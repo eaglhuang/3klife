@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
-    addPercentBonus, percentStatOf, percentView, powerStatOf, powerStatText, setStatLayerLogger, statLayerOf,
+    addPercentBonus, battleStatOf, battleView, innateStatOf, percentStatOf, percentView, powerStatOf, powerStatText, setStatLayerLogger, statLayerOf,
     LAYERED_STAT_KEYS, POWER_DISPLAY_CAP,
 } from '../assets/scripts/core/systems/StatLayers';
 import { buildBattleConfig } from '../assets/scripts/core/systems/BattleRoster';
@@ -105,6 +105,39 @@ export function createStatLayersSuite(): TestSuite {
         assert.equals(90, config.str);
         assert.equals(120, config.int);
         assert.equals(272, powerStatOf(g, 'str'));
+    });
+
+    suite.test('舊培育畢業生：戰場外任一項都不低於天生資質，戰場值仍是 prowess ÷ 2', () => {
+        let seed = 20261224;
+        const next = (n: number): number => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+        for (let i = 0; i < 500; i++) {
+            const talent: Record<string, number> = {};
+            const prowess: Record<string, number> = {};
+            for (const key of LAYERED_STAT_KEYS) {
+                talent[key] = 1 + next(100);
+                // 三分之一沒練到（0），其餘含超過戰鬥值上限的大數值
+                prowess[key] = next(3) === 0 ? 0 : next(501);
+            }
+            // 天生根基頁讀 dualLayerStats，可能比名冊原欄位高（結義贈禮）
+            const g = general({ graduationRating: 'A', ...talent, prowess, dualLayerStats: { str: { current: talent.str + next(5), prowess: prowess.str } } });
+            const view = percentView(g) as unknown as Record<string, number>;
+            const config = buildBattleConfig(g, Faction.Player) as unknown as Record<string, number>;
+            const fought = battleView(g) as unknown as Record<string, number>;
+            for (const key of LAYERED_STAT_KEYS) {
+                const innate = innateStatOf(g, key)!;
+                const label = `#${i}.${key} 資質 ${innate} 實力 ${prowess[key]}`;
+                const battle = Math.min(120, Math.round(prowess[key] / 2));
+                const outside = Math.max(innate, battle);
+                assert.equals(outside, percentStatOf(g, key), label);
+                assert.equals(outside, view[key], label);
+                assert.equals(outside, statOf(g, key), label);
+                assert.isTrue(powerStatOf(g, key)! >= Math.round(innate * 3.02), label);
+                assert.equals(battle, battleStatOf(g, key), label);
+                assert.equals(battle, config[key], label);
+                assert.equals(battle, fought[key], label);
+                assert.equals(prowess[key], (g as unknown as { prowess: Record<string, number> }).prowess[key], label);
+            }
+        }
     });
 
     suite.test('沒有結業標記的舊大數值：讀出時換算、只記一次 log、不改原資料', () => {

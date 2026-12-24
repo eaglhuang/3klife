@@ -326,8 +326,8 @@ import { PRENATAL_FAMILY_CONFIG, commitPrenatalFamilyResolve, pendingPrenatalFam
 import type { FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult } from '../../shared/api/ApiCommands';
 import type { ChildGrowthHost, ChildTalkOutcome, GrowthEventResolveOutcome } from '../api/localserver/ChildGrowthCommands';
 import { childTalkTopicFor, loadChildTalkConfig, type ChildTalkConfig } from '../systems/ChildTalk';
-import { bloodlineSilverCost, emptyBloodlineEventState, loadBloodlineY3Y5Events, type BloodlineEventState, type BloodlineEventTable } from '../systems/BloodlineY3Y5Events';
-import { applyBloodlineEffectsToLedger, applyBloodlineStatDeltas, isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, queueBloodlineGrowthEvents, resolvePendingBloodlineEvent, type PendingBloodlineEvent } from '../systems/BloodlineGrowthSettlement';
+import { bloodlineSilverCost, bloodlineStatDeltas, emptyBloodlineEventState, loadBloodlineY3Y5Events, type BloodlineEventState, type BloodlineEventTable } from '../systems/BloodlineY3Y5Events';
+import { applyBloodlineEffectsToLedger, applyBloodlineStatDeltas, BLOODLINE_STAT_CAP, isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, queueBloodlineGrowthEvents, resolvePendingBloodlineEvent, type PendingBloodlineEvent } from '../systems/BloodlineGrowthSettlement';
 import { cloneFunState, emptyFunState, isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
 import { getStageLines, queueVictoryChat, victoryBandOf } from '../fun/FunStageLines';
 import { CHILD_FAVOR_DEFAULT, addChildFavor, addChildInteraction, childInteractionCountOf, childTalkCountOf, childTalkedThisYear, cloneChildLedger, childFavorOf, recordChildTalk, emptyChildLedger, isEmptyChildLedger, normalizeChildLedger, seedChildFavor, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
@@ -566,7 +566,7 @@ import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuni
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
 import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
 import type { FamousHorseData } from '../systems/riding/FamousHorseEvents';
-import { LAYERED_STAT_KEYS, addPercentBonus, percentStatOf, percentView, statLayerOf, type LayeredStatKey } from '../systems/StatLayers';
+import { addPercentBonus, battleStatOf, battleView, percentStatOf, percentView, statLayerOf, type LayeredStatKey } from '../systems/StatLayers';
 
 /** 倉庫擴容次數的庫存標記道具 id（PROG-2-1103） */
 export const WAREHOUSE_EXPANSION_ITEM = 'warehouse.expansion';
@@ -1003,7 +1003,8 @@ function withCommanderMember(members: SortieMember[], commanderUid: string | nul
 }
 
 function toSortieMember(source: GeneralConfig): SortieMember {
-    const g = percentView(source);
+    // 軍師／副將的加成在戰場生效，用戰鬥值
+    const g = battleView(source);
     return {
         id: g.id,
         int: g.int ?? g.stats?.int,
@@ -4315,16 +4316,17 @@ export class GameSession implements AcademyRecordPort {
         const roster = this._roster.getAll();
         const child = roster.find((g) => g.id === childId);
         if (!child) return;
-        const view = percentView(child);
-        const current = { str: view.str ?? view.stats?.str ?? 0, int: child.int ?? child.stats?.int ?? 0, lea: child.lea ?? child.stats?.lea ?? 0, pol: child.pol ?? child.stats?.pol ?? 0, cha: child.cha ?? child.stats?.cha ?? 0 };
-        const next = applyBloodlineStatDeltas(current, effects);
-        if (!next) return;
         let patched: GeneralConfig;
         if (statLayerOf(child) === 'percent') {
+            const current = { str: child.str ?? child.stats?.str ?? 0, int: child.int ?? child.stats?.int ?? 0, lea: child.lea ?? child.stats?.lea ?? 0, pol: child.pol ?? child.stats?.pol ?? 0, cha: child.cha ?? child.stats?.cha ?? 0 };
+            const next = applyBloodlineStatDeltas(current, effects);
+            if (!next) return;
             patched = { ...child, ...next, stats: { ...(child.stats ?? {}), ...next } };
         } else {
-            // 大數值層：只把增減量換算後寫回，不能拿百分制結果覆蓋原值
-            patched = LAYERED_STAT_KEYS.reduce((g, key) => addPercentBonus(g, key, (next[key] ?? current[key]) - current[key]), child);
+            // 大數值層：只把事件的增減量換算後寫回（正向加成不會把超過百分制上限的原值改小）
+            const deltas = Object.entries(bloodlineStatDeltas(effects)) as [LayeredStatKey, number][];
+            if (deltas.length === 0) return;
+            patched = deltas.reduce((g, [key, delta]) => addPercentBonus(g, key, delta, BLOODLINE_STAT_CAP), child);
         }
         this._roster.replaceAll(roster.map((g) => (g.id === childId ? patched : g)));
     }
@@ -5908,7 +5910,8 @@ export class GameSession implements AcademyRecordPort {
         }
         if (general && effect.strExp) {
             // 加成以百分制計；大數值層由 addPercentBonus 換算後寫回（不會把原值改小）
-            const percent = percentStatOf(general, 'str') ?? 0;
+            // 增量以戰鬥值起算（寫回的是實力層），不讓天生資質墊高的戰場外數值吃掉戰場成長
+            const percent = battleStatOf(general, 'str') ?? 0;
             const gain = strAfterExp(percent, effect.strExp) - percent;
             if (gain > 0) this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? addPercentBonus(g, 'str', gain, SEASON_PERSONALITY_TUNING.strCap) : g)));
         }
@@ -6271,7 +6274,7 @@ export class GameSession implements AcademyRecordPort {
         const foodBonus = support.deputyBonus.startingFoodBonus;
         const commander = this._roster.getAll().find((g) => g.id === generalId);
         return {
-            commandCapacity: computeCommandCapacity({ lea: percentStatOf(config, 'lea') ?? 0, generalRank: commander?.generalRank, fameBonus: commander?.generalFame }),
+            commandCapacity: computeCommandCapacity({ lea: battleStatOf(config, 'lea') ?? 0, generalRank: commander?.generalRank, fameBonus: commander?.generalFame }),
             cityTroops: this._military.cityTroops,
             ...(stageSortieCap !== undefined ? { stageSortieCap } : {}),
             food: this._military.food,
@@ -8230,7 +8233,7 @@ export class GameSession implements AcademyRecordPort {
     public getSortieSupportSummary(commanderUid: string): SortieSupportSummary {
         const deployable = this.getDeployableGenerals();
         const members = withCommanderMember(deployable.map(toSortieMember), commanderUid);
-        const byId = new Map(deployable.map((g) => [g.id, percentView(g)]));
+        const byId = new Map(deployable.map((g) => [g.id, battleView(g)]));
         const pick = (uid: string | null): GeneralConfig | null => (uid && uid !== commanderUid ? byId.get(uid) ?? null : null);
         const fits = (st: GeneralConfig | null, dp: GeneralConfig | null): boolean =>
             validateSortieLoadout({ commanderUid, strategistUid: st?.id ?? null, deputyUid: dp?.id ?? null }, members).ok;

@@ -12,7 +12,7 @@
 import { finalizeQuickResolve, quickResolveOutcome, type AutoResolveGeneral, type AutoResolveSide, type QuickResolveOutcome } from '../../core/systems/AutoResolve';
 import type { QuickResolveCheck } from '../../core/systems/QuickResolveGate';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
-import { percentView } from '../../core/systems/StatLayers';
+import { battleView } from '../../core/systems/StatLayers';
 
 export interface QuickSortieGeneral {
     readonly name?: string;
@@ -27,7 +27,7 @@ export interface QuickSortieGeneral {
 export function quickSortieSide(general: QuickSortieGeneral | null | undefined, reserveTroops = 0): AutoResolveSide {
     if (!general) return { general: null, troops: [], fortressHp: 0 };
     const hp = typeof general.hp === 'number' && general.hp > 0 ? general.hp : 1;
-    const view = percentView(general);
+    const view = battleView(general);
     const g: AutoResolveGeneral = {
         name: general.name,
         str: view.str ?? 0,
