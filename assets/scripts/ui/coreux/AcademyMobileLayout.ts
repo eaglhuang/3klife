@@ -495,10 +495,12 @@ function columnHeads(
         if (m.burst && !compact) fx.push({ key: `col:${i}:${m.id}`, kind: 'column', x, y, w: head, h: head, head: item });
         else mentorHead(out, art, item);
         if (m.specialty) {
-            out.push({ k: 'dot', color: SKIN.white, x: x - 8, y: y - 4, w: 24, h: 24 });
-            out.push({ k: 'dot', color: SKIN.stat[m.specialty], x: x - 6, y: y - 2, w: 20, h: 20 });
-            out.push(...glyph(m.specialty, rectOf(x - 2, y + 2, 12, 12), SKIN.white, 0.13));
-            statIcon(out, m.specialty, rectOf(x - 7, y - 3, 22, 22));
+            // 角標整個放在頭像框左外側，不與框重疊（爆發頭像由 fx 另外畫，會蓋過 out 裡與框重疊的部分）
+            const bx = x - 28;
+            out.push({ k: 'dot', color: SKIN.white, x: bx, y: y + 2, w: 24, h: 24 });
+            out.push({ k: 'dot', color: SKIN.stat[m.specialty], x: bx + 2, y: y + 4, w: 20, h: 20 });
+            out.push(...glyph(m.specialty, rectOf(bx + 6, y + 8, 12, 12), SKIN.white, 0.13));
+            statIcon(out, m.specialty, rectOf(bx + 1, y + 3, 22, 22));
         }
         if (compact) continue;
         const gy = y + head + 4;

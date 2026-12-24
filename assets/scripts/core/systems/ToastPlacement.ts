@@ -42,6 +42,14 @@ export const TOAST_PLACEMENT: Readonly<ToastPlacementConfig> = Object.freeze({
     importantScale: 1.15,
 });
 
+/** 學府手機直式時一般提示中心離頂端的比例（只在學府手機版開著時使用，全域常數不動） */
+export const ACADEMY_MOBILE_PORTRAIT_TOP_RATIO = 0.25;
+
+/** 學府手機版是否正在畫面上（由學府頁面設定；離開學府時還原為 false） */
+let academyMobileToastOn = false;
+export function setAcademyMobileToastOn(on: boolean): void { academyMobileToastOn = on; }
+export function isAcademyMobileToastOn(): boolean { return academyMobileToastOn; }
+
 /** 把事件傳來的等級字串收斂成合法值；未知一律當一般提示 */
 export function toastLevelOf(level: unknown): ToastLevel {
     return level === 'important' ? 'important' : 'normal';
@@ -56,9 +64,13 @@ export function toastOffsetFromCenter(
     containerWidth: number,
     containerHeight: number,
     config: Readonly<ToastPlacementConfig> = TOAST_PLACEMENT,
+    academyMobile = false,
 ): { x: number; y: number } {
     if (!(containerWidth > 0) || !(containerHeight > 0)) return { x: 0, y: 0 };
-    const normalRatio = containerHeight > containerWidth ? config.portraitNormalTopRatio : config.normalTopRatio;
+    const portrait = containerHeight > containerWidth;
+    let normalRatio = portrait ? config.portraitNormalTopRatio : config.normalTopRatio;
+    // 學府手機直式：一般提示下移，避開頂部說明卡，也不蓋底部按鈕（只影響一般提示）
+    if (academyMobile && portrait && level === 'normal') normalRatio = ACADEMY_MOBILE_PORTRAIT_TOP_RATIO;
     const topRatio = level === 'important' ? config.importantTopRatio : normalRatio;
     return { x: containerWidth * config.xOffsetRatio, y: containerHeight * (0.5 - topRatio) };
 }

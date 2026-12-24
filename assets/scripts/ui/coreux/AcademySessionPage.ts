@@ -29,6 +29,7 @@ import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
+import { setAcademyMobileToastOn } from '../../core/systems/ToastPlacement';
 
 /** 總開關：預設關 */
 export const ACADEMY_SESSION_COREUX_ON = false;
@@ -307,6 +308,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
         mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
+        setAcademyMobileToastOn(mobileNow);
         const ex = input.extra;
         overlayNow = !mobileNow && portrait && ACADEMY_MOBILE_UI_ON && !!ex?.mobile && !!ex && (helpOpen || !!ex.shop || !!ex.menu || !!ex.outingResult || (ex.panel?.cards?.length ?? 0) > 0);
         inDraw = true;
@@ -355,7 +357,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         page.render();
     });
     // 頁面被銷毀（暫離、結業、流程關頁）時收掉演出與動態
-    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); });
+    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); setAcademyMobileToastOn(false); });
     page.show();
     host.bringToFront?.(page.node);
     page.render();
