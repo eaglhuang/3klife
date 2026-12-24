@@ -185,6 +185,10 @@ export function createRewardScreenLogicSuite(): TestSuite {
         assert.equals(null, rewardNotice('festival', {}, [], 'town', [], undefined, []));
     });
 
+    suite.test('practice has its own title', () => {
+        assert.equals('ui.reward.title.practice', rewardTitle(rewardNotice('practice', { knowledge: 1 })!).key);
+    });
+
     suite.test('goods rows: level text, count text and a default icon', () => {
         const skill = { kind: 'skill' as const, nameKey: 's.fire', fromLevel: 1, toLevel: 2 };
         assert.equals('1,2', rewardGoodsValue(skill)!.args.join(','));

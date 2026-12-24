@@ -7,7 +7,7 @@
 export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox', 'knowledge'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
 export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
-    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival';
+    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -87,6 +87,7 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     tournament: { key: 'ui.reward.title.tournament', zhTW: '賽季獎勵' },
     domestic: { key: 'ui.reward.title.domestic', zhTW: '內政成果' },
     festival: { key: 'ui.reward.title.festival', zhTW: '風華祭獎勵' },
+    practice: { key: 'ui.reward.title.practice', zhTW: '練習成果' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
@@ -99,6 +100,7 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     tournament: { key: 'ui.reward.source.tournament', zhTW: '名將挑戰賽的賽季賞金' },
     domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
     festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },
+    practice: { key: 'ui.reward.source.practice', zhTW: '這次練習的收穫' },
 };
 export const REWARD_NAME: Readonly<Record<Exclude<RewardItem['res'], 'item'>, RewardText>> = {
     gold: { key: 'ui.reward.res.gold', zhTW: '黃金' },
