@@ -16,5 +16,6 @@
   "instructor.album.unknown": "Not linked yet",
   "instructor.album.acq.instructor": "From Mentor pulls",
   "instructor.album.acq.heroine": "Heroine pool, not mentor pool",
-  "instructor.album.acq.other": "Source undecided"
+  "instructor.album.acq.other": "Source undecided",
+  "instructor.album.supportList": "Support"
 }

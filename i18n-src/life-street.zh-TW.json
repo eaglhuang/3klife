@@ -149,5 +149,11 @@
   "life.need.sleep": "精力",
   "life.need.social": "名望",
   "life.need.fun": "志向",
-  "life.wish.claimed": "金+{0} 糧+{1}"
+  "life.wish.claimed": "金+{0} 糧+{1}",
+  "life.street.pair.unavailable": "現在沒辦法這樣做",
+  "life.street.pair.seasonCap": "這季已經做過很多次了",
+  "life.street.pair.cooldown": "過陣子再說吧",
+  "life.street.pair.noChange": "關係沒有變化",
+  "life.street.popup.greet": "打招呼",
+  "life.street.popup.look": "看看他在做什麼"
 }
