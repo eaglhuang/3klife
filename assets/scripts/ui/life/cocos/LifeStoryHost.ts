@@ -147,7 +147,7 @@ const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 
 const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2, sayHoldSec: 2, replyHoldSec: 2, tailSec: 1.2 };
 const ANGER_NODE = 'LifeStoryAnger';
 /** 排一件事時改演短劇的機率（只在有翻譯好的劇目時才擲） */
-const THEATER_CHANCE = 0.35;
+const THEATER_CHANCE = 0.5;
 
 /** 演出中的一齣短劇；ids＝在場人的生活層 id，前兩位走到一起 */
 interface TheaterRun {
@@ -225,6 +225,8 @@ export class LifeStoryHost {
     /** 今天演過短劇的對（只在記憶體） */
     private theaterDay = -1;
     private theaterPlayed: string[] = [];
+    /** 今天演過的劇目 id（同一天不重演同一齣；只在記憶體） */
+    private theaterSeen: string[] = [];
 
     public constructor(private readonly o: LifeStoryHostOpts) {
         this.rnd = o.rnd ?? Math.random;
@@ -869,7 +871,7 @@ export class LifeStoryHost {
     /** 今天這幾對演過的不算（換天清掉） */
     private rollTheaterDay(): void {
         const day = dayOfSeq(this.o.slotSeq());
-        if (day !== this.theaterDay) { this.theaterDay = day; this.theaterPlayed = []; }
+        if (day !== this.theaterDay) { this.theaterDay = day; this.theaterPlayed = []; this.theaterSeen = []; }
     }
 
     /** onStageOnly＝false：別的場景裡沒顯示的人也算（手動看戲會先帶玩家過去） */
@@ -879,7 +881,7 @@ export class LifeStoryHost {
     }
 
     private theaterAt(ready: readonly TheaterEntry[], sceneId: string, here: readonly StoryHostActor[], rng: () => number) {
-        return pickTheater(ready, {
+        return pickTheater(ready.filter((t) => this.theaterSeen.indexOf(t.id) < 0), {
             sceneId, presentIds: here.map((a) => a.realId), lordPresent: true,
             relationOf: (a, b) => (this.o.relationOf ? this.o.relationOf(a, b) : theaterRelationFromAffinity(this.o.affinityOf(a, b))),
             killKinOf: (a, b) => (this.o.killKinOf ? this.o.killKinOf(a, b) : this.o.affinityOf(a, b) <= -60),
@@ -1012,6 +1014,7 @@ export class LifeStoryHost {
         const ids = run.realIds;
         const before = this.o.affinityOf(ids[0], ids[1]);
         this.opening.noteDrama();
+        this.theaterSeen.push(run.perf.theater.id);
         this.theaterPlayed = markTheaterPlayed(this.theaterPlayed, {
             theater: run.perf.theater, ids, pairKeys: ids.reduce<string[]>((out, a, i) => out.concat(ids.slice(i + 1).map((b) => lifePairKey(a, b))), []),
         });
