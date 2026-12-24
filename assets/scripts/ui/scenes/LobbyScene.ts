@@ -37,7 +37,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -325,7 +325,9 @@ import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/
 import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
 import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
 import type { InstructorGachaRules } from '../../core/gacha/InstructorGachaRules';
-import { bindGachaPoolDetail, syncInstructorRateEntry, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
+import { bindGachaPoolDetail, syncInstructorRateEntry, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip, createGachaPlainButton } from '../core/GachaScreenExtras';
+import { dressGachaPage } from '../core/PremiumPageSkin';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
 import { InstructorGachaController } from '../core/InstructorGachaController';
 import { INSTRUCTOR_GACHA_RESULT_POOL_ID, routeQuote, composePullPort } from '../../core/gacha/InstructorGachaScreen';
@@ -9300,30 +9302,33 @@ export class LobbyScene extends Component {
         this._setupGachaPoolCarousel(host);
         this._ensureGachaReturnButton(host);
         this._ensureMercenaryEntry(host);
+        this._dressGachaPage(host);
     }
 
-    /** PROG-2-0115：只讀入口；沿用返回按鈕的平面樣式，不新增 spec 或存檔資料。 */
+    /** Premium art only; events and texts stay as bound. */
+    private _dressGachaPage(host: UIScreenPreviewHost): void {
+        void dressGachaPage(host.node, (name) => host.binder?.getNode(name) ?? null);
+    }
+
+    /** PROG-2-0115：只讀入口；自建平面按鈕（不複製返回鈕），不新增 spec 或存檔資料。 */
     private _ensureMercenaryEntry(host: UIScreenPreviewHost): void {
-        const template = host.node.getChildByName('GachaReturnToLobby');
-        if (!template) throw new Error('Mercenary entry requires the gacha return button');
+        const returnSize = host.node.getChildByName('GachaReturnToLobby')?.getComponent(UITransform);
+        if (!returnSize) throw new Error('Mercenary entry requires the gacha return button');
         let entry = host.node.getChildByName('GachaMercenaryEntry');
         if (!entry) {
-            entry = instantiate(template);
-            entry.name = 'GachaMercenaryEntry';
-            entry.parent = host.node;
-            entry.getComponent(Widget)!.left = 220;
-            entry.getChildByName('Label')!.getComponent(Label)!.string = '傭兵';
+            entry = createGachaPlainButton(host.node, 'GachaMercenaryEntry', '傭兵', returnSize.width, returnSize.height);
+            const entryWidget = entry.getComponent(Widget)!;
+            entryWidget.isAlignLeft = true;
+            entryWidget.left = 220;
         }
         entry.off(Button.EventType.CLICK, undefined, this);
         entry.on(Button.EventType.CLICK, () => {
             let panel = host.node.getChildByName('MercenaryPoolPanel');
             if (!panel) {
-                panel = instantiate(template);
-                panel.name = 'MercenaryPoolPanel';
-                panel.parent = host.node;
+                panel = createGachaPlainButton(host.node, 'MercenaryPoolPanel', '', 620, 480);
                 panel.getComponent(Button)!.destroy();
-                panel.getComponent(UITransform)!.setContentSize(620, 480);
                 const widget = panel.getComponent(Widget)!;
+                widget.isAlignLeft = true;
                 widget.left = 24;
                 widget.top = 90;
                 const body = panel.getChildByName('Label')!;
@@ -9336,15 +9341,11 @@ export class LobbyScene extends Component {
                 label.horizontalAlign = Label.HorizontalAlign.LEFT;
                 label.verticalAlign = Label.VerticalAlign.TOP;
                 label.overflow = Label.Overflow.SHRINK;
-                const back = instantiate(template);
-                back.name = 'MercenaryPoolBack';
-                back.parent = panel;
+                const back = createGachaPlainButton(panel, 'MercenaryPoolBack', '返回轉蛋', 180, 68);
                 const backWidget = back.getComponent(Widget)!;
-                backWidget.isAlignLeft = false;
                 backWidget.isAlignRight = true;
                 backWidget.right = 20;
                 backWidget.top = 16;
-                back.getChildByName('Label')!.getComponent(Label)!.string = '返回轉蛋';
                 back.on(Button.EventType.CLICK, () => { panel!.active = false; }, this);
             }
             const rows = services().session.mercenaryPoolRows((id) => this._generals.find((g) => g.id === id)?.name);
@@ -9353,6 +9354,7 @@ export class LobbyScene extends Component {
                 `${row.displayName}　${row.statusText}\n${row.daysLeftText}　結義進度 ${Math.round(row.bondProgress * 100)}%`).join('\n');
             panel.active = true;
             panel.setSiblingIndex(host.node.children.length - 1);
+            this._dressGachaPage(host);
         }, this);
         entry.setSiblingIndex(host.node.children.length - 1);
     }
@@ -9363,11 +9365,15 @@ export class LobbyScene extends Component {
         node.layer = host.node.layer;
         if (!node.parent) node.parent = host.node;
         const transform = node.getComponent(UITransform) ?? node.addComponent(UITransform);
-        transform.setContentSize(180, 52);
+        // At least 44 css px high, capped so it stays above the shop entry below it.
+        const height = Math.min(68, Math.max(52, Math.ceil(44 / currentScreenCssScale())));
+        transform.setContentSize(180, height);
         const widget = node.getComponent(Widget) ?? node.addComponent(Widget);
-        widget.isAlignLeft = true;
+        // Leave button is fixed to the top-right corner.
+        widget.isAlignLeft = false;
+        widget.isAlignRight = true;
         widget.isAlignTop = true;
-        widget.left = 24;
+        widget.right = 24;
         widget.top = 24;
         widget.alignMode = Widget.AlignMode.ALWAYS;
         const background = node.getComponent(SolidBackground) ?? node.addComponent(SolidBackground);
@@ -9382,8 +9388,9 @@ export class LobbyScene extends Component {
         labelNode.layer = node.layer;
         if (!labelNode.parent) labelNode.parent = node;
         const labelTransform = labelNode.getComponent(UITransform) ?? labelNode.addComponent(UITransform);
-        labelTransform.setContentSize(180, 52);
+        labelTransform.setContentSize(180, height);
         const label = labelNode.getComponent(Label) ?? labelNode.addComponent(Label);
+        label.overflow = Label.Overflow.SHRINK;
         label.string = '‹ 返回政廳';
         label.fontSize = 22;
         label.color = Color.WHITE;
@@ -9521,6 +9528,7 @@ export class LobbyScene extends Component {
     /** 切池完成（內容已載入）：刷新天命入口、餘額，以及該池的附加區塊資料。 */
     private _onGachaPoolShown(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
         this._refreshWalletPreviewState();
+        this._dressGachaPage(host);
         // 右側內容每次切池重新載入，「詳情 ›」要重綁
         bindGachaPoolDetail((name) => host.binder?.getNode(name) ?? null, () => { void this._showGachaPoolDetail(); }, this);
         this._syncInstructorRateButton(host, pool);

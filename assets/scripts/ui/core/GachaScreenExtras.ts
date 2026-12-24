@@ -17,6 +17,35 @@ import { setBannerHeadRoom } from './GachaPortraitBaseline';
 import { peekOrientation } from './OrientationManager';
 import { findFreeSlot, rateEntrySize, type Rect } from '../../core/gacha/InstructorRatePage';
 
+/**
+ * A plain text button for the entries added at runtime. Built from scratch so that the return button
+ * is never used as a clone source (its return events and art stay its own).
+ */
+export function createGachaPlainButton(parent: Node, name: string, text: string, width: number, height: number): Node {
+    const node = new Node(name);
+    node.layer = parent.layer;
+    node.parent = parent;
+    node.addComponent(UITransform).setContentSize(width, height);
+    const widget = node.addComponent(Widget);
+    widget.isAlignTop = true;
+    widget.top = 24;
+    widget.alignMode = Widget.AlignMode.ALWAYS;
+    node.addComponent(SolidBackground).color = new Color(36, 44, 62, 235);
+    node.addComponent(Button).transition = Button.Transition.NONE;
+    const labelNode = new Node('Label');
+    labelNode.layer = node.layer;
+    labelNode.parent = node;
+    labelNode.addComponent(UITransform).setContentSize(width, height);
+    const label = labelNode.addComponent(Label);
+    label.string = text;
+    label.fontSize = 22;
+    label.color = Color.WHITE;
+    label.overflow = Label.Overflow.SHRINK;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+    return node;
+}
+
 export const GACHA_WALLET_STRIP_NODE = 'GachaWalletStrip';
 export const GACHA_POOL_DETAIL_NODE = 'BtnPoolDetail';
 
@@ -26,7 +55,7 @@ export const GACHA_POOL_DETAIL_NODE = 'BtnPoolDetail';
  */
 export const GACHA_PORTRAIT_TOP = {
     /** 第一排：返回、傭兵（池名與詳情在版面檔） */
-    back: { left: 24, width: 180, height: 122, fontSize: 33 },
+    back: { left: 24, width: 250, height: 122, fontSize: 33 },
     mercenary: { left: 216, width: 130, height: 122, fontSize: 38 },
     /** 第二排：全部資源 */
     wallet: { top: 158, width: 1032, height: 92, fontSize: 33, lineHeight: 42 },
@@ -54,6 +83,9 @@ function arrangeGachaPortraitTop(host: Node): void {
         label.lineHeight = Math.round(box.fontSize * 1.25);
     };
     resize('GachaReturnToLobby', GACHA_PORTRAIT_TOP.back);
+    // The leave button is fixed to the top-right corner (right-anchored, see LobbyScene._ensureGachaReturnButton).
+    const back = host.getChildByName('GachaReturnToLobby')?.getComponent(Widget);
+    if (back) { back.isAlignLeft = false; back.isAlignRight = true; back.right = 24; back.updateAlignment(); }
     resize('GachaMercenaryEntry', GACHA_PORTRAIT_TOP.mercenary);
     const brief = host.getChildByPath(`GachaDs3/GachaDs3_body/${GACHA_NODES.poolBrief}`)?.getComponent(Widget);
     if (brief) { brief.top = GACHA_PORTRAIT_TOP.briefTop; brief.updateAlignment(); }
