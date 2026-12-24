@@ -2,7 +2,7 @@
  * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
  */
 import { assert, TestSuite } from './TestRunner';
-import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, hostRebuildsInPlace, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, hostRebuildsInPlace, rebuildOnRotate, type SceneReloadEnv, type RotatableHost } from '../assets/scripts/ui/core/OrientationSceneReload';
 import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
 
 function makeEnv(scene: string) {
@@ -236,6 +236,16 @@ export function createOrientationSceneReloadSuite(): TestSuite {
 
     suite.test('去抖時間約 300 毫秒', () => {
         assert.equals(300, SCENE_RELOAD_DEBOUNCE_MS);
+    });
+
+    suite.test('子畫面轉向重建：先跑原本的按鈕重綁，再重畫內容', () => {
+        const calls: string[] = [];
+        const host: RotatableHost = { rebuildWhileVisible: false, onOrientationRebuilt: () => { calls.push('bind'); } };
+        rebuildOnRotate(host, () => { calls.push('refresh'); });
+        assert.isTrue(host.rebuildWhileVisible);
+        host.onOrientationRebuilt!('s', 'portrait');
+        assert.equals('bind,refresh', calls.join(','));
+        rebuildOnRotate(null, () => { calls.push('x'); });
     });
 
     suite.test('畫面就地重建：非重載場景照舊；大廳只有開著且要求的畫面', () => {

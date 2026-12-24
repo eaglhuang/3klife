@@ -1,6 +1,6 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
-import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
+import { consumeOrientationReload, flushPendingOrientationReload, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
@@ -1523,6 +1523,7 @@ export class LobbyScene extends Component {
             lookup: (key: string, ...args: string[]): string => services().i18n.t(key, ...args),
         });
         await this._officerPanels.mount();
+        rebuildOnRotate(this._officerPanels.pageHost, () => { this._officerPanels?.refresh(); });
         const refresh = (): void => { this._refreshOfficerHud(); };
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
@@ -1658,6 +1659,7 @@ export class LobbyScene extends Component {
         });
         await shrine.mount();
         this._clanShrine = shrine;
+        rebuildOnRotate(shrine.host, () => { shrine.refresh(); });
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.ClanPrestigeChanged, (payload: ClanPrestigeChangedPayload) => { shrine.onPrestigeChanged(payload); }),
             services().event.on(GAME_SESSION_EVENTS.Loaded, () => { shrine.refresh(); }),
@@ -1767,6 +1769,7 @@ export class LobbyScene extends Component {
         });
         await popup.mount();
         this._quickSortiePopup = popup;
+        rebuildOnRotate(popup.host, () => { popup.rerender(); });
         void services().loadQuickResolveConfig();
     }
 
@@ -3307,6 +3310,7 @@ export class LobbyScene extends Component {
         attach();
         const rebind = host.onOrientationRebuilt;
         host.onOrientationRebuilt = (...args) => { rebind?.(...args); attach(); this._refreshDomestic(); };
+        host.rebuildWhileVisible = true;
         host.node.active = false;
     }
 
@@ -4576,6 +4580,7 @@ export class LobbyScene extends Component {
         if (!host.node.getComponent(BlockInputEvents)) host.node.addComponent(BlockInputEvents);
         host.node.active = false;
         this._relationGraphHost = host;
+        rebuildOnRotate(host, () => { this._refreshRelationGraph('open'); });
     }
 
     private async _openRelationGraph(): Promise<void> {
@@ -4828,6 +4833,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnPrev', handler: () => { redFace.prev(); this._refreshRedFaceShowcase(); } },
             { buttonId: 'btnNext', handler: () => { redFace.next(); this._refreshRedFaceShowcase(); } },
         ]);
+        rebuildOnRotate(this._redFaceHost, () => { this._refreshRedFaceShowcase(); });
         // 遮罩下的大廳按鈕不能點
         this._redFaceHost.node.addComponent(BlockInputEvents);
         this._redFaceHost.node.active = false;
@@ -7238,6 +7244,7 @@ export class LobbyScene extends Component {
                 if (config) void this._openGeneralDetailDirect(config);
             }),
         ]);
+        rebuildOnRotate(this._prisonerHost, () => { this._refreshPrisonerPopup(); });
     }
 
     /** DUP-01: duplicate pull popup (rebirth / infusion). Choice logic lives in DuplicatePullPopupController. */
@@ -7261,6 +7268,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnScoutConfirmYes', handler: () => { this._scoutPanel.confirm(); close(); } },
             { buttonId: 'btnScoutConfirmNo', handler: () => { this._scoutPanel.back(); refresh(); } },
         ]);
+        rebuildOnRotate(this._scoutPanelHost, refresh);
     }
 
     /** LVL-03: show the scout panel before sortie; false when the player backs out. No host or encounter never blocks. */
@@ -7752,6 +7760,7 @@ export class LobbyScene extends Component {
             warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
         });
         await this._deckSelect.mount();
+        rebuildOnRotate(this._deckSelect.host, () => { this._deckSelect?.refresh(); });
         const refresh = (): void => { this._refreshDeckSelect(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(
@@ -7776,6 +7785,7 @@ export class LobbyScene extends Component {
             warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
         });
         await this._leadSelect.mount();
+        rebuildOnRotate(this._leadSelect.host, () => { this._leadSelect?.refresh(); });
         const refresh = (): void => { this._refreshLeadSelect(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(

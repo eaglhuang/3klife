@@ -27,6 +27,25 @@ export function hostRebuildsInPlace(reloadHandlesScene: boolean, rebuildWhileVis
     return !reloadHandlesScene || (rebuildWhileVisible && visible);
 }
 
+export interface RotatableHost {
+    rebuildWhileVisible: boolean;
+    onOrientationRebuilt: ((screenId: string, orientation: Orientation) => void) | null;
+}
+
+/**
+ * 大廳子畫面開著時轉向：就地換成該方向版面，重建後用 refresh 把目前內容畫回去。
+ * 串在既有的 onOrientationRebuilt（按鈕重綁）後面；refresh 必須可重複呼叫、不改遊戲狀態。
+ */
+export function rebuildOnRotate(host: RotatableHost | null | undefined, refresh: () => void): void {
+    if (!host) return;
+    host.rebuildWhileVisible = true;
+    const previous = host.onOrientationRebuilt;
+    host.onOrientationRebuilt = (screenId, orientation) => {
+        previous?.(screenId, orientation);
+        refresh();
+    };
+}
+
 /** 擋切換的守衛：回傳字串＝不可切換的原因（會遺失玩家輸入或進行中的操作）；回 null＝可切換 */
 export type SwitchGuard = () => string | null;
 

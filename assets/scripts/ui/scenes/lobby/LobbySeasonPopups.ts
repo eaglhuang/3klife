@@ -3,6 +3,7 @@
  * Moved from LobbyScene.ts; behavior-neutral. State fields stay on LobbyScene and are reached through
  * LobbySeasonPopupsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
+import { rebuildOnRotate } from '../../core/OrientationSceneReload';
 import { Node, UITransform, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
@@ -64,6 +65,7 @@ export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Prom
     });
     await popup.mount();
     ctx.seasonEventPopup = popup;
+    rebuildOnRotate(popup.host, () => { popup.tryOpen(); });
     ctx.sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.Loaded, () => { syncSeasonEventPopup(ctx); }));
     syncSeasonEventPopup(ctx);
 }
@@ -112,6 +114,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
     });
     await popup.mount();
     ctx.seasonChroniclePopup = popup;
+    rebuildOnRotate(popup.host, () => { popup.rerender(); });
     if (services().session.loginStartedNewDay && !ctx.skipEntryPopups) openSeasonChronicle(ctx, 'daily-first-login');
 }
 
