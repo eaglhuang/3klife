@@ -18,6 +18,11 @@ export function createLifeProfilePageModelSuite(): TestSuite {
         assert.equals('rewarded,sworn', out.map((e) => e.type).join());
     });
 
+    suite.test('大事超過四件全部保留，給展開用', () => {
+        const many = [1, 2, 3, 4, 5, 6].map((season) => ({ type: 'rewarded', season, target: '' }));
+        assert.equals(6, profileEvents(many).length);
+    });
+
     suite.test('最要好與最僵', () => {
         const list = [rel('a', 'companion', 30), rel('b', 'sworn', 80), rel('c', 'grudge', -90)];
         assert.equals('b', bestRelation(list)!.target);
