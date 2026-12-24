@@ -1038,9 +1038,8 @@ export class BattleController {
           targetUnitUid,
         });
       }
-      // 繼承奧義已用過（本回合剛放或之前放過）且 SP 仍滿：接主技能（繼承奧義不扣 SP；共用 SP 時這裡 canUseSkill 為假）
-      const inhUsed = ults.some((c) => c.inherited && this.skillDispatcher.hasUsedUltimate(Faction.Player, c.ultimateId ?? ''));
-      if (extra && inhUsed && general.canUseSkill() && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
+      // SP 仍滿就接主技能：繼承奧義放了（不扣 SP）、已用過、或本回合判斷不放，都不能卡住主技能
+      if (extra && general.canUseSkill() && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
         Faction.Player,
         general,
         this.delegateUltimateIq(this.delegateQuality),
