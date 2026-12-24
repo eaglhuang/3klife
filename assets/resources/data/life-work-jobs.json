@@ -46,7 +46,11 @@
         "Wise": 1,
         "Playful": -1
       },
-      "act": "herb"
+      "act": "herb",
+      "gold": 12,
+      "exp": 2,
+      "perSeason": 4,
+      "note": "暫定"
     },
     "mkt_tavern": {
       "skillIds": [
