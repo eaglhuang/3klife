@@ -24,6 +24,7 @@ import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
+import { gachaTenSubtitle } from '../../core/systems/GachaTenPortraitModel';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
 import { centeredTop } from './GachaFitRules';
@@ -47,6 +48,11 @@ const REPULL_ENABLED_COLOR = new Color(245, 210, 122, 255);
 
 /** 卡片頭像節點名（PROG-2-2247） */
 const CARD_PORTRAIT_NODE = 'CardPortrait';
+
+function portraitRarityText(entry: LocalGachaResultEntry): string {
+    const tier = commercialDisplayTier(entry);
+    return `${pullResultRarityLabel(tier)}　${gachaCardStars(toGachaCardTier(tier))}`;
+}
 /** 正在說話的那張卡外面的亮框；整頁只有一個，跟著換卡移動 */
 const SELECTED_FRAME_NODE = 'SelectedFrame';
 /** 結果頁的室內底圖，壓暗後墊在最底下 */
@@ -133,6 +139,8 @@ export class GachaFlowCoordinator {
     private _resultCloseAction: (() => void | Promise<void>) | null = null;
     private _resultRepullAction: (() => void | Promise<void>) | null = null;
     private _resultRepullPending = false;
+    /** The result page on screen uses the portrait layout */
+    private _portraitPage = false;
     /** 展示區目前顯示的武將 id（切換才換畫面／跳提示）與本輪結果、台詞表（PROG-2-9143） */
     private _showcaseId: string | null = null;
     private _showcaseResults: LocalGachaResultEntry[] = [];
@@ -402,6 +410,7 @@ export class GachaFlowCoordinator {
         if (DRAW_RESULT_SWITCH.enabled) { await this._openDrawPage(host, drawCount, results, title, flow); return; }
         const topResult = flow.hero;
         const repull = flow.repull;
+        const topLabel = topResult ? this._toPullResultRarityLabel(commercialDisplayTier(topResult)) : '';
         const cardTexts: Record<string, string> = {};
 
         for (let index = 0; index < GACHA_PULL_RESULT_CARD_NODE_MAP.length; index += 1) {
@@ -441,6 +450,17 @@ export class GachaFlowCoordinator {
         });
         cardActives.GachaPullResult_tap_hint = results.length > 1 && !!badges?.includes('new');
         cardActives.GachaPullResult_hero_osbox = false;
+        // Only the portrait layout has the subtitle node; the landscape page is untouched
+        const portrait = !!binder.getNode?.('GachaPullResult_subtitle');
+        this._portraitPage = portrait;
+        // A pool message (start or save failure) still has to be read
+        const portraitDesc = flow.labels?.heroDesc || heroLine || '';
+        if (portrait) {
+            cardActives.GachaPullResult_tap_hint = false;
+            cardActives.GachaPullResult_hero_rarity_icon = false;
+            cardActives.GachaPullResult_line_box = portraitDesc !== '';
+            GACHA_PULL_RESULT_CARD_NODE_MAP.forEach(({ starsId }) => { cardTexts[starsId] = ''; });
+        }
         binder.setActives(cardActives);
 
         const opening = repull === null;
@@ -466,6 +486,15 @@ export class GachaFlowCoordinator {
             // 宿命池等有專屬文案時覆蓋
             ...(labels ? { GachaPullResult_hero_desc: labels.heroDesc || heroLine || labels.heroDescFallback || '' } : {}),
         });
+        if (portrait) {
+            binder.setTexts({
+                GachaPullResult_title: labels?.header ?? title,
+                GachaPullResult_subtitle: badges ? gachaResultTitle(this._options.translate, badges) : gachaTenSubtitle(this._options.translate, results.length, topLabel),
+                // Only lines from the dialogue library; no line, no box
+                GachaPullResult_hero_desc: portraitDesc,
+                ...(topResult ? { GachaPullResult_hero_name: topResult.general.name, GachaPullResult_hero_rarity: portraitRarityText(topResult) } : {}),
+            });
+        }
 
         await awaitWithTimeout(this._restyleCardsByRarity(host, cards, results, topResult, badges), GACHA_LOAD_MAX_MS, undefined, { label: 'gacha:restyle-cards' });
         // 逐字快取（CHAR）配英文 TTF 時中文畫不出來，換字後也會疊字；結果畫面整片改不快取
@@ -475,7 +504,8 @@ export class GachaFlowCoordinator {
         if (topResult) {
             this._updateHeroPortrait(binder, topResult.general.id);
         }
-        this._stageHeroReveal(binder, topResult !== null, flow.hideHeroAfterReveal === true);
+        const hideHero = flow.hideHeroAfterReveal === true && !portrait;
+        this._stageHeroReveal(binder, topResult !== null, hideHero);
         this._styleRepullButton(binder, repull !== null);
         if (!flow.costText) this._centerRepullLabel(binder);
         // 展示區跟著「目前顯示的武將」走：初始是主角，點結果卡換人；提示橫幅與台詞此時才出現（PROG-2-9143）
@@ -487,8 +517,8 @@ export class GachaFlowCoordinator {
         this._showRealStars = badges !== null;
         this._applyNotice(binder);
         this._showBackdrop(binder);
-        this._bindCardTaps(binder, results.length, flow.hideHeroAfterReveal === true);
-        this._markSpeaking(binder, topResult && !flow.hideHeroAfterReveal ? results.indexOf(topResult) : -1);
+        this._bindCardTaps(binder, results.length, hideHero);
+        this._markSpeaking(binder, topResult && !hideHero ? results.indexOf(topResult) : -1);
         if (topResult) this._announceShowcase(binder, topResult.general.id, false);
 
         this._resultBackAction = flow.onBack;
@@ -606,6 +636,11 @@ export class GachaFlowCoordinator {
                 GachaPullResult_hero_name: `${entry.general.name}${entry.general.courtesyName ? ` · ${entry.general.courtesyName}` : ''}`,
                 GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines),
             });
+            if (this._portraitPage) {
+                const line = formatGachaLine(this._showcaseLines, entry.general.id) ?? '';
+                binder.setTexts({ GachaPullResult_hero_name: entry.general.name, GachaPullResult_hero_rarity: portraitRarityText(entry), GachaPullResult_hero_desc: line });
+                binder.setActives({ GachaPullResult_line_box: line !== '' });
+            }
             this._updateHeroPortrait(binder, entry.general.id);
             // 展示區的稀有度標籤與底框跟著這位武將的稀有度換色
             void this._resultHost?.restyleWithSlots({ ...this._resultCardAliases, ...buildHeroSlotAliases(toGachaCardTier(commercialDisplayTier(entry))) });
@@ -617,7 +652,8 @@ export class GachaFlowCoordinator {
         const intro = await this._showcaseIntros.get(generalId)!;
         if (this._showcaseId !== generalId || this._showcaseBinder !== binder) return;
         if (intro) binder.setTexts({ GachaPullResult_hero_desc: intro.text, GachaPullResult_hero_os: intro.os });
-        binder.setActives({ GachaPullResult_hero_osbox: !!intro?.os });
+        binder.setActives({ GachaPullResult_hero_osbox: !!intro?.os && !this._portraitPage });
+        if (intro && this._portraitPage) binder.setActives({ GachaPullResult_line_box: true });
         // 台詞淡入：重用同一個 UIOpacity，不每次新建節點
         const descNode: Node | null = binder.getNode ? binder.getNode('GachaPullResult_hero_desc') : null;
         if (descNode) {
@@ -881,7 +917,8 @@ export class GachaFlowCoordinator {
             const box = portraitNode.getComponent(UITransform);
             const target = sprite.node.getComponent(UITransform);
             // 裁成半身再放大，臉看得清楚，腳也不會壓到說話框
-            const cropped = box ? cropFrameToAspect(frame, box.width / Math.max(1, box.height), heroBustCropRect) : frame;
+            // Portrait has a tall box: show the whole figure, never a horizontal cut
+            const cropped = box && !this._portraitPage ? cropFrameToAspect(frame, box.width / Math.max(1, box.height), heroBustCropRect) : frame;
             sprite.spriteFrame = cropped;
             if (box && target) {
                 const fit = fitContain(box.width, box.height, cropped.rect.width, cropped.rect.height);
