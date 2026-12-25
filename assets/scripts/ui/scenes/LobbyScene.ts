@@ -2043,6 +2043,7 @@ export class LobbyScene extends Component {
 
     /** 這則紀要對應的市井奇遇是否還能抉擇（只有本季季報可抉擇，往期已逝） */
     private _digestEncounterOpen(note: SeasonDigestNote): boolean {
+        if (note.id.startsWith('waiting-')) return this._waitingOpen(note.id);
         if (note.kind === 'report') return this._seasonSheets?.season === note.season;
         if (note.kind === 'news') return this._seasonSheets?.season === note.season && this._seasonSheets.news !== null;
         return seasonPopups.digestEncounterOpen(this._seasonPopupsCtx, note);
@@ -2057,6 +2058,7 @@ export class LobbyScene extends Component {
         if (!note || note.kind === 'chronicle' || note.kind === 'mission') { this._openChronicleFromDigest(id); return; }
         services().session.markSeasonDigestRead(id);
         this._mindPanel?.close();
+        if (note.id.startsWith('waiting-')) { this._openWaiting(note.id); return; }
         if (note.kind === 'report' || note.kind === 'news') {
             const sheets = this._seasonSheets;
             if (!sheets || sheets.season !== note.season) return;
@@ -8623,14 +8625,38 @@ export class LobbyScene extends Component {
         if (run.done) this._autoPopups = null;
     }
 
-    /** 超過上限的窗不跳：信箱放一則清單亮紅點 */
+    /** 超過上限的窗不跳：每件事一則信箱紀要亮紅點，點「去看看」直接開那個窗 */
     private _fileWaitingNote(ids: readonly string[]): void {
         const session = services().session;
         const season = session.gameTime.totalSeasonsElapsed;
-        const note = buildSheetDigestNote('report', season, seasonText(session.gameTime), ids.map((id) => services().i18n.t(`ui.season_digest.waiting.${id}`)));
-        if (session.fileSeasonDigest([{ ...note, id: `waiting-${season}` }]) === 0) return;
+        const notes = ids.map((id) => ({ ...buildSheetDigestNote('report', season, seasonText(session.gameTime), [services().i18n.t(`ui.season_digest.waiting.${id}`)]), id: `waiting-${id}-${season}` }));
+        if (session.fileSeasonDigest(notes) === 0) return;
         void session.save().catch(() => undefined);
         this._mindPanel?.refresh();
+    }
+
+    /** 那件事現在還能不能開（讀檔後也查得到；過期或辦完就沒有「去看看」） */
+    private _waitingOpen(noteId: string): boolean {
+        const session = services().session;
+        switch (noteId.split('-')[1]) {
+            case 'marriage': return this._marriageProposal?.hasPending() === true;
+            case 'daughter': return this._daughterRoute?.hasPending() === true;
+            case 'lineage': return Boolean(session.pendingLineageMilestone);
+            case 'childGrowth': return Boolean(this._childGrowthPopup);
+            case 'jealousy': return this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null;
+            default: return false;
+        }
+    }
+
+    private _openWaiting(noteId: string): void {
+        if (!this._waitingOpen(noteId)) return;
+        switch (noteId.split('-')[1]) {
+            case 'marriage': this._openMarriageProposalPopupIfPending(); break;
+            case 'daughter': this._openDaughterRoutePopupIfPending(); break;
+            case 'lineage': this._syncLineagePopup(); break;
+            case 'childGrowth': void this._childGrowthPopup?.open(); break;
+            case 'jealousy': this._maybeTriggerJealousy(); break;
+        }
     }
 
     private _endSeasonPopupQueue(): void {

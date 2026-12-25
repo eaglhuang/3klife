@@ -256,5 +256,12 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.isFalse(lobby.includes("id: 'chronicle'"));
     });
 
+    suite.test('超過上限的事：一件一則紀要，信箱點了直接開窗', () => {
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        assert.contains(lobby, "if (note.id.startsWith('waiting-')) return this._waitingOpen(note.id);");
+        assert.contains(lobby, "if (note.id.startsWith('waiting-')) { this._openWaiting(note.id); return; }");
+        assert.contains(lobby, "case 'marriage': this._openMarriageProposalPopupIfPending(); break;");
+    });
+
     return suite;
 }
