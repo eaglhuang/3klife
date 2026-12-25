@@ -44,4 +44,6 @@ suite.test('玩法區長到標題列下緣，直式比原本 0.65 高；轉向�
     assert.equals(practicePlayShrink(land, r), 1);
 });
 
-export default suite;
+export function createSkillPlayVisualsSuite(): TestSuite {
+    return suite;
+}
