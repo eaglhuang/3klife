@@ -134,6 +134,11 @@ export class ChildGrowthPopupController<H extends MentorHoldingsHostLike> {
         return this.isOpen ? this._queue[0] ?? null : null;
     }
 
+    /** 有沒有待決事件（排隊前先查，沒有就不排） */
+    public async hasPending(): Promise<boolean> {
+        return this._host !== null && (await this._deps.pending()).length > 0;
+    }
+
     /** 有待決事件就開窗；回傳是否真的開了。守衛不允許時記一筆待開請求，等 refreshAvailability 補開 */
     public async open(): Promise<boolean> {
         if (!this._host) return false;

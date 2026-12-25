@@ -75,7 +75,7 @@ import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTr
 import { rivalResultOf, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
-import { createKnowledgeShopState, upgradeHall } from '../../core/systems/nurture/AcademyKnowledgeShop';
+import { createKnowledgeShopState, upgradeHall, type KnowledgeShopPendingReplace } from '../../core/systems/nurture/AcademyKnowledgeShop';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -520,6 +520,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _summerEventHost: H | null = null;
     private _summerEventOpen = false;
     private _replace: AcademyTacticReplaceController | null = null;
+    /** 換法視窗目前列出的戰法（列序＝按鈕序） */
+    private _replaceCurrent: readonly string[] = [];
 
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
@@ -1284,7 +1286,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
             onBuy: (payload) => { bought = payload; },
             onUpgrade: (payload) => { upgraded = payload.facilityId; },
-            onPendingReplace: () => { this._deps.toast(this._t('shop.slot_full')); },
+            onPendingReplace: (pending) => { this._openShopReplace(nodeId, pending); },
             onTab: (tab) => { this._shop = { tab, page: 0 }; },
             onPage: (page) => { this._shop = { tab: shop.tab, page }; },
             onClose: () => { this._shop = null; },
@@ -2436,26 +2438,64 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         // 已結業的快照不再開換法窗：結業收尾（closeAll）後晚到的 _afterStep 會把它重新打開，變成半透明殘留
         if (!host || !snap || snap.graduated || !pending || this._replace || this._mode !== 'idle') return;
+        this._showTacticReplace(host, pending, (replaceId) => { void this._resolveOpportunityReplace(replaceId); });
+    }
+
+    /** 換法視窗（季初機遇、商店買戰法共用） */
+    private _showTacticReplace(
+        host: H,
+        pending: { readonly candidateId: string; readonly currentTactics: readonly string[] },
+        onResolve: (replaceId: string | null) => void,
+    ): void {
         const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
-        this._replace = createAcademyTacticReplaceController(
-            { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
-            (replaceId) => { void this._resolveOpportunityReplace(replaceId); },
-        );
+        const data = { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) };
+        this._replaceCurrent = pending.currentTactics;
+        this._replace = createAcademyTacticReplaceController(data, onResolve);
         const lookup = this._lookup;
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
             ? this._deps.tacticName?.(key.slice(TACTIC_NAME_KEY_PREFIX.length)) ?? key.slice(TACTIC_NAME_KEY_PREFIX.length)
             : lookup(key);
-        this._deps.apply(host, academyTacticReplaceView(
-            { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
-            named,
-        ));
+        this._deps.apply(host, academyTacticReplaceView(data, named));
         host.node.active = true;
         this._deps.bringToFront(host);
     }
 
+    /** 商店買戰法但格已滿：選定要換哪一招才扣點；放棄不扣。待決只放記憶體，不寫存檔 */
+    private _openShopReplace(nodeId: string, pending: KnowledgeShopPendingReplace): void {
+        const host = this._replaceHost;
+        const shop = this._shop;
+        if (!host || !shop) { this._deps.toast(this._t('shop.slot_full')); return; }
+        if (this._replace) return;
+        const { tab, page } = shop;
+        this._showTacticReplace(host, pending, (replaceId) => {
+            this._replace = null;
+            host.node.active = false;
+            if (replaceId !== null) this._buyWithReplace(nodeId, tab, page, replaceId);
+            this._maybeOpenTacticReplace();
+            this._refreshSession();
+        });
+    }
+
+    /** 先空出被換那一格走一般購買規則，再把新戰法放回原位置 */
+    private _buyWithReplace(nodeId: string, tab: KnowledgeShopTab, page: number, replaceId: string): void {
+        const record = this._store.read();
+        if (!record) return;
+        const learned = record.committed.learnedTactics ?? [];
+        const kept = learned.filter((id) => id !== replaceId);
+        let bought: KnowledgeShopBuyPayload | null = null;
+        dispatchKnowledgeShopTap(nodeId, academyShopViewModel({ ...record.committed, learnedTactics: kept }, tab, page), {
+            onBuy: (payload) => { bought = payload; },
+            onUpgrade: () => undefined,
+        });
+        const paid = bought as KnowledgeShopBuyPayload | null;
+        if (!paid?.stateAfter) return;
+        const ordered = learned.map((id) => (id === replaceId ? paid.tacticId : id));
+        this._applyShopBuy({ ...paid, stateAfter: { ...paid.stateAfter, learnedTactics: ordered } });
+    }
+
     /** 換法視窗點第 index 列：換掉那一門 */
     public pickTacticReplace(index: number): void {
-        const id = this._snapshot()?.opportunityPending?.currentTactics[index];
+        const id = this._replaceCurrent[index];
         if (id !== undefined) this._replace?.pick(id);
     }
 
@@ -2535,7 +2575,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
             lastDismissTurn: this._guideDismissTurn ?? undefined,
-            lowEnergy: snap.energy / ACADEMY_ENERGY_MAX <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
+            lowEnergy: snap.energy / (snap.energyMax ?? ACADEMY_ENERGY_MAX) <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
         });
     }
 
@@ -2551,7 +2591,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const fresh = this._store.peek() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
-            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
+            snapshot: { energy: snap.energy, maxEnergy: snap.energyMax ?? ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
             onboardingDone: fresh.onboardingDone as readonly string[],
             firstShownTurns: this._hintFirstTurn,
         });

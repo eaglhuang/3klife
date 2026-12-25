@@ -199,5 +199,14 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         }
     });
 
+    suite.test('沒有真事時不通知信箱', () => {
+        const f = fake([['a', true, false], ['b', true, false]]);
+        let calls = 0;
+        const run = new AutoPopupRun(f.steps.map((s) => ({ ...s, pending: () => false })), 0, 0, () => { calls++; });
+        run.pump(false);
+        assert.equals(0, calls);
+        assert.equals(0, f.opened.length);
+    });
+
     return suite;
 }

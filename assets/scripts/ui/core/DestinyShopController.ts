@@ -83,7 +83,7 @@ export function destinyValue(pullsToNext: number): number {
 }
 
 /** 教官池目前累計不到天命值（滿 200 也換不了）：使用者定案前藏顯示 */
-function hidesDestinyValue(poolId: string): boolean {
+export function hidesDestinyValue(poolId: string): boolean {
     return poolId === MENTOR_POOL_ID;
 }
 
@@ -201,12 +201,13 @@ export class DestinyShopController {
             dshopCredits: hidesDestinyValue(this._poolId) ? '' : destinyCreditLines(credits, pullsToNext, tr).join(' · '),
             dshopEmptyHint: tx(tr, 'destiny.shop.emptyHint'),
             dshopTarget: current ? tx(tr, 'destiny.shop.target', current.name) : tx(tr, 'destiny.shop.targetNone'),
-            dshopRule: tx(tr, 'destiny.shop.rule', DESTINY_SHOP_PULLS_PER_EXCHANGE),
+            dshopRule: hidesDestinyValue(this._poolId) ? '' : tx(tr, 'destiny.shop.rule', DESTINY_SHOP_PULLS_PER_EXCHANGE),
             exchangeDestinyLabel: current && this._armedId === current.id ? tx(tr, 'destiny.shop.confirm') : tx(tr, 'destiny.shop.exchange'),
             dshopNotice: this._notice,
         };
         const actives: Record<string, boolean> = {
             dshopCredits: !hidesDestinyValue(this._poolId),
+            dshopRule: !hidesDestinyValue(this._poolId),
             dshopPanel: current !== null,
             dshopEmptyHint: current === null,
         };

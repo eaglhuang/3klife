@@ -388,7 +388,7 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         });
         const line = controller.getFlowView().texts.sectionTasks;
         assert.isTrue(line.includes('換將'));
-        assert.isTrue(line.includes('本季已選'));
+        assert.isTrue(line.includes('每季點一項內政'));
         assert.isTrue(line.includes('自動治理開著'));
     });
 
