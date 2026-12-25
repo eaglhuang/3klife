@@ -10,6 +10,8 @@ import { AcademyActionError } from '../assets/scripts/core/systems/nurture/Acade
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { ACADEMY_SCHOOL_EVENTS } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import type { AcademyEventPageView } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
 import { AcademyEventPage } from '../assets/scripts/ui/coreux/AcademyEventPage';
 import type { UxPage } from '../assets/scripts/ui/coreux/UxPage';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
@@ -1387,6 +1389,28 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(2, views[views.length - 1].labels.length);
     });
 
+    suite.test('三選項校內事件：事件頁按第三顆鈕，結算第三個選項', async () => {
+        const views: AcademyEventPageView[] = [];
+        let act: (action: 'opt2') => void = () => {};
+        const h = await harness({ extra: { eventPage: { render: (view, onAction) => { views.push(view); act = onAction; return true; }, hide: () => {} } } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SCHOOL_EVENT');
+        const ev = ACADEMY_SCHOOL_EVENTS.find((e) => e.options.length === 3)!;
+        const record = (h.ctrl as unknown as { _snapshot(): { schoolEventPending: string | null; interruptOptions: string[] } })._snapshot();
+        record.schoolEventPending = ev.id;
+        record.interruptOptions = ev.options.map((o) => o.id);
+        const picked: string[] = [];
+        const resolve = h.ctrl.resolveInterrupt.bind(h.ctrl);
+        h.ctrl.resolveInterrupt = async (optionId?: string): Promise<void> => { picked.push(optionId ?? ''); await resolve(optionId); };
+        (h.ctrl as unknown as { _refreshInterrupt(): void })._refreshInterrupt();
+        assert.equals(3, views[views.length - 1].labels.length);
+        act('opt2');
+        await flush();
+        assert.equals(ev.options[2].id, picked.join(','));
+        assert.isTrue(h.port.record!.committed.schoolEventPending !== ev.id, '第三個選項沒結算');
+    });
+
     suite.test('事件頁收掉後再遇到事件，節點要重新打開（否則整頁不見、卡關）', () => {
         let active = false;
         const parent = { children: [] as string[] };
@@ -1456,6 +1480,45 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await stepTo(h, 'SCHOOL_EVENT');
         const actions = (h.ctrl.sessionReadout!.extra.panel?.buttons ?? []).map((b) => b.action);
         assert.isTrue(actions.indexOf('eventA') >= 0 && actions.indexOf('eventB') >= 0, `舊鈕不見：${actions.join(',')}`);
+    });
+
+    suite.test('idleline：確認結算後換一句新的待機台詞，不沿用結算那句', async () => {
+        resetAcademyEnrollRules();
+        const bank = fakeLineBank();
+        const h = await harness({ lineBank: bank });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await h.ctrl.act({ actionType: 'REST' });
+        const settled = h.ctrl.sessionReadout!.lineText;
+        await h.ctrl.confirm();
+        const idle = h.ctrl.sessionReadout!.lineText;
+        assert.isTrue(idle !== '' && idle !== settled, `結算「${settled}」待機「${idle}」`);
+    });
+
+    suite.test('idleline：紀錄沒帶 recentLineIds 時，最近講過的句子也不重複', async () => {
+        resetAcademyEnrollRules();
+        let cycle = 0;
+        const bank: FakeLineBank = {
+            calls: [],
+            pickByContext(contextKey, _p, _l, lastLineId) {
+                // 模擬選句器只避開上一句：沒指定就永遠回第一句
+                cycle = lastLineId ? (Number(lastLineId.split(':')[1]) + 1) % 3 : 0;
+                return { text: `第${cycle}句`, key: contextKey, lineId: `${contextKey}:${cycle}` };
+            },
+        };
+        const h = await harness({ lineBank: bank });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const said = [h.ctrl.sessionReadout!.lineText];
+        for (let i = 0; i < 2; i++) {
+            const store = (h.ctrl as unknown as { _store: { read(): { committed: { recentLineIds?: string[] } }; replace(r: unknown): void } })._store;
+            const rec = store.read();
+            delete rec.committed.recentLineIds;
+            store.replace(rec);
+            await h.ctrl.noticeLine('buy_skill');
+            said.push(h.ctrl.sessionReadout!.lineText);
+        }
+        assert.equals(3, new Set(said).size, said.join('／'));
     });
 
     suite.test('大廳有把 eventPage 接給學府流程（合併時不能掉）', () => {

@@ -121,7 +121,7 @@ import { academyEventPageViewOf } from './AcademyEventPageModel';
 import { studentChibiOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import { academyOutingResultNeedsPopup, academyOutingMoodToastKey, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
-import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
 import type { SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
 import { applyAcademyStep, type AcademyStepOutput } from '../../core/systems/nurture/AcademyStepRule';
@@ -315,7 +315,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
         /** 沒在勝利舞台上領的（第 4～8 名、簡單結果頁）：已入帳存檔後開統一領獎畫面，收下才 resolve */
         reward?(knowledge: number, affinity: readonly { generalId: string; delta: number }[]): Promise<void>;
     };
-    /** 校內事件／季事件的專用畫面（風華祭同一套配色）：沒接就維持原本的打斷彈窗與 A／B 鈕；render 的 onAction 收到 opt0／opt1／confirm */
+    /** 校內事件／季事件的專用畫面（風華祭同一套配色）：沒接就維持原本的打斷彈窗與 A／B 鈕；render 的 onAction 收到 opt0／opt1／opt2／confirm */
     eventPage?: {
         /** 回傳 false（或丟錯）＝畫不出來，流程退回修業畫面的舊選項鈕／打斷彈窗 */
         render(view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): boolean | void;
@@ -377,7 +377,9 @@ const ACADEMY_LINE_LOCALES: readonly AcademyLineLocale[] = ['zh-TW', 'zh-CN', 'e
 /** recentLineIds 最多留幾筆 */
 const RECENT_LINE_LIMIT = 8;
 /** 同一句重複時最多重取幾次 */
-const LINE_RETRY_LIMIT = 3;
+const LINE_RETRY_LIMIT = 8;
+/** 記憶體裡記最近講過幾句（不進存檔：權威端回的紀錄不帶 recentLineIds） */
+const SPOKEN_TEXT_LIMIT = 16;
 /** 祈禱演出逾時保底：演出總長之外多等幾秒（建議值待 PM 校準） */
 const PRAYER_FX_TIMEOUT_MARGIN_SEC = 5;
 /** 台詞通知入口（買戰法、升學堂、師恩）：這些時機由別處的功能呼叫 */
@@ -466,6 +468,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _courseBias: AcademyStatKey | null = null;
     /** 修業畫面台詞泡泡目前的句子；空字串＝不顯示 */
     private _line = '';
+    /** 最近講過的台詞（舊到新） */
+    private _spoken: string[] = [];
+    private _lineKind: AcademyLineEvent['kind'] | null = null;
     /** 上次看到的學堂等級；回到修業畫面時比對，升了就說升學堂台詞（首次進來只記不說） */
     private _facilityLevelSeen: number | null = null;
     /** 學識點帳本面板是否打開 */
@@ -1145,6 +1150,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
         this._facilityLevelSeen = level;
         if (levelUp) await this._sayLine({ kind: 'hall_upgrade' });
+        else if (!this._line) await this._sayIdleLine();
         this._maybePromptSummerCamp();
         this._refreshSession();
         this._refreshInterrupt();
@@ -1475,19 +1481,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentChibiOf(artId, target), studentShadowOf(target));
     }
 
-    /** 專用畫面的按鈕：校內事件 opt0／opt1 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */
+    /** 專用畫面的按鈕：校內事件 opt0／opt1／opt2 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */
     private async _onEventPageAction(action: AcademyEventPageAction): Promise<void> {
         const snap = this._snapshot();
         if (!snap) return;
         if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
             if (action === 'confirm') return;
-            const option = snap.interruptOptions[action === 'opt0' ? 0 : 1];
+            const option = snap.interruptOptions[Number(action.slice(3))];
             if (option !== undefined) await this.resolveInterrupt(option);
             return;
         }
         if (snap.pendingInterrupt === 'SEASON_EVENT') {
             if (action === 'confirm') { await this.confirmInterrupt(); return; }
-            this.selectInterruptOption(action === 'opt0' ? 0 : 1);
+            if (action !== 'opt2') this.selectInterruptOption(action === 'opt0' ? 0 : 1);
         }
     }
 
@@ -1685,6 +1691,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             const lineEvent = this._lineEventOf(action, before.committed, next);
             if (lineEvent) await this._sayLine(lineEvent);
+            else await this._sayIdleLine();
             await this._rollKidQuote(action, before.committed, next);
             this._deps.onChanged?.();
         } finally {
@@ -1730,18 +1737,33 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const personality = this._deps.studentPersonality?.(snap.childId) ?? '';
         const locale = this._lineLocale();
         let pick = selectAcademyLine(bank, event, personality, { locale, lastLineId: recent.length > 0 ? recent[recent.length - 1] : null });
-        // 同情境撞到最近出現過的句子就請選句器避開它，重取幾次
-        for (let i = 0; i < LINE_RETRY_LIMIT && pick.lineId && recent.indexOf(pick.lineId) >= 0; i++) {
-            pick = selectAcademyLine(bank, event, personality, { locale, lastLineId: pick.lineId });
+        // 撞到最近講過的句子就重取；整池都講過時挑最久沒講的那句
+        const rank = (p: typeof pick): number => Math.max(this._spoken.lastIndexOf(p.text), p.lineId ? recent.indexOf(p.lineId) : -1);
+        let next = pick;
+        for (let i = 0; i < LINE_RETRY_LIMIT && next.lineId && rank(pick) >= 0; i++) {
+            next = selectAcademyLine(bank, event, personality, { locale, lastLineId: next.lineId });
+            if (next.text && rank(next) < rank(pick)) pick = next;
         }
         if (!pick.text) return false;
         this._line = pick.text;
+        this._lineKind = event.kind;
+        this._spoken = [...this._spoken.filter((s) => s !== pick.text), pick.text].slice(-SPOKEN_TEXT_LIMIT);
         if (pick.lineId) {
             snap.recentLineIds = [...recent.filter((id) => id !== pick.lineId), pick.lineId].slice(-RECENT_LINE_LIMIT);
             this._store.replace(record);
             await this._persistQuiet();
         }
         return true;
+    }
+
+    /** 待機時的一句：依心情與精力挑情境，讓每回合的修業畫面都有對話泡 */
+    private async _sayIdleLine(): Promise<void> {
+        const snap = this._snapshot();
+        if (this._mode !== 'idle' || !snap || snap.graduated) return;
+        const tired = snap.energy < (snap.energyMax ?? ACADEMY_ENERGY_MAX) * 0.3;
+        if (moodTierOf(snap.mood).id === 'low') await this._sayLine({ kind: 'mood', state: 'low' });
+        else if (tired) await this._sayLine({ kind: 'fatigue', level: 'warn' });
+        else await this._sayLine({ kind: 'mood', state: 'excellent' });
     }
 
     /** 台詞語系：宿主給的目前語系，不在台詞庫支援範圍就用繁中 */
@@ -2141,6 +2163,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             await this._persistQuiet();
             this._settle = null;
             this._mode = this._modeOf(snap);
+            // 休息／訓練的那句結算卡上講過了，下一回合換待機句；里程碑台詞（夏訓開始等）留著
+            const routine = this._lineKind === 'rest' || this._lineKind === 'training_success' || this._lineKind === 'training_fail';
+            if (this._mode === 'idle' && (!this._line || routine)) await this._sayIdleLine();
         } finally {
             this._busy = false;
         }
