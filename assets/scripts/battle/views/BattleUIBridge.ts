@@ -43,6 +43,7 @@ import { troopLabelKey, troopFallbackName } from '../shared/TroopLabel';
 import { STATUS_DEBUFF_VFX_GROUP } from '../shared/TacticVfxExtraGroups';
 import { debuffHitFxAllowed } from '../shared/ReduceMotionGate';
 import { StatusCueThrottle, statusFloatTypeOf, statusMakesTargetFlinch, statusPolarityOf, statusWaveDelaySec } from '../shared/StatusApplyFeedback';
+import { ultimateDisplayName } from '../shared/UltimateNameLabel';
 import { joinStatusLabels, statusEndFloatText, type StatusEndKind } from '../shared/StatusEndFeedback';
 import { shieldGrantedFloatText } from '../shared/HealShieldFeedback';
 import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
@@ -92,7 +93,7 @@ import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummar
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
-import { buildTacticSummary, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+import { buildTacticSummary, findUltimateDamageDef, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
 import { captiveCandidateIds, captureFirstAvailable } from '../../core/systems/EncounterCaptive';
 import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
 import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
@@ -1627,7 +1628,7 @@ export class BattleUIBridge {
     this._hideTileBuffInfo();
     if (data.faction === Faction.Player) {
       const skillId = data.skillId ?? data.skillName;
-      this.highlights.observePlayerSkill(skillId ? getBattleSkillPresentation(skillId).name : '');
+      this.highlights.observePlayerSkill(skillId ? this._castNameOf(skillId, data.ultimateId) : '');
     }
     if (data.faction === Faction.Player && data.sourceType === SkillSourceType.Ultimate) this._defeatStats.ultimates += 1;
     // 奧義：先播武將的漫畫分鏡 cut-in（戰場暫停；沒有專屬分鏡圖的武將播「暫代圖 待替換」），播完（或玩家點擊跳過）才接奧義特效。
@@ -1640,7 +1641,7 @@ export class BattleUIBridge {
       if (hud?.node?.isValid && this.ultCutin.mayPlay(generalId)) {
         const parent = hud.node.parent?.isValid ? hud.node.parent : hud.node;
         const skillId = data.skillId ?? data.skillName;
-        const skillName = skillId ? getBattleSkillPresentation(skillId).name : undefined;
+        const skillName = skillId ? this._castNameOf(skillId, data.ultimateId) : undefined;
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           try {
@@ -1691,7 +1692,7 @@ export class BattleUIBridge {
     const caster = data.faction === Faction.Player ? this.ctx.pg : this.ctx.eg;
     this._enqueueCombatVisual(`skill-cast:${skillId}`, async () => {
       if (plan.banner) {
-        this.skillBanner.push({ side, caster: data.generalName ?? caster?.name ?? '', names: [getBattleSkillPresentation(skillId).name] });
+        this.skillBanner.push({ side, caster: data.generalName ?? caster?.name ?? '', names: [this._castNameOf(skillId, data.ultimateId)] });
       }
       if (plan.chargeSec > 0) {
         // PROG-2-9438：蓄力有聲（漸強），出手有重音；奧義走立繪分鏡另有音效，不經過這裡
@@ -1720,6 +1721,12 @@ export class BattleUIBridge {
     const beat = planUltReleaseBeat(getBattleJuice(), loadReduceMotionPref());
     this.ctx.unitRenderer?.playUltReleaseBeat(beat);
     if (beat.hitStopSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), beat.hitStopSec));
+  }
+
+  /** 放招時顯示的招名：奧義用奧義名（多個奧義會共用同一個戰法殼），戰法用戰法名 */
+  private _castNameOf(skillId: string, ultimateId?: string | null): string {
+    const ultName = ultimateId ? findUltimateDamageDef(ultimateId)?.name : undefined;
+    return ultimateId && ultName ? ultimateDisplayName(ultimateId, ultName, hlTranslate) : getBattleSkillPresentation(skillId).name;
   }
 
   /** 招式 → 放招演出類型（單體／範圍／輔助）；查不到戰法資料時當單體。 */
@@ -1771,7 +1778,8 @@ export class BattleUIBridge {
     this.ctx.unitRenderer?.playGeneralAttackPose(data.faction);
     const skillId = data.skillId ?? data.skillName ?? null;
     if (!skillId) return;
-    this.appendLog(buildBattleSkillUsedMessage(skillId, data.faction, data.sourceType, data.generalName));
+    this.appendLog(buildBattleSkillUsedMessage(skillId, data.faction, data.sourceType, data.generalName,
+      data.ultimateId ? this._castNameOf(skillId, data.ultimateId) : undefined));
 
     const caster = data.faction === Faction.Player ? this.ctx.pg : this.ctx.eg;
     const effectKey = resolveBattleGeneralSkillEffectKey(data.sourceType, [caster?.templateId, caster?.id],
@@ -1783,7 +1791,7 @@ export class BattleUIBridge {
     // PROG-2-10317：放招瞬間——爆發、鏡頭震、頓格、受影響單位反應；奧義再加衝擊波／速度線／暗幕／命中大字（立繪分鏡已播完才會走到這裡，不會互蓋）
     this.ctx.unitRenderer?.playCastRelease?.({
       faction: data.faction, profile: this._castProfileOf(skillId), ultimate: data.sourceType === SkillSourceType.Ultimate,
-      skillName: getBattleSkillPresentation(skillId).name, cells: pending?.cells,
+      skillName: this._castNameOf(skillId, data.ultimateId), cells: pending?.cells,
     });
     // PROG-2-11008：奧義頓幀命中重音＋全場震動低頻（資料在 data/battle-ult-sfx.json；暫代音見該檔）
     // PROG-2-11069：依事件的 ultimateId（奧義 id，非戰法 id）套 battle-ult-sfx-by-ult.json 的覆蓋，沒有就用通用節點
@@ -3120,7 +3128,7 @@ export class BattleUIBridge {
     this._enqueueCombatVisual(`status-end:${unitId}:${kind}`, () => {
       const live = this.ctx.ctrl?.state.units.get(unitId);
       if (!live || live.isDead()) return;
-      const text = statusEndFloatText(labels, kind, (key, zh, ...args) => services().i18n.tr(key, zh, ...args));
+      const text = statusEndFloatText(labels, kind, (key, ...args) => services().i18n.t(key, ...args));
       if (text) this.ctx.unitRenderer?.playBuffConsumeValue(live.lane, live.depth, text, 'status_buff');
       if (kind !== 'expired' && this.statusCueThrottle.shouldPlay(BATTLE_AUDIO_CUE.unitHeal, Date.now())) {
         playBattleAudio(BATTLE_AUDIO_CUE.unitHeal);

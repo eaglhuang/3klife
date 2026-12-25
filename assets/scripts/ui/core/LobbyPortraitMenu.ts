@@ -9,6 +9,7 @@
  *  - 面板節點掛在 Canvas 上，名稱 PortraitMenuHost 已列入 LOBBY_POPUP_HOST_ORDER，會壓在大廳殿之上。
  */
 import { Color, Node, UITransform, Widget, BlockInputEvents } from 'cc';
+import { dressLobbyNode } from './LobbyMaterialSkin';
 import { LOBBY_PORTRAIT_MENU_GROUPS, portraitMenuText, type LobbyPortraitMenuItemId } from './LobbyPortraitMenuData';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox } from '../life/cocos/LifeUiKit';
 
@@ -43,6 +44,8 @@ const SCRIM = new Color(0, 0, 0, 170);
 
 const BTN_W = 110;
 const BTN_H = 90;
+/** Touch size: 44 css px needs about 116 design units; the drawn button keeps BTN_W x BTN_H. */
+const BTN_HIT = 116;
 const ROW_H = 88;
 const ROW_GAP = 8;
 const SIDE = 20;
@@ -62,15 +65,15 @@ export class LobbyPortraitMenu {
         if (this._button?.isValid) return;
         const root = newUiNode(PORTRAIT_MENU_BUTTON_NAME, parent);
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-        root.getComponent(UITransform)!.setContentSize(BTN_W, BTN_H);
+        root.getComponent(UITransform)!.setContentSize(BTN_HIT, BTN_HIT);
         // 與頂列第二排（三顆資源）同一列：頂列 top 16 + 136；右緣 20
         const w = root.addComponent(Widget);
         w.isAlignTop = true;
         w.isAlignRight = true;
         w.isAbsoluteTop = true;
         w.isAbsoluteRight = true;
-        w.top = 152;
-        w.right = SIDE;
+        w.top = 152 - (BTN_HIT - BTN_H) / 2;
+        w.right = SIDE - (BTN_HIT - BTN_W) / 2;
         w.alignMode = Widget.AlignMode.ALWAYS;
         const frame = makeBox(root, 'Frame', GOLD_DIM);
         placeBox(frame, 0, 0, BTN_W, BTN_H);
@@ -86,6 +89,7 @@ export class LobbyPortraitMenu {
         this._button = root;
         this.refreshDots();
         w.updateAlignment();
+        dressLobbyNode(root, { kind: 'square', width: BTN_W, height: BTN_H, keep: ['Dot'], ink: ['Bar0', 'Bar1', 'Bar2'] });
     }
 
     /** 重新判斷亮點（換季、解鎖、關閉功能後呼叫） */

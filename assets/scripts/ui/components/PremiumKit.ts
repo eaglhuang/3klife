@@ -3,7 +3,8 @@
  * PremiumKit — shared loading and node helpers of the premium UI kit (royal-blue glass and gold).
  * Skin data goes through UISkinResolver; the config is loaded once and frames are cached.
  */
-import { Color, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, Graphics, JsonAsset, Label, Node, Rect, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, Vec2 } from 'cc';
+import { DEV } from 'cc/env';
 import { services } from '../../core/managers/ServiceLoader';
 import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
 import { ResolvedButtonSkin, UISkinResolver } from '../core/UISkinResolver';
@@ -11,8 +12,18 @@ import {
     glassStateAlphaScale, isPremiumKitManifest, PREMIUM_KIT_SKIN_PATH, PremiumButtonState, PremiumGlassPlateSpec, PremiumKitManifest,
     premiumGlassPlateInput, premiumPlaceholderInput, renderGlassPlate, renderPremiumPlaceholder,
 } from '../core/PremiumKitLogic';
+import { MaterialKind, MaterialSpec, MaterialState } from '../core/MaterialPlateLogic';
 import { DEFAULT_PREMIUM_SHEEN } from '../core/PremiumSheenLogic';
 import { PremiumSheen, PremiumSheenAssets } from './PremiumSheen';
+
+const warnedSkins = new Set<string>();
+
+/** Dev builds name the missing art once, so a fallback to colour blocks is never silent. */
+export function warnSkinFallback(missing: string): void {
+    if (!DEV || warnedSkins.has(missing)) return;
+    warnedSkins.add(missing);
+    console.warn(`[skin] missing art, using fallback: ${missing}`);
+}
 
 export class PremiumKit {
     private static _request: Promise<PremiumKit | null> | null = null;
@@ -20,6 +31,7 @@ export class PremiumKit {
     private readonly _buttons = new Map<string, Promise<ResolvedButtonSkin | null>>();
     private readonly _placeholders = new Map<string, SpriteFrame>();
     private readonly _glass = new Map<string, SpriteFrame>();
+    private readonly _materialFrames = new Map<string, SpriteFrame>();
 
     private constructor(readonly manifest: PremiumKitManifest, readonly resolver: UISkinResolver) {}
 
@@ -61,6 +73,47 @@ export class PremiumKit {
             PremiumKit._icons.set(path, icon);
         }
         return icon;
+    }
+
+    material(id: string): MaterialSpec | null {
+        return this.manifest.kit.materials?.[id] ?? null;
+    }
+
+    /** Plate art of a material; null (with a dev warning) when it cannot be loaded, so the caller keeps its look. */
+    async materialFrame(id: string, kind: MaterialKind, state: MaterialState): Promise<SpriteFrame | null> {
+        const spec = this.material(id);
+        const region = spec?.regions?.[kind];
+        const slot = region ? undefined : spec?.slots?.[kind];
+        if (slot) {
+            const frame = this.manifest.slots[slot]?.kind === 'button-skin'
+                ? (await this.resolver.getButtonSkin(slot))?.[state] ?? null
+                : await this.resolver.getSpriteFrame(slot);
+            if (frame) this._applyBorder(slot, frame);
+            else warnSkinFallback(`${id}/${slot}`);
+            return frame;
+        }
+        const path = region?.atlas ?? spec?.atlas;
+        if (!path || !region) {
+            warnSkinFallback(`${id}/${kind} (not in premium-kit materials)`);
+            return null;
+        }
+        const key = `${id}|${kind}|${state}`;
+        const cached = this._materialFrames.get(key);
+        if (cached) return cached;
+        const atlas = await PremiumKit.loadIcon(path);
+        if (!atlas) {
+            warnSkinFallback(path);
+            return null;
+        }
+        const [x, y, width, height] = region.states[state];
+        const frame = new SpriteFrame();
+        frame.reset({
+            texture: atlas.texture, rect: new Rect(x, y, width, height), originalSize: new Size(width, height),
+            offset: new Vec2(0, 0), isRotate: false, borderTop: region.borderV?.[0] ?? 0, borderBottom: region.borderV?.[1] ?? 0,
+            borderLeft: region.border[0], borderRight: region.border[1],
+        });
+        this._materialFrames.set(key, frame);
+        return frame;
     }
 
     /** null = no sheen (disabled in config or the material failed to load). */
@@ -124,6 +177,7 @@ export class PremiumKit {
     private _placeholderFrame(slotId: string, size: [number, number], state: PremiumButtonState): SpriteFrame | null {
         const spec = this.manifest.kit.placeholders[slotId];
         if (!spec) return null;
+        warnSkinFallback(`${slotId} (texture missing, code placeholder)`);
         const key = `${slotId}|${state}`;
         const cached = this._placeholders.get(key);
         if (cached) return cached;

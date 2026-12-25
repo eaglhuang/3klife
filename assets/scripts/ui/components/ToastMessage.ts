@@ -6,6 +6,8 @@ import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
 import { mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
+import { topScreenMaterial } from '../core/MaterialPlateLogic';
+import { MaterialPlate } from './MaterialPlate';
 
 const { ccclass } = _decorator;
 
@@ -177,6 +179,10 @@ export class ToastMessage extends UIPreviewBuilder {
 
     const rootNode = this.node.getChildByName('ToastRoot');
     if (!rootNode) return;
+
+    // The bar wears the material of whatever screen is on top right now.
+    const material = topScreenMaterial(this.node.parent, this.node);
+    if (material) MaterialPlate.attach(rootNode, { material, kind: 'plate' });
 
     // 3. 更新動態文字內容
     const lblNode = rootNode.getChildByName('Message');
