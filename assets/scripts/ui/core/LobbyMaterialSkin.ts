@@ -38,7 +38,7 @@ export function dressLobbyNode(node: Node | null | undefined, options: MaterialP
     return MaterialPlate.attach(node, options);
 }
 
-function byName(root: Node, name: string): Node | null {
+export function byName(root: Node, name: string): Node | null {
     if (root.name === name) return root;
     for (const child of root.children) {
         const hit = byName(child, name);
@@ -82,11 +82,12 @@ export function dressCityHubSubMenu(menu: Node | null | undefined): void {
 }
 
 /** The first-year goal banner and its go button. The button's touch box grows to the 44 css px minimum. */
-export function dressYear1Card(card: Node | null, button: Node | null): void {
+/** artHeight：按鈕畫多高；不給就用版面檔原本的高度 */
+export function dressYear1Card(card: Node | null, button: Node | null, artHeight?: number): void {
     dressLobbyNode(card, { kind: 'plate', keep: ['BtnY1Next', 'Y1BarTrack'] });
     const size = button?.getComponent(UITransform);
     if (!button || !size) return;
-    const visualHeight = visualHeights.get(button) ?? size.height;
+    const visualHeight = artHeight ?? visualHeights.get(button) ?? size.height;
     visualHeights.set(button, visualHeight);
     const widget = button.getComponent(Widget);
     if (widget && size.height < MIN_TOUCH) {

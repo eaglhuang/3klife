@@ -142,6 +142,7 @@
             "id": "dispPortraitFrame",
             "widget": {
               "top": 0,
+              "bottom": 988,
               "left": 0,
               "right": 0
             },
@@ -153,10 +154,10 @@
                 "name": "DispPortraitMask",
                 "id": "dispPortraitMask",
                 "widget": {
-                  "top": 0,
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0
+                  "top": 28,
+                  "bottom": 28,
+                  "left": 28,
+                  "right": 28
                 },
                 "height": 700,
                 "children": [
@@ -179,8 +180,8 @@
                 "name": "DispPrison",
                 "id": "dispPrison",
                 "widget": {
-                  "top": 20,
-                  "left": 24
+                  "top": 30,
+                  "left": 76
                 },
                 "height": 44,
                 "text": "",
@@ -194,8 +195,8 @@
             "name": "BtnDispGift",
             "id": "btnDispGift",
             "widget": {
-              "top": 24,
-              "right": 24
+              "top": 28,
+              "right": 72
             },
             "width": 300,
             "height": 88,
@@ -221,7 +222,7 @@
             "name": "DispName",
             "id": "dispName",
             "widget": {
-              "top": 716,
+              "bottom": 908,
               "left": 28
             },
             "height": 68,
@@ -234,7 +235,7 @@
             "name": "DispMeta",
             "id": "dispMeta",
             "widget": {
-              "top": 736,
+              "bottom": 912,
               "left": 400,
               "right": 28
             },
@@ -247,7 +248,7 @@
             "name": "DispBubble",
             "id": "dispBubble",
             "widget": {
-              "top": 800,
+              "bottom": 780,
               "left": 24,
               "right": 24
             },
@@ -274,7 +275,7 @@
             "name": "DispChoosePanel",
             "id": "dispChoosePanel",
             "widget": {
-              "top": 932,
+              "bottom": 200,
               "left": 24,
               "right": 24
             },
@@ -547,7 +548,7 @@
             "name": "DispResultPanel",
             "id": "dispResultPanel",
             "widget": {
-              "top": 932,
+              "bottom": 200,
               "left": 24,
               "right": 24
             },
