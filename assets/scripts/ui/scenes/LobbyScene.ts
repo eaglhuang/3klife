@@ -6641,6 +6641,8 @@ export class LobbyScene extends Component {
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
             if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
             // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
             // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
             const redrawing = new Set<string>();
@@ -6650,8 +6652,6 @@ export class LobbyScene extends Component {
                 names.push(child.name);
             }
             const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
-            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
-            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
             // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
             if (to && this._hallMountsDone && allRedraw) return true;
