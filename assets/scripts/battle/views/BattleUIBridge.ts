@@ -627,6 +627,7 @@ export class BattleUIBridge {
     this.unsubs.push(
       svc.event.on(EVENT_NAMES.TurnPhaseChanged,        this._onTurnPhaseChanged.bind(this)),
       svc.event.on(EVENT_NAMES.UnitDeployed,            this._onUnitDeployed.bind(this)),
+      svc.event.on(EVENT_NAMES.DeployCostPaid,          this._refreshFood.bind(this)),
       svc.event.on(EVENT_NAMES.UnitDamaged,             this._onUnitDamaged.bind(this)),
       svc.event.on(EVENT_NAMES.UnitAttackMissed,        this._onUnitAttackMissed.bind(this)),
       svc.event.on(EVENT_NAMES.UnitDamageBlocked,       this._onUnitDamageBlocked.bind(this)),
@@ -1160,12 +1161,16 @@ export class BattleUIBridge {
     this.refreshBattleViews();
   }
 
+  /** 部署扣完兵與糧：上方數字當下更新 */
+  private _refreshFood(): void {
+    const food = services().battle.getSnapshot().playerFood;
+    this.ctx.hud?.setFood(food, services().battle.getMaxFood());
+    this.ctx.deployRuntime?.updateFood(food);
+  }
+
   private _onUnitDeployed(data: { unitId: string; faction: Faction; type: TroopType; lane: number; unitName?: string }): void {
     const c = this.ctx;
     this._hideTileBuffInfo();
-    const snap = services().battle.getSnapshot();
-    c.hud?.setFood(snap.playerFood, services().battle.getMaxFood());
-    c.deployRuntime?.updateFood(snap.playerFood);
     const side = sideLabelOf(data.faction);
     const unitName = battleUnitLabel(data.type, data.unitName, hlTranslate);
     this.appendLog(hlTranslate('battle.log.deploy', '{0}部署 {1}（路線 {2}）', side, unitName, data.lane + 1));

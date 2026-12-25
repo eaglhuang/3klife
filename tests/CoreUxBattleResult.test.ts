@@ -125,6 +125,19 @@ export function createCoreUxBattleResultSuite(): TestSuite {
         assert.equals('戰鬥勝利！', v.title);
     });
 
+    suite.test('沒滿三星：星星下面一句寫還差什麼，戰報列出三個條件；沒給就不畫', () => {
+        const starGoals = [{ text: '取得勝利', ok: true }, { text: '戰損不超過四成且主將無恙', ok: false }];
+        const starHint = '拿三星還差：戰損不超過四成且主將無恙';
+        const show = { result: 'player-win', generalId: 'x' };
+        const input = battleResultInputOf({ ...base, show, victory: { ...victoryView, starGoals, starHint } });
+        assert.equals(2, input.report.goals.length);
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const has = (i: BattleResultInput): boolean => battleResultScreen(w, h, battleResultView(i, 'main', t), t).items.some((d) => d.k === 'text' && d.text === starHint);
+            assert.isTrue(has(input), `${w}x${h}`);
+            assert.isFalse(has(battleResultInputOf({ ...base, show, victory: victoryView })));
+        }
+    });
+
     suite.test('轉接：輸——勝負說明放輸在哪裡，下一步建議放怎麼贏；沒有就不畫；不放星與獎勵', () => {
         const input = battleResultInputOf({ ...base, show: { result: 'enemy-win', generalId: 'zhang-he', cause: 'general' }, verdict: '主將倒下，我軍潰敗，再接再厲！', nextStep: '換一位更能打的主將。', victory: victoryView });
         assert.equals('lose', input.outcome);

@@ -381,7 +381,7 @@
           "bottom": 180,
           "hCenter": true
         },
-        "height": 200,
+        "height": 208,
         "skinSlot": "hub.panel.bg",
         "children": [
           {
@@ -396,18 +396,19 @@
             "height": 44,
             "text": "",
             "styleSlot": "hub.label.sub",
-            "fontSize": 28
+            "fontSize": 30,
+            "horizontalAlign": "CENTER"
           },
           {
             "type": "button",
             "name": "BtnSub0",
             "id": "btnSub0",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 8
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -422,7 +423,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           },
@@ -431,11 +432,11 @@
             "name": "BtnSub1",
             "id": "btnSub1",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 208
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -450,7 +451,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           },
@@ -459,11 +460,11 @@
             "name": "BtnSub2",
             "id": "btnSub2",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 408
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -478,7 +479,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           },
@@ -487,11 +488,11 @@
             "name": "BtnSub3",
             "id": "btnSub3",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 608
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -506,7 +507,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           },
@@ -515,11 +516,11 @@
             "name": "BtnSub4",
             "id": "btnSub4",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 808
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -534,7 +535,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           },
@@ -543,11 +544,11 @@
             "name": "BtnSub5",
             "id": "btnSub5",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 1016
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -562,7 +563,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           },
@@ -571,11 +572,11 @@
             "name": "BtnSub6",
             "id": "btnSub6",
             "widget": {
-              "top": 76,
+              "top": 64,
               "left": 1208
             },
             "width": 192,
-            "height": 96,
+            "height": 128,
             "skinSlot": "hub.sub.bg",
             "children": [
               {
@@ -590,7 +591,7 @@
                 "height": 48,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 32
+                "fontSize": 36
               }
             ]
           }

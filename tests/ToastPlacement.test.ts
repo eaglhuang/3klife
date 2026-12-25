@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
+import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
 export function createToastPlacementSuite(): TestSuite {
     const suite = new TestSuite('ToastPlacement (提示位置與重要等級 PROG-2-10311)');
@@ -79,6 +79,11 @@ export function createToastPlacementSuite(): TestSuite {
         assert.isTrue(isAcademyMobileToastOn(), '學府頁面開啟時標記為開');
         setAcademyMobileToastOn(false);
         assert.isFalse(isAcademyMobileToastOn(), '離開學府時還原');
+    });
+
+    suite.test('normal toast moves right below a board it would cover, and only then', () => {
+        assert.equals(400 - 20 - 80, toastBelowBoard(520, 160, 600, 400, 20));
+        assert.equals(100, toastBelowBoard(100, 160, 600, 400, 20));
     });
 
     return suite;

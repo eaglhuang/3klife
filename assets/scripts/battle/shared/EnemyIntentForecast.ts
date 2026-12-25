@@ -168,6 +168,13 @@ export function enemyIntentShortText(forecast: EnemyIntentForecast, tr: BattleLa
     return tr('battle.intent.short.basic', '敵情：可能走{0}（只是猜測）', names);
 }
 
+/** 橫拿敵方塊的一小格：只講猜哪一路，把握多高看「戰況」 */
+export function enemyIntentCompactText(forecast: EnemyIntentForecast, tr: BattleLabelTranslate = identityTranslate): string {
+    if (forecast.band === 'blind') return tr('battle.intent.compact.blind', '猜不出來');
+    if (forecast.lanes.length === 0) return tr('battle.intent.compact.none', '猜：不增兵');
+    return tr('battle.intent.compact.lanes', '猜：第{0}路', forecast.lanes.map((lane) => lane + 1).join(tr('battle.lane.join', '、')));
+}
+
 /** 預告文字（路線以 1 起算） */
 export function enemyIntentText(forecast: EnemyIntentForecast, advisorName: string, tr: BattleLabelTranslate = identityTranslate): string {
     if (forecast.band === 'blind') return tr('battle.intent.blind', '{0}：看不透敵軍的下一步', advisorName);

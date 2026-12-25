@@ -82,6 +82,10 @@ export interface VictoryResultPresentation {
     /** 三顆星是否亮起（索引 0～2 對應第 1～3 星） */
     starsFilled: readonly [boolean, boolean, boolean];
     starsA11y: string;
+    /** 三顆星各自的條件與這場有沒有做到 */
+    starGoals: { text: string; ok: boolean }[];
+    /** 沒滿三星時的一句話：還差哪些條件；滿星為 null */
+    starHint: string | null;
     heroGeneralId: string | null;
     heroName: string | null;
     exp: VictoryExpCellView[];
@@ -187,11 +191,18 @@ export function buildVictoryResultPresentation(
     const { cells: exp, more: expMore } = buildExpCells(rewards, names, t, context.careerEp);
     const visibleLoot = rewards.loot.slice(0, config.loot.maxVisibleSlots);
     const overflow = rewards.lootOverflow;
+    const starGoals = rewards.starChecks.map((c) => {
+        const cond = config.stars.conditions.find((x) => x.star === c.star);
+        return { text: t(`ui.result.victory.star.cond.${cond?.id ?? c.id}`), ok: c.met };
+    });
+    const missing = starGoals.filter((g) => !g.ok).map((g) => g.text).join('、');
 
     return {
         title: stars >= 3 ? t('ui.result.victory.title') : t('ui.result.victory.title.win'),
         starsFilled: [stars >= 1, stars >= 2, stars >= 3],
         starsA11y: t('ui.result.victory.a11y.stars', { n: stars }),
+        starGoals,
+        starHint: stars >= 3 || !missing ? null : `${t('ui.bresult.report.goals')}：${missing}`,
         heroGeneralId,
         heroName: heroGeneralId ? names.general(heroGeneralId) : null,
         exp,

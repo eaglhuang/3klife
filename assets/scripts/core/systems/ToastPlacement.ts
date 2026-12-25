@@ -81,6 +81,15 @@ export function toastOffsetFromCenter(
     return { x: containerWidth * config.xOffsetRatio, y: containerHeight * (0.5 - topRatio) };
 }
 
+/** Boards a normal toast must not cover: when one is on screen the toast sits right below it */
+export const TOAST_KEEP_CLEAR: readonly string[] = ['Year1GoalsCard'];
+
+/** Toast centre (y up, from the container centre) that clears a board whose bottom edge is at `boardBottom` */
+export function toastBelowBoard(preferredY: number, toastHeight: number, boardTop: number, boardBottom: number, gap: number): number {
+    const overlaps = preferredY - toastHeight / 2 < boardTop + gap && preferredY + toastHeight / 2 > boardBottom - gap;
+    return overlaps ? boardBottom - gap - toastHeight / 2 : preferredY;
+}
+
 /** 重要提示實際停留秒數（不少於下限；未指定用預設） */
 export function importantHoldSec(duration: number | undefined, config: Readonly<ToastPlacementConfig> = TOAST_PLACEMENT): number {
     if (duration === undefined || !Number.isFinite(duration)) return config.importantDefaultHoldSec;
