@@ -1,0 +1,124 @@
+From d5523d61ff9765cd666da0d5977659da06f1df6b Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:09:29 +0000
+Subject: [PATCH] =?UTF-8?q?fix(sortie):=20=E4=BB=BB=E5=8B=99=E6=88=B0?=
+ =?UTF-8?q?=E6=B3=95=E6=A2=9D=E4=BB=B6=E7=A2=BA=E5=AE=9A=E4=B8=8D=E8=B6=B3?=
+ =?UTF-8?q?=E6=99=82=E4=B8=8D=E8=B7=B3=E5=8F=96=E4=BB=A3=E5=9C=B0=E5=88=A9?=
+ =?UTF-8?q?=E7=9A=84=E6=8F=90=E7=A4=BA?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts | 15 +++++++++++++--
+ assets/scripts/ui/scenes/LobbyScene.ts      |  8 +++++---
+ tests/SceneGambitTerrainConfirm.test.ts     | 19 ++++++++++++++++++-
+ 3 files changed, 36 insertions(+), 6 deletions(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 005aa2982..6d77c99c1 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import type { BattleTactic } from '../../shared/CommonEnums';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+ import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+@@ -7627,6 +7628,17 @@ export class GameSession implements AcademyRecordPort {
+         return true;
+     }
+ 
++    /** 待發動的場景戰法是否確定過不了智力／情報門檻（門檻固定、不擲骰）；只讀 */
++    public sceneGambitBlocked(generalId: string): boolean {
++        const pending = this._pendingSceneGambit;
++        return !!pending && this._previewSceneGambit(pending.tactic, generalId, 0).kind === 'blocked';
++    }
++
++    private _previewSceneGambit(tactic: BattleTactic, generalId: string, roll: number): SceneGambitOutcome {
++        const general = this._roster.getAll().find((g) => g.id === generalId);
++        return resolveSceneGambit(tactic, (general ? percentStatOf(general, 'int') : undefined) ?? 0, this.intel, roll);
++    }
++
+     /**
+      * 開戰前判定場景戰法（SCN-04）：未達門檻保留到下一場，擲過骰就用掉。
+      * 取消勾選時不判定、不用掉，視同本場沒有。
+@@ -7635,8 +7647,7 @@ export class GameSession implements AcademyRecordPort {
+     public async resolvePendingSceneGambit(generalId: string, roll: () => number = Math.random): Promise<SceneGambitOutcome | null> {
+         const pending = this._pendingSceneGambit;
+         if (!pending || pending.disarmed) return null;
+-        const general = this._roster.getAll().find((g) => g.id === generalId);
+-        const outcome = resolveSceneGambit(pending.tactic, (general ? percentStatOf(general, 'int') : undefined) ?? 0, this.intel, roll());
++        const outcome = this._previewSceneGambit(pending.tactic, generalId, roll());
+         if (outcome.kind === 'blocked') return outcome;
+         this._pendingSceneGambit = null;
+         if (this._autoSave && this._save) await this.save();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 200782bd8..5ce10b45e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -12055,9 +12055,11 @@ export class LobbyScene extends Component {
+         if (!encounter || isTutorialBattle(session.clearedStageIds)) return undefined;
+         const pending = session.pendingSceneGambit;
+         const terrain = encounter.battleTactic;
+-        // 選保留地利：本場不判定，任務戰法留到下一場
+-        if (pending && terrain && gambitReplacesTerrain(terrain, pending) && !(await this._askGambitReplacesTerrain(terrain, pending.tactic))) return undefined;
+-        const outcome = await session.resolvePendingSceneGambit(session.resolveLeadGeneralId(encounter.playerGeneralId));
++        const leadId = session.resolveLeadGeneralId(encounter.playerGeneralId);
++        // 條件確定不足就不問（反正發動不了）；選保留地利：本場不判定，任務戰法留到下一場
++        if (pending && terrain && gambitReplacesTerrain(terrain, pending) && !session.sceneGambitBlocked(leadId)
++            && !(await this._askGambitReplacesTerrain(terrain, pending.tactic))) return undefined;
++        const outcome = await session.resolvePendingSceneGambit(leadId);
+         if (!outcome) return undefined;
+         services().event.emit('SHOW_TOAST', { message: sceneGambitNotice(outcome), duration: 3 });
+         return outcome.kind === 'triggered' ? outcome.tactic : undefined;
+diff --git a/tests/SceneGambitTerrainConfirm.test.ts b/tests/SceneGambitTerrainConfirm.test.ts
+index e6bb98077..4cc8eab8b 100644
+--- a/tests/SceneGambitTerrainConfirm.test.ts
++++ b/tests/SceneGambitTerrainConfirm.test.ts
+@@ -8,7 +8,7 @@ import { gambitReplacesTerrain, gambitReplaceTexts } from '../assets/scripts/ui/
+ /* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
+ 
+ /** 用假的 session 跑大廳的場景戰法判定；回傳帶出的戰法、問了幾次、判定幾次 */
+-async function depart(terrain: BattleTactic | undefined, pending: { tactic: BattleTactic; disarmed?: boolean } | null, answer: boolean) {
++async function depart(terrain: BattleTactic | undefined, pending: { tactic: BattleTactic; disarmed?: boolean } | null, answer: boolean, blocked = false) {
+     const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+     const { services } = require('../assets/scripts/core/managers/ServiceLoader');
+     const session = services().session as any;
+@@ -18,6 +18,7 @@ async function depart(terrain: BattleTactic | undefined, pending: { tactic: Batt
+         clearedStageIds: ['encounter-001', 'encounter-002', 'encounter-003'],
+         pendingSceneGambit: pending,
+         resolveLeadGeneralId: () => 'lead',
++        sceneGambitBlocked: () => blocked,
+         resolvePendingSceneGambit: async () => {
+             resolved++;
+             return pending && !pending.disarmed ? { kind: 'triggered', tactic: pending.tactic } : null;
+@@ -61,6 +62,22 @@ export function createSceneGambitTerrainConfirmSuite(): TestSuite {
+         assert.equals(`${BattleTactic.FireAttack},0,1`, `${r.tactic},${r.asked},${r.resolved}`);
+     });
+ 
++    suite.test('智力／情報確定不足：不跳窗，照原本流程提示留待下一場', async () => {
++        const r = await depart(BattleTactic.AmbushAttack, { tactic: BattleTactic.FireAttack }, true, true);
++        assert.equals('0,1', `${r.asked},${r.resolved}`);
++    });
++
++    suite.test('sceneGambitBlocked 與實際判定一致，且只讀', async () => {
++        const { GameSession } = require('../assets/scripts/core/managers/GameSession');
++        const session = new GameSession(1) as any;
++        assert.isFalse(session.sceneGambitBlocked('nobody'), '沒有待發動');
++        session._pendingSceneGambit = { taskId: 't', tactic: BattleTactic.FireAttack };
++        assert.isTrue(session.sceneGambitBlocked('nobody'));
++        const outcome = await session.resolvePendingSceneGambit('nobody', () => 0);
++        assert.equals('blocked', outcome.kind);
++        assert.isTrue(session.pendingSceneGambit !== null);
++    });
++
+     suite.test('沒有翻譯時用繁中預設，戰法名代入', () => {
+         const texts = gambitReplaceTexts((key) => key, BattleTactic.AmbushAttack, BattleTactic.FireAttack);
+         assert.isTrue(!texts.body.includes('{') && texts.body.includes('會取代它'));
+-- 
+2.43.0
+
