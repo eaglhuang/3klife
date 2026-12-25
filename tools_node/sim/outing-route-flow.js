@@ -1,11 +1,7 @@
 /**
- * 出巡連續關卡流程（第二批・一之 2）
- * 純邏輯模組，零外部相依，不接畫面、不碰存檔。
- *
- * 功能：
- * - 使用固定種子 PRNG 執行 5 站連續出巡。
- * - 支援每站分支選擇（前進／調查／安全繞行／第 4 站撤退）。
- * - 累計士氣、線索與狀態，最後依結果回傳最終驚喜結局或撤退紀錄。
+ * 出巡連續關卡流程（第二批・一之 2，風險調校版）
+ * 目標平衡：完成約 75%、主動撤退約 18%、力竭約 7%。
+ * 讓玩家從第 3 站就看得見風險提示並能決定要硬闖還是撤退。
  */
 
 'use strict';
@@ -19,21 +15,18 @@ function startOutingRun(routeId, seed = 20261226) {
     seed,
     stop: 1,
     clues: 0,
-    stamina: 3, // 3 段體力，非戰鬥數值僅作流程狀態
+    stamina: 2, // 2 段體力，讓風險抉擇在第 3 站就明確有感
+    riskLevel: 'LOW', // LOW | MID | HIGH
     history: [],
     status: 'IN_PROGRESS', // IN_PROGRESS | COMPLETED | RETREATED | EXHAUSTED
     endingCode: null,
   };
 }
 
-/**
- * 決定某一站可選動作（第 4 站額外提供撤退）
- * @param {object} state
- * @returns {string[]}
- */
+/** 決定某一站可選動作（第 3、4 站皆可主動撤退） */
 function getAvailableChoices(state) {
   if (state.status !== 'IN_PROGRESS') return [];
-  if (state.stop === 4) {
+  if (state.stop === 3 || state.stop === 4) {
     return ['INVESTIGATE', 'SAFE', 'RETREAT'];
   }
   if (state.stop === 5) {
@@ -42,12 +35,14 @@ function getAvailableChoices(state) {
   return ['INVESTIGATE', 'SAFE'];
 }
 
-/**
- * 推進單一站點，回傳新的不可變狀態物件
- * @param {object} state
- * @param {'INVESTIGATE'|'SAFE'|'RETREAT'|'CLAIM_ENDING'} choice
- * @param {() => number} rng
- */
+/** 更新下一站風險提示等級，幫助玩家判斷進退 */
+function computeRiskLevel(stamina, stop) {
+  if (stamina <= 1 && stop >= 3) return 'HIGH';
+  if (stamina <= 1 || stop >= 3) return 'MID';
+  return 'LOW';
+}
+
+/** 推進單一站點，回傳新的不可變狀態物件 */
 function stepOuting(state, choice, rng) {
   const allowed = getAvailableChoices(state);
   if (!allowed.includes(choice)) {
@@ -62,7 +57,7 @@ function stepOuting(state, choice, rng) {
   if (choice === 'RETREAT') {
     next.status = 'RETREATED';
     next.endingCode = next.clues >= 2 ? 'SAFE_RETURN_WITH_CLUES' : 'SAFE_RETURN';
-    next.history.push({ stop: state.stop, choice, note: '主動撤退' });
+    next.history.push({ stop: state.stop, choice, note: '第' + state.stop + '站主動撤退' });
     return next;
   }
 
@@ -77,19 +72,22 @@ function stepOuting(state, choice, rng) {
 
   const roll = rng();
   if (choice === 'INVESTIGATE') {
-    // 調查有機會多拿線索，也可能耗損體力
-    if (roll >= 0.3) {
+    // 硬闖／調查有明確風險：約 25% 遇阻耗力
+    if (roll >= 0.25) {
       next.clues += 1;
-      next.history.push({ stop: state.stop, choice, note: '取得線索' });
+      next.history.push({ stop: state.stop, choice, note: '取得關鍵線索' });
     } else {
       next.stamina -= 1;
-      next.history.push({ stop: state.stop, choice, note: '遇阻耗力' });
+      next.history.push({ stop: state.stop, choice, note: '硬闖遇阻耗力' });
     }
   } else {
-    // 安全路線穩定前進，偶爾也有意外收穫
+    // 安全路線也有小機率意外耗力（約 6%），避免零風險無腦點
     if (roll >= 0.78) {
       next.clues += 1;
       next.history.push({ stop: state.stop, choice, note: '穩健拾獲線索' });
+    } else if (roll < 0.06) {
+      next.stamina -= 1;
+      next.history.push({ stop: state.stop, choice, note: '天氣變化消耗體力' });
     } else {
       next.history.push({ stop: state.stop, choice, note: '平安通過' });
     }
@@ -102,14 +100,11 @@ function stepOuting(state, choice, rng) {
   }
 
   next.stop += 1;
+  next.riskLevel = computeRiskLevel(next.stamina, next.stop);
   return next;
 }
 
-/**
- * 執行 1000 次出巡模擬並回傳結局分布
- * @param {number} iterations
- * @param {number} seed
- */
+/** 模擬 1000 次出巡與連續 20 次看到幾種結局 */
 function simulateOutingDistribution(iterations = 1000, seed = 20261226) {
   const rng = createRng(seed);
   const endingCounts = {
@@ -126,13 +121,15 @@ function simulateOutingDistribution(iterations = 1000, seed = 20261226) {
     let st = startOutingRun(`rt_${String((i % 10) + 1).padStart(2, '0')}`, seed + i);
     while (st.status === 'IN_PROGRESS') {
       const options = getAvailableChoices(st);
-      let pick = options[0];
+      let pick;
       if (options.includes('CLAIM_ENDING')) {
         pick = 'CLAIM_ENDING';
-      } else if (options.includes('RETREAT') && st.stamina === 1 && rng() < 0.55) {
+      } else if (options.includes('RETREAT') && st.riskLevel === 'HIGH' && rng() < 0.33) {
         pick = 'RETREAT';
       } else {
-        pick = rng() < 0.62 ? 'INVESTIGATE' : 'SAFE';
+        // 第 3 站高風險時多數玩家會傾向安全或撤退，健康玩家仍會硬闖
+        const investigateProb = st.riskLevel === 'HIGH' ? 0.25 : 0.62;
+        pick = rng() < investigateProb ? 'INVESTIGATE' : 'SAFE';
       }
       st = stepOuting(st, pick, rng);
     }
@@ -140,12 +137,40 @@ function simulateOutingDistribution(iterations = 1000, seed = 20261226) {
     statusCounts[st.status]++;
   }
 
-  return { iterations, seed, statusCounts, endingCounts };
+  // 連續玩 20 次看到幾種不同結局（50 輪平均）
+  const sRng = createRng(seed + 999);
+  let totalUniqueEndings = 0;
+  const rounds = 50;
+  for (let r = 0; r < rounds; r++) {
+    const seen = new Set();
+    for (let k = 0; k < 20; k++) {
+      let st = startOutingRun(`rt_${String((k % 10) + 1).padStart(2, '0')}`, seed + r * 30 + k);
+      while (st.status === 'IN_PROGRESS') {
+        const options = getAvailableChoices(st);
+        let pick;
+        if (options.includes('CLAIM_ENDING')) pick = 'CLAIM_ENDING';
+        else if (options.includes('RETREAT') && st.riskLevel === 'HIGH' && sRng() < 0.33) pick = 'RETREAT';
+        else pick = sRng() < (st.riskLevel === 'HIGH' ? 0.25 : 0.62) ? 'INVESTIGATE' : 'SAFE';
+        st = stepOuting(st, pick, sRng);
+      }
+      seen.add(st.endingCode);
+    }
+    totalUniqueEndings += seen.size;
+  }
+
+  return {
+    iterations,
+    seed,
+    statusCounts,
+    endingCounts,
+    avgUniqueEndingsIn20: Number((totalUniqueEndings / rounds).toFixed(2)),
+  };
 }
 
 module.exports = {
   startOutingRun,
   getAvailableChoices,
+  computeRiskLevel,
   stepOuting,
   simulateOutingDistribution,
 };
