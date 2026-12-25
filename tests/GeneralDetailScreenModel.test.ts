@@ -11,7 +11,7 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    bondRects, generalDetailLayout, heroRects, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
+    aptitudeHeight, bondRects, generalDetailLayout, heroRects, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
     buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
@@ -192,6 +192,9 @@ export function createGeneralDetailModelSuite(): TestSuite {
             const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
             assert.isTrue(info.subs.every((r) => r.h >= 44) && info.old.h >= 44, `${w}×${h} 按鈕太矮`);
             assert.equals(6, heroRects(L).side.length);
+            const body = info.body;
+            assert.isTrue(body.y + body.h <= info.old.y, `${w}×${h} 內容區蓋到舊版頁鈕`);
+            assert.isTrue(aptitudeHeight({ troops: 7, terrain: 5, weather: 6 }) <= body.h, `${w}×${h} 適性超出內容區`);
         }
     });
 

@@ -180,6 +180,16 @@ export function starUpRects(L: GeneralDetailLayout): StarUpRects {
     };
 }
 
+/** 適性頁版面：兵種／地形／天氣各一區、一列三欄；高度要塞進資料頁的內容區（見 aptitudeHeight） */
+export const APT = { cols: 3, head: 36, headGap: 6, row: 42, pitch: 48, blockGap: 10, colGap: 10 } as const;
+
+/** 適性頁需要的總高（px）；最壞情況（兵種 7、地形 5、天氣 6）也要比資料頁內容區矮 */
+export function aptitudeHeight(counts: { troops: number; terrain: number; weather: number }): number {
+    const lines = (n: number) => Math.max(1, Math.ceil(n / APT.cols));
+    const block = (n: number) => APT.head + APT.headGap + lines(n) * APT.pitch + APT.blockGap;
+    return block(counts.troops) + block(counts.terrain) + block(counts.weather) + 2 * APT.pitch;
+}
+
 export interface InfoRects { subs: PickerRect[]; body: PickerRect; old: PickerRect }
 /**
  * 資料頁（只在直屏用，傳 lifePanel 進來）：上排四個子分頁（血統、適性、生涯、身分），中間內容，

@@ -24,7 +24,7 @@ import { premiumChild, premiumLabel, premiumSprite } from '../components/Premium
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
-    bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
+    APT, bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
     statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
@@ -1044,26 +1044,24 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     /** 適性：兵種、地形、天氣各一區（兩欄排列），最後是偏好地形與加成 */
     private _renderAptitude(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
         const view = buildAptitudeInfoView(ctx.general, t);
-        const gap = 16;
-        const cw = (body.w - gap) / 2;
-        const rowH = 46;
-        const step = 52;
+        const { cols, colGap, row, pitch, head, headGap, blockGap } = APT;
+        const cw = (body.w - colGap * (cols - 1)) / cols;
         let y = body.y;
-        const block = (name: string, head: string, rows: InfoRow[]) => {
-            this._text(`${name}Head`, head, { x: body.x, y, w: body.w, h: 40 }, 34, K.gold, 'left', true);
-            y += 46;
-            rows.forEach((row, i) => {
-                const col = i % 2;
-                const line = Math.floor(i / 2);
-                this._fact(`${name}${i}`, row, { x: body.x + col * (cw + gap), y: y + line * step, w: cw, h: rowH });
+        const block = (name: string, title: string, rows: InfoRow[]) => {
+            this._text(`${name}Head`, title, { x: body.x, y, w: body.w, h: head }, 30, K.gold, 'left', true);
+            y += head + headGap;
+            rows.forEach((item, i) => {
+                const col = i % cols;
+                const line = Math.floor(i / cols);
+                this._fact(`${name}${i}`, item, { x: body.x + col * (cw + colGap), y: y + line * pitch, w: cw, h: row });
             });
-            y += Math.ceil(rows.length / 2) * step + 12;
+            y += Math.max(1, Math.ceil(rows.length / cols)) * pitch + blockGap;
         };
         block('troop', t('apt_head_troop'), view.troops);
         block('terrain', t('apt_head_terrain'), view.terrain);
         block('weather', t('apt_head_weather'), view.weather);
-        this._fact('prefer0', view.preferred, { x: body.x, y, w: body.w, h: rowH });
-        this._fact('prefer1', view.preferredBonus, { x: body.x, y: y + step, w: body.w, h: rowH });
+        this._fact('prefer0', view.preferred, { x: body.x, y, w: body.w, h: row });
+        this._fact('prefer1', view.preferredBonus, { x: body.x, y: y + pitch, w: body.w, h: row });
     }
 
     /** 生涯：一行戰績、勝率條、五項數字，再接本季、里程碑、退役評價 */
