@@ -37,6 +37,10 @@ import {
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
+import { LINEAGE_PACE } from './GeneralDetailLayout';
+import { services } from '../../core/managers/ServiceLoader';
+import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
+import { spiritSlotActions, type SpiritSlotAction, type SpiritSlotState } from '../../core/systems/BloodlineRightPanelLayout';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
 export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'info' | 'star' | 'stage';
@@ -118,6 +122,25 @@ const TAB_ICON = ['ic_rank', 'ic_skills', 'ic_gear', 'ic_bonds', 'ic_story'];
 /** 一行拉丁字母的名字直著排會散掉，維持橫排 */
 const vertical = (text: string): string => (/[\u3400-\u9fff]/.test(text) ? Array.from(text).join('\n') : text);
 type Text = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
+
+const SPIRIT_BUTTON_TEXT: Record<SpiritSlotAction, GeneralDetailTextId> = {
+    insert: 'spirit_insert',
+    replace: 'spirit_replace',
+    unequip: 'spirit_unequip',
+    setMain: 'spirit_setmain',
+    detail: 'spirit_detail',
+};
+
+/** 這位武將的命槽狀態；拿不到 session 就當作沒有卡（與舊血統頁同一套判斷） */
+function spiritSlotStateOf(generalId: string): SpiritSlotState {
+    let records: Parameters<typeof spiritSlotViewOf>[0] = [];
+    try {
+        records = services().session.inventoryRecords;
+    } catch {
+        records = [];
+    }
+    return spiritSlotViewOf(records, generalId, false).state;
+}
 
 /** 右側鈕圖示下的小字 */
 const SIDE_LABEL: Record<string, GeneralDetailTextId> = { info: 'tab_info', skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
@@ -1029,16 +1052,37 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
     }
 
-    /** 血統：EP、血統、父母、覺醒四列，再接五基因（英靈卡槽之後另做） */
+    /** 血統：EP、血統、父母、覺醒四列，再接五基因，最後是英靈卡槽（PROG-2-12783，節奏見 LINEAGE_PACE） */
     private _renderLineage(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
         const view = buildLineageInfoView(ctx.general, t);
-        const rowH = 46;
-        const step = 52;
-        view.facts.forEach((row, i) => this._fact(`blood${i}`, row, { x: body.x, y: body.y + i * step, w: body.w, h: rowH }));
-        let y = body.y + view.facts.length * step + 12;
-        this._text('genesHead', t('bl_head_genes'), { x: body.x, y, w: body.w, h: 40 }, 34, K.gold, 'left', true);
-        y += 46;
-        view.genes.forEach((row, i) => this._fact(`gene${i}`, row, { x: body.x, y: y + i * step, w: body.w, h: rowH }));
+        const P = LINEAGE_PACE;
+        view.facts.forEach((row, i) => this._fact(`blood${i}`, row, { x: body.x, y: body.y + i * P.factStep, w: body.w, h: P.factH }));
+        let y = body.y + view.facts.length * P.factStep + P.genesGap;
+        this._text('genesHead', t('bl_head_genes'), { x: body.x, y, w: body.w, h: P.headH }, 34, K.gold, 'left', true);
+        y += P.headH + P.headGap;
+        view.genes.forEach((row, i) => this._fact(`gene${i}`, row, { x: body.x, y: y + i * P.factStep, w: body.w, h: P.factH }));
+        y += view.genes.length * P.factStep + P.spiritGap;
+        this._spiritSlots(body.x, y, body.w, ctx, t);
+    }
+
+    /** 英靈卡槽：一行狀態，下面五顆動作鈕（插入、替換、卸下、設為主卡、詳情）；不可用的鈕是 off 色 */
+    private _spiritSlots(x: number, y: number, w: number, ctx: GeneralDetailContext, t: Text): void {
+        const P = LINEAGE_PACE;
+        const state = spiritSlotStateOf(ctx.general.id);
+        const value = !state.occupied ? t('spirit_none') : state.isMain ? t('spirit_main') : t('spirit_on');
+        this._fact('spirit', { label: t('spirit_head'), value }, { x, y, w, h: P.spiritRowH });
+        const plan = spiritSlotActions(state);
+        const gap = 8;
+        const bw = (w - gap * (plan.actions.length - 1)) / plan.actions.length;
+        const by = y + P.spiritRowH + P.spiritRowGap;
+        plan.actions.forEach(({ action, enabled }, i) => {
+            this._button(`spirit_${action}`, { x: x + i * (bw + gap), y: by, w: bw, h: P.buttonH }, {
+                label: t(SPIRIT_BUTTON_TEXT[action]),
+                size: 28,
+                kind: enabled ? 'dark' : 'off',
+                press: () => undefined,
+            });
+        });
     }
 
     /** 適性：兵種、地形、天氣各一區（兩欄排列），最後是偏好地形與加成 */

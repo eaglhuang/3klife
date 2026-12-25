@@ -203,6 +203,15 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     bl_awaken_none: '尚未覺醒',
     bl_gene_locked: '尚未發現',
     bl_head_genes: '五基因',
+    spirit_head: '英靈卡槽',
+    spirit_none: '未裝配',
+    spirit_on: '已裝配',
+    spirit_main: '已裝配（主卡）',
+    spirit_insert: '插入',
+    spirit_replace: '替換',
+    spirit_unequip: '卸下',
+    spirit_setmain: '設為主卡',
+    spirit_detail: '詳情',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 
