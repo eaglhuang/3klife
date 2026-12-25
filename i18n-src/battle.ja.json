@@ -4,7 +4,7 @@
   "battle.allybar.arrived": "同盟 {0}：参戦中",
   "battle.allybar.resting": "同盟 {0}：負傷で撤退療養",
   "battle.ally.arrived_lanes": "同盟{0}の援軍が第{1}路に到着！",
-  "battle.tutorial.auto_advance": "配置が終わるとターンは自動で終了します。敵軍の行動後、次のターンで再び配置できます。",
+  "battle.tutorial.auto_advance": "配置すると敵の番になります。",
   "battle.rotate.back": "やめる",
   "battle.rotate.siege_cost": "攻城で消費した主将の寿命は戻りません",
   "battle.tactic.defense_siege": "守城戦",
@@ -158,5 +158,15 @@
   "battle.autoplay.on": "おまかせ：{@ui.guide.name}が配置と毎ターンの戦闘を担当。もう一度押すと指揮を交代",
   "ui.battle.highlight.pikeIntercept": "迎撃",
   "battle.troop_counter.pike_intercept": "【迎撃】槍兵が槍を構え、騎兵は足止めされた！",
-  "battle.guide.step.deploy_portrait": "① 下の兵種カードを選び、第3レーンの緑のマスに配置。左右ドラッグで全体を確認。"
+  "battle.guide.step.deploy_portrait": "① 下の兵種カードを選び、第3レーンの緑のマスに配置。左右ドラッグで全体を確認。",
+  "battle.tutorial.turn_limit": "{0}ターン耐えれば敵は退き、勝ち。",
+  "ui.battle.defense.banner_deploy": "兵カードを緑のマスへ。置いたら開戦！",
+  "battle.tutorial.unguarded": "{0}を塞いで！主将が焦ってる！",
+  "battle.tutorial.enemy_lane": "{0}に敵！同じ路に兵を送ろう。",
+  "battle.tutorial.sp_hint_known": "SP {1}/{2}。{3}で奥義！",
+  "battle.tutorial.sp_hint_unknown": "敵を倒してSPを満たせば奥義！",
+  "battle.guide.step.ultimate": "③ 敵を倒してSPが満ちたら奥義！",
+  "battle.guide.step.ultimateSp": "現在 {1}/{2}。",
+  "ui.battle.tutorial.speed_x2": "今は2倍速。右上で遅くできます。",
+  "ui.battle.tutorial.speed_x2_toast": "2倍速中。右上で1倍に戻せます。"
 }

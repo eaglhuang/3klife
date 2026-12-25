@@ -2,7 +2,7 @@
   "instructor.gacha.test.banner": "テスト・保存なし",
   "instructor.gacha.confirm.title": "召喚確認",
   "instructor.gacha.confirm.changed": "内容変更。再確認を",
-  "instructor.gacha.confirm.ticket": "教官券×{0}",
+  "instructor.gacha.confirm.ticket": "教官チケット×{0}",
   "instructor.gacha.confirm.jade": "霊玉×{0}",
   "instructor.gacha.confirm.ok": "決定",
   "instructor.gacha.confirm.cancel": "キャンセル",

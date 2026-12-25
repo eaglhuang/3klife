@@ -51,9 +51,12 @@ export class LifePlayerListPanel extends Component {
     private qtyLbs: Label[] = [];
     private statusLb!: Label;
     private emptyLb!: Label;
+    private leftLb!: Label;
+    private t: (key: string, ...args: string[]) => string = (k) => k;
     private statusMsg = '';
 
-    public open(opts: { onClose: () => void }): void {
+    public open(opts: { onClose: () => void; t?: (key: string, ...args: string[]) => string }): void {
+        if (opts.t) this.t = opts.t;
         this.onClose = opts.onClose;
         this.node.active = true;
         if (!this.built) this.build();
@@ -73,6 +76,9 @@ export class LifePlayerListPanel extends Component {
         }
         this.emptyLb.string = this.goods.length === 0 ? '庫房裡沒有可上架的成品' : '';
         this.statusLb.string = this.statusMsg;
+        const left = String(services().session.playerSeasonSellLeft);
+        const text = this.t('life.listing_board.season_left', left);
+        this.leftLb.string = text === 'life.listing_board.season_left' ? `本季還能賣 ${left} 件` : text;
         for (let i = 0; i < this.rowRoots.length; i++) {
             const g = this.goods[i];
             this.rowRoots[i].active = g !== undefined;
@@ -116,7 +122,9 @@ export class LifePlayerListPanel extends Component {
 
         const title = makeLabel(card, 'Title', 20, C_TEXT, 'left');
         title.string = '上架成品';
-        placeBox(title.node, cw * 0.03, ch * 0.87, cw * 0.94, ch * 0.11);
+        placeBox(title.node, cw * 0.03, ch * 0.87, cw * 0.44, ch * 0.11);
+        this.leftLb = makeLabel(card, 'SeasonLeft', 16, C_SUB, 'right');
+        placeBox(this.leftLb.node, cw * 0.49, ch * 0.87, cw * 0.48, ch * 0.11);
 
         this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.45, cw * 0.9, ch * 0.12);
@@ -165,13 +173,13 @@ export class LifePlayerListPanel extends Component {
 }
 
 /** 建立上架面板並開啟（節點寬高對齊父節點）。 */
-export function openPlayerListNode(parent: Node, name: string, onClose: () => void): Node {
+export function openPlayerListNode(parent: Node, name: string, onClose: () => void, t?: (key: string, ...args: string[]) => string): Node {
     const root = newUiNode(name, parent);
     root.getComponent(UITransform)!.setContentSize(parent.getComponent(UITransform)!.width, parent.getComponent(UITransform)!.height);
     // 場景根節點原點在中心，面板自己以左下為原點（同城市地圖面板的擺法）
     const pui = parent.getComponent(UITransform)!;
     root.setPosition(-pui.width * pui.anchorX, -pui.height * pui.anchorY, 0);
     const panel = root.addComponent(LifePlayerListPanel);
-    panel.open({ onClose: () => { if (root.isValid) root.destroy(); onClose(); } });
+    panel.open({ t, onClose: () => { if (root.isValid) root.destroy(); onClose(); } });
     return root;
 }

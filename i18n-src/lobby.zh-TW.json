@@ -4,5 +4,6 @@
   "ui.save_load_timeout.retry": "重試",
   "ui.eventModal.cost.gold": "花費黃金 {0}",
   "ui.eventModal.cost.food": "花費糧草 {0}",
-  "ui.eventModal.cost.none": "不花資源"
+  "ui.eventModal.cost.none": "不花資源",
+  "ui.domestic.governor_vacant": "{0} 退隱，太守出缺"
 }

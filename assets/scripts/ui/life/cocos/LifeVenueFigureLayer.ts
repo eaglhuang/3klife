@@ -90,6 +90,8 @@ export class LifeVenueFigureLayer {
 
     /** 點店內台詞泡泡（插手三選一） */
     public onBubbleTap: ((id: string) => void) | null = null;
+    /** 回 true 時不自動冒泡（狀態卡開著） */
+    public chatterBlocked: () => boolean = () => false;
     /** 小互動演出中：不冒台詞泡泡 */
     public quiet = false;
 
@@ -566,10 +568,15 @@ export class LifeVenueFigureLayer {
     }
 
     /** 店內背景泡泡：說一次、停幾秒、再說；換店或離開（token 變了）就停 */
+    /** 收掉目前的泡泡 */
+    public hush(): void {
+        this.clearBubble();
+    }
+
     private chatter(id: string, text: string, token: number): void {
         const root = this.bubbleRoot;
         if (token !== this.token || !root?.isValid) return;
-        if (!this.bubble) this.say(id, text); // 有人正在說話就讓他說完
+        if (!this.bubble && !this.chatterBlocked()) this.say(id, text); // 有人正在說話就讓他說完
         tween(root).delay(BUBBLE_SEC + BUBBLE_GAP_SEC).call(() => this.chatter(id, text, token)).start();
     }
 

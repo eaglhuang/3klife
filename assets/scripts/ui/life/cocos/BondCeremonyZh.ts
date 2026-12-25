@@ -7,6 +7,9 @@ export const BOND_CEREMONY_ZH: Readonly<Record<string, string>> = {
     'life.bond.ceremony.tag.incense': '香爐與香（缺圖）',
     'life.bond.ceremony.tag.wine': '傳世名酒（暫代）',
     'life.bond.keepsake.sworn5': '金蘭譜',
+    'life.bond.ceremony.name.male': '某郎君',
+    'life.bond.ceremony.name.female': '某娘子',
+    'life.bond.keepsake.placeholder': '{0}（暫代圖）',
     'life.bond.keepsake.title': '藏品入手',
     'life.bond.keepsake.source': '結義留下的紀念',
 };

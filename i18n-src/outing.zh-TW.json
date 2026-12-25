@@ -472,5 +472,6 @@
   "ui.outing.story.event_big": "路上遇到大事：全隊停下來看了一場好戲，大家記了很久。",
   "ui.outing.story.event_small": "路上遇到小事：有人差點把帽子丟進水溝，大家笑了一路。",
   "ui.outing.region.prev_result": "上一段結果：{0}・{1}",
-  "ui.outing.place.jiangdong": "江東"
+  "ui.outing.place.jiangdong": "江東",
+  "ui.outing.box.claimed": "本季這趟任務的盲盒已經領過，這次沒有再入帳。"
 }

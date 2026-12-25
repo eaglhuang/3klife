@@ -1,3 +1,3 @@
 {
-  "ui.academy.flow.sess.err.borrow": "That friend's mentor could not be borrowed (limit or cooldown), so your own mentors were used."
+  "ui.academy.flow.sess.err.borrow": "That friend's instructor could not be borrowed (limit or cooldown), so your own instructors were used."
 }

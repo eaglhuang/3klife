@@ -2,7 +2,7 @@
   "instructor.gacha.test.banner": "Test: not saved",
   "instructor.gacha.confirm.title": "Confirm Pull",
   "instructor.gacha.confirm.changed": "Changed. Confirm again",
-  "instructor.gacha.confirm.ticket": "Ticket x{0}",
+  "instructor.gacha.confirm.ticket": "Instr. Ticket x{0}",
   "instructor.gacha.confirm.jade": "Gems x{0}",
   "instructor.gacha.confirm.ok": "OK",
   "instructor.gacha.confirm.cancel": "Cancel",

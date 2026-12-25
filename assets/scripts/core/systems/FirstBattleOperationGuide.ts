@@ -8,7 +8,7 @@ export const OPERATION_GUIDE = {
         portraitKey: 'battle.guide.step.deploy_portrait', portraitMessage: '① 從下方選張兵卡，拖上綠格！左右拖可看整個戰場。',
         landscapeKey: 'battle.guide.step.deploy_landscape', landscapeMessage: '① 從左側選張兵卡，拖上中路綠格！' },
     clash: { key: 'battle.guide.step.clash', message: '② 看兵力：按「結束回合」推進部隊，接觸敵軍自動交鋒；留意雙方血條，兵力多的一方占上風。', target: 'EndTurnBtn' },
-    ultimate: { key: 'battle.guide.step.ultimate', message: '③ 放招：擊殺敵人累積 SP，蓄滿後點「斬／奧義」選技能與目標。', target: 'UltimateBtn' },
+    ultimate: { key: 'battle.guide.step.ultimate', message: '③ 打倒敵人會集 SP，滿了就放奧義！', target: 'UltimateBtn' },
     victory: { key: 'battle.guide.step.victory', message: '④ 勝負：擊敗敵將或摧毀敵陣地即勝，沒有奧義也能贏。', target: 'EndTurnBtn' },
     retreat: { key: 'battle.guide.step.retreat', message: '⑤ 撤退：點上方「退出」，到設定按「撤退（判定戰敗）」並確認；嫌吵按「跳過」關掉提示。', target: 'BattleHudScreen_div_12' },
     tile: { key: 'battle.guide.step.tile', message: '⑥ 格子倍數：紫為減益（÷）、綠為增益（×），如「命÷4」「攻×2」是生命或攻擊的倍數；點空格子可看說明。', target: 'BattleHudScreen_div_12' },

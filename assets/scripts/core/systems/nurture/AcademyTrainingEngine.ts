@@ -1638,8 +1638,11 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.midtermPoints, 'midterm');
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.turn, rng);
     } else if (kind === 'COMING_OF_AGE' && isLegacyTraitSeed(state, optionId)) {
-        if (state.learnedTraits.length < ACADEMY_TRAIT_SLOTS && state.learnedTraits.indexOf(optionId) < 0) state.learnedTraits.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_trait'), descArgs: [optionId], highlightScore: 2 });
+        const owned = state.learnedTraits.indexOf(optionId) >= 0;
+        // 目前沒有換特質的介面：格滿就照實記未承襲
+        const full = !owned && state.learnedTraits.length >= ACADEMY_TRAIT_SLOTS;
+        if (!owned && !full) state.learnedTraits.push(optionId);
+        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey(full ? 'coming_of_age_trait_full' : 'coming_of_age_trait'), descArgs: [optionId], highlightScore: full ? 0 : 2 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'COMING_OF_AGE') {

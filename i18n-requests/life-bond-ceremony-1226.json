@@ -63,6 +63,27 @@
       "screen": "bond-ceremony",
       "maxWidth": 32,
       "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.name.male",
+      "zhTW": "某郎君",
+      "screen": "bond-ceremony",
+      "maxWidth": 8,
+      "note": "Name under a male silhouette with no known name."
+    },
+    {
+      "key": "life.bond.ceremony.name.female",
+      "zhTW": "某娘子",
+      "screen": "bond-ceremony",
+      "maxWidth": 8,
+      "note": "Name under a female silhouette with no known name."
+    },
+    {
+      "key": "life.bond.keepsake.placeholder",
+      "zhTW": "{0}（暫代圖）",
+      "screen": "bond-ceremony",
+      "maxWidth": 16,
+      "note": "Placeholder picture caption; {0} is the keepsake name."
     }
   ]
 }

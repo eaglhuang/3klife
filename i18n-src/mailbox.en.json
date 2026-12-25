@@ -1,4 +1,14 @@
 {
   "ui.mailbox.kind.life": "General's Letter",
-  "ui.mailbox.btn.find": "Visit"
+  "ui.mailbox.btn.find": "Visit",
+  "ui.season_digest.waiting.daughter": "Your daughter came of age",
+  "ui.season_digest.waiting.chronicle": "Town tales this season",
+  "ui.season_digest.waiting.childGrowth": "A child's little milestone",
+  "ui.season_digest.waiting.marriage": "A marriage proposal awaits",
+  "ui.season_digest.arrears_title": "Arrears",
+  "ui.season_digest.waiting_title": "Pending",
+  "ui.season_digest.waiting.lineage": "An heir needs your decision",
+  "ui.season_digest.btn_full": "Full",
+  "ui.season_digest.waiting.yearEnd": "Year-End",
+  "ui.season_digest.waiting.jealousy": "Someone at home is jealous"
 }
