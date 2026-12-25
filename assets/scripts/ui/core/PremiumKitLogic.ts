@@ -8,6 +8,7 @@
  */
 import type { PremiumSheenConfig } from './PremiumSheenLogic';
 import type { UISkinManifest } from './UISpecTypes';
+import type { MaterialTable } from './MaterialPlateLogic';
 
 export const PREMIUM_KIT_SKIN_PATH = 'ui-spec/skins/premium-kit-default';
 
@@ -118,6 +119,8 @@ export interface PremiumKitSpec {
     /** Width reserve for longer translations when the kit picks the width itself. */
     textReserve: number;
     texturePxPerCssPx: number;
+    /** Swappable materials, see MaterialPlateLogic. */
+    materials?: MaterialTable;
     buttons: Record<PremiumButtonKind, PremiumButtonSpec>;
     progress: PremiumProgressSpec;
     frames: Record<string, { skin: string; texture: [number, number] }>;
