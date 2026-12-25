@@ -1350,12 +1350,22 @@ export class PlayerSaveService {
 
     public async clear(): Promise<void> {
         await this._ensureReady();
+        // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
+        await this._bumpRev();
         await this._adapter.delete(this._key);
         await this._adapter.delete(this._backupKey);
-        // 版本戳清掉後讀回 0，和其他分頁讀到的對不上，它們不會把清掉的那局寫回去
-        await this._adapter.delete(this._revKey);
-        this._seenRev = null;
-        this._readRev = null;
+    }
+
+    /** 版本戳只增不減：清檔前先進一號，其他分頁才不會把舊局寫回去。本分頁原本就落後的不跟進 */
+    private async _bumpRev(): Promise<void> {
+        for (;;) {
+            const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+            if (await this._adapter.setIfMatches(this._revKey, (current) => revOf(current) === rev, [[this._revKey, rev + 1]])) {
+                if (this._seenRev === rev) this._seenRev = rev + 1;
+                this._readRev = null;
+                return;
+            }
+        }
     }
 
     private get _restartKey(): string {
@@ -1522,9 +1532,12 @@ export class PlayerSaveService {
 
     /** 把一份整局資料寫成目前這局（主檔＋附屬資料），再把主快照與每個附屬鍵讀回逐一比對，對不上就丟錯 */
     private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
-        // 換局是玩家指定的覆寫，不比對；版本戳進一號讓其他分頁停止存檔
+        // 換局是玩家指定的覆寫，不比對；版本戳跟主檔同一個交易進一號。本分頁原本就落後的不跟進
         const rev = revOf(await this._adapter.get<unknown>(this._revKey));
-        await this._writeMain(env.snapshot, rev > 0 ? rev + 1 : undefined, null);
+        const seen = this._seenRev;
+        await this._writeMain(env.snapshot, rev + 1, null);
+        this._seenRev = seen === rev ? rev + 1 : seen;
+        this._readRev = null;
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);

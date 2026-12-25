@@ -72,7 +72,7 @@ async function companionsFrom(adapter: MemoryStorageAdapter): Promise<string> {
 export function createSaveRestartBackupSuite(): TestSuite {
     const suite = new TestSuite('SaveRestartBackup (重新開始／還原上一局 PROG-2-12361)');
 
-    suite.test('重新開始：備份驗過後清掉主檔與旁路鍵、相關資料；設定鍵保留；沒有存檔回 NO_SAVE', async () => {
+    suite.test('重新開始：備份驗過後清掉主檔（版本戳進號）、相關資料；設定鍵保留；沒有存檔回 NO_SAVE', async () => {
         const adapter = new MemoryStorageAdapter();
         const service = new PlayerSaveService(adapter);
         assert.equals('NO_SAVE', (await service.restartWithBackup()) .ok === false ? 'NO_SAVE' : 'x');
@@ -87,7 +87,7 @@ export function createSaveRestartBackupSuite(): TestSuite {
         assert.isTrue(res.ok);
         assert.equals(null, await adapter.get(PLAYER_SAVE_KEY));
         assert.equals(null, await adapter.get(PLAYER_SAVE_KEY + PLAYER_SAVE_BACKUP_SUFFIX));
-        assert.equals(null, await adapter.get(PLAYER_SAVE_KEY + '.rev'));
+        assert.equals(7, await adapter.get(PLAYER_SAVE_KEY + '.rev'), '版本戳只增不減：清檔進一號');
         assert.equals(null, await adapter.get('rollup_history'));
         assert.equals(null, await adapter.get('sync.meta'));
         assert.equals(0.3, ((await adapter.get<{ volume: number }>('settings.audio')) ?? { volume: 0 }).volume);

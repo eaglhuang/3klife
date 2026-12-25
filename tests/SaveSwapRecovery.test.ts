@@ -99,7 +99,8 @@ export function createSaveSwapRecoverySuite(): TestSuite {
             assert.equals(null, await adapter.get(SWAP), `第 ${n} 步`);
             if (service.reattachedFromSwap()) { reattached += 1; assert.equals('x', main); }
         }
-        assert.equals(PLAYER_SAVE_COMPANION_KEYS.length, reattached, '只有新舊混在一起的那幾步才算接回');
+        // 多出的 1 步：主檔寫完、版本戳剛寫完、附屬鍵還沒換
+        assert.equals(PLAYER_SAVE_COMPANION_KEYS.length + 1, reattached, '只有新舊混在一起的那幾步才算接回');
     });
 
     suite.test('主檔壞掉或不見：用中繼鍵接回，附屬資料一起回來；再開一次不再提示', async () => {

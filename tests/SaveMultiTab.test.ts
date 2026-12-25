@@ -134,6 +134,56 @@ export function createSaveMultiTabSuite(): TestSuite {
         assert.equals(restored, await disk(db));
     });
 
+    suite.test('重新開始後新局存到同樣的次數：舊分頁仍不可寫', async () => {
+        const { db, old, fresh } = await twoTabs();
+        assert.isTrue((await fresh.service.restartWithBackup(1)).ok);
+        const next = openTab(db);
+        await next.session.load();
+        await next.session.save();
+        const newGame = await disk(db);
+        assert.isTrue(await rejects(() => old.session.save()));
+        assert.equals(newGame, await disk(db));
+    });
+
+    for (const action of ['restart', 'restore'] as const) {
+        suite.test(`沒有版本戳的舊存檔：另一分頁${action === 'restart' ? '重新開始' : '還原上一局'}後舊分頁停存`, async () => {
+            const db = new MemoryStorageAdapter();
+            const writer = new GameSession(1);
+            writer.setSaveService(new PlayerSaveService(db));
+            await writer.save();
+            if (action === 'restore') {
+                await new PlayerSaveService(db).restartWithBackup(1);
+                await writer.save();
+                await db.delete('player.save.rev');
+            }
+            const old = openTab(db);
+            await old.session.load();
+            const other = openTab(db).service;
+            assert.isTrue((action === 'restart' ? await other.restartWithBackup(2) : await other.restoreFromRestartBackup(2)).ok);
+            const after = await disk(db);
+            assert.isTrue(await rejects(() => old.session.save()));
+            assert.equals(after, await disk(db));
+        });
+    }
+
+    suite.test('另一分頁重新開始清檔中途失敗：舊分頁一樣停存', async () => {
+        const db = new (class extends MemoryStorageAdapter {
+            public failDelete = false;
+            public override async delete(key: string): Promise<void> {
+                if (this.failDelete && key === 'player.save.bak') throw new Error('io');
+                return super.delete(key);
+            }
+        })();
+        const first = openTab(db);
+        await first.session.load();
+        await first.session.save();
+        const old = openTab(db);
+        await old.session.load();
+        db.failDelete = true;
+        assert.isFalse((await openTab(db).service.restartWithBackup(1)).ok);
+        assert.isTrue(await rejects(() => old.session.save()));
+    });
+
     suite.test('同一分頁連續與同時存檔不算衝突', async () => {
         const db = new MemoryStorageAdapter();
         const tab = openTab(db);
