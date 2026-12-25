@@ -155,5 +155,7 @@
   "battle.log.rally": "{0}{1} 归队（路线 {2}）",
   "battle.hud.fn.autoplay": "代打",
   "battle.hud.fn.skip": "跳过演出",
-  "battle.autoplay.on": "自动代打：由{@ui.guide.name}部署并逐回合交战，再按一次“代打”就换你指挥"
+  "battle.autoplay.on": "自动代打：由{@ui.guide.name}部署并逐回合交战，再按一次“代打”就换你指挥",
+  "ui.battle.highlight.pikeIntercept": "拦截",
+  "battle.troop_counter.pike_intercept": "【拦截】枪兵举枪，骑兵被迫停下！"
 }
