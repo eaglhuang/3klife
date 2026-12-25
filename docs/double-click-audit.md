@@ -85,12 +85,47 @@
 
 重現檔：`OathHall`、`CampaignGovernor`、`ShopChooseDestiny`、`PayrollGift`（後接 `DoubleClick.repro.ts`），在 `7f012b39f0` 跑。
 
-## 在 `test/stack-1226-c` @ `7c18202897` 的狀態
+## 在 `test/stack-1226-c` @ `7c18202897` 的狀態（舊版）
 
 - **換季修正 `9bfdd8ed2` 與大牢修正 `7f012b39f0` 不在這個分支**，要併入。
 - 已修：俘虜雙重確認；極速決戰重複扣軍令狀（「跳過」獨立成鈕；重現檔要改呼叫 `_onAutoBattleSkip`、假物件補 `stop`／`setDelegateEnabled` 才量得到）。
 - 還在：SeasonDefense、SeasonAdvance、PrisonRecruit、DiplomacyGift、MercenaryHire、TournamentEntry；只有程式重入的 MarketBuy、PlayerList、MercenaryBondWine。
 - 行為紀錄（現況沒變）：GemSpend、AcademyHall、ListBackfill 與本批四支。
+
+## 在 `test/stack-1226-c` @ `0f290d0193` 的狀態
+
+- 已修：`SeasonDefense`、`SeasonAdvance`、俘虜雙重確認、極速決戰（同上的重現檔調整）。
+- `PrisonRecruit`（期望值已照裁定：第一次不必探望、失敗後要再探望一次）：連按已擋；依序按重擲仍在（5 案 2 紅）。
+- 還在：`DiplomacyGift`、`MercenaryHire`、`TournamentEntry`；只有程式重入的 `MarketBuy`、`PlayerList`、`MercenaryBondWine`。
+- 行為紀錄（現況沒變）：`GemSpend`、`AcademyHall`、`ListBackfill`、`CampaignGovernor`、`OathHall`、`ShopChooseDestiny`、`PayrollGift`。
+
+## 兩個要處理的發現：觸發條件（`test/stack-1226-c` @ `0f290d0193`）
+
+### 甲、征伐出征確認鈕壓在主鈕上（會誤觸不可逆動作）
+
+- 位置：`ui/coreux/CampaignPage.ts:89-118`（`_act`）、`ui/coreux/CampaignLayout.ts:57`（出征確認窗）、`ui/coreux/UxConfirm.ts:38`（`BtnConfirmYes`）。重現 `CampaignGovernorDoubleClick`。
+- 條件：橫式、版面寬 > 1920（高固定 1080，`fitHeight`），即長寬比寬於 16:9；第一下點在主鈕與確認鈕的重疊區，第二下點同一處。兩下是不同節點，間隔不限（實測 150、350ms）。
+- 重疊範圍（版面單位；主鈕 740x126）：
+
+| 版面寬 | 重疊 x | 重疊 y | 大小 | 占主鈕面積 |
+|--|--|--|--|--|
+|1920|—|相貼|0|0%|
+|1950|811~1192|702~709|381x7|3%|
+|2160|834~1208|632~674|374x42|17%|
+|2340（19.5:9）|970~1276|632~674|306x42|14%|
+|2400（20:9）|1015~1299|632~674|283x42|13%|
+|2640|1197~1389|632~674|193x42|9%|
+
+直式與宣戰確認沒有重疊。瀏海安全區沒有算，沒在引擎或實機看過。
+
+### 乙、擺酒一按即扣
+
+- 位置：`ui/scenes/LobbyScene.ts:4460`、`ui/core/OathHallController.ts:185`、`core/managers/GameSession.ts:1777-1785`。重現 `OathHallDoubleClick`。
+- 條件：任何畫面尺寸；兩下間隔超過 300ms（實測 350ms 扣 2 瓶，150ms 只扣 1）。
+
+### 獨立問題：好感滿 100 時擺酒照扣酒、沒有任何效果
+
+**不需要連按，按一下就發生。** `core/systems/WineBanquet.ts:37-38` 好感增量夾成 0 仍回 `ok: true`，`GameSession.holdWineBanquet` 照扣 1 瓶（實跑：好感 100→100、扣杜康 1）。建議增量 0 時回拒絕並提示（約 3～5 行）。
 
 ## 重現檔怎麼跑
 
