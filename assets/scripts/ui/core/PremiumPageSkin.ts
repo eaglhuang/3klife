@@ -13,6 +13,7 @@ import { RoundedRectBackground } from '../components/RoundedRectBackground';
 import { ShadowBackground } from '../components/ShadowBackground';
 import { SolidBackground } from '../components/SolidBackground';
 import { currentScreenCssScale } from './ReadableText';
+import { raiseFont, type FontMemory } from '../../shared/ReadableFontSize';
 import { premiumPlateFit, PremiumButtonKind } from './PremiumKitLogic';
 import { GACHA_NODES } from './GachaScreenNodes';
 
@@ -71,6 +72,8 @@ function holdSheenWhilePressed(host: Node, plate: PremiumButton): void {
     host.on(Node.EventType.TOUCH_CANCEL, hold(false));
 }
 
+const fontMemory = new WeakMap<Label, FontMemory>();
+
 async function styleLabels(labels: Label[], slot: string, minFontCss: number): Promise<void> {
     const kit = await PremiumKit.load();
     if (!kit) return;
@@ -78,10 +81,7 @@ async function styleLabels(labels: Label[], slot: string, minFontCss: number): P
     for (const label of labels) {
         if (!label.isValid) continue;
         kit.styleLabel(label, slot);
-        if (label.fontSize < minFont) {
-            label.fontSize = minFont;
-            label.lineHeight = Math.ceil(minFont * 1.15);
-        }
+        fontMemory.set(label, raiseFont(label, fontMemory.get(label), minFont));
     }
 }
 
