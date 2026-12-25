@@ -315,6 +315,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._watchFocus(false);
         this.detachEmbed();
         this._popup = null;
+        // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
+        this._panelShown = true;
+        this._spiritPick = null;
+        this.node.getChildByName('GeneralRelation')?.destroy();
         for (const face of this._faces.concat(this._popFaces)) face.clear();
         for (const icon of this._icons) icon.clear();
         this._releaseFigure();

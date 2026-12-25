@@ -52,6 +52,18 @@ interface Open {
 }
 
 let current: Open | null = null;
+/** 關掉的畫面留著下次用；每次重建會多一棵節點、一個尺寸監聽與一批貼圖引用 */
+let idle: { screen: GeneralDetailScreen; parent: Node } | null = null;
+
+function takeScreen(parent: Node): GeneralDetailScreen {
+    const spare = idle;
+    idle = null;
+    if (spare) {
+        if (spare.parent === parent && spare.screen.node.isValid !== false) return spare.screen;
+        spare.screen.destroy();
+    }
+    return new GeneralDetailScreen(parent);
+}
 let generation = 0;
 let giftWindow: LifeGiftWindow | null = null;
 /** 切語言時當場重畫 */
@@ -71,7 +83,7 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
     // 等資料載入的時間內又開了別的人，就不蓋這次的
     if (mine !== generation) return false;
 
-    const screen = current?.screen ?? new GeneralDetailScreen(parent);
+    const screen = current?.screen ?? takeScreen(parent);
     // 換人或重開前先把裝備頁接的舊節點還回去，免得舊畫面重切分頁時找不到
     screen.detachEmbed();
     current = { screen, host, config, tactics, ultimates };
@@ -92,7 +104,11 @@ export function closeGeneralDetailPortraitScreen(): void {
     const open = current;
     if (!open) return;
     current = null;
+    // 停在「更多」時畫面是藏著的，先打開才收得乾淨（close 對沒開的畫面不做事）
+    if (open.screen.node.isValid !== false) open.screen.node.active = true;
     open.screen.close();
+    const parent = open.screen.node.parent;
+    if (parent) idle = { screen: open.screen, parent };
     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
 }
 
