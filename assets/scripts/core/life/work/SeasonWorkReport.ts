@@ -2,7 +2,7 @@
  * SeasonWorkReport — 季報「武將們這季的工作」段落文字（純函式；錢已在換季發薪時入帳，這裡只顯示）。
  * 挑哪 3 位、配哪件小事都由季數與武將 id 決定，不存檔、可重現。
  */
-import type { JobId, SeasonWorkLine } from './GeneralShift';
+import { GENERAL_WORK, type JobId, type SeasonWorkLine } from './GeneralShift';
 import { WORK_SKILLS } from './WorkSkills';
 import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from './WorkEvents';
 
@@ -28,7 +28,7 @@ const TALES: readonly string[] = [
 ];
 const QUARREL_TALE = '心裡還惦著那場吵架，做事慢了半拍';
 
-const EVENTS = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(JOB_ZH)));
+const EVENTS = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(GENERAL_WORK.jobNames)));
 if (EVENTS.errors.length > 0) console.warn(`[WorkEvents] 跳過壞資料：${EVENTS.errors.join('；')}`);
 
 /** 固定雜湊（FNV-1a） */
@@ -56,7 +56,7 @@ export function seasonWorkReportLines(
         ...picked.map((l) => {
             const i = hashOf(`tale|${season}|${l.generalId}`) % TALES.length;
             // 吵架的那句優先；這工作有小事件就用事件，沒有用通用小事
-            const event = pickWorkEvent(EVENTS.events, JOB_ZH[l.jobId], l.generalId, season);
+            const event = pickWorkEvent(EVENTS.events, GENERAL_WORK.jobNames[l.jobId] ?? '', l.generalId, season);
             const tale = l.note === 'quarrel'
                 ? tr('ui.payroll.work.tale.quarrel', QUARREL_TALE)
                 : event
