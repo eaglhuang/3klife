@@ -168,5 +168,9 @@
   "battle.guide.step.ultimate": "3. KOs build SP. When full, use Ultimate!",
   "battle.guide.step.ultimateSp": "Now {1}/{2}.",
   "ui.battle.tutorial.speed_x2": "Now at 2x. Slow it down at top right.",
-  "ui.battle.tutorial.speed_x2_toast": "2x speed. Switch to 1x at top right."
+  "ui.battle.tutorial.speed_x2_toast": "2x speed. Switch to 1x at top right.",
+  "battle.intent.compact.blind": "Unclear",
+  "battle.intent.compact.none": "No troops?",
+  "battle.intent.compact.lanes": "Lane {0}?",
+  "battle.guide.step.deploy_landscape": "1. Drag a troop card from left to lane 3!"
 }

@@ -168,5 +168,9 @@
   "battle.guide.step.ultimate": "③ 打倒敵人會集 SP，滿了就放奧義！",
   "battle.guide.step.ultimateSp": "目前 {1}/{2}。",
   "ui.battle.tutorial.speed_x2": "現在是二倍速，右上角可調慢。",
-  "ui.battle.tutorial.speed_x2_toast": "二倍速中，右上可切回一倍。"
+  "ui.battle.tutorial.speed_x2_toast": "二倍速中，右上可切回一倍。",
+  "battle.intent.compact.blind": "猜不出來",
+  "battle.intent.compact.none": "猜：不增兵",
+  "battle.intent.compact.lanes": "猜：第{0}路",
+  "battle.guide.step.deploy_landscape": "① 從左側選張兵卡，拖上中路綠格！"
 }
