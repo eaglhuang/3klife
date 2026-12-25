@@ -24,6 +24,7 @@ import { nationIdOfRuler } from '../../core/world/RulerNation';
 import { dialogueFor, animForKind } from '../../core/world/SeasonShowStage';
 import { kindKey, kindText } from '../../core/world/SeasonShowTexts';
 import rulerMap from '../../../resources/data/world-stage/nation-ruler-map.json';
+import marketGoods from '../../../resources/data/market-goods-provisional.json';
 import { SeasonParadeEventShow, type EventShowCast, type EventShowScene } from './SeasonParadeEventShow';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import type { WorldGeo } from './anim/WorldMapContracts';
@@ -153,6 +154,14 @@ const GOLD = new Color(214, 188, 128, 255);
 
 function t(key: string): string {
     return tr(key, UI_TEXTS[key] ?? UI_EVENT_TEXTS[key] ?? PARADE_TEXTS[key] ?? key);
+}
+
+/** 物價貨名（繁中）；查不到回 ''，句子就用不帶貨名的版本 */
+const GOODS_ZH: ReadonlyMap<string, string> = new Map(
+    (marketGoods as { goods: { id: string; name: Record<string, string> }[] }).goods.map((g) => [g.id, g.name['zh-TW'] ?? '']),
+);
+function goodsZhName(goodsId: string): string {
+    return GOODS_ZH.get(goodsId) ?? '';
 }
 
 function fill(s: string, p: Record<string, string | number>): string {
@@ -292,6 +301,7 @@ export class SeasonParadeLayer {
             },
             lordName: (lord, tribe) => this._lordName(lord, tribe),
             text: t,
+            goodsName: goodsZhName,
             ...this._aboutYouInput(cityOwner),
             ...(ownerChangeFxOn(opts.tuning) ? { ownerChange: { isKnown: isKnownLord } } : {}),
         }, TRIBE_CAMPS);

@@ -67,6 +67,8 @@ export interface ParadeInput {
     text(key: string): string;
     /** 易主動態（PROG-2-12620）：給了才寫出「從誰手中」與易主城數；回傳這個 id 叫不叫得出名字 */
     ownerChange?: { isKnown(lord: string): boolean };
+    /** 物價事件的貨名（goodsId → 顯示名）；查不到就用不帶貨名的句子 */
+    goodsName?: (goodsId: string) => string;
     /** 和你有關（選填）：給了才把玩家／盟友／宿敵的事件排前面逐一演，其餘收成一行；沒給行為不變 */
     aboutYou?: AboutYouContext;
 }
@@ -96,6 +98,8 @@ export const PARADE_TEXTS: Readonly<Record<string, string>> = {
     'season_show.parade.general_died': '{city}傳來噩耗，名將去世',
     'season_show.parade.general_captured': '{a}在{city}俘虜敵將',
     'season_show.parade.other': '{city}有事發生',
+    'season_show.parade.price_surge': '{city}的{goods}漲價了',
+    'season_show.parade.price_surge_plain': '{city}物價上漲',
     'season_show.parade.trade': '{a}的商隊前往{b}做買賣',
     'season_show.parade.gift': '{a}派人給{b}送禮',
     'season_show.parade.diplomacy': '{a}的使節拜訪{b}',
@@ -131,9 +135,10 @@ function typeOf(kind: string): ParadeType {
     }
 }
 
-function textKey(g: GradedEvent): string {
+function textKey(g: GradedEvent, goods: string): string {
     const kind = g.event.kind;
     if (kind === CITY_CAPTURED_KIND) return 'season_show.parade.captured';
+    if (kind === 'price_surge') return goods ? 'season_show.parade.price_surge' : 'season_show.parade.price_surge_plain';
     if (kind === 'war' || kind === 'city_attacked') {
         const o = g.event.outcome;
         return o === 'win' ? 'season_show.parade.warWin' : o === 'lose' ? 'season_show.parade.warLose' : 'season_show.parade.war';
@@ -192,10 +197,12 @@ export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<stri
         const rumor = g.grade === 'C' && rumored.has(e.id);
         const city = to ? input.cityName(to) : '';
         const fromKey = input.ownerChange ? ownerChangeKey(g, (id) => input.ownerChange!.isKnown(id)) : null;
-        let text = fill(fromKey ?? textKey(g), {
+        const goods = e.kind === 'price_surge' && e.goodsId && input.goodsName ? input.goodsName(e.goodsId) : '';
+        let text = fill(fromKey ?? textKey(g, goods), {
             a: lord ? input.lordName(lord, tribe) : '',
             b: actors[1] ? input.lordName(actors[1], false) : '',
             city,
+            goods,
         });
         if (rumor) text = fill('season_show.parade.rumor', { text });
         const about = input.aboutYou ? aboutYouOf(e, input.aboutYou, (id) => input.cityOwner.get(id)) : null;
