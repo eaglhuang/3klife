@@ -50,11 +50,15 @@ import {
 
 /** 設計單位→畫面倍率（模組層取 cc view；refreshStatusIcons 的參數名是 view，不能在那裡直接用） */
 function designToScreenScale(): number {
+  // 3 倍螢幕的手機，畫布只開到 2 倍；用 devicePixelRatio 去除會讓狀態字大 1.5 倍，改用版面量到的倍率
+  const phone = activeBattlePhoneFrame();
+  if (phone && phone.unitsPerPx > 0) return 1 / phone.unitsPerPx;
   // view.getScaleX() 含 devicePixelRatio（實測 1.25 時＝CSS倍率×1.25），要換回 CSS px
   const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
   return view.getScaleX() / dpr;
 }
 import { BattleTactic, EVENT_NAMES, Faction, GAME_CONFIG, TroopType } from "../../core/config/Constants";
+import { activeBattlePhoneFrame } from "../../ui/core/BattlePhoneFrame";
 import { GeneralUnit } from "../../core/models/GeneralUnit";
 import { TroopUnit } from "../../core/models/TroopUnit";
 import { BattleState } from "../models/BattleState";
