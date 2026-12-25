@@ -44,8 +44,11 @@ export function tenPullSkip(steps: readonly TenPullStep[], at: number, elapsed: 
     return (heroes.find((h) => h.isNew) ?? heroes[0])?.i ?? end;
 }
 
-/** '【燕人】' → '燕人' */
-export const tenPullHeroTitle = (title: string): string => title.replace(/[【】]/g, '').trim();
+/** '【燕人】' → '燕人'; a title that only repeats the name is dropped */
+export function tenPullHeroTitle(title: string, name: string): string {
+    const text = title.replace(/[【】]/g, '').trim();
+    return text === name ? '' : text;
+}
 
 export interface TenPullLayout {
     title: UiBox; sub: UiBox;

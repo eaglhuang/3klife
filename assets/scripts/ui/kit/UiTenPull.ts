@@ -8,6 +8,7 @@ import { GeneralArtView } from '../components/GeneralArtView';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { drawHeroRays, drawRoyalBackdrop } from '../core/GachaTenPortraitFx';
 import { resolveGachaArtId } from '../core/GeneralAvatarLoader';
+import { onboardingLines } from '../core/OnboardingCardLogic';
 import { setMaterialScope } from '../core/MaterialPlateLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { mountUiButton, type UiButtonHandle } from './UiButton';
@@ -19,6 +20,7 @@ import {
 } from './UiTenPullLogic';
 
 const GOLD = '#E4B85C';
+const SILVER = '#DCE8FF';
 const RARITY_TAG: Readonly<Record<string, string>> = { N: '#5E676D', R: '#2A6496', SR: '#6B3FA0', SSR: '#8F5A00', UR: '#A3223A' };
 const NEW_TAG = '#1F6B45';
 const T = {
@@ -64,6 +66,24 @@ function drawTag(g: Graphics, box: UiBox, color: string): void {
     g.fillColor = hex(color);
     g.roundRect(-box.w / 2, -box.h / 2, box.w, box.h, box.h / 2);
     g.fill();
+}
+
+function darken(g: Graphics, box: UiBox, alpha: number): void {
+    g.clear();
+    g.fillColor = new Color(6, 14, 38, alpha);
+    g.rect(-box.w / 2, -box.h / 2, box.w, box.h);
+    g.fill();
+}
+
+/** Soft ball of light: faint rings adding up towards the middle */
+function drawGlow(g: Graphics, radius: number, color: string): void {
+    const tint = hex(color);
+    g.clear();
+    for (let i = 10; i > 0; i -= 1) {
+        g.fillColor = new Color(tint.r, tint.g, tint.b, 36);
+        g.circle(0, 0, radius * i / 10);
+        g.fill();
+    }
 }
 
 /** Two joined tally halves, line only */
@@ -154,8 +174,9 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
     const notice = uiNode(board, 'Notice');
     const noticeText = uiLabel(notice, 'Text');
     const cards = first.cards.map((_, i) => mountCard(board, i));
+    const dim = uiNode(root, 'Dim').addComponent(Graphics);
     const light = uiNode(root, 'Light');
-    const lightCore = uiNode(light, 'Core');
+    const lightCore = uiNode(light, 'Core').addComponent(Graphics);
     const stage = uiNode(root, 'Stage');
     const shade = uiNode(stage, 'Shade').addComponent(Graphics);
     const heroArt = uiNode(stage, 'HeroArt');
@@ -204,10 +225,7 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
 
     const drawHero = (card: TenPullCard, box: ReturnType<typeof tenPullLayout>['hero'], whole: UiBox): void => {
         const px = uiPx;
-        shade.clear();
-        shade.fillColor = new Color(6, 14, 38, 235);
-        shade.rect(-whole.w / 2, -whole.h / 2, whole.w, whole.h);
-        shade.fill();
+        darken(shade, whole, 250);
         uiPlace(heroArt, box.art);
         drawHeroRays(stage, heroArt, !isTopRarity(card.rarity)).setSiblingIndex(1);
         drawTag(heroTag, box.rarity, RARITY_TAG[card.rarity] ?? RARITY_TAG.N);
@@ -218,7 +236,10 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
         heroPlate.active = words !== '';
         uiPlace(heroPlate, box.line);
         MaterialPlate.attach(heroPlate, { kind: 'bubble' });
-        uiWrite(heroLine, words, { x: 0, y: 0, w: box.line.w - px(24), h: box.line.h - px(12) }, UI_KIT.bodyFont, true);
+        const lineW = box.line.w - px(24);
+        // Own line breaks: a closing quote never stands alone
+        const broken = words.split('\n').map((part) => onboardingLines(part, lineW, Math.ceil(px(UI_KIT.bodyFont)))).join('\n');
+        uiWrite(heroLine, broken, { x: 0, y: 0, w: lineW, h: box.line.h - px(12) }, UI_KIT.bodyFont, true);
         uiInk(heroLine, 'porcelain', false);
         uiWrite(hint, uiString(T.tap), box.hint, UI_KIT.buttonFont);
         hint.color = Color.WHITE;
@@ -259,12 +280,17 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
         });
 
         place('keep', settled ? box.keep : null, view.keep);
-        place('again', settled ? box.again : null, [view.again?.label, view.again?.cost].filter(Boolean).join('　'));
+        place('again', settled ? box.again : null, [view.again?.label, view.again?.cost].filter(Boolean).join('\n'));
         place('back', settled ? box.back : null, view.back ?? '');
         place('skip', settled ? null : box.skip, uiString(T.skip));
 
         light.active = now.kind === 'summon';
-        if (light.active) drawHeroRays(light, lightCore, plain);
+        dim.node.active = light.active;
+        if (light.active) {
+            darken(dim, whole, 200);
+            drawHeroRays(light, lightCore.node, plain);
+            drawGlow(lightCore, px(70), plain ? SILVER : GOLD);
+        }
         const hero = heroIndex();
         stage.active = hero !== null;
         if (hero !== null) drawHero(view.cards[hero], box.hero, whole);

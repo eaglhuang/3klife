@@ -64,13 +64,3 @@ export class LordInteractionGate {
         return next;
     }
 }
-
-/** 面板以畫面中心為原點的範圍（寬高）是否碰到某個按鈕矩形（中心座標＋寬高）。用來保證首年「前往」與「出征」不被蓋住。 */
-export function panelOverlapsRect(
-    panel: { width: number; height: number },
-    rect: { x: number; y: number; width: number; height: number },
-): boolean {
-    const halfW = panel.width / 2;
-    const halfH = panel.height / 2;
-    return Math.abs(rect.x) < halfW + rect.width / 2 && Math.abs(rect.y) < halfH + rect.height / 2;
-}

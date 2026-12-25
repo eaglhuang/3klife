@@ -629,7 +629,7 @@ export class GachaFlowCoordinator {
             cards: results.map((entry, index) => {
                 const badge = badges?.[index] ?? null;
                 const { id, name } = entry.general;
-                const heroTitle = tenPullHeroTitle(entry.general.title ?? '');
+                const heroTitle = tenPullHeroTitle(entry.general.title ?? '', name);
                 return {
                     id, name, title: heroTitle && services().i18n.tr(getTitleI18nKey(id, heroTitle), heroTitle),
                     rarity: rarity(entry), stars: this._realStars(id) ?? gachaCardStars(toGachaCardTier(commercialDisplayTier(entry))).length,

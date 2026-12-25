@@ -61,6 +61,9 @@ export function createUiTenPullSuite(): TestSuite {
         });
     }
 
-    suite.test('hero title drops its brackets', () => assert.equals('燕人', tenPullHeroTitle('【燕人】')));
+    suite.test('hero title drops its brackets', () => {
+        assert.equals('燕人', tenPullHeroTitle('【燕人】', '張飛'));
+        assert.equals('', tenPullHeroTitle('【諸葛亮】', '諸葛亮'));
+    });
     return suite;
 }
