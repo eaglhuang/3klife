@@ -311,11 +311,11 @@
         "type": "button",
         "name": "BtnBack",
         "widget": {
-          "top": 34,
-          "right": 72
+          "top": 0,
+          "right": 0
         },
-        "width": 110,
-        "height": 52,
+        "width": 136,
+        "height": 136,
         "zIndex": 40,
         "skinSlot": "general.button.bg",
         "styleSlot": "general.label.button",
