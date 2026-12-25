@@ -9,7 +9,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
-function fixture(hasPool = true, isNewPlayer = true, loadedSession?: GameSession, withBeauty = true) {
+export function fixture(hasPool = true, isNewPlayer = true, loadedSession?: GameSession, withBeauty = true) {
     const session = loadedSession ?? new GameSession();
     if (!loadedSession) {
         session.setRosterStore(new InMemoryRosterStore([]));
