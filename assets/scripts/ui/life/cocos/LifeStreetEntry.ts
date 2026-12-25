@@ -44,6 +44,10 @@ const isPortrait = (): boolean => peekOrientation() === 'portrait';
 const btnW = (): number => (isPortrait() ? 430 : 264);
 const btnH = (): number => (isPortrait() ? 120 : 84);
 const POLL_SEC = 0.4;
+/** 直屏上鎖說明：深色字（白瓷停用底上要看得清），字級在 375 寬手機上約 12.5px */
+const LOCK_CAPTION_INK = new Color(58, 40, 24, 255);
+const PORTRAIT_CAPTION_FONT = 36;
+const PORTRAIT_CAPTION_H = 46;
 /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
 const LABEL_X = 84;
 
@@ -150,8 +154,10 @@ export class LifeStreetEntryButton extends Component {
         placeBox(this.label.node, LABEL_X, 0, btnW() - LABEL_X - 8, btnH());
         this.label.string = services().i18n.t('life.street_entry.label');
         // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
-        this.caption = makeLabel(root, 'Caption', 24, GOLD_DIM);
-        placeBox(this.caption.node, LABEL_X, 2, btnW() - LABEL_X - 8, 34);
+        const tall = isPortrait();
+        this.caption = makeLabel(root, 'Caption', tall ? PORTRAIT_CAPTION_FONT : 24, tall ? LOCK_CAPTION_INK : GOLD_DIM);
+        if (tall) this.caption.isBold = true;
+        placeBox(this.caption.node, LABEL_X, tall ? 8 : 2, btnW() - LABEL_X - 8, tall ? PORTRAIT_CAPTION_H : 34);
         this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
@@ -249,7 +255,8 @@ export class LifeStreetEntryButton extends Component {
         setBoxColor(this.body, open ? BODY : BODY_DIM);
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
         // Locked wears the disabled plate; the tap still explains when it opens.
-        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], disabled: !open });
+        // Portrait keeps its own dark caption; the disabled ink would wash it out.
+        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], keep: isPortrait() ? ['Caption'] : [], disabled: !open });
     }
 
     /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */
@@ -262,8 +269,9 @@ export class LifeStreetEntryButton extends Component {
         this.caption.node.active = caption.length > 0;
         const off = new Vec3(-btnW() / 2, -btnH() / 2, 0);
         const w = btnW() - LABEL_X - 8;
-        const y = caption ? 34 : 0;
-        const h = caption ? btnH() - 40 : btnH();
+        const top = isPortrait() ? PORTRAIT_CAPTION_H + 8 : 34;
+        const y = caption ? top : 0;
+        const h = caption ? btnH() - top - 6 : btnH();
         this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
         this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }

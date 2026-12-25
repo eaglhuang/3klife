@@ -5,6 +5,8 @@
  * Unity 對照：一個全螢幕 Panel，開一次建一次。
  */
 import type { Node } from 'cc';
+import { MaterialPlate } from '../components/MaterialPlate';
+import { moreMenuPlates, porcelainMoreMenu } from './MoreMenuSkin';
 import { moreMenuScreen } from './MoreMenuLayout';
 import { moreMenuView, type MoreMenuItemId, type MoreMenuSource } from './MoreMenuModel';
 import { moreMenuText } from './MoreMenuText';
@@ -28,12 +30,21 @@ export interface MoreMenuHost {
 export function openMoreMenu(parent: Node, host: MoreMenuHost): void {
     const t = moreMenuText(host.lookup);
     const view = moreMenuView(host.source(), t);
-    const page = new UxPage(parent, MORE_MENU_HOST_NAME, ({ width, height, insets }) => moreMenuScreen(width, height, view, t, insets), (action) => {
+    const page = new UxPage(parent, MORE_MENU_HOST_NAME, ({ width, height, insets }) => {
+        const screen = moreMenuScreen(width, height, view, t, insets);
+        return { frame: screen.frame, items: porcelainMoreMenu(screen.frame, screen.items) };
+    }, (action) => {
         page.hide();
         page.node.destroy();
         host.onClose?.();
         if (action.startsWith('pick:')) host.onPick(action.slice(5) as MoreMenuItemId);
     });
+    page.afterRender = (painter, _frame, items) => {
+        for (const plate of moreMenuPlates(items)) {
+            const node = painter.children[plate.index];
+            if (node) MaterialPlate.attach(node, { material: 'porcelain', kind: plate.kind, disabled: plate.disabled });
+        }
+    };
     page.show();
     host.bringToFront?.(page.node);
     page.render();

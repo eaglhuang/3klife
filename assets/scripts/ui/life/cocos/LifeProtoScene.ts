@@ -252,7 +252,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
-import { shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
+import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
 import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
 import { streetChatScreen, type StreetChatView } from '../../coreux/StreetChatLayout';
 import { weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
@@ -314,7 +314,7 @@ import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.js
 import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
 import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
 import { LifeVenueFigureLayer, type VenueFigureEntry, type VenueFigureRect } from './LifeVenueFigureLayer';
-import { pickVenueFigurePath } from '../LifeVenueFigureArt';
+import { chibiPathOf, pickVenueFigurePath } from '../LifeVenueFigureArt';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
 import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
@@ -1109,6 +1109,12 @@ export class LifeProtoScene extends Component {
             enterLabel: this.tr('life.shop_roster.enter', '進去'),
             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
         };
+        // 上方空場景站出店裡的人（有自己全身圖的才站）；點小人＝進店並打開那個人
+        const canVisit = !!this.registry.getScene(venueId)?.hasArt;
+        view.figures = rows.map((r) => ({ id: r.id, path: chibiPathOf(this.realIdOfActor(r.id)) }))
+            .filter((f) => resources.getInfoWithPath(`${f.path}/texture`, Texture2D) !== null)
+            .slice(0, SHOP_ROSTER_FIGURE_MAX)
+            .map((f) => ({ path: f.path, action: canVisit ? `person:${f.id}` : undefined }));
         // 店門頁：有任何入口就在店門頁放按鈕，不跳舊對話框。
         // 額外入口 ≤2：玩一次／看看放大按鈕（有示意圖）、其他入口與關閉並排在最下一列；
         // 額外入口 ≥3：分頁附圖大按鈕（一頁 4 顆，「更多」換頁，玩一次／看看排第一頁最前面）
@@ -1159,7 +1165,11 @@ export class LifeProtoScene extends Component {
             }
             page.hide();
             page.node.destroy();
-            if (action.indexOf('entry:') === 0) tapList[Number(action.slice(6))]?.();
+            if (action.indexOf('person:') === 0) {
+                this.enterScene(venueId);
+                if (this.practiceSceneId === venueId) this.onAvatarTap(action.slice(7));
+            }
+            else if (action.indexOf('entry:') === 0) tapList[Number(action.slice(6))]?.();
             else if (action === 'enter') {
                 this.rosterBypass = true;
                 try { this.onBuildingTap(venueId); } finally { this.rosterBypass = false; }
