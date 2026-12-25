@@ -10,12 +10,12 @@ export type SeasonWorkTr = (key: string, zhTW: string, ...args: string[]) => str
 
 const SHOWN = 3;
 
-const JOB_ZH: Readonly<Record<JobId, string>> = {
-    smith: '打鐵', herb: '藥鋪抓藥', clinic: '醫館坐診', tavern: '酒樓掌勺跑堂', tea: '茶館茶博士', grocery: '雜貨鋪看店',
+export const JOB_ZH: Readonly<Record<JobId, string>> = {
+    smith: '打鐵', herb: '藥鋪抓藥', clinic: '醫館坐診', tavern: '酒樓', tea: '茶館', grocery: '雜貨鋪',
     ferry: '渡口撐船', teach: '書院教書', copy: '書坊抄書', clerk: '衙門文書', drill: '軍營教頭', escort: '鏢局走鏢',
-    stable: '馬廄養馬', farm: '農田耕作', tailor: '裁縫染織', wood: '木匠作坊', troupe: '戲班登台', story: '說書',
-    ledger: '當鋪帳房估價', kitchen: '客棧後廚', guard: '守城巡牆', govern: '上朝批公文', qin: '府中教琴', silk: '布莊掌事',
-    star: '觀星卜卦', library: '府庫藏書整理', wild: '山林打獵採集',
+    stable: '馬廄養馬', farm: '農田', tailor: '裁縫', wood: '木匠', troupe: '戲班', story: '說書',
+    ledger: '當鋪估價', kitchen: '客棧後廚', guard: '守城', govern: '上朝批公文', qin: '府中教琴', silk: '布莊掌事',
+    star: '觀星卜卦', library: '整理藏書', wild: '山林打獵',
 };
 
 const TALES: readonly string[] = [
