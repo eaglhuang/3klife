@@ -124,6 +124,8 @@ export class GradientBackground extends Component {
     private _borderSides: { top: number; right: number; bottom: number; left: number } | null = null;
     private _tintColor = new Color(255, 255, 255, 255);
     private _sprite: Sprite | null = null;
+    /** 換皮用的貼圖；有值時一直顯示它（尺寸變、換框色都不蓋回漸層） */
+    private _art: SpriteFrame | null = null;
     /** 目前掛在 sprite 上的快取鍵；參數與尺寸沒變就不重畫 */
     private _cacheKey: string | null = null;
     private readonly _px: number[] = [0, 0, 0, 0];
@@ -186,6 +188,12 @@ export class GradientBackground extends Component {
                 left: Math.max(0, Number(sides.left) || 0),
             }
             : null;
+    }
+
+    /** 用 9-slice 貼圖取代漸層底；傳 null 還原成原本的漸層 */
+    public setArtFrame(frame: SpriteFrame | null): void {
+        this._art = frame;
+        this._redraw();
     }
 
     /** 只換外框色，其餘形狀不變（PROG-2-1697：適分頁依評等換框） */
@@ -266,6 +274,16 @@ export class GradientBackground extends Component {
     private _redraw(): void {
         const sprite = this._sprite || this.getComponent(Sprite) || this.addComponent(Sprite);
         this._sprite = sprite;
+        if (this._art) {
+            releaseGradientEntry(this._cacheKey);
+            this._cacheKey = null;
+            sprite.enabled = true;
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.type = Sprite.Type.SLICED;
+            sprite.spriteFrame = this._art;
+            sprite.color = new Color(255, 255, 255, 255);
+            return;
+        }
 
         const transform = this.getComponent(UITransform);
         const width = Math.max(1, transform?.width || 1);
