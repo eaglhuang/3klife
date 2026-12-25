@@ -17,6 +17,7 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
+import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
@@ -1347,7 +1348,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         this._store.replace({ ...record, committed: next });
         const tier = next.quickLearn?.tier ?? 'NONE';
-        const name = this._deps.tacticName?.(bought.tacticId) ?? bought.tacticId;
+        const name = this._deps.tacticName?.(bought.tacticId) ?? unnamedTacticName(bought.tacticId);
         this._deps.toast(this._t('shop.bought', name, bought.price));
         if (tier !== before && tier !== 'NONE') this._deps.toast(this._t('shop.quick_up', this._t(`shop.quick_tier.${tier}`)));
         void this._persistQuiet();
@@ -2483,7 +2484,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._replace = createAcademyTacticReplaceController(data, onResolve);
         const lookup = this._lookup;
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
-            ? this._deps.tacticName?.(key.slice(TACTIC_NAME_KEY_PREFIX.length)) ?? key.slice(TACTIC_NAME_KEY_PREFIX.length)
+            ? this._deps.tacticName?.(key.slice(TACTIC_NAME_KEY_PREFIX.length)) ?? unnamedTacticName(key.slice(TACTIC_NAME_KEY_PREFIX.length))
             : lookup(key);
         this._deps.apply(host, academyTacticReplaceView(data, named));
         host.node.active = true;

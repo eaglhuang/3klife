@@ -7,6 +7,7 @@
  * - 進度由戰場回合數驅動（syncTurn 以回合差換算，重複呼叫同一回合不會重複扣）；UI 層不可直接改冷卻。
  * - 主動技來源：戰法槽中戰法庫標了 activeSlot 的招；沒標就沒有主動技，不硬編碼補預設技能（§8.1.2）。
  */
+import { unnamedTacticName } from './TacticFallbackName';
 import type { SupportCooldown, SupportRole } from './BattleSupportRow';
 
 export type SupportActiveState = 'ready' | 'activated' | 'cooling';
@@ -59,7 +60,7 @@ export function resolveSupportActiveSkill(
         if (!isAutoActiveTargetMode(def.targetMode)) continue;
         const own = def.activeCooldown;
         const turns = typeof own === 'number' && Number.isFinite(own) && own >= 1 ? Math.floor(own) : Math.max(1, Math.floor(defaultCooldownTurns));
-        return { tacticId: id, battleSkillId: def.battleSkillId, name: def.displayName ?? id, activeCooldown: turns };
+        return { tacticId: id, battleSkillId: def.battleSkillId, name: def.displayName ?? unnamedTacticName(id), activeCooldown: turns };
     }
     return null;
 }

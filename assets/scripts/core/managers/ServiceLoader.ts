@@ -1,4 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { DEV } from 'cc/env';
+import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
 import { Node, sys } from "cc";
 import { AudioSystem } from "../systems/AudioSystem";
@@ -227,6 +229,7 @@ export class ServiceLoader {
     public readonly audio = new AudioSystem();
     /** 多國語系系統：t(key) 字串查詢 + 語系字型懶載入 / 卸載 */
     public readonly i18n = new I18nSystem();
+    private readonly _tacticFallback = setTacticFallbackHost({ t: (key) => this.i18n.t(key), dev: DEV });
     /**
      * 動態飄字系統：傷害數字、狀態效果、提示文字統一入口。
      * 需在 UnitRenderer.initialize() 後呼叫 setup(uiRoot, camera, canvas) 才能運作。

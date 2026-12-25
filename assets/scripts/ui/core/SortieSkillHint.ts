@@ -4,6 +4,7 @@
  *
  * 畫面端只畫兩顆小圖示（奧、戰）與一顆「？」鈕；文字說明收在「？」開出的詳情子視窗，由 buildSortieSkillHintBody 組出。
  */
+import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 import { resolveUltimateChoices, type UltimateChoice } from '../../core/systems/UltimateChoice';
@@ -122,7 +123,8 @@ export function buildSortieSkillHintBody(hint: SortieSkillHint, deps: SortieSkil
         for (const id of hint.tacticIds) {
             const t = deps.tactics.get(id);
             const desc = t?.descKey ? deps.describeTactic(t.descKey) : undefined;
-            lines.push(desc ? `${t?.displayName ?? id}：${desc}` : (t?.displayName ?? id));
+            const label = t?.displayName ?? unnamedTacticName(id);
+            lines.push(desc ? `${label}：${desc}` : label);
         }
     }
     return lines.length > 0 ? lines.join('\n') : L(SORTIE_SKILL_HINT_KEYS.none);
