@@ -53,6 +53,8 @@ export class PrefixedStorageAdapter extends DataStorageAdapter {
         if (this._fresh) return;
         this._fresh = true;
         await this._inner.delete(qaSaveKey(MAIN_SAVE_KEY, this._prefix));
+        // 主檔不見時會讀備份，備份也要清掉才是新手局
+        await this._inner.delete(qaSaveKey(`${MAIN_SAVE_KEY}.bak`, this._prefix));
     }
 
     get<T>(key: string): Promise<T | null> { return this._inner.get<T>(qaSaveKey(key, this._prefix)); }

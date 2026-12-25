@@ -1267,8 +1267,8 @@ export class PlayerSaveService {
     }
 
     /**
-     * 沒有存檔時回傳 null；主檔格式錯誤時退回備份並記錄（DS-14）。
-     * 備份也無效或沒有備份時，拋出主檔的錯誤。
+     * 主檔與備份都沒有時回傳 null；主檔不見或格式錯誤時退回備份並記錄（DS-14）。
+     * 主檔壞掉而備份也無效或沒有時拋出主檔的錯誤；主檔不見而備份無效時拋出備份的錯誤（不可當成新玩家）。
      */
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
@@ -1283,7 +1283,13 @@ export class PlayerSaveService {
     private async _readMain(): Promise<PlayerSaveSnapshot | null> {
         this._lastLoadRecoveredFromBackup = false;
         const raw = await this._adapter.get<unknown>(this._key);
-        if (raw === null) return null;
+        if (raw === null) {
+            const only = await this._adapter.get<unknown>(this._backupKey);
+            if (only === null) return null;
+            const restored = validatePlayerSaveSnapshot(only);
+            this._lastLoadRecoveredFromBackup = true;
+            return restored;
+        }
         try {
             return validatePlayerSaveSnapshot(raw);
         } catch (error) {
