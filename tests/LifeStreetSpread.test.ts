@@ -238,7 +238,7 @@ export function createLifeStreetSpreadSuite(): TestSuite {
     suite.test('直拿 390×844（畫布 1920×4155）：大頭都在開場畫面中段，互不疊、不壓按鈕、橫條、信封與店名牌', () => {
         const w = 1920, h = Math.round(1920 * 844 / 390);
         const ww = longStreetWorldWidth(w, h);
-        const band = longStreetFeetBand(ww, h, bigHeadTagPx(h, true), true);
+        const band = longStreetFeetBand(ww, h, bigHeadTagPx(w, h), true);
         const fit = longStreetFit(ww, h);
         const panX = (ww - w) / 2; // 進場停在最左邊
         const u = uiUnitH(w, h);
@@ -255,13 +255,13 @@ export function createLifeStreetSpreadSuite(): TestSuite {
             const spots = spreadPortraitHeads(['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n), w, h, ww, band);
             const heads = Object.keys(spots).map((id) => {
                 const p = spots[id];
-                const d = bigHeadSize(h, true, streetFigureHeight(h, true, p.y));
+                const d = bigHeadSize(h);
                 return { x: p.x + panX, y: p.y, d };
             });
             assert.isTrue(heads.length === n);
             heads.forEach((a, i) => {
                 // 含彈跳高度與腳下名牌
-                const r = { x: a.x - a.d / 2, y: a.y - bigHeadTagPx(h, true), w: a.d, h: a.d * 1.14 + bigHeadTagPx(h, true) };
+                const r = { x: a.x - a.d / 2, y: a.y - bigHeadTagPx(w, h), w: a.d, h: a.d * 1.14 + bigHeadTagPx(w, h) };
                 assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2, `出畫面 ${n}:${i}`);
                 assert.isTrue(a.y > -h / 2 + h * 0.3 && a.y + a.d < h * 0.1, '在中段');
                 for (const o of overlays) {
@@ -277,7 +277,7 @@ export function createLifeStreetSpreadSuite(): TestSuite {
         for (const o of [bar, find, mail]) {
             assert.isTrue(!(entry.x < o.x + o.w && entry.x + entry.w > o.x && entry.y < o.y + o.h && entry.y + entry.h > o.y), '入口鈕壓到浮層');
         }
-        assert.isTrue(entry.y + entry.h < band.bottom - bigHeadTagPx(h, true));
+        assert.isTrue(entry.y + entry.h < band.bottom - bigHeadTagPx(w, h));
         // 節慶三選一時謎面置中偏上：不壓大按鈕
         const buttons = festivalButtons(w, h, find.y + find.h + 12);
         const clueHalf = buttons[0].w * 0.45;

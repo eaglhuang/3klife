@@ -122,7 +122,7 @@ export function spreadLandscapeHeads(ids: readonly string[], w: number, h: numbe
     const out: Record<string, StreetSpot> = {};
     const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
     const n = sorted.length;
-    const head = bigHeadSize(h, false, streetFigureHeight(h, false, band.bottom));
+    const head = bigHeadSize(h);
     const lo = landscapeSpreadBounds(w, h).railRight + PORTRAIT_EDGE_FRAC * w + head / 2;
     const hi = w / 2 - LANDSCAPE_HEAD_RIGHT_RESERVE * h - head / 2;
     const step = n > 1 ? (hi - lo) / (n - 1) : 0;
@@ -143,8 +143,8 @@ export function spreadPortraitHeads(ids: readonly string[], w: number, h: number
     const out: Record<string, StreetSpot> = {};
     const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
     const n = sorted.length;
-    // 大頭最大的那排（腳最低）決定左右留白
-    const head = bigHeadSize(h, true, streetFigureHeight(h, true, band.bottom));
+    // 大頭大小固定，左右各留半顆
+    const head = bigHeadSize(h);
     const viewLeft = -worldW / 2;
     const lo = viewLeft + PORTRAIT_EDGE_FRAC * w + head / 2;
     const hi = viewLeft + w - PORTRAIT_EDGE_FRAC * w - head / 2;

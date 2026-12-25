@@ -1,18 +1,21 @@
 /**
- * LifeRadialMenuHost — 大街點人物的圓形選單（灰階版，外觀等總PM稿子）。
+ * LifeRadialMenuHost — 大街點人物的互動選單（白瓷按鈕）。
  *
- * 顏色讀共用色票 ui-design-tokens.json。文字一律翻譯鍵（缺譯用下面的中文後備），切語言當場重畫。
+ * 顏色讀共用色票（LifeLayerUi）。文字一律翻譯鍵（缺譯用下面的中文後備），切語言當場重畫。
  * 好感走既有友誼行為表；送禮走既有 GameSession.giftLifeWork（和說話頁同一支），不新增存檔欄位或價格。
  */
-import { Color, EventTouch, Graphics, Label, Node, UITransform } from 'cc';
-import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
+import { EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { radialLayout, RADIAL_FRIENDSHIP_ID, RADIAL_MENU_MAX_SEC } from '../LifeRadialMenuModel';
 import type { RadialAction, RadialLayoutInput } from '../LifeRadialMenuModel';
-import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
+import { paintCityEmote } from './LifeCityEmoteArt';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { lifeColor, plateText, roundPlate } from './LifeLayerUi';
+import { fitLabel, makeLabel, newUiNode } from './LifeUiKit';
 
 export const RADIAL_ZH: Readonly<Record<string, string>> = {
     'life.radial.chat': '聊天',
@@ -39,7 +42,8 @@ export interface LifeRadialMenuDeps {
     say: (lifeId: string, text: string) => void;
 }
 
-const color = (name: keyof typeof tokens.colors, alpha = 255): Color => hexToColor(String(tokens.colors[name]), alpha);
+/** 按鈕上的現成手繪圖示（城市地圖表情圖） */
+const ICONS: Readonly<Record<Exclude<RadialAction, 'cancel'>, CityEmote>> = { chat: 'exclaim', gift: 'heart', eat: 'hungry', spar: 'fire', file: 'scroll' };
 
 export class LifeRadialMenuHost {
     private root: Node | null = null;
@@ -80,18 +84,21 @@ export class LifeRadialMenuHost {
         ui.setAnchorPoint(0.5, 0.5);
         ui.setContentSize(d, d);
         btn.setPosition(x, y, 0);
-        const g = btn.addComponent(Graphics);
-        g.fillColor = color(id === 'cancel' ? 'surfaceMidGray' : 'surfaceControl', 240);
-        g.strokeColor = color('textMidGray');
-        g.lineWidth = 3;
-        g.circle(0, 0, d / 2 - 2);
-        g.fill();
-        g.stroke();
+        const cancel = id === 'cancel';
+        roundPlate(btn, 'Plate', d, d, cancel ? 'lifeBlue' : 'lifeWhite', 'lifeMist');
+        if (cancel) plateText(btn, '↩', Math.round(d * 0.36), 'lifeWhite', 0, d * 0.14, d, d * 0.44);
+        else {
+            const icon = newUiNode('Icon', btn);
+            icon.setPosition(0, d * 0.14, 0);
+            paintCityEmote(icon.addComponent(Graphics), ICONS[id], d * 0.17);
+        }
         const key = `life.radial.${id}`;
-        const lb = makeLabel(btn, 'Text', Math.max(14, Math.round(d / 5.5)), color('textOffWhite'));
-        fitLabel(lb, d, d, 4);
-        lb.node.setPosition(-d / 2 + 4, -d / 2, 0);
+        const lb = makeLabel(btn, 'Text', Math.round(d * 0.2), lifeColor(cancel ? 'lifeWhite' : 'lifeInk'));
+        fitLabel(lb, d - 4, d * 0.34, 4);
+        lb.node.setPosition(-d / 2 + 2, -d / 2 + d * 0.06, 0);
         lb.string = this.o.t(key);
+        // 扁平白瓷（圖載入前先顯示上面的素色牌）
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: cancel ? 'main' : 'square', keep: ['Icon'] });
         this.labels.push({ key, label: lb });
         btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => { if (e) e.propagationStopped = true; });
         btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { if (e) e.propagationStopped = true; this.pick(id); });
