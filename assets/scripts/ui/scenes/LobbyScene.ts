@@ -10273,7 +10273,7 @@ export class LobbyScene extends Component {
             // 名將池、紅顏池抽前確認：先顯示扣款內容，再按一次才抽（describeGachaSpend／describeRedFacePayment）
             const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
             if (spendText) {
-                const tap = this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`, plan.count === 10 ? undefined : 0);
+                const tap = this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`);
                 if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
                 if (tap !== 'confirm') return;
             }

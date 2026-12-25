@@ -17,7 +17,7 @@ export class GachaSpendConfirmGate {
 
     constructor(private readonly _now: () => number = () => Date.now()) {}
 
-    /** key 區分卡池與抽數，換了就重新提示；quietMs＝第二下之前要停手多久（單抽傳 0） */
+    /** key 區分卡池與抽數，換了就重新提示；quietMs＝第二下之前要停手多久（抽卡單抽、十連都用預設） */
     tap(key: string, quietMs: number = GACHA_CONFIRM_IGNORE_MS): GachaConfirmTap {
         const now = this._now();
         if (this._key !== key || now - this._promptedAt >= GACHA_CONFIRM_WINDOW_MS) {
