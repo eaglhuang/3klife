@@ -3,7 +3,7 @@
  *
  * 規則（混合版定案 1220）：
  * - 民心／治安／糧產 ±1～5、好感 ±1～3；每州每季累計 ±10；結果夾 0～100。
- * - 本季已寫入量（seasonApplied）由呼叫端從既有季事件紀錄取得，這裡不新增存檔欄位。
+ * - 本季已寫入量（seasonApplied）由呼叫端傳入；民心的實際累計存在 CityEconomyState.outingSeason（見 CityEconomy.applyOutingMoraleToEconomy）。
  * - 冷落的州：多季無人去、且現有民心或治安偏低 → 下滑與敵將更難，全部由現有地圖值推導。
  */
 import { regionRewardOf } from './OutingRegionEvents';

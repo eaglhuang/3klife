@@ -244,7 +244,7 @@ import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
-import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
+import { resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta, retreatEventMorale, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
@@ -2431,9 +2431,6 @@ export class LobbyScene extends Component {
         void this._outingFlow.open();
     }
 
-    /** 本季出巡已寫入量（只在記憶體；重開遊戲歸零，不新增存檔欄位） */
-    private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
-
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
     /** 出巡總結頁：領獎畫面等玩家按下總結頁才顯示（只顯示，不影響入帳） */
     private _outingNoticePending: NonNullable<ReturnType<typeof rewardNotice>> | null = null;
@@ -2453,7 +2450,6 @@ export class LobbyScene extends Component {
         // 發放失敗就整筆不寫回（回 false），呼叫端保留快照，下次再結算，避免寫回一半
         const gems = await session.claimOutingDailyJade(Date.now(), r.retreated === true);
         if (gems === null) return false;
-        if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
         const retreatedDelta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
@@ -2463,13 +2459,8 @@ export class LobbyScene extends Component {
         const eventRaw = Math.max(0, Math.trunc(r.eventMorale ?? 0));
         const eventPart = r.retreated ? retreatEventMorale(eventRaw) : eventRaw;
         const delta: StatDelta = { ...baseDelta, morale: (baseDelta.morale ?? 0) + eventPart };
-        const res = applyWriteback(
-            { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
-            { morale: delta.morale ?? 0 },
-            this._outingSeasonApplied.applied,
-        );
-        this._outingSeasonApplied.applied = res.seasonTotal;
-        const real = session.applyOutingMorale(res.applied.morale ?? 0);
+        // 每季 ±10 上限的累計在 cityEconomy.outingSeason，與民心同一次存檔
+        const real = session.applyOutingMorale(delta.morale ?? 0, season);
         // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
         const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes, eventMorale: eventPart });
