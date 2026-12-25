@@ -20,6 +20,7 @@ import type { BattleState } from '../models/BattleState';
 import { selectSingleTarget } from '../shared/SingleExecute';
 import { countDown } from '../shared/OugiState';
 import { clearMorale, shiftMorale } from '../shared/Morale';
+import { OUGI_ADDED_EFFECTS, OUGI_LITERAL_EFFECTS } from './OugiLiteralEffects';
 
 export const OUGI_PARAMS = {
     luBuPurePct: 0.8,
@@ -101,12 +102,12 @@ export interface OugiEffectInput {
 /**
  * 回合在「整輪結束」倒數。敵方是在自己的回合施放，若不多給 1 回合，只維持到該輪結束的防禦效果等於沒有作用。
  */
-function guardTurns(i: OugiEffectInput, turns: number): number {
+export function guardTurns(i: OugiEffectInput, turns: number): number {
     return i.faction === Faction.Enemy ? turns + 1 : turns;
 }
 
-type OugiDelta = SkillExecutionResult['deltas'][number];
-type OugiEffect = (input: OugiEffectInput) => SkillExecutionResult;
+export type OugiDelta = SkillExecutionResult['deltas'][number];
+export type OugiEffect = (input: OugiEffectInput) => SkillExecutionResult;
 
 const POSITIVE_EFFECTS: readonly StatusEffect[] = [StatusEffect.Haste, StatusEffect.Fortified, StatusEffect.Invincible];
 const GROUP_TARGET_MODES: readonly BattleSkillTargetMode[] = [
@@ -114,12 +115,12 @@ const GROUP_TARGET_MODES: readonly BattleSkillTargetMode[] = [
     BattleSkillTargetMode.Tile, BattleSkillTargetMode.AdjacentTiles, BattleSkillTargetMode.AroundSelf,
 ];
 
-function opponentOf(faction: Faction): Faction {
+export function opponentOf(faction: Faction): Faction {
     return faction === Faction.Player ? Faction.Enemy : Faction.Player;
 }
 
 /** 前進方向（我方 +1、敵方 −1，與自動移動階段一致） */
-function forwardOf(faction: Faction): number {
+export function forwardOf(faction: Faction): number {
     return faction === Faction.Player ? 1 : -1;
 }
 
@@ -127,16 +128,16 @@ function alive(units: TroopUnit[]): TroopUnit[] {
     return units.filter((u) => !u.isDead());
 }
 
-function foesOf(i: OugiEffectInput): TroopUnit[] {
+export function foesOf(i: OugiEffectInput): TroopUnit[] {
     return alive(i.context.getOpposingUnits(i.faction));
 }
 
-function alliesOf(i: OugiEffectInput): TroopUnit[] {
+export function alliesOf(i: OugiEffectInput): TroopUnit[] {
     return alive(i.context.getFactionUnits(i.faction));
 }
 
 /** 「自身」＝主將化身；沒上場時用己方最前面的部隊代表 */
-function selfUnit(i: OugiEffectInput): TroopUnit | null {
+export function selfUnit(i: OugiEffectInput): TroopUnit | null {
     const general = i.generalUnitId ? i.context.getUnit(i.generalUnitId) : null;
     if (general && !general.isDead() && general.faction === i.faction) return general;
     const dir = forwardOf(i.faction);
@@ -151,11 +152,11 @@ function byAttackDesc(units: TroopUnit[]): TroopUnit[] {
     return units.sort((a, b) => b.getEffectiveAttack() - a.getEffectiveAttack() || (a.id < b.id ? -1 : 1));
 }
 
-function lowestHp(units: TroopUnit[], lockedId: string | null | undefined): TroopUnit | null {
+export function lowestHp(units: TroopUnit[], lockedId: string | null | undefined): TroopUnit | null {
     return selectSingleTarget(units.map((u) => ({ id: u.id, currentHp: u.currentHp, maxHp: u.getEffectiveMaxHp(), attack: 0, isDead: () => u.isDead(), unit: u })), 'lowest-hp-ratio', lockedId ?? null)?.unit ?? null;
 }
 
-function done(i: OugiEffectInput, deltas: OugiDelta[], lines: string[]): SkillExecutionResult {
+export function done(i: OugiEffectInput, deltas: OugiDelta[], lines: string[]): SkillExecutionResult {
     i.context.emitSkillEffect(i.request.battleSkillId, i.faction);
     return {
         requestId: `${i.request.ownerUid}:${i.request.battleSkillId}`,
@@ -167,7 +168,7 @@ function done(i: OugiEffectInput, deltas: OugiDelta[], lines: string[]): SkillEx
 }
 
 /** 沒有合法目標：不生效、不扣任何資源 */
-function noTarget(i: OugiEffectInput): SkillExecutionResult {
+export function noTarget(i: OugiEffectInput): SkillExecutionResult {
     return {
         requestId: `${i.request.ownerUid}:${i.request.battleSkillId}`,
         battleSkillId: i.request.battleSkillId,
@@ -189,7 +190,7 @@ function repeatEachRound(i: OugiEffectInput, turns: number, run: (again: OugiEff
 }
 
 /** 附加效果：現在做一次，之後每輪結束再做，合計 turns 次 */
-function echo(i: OugiEffectInput, turns: number, run: (again: OugiEffectInput) => void): void {
+export function echo(i: OugiEffectInput, turns: number, run: (again: OugiEffectInput) => void): void {
     run(i);
     repeatEachRound(i, turns, run);
 }
@@ -217,7 +218,8 @@ function removeStrongest(i: OugiEffectInput, ambush = false): void {
 }
 
 /** 對方主將以外的全部部隊各扣最大兵力比例 */
-function burnAll(i: OugiEffectInput, pct: number): void {
+export function burnAll(i: OugiEffectInput, pct: number): void {
+    if (i.state.ougi.fireproof.has(opponentOf(i.faction))) return;
     for (const unit of foesOf(i)) {
         if (unit.id !== i.enemyGeneralUnitId) hit(i, unit, Math.floor(unit.getEffectiveMaxHp() * pct), []);
     }
@@ -233,7 +235,7 @@ function sowDefector(i: OugiEffectInput): void {
     if (target) i.context.controlUnit?.(target, i.faction, guardTurns(i, 1));
 }
 
-function hasteAllies(i: OugiEffectInput): void {
+export function hasteAllies(i: OugiEffectInput): void {
     for (const unit of alliesOf(i)) i.context.applyBuff(unit, StatusEffect.Haste, guardTurns(i, 1));
 }
 
@@ -265,18 +267,18 @@ function limitReinforcement(i: OugiEffectInput, turns: number): void {
     services().event.emit(EVENT_NAMES.OugiNotice, { kind: 'reinforce-limit', faction: opponentOf(i.faction), cells: [], turns });
 }
 
-function hit(i: OugiEffectInput, unit: TroopUnit, damage: number, deltas: OugiDelta[]): void {
+export function hit(i: OugiEffectInput, unit: TroopUnit, damage: number, deltas: OugiDelta[]): void {
     i.context.applyDamage(unit, damage, i.faction);
     deltas.push({ unitUid: unit.id, deltaHp: -damage });
 }
 
-function buff(i: OugiEffectInput, unit: TroopUnit, effect: StatusEffect, turns: number, deltas: OugiDelta[]): void {
+export function buff(i: OugiEffectInput, unit: TroopUnit, effect: StatusEffect, turns: number, deltas: OugiDelta[]): void {
     i.context.applyBuff(unit, effect, turns);
     deltas.push({ unitUid: unit.id, addBuffs: [effect], notes: `duration:${turns}` });
 }
 
 /** 朝己方後方退最多 cells 格，撞到人或擋路格就停；回傳實際退的格數 */
-function retreat(i: OugiEffectInput, unit: TroopUnit, cells: number): number {
+export function retreat(i: OugiEffectInput, unit: TroopUnit, cells: number): number {
     const back = -forwardOf(unit.faction);
     let moved = 0;
     while (moved < cells && i.context.isCellFreeForPush?.(unit.lane, unit.depth + back)) {
@@ -648,7 +650,12 @@ export function ougiHintLine(ultimateId: string | null | undefined): string | nu
 }
 
 export function ougiTextEffectOf(ultimateId: string | null | undefined): OugiEffect | null {
-    return (ultimateId && OUGI_TEXT_EFFECTS[ultimateId]) || null;
+    return (ultimateId && (OUGI_TEXT_EFFECTS[ultimateId] ?? OUGI_LITERAL_EFFECTS[ultimateId])) || null;
+}
+
+/** 保留共用戰法的傷害，另外補上文字寫的效果 */
+export function ougiAddedEffectOf(ultimateId: string | null | undefined): ((i: OugiEffectInput) => void) | null {
+    return (ultimateId && OUGI_ADDED_EFFECTS[ultimateId]) || null;
 }
 
 /** 對方若備好「無效化」，這次群體技能就被看破（用掉一次）；回傳看破的結果，沒有則 null */
@@ -692,6 +699,12 @@ export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, 
     for (const [unitId, mark] of Array.from(ougi.marks)) {
         mark.turnsLeft -= 1;
         if (mark.turnsLeft <= 0) ougi.marks.delete(unitId);
+    }
+    countDown(ougi.silenced);
+    countDown(ougi.fireproof);
+    for (const [faction, guardian] of Array.from(ougi.guardians)) {
+        guardian.turnsLeft -= 1;
+        if (guardian.turnsLeft <= 0) ougi.guardians.delete(faction);
     }
     countDown(ougi.charmed);
     countDown(ougi.dodge);

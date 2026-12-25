@@ -536,5 +536,90 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(20, Object.keys(OUGI_TEXT_EFFECTS).length);
     });
 
+    // ── 2026-12-25 使用者裁定：40 招照文字改 ──
+    suite.test('文字沒寫傷害的奧義不附送傷害', () => {
+        for (const id of ['ult-cao-cao-1', 'ult-sun-quan-4', 'ult-zhao-yun-4', 'ult-zhang-fei-4', 'ult-cao-zhi-3', 'ult-liu-bei-3']) {
+            const foe = unit('e1', E, 2, 3);
+            const ctrl = setup([unit('p1', P, 2, 1), foe]);
+            assert.isTrue(cast(ctrl, id), id);
+            assert.equals(1000, foe.currentHp, id);
+        }
+    });
+
+    suite.test('六招保留傷害：施放後敵軍有掉血，並補上文字的效果', () => {
+        const run = (id: string): { ctrl: BattleController; foe: TroopUnit } => {
+            const foe = unit('e1', E, 2, 2, { hp: 1000000 });
+            foe.shield = id === 'ult-sima-yi-4' ? 5 : 0;
+            const ctrl = setup([unit('p1', P, 2, 1), foe]);
+            assert.isTrue(cast(ctrl, id), id);
+            assert.isTrue(foe.currentHp < 1000000, `${id} 要有傷害`);
+            return { ctrl, foe };
+        };
+        run('ult-guo-jia-2');
+        run('ult-guo-jia-3');
+        run('ult-lu-bu-3');
+        assert.isTrue(run('ult-guo-jia-5').ctrl.state.ougi.revealIntent.has(P));
+        assert.equals(0, run('ult-sima-yi-4').foe.shield);
+        assert.isTrue(run('ult-sun-quan-1').ctrl.state.ougi.marks.has('e1'));
+    });
+
+    suite.test('出師表·星落：全部敵軍受傷但有上限，敵方沉默 3 回合', () => {
+        const foes = [unit('e1', E, 0, 6, { hp: 100 }), unit('e2', E, 4, 4, { hp: 100 })];
+        // 我方要不少於敵方，否則會觸發英靈附體再放一次
+        const ctrl = setup([unit('p1', P, 2, 1), unit('p2', P, 3, 1), ...foes]);
+        seedUltimateDataForHeadless(ULTIMATES, { '5': 700 });
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-5'));
+        for (const f of foes) assert.equals(40, f.currentHp);
+        for (let n = 0; n < 3; n++) {
+            assert.isTrue(ctrl.state.ougi.silenced.has(E), `第 ${n + 1} 回合`);
+            endRound(ctrl);
+        }
+        assert.isFalse(ctrl.state.ougi.silenced.has(E));
+    });
+
+    suite.test('火燒連營：全部敵軍連燒 3 回合，我軍 3 回合不吃火傷', () => {
+        const foe = unit('e1', E, 2, 6);
+        const ctrl = setup([unit('p1', P, 2, 1), foe]);
+        assert.isTrue(cast(ctrl, 'ult-zhuge-liang-3'));
+        assert.equals(850, foe.currentHp);
+        assert.isTrue(ctrl.state.ougi.fireproof.has(P));
+        for (let n = 0; n < 4; n++) endRound(ctrl);
+        assert.equals(550, foe.currentHp);
+        assert.isFalse(ctrl.state.ougi.fireproof.has(P));
+    });
+
+    suite.test('當陽怒吼：只震退並暈眩前方敵軍，遠處的不受影響', () => {
+        const near = unit('e1', E, 2, 3);
+        const far = unit('e2', E, 5, 6);
+        const ctrl = setup([unit('p1', P, 2, 1), near, far]);
+        assert.isTrue(cast(ctrl, 'ult-zhang-fei-1'));
+        assert.equals(5, near.depth);
+        assert.isTrue(has('e1', StatusEffect.Stun));
+        assert.isFalse(has('e2', StatusEffect.Stun));
+    });
+
+    suite.test('常山之誓：趙雲替部隊分擔三成傷害 3 回合，自己剩三成生命就停', () => {
+        const mine = unit('p1', P, 2, 1);
+        const foe = unit('e1', E, 2, 2);
+        const ctrl = setup([mine, foe]);
+        const general = ctrl.state.playerGeneral!;
+        assert.isTrue(cast(ctrl, 'ult-zhao-yun-4'));
+        const full = general.currentHp;
+        strike(ctrl, mine, 100, foe);
+        assert.equals(930, mine.currentHp);
+        assert.equals(full - 30, general.currentHp);
+        general.currentHp = Math.ceil(general.maxHp * 0.3);
+        strike(ctrl, mine, 100, foe);
+        assert.equals(830, mine.currentHp, '生命剩三成就不再分擔');
+        for (let n = 0; n < 3; n++) endRound(ctrl);
+        assert.isFalse(ctrl.state.ougi.guardians.has(P));
+    });
+
+    suite.test('奧義文字：常山之誓不再寫嘲諷，遺計定北不再寫退場', () => {
+        const text = (id: string): string => ULTIMATES.find((u) => u.id === id)?.description ?? '';
+        assert.isTrue(text('ult-zhao-yun-4').length > 0 && text('ult-zhao-yun-4').indexOf('嘲諷') < 0);
+        assert.isTrue(text('ult-guo-jia-4').length > 0 && text('ult-guo-jia-4').indexOf('退場') < 0);
+    });
+
     return suite;
 }

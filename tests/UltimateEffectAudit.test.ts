@@ -167,13 +167,15 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         return { mine, enemies };
     }
 
-    suite.test('張飛施放：全部敵軍（含站在場上的敵方主將棋子）都被掛暈眩 1 回合，損血 0，敵方 GeneralUnit 本體血量不變', () => {
+    suite.test('張飛施放：只有前方三路、三排的敵軍被震退並掛暈眩 1 回合，損血 0，敵方 GeneralUnit 本體血量不變', () => {
         const ctrl = setup('zhang-fei');
         const { enemies } = bigBoard(ctrl);
         const generalHp = ctrl.state.enemyGeneral!.currentHp;
+        const lead = 3; // 三支等距時取 id 較小的 e-archer（第 3 路）當中心
+        const ahead = (lane: number): boolean => Math.abs(lane - lead) <= 1;
         assert.isTrue(cast(ctrl, 'ult-zhang-fei-1'), '施放成功');
         for (const e of enemies) {
-            assert.equals(1, stunTurns(e.id), `${e.id} 暈眩剩餘回合`);
+            assert.equals(ahead(e.lane) ? 1 : 0, stunTurns(e.id), `${e.id} 暈眩剩餘回合`);
             assert.equals(100000, hpOf(ctrl, e.id), `${e.id} 損血為 0（效果說明只有暈眩，確實沒有傷害）`);
         }
         assert.equals(generalHp, ctrl.state.enemyGeneral!.currentHp);
@@ -202,7 +204,7 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         const control = setup('zhang-fei');
         control.state.addUnit(bait('mine', 1, 3));
         control.state.addUnit(foe('e-near', TroopType.Infantry, 1, 4));
-        control.state.addUnit(foe('e-far', TroopType.Infantry, 3, 6));
+        control.state.addUnit(foe('e-far', TroopType.Infantry, 2, 6));
         fullTurn(control);
         const controlBait = hpOf(control, 'mine');
         assert.isTrue(controlBait < 100000, '對照組：敵人前方有我方誘餌時會攻擊');
@@ -212,27 +214,27 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         const ctrl = setup('zhang-fei');
         ctrl.state.addUnit(bait('mine', 1, 3));
         ctrl.state.addUnit(foe('e-near', TroopType.Infantry, 1, 4));
-        ctrl.state.addUnit(foe('e-far', TroopType.Infantry, 3, 6));
+        ctrl.state.addUnit(foe('e-far', TroopType.Infantry, 2, 6));
         assert.isTrue(cast(ctrl, 'ult-zhang-fei-1'));
         fullTurn(ctrl);
         assert.equals(100000, hpOf(ctrl, 'mine'), '暈眩的敵軍沒有攻擊');
-        assert.equals(6, ctrl.state.units.get('e-far')!.depth, '暈眩的敵軍沒有移動');
-        assert.equals(4, ctrl.state.units.get('e-near')!.depth);
+        assert.equals(7, ctrl.state.units.get('e-far')!.depth, '震退到底後沒有移動');
+        assert.equals(6, ctrl.state.units.get('e-near')!.depth, '震退 2 格後沒有移動');
     });
 
     suite.test('張飛暈眩持續：只擋「施放當回合」的敵方階段；回合結算 tickBuff 後解除，下一回合敵軍恢復移動與攻擊', () => {
         const ctrl = setup('zhang-fei');
         ctrl.state.addUnit(bait('mine', 1, 3));
         ctrl.state.addUnit(foe('e-near', TroopType.Infantry, 1, 4));
-        ctrl.state.addUnit(foe('e-far', TroopType.Infantry, 3, 6));
+        ctrl.state.addUnit(foe('e-far', TroopType.Infantry, 2, 6));
         assert.isTrue(cast(ctrl, 'ult-zhang-fei-1'));
         assert.equals(1, stunTurns('e-far'));
         fullTurn(ctrl); // 第 1 個回合：暈眩有效
         assert.equals(0, stunTurns('e-far'), '一個回合結算後暈眩解除（共擋 1 個敵方階段）');
         assert.equals(0, stunTurns('e-near'));
         assert.equals(100000, hpOf(ctrl, 'mine'));
-        fullTurn(ctrl); // 第 2 個回合：恢復
-        assert.isTrue(ctrl.state.units.get('e-far')!.depth < 6, '恢復後敵軍前進');
+        for (let n = 0; n < 4; n += 1) fullTurn(ctrl); // 之後恢復；被震退 2 格，要走回來才打得到
+        assert.isTrue(ctrl.state.units.get('e-far')!.depth < 7, '恢復後敵軍前進');
         assert.isTrue(hpOf(ctrl, 'mine') < 100000, '恢復後敵軍開始攻擊');
     });
 
@@ -289,14 +291,14 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.isFalse(run(true), '被暈：盾牆沒開，這是「盾牆瓦解」唯一有實質效果的地方（敵方戰鬥階段不加倍防禦）');
     });
 
-    suite.test('張飛奧義槽 2／4〔待裁決〕：說明各不相同，但實際都會先對敵方全體掛暈眩 1 回合（與說明不符，因為共用 zhang-fei-roar）', () => {
+    suite.test('張飛奧義槽 2／4：說明沒寫暈眩，施放後敵軍不再被暈（2026-12-25 使用者裁定照文字改）', () => {
         // 槽 3／5 已改成照文字結算（tests/UltimateTextEffects.test.ts）
         for (const ultimateId of ['ult-zhang-fei-2', 'ult-zhang-fei-4']) {
             const ctrl = setup('zhang-fei', 5);
             bigBoard(ctrl);
             assert.isTrue(cast(ctrl, ultimateId), ultimateId);
-            assert.equals(1, stunTurns('e-inf'), `${ultimateId} 敵軍被暈`);
-            assert.equals(100000, hpOf(ctrl, 'e-inf'), `${ultimateId} 沒有任何傷害（說明寫了穿刺／震盪傷害）`);
+            assert.equals(0, stunTurns('e-inf'), `${ultimateId} 不附送暈眩`);
+            assert.equals(100000, hpOf(ctrl, 'e-inf'), `${ultimateId} 沒有傷害`);
         }
     });
 
@@ -324,7 +326,7 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.equals('龍膽·破軍', buildUltimateSkills(playerGeneral('zhao-yun', 1))[0].label);
     });
 
-    suite.test('趙雲實際效果：施放後直線敵軍受三連擊傷害（說明沒寫），並開出 2 回合自身爆發窗口（說明有寫）', () => {
+    suite.test('趙雲實際效果：只開出 2 回合自身爆發窗口，不再附送直線傷害（說明沒寫）', () => {
         const ctrl = setup('zhao-yun');
         ctrl.state.addUnit(bait('mine', 2, 0));
         const front = foe('e-front', TroopType.Infantry, 2, 5, 5000);
@@ -334,7 +336,7 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.isTrue(cast(ctrl, 'ult-zhao-yun-1'));
         const burst = ctrl.state.getSelfBurst(Faction.Player);
         assert.equals(2, burst?.remainingTurns, '自身爆發窗口 2 回合');
-        assert.isTrue(hpOf(ctrl, 'e-front') < 5000 && hpOf(ctrl, 'e-mid') < 5000, '〔待裁決〕說明只寫增益免控，實際同列兩隊都受貫穿傷害');
+        assert.isTrue(hpOf(ctrl, 'e-front') === 5000 && hpOf(ctrl, 'e-mid') === 5000, '說明只寫增益免控，敵軍不受傷');
         assert.equals(true, ctrl.state.getSelfBurst(Faction.Player)?.controlImmune, '免疫控制有開');
         assert.equals(1.5, ctrl.state.getSelfBurst(Faction.Player)?.attackMultiplier, '攻擊 ×1.5（說明 武力 +50%）');
         assert.equals(5000, hpOf(ctrl, 'e-side'), '不在選中那一列的敵軍不受傷');
@@ -361,7 +363,7 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.equals('箭雨齊發', TACTICS.find((t) => t.battleSkillId === 'guan-yu-slash')?.displayName);
     });
 
-    suite.test('關羽實際效果：只打同一列（直線）上的敵軍，旁邊並排的敵軍不受傷（沒有扇形展開）', () => {
+    suite.test('關羽實際效果：前方扇形展開，左右鄰路與後排都受傷', () => {
         const ctrl = setup('guan-yu');
         ctrl.state.addUnit(bait('mine', 2, 0));
         const line1 = foe('e-l1', TroopType.Infantry, 2, 4, 5000);
@@ -371,9 +373,7 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         for (const e of [line1, line2, left, right]) ctrl.state.addUnit(e);
         assert.isTrue(cast(ctrl, 'ult-guan-yu-1'));
         const lost = (id: string) => 5000 - hpOf(ctrl, id);
-        assert.isTrue(lost('e-l1') > lost('e-l2') && lost('e-l2') > 0, '同一列受傷，越遠越低（linear-step）');
-        assert.equals(5000, hpOf(ctrl, 'e-left'), '〔待裁決〕說明寫扇形，但左鄰路沒受傷');
-        assert.equals(5000, hpOf(ctrl, 'e-right'), '〔待裁決〕說明寫扇形，但右鄰路沒受傷');
+        for (const id of ['e-l1', 'e-l2', 'e-left', 'e-right']) assert.isTrue(lost(id) > 0, `${id} 在扇形內要受傷`);
     });
 
     // ───────────────────────── 呂布 ─────────────────────────
@@ -397,17 +397,15 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.equals(4, p?.maxTargets);
     });
 
-    suite.test('呂布實際效果：前方扇形內的敵軍各被結算一次（不是三連擊、也沒有穿透加成），扇形外不受傷', () => {
+    suite.test('呂布實際效果：最近一路往後 2 格連打三次，旁邊的路不受傷', () => {
         const ctrl = setup('lu-bu');
         ctrl.state.addUnit(bait('mine', 2, 0));
         for (const e of [foe('e-a', TroopType.Infantry, 2, 4, 5000), foe('e-b', TroopType.Infantry, 1, 5, 5000), foe('e-far', TroopType.Infantry, 0, 6, 5000)]) ctrl.state.addUnit(e);
         assert.isTrue(cast(ctrl, 'ult-lu-bu-1'));
         const lost = (id: string) => 5000 - hpOf(ctrl, id);
-        assert.isTrue(lost('e-a') > 0 && lost('e-b') > 0, '扇形內受傷');
-        assert.isTrue(lost('e-a') > lost('e-b'), '遠一格的傷害較低（linear-step 遞減）');
-        assert.equals(0, lost('e-far'), '扇形外的不受傷');
-        // 〔待裁決〕說明寫「三連擊」：單目標損血只有一次結算的量級（遠低於防禦 10 的小兵血量 5000 的 3%）
-        assert.isTrue(lost('e-a') < 5000 * 0.05, '單目標損血量級為一次結算');
+        assert.isTrue(lost('e-a') > 0 && lost('e-a') % 3 === 0, '連打三次，每次一樣多');
+        assert.equals(0, lost('e-b'), '隔壁路不受傷');
+        assert.equals(0, lost('e-far'), '遠處不受傷');
     });
 
     suite.test('呂布第 5 槽天下無雙：照說明對單一目標造成最大 HP 80% 純傷害，不再與第 1 槽相同', () => {

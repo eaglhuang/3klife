@@ -27,7 +27,7 @@ function setup(playerVitality: number, enemyVitality: number, costPct: number | 
     state.playerGeneral = generalOf(Faction.Player, playerVitality);
     state.enemyGeneral = generalOf(Faction.Enemy, enemyVitality);
     state.units.set('player-unit', { id: 'player-unit', faction: Faction.Player, lane: 0, depth: 0, type: 'infantry', currentHp: 10 } as never);
-    const dispatcher = new BattleSkillDispatcher({ state, getUltimateVitalityCostPct: () => costPct } as never, {} as never);
+    const dispatcher = new BattleSkillDispatcher({ state, getUltimateVitalityCostPct: () => costPct, getPlayerGeneralUnitId: () => null, getEnemyGeneralUnitId: () => null, combatResolver: { getFactionUnits: () => [] } } as never, {} as never);
     const ctx = { ...dispatcher.buildBattleSkillExecutionContext(), emitSkillEffect: () => undefined };
     const executor = new BattleSkillExecutor([new VitalityRestoreSkillResolver()]);
     (dispatcher as unknown as { skillExecutor: unknown }).skillExecutor = {
