@@ -20,7 +20,7 @@ async function setup() {
         session, () => { state.resolved++; }, () => [], () => { state.asked++; });
     const disk = async (): Promise<string> => JSON.stringify([await adapter.get('player.save'), await adapter.get('player.save.bak')]);
     const remote = JSON.parse(JSON.stringify(session.createSnapshot())) as PlayerSaveSnapshot;
-    const conflict = (): Promise<void> => cloud.onConflictResolved({ status: 'server-wins', snapshot: remote });
+    const conflict = (): Promise<void> => cloud.onConflictResolved({ status: 'server-wins', snapshot: remote } as unknown as Parameters<CloudSaveSync['onConflictResolved']>[0]);
     return { adapter, session, cloud, state, disk, conflict };
 }
 
