@@ -9774,7 +9774,9 @@ export class GameSession implements AcademyRecordPort {
     }
 
 
-    /** 換季自動工錢（打工表見 life-general-work.json）。要在 _economy 更新之後呼叫；這裡不存檔 */
+    /** 換季自動工錢（打工表見 life-general-work.json）。要在 _economy 更新之後呼叫；這裡不存檔
+     * 在不在外沿用 whereaboutsOf。出巡是面板裡當場走完的，換季時沒有「出巡中」狀態可查
+     *（進行中快照只在本機 localStorage、不記武將），所以出巡不影響工錢。 */
     private _settleAutoWork(workers: readonly GeneralConfig[]): SeasonWorkLine[] {
         const lines: SeasonWorkLine[] = [];
         for (const g of workers) {
