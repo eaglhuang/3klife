@@ -117,3 +117,8 @@ export function routineWhyKey(activityKey: string | undefined): string | null {
     const key = activityKey ? `${activityKey}.why` : '';
     return LIFE_ROUTINE_ZH[key] ? key : null;
 }
+
+/** 可展開行前的小三角（相對中心，y 向上）：收合朝右、展開朝下 */
+export function whyArrowPoints(open: boolean, r: number): [number, number][] {
+    return open ? [[-r, r * 0.6], [r, r * 0.6], [0, -r * 0.8]] : [[-r * 0.6, r], [-r * 0.6, -r], [r * 0.8, 0]];
+}

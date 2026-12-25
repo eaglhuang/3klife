@@ -7,7 +7,7 @@ import { createRoutineScheduleProvider, pickRoutine, routineAgeOf, routineBandOf
 import type { RoutineFacts, RoutineFile } from '../assets/scripts/core/life/LifeRoutine';
 import { filterStreetData } from '../assets/scripts/ui/life/LifeStreetModel';
 import { mapWeatherRains } from '../assets/scripts/ui/life/cocos/LifeMapWeather';
-import { LIFE_ROUTINE_ZH, routineWhyKey } from '../assets/scripts/ui/life/cocos/LifeRoutineText';
+import { LIFE_ROUTINE_ZH, routineWhyKey, whyArrowPoints } from '../assets/scripts/ui/life/cocos/LifeRoutineText';
 import type { LifeData, LifeSnapshot } from '../assets/scripts/core/life/types';
 
 function load<T>(name: string): T {
@@ -142,6 +142,12 @@ export function createLifeRoutineSuite(): TestSuite {
             assert.equals(routineWhyKey(`life.routine.${i.id}.alt`), null);
         });
         assert.equals(routineWhyKey(undefined), null);
+    });
+
+    suite.test('展開箭頭：收合朝右、展開朝下', () => {
+        const tip = (open: boolean): [number, number] => whyArrowPoints(open, 10)[2];
+        assert.isTrue(tip(false)[0] > 0 && tip(false)[1] === 0);
+        assert.isTrue(tip(true)[1] < 0 && tip(true)[0] === 0);
     });
 
     return suite;

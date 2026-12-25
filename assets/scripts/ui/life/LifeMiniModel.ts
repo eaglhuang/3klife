@@ -19,12 +19,16 @@ export interface MiniItem {
 export interface MiniWorkItem { id: string; shop: string; grade: 'great' | 'ok' | 'flop'; actors: 1 | 2; beats: MiniBeat[] }
 /** 天氣粒子種類（與街上天氣層同名） */
 export type MiniWeatherKind = 'rain' | 'snow' | 'fog' | 'sakura' | 'maple' | 'lightning';
-export interface MiniWeatherItem {
-    id: string; weather: MiniWeatherKind; roles: StoryPersonality[]; needs?: MiniRelation;
+/** 照冷卻偶爾演一次的演出（天氣、店裡日常） */
+export interface MiniTimedItem {
+    id: string; roles: StoryPersonality[]; needs?: MiniRelation;
     cooldownSec: number; actors: 1 | 2; beats: MiniBeat[];
 }
+export interface MiniWeatherItem extends MiniTimedItem { weather: MiniWeatherKind }
+/** 店裡（或大街）的日常片段 */
+export interface MiniDailyItem extends MiniTimedItem { shop: string }
 export interface MiniFile {
-    periodSlots: Record<MiniPeriod, number[]>; items: MiniItem[]; work: MiniWorkItem[]; weather: MiniWeatherItem[];
+    periodSlots: Record<MiniPeriod, number[]>; items: MiniItem[]; work: MiniWorkItem[]; weather: MiniWeatherItem[]; daily: MiniDailyItem[];
 }
 
 export const MINI_BEAT_SEC = 1.6;
@@ -128,7 +132,7 @@ export function pickWorkMini(items: readonly MiniWorkItem[], shop: string, grade
     return items.find((i) => i.shop === shop && i.grade === grade) ?? null;
 }
 
-/** 兩則天氣行為之間至少隔幾秒（避免四則接連演完） */
+/** 兩則天氣行為／日常片段之間至少隔幾秒（避免接連演完） */
 export const MINI_WEATHER_GAP_SEC = 15;
 
 /** 街上畫出的天氣粒子決定行為池：打雷天（雨＋閃電）用閃電池；沒有天氣回 null */
@@ -136,21 +140,26 @@ export function weatherPoolOf(effects: readonly MiniWeatherKind[]): MiniWeatherK
     return effects.indexOf('lightning') >= 0 ? 'lightning' : effects[0] ?? null;
 }
 
-export interface MiniWeatherPick { item: MiniWeatherItem; a: string; b: string | null }
+export interface MiniTimedPick<T extends MiniTimedItem = MiniTimedItem> { item: T; a: string; b: string | null }
+
+/** 這個場景此刻可演的：該店（大街）的日常片段，大街再加目前天氣池 */
+export function timedItemsAt(file: MiniFile, place: string, pool: MiniWeatherKind | null): MiniTimedItem[] {
+    const daily: MiniTimedItem[] = file.daily.filter((i) => i.shop === place);
+    return daily.concat(file.weather.filter((i) => i.weather === pool));
+}
 
 /**
- * 從目前天氣池挑一則與演員：冷卻中的不挑；雙人的要站得夠近、交情符合；個性對上加分。
+ * 挑一則與演員：冷卻中的不挑；雙人的要站得夠近、交情符合；個性對上加分。
  * lastAt＝各則上次開演的時刻（秒）。
  */
-export function pickWeatherMini(
-    items: readonly MiniWeatherItem[], pool: MiniWeatherKind | null, people: readonly MiniPerson[],
+export function pickTimedMini<T extends MiniTimedItem>(
+    items: readonly T[], people: readonly MiniPerson[],
     relationOf: (a: string, b: string) => MiniRelation, near: (a: string, b: string) => boolean,
     now: number, lastAt: Readonly<Record<string, number>>, rnd: () => number,
-): MiniWeatherPick | null {
-    let best: MiniWeatherPick | null = null;
+): MiniTimedPick<T> | null {
+    let best: MiniTimedPick<T> | null = null;
     let top = -Infinity;
     for (const item of items) {
-        if (item.weather !== pool) continue;
         if (lastAt[item.id] !== undefined && now - lastAt[item.id] < item.cooldownSec) continue;
         const jitter = rnd() * 3;
         for (const a of people) {
