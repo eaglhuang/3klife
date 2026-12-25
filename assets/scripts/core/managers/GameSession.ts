@@ -1778,8 +1778,21 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 宴飲扣酒進行中；只在記憶體，不存檔 */
+    private _banquetInFlight = false;
+
     /** 名酒宴飲（doc_spec_0743 §2）：消耗 1 瓶名酒，兩位武將好感上升；割袍斷義的配對不能宴飲。 */
     public async holdWineBanquet(wineId: string, hostId: string, guestId: string): Promise<BanquetResult> {
+        if (this._banquetInFlight) return { ok: false, reason: 'busy' };
+        this._banquetInFlight = true;
+        try {
+            return await this._runWineBanquet(wineId, hostId, guestId);
+        } finally {
+            this._banquetInFlight = false;
+        }
+    }
+
+    private async _runWineBanquet(wineId: string, hostId: string, guestId: string): Promise<BanquetResult> {
         const service = FriendshipService.getInstance();
         const severed = this._swornState.severedPairs.includes(hostId < guestId ? hostId + '|' + guestId : guestId + '|' + hostId);
         const result = holdBanquet(this._inventory, wineId, hostId, guestId, service.getPair(hostId, guestId), severed, this._oathConfig);
