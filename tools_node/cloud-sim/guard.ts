@@ -49,3 +49,12 @@ export function assertOfficialTurn(ctrl: any): void {
     must(ctrl.turnManager.enemyFood <= GAME_CONFIG.MAX_FOOD, '敵方糧草超過上限', ctrl.turnManager.enemyFood, `≤${GAME_CONFIG.MAX_FOOD}`);
     if (ctrl.sortie) must(ctrl.sortie.poolCurrent <= BASE_RESOURCE_CAPS.troops, '玩家剩餘兵力超過上限', ctrl.sortie.poolCurrent, `≤${BASE_RESOURCE_CAPS.troops}`);
 }
+
+/** 經濟模擬的開局：名冊、府庫、軍備、太守府都要是正式新局（府庫超限曾因自塞高階名冊而誤判） */
+export function assertOfficialEconomyStart(s: any): void {
+    must(s.roster.length <= 8, '開局名冊人數', s.roster.length, '≤8（6 名初始＋少年＋幼苗）');
+    must(s.roster.every((g: any) => !g.generalRank), '開局將階', s.roster.map((g: any) => g.generalRank ?? 0).join(','), '全部 0');
+    must(s.treasuryGold === null, '開局府庫尚未建立', s.treasuryGold, null);
+    must(s.military.cityTroops === STARTER_MILITARY.cityTroops && s.military.food === STARTER_MILITARY.food, '開局軍備', `${s.military.cityTroops}/${s.military.food}`, `${STARTER_MILITARY.cityTroops}/${STARTER_MILITARY.food}`);
+    must(s.territoryLevel === 1, '開局太守府等級', s.territoryLevel, 1);
+}
