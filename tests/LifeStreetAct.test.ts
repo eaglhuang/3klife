@@ -9,6 +9,8 @@ import type { ActData, DuoData } from '../assets/scripts/ui/life/LifeStreetAct';
 import { ACT_EMOTE_MIN_PX, LifeStreetActStage } from '../assets/scripts/ui/life/LifeStreetActStage';
 import type { ActPerson, ActWorld } from '../assets/scripts/ui/life/LifeStreetActStage';
 
+import { actQaOf, pickActPair, pickActScript } from '../assets/scripts/ui/life/LifeStreetActTrigger';
+
 export function createLifeStreetActSuite(): TestSuite {
     const suite = new TestSuite('LifeStreetAct');
     const data = actsJson as unknown as ActData;
@@ -88,6 +90,21 @@ export function createLifeStreetActSuite(): TestSuite {
         const out = st.takeReleased();
         assert.equals(2, out.length);
         assert.isTrue(out.every((r) => !r.done && r.y === 100));
+    });
+
+    suite.test('trigger picks only people standing near, unless QA', () => {
+        const at = (id: string, x: number) => ({ id, x, y: 0, bodyW: 50 });
+        assert.equals(pickActPair([at('a', 0), at('b', 500)], () => 0), null);
+        assert.equals(pickActPair([at('a', 0), at('b', 500)], () => 0, true)?.join(), 'a,b');
+        assert.equals(pickActPair([at('a', 0), at('b', 100)], () => 0)?.join(), 'a,b');
+    });
+
+    suite.test('trigger keeps a duo skit for the matching relation and reads the QA switch', () => {
+        const list = [{ id: 'duo', relation: '好友' }, { id: 'solo', relation: '' }];
+        assert.equals(pickActScript(list, 'stranger', () => 0), 'solo');
+        assert.equals(pickActScript(list, 'friend', () => 0), 'duo');
+        assert.equals(actQaOf('?streetQa=1'), null);
+        assert.equals(actQaOf('?a=1&streetActQa=1'), '1');
     });
 
     return suite;

@@ -145,6 +145,8 @@ import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
 import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
+import { LifeStreetActPlayer, type StreetActHost } from './LifeStreetActPlayer';
+import { ACT_FIRST_WAIT_SEC, ACT_GAP_MAX_SEC, ACT_GAP_MIN_SEC, ACT_QA_GAP_SEC, actQaOf, pickActPair, pickActScript } from '../LifeStreetActTrigger';
 import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
@@ -584,6 +586,10 @@ export class LifeProtoScene extends Component {
     /** 剛滑過街道的剩餘秒數：滑動中不開新的天氣行為 */
     private panQuiet = 0;
     private miniRecent: string[] = [];
+    /** 兩人自演的小段子（不加好感、不出台詞） */
+    private readonly streetActs = new LifeStreetActPlayer(this.streetActHost());
+    private streetActWait = ACT_FIRST_WAIT_SEC;
+    private streetActQaTurn = 0;
     private passerbySkitWait = 12;
     private passerbySkitLastAt: Record<string, number> = Object.create(null);
     private shopMiniIn = 0;
@@ -2597,6 +2603,7 @@ export class LifeProtoScene extends Component {
 
     /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
     private onPersonTapped(hit: Actor, tapX?: number): void {
+        this.streetActs.stopActor(hit.id);
         const visit = this.opts.visit;
         const hud = this.hud;
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
@@ -3449,6 +3456,7 @@ export class LifeProtoScene extends Component {
 
     private beginGrab(a: Actor): void {
         this.loadGrabFile(this.realIdOfActor(a.id));
+        this.streetActs.stopActor(a.id);
         this.grabbedActor = a;
         this.grabOrigin = { x: a.walker.x, y: a.walker.y };
         this.grabClock = 0;
@@ -5349,6 +5357,7 @@ export class LifeProtoScene extends Component {
         if (cs.width > 0 && cs.height > 0 && (Math.abs(cs.width - this.w) > 0.5 || Math.abs(cs.height - this.h) > 0.5)) {
             this.w = cs.width;
             this.h = cs.height;
+            this.streetActs.stopAll();
             this.relayout();
             this.reseatActors();
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
@@ -5385,6 +5394,7 @@ export class LifeProtoScene extends Component {
         this.anim.update(dt);
         this.syncWalkFigures(dt);
         for (const a of this.actors) this.bigHeads.get(a.id)?.follow(this.bodyH(a), dt, cssUnit(this.w, this.h));
+        this.tickStreetActs(dt);
         this.venueFigures?.tick(dt);
         this.venueCard?.tick(dt, !this.isShopInterior() || !!this.node.getChildByName('FigureStory')?.active);
         this.symbols.tick(dt);
@@ -5451,6 +5461,12 @@ export class LifeProtoScene extends Component {
             }
             const hold = this.storyHold[a.id];
             if (hold) { this.stepStoryHold(a, hold, dt); continue; }
+            if (this.streetActs.isActing(a.id)) {
+                // 自演中：不走、不縮放、不換日常動作，位置由互動播放器控制
+                if (a.clip !== 'idle') { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
+                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, this.headIconH(a));
+                continue;
+            }
             if (this.inAmbientMini(a.id)) {
                 // 天氣行為／日常片段中：站定，位置由小互動播放器控制
                 this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, this.headIconH(a));
@@ -5528,9 +5544,9 @@ export class LifeProtoScene extends Component {
             if (!a.view.root.active || a.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(a.id)) continue;
             const chatting = !!chat && (a.id === chat.aId || a.id === chat.bId);
             const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
-                || !!this.greeting[a.id] || !!this.storyHold[a.id] || this.inAmbientMini(a.id) || (!chatting && hasLifeBubble(a.view.root));
+                || !!this.greeting[a.id] || !!this.storyHold[a.id] || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id) || (!chatting && hasLifeBubble(a.view.root));
             if (a.arrived) directed[a.id] = true;
-            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id);
+            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id);
             people.push({ id: a.id, walker: a.walker, held, stopped });
         }
         const field = streetMotionField(this.layout, this.w, this.h, this.panX);
@@ -5891,7 +5907,7 @@ export class LifeProtoScene extends Component {
     private freeStreetActors(field: MotionField): Actor[] {
         const chat = this.motion.chat;
         return this.actors.filter((a) => a.view.root.active && a.sceneId === STREET_SCENE_ID && a.arrived
-            && !this.streetOverflow.has(a.id) && a.id !== this.insideId && a.id !== this.habits.active?.id
+            && !this.streetOverflow.has(a.id) && a.id !== this.insideId && a.id !== this.habits.active?.id && !this.streetActs.isActing(a.id)
             && a !== this.grabbedActor && a !== this.escortActor && a !== this.workActing
             && !this.greeting[a.id] && !this.gestures[a.id] && a.id !== chat?.aId && a.id !== chat?.bId
             && !hasLifeBubble(a.view.root) && a.walker.x >= field.viewL && a.walker.x <= field.viewR);
@@ -6102,6 +6118,82 @@ export class LifeProtoScene extends Component {
         this.mini = { player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, ambient: { pool: null, ids: [who.id], habit: true } };
     }
 
+    private streetActHost(): StreetActHost {
+        const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
+        return {
+            layer: () => this.actorLayer,
+            node: (id) => find(id)?.view.root ?? null,
+            person: (id) => {
+                const a = find(id);
+                if (!a) return null;
+                const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+                return { id, x: a.walker.x, y: a.walker.y, bodyW: field.bodyW(a.walker.y), bodyH: this.bodyH(a), facing: a.dir };
+            },
+            setFacing: (id, facing) => {
+                const a = find(id);
+                if (!a) return;
+                a.dir = facing;
+                this.anim.setFacing(a.handle, facing);
+                this.walkFigures.get(id)?.setFacing(facing);
+            },
+            release: (id, x, y, facing) => {
+                const a = find(id);
+                if (!a || a === this.grabbedActor) return;
+                // 別處已派了走路目標就照走，只改起點
+                if (a.walker.phase === 'walk') { a.walker.x = x; a.walker.y = y; return; }
+                a.walker = createWalker(x, y);
+                a.walker.dir = a.dir = facing;
+                this.anim.setFacing(a.handle, facing);
+                a.clip = '';
+            },
+            world: () => {
+                const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+                const mail = this.mailRect;
+                const screen = [...this.cornerRects(), ...this.findAvoid, ...this.streetOverlayRects()];
+                return {
+                    viewL: field.viewL,
+                    viewR: mail && !this.isStreetPortrait() ? Math.min(field.viewR, mail.x - this.panX) : field.viewR,
+                    viewTop: this.bubbleView().t,
+                    avoid: [...screen.map((r) => ({ x: r.x - this.panX, y: r.y, w: r.w, h: r.h })), ...(this.longArt?.plateRects() ?? [])],
+                    isBusy: (id) => this.streetActBusy(id),
+                };
+            },
+        };
+    }
+
+    /** 點擊、拖拉、短劇、打工、聊天、走路中的人不自演 */
+    private streetActBusy(id: string): boolean {
+        const a = this.actors.find((x) => x.id === id);
+        const chat = this.motion.chat;
+        return !a || !a.view.root.active || !a.arrived || a.sceneId !== STREET_SCENE_ID || a.walker.phase === 'walk'
+            || this.streetOverflow.has(id) || id === this.insideId || !!this.greeting[id] || !!this.storyHold[id] || this.inAmbientMini(id)
+            || a === this.grabbedActor || (a === this.grabPending && this.grab.phase !== 'idle') || a === this.escortActor || a === this.workActing
+            || this.workSend?.id === id || !!this.gestures[id] || this.habits.active?.id === id || chat?.aId === id || chat?.bId === id
+            || hasLifeBubble(a.view.root);
+    }
+
+    private tickStreetActs(dt: number): void {
+        const onStreet = this.isPlayerStreet() && this.practiceSceneId === STREET_SCENE_ID && !this.anyOverlayOpen()
+            && !this.festivalGame.busy && !this.story?.isPerforming() && !this.storyZoom;
+        if (!onStreet) { this.streetActs.stopAll(); return; }
+        this.streetActs.update(dt);
+        // 自演中的人跟著移動後的位置，點得到、圖示跟著走
+        for (const a of this.actors) if (this.streetActs.isActing(a.id)) a.walker.x = a.view.root.position.x;
+        this.streetActWait -= dt;
+        if (this.streetActWait > 0 || !this.ambientStageClear()) return;
+        const qa = actQaOf(typeof location === 'undefined' ? null : location.search);
+        this.streetActWait = qa ? ACT_QA_GAP_SEC : ACT_GAP_MIN_SEC + Math.random() * (ACT_GAP_MAX_SEC - ACT_GAP_MIN_SEC);
+        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const free = this.freeStreetActors(field).filter((a) => !this.streetActBusy(a.id))
+            .map((a) => ({ id: a.id, x: a.walker.x, y: a.walker.y, bodyW: field.bodyW(a.walker.y) }));
+        const pair = pickActPair(free, Math.random, !!qa);
+        if (!pair) { this.streetActWait = ACT_QA_GAP_SEC; return; }
+        const list = this.streetActs.list();
+        const kind = relationKindOf(services().session.pairAffinity(this.realIdOfActor(pair[0]), this.realIdOfActor(pair[1])));
+        const script = !qa ? pickActScript(list, kind, Math.random) : qa === '1' ? list[this.streetActQaTurn++ % list.length].id : qa;
+        if (script) this.streetActs.play(script, pair[0], pair[1]);
+    }
+
     private sortActors(): void {
         // 小劇場的主角永遠畫在最前
         const lead = (a: Actor): number => (this.storyHold[a.id] ? 1 : 0);
@@ -6269,6 +6361,7 @@ export class LifeProtoScene extends Component {
         step('mini.stop', () => this.stopMini());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
+        step('streetActs.stopAll', () => this.streetActs.stopAll());
         step('dailyActIcons.clear', () => this.dailyActIcons.clear());
         step('radial.close', () => this.radial?.close());
         step('walkFigures.clear', () => this.clearWalkFigures());
