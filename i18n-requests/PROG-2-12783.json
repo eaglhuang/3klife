@@ -357,6 +357,55 @@
       "screen": "general",
       "maxWidth": 8,
       "note": "資料頁生涯；小標"
+    },
+    {
+      "key": "ui.general.ux.tab_info",
+      "zhTW": "資料",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "大畫面右側方鈕（資料頁入口）圖示下的小字"
+    },
+    {
+      "key": "ui.general.ux.info_sub_blood",
+      "zhTW": "血統",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_sub_apt",
+      "zhTW": "適性",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_sub_career",
+      "zhTW": "生涯",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_sub_id",
+      "zhTW": "身分",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_old",
+      "zhTW": "舊版頁",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "資料頁底部鈕，開原本的完整詳情頁"
+    },
+    {
+      "key": "ui.general.ux.info_wip",
+      "zhTW": "整理中",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "血統、適性子分頁尚無資料時的占位字"
     }
   ]
 }

@@ -24,10 +24,12 @@ import { premiumChild, premiumLabel, premiumSprite } from '../components/Premium
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
-    bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
+    bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
     statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
+import { buildCareerView, buildIdentityRows } from './GeneralDetailInfoModel';
+import type { BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import {
     buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
     type ArtView, type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
@@ -36,7 +38,15 @@ import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
-export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'star' | 'stage';
+export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'info' | 'star' | 'stage';
+/** 資料頁的子分頁：血統、適性目前是占位；身分、生涯接 GeneralDetailInfoModel */
+export type InfoSub = 'blood' | 'apt' | 'career' | 'id';
+const INFO_SUBS: ReadonlyArray<{ key: InfoSub; id: GeneralDetailTextId }> = [
+    { key: 'blood', id: 'info_sub_blood' },
+    { key: 'apt', id: 'info_sub_apt' },
+    { key: 'career', id: 'info_sub_career' },
+    { key: 'id', id: 'info_sub_id' },
+];
 
 export interface GeneralDetailHandlers {
     onBack(): void;
@@ -109,7 +119,7 @@ const vertical = (text: string): string => (/[\u3400-\u9fff]/.test(text) ? Array
 type Text = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
 
 /** 右側鈕圖示下的小字 */
-const SIDE_LABEL: Record<string, GeneralDetailTextId> = { skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
+const SIDE_LABEL: Record<string, GeneralDetailTextId> = { info: 'tab_info', skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
 
 /** 裝備頁接進來的舊節點，離開時要還原到原位 */
 interface EmbedHome { node: Node; parent: Node; index: number; scale: Vec3; position: Vec3; anchor: { x: number; y: number } }
@@ -149,6 +159,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private _context: (() => GeneralDetailContext | null) | null = null;
     private _handlers: GeneralDetailHandlers | null = null;
     private _page: GeneralDetailPage = 'stats';
+    /** 資料頁目前的子分頁 */
+    private _infoSub: InfoSub = 'id';
     private _popup: Popup | null = null;
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
@@ -368,8 +380,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         if (main) main.active = false;
         this._tools.forEach((node) => { node.active = false; });
 
+        // 資料頁只有直屏入口；橫屏時若正在看（例如中途轉向），退回能力頁，橫屏版面不變
+        if (!L.portrait && this._page === 'info') this._page = 'stats';
         const hero = L.portrait && this._page === 'stats';
-        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds' || this._page === 'gear' || this._page === 'story');
+        const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds' || this._page === 'gear' || this._page === 'story' || this._page === 'info');
         if (!tall) this._openBubble = '';
         if (!hero && !tall) {
             this._showFigure(ctx, { x: L.figure.x + L.figure.w / 2, y: L.figure.y, h: 1200 }, L.art);
@@ -417,6 +431,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             if (this._page === 'bonds') this._renderBonds(L, ctx, t);
             else if (this._page === 'story') this._renderStory(L, ctx, t);
             else if (this._page === 'gear') this._fitEmbed(L);
+            else if (this._page === 'info') this._renderInfo(L, ctx, t);
             else {
                 skillSwitchRects(L).forEach((r, i) => {
                     const page = i === 0 ? 'skills' : 'life';
@@ -466,6 +481,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         });
 
         if (this._page === 'bonds') this._renderTallBonds(L, ctx, t);
+        else if (this._page === 'info') {
+            this._panel(R.lifePanel, 22, K.cardDeep, K.edge);
+            this._renderInfo({ ...L, panel: R.lifePanel }, ctx, t);
+        }
         else if (this._page === 'skills') this._renderTallSkills(L, ctx, t);
         else if (this._page === 'story' || this._page === 'gear') {
             // 故事、裝備：和直屏技能、關係同一版型，內容放在中間的格子（lifePanel），底下圓鈕照舊
@@ -772,6 +791,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
         const gift = (): void => this._handlers?.onGift(ctx.general.id);
         const side: Array<[string, string, () => void]> = [
+            ['info', 'ic_rank', () => { this._infoSub = 'id'; this._go('info'); }],
             ['skills', 'ic_skills', () => this._go('skills')],
             ['bonds', 'ic_bonds', () => this._go('bonds')],
             ['story', 'ic_story', () => this._go('story')],
@@ -981,6 +1001,42 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     /** 故事：聽說、六格小故事（沒開的寫還沒解鎖）、生平（點開看全文） */
+    /** 資料頁：上排四個子分頁，中間內容，底下「舊版頁」鈕（呼叫原本的 onMore）。內容格由呼叫端給 L.panel */
+    private _renderInfo(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
+        const R = infoRects(L);
+        INFO_SUBS.forEach((sub, i) => {
+            this._pick(`infoSub${i}`, R.subs[i], t(sub.id), this._infoSub === sub.key, () => {
+                this._infoSub = sub.key;
+                this.refresh();
+            });
+        });
+        const body = R.body;
+        if (this._infoSub === 'id') {
+            const rows = buildIdentityRows(ctx.general, t);
+            const each = body.h / rows.length;
+            rows.forEach((row, i) => this._fact(`id${i}`, row, { x: body.x, y: body.y + i * each, w: body.w, h: each - 6 }));
+        } else if (this._infoSub === 'career') {
+            this._renderCareer(body, ctx, t);
+        } else {
+            // 血統、適性尚無資料來源，先顯示占位字
+            this._text('infoWip', t('info_wip'), body, 40, K.sub, 'center', true);
+        }
+        this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+    }
+
+    /** 生涯：一行戰績、勝率條、五項數字，再接本季、里程碑、退役評價 */
+    private _renderCareer(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        const view = buildCareerView((ctx.general as { battleRecord?: BattleRecordLike }).battleRecord, t);
+        const x = body.x;
+        const w = body.w;
+        this._text('careerLine', view.careerLine, { x, y: body.y, w, h: 44 }, 36, K.text, 'left', true);
+        this._text('careerRate', view.winRateText, { x, y: body.y + 52, w: w * 0.5, h: 40 }, 32, K.gold, 'left', true);
+        this._bar({ x, y: body.y + 100, w, h: 26 }, view.winRate / 100);
+        view.stats.forEach((stat, i) => this._fact(`career${i}`, stat, { x, y: body.y + 146 + i * 56, w, h: 50 }));
+        const tail = [{ label: t('career_season'), value: view.seasonLine }, { label: t('career_milestones'), value: view.milestonesLine }, { label: t('career_retire'), value: view.retireLine }];
+        tail.forEach((row, i) => this._fact(`careerTail${i}`, row, { x, y: body.y + 436 + i * 56, w, h: 50 }));
+    }
+
     private _renderStory(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
         const view = buildStory(ctx);
         const R = storyRects(L);

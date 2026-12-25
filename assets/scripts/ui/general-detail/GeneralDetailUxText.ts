@@ -160,6 +160,13 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     career_milestones: '里程碑',
     career_milestones_none: '尚未達成',
     career_retire: '退役評價',
+    tab_info: '資料',
+    info_sub_blood: '血統',
+    info_sub_apt: '適性',
+    info_sub_career: '生涯',
+    info_sub_id: '身分',
+    info_old: '舊版頁',
+    info_wip: '整理中',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 
