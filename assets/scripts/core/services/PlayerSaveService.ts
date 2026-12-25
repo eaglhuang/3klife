@@ -1151,6 +1151,11 @@ export function briefOfSnapshot(snapshot: PlayerSaveSnapshot, savedAt: number | 
     };
 }
 
+/** 版本戳：沒有或壞掉視為 0 */
+function revOf(raw: unknown): number {
+    return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : 0;
+}
+
 export class PlayerSaveService {
     private _ready: Promise<void> | null = null;
     private _lastLoadRecoveredFromBackup = false;
@@ -1158,6 +1163,12 @@ export class PlayerSaveService {
     private _reattached = false;
     private _sessionLoadFailed = false;
     private _abandoned = false;
+    /** 記憶體裡這局對應的版本戳；null＝還沒讀過也沒寫過，不比對 */
+    private _seenRev: number | null = null;
+    /** 最近一次讀檔看到的版本戳，套用成功後才採用 */
+    private _readRev: number | null = null;
+    private _staleTab = false;
+    private _writing: Promise<unknown> = Promise.resolve();
 
     constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
 
@@ -1170,9 +1181,14 @@ export class PlayerSaveService {
         return this._lastLoadRecoveredFromBackup;
     }
 
-    /** 存檔目前是否暫停（讀檔失敗，或已放棄舊檔等重新載入） */
+    /** 存檔目前是否暫停（讀檔失敗、已放棄舊檔等重新載入，或另一個分頁有較新的進度） */
     public get saveBlocked(): boolean {
-        return this._sessionLoadFailed || this._abandoned;
+        return this._sessionLoadFailed || this._abandoned || this._staleTab;
+    }
+
+    /** 儲存裡的版本戳已不是本分頁讀到的那份：停止存檔直到重新整理頁面 */
+    public get staleTab(): boolean {
+        return this._staleTab;
     }
 
     /** 這次開機是否用中繼鍵接回上次沒換完的那局（PROG-2-12456）；開機期間不會重設 */
@@ -1193,9 +1209,17 @@ export class PlayerSaveService {
         // 讀檔沒成功時記憶體不是玩家的進度，寫下去會蓋掉舊檔（主檔與備份都會沒了）
         if (this._sessionLoadFailed || this._abandoned) throw new Error('[PlayerSaveService] 讀檔失敗，已停止存檔');
         await this._ensureReady();
+        // 同一分頁的寫入排隊，免得兩筆拿同一個版本戳去比對、被自己擋下
+        const job = this._writing.then(() => this._saveNow(snapshot, saveRev));
+        this._writing = job.catch(() => undefined);
+        return job;
+    }
+
+    private async _saveNow(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
         for (;;) {
+            if (this._staleTab) throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
             try {
-                await this._writeMain(snapshot, saveRev);
+                await this._writeMain(snapshot, saveRev, this._seenRev);
                 return;
             } catch (error) {
                 // 另存副本佔的空間不可讓正常存檔寫不進去
@@ -1218,23 +1242,28 @@ export class PlayerSaveService {
         return true;
     }
 
-    private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+    /** expected 不是 null 時，只有儲存裡的版本戳仍等於它才寫（比對與寫入同一個交易） */
+    private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev: number | undefined, expected: number | null): Promise<void> {
         const validated = validatePlayerSaveSnapshot(snapshot);
         this._lastSixTableErrors = mapSnapshotToSixTables(validated).errors;
         const previous = await this._adapter.get<unknown>(this._key);
-        if (previous !== null && this._isValid(previous)) {
-            await this._adapter.set(this._backupKey, previous);
-        }
-        await this._adapter.set(this._key, validated);
+        const entries: [string, unknown][] = [];
+        if (previous !== null && this._isValid(previous)) entries.push([this._backupKey, previous]);
+        entries.push([this._key, validated]);
         // 存檔版本戳（PROG-2-9201）：另存一個旁路鍵，不進快照；舊檔沒有此鍵讀回 0，快照格式與頂層欄位白名單都不變
-        if (saveRev !== undefined) await this._adapter.set(this._revKey, saveRev);
+        if (saveRev !== undefined) entries.push([this._revKey, saveRev]);
+        const written = await this._adapter.setIfMatches(this._revKey, (current) => expected === null || revOf(current) === expected, entries);
+        if (!written) {
+            this._staleTab = true;
+            throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
+        }
+        if (saveRev !== undefined) this._seenRev = saveRev;
     }
 
     /** 共通 API 的存檔版本戳（單調遞增整數）；沒有或壞掉視為 0 */
     public async loadRev(): Promise<number> {
         await this._ensureReady();
-        const raw = await this._adapter.get<unknown>(this._revKey);
-        return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : 0;
+        return revOf(await this._adapter.get<unknown>(this._revKey));
     }
 
     /**
@@ -1243,7 +1272,12 @@ export class PlayerSaveService {
      */
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
-        return this._readMain();
+        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的
+        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+        const snapshot = await this._readMain();
+        this._readRev = rev;
+        if (this._seenRev === null) this._seenRev = rev;
+        return snapshot;
     }
 
     private async _readMain(): Promise<PlayerSaveSnapshot | null> {
@@ -1266,6 +1300,8 @@ export class PlayerSaveService {
      */
     public async reportSessionLoad(ok: boolean): Promise<void> {
         this._sessionLoadFailed = !ok;
+        if (ok && this._readRev !== null) this._seenRev = this._readRev;
+        this._readRev = null;
         if (!ok) await this._preserveRaw();
     }
 
@@ -1310,7 +1346,10 @@ export class PlayerSaveService {
         await this._ensureReady();
         await this._adapter.delete(this._key);
         await this._adapter.delete(this._backupKey);
+        // 版本戳清掉後讀回 0，和其他分頁讀到的對不上，它們不會把清掉的那局寫回去
         await this._adapter.delete(this._revKey);
+        this._seenRev = null;
+        this._readRev = null;
     }
 
     private get _restartKey(): string {
@@ -1477,7 +1516,9 @@ export class PlayerSaveService {
 
     /** 把一份整局資料寫成目前這局（主檔＋附屬資料），再把主快照與每個附屬鍵讀回逐一比對，對不上就丟錯 */
     private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
-        await this._writeMain(env.snapshot);
+        // 換局是玩家指定的覆寫，不比對；版本戳進一號讓其他分頁停止存檔
+        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+        await this._writeMain(env.snapshot, rev > 0 ? rev + 1 : undefined, null);
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);

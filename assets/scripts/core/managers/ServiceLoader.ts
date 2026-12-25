@@ -517,6 +517,11 @@ export class ServiceLoader {
         return this.saveService?.saveBlocked ?? false;
     }
 
+    /** 暫停原因是另一個分頁有較新的進度（提示字要請玩家重新整理） */
+    public get saveStaleTab(): boolean {
+        return this.saveService?.staleTab ?? false;
+    }
+
     /** 讀不出舊檔、玩家二次確認重新開始（見 PlayerSaveService.abandonUnreadableSave） */
     public async abandonUnreadableSave(): Promise<boolean> {
         return (await this.saveService?.abandonUnreadableSave()) ?? false;

@@ -1546,6 +1546,7 @@ export class LobbyScene extends Component {
 
     /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
     private _savePausedText(): string {
+        if (services().saveStaleTab) return this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理');
         return this._saveLoadText('ui.save_paused.hint', '進度暫停儲存，回大廳重試');
     }
 
