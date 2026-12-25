@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>情報戰 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf8ecc7,#f6ecd68c 45%,#e9dbbbd9)}
+.sc{filter:saturate(.7) brightness(1.08) blur(1px);inset:-4px}
+.field{filter:saturate(.95) brightness(1.12)}
+.wt{position:absolute;left:var(--sl);top:var(--st);font-size:22px;letter-spacing:.14em;z-index:5}
+.tent .bust{-webkit-mask-image:linear-gradient(#000 82%,#0000);mask-image:linear-gradient(#000 82%,#0000)}
+.bust{position:absolute;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 10px #2a1c0a66)}
+/* 戰前 */
+.foe{position:absolute;left:50%;top:calc(var(--st) + 48px);transform:translateX(-50%);height:36%;width:80%}
+.intel{position:absolute!important;left:24px;right:24px;top:calc(var(--st) + 48px + 37%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 24px}
+.intel img.ico{width:66px;height:66px;object-fit:contain}
+.intel b{font-size:21px;letter-spacing:.14em;text-align:center}.intel.unknown img.ico{filter:brightness(0) opacity(.28)}
+.lamps{display:flex;gap:7px}.lamps i{width:12px;height:12px;border-radius:50%;background:#dfe7e4;box-shadow:0 0 0 1.5px #c9b98c}.lamps i.y{background:radial-gradient(circle at 35% 28%,#e9fbfb,#4fb0c0 45%,#1f6f88)}
+.us{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 76px);display:flex;justify-content:center;gap:18px}
+/* 戰場 */
+.army{position:absolute;display:flex;gap:2px;align-items:flex-end;justify-content:center;transition:filter .8s}
+.army img{height:96px;filter:drop-shadow(0 6px 4px #0007)}.army.foeA img{transform:scaleX(-1)}
+.army .lbl{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:14px;white-space:nowrap;background:#fffaf0e8;border:1px solid var(--gold);border-radius:20px;padding:2px 12px}
+.army.foeA{left:0;right:0;top:calc(var(--st) + 80px)}.army.ours{left:0;right:0;bottom:calc(var(--sb) + 296px)}
+.army.hurt{animation:shake .5s 3}.army.hurt img{filter:sepia(1) saturate(3) hue-rotate(-18deg) brightness(.9)}
+@keyframes shake{25%{translate:-7px 0}75%{translate:7px 0}}
+.fire{position:absolute;width:110px;height:110px;background-repeat:no-repeat;background-size:400% 400%;pointer-events:none;animation:burn .8s steps(1) infinite}
+@keyframes burn{0%{background-position:0 0}6%{background-position:33.3% 0}12%{background-position:66.6% 0}18%{background-position:100% 0}25%{background-position:0 33.3%}31%{background-position:33.3% 33.3%}37%{background-position:66.6% 33.3%}43%{background-position:100% 33.3%}50%{background-position:0 66.6%}56%{background-position:33.3% 66.6%}62%{background-position:66.6% 66.6%}68%{background-position:100% 66.6%}75%{background-position:0 100%}81%{background-position:33.3% 100%}87%{background-position:66.6% 100%}93%,100%{background-position:100% 100%}}
+.fires{position:absolute;left:0;right:0;top:36%;height:110px;transition:top 1.1s cubic-bezier(.4,0,.3,1),opacity 1s;filter:drop-shadow(0 0 14px #ffb020)}
+.fires .fire:nth-child(1){left:8%;animation-delay:-.1s}.fires .fire:nth-child(2){left:36%;animation-delay:-.4s;transform:scale(1.25)}.fires .fire:nth-child(3){right:8%;animation-delay:-.6s}
+.fires::before{content:"";position:absolute;left:-6%;right:-6%;top:6%;bottom:-8%;background:radial-gradient(closest-side,#ffd36bcc,#ff8a1e77 55%,#ff5a0000);animation:flick .5s infinite alternate ease-in-out}@keyframes flick{to{opacity:.6;transform:scaleY(1.12)}}
+.fires .fire:nth-child(4){left:22%;top:26px;animation-delay:-.25s}.fires .fire:nth-child(5){right:22%;top:22px;animation-delay:-.7s}
+.fires.atUs{top:54%}.fires.atFoe{top:calc(var(--st) + 60px)}.fires.out{opacity:0}.fires.none{opacity:0}
+.num{position:absolute;left:0;right:0;text-align:center;font-size:44px;color:#fff6dd;text-shadow:0 2px 0 #6b3b10,0 0 14px #3a1c00;opacity:0;transition:opacity .4s}.num.on{opacity:1}
+.num.foeN{top:calc(var(--st) + 190px)}.num.usN{bottom:calc(var(--sb) + 200px)}
+/* 軍師一句 */
+.say{position:absolute!important;left:18px;right:18px;bottom:calc(var(--sb) + 82px);display:flex;align-items:center;gap:12px;padding:14px 16px 20px;z-index:20}
+.say .head{--h:64px!important}.say div{display:flex;flex-direction:column;gap:4px}.say b{font-size:17px}.say p{margin:0;font-size:16px}
+.stamp{pointer-events:none;position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(2.4);opacity:0;transition:.45s cubic-bezier(.2,1.4,.4,1);font-size:42px;letter-spacing:.2em;text-indent:.2em;white-space:nowrap;padding:12px 26px;background:#fffaf0;border:3px double var(--gold);border-radius:12px;box-shadow:0 10px 30px #0006;z-index:25}
+.stamp.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.stamp.gone{opacity:0}
+.dim{position:absolute;inset:0;background:#0c1c2699;opacity:0;visibility:hidden;transition:.5s;z-index:10}.dim.on{opacity:1;visibility:visible}
+/* 甲：軍帳二選一 */
+.tent{position:absolute;inset:0;z-index:15;opacity:0;visibility:hidden;transition:.5s}.tent.on{opacity:1;visibility:visible}
+.tent .bust{left:50%;transform:translateX(-50%);top:var(--st);height:44%;width:90%}
+.cards{position:absolute;left:16px;right:16px;bottom:calc(var(--sb) + 76px);height:36%;display:flex;gap:16px}
+.card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;--k:1;transition:transform .25s}
+.card img.ico{width:104px;height:104px;object-fit:contain;max-height:45%}
+.card b{font-size:23px;letter-spacing:.14em}.card small{font-size:14px;color:var(--soft);letter-spacing:.2em;border:1px solid var(--gold);border-radius:20px;padding:2px 12px}
+.card.sel{transform:translateY(-14px) scale(1.04)}.card.sel::after{content:"";position:absolute;inset:-6px;border:3px solid #f0c95e;border-radius:22px;box-shadow:0 0 22px #ffe08a}
+#war:has(.tent.on) .lbl{visibility:hidden}
+/* 乙：沙盤上的兩面令旗 */
+.flag{position:absolute!important;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:136px;height:150px;--k:1.2;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s,transform .4s;transform:translateY(16px)}
+.flag.on{opacity:1;visibility:visible;transform:none}.flag img{width:72px;height:72px;object-fit:contain}.flag b{font-size:19px;letter-spacing:.1em}.flag small{font-size:13px;color:var(--soft);letter-spacing:.2em}
+.flag::before{content:"";position:absolute;left:50%;top:-44px;width:4px;height:42px;border-radius:2px;background:linear-gradient(90deg,#f6e3a8,#a9812a)}
+.flag::after{content:"";position:absolute;left:calc(50% + 4px);top:-44px;width:46px;height:28px;background:linear-gradient(#4fb0c0,#1f6f88);clip-path:polygon(0 0,100% 18%,68% 50%,100% 82%,0 100%)}
+.flag.hold1{left:calc(50% - 148px);bottom:calc(var(--sb) + 84px)}.flag.turn{left:calc(50% + 12px);bottom:calc(var(--sb) + 84px)}
+/* 戰後 */
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:var(--st) 28px calc(var(--sb) + 80px)}
+.end .seal{font-size:38px;letter-spacing:.2em;text-indent:.2em;padding:14px 26px;background:#fffaf0;border:3px double var(--gold);border-radius:12px;white-space:nowrap}
+.end .why{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px}
+.why .plate{justify-content:flex-start;gap:14px;height:56px;--k:1.1;font-size:17px}.why img{width:38px;height:38px;object-fit:contain}
+@media (orientation:landscape){
+ .foe{left:22%;top:20px;height:calc(100% - var(--sb) - 20px);width:34%}
+ .intel{left:44%;right:var(--sr);top:24px;padding:12px 14px 18px;gap:8px}.intel img.ico{width:48px;height:48px}.us{left:44%;right:var(--sr);bottom:calc(var(--sb) + 66px)}.us .head{--h:42px!important}
+ .army img{height:84px}.army.foeA{left:54%;right:3%;top:auto;bottom:calc(var(--sb) + 110px)}.army.ours{left:6%;right:56%;bottom:calc(var(--sb) + 110px)}
+ .fires{left:30%;right:30%;top:42%}.fires.atUs{top:48%;left:2%;right:58%}.fires.atFoe{top:48%;left:58%;right:2%}
+ .num.foeN{left:54%;top:19%}.num.usN{right:54%;top:19%;bottom:auto}
+ .say{left:22%;right:22%;bottom:var(--sb);padding:8px 14px 12px}.say .head{--h:50px!important}
+ .tent .bust{left:13%;transform:none;width:26%;height:auto;top:24px;bottom:calc(var(--sb) + 66px)}
+ .cards{left:40%;right:var(--sr);top:36px;bottom:calc(var(--sb) + 68px);height:auto}.card{gap:6px}
+ .flag{flex-direction:row;gap:8px;height:66px;width:178px}.flag img{width:40px;height:40px}.flag small{display:none}.flag.hold1{left:calc(50% - 192px);bottom:var(--sb)}.flag.turn{left:calc(50% + 14px);bottom:var(--sb)}.flag::before,.flag::after{display:none}
+ .end{flex-direction:row;gap:40px;padding:20px 90px calc(var(--sb) + 40px)}.end .why{width:300px}
+}
+.tmp{font-style:normal;font-size:12px;letter-spacing:.1em;padding:1px 8px;border-radius:9px;background:#fffdf4d9;color:#6b5a34;box-shadow:0 0 0 1px var(--gold);white-space:nowrap;text-indent:0;text-shadow:none}
+</style></head><body><div class="app"></div>
+<script id="imgs" type="application/json">{"camp":"C/gov_strategy@900","field":"T/bg_normal_day@1100",
+"adv":"B/zhuge_liang_bust@460","advH":"Q/zhuge_liang_qhead@128","foeB":"B/zhang_liao_bust@460","foeH":"Q/zhang_liao_qhead@128",
+"u1":"H/zhuge_liang_chibi@180","u2":"H/zhao_yun_chibi@200","u3":"H/gan_ning_chibi@200","f1":"H/zhang_liao_chibi@200","f2":"H/cao_cao_chibi@200",
+"fireS":"N/fire/tex_fire_particles_sheet4@256","fireI":"E/civil_rebellion","shieldI":"E/warfare","turnI":"E/strategy","cav":"E/military_recruitment","wx":"E/natural_disaster","hzH":"Q/huang_zhong_qhead@128","zlH":"Q/zhao_yun_qhead@128","gnH":"Q/gan_ning_qhead@128"}</script>
+<script src="kit.js"></script>
+<script>
+// 展示用假流程。情報高低與將計就計成敗由原型列切換（遊戲裡依情報值與機率決定）。任何文字都不透露對方有沒有軍師。
+const H=location.hash.split(','),HI=H[2]!=='lo',WIN=H[3]!=='lose';
+let app,timers=[],gen=0;
+const later=(ms,f)=>{const g=gen;timers.push(setTimeout(()=>g===gen&&f(),ms))};
+const stop=()=>{gen++;timers.forEach(clearTimeout);timers=[]};
+const bg=(k,c)=>`<div class="bg ${c}" data-bg="${k}"></div>`;
+const RES={block:{seal:'識破火計',ours:0,foe:0,why:[['shieldI','識破火計'],['turnI','已知敵方可能用火計'],['cav','主將能力勝過敵將']]},
+ win:{seal:'將計就計',ours:0,foe:820,why:[['turnI','識破火計'],['fireI','已知敵方可能用火計'],['cav','主將能力勝過敵將']]},
+ lose:{seal:'計中有失',ours:410,foe:0,why:[['turnI','識破火計'],['fireI','反計未成，中了半數火'],['cav','主將能力不如敵將']]},
+ hit:{seal:'中了火計',ours:820,foe:0,why:[['fireI','中了火計'],['wx','情報不足，敵方虛實不明']]}};
+function pre(){const s=$('#pre');s.innerHTML=`${bg('camp','sc')}<div class="wash"></div><div class="wt">出陣之前</div><em class="tmp" style="position:absolute;left:var(--sl);top:calc(var(--st) + 32px);z-index:9">示意・暫代圖</em>${img('foeB','bust foe')}
+ <div class="intel ${HI?'':'unknown'}" data-pc="panel"><img class="ico" src="${src('fireI')}" alt=""><b>${HI?'敵方可能用火計':'情報不足<br>敵方虛實不明'}</b><div class="lamps" aria-label="情報">${[0,1,2,3,4].map(i=>`<i class="${i<(HI?4:1)?'y':''}"></i>`).join('')}</div></div>
+ <div class="us">${head('advH','',{h:52})}${head('zlH','',{h:52})}${head('gnH','',{h:52})}</div>${backBtn('pBack')}<div class="act">${btn('main','出陣','march')}</div>`;skin(s);
+ $('#pBack').onclick=()=>show('home');$('#march').onclick=()=>battle()}
+function field(){return `${bg('field','field')}<div class="army foeA"><span class="lbl">敵軍</span>${img('f1')}${img('f2')}</div><div class="fires none">${'<i class="fire"></i>'.repeat(5)}</div><div class="army ours"><span class="lbl">我軍</span>${img('u2')}${img('u1')}${img('u3')}</div><div class="num foeN"></div><div class="num usN"></div>`}
+const say=(who,text,sub)=>`<div class="say" data-pc="panel">${head(who,'',{h:64})}<div><b>${text}</b>${sub?`<p class="ph">${sub}</p>`:''}</div></div>`;
+function talk(s,html){$$('.say',s).forEach(e=>e.remove());if(html){s.insertAdjacentHTML('beforeend',html);skin(s)}}
+const actBtn=(s,h)=>{const a=$('.act',s);a.innerHTML=h;skin(s)};
+const fires=s=>{$$('.fire',s).forEach(f=>f.style.backgroundImage=`url("${src('fireS')}")`)};
+function stamp(s,text){$$('.stamp',s).forEach(e=>e.remove());s.insertAdjacentHTML('beforeend',`<div class="stamp">${text}</div>`);const e=$('.stamp',s);later(30,()=>e.classList.add('on'));return e}
+function settle(s,kind){if(s.dataset.done)return;s.dataset.done=1;const r=RES[kind],f=$('.fires',s);$$('.tent,.dim,.flag',s).forEach(e=>e.classList.remove('on'));talk(s,'');actBtn(s,'');
+ f.classList.remove('none');f.classList.add(kind==='block'?'out':r.foe?'atFoe':'atUs');
+ later(800,()=>{if(r.foe){$('.foeA',s).classList.add('hurt');const n=$('.foeN',s);n.classList.add('on');roll(n,0,r.foe,900,v=>'敵軍 −'+v)}if(r.ours){$('.ours',s).classList.add('hurt');const n=$('.usN',s);n.classList.add('on');roll(n,0,r.ours,900,v=>'我軍 −'+v)}if(kind==='block')stamp(s,'火計無功');});
+ later(1500,()=>{actBtn(s,btn('main','戰後','after'));$('#after').onclick=()=>post(kind)})}
+function post(kind){const r=RES[kind],s=$('#post');s.innerHTML=`${bg('camp','sc')}<div class="wash"></div><div class="end"><em class="tmp">數字與結果皆示意</em><div class="seal">${r.seal}</div><div class="why">${r.why.map(([k,t])=>`<div class="plate" data-pc="plate">${img(k)}<span>${t}</span></div>`).join('')}</div></div>${backBtn('rBack')}<div class="act">${btn('sub','再打一次','re')}</div>`;skin(s);show('post');
+ $('#rBack').onclick=()=>{pre();show('pre')};$('#re').onclick=()=>battle()}
+
+function battle(){stop();const s=$('#war'),v=app.classList.contains('va')?'a':'b';
+ s.innerHTML=field()+(v==='a'?`<div class="dim"></div><div class="tent">${img('adv','bust')}<div class="cards">
+   <button class="card" data-pc="panel" id="c1">${img('shieldI','ico')}<b>破解</b><small>穩妥</small></button><button class="card" data-pc="panel" id="c2">${img('turnI','ico')}<b>將計就計</b><small>冒險</small></button></div></div>`
+  :`<button class="flag hold1" data-pc="panel" id="c1">${img('shieldI')}<b>破解</b><small>穩妥</small></button><button class="flag turn" data-pc="panel" id="c2">${img('turnI')}<b>將計就計</b><small>冒險</small></button>`)
+  +backBtn('wBack')+'<div class="act"></div>';skin(s);delete s.dataset.done;fires(s);show('war');
+ $('#wBack').onclick=()=>{stop();pre();show('pre')};
+ // 開場：一次只看一件事，5 秒內，可略過
+ let phase=0;const jump=()=>{stop();talk(s,'');$('.fires',s).classList.remove('none');$$('.stamp',s).forEach(e=>e.classList.add('gone'));
+  if(!HI){settle(s,'hit');stamp(s,'中了火計');later(900,()=>$$('.stamp',s).forEach(e=>e.classList.add('gone')))}else choose()};
+ const next=()=>{stop();phase++;
+  if(phase===1){talk(s,say('advH',HI?'軍師示警':'軍師示意','（台詞待補）'));actBtn(s,btn('sub','略過','skip'));$('#skip').onclick=jump;later(1600,next)}
+  else if(phase===2){talk(s,'');$('.fires',s).classList.remove('none');stamp(s,'敵軍火計');later(1200,next)}
+  else{$$('.stamp',s).forEach(e=>e.classList.add('gone'));
+   if(!HI){settle(s,'hit');stamp(s,'中了火計');later(900,()=>$$('.stamp',s).forEach(e=>e.classList.add('gone')));return}
+   actBtn(s,'');const e=stamp(s,'識破！');later(800,()=>{e.classList.add('gone');choose()})}};
+ function choose(){actBtn(s,'');
+  if(v==='b'){$$('.flag',s).forEach(e=>e.classList.add('on'));$('#c1').onclick=()=>settle(s,'block');$('#c2').onclick=()=>settle(s,WIN?'win':'lose');return}
+  $('.dim',s).classList.add('on');$('.tent',s).classList.add('on');let pick=null;
+  const sel=id=>{if(s.dataset.done)return;pick=id;$$('.card',s).forEach(c=>c.classList.toggle('sel',c.id===id));actBtn(s,btn('main','定計','go','glow'));$('#go').onclick=()=>settle(s,pick==='c1'?'block':WIN?'win':'lose')};
+  $('#c1').onclick=()=>sel('c1');$('#c2').onclick=()=>sel('c2')}
+ next()}
+function run(a){app=a;a.innerHTML=lobbyScr('home','出陣','shieldI')+'<section class="scr" id="pre"></section><section class="scr" id="war"></section><section class="scr" id="post"></section>';pre();$('#homeGo').onclick=()=>{pre();show('pre')};show('pre')}
+const link=(v,i,w,t)=>`<a href="#${v},,${i},${w}">${t}</a>`;
+boot('④ 情報戰',{a:{title:'軍帳定計',run},b:{title:'沙盤令旗',run},extra:v=>link(v,HI?'lo':'hi',WIN?'win':'lose',HI?'情報高':'情報低')+link(v,HI?'hi':'lo',WIN?'lose':'win',WIN?'反計成':'反計敗')});
+</script></body></html>
