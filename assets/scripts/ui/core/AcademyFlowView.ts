@@ -31,6 +31,7 @@ import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/Academ
 import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 import { academyOutingMenuView, buildAcademyOutingMenuModel } from './AcademyOutingMenuView';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
+import { ACADEMY_MOOD_STAGES, ACADEMY_MOOD_STAGE_RULES, moodStageOf } from '../../core/systems/nurture/AcademyMood';
 import { academyMoodHintView, buildAcademyMoodHintModel } from './AcademyMoodHintBar';
 import { academyMidtermProgressView, buildAcademyMidtermProgressModel, isAcademyMidtermBarVisible } from './AcademyMidtermProgressBar';
 import { academySummerCampSelectView, buildAcademySummerCampSelectModel, type AcademySummerCampSelectModel } from './AcademySummerCampSelectView';
@@ -291,6 +292,7 @@ export interface AcademyFlowViewState {
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.ledger.source.festival': '風華祭',
     'ui.academy.flow.enroll.err.governor': '正任內政主事，卸下後才能入學',
+    'ui.academy.flow.sess.rest_energy_only': '心情普通時只回體力',
     'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
     'ui.academy.flow.enroll.err.duplicate_person': '同一位武將不能重複上陣，請換掉一張',
     'ui.academy.flow.enroll.need_token_season': '缺入學令：下一季會再發一張，也可以到商城買',
@@ -653,6 +655,12 @@ export function academyFatigueText(lookup: AcademyFlowTextLookup, raw: unknown):
     return academyTextOf(lookup, `${K}sess.fatigue.${fatigueLevel(fatigue)}`, fatigue.consecutiveTraining);
 }
 
+/** 這個心情下休息只回體力、心情不會變（照現行規則與資料判斷，只用來顯示說明） */
+export function restEnergyOnly(mood: number | undefined): boolean {
+    const r = ACADEMY_MOOD_STAGE_RULES;
+    return ACADEMY_MOOD_STAGES.enabled && r.p1.restNormalRisePct === 0 && moodStageOf(mood) === r.normalStage;
+}
+
 export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowTextLookup = IDENTITY_LOOKUP): AcademyFlowViewState {
     const t = (key: string, ...args: (string | number)[]): string => academyTextOf(lookup, K + key, ...args);
     const s = vm.snapshot;
@@ -676,7 +684,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSessEnergy: t('sess.energy_mood', s.energy, energyMax, clampMood(s.mood), t(`sess.mood.${moodTierOf(s.mood).id}`)),
         acLeaveLabel: t('leave'),
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
-        acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max),
+        acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max)
+            + (restEnergyOnly(s.mood) ? `\n${t('sess.rest_energy_only')}` : ''),
         acSessNotice: vm.notice,
         acLineBubble: vm.lineText ?? '',
         acConfirmLabel: t('settle.confirm'),
