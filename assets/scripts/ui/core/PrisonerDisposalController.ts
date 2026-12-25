@@ -76,6 +76,9 @@ export class PrisonerDisposalController {
     private _speech = '';
     private _result: { resolution: PowResolution; line: string } | null = null;
 
+    /** 處置或送禮進行中：連按不能接著處置到下一位 */
+    private _busy = false;
+
     constructor(private readonly _deps: PrisonerDisposalDeps) {}
 
     pending(): PendingPrisoner[] {
@@ -104,7 +107,7 @@ export class PrisonerDisposalController {
     /** 上一位／下一位（只在選擇頁；換人後預設選項重算） */
     cycle(step = 1): void {
         const list = this.pending();
-        if (list.length < 2 || this._phase !== 'choose') return;
+        if (this._busy || list.length < 2 || this._phase !== 'choose') return;
         const current = list.findIndex((p) => p.record.targetUid === this.targetUid);
         const base = current < 0 ? 0 : current;
         this._targetUid = list[(((base + step) % list.length) + list.length) % list.length].record.targetUid;
@@ -114,7 +117,7 @@ export class PrisonerDisposalController {
 
     /** 點選一個處置；不能選的（錢不夠、監獄滿、勸降已失敗）忽略。只改選擇，不執行。 */
     select(decision: PowDecision): boolean {
-        if (this._phase !== 'choose') return false;
+        if (this._busy || this._phase !== 'choose') return false;
         const current = this._resolve();
         if (!current || !this._optionState(current, decision).enabled) return false;
         this._selected = decision;
@@ -128,6 +131,16 @@ export class PrisonerDisposalController {
      * 成功：進結果頁。
      */
     async confirm(): Promise<PowResolution | null> {
+        if (this._busy) return null;
+        this._busy = true;
+        try {
+            return await this._confirm();
+        } finally {
+            this._busy = false;
+        }
+    }
+
+    private async _confirm(): Promise<PowResolution | null> {
         const current = this._resolve();
         if (this._phase !== 'choose' || !current || !this._selected) return null;
         const decision = this._selected;
@@ -161,6 +174,16 @@ export class PrisonerDisposalController {
 
     /** 對女俘虜送禮（沿用舊流程；黃金由這裡從錢包扣） */
     async gift(): Promise<PrisonerGiftResult | null> {
+        if (this._busy) return null;
+        this._busy = true;
+        try {
+            return await this._gift();
+        } finally {
+            this._busy = false;
+        }
+    }
+
+    private async _gift(): Promise<PrisonerGiftResult | null> {
         const current = this._resolve();
         if (!current || this._phase !== 'choose') return null;
         const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
