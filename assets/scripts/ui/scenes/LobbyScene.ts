@@ -7633,7 +7633,11 @@ export class LobbyScene extends Component {
                 void Promise.resolve(fn()).catch((error) => {
                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 俘虜處置失敗', error);
                     services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
-                }).finally(() => this._refreshPrisonerPopup());
+                }).finally(() => {
+                    this._refreshPrisonerPopup();
+                    // 頓悟要等玩家回答才扣款：回答完再重畫一次黃金
+                    void prisoner.whenEpiphanySettled().then(() => this._refreshPrisonerPopup());
+                });
             },
         });
         this._prisonerHost = await this._mountPreviewScreenHost('PrisonerPopupHost', 'prisoner-disposal-screen', [
