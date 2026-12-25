@@ -154,7 +154,7 @@ import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
-import { FindPersonResolver } from '../FindPersonResolver';
+import { FindPersonResolver, backKeyOf } from '../FindPersonResolver';
 import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
 import { LifeFindButton } from './LifeFindButton';
 import type { LifeFindButtonHandle } from './LifeFindButton';
@@ -4958,9 +4958,14 @@ export class LifeProtoScene extends Component {
                     id: a.id, name: this.nameOf(a.id), head: this.headPickOf(a.id).path,
                     skill: this.workText('life.work.send.skill').replace('{0}', skill).replace('{1}', String(req.worker.levelOf(best))),
                     mood: this.workText(`life.work.send.mood.${this.greetMoodFor(req.worker.generalId)}`),
-                    blocked: blocked ? this.workText(workBlockKey(blocked)) : null,
+                    blocked: blocked ? this.missionBusyText(req.worker.generalId) ?? this.workText(workBlockKey(blocked)) : null,
                 };
             })
+            // 出任務的家臣不在街上，仍列出並寫明何時有空
+            .concat(owned.filter((g) => !this.actors.some((a) => this.realIdOfActor(a.id) === g.id)).flatMap((g) => {
+                const busy = this.missionBusyText(g.id);
+                return busy ? [{ id: g.id, name: this.nameOf(g.id), head: this.headPickOf(g.id).path, skill: '', mood: '', blocked: busy }] : [];
+            }))
             .sort((x, y) => Number(!!x.blocked) - Number(!!y.blocked));
         const close = (): void => { delete this.pageClosers['LifeWorkSendPage']; page.close(); };
         const page = LifeWorkSendPage.open(this.node, this.w, this.h, this.t, {
@@ -4969,6 +4974,16 @@ export class LifeProtoScene extends Component {
             go: this.workText('life.work.send.go'), rows,
         }, (id) => { close(); this.sendToWork(id, venueId); }, close);
         this.pageClosers['LifeWorkSendPage'] = close;
+    }
+
+    /** 出任務中的家臣：「正在出任務」＋何時回來；不在任務中回 null */
+    private missionBusyText(realId: string): string | null {
+        const session = services().session;
+        const records = session.occupancyHost.service.query(realId).filter((r) => r.kind === 'hallMission');
+        if (records.length === 0) return null;
+        const at = whereaboutsOf(realId, records, session.gameTime.totalSeasonsElapsed, Date.now());
+        const back = backKeyOf(at);
+        return `${this.workText('life.work.block.on_mission')}，${this.tOrZh(back.backKey, LIFE_WHEREABOUTS_ZH[back.backKey] ?? '').replace('{0}', back.backArgs[0] ?? '')}`;
     }
 
     /** 街上有這家店就回大街看他走過去；沒有（城外的店）就直接開工 */

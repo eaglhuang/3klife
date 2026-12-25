@@ -1096,9 +1096,11 @@ export interface MercenaryDayReport {
 /** 派遣板點列派遣結果（PROG-2-1181） */
 export interface DispatchClickResult {
     ok: boolean;
-    reason?: DispatchStartReason | 'unknown-job' | 'no-general';
+    reason?: DispatchStartReason | 'unknown-job' | 'no-general' | 'on-mission';
     jobName?: string;
     generalName?: string;
+    /** on-mission 時幾季後有空 */
+    backInSeasons?: number;
 }
 
 /** 學府修業中外界時間凍結：任何路徑呼叫 advanceSeason 都會丟這個錯（doc_spec_0524） */
@@ -2411,7 +2413,7 @@ export class GameSession implements AcademyRecordPort {
     private readonly _occupancy: OccupancyService = new OccupancyService({
         readers: {
             governance: () => this._governance.map((a) => this._adaptedOccupancy(a.generalUid, a.task)),
-            hallMission: () => this.hallBusyGeneralIds().map((id) => this._adaptedOccupancy(id, 'hallMission')),
+            hallMission: () => this.hallBusyGeneralIds().map((id) => this._adaptedOccupancy(id, 'hallMission', 0, this._missionBackSeason(id))),
             dispatch: () => this._dispatch.active.map((a) => this._adaptedOccupancy(a.generalId, a.jobId, a.startedAtMs, a.dueAtMs)),
             mercenary: () => this._mercenaries.mercenaries.filter((m) => !!m.generalId).map((m) => this._adaptedOccupancy(m.generalId as string, m.uid)),
             // TODO(第二版)：歷練（doc_spec_1180）尚未實作，轉接器先回空
@@ -7048,7 +7050,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 已陣亡或退役（導師卡）的武將不可派遣（PROG-2-0686） */
     private _isDispatchable(general: { id?: string; status?: string }): boolean {
-        return general.status !== 'dead' && !(general.id && this._assignBlocked(general.id, 'hallDispatch')) && !(general as { isMentorCard?: boolean }).isMentorCard && !(general as { captivity?: unknown }).captivity;
+        return general.status !== 'dead' && !(general.id && this.hallBusyGeneralIds().includes(general.id)) && !(general.id && this._assignBlocked(general.id, 'hallDispatch')) && !(general as { isMentorCard?: boolean }).isMentorCard && !(general as { captivity?: unknown }).captivity;
     }
 
     /** 目前可派遣（不忙碌也不在冷卻）的武將，名冊順序（PROG-2-1186 選將列用） */
@@ -7074,6 +7076,10 @@ export class GameSession implements AcademyRecordPort {
         if (generalId) {
             const chosen = this._roster.getAll().find((g) => g.id === generalId);
             if (!chosen) return { ok: false, reason: 'no-general', jobName: job.name };
+            if (this.hallBusyGeneralIds().includes(chosen.id)) {
+                const back = this._missionBackSeason(chosen.id);
+                return { ok: false, reason: 'on-mission', jobName: job.name, generalName: chosen.name, ...(back !== null ? { backInSeasons: back - this._clock.state.totalSeasonsElapsed } : {}) };
+            }
             const result = this.startDispatchJob(job, chosen.id, nowMs);
             if (!result?.ok) return { ok: false, reason: result?.reason ?? 'no-general', jobName: job.name, generalName: chosen.name };
             return { ok: true, jobName: job.name, generalName: chosen.name };
@@ -7750,6 +7756,15 @@ export class GameSession implements AcademyRecordPort {
         return this._missionService ? this._missionService.busyGeneralIds() : [];
     }
 
+    /** 任務回來的季序；已到期或查不到回 null（不編時間） */
+    private _missionBackSeason(generalId: string): number | null {
+        const season = this._missionService?.returnSeasons()[generalId];
+        return season !== undefined && season > this._clock.state.totalSeasonsElapsed ? season : null;
+    }
+
+    /** 「幾小時後回來」的顯示字；ServiceLoader 掛 i18n，沒掛用中文 */
+    public backHoursText: (hours: number) => string = (hours) => `約 ${hours} 小時後回來`;
+
     /** 所有名冊武將在任務判定當下的事實：全員，不可派者附全部原因（任務中、培育中、未畢業、被囚、受傷…） */
     public missionGeneralFacts(): MissionGeneralFacts[] {
         const nurturing = this._nurturingIds();
@@ -7766,6 +7781,9 @@ export class GameSession implements AcademyRecordPort {
             if (!occupied.allowed) block.push(occupied.blockedBy?.kind === 'nursing' ? 'nursing' : occupied.blockedBy?.kind === 'mentorAssign' ? 'mentor' : 'occupied');
             if (this._sortieSupport.strategistUid === g.id || this._sortieSupport.deputyUid === g.id) block.push('on-sortie');
             if (this._travel?.targetId === g.id) block.push('traveling');
+            // 派遣板打工中的不能再接任務（先接的算）；已同時進行的舊存檔兩邊照常做完
+            const job = this._dispatch.active.find((a) => a.generalId === g.id && a.dueAtMs > Date.now());
+            if (job) block.push('working');
             const view = percentView(g);
             const raw = view as unknown as Record<string, unknown>;
             const stat = (key: MissionStatKey): number | undefined => {
@@ -7780,6 +7798,7 @@ export class GameSession implements AcademyRecordPort {
                 stats: { str: stat('str'), lea: stat('lea'), int: stat('int'), pol: stat('pol'), cha: stat('cha') },
                 tags: [raw.careerClass, raw.role].filter((t): t is string => typeof t === 'string' && t.length > 0),
                 block,
+                ...(job ? { blockNote: this.backHoursText(Math.max(1, Math.ceil((job.dueAtMs - Date.now()) / 3600000))) } : {}),
             };
         });
     }

@@ -30,6 +30,7 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
     'life.work.grade.flop': '搞砸了',
     'life.work.no.no_job': '這家店現在不缺人手',
     'life.work.no.closed': '第一次發薪後，店家才開始招工',
+    'life.work.block.on_mission': '正在出任務',
     'life.work.no.busy': '人不在城裡，叫不回來打工',
     'life.work.no.tired': '累癱了，先去睡一覺',
     'life.work.no.quota': '這季已經打滿工了',

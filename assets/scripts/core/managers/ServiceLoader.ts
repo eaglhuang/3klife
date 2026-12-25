@@ -269,6 +269,10 @@ export class ServiceLoader {
      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
      */
     public initialize(hostNode?: Node): void {
+        this.session.backHoursText = (hours) => {
+            const text = this.i18n.t('life.where.back_hours', String(hours));
+            return text === 'life.where.back_hours' ? `約 ${hours} 小時後回來` : text;
+        };
         // 放最前面：LoginScene 先不帶節點初始化過，之後的呼叫會提早返回。只有帶節點（遊戲場景）才接，且只接一次
         if (hostNode) wireResourceHub(this.resource);
         if (this.initialized) {
