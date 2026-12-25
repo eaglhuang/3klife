@@ -32,7 +32,9 @@
 .sheet{overflow:hidden!important}.sheet>.in{overflow-y:auto;min-height:0;scrollbar-width:none}.sheet hr{display:none}.sheet.on{opacity:1;visibility:visible;transform:none}.sheet h3{margin:0;font-size:20px;letter-spacing:.3em;text-align:center}
 .shade{position:absolute;inset:0;background:#17323f66;opacity:0;visibility:hidden;transition:.3s;z-index:10}.shade.on{opacity:1;visibility:visible}
 .quad.yr{grid-template:64px 1fr 1fr/1fr 1fr}.quad.yr .tile:first-child{grid-column:1/-1;flex-direction:row;gap:14px}.quad.yr .tile:first-child img{width:40px;height:40px}.quad.yr .tile:first-child b{font-size:20px}
-/* 典禮與榜單 */
+/* 典禮與榜單：名次依序揭曉，點一下全部亮出 */
+.reveal{position:absolute;inset:0;z-index:35}.flow-on .back{z-index:36}
+.shown .step,.shown .rk{animation:none!important}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex:none;margin-top:10px}
 .step{width:30%;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .6s backwards}
 .step:nth-child(1){animation-delay:.5s}.step:nth-child(2){animation-delay:.9s}.step:nth-child(3){animation-delay:.2s}
@@ -66,6 +68,13 @@
  .sui{flex-direction:row;top:calc(var(--st) + 46px);left:calc(var(--sl) + 66px);right:calc(var(--sr) + 138px);bottom:var(--sb)}
  .fam{flex-direction:column;align-items:center;gap:4px}.fam .pt{width:100%;flex:1;height:auto;min-height:0}.fam .tx{flex:none;align-items:center;gap:2px}.fam .tx b{font-size:17px}
 }
+@media (orientation:portrait) and (max-height:700px){
+ .body{gap:9px;padding:8px 4px 10px;top:calc(var(--st) + 36px)}
+ .money{gap:12px}.coin{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;padding:9px 0 11px}.coin img{grid-row:1/3;width:36px;height:36px}.coin b{font-size:26px}
+ .card{min-height:96px;gap:3px;padding:6px 4px 9px}.card>img{width:34px;height:34px}
+ .fold>button{height:42px;font-size:16px}.fold>button img{width:28px;height:28px}
+ .rank{gap:7px}.rk{height:46px}
+}
 </style></head><body><div class="app"></div>
 <script id="imgs" type="application/json">{"room":"C/gov_dais@900","hall":"C/gov_library@900",
 "silver":"I/item_oracle_token","grain":"S/farming","jade":"P/jade_finished",
@@ -85,7 +94,7 @@ const SEC={
  battle:['win','本季戰報','2 勝 1 敗',line('戰鬥','2 勝 1 敗')+line('內政：農耕','糧草 +120')+line('差事','完成 3 件，成功 2 件')+line('官職','晉升一階')],
  people:['up','人口與民心','民心 +3',line('人口','12,400 → 12,720')+line('民心','62 → 65')+line(head('zl','趙雲',{h:34}),'（台詞待補）')],
  world:['news','天下事','2 則',line('三國小報','（小報內容待補）')+line('三國季報','（季報內容待補）')]};
-let app,stage=0,at=0,pick=-1,doneT=0;const mark=()=>at=performance.now(),early=()=>performance.now()-at<700; // stage：0 待結算、1 典禮、2 提親、3 完成
+let app,stage=0,at=0,pick=-1,doneT=0,revealT=0;const mark=()=>at=performance.now(),early=()=>performance.now()-at<700; // stage：0 待結算、1 典禮、2 提親、3 完成
 const hd=t=>`<div class="hd"><h1>${t}</h1><em class="tmp">示意・暫代圖</em></div>`;
 const bg=s=>`<div class="bg sc" data-bg="${s}"></div><div class="wash"></div>`;
 const coins=()=>`<div class="money">${MONEY.map(([k,n,v])=>`<div class="coin" data-pc="panel">${img(k)}<b data-v="${v}">0</b><small>${n}</small></div>`).join('')}</div>`;
@@ -93,7 +102,7 @@ const cards=()=>`<div class="cards">${CARDS.map(([k,t,h,n])=>`<div class="card" 
 const rollAll=s=>$$('[data-v]',s).forEach(e=>roll(e,0,+e.dataset.v,1000,n=>'+'+n.toLocaleString('en-US')));
 const secs=()=>(YEAR?['annual','battle','people','world']:['battle','people','world']);
 
-function lobby(){clearTimeout(doneT);mark();const s=$('#home');s.innerHTML=`<div class="bg lobbybg"></div><div class="btn capsule when" data-pc="capsule">${stage===3?NEXT:SEASON}</div><div class="act">${btn('main',stage===0?(YEAR?'過年':'下一季'):stage===3?'再看一次':'接著辦','go','glow')}</div>`;skin(s);lobbyBg();show('home');
+function lobby(){clearTimeout(doneT);clearTimeout(revealT);mark();const s=$('#home');s.innerHTML=`<div class="bg lobbybg"></div><div class="btn capsule when" data-pc="capsule">${stage===3?NEXT:SEASON}</div><div class="act">${btn('main',stage===0?(YEAR?'過年':'下一季'):stage===3?'再看一次':'接著辦','go','glow')}</div>`;skin(s);lobbyBg();show('home');
  $('#go').onclick=()=>{if(early())return;if(stage===3){stage=0;pick=-1;lobby();return}stage===0?report():stage===1?ceremony():suitors()}}
 function burst(){const c=document.createElement('canvas');c.className='dust';c.style.zIndex=60;app.append(c);dust(c,60,true,[innerWidth/2,innerHeight*.6,innerWidth*.6]);setTimeout(()=>c.remove(),2000)}
 function collect(){if(stage!==0||early())return;burst();if(YEAR){stage=1;ceremony()}else{stage=3;lobby()}}
@@ -116,12 +125,18 @@ function pageB(){const s=$('#flow');const T=[['gift','成果','3','cards'],['sil
 // ───────── 換年：典禮＋天下名門榜（一頁） ─────────
 // 分數依年終榜設定的名門基準（第 2 年 1250 × 補位比例）；我家分數為示意。
 const RANK=[['審','審配家',1375],['我','我家',1290],['沮','沮授家',1275],['張','張昭家',1188],['陳','陳登家',1063]];
+// 第 n 名幾秒亮相：第 5、4 名先到，第 3、2 名接著，第 1 名最後
+const WHEN={5:0,4:.2,3:.6,2:1.3,1:2.2},REVEAL=2700;
 const face=(c,me,h)=>me?head('me','',{h}):`<span class="seal" style="--h:${h}px">${c}</span>`;
 const prize=()=>`<div class="prize">${[['silver',1200],['jade',80]].map(([k,v])=>`<div>${img(k)}<b data-v="${v}">0</b></div>`).join('')}</div>`;
-function ceremony(){mark();const s=$('#flow'),a=app.dataset.v==='a';
- const podium=`<div class="podium">${[[1,86],[0,116],[2,66]].map(([i,h])=>{const[c,n,v]=RANK[i];return `<div class="step ${i===1?'me':''}">${face(c,i===1,56)}<span>${n}</span><div class="ped" style="height:${h}px"><b>${i+1}</b>${v}</div></div>`}).join('')}</div>`;
- const list=(from)=>`<div class="rank">${RANK.slice(from).map(([c,n,v],j)=>`<div class="rk ${n==='我家'?'me':''}" data-pc="plate" style="animation-delay:${(RANK.length-from-j)*.18}s"><b>${from+j+1}</b>${face(c,n==='我家',38)}<span>${n}</span><em>${v}</em></div>`).join('')}</div>`;
- s.innerHTML=bg('hall')+hd('年終典禮・名門榜')+`<div class="body">${a?`<div class="wide">${podium}</div>${list(3)}`:list(0)}${prize()}</div>${backBtn('bk')}<div class="act">${btn('main','領賞','ok','glow')}</div>`;skin(s);show('flow');rollAll(s);
+function ceremony(){mark();clearTimeout(revealT);const s=$('#flow'),a=app.dataset.v==='a';
+ const podium=`<div class="podium">${[[1,86],[0,116],[2,66]].map(([i,h])=>{const[c,n,v]=RANK[i];return `<div class="step ${i===1?'me':''}" style="animation-delay:${WHEN[i+1]}s">${face(c,i===1,56)}<span>${n}</span><div class="ped" style="height:${h}px"><b>${i+1}</b>${v}</div></div>`}).join('')}</div>`;
+ const list=(from)=>`<div class="rank">${RANK.slice(from).map(([c,n,v],j)=>`<div class="rk ${n==='我家'?'me':''}" data-pc="plate" style="animation-delay:${WHEN[from+j+1]}s"><b>${from+j+1}</b>${face(c,n==='我家',38)}<span>${n}</span><em>${v}</em></div>`).join('')}</div>`;
+ s.innerHTML=bg('hall')+hd('年終典禮・名門榜')+`<div class="body flow-on">${a?`<div class="wide">${podium}</div>${list(3)}`:list(0)}${prize()}</div>${backBtn('bk')}<div class="act">${btn('main','領賞','ok','glow')}</div>`;skin(s);show('flow');
+ // 揭曉中蓋一層：點哪裡都只是略過，不會誤領
+ const veil=document.createElement('div');veil.className='reveal';s.append(veil);$('#bk').style.zIndex=36;
+ const open=()=>{if(!veil.isConnected)return;veil.remove();mark();$('.body',s).classList.add('shown');rollAll(s)};
+ veil.onclick=()=>open();revealT=setTimeout(()=>{if(veil.isConnected){veil.remove();rollAll(s)}},REVEAL);
  $('#bk').onclick=lobby;$('#ok').onclick=()=>{if(stage!==1||early())return;burst();stage=2;suitors()}}
 // ───────── 換年：三家提親（一頁） ─────────
 const FAM=[['陳登家','p1','聘禮 銀兩 800','才學見長'],['張昭家','p2','聘禮 銀兩 1,200','理家見長'],['審配家','p3','聘禮 銀兩 2,000','名望最高']];

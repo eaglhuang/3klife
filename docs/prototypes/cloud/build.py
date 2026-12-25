@@ -15,6 +15,9 @@ CSS = (HERE / 'kit.css').read_text('utf-8')
 PRE = dict(re.findall(r"(\w):'([^']+/)'", KIT.split('const PRE=')[1].split('};')[0]))
 BASE = dict(re.findall(r"(\w+):'([^']+)'", KIT.split('Object.assign({')[1].split('}')[0]))
 LOSSLESS = {'pc', 'pn'}
+# 遊戲字型缺字時的補字來源（思源宋體，OFL）；找不到就用裝置的系統字
+FALLBACK = [pathlib.Path('/usr/share/fonts/opentype/noto/NotoSerifCJK-Medium.ttc'),
+            pathlib.Path('C:/Windows/Fonts/NotoSerifCJKtc-Medium.otf')]
 
 
 @functools.lru_cache(maxsize=None)
@@ -32,18 +35,8 @@ def uri(key, val):
     return 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
-def font(text):
-    try:
-        from fontTools import subset
-        from fontTools.ttLib import TTFont
-    except ImportError:
-        print('  沒有 fonttools，略過字型內嵌')
-        return ''
-    chars = {c for c in text if ord(c) > 31}
-    f = TTFont(FONT)
-    lost = sorted(c for c in chars if ord(c) > 0x2E80 and ord(c) not in f.getBestCmap())
-    if lost:
-        print('  字型缺字（會改用系統字）：', ''.join(lost))
+def face(f, chars, extra=''):
+    from fontTools import subset
     s = subset.Subsetter()
     s.populate(text=''.join(chars))
     s.subset(f)
@@ -51,7 +44,36 @@ def font(text):
     buf = io.BytesIO()
     f.save(buf)
     b = base64.b64encode(buf.getvalue()).decode()
-    return '@font-face{font-family:GameSerif;src:url(data:font/woff2;base64,' + b + ')}\n'
+    return '@font-face{font-family:GameSerif;src:url(data:font/woff2;base64,' + b + ')' + extra + '}\n'
+
+
+def font(text):
+    try:
+        from fontTools import subset  # noqa: F401
+        from fontTools.ttLib import TTFont, TTCollection
+    except ImportError:
+        print('  沒有 fonttools，略過字型內嵌')
+        return ''
+    chars = {c for c in text if ord(c) > 31}
+    f = TTFont(FONT)
+    lost = sorted(c for c in chars if ord(c) > 0x2E80 and ord(c) not in f.getBestCmap())
+    css = face(f, chars)
+    if lost:
+        src = next((p for p in FALLBACK if p.exists()), None)
+        if src is None:
+            print('  字型缺字，找不到補字來源（會改用系統字）：', ''.join(lost))
+            return css
+        if src.suffix == '.ttc':
+            faces = TTCollection(src).fonts
+            extra = next(x for x in faces if ' TC' in x['name'].getDebugName(1))
+        else:
+            extra = TTFont(src)
+        still = [c for c in lost if ord(c) not in extra.getBestCmap()]
+        if still:
+            print('  補字來源也沒有：', ''.join(still))
+        css += face(extra, set(lost), ';unicode-range:' + ','.join(f'U+{ord(c):X}' for c in lost))
+        print('  已補字', len(lost) - len(still), '個')
+    return css
 
 
 OUT.mkdir(parents=True, exist_ok=True)

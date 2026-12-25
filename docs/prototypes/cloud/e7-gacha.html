@@ -15,7 +15,7 @@
 .gc .bk i{width:52%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#ffe9a8;box-shadow:0 0 0 1.5px var(--gold2),inset 0 0 14px #ffe08a55}
 .gc .fc{opacity:0;background:linear-gradient(#fffef9,#eef4ee);box-shadow:0 0 0 1.5px var(--gold),0 6px 10px #3a2a1044}
 .gc.up .bk{opacity:0}.gc.up .fc{opacity:1}
-.gc.turn{animation:turn .4s ease-in-out}@keyframes turn{50%{transform:scaleX(.04) translateY(-6px)}}
+.gc.turn{animation:turn .4s linear}@keyframes turn{0%{transform:perspective(900px) rotateY(0)}49.9%{transform:perspective(900px) rotateY(90deg)}50%{transform:perspective(900px) rotateY(-90deg)}100%{transform:perspective(900px) rotateY(0)}}
 .fc img{position:absolute;left:0;width:100%;top:0;height:calc(100% - 34px);object-fit:cover;object-position:50% 8%}
 .fc b{position:absolute;left:0;right:0;bottom:15px;text-align:center;font-size:14px;letter-spacing:.08em;line-height:1.2;white-space:nowrap}
 .fc small{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;letter-spacing:.2em;color:var(--soft);line-height:1.2}
@@ -31,7 +31,9 @@
 .one .gc{width:100%;height:100%}.one .fc img{height:calc(100% - 74px)}.one .fc b{font-size:28px;bottom:30px}.one .fc small{font-size:15px;bottom:9px}.one .bk i{font-size:52px}
 .left{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 74px);text-align:center;font-size:14px;color:var(--soft);letter-spacing:.2em}
 .deal .grid,.deal .one{cursor:pointer}
-.hint{position:absolute;left:var(--sl);top:calc(var(--st) + 28px);font-size:13px;letter-spacing:.2em;color:var(--soft)}
+.hint{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 68px);text-align:center;font-size:21px;letter-spacing:.3em;text-indent:.3em;pointer-events:none;text-shadow:0 0 8px #fff,0 0 3px #fff}
+.grid.pick{bottom:calc(var(--sb) + 110px)}
+.act .btn small{display:block;font-size:11px;letter-spacing:.1em;color:var(--soft);line-height:1.1}.act #re{flex-direction:column;gap:1px}
 /* 最高獎全螢幕亮相 */
 .big{background:radial-gradient(110% 70% at 50% 42%,#2c5a6b,#0b2833);color:#fff6dd;cursor:pointer}
 .big .beam{position:absolute;left:50%;top:-4%;width:150%;height:90%;transform:translateX(-50%);background:linear-gradient(#fff8d8aa,#ffe08a00 90%);clip-path:polygon(40% 0,60% 0,90% 100%,10% 100%);animation:beam .8s ease-out}@keyframes beam{from{opacity:0}}
@@ -53,7 +55,7 @@
  .act{flex-direction:column;align-items:flex-end}.act .btn.main,.act .btn.sub{min-width:112px}
  .big .fig{left:0;width:58%;top:8px;height:calc(100% - 8px)}.big .nm{left:52%;bottom:44%}.big p{left:52%}
  .lockin .gc{top:14px;bottom:var(--sb);left:36%}.lockin h2{left:52%;bottom:48%}
- .hint{left:auto;right:var(--sr)}
+ .grid.pick{bottom:var(--sb)}.hint{left:auto;right:var(--sr);bottom:calc(var(--sb) + 128px);font-size:17px;letter-spacing:.15em;text-indent:0}
 }
 @media (orientation:landscape) and (max-width:700px){.tray{width:180px;gap:4px;grid-auto-rows:46px}.left{width:180px}}
 </style></head><body><div class="app"></div>
@@ -107,7 +109,7 @@ function skipAll(){if(phase!=='deal'||hot())return;stop();n=9;$$(`#play ${V==='a
 function finish(){stop();arm();n=10;phase='pick';sel=-1;if(V==='b'){page();return}$$('#play .grid .gc').forEach(e=>flip(e));$('#play').classList.remove('deal');picking()}
 function picking(){const g=$('#play .grid');g.classList.add('pick');$$('.gc',g).forEach(e=>{flip(e,false);e.classList.toggle('sel',+e.dataset.i===sel);e.onclick=()=>{sel=+e.dataset.i;picking()}});
  $('#play .hint')?.remove();if(sel<0)$('#play').insertAdjacentHTML('beforeend','<div class="hint">點一位定下</div>');
- const a=$('#play .act');a.innerHTML=btn('sub','重抽','re')+(sel<0?'':btn('main','定下','ok','glow'));skin(a);
+ const a=$('#play .act');a.innerHTML=btn('sub','重抽<small>不限次數</small>','re')+(sel<0?'':btn('main','定下','ok','glow'));skin(a);
  $('#re').onclick=()=>{if(hot())return;armed=0;round++;phase='idle';n=0;sel=-1;page();start()};$('#ok')&&($('#ok').onclick=lock)}
 function lock(){if(phase!=='pick'||sel<0||hot())return;arm();phase='locked';const c=hand()[sel],o=document.createElement('div');o.className='ov lockin';
  o.innerHTML=`${card(c,sel,'div')}<h2>就此定下</h2><canvas class="dust"></canvas><div class="act">${btn('main','啟程','go','glow')}</div>`;app.append(o);skin(o);flip($('.gc',o),false);void o.offsetWidth;o.classList.add('on');
