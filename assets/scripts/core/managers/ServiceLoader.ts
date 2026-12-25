@@ -509,6 +509,11 @@ export class ServiceLoader {
         return this.saveService?.reattachedFromSwap() ?? false;
     }
 
+    /** 存檔是否暫停中（畫面端常駐提示用） */
+    public get saveBlocked(): boolean {
+        return this.saveService?.saveBlocked ?? false;
+    }
+
     /** 讀不出舊檔、玩家二次確認重新開始（見 PlayerSaveService.abandonUnreadableSave） */
     public async abandonUnreadableSave(): Promise<boolean> {
         return (await this.saveService?.abandonUnreadableSave()) ?? false;
