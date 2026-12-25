@@ -41,7 +41,7 @@
 .actor.lost{filter:drop-shadow(0 6px 6px #0005) saturate(.55);rotate:-9deg}
 .actor.sway{animation:sway 1.6s ease-in-out infinite}@keyframes sway{25%{rotate:-7deg}75%{rotate:7deg}}
 .actor.hop{animation:hop .7s 3}@keyframes hop{50%{translate:-50% -18px}}
-.kid{position:absolute;left:var(--x);bottom:var(--floor);height:calc(var(--h)*.6);translate:-50% 0;filter:drop-shadow(0 8px 6px #0006);animation:pop .5s .6s both}
+.kid{position:absolute;left:var(--x);bottom:var(--floor);height:calc(var(--h)*.64);translate:-50% 0;filter:drop-shadow(0 8px 6px #0006);animation:pop .5s .6s both}
 /* 心情與原因 */
 .mood{position:absolute;left:var(--x);bottom:calc(var(--floor) + var(--h) - 8px);translate:-50% 0;z-index:8;display:flex;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s)}
 .face{display:block;width:62px;height:62px;flex:none;filter:drop-shadow(0 3px 4px #0005)}
@@ -62,7 +62,6 @@
 .paused #world *,.paused #ghost *{animation-play-state:paused!important}
 .paused #world .mood{scale:1.12;z-index:9}
 .pz{position:absolute;left:50%;top:calc(var(--st) + 150px);translate:-50% 0;z-index:30;font-size:14px;letter-spacing:.2em;background:#17445Ad9;color:#fff;border-radius:20px;padding:4px 16px;pointer-events:none}
-.hearts{position:absolute;left:var(--x);bottom:calc(var(--floor) + var(--h));font-size:28px;color:#B0567C;translate:-50% 0;animation:float 2.2s ease-out infinite;animation-delay:var(--d,0s);opacity:0}@keyframes float{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
 /* 送禮三選一 */
 .gifts{position:absolute;left:var(--sl);right:var(--sr);bottom:calc(var(--sb) + 72px);z-index:25;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .gifts button{--k:1;height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:17px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
@@ -89,7 +88,7 @@
  .timer{left:36%;right:36%;bottom:6px}
  .hook{top:44%;padding:12px 22px 20px}.hook .head{--h:52px!important}.hook img{width:52px;height:52px}
 }
-@media (orientation:portrait) and (max-height:700px){.gifts button{height:108px}.gifts img{width:52px;height:52px}.hint9{bottom:calc(var(--sb) + 188px)}.face{width:50px;height:50px}}
+@media (orientation:portrait) and (max-height:700px){.hook{top:37%}.gifts button{height:108px}.gifts img{width:52px;height:52px}.hint9{bottom:calc(var(--sb) + 188px)}.face{width:50px;height:50px}}
 </style></head><body>
 <div class="app"><section class="scr on" id="day9">
  <div class="scene" id="s1"></div><div class="scene" id="s2" style="opacity:0"></div><div class="tint" id="tint"></div>
@@ -132,10 +131,12 @@ const bars=(a,b)=>`<div class="bars9"><div>${who('zfA')}<i><b data-w="${a}"></b>
 // 每一刻：t 時段、bg 場景、ms 停留、html 畫面
 // 骨架：life-hero-routines-40「勇猛」四組。早上走前鋒（rt_01），送的禮物決定下午換到哪一組
 const ROUTINE={base:'rt_01',wine:'rt_03',spear:'rt_02',book:'rt_04'};
-// 孩子：倉庫沒有孩童立繪，先畫剪影（暫代圖）
-RAW.kid='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120" fill="#3D5A66" stroke="#E9CF8C" stroke-width="2.5" stroke-linejoin="round"><circle cx="21" cy="17" r="10"/><circle cx="59" cy="17" r="10"/><circle cx="40" cy="36" r="24"/><path d="M27 58h26l15 46H12z"/><path d="M27 64 10 82l6 6 16-12M53 64l17 18-6 6-16-12"/><path d="M25 104h11v12H25zM44 104h11v12H44z"/></svg>');
+// 孩子：倉庫沒有孩童立繪，這張是為原型畫的原創簡圖（暫代圖）
+const svgUri=t=>'data:image/svg+xml;base64,'+btoa(t);
+RAW.kid=svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 158"><g stroke="#4A3526" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M42 142h14v12H38zM64 142h14l4 12H64z" fill="#5B4636"/><path d="M40 92h40l12 52H28z" fill="#7FB8B0"/><path d="M48 92l12 16 12-16" fill="#FFF7E6"/><path d="M36 118h48l2 9H34z" fill="#E3C15E"/><path d="M42 96 24 116l8 8 14-14M78 96l18 20-8 8-14-14" fill="#7FB8B0"/><circle cx="26" cy="122" r="6" fill="#F7D9BE"/><circle cx="94" cy="122" r="6" fill="#F7D9BE"/><circle cx="27" cy="22" r="14" fill="#3A2A22"/><circle cx="93" cy="22" r="14" fill="#3A2A22"/><path d="M20 30l14 6M100 30l-14 6" stroke="#B9506B" stroke-width="5"/><circle cx="60" cy="56" r="40" fill="#F7D9BE"/><path d="M20 56C18 26 38 14 60 14s42 12 40 42C92 44 84 40 76 36c-6 8-24 12-56 20z" fill="#3A2A22"/><circle cx="45" cy="63" r="5" fill="#3A2A22" stroke="none"/><circle cx="75" cy="63" r="5" fill="#3A2A22" stroke="none"/><circle cx="47" cy="61" r="1.8" fill="#fff" stroke="none"/><circle cx="77" cy="61" r="1.8" fill="#fff" stroke="none"/><circle cx="34" cy="73" r="6" fill="#EE9C9C" stroke="none" opacity=".7"/><circle cx="86" cy="73" r="6" fill="#EE9C9C" stroke="none" opacity=".7"/><path d="M52 76q8 8 16 0" fill="none"/></g></svg>');
+RAW.kidFace=svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 2 108 108"><g stroke="#4A3526" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="27" cy="22" r="14" fill="#3A2A22"/><circle cx="93" cy="22" r="14" fill="#3A2A22"/><path d="M20 30l14 6M100 30l-14 6" stroke="#B9506B" stroke-width="5"/><circle cx="60" cy="56" r="40" fill="#F7D9BE"/><path d="M20 56C18 26 38 14 60 14s42 12 40 42C92 44 84 40 76 36c-6 8-24 12-56 20z" fill="#3A2A22"/><circle cx="45" cy="63" r="5" fill="#3A2A22" stroke="none"/><circle cx="75" cy="63" r="5" fill="#3A2A22" stroke="none"/><circle cx="47" cy="61" r="1.8" fill="#fff" stroke="none"/><circle cx="77" cy="61" r="1.8" fill="#fff" stroke="none"/><circle cx="34" cy="73" r="6" fill="#EE9C9C" stroke="none" opacity=".7"/><circle cx="86" cy="73" r="6" fill="#EE9C9C" stroke="none" opacity=".7"/><path d="M52 76q8 8 16 0" fill="none"/></g></svg>');
 const kid=x=>`<div class="kid" style="--x:${x}"><img src="${src('kid')}" style="height:100%" alt="">${nm('孩子')}</div>`;
-const kidA=()=>head('kid','',{h:38});
+const kidA=()=>head('kidFace','',{h:44});
 const face2=(x,k,h=78,n='')=>`<div class="mood" style="--x:${x};--d:1.2s">${head(k,'',{full:1,h})}${nm(n)}</div>`;
 const START=[
  {t:'morning',bg:'home',ms:5000,html:()=>actor('zf','42%','rise nospear')+mood('sleepy','42%',.3)+`<div class="mood" style="--x:68%;--d:2.4s">${cause(img('wine'))}${cause('<span class="no">'+img('purse')+'</span>')}</div>`},
