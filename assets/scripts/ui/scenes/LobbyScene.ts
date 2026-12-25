@@ -21,6 +21,7 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
+import { academyTraitName } from '../core/AcademyTraitName';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
@@ -2206,6 +2207,7 @@ export class LobbyScene extends Component {
             view: () => ({
                 lookup: (key: string): string => services().i18n.t(key),
                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+                traitName: (id) => academyTraitName(id, (key) => services().i18n.t(key)),
             }),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
             // 結業後用剩餘學識點買戰法（PROG-2-11575）：候選取自檔位表（奧義、已學會由控制器擋），授予走 skill.grant
