@@ -1,0 +1,166 @@
+{
+  "task": "onboarding-portrait-1226",
+  "requests": [
+    {
+      "key": "ui.onboarding.fate.label",
+      "zhTW": "上方資源列",
+      "screen": "onboarding",
+      "maxWidth": 6,
+      "note": "改字：新手直版頁，指向上方資源列的標籤。"
+    },
+    {
+      "key": "ui.onboarding.fate.action",
+      "zhTW": "盯緊上方金玉糧，夠了再行動！",
+      "screen": "onboarding",
+      "maxWidth": 16,
+      "note": "改字：新手直版頁說明，只講金、玉、糧三種資源，不提兵。語氣輕快、催促式。"
+    },
+    {
+      "key": "ui.onboarding.growth.label",
+      "zhTW": "下方「出征」",
+      "screen": "onboarding",
+      "maxWidth": 6,
+      "note": "改字：新手直版頁，指向底部「出征」按鈕的標籤。"
+    },
+    {
+      "key": "ui.onboarding.growth.action",
+      "zhTW": "點下方「出征」，去敲響第一聲戰鼓。",
+      "screen": "onboarding",
+      "maxWidth": 18,
+      "note": "改字：新手直版頁說明，兩行內。「出征」為底部按鈕名，譯文須與按鈕名一致。"
+    },
+    {
+      "key": "ui.onboarding.legacy.text",
+      "zhTW": "記得偶爾點開下方「武將」看看夥伴。",
+      "screen": "onboarding",
+      "maxWidth": 18,
+      "note": "改字：新手直版頁說明，兩行內。「武將」為底部按鈕名，譯文須與按鈕名一致。"
+    },
+    {
+      "key": "ui.onboarding.legacy.label",
+      "zhTW": "下方「武將」",
+      "screen": "onboarding",
+      "maxWidth": 6,
+      "note": "改字：新手直版頁，指向底部「武將」按鈕的標籤。"
+    },
+    {
+      "key": "ui.onboarding.legacy.action",
+      "zhTW": "想認識麾下好漢，就點下方「武將」。",
+      "screen": "onboarding",
+      "maxWidth": 18,
+      "note": "改字：新手直版頁說明，兩行內。「武將」為底部按鈕名，譯文須與按鈕名一致。"
+    },
+    {
+      "key": "ui.onboarding.sortie_hint",
+      "zhTW": "點「出征」，對面都在門口等啦！",
+      "screen": "onboarding",
+      "maxWidth": 16,
+      "note": "改字：新手直版頁提示，已去掉原角色名前綴，畫面不出現角色名。語氣輕快。"
+    },
+    {
+      "key": "ui.onboarding.start",
+      "zhTW": "啟動宿命轉蛋",
+      "screen": "onboarding",
+      "maxWidth": 8,
+      "note": "改字：新手開場頁主按鈕，與樣稿按鈕名一致。動詞式、短。"
+    },
+    {
+      "key": "ui.opening.starter_child_hint",
+      "zhTW": "少年名將「{0}」前來投靠～ 年滿 15 歲可入學府，記得到時送他去念書囉！",
+      "screen": "opening",
+      "maxWidth": 40,
+      "note": "改字：開場獲得少年名將的提示，{0} 為武將名，須保留。少年年齡一律 15 歲，不可寫 14 歲或年底滿 15。"
+    },
+    {
+      "key": "ui.general.basics.youth_tag_wait",
+      "zhTW": "少年名將，年滿 15 歲可入學府",
+      "screen": "general-detail",
+      "maxWidth": 16,
+      "note": "改字：武將詳情頁少年標籤（尚未達入學年齡）。年齡一律 15 歲，不可寫年底滿 15。"
+    },
+    {
+      "key": "ui.onboarding.youth.title",
+      "zhTW": "有位少年想來投靠你",
+      "screen": "onboarding",
+      "maxWidth": 10,
+      "note": "新增：三選一少年頁標題。"
+    },
+    {
+      "key": "ui.onboarding.youth.body",
+      "zhTW": "三位少年都想投靠你，\n挑一位留在身邊吧。",
+      "screen": "onboarding",
+      "maxWidth": 20,
+      "note": "新增：三選一少年頁說明，兩行，每行約 16 字內。不寫年齡。"
+    },
+    {
+      "key": "ui.onboarding.youth.zhaoyun.quote",
+      "zhTW": "我一桿長槍能挑開三根竹竿，\n挑我去，保證護得住你！",
+      "screen": "onboarding",
+      "maxWidth": 25,
+      "note": "新增：趙雲的台詞，兩行。第一行與 zh-TW 既有角色台詞（ui.popup_speaker.youth-pick.by-id.zhao-yun）對齊，口吻為第一人稱。"
+    },
+    {
+      "key": "ui.onboarding.youth.guanyu.quote",
+      "zhTW": "我字歪歪扭扭，《春秋》已背熟！",
+      "screen": "onboarding",
+      "maxWidth": 16,
+      "note": "新增：關羽的台詞，一行。與既有角色台詞（ui.popup_speaker.youth-pick.by-id.guan-yu）語意對齊，縮為一行。"
+    },
+    {
+      "key": "ui.onboarding.youth.zhugeliang.quote",
+      "zhTW": "我最會偷懶想法子，\n田裡活交給我，保準比人快！",
+      "screen": "onboarding",
+      "maxWidth": 23,
+      "note": "新增：諸葛亮的台詞，兩行。第一行與既有角色台詞（ui.popup_speaker.youth-pick.by-id.zhuge-liang）對齊，口吻為第一人稱。"
+    },
+    {
+      "key": "ui.onboarding.youth.btn",
+      "zhTW": "就決定是你",
+      "screen": "onboarding",
+      "maxWidth": 6,
+      "note": "新增：三選一少年頁按鈕，短句。"
+    },
+    {
+      "key": "ui.onboarding.letter.title",
+      "zhTW": "致你的一封信",
+      "screen": "onboarding",
+      "maxWidth": 8,
+      "note": "新增：開場信件頁標題。"
+    },
+    {
+      "key": "ui.onboarding.daily.title",
+      "zhTW": "每日補給",
+      "screen": "onboarding",
+      "maxWidth": 6,
+      "note": "新增：每日補給彈窗標題。"
+    },
+    {
+      "key": "ui.onboarding.daily.desc",
+      "zhTW": "太守府今日撥給的補給",
+      "screen": "onboarding",
+      "maxWidth": 12,
+      "note": "新增：每日補給彈窗說明，一行。"
+    },
+    {
+      "key": "ui.onboarding.daily.hint",
+      "zhTW": "點畫面任何地方也能收下",
+      "screen": "onboarding",
+      "maxWidth": 14,
+      "note": "新增：每日補給彈窗的操作提示，一行。"
+    },
+    {
+      "key": "ui.onboarding.daily.claim",
+      "zhTW": "收下",
+      "screen": "onboarding",
+      "maxWidth": 4,
+      "note": "新增：每日補給彈窗按鈕，二字。"
+    },
+    {
+      "key": "ui.onboarding.captive.title",
+      "zhTW": "戰後俘虜",
+      "screen": "onboarding",
+      "maxWidth": 6,
+      "note": "新增：戰後俘虜處置頁標題。"
+    }
+  ]
+}

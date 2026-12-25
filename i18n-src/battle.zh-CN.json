@@ -157,5 +157,6 @@
   "battle.hud.fn.skip": "跳过演出",
   "battle.autoplay.on": "自动代打：由{@ui.guide.name}部署并逐回合交战，再按一次“代打”就换你指挥",
   "ui.battle.highlight.pikeIntercept": "拦截",
-  "battle.troop_counter.pike_intercept": "【拦截】枪兵举枪，骑兵被迫停下！"
+  "battle.troop_counter.pike_intercept": "【拦截】枪兵举枪，骑兵被迫停下！",
+  "battle.guide.step.deploy_portrait": "① 从下方选兵种卡，点第3路的绿色格部署。左右拖动可看整个战场。"
 }

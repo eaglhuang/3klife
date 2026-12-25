@@ -1,0 +1,23 @@
+{
+  "ui.onboarding.fate.label": "Top bar",
+  "ui.onboarding.fate.action": "Eye Gold, Jade, Grain. Then act!",
+  "ui.onboarding.growth.label": "\"Expedition\"",
+  "ui.onboarding.growth.action": "Tap \"Expedition\" and sound the drum!",
+  "ui.onboarding.legacy.text": "Check on your crew under \"Generals\".",
+  "ui.onboarding.legacy.label": "\"Generals\"",
+  "ui.onboarding.legacy.action": "Meet your heroes: tap \"Generals\".",
+  "ui.onboarding.sortie_hint": "Hit \"Expedition\"! Foes await!",
+  "ui.onboarding.start": "Start Gacha",
+  "ui.onboarding.youth.title": "A youth wants in",
+  "ui.onboarding.youth.body": "Three youths want in.\nKeep one by you.",
+  "ui.onboarding.youth.zhaoyun.quote": "My spear fells three poles.\nPick me, stay safe!",
+  "ui.onboarding.youth.guanyu.quote": "Scrawly hand, but I know Annals!",
+  "ui.onboarding.youth.zhugeliang.quote": "I'm a shortcut whiz.\nFarm work? Done first!",
+  "ui.onboarding.youth.btn": "Choose you!",
+  "ui.onboarding.daily.title": "Daily Supply",
+  "ui.onboarding.daily.desc": "From the Governor today",
+  "ui.onboarding.daily.hint": "Tap anywhere to collect",
+  "ui.onboarding.daily.claim": "Claim",
+  "ui.onboarding.captive.title": "Captives",
+  "ui.onboarding.letter.title": "A letter for you"
+}

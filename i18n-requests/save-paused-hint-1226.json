@@ -1,6 +1,12 @@
 {
   "task": "save-paused-hint-1226",
   "requests": [
-    { "key": "ui.save_paused.hint", "zhTW": "進度暫停儲存，回大廳重試", "screen": "global", "maxWidth": 24, "note": "讀檔或同步失敗後，各畫面上緣常駐的一行小字。" }
+    {
+      "key": "ui.save_paused.hint",
+      "zhTW": "進度暫停儲存，回大廳重試",
+      "screen": "global",
+      "maxWidth": 24,
+      "note": "讀檔或同步失敗後，各畫面上緣常駐的一行小字。"
+    }
   ]
 }

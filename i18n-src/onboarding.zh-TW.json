@@ -1,0 +1,23 @@
+{
+  "ui.onboarding.fate.label": "上方資源列",
+  "ui.onboarding.fate.action": "盯緊上方金玉糧，夠了再行動！",
+  "ui.onboarding.growth.label": "下方「出征」",
+  "ui.onboarding.growth.action": "點下方「出征」，去敲響第一聲戰鼓。",
+  "ui.onboarding.legacy.text": "記得偶爾點開下方「武將」看看夥伴。",
+  "ui.onboarding.legacy.label": "下方「武將」",
+  "ui.onboarding.legacy.action": "想認識麾下好漢，就點下方「武將」。",
+  "ui.onboarding.sortie_hint": "點「出征」，對面都在門口等啦！",
+  "ui.onboarding.start": "啟動宿命轉蛋",
+  "ui.onboarding.youth.title": "有位少年想來投靠你",
+  "ui.onboarding.youth.body": "三位少年都想投靠你，\n挑一位留在身邊吧。",
+  "ui.onboarding.youth.zhaoyun.quote": "我一桿長槍能挑開三根竹竿，\n挑我去，保證護得住你！",
+  "ui.onboarding.youth.guanyu.quote": "我字歪歪扭扭，《春秋》已背熟！",
+  "ui.onboarding.youth.zhugeliang.quote": "我最會偷懶想法子，\n田裡活交給我，保準比人快！",
+  "ui.onboarding.youth.btn": "就決定是你",
+  "ui.onboarding.daily.title": "每日補給",
+  "ui.onboarding.daily.desc": "太守府今日撥給的補給",
+  "ui.onboarding.daily.hint": "點畫面任何地方也能收下",
+  "ui.onboarding.daily.claim": "收下",
+  "ui.onboarding.captive.title": "戰後俘虜",
+  "ui.onboarding.letter.title": "致你的一封信"
+}
