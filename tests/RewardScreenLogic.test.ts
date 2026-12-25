@@ -4,7 +4,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     domesticRewardAmounts, mergeRewardNotices, pickRewardArt, REWARD_NAME, REWARD_SOURCE, REWARD_TEXT, REWARD_TITLE, RewardFlow, RewardHold,
-    rewardItems, rewardNotice, rewardSourceText, RewardStage, rewardTitle, rolledAmount, type RewardNotice,
+    rewardItems, rewardNotice, rewardSourceText, RewardStage, rewardTitle, rolledAmount, type RewardNotice, workWageNotice,
 } from '../assets/scripts/core/reward/RewardScreenLogic';
 import { rewardScreenLayout } from '../assets/scripts/ui/core/RewardScreenLayout';
 import { rewardGoodsIcon, rewardGoodsName, rewardGoodsValue } from '../assets/scripts/ui/core/RewardGoodsView';
@@ -157,6 +157,20 @@ export function createRewardScreenLogicSuite(): TestSuite {
         aAlive = false;
         stage.take(b, () => opened.push('b'));
         assert.equals('a,c,a,b', opened.join(','));
+    });
+
+    suite.test('打工工錢：只有物品列寫「某某的工錢歸本人」，兩位武將不併列、不動頂欄', () => {
+        const a = workWageNotice('zhao-yun', '趙雲', 120)!;
+        assert.equals(REWARD_TITLE.work.key, rewardTitle(a).key);
+        assert.equals(REWARD_SOURCE.work.key, rewardSourceText(a).key);
+        const merged = mergeRewardNotices(a, workWageNotice('guan-yu', '關羽', 80)!);
+        const rows = rewardItems(merged.amounts, merged.affinity, merged.items);
+        assert.equals(2, rows.length);
+        assert.isTrue(rows.every((row) => row.res === 'item'));
+        const value = rewardGoodsValue(merged.items![0])!;
+        assert.equals(REWARD_TEXT.workWage.key, value.text.key);
+        assert.equals('趙雲,120', value.args.join(','));
+        assert.equals(null, workWageNotice('zhao-yun', '趙雲', 0));
     });
 
     suite.test('text keys are unique and every amount keeps its placeholder', () => {
