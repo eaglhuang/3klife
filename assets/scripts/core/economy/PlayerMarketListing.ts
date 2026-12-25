@@ -91,7 +91,6 @@ export function planTreasuryPurchase(input: {
         ...input.economy,
         treasury: { ...input.economy.treasury, gold: input.economy.treasury.gold - price },
         personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + price },
-        marketListings: listings,
     };
     return { ok: true, listings, economy, price, itemId: target.itemId, count: target.count };
 }

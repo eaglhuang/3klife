@@ -9,17 +9,18 @@ import { TestSuite, assert } from './TestRunner';
 export function createEnemySkillHintSuite(): TestSuite {
     const suite = new TestSuite('EnemySkillHint (敵將戰法奧義戰報 G-2 PROG-2-1469)');
     const skillId = 'zhang-fei-roar';
-    const name = getBattleSkillPresentation(skillId).name;
+    // 招式名翻譯器是模組層狀態（別的測試會掛 zh-TW 語系表），名稱要在案例執行當下才查
+    const nameNow = (): string => getBattleSkillPresentation(skillId).name;
 
     suite.test('敵將發動戰法：敵將 {名} 發動戰法——{戰法名}！', () => {
-        assert.equals(`敵將 曹操 發動戰法——${name}！`,
+        assert.equals(`敵將 曹操 發動戰法——${nameNow()}！`,
             buildBattleSkillUsedMessage(skillId, Faction.Enemy, SkillSourceType.SeedTactic, '曹操'));
-        assert.equals(`敵將 曹操 發動戰法——${name}！`,
+        assert.equals(`敵將 曹操 發動戰法——${nameNow()}！`,
             buildBattleSkillUsedMessage(skillId, Faction.Enemy, undefined, '曹操'));
     });
 
     suite.test('敵將發動奧義：危急！……全軍戒備！', () => {
-        assert.equals(`危急！敵將 呂布 發動奧義——${name}！全軍戒備！`,
+        assert.equals(`危急！敵將 呂布 發動奧義——${nameNow()}！全軍戒備！`,
             buildBattleSkillUsedMessage(skillId, Faction.Enemy, SkillSourceType.Ultimate, '呂布'));
     });
 

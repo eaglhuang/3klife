@@ -2,6 +2,7 @@
 import { sys } from 'cc';
 import type { GeneralConfig } from '../models/GeneralUnit';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+import { isQuotaError } from '../storage/DataStorageAdapter';
 import { genesForSave, genesFromSave, type GeneSaveEntry } from '../models/GeneObject';
 
 const BASE_STORAGE_KEY = 'ucuf.player-roster';
@@ -91,20 +92,35 @@ function ensureLoaded(): void {
     }
 }
 
+/** 存檔被封鎖的分頁不可覆寫名冊快取（記憶體照常更新） */
+let writeBlock: (() => boolean) | null = null;
+
 function persist(): void {
     rosterVersion++;
-    if (cachedRoster === null || !saveCorruptCopy()) {
+    if (cachedRoster === null || writeBlock?.() || !saveCorruptCopy()) {
         return;
     }
 
     try {
-        writeRaw(STORAGE_KEY, JSON.stringify(cachedRoster.map(withGenesForSave)));
+        const value = JSON.stringify(cachedRoster.map(withGenesForSave));
+        try {
+            writeRaw(STORAGE_KEY, value);
+        } catch (error) {
+            if (!isQuotaError(error)) throw error;
+            // 空間不足：清掉壞名冊副本（此時名冊本身是好的）再寫一次
+            writeRaw(STORAGE_KEY + CORRUPT_SUFFIX, '');
+            writeRaw(STORAGE_KEY, value);
+        }
     } catch (error) {
         UCUFLogger.warn(LogCategory.DATA, '[PlayerRosterService] 名冊寫入失敗。', error);
     }
 }
 
 export class PlayerRosterService {
+    public static setWriteBlock(blocked: (() => boolean) | null): void {
+        writeBlock = blocked;
+    }
+
     public static getAll(): GeneralConfig[] {
         ensureLoaded();
         return (cachedRoster ?? []).map(cloneGeneral);

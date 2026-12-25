@@ -85,6 +85,7 @@ export class PrisonChooseController {
             this._phase = 'confirm';
             return '';
         }
+        if (this._cell.recruiting) return '';
         const uid = row.targetUid;
         const action = this._selected;
         const before = this._cell.count();

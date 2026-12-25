@@ -204,6 +204,7 @@ export function createAcademyOutingResultSuite(): TestSuite {
     });
 
     suite.test('正式外出流程（旗標開）：小視窗出現一次、「？」只切換、一點關閉、重算不再出現', async () => {
+        const prevPopup = ACADEMY_OUTING_RESULT_POPUP.enabled;
         ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         try {
             const { ctrl } = await openOutingPopup();
@@ -219,11 +220,12 @@ export function createAcademyOutingResultSuite(): TestSuite {
             await ctrl.sessionAction('outinghelp');
             assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null, '關了之後重算與連點都不會再出現');
         } finally {
-            ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+            ACADEMY_OUTING_RESULT_POPUP.enabled = prevPopup;
         }
     });
 
     suite.test('讀檔重進（新的流程物件接手同一份存檔）不再顯示', async () => {
+        const prevPopup = ACADEMY_OUTING_RESULT_POPUP.enabled;
         ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         try {
             const { ctrl } = await openOutingPopup();
@@ -231,11 +233,12 @@ export function createAcademyOutingResultSuite(): TestSuite {
             ctrl.closeAll();
             assert.isTrue(ctrl.sessionReadout == null || ctrl.sessionReadout.extra.outingResult == null, '關掉修業後小視窗狀態清空');
         } finally {
-            ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+            ACADEMY_OUTING_RESULT_POPUP.enabled = prevPopup;
         }
     });
 
     suite.test('沒有相遇的外出（旗標開）：不跳小視窗，心情升降與結果只用一行浮字', async () => {
+        const prevPopup = ACADEMY_OUTING_RESULT_POPUP.enabled;
         ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         try {
             const { ctrl, toasts } = await harness();
@@ -243,19 +246,25 @@ export function createAcademyOutingResultSuite(): TestSuite {
             assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null, '沒相遇不跳小視窗（即使心情升了一段）');
             assert.isTrue(toasts.length > 0, '改用浮字帶過');
         } finally {
-            ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+            ACADEMY_OUTING_RESULT_POPUP.enabled = prevPopup;
         }
     });
 
     suite.test('旗標關：正式外出流程完全不出小視窗，其他動作照舊', async () => {
-        const { ctrl } = await harness();
-        await goOuting(ctrl);
-        assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null);
-        await ctrl.sessionAction('outingresult');
-        await ctrl.sessionAction('outinghelp');
-        assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null);
-        const view = academySessionPageView(academySessionInputOf(ctrl.sessionReadout), lookup);
-        assert.isTrue(view.rest.enabled, '休息鈕照舊可用');
+        const prevPopup = ACADEMY_OUTING_RESULT_POPUP.enabled;
+        ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+        try {
+            const { ctrl } = await harness();
+            await goOuting(ctrl);
+            assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null);
+            await ctrl.sessionAction('outingresult');
+            await ctrl.sessionAction('outinghelp');
+            assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null);
+            const view = academySessionPageView(academySessionInputOf(ctrl.sessionReadout), lookup);
+            assert.isTrue(view.rest.enabled, '休息鈕照舊可用');
+        } finally {
+            ACADEMY_OUTING_RESULT_POPUP.enabled = prevPopup;
+        }
     });
 
     suite.test('排隊：小視窗畫在整頁最上層，關閉後才看得到下面的季事件面板', () => {

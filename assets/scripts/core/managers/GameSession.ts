@@ -467,7 +467,7 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
-import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
@@ -643,6 +643,8 @@ export const GAME_SESSION_EVENTS = {
     FriendshipActionApplied: 'game-session-friendship-action-applied',
     /** payload: { generalId: string }（作品已送出；台詞系統據此只載入該武將的送禮台詞檔，PROG-2-12453） */
     LifeWorkGifted: 'game-session-life-work-gifted',
+    /** payload: { name: string }（退隱的武將原本在任太守，已自動卸任） */
+    GovernorVacated: 'game-session-governor-vacated',
     /** payload: MentorCard */
     GeneralRetired: 'game-session-general-retired',
     /** payload: { generalId, name, imprints }（退役或去世凝練生平印記，PROG-2-1794） */
@@ -1350,6 +1352,15 @@ export class GameSession implements AcademyRecordPort {
     public get economySlice(): EconomySaveSlice | null { return this._economy; }
     /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
     public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
+    /** 市場時段成交的看板掛單標成交，避免同一筆貨再賣一次。 */
+    public settleBoardListings(sales: readonly { listingId: string; buyerId: string; season: number }[]): void {
+        if (sales.length === 0) return;
+        const sold = new Map(sales.map((sale) => [sale.listingId, sale]));
+        this._marketListings = this._marketListings.map((listing) => {
+            const sale = sold.get(listing.id);
+            return sale && listing.settledAt === null ? { ...listing, buyerId: sale.buyerId, settledAt: sale.season } : listing;
+        });
+    }
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -9455,6 +9466,7 @@ export class GameSession implements AcademyRecordPort {
         const plan = planNpcMarketPurchases(this._marketListings, params, {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
+            playerUnitsLeft: playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, params),
         });
         const host = this.marketHost;
         const season = this._clock.state.totalSeasonsElapsed;
@@ -9947,6 +9959,9 @@ export class GameSession implements AcademyRecordPort {
         }
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
+        // 退隱當下卸任太守，存檔前就清掉
+        const vacated = this._governance.filter((a) => a.generalUid === generalId).map((a) => a.task);
+        for (const task of vacated) this.unassignGovernor(task as DomesticTaskId);
         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
         this._releaseGearOfInactiveGenerals();
         const reason = result.card.mentorRoute?.reason;
@@ -9966,6 +9981,7 @@ export class GameSession implements AcademyRecordPort {
         const retired = roster.find((g) => g.id === generalId);
         if (retired) this._recordEpitaph(retired, 'retire');
         this._emit(GAME_SESSION_EVENTS.GeneralRetired, result.card);
+        if (vacated.length > 0) this._emit(GAME_SESSION_EVENTS.GovernorVacated, { name: retired?.name ?? generalId });
         if (prestige) this._emit(GAME_SESSION_EVENTS.ClanPrestigeChanged, prestige);
         this._emitLifeImprints(retireImprints.imprinted);
         if (forged.born) this._emit(GAME_SESSION_EVENTS.CustomGoldFactorBorn, forged.born);

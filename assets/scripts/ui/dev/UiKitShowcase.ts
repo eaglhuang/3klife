@@ -7,7 +7,7 @@ import { BlockInputEvents, Color, Graphics, Node, UITransform } from 'cc';
 import { setMaterialScope } from '../core/MaterialPlateLogic';
 import { mountUiButton } from '../kit/UiButton';
 import type { HubSection } from '../kit/UiHubTypes';
-import { uiHostInsets, uiHostSize, uiNode, uiPlace, uiPx } from '../kit/UiKitNodes';
+import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiNode, uiPlace, uiPx, uiWrite } from '../kit/UiKitNodes';
 import type { UiButtonView, UiText } from '../kit/UiKitTypes';
 import { mountUiPopup, uiConfirm } from '../kit/UiPopup';
 import { mountSceneHub, resourceHubArt } from '../kit/UiSceneHub';
@@ -36,12 +36,12 @@ const card = (id: string, extra: Partial<TallyCardView> = {}): TallyCardView => 
 const CARDS: readonly TallyCardView[] = [
     card('normal'),
     card('selected', { selected: true, rarity: 'UR', stars: 5, infuseLevel: 8, name: lit('白耳兵'), troopType: 'pikeman', artId: 'ui/tiger-tally/card-art/talisman/01' }),
-    card('good', { matchup: { kind: 'recommended', reason: lit('這一關最合適') }, rarity: 'SR', stars: 2, name: lit('先登死士'), troopType: 'archer', artId: 'ui/tiger-tally/card-art/talisman/02' }),
-    card('bad', { matchup: { kind: 'disadvantage', reason: lit('敵方槍兵剋制騎兵') }, badge: { kind: 'dot' } }),
+    card('good', { matchup: { kind: 'recommend', reason: lit('這一關最合適') }, rarity: 'SR', stars: 2, name: lit('先登死士'), troopType: 'archer', artId: 'ui/tiger-tally/card-art/talisman/02' }),
+    card('bad', { matchup: { kind: 'bad', reason: lit('敵方槍兵剋制騎兵') }, badge: { kind: 'dot' } }),
     card('locked', { state: { kind: 'locked', reason: lit('主城三級開放') } }),
     card('unowned', { ownership: { kind: 'unowned', howTo: lit('招賢館招募') }, rarity: 'UR', stars: 1, name: lit('陷陣營') }),
     card('short', { state: { kind: 'unavailable', short: lit('缺兵 200'), reason: lit('還差 200 兵') }, rarity: 'R', stars: 1, name: lit('步兵'), troopType: 'infantry', ownership: { kind: 'owned', count: 1 } }),
-    card('long', { name: lit('Tiger and Leopard Cavalry'), artId: 'no/such/art', deployed: true, matchup: { kind: 'advantage', reason: lit('Strong against enemy archers') } }),
+    card('long', { name: lit('Tiger and Leopard Cavalry'), artId: 'no/such/art', deployed: true, matchup: { kind: 'good', reason: lit('Strong against enemy archers') } }),
 ];
 
 const SCENES = ['edu_academy', 'home_nursery', 'edu_music', 'no_such_scene', 'edu_chess', 'gov_library'];
@@ -119,6 +119,10 @@ export function openUiKitShowcase(canvas: Node, page: string, material: string):
             key: 'showcase', size: 'medium', title: lit('可下滑的說明'), close: { corner: true, mask: true }, back: true, help: lit('說明'),
             buttons: [{ id: 'showcase.no', role: 'secondary', text: lit('先不要') }, { id: 'showcase.yes', role: 'primary', text: lit(LONG) }],
         }, (event) => { tell(event); if (event.type === 'close') popup.destroy(); });
+        const text = uiLabel(popup.content, 'Body');
+        const size = popup.contentSize();
+        uiWrite(text, '內容由各畫面自己掛在這裡。', { x: 0, y: 0, w: size.width, h: size.height }, 16, true);
+        uiInk(text, material, false);
     } else if (page === 'confirm') {
         void uiConfirm(root, { key: 'showcase', title: lit('放棄修業'), body: lit('放棄後這次的進度不會保留，確定嗎？'), confirm: lit('放棄'), cancel: lit('再想想'), tone: 'danger' })
             .then((result) => tell({ type: result }));

@@ -7,7 +7,7 @@ import {
 import type { HubEntrance, HubSection } from '../assets/scripts/ui/kit/UiHubTypes';
 import type { UiText } from '../assets/scripts/ui/kit/UiKitTypes';
 import {
-    coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyFilterBar, tallyFrameScale, tallyFrameSources, tallyGrid, tallyStars,
+    coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyFaceFont, tallyFaceMiddle, tallyFilterBar, tallyGrid,
 } from '../assets/scripts/ui/kit/UiTallyLogic';
 import type { TallyCardSize, TallyCardView } from '../assets/scripts/ui/kit/UiTallyTypes';
 import { assert, TestSuite } from './TestRunner';
@@ -39,20 +39,24 @@ export function createUiTallyHubSuite(): TestSuite {
         assert.equals('press|unowned:招募|locked:三級|unavailable:還差 200 兵', seen.join('|'));
         assert.isTrue(states.every((view) => tallyCardTap(view, true).type === 'longPress'));
         assert.equals('true,false,false,false', states.map(tallyCardDraggable).join());
-        assert.equals('1,0,0.45,0.45', states.map(tallyArtShade).join());
+        assert.equals('1,0.16,0.45,0.45', states.map(tallyArtShade).join());
     });
 
-    suite.test('虎符卡：星數依稀有度封頂；四種尺寸該有的欄位都在卡內', () => {
-        assert.equals('3,5,1', [tallyStars('R', 9), tallyStars('UR', 9), tallyStars('SR', 0)].join());
-        const has = (size: TallyCardSize): string => Object.keys(tallyCardLayout(size, 300, 1)).sort().join();
-        assert.equals('badge,flag,matchup,name,rarity,stars', has('slot'));
-        assert.isFalse(/owner|stars|count/.test(has('hand')));
+    suite.test('虎符卡：四種尺寸疊上去的欄位都落在卡面兩條字帶之間，同一行不互相蓋到', () => {
+        const css = 1080 / 375;
+        const has = (size: TallyCardSize): string => Object.keys(tallyCardLayout(size, 300, css)).sort().join();
+        assert.equals('badge,flag,matchup', has('slot'));
+        assert.isFalse(/owner|count/.test(has('hand')));
         assert.isTrue(/owner/.test(has('large')) && /reason/.test(has('large')) && !/reason/.test(has('cell')));
-        for (const [size, width] of [['hand', 150], ['cell', 168], ['large', 343], ['slot', 80]] as const) {
-            const height = width * tallyCardRatio(size);
-            for (const [part, box] of Object.entries(tallyCardLayout(size, width, 1))) {
-                if (part === 'badge') continue;
-                assert.isTrue(Math.abs(box.x) + box.w / 2 <= width / 2 && Math.abs(box.y) + box.h / 2 <= height / 2 + 0.01, `${size} ${part}`);
+        for (const [size, wide] of [['hand', 150], ['cell', 168], ['large', 343], ['slot', 80]] as const) {
+            const width = wide * css;
+            const middle = tallyFaceMiddle(width * tallyCardRatio(size), tallyFaceFont(size, css));
+            const boxes = Object.entries(tallyCardLayout(size, width, css)).filter(([part]) => part !== 'badge');
+            for (const [part, box] of boxes) {
+                assert.isTrue(box.y + box.h / 2 <= middle.top + 0.01 && box.y - box.h / 2 >= middle.bottom - 0.01, `${size} ${part} 上下`);
+                assert.isTrue(Math.abs(box.x) + box.w / 2 <= width / 2 && box.h >= 14 * css, `${size} ${part} 左右與行高 ${box.h / css}`);
+                const clash = boxes.find(([other, b]) => other !== part && Math.abs(b.y - box.y) < (b.h + box.h) / 2 - 0.01 && Math.abs(b.x - box.x) < (b.w + box.w) / 2 - 0.01);
+                assert.equals(undefined, clash?.[0], `${size} ${part}`);
             }
         }
     });
@@ -63,14 +67,6 @@ export function createUiTallyHubSuite(): TestSuite {
         assert.equals(20, Math.round(tallyGrid('cell', width, 1, true).rowHeight - tallyGrid('cell', width, 1, false).rowHeight));
         const slot = tallyGrid('slot', width, 1, false);
         assert.isTrue(slot.cardWidth >= 78 && slot.cardWidth * 4 + slot.gap * 3 <= width + 0.01);
-    });
-
-    suite.test('外框：只有窄版先找直式框，沒圖退橫式再退染色框；兩種框角飾大小一致', () => {
-        const tried = (size: TallyCardSize, frame: string | null, framePortrait?: string | null): string =>
-            tallyFrameSources(size, { frame, framePortrait }, 'dye').map((s) => `${s.path}${s.tinted ? '*' : ''}`).join();
-        assert.equals('v,h,dye*', tried('slot', 'h', 'v'));
-        assert.equals('h,dye*|dye*|dye*', [tried('cell', 'h', 'v'), tried('slot', null, null), tried('slot', null)].join('|'));
-        assert.equals('1,1', [tallyFrameScale(287, 402, true), tallyFrameScale(287, 142, false)].join());
     });
 
     suite.test('篩選列：只有一顆籤時置中，有說明就靠左並把右邊填滿；放不下時靠左可滑', () => {

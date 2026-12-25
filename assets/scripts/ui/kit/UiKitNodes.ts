@@ -171,14 +171,7 @@ export function uiDrawLock(g: Graphics, size: number, color: Color = MARK_GRAY):
     g.fill();
 }
 
-/** 資訊板：半透明、不可按的外觀，用在氣泡與說明。樣式等使用者選定後只改這裡 */
-export const UI_INFO_INK = new Color(255, 255, 255, 255);
-export function uiInfoPlate(g: Graphics, width: number, height: number): void {
-    g.clear();
-    g.fillColor = new Color(16, 32, 44, 178);
-    g.roundRect(-width / 2, -height / 2, width, height, Math.min(uiPx(10), height / 2));
-    g.fill();
-}
+export const UI_WHITE = new Color(255, 255, 255, 255);
 
 /** ScrollView.EventType.SCROLLING 的值；測試替身沒有這個列舉 */
 export const UI_SCROLLING = 'scrolling';
@@ -203,6 +196,9 @@ export function uiScroll(parent: Node, name: string, horizontal = false): UiScro
     scroll.inertia = true;
     scroll.elastic = true;
     scroll.content = content;
+    // 掛上元件時還沒有內容，重新啟用一次才會跟著 view 的大小重算邊界，否則捲動量從一開始就是錯的
+    scroll.enabled = false;
+    scroll.enabled = true;
     return { node, content, scroll };
 }
 

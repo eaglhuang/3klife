@@ -122,6 +122,21 @@ export class PrisonCellController {
 
     /** 招降：成功離開監獄、改投玩家；失敗需再探望才能再勸。回傳畫面通知 */
     async recruit(targetUid: string): Promise<string> {
+        // 連按不可擲兩次骰
+        if (this._recruiting) return this._notice;
+        this._recruiting = true;
+        try {
+            return await this._recruitOnce(targetUid);
+        } finally {
+            this._recruiting = false;
+        }
+    }
+
+    private _recruiting = false;
+
+    public get recruiting(): boolean { return this._recruiting; }
+
+    private async _recruitOnce(targetUid: string): Promise<string> {
         const name = this._nameOf(targetUid);
         const res = await this._deps.session.persuadeImprisoned(targetUid);
         if (!res) this._notice = this._text('notFound');

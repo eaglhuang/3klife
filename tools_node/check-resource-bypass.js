@@ -19,6 +19,7 @@ const SCAN_DIR = 'assets/scripts';
 const ALLOW = new Set([
   'assets/scripts/core/systems/ResourceManager.ts',
   'assets/scripts/core/systems/ResourceLegacyBackend.ts',
+  'assets/scripts/core/systems/ResourceFinalBackend.ts',
   'assets/scripts/core/systems/PoolSystem.ts',
 ]);
 

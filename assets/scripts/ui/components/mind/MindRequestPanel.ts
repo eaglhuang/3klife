@@ -18,6 +18,7 @@ import { unreadLifeLetters, type LifeLetterMail } from '../../../core/life/LifeL
 import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
 import type { UxFrame, UxItem, UxRect } from '../../coreux/UxDraw';
 import { UxPage, type UxPageSize } from '../../coreux/UxPage';
+import { OpeningOfferPopupController } from '../../core/OpeningOfferPopupController';
 import { buildDigestRows, digestText, SEASON_DIGEST_TEXTS, type DigestTextLookup } from './SeasonDigestView';
 
 export interface MindRequestPanelHost {
@@ -263,6 +264,7 @@ export class MindRequestPanel {
             case 'reply': if (item) void this._answer(item.id, arg === '1'); return;
             case 'go': {
                 if (item?.type === 'life') { this.close(); this._host.onFind?.(item.generalId); return; }
+                if (item?.id.startsWith('offer-')) OpeningOfferPopupController.requestByPlayer();
                 if (item) this._host.openDigest?.(item.id);
                 return;
             }

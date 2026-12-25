@@ -103,7 +103,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
         uiPlace(emptyHost, { x: 0, y: -bar / 2, w: width, h: listH });
         empty.update(view.empty);
 
-        const next = tallyGrid(view.size, width, uiPx(1), view.cards.some((card) => card.matchup));
+        const next = tallyGrid(view.size, width, uiPx(1), view.cards.some((card) => card.matchup && card.matchup.kind !== 'even'));
         const count = Math.ceil(view.cards.length / next.columns);
         const shape = [view.size, width, listH, next.columns, Math.round(next.rowHeight)].join();
         const sameShape = shape === built;
