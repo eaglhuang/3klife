@@ -407,7 +407,9 @@ export class VictoryResultComposite extends CompositePanel {
             return;
         }
         const host = fold.parent?.parent ?? fold.parent;
-        const foldTf = fold.getComponent(UITransform);
+        // 直式：往上浮時底邊對齊「下一步建議」那行的上緣，兩段字才不會疊在一起
+        const nextStep = binder.getNode('heroInfo') ? binder.getNode('nextStepLabel') : null;
+        const foldTf = (nextStep?.active ? nextStep : fold).getComponent(UITransform);
         const bodyTf = body.getComponent(UITransform);
         if (!host || !foldTf || !bodyTf) return;
         if (body.parent !== host) body.setParent(host);
