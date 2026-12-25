@@ -1306,9 +1306,7 @@ export class BattleController {
   }
 
   private rollOrderRefusal(): boolean {
-    if (this.orderLoyalty === null) return false;
-    const drop = this.state.ougi.loyaltyDrop.get(Faction.Player) ?? 0; // 人中呂布：本場忠誠度下降
-    return rollLoyaltyRefusal(this.orderLoyalty - drop, this.orderRand);
+    return this.orderLoyalty !== null && rollLoyaltyRefusal(this.orderLoyalty, this.orderRand);
   }
 
   /** 花費計謀點（PROG-2-0084）；沒有出征帳本時視為不需計謀點，直接成功 */

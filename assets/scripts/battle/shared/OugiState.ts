@@ -8,6 +8,8 @@ import { APTITUDE_MODIFIERS, type ResolvedAptitude } from '../../core/systems/Ba
 import { Faction, TerrainType } from '../../core/config/Constants';
 
 export interface OugiMark { faction: Faction; bonus: number; turnsLeft: number; }
+/** 主將替全軍分擔傷害：分擔比例；主將生命低於 floorPct 就不再分擔 */
+export interface OugiGuardian { ratio: number; floorPct: number; turnsLeft: number; }
 export interface OugiStealth { unitId: string | null; turnsLeft: number; }
 export interface OugiShock { faction: Faction; unitId: string; pct: number; turnsLeft: number; }
 
@@ -42,8 +44,8 @@ export class OugiState {
     public readonly silenced = new Map<Faction, number>();
     /** 不吃火傷：陣營 → 剩餘回合 */
     public readonly fireproof = new Map<Faction, number>();
-    /** 本場忠誠度下降：陣營 → 點數（只影響拒令判定，不寫存檔） */
-    public readonly loyaltyDrop = new Map<Faction, number>();
+    /** 替全軍分擔傷害的主將（常山之誓） */
+    public readonly guardians = new Map<Faction, OugiGuardian>();
     /** 全場水域：原地形備份 */
     public water: { turnsLeft: number; original: Map<string, TerrainType> } | null = null;
 
@@ -70,7 +72,7 @@ export class OugiState {
         this.revealIntent.clear();
         this.silenced.clear();
         this.fireproof.clear();
-        this.loyaltyDrop.clear();
+        this.guardians.clear();
         this.water = null;
     }
 }

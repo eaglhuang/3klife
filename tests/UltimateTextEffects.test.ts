@@ -557,7 +557,7 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         };
         run('ult-guo-jia-2');
         run('ult-guo-jia-3');
-        assert.equals(10, run('ult-lu-bu-3').ctrl.state.ougi.loyaltyDrop.get(P));
+        run('ult-lu-bu-3');
         assert.isTrue(run('ult-guo-jia-5').ctrl.state.ougi.revealIntent.has(P));
         assert.equals(0, run('ult-sima-yi-4').foe.shield);
         assert.isTrue(run('ult-sun-quan-1').ctrl.state.ougi.marks.has('e1'));
@@ -596,6 +596,23 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(5, near.depth);
         assert.isTrue(has('e1', StatusEffect.Stun));
         assert.isFalse(has('e2', StatusEffect.Stun));
+    });
+
+    suite.test('常山之誓：趙雲替部隊分擔三成傷害 3 回合，自己剩三成生命就停', () => {
+        const mine = unit('p1', P, 2, 1);
+        const foe = unit('e1', E, 2, 2);
+        const ctrl = setup([mine, foe]);
+        const general = ctrl.state.playerGeneral!;
+        assert.isTrue(cast(ctrl, 'ult-zhao-yun-4'));
+        const full = general.currentHp;
+        strike(ctrl, mine, 100, foe);
+        assert.equals(930, mine.currentHp);
+        assert.equals(full - 30, general.currentHp);
+        general.currentHp = Math.ceil(general.maxHp * 0.3);
+        strike(ctrl, mine, 100, foe);
+        assert.equals(830, mine.currentHp, '生命剩三成就不再分擔');
+        for (let n = 0; n < 3; n++) endRound(ctrl);
+        assert.isFalse(ctrl.state.ougi.guardians.has(P));
     });
 
     suite.test('奧義文字：常山之誓不再寫嘲諷，遺計定北不再寫退場', () => {

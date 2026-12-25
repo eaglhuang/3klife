@@ -702,6 +702,10 @@ export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, 
     }
     countDown(ougi.silenced);
     countDown(ougi.fireproof);
+    for (const [faction, guardian] of Array.from(ougi.guardians)) {
+        guardian.turnsLeft -= 1;
+        if (guardian.turnsLeft <= 0) ougi.guardians.delete(faction);
+    }
     countDown(ougi.charmed);
     countDown(ougi.dodge);
     countDown(ougi.riverPlainBoost);

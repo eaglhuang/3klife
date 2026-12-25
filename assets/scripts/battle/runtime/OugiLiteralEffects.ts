@@ -33,7 +33,7 @@ export const OUGI_LITERAL_PARAMS = {
     chainJumps: 5, chainMult: 0.6,
     markBonus: 0.3, markTurns: 2,
     selfBoostTurns: { 'ult-lu-bu-3': 2, 'ult-guan-yu-5': 3 } as Readonly<Record<string, number>>,
-    loyaltyDrop: 10,
+    guardRatio: 0.3, guardFloor: 0.3, guardTurns: 3,
     fireproofTurns: 3,
     firstStrikeBonus: 0.5,
     revealTurns: 2,
@@ -188,6 +188,11 @@ const liuBei5: OugiEffect = (i) => {
     return textOnly(i);
 };
 
+const zhaoYun4: OugiEffect = (i) => {
+    i.state.ougi.guardians.set(i.faction, { ratio: L.guardRatio, floorPct: L.guardFloor, turnsLeft: guardTurns(i, L.guardTurns) });
+    return textOnly(i);
+};
+
 const guoJia4: OugiEffect = (i) => {
     const dir = forwardOf(i.faction);
     const foes = foesOf(i);
@@ -206,7 +211,7 @@ const zhugeLiang3: OugiEffect = (i) => {
 export const OUGI_ADDED_EFFECTS: Readonly<Record<string, (i: OugiEffectInput) => void>> = {
     // 精力回復由共用戰法做，這裡只補疾行
     'ult-cao-cao-4': (i) => echo(i, 3, hasteAllies),
-    'ult-lu-bu-3': (i) => { selfBoost(i); i.state.ougi.loyaltyDrop.set(i.faction, L.loyaltyDrop); },
+    'ult-lu-bu-3': (i) => { selfBoost(i); },
     'ult-guo-jia-5': (i) => { i.state.ougi.revealIntent.set(i.faction, L.revealTurns); },
     'ult-sima-yi-4': (i) => { for (const unit of foesOf(i)) { unit.shield = 0; if (unit.morale > 0) clearMorale(unit); } },
     'ult-sun-quan-1': (i) => {
@@ -238,7 +243,7 @@ export const OUGI_LITERAL_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     // 文字沒寫傷害、治療或暈眩，不再附送
     'ult-cao-cao-1': textOnly,
     'ult-sun-quan-4': textOnly,
-    'ult-zhao-yun-4': textOnly,
+    'ult-zhao-yun-4': zhaoYun4,
     'ult-zhao-yun-1': textOnly,
     'ult-guan-yu-4': textOnly,
     'ult-zhang-fei-2': textOnly,
