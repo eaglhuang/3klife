@@ -158,6 +158,16 @@ export function createAcademyComingOfAgeSlotFullSuite(): TestSuite {
         await h.ctrl.resolveInterrupt(SEED);
         assert.isTrue(h.replace.node.active);
     });
+    suite.test('換特質窗交給全螢幕頁：收到內容，按列即換，收掉時一併關', async () => {
+        const h = await atTraitRite();
+        await h.ctrl.resolveInterrupt(SEED);
+        assert.isTrue(h.page.press !== null, '全螢幕頁要收到內容');
+        assert.equals('潁水清流', h.page.texts.tacticReplaceItemName0);
+        h.page.press!('item0');
+        await tick();
+        assert.equals([SEED, OWNED[1]].join(), h.port.record!.committed.learnedTraits.join());
+        assert.isTrue(h.page.press === null, '選完要收掉');
+    });
     suite.test('要換下的特質不在清單內：拒絕，不動快照', () => {
         const base = createAcademySnapshot({ worldSeed: 'w', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 48, initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 } });
         const state = { ...base, pendingInterrupt: 'COMING_OF_AGE', interruptOptions: [SEED], learnedTraits: [...OWNED], legacySupport: { statBonusPct: {}, traitSeeds: [SEED] } } as unknown as AcademyStateSnapshot;

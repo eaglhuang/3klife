@@ -522,6 +522,7 @@ import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
 import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
+import { AcademyReplacePage } from '../coreux/AcademyReplacePage';
 import { AcademyEnrollPage } from '../coreux/AcademyEnrollPage';
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
@@ -626,6 +627,7 @@ export class LobbyScene extends Component {
     private readonly _academyFestivalPage = new AcademyFestivalPage();
     /** 校內事件／季事件的專用畫面（風華祭同一套配色） */
     private readonly _academyEventPage = new AcademyEventPage();
+    private readonly _academyReplacePage = new AcademyReplacePage();
     private readonly _academyFestivalReward = new AcademyFestivalReward();
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
@@ -2216,6 +2218,10 @@ export class LobbyScene extends Component {
             // 直式手機版支援編組畫面（旗標關就維持原版）
             supportFormationPage: ACADEMY_MOBILE_UI_ON ? (host, data, press) => { formationPage.sync(host.node, data, press); } : undefined,
             mountTacticReplaceHost: (bindings) => this._mountPreviewScreenHost('AcademyTacticReplaceHost', 'academy-tactic-replace-screen', bindings),
+            replacePage: {
+                render: (data, press) => { this._academyReplacePage.render(this.node, data, press, (node) => this._bringNodeToFront(node)); },
+                hide: () => { this._academyReplacePage.hide(); },
+            },
             mountSummerEventHost: (bindings) => this._mountPreviewScreenHost('AcademySummerEventHost', 'academy-summer-event-popup-screen', bindings),
             ...(borrowConfig && borrow ? {
                 supportFormationInput: createSupportFormationInput({

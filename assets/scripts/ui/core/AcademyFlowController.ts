@@ -168,7 +168,7 @@ import {
 } from './AcademySupportFormationView';
 import type { FormationMentorInfo, FormationPageData } from '../coreux/AcademyFormationMobileLayout';
 import type { AcademyEnrollPageData } from '../coreux/AcademyEnrollMobileLayout';
-import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController } from './AcademyTacticReplaceView';
+import { ACADEMY_TACTIC_REPLACE_MAX_ROWS, academyTacticReplaceView, createAcademyTacticReplaceController, type AcademyTacticReplaceController, type AcademyTacticReplaceViewState } from './AcademyTacticReplaceView';
 import { resolveOpportunityReplace } from '../../core/systems/nurture/AcademyOpportunityTrigger';
 import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCandidate, type KidQuoteEvent } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
 import type { CollectionDefV1, CollectionStateV1 } from '../../shared/collection/CollectionRules';
@@ -349,6 +349,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onSupportFormationConfirm?(state: Readonly<AcademySupportFormationState>): void | boolean;
     /** 換法視窗宿主（#3929）：季初機遇抽到新戰法但戰法格已滿時開啟 */
     mountTacticReplaceHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 換法／換特質視窗的全螢幕頁（手機尺寸）；沒給就只用宿主版面 */
+    replacePage?: { render(view: AcademyTacticReplaceViewState, press: (action: string) => void): void; hide(): void };
     /** 夏訓事件彈窗宿主（summerwire #3987）：開始夏訓時抽一則事件，套數值後彈出；沒掛就不抽事件 */
     mountSummerEventHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 童言觸發（#3920）：回合結算後擲骰；沒接就不觸發 */
@@ -481,6 +483,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _outingOpen = false;
     /** 沒有換法宿主時自動放棄進行中（避免落盤失敗時重入） */
     private _replaceAutoGiveUp = false;
+    private _replaceView: AcademyTacticReplaceViewState | null = null;
     /** 夏訓方針選擇是否打開（flowwire）；選完方針或關閉即收起 */
     private _summerSelectOpen = false;
     /** 已自動跳過方針選擇的回合：同一回合只跳一次，玩家關掉後不再打擾 */
@@ -671,6 +674,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._pendingReviewTurn = null;
         this._formation = null;
         this._replace = null;
+        this._hideReplace();
         this._summerEventOpen = false;
         for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost, this._eventHost, this._midtermHost]) if (extra) extra.node.active = false;
         this._popupActive = false;
@@ -1439,7 +1443,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host.node.active = true;
         this._deps.bringToFront(host);
         // 換特質窗開著時打斷彈窗若重畫，換特質窗仍要蓋在上面
-        if (this._replace && this._replaceHost?.node.active) this._deps.bringToFront(this._replaceHost);
+        if (this._replace && this._replaceHost?.node.active) this._raiseReplace();
     }
 
     /**
@@ -2223,7 +2227,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._replace) return true;
         this._showTacticReplace(host, { candidateId: option, currentTactics: [...snap.learnedTraits] }, (replaceId) => {
             this._replace = null;
-            host.node.active = false;
+            this._hideReplace();
             const selected = replaceId === null ? option : academyTraitSwapOptionId(option, replaceId);
             void this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: selected });
         }, 'trait');
@@ -2481,9 +2485,27 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
             ? nameOf(key.slice(TACTIC_NAME_KEY_PREFIX.length))
             : lookup(key);
-        this._deps.apply(host, academyTacticReplaceView(data, named, kind));
+        this._replaceView = academyTacticReplaceView(data, named, kind);
+        this._deps.apply(host, this._replaceView);
         host.node.active = true;
+        this._raiseReplace();
+    }
+
+    /** 換法視窗抬到最上層；有全螢幕頁時它蓋在宿主上面 */
+    private _raiseReplace(): void {
+        const host = this._replaceHost;
+        if (!host || !this._replaceView) return;
         this._deps.bringToFront(host);
+        this._deps.replacePage?.render(this._replaceView, (action) => {
+            if (action === 'giveUp') this.giveUpTacticReplace();
+            else if (action.startsWith('item')) this.pickTacticReplace(Number(action.slice(4)));
+        });
+    }
+
+    private _hideReplace(): void {
+        this._replaceView = null;
+        if (this._replaceHost) this._replaceHost.node.active = false;
+        this._deps.replacePage?.hide();
     }
 
     /** 商店買戰法但格已滿：選定要換哪一招才扣點；放棄不扣。待決只放記憶體，不寫存檔 */
@@ -2495,7 +2517,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const { tab, page } = shop;
         this._showTacticReplace(host, pending, (replaceId) => {
             this._replace = null;
-            host.node.active = false;
+            this._hideReplace();
             if (replaceId !== null) this._buyWithReplace(nodeId, tab, page, replaceId);
             this._maybeOpenTacticReplace();
             this._refreshSession();
@@ -2534,7 +2556,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private async _resolveOpportunityReplace(replaceTacticId: string | null): Promise<void> {
         const record = this._store.read();
         this._replace = null;
-        if (this._replaceHost) this._replaceHost.node.active = false;
+        this._hideReplace();
         if (!record) return;
         try {
             this._store.replace({ ...record, committed: resolveOpportunityReplace(record.committed, replaceTacticId) });

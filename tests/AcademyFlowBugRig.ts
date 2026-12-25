@@ -26,6 +26,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean } = {}) {
     const session = newHost();
     const replace = newHost();
     const toasts: string[] = [];
+    const page: { texts: Record<string, string>; press: ((action: string) => void) | null } = { texts: {}, press: null };
     const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/academy-support-cards.json'), 'utf8')) as { cards: SupportCardV1[] };
     const card = supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!, 0);
@@ -35,6 +36,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean } = {}) {
         mountSessionHost: async () => session,
         ...(opts.replace ? { mountTacticReplaceHost: async () => replace } : {}),
         tacticName: (id) => `名:${id}`,
+        replacePage: { render: (view, press) => { page.texts = view.texts; page.press = press; }, hide: () => { page.press = null; } },
         studentPersonality: () => 'Loyal',
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
@@ -56,7 +58,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean } = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, toasts, rig, replace };
+    return { ctrl, port, toasts, rig, replace, page };
 }
 
 export type AcademyFlowBugRig = Awaited<ReturnType<typeof academyFlowBugRig>>;
