@@ -4,6 +4,7 @@
 - 狀態：接口已由 UIUX專家審過（2026-12-25），第一批已用現有材質墊底。**外觀還沒有直橫實拍，也還沒有展示頁**。任務卡 PROG-2-12785。
 - 日期：2026-12-25。盤點基底：`b3552201bf`（`test/stack-1225-f` 加 `fix/result-e-1225` 的 `374cea592a`）。
 - 標準依據：[ui-ux-standard.md](ui-ux-standard.md)。
+- 另外兩個元件：[虎符卡](ui-tally-card-interface.md)、[可下滑據點](ui-scene-hub-interface.md)。
 
 ## 1. 原則
 
@@ -103,6 +104,15 @@ button.place(0, -200, 480);
 元件自己保證、各組不必處理：可按範圍 44 css px 以上、字級下限、長英文處理、按下與停用外觀、安全區、角花內距、轉向與換語系重排。
 
 與 v0.1 不同：按鈕拿掉 `tone`（危險色收進確認框）；彈窗拿掉 `scroll`（內容自己捲）；`price` 改帶名稱與圖示代號；圖示代號先用任務圖示那 17 個。
+
+9. **三種材質分開**（使用者 2026-12-26 選定「淡雅白」）：
+   - **按鈕**：`MaterialPlate` 的 `main`（藍釉主鈕）、`sub`、`square`。可以按的才用。
+   - **資訊板** `info`：只給看的，半透明淡底加細金線，不像按鈕。
+   - **對話氣泡** `bubble`：約 83% 不透明，`tail` 給左側尖角。人物說話直接用 `mountUiSpeech`（頭像、名字、氣泡一組；不給 `name` 就是公告，改畫傳令圖示、不顯示名字）。
+   - 一整排共用一塊底：`PlateRow.attach(列節點, { kind })`，排在上面的按鈕用 `bare`（平時沒有底，按下才變色）。大廳底列和資源列就是這樣做。
+   - 金鈦寶藍畫面用同一組名字，會自動換成深藍底金線。顏色只在 `MaterialPlateLogic.materialBoardSkin` 一處改。共用提示條的底板還沒換。
+
+10. **展示頁**：網址帶 `?uiKit=頁名` 進大廳就會打開，頁名有 `button`、`popup`、`confirm`、`status`、`tally`、`slot`、`list`、`few`（只有一顆籤）、`hub`；加 `&uiKitMaterial=titan` 看金鈦寶藍。
 
 ### 共用常數（已定）
 
