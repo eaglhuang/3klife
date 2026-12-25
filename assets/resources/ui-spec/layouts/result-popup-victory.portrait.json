@@ -151,7 +151,7 @@
             "name": "MainRow",
             "id": "mainRow",
             "width": "100%",
-            "height": "68%",
+            "height": "65.5%",
             "layout": {
               "type": "vertical",
               "spacing": 10
@@ -235,7 +235,7 @@
                 "name": "CenterColumn",
                 "id": "centerColumn",
                 "width": "100%",
-                "height": "58%",
+                "height": "61%",
                 "layout": {
                   "type": "vertical",
                   "spacing": 10
@@ -1471,25 +1471,12 @@
             "name": "FoldRow",
             "id": "foldRow",
             "width": "100%",
-            "height": "6%",
+            "height": "0%",
             "layout": {
               "type": "vertical",
               "spacing": 4
             },
             "children": [
-              {
-                "type": "button",
-                "name": "BtnReportToggle",
-                "id": "btnReportToggle",
-                "width": "100%",
-                "height": "100%",
-                "skinSlot": "common.button.secondary",
-                "textKey": "ui.result.victory.report.toggle",
-                "_comment": "戰報折疊條：收合高約 28 設計像素（1080 版約 10%）；點開後顯示 reportBody",
-                "onClick": "onClickReportToggle",
-                "styleSlot": "result.label.center",
-                "fontSize": 38
-              },
               {
                 "type": "panel",
                 "name": "ReportBody",
@@ -1523,34 +1510,62 @@
             "name": "ButtonRow",
             "id": "buttonRow",
             "width": "100%",
-            "height": "10%",
+            "height": "21%",
             "layout": {
-              "type": "horizontal",
-              "spacing": 24,
+              "type": "vertical",
+              "spacing": 8,
               "justifyContent": "center"
             },
             "children": [
               {
-                "type": "button",
-                "name": "BtnHome",
-                "id": "btnHome",
-                "width": "48%",
-                "height": "100%",
-                "skinSlot": "common.button.secondary",
-                "textKey": "ui.result.victory.btn.home",
-                "onClick": "onClickHome",
-                "styleSlot": "result.label.center",
-                "fontSize": 46
+                "type": "container",
+                "name": "ButtonTopRow",
+                "id": "buttonTopRow",
+                "width": "100%",
+                "height": "49%",
+                "layout": {
+                  "type": "horizontal",
+                  "spacing": 16,
+                  "justifyContent": "center",
+                  "alignItems": "center"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnReportToggle",
+                    "id": "btnReportToggle",
+                    "width": "48%",
+                    "height": "100%",
+                    "skinSlot": "common.button.secondary",
+                    "textKey": "ui.bresult.btn.report",
+                    "_comment": "戰報鈕：上排左半，字縮成「戰報」一行；點開後戰報文字顯示在 reportBody",
+                    "onClick": "onClickReportToggle",
+                    "styleSlot": "result.label.center",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnAgain",
+                    "id": "btnAgain",
+                    "width": "48%",
+                    "height": "100%",
+                    "skinSlot": "common.button.primary",
+                    "textKey": "ui.result.victory.btn.again",
+                    "onClick": "onClickAgain",
+                    "styleSlot": "result.label.center",
+                    "fontSize": 46
+                  }
+                ]
               },
               {
                 "type": "button",
-                "name": "BtnAgain",
-                "id": "btnAgain",
-                "width": "48%",
-                "height": "100%",
+                "name": "BtnHome",
+                "id": "btnHome",
+                "width": "100%",
+                "height": "49%",
                 "skinSlot": "common.button.primary",
-                "textKey": "ui.result.victory.btn.again",
-                "onClick": "onClickAgain",
+                "textKey": "ui.result.victory.btn.home",
+                "onClick": "onClickHome",
                 "styleSlot": "result.label.center",
                 "fontSize": 46
               }

@@ -1,0 +1,106 @@
+// @spec-source → 見 docs/cross-reference-index.md
+/**
+ * LobbyMaterialSkin — which lobby nodes wear the lobby material, and the resource icons.
+ * The lobby decides its own material here; change LOBBY_MATERIAL to reskin it.
+ */
+import { Label, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { MaterialPlate, MaterialPlateOptions } from '../components/MaterialPlate';
+import { premiumSprite } from '../components/PremiumKit';
+import { MISSION_ICON_SHEET_PATH, missionIconRect, MissionIcon } from '../mission/MissionIconModel';
+import { setMaterialScope } from './MaterialPlateLogic';
+import { findUcufNode } from './UcufNodeLookup';
+
+export const LOBBY_MATERIAL = 'porcelain';
+
+const DOCK_IDS = ['sortie', 'generals', 'domestic', 'training', 'shop'];
+const HEADER_NODES = ['LobbyHallScreen_div_4', 'LobbyHallScreen_div_8'];
+/** Resource chip → its character label and the existing icon that replaces it (no gem icon exists). */
+const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon | null]> = [
+    ['LobbyHallScreen_div_12', 'LobbyHallScreen_b_1', 'gold'],
+    ['LobbyHallScreen_silver_chip', 'LobbyHallScreen_silver_name', 'silver'],
+    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', null],
+    ['LobbyHallScreen_div_14', 'LobbyHallScreen_b_3', 'grain'],
+    ['LobbyHallScreen_div_15', 'LobbyHallScreen_b_4', 'troops'],
+];
+const ICON_SIZE = 50;
+/** 44 css px on a 412 wide phone, in design units. */
+const MIN_TOUCH = 116;
+const visualHeights = new WeakMap<Node, number>();
+
+/** Dresses one lobby node (the host of the screen decides the material). */
+export function dressLobbyNode(node: Node | null | undefined, options: MaterialPlateOptions): MaterialPlate | null {
+    if (!node) return null;
+    setMaterialScope(node, LOBBY_MATERIAL);
+    return MaterialPlate.attach(node, options);
+}
+
+function byName(root: Node, name: string): Node | null {
+    if (root.name === name) return root;
+    for (const child of root.children) {
+        const hit = byName(child, name);
+        if (hit) return hit;
+    }
+    return null;
+}
+
+/** Dock, advance-season, header panels, resource chips and the portrait side buttons. Safe to repeat. */
+export function dressLobbyHall(screenRoot: Node): void {
+    for (const id of DOCK_IDS) {
+        dressLobbyNode(findUcufNode(screenRoot, `lobby-hall-screen.dock-${id}`), {
+            kind: id === 'sortie' ? 'main' : 'sub', keep: ['PortraitDockBadge'],
+        });
+    }
+    dressLobbyNode(findUcufNode(screenRoot, 'lobby-hall-screen.back'), { kind: 'main' });
+    for (const name of HEADER_NODES) dressLobbyNode(byName(screenRoot, name), { kind: 'plate' });
+    for (const [chipName, labelName, icon] of CHIPS) {
+        const chip = byName(screenRoot, chipName);
+        dressLobbyNode(chip, { kind: 'capsule', keep: ['ResourceIcon'] });
+        if (chip && icon) void showResourceIcon(chip, labelName, icon);
+    }
+    // A rebuilt column can coexist with the destroyed one until the frame ends: dress every match.
+    for (const column of screenRoot.children.filter((child) => child.name === 'PortraitHudIcons')) {
+        for (const button of column.children) dressLobbyNode(button, { kind: 'square', keep: ['Dot'] });
+    }
+}
+
+/** The first-year goal banner and its go button. The button's touch box grows to the 44 css px minimum. */
+export function dressYear1Card(card: Node | null, button: Node | null): void {
+    dressLobbyNode(card, { kind: 'plate', keep: ['BtnY1Next', 'Y1BarTrack'] });
+    const size = button?.getComponent(UITransform);
+    if (!button || !size) return;
+    const visualHeight = visualHeights.get(button) ?? size.height;
+    visualHeights.set(button, visualHeight);
+    const widget = button.getComponent(Widget);
+    if (widget && size.height < MIN_TOUCH) {
+        widget.top -= (MIN_TOUCH - size.height) / 2;
+        size.height = MIN_TOUCH;
+        widget.updateAlignment();
+    }
+    dressLobbyNode(button, { kind: 'main', height: visualHeight });
+}
+
+/** Swaps the one-character resource label for its icon; the label stays when the icon cannot load. */
+async function showResourceIcon(chip: Node, labelName: string, icon: MissionIcon): Promise<void> {
+    let source: SpriteFrame | null = null;
+    try {
+        source = await services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH);
+    } catch {
+        return;
+    }
+    const caption = chip.isValid ? byName(chip, labelName) : null;
+    if (!source?.texture || !caption?.getComponent(Label)) return;
+    const cell = missionIconRect(icon);
+    const frame = new SpriteFrame();
+    frame.reset({
+        texture: source.texture, rect: new Rect(cell.x, cell.y, cell.width, cell.height),
+        originalSize: new Size(cell.width, cell.height), offset: new Vec2(0, 0), isRotate: false,
+    });
+    const holder = caption.parent ?? chip;
+    const sprite = premiumSprite(holder, 'ResourceIcon');
+    sprite.type = Sprite.Type.SIMPLE;
+    sprite.spriteFrame = frame;
+    sprite.node.getComponent(UITransform)!.setContentSize(ICON_SIZE, ICON_SIZE);
+    sprite.node.setPosition(caption.position);
+    caption.active = false;
+}

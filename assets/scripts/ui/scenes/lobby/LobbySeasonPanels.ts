@@ -33,6 +33,7 @@ import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
+import { dressYear1Card } from '../../core/LobbyMaterialSkin';
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -184,7 +185,10 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;
-    const refresh = (): void => { applyGoLabel(); void ctx.settleYear1Goals(); };
+    const refresh = (): void => {
+        applyGoLabel();
+        void ctx.settleYear1Goals().then(() => dressYear1Card(nodeOf('year1GoalsCard'), nodeOf('btnY1Next')));
+    };
     ctx.sessionEventUnsubscribers.push(
         services().event.on(GAME_SESSION_EVENTS.Year1GoalsChanged, refresh),
         services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),

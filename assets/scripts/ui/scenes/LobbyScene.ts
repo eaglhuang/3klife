@@ -7,8 +7,7 @@ import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation } from '../core/ScreenOrientationTier';
-import { redrawsOnResize } from '../core/SelfRedrawingScreens';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -454,6 +453,8 @@ import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
+import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
+import { LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
 import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
@@ -1073,6 +1074,7 @@ export class LobbyScene extends Component {
 
         const detailNode = this.node.getChildByName('GeneralDetailComposite');
         this._detailPanel = detailNode?.getComponent(GeneralDetailComposite) || detailNode?.addComponent(GeneralDetailComposite) || null;
+        if (detailNode) setMaterialScope(detailNode, 'titan');
         this._ensureWidget(detailNode);
         // 武將詳情（傳承／道場分頁）的找人鈕：先關詳情面板，再走大街找人
         if (detailNode) {
@@ -1214,6 +1216,7 @@ export class LobbyScene extends Component {
         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
         if (!this._isNewPlayer && !this._isOpeningInProgress()) this._funDirectorStop = startFunLobbyDirector(this.node, () => isLobbyPanelOpen(this.node.children));
 
+        setMaterialScope(this.node, LOBBY_MATERIAL);
         // 動態注入輕提示系統 (Toast)
         const toastNode = new Node('ToastContainer');
         toastNode.layer = this.node.layer;
@@ -6636,23 +6639,13 @@ export class LobbyScene extends Component {
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
         setOrientationReloadGate((to) => {
-            if (this._isOpeningInProgress()) return false;
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
-            // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
-            // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
-            const redrawing = new Set<string>();
-            for (const child of this._overlayChildren()) {
-                if (!child.activeInHierarchy || !redrawsOnResize(child) || redrawing.has(child.name)) continue;
-                redrawing.add(child.name);
-                names.push(child.name);
-            }
-            const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
-            // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
-            const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
-            if (to && this._hallMountsDone && allRedraw) return true;
-            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
+            if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
+            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(names);
         });
     }
 
@@ -8928,6 +8921,7 @@ export class LobbyScene extends Component {
         const hostNode = restored ?? this.node.getChildByName(hostName) ?? new Node(hostName);
         hostNode.active = false; // 先隱藏，避免 showScreen 期間閃屏
         hostNode.layer = this.node.layer;
+        setMaterialScope(hostNode, materialForScreenHost(hostName));
         if (!hostNode.parent) {
             hostNode.parent = this.node;
         }

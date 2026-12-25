@@ -27,7 +27,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { applyAvatarKeepRatio } from './AvatarContain';
-import { pickResultFitSize, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
+import { pickResultFitSize, victoryPanelFit, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
 import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
@@ -450,11 +450,14 @@ export class ResultPopupComposite extends CompositePanel {
         node.layer = this.node.layer;
         const tf = node.addComponent(UITransform);
         const size = this._visibleSize();
-        if (size.w > 0 && size.h > 0) tf.setContentSize(size.w, size.h);
+        const { orientation, scale } = victoryPanelFit(size);
+        node.setScale(scale, scale, 1); // Widget 拉滿時會用縮放反算節點尺寸
+        if (size.w > 0 && size.h > 0) tf.setContentSize(size.w / scale, size.h / scale);
         this.node.addChild(node);
         stretchWidgetToParent(node.addComponent(Widget));
         this._victoryBuiltSize = size;
         this._victoryPanel = node.addComponent(VictoryResultComposite);
+        this._victoryPanel.layoutOrientation = orientation;
         return this._victoryPanel;
     }
 
