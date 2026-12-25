@@ -5,6 +5,7 @@
  */
 import dataJson from '../../../../resources/data/life-general-work.json';
 import workJson from '../../../../resources/data/life-work-jobs.json';
+import { hasWorkSkill, WORK_SKILL_WAGE_BONUS, type WorkSkillId } from './WorkSkills';
 
 export type JobId =
     | 'smith' | 'herb' | 'clinic' | 'tavern' | 'tea' | 'grocery' | 'ferry' | 'teach' | 'copy'
@@ -47,6 +48,8 @@ export interface SeasonWorkLine {
     gold: number;
     exp: Readonly<Record<string, number>>;
     note: 'full' | 'quarrel' | 'away' | 'campus';
+    /** 這季發動的打工特技（沒有就省略） */
+    skills?: readonly WorkSkillId[];
 }
 
 interface Wage { readonly gold: number; readonly exp: number }
@@ -169,7 +172,7 @@ export function shiftsAt(sceneId: string, generalIds: readonly string[], ctx: Sh
 /** 換季時這人的自動工錢與經驗；名冊沒有此人回 null。在外整季沒有 */
 export function seasonWorkLineOf(
     generalId: string,
-    fact: { away: ShiftAway; quarrel: boolean; age: number },
+    fact: { away: ShiftAway; quarrel: boolean; age: number; levelOf?: (skillId: string) => number },
     file: GeneralWorkFile = GENERAL_WORK,
 ): SeasonWorkLine | null {
     const a = assignmentOf(generalId, file);
@@ -185,5 +188,17 @@ export function seasonWorkLineOf(
     const side = dutyOf(generalId, a, true, fact.age, file);
     const exp: Record<string, number> = { [main.skillId]: wages.main.exp };
     exp[side.skillId] = (exp[side.skillId] ?? 0) + wages.side.exp;
-    return { generalId, jobId: main.jobId, gold: cut(wages.main.gold + wages.side.gold), exp, note: fact.quarrel ? 'quarrel' : 'full' };
+    // 特技：這季工作有用到該技能（會打算盤看有沒有在雜貨鋪上工）才發動
+    const levelOf = fact.levelOf ?? (() => 0);
+    const skills: WorkSkillId[] = [];
+    let bonus = 0;
+    if (exp.smithing !== undefined && hasWorkSkill('good_steel', levelOf)) { skills.push('good_steel'); bonus += WORK_SKILL_WAGE_BONUS; }
+    if ((main.jobId === 'grocery' || side.jobId === 'grocery') && hasWorkSkill('abacus', levelOf)) { skills.push('abacus'); bonus += WORK_SKILL_WAGE_BONUS; }
+    if (exp.storytelling !== undefined && hasWorkSkill('rapt_audience', levelOf)) skills.push('rapt_audience');
+    if (exp.farming !== undefined && hasWorkSkill('harvest', levelOf)) skills.push('harvest');
+    if (exp.cooking_brew !== undefined && hasWorkSkill('signature_dish', levelOf)) skills.push('signature_dish');
+    return {
+        generalId, jobId: main.jobId, gold: cut(wages.main.gold + wages.side.gold + bonus), exp,
+        note: fact.quarrel ? 'quarrel' : 'full', ...(skills.length > 0 ? { skills } : {}),
+    };
 }

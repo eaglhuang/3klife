@@ -227,6 +227,7 @@ import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
+import { applyTeamWorkSkills, dishLuck, renewGiftBonus, WORK_SKILL_GRAIN_BONUS, WORK_SKILLS } from '../life/work/WorkSkills';
 import { LifeWorkDesk } from '../life/work/LifeWorkDesk';
 import { LifePurse } from '../life/work/LifePurse';
 import { greetStoryFlagsOf } from '../life/LifeGreetLine';
@@ -3242,11 +3243,12 @@ export class GameSession implements AcademyRecordPort {
         const tags = giftTagsOfSkills(makerSkills);
         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
         this._lifeWorks.take(workUid);
-        const affection = this.giftFemale(generalId, result.delta);
+        const delta = result.delta + renewGiftBonus(work.makers); // 打工特技「巧手翻新」
+        const affection = this.giftFemale(generalId, delta);
         this._noteLordBond(generalId, { kind: 'gift', target: work.recipeId });
         this._emit(GAME_SESSION_EVENTS.LifeWorkGifted, { generalId });
         if (this._autoSave && this._save) await this.save();
-        return { delta: result.delta, level: result.level, affection, reactionTag: tags[0] ?? null };
+        return { delta, level: result.level, affection, reactionTag: tags[0] ?? null };
     }
 
     /** 傭兵池到期才刷新：未到期回傳 null；到期則記下時間戳並抽出女性池 */
@@ -9756,7 +9758,10 @@ export class GameSession implements AcademyRecordPort {
             this._releaseGearOfInactiveGenerals();
         }
         // 武將自動上班的工錢：跟俸祿共用 lastSettledSeason 防重複，下面一起存檔
-        const work = this._settleAutoWork(payees.filter((g) => !gone.has(g.id)));
+        const work = await this._grantWorkDishes(this._settleAutoWork(payees.filter((g) => !gone.has(g.id))), season);
+        // 打工特技「豐年手」：府庫糧增加，不超過糧倉上限
+        const farmers = work.filter((l) => l.skills?.includes('harvest')).length;
+        if (farmers > 0) this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + farmers * WORK_SKILL_GRAIN_BONUS) };
         if (this._autoSave && this._save) await this.save();
         return {
             work,
@@ -9765,7 +9770,7 @@ export class GameSession implements AcademyRecordPort {
             paidGold: result.paidGold,
             paidGrain: result.paidGrain,
             treasuryGold: result.economy.treasury.gold,
-            foodLeft: result.food,
+            foodLeft: this._military.food,
             unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
             departedNames,
@@ -9785,6 +9790,7 @@ export class GameSession implements AcademyRecordPort {
                 away: at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none',
                 quarrel: greetStoryFlagsOf(this._lifeStory, g.id).quarrelPending,
                 age: g.age ?? Number.POSITIVE_INFINITY,
+                levelOf: (skillId) => this._lifeSkills.level(g.id, skillId),
             });
             if (line) lines.push(line);
         }
@@ -9795,7 +9801,23 @@ export class GameSession implements AcademyRecordPort {
             quota: () => this._workQuota,
             commit: (generalId, skillId, exp, quota) => this.commitLifeWork(generalId, skillId, exp, quota),
         });
-        return desk.workAuto(lines, (paid) => this._addWorkExp(paid));
+        return desk.workAuto(applyTeamWorkSkills(lines), (paid) => this._addWorkExp(paid));
+    }
+
+    /** 打工特技「拿手菜」：抽中的人多帶一份菜入背包；沒入庫成功就不列為發動，季報不會寫假的 */
+    private async _grantWorkDishes(lines: readonly SeasonWorkLine[], season: number): Promise<SeasonWorkLine[]> {
+        const good = Array.from(DEFAULT_LIFE_GOODS.values()).find((x) => x.skillId === WORK_SKILLS.signature_dish.skillId);
+        const out: SeasonWorkLine[] = [];
+        for (const line of lines) {
+            if (!line.skills?.includes('signature_dish')) { out.push(line); continue; }
+            let granted = false;
+            if (good && this._itemApi && dishLuck(line.generalId, season)) {
+                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}` });
+                granted = res.ok === true;
+            }
+            out.push(granted ? line : { ...line, skills: line.skills.filter((s) => s !== 'signature_dish') });
+        }
+        return out;
     }
 
     /** 整批加打工經驗（清貧時打折，與 commitLifeWork 同一套），不存檔 */

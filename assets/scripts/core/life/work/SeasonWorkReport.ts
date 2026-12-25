@@ -3,6 +3,7 @@
  * 挑哪 3 位、配哪件小事都由季數與武將 id 決定，不存檔、可重現。
  */
 import type { JobId, SeasonWorkLine } from './GeneralShift';
+import { WORK_SKILLS } from './WorkSkills';
 
 export type SeasonWorkTr = (key: string, zhTW: string, ...args: string[]) => string;
 
@@ -55,6 +56,15 @@ export function seasonWorkReportLines(
                 : tr(`ui.payroll.work.tale.${i + 1}`, TALES[i]);
             return tr('ui.payroll.work.line', '{0}（{1}）：{2}', nameOf(l.generalId),
                 tr(`life.job.${l.jobId}.working`, `${JOB_ZH[l.jobId]}中`), tale);
+        }),
+        // 發動的打工特技：每招一行，列第一位，其餘只寫人數
+        ...Object.keys(WORK_SKILLS).flatMap((key) => {
+            const id = key as keyof typeof WORK_SKILLS;
+            const users = paid.filter((l) => l.skills?.includes(id)).map((l) => l.generalId).sort();
+            if (users.length === 0) return [];
+            const who = users.length === 1 ? nameOf(users[0]) : tr('ui.payroll.work.skill.many', '{0}等 {1} 人', nameOf(users[0]), String(users.length));
+            return [tr('ui.payroll.work.skill', '{0}使出「{1}」：{2}', who,
+                tr(`life.workskill.${id}.name`, WORK_SKILLS[id].name), tr(`life.workskill.${id}.effect`, WORK_SKILLS[id].effect))];
         }),
     ];
 }
