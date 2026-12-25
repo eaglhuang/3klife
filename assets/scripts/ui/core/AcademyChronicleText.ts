@@ -175,8 +175,8 @@ const TRAIT_ZH_TW: Readonly<Record<string, string>> = {
     strategy: '謀略',
     righteousness: '忠義',
     governance: '治政',
-    'military-commander': '統軍將才',
-    'naval-commander': '水戰將才',
+    'military-commander': '統軍',
+    'naval-commander': '水戰',
 };
 
 /** 查無此特質回 undefined */
