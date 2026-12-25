@@ -8642,7 +8642,8 @@ export class LobbyScene extends Component {
             case 'marriage': return this._marriageProposal?.hasPending() === true;
             case 'daughter': return this._daughterRoute?.hasPending() === true;
             case 'lineage': return Boolean(session.pendingLineageMilestone);
-            case 'childGrowth': return Boolean(this._childGrowthPopup);
+            // 面板在不代表有事：讀權威端的待決清單（和彈窗查的是同一份，同步讀，按鈕不會閃）
+            case 'childGrowth': return Boolean(this._childGrowthPopup) && session.childGrowthHost.growthEvents().pending.length > 0;
             case 'jealousy': return this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null;
             default: return false;
         }
