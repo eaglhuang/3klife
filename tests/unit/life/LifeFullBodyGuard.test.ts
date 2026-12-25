@@ -77,14 +77,17 @@ export function createLifeFullBodyGuardSuite(): TestSuite {
         assertNone(problems);
     });
 
-    suite.test('大街角色只換全身圖；路人灰圈鎖在「有全身圖才上街」開關後面', () => {
+    suite.test('大街角色只換全身圖；路人不畫灰圈、建立點只有一處', () => {
         const code = fs.readFileSync(path.join(ROOT, LIFE_COCOS, 'LifeProtoScene.ts'), 'utf8');
         assert.isTrue(code.includes('applyActorFigure(') && code.includes('.setFullBody('), '角色沒有接全身圖');
         const gate = code.indexOf('if (STREET_PASSERBY_READY) {');
         const create = code.indexOf('CivilianStreetLayer.create(');
         assert.isTrue(gate >= 0 && create > gate && !code.slice(gate, create).includes('}'), '路人沒有鎖在開關裡');
         assert.equals(create, code.lastIndexOf('CivilianStreetLayer.create('));
-        assert.equals(false, STREET_PASSERBY_READY);
+        assert.equals(true, STREET_PASSERBY_READY);
+        // 開關打開只放有現成 Q 圖的路人：路人不畫灰圓、不加字
+        const view = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/civilian/CivilianNpcView.ts'), 'utf8');
+        assert.isTrue(view.includes("if (identity.kind === 'passerby') { this.glyph.string = ''; return; }"));
     });
 
     suite.test('chibi：每張 png 有 .meta，uuid 不重複', () => {

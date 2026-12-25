@@ -937,12 +937,12 @@ export class LifeProtoScene extends Component {
         this.relayout(true);
         this.spawnActors();
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
-        // 路人還沒有全身圖，先不上街（使用者 12/22：灰圓圈拿掉，沒圖就不出現）
+        // 只放有現成 Q 圖的路人（使用者 12/22：灰圓圈拿掉，沒圖就不出現）
         if (STREET_PASSERBY_READY) {
             this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer,
                 (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '',
                 (i) => passerbyQHeadPath(passerbyOccupation(PASSERBY_TALK, i)));
-            this.civilians.place(this.layout.ground);
+            this.placePasserby();
             this.buildPasserbyTalk();
             this.backfillPasserby();
         }
@@ -3086,6 +3086,15 @@ export class LifeProtoScene extends Component {
         return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, this.isStreetPortrait()), this.isStreetPortrait());
     }
 
+    /** 路人跟武將用同一條腳站帶（直拿＝中段空地）；沒有長街帶時沿用版面地面 */
+    private placePasserby(): void {
+        if (!this.civilians) return;
+        const worldW = this.streetWorldW();
+        const f = this.feetBand(worldW);
+        if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true);
+        else this.civilians.place(this.layout.ground);
+    }
+
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
     private streetWorldW(): number {
         const base = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
@@ -4059,7 +4068,7 @@ export class LifeProtoScene extends Component {
         this.timeTint?.setSize(ww, h);
         this.refreshTimeTint();
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
-        this.civilians?.place(L.ground);
+        this.placePasserby();
         this.passerbyTalk?.hideAll();
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
@@ -5919,7 +5928,7 @@ export class LifeProtoScene extends Component {
             const gap = Math.abs(p.x - people.rectOf(b).x);
             return gap >= p.w * 0.8 && gap <= p.w * 4;
         };
-        const pick = pickPasserbySkit(items, free, near, this.weatherClock, this.passerbySkitLastAt, Math.random);
+        const pick = pickPasserbySkit(items, free, (i) => people.artOf(i), near, this.weatherClock, this.passerbySkitLastAt, Math.random);
         if (!pick) return;
         const [a, b] = pick.who;
         const me = people.stageActor(a);

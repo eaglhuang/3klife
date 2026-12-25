@@ -1,6 +1,10 @@
 /** 大街路人小片段：資料、條件、挑人、冷卻、武將反應 */
 import * as assert from 'assert';
 import { TestSuite } from './TestRunner';
+import { PASSERBY_QHEAD_BY_OCCUPATION } from '../assets/scripts/ui/civilian/PasserbyQHead';
+import { LifeProtoScene } from '../assets/scripts/ui/life/cocos/LifeProtoScene';
+import { longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { portraitStreetWidth } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import miniJson from '../assets/resources/data/life-mini-interactions.json';
 import {
     demureOps, MINI_PASSERBY_COOLDOWN_SEC, passerbyItemsAt, pickPasserbySkit, traitOf, type MiniFile,
@@ -34,19 +38,58 @@ export function createLifeStreetPasserbySkitSuite(): TestSuite {
         assert.ok(ids([], 'morning').indexOf('npc_07') >= 0 && ids([], 'evening').indexOf('npc_07') < 0);
         assert.ok(ids([], 'evening').indexOf('npc_18') >= 0 && ids([], 'noon').indexOf('npc_10') < 0);
 
+        // 找不到現成圖的不播；圖要合身分
+        const playable = file.passerby.filter((i) => i.art);
+        assert.strictEqual(playable.length, 11);
+        for (const i of playable) {
+            assert.strictEqual(i.art!.length, i.actors, i.id);
+            for (const want of i.art!) assert.ok(want === '*' || Object.values(PASSERBY_QHEAD_BY_OCCUPATION).indexOf(want) >= 0, i.id);
+        }
+        const scholar = () => 'scholar';
+        assert.strictEqual(pickPasserbySkit(file.passerby.filter((i) => !i.art), [0, 1], scholar, () => true, 0, {}, () => 0), null);
+        const byId = (id: string) => file.passerby.filter((i) => i.id === id);
+        assert.strictEqual(pickPasserbySkit(byId('npc_02'), [0], scholar, () => true, 0, {}, () => 0), null);
+        assert.deepStrictEqual(pickPasserbySkit(byId('npc_12'), [0], scholar, () => true, 0, {}, () => 0)!.who, [0]);
+        assert.strictEqual(pickPasserbySkit(byId('npc_05'), [0], () => null, () => true, 0, {}, () => 0), null);
+        assert.strictEqual(pickPasserbySkit(byId('npc_05'), [0], () => 'yamen_constable', () => true, 0, {}, () => 0), null);
+
         // 人數、距離、冷卻
-        const two = file.passerby.filter((i) => i.actors === 2);
-        assert.strictEqual(pickPasserbySkit(two, [0, 1], () => false, 0, {}, () => 0), null);
-        assert.strictEqual(pickPasserbySkit(file.passerby, [], () => true, 0, {}, () => 0), null);
-        assert.deepStrictEqual(pickPasserbySkit(two, [0, 1], () => true, 0, {}, () => 0)!.who, [0, 1]);
-        const one = [file.passerby[0]];
-        assert.strictEqual(pickPasserbySkit(one, [3], () => true, 10, { npc_01: 0 }, () => 0), null);
-        assert.deepStrictEqual(pickPasserbySkit(one, [3], () => true, MINI_PASSERBY_COOLDOWN_SEC, { npc_01: 0 }, () => 0.99)!.who, [3]);
+        const two = byId('npc_08');
+        assert.strictEqual(pickPasserbySkit(two, [0, 1], scholar, () => false, 0, {}, () => 0), null);
+        assert.deepStrictEqual(pickPasserbySkit(two, [0, 1], scholar, () => true, 0, {}, () => 0)!.who, [0, 1]);
+        const one = byId('npc_06');
+        assert.strictEqual(pickPasserbySkit(one, [3], scholar, () => true, 10, { npc_06: 0 }, () => 0), null);
+        assert.deepStrictEqual(pickPasserbySkit(one, [3], scholar, () => true, MINI_PASSERBY_COOLDOWN_SEC, { npc_06: 0 }, () => 0.99)!.who, [3]);
 
         // 武將反應：個性字樣固定、女性只用五種動作
         assert.strictEqual(traitOf(file, 'abc', 'Brave'), traitOf(file, 'abc', 'Brave'));
         assert.ok(file.habitTypes.Brave.indexOf(traitOf(file, 'abc', 'Brave')) >= 0);
         assert.deepStrictEqual(demureOps({ id: 'x', personality: 'Loyal', female: true }, [], ['ret', 'hop']), ['still', 'hop']);
     });
+    suite.test('直拿 390×844、長街世界寬大於高：武將與路人都走中段站位，不是橫式下緣', () => {
+        const w = 1920, h = Math.round(1920 * 844 / 390);
+        const worldW = longStreetWorldWidth(portraitStreetWidth(w, h), h);
+        assert.ok(worldW > h, '真實長街：世界寬大於高');
+        type Band = { x: number; y: number; w: number; h: number };
+        let placed: { band: Band; inside?: boolean } | null = null;
+        // 只填場景算站位要用的欄位；版面故意給 portrait=false（世界寬大於高時版面就是這樣）
+        const self = Object.create(LifeProtoScene.prototype);
+        Object.assign(self, {
+            w, h, opts: { visit: {} }, practiceSceneId: 'mkt_street', streetBandOn: true,
+            layout: { portrait: false, ground: { x: -worldW / 2, y: -h / 2, w: worldW, h: h * 0.2 } },
+            civilians: { place: (band: Band, inside?: boolean) => { placed = { band, inside }; } },
+        });
+        const spots = self.streetSpots([{ id: 'a', sceneId: 'mkt_street', shown: true }, { id: 'b', sceneId: 'mkt_street', shown: true }]);
+        self.placePasserby();
+        const got = placed as unknown as { band: Band; inside?: boolean };
+        assert.strictEqual(got.inside, true);
+        // 中段空地：整條帶在畫面下緣三成以上、中線以下
+        assert.ok(got.band.y > -h / 2 + h * 0.3 && got.band.y + got.band.h < 0, `路人帶 ${got.band.y}`);
+        for (const id of ['a', 'b']) {
+            const y = spots[id].y;
+            assert.ok(y >= got.band.y - 1 && y <= got.band.y + got.band.h + 1, `武將 ${id} y=${y}`);
+        }
+    });
+
     return suite;
 }

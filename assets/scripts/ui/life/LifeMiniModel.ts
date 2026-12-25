@@ -249,9 +249,12 @@ export function dueHabit(
     return null;
 }
 
-/** 大街路人小片段（無名百姓）；weather／period 是出現條件；hero＝演完後旁邊同個性武將的反應 */
+/**
+ * 大街路人小片段（無名百姓）；weather／period 是出現條件；hero＝演完後旁邊同個性武將的反應。
+ * art＝各演員要用的路人 Q 圖檔名（'*'＝一般百姓都行）；沒有 art＝找不到現成圖，不播。
+ */
 export interface MiniPasserbyItem {
-    id: string; actors: 1 | 2; sec: number; weather?: MiniWeatherKind; period?: MiniPeriod;
+    id: string; actors: 1 | 2; sec: number; weather?: MiniWeatherKind; period?: MiniPeriod; art?: string[];
     beats: MiniBeat[]; hero?: { trait: string; ops: string[] };
 }
 /** 兩段路人小片段之間至少隔幾秒（全街一次只演一段） */
@@ -267,19 +270,32 @@ export function passerbyItemsAt(
 }
 
 /**
- * 挑一段與路人（編號）：冷卻中不挑；雙人的要站得夠近；湊不到人回 null。
+ * 挑一段與路人（編號）：冷卻中不挑；圖要合身分；雙人的要站得夠近；湊不到人回 null。
  * walkers＝此刻可上場（沒在說話、沒被任何東西蓋住）的路人。
  */
 export function pickPasserbySkit(
-    items: readonly MiniPasserbyItem[], walkers: readonly number[], near: (a: number, b: number) => boolean,
-    now: number, lastAt: Readonly<Record<string, number>>, rnd: () => number,
+    items: readonly MiniPasserbyItem[], walkers: readonly number[], artOf: (i: number) => string | null,
+    near: (a: number, b: number) => boolean, now: number, lastAt: Readonly<Record<string, number>>, rnd: () => number,
 ): { item: MiniPasserbyItem; who: number[] } | null {
-    const pairs: number[][] = [];
-    for (const a of walkers) for (const b of walkers) if (a !== b && near(a, b)) pairs.push([a, b]);
-    const open = items.filter((i) => (lastAt[i.id] === undefined || now - lastAt[i.id] >= MINI_PASSERBY_COOLDOWN_SEC)
-        && (i.actors === 1 ? walkers.length > 0 : pairs.length > 0));
+    const fits = (want: string, i: number): boolean => {
+        const art = artOf(i);
+        return !!art && (want === '*' ? art !== 'yamen_constable' : art === want);
+    };
+    const castOf = (item: MiniPasserbyItem): number[][] => {
+        const art = item.art;
+        if (!art || art.length !== item.actors) return [];
+        const out: number[][] = [];
+        for (const a of walkers) {
+            if (!fits(art[0], a)) continue;
+            if (item.actors === 1) { out.push([a]); continue; }
+            for (const b of walkers) if (a !== b && fits(art[1], b) && near(a, b)) out.push([a, b]);
+        }
+        return out;
+    };
+    const open = items.filter((i) => lastAt[i.id] === undefined || now - lastAt[i.id] >= MINI_PASSERBY_COOLDOWN_SEC)
+        .map((item) => ({ item, casts: castOf(item) })).filter((o) => o.casts.length > 0);
     if (open.length === 0) return null;
     const at = <T>(list: readonly T[]): T => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
-    const item = at(open);
-    return { item, who: item.actors === 1 ? [at(walkers)] : at(pairs) };
+    const pick = at(open);
+    return { item: pick.item, who: at(pick.casts) };
 }
