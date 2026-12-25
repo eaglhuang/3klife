@@ -17,6 +17,8 @@ export type BondDeed =
     | 'rescue'
     /** fought on the same team and both survived */
     | 'team_battle_survived'
+    /** civil route to the life-and-death stage: ran city affairs together / solved a local or help crisis together */
+    | 'civil_duty_together' | 'crisis_solved_together'
     | 'sworn_hall' | 'wine' | 'heirloom_wine'
     | 'gift_liked' | 'festival' | 'betrothal_gift' | 'matchmaker' | 'wedding_feast';
 
@@ -42,6 +44,11 @@ export interface BondStageFacts {
     deeds: Readonly<Partial<Record<BondDeed, number>>>;
     /** academy teacher and student */
     mentorPair?: boolean;
+    /**
+     * sworn pact of three: every member and whether they have taken part since currentStage was reached
+     * (any deed counts, battle or not). The caller counts a deed only when at least two members were in it.
+     */
+    members?: readonly { id: string; joined: boolean }[];
     /** kin known to the caller, on top of the built-in kin table and parent ids */
     kin?: boolean;
     /** sworn: a UR / SSR member makes the oath need heirloom wine */
@@ -78,6 +85,8 @@ export interface BondStageResult {
     missingFriendship: number;
     /** alternative routes to nextStage, meeting any one is enough; empty when blocked or complete */
     routes: BondRequirementProgress[][];
+    /** sworn pact of three: ids that still have to take part before nextStage; empty otherwise */
+    missingMembers: string[];
 }
 
 interface RequirementRule {
@@ -123,15 +132,17 @@ function blockReason(f: BondStageFacts, next: number, cfg: BondStagesConfig): Bo
 export function evaluateBondStage(f: BondStageFacts, cfg: BondStagesConfig = BOND_STAGES_CONFIG): BondStageResult {
     const stage = Math.min(5, Math.max(0, Math.floor(f.currentStage) || 0));
     const rule = cfg[f.line].find((r) => r.stage === stage + 1);
-    if (!rule) return { stage, nextStage: null, ready: false, blocked: null, missingFriendship: 0, routes: [] };
+    if (!rule) return { stage, nextStage: null, ready: false, blocked: null, missingFriendship: 0, routes: [], missingMembers: [] };
     const blocked = blockReason(f, rule.stage, cfg);
-    if (blocked) return { stage, nextStage: rule.stage, ready: false, blocked, missingFriendship: 0, routes: [] };
+    if (blocked) return { stage, nextStage: rule.stage, ready: false, blocked, missingFriendship: 0, routes: [], missingMembers: [] };
     const missingFriendship = rule.minFriendship > 0 ? Math.max(0, Math.ceil(rule.minFriendship - (f.friendship || 0))) : 0;
     const routes = rule.routes.map((route) => route.map((req): BondRequirementProgress => {
         const anyOf = ((f.needsHeirloomWine && req.heirloomAnyOf) || req.anyOf) as BondDeed[];
         const have = anyOf.reduce((sum, deed) => sum + Math.max(0, f.deeds[deed] ?? 0), 0);
         return { key: req.key, anyOf, have, need: req.count, missing: Math.max(0, req.count - have) };
     }));
-    const ready = missingFriendship === 0 && routes.some((route) => route.every((r) => r.missing === 0));
-    return { stage, nextStage: rule.stage, ready, blocked: null, missingFriendship, routes };
+    const missingMembers = f.line === 'sworn' && (f.members?.length ?? 0) >= 3
+        ? f.members!.filter((m) => !m.joined).map((m) => m.id) : [];
+    const ready = missingFriendship === 0 && missingMembers.length === 0 && routes.some((route) => route.every((r) => r.missing === 0));
+    return { stage, nextStage: rule.stage, ready, blocked: null, missingFriendship, routes, missingMembers };
 }

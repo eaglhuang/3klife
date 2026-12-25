@@ -40,6 +40,22 @@ export function createLifeBondStagesSuite(): TestSuite {
         assert.equals(1, run({ currentStage: 3, deeds: { team_battle_survived: 7 } }).routes[1][0].missing);
     });
 
+    suite.test('sworn stage 4 has civil routes for people who rarely fight', () => {
+        assert.isTrue(run({ currentStage: 3, deeds: { crisis_solved_together: 2 } }).ready);
+        assert.isFalse(run({ currentStage: 3, deeds: { crisis_solved_together: 1 } }).ready);
+        assert.isTrue(run({ currentStage: 3, deeds: { civil_duty_together: 8 } }).ready);
+        assert.isFalse(run({ currentStage: 3, deeds: { civil_duty_together: 7 } }).ready);
+    });
+
+    suite.test('a sworn trio names who still has to take part', () => {
+        const members = [{ id: 'g_a', joined: true }, { id: 'g_b', joined: true }, { id: 'g_c', joined: false }];
+        const out = run({ currentStage: 3, deeds: { rescue: 1 }, members });
+        assert.isFalse(out.ready);
+        assert.equals('g_c', out.missingMembers.join(','));
+        assert.isTrue(run({ currentStage: 3, deeds: { rescue: 1 }, members: members.map((m) => ({ ...m, joined: true })) }).ready);
+        assert.equals(0, run({ currentStage: 3, members: members.slice(1) }).missingMembers.length);
+    });
+
     suite.test('sworn oath: heirloom wine and one pact', () => {
         const deeds = { sworn_hall: 1, wine: 1 };
         assert.isTrue(run({ currentStage: 4, deeds }).ready);

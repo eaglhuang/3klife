@@ -28,6 +28,27 @@ export interface CeremonyScript {
 /** 點任一處離開藏品前先停多久（秒） */
 export const CEREMONY_LEAVE_HOLD_SEC = 0.6;
 
+/** 看過同類儀式後的短版秒數 */
+export const CEREMONY_SHORT_SEC = 2;
+
+/** 第一次完整演；看過同一套後只留最後一鏡（仍可略過、照樣收藏品） */
+export function ceremonyShots(script: CeremonyScript, seen: boolean): readonly CeremonyShot[] {
+    return seen ? [{ ...script.shots[script.shots.length - 1], sec: CEREMONY_SHORT_SEC }] : script.shots;
+}
+
+export interface CeremonyPlayOptions {
+    /** 直接演短版 */
+    readonly seen: boolean;
+    /** 停在第幾鏡（從 1 起；超過鏡數＝停在藏品畫面）；null＝照常播 */
+    readonly holdShot: number | null;
+}
+
+/** QA 截圖用：&bondCeremonySeen=1 看短版、&bondCeremonyShot=N 停在第 N 鏡 */
+export function ceremonyQaOptions(search: string | undefined): CeremonyPlayOptions {
+    const shot = /[?&]bondCeremonyShot=([1-9])(?=&|#|$)/.exec(search ?? '');
+    return { seen: /[?&]bondCeremonySeen=1(?=&|#|$)/.test(search ?? ''), holdShot: shot ? Number(shot[1]) : null };
+}
+
 /** 結義第 5 階 */
 export const SWORN5_CEREMONY: CeremonyScript = {
     id: 'sworn5',
