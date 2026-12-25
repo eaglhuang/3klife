@@ -9,7 +9,7 @@ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
-import { redrawsOnResize } from '../core/SelfRedrawingScreens';
+import { redrawsOnResize, withWidePageReturn } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -6658,7 +6658,7 @@ export class LobbyScene extends Component {
     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
-        setOrientationReloadGate((to) => {
+        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
@@ -6678,7 +6678,7 @@ export class LobbyScene extends Component {
             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
-        });
+        }));
     }
 
     private _activeCanvasHostNames(): string[] {
