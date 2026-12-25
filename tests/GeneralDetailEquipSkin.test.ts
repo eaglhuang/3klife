@@ -5,6 +5,8 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { equipCellLookOf, SKIN } from '../assets/scripts/ui/general-detail/GeneralDetailSkin';
+import { equipCellShowsGearIcon } from '../assets/scripts/ui/general-detail/GeneralDetailEquipSkin';
+import { buildDs3EquipCards } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
 
 export function createGeneralDetailEquipSkinSuite(): TestSuite {
     const suite = new TestSuite('GeneralDetailEquipSkin');
@@ -27,6 +29,19 @@ export function createGeneralDetailEquipSkinSuite(): TestSuite {
         const look = equipCellLookOf(true);
         const gear = SKIN.art.find((item) => item.name === 'ic_gear');
         assert.equals(gear?.path, look?.icon);
+    });
+
+    suite.test('未解鎖格不放齒輪圖示，其餘狀態照舊', () => {
+        assert.equals(false, equipCellShowsGearIcon('未解鎖'));
+        assert.equals(true, equipCellShowsGearIcon('空'));
+        assert.equals(true, equipCellShowsGearIcon('已裝備'));
+        assert.equals(true, equipCellShowsGearIcon(''));
+    });
+
+    suite.test('資料層的未解鎖名字與皮的判斷一致（第 5、6 格未解鎖時無圖示）', () => {
+        const slots = [5, 6].map((i) => ({ slot: `slot${i}`, state: 'LOCKED' }));
+        const cards = buildDs3EquipCards(slots as unknown as Parameters<typeof buildDs3EquipCards>[0]);
+        for (const card of cards) assert.equals(false, equipCellShowsGearIcon(card.name));
     });
 
     return suite;
