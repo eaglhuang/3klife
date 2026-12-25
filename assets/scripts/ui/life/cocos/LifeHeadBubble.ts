@@ -53,6 +53,21 @@ export function setBubbleView(provider: (() => ScaledView) | null): void {
     if (!provider) painted.length = 0;
 }
 
+/** 泡泡掛在人身上：人走到畫面邊、或玩家滑街後，每幀把整個泡泡夾回可視範圍（說話的人還看得到時） */
+export function keepBubblesInView(): void {
+    const view = viewProvider?.();
+    if (!view) return;
+    for (const p of painted) {
+        if (!p.box.isValid || !p.anchor.isValid) continue;
+        const ax = p.anchor.position?.x ?? 0;
+        if (ax < view.l || ax > view.r) continue;
+        const self = p.anchor.scale?.x || 1;
+        const x = ax + p.box.position.x * self;
+        const nx = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN - p.rect.w, x));
+        if (Math.abs(nx - x) > 0.5) p.box.setPosition((nx - ax) / self, p.box.position.y, 0);
+    }
+}
+
 /** 泡泡最寬不超過畫面 */
 export function bubbleMaxWidth(maxW: number): number {
     const v: ScaledView = viewProvider?.() ?? NO_LIMIT;

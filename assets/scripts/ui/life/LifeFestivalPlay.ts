@@ -1,12 +1,16 @@
 /**
  * LifeFestivalPlay — 節慶三選一小互動（純邏輯，不依賴 cc、無顯示文字）
  *
- * 元宵猜燈謎、上巳追花瓣、春耕逛三攤。零台詞、不給獎勵與好感、不存檔。
+ * 元宵猜燈謎、上巳追花瓣、春耕逛三攤。不給獎勵與好感、不存檔。
+ * 燈謎用題庫（festival-riddles-30.json）；圖示湊得齊的題滿 10 題才換新，不足時用表情舊題。
  */
 import type { CityEmote } from './LifeCityQHeadModel';
 import type { LifeFestivalId } from './LifeFestival';
 import { MINI_BEAT_SEC } from './LifeMiniModel';
 import type { MiniBeat } from './LifeMiniModel';
+import { LANTERN_RIDDLE_ART, LANTERN_RIDDLE_KEYS } from './cocos/LifeRiddleArt';
+import type { RiddleArt } from './cocos/LifeRiddleArt';
+import riddleData from '../../../resources/data/festival-riddles-30.json';
 
 /** 等玩家選的秒數；加上反應演出整次在 14 秒內 */
 export const FESTIVAL_ASK_SEC = 10;
@@ -36,6 +40,31 @@ export function riddlesOfYear(gameYear: number): readonly FestivalRiddle[] {
     return FESTIVAL_RIDDLES.slice(b * BATCH, (b + 1) * BATCH);
 }
 
+export interface LanternRiddle { id: string; icons: readonly string[]; options: readonly string[]; answer: string; why: string }
+
+export const LANTERN_RIDDLES: readonly LanternRiddle[] = riddleData.items;
+
+/** 扣住暫不出的題 */
+export const HELD_RIDDLE_IDS: readonly string[] = [];
+
+/** 可出題滿這麼多才換新題庫，免得老是那幾題 */
+export const LANTERN_MIN_BANK = 10;
+
+/** 沒扣住、且每個圖示都有圖的題 */
+export function playableRiddles(art: Readonly<Record<string, RiddleArt>> = LANTERN_RIDDLE_ART): readonly LanternRiddle[] {
+    return LANTERN_RIDDLES.filter((r) => HELD_RIDDLE_IDS.indexOf(r.id) < 0 && r.icons.every((i) => !!art[i]));
+}
+
+/** 抽一題，排除上一題 */
+export function pickRiddle(bank: readonly LanternRiddle[], lastId: string, rnd: () => number): LanternRiddle {
+    const rest = bank.filter((r) => r.id !== lastId);
+    const list = rest.length > 0 ? rest : bank;
+    return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
+}
+
+/** 翻譯鍵與中文後備 */
+export interface RiddleText { key: string; zh: string }
+
 export interface FestivalRound {
     id: LifeFestivalId;
     /** 元宵的謎面 */
@@ -44,13 +73,29 @@ export interface FestivalRound {
     options: readonly CityEmote[];
     /** 正確的按鈕；-1＝沒有對錯 */
     answer: number;
+    /** 題庫燈謎：謎面圖、三個文字選項、答完的解釋（有它時 clue／options 為空） */
+    riddle?: { id: string; art: readonly RiddleArt[]; options: readonly RiddleText[]; why: RiddleText };
 }
 
 export const STALL_ICONS: readonly CityEmote[] = ['hungry', 'coin', 'music'];
 
-export function festivalRound(id: LifeFestivalId, gameYear: number, played: number, rnd: () => number): FestivalRound {
+export function festivalRound(id: LifeFestivalId, gameYear: number, played: number, rnd: () => number,
+    lastRiddleId = '', art: Readonly<Record<string, RiddleArt>> = LANTERN_RIDDLE_ART): FestivalRound {
     const slot = (): number => Math.min(2, Math.floor(rnd() * 3));
     if (id === 'fest_sp_1') {
+        const bank = playableRiddles(art);
+        if (bank.length >= LANTERN_MIN_BANK) {
+            const q = pickRiddle(bank, lastRiddleId, rnd);
+            const keys = LANTERN_RIDDLE_KEYS[q.id];
+            const right = q.options.indexOf(q.answer);
+            const options = q.options.map((zh, i) => ({ key: keys[i], zh })).filter((_, i) => i !== right);
+            const answer = slot();
+            options.splice(answer, 0, { key: keys[right], zh: q.answer });
+            return {
+                id, clue: [], options: [], answer,
+                riddle: { id: q.id, art: q.icons.map((i) => art[i]), options, why: { key: keys[3], zh: q.why } },
+            };
+        }
         const list = riddlesOfYear(gameYear);
         const r = list[played % list.length];
         const answer = slot();
@@ -106,18 +151,32 @@ export const FESTIVAL_RESULT_SEC = 1.5;
 
 export interface FestivalPlayRect { x: number; y: number; w: number; h: number }
 
-/** 節慶入口鈕：靠右；直拿時疊在信封上方，中間留拇指不會按錯的間距 */
+/** 節慶入口鈕（右下、拇指好按）：直拿在信封左邊同一排（中段是人群，上面放不下）；橫拿在信封正上方（左邊是人群） */
 export function festivalEntryRect(w: number, h: number, bottom: number, mail: FestivalPlayRect | null): FestivalPlayRect {
-    // 直拿：信封與中段人群名牌之間只夠放小一號的鈕（390 寬約 45px）
-    const stacked = h > w && mail;
-    const size = Math.min(w, h) * (stacked ? 0.115 : 0.16);
-    const y = stacked ? mail!.y + mail!.h + w * 0.02 : bottom + size * 1.3;
-    return { x: w / 2 - size * 1.1, y, w: size, h: size };
+    const short = Math.min(w, h);
+    const portrait = h > w;
+    const size = short * (portrait ? 0.17 : 0.18);
+    const gap = short * 0.02;
+    if (!mail) return { x: w / 2 - size * 1.1, y: bottom + size * 1.3, w: size, h: size };
+    return portrait
+        ? { x: mail.x - gap - size, y: mail.y, w: size, h: size }
+        : { x: mail.x + mail.w - size, y: mail.y + mail.h + gap, w: size, h: size };
 }
 
 /** 謎面、花瓣與結果圖示放在畫面中央偏上（讓開中段的人與下方按鈕） */
 export function festivalStageCenter(h: number): { x: number; y: number } {
     return { x: 0, y: h * 0.08 };
+}
+
+/** 解釋至少停留的秒數（約 30 字讀得完） */
+export const FESTIVAL_WHY_SEC = 5;
+
+/** 解釋卡：接在對錯大圖示下方、不低於按鈕列底邊（讓開下方功能鈕）；文字可換行 */
+export function festivalWhyRect(w: number, h: number, bottom: number): FestivalPlayRect {
+    const size = Math.min(w, h);
+    const top = festivalStageCenter(h).y - size * 0.22;
+    const height = Math.min(size * 0.3, top - bottom);
+    return { x: -size * 0.45, y: top - height, w: size * 0.9, h: height };
 }
 
 /** 底部三個大按鈕（世界中心為原點、左下角座標）；直拿更大 */

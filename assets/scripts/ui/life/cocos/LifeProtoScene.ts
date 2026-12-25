@@ -114,7 +114,7 @@ import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
-import { hasLifeBubble, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -136,7 +136,8 @@ import type { CityEmote } from '../LifeCityQHeadModel';
 import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
 import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
-import { spreadLandscapeFigures, spreadPortraitHeads } from '../LifeStreetSpread';
+import { landscapeHeadBand, spreadLandscapeFigures, spreadLandscapeHeads, spreadPortraitHeads } from '../LifeStreetSpread';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
@@ -243,7 +244,8 @@ import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
 import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
-import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
+import { CivilianStreetLayer, passerbyDiameter } from '../../civilian/CivilianStreetLayer';
+import { lifeColor } from './LifeLayerUi';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
@@ -939,9 +941,9 @@ export class LifeProtoScene extends Component {
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
         // 只放有現成 Q 圖的路人（使用者 12/22：灰圓圈拿掉，沒圖就不出現）
         if (STREET_PASSERBY_READY) {
-            this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer,
+            this.civilians = CivilianStreetLayer.create(this.worldNode, passerbyDiameter(this.w, this.h), undefined, this.actorLayer,
                 (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '',
-                (i) => passerbyQHeadPath(passerbyOccupation(PASSERBY_TALK, i)));
+                (i) => passerbyQHeadPath(passerbyOccupation(PASSERBY_TALK, i)), lifeColor('lifeTealDeep'));
             this.placePasserby();
             this.buildPasserbyTalk();
             this.backfillPasserby();
@@ -2132,8 +2134,10 @@ export class LifeProtoScene extends Component {
             placeBox(btn, box.x, box.y, box.w, box.h);
             this.drawMailIcon(box.w, box.h);
         }
-        if (btn.active !== show) btn.active = show;
+        const toggled = btn.active !== show;
+        if (toggled) btn.active = show;
         this.mailRect = show ? box : null;
+        if (toggled) this.layoutSlotSkip();
     }
 
     /** 信封圖示（直式筆畫較粗）與紅點；尺寸變了才重畫 */
@@ -2304,6 +2308,7 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => this.openWorks());
         this.btnWorks = btn;
         this.btnWorksLabel = label;
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
         this.relayout();
     }
 
@@ -2346,6 +2351,7 @@ export class LifeProtoScene extends Component {
         });
         this.btnCityMap = btn;
         this.btnCityMapLabel = label;
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'main' });
         this.relayout();
     }
 
@@ -2382,6 +2388,7 @@ export class LifeProtoScene extends Component {
             if (a) a.clip = '';
         }
         this.hushForFestival(this.festivalGame.busy);
+        this.syncCornerSkip();
     }
 
     /** 互動進行中收掉對話泡泡、習慣與路人演出、事件橫條與信封；結束後放回 */
@@ -2457,6 +2464,8 @@ export class LifeProtoScene extends Component {
         this.workLabel = makeLabel(this.workBtn, 'Text', 26, new Color(255, 246, 226, 255));
         this.workBtn.active = false;
         onTapButton(this.workBtn, () => this.onWorkTap());
+        MaterialPlate.attach(this.workBtn, { material: 'porcelain', kind: 'sub' });
+        MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main' });
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
         this.relayout();
         this.refreshFindButton();
@@ -3083,7 +3092,9 @@ export class LifeProtoScene extends Component {
     /** 大頭版面的長街腳站帶（畫面座標，y 向上）；舊版或不是玩家的大街回 undefined（沿用原本的走動帶） */
     private feetBand(worldW: number): { bottom: number; top: number } | undefined {
         if (!this.isBigHeadStreet() || !this.isPlayerStreet()) return undefined;
-        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, this.isStreetPortrait()), this.isStreetPortrait());
+        // 橫拿：長街路面在畫面最下緣，會被按鈕列與事件橫條蓋住，改用橫拿大頭帶
+        if (!this.isStreetPortrait()) return landscapeHeadBand(this.h);
+        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, true), true);
     }
 
     /** 路人跟武將用同一條腳站帶（直拿＝中段空地）；沒有長街帶時沿用版面地面 */
@@ -3091,8 +3102,9 @@ export class LifeProtoScene extends Component {
         if (!this.civilians) return;
         const worldW = this.streetWorldW();
         const f = this.feetBand(worldW);
-        if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true);
-        else this.civilians.place(this.layout.ground);
+        const d = passerbyDiameter(this.w, this.h);
+        if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true, d);
+        else this.civilians.place(this.layout.ground, false, d);
     }
 
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
@@ -3122,6 +3134,13 @@ export class LifeProtoScene extends Component {
         if (band) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
             const spots = spreadPortraitHeads(onStreet, this.w, this.h, this.streetWorldW(), band);
+            onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
+            return spots;
+        }
+        const wide = this.feetBand(this.streetWorldW());
+        if (wide) {
+            const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
+            const spots = spreadLandscapeHeads(onStreet, this.w, this.h, wide);
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
         }
@@ -3647,11 +3666,28 @@ export class LifeProtoScene extends Component {
                 above: this.isShopInterior() ? null : { x: find.x + this.w / 2, y: find.y + this.h / 2, w: find.w, h: find.h },
                 viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
                 bar: rects.bar, arrears: rects.arrears,
-                blocked: [...slotSkipBlockedRects(this.w, this.h), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : []), ...this.storySkipBlocked()],
+                blocked: [...slotSkipBlockedRects(this.w, this.h), ...this.cornerSkipBlocked(), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : []), ...this.storySkipBlocked()],
             });
         }
         this.slotSkipShown = !!rect;
         view.layoutButton(this.w, this.h, rect);
+    }
+
+    /** 右下角的信封、節慶入口、路上事件橫條與「往右滑」提示：時段跳過鈕不疊上去（換成左下原點） */
+    private cornerSkipBlocked(): FindRect[] {
+        return [this.mailRect, this.festivalGame.entryRect(), this.swipeHintRect, this.streetEncounter?.barRect() ?? null]
+            .filter((r): r is FindRect => !!r)
+            .map((r) => ({ x: r.x + this.w / 2, y: r.y + this.h / 2, w: r.w, h: r.h }));
+    }
+
+    private cornerKey = '';
+
+    /** 節慶入口或滑動提示出現、消失、換位置時，跳過鈕重排一次 */
+    private syncCornerSkip(): void {
+        const key = JSON.stringify([this.festivalGame.entryRect(), this.swipeHintRect, this.streetEncounter?.barRect() ?? null]);
+        if (key === this.cornerKey) return;
+        this.cornerKey = key;
+        this.layoutSlotSkip();
     }
 
     /** 小劇場開演中：時段跳過鈕讓開劇場的跳過鈕（換成左下原點） */
@@ -5224,6 +5260,7 @@ export class LifeProtoScene extends Component {
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
             this.refreshVenueFigures();
             this.refreshAvatarColumn();
+            this.streetEncounter?.relayout();
             if (this.letters) { this.letters.close(); this.openLetters(); }
             this.panel.setSize(this.w, this.h);
             this.syncClockUi();
@@ -5288,6 +5325,7 @@ export class LifeProtoScene extends Component {
         const slot = slotOfSeq(this.slotSeq);
         let arrivedAny = false;
         setBubbleView(this.bubbleViewFn);
+        keepBubblesInView();
         this.stepGestures(dt);
         this.tickRadial(dt);
         if (this.sceneLineLeft > 0) {

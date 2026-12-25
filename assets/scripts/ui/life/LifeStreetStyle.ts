@@ -46,5 +46,7 @@ export function longStreetFeetBand(worldW: number, viewH: number, tagPx: number,
 
 /** 大頭直徑：跟著遠近縮放，遠處不小於看得清的下限 */
 export function bigHeadSize(viewH: number, portrait: boolean, figureH: number): number {
-    return Math.max(viewH * (portrait ? 0.065 : 0.11), figureH * 0.6);
+    const size = Math.max(viewH * (portrait ? 0.065 : 0.11), figureH * 0.6);
+    // 橫拿畫面矮：封頂，不然頭會蓋到上下兩排
+    return portrait ? size : Math.min(size, viewH * 0.15);
 }

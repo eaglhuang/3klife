@@ -48,6 +48,7 @@ export class LifeStreetEncounter {
     private page: LifeTalkPage | null = null;
     private onStreet = false;
     private accepted = false;
+    private shownDef: StreetEncounterDef | null = null;
 
     public constructor(private readonly host: StreetEncounterHost) {}
 
@@ -74,6 +75,20 @@ export class LifeStreetEncounter {
         if (!this.layer?.isValid) return null;
         const { w, h } = this.host.size();
         return encounterBarRect(w, h, uiUnitH(w, h), isPortrait(w, h));
+    }
+
+    /** 畫面尺寸變了（直橫切換）：提示卡照新尺寸重畫，層級與顯示狀態不變 */
+    public relayout(): void {
+        const old = this.layer;
+        const def = this.shownDef;
+        if (!old?.isValid || !def) return;
+        const index = old.getSiblingIndex();
+        const active = old.active;
+        old.removeFromParent();
+        old.destroy();
+        this.showOnStreet(def);
+        this.layer!.setSiblingIndex(index);
+        this.layer!.active = active;
     }
 
     /** 其他互動進行中暫時藏起提示卡 */
@@ -108,6 +123,7 @@ export class LifeStreetEncounter {
         const { w, h } = this.host.size();
         const layer = newUiNode('LifeStreetEncounter', this.host.parent);
         this.layer = layer;
+        this.shownDef = def;
         const open = (): void => this.openAsk(def);
         // 直式：高度以寬度換算、提示條加寬並疊在底部按鈕上方（橫式數值不變）
         const p = isPortrait(w, h);
