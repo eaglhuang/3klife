@@ -63,6 +63,10 @@ export function lordFloats(host: UiSize, insets: UiInsets, cssScale: number, box
         const first = panelTop + px(edge + stackH - h / 2);
         return { row: false, tags: index.map((i) => ({ x: panel.x, y: first - i * px(h + gap), w: px(w), h: px(h) })) };
     }
+    // Choices one above the other: one tag in the place of each
+    if (buttons.length > 1 && buttons[0].y !== buttons[1].y && count <= buttons.length) {
+        return { row: true, tags: index.map((i) => ({ ...buttons[i], h: px(h) })) };
+    }
     const y = buttons.length > 0 ? buttons[0].y : speech.y;
     const each = (speech.w - (count - 1) * px(edge)) / Math.max(1, count);
     return { row: true, tags: index.map((i) => ({ x: speech.x - speech.w / 2 + each / 2 + i * (each + px(edge)), y, w: each, h: px(h) })) };
