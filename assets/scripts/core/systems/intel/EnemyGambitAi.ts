@@ -107,6 +107,15 @@ export function enemyAiViewOf(input: IntelWarInput, side: SideId, observed?: Obs
     };
 }
 
+/** 以前交手的紀錄；沒看過要明寫 'unseen'，不能省略 */
+export type OpponentRecord = ObservedOpponent | 'unseen';
+
+function observedOf(record: OpponentRecord): ObservedOpponent | undefined {
+    if (record === 'unseen') return undefined;
+    if (typeof record !== 'object' || record === null) throw new Error(`[IntelWar] observed 要給紀錄或 'unseen'：${String(record)}`);
+    return record;
+}
+
 /** 決定這一輪怎麼做；同樣的資料一定得到同樣的決定 */
 export function planEnemyGambit(
     view: EnemyAiView, styleId?: string, tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
@@ -137,10 +146,10 @@ export function planEnemyGambit(
 
 /** 電腦控制 side、另一方用 opponent 指令，跑完一輪情報戰 */
 export function resolveAgainstEnemyAi(
-    input: IntelWarInput, side: SideId, opponent: IntelWarCommand, styleId?: string,
-    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(), observed?: ObservedOpponent,
+    input: IntelWarInput, side: SideId, opponent: IntelWarCommand, observed: OpponentRecord, styleId?: string,
+    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
 ): { readonly commands: Readonly<Record<SideId, IntelWarCommand>>; readonly outcome: IntelWarOutcome } {
-    const plan = planEnemyGambit(enemyAiViewOf(input, side, observed), styleId, tuning, ai);
+    const plan = planEnemyGambit(enemyAiViewOf(input, side, observedOf(observed)), styleId, tuning, ai);
     const commands = { [side]: plan, [otherSide(side)]: opponent } as Record<SideId, IntelWarCommand>;
     return { commands, outcome: resolveIntelWar(input, commands, tuning) };
 }
@@ -150,12 +159,12 @@ export function resolveAgainstEnemyAi(
  * （StrategistWarning 是照 'auto' 挑計猜的，和 AI 的決定可能不同，對上 AI 要用這個。）
  */
 export function enemyAiWarning(
-    input: IntelWarInput, side: SideId, styleId?: string,
-    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(), observed?: ObservedOpponent,
+    input: IntelWarInput, side: SideId, observed: OpponentRecord, styleId?: string,
+    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
 ): StrategistWarning {
     const viewer = otherSide(side);
     const intel = requireStat('情報', input[viewer].intel);
-    const plan = planEnemyGambit(enemyAiViewOf(input, side, observed), styleId, tuning, ai);
+    const plan = planEnemyGambit(enemyAiViewOf(input, side, observedOf(observed)), styleId, tuning, ai);
     if (intel < tuning.warning.vagueIntel) return { code: 'intelwar.warn.unclear' };
     if (plan.scheme === 'none') return { code: 'intelwar.warn.noSign' };
     if (intel < tuning.warning.exactIntel) return { code: 'intelwar.warn.maybeScheme' };

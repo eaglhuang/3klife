@@ -79,7 +79,7 @@ export function createEnemyGambitAiSuite(): TestSuite {
         for (let seed = 0; seed < 3000; seed++) {
             const i = vary(seed);
             const again = JSON.parse(json(i)) as IntelWarInput;
-            assert.equals(json(resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND)), json(resolveAgainstEnemyAi(again, 'foe', AUTO_COMMAND)));
+            assert.equals(json(resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND, 'unseen')), json(resolveAgainstEnemyAi(again, 'foe', AUTO_COMMAND, 'unseen')));
         }
     });
     test('AI 看得到的資料裡沒有軍師', () => {
@@ -91,7 +91,7 @@ export function createEnemyGambitAiSuite(): TestSuite {
             const i = vary(seed);
             const hidden = { ...i, ally: { ...i.ally, strategistInt: 100 }, foe: { ...i.foe, strategistInt: 100 } };
             for (const style of STYLES) assert.equals(json(planEnemyGambit(view(i), style)), json(planEnemyGambit(view(hidden), style)));
-            assert.equals(json(enemyAiWarning(i, 'foe')), json(enemyAiWarning(hidden, 'foe')));
+            assert.equals(json(enemyAiWarning(i, 'foe', 'unseen')), json(enemyAiWarning(hidden, 'foe', 'unseen')));
         }
     });
     test('沒交手過：換掉玩家軍師，AI 的決定、指令、提醒完全相同', () => {
@@ -99,11 +99,11 @@ export function createEnemyGambitAiSuite(): TestSuite {
             const base = vary(seed);
             const withStrategist = (strategistInt: number | null | undefined): IntelWarInput => ({ ...base, ally: { ...base.ally, strategistInt } });
             for (const style of STYLES) {
-                const plain = resolveAgainstEnemyAi(withStrategist(undefined), 'foe', AUTO_COMMAND, style).commands.foe;
-                const warning = enemyAiWarning(withStrategist(undefined), 'foe', style);
+                const plain = resolveAgainstEnemyAi(withStrategist(undefined), 'foe', AUTO_COMMAND, 'unseen', style).commands.foe;
+                const warning = enemyAiWarning(withStrategist(undefined), 'foe', 'unseen', style);
                 for (const s of [null, 0, 40, 75, 95, 100, 150]) {
-                    assert.equals(json(plain), json(resolveAgainstEnemyAi(withStrategist(s), 'foe', AUTO_COMMAND, style).commands.foe));
-                    assert.equals(json(warning), json(enemyAiWarning(withStrategist(s), 'foe', style)));
+                    assert.equals(json(plain), json(resolveAgainstEnemyAi(withStrategist(s), 'foe', AUTO_COMMAND, 'unseen', style).commands.foe));
+                    assert.equals(json(warning), json(enemyAiWarning(withStrategist(s), 'foe', 'unseen', style)));
                 }
             }
         }
@@ -134,16 +134,22 @@ export function createEnemyGambitAiSuite(): TestSuite {
             const observed = { strategistInt: seed % 2 ? 95 : null };
             const run = (strategistInt: number | null) => {
                 const now = { ...i, ally: { ...i.ally, strategistInt } };
-                const foe = resolveAgainstEnemyAi(now, 'foe', AUTO_COMMAND, 'steady', undefined, undefined, observed).commands.foe;
-                return { foe, warning: enemyAiWarning(now, 'foe', 'steady', undefined, undefined, observed) };
+                const foe = resolveAgainstEnemyAi(now, 'foe', AUTO_COMMAND, observed, 'steady').commands.foe;
+                return { foe, warning: enemyAiWarning(now, 'foe', observed, 'steady') };
             };
             const first = run(null);
             for (const s of [40, 75, 100, 150]) assert.equals(json(first), json(run(s)));
             assert.equals(json(planEnemyGambit(enemyAiViewOf(i, 'foe', observed), 'steady')), json(first.foe));
             assert.equals(first.foe.scheme === 'none' ? undefined : first.foe.scheme, first.warning.scheme);
-            if (json(first.foe) !== json(resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND, 'steady').commands.foe)) changed++;
+            if (json(first.foe) !== json(resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND, 'unseen', 'steady').commands.foe)) changed++;
         }
         assert.isTrue(changed > 30, `舊紀錄幾乎沒影響決定：${changed}`);
+    });
+    test('observed 一定要給：漏傳、null、亂填都丟錯', () => {
+        for (const bad of [undefined, null, 'none']) {
+            assert.throws(() => resolveAgainstEnemyAi(input(), 'foe', AUTO_COMMAND, bad as never));
+            assert.throws(() => enemyAiWarning(input(), 'foe', bad as never));
+        }
     });
     test('看到的資料是壞的要丟錯', () => {
         for (const bad of [NaN, -1]) assert.throws(() => planEnemyGambit(enemyAiViewOf(input(), 'foe', { strategistInt: bad })));
@@ -154,7 +160,7 @@ export function createEnemyGambitAiSuite(): TestSuite {
             const style = STYLES[seed % 3];
             const plan = planEnemyGambit(view(i), style);
             if (plan.scheme !== 'none') assert.isTrue(listSchemes('foe', i.field, i.foe.intel, 0, [], T).some((c) => c.scheme === plan.scheme));
-            assert.notEquals('rejected', resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND, style).outcome.status);
+            assert.notEquals('rejected', resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND, 'unseen', style).outcome.status);
         }
     });
     test('敵我相同：把兩方整個對調，AI 做一樣的決定', () => {
@@ -237,25 +243,25 @@ export function createEnemyGambitAiSuite(): TestSuite {
         for (let seed = 0; seed < 3000; seed++) {
             const base = vary(seed);
             const i = { ...base, ally: { ...base.ally, intel: 100 } };
-            const w = enemyAiWarning(i, 'foe');
+            const w = enemyAiWarning(i, 'foe', 'unseen');
             const scheme: SchemeId | 'none' = planEnemyGambit(view(i)).scheme;
             assert.equals(scheme === 'none' ? 'intelwar.warn.noSign' : 'intelwar.warn.likelyScheme', w.code);
             assert.equals(scheme === 'none' ? undefined : scheme, w.scheme);
         }
     });
     test('提醒依我方情報分三級', () => {
-        const at = (intel: number): string => enemyAiWarning(input({ ally: { commanderInt: 80, intel }, field: field({ weather: Weather.Windy }) }), 'foe', 'bold').code;
+        const at = (intel: number): string => enemyAiWarning(input({ ally: { commanderInt: 80, intel }, field: field({ weather: Weather.Windy }) }), 'foe', 'unseen', 'bold').code;
         assert.equals('intelwar.warn.unclear', at(29)); assert.equals('intelwar.warn.maybeScheme', at(30)); assert.equals('intelwar.warn.likelyScheme', at(60));
     });
     test('對手指令照常生效，AI 指令填在自己那一側', () => {
         const mine: IntelWarCommand = { scheme: 'none', response: 'break' };
-        const { commands } = resolveAgainstEnemyAi(input(), 'foe', mine);
+        const { commands } = resolveAgainstEnemyAi(input(), 'foe', mine, 'unseen');
         assert.equals(mine, commands.ally); assert.equals(json(planEnemyGambit(view(input()))), json(commands.foe));
     });
     test('不改動傳進來的資料', () => {
         const i = vary(17);
         const before = json(i);
-        resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND); enemyAiWarning(i, 'foe');
+        resolveAgainstEnemyAi(i, 'foe', AUTO_COMMAND, 'unseen'); enemyAiWarning(i, 'foe', 'unseen');
         assert.equals(before, json(i));
     });
     return suite;
