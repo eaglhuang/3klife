@@ -8376,7 +8376,7 @@ export class LobbyScene extends Component {
                 issueNo: advance.current.totalSeasonsElapsed,
                 seasonLabel: seasonText(advance.previous),
                 roasterId: roaster ? roaster.id : null,
-                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t) : '',
+                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed) : '',
             });
             } finally {
                 if (year1Host?.isValid) year1Host.active = year1WasOn;

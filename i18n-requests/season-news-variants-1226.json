@@ -1,0 +1,25 @@
+{
+  "task": "season-news-variants-1226",
+  "note": "季末小報新增句（補行 filler.4～6、吐槽第二句 .2）。繁中後備已在 assets/scripts/core/systems/SeasonNews.ts 的 SEASON_NEWS_FALLBACK_ZH_TW；翻譯完成後由翻譯管理員寫入四語系。",
+  "requests": [
+    { "key": "ui.seasonNews.filler.4", "zhTW": "醫館門可羅雀，大夫閒到開始數藥材", "screen": "seasonNews", "maxWidth": 40, "note": "季末小報補行：沒事可報時的一行，語氣輕鬆。" },
+    { "key": "ui.seasonNews.filler.5", "zhTW": "城門口的野狗今天特別安靜，大概也在放假", "screen": "seasonNews", "maxWidth": 40, "note": "季末小報補行。" },
+    { "key": "ui.seasonNews.filler.6", "zhTW": "市井都在等大事，結果等來的是一鍋豆花", "screen": "seasonNews", "maxWidth": 40, "note": "季末小報補行，搞笑收尾。" },
+    { "key": "ui.seasonNews.roast.good.Brave.2", "zhTW": "勝了！{self}的刀還沒入鞘，主公再給點活兒！", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.good.Wise.2", "zhTW": "{self}的算盤打得精，這一季果然沒白忙。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.good.Loyal.2", "zhTW": "託主公的福，{self}才能把差事辦漂亮。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.good.Playful.2", "zhTW": "贏啦贏啦！{self}請大家吃糖，這期算我的！", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.bad.Brave.2", "zhTW": "輸了就輸了，{self}今晚把槍擦亮，下回再來！", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.bad.Wise.2", "zhTW": "{self}已把失策寫進冊子，往後不再犯同樣的錯。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.bad.Loyal.2", "zhTW": "這回是{self}疏忽，罰俸一季，絕無怨言。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.bad.Playful.2", "zhTW": "哎呀，{self}這回跌了個大跤，大家別笑太大聲～", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.quiet.Brave.2", "zhTW": "刀都磨三遍了，{self}真的好想出去砍人！", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.quiet.Wise.2", "zhTW": "平安無事，{self}正好把舊帳重新算過一遍。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.quiet.Loyal.2", "zhTW": "城裡清淨，{self}每天巡三趟，主公放心。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.quiet.Playful.2", "zhTW": "這季沒人鬧事，{self}只好去逗城門口的狗了。", "screen": "seasonNews", "maxWidth": 40, "note": "吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.world.Brave.2", "zhTW": "天下英雄都動起來了，{self}的槍不能再閒著！", "screen": "seasonNews", "maxWidth": 40, "note": "天下大事時的吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.world.Wise.2", "zhTW": "外頭風雲變色，{self}先替主公盤算三種應對。", "screen": "seasonNews", "maxWidth": 40, "note": "天下大事時的吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.world.Loyal.2", "zhTW": "外面的刀光不擾城裡，{self}守著主公的家業。", "screen": "seasonNews", "maxWidth": 40, "note": "天下大事時的吐槽第二句；{self} 為自稱，保留。" },
+    { "key": "ui.seasonNews.roast.world.Playful.2", "zhTW": "天下大事一籮筐，{self}的瓜子都嗑完了！", "screen": "seasonNews", "maxWidth": 40, "note": "天下大事時的吐槽第二句；{self} 為自稱，保留。" }
+  ]
+}
