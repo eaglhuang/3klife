@@ -5,9 +5,10 @@ import { assert, TestSuite } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { rollLifeWork, type LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
 import { seasonWorkLineOf, type SeasonWorkLine } from '../assets/scripts/core/life/work/GeneralShift';
-import { applyTeamWorkSkills, dishLuck, hasWorkSkill, renewGiftBonus } from '../assets/scripts/core/life/work/WorkSkills';
+import { applyTeamWorkSkills, dishLuck, hasWorkSkill, renewGiftBonus, WORK_SKILLS } from '../assets/scripts/core/life/work/WorkSkills';
 import { seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
 import { parseSeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+import type { LifeWorksLedger } from '../assets/scripts/core/life/LifeWorks';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import payrollJson from '../assets/resources/data/season-payroll.provisional.json';
 
@@ -67,6 +68,41 @@ export function createLifeWorkSkillsSuite(): TestSuite {
         assert.equals(off.foodLeft + 5, on.foodLeft);
         const text = seasonWorkReportLines(on.work, on.season, () => '司馬懿', tr).join('\n');
         assert.isTrue(text.includes('豐年手'), text);
+    });
+
+    suite.test('巧手翻新：同一收禮人每季只加一次，上一季的紀錄不擋', async () => {
+        const s = new GameSession();
+        s.setRosterStore(new InMemoryRosterStore([
+            { id: 'sima-yi', name: '司馬懿' } as unknown as GeneralConfig,
+            { id: 'zhang-fei', name: '張飛' } as unknown as GeneralConfig,
+        ]));
+        const works = (s as unknown as { _lifeWorks: LifeWorksLedger })._lifeWorks;
+        const gift = async (to: string, makerLv: number): Promise<number> => {
+            const w = works.addPracticeWork({ recipeId: 'r_cloth', name: '布', score: 50, generalId: 'da-qiao', skillId: 'weaving', lv: makerLv, familyName: '', year: 1, season: 1 })!;
+            return (await s.giftLifeWork(to, w.uid))!.delta;
+        };
+        s.lordBondRecord('sima-yi', { kind: 'gift', result: 'success', season: 99, atSec: 1 });
+        const plain = await gift('sima-yi', 1);
+        assert.equals(plain + 2, await gift('sima-yi', 2));
+        assert.equals(plain, await gift('sima-yi', 2));
+        const other = await gift('zhang-fei', 1);
+        assert.equals(other + 2, await gift('zhang-fei', 2));
+    });
+
+    suite.test('沒接上的 5 招不出現在招式清單與季報', () => {
+        const unwired = ['對症下藥', '熟客滿座', '良馬相隨', '桃李盈門', '巡夜耳'];
+        const all: SeasonWorkLine = {
+            generalId: 'a', jobId: 'clinic', gold: 16, note: 'full',
+            exp: { decoction: 2, tea_roast: 1, horse_care: 1, poetry: 1, archery: 1 },
+            skills: Object.keys(WORK_SKILLS) as (keyof typeof WORK_SKILLS)[],
+        };
+        const text = seasonWorkReportLines([all], 1, () => '某', tr).join('\n') + JSON.stringify(WORK_SKILLS);
+        for (const name of unwired) assert.isFalse(text.includes(name), name);
+        // 五招的技能全到 Lv5，換季也不會發動任何招
+        const levels = lv({ decoction: 5, tea_roast: 5, horse_care: 5, poetry: 5, archery: 5 });
+        for (const id of ['liu-bei', 'ma-teng', 'zhang-fei', 'zhang-lu', 'tao-qian']) {
+            assert.equals(undefined, seasonWorkLineOf(id, { away: 'none', quarrel: false, age: 30, levelOf: levels })!.skills, id);
+        }
     });
 
     return suite;
