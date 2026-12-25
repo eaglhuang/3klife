@@ -152,5 +152,8 @@
   "battle.ougi.hint.ult_guo_jia_1": "鬼謀の先見：精力を奪い、3ターン先手の行軍",
   "battle.ougi.hint.ult_cao_zhi_2": "洛神賦の影：敵を惑わし、味方は3ターン軽やか",
   "battle.ougi.hint.ult_zhao_yun_2": "単騎救主：傷兵を守り、敵を押し返して突破",
-  "battle.log.rally": "{0}{1} が復帰（レーン {2}）"
+  "battle.log.rally": "{0}{1} が復帰（レーン {2}）",
+  "battle.hud.fn.autoplay": "おまかせ",
+  "battle.hud.fn.skip": "演出省略",
+  "battle.autoplay.on": "おまかせ：{@ui.guide.name}が配置と毎ターンの戦闘を担当。もう一度押すと指揮を交代"
 }
