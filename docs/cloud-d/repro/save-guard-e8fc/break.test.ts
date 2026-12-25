@@ -58,6 +58,7 @@ const disk = async (db: Flaky) => ({
     main: seasonOf(await db.get(MAIN)), bak: seasonOf(await db.get(BAK)),
     copy: seasonOf((await db.get<any>(COPY))?.entries?.[MAIN]), rev: await db.get(REV),
 });
+const copySeasons = async (db: Flaky) => Promise.all(['', '.prev', '.best'].map(async (x) => seasonOf((await db.get<any>(COPY + x))?.entries?.[MAIN])));
 const raw = async (db: Flaky) => JSON.stringify([await db.get(MAIN), await db.get(BAK), await db.get(REV)]);
 const fails = async (job: () => Promise<unknown>) => { try { await job(); return false; } catch { return true; } };
 const note = (label: string, v: unknown) => (globalThis as any).process.stdout.write(`  [${label}] ${JSON.stringify(v)}\n`);
@@ -195,7 +196,40 @@ export function createSaveGuardBreakSuite(): TestSuite {
         }
         const d = await disk(db);
         note('兩次重新開始後', d);
-        assert.equals(3, d.copy, '第一份舊進度被第二次的副本蓋掉');
+        const copies = await copySeasons(db);
+        note('各份副本的季數', copies);
+        assert.isTrue(copies.indexOf(3) >= 0, '第一份舊進度被後來的副本蓋掉');
+    });
+
+    suite.test('連續五次重新開始：第 3 季的舊進度仍在某一份副本', async () => {
+        const db = await played(3);
+        for (let round = 0; round < 5; round++) {
+            const g = boot(db);
+            db.failGets = 1;
+            assert.isTrue(await fails(() => g.session.load()));
+            assert.isTrue(await g.service.abandonUnreadableSave());
+            const n = boot(db);
+            await n.session.load();
+            await n.session.startNewGameWithStarters(7 + round, generals, {});
+            await n.session.save();
+        }
+        const copies = await copySeasons(db);
+        note('五次後各份副本', copies);
+        assert.isTrue(copies.indexOf(3) >= 0);
+    });
+
+    suite.test('清檔中途失敗：舊局原樣放回、讀得回原進度', async () => {
+        const db = await played(3);
+        const g = boot(db);
+        db.failGets = 1;
+        assert.isTrue(await fails(() => g.session.load()));
+        db.failDeletes.add(BAK);
+        assert.isFalse(await g.service.abandonUnreadableSave());
+        assert.equals(3, (await disk(db)).main);
+        const n = boot(db);
+        assert.isTrue(await n.session.load());
+        assert.equals(3, n.session.gameTime.totalSeasonsElapsed);
+        await n.session.save();
     });
 
     suite.test('還原上一局按兩次（兩回對調）：兩份進度都還在', async () => {
