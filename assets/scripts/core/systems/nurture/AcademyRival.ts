@@ -131,7 +131,8 @@ export function withRivalWinRecorded(snapshot: Readonly<AcademyStateSnapshot>, r
 }
 
 /**
- * 期中、期末（最後一回合）當回合的勁敵比分；其他回合為 null。
+ * 期中、期末（最後一回合）的勁敵比分：只在「讓該回合結束的那一步」比一次；同回合的清談、相遇、打斷點等步驟為 null。
+ * 回合結束＝回合號前進，或（末回合不前進）回合總分紀錄多一筆；不分是訓練、休息、外出或療養收尾。
  * 台詞抽選走學府確定性 rng（由 prngSeedHex 衍生，SL 重播結果一致；PROG-2-12564）。
  * 原在 AcademyFlowController，PROG-2-12700 搬進純規則，伺服器重演 academy.step 用同一份。
  */
@@ -139,6 +140,9 @@ export function rivalResultOf(prev: Readonly<AcademyStateSnapshot>, next: Readon
     const exam: AcademyRivalExam | null = prev.currentTurn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? 'midterm'
         : prev.currentTurn === ACADEMY_TOTAL_TURNS ? 'final' : null;
     if (!exam) return null;
+    const turnEnded = next.currentTurn > prev.currentTurn
+        || (next.turnTotalHistory?.length ?? 0) > (prev.turnTotalHistory?.length ?? 0);
+    if (!turnEnded) return null;
     const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + next.stats[key], 0);
     const session = new AcademyRng(deriveRngSeed(prev.prngSeedHex, 'academy-rival', prev.currentTurn, exam));
     const rng = (): number => session.nextUint32('rival-line') / 0x100000000;

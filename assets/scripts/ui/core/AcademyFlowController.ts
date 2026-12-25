@@ -419,6 +419,24 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
     };
 }
 
+/** 演勁敵比試結果頁；回 false＝頁面被收掉（呼叫端停在原地）。沒接頁面或演出出錯回 true */
+async function presentRivalPage(
+    deps: Pick<AcademyFlowDeps<AcademyHostLike>, 'roster' | 'showRivalResult'>, result: AcademyRivalResult, snap: Readonly<AcademyStateSnapshot>,
+): Promise<boolean> {
+    if (!deps.showRivalResult) return true;
+    try {
+        const child = deps.roster().find((g) => g.id === snap.childId);
+        const shown = deps.showRivalResult({
+            result, studentId: snap.childId, studentName: child?.name ?? snap.childId,
+            studentArtId: child?.portraitKey?.trim() || snap.childId, studentGender: child?.gender, studentAge: child?.age,
+        });
+        return !shown || await shown;
+    } catch (err) {
+        console.warn('[AcademyFlow] 勁敵比試頁失敗，照原流程繼續', err);
+        return true;
+    }
+}
+
 export class AcademyFlowController<H extends AcademyHostLike> {
     private _enrollHost: H | null = null;
     private _sessionHost: H | null = null;
@@ -1605,6 +1623,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._busy = true;
         this._line = '';
         let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
+        // 外出、療養沒有結算卡：考試回合的比試頁在這一步做完後直接演
+        let rivalAfterStep: AcademyRivalResult | null = null;
         try {
             let next: AcademyStateSnapshot;
             let stepped: AcademyStepOutput;
@@ -1686,6 +1706,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     ? ACADEMY_STAT_KEYS.map((stat) => ({ stat, amount: next.stats[stat] - before.committed.stats[stat] })).filter((d) => d.amount > 0)
                     : [];
             } else {
+                rivalAfterStep = rivalResultOf(before.committed, next);
                 this._manager.acknowledge();
                 await this._persistQuiet();
                 this._settle = null;
@@ -1706,6 +1727,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._deps.onChanged?.();
         } finally {
             this._busy = false;
+        }
+        const examSnap = this._snapshot();
+        if (rivalAfterStep && examSnap) {
+            this._rivalShowing = true;
+            try {
+                await presentRivalPage(this._deps, rivalAfterStep, examSnap);
+            } finally {
+                this._rivalShowing = false;
+            }
         }
         this._afterStep();
         if (trained && this._sessionHost) {
@@ -2077,14 +2107,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (settle?.rival && snap && this._deps.showRivalResult) {
             this._rivalShowing = true;
             try {
-                const child = this._deps.roster().find((g) => g.id === snap.childId);
-                const shown = this._deps.showRivalResult({
-                    result: settle.rival, studentId: snap.childId, studentName: child?.name ?? snap.childId,
-                    studentArtId: child?.portraitKey?.trim() || snap.childId, studentGender: child?.gender, studentAge: child?.age,
-                });
-                if (shown && !(await shown)) return;
-            } catch (err) {
-                console.warn('[AcademyFlow] 勁敵比試頁失敗，照原流程確認', err);
+                if (!(await presentRivalPage(this._deps, settle.rival, snap))) return;
             } finally {
                 this._rivalShowing = false;
             }
