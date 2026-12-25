@@ -1,8 +1,9 @@
 // New-player walkthrough of v60: ten-pull page, tutorial wording, popups in turn
 import { assert, TestSuite } from './TestRunner';
+import { popupNoteLeft, SCOUT_PLATES } from '../assets/scripts/ui/core/BattlePopupMaterialPlan';
 import { onboardingLines } from '../assets/scripts/ui/core/OnboardingCardLogic';
 
-interface SpecNode { name?: string; width?: number; height?: number; styleSlot?: string; widget?: { top?: number; left?: number }; children?: SpecNode[] }
+interface SpecNode { name?: string; width?: number; height?: number; styleSlot?: string; widget?: { top?: number; left?: number | string; right?: number | string }; children?: SpecNode[] }
 
 function readJson<T>(rel: string): T {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -31,7 +32,7 @@ export function createNewPlayerPolish1226Suite(): TestSuite {
         for (const name of ['repull', 'back']) assert.isTrue((all.get(`GachaPullResult_${name}`)?.height ?? 0) * 375 / 1080 >= 43, `${name} is tall enough to tap`);
         for (const name of ['title', 'subtitle']) {
             const n = all.get(`GachaPullResult_${name}`);
-            assert.equals(540, (n?.widget?.left ?? 0) + (n?.width ?? 0) / 2, `${name} box is centred`);
+            assert.equals(540, Number(n?.widget?.left ?? 0) + (n?.width ?? 0) / 2, `${name} box is centred`);
             assert.equals('CENTER', skin.slots[n?.styleSlot ?? '']?.horizontalAlign, `${name} text is centred`);
         }
     });
@@ -61,6 +62,25 @@ export function createNewPlayerPolish1226Suite(): TestSuite {
         assert.isTrue(/_ticking = true;\s+this\._ctx\.holdBanners\?\.\(true\)/.test(modals), 'held on open');
         assert.isTrue(/_ticking = false;\s+this\._ctx\.holdBanners\?\.\(false\)/.test(modals), 'released when idle');
         assert.isTrue(lobby.includes("this._holdBanners('eventModals', on)"), 'wired in the lobby');
+    });
+
+    suite.test('captive window, landscape: the four options fill the width with a small gap', () => {
+        const all = new Map<string, SpecNode>();
+        const walk = (n: SpecNode): void => { if (n.name) all.set(n.name, n); (n.children ?? []).forEach(walk); };
+        walk(readJson<{ root: SpecNode }>('assets/resources/ui-spec/layouts/prisoner-disposal-main.json').root);
+        for (const [left, right] of [['Persuade', 'Recruit'], ['Imprison', 'Release']]) {
+            const a = all.get(`BtnOpt${left}`);
+            const b = all.get(`BtnOpt${right}`);
+            assert.isTrue(a?.width === undefined && b?.width === undefined, 'no fixed width');
+            const gap = parseFloat(String(a?.widget?.right)) + parseFloat(String(b?.widget?.left)) - 100;
+            assert.isTrue(gap > 0 && gap <= 3, `gap ${gap}%`);
+        }
+    });
+
+    suite.test('scout window: the note takes the place of a hidden button', () => {
+        assert.equals(396, popupNoteLeft(72, 300, true));
+        assert.equals(72, popupNoteLeft(72, 300, false));
+        assert.equals('scoutAutofillNote', SCOUT_PLATES.find((p) => p.id === 'btnScoutAutofill')?.noteId);
     });
 
     return suite;

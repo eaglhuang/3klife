@@ -342,8 +342,8 @@
             "id": "scoutLoadoutHelp",
             "widget": {
               "top": 1200,
-              "left": 48,
-              "right": 48
+              "left": 72,
+              "right": 72
             },
             "height": 92,
             "text": "",
@@ -357,8 +357,8 @@
             "id": "scoutAutofillNote",
             "widget": {
               "top": 1304,
-              "left": 372,
-              "right": 48
+              "left": 396,
+              "right": 72
             },
             "height": 132,
             "text": "",
@@ -372,7 +372,7 @@
             "id": "btnScoutAutofill",
             "widget": {
               "top": 1304,
-              "left": 48
+              "left": 72
             },
             "width": 300,
             "height": 132,

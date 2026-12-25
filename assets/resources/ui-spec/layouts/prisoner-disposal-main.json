@@ -270,9 +270,9 @@
                     "id": "btnOptPersuade",
                     "widget": {
                       "top": 0,
-                      "left": 0
+                      "left": 0,
+                      "right": "51%"
                     },
-                    "width": 510,
                     "height": 185,
                     "skinSlot": "pow2.option.bg",
                     "children": [
@@ -335,9 +335,9 @@
                     "id": "btnOptRecruit",
                     "widget": {
                       "top": 0,
+                      "left": "51%",
                       "right": 0
                     },
-                    "width": 510,
                     "height": 185,
                     "skinSlot": "pow2.option.bg",
                     "children": [
@@ -400,9 +400,9 @@
                     "id": "btnOptImprison",
                     "widget": {
                       "top": 205,
-                      "left": 0
+                      "left": 0,
+                      "right": "51%"
                     },
-                    "width": 510,
                     "height": 185,
                     "skinSlot": "pow2.option.bg",
                     "children": [
@@ -465,9 +465,9 @@
                     "id": "btnOptRelease",
                     "widget": {
                       "top": 205,
+                      "left": "51%",
                       "right": 0
                     },
-                    "width": 510,
                     "height": 185,
                     "skinSlot": "pow2.option.bg",
                     "children": [

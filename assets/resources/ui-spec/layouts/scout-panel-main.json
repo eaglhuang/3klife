@@ -342,8 +342,8 @@
             "id": "scoutLoadoutHelp",
             "widget": {
               "top": 602,
-              "left": 48,
-              "right": 48
+              "left": 72,
+              "right": 72
             },
             "height": 104,
             "text": "",
@@ -358,7 +358,7 @@
             "widget": {
               "top": 716,
               "left": 412,
-              "right": 48
+              "right": 72
             },
             "height": 128,
             "text": "",

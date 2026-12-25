@@ -176,10 +176,13 @@ export function createPrisonerDisposalSuite(): TestSuite {
         for (const file of Object.keys(colWidth)) {
             const layout = JSON.parse(fs.readFileSync(path.join(SPEC, 'layouts', file), 'utf8'));
             const find = (n: any, id: string): any => { if (n.id === id) return n; for (const ch of n.children ?? []) { const r = find(ch, id); if (r) return r; } return null; };
+            // A cell without a width stretches between its two margins, given as a share of the column
+            const share = (v: number | string | undefined): number => (typeof v === 'string' ? (parseFloat(v) / 100) * colWidth[file] : v ?? 0);
+            const wide = (n: any): number => n.width ?? colWidth[file] - share(n.widget.left) - share(n.widget.right);
             const a = find(layout.root, 'btnOptPersuade'); const b = find(layout.root, 'btnOptRecruit');
-            assert.isTrue(a.width + b.width <= colWidth[file], `${file}：兩格 ${a.width + b.width} 放得進 ${colWidth[file]}`);
+            assert.isTrue(wide(a) + wide(b) <= colWidth[file], `${file}：兩格 ${wide(a) + wide(b)} 放得進 ${colWidth[file]}`);
             const c = find(layout.root, 'btnOptImprison'); const d = find(layout.root, 'btnOptRelease');
-            assert.equals(a.width, c.width); assert.equals(b.width, d.width);
+            assert.equals(wide(a), wide(c)); assert.equals(wide(b), wide(d));
         }
     });
 
