@@ -1,5 +1,8 @@
 /** 教官池天命值目前累計不到、滿 200 也換不了：使用者定案前只藏顯示（雲端抓蟲 M2） */
+import { readFileSync } from 'fs';
 import { assert, TestSuite } from './TestRunner';
+import { gachaApiView } from '../assets/scripts/ui/core/GachaApiTexts';
+import { GACHA_NODES, GACHA_POOLS } from '../assets/scripts/ui/core/GachaScreenNodes';
 import { buildPoolDetailRows } from '../assets/scripts/core/gacha/GachaButtonRules';
 import type { GachaPoolDto } from '../assets/scripts/core/gacha/GachaApi';
 import { MENTOR_POOL_ID } from '../assets/scripts/core/systems/MentorSupportCatalog';
@@ -13,6 +16,12 @@ function dtoOf(key: 'support' | 'general'): GachaPoolDto {
 }
 
 const pityRow = (key: 'support' | 'general'): string => buildPoolDetailRows(dtoOf(key), {}).find((r) => r.title === '保底進度')!.detail;
+
+function briefTag(key: 'support' | 'general'): string {
+    const pool = GACHA_POOLS.find((p) => p.key === key)!;
+    const dto = { ...dtoOf(key), name: key === 'support' ? '教官召喚' : '名將召喚', featuredGeneralIds: [], showcaseGeneralId: null, series: '常設', badge: '', sub: '' };
+    return gachaApiView(pool, dto as unknown as GachaPoolDto, { gems: 0 } as any, () => '', 0).texts[GACHA_NODES.briefTag];
+}
 
 function openShop(poolId: string) {
     const shop = new DestinyShopController({ credits: () => 0, pullsToNext: () => 183, exchange: () => ({ reason: 'no-credit' }) });
@@ -30,6 +39,8 @@ export function createGachaSupportDestinyHiddenSuite(): TestSuite {
         const shop = openShop(MENTOR_POOL_ID);
         const view = shop.getView();
         assert.isFalse(view.actives.dshopCredits, '天命值那行要藏');
+        assert.isFalse(view.actives.dshopRule, '「累計 200 抽可兌換」說明要藏');
+        assert.equals('', view.texts.dshopRule);
         assert.equals('', view.texts.dshopCredits);
         assert.isTrue(shop.progress().hidden);
         assert.equals('', shop.progress().lines.join(''));
@@ -38,8 +49,19 @@ export function createGachaSupportDestinyHiddenSuite(): TestSuite {
         const shop = openShop('gacha-general');
         const view = shop.getView();
         assert.isTrue(view.actives.dshopCredits);
+        assert.isTrue(view.actives.dshopRule);
+        assert.contains(view.texts.dshopRule, '200');
         assert.contains(view.texts.dshopCredits, '天命值：17/200');
         assert.isFalse(shop.progress().hidden);
+    });
+    suite.test('轉蛋頁：教官池左上框不提天命商店，名將池照舊', () => {
+        assert.equals('▸ 教官池說明', briefTag('support'));
+        assert.contains(briefTag('general'), '點此開天命商店');
+    });
+    suite.test('大廳接線：教官池點左上框不開天命商店，提示不再叫玩家去教官池', () => {
+        const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+        assert.contains(lobby, 'if (hidesDestinyValue(pool.poolId)) return;');
+        assert.isFalse(lobby.includes('名將池或教官池'));
     });
     return suite;
 }

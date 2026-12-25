@@ -390,7 +390,7 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-import { createTapGuard, DestinyShopController } from '../core/DestinyShopController';
+import { createTapGuard, DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
 import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
@@ -7911,9 +7911,11 @@ export class LobbyScene extends Component {
         const pool = this._destinyPoolOf(this._gachaPoolIndex);
         if (!host || !this._destinyShop) return;
         if (!pool) {
-            this._showToast('紅顏池不累計天命值，請切到名將池或教官池。');
+            this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
             return;
         }
+        // 教官池的天命商店入口定案前先藏
+        if (hidesDestinyValue(pool.poolId)) return;
         const generals = pool.poolId === MENTOR_POOL_ID ? await this._supportPoolGenerals() : this._generals;
         this._destinyPoolGenerals.set(pool.poolId, generals);
         const candidates = this._localGachaService.getDestinyShopCandidates(generals).map((g) => ({ id: g.id, name: g.name }));
