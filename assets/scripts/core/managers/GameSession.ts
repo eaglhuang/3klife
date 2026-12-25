@@ -11292,16 +11292,24 @@ export class GameSession implements AcademyRecordPort {
 
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
     public async load(): Promise<boolean> {
-        const snapshot = await this._requireSave().load();
-        if (!snapshot) {
-            return false;
+        const save = this._requireSave();
+        try {
+            const snapshot = await save.load();
+            // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
+            await save.reportSessionLoad?.(true);
+            if (!snapshot) {
+                return false;
+            }
+            this._streetEnergyRuntime = {};
+            await this.applySnapshot(snapshot);
+            if (save.lastLoadRecoveredFromBackup()) {
+                this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+            }
+            return true;
+        } catch (error) {
+            await save.reportSessionLoad?.(false);
+            throw error;
         }
-        this._streetEnergyRuntime = {};
-        await this.applySnapshot(snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     /**

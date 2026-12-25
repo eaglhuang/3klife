@@ -182,6 +182,8 @@ export const PLAYER_SAVE_BACKUP_SUFFIX = '.bak';
 export const PLAYER_SAVE_RESTART_SUFFIX = '.restart';
 /** 對調還原時暫放目前這局的中繼鍵；成功後刪除，失敗時留著就不會遺失 */
 export const PLAYER_SAVE_SWAP_SUFFIX = '.swap';
+/** 讀檔失敗時的原樣備份（鍵名 player.save.loadfail）：只留最近一份，不解析、不升版 */
+export const PLAYER_SAVE_LOADFAIL_SUFFIX = '.loadfail';
 /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
 export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
@@ -1151,6 +1153,8 @@ export class PlayerSaveService {
     private _lastLoadRecoveredFromBackup = false;
     private _lastSixTableErrors: readonly string[] = [];
     private _reattached = false;
+    private _sessionLoadFailed = false;
+    private _abandoned = false;
 
     constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
 
@@ -1178,6 +1182,8 @@ export class PlayerSaveService {
      * 主檔已損壞時不覆蓋既有備份，避免好的備份被壞檔取代。
      */
     public async save(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+        // 讀檔沒成功時記憶體不是玩家的進度，寫下去會蓋掉舊檔（主檔與備份都會沒了）
+        if (this._sessionLoadFailed || this._abandoned) throw new Error('[PlayerSaveService] 讀檔失敗，已停止存檔');
         await this._ensureReady();
         await this._writeMain(snapshot, saveRev);
     }
@@ -1221,6 +1227,52 @@ export class PlayerSaveService {
             if (backup === null || !this._isValid(backup)) throw error;
             this._lastLoadRecoveredFromBackup = true;
             return validatePlayerSaveSnapshot(backup);
+        }
+    }
+
+    /**
+     * 遊戲讀檔（讀出＋套用）的結果。失敗：立刻禁止存檔，並把原始資料原樣另存一份；下次讀檔成功才解除。
+     * 由 GameSession.load() 呼叫；其他地方單純讀一下失敗不影響。
+     */
+    public async reportSessionLoad(ok: boolean): Promise<void> {
+        this._sessionLoadFailed = !ok;
+        if (!ok) await this._preserveRaw();
+    }
+
+    /**
+     * 讀不出舊檔時，玩家二次確認後放棄它重新開始：原樣備份寫入並讀回驗過才清舊檔。
+     * 成功後本次執行仍不可存檔（記憶體還是舊狀態），呼叫端要重新載入遊戲。
+     */
+    public async abandonUnreadableSave(): Promise<boolean> {
+        try {
+            await this._ensureReady();
+            if (!(await this._preserveRaw())) return false;
+            this._abandoned = true;
+            await this.clear();
+            for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
+            await this._adapter.delete(this._swapKey);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    /** 各存檔鍵的原值照抄到 .loadfail；主檔讀不到或寫不進去回 false。沒有任何存檔時不覆蓋舊的那份 */
+    private async _preserveRaw(): Promise<boolean> {
+        try {
+            await this._adapter.init();
+            const entries: Record<string, unknown> = {};
+            for (const key of [this._key, this._backupKey]) entries[key] = (await this._adapter.get<unknown>(key)) ?? null;
+            if (entries[this._key] === null && entries[this._backupKey] === null) return true;
+            for (const key of [this._revKey, this._restartKey, this._swapKey, ...PLAYER_SAVE_COMPANION_KEYS]) {
+                try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
+            }
+            const copyKey = `${this._key}${PLAYER_SAVE_LOADFAIL_SUFFIX}`;
+            await this._adapter.set(copyKey, { v: 1, savedAt: Date.now(), entries });
+            const back = await this._adapter.get<{ entries?: unknown }>(copyKey);
+            return comparable(back?.entries) === comparable(entries);
+        } catch {
+            return false;
         }
     }
 

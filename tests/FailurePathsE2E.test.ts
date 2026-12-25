@@ -107,6 +107,10 @@ export function createFailurePathsE2ESuite(): TestSuite {
             assert.equals(rosterBefore, JSON.stringify(store.getAll()), '拒絕後名冊不變');
         }
 
+        // 讀檔失敗後不可存檔蓋掉壞檔（可能只是暫時讀不出來）；要等讀檔成功才解除
+        assert.isTrue(await rejects(() => session.save()), '讀檔失敗後禁止存檔');
+        await adapter.delete(PLAYER_SAVE_KEY);
+        assert.isFalse(await session.load(), '確實沒有存檔：讀檔成功');
         await session.save();
         const fresh = build(adapter, []);
         assert.isTrue(await fresh.session.load(), '重新存檔後可讀回');

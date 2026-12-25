@@ -1,0 +1,13 @@
+{
+  "task": "save-load-failed-1226",
+  "requests": [
+    { "key": "ui.save_load_failed.title", "zhTW": "存檔讀取失敗", "screen": "save-load-failed", "maxWidth": 12 },
+    { "key": "ui.save_load_failed.body", "zhTW": "舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。", "screen": "save-load-failed", "maxWidth": 40, "note": "讀存檔出錯時的提示，兩行。" },
+    { "key": "ui.save_load_failed.retry", "zhTW": "重試", "screen": "save-load-failed", "maxWidth": 8 },
+    { "key": "ui.save_load_failed.restart", "zhTW": "重新開始", "screen": "save-load-failed", "maxWidth": 8 },
+    { "key": "ui.save_load_failed.confirm_title", "zhTW": "確定要重新開始？", "screen": "save-load-failed", "maxWidth": 16 },
+    { "key": "ui.save_load_failed.confirm_body", "zhTW": "舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。", "screen": "save-load-failed", "maxWidth": 40 },
+    { "key": "ui.save_load_failed.confirm_ok", "zhTW": "確定重新開始", "screen": "save-load-failed", "maxWidth": 10 },
+    { "key": "ui.save_load_failed.confirm_title_done", "zhTW": "請重新開啟遊戲", "screen": "save-load-failed", "maxWidth": 14 }
+  ]
+}
