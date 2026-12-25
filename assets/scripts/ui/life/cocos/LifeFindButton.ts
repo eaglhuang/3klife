@@ -34,7 +34,7 @@ const FIND_TEXT_KEY = 'life.panel.tab.find';
 /** 字級下限（實際字級＝不小於這個，也不小於按鈕高的 30%） */
 const FIND_FONT_BASE = 26;
 
-/** 畫膠囊鈕（節點左下角為原點）：墨色底影、青綠主體、白色內細邊、左側白色放大鏡 */
+/** 畫膠囊鈕（節點左下角為原點）：墨色底影、青綠主體、白色內細邊 */
 function drawFindPill(g: Graphics, w: number, h: number): void {
     g.clear();
     const r = h / 2;
@@ -49,6 +49,11 @@ function drawFindPill(g: Graphics, w: number, h: number): void {
     g.lineWidth = edge;
     g.roundRect(edge / 2 + h * 0.03, edge / 2 + h * 0.03, w - edge - h * 0.06, h - edge - h * 0.06, r);
     g.stroke();
+}
+
+/** 左側白色放大鏡（獨立的 Icon 子節點，白瓷套上時由 MaterialPlate keep 保留） */
+function drawFindIcon(g: Graphics, w: number, h: number): void {
+    g.clear();
     const cx = w * 0.16;
     const cy = h * 0.5;
     const rr = h * 0.17;
@@ -66,6 +71,8 @@ export class LifeFindButton {
         const node = newUiNode('LifeFindButton', parent);
         const art = newUiNode('Art', node);
         const g = art.addComponent(Graphics);
+        const iconNode = newUiNode('Icon', node);
+        const iconG = iconNode.addComponent(Graphics);
         const label = makeLabel(node, 'Text', FIND_FONT_BASE, lifeColor('lifeWhite'));
         label.string = opts.t(FIND_TEXT_KEY);
         let avoid: Rect[] = opts.avoid ?? [];
@@ -80,6 +87,8 @@ export class LifeFindButton {
             placeBox(node, box.x, box.y, box.w, box.h);
             placeBox(art, 0, 0, box.w, box.h);
             drawFindPill(g, box.w, box.h);
+            placeBox(iconNode, 0, 0, box.w, box.h);
+            drawFindIcon(iconG, box.w, box.h);
             fitButtonLabel(label, box.w, box.h, FIND_FONT_BASE); // 尺寸變了字級跟著變
             const shown = box.fits && visible;
             if (node.active !== shown) node.active = shown;

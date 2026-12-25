@@ -20,6 +20,47 @@ const { mapWeatherEffects, mapWeatherRains } = require('../assets/scripts/ui/lif
     mapWeatherRains(state: State, now: Date, search: string | null): boolean;
 };
 
+/** 用 cc 替身開一次元宵燈謎，收集畫出來的節點名與文字；替身缺的方法暫時補上、用完拿掉 */
+function openRiddle(roll: number) {
+    const cc = require('cc');
+    const added: [Record<string, unknown>, string][] = [];
+    const patch = (ctor: { prototype: Record<string, unknown> }, name: string, fn: unknown): void => {
+        if (name in ctor.prototype) return;
+        ctor.prototype[name] = fn;
+        added.push([ctor.prototype, name]);
+    };
+    type Fake = { name: string; children: Fake[]; parent: Fake | null; getComponent(c: unknown): { string: string } | null };
+    patch(cc.Node, 'addChild', function (this: Fake, child: Fake) { child.parent = this; this.children.push(child); });
+    for (const m of ['setPosition', 'setScale', 'destroy']) patch(cc.Node, m, () => undefined);
+    patch(cc.UITransform, 'setAnchorPoint', () => undefined);
+    for (const m of ['clear', 'roundRect', 'stroke', 'fill']) patch(cc.Graphics, m, () => undefined);
+    const random = Math.random;
+    try {
+        Math.random = () => roll;
+        const { LifeFestivalGame } = require('../assets/scripts/ui/life/cocos/LifeFestivalGame');
+        const game = new LifeFestivalGame({ paint: () => undefined, paintPath: () => undefined });
+        const parent = new cc.Node('Host') as Fake;
+        game.open('fest_sp_1', 1, { parent, w: 390, h: 844, bottom: -300, mail: null, reduceMotion: true, cast: () => [{ id: 'a', stage: {} }] });
+        const round = game.round.riddle as { options: { zh: string }[]; art: unknown[] };
+        const nodeNames: string[] = [];
+        const labels: { text: string; inClue: boolean }[] = [];
+        let clues = 0;
+        const walk = (node: Fake, inClue: boolean): void => {
+            nodeNames.push(node.name);
+            const clue = inClue || node.name === 'Clue';
+            if (node.name === 'Clue') clues++;
+            const label = node.getComponent(cc.Label);
+            if (label) labels.push({ text: label.string, inClue: clue });
+            node.children.forEach((c) => walk(c, clue));
+        };
+        walk(parent, false);
+        return { round, nodeNames, labels, clues };
+    } finally {
+        Math.random = random;
+        for (const [proto, name] of added) delete proto[name];
+    }
+}
+
 export function createLifeFestivalSuite(): TestSuite {
     const suite = new TestSuite('LifeFestival（春季節慶）');
     const plain = new Date(2026, 11, 24);
@@ -64,11 +105,12 @@ export function createLifeFestivalSuite(): TestSuite {
     suite.test('燈謎至少 9 題、每次元宵換一批、答案在選項裡', () => {
         assert.equals(true, FESTIVAL_RIDDLES.length >= 9);
         assert.equals(FESTIVAL_RIDDLES.length, new Set(FESTIVAL_RIDDLES.map((r) => r.clue.join('+'))).size);
+        const none = {}; // 舊表情燈謎（新題庫不夠時的後備）
         const key = (year: number): string => riddlesOfYear(year).map((r) => r.answer).join(',');
         assert.equals(3, new Set([key(1), key(4), key(7)]).size);
         assert.equals(key(1), key(10), '輪完從頭');
         for (const roll of [0, 0.5, 0.99]) {
-            const round = festivalRound('fest_sp_1', 1, 1, () => roll);
+            const round = festivalRound('fest_sp_1', 1, 1, () => roll, '', none);
             assert.equals(riddlesOfYear(1)[1].answer, round.options[round.answer]);
             assert.equals(3, new Set(round.options).size);
         }
@@ -148,6 +190,26 @@ export function createLifeFestivalSuite(): TestSuite {
             assert.equals(true, fs.existsSync(file), res);
             const meta = JSON.parse(fs.readFileSync(`${file}.meta`, 'utf8')) as { subMetas: Record<string, { name: string }> };
             assert.equals(true, Object.keys(meta.subMetas).some((k) => meta.subMetas[k].name === res.slice(cut + 1)), res);
+        }
+    });
+
+    suite.test('現有圖可出 13 題，已換新題庫', () => {
+        assert.equals('01,03,04,05,06,08,09,10,11,14,17,18,29', playableRiddles().map((r) => r.id.slice(4)).join(','));
+        assert.equals(true, !!festivalRound('fest_sp_1', 1, 0, () => 0).riddle);
+    });
+
+    suite.test('謎面只有圖：作答前畫面上的節點名與文字都不露出圖示名', () => {
+        const names: string[] = [];
+        for (const r of LANTERN_RIDDLES) for (const i of r.icons) names.push(i);
+        for (const k of Object.keys(LANTERN_RIDDLE_ART)) assert.equals(true, /^[\x21-\x7e]+$/.test(LANTERN_RIDDLE_ART[k].path), '圖檔路徑用英文名');
+        const total = playableRiddles().length;
+        for (let n = 0; n < total; n++) {
+            const seen = openRiddle((n + 0.5) / total);
+            const options = seen.round.options.map((o) => o.zh).sort().join('|');
+            assert.equals(options, seen.labels.map((l) => l.text).sort().join('|'), '只有三顆選項有字');
+            assert.equals(false, seen.labels.some((l) => l.inClue));
+            assert.equals(seen.round.art.length, seen.clues);
+            assert.equals(false, seen.nodeNames.some((node) => names.some((i) => node.indexOf(i) >= 0)));
         }
     });
 

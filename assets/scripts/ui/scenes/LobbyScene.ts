@@ -3,6 +3,7 @@ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin'
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
 import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
@@ -2265,7 +2266,7 @@ export class LobbyScene extends Component {
             onChanged: () => { this._refreshCityHub(); },
             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
             eventPage: {
-                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction),
+                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node)),
                 hide: () => this._academyEventPage.hide(),
             },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
@@ -2911,6 +2912,7 @@ export class LobbyScene extends Component {
             }
         }
         this._refreshLobbyHallTopbar();
+        dressCityHubSubMenu(subMenuNode);
         this._syncCityHubSubMenuLayer(subMenuNode);
         if (leadId && leadId !== this._cityHubAvatarId) {
             this._cityHubAvatarId = leadId;

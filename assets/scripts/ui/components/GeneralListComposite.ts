@@ -650,7 +650,7 @@ export class GeneralListComposite extends CompositePanel {
         const tpl = services().i18n.t(BATTLE_CAP_NOTE_KEY);
         const template = tpl && tpl !== BATTLE_CAP_NOTE_KEY ? tpl : BATTLE_CAP_NOTE_FALLBACK;
         const label = note.getComponent(Label);
-        if (label) label.string = template.replace({0}, String(BATTLE_CAP_DISPLAY));
+        if (label) label.string = template.replace('{0}', String(BATTLE_CAP_DISPLAY));
         note.active = true;
     }
 

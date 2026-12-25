@@ -760,10 +760,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
     /** 能力頁（大畫面）：照定稿排。打光都是貼圖，位置在 heroRects */
     private _renderHero(L: GeneralDetailLayout, ctx: GeneralDetailContext, head: ReturnType<typeof buildHead>, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
-        const R = heroRects(L);
+        const view = buildStats(ctx);
+        const R = heroRects(L, view.capNote !== '');
         const u = HERO_UNIT;
         const info = buildHeroInfo(ctx);
-        const view = buildStats(ctx);
         const star = starSummary(ctx);
         const canStar = star !== null;
         const toStar = (): void => this._go('star');
@@ -854,11 +854,14 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const value = this._text(`statV${i}`, row.value, valueAt, 48, K.number, 'center', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
-            const amount = Number(row.value);
+            const amount = parseFloat(row.value); // 可能帶 *
             this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.12, y: r.y + 71 * u, w: r.w * 0.76, h: 7 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
             // 天生值、實力值、用途收在點開的小卡裡
             this._hot(`stat${i}`, r, () => this._open({ kind: 'stat', index: i }));
         });
+
+        // 28 設計單位＝手機 412 寬約 15px
+        if (view.capNote) this._outline(this._text('statCapNote', view.capNote, R.capNote, 28, K.number, 'center', true), 4);
 
         this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
         this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));

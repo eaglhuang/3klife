@@ -6,6 +6,7 @@ import { LocalApiAdapter } from '../assets/scripts/core/api/localserver/LocalApi
 import { registerSaveCommands, type LocalSaveStore } from '../assets/scripts/core/api/localserver/SaveCommands';
 import { registerSaveRestartCommands } from '../assets/scripts/core/api/localserver/SaveRestartCommands';
 import type { PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
+import { planAfterReload, RELOAD_FAIL_PROMPT } from '../assets/scripts/core/services/SaveReloadFailPrompt';
 import { reloadApp } from '../assets/scripts/core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK } from '../assets/scripts/core/services/SaveRestartText';
 import { stampSnapshot } from '../assets/scripts/core/services/SnapshotOrder';
@@ -56,8 +57,23 @@ export function createSaveRestartReloadFailSuite(): TestSuite {
         assert.equals(1, restarted);
     });
 
-    suite.test('the reopen prompt exists and tells the player to reopen the game', () => {
-        assert.isTrue(SAVE_RESTART_FALLBACK['save.reload.fail'].includes('請重新開啟遊戲'));
+    suite.test('the reopen prompt says to close and reopen, and that progress since then is not saved', () => {
+        const text = SAVE_RESTART_FALLBACK['save.reload.fail'];
+        assert.isTrue(text.includes('請關掉再重新打開遊戲'));
+        assert.isTrue(text.includes('重開前玩的進度不會保存'));
+    });
+
+    suite.test('a failed reload shows a full-screen overlay that blocks input and cannot be dismissed', () => {
+        const plan = planAfterReload(false);
+        assert.isTrue(plan.showOverlay, 'overlay must appear');
+        assert.equals('save.reload.fail', plan.textKey);
+        assert.isTrue(RELOAD_FAIL_PROMPT.fullScreen);
+        assert.isTrue(RELOAD_FAIL_PROMPT.blocksInput);
+        assert.isFalse(RELOAD_FAIL_PROMPT.dismissible, 'no close button, the player must reopen the game');
+    });
+
+    suite.test('a successful reload shows no overlay', () => {
+        assert.isFalse(planAfterReload(true).showOverlay);
     });
 
     suite.test('guard: after a failed reload the old memory still cannot overwrite the swapped save', async () => {

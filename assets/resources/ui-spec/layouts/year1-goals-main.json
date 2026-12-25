@@ -24,7 +24,7 @@
         "name": "Year1GoalsCard",
         "id": "year1GoalsCard",
         "widget": {
-          "top": 108,
+          "top": 130,
           "hCenter": true
         },
         "width": 760,

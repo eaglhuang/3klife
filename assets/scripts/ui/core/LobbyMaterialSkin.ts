@@ -3,7 +3,7 @@
  * LobbyMaterialSkin — which lobby nodes wear the lobby material, and the resource icons.
  * The lobby decides its own material here; change LOBBY_MATERIAL to reskin it.
  */
-import { Label, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
+import { Label, Layout, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate, MaterialPlateOptions } from '../components/MaterialPlate';
 import { premiumSprite } from '../components/PremiumKit';
@@ -23,7 +23,10 @@ const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon | null]> = [
     ['LobbyHallScreen_div_14', 'LobbyHallScreen_b_3', 'grain'],
     ['LobbyHallScreen_div_15', 'LobbyHallScreen_b_4', 'troops'],
 ];
-const ICON_SIZE = 50;
+const ICON_SIZE = 44;
+/** Space kept between the capsule rim and its content. */
+const CHIP_PAD = 18;
+const CHIP_GAP = 6;
 /** 44 css px on a 412 wide phone, in design units. */
 const MIN_TOUCH = 116;
 const visualHeights = new WeakMap<Node, number>();
@@ -56,12 +59,26 @@ export function dressLobbyHall(screenRoot: Node): void {
     for (const [chipName, labelName, icon] of CHIPS) {
         const chip = byName(screenRoot, chipName);
         dressLobbyNode(chip, { kind: 'capsule', keep: ['ResourceIcon'] });
-        if (chip && icon) void showResourceIcon(chip, labelName, icon);
+        if (!chip) continue;
+        if (icon) { void showResourceIcon(chip, labelName, icon); continue; }
+        // No icon for this one: the character keeps its place, with the same padding.
+        const caption = byName(chip, labelName);
+        if (caption?.parent) padChip(caption.parent, caption, caption);
     }
     // A rebuilt column can coexist with the destroyed one until the frame ends: dress every match.
     for (const column of screenRoot.children.filter((child) => child.name === 'PortraitHudIcons')) {
         for (const button of column.children) dressLobbyNode(button, { kind: 'square', keep: ['Dot'] });
     }
+}
+
+const SUB_BUTTONS = [0, 1, 2, 3, 4, 5, 6].map((i) => `BtnSub${i}`);
+
+/** The category sub menu (sortie, generals...): backdrop and its buttons. Safe to call on every refresh. */
+export function dressCityHubSubMenu(menu: Node | null | undefined): void {
+    if (!menu || menu.getComponent(MaterialPlate)) return;
+    // A plate, not the framed panel: the corner frets would sit under the title.
+    dressLobbyNode(menu, { kind: 'plate', keep: SUB_BUTTONS });
+    for (const name of SUB_BUTTONS) dressLobbyNode(menu.getChildByName(name), { kind: 'sub' });
 }
 
 /** The first-year goal banner and its go button. The button's touch box grows to the 44 css px minimum. */
@@ -100,7 +117,28 @@ async function showResourceIcon(chip: Node, labelName: string, icon: MissionIcon
     const sprite = premiumSprite(holder, 'ResourceIcon');
     sprite.type = Sprite.Type.SIMPLE;
     sprite.spriteFrame = frame;
-    sprite.node.getComponent(UITransform)!.setContentSize(ICON_SIZE, ICON_SIZE);
-    sprite.node.setPosition(caption.position);
     caption.active = false;
+    padChip(holder, caption, sprite.node);
+}
+
+/** Icon or character at the left, value in the rest, both inside the rim. The row layout would undo this. */
+function padChip(chip: Node, caption: Node, lead: Node): void {
+    const size = chip.getComponent(UITransform);
+    const leadBox = lead.getComponent(UITransform);
+    if (!size || !leadBox) return;
+    const layout = chip.getComponent(Layout);
+    if (layout) layout.enabled = false;
+    const side = Math.min(ICON_SIZE, size.height - 16);
+    const left = -size.width * size.anchorX + CHIP_PAD;
+    const middle = (0.5 - size.anchorY) * size.height;
+    leadBox.setContentSize(side, lead === caption ? leadBox.height : side);
+    lead.setPosition(left + side * leadBox.anchorX, middle, 0);
+    const value = chip.children.find((child) => child !== caption && child !== lead && !!child.getComponent(Label));
+    const box = value?.getComponent(UITransform);
+    const label = value?.getComponent(Label);
+    if (!value || !box || !label) return;
+    const width = size.width - CHIP_PAD * 2 - side - CHIP_GAP;
+    label.overflow = Label.Overflow.SHRINK;
+    box.setContentSize(width, box.height);
+    value.setPosition(left + side + CHIP_GAP + width * box.anchorX, middle, 0);
 }
