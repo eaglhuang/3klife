@@ -8,7 +8,7 @@ import { assert, TestSuite } from './TestRunner';
 import { parseTradeDecisionParams } from '../assets/scripts/core/economy/GeneralTradeDecision';
 import type { TradeCityProfile, TradeGeneral, TradeGoodRef, TradeProduct } from '../assets/scripts/core/economy/GeneralTradeDecision';
 import { recentSoldCount, runMarketTradeSlot } from '../assets/scripts/core/economy/MarketTradeTick';
-import type { EconomySaveSlice, MarketTradeRecord } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import type { EconomySaveSlice, MarketListing, MarketTradeRecord } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import rawParams from '../assets/resources/data/general-trade-decision.provisional.json';
 
 const PARAMS = parseTradeDecisionParams(rawParams);
@@ -103,6 +103,42 @@ export function createMarketTradeTickSuite(): TestSuite {
         });
         assert.isTrue(out.report.bought <= 1);
         assert.equals(0, listings.length);
+    });
+
+    suite.test('商人掛單編號不重用：上一輪（同季與隔季）成交後，新掛單仍買得到', () => {
+        let state = economy(0, { G2: 1000000 });
+        let listings: readonly MarketListing[] = [];
+        let records: readonly MarketTradeRecord[] = [];
+        const seen: string[] = [];
+        [4, 4, 4, 5, 6].forEach((season, i) => {
+            const out = runMarketTradeSlot({
+                season, timestamp: 100 + i, economy: state, listings, records,
+                generals: [general('G2', state.personalGold.G2)], city: CITY, goods: GOODS, treasuryGrain: 5000,
+                params: PARAMS, treasuryShare: 0.8, rng: alwaysRoll,
+            });
+            assert.equals(0, out.report.rejected, `第 ${i + 1} 輪（第 ${season} 季）被拒`);
+            assert.equals(1, out.report.bought, `第 ${i + 1} 輪（第 ${season} 季）應成交`);
+            seen.push(out.newRecords[0].listingId);
+            state = out.economy; listings = out.listings; records = out.records;
+        });
+        assert.equals(seen.length, new Set(seen).size, `成交編號重複：${seen.join(', ')}`);
+        assert.equals(listings.length, new Set(listings.map((l) => l.id)).size, '掛單表編號重複');
+    });
+
+    suite.test('舊存檔：已成交的舊編號、與它撞號的未成交舊商人單，下一輪自動換掉且買得到', () => {
+        const old = (settledAt: number | null): MarketListing => ({
+            id: 'npc:city_a:good_smithing', sellerId: 'npc:city_a', itemId: 'good_smithing', count: 1,
+            unitPriceGold: 100, buyerId: settledAt === null ? null : 'G2', settledAt, createdSeason: 3,
+        });
+        const out = runMarketTradeSlot({
+            season: 4, timestamp: 9, economy: economy(0, { G2: 1000000 }), listings: [old(3), old(null)], records: [],
+            generals: [general('G2', 1000000)], city: CITY, goods: GOODS, treasuryGrain: 5000,
+            params: PARAMS, treasuryShare: 0.8, rng: alwaysRoll,
+        });
+        assert.equals(0, out.report.rejected);
+        assert.equals(1, out.report.bought);
+        assert.equals(out.listings.length, new Set(out.listings.map((l) => l.id)).size, '撞號的舊未成交單應已清掉');
+        assert.equals(3, out.listings.find((l) => l.id === 'npc:city_a:good_smithing')!.settledAt, '舊成交紀錄原樣保留');
     });
 
     return suite;
