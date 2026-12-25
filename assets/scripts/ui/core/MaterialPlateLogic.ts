@@ -2,7 +2,7 @@
  * MaterialPlateLogic — swappable material skins (white porcelain, gold titanium...) for plates and buttons.
  * Pure logic: material scope lookup and sprite layout. The screen that opens decides its material.
  */
-export type MaterialKind = 'main' | 'sub' | 'square' | 'capsule' | 'plate';
+export type MaterialKind = 'main' | 'sub' | 'square' | 'capsule' | 'plate' | 'panel';
 export type MaterialState = 'normal' | 'pressed' | 'disabled';
 
 export interface MaterialInk { color: string; shadow: string; shadowY: number; }
@@ -10,6 +10,10 @@ export interface MaterialInk { color: string; shadow: string; shadowY: number; }
 /** Atlas region of one kind. border = [left, right]; pad = shadow margin [left, top, right, bottom]; texture px. */
 export interface MaterialRegion {
     border: [number, number];
+    /** [top, bottom] for nine-slice panels; without it the art stretches only horizontally. */
+    borderV?: [number, number];
+    /** Atlas of this region when it is not the material atlas. */
+    atlas?: string;
     pad: [number, number, number, number];
     states: Record<MaterialState, [number, number, number, number]>;
 }
@@ -17,8 +21,9 @@ export interface MaterialRegion {
 /** A material is either an atlas (regions) or a mapping onto premium-kit slots. */
 export interface MaterialSpec {
     atlas?: string;
-    regions?: Record<MaterialKind, MaterialRegion>;
-    slots?: Record<MaterialKind, string>;
+    /** A region wins over a slot of the same kind. */
+    regions?: Partial<Record<MaterialKind, MaterialRegion>>;
+    slots?: Partial<Record<MaterialKind, string>>;
     inks: Record<MaterialKind, MaterialInk>;
     disabledInk: MaterialInk;
 }
@@ -57,13 +62,42 @@ export interface MaterialSpriteLayout {
     y: number;
 }
 
-/** Scales the art by height and stretches only the middle; narrow plates shrink uniformly instead. */
-export function layoutMaterialSprite(region: MaterialRegion, width: number, height: number): MaterialSpriteLayout {
+export interface MaterialTreeNode extends MaterialScopeNode {
+    active: boolean;
+    children: readonly MaterialTreeNode[];
+}
+
+/** Material of the screen on top: the last active child (or grandchild) with its own scope, else the container's. */
+export function topScreenMaterial(container: MaterialTreeNode | null, skip: object): string | null {
+    for (let i = (container?.children.length ?? 0) - 1; i >= 0; i--) {
+        const child = container!.children[i];
+        if (child === skip || !child.active) continue;
+        const own = scopes.get(child) ?? [...child.children].reverse().map((c) => (c.active ? scopes.get(c) : undefined)).find(Boolean);
+        if (own) return own;
+    }
+    return resolveMaterialScope(container);
+}
+
+/** Lobby screen hosts that sell or show generals wear gold titanium; every other screen keeps the lobby material. */
+const TITAN_HOSTS: ReadonlySet<string> = new Set([
+    'GachaHost', 'DestinyPoolHost', 'DestinyShopHost', 'ShopMainHost', 'DuplicatePullPopupHost', 'CharacterDs3Host',
+    'GeneralVersionGalleryHost', 'RecruitHallHost', 'MercenaryPanelHost', 'InitialShowcaseHost',
+]);
+
+export function materialForScreenHost(hostName: string): string {
+    return TITAN_HOSTS.has(hostName) ? 'titan' : 'porcelain';
+}
+
+/**
+ * Scales the art by height and stretches only the middle; narrow plates shrink uniformly instead.
+ * Nine-slice regions keep their corners at `unit` design units per texture pixel.
+ */
+export function layoutMaterialSprite(region: MaterialRegion, width: number, height: number, unit = 1): MaterialSpriteLayout {
     const [, , regionWidth, regionHeight] = region.states.normal;
     const [left, top, right, bottom] = region.pad;
     const contentHeight = regionHeight - top - bottom;
     const minContent = Math.min(regionWidth - left - right, Math.max(1, region.border[0] + region.border[1] - left - right));
-    const scale = Math.min(height / contentHeight, width / minContent);
+    const scale = region.borderV ? unit : Math.min(height / contentHeight, width / minContent);
     return {
         scale,
         width: width / scale + left + right,

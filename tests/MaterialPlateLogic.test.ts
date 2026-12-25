@@ -5,10 +5,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
-    layoutMaterialSprite, MaterialKind, MaterialScopeNode, MaterialTable, resolveMaterialScope, setMaterialScope,
+    layoutMaterialSprite, materialForScreenHost, MaterialKind, MaterialScopeNode, MaterialTable, MaterialTreeNode,
+    resolveMaterialScope, setMaterialScope, topScreenMaterial,
 } from '../assets/scripts/ui/core/MaterialPlateLogic';
 
-const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate'];
+const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate', 'panel'];
 
 function materials(): MaterialTable {
     const file = path.join(__dirname, '../assets/resources/ui-spec/skins/premium-kit-default.json');
@@ -29,6 +30,32 @@ export function createMaterialPlateLogicSuite(): TestSuite {
         assert.equals('titan', resolveMaterialScope(button));
     });
 
+    suite.test('toasts follow the screen on top, scoped screens first', () => {
+        const canvas: MaterialTreeNode = { parent: null, active: true, children: [] };
+        const make = (material: string | null, active = true): MaterialTreeNode => {
+            const node: MaterialTreeNode = { parent: canvas, active, children: [] };
+            if (material) setMaterialScope(node, material);
+            return node;
+        };
+        setMaterialScope(canvas, 'porcelain');
+        const toast = make(null);
+        const gacha = make(materialForScreenHost('GachaHost'), false);
+        (canvas.children as MaterialTreeNode[]).push(make(materialForScreenHost('LobbyHallHost')), gacha, toast);
+        assert.equals('porcelain', topScreenMaterial(canvas, toast));
+        gacha.active = true;
+        assert.equals('titan', topScreenMaterial(canvas, toast));
+        assert.equals('porcelain', materialForScreenHost('AcademySessionHost'));
+    });
+
+    suite.test('nine-slice panels keep their corner size', () => {
+        const region = materials().porcelain.regions!.panel!;
+        const [left, top, right, bottom] = region.pad;
+        const layout = layoutMaterialSprite(region, 560, 640, 1.3);
+        assert.equals(1.3, layout.scale);
+        assert.inRange((layout.width - left - right) * layout.scale, 559.9, 560.1);
+        assert.inRange((layout.height - top - bottom) * layout.scale, 639.9, 640.1);
+    });
+
     suite.test('every material covers every kind', () => {
         const table = materials();
         for (const [id, spec] of Object.entries(table)) {
@@ -40,7 +67,8 @@ export function createMaterialPlateLogicSuite(): TestSuite {
     });
 
     suite.test('atlas regions stay inside the 1024x512 atlas and do not overlap', () => {
-        const rects = Object.values(materials().porcelain.regions ?? {}).flatMap((region) => Object.values(region.states));
+        const rects = Object.values(materials().porcelain.regions ?? {}).filter((region) => !region!.atlas)
+            .flatMap((region) => Object.values(region!.states));
         assert.lengthEquals(15, rects);
         rects.forEach(([x, y, w, h], i) => {
             assert.isTrue(x >= 0 && y >= 0 && x + w <= 1024 && y + h <= 512, `rect ${i} inside`);
@@ -51,7 +79,7 @@ export function createMaterialPlateLogicSuite(): TestSuite {
     });
 
     suite.test('the visual content matches the plate, shadow margin outside it', () => {
-        const region = materials().porcelain.regions!.main;
+        const region = materials().porcelain.regions!.main!;
         const [left, top, right, bottom] = region.pad;
         for (const [width, height] of [[470, 120], [198, 116], [60, 116]]) {
             const layout = layoutMaterialSprite(region, width, height);

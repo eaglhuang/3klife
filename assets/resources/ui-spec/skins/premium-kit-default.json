@@ -209,6 +209,11 @@
             "color": "#17445A",
             "shadow": "#FFFFFF",
             "shadowY": -2
+          },
+          "panel": {
+            "color": "#17445A",
+            "shadow": "#FFFFFF",
+            "shadowY": -2
           }
         },
         "disabledInk": {
@@ -261,6 +266,17 @@
               "pressed": [426, 138, 424, 120],
               "disabled": [414, 0, 424, 120]
             }
+          },
+          "panel": {
+            "atlas": "ui/porcelain/panel_atlas/spriteFrame",
+            "border": [60, 60],
+            "borderV": [54, 66],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [0, 0, 168, 168],
+              "pressed": [0, 0, 168, 168],
+              "disabled": [0, 0, 168, 168]
+            }
           }
         }
       },
@@ -297,12 +313,30 @@
             "color": "#3B2410",
             "shadow": "#FFFFFF",
             "shadowY": -2
+          },
+          "panel": {
+            "color": "#FFF1C8",
+            "shadow": "#071330",
+            "shadowY": 2
           }
         },
         "disabledInk": {
           "color": "#5A5A5A",
           "shadow": "#FFFFFF",
           "shadowY": -2
+        },
+        "regions": {
+          "panel": {
+            "atlas": "ui/porcelain/panel_atlas/spriteFrame",
+            "border": [60, 60],
+            "borderV": [54, 66],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [170, 0, 168, 168],
+              "pressed": [170, 0, 168, 168],
+              "disabled": [170, 0, 168, 168]
+            }
+          }
         }
       }
     },

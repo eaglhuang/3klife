@@ -82,7 +82,8 @@ export class PremiumKit {
     /** Plate art of a material; null (with a dev warning) when it cannot be loaded, so the caller keeps its look. */
     async materialFrame(id: string, kind: MaterialKind, state: MaterialState): Promise<SpriteFrame | null> {
         const spec = this.material(id);
-        const slot = spec?.slots?.[kind];
+        const region = spec?.regions?.[kind];
+        const slot = region ? undefined : spec?.slots?.[kind];
         if (slot) {
             const frame = this.manifest.slots[slot]?.kind === 'button-skin'
                 ? (await this.resolver.getButtonSkin(slot))?.[state] ?? null
@@ -91,24 +92,24 @@ export class PremiumKit {
             else warnSkinFallback(`${id}/${slot}`);
             return frame;
         }
-        const region = spec?.regions?.[kind];
-        if (!spec?.atlas || !region) {
+        const path = region?.atlas ?? spec?.atlas;
+        if (!path || !region) {
             warnSkinFallback(`${id}/${kind} (not in premium-kit materials)`);
             return null;
         }
         const key = `${id}|${kind}|${state}`;
         const cached = this._materialFrames.get(key);
         if (cached) return cached;
-        const atlas = await PremiumKit.loadIcon(spec.atlas);
+        const atlas = await PremiumKit.loadIcon(path);
         if (!atlas) {
-            warnSkinFallback(spec.atlas);
+            warnSkinFallback(path);
             return null;
         }
         const [x, y, width, height] = region.states[state];
         const frame = new SpriteFrame();
         frame.reset({
             texture: atlas.texture, rect: new Rect(x, y, width, height), originalSize: new Size(width, height),
-            offset: new Vec2(0, 0), isRotate: false, borderTop: 0, borderBottom: 0,
+            offset: new Vec2(0, 0), isRotate: false, borderTop: region.borderV?.[0] ?? 0, borderBottom: region.borderV?.[1] ?? 0,
             borderLeft: region.border[0], borderRight: region.border[1],
         });
         this._materialFrames.set(key, frame);

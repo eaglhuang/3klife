@@ -5,10 +5,12 @@
  * Until the art is loaded, or when it is missing, the node keeps its old look.
  * Usage: setMaterialScope(screenRoot, 'porcelain'); MaterialPlate.attach(node, { kind: 'main' });
  */
-import { _decorator, Color, Component, Graphics, Label, Layout, Node, Sprite, UITransform, Vec2 } from 'cc';
+import { _decorator, Button, Color, Component, Label, Layout, Node, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import {
     layoutMaterialSprite, MaterialKind, MaterialState, materialInk, resolveMaterialScope,
 } from '../core/MaterialPlateLogic';
+import { hidePremiumBackground } from '../core/PremiumPageSkin';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { PremiumKit, premiumSprite } from './PremiumKit';
 
 const { ccclass } = _decorator;
@@ -96,21 +98,18 @@ export class MaterialPlate extends Component {
         const id = this._opts.material ?? resolveMaterialScope(this.node);
         if (!id || width <= 0 || height <= 0) return;
         void PremiumKit.load().then((kit) => {
-            const region = kit?.material(id)?.regions?.[this._opts.kind];
-            if (!plate.isValid) return;
-            const centreX = (0.5 - transform.anchorX) * transform.width;
-            const centreY = (0.5 - transform.anchorY) * transform.height;
-            const size = plate.getComponent(UITransform)!;
-            if (!region) {
-                // Slot-mapped materials have no shadow margin: the sprite fills the plate.
-                size.setContentSize(width, height);
-                plate.setPosition(centreX, centreY, 0);
-                return;
-            }
-            const layout = layoutMaterialSprite(region, width, height);
-            size.setContentSize(layout.width, layout.height);
+            if (!kit || !plate.isValid) return;
+            const region = kit.material(id)?.regions?.[this._opts.kind];
+            // Design units per texture pixel for corners that must not stretch.
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
+            const layout = region
+                ? layoutMaterialSprite(region, width, height, unit)
+                : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
+            plate.getComponent(UITransform)!.setContentSize(layout.width, layout.height);
             plate.setScale(layout.scale, layout.scale, 1);
-            plate.setPosition(centreX + layout.x, centreY + layout.y, 0);
+            plate.setPosition(
+                (0.5 - transform.anchorX) * transform.width + layout.x,
+                (0.5 - transform.anchorY) * transform.height + layout.y, 0);
         });
     }
 
@@ -122,12 +121,7 @@ export class MaterialPlate extends Component {
             layout.updateLayout();
             layout.enabled = false;
         }
-        if (!node.getComponent(Label)) {
-            const own = node.getComponent(Sprite);
-            if (own) own.enabled = false;
-            const drawn = node.getComponent(Graphics);
-            if (drawn) drawn.enabled = false;
-        }
+        if (!node.getComponent(Label)) hidePremiumBackground(node);
         if (node === this.node) {
             const shadow = node.parent?.getChildByName(`${node.name}_CssShadow`);
             if (shadow) shadow.active = false;
@@ -164,10 +158,12 @@ export class MaterialPlate extends Component {
     private _listen(): void {
         if (this._listening) return;
         this._listening = true;
+        this.node.on(Node.EventType.SIZE_CHANGED, this._layout, this);
+        // Only nodes that already take touches: a new touch listener would start swallowing them.
+        if (!this.node.getComponent(Button) && !this.node.hasEventListener?.(Node.EventType.TOUCH_END)) return;
         this.node.on(Node.EventType.TOUCH_START, this._onStart, this);
         this.node.on(Node.EventType.TOUCH_END, this._onRelease, this);
         this.node.on(Node.EventType.TOUCH_CANCEL, this._onRelease, this);
-        this.node.on(Node.EventType.SIZE_CHANGED, this._layout, this);
     }
 
     private _onStart(): void { this._press(true); }
@@ -179,6 +175,13 @@ export class MaterialPlate extends Component {
         this._pressed = pressed;
         void this.refresh();
     }
+}
+
+/** Premium-kit slot art has no shadow margin: three-slice art scales by height, nine-slice keeps its corners. */
+function slotLayout(frame: SpriteFrame | null, width: number, height: number, unit: number) {
+    const threeSlice = !!frame && frame.insetTop === 0 && frame.insetBottom === 0;
+    const scale = threeSlice ? height / Math.max(1, frame.originalSize.height) : unit;
+    return { scale, width: width / scale, height: height / scale, x: 0, y: 0 };
 }
 
 function hasLabel(node: Node): boolean {

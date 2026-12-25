@@ -4,7 +4,7 @@
 # usage: python tools_node/bake-porcelain-atlas.py
 import json, os, uuid
 import numpy as np, cv2
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT_DIR = os.path.join(ROOT, 'assets', 'resources', 'ui', 'porcelain')
@@ -100,9 +100,18 @@ def gold_map(t):
     return np.stack([np.interp(t, GOLD_STOPS[0], cols[:, i]) for i in range(3)], -1).astype(np.float32)
 
 
+def flat_face(top, bottom):
+    """No grain: a nine-slice middle stretches both ways."""
+    def face(u, v, X, Y):
+        return mix(np.ones(v.shape + (3,), np.float32) * hx(top), hx(bottom), np.clip(v, 0, 1))
+    return face
+
+
 ROLES = {
     'primary': M(celadon_face('#5cb3c9', '#1f6f8e'), 1.7, '#7c5a22', 1.0),
     'secondary': M(celadon_face('#eef3ec', '#b9d0c8'), 1.7, '#8a6b2e', 1.0),
+    'panel_porcelain': M(flat_face('#f4f7f1', '#dce9e3'), 2.4, '#8a6b2e', 0.55),
+    'panel_titan': M(flat_face('#1f4a94', '#0b2150'), 2.6, '#6b4a17', 0.55),
 }
 
 
@@ -163,6 +172,7 @@ def render(role, w, h, r, k_out, state='normal', thick=4.0, crack=1.0, seed_off=
     c1 = crackle(Xs, Ys, 13.0, 3, 0.55)
     c2 = crackle(Xs, Ys, 5.5, 11, 0.30)
     line = np.clip(c1 * 0.42 + c2 * 0.16, 0, 1) * crack
+    flat = role.startswith('panel')
     base = mix(base, hx('#6d5a3a') if role == 'secondary' else hx('#0f4256'), line)
     shade = 0.50 + 0.50 * np.clip(diff, 0, 1.6)
     col = base * shade[..., None]
@@ -180,6 +190,8 @@ def render(role, w, h, r, k_out, state='normal', thick=4.0, crack=1.0, seed_off=
     streak = np.exp(-(((u - 0.17) / 0.11) ** 2 + ((v - 0.20) / 0.055) ** 2)) + 0.6 * np.exp(-(((u - 0.33) / 0.018) ** 2 + ((v - 0.19) / 0.04) ** 2))
     fres = (1 - nz) ** 2
     light = spec + softbox * 0.34 + np.clip(band, 0, 1) * 0.26 + streak * 0.62 * sm(1.5, 3.0, d)
+    if flat:
+        light = spec * 0.6
     col = col + (light * g)[..., None]
     col = col + (hx('#ffe9c4') - col) * (fres * np.clip(ny, 0, 1) * 0.55)[..., None]
     col = col * (1 - 0.34 * np.exp(-np.maximum(d, 0) / 0.55))[..., None]  # dark hairline edge
@@ -240,6 +252,70 @@ def bake(kind, state):
     return out
 
 
+# nine-slice panels: content css size, corner radius, side thickness, corner cap (css) kept unstretched
+PANEL_SIZE, PANEL_RADIUS, PANEL_THICK, PANEL_CAP = 72, 16, 3.0, 24
+PANEL_ATLAS_W, PANEL_ATLAS_H = 512, 256
+
+
+def gilt_trim():
+    """Inner gold line and corner frets, drawn large then downsampled; straight runs survive stretching."""
+    z = 8 * PX
+    size = PANEL_SIZE * z
+    ink = Image.new('L', (size, size), 0)
+    d = ImageDraw.Draw(ink)
+    d.rounded_rectangle([6 * z, 6 * z, size - 6 * z, size - 6 * z], radius=10 * z, outline=255, width=int(0.8 * z))
+    corner = Image.new('L', (size, size), 0)
+    c = ImageDraw.Draw(corner)
+    fret = [(10, 19), (10, 10), (19, 10), (19, 16), (13, 16), (13, 13), (16, 13)]
+    c.line([(x * z, y * z) for x, y in fret], fill=255, width=int(1.1 * z), joint='curve')
+    for turned in (corner, corner.transpose(Image.FLIP_LEFT_RIGHT), corner.transpose(Image.FLIP_TOP_BOTTOM),
+                   corner.transpose(Image.ROTATE_180)):
+        ink = Image.fromarray(np.maximum(np.asarray(ink), np.asarray(turned)))
+    return np.asarray(ink.resize((PANEL_SIZE * PX, PANEL_SIZE * PX), Image.LANCZOS), np.float32) / 255
+
+
+def bake_panel(role):
+    img, pad = render(role, PANEL_SIZE, PANEL_SIZE, PANEL_RADIUS, PX, 'normal', PANEL_THICK, 0.0)
+    l, t, rt, b = CROP
+    x0, y0 = int((pad - l) * PX), int((pad - t) * PX)
+    out = img[y0:y0 + (PANEL_SIZE + t + b) * PX, x0:x0 + (PANEL_SIZE + l + rt) * PX].copy()
+    trim = gilt_trim()
+    n = trim.shape[0]
+    face = out[t * PX:t * PX + n, l * PX:l * PX + n, :3]
+    below = np.roll(trim, PX, 0)
+    face *= (1 - 0.45 * np.clip(below - trim, 0, 1))[..., None]
+    gold = gold_map(np.tile(np.linspace(0.85, 0.5, n, dtype=np.float32)[:, None], (1, n)))
+    face[:] = face * (1 - trim[..., None]) + gold * trim[..., None]
+    H, W = out.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    edge = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy))
+    out[..., 3] *= np.where(out[..., 3] < 0.9, np.clip(edge / 6.0, 0, 1), 1.0)
+    return out
+
+
+def bake_panels():
+    atlas = np.zeros((PANEL_ATLAS_H, PANEL_ATLAS_W, 4), np.float32)
+    l, t, rt, b = [v * PX for v in CROP]
+    cap = PANEL_CAP * PX
+    regions, x = {}, 0
+    for material, role in (('porcelain', 'panel_porcelain'), ('titan', 'panel_titan')):
+        img = bake_panel(role)
+        h, w = img.shape[:2]
+        atlas[0:h, x:x + w] = img
+        regions[material] = {
+            'atlas': 'ui/porcelain/panel_atlas/spriteFrame',
+            'border': [l + cap, rt + cap],
+            'borderV': [t + cap, b + cap],
+            'pad': [l, t, rt, b],
+            'states': {state: [x, 0, w, h] for state in STATES},
+        }
+        x += w + GAP
+    png = os.path.join(OUT_DIR, 'panel_atlas.png')
+    Image.fromarray((atlas * 255 + 0.5).astype(np.uint8), 'RGBA').save(png, optimize=True)
+    write_meta(png + '.meta', 'panel_atlas', PANEL_ATLAS_W, PANEL_ATLAS_H)
+    print(json.dumps(regions, separators=(',', ':')))
+
+
 def pack(sprites):
     """Shelf packing, tallest first."""
     order = sorted(sprites, key=lambda n: (-sprites[n].shape[0], -sprites[n].shape[1], n))
@@ -260,11 +336,10 @@ def pack(sprites):
     return places
 
 
-def write_meta(path, name):
+def write_meta(path, name, w=ATLAS_W, h=ATLAS_H):
     if os.path.exists(path):
         return
     uid = str(uuid.uuid4())
-    w, h = ATLAS_W, ATLAS_H
     half_w, half_h = w / 2, h / 2
     meta = {
         'ver': '1.0.27', 'importer': 'image', 'imported': True, 'uuid': uid, 'files': ['.json', '.png'],
@@ -314,6 +389,8 @@ def main():
         }
     print(json.dumps(regions, separators=(',', ':')))
     print('atlas %dx%d, %.2f MB in memory (RGBA8888), %d KB on disk' % (ATLAS_W, ATLAS_H, ATLAS_W * ATLAS_H * 4 / 1048576, os.path.getsize(png) // 1024))
+
+    bake_panels()
 
 
 if __name__ == '__main__':
