@@ -1,0 +1,1825 @@
+{
+  "task": "life-general-work-1225",
+  "requests": [
+    {
+      "key": "life.job.smith.working",
+      "zhTW": "打鐵中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（打鐵／working）。"
+    },
+    {
+      "key": "life.job.smith.off",
+      "zhTW": "打鐵·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（打鐵／off）。"
+    },
+    {
+      "key": "life.job.smith.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（打鐵／rest）。"
+    },
+    {
+      "key": "life.job.smith.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（打鐵／leave）。"
+    },
+    {
+      "key": "life.job.smith.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（打鐵／away）。"
+    },
+    {
+      "key": "life.job.herb.working",
+      "zhTW": "藥鋪抓藥中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（藥鋪抓藥／working）。"
+    },
+    {
+      "key": "life.job.herb.off",
+      "zhTW": "藥鋪抓藥·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（藥鋪抓藥／off）。"
+    },
+    {
+      "key": "life.job.herb.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（藥鋪抓藥／rest）。"
+    },
+    {
+      "key": "life.job.herb.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（藥鋪抓藥／leave）。"
+    },
+    {
+      "key": "life.job.herb.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（藥鋪抓藥／away）。"
+    },
+    {
+      "key": "life.job.clinic.working",
+      "zhTW": "醫館坐診中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（醫館坐診／working）。"
+    },
+    {
+      "key": "life.job.clinic.off",
+      "zhTW": "醫館坐診·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（醫館坐診／off）。"
+    },
+    {
+      "key": "life.job.clinic.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（醫館坐診／rest）。"
+    },
+    {
+      "key": "life.job.clinic.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（醫館坐診／leave）。"
+    },
+    {
+      "key": "life.job.clinic.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（醫館坐診／away）。"
+    },
+    {
+      "key": "life.job.tavern.working",
+      "zhTW": "酒樓掌勺跑堂中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（酒樓掌勺跑堂／working）。"
+    },
+    {
+      "key": "life.job.tavern.off",
+      "zhTW": "酒樓掌勺跑堂·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（酒樓掌勺跑堂／off）。"
+    },
+    {
+      "key": "life.job.tavern.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（酒樓掌勺跑堂／rest）。"
+    },
+    {
+      "key": "life.job.tavern.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（酒樓掌勺跑堂／leave）。"
+    },
+    {
+      "key": "life.job.tavern.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（酒樓掌勺跑堂／away）。"
+    },
+    {
+      "key": "life.job.tea.working",
+      "zhTW": "茶館茶博士中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（茶館茶博士／working）。"
+    },
+    {
+      "key": "life.job.tea.off",
+      "zhTW": "茶館茶博士·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（茶館茶博士／off）。"
+    },
+    {
+      "key": "life.job.tea.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（茶館茶博士／rest）。"
+    },
+    {
+      "key": "life.job.tea.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（茶館茶博士／leave）。"
+    },
+    {
+      "key": "life.job.tea.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（茶館茶博士／away）。"
+    },
+    {
+      "key": "life.job.grocery.working",
+      "zhTW": "雜貨鋪看店中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（雜貨鋪看店／working）。"
+    },
+    {
+      "key": "life.job.grocery.off",
+      "zhTW": "雜貨鋪看店·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（雜貨鋪看店／off）。"
+    },
+    {
+      "key": "life.job.grocery.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（雜貨鋪看店／rest）。"
+    },
+    {
+      "key": "life.job.grocery.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（雜貨鋪看店／leave）。"
+    },
+    {
+      "key": "life.job.grocery.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（雜貨鋪看店／away）。"
+    },
+    {
+      "key": "life.job.ferry.working",
+      "zhTW": "渡口撐船中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（渡口撐船／working）。"
+    },
+    {
+      "key": "life.job.ferry.off",
+      "zhTW": "渡口撐船·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（渡口撐船／off）。"
+    },
+    {
+      "key": "life.job.ferry.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（渡口撐船／rest）。"
+    },
+    {
+      "key": "life.job.ferry.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（渡口撐船／leave）。"
+    },
+    {
+      "key": "life.job.ferry.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（渡口撐船／away）。"
+    },
+    {
+      "key": "life.job.teach.working",
+      "zhTW": "書院教書中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書院教書／working）。"
+    },
+    {
+      "key": "life.job.teach.off",
+      "zhTW": "書院教書·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書院教書／off）。"
+    },
+    {
+      "key": "life.job.teach.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書院教書／rest）。"
+    },
+    {
+      "key": "life.job.teach.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書院教書／leave）。"
+    },
+    {
+      "key": "life.job.teach.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書院教書／away）。"
+    },
+    {
+      "key": "life.job.copy.working",
+      "zhTW": "書坊抄書中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書坊抄書／working）。"
+    },
+    {
+      "key": "life.job.copy.off",
+      "zhTW": "書坊抄書·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書坊抄書／off）。"
+    },
+    {
+      "key": "life.job.copy.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書坊抄書／rest）。"
+    },
+    {
+      "key": "life.job.copy.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書坊抄書／leave）。"
+    },
+    {
+      "key": "life.job.copy.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（書坊抄書／away）。"
+    },
+    {
+      "key": "life.job.clerk.working",
+      "zhTW": "衙門文書中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（衙門文書／working）。"
+    },
+    {
+      "key": "life.job.clerk.off",
+      "zhTW": "衙門文書·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（衙門文書／off）。"
+    },
+    {
+      "key": "life.job.clerk.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（衙門文書／rest）。"
+    },
+    {
+      "key": "life.job.clerk.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（衙門文書／leave）。"
+    },
+    {
+      "key": "life.job.clerk.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（衙門文書／away）。"
+    },
+    {
+      "key": "life.job.drill.working",
+      "zhTW": "軍營教頭中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（軍營教頭／working）。"
+    },
+    {
+      "key": "life.job.drill.off",
+      "zhTW": "軍營教頭·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（軍營教頭／off）。"
+    },
+    {
+      "key": "life.job.drill.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（軍營教頭／rest）。"
+    },
+    {
+      "key": "life.job.drill.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（軍營教頭／leave）。"
+    },
+    {
+      "key": "life.job.drill.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（軍營教頭／away）。"
+    },
+    {
+      "key": "life.job.escort.working",
+      "zhTW": "鏢局走鏢中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（鏢局走鏢／working）。"
+    },
+    {
+      "key": "life.job.escort.off",
+      "zhTW": "鏢局走鏢·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（鏢局走鏢／off）。"
+    },
+    {
+      "key": "life.job.escort.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（鏢局走鏢／rest）。"
+    },
+    {
+      "key": "life.job.escort.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（鏢局走鏢／leave）。"
+    },
+    {
+      "key": "life.job.escort.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（鏢局走鏢／away）。"
+    },
+    {
+      "key": "life.job.stable.working",
+      "zhTW": "馬廄養馬中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（馬廄養馬／working）。"
+    },
+    {
+      "key": "life.job.stable.off",
+      "zhTW": "馬廄養馬·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（馬廄養馬／off）。"
+    },
+    {
+      "key": "life.job.stable.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（馬廄養馬／rest）。"
+    },
+    {
+      "key": "life.job.stable.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（馬廄養馬／leave）。"
+    },
+    {
+      "key": "life.job.stable.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（馬廄養馬／away）。"
+    },
+    {
+      "key": "life.job.farm.working",
+      "zhTW": "農田耕作中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（農田耕作／working）。"
+    },
+    {
+      "key": "life.job.farm.off",
+      "zhTW": "農田耕作·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（農田耕作／off）。"
+    },
+    {
+      "key": "life.job.farm.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（農田耕作／rest）。"
+    },
+    {
+      "key": "life.job.farm.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（農田耕作／leave）。"
+    },
+    {
+      "key": "life.job.farm.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（農田耕作／away）。"
+    },
+    {
+      "key": "life.job.tailor.working",
+      "zhTW": "裁縫染織中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（裁縫染織／working）。"
+    },
+    {
+      "key": "life.job.tailor.off",
+      "zhTW": "裁縫染織·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（裁縫染織／off）。"
+    },
+    {
+      "key": "life.job.tailor.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（裁縫染織／rest）。"
+    },
+    {
+      "key": "life.job.tailor.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（裁縫染織／leave）。"
+    },
+    {
+      "key": "life.job.tailor.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（裁縫染織／away）。"
+    },
+    {
+      "key": "life.job.wood.working",
+      "zhTW": "木匠作坊中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（木匠作坊／working）。"
+    },
+    {
+      "key": "life.job.wood.off",
+      "zhTW": "木匠作坊·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（木匠作坊／off）。"
+    },
+    {
+      "key": "life.job.wood.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（木匠作坊／rest）。"
+    },
+    {
+      "key": "life.job.wood.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（木匠作坊／leave）。"
+    },
+    {
+      "key": "life.job.wood.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（木匠作坊／away）。"
+    },
+    {
+      "key": "life.job.troupe.working",
+      "zhTW": "戲班登台中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（戲班登台／working）。"
+    },
+    {
+      "key": "life.job.troupe.off",
+      "zhTW": "戲班登台·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（戲班登台／off）。"
+    },
+    {
+      "key": "life.job.troupe.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（戲班登台／rest）。"
+    },
+    {
+      "key": "life.job.troupe.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（戲班登台／leave）。"
+    },
+    {
+      "key": "life.job.troupe.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（戲班登台／away）。"
+    },
+    {
+      "key": "life.job.story.working",
+      "zhTW": "說書中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（說書／working）。"
+    },
+    {
+      "key": "life.job.story.off",
+      "zhTW": "說書·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（說書／off）。"
+    },
+    {
+      "key": "life.job.story.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（說書／rest）。"
+    },
+    {
+      "key": "life.job.story.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（說書／leave）。"
+    },
+    {
+      "key": "life.job.story.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（說書／away）。"
+    },
+    {
+      "key": "life.job.ledger.working",
+      "zhTW": "當鋪帳房估價中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（當鋪帳房估價／working）。"
+    },
+    {
+      "key": "life.job.ledger.off",
+      "zhTW": "當鋪帳房估價·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（當鋪帳房估價／off）。"
+    },
+    {
+      "key": "life.job.ledger.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（當鋪帳房估價／rest）。"
+    },
+    {
+      "key": "life.job.ledger.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（當鋪帳房估價／leave）。"
+    },
+    {
+      "key": "life.job.ledger.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（當鋪帳房估價／away）。"
+    },
+    {
+      "key": "life.job.kitchen.working",
+      "zhTW": "客棧後廚中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（客棧後廚／working）。"
+    },
+    {
+      "key": "life.job.kitchen.off",
+      "zhTW": "客棧後廚·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（客棧後廚／off）。"
+    },
+    {
+      "key": "life.job.kitchen.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（客棧後廚／rest）。"
+    },
+    {
+      "key": "life.job.kitchen.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（客棧後廚／leave）。"
+    },
+    {
+      "key": "life.job.kitchen.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（客棧後廚／away）。"
+    },
+    {
+      "key": "life.job.guard.working",
+      "zhTW": "守城巡牆中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（守城巡牆／working）。"
+    },
+    {
+      "key": "life.job.guard.off",
+      "zhTW": "守城巡牆·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（守城巡牆／off）。"
+    },
+    {
+      "key": "life.job.guard.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（守城巡牆／rest）。"
+    },
+    {
+      "key": "life.job.guard.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（守城巡牆／leave）。"
+    },
+    {
+      "key": "life.job.guard.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（守城巡牆／away）。"
+    },
+    {
+      "key": "life.job.govern.working",
+      "zhTW": "上朝批公文中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（上朝批公文／working）。"
+    },
+    {
+      "key": "life.job.govern.off",
+      "zhTW": "上朝批公文·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（上朝批公文／off）。"
+    },
+    {
+      "key": "life.job.govern.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（上朝批公文／rest）。"
+    },
+    {
+      "key": "life.job.govern.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（上朝批公文／leave）。"
+    },
+    {
+      "key": "life.job.govern.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（上朝批公文／away）。"
+    },
+    {
+      "key": "life.job.qin.working",
+      "zhTW": "府中教琴中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府中教琴／working）。"
+    },
+    {
+      "key": "life.job.qin.off",
+      "zhTW": "府中教琴·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府中教琴／off）。"
+    },
+    {
+      "key": "life.job.qin.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府中教琴／rest）。"
+    },
+    {
+      "key": "life.job.qin.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府中教琴／leave）。"
+    },
+    {
+      "key": "life.job.qin.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府中教琴／away）。"
+    },
+    {
+      "key": "life.job.silk.working",
+      "zhTW": "布莊掌事中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（布莊掌事／working）。"
+    },
+    {
+      "key": "life.job.silk.off",
+      "zhTW": "布莊掌事·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（布莊掌事／off）。"
+    },
+    {
+      "key": "life.job.silk.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（布莊掌事／rest）。"
+    },
+    {
+      "key": "life.job.silk.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（布莊掌事／leave）。"
+    },
+    {
+      "key": "life.job.silk.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（布莊掌事／away）。"
+    },
+    {
+      "key": "life.job.star.working",
+      "zhTW": "觀星卜卦中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（觀星卜卦／working）。"
+    },
+    {
+      "key": "life.job.star.off",
+      "zhTW": "觀星卜卦·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（觀星卜卦／off）。"
+    },
+    {
+      "key": "life.job.star.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（觀星卜卦／rest）。"
+    },
+    {
+      "key": "life.job.star.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（觀星卜卦／leave）。"
+    },
+    {
+      "key": "life.job.star.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（觀星卜卦／away）。"
+    },
+    {
+      "key": "life.job.library.working",
+      "zhTW": "府庫藏書整理中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府庫藏書整理／working）。"
+    },
+    {
+      "key": "life.job.library.off",
+      "zhTW": "府庫藏書整理·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府庫藏書整理／off）。"
+    },
+    {
+      "key": "life.job.library.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府庫藏書整理／rest）。"
+    },
+    {
+      "key": "life.job.library.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府庫藏書整理／leave）。"
+    },
+    {
+      "key": "life.job.library.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（府庫藏書整理／away）。"
+    },
+    {
+      "key": "life.job.wild.working",
+      "zhTW": "山林打獵採集中",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（山林打獵採集／working）。"
+    },
+    {
+      "key": "life.job.wild.off",
+      "zhTW": "山林打獵採集·下班了",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（山林打獵採集／off）。"
+    },
+    {
+      "key": "life.job.wild.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（山林打獵採集／rest）。"
+    },
+    {
+      "key": "life.job.wild.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（山林打獵採集／leave）。"
+    },
+    {
+      "key": "life.job.wild.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "武將打工狀態字樣（山林打獵採集／away）。"
+    },
+    {
+      "key": "life.job.private.kitchen.working",
+      "zhTW": "在自家廚房自得其樂：客棧後廚",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（客棧後廚／working）。"
+    },
+    {
+      "key": "life.job.private.kitchen.off",
+      "zhTW": "興趣：客棧後廚",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（客棧後廚／off）。"
+    },
+    {
+      "key": "life.job.private.kitchen.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（客棧後廚／rest）。"
+    },
+    {
+      "key": "life.job.private.kitchen.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（客棧後廚／leave）。"
+    },
+    {
+      "key": "life.job.private.kitchen.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（客棧後廚／away）。"
+    },
+    {
+      "key": "life.job.private.tailor.working",
+      "zhTW": "在自家書房自得其樂：裁縫染織",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（裁縫染織／working）。"
+    },
+    {
+      "key": "life.job.private.tailor.off",
+      "zhTW": "興趣：裁縫染織",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（裁縫染織／off）。"
+    },
+    {
+      "key": "life.job.private.tailor.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（裁縫染織／rest）。"
+    },
+    {
+      "key": "life.job.private.tailor.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（裁縫染織／leave）。"
+    },
+    {
+      "key": "life.job.private.tailor.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（裁縫染織／away）。"
+    },
+    {
+      "key": "life.job.private.wild.working",
+      "zhTW": "在自家後院自得其樂：山林打獵採集",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（山林打獵採集／working）。"
+    },
+    {
+      "key": "life.job.private.wild.off",
+      "zhTW": "興趣：山林打獵採集",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（山林打獵採集／off）。"
+    },
+    {
+      "key": "life.job.private.wild.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（山林打獵採集／rest）。"
+    },
+    {
+      "key": "life.job.private.wild.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（山林打獵採集／leave）。"
+    },
+    {
+      "key": "life.job.private.wild.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（山林打獵採集／away）。"
+    },
+    {
+      "key": "life.job.private.drill.working",
+      "zhTW": "在自家後院自得其樂：軍營教頭",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（軍營教頭／working）。"
+    },
+    {
+      "key": "life.job.private.drill.off",
+      "zhTW": "興趣：軍營教頭",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（軍營教頭／off）。"
+    },
+    {
+      "key": "life.job.private.drill.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（軍營教頭／rest）。"
+    },
+    {
+      "key": "life.job.private.drill.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（軍營教頭／leave）。"
+    },
+    {
+      "key": "life.job.private.drill.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（軍營教頭／away）。"
+    },
+    {
+      "key": "life.job.private.escort.working",
+      "zhTW": "在自家後院自得其樂：鏢局走鏢",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（鏢局走鏢／working）。"
+    },
+    {
+      "key": "life.job.private.escort.off",
+      "zhTW": "興趣：鏢局走鏢",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（鏢局走鏢／off）。"
+    },
+    {
+      "key": "life.job.private.escort.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（鏢局走鏢／rest）。"
+    },
+    {
+      "key": "life.job.private.escort.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（鏢局走鏢／leave）。"
+    },
+    {
+      "key": "life.job.private.escort.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（鏢局走鏢／away）。"
+    },
+    {
+      "key": "life.job.private.tavern.working",
+      "zhTW": "在自家廚房自得其樂：酒樓掌勺跑堂",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（酒樓掌勺跑堂／working）。"
+    },
+    {
+      "key": "life.job.private.tavern.off",
+      "zhTW": "興趣：酒樓掌勺跑堂",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（酒樓掌勺跑堂／off）。"
+    },
+    {
+      "key": "life.job.private.tavern.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（酒樓掌勺跑堂／rest）。"
+    },
+    {
+      "key": "life.job.private.tavern.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（酒樓掌勺跑堂／leave）。"
+    },
+    {
+      "key": "life.job.private.tavern.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（酒樓掌勺跑堂／away）。"
+    },
+    {
+      "key": "life.job.private.qin.working",
+      "zhTW": "在自家書房自得其樂：府中教琴",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府中教琴／working）。"
+    },
+    {
+      "key": "life.job.private.qin.off",
+      "zhTW": "興趣：府中教琴",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府中教琴／off）。"
+    },
+    {
+      "key": "life.job.private.qin.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府中教琴／rest）。"
+    },
+    {
+      "key": "life.job.private.qin.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府中教琴／leave）。"
+    },
+    {
+      "key": "life.job.private.qin.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府中教琴／away）。"
+    },
+    {
+      "key": "life.job.private.teach.working",
+      "zhTW": "在自家書房自得其樂：書院教書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書院教書／working）。"
+    },
+    {
+      "key": "life.job.private.teach.off",
+      "zhTW": "興趣：書院教書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書院教書／off）。"
+    },
+    {
+      "key": "life.job.private.teach.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書院教書／rest）。"
+    },
+    {
+      "key": "life.job.private.teach.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書院教書／leave）。"
+    },
+    {
+      "key": "life.job.private.teach.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書院教書／away）。"
+    },
+    {
+      "key": "life.job.private.stable.working",
+      "zhTW": "在自家後院自得其樂：馬廄養馬",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（馬廄養馬／working）。"
+    },
+    {
+      "key": "life.job.private.stable.off",
+      "zhTW": "興趣：馬廄養馬",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（馬廄養馬／off）。"
+    },
+    {
+      "key": "life.job.private.stable.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（馬廄養馬／rest）。"
+    },
+    {
+      "key": "life.job.private.stable.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（馬廄養馬／leave）。"
+    },
+    {
+      "key": "life.job.private.stable.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（馬廄養馬／away）。"
+    },
+    {
+      "key": "life.job.private.guard.working",
+      "zhTW": "在自家後院自得其樂：守城巡牆",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（守城巡牆／working）。"
+    },
+    {
+      "key": "life.job.private.guard.off",
+      "zhTW": "興趣：守城巡牆",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（守城巡牆／off）。"
+    },
+    {
+      "key": "life.job.private.guard.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（守城巡牆／rest）。"
+    },
+    {
+      "key": "life.job.private.guard.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（守城巡牆／leave）。"
+    },
+    {
+      "key": "life.job.private.guard.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（守城巡牆／away）。"
+    },
+    {
+      "key": "life.job.private.tea.working",
+      "zhTW": "在自家書房自得其樂：茶館茶博士",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（茶館茶博士／working）。"
+    },
+    {
+      "key": "life.job.private.tea.off",
+      "zhTW": "興趣：茶館茶博士",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（茶館茶博士／off）。"
+    },
+    {
+      "key": "life.job.private.tea.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（茶館茶博士／rest）。"
+    },
+    {
+      "key": "life.job.private.tea.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（茶館茶博士／leave）。"
+    },
+    {
+      "key": "life.job.private.tea.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（茶館茶博士／away）。"
+    },
+    {
+      "key": "life.job.private.ledger.working",
+      "zhTW": "在自家書房自得其樂：當鋪帳房估價",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（當鋪帳房估價／working）。"
+    },
+    {
+      "key": "life.job.private.ledger.off",
+      "zhTW": "興趣：當鋪帳房估價",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（當鋪帳房估價／off）。"
+    },
+    {
+      "key": "life.job.private.ledger.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（當鋪帳房估價／rest）。"
+    },
+    {
+      "key": "life.job.private.ledger.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（當鋪帳房估價／leave）。"
+    },
+    {
+      "key": "life.job.private.ledger.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（當鋪帳房估價／away）。"
+    },
+    {
+      "key": "life.job.private.clinic.working",
+      "zhTW": "在自家書房自得其樂：醫館坐診",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（醫館坐診／working）。"
+    },
+    {
+      "key": "life.job.private.clinic.off",
+      "zhTW": "興趣：醫館坐診",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（醫館坐診／off）。"
+    },
+    {
+      "key": "life.job.private.clinic.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（醫館坐診／rest）。"
+    },
+    {
+      "key": "life.job.private.clinic.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（醫館坐診／leave）。"
+    },
+    {
+      "key": "life.job.private.clinic.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（醫館坐診／away）。"
+    },
+    {
+      "key": "life.job.private.grocery.working",
+      "zhTW": "在自家書房自得其樂：雜貨鋪看店",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（雜貨鋪看店／working）。"
+    },
+    {
+      "key": "life.job.private.grocery.off",
+      "zhTW": "興趣：雜貨鋪看店",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（雜貨鋪看店／off）。"
+    },
+    {
+      "key": "life.job.private.grocery.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（雜貨鋪看店／rest）。"
+    },
+    {
+      "key": "life.job.private.grocery.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（雜貨鋪看店／leave）。"
+    },
+    {
+      "key": "life.job.private.grocery.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（雜貨鋪看店／away）。"
+    },
+    {
+      "key": "life.job.private.star.working",
+      "zhTW": "在自家書房自得其樂：觀星卜卦",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（觀星卜卦／working）。"
+    },
+    {
+      "key": "life.job.private.star.off",
+      "zhTW": "興趣：觀星卜卦",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（觀星卜卦／off）。"
+    },
+    {
+      "key": "life.job.private.star.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（觀星卜卦／rest）。"
+    },
+    {
+      "key": "life.job.private.star.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（觀星卜卦／leave）。"
+    },
+    {
+      "key": "life.job.private.star.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（觀星卜卦／away）。"
+    },
+    {
+      "key": "life.job.private.copy.working",
+      "zhTW": "在自家書房自得其樂：書坊抄書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書坊抄書／working）。"
+    },
+    {
+      "key": "life.job.private.copy.off",
+      "zhTW": "興趣：書坊抄書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書坊抄書／off）。"
+    },
+    {
+      "key": "life.job.private.copy.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書坊抄書／rest）。"
+    },
+    {
+      "key": "life.job.private.copy.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書坊抄書／leave）。"
+    },
+    {
+      "key": "life.job.private.copy.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（書坊抄書／away）。"
+    },
+    {
+      "key": "life.job.private.clerk.working",
+      "zhTW": "在自家書房自得其樂：衙門文書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（衙門文書／working）。"
+    },
+    {
+      "key": "life.job.private.clerk.off",
+      "zhTW": "興趣：衙門文書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（衙門文書／off）。"
+    },
+    {
+      "key": "life.job.private.clerk.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（衙門文書／rest）。"
+    },
+    {
+      "key": "life.job.private.clerk.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（衙門文書／leave）。"
+    },
+    {
+      "key": "life.job.private.clerk.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（衙門文書／away）。"
+    },
+    {
+      "key": "life.job.private.ferry.working",
+      "zhTW": "在自家後院自得其樂：渡口撐船",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（渡口撐船／working）。"
+    },
+    {
+      "key": "life.job.private.ferry.off",
+      "zhTW": "興趣：渡口撐船",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（渡口撐船／off）。"
+    },
+    {
+      "key": "life.job.private.ferry.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（渡口撐船／rest）。"
+    },
+    {
+      "key": "life.job.private.ferry.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（渡口撐船／leave）。"
+    },
+    {
+      "key": "life.job.private.ferry.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（渡口撐船／away）。"
+    },
+    {
+      "key": "life.job.private.wood.working",
+      "zhTW": "在自家後院自得其樂：木匠作坊",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（木匠作坊／working）。"
+    },
+    {
+      "key": "life.job.private.wood.off",
+      "zhTW": "興趣：木匠作坊",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（木匠作坊／off）。"
+    },
+    {
+      "key": "life.job.private.wood.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（木匠作坊／rest）。"
+    },
+    {
+      "key": "life.job.private.wood.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（木匠作坊／leave）。"
+    },
+    {
+      "key": "life.job.private.wood.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（木匠作坊／away）。"
+    },
+    {
+      "key": "life.job.private.library.working",
+      "zhTW": "在自家書房自得其樂：府庫藏書整理",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府庫藏書整理／working）。"
+    },
+    {
+      "key": "life.job.private.library.off",
+      "zhTW": "興趣：府庫藏書整理",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府庫藏書整理／off）。"
+    },
+    {
+      "key": "life.job.private.library.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府庫藏書整理／rest）。"
+    },
+    {
+      "key": "life.job.private.library.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府庫藏書整理／leave）。"
+    },
+    {
+      "key": "life.job.private.library.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（府庫藏書整理／away）。"
+    },
+    {
+      "key": "life.job.private.story.working",
+      "zhTW": "在自家書房自得其樂：說書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（說書／working）。"
+    },
+    {
+      "key": "life.job.private.story.off",
+      "zhTW": "興趣：說書",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（說書／off）。"
+    },
+    {
+      "key": "life.job.private.story.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（說書／rest）。"
+    },
+    {
+      "key": "life.job.private.story.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（說書／leave）。"
+    },
+    {
+      "key": "life.job.private.story.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（說書／away）。"
+    },
+    {
+      "key": "life.job.private.smith.working",
+      "zhTW": "在自家後院自得其樂：打鐵",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（打鐵／working）。"
+    },
+    {
+      "key": "life.job.private.smith.off",
+      "zhTW": "興趣：打鐵",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（打鐵／off）。"
+    },
+    {
+      "key": "life.job.private.smith.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（打鐵／rest）。"
+    },
+    {
+      "key": "life.job.private.smith.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（打鐵／leave）。"
+    },
+    {
+      "key": "life.job.private.smith.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（打鐵／away）。"
+    },
+    {
+      "key": "life.job.private.farm.working",
+      "zhTW": "在自家後院自得其樂：農田耕作",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（農田耕作／working）。"
+    },
+    {
+      "key": "life.job.private.farm.off",
+      "zhTW": "興趣：農田耕作",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（農田耕作／off）。"
+    },
+    {
+      "key": "life.job.private.farm.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（農田耕作／rest）。"
+    },
+    {
+      "key": "life.job.private.farm.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（農田耕作／leave）。"
+    },
+    {
+      "key": "life.job.private.farm.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（農田耕作／away）。"
+    },
+    {
+      "key": "life.job.private.silk.working",
+      "zhTW": "在自家書房自得其樂：布莊掌事",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（布莊掌事／working）。"
+    },
+    {
+      "key": "life.job.private.silk.off",
+      "zhTW": "興趣：布莊掌事",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（布莊掌事／off）。"
+    },
+    {
+      "key": "life.job.private.silk.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（布莊掌事／rest）。"
+    },
+    {
+      "key": "life.job.private.silk.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（布莊掌事／leave）。"
+    },
+    {
+      "key": "life.job.private.silk.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（布莊掌事／away）。"
+    },
+    {
+      "key": "life.job.private.troupe.working",
+      "zhTW": "在自家書房自得其樂：戲班登台",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（戲班登台／working）。"
+    },
+    {
+      "key": "life.job.private.troupe.off",
+      "zhTW": "興趣：戲班登台",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（戲班登台／off）。"
+    },
+    {
+      "key": "life.job.private.troupe.rest",
+      "zhTW": "今天休假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（戲班登台／rest）。"
+    },
+    {
+      "key": "life.job.private.troupe.leave",
+      "zhTW": "今天請假",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（戲班登台／leave）。"
+    },
+    {
+      "key": "life.job.private.troupe.away",
+      "zhTW": "出門在外",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "君主私下興趣（戲班登台／away）。"
+    }
+  ]
+}
