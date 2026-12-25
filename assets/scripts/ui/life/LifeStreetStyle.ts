@@ -22,6 +22,9 @@ export function longStreetFit(worldW: number, viewH: number): { x: number; y: nu
 /** 長街路面（地圖單位，左下為原點）：石板路底緣 ～ 下排店門口線（下排店面的底在 y＝115，之下才是路） */
 export const LONG_STREET_ROAD = { bottom: 75, top: 115 } as const;
 
+/** 直式用的中段空地（地圖單位）：下排屋頂與中排店名牌之間 */
+export const LONG_STREET_PLAZA = { bottom: 280, top: 335 } as const;
+
 /** 名牌高度（畫面單位）：名牌掛在腳下，要留在路面裡 */
 export function bigHeadTagPx(viewH: number, portrait: boolean): number {
     return 24 * Math.max(0.8, bigHeadSize(viewH, portrait, 0) / 72);
@@ -32,8 +35,10 @@ export function bigHeadTagPx(viewH: number, portrait: boolean): number {
  * 腳站在店門口線以上會踩進店面，所以上緣就是店門口線；彈跳的大頭蓋在店面前面，不算踩。
  * 路面太薄、放不下名牌時，帶會縮成一條線（下緣不超過上緣）。
  */
-export function longStreetFeetBand(worldW: number, viewH: number, tagPx: number): { bottom: number; top: number } {
+export function longStreetFeetBand(worldW: number, viewH: number, tagPx: number, portrait = false): { bottom: number; top: number } {
     const fit = longStreetFit(worldW, viewH);
+    // 直拿：下排路面在畫面最下緣，被事件橫條與按鈕列蓋住；改站中段石板空地
+    if (portrait) return { bottom: fit.y + LONG_STREET_PLAZA.bottom * fit.k, top: fit.y + LONG_STREET_PLAZA.top * fit.k };
     const bottom = fit.y + LONG_STREET_ROAD.bottom * fit.k + tagPx;
     const top = fit.y + LONG_STREET_ROAD.top * fit.k;
     return { bottom: Math.min(bottom, top), top };
