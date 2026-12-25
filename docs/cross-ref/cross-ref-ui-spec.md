@@ -19,6 +19,7 @@
 | 文件 | 用途 |
 |------|------|
 | doc_ui_0038 | **Repo 級唯一尺寸真相來源**：幾何行為六類（FX/SS/SR/TR/LC/DI）、Title A/B 二分規則、元件標準尺寸矩陣、Screen Sizing Table 格式規範 |
+| doc_spec_1653 | **手機佈局規則（§10）**：直橫按鈕最低與建議大小、返回鍵與主按鈕位置、武將名字配頭像 |
 
 **每份 screen spec / task card 必須有 Component Sizing Table 才算規格齊備。**
 
