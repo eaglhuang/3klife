@@ -8,7 +8,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
-    ACADEMY_CHRONICLE_DESC_NAMES,
+    ACADEMY_CHRONICLE_DESC_NAMES, ACADEMY_CHRONICLE_DESC_ZH_TW,
     ACADEMY_CHRONICLE_KINDS,
     ACADEMY_CHRONICLE_LEGACY_KINDS,
     ACADEMY_CHRONICLE_LEGACY_TITLE_KIND,
@@ -127,8 +127,15 @@ export function createAcademyChronicleKindSuite(): TestSuite {
     });
 
     suite.test('編年 description 鍵四語系齊全，值非空且不等於鍵名；en 值不含中文', () => {
+        // 新鍵在翻譯併入前只登記在 i18n-requests/：中文須與程式備援一致；併入 zh-TW 後照常查四語
+        const pending = (JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', 'academy-rite-tactic-full-1226.json'), 'utf8') as string) as { requests: { key: string; zhTW: string }[] }).requests;
         for (const name of ACADEMY_CHRONICLE_DESC_NAMES) {
             const key = academyChronicleDescKey(name);
+            const request = pending.find((r) => r.key === key);
+            if (request && loadLocale('zh-TW')[key] === undefined) {
+                assert.equals(ACADEMY_CHRONICLE_DESC_ZH_TW[name], request.zhTW, `${key} 請求檔與備援不一致`);
+                continue;
+            }
             for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
                 const table = loadLocale(locale);
                 assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${locale} 缺 ${key}`);

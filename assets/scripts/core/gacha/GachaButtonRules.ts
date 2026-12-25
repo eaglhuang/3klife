@@ -158,7 +158,9 @@ export function buildPoolDetailRows(dto: GachaPoolDto, wallet: Readonly<Partial<
         { title: '召喚機率', detail: dto.rates.map((rate) => `${rate.rarity} ${rate.percent}%`).join('　') },
         {
             title: '保底進度',
-            detail: `${dto.pity.label} ${dto.pity.current} / ${dto.pity.max}；天命值 ${dto.pity.destinyCurrent} / ${dto.pity.destinyMax}（滿額可到天命商店兌換）`,
+            // 教官池目前累計不到天命值：使用者定案前只藏顯示（機率、累計、存檔不動）
+            detail: `${dto.pity.label} ${dto.pity.current} / ${dto.pity.max}`
+                + (dto.key === 'support' ? '' : `；天命值 ${dto.pity.destinyCurrent} / ${dto.pity.destinyMax}（滿額可到天命商店兌換）`),
         },
         { title: '卡池說明', detail: dto.brief.replace(/\n/g, '　') },
     ];
