@@ -455,7 +455,7 @@ import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guard
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
 import { planMerchantListings, type NpcMerchantConfig, type NpcMerchantGood } from '../economy/NpcMerchantListing';
 import npcMerchantData from '../../../resources/data/npc-merchant-listings.json';
-import { planPlayerListing, planPlayerDelist, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse } from '../economy/PlayerMarketListing';
+import { planPlayerListing, planPlayerDelist, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse, playerSaleSplit } from '../economy/PlayerMarketListing';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
 import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
@@ -9546,9 +9546,18 @@ export class GameSession implements AcademyRecordPort {
             setEconomy: (next) => host.setEconomy(next),
         });
         if (settled.failed.length > 0) console.warn('[GameSession] NPC 採購未成交 ' + settled.failed.join(','));
-        if (collected.bought > 0) {
-            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('life.market.collector_visit', '有人上門求作品'), duration: 3 });
+        // 季末成交提示：收藏家上門、玩家寄售實得（季序剛換，本季成交的玩家單就是這次賣掉的）
+        const notices: string[] = [];
+        if (collected.bought > 0) notices.push(services().i18n.tr('life.market.collector_visit', '有人上門求作品'));
+        const sale = playerSaleSplit(
+            this._marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === season)
+                .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
+            SALE_WALLET_PARAMS.saleTreasuryShare, SALE_WALLET_PARAMS.marketTaxRate ?? 0,
+        );
+        if (sale.count > 0) {
+            notices.push(services().i18n.tr('life.market.consign_sold', '寄售成交：入府庫 {0}、你得 {1}', String(sale.treasury), String(sale.seller)));
         }
+        if (notices.length > 0) services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 4 });
         return { bought: settled.bought + collected.bought, gold: settled.gold + collected.gold };
     }
 

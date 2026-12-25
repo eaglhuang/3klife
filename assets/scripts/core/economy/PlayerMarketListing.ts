@@ -11,6 +11,7 @@
  */
 import type { EconomySaveSlice, MarketListing } from '../shared-base/SharedBaseTypes';
 import { createListing } from './MarketListingModel';
+import { buildSaleDeltas } from './EconomyWalletModel';
 
 export const PLAYER_SELLER_ID = 'player';
 
@@ -127,4 +128,28 @@ export function planTreasuryPurchase(input: {
         personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + price },
     };
     return { ok: true, listings, economy, price, itemId: target.itemId, count: target.count };
+}
+
+/**
+ * 玩家寄售成交的實際分帳合計：與成交時同一支 buildSaleDeltas，逐筆算。
+ * NPC 買家（npc:）不收交易稅，武將買家收 marketTaxRate（同 sellMarketListing／runMarketTradeSlot）。
+ */
+export function playerSaleSplit(
+    sales: readonly { price: number; buyerId: string | null }[],
+    treasuryShare: number,
+    taxRate: number,
+): { count: number; treasury: number; seller: number } {
+    const total = { count: 0, treasury: 0, seller: 0 };
+    for (const sale of sales) {
+        const buyerId = sale.buyerId ?? '';
+        const split = buildSaleDeltas({
+            eventId: 'preview', buyerId, sellerId: PLAYER_SELLER_ID, price: sale.price, timestamp: 0,
+            treasuryShare, taxRate: buyerId.startsWith('npc:') ? 0 : taxRate, itemLabel: '',
+        });
+        if (split.ok !== true) continue;
+        total.count += 1;
+        total.treasury += split.treasuryPart;
+        total.seller += split.sellerPart;
+    }
+    return total;
 }

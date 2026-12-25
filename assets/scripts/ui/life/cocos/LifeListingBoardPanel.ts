@@ -16,9 +16,10 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { DEFAULT_LIFE_GOODS } from '../../../core/economy/LifeProductStock';
 import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
 import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
-import { listingRootId, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
+import { listingRootId, playerSaleSplit, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
 import { GachaSpendConfirmGate } from '../../../core/gacha/GachaSpendConfirmGate';
 import { touchAreaRect } from '../LifeLayoutMetrics';
+import walletJson from '../../../../resources/data/economy-wallet.provisional.json';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -151,6 +152,12 @@ export class LifeListingBoardPanel extends Component {
         return v === key ? fallback : v;
     }
 
+    private consignText(treasury: number, seller: number): string {
+        const key = 'life.market.consign_sold';
+        const v = this.t(key, String(treasury), String(seller));
+        return v === key ? `寄售成交：入府庫 ${treasury}、你得 ${seller}` : v;
+    }
+
     private async refresh(): Promise<void> {
         const res = await services().api.cmd<ListingBoardQueryResult>('market.list.query', {});
         const data: ListingBoardQueryResult = isApiFail(res) ? { listings: [], settled: [], season: 0 } : res.result;
@@ -162,7 +169,14 @@ export class LifeListingBoardPanel extends Component {
         this.page = screen.page;
         this.pager.show(screen.page, screen.pageCount);
 
-        this.summaryLb.string = screen.summaryText;
+        // 本季寄售成交的實際分帳（入府庫／你得）
+        const sale = playerSaleSplit(
+            (data.settled ?? []).filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === data.season)
+                .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
+            walletJson.saleTreasuryShare, walletJson.marketTaxRate,
+        );
+        const saleText = sale.count === 0 ? '' : this.consignText(sale.treasury, sale.seller);
+        this.summaryLb.string = [screen.summaryText, saleText].filter((s) => s.length > 0).join('　');
         this.emptyLb.string = screen.emptyText;
         this.moreLb.string = [screen.moreText, this.statusMsg].filter((s) => s.length > 0).join('　');
         const shown = screen.view.rows;

@@ -1,3 +1,5 @@
+import { playerSaleSplit } from '../assets/scripts/core/economy/PlayerMarketListing';
+import { buildSaleDeltas } from '../assets/scripts/core/economy/EconomyWalletModel';
 /**
  * MarketPlayerListingE2E.test.ts — 玩家上架／府庫黃金買進走真實背包路徑（PROG-2-12510）
  *
@@ -200,6 +202,17 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
         assert.equals('not-found', (await rig.session.delistPlayerGoods('player:9:9') as { reason: string }).reason);
         assert.equals(1, rig.session.marketListings.length);
         assert.equals(0, await countOf(rig));
+    });
+
+    suite.test('寄售成交顯示的入府庫／你得＝實際分帳：NPC 不收稅、武將收稅', () => {
+        const npc = playerSaleSplit([{ price: 100, buyerId: 'npc:collector' }], 0.8, 0.05);
+        assert.equals(80, npc.treasury);
+        assert.equals(20, npc.seller);
+        const general = playerSaleSplit([{ price: 100, buyerId: 'g1' }], 0.8, 0.05);
+        const real = buildSaleDeltas({ eventId: 'x', buyerId: 'g1', sellerId: 'player', price: 100, timestamp: 0, treasuryShare: 0.8, taxRate: 0.05, itemLabel: '' });
+        if (real.ok !== true) throw new Error('split');
+        assert.equals(real.treasuryPart, general.treasury);
+        assert.equals(real.sellerPart, general.seller);
     });
 
     return suite;
