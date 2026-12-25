@@ -169,7 +169,7 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
     if (effect.state === 'hazard-fire' && !unit.isDead()) igniteUnit(context.state, unit);
     // 陷阱一次性：傷害後定身並移除，計入已觸發數
     if (isAmbushTrap) {
-      if (!unit.isDead()) svc.buff.applyBuff(unit.id, StatusEffect.Rooted, AMBUSH_TRAP_ROOT_TURNS);
+      if (!unit.isDead() && !context.state.ougi?.isControlImmune(unit.id)) svc.buff.applyBuff(unit.id, StatusEffect.Rooted, AMBUSH_TRAP_ROOT_TURNS);
       context.state.removeTileEffect(unit.lane, unit.depth);
       context.state.triggeredAmbushTraps += 1;
     }

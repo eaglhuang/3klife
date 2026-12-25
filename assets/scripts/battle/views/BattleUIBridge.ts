@@ -635,6 +635,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.LastSpurtEntered,        this._onLastSpurtEntered.bind(this)),
       svc.event.on(EVENT_NAMES.StaminaExhausted,        this._onStaminaExhausted.bind(this)),
       svc.event.on(EVENT_NAMES.UnitHealed,              this._onUnitHealed.bind(this)),
+      svc.event.on(EVENT_NAMES.UnitRevived,             this._onUnitRevived.bind(this)),
       svc.event.on(EVENT_NAMES.UnitMoved,               this._onUnitMoved.bind(this)),
       svc.event.on(EVENT_NAMES.UnitDied,                this._onUnitDied.bind(this)),
       svc.event.on(EVENT_NAMES.GeneralDamaged,          this._onGeneralDamaged.bind(this)),
@@ -1183,6 +1184,18 @@ export class BattleUIBridge {
     const unit = c.ctrl?.state.units.get(data.unitId) ?? null;
     c.unitRenderer?.playDeploy(unit);
     playBattleAudio(BATTLE_AUDIO_CUE.unitDeploy);
+  }
+
+  /** 陣亡部隊歸隊（奧義）：排在陣亡演出後面，收掉舊節點再重新出場 */
+  private _onUnitRevived(data: { unitId: string; faction: Faction; type: TroopType; lane: number; unitName?: string }): void {
+    const c = this.ctx;
+    this.appendLog(hlTranslate('battle.log.rally', '{0}{1} 歸隊（路線 {2}）', sideLabelOf(data.faction), battleUnitLabel(data.type, data.unitName, hlTranslate), data.lane + 1));
+    this._enqueueCombatVisual(`unit-revive:${data.unitId}`, () => {
+      c.unitRenderer?.resetDeadUnitView?.(data.unitId);
+      this.refreshBattleViews();
+      c.unitRenderer?.playDeploy(c.ctrl?.state.units.get(data.unitId) ?? null);
+      playBattleAudio(BATTLE_AUDIO_CUE.unitDeploy);
+    });
   }
 
   /** 虎符劇本句走 i18n（PROG-2-1987） */

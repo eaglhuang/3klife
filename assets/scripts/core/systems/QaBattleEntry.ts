@@ -19,6 +19,8 @@
  *                                要驗這些列才帶。臨時名冊只存在記憶體，不進玩家存檔。缺省 = 0（名冊維持空的）
  *   qaPlayerHp=<正整數>           我方主將開場生命（超過上限當滿血）；驗被擒、被斬、敗逃用。缺省 = 滿血
  *   qaEnemyHp=<正整數>            敵方主將開場生命；規則同上
+ *   qaUltimate=<奧義代號>         我方主將只帶這一招（視為已解鎖）並且開戰 SP 全滿，拍片與實點奧義用；
+ *                                代號必須屬於這場的我方主將（例：qaPlayer=lu-bu&qaUltimate=ult-lu-bu-5）。只改記憶體中的主將，不寫存檔
  *   qaSlow=<倍率>／qaTime=1       慢動作與 window.__qaTime（解析見 QaTimeScale.ts，PROG-2-9405）
  *
  * 合法性：任何一項不合法都回報完整錯誤清單，不靜默忽略；也不認得的 qa* 參數（多半是打錯字）一樣報錯。
@@ -33,6 +35,7 @@ import {
     type EncounterConfig,
     type IBattleEntryParams,
 } from '../../shared/BattleEntryParams';
+import type { GeneralUltimateSlotConfig } from '../models/GeneralUnit';
 import { AI_TROOP_CODE_TO_TYPE } from './AiDeployTroopPick';
 import { isStageUnlocked } from './StageChainProgress';
 import { QA_TIME_QUERY } from './QaTimeScale';
@@ -54,6 +57,7 @@ export const QA_BATTLE_QUERY = {
     playerHp: 'qaPlayerHp',
     enemyHp: 'qaEnemyHp',
     playerFame: 'qaPlayerFame',
+    ultimate: 'qaUltimate',
     // 盟軍援軍（PROG-2-12169）：qaAllyAid=<武將名>，驗證底部盟軍列與第 2 回合到場
     allyAid: 'qaAllyAid',
     // 盟軍戰後結算用：=1 時盟軍帶一組假的盟約識別（ref），讓 QA 路徑也走戰後結算（會寫入 QA 存檔）
@@ -213,6 +217,13 @@ export function resolveQaBattle(
     // 我方主將進場名聲（驗證戰中升階）
     const playerFame = parseFame(query, QA_BATTLE_QUERY.playerFame, errors);
 
+    // 指定奧義：必須是我方主將自己的招
+    const ultimate = optional(query, QA_BATTLE_QUERY.ultimate);
+    const ownerId = playerRaw ?? encounter?.playerGeneralId;
+    if (ultimate !== null && !(ownerId && ultimate.startsWith(`ult-${ownerId}-`) && /-[1-5]$/.test(ultimate))) {
+        errors.push(`${QA_BATTLE_QUERY.ultimate}=${ultimate} 不合法，請用我方主將自己的奧義代號 ult-${ownerId ?? '<武將>'}-1～5`);
+    }
+
     if (errors.length > 0 || !encounter) return { requested: true, ok: false, errors: errors.length > 0 ? errors : ['無法決定遭遇'] };
 
     // 組參數：與 LobbyScene._buildBattleEntryParams 的遭遇分支同欄位、同預設（全新存檔：無通關、無指定主將）
@@ -237,6 +248,7 @@ export function resolveQaBattle(
     if (playerHp !== null) params.qaPlayerGeneralHp = playerHp;
     if (enemyHp !== null) params.qaEnemyGeneralHp = enemyHp;
     if (playerFame !== null) params.qaPlayerGeneralFame = playerFame;
+    if (ultimate !== null) params.qaPlayerUltimateId = ultimate;
     const allyName = optional(query, QA_BATTLE_QUERY.allyAid);
     if (allyName) {
       const withRef = optional(query, QA_BATTLE_QUERY.allyRef) === '1';
@@ -273,6 +285,29 @@ export function applyQaGeneralStartHp(
 
 function clampStartHp(value: number, maxHp: number): number {
     return Math.max(1, Math.min(maxHp, Math.floor(value)));
+}
+
+/** 主將身上這裡要改的欄位；不引用戰場型別 */
+export interface QaUltimateHolder {
+    readonly ultimateSlots: GeneralUltimateSlotConfig[];
+    currentSp: number;
+    readonly maxSp: number;
+}
+
+/**
+ * 套用直進入口指定的奧義：只留這一招並視為已解鎖，SP 補滿。
+ * 只有 qa 入口帶了參數才動；改的是本場記憶體中的主將物件，不寫存檔。
+ */
+export function applyQaPlayerUltimate(
+    params: Pick<IBattleEntryParams, 'entrySource' | 'qaPlayerUltimateId'>,
+    player: QaUltimateHolder,
+): void {
+    const id = params.qaPlayerUltimateId;
+    if (params.entrySource !== 'qa' || !id) return;
+    const found = player.ultimateSlots.find((slot) => slot.ultimateId === id);
+    const slot = { ...(found ?? { slot: 1, ultimateId: id }), unlockReincarnation: 1, isUnlocked: true };
+    player.ultimateSlots.splice(0, player.ultimateSlots.length, slot as GeneralUltimateSlotConfig);
+    player.currentSp = player.maxSp;
 }
 
 /** 進場名聲參數：沒帶回 null；帶了必須是 0 以上的整數 */
