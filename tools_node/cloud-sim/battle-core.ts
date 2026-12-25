@@ -199,11 +199,9 @@ export function installCaps(): void {
 import { PATCHES } from './ult-patch';
 import { DEFAULT_TIME_UP_JUDGEMENT, parseTimeUpJudgementConfig } from '../../assets/scripts/core/systems/TimeUpJudgement';
 
-import { matchAiScaleToPlayerPower, evaluateAiPower } from '../../assets/scripts/core/systems/AiPowerMatch';
-import { playerPowerOfGeneral } from '../../assets/scripts/battle/views/BattleSceneLoader';
+import { playerPowerOfGeneral, loadEnemyScale, createGeneral } from '../../assets/scripts/battle/views/BattleSceneLoader';
 import { siegeDefenderOf, resolveDefenseTurnLimit } from '../../assets/scripts/core/systems/DefenseBattle';
 import { scenePresetIdOf, getTacticTpCost } from '../../assets/scripts/core/systems/SortieDeploy';
-const aiPowerInputOf = (g: any): any => ({ str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0, pol: g.pol ?? 0, cha: g.cha ?? 0, luk: g.luk ?? 0, ageStage: 'Prime', tacticTpCosts: (g.tacticSlots ?? []).map((x: any) => getTacticTpCost(x.tacticId)), reincarnation: g.rebirthCount ?? 1 });
 
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const svc = services();
@@ -217,10 +215,12 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const pg = new GeneralUnit({ ...withUlt(generalConfig(spec.player), spec.playerUlt), faction: Faction.Player });
     const eCfg = withUlt(generalConfig(spec.enemy), spec.enemyUlt);
         const stage: any = spec.encounter ? (readJson('data/encounters') as any).encounters.find((e: any) => e.id === spec.encounter) : null;
-    let stageScale = scale;
-    if (stage) stageScale = matchAiScaleToPlayerPower(evaluateAiPower(aiPowerInputOf(eCfg)), entry.statScale, playerPowerOfGeneral(pg));
-    const k = (v: number | undefined): number => Math.floor((v ?? 0) * stageScale);
-    const eg = new GeneralUnit({ ...eCfg, str: k(eCfg.str), int: k(eCfg.int), lea: spec.keepEnemyLea ? eCfg.lea : k(eCfg.lea), luk: k(eCfg.luk), faction: Faction.Enemy });
+    const stageScale = scale;
+        const k = (v: number | undefined): number => Math.floor((v ?? 0) * stageScale);
+    // 主線關卡的敵將直接走正式建將（難度×章節×年齡、AI 路線與出兵偏好）
+    const official = stage ? await loadEnemyScale(spec.encounter!, (spec.difficulty ?? 'normal') as any, undefined, playerPowerOfGeneral(pg), spec.enemy) : undefined;
+    if (stage && !official) throw new Error('loadEnemyScale 失敗');
+    const eg = official ? await createGeneral(spec.enemy, Faction.Enemy, official) : new GeneralUnit({ ...eCfg, str: k(eCfg.str), int: k(eCfg.int), lea: spec.keepEnemyLea ? eCfg.lea : k(eCfg.lea), luk: k(eCfg.luk), faction: Faction.Enemy });
     let ended = ''; let cause = '';
     const restore = spec.patch ? PATCHES[spec.patch]() : null;
     const onEnd = (p: any): void => { ended = p.result; cause = p.cause ?? ''; };
@@ -228,7 +228,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     try {
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
-        ctrl.configureAiDifficulty(stage ? { ...entry, statScale: stageScale } : entry);
+        ctrl.configureAiDifficulty(official ? official.difficulty : entry);
         if (spec.enemyTroops) ctrl.overrideEnemyDeployTroops(spec.enemyTroops);
         ctrl.configureSortie({
             commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }),

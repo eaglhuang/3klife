@@ -45,6 +45,9 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
     const ctrl = new BattleController();
     await ctrl.loadData();
     const atk = variant === 'A' ? 35 : variant === 'B' ? 30 : variant === 'D' ? 25 : 0;
+    // --inf attack=32,hp=110：只在模擬覆寫步兵數值（雙方都套用）
+    const inf = arg('inf', '');
+    if (inf) { const sp = (ctrl as any).unitSpawner; sp.setTroopData({ ...sp.troopData, [TroopType.Infantry]: { ...sp.troopData[TroopType.Infantry], ...Object.fromEntries(inf.split(',').map((x) => [x.split('=')[0], Number(x.split('=')[1])])) } }); }
     if (atk) { const sp = (ctrl as any).unitSpawner; sp.setTroopData({ ...sp.troopData, [TroopType.Shield]: { ...sp.troopData[TroopType.Shield], attack: atk } }); }
     let reflects = 0;
     const cfg = { ...generalConfig(generals[k % generals.length]), ultimateSlots: [], tacticSlots: [] };
@@ -66,7 +69,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         }
         svc.battle.configureTurnLimit(rule.limit, rule.outcome, { judgement, showLimit: true });
         const c = ctrl as any;
-        if (!unlimited && !flag('late') && !arg('citycap', '')) assertOfficialStart(ctrl, { sortie: real, player: { id: cfg.id, unit: pg }, enemy: { id: cfg.id, unit: eg }, enemyScale: 1 });
+        if (!unlimited && !flag('late') && !arg('citycap', '') && !arg('inf', '')) assertOfficialStart(ctrl, { sortie: real, player: { id: cfg.id, unit: pg }, enemy: { id: cfg.id, unit: eg }, enemyScale: 1 });
         const freeLanes = (depth: number, taken: Set<number>): number[] => Array.from({ length: GAME_CONFIG.GRID_LANES }, (_, i) => i).filter((l) => !ctrl.state.getCell(l, depth)?.occupantId && !c.combatResolver.isCellMovementBlocked(l, depth) && !taken.has(l));
         const pick = (l: number[]): number => l[Math.floor(rand() * l.length)];
         c.enemyAi.decideDeploy = (_s: unknown, food: number, count: number) => {
@@ -126,7 +129,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         let turn = 1;
         for (; turn <= rule.limit + 1 && !winner; turn += 1) {
             const count = real ? GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN : getAIDeployCount({ difficultyBonus: entry.difficultyBonus }, svc.battle.getSnapshot().turn);
-            if (!unlimited && !flag('late') && !arg('citycap', '')) assertOfficialTurn(ctrl);
+            if (!unlimited && !flag('late') && !arg('citycap', '') && !arg('inf', '')) assertOfficialTurn(ctrl);
             const taken = new Set<number>();
             for (let i = 0; i < count; i += 1) {
                 const open = freeLanes(0, taken);
