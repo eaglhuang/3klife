@@ -825,6 +825,7 @@
     "event_show.title",
     "ui.outing.place.jiangdong",
     "sortie.pick.effect.commander",
-    "ui.reward.grade.great"
+    "ui.reward.grade.great",
+    "ui.payroll.work.line"
   ]
 }
