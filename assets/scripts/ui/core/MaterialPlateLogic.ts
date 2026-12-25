@@ -97,7 +97,10 @@ export function layoutMaterialSprite(region: MaterialRegion, width: number, heig
     const [left, top, right, bottom] = region.pad;
     const contentHeight = regionHeight - top - bottom;
     const minContent = Math.min(regionWidth - left - right, Math.max(1, region.border[0] + region.border[1] - left - right));
-    const scale = region.borderV ? unit : Math.min(height / contentHeight, width / minContent);
+    // Nine-slice art keeps its corners at "unit", but shrinks them evenly when the box is smaller than both caps.
+    const scale = region.borderV
+        ? Math.min(unit, height / Math.max(1, region.borderV[0] + region.borderV[1] - top - bottom), width / minContent)
+        : Math.min(height / contentHeight, width / minContent);
     return {
         scale,
         width: width / scale + left + right,
@@ -116,4 +119,37 @@ export function battleButtonArt(variant: string, skin: 'primary' | 'glass' | nul
     if (skin === 'glass') return 'sub';
     if (variant === 'gold' || variant === 'jade') return 'main';
     return variant === 'secondary' ? 'sub' : null;
+}
+
+/** Sizes of the shared detail window, in design units. */
+export const DETAIL_WINDOW = {
+    width: 560, minHeight: 360, padding: 44, closeArt: 72, titleHeight: 76,
+    /** Title-to-body block below the close button row (kind line and gaps). */
+    headGap: 58,
+} as const;
+
+/**
+ * Vertical layout of the detail window. The gilt corner frets of the panel art reach 19 css px in,
+ * so the close button and the text stay `keep` away from the corners and the title is centred between them.
+ * The panel follows the body height; `bodyHeight` in the result is smaller than asked when it must be shrunk.
+ */
+export function detailWindowLayout(wantedBodyHeight: number, hostHeight: number, cssScale: number) {
+    const { width, minHeight, padding, closeArt, titleHeight, headGap } = DETAIL_WINDOW;
+    const keep = Math.round(Math.min(72, Math.max(24, 20 / Math.max(0.01, cssScale))));
+    const head = keep + closeArt + headGap;
+    const foot = Math.max(padding, keep + 8);
+    const maxHeight = Math.max(minHeight, hostHeight - 120);
+    const height = Math.min(maxHeight, Math.max(minHeight, Math.ceil(head + wantedBodyHeight + foot)));
+    const top = height / 2;
+    const rowY = top - keep - closeArt / 2;
+    return {
+        keep, height,
+        rowY,
+        closeX: width / 2 - keep - closeArt / 2,
+        titleWidth: Math.min(width - padding * 2, width - (keep + closeArt + 8) * 2),
+        titleHeight,
+        kindY: top - keep - closeArt - 28,
+        bodyTop: top - head,
+        bodyHeight: Math.min(wantedBodyHeight, height - head - foot),
+    };
 }
