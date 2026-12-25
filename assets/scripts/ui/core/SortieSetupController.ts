@@ -21,6 +21,8 @@ import type { PendingSceneGambit } from '../../core/systems/HallSceneGambit';
 import { sceneGambitToggleText } from './HallSceneGambitText';
 import {
     computeSortiePoolMax,
+    getDeputyFoodBonus,
+    getStrategistBonus,
     sortieGuaranteeOf,
     sortieShortageNotice,
     SORTIE_LOADOUT_ISSUE_KEY,
@@ -53,7 +55,7 @@ import {
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
 import { buildSortiePickCells, lineupAfterPick, type SortieLineupIds, type SortiePickCell, type SortiePickRole, type SortiePickSort } from './SortiePicker';
-import { battlePowerText, powerStatDisplay } from '../../core/systems/StatLayers';
+import { battleView, powerStatDisplay } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -174,6 +176,17 @@ export interface SortieStripCell {
     ultimateCount: number;
 }
 
+/** 「換將」頭像列的一格 */
+export interface SortiePickStripCell extends SortieStripCell {
+    selected: boolean;
+    pickable: boolean;
+    /** 名字下面那行：加成、目前職務或不能選的原因 */
+    subText: string;
+}
+
+export type SortieMenuId = 'undo' | 'savePreset' | 'applyPreset' | 'invite' | 'tally' | 'combo' | 'sceneGambit';
+export interface SortieMenuItem { id: SortieMenuId; label: string; enabled: boolean }
+
 /** 一鍵最佳陣容前的編制快照，供「復原」 */
 interface SortieBestUndo {
     leadGeneralId: string | null;
@@ -190,9 +203,6 @@ function unitsOf(g: GeneralConfig): string[] {
         .filter(([, grade]) => SORTIE_UNIT_GRADES.has(String(grade)))
         .map(([unit]) => unit.toLowerCase());
 }
-
-/** 計謀點已進戰場（PROG-2-0084）：上限與開局補點會套進本場帳本；文案 key */
-const TACTIC_POINTS_NOTE_KEY = 'sortie.strategist.note';
 
 /** 名冊外指定主將時，主將還原成起始主將的理由文案 key（PROG-2-10008） */
 const STARTING_LEAD_REASON_KEY = 'prebattle.reason.commander.startingLead';
@@ -291,6 +301,49 @@ export class SortieSetupController {
         return buildSortiePickCells(role, candidates, this._lineupIds(), sort);
     }
 
+    /** 頭像下方那行字：放在這個位置能帶來什麼（主將看統率、參謀官看計謀點、後勤官看軍糧） */
+    supportEffect(role: SortiePickRole, g: GeneralConfig): string {
+        const fill = (key: string, zh: string, value: string): string => {
+            const text = this._t(key, value);
+            return text && text !== key ? text : zh.replace('{0}', value);
+        };
+        if (role === 'commander') return fill('sortie.pick.effect.commander', '統率 {0}', powerStatDisplay(g, 'lea', (key, ...args) => this._t(key, ...args)) ?? '0');
+        // 與 GameSession.getSortieSupportSummary 同一套算法：戰場數值、目前存糧
+        const b = battleView(g);
+        const member = { id: b.id, int: b.int ?? b.stats?.int, pol: b.pol ?? b.stats?.pol, lea: b.lea ?? b.stats?.lea };
+        if (role === 'strategist') return fill('sortie.pick.effect.strategist', '計謀 +{0}', String(getStrategistBonus(member).maxTacticBonus));
+        return fill('sortie.pick.effect.deputy', '軍糧 +{0}', String(getDeputyFoodBonus(member, this._deps.session.military?.food ?? 0).startingFoodBonus));
+    }
+
+    /** 「換將」頭像列要顯示的格子：不能選的寫原因，已在別的位置的寫目前職務 */
+    pickStripCells(role: SortiePickRole, sort: SortiePickSort = 'role'): SortiePickStripCell[] {
+        const strip = new Map(this.rosterStripCells().map((cell) => [cell.id, cell]));
+        const generals = this._rosterGenerals();
+        const titles: Record<SortiePickRole, string> = { commander: this._t('prebattle.role.commander'), strategist: this._t('prebattle.role.strategist'), deputy: this._t('prebattle.role.deputy') };
+        return this.pickCells(role, sort).map((cell) => {
+            const other = cell.assignedRole !== null && cell.assignedRole !== role ? titles[cell.assignedRole] : null;
+            const general = generals.find((g) => g.id === cell.id)!;
+            return { ...strip.get(cell.id)!, selected: cell.selected, pickable: cell.pickable, subText: cell.reasonText ?? other ?? this.supportEffect(role, general) };
+        });
+    }
+
+    /** 「更多」選單的項目；停用的仍列出，讓玩家知道有這功能 */
+    menuItems(): SortieMenuItem[] {
+        const commander = this.commander();
+        const hasPreset = commander !== null && this._deps.presets?.get()[commander.id] !== undefined;
+        const items: SortieMenuItem[] = [
+            { id: 'undo', label: this._t('sortie.best.undo'), enabled: this._bestUndo !== null },
+            { id: 'savePreset', label: this._t('sortie.preset.save'), enabled: commander !== null && this._deps.presets !== undefined },
+            { id: 'applyPreset', label: this._t('sortie.preset.apply'), enabled: hasPreset },
+            { id: 'invite', label: this._t('sortie.invite'), enabled: commander !== null },
+            { id: 'tally', label: this._tr('ui.tally.overview.open', '虎符總覽'), enabled: commander !== null },
+            { id: 'combo', label: '', enabled: commander !== null },
+        ];
+        const gambit = this._deps.session.pendingSceneGambit;
+        if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
+        return items;
+    }
+
     /** 從頭像列選人（null＝清空）；被拒絕時編制不變，原因放在通知文字 */
     async pick(role: SortiePickRole, id: string | null): Promise<boolean> {
         const before = this._lineupIds();
@@ -329,36 +382,25 @@ export class SortieSetupController {
             closeSortieLabel: t('sortie.close'),
             sortieEmptyHint: t('sortie.emptyHint'),
             sortieCommander: t('sortie.commander.none'),
-            pickLeadLabel: t('sortie.commander.pick'),
+            moreLabel: this._tr('sortie.more', '更多'),
             deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
-            pickDeckLabel: t('sortie.deck.pick'),
-            tallyOverviewLabel: this._tr('ui.tally.overview.open', '虎符總覽'),
+            pickDeckLabel: this._tr('sortie.deck.tapHint', '點卡片更換'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: t('sortie.none'),
-            strategistInfo: t('sortie.strategist.info'),
-            prevStrategistLabel: t('sortie.prev'),
-            clearStrategistLabel: t('sortie.none'),
-            nextStrategistLabel: t('sortie.next'),
+            strategistEffect: this._tr('sortie.pick.empty.strategist', '可加計謀'),
             deputyTitle: t('sortie.deputy.title'),
             deputyName: t('sortie.none'),
-            deputyInfo: t('sortie.deputy.info'),
-            prevDeputyLabel: t('sortie.prev'),
-            clearDeputyLabel: t('sortie.none'),
-            nextDeputyLabel: t('sortie.next'),
+            deputyEffect: this._tr('sortie.pick.empty.deputy', '可加軍糧'),
             sortieSummary: '',
             sortiePredict: '',
             sortieNotice: this._notice,
             sortieEncounter: this._encounterText(),
             sortieEncounterSub: '',
-            inviteLabel: t('sortie.invite'),
             recommendLabel: t('sortie.recommend'),
             bestLineupLabel: t('sortie.best.button'),
             undoBestLabel: t('sortie.best.undo'),
             recommendReasonLabel: this._reasonLines.length > 0 ? this._reasonLines.join('\n') : t('sortie.recommend.hint'),
-            savePresetLabel: t('sortie.preset.save'),
-            applyPresetLabel: t('sortie.preset.apply'),
             confirmSortieLabel: this._tr('sortie.go', '出戰'),
-            sceneGambitToggleLabel: '',
         };
         this._deckSlotTexts(texts);
         const actives: Record<string, boolean> = {
@@ -366,28 +408,17 @@ export class SortieSetupController {
             // 舊「一鍵推薦編制」鈕已併入一鍵最佳陣容：節點保留隱藏（LobbyScene 仍綁定 btnRecommend，刪節點會開窗 throw）
             btnRecommend: false,
             sortieEmptyHint: commander === null,
-            btnTallyOverview: commander !== null,
-            btnToggleSceneGambit: false,
             // 預判與通知共用同一塊：有通知就先看通知
             sortiePredict: this._notice === '',
             sortieNotice: this._notice !== '',
         };
         const enabled: Record<string, boolean> = {
             btnCloseSortie: true,
-            btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
-            btnPrevStrategist: false,
-            btnNextStrategist: false,
-            btnClearStrategist: false,
-            btnPrevDeputy: false,
-            btnNextDeputy: false,
-            btnClearDeputy: false,
-            btnSavePreset: false,
-            btnApplyPreset: false,
         };
         if (!commander) {
             return { commanderId: null, texts, actives, enabled };
@@ -398,26 +429,13 @@ export class SortieSetupController {
         texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatDisplay(commander, 'str', t) ?? '0', powerStatDisplay(commander, 'int', t) ?? '0', powerStatDisplay(commander, 'lea', t) ?? '0', powerStatDisplay(commander, 'pol', t) ?? '0');
         if (summary.strategist) {
             const s = summary.strategist;
-            const b = summary.strategistBonus;
             texts.strategistName = s.name;
-            texts.strategistInfo = t(
-                'sortie.strategist.detail',
-                battlePowerText(statOf(s, 'int'), t),
-                battlePowerText(statOf(s, 'pol'), t),
-                String(b.maxTacticBonus),
-                String(b.startTacticBonus),
-                t(TACTIC_POINTS_NOTE_KEY),
-            );
+            texts.strategistEffect = this.supportEffect('strategist', s);
         }
         if (summary.deputy) {
             const d = summary.deputy;
             texts.deputyName = d.name;
-            texts.deputyInfo = t(
-                'sortie.deputy.detail',
-                battlePowerText(statOf(d, 'lea'), t),
-                battlePowerText(statOf(d, 'pol'), t),
-                String(summary.deputyBonus.startingFoodBonus),
-            );
+            texts.deputyEffect = this.supportEffect('deputy', d);
         }
 
         const bond = this.bondHint();
@@ -448,22 +466,6 @@ export class SortieSetupController {
             ? this._tr('sortie.predict.tutorial_goal', '首戰教學戰：派兵頂住 10 回合就贏')
             : sortiePredictText(commander, this._deps.getEnemyGeneral?.() ?? null);
 
-        const gambit = this._deps.session.pendingSceneGambit;
-        if (gambit) {
-            actives.btnToggleSceneGambit = true;
-            texts.sceneGambitToggleLabel = sceneGambitToggleText(gambit.tactic, !gambit.disarmed);
-        }
-
-        const strategistOptions = this.options('strategist').length;
-        const deputyOptions = this.options('deputy').length;
-        enabled.btnPrevStrategist = strategistOptions > 1;
-        enabled.btnNextStrategist = strategistOptions > 1;
-        enabled.btnClearStrategist = summary.strategist !== null;
-        enabled.btnPrevDeputy = deputyOptions > 1;
-        enabled.btnNextDeputy = deputyOptions > 1;
-        enabled.btnClearDeputy = summary.deputy !== null;
-        enabled.btnSavePreset = this._deps.presets !== undefined;
-        enabled.btnApplyPreset = this._deps.presets !== undefined && this._deps.presets.get()[commander.id] !== undefined;
         const power = (stat: 'lea' | 'str' | 'int' | 'pol') => powerStatDisplay(commander, stat, t) ?? '0';
         const lead = { name: commander.name, lea: power('lea'), str: power('str'), int: power('int'), pol: power('pol') };
         return { commanderId: commander.id, texts, actives, enabled, lead };

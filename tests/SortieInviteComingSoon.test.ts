@@ -48,9 +48,9 @@ export function createSortieInviteComingSoonSuite(): TestSuite {
         assert.equals(4, seen.size);
     });
 
-    suite.test('LobbyScene 已把 btnInvite 綁到 invite（PROG-2-12182 起由「即將開放」改為真邀請）', () => {
+    suite.test('「更多」選單的邀請援軍接到 invite（PROG-2-12182 起由「即將開放」改為真邀請）', () => {
         const src = readLobbySceneSources();
-        assert.isTrue(/buttonId: 'btnInvite',[^\n]*sortie\.invite\(\)/.test(src), 'LobbyScene 沒有綁定 btnInvite');
+        assert.isTrue(/invite: \(\) => \{ sortie\.invite\(\)/.test(src), '更多選單沒有接邀請援軍');
     });
 
     return suite;
