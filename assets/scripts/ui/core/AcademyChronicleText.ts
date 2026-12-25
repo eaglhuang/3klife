@@ -9,6 +9,7 @@
  * 本模組在顯示時把這些鍵換成四語系文字，不改存檔內容；舊存檔的紀事同樣套用。
  * 未知的內部鍵一律換成 `ui.academy.chronicle.unknown`，不外露原字串。
  */
+import { tacticDisplayName } from '../../core/systems/skill/TacticDisplayName';
 import {
     ACADEMY_CHRONICLE_DESC_KEY_PREFIX,
     ACADEMY_CHRONICLE_DESC_ZH_TW,
@@ -55,10 +56,8 @@ const MIDTERM_FALLBACK_ZH_TW: Readonly<Record<string, string>> = { STRENGTH: '�
 /** 大寫底線 id（戰法 TACA_01、物品 ITEM_xxx…）；交給 idName 換名，換不到就當未知 */
 const UPPER_ID_TOKEN = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
 
-/** 小寫連字號戰法 id（tactic-insp-empty-fort、tactic-tpl-guo-jia-foresight）；交給 idName 換名，換不到退回「一門戰法」 */
+/** 小寫連字號戰法 id（tactic-insp-empty-fort、tactic-tpl-guo-jia-foresight）；交給 idName 換名，換不到顯示「無名戰法」 */
 const TACTIC_KEBAB_TOKEN = /\btactic-[a-z0-9]+(?:-[a-z0-9]+)*\b/g;
-const TACTIC_UNKNOWN_KEY = 'ui.academy.opportunity.tactic_unknown';
-const TACTIC_UNKNOWN_FALLBACK = '一門戰法';
 
 /** 內部 id 的顯示名查詢（例如戰法庫）；查無回 undefined */
 export type AcademyChronicleIdName = (id: string) => string | undefined;
@@ -89,8 +88,8 @@ export function humanizeChronicleKeys(text: string, lookup: AcademyChronicleText
     return text
         .replace(STAT_TOKEN, (token) => academyStatDisplayName(token.toLowerCase() as AcademyStatKey, lookup))
         .replace(MIDTERM_TOKEN, (token) => textOf(lookup, `ui.academy.int.midterm.${token}.name`, MIDTERM_FALLBACK_ZH_TW[token]))
-        .replace(TACTIC_KEBAB_TOKEN, (token) => idName?.(token) ?? textOf(lookup, TACTIC_UNKNOWN_KEY, TACTIC_UNKNOWN_FALLBACK))
-        .replace(UPPER_ID_TOKEN, (token) => idName?.(token) ?? unknown)
+        .replace(TACTIC_KEBAB_TOKEN, (token) => tacticDisplayName(token, lookup, idName))
+        .replace(UPPER_ID_TOKEN, (token) => /^TAC(A|TIC)?_/.test(token) ? tacticDisplayName(token, lookup, idName) : idName?.(token) ?? unknown)
         .replace(APT_TOKEN, (token) => aptName(token, lookup))
         .replace(MARK_TOKEN, (token) => careerMarkDisplayName(token, lookup))
         .replace(RAW_ID_TOKEN, unknown)

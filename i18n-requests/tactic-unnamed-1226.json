@@ -1,0 +1,12 @@
+{
+  "task": "tactic-unnamed-1226",
+  "requests": [
+    {
+      "key": "ui.tactic.unnamed",
+      "zhTW": "無名戰法",
+      "screen": "tactic",
+      "maxWidth": 16,
+      "note": "查不到名稱的戰法一律顯示這個，畫面不露內部代號。其他語系：zhCN「无名战法」、en「Unnamed tactic」、ja「無名の戦法」。"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
  * 對應 fragment: gd-tab-skills.json
  * dataSource: 'config'
  */
+import { tacticDisplayName } from '../../../core/systems/skill/TacticDisplayName';
 import { Label, Button } from 'cc';
 import type { Node } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
@@ -215,7 +216,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
         return view.learned.map((row) => (row.meta ? `${row.name}［${row.meta}］` : row.name));
     }
 
-    /** 把戰法庫定義轉成技頁檢視所需欄位；TP 消耗沿用 SortieDeploy 的表，查無定義時顯示 id。 */
+    /** 把戰法庫定義轉成技頁檢視所需欄位；TP 消耗沿用 SortieDeploy 的表，查無定義時由技頁改用共用取名函式。 */
     private _tacticDefinitionView(tacticId: string): TacticDefinitionView | undefined {
         const tactic = this._tacticsById.get(tacticId);
         if (!tactic) return undefined;
@@ -258,7 +259,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
 
     private _formatTacticSlotLine(slot: GeneralTacticSlotConfig, index: number): string {
         const tactic = this._tacticsById.get(slot.tacticId);
-        const displayName = tactic?.displayName ?? slot.tacticId;
+        const displayName = tactic?.displayName ?? tacticDisplayName(slot.tacticId, (key) => services().i18n.t(key));
         const category = formatTacticCategory(tactic?.category ?? slot.category);
         const source = formatSkillSource(slot.source);
         return `${index + 1}. ${displayName}［${category} / ${source}］`;

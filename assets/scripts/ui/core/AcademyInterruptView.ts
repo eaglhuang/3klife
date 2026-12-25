@@ -12,7 +12,7 @@ import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGra
 import { ACADEMY_TUNING } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import type { AcademyInterruptKind } from '../../core/systems/nurture/AcademyTypes';
-import { academyTextOf, type AcademyFlowTextLookup, type AcademyFlowViewState } from './AcademyFlowView';
+import { academyTacticNameText, academyTextOf, type AcademyFlowTextLookup, type AcademyFlowViewState } from './AcademyFlowView';
 
 /** 選擇型彈窗最多顯示的選項鈕數（方針 3、戰法 3） */
 export const ACADEMY_INTERRUPT_OPTION_SLOTS = 3;
@@ -63,7 +63,7 @@ function optionLabel(lookup: AcademyFlowTextLookup, vm: Readonly<InterruptViewMo
     } else if ((vm.traitSeeds ?? []).indexOf(id) >= 0) {
         name = t('trait_seed');
     } else {
-        name = vm.tacticName?.(id) ?? t('tactic_unknown');
+        name = academyTacticNameText(lookup, id, vm.tacticName);
     }
     const body = desc ? `${name}\n${desc}` : name;
     return vm.picked === id ? t('picked', body) : body;

@@ -36,14 +36,14 @@ export function createAcademyChronicleTextSuite(): TestSuite {
         assert.equals('一項新學問 (3★)', humanizeChronicleKeys('some_mark_x (3★)'));
     });
 
-    suite.test('機緣習得紀事：連字號戰法 id 不外露，查不到名稱退回「一門戰法」', () => {
-        const entry = { title: '機遇習得', description: 'ui.academy.chronicle.desc.opportunity_granted', descArgs: ['tactic-insp-empty-fort'], turn: 13 };
+    suite.test('機緣習得紀事：連字號戰法 id 不外露，查不到名稱退回「無名戰法」', () => {
+        const entry = { title: '機遇習得', description: 'ui.academy.chronicle.desc.opportunity_granted', descArgs: ['tactic-insp-nope'], turn: 13 };
         const bare = chronicleDetailText(entry);
         assert.equals(false, bare.includes('tactic-'));
-        assert.equals(true, bare.includes('一門戰法'));
-        const named = chronicleDetailText(entry, undefined, (id) => (id === 'tactic-insp-empty-fort' ? '空城計' : undefined));
+        assert.equals(true, bare.includes('無名戰法'));
+        const named = chronicleDetailText(entry, undefined, (id) => (id === 'tactic-insp-nope' ? '空城計' : undefined));
         assert.equals(true, named.includes('空城計'));
-        assert.equals('一門戰法', humanizeChronicleKeys('tactic-tpl-guo-jia-foresight'));
+        assert.equals('無名戰法', humanizeChronicleKeys('tactic-tpl-guo-jia-foresight'));
     });
 
     suite.test('沒有內文或中文內文原樣輸出；標題只清鍵名', () => {

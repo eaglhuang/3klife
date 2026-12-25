@@ -1,6 +1,6 @@
 // @spec-source → 教官系統（支援卡）.md (doc_spec_0027)；PROG-2-1429 依建檔紀錄補標出處
 import type { TrainingMentor } from './NurtureSystem';
-import { inspiredTacticName } from './InspiredTacticMap';
+import { tacticDisplayName } from './skill/TacticDisplayName';
 
 /**
  * MentorCardTabs — 教官卡詳情三頁籤與星等鎖頭（MENT-13，純邏輯，不依賴 cc）
@@ -166,7 +166,7 @@ export function mentorToCardData(mentor: Pick<TrainingMentor, 'tpBonus' | 'speci
         .map((event) => ({
             id: event.eventId,
             group: event.minStar + 1,
-            skillName: `${inspiredTacticName(event.tacticId) ?? '未知戰法'}${event.bloodlineRequired ? '（家傳）' : ''}`,
+            skillName: `${tacticDisplayName(event.tacticId)}${event.bloodlineRequired ? '（家傳）' : ''}`,
         }))
         .sort((a, b) => a.group - b.group);
     return {

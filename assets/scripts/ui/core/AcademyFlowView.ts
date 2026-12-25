@@ -6,6 +6,7 @@
  * key 對應 academy-enroll-main.json 與 academy-session-main.json 的節點 id，
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
+import { tacticDisplayName } from '../../core/systems/skill/TacticDisplayName';
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 import { readAcademyAptitude } from '../../core/systems/nurture/AcademyAptitude';
 import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
@@ -562,11 +563,11 @@ function masterHintParts(c: { description?: string; descArgs?: readonly (string 
 /** 提示清單最多列幾項，其餘併成總數 */
 const HINT_LIST_LIMIT = 3;
 
-/** 戰法顯示名：學府戰法語系鍵 → 戰法庫 → 「未命名戰法」；畫面不露原始 id */
+/** 戰法顯示名：學府戰法語系鍵（含繁中後備）→ 共用取名函式；畫面不露原始 id */
 export function academyTacticNameText(lookup: AcademyFlowTextLookup, tacticId: string, tacticName?: AcademyTacticNameLookup): string {
     const key = `${K}tactic.${tacticId}`;
     const own = academyTextOf(lookup, key);
-    return own !== key ? own : tacticName?.(tacticId) ?? academyTextOf(lookup, `${K}tactic_unnamed`);
+    return own !== key ? own : tacticDisplayName(tacticId, lookup, tacticName);
 }
 
 /** 師承提示整句；沒有提示回空字串 */

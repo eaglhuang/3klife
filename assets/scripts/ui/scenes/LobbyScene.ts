@@ -1,3 +1,4 @@
+import { tacticDisplayName } from '../../core/systems/skill/TacticDisplayName';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
@@ -38,7 +39,6 @@ import { nationDef } from '../../core/systems/RivalNations';
 import type { SkinSlot } from '../core/UISpecTypes';
 import type { RivalRostersConfig } from '../../core/systems/RivalOfficers';
 import { buildRivalOfficerSetup, type RivalOfficerSetupInput, type RivalSetupGeneral } from '../../core/systems/RivalOfficerSetup';
-import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
@@ -2069,7 +2069,7 @@ export class LobbyScene extends Component {
             graduate: (generalId) => new AcademyApiClient(services().api).graduate(generalId),
             view: () => ({
                 lookup: (key: string): string => services().i18n.t(key),
-                tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+                tacticName: (id) => tacticDisplayName(id, (key) => services().i18n.t(key), (t) => this._academyTacticNames?.get(t)),
             }),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
             // 結業後用剩餘學識點買戰法（PROG-2-11575）：候選取自檔位表（奧義、已學會由控制器擋），授予走 skill.grant
@@ -2243,7 +2243,7 @@ export class LobbyScene extends Component {
                     },
                 }),
             } : {}),
-            tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+            tacticName: (id) => tacticDisplayName(id, (key) => services().i18n.t(key), (t) => this._academyTacticNames?.get(t)),
             // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
             stage: createAcademyStagePort<UIScreenPreviewHost>({
                 lookup: () => (key: string): string => services().i18n.t(key),
@@ -3010,7 +3010,7 @@ export class LobbyScene extends Component {
             autoNurture: (childId, policy) => services().session.runAutoNurture(childId, delegateSchedule(policy)),
             performLegendaryMentoring: (generalId, childId, exclusiveSkillId) => services().session.performLegendaryMentoringFor(generalId, childId, exclusiveSkillId),
             showToast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2 }); },
-            tacticName: (id) => tacticNames.get(id) ?? inspiredTacticName(id),
+            tacticName: (id) => tacticDisplayName(id, (key) => services().i18n.t(key), (t) => tacticNames.get(t)),
             learnTactic: (childId, tacticId) => services().session.learnTactic(childId, tacticId),
             commitFriendBorrow: (friendId, sessionId) => this._commitFriendBorrow(friendId, sessionId),
             mentorGuide: {
@@ -7676,7 +7676,7 @@ export class LobbyScene extends Component {
             currentLead,
             tagTable,
             rules,
-            nameOf: (id) => tacticNames.get(id) ?? inspiredTacticName(id) ?? id,
+            nameOf: (id) => tacticDisplayName(id, (key) => services().i18n.t(key), (t) => tacticNames.get(t)),
             writeSlots: (generalId, slots) => services().session.setGeneralTacticSlots(generalId, slots),
             rebuild,
         });

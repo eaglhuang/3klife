@@ -4,6 +4,7 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { tacticDisplayName } from '../../core/systems/skill/TacticDisplayName';
 import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
 import { warmBattleAudio } from '../shared/BattleAudio';
 import { battleTr } from '../../core/managers/BattleTr';
@@ -495,7 +496,7 @@ export function buildOrderLoyalty(general: GeneralUnit): number | null {
 
 export function buildTacticSummary(general: GeneralUnit): BattleTacticSummary {
   const names = (general.tacticSlots ?? [])
-    .map((slot) => tacticDefinitionMap.get(slot.tacticId)?.displayName ?? slot.tacticId)
+    .map((slot) => tacticDefinitionMap.get(slot.tacticId)?.displayName ?? tacticDisplayName(slot.tacticId))
     .filter((item, index, list) => item.length > 0 && list.indexOf(item) === index);
 
   if (names.length === 0) {

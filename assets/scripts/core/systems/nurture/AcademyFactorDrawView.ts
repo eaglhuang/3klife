@@ -12,6 +12,7 @@
  *
  * Unity 對照：像把結算資料交給 UI 的 ViewModel 轉換器，只做格式化，不做規則判定。
  */
+import { tacticDisplayName } from '../skill/TacticDisplayName';
 import type { AcademyGrade } from './AcademyGraduation';
 import {
     GRADUATION_FACTOR_COLORS,
@@ -131,7 +132,7 @@ function targetOf(
     if (factor.color === 'red') {
         return { kind: 'lifespan', text: t(`${KEY_PREFIX}.target.lifespan`) };
     }
-    return { kind: 'tactic', text: tacticName(factor.key) || factor.key };
+    return { kind: 'tactic', text: tacticDisplayName(factor.key, t, tacticName) };
 }
 
 function writebackOf(factor: AcademyFactorRecord, targetText: string, t: FactorDrawTranslate): string {
