@@ -84,7 +84,7 @@ export function createLifeFullBodyGuardSuite(): TestSuite {
         const create = code.indexOf('CivilianStreetLayer.create(');
         assert.isTrue(gate >= 0 && create > gate && !code.slice(gate, create).includes('}'), '路人沒有鎖在開關裡');
         assert.equals(create, code.lastIndexOf('CivilianStreetLayer.create('));
-        assert.equals(true, STREET_PASSERBY_READY);
+        assert.equals(false, STREET_PASSERBY_READY);
         // 開關打開只放有現成 Q 圖的路人：路人不畫灰圓、不加字
         const view = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/civilian/CivilianNpcView.ts'), 'utf8');
         assert.isTrue(view.includes("if (identity.kind === 'passerby') { this.glyph.string = ''; return; }"));
