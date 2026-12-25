@@ -1,5 +1,5 @@
 /**
- * ResourceScope — 全遊戲資源管理器的公開接口（凍結稿 2026-12-25：之後只能加，不能改、不能刪）。
+ * ResourceScope — 全遊戲資源管理器的公開接口（已凍結 2026-12-25：之後只能加，不能改、不能刪）。
  *
  * 用法：每個場景／頁面／彈窗開一個範圍，借的東西都掛在範圍上，關閉時 dispose() 一次還清。
  *
@@ -13,6 +13,10 @@
  * 武將圖仍走 ui/core/GeneralArt（介面不變）；要掛在範圍上用 scope.defer(() => GeneralArt.release(r))。
  * 硬規則（任何實作都要遵守）：只能釋放當初載入的那個資源。範圍記住載入回來的原始資產，只對它 decRef。
  * 呼叫端事後換上去的東西（spriteFrame.texture、引擎動態合圖的貼圖等）一律不可 decRef／destroy。
+ *
+ * 硬規則：同一資產的舊寫法使用者必須一起搬（搬之前先跑 node tools_node/find-resource-users.js <路徑>）。
+ *
+ * 不支援（需要時先問總PM，各組不得自己補）：縮圖先顯示、遠端載入（loadRemote／網址圖）。
  *
  * 本檔只有型別，不含實作；實作見 ResourceHubCore.ts（帳目）與 ResourceLegacyBackend.ts（過渡版底層）。
  */
@@ -33,6 +37,13 @@ export interface ResLoadOpts {
 }
 
 /** 一次借用。asset 可能和別的範圍共用，不要改它的內容（例如 9-slice inset 要自己用 texture 包 SpriteFrame） */
+export interface DirItem<T = unknown> {
+    /** 資產名（不含副檔名） */
+    readonly name: string;
+    /** 型別和單檔 load 完全相同（json 就是資料本身） */
+    readonly asset: T;
+}
+
 export interface Lease<T = unknown> {
     readonly asset: T;
     readonly path: string;
@@ -68,9 +79,8 @@ export interface ResourceScope {
      * 回 null＝載完前範圍已關（已代為歸還）。載入失敗 reject。
      */
     load<T = unknown>(path: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<T> | null>;
-    /** 整個目錄一起借（序列幀、分包音效、語系分檔）；一個 Lease 代表整包。
-     *  元素是引擎資產本身（有 name）；json 目錄給的是 JsonAsset，資料在 .json（和單檔 load 不同） */
-    loadDir<T = unknown>(dir: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<T[]> | null>;
+    /** 整個目錄一起借（序列幀、分包音效、語系分檔）；一個 Lease 代表整包，每筆 { name, asset } */
+    loadDir<T = unknown>(dir: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<DirItem<T>[]> | null>;
     /** 打包裡有沒有這個資源（不載入）；分包尚未載入時回 false */
     has(path: string, kind: ResKind, opts?: ResLoadOpts): boolean;
     /** 接管別處拿到的資產（addRef，歸還時 decRef）。範圍已關時讓它可被釋放並回 null */

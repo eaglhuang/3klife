@@ -451,22 +451,28 @@ export function createResourceLegacyBackendSuite(): TestSuite {
         assert.equals('material:decRef', touched.join('|'));
     });
 
-    suite.test('json 整目錄保留檔名，歸零每個檔 decRef 一次', async () => {
+    suite.test('整目錄每筆 { name, asset }，asset 型別同單檔；歸零每個檔 decRef 一次', async () => {
         const touched: string[] = [];
-        const files = ['a', 'b'].map((name) => ({ ...spyAsset(name, touched), name, json: { name } }));
-        const stub = resources as unknown as { loadDir: unknown };
-        const realLoadDir = stub.loadDir;
+        const files = ['a', 'b'].map((name) => ({ ...spyAsset(name, touched), name, json: { id: name } }));
+        const stub = resources as unknown as { loadDir: unknown; load: unknown };
+        const real = { loadDir: stub.loadDir, load: stub.load };
         stub.loadDir = (_p: string, _t: unknown, cb: (e: null, a: unknown) => void) => cb(null, files);
+        stub.load = (_p: string, _t: unknown, cb: (e: null, a: unknown) => void) => cb(null, files[0]);
         try {
             const { hub } = fakeRm();
             const s = hub.scope('A');
-            const lease = await s.loadDir<{ name: string }>('i18n/parts', 'json');
-            assert.equals('a,b', lease!.asset.map((f) => f.name).join(','));
+            const json = (await s.loadDir<{ id: string }>('i18n/parts', 'json'))!.asset;
+            assert.equals('a:a,b:b', json.map((f) => `${f.name}:${f.asset.id}`).join(','));
+            const mats = (await s.loadDir('m', 'material'))!.asset;
+            const one = (await s.load('m/a', 'material'))!.asset;
+            assert.isTrue(mats[0].asset === one && mats[0].name === 'a');
             s.dispose();
         } finally {
-            stub.loadDir = realLoadDir;
+            stub.loadDir = real.loadDir;
+            stub.load = real.load;
         }
-        assert.equals('a:decRef|b:decRef', touched.join('|'));
+        assert.equals(5, touched.length);
+        assert.isTrue(touched.every((t) => t.endsWith(':decRef')));
     });
 
     suite.test('實作開關：沒登記的名字不生效，登記後可切換並切回', () => {

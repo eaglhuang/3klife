@@ -7,7 +7,7 @@
  */
 import type { Node, Prefab } from 'cc';
 import type {
-    AssetRequest, BorrowFilter, BorrowInfo, Lease, LoadedAsset, PoolOpts, RefCountedLike, ResKind, ResLoadOpts,
+    AssetRequest, BorrowFilter, BorrowInfo, DirItem, Lease, LoadedAsset, PoolOpts, RefCountedLike, ResKind, ResLoadOpts,
     ResourceBackend, ResourceHub, ResourceHubFactory, ResourceHubStats, ResourceScope, SpawnSource,
 } from './ResourceScope';
 
@@ -204,8 +204,8 @@ class ScopeImpl implements ResourceScope {
         return this.borrow<T>(toRequest(path, kind, opts, false));
     }
 
-    public loadDir<T = unknown>(dir: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<T[]> | null> {
-        return this.borrow<T[]>(toRequest(dir, kind, opts, true));
+    public loadDir<T = unknown>(dir: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<DirItem<T>[]> | null> {
+        return this.borrow<DirItem<T>[]>(toRequest(dir, kind, opts, true));
     }
 
     public has(path: string, kind: ResKind, opts?: ResLoadOpts): boolean {
