@@ -434,7 +434,7 @@ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
-import { domesticRewardAmounts, loginMakeupNotice, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
 import { RewardScreen } from '../core/RewardScreen';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
@@ -1546,9 +1546,8 @@ export class LobbyScene extends Component {
             const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: String(payload.streakAmount) } } : undefined;
             void this._eventModals.reward(rewardNotice('daily_jade', { gems: payload.amount }, [], 'town', [], notes));
         }));
-        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.LoginMakeupGranted, (payload: { gems: number; tickets: number }) => {
-            void this._eventModals.reward(loginMakeupNotice(payload.gems, payload.tickets));
-        }));
+        this._sessionEventUnsubscribers.push(bindLoginMakeupReward(services().event, GAME_SESSION_EVENTS.LoginMakeupGranted,
+            (notice) => { void this._eventModals.reward(notice); }));
         const foodBefore = session.military.food;
         let loginGold = 0;
         session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); loginGold += amount; });

@@ -11,9 +11,9 @@ import { dailyJadeClaims } from './DailyJadeSources';
 import type { LoginStreakState } from './LoginStreak';
 import { loginTicketClaim, type SupportTicketClaim } from './SupportTicketSources';
 
-/** 功能加入日（UTC+8）：這天之前的登入本來就沒有獎勵，不補 */
-export const DAILY_JADE_SINCE = '2026-12-22';
-export const LOGIN_TICKET_SINCE = '2026-11-22';
+/** 起算日（UTC+8）＝功能加入日的隔天：加入當天玩家那時是否拿得到不確定，不補 */
+export const DAILY_JADE_SINCE = '2026-12-23';
+export const LOGIN_TICKET_SINCE = '2026-11-23';
 /** 補發請求的 source.ref 前綴；reward.claim 會把它寫進該筆紀錄的稽核 trace */
 export const MAKEUP_REF_PREFIX = 'makeup:';
 export const MAKEUP_TRACE_PREFIX = 'MAKEUP ';

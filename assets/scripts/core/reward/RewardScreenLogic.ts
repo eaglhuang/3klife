@@ -214,6 +214,14 @@ export function loginMakeupNotice(gems: number, tickets: number): RewardNotice |
         [{ kind: 'product', nameKey: 'item.name.mentorTickets', nameZh: '教官券', count: tickets }]);
 }
 
+/** Lobby wiring of the back-pay event; returns the unsubscribe function */
+export function bindLoginMakeupReward(
+    events: { on(name: string, handler: (payload: { gems: number; tickets: number }) => void): () => void },
+    eventName: string, show: (notice: RewardNotice | null) => void,
+): () => void {
+    return events.on(eventName, (payload) => show(loginMakeupNotice(payload.gems, payload.tickets)));
+}
+
 export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNotice {
     const amounts: RewardAmounts = {};
     for (const res of REWARD_RESOURCES) {

@@ -8,6 +8,8 @@ import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/manager
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { bindLoginMakeupReward, type RewardNotice } from '../assets/scripts/core/reward/RewardScreenLogic';
+import { loginMakeupClaims } from '../assets/scripts/core/systems/LoginMakeupSources';
 import { DEFAULT_REWARD_CONFIG } from '../assets/scripts/shared/reward/RewardConfig';
 
 const rewardJson = (): unknown => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'reward-config.json'), 'utf8'));
@@ -114,14 +116,40 @@ export function createLoginMakeupSuite(): TestSuite {
         });
     });
 
-    suite.test('功能推出前的日子不補（靈玉 12-22 起、週券 11-22 起）', async () => {
+    suite.test('功能推出前的日子不補（靈玉 12-23 起、週券 11-23 起）', async () => {
         await run(async (c) => {
-            c.seed('2026-12-23', 40);
-            await c.login('2026-12-24');
-            // 12-22、12-23 兩天靈玉；週券是連登第 14、21、28、35 天（第 7 天落在 11-22 之前）
+            c.seed('2026-12-24', 40);
+            await c.login('2026-12-25');
+            // 12-23、12-24 兩天靈玉；週券是連登第 14、21、28、35 天（第 7 天落在 11-23 之前）
             assert.equals(100, c.events[0].gems);
-            assert.isFalse(c.grants().some((g) => g.key === login('2026-12-21')));
+            assert.isFalse(c.grants().some((g) => g.key === login('2026-12-22')));
             assert.equals(4, c.events[0].tickets);
+        });
+    });
+
+    suite.test('起算日邊界：加入當天（靈玉 12-22、週券 11-22）的連登第 7 天不補，隔天補', async () => {
+        const keys = (last: string, days: number): string[] => loginMakeupClaims({ lastLoginDay: last, consecutiveDays: days }, []).map((x) => x.grantKey);
+        assert.isFalse(keys('2026-12-30', 15).some((k) => k.startsWith('daily-jade:') && k.endsWith(':2026-12-22')));
+        assert.isTrue(keys('2026-12-30', 14).indexOf('daily-jade:streak:2026-12-23') >= 0);
+        assert.isFalse(keys('2026-11-30', 15).some((k) => k.endsWith(':2026-11-22')));
+        assert.isTrue(keys('2026-11-30', 14).indexOf('support-ticket:login:2026-11-23') >= 0);
+    });
+
+    suite.test('大廳接線：冷啟動獎勵表載好後補發畫面出一次，再登入不重複，解除後不再收', async () => {
+        await run(async (c) => {
+            const notices: Array<RewardNotice | null> = [];
+            const off = bindLoginMakeupReward(services().event, GAME_SESSION_EVENTS.LoginMakeupGranted, (n) => { notices.push(n); });
+            c.seed('2026-12-30', 7);
+            await c.login('2026-12-31');
+            await c.login('2026-12-31');
+            assert.equals(1, notices.length);
+            assert.equals('makeup', notices[0]!.sources.join(','));
+            assert.equals(525, notices[0]!.amounts.gems);
+            assert.equals(1, notices[0]!.items![0].count);
+            off();
+            c.seed('2027-01-05', 3);
+            await c.login('2027-01-06');
+            assert.equals(1, notices.length);
         });
     });
 
