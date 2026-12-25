@@ -2,6 +2,8 @@
 import { assert, TestSuite } from './TestRunner';
 import { chronicleDetailText } from '../assets/scripts/ui/core/AcademyChronicleText';
 import { academyFlowBugRig, clearAcademyBlocks, type AcademyFlowBugRig } from './AcademyFlowBugRig';
+import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const FULL = ['KEEP_A', 'KEEP_B', 'KEEP_C'];
 
@@ -77,5 +79,26 @@ export function createAcademyComingOfAgeSlotFullSuite(): TestSuite {
         await h.ctrl.openFromMenu();
         assert.equals(h.pick, h.port.record!.committed.opportunityPending?.candidateId);
     });
+    const trait = (owned: string[]) => {
+        const seed = 'TRT_GANGYI_GUOGAN';
+        const base = createAcademySnapshot({ worldSeed: 'w', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 48, initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 } });
+        const next = resolveAcademyAction({
+            ...base, pendingInterrupt: 'COMING_OF_AGE', interruptOptions: [seed], learnedTraits: [...owned],
+            legacySupport: { statBonusPct: {}, traitSeeds: [seed] },
+        } as unknown as AcademyStateSnapshot, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: seed });
+        const line = next.chronicles.filter((c) => c.kind === 'COMING_OF_AGE').map((c) => chronicleDetailText(c, undefined, () => '剛毅果敢')).pop()!;
+        return { seed, traits: next.learnedTraits, line };
+    };
+    suite.test('特質格滿：門風特質沒有寫入，紀事照實寫未承襲', () => {
+        const r = trait(['TRT_A', 'TRT_B']);
+        assert.equals('TRT_A,TRT_B', r.traits.join(','));
+        assert.equals('弱冠禮選了門風剛毅果敢，因特質格已滿未承襲', r.line);
+    });
+    suite.test('特質格有空：照舊承襲', () => {
+        const r = trait(['TRT_A']);
+        assert.isTrue(r.traits.indexOf(r.seed) >= 0);
+        assert.equals('承襲先祖門風 剛毅果敢', r.line);
+    });
+
     return suite;
 }

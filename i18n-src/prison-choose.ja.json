@@ -1,6 +1,6 @@
 {
-  "prisonChoose.back": "‹ ホールへ戻る",
-  "prisonChoose.gold": "黄金 {0}",
+  "prisonChoose.back": "‹ ロビーへ戻る",
+  "prisonChoose.gold": "金 {0}",
   "prisonChoose.count": "収監 {0}人、最大 {1}人",
   "prisonChoose.held": "{0}季収監",
   "prisonChoose.yield": "毎季 情報 {0}、資源 {1}",
@@ -13,7 +13,7 @@
   "prisonChoose.sub.visit": "降伏の機会 +{0}%　{1}／{2}回",
   "prisonChoose.sub.recruit": "成功 {0}%　失敗すれば面会を数え直し",
   "prisonChoose.sub.recruit_norate": "面会を重ねるほど成功しやすい　失敗すれば数え直し",
-  "prisonChoose.sub.ransom": "黄金 +{0}、{1}との親しさ +{2}",
+  "prisonChoose.sub.ransom": "金 +{0}、{1}との親しさ +{2}",
   "prisonChoose.sub.ransom_none": "元の勢力は既になく、身代金を払う者はいない",
   "prisonChoose.sub.release": "{0}との親しさ +{1}",
   "prisonChoose.sub.nodata": "資料が不完全で交渉できない",

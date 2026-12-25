@@ -2115,5 +2115,14 @@
   "life.job.private.troupe.off": "唱完还想再来一段",
   "life.job.private.troupe.rest": "今天休假",
   "life.job.private.troupe.leave": "今天请假",
-  "life.job.private.troupe.away": "出门在外"
+  "life.job.private.troupe.away": "出门在外",
+  "life.listing_board.season_left": "本季还能卖 {0} 件",
+  "life.talk.gift_need": "先选一件作品",
+  "life.talk.gift_list": "手上的作品",
+  "life.talk.gift_make": "去做一件",
+  "life.talk.gift_none": "还没有作品",
+  "life.talk.gift_none_hint": "手上还没有作品，先去做一件再来送。",
+  "life.talk.gift_to": "送礼给",
+  "life.talk.gift_send": "送出",
+  "life.talk.back": "返回"
 }

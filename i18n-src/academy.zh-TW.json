@@ -319,5 +319,11 @@
   "ui.academy.flow.sess.ledger_turn_row": "第 {0} 回合・{1}・{2} {3}（餘 {4}）",
   "ui.academy.flow.shop.bought": "學會了：{0}（花 {1} 點）",
   "ui.academy.flow.shop.slot_full": "戰法格已滿，先到戰法欄替換再買",
-  "ui.academy.flow.shop.upgraded": "學堂升到 {0} 級（花 {1} 點）"
+  "ui.academy.flow.shop.upgraded": "學堂升到 {0} 級（花 {1} 點）",
+  "ui.academy.chronicle.desc.coming_of_age_trait_full": "弱冠禮選了門風{0}，因特質格已滿未承襲",
+  "ui.academy.finalalloc.must_finish": "分配完按「確定分配」才能離開",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_swapped": "弱冠禮領悟【{0}】，換下【{1}】",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_full": "弱冠禮選定【{0}】，戰法格已滿，尚待取捨",
+  "ui.academy.finalalloc.recommend": "推薦分配",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_kept": "弱冠禮選了【{0}】，因戰法格已滿保留原招，未習得"
 }

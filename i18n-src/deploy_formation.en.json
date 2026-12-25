@@ -3,7 +3,7 @@
   "ui.deployForm.sub": "Lead: {0}",
   "ui.deployForm.enemy": "Foe: {0}",
   "ui.deployForm.advice": "Tip: {0}",
-  "ui.deployForm.empty": "+ Hero",
+  "ui.deployForm.empty": "+ General",
   "ui.deployForm.role.commander": "Lead",
   "ui.deployForm.troops": "Army {0}",
   "ui.deployForm.btn.go": "Go",

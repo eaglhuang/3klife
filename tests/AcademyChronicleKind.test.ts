@@ -128,7 +128,8 @@ export function createAcademyChronicleKindSuite(): TestSuite {
 
     suite.test('編年 description 鍵四語系齊全，值非空且不等於鍵名；en 值不含中文', () => {
         // 新鍵在翻譯併入前只登記在 i18n-requests/：中文須與程式備援一致；併入 zh-TW 後照常查四語
-        const pending = (JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', 'academy-rite-tactic-full-1226.json'), 'utf8') as string) as { requests: { key: string; zhTW: string }[] }).requests;
+        const pending = ['academy-rite-tactic-full-1226', 'academy-rite-trait-full-1226'].flatMap((task) =>
+            (JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', `${task}.json`), 'utf8') as string) as { requests: { key: string; zhTW: string }[] }).requests);
         for (const name of ACADEMY_CHRONICLE_DESC_NAMES) {
             const key = academyChronicleDescKey(name);
             const request = pending.find((r) => r.key === key);

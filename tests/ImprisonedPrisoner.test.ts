@@ -181,5 +181,17 @@ export function createImprisonedPrisonerSuite(): TestSuite {
         assert.equals(0, result!.relationGain);
     });
 
+    suite.test('第一次勸降不必先探望；失敗後不探望不能再勸、不擲骰', async () => {
+        let rolls = 0;
+        const session = await imprisonedSession(() => { rolls++; return 0.999; });
+        const before = rolls;
+        assert.equals('PERSUADE_FAILED', (await session.persuadeImprisoned('p'))!.reason!);
+        assert.equals(before + 1, rolls);
+        assert.equals('NEEDS_VISIT', (await session.persuadeImprisoned('p'))!.reason!);
+        assert.equals(before + 1, rolls, '沒有再擲');
+        await session.visitPrisoner('p');
+        assert.equals('PERSUADE_FAILED', (await session.persuadeImprisoned('p'))!.reason!);
+    });
+
     return suite;
 }

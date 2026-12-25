@@ -77,7 +77,7 @@ export function createFirstBattleBriefHintsSuite(): TestSuite {
             assert.equals(message, zh[`battle.guide.step.${step}`]);
         }
         assert.isTrue(OPERATION_GUIDE.clash.message.includes('兵力'));
-        assert.isTrue(OPERATION_GUIDE.ultimate.message.includes('放招'));
+        assert.isTrue(OPERATION_GUIDE.ultimate.message.includes('放奧義'));
     });
 
     suite.test('四語系都有「跳過」字串；版面有 guideSkip 且四顆鈕在最小卡寬內', () => {

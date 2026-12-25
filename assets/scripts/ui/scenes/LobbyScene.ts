@@ -399,7 +399,7 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-import { createTapGuard, DestinyShopController } from '../core/DestinyShopController';
+import { createTapGuard, DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
 import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
@@ -1097,7 +1097,11 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
-        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText());
+        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
+            stale: () => services().saveStaleTab,
+            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.retry', '重試') }),
+            reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+        });
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
@@ -1534,6 +1538,7 @@ export class LobbyScene extends Component {
     private _waitSaveLoadRetry(): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key: 'lobby.save-load-timeout',
                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
@@ -1546,7 +1551,6 @@ export class LobbyScene extends Component {
 
     /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
     private _savePausedText(): string {
-        if (services().saveStaleTab) return this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理');
         return this._saveLoadText('ui.save_paused.hint', '進度暫停儲存，回大廳重試');
     }
 
@@ -1556,6 +1560,7 @@ export class LobbyScene extends Component {
         const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
         return new Promise((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key,
                 title: this._saveLoadText('ui.save_load_failed.title', '存檔讀取失敗'),
                 body: this._saveLoadText('ui.save_load_failed.body', '舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。'),
@@ -1572,6 +1577,7 @@ export class LobbyScene extends Component {
         const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
         return new Promise((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key,
                 title: this._saveLoadText('ui.save_load_failed.confirm_title', '確定要重新開始？'),
                 body: this._saveLoadText('ui.save_load_failed.confirm_body', '舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。'),
@@ -1590,6 +1596,7 @@ export class LobbyScene extends Component {
         services().session.setAutoSave(false);
         if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
             showConfirmModal(this.node, {
+                touch: true,
                 key: 'lobby.save-load-reload-fail',
                 title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
                 body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
@@ -1603,6 +1610,7 @@ export class LobbyScene extends Component {
     private _showSaveApplyRetry(): void {
         if (!this.node?.isValid) return;
         showConfirmModal(this.node, {
+            touch: true,
             key: `lobby.save-apply-failed.${++this._saveLoadFailures}`,
             title: this._saveLoadText('ui.save_apply_failed.title', '同步存檔失敗'),
             body: this._saveLoadText('ui.save_apply_failed.body', '新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。'),
@@ -2123,6 +2131,7 @@ export class LobbyScene extends Component {
 
     /** 這則紀要對應的市井奇遇是否還能抉擇（只有本季季報可抉擇，往期已逝） */
     private _digestEncounterOpen(note: SeasonDigestNote): boolean {
+        if (note.id.startsWith('waiting-')) return this._waitingOpen(note.id);
         if (note.kind === 'report') return this._seasonSheets?.season === note.season;
         if (note.kind === 'news') return this._seasonSheets?.season === note.season && this._seasonSheets.news !== null;
         return seasonPopups.digestEncounterOpen(this._seasonPopupsCtx, note);
@@ -2137,6 +2146,7 @@ export class LobbyScene extends Component {
         if (!note || note.kind === 'chronicle' || note.kind === 'mission') { this._openChronicleFromDigest(id); return; }
         services().session.markSeasonDigestRead(id);
         this._mindPanel?.close();
+        if (note.id.startsWith('waiting-')) { this._openWaiting(note.id); return; }
         if (note.kind === 'report' || note.kind === 'news') {
             const sheets = this._seasonSheets;
             if (!sheets || sheets.season !== note.season) return;
@@ -8079,9 +8089,11 @@ export class LobbyScene extends Component {
         const pool = this._destinyPoolOf(this._gachaPoolIndex);
         if (!host || !this._destinyShop) return;
         if (!pool) {
-            this._showToast('紅顏池不累計天命值，請切到名將池或教官池。');
+            this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
             return;
         }
+        // 教官池的天命商店入口定案前先藏
+        if (hidesDestinyValue(pool.poolId)) return;
         const generals = pool.poolId === MENTOR_POOL_ID ? await this._supportPoolGenerals() : this._generals;
         this._destinyPoolGenerals.set(pool.poolId, generals);
         const candidates = this._localGachaService.getDestinyShopCandidates(generals).map((g) => ({ id: g.id, name: g.name }));
@@ -8662,12 +8674,21 @@ export class LobbyScene extends Component {
 
     /** 換季前段佇列結束：清掉佇列與略過鈕 */
     private _startAutoPopups(alreadyShown: number, openChronicle: boolean): void {
+        // 季報換季時只收信箱、不開窗，不進排隊
+        if (openChronicle) this._openSeasonChronicle('season-advance');
+        // 成長小事要查詢才知道有沒有：查完才排隊，避免空排或跟別的窗疊在一起
+        const growth = this._childGrowthPopup?.hasPending() ?? Promise.resolve(false);
+        void growth.catch(() => false).then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); });
+    }
+
+    private _runAutoPopups(alreadyShown: number, hasGrowth: boolean): void {
         const session = services().session;
         const active = (host: { node: Node } | null | undefined): boolean => Boolean(host?.node?.isValid && host.node.active);
         const yearReport = this._pendingYearReport;
         this._pendingYearReport = null;
         const yearChange = yearReport !== null || this._pendingCeremonyYear > 0;
         let reportUp = false;
+        let growing = false;
         const reportHost = (): Node | null => this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName('YearReportHost') ?? null;
         const steps: AutoPopupStep[] = [
             {
@@ -8686,13 +8707,9 @@ export class LobbyScene extends Component {
             { id: 'daughter', decision: true, expires: false, pending: () => this._daughterRoute?.hasPending() === true, open: () => this._openDaughterRoutePopupIfPending(), isOpen: () => active(this._daughterRouteHost) },
             { id: 'marriage', decision: true, expires: true, pending: () => this._marriageProposal?.hasPending() === true, open: () => this._openMarriageProposalPopupIfPending(), isOpen: () => active(this._marriageProposalHost) },
             { id: 'lineage', decision: true, expires: false, pending: () => session.pendingLineageMilestone !== null && session.pendingLineageMilestone !== undefined, open: () => this._syncLineagePopup(), isOpen: () => active(this._lineagePopup?.host) },
-            { id: 'jealousy', decision: true, expires: false, pending: () => !yearChange, open: () => this._maybeTriggerJealousy(), isOpen: () => active(this._jealousyHost) },
-            { id: 'childGrowth', decision: true, expires: false, pending: () => this._childGrowthPopup !== null && this._childGrowthPopup !== undefined, open: () => { void this._childGrowthPopup?.open(); }, isOpen: () => this._childGrowthPopup?.isOpen === true },
+            { id: 'jealousy', decision: true, expires: false, pending: () => !yearChange && Boolean(this._jealousyHost && this._jealousyPanel) && this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null, open: () => this._maybeTriggerJealousy(), isOpen: () => active(this._jealousyHost) },
+            { id: 'childGrowth', decision: true, expires: false, pending: () => hasGrowth, open: () => { growing = true; void this._childGrowthPopup?.open().catch(() => false).then(() => { growing = false; }); }, isOpen: () => growing || this._childGrowthPopup?.isOpen === true },
         ];
-        if (openChronicle) {
-            let asked = false;
-            steps.push({ id: 'chronicle', decision: false, expires: false, pending: () => true, open: () => { asked = true; this._openSeasonChronicle('season-advance'); }, isOpen: () => asked && active(this._seasonPopupsCtx.seasonChroniclePopup?.host) });
-        }
         this._autoPopups = new AutoPopupRun(steps, yearChange ? YEAR_CHANGE_POPUP_CAP : AUTO_POPUP_CAP, alreadyShown, (ids) => this._fileWaitingNote(ids));
         this._pumpAutoPopups();
     }
@@ -8704,14 +8721,38 @@ export class LobbyScene extends Component {
         if (run.done) this._autoPopups = null;
     }
 
-    /** 超過上限的窗不跳：信箱放一則清單亮紅點 */
+    /** 超過上限的窗不跳：每件事一則信箱紀要亮紅點，點「去看看」直接開那個窗 */
     private _fileWaitingNote(ids: readonly string[]): void {
         const session = services().session;
         const season = session.gameTime.totalSeasonsElapsed;
-        const note = buildSheetDigestNote('report', season, seasonText(session.gameTime), ids.map((id) => services().i18n.t(`ui.season_digest.waiting.${id}`)));
-        if (session.fileSeasonDigest([{ ...note, id: `waiting-${season}` }]) === 0) return;
+        const notes = ids.map((id) => ({ ...buildSheetDigestNote('report', season, seasonText(session.gameTime), [services().i18n.t(`ui.season_digest.waiting.${id}`)]), id: `waiting-${id}-${season}` }));
+        if (session.fileSeasonDigest(notes) === 0) return;
         void session.save().catch(() => undefined);
         this._mindPanel?.refresh();
+    }
+
+    /** 那件事現在還能不能開（讀檔後也查得到；過期或辦完就沒有「去看看」） */
+    private _waitingOpen(noteId: string): boolean {
+        const session = services().session;
+        switch (noteId.split('-')[1]) {
+            case 'marriage': return this._marriageProposal?.hasPending() === true;
+            case 'daughter': return this._daughterRoute?.hasPending() === true;
+            case 'lineage': return Boolean(session.pendingLineageMilestone);
+            case 'childGrowth': return Boolean(this._childGrowthPopup);
+            case 'jealousy': return this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null;
+            default: return false;
+        }
+    }
+
+    private _openWaiting(noteId: string): void {
+        if (!this._waitingOpen(noteId)) return;
+        switch (noteId.split('-')[1]) {
+            case 'marriage': this._openMarriageProposalPopupIfPending(); break;
+            case 'daughter': this._openDaughterRoutePopupIfPending(); break;
+            case 'lineage': this._syncLineagePopup(); break;
+            case 'childGrowth': void this._childGrowthPopup?.open(); break;
+            case 'jealousy': this._maybeTriggerJealousy(); break;
+        }
     }
 
     private _endSeasonPopupQueue(): void {

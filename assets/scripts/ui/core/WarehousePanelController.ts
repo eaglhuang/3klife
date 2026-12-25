@@ -84,7 +84,7 @@ export class WarehousePanelController {
             return false;
         }
         const ok = this._deps.expand();
-        this._notice = ok ? null : `玉璧不足：擴容需要 ${warehouseExpandGemCost(this._deps.expansions())} 玉璧`;
+        this._notice = ok ? null : `靈玉不足：擴容需要 ${warehouseExpandGemCost(this._deps.expansions())} 靈玉`;
         return ok;
     }
 
@@ -165,7 +165,7 @@ export class WarehousePanelController {
             warehouseNotice: notice,
             btnWarehouseSortLabel: `排序：${WAREHOUSE_SORT_LABEL[this._sortKey]}`,
             warehouseList: this.listText(),
-            btnWarehouseExpandLabel: expandable ? `擴容 +${WAREHOUSE_EXPAND_STEP} 格（${warehouseExpandGemCost(this._deps.expansions())} 玉璧）` : '已達上限',
+            btnWarehouseExpandLabel: expandable ? `擴容 +${WAREHOUSE_EXPAND_STEP} 格（${warehouseExpandGemCost(this._deps.expansions())} 靈玉）` : '已達上限',
             btnCloseLabel: '關閉',
             btnWarehousePrevLabel: '上一件',
             btnWarehouseNextLabel: '下一件',

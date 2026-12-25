@@ -28,7 +28,7 @@ export function createTutorialBattleWavesSuite(): TestSuite {
     suite.test('空路引導：敵軍所在的路我方沒人就提醒一次，補防後再空才會再提醒（PROG-2-9349）', () => {
         const u = (faction: Faction, lane: number, dead = false) => ({ faction, lane, isDead: () => dead });
         assert.equals('1,3', unguardedEnemyLanes([u(Faction.Enemy, 1), u(Faction.Enemy, 3), u(Faction.Enemy, 2), u(Faction.Player, 2), u(Faction.Player, 3, true)]).join(','));
-        assert.equals('第 2 路、第 4 路沒人守，敵軍正逼近主將！派兵到這一路攔截', tutorialUnguardedLaneHintLine([3, 1]));
+        assert.equals('快派兵堵住第 2 路、第 4 路，主將要緊張了！', tutorialUnguardedLaneHintLine([3, 1]));
         const units = new Map<string, any>([['e', u(Faction.Enemy, 1)]]); const hinted = new Set<number>(); const lines: string[] = [];
         const run = (tutorialBattle: boolean) => executeBattleEnemyDeployPhase({ state: { units, getGeneral: () => null, getCell: () => null }, turn: 9, tutorialBattle,
             difficultyBonus: 0, enemyAi: { decideDeploy: () => [] }, turnManager: { enemyFood: 0 }, spawnEnemyUnit: () => {}, isCellMovementBlocked: () => false,

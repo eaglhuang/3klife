@@ -34,7 +34,7 @@
   "help.tip.ally.title": "Allied Reinforcements",
   "help.tip.ally.1": "{@ui.guide.name} reminds you: once an alliance is formed, you may ask an ally for one general before battle, but not after fighting has begun.",
   "help.tip.ally.2": "An allied general takes no deployment points, only one may come per battle, and once that general retreats no one else can be called in.",
-  "help.tip.ally.3": "If the ally also has a pact with your enemy, a dilemma event appears and the ally temperament decides whose side they take, and the lord himself may ride out now and then.",
+  "help.tip.ally.3": "If the ally also has a pact with your enemy, a dilemma event appears and the ally temperament decides whose side they take, and the lord may even lead a sortie himself now and then.",
   "help.tip.ally.4": "Quick battles do not bring allies, and allies may ask you to send troops too.",
   "help.tip.ally_gift.title": "Gifts That Raise Acceptance",
   "help.tip.ally_gift.1": "When you ask an ally for troops, you may attach one gift before sending the request, up to one per request.",
