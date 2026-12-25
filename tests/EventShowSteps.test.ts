@@ -1,7 +1,7 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     EVENT_SHOW_CLEAR_MS, EVENT_SHOW_STEP_MS, buildEventShowSteps, createEventShowState, eventShowClearAlpha,
-    currentEventShowStep, eventShowInputFor, isEventShowDone, skipEventShow, tapEventShow, tickEventShow,
+    currentEventShowStep, eventShowInputFor, eventShowOwnerChanges, eventShowStamp, eventShowTitleKind, eventShowYear, isEventShowDone, skipEventShow, tapEventShow, tickEventShow,
 } from '../assets/scripts/core/world/EventShowSteps';
 
 export function createEventShowStepsSuite(): TestSuite {
@@ -77,6 +77,31 @@ export function createEventShowStepsSuite(): TestSuite {
         assert.equals(buildEventShowSteps(eventShowInputFor({ from: 'a', to: 'b' })).join(','), 'clear,push,firstActor,march,result,panel');
         assert.equals(buildEventShowSteps(eventShowInputFor({ from: null, to: 'b' })).join(','), 'clear,push,firstActor,result,panel');
         assert.equals(buildEventShowSteps(eventShowInputFor({ from: 'a', to: 'b' }, true)).join(','), 'clear,push,firstActor,march,opponent,result,panel');
+    });
+
+    suite.test('沒有主事者跳過出場步；不要面板時不排面板步', () => {
+        const got = buildEventShowSteps({ hasActor: false, hasOpponent: false, hasMarch: false, hasPanel: false }).join(',');
+        assert.equals(got, 'clear,push,result');
+    });
+
+    suite.test('年份由季序推得，沒有季序不猜', () => {
+        assert.equals(eventShowYear(0), 1);
+        assert.equals(eventShowYear(3), 1);
+        assert.equals(eventShowYear(4), 2);
+        assert.equals(eventShowYear(undefined), null);
+        assert.equals(eventShowYear(-1), null);
+    });
+
+    suite.test('結果印章只依資料：沒有勝負不蓋章；易主事件換城旗；標題不先說勝負', () => {
+        assert.equals(eventShowStamp('city_captured'), 'taken');
+        assert.equals(eventShowStamp('war'), null);
+        assert.equals(eventShowStamp('war', 'lose'), 'lose');
+        assert.equals(eventShowStamp('raid', 'lose'), 'repelled');
+        assert.equals(eventShowStamp('disaster'), null);
+        assert.isTrue(eventShowOwnerChanges('defection'));
+        assert.isFalse(eventShowOwnerChanges('alliance'));
+        assert.equals(eventShowTitleKind('city_captured'), 'war');
+        assert.equals(eventShowTitleKind('alliance'), 'alliance');
     });
 
     return suite;

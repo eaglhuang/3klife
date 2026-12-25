@@ -14,6 +14,10 @@ export interface EventShowInput {
     hasOpponent: boolean;
     /** 事件有行軍路線（起點到目的地） */
     hasMarch: boolean;
+    /** 有主事者可出場；預設有。天災這類沒有主事者的事件傳 false */
+    hasActor?: boolean;
+    /** 要不要說明面板步；預設要 */
+    hasPanel?: boolean;
 }
 
 /** 清場步（頂欄、按鈕、城標等淡出）停半拍的時間 */
@@ -29,10 +33,12 @@ export interface EventShowState {
 
 /** 依事件有無對手／行軍，排出步驟順序 */
 export function buildEventShowSteps(input: EventShowInput): EventShowStepId[] {
-    const steps: EventShowStepId[] = ['clear', 'push', 'firstActor'];
+    const steps: EventShowStepId[] = ['clear', 'push'];
+    if (input.hasActor !== false) steps.push('firstActor');
     if (input.hasMarch) steps.push('march');
     if (input.hasOpponent) steps.push('opponent');
-    steps.push('result', 'panel');
+    steps.push('result');
+    if (input.hasPanel !== false) steps.push('panel');
     return steps;
 }
 
@@ -91,4 +97,35 @@ export function skipEventShow(s: EventShowState): EventShowState {
  */
 export function eventShowInputFor(item: { from: string | null; to: string | null }, hasOpponent = false): EventShowInput {
     return { hasOpponent, hasMarch: !!(item.from && item.to) };
+}
+
+/** 絕對季序（0 起算）→ 遊戲年（第 1 年起，與 GameClock 同算法）；沒有季序回 null，不猜 */
+export function eventShowYear(seasonIndex: number | undefined): number | null {
+    if (typeof seasonIndex !== 'number' || !Number.isInteger(seasonIndex) || seasonIndex < 0) return null;
+    return Math.floor(seasonIndex / 4) + 1;
+}
+
+/** 標題用的事件種類：攻城類一律稱戰事，避免標題先劇透勝負 */
+export function eventShowTitleKind(kind: string): string {
+    return kind === 'city_captured' || kind === 'city_attacked' ? 'war' : kind;
+}
+
+/** 這則事件是否換了城主（要換城旗） */
+export function eventShowOwnerChanges(kind: string): boolean {
+    return kind === 'city_captured' || kind === 'defection';
+}
+
+export type EventShowStamp = 'taken' | 'win' | 'lose' | 'alliance' | 'truce' | 'marriage' | 'raided' | 'repelled';
+
+/** 結果印章：只由事件種類與勝負決定；資料沒說結果就回 null（不蓋章） */
+export function eventShowStamp(kind: string, outcome?: 'win' | 'lose'): EventShowStamp | null {
+    if (eventShowOwnerChanges(kind)) return 'taken';
+    switch (kind) {
+        case 'war': case 'city_attacked': return outcome === 'win' ? 'win' : outcome === 'lose' ? 'lose' : null;
+        case 'raid': return outcome === 'win' ? 'raided' : outcome === 'lose' ? 'repelled' : null;
+        case 'alliance': return 'alliance';
+        case 'truce': case 'peace': return 'truce';
+        case 'marriage': return 'marriage';
+        default: return null;
+    }
 }
