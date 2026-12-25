@@ -13,7 +13,7 @@ import { createSeededRng, parseTradeDecisionParams } from '../../core/economy/Ge
 import type { TradeGeneral, TradeGoodRef, TradeCityProfile, TradeDecisionParams } from '../../core/economy/GeneralTradeDecision';
 import { parseEconomyWalletParams } from '../../core/economy/EconomyWalletModel';
 import { runMarketTradeSlot } from '../../core/economy/MarketTradeTick';
-import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+import { PLAYER_SELLER_ID, playerSaleSplit } from '../../core/economy/PlayerMarketListing';
 import { parseNpcMarketBuyParams, playerUnitsLeft } from '../../core/economy/NpcMarketBuyer';
 import { parseSeasonalPriceConfig } from '../../core/economy/SeasonalPriceDrift';
 import { createStreetPraiseState } from '../../core/dialogue/StreetPraise';
@@ -141,6 +141,12 @@ export function runLifeMarketSlot(input: {
     if (out.report.bought + out.report.listed > 0) {
         session.commitEconomySlice({ ...out.economy, marketListings: out.listings.filter((l) => l.sellerId !== PLAYER_SELLER_ID) });
         session.settleBoardListings(out.newRecords);
+    }
+
+    // 玩家寄售在這個時段賣掉：講清楚入府庫與自己得多少（優先於街頭稱讚）
+    const sale = playerSaleSplit(out.newRecords.filter((r) => r.sellerId === PLAYER_SELLER_ID), WALLET.saleTreasuryShare, WALLET.marketTaxRate ?? 0);
+    if (sale.count > 0) {
+        return services().i18n.tr('life.market.consign_sold', 'life.market.consign_sold', String(sale.treasury), String(sale.seller));
     }
 
     let text: string | null = null;

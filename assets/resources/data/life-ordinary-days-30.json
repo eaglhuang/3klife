@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "pack": "平凡一天-30-v2",
+    "title": "沒出過事的平凡一天 30 組（已補齊 textKey、place、mood、traitStats）",
+    "count": 30,
+    "traitStats": {
+      "勇猛": {
+        "soc": 70,
+        "stub": 45
+      },
+      "沉穩": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "愛乾淨": {
+        "soc": 45,
+        "stub": 75
+      },
+      "貪吃": {
+        "soc": 80,
+        "stub": 35
+      },
+      "節儉": {
+        "soc": 35,
+        "stub": 70
+      },
+      "雅緻": {
+        "soc": 50,
+        "stub": 55
+      },
+      "好學": {
+        "soc": 40,
+        "stub": 60
+      },
+      "愛熱鬧": {
+        "soc": 95,
+        "stub": 25
+      },
+      "重情": {
+        "soc": 85,
+        "stub": 50
+      },
+      "謹慎": {
+        "soc": 30,
+        "stub": 80
+      }
+    },
+    "i18nNote": "四語翻譯請依 textKey（life.ordinary.od_XX）走 i18n-requests/ 申請。"
+  },
+  "days": [
+    {
+      "id": "od_01",
+      "textKey": "life.ordinary.od_01",
+      "trait": "勇猛",
+      "traitStats": {
+        "soc": 70,
+        "stub": 45
+      },
+      "place": "out_bamboo",
+      "mood": "mid",
+      "text": "在院子裡安安穩穩舉完石鎖，坐在台階吹風覺得今日舒暢。"
+    },
+    {
+      "id": "od_02",
+      "textKey": "life.ordinary.od_02",
+      "trait": "勇猛",
+      "traitStats": {
+        "soc": 70,
+        "stub": 45
+      },
+      "place": "mkt_smithy",
+      "mood": "mid",
+      "text": "擦亮護腕後繞街走了兩圈，沒遇見半個鬧事的人反倒挺清靜。"
+    },
+    {
+      "id": "od_03",
+      "textKey": "life.ordinary.od_03",
+      "trait": "勇猛",
+      "traitStats": {
+        "soc": 70,
+        "stub": 45
+      },
+      "place": "mkt_tavern",
+      "mood": "mid",
+      "text": "順手幫隔壁阿伯搬完兩缸醃菜，回家痛快喝了一大碗涼水。"
+    },
+    {
+      "id": "od_04",
+      "textKey": "life.ordinary.od_04",
+      "trait": "沉穩",
+      "traitStats": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "翻開舊書讀了半卷，抬頭發現陽光正好移到桌面墨硯旁。"
+    },
+    {
+      "id": "od_05",
+      "textKey": "life.ordinary.od_05",
+      "trait": "沉穩",
+      "traitStats": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "place": "gov_hall",
+      "mood": "mid",
+      "text": "慢條斯理剪完盆栽幾片黃葉，廳堂裡一整天都安靜透亮。"
+    },
+    {
+      "id": "od_06",
+      "textKey": "life.ordinary.od_06",
+      "trait": "沉穩",
+      "traitStats": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "早早核對妥手邊雜務，傍晚難得什麼都不做只靜靜看雲。"
+    },
+    {
+      "id": "od_07",
+      "textKey": "life.ordinary.od_07",
+      "trait": "愛乾淨",
+      "traitStats": {
+        "soc": 45,
+        "stub": 75
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "把整間屋子從窗台抹到門檻，看著木面反光忍不住微笑。"
+    },
+    {
+      "id": "od_08",
+      "textKey": "life.ordinary.od_08",
+      "trait": "愛乾淨",
+      "traitStats": {
+        "soc": 45,
+        "stub": 75
+      },
+      "place": "mkt_tailor",
+      "mood": "mid",
+      "text": "趁晴朗微風把換季布巾全數晾乾，收進櫃時帶著淡淡日香。"
+    },
+    {
+      "id": "od_09",
+      "textKey": "life.ordinary.od_09",
+      "trait": "愛乾淨",
+      "traitStats": {
+        "soc": 45,
+        "stub": 75
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "將案上的毛筆依長短重排一遍，強迫似的整齊讓人特別安心。"
+    },
+    {
+      "id": "od_10",
+      "textKey": "life.ordinary.od_10",
+      "trait": "貪吃",
+      "traitStats": {
+        "soc": 80,
+        "stub": 35
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "在早市搶到剛出鍋的熱芝麻餅，邊走邊吃覺得今天運氣不錯。"
+    },
+    {
+      "id": "od_11",
+      "textKey": "life.ordinary.od_11",
+      "trait": "貪吃",
+      "traitStats": {
+        "soc": 80,
+        "stub": 35
+      },
+      "place": "out_bamboo",
+      "mood": "mid",
+      "text": "下午慢火燉了一小鍋清甜瓜湯，整間小院都飄滿溫柔香氣。"
+    },
+    {
+      "id": "od_12",
+      "textKey": "life.ordinary.od_12",
+      "trait": "貪吃",
+      "traitStats": {
+        "soc": 80,
+        "stub": 35
+      },
+      "place": "mkt_teahouse",
+      "mood": "mid",
+      "text": "發現茶館角落新上了蜜李乾，順手買了一小包心滿意足回家。"
+    },
+    {
+      "id": "od_13",
+      "textKey": "life.ordinary.od_13",
+      "trait": "節儉",
+      "traitStats": {
+        "soc": 35,
+        "stub": 70
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "細心把磨破邊角的布袋補得牢靠，感覺又省下一筆買新的錢。"
+    },
+    {
+      "id": "od_14",
+      "textKey": "life.ordinary.od_14",
+      "trait": "節儉",
+      "traitStats": {
+        "soc": 35,
+        "stub": 70
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "趁菜價實惠提回兩把鮮青菜，晚餐清清爽爽吃得十分踏實。"
+    },
+    {
+      "id": "od_15",
+      "textKey": "life.ordinary.od_15",
+      "trait": "節儉",
+      "traitStats": {
+        "soc": 35,
+        "stub": 70
+      },
+      "place": "home_general",
+      "mood": "mid",
+      "text": "將零碎銅錢一枚枚穿成整串收進罐底，聽著聲響睡得特別穩。"
+    },
+    {
+      "id": "od_16",
+      "textKey": "life.ordinary.od_16",
+      "trait": "雅緻",
+      "traitStats": {
+        "soc": 50,
+        "stub": 55
+      },
+      "place": "gov_library",
+      "mood": "mid",
+      "text": "插了一枝剛折的素花進青釉瓶，整個書齋突然有了春天氣息。"
+    },
+    {
+      "id": "od_17",
+      "textKey": "life.ordinary.od_17",
+      "trait": "雅緻",
+      "traitStats": {
+        "soc": 50,
+        "stub": 55
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "午後臨窗試調兩首輕鬆短曲，窗外飛鳥竟也停在枝頭靜聽。"
+    },
+    {
+      "id": "od_18",
+      "textKey": "life.ordinary.od_18",
+      "trait": "雅緻",
+      "traitStats": {
+        "soc": 50,
+        "stub": 55
+      },
+      "place": "out_bamboo",
+      "mood": "mid",
+      "text": "備了一盞清淡茶湯對著院景發呆，連時間都像跟著放慢腳步。"
+    },
+    {
+      "id": "od_19",
+      "textKey": "life.ordinary.od_19",
+      "trait": "好學",
+      "traitStats": {
+        "soc": 40,
+        "stub": 60
+      },
+      "place": "mkt_bookshop",
+      "mood": "mid",
+      "text": "在舊筆記空白處補上兩則新見聞，合上竹簡時覺得收穫滿滿。"
+    },
+    {
+      "id": "od_20",
+      "textKey": "life.ordinary.od_20",
+      "trait": "好學",
+      "traitStats": {
+        "soc": 40,
+        "stub": 60
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "去書攤慢慢翻完幾頁各地風土誌，順便抄下了有趣的小地名。"
+    },
+    {
+      "id": "od_21",
+      "textKey": "life.ordinary.od_21",
+      "trait": "好學",
+      "traitStats": {
+        "soc": 40,
+        "stub": 60
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "對著窗外雲勢試猜明日天氣，決定明早起來驗證一下眼力。"
+    },
+    {
+      "id": "od_22",
+      "textKey": "life.ordinary.od_22",
+      "trait": "愛熱鬧",
+      "traitStats": {
+        "soc": 95,
+        "stub": 25
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "站在街口聽鄰居們聊了半個時辰家常，笑聲把疲憊全趕跑。"
+    },
+    {
+      "id": "od_23",
+      "textKey": "life.ordinary.od_23",
+      "trait": "愛熱鬧",
+      "traitStats": {
+        "soc": 95,
+        "stub": 25
+      },
+      "place": "mkt_theater",
+      "mood": "mid",
+      "text": "傍晚逛了一圈夜市看雜耍熱鬧，什麼都沒買卻逛得超級開心。"
+    },
+    {
+      "id": "od_24",
+      "textKey": "life.ordinary.od_24",
+      "trait": "愛熱鬧",
+      "traitStats": {
+        "soc": 95,
+        "stub": 25
+      },
+      "place": "mkt_teahouse",
+      "mood": "mid",
+      "text": "順路和茶攤老闆聊開，意外多知道兩條城裡好吃的小巷子。"
+    },
+    {
+      "id": "od_25",
+      "textKey": "life.ordinary.od_25",
+      "trait": "重情",
+      "traitStats": {
+        "soc": 85,
+        "stub": 50
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "翻出以前好友寫來的舊短箋重讀一遍，嘴角不自覺微微上揚。"
+    },
+    {
+      "id": "od_26",
+      "textKey": "life.ordinary.od_26",
+      "trait": "重情",
+      "traitStats": {
+        "soc": 85,
+        "stub": 50
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "特地多買一包溫熱果餅放在案角，準備明天順路分給同袍吃。"
+    },
+    {
+      "id": "od_27",
+      "textKey": "life.ordinary.od_27",
+      "trait": "重情",
+      "traitStats": {
+        "soc": 85,
+        "stub": 50
+      },
+      "place": "home_general",
+      "mood": "mid",
+      "text": "傍晚坐在門廊替鄰家小孩修好歪掉的紙鳶，看他跑遠揮揮手。"
+    },
+    {
+      "id": "od_28",
+      "textKey": "life.ordinary.od_28",
+      "trait": "謹慎",
+      "traitStats": {
+        "soc": 30,
+        "stub": 80
+      },
+      "place": "home_general",
+      "mood": "mid",
+      "text": "照例巡了一圈門閂與水缸位置，確認樣樣穩妥後才安心歇息。"
+    },
+    {
+      "id": "od_29",
+      "textKey": "life.ordinary.od_29",
+      "trait": "謹慎",
+      "traitStats": {
+        "soc": 30,
+        "stub": 80
+      },
+      "place": "mkt_street",
+      "mood": "mid",
+      "text": "提前把明日要帶的小物整齊裝袋，省得清早手忙腳亂找東西。"
+    },
+    {
+      "id": "od_30",
+      "textKey": "life.ordinary.od_30",
+      "trait": "謹慎",
+      "traitStats": {
+        "soc": 30,
+        "stub": 80
+      },
+      "place": "out_bamboo",
+      "mood": "mid",
+      "text": "見天色微陰便先把晾在院外的布巾收進來，整晚都很踏實。"
+    }
+  ]
+}

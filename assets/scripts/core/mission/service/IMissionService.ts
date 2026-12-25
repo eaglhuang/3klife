@@ -64,6 +64,8 @@ export interface CandidateView {
     name: string;
     block: MissionBlock[];
     blockText: string;
+    /** 不可派原因的補充（例：何時有空） */
+    blockNote?: string;
     rate: Revealable;
     volunteer: boolean;
     /** 來自武將記憶的提示，例「曾三度勝任巡防」；記憶未接上時為空字串 */

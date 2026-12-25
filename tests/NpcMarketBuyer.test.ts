@@ -1,3 +1,5 @@
+import rawCollector from '../assets/resources/data/npc-market-buyer.provisional.json';
+import { COLLECTOR_BUYER_ID, planCollectorPurchase } from '../assets/scripts/core/economy/NpcMarketBuyer';
 /**
  * NpcMarketBuyer 測試（生活經濟循環，PROG-2-10914）
  *
@@ -143,6 +145,25 @@ export function createNpcMarketBuyerSuite(): TestSuite {
         const snapshot = JSON.stringify(input);
         planNpcMarketPurchases(input, base(), ample);
         assert.equals(snapshot, JSON.stringify(input));
+    });
+
+    suite.test('收藏家：高價成品每季只買 1 件、不超過基準價、整批拆出 1 件，掛單表記買家後不重買', () => {
+        const params = parseNpcMarketBuyParams(rawCollector);
+        const base = (id: string) => ({ ITEM_A: 150, ITEM_B: 40 } as Record<string, number>)[id];
+        const lot = (id: string, itemId: string, unitPriceGold: number, count = 1) => ({
+            id, sellerId: 'player', itemId, count, unitPriceGold, buyerId: null, createdSeason: 1, settledAt: null,
+        });
+        const plan = (l: any[], left = 9) => planCollectorPurchase(l, params, { season: 2, playerUnitsLeft: left, basePriceOf: base });
+        assert.equals(null, plan([lot('p:1', 'ITEM_A', 151), lot('p:2', 'ITEM_B', 40), lot('p:3', 'ITEM_A', 40)]));
+        assert.equals(null, plan([lot('p:1', 'ITEM_A', 150)], 0));
+        const got = plan([lot('p:1', 'ITEM_A', 150, 3)])!;
+        assert.equals(1, got.purchase.count);
+        assert.equals(150, got.purchase.priceGold);
+        assert.equals(3, got.listings.reduce((n, l) => n + l.count, 0));
+        const after = got.listings.map((l) => (l.id === got.purchase.listingId ? { ...l, buyerId: COLLECTOR_BUYER_ID, settledAt: 2 } : l));
+        assert.equals(null, plan(JSON.parse(JSON.stringify(after))));
+        const npc = planNpcMarketPurchases([lot('g:1', 'ITEM_B', 10, 9)], params, { citizenCount: 6, priceFactor: 1, reservedUnits: 1 });
+        assert.equals(0, npc.units);
     });
 
     return suite;

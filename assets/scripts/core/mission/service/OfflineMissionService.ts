@@ -246,10 +246,12 @@ export class OfflineMissionService implements IMissionService {
         const inst = this._find(missionId);
         const def = inst ? this._def(inst) : undefined;
         if (!inst || !def) return fail('NO_MISSION');
-        const { rows } = this._evalAll(inst, def);
+        const { rows, facts } = this._evalAll(inst, def);
+        const notes = new Map(facts.map(f => [f.id, f.blockNote]));
         return this._ok(rows.map(r => ({
             generalId: r.generalId, name: r.name, block: r.block,
-            blockText: r.block.map(b => MISSION_BLOCK_TEXT[b]).join('、'),
+            blockText: r.block.map(b => MISSION_BLOCK_TEXT[b]).join('、') + (notes.get(r.generalId) ? `（${notes.get(r.generalId)}）` : ''),
+            ...(notes.get(r.generalId) ? { blockNote: notes.get(r.generalId) } : {}),
             rate: projectRate(r.rate, inst.intel, inst.id, this._snap.rng.seed, this._balance),
             volunteer: r.volunteer, memoryHint: this._host.memoryHintOf(r.generalId, def),
         })));
@@ -537,6 +539,13 @@ export class OfflineMissionService implements IMissionService {
     public busyGeneralIds(): string[] {
         const out: string[] = [];
         for (const m of this._snap.missions) if (m.status === 'ACTIVE' && m.dispatch) out.push(...m.dispatch.generalIds);
+        return out;
+    }
+
+    /** 出任務中的武將 → 回來的季序（宿主算「何時有空」用） */
+    public returnSeasons(): Record<string, number> {
+        const out: Record<string, number> = {};
+        for (const m of this._snap.missions) if (m.status === 'ACTIVE' && m.dispatch) for (const id of m.dispatch.generalIds) out[id] = m.dispatch.returnSeason;
         return out;
     }
 

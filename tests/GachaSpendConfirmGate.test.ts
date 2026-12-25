@@ -1,8 +1,9 @@
 /**
  * GachaSpendConfirmGate.test.ts — 付費抽卡「再按一次確定」防穿過
  *
- * 鎖住：停手滿 0.8 秒的第二下才扣一次；0.8 秒內的點擊不扣款並重新計時；單抽不用等；時鐘可注入。
+ * 鎖住：停手滿 0.8 秒的第二下才扣一次；0.8 秒內的點擊不扣款並重新計時；單抽同樣要停手；時鐘可注入。
  */
+import { readFileSync } from 'fs';
 import { assert, TestSuite } from './TestRunner';
 import {
     GachaSpendConfirmGate, GACHA_CONFIRM_IGNORE_MS, GACHA_CONFIRM_WINDOW_MS,
@@ -84,6 +85,19 @@ export function createGachaSpendConfirmGateSuite(): TestSuite {
         assert.equals('prompt', s.tap('0:1', 0));
         assert.equals('confirm', s.tap('0:1', 0));
         assert.equals(1, s.charged());
+    });
+
+    suite.test('名將池／紅顏池單抽比照十連：雙擊 0 成交，停手 0.8 秒後成交 1 次', () => {
+        const s = setup();
+        assert.equals('prompt', s.tap('0:1'));
+        s.clock.ms += 260;
+        assert.equals('ignore', s.tap('0:1'));
+        assert.equals(0, s.charged());
+        s.clock.ms += GACHA_CONFIRM_IGNORE_MS;
+        assert.equals('confirm', s.tap('0:1'));
+        assert.equals(1, s.charged());
+        const src = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+        assert.equals(true, src.includes('this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`);'));
     });
 
     suite.test('逾時或換池／換次數：重新提示，一樣要等 0.8 秒', () => {
