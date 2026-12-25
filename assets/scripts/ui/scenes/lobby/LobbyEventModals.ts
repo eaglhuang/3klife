@@ -32,6 +32,8 @@ export interface LobbyEventModalsContext {
     rewards(): RewardScreen;
     season(): number;
     bringNodeToFront(node: Node): void;
+    /** Toasts wait while a window is open and play once the queue is empty */
+    holdBanners?(on: boolean): void;
 }
 
 export class LobbyEventModals {
@@ -123,12 +125,14 @@ export class LobbyEventModals {
     private _startTicking(): void {
         if (this._ticking) return;
         this._ticking = true;
+        this._ctx.holdBanners?.(true);
         director.on(Director.EVENT_BEFORE_UPDATE, this._tick, this);
     }
 
     private _stopTicking(): void {
         if (!this._ticking) return;
         this._ticking = false;
+        this._ctx.holdBanners?.(false);
         director.off(Director.EVENT_BEFORE_UPDATE, this._tick, this);
     }
 

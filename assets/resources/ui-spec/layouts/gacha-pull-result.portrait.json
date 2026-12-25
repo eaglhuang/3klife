@@ -50,7 +50,7 @@
                 "type": "container",
                 "name": "GachaPullResult_hero_badge_box",
                 "widget": {
-                  "top": 1052,
+                  "top": 1000,
                   "left": 20
                 },
                 "width": 1040,
@@ -135,7 +135,7 @@
                 "_ucufId": "gacha-pull-result.hero-portrait",
                 "_visualZone": "portrait",
                 "width": 760,
-                "height": 810,
+                "height": 758,
                 "objectFit": "contain",
                 "skinSlot": "auto.gacha-pull-result.gachapullresult_hero_portrait"
               },
@@ -143,7 +143,7 @@
                 "type": "panel",
                 "name": "GachaPullResult_line_box",
                 "widget": {
-                  "top": 1144,
+                  "top": 1092,
                   "left": 32
                 },
                 "width": 1016,
@@ -155,7 +155,7 @@
                     "name": "GachaPullResult_hero_desc",
                     "width": 984,
                     "text": "人中呂布，馬中赤兔。",
-                    "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_desc",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_desc_portrait",
                     "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-desc",
                     "fontSize": 30,
                     "widget": {
@@ -198,7 +198,7 @@
                     "width": 780,
                     "height": 84,
                     "text": "招募結果",
-                    "styleSlot": "auto.gacha-pull-result.gachapullresult_title",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_title_portrait",
                     "textKey": "auto.gacha-pull-result.gacha-pull-result-title",
                     "fontSize": 60
                   },
@@ -212,7 +212,7 @@
                     "width": 900,
                     "height": 44,
                     "text": "",
-                    "styleSlot": "auto.gacha-pull-result.gachapullresult_title",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_title_portrait",
                     "fontSize": 30
                   },
                   {
@@ -244,7 +244,7 @@
                 "type": "container",
                 "name": "GachaPullResult_grid",
                 "widget": {
-                  "top": 1252,
+                  "top": 1200,
                   "left": 32
                 },
                 "width": 1016,
@@ -1927,13 +1927,13 @@
             "type": "container",
             "name": "GachaPullResult_footer",
             "widget": {
-              "top": 1744,
+              "top": 1722,
               "left": 20
             },
             "_ucufId": "gacha-pull-result.footer",
             "_visualZone": "footer",
             "width": 1040,
-            "height": 100,
+            "height": 128,
             "layout": {
               "type": "horizontal",
               "justifyContent": "end",
@@ -1944,7 +1944,7 @@
                 "type": "panel",
                 "name": "GachaPullResult_repull",
                 "width": 372,
-                "height": 96,
+                "height": 124,
                 "skinSlot": "auto.gacha-pull-result.gachapullresult_back",
                 "children": [
                   {
@@ -1952,7 +1952,7 @@
                     "name": "GachaPullResult_span_2",
                     "widget": {
                       "left": 0,
-                      "top": 4
+                      "top": 16
                     },
                     "text": "再抽十連",
                     "styleSlot": "auto.gacha-pull-result.gachapullresult_span_1",
@@ -1965,7 +1965,7 @@
                     "type": "label",
                     "name": "GachaPullResult_repull_cost",
                     "widget": {
-                      "top": 53,
+                      "top": 68,
                       "left": 8
                     },
                     "width": 356,
@@ -1980,7 +1980,7 @@
                 "type": "panel",
                 "name": "GachaPullResult_back",
                 "width": 644,
-                "height": 96,
+                "height": 124,
                 "skinSlot": "auto.gacha-pull-result.gachapullresult_repull",
                 "children": [
                   {
@@ -1993,7 +1993,7 @@
                     "text": "回大廳",
                     "styleSlot": "auto.gacha-pull-result.gachapullresult_span_2",
                     "width": 644,
-                    "height": 96,
+                    "height": 124,
                     "textKey": "auto.gacha-pull-result.gacha-pull-result-span-1",
                     "fontSize": 36
                   }

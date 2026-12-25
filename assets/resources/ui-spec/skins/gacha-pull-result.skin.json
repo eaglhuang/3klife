@@ -124,6 +124,20 @@
       "isBold": true,
       "overflow": "SHRINK"
     },
+    "auto.gacha-pull-result.gachapullresult_hero_desc_portrait": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 36,
+      "letterSpacing": 0,
+      "color": "textPrimary",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "style": "labelLg"
+    },
     "auto.gacha-pull-result.gachapullresult_hero_desc": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
@@ -249,6 +263,20 @@
         0,
         0
       ]
+    },
+    "auto.gacha-pull-result.gachapullresult_title_portrait": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 42,
+      "letterSpacing": 2.4,
+      "color": "gacha_pull_result_local_color_09",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true,
+      "overflow": "SHRINK"
     },
     "auto.gacha-pull-result.gachapullresult_title": {
       "kind": "label-style",

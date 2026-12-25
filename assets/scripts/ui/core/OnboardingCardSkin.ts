@@ -5,7 +5,7 @@
  */
 import { Label, Node, UITransform, view, Widget } from 'cc';
 import { MaterialPlate } from '../components/MaterialPlate';
-import { onboardingCardMetrics, onboardingCardRows, onboardingCardShift } from './OnboardingCardLogic';
+import { onboardingCardMetrics, onboardingCardRows, onboardingCardShift, onboardingLines } from './OnboardingCardLogic';
 import { currentScreenCssScale } from './ReadableText';
 import type { UITemplateBinder } from './UITemplateBinder';
 
@@ -34,6 +34,7 @@ export function dressOnboardingCard(binder: UITemplateBinder): void {
         label.horizontalAlign = Label.HorizontalAlign.LEFT;
         label.overflow = Label.Overflow.RESIZE_HEIGHT;
         box.setContentSize(metrics.textWidth, metrics.lineHeight);
+        label.string = onboardingLines(label.string, metrics.textWidth, metrics.font);
         label.updateRenderData(true);
         rows.push(node);
         heights.push(Math.max(metrics.lineHeight, box.height));
