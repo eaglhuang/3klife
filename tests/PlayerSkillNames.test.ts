@@ -10,7 +10,7 @@ import { INSPIRED_TACTIC_MAP, inspiredTacticName } from '../assets/scripts/core/
 import { skillNameOf } from '../assets/scripts/core/systems/skill/SkillCatalog';
 import { buildDs3TacticRows } from '../assets/scripts/ui/components/character-ds3/CharacterDs3TacticsChild';
 import { academyGraduationTexts } from '../assets/scripts/ui/core/AcademyGraduationView';
-import { academyTraitName } from '../assets/scripts/ui/core/AcademyTraitName';
+import { academyTraitDisplayName } from '../assets/scripts/ui/core/AcademyChronicleText';
 
 const root = path.join(__dirname, '..', 'assets/resources');
 const load = (p: string): any => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
@@ -42,7 +42,7 @@ export function createPlayerSkillNamesSuite(): TestSuite {
         assert.equals('', missingKeys(tacticIds().map((id) => `tactic.name.${id.replace(/-/g, '_')}`)).join('；'));
     });
     suite.test('特質名稱鍵四語齊全', () => {
-        assert.equals('', missingKeys(TRAITS.map((id) => `trait.name.${id}`)).join('；'));
+        assert.equals('', missingKeys(TRAITS.map((id) => `ui.academy.trait.${id}.name`)).join('；'));
     });
     suite.test('奧義名稱鍵四語齊全', () => {
         const u = load('data/master/ultimate-definitions.json');
@@ -67,7 +67,7 @@ export function createPlayerSkillNamesSuite(): TestSuite {
         assert.equals('', bad.length ? `露代號 ${bad.length}：${bad.join(' ')}` : '');
     });
     suite.test('學府結業彈窗：特質不顯示代號', () => {
-        const texts = academyGraduationTexts({ grade: 'A', statTotal: 0, newTactics: [], traits: TRAITS } as never, { traitName: (id) => academyTraitName(id, (k) => k) });
+        const texts = academyGraduationTexts({ grade: 'A', statTotal: 0, newTactics: [], traits: TRAITS } as never, { traitName: (id) => academyTraitDisplayName(id, (k) => k) });
         assert.isFalse(texts.academyGradTraits.indexOf('TRT_') >= 0, texts.academyGradTraits);
     });
     return suite;
