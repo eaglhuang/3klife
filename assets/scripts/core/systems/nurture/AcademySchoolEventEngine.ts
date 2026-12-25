@@ -17,6 +17,7 @@
  */
 import { IDeterministicRng } from './AcademyTypes';
 import { clampMood } from './AcademyGrowthRules';
+import { ACADEMY_MOOD_STAGES, moodStageOf } from './AcademyMood';
 
 export const SCHOOL_EVENT_SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type SchoolEventSeason = typeof SCHOOL_EVENT_SEASONS[number];
@@ -49,6 +50,25 @@ export interface SchoolEventOption {
     moodDelta?: number;
     /** 學識點變化（整數，選填；缺值視為 0）。結算時餘額不低於 0 */
     knowledgeDelta?: number;
+    /** 語系鍵（選填）；label 為 zh-TW 退回字 */
+    labelKey?: string;
+    /** 成敗判定（選填）：有此欄位時，屬性變化依結果再疊加上去 */
+    check?: SchoolEventCheck;
+}
+
+export interface SchoolEventOutcome {
+    textKey: string;
+    text: Readonly<Record<string, string>>;
+    statDelta: Readonly<Record<string, number>>;
+}
+
+export interface SchoolEventCheck {
+    /** 判定屬性：不低於目前各屬性平均＝成功 */
+    stat: string;
+    /** 心情段（0～4）達此值必定成功；只在五段心情開啟時生效 */
+    sureMoodStage?: number;
+    success: SchoolEventOutcome;
+    fail: SchoolEventOutcome;
 }
 
 export interface SchoolRandomEvent {
@@ -58,6 +78,9 @@ export interface SchoolRandomEvent {
     trigger: SchoolEventTrigger;
     title: Readonly<Record<string, string>>;
     description: Readonly<Record<string, string>>;
+    /** 語系鍵（選填）；title／description 為 zh-TW 退回字 */
+    titleKey?: string;
+    descriptionKey?: string;
     options: readonly SchoolEventOption[];
 }
 
@@ -90,6 +113,9 @@ export interface SchoolEventSettlement {
     knowledgePoints: number;
     /** 學識點實際變動量（扣到 0 為止）；0 代表沒變 */
     knowledgeApplied: number;
+    /** 有成敗判定的選項才有值 */
+    succeeded?: boolean;
+    outcome?: SchoolEventOutcome;
 }
 
 export class AcademySchoolEventError extends Error {
@@ -152,6 +178,14 @@ export function pickSchoolRandomEvent(
     return eligible[index] ?? null;
 }
 
+function isCheckPassed(check: SchoolEventCheck, stats: Readonly<Record<string, number>>, mood: number): boolean {
+    if (ACADEMY_MOOD_STAGES.enabled && check.sureMoodStage !== undefined && moodStageOf(mood) >= check.sureMoodStage) return true;
+    const values = Object.keys(stats).map((k) => stats[k]);
+    const total = values.reduce((sum, v) => sum + v, 0);
+    // 乘法比較避開平均的小數誤差
+    return (stats[check.stat] ?? 0) * values.length >= total;
+}
+
 /** 結算所選選項：好感與屬性依 delta 相加，事件寫入已完成清單。輸入狀態不會被改動。 */
 export function settleSchoolEvent(
     event: SchoolRandomEvent,
@@ -170,6 +204,13 @@ export function settleSchoolEvent(
     for (const statKey of Object.keys(option.statDelta)) {
         stats[statKey] = (stats[statKey] ?? 0) + option.statDelta[statKey];
     }
+    const succeeded = option.check ? isCheckPassed(option.check, ctx.stats, clampMood(ctx.mood)) : undefined;
+    const outcome = option.check ? (succeeded ? option.check.success : option.check.fail) : undefined;
+    if (outcome) {
+        for (const statKey of Object.keys(outcome.statDelta)) {
+            stats[statKey] = (stats[statKey] ?? 0) + outcome.statDelta[statKey];
+        }
+    }
     const doneEventIds = ctx.doneEventIds.indexOf(event.id) >= 0
         ? [...ctx.doneEventIds]
         : [...ctx.doneEventIds, event.id];
@@ -183,6 +224,7 @@ export function settleSchoolEvent(
         eventId: event.id, optionId, mentorBond, stats, doneEventIds,
         mood, moodApplied: mood - mood0,
         knowledgePoints, knowledgeApplied: knowledgePoints - points0,
+        succeeded, outcome,
     };
 }
 
@@ -198,6 +240,22 @@ function isNumberMap(value: unknown): value is Record<string, number> {
 function isLocaleMap(value: unknown): value is Record<string, string> {
     if (!isRecord(value)) return false;
     return Object.keys(value).length > 0 && Object.keys(value).every((k) => typeof value[k] === 'string');
+}
+
+function parseOutcome(raw: unknown): SchoolEventOutcome | null {
+    if (!isRecord(raw) || typeof raw.textKey !== 'string' || !isLocaleMap(raw.text) || !isNumberMap(raw.statDelta)) return null;
+    return { textKey: raw.textKey, text: raw.text, statDelta: raw.statDelta };
+}
+
+function parseCheck(raw: unknown): SchoolEventCheck | null {
+    if (!isRecord(raw) || typeof raw.stat !== 'string') return null;
+    const success = parseOutcome(raw.success);
+    const fail = parseOutcome(raw.fail);
+    if (!success || !fail) return null;
+    if (raw.sureMoodStage !== undefined && !Number.isInteger(raw.sureMoodStage)) return null;
+    const check: SchoolEventCheck = { stat: raw.stat, success, fail };
+    if (raw.sureMoodStage !== undefined) check.sureMoodStage = raw.sureMoodStage as number;
+    return check;
 }
 
 function parseOption(raw: unknown): SchoolEventOption | null {
@@ -216,6 +274,12 @@ function parseOption(raw: unknown): SchoolEventOption | null {
     };
     if (raw.moodDelta !== undefined) option.moodDelta = raw.moodDelta as number;
     if (raw.knowledgeDelta !== undefined) option.knowledgeDelta = raw.knowledgeDelta as number;
+    if (typeof raw.labelKey === 'string') option.labelKey = raw.labelKey;
+    if (raw.check !== undefined) {
+        const check = parseCheck(raw.check);
+        if (!check) return null;
+        option.check = check;
+    }
     return option;
 }
 
@@ -306,6 +370,8 @@ export function parseSchoolRandomEvents(raw: unknown): SchoolEventParseResult {
         }
         seen.add(item.id);
         events.push({
+            titleKey: typeof item.titleKey === 'string' ? item.titleKey : undefined,
+            descriptionKey: typeof item.descriptionKey === 'string' ? item.descriptionKey : undefined,
             id: item.id,
             weight: weight as number | undefined,
             trigger,
