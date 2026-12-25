@@ -1,6 +1,5 @@
 import { TestSuite, assert } from '../../../../tests/TestRunner';
-import { createLocalApi } from '../../../../assets/scripts/core/api/localserver/createLocalApi';
-import { ApiSaveGateway } from '../../../../assets/scripts/core/api/localserver/ApiSaveGateway';
+import { prodWiring } from '../prod-wiring';
 import { PLAYER_SAVE_KEY } from "../../../../assets/scripts/core/services/PlayerSaveService";
 import { generals, makeSession, PlayerSaveService, MemoryStorageAdapter } from './common';
 class Flaky extends MemoryStorageAdapter {
@@ -14,7 +13,7 @@ export function createLoadErrorSuite(): TestSuite {
     const suite = new TestSuite('一次性讀檔錯誤不應讓舊進度被新局覆蓋');
     suite.test('讀檔失敗一次 → 大廳開新局並存檔兩次 → 舊進度應仍找得回', async () => {
         const db = new Flaky();
-        const boot = () => makeSession(((sv) => new ApiSaveGateway(createLocalApi(sv).api, sv))(new PlayerSaveService(db)));
+        const boot = () => makeSession(prodWiring(new PlayerSaveService(db)).gateway);
         const old = boot();
         await old.startNewGameWithStarters(5, generals, {});
         for (let i = 0; i < 3; i++) await old.advanceSeason();

@@ -1,3 +1,4 @@
+import { prodWiring } from '../prod-wiring';
 import { TestSuite, assert } from '../../../../tests/TestRunner';
 import { GameSession, InMemoryRosterStore } from '../../../../assets/scripts/core/managers/GameSession';
 import { services } from '../../../../assets/scripts/core/managers/ServiceLoader';
@@ -8,7 +9,7 @@ function newSession(adapter: MemoryStorageAdapter): GameSession {
     services().initialize();
     const s = new GameSession();
     s.setRosterStore(new InMemoryRosterStore([]));
-    s.setSaveService(new PlayerSaveService(adapter));
+    s.setSaveService(prodWiring(new PlayerSaveService(adapter)).gateway);
     s.startNewGame(7);
     return s;
 }
@@ -34,7 +35,7 @@ export function createOutingMoraleCapDefenseSuite(): TestSuite {
         await s.save();
         const r = new GameSession();
         r.setRosterStore(new InMemoryRosterStore([]));
-        r.setSaveService(new PlayerSaveService(ad));
+        r.setSaveService(prodWiring(new PlayerSaveService(ad)).gateway);
         assert.isTrue(await r.load());
         assert.equals(0, await r.commitOutingMorale(-5, 0), '重開後同季又被扣');
     });

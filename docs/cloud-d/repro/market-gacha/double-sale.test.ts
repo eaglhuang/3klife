@@ -1,3 +1,4 @@
+import { prodWiring } from '../prod-wiring';
 import { assert, TestSuite } from '../../../../tests/TestRunner';
 import { GameSession, InMemoryRosterStore } from '../../../../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../../../../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -15,7 +16,7 @@ async function rig() {
     const bundle = createLocalApi(store, { now: () => 1_000 });
     const session = new GameSession();
     session.setRosterStore(new InMemoryRosterStore([{ id: 'gen_a', name: '甲', personality: { type: 'Brave' } } as never]));
-    session.setSaveService(store);
+    session.setSaveService(prodWiring(store).gateway);
     session.setRandomSource(() => 0.4);
     bundle.setWallet({ balance: () => 0, spend: () => false, snapshot: () => ({}), credit: () => undefined });
     bundle.setItemAuthority(session.itemAuthority());

@@ -1,3 +1,4 @@
+import { prodWiring } from '../prod-wiring';
 import { readFileSync } from 'fs';
 import { sys } from 'cc';
 import { GameSession, InMemoryRosterStore } from '../../../../assets/scripts/core/managers/GameSession';
@@ -21,7 +22,7 @@ export async function newSession(roster: GeneralConfig[], seed = 7): Promise<Gam
     const s = new GameSession();
     s.setRosterStore(new InMemoryRosterStore([]));
     s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
-    s.setSaveService(new PlayerSaveService(adapter));
+    s.setSaveService(prodWiring(new PlayerSaveService(adapter)).gateway);
     s.setAutoSave(true);
     s.startNewGame(seed);
     s.configureFamily(JSON.parse(readFileSync(REPO + '/assets/resources/data/family-config.json', 'utf8')));

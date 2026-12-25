@@ -1,7 +1,6 @@
-// 要在含 e8fc3001e1（讀檔保護）的程式上跑。案例描述的是「應該守住」的行為：紅＝沒守住。
+// 要在含讀檔保護的程式上跑（e8fc3001e1 之後、test/stack-1226-b）。案例描述的是「應該守住」的行為：紅＝沒守住。
 import { TestSuite, assert } from '../../../../tests/TestRunner';
-import { createLocalApi } from '../../../../assets/scripts/core/api/localserver/createLocalApi';
-import { ApiSaveGateway } from '../../../../assets/scripts/core/api/localserver/ApiSaveGateway';
+import { prodWiring } from '../prod-wiring';
 import { CloudSaveSync } from '../../../../assets/scripts/core/managers/CloudSaveSync';
 import { GameSession } from '../../../../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../../../../assets/scripts/core/services/PlayerSaveService';
@@ -13,6 +12,11 @@ const MAIN = 'player.save', BAK = 'player.save.bak', COPY = 'player.save.loadfai
 class Flaky extends MemoryStorageAdapter {
     public failGets = 0;
     public failSets = new Set<string>();
+    public failDeletes = new Set<string>();
+    public override async delete(key: string): Promise<void> {
+        if (this.failDeletes.delete(key)) throw new Error('delete blocked');
+        return super.delete(key);
+    }
     public override async get<T>(key: string): Promise<T | null> {
         if (this.failGets > 0 && key === MAIN) { this.failGets--; throw new Error('read blocked'); }
         return super.get<T>(key);
@@ -23,20 +27,20 @@ class Flaky extends MemoryStorageAdapter {
     }
 }
 
-/** 一次「開遊戲」：和 ServiceLoader 一樣，讀寫走本機 API，保護旗標掛在同一個存檔服務 */
+/** 一次「開遊戲」：接法照 ServiceLoader（見 ../prod-wiring.ts） */
 function boot(db: Flaky) {
     const service = new PlayerSaveService(db);
-    const bundle = createLocalApi(service);
+    const { gateway, api } = prodWiring(service);
     const session = new GameSession(5);
     const roster = new InMemoryRosterStore();
     session.setRosterStore(roster);
-    session.setSaveService(new ApiSaveGateway(bundle.api, service));
+    session.setSaveService(gateway);
     session.setAutoSave(false);
     session.setRandomSource(() => 0.5);
     session.setGeneralTemplates(generals);
     session.configureFamily(data('family-config'));
     session.configureOccupancyMatrix(data('occupancy-matrix'));
-    return { service, session, roster };
+    return { service, session, roster, api };
 }
 
 async function played(seasons: number): Promise<Flaky> {
@@ -59,7 +63,7 @@ const fails = async (job: () => Promise<unknown>) => { try { await job(); return
 const note = (label: string, v: unknown) => (globalThis as any).process.stdout.write(`  [${label}] ${JSON.stringify(v)}\n`);
 
 export function createSaveGuardBreakSuite(): TestSuite {
-    const suite = new TestSuite('存檔保護破壞測試 e8fc3001e1');
+    const suite = new TestSuite('存檔保護破壞測試');
 
     suite.test('連續失敗兩次：主檔／備份／版本戳不動，原始副本留著；第三次成功後可以存檔', async () => {
         const db = await played(3);
@@ -224,6 +228,105 @@ export function createSaveGuardBreakSuite(): TestSuite {
         const d = await disk(db);
         note('之後', d);
         assert.isTrue(d.main === 3 || d.bak === 3 || d.copy === 3, '備份裡的第 3 季被新局蓋掉');
+    });
+
+    suite.test('重新開始清檔中途失敗後重試 → 進新局應能存檔', async () => {
+        const db = await played(3);
+        const g = boot(db);
+        db.failGets = 1;
+        assert.isTrue(await fails(() => g.session.load()));
+        db.failDeletes.add(BAK); // 主檔刪掉後、刪 .bak 時丟錯
+        assert.isFalse(await g.service.abandonUnreadableSave());
+        // 大廳迴圈接著自己再讀一次
+        const loaded = await g.session.load();
+        note('清檔失敗後重讀回傳', loaded);
+        if (!loaded) await g.session.startNewGameWithStarters(7, generals, {});
+        const saveFailed = await fails(() => g.session.save());
+        note('之後存檔丟錯', saveFailed);
+        note('磁碟', await disk(db));
+        assert.isFalse(saveFailed, '進得了遊戲卻整段存不下來');
+    });
+
+    suite.test('一分頁重新開始後，另一分頁存檔不應把舊局寫回', async () => {
+        const db = await played(3);
+        const a = boot(db), b = boot(db);
+        await a.session.load();
+        await b.session.load();
+        assert.isTrue((await b.api.cmd('save.restart', {}) as any).ok !== false);
+        await a.session.save();
+        const d = await disk(db);
+        note('另一分頁存檔後', d);
+        assert.isFalse(await boot(db).session.load(), '重新開始被舊分頁蓋回第 ' + d.main + ' 季');
+    });
+
+    suite.test('一分頁還原上一局後，另一分頁存兩次：還原回來的進度應仍在', async () => {
+        const db = await played(3);
+        assert.isTrue((await boot(db).service.restartWithBackup(1)).ok);
+        const fresh = boot(db);
+        await fresh.session.startNewGameWithStarters(9, generals, {});
+        await fresh.session.save();
+        const a = boot(db), b = boot(db);
+        await a.session.load();
+        await b.session.load();
+        await b.api.cmd('save.restore', {});
+        assert.equals(3, (await disk(db)).main, '還原成功');
+        await a.session.save();
+        await a.session.save();
+        const d = await disk(db);
+        const slot = seasonOf((await db.get<any>('player.save.restart'))?.snapshot);
+        const pre = seasonOf((await db.get<any>('player.save.prerestore'))?.entries?.[MAIN]);
+        note('舊分頁存兩次後', { ...d, restart: slot, prerestore: pre });
+        assert.isTrue([d.main, d.bak, d.copy, slot, pre].indexOf(3) >= 0, '還原回來的第 3 季完全不見');
+    });
+
+    suite.test('同一分頁連按兩次還原（不等重新載入）：兩份進度都還在', async () => {
+        const db = await played(3);
+        assert.isTrue((await boot(db).service.restartWithBackup(1)).ok);
+        const fresh = boot(db);
+        await fresh.session.startNewGameWithStarters(9, generals, {});
+        await fresh.session.save();
+        const g = boot(db);
+        await Promise.all([g.api.cmd('save.restore', {}), g.api.cmd('save.restore', {})]);
+        const d = await disk(db);
+        const slot = seasonOf((await db.get<any>('player.save.restart'))?.snapshot);
+        note('連按兩次後', { ...d, restart: slot });
+        assert.isTrue([d.main, slot].indexOf(3) >= 0 && [d.main, slot].indexOf(0) >= 0);
+    });
+
+    suite.test('空間不足：主檔寫不進去時舊主檔保留，空間回來可再存', async () => {
+        const db = await played(3);
+        const g = boot(db);
+        await g.session.load();
+        await g.session.advanceSeason();
+        db.failSets.add(MAIN);
+        const threw = await fails(() => g.session.save());
+        note('存檔丟錯', threw);
+        assert.equals(3, (await disk(db)).main);
+        db.failSets.clear();
+        await g.session.save();
+        assert.equals(4, (await disk(db)).main);
+    });
+
+    suite.test('空間不足：重新開始的備份寫不進去時舊檔不清', async () => {
+        const db = await played(3);
+        const before = await raw(db);
+        db.failSets.add('player.save.restart');
+        const r = await boot(db).service.restartWithBackup(1);
+        assert.isFalse(r.ok);
+        assert.equals(before, await raw(db));
+    });
+
+    suite.test('空間不足：還原時主檔寫不進去，兩份都保留', async () => {
+        const db = await played(3);
+        assert.isTrue((await boot(db).service.restartWithBackup(1)).ok);
+        const fresh = boot(db);
+        await fresh.session.startNewGameWithStarters(9, generals, {});
+        await fresh.session.save();
+        db.failSets.add(MAIN);
+        const r = await boot(db).service.restoreFromRestartBackup(2);
+        assert.isFalse(r.ok);
+        assert.equals(0, (await disk(db)).main);
+        assert.equals(3, seasonOf((await db.get<any>('player.save.restart'))?.snapshot));
     });
 
     return suite;

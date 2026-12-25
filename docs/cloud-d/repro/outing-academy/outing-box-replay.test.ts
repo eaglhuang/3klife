@@ -1,3 +1,4 @@
+import { prodWiring } from '../prod-wiring';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from '../../../../tests/TestRunner';
@@ -24,7 +25,7 @@ class FakeWallet implements WalletAuthority {
 async function rig() {
     const session = new GameSession();
     session.setRosterStore(new InMemoryRosterStore([{ id: 'g1', name: '趙雲', str: 100, lea: 100, int: 100, pol: 100, cha: 100, ep: 10 } as never]));
-    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+    session.setSaveService(prodWiring(new PlayerSaveService(new MemoryStorageAdapter())).gateway);
     session.setRandomSource(() => 0.4);
     await session.load();
     const wallet = new FakeWallet();
