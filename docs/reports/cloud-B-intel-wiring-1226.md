@@ -11,7 +11,7 @@
 4. **敵方軍師沒有資料。** `EncounterConfig.enemyStrategistId`（`assets/scripts/shared/BattleEntryParams.ts:28`）已有欄位，`encounters.json` 沒有任何一關填。不填就沒有「猜對方有沒有軍師」這回事。
 5. **敵方性格沒有資料。** `styleId` 吃 `cautious`／`steady`／`bold`，目前沒有任何關卡或武將欄位提供。不傳就是穩健；要分性格得先定資料放哪。
 6. **玩家的「破解／將計就計」沒有操作介面。** `answerIntelWar` 目前沒有任何呼叫端。`resolveIntelWar` 回傳 `awaiting` 時要有一個選擇畫面（建議放在 `LS:11768 _startBattle`、組參數之前），選完才能進戰場。這塊畫面的行數**不含在估計內**。
-7. **固定戰法的關卡。** 12 關裡 9 關寫了 `battleTactic`（含攻城），`LS:11839` 會直接用它。這些關要不要再疊情報戰的計，要定案。
+7. **固定戰法的關卡。** 12 關裡 8 關有非一般的固定 `battleTactic`（含攻城），`LS:11839` 會直接用它。這些關要不要再疊情報戰的計，要定案。
 
 ## ① 「以前交手看過的軍師」
 
