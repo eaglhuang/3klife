@@ -10,6 +10,9 @@
     "sprites/generals/avatars/{file}_avatar",
     "sprites/ui_avatars/cropped/{file}_avatar"
   ],
+  "chibi": ["sprites/generals/chibi/{file}_chibi"],
+  "qhead": ["sprites/generals/qhead/{file}_qhead"],
+  "student": ["sprites/generals/students/{file}_student"],
   "avatarPlaceholder": "sprites/ui_avatars/unknown_avatar_{gender}",
   "croppedAvatarDir": "sprites/ui_avatars/cropped",
   "aliases": {

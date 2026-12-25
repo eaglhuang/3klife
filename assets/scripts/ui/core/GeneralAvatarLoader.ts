@@ -28,28 +28,46 @@ import {
 } from '../../core/systems/InstructorCardArt';
 
 let _configReady: Promise<void> | null = null;
-let _genders: Promise<Map<string, string>> | null = null;
+let _index: Promise<Map<string, { name?: string; gender?: string }>> | null = null;
 let _catalogCards: Promise<readonly InstructorCatalogCardRef[]> | null = null;
 let _instructorEntries: Promise<readonly InstructorCardArtEntry[]> | null = null;
 
-/** 未知頭像要分男女：名將從輕量的 generals-index 取；後代不在索引裡，改查名冊與血統圖。 */
-function genderOf(id: string): Promise<string | undefined> {
-    if (!_genders) {
-        _genders = services().resource.loadJson('data/generals-index')
+/** 輕量的 generals-index（只讀一次）：uid → 名字、性別。 */
+function indexRows(): Promise<Map<string, { name?: string; gender?: string }>> {
+    if (!_index) {
+        _index = services().resource.loadJson('data/generals-index')
             .then((raw: any) => {
                 const rows: any[] = Array.isArray(raw) ? raw : (raw?.data ?? []);
-                return new Map(rows.filter((r) => r?.uid && r.gender).map((r) => [r.uid, r.gender]));
+                return new Map<string, { name?: string; gender?: string }>(
+                    rows.filter((r) => r?.uid).map((r) => [r.uid, { name: r.name, gender: r.gender }]));
             })
-            .catch(() => new Map<string, string>());
+            .catch(() => new Map<string, { name?: string; gender?: string }>());
     }
-    return _genders.then((m) => firstKnownGender([
-        () => m.get(id),
+    return _index;
+}
+
+/** 未知頭像要分男女：名將查索引；後代不在索引裡，改查名冊與血統圖。 */
+function genderOf(id: string): Promise<string | undefined> {
+    return indexRows().then((m) => firstKnownGender([
+        () => m.get(id)?.gender,
         () => services().session.roster.find((general) => general.id === id)?.gender,
         () => BloodlineGraph.getInstance().getPerson(id)?.gender,
     ]));
 }
 
-function ensureConfig(): Promise<void> {
+/** 武將原名（繁中；四語譯名由畫面層查 life.find.name）。查不到回 undefined。 */
+export async function generalRawNameOf(id: string): Promise<string | undefined> {
+    const rows = await indexRows();
+    try {
+        return rows.get(id)?.name
+            ?? services().session.roster.find((general) => general.id === id)?.name
+            ?? BloodlineGraph.getInstance().getPerson(id)?.name;
+    } catch {
+        return undefined;
+    }
+}
+
+export function ensureGeneralArtConfig(): Promise<void> {
     if (!_configReady) {
         _configReady = services().resource.loadJson(GENERAL_ART_PATHS_JSON)
             .then((raw) => { configureGeneralArtPaths(raw); })
@@ -69,7 +87,7 @@ async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | nu
 
 /** 頭像：正式頭像 → 自動裁切 →（withPlaceholder 時）剪影。 */
 export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true): Promise<SpriteFrame | null> {
-    await ensureConfig();
+    await ensureGeneralArtConfig();
     const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
     if (frame || !withPlaceholder) return frame;
     return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
@@ -102,7 +120,7 @@ export async function resolveGachaArtId(id: string): Promise<string> {
 
 /** 台詞泡泡小 Q 頭：Q 頭 → 既有頭像；都沒有回 null（不補假圖，PROG-2-10470）。 */
 export async function loadAvatarTalkHead(id: string): Promise<SpriteFrame | null> {
-    await ensureConfig();
+    await ensureGeneralArtConfig();
     return (await firstLoadable(qheadCandidates(id))) ?? (await loadGeneralAvatar(id, false));
 }
 
@@ -113,19 +131,19 @@ export function generalGenderOf(id: string): Promise<string | undefined> {
 
 /** 血統樹 1、2 代先祖用的共用低解析度圖示：只依性別取剪影，整棵樹共用同兩張貼圖（BUI-07）。 */
 export async function loadSharedAncestorIcon(id: string): Promise<SpriteFrame | null> {
-    await ensureConfig();
+    await ensureGeneralArtConfig();
     return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(id)))]);
 }
 
 /** 立繪：依標準路徑規則。 */
 export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<SpriteFrame | null> {
-    await ensureConfig();
+    await ensureGeneralArtConfig();
     return firstLoadable(portraitCandidates(idOrPortraitKey));
 }
 
 /** 劇情大頭的候選圖路徑（不載圖）：半身像優先，沒有才用立繪（同一套裁頭肩）；呼叫端依序交給 BigImageCache，全部失敗才退回頭像。 */
 export async function generalHeadArtPaths(id: string): Promise<Array<{ path: string; kind: 'bust' | 'portrait' }>> {
-    await ensureConfig();
+    await ensureGeneralArtConfig();
     return [
         ...bustCandidates(id).map((path) => ({ path, kind: 'bust' as const })),
         ...portraitCandidates(id).map((path) => ({ path, kind: 'portrait' as const })),
@@ -134,6 +152,6 @@ export async function generalHeadArtPaths(id: string): Promise<Array<{ path: str
 
 /** 半身像（劇情／演出）：半身像 → 沒有就回 null，由呼叫端退回立繪並遮罩。 */
 export async function loadGeneralBust(id: string): Promise<SpriteFrame | null> {
-    await ensureConfig();
+    await ensureGeneralArtConfig();
     return firstLoadable(bustCandidates(id));
 }
