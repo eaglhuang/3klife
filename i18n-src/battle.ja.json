@@ -157,5 +157,6 @@
   "battle.hud.fn.skip": "演出省略",
   "battle.autoplay.on": "おまかせ：{@ui.guide.name}が配置と毎ターンの戦闘を担当。もう一度押すと指揮を交代",
   "ui.battle.highlight.pikeIntercept": "迎撃",
-  "battle.troop_counter.pike_intercept": "【迎撃】槍兵が槍を構え、騎兵は足止めされた！"
+  "battle.troop_counter.pike_intercept": "【迎撃】槍兵が槍を構え、騎兵は足止めされた！",
+  "battle.guide.step.deploy_portrait": "① 下の兵種カードを選び、第3レーンの緑のマスに配置。左右ドラッグで全体を確認。"
 }

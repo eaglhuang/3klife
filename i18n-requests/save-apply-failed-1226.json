@@ -6,7 +6,7 @@
       "zhTW": "同步存檔失敗",
       "screen": "save-load-failed",
       "maxWidth": 12,
-      "note": "線上同步衝突套用失敗時，重試視窗的標題。"
+      "note": "存檔套用失敗提示"
     },
     {
       "key": "ui.save_apply_failed.body",

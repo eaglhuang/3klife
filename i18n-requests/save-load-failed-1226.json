@@ -6,7 +6,7 @@
       "zhTW": "存檔讀取失敗",
       "screen": "save-load-failed",
       "maxWidth": 12,
-      "note": "開遊戲讀存檔出錯時，重試視窗的標題。"
+      "note": "讀檔失敗畫面"
     },
     {
       "key": "ui.save_load_failed.body",
@@ -20,42 +20,42 @@
       "zhTW": "重試",
       "screen": "save-load-failed",
       "maxWidth": 8,
-      "note": "讀存檔出錯視窗的主要按鈕（重試）。"
+      "note": "讀檔失敗畫面"
     },
     {
       "key": "ui.save_load_failed.restart",
       "zhTW": "重新開始",
       "screen": "save-load-failed",
       "maxWidth": 8,
-      "note": "讀存檔出錯視窗的次要按鈕（重新開始，會再跳二次確認）。"
+      "note": "讀檔失敗畫面"
     },
     {
       "key": "ui.save_load_failed.confirm_title",
       "zhTW": "確定要重新開始？",
       "screen": "save-load-failed",
       "maxWidth": 16,
-      "note": "按「重新開始」後二次確認視窗的標題。"
+      "note": "讀檔失敗畫面"
     },
     {
       "key": "ui.save_load_failed.confirm_body",
       "zhTW": "舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。",
       "screen": "save-load-failed",
       "maxWidth": 40,
-      "note": "二次確認視窗的內文，兩行，說明舊進度無法在遊戲內還原。"
+      "note": "讀檔失敗畫面"
     },
     {
       "key": "ui.save_load_failed.confirm_ok",
       "zhTW": "確定重新開始",
       "screen": "save-load-failed",
       "maxWidth": 10,
-      "note": "二次確認視窗的確認按鈕。"
+      "note": "讀檔失敗畫面"
     },
     {
       "key": "ui.save_load_failed.confirm_title_done",
       "zhTW": "請重新開啟遊戲",
       "screen": "save-load-failed",
       "maxWidth": 14,
-      "note": "放棄舊存檔後的提示標題，請玩家重新開啟遊戲。"
+      "note": "讀檔失敗畫面"
     }
   ]
 }

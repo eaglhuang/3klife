@@ -6,21 +6,21 @@
       "zhTW": "真的要還原嗎？",
       "screen": "save-restart",
       "maxWidth": 14,
-      "note": "設定頁按「還原上一局」後二次確認視窗的標題。"
+      "note": "還原上一局的二次確認"
     },
     {
       "key": "save.restore.again.body",
       "zhTW": "現在這局會先另存一份，再換成上一局。",
       "screen": "save-restart",
       "maxWidth": 40,
-      "note": "還原上一局二次確認視窗的內文，說明會先另存目前這局。"
+      "note": "還原上一局的二次確認"
     },
     {
       "key": "save.restore.again.ok",
       "zhTW": "還原",
       "screen": "save-restart",
       "maxWidth": 6,
-      "note": "還原上一局二次確認視窗的確認按鈕。"
+      "note": "還原上一局的二次確認"
     }
   ]
 }
