@@ -8,6 +8,7 @@ import { EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { radialLayout, RADIAL_FRIENDSHIP_ID, RADIAL_MENU_MAX_SEC } from '../LifeRadialMenuModel';
 import type { RadialAction, RadialLayoutInput } from '../LifeRadialMenuModel';
@@ -96,6 +97,8 @@ export class LifeRadialMenuHost {
         fitLabel(lb, d - 4, d * 0.34, 4);
         lb.node.setPosition(-d / 2 + 2, -d / 2 + d * 0.06, 0);
         lb.string = this.o.t(key);
+        // 扁平白瓷（圖載入前先顯示上面的素色牌）
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: cancel ? 'main' : 'square', keep: ['Icon'] });
         this.labels.push({ key, label: lb });
         btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => { if (e) e.propagationStopped = true; });
         btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { if (e) e.propagationStopped = true; this.pick(id); });

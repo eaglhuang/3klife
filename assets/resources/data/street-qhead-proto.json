@@ -5,8 +5,8 @@
     "width": 4096,
     "height": 1536,
     "maskScale": 4,
-    "leftTex": "life/mkt/mkt_L1_left/spriteFrame",
-    "rightTex": "life/mkt/mkt_L1_right/spriteFrame"
+    "leftTex": "life/mkt/mkt_L1_left_seamfix/spriteFrame",
+    "rightTex": "life/mkt/mkt_L1_right_seamfix/spriteFrame"
   },
   "head": {
     "sizePx": 115,

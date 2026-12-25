@@ -368,7 +368,7 @@ const GLOW_DOTS = false;
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
 /** 第二層長街底圖（左半張；UxPainter 格式，不含 /spriteFrame） */
-const LONG_STREET_BG = 'life/mkt/mkt_L1_left';
+const LONG_STREET_BG = 'life/mkt/mkt_L1_left_seamfix';
 const STREET_DAILY_ACTS: boolean = false;
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 /** 新版「走過去聊」換掉現有聊天入口（預設關，PM 12/17） */
