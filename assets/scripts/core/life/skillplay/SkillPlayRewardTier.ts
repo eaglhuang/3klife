@@ -41,12 +41,14 @@ export interface PracticeGoodsFacts {
     readonly levelBefore: number;
     readonly levelAfter: number;
     readonly skillNameKey: string;
-    readonly product: { readonly nameKey: string; readonly count: number } | null;
+    readonly product: { readonly nameKey: string; readonly nameZh?: string; readonly count: number } | null;
 }
 
 export function practiceRewardGoods(f: PracticeGoodsFacts): RewardGoods[] {
     const rows: RewardGoods[] = [];
     if (f.leveledUp) rows.push({ kind: 'skill', nameKey: f.skillNameKey, fromLevel: f.levelBefore, toLevel: f.levelAfter });
-    if (f.product && f.product.count > 0) rows.push({ kind: 'product', nameKey: f.product.nameKey, count: f.product.count });
+    if (f.product && f.product.count > 0) {
+        rows.push({ kind: 'product', nameKey: f.product.nameKey, ...(f.product.nameZh ? { nameZh: f.product.nameZh } : {}), count: f.product.count });
+    }
     return rows;
 }
