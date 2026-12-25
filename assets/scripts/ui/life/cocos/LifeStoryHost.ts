@@ -820,6 +820,13 @@ export class LifeStoryHost {
         return !!this.perf || !!this.lordPending || !!this.theater;
     }
 
+    /** 點這個人要不要擋圓形選單：三選一、小劇場開著全擋；一般演出只擋參與者 */
+    public blocksMenu(lifeId: string): boolean {
+        if (this.lordPending || this.theater) return true;
+        const life = this.perf ? this.perfLife : null;
+        return !!life && (life.actor === lifeId || life.target === lifeId);
+    }
+
     /** 正在演小劇場（教學條要先收起來） */
     public isDrama(): boolean {
         if (this.theater) return true;

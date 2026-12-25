@@ -104,6 +104,11 @@ export class LifeRadialMenuHost {
         btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { if (e) e.propagationStopped = true; this.pick(id); });
     }
 
+    /** 提到最上層（後開的需求條會蓋住下排按鈕） */
+    public raise(): void {
+        if (this.root?.isValid && this.root.parent) this.root.setSiblingIndex(this.root.parent.children.length - 1);
+    }
+
     private relabel(): void {
         for (const it of this.labels) if (it.label.node.isValid) it.label.string = this.o.t(it.key);
         if (this.gift?.isOpen) this.showGiftRows();
