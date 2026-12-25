@@ -47,6 +47,7 @@ import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
 import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
+import { dressLobbyHall } from './LobbyMaterialSkin';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
@@ -443,6 +444,7 @@ export class LobbyHallScreenBinder {
     mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>): void {
         placePortraitHallTime(this._screenRoot);
         mountPortraitHudIcons(this._screenRoot, { ...deps, onMap: () => this._worldMap.open() });
+        dressLobbyHall(this._screenRoot);
     }
 
     /** 底欄按鈕右上角件數紅點（0 件隱藏） */
@@ -667,6 +669,8 @@ export class LobbyHallScreenBinder {
             this._fx.setSeason(theme.fxSeason);
         }
         this._refreshWeather(seasonIndex, theme.daypart);
+        // Last: the theme above paints its own skins.
+        dressLobbyHall(this._screenRoot);
     }
 
     /** Screen-only weather for the home-city province: sunbeams on clear days, plus particles. */

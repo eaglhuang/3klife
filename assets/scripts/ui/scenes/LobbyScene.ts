@@ -453,6 +453,8 @@ import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
+import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
+import { LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
 import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
@@ -1070,6 +1072,7 @@ export class LobbyScene extends Component {
 
         const detailNode = this.node.getChildByName('GeneralDetailComposite');
         this._detailPanel = detailNode?.getComponent(GeneralDetailComposite) || detailNode?.addComponent(GeneralDetailComposite) || null;
+        if (detailNode) setMaterialScope(detailNode, 'titan');
         this._ensureWidget(detailNode);
         // 武將詳情（傳承／道場分頁）的找人鈕：先關詳情面板，再走大街找人
         if (detailNode) {
@@ -1211,6 +1214,7 @@ export class LobbyScene extends Component {
         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
         if (!this._isNewPlayer && !this._isOpeningInProgress()) this._funDirectorStop = startFunLobbyDirector(this.node, () => isLobbyPanelOpen(this.node.children));
 
+        setMaterialScope(this.node, LOBBY_MATERIAL);
         // 動態注入輕提示系統 (Toast)
         const toastNode = new Node('ToastContainer');
         toastNode.layer = this.node.layer;
@@ -8921,6 +8925,7 @@ export class LobbyScene extends Component {
         const hostNode = restored ?? this.node.getChildByName(hostName) ?? new Node(hostName);
         hostNode.active = false; // 先隱藏，避免 showScreen 期間閃屏
         hostNode.layer = this.node.layer;
+        setMaterialScope(hostNode, materialForScreenHost(hostName));
         if (!hostNode.parent) {
             hostNode.parent = this.node;
         }

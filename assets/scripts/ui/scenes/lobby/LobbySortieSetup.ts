@@ -313,7 +313,7 @@ function openSupportHint(ctx: LobbySortieSetupContext, role: SortieRole): void {
     const node = ctx.sortieHost?.node;
     if (!ctx.sortie || !node) return;
     const { texts } = ctx.sortie.getView();
-    hintWindowFor(node)?.open({ title: texts[`${role}Title`], kindLabel: texts[`${role}Name`], body: texts[`${role}Info`] });
+    hintWindowFor(node)?.open({ title: texts[`${role}Title`], kindLabel: texts[`${role}Name`], body: texts[`${role}Info`] }, node);
 }
 
 /** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
@@ -369,7 +369,7 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: Pick<Sort
                 return text === key ? undefined : text;
             },
         });
-        hintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body });
+        hintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body }, startNode);
     } catch (error) {
         UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 編隊技能提示載入失敗', error);
     }

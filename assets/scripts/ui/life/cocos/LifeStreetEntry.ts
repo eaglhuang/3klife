@@ -30,6 +30,7 @@ import { LifeProtoScene } from './LifeProtoScene';
 import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
+import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const { ccclass } = _decorator;
@@ -247,6 +248,8 @@ export class LifeStreetEntryButton extends Component {
         this.applyLockedText(open);
         setBoxColor(this.body, open ? BODY : BODY_DIM);
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
+        // Locked wears the disabled plate; the tap still explains when it opens.
+        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], disabled: !open });
     }
 
     /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */
