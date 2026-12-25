@@ -34,7 +34,8 @@ import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/Sk
 import { LifeSkillPlayView } from './LifeSkillPlayView';
 import type { ApplyPracticeWithGrant } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
-import { goodOfSkill, grantPracticeProductViaApi, practiceProductName } from '../../../core/economy/LifeProductStock';
+import { goodOfSkill, grantPracticeProductViaApi, practiceProductName, productItemIdOf } from '../../../core/economy/LifeProductStock';
+import { itemNameKey } from '../../components/VictoryResultPresenter';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
     practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
@@ -142,6 +143,13 @@ function isHeatGame(game: PracticeGameId | null): boolean {
 
 /** 結算頁高等級好處列數上限（個性、額外怪癖、內政、戰場、傳承） */
 const PERK_ROWS = 5;
+
+/** 練習成品的領獎列：鍵用實際入庫品項（ITEM_GOOD_*）的道具名鍵；中文名給翻譯缺鍵時退回用。查不到成品就用作品名鍵。 */
+function productRewardName(skillId: string, count: number, fallbackKey: string): { nameKey: string; nameZh: string; count: number } {
+    const good = goodOfSkill(skillId);
+    const nameKey = good ? itemNameKey(productItemIdOf(good.id)) : fallbackKey;
+    return { nameKey, nameZh: practiceProductName(skillId), count };
+}
 
 type Page = 'pick' | 'playing' | 'result';
 
@@ -795,8 +803,8 @@ export class LifeSkillPracticePanel extends Component {
             levelBefore: out.levelBefore,
             levelAfter: out.levelAfter,
             skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
-            // 顯示名以實際入庫的品項為準（item.grant 的 goodId）；查不到才退回成品表的作品名
-            product: out.productGrant ? { nameKey: practiceProductName(this.skillKey) || prod?.nameKey || '', count: out.productGrant.count } : null,
+            // 顯示名以實際入庫的品項為準（item.grant 的 goodId）：鍵用品項 id 的道具名鍵，翻譯缺鍵時退回成品表中文名；查不到成品才退回作品名
+            product: out.productGrant ? productRewardName(this.skillKey, out.productGrant.count, prod?.nameKey ?? '') : null,
         });
         const notice = rewardNotice('practice', {}, [], 'town', [], undefined, goods);
         if (!notice) return;
