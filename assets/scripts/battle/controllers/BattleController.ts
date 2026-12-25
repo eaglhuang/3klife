@@ -2231,6 +2231,7 @@ export class BattleController {
           getAptitudeMoveSetTo: (unit) => this.combatResolver.getUnitMoveSetTo(unit),
           applyForcedMoveDamage: (unit, damage) => this.applyNonCombatDamage(unit, damage, 'forced-move'),
           applyGhostPassDamage: (target, damage) => this.applyNonCombatDamage(target, damage, 'ghost-pass'),
+          resolvePikeIntercept: (pike, cavalry, arrived) => this.combatResolver.resolvePikeIntercept(pike, cavalry, arrived, services()),
         });
         return {};
       case 'enemy-auto-move':
@@ -2246,6 +2247,7 @@ export class BattleController {
           getAptitudeMoveSetTo: (unit) => this.combatResolver.getUnitMoveSetTo(unit),
           applyForcedMoveDamage: (unit, damage) => this.applyNonCombatDamage(unit, damage, 'forced-move'),
           applyGhostPassDamage: (target, damage) => this.applyNonCombatDamage(target, damage, 'ghost-pass'),
+          resolvePikeIntercept: (pike, cavalry, arrived) => this.combatResolver.resolvePikeIntercept(pike, cavalry, arrived, services()),
         });
         return {};
       case 'player-tile-effect':
