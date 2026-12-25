@@ -10,7 +10,7 @@
  */
 import type { MissionDifficulty } from './MissionBalance';
 import { MISSION_DIFFICULTIES } from './MissionBalance';
-import { createMissionInstance } from './MissionSpawn';
+import { createMissionInstance, isMissionDue } from './MissionSpawn';
 import { deriveUnit } from './MissionRng';
 import type { MissionDefinition, MissionInstance, MissionPendingSpawn, MissionSyncSnapshot } from './MissionTypes';
 
@@ -171,7 +171,9 @@ export function applyChainSpawn(
         (next.pending as MissionPendingSpawn[]).push(p);
         return { snapshot: next, spawned: [] };
     }
-    if (next.missions.some(m => m.defId === req.defId)) return { snapshot: next, spawned: [] };
+    // 本季就要離場的同名任務（到期結算、或沒接取而過期）不算佔位，否則後續會被一起吃掉
+    const leaving = (m: MissionInstance): boolean => isMissionDue(m, season) || (m.status === 'OPEN' && season > m.expireSeason);
+    if (next.missions.some(m => m.defId === req.defId && !leaving(m))) return { snapshot: next, spawned: [] };
     next.rng.serial += 1;
     const inst = createMissionInstance({
         def, id: missionIdOf(next.rng.serial), saveSeed: next.rng.seed, season, spawnKey: 'chain',
