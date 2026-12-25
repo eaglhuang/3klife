@@ -44,5 +44,19 @@ export function createLifeGiftWindowSuite(): TestSuite {
         }
     });
 
+    suite.test('內建「去做一件」：練完作品寫進存檔、送禮窗回到作品清單（storage 只管說明卡已看過）', () => {
+        const dir = path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos');
+        const gift = fs.readFileSync(path.join(dir, 'LifeGiftWindow.ts'), 'utf8');
+        const panel = fs.readFileSync(path.join(dir, 'LifeSkillPracticePanel.ts'), 'utf8');
+        // 送禮窗的作品清單來自存檔的作品帳本
+        assert.isTrue(gift.indexOf('session.lifeWorks.allWorks()') >= 0, '作品清單沒接存檔');
+        // 內建練習開生活技能練習面板，練完把窗子叫回來
+        assert.isTrue(gift.indexOf('LifeSkillPracticePanel.open(') >= 0, '內建練習沒開練習面板');
+        assert.isTrue(gift.indexOf('page.show();') >= 0 && gift.indexOf('page.hide();') >= 0, '練完沒回送禮窗');
+        // 作品與經驗由練習面板寫回 session（與 storage 無關）
+        assert.isTrue(panel.indexOf('session.addPracticeWork(') >= 0, '練習作品沒寫入 session');
+        assert.isTrue(panel.indexOf('applyLifeSkillPractice(') >= 0, '練習經驗沒寫回 session');
+    });
+
     return suite;
 }
