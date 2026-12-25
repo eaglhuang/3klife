@@ -3,6 +3,7 @@
  *
  * Unity 對照：對 ViewModel 與排版表寫 EditMode 測試，不開場景。
  */
+import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -11,7 +12,7 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    aptitudeHeight, bondRects, generalDetailLayout, heroRects, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
+    aptitudeHeight, bondRects, generalDetailLayout, heroRects, heroStatTexts, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
     buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
@@ -211,6 +212,33 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals(ids.length, requests.size, '鍵數不同');
         for (const id of ids) assert.equals(GENERAL_DETAIL_TEXT[id], requests.get(generalDetailTextKey(id)), `${id} 不同`);
     });
+
+    for (const amount of [500, 25]) {
+        suite.test(`能力頁五維數值 ${amount}：文字估寬不出欄、相鄰欄不重疊`, () => {
+            const view = buildStats(ctx({ str: amount, lea: amount, int: amount, pol: amount, cha: amount, luk: 50 }));
+            const values = view.stats.slice(0, 5).map((row) => row.value);
+            if (amount === 500) assert.equals('500* 500* 500* 500* 500*', values.join(' '));
+            else assert.isTrue(values.every((v) => v.length === 2 && v.indexOf('*') < 0), values.join(' '));
+            for (const [w, h] of [[780, 1688], [1080, 2400], [768, 1024]]) {
+                const cells = heroRects(generalDetailLayout(w, h), view.capNote !== '').stats;
+                for (const labels of [['武', '統', '智', '政', '魅'], ['STR', 'LEA', 'INT', 'POL', 'CHA']]) {
+                    const spans = heroStatTexts(cells, labels, values).map((text, i) => {
+                        const labelW = estimateTextWidth(labels[i], 32);
+                        const valueW = estimateTextWidth(values[i], 48);
+                        // 同一行：標籤左緣到數字右緣；上下排：兩者置中取較寬
+                        if (text.inline) return { left: text.label.x, right: text.value.x + valueW };
+                        const half = Math.max(labelW, valueW) / 2;
+                        return { left: cells[i].x + cells[i].w / 2 - half, right: cells[i].x + cells[i].w / 2 + half };
+                    });
+                    spans.forEach((span, i) => {
+                        const cell = cells[i];
+                        assert.isTrue(span.left >= cell.x - 0.5 && span.right <= cell.x + cell.w + 0.5, `${w}×${h} ${labels[i]}${values[i]} 出欄 ${JSON.stringify(span)} / ${JSON.stringify(cell)}`);
+                        if (i > 0) assert.isTrue(spans[i - 1].right <= span.left + 0.5, `${w}×${h} 第 ${i - 1} 和 ${i} 欄重疊`);
+                    });
+                }
+            }
+        });
+    }
 
     return suite;
 }
