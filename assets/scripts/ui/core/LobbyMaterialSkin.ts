@@ -68,6 +68,16 @@ export function dressLobbyHall(screenRoot: Node): void {
     }
 }
 
+const SUB_BUTTONS = [0, 1, 2, 3, 4, 5, 6].map((i) => `BtnSub${i}`);
+
+/** The category sub menu (sortie, generals...): backdrop and its buttons. Safe to call on every refresh. */
+export function dressCityHubSubMenu(menu: Node | null | undefined): void {
+    if (!menu || menu.getComponent(MaterialPlate)) return;
+    // A plate, not the framed panel: the corner frets would sit under the title.
+    dressLobbyNode(menu, { kind: 'plate', keep: SUB_BUTTONS });
+    for (const name of SUB_BUTTONS) dressLobbyNode(menu.getChildByName(name), { kind: 'sub' });
+}
+
 /** The first-year goal banner and its go button. The button's touch box grows to the 44 css px minimum. */
 export function dressYear1Card(card: Node | null, button: Node | null): void {
     dressLobbyNode(card, { kind: 'plate', keep: ['BtnY1Next', 'Y1BarTrack'] });
