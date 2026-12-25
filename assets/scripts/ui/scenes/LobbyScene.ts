@@ -7,8 +7,7 @@ import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation } from '../core/ScreenOrientationTier';
-import { redrawsOnResize } from '../core/SelfRedrawingScreens';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -241,6 +240,7 @@ import { AcademyGradResultPage } from '../coreux/AcademyGradResultPage';
 import { AcademyGradSeqPage } from '../coreux/AcademyGradSeqPage';
 import { AcademyRivalPage } from '../coreux/AcademyRivalPage';
 import { AcademyFestivalPage } from '../coreux/AcademyFestivalPage';
+import { AcademyEventPage } from '../coreux/AcademyEventPage';
 import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
@@ -620,6 +620,8 @@ export class LobbyScene extends Component {
     private _academySessionPage: UxPage | null = null;
     private readonly _academyRivalPage = new AcademyRivalPage();
     private readonly _academyFestivalPage = new AcademyFestivalPage();
+    /** 校內事件／季事件的專用畫面（風華祭同一套配色） */
+    private readonly _academyEventPage = new AcademyEventPage();
     private readonly _academyFestivalReward = new AcademyFestivalReward();
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
@@ -2258,7 +2260,11 @@ export class LobbyScene extends Component {
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
             onChanged: () => { this._refreshCityHub(); },
-            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._closeAcademySessionPage(); },
+            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
+            eventPage: {
+                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction),
+                hide: () => this._academyEventPage.hide(),
+            },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {
                 lookup: (key: string): string => services().i18n.t(key),
@@ -6633,23 +6639,13 @@ export class LobbyScene extends Component {
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
         setOrientationReloadGate((to) => {
-            if (this._isOpeningInProgress()) return false;
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
-            // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
-            // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
-            const redrawing = new Set<string>();
-            for (const child of this._overlayChildren()) {
-                if (!child.activeInHierarchy || !redrawsOnResize(child) || redrawing.has(child.name)) continue;
-                redrawing.add(child.name);
-                names.push(child.name);
-            }
-            const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
-            // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
-            const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
-            if (to && this._hallMountsDone && allRedraw) return true;
-            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
+            if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
+            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(names);
         });
     }
 

@@ -4,6 +4,7 @@
  *
  * Unity 對照：驗證程式產生的 radial gradient 參數，不開場景。
  */
+import { burstBaseSize } from '../assets/scripts/shared/cutin/cutinBurstGlow';
 import {
     BURST_GLOW_STEPS,
     BURST_RING_RADIUS_RATIO,
@@ -74,6 +75,12 @@ export function createUltCutinBurstGlowSuite(): TestSuite {
             }
             assert.isTrue(worst < 0.4);
         }
+    });
+
+    suite.test('直拿：爆光最大直徑不到畫面寬的七成；橫拿維持跟高走', () => {
+        assert.isTrue(burstBaseSize(390, 844) * burstScaleAt(1) < 390 * 0.7);
+        assert.equals(1080, burstBaseSize(1920, 1080));
+        assert.equals(375, burstBaseSize(812, 375));
     });
 
     return suite;

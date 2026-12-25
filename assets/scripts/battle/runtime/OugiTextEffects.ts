@@ -207,9 +207,12 @@ function plus(base: OugiEffect, extra: (i: OugiEffectInput) => void, always = fa
     };
 }
 
-/** 對方主將以外、攻擊最高的一支直接除掉 */
-function removeStrongest(i: OugiEffectInput): void {
+/** 對方主將以外、攻擊最高的一支直接除掉；ambush＝先演一下伏兵殺出 */
+function removeStrongest(i: OugiEffectInput, ambush = false): void {
     const target = byAttackDesc(foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId))[0];
+    if (target && ambush) {
+        services().event.emit(EVENT_NAMES.OugiNotice, { kind: 'ambush', faction: target.faction, cells: [{ lane: target.lane, depth: target.depth }] });
+    }
     if (target) hit(i, target, target.getEffectiveMaxHp(), []);
 }
 
@@ -259,6 +262,7 @@ function repeated(effect: OugiEffect, turns: () => number): OugiEffect {
 /** 限制對方增援：turns 回合內每回合最多一隊 */
 function limitReinforcement(i: OugiEffectInput, turns: number): void {
     i.state.ougi.reinforceLimit.set(opponentOf(i.faction), guardTurns(i, turns));
+    services().event.emit(EVENT_NAMES.OugiNotice, { kind: 'reinforce-limit', faction: opponentOf(i.faction), cells: [], turns });
 }
 
 function hit(i: OugiEffectInput, unit: TroopUnit, damage: number, deltas: OugiDelta[]): void {
@@ -581,7 +585,7 @@ const zhugeLiang1: OugiEffect = (i) => {
 export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-lu-bu-5': repeated(luBu5, () => OUGI_PARAMS.luBuTurns),
     'ult-sima-yi-1': plus(simaYi1, (i) => limitReinforcement(i, OUGI_PARAMS.wolfBlockTurns), true),
-    'ult-diao-chan-4': plus(diaoChan4, (i) => echo(i, OUGI_PARAMS.poisonTurns, removeStrongest)),
+    'ult-diao-chan-4': plus(diaoChan4, (i) => echo(i, OUGI_PARAMS.poisonTurns, (again) => removeStrongest(again))),
     'ult-zhuge-liang-4': repeated(zhugeLiang4, () => OUGI_PARAMS.emptyFortTurns),
     'ult-zhang-fei-3': repeated(zhangFei3, () => OUGI_PARAMS.spearTurns),
     'ult-zhang-fei-5': zhangFei5,
@@ -603,7 +607,7 @@ export const OUGI_TEXT_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-guo-jia-1': plus(guoJia1, (i) => echo(i, OUGI_PARAMS.hasteTurns, hasteAllies), true),
     'ult-zhuge-liang-1': plus(zhugeLiang1, (i) => {
         echo(i, OUGI_PARAMS.ambushTurns, (again) => {
-            removeStrongest(again);
+            removeStrongest(again, true);
             for (const unit of foesOf(again)) again.state.ougi.marks.set(unit.id, { faction: again.faction, bonus: OUGI_PARAMS.ambushWeakBonus, turnsLeft: guardTurns(again, 1) });
         });
         echo(i, OUGI_PARAMS.ambushMoraleTurns, (again) => shakeAll(again, OUGI_PARAMS.ambushMoraleDrop));

@@ -10,6 +10,7 @@
 import type { AcademyCeremonyViewModel, CeremonySection, GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import type { AcademyFlowTextLookup, AcademyFlowViewState } from './AcademyFlowView';
 import { gradKey, gradTextOf } from './AcademyGradScreenText';
+import { POWER_DISPLAY_CAP, battleCapText } from '../../core/systems/StatLayers';
 
 export const CEREMONY_STAT_SLOTS = 5;
 /** 段落說明的行數：祈禱五維各一行，再加夾掉提示一行 */
@@ -85,7 +86,8 @@ export function academyCeremonyScreenView(input: Readonly<CeremonyScreenInput>, 
     for (let i = 0; i < CEREMONY_STAT_SLOTS; i++) {
         const row = ceremony.stats[i];
         texts[`ceremonyStatName${i}`] = row ? t(row.labelKey) : '';
-        texts[`ceremonyStatValue${i}`] = row ? String(row.value) : '';
+        // 超過戰場上限（362）的實力值顯示真實值，旁邊標小字
+        texts[`ceremonyStatValue${i}`] = row ? (row.value > POWER_DISPLAY_CAP ? `${row.value}（${battleCapText((k) => lookup(k))}）` : String(row.value)) : '';
         fills[`ceremonyStatFill${i}`] = row ? row.ratio : 0;
     }
     const lines = section ? sectionLines(section, lookup) : [];

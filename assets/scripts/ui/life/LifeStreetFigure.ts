@@ -15,8 +15,8 @@ export const STREET_FIGURE_FRAC = {
     portrait: { far: 0.0805, near: 0.23 },
 } as const;
 
-/** 沒有全身圖的路人不上街（灰圓圈拿掉）；等路人全身圖入庫再改 true */
-export const STREET_PASSERBY_READY: boolean = true;
+/** 沒有全身圖就不出現；使用者 12/22：沒圖不出現；等使用者選大頭或全身圖 */
+export const STREET_PASSERBY_READY: boolean = false;
 
 /** 腳底在 footY（畫面中心為 0）時，小人該多高 */
 export function streetFigureHeight(viewH: number, portrait: boolean, footY: number): number {

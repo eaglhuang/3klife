@@ -32,3 +32,15 @@ export function resultDetailGrowth(content: number, scroll: number, card: number
 export function stackResultRow(valueHeight: number, lineHeight: number): boolean {
     return valueHeight > lineHeight * 2.5;
 }
+
+/** 直式勝利版面的設計寬 */
+const VICTORY_PORTRAIT_DESIGN_W = 1080;
+
+/**
+ * 勝利版面用哪一種、要放大多少。戰場的設計寬固定是橫式的 1920，直拿時可見寬仍是 1920，
+ * 直式版面（1080 寬設計）要跟著放大，字和按鈕才不會只剩一半大。橫拿維持原樣。
+ */
+export function victoryPanelFit(visible: FitSize): { orientation: 'landscape' | 'portrait'; scale: number } {
+    if (!(visible.w > 0) || visible.h <= visible.w) return { orientation: 'landscape', scale: 1 };
+    return { orientation: 'portrait', scale: visible.w / VICTORY_PORTRAIT_DESIGN_W };
+}

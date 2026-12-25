@@ -50,9 +50,13 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             layout.officerCasts.forEach((r, i) => { casts[`cast${i}`] = r; });
             checkGroup('發動', casts, layout.officerPanel);
             for (const panel of [layout.menuPanel, layout.officerPanel, layout.tutorial, layout.toast]) assert.isTrue(inside(panel, safe), `面板超出 ${text(panel)}`);
-            for (const bar of [layout.bars, layout.spBar]) {
+            // 橫拿左上我方塊裡有主將頭像（officer 鈕）：那是設計上的包含，不算蓋到
+            for (const bar of [layout.bars, layout.spBar, ...(layout.topBlocks ? [layout.topBlocks.foe] : [])]) {
                 assert.isTrue(inside(bar, safe));
-                for (const [id, r] of Object.entries(buttons)) assert.isTrue(!near(bar, r, 0), `${id} 蓋到狀態條`);
+                for (const [id, r] of Object.entries(buttons)) {
+                    if (id === 'officer' && bar === layout.bars) continue;
+                    assert.isTrue(!near(bar, r, 0), `${id} 蓋到狀態條`);
+                }
             }
             if (layout.orientation === 'portrait') {
                 for (const [id, r] of Object.entries(buttons)) if (id !== 'home') assert.isTrue(!near(layout.board, r, 0), `${id} 蓋到戰場`);
@@ -62,11 +66,12 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
 
     suite.test('與示意圖的數字一致', () => {
         const a = battlePhoneLayout(844, 390, NOTCH_H)!;
-        assert.equals('191,8,434,48', text(a.bars));
-        assert.equals('669,306,128,60', text(a.buttons.endTurn));
-        assert.equals('581,286,80,80', text(a.buttons.ultimate));
-        assert.equals('121,226,408,142', text(a.officerPanel));
-        assert.equals('238,66,340,30', text(a.toast));
+        // 橫拿（2026-12-25 改版）：左上我方塊、上中回合、右上敵方塊；右下結束回合最大
+        assert.equals('47,6,208,60', text(a.bars));
+        assert.equals('657,266,140,100', text(a.buttons.endTurn));
+        assert.equals('417,278,80,80', text(a.buttons.ultimate));
+        assert.equals('163,226,408,142', text(a.officerPanel));
+        assert.equals('168,70,340,30', text(a.toast));
         const p = battlePhoneLayout(390, 844, NOTCH_V)!;
         assert.equals('0,159,390,376', text(p.board));
         assert.equals('224,738,61,60', text(p.buttons.duel));

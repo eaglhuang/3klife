@@ -128,7 +128,7 @@ interface GroundShadowRig {
   lastAlpha: number;
 }
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
-import { keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
+import { keepNameplateForKeyStatus, keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
@@ -2978,7 +2978,7 @@ export class UnitRenderer extends Component {
       let hasDebuff = false;
       const kinds = view.statusKinds;
       if (kinds) for (let i = 0; i < kinds.length; i++) { if (STATUS_ICON_DEFS[kinds[i]].isDebuff) { hasDebuff = true; break; } }
-      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff);
+      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff) || keepNameplateForKeyStatus(kinds);
       this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id), keep));
     });
     this.generalViews.forEach((view, faction) => {

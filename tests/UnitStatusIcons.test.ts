@@ -3,6 +3,8 @@
  *
  * Unity 對照：EditMode 測試 Buff 圖示列 ViewModel 的內容、排序、上限與溢出。
  */
+import { keepNameplateForKeyStatus } from '../assets/scripts/battle/shared/NameplateVisibility';
+import { buildUnitStatusContext as ctxOfMark, computeUnitStatusIcons as iconsOfMark } from '../assets/scripts/battle/shared/UnitStatusIcons';
 import { StatusEffect } from '../assets/scripts/shared/CommonEnums';
 import {
     buildUnitStatusContext, computeUnitStatusIcons, emptyStatusContext, gainedTones, newlyGainedKinds,
@@ -159,6 +161,19 @@ export function createUnitStatusIconsSuite(): TestSuite {
         assert.equals(true, e.teamAura === null);
         assert.equals(1, e.controlled?.turnsLeft);
         assert.equals(true, buildUnitStatusContext({ id: 'x', faction: 'player' }, null, []).dot === null);
+    });
+
+    suite.test('奧義標記：被盯上的部隊顯示標記圖示與剩餘回合；沒被標記的不顯示', () => {
+        const state = { ougi: { marks: new Map([['e1', { turnsLeft: 2 }]]) } };
+        const base = { attackBonus: 0, maxHpBonus: 0, shield: 0, morale: 0, moraleTurns: 0 };
+        const icons = iconsOfMark(base, ctxOfMark({ id: 'e1', faction: 'enemy' }, state, [])).icons;
+        assert.isTrue(icons.length === 1 && icons[0].kind === 'marked' && icons[0].glyph === '防' && icons[0].turns === 2);
+        assert.isTrue(iconsOfMark(base, ctxOfMark({ id: 'e2', faction: 'enemy' }, state, [])).icons.length === 0);
+    });
+
+    suite.test('滿血名牌：定身、被控制、被標記時照樣亮出；一般減益維持原規則', () => {
+        for (const k of ['stun', 'rooted', 'controlled', 'marked']) assert.isTrue(keepNameplateForKeyStatus([k]), k);
+        assert.isTrue(!keepNameplateForKeyStatus(['slow', 'morale-down']) && !keepNameplateForKeyStatus(null));
     });
 
     return suite;

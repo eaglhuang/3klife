@@ -171,9 +171,9 @@ export function percentStatOf(general: object, key: LayeredStatKey): number | un
     return raw === undefined ? undefined : Math.min(BATTLE_STAT_CAP, Math.round(raw));
 }
 
-/** 百分制值換成畫面實力值（共用算法，StatPower 讀這裡）：× POWER_PER_BATTLE_STAT 取整，上限 POWER_DISPLAY_CAP */
+/** 百分制值換成實力值（共用算法，StatPower 讀這裡）：× POWER_PER_BATTLE_STAT 取整，不截頂（真實值；戰場上限另標） */
 export function percentToPower(percent: number): number {
-    return Math.min(POWER_DISPLAY_CAP, Math.round(percent * POWER_PER_BATTLE_STAT));
+    return Math.round(percent * POWER_PER_BATTLE_STAT);
 }
 
 /** 戰力分數取整（畫面顯示用） */
@@ -181,15 +181,12 @@ export function roundPower(value: number): number {
     return Math.round(value);
 }
 
-/** 畫面顯示的實力值 */
+/** 畫面顯示的實力值（真實值，不截頂；超過戰場上限請另用 battleCapNote 標註） */
 export function powerStatOf(general: object, key: LayeredStatKey): number | undefined {
     const layer = statLayerOf(general);
-    if (layer === 'academy') {
-        const stored = storedOf(loose(general), key);
-        return stored === undefined ? undefined : Math.min(POWER_DISPLAY_CAP, stored);
-    }
+    if (layer === 'academy') return storedOf(loose(general), key);
     const raw = rawPercentStat(loose(general), key, layer);
-    return raw === undefined ? undefined : Math.min(POWER_DISPLAY_CAP, Math.round(raw * POWER_PER_BATTLE_STAT));
+    return raw === undefined ? undefined : Math.round(raw * POWER_PER_BATTLE_STAT);
 }
 
 /** 已是戰鬥值（戰場單位身上的數字）→ 畫面實力值 */
@@ -205,11 +202,33 @@ function cappedMark(lookup?: CappedLookup): string {
     return text && text !== STAT_CAPPED_KEY ? text : '滿';
 }
 
-/** 名冊武將某一項的顯示文字（實力值，截頂時加「滿」）；缺值回 undefined */
-export function powerStatText(general: object, key: LayeredStatKey, lookup?: CappedLookup): string | undefined {
+/** 某一項的顯示文字（實力值，只回數字）；缺值回 undefined */
+export function powerStatText(general: object, key: LayeredStatKey): string | undefined {
     const value = powerStatOf(general, key);
+    return value === undefined ? undefined : String(value);
+}
+
+/** 畫面一格的實力值＋上限標註：寬欄「500（戰場上限 362）」，窄欄「500*」（該頁需配一行說明）；沒超過就只有數字 */
+export function powerStatDisplay(general: object, key: LayeredStatKey, lookup?: CappedLookup, style: 'inline' | 'star' = 'inline'): string | undefined {
+    const value = powerStatText(general, key);
     if (value === undefined) return undefined;
-    return isStatCapped(general, key) ? `${value} ${cappedMark(lookup)}` : String(value);
+    if (!isStatCapped(general, key)) return value;
+    return style === 'star' ? `${value}*` : `${value}（${battleCapNote(general, key, lookup)}）`;
+}
+
+/** 戰場上限的數字（畫面標註用，等於戰場能顯示的最大實力值） */
+export const BATTLE_CAP_DISPLAY = POWER_DISPLAY_CAP;
+/** 超過戰場上限時旁邊標的小字（「戰場上限 362」）；沒超過回 undefined。翻譯鍵未落地用中文備援 */
+export const BATTLE_CAP_KEY = 'ui.general.stat.battle_cap';
+export function battleCapNote(general: object, key: LayeredStatKey, lookup?: CappedLookup): string | undefined {
+    return isStatCapped(general, key) ? battleCapText(lookup) : undefined;
+}
+
+/** 「戰場上限 362」文字（不看數值；呼叫端已判定超過時用）；翻譯鍵未落地用中文備援 */
+export function battleCapText(lookup?: CappedLookup): string {
+    const text = lookup?.(BATTLE_CAP_KEY);
+    const template = text && text !== BATTLE_CAP_KEY ? text : '戰場上限 {0}';
+    return template.replace('{0}', String(BATTLE_CAP_DISPLAY));
 }
 
 /** 戰場單位數值的顯示文字（碰到上限即標「滿」） */
@@ -218,11 +237,9 @@ export function battlePowerText(battleValue: number, lookup?: CappedLookup): str
     return battleValue >= BATTLE_STAT_CAP ? `${value} ${cappedMark(lookup)}` : String(value);
 }
 
-/** 這一項是否超過上限被截（畫面標「滿」） */
+/** 這一項的實力值是否超過戰場上限（超過時畫面標「戰場上限」，數值本身仍是真實值） */
 export function isStatCapped(general: object, key: LayeredStatKey): boolean {
-    const layer = statLayerOf(general);
-    if (layer === 'academy') return (storedOf(loose(general), key) ?? 0) > POWER_DISPLAY_CAP;
-    return (rawPercentStat(loose(general), key, layer) ?? 0) > BATTLE_STAT_CAP;
+    return (powerStatOf(general, key) ?? 0) > POWER_DISPLAY_CAP;
 }
 
 /** 天生根基（百分制）：只在名冊／屬性頁顯示；大數值層讀 dualLayerStats，沒有就是 undefined */

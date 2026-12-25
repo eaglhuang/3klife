@@ -59,6 +59,16 @@ export function mayApplyHallOrientation(hallReady: boolean, activeHostNames: rea
     return to === 'landscape' && activeHostNames.some((n) => tierOf(n, table) === 'landscape');
 }
 
+/**
+ * 開場流程中能不能換設計尺寸：只有最上面那頁自己會換版面（例如首戰前的出征編制）才放行，其餘開場步驟照舊按住。
+ * 只管設計尺寸；大廳重載在開場中一律不准（由呼叫端擋），步驟不會丟。
+ */
+export function mayRotateDuringOpening(activeHostNames: readonly string[], rebuildsInPlace: (hostName: string) => boolean): boolean {
+    const blockers = activeHostNames.filter((n) => !HALL_IDLE_HOSTS.has(n));
+    const top = blockers[blockers.length - 1];
+    return top !== undefined && rebuildsInPlace(top);
+}
+
 /** Whether the lobby may reload for a rotation now: mounts finished, no opening step running, nothing but the hall on screen. */
 export function canReloadHall(mountsDone: boolean, openingInProgress: boolean, activeHostNames: readonly string[]): boolean {
     return mountsDone && !openingInProgress && isHallIdle(activeHostNames);

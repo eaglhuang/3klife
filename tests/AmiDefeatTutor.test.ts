@@ -507,8 +507,8 @@ export function createAmiDefeatTutorSuite(): TestSuite {
         const registry = read('assets/resources/ui-spec/themes/theme-registry.json');
         assert.isFalse(/"popup\.detail\.bg"\s*:/.test(registry), 'theme-registry 的 settle 家族不可綁 popup.detail.bg（會蓋成 #F6E7C1 米色）');
         const skin = JSON.parse(read('assets/resources/ui-spec/skins/result-popup-default.json')).slots;
-        assert.equals('#241810', skin['popup.detail.bg'].color);
-        assert.equals('#160F09', skin['popup.card.bg'].color);
+        assert.equals('#1A3F82', skin['popup.detail.bg'].color);
+        assert.equals('#0D2952', skin['popup.card.bg'].color);
     });
 
     suite.test('結算窗對比：阿米氣泡、戰報面板、標題與明細字對底色 ≥ 4.5:1', () => {

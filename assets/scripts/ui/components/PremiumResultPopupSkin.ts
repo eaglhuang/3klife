@@ -3,15 +3,17 @@
  * PremiumResultPopupSkin — 橫屏戰果彈窗（勝利、敗北、平手）的尊爵外觀。
  * 只管外觀：版位、事件與文字仍是原本的節點；共用元件載不到時保留原本畫面。
  */
-import { Color, Graphics, Label, Node, sys, Tween, tween, UITransform, view } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, sys, Tween, tween, UITransform, view } from 'cc';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { currentScreenCssScale } from '../core/ReadableText';
+import { layoutMaterialSprite, type MaterialRegion } from '../core/MaterialPlateLogic';
 import { dressPremiumFrame, dressPremiumPlate, hidePremiumBackground } from '../core/PremiumPageSkin';
-import { PremiumKit } from './PremiumKit';
+import { PremiumKit, premiumSprite } from './PremiumKit';
 import { PremiumProgressBar } from './PremiumProgressBar';
 
 const PANEL = 'PremiumPanel';
 const BAR = 'PremiumBar';
+const BOARD = 'PremiumBoard';
 /** 字的下限（螢幕 CSS px） */
 const MIN_FONT_CSS_PX = 11;
 
@@ -63,10 +65,40 @@ function paintPanel(node: Node, fill: string, framed: boolean): void {
     if (framed) void dressPremiumFrame(node);
 }
 
-/** 寶藍底板＋共用金框；framed=false 只鋪底（小格子） */
+/** Nine-slice sapphire board with the gilt rim (baked panel atlas); it replaces the drawn fill and frame. */
+function boardPanel(node: Node, frame: SpriteFrame, region: MaterialRegion, unit: number): void {
+    const size = node.getComponent(UITransform);
+    if (!size || !node.isValid) return;
+    hidePremiumBackground(node);
+    const art = artUnder(node, BOARD);
+    art.parent?.setSiblingIndex(0);
+    const sprite = premiumSprite(art, 'Sprite');
+    sprite.type = Sprite.Type.SLICED;
+    sprite.spriteFrame = frame;
+    const layout = layoutMaterialSprite(region, size.width, size.height, unit);
+    sprite.node.getComponent(UITransform)!.setContentSize(layout.width, layout.height);
+    sprite.node.setScale(layout.scale, layout.scale, 1);
+    sprite.node.setPosition(layout.x, layout.y, 0);
+    art.setPosition(size.width * (0.5 - size.anchorX), size.height * (0.5 - size.anchorY), 0);
+}
+
+/**
+ * framed＝金鈦寶藍九宮格板（素材載不到就退回寶藍底＋共用金框）；
+ * framed=false 只鋪底（小格子）
+ */
 export async function dressResultPanel(node: Node | null | undefined, fill: string, framed = true): Promise<void> {
-    if (!node || !(await PremiumKit.load()) || !node.isValid) return;
-    keepDressed(node, () => paintPanel(node, fill, framed));
+    if (!node) return;
+    const kit = await PremiumKit.load();
+    if (!kit || !node.isValid) return;
+    const region = framed ? kit.material?.('titan')?.regions?.panel : undefined;
+    const frame = region ? await kit.materialFrame('titan', 'panel', 'normal') : null;
+    if (!node.isValid) return;
+    if (region && frame) {
+        const pxPerCss = kit.manifest.kit.texturePxPerCssPx;
+        keepDressed(node, () => boardPanel(node, frame, region, 1 / (pxPerCss * currentScreenCssScale())));
+    } else {
+        keepDressed(node, () => paintPanel(node, fill, framed));
+    }
 }
 
 /** 共用按鈕材質；原本的深金風底圖與按鈕換圖關掉，點擊事件不動 */

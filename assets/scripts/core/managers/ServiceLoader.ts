@@ -651,6 +651,7 @@ export class ServiceLoader {
         if (this.generalGrantHost) this.localApi.registerRewardEffect('general', createGeneralGrantHandler(this.generalGrantHost));
         this.localApi.setRewardAuthority(this.session.rewardAuthority());
         this.session.setRewardApi(this.localApi.api);
+        this.session.setRewardReady(() => this.loadRewardConfig());
         // 任務 base（PROG-2-9209 QST-M）：定義與實例狀態；academy 種類 adapter 先掛預設（A0 接學府結業評級時再換），結算走 reward.claim、占用走 occupancy.*
         this.localApi.setQuestConfig(this.questConfig);
         this.localApi.setQuestAuthority(this.session.questAuthority());
@@ -791,6 +792,17 @@ export class ServiceLoader {
         } catch (e) {
             UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] gene-dictionary.json 載入失敗，宿命建議退回只看五維:', e);
         }
+    }
+
+    private rewardConfigLoad: Promise<void> | null = null;
+
+    /** 只載獎勵表（登入類獎勵在大廳讀檔當下就要發，不能等整批規則表）；併發共用一次，失敗下次重試 */
+    public loadRewardConfig(): Promise<void> {
+        if (this.rewardConfig !== DEFAULT_REWARD_CONFIG) return Promise.resolve();
+        this.rewardConfigLoad ??= this.resource.loadJson<unknown>(REWARD_CONFIG_JSON)
+            .then((raw) => { if (raw) { this.rewardConfig = normalizeRewardConfig(raw); this.applyRewardConfig(); } })
+            .finally(() => { this.rewardConfigLoad = null; });
+        return this.rewardConfigLoad;
     }
 
     /** 載入血統規則資料表（適性繼承、門風契合 K、生平閱歷白因子，PROG-2-9168）；單表失敗時退回預設值 */

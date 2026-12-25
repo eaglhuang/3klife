@@ -4495,6 +4495,7 @@ export class GameSession implements AcademyRecordPort {
     private async _claimFirstBattleTickets(): Promise<number> {
         if (this._firstBattleTicketGranted || !this._rewardApi) return 0;
         const claim = firstBattleTicketClaim();
+        await this._awaitRewardReady();
         try {
             const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
             if (isApiFail(res)) {
@@ -4546,6 +4547,7 @@ export class GameSession implements AcademyRecordPort {
         let ok = true;
         // Streak bundle part of this grant only (the streak note shows it, not the day's total)
         let streakAmount = 0;
+        await this._awaitRewardReady();
         for (const claim of claims) {
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
@@ -4615,6 +4617,7 @@ export class GameSession implements AcademyRecordPort {
                 try { await io.invoke('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source }); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
                 continue;
             }
+            await this._awaitRewardReady();
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
                 if (isApiFail(res)) console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`);
@@ -4686,6 +4689,19 @@ export class GameSession implements AcademyRecordPort {
     /** 綁共通 API（PROG-2-9205）：戰後里程碑獎勵經它走 reward.claim */
     public setRewardApi(api: IApiClient | null): void {
         this._rewardApi = api;
+    }
+
+    /** 獎勵表就緒等待（ServiceLoader 綁）：冷啟動讀檔當下表還沒載入，登入類 reward.claim 要先等它，否則回 E321 漏發 */
+    private _rewardReady: (() => Promise<void>) | null = null;
+
+    public setRewardReady(ready: (() => Promise<void>) | null): void {
+        this._rewardReady = ready;
+    }
+
+    /** 載入失敗只記警告，後續 claim 照舊回失敗（不記 grantKey、不標已領） */
+    private async _awaitRewardReady(): Promise<void> {
+        if (!this._rewardReady) return;
+        try { await this._rewardReady(); } catch (error) { console.warn('[GameSession] 獎勵表載入失敗', error); }
     }
 
     /** 任務 base 的權威狀態 port（PROG-2-9209） */

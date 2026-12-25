@@ -169,7 +169,7 @@ export function formatAptitudeMap(
 }
 
 export function resolveStat(config: GeneralConfig, key: string): number | undefined {
-    // 五維回百分制戰鬥值（評級、定位等計算用）；畫面顯示的大數值另走 powerStatText
+    // 五維回百分制戰鬥值（評級、定位等計算用）；畫面顯示的大數值另走 powerStatDisplay
     if ((LAYERED_STAT_KEYS as readonly string[]).includes(key)) return percentStatOf(config, key as LayeredStatKey);
     const nested = (config.stats as Record<string, number> | undefined)?.[key];
     if (nested !== undefined) return nested;
