@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { findButtonVisible, findPagesToClose, planVisit, FIND_BUTTON_SHOW_PAGES } from '../assets/scripts/ui/life/LifeFindButtonPages';
+import { findButtonVisible, findPagesToClose, planVisit, visitSceneOf, FIND_BUTTON_SHOW_PAGES } from '../assets/scripts/ui/life/LifeFindButtonPages';
 import { layoutBottomRow, layoutFindButton, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 
 const ROOT = path.join(__dirname, '..');
@@ -48,9 +48,45 @@ export function createLifeFindButtonWireSuite(): TestSuite {
     });
 
     suite.test('要放的頁面（全城圖、作品、市集、公示欄、馬廄、劇情、雜貨店）不擋找人鈕', () => {
-        for (const n of FIND_BUTTON_SHOW_PAGES) {
+        for (const n of FIND_BUTTON_SHOW_PAGES.filter((p) => p !== 'LifeLettersPage')) {
             assert.isTrue(findButtonVisible({ ...base, openNames: [n] }), n);
         }
+    });
+
+    suite.test('來信頁開著時隱藏找人鈕，關掉恢復；看戲仍會關掉它', () => {
+        assert.isFalse(findButtonVisible({ ...base, openNames: ['LifeLettersPage'] }));
+        assert.isTrue(findButtonVisible(base));
+        assert.equals('["LifeLettersPage"]', JSON.stringify(findPagesToClose(['LifeLettersPage'])));
+    });
+
+    suite.test('看戲：先收疊著的頁面再找戲，沒戲可看才提示', () => {
+        const body = SCENE_SRC.slice(SCENE_SRC.indexOf('private watchShow('), SCENE_SRC.indexOf('private tickShowEntry('));
+        const close = body.indexOf('this.closeFindStack()');
+        assert.isTrue(close >= 0 && close < body.indexOf('this.noShowHint()'));
+        assert.isTrue(body.indexOf('this.visitLife(spot.leadLifeId, true, spot.sceneId)') > 0);
+        assert.isTrue(SCENE_SRC.indexOf('!forShow && ENCOUNTER_SCENES.has(sceneId)') > 0);
+    });
+
+    suite.test('看戲：戲在書肆、領頭人原本要去別店 → 目的地是戲的場景（街上那場戲），不是書肆', () => {
+        // 領頭人在街上（mkt_street），他的店選擇是書肆（mkt_bookshop）；戲在街上
+        const plan = planVisit('lead', [{ id: 'lead', sceneId: 'mkt_street' }], () => 'mkt_bookshop', []);
+        assert.isTrue(plan.kind === 'scene');
+        if (plan.kind !== 'scene') return;
+        assert.equals('mkt_street', visitSceneOf(plan, 'mkt_street'));
+        // 沒指定戲的場景（一般帶我去）仍照他的店選擇
+        assert.equals('mkt_bookshop', visitSceneOf(plan));
+    });
+
+    suite.test('看戲去的場景由 visitSceneOf 決定（LifeProtoScene 接線守衛）', () => {
+        const visit = SCENE_SRC.slice(SCENE_SRC.indexOf('private visitLife('), SCENE_SRC.indexOf('private closeFindStack('));
+        assert.isTrue(visit.indexOf('const sceneId = visitSceneOf(plan, toScene);') > 0);
+    });
+
+    suite.test('大街疊上來時提示條抬到最上層（壓在 StreetLayer 之上）', () => {
+        const entry = read('assets/scripts/ui/life/cocos/LifeStreetEntry.ts');
+        const add = entry.indexOf('this.canvas.addChild(layer);');
+        const toast = entry.indexOf("getChildByName('ToastContainer')?.setSiblingIndex(this.canvas.children.length - 1)");
+        assert.isTrue(add > 0 && toast > add);
     });
 
     suite.test('帶我去要關的頁面只挑疊著的要放頁，順序固定', () => {

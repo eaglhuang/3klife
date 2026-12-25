@@ -340,6 +340,8 @@ export class LifeStreetEntryButton extends Component {
             const layer = new Node(LAYER_NODE);
             layer.layer = Layers.Enum.UI_2D;
             this.canvas.addChild(layer);
+            // 提示條（ToastContainer）要壓在大街之上：大街疊上來時把它抬到最上層（同 AcademyFestivalPage 做法）
+            this.canvas.getChildByName('ToastContainer')?.setSiblingIndex(this.canvas.children.length - 1);
             const scene = layer.addComponent(LifeProtoScene);
             scene.init(
                 (k, ...a) => s.i18n.t(k, ...a),

@@ -77,6 +77,51 @@ export function createAcademyRivalPageSuite(): TestSuite {
         assert.isFalse(await shown!);
     });
 
+    suite.test('直→橫→直不收掉：Promise 只 resolve 一次、進度保留、橫屏重按繼續不重複結算', async () => {
+        let rp: { render: () => void } = { render: () => undefined };
+        let cur = { width: PHONE.width, height: PHONE.height };
+        let items: UxItem[] = [];
+        let press: (a: string) => void = () => undefined;
+        let destroyed = 0;
+        const page = new AcademyRivalPage(true, (_p, draw, onAction) => {
+            press = onAction;
+            rp = {
+                render: () => { items = draw({ ...cur, portrait: cur.height > cur.width, insets: { left: 0, right: 0, top: 0, bottom: 0 } }).items; },
+            };
+            return {
+                node: { isValid: true, destroy: () => { destroyed++; }, on: () => undefined } as never,
+                show: () => undefined, hide: () => undefined,
+                render: rp.render,
+            };
+        }, (_ms, onTick) => { onTick(0.5); return () => undefined; });
+        const original = view.getVisibleSize;
+        (view as { getVisibleSize: unknown }).getVisibleSize = () => PHONE;
+        let shown: Promise<boolean> | null = null;
+        try { shown = page.show({} as never, input(), { lookup }); } finally { (view as { getVisibleSize: unknown }).getVisibleSize = original; }
+        let resolved = 0;
+        const result = shown!.then((v) => { resolved++; return v; });
+        const flush = async (): Promise<void> => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+        press('next');
+        assert.isTrue(texts(items).includes('勝利！'), 'a-win-before');
+        cur = { width: 1920, height: 1080 };
+        rp.render();
+        await flush();
+        assert.isTrue(page.open, 'b-open-landscape');
+        assert.equals(0, resolved);
+        assert.equals(0, destroyed);
+        assert.equals('繼續', buttons(items)[0].label);
+        cur = { width: PHONE.width, height: PHONE.height };
+        rp.render();
+        assert.isTrue(texts(items).includes('勝利！'), 'c-win-after-back');
+        press('next');
+        assert.isTrue(await result, 'd-continue');
+        press('next');
+        assert.isFalse(page.open, 'e-closed');
+        await flush();
+        assert.equals(1, resolved);
+        assert.equals(1, destroyed);
+    });
+
     suite.test('勁敵 Q 版：核可清單的圖都在、同陣營、固定不變、不會是學生本人', () => {
         const dir = path.join(__dirname, '..', 'assets', 'resources', 'sprites', 'generals', 'chibi');
         for (const ids of Object.values(RIVAL_CHIBI_BY_FACTION)) for (const id of ids) {

@@ -16,6 +16,8 @@ export interface LifeFindButtonOptions {
     onTap: () => void;
     /** 要避開的矩形（左下角座標，x 為左緣），例如底部操作列、小地圖 */
     avoid?: Rect[];
+    /** 底部保留比例（0～1，依高度）：整條底部操作列讓出，找人鈕會落在它上方靠右 */
+    bottomReserve?: number;
 }
 
 export interface LifeFindButtonHandle {
@@ -68,11 +70,13 @@ export class LifeFindButton {
         label.string = opts.t(FIND_TEXT_KEY);
         let avoid: Rect[] = opts.avoid ?? [];
         let visible = true;
+        const reserve = opts.bottomReserve ?? 0;
 
         const relayout = (nw: number, nh: number, nextAvoid?: Rect[]): void => {
             if (nextAvoid) avoid = nextAvoid;
             if (!node.isValid) return;
-            const box = layoutFindButton(nw, nh, avoid);
+            const bottomStrip: Rect[] = reserve > 0 ? [{ x: -nw / 2, y: -nh / 2, w: nw, h: nh * reserve }] : [];
+            const box = layoutFindButton(nw, nh, [...avoid, ...bottomStrip]);
             placeBox(node, box.x, box.y, box.w, box.h);
             placeBox(art, 0, 0, box.w, box.h);
             drawFindPill(g, box.w, box.h);

@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TOAST_PLACEMENT, canDismissImportant, importantHoldSec, toastLevelOf, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
+import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
 export function createToastPlacementSuite(): TestSuite {
     const suite = new TestSuite('ToastPlacement (提示位置與重要等級 PROG-2-10311)');
@@ -60,6 +60,25 @@ export function createToastPlacementSuite(): TestSuite {
         assert.isFalse(/dim\.on\(Node\.EventType/.test(src), '暗幕節點不可掛觸控監聽（會吃掉底下的點擊）');
         assert.isTrue(/input\.on\(Input\.EventType\.TOUCH_END/.test(src), '收掉提示改走全域放開事件');
         assert.isTrue(/_hideDim\(\): void \{\s*this\._bindDismissInput\(false\)/.test(src), '暗幕關閉時必須解除全域監聽');
+    });
+
+    suite.test('學府手機直式：只有一般提示下移，全域常數與其他畫面不變（學府關閉即還原）', () => {
+        const W = 412, H = 892;
+        const base = toastOffsetFromCenter('normal', W, H);
+        assert.isTrue(Math.abs(base.y - H * (0.5 - TOAST_PLACEMENT.portraitNormalTopRatio)) < 1e-9, '預設直式位置不變');
+        const acad = toastOffsetFromCenter('normal', W, H, TOAST_PLACEMENT, true);
+        assert.isTrue(Math.abs(acad.y - H * (0.5 - ACADEMY_MOBILE_PORTRAIT_TOP_RATIO)) < 1e-9, '學府直式一般提示改用學府比例');
+        assert.isTrue(acad.y < base.y, '學府位置比預設低（離頂端更遠）');
+        const landscape = toastOffsetFromCenter('normal', 1920, 1080, TOAST_PLACEMENT, true);
+        assert.isTrue(Math.abs(landscape.y - 1080 * (0.5 - TOAST_PLACEMENT.normalTopRatio)) < 1e-9, '橫式不受學府偏移影響');
+        const important = toastOffsetFromCenter('important', W, H, TOAST_PLACEMENT, true);
+        assert.isTrue(Math.abs(important.y) < 1e-9, '重要提示仍在正中央');
+        assert.equals(0.25, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, '學府直式比例');
+        assert.isFalse(isAcademyMobileToastOn(), '預設關閉');
+        setAcademyMobileToastOn(true);
+        assert.isTrue(isAcademyMobileToastOn(), '學府頁面開啟時標記為開');
+        setAcademyMobileToastOn(false);
+        assert.isFalse(isAcademyMobileToastOn(), '離開學府時還原');
     });
 
     return suite;

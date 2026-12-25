@@ -10,6 +10,7 @@
 import { uxFitText, uxFrame, uxTextWidth, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import type { AcademyGradResult, AcademyGradScreen, AcademyGradStat, AcademyGradView } from './AcademyGradLayout';
 import { BUTTON, CARD, SKIN, PILL, flat, glyph, type GlyphName } from './AcademyMobileSkin';
+import { statIconPath } from './AcademyMobileLayout';
 
 const BG = 'life/scenes/edu_academy';
 const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -175,6 +176,8 @@ function statCard(out: UxItem[], stats: readonly AcademyGradStat[], cols: number
         const sy = r.y + Math.floor(i / cols) * STAT_H;
         out.push({ k: 'dot', color: SKIN.stat[key], ...rect(sx + colW / 2 - 13, sy + 6, 26, 26) });
         out.push(...glyph(key as GlyphName, rect(sx + colW / 2 - 9, sy + 10, 18, 18), SKIN.white, 0.12));
+        // 共用扁平圖示疊在原色圓上（同 AcademyMobileLayout.statIcon）；缺圖就露出上面的原畫法
+        out.push({ k: 'image', path: statIconPath(key), bright: 1, fit: 'contain', ...rect(sx + colW / 2 - 9, sy + 10, 18, 18) });
         txt(out, s.label, FONT, SKIN.ink, rect(sx + 1, sy + 34, colW - 2, 22));
         txt(out, String(s.value), 24, SKIN.stat[key], rect(sx + 1, sy + 56, colW - 2, 28));
         const bw = colW - 14;

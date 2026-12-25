@@ -8,6 +8,8 @@
  * full：升級或拿到成品，沿用結算頁既有的等級變化與成品說明。
  */
 
+import type { RewardGoods } from '../../reward/RewardScreenLogic';
+
 export type PracticeRewardTier = 'none' | 'light' | 'full';
 
 export interface PracticeRewardFacts {
@@ -32,3 +34,19 @@ export function lightCountUp(total: number, p: number): number {
 
 /** 輕量演出長度（秒） */
 export const LIGHT_REWARD_SEC = 1;
+
+/** 統一領獎的物品列（只顯示；發放已在 GameSession 完成）。沒有升級、沒有成品就回空陣列 */
+export interface PracticeGoodsFacts {
+    readonly leveledUp: boolean;
+    readonly levelBefore: number;
+    readonly levelAfter: number;
+    readonly skillNameKey: string;
+    readonly product: { readonly nameKey: string; readonly count: number } | null;
+}
+
+export function practiceRewardGoods(f: PracticeGoodsFacts): RewardGoods[] {
+    const rows: RewardGoods[] = [];
+    if (f.leveledUp) rows.push({ kind: 'skill', nameKey: f.skillNameKey, fromLevel: f.levelBefore, toLevel: f.levelAfter });
+    if (f.product && f.product.count > 0) rows.push({ kind: 'product', nameKey: f.product.nameKey, count: f.product.count });
+    return rows;
+}

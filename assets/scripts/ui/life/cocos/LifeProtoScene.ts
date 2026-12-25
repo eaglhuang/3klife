@@ -160,7 +160,7 @@ import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
 import { buildThreads, LifeChatReadMemory, LifeLetterReplies, replyToLetter, type LifeChatLines, type LifeChatSource } from '../LifeChatModel';
-import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
+import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit, visitSceneOf } from '../LifeFindButtonPages';
 import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
 import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
@@ -1505,11 +1505,14 @@ export class LifeProtoScene extends Component {
         });
     }
 
-    /** 有戲可看的地方：打烊的店不算，目前場景排第一，再來大街 */
+    /** 有戲可看的地方：打烊的店、店內畫面（小人收起，演了看不到）不算；目前場景只算人在畫面上的，排第一，再來大街 */
     private showSpots(): { sceneId: string; leadLifeId: string }[] {
         const rank = (id: string): number => (id === this.practiceSceneId ? 0 : id === STREET_SCENE_ID ? 1 : 2);
-        return (this.story?.theaterSpots(false) ?? [])
-            .filter((s) => s.sceneId === STREET_SCENE_ID || !this.venueClosedNow(s.sceneId))
+        const here = this.practiceSceneId;
+        const onStage = (this.story?.theaterSpots(true) ?? []).filter((s) => s.sceneId === here);
+        const away = (this.story?.theaterSpots(false) ?? []).filter((s) => s.sceneId !== here);
+        return onStage.concat(away)
+            .filter((s) => s.sceneId === STREET_SCENE_ID || (!sceneArtPath(s.sceneId) && !this.venueClosedNow(s.sceneId)))
             .sort((a, b) => rank(a.sceneId) - rank(b.sceneId));
     }
 
@@ -1519,11 +1522,13 @@ export class LifeProtoScene extends Component {
 
     /** 看戲：leadLifeId 有給就去他那裡，沒給挑第一個有戲的地方 */
     private watchShow(leadLifeId?: string): void {
+        // 先收掉疊著的來信等頁面：沒戲可看也要回到畫面看得到提示，不能停在來信頁
+        this.closeFindStack();
         const spots = this.showSpots();
         const spot = spots.filter((s) => s.leadLifeId === leadLifeId)[0] ?? spots[0];
         if (!spot) { this.noShowHint(); return; }
-        this.closeFindStack();
-        if (spot.sceneId !== this.practiceSceneId && !this.visitLife(spot.leadLifeId)) return;
+        // 看戲過去時不開奇遇面板，不然面板蓋住、戲演不起來
+        if (spot.sceneId !== this.practiceSceneId && !this.visitLife(spot.leadLifeId, true, spot.sceneId)) return;
         this.pendingShow = { sceneId: spot.sceneId, left: 4 };
     }
 
@@ -2150,12 +2155,13 @@ export class LifeProtoScene extends Component {
         this.showHintLine(this.tOrZh(key, LIFE_WHEREABOUTS_ZH[key] ?? key));
     }
 
-    private visitLife(lifeId: string): boolean {
+    /** toScene＝看戲時戲所在的場景：一定切到那裡（不再依領頭人的店選擇改去別處，否則戲演不起來） */
+    private visitLife(lifeId: string, forShow = false, toScene?: string): boolean {
         const plan = planVisit(lifeId, this.actors.map((x) => ({ id: x.id, sceneId: x.sceneId })),
             (id) => this.venueChoiceOf(id, this.snapshot), this.opts.roster?.awayIds ?? []);
         if (plan.kind === 'away') { this.findHint('life.find.visit.away'); return false; }
         if (plan.kind === 'none') { this.findHint('life.find.visit.none'); return false; }
-        const sceneId = plan.sceneId;
+        const sceneId = visitSceneOf(plan, toScene);
         if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return false; }
         // 切過去前先關掉下面疊著的頁面（找人頁自己已關）
         this.closeFindStack();
@@ -2164,7 +2170,7 @@ export class LifeProtoScene extends Component {
         if (!r.ok) { this.findHint('life.find.visit.failed'); return false; }
         this.onSwitched(r);
         this.panel.refresh();
-        if (ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);
+        if (!forShow && ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);
         this.refreshFindButton();
         return true;
     }

@@ -5,14 +5,15 @@
 import type { Node } from 'cc';
 import { rewardNotice, type RewardAffinity } from '../../core/reward/RewardScreenLogic';
 import { RewardScreen, type RewardScreenDeps } from '../core/RewardScreen';
-import { academyFestivalNameOf } from './AcademyFestivalLayout';
+import { ACADEMY_FESTIVAL_GENERIC_NAME_KEY, academyFestivalNameOf } from './AcademyFestivalLayout';
 
 export class AcademyFestivalReward {
     private _screen: RewardScreen | null = null;
 
     public async show(parent: Node, knowledge: number, affinity: readonly RewardAffinity[], deps: RewardScreenDeps): Promise<void> {
+        const generic = deps.tr(ACADEMY_FESTIVAL_GENERIC_NAME_KEY, '教官');
         const notice = rewardNotice('festival', { knowledge }, [], 'town',
-            affinity.map((entry) => ({ ...entry, name: academyFestivalNameOf(entry.generalId) })));
+            affinity.map((entry) => ({ ...entry, name: academyFestivalNameOf(entry.generalId, generic) })));
         if (!notice) return;
         this.close();
         const screen = this._screen = new RewardScreen(parent, deps);

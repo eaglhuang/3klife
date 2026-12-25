@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
 import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
-import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
+import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
@@ -242,7 +242,7 @@ export class ToastMessage extends UIPreviewBuilder {
     if (widget) widget.enabled = false;
     const size = this.node.getComponent(UITransform)?.contentSize;
     // 中央提示：畫面正中（棋盤與底排之間），不走頂部偏移
-    const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT);
+    const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT, isAcademyMobileToastOn());
     const base = this._rootBasePos ?? root.position.clone();
     this._rootBasePos = new Vec3(o.x, o.y, base.z);
     root.setPosition(this._rootBasePos);

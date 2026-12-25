@@ -1,7 +1,7 @@
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
-import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt } from '../core/OrientationSceneReload';
+import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
@@ -245,8 +245,9 @@ import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGra
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
 import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
-import { retreatDelta } from '../../core/outing/OutingRetreat';
-import { clearInflight, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+import { retreatDelta, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
+import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
+import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
@@ -530,6 +531,9 @@ const { ccclass } = _decorator;
 
 
 
+
+/** 結緣／祠堂彈窗的底部按鈕列高度（占彈窗高的比例）；找人鈕讓開這一列，落在它上方靠右 */
+const FIND_ABOVE_BOTTOM_ROW = 0.16;
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -838,6 +842,8 @@ export class LobbyScene extends Component {
     private _sandtableTerritoryPanel: SandtableTerritoryComposite | null = null;
     /** 人物頁目前分頁；DS3 分頁切換會帶 Record 等非預覽分頁，所以用完整的 TabKey */
     private _characterDs3ActiveTab: TabKey = 'Overview';
+    /** 命分頁時收起的能力頁側欄是否由我們收的（離開命分頁再還原，不動其他地方藏的鈕） */
+    private _ds3StatsSideHidden = false;
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
     private _giftPanel: GiftPickPanel | null = null;
@@ -1593,6 +1599,7 @@ export class LobbyScene extends Component {
             lookup: (key: string, ...args: string[]): string => services().i18n.t(key, ...args),
         });
         await this._officerPanels.mount();
+        rebuildOnRotate(this._officerPanels.pageHost, () => { this._officerPanels?.refresh(); });
         const refresh = (): void => { this._refreshOfficerHud(); };
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
@@ -1732,7 +1739,8 @@ export class LobbyScene extends Component {
         });
         await shrine.mount();
         this._clanShrine = shrine;
-        if (shrine.host) this._mountFindPersonButton(shrine.host.node, () => shrine.setOpen(false));
+        if (shrine.host) this._mountFindPersonButton(shrine.host.node, () => shrine.setOpen(false), FIND_ABOVE_BOTTOM_ROW);
+        rebuildOnRotate(shrine.host, () => { shrine.refresh(); });
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.ClanPrestigeChanged, (payload: ClanPrestigeChangedPayload) => { shrine.onPrestigeChanged(payload); }),
             services().event.on(GAME_SESSION_EVENTS.Loaded, () => { shrine.refresh(); }),
@@ -1842,6 +1850,7 @@ export class LobbyScene extends Component {
         });
         await popup.mount();
         this._quickSortiePopup = popup;
+        rebuildOnRotate(popup.host, () => { popup.rerender(); });
         void services().loadQuickResolveConfig();
     }
 
@@ -2376,7 +2385,7 @@ export class LobbyScene extends Component {
         const snap = peekInflight(outingInflightStore());
         if (!snap) return;
         try {
-            const ok = await this._applyOutingResult(snap.season, { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true });
+            const ok = await this._applyOutingResult(snap.season, forcedCloseSettle(snap));
             if (!ok) return; // 發放失敗：保留快照，下次進大廳再結算
         } catch (err) {
             // 發放失敗：保留快照，下次進大廳再結算
@@ -2394,8 +2403,8 @@ export class LobbyScene extends Component {
             str: percentStatOf(g, 'str'), lea: percentStatOf(g, 'lea'), int: percentStatOf(g, 'int'), cha: percentStatOf(g, 'cha'), pol: percentStatOf(g, 'pol') }));
         // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
         const boxKeys = new Set<string>();
-        this._outingStoryDone = false;
         this._outingNoticePending = null;
+        this._outingPlan = { amounts: {}, moraleDrop: 0, hasReward: false };
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
             (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId).then((n) => {
@@ -2406,7 +2415,8 @@ export class LobbyScene extends Component {
             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
         this._outingFlow.setSeasonIndex(services().session.gameTime.currentSeason);
         // 總結頁按「看獎勵」才顯示統一領獎畫面（結算若還沒完成，完成時再顯示）
-        this._outingFlow.setStoryDone(() => { this._outingStoryDone = true; this._flushOutingNotice(); });
+        // OutingFlow 會先等結算完成才呼叫：有領獎才顯示，並回傳這趟實得呈現給總結頁後續判斷
+        this._outingFlow.setStoryDone(() => { this._flushOutingNotice(); return this._outingPlan; });
         void this._outingFlow.open();
     }
 
@@ -2415,8 +2425,9 @@ export class LobbyScene extends Component {
 
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
     /** 出巡總結頁：領獎畫面等玩家按下總結頁才顯示（只顯示，不影響入帳） */
-    private _outingStoryDone = false;
     private _outingNoticePending: NonNullable<ReturnType<typeof rewardNotice>> | null = null;
+    /** 這趟結算的領獎呈現（只列正的實得量；民心扣減走總結頁小字；全零不出領獎） */
+    private _outingPlan: OutingRewardPlan = { amounts: {}, moraleDrop: 0, hasReward: false };
 
     private _flushOutingNotice(): void {
         const notice = this._outingNoticePending;
@@ -2424,7 +2435,7 @@ export class LobbyScene extends Component {
         if (notice) void this._eventModals.reward(notice);
     }
 
-    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean; route?: readonly unknown[] }, boxes = 0): Promise<boolean> {
+    private async _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean; retreated?: boolean; voluntary?: boolean; route?: readonly unknown[] }, boxes = 0): Promise<boolean> {
         const session = services().session;
         // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
         // 撤退時靈玉也 ×0.7（總PM：已得獎勵保留七成）
@@ -2434,7 +2445,9 @@ export class LobbyScene extends Component {
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         // 撤退只保留七成（不給盲盒，寫回也折）；全程跑完維持原量
         const fullDelta = resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect);
-        const delta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
+        const retreatedDelta = r.retreated ? retreatDelta(fullDelta) : fullDelta;
+        // 主動撤退不扣民心（總PM 裁定）；被迫返回照原本寫回
+        const delta = r.voluntary ? voluntaryRetreatDelta(retreatedDelta) : retreatedDelta;
         const res = applyWriteback(
             { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
             { morale: delta.morale ?? 0 },
@@ -2444,12 +2457,13 @@ export class LobbyScene extends Component {
         const real = session.applyOutingMorale(res.applied.morale ?? 0);
         // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
-        const notice = rewardNotice('outing', { morale: real, gems, blindbox: boxes }, [], 'town');
+        const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes });
+        this._outingPlan = plan;
+        const notice = plan.hasReward ? rewardNotice('outing', plan.amounts, [], 'town') : null;
         if (!notice) return true;
         // 有總結頁（有路線）：先存著，玩家按下總結頁的「看獎勵」才顯示；沒有路線（自動撤退結算）照舊立即顯示
         if (r.route && r.route.length > 0) {
             this._outingNoticePending = notice;
-            if (this._outingStoryDone) this._flushOutingNotice();
             return true;
         }
         void this._eventModals.reward(notice);
@@ -3385,7 +3399,7 @@ export class LobbyScene extends Component {
             },
         ]);
 
-        this._mountFindPersonButton(this._bondingHost.node, () => this._closeBondingSetup());
+        this._mountFindPersonButton(this._bondingHost.node, () => this._closeBondingSetup(), FIND_ABOVE_BOTTOM_ROW);
 
         // 父方在左、母方在右，各掛一棵 3 代祖先樹（版面節點 FatherTree / MotherTree）
         this._fatherTree = this._mountTreePanel(this._bondingHost.node, 'FatherTree');
@@ -3483,6 +3497,7 @@ export class LobbyScene extends Component {
         attach();
         const rebind = host.onOrientationRebuilt;
         host.onOrientationRebuilt = (...args) => { rebind?.(...args); attach(); this._refreshDomestic(); };
+        host.rebuildWhileVisible = true;
         host.node.active = false;
     }
 
@@ -4759,6 +4774,7 @@ export class LobbyScene extends Component {
         if (!host.node.getComponent(BlockInputEvents)) host.node.addComponent(BlockInputEvents);
         host.node.active = false;
         this._relationGraphHost = host;
+        rebuildOnRotate(host, () => { this._refreshRelationGraph('open'); });
     }
 
     private async _openRelationGraph(): Promise<void> {
@@ -5011,6 +5027,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnPrev', handler: () => { redFace.prev(); this._refreshRedFaceShowcase(); } },
             { buttonId: 'btnNext', handler: () => { redFace.next(); this._refreshRedFaceShowcase(); } },
         ]);
+        rebuildOnRotate(this._redFaceHost, () => { this._refreshRedFaceShowcase(); });
         // 遮罩下的大廳按鈕不能點
         this._redFaceHost.node.addComponent(BlockInputEvents);
         this._redFaceHost.node.active = false;
@@ -7096,11 +7113,12 @@ export class LobbyScene extends Component {
     }
 
     /** 彈窗右下角的找人鈕（共用 LifeFindButton）：點了先關自己的彈窗，再走大街找人 */
-    private _mountFindPersonButton(host: Node, closeSelf: () => void): LifeFindButtonHandle | null {
+    private _mountFindPersonButton(host: Node, closeSelf: () => void, bottomReserve = 0): LifeFindButtonHandle | null {
         if (host.getChildByName('LifeFindButton')) return null;
         const size = host.getComponent(UITransform);
         return LifeFindButton.mount(host, size?.width || 1920, size?.height || 1080, {
             t: (key) => services().i18n.t(key),
+            bottomReserve,
             onTap: () => {
                 closeSelf();
                 void openStreetFindPerson(this.node);
@@ -7442,6 +7460,7 @@ export class LobbyScene extends Component {
                 if (config) void this._openGeneralDetailDirect(config);
             }),
         ]);
+        rebuildOnRotate(this._prisonerHost, () => { this._refreshPrisonerPopup(); });
     }
 
     /** DUP-01: duplicate pull popup (rebirth / infusion). Choice logic lives in DuplicatePullPopupController. */
@@ -7465,6 +7484,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnScoutConfirmYes', handler: () => { this._scoutPanel.confirm(); close(); } },
             { buttonId: 'btnScoutConfirmNo', handler: () => { this._scoutPanel.back(); refresh(); } },
         ]);
+        rebuildOnRotate(this._scoutPanelHost, refresh);
     }
 
     /** LVL-03: show the scout panel before sortie; false when the player backs out. No host or encounter never blocks. */
@@ -7967,6 +7987,7 @@ export class LobbyScene extends Component {
             warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
         });
         await this._deckSelect.mount();
+        rebuildOnRotate(this._deckSelect.host, () => { this._deckSelect?.refresh(); });
         const refresh = (): void => { this._refreshDeckSelect(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(
@@ -7991,6 +8012,7 @@ export class LobbyScene extends Component {
             warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
         });
         await this._leadSelect.mount();
+        rebuildOnRotate(this._leadSelect.host, () => { this._leadSelect?.refresh(); });
         const refresh = (): void => { this._refreshLeadSelect(); };
         const event = services().event;
         this._sessionEventUnsubscribers.push(
@@ -9293,6 +9315,14 @@ export class LobbyScene extends Component {
         if (factorHex) factorHex.active = onBloodline;
         const expertButton = hostNode?.getChildByName(EXPERT_VIEW_NODE_NAME);
         if (expertButton) expertButton.active = onBloodline;
+        // 能力頁的左側側欄（武將日誌、版本圖鑑、禮物、調職、志願、總 TP…）在命分頁不屬於這一頁，收起來讓傳承／道場左欄撐滿
+        if (onBloodline !== this._ds3StatsSideHidden) {
+            for (const name of ['btnGeneralJournal', 'btnSoulInject', GALLERY_ENTRY_NODE_NAME, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, TOTAL_TP_NODE_NAME]) {
+                const n = hostNode?.getChildByName(name);
+                if (n) n.active = !onBloodline;
+            }
+            this._ds3StatsSideHidden = onBloodline;
+        }
         const binder = this._characterDs3Host?.binder;
         if (!binder) {
             return;

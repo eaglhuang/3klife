@@ -7,6 +7,7 @@ import {
     rewardItems, rewardNotice, rewardSourceText, RewardStage, rewardTitle, rolledAmount, type RewardNotice,
 } from '../assets/scripts/core/reward/RewardScreenLogic';
 import { rewardScreenLayout } from '../assets/scripts/ui/core/RewardScreenLayout';
+import { rewardGoodsIcon, rewardGoodsName, rewardGoodsValue } from '../assets/scripts/ui/core/RewardGoodsView';
 
 const daily = (): RewardNotice => rewardNotice('daily_supply', { grain: 400, gold: 150 }, [], 'yamen')!;
 const season = (): RewardNotice => rewardNotice('season_income', { gold: 50, troops: 20 }, [], 'yamen')!;
@@ -164,9 +165,45 @@ export function createRewardScreenLogicSuite(): TestSuite {
         assert.isTrue(REWARD_TEXT.amount.zhTW.includes('{0}'));
     });
 
+    suite.test('goods alone are enough for a screen; they merge and never touch the top bar', () => {
+        const a = rewardNotice('festival', {}, [], 'town', [], undefined, [
+            { kind: 'skill', nameKey: 's.fire', fromLevel: 1, toLevel: 2 },
+            { kind: 'product', nameKey: 'p.bun', count: 2 },
+            { kind: 'product', nameKey: 'p.none', count: 0 },
+        ])!;
+        const b = rewardNotice('festival', { gold: 5 }, [], 'town', [], undefined, [
+            { kind: 'product', nameKey: 'p.bun' },
+            { kind: 'skill', nameKey: 's.fire', fromLevel: 2, toLevel: 3 },
+        ])!;
+        const merged = mergeRewardNotices(a, b);
+        const rows = rewardItems(merged.amounts, merged.affinity, merged.items);
+        assert.equals('gold,item,item', rows.map((row) => row.res).join(','));
+        assert.equals('1>3,3', `${merged.items![0].fromLevel}>${merged.items![0].toLevel},${merged.items![1].count}`);
+        const hold = new RewardHold();
+        hold.hold(a.amounts);
+        assert.equals(9, hold.shown('gold', 9));
+        assert.equals(null, rewardNotice('festival', {}, [], 'town', [], undefined, []));
+    });
+
+    suite.test('practice has its own title', () => {
+        assert.equals('ui.reward.title.practice', rewardTitle(rewardNotice('practice', { knowledge: 1 })!).key);
+    });
+
+    suite.test('goods rows: level text, count text and a default icon', () => {
+        const skill = { kind: 'skill' as const, nameKey: 's.fire', fromLevel: 1, toLevel: 2 };
+        assert.equals('1,2', rewardGoodsValue(skill)!.args.join(','));
+        assert.equals(null, rewardGoodsValue({ kind: 'skill', nameKey: 's.fire' }));
+        assert.equals('1', rewardGoodsValue({ kind: 'product', nameKey: 'p.bun' })!.args[0]);
+        assert.equals('generalExp', rewardGoodsIcon(skill).icon);
+        assert.equals('chestSmall', rewardGoodsIcon({ kind: 'product', nameKey: 'p', iconKey: 'unknown' }).icon);
+        assert.equals('grain', rewardGoodsIcon({ kind: 'product', nameKey: 'p', iconKey: 'grain' }).icon);
+        assert.equals('ui/x/spriteFrame', rewardGoodsIcon({ kind: 'product', nameKey: 'p', iconKey: 'ui/x/spriteFrame' }).path);
+        assert.equals('物品', rewardGoodsName({ kind: 'product', nameKey: 'p' }).zhTW);
+    });
+
     suite.test('layout stays inside the page in both orientations', () => {
         for (const [w, h] of [[1920, 1080], [1080, 1920]]) {
-            for (const n of [1, 3, 5, 10]) {
+            for (const n of [1, 3, 5, 10, 16, 30]) {
                 const L = rewardScreenLayout(w, h, n);
                 assert.equals(n, L.gains.length);
                 for (const r of [L.card, L.title, L.art, L.source, L.hint, ...L.gains]) {

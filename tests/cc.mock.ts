@@ -16,6 +16,7 @@ export class Vec3 {
 export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
     declare static WHITE: Color;
+    multiply(other: Color): this { this.r = Math.round(this.r * other.r / 255); this.g = Math.round(this.g * other.g / 255); this.b = Math.round(this.b * other.b / 255); this.a = Math.round(this.a * other.a / 255); return this; }
     set(color: Color): this;
     set(r: number, g: number, b: number, a?: number): this;
     set(r: number | Color, g = 0, b = 0, a = 255): this {
@@ -51,6 +52,7 @@ export class Label {
     static readonly VerticalAlign   = { TOP: 0, CENTER: 1, BOTTOM: 2 };
     static readonly Overflow        = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 };
     useSystemFont = false;
+    updateRenderData(_force?: boolean): void { /* mock */ }
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
     isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;

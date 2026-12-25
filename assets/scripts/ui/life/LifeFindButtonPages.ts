@@ -2,7 +2,7 @@
  * LifeFindButtonPages — 「找人」鈕在哪些頁面要顯示（純函式，不依賴 cc）
  *
  * 規則：大街與店內的生活層畫面都顯示；疊著下列「不放」的頁面、抽屜開著、或正在進行中的流程（結親、奇遇、首訪、跳過確認、店內交易）時隱藏。
- * 「要放」的頁面（全城圖、作品、市集、公示欄、馬廄、劇情、雜貨店等）不擋找人鈕，找人鈕會蓋在它們上面。
+ * 「要放」的頁面（全城圖、作品、市集、公示欄、馬廄、劇情、雜貨店等；來信頁例外，蓋版時隱藏）不擋找人鈕，找人鈕會蓋在它們上面。
  * 節點名與 LifeProtoScene 開頁時用的 name 一致。
  */
 
@@ -18,6 +18,8 @@ export const FIND_BUTTON_HIDE_PAGES: readonly string[] = [
     'LifeShopPanel',
     'ShopRoster',
     'CookingShopPanel',
+    // 蓋版的來信頁不浮找人鈕（仍列在下面的可關頁面裡）
+    'LifeLettersPage',
 ];
 
 /** 疊著、點「帶我去」時要先關掉的頁面（有各自的 close 才會被關） */
@@ -77,4 +79,12 @@ export function planVisit(
     if (!a) return awayIds.indexOf(lifeId) >= 0 ? { kind: 'away' } : { kind: 'none' };
     const sceneId = venueOf(lifeId) || a.sceneId;
     return sceneId ? { kind: 'scene', sceneId } : { kind: 'none' };
+}
+
+/**
+ * 「看戲」去的場景：戲在哪就去哪（showSceneId），不依領頭人的店選擇（plan.sceneId）改去別處；
+ * 沒給戲的場景（一般帶我去）就用 plan 的場景。
+ */
+export function visitSceneOf(plan: Extract<VisitPlan, { kind: 'scene' }>, showSceneId?: string): string {
+    return showSceneId || plan.sceneId;
 }

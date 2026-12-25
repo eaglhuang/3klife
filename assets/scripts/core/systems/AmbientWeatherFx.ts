@@ -31,6 +31,8 @@ export interface AmbientStyle {
     /** Pixels per second; positive vy falls. */
     readonly vx: AmbientRange;
     readonly vy: AmbientRange;
+    /** Rain streak thickness. */
+    readonly lineWidth?: number;
     readonly swayPx: number;
     readonly swayPeriodSec: number;
     /** Tumble speed in radians per second. */
@@ -44,6 +46,15 @@ export interface AmbientLightningStyle {
     readonly durationSec: number;
 }
 
+/** Dark edge that keeps pale particles readable on a bright background. */
+export interface AmbientOutlineStyle {
+    readonly color: string;
+    /** Fraction of the particle's own alpha. */
+    readonly alphaScale: number;
+    /** Visible edge width in design units. */
+    readonly width: number;
+}
+
 export interface AmbientConfig {
     /** Season key (1..4) to the particle shown on clear or cloudy days. */
     readonly dryDay: Readonly<Record<string, string>>;
@@ -52,6 +63,7 @@ export interface AmbientConfig {
     readonly weakCountScale: number;
     readonly reduceMotion: { readonly countScale: number; readonly speedScale: number; readonly flashScale: number };
     readonly kinds: Readonly<Record<AmbientParticleKind, AmbientStyle>>;
+    readonly outline: AmbientOutlineStyle;
     readonly lightning: AmbientLightningStyle;
 }
 
@@ -125,7 +137,7 @@ export interface AmbientParticle {
     size: number;
     vx: number;
     vy: number;
-    /** Alpha batch 0..2: the view fills each batch once. */
+    /** Depth layer 0..2 (size and alpha): the view draws each layer in one batch. */
     tone: number;
     /** Seconds, drives sway and tumble. */
     phase: number;
@@ -139,13 +151,15 @@ export function spawnAmbientParticles(style: AmbientStyle, count: number, width:
     const rng = createSeededRng(seed);
     const out: AmbientParticle[] = [];
     for (let i = 0; i < count; i++) {
+        // Three depth layers: far (small, faint), middle, near (large, strong).
+        const tone = i % 3;
         out.push({
             x: (rng() - 0.5) * width,
             y: (rng() - 0.5) * height,
-            size: lerp(style.size, rng()),
+            size: lerp(style.size, (tone + rng()) / 3),
             vx: lerp(style.vx, rng()),
             vy: lerp(style.vy, rng()),
-            tone: i % 3,
+            tone,
             phase: rng() * 10,
             angle: rng() * Math.PI * 2,
         });

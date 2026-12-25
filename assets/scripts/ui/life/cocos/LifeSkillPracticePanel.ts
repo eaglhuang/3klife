@@ -15,7 +15,9 @@
 import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
 import { _decorator, Color, Component, EventTouch, Graphics, Label, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
-import { LIGHT_REWARD_SEC, lightCountUp, practiceRewardTier } from '../../../core/life/skillplay/SkillPlayRewardTier';
+import { LIGHT_REWARD_SEC, lightCountUp, practiceRewardGoods, practiceRewardTier } from '../../../core/life/skillplay/SkillPlayRewardTier';
+import { rewardNotice } from '../../../core/reward/RewardScreenLogic';
+import { RewardScreen } from '../../core/RewardScreen';
 import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
 import type { HintStorage } from '../LifeFirstVisitHint';
 import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
@@ -168,6 +170,8 @@ export class LifeSkillPracticePanel extends Component {
     private settled = false;
     /** 結算輕量跳字（只演出，不發獎）；開著時吃掉點擊 */
     private rewardFx: { node: Node; label: Label; total: number; elapsed: number } | null = null;
+    /** 統一領獎畫面（升級或成品）；開著時不可重開局、不可重複領 */
+    private rewardScreen: RewardScreen | null = null;
     private leaving = false;
     /** 本局是不是「純玩玩」：本季次數用完後照樣能玩，但不加熟練度、不出材料 */
     private casual = false;
@@ -634,6 +638,9 @@ export class LifeSkillPracticePanel extends Component {
         this.resizeParent?.off(Node.EventType.SIZE_CHANGED, this.onParentResize, this);
         this.resizeParent = null;
         this.endPlay();
+        this.dismissExpGain();
+        this.rewardScreen?.destroy();
+        this.rewardScreen = null;
         this.releaseArt();
         this.leaveLines();
     }
@@ -746,7 +753,7 @@ export class LifeSkillPracticePanel extends Component {
     /** 結算頁「再來一局」：同一個專屬玩法重開（每日配額用完時結算會顯示額度已滿，不會無限刷） */
     private playAgain(): void {
         // 跳字還在演出就不能重開（防連點重複結算）
-        if (this.rewardFx) return;
+        if (this.rewardFx || this.rewardScreen) return;
         if (this.lastPlayEntry) this.startPlay(this.lastPlayEntry, this.skillKey);
     }
 
@@ -773,7 +780,35 @@ export class LifeSkillPracticePanel extends Component {
         const result: PracticeResult = { game, outcome: r.outcome, bonusRatio: r.bonusRatio, exp: computePracticeExp(PRACTICE_CFG, game, r.outcome, r.bonusRatio) };
         this.endPlay();
         const out = this.settleWith(result);
-        if (out && practiceRewardTier({ ok: out.ok, casual: false, gained: out.gained, leveledUp: out.leveledUp, productGrant: out.productGrant }) === 'light') this.showExpGain(out.gained);
+        if (!out) return;
+        const tier = practiceRewardTier({ ok: out.ok, casual: false, gained: out.gained, leveledUp: out.leveledUp, productGrant: out.productGrant });
+        if (tier === 'light') this.showExpGain(out.gained);
+        else if (tier === 'full') this.showPracticeReward(out, r);
+    }
+
+    /** 升級或成品：走統一領獎畫面（只顯示，發放已在 settleWith 完成）；畫面開著時不再開第二個 */
+    private showPracticeReward(out: ApplyPracticeWithGrant, r: PlayResult): void {
+        if (this.rewardScreen) return;
+        const prod = out.productGrant ? playWorkOutput(this.skillKey, r, out.levelAfter) : null;
+        const goods = practiceRewardGoods({
+            leveledUp: out.leveledUp,
+            levelBefore: out.levelBefore,
+            levelAfter: out.levelAfter,
+            skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
+            product: out.productGrant ? { nameKey: prod?.nameKey ?? '', count: out.productGrant.count } : null,
+        });
+        const notice = rewardNotice('practice', {}, [], 'town', [], undefined, goods);
+        if (!notice) return;
+        const i18n = services().i18n;
+        const screen = new RewardScreen(this.node, {
+            tr: (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args),
+            onLocaleChanged: (handler) => i18n.onLocaleChanged(handler),
+        });
+        this.rewardScreen = screen;
+        void screen.show(notice).then(() => {
+            screen.destroy();
+            if (this.rewardScreen === screen) this.rewardScreen = null;
+        });
     }
 
     /** 輕量領獎：結算頁上方跳字約 1 秒，點任何地方跳過；畫面開著時會吃掉所有點擊，所以不能重開局或重複領 */

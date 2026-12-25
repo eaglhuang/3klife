@@ -78,6 +78,22 @@ export function createAmbientWeatherFxSuite(): TestSuite {
         assert.lengthEquals(MAPLE_OUTLINE.length, placeOutline(MAPLE_OUTLINE, 0, 0, 10, 1, 0.5, []));
     });
 
+    suite.test('particles are visible on phones, in three depth layers', () => {
+        // About 412 css px across a 1080 wide design.
+        const css = (units: number): number => units * 412 / 1080;
+        const { rain, snow, sakura, maple } = AMBIENT_CONFIG.kinds;
+        assert.inRange(css(rain.size.min), 39.9, 60);
+        assert.inRange(css(rain.size.max), 40, 60.1);
+        assert.isTrue((rain.lineWidth ?? 0) >= 4 && rain.alpha.min >= 0.5, 'rain line');
+        for (const style of [snow, sakura, maple]) {
+            assert.inRange(css(style.size.min * 2), 9.9, 18);
+            assert.inRange(css(style.size.max * 2), 10, 18.4);
+        }
+        const layers = spawnAmbientParticles(snow, 30, 1080, 1920, 5);
+        const third = (snow.size.max - snow.size.min) / 3;
+        for (const p of layers) assert.inRange(p.size, snow.size.min + third * p.tone, snow.size.min + third * (p.tone + 1));
+    });
+
     suite.test('lightning strikes are at least 8 seconds apart', () => {
         const style = { ...AMBIENT_CONFIG.lightning, intervalSec: { min: 1, max: 2 } };
         const state = createLightning(style, 3);

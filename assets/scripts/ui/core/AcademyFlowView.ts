@@ -311,6 +311,8 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     // 外出結算浮字：心情變好／變差一句（{0} 為事件標題；PROG-2-mood-float-1223、academy-outing-mood-1224）
     'ui.academy.flow.outing_mood_up': '{0}，心情變好了',
     'ui.academy.flow.outing_mood_down': '{0}，心情變差了',
+    // 重大共鳴打斷（單一見證鈕）內文；PROG-2-academy-mobile-1224 申請中
+    'ui.academy.int.resonance.body': '武將與您心意相通，請見證這一刻',
 };
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */

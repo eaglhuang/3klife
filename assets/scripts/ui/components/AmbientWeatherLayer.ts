@@ -2,7 +2,8 @@
 /**
  * AmbientWeatherLayer - reusable weather visuals (thin shell over core/systems/AmbientWeatherFx).
  *
- * Usage: add to a node centred on the screen, then call show(effects, width, height); stop() clears.
+ * Usage: add to a node centred on the screen, then call show(effects, width, height, bright); stop() clears.
+ * `bright` adds a dark edge so particles stay readable on daylight backgrounds.
  * Particles share one Graphics (redrawn at about 30 Hz); each fog bank is drawn once and only moved.
  * No textures, no timers and no touch listeners: it stops with the node and input passes through.
  */
@@ -72,6 +73,8 @@ export class AmbientWeatherLayer extends Component {
     private _flash = 0;
     private _graphics: Graphics | null = null;
     private _reduceMotion = false;
+    private _bright = true;
+    private readonly _edge = new Color();
     private _builtKey = '';
     private _pendingDt = 0;
     private _prefWait = 0;
@@ -79,7 +82,9 @@ export class AmbientWeatherLayer extends Component {
     private readonly _color = new Color();
     private readonly _points: number[] = [];
 
-    public show(effects: readonly AmbientKind[], width: number, height: number): void {
+    public show(effects: readonly AmbientKind[], width: number, height: number, bright = true): void {
+        if (bright !== this._bright) this._builtKey = '';
+        this._bright = bright;
         this._effects = effects;
         this._width = width;
         this._height = height;
@@ -200,15 +205,29 @@ export class AmbientWeatherLayer extends Component {
         this._drawLightning(g);
     }
 
+    /** Sets the outline stroke for the current batch colour alpha. */
+    private _useEdge(g: Graphics, width: number): void {
+        const edge = AMBIENT_CONFIG.outline;
+        Color.fromHEX(this._edge, edge.color);
+        this._edge.a = Math.round(this._color.a * edge.alphaScale);
+        g.strokeColor = this._edge;
+        g.lineWidth = width;
+    }
+
     private _strokeRain(g: Graphics, batch: Batch, tone: number): void {
-        g.strokeColor = this._color;
-        g.lineWidth = 1.8;
+        const width = batch.style.lineWidth ?? 4;
         for (const p of batch.particles) {
             if (p.tone !== tone) continue;
             const scale = p.size / Math.hypot(p.vx, p.vy);
             g.moveTo(p.x, p.y);
             g.lineTo(p.x - p.vx * scale, p.y + p.vy * scale);
         }
+        if (this._bright) {
+            this._useEdge(g, width + AMBIENT_CONFIG.outline.width * 2);
+            g.stroke();
+        }
+        g.strokeColor = this._color;
+        g.lineWidth = width;
         g.stroke();
     }
 
@@ -225,6 +244,11 @@ export class AmbientWeatherLayer extends Component {
             g.moveTo(points[0], points[1]);
             for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
             g.close();
+        }
+        // Stroke first: the fill covers the inner half of the edge.
+        if (this._bright) {
+            this._useEdge(g, AMBIENT_CONFIG.outline.width * 2);
+            g.stroke();
         }
         g.fill();
     }

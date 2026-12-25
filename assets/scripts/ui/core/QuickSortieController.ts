@@ -140,6 +140,18 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
 
     constructor(private readonly _deps: QuickSortiePopupDeps<H>) {}
 
+    private _view: ReturnType<typeof quickSortieChooseView> | null = null;
+
+    private _apply(host: H, view: ReturnType<typeof quickSortieChooseView>): void {
+        this._view = view;
+        this._deps.apply(host, view);
+    }
+
+    /** 版面重建後把目前這一頁（選模式或戰報）畫回去 */
+    public rerender(): void {
+        if (this._host && this._view) this._deps.apply(this._host, this._view);
+    }
+
     public async mount(): Promise<void> {
         this._host = await this._deps.mountHost([
             { buttonId: 'btnCommandBattle', handler: () => { this.command(); } },
@@ -162,7 +174,7 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
     public open(request: QuickSortieRequest): boolean {
         if (!this._host) return false;
         this._request = request;
-        this._deps.apply(this._host, quickSortieChooseView(request.stageName, request.enemyName, request.gate));
+        this._apply(this._host, quickSortieChooseView(request.stageName, request.enemyName, request.gate));
         this._host.node.active = true;
         return true;
     }
@@ -186,7 +198,7 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
                 return;
             }
             this._request = null;
-            this._deps.apply(this._host, quickSortieReportView(outcome.resolution, outcome.details));
+            this._apply(this._host, quickSortieReportView(outcome.resolution, outcome.details));
             this._host.node.active = true;
         } finally {
             this._busy = false;

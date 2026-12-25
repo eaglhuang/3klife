@@ -9,7 +9,7 @@ import { phoneCanvas, PHONES } from './helpers/PortraitPhoneScale';
 import { runAcademyFestivalContest } from '../assets/scripts/core/systems/nurture/AcademyFestivalContest';
 import { ACADEMY_FESTIVAL_PAGE_ON, AcademyFestivalPage } from '../assets/scripts/ui/coreux/AcademyFestivalPage';
 import {
-    ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalRanking, academyFestivalScreen,
+    ACADEMY_FESTIVAL_GENERIC_NAME_KEY, ACADEMY_FESTIVAL_PAGE_FALLBACK_ZH_TW, academyFestivalCast, academyFestivalNameOf, academyFestivalRanking, academyFestivalScreen,
     type AcademyFestivalPageInput, type AcademyFestivalPhase,
 } from '../assets/scripts/ui/coreux/AcademyFestivalLayout';
 import { ACADEMY_FESTIVAL_GAIN_AT, ACADEMY_FESTIVAL_GAIN_STEP, ACADEMY_FESTIVAL_STAGE_MS, ACADEMY_FESTIVAL_STAGE_THEME } from '../assets/scripts/ui/coreux/AcademyFestivalStageLayout';
@@ -81,6 +81,18 @@ export function createAcademyFestivalPageSuite(): TestSuite {
             assert.isTrue(all.every((g) => approved.has(g)));
             assert.equals(all.join(), [...academyFestivalCast('s', id).teammates, ...academyFestivalCast('s', id).rivals].join());
         }
+    });
+
+    suite.test('先祖教官生鍵去前綴查名；查不到回通用稱呼，不露出原 id', () => {
+        const generic = '教官';
+        for (const raw of ['sima-hui', 'zhao-yun']) {
+            assert.equals(academyFestivalNameOf(raw, 'X'), academyFestivalNameOf(`MENTOR_ANCESTOR_${raw}`, 'X'));
+        }
+        assert.equals(generic, academyFestivalNameOf('MENTOR_ANCESTOR_no-such-general', generic));
+        assert.equals(generic, academyFestivalNameOf('no-such-general', generic));
+        assert.equals(ACADEMY_FESTIVAL_GENERIC_NAME_KEY, 'ui.general.overview.role.Mentor');
+        const named = texts(academyFestivalScreen(1080, 1920, input(100, true), 'ranking', 1, { lookup: (k) => k }).items);
+        assert.isFalse(named.some((t) => t.includes('MENTOR_ANCESTOR_')));
     });
 
     suite.test('名次表與引擎名次一致', () => {
@@ -226,6 +238,61 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         assert.isFalse(new AcademyFestivalPage().open);
         assert.isFalse(open({ width: 1920, height: 1080 }, input(100)).shown === null);
         assert.isFalse(open(PHONE, input(100), false).shown === null);
+    });
+
+    suite.test('尺寸每次改變都重算：方形→直式、直式→橫向→直式，計時器重建與釋放', async () => {
+        // 打包版第一次繪製是 1080x1080，之後才是直式 1080x2094；橫向時改簡單頁，轉回直式要回完整流程
+        let size = { width: 1080, height: 1080 };
+        const active = new Set<object>();
+        const state = { items: [] as UxItem[], press: (_a: string) => undefined as void, tick: (_t: number) => undefined as void, redraw: () => undefined as void, destroyed: 0 };
+        const page = new AcademyFestivalPage(true, (_p, draw, onAction) => {
+            state.press = onAction;
+            const render = (): void => { state.items = draw({ ...size, portrait: size.height > size.width, insets: { left: 0, right: 0, top: 0, bottom: 0 } }).items; };
+            state.redraw = render;
+            return {
+                node: { isValid: true, destroy: () => { state.destroyed++; } } as never,
+                show: () => undefined, hide: () => undefined, render,
+            };
+        }, (_ms, onTick) => {
+            const token = {};
+            active.add(token);
+            state.tick = (t) => { if (active.has(token)) onTick(t); };
+            return () => { active.delete(token); };
+        });
+        const original = view.getVisibleSize;
+        (view as { getVisibleSize: unknown }).getVisibleSize = () => size;
+        let shown: Promise<boolean> | null = null;
+        try {
+            shown = page.show({} as never, input(100, true), { lookup: (k) => k });
+        } finally {
+            (view as { getVisibleSize: unknown }).getVisibleSize = original;
+        }
+        assert.equals('桂月風華祭', texts(state.items)[0]);
+        assert.equals(1, active.size);
+        // 方形 → 直式：不鎖簡易，流程照走
+        size = PHONE;
+        state.redraw();
+        assert.equals('桂月風華祭', texts(state.items)[0]);
+        state.press('next'); state.press('next');
+        assert.equals('第 1 回合（共 4 回合）', texts(state.items)[0]);
+        // 直式 → 橫向：改簡單頁，舊計時器放掉
+        size = { width: 2094, height: 1080 };
+        state.redraw();
+        assert.equals(0, active.size);
+        assert.isFalse(texts(state.items)[0] === '第 1 回合（共 4 回合）');
+        assert.equals(0, state.destroyed);
+        // 橫向 → 直式：回完整流程，從登場重開一個計時器
+        size = PHONE;
+        state.redraw();
+        assert.equals(1, active.size);
+        assert.equals('桂月風華祭', texts(state.items)[0]);
+        state.press('next'); state.press('next');
+        assert.equals('第 1 回合（共 4 回合）', texts(state.items)[0]);
+        state.press('skip');
+        state.press('next'); state.press('next'); state.press('next'); state.press('next');
+        assert.isTrue(await shown!);
+        assert.equals(1, state.destroyed);
+        assert.equals(0, active.size);
     });
 
     suite.test('第一名：登場→回合→名次→舞台→收起回 true', async () => {
