@@ -11,7 +11,7 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources, Vec2, Tween, UIOpacity } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
@@ -26,13 +26,18 @@ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
-import { battleCapNoteLayout, generalListTops } from '../core/GeneralListLayout';
+import {
+    battleCapNoteLayout, generalListTops, rosterAnchorIndex, rosterCardSpot, rosterChipWidth, rosterColumns, rosterGridHeight, rosterStatCell,
+} from '../core/GeneralListLayout';
+import { setMaterialScope } from '../core/MaterialPlateLogic';
+import { markWidePage } from '../core/SelfRedrawingScreens';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
+import { MaterialPlate } from './MaterialPlate';
 import { SolidBackground } from './SolidBackground';
 import { FieldGlossaryPopup } from './FieldGlossaryPopup';
-import { glossaryInfoCenterX, headerTextWidth, rosterColumnToGlossaryId, type FieldGlossaryId } from '../core/FieldGlossary';
+import { rosterColumnToGlossaryId } from '../core/FieldGlossary';
 import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
@@ -72,19 +77,6 @@ const COL_SORT_MAP: Record<string, SortKey> = {
     ColLuk:     'luk',
     ColTroop:   'troop',
     ColFaction: 'faction',
-};
-
-const HEADER_TO_ROW_MAP: Record<string, string> = {
-    ColName: 'Name',
-    ColAge: 'Age',
-    ColStr: 'Str',
-    ColInt: 'Int',
-    ColLea: 'Lea',
-    ColPol: 'Pol',
-    ColCha: 'Cha',
-    ColLuk: 'Luk',
-    ColTroop: 'Troop',
-    ColFaction: 'Faction',
 };
 
 // 欄頭顯示文字
@@ -141,36 +133,33 @@ const RETIRE_INK = new Color(232, 220, 190, 255);
 const RETIRE_INK_DISABLED = new Color(232, 220, 190, 90);
 /** 引擎會把底圖 alpha 乘給子節點，面板底色若半透明，整張列表的字和頭像都會變暗 */
 const PANEL_BG = new Color(12, 31, 74, 255);
-/** 五維圖示：欄頭與直屏卡片共用 StatIconConfig；欄頭節點名與尺寸 */
+/** 卡片上的五維圖示，用共用的 StatIconConfig */
 const STAT_ICON_NODE_NAME = 'StatIcon';
 // 名冊底部說明：有人超過戰場上限才顯示；翻譯鍵未落地用中文備援
 const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
 const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
 const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
-const STAT_HEADER_ICON_SIZE = 56;
-const STAT_HEADER_ICON_Y = 14;
 const STAT_ICON_ROW_SIZE = 40;
-/** 直屏卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
+/** 卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
 const ROW_STAT_ICON_ID: Record<string, string> = { Str: 'str', Lea: 'lea', Int: 'int', Pol: 'pol', Cha: 'cha' };
-/** 列高 64 + 列距 8，頭像依此換算可見範圍 */
-const ROW_PITCH = 72;
+/** 還沒有任何一列時的列高（含列距） */
+const ROW_PITCH = 208;
 /** 頭像載入多抓的列數，捲動時才不會一直看到空格 */
 const AVATAR_PRELOAD_ROWS = 2;
 /** 清單底邊距：退役列顯示時要讓出它的高度 */
 const LIST_BOTTOM = 20;
-const LIST_BOTTOM_WITH_RETIRE = 134;
-/** 直屏退役列：三欄兩排，每格至少 122 高（約 44 點）、字 34（約 12 點） */
-const RETIRE_PORTRAIT = { cellW: 320, cellH: 122, gap: 12, font: 34, notice: 88 } as const;
-const RETIRE_PORTRAIT_H = RETIRE_PORTRAIT.cellH * 2 + RETIRE_PORTRAIT.gap * 2 + RETIRE_PORTRAIT.notice;
-/** 直屏卡片沒有欄頭對照，數值前面加一個字 */
+/** 退役列：直屏三欄兩排、橫屏一排六格；每格至少 122 高（約 44 點）。橫屏沒有訊息時不留說明那一行 */
+const RETIRE_PORTRAIT = { cols: 3, cellW: 320, cellH: 122, gap: 12, font: 34, notice: 88 } as const;
+const RETIRE_LANDSCAPE = { cols: 6, cellW: 280, cellH: 122, gap: 12, font: 38, notice: 96 } as const;
+/** 沒有共用圖示的數值前面加一個字 */
 const PORTRAIT_STAT_PREFIX: Record<string, string> = { Str: '武', Int: '智', Lea: '統', Pol: '政', Cha: '魅', Luk: '運' };
-/** 欄頭 ⓘ 說明鈕：節點名、觸控邊長（px，手機觸控下限約 44）與顏色 */
-const GLOSSARY_INFO_NODE_NAME = 'GlossaryInfoBtn';
-const GLOSSARY_INFO_TOUCH_SIZE = 56;
-/** ⓘ 圓框半徑與欄頭文字之間的間距（px）；排版時鈕的視覺直徑 ≈ 2 × 半徑 */
-const GLOSSARY_INFO_RING_RADIUS = 15;
-const GLOSSARY_INFO_GAP = 8;
-const GLOSSARY_INFO_COLOR = new Color(240, 214, 140, 255);
+/** 卡片與排序鈕共用寶藍琉璃金材質 */
+const ROSTER_MATERIAL = 'titan';
+const CHIP_GAP = 8;
+const CHIP_INK = new Color(255, 241, 200, 255);
+const CHIP_INK_ON = new Color(61, 38, 6, 255);
+const ROW_STATS: readonly string[] = ['Str', 'Int', 'Lea', 'Pol', 'Cha', 'Luk'];
+const LIST_PAD = 8;
 
 @ccclass('GeneralListComposite')
 export class GeneralListComposite extends CompositePanel {
@@ -293,6 +282,9 @@ export class GeneralListComposite extends CompositePanel {
         this._npcDialogueMenuNode = null;
         this._headerBaseLabels = {};
         this._portrait = peekOrientation() === 'portrait';
+        setMaterialScope(this.node, ROSTER_MATERIAL);
+        // 沒登記的話，大廳會按住設計方向，名冊開著轉橫就不會換版
+        markWidePage(this.node);
         await this.mount('general-list-screen');
         this._isMounted = true;
         this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
@@ -302,14 +294,18 @@ export class GeneralListComposite extends CompositePanel {
         return this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(ScrollView) ?? null;
     }
 
-    /** 目前捲到第幾列（可含小數）；用列數記，轉向後列高不同也對得上 */
+    /** 目前最上面是第幾位武將（可含小數）；直屏一欄、橫屏兩欄，用人數記才對得上 */
     public scrollRow(): number {
-        return (this._listScroll()?.getScrollOffset().y ?? 0) / this._rowPitch();
+        return (this._listScroll()?.getScrollOffset().y ?? 0) / this._rowPitch() * rosterColumns(this._portrait);
     }
 
-    public scrollToRow(row: number): void {
-        if (row <= 0) return;
-        this._listScroll()?.scrollToOffset(new Vec2(0, row * this._rowPitch()));
+    public scrollToRow(index: number): void {
+        if (index <= 0) return;
+        const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
+        // 剛建好的清單高度要到下一幀才更新，先算好，否則會被夾回最上面
+        const layout = content?.getComponent(Layout);
+        if (layout?.enabled) layout.updateLayout(true);
+        this._listScroll()?.scrollToOffset(new Vec2(0, index / rosterColumns(this._portrait) * this._rowPitch()));
         this._loadVisibleAvatars();
     }
 
@@ -331,12 +327,12 @@ export class GeneralListComposite extends CompositePanel {
 
     /** Rotation while open: same data, filter, sort and retirement selection, back at the same top row */
     private async _remount(): Promise<void> {
-        const topRow = Math.floor(this.scrollRow());
+        const top = this.scrollRow();
         await this._mountScreen();
         this._syncNpcDialogueDevToolbarVisibility();
         this._ensureRetirementToolbar();
         await this._repopulate();
-        this.scrollToRow(topRow);
+        this.scrollToRow(rosterAnchorIndex(top, rosterColumns(this._portrait)));
         this._loadVisibleAvatars();
     }
 
@@ -446,24 +442,27 @@ export class GeneralListComposite extends CompositePanel {
             const set = (name: string, val: string | number) => {
                 const lbl = this._getRowLabel(row, name);
                 if (!lbl) return;
-                const statIcon = this._portrait && ROW_STAT_ICON_ID[name] ? STAT_ICONS.find((s) => s.id === ROW_STAT_ICON_ID[name]) : undefined;
+                const statAt = this._portrait ? -1 : ROW_STATS.indexOf(name);
+                if (statAt >= 0) this._placeStat(lbl.node, statAt, row.getComponent(UITransform)?.width ?? 0);
+                const statIcon = ROW_STAT_ICON_ID[name] ? STAT_ICONS.find((s) => s.id === ROW_STAT_ICON_ID[name]) : undefined;
                 if (statIcon) {
-                    // 直屏：數字不加字，五維改共用圖示貼在格子左側（數字置中，不互相蓋住）
+                    // 數字不加字，五維改共用圖示貼在格子左側（橫屏圖示在數字框外，不互相蓋住）
                     lbl.string = String(val);
                     const w = lbl.node.getComponent(UITransform)?.width ?? 130;
-                    this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, -w / 2 + STAT_ICON_ROW_SIZE / 2 + 2);
+                    const x = -w / 2 + (this._portrait ? STAT_ICON_ROW_SIZE / 2 + 2 : -STAT_ICON_ROW_SIZE / 2 - 2);
+                    this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, x);
                     return;
                 }
-                lbl.string = this._portrait && PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
+                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
             };
             set('Name',    g.name ?? '—');
             const age = typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—');
-            set('Age',     this._portrait ? `${age} 歲` : age);
-            if (this._portrait) {
-                // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
-                set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
-                set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
-            }
+            set('Age',     `${age} 歲`);
+            // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
+            set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
+            set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
+            const plate = row.getChildByName('CardPlate');
+            if (plate) MaterialPlate.attach(plate, { kind: 'panel' });
             set('Str',     powerStatDisplay(g, 'str', undefined, 'star') ?? 0);
             set('Int',     powerStatDisplay(g, 'int', undefined, 'star') ?? 0);
             set('Lea',     powerStatDisplay(g, 'lea', undefined, 'star') ?? 0);
@@ -492,10 +491,10 @@ export class GeneralListComposite extends CompositePanel {
             }, this);
         });
         this._syncContentWidth();
+        if (!this._portrait) this._arrangeCards();
         this._syncBattleCapNote();
+        if (!this._portrait) this._fitSortChips();
         this._updateHeaderLabels();
-        if (!this._portrait) this._syncHeaderColumnWidths();
-        this._placeGlossaryInfos();
         this._bindAvatarScroll();
         this._loadVisibleAvatars();
     }
@@ -524,8 +523,9 @@ export class GeneralListComposite extends CompositePanel {
         const offset = listNode?.getComponent(ScrollView)?.getScrollOffset().y ?? 0;
         const height = listNode?.getComponent(UITransform)?.height ?? 0;
         const pitch = this._rowPitch();
-        const first = Math.max(0, Math.floor(offset / pitch) - AVATAR_PRELOAD_ROWS);
-        const last = Math.ceil((offset + height) / pitch) + AVATAR_PRELOAD_ROWS;
+        const columns = rosterColumns(this._portrait);
+        const first = Math.max(0, Math.floor(offset / pitch) - AVATAR_PRELOAD_ROWS) * columns;
+        const last = (Math.ceil((offset + height) / pitch) + AVATAR_PRELOAD_ROWS) * columns;
         for (const entry of this._avatarRows.slice(first, last)) {
             if (entry.requested) continue;
             entry.requested = true;
@@ -541,9 +541,9 @@ export class GeneralListComposite extends CompositePanel {
         }
     }
 
-    /** 一列佔的高度（含列距）；直屏卡片比較高，用實際尺寸算 */
+    /** 一列佔的高度（含列距），用實際尺寸算 */
     private _rowPitch(): number {
-        const row = this._portrait ? this._avatarRows[0]?.row : null;
+        const row = this._avatarRows[0]?.row;
         const height = row?.getComponent(UITransform)?.height ?? 0;
         return height > 0 ? height + (row!.parent?.getComponent(Layout)?.spacingY ?? 0) : ROW_PITCH;
     }
@@ -555,16 +555,19 @@ export class GeneralListComposite extends CompositePanel {
 
         for (const colNode of headerRow.children) {
             const sortKey = COL_SORT_MAP[colNode.name];
-            if (!sortKey) continue;
+            // 橫屏多一顆「說明」：講目前排序的那一欄；直屏這排放不下
+            const isInfo = colNode.name === 'SortInfo';
+            if (!sortKey && !isInfo) continue;
             const label = colNode.getComponent(Label);
             const baseLabel = label?.string?.replace(/[▲▼]$/, '')?.trim();
-            if (baseLabel) {
+            if (baseLabel && sortKey) {
                 this._headerBaseLabels[sortKey] = baseLabel;
             }
             const button = colNode.getComponent(Button) ?? colNode.addComponent(Button);
             button.transition = Button.Transition.NONE;
             button.node.off(Button.EventType.CLICK);
             button.node.on(Button.EventType.CLICK, () => {
+                if (!sortKey) { this._openFieldGlossary(); return; }
                 if (this._sortKey === sortKey) {
                     this._sortAsc = !this._sortAsc;
                 } else {
@@ -573,66 +576,57 @@ export class GeneralListComposite extends CompositePanel {
                 }
                 void this._repopulate();
             }, this);
-            // 直屏排序鈕放不下 44 點的說明鈕，說明留在橫屏
-            if (!this._portrait) this._bindGlossaryInfo(colNode);
         }
     }
 
-    /**
-     * 有白話說明的欄頭加一顆 ⓘ 鈕（觸控區 56px）。位置每次刷新欄頭時由 _placeGlossaryInfos 排在文字後面，
-     * 不再貼欄寬右緣（寬欄如「最強兵種」會落單、窄欄會壓到文字）。
-     * 觸控結束時吃掉事件，不冒泡到欄頭的排序 Button，所以點 ⓘ 不會改排序。
-     */
-    private _bindGlossaryInfo(colNode: Node): void {
-        const id = rosterColumnToGlossaryId(colNode.name);
-        if (!id) return;
-        if (colNode.getChildByName(GLOSSARY_INFO_NODE_NAME)) return;
-        const info = new Node(GLOSSARY_INFO_NODE_NAME);
-        info.layer = colNode.layer;
-        info.addComponent(UITransform).setContentSize(GLOSSARY_INFO_TOUCH_SIZE, GLOSSARY_INFO_TOUCH_SIZE);
-        const ring = info.addComponent(Graphics);
-        ring.lineWidth = 2;
-        ring.strokeColor = GLOSSARY_INFO_COLOR;
-        ring.circle(0, 0, GLOSSARY_INFO_RING_RADIUS);
-        ring.stroke();
-        const mark = new Node('Mark');
-        mark.layer = info.layer;
-        mark.addComponent(UITransform).setContentSize(GLOSSARY_INFO_TOUCH_SIZE, GLOSSARY_INFO_TOUCH_SIZE);
-        const label = mark.addComponent(Label);
-        label.string = 'i';
-        label.fontSize = Math.round(GLOSSARY_INFO_TOUCH_SIZE * 0.4);
-        label.color = GLOSSARY_INFO_COLOR;
-        label.horizontalAlign = Label.HorizontalAlign.CENTER;
-        label.verticalAlign = Label.VerticalAlign.CENTER;
-        info.addChild(mark);
-        info.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
-            event.propagationStopped = true;
-            this._openFieldGlossary(id);
-        }, this);
-        colNode.addChild(info);
+    /** 能力格依卡片寬度平均分 */
+    private _placeStat(node: Node, index: number, cardW: number): void {
+        const cell = rosterStatCell(index, cardW);
+        const ui = node.getComponent(UITransform);
+        const widget = node.getComponent(Widget);
+        if (!ui || !widget || cell.width <= 0) return;
+        ui.setContentSize(cell.width, ui.height);
+        widget.left = cell.left;
+        widget.updateAlignment();
     }
 
-    private _openFieldGlossary(id: FieldGlossaryId): void {
+    /** 橫屏把卡片排成兩欄；清單高度一起定好 */
+    private _arrangeCards(): void {
+        const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
+        const ui = content?.getComponent(UITransform);
+        const card = this._avatarRows[0]?.row.getComponent(UITransform);
+        if (!content || !ui) return;
+        const layout = content.getComponent(Layout);
+        if (layout) layout.enabled = false;
+        const grid = { cardW: card?.width ?? 0, cardH: card?.height ?? 0, gap: layout?.spacingY ?? 0, pad: LIST_PAD };
+        ui.setContentSize(ui.width, rosterGridHeight(this._avatarRows.length, grid));
+        const left = -ui.width * ui.anchorX;
+        const top = ui.height * (1 - ui.anchorY);
+        this._avatarRows.forEach(({ row }, i) => {
+            const spot = rosterCardSpot(i, grid);
+            row.setPosition(left + ui.width / 2 + spot.x, top - spot.y, 0);
+        });
+    }
+
+    private _fitSortChips(): void {
+        const panel = this.node.getChildByPath(this._mainPath(LIST_PANEL_REL_PATH));
+        for (const name of ['SortButtonBacks', 'ColumnHeaderRow']) {
+            const bar = panel?.getChildByName(name);
+            const width = bar?.getComponent(UITransform)?.width ?? 0;
+            if (!bar || width <= 0) continue;
+            const chipW = rosterChipWidth(width, bar.children.length, CHIP_GAP);
+            for (const chip of bar.children) {
+                const ui = chip.getComponent(UITransform);
+                ui?.setContentSize(chipW, ui.height);
+            }
+            bar.getComponent(Layout)?.updateLayout(true);
+        }
+    }
+
+    private _openFieldGlossary(): void {
+        const column = Object.keys(COL_SORT_MAP).find((name) => COL_SORT_MAP[name] === this._sortKey) ?? '';
         if (!this._glossaryPopup) this._glossaryPopup = new FieldGlossaryPopup();
-        this._glossaryPopup.show(this.node, id);
-    }
-
-    /** 把每個有 ⓘ 的欄頭鈕排到該欄文字之後（文字變動、排序箭頭、欄寬同步後都要重排） */
-    private _placeGlossaryInfos(): void {
-        const headerRow = this.node.getChildByPath(this._mainPath(HEADER_ROW_REL_PATH));
-        if (!headerRow) return;
-        for (const colNode of headerRow.children) {
-            const info = colNode.getChildByName(GLOSSARY_INFO_NODE_NAME);
-            const label = colNode.getComponent(Label);
-            const ui = colNode.getComponent(UITransform);
-            if (!info || !label || !ui) continue;
-            const align = label.horizontalAlign === HorizontalTextAlignment.LEFT ? 'left'
-                : label.horizontalAlign === HorizontalTextAlignment.RIGHT ? 'right' : 'center';
-            const textW = headerTextWidth(label.string, label.fontSize);
-            const x = glossaryInfoCenterX(align, ui.width, textW, GLOSSARY_INFO_GAP, GLOSSARY_INFO_RING_RADIUS * 2);
-            // 節點錨點不一定在中心：先換成相對錨點的本地座標
-            info.setPosition(x - ui.width * ui.anchorX, (0.5 - ui.anchorY) * ui.height, 0);
-        }
+        this._glossaryPopup.show(this.node, rosterColumnToGlossaryId(column) ?? 'str');
     }
 
     /** 清除場景中遺留的舊版 GeneralList 子節點，避免與新 screen 疊在一起。 */
@@ -710,45 +704,19 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
-            // 直屏欄頭五維要顯示文字（武力、智力…）；圖示只給橫屏欄頭用，否則中間五欄會變空白
-            const statIcon = this._portrait ? undefined : STAT_ICONS.find((s) => s.id === sortKey);
-            if (statIcon) {
-                // 五維欄頭改用共用圖示，不顯示文字；排序中只留升降箭頭
-                this._applyStatIcon(colNode, statIcon.icon, STAT_HEADER_ICON_SIZE, STAT_HEADER_ICON_Y);
-                lbl.string = this._sortKey === sortKey ? (this._sortAsc ? '▲' : '▼') : '';
-                continue;
-            }
             const base = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
             } else {
                 lbl.string = base;
             }
+            const on = this._sortKey === sortKey;
+            lbl.color = on ? CHIP_INK_ON : CHIP_INK;
+            const back = headerRow.parent?.getChildByPath(`SortButtonBacks/SortBg${colNode.name.replace('Col', '')}`);
+            if (back) MaterialPlate.attach(back, { kind: on ? 'main' : 'sub' });
         }
-    }
-
-    private _syncHeaderColumnWidths(): void {
-        const headerRow = this.node.getChildByPath(this._mainPath(HEADER_ROW_REL_PATH));
-        const contentNode = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
-        const firstRow = contentNode?.children?.[0] ?? null;
-        if (!headerRow || !firstRow) return;
-
-        let applied = false;
-        for (const headerNode of headerRow.children) {
-            const rowNodeName = HEADER_TO_ROW_MAP[headerNode.name];
-            if (!rowNodeName) continue;
-            const rowNode = firstRow.getChildByName(rowNodeName);
-            const headerTransform = headerNode.getComponent(UITransform);
-            const rowTransform = rowNode?.getComponent(UITransform);
-            if (!headerTransform || !rowTransform || rowTransform.width <= 0) continue;
-            if (Math.abs(headerTransform.width - rowTransform.width) < 0.5) continue;
-            headerTransform.setContentSize(rowTransform.width, headerTransform.height);
-            applied = true;
-        }
-
-        if (applied) {
-            headerRow.getComponent(Layout)?.updateLayout(true);
-        }
+        const infoBack = headerRow.parent?.getChildByPath('SortButtonBacks/SortBgSortInfo');
+        if (infoBack) MaterialPlate.attach(infoBack, { kind: 'sub' });
     }
 
     /** 在 ListPanel 頂部建立「對話測試模式」開關按鈕，並維持其狀態同步 */
@@ -958,44 +926,59 @@ export class GeneralListComposite extends CompositePanel {
                 if (label) label.color = RETIRE_INK;
             }
             notice.color = RETIRE_INK;
-            if (this._portrait) this._arrangePortraitRetirement(toolbar, controls, notice);
+            this._arrangeRetirement(toolbar, controls, notice);
             const noticeWidget = notice.node.addComponent(Widget);
             noticeWidget.isAlignLeft = noticeWidget.isAlignRight = noticeWidget.isAlignBottom = true;
             noticeWidget.left = noticeWidget.right = noticeWidget.bottom = 0;
             widget.updateAlignment();
             controlsWidget.updateAlignment();
-            if (!this._portrait) layout.updateLayout();
             noticeWidget.updateAlignment();
         }
         toolbar.setSiblingIndex(panel.children.length - 1);
         this._refreshRetirementToolbar();
     }
 
-    /** 直屏：六格排成三欄兩排並墊按鈕底，說明文字在最下面。 */
-    private _arrangePortraitRetirement(toolbar: Node, controls: Node, notice: Label): void {
-        const { cellW, cellH, gap, font } = RETIRE_PORTRAIT;
-        toolbar.getComponent(UITransform)?.setContentSize(cellW * 3 + gap * 2, RETIRE_PORTRAIT_H);
-        controls.getComponent(UITransform)?.setContentSize(cellW * 3 + gap * 2, cellH * 2 + gap);
+    private _retireSpec(): typeof RETIRE_PORTRAIT | typeof RETIRE_LANDSCAPE {
+        return this._portrait ? RETIRE_PORTRAIT : RETIRE_LANDSCAPE;
+    }
+
+    private _retireHeight(withNotice: boolean): number {
+        const { cols, cellH, gap, notice } = this._retireSpec();
+        const rows = 6 / cols;
+        return rows * cellH + (rows - 1) * gap + (withNotice ? gap + notice : 0);
+    }
+
+    /** 直屏三欄兩排、橫屏一排六格，每顆墊按鈕底，說明文字在最下面。 */
+    private _arrangeRetirement(toolbar: Node, controls: Node, notice: Label): void {
+        const { cols, cellW, cellH, gap, font, notice: noticeH } = this._retireSpec();
+        const width = cellW * cols + gap * (cols - 1);
+        const rows = 6 / cols;
+        toolbar.getComponent(UITransform)?.setContentSize(width, this._retireHeight(true));
+        controls.getComponent(UITransform)?.setContentSize(width, this._retireHeight(false));
         const layout = controls.getComponent(Layout);
         if (layout) layout.enabled = false;
         const cells = [...controls.children];
         const backs = new Node('RetirementButtonBacks');
         backs.layer = controls.layer;
         backs.addComponent(UITransform);
-        const g = backs.addComponent(Graphics);
-        g.fillColor = new Color(70, 52, 36, 255);
+        controls.insertChild(backs, 0);
         cells.forEach((cell, i) => {
-            const x = (i % 3 - 1) * (cellW + gap);
-            const y = (i < 3 ? 1 : -1) * (cellH + gap) / 2;
-            cell.getComponent(UITransform)?.setContentSize(cellW, cellH);
+            const x = (i % cols - (cols - 1) / 2) * (cellW + gap);
+            const y = ((rows - 1) / 2 - Math.floor(i / cols)) * (cellH + gap);
+            cell.getComponent(UITransform)?.setContentSize(cellW - 24, cellH);
             cell.setPosition(x, y, 0);
             const label = cell.getComponent(Label);
             if (label) { label.fontSize = font; label.lineHeight = font + 8; }
             // 第一格是文字說明，不是按鈕
-            if (i > 0) { g.roundRect(x - cellW / 2, y - cellH / 2, cellW, cellH, 12); g.fill(); }
+            if (i === 0) return;
+            const back = new Node(`${cell.name}Back`);
+            back.layer = controls.layer;
+            back.addComponent(UITransform).setContentSize(cellW, cellH);
+            back.setPosition(x, y, 0);
+            backs.addChild(back);
+            MaterialPlate.attach(back, { kind: 'sub' });
         });
-        controls.insertChild(backs, 0);
-        notice.node.getComponent(UITransform)?.setContentSize(cellW * 3 + gap * 2, RETIRE_PORTRAIT.notice);
+        notice.node.getComponent(UITransform)?.setContentSize(width, noticeH);
         notice.fontSize = font;
         notice.lineHeight = font + 8;
     }
@@ -1009,7 +992,15 @@ export class GeneralListComposite extends CompositePanel {
         const visible = !this._pickerMode && (!!target || !!flow.notice);
         toolbar.active = visible;
         const listWidget = this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(Widget);
-        if (listWidget) { listWidget.bottom = visible ? (this._portrait ? RETIRE_PORTRAIT_H + 24 : LIST_BOTTOM_WITH_RETIRE) : LIST_BOTTOM; listWidget.updateAlignment(); }
+        // 橫屏高度小：沒有訊息時不留說明那一行
+        const barHeight = this._retireHeight(this._portrait || !!flow.notice);
+        const barUi = toolbar.getComponent(UITransform);
+        if (barUi && barUi.height !== barHeight) {
+            barUi.setContentSize(barUi.width, barHeight);
+            toolbar.getComponent(Widget)?.updateAlignment();
+            toolbar.getChildByName('RetirementControls')?.getComponent(Widget)?.updateAlignment();
+        }
+        if (listWidget) { listWidget.bottom = visible ? barHeight + 24 : LIST_BOTTOM; listWidget.updateAlignment(); }
         const controls = toolbar.getChildByName('RetirementControls');
         const targetLabel = controls?.getChildByName('RetirementTarget')?.getComponent(Label);
         if (targetLabel) targetLabel.string = target ? `可退役：${target.name}（${typeof target.age === 'number' ? Math.floor(target.age) : target.age} 歲）` : '自有名冊沒有可退役的武將（65 歲起）';
@@ -1515,12 +1506,10 @@ export class GeneralListComposite extends CompositePanel {
         }
         iconNode.setPosition(x, y, 0);
         const sprite = iconNode.getComponent(Sprite) ?? iconNode.addComponent(Sprite);
-        resources.load(iconPath, Texture2D, (error, texture) => {
-            if (error || !texture || !sprite.isValid) return;
-            const frame = new SpriteFrame();
-            frame.texture = texture;
-            sprite.spriteFrame = frame;
-        });
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        void services().resource.loadSpriteFrame(iconPath, { preferTextureFallback: true }).then((frame) => {
+            if (frame && sprite.isValid) sprite.spriteFrame = frame;
+        }).catch(() => undefined);
     }
 
     private _resolveMainRoot(): Node | null {
