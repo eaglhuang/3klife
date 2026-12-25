@@ -12,7 +12,9 @@ import { PlayerRosterService } from '../../core/services/PlayerRosterService';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { SaveRestartInfoResult } from '../../shared/api/ApiCommands';
 import { reloadApp, runRestartJob } from '../../core/services/SaveRestartRunner';
+import { planAfterReload } from '../../core/services/SaveReloadFailPrompt';
 import { SAVE_RESTART_FALLBACK, failureKey } from '../../core/services/SaveRestartText';
+import { showSaveReloadFailOverlay } from './SaveReloadFailOverlay';
 
 function t(key: string): string {
     const text = services().i18n.t(key);
@@ -41,7 +43,12 @@ export async function runRestartAndReload(kind: RestartKind, onStatus: (text: st
         onStatus(t(`save.${kind}.done`));
         setTimeout(() => {
             const reloaded = reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { game.restart(); });
-            if (!reloaded) onStatus(t('save.reload.fail'));
+            const plan = planAfterReload(reloaded);
+            if (plan.showOverlay) {
+                const message = t(plan.textKey);
+                onStatus(message);
+                showSaveReloadFailOverlay(message);
+            }
         }, 600);
         return true;
     } catch {
