@@ -119,6 +119,13 @@
       "screen": "general",
       "maxWidth": 8,
       "note": "成年女性（玩）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.rank.level",
+      "zhTW": "將階 {0}・{1}",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "武將列的將階列；{0} 為將階數字、{1} 為將階封號，位置不要改。"
     }
   ]
 }
