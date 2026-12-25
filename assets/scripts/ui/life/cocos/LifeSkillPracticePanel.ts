@@ -34,7 +34,7 @@ import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/Sk
 import { LifeSkillPlayView } from './LifeSkillPlayView';
 import type { ApplyPracticeWithGrant } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
-import { goodOfSkill, grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
+import { goodOfSkill, grantPracticeProductViaApi, practiceProductName } from '../../../core/economy/LifeProductStock';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
     practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
@@ -795,7 +795,8 @@ export class LifeSkillPracticePanel extends Component {
             levelBefore: out.levelBefore,
             levelAfter: out.levelAfter,
             skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
-            product: out.productGrant ? { nameKey: prod?.nameKey ?? '', count: out.productGrant.count } : null,
+            // 顯示名以實際入庫的品項為準（item.grant 的 goodId）；查不到才退回成品表的作品名
+            product: out.productGrant ? { nameKey: practiceProductName(this.skillKey) || prod?.nameKey || '', count: out.productGrant.count } : null,
         });
         const notice = rewardNotice('practice', {}, [], 'town', [], undefined, goods);
         if (!notice) return;
