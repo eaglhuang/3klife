@@ -2,7 +2,7 @@
  * LifeFestivalPlay — 節慶三選一小互動（純邏輯，不依賴 cc、無顯示文字）
  *
  * 元宵猜燈謎、上巳追花瓣、春耕逛三攤。不給獎勵與好感、不存檔。
- * 燈謎用題庫（festival-riddles-30.json）；圖示湊得齊的題少於 2 題時退回表情舊題。
+ * 燈謎用題庫（festival-riddles-30.json）；圖示湊得齊的題滿 10 題才換新，不足時用表情舊題。
  */
 import type { CityEmote } from './LifeCityQHeadModel';
 import type { LifeFestivalId } from './LifeFestival';
@@ -47,8 +47,8 @@ export const LANTERN_RIDDLES: readonly LanternRiddle[] = riddleData.items;
 /** 扣住暫不出的題 */
 export const HELD_RIDDLE_IDS: readonly string[] = [];
 
-/** 可出題至少要這麼多，才輪得出「不和上一題重複」 */
-export const LANTERN_MIN_BANK = 2;
+/** 可出題滿這麼多才換新題庫，免得老是那幾題 */
+export const LANTERN_MIN_BANK = 10;
 
 /** 沒扣住、且每個圖示都有圖的題 */
 export function playableRiddles(art: Readonly<Record<string, RiddleArt>> = LANTERN_RIDDLE_ART): readonly LanternRiddle[] {

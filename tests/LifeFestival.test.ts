@@ -78,18 +78,22 @@ export function createLifeFestivalSuite(): TestSuite {
     const allArt: Record<string, RiddleArt> = {};
     for (const r of LANTERN_RIDDLES) for (const i of r.icons) allArt[i] = { path: 'x', copies: 1 };
 
-    suite.test('題庫燈謎：扣住題與缺圖題不出；可出題不足 2 題退回舊題', () => {
+    suite.test('題庫燈謎：扣住題與缺圖題不出；可出題不足 10 題沿用舊題、滿 10 題換新', () => {
         assert.equals(30, LANTERN_RIDDLES.length);
         assert.equals(30 - HELD_RIDDLE_IDS.length, playableRiddles(allArt).length);
         assert.equals(true, playableRiddles(allArt).every((r) => HELD_RIDDLE_IDS.indexOf(r.id) < 0));
         assert.equals(true, playableRiddles().every((r) => r.icons.every((i) => !!LANTERN_RIDDLE_ART[i])));
-        const one = LANTERN_RIDDLES[0];
-        const art: Record<string, RiddleArt> = {};
-        for (const i of one.icons) art[i] = allArt[i];
-        assert.equals(1, playableRiddles(art).length);
-        const old = festivalRound('fest_sp_1', 1, 0, () => 0, '', art);
+        const artFor = (count: number): Record<string, RiddleArt> => {
+            const art: Record<string, RiddleArt> = {};
+            for (const q of LANTERN_RIDDLES.slice(0, count)) for (const i of q.icons) art[i] = allArt[i];
+            return art;
+        };
+        assert.equals(9, playableRiddles(artFor(9)).length);
+        const old = festivalRound('fest_sp_1', 1, 0, () => 0, '', artFor(9));
         assert.equals(undefined, old.riddle);
         assert.equals(true, old.clue.length > 0);
+        assert.equals(10, playableRiddles(artFor(10)).length);
+        assert.equals(true, !!festivalRound('fest_sp_1', 1, 0, () => 0, '', artFor(10)).riddle);
     });
 
     suite.test('抽題不和上一題連續重複', () => {
