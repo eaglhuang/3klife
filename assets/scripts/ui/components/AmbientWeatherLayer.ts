@@ -3,7 +3,7 @@
  * AmbientWeatherLayer - reusable weather visuals (thin shell over core/systems/AmbientWeatherFx).
  *
  * Usage: add to a node centred on the screen, then call show(effects, width, height, bright); stop() clears.
- * `bright` adds a dark edge so particles stay readable on daylight backgrounds.
+ * Rain always has a dark edge; `bright` adds one to the other shapes so particles stay readable on daylight backgrounds.
  * Particles share one Graphics (redrawn at about 30 Hz); each fog bank is drawn once and only moved.
  * No textures, no timers and no touch listeners: it stops with the node and input passes through.
  */
@@ -222,10 +222,9 @@ export class AmbientWeatherLayer extends Component {
             g.moveTo(p.x, p.y);
             g.lineTo(p.x - p.vx * scale, p.y + p.vy * scale);
         }
-        if (this._bright) {
-            this._useEdge(g, width + AMBIENT_CONFIG.outline.width * 2);
-            g.stroke();
-        }
+        // Always edged: the hall floor stays bright even when the daypart is not day.
+        this._useEdge(g, width + AMBIENT_CONFIG.outline.width * 2);
+        g.stroke();
         g.strokeColor = this._color;
         g.lineWidth = width;
         g.stroke();
