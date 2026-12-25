@@ -203,6 +203,19 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     };
 }
 
+/** 兵種說明卡（點兵卡跳出）的字級，手機 px */
+export const PHONE_UNIT_INFO_FONT = 13;
+
+/**
+ * 兵種說明卡：直拿滿寬貼戰場上緣，橫拿放在兵卡右邊。寬度夠才不會一句拆成好幾行、最後幾行被切掉。
+ * h 是高度上限，內文短就只用到需要的高。
+ */
+export function phoneUnitInfoRect(layout: BattlePhoneLayout): PhoneRect {
+    const { tutorial, board, spBar } = layout;
+    if (layout.orientation === 'portrait') return rect(spBar.x, board.y + 4, spBar.w, Math.floor(board.h * 0.5));
+    return rect(tutorial.x, tutorial.y, 300, Math.floor(board.h * 0.46));
+}
+
 /** 戰場上方提示條（戰場提示、尚未部署）的字級與行高，手機 px */
 export const PHONE_NOTICE_FONT = 14;
 export const PHONE_NOTICE_LINE = 18;
