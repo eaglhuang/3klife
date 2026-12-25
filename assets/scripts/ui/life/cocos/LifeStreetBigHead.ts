@@ -8,12 +8,15 @@
 import { Graphics, Node, Rect, resources, SpriteFrame, Texture2D, UITransform } from 'cc';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
 import { faceCropOf, pickActorHeadPath } from '../LifeActorHead';
+import { STREET_NAME_CSS } from '../LifeStreetStyle';
 import { qheadCast } from './LifeCityQHeadLayer';
 import { lifeColor } from './LifeLayerUi';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
 /** 圓框以這個直徑畫一次，之後用縮放配合遠近 */
 const REF = 100;
+/** 名牌用大字畫再縮小，避免糊 */
+const TAG_FS = 36;
 const TOKEN = 'BigHeadToken';
 const NAME = 'BigHeadName';
 
@@ -30,7 +33,7 @@ export class LifeStreetBigHead {
 
     private constructor(private readonly view: QHeadView, private readonly token: Node, private readonly tag: Node, private readonly phase: number) {}
 
-    public static attach(view: QHeadView, tex: Texture2D, path: string, who: { realId: string; name: string; female: boolean }, unit: number, size: number): LifeStreetBigHead {
+    public static attach(view: QHeadView, tex: Texture2D, path: string, who: { realId: string; name: string; female: boolean }, unit: number, size: number, css: number): LifeStreetBigHead {
         const cast = qheadCast(who.realId.replace(/-/g, '_'));
         const f = new SpriteFrame();
         f.texture = tex;
@@ -53,33 +56,35 @@ export class LifeStreetBigHead {
         g.stroke();
 
         const tag = newUiNode(NAME, view.root);
-        const fs = 16;
+        const fs = TAG_FS;
         const w = Array.from(who.name).length * fs + fs * 0.8;
         const h = fs * 1.35;
+        const gap = (fs * 2) / STREET_NAME_CSS;
         const bg = tag.addComponent(Graphics);
         bg.fillColor = lifeColor('lifeTealDeep', 220);
-        bg.roundRect(-w / 2, -h - 2, w, h, 4);
+        bg.roundRect(-w / 2, -h - gap, w, h, 9);
         bg.fill();
         const lb = makeLabel(tag, 'Text', fs, lifeColor('lifeWhite'));
         lb.string = who.name;
-        lb.node.setPosition(-w / 2, -h - 2, 0);
+        lb.node.setPosition(-w / 2, -h - gap, 0);
         lb.node.getComponent(UITransform)!.setContentSize(w, h);
 
         const head = new LifeStreetBigHead(view, token, tag, who.realId.length * 1.3);
-        head.follow(size, 0);
+        head.follow(size, 0, css);
         return head;
     }
 
-    /** 每幀：配合遠近大小，並持續彈跳 */
-    public follow(size: number, dt: number): void {
+    /** 每幀：套用固定大小（轉向後畫面單位會變），並持續彈跳；css＝1 CSS px 的畫面單位 */
+    public follow(size: number, dt: number, css: number): void {
         this.beat += dt;
         if (!this.token.isValid) return;
         if (Math.abs(size - this.size) > 0.5) {
             this.size = size;
             this.view.setFullBodyHeight(size);
             this.token.setScale(size / REF, size / REF, 1);
-            this.tag.setScale(Math.max(0.8, size / 72), Math.max(0.8, size / 72), 1);
         }
+        const k = (STREET_NAME_CSS * css) / TAG_FS;
+        this.tag.setScale(k, k, 1);
         const hop = Math.abs(Math.sin(this.beat * 4.5 + this.phase)) * this.size * 0.14;
         this.token.setPosition(0, hop, 0);
         this.view.head.getChildByName('FullBody')?.setPosition(0, hop, 0);
