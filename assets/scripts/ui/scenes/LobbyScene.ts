@@ -6199,6 +6199,7 @@ export class LobbyScene extends Component {
         const recruit = new RecruitHallController({
             candidates: () => ids.map((id) => this._generals.find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
             ownedIds: () => new Set(services().session.roster.map((g) => g.id)),
+            heldIds: () => services().session.heldPrisonerIds(),
             gold: () => gacha.getCurrencyAmount('gold'),
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             recruit: async (general) => { await services().session.addGenerals([{ ...general }]); },
@@ -7068,6 +7069,7 @@ export class LobbyScene extends Component {
             heroPoolIds: () => this._heroPoolIds,
             generals: () => this._generals,
             rosterIds: () => session.roster.map((g) => g.id),
+            heldIds: () => services().session.heldPrisonerIds(),
             gold: () => gacha.getCurrencyAmount('gold'),
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             addGenerals: (generals) => session.addGenerals(generals),

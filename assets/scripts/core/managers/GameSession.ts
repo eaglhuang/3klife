@@ -425,7 +425,7 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
-import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
@@ -5243,6 +5243,22 @@ export class GameSession implements AcademyRecordPort {
      * 試用傭兵豁免、已在名冊 / 已被俘 / 已關押的武將不重複俘虜，回傳 null。
      * 勸降率以出戰主將（沒有時用名冊第一位可出戰武將）的魅力與運氣計算。
      */
+    /** 大牢與待處置中的俘虜 id：這些人不可從別的管道再取得 */
+    public heldPrisonerIds(): ReadonlySet<string> {
+        return new Set([...this._prison.pending.map((p) => p.record.targetUid), ...this._prison.prisoners.map((p) => p.targetUid)]);
+    }
+
+    /** 舊存檔「名冊與大牢都有」：只清牢籍（不給錢、不動邦交） */
+    private async _dropJoinedPrisoner(targetUid: string): Promise<boolean> {
+        if (!this._roster.getAll().some((g) => g.id === targetUid)) return false;
+        UCUFLogger.info(LogCategory.DATA, `[GameSession] 俘虜 ${targetUid} 已在名冊，註銷牢籍（不給錢、不扣錢）`);
+        this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return true;
+    }
+
     public async capturePrisoner(target: GeneralConfig, tallyId?: string): Promise<PowRecord | null> {
         const taken = new Set([
             ...this._roster.getAll().map((g) => g.id),
@@ -5335,6 +5351,7 @@ export class GameSession implements AcademyRecordPort {
     public async persuadeImprisoned(targetUid: string): Promise<ImprisonedPersuadeResult | null> {
         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
         if (!entry) return null;
+        if (await this._dropJoinedPrisoner(targetUid)) return { ok: false, reason: 'ALREADY_JOINED', rate: 0, roll: 0, line: imprisonedAlreadyJoinedLine(entry.targetName) };
         const target = entry.target as GeneralConfig | undefined;
         if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
         if (needsVisitBeforePersuade(entry.visits)) return { ok: false, reason: 'NEEDS_VISIT', rate: 0, roll: 0, line: '' };
@@ -5411,6 +5428,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 收錢放人（12/09 裁決）：贖金交給 grantGold，俘虜離開監獄，原勢力邦交加 ransomRelationGain（比釋放少） */
     public async acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null> {
+        const joined = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (joined && await this._dropJoinedPrisoner(targetUid)) return { ok: false, gold: 0, nationId: '', relationGain: 0, line: imprisonedAlreadyJoinedLine(joined.targetName) };
         const offer = this.ransomOfferOf(targetUid);
         if (!offer) return null;
         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
