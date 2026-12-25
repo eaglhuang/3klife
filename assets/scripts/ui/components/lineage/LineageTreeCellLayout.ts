@@ -15,8 +15,6 @@ export const LINEAGE_CELL_MAX_H = 240;
  * 格位置一律從這條線右側開始排，避免第一排前輩格被鈕遮住（PROG-2-10839 前後修正）。
  */
 export const LINEAGE_LEFT_RESERVE_FRAC = 0.2;
-/** 可排版寬（扣掉左側保留寬後佔宿主的比例）；相鄰欄距 = 0.25 × 可排版寬 */
-const LINEAGE_USABLE_FRAC = 1 - LINEAGE_LEFT_RESERVE_FRAC;
 /** 格寬、格高佔宿主的比例；寬 0.18 < 欄距 0.25 × 0.8 = 0.20，保證同排不重疊 */
 export const LINEAGE_CELL_W_FRAC = 0.18;
 export const LINEAGE_CELL_H_FRAC = 0.22;
@@ -43,7 +41,66 @@ export function lineageCellSize(hostWidth: number, hostHeight: number): LineageC
 }
 
 /** 錨點比例（0～1，整個宿主寬）→ 相對宿主中心的像素座標（x 向右、y 向上為正）；x 先平移到左側保留寬之後。 */
-export function lineageCellCenter(xFrac: number, yFrac: number, hostWidth: number, hostHeight: number): { x: number; y: number } {
-    const xOnHost = LINEAGE_LEFT_RESERVE_FRAC + xFrac * LINEAGE_USABLE_FRAC;
+export function lineageCellCenter(xFrac: number, yFrac: number, hostWidth: number, hostHeight: number, reserve: number = LINEAGE_LEFT_RESERVE_FRAC): { x: number; y: number } {
+    const xOnHost = reserve + xFrac * (1 - reserve);
     return { x: (xOnHost - 0.5) * hostWidth, y: (0.5 - yFrac) * hostHeight };
+}
+
+/** 傳承／道場整頁的分區尺寸（畫布單位） */
+export interface LineagePageMetrics {
+    portrait: boolean;
+    /** 左側保留寬比例：直拿沒有功能鈕欄，不保留 */
+    reserve: number;
+    tabH: number;
+    tabButtonH: number;
+    tabW: number;
+    footerH: number;
+    footerButtonH: number;
+    /** 頁尾按鈕列、門第文字列的中心（相對頁面下緣往上） */
+    footerButtonY: number;
+    clanY: number;
+    footerFont: number;
+    hintFont: number;
+    pagerH: number;
+    cell: LineageCellSize;
+}
+
+/** 直拿的最低字級（360 寬手機上 40 設計單位約 13～14px） */
+export const LINEAGE_PORTRAIT_MIN_FONT = 44;
+
+/** 依整頁宿主寬高分直橫算分區與字級；高度遠大於寬度才算直式 */
+export function lineagePageMetrics(width: number, height: number): LineagePageMetrics {
+    if (height > width * 1.2) {
+        const k = Math.min(1, height / 1900);
+        const tabH = 210 * k;
+        const buttonBar = 200 * k;
+        const clanRow = 70 * k;
+        const footerH = buttonBar + clanRow;
+        const bodyH = height - tabH - footerH;
+        return {
+            portrait: true, reserve: 0,
+            tabH, tabButtonH: 180 * k, tabW: width * 0.27,
+            footerH, footerButtonH: 180 * k, footerButtonY: buttonBar / 2, clanY: buttonBar + clanRow / 2,
+            footerFont: LINEAGE_PORTRAIT_MIN_FONT, hintFont: LINEAGE_PORTRAIT_MIN_FONT,
+            pagerH: Math.min(180, bodyH * 0.12),
+            cell: { width: width * 0.232, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
+        };
+    }
+    // 橫拿：手機高度的畫面（≥900）把分頁鈕與頁尾鈕墊高到好按
+    const tall = height >= 900;
+    const tabH = tall ? 140 : height * 0.09;
+    const footerH = tall ? 120 : height * 0.05;
+    const bodyH = height - tabH - footerH;
+    const base = lineageCellSize(width, bodyH);
+    const cell = tall
+        ? { width: base.width, height: Math.min(LINEAGE_CELL_MAX_H, bodyH * 0.26), nameFont: 44, subFont: 36 }
+        : base;
+    return {
+        portrait: false, reserve: LINEAGE_LEFT_RESERVE_FRAC,
+        tabH, tabButtonH: tabH * (tall ? 0.9 : 0.75), tabW: width * 0.16,
+        footerH, footerButtonH: footerH * (tall ? 0.9 : 0.8), footerButtonY: footerH / 2, clanY: footerH / 2,
+        footerFont: tall ? 36 : Math.round(footerH * 0.45), hintFont: tall ? 36 : Math.round(bodyH * 0.026),
+        pagerH: tall ? 100 : bodyH * 0.07,
+        cell,
+    };
 }
