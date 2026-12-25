@@ -468,7 +468,7 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
-import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../economy/NpcMarketBuyer';
+import { COLLECTOR_BUYER_ID, planCollectorPurchase, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
@@ -9506,13 +9506,35 @@ export class GameSession implements AcademyRecordPort {
         if (!api) return { bought: 0, gold: 0 };
         const params = parseNpcMarketBuyParams(npcMarketBuyData);
         this.splitBoardPlayerLots();
+        const host = this.marketHost;
+        const season = this._clock.state.totalSeasonsElapsed;
+        // 收藏家先買（每季最多 1 件高價成品，算在本季件數上限內）
+        const collector = planCollectorPurchase(this._marketListings, params, {
+            season,
+            playerUnitsLeft: playerUnitsLeft(this._marketListings, season, params),
+            basePriceOf: (itemId) => Array.from(DEFAULT_LIFE_GOODS.values())
+                .find((good) => productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG) === itemId)?.basePrice,
+        });
+        let collected = { bought: 0, gold: 0 };
+        if (collector) {
+            this._marketListings = collector.listings;
+            const res = await settleNpcMarketPurchases({
+                api,
+                buyerId: COLLECTOR_BUYER_ID,
+                season,
+                timestamp: Date.now(),
+                purchases: [collector.purchase],
+                economy: () => host.economy(),
+                setEconomy: (next) => host.setEconomy(next),
+            });
+            collected = { bought: res.bought, gold: res.gold };
+        }
         const plan = planNpcMarketPurchases(this._marketListings, params, {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
-            playerUnitsLeft: playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, params),
+            playerUnitsLeft: playerUnitsLeft(this._marketListings, season, params),
+            reservedUnits: collected.bought,
         });
-        const host = this.marketHost;
-        const season = this._clock.state.totalSeasonsElapsed;
         // 每筆先經 applyWalletDeltas 特產 NPC 注入（有 ledger、守恆），成交失敗即撤回；殘金歸府庫。空計畫也會跑一次歸零。
         const settled = await settleNpcMarketPurchases({
             api,
@@ -9524,7 +9546,10 @@ export class GameSession implements AcademyRecordPort {
             setEconomy: (next) => host.setEconomy(next),
         });
         if (settled.failed.length > 0) console.warn('[GameSession] NPC 採購未成交 ' + settled.failed.join(','));
-        return { bought: settled.bought, gold: settled.gold };
+        if (collected.bought > 0) {
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('life.market.collector_visit', '有人上門求作品'), duration: 3 });
+        }
+        return { bought: settled.bought + collected.bought, gold: settled.gold + collected.gold };
     }
 
     /**
