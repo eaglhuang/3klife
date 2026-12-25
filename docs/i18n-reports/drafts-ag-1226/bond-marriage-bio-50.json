@@ -1,0 +1,445 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "1": {
+   "stageName": {
+    "zhTW": "初見",
+    "zh-CN": "初见",
+    "en": "First Sight",
+    "ja": "出会い"
+   }
+  },
+  "mr1_01": {
+   "text": {
+    "zhTW": "{season}的微風吹落幾片花瓣，{a}在{place}偶然回頭，恰好撞見安靜站在廊下的{b}。兩人禮貌地錯開視線，各自心裡卻多記住了一個身影。",
+    "zh-CN": "{season}的微风吹落几片花瓣，{a}在{place}偶然回头，恰好撞见静静站在廊下的{b}。两人礼貌地移开视线，心里却都多记住了一个身影。",
+    "en": "The {season} breeze shook loose a few petals. At {place}, {a} happened to glance back and found {b} standing quietly beneath the eaves. Both politely looked away, yet each kept the other's silhouette in mind.",
+    "ja": "{season}の風に花びらが舞う。{place}でふと振り返った{a}は、廊下にたたずむ{b}と目が合った。二人はそっと視線を外したが、その姿は互いの胸に残った。"
+   }
+  },
+  "mr1_02": {
+   "text": {
+    "zhTW": "人潮熙攘的街角，{a}替差點滑落的行囊穩住重心，一抬眼便是微笑致謝的{b}。短短一瞬間的照面，讓平常喧鬧的{place}彷彿安靜了下來。",
+    "zh-CN": "人潮熙攘的街角，{a}替人扶稳了差点滑落的行囊，一抬眼便是微笑致谢的{b}。短短一个照面，让平日喧闹的{place}仿佛安静了下来。",
+    "en": "On a crowded corner, {a} caught a slipping travel pack and looked up into {b}'s smile of thanks. For that one brief moment, noisy {place} seemed to fall quiet.",
+    "ja": "雑踏の街角で、{a}は落ちかけた荷を支えた。顔を上げると、微笑んで礼を言う{b}がいた。ほんの一瞬、にぎやかな{place}が静まり返った気がした。"
+   }
+  },
+  "mr1_03": {
+   "text": {
+    "zhTW": "細雨初歇，青石板上還留著淡淡水光。{a}與{b}在{place}前後腳走過同一座橋，彼此點頭致意，風裡帶著清新的泥土氣息。",
+    "zh-CN": "细雨初歇，青石板上还泛着淡淡水光。{a}与{b}在{place}前后脚走过同一座桥，互相点头致意，风里带着清新的泥土气息。",
+    "en": "The drizzle had just stopped, and the flagstones still gleamed. At {place}, {a} and {b} crossed the same bridge moments apart and traded nods, the air fresh with wet earth.",
+    "ja": "小雨が上がり、石畳はまだ光っていた。{place}の橋を相前後して渡った{a}と{b}は会釈を交わす。風には雨上がりの土の香りがした。"
+   }
+  },
+  "mr1_04": {
+   "text": {
+    "zhTW": "{b}低頭整理被風吹亂的袖帶，沒留神前面停著的木車，{a}輕聲示警後順手擋開了車把。這段緣分，便在端莊克制的一揖裡悄悄萌芽。",
+    "zh-CN": "{b}低头整理被风吹乱的袖带，没留神前面停着木车，{a}轻声提醒，顺手挡开了车把。这段缘分，便在端庄克制的一揖里悄悄萌芽。",
+    "en": "Busy fixing a wind-tangled sleeve ribbon, {b} didn't see the parked cart ahead. {a} gave a soft warning and nudged its handle aside. A modest bow, and something quietly took root.",
+    "ja": "風に乱れた袖の紐を直していた{b}は、前の荷車に気づかない。{a}はそっと声をかけ、梶棒を押しのけた。控えめな一礼の中で、縁が静かに芽吹いた。"
+   }
+  },
+  "mr1_05": {
+   "text": {
+    "zhTW": "午後的陽光斜穿過市集布棚，{a}在{place}挑揀物件時，發現{b}正駐足看著同一樣雅緻的器物。兩人相視一笑，默契地各自讓了半步。",
+    "zh-CN": "午后的阳光斜穿过集市布棚，{a}在{place}挑选物件时，发现{b}正驻足看着同一件雅致的器物。两人相视一笑，默契地各退了半步。",
+    "en": "Afternoon sun slanted through the market awnings. Browsing at {place}, {a} noticed {b} admiring the very same piece. They smiled, and each politely gave up half a step.",
+    "ja": "午後の日が市の布屋根に斜めに差す。{place}で品を選んでいた{a}は、同じ雅な器を見つめる{b}に気づいた。二人は微笑み、そろって半歩ゆずった。"
+   }
+  },
+  "mr1_06": {
+   "text": {
+    "zhTW": "{season}的雲影緩緩移過庭院，{a}與{b}同場赴會，遠遠隔著案幾打了一回照面。沒有多餘的寒暄，卻都對對方舉止的從容留下了印象。",
+    "zh-CN": "{season}的云影缓缓移过庭院，{a}与{b}一同赴会，远远隔着案几打了个照面。没有多余的寒暄，却都记住了对方从容的举止。",
+    "en": "Clouds of {season} cast shadows that drifted over the courtyard. {a} and {b} attended the same gathering and met eyes across the tables. No small talk, yet each remembered how composed the other was.",
+    "ja": "{season}の雲の影が庭をゆく。同じ宴に招かれた{a}と{b}は、卓を隔てて顔を合わせた。挨拶はわずかでも、落ち着いた所作は互いの印象に残った。"
+   }
+  },
+  "mr1_07": {
+   "text": {
+    "zhTW": "燈籠剛一盞盞點起，{a}在轉角處與提著素色包裹的{b}擦肩而過。對方步履輕穩、眼神清亮，讓{a}走了幾步又忍不住回頭望了一眼。",
+    "zh-CN": "灯笼刚一盏盏点起，{a}在转角处与提着素色包袱的{b}擦肩而过。对方步履轻稳、眼神清亮，让{a}走出几步又忍不住回头望了一眼。",
+    "en": "As the lanterns came alight one by one, {a} passed {b} at a corner, a plain bundle in hand. That light, sure step and those clear eyes made {a} look back after only a few paces.",
+    "ja": "提灯がともり始めた頃、{a}は角で質素な包みを提げた{b}とすれ違った。軽やかな足取りと澄んだ瞳に、{a}は数歩行って思わず振り返った。"
+   }
+  },
+  "mr1_08": {
+   "text": {
+    "zhTW": "在{place}的書攤前，{a}抽走了一卷舊冊，身旁剛好有位同樣對書卷感興趣的{b}。兩人簡短交換了幾句客氣話，便各自轉身離去。",
+    "zh-CN": "在{place}的书摊前，{a}抽走了一卷旧册，身旁刚好有位同样喜爱书卷的{b}。两人简短地客套了几句，便各自转身离去。",
+    "en": "At a bookstall in {place}, {a} drew out an old volume just as {b}, another lover of books, stood alongside. They traded a few courtesies and went their separate ways.",
+    "ja": "{place}の古書の露店で、{a}が一巻の古い冊子を抜き取ると、隣には同じく書物好きの{b}がいた。二言三言挨拶を交わし、それぞれ立ち去った。"
+   }
+  },
+  "mr1_09": {
+   "text": {
+    "zhTW": "陣風捲起路旁落葉，{a}拾起一張飄落腳邊的素箋，雙手遞還給剛走過來的{b}。接過時指尖謹慎避開，只留下一段溫和有禮的初見記憶。",
+    "zh-CN": "一阵风卷起路旁落叶，{a}拾起飘到脚边的一张素笺，双手递还给刚走过来的{b}。接过时指尖小心避开，只留下一段温和有礼的初见记忆。",
+    "en": "A gust scattered leaves along the road. {a} picked up a slip of paper at their feet and offered it to {b} with both hands. Their fingers never touched; only a gentle first memory stayed.",
+    "ja": "風が落ち葉を巻き上げた。{a}は足元に舞い落ちた便箋を拾い、歩み寄った{b}に両手で返す。指先は触れぬまま、穏やかで礼儀正しい出会いの記憶が残った。"
+   }
+  },
+  "mr1_10": {
+   "text": {
+    "zhTW": "原本只是平常的一趟差遣，{a}卻在{place}遇見了儀態大方的{b}。沒有戲劇化的起落，反而因為這份平淡自在，讓人更覺得難得。",
+    "zh-CN": "本来只是一趟寻常差事，{a}却在{place}遇见了仪态大方的{b}。没有戏剧般的起落，正是这份平淡自在，反倒让人觉得难得。",
+    "en": "It was meant to be a routine errand, until {a} met the gracious {b} at {place}. No drama, no fireworks; its easy plainness was what made it feel rare.",
+    "ja": "いつもの使いのはずが、{a}は{place}で立ち居振る舞いの美しい{b}に出会った。劇的なことは何もない。その自然さが、かえって得難く思えた。"
+   }
+  },
+  "2": {
+   "stageName": {
+    "zhTW": "傾心",
+    "zh-CN": "倾心",
+    "en": "Affection",
+    "ja": "恋心"
+   }
+  },
+  "mr2_01": {
+   "text": {
+    "zhTW": "{a}記掛著對方先前提過的偏好，細心挑了{gift}送至{b}手中。{b}接過時耳根微熱，珍重地收進袖袋，連折角都細細撫平。",
+    "zh-CN": "{a}记着对方先前提过的喜好，细心挑了{gift}送到{b}手中。{b}接过时耳根微热，珍重地收进袖袋，连折角都细细抚平。",
+    "en": "Remembering a passing remark, {a} chose {gift} with care for {b}. Ears warm, {b} tucked it into a sleeve pocket, smoothing out every corner.",
+    "ja": "何気ない一言を覚えていた{a}は、選び抜いた{gift}を{b}に贈った。{b}は耳を赤らめ、折れ目まで丁寧に伸ばして袖にしまった。"
+   }
+  },
+  "mr2_02": {
+   "text": {
+    "zhTW": "出巡的長路難免枯燥，{a}與{b}卻在沿途的風景與瑣事裡越聊越投機。對方總是留意到自己沒說出口的小細節，這份體貼悄然落進心底。",
+    "zh-CN": "出巡的长路难免枯燥，{a}与{b}却就着沿途的风景和琐事越聊越投机。对方总能留意到自己没说出口的小细节，这份体贴悄然落进心底。",
+    "en": "Long patrols can drag, but {a} and {b} only grew chattier over the scenery and small things. Each kept catching what the other left unsaid, and that care quietly sank in.",
+    "ja": "長い巡察は退屈なものだが、{a}と{b}は道中の景色や他愛ない話で意気投合した。言わずにいた小さなことにも気づいてくれる。その心遣いが胸に沁みた。"
+   }
+  },
+  "mr2_03": {
+   "text": {
+    "zhTW": "一方素雅的繡帕被妥善遞出，恰好替剛忙完的{b}解了燃眉之急。{a}的用心從不在嘴上張揚，卻讓彼此的距離一日近過一日。",
+    "zh-CN": "一方素雅的绣帕被妥帖递出，恰好解了刚忙完的{b}的燃眉之急。{a}的用心从不挂在嘴上，却让彼此的距离一日近过一日。",
+    "en": "A simple embroidered handkerchief, offered just when {b}, fresh from work, needed it most. {a} never made a show of caring, yet day by day they grew closer.",
+    "ja": "仕事を終えた{b}に、ちょうどよく素朴な刺繍の手巾が差し出された。{a}は思いを口に出さないが、二人の距離は日ごとに縮まった。"
+   }
+  },
+  "mr2_04": {
+   "text": {
+    "zhTW": "兩人一同完成生活技藝後，{b}捧著成果笑得眉眼彎彎，{a}在一旁看著竟一時忘了移開視線。這樣安穩的陪伴，比什麼都更讓人心動。",
+    "zh-CN": "两人一同做完手艺活后，{b}捧着成果笑得眉眼弯弯，{a}在一旁看着，一时竟忘了移开视线。这样安稳的陪伴，比什么都更让人心动。",
+    "en": "Their craftwork done, {b} held it up, eyes curved with joy, and {a} forgot to look away. Nothing stirs the heart quite like such easy company.",
+    "ja": "二人で手仕事を仕上げると、{b}は出来栄えを手に目を細めて笑う。{a}はつい見とれてしまった。この穏やかな時間こそ、何より胸をときめかせる。"
+   }
+  },
+  "mr2_05": {
+   "text": {
+    "zhTW": "{gift}包裝得十分齊整，附著一張工整的小字條。{b}讀罷停頓了片刻，收起時嘴角卻藏不住一絲淺淺的笑意。",
+    "zh-CN": "{gift}包装得整整齐齐，还附着一张工整的小字条。{b}读罢停顿片刻，收起时嘴角却藏不住一丝浅浅的笑意。",
+    "en": "The {gift} came neatly wrapped, with a tidy little note. {b} read it, paused, and put it away unable to hide a smile.",
+    "ja": "きれいに包まれた{gift}には、丁寧な字の短い手紙が添えてあった。読んだ{b}はしばし手を止め、こぼれる笑みを隠せなかった。"
+   }
+  },
+  "mr2_06": {
+   "text": {
+    "zhTW": "在{place}散步回程時，{a}特意放慢腳步遷就{b}的步伐，還順手替對方擋開了迎面的微風。彼此都明白，這份關照已不同於普通友人。",
+    "zh-CN": "从{place}散步回来的路上，{a}特意放慢脚步迁就{b}，还顺手替对方挡开了迎面的风。彼此都明白，这份关照已不同于寻常朋友。",
+    "en": "Strolling back from {place}, {a} slowed to match {b}'s pace and casually blocked the breeze for them. Both knew this was more than what mere friends do.",
+    "ja": "{place}からの帰り道、{a}はわざと歩みを緩めて{b}に合わせ、さりげなく風よけになった。この気遣いがもう友人のものではないと、二人とも分かっていた。"
+   }
+  },
+  "mr2_07": {
+   "text": {
+    "zhTW": "無論聊起平日家常還是遠方見聞，{a}與{b}總能接住彼此的話頭。好幾次告辭時，兩人都覺得今日的時光似乎走得比平常快了許多。",
+    "zh-CN": "无论聊起日常家常还是远方见闻，{a}与{b}总能接住彼此的话头。好几次告辞时，两人都觉得今天的时光似乎比平常快了许多。",
+    "en": "Home gossip or tales from far away, {a} and {b} never dropped the thread. More than once, at parting, both felt the day had slipped by far too fast.",
+    "ja": "暮らしの話も遠国の噂も、{a}と{b}の会話は途切れない。別れ際にはいつも、今日はやけに時が経つのが早いと二人は感じた。"
+   }
+  },
+  "mr2_08": {
+   "text": {
+    "zhTW": "{a}本以為自己不善於挑選禮物，沒想到送出的{gift}正合{b}心意。看著對方愛不釋手的模樣，{a}心裡也跟著踏實起來。",
+    "zh-CN": "{a}本以为自己不善挑礼物，没想到送出的{gift}正合{b}心意。看着对方爱不释手的模样，{a}心里也跟着踏实起来。",
+    "en": "{a} never claimed a knack for presents, yet the {gift} was just right. Seeing {b} unable to put it down, {a} finally relaxed.",
+    "ja": "贈り物選びは苦手なはずの{a}だが、{gift}は{b}の心にぴたりとはまった。手放そうとしない姿に、{a}もほっと胸をなで下ろした。"
+   }
+  },
+  "mr2_09": {
+   "text": {
+    "zhTW": "{season}的傍晚涼意漸起，{b}替忙於公務的{a}留了一碗溫熱的湯水。沒有多說一個字，卻勝過許多華麗的辭藻。",
+    "zh-CN": "{season}的傍晚凉意渐起，{b}替忙于公务的{a}留了一碗温热的汤。一个字也没多说，却胜过许多华丽辞藻。",
+    "en": "As the {season} evening turned cool, {b} kept a bowl of warm soup for busy {a}. Not a word, yet worth any fine speech.",
+    "ja": "{season}の夕風が冷える頃、{b}は公務に追われる{a}のために温かい汁物を残しておいた。無言でも、どんな美辞麗句にも勝った。"
+   }
+  },
+  "mr2_10": {
+   "text": {
+    "zhTW": "同行歸來之後，{a}與{b}都不約而同地翻出方才沿途的小物件。明明只是再平常不過的東西，偏偏因為和對方一起看過，就顯得格外珍貴。",
+    "zh-CN": "同行归来之后，{a}与{b}都不约而同地翻出方才沿途带回的小物件。明明再平常不过，偏偏因为是和对方一起看过的，就显得格外珍贵。",
+    "en": "Back from their journey, {a} and {b} each found themselves taking out the trinkets from the road. Ordinary things, made precious because they had seen them together.",
+    "ja": "旅から戻ると、{a}も{b}も示し合わせたように道中の小物を取り出した。ありふれた品なのに、一緒に見たというだけで、ひときわ大切に思えた。"
+   }
+  },
+  "3": {
+   "stageName": {
+    "zhTW": "定情",
+    "zh-CN": "定情",
+    "en": "The Pledge",
+    "ja": "契り"
+   }
+  },
+  "mr3_01": {
+   "text": {
+    "zhTW": "{festival}的燈影在人群後方緩緩流轉，{a}將一支素淨的髮簪鄭重遞到{b}面前。兩人在繁華裡安靜對望，終於把藏在心底的情意說開。",
+    "zh-CN": "{festival}的灯影在人群后方缓缓流转，{a}将一支素净的发簪郑重递到{b}面前。两人在繁华中静静对望，终于把藏在心底的情意说开。",
+    "en": "While {festival} lantern light swirled beyond the crowd, {a} solemnly held out a plain hairpin to {b}. Amid the bustle their eyes met, and they spoke their hearts at last.",
+    "ja": "{festival}の灯が人波の向こうで揺れる中、{a}は素朴な簪を恭しく{b}に差し出した。賑わいの中で静かに見つめ合い、二人はついに胸の内を打ち明けた。"
+   }
+  },
+  "mr3_02": {
+   "text": {
+    "zhTW": "替{b}化解那場棘手的難題後，{a}在庭院廊下等到了對方的回應。沒有張揚的承諾，只有彼此眼中清晰而篤定的心意。",
+    "zh-CN": "替{b}化解那场棘手的难题后，{a}在庭院廊下等到了对方的回应。没有张扬的承诺，只有彼此眼中清晰而笃定的心意。",
+    "en": "After resolving that thorny trouble for {b}, {a} waited on the veranda and got an answer. No grand vows, only clear certainty in both their eyes.",
+    "ja": "{b}の難題を解決した{a}は、庭の回廊で返事を受け取った。大げさな誓いはない。互いの瞳に、確かな想いがあるだけだった。"
+   }
+  },
+  "mr3_03": {
+   "text": {
+    "zhTW": "{festival}之夜風輕月明，{a}與{b}避開喧囂並肩停在橋欄邊。彼此交換了貼身的小信物，從此在心底留出最安穩的位置。",
+    "zh-CN": "{festival}之夜风轻月明，{a}与{b}避开喧嚣，并肩停在桥栏边。交换过贴身的小信物，从此在心底为对方留出最安稳的位置。",
+    "en": "On a mild, moonlit {festival} night, {a} and {b} slipped from the noise to a bridge rail. They exchanged small keepsakes and gave each other the surest place in their hearts.",
+    "ja": "風やさしい{festival}の月夜、{a}と{b}は喧噪を離れ橋の欄干に並んだ。身につけた小物を交換し、心の一番安らぐ場所を互いに空けた。"
+   }
+  },
+  "mr3_04": {
+   "text": {
+    "zhTW": "一場長久的奔波之後，{b}主動替{a}拂去肩上的落葉，輕輕點了點頭。許多徘徊不定的猶豫，便在這一刻化成了溫柔的確信。",
+    "zh-CN": "一场长久的奔波之后，{b}主动替{a}拂去肩上的落叶，轻轻点了点头。许多徘徊不定的犹豫，便在这一刻化作了温柔的确信。",
+    "en": "After long weeks on the road, {b} brushed a fallen leaf from {a}'s shoulder and gave a small nod. In that instant, all the wavering turned into gentle certainty.",
+    "ja": "長い奔走の末、{b}は{a}の肩の落ち葉をそっと払い、小さくうなずいた。行きつ戻りつした迷いは、その瞬間、優しい確信に変わった。"
+   }
+  },
+  "mr3_05": {
+   "text": {
+    "zhTW": "這支簪子樣式並不浮華，卻處處貼合{b}平日的氣質。{festival}散場時，{b}將它妥帖收好，兩人並肩走回的路上都多了一份踏實。",
+    "zh-CN": "这支簪子样式并不浮华，却处处贴合{b}平日的气质。{festival}散场时，{b}将它妥帖收好，两人并肩走回的路上都多了一份踏实。",
+    "en": "The hairpin was nothing showy, yet suited {b} in every detail. As the {festival} crowds thinned, {b} put it safely away, and the walk home side by side felt steadier.",
+    "ja": "派手ではないが、どこを取っても{b}の人柄に似合う簪だった。{festival}の帰り、{b}はそれを大事にしまい、並んで歩く二人の足取りは安らかだった。"
+   }
+  },
+  "mr3_06": {
+   "text": {
+    "zhTW": "平日最善於講道理的{a}，真正要把心意交出去時反而顯得有些笨拙。{b}沒有打趣，只是溫和地應下，讓這段定情顯得格外真誠。",
+    "zh-CN": "平日最会讲道理的{a}，真要交出心意时反倒显得有些笨拙。{b}没有打趣，只是温柔地应下，让这段定情显得格外真诚。",
+    "en": "Always so eloquent, {a} turned clumsy when it came to baring a heart. {b} didn't tease, only said a gentle yes, and the pledge was all the more sincere.",
+    "ja": "いつもは理路整然とした{a}も、想いを伝える段になると不器用だった。{b}はからかわず、ただ優しくうなずいた。だからこそ真心のこもった契りになった。"
+   }
+  },
+  "mr3_07": {
+   "text": {
+    "zhTW": "{place}的花樹下人聲漸遠，{a}與{b}終於確認了彼此往後的去向。不再只是互相惦記的友人，而是願意並肩走下去的伴侶。",
+    "zh-CN": "{place}的花树下人声渐远，{a}与{b}终于确认了彼此往后的归处。不再只是互相惦记的友人，而是愿意并肩走下去的伴侣。",
+    "en": "Under the blossoms at {place}, voices faded, and {a} and {b} settled where their paths would lead: no longer friends who fret over each other, but partners for the road.",
+    "ja": "{place}の花の下、人声が遠のく中、{a}と{b}は行く末を確かめ合った。気にかけ合う友はもう、共に歩む伴侶となった。"
+   }
+  },
+  "mr3_08": {
+   "text": {
+    "zhTW": "解決求助的那一日傍晚，晚霞染紅了半片屋簷。{a}與{b}在庭院裡靜靜坐了一會兒，各自把那份珍視明明白白放進對方手心。",
+    "zh-CN": "解决求助的那天傍晚，晚霞染红了半边屋檐。{a}与{b}在庭院里静静坐了一会儿，各自把那份珍视明明白白放进对方手心。",
+    "en": "The evening the trouble was settled, sunset reddened the eaves. {a} and {b} sat quietly in the courtyard and placed their devotion plainly in each other's hands.",
+    "ja": "頼みごとが片づいた夕暮れ、夕焼けが軒を赤く染めた。{a}と{b}は庭に静かに座り、大切に思う心をはっきりと互いの手に預けた。"
+   }
+  },
+  "mr3_09": {
+   "text": {
+    "zhTW": "{festival}的煙火或燈火點亮了夜空，{b}微微側頭望向身旁的{a}。所有繞了許多圈的心思，在這一刻都找到了安穩的歸宿。",
+    "zh-CN": "{festival}的烟火与灯火点亮夜空，{b}微微侧头望向身旁的{a}。那些兜兜转转的心思，在这一刻都找到了安稳的归宿。",
+    "en": "As {festival} lights filled the night sky, {b} tilted a head toward {a}. All those roundabout feelings had finally found their way home.",
+    "ja": "{festival}の灯や花火が夜空を照らす。{b}は少し首をかしげて隣の{a}を見た。遠回りし続けた想いは、この時ようやく落ち着く先を得た。"
+   }
+  },
+  "mr3_10": {
+   "text": {
+    "zhTW": "禮儀周全、言辭克制，卻絲毫遮掩不住兩人之間的親厚。定下心意之後，{a}與{b}連各自對著未來的盤算，都自然把對方放進了裡頭。",
+    "zh-CN": "礼数周全、言辞克制，却丝毫掩不住两人间的亲厚。定下心意之后，{a}与{b}各自盘算未来时，都自然把对方算了进去。",
+    "en": "Proper manners and measured words could not hide their closeness. Once pledged, {a} and {b} each planned for the future with the other already in it.",
+    "ja": "礼儀正しく言葉は控えめでも、二人の親密さは隠しようがない。心を決めてからは、{a}も{b}も先の計画に自然と相手を入れていた。"
+   }
+  },
+  "4": {
+   "stageName": {
+    "zhTW": "提親",
+    "zh-CN": "提亲",
+    "en": "Proposal",
+    "ja": "縁談"
+   }
+  },
+  "mr4_01": {
+   "text": {
+    "zhTW": "紅綢紮妥的禮盒整齊排在堂前，{matchmaker}笑著替兩家引話。{a}準備的聘禮雖不奢華，卻樣樣都是親手掙來的誠意，贏得滿堂點頭。",
+    "zh-CN": "扎好红绸的礼盒整齐排在堂前，{matchmaker}笑着为两家牵话。{a}备下的聘礼虽不奢华，却样样都是亲手挣来的诚意，赢得满堂点头。",
+    "en": "Gift boxes tied in red silk lined the hall as {matchmaker} cheerfully spoke for both houses. {a}'s betrothal gifts were modest but all hard-earned, and every head nodded.",
+    "ja": "紅絹の礼箱が堂に並び、{matchmaker}がにこやかに両家を取り持つ。{a}の結納品は豪華でなくとも、すべて自ら稼いだ真心の品。一同は深くうなずいた。"
+   }
+  },
+  "mr4_02": {
+   "text": {
+    "zhTW": "{matchmaker}是個會說話的長輩兼好友，把{a}的穩重與{b}的賢淑誇得恰到好處。兩家的長輩相見甚歡，親事便這樣穩穩落定了。",
+    "zh-CN": "{matchmaker}是位能说会道的长辈兼好友，把{a}的稳重与{b}的贤淑夸得恰到好处。两家长辈相见甚欢，这门亲事便稳稳定下了。",
+    "en": "{matchmaker}, a silver-tongued elder and friend, praised {a}'s steadiness and {b}'s grace just enough. The elders got on famously, and the match was settled.",
+    "ja": "口の達者な年長の友{matchmaker}は、{a}の堅実さと{b}の淑やかさをほどよく褒めた。両家の年長者はすっかり打ち解け、縁談は無事まとまった。"
+   }
+  },
+  "mr4_03": {
+   "text": {
+    "zhTW": "納采的禮單攤開在案上，{a}將打工與經商辛苦積攢的心意一一奉上。{b}隔著屏風輕聲聽著，心裡湧起一股難得的安穩感。",
+    "zh-CN": "纳采的礼单摊开在案上，{a}将打工经商辛苦攒下的心意一一奉上。{b}隔着屏风轻声听着，心里涌起一股难得的安稳。",
+    "en": "The gift list lay open as {a} presented all that long days of work and trade had earned. Listening behind a screen, {b} felt rarely, deeply at ease.",
+    "ja": "卓に納采の目録が広がる。{a}は働き、商いで貯めた真心を一つずつ差し出した。屏風越しに聞く{b}の胸に、深い安らぎが満ちた。"
+   }
+  },
+  "mr4_04": {
+   "text": {
+    "zhTW": "一向豪爽的{matchmaker}這回也難得穿得格外齊整，鄭重替{a}上門說親。整個禮數做得井井有條，連原本挑剔的賓客也挑不出毛病。",
+    "zh-CN": "一向豪爽的{matchmaker}这回也难得穿得格外齐整，郑重替{a}上门说亲。礼数做得井井有条，连原本挑剔的宾客也挑不出毛病。",
+    "en": "Even bluff, hearty {matchmaker} dressed up for once to make the proposal on {a}'s behalf. Every rite was so orderly that the fussiest guest found no fault.",
+    "ja": "豪快な{matchmaker}も今日ばかりは身なりを整え、{a}に代わって恭しく縁談を申し込んだ。作法は見事で、口うるさい客も文句のつけようがなかった。"
+   }
+  },
+  "mr4_05": {
+   "text": {
+    "zhTW": "{season}是個適宜說親的好時節，{a}備齊禮盒與名帖，隨{matchmaker}拜訪府邸。一來一往的謙辭之中，兩人的婚期已有了眉目。",
+    "zh-CN": "{season}正是说亲的好时节，{a}备齐礼盒与名帖，随{matchmaker}登门拜访。一来一往的谦辞之间，两人的婚期已有了眉目。",
+    "en": "With {season} came a fine time for proposals. With gifts and calling card ready, {a} visited with {matchmaker}, and between the polite demurrals, a wedding date took shape.",
+    "ja": "{season}は縁談に良い季節。{a}は礼箱と名刺を整え、{matchmaker}と先方を訪ねた。謙遜の言葉を交わすうち、婚礼の日取りが見えてきた。"
+   }
+  },
+  "mr4_06": {
+   "text": {
+    "zhTW": "雖然提前反覆核對了好幾遍禮單，{a}踏進門檻時仍舊有些緊張。幸好{matchmaker}從旁圓場，讓整場提親既莊重又帶著笑聲。",
+    "zh-CN": "虽然事先反复核对过好几遍礼单，{a}跨进门槛时仍有些紧张。幸好{matchmaker}在旁圆场，让整场提亲既庄重又带着笑声。",
+    "en": "Though {a} had checked the gift list over and over, nerves struck at the threshold. Luckily {matchmaker} smoothed things, keeping it both solemn and full of laughter.",
+    "ja": "目録は何度も確かめたのに、敷居をまたぐ{a}はやはり緊張した。幸い{matchmaker}の取りなしで、厳かで笑いもある席となった。"
+   }
+  },
+  "mr4_07": {
+   "text": {
+    "zhTW": "這份聘禮背後藏著許多日夜的奔忙，{b}的家人看得出{a}不是只憑空話的人。一紙婚書尚未落墨，兩家之間已先有了信任。",
+    "zh-CN": "这份聘礼背后藏着许多日夜的奔忙，{b}的家人看得出{a}不是光说空话的人。婚书尚未落墨，两家之间已先有了信任。",
+    "en": "Behind the gifts lay many days and nights of toil. {b}'s family could see {a} was no empty talker. Trust came before the contract was even inked.",
+    "ja": "結納の品には幾多の昼夜の苦労がこもる。{b}の家族は、{a}が口先だけでないと見て取った。婚書を記す前に、両家には信頼が生まれた。"
+   }
+  },
+  "mr4_08": {
+   "text": {
+    "zhTW": "{matchmaker}特意挑了個晴朗的吉日上門。院裡的喜氣彷彿隨著禮盒一起送進門檻，鄰里聞訊也紛紛在門外道了一聲恭喜。",
+    "zh-CN": "{matchmaker}特意挑了个晴朗的吉日上门。院里的喜气仿佛随着礼盒一起送进门槛，邻里闻讯也纷纷在门外道声恭喜。",
+    "en": "{matchmaker} picked a bright, lucky day to call. Joy seemed to cross the threshold with the gift boxes, and neighbors gathered at the gate with congratulations.",
+    "ja": "{matchmaker}は晴れた吉日を選んで訪れた。礼箱と共に喜びが敷居をまたぎ、聞きつけた近所の人々も門前で祝いを述べた。"
+   }
+  },
+  "mr4_09": {
+   "text": {
+    "zhTW": "禮數周全之後，{a}與{b}在堂上短暫望了彼此一眼。從初見的客氣走到今日的鄭重託付，這一路走得踏實又安心。",
+    "zh-CN": "礼数周全之后，{a}与{b}在堂上短暂对望了一眼。从初见的客气走到今日的郑重托付，这一路走得踏实又安心。",
+    "en": "The rites complete, {a} and {b} shared a brief glance. From shy courtesies to this solemn trust, the road had been sure and steady.",
+    "ja": "礼を尽くした後、{a}と{b}は堂上で一瞬見つめ合った。よそよそしい出会いから今日の固い約束まで、確かで安らかな道のりだった。"
+   }
+  },
+  "mr4_10": {
+   "text": {
+    "zhTW": "大紅的禮盒繫上了同心結，{matchmaker}滿臉得意地宣布親事說成。往後要籌備的，便是熱熱鬧鬧又溫溫馨馨的那一場喜宴了。",
+    "zh-CN": "大红礼盒系上了同心结，{matchmaker}满脸得意地宣布亲事说成。往后要筹备的，便是那场热热闹闹又温温馨馨的喜宴了。",
+    "en": "Love knots went on the red boxes, and {matchmaker} proudly declared the match made. Now to plan a wedding feast, merry and warm.",
+    "ja": "紅の礼箱に同心結びが飾られ、{matchmaker}は得意満面で縁組成立を告げた。あとは賑やかで温かな婚礼の宴を支度するばかりだ。"
+   }
+  },
+  "5": {
+   "stageName": {
+    "zhTW": "成親",
+    "zh-CN": "成亲",
+    "en": "Wedding",
+    "ja": "婚礼"
+   }
+  },
+  "mr5_01": {
+   "text": {
+    "zhTW": "一對紅燭在喜堂靜靜燃燒，燭光映著滿堂親友的笑臉。{a}與{b}依禮共飲合卺酒，從此執子之手，把往後的歲月過成同一個家。",
+    "zh-CN": "一对红烛在喜堂静静燃烧，烛光映着满堂亲友的笑脸。{a}与{b}依礼共饮合卺酒，从此执子之手，把往后的岁月过成同一个家。",
+    "en": "Two red candles burned over smiling kin and friends. {a} and {b} shared the nuptial cup, and from then on, hand in hand, made their years into one home.",
+    "ja": "婚礼の間に紅い蝋燭が灯り、親しい人々の笑顔を照らす。{a}と{b}は礼に従い固めの盃を交わした。これからは手を取り合い、一つの家を築いていく。"
+   }
+  },
+  "mr5_02": {
+   "text": {
+    "zhTW": "{place}張燈結綵，賓客都是多年相交的熟面孔。{a}與{b}一拜天地、再拜高堂，整場婚禮端莊喜慶，沒有半點浮誇卻處處真摯。",
+    "zh-CN": "{place}张灯结彩，宾客都是多年相交的熟面孔。{a}与{b}一拜天地、二拜高堂，整场婚礼端庄喜庆，毫无浮夸却处处真挚。",
+    "en": "{place} was hung with lanterns, the guests all old, familiar faces. {a} and {b} bowed to heaven and earth, then to their elders: no excess, only heart.",
+    "ja": "{place}は灯と飾りに彩られ、客は長年の顔なじみばかり。{a}と{b}は天地を拝し、父母を拝した。厳かでめでたく、飾らず真心に満ちた婚礼だった。"
+   }
+  },
+  "mr5_03": {
+   "text": {
+    "zhTW": "交杯酒飲罷，堂下響起一陣溫和的喝采。{a}與{b}相視而笑，那些奔波與等候，都在這暖黃的燭光裡化作了長久的安寧。",
+    "zh-CN": "交杯酒饮罢，堂下响起一阵温和的喝彩。{a}与{b}相视而笑，那些奔波与等候，都在这暖黄的烛光里化作了长久的安宁。",
+    "en": "They drank with arms entwined to warm cheers. {a} and {b} smiled at each other; all the striving and waiting melted into lasting peace in the candle glow.",
+    "ja": "交わし盃を干すと、温かな喝采が起こった。{a}と{b}は微笑み合う。奔走も待った日々も、灯りの中で末永い安らぎに変わった。"
+   }
+  },
+  "mr5_04": {
+   "text": {
+    "zhTW": "{season}的微風吹進敞開的窗欞，帶著院裡淡淡的花香。紅燭高照之下，{a}與{b}鄭重接過彼此的人生，開始了攜手相伴的日子。",
+    "zh-CN": "{season}的微风吹进敞开的窗棂，带着院里淡淡的花香。红烛高照之下，{a}与{b}郑重接过彼此的人生，开始了携手相伴的日子。",
+    "en": "The {season} breeze drifted through the open lattice, faint with blossom. Beneath tall red candles, {a} and {b} took each other's lives in trust and began their days together.",
+    "ja": "{season}の風が格子窓から花の香を運ぶ。高く灯る紅蝋燭の下、{a}と{b}は互いの人生を厳かに受け取り、共に歩む日々を始めた。"
+   }
+  },
+  "mr5_05": {
+   "text": {
+    "zhTW": "喜宴上有人講起兩人當初的巧合，引得席間一陣善意的笑聲。{a}與{b}站在堂前含笑致謝，彼此心裡清楚這段緣分來得多麼不易。",
+    "zh-CN": "喜宴上有人讲起两人当初的巧合，引得席间一阵善意的笑声。{a}与{b}站在堂前含笑致谢，心里都清楚这段缘分来得多么不易。",
+    "en": "Someone retold how they had met by chance, and the tables laughed kindly. {a} and {b} smiled their thanks, knowing how hard-won this bond had been.",
+    "ja": "宴で二人の出会いの偶然が語られ、席は温かな笑いに包まれた。{a}と{b}は笑顔で礼を述べる。この縁がどれほど得難いか、二人は知っていた。"
+   }
+  },
+  "mr5_06": {
+   "text": {
+    "zhTW": "銅杯繫著紅線，在兩人之間穩穩交換。禮成之後，賓客散去大半，屋裡留下一室柔和的紅光，以及兩顆終於安定下來的心。",
+    "zh-CN": "系着红线的铜杯在两人之间稳稳交换。礼成之后，宾客散去大半，屋里留下一室柔和的红光，还有两颗终于安定下来的心。",
+    "en": "Bronze cups tied with red thread passed between them. When most guests had gone, there remained a soft red glow and two hearts at rest.",
+    "ja": "赤い糸を結んだ銅の盃が、二人の間で交わされた。客の多くが帰った後、部屋には柔らかな紅い光と、ようやく落ち着いた二つの心が残った。"
+   }
+  },
+  "mr5_07": {
+   "text": {
+    "zhTW": "沒有刻意鋪張的排場，只有最親近的人圍坐成席。{a}與{b}在眾人的祝福聲中行完大禮，往後無論陰晴圓缺，都有對方在燈下等候。",
+    "zh-CN": "没有刻意铺张的排场，只有最亲近的人围坐成席。{a}与{b}在众人的祝福声中行完大礼，往后无论阴晴圆缺，都有对方在灯下等候。",
+    "en": "No lavish show, just their closest gathered at table. Amid blessings {a} and {b} completed the rites; come fair weather or foul, someone would be waiting by the lamp.",
+    "ja": "豪勢な飾りはなく、ごく親しい人々が席を囲む。祝福の中、{a}と{b}は大礼を終えた。晴れの日も曇りの日も、灯の下には待つ人がいる。"
+   }
+  },
+  "mr5_08": {
+   "text": {
+    "zhTW": "喜樂漸歇，紅燭輕輕跳動。{a}替{b}理了理衣袖上的紅綢，從初見的那一回首，走到今日的並肩成家，正好是一段圓滿的緣分。",
+    "zh-CN": "喜乐渐歇，红烛轻轻跳动。{a}替{b}理了理衣袖上的红绸，从初见时的那一回首，走到今日的并肩成家，正是一段圆满的缘分。",
+    "en": "The music faded; the candles flickered. {a} straightened the red silk on {b}'s sleeve. From one backward glance to one shared home: a bond made whole.",
+    "ja": "祝いの楽がやみ、蝋燭が揺れる。{a}は{b}の袖の紅絹を直した。初めて振り返ったあの日から、並んで家を持つ今日まで。まさに満ち足りた縁だった。"
+   }
+  },
+  "mr5_09": {
+   "text": {
+    "zhTW": "賓客舉杯祝賀白首同心，{a}與{b}端坐堂前一一還禮。這個夜晚溫暖而長久，將成為兩人往後無數個日子裡最先被提起的回憶。",
+    "zh-CN": "宾客举杯祝贺白首同心，{a}与{b}端坐堂前一一还礼。这个夜晚温暖而长久，将成为两人往后无数日子里最先被提起的回忆。",
+    "en": "Guests toasted them to white-haired devotion, and {a} and {b} returned each courtesy. This long, warm night would be the first memory they spoke of for years to come.",
+    "ja": "客は杯を挙げ、共白髪を祝った。{a}と{b}は一人ひとりに礼を返す。温かく長いこの夜は、この先いつまでも真っ先に語られる思い出となる。"
+   }
+  },
+  "mr5_10": {
+   "text": {
+    "zhTW": "合卺禮成，門外星光清亮。{a}與{b}並肩邁過新房門檻，這段由初見、傾心、定情、提親走來的路，終於寫下最溫柔的一頁。",
+    "zh-CN": "合卺礼成，门外星光清亮。{a}与{b}并肩迈过新房门槛，这段从初见、倾心、定情、提亲走来的路，终于写下最温柔的一页。",
+    "en": "The nuptial cups drained, stars shone clear outside. Side by side, {a} and {b} crossed into their new room: from first sight to vows, its tenderest page.",
+    "ja": "固めの盃を終え、外には星が冴える。{a}と{b}は並んで新居の敷居をまたいだ。出会いから恋、契り、縁談を経た道に、最も優しい一頁が記された。"
+   }
+  }
+ }
+}
