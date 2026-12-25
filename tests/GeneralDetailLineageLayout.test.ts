@@ -4,7 +4,7 @@
  * Unity 對照：對版面常數寫 EditMode 測試，不開場景。
  */
 import { assert, TestSuite } from './TestRunner';
-import { generalDetailLayout, lineageContentHeight, LINEAGE_PACE } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
+import { generalDetailLayout, lineageContentHeight, LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import { GENERAL_DETAIL_TEXT } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
 
 /** 直版參考尺寸 780×1688（與 GeneralDetailLayout 同一套）；資料區高 = panel.h - 246 */
@@ -26,6 +26,11 @@ export function createGeneralDetailLineageLayoutSuite(): TestSuite {
 
     suite.test('按鈕高至少 44，文字至少 12', () => {
         assert.isTrue(LINEAGE_PACE.buttonH >= 44);
+    });
+
+    suite.test('英靈卡槽顯示四顆鈕，且不含「詳情」', () => {
+        assert.equals('insert,replace,unequip,setMain', SPIRIT_VISIBLE_ACTIONS.join(','));
+        assert.isFalse(SPIRIT_VISIBLE_ACTIONS.includes('detail'));
     });
 
     suite.test('英靈卡槽的中文都有備援文字', () => {

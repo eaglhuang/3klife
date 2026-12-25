@@ -415,6 +415,9 @@ export const LINEAGE_PACE = {
     buttonH: 48,
 } as const;
 
+/** 英靈卡槽畫面上顯示的鈕（順序即排列順序）。「詳情」先不顯示：舊血統頁沒有目的地。 */
+export const SPIRIT_VISIBLE_ACTIONS: readonly string[] = ['insert', 'replace', 'unequip', 'setMain'];
+
 /** 血統頁內容總高（最下一顆按鈕的底邊，與 GeneralDetailScreen._renderLineage 的座標同一套） */
 export function lineageContentHeight(factCount: number, geneCount: number): number {
     const P = LINEAGE_PACE;
