@@ -860,7 +860,7 @@
                     "height": 44,
                     "text": "",
                     "styleSlot": "sortie.label.name",
-                    "fontSize": 32
+                    "fontSize": 38
                   },
                   {
                     "type": "label",

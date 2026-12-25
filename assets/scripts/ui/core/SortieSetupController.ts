@@ -351,8 +351,6 @@ export class SortieSetupController {
         texts.sortieCommander = t('sortie.commander', commander.name, powerStatDisplay(commander, 'lea', t, 'star') ?? '0');
         const star = (key: 'str' | 'int' | 'lea' | 'pol'): string => powerStatDisplay(commander, key, t, 'star') ?? '0';
         texts.sortieCommander += '\n' + t('sortie.commander.stats', star('str'), star('int'), star('lea'), star('pol'));
-        // 主將欄塞不下再一行（會壓到選主將鈕），說明放提示列；有其他提示時讓給其他提示
-        if (!texts.sortieNotice && anyStatCapped([commander])) texts.sortieNotice = battleCapStarNote(t);
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;
@@ -404,6 +402,8 @@ export class SortieSetupController {
         texts.sortiePredict = this._deps.isTutorialBattle?.()
             ? this._tr('sortie.predict.tutorial_goal', '首戰教學戰：派兵頂住 10 回合就贏')
             : sortiePredictText(commander, this._deps.getEnemyGeneral?.() ?? null);
+        // 主將欄塞不下再一行（會壓到選主將鈕），「*」的說明接在勝算列後面（有提示訊息時這列讓給提示）
+        if (anyStatCapped([commander])) texts.sortiePredict += '　' + battleCapStarNote(t);
 
         const gambit = this._deps.session.pendingSceneGambit;
         if (gambit) {
