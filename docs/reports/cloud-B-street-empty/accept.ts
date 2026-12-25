@@ -66,7 +66,7 @@ function run(k: number, seed: number) {
   // 上街試行（只有 1226-d 有）：照 LifeProtoScene 的 PILOT 與疊法
   if (P.pilotVenueOf) {
     const { createPilotScheduleProvider } = require('../../../assets/scripts/core/life/LifeRoutinePilot');
-    const PILOT = { config: load('life-routine-pilot.json'), routines: load('life-hero-routines-40.json'), days: load('life-ordinary-days-30.json'),
+    const PILOT = { config: load('life-routine-pilot.json'), routines: process.env.ROUTINES ? JSON.parse(fs.readFileSync(process.env.ROUTINES, 'utf8')) : load('life-hero-routines-40.json'), days: load('life-ordinary-days-30.json'),
       openSlots: Object.fromEntries(load('life-scenes.json').scenes.filter((x: any) => x.area === 'mkt').map((x: any) => [x.id, x.openSlots])),
       capacity: Object.fromEntries(load('life-scenes.json').scenes.filter((x: any) => x.area === 'mkt').map((x: any) => [x.id, x.capacity])),
       personOf: (realId: string) => {
