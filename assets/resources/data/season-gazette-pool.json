@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pack": "三國小報-1226",
-  "note": "季末小報：頭條與吐槽的隨機池（PROG-2-gazette 1226）。zhTW 為繁中後備；四語由翻譯管理員依 i18n-requests/season-gazette-1226.json 寫入。輪播規則見 SeasonNews.ts（季序分池、季數推算，決定性）。",
+  "note": "季末小報：頭條與吐槽的隨機池（PROG-2-gazette 1226）。zhTW 為繁中後備；四語由翻譯管理員依 i18n-requests/season-gazette-1226.json 寫入。輪播規則見 SeasonNews.ts（季序分池、季數推算，決定性）。戰績條目的 outcome：win＝只在打贏時出；any＝勝敗皆可（只在打輸時出的是 any）。",
   "headlines": [
     {
       "id": "gz_h01",
@@ -247,61 +247,71 @@
       "id": "gz_h41",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h41",
-      "zhTW": "前線捷報隨快馬入城，城門守兵把旗幟又抬高了半尺。"
+      "zhTW": "前線捷報隨快馬入城，城門守兵把旗幟又抬高了半尺。",
+      "outcome": "win"
     },
     {
       "id": "gz_h42",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h42",
-      "zhTW": "我軍全師平安返營，沿途鄉親紛紛端出溫水夾道迎候。"
+      "zhTW": "我軍全師平安返營，沿途鄉親紛紛端出溫水夾道迎候。",
+      "outcome": "any"
     },
     {
       "id": "gz_h43",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h43",
-      "zhTW": "一場漂亮合擊傳遍軍中，連新兵操練都踢得特別整齊。"
+      "zhTW": "一場漂亮合擊傳遍軍中，連新兵操練都踢得特別整齊。",
+      "outcome": "win"
     },
     {
       "id": "gz_h44",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h44",
-      "zhTW": "守城將士徹夜穩守垛口，城內百姓一覺睡到天色大亮。"
+      "zhTW": "守城將士徹夜穩守垛口，城內百姓一覺睡到天色大亮。",
+      "outcome": "win"
     },
     {
       "id": "gz_h45",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h45",
-      "zhTW": "低兵力硬撐逆轉取勝，說書先生已經連夜在寫新段子。"
+      "zhTW": "低兵力硬撐逆轉取勝，說書先生已經連夜在寫新段子。",
+      "outcome": "win"
     },
     {
       "id": "gz_h46",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h46",
-      "zhTW": "前鋒識破敵方小聰明，將士收兵時個個臉上藏不住得意。"
+      "zhTW": "前鋒識破敵方小聰明，將士收兵時個個臉上藏不住得意。",
+      "outcome": "win"
     },
     {
       "id": "gz_h47",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h47",
-      "zhTW": "借著順風漂亮破陣，軍營鐵匠笑稱這回省了不少補甲。"
+      "zhTW": "借著順風漂亮破陣，軍營鐵匠笑稱這回省了不少補甲。",
+      "outcome": "win"
     },
     {
       "id": "gz_h48",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h48",
-      "zhTW": "戰後清點糧車毫無缺漏，後勤總管終於能安穩喝杯熱茶。"
+      "zhTW": "戰後清點糧車毫無缺漏，後勤總管終於能安穩喝杯熱茶。",
+      "outcome": "any"
     },
     {
       "id": "gz_h49",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h49",
-      "zhTW": "友軍危急時刻及時趕到救援，兩營弟兄當晚多碰了一碗。"
+      "zhTW": "友軍危急時刻及時趕到救援，兩營弟兄當晚多碰了一碗。",
+      "outcome": "any"
     },
     {
       "id": "gz_h50",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h50",
-      "zhTW": "大勝之後軍營並未鬆懈，主將依舊準時帶領大家巡檢營門。"
+      "zhTW": "大勝之後軍營並未鬆懈，主將依舊準時帶領大家巡檢營門。",
+      "outcome": "win"
     },
     {
       "id": "gz_h51",
@@ -609,61 +619,71 @@
       "id": "gz_q41",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q41",
-      "zhTW": "贏仗當然開心，不過我更惦記今晚的加菜。"
+      "zhTW": "贏仗當然開心，不過我更惦記今晚的加菜。",
+      "outcome": "win"
     },
     {
       "id": "gz_q42",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q42",
-      "zhTW": "說書先生把我的招式誇得像神仙，害我有點害羞。"
+      "zhTW": "說書先生把我的招式誇得像神仙，害我有點害羞。",
+      "outcome": "win"
     },
     {
       "id": "gz_q43",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q43",
-      "zhTW": "全師平安回來，比多奪兩面旗子還痛快。"
+      "zhTW": "全師平安回來，比多奪兩面旗子還痛快。",
+      "outcome": "win"
     },
     {
       "id": "gz_q44",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q44",
-      "zhTW": "幸好事前瞄了一眼風向，不然燻的就是自己。"
+      "zhTW": "幸好事前瞄了一眼風向，不然燻的就是自己。",
+      "outcome": "any"
     },
     {
       "id": "gz_q45",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q45",
-      "zhTW": "對手想跟我玩心眼，可惜我們早就有防備。"
+      "zhTW": "對手想跟我玩心眼，可惜我們早就有防備。",
+      "outcome": "any"
     },
     {
       "id": "gz_q46",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q46",
-      "zhTW": "守夜守到天亮沒出事，值得自己給自己倒碗茶。"
+      "zhTW": "守夜守到天亮沒出事，值得自己給自己倒碗茶。",
+      "outcome": "any"
     },
     {
       "id": "gz_q47",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q47",
-      "zhTW": "這一波合擊配合得太順，差點忘了對方在挨打。"
+      "zhTW": "這一波合擊配合得太順，差點忘了對方在挨打。",
+      "outcome": "win"
     },
     {
       "id": "gz_q48",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q48",
-      "zhTW": "後勤沒出差錯，戰場上的底氣果然不一樣。"
+      "zhTW": "後勤沒出差錯，戰場上的底氣果然不一樣。",
+      "outcome": "any"
     },
     {
       "id": "gz_q49",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q49",
-      "zhTW": "能把危機撐成勝局，全靠大家沒一個先退。"
+      "zhTW": "能把危機撐成勝局，全靠大家沒一個先退。",
+      "outcome": "win"
     },
     {
       "id": "gz_q50",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q50",
-      "zhTW": "旗幟升更高了，希望我的功績也能跟著長高。"
+      "zhTW": "旗幟升更高了，希望我的功績也能跟著長高。",
+      "outcome": "win"
     },
     {
       "id": "gz_q51",
