@@ -8,7 +8,7 @@ import { dressLayoutButton, openTenConfirm } from '../assets/scripts/ui/core/Gac
 import { TestSuite, assert } from './TestRunner';
 
 /** The shared cc stub has no drawing or layout calls; add them for one test and put the prototypes back */
-function fakeDrawing(): () => void {
+export function fakeDrawing(): () => void {
     const cc = require('cc');
     const added: Array<[object, string]> = [];
     const add = (proto: object, names: string[]): void => {
@@ -18,7 +18,7 @@ function fakeDrawing(): () => void {
             added.push([proto, name]);
         }
     };
-    add(cc.Node.prototype, ['setPosition', 'setSiblingIndex']);
+    add(cc.Node.prototype, ['setPosition', 'setSiblingIndex', 'destroy']);
     add(cc.Graphics.prototype, ['roundRect', 'circle', 'moveTo', 'lineTo', 'stroke', 'close']);
     add(cc.Node.prototype, ['addChild']);
     const addChild = cc.Node.prototype.addChild;
