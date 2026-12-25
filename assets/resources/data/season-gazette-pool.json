@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pack": "三國小報-1226",
-  "note": "季末小報：頭條與吐槽的隨機池（PROG-2-gazette 1226）。zhTW 為繁中後備；四語由翻譯管理員依 i18n-requests/season-gazette-1226.json 寫入。輪播規則見 SeasonNews.ts（季序分池、季數推算，決定性）。頭條與吐槽以 pair 欄位一對一成對（依內容手配，原檔無配對資訊；未配對的不入輪播）。戰績條目的 outcome：win＝只在打贏時出；any＝勝敗皆可（只在打輸時出的是 any）。",
+  "note": "季末小報：頭條與吐槽的隨機池（PROG-2-gazette 1226）。zhTW 為繁中後備；四語由翻譯管理員依 i18n-requests/season-gazette-1226.json 寫入。敗仗（gz_df／gz_dq，12 對）：打輸的季專用，來自 gazette-defeat-headlines-12.json；城市事件 10 對來自 gazette-pairing-60.json（目前無數據來源，未入輪播）。輪播規則見 SeasonNews.ts（季序分池、季數推算，決定性）。頭條與吐槽以 pair 欄位一對一成對（依內容手配，原檔無配對資訊；未配對的不入輪播）。戰績條目的 outcome：win＝只在打贏時出；any＝勝敗皆可（只在打輸時出的是 any）。",
   "headlines": [
     {
       "id": "gz_h01",
@@ -361,61 +361,155 @@
       "id": "gz_h51",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h51",
-      "zhTW": "東市新擺了標準公秤，買菜的大娘直誇這回公道又放心。"
+      "zhTW": "東市新擺了標準公秤，買菜的大娘直誇這回公道又放心。",
+      "pair": "gz_q51"
     },
     {
       "id": "gz_h52",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h52",
-      "zhTW": "兩村多年水渠爭端順利化解，田埂上終於響起久違笑聲。"
+      "zhTW": "兩村多年水渠爭端順利化解，田埂上終於響起久違笑聲。",
+      "pair": "gz_q52"
     },
     {
       "id": "gz_h53",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h53",
-      "zhTW": "城西石橋完成修繕，挑擔商販過橋時再也不用小心翼翼。"
+      "zhTW": "城西石橋完成修繕，挑擔商販過橋時再也不用小心翼翼。",
+      "pair": "gz_q53"
     },
     {
       "id": "gz_h54",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h54",
-      "zhTW": "鐵匠鋪推出順手新農具，鄰近鄉鎮都派人來打聽訂貨。"
+      "zhTW": "鐵匠鋪推出順手新農具，鄰近鄉鎮都派人來打聽訂貨。",
+      "pair": "gz_q54"
     },
     {
       "id": "gz_h55",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h55",
-      "zhTW": "茶館說書場連場客滿，掌櫃趕忙從後院多搬出六條長凳。"
+      "zhTW": "茶館說書場連場客滿，掌櫃趕忙從後院多搬出六條長凳。",
+      "pair": "gz_q55"
     },
     {
       "id": "gz_h56",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h56",
-      "zhTW": "遊學名士開講引來滿堂聽眾，連窗台邊都擠滿愛學青年。"
+      "zhTW": "遊學名士開講引來滿堂聽眾，連窗台邊都擠滿愛學青年。",
+      "pair": "gz_q56"
     },
     {
       "id": "gz_h57",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h57",
-      "zhTW": "巷口走失的小羊被熱心巡兵抱回，牧童笑得連眼淚都乾了。"
+      "zhTW": "巷口走失的小羊被熱心巡兵抱回，牧童笑得連眼淚都乾了。",
+      "pair": "gz_q57"
     },
     {
       "id": "gz_h58",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h58",
-      "zhTW": "書坊新印出一批平整字帖，學子們排著隊小心挑選墨本。"
+      "zhTW": "書坊新印出一批平整字帖，學子們排著隊小心挑選墨本。",
+      "pair": "gz_q58"
     },
     {
       "id": "gz_h59",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h59",
-      "zhTW": "酒樓掌堂手腳俐落創下佳績，整條街都誇這家菜色穩當。"
+      "zhTW": "酒樓掌堂手腳俐落創下佳績，整條街都誇這家菜色穩當。",
+      "pair": "gz_q59"
     },
     {
       "id": "gz_h60",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.h.gz_h60",
-      "zhTW": "夜裡巡更燈籠排成暖色直線，街坊說如今晚歸特別踏實。"
+      "zhTW": "夜裡巡更燈籠排成暖色直線，街坊說如今晚歸特別踏實。",
+      "pair": "gz_q60"
+    },
+    {
+      "id": "gz_df_01",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_01",
+      "zhTW": "此番交手權當探路，全軍笑稱已經記熟對手門檻。",
+      "pair": "gz_dq_01"
+    },
+    {
+      "id": "gz_df_02",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_02",
+      "zhTW": "風勢臨時不給面子，將士拍拍灰土說改日再戰。",
+      "pair": "gz_dq_02"
+    },
+    {
+      "id": "gz_df_03",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_03",
+      "zhTW": "前鋒退得整齊劃一，連敵方哨兵都忍不住多看兩眼。",
+      "pair": "gz_dq_03"
+    },
+    {
+      "id": "gz_df_04",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_04",
+      "zhTW": "這一仗沒拿下山頭，倒是替軍營帶回滿滿檢討心得。",
+      "pair": "gz_dq_04"
+    },
+    {
+      "id": "gz_df_05",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_05",
+      "zhTW": "伙房今晚仍準時開飯，主將說吃飽才有力氣翻盤。",
+      "pair": "gz_dq_05"
+    },
+    {
+      "id": "gz_df_06",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_06",
+      "zhTW": "對面今日手氣太順，我軍先禮讓一局留點懸念。",
+      "pair": "gz_dq_06"
+    },
+    {
+      "id": "gz_df_07",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_07",
+      "zhTW": "收兵歸營途中人人抖擻，都在盤算下回怎麼找場子。",
+      "pair": "gz_dq_07"
+    },
+    {
+      "id": "gz_df_08",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_08",
+      "zhTW": "這場硬仗敲響警鐘，校場明日預計會熱鬧許多。",
+      "pair": "gz_dq_08"
+    },
+    {
+      "id": "gz_df_09",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_09",
+      "zhTW": "鐵匠鋪連夜叮噹作響，誓言把舊盾磨得比新還要亮。",
+      "pair": "gz_dq_09"
+    },
+    {
+      "id": "gz_df_10",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_10",
+      "zhTW": "小挫之後街坊反倒送來熱湯，直喊下回再加油。",
+      "pair": "gz_dq_10"
+    },
+    {
+      "id": "gz_df_11",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_11",
+      "zhTW": "地圖上的記號又多了一枚，這回總算摸清對方底牌。",
+      "pair": "gz_dq_11"
+    },
+    {
+      "id": "gz_df_12",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.h.gz_df_12",
+      "zhTW": "戰報簡短寫下再接再厲，士卒一致點頭表示沒問題。",
+      "pair": "gz_dq_12"
     }
   ],
   "quips": [
@@ -777,61 +871,155 @@
       "id": "gz_q51",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q51",
-      "zhTW": "換上公秤之後，連我買兩斤棗子都覺得變香了。"
+      "zhTW": "換上公秤之後，連我買兩斤棗子都覺得變香了。",
+      "pair": "gz_h51"
     },
     {
       "id": "gz_q52",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q52",
-      "zhTW": "兩村握手言和，以後總算不用再去聽他們吵水。"
+      "zhTW": "兩村握手言和，以後總算不用再去聽他們吵水。",
+      "pair": "gz_h52"
     },
     {
       "id": "gz_q53",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q53",
-      "zhTW": "石橋修穩了，我走過去時步子都特別有風。"
+      "zhTW": "石橋修穩了，我走過去時步子都特別有風。",
+      "pair": "gz_h53"
     },
     {
       "id": "gz_q54",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q54",
-      "zhTW": "新農具這麼好用，我都想借一把去翻自家花圃。"
+      "zhTW": "新農具這麼好用，我都想借一把去翻自家花圃。",
+      "pair": "gz_h54"
     },
     {
       "id": "gz_q55",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q55",
-      "zhTW": "為了聽下半段故事，我居然搶到了最後一張矮凳。"
+      "zhTW": "為了聽下半段故事，我居然搶到了最後一張矮凳。",
+      "pair": "gz_h55"
     },
     {
       "id": "gz_q56",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q56",
-      "zhTW": "名士講課很有趣，就是我筆記記得像鬼畫符。"
+      "zhTW": "名士講課很有趣，就是我筆記記得像鬼畫符。",
+      "pair": "gz_h56"
     },
     {
       "id": "gz_q57",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q57",
-      "zhTW": "抱回小羊那一刻，牠還差點咬掉我的衣角。"
+      "zhTW": "抱回小羊那一刻，牠還差點咬掉我的衣角。",
+      "pair": "gz_h57"
     },
     {
       "id": "gz_q58",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q58",
-      "zhTW": "新字帖印得真好，可惜我的字暫時還配不上它。"
+      "zhTW": "新字帖印得真好，可惜我的字暫時還配不上它。",
+      "pair": "gz_h58"
     },
     {
       "id": "gz_q59",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q59",
-      "zhTW": "酒樓上菜這麼快，我剛坐下茶還沒涼菜就到了。"
+      "zhTW": "酒樓上菜這麼快，我剛坐下茶還沒涼菜就到了。",
+      "pair": "gz_h59"
     },
     {
       "id": "gz_q60",
       "category": "城市事件",
       "key": "ui.seasonNews.gazette.q.gz_q60",
-      "zhTW": "夜裡燈籠一排排亮起來，連巡街都像在散步。"
+      "zhTW": "夜裡燈籠一排排亮起來，連巡街都像在散步。",
+      "pair": "gz_h60"
+    },
+    {
+      "id": "gz_dq_01",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_01",
+      "zhTW": "記路費付得有點貴，下回記得帶張回程地圖。",
+      "pair": "gz_df_01"
+    },
+    {
+      "id": "gz_dq_02",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_02",
+      "zhTW": "風吹亂了髮型沒關係，氣勢洗把臉就回來。",
+      "pair": "gz_df_02"
+    },
+    {
+      "id": "gz_dq_03",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_03",
+      "zhTW": "至少撤退隊形練得比上個月漂亮多了。",
+      "pair": "gz_df_03"
+    },
+    {
+      "id": "gz_dq_04",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_04",
+      "zhTW": "心得寫得比戰報還厚，看來進步空間很大。",
+      "pair": "gz_df_04"
+    },
+    {
+      "id": "gz_dq_05",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_05",
+      "zhTW": "輸什麼都行，今晚加菜這件事絕不退讓。",
+      "pair": "gz_df_05"
+    },
+    {
+      "id": "gz_dq_06",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_06",
+      "zhTW": "讓一局顯得大度，下回就不客氣了。",
+      "pair": "gz_df_06"
+    },
+    {
+      "id": "gz_dq_07",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_07",
+      "zhTW": "別看大夥臉上有灰，眼神倒是亮得很。",
+      "pair": "gz_df_07"
+    },
+    {
+      "id": "gz_dq_08",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_08",
+      "zhTW": "教頭已經開始笑著擦木槍了，大家保重。",
+      "pair": "gz_df_08"
+    },
+    {
+      "id": "gz_dq_09",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_09",
+      "zhTW": "武器修亮一點，下回至少反光能閃到對手。",
+      "pair": "gz_df_09"
+    },
+    {
+      "id": "gz_dq_10",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_10",
+      "zhTW": "湯喝起來特別暖，差點讓人忘記剛打完敗仗。",
+      "pair": "gz_df_10"
+    },
+    {
+      "id": "gz_dq_11",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_11",
+      "zhTW": "學費交一次就夠，下次換他們交給我們。",
+      "pair": "gz_df_11"
+    },
+    {
+      "id": "gz_dq_12",
+      "category": "敗仗",
+      "key": "ui.seasonNews.gazette.q.gz_dq_12",
+      "zhTW": "反正太陽明天照樣升起，我們也照樣開練。",
+      "pair": "gz_df_12"
     }
   ]
 }

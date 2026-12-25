@@ -841,6 +841,174 @@
       "screen": "seasonNews",
       "maxWidth": 40,
       "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_01",
+      "zhTW": "此番交手權當探路，全軍笑稱已經記熟對手門檻。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_01",
+      "zhTW": "記路費付得有點貴，下回記得帶張回程地圖。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_02",
+      "zhTW": "風勢臨時不給面子，將士拍拍灰土說改日再戰。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_02",
+      "zhTW": "風吹亂了髮型沒關係，氣勢洗把臉就回來。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_03",
+      "zhTW": "前鋒退得整齊劃一，連敵方哨兵都忍不住多看兩眼。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_03",
+      "zhTW": "至少撤退隊形練得比上個月漂亮多了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_04",
+      "zhTW": "這一仗沒拿下山頭，倒是替軍營帶回滿滿檢討心得。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_04",
+      "zhTW": "心得寫得比戰報還厚，看來進步空間很大。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_05",
+      "zhTW": "伙房今晚仍準時開飯，主將說吃飽才有力氣翻盤。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_05",
+      "zhTW": "輸什麼都行，今晚加菜這件事絕不退讓。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_06",
+      "zhTW": "對面今日手氣太順，我軍先禮讓一局留點懸念。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_06",
+      "zhTW": "讓一局顯得大度，下回就不客氣了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_07",
+      "zhTW": "收兵歸營途中人人抖擻，都在盤算下回怎麼找場子。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_07",
+      "zhTW": "別看大夥臉上有灰，眼神倒是亮得很。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_08",
+      "zhTW": "這場硬仗敲響警鐘，校場明日預計會熱鬧許多。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_08",
+      "zhTW": "教頭已經開始笑著擦木槍了，大家保重。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_09",
+      "zhTW": "鐵匠鋪連夜叮噹作響，誓言把舊盾磨得比新還要亮。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_09",
+      "zhTW": "武器修亮一點，下回至少反光能閃到對手。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_10",
+      "zhTW": "小挫之後街坊反倒送來熱湯，直喊下回再加油。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_10",
+      "zhTW": "湯喝起來特別暖，差點讓人忘記剛打完敗仗。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_11",
+      "zhTW": "地圖上的記號又多了一枚，這回總算摸清對方底牌。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_11",
+      "zhTW": "學費交一次就夠，下次換他們交給我們。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_df_12",
+      "zhTW": "戰報簡短寫下再接再厲，士卒一致點頭表示沒問題。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗頭條（打輸的季），自嘲、不喪氣。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_dq_12",
+      "zhTW": "反正太陽明天照樣升起，我們也照樣開練。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報敗仗吐槽，與同編號頭條成對。"
     }
   ]
 }

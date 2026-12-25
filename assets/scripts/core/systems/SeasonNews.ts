@@ -245,8 +245,10 @@ function textOf(key: string, translate: (key: string) => string, fallback?: stri
 // ── 三國小報頭條／吐槽池（data/season-gazette-pool.json，PROG-2-gazette 1226）────────
 
 const SEASON_NAMES: readonly string[] = ['春', '夏', '秋', '冬'];
-/** 打過仗的季用這一類（勝敗依實際結果篩，見 pickGazettePair） */
+/** 打贏的季用這一類（勝敗依實際結果篩，見 pickGazettePair） */
 const BATTLE_CATEGORY = '戰績';
+/** 打輸的季專用（12 對，自嘲、不喪氣） */
+const DEFEAT_CATEGORY = '敗仗';
 /** 洗牌種子固定：同一份資料永遠洗成同一順序，重看同一期一樣 */
 const GAZETTE_SHUFFLE_SEED = 1226;
 
@@ -328,6 +330,8 @@ export function parseSeasonGazettePool(raw: unknown): SeasonGazettePool | null {
     }
     const battle = byCategory[BATTLE_CATEGORY];
     if (battle && battle.length > 0) out[BATTLE_CATEGORY] = seededShuffle(battle, GAZETTE_SHUFFLE_SEED + SEASON_NAMES.length);
+    const defeat = byCategory[DEFEAT_CATEGORY];
+    if (defeat && defeat.length > 0) out[DEFEAT_CATEGORY] = seededShuffle(defeat, GAZETTE_SHUFFLE_SEED + SEASON_NAMES.length + 1);
     return { pairs: out };
 }
 
@@ -348,9 +352,8 @@ export function seasonNameOfYear(seasonOfYear: number): string | undefined {
 }
 
 /**
- * 一季一對（頭條＋吐槽，成對）：本季打過仗且勝→戰績對（win、any 皆可）；打輸→戰績對中兩句都是 any 的，
- * 不足 3 對就退季節池（戰績對只有 1 對能用於輸，不夠輪播）；沒打仗→當季池。
- * 城市事件目前沒有可靠的數據來源，不接。
+ * 一季一對（頭條＋吐槽，成對）：打贏→戰績對（win、any 皆可）；打輸→敗仗對（12 對，不再退季節池）；
+ * 沒打仗→當季對。城市事件目前沒有可靠的數據來源，不入輪播。
  */
 export function pickGazettePair(
     pool: SeasonGazettePool,
@@ -364,8 +367,8 @@ export function pickGazettePair(
         if (battle.length > 0) return battle[index % battle.length];
     }
     if (outcome === 'lose') {
-        const battle = (pool.pairs[BATTLE_CATEGORY] ?? []).filter((p) => p.headline.outcome === 'any' && p.quip.outcome === 'any');
-        if (battle.length >= 3) return battle[index % battle.length];
+        const defeat = pool.pairs[DEFEAT_CATEGORY] ?? [];
+        if (defeat.length > 0) return defeat[index % defeat.length];
     }
     return seasonName ? pickGazetteEntry(pool.pairs[seasonName] ?? [], seasonIndex, 1, 0) : undefined;
 }
