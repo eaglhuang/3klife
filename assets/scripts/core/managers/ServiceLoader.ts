@@ -12,6 +12,7 @@ import { I18nSystem } from "../systems/I18nSystem";
 import { MemoryManager } from "../systems/MemoryManager";
 import { PoolSystem } from "../systems/PoolSystem";
 import { ResourceManager } from "../systems/ResourceManager";
+import { wireResourceHub } from "../systems/ResourceFinalBackend";
 import { ActionSystem } from "../systems/ActionSystem";
 import { NpcDialogueService } from "../services/NpcDialogueService";
 import { BattleSystem } from "../systems/BattleSystem";
@@ -268,6 +269,8 @@ export class ServiceLoader {
      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
      */
     public initialize(hostNode?: Node): void {
+        // 放最前面：LoginScene 先不帶節點初始化過，之後的呼叫會提早返回。只有帶節點（遊戲場景）才接，且只接一次
+        if (hostNode) wireResourceHub(this.resource);
         if (this.initialized) {
             // 第一次初始化可能沒帶節點（或宿主已隨場景銷毀）；之後任何帶節點的呼叫都能把音源補掛回來
             if (hostNode && !this.audio.isReady()) this.audio.setup(hostNode);

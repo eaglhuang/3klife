@@ -7,11 +7,11 @@
  *
  * 限制：單一 prefab 仍走 ResourceManager 的常駐快取，歸零不放，也不再計入 cacheStats()。
  */
-import { assetManager, isValid, SpriteFrame, Rect, sys, Texture2D } from 'cc';
+import { assetManager, director, Director, game, Game, isValid, SpriteFrame, Rect, sys, Texture2D } from 'cc';
 import { registerResourceHub, useResourceHub } from './ResourceHubCore';
-import { createFinalHub, FinalResourceHub } from './ResourceHubFinal';
+import { createFinalHub, FinalResourceHub, formatLeakReport, LeakBaseline } from './ResourceHubFinal';
 import { measureAsset, MeasureAsset, MEMORY_BUDGETS, MemoryTier } from './ResourceIdleCache';
-import type { AssetRequest, DirItem, LoadedAsset, ResourceBackend } from './ResourceScope';
+import type { AssetRequest, DirItem, LoadedAsset, ResourceBackend, ResourceHubStats } from './ResourceScope';
 
 const isResidentPrefab = (req: AssetRequest): boolean => req.kind === 'prefab' && !req.dir;
 
@@ -103,3 +103,95 @@ export function installFinalResourceHub(tier: MemoryTier = sys.isMobile ? 'mobil
     });
     return useResourceHub('final');
 }
+
+// ─── 遊戲接線（ServiceLoader 呼叫；預設關）────────────────────────────────────
+
+/** 設定旗標：改 true 就不必帶網址參數（原生包用）；預設關 */
+export const resourceSwitch = { v2: false };
+
+const urlSearch = (): string => {
+    try { return typeof location !== 'undefined' ? location.search ?? '' : ''; } catch { return ''; }
+};
+
+const urlFlag = (search: string, name: string): boolean => new URLSearchParams(search).get(name) === '1';
+
+/** ?resourceLegacy=1 一律退回過渡版；否則要 ?resourceV2=1 或設定旗標才用正式版 */
+export function wantsFinalResourceHub(search: string = urlSearch()): boolean {
+    if (urlFlag(search, 'resourceLegacy')) return false;
+    return resourceSwitch.v2 || urlFlag(search, 'resourceV2');
+}
+
+/** QA 要看的那一份 ResourceManager */
+export interface ResourceQaSource {
+    scopeStats(): ResourceHubStats;
+}
+
+export interface ResourceQa {
+    /** 印 cacheStats／leakReport；過渡版沒有這兩項，印帳目供對照。onlyIfChanged：數字沒變就不印 */
+    print(onlyIfChanged?: boolean): void;
+    /** 拍外洩基準（進頁前），之後的 leakReport 跟它比 */
+    baseline(): void;
+    /** 清掉閒置區後再印 */
+    trim(): void;
+}
+
+export function createResourceQa(source: ResourceQaSource, log: (line: string) => void = (line) => console.log(line)): ResourceQa {
+    let base: LeakBaseline | undefined;
+    let last = '';
+    const print = (onlyIfChanged = false): void => {
+        const hub = finalResourceHub();
+        const stats = source.scopeStats();
+        const cache = hub?.cacheStats();
+        const key = JSON.stringify([stats, cache]);
+        if (onlyIfChanged && key === last) return;
+        last = key;
+        if (!hub) { log(`[資源QA] 過渡版 stats=${JSON.stringify(stats)}`); return; }
+        log(`[資源QA] 正式版 cacheStats=${JSON.stringify(cache)}`);
+        log(formatLeakReport(hub.leakReport({ baseline: base })));
+    };
+    return {
+        print,
+        baseline: () => { base = finalResourceHub()?.leakBaseline(); print(); },
+        trim: () => { finalResourceHub()?.trimIdle(); print(); },
+    };
+}
+
+/** 引擎事件與網址；測試換成假的 */
+export interface ResourceHubEnv {
+    search: string;
+    onSceneLaunch(fn: () => void): void;
+    onLowMemory(fn: () => void): void;
+    /** 定時檢查（只有 ?resourceStats=1 會用） */
+    every(ms: number, fn: () => void): void;
+}
+
+const engineEnv = (): ResourceHubEnv => ({
+    search: urlSearch(),
+    onSceneLaunch: (fn) => { (director as any)?.on?.((Director as any)?.EVENT_AFTER_SCENE_LAUNCH, fn); },
+    onLowMemory: (fn) => { (game as any)?.on?.((Game as any)?.EVENT_LOW_MEMORY, fn); },
+    every: (ms, fn) => { if (typeof window !== 'undefined') setInterval(fn, ms); },
+});
+
+let wired = false;
+
+/**
+ * 依開關裝正式版，並掛上清閒置的時機（只掛一次）：切場景 sweep、記憶體警告 trimIdle（引擎只在 iOS／Android 發）。
+ * 沒啟用時 finalResourceHub() 是 null，兩個事件都不做事。
+ * ?resourceStats=1：切場景與數字有變時印 QA，主控台可用 __resourceQA.baseline()／print()／trim()。
+ */
+export function wireResourceHub(source: ResourceQaSource, env: ResourceHubEnv = engineEnv()): ResourceQa | null {
+    if (wired) return null;
+    wired = true;
+    if (wantsFinalResourceHub(env.search)) installFinalResourceHub();
+    const qa = urlFlag(env.search, 'resourceStats') ? createResourceQa(source) : null;
+    env.onSceneLaunch(() => { finalResourceHub()?.sweep(); qa?.print(); });
+    env.onLowMemory(() => { finalResourceHub()?.trimIdle(); qa?.print(); });
+    if (qa) {
+        (globalThis as any).__resourceQA = qa;
+        env.every(2000, () => qa.print(true));
+    }
+    return qa;
+}
+
+/** 測試用：讓下一次 wireResourceHub 重新接線 */
+export function resetResourceHubWiringForTest(): void { wired = false; }
