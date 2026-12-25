@@ -274,6 +274,7 @@ import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/Marr
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import type { SeasonEventModalHost } from '../core/SeasonEventModalHost';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
+import { holdDailySubsidyNotice, peekDailySubsidyNotice, releaseDailySubsidyNotice, shouldPresentDailySubsidy } from '../core/DailySubsidyPopupGate';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
 import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedbackPopupController';
 import { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
@@ -1581,8 +1582,26 @@ export class LobbyScene extends Component {
         const grants = session.claimDailySubsidy(Date.now(), gacha.getCurrencyAmount('gold'), (amount) => { gacha.grantCurrency('gold', amount); });
         if (!dailySubsidyText(grants)) return;
         void session.save().catch(() => undefined);
-        // Already credited and saved above; the screen only presents it
-        void this._eventModals.reward(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
+        // Already credited and saved above; only the screen is held until the opening and its popups are done
+        holdDailySubsidyNotice(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
+        this._flushPendingSubsidy();
+    }
+
+    /** Opens the held daily-supply screen once the lobby is up and no opening step, letter or tutorial is on screen */
+    private _flushPendingSubsidy(): void {
+        const notice = peekDailySubsidyNotice();
+        if (!notice || !this.node?.isValid) return;
+        const session = services().session;
+        const open = shouldPresentDailySubsidy({
+            pending: true,
+            openingUiReady: this._openingUiReady,
+            openingInProgress: this._isOpeningInProgress(),
+            onboarding: session.onboarding,
+            openingLetter: session.openingLetter,
+        });
+        if (!open) return;
+        releaseDailySubsidyNotice();
+        void this._eventModals.reward(notice);
     }
 
     /**
@@ -4553,6 +4572,7 @@ export class LobbyScene extends Component {
         this._claimDailySubsidy();
         this._seasonChroniclePopup?.refreshAvailability();
         void this._childGrowthPopup?.refreshAvailability();
+        this._flushPendingSubsidy();
     }
 
     /**
