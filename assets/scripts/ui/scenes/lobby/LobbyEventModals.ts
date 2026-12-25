@@ -70,6 +70,12 @@ export class LobbyEventModals {
         return this._enqueue('reward', null, { type: 'reward', notices: real });
     }
 
+    /** A notice whose amounts the top bar already holds; queued like any reward, never reserved twice */
+    public reservedReward(notice: RewardNotice): Promise<void> {
+        if (this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
+        return this._enqueue('reward', null, { type: 'reward', notices: [notice] });
+    }
+
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
         const surface = new EventModalView(() => this._ctx.node(), {

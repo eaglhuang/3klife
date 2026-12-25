@@ -1604,7 +1604,19 @@ export class LobbyScene extends Component {
         void session.save().catch(() => undefined);
         // Already credited and saved above; only the screen is held until the opening and its popups are done
         holdDailySubsidyNotice(rewardNotice('daily_supply', { gold: grants.gold, grain: grants.food, troops: grants.troops }, [], 'yamen'));
+        // 入帳同一段就扣住頂欄，不然數字會先跳上去、開窗時掉回來、收下再升
+        this._reserveSubsidy();
         this._flushPendingSubsidy();
+    }
+
+    /** 本場景已扣住頂欄的補給通知：同一筆只扣一次；換場景是新的 RewardScreen，扣住的量跟著舊場景消失 */
+    private _reservedSubsidy: RewardNotice | null = null;
+
+    private _reserveSubsidy(): void {
+        const notice = peekDailySubsidyNotice();
+        if (!notice || notice === this._reservedSubsidy || !this.node?.isValid) return;
+        this._reservedSubsidy = notice;
+        this._rewards().reserve(notice);
     }
 
     /** Opens the held daily-supply screen once the lobby is up and no opening step, letter or tutorial is on screen */
@@ -1620,8 +1632,10 @@ export class LobbyScene extends Component {
             openingLetter: session.openingLetter,
         });
         if (!open) return;
+        // 上一個場景領的、這裡還沒扣過的要先扣，收下時的釋放才對得上
+        this._reserveSubsidy();
         releaseDailySubsidyNotice();
-        void this._eventModals.reward(notice);
+        void this._eventModals.reservedReward(notice);
     }
 
     /**
