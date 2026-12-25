@@ -1,7 +1,7 @@
 /**
  * GeneralListLayout.test.ts — 武將列表直屏：名冊不蓋欄頭文字；返回鈕在右上、不壓標題。
  *
- * 鎖住：直屏名冊頂端在欄頭列下面；橫屏與開發工具列的數值不變；直屏返回鈕右上且與標題不重疊。
+ * 鎖住：直屏名冊頂端在欄頭列下面；橫屏與開發工具列也不互蓋；直屏返回鈕右上且與標題不重疊。
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -33,12 +33,12 @@ export function createGeneralListLayoutSuite(): TestSuite {
         assert.isTrue(tops.list >= tops.header + 122, `list ${tops.list} header ${tops.header}`);
     });
 
-    suite.test('橫屏與開發工具列的頂端數值維持原樣', () => {
-        assert.equals(24, generalListTops(false, false).header);
-        assert.equals(68, generalListTops(false, false).list);
+    suite.test('橫屏名冊接在排序鈕（高 122）下面；開發工具列時也不互蓋', () => {
+        for (const dev of [false, true]) {
+            const tops = generalListTops(false, dev);
+            assert.isTrue(tops.list >= tops.header + 122, `list ${tops.list} header ${tops.header}`);
+        }
         assert.equals(134, generalListTops(true, true).header);
-        assert.equals(178, generalListTops(false, true).list);
-        assert.equals(178, generalListTops(true, true).list);
     });
 
     suite.test('直屏返回鈕貼右上，且不與標題重疊', () => {
