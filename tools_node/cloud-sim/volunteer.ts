@@ -53,8 +53,8 @@ const arg = (k: string, d: string): string => { const i = process.argv.indexOf(`
                 const gs = facts.map((g: any) => {
                     const prof = s.hallStageProfile(g.id);
                     currentChecks += 1; if (def.tags.some((t: string) => prof.roleTags.includes(t))) currentTags += 1;
-                    const ev = evaluateCandidate(def, { variant: m.variant ?? null, intel: m.intel ?? 0 } as any, { ...g, volunteer: false }, {});
-                    return { v: Object.entries(keys).reduce((a, [k, w]) => a + (w as number) * (g.stats[k] ?? 0), 0) / total, e: mood.get(g.id) === 'EAGER' ? 1 : 0, r: ev.rate, b: ev.block.length ? 1 : 0 };
+                    const ev = evaluateCandidate(def, { variant: m.variant ?? null, intel: m.intel ?? 0 } as any, { ...g, volunteer: false }, {}, { executorAffinity: s._missionHost().affinityOf(g.id, def) });
+                    return { id: g.id, v: Object.entries(keys).reduce((a, [k, w]) => a + (w as number) * (g.stats[k] ?? 0), 0) / total, e: mood.get(g.id) === 'EAGER' ? 1 : 0, r: ev.rate, b: ev.block.length ? 1 : 0 };
                 });
                 rows.push({ seed: i, q, def: def.id, theme: def.theme, diff: def.difficulty, keys, gs });
             }
