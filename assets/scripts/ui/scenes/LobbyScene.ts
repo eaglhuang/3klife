@@ -9,7 +9,7 @@ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
-import { redrawsOnResize } from '../core/SelfRedrawingScreens';
+import { redrawsOnResize, withWidePageReturn } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -46,7 +46,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -110,6 +110,9 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { installSavePausedHint } from '../components/SavePausedHint';
+import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
@@ -395,7 +398,7 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-import { createTapGuard, DestinyShopController } from '../core/DestinyShopController';
+import { createTapGuard, DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
 import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
@@ -1068,6 +1071,7 @@ export class LobbyScene extends Component {
         this._offLobbyBridges = [
             bindLobbyShowToast(services().event),
             bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+            services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._showSaveApplyRetry(); }),
         ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
@@ -1093,6 +1097,11 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
+        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
+            stale: () => services().saveStaleTab,
+            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.retry', '重試') }),
+            reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+        });
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
@@ -1529,6 +1538,7 @@ export class LobbyScene extends Component {
     private _waitSaveLoadRetry(): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key: 'lobby.save-load-timeout',
                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
@@ -1537,19 +1547,97 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 開場讀檔：沒有存檔就維持新局；壞檔只警告，不覆蓋也不中斷大廳啟動；逾時則提示並等玩家重試 */
+    private _saveLoadFailures = 0;
+
+    /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
+    private _savePausedText(): string {
+        return this._saveLoadText('ui.save_paused.hint', '進度暫停儲存，回大廳重試');
+    }
+
+    /** 讀檔出錯（非逾時）：重試（主要）或重新開始 */
+    private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
+        // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+        const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                touch: true,
+                key,
+                title: this._saveLoadText('ui.save_load_failed.title', '存檔讀取失敗'),
+                body: this._saveLoadText('ui.save_load_failed.body', '舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.restart', '重新開始'), onClick: () => resolve('restart') },
+                    { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
+                ],
+            });
+        });
+    }
+
+    /** 重新開始的二次確認 */
+    private _confirmAbandonSave(): Promise<boolean> {
+        const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                touch: true,
+                key,
+                title: this._saveLoadText('ui.save_load_failed.confirm_title', '確定要重新開始？'),
+                body: this._saveLoadText('ui.save_load_failed.confirm_body', '舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.confirm_ok', '確定重新開始'), onClick: () => resolve(true) },
+                    { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
+                ],
+            });
+        });
+    }
+
+    /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
+    private async _abandonSaveAndReload(): Promise<boolean> {
+        if (!(await services().abandonUnreadableSave())) return false;
+        PlayerRosterService.clear();
+        services().session.setAutoSave(false);
+        if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
+            showConfirmModal(this.node, {
+                touch: true,
+                key: 'lobby.save-load-reload-fail',
+                title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
+                body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
+                buttons: [],
+            });
+        }
+        return new Promise<boolean>(() => { /* 舊記憶體不可再往下跑 */ });
+    }
+
+    /** 同步衝突套用失敗：存檔已停，請玩家重試；仍失敗就再問一次 */
+    private _showSaveApplyRetry(): void {
+        if (!this.node?.isValid) return;
+        showConfirmModal(this.node, {
+            touch: true,
+            key: `lobby.save-apply-failed.${++this._saveLoadFailures}`,
+            title: this._saveLoadText('ui.save_apply_failed.title', '同步存檔失敗'),
+            body: this._saveLoadText('ui.save_apply_failed.body', '新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。'),
+            buttons: [{
+                label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true,
+                onClick: () => { void services().cloudSave?.retryApply(); },
+            }],
+        });
+    }
+
+    /** 開場讀檔：只有確實沒有存檔才是新局；逾時或任何讀檔錯誤都停在提示，不往下走 */
     private async _loadPlayerSave(): Promise<boolean> {
         for (;;) {
             try {
                 const loaded = await withTimeout(this._startSaveLoad(), SESSION_LOAD_TIMEOUT_MS, 'session.load');
                 return this._applyLoadedSave(loaded);
             } catch (error) {
-                if (!isLoadTimeoutError(error)) {
-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，從新局開始', error);
-                    return false;
+                if (!this.node?.isValid) return false;
+                if (isLoadTimeoutError(error)) {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
+                    await this._waitSaveLoadRetry();
+                } else {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，等待玩家處理', error);
+                    if (await this._askSaveLoadFailed() === 'restart' && await this._confirmAbandonSave()) {
+                        await this._abandonSaveAndReload();
+                    }
                 }
-                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
-                await this._waitSaveLoadRetry();
                 if (!this.node?.isValid) return false;
             }
         }
@@ -5610,6 +5698,7 @@ export class LobbyScene extends Component {
         this._refreshLobbyBackdrop();
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshLobbyBackdrop()),
+            services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshLobbyHallSeason()),
         );
     }
 
@@ -6476,13 +6565,8 @@ export class LobbyScene extends Component {
         return this._hallChatStore ? this._hallChatStore.sync(fetcher) : Promise.resolve(false);
     }
 
-    private _openLobbyHall(): void {
-        const host = this._lobbyHallHost;
-        if (!host) {
-            return;
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
+    /** 大廳的季節（窗外背景、天氣、粒子）：開大廳與換季時都要刷新，否則停在大廳裡換季會慢一季。 */
+    private _refreshLobbyHallSeason(): void {
         // 晝夜依裝置當地時間，季節依遊戲時鐘（1 春～4 冬）
         // 節慶跟隨 lobby-hub 目前主題（UI-2-0155），hall-theme.json 查不到該節慶時維持平常畫面
         this._lobbyHall?.refresh(
@@ -6490,6 +6574,16 @@ export class LobbyScene extends Component {
             new Date().getHours(),
             hallFestivalIdOf(this._lobbyHub?.Current_Theme.Festival_Theme_ID),
         );
+    }
+
+    private _openLobbyHall(): void {
+        const host = this._lobbyHallHost;
+        if (!host) {
+            return;
+        }
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        this._refreshLobbyHallSeason();
         this._refreshLobbyHallTopbar();
         this._refreshLobbyHallWalls();
         this._refreshLobbyHallAltar();
@@ -6727,13 +6821,11 @@ export class LobbyScene extends Component {
     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
-        setOrientationReloadGate((to) => {
+        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
             if (this._rewardScreen?.isOpen) names.push('RewardScreen');
-            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
-            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
             // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
             // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
             const redrawing = new Set<string>();
@@ -6743,11 +6835,13 @@ export class LobbyScene extends Component {
                 names.push(child.name);
             }
             const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
             // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
-        });
+        }));
     }
 
     private _activeCanvasHostNames(): string[] {
@@ -7995,9 +8089,11 @@ export class LobbyScene extends Component {
         const pool = this._destinyPoolOf(this._gachaPoolIndex);
         if (!host || !this._destinyShop) return;
         if (!pool) {
-            this._showToast('紅顏池不累計天命值，請切到名將池或教官池。');
+            this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
             return;
         }
+        // 教官池的天命商店入口定案前先藏
+        if (hidesDestinyValue(pool.poolId)) return;
         const generals = pool.poolId === MENTOR_POOL_ID ? await this._supportPoolGenerals() : this._generals;
         this._destinyPoolGenerals.set(pool.poolId, generals);
         const candidates = this._localGachaService.getDestinyShopCandidates(generals).map((g) => ({ id: g.id, name: g.name }));
@@ -8392,7 +8488,7 @@ export class LobbyScene extends Component {
                 issueNo: advance.current.totalSeasonsElapsed,
                 seasonLabel: seasonText(advance.previous),
                 roasterId: roaster ? roaster.id : null,
-                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t) : '',
+                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed) : '',
             };
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);
@@ -8556,19 +8652,7 @@ export class LobbyScene extends Component {
         if (this._prisonerShowing()) { this._rolloverWaitsForPrisoner = true; return; }
         await this._onClickAdvanceSeason();
         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
-        this._openCeremonyIfMissed();
-    }
-
-    /** 有待播的典禮、沒在播、也沒有流程會接手時補開一次 */
-    private _openCeremonyIfMissed(): void {
         if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending || Boolean(this._autoPopups?.holds('yearEnd')) })) this._openYearEndCeremony();
-    }
-
-    /** 換季彈窗流程中途出錯：放掉旗標後補判典禮，不然沒有人會再開它 */
-    private _abortSeasonFlow(error: unknown): void {
-        this._seasonFlowPending = false;
-        UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 換季彈窗流程中斷', error);
-        if (this.isValid) this._openCeremonyIfMissed();
     }
 
     /** 換季前段佇列的「略過全部」：清掉排隊中的純資訊彈窗，顯示中的若可略過就收起（PROG-2-11020） */
@@ -8593,12 +8677,8 @@ export class LobbyScene extends Component {
         // 季報換季時只收信箱、不開窗，不進排隊
         if (openChronicle) this._openSeasonChronicle('season-advance');
         // 成長小事要查詢才知道有沒有：查完才排隊，避免空排或跟別的窗疊在一起
-        // 查詢期間旗標要舉著，不然典禮補開會搶在年度總結前面；查成查敗、排好或出錯都要放掉
-        this._seasonFlowPending = true;
         const growth = this._childGrowthPopup?.hasPending() ?? Promise.resolve(false);
-        void growth.catch(() => false)
-            .then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); })
-            .then(() => { this._seasonFlowPending = false; }, (error) => this._abortSeasonFlow(error));
+        void growth.catch(() => false).then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); });
     }
 
     private _runAutoPopups(alreadyShown: number, hasGrowth: boolean): void {
@@ -8658,8 +8738,7 @@ export class LobbyScene extends Component {
             case 'marriage': return this._marriageProposal?.hasPending() === true;
             case 'daughter': return this._daughterRoute?.hasPending() === true;
             case 'lineage': return Boolean(session.pendingLineageMilestone);
-            // 面板在不代表有事：讀權威端的待決清單（和彈窗查的是同一份，同步讀，按鈕不會閃）
-            case 'childGrowth': return Boolean(this._childGrowthPopup) && session.childGrowthHost.growthEvents().pending.length > 0;
+            case 'childGrowth': return Boolean(this._childGrowthPopup);
             case 'jealousy': return this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null;
             default: return false;
         }
@@ -8738,14 +8817,11 @@ export class LobbyScene extends Component {
             const afterNews = (): void => {
                 // 彈窗佇列收完時大廳可能已經離場（切場景），之後的彈窗與 session 都不能再碰
                 if (!this.isValid) return;
-                try {
-                    this._endSeasonPopupQueue();
-                    this._collapseCityHubSubMenu();
-                    this._syncSeasonEventPopup();
-                    this._startAutoPopups(frontShown, flow.openChronicle);
-                } catch (error) {
-                    this._abortSeasonFlow(error);
-                }
+                this._seasonFlowPending = false;
+                this._endSeasonPopupQueue();
+                this._collapseCityHubSubMenu();
+                this._syncSeasonEventPopup();
+                this._startAutoPopups(frontShown, flow.openChronicle);
             };
             // 前段佇列：只剩有選項的諸侯來訪
             const queue = new SeasonPopupQueue();
@@ -8767,8 +8843,7 @@ export class LobbyScene extends Component {
             };
             // The season popups start once the queued modals (domestic outcomes, rewards) are done
             const modalsOpen = !this._eventModals.isIdle();
-            // 前段彈窗（含來訪）走完到自動彈窗排好之前，典禮補開一律讓路
-            this._seasonFlowPending = true;
+            if (modalsOpen) this._seasonFlowPending = true;
             void (modalsOpen ? this._eventModals.whenIdle().then(() => (this.isValid ? drain() : undefined)) : drain()).then(afterNews, (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 換季前段彈窗佇列失敗，略過直接進後續流程', error);
                 afterNews();
@@ -10718,7 +10793,10 @@ export class LobbyScene extends Component {
             throw new Error('[LobbyScene] GeneralDetailComposite 尚未初始化，無法開啟人物頁');
         }
         (globalThis as { __UCUF_GENERAL_DETAIL_VARIANT?: string }).__UCUF_GENERAL_DETAIL_VARIANT = 'ds3';
-        if (services().ui.isOpen(UIID.GeneralList)) {
+        // 返回要回到進來的地方：名冊進來的重開名冊（排序由名冊自己留著，捲動列在這裡記），其他入口照舊只收詳情
+        const fromList = services().ui.isOpen(UIID.GeneralList);
+        const listRow = fromList ? this._listPanel?.scrollRow() ?? 0 : 0;
+        if (fromList) {
             await services().ui.closeCurrentUI();
         } else {
             this._listPanel?.hide();
@@ -10726,7 +10804,12 @@ export class LobbyScene extends Component {
         if (this._characterDs3Host) {
             this._characterDs3Host.node.active = false;
         }
-        panel.onRequestClose = () => panel.hide();
+        panel.onRequestClose = async () => {
+            panel.hide();
+            if (!fromList) return;
+            await services().ui.open(UIID.GeneralList);
+            this._listPanel?.scrollToRow(listRow);
+        };
         this._characterNavPool = navPool;
         panel.onRequestCycle = (step: number) => {
             const next = cycleNavPool(this._characterNavPool, this._characterDs3General?.id, step);
