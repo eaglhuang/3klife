@@ -220,7 +220,7 @@ import routinesJson from '../../../../resources/data/life-hero-routines.json';
 import pilotRoutinesJson from '../../../../resources/data/life-hero-routines-40.json';
 import pilotDaysJson from '../../../../resources/data/life-ordinary-days-30.json';
 import pilotConfigJson from '../../../../resources/data/life-routine-pilot.json';
-import { createPilotScheduleProvider, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, pilotRoutinesOf, type PilotData, type PilotPerson } from '../../../core/life/LifeRoutinePilot';
+import { createPilotScheduleProvider, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, pilotRoutinesOf, pilotStartDayOffset, type PilotData, type PilotPerson } from '../../../core/life/LifeRoutinePilot';
 import { resolveProfile } from '../../../core/life/LifeFactors';
 import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import type { LayerPerson } from '../LifeLayerModel';
@@ -879,7 +879,7 @@ export class LifeProtoScene extends Component {
         this.states = defaultStatesFromRoster(this.lifeData);
         this.quarter = cfg.clock.startQuarter;
         this.startQuarter = cfg.clock.startQuarter;
-        this.slotSeq = cfg.clock.startSlotSeq;
+        this.slotSeq = cfg.clock.startSlotSeq + this.startDayOffset() * SLOTS_PER_DAY;
         this.pacer.resetAll(this.slotSeq);
 
         // 世界層（以畫面中心為原點）
@@ -1455,6 +1455,15 @@ export class LifeProtoScene extends Component {
 
     private pilotSeason(): number {
         try { return this.absSeason(); } catch { return this.quarter; /* 開發原型沒有存檔服務 */ }
+    }
+
+    /** 讀檔起始日偏移（生活日數）：用已存的本季打工次數；沒有存檔服務就是 0 */
+    private startDayOffset(): number {
+        try {
+            const session = services().session;
+            const t = session.gameTime;
+            return pilotStartDayOffset(session.lifeWorkQuota, seasonKeyOf(t.currentYear, t.currentSeason));
+        } catch { return 0; }
     }
 
     /** 試行武將這時段照作息該在的店；其他人、占用中、注入行程時回 undefined */

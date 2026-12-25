@@ -6,7 +6,7 @@ import { routineBandOf } from '../assets/scripts/core/life/LifeRoutine';
 import { resolveProfile } from '../assets/scripts/core/life/LifeFactors';
 import { defaultStatesFromRoster } from '../assets/scripts/core/life/LifeSceneChooser';
 import { DEFAULT_SCHEDULE_PROVIDER } from '../assets/scripts/core/life/LifeScheduleProvider';
-import { applyPilot, pilotDaily, pilotFallbackTexts, pilotMeetSlot, pilotRoutinesOf, pilotStep } from '../assets/scripts/core/life/LifeRoutinePilot';
+import { applyPilot, pilotDaily, pilotFallbackTexts, pilotMeetSlot, pilotRoutinesOf, pilotStartDayOffset, pilotStep } from '../assets/scripts/core/life/LifeRoutinePilot';
 import type { PilotData, PilotStep } from '../assets/scripts/core/life/LifeRoutinePilot';
 import { filterStreetData } from '../assets/scripts/ui/life/LifeStreetModel';
 import type { LifeData } from '../assets/scripts/core/life/types';
@@ -149,6 +149,28 @@ export function createLifeRoutinePilotSuite(): TestSuite {
             }
         }
         assert.equals(walked.size, ids.length);
+    });
+
+    suite.test('讀檔起始日偏移：用已存的本季打工次數；同一份存檔讀兩次相同；換季歸零', () => {
+        const saved = { season: '1-2', counts: { 'zhang-fei': 2, 'sun-lu-ban': 1 } };
+        assert.equals(pilotStartDayOffset(saved, '1-2'), 3);
+        assert.equals(pilotStartDayOffset(saved, '1-2'), pilotStartDayOffset(JSON.parse(JSON.stringify(saved)), '1-2'));
+        assert.equals(pilotStartDayOffset({ season: '1-2', counts: { a: 1 } }, '1-2') !== pilotStartDayOffset({ season: '1-2', counts: { a: 2 } }, '1-2'), true);
+        assert.equals(pilotStartDayOffset(saved, '1-3'), 0);
+        assert.equals(pilotStartDayOffset({ season: '', counts: {} }, '1-2'), 0);
+        assert.equals(pilotStartDayOffset({ season: '1-2', counts: { a: -3, b: 0.9 } }, '1-2'), 0);
+    });
+
+    suite.test('起始日偏移是整數生活日：時段不變、日序號照數；每天都有碰面時段', () => {
+        const data = pilot();
+        for (const k of [0, 1, 4, 12]) {
+            const seq = 2 + k * 7;
+            assert.equals(dayOfSeq(seq), k);
+            assert.equals(slotOfSeq(seq), slotOfSeq(2));
+            for (let d = k; d < k + 3; d++) {
+                assert.isTrue(SLOTS.indexOf(pilotMeetSlot(data, 5, d)) >= 0, `day ${d}`);
+            }
+        }
     });
 
     return suite;

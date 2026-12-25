@@ -74,6 +74,16 @@ export function pilotRoutinesOf(data: PilotData, realId: string): PilotRoutine[]
 const pick = <T>(list: readonly T[], id: string, season: number, day: number, salt: string): T =>
     list[(lifeSeed(id, season, 0, salt) + day) % list.length];
 
+/**
+ * 讀檔後的起始日偏移（單位：生活日）。生活日計數本身不存檔，讀檔就從該季第 1 天開始；
+ * 這裡改用已存的「本季打工次數」（lifeSkills 的 __workQuota，格式 { season, counts }）錯開起始日。
+ * 季別對不上（換季後惰性歸零）就是 0；同一份存檔讀幾次結果都一樣。
+ */
+export function pilotStartDayOffset(workQuota: { season: string; counts: Readonly<Record<string, number>> }, seasonKey: string): number {
+    if (workQuota.season !== seasonKey) return 0;
+    return Object.keys(workQuota.counts).reduce((sum, id) => sum + Math.max(0, Math.floor(workQuota.counts[id] || 0)), 0);
+}
+
 /** 這一天大家在大街碰面的時段 */
 export function pilotMeetSlot(data: PilotData, season: number, day: number): number {
     return pick(data.config.meet.slots, 'pilot', season, day, 'meet');
