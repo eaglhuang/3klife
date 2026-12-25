@@ -108,6 +108,33 @@ export function spreadLandscapeFigures(ids: readonly string[], W: number, H: num
     return out;
 }
 
+/** 橫拿大頭的腳位（佔畫面高，由下緣起）：高過底部按鈕列、事件橫條與名牌；頭頂不壓中排店名牌 */
+export const LANDSCAPE_HEAD_FEET = { bottom: 0.225, top: 0.245 } as const;
+/** 右側保留給信封、節慶入口與跳過鈕（佔畫面高） */
+export const LANDSCAPE_HEAD_RIGHT_RESERVE = 0.25;
+
+export function landscapeHeadBand(h: number): { bottom: number; top: number } {
+    return { bottom: -h / 2 + h * LANDSCAPE_HEAD_FEET.bottom, top: -h / 2 + h * LANDSCAPE_HEAD_FEET.top };
+}
+
+/** 橫拿大街（大頭版面）：頭像欄右緣到右側按鈕欄左緣之間等距排開、一低一高；超過上限的不排 */
+export function spreadLandscapeHeads(ids: readonly string[], w: number, h: number, band: { bottom: number; top: number }): Record<string, StreetSpot> {
+    const out: Record<string, StreetSpot> = {};
+    const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
+    const n = sorted.length;
+    const head = bigHeadSize(h, false, streetFigureHeight(h, false, band.bottom));
+    const lo = landscapeSpreadBounds(w, h).railRight + PORTRAIT_EDGE_FRAC * w + head / 2;
+    const hi = w / 2 - LANDSCAPE_HEAD_RIGHT_RESERVE * h - head / 2;
+    const step = n > 1 ? (hi - lo) / (n - 1) : 0;
+    const half = Math.max(0, step - head) / 2;
+    sorted.forEach((id, i) => {
+        const x = n === 1 ? (lo + hi) / 2 : lo + step * i;
+        const y = i % 2 === 0 ? band.bottom : band.top;
+        out[id] = { x, y, yard: { x: x - half, y, w: half * 2, h: 0 } };
+    });
+    return out;
+}
+
 /**
  * 直拿大街（大頭版面）：開場鏡位停在街的最左邊，人一律排在這一屏的中段空地，
  * 左右等距、一低一高錯開；超過上限的不排（呼叫端改列頭像欄）。

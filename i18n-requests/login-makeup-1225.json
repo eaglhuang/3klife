@@ -1,0 +1,26 @@
+{
+  "task": "login-makeup-1225",
+  "requests": [
+    {
+      "key": "ui.reward.title.makeup",
+      "zhTW": "補發登入獎勵",
+      "screen": "reward",
+      "maxWidth": 8,
+      "note": "統一領獎畫面標題：補發以前漏掉的登入獎勵。"
+    },
+    {
+      "key": "ui.reward.source.makeup",
+      "zhTW": "補發先前漏掉的登入獎勵",
+      "screen": "reward",
+      "maxWidth": 14,
+      "note": "領獎畫面說明列。"
+    },
+    {
+      "key": "ui.reward.source.merged_makeup",
+      "zhTW": "含補發先前漏掉的登入獎勵",
+      "screen": "reward",
+      "maxWidth": 15,
+      "note": "補發與當天其他獎勵合併成一個畫面時的說明列。"
+    }
+  ]
+}

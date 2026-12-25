@@ -28,6 +28,7 @@ import {
 } from '../../../shared/reward/RewardRules';
 import type { HandlerContext, HandlerOutcome, LocalApiAdapter } from './LocalApiAdapter';
 import type { WalletAuthority } from './WalletCommands';
+import { MAKEUP_REF_PREFIX, MAKEUP_TRACE_PREFIX } from '../../systems/LoginMakeupSources';
 
 /** 權威端的獎勵狀態存放 port：單機由 GameSession 實作（存檔欄位 rewardMeta）；連線時由伺服器取代 */
 export interface RewardAuthority {
@@ -401,7 +402,12 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         if (replay) return replay;
         requireSourceAllowed(bundle.sources, source);
 
-        const settled = await settle(planBundle(bundle), bundleId, source, bundle);
+        const planned = planBundle(bundle);
+        // 補發的發放紀錄留稽核註記（發放紀錄本身不存 source，trace 是現成欄位）
+        if (source.ref?.startsWith(MAKEUP_REF_PREFIX)) {
+            for (const item of planned) item.trace.push(`${MAKEUP_TRACE_PREFIX}${source.ref.slice(MAKEUP_REF_PREFIX.length)}`);
+        }
+        const settled = await settle(planned, bundleId, source, bundle);
         const grantId = `gr_${meta.seq + 1}`;
         const result: RewardGrantResult = {
             grantId, grantKey, kind: 'bundle', refId: bundleId, plan: settled.lines, settled: true, overflow: settled.overflow,

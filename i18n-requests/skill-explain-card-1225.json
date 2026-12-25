@@ -1,0 +1,432 @@
+{
+  "task": "skill-explain-card-1225",
+  "requests": [
+    {
+      "key": "battle.explain.cost.tactic",
+      "zhTW": "計謀點 {0}",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.cost.vitality",
+      "zhTW": "精力 {0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.mark.ambushed",
+      "zhTW": "伏兵除掉",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.arrows",
+      "zhTW": "中箭",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.block_arrows",
+      "zhTW": "擋遠程",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.burned",
+      "zhTW": "火燒",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.charmed",
+      "zhTW": "迷住",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.defect",
+      "zhTW": "倒戈",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.drained",
+      "zhTW": "精力被偷",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.flooded",
+      "zhTW": "水淹",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.gate",
+      "zhTW": "增援只剩 1 隊",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.haste",
+      "zhTW": "加快",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.heal",
+      "zhTW": "回復兵力",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.heavy",
+      "zhTW": "重創",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.held",
+      "zhTW": "定住",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.hidden",
+      "zhTW": "隱身",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.hit",
+      "zhTW": "命中",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.linked",
+      "zhTW": "互相牽連",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.marked",
+      "zhTW": "盯上",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.morale",
+      "zhTW": "士氣變化",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.morale_down",
+      "zhTW": "士氣下降",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.pierce",
+      "zhTW": "連刺",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.poisoned",
+      "zhTW": "毒倒",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.pushed",
+      "zhTW": "逼退",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.rally",
+      "zhTW": "歸隊",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.rescued",
+      "zhTW": "救回",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.retreat_slow",
+      "zhTW": "後退變慢",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.shield",
+      "zhTW": "得護盾",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.shock",
+      "zhTW": "震傷",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.slow",
+      "zhTW": "變慢",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.stolen",
+      "zhTW": "強化被奪",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.summon",
+      "zhTW": "召來部隊",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.surrender",
+      "zhTW": "可能投降",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.terrain_up",
+      "zhTW": "地形加成",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.water",
+      "zhTW": "變成水域",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.weakened",
+      "zhTW": "受傷加重",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.zone",
+      "zhTW": "陣地",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.control",
+      "zhTW": "控場",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.defect",
+      "zhTW": "倒戈 {0} 回合",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.defect_each",
+      "zhTW": "每回合倒戈 1 支",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.dodge",
+      "zhTW": "閃避 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.full_heal",
+      "zhTW": "兵力回滿",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.heal",
+      "zhTW": "治療",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.label",
+      "zhTW": "威力",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.max_hp",
+      "zhTW": "最大兵力 {0}%",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.pierce",
+      "zhTW": "直線連刺 3 下",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.push",
+      "zhTW": "逼退 {0} 格",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.rally",
+      "zhTW": "每回合歸隊 {0} 支",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.remove",
+      "zhTW": "每回合必除 1 支",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.revive",
+      "zhTW": "援軍",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.steal",
+      "zhTW": "偷精力 {0}%",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.support",
+      "zhTW": "強化",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.surrender",
+      "zhTW": "最高 {0}% 投降",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.terrain",
+      "zhTW": "地形加成翻倍",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.times",
+      "zhTW": "×{0}",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.times_hits",
+      "zhTW": "×{0}，打 {1} 下",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.vulnerable",
+      "zhTW": "對他傷害 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.weaken",
+      "zhTW": "敵受傷 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.tab.reason",
+      "zhTW": "理由",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.tab.tactic",
+      "zhTW": "戰法",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.tab.ultimate",
+      "zhTW": "奧義",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    }
+  ]
+}

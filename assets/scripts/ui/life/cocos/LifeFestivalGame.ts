@@ -2,14 +2,16 @@
  * LifeFestivalGame — 節慶入口鈕、三選一大按鈕、花瓣線索與反應演出
  */
 import { EventTouch, Graphics, Node } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
 import type { LifeFestivalId, FestivalArt } from '../LifeFestival';
-import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RESULT_SEC, festivalButtons, festivalEntryRect, festivalOutcome, festivalStageCenter, festivalRound, petalAt } from '../LifeFestivalPlay';
-import type { FestivalRound } from '../LifeFestivalPlay';
+import { MaterialPlate } from '../../components/MaterialPlate';
+import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RESULT_SEC, FESTIVAL_WHY_SEC, festivalButtons, festivalEntryRect, festivalOutcome, festivalStageCenter, festivalRound, festivalWhyRect, petalAt } from '../LifeFestivalPlay';
+import type { FestivalRound, RiddleText } from '../LifeFestivalPlay';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { LifeFestivalDecor } from './LifeFestivalDecor';
 import { LifeMiniPlayer } from './LifeMiniPlayer';
 import type { MiniStageActor } from './LifeMiniPlayer';
-import { hexToColor, newUiNode, placeBox } from './LifeUiKit';
+import { fitLabel, hexToColor, makeButtonLabel, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 
 export interface FestivalGameHost {
     parent: Node; w: number; h: number;
@@ -34,6 +36,11 @@ const PETAL_CYCLE_SEC = 1.6;
 
 /** 圖示彈出：0.25 秒由小放大 */
 const markScale = (t: number): number => Math.min(1, 0.4 + t * 2.4);
+/** 語系檔還沒收這個鍵時用題庫中文 */
+const riddleText = (line: RiddleText): string => {
+    const s = services().i18n.t(line.key);
+    return s === line.key ? line.zh : s;
+};
 
 export class LifeFestivalGame {
     private entry: Node | null = null;
@@ -45,6 +52,9 @@ export class LifeFestivalGame {
     private t = 0;
     private played = 0;
     private misses = 0;
+    /** 上一題燈謎（只記在這次執行） */
+    private lastRiddle = '';
+    private resultSec = FESTIVAL_RESULT_SEC;
     private host: FestivalGameHost | null = null;
     private held: { id: string; stage: MiniStageActor }[] = [];
     private players: LifeMiniPlayer[] = [];
@@ -79,7 +89,7 @@ export class LifeFestivalGame {
             this.players.forEach((p) => p.tick(dt));
             this.t += dt;
             this.mark?.setScale(markScale(this.t), markScale(this.t), 1);
-            if (this.t >= FESTIVAL_RESULT_SEC && this.players.every((p) => p.done)) return this.stop();
+            if (this.t >= this.resultSec && this.players.every((p) => p.done)) return this.stop();
             return [];
         }
         if (this.round) {
@@ -108,6 +118,15 @@ export class LifeFestivalGame {
         icon.setPosition(size / 2, size * 0.1, 0);
         this.art.paint(icon, ICON[id!], size * 0.8, size * 0.8);
         this.entry = btn;
+        this.entryBox = rect;
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'square', keep: ['Icon'] });
+    }
+
+    private entryBox: { x: number; y: number; w: number; h: number } | null = null;
+
+    /** 入口鈕現在佔的位置（畫面中心為原點）；沒掛回 null */
+    public entryRect(): { x: number; y: number; w: number; h: number } | null {
+        return this.entry?.isValid ? this.entryBox : null;
     }
 
     private open(id: LifeFestivalId, gameYear: number, host: FestivalGameHost): void {
@@ -116,7 +135,8 @@ export class LifeFestivalGame {
         if (cast.length === 0) return;
         this.host = host;
         this.held = cast;
-        this.round = festivalRound(id, gameYear, this.played++, Math.random);
+        this.round = festivalRound(id, gameYear, this.played++, Math.random, this.lastRiddle);
+        this.lastRiddle = this.round.riddle?.id ?? this.lastRiddle;
         this.t = 0;
         if (this.entry?.isValid) this.entry.destroy();
         this.entry = null;
@@ -126,6 +146,11 @@ export class LifeFestivalGame {
         const rects = festivalButtons(host.w, host.h, host.bottom);
         rects.forEach((r, i) => {
             const btn = this.button(root, `LifeFestivalBtn${i}`, r, () => this.choose(i));
+            const riddle = this.round!.riddle;
+            if (riddle) {
+                makeButtonLabel(btn, INK, riddleText(riddle.options[i]), r.w, r.h, 16, r.w * 0.06).enableWrapText = true;
+                return;
+            }
             const icon = newUiNode('Icon', btn);
             icon.setPosition(r.w / 2, r.h / 2, 0);
             const g = icon.addComponent(Graphics);
@@ -141,6 +166,18 @@ export class LifeFestivalGame {
             const icon = newUiNode('Icon', card);
             icon.setPosition(size / 2, size / 2, 0);
             paintCityEmote(icon.addComponent(Graphics), emote, size * 0.34);
+        });
+        const art = this.round.riddle?.art ?? [];
+        art.forEach((a, i) => {
+            const card = newUiNode('Clue', root);
+            placeBox(card, (i - art.length / 2) * size * 1.1 + size * 0.05, center.y - size / 2, size, size);
+            this.plate(card.addComponent(Graphics), size, size);
+            const side = size * 0.9 / Math.sqrt(a.copies);
+            for (let n = 0; n < a.copies; n++) {
+                const icon = newUiNode('Icon', card);
+                icon.setPosition(size * (n + 0.5) / a.copies, (size - side) / 2, 0);
+                this.art.paintPath(icon, a.path, side, side);
+            }
         });
         if (id === 'fest_sp_2') {
             const petals = newUiNode('Petals', root);
@@ -162,6 +199,8 @@ export class LifeFestivalGame {
         this.panel = null;
         this.t = 0;
         this.showMark(round, choice, host);
+        this.resultSec = round.riddle ? FESTIVAL_WHY_SEC : FESTIVAL_RESULT_SEC;
+        if (round.riddle) this.showWhy(round.riddle.why, host);
         this.held = out.everyone ? this.held : this.held.slice(0, 1);
         this.players = this.held.map((c) => new LifeMiniPlayer({
             a: c.stage, facingA: 1, beats: out.beats, reduceMotion: host.reduceMotion, panel: () => null,
@@ -194,6 +233,20 @@ export class LifeFestivalGame {
         }
         this.mark = mark;
         if (!host.reduceMotion) mark.setScale(markScale(0), markScale(0), 1);
+    }
+
+    /** 解釋卡掛在結果層，跟著大圖示一起收 */
+    private showWhy(why: RiddleText, host: FestivalGameHost): void {
+        const r = festivalWhyRect(host.w, host.h, host.bottom);
+        const card = newUiNode('Why', this.panel!);
+        placeBox(card, r.x, r.y, r.w, r.h);
+        this.plate(card.addComponent(Graphics), r.w, r.h);
+        const font = Math.round(Math.min(host.w, host.h) * 0.045);
+        const label = makeLabel(card, 'Text', font, INK);
+        fitLabel(label, r.w, r.h, font * 0.6);
+        label.lineHeight = Math.round(font * 1.3);
+        label.enableWrapText = true;
+        label.string = riddleText(why);
     }
 
     /** 花瓣朝答案方向飄；減少動態時畫成一道由小到大的花瓣軌跡 */

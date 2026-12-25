@@ -6,7 +6,7 @@
  * 這裡只管左區底板與位置，分頁內容在 LineagePagesView。
  * 檔名與底板節點名沿用舊名（LobbyScene 與線上試玩檢查依賴）。
  */
-import { BlockInputEvents, Color, Graphics, Layout, Node, UITransform, Vec3, Widget } from 'cc';
+import { BlockInputEvents, Color, Graphics, Node, sys, UITransform, view } from 'cc';
 import type { AncestorPeekView } from '../../../core/systems/AncestorTreeLayout';
 import type { MilestoneStage } from '../../../core/systems/FamilyMilestone';
 import type { LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
@@ -15,9 +15,15 @@ import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
 import { dojoVisitStoreFromSession, lineageHouseViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
 import { LOCAL_FAKE_DOJO_IDS, localFakeDojoPort } from '../../../core/api/dojo/LocalFakeDojoTable';
 import type { LineageTextTranslator } from '../lineage/LineageTreePageView';
-import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineLayout, type Ds3BloodlineLayout } from './Ds3BloodlineTreeGeometry';
+import { computeSafeInsets } from '../../../shared/cutin/cutinSupport';
+import { setMaterialScope } from '../../core/MaterialPlateLogic';
+import { ds3BloodlineLayout, type Ds3BloodlineScreen } from './Ds3BloodlineTreeGeometry';
 
 export const DS3_BLOODLINE_TREE_NODE_NAME = 'Ds3BloodlineTree';
+
+/** 讀不到畫布尺寸時的備援（版面根節點 1920×1080） */
+const DS3_DESIGN_WIDTH = 1920;
+const DS3_DESIGN_HEIGHT = 1080;
 
 /** 本代武將的頭像與一句台詞：左區右上角（分頁鈕右側），位置用左區尺寸的比例，不蓋住兩分頁的卡片 */
 export const BLOODLINE_SPEAKER_SLOT = 'subject';
@@ -39,102 +45,81 @@ export interface Ds3LineagePanel {
     loadForGeneral(generalId: string): Promise<void>;
 }
 
-const RIGHT_COLUMN_NODE_NAME = 'CharacterDs3Main_div_6';
-const CONTENT_SLOT_NODE_NAME = 'ContentSlot';
-const TAB_RAIL_NODE_NAME = 'CharacterDs3Main_div_7';
-
-interface NodeMemo { node: Node; pos: Vec3; width: number; height: number }
-interface RightColumnMemo {
-    nodes: NodeMemo[];
-    widgets: Array<{ widget: Widget; enabled: boolean }>;
-    layouts: Array<{ layout: Layout; enabled: boolean }>;
+export interface Ds3BloodlineTreeOptions {
+    /** 直拿底列「返回」：左區蓋滿畫面時的出口 */
+    onBack?: () => void;
+    /** 道場頁「找人」鈕 */
+    onFindPerson?: () => void;
+    /** 每次排版（含轉向）回報是否直拿，呼叫端用來收放疊在左區上的附加節點 */
+    onLayout?: (portrait: boolean) => void;
 }
-/** 直拿時改過版面的右欄：記住原本的位置與尺寸，橫拿或離開命分頁時還原 */
-const rightColumnMemos = new WeakMap<Node, RightColumnMemo>();
 
-function findDescendant(root: Node, name: string): Node | null {
-    for (const child of root.children) {
-        if (child.name === name) return child;
-        const hit = findDescendant(child, name);
-        if (hit) return hit;
+const OPTIONS = new WeakMap<Node, Ds3BloodlineTreeOptions>();
+
+function screenOf(host: Node): Ds3BloodlineScreen {
+    const size = host.getComponent(UITransform);
+    const visible = view?.getVisibleSize?.();
+    const world = host.worldPosition;
+    if (!visible || !world) {
+        return {
+            viewWidth: size?.width ?? DS3_DESIGN_WIDTH, viewHeight: size?.height ?? DS3_DESIGN_HEIGHT,
+            insets: { left: 0, right: 0, top: 0, bottom: 0 }, hostX: 0, hostY: 0, hostScale: 1,
+        };
     }
-    return null;
+    return {
+        viewWidth: visible.width, viewHeight: visible.height,
+        insets: computeSafeInsets(visible, sys?.getSafeAreaRect?.() ?? null),
+        hostX: world.x - visible.width / 2, hostY: world.y - visible.height / 2,
+        hostScale: host.worldScale?.x || 1,
+    };
 }
 
-function memoOf(node: Node): NodeMemo {
-    const transform = node.getComponent(UITransform);
-    return { node, pos: node.position.clone(), width: transform?.width ?? 0, height: transform?.height ?? 0 };
-}
-
-function setSize(node: Node, width: number, height: number): void {
-    node.getComponent(UITransform)?.setContentSize(width, height);
-}
-
-/** 直拿：右欄移到主體底部整寬，內容在上、分頁鈕橫排在底；舊版面（Widget／Layout）先記下來再關掉 */
-function applyPortraitRightColumn(host: Node, layout: Ds3BloodlineLayout): void {
-    const column = findDescendant(host, RIGHT_COLUMN_NODE_NAME);
-    if (!column || column.parent !== host) return;
-    const slot = findDescendant(column, CONTENT_SLOT_NODE_NAME);
-    const rail = findDescendant(column, TAB_RAIL_NODE_NAME);
-    if (!rightColumnMemos.has(column)) {
-        const railButtons = rail ? rail.children.map(memoOf) : [];
-        rightColumnMemos.set(column, {
-            nodes: [column, slot, rail].filter((n): n is Node => !!n).map(memoOf).concat(railButtons),
-            widgets: column.getComponents(Widget).map(widget => ({ widget, enabled: widget.enabled })),
-            layouts: [column, rail].filter((n): n is Node => !!n).flatMap(n => n.getComponents(Layout)).map(l => ({ layout: l, enabled: l.enabled })),
-        });
-    }
-    const memo = rightColumnMemos.get(column)!;
-    for (const w of memo.widgets) w.widget.enabled = false;
-    for (const l of memo.layouts) l.layout.enabled = false;
-    const rc = layout.rightColumn;
-    column.setPosition(rc.x, rc.y, column.position.z);
-    setSize(column, rc.width, rc.height);
-    if (slot) {
-        slot.setPosition(0, layout.railHeight / 2, slot.position.z);
-        setSize(slot, rc.width, layout.contentHeight);
-    }
-    if (rail) {
-        rail.setPosition(0, -rc.height / 2 + layout.railHeight / 2, rail.position.z);
-        setSize(rail, rc.width, layout.railHeight);
-        const buttons = rail.children;
-        buttons.forEach((button, i) => {
-            button.setPosition(-rc.width / 2 + ((i + 0.5) * rc.width) / buttons.length, 0, button.position.z);
-        });
-    }
-}
-
-/** 還原右欄為橫拿版面（Widget 與 Layout 重新打開、位置尺寸放回原值）；沒改過時不動 */
-export function restoreDs3RightColumn(host: Node): void {
-    const column = findDescendant(host, RIGHT_COLUMN_NODE_NAME);
-    const memo = column ? rightColumnMemos.get(column) : undefined;
-    if (!column || !memo) return;
-    for (const m of memo.nodes) {
-        m.node.setPosition(m.pos);
-        setSize(m.node, m.width, m.height);
-    }
-    for (const w of memo.widgets) w.widget.enabled = w.enabled;
-    for (const l of memo.layouts) l.layout.enabled = l.enabled;
-    rightColumnMemos.delete(column);
-}
-
-/** 依主體尺寸把左區撐滿並重畫底板；直拿時同時把右欄排到底部，橫拿則還原右欄 */
-function fitRegion(root: Node, host: Node): Ds3BloodlineLayout {
-    const hostTransform = host.getComponent(UITransform);
-    const layout = ds3BloodlineLayout(hostTransform?.width ?? DS3_DESIGN_WIDTH, hostTransform?.height ?? DS3_DESIGN_HEIGHT);
-    const region = layout.region;
-    if (layout.orientation === 'portrait') applyPortraitRightColumn(host, layout);
-    else restoreDs3RightColumn(host);
-    root.setPosition(region.x, region.y, root.position.z);
-    root.getComponent(UITransform)?.setContentSize(region.width, region.height);
+/** 依畫布可見區擺左區並重畫底板 */
+function fitRegion(root: Node, host: Node): void {
+    const layout = ds3BloodlineLayout(screenOf(host));
+    root.setScale(layout.scale, layout.scale, 1);
+    root.setPosition(layout.x, layout.y, root.position.z);
+    root.getComponent(UITransform)?.setContentSize(layout.width, layout.height);
     const background = root.getComponent(Graphics);
     if (background) {
+        const b = layout.backdrop;
         background.clear();
         background.fillColor = BACKGROUND;
-        background.rect(-region.width / 2, -region.height / 2, region.width, region.height);
+        background.rect(b.x - b.width / 2, b.y - b.height / 2, b.width, b.height);
         background.fill();
     }
-    return layout;
+    OPTIONS.get(root)?.onLayout?.(layout.orientation === 'portrait');
+}
+
+/** 轉向、網址列收合、整頁縮放套上或解除後重排；方向管理器有 150ms 防抖，所以隔一小段再排一次 */
+function watchResize(root: Node, host: Node): void {
+    const pending = new Set<number>();
+    const refit = (): void => {
+        for (const delay of [0, 250]) {
+            if (pending.has(delay)) continue;
+            pending.add(delay);
+            setTimeout(() => {
+                pending.delete(delay);
+                if (root.isValid && host.isValid && root.active) fitRegion(root, host);
+            }, delay);
+        }
+    };
+    const parent = host.parent;
+    view?.on?.('canvas-resize', refit);
+    view?.on?.('design-resolution-changed', refit);
+    host.on(Node.EventType.SIZE_CHANGED, refit);
+    host.on(Node.EventType.TRANSFORM_CHANGED, refit);
+    parent?.on(Node.EventType.SIZE_CHANGED, refit);
+    root.once(Node.EventType.NODE_DESTROYED, () => {
+        view?.off?.('canvas-resize', refit);
+        view?.off?.('design-resolution-changed', refit);
+        // 換場景時宿主與父節點常先銷毀，事件處理器已清掉，再 off 會丟例外
+        if (host.isValid) {
+            host.off(Node.EventType.SIZE_CHANGED, refit);
+            host.off(Node.EventType.TRANSFORM_CHANGED, refit);
+        }
+        if (parent?.isValid) parent.off(Node.EventType.SIZE_CHANGED, refit);
+    });
 }
 
 function buildRegion(host: Node): Node {
@@ -144,12 +129,15 @@ function buildRegion(host: Node): Node {
     root.addComponent(UITransform);
     root.addComponent(BlockInputEvents);
     root.addComponent(Graphics);
+    setMaterialScope(root, 'titan');
+    watchResize(root, host);
     return root;
 }
 
 /** 取得（或建立）命分頁左區；_subjectName、_stage 是舊祖先樹的參數，保留給既有呼叫端 */
-export function ensureDs3BloodlineTree(host: Node, _subjectName: string, clanTierName: string, _stage?: MilestoneStage): Ds3LineagePanel {
+export function ensureDs3BloodlineTree(host: Node, _subjectName: string, clanTierName: string, _stage?: MilestoneStage, options: Ds3BloodlineTreeOptions = {}): Ds3LineagePanel {
     const root = host.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME) ?? buildRegion(host);
+    OPTIONS.set(root, options);
     fitRegion(root, host);
     return { node: root, clanName: clanTierName, onCardPeek: null, loadForGeneral: () => Promise.resolve() };
 }
@@ -166,5 +154,7 @@ export function showDs3LineageTreePage(panel: Ds3LineagePanel, vm: LineageTreePa
         dojoPort: localFakeDojoPort(dojoVisitStoreFromSession()),
         dojoIds: LOCAL_FAKE_DOJO_IDS,
         onDojoPageChange,
+        onBack: OPTIONS.get(panel.node)?.onBack,
+        onFindPerson: OPTIONS.get(panel.node)?.onFindPerson,
     });
 }

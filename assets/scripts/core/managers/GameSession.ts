@@ -406,6 +406,7 @@ import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
 import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type LeaderboardEntry } from '../systems/BattleLeaderboard';
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
+import { loginMakeupClaims } from '../systems/LoginMakeupSources';
 import { DAILY_JADE_CONFIG, dailyJadeAmountOf, dailyJadeClaims, dailyOutingJadeClaim } from '../systems/DailyJadeSources';
 import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../outing/MysteryBox';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
@@ -597,6 +598,7 @@ export interface DaughterAwaitingRoute {
 export const GAME_SESSION_EVENTS = {
     /** payload: { amount: number; streak: boolean }（每日靈玉新入帳；amount 為本次新入帳總額，streak 代表含連登滿週加贈；UI 據此出提示） */
     DailyJadeGranted: 'game-session-daily-jade-granted',
+    LoginMakeupGranted: 'game-session-login-makeup-granted',
     /** payload: SeasonAdvancedPayload */
     SeasonAdvanced: 'game-session-season-advanced',
     /** payload: { tiers: number[] }（大廳任務結算後官職晉升，OFC-08 提示用） */
@@ -4568,6 +4570,30 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
+     * 補發以前漏掉的登入靈玉、連登靈玉、週連線券：沿用原 grantKey，全部做完只發一次 LoginMakeupGranted。
+     * 哪些可補見 LoginMakeupSources；連線模式不補靈玉（連線券照補）。失敗的下次登入再試。
+     */
+    private async _claimLoginMakeup(): Promise<void> {
+        if (!this._rewardApi) return;
+        await this._awaitRewardReady();
+        const jade = DAILY_JADE_CONFIG.enabled && !(DAILY_JADE_CONFIG.skipWhenServerLinked && this._dailyJadeServerProbe());
+        const claims = loginMakeupClaims(this._loginStreak, this._rewardMeta.grants, jade);
+        const got: Record<string, number> = { gems: 0, mentorTickets: 0 };
+        for (const claim of claims) {
+            try {
+                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                if (isApiFail(res)) { console.warn(`[GameSession] 登入獎勵補發失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
+                const result = res.result as { replayed?: boolean; plan?: Array<{ applied: { id?: unknown; amount?: unknown } }> } | undefined;
+                if (res.replayed === true || result?.replayed === true) continue;
+                for (const line of result?.plan ?? []) got[String(line.applied.id)] += Number(line.applied.amount);
+            } catch (error) {
+                console.warn('[GameSession] 登入獎勵補發例外', error);
+            }
+        }
+        if (got.gems > 0 || got.mentorTickets > 0) this._emit(GAME_SESSION_EVENTS.LoginMakeupGranted, { gems: got.gems, tickets: got.mentorTickets });
+    }
+
+    /**
      * 連線券免費來源（SUP-11）：逐份經 reward.claim 入帳（張數在 reward-config.json 的 BUNDLE_SUPPORT_TICKET_*）。
      * grantKey 讓重送冪等；沒綁 API（純邏輯測試）就不發；失敗只記警告、不擋結業或登入。
      */
@@ -6854,9 +6880,11 @@ export class GameSession implements AcademyRecordPort {
         this._loginStreak = recordLogin(this._loginStreak, epochMs);
         // 連線券來源（SUP-11）：連續登入每滿 7 天 +1；冪等鍵含日期，同日重複登入不重領
         const loginTicket = loginTicketClaim(this._loginStreak.consecutiveDays, loginDayOf(epochMs));
-        if (loginTicket) void this._claimSupportTickets([loginTicket]);
+        const ticketDone = loginTicket ? this._claimSupportTickets([loginTicket]) : Promise.resolve();
         // 每日靈玉：登入 +50、連登每滿 7 天再 +175（grantKey 含日期，同日重開／改時間／連點只入帳一次）；連線模式先不發
-        void this._claimDailyJade(dailyJadeClaims(this._loginStreak.consecutiveDays, loginDayOf(epochMs)));
+        const jadeDone = this._claimDailyJade(dailyJadeClaims(this._loginStreak.consecutiveDays, loginDayOf(epochMs)));
+        // 今天的份發完再補以前漏的（今天的鍵要先寫進紀錄）
+        void Promise.all([ticketDone, jadeDone]).then(() => this._claimLoginMakeup()).catch((error) => console.warn('[GameSession] 登入獎勵補發例外', error));
         // 舊檔已打過第一仗卻沒領過連線券：進大廳補發一次（冪等鍵保證只入帳一次，PROG-2-12389）
         void this.backfillFirstBattleTickets().catch((error) => console.warn('[GameSession] 第一場連線券補發例外', error));
         // 每日免費入學令已退場（PROG-2-9206）：入學令只由季結的 item.settlePeriodic 發放；登入日高水位仍保留給離線行為判斷與舊存檔相容

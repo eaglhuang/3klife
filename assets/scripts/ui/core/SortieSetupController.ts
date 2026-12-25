@@ -270,6 +270,11 @@ export class SortieSetupController {
         this._bestUndo = null;
     }
 
+    /** 目前的推薦理由；沒按一鍵最佳就是空的 */
+    reasonText(): string | null {
+        return this._reasonLines.length > 0 ? this._reasonLines.join('\n') : null;
+    }
+
     getView(): SortieSetupView {
         const t = (key: string, ...args: string[]) => this._t(key, ...args);
         const commander = this.commander();
@@ -317,6 +322,9 @@ export class SortieSetupController {
             sortieEmptyHint: commander === null,
             btnTallyOverview: commander !== null,
             btnToggleSceneGambit: false,
+            // 預判與通知共用同一塊：有通知就先看通知
+            sortiePredict: this._notice === '',
+            sortieNotice: this._notice !== '',
         };
         const enabled: Record<string, boolean> = {
             btnCloseSortie: true,
