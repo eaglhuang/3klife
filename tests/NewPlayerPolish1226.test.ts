@@ -3,7 +3,7 @@ import { assert, TestSuite } from './TestRunner';
 import { popupNoteLeft, SCOUT_PLATES } from '../assets/scripts/ui/core/BattlePopupMaterialPlan';
 import { onboardingLines } from '../assets/scripts/ui/core/OnboardingCardLogic';
 
-interface SpecNode { name?: string; width?: number; height?: number; styleSlot?: string; widget?: { top?: number; left?: number | string; right?: number | string }; children?: SpecNode[] }
+interface SpecNode { name?: string; width?: number; height?: number; styleSlot?: string; widget?: { top?: number; left?: number | string; right?: number | string }; children?: SpecNode[]; skinLayers?: { height: number }[] }
 
 function readJson<T>(rel: string): T {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -29,6 +29,10 @@ export function createNewPlayerPolish1226Suite(): TestSuite {
         };
         assert.isTrue(at('footer').top - at('grid').bottom >= 40, 'gap under the cards');
         assert.isTrue(at('footer').bottom <= 1850, 'footer above the home bar');
+        for (let i = 0; i < 10; i++) {
+            const card = all.get(`GachaPullResult_card_${i}`);
+            for (const layer of card?.skinLayers ?? []) assert.isTrue(layer.height <= (card?.height ?? 0), `card ${i} artwork stays inside the card`);
+        }
         for (const name of ['repull', 'back']) assert.isTrue((all.get(`GachaPullResult_${name}`)?.height ?? 0) * 375 / 1080 >= 43, `${name} is tall enough to tap`);
         for (const name of ['title', 'subtitle']) {
             const n = all.get(`GachaPullResult_${name}`);
