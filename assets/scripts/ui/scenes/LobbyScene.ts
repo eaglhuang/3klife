@@ -27,6 +27,7 @@ import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPrese
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
+import { dressOnboardingCard } from '../core/OnboardingCardSkin';
 import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
 import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
@@ -3984,18 +3985,29 @@ export class LobbyScene extends Component {
                 openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
                 // 幕府大堂開著時城市畫面被整個蓋住：改框大堂上的同功能入口（PROG-2-2226）
-                focusTutorial: (host, step) => {
-                    const actionId = onboardingActionIdAt(step);
-                    const hall = this._lobbyHallHost?.node ?? null;
-                    const targets = actionId ? resolveTutorialTargets(actionId, {
-                        hallRoot: hall?.activeInHierarchy ? hall : null,
-                        cityTarget: name => this._cityHubHost?.binder?.getNode(name) ?? null,
-                    }) : [];
-                    placeTutorialTarget(host.binder as UITemplateBinder | null, targets);
+                focusTutorial: (host) => {
+                    const binder = host.binder as UITemplateBinder | null;
+                    if (binder) dressOnboardingCard(binder);
+                    this._focusTutorialTarget();
+                    // 轉向後大堂比引導框晚重建，當下量不到目標：稍後再對兩次
+                    for (const delay of [0.5, 1.5]) this.scheduleOnce(() => this._focusTutorialTarget(), delay);
                 },
             });
         }
         return this._openingPanels;
+    }
+
+    /** 依目前引導步驟把框與箭頭套到眼前的入口上 */
+    private _focusTutorialTarget(): void {
+        const host = this._openingPanels?.onboardingHost;
+        if (!host?.node.isValid || !host.node.active) return;
+        const actionId = onboardingActionIdAt(services().session.onboarding.nextIndex);
+        const hall = this._lobbyHallHost?.node ?? null;
+        const targets = actionId ? resolveTutorialTargets(actionId, {
+            hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
+            cityTarget: name => this._cityHubHost?.binder?.getNode(name) ?? null,
+        }) : [];
+        placeTutorialTarget(host.binder as UITemplateBinder | null, targets);
     }
 
     /**
