@@ -47,8 +47,8 @@
             "id": "quickSortieTitle",
             "widget": {
               "top": 40,
-              "left": 40,
-              "right": 40
+              "left": 96,
+              "right": 96
             },
             "height": 80,
             "text": "",

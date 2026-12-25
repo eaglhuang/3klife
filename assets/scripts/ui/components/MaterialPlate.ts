@@ -223,7 +223,8 @@ export interface MaterialBoardDraw {
 export function drawMaterialBoard(g: Graphics, o: MaterialBoardDraw): void {
     const skin = materialBoardSkin(o.material, o.kind, o.state);
     const css = 1 / Math.max(0.01, o.cssScale ?? currentScreenCssScale());
-    const [x, y] = [o.width / 2, o.height / 2];
+    // 並排的資訊板節點常常貼在一起，各縮一點才分得開
+    const [x, y] = [o.width / 2 - (o.kind === 'info' ? 2 * css : 0), o.height / 2];
     const r = Math.min(skin.radius * css, x, y);
     g.clear();
     if (!skin.fill) return;

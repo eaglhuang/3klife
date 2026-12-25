@@ -6,7 +6,8 @@ import { uiHostInsets, uiHostSize, uiPx } from '../kit/UiKitNodes';
 
 /** 直式左邊留給「許願／勢力圖」兩顆圓徽 */
 const PORTRAIT_LEFT = 64;
-const LANDSCAPE_WIDTH = 380;
+/** 橫式夾在左右任務牆之間 */
+const LANDSCAPE_WIDTH = 256;
 /** 沒有目標牌時，從安全區往下留多少 */
 const NO_CARD_TOP = 150;
 

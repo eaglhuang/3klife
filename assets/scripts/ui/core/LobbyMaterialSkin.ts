@@ -57,7 +57,7 @@ export function dressLobbyHall(screenRoot: Node): void {
     }
     // One continuous seat under the five dock buttons.
     const sortie = findUcufNode(screenRoot, 'lobby-hall-screen.dock-sortie');
-    dressRow(findUcufNode(screenRoot, 'lobby-hall-screen.dock'), { kind: 'plate', solid: sortie ? [sortie.name] : [] });
+    dressRow(findUcufNode(screenRoot, 'lobby-hall-screen.dock'), { kind: 'plate', padX: 2, solid: sortie ? [sortie.name] : [] });
     dressLobbyNode(findUcufNode(screenRoot, 'lobby-hall-screen.back'), { kind: 'main' });
     // Read-only information must not look like a button: translucent board with a thin gold line.
     for (const name of HEADER_NODES) dressLobbyNode(byName(screenRoot, name), { kind: 'info', keep: ['PortraitLeadAvatar'] });
