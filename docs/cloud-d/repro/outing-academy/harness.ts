@@ -29,8 +29,10 @@ function mentorCard(): MentorCard {
     return supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!, 0);
 }
 
-export async function harness(opts: { replace?: boolean; tier?: number } = {}) {
-    const port = new FakePort();
+export async function harness(opts: { replace?: boolean; tier?: number; port?: AcademyRecordPort } = {}) {
+    const port = (opts.port ?? new FakePort()) as FakePort;
+    // 傳真的 GameSession 進來時補上 record，讓其他輔助函式照用
+    if (opts.port && !('record' in opts.port)) Object.defineProperty(opts.port, 'record', { get: () => opts.port!.getAcademyRecord(), set: (v) => opts.port!.setAcademyRecord(v), configurable: true });
     const rig = standaloneAcademyRig(port);
     const enroll = newHost();
     const session = newHost();
@@ -60,12 +62,12 @@ export async function harness(opts: { replace?: boolean; tier?: number } = {}) {
         clanPrestigeTier: () => opts.tier ?? 0,
         admissionTurn: () => 0,
         api: rig.api,
-        isActive: () => isAcademyRecordActive(port.record),
+        isActive: () => isAcademyRecordActive(port.record ?? port.getAcademyRecord()),
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, toasts, rig, session };
+    return { ctrl, port, toasts, rig, session, replace };
 }
 
 

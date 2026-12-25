@@ -4,7 +4,7 @@ import { advanceTo, buy } from './shop-season-cap.test';
 export function createComingOfAgeSlotFullSuite(): TestSuite {
     const suite = new TestSuite('ComingOfAgeSlotFull (弱冠禮選的戰法不可無聲消失)');
     for (const full of [false, true]) suite.test(full ? '戰法格已滿 3 門' : '對照：戰法格有空', async () => {
-        const h = await harness();
+        const h = await harness({ replace: true }); // 正式版有掛換法視窗（LobbyScene）
         const snap = () => h.port.record!.committed;
         assert.isTrue(await h.ctrl.enroll());
         await advanceTo(h, 26); await clearBlocks(h);
