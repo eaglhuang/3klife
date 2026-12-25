@@ -398,3 +398,28 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
         gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
     };
 }
+
+/**
+ * 血統頁的垂直節奏（PROG-2-12783）：事實列、五基因、英靈卡槽要一起放進資料區（直版約 598 高）。
+ * 測試會用 lineageContentHeight 確認內容不超出資料區。
+ */
+export const LINEAGE_PACE = {
+    factH: 40,
+    factStep: 46,
+    headH: 40,
+    headGap: 6,
+    genesGap: 12,
+    spiritGap: 8,
+    spiritRowH: 40,
+    spiritRowGap: 4,
+    buttonH: 48,
+} as const;
+
+/** 血統頁內容總高（最下一顆按鈕的底邊，與 GeneralDetailScreen._renderLineage 的座標同一套） */
+export function lineageContentHeight(factCount: number, geneCount: number): number {
+    const P = LINEAGE_PACE;
+    const genesHeadY = factCount * P.factStep + P.genesGap;
+    const firstGeneY = genesHeadY + P.headH + P.headGap;
+    const spiritY = firstGeneY + geneCount * P.factStep + P.spiritGap;
+    return spiritY + P.spiritRowH + P.spiritRowGap + P.buttonH;
+}
