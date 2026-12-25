@@ -1,0 +1,314 @@
+/**
+ * battle-core.ts — 雲端模擬室共用：不開畫面，用遊戲正式的 BattleController 跑整場戰鬥。
+ *
+ * 只量不改：傷害、奧義、戰法、副將、虎符、敵方電腦全部走遊戲程式；
+ * 「總上限」試算用執行期包裝（installCaps），不改任何遊戲檔案。
+ * 玩家操作是固定腳本（見 playTurn），不是真人。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { EVENT_NAMES, Faction, TerrainType, TroopType, Weather } from '../../assets/scripts/core/config/Constants';
+import { BattleController } from '../../assets/scripts/battle/controllers/BattleController';
+import { buildUltimateSkills, loadBattleSkillMetadata } from '../../assets/scripts/battle/views/BattleSceneLoader';
+import { resolveBattleSkillTargetMode } from '../../assets/scripts/core/systems/BattleSkillProfiles';
+import { BattleSkillDamageResolver } from '../../assets/scripts/battle/skills/BattleSkillDamageResolver';
+import { BattleCombatResolver } from '../../assets/scripts/battle/runtime/BattleCombatResolver';
+import { FormulaSystem, type DamageContext } from '../../assets/scripts/core/systems/FormulaSystem';
+import { TERRAIN_ATTACK_MOD, TERRAIN_DEFENSE_MOD, GAME_CONFIG } from '../../assets/scripts/core/config/Constants';
+import { GeneralUnit, type GeneralConfig } from '../../assets/scripts/core/models/GeneralUnit';
+import { TroopUnit } from '../../assets/scripts/core/models/TroopUnit';
+import { services } from '../../assets/scripts/core/managers/ServiceLoader';
+import { aiDifficultyEntryOf, parseAiDifficultyTable } from '../../assets/scripts/core/systems/AiDifficultyTable';
+import { shouldAutoAcceptDuel } from '../../assets/scripts/core/systems/DuelOddsEstimate';
+import { computeCommandCapacity, DEFAULT_CITY_TROOPS, DEFAULT_SORTIE_FOOD } from '../../assets/scripts/core/systems/SortieDeploy';
+import { BattleSkillTargetMode, SkillSourceType } from '../../assets/scripts/shared/SkillRuntimeContract';
+
+export const ROOT = path.join(__dirname, '..', '..');
+export const readJson = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', `${rel}.json`), 'utf-8'));
+
+/** mulberry32：每場用自己的種子，結果可重跑 */
+export function rng(seed: number): () => number {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+let generals: Map<string, GeneralConfig>;
+let diffTable: any;
+let encounters: any[];
+const jsonCache = new Map<string, unknown>();
+
+export async function boot(): Promise<void> {
+    const mute = (): void => undefined;
+    if (!process.env.SIM_LOG) { console.log = mute; console.warn = mute; console.info = mute; console.debug = mute; console.error = mute; }
+    services().initialize();
+    (services().resource as any).loadJson = (p: string) => {
+        if (!jsonCache.has(p)) {
+            try { jsonCache.set(p, readJson(p)); } catch (e) { return Promise.reject(e); }
+        }
+        return Promise.resolve(jsonCache.get(p));
+    };
+    await loadBattleSkillMetadata();
+    await services().loadSkills();
+    generals = new Map((readJson('data/generals') as GeneralConfig[]).map((g) => [g.id, g]));
+    diffTable = parseAiDifficultyTable(readJson('data/ai-difficulty')).table;
+    encounters = readJson('data/encounters').encounters;
+}
+
+export const out = (s: string): void => { process.stdout.write(`${s}\n`); };
+export function generalConfig(id: string): GeneralConfig {
+    const g = generals.get(id);
+    if (!g) throw new Error(`找不到武將 ${id}`);
+    return g;
+}
+export function allGenerals(): GeneralConfig[] { return Array.from(generals.values()); }
+
+export interface TallySpec { templateId: string; type: TroopType; quality: string; star: number; infusion: number }
+
+export interface BattleSpec {
+    seed: number;
+    player: string;
+    enemy: string;
+    /** 玩家出兵循環；沒虎符時照這個順序 */
+    troops: readonly TroopType[];
+    /** 虎符手牌：先出虎符（循環），兵力不夠才改派一般兵 */
+    tallies?: readonly TallySpec[];
+    /** 主將帶哪一招奧義：指定 id；null＝不放奧義；undefined＝照武將資料 */
+    playerUlt?: string | null;
+    enemyUlt?: string | null;
+    /** 副將：武將 id 與指定奧義 */
+    staff?: { id: string; ult?: string | null } | null;
+    logistics?: { id: string; ult?: string | null } | null;
+    /** 不看性格、統一時機：early＝第 1 回合起、turn3＝第 3 回合起（量組合上限用）；不給＝照遊戲的性格時機 */
+    deputyTiming?: 'early' | 'turn3';
+    /** false＝副將只放奧義、不放戰法（單獨量奧義用） */
+    deputyTactics?: boolean;
+    /** 副將與主將是否放戰法（預設 true） */
+    tactics?: boolean;
+    /** 關卡地形編號（encounters.json）；-1＝全平地 */
+    terrain?: number;
+    difficulty?: 'easy' | 'normal' | 'hard' | 'nightmare' | 'hell';
+    /** 敵方難度的武統智倍率另外指定（不給就照難度表） */
+    enemyStatScale?: number;
+    /** true＝上面的倍率不套到敵將統率（主將防禦＝統率×係數，加倍後部隊很難打穿） */
+    keepEnemyLea?: boolean;
+    enemyTroops?: readonly TroopType[];
+    /** 我方部隊基礎攻擊加成（收藏庫試算），key＝兵種 */
+    troopAttackBonus?: Partial<Record<string, number>>;
+    cityTroops?: number;
+}
+
+export interface BattleOutcome {
+    result: string; turns: number; cause: string;
+    playerUltTurn: number; deputyUlts: number;
+    playerHp: number; enemyHp: number;
+}
+
+/** 補上指定奧義的武將設定：只留一格、視為已解鎖 */
+function withUlt(cfg: GeneralConfig, ult: string | null | undefined): GeneralConfig {
+    if (ult === undefined) return { ...cfg };
+    if (ult === null) return { ...cfg, ultimateSlots: [] };
+    return { ...cfg, ultimateSlots: [{ slot: Number(/-(\d)$/.exec(ult)?.[1] ?? 1), ultimateId: ult, unlockReincarnation: 1, isUnlocked: true }] as any };
+}
+
+const TERRAIN_ROWS = (i: number): any => (i < 0 ? undefined : encounters[i]?.terrain);
+
+// ── 倍率量測與總上限（執行期包裝，不改遊戲檔） ─────────────────────────────
+export interface CapSetting { attack: number; defense: number; noTileAttack?: boolean }
+/** noTileAttack＝踩格「攻擊 ×N」不生效（找倍率來源的對照組） */
+export const caps: CapSetting = { attack: Infinity, defense: Infinity, noTileAttack: false };
+/** 每次部隊攻擊的「加成總倍率」紀錄（不含兵種相剋） */
+export const multLog: { attack: number[]; defense: number[]; on: boolean; capped: number; total: number } = { attack: [], defense: [], on: false, capped: 0, total: 0 };
+let lastAtk: TroopUnit | null = null;
+let lastDef: TroopUnit | null = null;
+let lastRatio = 1;
+let onGeneral = false;
+let rawAttack = false;
+
+export function installCaps(): void {
+    // 出手取攻擊時記住原值；管線外直接用攻擊力扣血的少數招式（穿陣、反噬等）也會吃到上限
+    const atk = TroopUnit.prototype.getEffectiveAttack;
+    TroopUnit.prototype.getEffectiveAttack = function patched(this: TroopUnit): number {
+        const v = atk.call(this);
+        if (rawAttack) return v;
+        lastAtk = this;
+        const capped = this.attack > 0 ? Math.min(v, this.attack * caps.attack) : v;
+        lastRatio = capped > 0 ? v / capped : 1;
+        return capped;
+    };
+    // 踩到「攻擊 ×N」格子時，累加的是未封頂的原值，封頂只在出手時算
+    for (const name of ['applyAttackMultiply', 'applyAttackDivide'] as const) {
+        const fn = TroopUnit.prototype[name];
+        TroopUnit.prototype[name] = function patched(this: TroopUnit, f: number): number {
+            if (caps.noTileAttack && name === 'applyAttackMultiply') return 0;
+            rawAttack = true;
+            try { return fn.call(this, f); } finally { rawAttack = false; }
+        };
+    }
+    const def = TroopUnit.prototype.getEffectiveDefense;
+    TroopUnit.prototype.getEffectiveDefense = function patched(this: TroopUnit): number { lastDef = this; return def.call(this); };
+    const skill = BattleSkillDamageResolver.prototype.resolveDamage;
+    BattleSkillDamageResolver.prototype.resolveDamage = function patched(this: BattleSkillDamageResolver, ...a: any[]): number {
+        lastAtk = null; lastDef = null;
+        return (skill as any).apply(this, a);
+    } as any;
+    const gp = (BattleCombatResolver.prototype as any).generalPipelineDamage;
+    (BattleCombatResolver.prototype as any).generalPipelineDamage = function patched(...a: any[]): unknown {
+        onGeneral = true; lastDef = null;
+        try { return gp.apply(this, a); } finally { onGeneral = false; }
+    };
+    const calc = FormulaSystem.prototype.calculateDamage;
+    FormulaSystem.prototype.calculateDamage = function patched(this: FormulaSystem, ctx: DamageContext): number {
+        const A = lastAtk; const D = lastDef; lastAtk = null; lastDef = null;
+        let next = ctx;
+        if (A && A.attack > 0) {
+            // 打主將固定多乘的 1.5 是傷害校準，不算加成
+            const base = A.attack * (onGeneral ? GAME_CONFIG.generalDamageMultiplier : 1);
+            const m = lastRatio * ctx.attackerAttack * (1 + (TERRAIN_ATTACK_MOD[ctx.attackerTerrain] || 0)) * (1 + (ctx.attackBonus || 0)) * (ctx.attackerAptitudeMultiplier ?? 1) / base;
+            multLog.total += 1;
+            if (multLog.on) multLog.attack.push(m);
+            if (m > caps.attack) { multLog.capped += 1; next = { ...next, attackerAttack: ctx.attackerAttack * lastRatio * caps.attack / m }; }
+        }
+        if (D && D.defense > 0) {
+            const m = ctx.defenderDefense * (1 + (TERRAIN_DEFENSE_MOD[ctx.defenderTerrain] || 0)) * (1 + (ctx.defenseBonus || 0)) * (ctx.defenderAptitudeMultiplier ?? 1) / D.defense;
+            if (multLog.on && A) multLog.defense.push(m);
+            if (m > caps.defense) next = { ...next, defenderDefense: ctx.defenderDefense * caps.defense / m };
+        }
+        // 收藏庫加成自成一層：基礎攻擊 ×b 直接加在所有倍率算完之後，不被地形、百分比加成、適性、相剋放大
+        const flat = (A as any)?.simFlatBonus as number | undefined;
+        if (A && flat) {
+            const rest = (1 + (TERRAIN_ATTACK_MOD[next.attackerTerrain] || 0)) * (1 + (next.attackBonus || 0)) * (next.attackerAptitudeMultiplier ?? 1);
+            next = { ...next, attackerAttack: next.attackerAttack + A.attack * flat * (onGeneral ? GAME_CONFIG.generalDamageMultiplier : 1) / rest };
+        }
+        return calc.call(this, next);
+    };
+}
+
+// ── 單場 ────────────────────────────────────────────────────────────────
+export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
+    const svc = services();
+    svc.session.setRandomSource(rng(spec.seed));
+    const ctrl = new BattleController();
+    const infoByUid = new Map((spec.tallies ?? []).map((t, i) => [`sim-${i}`, { star: t.star, templateId: t.templateId, sourceTemplateId: null, infusionLevel: t.infusion }]));
+    ctrl.tallyInfoOf = (uid) => infoByUid.get(uid) ?? null;
+    await ctrl.loadData();
+    const entry = aiDifficultyEntryOf(diffTable, spec.difficulty ?? 'normal') as any;
+    const scale = spec.enemyStatScale ?? entry.statScale;
+    const pg = new GeneralUnit({ ...withUlt(generalConfig(spec.player), spec.playerUlt), faction: Faction.Player });
+    const eCfg = withUlt(generalConfig(spec.enemy), spec.enemyUlt);
+    const k = (v: number | undefined): number => Math.floor((v ?? 0) * scale);
+    const eg = new GeneralUnit({ ...eCfg, str: k(eCfg.str), int: k(eCfg.int), lea: spec.keepEnemyLea ? eCfg.lea : k(eCfg.lea), luk: k(eCfg.luk), faction: Faction.Enemy });
+    let ended = ''; let cause = '';
+    const onEnd = (p: any): void => { ended = p.result; cause = p.cause ?? ''; };
+    svc.event.on(EVENT_NAMES.BattleEnded, onEnd);
+    try {
+        ctrl.initBattle(pg, eg, TERRAIN_ROWS(spec.terrain ?? -1), Weather.Clear, undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
+        ctrl.configureAiDifficulty(entry);
+        if (spec.enemyTroops) ctrl.overrideEnemyDeployTroops(spec.enemyTroops);
+        ctrl.configureSortie({
+            commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }),
+            cityTroops: spec.cityTroops ?? DEFAULT_CITY_TROOPS, food: DEFAULT_SORTIE_FOOD,
+        });
+        const dep = (d: BattleSpec['staff']): any => (d ? withUlt(generalConfig(d.id), d.ult) : null);
+        const staff = dep(spec.staff); const logistics = dep(spec.logistics);
+        const useTactics = spec.tactics !== false;
+        if (useTactics) {
+            ctrl.configureSupportActiveSkills({ strategist: pg.tacticSlots, ...(spec.deputyTactics === false ? {} : { staff: staff?.tacticSlots, logistics: logistics?.tacticSlots }) }, undefined, {
+                strategist: { id: pg.id, name: pg.name }, staff: staff ? { id: staff.id, name: staff.name } : null, logistics: logistics ? { id: logistics.id, name: logistics.name } : null,
+            });
+        }
+        let deputyUlts = 0; let playerUltTurn = 0; let turn = 1;
+        const onSkill = (p: any): void => { if (p.casterGeneralId && (p.casterGeneralId === staff?.id || p.casterGeneralId === logistics?.id) && p.sourceType === SkillSourceType.Ultimate) deputyUlts += 1; };
+        svc.event.on(EVENT_NAMES.GeneralSkillUsed, onSkill);
+        ctrl.configureDeputyAutoCast({ staff, logistics });
+        let n = 0; let t = 0;
+        const c = ctrl as any;
+        // 指定 null 的副將完全不放奧義（否則遊戲會退回主技能）
+        for (const role of ['staff', 'logistics'] as const) { const e = c.deputyAuto.get(role); if (e && spec[role]?.ult === null) e.ultimateDone = true; }
+        if (spec.deputyTiming) for (const e of c.deputyAuto.values()) e.personality = spec.deputyTiming === 'early' ? 'Brave' : 'Wise';
+        const boost = (u: TroopUnit | null): void => {
+            const b = u ? spec.troopAttackBonus?.[u.type] ?? spec.troopAttackBonus?.all ?? 0 : 0;
+            if (u && b) (u as any).simFlatBonus = b;
+        };
+        for (; turn <= 31 && !ended; turn += 1) {
+            // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
+            ctrl.runDeputyAutoCast();
+            // 主將奧義：精力滿且場上有敵軍就放（玩家手動放招的同一入口）
+            if (spec.playerUlt !== null && pg.canUseSkill()) {
+                const target = nearestEnemy(ctrl);
+                const ult = target ? buildUltimateSkills(pg)[0] : null;
+                if (ult && ctrl.triggerPlayerBattleSkill(ult.skillId, SkillSourceType.Ultimate, {
+                    targetMode: resolveBattleSkillTargetMode(ult.skillId, BattleSkillTargetMode.EnemyAll), ultimateId: ult.ultimateId ?? null, targetUnitUid: target,
+                }) && !playerUltTurn) playerUltTurn = turn;
+            }
+            // 主將戰法與副將主動技：借用遊戲的委任代打；奧義已在上面處理，這裡先把精力藏起來避免重放
+            ctrl.enableDelegateFromGeneral();
+            if (useTactics) {
+                const sp = pg.currentSp; pg.currentSp = 0;
+                ctrl.runDelegateSkillPhase();
+                pg.currentSp = Math.max(sp, pg.currentSp);
+                ctrl.runDelegateSupportSkills();
+            }
+            for (let i = 0; i < 3; i += 1) {
+                const lane = ctrl.pickDelegateLane();
+                if (lane < 0) break;
+                let done = false;
+                if (spec.tallies?.length) {
+                    const idx = t % spec.tallies.length; const card = spec.tallies[idx];
+                    const r = ctrl.tryDeployTroop(card.type, lane, undefined, { tally: { cardUid: `sim-${idx}`, templateId: card.templateId, quality: card.quality } });
+                    if (r.ok) { t += 1; done = true; boost(r.unit); }
+                }
+                if (!done) {
+                    const r = ctrl.tryDeployTroop(spec.troops[n % spec.troops.length], lane);
+                    n += 1;
+                    if (r.ok) { done = true; boost(r.unit); }
+                    else if (!r.reasons?.length) break;
+                }
+            }
+            ctrl.tryDelegateGeneralSortie();
+            ctrl.disableDelegate();
+            if (ctrl.resolvePlayerTurn() !== 'ongoing') break;
+            duel(ctrl); if (ended) break;
+            ctrl.resolveEnemyTurn();
+            duel(ctrl); if (ended) break;
+            if (ctrl.finalizeEnemyTurn() !== 'ongoing') break;
+        }
+        svc.event.off(EVENT_NAMES.GeneralSkillUsed, onSkill);
+        const result = ended || c.flowStateMachine.result || 'ongoing';
+        return { result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
+    } finally {
+        svc.event.off(EVENT_NAMES.BattleEnded, onEnd);
+    }
+}
+
+function nearestEnemy(ctrl: BattleController): string | null {
+    let best: TroopUnit | null = null;
+    for (const u of ctrl.state.units.values()) {
+        if (u.faction !== Faction.Enemy || u.isDead()) continue;
+        if (!best || u.depth < best.depth) best = u;
+    }
+    return best?.id ?? null;
+}
+
+/** 單挑：雙方都照遊戲的自動判斷（畫面在自動代打時的做法） */
+function duel(ctrl: BattleController): void {
+    if (ctrl.isDuelChallengeResolved()) return;
+    if (ctrl.isGeneralFacingEnemyGeneral(Faction.Player)) {
+        ctrl.resolveDuelChallenge(Faction.Player, ctrl.evaluateDuelAcceptance(Faction.Player).accepted);
+    } else if (ctrl.isGeneralFacingEnemyGeneral(Faction.Enemy) && ctrl.shouldEnemyInitiateDuel()) {
+        ctrl.resolveDuelChallenge(Faction.Enemy, shouldAutoAcceptDuel(ctrl.estimateDuelOdds(Faction.Player)));
+    }
+}
+
+/** 勝率的 95% 誤差（Wilson 區間） */
+export function wilson(w: number, n: number): [number, number] {
+    const z = 1.96; const p = w / n; const d = 1 + z * z / n;
+    const m = p + z * z / (2 * n); const s = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+    return [(m - s) / d, (m + s) / d];
+}
+export { TerrainType };
