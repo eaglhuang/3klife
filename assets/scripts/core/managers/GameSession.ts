@@ -2585,6 +2585,10 @@ export class GameSession implements AcademyRecordPort {
 
     /** 清貧共苦效率係數（上次季末發薪的旗標；未發薪前為 1） */
     private _poorShare: PoorShareEffect = { active: false, coefficient: 1 };
+    private _applyPoorShare(hardTimes: boolean): void {
+        const params = parsePoorShareParams(poorShareData);
+        this._poorShare = params ? resolvePoorShare({ hardTimes }, params) : { active: false, coefficient: 1 };
+    }
 
     /** 目前清貧效率係數（供 UI 與測試讀取） */
     public get poorShareEffect(): PoorShareEffect { return { ...this._poorShare }; }
@@ -5043,6 +5047,7 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = 0;
         this._infusionRecords = [];
         this._salaryLedger = createSalaryLedger();
+        this._poorShare = { active: false, coefficient: 1 };
         this._grainDelist = createGrainDelistState();
         this._economy = null;
         this._marketListings = [];
@@ -9769,9 +9774,8 @@ export class GameSession implements AcademyRecordPort {
             ...(economyBefore.marketRecords ? { marketRecords: economyBefore.marketRecords } : {}),
         };
         // 清貧共苦係數：府庫不足發薪（hardTimes）時練習效率打折；下一季發足即解除（不改欠薪忠誠規則）
-        const poorParams = parsePoorShareParams(poorShareData);
         // 府庫不足即有人欠薪（與 runSeasonPayroll 的 hardTimes 定義相同）
-        this._poorShare = poorParams ? resolvePoorShare({ hardTimes: result.unpaid.length > 0 }, poorParams) : { active: false, coefficient: 1 };
+        this._applyPoorShare(result.unpaid.length > 0);
         this._military = { ...this._military, food: result.food };
         this._salaryLedger = { arrears: result.arrears, lastSettledSeason: season, warned: result.warnedNow };
         let loyaltyDropped = false;
@@ -11210,6 +11214,8 @@ export class GameSession implements AcademyRecordPort {
         this._clanPrestige = normalizeClanPrestige(snapshot.clanPrestige);
         this._infusionRecords = normalizeInfusionRecords(snapshot.infusionRecords);
         this._salaryLedger = normalizeSalaryLedger(snapshot.salaryLedger);
+        // 清貧共苦不另存欄位：薪俸帳只留最近一次發薪欠薪的人，有欠薪紀錄就是清貧
+        this._applyPoorShare(Object.keys(this._salaryLedger.arrears).length > 0);
         this._grainDelist = normalizeGrainDelistState(snapshot.grainDelist);
         this._extremeTask = normalizeExtremeTaskState(snapshot.extremeTask);
         this._pendingSceneGambit = normalizePendingSceneGambit(snapshot.pendingSceneGambit);
