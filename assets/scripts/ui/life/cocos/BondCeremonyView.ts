@@ -174,6 +174,9 @@ export class BondCeremonyView extends Component {
                 this.faces.push(face);
             } else {
                 this.silhouette(root, who.silhouette, cx, cy, size);
+                // 剪影沒有臉，一定掛名字
+                this.text(root, who.name ?? tr(`life.bond.ceremony.name.${who.silhouette}`), fontPx, C_TEXT,
+                    { x: cx - cell / 2, y: cy + size * 0.5, w: cell, h: fontPx * 1.8 });
             }
             // 舉碗（示意）
             const bowl = newUiNode('Bowl', root).addComponent(Graphics);
@@ -219,7 +222,9 @@ export class BondCeremonyView extends Component {
             tr: (key, zhTW, ...args) => (swap[key] ? tr(swap[key]) : i18n.tr(key, zhTW, ...args)),
             onLocaleChanged: (handler) => i18n.onLocaleChanged(handler),
         });
-        void screen.show(notice).then(() => this.finish());
+        // 藏品還沒有圖：用寫名字的暫代圖，不用街景
+        const artName = tr('life.bond.keepsake.placeholder', undefined, tr(this.script.keepsakeKey));
+        void screen.show({ ...notice, artName }).then(() => this.finish());
         // 防誤觸：先停一下才收點擊
         screen.node.pauseSystemEvents(true);
         this.scheduleOnce(() => { if (screen.node.isValid) screen.node.resumeSystemEvents(true); }, CEREMONY_LEAVE_HOLD_SEC);
