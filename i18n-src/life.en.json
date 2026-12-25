@@ -2115,5 +2115,14 @@
   "life.job.private.troupe.off": "Encore, anyone?",
   "life.job.private.troupe.rest": "Day off",
   "life.job.private.troupe.leave": "On leave today",
-  "life.job.private.troupe.away": "Away"
+  "life.job.private.troupe.away": "Away",
+  "life.listing_board.season_left": "{0} more to sell this season",
+  "life.talk.gift_need": "Pick a work first",
+  "life.talk.gift_list": "Your works",
+  "life.talk.gift_make": "Make one",
+  "life.talk.gift_none": "No works yet",
+  "life.talk.gift_none_hint": "No works yet. Make one, then come back.",
+  "life.talk.gift_to": "Gift to",
+  "life.talk.gift_send": "Send",
+  "life.talk.back": "Back"
 }

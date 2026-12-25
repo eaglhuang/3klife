@@ -2115,5 +2115,14 @@
   "life.job.private.troupe.off": "もう一節歌いたい気分",
   "life.job.private.troupe.rest": "今日は休み",
   "life.job.private.troupe.leave": "今日は欠勤",
-  "life.job.private.troupe.away": "外出中"
+  "life.job.private.troupe.away": "外出中",
+  "life.listing_board.season_left": "今季あと{0}個販売可",
+  "life.talk.gift_need": "先に作品を選択",
+  "life.talk.gift_list": "手持ちの作品",
+  "life.talk.gift_make": "作りに行く",
+  "life.talk.gift_none": "作品がありません",
+  "life.talk.gift_none_hint": "作品がありません。作ってから贈りましょう。",
+  "life.talk.gift_to": "贈る相手",
+  "life.talk.gift_send": "贈る",
+  "life.talk.back": "戻る"
 }

@@ -319,5 +319,11 @@
   "ui.academy.flow.sess.ledger_turn_row": "Turn {0} · {1} · {2} {3} (left {4})",
   "ui.academy.flow.shop.bought": "Learned: {0} ({1} pts)",
   "ui.academy.flow.shop.slot_full": "Tactic slots full. Swap one first.",
-  "ui.academy.flow.shop.upgraded": "Hall now Lv {0} ({1} pts)"
+  "ui.academy.flow.shop.upgraded": "Hall now Lv {0} ({1} pts)",
+  "ui.academy.chronicle.desc.coming_of_age_trait_full": "Capping: {0} not inherited, traits full",
+  "ui.academy.finalalloc.must_finish": "Press \"Confirm\" to leave",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_swapped": "Capping: learned [{0}], dropped [{1}]",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_full": "Chose [{0}] at Capping; tactic slots full",
+  "ui.academy.finalalloc.recommend": "Auto-fill",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_kept": "Capping: chose [{0}]; slots full, kept old"
 }

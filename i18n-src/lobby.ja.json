@@ -4,5 +4,6 @@
   "ui.save_load_timeout.retry": "再試行",
   "ui.eventModal.cost.gold": "金を{0}消費",
   "ui.eventModal.cost.food": "兵糧を{0}消費",
-  "ui.eventModal.cost.none": "消費なし"
+  "ui.eventModal.cost.none": "消費なし",
+  "ui.domestic.governor_vacant": "{0}が引退、太守が空席"
 }
