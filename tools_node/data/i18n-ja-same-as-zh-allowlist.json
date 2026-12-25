@@ -826,6 +826,7 @@
     "ui.outing.place.jiangdong",
     "sortie.pick.effect.commander",
     "ui.reward.grade.great",
-    "ui.payroll.work.line"
+    "ui.payroll.work.line",
+    "ui.payroll.work.event"
   ]
 }
