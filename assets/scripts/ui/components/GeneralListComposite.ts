@@ -314,6 +314,7 @@ export class GeneralListComposite extends CompositePanel {
         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] hide', {
             nodeActive: this.node.active,
         });
+        this._retirementFlow.cancel();
         this.playExitTransition(this.node, undefined, () => {
             this.node.active = false;
         });
