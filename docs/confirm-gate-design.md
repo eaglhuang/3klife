@@ -1,6 +1,15 @@
 # 共用「確認防穿過」小工具：`ConfirmGate`
 
-狀態：**工具與單元測試已寫，沒有接進任何畫面**（本輪不改遊戲程式）。沒在 Cocos／實機點過。
+狀態：已接 4 處（武將退役、戰鬥撤退、橫屏百寶閣、天命商店），以 `test/stack-1226-c` @ `f5c0c84d8b` 為底驗過；其餘入口未接。名將池十連由本機生活圈組處理。沒在 Cocos／實機點過。
+
+| 提交 | 內容 |
+|--|--|
+|`252a52ca7`|武將退役|
+|`b5ebbc8ad`|戰鬥撤退（`retreatClick` 用同一個間隔常數）|
+|`c2e4cdcb7`|橫屏百寶閣|
+|`2ce684bac`|天命商店；畫面端的 `createTapGuard` 拿掉，否則確認閘看不到太快的那下|
+
+套這四個之前要先有 `core/systems/ConfirmGate.ts`（含 `.meta`）與 `tests/ConfirmGate.test.ts`。
 行號以 `fix/outing-events36-wording-1225` @ `0f290d0193` 為準，相對 `assets/scripts/`。行數是估計，沒有實作驗證。
 
 ## 為什麼
