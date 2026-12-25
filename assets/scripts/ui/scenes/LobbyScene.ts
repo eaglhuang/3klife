@@ -111,6 +111,7 @@ import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
 import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { installSavePausedHint } from '../components/SavePausedHint';
 import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
@@ -1091,6 +1092,7 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
+        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText());
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
@@ -1536,6 +1538,11 @@ export class LobbyScene extends Component {
     }
 
     private _saveLoadFailures = 0;
+
+    /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
+    private _savePausedText(): string {
+        return this._saveLoadText('ui.save_paused.hint', '進度暫停儲存，回大廳重試');
+    }
 
     /** 讀檔出錯（非逾時）：重試（主要）或重新開始 */
     private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {

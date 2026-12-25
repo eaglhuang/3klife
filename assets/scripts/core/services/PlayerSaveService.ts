@@ -1170,6 +1170,11 @@ export class PlayerSaveService {
         return this._lastLoadRecoveredFromBackup;
     }
 
+    /** 存檔目前是否暫停（讀檔失敗，或已放棄舊檔等重新載入） */
+    public get saveBlocked(): boolean {
+        return this._sessionLoadFailed || this._abandoned;
+    }
+
     /** 這次開機是否用中繼鍵接回上次沒換完的那局（PROG-2-12456）；開機期間不會重設 */
     public reattachedFromSwap(): boolean {
         return this._reattached;
