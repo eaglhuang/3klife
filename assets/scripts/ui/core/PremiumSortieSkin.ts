@@ -161,7 +161,7 @@ async function dressDeckSlot(binder: UITemplateBinder, index: number, unitName: 
     await setArt(holder, path, () => unitFrame(path));
 }
 
-/** 標題換大理石匾（共用元件）：照標題版位高度整塊縮放；元件載不到就留原本文字 */
+/** 標題換寶藍金匾（共用元件）：照標題版位高度整塊縮放；元件載不到就留原本文字 */
 async function dressTitle(card: Node, title: Label | null | undefined): Promise<void> {
     const kit = await PremiumKit.load();
     const box = title?.node.getComponent(UITransform);
@@ -177,7 +177,7 @@ async function dressTitle(card: Node, title: Label | null | undefined): Promise<
     holder.setPosition(title.node.position);
     const scale = box.height / (kit.manifest.kit.plaque.cssSize[1] / currentScreenCssScale());
     holder.setScale(scale, scale, 1);
-    PremiumPlaque.attach(holder, { text: { key: 'sortie.title', zhTW: '出征編制' }, width: box.width / scale });
+    PremiumPlaque.attach(holder, { text: { key: 'sortie.title', zhTW: '出征編制' }, width: box.width / scale, material: 'titan' });
     title.node.active = false;
 }
 
