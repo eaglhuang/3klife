@@ -62,6 +62,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
     'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
+    'SettingsAboutModal', 'PortraitMenuHost', // 設定（含重新開始確認）與「更多」整頁：節點名不是 Page 結尾
     'WishAltarHost', 'WorldMapPanel', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
 ]);
 
