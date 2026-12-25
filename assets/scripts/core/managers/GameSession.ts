@@ -380,7 +380,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
 import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
 import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
 import { defenseOutcomeOf } from '../systems/DefenseBattle';
-import { advancePopulation, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
 import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
 import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
@@ -6304,12 +6304,11 @@ export class GameSession implements AcademyRecordPort {
         return this._cityEconomy.morale;
     }
 
-    /** 出巡結果寫回民心（PROG-2-12586）；夾 0～100，回傳實際增減量 */
-    public applyOutingMorale(delta: number): number {
-        const before = this._cityEconomy.morale;
-        const morale = clampMorale(before + Math.trunc(delta));
-        this._cityEconomy = { ...this._cityEconomy, morale };
-        return morale - before;
+    /** 出巡結果寫回民心（PROG-2-12586）；每季 ±10 上限的累計存在 cityEconomy.outingSeason（同一次存檔），回傳實際增減量 */
+    public applyOutingMorale(delta: number, totalSeasons: number): number {
+        const res = applyOutingMoraleToEconomy(this._cityEconomy, Math.trunc(delta), totalSeasons);
+        this._cityEconomy = res.state;
+        return res.applied;
     }
 
     /**

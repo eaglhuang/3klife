@@ -8,10 +8,21 @@
  *
  * Unity 對照：像一組 static 的 EconomyFormula 函式加一個可序列化的 CityEconomyState。
  */
+import { applyWriteback } from '../outing/OutingWriteback';
+import { SEASONS_PER_YEAR } from './GameClock';
+
+/** 出巡民心本季累計：y 年、s 季（1～4）、m 本季已寫入民心量（每季 ±10 上限的累計，跨重開保留） */
+export interface OutingSeasonMorale {
+    y: number;
+    s: number;
+    m: number;
+}
 
 export interface CityEconomyState {
     population: number;
     morale: number;
+    /** 可選；舊檔沒有視為 m=0；季別不符（換季）惰性視為 0，不需換季事件 */
+    outingSeason?: OutingSeasonMorale;
 }
 
 export const INITIAL_POPULATION = 80000;
@@ -88,11 +99,42 @@ export function commerceGoldBase(log: { lastSeason: number | null; lastTask: str
     return log.lastGrant && log.lastGrant.resource === 'gold' ? Math.max(0, log.lastGrant.amount) : 0;
 }
 
-/** 讀檔補值：舊檔沒有欄位時，民心補 60，人口用呼叫端給的舊算法當下值 */
+/** 讀檔補值：舊檔沒有欄位時，民心補 60，人口用呼叫端給的舊算法當下值；出巡季累計格式不對就略過（視為 0） */
 export function normalizeCityEconomy(raw: unknown, legacyPopulation: number): CityEconomyState {
     const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
     const population = typeof r.population === 'number' && Number.isFinite(r.population) && r.population >= 0
         ? Math.floor(r.population) : Math.max(0, Math.floor(legacyPopulation));
     const morale = typeof r.morale === 'number' ? clampMorale(r.morale) : INITIAL_MORALE;
-    return { population, morale };
+    const os = normalizeOutingSeason(r.outingSeason);
+    return os ? { population, morale, outingSeason: os } : { population, morale };
+}
+
+function normalizeOutingSeason(raw: unknown): OutingSeasonMorale | undefined {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+    const o = raw as Record<string, unknown>;
+    const ok = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+    if (!ok(o.y, 1, Number.MAX_SAFE_INTEGER) || !ok(o.s, 1, SEASONS_PER_YEAR) || !ok(o.m, 0, Number.MAX_SAFE_INTEGER)) return undefined;
+    return { y: o.y as number, s: o.s as number, m: o.m as number };
+}
+
+/** 出巡季別：GameClock 的絕對季序（totalSeasonsElapsed，從 0 起）換成 年／季（與 GameClock 推進規則一致） */
+export function outingSeasonKeyOf(totalSeasons: number): { y: number; s: number } {
+    const t = Math.max(0, Math.floor(totalSeasons));
+    return { y: Math.floor(t / SEASONS_PER_YEAR) + 1, s: (t % SEASONS_PER_YEAR) + 1 };
+}
+
+/**
+ * 出巡民心入帳：每季 ±10 上限，本季累計存在 state.outingSeason（與民心同一份狀態、同一次存檔）。
+ * 季別不符或舊檔沒有欄位時，本季已用量視為 0。不改傳入物件。
+ */
+export function applyOutingMoraleToEconomy(state: CityEconomyState, delta: number, totalSeasons: number): { state: CityEconomyState; applied: number } {
+    const key = outingSeasonKeyOf(totalSeasons);
+    const os = state.outingSeason;
+    const used = os && os.y === key.y && os.s === key.s ? os.m : 0;
+    const res = applyWriteback({ morale: state.morale, security: 0, grain: 0, favor: 0 }, { morale: delta }, { morale: used });
+    const applied = res.applied.morale ?? 0;
+    return {
+        state: { ...state, morale: res.values.morale, outingSeason: { y: key.y, s: key.s, m: res.seasonTotal.morale ?? 0 } },
+        applied,
+    };
 }

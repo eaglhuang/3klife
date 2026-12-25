@@ -296,7 +296,7 @@ export interface PlayerSaveSnapshot {
     /** 太守府等級（PROG-2-0983）；只在高於 Lv1 時寫入，舊檔沒有時讀回 Lv1；版號不升 */
     territoryLevel?: number;
     /** 城市人口與民心（PROG-2-9138）；舊檔沒有時民心補 60、人口用舊算法當下值；版號不升 */
-    cityEconomy?: { population: number; morale: number };
+    cityEconomy?: { population: number; morale: number; outingSeason?: { y: number; s: number; m: number } };
     /** 待生效的太守府升級目標等級（PROG-2-0983）；季結後生效，舊檔沒有時沒有待生效升級；版號不升 */
     territoryUpgradePending?: number;
     /** 傭兵告別信收件匣（PROG-2-0985）；舊檔沒有時讀回空陣列；版號不升 */
