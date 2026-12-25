@@ -395,9 +395,8 @@
             },
             "height": 44,
             "text": "",
-            "styleSlot": "hub.label.sub",
-            "fontSize": 30,
-            "horizontalAlign": "CENTER"
+            "styleSlot": "hub.label.subtitle",
+            "fontSize": 30
           },
           {
             "type": "button",
@@ -420,10 +419,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           },
@@ -448,10 +448,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           },
@@ -476,10 +477,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           },
@@ -504,10 +506,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           },
@@ -532,10 +535,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           },
@@ -560,10 +564,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           },
@@ -588,10 +593,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 48,
+                "height": 116,
                 "text": "",
                 "styleSlot": "hub.label.button",
-                "fontSize": 36
+                "fontSize": 34,
+                "lineHeight": 38
               }
             ]
           }

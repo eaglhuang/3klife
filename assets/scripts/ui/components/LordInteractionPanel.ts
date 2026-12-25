@@ -2,13 +2,13 @@
 import { _decorator, BlockInputEvents, Color, Component, Graphics, Node, Tween, tween, Vec3 } from 'cc';
 import { generalIdFromKey } from '../../core/systems/GeneralArtPaths';
 import type { FloatLine, InteractionView } from '../core/LordInteractionController';
-import { LORD_PANEL_CSS, lordPanelLayout } from '../core/LordInteractionLayout';
-import { onboardingLines } from '../core/OnboardingCardLogic';
+import { LORD_PANEL_CSS, lordFloatSpot, lordPanelLayout } from '../core/LordInteractionLayout';
+import { balancedLines, onboardingLines } from '../core/OnboardingCardLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
-import { UI_KIT } from '../kit/UiKitLogic';
+import { UI_KIT, type UiBox } from '../kit/UiKitLogic';
 import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiWrite } from '../kit/UiKitNodes';
-import { GeneralArtView } from './GeneralArtView';
+import { AvatarFrame } from './AvatarFrame';
 import { MaterialPlate } from './MaterialPlate';
 
 const { ccclass } = _decorator;
@@ -40,7 +40,7 @@ export class LordInteractionPanel extends Component {
     private _screen: Node | null = null;
     private _draw: () => void = () => undefined;
     private _buttons: UiButtonHandle[] = [];
-    private _floatTop = 0;
+    private _floatAt: UiBox = { x: 0, y: 0, w: 0, h: 0 };
 
     public build(screen: Node): void {
         const root = this.node;
@@ -50,8 +50,7 @@ export class LordInteractionPanel extends Component {
         const title = uiLabel(root, 'Title');
         const swatch = uiNode(root, 'Surname').addComponent(Graphics);
         const surname = uiLabel(swatch.node, 'Text');
-        const avatar = uiNode(root, 'Avatar');
-        const art = avatar.addComponent(GeneralArtView);
+        const avatar = new AvatarFrame(root, 1, 'Avatar');
         const name = uiLabel(root, 'LordName');
         const body = uiLabel(root, 'Body');
         const speech = uiNode(root, 'Opening');
@@ -71,7 +70,7 @@ export class LordInteractionPanel extends Component {
             mask.rect(-size.width / 2, -size.height / 2, size.width, size.height);
             mask.fill();
             uiPlace(panel, box.panel);
-            this._floatTop = box.title.y;
+            this._floatAt = lordFloatSpot(size, uiHostInsets(screen), css, box.panel);
             MaterialPlate.attach(panel, { kind: 'panel', material });
             uiWrite(title, view.title, box.title, LORD_PANEL_CSS.titleFont);
             uiWrite(name, view.lordName, box.name, UI_KIT.bodyFont);
@@ -80,15 +79,16 @@ export class LordInteractionPanel extends Component {
             uiPlace(speech, box.speech);
             MaterialPlate.attach(speech, { kind: 'bubble', material });
             const inner = { x: 0, y: 0, w: box.speech.w - px(LORD_PANEL_CSS.bubblePad * 2), h: box.speech.h - px(LORD_PANEL_CSS.bubblePad) };
-            uiWrite(opening, lines(view.opening, inner.w), inner, UI_KIT.bodyFont, true);
+            uiWrite(opening, balancedLines(view.opening, inner.w, Math.ceil(px(UI_KIT.bodyFont))), inner, UI_KIT.bodyFont, true);
             for (const label of [title, name, body, opening]) uiInk(label, material, label === title || label === name);
 
             const portrait = view.portrait;
-            avatar.active = portrait.kind === 'avatar';
+            avatar.node.active = portrait.kind === 'avatar';
             swatch.node.active = portrait.kind === 'color';
-            uiPlace(avatar, box.face);
+            avatar.node.setPosition(box.face.x, box.face.y, 0);
+            avatar.resize(box.face.w);
             uiPlace(swatch.node, box.face);
-            if (portrait.kind === 'avatar') void art.show(generalIdFromKey(portrait.path), 'avatar');
+            if (portrait.kind === 'avatar') avatar.render({ generalId: generalIdFromKey(portrait.path) });
             else {
                 swatch.clear();
                 swatch.fillColor = new Color(portrait.color);
@@ -131,9 +131,8 @@ export class LordInteractionPanel extends Component {
         const px = (value: number): number => value / Math.max(0.01, currentScreenCssScale());
         lines.forEach((line, index) => {
             const tag = uiNode(this.node, `float_${index}`);
-            // Over the heading, so the reaction line stays readable
-            const y = this._floatTop - px(index * 34);
-            const box = { x: 0, y, w: px(240), h: px(30) };
+            const at = this._floatAt;
+            const box = { ...at, y: at.y - index * (at.h + px(4)) };
             uiPlace(tag, box);
             const plate = tag.addComponent(Graphics);
             plate.fillColor = new Color().fromHEX(line.positive ? FLOAT_GOOD : FLOAT_BAD);

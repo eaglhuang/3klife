@@ -116,6 +116,15 @@
       "isBold": true,
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER"
+    },
+    "hub.label.subtitle": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 20,
+      "lineHeight": 26,
+      "color": "#C9B48A",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER"
     }
   }
 }

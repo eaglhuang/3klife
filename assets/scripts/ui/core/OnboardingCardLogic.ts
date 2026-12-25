@@ -101,6 +101,8 @@ function unbreakable(text: string): string[] {
         let next = i + 1;
         if (end > i && unitsOf(chars.slice(i, end + 1).join('')) <= MAX_BRACKET_UNITS) next = end + 1;
         else if (/[A-Za-z0-9]/.test(chars[i])) while (next < chars.length && /[A-Za-z0-9'’-]/.test(chars[next])) next += 1;
+        // An opening bracket goes with what it opens, it never ends a line
+        if (close !== undefined && next === i + 1 && next < chars.length) next += 1;
         while (next < chars.length && NO_LINE_START.includes(chars[next])) next += 1;
         pieces.push(chars.slice(i, next).join(''));
         i = next;
@@ -124,4 +126,16 @@ export function onboardingLines(text: string, boxWidth: number, font: number): s
         lines.push(line);
         return lines.join('\n');
     }).join('\n');
+}
+
+/** Same number of lines as onboardingLines, of about equal length: no short last line */
+export function balancedLines(text: string, boxWidth: number, font: number): string {
+    let best = onboardingLines(text, boxWidth, font);
+    const count = best.split('\n').length;
+    for (let units = Math.floor(boxWidth / Math.max(1, font)) - 1; units >= 3; units -= 1) {
+        const next = onboardingLines(text, (units + 0.5) * font, font);
+        if (next.split('\n').length > count) break;
+        best = next;
+    }
+    return best;
 }

@@ -64,7 +64,7 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
         assert.isTrue(supportLock.locked, 'supportCard 開局無內容，維持鎖定');
         assert.equals('縣府佐官', supportLock.requiredTitle);
         assert.isFalse(lobbyActionLock('shrine', 1).locked, '祠堂有親子談話，開局就能進');
-        assert.equals('🔒支援卡\n縣府佐官開放', lockedActionLabel('支援卡', lobbyActionLock('supportCard', 1)));
+        assert.equals('支援卡\n縣府佐官\n🔒開放', lockedActionLabel('支援卡', lobbyActionLock('supportCard', 1)));
         // 大廳底欄「培育」分類的選單項目：開獎・培育不帶鎖
         const nurtureCategory = LOBBY_CATEGORIES.find((c) => c.id === 'nurture');
         assert.isTrue(!!nurtureCategory && nurtureCategory.items.some((i) => i.id === 'nurture'));
@@ -144,16 +144,16 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
         };
         const locked = buildLobbyCityHubView({ ...base, officerTier: 1 });
         assert.equals('內政', locked.texts.sub0Label, '核心功能維持原名');
-        assert.equals('🔒招賢館\n縣府佐官開放', locked.texts.sub1Label);
+        assert.equals('招賢館\n縣府佐官\n🔒開放', locked.texts.sub1Label);
         assert.equals('任務牆', locked.texts.sub2Label);
-        assert.equals('🔒天下沙盤\n郡守開放', locked.texts.sub3Label, '鎖頭優先於沙盤狀態文字');
+        assert.equals('天下沙盤\n郡守\n🔒開放', locked.texts.sub3Label, '鎖頭優先於沙盤狀態文字');
         assert.equals(6, locked.visibleSubCount, '鎖著的按鈕仍然顯示，讓玩家看得到目標');
         const open = buildLobbyCityHubView({ ...base, officerTier: 3, actionLabels: { sandtable: '沙盤・第一階段' } });
         assert.equals('招賢館', open.texts.sub1Label);
         assert.equals('沙盤・第一階段', open.texts.sub3Label);
         const noTier = buildLobbyCityHubView(base);
         assert.equals('天下沙盤', noTier.texts.sub3Label);
-        assert.equals('🔒沙盤\n郡守開放', lockedActionLabel('沙盤', lobbyActionLock('sandtable', 1)));
+        assert.equals('沙盤\n郡守\n🔒開放', lockedActionLabel('沙盤', lobbyActionLock('sandtable', 1)));
     });
 
     suite.test('晉升彈窗：列出新功能、預告下一階；沒有新功能不彈窗；key 都在畫面規格裡', () => {

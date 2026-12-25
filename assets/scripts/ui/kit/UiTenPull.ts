@@ -8,7 +8,7 @@ import { GeneralArtView } from '../components/GeneralArtView';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { drawHeroRays, drawRoyalBackdrop } from '../core/GachaTenPortraitFx';
 import { resolveGachaArtId } from '../core/GeneralAvatarLoader';
-import { onboardingLines } from '../core/OnboardingCardLogic';
+import { balancedLines } from '../core/OnboardingCardLogic';
 import { setMaterialScope } from '../core/MaterialPlateLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { mountUiButton, type UiButtonHandle } from './UiButton';
@@ -225,7 +225,7 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
 
     const drawHero = (card: TenPullCard, box: ReturnType<typeof tenPullLayout>['hero'], whole: UiBox): void => {
         const px = uiPx;
-        darken(shade, whole, 250);
+        darken(shade, whole, 255);
         uiPlace(heroArt, box.art);
         drawHeroRays(stage, heroArt, !isTopRarity(card.rarity)).setSiblingIndex(1);
         drawTag(heroTag, box.rarity, RARITY_TAG[card.rarity] ?? RARITY_TAG.N);
@@ -238,7 +238,7 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
         MaterialPlate.attach(heroPlate, { kind: 'bubble' });
         const lineW = box.line.w - px(24);
         // Own line breaks: a closing quote never stands alone
-        const broken = words.split('\n').map((part) => onboardingLines(part, lineW, Math.ceil(px(UI_KIT.bodyFont)))).join('\n');
+        const broken = words.split('\n').map((part) => balancedLines(part, lineW, Math.ceil(px(UI_KIT.bodyFont)))).join('\n');
         uiWrite(heroLine, broken, { x: 0, y: 0, w: lineW, h: box.line.h - px(12) }, UI_KIT.bodyFont, true);
         uiInk(heroLine, 'porcelain', false);
         uiWrite(hint, uiString(T.tap), box.hint, UI_KIT.buttonFont);
@@ -293,6 +293,7 @@ export function mountTenPull(parent: Node, first: TenPullView, on: TenPullHandle
         }
         const hero = heroIndex();
         stage.active = hero !== null;
+        board.active = hero === null;
         if (hero !== null) drawHero(view.cards[hero], box.hero, whole);
     };
 

@@ -71,6 +71,8 @@ export interface UiPopupView {
     back?: boolean;
     /** 有值才出現問號 */
     help?: UiText;
+    /** Narrowest button in a row, css px; for longer button words */
+    minButtonCss?: number;
 }
 export type UiPopupEvent =
     | { type: 'close'; by: 'corner' | 'mask' | 'back' }
