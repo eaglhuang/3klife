@@ -948,14 +948,14 @@
     },
     {
       "key": "life.job.private.kitchen.working",
-      "zhTW": "在自家廚房自得其樂：客棧後廚",
+      "zhTW": "在自家廚房研究新菜",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（客棧後廚／working）。"
     },
     {
       "key": "life.job.private.kitchen.off",
-      "zhTW": "興趣：客棧後廚",
+      "zhTW": "新菜試成了，心情好",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（客棧後廚／off）。"
@@ -983,14 +983,14 @@
     },
     {
       "key": "life.job.private.tailor.working",
-      "zhTW": "在自家書房自得其樂：裁縫染織",
+      "zhTW": "在書房裡織布做鞋",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（裁縫染織／working）。"
     },
     {
       "key": "life.job.private.tailor.off",
-      "zhTW": "興趣：裁縫染織",
+      "zhTW": "織好一段，越看越滿意",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（裁縫染織／off）。"
@@ -1018,14 +1018,14 @@
     },
     {
       "key": "life.job.private.wild.working",
-      "zhTW": "在自家後院自得其樂：山林打獵採集",
+      "zhTW": "在後院練習打獵",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（山林打獵採集／working）。"
     },
     {
       "key": "life.job.private.wild.off",
-      "zhTW": "興趣：山林打獵採集",
+      "zhTW": "今天準頭不錯",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（山林打獵採集／off）。"
@@ -1053,14 +1053,14 @@
     },
     {
       "key": "life.job.private.drill.working",
-      "zhTW": "在自家後院自得其樂：軍營教頭",
+      "zhTW": "在後院比劃槍棒",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（軍營教頭／working）。"
     },
     {
       "key": "life.job.private.drill.off",
-      "zhTW": "興趣：軍營教頭",
+      "zhTW": "練出一身汗，痛快",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（軍營教頭／off）。"
@@ -1088,14 +1088,14 @@
     },
     {
       "key": "life.job.private.escort.working",
-      "zhTW": "在自家後院自得其樂：鏢局走鏢",
+      "zhTW": "在後院擲刀練身手",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（鏢局走鏢／working）。"
     },
     {
       "key": "life.job.private.escort.off",
-      "zhTW": "興趣：鏢局走鏢",
+      "zhTW": "收刀，手感正好",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（鏢局走鏢／off）。"
@@ -1123,14 +1123,14 @@
     },
     {
       "key": "life.job.private.tavern.working",
-      "zhTW": "在自家廚房自得其樂：酒樓掌勺跑堂",
+      "zhTW": "在自家廚房掌勺請客",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（酒樓掌勺跑堂／working）。"
     },
     {
       "key": "life.job.private.tavern.off",
-      "zhTW": "興趣：酒樓掌勺跑堂",
+      "zhTW": "客人添飯，很得意",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（酒樓掌勺跑堂／off）。"
@@ -1158,14 +1158,14 @@
     },
     {
       "key": "life.job.private.qin.working",
-      "zhTW": "在自家書房自得其樂：府中教琴",
+      "zhTW": "在書房撫琴自娛",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（府中教琴／working）。"
     },
     {
       "key": "life.job.private.qin.off",
-      "zhTW": "興趣：府中教琴",
+      "zhTW": "一曲彈完，餘音繞樑",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（府中教琴／off）。"
@@ -1193,14 +1193,14 @@
     },
     {
       "key": "life.job.private.teach.working",
-      "zhTW": "在自家書房自得其樂：書院教書",
+      "zhTW": "在書房給晚輩講詩",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（書院教書／working）。"
     },
     {
       "key": "life.job.private.teach.off",
-      "zhTW": "興趣：書院教書",
+      "zhTW": "晚輩聽懂了，欣慰",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（書院教書／off）。"
@@ -1228,14 +1228,14 @@
     },
     {
       "key": "life.job.private.stable.working",
-      "zhTW": "在自家後院自得其樂：馬廄養馬",
+      "zhTW": "在後院刷洗愛馬",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（馬廄養馬／working）。"
     },
     {
       "key": "life.job.private.stable.off",
-      "zhTW": "興趣：馬廄養馬",
+      "zhTW": "馬兒蹭了蹭手心",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（馬廄養馬／off）。"
@@ -1263,14 +1263,14 @@
     },
     {
       "key": "life.job.private.guard.working",
-      "zhTW": "在自家後院自得其樂：守城巡牆",
+      "zhTW": "在後院練箭",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（守城巡牆／working）。"
     },
     {
       "key": "life.job.private.guard.off",
-      "zhTW": "興趣：守城巡牆",
+      "zhTW": "箭靶快射穿了",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（守城巡牆／off）。"
@@ -1298,14 +1298,14 @@
     },
     {
       "key": "life.job.private.tea.working",
-      "zhTW": "在自家書房自得其樂：茶館茶博士",
+      "zhTW": "在書房煮茶品香",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（茶館茶博士／working）。"
     },
     {
       "key": "life.job.private.tea.off",
-      "zhTW": "興趣：茶館茶博士",
+      "zhTW": "這壺茶回甘很久",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（茶館茶博士／off）。"
@@ -1333,14 +1333,14 @@
     },
     {
       "key": "life.job.private.ledger.working",
-      "zhTW": "在自家書房自得其樂：當鋪帳房估價",
+      "zhTW": "在書房把玩古物",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（當鋪帳房估價／working）。"
     },
     {
       "key": "life.job.private.ledger.off",
-      "zhTW": "興趣：當鋪帳房估價",
+      "zhTW": "撿到寶似的偷笑",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（當鋪帳房估價／off）。"
@@ -1368,14 +1368,14 @@
     },
     {
       "key": "life.job.private.clinic.working",
-      "zhTW": "在自家書房自得其樂：醫館坐診",
+      "zhTW": "在書房研讀醫書",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（醫館坐診／working）。"
     },
     {
       "key": "life.job.private.clinic.off",
-      "zhTW": "興趣：醫館坐診",
+      "zhTW": "又記下一帖好方子",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（醫館坐診／off）。"
@@ -1403,14 +1403,14 @@
     },
     {
       "key": "life.job.private.grocery.working",
-      "zhTW": "在自家書房自得其樂：雜貨鋪看店",
+      "zhTW": "在書房調蜜水擺攤玩",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（雜貨鋪看店／working）。"
     },
     {
       "key": "life.job.private.grocery.off",
-      "zhTW": "興趣：雜貨鋪看店",
+      "zhTW": "蜜水自己喝掉大半",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（雜貨鋪看店／off）。"
@@ -1438,14 +1438,14 @@
     },
     {
       "key": "life.job.private.star.working",
-      "zhTW": "在自家書房自得其樂：觀星卜卦",
+      "zhTW": "在書房對著星圖出神",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（觀星卜卦／working）。"
     },
     {
       "key": "life.job.private.star.off",
-      "zhTW": "興趣：觀星卜卦",
+      "zhTW": "今晚星象看來不錯",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（觀星卜卦／off）。"
@@ -1473,14 +1473,14 @@
     },
     {
       "key": "life.job.private.copy.working",
-      "zhTW": "在自家書房自得其樂：書坊抄書",
+      "zhTW": "在書房臨帖寫字",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（書坊抄書／working）。"
     },
     {
       "key": "life.job.private.copy.off",
-      "zhTW": "興趣：書坊抄書",
+      "zhTW": "寫出一張得意之作",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（書坊抄書／off）。"
@@ -1508,14 +1508,14 @@
     },
     {
       "key": "life.job.private.clerk.working",
-      "zhTW": "在自家書房自得其樂：衙門文書",
+      "zhTW": "在書房整理舊文牘",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（衙門文書／working）。"
     },
     {
       "key": "life.job.private.clerk.off",
-      "zhTW": "興趣：衙門文書",
+      "zhTW": "案頭清爽了",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（衙門文書／off）。"
@@ -1543,14 +1543,14 @@
     },
     {
       "key": "life.job.private.ferry.working",
-      "zhTW": "在自家後院自得其樂：渡口撐船",
+      "zhTW": "在池塘划小船",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（渡口撐船／working）。"
     },
     {
       "key": "life.job.private.ferry.off",
-      "zhTW": "興趣：渡口撐船",
+      "zhTW": "上岸了，鞋居然沒濕",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（渡口撐船／off）。"
@@ -1578,14 +1578,14 @@
     },
     {
       "key": "life.job.private.wood.working",
-      "zhTW": "在自家後院自得其樂：木匠作坊",
+      "zhTW": "在後院敲敲打打做木工",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（木匠作坊／working）。"
     },
     {
       "key": "life.job.private.wood.off",
-      "zhTW": "興趣：木匠作坊",
+      "zhTW": "小凳子總算不晃了",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（木匠作坊／off）。"
@@ -1613,14 +1613,14 @@
     },
     {
       "key": "life.job.private.library.working",
-      "zhTW": "在自家書房自得其樂：府庫藏書整理",
+      "zhTW": "在書房翻找藏書",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（府庫藏書整理／working）。"
     },
     {
       "key": "life.job.private.library.off",
-      "zhTW": "興趣：府庫藏書整理",
+      "zhTW": "找到失蹤的那一卷",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（府庫藏書整理／off）。"
@@ -1648,14 +1648,14 @@
     },
     {
       "key": "life.job.private.story.working",
-      "zhTW": "在自家書房自得其樂：說書",
+      "zhTW": "在書房練說段子",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（說書／working）。"
     },
     {
       "key": "life.job.private.story.off",
-      "zhTW": "興趣：說書",
+      "zhTW": "自己把自己逗笑了",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（說書／off）。"
@@ -1683,14 +1683,14 @@
     },
     {
       "key": "life.job.private.smith.working",
-      "zhTW": "在自家後院自得其樂：打鐵",
+      "zhTW": "在後院叮叮噹噹打鐵",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（打鐵／working）。"
     },
     {
       "key": "life.job.private.smith.off",
-      "zhTW": "興趣：打鐵",
+      "zhTW": "打出一把像樣的小刀",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（打鐵／off）。"
@@ -1718,14 +1718,14 @@
     },
     {
       "key": "life.job.private.farm.working",
-      "zhTW": "在自家後院自得其樂：農田耕作",
+      "zhTW": "在後院種菜澆水",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（農田耕作／working）。"
     },
     {
       "key": "life.job.private.farm.off",
-      "zhTW": "興趣：農田耕作",
+      "zhTW": "菜苗又長高一點",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（農田耕作／off）。"
@@ -1753,14 +1753,14 @@
     },
     {
       "key": "life.job.private.silk.working",
-      "zhTW": "在自家書房自得其樂：布莊掌事",
+      "zhTW": "在書房挑選布樣",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（布莊掌事／working）。"
     },
     {
       "key": "life.job.private.silk.off",
-      "zhTW": "興趣：布莊掌事",
+      "zhTW": "挑中一匹好花色",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（布莊掌事／off）。"
@@ -1788,14 +1788,14 @@
     },
     {
       "key": "life.job.private.troupe.working",
-      "zhTW": "在自家書房自得其樂：戲班登台",
+      "zhTW": "在書房吊嗓練身段",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（戲班登台／working）。"
     },
     {
       "key": "life.job.private.troupe.off",
-      "zhTW": "興趣：戲班登台",
+      "zhTW": "唱完還想再來一段",
       "screen": "life",
       "maxWidth": 20,
       "note": "君主私下興趣（戲班登台／off）。"
