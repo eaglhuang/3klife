@@ -90,8 +90,10 @@ const K = SKIN.color;
 const noop = (): void => undefined;
 
 /** 一格技能小圖；png 的 meta 是 texture 型別，要載 Texture2D 再包成 SpriteFrame */
-class SkillIcon {
+export class SkillIcon {
     private _path = '';
+    /** 自己載入並 addRef 的貼圖與自建的 frame；釋放只認這兩個 */
+    private _held: { texture: Texture2D; frame: SpriteFrame } | null = null;
     constructor(public readonly sprite: Sprite) {}
 
     public show(skillId: string): void {
@@ -104,15 +106,20 @@ class SkillIcon {
             if (error || !texture || !this.sprite.isValid || this._path !== path) return;
             texture.addRef();
             const frame = new SpriteFrame();
+            frame.packable = false;
             frame.texture = texture;
+            this._held = { texture, frame };
             this.sprite.spriteFrame = frame;
         });
     }
 
     public clear(): void {
-        const texture = this.sprite.spriteFrame?.texture as Texture2D | undefined;
+        // 不可從 spriteFrame.texture 反查：動態合圖會把它換成共用合圖貼圖，decRef 下去整張合圖被銷毀
+        const held = this._held;
+        this._held = null;
         this.sprite.spriteFrame = null;
-        texture?.decRef();
+        held?.frame.destroy();
+        held?.texture.decRef();
         this._path = '';
     }
 }
