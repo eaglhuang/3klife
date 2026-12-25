@@ -823,6 +823,7 @@
     "battle.explain.power.acc_up",
     "battle.explain.power.atk_def_up",
     "event_show.title",
-    "ui.outing.place.jiangdong"
+    "ui.outing.place.jiangdong",
+    "sortie.pick.effect.commander"
   ]
 }

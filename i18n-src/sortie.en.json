@@ -157,5 +157,6 @@
   "battle.explain.power.morale": "Morale +{0}",
   "battle.explain.power.shield": "Shield {0}%",
   "battle.explain.power.silence": "Silenced {0} turns",
-  "battle.explain.power.vitality": "Vigor back"
+  "battle.explain.power.vitality": "Vigor back",
+  "sortie.go": "Battle"
 }

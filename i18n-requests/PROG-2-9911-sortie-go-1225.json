@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "sortie.go",
+      "zhTW": "出戰",
+      "screen": "sortie",
+      "maxWidth": 4,
+      "note": "出征編制頁最大顆的金色主按鈕，只寫「出戰」。"
+    }
+  ]
+}

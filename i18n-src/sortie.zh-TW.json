@@ -157,5 +157,6 @@
   "battle.explain.power.morale": "士氣 +{0}",
   "battle.explain.power.shield": "護盾 {0}%",
   "battle.explain.power.silence": "敵將沉默 {0} 回合",
-  "battle.explain.power.vitality": "精力回復"
+  "battle.explain.power.vitality": "精力回復",
+  "sortie.go": "出戰"
 }

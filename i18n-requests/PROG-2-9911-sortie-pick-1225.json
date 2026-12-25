@@ -1,0 +1,159 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "sortie.more",
+      "zhTW": "更多",
+      "screen": "sortie-setup",
+      "maxWidth": 4,
+      "note": "編制頁右上角選單鈕"
+    },
+    {
+      "key": "sortie.deck.tapHint",
+      "zhTW": "點卡片更換",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "出戰卡組標題右側提示"
+    },
+    {
+      "key": "sortie.pick.empty.strategist",
+      "zhTW": "可加計謀",
+      "screen": "sortie-setup",
+      "maxWidth": 6,
+      "note": "參謀官空位，頭像下方小字"
+    },
+    {
+      "key": "sortie.pick.empty.deputy",
+      "zhTW": "可加軍糧",
+      "screen": "sortie-setup",
+      "maxWidth": 6,
+      "note": "後勤官空位，頭像下方小字"
+    },
+    {
+      "key": "sortie.pick.effect.commander",
+      "zhTW": "統率 {0}",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "換主將頭像下方；{0}＝統率數值"
+    },
+    {
+      "key": "sortie.pick.effect.strategist",
+      "zhTW": "計謀 +{0}",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "換參謀官頭像下方；{0}＝計謀點上限加成"
+    },
+    {
+      "key": "sortie.pick.effect.deputy",
+      "zhTW": "軍糧 +{0}",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "換後勤官頭像下方；{0}＝開局軍糧加成"
+    },
+    {
+      "key": "sortie.pick.title.commander",
+      "zhTW": "換主將",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "換將面板標題"
+    },
+    {
+      "key": "sortie.pick.title.strategist",
+      "zhTW": "換參謀官",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "換將面板標題"
+    },
+    {
+      "key": "sortie.pick.title.deputy",
+      "zhTW": "換後勤官",
+      "screen": "sortie-setup",
+      "maxWidth": 8,
+      "note": "換將面板標題"
+    },
+    {
+      "key": "sortie.pick.hint.commander",
+      "zhTW": "統率越高，能帶的兵越多",
+      "screen": "sortie-setup",
+      "maxWidth": 18,
+      "note": "換將面板說明"
+    },
+    {
+      "key": "sortie.pick.hint.strategist",
+      "zhTW": "智力、政治越高，計謀點越多",
+      "screen": "sortie-setup",
+      "maxWidth": 18,
+      "note": "換將面板說明"
+    },
+    {
+      "key": "sortie.pick.hint.deputy",
+      "zhTW": "統率、政治越高，軍糧越多",
+      "screen": "sortie-setup",
+      "maxWidth": 18,
+      "note": "換將面板說明"
+    },
+    {
+      "key": "sortie.pick.sort.role",
+      "zhTW": "排序：最適合",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕"
+    },
+    {
+      "key": "sortie.pick.sort.power",
+      "zhTW": "排序：能力高",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕"
+    },
+    {
+      "key": "sortie.pick.sort.cavalry",
+      "zhTW": "排序：擅騎兵",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，擅長該兵種的排前面"
+    },
+    {
+      "key": "sortie.pick.sort.infantry",
+      "zhTW": "排序：擅步兵",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，擅長該兵種的排前面"
+    },
+    {
+      "key": "sortie.pick.sort.shield",
+      "zhTW": "排序：擅盾兵",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，擅長該兵種的排前面"
+    },
+    {
+      "key": "sortie.pick.sort.archer",
+      "zhTW": "排序：擅弓兵",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，擅長該兵種的排前面"
+    },
+    {
+      "key": "sortie.pick.sort.pikeman",
+      "zhTW": "排序：擅槍兵",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，擅長該兵種的排前面"
+    },
+    {
+      "key": "sortie.pick.clear",
+      "zhTW": "清空",
+      "screen": "sortie-setup",
+      "maxWidth": 4,
+      "note": "換將面板：把這個位置空出來"
+    },
+    {
+      "key": "sortie.pick.done",
+      "zhTW": "完成",
+      "screen": "sortie-setup",
+      "maxWidth": 4,
+      "note": "換將面板：收起"
+    }
+  ]
+}
