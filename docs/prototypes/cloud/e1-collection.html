@@ -71,7 +71,7 @@
 .nic::before{content:"";position:absolute;inset:1.5px;border-radius:11px;background:radial-gradient(90% 80% at 50% 40%,#fffdf4e6,#f7eeda99)}
 .nic .it{position:absolute;left:8%;width:84%;top:6%;height:66%}
 .nic span{white-space:nowrap;position:absolute;left:0;right:0;bottom:5px;font-size:15px;letter-spacing:.08em;text-shadow:0 1px 0 #fff,0 0 6px #fff}
-.nic.hot{animation:hot 1.8s infinite ease-in-out}@keyframes hot{50%{box-shadow:inset 0 0 0 3px #f2cf6a,inset 0 0 26px #ffe08a}}
+.nic.hot{overflow:visible}.nic.hot::after{content:"";position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf0,#f0c34a 60%,#b8892a);box-shadow:0 0 0 2px #fffaf0,0 0 14px 4px #ffd45c;animation:hot 1.6s infinite ease-in-out}.nic.hot::before{box-shadow:0 0 0 3px #e9bd45,inset 0 0 22px #ffe08a}@keyframes hot{50%{transform:scale(1.35)}}
 .wt{position:absolute;left:var(--sl);top:var(--st);font-size:22px;letter-spacing:.14em}
 .car{position:absolute;left:0;right:0;top:calc(var(--st) + 60px);bottom:calc(var(--sb) + 262px)}
 .car .sl{position:absolute;left:50%;top:0;height:88%;width:min(66vw,46vh);transform:translateX(-50%);transition:transform .45s cubic-bezier(.3,.9,.4,1),opacity .4s}
@@ -135,12 +135,12 @@ function rite(k,cap,label,onShow,onTake){const o=document.createElement('div');o
  o.innerHTML=`${stage(k)}<img class="curt l" src="${src('silkL')}" alt=""><img class="curt r" src="${src('silkR')}" alt=""><canvas class="dust"></canvas><div class="cap">${cap}</div><div class="act">${btn('sub','略過','','skip')}${btn('main',label,'','take glow')}</div>`;
  app.append(o);skin(o);void o.offsetWidth;const p=play(o,[500,700,1300],()=>{onShow&&onShow(o)});
  setTimeout(()=>{if(o.dataset.shot!=='2')return;const r=$('.stagew',o).getBoundingClientRect();dust($('.dust',o),70,true,[r.x+r.width/2,r.y+r.height*.55,r.width*.8])},1350);
- $('.skip',o).onclick=()=>p.skip();$('.take',o).onclick=()=>{if(p.fresh())return;o.classList.remove('on');setTimeout(()=>o.remove(),500);onTake&&onTake()}}
+ const t0=performance.now();$('.skip',o).onclick=()=>{if(performance.now()-t0>600)p.skip()};$('.take',o).onclick=()=>{if(p.fresh())return;o.classList.remove('on');setTimeout(()=>o.remove(),500);onTake&&onTake()}}
 function unveil(t,x){const a=total(),b=own(t);x.st='1';
  rite(x.k,`<h2>${x.n}</h2>${tmp(x)}<div class="ws">${whoOf(t,x)}</div><div class="big"><span class="c">${b}</span>／${t.items.length}</div>`,'入館',o=>roll($('.c',o),b,b+1,700),()=>{redraw();setTotal(a,a+1)})}
 function claim(t){const d=due(t),[n,k,q]=t.half;t.got[d]=1;
  if(d==='h')rite(k,`<h2>${n}</h2>${q?`<div class="big">＋<span class="c">0</span></div><div class="demo">數量為示意</div>`:`<div class="big">×<span class="c">0</span></div>`}`,'收下',o=>roll($('.c',o),0,q||1,q?1100:400),redraw);
- else rite(t.items[t.full-1].k,`<h2>${t.name}・集滿</h2>${tmp(t.items[t.full-1])}<div class="big"><span class="c">0</span>／${t.full}</div><div class="demo">永久加成（示意），數值待定</div>`,'收下',o=>roll($('.c',o),0,t.full,1000),redraw)}
+ else rite(t.items[t.full-1].k,`<h2>${t.name}・集滿</h2>${tmp(t.items[t.full-1])}<div class="big"><span class="c">0</span>／${t.full}</div><div class="demo">集滿所需 ${t.full} 件・永久加成（示意）</div>`,'收下',o=>roll($('.c',o),0,t.full,1000),redraw)}
 const EMB=['edict','cup','bi','drum','book','boat','lamp2','anvil','scale'],hot=t=>due(t)||t.items.some(x=>x.st==='n');
 function common(){return `<div class="ov solo" id="solo"></div>`}
 
@@ -151,7 +151,7 @@ function runA(a){app=a;let cur=0,sel=null;
  const room=t=>{const land=innerWidth>innerHeight,n=t.items.length,c=land?n/2:n===12?3:2;return `<div class="bg" data-bg="${t.bg}"></div><div class="wash"></div>
   <div class="cab" style="border-image:url('${src('marble')}') 14 fill/12px;grid-template:repeat(${n/c},1fr)/repeat(${c},1fr)">${t.items.map(x=>`<button class="cell ${cls(x)}" data-x="${x.i}" aria-label="${x.n}">${img(x.k,'it')}${tmp(x)}</button>`).join('')}</div>${beads(t)}`};
  const act=()=>{const t=T[cur],fresh=t.items.find(x=>x.st==='n'),d=due(t);$('#doors .nm').textContent=t.name;$('#doors').classList.toggle('dot',T.some((x,i)=>i!==cur&&hot(x)));$('#hall .act').innerHTML=fresh?btn('main','揭幕','go','glow'):d?btn('main','領取','go','glow'):btn('sub',cur<8?'下一室':'回第一室','go');skin($('#hall'));
-  $('#go').onclick=()=>fresh?unveil(t,fresh):d?claim(t):way.scrollTo({left:cur<8?(cur+1)*way.clientWidth:0,behavior:'smooth'})};
+  const armed=performance.now()+(fresh||d?600:0);$('#go').onclick=()=>performance.now()<armed?0:fresh?unveil(t,fresh):d?claim(t):way.scrollTo({left:cur<8?(cur+1)*way.clientWidth:0,behavior:'smooth'})};
  const draw=()=>{way.innerHTML=T.map((t,i)=>`<div class="room" data-r="${i}">${room(t)}</div>`).join('');skin(way);way.scrollLeft=cur*way.clientWidth;act()};
  redraw=()=>{const r=$$('.room')[cur];r.innerHTML=room(T[cur]);skin(r);act()};
  draw();addEventListener('resize',draw);

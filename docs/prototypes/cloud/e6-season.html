@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>換季結算 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf8ecee,#f7efdcd9 50%,#ecdfc0f0)}
+.sc{filter:saturate(.55) brightness(1.1) blur(2px);inset:-6px}
+.hd{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5}
+.hd h1{margin:0;font-size:24px;letter-spacing:.14em;white-space:nowrap}
+.tmp{font-style:normal;font-size:12px;letter-spacing:.1em;padding:1px 8px;border-radius:9px;background:#fffdf4d9;color:#6b5a34;box-shadow:0 0 0 1px var(--gold);white-space:nowrap}
+.body{position:absolute;left:14px;right:14px;top:calc(var(--st) + 46px);bottom:calc(var(--sb) + 76px);overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:safe center;gap:16px;padding:12px 4px 16px}
+.body::-webkit-scrollbar{display:none}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:none}
+.coin{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 14px;--k:.9}
+.coin img{width:54px;height:54px;object-fit:contain}.coin b{font-size:34px;line-height:1.1}.coin small{font-size:13px;color:var(--soft)}
+.cards{display:flex;gap:12px;flex:none;justify-content:center}
+.card{flex:1;max-width:120px;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 4px 14px;--k:.8;animation:pop .5s backwards cubic-bezier(.2,1.4,.4,1)}
+.card:nth-of-type(2){animation-delay:.15s}.card:nth-of-type(3){animation-delay:.3s}@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.8)}}
+.card>img{width:52px;height:52px;object-fit:contain}.card b{font-size:15px;letter-spacing:.06em}.card .who{font-size:13px;gap:4px}
+.fold{flex:none}
+.fold>button{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 16px;font-size:17px}
+.fold>button img{width:34px;height:34px;object-fit:contain}.fold>button span{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap}
+.fold>button::after{content:"";width:9px;height:9px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);transition:.25s;flex:none}
+.fold.open>button::after{transform:rotate(225deg)}
+.fold>div{display:none;margin:10px 4px 0;padding:6px 14px 12px;font-size:15px;line-height:1.9;border-radius:12px;background:#fffcf4e8;box-shadow:0 0 0 1px var(--gold2)}.fold.open>div{display:block}
+.line{display:flex;justify-content:space-between;gap:10px}.line i{font-style:normal;color:var(--soft);white-space:nowrap}
+/* 乙：四格 */
+.quad{position:absolute;left:16px;right:16px;top:calc(var(--st) + 56px);bottom:calc(var(--sb) + 92px);display:grid;grid-template:1fr 1fr/1fr 1fr;gap:18px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;--k:1.1}
+.tile img{width:min(92px,11vh);height:min(92px,11vh);object-fit:contain;filter:drop-shadow(0 6px 5px #4a3a1c44)}
+.tile b{font-size:30px;line-height:1}.tile small{font-size:15px;letter-spacing:.2em;color:var(--soft)}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(var(--sb) + 76px);max-height:64%;display:flex;flex-direction:column;gap:10px;padding:20px 18px 26px;transform:translateY(30px);opacity:0;visibility:hidden;transition:.3s;z-index:20;position:absolute!important;font-size:15px;line-height:1.9;overflow-y:auto}
+.sheet{overflow:hidden!important}.sheet>.in{overflow-y:auto;min-height:0;scrollbar-width:none}.sheet hr{display:none}.sheet.on{opacity:1;visibility:visible;transform:none}.sheet h3{margin:0;font-size:20px;letter-spacing:.3em;text-align:center}
+.shade{position:absolute;inset:0;background:#17323f66;opacity:0;visibility:hidden;transition:.3s;z-index:10}.shade.on{opacity:1;visibility:visible}
+.quad.yr{grid-template:64px 1fr 1fr/1fr 1fr}.quad.yr .tile:first-child{grid-column:1/-1;flex-direction:row;gap:14px}.quad.yr .tile:first-child img{width:40px;height:40px}.quad.yr .tile:first-child b{font-size:20px}
+/* 典禮與榜單 */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex:none;margin-top:10px}
+.step{width:30%;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .6s backwards}
+.step:nth-child(1){animation-delay:.5s}.step:nth-child(2){animation-delay:.9s}.step:nth-child(3){animation-delay:.2s}
+.step .ped{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(#fffdf8,#e6dcc3);box-shadow:0 0 0 1.5px var(--gold),0 8px 12px #4a3a1c33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--soft)}
+.step .ped b{font-size:28px;color:var(--ink);line-height:1.1}.step.me .ped{background:linear-gradient(#f4fdfd,#bfe1e4)}
+.seal{width:var(--h,56px);height:var(--h,56px);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--h,56px)*.46);background:radial-gradient(circle at 50% 35%,#fff,#e6eeea);box-shadow:0 0 0 1.5px var(--gold),0 2px 6px #17445a33;flex:none}
+.rank{display:flex;flex-direction:column;gap:9px;flex:none}
+.rk{display:flex;align-items:center;gap:12px;height:52px;padding:0 18px;animation:pop .5s backwards}
+.rk b{font-size:22px;width:24px;text-align:center}.rk em{margin-left:auto;font-style:normal;font-size:20px}.rk.me{filter:drop-shadow(0 0 9px #ffcf45)}
+.prize{display:flex;justify-content:center;gap:26px;flex:none;font-size:15px}.prize div{display:flex;align-items:center;gap:8px}.prize img{width:40px;height:40px;object-fit:contain}.prize b{font-size:28px}
+/* 三家提親 */
+.sui{position:absolute;left:12px;right:12px;top:calc(var(--st) + 56px);bottom:calc(var(--sb) + 92px);display:flex;flex-direction:column;gap:14px}
+.fam{flex:1;min-height:0;display:flex;align-items:stretch;gap:14px;padding:6px 14px 10px;--k:1;transition:transform .25s}
+.fam .pt{width:36%;min-width:0;height:100%;object-fit:cover;object-position:50% 8%}
+.fam .tx{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;font-size:14px}
+.fam .tx b{font-size:20px;letter-spacing:.1em}
+.fam.sel{transform:scale(1.025);filter:drop-shadow(0 0 12px #ffd45c)}
+.act .later{position:fixed;left:50%;bottom:calc(var(--sb) + 6px);transform:translateX(-50%)}
+.done{position:absolute;left:50%;top:40%;translate:-50% 0;white-space:nowrap;padding:14px 26px;border-radius:40px;background:#fffaf0f2;box-shadow:0 0 0 1.5px var(--gold),0 8px 20px #4a3a1c55;text-align:center;font-size:22px;letter-spacing:.2em;z-index:40;pointer-events:none;text-shadow:0 0 12px #fff,0 0 6px #fff;animation:pop .6s}
+.lob .when{position:absolute;left:var(--sl);top:var(--st);z-index:5;font-size:16px}
+@media (orientation:landscape){
+ .body{top:calc(var(--st) + 40px);bottom:calc(var(--sb) + 4px);left:calc(var(--sl) + 66px);right:calc(var(--sr) + 138px);display:grid;grid-template-columns:1fr 1fr;align-content:start;align-items:start;column-gap:18px;row-gap:14px}
+ .coin img{width:36px;height:36px}.coin b{font-size:28px}.card{min-height:104px;gap:4px}.card>img{width:36px;height:36px}
+ .wide{grid-column:1/-1}
+ .quad{top:calc(var(--st) + 44px);bottom:var(--sb);left:calc(var(--sl) + 66px);right:calc(var(--sr) + 138px);gap:16px}
+ .quad.yr{grid-template:52px 1fr 1fr/1fr 1fr}
+ .tile{gap:4px}.tile img{width:48px;height:48px}.tile b{font-size:24px}
+ .sheet{left:calc(var(--sl) + 66px);right:calc(var(--sr) + 138px);bottom:var(--sb);max-height:82%}
+ .rank{gap:7px}.rk{height:44px}.body .rank:first-child{grid-row:span 2}
+ .podium{margin-top:0;align-self:end}.step .seal,.step .head{--h:40px!important}
+ .sui{flex-direction:row;top:calc(var(--st) + 46px);left:calc(var(--sl) + 66px);right:calc(var(--sr) + 138px);bottom:var(--sb)}
+ .fam{flex-direction:column;align-items:center;gap:4px}.fam .pt{width:100%;flex:1;height:auto;min-height:0}.fam .tx{flex:none;align-items:center;gap:2px}.fam .tx b{font-size:17px}
+}
+</style></head><body><div class="app"></div>
+<script id="imgs" type="application/json">{"room":"C/gov_dais@900","hall":"C/gov_library@900",
+"silver":"I/item_oracle_token","grain":"S/farming","jade":"P/jade_finished",
+"win":"E/warfare","up":"E/military_recruitment","new":"E/meeting","news":"E/diplomacy","book":"E/strategy","gift":"E/gift",
+"zl":"Q/zhao_yun_qhead@128","hz":"Q/huang_zhong_qhead@128","gn":"Q/gan_ning_qhead@128","me":"Q/liu_bei_qhead@128",
+"p1":"B/cai_yan_bust@360","p2":"B/bu_lian_shi_bust@360","p3":"B/xin_xian_ying_bust@360"}</script>
+<script src="kit.js"></script>
+<script>
+// 展示用假資料（全部示意）。區段名稱照遊戲季報：本季行動、人口與民心、武將心聲。台詞與小報內容留白。
+const YEAR=location.hash.split(',')[2]==='year';
+const SEASON=YEAR?'第 2 年・冬':'第 2 年・春',NEXT=YEAR?'第 3 年・春':'第 2 年・夏';
+const MONEY=[['silver','銀兩',1240],['grain','糧草',860]];
+const CARDS=[['win','首場大捷','zl','趙雲'],['up','武將晉升','hz','黃忠'],['new','新武將','gn','甘寧']];
+const line=(a,b)=>`<div class="line"><span>${a}</span><i>${b}</i></div>`;
+const SEC={
+ annual:['book','年度總結','全年',line('全年銀兩入帳','5,380')+line('戰績','9 勝 3 敗')+line('家中新丁','1 人')+line('學府結業','甲等 1 人')],
+ battle:['win','本季戰報','2 勝 1 敗',line('戰鬥','2 勝 1 敗')+line('內政：農耕','糧草 +120')+line('差事','完成 3 件，成功 2 件')+line('官職','晉升一階')],
+ people:['up','人口與民心','民心 +3',line('人口','12,400 → 12,720')+line('民心','62 → 65')+line(head('zl','趙雲',{h:34}),'（台詞待補）')],
+ world:['news','天下事','2 則',line('三國小報','（小報內容待補）')+line('三國季報','（季報內容待補）')]};
+let app,stage=0,at=0,pick=-1,doneT=0;const mark=()=>at=performance.now(),early=()=>performance.now()-at<700; // stage：0 待結算、1 典禮、2 提親、3 完成
+const hd=t=>`<div class="hd"><h1>${t}</h1><em class="tmp">示意・暫代圖</em></div>`;
+const bg=s=>`<div class="bg sc" data-bg="${s}"></div><div class="wash"></div>`;
+const coins=()=>`<div class="money">${MONEY.map(([k,n,v])=>`<div class="coin" data-pc="panel">${img(k)}<b data-v="${v}">0</b><small>${n}</small></div>`).join('')}</div>`;
+const cards=()=>`<div class="cards">${CARDS.map(([k,t,h,n])=>`<div class="card" data-pc="panel">${img(k)}<b>${t}</b>${head(h,n,{h:30})}</div>`).join('')}</div>`;
+const rollAll=s=>$$('[data-v]',s).forEach(e=>roll(e,0,+e.dataset.v,1000,n=>'+'+n.toLocaleString('en-US')));
+const secs=()=>(YEAR?['annual','battle','people','world']:['battle','people','world']);
+
+function lobby(){clearTimeout(doneT);mark();const s=$('#home');s.innerHTML=`<div class="bg lobbybg"></div><div class="btn capsule when" data-pc="capsule">${stage===3?NEXT:SEASON}</div><div class="act">${btn('main',stage===0?(YEAR?'過年':'下一季'):stage===3?'再看一次':'接著辦','go','glow')}</div>`;skin(s);lobbyBg();show('home');
+ $('#go').onclick=()=>{if(early())return;if(stage===3){stage=0;pick=-1;lobby();return}stage===0?report():stage===1?ceremony():suitors()}}
+function burst(){const c=document.createElement('canvas');c.className='dust';c.style.zIndex=60;app.append(c);dust(c,60,true,[innerWidth/2,innerHeight*.6,innerWidth*.6]);setTimeout(()=>c.remove(),2000)}
+function collect(){if(stage!==0||early())return;burst();if(YEAR){stage=1;ceremony()}else{stage=3;lobby()}}
+
+// ───────── 甲：一頁收下，細節就地展開 ─────────
+function report(){mark();app.dataset.v==='a'?pageA():pageB()}
+function pageA(){const s=$('#flow');s.innerHTML=bg('room')+hd(SEASON+(YEAR?'　年末':''))+`<div class="body">${coins()}${cards()}${secs().map(k=>{const[i,t,sum,body]=SEC[k];return `<div class="fold" data-k="${k}"><button data-pc="plate">${img(i)}${t}<span>${sum}</span></button><div>${body}</div></div>`}).join('')}</div>${backBtn('bk')}<div class="act">${btn('main','收下','ok','glow')}</div>`;skin(s);show('flow');rollAll(s);
+ $$('.fold>button',s).forEach(b=>b.onclick=()=>{const f=b.parentNode,open=!f.classList.contains('open');$$('.fold',s).forEach(x=>x.classList.remove('open'));f.classList.toggle('open',open);if(open)setTimeout(()=>f.scrollIntoView({block:'nearest',behavior:'smooth'}),30)});
+ $('#bk').onclick=lobby;$('#ok').onclick=collect}
+// ───────── 乙：四格朝報，點格子看細目 ─────────
+function pageB(){const s=$('#flow');const T=[['gift','成果','3','cards'],['silver','本季收入','+1,240','money'],['win','戰報','2 勝 1 敗','battle'],['news','天下事','2 則','world']];
+ const detail={cards:['成果',cards()],money:['本季收入',coins()+SEC.people[3]],battle:['本季戰報',SEC.battle[3]],world:['天下事',SEC.world[3]],annual:['年度總結',SEC.annual[3]]};
+ if(YEAR)T.unshift(['book','年度總結','全年','annual']);
+ s.innerHTML=bg('room')+hd(SEASON+(YEAR?'　年末':''))+`<div class="quad ${YEAR?'yr':''}">${T.map(([i,t,v,k])=>`<button class="tile" data-pc="panel" data-k="${k}">${img(i)}<b>${v}</b><small>${t}</small></button>`).join('')}</div><div class="shade"></div><div class="sheet" data-pc="panel"></div>${backBtn('bk')}<div class="act">${btn('main','收下','ok','glow')}</div>`;skin(s);show('flow');
+ const sh=$('.sheet',s),sd=$('.shade',s);let open='';
+ const close=()=>{open='';sh.classList.remove('on');sd.classList.remove('on')};
+ $$('.tile',s).forEach(b=>b.onclick=()=>{open=b.dataset.k;const[t,body]=detail[open];sh.innerHTML=`<h3>${t}</h3><div class="in">${body}</div>`;sh.dataset.pc='panel';skin(s);sh.classList.add('on');sd.classList.add('on');rollAll(sh)});
+ sd.onclick=close;$('#bk').onclick=()=>open?close():lobby();$('#ok').onclick=collect}
+
+// ───────── 換年：典禮＋天下名門榜（一頁） ─────────
+// 分數依年終榜設定的名門基準（第 2 年 1250 × 補位比例）；我家分數為示意。
+const RANK=[['審','審配家',1375],['我','我家',1290],['沮','沮授家',1275],['張','張昭家',1188],['陳','陳登家',1063]];
+const face=(c,me,h)=>me?head('me','',{h}):`<span class="seal" style="--h:${h}px">${c}</span>`;
+const prize=()=>`<div class="prize">${[['silver',1200],['jade',80]].map(([k,v])=>`<div>${img(k)}<b data-v="${v}">0</b></div>`).join('')}</div>`;
+function ceremony(){mark();const s=$('#flow'),a=app.dataset.v==='a';
+ const podium=`<div class="podium">${[[1,86],[0,116],[2,66]].map(([i,h])=>{const[c,n,v]=RANK[i];return `<div class="step ${i===1?'me':''}">${face(c,i===1,56)}<span>${n}</span><div class="ped" style="height:${h}px"><b>${i+1}</b>${v}</div></div>`}).join('')}</div>`;
+ const list=(from)=>`<div class="rank">${RANK.slice(from).map(([c,n,v],j)=>`<div class="rk ${n==='我家'?'me':''}" data-pc="plate" style="animation-delay:${(RANK.length-from-j)*.18}s"><b>${from+j+1}</b>${face(c,n==='我家',38)}<span>${n}</span><em>${v}</em></div>`).join('')}</div>`;
+ s.innerHTML=bg('hall')+hd('年終典禮・名門榜')+`<div class="body">${a?`<div class="wide">${podium}</div>${list(3)}`:list(0)}${prize()}</div>${backBtn('bk')}<div class="act">${btn('main','領賞','ok','glow')}</div>`;skin(s);show('flow');rollAll(s);
+ $('#bk').onclick=lobby;$('#ok').onclick=()=>{if(stage!==1||early())return;burst();stage=2;suitors()}}
+// ───────── 換年：三家提親（一頁） ─────────
+const FAM=[['陳登家','p1','聘禮 銀兩 800','才學見長'],['張昭家','p2','聘禮 銀兩 1,200','理家見長'],['審配家','p3','聘禮 銀兩 2,000','名望最高']];
+function suitors(){mark();const s=$('#flow');
+ s.innerHTML=bg('room')+hd('三家提親')+`<div class="sui">${FAM.map(([n,p,g,t],i)=>`<button class="fam" data-pc="panel" data-i="${i}">${img(p,'pt')}<span class="tx"><b>${n}</b><span>${t}</span><span class="ph">${g}</span><span class="ph">（台詞待補）</span></span></button>`).join('')}</div>${backBtn('bk')}<div class="act"></div>`;skin(s);show('flow');
+ const act=()=>{const a=$('.act',s);a.innerHTML=pick<0?btn('capsule','都先不議','no','later'):btn('main','定下','yes','glow');skin(a);const end=t=>{if(stage!==2||early())return;stage=3;$$('.fam,.act .btn',s).forEach(e=>e.style.pointerEvents='none');s.insertAdjacentHTML('beforeend',`<div class="done">${t}</div>`);burst();doneT=setTimeout(lobby,1100)};
+  $('#no')&&($('#no').onclick=()=>end('改日再議'));$('#yes')&&($('#yes').onclick=()=>end(`與${FAM[pick][0]}結親`))};
+ $$('.fam',s).forEach(b=>b.onclick=()=>{pick=+b.dataset.i;$$('.fam',s).forEach(x=>x.classList.toggle('sel',x===b));act()});if(pick>=0)$$('.fam',s)[pick].classList.add('sel');
+ $('#bk').onclick=lobby;act()}
+
+function run(v){return a=>{app=a;a.dataset.v=v;a.innerHTML='<section class="scr lob" id="home"></section><section class="scr" id="flow"></section>';lobby()}}
+boot('⑥ 換季結算',{a:{title:'一頁收下',run:run('a')},b:{title:'四格朝報',run:run('b')},extra:v=>`<a href="#${v},,${YEAR?'':'year'}">${YEAR?'看平常季':'看換年'}</a>`});
+</script></body></html>
