@@ -1,0 +1,698 @@
+{
+  "task": "tactic-trait-names-1226",
+  "requests": [
+    {
+      "key": "tactic.name.TACTIC_GENERIC_VALOR",
+      "zhTW": "勇武歷練",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TACTIC_GENERIC_STRATEGY",
+      "zhTW": "謀略歷練",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TACTIC_GENERIC_COMMAND",
+      "zhTW": "統御歷練",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_LIAODI_JIXIAN",
+      "zhTW": "料敵機先",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_SHISHENG_SHIBAI",
+      "zhTW": "十勝十敗",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_QUHU_TUNLANG",
+      "zhTW": "驅虎吞狼",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_YIJI",
+      "zhTW": "遺計",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_JIUPIN_GUANREN",
+      "zhTW": "九品官人",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_HENGJIANG_ESHO",
+      "zhTW": "橫江扼守",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_LIANHUAN_SHENHUO",
+      "zhTW": "連環神火",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_BAZHEN_XUANJI",
+      "zhTW": "八陣玄機",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_SHENJI_LIANNU",
+      "zhTW": "神機連弩",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_JIUPIN_ZHONGZHENG",
+      "zhTW": "九品中正",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_GONGQING_WEIYI",
+      "zhTW": "公卿威儀",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_TUQI_POZHEN",
+      "zhTW": "突騎破陣",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_BAIMA_YICONG",
+      "zhTW": "白馬義從",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_LANCE_THRUST",
+      "zhTW": "長槍突刺",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_CAVALRY_CHARGE",
+      "zhTW": "騎兵衝鋒",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_DRAGON_GALL",
+      "zhTW": "龍膽",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_ZHAO_SPEAR",
+      "zhTW": "趙家槍法",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_LONE_RIDER",
+      "zhTW": "單騎破陣",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_COMBO_ATTACK",
+      "zhTW": "連擊",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_HASTE",
+      "zhTW": "疾行",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_SHIELD",
+      "zhTW": "堅盾",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_SLOW",
+      "zhTW": "緩速",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_TAUNT",
+      "zhTW": "挑釁",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_SWORN_FURY",
+      "zhTW": "結義之怒",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_WEI_MIGHT",
+      "zhTW": "威震華夏",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_EMPTY_FORT",
+      "zhTW": "空城計",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_FIRE_ATTACK",
+      "zhTW": "火攻",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_RED_CLIFF",
+      "zhTW": "赤壁烈焰",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_CHAIN_LINK",
+      "zhTW": "連環計",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_NIGHT_RAID",
+      "zhTW": "夜襲",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_EIGHT_ARRAY",
+      "zhTW": "八陣圖",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_HEAL",
+      "zhTW": "醫療",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.TAC_INSPIRE",
+      "zhTW": "鼓舞",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_cavalry_shock",
+      "zhTW": "騎軍衝鋒",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_spear_phalanx",
+      "zhTW": "長槍列陣",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_archer_volley",
+      "zhTW": "箭雨齊發",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_fire_scheme",
+      "zhTW": "火計佈陣",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_morale_rally",
+      "zhTW": "軍心鼓舞",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_river_ambush",
+      "zhTW": "水路伏擊",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_battle_roar",
+      "zhTW": "震軍怒喝",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_dragon_pierce",
+      "zhTW": "龍魂突刺",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_lance_thrust",
+      "zhTW": "長槍突刺",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_cavalry_charge",
+      "zhTW": "騎兵衝鋒",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_dragon_gall",
+      "zhTW": "龍膽",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_zhao_spear",
+      "zhTW": "趙家槍法",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_lone_rider",
+      "zhTW": "單騎破陣",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_combo_attack",
+      "zhTW": "連擊",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_haste",
+      "zhTW": "疾行",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_shield",
+      "zhTW": "堅盾",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_eight_array",
+      "zhTW": "八陣圖",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_heal",
+      "zhTW": "醫療",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_inspire",
+      "zhTW": "鼓舞",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_slow",
+      "zhTW": "緩速",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_taunt",
+      "zhTW": "挑釁",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_sworn_fury",
+      "zhTW": "結義之怒",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_wei_might",
+      "zhTW": "威震華夏",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_empty_fort",
+      "zhTW": "空城計",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_fire_attack",
+      "zhTW": "火攻",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_red_cliff",
+      "zhTW": "赤壁烈焰",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_chain_link",
+      "zhTW": "連環計",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_insp_night_raid",
+      "zhTW": "夜襲",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_cao_cao_tactics",
+      "zhTW": "兵不厭詐",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_cao_cao_ult_control",
+      "zhTW": "挾天子令",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_liu_bei_rally",
+      "zhTW": "仁德號召",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_liu_bei_reset",
+      "zhTW": "漢室餘暉",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_sun_quan_tide",
+      "zhTW": "江潮列陣",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_zhuge_liang_storm",
+      "zhTW": "諸葛風暴",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_guan_yu_slash",
+      "zhTW": "月牙刀斬",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_zhang_fei_roar",
+      "zhTW": "震軍怒喝",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_zhao_yun_immortal",
+      "zhTW": "白馬銀槍·不滅",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_lu_bu_rampage",
+      "zhTW": "天下無雙",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_sima_yi_shadow",
+      "zhTW": "司馬影策",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_sow_discord",
+      "zhTW": "離間",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_you_qi_counter",
+      "zhTW": "游騎反擊",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_sun_ce_conqueror",
+      "zhTW": "小霸王之威",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_hundred_steps",
+      "zhTW": "百步穿楊",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_fire_god_hunt",
+      "zhTW": "火神狩獵",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_changban_root",
+      "zhTW": "長坂雄咆",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_guo_jia_foresight",
+      "zhTW": "鬼謀先機",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_link",
+      "zhTW": "連環同傷",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_changban_push",
+      "zhTW": "長坂震退",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_xiahou_dun_eye_devour",
+      "zhTW": "拔矢啖睛",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_poison_arrow",
+      "zhTW": "毒箭",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_cao_cao_revelry",
+      "zhTW": "對酒當歌",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_cao_zhi_verse",
+      "zhTW": "七步成章",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_counter_weak",
+      "zhTW": "幼麒反擊",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_tally_defense_pierce",
+      "zhTW": "陷陣破甲",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_wei_zhen_reset",
+      "zhTW": "威震再戰",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_zhang_he_adaptive_camp",
+      "zhTW": "巧變連營",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_tpl_diao_chan_charm",
+      "zhTW": "閉月傾城",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "tactic.name.tactic_summon_militia",
+      "zhTW": "召喚民兵",
+      "screen": "tactic-list",
+      "maxWidth": 8,
+      "note": "戰法名稱"
+    },
+    {
+      "key": "trait.name.TRT_YINGSHUI_QINGLIU",
+      "zhTW": "潁水清流",
+      "screen": "academy-graduation",
+      "maxWidth": 8,
+      "note": "門閥特質名稱"
+    },
+    {
+      "key": "trait.name.TRT_JIANGDONG_NONGCHAO",
+      "zhTW": "江東弄潮",
+      "screen": "academy-graduation",
+      "maxWidth": 8,
+      "note": "門閥特質名稱"
+    },
+    {
+      "key": "trait.name.TRT_QIAOJIANG_TIANGONG",
+      "zhTW": "巧匠天工",
+      "screen": "academy-graduation",
+      "maxWidth": 8,
+      "note": "門閥特質名稱"
+    },
+    {
+      "key": "trait.name.TRT_GUANMIAN_SHIZU",
+      "zhTW": "冠冕世族",
+      "screen": "academy-graduation",
+      "maxWidth": 8,
+      "note": "門閥特質名稱"
+    },
+    {
+      "key": "trait.name.TRT_SAIWAI_BAIZHAN",
+      "zhTW": "塞外百戰",
+      "screen": "academy-graduation",
+      "maxWidth": 8,
+      "note": "門閥特質名稱"
+    }
+  ]
+}
