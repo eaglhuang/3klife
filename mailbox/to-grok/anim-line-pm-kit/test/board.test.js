@@ -50,7 +50,8 @@ T.test('同時 10 個程序搶同一件，只有 1 個成功（連跑 3 輪）',
     const ok = rs.filter((r) => r.code === 0).length;
     const refused = rs.filter((r) => r.code === 1).length;
     T.eq(ok, 1, '第 ' + round + ' 輪成功數');
-    T.eq(refused, 9, '第 ' + round + ' 輪被拒數（不可有結束碼 2 的錯誤）');
+    const odd = rs.filter((r) => r.code !== 0 && r.code !== 1).map((r) => '結束碼' + r.code + ' ' + r.err.trim()).join(' | ');
+    T.eq(refused, 9, '第 ' + round + ' 輪被拒數（不可有結束碼 2 的錯誤）' + odd);
     T.eq(show(f, 'a').status, 'working', '最終狀態');
   }
 });

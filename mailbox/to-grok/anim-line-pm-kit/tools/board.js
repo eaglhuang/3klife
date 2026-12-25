@@ -66,20 +66,36 @@ function writeBoard(file, b) {
 }
 
 // 用「原子建檔」當鎖：openSync 的 'wx' 在檔案已存在時一定失敗，所以同時只有一個程序拿得到。
+// Windows 上，檔案剛被刪、還在「待刪除」時，別人 open／stat／unlink 會得到 EPERM／EBUSY／EACCES，
+// 這不是真的錯誤，要當成「鎖還沒放開」重試（曾因此在 10 程序搶件時偶爾失敗）。
+const RETRY_CODES = ['EEXIST', 'EPERM', 'EBUSY', 'EACCES'];
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
 function withLock(file, fn) {
   const lock = file + '.lock';
   const stale = DEFAULTS.lockStaleMs;
   const deadline = Date.now() + 8000;
+  const token = process.pid + ':' + crypto.randomBytes(6).toString('hex');
   let fd = null;
   for (;;) {
-    try { fd = fs.openSync(lock, 'wx'); fs.writeSync(fd, String(process.pid)); break; }
+    try { fd = fs.openSync(lock, 'wx'); fs.writeSync(fd, token); break; }
     catch (e) {
-      if (e.code !== 'EEXIST') throw new BoardError('建立鎖檔失敗：' + e.message, 2);
+      if (!RETRY_CODES.includes(e.code)) throw new BoardError('建立鎖檔失敗：' + e.message, 2);
       try {
-        const age = Date.now() - fs.statSync(lock).mtimeMs;
-        if (age > stale) { // 持鎖的程序死了：改名搬走（改名同時只有一個成功）
-          try { fs.renameSync(lock, lock + '.stale.' + process.pid + '.' + Date.now()); } catch {}
-          continue;
+        const st = fs.statSync(lock);
+        const age = Date.now() - st.mtimeMs;
+        if (age > stale) {
+          // 只有「持鎖程序已死」或「鎖老到不合理」才清；持鎖程序還活著就繼續等，不搶活人的鎖
+          let owner = NaN;
+          try { owner = parseInt(String(fs.readFileSync(lock, 'utf8')).split(':')[0], 10); } catch {}
+          if (!pidAlive(owner) || age > stale * 3) {
+            try { fs.renameSync(lock, lock + '.stale.' + process.pid + '.' + Date.now()); } catch {} // 同時只有一個程序改名成功
+            continue;
+          }
         }
       } catch {}
       if (Date.now() > deadline) throw new BoardError('等鎖逾時：' + lock + '（若確定沒有別的程序在跑，刪掉它）', 2);
@@ -89,7 +105,19 @@ function withLock(file, fn) {
   try { return fn(); }
   finally {
     try { fs.closeSync(fd); } catch {}
-    try { fs.unlinkSync(lock); } catch {}
+    // 只刪自己的鎖（鎖若被當成死鎖搬走又被別人重建，內容會不同，不能刪別人的）
+    let mine = true;
+    try { mine = fs.readFileSync(lock, 'utf8') === token; } catch (e) { mine = e.code !== 'ENOENT' ? true : false; }
+    if (mine) {
+      for (let i = 0; i < 100; i++) {
+        try { fs.unlinkSync(lock); break; }
+        catch (e) {
+          if (e.code === 'ENOENT') break;
+          if (i === 99) console.error('【board】警告：鎖檔刪不掉（' + e.code + '）：' + lock + '；其他程序最多等 ' + stale / 1000 + ' 秒後會清掉它');
+          else sleepMs(10);
+        }
+      }
+    }
   }
 }
 
