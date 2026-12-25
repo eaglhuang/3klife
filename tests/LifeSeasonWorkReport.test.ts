@@ -2,7 +2,7 @@
  * LifeSeasonWorkReport — 季報「武將們這季的工作」：人數、總額、可重現挑 3 位、在外不算
  */
 import { assert, TestSuite } from './TestRunner';
-import { seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
+import { JOB_ZH, seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
 import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from '../assets/scripts/core/life/work/WorkEvents';
 import translations from '../i18n-requests/life-work-events-1225.translations.json';
 import type { SeasonWorkLine } from '../assets/scripts/core/life/work/GeneralShift';
@@ -22,7 +22,7 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         assert.equals('5 人上班，一共賺了 76 金（工錢歸本人）', out[1]);
         assert.equals(5, out.length);
         for (const text of out.slice(2)) {
-            assert.isTrue(/^名[a-e]（守城巡牆中）：.+/.test(text), text);
+            assert.isTrue(/^名[a-e]（守城中）：.+/.test(text), text);
         }
     });
 
@@ -32,8 +32,14 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         assert.equals(0, seasonWorkReportLines(undefined, 3, (id) => id, tr).length);
     });
 
+    suite.test('產品工作名表認得資料檔每個工作名，沒有小事被跳過', () => {
+        const real = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(JOB_ZH)));
+        assert.equals(0, real.errors.length, real.errors.join());
+        assert.equals(81, real.events.length);
+    });
+
     suite.test('打工小事件：資料全過驗證、壞資料跳過、缺檔回空、固定抽、四語鍵齊全', () => {
-        const names = new Set(['打鐵', '書院教書', '客棧後廚']);
+        const names = new Set(((WORK_EVENTS_RAW as { items: { job: string }[] }).items).map((x) => x.job));
         const real = parseWorkEvents(WORK_EVENTS_RAW, names);
         assert.equals(0, real.errors.length, real.errors.join());
         const good = { id: 'x', job: '打鐵', grade: 'fail', title: '題', summary: '文' };
@@ -46,7 +52,7 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         for (let s = 0; s < 100; s++) grades.add(pickWorkEvent(real.events, '打鐵', 'a', s)!.grade);
         assert.equals(3, grades.size);
         assert.equals(pickWorkEvent(real.events, '打鐵', 'a', 7)!.id, pickWorkEvent(real.events, '打鐵', 'a', 7)!.id);
-        assert.equals(null, pickWorkEvent(real.events, '藥鋪抓藥', 'a', 7));
+        assert.equals(null, pickWorkEvent(real.events, '不存在的工作', 'a', 7));
         const text = seasonWorkReportLines([{ ...line('a'), jobId: 'smith' }], 7, (id) => id, tr)[2];
         assert.isTrue(text.includes(pickWorkEvent(real.events, '打鐵', 'a', 7)!.title), text);
         const tl = translations.translations as unknown as Record<string, Record<string, string>>;
