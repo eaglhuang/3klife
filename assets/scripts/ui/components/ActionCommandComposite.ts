@@ -54,6 +54,9 @@ function applyTacticsDim(button: Button | null, enabled: boolean, style?: Battle
     for (const sprite of button.node.getComponentsInChildren(Sprite)) sprite.grayscale = !enabled;
 }
 
+/** 換招後這段時間內按奧義鈕不施放（毫秒） */
+const ULTIMATE_SWITCH_GUARD_MS = 400;
+
 @ccclass('ActionCommandComposite')
 export class ActionCommandComposite extends CompositePanel {
 
@@ -72,8 +75,14 @@ export class ActionCommandComposite extends CompositePanel {
     /** 奧義鈕目前選中第幾招 */
     private _ultimateIndex = 0;
     private _ultimateArrows: Node[] = [];
-    /** 這次按壓已左右滑動換招（CLICK 要略過） */
+    /** 還有幾招可換的小圓點 */
+    private _ultimateDots: Node | null = null;
+    /** 這次按壓已左右滑動換招 */
     private _ultimateSwiped = false;
+    /** 這次按壓有左右拖動（含沒拖到換招門檻），放開不施放 */
+    private _ultimateDragged = false;
+    /** 剛換招的時刻；短時間內不接受施放，避免連點箭頭時誤放 */
+    private _ultimateSwitchedAt = 0;
     /** 本場玩家已施放的奧義 skillId（PROG-2-1512） */
     private readonly _usedUltimateSkillIds = new Set<string>();
     private _tacticsSummaryLabel = '';
@@ -527,7 +536,7 @@ export class ActionCommandComposite extends CompositePanel {
      * SP 未滿、精力不足、已用過、效果未完成、未配置時只提示原因。
      */
     private _onUltimateClick(): void {
-        if (this._ultimateHelpHeld() || this._ultimateSwiped) return;
+        if (this._ultimateHelpHeld() || this._ultimateDragged || Date.now() - (this._ultimateSwitchedAt ?? 0) < ULTIMATE_SWITCH_GUARD_MS) return;
         this._castSelectedUltimate();
     }
 
@@ -560,6 +569,7 @@ export class ActionCommandComposite extends CompositePanel {
         const next = nextUltimateIndex(items, this._ultimateIndex, step);
         if (next === this._ultimateIndex) return;
         this._ultimateIndex = next;
+        this._ultimateSwitchedAt = Date.now();
         this._refreshUltimateState();
         // 橫拿時鈕面是主將頭像、看不到招名，所以換招都報一次名字
         services().event.emit(EVENT_NAMES.ShowToast, { text: items[next].label });
@@ -567,11 +577,12 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 在奧義鈕上左右滑動換招；一次按壓只換一招，放開不施放 */
     private _bindUltimateSwipe(btn: Node): void {
-        btn.on(Node.EventType.TOUCH_START, () => { this._ultimateSwiped = false; });
+        btn.on(Node.EventType.TOUCH_START, () => { this._ultimateSwiped = this._ultimateDragged = false; });
         btn.on(Node.EventType.TOUCH_MOVE, (ev: EventTouch) => {
             if (this._ultimateSwiped || this._ultimateHelpHeld()) return;
             const dx = ev.getUILocation().x - ev.getUIStartLocation().x;
             const width = (btn.getComponent(UITransform)?.width ?? 0) * Math.abs(btn.worldScale.x);
+            if (width > 0 && Math.abs(dx) >= width * 0.1) this._ultimateDragged = true;
             if (width <= 0 || Math.abs(dx) < width * 0.25 || !canSwitchUltimate(markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds))) return;
             this._ultimateSwiped = true;
             this._switchUltimate(dx < 0 ? 1 : -1);
@@ -583,13 +594,45 @@ export class ActionCommandComposite extends CompositePanel {
         const btn = this._ultimateBtnNode;
         // 按鈕還沒排版好（寬度 0）就先不建，下次重繪再補
         if (!btn?.isValid || !btn.getComponent(UITransform)?.width) return;
-        const show = canSwitchUltimate(markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds));
+        const items = markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds);
+        const show = canSwitchUltimate(items);
+        this._drawUltimateDots(btn, show ? items : []);
         if (show && this._ultimateArrows.length === 0) this._ultimateArrows = ([-1, 1] as const).map((step) => this._createUltimateArrow(btn, step));
         for (const arrow of this._ultimateArrows) {
             arrow.active = show;
             // 橫拿的主將頭像是後加的子節點，箭頭要維持在它上面
             if (show) arrow.setSiblingIndex(btn.children.length - 1);
         }
+    }
+
+    /** 鈕下緣的小圓點：一點代表一招還能放的奧義，亮的是目前這招 */
+    private _drawUltimateDots(btn: Node, items: readonly (UltimateSkillItem & { used: boolean })[]): void {
+        if (items.length === 0) {
+            if (this._ultimateDots?.isValid) this._ultimateDots.active = false;
+            return;
+        }
+        const { width: w, height: h } = btn.getComponent(UITransform)!.contentSize;
+        if (!this._ultimateDots?.isValid) {
+            this._ultimateDots = new Node('UltDots');
+            this._ultimateDots.layer = btn.layer;
+            btn.addChild(this._ultimateDots);
+            this._ultimateDots.addComponent(UITransform).setContentSize(w * 0.5, h * 0.1);
+            this._ultimateDots.addComponent(Graphics);
+        }
+        const dots = this._ultimateDots;
+        dots.active = true;
+        dots.setPosition(0, -h * 0.36, 0);
+        dots.setSiblingIndex(btn.children.length - 1);
+        const g = dots.getComponent(Graphics)!;
+        g.clear();
+        const shown = items.map((item, index) => ({ item, index })).filter(({ item }) => !item.used && !item.pending);
+        const gap = w * 0.11;
+        shown.forEach(({ index }, i) => {
+            const on = index === this._ultimateIndex;
+            g.fillColor = on ? new Color(255, 222, 120, 255) : new Color(200, 206, 220, 150);
+            g.circle((i - (shown.length - 1) / 2) * gap, 0, w * (on ? 0.036 : 0.025));
+            g.fill();
+        });
     }
 
     private _createUltimateArrow(btn: Node, step: 1 | -1): Node {
