@@ -10,6 +10,7 @@ import { GradientBackground } from '../components/GradientBackground';
 import { ds3Icon } from '../components/character-ds3/Ds3NodeLookup';
 import { hex } from '../mission/MissionScreenBase';
 import { equipCellLookOf } from './GeneralDetailSkin';
+import { EQUIP_GEAR_NODE_PREFIX, LOCKED_GEAR_NAME } from '../components/character-ds3/EquipBindPathPolicy';
 
 const CARD_PREFIX = 'EquipCard_';
 const GLYPH_PREFIX = 'EquipGlyph_';
@@ -38,6 +39,11 @@ function findGlyphLabels(card: Node): Node[] {
     return findAll(card, (n) => n.name.startsWith(GLYPH_PREFIX) && !n.name.endsWith('_margin') && !!n.getComponent(Label));
 }
 
+/** 未解鎖格不放 ic_gear（齒輪會壓在「未解鎖」字上）；其餘格照舊。 */
+export function equipCellShowsGearIcon(nameText: string): boolean {
+    return nameText !== LOCKED_GEAR_NAME;
+}
+
 /** 同一個格子只留一個 GearIcon：重進分頁或重複套用時不再累加節點（多出來的直接銷毀） */
 function keepOneGearIcon(glyph: Node): void {
     const icons = glyph.children.filter((child) => child.name === 'GearIcon');
@@ -56,10 +62,18 @@ export function applyEquipCellLook(root: Node, portrait: boolean): void {
             { color: hex(look.bottom), offset: 1 },
         ], { cornerRadius: look.radius, borderWidth: look.line, borderColor: hex(look.edge) });
         cardsReskinned.add(card);
+        const slot = card.name.slice(CARD_PREFIX.length);
+        const nameNode = findAll(root, (n) => n.name === EQUIP_GEAR_NODE_PREFIX + slot)[0];
+        const showIcon = equipCellShowsGearIcon(nameNode?.getComponent(Label)?.string ?? '');
         for (const glyph of findGlyphLabels(card)) {
             keepOneGearIcon(glyph);
-            if (glyph.getChildByName('GearIcon')?.active) continue;
             const label = glyph.getComponent(Label);
+            if (!showIcon) {
+                const gear = glyph.getChildByName('GearIcon');
+                if (gear?.active) { gear.active = false; if (label?.isValid) label.enabled = true; }
+                continue;
+            }
+            if (glyph.getChildByName('GearIcon')?.active) continue;
             glyphsWithIcon.add(glyph);
             ds3Icon(glyph, look.icon, ICON_SIZE, 0, (ICON_SIZE - 28) / 2, (shown) => { if (label?.isValid) label.enabled = !shown; });
         }
