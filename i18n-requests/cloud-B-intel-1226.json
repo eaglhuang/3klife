@@ -1,0 +1,180 @@
+{
+  "task": "cloud-B-intel-1226",
+  "requests": [
+    {
+      "key": "intelwar.warn.unclear",
+      "zhTW": "情報不足，敵方虛實不明",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "開場提醒：情報太低。不可改成提到對方有沒有軍師。"
+    },
+    {
+      "key": "intelwar.warn.maybeScheme",
+      "zhTW": "敵方可能有計，小心應對",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "開場提醒：情報中等，只知道可能有計。"
+    },
+    {
+      "key": "intelwar.warn.likelyScheme",
+      "zhTW": "敵方可能用{0}",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "開場提醒：情報夠高。{0} 是計的名稱（intelwar.scheme.*）。一定要保留「可能」。"
+    },
+    {
+      "key": "intelwar.warn.noSign",
+      "zhTW": "目前看不出敵方有計",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "開場提醒：情報夠，但沒看出敵方要用計。"
+    },
+    {
+      "key": "intelwar.confidence.sure",
+      "zhTW": "這計有把握",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "選計時的提示。不顯示數字。"
+    },
+    {
+      "key": "intelwar.confidence.unsure",
+      "zhTW": "這計沒把握",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "選計時的提示。不顯示數字，也不說原因。"
+    },
+    {
+      "key": "intelwar.ask.title",
+      "zhTW": "識破{0}，怎麼做？",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "識破敵方計策後的提問。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.ask.break",
+      "zhTW": "破解",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "按鈕：讓敵方的計無效，最穩。"
+    },
+    {
+      "key": "intelwar.ask.turn",
+      "zhTW": "將計就計",
+      "screen": "battle",
+      "maxWidth": 5,
+      "note": "按鈕：成功就讓敵方自己中計，失手則我方受一半影響。"
+    },
+    {
+      "key": "intelwar.result.own.failed",
+      "zhTW": "我方{0}沒有成功",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方用計失敗。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.own.landed",
+      "zhTW": "敵方中了{0}",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方用計成功。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.own.broken",
+      "zhTW": "我方{0}被破解",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方的計被敵方破解。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.own.turned",
+      "zhTW": "我方{0}被將計就計",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方的計被敵方反過來利用。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.own.turnFailed",
+      "zhTW": "敵方反制{0}失手",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：敵方想將計就計但失手，敵方受一半影響。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.opponent.failed",
+      "zhTW": "敵方{0}沒有成功",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：敵方用計失敗。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.opponent.landed",
+      "zhTW": "中了{0}",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方中計。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.opponent.broken",
+      "zhTW": "識破{0}",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方識破並破解。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.opponent.turned",
+      "zhTW": "將計就計，反制{0}",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方將計就計成功。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.result.opponent.turnFailed",
+      "zhTW": "反制{0}失手",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "戰後勝敗原因：我方將計就計失手，我方受一半影響。{0} 是計的名稱。"
+    },
+    {
+      "key": "intelwar.scheme.ambush",
+      "zhTW": "伏兵",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "計的短名，會嵌進「敵方可能用{0}」「識破{0}」這類句子。"
+    },
+    {
+      "key": "intelwar.scheme.nightRaid",
+      "zhTW": "夜襲",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "計的短名，會嵌進「敵方可能用{0}」「識破{0}」這類句子。"
+    },
+    {
+      "key": "intelwar.scheme.rockSlide",
+      "zhTW": "落石",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "計的短名，會嵌進「敵方可能用{0}」「識破{0}」這類句子。"
+    },
+    {
+      "key": "intelwar.scheme.flood",
+      "zhTW": "水計",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "計的短名，會嵌進「敵方可能用{0}」「識破{0}」這類句子。"
+    },
+    {
+      "key": "intelwar.scheme.fire",
+      "zhTW": "火計",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "計的短名，會嵌進「敵方可能用{0}」「識破{0}」這類句子。"
+    },
+    {
+      "key": "intelwar.scheme.siege",
+      "zhTW": "攻城",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "計的短名，會嵌進「敵方可能用{0}」「識破{0}」這類句子。"
+    }
+  ]
+}

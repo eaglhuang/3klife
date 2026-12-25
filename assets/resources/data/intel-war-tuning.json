@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "$note": "情報戰與計中計的全部數字（暫定，使用者尚未定案）。依據：戰場規格初稿 1226 第五節；底子 doc_spec_0039、0368、0370。機率一律 0～1，智力與情報為百分制。world.fallback* 只在沒有在世武將資料時使用。",
+  "world": { "basePercentile": 60, "fallbackBase": 73, "fallbackMedian": 70, "opponentWeight": 0.3 },
+  "success": { "baseRate": 0.5, "ratePerPoint": 0.015, "maxRate": 0.85, "belowThresholdRate": 0.15 },
+  "detect": { "baseRate": 0.25, "ratePerIntDiff": 0.01, "ratePerIntel": 0.0025, "intelCap": 100, "minRate": 0.05, "maxRate": 0.8 },
+  "counter": { "baseRate": 0.4, "ratePerIntDiff": 0.01, "minRate": 0.15, "maxRate": 0.7, "successStrength": 0.5, "failStrength": 0.5, "autoTurnMinRate": 0.5 },
+  "misuse": { "opponentMoraleDelta": 5 },
+  "limits": { "maxSchemesPerSide": 1, "spentOutcomes": ["failed", "landed", "broken", "turned", "turnFailed"] },
+  "strength": { "min": 0.5, "max": 1.25 },
+  "pick": { "nearBestRatio": 0.8, "minScore": 0.5 },
+  "warning": { "vagueIntel": 30, "exactIntel": 60, "confidentRate": 0.6 },
+  "schemes": {
+    "ambush-attack": {
+      "thresholdOffset": 0, "intelRequired": 45, "attackerOnly": false, "requiredTerrains": ["forest", "mountain"],
+      "weather": { "FOG": 1.25, "NIGHT": 1.25 },
+      "terrain": { "forest": 1.25 },
+      "ownTroop": { "infantry": 1.1, "archer": 1.1, "cavalry": 0.9 },
+      "foeTroop": { "cavalry": 1.1 }
+    },
+    "night-raid": {
+      "thresholdOffset": 0, "intelRequired": 40, "attackerOnly": false, "requiredTerrains": [],
+      "weather": { "NIGHT": 1.3, "FOG": 1.15, "THUNDER": 0.8 },
+      "terrain": { "plain": 1.1, "fortress": 0.8 },
+      "ownTroop": { "cavalry": 1.15, "shield": 0.85 },
+      "foeTroop": { "archer": 1.15 }
+    },
+    "rock-slide": {
+      "thresholdOffset": 0, "intelRequired": 0, "attackerOnly": false, "requiredTerrains": ["mountain"],
+      "weather": { "RAINY": 1.1, "THUNDER": 1.1 },
+      "terrain": { "mountain": 1.25 },
+      "ownTroop": { "engineer": 1.15 },
+      "foeTroop": { "infantry": 1.1, "shield": 0.9 }
+    },
+    "flood-attack": {
+      "thresholdOffset": 0, "intelRequired": 0, "attackerOnly": false, "requiredTerrains": ["river"],
+      "weather": { "RAINY": 1.3, "THUNDER": 1.3 },
+      "terrain": { "river": 1.2, "mountain": 0.8, "desert": 0.6 },
+      "ownTroop": { "navy": 1.2, "cavalry": 0.9 },
+      "foeTroop": { "navy": 0.7, "cavalry": 1.15 }
+    },
+    "fire-attack": {
+      "thresholdOffset": 0, "intelRequired": 0, "attackerOnly": false, "requiredTerrains": [],
+      "weather": { "WINDY": 1.3, "RAINY": 0.5, "THUNDER": 0.5, "SNOW": 0.7 },
+      "terrain": { "forest": 1.25, "river": 0.7, "desert": 0.8 },
+      "ownTroop": { "archer": 1.15 },
+      "foeTroop": { "infantry": 1.1, "navy": 1.2 }
+    },
+    "siege": {
+      "thresholdOffset": 0, "intelRequired": 0, "attackerOnly": true, "requiredTerrains": ["fortress"],
+      "weather": { "RAINY": 0.85, "THUNDER": 0.85 },
+      "terrain": { "fortress": 1.2 },
+      "ownTroop": { "engineer": 1.25, "cavalry": 0.8 },
+      "foeTroop": { "archer": 0.9 }
+    }
+  }
+}
