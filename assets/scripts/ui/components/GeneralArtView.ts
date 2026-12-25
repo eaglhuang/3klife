@@ -3,12 +3,16 @@
  * GeneralArtView — 掛在節點上的共用武將圖元件。show(id, kind) 就會載圖、置中、缺圖顯示剪影＋名字。
  *
  * 圖依節點的 UITransform 大小等比置中放入；節點銷毀時歸還圖。
+ * kind='bust' 沒有半身圖時：同一人全身立繪只露上半身（遮罩＋位移）→ 頭像 → 剪影＋名字。
  * Unity 對照：一個可重用的 Image Prefab，SetData(id, kind) 換圖，OnDestroy 卸載。
  */
-import { _decorator, Color, Component, Label, Node, Sprite, UITransform } from 'cc';
+import { _decorator, Color, Component, Label, Mask, Node, Sprite, UITransform } from 'cc';
 import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
 import { battleTr } from '../../core/managers/BattleTr';
-import { GeneralArt, GeneralArtSlot, type GeneralArtKind, type GeneralArtOptions } from '../core/GeneralArt';
+import { placeBustFromFull, type BustHint } from '../../core/systems/GeneralBustCrop';
+import {
+    GeneralArt, GeneralArtSlot, bustHintOf, loadViewArt, type GeneralArtKind, type GeneralArtOptions,
+} from '../core/GeneralArt';
 
 const { ccclass } = _decorator;
 
@@ -19,7 +23,11 @@ const NAME_FONT_MAX = 36;
 
 @ccclass('GeneralArtView')
 export class GeneralArtView extends Component {
-    private _slot = new GeneralArtSlot();
+    private _slot = new GeneralArtSlot({
+        load: (id, kind, opts) => loadViewArt(GeneralArt, id, kind, opts),
+        release: (result) => GeneralArt.release(result),
+    });
+    private _clip: Mask | null = null;
     private _art: Sprite | null = null;
     private _name: Label | null = null;
     private _shownKey = '';
@@ -31,10 +39,13 @@ export class GeneralArtView extends Component {
         this._shownKey = key;
         const result = await this._slot.request(id, kind, opts);
         if (!result || !this.node?.isValid) return;
+        const crop = kind === 'bust' && result.sourceKind === 'full';
+        const hint = crop ? await bustHintOf(id) : null;
+        if (!this.node?.isValid || this._shownKey !== key) return;
         const art = this._ensureArt();
         art.spriteFrame = result.frame;
         art.node.active = !!result.frame;
-        this._fit(art);
+        this._fit(art, hint);
         if (!result.isPlaceholder) {
             if (this._name) this._name.node.active = false;
             return;
@@ -76,10 +87,19 @@ export class GeneralArtView extends Component {
 
     private _ensureArt(): Sprite {
         if (!this._art) {
-            this._art = this._child('GeneralArt').addComponent(Sprite);
-            this._art.sizeMode = Sprite.SizeMode.CUSTOM;
+            const clip = this._child('GeneralArtClip');
+            this._clip = clip.addComponent(Mask);
+            this._clip.type = Mask.Type.GRAPHICS_RECT;
             // 名字要蓋在圖上面
-            this._art.node.setSiblingIndex(0);
+            clip.setSiblingIndex(0);
+            const art = new Node('GeneralArt');
+            art.layer = this.node.layer;
+            art.addComponent(UITransform);
+            clip.addChild(art);
+            this._art = art.addComponent(Sprite);
+            this._art.sizeMode = Sprite.SizeMode.CUSTOM;
+            // 尺寸以原圖（含透明邊）計算，對準資料才會準
+            this._art.trim = false;
         }
         return this._art;
     }
@@ -107,13 +127,20 @@ export class GeneralArtView extends Component {
         return this._name;
     }
 
-    /** 等比放進節點框內並置中。 */
-    private _fit(sprite: Sprite): void {
+    /** 有 hint＝全身圖裁半身（開遮罩＋位移）；否則等比放進框內置中（關遮罩、位移復位）。 */
+    private _fit(sprite: Sprite, hint: BustHint | null): void {
         const box = this.node.getComponent(UITransform);
         const size = sprite.spriteFrame?.originalSize;
-        if (!box || !size || !size.width || !size.height) return;
+        if (!box || !size || !size.width || !size.height || !box.width || !box.height) return;
+        const clip = this._clip!.node;
+        clip.getComponent(UITransform)!.setContentSize(box.width, box.height);
+        clip.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height);
+        this._clip!.enabled = !!hint;
         const scale = Math.min(box.width / size.width, box.height / size.height);
-        sprite.node.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
-        sprite.node.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height);
+        const place = hint
+            ? placeBustFromFull(size.width, size.height, box.width, box.height, hint)
+            : { width: size.width * scale, height: size.height * scale, x: 0, y: 0 };
+        sprite.node.getComponent(UITransform)!.setContentSize(place.width, place.height);
+        sprite.node.setPosition(place.x, place.y);
     }
 }
