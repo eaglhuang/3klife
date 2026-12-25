@@ -2494,7 +2494,9 @@ export class LobbyScene extends Component {
         const eventPart = r.retreated ? retreatEventMorale(eventRaw) : eventRaw;
         const delta: StatDelta = { ...baseDelta, morale: (baseDelta.morale ?? 0) + eventPart };
         // 每季 ±10 上限的累計在 cityEconomy.outingSeason，與民心同一次存檔
-        const real = session.applyOutingMorale(delta.morale ?? 0, season);
+        // 先存檔成功才回 true（呼叫端才清進行中快照）；總結頁重整／關閉不會遺失
+        const real = await session.commitOutingMorale(delta.morale ?? 0, season);
+        if (real === null) return false;
         // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
         const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes, eventMorale: eventPart });

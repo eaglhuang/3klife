@@ -371,10 +371,19 @@ export class OutingFlow {
         // 沒有可結算的（第一段就撤退）：清掉快照
         if (!r) { this._inflight?.clear(); this._showBoard(); return; }
         // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
-        if (!this._finishedReported) { this._finishedReported = true; this._settled = this._settle(r); }
+        // 盲盒也在此記為待領：總結頁就重整／關閉時，重開靠這筆補發
+        if (!this._finishedReported) { this._finishedReported = true; this._armBox(r); this._settled = this._settle(r); }
         const story = buildOutingStory(r.route, harvestOf(r, this._boxNameOf(r)), r.retreated, (key, zh) => (key ? tr(key, zh) : zh));
         if (!story) { void this._afterStory(r); return; }
         this._showStory(r, story);
+    }
+
+    /** 有盲盒且接得到帳：記為待領（記憶體＋本機快照）；入帳以 grantKey 擋重複 */
+    private _armBox(r: OutingResult): void {
+        if (!r.box || !this._claimBox) return;
+        const pending = { boxName: this._boxNameOf(r)!, box: r.box, seed: r.seed, actorId: r.actorId };
+        this._boxGate.arm(pending);
+        if (this._boxStore) savePendingBox(this._boxStore, pending);
     }
 
     private _boxNameOf(r: OutingResult): string | null {
@@ -450,11 +459,7 @@ export class OutingFlow {
         // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）；離開時若還沒開會自動領（見 _settleBox）
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
-        if (this._claimBox) {
-            const pending = { boxName, box, seed: r.seed, actorId: r.actorId };
-            this._boxGate.arm(pending);
-            if (this._boxStore) savePendingBox(this._boxStore, pending);
-        }
+        this._armBox(r);
         this._panel.show(title, `${lines}\n\n${r.bubble}${this._eventLine(ev)}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
             { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => {
                 if (this._claimBox) void this._settleBox(() => undefined);
