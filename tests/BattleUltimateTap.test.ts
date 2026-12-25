@@ -1,11 +1,13 @@
 /**
- * BattleUltimateTap.test.ts — 手機奧義鈕：短按開奧義選單，長按只看說明
+ * BattleUltimateTap.test.ts — 手機奧義鈕：短按直接放選中的奧義，長按只看說明；多招在鈕上左右切換
  */
 import { assert, TestSuite } from './TestRunner';
 import { Node } from 'cc';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { bindLongPressPreview } from '../assets/scripts/ui/core/LongPressPreview';
 import { setActiveBattlePhoneFrame, type BattlePhoneFrame } from '../assets/scripts/ui/core/BattlePhoneFrame';
+import { EVENT_NAMES } from '../assets/scripts/core/config/Constants';
+import { canSwitchUltimate, nextUltimateIndex, settleUltimateIndex } from '../assets/scripts/ui/core/UltimateSwitch';
 import { ActionCommandComposite } from '../assets/scripts/ui/components/ActionCommandComposite';
 
 interface Probe { opened: number; press(holdFires: boolean): void }
@@ -15,10 +17,9 @@ function probe(): Probe {
     const result = { opened: 0 } as Probe;
     Object.assign(composite, {
         _maxSp: 100, _currentSp: 100, _ultimateSkills: [{ skillId: 's', label: 's', costSp: 100 }],
-        _usedUltimateSkillIds: new Set<string>(), _previewHintShown: true,
-        _ensureUltimatePopup: () => undefined,
-        ultimateSelectPopup: { show: () => { result.opened += 1; } },
+        _usedUltimateSkillIds: new Set<string>(),
     });
+    services().event.on(EVENT_NAMES.UltimateSkillSelected, () => { result.opened += 1; });
     const handlers: Record<string, () => void> = {};
     const node = { on: (type: string, fn: () => void) => { handlers[type] = fn; } } as unknown as Node;
     let timer: (() => void) | null = null;
@@ -37,7 +38,7 @@ function probe(): Probe {
 export function createBattleUltimateTapSuite(): TestSuite {
     const suite = new TestSuite('BattleUltimateTap (手機奧義短按／長按)');
 
-    suite.test('短按開奧義選單；長按不開；之後短按仍可開', () => {
+    suite.test('只有一招：短按直接放；長按不放；之後短按仍可放', () => {
         void services();
         setActiveBattlePhoneFrame({} as BattlePhoneFrame);
         try {
@@ -51,6 +52,18 @@ export function createBattleUltimateTapSuite(): TestSuite {
         } finally {
             setActiveBattlePhoneFrame(null);
         }
+    });
+
+    suite.test('多招左右切換：頭尾相接、跳過放過的；剩一招就不顯示箭頭', () => {
+        const items = [{}, { used: true }, {}];
+        assert.equals(2, nextUltimateIndex(items, 0, 1));
+        assert.equals(0, nextUltimateIndex(items, 2, 1));
+        assert.equals(2, nextUltimateIndex(items, 0, -1));
+        assert.isTrue(canSwitchUltimate(items));
+        assert.isFalse(canSwitchUltimate([{}, { used: true }]));
+        assert.isFalse(canSwitchUltimate([{}]));
+        assert.equals(2, settleUltimateIndex([{ used: true }, { used: true }, {}], 0), '放過就換到還能放的');
+        assert.equals(0, settleUltimateIndex([{ used: true }], 0));
     });
 
     return suite;
