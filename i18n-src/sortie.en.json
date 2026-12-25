@@ -126,11 +126,13 @@
   "battle.explain.power.support": "Buff",
   "battle.explain.power.surrender": "Up to {0}% surrender",
   "battle.explain.power.terrain": "Terrain bonus x2",
-  "battle.explain.power.times": "×{0}",
-  "battle.explain.power.times_hits": "×{0}, {1} hits",
   "battle.explain.power.vulnerable": "+{0}% damage to target",
   "battle.explain.power.weaken": "Foes take +{0}%",
   "battle.explain.tab.reason": "Why",
   "battle.explain.tab.tactic": "Tactic",
-  "battle.explain.tab.ultimate": "Ultimate"
+  "battle.explain.tab.ultimate": "Ultimate",
+  "battle.explain.power.str": "Strength {0}%",
+  "battle.explain.power.int": "Intellect {0}%",
+  "battle.explain.power.str_hits": "Strength {0}%, {1} hits",
+  "battle.explain.power.int_hits": "Intellect {0}%, {1} hits"
 }

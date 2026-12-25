@@ -654,7 +654,6 @@
     "battle.explain.power.label",
     "battle.explain.power.revive",
     "battle.explain.power.support",
-    "battle.explain.power.times",
     "battle.explain.tab.reason",
     "life.file.now",
     "life.file.slot.7",
@@ -818,6 +817,7 @@
     "ui.outing.region.result",
     "ui.reward.item.skill_levels",
     "ui.reward.item.product_count",
-    "life.practice.reward.exp"
+    "life.practice.reward.exp",
+    "battle.explain.power.str"
   ]
 }

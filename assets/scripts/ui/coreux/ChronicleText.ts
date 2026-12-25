@@ -38,7 +38,7 @@ export const CHRONICLE_TEXT = Object.freeze({
     'ui.chronicle.trend.taoqian': '{0}守著徐州，勸大家好好種田，只希望人人有飯吃。',
     'ui.chronicle.trend.kongrong': '{0}在北海天天請客，家裡坐滿人，酒杯沒空過。',
     'ui.chronicle.trend.none': '天下亂糟糟的，各地諸侯都在等機會，誰也不敢先動。',
-    'ui.chronicle.named.zhang_fei': '昨晚在酒館跟人比力氣，連拍壞三張石桌。',
+    'ui.chronicle.named.zhang_fei': '昨晚在酒樓跟人比力氣，連拍壞三張石桌。',
     'ui.chronicle.named.zhuge_liang': '在溪邊研究陣法，把螢火蟲帶回來當燈。',
     'ui.chronicle.named.mi_furen': '帶著大家織布，分給受傷士兵的家人。',
     'ui.chronicle.gossip.Loyal.0': '天還沒亮就去巡城牆，大家都很安心。',
