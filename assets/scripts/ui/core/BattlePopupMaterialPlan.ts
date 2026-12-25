@@ -14,6 +14,8 @@ export interface PopupPlate {
     keep?: readonly string[];
     /** Text to the right of this button; it takes the button's place while the button is hidden */
     noteId?: string;
+    /** Labels under this plate that get our own line breaks */
+    lines?: readonly string[];
 }
 
 /** Gap between a button and the text beside it */
@@ -34,9 +36,14 @@ export const QUICK_SORTIE_PLATES: readonly PopupPlate[] = [
     button('btnQuickReportClose', 'main'),
 ];
 
+/** Scout labels whose lines are broken by our own rules: no opening bracket at the end of a line */
+export const SCOUT_LINES: readonly string[] = [
+    'scoutLoadoutMissing', 'scoutLoadoutRisk', 'scoutLoadoutHelp', 'scoutAutofillNote',
+];
+
 export const SCOUT_PLATES: readonly PopupPlate[] = [
     {
-        id: 'scoutCard', kind: 'panel',
+        id: 'scoutCard', kind: 'panel', lines: SCOUT_LINES,
         keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutQuick', 'BtnScoutAutofill', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk', 'ScoutTroopWarn'],
     },
     button('btnScoutSortie', 'main'),

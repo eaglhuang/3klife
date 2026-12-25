@@ -5,7 +5,7 @@ import type { UiPopupView } from '../kit/UiKitTypes';
 import type { InteractionView } from './LordInteractionController';
 import { onboardingLines } from './OnboardingCardLogic';
 
-export const LORD_PANEL_CSS = { titleFont: 18, face: 56, line: 22, bubblePad: 12, gap: 10 } as const;
+export const LORD_PANEL_CSS = { titleFont: 18, face: 76, line: 22, bubblePad: 12, gap: 10 } as const;
 
 export interface LordPanelLayout {
     panel: UiBox; title: UiBox; face: UiBox; name: UiBox; body: UiBox; speech: UiBox; buttons: UiBox[];
@@ -19,17 +19,17 @@ export function lordPanelLayout(host: UiSize, insets: UiInsets, cssScale: number
     const px = (value: number): number => value / css;
     const { face, line, bubblePad, gap } = LORD_PANEL_CSS;
     const view: UiPopupView = {
-        key: 'lord-visit', size: host.width > host.height ? 'medium' : 'small', title: { literal: '' }, close: { corner: false, mask: false },
+        key: 'lord-visit', size: 'small', minButtonCss: Math.max(...words.options.map((o) => Array.from(o.label).length * UI_KIT.buttonFont + 32)), title: { literal: '' }, close: { corner: false, mask: false },
         buttons: words.options.map((option, i) => ({ id: `lordVisit.option${i}`, role: 'secondary', text: { literal: option.label } })),
     };
     const count = (text: string, width: number): number => onboardingLines(text, width, Math.ceil(px(UI_KIT.bodyFont))).split('\n').length;
     // Heights are wanted per width: ask the shared rules for the width first
-    const width = uiPopupLayout(host, insets, css, { ...view, size: 'small' }, 0).content.w;
+    const width = uiPopupLayout(host, insets, css, view, 0).content.w;
     const bodyW = width - px(face + gap);
     const bodyCss = Math.max(1, count(words.body, bodyW)) * line;
     const topCss = Math.max(face, line + bodyCss);
     const speechCss = count(words.opening, width - px(bubblePad * 2)) * line + bubblePad;
-    const { panel, title, content, buttons } = uiPopupLayout(host, insets, css, { ...view, size: 'small' }, topCss + gap + speechCss);
+    const { panel, title, content, buttons } = uiPopupLayout(host, insets, css, view, topCss + gap + speechCss);
 
     const left = content.x - content.w / 2;
     const top = content.y + content.h / 2;
@@ -45,4 +45,29 @@ export function lordPanelLayout(host: UiSize, insets: UiInsets, cssScale: number
         body: { x: textX, y: top - px(line) - (topH - px(line)) / 2, w: bodyW, h: topH - px(line) },
         speech: { x: content.x, y: top - topH - px(gap) - speechH / 2, w: content.w, h: speechH },
     };
+}
+
+const FLOAT_CSS = { w: 240, h: 30, gap: 4, rise: 40, edge: 8 } as const;
+
+export interface LordFloats { tags: UiBox[]; /** They took the place of the choices, which are done with by then */ row: boolean }
+
+/** Where the change tags appear: above the window, or in the row of the choices when there is no room above */
+export function lordFloats(host: UiSize, insets: UiInsets, cssScale: number, box: LordPanelLayout, count: number): LordFloats {
+    const px = (value: number): number => value / Math.max(0.01, cssScale);
+    const { w, h, gap, rise, edge } = FLOAT_CSS;
+    const { panel, speech, buttons } = box;
+    const panelTop = panel.y + panel.h / 2;
+    const index = Array.from({ length: count }, (_, i) => i);
+    const stackH = count * h + (count - 1) * gap;
+    if (host.height / 2 - insets.top - panelTop >= px(edge * 2 + stackH + rise)) {
+        const first = panelTop + px(edge + stackH - h / 2);
+        return { row: false, tags: index.map((i) => ({ x: panel.x, y: first - i * px(h + gap), w: px(w), h: px(h) })) };
+    }
+    // Choices one above the other: one tag in the place of each
+    if (buttons.length > 1 && buttons[0].y !== buttons[1].y && count <= buttons.length) {
+        return { row: true, tags: index.map((i) => ({ ...buttons[i], h: px(h) })) };
+    }
+    const y = buttons.length > 0 ? buttons[0].y : speech.y;
+    const each = (speech.w - (count - 1) * px(edge)) / Math.max(1, count);
+    return { row: true, tags: index.map((i) => ({ x: speech.x - speech.w / 2 + each / 2 + i * (each + px(edge)), y, w: each, h: px(h) })) };
 }

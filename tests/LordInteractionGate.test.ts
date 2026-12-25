@@ -5,7 +5,8 @@
 import { assert, TestSuite } from './TestRunner';
 import { isLobbyFirstYearTutorial } from '../assets/scripts/ui/core/LobbyPopupGuards';
 import { hasBlockingPopup, LORD_PANEL_YIELD_TO_POPUPS, LordInteractionGate } from '../assets/scripts/ui/core/LordInteractionGate';
-import { lordPanelLayout } from '../assets/scripts/ui/core/LordInteractionLayout';
+import { balancedLines, onboardingLines } from '../assets/scripts/ui/core/OnboardingCardLogic';
+import { lordFloats, lordPanelLayout } from '../assets/scripts/ui/core/LordInteractionLayout';
 import { uiSafeInsets, type UiBox } from '../assets/scripts/ui/kit/UiKitLogic';
 
 export function createLordInteractionGateSuite(): TestSuite {
@@ -108,8 +109,23 @@ export function createLordInteractionGateSuite(): TestSuite {
             assert.isTrue(box.face.x + box.face.w / 2 < box.name.x - box.name.w / 2, '頭像不壓到字');
             assert.isTrue(box.buttons.every((b) => b.h * css >= 43.9 && b.w * css >= 100), '選項大小');
             assert.isTrue(box.speech.h * css >= 44, '台詞至少兩行');
+            const floats = lordFloats(host, insets, css, box, 2);
+            for (const tag of floats.tags) {
+                assert.isTrue(floats.row ? high(tag) <= low(box.speech) + 0.5 : low(tag) >= high(box.panel), '數值小牌不蓋到君主名與台詞');
+                assert.isTrue(high(tag) <= host.height / 2 - insets.top && tag.w * css >= 130, '數值小牌在畫面內、放得下字');
+            }
+            assert.equals(w < h && h > 700, !floats.row);
         });
     }
+
+    suite.test('台詞斷行：最後一行不會只剩一兩個字，開頭括號不留在行尾', () => {
+        const lines = balancedLines('「主公！俺老張等這封信等得嗓子都乾了！」', 17.5 * 16, 16).split('\n');
+        assert.equals(2, lines.length);
+        assert.isTrue(lines[1].length >= 7, lines.join('/'));
+        for (const line of onboardingLines('將換上：火牛陣、【這是一個名字很長的戰法名稱】取代【激勵】', 8.2 * 16, 16).split('\n')) {
+            assert.isFalse(/[「（【]$/.test(line), line);
+        }
+    });
 
     return suite;
 }
