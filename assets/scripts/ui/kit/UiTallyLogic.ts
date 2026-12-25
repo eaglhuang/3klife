@@ -2,6 +2,7 @@
 /** UiTallyLogic — 虎符卡的欄位取捨、排版、列表格數（純函式，不依賴 cc）。 */
 import { TALLY_CARD_HEIGHT, TALLY_CARD_WIDTH } from '../../core/systems/TallyCardFace';
 import { TALLY_TIER_STAR_CAP } from '../../core/systems/TallyCardStyle';
+import type { TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import type { UiBox } from './UiKitLogic';
 import type { TallyCardEvent, TallyCardSize, TallyCardView, TallyRarity } from './UiTallyTypes';
 
@@ -92,6 +93,25 @@ export function tallyGrid(size: 'cell' | 'large' | 'slot', width: number, pxPerC
     const cardWidth = (width - gap * (columns - 1)) / columns;
     const reason = withReason && size === 'cell' ? TALLY_REASON_CSS * pxPerCss : 0;
     return { columns, cardWidth, rowHeight: cardWidth * tallyCardRatio(size) + reason + gap, gap };
+}
+
+export interface TallyFrameSource {
+    path: string;
+    /** 共用暫代框才染色 */
+    tinted: boolean;
+    portrait: boolean;
+}
+
+/** 外框圖依序試哪幾張：直式卡先找直式框，再退到橫式正式框，最後是染色的暫代框 */
+export function tallyFrameSources(size: TallyCardSize, tier: Pick<TallyFrameTierTheme, 'frame' | 'framePortrait'>, placeholder: string): TallyFrameSource[] {
+    const own = size === 'slot' && tier.framePortrait ? [{ path: tier.framePortrait, tinted: false, portrait: true }] : [];
+    const wide = tier.frame ? [{ path: tier.frame, tinted: false, portrait: false }] : [];
+    return [...own, ...wide, { path: placeholder, tinted: true, portrait: false }];
+}
+
+/** 框圖一像素等於多少設計單位：直式框照寬 287 換算，橫式框照高 142，角飾才不會變形或過大 */
+export function tallyFrameScale(width: number, height: number, portrait: boolean): number {
+    return portrait ? width / TALLY_CARD_WIDTH : Math.min(width, height) / TALLY_CARD_HEIGHT;
 }
 
 /** 篩選列從哪裡開始排：放不下＝靠左可滑；放得下就置中，有說明時改靠左、右邊留給說明 */

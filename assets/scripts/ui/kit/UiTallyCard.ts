@@ -5,14 +5,14 @@
  */
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { TALLY_CARD_ART_FALLBACK, TALLY_CARD_HEIGHT } from '../../core/systems/TallyCardFace';
+import { TALLY_CARD_ART_FALLBACK } from '../../core/systems/TallyCardFace';
 import { tallyInfuseBadgeOf, validateTallyCardTheme, type Rgba, type TallyCardTheme } from '../../core/systems/TallyCardStyle';
 import { resolveTallyFrameTier } from '../../core/systems/TallyFrameTier';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { uiBadgeText, UI_KIT } from './UiKitLogic';
 import { uiDrawLock, uiFillMiddle, uiLabel, uiLifetime, uiNode, uiPlace, uiPress, uiPx, uiString, uiWrite } from './UiKitNodes';
 import type { UiHandle, UiText } from './UiKitTypes';
-import { coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyStars, TALLY_REASON_CSS, type TallyPart } from './UiTallyLogic';
+import { coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyFrameScale, tallyFrameSources, tallyStars, TALLY_REASON_CSS, type TallyFrameSource, type TallyPart } from './UiTallyLogic';
 import type { TallyCardEvent, TallyCardOptions, TallyCardView, TallyMatchup } from './UiTallyTypes';
 
 const THEME_PATH = 'ui-spec/tiger-tally-card-theme';
@@ -80,6 +80,7 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
     let artTag = '';
     let frameShown = '';
     let frameSeq = 0;
+    let framePortrait = false;
 
     const emit = (event: TallyCardEvent): void => { if (alive) onEvent(event); };
     const release = uiPress(node, {
@@ -118,20 +119,34 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
         cropArt();
     };
 
+    const fitFrame = (): void => {
+        const height = width * tallyCardRatio(size);
+        const k = tallyFrameScale(width, height, framePortrait);
+        if (k <= 0) return;
+        uiPlace(frame.node, { x: 0, y: 0, w: width / k, h: height / k });
+        frame.node.setScale(k, k, 1);
+    };
+
     const loadFrame = async (skin: TallyCardTheme, tierId: keyof TallyCardTheme['frameTiers']): Promise<void> => {
         if (frameShown === tierId) return;
         frameShown = tierId;
         const seq = ++frameSeq;
         const tier = skin.frameTiers[tierId];
-        const load = (path: string): Promise<SpriteFrame | null> => services().resource.loadSpriteFrame(path, { preferTextureFallback: true }).catch(() => null);
-        const own = tier.frame ? await load(tier.frame) : null;
-        const got = own ?? await load(skin.placeholderFrame);
-        if (!alive || seq !== frameSeq || !got) return;
+        let got: SpriteFrame | null = null;
+        let from: TallyFrameSource | null = null;
+        for (from of tallyFrameSources(size, tier, skin.placeholderFrame)) {
+            got = await services().resource.loadSpriteFrame(from.path, { preferTextureFallback: true }).catch(() => null);
+            if (!alive || seq !== frameSeq) return;
+            if (got) break;
+        }
+        if (!got || !from) return;
         [got.insetLeft, got.insetTop, got.insetRight, got.insetBottom] = skin.sliceBorder;
         frame.sizeMode = Sprite.SizeMode.CUSTOM;
         frame.type = Sprite.Type.SLICED;
         frame.spriteFrame = got;
-        frame.color = color(own ? WHITE : tier.tint);
+        frame.color = color(from.tinted ? tier.tint : WHITE);
+        framePortrait = from.portrait;
+        fitFrame();
     };
 
     const draw = (): void => {
@@ -167,9 +182,7 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
         if (topBand) shade.rect(-w / 2, height / 2 - px(2) - topBand, w, topBand);
         shade.fill();
 
-        const k = Math.min(width, height) / TALLY_CARD_HEIGHT;
-        uiPlace(frame.node, { x: 0, y: 0, w: width / k, h: height / k });
-        frame.node.setScale(k, k, 1);
+        fitFrame();
 
         const troopBox = boxes.troop;
         troop.active = !!troopBox;

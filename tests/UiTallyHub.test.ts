@@ -7,7 +7,7 @@ import {
 import type { HubEntrance, HubSection } from '../assets/scripts/ui/kit/UiHubTypes';
 import type { UiText } from '../assets/scripts/ui/kit/UiKitTypes';
 import {
-    coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyFilterBar, tallyGrid, tallyStars,
+    coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyFilterBar, tallyFrameScale, tallyFrameSources, tallyGrid, tallyStars,
 } from '../assets/scripts/ui/kit/UiTallyLogic';
 import type { TallyCardSize, TallyCardView } from '../assets/scripts/ui/kit/UiTallyTypes';
 import { assert, TestSuite } from './TestRunner';
@@ -63,6 +63,14 @@ export function createUiTallyHubSuite(): TestSuite {
         assert.equals(20, Math.round(tallyGrid('cell', width, 1, true).rowHeight - tallyGrid('cell', width, 1, false).rowHeight));
         const slot = tallyGrid('slot', width, 1, false);
         assert.isTrue(slot.cardWidth >= 78 && slot.cardWidth * 4 + slot.gap * 3 <= width + 0.01);
+    });
+
+    suite.test('外框：只有窄版先找直式框，沒圖退橫式再退染色框；兩種框角飾大小一致', () => {
+        const tried = (size: TallyCardSize, frame: string | null, framePortrait?: string | null): string =>
+            tallyFrameSources(size, { frame, framePortrait }, 'dye').map((s) => `${s.path}${s.tinted ? '*' : ''}`).join();
+        assert.equals('v,h,dye*', tried('slot', 'h', 'v'));
+        assert.equals('h,dye*|dye*|dye*', [tried('cell', 'h', 'v'), tried('slot', null, null), tried('slot', null)].join('|'));
+        assert.equals('1,1', [tallyFrameScale(287, 402, true), tallyFrameScale(287, 142, false)].join());
     });
 
     suite.test('篩選列：只有一顆籤時置中，有說明就靠左並把右邊填滿；放不下時靠左可滑', () => {
