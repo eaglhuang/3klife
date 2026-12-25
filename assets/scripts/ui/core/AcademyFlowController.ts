@@ -1432,15 +1432,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      */
     private _refreshEventPage(snap: Readonly<AcademyStateSnapshot> | null): boolean {
         const page = this._deps.eventPage;
-        const season = snap?.pendingInterrupt === 'SEASON_EVENT' && this._mode === 'interrupt';
-        const school = snap?.pendingInterrupt === 'SCHOOL_EVENT' && this._mode !== 'settling';
-        let view: AcademyEventPageView | null = null;
-        if (page && snap && (season || school)) {
-            const child = this._deps.roster().find((g) => g.id === snap.childId);
-            const artId = child?.portraitKey?.trim() || snap.childId;
-            const target = { gender: child?.gender, age: child?.age };
-            view = academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentChibiOf(artId, target), studentShadowOf(target));
-        }
+        const view = this._eventPageViewNow(snap);
         if (!page || !snap || !view) {
             if (this._eventPageShown) page?.hide();
             this._eventPageShown = false;
@@ -1450,6 +1442,21 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         page.render(view, (action) => { void this._onEventPageAction(action); });
         this._eventPageShown = true;
         return true;
+    }
+
+    /**
+     * 這一刻專用畫面要顯示的內容；不該接手回 null。修業畫面沒開時不接手（快進只跑流程，不能把事件頁蓋在大廳上）。
+     * 修業畫面內容（_refreshSession）比專用畫面先算，所以用這個函式判斷是否讓位，不能看上一次有沒有畫出來。
+     */
+    private _eventPageViewNow(snap: Readonly<AcademyStateSnapshot> | null): AcademyEventPageView | null {
+        if (!this._deps.eventPage || !this._sessionOpen || !snap) return null;
+        const season = snap.pendingInterrupt === 'SEASON_EVENT' && this._mode === 'interrupt';
+        const school = snap.pendingInterrupt === 'SCHOOL_EVENT' && this._mode !== 'settling';
+        if (!season && !school) return null;
+        const child = this._deps.roster().find((g) => g.id === snap.childId);
+        const artId = child?.portraitKey?.trim() || snap.childId;
+        const target = { gender: child?.gender, age: child?.age };
+        return academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentChibiOf(artId, target), studentShadowOf(target));
     }
 
     /** 專用畫面的按鈕：校內事件 opt0／opt1 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */
@@ -1526,7 +1533,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const onboardHint = this._onboardingHint(snap);
         const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageShown,
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageViewNow(snap) !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
             guideSkipAsk: this._guideSkipAsk,
@@ -2666,7 +2673,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageShown,
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageViewNow(snap) !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
             lineText: this._line, shop: this._shop,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,

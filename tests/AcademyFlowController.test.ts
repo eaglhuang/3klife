@@ -10,6 +10,8 @@ import { AcademyActionError } from '../assets/scripts/core/systems/nurture/Acade
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { AcademyEventPage } from '../assets/scripts/ui/coreux/AcademyEventPage';
+import type { UxPage } from '../assets/scripts/ui/coreux/UxPage';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
 import { ACADEMY_FLOW_FALLBACK_ZH_TW, ACADEMY_ORDER, enrollView, sessionView, settleText, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
 import { standaloneAcademyRig, type AcademyApiRig } from './AcademyApiRig';
@@ -157,6 +159,41 @@ async function stepTo(h: Harness, kind: string): Promise<void> {
         }
     }
     throw new Error(`推進不到打斷點 ${kind}`);
+}
+
+/**
+ * 模擬大廳的層級：修業頁在第一次畫修業畫面時建節點、關閉時移除；事件頁用真的 AcademyEventPage（節點只建一次），
+ * 只把 UxPage 換成假節點（cc 替身畫不出來）。layers 由下到上。
+ */
+async function eventScreenHarness(): Promise<{ h: Harness; layers: string[] }> {
+    const layers: string[] = [];
+    const move = (name: string): void => {
+        const i = layers.indexOf(name);
+        if (i >= 0) layers.splice(i, 1);
+        layers.push(name);
+    };
+    const parent = { children: layers };
+    const eventPage = new AcademyEventPage((_parent, name) => {
+        move(name);
+        const node = { isValid: true, parent, setSiblingIndex: () => move(name) };
+        return { node, show: () => {}, hide: () => {}, render: () => {} } as unknown as UxPage;
+    });
+    const h = await harness({ extra: {
+        apply: (host, view) => {
+            host.last = view;
+            if (host === h.session && layers.indexOf('AcademySessionPage') < 0) layers.push('AcademySessionPage');
+        },
+        onSessionClosed: () => {
+            eventPage.hide();
+            const i = layers.indexOf('AcademySessionPage');
+            if (i >= 0) layers.splice(i, 1);
+        },
+        eventPage: {
+            render: (view, onAction) => eventPage.render(parent as never, view, onAction),
+            hide: () => eventPage.hide(),
+        },
+    } });
+    return { h, layers };
 }
 
 /** 一路按「訓練 str → 確認」推進 n 回合 */
@@ -1313,6 +1350,27 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         h.saves.fail = false;
         assert.equals('idle', h.ctrl.mode, '失敗後仍可操作');
         assert.isTrue(await h.ctrl.act({ actionType: 'REST' }), '恢復後可以繼續');
+    });
+
+    suite.test('校內事件：刷新後事件頁在最上層，修業畫面不再畫舊的兩顆鈕', async () => {
+        const { h, layers } = await eventScreenHarness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SCHOOL_EVENT');
+        assert.equals(layers[layers.length - 1], 'AcademyEventPage');
+        const actions = (h.ctrl.sessionReadout!.extra.panel?.buttons ?? []).map((b) => b.action);
+        assert.isFalse(actions.indexOf('eventA') >= 0 || actions.indexOf('eventB') >= 0, `修業畫面仍有舊鈕：${actions.join(',')}`);
+    });
+
+    suite.test('校內事件：離開再回學府，事件頁仍在新建的修業頁之上', async () => {
+        const { h, layers } = await eventScreenHarness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SCHOOL_EVENT');
+        h.ctrl.closeAll();
+        await h.ctrl.openSession();
+        await flush();
+        assert.equals(layers[layers.length - 1], 'AcademyEventPage');
     });
 
     return suite;
