@@ -10,6 +10,7 @@
  */
 import { Color, Graphics, Node, Tween, UIOpacity, UITransform, Vec3, isValid, tween } from 'cc';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
+import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import type { BattleAscendedEvent } from '../runtime/BattleAscensionRuntime';
 import {
@@ -86,7 +87,7 @@ export class BattleHighlightFx {
   private onAscended(e: BattleAscendedEvent): void {
     const d = this.deps;
     d.enqueue(`highlight-ascend:${e.faction}`, () => {
-      this.banner(e.faction, e.generalName, d.t('ui.battle.highlight.ascend.banner', String(e.newRank), e.newRankTitle));
+      this.banner(e.faction, e.generalName, d.t('ui.battle.highlight.ascend.banner', String(e.newRank), generalRankTitle(e.newRank, (key) => d.t(key))));
       const cell = d.generalCell(e.faction);
       if (cell) d.floatAt(cell.lane, cell.depth, d.t('ui.battle.highlight.ascend.float'));
       this.play('ascend', d.footOfGeneral(e.faction));
