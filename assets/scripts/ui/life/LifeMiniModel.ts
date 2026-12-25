@@ -27,8 +27,14 @@ export interface MiniTimedItem {
 export interface MiniWeatherItem extends MiniTimedItem { weather: MiniWeatherKind }
 /** 店裡（或大街）的日常片段 */
 export interface MiniDailyItem extends MiniTimedItem { shop: string }
+/** 習慣成立時不做的狀況 */
+export type HabitSkip = 'quarrel' | 'rain' | 'thunder' | 'working' | 'running' | 'sleeping' | 'praying' | 'resting' | 'mourning' | 'sworn'
+    | 'bookshop' | 'tavern' | 'alone' | 'night' | 'home' | 'study' | 'battle' | 'retreat' | 'ceremony' | 'full';
+/** 武將習慣小動作：bind＝身分代號或個性字樣；at＝要在哪（店 id，或 door＝任一店門口） */
+export interface MiniHabit { id: string; bind: string; intervalSec: number; skip: HabitSkip[]; near?: boolean; at?: string[]; beats: MiniBeat[] }
 export interface MiniFile {
     periodSlots: Record<MiniPeriod, number[]>; items: MiniItem[]; work: MiniWorkItem[]; weather: MiniWeatherItem[]; daily: MiniDailyItem[];
+    habitLords: string[]; habitTypes: Record<StoryPersonality, string[]>; habits: MiniHabit[];
 }
 
 export const MINI_BEAT_SEC = 1.6;
@@ -173,4 +179,61 @@ export function pickTimedMini<T extends MiniTimedItem>(
         }
     }
     return best;
+}
+
+/** 兩個習慣小動作之間至少隔幾秒（全場） */
+export const MINI_HABIT_GAP_SEC = 6;
+/** 女性與學生只用這五種動作 */
+const DEMURE_OPS: readonly string[] = ['still', 'sway', 'squash', 'stretch', 'hop'];
+
+export interface HabitPerson {
+    id: string; personality: StoryPersonality; age?: number; female?: boolean; role?: string;
+    str?: number; int?: number; pol?: number; skills?: Readonly<Record<string, number>>;
+}
+
+const SKILL_IDENTITY: Readonly<Record<string, string>> = {
+    smithing: 'artisan', decoction: 'healer', trading: 'merchant', music_tea: 'musician', singing: 'musician',
+};
+
+/** 身分代號；看不出來回 null（只有個性習慣） */
+export function habitIdentityOf(p: HabitPerson, lords: readonly string[]): string | null {
+    if (lords.indexOf(p.id) >= 0) return 'lord';
+    if (p.age !== undefined && p.age >= 50) return 'elder';
+    if (p.age !== undefined && p.age < 20) return 'student';
+    const best = Object.keys(SKILL_IDENTITY).filter((k) => (p.skills?.[k] ?? 0) >= 2)
+        .sort((x, y) => p.skills![y] - p.skills![x])[0];
+    if (best) return SKILL_IDENTITY[best];
+    if (p.role === 'Combat' || p.role === 'Warrior') return 'warrior';
+    if (p.role === 'Advisor' || p.role === 'Planner' || ((p.int ?? 0) >= 80 && (p.int ?? 0) > (p.str ?? 0))) return 'strategist';
+    return (p.pol ?? 0) >= 70 ? 'official' : null;
+}
+
+/** 這位武將的習慣：身分一個（看得出來才有）＋個性一個；同一人固定 */
+export function habitsOf(file: MiniFile, p: HabitPerson): MiniHabit[] {
+    let seed = 0;
+    for (let i = 0; i < p.id.length; i++) seed = (seed * 31 + p.id.charCodeAt(i)) >>> 0;
+    const names = file.habitTypes[p.personality];
+    const binds = [habitIdentityOf(p, file.habitLords), names[seed % names.length]];
+    const demure = !!p.female || binds[0] === 'student';
+    return file.habits.filter((h) => binds.indexOf(h.bind) >= 0).map((h) => (!demure ? h
+        : { ...h, beats: h.beats.map((b) => ({ ...b, a: b.a.map((op) => (DEMURE_OPS.indexOf(op) >= 0 ? op : 'still')) })) }));
+}
+
+/**
+ * 到點而且沒被略過的習慣；第一次看到只排時間（不立刻做）。
+ * due＝各人各習慣下次可做的時刻（秒），呼叫端保存、不進存檔。
+ */
+export function dueHabit(
+    habits: readonly MiniHabit[], personId: string, facts: ReadonlySet<HabitSkip>, spots: ReadonlySet<string>, hasNear: boolean,
+    now: number, due: Record<string, number>, rnd: () => number,
+): MiniHabit | null {
+    for (const h of habits) {
+        const key = `${personId}|${h.id}`;
+        if (due[key] === undefined) { due[key] = now + h.intervalSec * (0.2 + 0.8 * rnd()); continue; }
+        if (now < due[key] || h.skip.some((s) => facts.has(s))) continue;
+        if (h.near && !hasNear) continue;
+        if (h.at && !h.at.some((a) => spots.has(a))) continue;
+        return h;
+    }
+    return null;
 }

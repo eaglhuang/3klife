@@ -1,0 +1,112 @@
+/**
+ * LifeFestivalPlay — 節慶三選一小互動（純邏輯，不依賴 cc、無顯示文字）
+ *
+ * 元宵猜燈謎、上巳追花瓣、春耕逛三攤。零台詞、不給獎勵與好感、不存檔。
+ */
+import type { CityEmote } from './LifeCityQHeadModel';
+import type { LifeFestivalId } from './LifeFestival';
+import { MINI_BEAT_SEC } from './LifeMiniModel';
+import type { MiniBeat } from './LifeMiniModel';
+
+/** 等玩家選的秒數；加上反應演出整次在 10 秒內 */
+export const FESTIVAL_ASK_SEC = 5;
+export const FESTIVAL_REACT_SEC = 2 * MINI_BEAT_SEC + 0.8;
+
+export interface FestivalRiddle { clue: readonly CityEmote[]; answer: CityEmote; wrong: readonly [CityEmote, CityEmote] }
+
+/** 每三題一批；看圖想「接下來會怎樣」 */
+export const FESTIVAL_RIDDLES: readonly FestivalRiddle[] = [
+    { clue: ['fire', 'fire'], answer: 'sweat', wrong: ['coin', 'music'] },
+    { clue: ['hungry', 'hungry'], answer: 'tear', wrong: ['music', 'fire'] },
+    { clue: ['scroll', 'scroll'], answer: 'sleep', wrong: ['coin', 'fire'] },
+    { clue: ['anger', 'anger'], answer: 'fire', wrong: ['sleep', 'heart'] },
+    { clue: ['coin', 'exclaim'], answer: 'starry', wrong: ['tear', 'sleep'] },
+    { clue: ['scroll', 'question'], answer: 'dizzy', wrong: ['hungry', 'coin'] },
+    { clue: ['heart', 'heart'], answer: 'music', wrong: ['anger', 'tear'] },
+    { clue: ['snicker', 'anger'], answer: 'exclaim', wrong: ['sleep', 'hungry'] },
+    { clue: ['coin', 'hungry'], answer: 'heart', wrong: ['dizzy', 'sleep'] },
+];
+const BATCH = 3;
+
+/** 元宵每三個遊戲年才輪到一次，所以按「第幾次元宵」換批 */
+export function riddlesOfYear(gameYear: number): readonly FestivalRiddle[] {
+    const batches = Math.floor(FESTIVAL_RIDDLES.length / BATCH);
+    const i = Math.floor((Math.floor(gameYear) - 1) / 3) % batches;
+    const b = (i + batches) % batches;
+    return FESTIVAL_RIDDLES.slice(b * BATCH, (b + 1) * BATCH);
+}
+
+export interface FestivalRound {
+    id: LifeFestivalId;
+    /** 元宵的謎面 */
+    clue: readonly CityEmote[];
+    /** 三個按鈕的圖示；上巳是方向箭頭（左、上、右），不用圖示 */
+    options: readonly CityEmote[];
+    /** 正確的按鈕；-1＝沒有對錯 */
+    answer: number;
+}
+
+export const STALL_ICONS: readonly CityEmote[] = ['hungry', 'coin', 'music'];
+
+export function festivalRound(id: LifeFestivalId, gameYear: number, played: number, rnd: () => number): FestivalRound {
+    const slot = (): number => Math.min(2, Math.floor(rnd() * 3));
+    if (id === 'fest_sp_1') {
+        const list = riddlesOfYear(gameYear);
+        const r = list[played % list.length];
+        const answer = slot();
+        const options: CityEmote[] = [...r.wrong];
+        options.splice(answer, 0, r.answer);
+        return { id, clue: r.clue, options, answer };
+    }
+    if (id === 'fest_sp_2') return { id, clue: [], options: [], answer: slot() };
+    return { id, clue: [], options: STALL_ICONS, answer: -1 };
+}
+
+/** 花瓣飄移：t 為 0..1 的進度，回傳相對於起點的位移（單位＝飄移距離）；direction 0 左、1 上、2 右 */
+export function petalAt(direction: number, t: number, seed: number): { x: number; y: number } {
+    const along = Math.max(0, Math.min(1, t));
+    const jitter = Math.sin((along * 2 + seed) * Math.PI) * 0.08;
+    if (direction === 1) return { x: jitter, y: along };
+    return { x: (direction === 0 ? -1 : 1) * along, y: along * 0.25 + jitter };
+}
+
+export interface FestivalOutcome {
+    /** 全場一起演（猜中燈謎） */
+    everyone: boolean;
+    beats: readonly MiniBeat[];
+}
+
+const beat = (op: string, icon = ''): MiniBeat => ({ a: [op], b: [], ia: icon, ib: '' });
+
+const RIDDLE_WRONG: readonly (readonly MiniBeat[])[] = [
+    [beat('fwd', 'exclaim'), beat('squash', 'dizzy')], // 撞上燈籠
+    [beat('sway', 'question'), beat('squash', 'sweat')], // 抓頭冒汗
+    [beat('back'), beat('squash', 'tear')], // 轉身嘆氣
+];
+
+const STALL_SHOWS: readonly (readonly MiniBeat[])[] = [
+    [beat('squash', 'hungry'), beat('hop', 'heart')], // 吃食攤：大口嚐、滿足一跳
+    [beat('fwd', 'question'), beat('spin', 'coin')], // 雜貨攤：端詳、淘到寶轉圈
+    [beat('sway', 'music'), beat('hop2', 'starry')], // 樂攤：跟著搖、蹦跳
+];
+
+/** misses＝這次節慶已猜錯幾次（反應輪替用） */
+export function festivalOutcome(round: FestivalRound, choice: number, misses: number): FestivalOutcome {
+    if (round.id === 'fest_sp_3') return { everyone: false, beats: STALL_SHOWS[choice] };
+    const right = choice === round.answer;
+    if (round.id === 'fest_sp_1') {
+        return right ? { everyone: true, beats: [beat('hop2', 'exclaim'), beat('hop2', 'music')] }
+            : { everyone: false, beats: RIDDLE_WRONG[misses % RIDDLE_WRONG.length] };
+    }
+    return { everyone: false, beats: right ? [beat('sway', 'music'), beat('stretch', 'heart')] : [beat('fwd', 'exclaim'), beat('squash', 'dizzy')] };
+}
+
+export interface FestivalPlayRect { x: number; y: number; w: number; h: number }
+
+/** 底部三個大按鈕（世界中心為原點、左下角座標）；直拿更大 */
+export function festivalButtons(w: number, h: number, bottom: number): FestivalPlayRect[] {
+    const size = h > w ? Math.min(w * 0.29, h * 0.18) : h * 0.2;
+    const gap = size * 0.12;
+    const left = -(3 * size + 2 * gap) / 2;
+    return [0, 1, 2].map((i) => ({ x: left + i * (size + gap), y: bottom, w: size, h: size }));
+}

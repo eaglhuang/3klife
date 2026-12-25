@@ -1,0 +1,98 @@
+/**
+ * LifeFestival — 春季節慶：依遊戲年份輪流、現實節日優先、節慶天氣與還原
+ */
+import { TestSuite, assert } from './TestRunner';
+import { FESTIVAL_ACTS, FESTIVAL_WEATHER, festivalDecor, lifeFestivalOf } from '../assets/scripts/ui/life/LifeFestival';
+import {
+    FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RIDDLES, festivalButtons, festivalOutcome, festivalRound, petalAt, riddlesOfYear,
+} from '../assets/scripts/ui/life/LifeFestivalPlay';
+
+type State = { seasonIndex: number; seatId: string | null; gameYear?: number };
+// 畫面檔用 require 載入，免得把 cc 替身拉進型別檢查
+const { mapWeatherEffects, mapWeatherRains } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as {
+    mapWeatherEffects(state: State, now: Date, search: string | null): readonly string[];
+    mapWeatherRains(state: State, now: Date, search: string | null): boolean;
+};
+
+export function createLifeFestivalSuite(): TestSuite {
+    const suite = new TestSuite('LifeFestival（春季節慶）');
+    const plain = new Date(2026, 11, 24);
+
+    suite.test('春季依遊戲年份輪流，一次一個；其他季節不辦', () => {
+        assert.equals('fest_sp_1,fest_sp_2,fest_sp_3,fest_sp_1', [1, 2, 3, 4].map((y) => lifeFestivalOf(y, 1, plain)).join(','));
+        for (const season of [2, 3, 4]) assert.equals(null, lifeFestivalOf(1, season, plain));
+    });
+
+    suite.test('撞到現實節慶或換季日，以現實日期為準', () => {
+        assert.equals(null, lifeFestivalOf(1, 1, new Date(2027, 1, 20)), '元宵');
+        assert.equals(null, lifeFestivalOf(1, 1, new Date(2027, 1, 4)), '立春');
+        assert.equals('fest_sp_1', lifeFestivalOf(1, 1, new Date(2027, 1, 21)));
+    });
+
+    suite.test('節慶天氣蓋過原本天氣，節慶結束還原', () => {
+        const base = { seasonIndex: 1, seatId: null };
+        const normal = mapWeatherEffects(base, plain, null).join(',');
+        for (const year of [1, 2, 3]) {
+            const id = lifeFestivalOf(year, 1, plain)!;
+            assert.equals(FESTIVAL_WEATHER[id].join(','), mapWeatherEffects({ ...base, gameYear: year }, plain, null).join(','));
+            assert.equals(false, mapWeatherRains({ ...base, gameYear: year }, plain, null));
+        }
+        const summer = { seasonIndex: 2, seatId: null };
+        assert.equals(mapWeatherEffects(summer, plain, null).join(','), mapWeatherEffects({ ...summer, gameYear: 2 }, plain, null).join(','));
+        const spring = new Date(2027, 1, 4);
+        assert.equals(mapWeatherEffects(base, spring, null).join(','), mapWeatherEffects({ ...base, gameYear: 2 }, spring, null).join(','), '撞期不蓋');
+        assert.equals(normal, mapWeatherEffects(base, plain, null).join(','));
+        assert.equals('rain', mapWeatherEffects({ ...base, gameYear: 2 }, plain, '?weather=rain').join(','));
+    });
+
+    suite.test('每個節慶有動作與布置，布置落在街寬內', () => {
+        const ground = { x: -900, y: -300, w: 1800, h: 200 };
+        for (const year of [1, 2, 3]) {
+            const id = lifeFestivalOf(year, 1, plain)!;
+            assert.equals(3, FESTIVAL_ACTS[id].length);
+            const items = festivalDecor(id, ground, 720);
+            assert.equals(true, items.length > 0 && items.every((i) => i.x > ground.x && i.x < ground.x + ground.w));
+        }
+    });
+
+    suite.test('燈謎至少 9 題、每次元宵換一批、答案在選項裡', () => {
+        assert.equals(true, FESTIVAL_RIDDLES.length >= 9);
+        assert.equals(FESTIVAL_RIDDLES.length, new Set(FESTIVAL_RIDDLES.map((r) => r.clue.join('+'))).size);
+        const key = (year: number): string => riddlesOfYear(year).map((r) => r.answer).join(',');
+        assert.equals(3, new Set([key(1), key(4), key(7)]).size);
+        assert.equals(key(1), key(10), '輪完從頭');
+        for (const roll of [0, 0.5, 0.99]) {
+            const round = festivalRound('fest_sp_1', 1, 1, () => roll);
+            assert.equals(riddlesOfYear(1)[1].answer, round.options[round.answer]);
+            assert.equals(3, new Set(round.options).size);
+        }
+    });
+
+    suite.test('猜中全場連跳；猜錯三種反應輪替', () => {
+        const round = festivalRound('fest_sp_1', 1, 0, () => 0);
+        assert.equals(true, festivalOutcome(round, round.answer, 0).everyone);
+        const wrong = [0, 1, 2].map((m) => JSON.stringify(festivalOutcome(round, 1, m).beats));
+        assert.equals(3, new Set(wrong).size);
+    });
+
+    suite.test('花瓣飄的方向就是答案', () => {
+        for (const roll of [0, 0.5, 0.99]) {
+            const round = festivalRound('fest_sp_2', 2, 0, () => roll);
+            const end = petalAt(round.answer, 1, 0);
+            const seen = end.x < -0.5 ? 0 : end.x > 0.5 ? 2 : end.y > 0.5 ? 1 : -1;
+            assert.equals(round.answer, seen);
+            assert.equals(false, JSON.stringify(festivalOutcome(round, seen, 0)) === JSON.stringify(festivalOutcome(round, (seen + 1) % 3, 0)));
+        }
+    });
+
+    suite.test('三個攤位各演各的；一次在 10 秒內；直拿按鈕更大且在畫面內', () => {
+        const round = festivalRound('fest_sp_3', 3, 0, () => 0);
+        assert.equals(3, new Set([0, 1, 2].map((i) => JSON.stringify(festivalOutcome(round, i, 0).beats))).size);
+        assert.equals(true, FESTIVAL_ASK_SEC + FESTIVAL_REACT_SEC <= 10);
+        const tall = festivalButtons(720, 1280, -500);
+        assert.equals(true, tall[0].w > festivalButtons(1280, 720, -250)[0].w);
+        assert.equals(true, tall[0].x >= -360 && tall[2].x + tall[2].w <= 360);
+    });
+
+    return suite;
+}

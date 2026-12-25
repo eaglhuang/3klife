@@ -125,7 +125,7 @@ import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHe
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
 import miniJson from '../../../../resources/data/life-mini-interactions.json';
-import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHER_GAP_SEC, pickTimedMini, pickWorkMini, timedItemsAt, weatherPoolOf } from '../LifeMiniModel';
+import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHER_GAP_SEC, MINI_HABIT_GAP_SEC, dueHabit, habitsOf, pickTimedMini, pickWorkMini, timedItemsAt, type HabitSkip, weatherPoolOf } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
 import { personalityFrom } from '../LifeStoryFlow';
 import { relationKindOf } from '../StreetPairMenuModel';
@@ -200,6 +200,11 @@ import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { StreetWeather, mapWeatherEffects, mapWeatherRains, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
+import { FESTIVAL_ACTS, festivalDecor, lifeFestivalOf } from '../LifeFestival';
+import type { LifeFestivalId } from '../LifeFestival';
+import { LifeFestivalDecor } from './LifeFestivalDecor';
+import { LifeFestivalGame } from './LifeFestivalGame';
+import type { FestivalGameHost } from './LifeFestivalGame';
 import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
 import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
 import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
@@ -552,7 +557,7 @@ export class LifeProtoScene extends Component {
     private mini: {
         player: LifeMiniPlayer; street: boolean; scene: string; slotSeq: number;
         /** 天氣行為／日常片段：天氣池與演員 */
-        ambient?: { pool: string | null; ids: readonly string[] };
+        ambient?: { pool: string | null; ids: readonly string[]; habit?: boolean };
         /** 打工情境演完（含被打斷）要做的事 */
         onDone?: () => void;
     } | null = null;
@@ -561,6 +566,9 @@ export class LifeProtoScene extends Component {
     private weatherClock = 0;
     private weatherWait = MINI_WEATHER_GAP_SEC;
     private readonly weatherLastAt: Record<string, number> = Object.create(null);
+    private habitWait = MINI_HABIT_GAP_SEC;
+    /** 各人各習慣下次可做的時刻；不進存檔 */
+    private readonly habitDue: Record<string, number> = Object.create(null);
     /** 剛滑過街道的剩餘秒數：滑動中不開新的天氣行為 */
     private panQuiet = 0;
     private miniRecent: string[] = [];
@@ -603,6 +611,9 @@ export class LifeProtoScene extends Component {
     private startQuarter = 1;
     private slotSeq = 0;
     private readonly streetWeather = new StreetWeather();
+    private readonly festivalLayer = new StreetWeather();
+    private readonly festivalArt = new LifeFestivalDecor();
+    private readonly festivalGame = new LifeFestivalGame(this.festivalArt);
     /** 大街補位名單（進街與換時段時重算，同一時段內不變） */
     private streetFillSet = new Set<string>();
     /** 玩家在店內時段跨到打烊：等面板關了再回大街；倒數中則是先顯示「打烊了」 */
@@ -2330,15 +2341,53 @@ export class LifeProtoScene extends Component {
         return {
             seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1,
             seatId: services().session.playerHallMapSeat,
+            gameYear: services().session.gameTime.currentYear,
         };
     }
 
+    /** 本季此刻的節慶（跟天氣同一份年份與季節） */
+    private festivalNow(): LifeFestivalId | null {
+        const s = this.weatherState();
+        return lifeFestivalOf(s.gameYear!, s.seasonIndex, new Date());
+    }
+
+    /** 節慶布置只在戶外大街；換季、撞現實節日就拆掉 */
+    private syncFestivalDecor(): void {
+        const id = this.isPlayerStreet() ? this.festivalNow() : null;
+        const key = id ? `${id}|${this.w}|${this.h}|${this.worldW}` : '';
+        this.festivalLayer.sync(!!id, key, () => this.festivalArt.mount(this.worldNode, festivalDecor(id!, this.layout.ground, this.h)));
+    }
+
     /** 天氣只在戶外大街；進店、對話、小遊戲或任何疊層開著就拆掉 */
+    /** 節慶三選一：只在大街、畫面沒被佔住時出現 */
+    private tickFestivalGame(dt: number): void {
+        const open = this.isPlayerStreet() && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
+            && !this.story?.isPerforming() && !this.storyZoom && !this.radial?.isOpen && Object.keys(this.storyHold).length === 0;
+        const released = this.festivalGame.tick(dt, open ? this.festivalNow() : null, services().session.gameTime.currentYear, () => this.festivalHost());
+        for (const id of released) {
+            const a = this.actors.find((x) => x.id === id);
+            if (a) a.clip = '';
+        }
+    }
+
+    private festivalHost(): FestivalGameHost {
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        return {
+            parent: this.node, w: this.w, h: this.h, bottom: find.y + find.h + 12, reduceMotion: loadReduceMotionPref(),
+            cast: () => this.freeStreetActors(streetMotionField(this.layout, this.w, this.h, this.panX))
+                .filter((a) => !this.inAmbientMini(a.id))
+                .map((a) => {
+                    const stage = this.streetStageActor(a);
+                    return { id: a.id, stage: { ...stage, pose: (pose, facing) => { if (pose) { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); } stage.pose(pose, facing); } } };
+                }),
+        };
+    }
+
     private syncStreetWeather(): void {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
         if (!show) this.streetWeatherFx = [];
-        const key = show ? `${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
+        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
         const node = this.streetWeather.sync(show, key, () => {
             // 粒子與街上行為用同一份結果
             this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
@@ -5148,6 +5197,7 @@ export class LifeProtoScene extends Component {
         this.story?.tickStory(dt);
         this.tickMini(dt);
         this.tickAmbientMini(dt);
+        this.tickHeroHabit(dt);
         this.tickShowEntry(dt);
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
@@ -5163,6 +5213,8 @@ export class LifeProtoScene extends Component {
         this.refreshSwipeHint();
         this.updateOverlays(dt);
         this.syncStreetWeather();
+        this.syncFestivalDecor();
+        this.tickFestivalGame(dt);
 
         this.sortAcc += dt;
         if (this.sortAcc > 0.3) {
@@ -5543,7 +5595,7 @@ export class LifeProtoScene extends Component {
 
     /** 兩人走到一起：這個時段有適合的小互動就演，沒有就照舊閒聊 */
     private startStreetMini(aId: string, bId: string): void {
-        if (this.mini?.ambient) return;
+        if (this.festivalGame.busy || (this.mini?.ambient && !this.mini.ambient.habit)) return;
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
@@ -5556,6 +5608,8 @@ export class LifeProtoScene extends Component {
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
+        if (this.festivalGame.busy) return;
+        if (this.mini?.ambient) this.stopMini(); // 玩家點的優先
         if (!pick || !a || !b || this.mini) return;
         const player = this.playMini(this.streetStageActor(a), this.streetStageActor(b), a.walker.x <= b.walker.x ? 1 : -1, pick, true, false);
         if (!player.ask()) this.stopMini();
@@ -5565,6 +5619,7 @@ export class LifeProtoScene extends Component {
     /** 店內：play＝演一場；否則是點台詞泡泡直接出三選一 */
     private startShopMini(speaker?: string): void {
         const layer = this.venueFigures;
+        if (this.mini?.ambient) this.stopMini();
         if (!layer || this.mini || !this.isShopInterior()) return;
         const shown = layer.shownIds();
         const pick = this.pickMiniFor(this.practiceSceneId, speaker ? [speaker, ...shown.filter((id) => id !== speaker).slice(0, 1)] : shown);
@@ -5610,6 +5665,7 @@ export class LifeProtoScene extends Component {
 
     /** 大街上正在演天氣行為／日常片段而站定的人 */
     private inAmbientMini(id: string): boolean {
+        if (this.festivalGame.holds(id)) return true;
         return !!this.mini?.ambient && this.practiceSceneId === STREET_SCENE_ID && this.mini.ambient.ids.indexOf(id) >= 0;
     }
 
@@ -5642,8 +5698,100 @@ export class LifeProtoScene extends Component {
 
     /** 大街或店裡現在可以演天氣行為／日常片段嗎（拖曳、長按、彈窗、劇情中都不行） */
     private ambientStageClear(): boolean {
-        return (this.isPlayerStreet() || this.isShopInterior()) && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
+        return !this.festivalGame.busy && (this.isPlayerStreet() || this.isShopInterior()) && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
             && !this.story?.isPerforming() && !this.storyZoom && !this.radial?.isOpen && Object.keys(this.storyHold).length === 0;
+    }
+
+    /** 大街上沒在忙、畫面裡看得到的人 */
+    private freeStreetActors(field: MotionField): Actor[] {
+        const chat = this.motion.chat;
+        return this.actors.filter((a) => a.view.root.active && a.sceneId === STREET_SCENE_ID && a.arrived
+            && !this.streetOverflow.has(a.id) && a.id !== this.insideId && a.id !== this.habits.active?.id
+            && a !== this.grabbedActor && a !== this.escortActor && a !== this.workActing
+            && !this.greeting[a.id] && !this.gestures[a.id] && a.id !== chat?.aId && a.id !== chat?.bId
+            && !hasLifeBubble(a.view.root) && a.walker.x >= field.viewL && a.walker.x <= field.viewR);
+    }
+
+    /** 習慣小動作：一次一人，照各自的 intervalSec 與略過狀況；零台詞、不給獎勵、不存檔 */
+    private tickHeroHabit(dt: number): void {
+        if (this.mini || this.panQuiet > 0 || this.shopMiniIn > 0 || !this.ambientStageClear()) return;
+        this.habitWait -= dt;
+        if (this.habitWait > 0) return;
+        this.habitWait = 1;
+        const inShop = this.isShopInterior();
+        const scene = this.practiceSceneId;
+        const field = inShop ? null : streetMotionField(this.layout, this.w, this.h, this.panX);
+        const free = field ? this.freeStreetActors(field) : [];
+        const ids = inShop ? this.venueFigures?.shownIds() ?? [] : free.map((a) => a.id);
+        const file = miniJson as unknown as MiniFile;
+        for (const id of ids) {
+            const a = this.actors.find((x) => x.id === id);
+            if (!a || a === this.workActing) continue;
+            // 旁邊的人（店裡＝同店任何人；大街＝兩個身寬內）
+            const mate = field
+                ? free.find((o) => o !== a && Math.abs(o.walker.x - a.walker.x) <= field.bodyW(a.walker.y) * 2)?.id
+                : ids.find((o) => o !== id);
+            const spots = new Set<string>([scene]);
+            if (field) {
+                const reach = field.bodyW(a.walker.y) * 1.5;
+                if (field.doors.some((x) => Math.abs(x - a.walker.x) <= reach)) spots.add('door');
+                for (const c of this.layout.cells) if (Math.abs(c.cell.x + c.cell.w / 2 - a.walker.x) <= reach) spots.add(c.sceneId);
+            } else spots.add('door');
+            const habit = dueHabit(habitsOf(file, this.habitPersonOf(a)), id, this.habitFactsOf(a, !!mate), spots, !!mate,
+                this.weatherClock, this.habitDue, Math.random);
+            if (!habit) continue;
+            const stage = field ? this.streetStageActor(a) : this.venueFigures?.stageActor(id);
+            if (!stage) continue;
+            if (field) { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
+            const other = mate ? this.actors.find((x) => x.id === mate) : undefined;
+            const facing: 1 | -1 = !mate ? (field ? a.dir : 1)
+                : field && other ? (a.walker.x <= other.walker.x ? 1 : -1) : this.venueFigures!.facingOf(id, mate);
+            const player = new LifeMiniPlayer({ a: stage, facingA: facing, beats: habit.beats, reduceMotion: loadReduceMotionPref(), panel: () => null });
+            this.mini = { player, street: false, scene, slotSeq: this.slotSeq, ambient: { pool: null, ids: [id], habit: true } };
+            if (inShop) this.venueFigures!.quiet = true;
+            this.habitDue[`${id}|${habit.id}`] = this.weatherClock + habit.intervalSec;
+            this.habitWait = MINI_HABIT_GAP_SEC;
+            return;
+        }
+    }
+
+    private habitPersonOf(a: Actor): Parameters<typeof habitsOf>[1] {
+        const realId = this.realIdOfActor(a.id);
+        const g = (generalsJson as unknown as { id: string; age?: number; gender?: string; role?: string; str?: number; int?: number; pol?: number }[])
+            .find((x) => x.id === realId);
+        let skills: Readonly<Record<string, number>> | undefined;
+        try { skills = services().session.lifeSkills.levels(realId); } catch { /* 開發原型沒有存檔服務 */ }
+        return {
+            id: realId, personality: personalityFrom(this.rosterPersonalityOf(a.id)),
+            age: g?.age, female: g?.gender === '女', role: g?.role, str: g?.str, int: g?.int, pol: g?.pol, skills,
+        };
+    }
+
+    private habitFactsOf(a: Actor, hasMate: boolean): Set<HabitSkip> {
+        const facts = this.routineFactsOf(a.id);
+        const scene = this.practiceSceneId;
+        const on = new Set<HabitSkip>();
+        const add = (k: HabitSkip, hit: boolean | undefined): void => { if (hit) on.add(k); };
+        const night = slotOfSeq(this.slotSeq) === 7;
+        add('quarrel', facts.quarrel);
+        add('sworn', facts.sworn);
+        add('rain', facts.rain);
+        add('thunder', this.streetWeatherFx.indexOf('lightning') >= 0);
+        add('running', !this.isShopInterior() && a.clip === 'run');
+        add('resting', a.clip === 'sit');
+        add('night', night);
+        add('sleeping', night && a.clip === 'sit');
+        add('alone', !hasMate);
+        add('bookshop', scene === 'mkt_bookshop');
+        add('tavern', scene === 'mkt_tavern');
+        add('home', scene.indexOf('home_') === 0);
+        add('study', scene === 'gov_library');
+        add('praying', scene.indexOf('temple') >= 0 || scene.indexOf('shrine') >= 0);
+        try {
+            const season = this.absSeason();
+            add('mourning', services().session.lifeFileOf(this.realIdOfActor(a.id)).events.some((e) => e.season === season && e.type === 'kinDeath'));
+        } catch { /* 開發原型沒有存檔服務 */ }
+        return on;
     }
 
     /** 照冷卻偶爾演一次：大街＝天氣行為＋大街日常；店裡＝該店日常（在場沒人就不演） */
@@ -5659,22 +5807,18 @@ export class LifeProtoScene extends Component {
             const shown = inShop ? this.venueFigures?.shownIds() ?? [] : null;
             const taken = running.ids.some((id) => (shown ? shown.indexOf(id) < 0
                 : !!this.greeting[id] || !this.actors.some((a) => a.id === id && a.view.root.active)));
-            if (running.pool !== pool || taken || !this.ambientStageClear()) this.stopMini();
+            if ((!running.habit && running.pool !== pool) || taken || !this.ambientStageClear()) this.stopMini();
             return;
         }
         if (this.mini || this.panQuiet > 0 || !this.ambientStageClear()) return;
-        const items = timedItemsAt(miniJson as unknown as MiniFile, scene, pool);
+        const festival = inShop ? null : this.festivalNow();
+        const items = timedItemsAt(miniJson as unknown as MiniFile, scene, pool).concat(festival ? FESTIVAL_ACTS[festival] : []);
         if (items.length === 0 || (inShop && this.shopMiniIn > 0)) return;
         this.weatherWait -= dt;
         if (this.weatherWait > 0) return;
         this.weatherWait = 1; // 這次挑不到人，一秒後再看
         const field = inShop ? null : streetMotionField(this.layout, this.w, this.h, this.panX);
-        const chat = this.motion.chat;
-        const free = !field ? [] : this.actors.filter((a) => a.view.root.active && a.sceneId === STREET_SCENE_ID && a.arrived
-            && !this.streetOverflow.has(a.id) && a.id !== this.insideId && a.id !== this.habits.active?.id
-            && a !== this.grabbedActor && a !== this.escortActor && a !== this.workActing
-            && !this.greeting[a.id] && !this.gestures[a.id] && a.id !== chat?.aId && a.id !== chat?.bId
-            && !hasLifeBubble(a.view.root) && a.walker.x >= field.viewL && a.walker.x <= field.viewR);
+        const free = field ? this.freeStreetActors(field) : [];
         const of = (id: string): Actor => free.find((a) => a.id === id)!;
         const ids = inShop ? this.venueFigures?.shownIds() ?? [] : free.map((a) => a.id);
         const pick = pickTimedMini(
@@ -5870,6 +6014,8 @@ export class LifeProtoScene extends Component {
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
+        step('festivalGame.stop', () => this.festivalGame.stop());
+        step('festivalArt.release', () => this.festivalArt.release());
         step('mini.stop', () => this.stopMini());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });

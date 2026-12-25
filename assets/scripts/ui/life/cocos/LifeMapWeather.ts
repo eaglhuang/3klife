@@ -9,6 +9,7 @@ import { parseForcedWeather, resolveAmbientPlan } from '../../../core/systems/Am
 import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
 import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../../core/systems/HallWeather';
 import { AmbientWeatherLayer } from '../../components/AmbientWeatherLayer';
+import { FESTIVAL_WEATHER, lifeFestivalOf } from '../LifeFestival';
 import { newUiNode } from './LifeUiKit';
 
 export interface MapWeatherState {
@@ -16,13 +17,19 @@ export interface MapWeatherState {
     readonly seasonIndex: number;
     /** 出身地（GameSession.playerHallMapSeat） */
     readonly seatId: string | null;
+    /** 遊戲年份；有給才算節慶 */
+    readonly gameYear?: number;
 }
 
 export function mapWeatherEffects(state: MapWeatherState, now: Date, search: string | null): readonly AmbientKind[] {
     const dateKey = hallWeatherDateKey(now);
     const { seasonIndex, seatId } = state;
+    const forced = parseForcedWeather(search);
+    // 節慶天氣最高優先（網址 ?weather= 是測試用，仍可蓋過）
+    const festival = forced === null && state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now) : null;
+    if (festival) return FESTIVAL_WEATHER[festival];
     const weather = deriveHallWeather({ province: hallWeatherProvince(seatId), seasonIndex, dateKey });
-    return resolveAmbientPlan({ weather, seasonIndex, dateKey, forced: parseForcedWeather(search) }).effects;
+    return resolveAmbientPlan({ weather, seasonIndex, dateKey, forced }).effects;
 }
 
 /** 大街此刻畫面上有沒有下雨；作息躲雨與畫面粒子同一份結果 */
