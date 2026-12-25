@@ -27,13 +27,12 @@ export function createLifeUnshownWorkSuite(): TestSuite {
         assert.isTrue(!/workDesk|settleWork|\.work\(|purse/i.test(body));
     });
 
-    suite.test('結果與補看共用領獎畫面；說話頁與領獎時找人鈕讓位', () => {
+    suite.test('結果與補看共用領獎畫面；領獎時找人鈕讓位', () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeProtoScene.ts'), 'utf8');
         const from = src.indexOf('private showWorkResult');
         const body = src.slice(from, src.indexOf('private flushUnshownWork', from));
         assert.isTrue(body.indexOf('workWageNotice(') > 0 && body.indexOf('new RewardScreen(') > 0);
         assert.isTrue(!/workDesk|settleWork|\.work\(|purse/i.test(body));
-        assert.isTrue(src.indexOf('this.findBlocked() || !!this.talk') > 0);
         assert.isTrue(src.indexOf('!!this.grabbedActor || !!this.workReward') > 0);
     });
 

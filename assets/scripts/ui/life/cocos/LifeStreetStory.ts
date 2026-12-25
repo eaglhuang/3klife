@@ -7,7 +7,7 @@
  * 只負責畫面：字串、底圖路徑、交情字都由呼叫端給（這裡不碰 i18n）。
  */
 import { Node } from 'cc';
-import { figureStoryScreen, storyFreeRect, type FigureStoryPerson, type FigureStoryView } from '../../coreux/FigureStoryLayout';
+import { figureStoryScreen, storyFreeRect, storyPanelRect, type FigureStoryPerson, type FigureStoryView } from '../../coreux/FigureStoryLayout';
 import { UxPage } from '../../coreux/UxPage';
 
 export interface StreetStoryOptions {
@@ -81,6 +81,14 @@ export class LifeStreetStory {
         if (!r) return null;
         const k = frame.scale;
         return { left: r.x * k - width / 2, top: height / 2 - r.y * k, w: r.w * k, h: r.h * k };
+    }
+
+    /** 對話框（含選項鈕）佔的位置（畫面中心為原點、左下角座標）；關了回 null */
+    public panelRect(): { x: number; y: number; w: number; h: number } | null {
+        if (this.closed || !this.root.isValid) return null;
+        const { width, height, insets } = this.page.size();
+        const { frame, items } = figureStoryScreen(width, height, this.view(), insets);
+        return storyPanelRect(items, frame.scale, width, height);
     }
 
     private view(): FigureStoryView {

@@ -253,6 +253,12 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     return { frame: f, items: out };
 }
 
+/** 對話框的畫面矩形（畫面中心為原點、y 向上、左下角）；沒有對話框回 null */
+export function storyPanelRect(items: readonly UxItem[], scale: number, width: number, height: number): { x: number; y: number; w: number; h: number } | null {
+    const p = items.find((d): d is UxBox => d.k === 'box' && d.style === 'panel');
+    return p ? { x: p.x * scale - width / 2, y: height / 2 - (p.y + p.h) * scale, w: p.w * scale, h: p.h * scale } : null;
+}
+
 /** 劇情畫面的空處（邏輯單位，左上為原點）：需求條放這裡。上緣＝標題列底；下緣＝對話框上緣再往上 40；
  *  左緣＝左側人物欄右緣。放不下（寬或高 ≤ 0）回傳 null。 */
 export function storyFreeRect(items: readonly UxItem[], frame: UxFrame): UxRect | null {

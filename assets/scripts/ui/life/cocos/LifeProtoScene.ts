@@ -2250,8 +2250,7 @@ export class LifeProtoScene extends Component {
         if (!btn || !this.built) return;
         const shown = findButtonVisible({
             street: !!this.opts.visit,
-            // 說話頁（蓋版）底部是對話鈕，找人鈕讓位
-            blocked: this.findBlocked() || !!this.talk,
+            blocked: this.findBlocked(),
             drawerOpen: this.panelCtrl.getView().open,
             openNames: this.openPageNames(),
         });
@@ -2266,6 +2265,9 @@ export class LifeProtoScene extends Component {
                 const page = this.node.getChildByName(n);
                 if (page && FIND_BUTTON_SHOW_PAGES.indexOf(n) >= 0) this.collectButtonRects(page, avoid);
             });
+            // 說話頁：找人鈕移到對話框上方，不蓋選項鈕與台詞
+            const talkBox = this.talk?.panelRect();
+            if (talkBox) avoid.push(talkBox);
             if (this.mindPanelOpen() && this.mindPanel) avoid.push(...this.mindPanel.occupiedRects());
             // 店內的練習木牌貼近底部，找人鈕讓開不蓋住
             if (this.isShopInterior()) {
