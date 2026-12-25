@@ -1,8 +1,7 @@
 /**
- * 【待修重現，目前會紅】大牢「招降」連按兩次：第一次失敗、存檔還沒寫完，第二次又擲一次，把人招進來。
+ * 大牢「招降」連按與重擲。已裁定的規則：第一次不必先探望；失敗後要再探望一次才能再勸。
  *
- * 程式註解寫的是「失敗需再探望才能再勸」，但 PrisonCellPanel 沒有忙碌旗標，
- * GameSession.persuadeImprisoned 也沒檢查探望次數（慢慢按第二次同樣能再擲，見最後一個案例）。
+ * aff1642871：連按與依序按都能再擲。0f290d0193：連按已擋，依序按仍能再擲（權威端缺檢查）。
  *
  * 真的：PrisonCellPanel、PrisonCellController、GameSession、PlayerSaveService。
  * 假的：俘虜資料、亂數、畫面宿主、儲存後端（用 setTimeout 模擬 IndexedDB）。
@@ -21,7 +20,7 @@ class SlowStorage extends MemoryStorageAdapter {
     }
 }
 
-async function rig() {
+async function rig(rolls: number[] = [0.999, 0]) {
     const { PrisonCellPanel } = require('../../assets/scripts/ui/core/PrisonCellPanel');
     const session = new GameSession(3);
     session.setRosterStore(new InMemoryRosterStore([]));
@@ -29,12 +28,11 @@ async function rig() {
     (session as any)._prison = {
         ...session.prison,
         prisoners: [{
-            targetUid: 'p1', targetName: '俘虜甲', visits: 3, yieldPerSeason: { intel: 5, resource: 50 }, imprisonedSeason: 0,
+            targetUid: 'p1', targetName: '俘虜甲', visits: 0, yieldPerSeason: { intel: 5, resource: 50 }, imprisonedSeason: 0,
             target: { id: 'p1', name: '俘虜甲', faction: 'enemy', gender: '男', cha: 50, int: 50, pol: 50, luk: 50, str: 80, lea: 80, hp: 100, sp: 100 },
         }],
     };
-    // 第一擲必失敗、第二擲必成功
-    const rolls = [0.999, 0];
+    // 預設：第一擲必失敗、第二擲必成功
     let used = 0;
     session.setRandomSource(() => rolls[used++] ?? 0.999);
     const panel: any = new PrisonCellPanel({
@@ -47,6 +45,7 @@ async function rig() {
     const recruit = (): Promise<void> => panel._rowAction(0, (uid: string) => panel._controller.recruit(uid));
     return {
         recruit,
+        visit: () => session.visitPrisoner('p1'),
         rolls: () => used,
         joined: () => session.roster.some((g) => g.id === 'p1'),
     };
@@ -80,6 +79,25 @@ export function createPrisonRecruitDoubleClickReproSuite(): TestSuite {
         await r.recruit();
         console.log(`    依序按兩次 rolls=${r.rolls()} joined=${r.joined()}`);
         assert.equals(1, r.rolls());
+    });
+
+    suite.test('失敗後探望一次：可以再勸', async () => {
+        const r = await rig();
+        await r.recruit();
+        await r.visit();
+        await r.recruit();
+        assert.equals(2, r.rolls());
+        assert.equals(true, r.joined());
+    });
+
+    suite.test('探望一次只換一次機會：再失敗後沒探望不能勸', async () => {
+        const r = await rig([0.999, 0.999, 0]);
+        await r.recruit();
+        await r.visit();
+        await r.recruit();
+        await r.recruit();
+        assert.equals(2, r.rolls());
+        assert.equals(false, r.joined());
     });
 
     return suite;

@@ -14,12 +14,19 @@ function rig(options: ConfirmGateOptions = {}) {
 export function createConfirmGateSuite(): TestSuite {
     const suite = new TestSuite('ConfirmGate');
 
-    suite.test('第一下只待確認；間隔內的第二下不算', () => {
+    suite.test('第一下只待確認；太快的第二下不算，並重新起算', () => {
         const { at } = rig();
         assert.equals('armed', at(1000));
         assert.equals('ignored', at(1350));
-        assert.equals('ignored', at(1000 + CONFIRM_MIN_GAP_MS - 1));
-        assert.equals('confirmed', at(1000 + CONFIRM_MIN_GAP_MS));
+        assert.equals('ignored', at(1350 + CONFIRM_MIN_GAP_MS - 1));
+        assert.equals('confirmed', at(1350 + CONFIRM_MIN_GAP_MS * 2 - 1));
+    });
+
+    suite.test('連點 10 下（每 150ms）0 次成交；停手 900ms 再按才 1 次', () => {
+        const { at } = rig({ expireMs: 5000 });
+        const results = Array.from({ length: 10 }, (_, i) => at(1000 + i * 150));
+        assert.equals(0, results.filter((r) => r === 'confirmed').length);
+        assert.equals('confirmed', at(1000 + 9 * 150 + 900));
     });
 
     suite.test('成交後清掉：下一下重新確認', () => {

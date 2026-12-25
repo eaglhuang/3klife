@@ -1,4 +1,4 @@
-// 「按兩次才成交」的共用確認閘：確認出現後 minGapMs 內的第二下不算數。純邏輯，不依賴 cc。
+// 「按兩次才成交」的共用確認閘：要停手滿 minGapMs 再按才成交，連打永遠不成交。純邏輯，不依賴 cc。
 // 同一時間只記一個待確認項目；key 要帶上「這筆買什麼」，項目換了（例如列表遞補）就得重新確認。
 
 export const CONFIRM_MIN_GAP_MS = 800;
@@ -8,7 +8,7 @@ export type ConfirmPress = 'armed' | 'ignored' | 'confirmed';
 
 export interface ConfirmGateOptions {
     minGapMs?: number;
-    /** 待確認多久後失效；0＝不失效（靠 cancel 清掉） */
+    /** 最後一下之後多久失效；0＝不失效（靠 cancel 清掉） */
     expireMs?: number;
     now?: () => number;
 }
@@ -36,8 +36,11 @@ export class ConfirmGate {
             this._armedAt = now;
             return 'armed';
         }
-        // 被擋的按壓不重新起算，連打的人過了 minGapMs 仍會成交
-        if (elapsed < this._minGapMs) return 'ignored';
+        // 太快的那一下重新起算：狂點的人不該在 minGapMs 之後自動成交
+        if (elapsed < this._minGapMs) {
+            this._armedAt = now;
+            return 'ignored';
+        }
         this._key = null;
         return 'confirmed';
     }

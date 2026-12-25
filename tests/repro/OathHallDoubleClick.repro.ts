@@ -53,7 +53,7 @@ async function taps(times: number[], act: () => Promise<unknown>): Promise<numbe
 
 export function createOathHallDoubleClickSuite(): TestSuite {
     const suite = new TestSuite('量測：結義堂連按');
-    for (const [affinity, times, cost] of [[0, [0], 1], [0, [0, 150], 1], [0, [0, 350], 2], [90, [0, 350], 2]] as const) {
+    for (const [affinity, times, cost] of [[0, [0], 1], [0, [0, 150], 1], [0, [0, 350], 2], [90, [0, 350], 2], [100, [0], 1]] as const) {
         suite.test(`擺酒（好感 ${affinity}）${times.join('/')}ms：扣杜康 ${cost}`, async () => {
             const r = await rig(affinity);
             const n = await taps([...times], () => r.ctrl.banquet());
