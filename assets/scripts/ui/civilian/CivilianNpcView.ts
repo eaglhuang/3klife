@@ -206,6 +206,16 @@ export class CivilianNpcView {
         this.body.setScale(sx, sy, 1);
     }
 
+    /** 左右翻面：只翻頭像，字形不鏡像 */
+    setFlip(flip: boolean): void {
+        this.avatarNode.setScale(flip ? -1 : 1, 1, 1);
+    }
+
+    /** 回到沒彈跳的原樣（演小片段時由播放器控制縮放） */
+    rest(): void {
+        this.body.setScale(1, 1, 1);
+    }
+
     setVisible(visible: boolean): void {
         this.root.active = visible;
     }

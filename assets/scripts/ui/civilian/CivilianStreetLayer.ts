@@ -12,6 +12,7 @@ import { Layers, Node, resources, SpriteFrame, Texture2D } from 'cc';
 import { CivilianNpcView } from './CivilianNpcView';
 import { passerbyHome01 } from './PasserbyTalkModel';
 import type { TalkRect } from './PasserbyTalkModel';
+import type { MiniStageActor } from '../life/cocos/LifeMiniPlayer';
 
 /** 路人層參數（provisional） */
 export const CIVILIAN_STREET = {
@@ -68,6 +69,8 @@ interface Walker {
     /** 站第幾排（0～2，越大越靠後） */
     lane: number;
     talking: boolean;
+    /** 正在演小片段：停下腳步，位置與縮放交給播放器 */
+    acting: boolean;
 }
 
 /** 把節點與子孫都放到畫面用的圖層；預設圖層會畫在大街底圖後面，看不到 */
@@ -146,7 +149,7 @@ export class CivilianStreetLayer {
 
     public tick(dt: number): void {
         for (const w of this.walkers) {
-            if (!w.view.root.active) continue;
+            if (!w.view.root.active || w.acting) continue;
             if (w.talking) { w.view.tick(dt); continue; }
             const road = this.roam(w);
             const s = civilianStepX(w.x, w.dir, dt, road, road.w > 0 ? (CIVILIAN_STREET.speedRel * this.band.w) / road.w : 0);
@@ -166,7 +169,7 @@ export class CivilianStreetLayer {
             view.setIdentity({ kind: 'passerby', glyph: this.glyphOf(start + i) });
             this.loadAvatar(view, this.avatarPathOf(start + i));
             toUiLayer(view.root);
-            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false };
+            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false, acting: false };
             this.walkers.push(w);
             this.seat(w);
         }
@@ -198,6 +201,39 @@ export class CivilianStreetLayer {
     public setTalking(index: number, on: boolean): void {
         const w = this.walkers[index];
         if (w) w.talking = on;
+    }
+
+    public isBusy(index: number): boolean {
+        const w = this.walkers[index];
+        return !!w && (w.talking || w.acting);
+    }
+
+    public isTalking(index: number): boolean {
+        return !!this.walkers[index]?.talking;
+    }
+
+    public setActing(index: number, on: boolean): void {
+        const w = this.walkers[index];
+        if (!w) return;
+        w.acting = on;
+        if (on) w.view.rest();
+    }
+
+    /** 給小互動播放器用的演員；pose 為 null 代表回原位 */
+    public stageActor(index: number): MiniStageActor | null {
+        const w = this.walkers[index];
+        if (!w) return null;
+        const d = this.diameter;
+        return {
+            bubbleAt: () => (w.view.root.isValid ? { node: w.view.root, topY: d / 2 + 2, size: Math.max(24, Math.round(d * 0.75)) } : null),
+            pose: (pose, facing) => {
+                if (!w.view.root.isValid) return;
+                const x = w.x + (pose ? pose.dx * d * 0.6 * facing : 0);
+                w.view.root.setPosition(x, this.footOf(w) + d / 2 + (pose ? pose.dy * d : 0), 0);
+                w.view.root.setScale(pose ? pose.sx : 1, pose ? pose.sy : 1, 1);
+                w.view.setFlip(!!pose && (pose.away ? -facing : facing) < 0);
+            },
+        };
     }
 
     /** 第 index 位路人目前佔的方框（與父節點同座標） */
