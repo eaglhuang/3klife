@@ -8,7 +8,7 @@
  *
  * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
  */
-import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Size, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
@@ -21,7 +21,7 @@ import { VictoryConfettiPool } from './VictoryConfettiPool';
 import { applyAvatarKeepRatio } from './AvatarContain';
 import { writeNextStepLine } from './ResultNextStepLine';
 import { countUpLabel, dressResultBar, dressResultButton, dressResultPanel, fitResultCardToSafeArea, raiseResultFonts, RESULT_POPUP_FILL, showResultRays } from './PremiumResultPopupSkin';
-import { planPortraitSections, planVictorySections } from './VictoryResultSections';
+import { planPortraitSections, planVictorySections, VICTORY_PORTRAIT_ROWS } from './VictoryResultSections';
 
 const { ccclass } = _decorator;
 
@@ -60,6 +60,12 @@ function hexColor(hex: string, alpha = 255): Color {
 
 /** 版面中戰利品格數（與 battle-victory-result.json loot.maxVisibleSlots 一致；多出的格不掛載） */
 const LOOT_SLOT_COUNT = 8;
+/** Upright experience cell (design units): large portrait for up to two generals, compact for more */
+const EXP_CELL_BIG = { cellW: 936, ring: 150, mask: 138 } as const;
+const EXP_CELL_SMALL = { cellW: 468, ring: 86, mask: 76 } as const;
+const EXP_CELL_GAP = 2;
+/** How far the level plate hangs below the portrait ring (plate height plus a gap) */
+const EXP_PLATE_DROP = 48;
 
 export interface VictoryResultHandlers {
     onHome?: () => void;
@@ -342,6 +348,7 @@ export class VictoryResultComposite extends CompositePanel {
         resize(prestige, base(prestige).w, plan.prestigeH);
         tall('expRow', plan.expRowH);
         tall('lootRow', plan.lootRowH);
+        this._sizeExpCells(plan.expBig);
         if (buttons) {
             const k = plan.buttonRowH / Math.max(1, base(buttons).h);
             resize(buttons, base(buttons).w, plan.buttonRowH);
@@ -361,6 +368,43 @@ export class VictoryResultComposite extends CompositePanel {
         }
         for (const node of [exp, loot, prestige, pose, center, row, buttons]) node?.getComponent(Layout)?.updateLayout();
         this.refitHeroAvatar();
+    }
+
+    /** Upright experience cells: large or compact portrait, level plate below the portrait instead of on it */
+    private _sizeExpCells(big: boolean): void {
+        const binder = this._binder!;
+        const { cellW, ring, mask } = big ? EXP_CELL_BIG : EXP_CELL_SMALL;
+        const cellH = big ? VICTORY_PORTRAIT_ROWS.expCellBig : VICTORY_PORTRAIT_ROWS.expCell;
+        const textW = cellW - ring - EXP_CELL_GAP;
+        const resize = (id: string, w: number, h?: number): void => {
+            const size = binder.getNode(id)?.getComponent(UITransform);
+            size?.setContentSize(w, h ?? size.contentSize.height);
+        };
+        const grid = binder.getNode('expRow')?.getComponent(Layout);
+        if (grid) {
+            grid.constraintNum = big ? 1 : VICTORY_PORTRAIT_ROWS.expColumns;
+            grid.cellSize = new Size(cellW, cellH);
+        }
+        for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
+            resize(`expCell${i}`, cellW, cellH);
+            resize(`expAvatarRing${i}`, ring, ring);
+            resize(`expAvatarMask${i}`, mask, mask);
+            resize(`expAvatar${i}`, mask, mask);
+            resize(`expTextCol${i}`, textW, cellH);
+            for (const id of ['expName', 'expGain', 'expBarTrack', 'expNote']) resize(`${id}${i}`, textW);
+            binder.getNode(`expCell${i}`)?.getComponent(Layout)?.updateLayout();
+            binder.getNode(`expTextCol${i}`)?.getComponent(Layout)?.updateLayout();
+            const holder = binder.getNode(`expAvatarRing${i}`);
+            holder?.setPosition(holder.position.x, EXP_PLATE_DROP / 2, 0);
+            const plate = binder.getNode(`expLvBadge${i}`)?.getComponent(Widget);
+            if (plate) {
+                plate.bottom = -EXP_PLATE_DROP;
+                plate.updateAlignment?.();
+            }
+            binder.getNode(`expAvatarMask${i}`)?.getComponent(Widget)?.updateAlignment?.();
+            binder.getNode(`expMvp${i}`)?.getComponent(Widget)?.updateAlignment?.();
+        }
+        grid?.updateLayout();
     }
 
     /** 直式「主將」與名字靠左疊成一組、放在欄中間（子標籤的百分比寬只在建立時換算，要自己改） */

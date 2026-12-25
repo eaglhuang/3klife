@@ -111,6 +111,8 @@ type DetailStyle = { -readonly [K in keyof typeof DETAIL_STYLE]: (typeof DETAIL_
 const VERDICT_FONT = { fontSize: 32, lineHeight: 42 } as const;
 /** 戰報重點收合時明細區的最低高度（PROG-2-10860），避免只剩一兩行時區塊過扁 */
 const DETAIL_MIN_HEIGHT = 120;
+/** Least visible height inside the highlights frame when the card is crowded (design units) */
+const DETAIL_MIN_VIEW = 100;
 /** 結算按鈕觸控下限（螢幕 CSS px） */
 const RESULT_TOUCH_MIN_PX = 48;
 /** 橫屏主要按鈕（返回大廳、再戰、建議）觸控下限；直屏的舊卡只在阿米小教學出現，高度沒有餘裕，維持 48 */
@@ -177,6 +179,8 @@ export class ResultPopupComposite extends CompositePanel {
     /** 小螢幕加高展開鈕與按鈕列後多吃掉的設計高度（由明細區讓出，PROG-2-11071） */
     private _toggleGrowth = 0;
     private _rowGrowth = 0;
+    /** Button heights as built, so touch growth can be recomputed after a rotation */
+    private readonly _touchBase = new Map<Node, number>();
     private _isMounted = false;
     /** 主題服務：明細顏色取 settle.* token（PROG-2-9832 家族）；取不到用預設色 */
     private _theme: ThemeService | null = null;
@@ -266,6 +270,7 @@ export class ResultPopupComposite extends CompositePanel {
             parentTf ? { w: parentTf.width, h: parentTf.height } : null);
         this.node.getComponent(UITransform)?.setContentSize(fit.w, fit.h);
         this._coverScreen(fit);
+        if (this._binder) this._applyTouchHeights(this._binder);
         this._binder?.getNode('Card')?.setScale(this._cardZoom(), this._cardZoom(), 1);
         this._applyDetailArea();
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
@@ -403,6 +408,7 @@ export class ResultPopupComposite extends CompositePanel {
             TitleLabel: result.title,
             DescLabel: verdict ?? '',
         });
+        if (this._binder) this._applyTouchHeights(this._binder);
         this._applyReadableVerdict();
         this._applyAmiCard();
         this._applyDetailToggle();
@@ -742,11 +748,18 @@ export class ResultPopupComposite extends CompositePanel {
         const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
         const toggleTaken = this._binder?.getButton('BtnToggleDetail')?.node.active ? this._toggleGrowth : 0;
         // 下一步建議這一行從明細區讓出高度，不與明細或按鈕列重疊
-        const nextStepTaken = writeNextStepLine(this._binder?.getNode(NEXT_STEP_NODE_NAME), this._nextStepText, gap);
-        const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth - nextStepTaken;
-        const target = this._compactDetailHeight !== null
+        const nextStepNode = this._binder?.getNode(NEXT_STEP_NODE_NAME);
+        let nextStepTaken = writeNextStepLine(nextStepNode, this._nextStepText, gap);
+        const room = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth;
+        // The highlights box needs a readable window inside its frame
+        const floor = Math.max(DETAIL_MIN_HEIGHT, inset + DETAIL_MIN_VIEW);
+        // Short screens: Ami already says what to do next, so the advice line gives its room to the highlights
+        if (this._amiCard !== null && room - nextStepTaken < floor) nextStepTaken = writeNextStepLine(nextStepNode, null, gap);
+        const available = room - nextStepTaken;
+        const wanted = this._compactDetailHeight !== null
             ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight + inset))
             : available;
+        const target = this._amiCard !== null && available < floor ? floor : wanted;
         const cardHeight = this._cardBaseHeight - (available - target);
         // 明細（例如敗北的軍師診斷）放不下時往下長，不讓文字被切掉
         const content = this._binder?.getNode('DetailScroll')?.getComponent(ScrollView)?.content;
@@ -1080,10 +1093,12 @@ export class ResultPopupComposite extends CompositePanel {
         const grow = (node: Node | null | undefined, minPx: number = RESULT_TOUCH_MIN_PX): number => {
             const tf = node?.getComponent(UITransform);
             if (!tf) return 0;
-            const base = tf.contentSize.height;
-            const next = Math.ceil(enforceTouchMinDesign(base, scale, minPx));
-            if (next <= base) return 0;
-            tf.setContentSize(tf.contentSize.width, next);
+            const base = this._touchBase.get(node!) ?? tf.contentSize.height;
+            this._touchBase.set(node!, base);
+            const next = Math.max(base, Math.ceil(enforceTouchMinDesign(base, scale, minPx)));
+            // Buttons also keep the design floor applied at build time
+            const height = node!.getComponent(Button) ? touchButtonHeight(next) : next;
+            if (height !== tf.contentSize.height) tf.setContentSize(tf.contentSize.width, height);
             return next - base;
         };
         this._toggleGrowth = grow(binder.getButton('BtnToggleDetail')?.node);

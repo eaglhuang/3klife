@@ -84,6 +84,18 @@ export function createVictorySectionInsetSuite(): TestSuite {
         }
     });
 
+    suite.test('one general gets a large portrait with the level plate below it, many generals stay compact', () => {
+        const size = mainAndButtons({ w: 375, h: 812 });
+        const one = planPortraitSections({ ...size, spacing: 10, expCells: 1, lootSlots: 2, lootEmpty: false, prestigeLines: 1 });
+        assert.isTrue(one.expBig);
+        assert.equals(ROWS.expCellBig, one.expRowH);
+        const four = planPortraitSections({ ...size, spacing: 10, expCells: 4, lootSlots: 8, lootEmpty: false, prestigeLines: 5 });
+        assert.isFalse(four.expBig);
+        // ring 150 raised by half the plate drop, MVP tag above and plate below stay inside the cell
+        assert.isTrue(24 + 75 + 12 <= ROWS.expCellBig / 2);
+        assert.isTrue(24 - 75 - (48 - 46) - 46 >= -ROWS.expCellBig / 2);
+    });
+
     suite.test('experience portraits are drawn into their own slot, not the hero slot', () => {
         const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/VictoryResultComposite.ts'), 'utf8');
         assert.isTrue(source.includes("const hero = imageId === 'heroAvatar';"));

@@ -66,7 +66,9 @@ export const VICTORY_SECTION_INSET = { x: 60, expX: 32, top: 28, bottom: 56 } as
 /** 與 result-popup-victory.portrait.json 的列高一致 */
 export const VICTORY_PORTRAIT_ROWS = {
     title: 52, expCell: 164, expColumns: 2, lootCell: 150, lootColumns: 4, gridGap: 8,
-    expSpacing: 2, lootSpacing: 4, prestigeLine: 48, prestigeSpacing: 4, lootEmpty: 64,
+    expSpacing: 2, lootSpacing: 4,
+    /** One or two generals get one wide cell each with a large portrait */
+    expCellBig: 226, prestigeLine: 48, prestigeSpacing: 4, lootEmpty: 64,
     /** 主將立繪至少要有的高度，不夠時跟按鈕列借 */
     poseMin: 200,
     /** 兩排按鈕縮到這裡為止（每顆仍在觸控下限之上） */
@@ -88,6 +90,8 @@ export interface PortraitSectionsInput {
 export interface PortraitSectionsPlan {
     expH: number;
     expRowH: number;
+    /** Single column with large portraits */
+    expBig: boolean;
     lootH: number;
     lootRowH: number;
     prestigeH: number;
@@ -99,13 +103,21 @@ export interface PortraitSectionsPlan {
 
 /** 直式：每一塊的高度照內容算（含共用內距），剩下的給主將立繪，內容不會超出框 */
 export function planPortraitSections(i: PortraitSectionsInput): PortraitSectionsPlan {
+    if (i.expCells > 0 && i.expCells <= VICTORY_PORTRAIT_ROWS.expColumns) {
+        const big = planRows(i, true);
+        if (big.poseH >= VICTORY_PORTRAIT_ROWS.poseMin) return big;
+    }
+    return planRows(i, false);
+}
+
+function planRows(i: PortraitSectionsInput, expBig: boolean): PortraitSectionsPlan {
     const r = VICTORY_PORTRAIT_ROWS;
     const edge = VICTORY_SECTION_INSET.top + VICTORY_SECTION_INSET.bottom;
     const grid = (count: number, columns: number, cell: number): number => {
         const rows = Math.ceil(count / columns);
         return rows > 0 ? rows * cell + (rows - 1) * r.gridGap : 0;
     };
-    const expRowH = grid(i.expCells, r.expColumns, r.expCell);
+    const expRowH = grid(i.expCells, expBig ? 1 : r.expColumns, expBig ? r.expCellBig : r.expCell);
     const expH = i.expCells > 0 ? edge + r.title + r.expSpacing + expRowH : 0;
     const lootRowH = grid(i.lootSlots, r.lootColumns, r.lootCell);
     const lootH = edge + r.title
@@ -116,7 +128,7 @@ export function planPortraitSections(i: PortraitSectionsInput): PortraitSections
     const left = i.mainH - centerH - (prestigeH > 0 ? prestigeH + i.spacing : 0) - i.spacing;
     const borrowed = Math.min(Math.max(0, r.poseMin - left), Math.max(0, i.buttonRowH - r.buttonRowMin));
     return {
-        expH, expRowH, lootH, lootRowH, prestigeH, centerH,
+        expH, expRowH, expBig, lootH, lootRowH, prestigeH, centerH,
         poseH: Math.max(0, left + borrowed),
         mainH: i.mainH + borrowed,
         buttonRowH: i.buttonRowH - borrowed,
