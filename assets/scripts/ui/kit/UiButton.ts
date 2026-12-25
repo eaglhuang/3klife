@@ -3,13 +3,12 @@
  * UiButton — 共用按鈕：主／次／第三級，含停用、鎖定、等待、紅點、價格、長按。
  * 底下先墊 MaterialPlate，材質跟著畫面的 setMaterialScope。之後換內部，接口不變。
  */
-import { Color, EventTouch, Graphics, Node, Sprite, Tween, tween, UITransform } from 'cc';
+import { Color, Graphics, Node, Sprite, UITransform } from 'cc';
 import { MATERIAL_PLATE_NODE, MaterialPlate } from '../components/MaterialPlate';
 import { uiBadgeText, uiButtonLooksOff, uiButtonMaterial, uiButtonTap, UI_KIT } from './UiKitLogic';
-import { uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPx, uiShowIcon, uiString, uiWrite } from './UiKitNodes';
+import { uiDrawLock, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx, uiShowIcon, uiString, uiWrite } from './UiKitNodes';
 import type { UiButtonEvent, UiButtonView, UiHandle } from './UiKitTypes';
 
-const LONG_PRESS_SECONDS = 0.5;
 const ALERT_RED = '#B3261E';
 /** 深棗紅，染在月白釉上，紋理還看得到 */
 const DANGER_TINT = '#7A1F2E';
@@ -34,34 +33,18 @@ export function mountUiButton(parent: Node, first: UiButtonView, onEvent: (event
     const count = uiLabel(badge.node, 'Count');
     let view = first;
     let alive = true;
-    let held = false;
-    let longFired = false;
     let box = { width: 0, height: 0 };
     let shownIcon: string | undefined;
     let shownPriceIcon: string | undefined;
-    const timer = { t: 0 };
 
     const emit = (long: boolean): void => {
         const event = alive ? uiButtonTap(view, long) : null;
         if (event) onEvent(event);
     };
-    const release = (): void => { Tween.stopAllByTarget(timer); held = false; };
     // 觸控要先掛好：MaterialPlate 只替已經能點的節點加按下外觀
-    node.on(Node.EventType.TOUCH_START, (touch?: EventTouch) => {
-        if (touch) touch.propagationStopped = true;
-        release();
-        held = true;
-        longFired = false;
-        if (view.longPress) tween(timer).delay(LONG_PRESS_SECONDS).call(() => { if (held) { longFired = true; emit(true); } }).start();
+    const release = uiPress(node, {
+        tap: () => emit(false), longPress: () => emit(true), wantsLongPress: () => !!view.longPress, stopPropagation: true,
     });
-    node.on(Node.EventType.TOUCH_END, (touch?: EventTouch) => {
-        // 不往上傳，免得外層把按鈕當成點遮罩
-        if (touch) touch.propagationStopped = true;
-        const fire = held && !longFired;
-        release();
-        if (fire) emit(false);
-    });
-    node.on(Node.EventType.TOUCH_CANCEL, release);
 
     const draw = (): void => {
         if (!alive || !node.isValid || box.width <= 0) return;
@@ -90,7 +73,7 @@ export function mountUiButton(parent: Node, first: UiButtonView, onEvent: (event
 
         mark.clear();
         uiPlace(mark.node, { x: w / 2 - px(12) - markSize / 2, y: lineY, w: markSize, h: markSize });
-        if (view.state?.kind === 'locked') drawLock(mark, markSize);
+        if (view.state?.kind === 'locked') uiDrawLock(mark, markSize);
         else if (view.state?.kind === 'busy') drawDots(mark, markSize);
 
         badge.clear();
@@ -133,16 +116,6 @@ export function mountUiButton(parent: Node, first: UiButtonView, onEvent: (event
         },
         destroy,
     };
-}
-
-function drawLock(g: Graphics, size: number): void {
-    g.fillColor = MARK_GRAY;
-    g.strokeColor = MARK_GRAY;
-    g.lineWidth = size * 0.14;
-    g.arc(0, size * 0.05, size * 0.26, 0, Math.PI, true);
-    g.stroke();
-    g.rect(-size * 0.4, -size * 0.45, size * 0.8, size * 0.55);
-    g.fill();
 }
 
 function drawDots(g: Graphics, size: number): void {

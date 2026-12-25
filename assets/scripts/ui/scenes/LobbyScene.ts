@@ -13,6 +13,7 @@ import { redrawsOnResize } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
+import { installUiKitShowcase } from '../dev/UiKitShowcase';
 import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
@@ -496,9 +497,7 @@ import type { TabKey } from '../components/character-ds3/GeneralDetailChromePres
 import { ds3SideActionPosition, ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
 import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
-import { GiftPickPanel } from '../components/character-ds3/GiftPickPanel';
-import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
-import { workDisplayName } from '../../core/life/LifeWorks';
+import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
@@ -866,7 +865,7 @@ export class LobbyScene extends Component {
     private _ds3StatsSideHidden = false;
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
-    private _giftPanel: GiftPickPanel | null = null;
+    private _giftPanel: LifeGiftWindow | null = null;
     /** 人物頁 < > 翻頁清單：只等於開頁時傳入的來源清單；null＝不可翻（隱藏按鈕），不可退回全武將表 */
     private _characterNavPool: readonly GeneralConfig[] | null = null;
     /** 寄宿戰魂兩段確認：第一次點按後記下待確認的亡者 uid */
@@ -1307,6 +1306,9 @@ export class LobbyScene extends Component {
         try { LifeProtoEntry.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 生活層入口安裝失敗', error); }
         // 大廳右下「出去逛逛」圖片按鈕（PROG-2-10256）：照 StreetOpenGate 開放，未開放顯示鎖頭
         try { LifeStreetEntryButton.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 出去逛逛入口安裝失敗', error); }
+
+        // 共用元件展示頁：網址帶 ?uiKit=頁名 才打開（PROG-2-12785）
+        installUiKitShowcase(this.node);
 
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
@@ -9305,36 +9307,12 @@ export class LobbyScene extends Component {
         if (general) this._openGiftPanel(general.id);
     };
 
-    /** 列出可送的作品（傳家寶不列），點一件就送出。 */
+    /** 共用送禮窗：選作品、結算、反應台詞都在窗內，這裡只顯示那句回應 */
     private _openGiftPanel(generalId: string): void {
         const host = this._characterDs3Surface()?.node;
         if (!host) return;
-        const i18n = services().i18n;
-        const rows = services().session.lifeWorks.allWorks()
-            .filter((w) => !w.heirloom)
-            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
-        this._giftPanel?.hide();
-        this._giftPanel = new GiftPickPanel(host, (uid) => { void this._giftWork(generalId, uid); }, () => this._giftPanel?.hide());
-        this._giftPanel.show(rows, { title: i18n.t('ui.gift.panel.title'), empty: i18n.t('ui.gift.panel.empty'), close: i18n.t('ui.gift.panel.close') });
-    }
-
-    /** 送出作品：好感與移出帳本由 GameSession 做；反應台詞依作品第一個送禮 tag 取句，沒有就說好感數字。 */
-    private async _giftWork(generalId: string, uid: string): Promise<void> {
-        this._giftPanel?.hide();
-        const i18n = services().i18n;
-        const res = await services().session.giftLifeWork(generalId, uid);
-        if (!res) {
-            this._showToast(i18n.t('ui.gift.failed'));
-            return;
-        }
-        let line: string | null = null;
-        if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
-            const tag = res.reactionTag as GiftTag;
-            const source = services().dialogue.giftReactionSource(() => i18n.currentLocale);
-            await source.ensureTag(tag);
-            line = source.pick(generalId, tag, res.level)?.text ?? null;
-        }
-        this._showToast(line ?? i18n.t('ui.gift.result', String(res.delta)));
+        this._giftPanel?.close();
+        this._giftPanel = openLifeGiftWindow(host, { generalId, onResult: ({ line }) => this._showToast(line) });
     }
 
     private readonly _onCharacterDs3JobChangeClick = (): void => {

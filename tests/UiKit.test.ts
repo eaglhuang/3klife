@@ -1,15 +1,19 @@
 /**
  * UiKit.test.ts — 共用 UI 元件接口 v0.2：按下判定、彈窗排版與排隊、掛載後的事件（PROG-2-12785）。
  */
-import { Node, UITransform } from 'cc';
+import { Node, ScrollView, SpriteFrame, UITransform } from 'cc';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { mountUiButton } from '../assets/scripts/ui/kit/UiButton';
 import {
     isUiButtonId, uiBadgeText, uiButtonTap, uiPopupLayout, uiSafeInsets, UiOverlayGate, UI_KIT, type UiBox,
 } from '../assets/scripts/ui/kit/UiKitLogic';
 import type { UiButtonEvent, UiButtonView, UiPopupEvent, UiPopupView, UiText } from '../assets/scripts/ui/kit/UiKitTypes';
+import type { HubArtPort, HubEvent, HubSection } from '../assets/scripts/ui/kit/UiHubTypes';
 import { mountUiPopup, uiConfirm } from '../assets/scripts/ui/kit/UiPopup';
+import { mountSceneHub } from '../assets/scripts/ui/kit/UiSceneHub';
 import { mountUiLoading, showUiToast, uiRewardPort } from '../assets/scripts/ui/kit/UiStatus';
+import { mountTallyCard } from '../assets/scripts/ui/kit/UiTallyCard';
+import type { TallyCardEvent, TallyCardView } from '../assets/scripts/ui/kit/UiTallyTypes';
 import { assert, TestSuite } from './TestRunner';
 
 const text = (literal: string): UiText => ({ literal });
@@ -31,7 +35,7 @@ interface FakeNode { name: string; children: FakeNode[]; __parent?: FakeNode | n
 /** 共用替身沒有父子、位置、銷毀這幾樣；只在這支測試裡補，跑完還原 */
 async function withNodes(run: () => void | Promise<void>): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const cc = require('cc') as { Node: { prototype: object }; Color: { prototype: object }; Graphics: { prototype: object }; tween: unknown };
+    const cc = require('cc') as { Node: { prototype: object }; Color: { prototype: object }; Graphics: { prototype: object }; UITransform: { prototype: object }; tween: unknown };
     const undo: Array<() => void> = [];
     const patch = (target: object, extra: PropertyDescriptorMap): void => {
         for (const key of Object.keys(extra)) {
@@ -55,6 +59,7 @@ async function withNodes(run: () => void | Promise<void>): Promise<void> {
         isValid: method(true),
         setPosition: method(function (this: FakeNode, x: number, y: number) { this.position = { x, y }; }),
         setScale: nothing, setSiblingIndex: nothing,
+        addChild: method(function (this: Node, next: Node) { next.parent = this; }),
         hasEventListener: method(() => true),
         destroy: method(function (this: FakeNode) {
             if (!this.isValid) return;
@@ -65,7 +70,8 @@ async function withNodes(run: () => void | Promise<void>): Promise<void> {
         }),
     });
     patch(cc.Color.prototype, { fromHEX: method(function (this: object) { return this; }) });
-    patch(cc.Graphics.prototype, { clear: nothing, circle: nothing, arc: nothing, stroke: nothing });
+    patch(cc.Graphics.prototype, { clear: nothing, circle: nothing, arc: nothing, stroke: nothing, moveTo: nothing, lineTo: nothing });
+    patch(cc.UITransform.prototype, { setAnchorPoint: nothing });
     // 不讓延遲立刻跑完，才測得到「一秒內不出現」
     const idle: Loose = {};
     for (const name of ['delay', 'call', 'by', 'repeatForever', 'start']) idle[name] = () => idle;
@@ -238,6 +244,61 @@ export function createUiKitSuite(): TestSuite {
         showUiToast({ key: 'a', text: text('存好了') });
         services().event.off('SHOW_TOAST', listen);
         assert.equals('存好了|a', `${seen[0]?.message}|${seen[0]?.key}`);
+    }));
+
+    suite.test('掛上的虎符卡：能用發 press；未擁有發 blocked；銷毀後不再發', () => withNodes(() => {
+        const parent = host();
+        const events: TallyCardEvent[] = [];
+        const view: TallyCardView = { id: 'c1', name: text('虎豹騎'), troopType: 'cavalry', rarity: 'SSR', stars: 3, ownership: { kind: 'owned', count: 2 }, matchup: { kind: 'advantage', reason: text('剋制弓兵') } };
+        const card = mountTallyCard(parent, view, { size: 'cell' }, (e) => events.push(e));
+        assert.isTrue(card.place(0, 0, 480) > (480 * 142) / 287, '有原因時總高要含原因列');
+        tap(card.node);
+        card.update({ ...view, ownership: { kind: 'unowned', howTo: text('招募取得') } });
+        tap(card.node);
+        card.destroy();
+        tap(card.node);
+        assert.equals('press,blocked', events.map((e) => e.type).join());
+    }));
+
+    suite.test('掛上的據點：入口、鎖定、返回各發事件；捲動換段會載新圖並歸還遠的；銷毀全部歸還', () => withNodes(async () => {
+        const parent = host();
+        const held = new Set<string>();
+        const events: HubEvent[] = [];
+        const art: HubArtPort = {
+            acquire: async (id) => { assert.isFalse(held.has(id), `${id} 重複借`); held.add(id); return new SpriteFrame(); },
+            release: (id) => { assert.isTrue(held.delete(id), `${id} 沒借就還`); },
+        };
+        const rect = { x: 0.3, y: 0.3, width: 0.4, height: 0.3 };
+        const make = (n: number): HubSection => ({
+            id: `s${n}`, title: text(`第${n}段`), art: { portrait: { id: `p${n}`, aspect: 0.75 }, landscape: { id: `l${n}`, aspect: 2.7 } },
+            entrances: [{ id: `hub.s${n}`, title: text('進入'), hit: { portrait: rect, landscape: rect } }],
+            gate: n === 1 ? { kind: 'locked', condition: text('主城三級') } : undefined,
+        });
+        const hub = mountSceneHub(parent, { key: 'hub.test', title: text('城中'), bottomBar: 64, sections: [0, 1, 2, 3, 4, 5].map(make) }, { art, showPerson: () => undefined }, (e) => events.push(e));
+        const settle = async (): Promise<void> => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+        await settle();
+        assert.equals('p0,p1', [...held].sort().join());
+        assert.equals(0, events.length, '剛打開不發換段');
+
+        const root = child(parent, 'UiSceneHub');
+        const list = child(root, 'Sections');
+        const content = child(child(list, 'view'), 'content');
+        const section = (n: number): Node => child(content, `HubSection:s${n}`);
+        tap(child(section(0), 'UiButton:hub.s0'));
+        tap(child(section(1), 'UiButton:hub.s1'));
+        tap(child(root, 'UiButton:hub.back'));
+        assert.equals('enter,locked,back', events.map((e) => e.type).join());
+
+        const scroll = list.getComponent(ScrollView);
+        assert.isTrue(!!scroll);
+        if (scroll) scroll.getScrollOffset = () => ({ x: 0, y: 1440 * 4 });
+        list.emit('scrolling');
+        await settle();
+        assert.equals('p3,p4,p5', [...held].sort().join());
+        assert.equals('s4', events.flatMap((e) => (e.type === 'sectionChange' ? [e.section] : [])).join());
+        assert.isFalse(await hub.scrollTo({ section: '沒有' }));
+        hub.destroy();
+        assert.equals(0, held.size);
     }));
 
     return suite;
