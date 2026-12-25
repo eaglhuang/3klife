@@ -1,4 +1,4 @@
-From d5523d61ff9765cd666da0d5977659da06f1df6b Mon Sep 17 00:00:00 2001
+From 72347ae2572a9134a392ed306e3fd63408f21d2d Mon Sep 17 00:00:00 2001
 From: x <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 22:09:29 +0000
 Subject: [PATCH] =?UTF-8?q?fix(sortie):=20=E4=BB=BB=E5=8B=99=E6=88=B0?=
@@ -17,17 +17,17 @@ Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
  3 files changed, 36 insertions(+), 6 deletions(-)
 
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 005aa2982..6d77c99c1 100644
+index 005aa2982..fd5913301 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -22,6 +22,7 @@
-  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
-  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
-  */
+@@ -437,6 +437,7 @@ import { advanceBreedingSeason, clampRosterPregnancySeasons, holdPregnancyVigor,
+ import { DynamicRelationBook, battleComradePairs, type DynamicRelationResult } from '../systems/KinDynamicRelations';
+ import { claimAllSeasonPass, createSeasonPassState, isDefaultSeasonPassState, mockSeasonPassLevelUp, normalizeSeasonPassState, type SeasonPassReward, type SeasonPassState } from '../systems/SeasonPass';
+ import { normalizePendingSceneGambit, pendingSceneGambitOfTask, resolveSceneGambit, type PendingSceneGambit, type SceneGambitOutcome } from '../systems/HallSceneGambit';
 +import type { BattleTactic } from '../../shared/CommonEnums';
- import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
- import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
- import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+ import { quickResolveWritClaimsFor } from '../systems/QuickResolveWritSources';
+ import { AnnualRankingHook } from '../systems/annual_ranking/AnnualRankingHook';
+ import { AnnualRankingManager } from '../systems/annual_ranking/AnnualRankingManager';
 @@ -7627,6 +7628,17 @@ export class GameSession implements AcademyRecordPort {
          return true;
      }
