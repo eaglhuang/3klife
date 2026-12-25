@@ -17,7 +17,7 @@ export function rewardGoodsIcon(goods: RewardGoods): RewardGoodsIcon {
 
 export function rewardGoodsName(goods: RewardGoods): RewardText {
     const fallback = goods.kind === 'skill' ? REWARD_TEXT.skillName : REWARD_TEXT.productName;
-    return { key: goods.nameKey, zhTW: fallback.zhTW };
+    return { key: goods.nameKey, zhTW: goods.nameZh || fallback.zhTW };
 }
 
 /** The big line of the row; null when a skill came without any level */
