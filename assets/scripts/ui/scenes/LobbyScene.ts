@@ -13,6 +13,7 @@ import { redrawsOnResize } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
+import { installUiKitShowcase } from '../dev/UiKitShowcase';
 import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
@@ -1305,6 +1306,9 @@ export class LobbyScene extends Component {
         try { LifeProtoEntry.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 生活層入口安裝失敗', error); }
         // 大廳右下「出去逛逛」圖片按鈕（PROG-2-10256）：照 StreetOpenGate 開放，未開放顯示鎖頭
         try { LifeStreetEntryButton.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 出去逛逛入口安裝失敗', error); }
+
+        // 共用元件展示頁：網址帶 ?uiKit=頁名 才打開（PROG-2-12785）
+        installUiKitShowcase(this.node);
 
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();

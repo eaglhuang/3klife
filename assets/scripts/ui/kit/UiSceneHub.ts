@@ -14,11 +14,12 @@ import {
 import type { HubArtPort, HubBadge, HubEntrance, HubEvent, HubHandle, HubPorts, HubSection, HubView } from './UiHubTypes';
 import { uiBadgeText, UI_KIT } from './UiKitLogic';
 import {
-    uiDrawLock, uiHostInsets, uiHostSize, uiInfoPlate, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
+    uiDrawLock, uiFillMiddle, uiHostInsets, uiHostSize, uiInfoPlate, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
     uiScroll, uiScrollSize, uiString, uiWrite, UI_INFO_INK, UI_SCROLLING, type UiScroll,
 } from './UiKitNodes';
 import type { UiText } from './UiKitTypes';
 import { mountUiLoading } from './UiStatus';
+import { coverCrop } from './UiTallyLogic';
 
 const T = {
     back: { key: 'ui.kit.back', zhTW: '返回' },
@@ -74,6 +75,11 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         if (!nodes?.root.isValid) return;
         const frame = frames.get(artIdOf(index));
         nodes.art.spriteFrame = frame ?? null;
+        // 圖的比例和這段不同時等比填滿、裁掉多的，不拉扁
+        const { width } = uiHostSize(parent);
+        const crop = coverCrop({ w: frame?.originalSize?.width ?? 0, h: frame?.originalSize?.height ?? 0 }, { w: width, h: slots[index].height });
+        uiPlace(nodes.art.node, { x: 0, y: 0, w: crop.w, h: crop.h });
+        uiFillMiddle(nodes.art, crop.horizontal, crop.range);
         nodes.art.node.active = !!frame;
         if (frame !== undefined) { nodes.loading?.(); nodes.loading = null; }
     };
@@ -248,7 +254,7 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, width:
 
     const art = uiNode(root, 'Art').addComponent(Sprite);
     art.sizeMode = Sprite.SizeMode.CUSTOM;
-    uiPlace(art.node, { x: 0, y: 0, w: width, h: height });
+    art.type = Sprite.Type.FILLED;
     art.node.active = false;
 
     const over = uiNode(root, 'Over').addComponent(Graphics);
