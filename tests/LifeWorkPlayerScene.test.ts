@@ -8,7 +8,7 @@ import { LIFE_WORK, rollLifeWork } from '../assets/scripts/core/life/work/LifeWo
 import type { LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
 import type { LifeWorkBlock } from '../assets/scripts/core/life/work/LifeWorkDesk';
 import { LIFE_WORK_ZH, workZhOf } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
-import { WORK_VENUE_IDS, isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
+import { WORK_VENUE_IDS, isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workRewardExtra } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
 import { layoutBottomRow, rectsOverlap } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import requestJson from '../i18n-requests/life-work-1223.json';
 
@@ -92,6 +92,16 @@ export function createLifeWorkPlayerSceneSuite(): TestSuite {
         const quirk = rollLifeWork('mkt_grocery', { generalId: 'lu-bu', personality: 'Brave', levelOf: () => 0 }, () => 0)!;
         assert.equals(quirk.storyKey, null);
         assert.equals(workResultText(quirk, '呂布', workZhOf).body, workZhOf(quirk.lineKey));
+    });
+
+    suite.test('領獎通知帶評級與台詞副標（flop 對 fail）', () => {
+        const worker: LifeWorker = { generalId: 'zhang-fei', personality: 'Playful', levelOf: () => 0 };
+        const r = rollLifeWork('mkt_smithy', worker, () => 0.99)!;
+        const extra = workRewardExtra(r, '張飛', workZhOf);
+        assert.equals(extra.grade, 'ok');
+        assert.equals(extra.subtitle, workResultText(r, '張飛', workZhOf).body);
+        assert.equals(workRewardExtra({ ...r, grade: 'flop' }, '張飛', workZhOf).grade, 'fail');
+        assert.isTrue(SCENE.includes('workRewardExtra(work.result, work.name'), '場景要把評級與副標交給領獎通知');
     });
 
     suite.test('舊入口停用：工坊勞動的按鈕與函式都移除，不再有 workshop 來源的加錢或加經驗', () => {
