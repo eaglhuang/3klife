@@ -5601,6 +5601,7 @@ export class LobbyScene extends Component {
         this._refreshLobbyBackdrop();
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshLobbyBackdrop()),
+            services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshLobbyHallSeason()),
         );
     }
 
@@ -6467,13 +6468,8 @@ export class LobbyScene extends Component {
         return this._hallChatStore ? this._hallChatStore.sync(fetcher) : Promise.resolve(false);
     }
 
-    private _openLobbyHall(): void {
-        const host = this._lobbyHallHost;
-        if (!host) {
-            return;
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
+    /** 大廳的季節（窗外背景、天氣、粒子）：開大廳與換季時都要刷新，否則停在大廳裡換季會慢一季。 */
+    private _refreshLobbyHallSeason(): void {
         // 晝夜依裝置當地時間，季節依遊戲時鐘（1 春～4 冬）
         // 節慶跟隨 lobby-hub 目前主題（UI-2-0155），hall-theme.json 查不到該節慶時維持平常畫面
         this._lobbyHall?.refresh(
@@ -6481,6 +6477,16 @@ export class LobbyScene extends Component {
             new Date().getHours(),
             hallFestivalIdOf(this._lobbyHub?.Current_Theme.Festival_Theme_ID),
         );
+    }
+
+    private _openLobbyHall(): void {
+        const host = this._lobbyHallHost;
+        if (!host) {
+            return;
+        }
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        this._refreshLobbyHallSeason();
         this._refreshLobbyHallTopbar();
         this._refreshLobbyHallWalls();
         this._refreshLobbyHallAltar();
