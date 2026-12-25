@@ -4,7 +4,6 @@
 import { assert, TestSuite } from './TestRunner';
 import { JOB_ZH, seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
 import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from '../assets/scripts/core/life/work/WorkEvents';
-import translations from '../i18n-requests/life-work-events-1225.translations.json';
 import { GENERAL_WORK, type SeasonWorkLine } from '../assets/scripts/core/life/work/GeneralShift';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
@@ -61,12 +60,11 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         for (const job of Array.from(names)) assert.isTrue(!!pickWorkEvent(real.events, job, 'a', 7), job);
         const text = seasonWorkReportLines([{ ...line('a'), jobId: 'smith' }], 7, (id) => id, tr)[2];
         assert.isTrue(text.includes(pickWorkEvent(real.events, '打鐵', 'a', 7)!.title), text);
-        const tl = translations.translations as unknown as Record<string, Record<string, string>>;
         for (const e of real.events) {
             for (const f of ['title', 'summary']) for (const lang of ['zh-CN', 'en', 'ja']) {
                 const key = `life.workevent.${e.id}.${f}`;
-                // 四語都要在主翻譯檔或翻譯檔裡（申請檔已併進主檔）
-                assert.isTrue(!!tl[lang][key] || key in MAIN[lang], `${lang} ${e.id}.${f}`);
+                // 四語都要在主翻譯檔裡（申請檔已併進主檔）
+                assert.isTrue(key in MAIN[lang], `${lang} ${e.id}.${f}`);
             }
         }
     });
