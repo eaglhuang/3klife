@@ -64,6 +64,8 @@ export function createGeneralDetailModelSuite(): TestSuite {
             if (L.portrait) {
                 const v = heroRects(L);
                 tidy('大畫面', [v.tally, v.cards, v.cardsBar, v.back, ...v.stats, v.gear, v.main, v.star], all);
+                const c = heroRects(L, true);
+                tidy('大畫面（有上限說明）', [...c.stats, c.capNote, c.gear, c.main, c.star], all);
                 tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
                 tidy('右側鈕', [...v.side, v.next, v.prev], all);
                 const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
@@ -99,6 +101,10 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals('278 266 230 196 254 ???', view.stats.map((s) => s.value).join(' '));
         assert.equals('騎兵 S・步兵 A', view.troopsText);
         assert.equals('', buildStats(ctx({ troopAptitude: {} })).troopsText);
+        assert.equals('', view.capNote);
+        const over = buildStats(ctx({ str: 92, lea: 500, int: 76, pol: 65, cha: 84, luk: 50 }));
+        assert.isTrue(/^\d+\*$/.test(over.stats[1].value), over.stats[1].value);
+        assert.equals('* 超過戰場上限 362', over.capNote);
         assert.equals('50', buildStats(ctx({ str: 50, lea: 50, int: 50, pol: 50, cha: 50, luk: 50, lukVisible: true })).stats[5].value);
     });
 

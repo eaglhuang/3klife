@@ -364,6 +364,8 @@ export interface HeroRects {
     powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
     side: PickerRect[]; prev: PickerRect; next: PickerRect;
     aptitudes: PickerRect[]; stats: PickerRect[]; gear: PickerRect; main: PickerRect; star: PickerRect;
+    /** 五維下方「超過戰場上限」說明行；只在 capped 時使用 */
+    capNote: PickerRect;
 }
 /** 定稿寬 412 → 設計寬 780 */
 export const HERO_UNIT = 780 / 412;
@@ -371,7 +373,8 @@ export const HERO_UNIT = 780 / 412;
 /** 能力頁人物取景（定稿座標），全武將共用：放大倍率、人物中心 x、原圖頂端 y；原圖照比例，超出格子的裁掉 */
 export const HERO_FIGURE = { zoom: 1.26, centerX: 196, top: 84 };
 
-export function heroRects(L: GeneralDetailLayout): HeroRects {
+/** capped：五維有人超過戰場上限，多一行說明，底部三顆鈕往下讓 */
+export function heroRects(L: GeneralDetailLayout, capped = false): HeroRects {
     const u = HERO_UNIT;
     const ox = (L.w - 780) / 2;
     const extra = L.h - 892 * u;
@@ -379,6 +382,7 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
     /** 跟著框底走 */
     const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
     const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
+    const drop = capped ? 20 : 0;
     const { zoom, centerX, top } = HERO_FIGURE;
     const art = at(centerX - 200 * zoom, top, 400 * zoom, 556 * zoom);
     return {
@@ -395,6 +399,7 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
         prev: at(14, 420, 44, 44), next: at(354, 478, 44, 44),
         aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
         stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),
-        gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
+        capNote: low(10, 767, 392, 20),
+        gear: low(20, 772 + drop, 56, 56), main: low(88, 768 + drop, 236, 64), star: low(336, 772 + drop, 56, 56),
     };
 }

@@ -231,6 +231,13 @@ export function battleCapText(lookup?: CappedLookup): string {
     return template.replace('{0}', String(BATTLE_CAP_DISPLAY));
 }
 
+/** 窄欄用 `500*` 時配的說明行（「* 超過戰場上限 362」）；翻譯鍵未落地用中文備援 */
+export function battleCapStarNote(lookup?: CappedLookup): string {
+    const key = 'ui.general.stat.battle_cap_note';
+    const text = lookup?.(key);
+    return (text && text !== key ? text : '* 超過戰場上限 {0}').replace('{0}', String(BATTLE_CAP_DISPLAY));
+}
+
 /** 戰場單位數值的顯示文字（碰到上限即標「滿」） */
 export function battlePowerText(battleValue: number, lookup?: CappedLookup): string {
     const value = toPower(battleValue);
