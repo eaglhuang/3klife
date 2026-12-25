@@ -1,13 +1,12 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情直屏新畫面接點（PROG-2-12473）
 /**
- * GeneralDetailPortraitWire — 直屏時把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面。
+ * GeneralDetailPortraitWire — 把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面，直拿、橫拿都一樣。
  *
- * 開關 GENERAL_DETAIL_PORTRAIT_SWITCH 已打開；橫屏時什麼都不做，舊畫面照走。
  * 舊畫面仍負責載入武將與 DS3 版面；這裡只管新畫面的資料組裝、按鈕要去哪、裝備頁接舊內容。
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Canvas, director, Node, view } from 'cc';
+import { Canvas, director, Node } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
@@ -30,9 +29,6 @@ import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
-
-/** 直屏新畫面的開關：只在直屏生效，橫屏照走舊畫面。 */
-export const GENERAL_DETAIL_PORTRAIT_SWITCH = true;
 
 /** 舊畫面（GeneralDetailComposite）提供給新畫面用的公開介面 */
 export interface GeneralDetailPortraitHost {
@@ -61,15 +57,8 @@ let giftWindow: LifeGiftWindow | null = null;
 /** 切語言時當場重畫 */
 let unsubLocale: (() => void) | null = null;
 
-/** 直屏才開新畫面（寬比高矮）；橫屏回 false，舊畫面照走 */
-export function isPortraitScreen(): boolean {
-    const size = view.getVisibleSize();
-    return size.height > size.width;
-}
-
-/** 在舊畫面的 Canvas 上開新畫面；開關關著、橫屏、或沒有父節點就回 false */
+/** 在舊畫面的 Canvas 上開新畫面；沒有父節點就回 false */
 export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortraitHost, config: GeneralConfig): Promise<boolean> {
-    if (!GENERAL_DETAIL_PORTRAIT_SWITCH || !isPortraitScreen()) return false;
     const parent = host.node.parent;
     if (!parent) return false;
     const mine = ++generation;

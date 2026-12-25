@@ -15,6 +15,7 @@ import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/Life
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
+import { BATTLE_CAP_DISPLAY } from '../../core/systems/StatLayers';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { readableFontSize } from '../../shared/ReadableFontSize';
@@ -469,6 +470,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             if (this._page === 'bonds') this._renderBonds(L, ctx, t);
             else if (this._page === 'story') this._renderStory(L, ctx, t);
             else if (this._page === 'gear') this._fitEmbed(L);
+            else if (this._page === 'stats') this._renderStats(L, ctx, t);
             else if (this._page === 'info') this._renderInfo(L, ctx, t);
             else {
                 skillSwitchRects(L).forEach((r, i) => {
@@ -1281,6 +1283,31 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const empty = moves.length === 0;
         const only = list === 'ultimates' && moves.length === 1;
         if (empty || only) this._paragraph(`${list}Note`, note, R.cells[empty ? 0 : 1], 30, K.sub, 'left');
+    }
+
+    /** 橫拿的能力分頁：六項兩欄，底下一行兵種適性；直拿走 _renderHero */
+    private _renderStats(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
+        const view = buildStats(ctx);
+        const R = statsRects(L);
+        view.stats.forEach((row, i) => {
+            const r = R.stats[i];
+            this._card(r);
+            const icon = SKIN.stats[i]?.icon;
+            const size = r.h - 28;
+            if (icon) this._imagePath(`object${i}`, icon, { x: r.x + 12, y: r.y + 14, w: size, h: size });
+            const x = r.x + size + 28;
+            const w = r.w - size - 48;
+            this._text(`statL${i}`, row.label, { x, y: r.y + 8, w: w * 0.5, h: 60 }, 36, K.text, 'left', true);
+            this._text(`statV${i}`, row.value, { x: x + w * 0.5, y: r.y + 8, w: w * 0.5, h: 60 }, 46, K.gold, 'right', true);
+            const amount = parseFloat(row.value); // 可能帶 *
+            const full = i < STAT_ICONS.length ? BATTLE_CAP_DISPLAY : 100; // 運氣是百分制
+            this._bar({ x, y: r.y + r.h - 34, w, h: 20 }, Number.isFinite(amount) ? Math.min(1, amount / full) : 0, SKIN.stats[i]?.fill);
+            // 運氣沒有小卡
+            this._hot(`stat${i}`, i < STAT_ICONS.length ? r : null, () => this._open({ kind: 'stat', index: i }));
+        });
+        const half = { ...R.troops, w: R.troops.w / 2 - 12 };
+        this._text('troops', view.troopsText ? t('troops_line', view.troopsText) : '', view.capNote ? half : R.troops, 32, K.text, 'left');
+        this._text('statCapNote', view.capNote, { ...half, x: R.troops.x + half.w + 24 }, 30, K.sub, 'right');
     }
 
     private _renderLife(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
