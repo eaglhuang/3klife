@@ -537,6 +537,7 @@ export function resolveBattleTacticBehavior(battleTactic: BattleTactic): BattleT
 
 /** 目前場景下單位承受火焰傷害的倍率（PROG-2-1459）；場景沒有規則時為 1 */
 export function sceneFireDamageTakenOf(unit: TroopUnit, state: BattleState): number {
+  if (state.ougi?.fireproof.has(unit.faction)) return 0;
   return resolveBattleTacticBehavior(state.battleTactic).getFireDamageTakenMultiplier?.(unit, state) ?? 1;
 }
 /** 目前場景下單位防禦倍率（攻城戰城牆地利，PROG-2-1589）；場景沒有規則時為 1 */

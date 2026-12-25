@@ -7,12 +7,12 @@
     "tutorial.backdrop.bg": {
       "kind": "color-rect",
       "color": "backgroundDeep",
-      "alpha": 200
+      "alpha": 140
     },
     "tutorial.card.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 246
+      "color": "#EEF4F2",
+      "alpha": 255
     },
     "tutorial.slot.bg": {
       "kind": "color-rect",
@@ -26,8 +26,13 @@
     },
     "tutorial.button.confirm.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 220
+      "color": "#3F7F96",
+      "alpha": 255
+    },
+    "tutorial.highlight.bg": {
+      "kind": "color-rect",
+      "color": "#F2C75C",
+      "alpha": 255
     },
     "tutorial.label.title": {
       "kind": "label-style",
@@ -78,7 +83,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 18,
       "lineHeight": 24,
-      "color": "secondaryLight",
+      "color": "#4F7283",
       "overflow": "SHRINK"
     },
     "tutorial.label.body": {
@@ -86,7 +91,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 30,
-      "color": "secondaryLight",
+      "color": "#17445A",
       "overflow": "RESIZE_HEIGHT"
     },
     "tutorial.label.log": {

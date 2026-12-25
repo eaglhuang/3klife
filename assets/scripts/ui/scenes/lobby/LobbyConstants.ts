@@ -34,6 +34,12 @@ export const FACTOR_HEX_POSITION = { x: 90, y: -260 };
 /** 圖鑑入口的暫定位置（PROVISIONAL：畫面沒有預留節點，程式掛在 CharacterDs3Host 下，待 Codex 實機微調） */
 export const GALLERY_ENTRY_NODE_NAME = 'GeneralVersionGalleryEntry';
 export const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, expertView: 4, volunteer: 5, jobChange: 6, gift: 7 };
+/** 傳承頁（血脈）只留專家鈕在動作欄：移到最下格（gift 格，傳承頁本來就收起），不壓左側第一排的前輩格（12/25 實機） */
+export const EXPERT_VIEW_BLOODLINE_INDEX = CHARACTER_DS3_SIDE_ACTION_INDEX.gift;
+/** 專家鈕在動作欄的格位：傳承頁用最下格，其他分頁維持第 4 格 */
+export function expertViewSlotIndex(onBloodline: boolean): number {
+    return onBloodline ? EXPERT_VIEW_BLOODLINE_INDEX : CHARACTER_DS3_SIDE_ACTION_INDEX.expertView;
+}
 export const GIFT_ENTRY_NODE_NAME = 'btnGeneralGift';
 export const JOB_CHANGE_ENTRY_NODE_NAME = 'btnGeneralJobChange';
 export const VOLUNTEER_TASK_NODE_NAME = 'btnVolunteerTask';

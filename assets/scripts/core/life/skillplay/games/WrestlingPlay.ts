@@ -15,11 +15,23 @@ const PUSH_SAME = 0.05;
 const FORCE_DECAY = 0.5;
 const FLOW = 0.5;
 
+/**
+ * 兩位角力者的水平位移（玩法區寬的比例）：推佔上風時兩人一起往對手側移，被推則往回退；
+ * 出力時自己往前頂，對手爆發時往前撲、自己後仰。
+ */
+export function wrestlePose(pos: number, force: number, bursting: boolean): { self: number; opponent: number } {
+    const base = clamp(pos, -1, 1) * 0.18;
+    return {
+        self: base + clamp(force, 0, 1) * 0.04 - (bursting ? 0.03 : 0),
+        opponent: base - (bursting ? 0.05 : 0),
+    };
+}
+
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'range_field', sprite: 'life/skill-art/popups/wrestling', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'ring', slot: 'target', shape: 'wrestle_ring', source: 'vector', fx: 0.04, fy: 0.2, fw: 0.92, fh: 0.5, missingArt: '圈（草蓆相撲圈，邊緣有土線）' },
-    { id: 'opponent', slot: 'target', shape: 'wrestler', source: 'vector', fx: 0.56, fy: 0.3, fw: 0.2, fh: 0.4, missingArt: '對手角力士（Q 版，赤膊、四股站姿）' },
-    { id: 'self', slot: 'tool', shape: 'wrestler', source: 'vector', fx: 0.22, fy: 0.3, fw: 0.2, fh: 0.4, missingArt: '玩家角力士（同上，另一色）' },
+    { id: 'opponent', slot: 'target', shape: 'wrestler', source: 'vector', fx: 0.52, fy: 0.24, fw: 0.26, fh: 0.52, partSprite: 'sprites/generals/chibi/zhang_fei_chibi', missingArt: '對手角力士（Q 版，赤膊、四股站姿）' },
+    { id: 'self', slot: 'tool', shape: 'wrestler', source: 'vector', fx: 0.22, fy: 0.24, fw: 0.26, fh: 0.52, partSprite: 'sprites/generals/chibi/dian_wei_chibi', missingArt: '玩家角力士（同上，另一色）' },
     { id: 'burst', slot: 'target', shape: 'action_cue', source: 'vector', fx: 0.4, fy: 0.78, fw: 0.2, fh: 0.14, missingArt: '穩住提示（紅色爆發記號）' },
     { id: 'dust', slot: 'feedback', shape: 'dust_puff', source: 'vector', fx: 0.4, fy: 0.18, fw: 0.2, fh: 0.2, missingArt: '塵土（三幀）' },
 ];
@@ -91,9 +103,10 @@ class WrestlingInstance implements SkillPlayInstance {
     }
 
     view(): PlayView {
+        const pose = wrestlePose(this.pos, this.force, this.burstLeft > 0);
         const parts: PartState[] = [
-            { id: 'opponent', dx: -this.pos * 0.12, tint: this.burstLeft > 0 ? 'hot' : 'none' },
-            { id: 'self', dx: this.pos * 0.12, value: this.force },
+            { id: 'opponent', dx: pose.opponent, tint: this.burstLeft > 0 ? 'hot' : 'none' },
+            { id: 'self', dx: pose.self, value: this.force },
             { id: 'burst', visible: this.burstLeft > 0, value: this.burstLeft / WRESTLE_BURST_WINDOW, tint: 'bad' },
             { id: 'dust', visible: this.shake > 0 },
         ];

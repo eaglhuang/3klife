@@ -57,6 +57,7 @@ import { exiledMarksOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
+import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
@@ -416,7 +417,26 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._anim?.clear();
             this._hideCard();
         } finally {
+            // 任何離開路徑（完成、跳過、關面板、出錯）都把清場淡掉的東西還原
+            this._setChromeAlpha(1);
+            this._showing = false;
             this.node.active = false;
+        }
+    }
+
+    /** 季末演出清場：頂欄、標題、按鈕、州城標記與小人動態的不透明度（0＝淡出，1＝還原）。 */
+    private _setChromeAlpha(a: number): void {
+        const v = Math.round(255 * Math.max(0, Math.min(1, a)));
+        const nodes: (Node | null | undefined)[] = [this._bar?.node, this._title?.node, this._closeBtn, this._showBtn, this._autoBtn];
+        if (this._content) {
+            for (const c of this._content.children) {
+                if (c.name === 'frontier' || c.name === 'anim' || c.name === 'world_city_marks' || c.name.startsWith('world_province_')) nodes.push(c);
+            }
+        }
+        for (const n of nodes) {
+            if (!n || !n.isValid) continue;
+            const op = n.getComponent(UIOpacity) ?? n.addComponent(UIOpacity);
+            op.opacity = v;
         }
     }
 
@@ -1166,12 +1186,46 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                     return { x: -this._panX / s, y: -this._panY / s };
                 },
                 setShowing: (on) => this._setShowing(on),
+                chromeFade: (a) => this._setChromeAlpha(a),
+                zoomTo: (z) => this._showZoom(z),
+                portrait: async (id) => (await loadGeneralBust(id)) ?? loadGeneralPortrait(id),
+                texture: (path, inset) => this._showTexture(path, inset),
                 done: () => { if (this._closeAfterShow) this.hide(); },
             });
         }
         this._ownerFx = ownerChangeFxOn(input.tuning);
         this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
         return this._show;
+    }
+
+    /** 事件特寫的既有貼圖（meta 是 texture 型，包成 SpriteFrame；同一路徑只包一次） */
+    private readonly _showFrames = new Map<string, Promise<SpriteFrame | null>>();
+
+    private _showTexture(path: string, inset: number): Promise<SpriteFrame | null> {
+        let hit = this._showFrames.get(path);
+        if (!hit) {
+            hit = new Promise((resolve) => resources.load(path, Texture2D, (err, tex) => {
+                if (err || !tex) {
+                    this._showFrames.delete(path);
+                    resolve(null);
+                    return;
+                }
+                const frame = new SpriteFrame();
+                frame.texture = tex;
+                frame.insetLeft = frame.insetRight = frame.insetTop = frame.insetBottom = inset;
+                resolve(frame);
+            }));
+            this._showFrames.set(path, hit);
+        }
+        return hit;
+    }
+
+    /** 事件特寫推鏡：相對全圖的倍率，平移夾回邊界 */
+    private _showZoom(z: number): void {
+        const ui = this.node.getComponent(UITransform);
+        this._zoom = z;
+        if (ui) this._clampPan(ui.width, ui.height);
+        this._applyTransform();
     }
 
     private _showFrame(): { W: number; H: number; barH: number; closeX: number; closeY: number; closeW: number } {
@@ -1211,6 +1265,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     private _setShowing(on: boolean): void {
         this._showing = on;
+        if (!on) this._setChromeAlpha(1);
         // 季末演出照原本鋪滿畫面、逐城平移；結束回到看得到全圖
         this._zoom = on ? 1 : this._homeZoom;
         if (on) this._hideCard();

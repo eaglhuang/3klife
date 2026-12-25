@@ -85,3 +85,18 @@ export function practiceRowAboveFits(fit: PracticeStageFit, panelTop: number, to
     const screenTop = fit.y + (panelTop + m + touch * 1.6 + m) * fit.scale;
     return screenTop <= rootH + 1e-6;
 }
+
+/** 玩法區下緣（面板高度比例）；底下留給台詞框 */
+export const PRACTICE_PLAY_BOTTOM_FRAC = 0.095;
+
+/** 玩法區比例 [fx, fy, fw, fh]：往上長到標題計時列下緣（該列在面板外時長到面板頂），不留大片空白 */
+export function practicePlayRect(panelH: number, chrome: PracticeChrome): [number, number, number, number] {
+    const h = Math.max(1, panelH);
+    const top = chrome.above ? 1 - PRACTICE_MARGIN / h : (chrome.title.y - PRACTICE_MARGIN) / h;
+    return [0.03, PRACTICE_PLAY_BOTTOM_FRAC, 0.94, Math.max(0.3, top - PRACTICE_PLAY_BOTTOM_FRAC)];
+}
+
+/** 玩法進行中版面重排（轉向）時，已建好的玩法區要縮多少才不壓到新的上方列（只縮不放大） */
+export function practicePlayShrink(built: readonly number[], next: readonly number[]): number {
+    return Math.min(1, next[3] / Math.max(built[3], 0.01));
+}

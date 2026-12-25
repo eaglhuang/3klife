@@ -135,7 +135,7 @@ export function createBattlePlaytest2Suite(): TestSuite {
         assert.contains(charge.string, '消耗 SP 100'); assert.equals('奧義蓄力中', ready.string);
         let text = '';
         const off = services().event.on(EVENT_NAMES.ShowToast, (d: { text: string }) => { text = d.text; });
-        ActionCommandComposite.prototype['_onUltimateClick'].call({ _currentSp: 5, _maxSp: 100 } as any);
+        ActionCommandComposite.prototype['_castSelectedUltimate'].call({ _currentSp: 5, _maxSp: 100 } as any);
         assert.contains(text, '5/100'); assert.contains(text, '需要 100'); off();
     }));
     return suite;

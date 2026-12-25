@@ -54,7 +54,7 @@ export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 export const VITALITY_EXHAUSTED_LINE = '精力耗盡，無法發動戰法';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
 import { markPendingComboUltimate } from '../shared/ComboCutinCap';
-import { consumeOugiNullify, ougiHintLine, ougiTextEffectOf } from './OugiTextEffects';
+import { consumeOugiNullify, ougiAddedEffectOf, ougiHintLine, ougiTextEffectOf, type OugiEffectInput } from './OugiTextEffects';
 import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
 
@@ -172,6 +172,9 @@ export class BattleSkillDispatcher {
       };
     }
 
+    if (this.context.state.ougi.silenced.has(casterFaction) && (sourceType === SkillSourceType.Ultimate || sourceType === SkillSourceType.SeedTactic)) {
+      return { requestId: `${general.id}:${skillId}`, battleSkillId: skillId, applied: false, blockedReason: 'silenced', deltas: [], battleLogLines: [`${skillId}:silenced`] };
+    }
     const result = this.executeBattleSkillRequest(this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options));
     // 自身爆發家族奧義施放成功後開窗（SYS-SKILL-ULT-0001）；非爆發奧義 startSelfBurst 原樣回傳
     if (result.applied && options.ultimateId && !this.lastCastNullified) {
@@ -517,14 +520,19 @@ export class BattleSkillDispatcher {
     this.lastCastNullified = !!nullified;
     if (nullified) return nullified;
     const effect = request.sourceType === SkillSourceType.Ultimate ? ougiTextEffectOf(request.ultimateId) : null;
-    if (!effect) return this.skillExecutor.execute(request, context);
+    const added = !effect && request.sourceType === SkillSourceType.Ultimate ? ougiAddedEffectOf(request.ultimateId) : null;
+    if (!effect && !added) return this.skillExecutor.execute(request, context);
     const playerUnitId = this.context.getPlayerGeneralUnitId();
     const enemyUnitId = this.context.getEnemyGeneralUnitId();
-    return effect({
+    const input: OugiEffectInput = {
       request, context, state, faction,
       generalUnitId: faction === Faction.Player ? playerUnitId : enemyUnitId,
       enemyGeneralUnitId: faction === Faction.Player ? enemyUnitId : playerUnitId,
-    });
+    };
+    if (effect) return effect(input);
+    const result = this.skillExecutor.execute(request, context);
+    if (result.applied) added?.(input);
+    return result;
   }
 
   /**

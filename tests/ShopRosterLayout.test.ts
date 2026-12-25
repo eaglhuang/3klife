@@ -31,6 +31,21 @@ export function createShopRosterLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('全身小人最多 5 位，站在清單框與按鈕之外（直橫屏）', () => {
+        const figures = Array.from({ length: 7 }, (_, i) => ({ path: `sprites/generals/chibi/g${i}_chibi`, action: `person:g${i}` }));
+        for (const s of [{ w: 1920, h: 886 }, { w: 390, h: 844 }, { w: 360, h: 640 }]) for (const rows of [MANY.slice(0, 2), MANY]) {
+            const { frame, items } = shopRosterScreen(s.w, s.h, { ...BASE, rows, figures });
+            const errors = checkUxScreen({ w: s.w, h: s.h }, frame, items);
+            assert.isTrue(errors.length === 0, errors.join('; '));
+            const figs = items.filter((i) => i.k === 'image' && (i as { path: string }).path.indexOf('/chibi/') >= 0);
+            assert.isTrue(figs.length === 5, `${s.w}x${s.h} 小人 ${figs.length}`);
+            const blockers = items.filter((i) => i.k === 'button' || (i.k === 'box' && (i as { style: string }).style === 'panel'));
+            for (const f of figs) for (const b of blockers) {
+                assert.isTrue(f.x + f.w <= b.x || b.x + b.w <= f.x || f.y + f.h <= b.y || b.y + b.h <= f.y, `${s.w}x${s.h} 小人蓋到清單或按鈕`);
+            }
+        }
+    });
+
     suite.test('人多時列不完，最後一行寫還有幾位，且沒人時店主那句放在列裡', () => {
         const { items } = shopRosterScreen(390, 844, { ...BASE, rows: MANY });
         const more = items.some((i) => i.k === 'text' && /還有 \d+ 位/.test((i as { text: string }).text));

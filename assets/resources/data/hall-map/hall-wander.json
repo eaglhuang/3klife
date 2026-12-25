@@ -9,7 +9,7 @@
   ],
   "idleSeconds": [2, 4],
   "minDistance": 150,
-  "generalScale": 0.22,
+  "generalScale": 0.18,
   "animMix": 0.18,
   "clickRadius": 90,
   "bubbleSeconds": 2,

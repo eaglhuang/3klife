@@ -27,6 +27,7 @@ import { qheadCast } from './LifeCityQHeadLayer';
 import { showLifeHeadBubble } from './LifeHeadBubble';
 import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { theaterBadge } from './LifeTheaterBadge';
 import { findButtonSize, layoutFindButton, unitOf } from '../LifeFindButtonLayout';
@@ -352,7 +353,11 @@ export class LifeCityMapPanel extends Component {
         this.topBar(barH, () => this.onClose(), `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`);
         if (this.host.layer) {
             const count = this.text('life.layers.city_count', '{0} 位武將在城中', String(this.people().length));
-            this.bottomPill(`${count}　・　${this.tr('life.layers.tap_head', '點人頭')}`);
+            // 分兩行：擠在一行會被自動縮字，看起來扁
+            const pill = this.bottomPill(count);
+            const first = pill.node.getChildByName('Text')!;
+            first.setPosition(first.position.x, pill.h * 0.18 - first.getComponent(UITransform)!.height / 2, 0);
+            plateText(pill.node, this.tr('life.layers.tap_head', '點人頭'), Math.round(pill.h * 0.24), 'lifeInk', 0, -pill.h * 0.2, pill.w * 0.92, pill.h * 0.34);
         }
     }
 
@@ -577,6 +582,7 @@ export class LifeCityMapPanel extends Component {
             const n = roundPlate(this.content, name, cw, ch, 'lifeWhite', 'lifeMist');
             n.setPosition(left + cw / 2, cy, 0);
             plateText(n, text, Math.round(ch * 0.42), 'lifeInk', 0, 0, cw * 0.86, ch);
+            MaterialPlate.attach(n, { material: 'porcelain', kind: 'capsule' }); // 和大廳頂列同一種白瓷
             n.on(Node.EventType.TOUCH_START, () => undefined);
         };
         const gap = w * 0.02;

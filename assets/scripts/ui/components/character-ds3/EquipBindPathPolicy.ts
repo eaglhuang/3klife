@@ -33,10 +33,13 @@ export interface Ds3EquipCard {
 }
 
 /** 依格位順序（武器、防具、飾品、名馬、古書、秘寶）產生六張卡的圖示字與名稱。 */
+/** 未解鎖格在名字欄顯示的文字；裝備皮據此判斷不放圖示 */
+export const LOCKED_GEAR_NAME = '未解鎖';
+
 export function buildDs3EquipCards(slots: readonly GearSlotView[] | null | undefined): Ds3EquipCard[] {
     return (slots ?? []).slice(0, DS3_EQUIP_CARD_COUNT).map((view) => {
         const slotName = GEAR_SLOT_NAMES[view.slot] ?? '';
-        const name = view.state === 'LOCKED' ? '未解鎖'
+        const name = view.state === 'LOCKED' ? LOCKED_GEAR_NAME
             : view.state === 'EMPTY' ? '空'
                 : view.equippedName ?? '已裝備';
         return { glyph: [...slotName][0] ?? '', name, icon: view.state === 'EQUIPPED' ? gearIconPath(view.equippedGearId) : null };

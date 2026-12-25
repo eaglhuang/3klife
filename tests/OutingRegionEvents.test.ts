@@ -13,7 +13,7 @@ const fs = require('fs') as typeof import('fs');
 const ROOT = __dirname + '/..';
 
 /** 出巡面板的目的地（ui/outing/OutingFlow.ts PLACES） */
-const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
+const PLACES = ['冀州', '涼州', '成都', '江東', '許昌', '襄陽'];
 
 function baseCards(): OutingCardPool {
     const raw = JSON.parse(fs.readFileSync(ROOT + '/assets/resources/data/outing-cards.json', 'utf8'));
@@ -126,14 +126,14 @@ export function createOutingRegionEventsSuite(): TestSuite {
 
     suite.test('併入地區事件後卡池變大，原卡不變', () => {
         const base = baseCards();
-        const merged = withRegionCards(base, '徐州');
+        const merged = withRegionCards(base, '冀州');
         assert.equals(base.cards.length + 6, merged.cards.length);
         assert.isTrue(merged.get('RG-jz-e01') !== undefined);
         assert.equals(base.cards.length, base.cards.filter(c => merged.get(c.id) !== undefined).length);
     });
 
     suite.test('揭曉卡在伏筆卡未出前不出現；伏筆卡出過後優先出揭曉卡', () => {
-        const pool = withRegionCards(baseCards(), '徐州');
+        const pool = withRegionCards(baseCards(), '冀州');
         const fore = pool.get('RG-jz-e03')!;
         assert.equals('reveal', pool.get('RG-jz-e04')!.role);
         assert.equals('H', fore.family);

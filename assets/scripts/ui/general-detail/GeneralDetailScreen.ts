@@ -333,8 +333,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         ui.setAnchorPoint(0.5, 1);
         node.setParent(this._embedContent, false);
         node.active = true;
-        // 直拿才換寶藍琉璃格；橫拿維持舊樣子
-        applyEquipCellLook(node, this._layout.portrait);
+        // 直拿、橫拿都換寶藍琉璃格（12/25 橫拿寶頁補上）
+        applyEquipCellLook(node);
         this._fitEmbed(this._layout);
         return true;
     }

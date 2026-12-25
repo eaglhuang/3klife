@@ -129,7 +129,7 @@
               "right": 0
             },
             "height": 4,
-            "skinSlot": "tutorial.button.confirm.bg"
+            "skinSlot": "tutorial.highlight.bg"
           },
           {
             "type": "panel",
@@ -140,7 +140,7 @@
               "right": 0
             },
             "height": 4,
-            "skinSlot": "tutorial.button.confirm.bg"
+            "skinSlot": "tutorial.highlight.bg"
           },
           {
             "type": "panel",
@@ -151,7 +151,7 @@
               "left": 0
             },
             "width": 4,
-            "skinSlot": "tutorial.button.confirm.bg"
+            "skinSlot": "tutorial.highlight.bg"
           },
           {
             "type": "panel",
@@ -162,7 +162,7 @@
               "right": 0
             },
             "width": 4,
-            "skinSlot": "tutorial.button.confirm.bg"
+            "skinSlot": "tutorial.highlight.bg"
           },
           {
             "type": "label",

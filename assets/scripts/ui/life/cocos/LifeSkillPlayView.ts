@@ -59,6 +59,7 @@ const PLAY_BAND = 0.8;
 
 export class LifeSkillPlayView {
     private readonly area: Node;
+    private readonly baseAreaX: number;
     private readonly inst: SkillPlayInstance;
     private readonly parts = new Map<string, PartNode>();
     private readonly ctrlArt = new Map<string, ArtHost>();
@@ -93,6 +94,7 @@ export class LifeSkillPlayView {
         const pui = parent.getComponent(UITransform)!;
         this.area = newUiNode('SkillPlayArea', parent);
         placeBox(this.area, rect[0] * pui.width, rect[1] * pui.height, rect[2] * pui.width, rect[3] * pui.height);
+        this.baseAreaX = this.area.position.x;
         const aw = this.area.getComponent(UITransform)!.width;
         // 共用版面：上方 20% 是說明字區（狀態＋特色），玩法圖案與操作鈕全部縮進下方 80%，互不重疊
         const ah = this.area.getComponent(UITransform)!.height * PLAY_BAND;
@@ -334,6 +336,14 @@ export class LifeSkillPlayView {
     /** 時間是否已開始走（玩家已操作過）；面板倒數據此決定要不要減 */
     public get clockRunning(): boolean {
         return this.clock.running;
+    }
+
+    /** 版面重排後等比縮小玩法區（置中、貼下緣），不重開局 */
+    public shrinkTo(scale: number): void {
+        if (!this.area.isValid) return;
+        const k = Math.max(0.5, Math.min(1, scale));
+        this.area.setScale(k, k, 1);
+        this.area.setPosition(this.baseAreaX + this.area.getComponent(UITransform)!.width * (1 - k) / 2, this.area.position.y, 0);
     }
 
     public tick(dt: number): void {

@@ -56,7 +56,7 @@
     },
     "pow2.option.sel": {
       "kind": "color-rect",
-      "color": "#7A4E24",
+      "color": "#2C56B0",
       "alpha": 255,
       "cornerRadius": 16,
       "borderWidth": 5,

@@ -22,6 +22,7 @@ export function rewardGoodsName(goods: RewardGoods): RewardText {
 
 /** The big line of the row; null when a skill came without any level */
 export function rewardGoodsValue(goods: RewardGoods): { text: RewardText; args: string[] } | null {
+    if (goods.who) return { text: REWARD_TEXT.workWage, args: [goods.who, (goods.count ?? 0).toLocaleString('en-US')] };
     if (goods.kind === 'product') return { text: REWARD_TEXT.productCount, args: [(goods.count ?? 1).toLocaleString('en-US')] };
     const { fromLevel, toLevel } = goods;
     if (fromLevel !== undefined && toLevel !== undefined) return { text: REWARD_TEXT.skillLevels, args: [String(fromLevel), String(toLevel)] };
