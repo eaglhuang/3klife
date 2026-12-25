@@ -67,7 +67,10 @@ export interface TallyCardListView {
     size: 'cell' | 'large' | 'slot';
     /** 已經篩好、排好的結果 */
     cards: TallyCardView[];
+    /** 要出現哪些籤由畫面決定；元件照單全收 */
     filters?: TallyFilterGroup[];
+    /** 籤很少時填在右邊的一行說明，例如「依這一關挑選」；籤太多放不下就不顯示 */
+    filterNote?: UiText;
     empty: UiEmptyView;
 }
 export type TallyCardListEvent =

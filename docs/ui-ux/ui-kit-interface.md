@@ -107,7 +107,7 @@ button.place(0, -200, 480);
 
 9. **兩種材質分開**：可以按的用按鈕材質；只給看的用「資訊板」，半透明、不做按鈕外觀，氣泡已改用。樣式等使用者選定後，只改 `uiInfoPlate` 一處；提示條屆時一起換。
 
-10. **展示頁**：網址帶 `?uiKit=頁名` 進大廳就會打開，頁名有 `button`、`popup`、`confirm`、`status`、`tally`、`slot`、`list`、`hub`；加 `&uiKitMaterial=titan` 看金鈦寶藍。
+10. **展示頁**：網址帶 `?uiKit=頁名` 進大廳就會打開，頁名有 `button`、`popup`、`confirm`、`status`、`tally`、`slot`、`list`、`few`（只有一顆籤）、`hub`；加 `&uiKitMaterial=titan` 看金鈦寶藍。
 
 ### 共用常數（已定）
 

@@ -1,7 +1,7 @@
 // @spec-source → docs/ui-ux/ui-kit-interface.md (doc_other_4292)
 /**
  * UiKitShowcase — 共用元件展示頁（開發用）。網址帶 ?uiKit=頁名 才會打開，全部是假資料。
- * 頁名：button、popup、confirm、status、tally、list、slot、hub；加 &uiKitMaterial=titan 換材質。
+ * 頁名：button、popup、confirm、status、tally、list、few、slot、hub；加 &uiKitMaterial=titan 換材質。
  */
 import { BlockInputEvents, Color, Graphics, Node, UITransform } from 'cc';
 import { setMaterialScope } from '../core/MaterialPlateLogic';
@@ -141,6 +141,12 @@ export function openUiKitShowcase(canvas: Node, page: string, material: string):
         mountTallyCardList(body, {
             key: 'showcase', size: 'cell', cards: many, empty: { text: lit('沒有符合的虎符'), howTo: lit('換一個分類看看') },
             filters: [{ id: 'troop', selected: 'all', options: [option('all', '全部', 120), option('cavalry', '騎兵', 60), option('archer', '弓兵', 15), option('pikeman', '槍兵', 15), option('infantry', '步兵', 15)] }],
+        }, tell);
+    } else if (page === 'few') {
+        // 持有很少：只有「推薦」一顆籤
+        mountTallyCardList(body, {
+            key: 'showcase', size: 'cell', cards: CARDS.slice(0, 5), empty: { text: lit('還沒有虎符'), howTo: lit('打贏關卡就會拿到') },
+            filters: [{ id: 'pick', selected: 'best', options: [{ id: 'best', text: lit('推薦'), count: 5 }] }], filterNote: lit('依這一關挑選'),
         }, tell);
     } else if (page === 'hub') {
         const hub = mountSceneHub(root, { key: 'hub.showcase', title: lit('培育院'), sections: HUB, bottomBar: 0 }, {

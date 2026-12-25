@@ -4,17 +4,18 @@ import { Node, Vec2 } from 'cc';
 import { CocosScrollVirtualizer } from '../platform/cocos/CocosScrollVirtualizer';
 import { mountUiButton, type UiButtonHandle } from './UiButton';
 import { UI_KIT } from './UiKitLogic';
-import { uiHostSize, uiLifetime, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiString } from './UiKitNodes';
+import { uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiString, uiWrite } from './UiKitNodes';
 import type { UiHandle } from './UiKitTypes';
 import { mountUiEmpty } from './UiStatus';
 import { mountTallyCard, type TallyCardHandle } from './UiTallyCard';
-import { tallyCardRatio, tallyGrid, type TallyGrid } from './UiTallyLogic';
+import { tallyCardRatio, tallyFilterBar, tallyGrid, type TallyGrid } from './UiTallyLogic';
 import type { TallyCardListEvent, TallyCardListView } from './UiTallyTypes';
 
 /** 撐滿父節點 */
 export function mountTallyCardList(parent: Node, first: TallyCardListView, onEvent: (event: TallyCardListEvent) => void): UiHandle<TallyCardListView> {
     const root = uiNode(parent, 'TallyCardList');
     const filters = uiScroll(root, 'Filters', true);
+    const note = uiLabel(root, 'FilterNote');
     const list = uiScroll(root, 'Cards');
     const emptyHost = uiNode(root, 'Empty');
     const empty = mountUiEmpty(emptyHost, first.empty, onEvent);
@@ -54,6 +55,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
     const drawFilters = (width: number, y: number, height: number): void => {
         const old = chips;
         chips = [];
+        const sized: Array<{ chip: UiButtonHandle; x: number; w: number }> = [];
         let x = 0;
         for (const group of view.filters ?? []) {
             for (const option of group.options) {
@@ -62,13 +64,22 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
                     id: `tallyFilter.${group.id}.${option.id}`, role: 'tertiary', text: { literal: text }, selected: option.id === group.selected,
                 }, () => onEvent({ type: 'filter', group: group.id, option: option.id }));
                 const w = Math.max(uiPx(64), uiPx(28 + Array.from(text).length * 11));
-                chip.place(x + w / 2, 0, w);
+                sized.push({ chip, x: x + w / 2, w });
                 x += w + uiPx(UI_KIT.gap);
                 chips.push(chip);
             }
             x += uiPx(UI_KIT.gap);
         }
-        uiScrollSize(filters, { x: 0, y, w: width, h: height }, x);
+        // 最後一顆後面的間距不算
+        const used = Math.max(0, x - uiPx(UI_KIT.gap) * 2);
+        const bar = tallyFilterBar(width, used, uiPx(96), !!view.filterNote, uiPx(12));
+        for (const item of sized) item.chip.place(bar.start + item.x, 0, item.w);
+        uiScrollSize(filters, { x: 0, y, w: width, h: height }, used);
+        note.node.active = !!bar.note;
+        if (bar.note && view.filterNote) {
+            uiWrite(note, uiString(view.filterNote), { ...bar.note, y, h: height }, UI_KIT.buttonFont);
+            uiInk(note, uiMaterial(root), false);
+        }
         old.forEach((chip) => chip.destroy());
     };
 
@@ -79,6 +90,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
         const hasFilters = (view.filters ?? []).some((group) => group.options.length > 0);
         const bar = hasFilters ? uiPx(UI_KIT.touch + 6) : 0;
         filters.node.active = hasFilters;
+        note.node.active = false;
         // 重畫篩選列時留在原本捲到的位置
         const kept = filters.scroll.getScrollOffset?.() ?? new Vec2(0, 0);
         if (hasFilters) drawFilters(width, height / 2 - bar / 2, bar);

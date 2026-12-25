@@ -7,7 +7,7 @@ import {
 import type { HubEntrance, HubSection } from '../assets/scripts/ui/kit/UiHubTypes';
 import type { UiText } from '../assets/scripts/ui/kit/UiKitTypes';
 import {
-    coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyGrid, tallyStars,
+    coverCrop, tallyArtShade, tallyCardDraggable, tallyCardLayout, tallyCardRatio, tallyCardTap, tallyFilterBar, tallyGrid, tallyStars,
 } from '../assets/scripts/ui/kit/UiTallyLogic';
 import type { TallyCardSize, TallyCardView } from '../assets/scripts/ui/kit/UiTallyTypes';
 import { assert, TestSuite } from './TestRunner';
@@ -63,6 +63,14 @@ export function createUiTallyHubSuite(): TestSuite {
         assert.equals(20, Math.round(tallyGrid('cell', width, 1, true).rowHeight - tallyGrid('cell', width, 1, false).rowHeight));
         const slot = tallyGrid('slot', width, 1, false);
         assert.isTrue(slot.cardWidth >= 78 && slot.cardWidth * 4 + slot.gap * 3 <= width + 0.01);
+    });
+
+    suite.test('篩選列：只有一顆籤時置中，有說明就靠左並把右邊填滿；放不下時靠左可滑', () => {
+        assert.equals('{"start":131.5,"note":null}', JSON.stringify(tallyFilterBar(343, 80, 96, false, 12)));
+        const { start, note } = tallyFilterBar(343, 80, 96, true, 12);
+        assert.isTrue(start === 0 && !!note && note.x - note.w / 2 >= 80 - 343 / 2 && note.x + note.w / 2 <= 343 / 2);
+        assert.equals('{"start":0,"note":null}', JSON.stringify(tallyFilterBar(343, 500, 96, true, 12)));
+        assert.equals(null, tallyFilterBar(343, 260, 96, true, 12).note);
     });
 
     suite.test('卡圖等比填滿：橫圖放進直框只裁左右', () => {

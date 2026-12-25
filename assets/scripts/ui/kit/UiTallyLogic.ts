@@ -94,6 +94,13 @@ export function tallyGrid(size: 'cell' | 'large' | 'slot', width: number, pxPerC
     return { columns, cardWidth, rowHeight: cardWidth * tallyCardRatio(size) + reason + gap, gap };
 }
 
+/** 篩選列從哪裡開始排：放不下＝靠左可滑；放得下就置中，有說明時改靠左、右邊留給說明 */
+export function tallyFilterBar(width: number, chips: number, minNote: number, hasNote: boolean, gap: number): { start: number; note: UiBox | null } {
+    const free = width - chips - gap;
+    if (hasNote && free >= minNote) return { start: 0, note: { x: width / 2 - free / 2, y: 0, w: free, h: 0 } };
+    return { start: Math.max(0, (width - chips) / 2), note: null };
+}
+
 /** 等比填滿時要露出圖的哪一段：只裁一個方向 */
 export function coverCrop(art: { w: number; h: number }, box: { w: number; h: number }): { w: number; h: number; horizontal: boolean; range: number } {
     if (art.w <= 0 || art.h <= 0) return { w: box.w, h: box.h, horizontal: true, range: 1 };
