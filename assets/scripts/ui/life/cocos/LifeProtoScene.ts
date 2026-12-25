@@ -18,6 +18,7 @@ import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
 import { HOWTO_CARD_NODE } from './LifeHowToCard';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { markSelfRedrawing } from '../../core/SelfRedrawingScreens';
 import { applyPracticeSpotIcon } from './PracticeSpotIcon';
 import { LifeMarriagePage } from './LifeMarriagePage';
 import { banquetLines } from '../../../core/dialogue/AntigravityLines';
@@ -807,6 +808,8 @@ export class LifeProtoScene extends Component {
     private buildAll(): void {
         const cfg = this.cfg;
         const root = this.node;
+        // The street re-lays itself out from the new size (update tick -> relayout), so the lobby may apply a rotation while it is open
+        markSelfRedrawing(root);
         const ui = root.getComponent(UITransform) ?? root.addComponent(UITransform);
         ui.setAnchorPoint(0.5, 0.5);
         const widget = root.getComponent(Widget) ?? root.addComponent(Widget);

@@ -11,6 +11,7 @@ import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { sceneArtPath } from '../../core/life/LifeSceneArt';
 import { services } from '../../core/managers/ServiceLoader';
+import { markSelfRedrawing } from '../core/SelfRedrawingScreens';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import type { MissionHeaderLayout } from './MissionBoardLayout';
 import type { MissionCell, MissionHeaderView } from './MissionDetailModel';
@@ -151,6 +152,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     constructor(parent: Node, name: string) {
         this._parent = parent;
         this.node = this._child(name, parent);
+        // Every screen on this base redraws itself on a size change (`_onResize`)
+        markSelfRedrawing(this.node);
         this.node.addComponent(BlockInputEvents);
         this.node.addComponent(UIOpacity);
         this._shade = this._child('Shade', this.node).addComponent(Graphics);
