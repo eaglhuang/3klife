@@ -87,6 +87,11 @@ export function burstScaleAt(progress: number): number {
   return BURST_SCALE_BASE + BURST_SCALE_GROWTH * u;
 }
 
+/** 爆光的基準直徑：橫拿跟高走；直拿跟寬走（最大約佔寬的 0.69 倍） */
+export function burstBaseSize(viewW: number, viewH: number): number {
+  return Math.min(viewH, viewW * 0.75);
+}
+
 /** 0~255 的顏色分量往白色提亮 */
 export function lightenChannel(value: number, lighten: number): number {
   const k = Math.max(0, Math.min(1, lighten));

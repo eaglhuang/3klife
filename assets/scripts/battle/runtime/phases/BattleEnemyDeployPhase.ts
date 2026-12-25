@@ -1,5 +1,5 @@
 // @spec-source → 戰場部署系統.md (doc_spec_0040)、demo_技術架構.md (doc_tech_0015)；PROG-2-1429 依建檔紀錄補標出處
-import { Faction, GAME_CONFIG, TROOP_DEPLOY_COST, TroopType } from '../../../core/config/Constants';
+import { EVENT_NAMES, Faction, GAME_CONFIG, TROOP_DEPLOY_COST, TroopType } from '../../../core/config/Constants';
 import { pickDefenseReinforceLane } from '../../../core/systems/DefenseBattle';
 import {
   BOSS_GUARD_TROOP,
@@ -9,6 +9,7 @@ import {
   isBossGuardGeneral,
   isBossGuardSummonDue,
 } from '../../../core/systems/BossGuardSummon';
+import { services } from '../../../core/managers/ServiceLoader';
 import { getAIDeployCount } from '../../../core/systems/AiDeployCount';
 import type { EnemyAI } from '../../controllers/EnemyAI';
 import type { BattleState } from '../../models/BattleState';
@@ -67,6 +68,11 @@ export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseCon
     spawnedLanes.push(decision.lane);
   }
   if (!limited) reinforceDefenseEngineers(context, deployDepth);
+  else {
+    // 畫面提示：原本要出、這回合被擋下的那幾路
+    const cells = decisions.filter((d) => !spawnedLanes.includes(d.lane) && !context.state.getCell(d.lane, deployDepth)?.occupantId).map((d) => ({ lane: d.lane, depth: deployDepth }));
+    if (cells.length > 0) services().event.emit(EVENT_NAMES.OugiNotice, { kind: 'reinforce-blocked', faction: Faction.Enemy, cells });
+  }
   // 教學引導：告訴新玩家敵軍從哪一路來、要在同一路正面迎擊（PROG-2-9340）
   if (context.tutorialBattle && spawnedLanes.length > 0) context.guide?.(tutorialEnemyLaneHintLine(spawnedLanes, context.tr));
   // 教學引導：敵軍所在的路上我方一隊都沒有，就提醒補防。敵軍出兵後、玩家下一次部署前就跳，還來得及攔（PROG-2-9349）

@@ -644,6 +644,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.GeneralSkillUsed,        this._noteEnemySkillRevealed.bind(this)),
       svc.event.on(EVENT_NAMES.TacticGridVfx,           this._onTacticGridVfx.bind(this)),
       svc.event.on(EVENT_NAMES.TacticHitVfx,            this._onTacticHitVfx.bind(this)),
+      svc.event.on(EVENT_NAMES.OugiNotice,              this._onOugiNotice.bind(this)),
       svc.event.on(EVENT_NAMES.SelfBurstChanged,        this._onSelfBurstChanged.bind(this)),
       svc.event.on(EVENT_NAMES.StageSalvageGained, this._onStageSalvageGained.bind(this)),
       svc.event.on(EVENT_NAMES.TeamAuraChanged,         this._onTeamAuraChanged.bind(this)),
@@ -1622,6 +1623,29 @@ export class BattleUIBridge {
   /** 戰法分組特效命中格（PROG-2-10138）：先記下，等蓄力結束的 _presentGeneralSkillUsed 取走才播（只留最新一筆） */
   private _onTacticHitVfx(data: { skillId: string; group: TacticVfxGroup; cells: { lane: number; depth: number }[] }): void {
     setPendingTacticHit({ skillId: data.skillId, group: data.group, cells: data.cells });
+  }
+
+  /** 奧義附加效果的提示演出：伏兵先殺出再跳傷害、增援受限與被擋下的那幾路（只管畫面，不影響結算） */
+  private _onOugiNotice(data: { kind: 'ambush' | 'reinforce-limit' | 'reinforce-blocked'; faction: Faction; cells: { lane: number; depth: number }[]; turns?: number }): void {
+    const attacker = data.faction === Faction.Player ? Faction.Enemy : Faction.Player;
+    this._enqueueCombatVisual(`ougi-notice:${data.kind}`, async () => {
+      const view = this.ctx.unitRenderer;
+      if (data.kind === 'reinforce-limit') {
+        const text = data.faction === Faction.Enemy
+          ? hlTranslate('battle.ougi.reinforce_limit_enemy', '敵軍增援受限：{0} 回合內每回合最多 1 隊', data.turns ?? 1)
+          : hlTranslate('battle.ougi.reinforce_limit_player', '我軍出兵受限：{0} 回合內每回合最多 1 隊', data.turns ?? 1);
+        this.ctx.deployRuntime?.showToast(text, 2.5, { level: 'important' });
+        this.appendLog(text);
+        return;
+      }
+      const ambush = data.kind === 'ambush';
+      view?.playTacticHit(ambush ? 'fire' : 'stun', attacker, data.cells);
+      const text = ambush ? hlTranslate('battle.ougi.ambush', '伏兵！') : hlTranslate('battle.ougi.reinforce_blocked', '增援受阻');
+      for (const cell of data.cells) view?.playBuffConsumeValue(cell.lane, cell.depth, text);
+      if (!ambush) return;
+      await this._playUltReleaseBeat();
+      await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), 0.35));
+    });
   }
 
   private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; casterGeneralId?: string; castBatchId?: number }): void {

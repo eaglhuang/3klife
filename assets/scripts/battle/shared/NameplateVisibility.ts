@@ -17,6 +17,14 @@ export function keepNameplateForReducedDebuff(reduceMotion: boolean, hasDebuffIc
     return reduceMotion && hasDebuffIcon;
 }
 
+/** 這幾種狀態會直接改變玩家的下一步：滿血也要亮名牌，否則頭頂圖示跟著名牌一起藏掉 */
+const ALWAYS_SHOWN_KINDS: ReadonlySet<string> = new Set(['stun', 'rooted', 'controlled', 'marked']);
+
+export function keepNameplateForKeyStatus(kinds: readonly string[] | null): boolean {
+    if (kinds) for (let i = 0; i < kinds.length; i++) if (ALWAYS_SHOWN_KINDS.has(kinds[i])) return true;
+    return false;
+}
+
 /** 瞄準模式下可選的陣營 ID（單位 id；主將以 general:<faction> 表示）。 */
 export function plateFocusIdsForTargeting<F>(
     units: Iterable<{ id: string; faction: F; isDead(): boolean }>,
