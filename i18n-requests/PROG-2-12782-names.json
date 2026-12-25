@@ -1,0 +1,1426 @@
+{
+ "task": "PROG-2-12782",
+ "requests": [
+  {
+   "key": "life.find.name.caoang",
+   "zhTW": "曹昂",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹昂（id cao-ang）。"
+  },
+  {
+   "key": "life.find.name.liubiao",
+   "zhTW": "劉表",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉表（id liu-biao）。"
+  },
+  {
+   "key": "life.find.name.mateng",
+   "zhTW": "馬騰",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；馬騰（id ma-teng）。"
+  },
+  {
+   "key": "life.find.name.taoqian",
+   "zhTW": "陶謙",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陶謙（id tao-qian）。"
+  },
+  {
+   "key": "life.find.name.liuzhang",
+   "zhTW": "劉璋",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉璋（id liu-zhang）。"
+  },
+  {
+   "key": "life.find.name.zhanglu",
+   "zhTW": "張魯",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張魯（id zhang-lu）。"
+  },
+  {
+   "key": "life.find.name.kongrong",
+   "zhTW": "孔融",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孔融（id kong-rong）。"
+  },
+  {
+   "key": "life.find.name.liuyan",
+   "zhTW": "劉焉",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉焉（id liu-yan）。"
+  },
+  {
+   "key": "life.find.name.caoxiu",
+   "zhTW": "曹休",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹休（id cao-xiu）。"
+  },
+  {
+   "key": "life.find.name.simashi",
+   "zhTW": "司馬師",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；司馬師（id sima-shi）。"
+  },
+  {
+   "key": "life.find.name.zhugejin",
+   "zhTW": "諸葛瑾",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；諸葛瑾（id zhuge-jin）。"
+  },
+  {
+   "key": "life.find.name.buzhi",
+   "zhTW": "步騭",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；步騭（id bu-zhi）。"
+  },
+  {
+   "key": "life.find.name.zhuran",
+   "zhTW": "朱然",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；朱然（id zhu-ran）。"
+  },
+  {
+   "key": "life.find.name.panzhang",
+   "zhTW": "潘璋",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；潘璋（id pan-zhang）。"
+  },
+  {
+   "key": "life.find.name.mazhong",
+   "zhTW": "馬忠",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；馬忠（id ma-zhong）。"
+  },
+  {
+   "key": "life.find.name.mengda",
+   "zhTW": "孟達",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孟達（id meng-da）。"
+  },
+  {
+   "key": "life.find.name.fazheng",
+   "zhTW": "法正",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；法正（id fa-zheng）。"
+  },
+  {
+   "key": "life.find.name.huangquan",
+   "zhTW": "黃權",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；黃權（id huang-quan）。"
+  },
+  {
+   "key": "life.find.name.liyan",
+   "zhTW": "李嚴",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；李嚴（id li-yan）。"
+  },
+  {
+   "key": "life.find.name.wangping",
+   "zhTW": "王平",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王平（id wang-ping）。"
+  },
+  {
+   "key": "life.find.name.zhangyi",
+   "zhTW": "張嶷",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張嶷（id zhang-yi）。"
+  },
+  {
+   "key": "life.find.name.liaohua",
+   "zhTW": "廖化",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；廖化（id liao-hua）。"
+  },
+  {
+   "key": "life.find.name.guanxing",
+   "zhTW": "關興",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；關興（id guan-xing）。"
+  },
+  {
+   "key": "life.find.name.madai",
+   "zhTW": "馬岱",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；馬岱（id ma-dai）。"
+  },
+  {
+   "key": "life.find.name.caohong",
+   "zhTW": "曹洪",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹洪（id cao-hong）。"
+  },
+  {
+   "key": "life.find.name.caozhang",
+   "zhTW": "曹彰",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹彰（id cao-zhang）。"
+  },
+  {
+   "key": "life.find.name.manchong",
+   "zhTW": "滿寵",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；滿寵（id man-chong）。"
+  },
+  {
+   "key": "life.find.name.guohuai",
+   "zhTW": "郭淮",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；郭淮（id guo-huai）。"
+  },
+  {
+   "key": "life.find.name.chentai",
+   "zhTW": "陳泰",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陳泰（id chen-tai）。"
+  },
+  {
+   "key": "life.find.name.wenpin",
+   "zhTW": "文聘",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；文聘（id wen-pin）。"
+  },
+  {
+   "key": "life.find.name.lejin",
+   "zhTW": "樂進",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；樂進（id le-jin）。"
+  },
+  {
+   "key": "life.find.name.lidian",
+   "zhTW": "李典",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；李典（id li-dian）。"
+  },
+  {
+   "key": "life.find.name.chenqun",
+   "zhTW": "陳群",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陳群（id chen-qun）。"
+  },
+  {
+   "key": "life.find.name.huaxin",
+   "zhTW": "華歆",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；華歆（id hua-xin）。"
+  },
+  {
+   "key": "life.find.name.wanglang",
+   "zhTW": "王朗",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王朗（id wang-lang）。"
+  },
+  {
+   "key": "life.find.name.xunyou",
+   "zhTW": "荀攸",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；荀攸（id xun-you）。"
+  },
+  {
+   "key": "life.find.name.liuye",
+   "zhTW": "劉曄",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉曄（id liu-ye）。"
+  },
+  {
+   "key": "life.find.name.sunshao",
+   "zhTW": "孫邵",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫邵（id sun-shao）。"
+  },
+  {
+   "key": "life.find.name.guyong",
+   "zhTW": "顧雍",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；顧雍（id gu-yong）。"
+  },
+  {
+   "key": "life.find.name.zhujun",
+   "zhTW": "朱治",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；朱治（id zhu-jun）。"
+  },
+  {
+   "key": "life.find.name.lvfan",
+   "zhTW": "呂範",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；呂範（id lv-fan）。"
+  },
+  {
+   "key": "life.find.name.sunjun",
+   "zhTW": "孫峻",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫峻（id sun-jun）。"
+  },
+  {
+   "key": "life.find.name.heqi",
+   "zhTW": "賀齊",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；賀齊（id he-qi）。"
+  },
+  {
+   "key": "life.find.name.lukang",
+   "zhTW": "陸抗",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陸抗（id lu-kang）。"
+  },
+  {
+   "key": "life.find.name.zhuhuan",
+   "zhTW": "朱桓",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；朱桓（id zhu-huan）。"
+  },
+  {
+   "key": "life.find.name.luyin",
+   "zhTW": "陸胤",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陸胤（id lu-yin）。"
+  },
+  {
+   "key": "life.find.name.chengbing",
+   "zhTW": "程秉",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；程秉（id cheng-bing）。"
+  },
+  {
+   "key": "life.find.name.hanxuan",
+   "zhTW": "韓玄",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；韓玄（id han-xuan）。"
+  },
+  {
+   "key": "life.find.name.jinxuan",
+   "zhTW": "金旋",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；金旋（id jin-xuan）。"
+  },
+  {
+   "key": "life.find.name.liudu",
+   "zhTW": "劉度",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉度（id liu-du）。"
+  },
+  {
+   "key": "life.find.name.zhaofan",
+   "zhTW": "趙范",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；趙范（id zhao-fan）。"
+  },
+  {
+   "key": "life.find.name.zhangbaoenemy",
+   "zhTW": "張寶",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張寶（id zhang-bao-enemy）。"
+  },
+  {
+   "key": "life.find.name.zhangjue",
+   "zhTW": "張角",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張角（id zhang-jue）。"
+  },
+  {
+   "key": "life.find.name.zhangliangenemy",
+   "zhTW": "張梁",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張梁（id zhang-liang-enemy）。"
+  },
+  {
+   "key": "life.find.name.mizhu",
+   "zhTW": "麋竺",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；麋竺（id mi-zhu）。"
+  },
+  {
+   "key": "life.find.name.sunqian",
+   "zhTW": "孫乾",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫乾（id sun-qian）。"
+  },
+  {
+   "key": "life.find.name.yinmo",
+   "zhTW": "尹默",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；尹默（id yin-mo）。"
+  },
+  {
+   "key": "life.find.name.dengzhi",
+   "zhTW": "鄧芝",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；鄧芝（id deng-zhi）。"
+  },
+  {
+   "key": "life.find.name.yangyi",
+   "zhTW": "楊儀",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；楊儀（id yang-yi）。"
+  },
+  {
+   "key": "life.find.name.feiyi",
+   "zhTW": "費禕",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；費禕（id fei-yi）。"
+  },
+  {
+   "key": "life.find.name.dongyun",
+   "zhTW": "董允",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；董允（id dong-yun）。"
+  },
+  {
+   "key": "life.find.name.pangde",
+   "zhTW": "龐德",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；龐德（id pang-de）。"
+  },
+  {
+   "key": "life.find.name.zhangxiu",
+   "zhTW": "張繡",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張繡（id zhang-xiu）。"
+  },
+  {
+   "key": "life.find.name.zhangxian",
+   "zhTW": "張羨",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張羨（id zhang-xian）。"
+  },
+  {
+   "key": "life.find.name.liubao",
+   "zhTW": "劉豹",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉豹（id liu-bao）。"
+  },
+  {
+   "key": "life.find.name.kebineng",
+   "zhTW": "軻比能",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；軻比能（id ke-bi-neng）。"
+  },
+  {
+   "key": "life.find.name.zhurong",
+   "zhTW": "祝融",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；祝融（id zhu-rong）。"
+  },
+  {
+   "key": "life.find.name.wutugu",
+   "zhTW": "兀突骨",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；兀突骨（id wu-tugu）。"
+  },
+  {
+   "key": "life.find.name.dongtuna",
+   "zhTW": "董荼那",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；董荼那（id dong-tu-na）。"
+  },
+  {
+   "key": "life.find.name.yuanshang",
+   "zhTW": "袁尚",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；袁尚（id yuan-shang）。"
+  },
+  {
+   "key": "life.find.name.yuanxi",
+   "zhTW": "袁熙",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；袁熙（id yuan-xi）。"
+  },
+  {
+   "key": "life.find.name.gaolan",
+   "zhTW": "高覽",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；高覽（id gao-lan）。"
+  },
+  {
+   "key": "life.find.name.gaogan",
+   "zhTW": "高幹",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；高幹（id gao-gan）。"
+  },
+  {
+   "key": "life.find.name.tianfeng",
+   "zhTW": "田豐",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；田豐（id tian-feng）。"
+  },
+  {
+   "key": "life.find.name.jushou",
+   "zhTW": "沮授",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；沮授（id ju-shou）。"
+  },
+  {
+   "key": "life.find.name.dongzhao",
+   "zhTW": "董昭",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；董昭（id dong-zhao）。"
+  },
+  {
+   "key": "life.find.name.hanhao",
+   "zhTW": "韓浩",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；韓浩（id han-hao）。"
+  },
+  {
+   "key": "life.find.name.xizhicai",
+   "zhTW": "戲志才",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；戲志才（id xi-zhi-cai）。"
+  },
+  {
+   "key": "life.find.name.maojie",
+   "zhTW": "毛玠",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；毛玠（id mao-jie）。"
+  },
+  {
+   "key": "life.find.name.huoyi",
+   "zhTW": "霍弋",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；霍弋（id huo-yi）。"
+  },
+  {
+   "key": "life.find.name.liaoli",
+   "zhTW": "廖立",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；廖立（id liao-li）。"
+  },
+  {
+   "key": "life.find.name.duqiong",
+   "zhTW": "杜瓊",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；杜瓊（id du-qiong）。"
+  },
+  {
+   "key": "life.find.name.luoxian",
+   "zhTW": "羅憲",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；羅憲（id luo-xian）。"
+  },
+  {
+   "key": "life.find.name.jiangwan",
+   "zhTW": "蔣琬",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；蔣琬（id jiang-wan）。"
+  },
+  {
+   "key": "life.find.name.chenzhi",
+   "zhTW": "陳祗",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陳祗（id chen-zhi）。"
+  },
+  {
+   "key": "life.find.name.maliang",
+   "zhTW": "馬良",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；馬良（id ma-liang）。"
+  },
+  {
+   "key": "life.find.name.yufan",
+   "zhTW": "虞翻",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；虞翻（id yu-fan）。"
+  },
+  {
+   "key": "life.find.name.chenwu",
+   "zhTW": "陳武",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陳武（id chen-wu）。"
+  },
+  {
+   "key": "life.find.name.quancong",
+   "zhTW": "全琮",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；全琮（id quan-cong）。"
+  },
+  {
+   "key": "life.find.name.lvdai",
+   "zhTW": "呂岱",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；呂岱（id lv-dai）。"
+  },
+  {
+   "key": "life.find.name.wangji",
+   "zhTW": "王基",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王基（id wang-ji）。"
+  },
+  {
+   "key": "life.find.name.sunli",
+   "zhTW": "孫禮",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫禮（id sun-li）。"
+  },
+  {
+   "key": "life.find.name.shamoke",
+   "zhTW": "沙摩柯",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；沙摩柯（id sha-mo-ke）。"
+  },
+  {
+   "key": "life.find.name.miheng",
+   "zhTW": "禰衡",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；禰衡（id mi-heng）。"
+  },
+  {
+   "key": "life.find.name.guanning",
+   "zhTW": "管寧",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；管寧（id guan-ning）。"
+  },
+  {
+   "key": "life.find.name.zuoci",
+   "zhTW": "左慈",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；左慈（id zuo-ci）。"
+  },
+  {
+   "key": "life.find.name.yuji",
+   "zhTW": "于吉",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；于吉（id yu-ji）。"
+  },
+  {
+   "key": "life.find.name.liuba",
+   "zhTW": "劉巴",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉巴（id liu-ba）。"
+  },
+  {
+   "key": "life.find.name.qinmi",
+   "zhTW": "秦宓",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；秦宓（id qin-mi）。"
+  },
+  {
+   "key": "life.find.name.sunsheng",
+   "zhTW": "孫盛",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫盛（id sun-sheng）。"
+  },
+  {
+   "key": "life.find.name.weizhao",
+   "zhTW": "韋昭",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；韋昭（id wei-zhao）。"
+  },
+  {
+   "key": "life.find.name.xuezong",
+   "zhTW": "薛綜",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；薛綜（id xue-zong）。"
+  },
+  {
+   "key": "life.find.name.panjun",
+   "zhTW": "潘浚",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；潘浚（id pan-jun）。"
+  },
+  {
+   "key": "life.find.name.lvkai",
+   "zhTW": "呂凱",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；呂凱（id lv-kai）。"
+  },
+  {
+   "key": "life.find.name.chendao",
+   "zhTW": "陳到",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；陳到（id chen-dao）。"
+  },
+  {
+   "key": "life.find.name.caojie",
+   "zhTW": "曹節",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹節（id cao-jie）。"
+  },
+  {
+   "key": "life.find.name.zhangning",
+   "zhTW": "張寧",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張寧（id zhang-ning）。"
+  },
+  {
+   "key": "life.find.name.zoushi",
+   "zhTW": "鄒氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；鄒氏（id zou-shi）。"
+  },
+  {
+   "key": "life.find.name.laiyinger",
+   "zhTW": "來鶯兒",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；來鶯兒（id lai-ying-er）。"
+  },
+  {
+   "key": "life.find.name.dushi",
+   "zhTW": "杜氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；杜氏（id du-shi）。"
+  },
+  {
+   "key": "life.find.name.zhangchangpu",
+   "zhTW": "張昌蒲",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張昌蒲（id zhang-chang-pu）。"
+  },
+  {
+   "key": "life.find.name.panshu",
+   "zhTW": "潘淑",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；潘淑（id pan-shu）。"
+  },
+  {
+   "key": "life.find.name.xuelingyun",
+   "zhTW": "薛靈芸",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；薛靈芸（id xue-lingyun）。"
+  },
+  {
+   "key": "life.find.name.zhaofurenwu",
+   "zhTW": "趙夫人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；趙夫人（id zhao-furen-wu）。"
+  },
+  {
+   "key": "life.find.name.xuyunqi",
+   "zhTW": "許允妻",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；許允妻（id xu-yun-qi）。"
+  },
+  {
+   "key": "life.find.name.yushigoguryeo",
+   "zhTW": "于氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；于氏（id yu-shi-goguryeo）。"
+  },
+  {
+   "key": "life.find.name.lingtong",
+   "zhTW": "凌統",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；凌統（id ling-tong）。"
+  },
+  {
+   "key": "life.find.name.xusheng",
+   "zhTW": "徐盛",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；徐盛（id xu-sheng）。"
+  },
+  {
+   "key": "life.find.name.gongsunzan",
+   "zhTW": "公孫瓚",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；公孫瓚（id gongsun-zan）。"
+  },
+  {
+   "key": "life.find.name.hansui",
+   "zhTW": "韓遂",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；韓遂（id han-sui）。"
+  },
+  {
+   "key": "life.find.name.zhugeke",
+   "zhTW": "諸葛恪",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；諸葛恪（id zhuge-ke）。"
+  },
+  {
+   "key": "life.find.name.liufeng",
+   "zhTW": "劉封",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉封（id liu-feng）。"
+  },
+  {
+   "key": "life.find.name.pengyang",
+   "zhTW": "彭羕",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；彭羕（id peng-yang）。"
+  },
+  {
+   "key": "life.find.name.zhangbao",
+   "zhTW": "張苞",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張苞（id zhang-bao）。"
+  },
+  {
+   "key": "life.find.name.wangshuang",
+   "zhTW": "王雙",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王雙（id wang-shuang）。"
+  },
+  {
+   "key": "life.find.name.sunhuan",
+   "zhTW": "孫桓",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫桓（id sun-huan）。"
+  },
+  {
+   "key": "life.find.name.wenchou",
+   "zhTW": "文醜",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；文醜（id wen-chou）。"
+  },
+  {
+   "key": "life.find.name.yanliang",
+   "zhTW": "顏良",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；顏良（id yan-liang）。"
+  },
+  {
+   "key": "life.find.name.jianyong",
+   "zhTW": "簡雍",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；簡雍（id jian-yong）。"
+  },
+  {
+   "key": "life.find.name.menghuo",
+   "zhTW": "孟獲",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孟獲（id meng-huo）。"
+  },
+  {
+   "key": "life.find.name.ahuinan",
+   "zhTW": "阿會喃",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；阿會喃（id ahui-nan）。"
+  },
+  {
+   "key": "life.find.name.jinhuansanjie",
+   "zhTW": "金環三結",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；金環三結（id jin-huan-san-jie）。"
+  },
+  {
+   "key": "life.find.name.yuantan",
+   "zhTW": "袁譚",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；袁譚（id yuan-tan）。"
+  },
+  {
+   "key": "life.find.name.guotu",
+   "zhTW": "郭圖",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；郭圖（id guo-tu）。"
+  },
+  {
+   "key": "life.find.name.shenpei",
+   "zhTW": "審配",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；審配（id shen-pei）。"
+  },
+  {
+   "key": "life.find.name.feiguan",
+   "zhTW": "費觀",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；費觀（id fei-guan）。"
+  },
+  {
+   "key": "life.find.name.goufu",
+   "zhTW": "句扶",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；句扶（id gou-fu）。"
+  },
+  {
+   "key": "life.find.name.liuchen",
+   "zhTW": "劉諶",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉諶（id liu-chen）。"
+  },
+  {
+   "key": "life.find.name.lihui",
+   "zhTW": "李恢",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；李恢（id li-hui）。"
+  },
+  {
+   "key": "life.find.name.zhangyishu",
+   "zhTW": "張翼（蜀）",
+   "screen": "life",
+   "maxWidth": 7,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張翼（蜀）（id zhang-yi-shu）。"
+  },
+  {
+   "key": "life.find.name.futong",
+   "zhTW": "傅彤",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；傅彤（id fu-tong）。"
+  },
+  {
+   "key": "life.find.name.guansuo",
+   "zhTW": "關索",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；關索（id guan-suo）。"
+  },
+  {
+   "key": "life.find.name.sunyi",
+   "zhTW": "孫翊",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫翊（id sun-yi）。"
+  },
+  {
+   "key": "life.find.name.zhuji",
+   "zhTW": "朱績",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；朱績（id zhu-ji）。"
+  },
+  {
+   "key": "life.find.name.huzun",
+   "zhTW": "胡遵",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；胡遵（id hu-zun）。"
+  },
+  {
+   "key": "life.find.name.wanghun",
+   "zhTW": "王渾",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王渾（id wang-hun）。"
+  },
+  {
+   "key": "life.find.name.wenqin",
+   "zhTW": "文欽",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；文欽（id wen-qin）。"
+  },
+  {
+   "key": "life.find.name.gongsunyuan",
+   "zhTW": "公孫淵",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；公孫淵（id gongsun-yuan）。"
+  },
+  {
+   "key": "life.find.name.muludawang",
+   "zhTW": "木鹿大王",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；木鹿大王（id mu-lu-da-wang）。"
+  },
+  {
+   "key": "life.find.name.ehuan",
+   "zhTW": "鄂煥",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；鄂煥（id e-huan）。"
+  },
+  {
+   "key": "life.find.name.tianchou",
+   "zhTW": "田疇",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；田疇（id tian-chou）。"
+  },
+  {
+   "key": "life.find.name.yiji",
+   "zhTW": "伊籍",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；伊籍（id yi-ji）。"
+  },
+  {
+   "key": "life.find.name.feishi",
+   "zhTW": "費詩",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；費詩（id fei-shi）。"
+  },
+  {
+   "key": "life.find.name.zhangnan",
+   "zhTW": "張南",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張南（id zhang-nan）。"
+  },
+  {
+   "key": "life.find.name.fushou",
+   "zhTW": "傅肜",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；傅肜（id fu-shou）。"
+  },
+  {
+   "key": "life.find.name.zhuyi",
+   "zhTW": "朱異",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；朱異（id zhu-yi）。"
+  },
+  {
+   "key": "life.find.name.wuban",
+   "zhTW": "吳班",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；吳班（id wu-ban）。"
+  },
+  {
+   "key": "life.find.name.sunhao",
+   "zhTW": "孫皓",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫皓（id sun-hao）。"
+  },
+  {
+   "key": "life.find.name.fanshi",
+   "zhTW": "樊氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；樊氏（id fan-shi）。"
+  },
+  {
+   "key": "life.find.name.wuguotai",
+   "zhTW": "吳國太",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；吳國太（id wu-guo-tai）。"
+  },
+  {
+   "key": "life.find.name.guonuwang",
+   "zhTW": "郭女王",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；郭女王（id guo-nu-wang）。"
+  },
+  {
+   "key": "life.find.name.xiahoulingnv",
+   "zhTW": "夏侯令女",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；夏侯令女（id xiahou-ling-nv）。"
+  },
+  {
+   "key": "life.find.name.ganshi",
+   "zhTW": "甘氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；甘氏（id gan-shi）。"
+  },
+  {
+   "key": "life.find.name.mishi",
+   "zhTW": "糜氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；糜氏（id mi-shi）。"
+  },
+  {
+   "key": "life.find.name.sunluban",
+   "zhTW": "孫魯班",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫魯班（id sun-lu-ban）。"
+  },
+  {
+   "key": "life.find.name.sunluyu",
+   "zhTW": "孫魯育",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；孫魯育（id sun-lu-yu）。"
+  },
+  {
+   "key": "life.find.name.zhaoe",
+   "zhTW": "趙娥",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；趙娥（id zhao-e）。"
+  },
+  {
+   "key": "life.find.name.yanghuiyu",
+   "zhTW": "羊徽瑜",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；羊徽瑜（id yang-hui-yu）。"
+  },
+  {
+   "key": "life.find.name.caishi",
+   "zhTW": "蔡氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；蔡氏（id cai-shi）。"
+  },
+  {
+   "key": "life.find.name.caohua",
+   "zhTW": "曹華",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹華（id cao-hua）。"
+  },
+  {
+   "key": "life.find.name.caoxian",
+   "zhTW": "曹憲",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；曹憲（id cao-xian）。"
+  },
+  {
+   "key": "life.find.name.xushi",
+   "zhTW": "徐氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；徐氏（id xu-shi）。"
+  },
+  {
+   "key": "life.find.name.hefuren",
+   "zhTW": "何夫人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；何夫人（id he-fu-ren）。"
+  },
+  {
+   "key": "life.find.name.hefurenmei",
+   "zhTW": "張讓子婦",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；張讓子婦（id he-fu-ren-mei）。"
+  },
+  {
+   "key": "life.find.name.dongyi",
+   "zhTW": "董宜",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；董宜（id dong-yi）。"
+  },
+  {
+   "key": "life.find.name.zhenjiang",
+   "zhTW": "甄薑",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；甄薑（id zhen-jiang）。"
+  },
+  {
+   "key": "life.find.name.tangji",
+   "zhTW": "唐姬",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；唐姬（id tang-ji）。"
+  },
+  {
+   "key": "life.find.name.fuhuanghou",
+   "zhTW": "伏皇后",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；伏皇后（id fu-huanghou）。"
+  },
+  {
+   "key": "life.find.name.dongguiren",
+   "zhTW": "董貴人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；董貴人（id dong-gui-ren）。"
+  },
+  {
+   "key": "life.find.name.jingaizhang",
+   "zhTW": "敬哀張皇后",
+   "screen": "life",
+   "maxWidth": 7,
+   "note": "武將名（名冊中文名），戰場與人物列表用；敬哀張皇后（id jing-ai-zhang）。"
+  },
+  {
+   "key": "life.find.name.houzhanghuanghou",
+   "zhTW": "後張皇后",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；後張皇后（id hou-zhang-huanghou）。"
+  },
+  {
+   "key": "life.find.name.muhuanghouwu",
+   "zhTW": "穆皇后吳氏",
+   "screen": "life",
+   "maxWidth": 7,
+   "note": "武將名（名冊中文名），戰場與人物列表用；穆皇后吳氏（id mu-huanghou-wu）。"
+  },
+  {
+   "key": "life.find.name.dingfuren",
+   "zhTW": "丁夫人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；丁夫人（id ding-furen）。"
+  },
+  {
+   "key": "life.find.name.angmuliushi",
+   "zhTW": "昂母劉氏",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；昂母劉氏（id ang-mu-liu-shi）。"
+  },
+  {
+   "key": "life.find.name.yinfuren",
+   "zhTW": "尹夫人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；尹夫人（id yin-furen）。"
+  },
+  {
+   "key": "life.find.name.maohuanghou",
+   "zhTW": "毛皇后",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；毛皇后（id mao-huanghou）。"
+  },
+  {
+   "key": "life.find.name.xiahouhui",
+   "zhTW": "夏侯徽",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；夏侯徽（id xiahou-hui）。"
+  },
+  {
+   "key": "life.find.name.xuncai",
+   "zhTW": "荀采",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；荀采（id xun-cai）。"
+  },
+  {
+   "key": "life.find.name.yanshi",
+   "zhTW": "嚴氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；嚴氏（id yan-shi）。"
+  },
+  {
+   "key": "life.find.name.liufurenyuan",
+   "zhTW": "劉夫人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；劉夫人（id liu-furen-yuan）。"
+  },
+  {
+   "key": "life.find.name.fengshi",
+   "zhTW": "馮氏",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；馮氏（id feng-shi）。"
+  },
+  {
+   "key": "life.find.name.wangfurenwu",
+   "zhTW": "王夫人",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王夫人（id wang-furen-wu）。"
+  },
+  {
+   "key": "life.find.name.quanhuijie",
+   "zhTW": "全惠解",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；全惠解（id quan-hui-jie）。"
+  },
+  {
+   "key": "life.find.name.tengfanglan",
+   "zhTW": "滕芳蘭",
+   "screen": "life",
+   "maxWidth": 5,
+   "note": "武將名（名冊中文名），戰場與人物列表用；滕芳蘭（id teng-fang-lan）。"
+  },
+  {
+   "key": "life.find.name.wangtao",
+   "zhTW": "王桃",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王桃（id wang-tao）。"
+  },
+  {
+   "key": "life.find.name.wangyue",
+   "zhTW": "王悅",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；王悅（id wang-yue）。"
+  },
+  {
+   "key": "life.find.name.xiqianggongzhu",
+   "zhTW": "西羌公主",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；西羌公主（id xi-qiang-gongzhu）。"
+  },
+  {
+   "key": "life.find.name.nanxiongnugongzhu",
+   "zhTW": "南匈奴公主",
+   "screen": "life",
+   "maxWidth": 7,
+   "note": "武將名（名冊中文名），戰場與人物列表用；南匈奴公主（id nan-xiongnu-gongzhu）。"
+  },
+  {
+   "key": "life.find.name.xianbeigongzhu",
+   "zhTW": "鮮卑公主",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；鮮卑公主（id xianbei-gongzhu）。"
+  },
+  {
+   "key": "life.find.name.wuhuangongzhu",
+   "zhTW": "烏桓公主",
+   "screen": "life",
+   "maxWidth": 6,
+   "note": "武將名（名冊中文名），戰場與人物列表用；烏桓公主（id wuhuan-gongzhu）。"
+  },
+  {
+   "key": "life.find.name.shanyuenvshou",
+   "zhTW": "山越女首領",
+   "screen": "life",
+   "maxWidth": 7,
+   "note": "武將名（名冊中文名），戰場與人物列表用；山越女首領（id shanyue-nvshou）。"
+  },
+  {
+   "key": "life.find.name.zhubao",
+   "zhTW": "朱褒",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；朱褒（id zhu-bao）。"
+  },
+  {
+   "key": "life.find.name.dongbai",
+   "zhTW": "董白",
+   "screen": "life",
+   "maxWidth": 4,
+   "note": "武將名（名冊中文名），戰場與人物列表用；董白（id dong-bai）。"
+  }
+ ]
+}
