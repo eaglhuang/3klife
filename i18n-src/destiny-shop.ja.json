@@ -1,0 +1,20 @@
+{
+  "destiny.shop.blocked.noCredit": "天命値が{0}に満たないため、まだ交換できません。",
+  "destiny.shop.blocked.notInPool": "このプール対象外のため交換不可",
+  "destiny.shop.blocked.notSsr": "天命ショップはSSRのみ交換可",
+  "destiny.shop.tag": "▸ 天命ショップ",
+  "destiny.shop.tag.ready": "▸ 天命ショップ（交換可）",
+  "destiny.shop.noShop": "このプールは天命値が貯まりません。",
+  "destiny.shop.value": "天命値：{0}/{1}",
+  "destiny.shop.withCredits": "{0} · 交換可能 {1} 回",
+  "destiny.shop.creditsLine": "交換可能 {0} 回 · あと{1}回引くと次の交換",
+  "destiny.shop.armed": "運命の輪が終点に達しました。もう一度押すと「{0}」の交換を確定します。",
+  "destiny.shop.done": "「{0}」と交換しました。",
+  "destiny.shop.title": "天命ショップ · {0}",
+  "destiny.shop.emptyHint": "このプールには現在交換できるSSRがありません。",
+  "destiny.shop.target": "交換対象：{0}（SSR）",
+  "destiny.shop.targetNone": "交換対象：－",
+  "destiny.shop.rule": "このプールで{0}回引くごとに、このプールのSSRを1体選んで交換できます。交換は回数に数えず、資格に期限はありません。",
+  "destiny.shop.confirm": "交換を確定",
+  "destiny.shop.exchange": "交換"
+}

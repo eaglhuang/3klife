@@ -3,7 +3,7 @@
  * AcademyEventPageModel — 把打斷快照組成 AcademyEventPageView（給 coreux/AcademyEventPageLayout 排版）。
  *
  * 文字順序：語系鍵有值就用；查不到才退回事件表的 zh-TW（校內事件）或既有季事件的語系鍵（季事件）。
- * 只接兩個選項：選項數不是 2 回 null，呼叫端照舊走原打斷彈窗。
+ * 校內事件接兩或三個選項、季事件只接兩個；其他回 null，呼叫端照舊走原打斷彈窗。
  */
 import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
@@ -41,7 +41,7 @@ function pickedIndexOf(snap: Readonly<AcademyEventPageSnapshot>, picked: string 
     return i === 0 || i === 1 ? i : null;
 }
 
-/** 季事件（選擇型，先點選再確認）或校內事件（點了就結算）的畫面資料；不是這兩種或選項不是 2 個就回 null */
+/** 季事件（選擇型，先點選再確認）或校內事件（點了就結算）的畫面資料；不是這兩種或選項數不合（校內 2～3、季事件 2）就回 null */
 export function academyEventPageViewOf(
     snap: Readonly<AcademyEventPageSnapshot>,
     lookup: AcademyFlowTextLookup,
@@ -49,9 +49,9 @@ export function academyEventPageViewOf(
     studentPaths: readonly string[],
     studentShadow: string,
 ): AcademyEventPageView | null {
-    if (snap.interruptOptions.length !== 2) return null;
     const picks = { picked: pickedIndexOf(snap, picked) };
     if (snap.pendingInterrupt === 'SEASON_EVENT') {
+        if (snap.interruptOptions.length !== 2) return null;
         const id = snap.seasonEventPending ?? '';
         const sg = findSummerGradEvent(id);
         const title = sg ? academyTextOf(lookup, sg.titleKey) : academyTextOf(lookup, `${FLOW_K}season.${id}.title`);
@@ -73,17 +73,14 @@ export function academyEventPageViewOf(
     }
     if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
         const ev = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === snap.schoolEventPending);
-        if (!ev || ev.options.length !== 2) return null;
+        if (!ev || ev.options.length < 2 || ev.options.length > 3 || snap.interruptOptions.length !== ev.options.length) return null;
         return {
             mode: 'direct',
             kicker: textOf(lookup, ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY, ACADEMY_EVENT_PAGE_FALLBACK_ZH_TW[ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY]),
             title: textOf(lookup, ev.titleKey, zhTwOf(ev.title)),
             scene: textOf(lookup, ev.descriptionKey, zhTwOf(ev.description)),
             hint: '',
-            labels: [
-                textOf(lookup, ev.options[0].labelKey, zhTwOf(ev.options[0].label)),
-                textOf(lookup, ev.options[1].labelKey, zhTwOf(ev.options[1].label)),
-            ],
+            labels: ev.options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
             picked: null,
             confirmLabel: '',
             studentPaths,

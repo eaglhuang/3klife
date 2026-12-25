@@ -33,7 +33,7 @@ import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPow
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import type { LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
-import { powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
+import { battleCapStarNote, isStatCapped, powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 export interface GeneralDetailContext {
     general: GeneralConfig;
@@ -64,6 +64,8 @@ export interface StatsView {
     stats: KeyValue[];
     /** 兵種適性合成一行（例：騎兵 S・步兵 A）；沒有任何一項資料時是空字串，畫面就不畫 */
     troopsText: string;
+    /** 有任一項超過戰場上限（該格數字後面加 *）時的說明行；沒有是空字串 */
+    capNote: string;
 }
 export interface StoryView { rumor: string; progress: string; bits: Array<{ text: string; open: boolean }>; bio: string }
 export type StepTone = 'done' | 'now' | 'later';
@@ -144,13 +146,16 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
     const layers = general.dualLayerStats as Record<string, { current?: number; base?: number; revelationLevel?: string } | undefined> | undefined;
     const lukVisible = isLukVisible({ isVisible: general.lukVisible });
     const aptitude = general.troopAptitude as Record<string, string | undefined> | undefined;
+    let capped = false;
     return {
         stats: STATS.map(({ id, zh }) => {
             const layer = layers?.[id];
             const value = Math.round(layer?.current ?? layer?.base ?? resolveStat(general, id) ?? 0);
             const luckHidden = id === 'luk' && !lukVisible;
             const hidden = luckHidden || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
-            const shown = id === 'luk' ? String(value) : powerStatDisplay(general, id as LayeredStatKey) ?? String(value);
+            // 窄欄只放「500*」，上限數字寫在下方說明行
+            const shown = id === 'luk' ? String(value) : powerStatDisplay(general, id as LayeredStatKey, undefined, 'star') ?? String(value);
+            if (!hidden && id !== 'luk' && isStatCapped(general, id as LayeredStatKey)) capped = true;
             return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? (luckHidden ? '???' : '？') : shown };
         }),
         troopsText: TROOPS
@@ -158,6 +163,8 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
             .filter((row) => row.grade && row.grade !== '—')
             .map((row) => `${row.label} ${row.grade}`)
             .join('・'),
+        // 物件屬性照順序求值：stats 先算完，capped 這時已定
+        capNote: capped ? battleCapStarNote((key) => gameText(ctx, key)) : '',
     };
 }
 

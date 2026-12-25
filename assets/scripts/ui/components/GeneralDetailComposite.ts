@@ -11,6 +11,7 @@ import {
 } from './GeneralDetailOverviewMapper';
 import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
 import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
+import { syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
 import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
@@ -321,6 +322,8 @@ export class GeneralDetailComposite extends CompositePanel {
             });
         }
         this._syncDs3TabVisualState();
+        // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
+        syncGearPageSkin(this.node, tab);
         this.onDs3TabSwitched?.(tab);
     }
 

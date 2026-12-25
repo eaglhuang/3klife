@@ -28,11 +28,9 @@ export function createPortraitCodeLayoutsSuite(): TestSuite {
         assert.ok(p.right + p.button.width <= 400, '入口鈕左緣需在推進一季（右 400）之右');
     });
 
-    suite.test('橫屏數值鎖定：出征底部頭像格字級 16／14／12；直屏 ≥24 且姓名 ≥28', () => {
-        assert.deepEqual(stripCellMetrics('landscape'), { name: 16, badge: 14, reason: 12 });
-        assert.deepEqual(stripCellMetrics(), { name: 16, badge: 14, reason: 12 });
-        const p = stripCellMetrics('portrait');
-        assert.ok(p.name >= 28 && p.badge >= 24 && p.reason >= 24);
+    suite.test('換將頭像格字級：姓名至少 14 點、加成與原因至少 12 點（約 2.77 單位＝1 點）', () => {
+        const f = stripCellMetrics();
+        assert.ok(f.name >= 39 && f.badge >= 34 && f.reason >= 34);
     });
 
     suite.test('直屏出征編制：卡片不超出 1080×1920，各區塊都在卡片內且互不重疊', () => {

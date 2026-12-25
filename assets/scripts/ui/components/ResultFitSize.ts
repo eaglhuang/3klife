@@ -44,3 +44,16 @@ export function victoryPanelFit(visible: FitSize): { orientation: 'landscape' | 
     if (!(visible.w > 0) || visible.h <= visible.w) return { orientation: 'landscape', scale: 1 };
     return { orientation: 'portrait', scale: visible.w / VICTORY_PORTRAIT_DESIGN_W };
 }
+
+/** 舊結算卡（敗北、平手）直拿時佔畫面寬的比例 */
+const CARD_PORTRAIT_WIDTH_RATIO = 0.9;
+
+/**
+ * 舊結算卡整張的縮放：版面是橫式 1920 設計，直拿時可見寬仍是 1920，卡片要放大到畫面寬 9 成；
+ * 任何方向都不超出畫面。
+ */
+export function classicCardZoom(visible: FitSize, card: FitSize): number {
+    if (!(visible.w > 0 && visible.h > 0 && card.w > 0 && card.h > 0)) return 1;
+    const wanted = visible.h > visible.w ? visible.w * CARD_PORTRAIT_WIDTH_RATIO / card.w : 1;
+    return Math.min(wanted, visible.w / card.w, visible.h * CARD_MAX_HEIGHT_RATIO / card.h);
+}

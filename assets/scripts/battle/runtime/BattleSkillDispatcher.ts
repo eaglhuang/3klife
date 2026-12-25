@@ -43,6 +43,7 @@ import { startTeamAura, teamAuraResistsDebuff } from '../shared/TeamAura';
 import { resolveTeamRecover } from '../shared/TeamRecover';
 import { MORALE_DURATION_TURNS } from '../shared/Morale';
 import { dispelPick, dispelShieldPct, enemyMassDebuffParamsOf, massDebuffStatusesFor, massDebuffTargets, startEnemyMassDebuff } from '../shared/EnemyMassDebuff';
+import { SKILL_PUSH_REASON } from '../shared/HeldPush';
 import { ultimateAttackOf } from '../../core/systems/UltimateDamage';
 import { ultimateCastLine, ultimateVitalityLowLine } from '../../core/systems/UltimateScriptLines';
 
@@ -53,7 +54,7 @@ export const RETREAT_BLOCKED_LINE = '本回合撤退失敗，無法行動';
 export const VITALITY_EXHAUSTED_LINE = '精力耗盡，無法發動戰法';
 import { sceneFireDamageTakenOf } from '../shared/BattleTacticBehavior';
 import { markPendingComboUltimate } from '../shared/ComboCutinCap';
-import { consumeOugiNullify, ougiHintLine, ougiTextEffectOf } from './OugiTextEffects';
+import { consumeOugiNullify, ougiAddedEffectOf, ougiHintLine, ougiTextEffectOf, type OugiEffectInput } from './OugiTextEffects';
 import { COMBO_ULTIMATE_MULTIPLIER, comboUltimateLogLine, findComboUltimate } from '../shared/ComboUltimate';
 import { ANCESTRAL_SPIRIT_LOG, ancestralSpiritAttackOf, isOutnumbered } from '../shared/AncestralSpirit';
 
@@ -171,6 +172,9 @@ export class BattleSkillDispatcher {
       };
     }
 
+    if (this.context.state.ougi.silenced.has(casterFaction) && (sourceType === SkillSourceType.Ultimate || sourceType === SkillSourceType.SeedTactic)) {
+      return { requestId: `${general.id}:${skillId}`, battleSkillId: skillId, applied: false, blockedReason: 'silenced', deltas: [], battleLogLines: [`${skillId}:silenced`] };
+    }
     const result = this.executeBattleSkillRequest(this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options));
     // 自身爆發家族奧義施放成功後開窗（SYS-SKILL-ULT-0001）；非爆發奧義 startSelfBurst 原樣回傳
     if (result.applied && options.ultimateId && !this.lastCastNullified) {
@@ -516,14 +520,19 @@ export class BattleSkillDispatcher {
     this.lastCastNullified = !!nullified;
     if (nullified) return nullified;
     const effect = request.sourceType === SkillSourceType.Ultimate ? ougiTextEffectOf(request.ultimateId) : null;
-    if (!effect) return this.skillExecutor.execute(request, context);
+    const added = !effect && request.sourceType === SkillSourceType.Ultimate ? ougiAddedEffectOf(request.ultimateId) : null;
+    if (!effect && !added) return this.skillExecutor.execute(request, context);
     const playerUnitId = this.context.getPlayerGeneralUnitId();
     const enemyUnitId = this.context.getEnemyGeneralUnitId();
-    return effect({
+    const input: OugiEffectInput = {
       request, context, state, faction,
       generalUnitId: faction === Faction.Player ? playerUnitId : enemyUnitId,
       enemyGeneralUnitId: faction === Faction.Player ? enemyUnitId : playerUnitId,
-    });
+    };
+    if (effect) return effect(input);
+    const result = this.skillExecutor.execute(request, context);
+    if (result.applied) added?.(input);
+    return result;
   }
 
   /**
@@ -714,6 +723,22 @@ export class BattleSkillDispatcher {
         }
         return true;
       },
+      resolveBasicAttack: (attacker: TroopUnit, defender: TroopUnit) => combatResolver.resolveCombat(attacker, defender, services()),
+      damageGeneral: (faction: Faction, damage: number) => {
+        const general = state.getGeneral(faction);
+        const amount = Math.floor(damage);
+        if (!general || general.isDead() || amount <= 0) return;
+        general.takeDamage(amount);
+        services().event.emit(EVENT_NAMES.GeneralDamaged, { faction, hp: general.currentHp, damage: amount, attackerId: null, wasDodged: false, isCrit: false });
+      },
+      castFreeTactic: (faction: Faction, targetUnitUid: string) => {
+        const general = state.getGeneral(faction);
+        const main = general ? this.skillSourceTranslator.resolvePrimarySeedTacticDescriptor(general) : null;
+        const battleSkillId = main?.battleSkillId ?? general?.skillId ?? general?.battlePrimarySkillId ?? null;
+        if (!battleSkillId) return false;
+        const targetMode = main?.targetMode ?? resolveBattleSkillTargetMode(battleSkillId, BattleSkillTargetMode.EnemyAll);
+        return this.dispatchSeedTactic(faction, { battleSkillId, targetMode, targetUnitUid, quietBlock: true }).applied;
+      },
       getTerrain: (lane: number, depth: number) => state.getCell(lane, depth)?.terrain ?? TerrainType.Plain,
       isLastSpurt: () => state.lastSpurtMode,
       isStaminaExhausted: (faction) => state.isStaminaExhausted(faction),
@@ -760,7 +785,7 @@ export class BattleSkillDispatcher {
           fromLane,
           fromDepth,
           forcedMove: true,
-          forcedMoveReason: 'skill:push',
+          forcedMoveReason: SKILL_PUSH_REASON,
         });
       },
       getCasterUnitId: (casterFaction: Faction) => (casterFaction === Faction.Player

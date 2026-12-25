@@ -7,6 +7,7 @@
  *
  * Unity 對照：RectTransform 的排版表。
  */
+import { estimateTextWidth } from '../core/PremiumKitLogic';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 
 export interface GeneralDetailLayout {
@@ -364,6 +365,8 @@ export interface HeroRects {
     powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
     side: PickerRect[]; prev: PickerRect; next: PickerRect;
     aptitudes: PickerRect[]; stats: PickerRect[]; gear: PickerRect; main: PickerRect; star: PickerRect;
+    /** 五維下方「超過戰場上限」說明行；只在 capped 時使用 */
+    capNote: PickerRect;
 }
 /** 定稿寬 412 → 設計寬 780 */
 export const HERO_UNIT = 780 / 412;
@@ -371,7 +374,8 @@ export const HERO_UNIT = 780 / 412;
 /** 能力頁人物取景（定稿座標），全武將共用：放大倍率、人物中心 x、原圖頂端 y；原圖照比例，超出格子的裁掉 */
 export const HERO_FIGURE = { zoom: 1.26, centerX: 196, top: 84 };
 
-export function heroRects(L: GeneralDetailLayout): HeroRects {
+/** capped：五維有人超過戰場上限，多一行說明，底部三顆鈕往下讓 */
+export function heroRects(L: GeneralDetailLayout, capped = false): HeroRects {
     const u = HERO_UNIT;
     const ox = (L.w - 780) / 2;
     const extra = L.h - 892 * u;
@@ -379,6 +383,7 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
     /** 跟著框底走 */
     const low = (x: number, y: number, w: number, h: number): PickerRect => ({ ...at(x, y, w, h), y: y * u + extra });
     const tall = (r: PickerRect): PickerRect => ({ ...r, h: r.h + extra });
+    const drop = capped ? 20 : 0;
     const { zoom, centerX, top } = HERO_FIGURE;
     const art = at(centerX - 200 * zoom, top, 400 * zoom, 556 * zoom);
     return {
@@ -395,6 +400,55 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
         prev: at(14, 420, 44, 44), next: at(354, 478, 44, 44),
         aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
         stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),
-        gear: low(20, 772, 56, 56), main: low(88, 768, 236, 64), star: low(336, 772, 56, 56),
+        capNote: low(10, 767, 392, 20),
+        gear: low(20, 772 + drop, 56, 56), main: low(88, 768 + drop, 236, 64), star: low(336, 772 + drop, 56, 56),
     };
+}
+
+/**
+ * 血統頁的垂直節奏（PROG-2-12783）：事實列、五基因、英靈卡槽要一起放進資料區（直版約 598 高）。
+ * 測試會用 lineageContentHeight 確認內容不超出資料區。
+ */
+export const LINEAGE_PACE = {
+    factH: 40,
+    factStep: 46,
+    headH: 40,
+    headGap: 6,
+    genesGap: 12,
+    spiritGap: 8,
+    spiritRowH: 40,
+    spiritRowGap: 4,
+    buttonH: 48,
+} as const;
+
+/** 英靈卡槽畫面上顯示的鈕（順序即排列順序）。「詳情」先不顯示：舊血統頁沒有目的地。 */
+export const SPIRIT_VISIBLE_ACTIONS: readonly string[] = ['insert', 'replace', 'unequip', 'setMain'];
+
+/** 血統頁內容總高（最下一顆按鈕的底邊，與 GeneralDetailScreen._renderLineage 的座標同一套） */
+export function lineageContentHeight(factCount: number, geneCount: number): number {
+    const P = LINEAGE_PACE;
+    const genesHeadY = factCount * P.factStep + P.genesGap;
+    const firstGeneY = genesHeadY + P.headH + P.headGap;
+    const spiritY = firstGeneY + geneCount * P.factStep + P.spiritGap;
+    return spiritY + P.spiritRowH + P.spiritRowGap + P.buttonH;
+}
+
+export interface HeroStatText { inline: boolean; label: PickerRect; value: PickerRect }
+/**
+ * 五維欄的單字標籤與數字框：放得下就同一行，否則標籤放圖示下方、數字另一行。
+ * 五格一起決定，才不會有的同行、有的上下；用實際最寬的數字（可能是「500*」）判斷。
+ */
+export function heroStatTexts(cells: readonly PickerRect[], labels: readonly string[], values: readonly string[]): HeroStatText[] {
+    const u = HERO_UNIT;
+    const labelWidths = labels.map((text) => estimateTextWidth(text, 32) + 4);
+    const widest = Math.max(estimateTextWidth('100', 48), ...cells.map((_, i) => estimateTextWidth(values[i] ?? '', 48)));
+    const inline = cells.every((r, i) => (labelWidths[i] ?? 0) + widest <= r.w);
+    return cells.map((r, i) => {
+        const labelW = labelWidths[i] ?? 0;
+        const valueW = estimateTextWidth(values[i] ?? '', 48);
+        const left = r.x + (r.w - labelW - valueW) / 2;
+        return inline
+            ? { inline, label: { x: left, y: r.y + 37 * u, w: labelW, h: 30 * u }, value: { x: left + labelW, y: r.y + 37 * u, w: valueW, h: 30 * u } }
+            : { inline, label: { x: r.x, y: r.y + 27 * u, w: r.w, h: 18 * u }, value: { x: r.x, y: r.y + 45 * u, w: r.w, h: 25 * u } };
+    });
 }

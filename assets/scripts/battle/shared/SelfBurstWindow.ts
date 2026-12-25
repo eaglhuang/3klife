@@ -27,8 +27,8 @@ export const SELF_BURST_PARAMS: Readonly<Record<string, SelfBurstParams>> = {
     'ult-lu-bu-3': { durationTurns: 2, attackMultiplier: 1.3, critRateBonus: 0, controlImmune: false, maxExtraActions: 0 },
     // 戰神形態：全屬性 ×2 持續 3 回合
     'ult-guan-yu-5': { durationTurns: 3, attackMultiplier: 2, critRateBonus: 0, controlImmune: false, maxExtraActions: 0 },
-    // 攻擊與暴擊率大幅提升 2 回合：暫定攻擊 ×1.5、暴擊 +30%
-    'ult-zhang-fei-2': { durationTurns: 2, attackMultiplier: 1.5, critRateBonus: 0.3, controlImmune: false, maxExtraActions: 0 },
+    // 攻擊與暴擊率大幅提升 2 回合：攻擊 ×1.8、暴擊 +40%
+    'ult-zhang-fei-2': { durationTurns: 2, attackMultiplier: 1.8, critRateBonus: 0.4, controlImmune: false, maxExtraActions: 0 },
     // 武力 +50%，免疫控制 2 回合；暫定可再行動 1 次
     'ult-zhao-yun-1': { durationTurns: 2, attackMultiplier: 1.5, critRateBonus: 0, controlImmune: true, maxExtraActions: 1 },
 };

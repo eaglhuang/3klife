@@ -23,6 +23,8 @@ export type StatusIconKind =
 export interface StatusIconDef {
   /** 圓底中央的單一中文字 */
   glyph: string;
+  /** 有值時頭頂圖示改畫這個圖形、不顯示字（不需翻譯） */
+  symbol?: 'crosshair';
   isDebuff: boolean;
   /** 排序用：數字小的排前面；減益整體在增益之前（見 compareStatusIcons） */
   order: number;
@@ -34,7 +36,7 @@ export const STATUS_ICON_DEFS: Readonly<Record<StatusIconKind, StatusIconDef>> =
   'stun':          { glyph: '暈', isDebuff: true,  order: 0 },
   'rooted':        { glyph: '定', isDebuff: true,  order: 1 },
   'controlled':    { glyph: '控', isDebuff: true,  order: 2 },
-  'marked':        { glyph: '防', isDebuff: true,  order: 3 }, // 奧義標記：被盯上，受到的傷害增加；字先共用「防」（四語已有），靠專屬底色區分
+  'marked':        { glyph: '防', symbol: 'crosshair', isDebuff: true, order: 3 }, // 奧義標記：被盯上，受到的傷害增加；畫面只畫準星，不顯示字
   'poison':        { glyph: '毒', isDebuff: true,  order: 3 },
   'burn':          { glyph: '燃', isDebuff: true,  order: 3 },
   'weak':          { glyph: '弱', isDebuff: true,  order: 4 },

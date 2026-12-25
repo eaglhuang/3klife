@@ -86,7 +86,7 @@ function boardPanel(node: Node, frame: SpriteFrame, region: MaterialRegion, unit
  * framed＝金鈦寶藍九宮格板（素材載不到就退回寶藍底＋共用金框）；
  * framed=false 只鋪底（小格子）
  */
-export async function dressResultPanel(node: Node | null | undefined, fill: string, framed = true): Promise<void> {
+export async function dressResultPanel(node: Node | null | undefined, fill: string, framed = true, zoom: () => number = () => 1): Promise<void> {
     if (!node) return;
     const kit = await PremiumKit.load();
     if (!kit || !node.isValid) return;
@@ -95,7 +95,8 @@ export async function dressResultPanel(node: Node | null | undefined, fill: stri
     if (!node.isValid) return;
     if (region && frame) {
         const pxPerCss = kit.manifest.kit.texturePxPerCssPx;
-        keepDressed(node, () => boardPanel(node, frame, region, 1 / (pxPerCss * currentScreenCssScale())));
+        // A scaled card scales its rim too: the unit divides that out.
+        keepDressed(node, () => boardPanel(node, frame, region, 1 / (pxPerCss * currentScreenCssScale() * zoom())));
     } else {
         keepDressed(node, () => paintPanel(node, fill, framed));
     }

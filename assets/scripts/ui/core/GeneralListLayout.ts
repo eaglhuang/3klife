@@ -19,3 +19,23 @@ export function generalListTops(portrait: boolean, devToolbar: boolean): General
     if (devToolbar) return DEV_TOOLBAR_TOPS;
     return portrait ? PORTRAIT_TOPS : LANDSCAPE_TOPS;
 }
+
+/** 名冊底部「超過戰場上限」說明：字級（設計單位）。直屏 412 寬手機 最小手機 360x640 為 1 設計單位≈0.333px，44 單位≈14.7px，412 寬約 16.8px，全部 ≥14px */
+export const BATTLE_CAP_NOTE_FONT_SIZE = 44;
+/** 說明列高（設計單位）；顯示時 MainContainer 底邊讓出這一列，列表與退役列不被蓋住 */
+export const BATTLE_CAP_NOTE_HEIGHT = 52;
+/** MainContainer 原本的底邊（設計單位，橫直屏相同） */
+export const MAIN_CONTAINER_BOTTOM = 24;
+
+export interface BattleCapNoteLayout {
+    readonly fontSize: number;
+    readonly height: number;
+    readonly mainBottom: number;
+}
+
+/** 說明顯示時：字級與高度，並把 MainContainer 底邊抬高一列；隱藏時回到原本的值 */
+export function battleCapNoteLayout(show: boolean): BattleCapNoteLayout {
+    return show
+        ? { fontSize: BATTLE_CAP_NOTE_FONT_SIZE, height: BATTLE_CAP_NOTE_HEIGHT, mainBottom: MAIN_CONTAINER_BOTTOM + BATTLE_CAP_NOTE_HEIGHT }
+        : { fontSize: BATTLE_CAP_NOTE_FONT_SIZE, height: 0, mainBottom: MAIN_CONTAINER_BOTTOM };
+}

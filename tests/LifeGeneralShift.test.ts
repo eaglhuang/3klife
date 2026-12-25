@@ -55,6 +55,23 @@ export function createLifeGeneralShiftSuite(): TestSuite {
         }
     });
 
+    suite.test('私下興趣句子：每種工作各寫一句、四語不重複、不用舊樣板、長度不超標', () => {
+        const zh = (requestJson.requests as { key: string; zhTW: string }[]).filter((r) => /\.private\..*\.(working|off)$/.test(r.key));
+        const tr = translationsJson.translations as unknown as Record<string, Record<string, string>>;
+        const sets: Record<string, string[]> = { 'zh-TW': zh.map((r) => r.zhTW) };
+        for (const lang of ['zh-CN', 'en', 'ja']) sets[lang] = zh.map((r) => tr[lang][r.key]);
+        for (const [lang, texts] of Object.entries(sets)) {
+            assert.equals(texts.length, new Set(texts).size, `${lang} 重複`);
+            for (const t of texts) {
+                assert.isFalse(/自得其樂|興趣：|自得其乐|兴趣：|hobby:/i.test(t), t);
+                assert.isTrue(t.length <= (lang === 'en' ? 20 : 10), t);
+            }
+        }
+        for (const id of GENERAL_WORK.privateHobby.lords) {
+            assert.isTrue(zh.some((r) => r.key === `life.job.private.${GENERAL_WORK.assignments[id][2]}.working`), id);
+        }
+    });
+
     suite.test('正職與副業輪班、上班時段與下班；名冊沒有的人回 null', () => {
         const main = dayWhere('zhang-fei', (s) => s.kind === 'main' && s.state !== 'rest').shift;
         assert.equals('guard', main.jobId);

@@ -231,6 +231,13 @@ export function battleCapText(lookup?: CappedLookup): string {
     return template.replace('{0}', String(BATTLE_CAP_DISPLAY));
 }
 
+/** 窄欄用 `500*` 時配的說明行（「* 超過戰場上限 362」）；翻譯鍵未落地用中文備援 */
+export function battleCapStarNote(lookup?: CappedLookup): string {
+    const key = 'ui.general.stat.battle_cap_note';
+    const text = lookup?.(key);
+    return (text && text !== key ? text : '* 超過戰場上限 {0}').replace('{0}', String(BATTLE_CAP_DISPLAY));
+}
+
 /** 戰場單位數值的顯示文字（碰到上限即標「滿」） */
 export function battlePowerText(battleValue: number, lookup?: CappedLookup): string {
     const value = toPower(battleValue);
@@ -240,6 +247,11 @@ export function battlePowerText(battleValue: number, lookup?: CappedLookup): str
 /** 這一項的實力值是否超過戰場上限（超過時畫面標「戰場上限」，數值本身仍是真實值） */
 export function isStatCapped(general: object, key: LayeredStatKey): boolean {
     return (powerStatOf(general, key) ?? 0) > POWER_DISPLAY_CAP;
+}
+
+/** 名冊裡有沒有任何人、任何一項實力值超過戰場上限（名冊底部說明是否顯示） */
+export function anyStatCapped(generals: readonly object[]): boolean {
+    return generals.some((general) => LAYERED_STAT_KEYS.some((key) => isStatCapped(general, key)));
 }
 
 /** 天生根基（百分制）：只在名冊／屬性頁顯示；大數值層讀 dualLayerStats，沒有就是 undefined */

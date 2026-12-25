@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "sortie.pick.sort.recommend",
+      "zhTW": "排序：推薦",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，按一下換下一種"
+    },
+    {
+      "key": "sortie.pick.sort.rank",
+      "zhTW": "排序：官階",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，按一下換下一種"
+    }
+  ]
+}

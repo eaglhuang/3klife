@@ -226,6 +226,12 @@ import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
+import { applyTeamWorkSkills, dishLuck, renewGiftBonus, WORK_SKILL_GRAIN_BONUS, WORK_SKILLS } from '../life/work/WorkSkills';
+import { LifeWorkDesk } from '../life/work/LifeWorkDesk';
+import { LifePurse } from '../life/work/LifePurse';
+import { greetStoryFlagsOf } from '../life/LifeGreetLine';
+import { whereaboutsOf } from '../life/LifeWhereabouts';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
@@ -408,6 +414,7 @@ import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
 import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type LeaderboardEntry } from '../systems/BattleLeaderboard';
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
+import { loginMakeupClaims } from '../systems/LoginMakeupSources';
 import { DAILY_JADE_CONFIG, dailyJadeAmountOf, dailyJadeClaims, dailyOutingJadeClaim } from '../systems/DailyJadeSources';
 import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../outing/MysteryBox';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
@@ -599,6 +606,7 @@ export interface DaughterAwaitingRoute {
 export const GAME_SESSION_EVENTS = {
     /** payload: { amount: number; streak: boolean }（每日靈玉新入帳；amount 為本次新入帳總額，streak 代表含連登滿週加贈；UI 據此出提示） */
     DailyJadeGranted: 'game-session-daily-jade-granted',
+    LoginMakeupGranted: 'game-session-login-makeup-granted',
     /** payload: SeasonAdvancedPayload */
     SeasonAdvanced: 'game-session-season-advanced',
     /** payload: { tiers: number[] }（大廳任務結算後官職晉升，OFC-08 提示用） */
@@ -3237,11 +3245,18 @@ export class GameSession implements AcademyRecordPort {
         const tags = giftTagsOfSkills(makerSkills);
         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
         this._lifeWorks.take(workUid);
-        const affection = this.giftFemale(generalId, result.delta);
-        this._noteLordBond(generalId, { kind: 'gift', target: work.recipeId });
+        // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。
+        // 查不到對象（記不了明細）就不加，否則擋不住重複
+        const season = this._clock.state.totalSeasonsElapsed;
+        const renew = this._lordBondKey(generalId) !== null
+            && this.lordBondRecent(generalId, 1, (r) => r.kind === 'gift' && r.result === 'success' && r.season === season).length === 0
+            ? renewGiftBonus(work.makers) : 0;
+        const delta = result.delta + renew;
+        const affection = this.giftFemale(generalId, delta);
+        this._noteLordBond(generalId, { kind: 'gift', target: work.recipeId, ...(renew > 0 ? { result: 'success' } : {}) });
         this._emit(GAME_SESSION_EVENTS.LifeWorkGifted, { generalId });
         if (this._autoSave && this._save) await this.save();
-        return { delta: result.delta, level: result.level, affection, reactionTag: tags[0] ?? null };
+        return { delta, level: result.level, affection, reactionTag: tags[0] ?? null };
     }
 
     /** 傭兵池到期才刷新：未到期回傳 null；到期則記下時間戳並抽出女性池 */
@@ -4567,6 +4582,30 @@ export class GameSession implements AcademyRecordPort {
         // origin 讓畫面分辨來源：出巡來源的小提示由 ServiceLoader 略過（統一領獎畫面只顯示一次）
         if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak, streakAmount, origin });
         return { ok, amount };
+    }
+
+    /**
+     * 補發以前漏掉的登入靈玉、連登靈玉、週連線券：沿用原 grantKey，全部做完只發一次 LoginMakeupGranted。
+     * 哪些可補見 LoginMakeupSources；連線模式不補靈玉（連線券照補）。失敗的下次登入再試。
+     */
+    private async _claimLoginMakeup(): Promise<void> {
+        if (!this._rewardApi) return;
+        await this._awaitRewardReady();
+        const jade = DAILY_JADE_CONFIG.enabled && !(DAILY_JADE_CONFIG.skipWhenServerLinked && this._dailyJadeServerProbe());
+        const claims = loginMakeupClaims(this._loginStreak, this._rewardMeta.grants, jade);
+        const got: Record<string, number> = { gems: 0, mentorTickets: 0 };
+        for (const claim of claims) {
+            try {
+                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                if (isApiFail(res)) { console.warn(`[GameSession] 登入獎勵補發失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
+                const result = res.result as { replayed?: boolean; plan?: Array<{ applied: { id?: unknown; amount?: unknown } }> } | undefined;
+                if (res.replayed === true || result?.replayed === true) continue;
+                for (const line of result?.plan ?? []) got[String(line.applied.id)] += Number(line.applied.amount);
+            } catch (error) {
+                console.warn('[GameSession] 登入獎勵補發例外', error);
+            }
+        }
+        if (got.gems > 0 || got.mentorTickets > 0) this._emit(GAME_SESSION_EVENTS.LoginMakeupGranted, { gems: got.gems, tickets: got.mentorTickets });
     }
 
     /**
@@ -6856,9 +6895,11 @@ export class GameSession implements AcademyRecordPort {
         this._loginStreak = recordLogin(this._loginStreak, epochMs);
         // 連線券來源（SUP-11）：連續登入每滿 7 天 +1；冪等鍵含日期，同日重複登入不重領
         const loginTicket = loginTicketClaim(this._loginStreak.consecutiveDays, loginDayOf(epochMs));
-        if (loginTicket) void this._claimSupportTickets([loginTicket]);
+        const ticketDone = loginTicket ? this._claimSupportTickets([loginTicket]) : Promise.resolve();
         // 每日靈玉：登入 +50、連登每滿 7 天再 +175（grantKey 含日期，同日重開／改時間／連點只入帳一次）；連線模式先不發
-        void this._claimDailyJade(dailyJadeClaims(this._loginStreak.consecutiveDays, loginDayOf(epochMs)));
+        const jadeDone = this._claimDailyJade(dailyJadeClaims(this._loginStreak.consecutiveDays, loginDayOf(epochMs)));
+        // 今天的份發完再補以前漏的（今天的鍵要先寫進紀錄）
+        void Promise.all([ticketDone, jadeDone]).then(() => this._claimLoginMakeup()).catch((error) => console.warn('[GameSession] 登入獎勵補發例外', error));
         // 舊檔已打過第一仗卻沒領過連線券：進大廳補發一次（冪等鍵保證只入帳一次，PROG-2-12389）
         void this.backfillFirstBattleTickets().catch((error) => console.warn('[GameSession] 第一場連線券補發例外', error));
         // 每日免費入學令已退場（PROG-2-9206）：入學令只由季結的 item.settlePeriodic 發放；登入日高水位仍保留給離線行為判斷與舊存檔相容
@@ -9736,14 +9777,20 @@ export class GameSession implements AcademyRecordPort {
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
         }
+        // 武將自動上班的工錢：跟俸祿共用 lastSettledSeason 防重複，下面一起存檔
+        const work = await this._grantWorkDishes(this._settleAutoWork(payees.filter((g) => !gone.has(g.id))), season);
+        // 打工特技「豐年手」：府庫糧增加，不超過糧倉上限
+        const farmers = work.filter((l) => l.skills?.includes('harvest')).length;
+        if (farmers > 0) this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + farmers * WORK_SKILL_GRAIN_BONUS) };
         if (this._autoSave && this._save) await this.save();
         return {
+            work,
             season,
             taxGold: result.taxGold,
             paidGold: result.paidGold,
             paidGrain: result.paidGrain,
             treasuryGold: result.economy.treasury.gold,
-            foodLeft: result.food,
+            foodLeft: this._military.food,
             unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
             departedNames,
@@ -9751,6 +9798,59 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+
+    /** 換季自動工錢（打工表見 life-general-work.json）。要在 _economy 更新之後呼叫；這裡不存檔
+     * 在不在外沿用 whereaboutsOf。出巡是面板裡當場走完的，換季時沒有「出巡中」狀態可查
+     *（進行中快照只在本機 localStorage、不記武將），所以出巡不影響工錢。 */
+    private _settleAutoWork(workers: readonly GeneralConfig[]): SeasonWorkLine[] {
+        const lines: SeasonWorkLine[] = [];
+        for (const g of workers) {
+            const at = whereaboutsOf(g.id, this._occupancy.query(g.id), this._clock.state.totalSeasonsElapsed, Date.now(), this.travel);
+            const line = seasonWorkLineOf(g.id, {
+                away: at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none',
+                quarrel: greetStoryFlagsOf(this._lifeStory, g.id).quarrelPending,
+                age: g.age ?? Number.POSITIVE_INFINITY,
+                levelOf: (skillId) => this._lifeSkills.level(g.id, skillId),
+            });
+            if (line) lines.push(line);
+        }
+        const desk = new LifeWorkDesk({
+            purse: new LifePurse({ read: () => this.economySlice, commit: (next) => this.commitEconomySlice(next) }),
+            rng: () => 0,
+            isBusy: () => false,
+            quota: () => this._workQuota,
+            commit: (generalId, skillId, exp, quota) => this.commitLifeWork(generalId, skillId, exp, quota),
+        });
+        return desk.workAuto(applyTeamWorkSkills(lines), (paid) => this._addWorkExp(paid));
+    }
+
+    /** 打工特技「拿手菜」：抽中的人多帶一份菜入背包；沒入庫成功就不列為發動，季報不會寫假的 */
+    private async _grantWorkDishes(lines: readonly SeasonWorkLine[], season: number): Promise<SeasonWorkLine[]> {
+        const good = Array.from(DEFAULT_LIFE_GOODS.values()).find((x) => x.skillId === WORK_SKILLS.signature_dish.skillId);
+        const out: SeasonWorkLine[] = [];
+        for (const line of lines) {
+            if (!line.skills?.includes('signature_dish')) { out.push(line); continue; }
+            let granted = false;
+            if (good && this._itemApi && dishLuck(line.generalId, season)) {
+                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}` });
+                granted = res.ok === true;
+            }
+            out.push(granted ? line : { ...line, skills: line.skills.filter((s) => s !== 'signature_dish') });
+        }
+        return out;
+    }
+
+    /** 整批加打工經驗（清貧時打折，與 commitLifeWork 同一套），不存檔 */
+    private _addWorkExp(lines: readonly SeasonWorkLine[]): void {
+        let save = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
+        for (const line of lines) {
+            for (const [skillId, exp] of Object.entries(line.exp)) {
+                const out = applyPracticeResult(save, line.generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: Math.round(exp * this._poorShare.coefficient) });
+                if (out.ok && out.save) save = out.save;
+            }
+        }
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(save).exp);
+    }
 
     /**
      * 年度推進：一直推進季，直到本年年末（第 4 季結束）為止，回傳年報。

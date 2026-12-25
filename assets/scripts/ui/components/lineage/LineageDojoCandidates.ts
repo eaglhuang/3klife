@@ -7,11 +7,11 @@
 import { services } from '../../../core/managers/ServiceLoader';
 import { dojoCandidateRows, type DojoCandidateRow } from '../../life/LifeBondsUiModel';
 import { lifeColor } from '../../life/cocos/LifeLayerUi';
-import { addLineageNode, lineageLabel, type LineageTextTranslator } from './LineageTreePageView';
+import { addLineageNode, lineageLabel, LINEAGE_TITAN_TEXT, type LineageTextTranslator } from './LineageTreePageView';
+import { resolveMaterialScope } from '../../core/MaterialPlateLogic';
 import type { Node } from 'cc';
 
 export const DOJO_CANDIDATES_NODE_NAME = 'DojoCandidates';
-const MAX_SHOWN = 3;
 const TEXT_COLOR = lifeColor('lifeTealDeep');
 const FALLBACK: Readonly<Record<string, string>> = {
     'lineage.dojo.candidates.title': '候補名單',
@@ -29,21 +29,34 @@ export function dojoCandidateRowsFromSession(): DojoCandidateRow[] {
     }
 }
 
-/** 畫在 body 底部（高度比例 yFrac 由下往上）；沒有候補時隱藏節點 */
-export function paintDojoCandidates(body: Node, rows: readonly DojoCandidateRow[], width: number, height: number, translate: LineageTextTranslator): void {
+/** 名單放哪、幾列、多大字，由呼叫端排版時決定（要避開子女排） */
+export interface DojoCandidatesBox {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    font: number;
+    maxShown: number;
+}
+
+/** 名單行數：標題（含總數）＋最多 maxShown 列 */
+export function dojoCandidateLines(count: number, maxShown: number): number {
+    return count > 0 ? 1 + Math.min(count, maxShown) : 0;
+}
+
+export function paintDojoCandidates(body: Node, rows: readonly DojoCandidateRow[], box: DojoCandidatesBox, translate: LineageTextTranslator): void {
     const tr = (key: string): string => {
         const s = translate(key);
         return s === key ? (FALLBACK[key] ?? key) : s;
     };
-    const lineH = Math.max(18, Math.round(height * 0.035));
-    const node = addLineageNode(body, DOJO_CANDIDATES_NODE_NAME, 0, -height / 2 + lineH * (MAX_SHOWN + 2) / 2 + 4, width * 0.9, lineH * (MAX_SHOWN + 2));
+    const node = addLineageNode(body, DOJO_CANDIDATES_NODE_NAME, box.x, box.y, box.width, box.height);
     node.active = rows.length > 0;
     if (rows.length === 0) return;
     const lines = [`♪ ${tr('lineage.dojo.candidates.title')} (${rows.length})`];
-    for (const r of rows.slice(0, MAX_SHOWN)) {
+    for (const r of rows.slice(0, box.maxShown)) {
         lines.push(tr('lineage.dojo.candidates.row').replace('{a}', r.parentNames[0]).replace('{b}', r.parentNames[1]).replace('{n}', String(r.ageSeasons)));
     }
-    if (rows.length > MAX_SHOWN) lines.push(`+${rows.length - MAX_SHOWN}`);
-    const label = lineageLabel(node, 'Text', 0, 0, width * 0.9, lineH * (MAX_SHOWN + 2), lineH - 2, TEXT_COLOR);
+    const ink = resolveMaterialScope(body) === 'titan' ? LINEAGE_TITAN_TEXT : TEXT_COLOR;
+    const label = lineageLabel(node, 'Text', 0, 0, box.width, box.height, box.font, ink);
     label.string = lines.join('\n');
 }

@@ -78,10 +78,12 @@ export function topScreenMaterial(container: MaterialTreeNode | null, skip: obje
     return resolveMaterialScope(container);
 }
 
-/** Lobby screen hosts that sell or show generals wear gold titanium; every other screen keeps the lobby material. */
+/** Lobby screen hosts that sell or show generals, or belong to battle, wear gold titanium; every other screen keeps the lobby material. */
 const TITAN_HOSTS: ReadonlySet<string> = new Set([
     'GachaHost', 'DestinyPoolHost', 'DestinyShopHost', 'ShopMainHost', 'DuplicatePullPopupHost', 'CharacterDs3Host',
     'GeneralVersionGalleryHost', 'RecruitHallHost', 'MercenaryPanelHost', 'InitialShowcaseHost',
+    // 戰鬥類彈窗：出征模式選擇、戰前偵查、戰後俘虜
+    'QuickSortieHost', 'ScoutPanelHost', 'PrisonerPopupHost',
 ]);
 
 export function materialForScreenHost(hostName: string): string {

@@ -41,15 +41,46 @@ export const SEAL_DEF: SkillPlayDef = {
     expGame: 'smithing', durationSec: DUR, art, controls,
 };
 
-/** 隨機打散：前 KEEP 個為筆畫，接著 WASTE 個為廢料，其餘空白 */
+/** 印文字形（由上到下 6 列，# 為筆畫；每個字剛好 KEEP_CELLS 格） */
+export const SEAL_GLYPHS: readonly (readonly string[])[] = [
+    ['..#...', '..#...', '#####.', '..#...', '..#...', '..#...'], // 十
+    ['......', '.####.', '..#...', '..#...', '####..', '......'], // 工
+    ['......', '.###..', '.#.#..', '.#.#..', '.###..', '......'], // 口
+    ['#####.', '..#...', '..#...', '..#...', '..#...', '..#...'], // 丁
+    ['.###..', '......', '.##...', '......', '#####.', '......'], // 三
+];
+
+/** 字形轉成格子索引（格子列 0 在最下面） */
+export function sealGlyphCells(glyph: readonly string[]): number[] {
+    const out: number[] = [];
+    glyph.forEach((row, r) => {
+        for (let x = 0; x < SEAL_SIZE; x++) if (row[x] === '#') out.push((SEAL_SIZE - 1 - r) * SEAL_SIZE + x);
+    });
+    return out;
+}
+
+/** 筆畫格與哪幾邊的筆畫相連：上 1、右 2、下 4、左 8 */
+export function sealLinks(isStroke: (i: number) => boolean, i: number): number {
+    const x = i % SEAL_SIZE;
+    const y = Math.floor(i / SEAL_SIZE);
+    return (y < SEAL_SIZE - 1 && isStroke(i + SEAL_SIZE) ? 1 : 0)
+        | (x < SEAL_SIZE - 1 && isStroke(i + 1) ? 2 : 0)
+        | (y > 0 && isStroke(i - SEAL_SIZE) ? 4 : 0)
+        | (x > 0 && isStroke(i - 1) ? 8 : 0);
+}
+
+/** 筆畫排成一個字形；其餘格子隨機打散出 WASTE 個廢料，剩下空白 */
 function dealCells(rng: () => number): Kind[] {
-    const kinds: Kind[] = [];
-    for (let i = 0; i < N; i++) kinds.push(i < KEEP_CELLS ? 'keep' : i < KEEP_CELLS + WASTE_CELLS ? 'waste' : 'blank');
-    for (let i = kinds.length - 1; i > 0; i--) {
+    const glyph = SEAL_GLYPHS[Math.floor(rng() * SEAL_GLYPHS.length) % SEAL_GLYPHS.length];
+    const keep = new Set(sealGlyphCells(glyph));
+    const rest: Kind[] = [];
+    for (let i = 0; i < N - keep.size; i++) rest.push(i < WASTE_CELLS ? 'waste' : 'blank');
+    for (let i = rest.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1)) % (i + 1);
-        [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+        [rest[i], rest[j]] = [rest[j], rest[i]];
     }
-    return kinds;
+    let n = 0;
+    return Array.from({ length: N }, (_, i): Kind => (keep.has(i) ? 'keep' : rest[n++]));
 }
 
 class SealCarvingInstance implements SkillPlayInstance {
@@ -105,8 +136,9 @@ class SealCarvingInstance implements SkillPlayInstance {
         const parts: PartState[] = this.kinds.map((k, i): PartState => {
             const s = this.state[i];
             if (s === 'carved') return { id: `cell${i}`, tint: 'white' };
-            if (s === 'nicked') return { id: `cell${i}`, tint: 'gold' };
-            return { id: `cell${i}`, tint: k === 'keep' ? 'black' : k === 'waste' ? 'bad' : 'none' };
+            const links = k === 'keep' ? sealLinks((j) => this.kinds[j] === 'keep', i) : 0;
+            if (s === 'nicked') return { id: `cell${i}`, tint: 'gold', value: links };
+            return { id: `cell${i}`, tint: k === 'keep' ? 'black' : k === 'waste' ? 'bad' : 'none', value: links };
         });
         const lx = this.last >= 0 ? BOARD.fx + (this.last % SEAL_SIZE) * cw : 0;
         const ly = this.last >= 0 ? BOARD.fy + Math.floor(this.last / SEAL_SIZE) * ch : 0;

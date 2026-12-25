@@ -293,6 +293,10 @@ export function academyMobileScreen(
         out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx + 2, by + 39, 13, 13) });
         out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx - 5, by + 52, 8, 8) });
     }
+    // 休息結算（沒有上課前五圍）：學員臉旁彈一個開心的音符
+    if (panelKind === 'confirm' && !opts.settleFrom) {
+        fx.push({ key: `pop:rest:${mobile.turnNo}`, kind: 'pop', ...rectOf(midX + 44, headerBottom + 44, 48, 48), text: '♪', size: 40, color: SKIN.teal });
+    }
     // 結算卡高度先算好：台詞泡泡與右側陪練都要讓開它
     const sheetBottom = sy + sh - 4;
     const sheet = panelKind === 'confirm';

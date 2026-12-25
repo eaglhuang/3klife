@@ -2917,7 +2917,7 @@ async function main() {
                             fr.screenshots.push(rel);
                         };
                         // 出征編制畫面（出征選單：主將之外可選的參謀官／後勤官候選就是可出征名單）：由遊戲內同一個入口開啟，
-                        // 再用真滑鼠一位一位切換參謀官，記下每位候選名字；配偶在可出征名單才會被切到，哺乳中的母親不會出現
+                        // 再打開參謀官的換將頭像列，記下候選名字；配偶在可出征名單才會出現，哺乳中的母親不會出現
                         await requireLobby();
                         await backToLobbyBar();
                         sc.sortieOpened = await page.evaluate(() => {
@@ -2931,22 +2931,23 @@ async function main() {
                         });
                         await delay(2500);
                         sc.buttons.sortie = await listButtons();
-                        const seen = [];
-                        const readStrategist = async () => {
-                            const t = await rm.allTexts();
-                            const i = t.findIndex((x) => /^參謀官$/.test(x));
-                            return i >= 0 ? t[i + 1] : null;
-                        };
-                        // 新納入的配偶排在名冊最後：從「不派」往前切（上一位）幾下就會繞到名冊尾端；最多切 6 下，沒遇到她就是不在候選
-                        let spouseShot = false;
-                        seen.push(await readStrategist());
-                        for (let i = 0; i < 6 && !spouseShot; i++) {
-                            if (!(await clickButton('^btnPrevStrategist$'))) break;
-                            await delay(700);
-                            const nm = await readStrategist();
-                            seen.push(nm);
-                            if (nm && sc.state.name && nm === sc.state.name) { await shotTo('sortie-strategist'); spouseShot = true; }
-                        }
+                        // 換將頭像列：打開參謀官的頭像列，讀出候選名單（與畫面同一份資料）並截圖
+                        await clickButton('^btnPickStrategist$');
+                        await delay(1200);
+                        const seen = await page.evaluate(() => {
+                            const walk = (n, out) => { out.push(n); for (const c of (n.children || [])) walk(c, out); return out; };
+                            for (const n of walk(window.cc.director.getScene(), [])) {
+                                for (const comp of (n.components || [])) {
+                                    if (comp && comp._sortie && typeof comp._sortie.pickStripCells === 'function') {
+                                        return comp._sortie.pickStripCells('strategist').filter((cell) => cell.pickable || cell.selected).map((cell) => cell.name);
+                                    }
+                                }
+                            }
+                            return [];
+                        });
+                        await shotTo('sortie-strategist');
+                        await clickButton('^BtnPickDone$');
+                        await delay(500);
                         sc.sortieStrategistCandidates = seen;
                         sc.spouseInSortieCandidates = Boolean(sc.state.name && seen.includes(sc.state.name));
                         sc.texts.sortie = (await rm.allTexts()).slice(0, 80);

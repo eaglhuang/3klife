@@ -7,6 +7,7 @@ import { _decorator, Component, Label, Node, Sprite, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { layoutPremiumPlaque } from '../core/PremiumKitLogic';
+import { MaterialPlate } from './MaterialPlate';
 import { PremiumKit, premiumLabel, premiumSprite, premiumString, PremiumText, refreshPremiumFont } from './PremiumKit';
 
 const { ccclass } = _decorator;
@@ -15,6 +16,12 @@ export interface PremiumPlaqueOptions {
     text: PremiumText;
     /** Design units; omitted = the config css width. */
     width?: number;
+    /** Wear this material's plate instead of the marble art. */
+    material?: string;
+    /** Caption size in css px before any node scale; omitted = the skin's size. */
+    fontCssPx?: number;
+    /** Side inset in texture px; omitted = the marble art's ornaments. */
+    sideInset?: number;
 }
 
 @ccclass('PremiumPlaque')
@@ -46,22 +53,27 @@ export class PremiumPlaque extends Component {
         const seq = ++this._renderSeq;
         const kit = await PremiumKit.load();
         if (!kit || !this.isValid || !this._opts) return;
-        const spec = kit.manifest.kit.plaque;
+        const base = kit.manifest.kit.plaque;
+        const side = this._opts.sideInset;
+        const spec = side === undefined ? base : { ...base, textInset: [side, base.textInset[1], side, base.textInset[3]] as typeof base.textInset };
         const frame = await kit.frame(spec.skin, spec.texture);
         if (!this.isValid || !this._opts || seq !== this._renderSeq) return;
 
         const cssScale = currentScreenCssScale();
         const text = premiumString(this._opts.text);
-        const fontCss = kit.resolver.getLabelStyle(spec.label)?.fontSize ?? spec.minFontCssPx;
+        const fontCss = this._opts.fontCssPx ?? kit.resolver.getLabelStyle(spec.label)?.fontSize ?? spec.minFontCssPx;
         const layout = layoutPremiumPlaque(spec, cssScale, text, fontCss, this._opts.width);
         (this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform))
             .setContentSize(layout.width, layout.height);
 
-        const plate = premiumSprite(this.node, 'Plate');
-        plate.type = Sprite.Type.SLICED;
-        plate.spriteFrame = frame;
-        plate.node.getComponent(UITransform)!.setContentSize(layout.width / layout.scale, spec.texture[1]);
-        plate.node.setScale(layout.scale, layout.scale, 1);
+        const material = this._opts.material;
+        if (!material) {
+            const plate = premiumSprite(this.node, 'Plate');
+            plate.type = Sprite.Type.SLICED;
+            plate.spriteFrame = frame;
+            plate.node.getComponent(UITransform)!.setContentSize(layout.width / layout.scale, spec.texture[1]);
+            plate.node.setScale(layout.scale, layout.scale, 1);
+        }
 
         const label = premiumLabel(this.node, 'Caption');
         refreshPremiumFont(label);
@@ -74,6 +86,8 @@ export class PremiumPlaque extends Component {
         const [left, top, right, bottom] = spec.textInset;
         label.node.getComponent(UITransform)!.setContentSize(layout.textWidth, layout.wrap ? layout.height : layout.textHeight);
         label.node.setPosition((left - right) * layout.scale / 2, (bottom - top) * layout.scale / 2, 0);
+        // After the caption exists, so the plate inks it.
+        if (material) MaterialPlate.attach(this.node, { kind: 'plate', material });
     }
 
     protected onDestroy(): void {

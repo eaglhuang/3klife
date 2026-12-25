@@ -658,6 +658,90 @@
       "screen": "general",
       "maxWidth": 5,
       "note": "五個基因槽的標題"
+    },
+    {
+      "key": "ui.general.ux.spirit_head",
+      "zhTW": "英靈卡槽",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "五基因上方的英靈卡槽標題"
+    },
+    {
+      "key": "ui.general.ux.spirit_none",
+      "zhTW": "未裝配",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "英靈卡槽沒有卡時的狀態"
+    },
+    {
+      "key": "ui.general.ux.spirit_on",
+      "zhTW": "已裝配",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "英靈卡槽已裝配一張卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_main",
+      "zhTW": "已裝配（主卡）",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "英靈卡槽裝配的是主卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_insert",
+      "zhTW": "插入",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡槽按鈕：空槽插入卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_replace",
+      "zhTW": "替換",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡槽按鈕：換掉已裝的卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_unequip",
+      "zhTW": "卸下",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡槽按鈕：拿下已裝的卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_setmain",
+      "zhTW": "設為主卡",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "英靈卡槽按鈕：把這張卡設為主卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_detail",
+      "zhTW": "詳情",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡槽按鈕：看已裝的卡詳情"
+    },
+    {
+      "key": "ui.general.ux.spirit_pick_empty",
+      "zhTW": "沒有可用的英靈卡",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "英靈卡選卡面板：沒有未裝配的英靈卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_cancel",
+      "zhTW": "取消",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡選卡面板：取消鈕"
+    },
+    {
+      "key": "ui.general.ux.spirit_confirm",
+      "zhTW": "確認",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡選卡面板：確認鈕"
     }
   ]
 }

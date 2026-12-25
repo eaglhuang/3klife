@@ -16,7 +16,6 @@ import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPa
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
-import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { readableFontSize } from '../../shared/ReadableFontSize';
 import { PremiumButton } from '../components/PremiumButton';
@@ -25,7 +24,7 @@ import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
     APT, bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
-    statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
+    statsRects, storyRects, heroStatTexts, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
 import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, type InfoRow } from './GeneralDetailInfoModel';
@@ -37,6 +36,11 @@ import {
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
+import { LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from './GeneralDetailLayout';
+import { services } from '../../core/managers/ServiceLoader';
+import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
+import { spiritSlotActions, type SpiritSlotAction, type SpiritSlotState } from '../../core/systems/BloodlineRightPanelLayout';
+import { SPIRIT_PICKER_PAGE_SIZE, spiritPickerPage, spiritPickerRows, type SpiritPickerRow } from '../../core/systems/SpiritSlotFlow';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
 export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'info' | 'star' | 'stage';
@@ -86,8 +90,10 @@ const K = SKIN.color;
 const noop = (): void => undefined;
 
 /** 一格技能小圖；png 的 meta 是 texture 型別，要載 Texture2D 再包成 SpriteFrame */
-class SkillIcon {
+export class SkillIcon {
     private _path = '';
+    /** 自己載入並 addRef 的貼圖與自建的 frame；釋放只認這兩個 */
+    private _held: { texture: Texture2D; frame: SpriteFrame } | null = null;
     constructor(public readonly sprite: Sprite) {}
 
     public show(skillId: string): void {
@@ -100,15 +106,20 @@ class SkillIcon {
             if (error || !texture || !this.sprite.isValid || this._path !== path) return;
             texture.addRef();
             const frame = new SpriteFrame();
+            frame.packable = false;
             frame.texture = texture;
+            this._held = { texture, frame };
             this.sprite.spriteFrame = frame;
         });
     }
 
     public clear(): void {
-        const texture = this.sprite.spriteFrame?.texture as Texture2D | undefined;
+        // 不可從 spriteFrame.texture 反查：動態合圖會把它換成共用合圖貼圖，decRef 下去整張合圖被銷毀
+        const held = this._held;
+        this._held = null;
         this.sprite.spriteFrame = null;
-        texture?.decRef();
+        held?.frame.destroy();
+        held?.texture.decRef();
         this._path = '';
     }
 }
@@ -118,6 +129,27 @@ const TAB_ICON = ['ic_rank', 'ic_skills', 'ic_gear', 'ic_bonds', 'ic_story'];
 /** 一行拉丁字母的名字直著排會散掉，維持橫排 */
 const vertical = (text: string): string => (/[\u3400-\u9fff]/.test(text) ? Array.from(text).join('\n') : text);
 type Text = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
+
+const SPIRIT_BUTTON_TEXT: Record<SpiritSlotAction, GeneralDetailTextId> = {
+    insert: 'spirit_insert',
+    replace: 'spirit_replace',
+    unequip: 'spirit_unequip',
+    setMain: 'spirit_setmain',
+    detail: 'spirit_detail',
+};
+
+/** 這位武將的命槽狀態；拿不到 session 就當作沒有卡（與舊血統頁同一套判斷） */
+function spiritRecords(): Parameters<typeof spiritSlotViewOf>[0] {
+    try {
+        return services().session.inventoryRecords;
+    } catch {
+        return [];
+    }
+}
+
+function spiritSlotStateOf(generalId: string): SpiritSlotState {
+    return spiritSlotViewOf(spiritRecords(), generalId, false).state;
+}
 
 /** 右側鈕圖示下的小字 */
 const SIDE_LABEL: Record<string, GeneralDetailTextId> = { info: 'tab_info', skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
@@ -162,6 +194,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private _page: GeneralDetailPage = 'stats';
     /** 資料頁目前的子分頁 */
     private _infoSub: InfoSub = 'id';
+    /** 英靈卡選卡面板（插入或替換）；開著時血統頁改畫選卡 */
+    private _spiritPick: { generalId: string; mode: 'insert' | 'replace'; rows: SpiritPickerRow[]; page: number; selected: string | null } | null = null;
     private _popup: Popup | null = null;
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
@@ -306,8 +340,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         ui.setAnchorPoint(0.5, 1);
         node.setParent(this._embedContent, false);
         node.active = true;
-        // 直拿才換寶藍琉璃格；橫拿維持舊樣子
-        applyEquipCellLook(node, this._layout.portrait);
+        // 直拿、橫拿都換寶藍琉璃格（12/25 橫拿寶頁補上）
+        applyEquipCellLook(node);
         this._fitEmbed(this._layout);
         return true;
     }
@@ -732,10 +766,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
     /** 能力頁（大畫面）：照定稿排。打光都是貼圖，位置在 heroRects */
     private _renderHero(L: GeneralDetailLayout, ctx: GeneralDetailContext, head: ReturnType<typeof buildHead>, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
-        const R = heroRects(L);
+        const view = buildStats(ctx);
+        const R = heroRects(L, view.capNote !== '');
         const u = HERO_UNIT;
         const info = buildHeroInfo(ctx);
-        const view = buildStats(ctx);
         const star = starSummary(ctx);
         const canStar = star !== null;
         const toStar = (): void => this._go('star');
@@ -807,30 +841,28 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._button('prev', head.canCycle ? R.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
         this._button('next', head.canCycle ? R.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
 
+        const shorts = SKIN.stats.map((_, i) => t(`stat_short_${STAT_ICONS[i].id}` as GeneralDetailTextId));
+        const texts = heroStatTexts(R.stats, shorts, view.stats.map((row) => row.value));
         SKIN.stats.forEach((skin, i) => {
             const r = R.stats[i];
             const row = view.stats[i];
-            // 單字標籤接在數字前面同一行；太長放不下（例如英文）就改放圖示下方
-            const short = t(`stat_short_${STAT_ICONS[i].id}` as GeneralDetailTextId);
-            const labelW = estimateTextWidth(short, 32) + 4;
-            const valueW = estimateTextWidth(row.value, 48);
-            // 五格一起決定，才不會有的同行、有的上下
-            const inline = STAT_ICONS.every((stat) => estimateTextWidth(t(`stat_short_${stat.id}` as GeneralDetailTextId), 32) + 4 + estimateTextWidth('100', 48) <= r.w);
+            const short = shorts[i];
+            const { inline, label: labelAt, value: valueAt } = texts[i];
             const size = (inline ? 36 : 29) * u;
             this._imagePath(`object${i}`, skin.icon, { x: r.x + (r.w - size) / 2, y: r.y - (inline ? u : 3 * u), w: size, h: size });
-            const left = r.x + (r.w - labelW - valueW) / 2;
-            const labelAt = inline ? { x: left, y: r.y + 37 * u, w: labelW, h: 30 * u } : { x: r.x, y: r.y + 27 * u, w: r.w, h: 18 * u };
             const label = this._text(`statL${i}`, short, labelAt, inline ? 32 : 30, K.number, 'center', true);
             this._outline(label, 5);
-            const valueAt = inline ? { x: left + labelW, y: r.y + 37 * u, w: valueW, h: 30 * u } : { x: r.x, y: r.y + 45 * u, w: r.w, h: 25 * u };
             const value = this._text(`statV${i}`, row.value, valueAt, 48, K.number, 'center', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
-            const amount = Number(row.value);
+            const amount = parseFloat(row.value); // 可能帶 *
             this._imageBar(`statBar${i}`, { x: r.x + r.w * 0.12, y: r.y + 71 * u, w: r.w * 0.76, h: 7 * u }, Number.isFinite(amount) ? amount / 100 : 0, skin.fill);
             // 天生值、實力值、用途收在點開的小卡裡
             this._hot(`stat${i}`, r, () => this._open({ kind: 'stat', index: i }));
         });
+
+        // 28 設計單位＝手機 412 寬約 15px
+        if (view.capNote) this._outline(this._text('statCapNote', view.capNote, R.capNote, 28, K.number, 'center', true), 4);
 
         this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
         this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));
@@ -1029,16 +1061,95 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
     }
 
-    /** 血統：EP、血統、父母、覺醒四列，再接五基因（英靈卡槽之後另做） */
+    /** 血統：EP、血統、父母、覺醒四列，再接五基因，最後是英靈卡槽（PROG-2-12783，節奏見 LINEAGE_PACE） */
     private _renderLineage(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        if (this._spiritPick && this._spiritPick.generalId === ctx.general.id) {
+            this._spiritPicker(body, ctx.general.id, t);
+            return;
+        }
         const view = buildLineageInfoView(ctx.general, t);
-        const rowH = 46;
-        const step = 52;
-        view.facts.forEach((row, i) => this._fact(`blood${i}`, row, { x: body.x, y: body.y + i * step, w: body.w, h: rowH }));
-        let y = body.y + view.facts.length * step + 12;
-        this._text('genesHead', t('bl_head_genes'), { x: body.x, y, w: body.w, h: 40 }, 34, K.gold, 'left', true);
-        y += 46;
-        view.genes.forEach((row, i) => this._fact(`gene${i}`, row, { x: body.x, y: y + i * step, w: body.w, h: rowH }));
+        const P = LINEAGE_PACE;
+        view.facts.forEach((row, i) => this._fact(`blood${i}`, row, { x: body.x, y: body.y + i * P.factStep, w: body.w, h: P.factH }));
+        let y = body.y + view.facts.length * P.factStep + P.genesGap;
+        this._text('genesHead', t('bl_head_genes'), { x: body.x, y, w: body.w, h: P.headH }, 34, K.gold, 'left', true);
+        y += P.headH + P.headGap;
+        view.genes.forEach((row, i) => this._fact(`gene${i}`, row, { x: body.x, y: y + i * P.factStep, w: body.w, h: P.factH }));
+        y += view.genes.length * P.factStep + P.spiritGap;
+        this._spiritSlots(body.x, y, body.w, ctx, t);
+    }
+
+    /** 英靈卡槽：一行狀態，下面五顆動作鈕（插入、替換、卸下、設為主卡、詳情）；不可用的鈕是 off 色 */
+    private _spiritSlots(x: number, y: number, w: number, ctx: GeneralDetailContext, t: Text): void {
+        const P = LINEAGE_PACE;
+        const state = spiritSlotStateOf(ctx.general.id);
+        const value = !state.occupied ? t('spirit_none') : state.isMain ? t('spirit_main') : t('spirit_on');
+        this._fact('spirit', { label: t('spirit_head'), value }, { x, y, w, h: P.spiritRowH });
+        const plan = spiritSlotActions(state);
+        const shown = plan.actions.filter(({ action }) => SPIRIT_VISIBLE_ACTIONS.includes(action));
+        const gap = 8;
+        const bw = (w - gap * (shown.length - 1)) / shown.length;
+        const by = y + P.spiritRowH + P.spiritRowGap;
+        shown.forEach(({ action, enabled }, i) => {
+            this._button(`spirit_${action}`, { x: x + i * (bw + gap), y: by, w: bw, h: P.buttonH }, {
+                label: t(SPIRIT_BUTTON_TEXT[action]),
+                size: 28,
+                kind: enabled ? 'dark' : 'off',
+                press: () => this._spiritAction(action, ctx.general.id),
+            });
+        });
+    }
+
+    /** 英靈卡鈕：卸下、設為主卡直接寫入；插入、替換先開選卡面板；詳情在舊血統頁也沒有目的地，先不動作。 */
+    private _spiritAction(action: SpiritSlotAction, generalId: string): void {
+        if (action === 'insert' || action === 'replace') {
+            this._spiritPick = { generalId, mode: action, rows: spiritPickerRows(spiritRecords()), page: 0, selected: null };
+        } else if (action === 'unequip') {
+            services().session.unequipSpiritCard(generalId, false);
+        } else if (action === 'setMain') {
+            services().session.setPrimarySpiritCard(generalId, false);
+        }
+        this.refresh();
+    }
+
+    /** 選卡面板：列、翻頁、取消與確認；確認才寫入，取消或確認後都收起面板。 */
+    private _spiritPicker(body: PickerRect, generalId: string, t: Text): void {
+        const pick = this._spiritPick;
+        if (!pick) return;
+        const P = LINEAGE_PACE;
+        const view = spiritPickerPage(pick.rows, pick.page);
+        this._text('spiritPickTitle', t(pick.mode === 'insert' ? 'spirit_insert' : 'spirit_replace'), { x: body.x, y: body.y, w: body.w, h: P.headH }, 34, K.gold, 'left', true);
+        const rowH = 44;
+        const rowStep = 50;
+        let y = body.y + P.headH + P.headGap;
+        if (view.rows.length === 0) {
+            this._text('spiritPickEmpty', t('spirit_pick_empty'), { x: body.x, y, w: body.w, h: rowH }, 30, K.sub, 'left');
+        }
+        for (let i = 0; i < SPIRIT_PICKER_PAGE_SIZE; i++) {
+            const row = view.rows[i];
+            if (!row) break;
+            this._pick(`spiritRow${i}`, { x: body.x, y: y + i * rowStep, w: body.w, h: rowH }, row.label, pick.selected === row.spiritId, () => {
+                pick.selected = row.spiritId;
+                this.refresh();
+            });
+        }
+        y += SPIRIT_PICKER_PAGE_SIZE * rowStep + 4;
+        const half = (body.w - 8) / 2;
+        this._button('spiritPrev', { x: body.x, y, w: 96, h: P.buttonH }, { label: '‹', size: 32, kind: view.page > 0 ? 'dark' : 'off', press: () => { pick.page = Math.max(0, view.page - 1); this.refresh(); } });
+        this._text('spiritPickPage', `${view.page + 1} / ${view.pageCount}`, { x: body.x + 104, y, w: body.w - 208, h: P.buttonH }, 28, K.sub, 'center');
+        this._button('spiritNext', { x: body.x + body.w - 96, y, w: 96, h: P.buttonH }, { label: '›', size: 32, kind: view.page < view.pageCount - 1 ? 'dark' : 'off', press: () => { pick.page = Math.min(view.pageCount - 1, view.page + 1); this.refresh(); } });
+        y += P.buttonH + 8;
+        this._button('spiritCancel', { x: body.x, y, w: half, h: P.buttonH }, { label: t('spirit_cancel'), size: 28, kind: 'dark', press: () => { this._spiritPick = null; this.refresh(); } });
+        this._button('spiritConfirm', { x: body.x + half + 8, y, w: half, h: P.buttonH }, { label: t('spirit_confirm'), size: 28, kind: pick.selected ? 'gold' : 'off', press: () => this._commitSpiritPick(pick) });
+    }
+
+    /** 確認插入或替換；寫入後收起面板，血統頁重畫英靈卡槽。 */
+    private _commitSpiritPick(pick: { generalId: string; mode: 'insert' | 'replace'; selected: string | null }): void {
+        if (!pick.selected) return;
+        const session = services().session;
+        if (pick.mode === 'insert') session.insertSpiritCard(pick.generalId, pick.selected, false);
+        else session.replaceSpiritCard(pick.generalId, pick.selected, false);
+        this._spiritPick = null;
+        this.refresh();
     }
 
     /** 適性：兵種、地形、天氣各一區（兩欄排列），最後是偏好地形與加成 */

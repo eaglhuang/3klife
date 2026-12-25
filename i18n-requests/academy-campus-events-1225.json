@@ -31,7 +31,7 @@
     },
     {
       "key": "ui.academy.campus.acad_01.int_fail",
-      "zhTW": "答成早膳菜色，滿堂忍笑冒流汗",
+      "zhTW": "答成早膳菜色，滿堂忍笑，自己窘得耳根發燙",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（失敗），寫在修業紀事。"
@@ -136,7 +136,7 @@
     },
     {
       "key": "ui.academy.campus.acad_03.lea_fail",
-      "zhTW": "把自家糧道堵成死結，自己先冒頭暈",
+      "zhTW": "把自家糧道堵成死結，自己先亂了陣腳",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（失敗），寫在修業紀事。"
@@ -318,7 +318,7 @@
     },
     {
       "key": "ui.academy.campus.acad_07.int_ok",
-      "zhTW": "略微修正瞄點順風送靶，驚艷全場",
+      "zhTW": "順著風勢微調瞄點，一箭驚艷全場",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（成功），寫在修業紀事。"
@@ -339,7 +339,7 @@
     },
     {
       "key": "ui.academy.campus.acad_08.scene",
-      "zhTW": "接續射藝考核，學子站在榜牆外左右踱步，冒出細汗。",
+      "zhTW": "接續射藝考核，學子站在榜牆外左右踱步，神色掩不住緊張。",
       "screen": "academy",
       "maxWidth": 48,
       "note": "學府校園事件情境敘述，學生一律端莊。"
@@ -374,7 +374,7 @@
     },
     {
       "key": "ui.academy.campus.acad_09.title",
-      "zhTW": "騎射考題臨時加難",
+      "zhTW": "射靶考題臨時加難",
       "screen": "academy",
       "maxWidth": 16,
       "note": "學府校園事件標題（考試）。"
@@ -521,7 +521,7 @@
     },
     {
       "key": "ui.academy.campus.acad_12.cha_fail",
-      "zhTW": "客氣讓完反而雙雙貼在桌角寫字",
+      "zhTW": "客氣讓完反而雙雙擠在桌角寫字",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（失敗），寫在修業紀事。"
@@ -549,7 +549,7 @@
     },
     {
       "key": "ui.academy.campus.acad_13.scene",
-      "zhTW": "同窗在走廊焦急原地轉圈，額頭直冒流汗。",
+      "zhTW": "同窗在走廊焦急原地轉圈，眉頭緊鎖。",
       "screen": "academy",
       "maxWidth": 48,
       "note": "學府校園事件情境敘述，學生一律端莊。"
@@ -899,14 +899,14 @@
     },
     {
       "key": "ui.academy.campus.acad_21.cha_fail",
-      "zhTW": "越指揮越亂，全員站在原位頭暈",
+      "zhTW": "越指揮越亂，全員站在原位面面相覷",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（失敗），寫在修業紀事。"
     },
     {
       "key": "ui.academy.campus.acad_21.pol_ok",
-      "zhTW": "分工清楚按高矮排列，一次排好獲讚",
+      "zhTW": "分工清楚按燈籠大小排列，一次排好獲讚",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（成功），寫在修業紀事。"
@@ -983,7 +983,7 @@
     },
     {
       "key": "ui.academy.campus.acad_23.pol_fail",
-      "zhTW": "急著劃掉重抄，弄花半邊邊角",
+      "zhTW": "急著劃掉重抄，弄花了半邊紙角",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（失敗），寫在修業紀事。"
@@ -1081,7 +1081,7 @@
     },
     {
       "key": "ui.academy.campus.acad_25.cha_fail",
-      "zhTW": "請教樂師幫忙校準收場",
+      "zhTW": "請教樂師幫忙校準，順利收場",
       "screen": "academy",
       "maxWidth": 28,
       "note": "學府校園事件結果（失敗），寫在修業紀事。"

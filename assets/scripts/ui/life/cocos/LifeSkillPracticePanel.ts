@@ -55,7 +55,7 @@ import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
 import {
     PRACTICE_CLOSE_START_MIN_W_CSS, PRACTICE_TEXT_MIN_CSS, PRACTICE_TOUCH_MIN_CSS,
-    practiceChromeRects, practiceCssToDesign, practiceExpand, practiceRowAboveFits, practiceStageFit, practiceUnit,
+    practiceChromeRects, practiceCssToDesign, practiceExpand, practicePlayRect, practicePlayShrink, practiceRowAboveFits, practiceStageFit, practiceUnit,
 } from '../LifeSkillPracticeFit';
 import type { PracticeChrome, PracticeRect } from '../LifeSkillPracticeFit';
 import { uxFitText } from '../../coreux/UxDraw';
@@ -190,6 +190,7 @@ export class LifeSkillPracticePanel extends Component {
 
     private titleLb!: Label;
     private timerLb!: Label;
+    private builtPlayRect: [number, number, number, number] | null = null;
     private hintLb!: Label;
     private heatTrack!: Node;
     private heatHot!: Node;
@@ -488,8 +489,14 @@ export class LifeSkillPracticePanel extends Component {
             placeBox(n, rc.x, rc.y, rc.w, rc.h);
             if (lb) fitLabel(lb, rc.w, rc.h);
         };
-        put(this.titleLb.node, r.title, this.titleLb);
-        put(this.timerLb.node, r.timer, this.timerLb);
+        // 標題與計時的文字節點包在外框裡：要搬的是外框，搬文字節點會疊上外框原位（計時被關閉鈕蓋住）
+        put(this.titleLb.node.parent!, r.title);
+        put(this.timerLb.node.parent!, r.timer);
+        fitLabel(this.titleLb, r.title.w, r.title.h);
+        fitLabel(this.timerLb, r.timer.w, r.timer.h);
+        if (this.playView && this.builtPlayRect) {
+            this.playView.shrinkTo(practicePlayShrink(this.builtPlayRect, practicePlayRect(this.panelH, r)));
+        }
         put(this.howToBtn, r.help);
         put(this.closeStartBox, r.close);
         // 開局前關閉鈕的字至少 14 CSS px
@@ -632,12 +639,17 @@ export class LifeSkillPracticePanel extends Component {
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
         // 專屬玩法：狀態列在玩法區上緣，台詞改放最底，不蓋住杯數與爐火狀態
-        else if (this.playEntry) this.place(this.bubbleBox, 0.05, 0.005, 0.9, 0.07);
+        else if (this.playEntry) this.place(this.bubbleBox, 0.03, 0.003, 0.94, 0.088);
         else this.place(this.bubbleBox, 0.05, 0.66, 0.9, 0.08);
         const ui = this.bubbleBox.getComponent(UITransform)!;
         const lbUi = this.bubbleLb.node.getComponent(UITransform)!;
         placeBox(this.bubbleLb.node, 0, 0, ui.width, ui.height);
         fitLabel(this.bubbleLb, lbUi.width, lbUi.height, 12);
+        // 台詞字級以 CSS px 定（14），長句換行，放不下才縮
+        const fs = Math.round(practiceCssToDesign(PRACTICE_TEXT_MIN_CSS, this.unit, this.fit.scale));
+        this.bubbleLb.fontSize = fs;
+        this.bubbleLb.lineHeight = Math.round(fs * 1.15);
+        this.bubbleLb.enableWrapText = true;
         this.bubbleLb.string = text;
         this.bubbleBox.active = true;
     }
@@ -752,7 +764,7 @@ export class LifeSkillPracticePanel extends Component {
         this.armHowTo(`skill:${entry.def.skillId}`);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
-        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        this.playView = new LifeSkillPlayView(this.pages.playing!, this.builtPlayRect = practicePlayRect(this.panelH, this.chrome!), entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
         // 關閉鈕要蓋在「點一下開始」覆蓋層（StartTap）之上
         this.closeStartBox.setSiblingIndex(this.closeStartBox.parent!.children.length - 1);
         this.closeStartBox.active = true;

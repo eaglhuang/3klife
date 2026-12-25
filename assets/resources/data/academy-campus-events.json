@@ -42,7 +42,7 @@
             "fail": {
               "textKey": "ui.academy.campus.acad_01.int_fail",
               "text": {
-                "zh-TW": "答成早膳菜色，滿堂忍笑冒流汗"
+                "zh-TW": "答成早膳菜色，滿堂忍笑，自己窘得耳根發燙"
               },
               "statDelta": {
                 "intellect": -1
@@ -196,7 +196,7 @@
             "fail": {
               "textKey": "ui.academy.campus.acad_03.lea_fail",
               "text": {
-                "zh-TW": "把自家糧道堵成死結，自己先冒頭暈"
+                "zh-TW": "把自家糧道堵成死結，自己先亂了陣腳"
               },
               "statDelta": {
                 "command": -1
@@ -525,7 +525,7 @@
             "success": {
               "textKey": "ui.academy.campus.acad_07.int_ok",
               "text": {
-                "zh-TW": "略微修正瞄點順風送靶，驚艷全場"
+                "zh-TW": "順著風勢微調瞄點，一箭驚艷全場"
               },
               "statDelta": {
                 "intellect": 3
@@ -557,7 +557,7 @@
       },
       "descriptionKey": "ui.academy.campus.acad_08.scene",
       "description": {
-        "zh-TW": "接續射藝考核，學子站在榜牆外左右踱步，冒出細汗。"
+        "zh-TW": "接續射藝考核，學子站在榜牆外左右踱步，神色掩不住緊張。"
       },
       "options": [
         {
@@ -630,7 +630,7 @@
       },
       "titleKey": "ui.academy.campus.acad_09.title",
       "title": {
-        "zh-TW": "騎射考題臨時加難"
+        "zh-TW": "射靶考題臨時加難"
       },
       "descriptionKey": "ui.academy.campus.acad_09.scene",
       "description": {
@@ -890,7 +890,7 @@
             "fail": {
               "textKey": "ui.academy.campus.acad_12.cha_fail",
               "text": {
-                "zh-TW": "客氣讓完反而雙雙貼在桌角寫字"
+                "zh-TW": "客氣讓完反而雙雙擠在桌角寫字"
               },
               "statDelta": {}
             }
@@ -942,7 +942,7 @@
       },
       "descriptionKey": "ui.academy.campus.acad_13.scene",
       "description": {
-        "zh-TW": "同窗在走廊焦急原地轉圈，額頭直冒流汗。"
+        "zh-TW": "同窗在走廊焦急原地轉圈，眉頭緊鎖。"
       },
       "options": [
         {
@@ -1586,7 +1586,7 @@
             "fail": {
               "textKey": "ui.academy.campus.acad_21.cha_fail",
               "text": {
-                "zh-TW": "越指揮越亂，全員站在原位頭暈"
+                "zh-TW": "越指揮越亂，全員站在原位面面相覷"
               },
               "statDelta": {
                 "charm": -1
@@ -1607,7 +1607,7 @@
             "success": {
               "textKey": "ui.academy.campus.acad_21.pol_ok",
               "text": {
-                "zh-TW": "分工清楚按高矮排列，一次排好獲讚"
+                "zh-TW": "分工清楚按燈籠大小排列，一次排好獲讚"
               },
               "statDelta": {
                 "politics": 3
@@ -1741,7 +1741,7 @@
             "fail": {
               "textKey": "ui.academy.campus.acad_23.pol_fail",
               "text": {
-                "zh-TW": "急著劃掉重抄，弄花半邊邊角"
+                "zh-TW": "急著劃掉重抄，弄花了半邊紙角"
               },
               "statDelta": {
                 "politics": -1
@@ -1925,7 +1925,7 @@
             "fail": {
               "textKey": "ui.academy.campus.acad_25.cha_fail",
               "text": {
-                "zh-TW": "請教樂師幫忙校準收場"
+                "zh-TW": "請教樂師幫忙校準，順利收場"
               },
               "statDelta": {}
             }

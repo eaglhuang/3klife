@@ -1,0 +1,20 @@
+{
+  "destiny.shop.blocked.noCredit": "Destiny is below {0}; you can't exchange yet.",
+  "destiny.shop.blocked.notInPool": "Not in this pool; can't exchange.",
+  "destiny.shop.blocked.notSsr": "Destiny Shop offers SSR only.",
+  "destiny.shop.tag": "▸ Destiny Shop",
+  "destiny.shop.tag.ready": "▸ Destiny Shop (Ready)",
+  "destiny.shop.noShop": "No Destiny points in this pool.",
+  "destiny.shop.value": "Destiny: {0}/{1}",
+  "destiny.shop.withCredits": "{0} · {1} exchange(s) ready",
+  "destiny.shop.creditsLine": "Exchanges: {0} · {1} more pulls for the next",
+  "destiny.shop.armed": "The wheel of fate has come full circle. Tap again to exchange for \"{0}\".",
+  "destiny.shop.done": "Exchanged for \"{0}\".",
+  "destiny.shop.title": "Destiny Shop · {0}",
+  "destiny.shop.emptyHint": "No SSR can be exchanged in this pool right now.",
+  "destiny.shop.target": "Exchange target: {0} (SSR)",
+  "destiny.shop.targetNone": "Exchange target: -",
+  "destiny.shop.rule": "Every {0} pulls in this pool earns an exchange for any one of its SSRs. Exchanges don't count as pulls, and eligibility never expires.",
+  "destiny.shop.confirm": "Confirm",
+  "destiny.shop.exchange": "Exchange"
+}

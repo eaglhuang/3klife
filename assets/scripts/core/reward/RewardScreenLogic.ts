@@ -7,7 +7,7 @@
 export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox', 'knowledge'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
 export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
-    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'work';
+    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup' | 'work';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -91,6 +91,8 @@ export const REWARD_TEXT = {
     amountLoss: { key: 'ui.reward.amount_loss', zhTW: '-{0}' },
     tapShow: { key: 'ui.reward.tap_show', zhTW: '點畫面任何地方，全部顯示' },
     tapCollect: { key: 'ui.reward.tap_collect', zhTW: '點畫面任何地方收下' },
+    /** Merged screen that includes back-paid login rewards */
+    sourceMergedMakeup: { key: 'ui.reward.source.merged_makeup', zhTW: '含補發先前漏掉的登入獎勵' },
     titleMerged: { key: 'ui.reward.title.merged', zhTW: '多筆收穫' },
     sourceMerged: { key: 'ui.reward.source.merged', zhTW: '這次的收穫一起送到了' },
     affinityOf: { key: 'ui.reward.affinity_of', zhTW: '{0}的好感' },
@@ -116,6 +118,7 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     domestic: { key: 'ui.reward.title.domestic', zhTW: '內政成果' },
     festival: { key: 'ui.reward.title.festival', zhTW: '風華祭獎勵' },
     practice: { key: 'ui.reward.title.practice', zhTW: '練習成果' },
+    makeup: { key: 'ui.reward.title.makeup', zhTW: '補發登入獎勵' },
     work: { key: 'ui.reward.title.work', zhTW: '打工所得' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
@@ -130,6 +133,7 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
     festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },
     practice: { key: 'ui.reward.source.practice', zhTW: '這次練習的收穫' },
+    makeup: { key: 'ui.reward.source.makeup', zhTW: '補發先前漏掉的登入獎勵' },
     work: { key: 'ui.reward.source.work', zhTW: '武將打工賺到的' },
 };
 export const REWARD_NAME: Readonly<Record<Exclude<RewardItem['res'], 'item'>, RewardText>> = {
@@ -252,6 +256,20 @@ export function workWageNotice(
     };
 }
 
+/** Back-paid login rewards as one screen; mentor tickets have no resource row, so they show as goods */
+export function loginMakeupNotice(gems: number, tickets: number): RewardNotice | null {
+    return rewardNotice('makeup', { gems }, [], 'town', [], undefined,
+        [{ kind: 'product', nameKey: 'item.name.mentorTickets', nameZh: '教官券', count: tickets }]);
+}
+
+/** Lobby wiring of the back-pay event; returns the unsubscribe function */
+export function bindLoginMakeupReward(
+    events: { on(name: string, handler: (payload: { gems: number; tickets: number }) => void): () => void },
+    eventName: string, show: (notice: RewardNotice | null) => void,
+): () => void {
+    return events.on(eventName, (payload) => show(loginMakeupNotice(payload.gems, payload.tickets)));
+}
+
 export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNotice {
     const amounts: RewardAmounts = {};
     for (const res of REWARD_RESOURCES) {
@@ -275,7 +293,8 @@ export function rewardTitle(notice: RewardNotice): RewardText {
 }
 
 export function rewardSourceText(notice: RewardNotice): RewardText {
-    return notice.sources.length === 1 ? REWARD_SOURCE[notice.sources[0]] : REWARD_TEXT.sourceMerged;
+    if (notice.sources.length === 1) return REWARD_SOURCE[notice.sources[0]];
+    return notice.sources.indexOf('makeup') >= 0 ? REWARD_TEXT.sourceMergedMakeup : REWARD_TEXT.sourceMerged;
 }
 
 export type RewardPhase = 'idle' | 'animating' | 'ready' | 'collecting';

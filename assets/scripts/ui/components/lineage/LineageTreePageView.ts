@@ -11,6 +11,8 @@ import { Color, Graphics, Label, Node, UITransform } from 'cc';
 import type { LineageTreeCell, LineageTreePageViewModel, LineageTreeText } from '../../../core/systems/LineageTreePageModel';
 import { lifeColor } from '../../life/cocos/LifeLayerUi';
 import { lineageCellCenter, lineageCellSize, type LineageCellSize } from './LineageTreeCellLayout';
+import { resolveMaterialScope, type MaterialKind } from '../../core/MaterialPlateLogic';
+import { MaterialPlate } from '../MaterialPlate';
 
 export const LINEAGE_TREE_PAGE_NODE_NAME = 'LineageTreePage';
 
@@ -25,6 +27,7 @@ const TEXT_TITLE = lifeColor('lifeTealDeep');
 const TEXT_EMPTY = lifeColor('lifeGrayDeep');
 
 const CELL_RADIUS = 24;
+const CLEAR = new Color(0, 0, 0, 0);
 
 /** 文字替換：key 找不到翻譯時原樣顯示 key，{name} 這類占位由 params 代入 */
 export type LineageTextTranslator = (key: string) => string;
@@ -63,6 +66,16 @@ export function lineageLabel(parent: Node, name: string, x: number, y: number, w
     return label;
 }
 
+/** 目前節點所在畫面是金鈦寶藍材質時套皮（文字墨色由元件決定）；其他畫面維持原樣 */
+export function dressLineageTitan(node: Node, kind: MaterialKind, keep?: readonly string[]): boolean {
+    if (resolveMaterialScope(node) !== 'titan') return false;
+    MaterialPlate.attach(node, { kind, keep });
+    return true;
+}
+
+/** 寶藍底板上的說明字色 */
+export const LINEAGE_TITAN_TEXT = new Color(255, 241, 200, 255);
+
 export function drawLineageFrame(node: Node, width: number, height: number, fill: Color, border: Color): void {
     const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
     graphics.clear();
@@ -89,18 +102,23 @@ export function paintLineageCard(root: Node, nodeName: string, content: LineageC
     const cellNode = addLineageNode(root, nodeName, x, y, width, height);
     const frameColor = content.empty ? FRAME_EMPTY : content.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
     const frame = addLineageNode(cellNode, 'Frame', 0, 0, width, height);
-    drawLineageFrame(frame, width, height, content.empty ? EMPTY_FILL : CELL_FILL, frameColor);
+    // 寶藍底板的畫面只留性別框線，底色由材質提供
+    const titan = resolveMaterialScope(root) === 'titan';
+    drawLineageFrame(frame, width, height, titan ? CLEAR : content.empty ? EMPTY_FILL : CELL_FILL, frameColor);
 
     const inner = width - 12;
     const top = height * 0.28;
-    const name = lineageLabel(cellNode, 'Name', 0, height * 0.12, inner, height * 0.3, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
+    const line = height / 4;
+    const slots = !!size.slots;
+    const name = lineageLabel(cellNode, 'Name', 0, slots ? line * 0.5 : height * 0.12, inner, slots ? line : height * 0.3, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
     name.string = content.empty ? '' : content.name;
 
-    const title = lineageLabel(cellNode, 'Title', 0, top, inner, height * 0.2, subFont, TEXT_TITLE);
+    const title = lineageLabel(cellNode, 'Title', 0, slots ? line * 1.5 : top, inner, slots ? line : height * 0.2, subFont, TEXT_TITLE);
     title.string = content.title;
 
-    const summary = lineageLabel(cellNode, 'Summary', 0, -height * 0.26, inner, height * 0.3, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
+    const summary = lineageLabel(cellNode, 'Summary', 0, slots ? -line * 0.5 : -height * 0.26, inner, slots ? line : height * 0.3, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
     summary.string = content.summary;
+    dressLineageTitan(cellNode, 'plate', ['Frame']);
     return cellNode;
 }
 
@@ -119,14 +137,14 @@ function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size
  * 在宿主下建立（或更新）傳承頁 7 格。
  * 回傳的節點可直接在武將詳情與人物頁命分頁共用；宿主尺寸變動時重跑即可重排。
  */
-export function paintLineageTreePage(host: Node, vm: LineageTreePageViewModel, translate: LineageTextTranslator): Node {
+export function paintLineageTreePage(host: Node, vm: LineageTreePageViewModel, translate: LineageTextTranslator, layout?: { size: LineageCellSize; reserve: number }): Node {
     const hostW = host.getComponent(UITransform)?.width ?? 0;
     const hostH = host.getComponent(UITransform)?.height ?? 0;
     const root = addLineageNode(host, LINEAGE_TREE_PAGE_NODE_NAME, 0, 0, hostW, hostH);
-    const size = lineageCellSize(hostW, hostH);
+    const size = layout?.size ?? lineageCellSize(hostW, hostH);
 
     for (const cell of vm.cells) {
-        const { x, y } = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH);
+        const { x, y } = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH, layout?.reserve);
         paintCell(root, cell, x, y, size, translate);
     }
     return root;

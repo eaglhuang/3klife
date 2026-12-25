@@ -792,6 +792,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         texts.acGimmickTitle = zhTwText(schoolDef.title);
         texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
         texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
+        texts.acEventCLabel = zhTwText(schoolDef.options[2]?.label ?? {});
         texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
     } else if (seasonDef) {
         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
@@ -810,6 +811,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
+    // 校內事件三選項：舊鈕多一顆 C（第 3 個選項）；兩選項與其他事件不出現
+    const eventC = schoolDef !== undefined && schoolDef.options.length >= 3;
+    actives.btnAcEventC = eventC;
+    enabled.btnAcEventC = eventC;
     // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）
     const midterm = buildAcademyMidtermProgressModel({ stats: s.stats, currentTurn: turnShown, turnTotalHistory: s.turnTotalHistory, midtermMissed: s.midtermMissed });
     const midtermBar = academyMidtermProgressView(midterm, lookup);

@@ -11,7 +11,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
  *   1. 顯示奧義大圓（120px，含 SP 填充環）
  *   2. 顯示 3 個操作小圓：結束回合 / 計謀 / 單挑
  *   3. 監聽 GeneralSpChanged 事件更新 SP 環視覺與文字
- *   4. 奧義大圓點擊：SP < 100% 提示「奧義蓄力中」；SP >= 100% 彈出奧義選擇小窗
+ *   4. 奧義大圓點擊：SP < 100% 提示「奧義蓄力中」；SP >= 100% 直接放選中的那招（多招在鈕上左右切換）
  *   5. 按鈕事件：endTurn / tactics / 單挑廣播
  *
  * 遷移重點：
@@ -22,7 +22,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
  *
  * Unity 對照：UltimateButtonController + ActionBtnGroup，但透過 CompositePanel 統一管理
  */
-import { _decorator, Button, Canvas, Color, Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Button, Canvas, Color, EventTouch, Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
 import { activeBattlePhoneFrame, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { ULTIMATE_READY_PULSE, ultimateRingState } from '../../core/systems/UltimateRingView';
@@ -31,7 +31,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
 import { TACTIC_REASON_NO_POINTS, TACTIC_REASON_WEATHER, tacticReasonText } from '../core/TacticAvailabilityPresenter';
 import { UITemplateBinder } from '../core/UITemplateBinder';
-import { UltimateSelectPopup, UltimateSkillItem, UNASSIGNED_ULTIMATE_SKILL_ID } from './UltimateSelectPopup';
+import type { UltimateSkillItem } from './UltimateSelectPopup';
+import { canSwitchUltimate, nextUltimateIndex, settleUltimateIndex } from '../core/UltimateSwitch';
 import { markUsedUltimates, ultimateUsageKey } from '../core/UltimateUsage';
 import { bindLongPressPreview } from '../core/LongPressPreview';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
@@ -53,15 +54,11 @@ function applyTacticsDim(button: Button | null, enabled: boolean, style?: Battle
     for (const sprite of button.node.getComponentsInChildren(Sprite)) sprite.grayscale = !enabled;
 }
 
+/** 換招後這段時間內按奧義鈕不施放（毫秒） */
+const ULTIMATE_SWITCH_GUARD_MS = 400;
+
 @ccclass('ActionCommandComposite')
 export class ActionCommandComposite extends CompositePanel {
-
-    /**
-     * 奧義選擇小窗（Inspector 可選綁定；未綁定時在首次點擊時懶初始化）
-     * Unity 對照：[SerializeField] UltimateSkillSelectPopup ultimateSelectPopup;
-     */
-    @property({ type: UltimateSelectPopup, tooltip: '可選綁定；不綁定也能使用（懶初始化）' })
-    ultimateSelectPopup: UltimateSelectPopup | null = null;
 
     // ── 節點引用（由 _onAfterBuildReady 填入）──────────────────
     private _spRingSprite: Sprite | null = null;
@@ -75,6 +72,17 @@ export class ActionCommandComposite extends CompositePanel {
     private _duelStyle: BattleButtonStyle | null = null;
     private _ultimateBtnNode: Node | null = null;
     private _ultimateSkills: UltimateSkillItem[] = [];
+    /** 奧義鈕目前選中第幾招 */
+    private _ultimateIndex = 0;
+    private _ultimateArrows: Node[] = [];
+    /** 還有幾招可換的小圓點 */
+    private _ultimateDots: Node | null = null;
+    /** 這次按壓已左右滑動換招 */
+    private _ultimateSwiped = false;
+    /** 這次按壓有左右拖動（含沒拖到換招門檻），放開不施放 */
+    private _ultimateDragged = false;
+    /** 剛換招的時刻；短時間內不接受施放，避免連點箭頭時誤放 */
+    private _ultimateSwitchedAt = 0;
     /** 本場玩家已施放的奧義 skillId（PROG-2-1512） */
     private readonly _usedUltimateSkillIds = new Set<string>();
     private _tacticsSummaryLabel = '';
@@ -88,7 +96,6 @@ export class ActionCommandComposite extends CompositePanel {
     /** 這次按壓已進入長按預覽（CLICK 要略過） */
     private _tacticsPreviewHeld: () => boolean = () => false;
     private _ultimateHelpHeld: () => boolean = () => false;
-    private _previewHintShown = false;
     private _duelButtonNode: Node | null = null;
     private _duelLocked = false;
     /** 鎖定時按鈕第二行的字：一般是「鎖定」，主將已在棋盤上是「已出陣」 */
@@ -182,8 +189,7 @@ export class ActionCommandComposite extends CompositePanel {
     public setUltimateSkills(skills: UltimateSkillItem[]): void {
         this._ultimateSkills = [...skills];
         this._usedUltimateSkillIds.clear();
-        // 預先建好奧義小窗：範本載入要好幾幀，等到玩家第一次點「發動」才建，面板會空著一陣子（issue #2238）
-        if (this.node.scene) this._ensureUltimatePopup();
+        this._ultimateIndex = 0;
         this._refreshUltimateState();
     }
 
@@ -313,11 +319,16 @@ export class ActionCommandComposite extends CompositePanel {
         // 奧義大圓點擊
         this._ultimateBtnNode = binder.getNode('UltimateBtn');
         this._ultimateBtnNode?.on(Button.EventType.CLICK, this._onUltimateClick, this);
-        // 手機：長按看奧義說明，放開不施放
+        // 長按：手機看奧義說明，桌面預覽命中範圍與傷害；放開不施放
         if (this._ultimateBtnNode) {
             this._ultimateHelpHeld = bindLongPressPreview(this, this._ultimateBtnNode,
-                () => { if (activeBattlePhoneFrame()) services().event.emit('battle-ultimate-help', undefined); },
-                () => undefined);
+                () => {
+                    if (activeBattlePhoneFrame()) { services().event.emit('battle-ultimate-help', undefined); return; }
+                    const skill = this._selectedUltimate();
+                    if (skill && !skill.used && !skill.pending) services().event.emit(EVENT_NAMES.SkillPreviewRequested, { sourceType: 'ultimate', skillId: skill.skillId, ultimateId: skill.ultimateId });
+                },
+                () => { if (!activeBattlePhoneFrame()) services().event.emit(EVENT_NAMES.SkillPreviewEnded, {}); });
+            this._bindUltimateSwipe(this._ultimateBtnNode);
         }
 
         // 語系字串晚到或切換語系時，動態字（奧義、計謀）要跟著重繪；onDestroy 取消（PROG-2-10124）
@@ -362,7 +373,7 @@ export class ActionCommandComposite extends CompositePanel {
     private _subscribeEvents(): void {
         if (this._unsubs.length > 0) return;
         this._unsubs.push(
-            services().event.on('hud-ultimate-requested', () => this._onUltimateClick()),
+            services().event.on('hud-ultimate-requested', () => this._castSelectedUltimate()),
             services().event.on(EVENT_NAMES.GeneralSpChanged, this._onSpChanged.bind(this)),
             services().event.on(EVENT_NAMES.GeneralSkillUsed, this._onSkillUsed.bind(this)),
             // 局面變了就撤銷結束回合確認，避免殘留到下一回合變成按一下就結束（PROG-2-11162）
@@ -384,6 +395,7 @@ export class ActionCommandComposite extends CompositePanel {
         if (data.faction === Faction.Player) this._hideEndTurnConfirm();
         if (data.faction !== Faction.Player || data.sourceType !== SkillSourceType.Ultimate || !data.skillId) return;
         this._usedUltimateSkillIds.add(ultimateUsageKey({ skillId: data.skillId, ultimateId: data.ultimateId }));
+        this._refreshUltimateState();
     }
 
     /** GeneralSpChanged handler — 只更新玩家方 SP 環 */
@@ -406,19 +418,22 @@ export class ActionCommandComposite extends CompositePanel {
         }
         // 精力不夠時就算 SP 滿也不亮「發動」：灰鈕並寫原因，點開小窗可看詳細（PROG-2-11191）
         const lowVitality = (this._ultimateSkills?.[0]?.vitalityBlockedPct?.() ?? null) !== null;
-        const castable = isReady && !lowVitality;
+        const selected = this._selectedUltimate();
+        const castable = isReady && !lowVitality && !selected?.used;
+        this._refreshUltimateArrows();
         this._setReadyPulse(castable);
         this._applyUltimateDim(castable);
 
         // 更新奧義標籤（SP滿→發動，SP未滿→奧義）
         if (this._ultLabel) {
-            this._ultLabel.string = services().i18n.t(castable ? 'ui.ultimate.ready' : 'ui.ultimate.label');
+            this._ultLabel.string = castable || !selected ? services().i18n.t(castable ? 'ui.ultimate.ready' : 'ui.ultimate.label')
+                : selected.used ? services().i18n.t('battle.ultimate.used', selected.label) : selected.label;
         }
 
-        // 更新 SP 百分比數字（SP 滿時隱藏）
+        // 第二行：可放時寫招名，不能放時寫 SP 百分比或原因
         if (this._spPctLabel) {
-            this._spPctLabel.node.active = !castable;
-            if (!castable) this._spPctLabel.string = lowVitality ? services().i18n.t('ui.ultimate.vitality_short') : `SP ${pct}%`;
+            this._spPctLabel.node.active = !castable || !!selected;
+            this._spPctLabel.string = castable ? (selected?.label ?? '') : lowVitality ? services().i18n.t('ui.ultimate.vitality_short') : `SP ${pct}%`;
         }
     }
 
@@ -517,57 +532,134 @@ export class ActionCommandComposite extends CompositePanel {
     // ── 按鈕事件 ─────────────────────────────────────────────
 
     /**
-     * 奧義大圓點擊：
-     *   SP >= 100% → 開啟 UltimateSelectPopup（起中展開小窗）
-     *   SP < 100%  → toast 提示「奧義蓄力中」
-     *
-     * Unity 對照：UltimateButton.OnClick() → 檢查 sp >= maxSp → ShowSkillSelectPopup()
+     * 奧義大圓點擊：直接放目前選中的那招，不開選單（使用者 12/25）。
+     * SP 未滿、精力不足、已用過、效果未完成、未配置時只提示原因。
      */
     private _onUltimateClick(): void {
-        if (activeBattlePhoneFrame() && this._ultimateHelpHeld()) return;
-        const isReady = this._maxSp > 0 && this._currentSp >= this._maxSp;
-        if (!isReady) {
-            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.ultimate.charging_detail', String(this._currentSp), String(this._maxSp), String(this._maxSp)) });
+        if (this._ultimateHelpHeld() || this._ultimateDragged || Date.now() - (this._ultimateSwitchedAt ?? 0) < ULTIMATE_SWITCH_GUARD_MS) return;
+        this._castSelectedUltimate();
+    }
+
+    private _castSelectedUltimate(): void {
+        const i18n = services().i18n;
+        const toast = (text: string): void => { services().event.emit(EVENT_NAMES.ShowToast, { text }); };
+        if (this._maxSp <= 0 || this._currentSp < this._maxSp) {
+            toast(i18n.t('ui.ultimate.charging_detail', String(this._currentSp), String(this._maxSp), String(this._maxSp)));
             return;
         }
+        const skill = this._selectedUltimate();
+        if (!skill) { toast(i18n.t('ui.ultimate.unassigned_toast')); return; }
+        if (skill.used) { toast(i18n.t('battle.ultimate.used', skill.label)); return; }
+        if (skill.pending) { toast(`${skill.label}（${i18n.t('ui.tally.card.pending_effect')}）`); return; }
+        const vitality = skill.vitalityBlockedPct?.() ?? null;
+        if (vitality !== null) { toast(i18n.t('ui.ultimate.vitality_need', String(vitality))); return; }
+        services().event.emit(EVENT_NAMES.UltimateSkillSelected, { skillId: skill.skillId, ultimateId: skill.ultimateId });
+    }
 
-        this._ensureUltimatePopup();
+    /** 選中的奧義（含本場已用標記）；選中的放過了會自動換到下一招 */
+    private _selectedUltimate(): (UltimateSkillItem & { used: boolean }) | null {
+        // ?? []：測試以 Object.create 造出沒有欄位初始值的實例
+        const items = markUsedUltimates(this._ultimateSkills ?? [], this._usedUltimateSkillIds);
+        this._ultimateIndex = settleUltimateIndex(items, this._ultimateIndex ?? 0);
+        return items[this._ultimateIndex] ?? null;
+    }
 
-        const skills = this._ultimateSkills.length > 0
-            ? markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds)
-            : [{ skillId: UNASSIGNED_ULTIMATE_SKILL_ID, label: services().i18n.t('ui.ultimate.unassigned'), costSp: this._maxSp }];
+    private _switchUltimate(step: 1 | -1): void {
+        const items = markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds);
+        const next = nextUltimateIndex(items, this._ultimateIndex, step);
+        if (next === this._ultimateIndex) return;
+        this._ultimateIndex = next;
+        this._ultimateSwitchedAt = Date.now();
+        this._refreshUltimateState();
+        // 橫拿時鈕面是主將頭像、看不到招名，所以換招都報一次名字
+        services().event.emit(EVENT_NAMES.ShowToast, { text: items[next].label });
+    }
 
-        this.ultimateSelectPopup!.show(skills, { current: this._currentSp, max: this._maxSp });
-        if (!this._previewHintShown) {
-            this._previewHintShown = true;
-            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('ui.battle.preview.hint') });
+    /** 在奧義鈕上左右滑動換招；一次按壓只換一招，放開不施放 */
+    private _bindUltimateSwipe(btn: Node): void {
+        btn.on(Node.EventType.TOUCH_START, () => { this._ultimateSwiped = this._ultimateDragged = false; });
+        btn.on(Node.EventType.TOUCH_MOVE, (ev: EventTouch) => {
+            if (this._ultimateSwiped || this._ultimateHelpHeld()) return;
+            const dx = ev.getUILocation().x - ev.getUIStartLocation().x;
+            const width = (btn.getComponent(UITransform)?.width ?? 0) * Math.abs(btn.worldScale.x);
+            if (width > 0 && Math.abs(dx) >= width * 0.1) this._ultimateDragged = true;
+            if (width <= 0 || Math.abs(dx) < width * 0.25 || !canSwitchUltimate(markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds))) return;
+            this._ultimateSwiped = true;
+            this._switchUltimate(dx < 0 ? 1 : -1);
+        });
+    }
+
+    /** 左右箭頭：還能放的奧義超過一招才出現；點擊範圍比圖形大，貼在圓鈕兩側 */
+    private _refreshUltimateArrows(): void {
+        const btn = this._ultimateBtnNode;
+        // 按鈕還沒排版好（寬度 0）就先不建，下次重繪再補
+        if (!btn?.isValid || !btn.getComponent(UITransform)?.width) return;
+        const items = markUsedUltimates(this._ultimateSkills, this._usedUltimateSkillIds);
+        const show = canSwitchUltimate(items);
+        this._drawUltimateDots(btn, show ? items : []);
+        if (show && this._ultimateArrows.length === 0) this._ultimateArrows = ([-1, 1] as const).map((step) => this._createUltimateArrow(btn, step));
+        for (const arrow of this._ultimateArrows) {
+            arrow.active = show;
+            // 橫拿的主將頭像是後加的子節點，箭頭要維持在它上面
+            if (show) arrow.setSiblingIndex(btn.children.length - 1);
         }
     }
 
-    /** 懶建立奧義小窗（已綁定或建過就沿用）；小窗建好前不會顯示，見 UltimateSelectPopup.show */
-    private _ensureUltimatePopup(): void {
-        if (!this.ultimateSelectPopup) {
-            this.ultimateSelectPopup = this._createUltimatePopupNode().addComponent(UltimateSelectPopup);
+    /** 鈕下緣的小圓點：一點代表一招還能放的奧義，亮的是目前這招 */
+    private _drawUltimateDots(btn: Node, items: readonly (UltimateSkillItem & { used: boolean })[]): void {
+        if (items.length === 0) {
+            if (this._ultimateDots?.isValid) this._ultimateDots.active = false;
+            return;
         }
+        const { width: w, height: h } = btn.getComponent(UITransform)!.contentSize;
+        if (!this._ultimateDots?.isValid) {
+            this._ultimateDots = new Node('UltDots');
+            this._ultimateDots.layer = btn.layer;
+            btn.addChild(this._ultimateDots);
+            this._ultimateDots.addComponent(UITransform).setContentSize(w * 0.5, h * 0.1);
+            this._ultimateDots.addComponent(Graphics);
+        }
+        const dots = this._ultimateDots;
+        dots.active = true;
+        dots.setPosition(0, -h * 0.36, 0);
+        dots.setSiblingIndex(btn.children.length - 1);
+        const g = dots.getComponent(Graphics)!;
+        g.clear();
+        const shown = items.map((item, index) => ({ item, index })).filter(({ item }) => !item.used && !item.pending);
+        const gap = w * 0.11;
+        shown.forEach(({ index }, i) => {
+            const on = index === this._ultimateIndex;
+            g.fillColor = on ? new Color(255, 222, 120, 255) : new Color(200, 206, 220, 150);
+            g.circle((i - (shown.length - 1) / 2) * gap, 0, w * (on ? 0.036 : 0.025));
+            g.fill();
+        });
     }
 
-    /**
-     * 奧義選單要鋪滿整個畫面：掛在 Canvas 底下並四邊貼齊，遮罩與底板才有尺寸、卡片才能置中。
-     * 原本掛在操作列裡一個 220×0 的節點上，遮罩與底板高度都是 0，卡片被擠在右下角、「取消」疊在「結束回合」上（PROG-2-9328）。
-     * Unity 對照：把彈窗放到全螢幕的 Overlay Canvas，而不是塞在某個按鈕群組的 RectTransform 底下。
-     */
-    private _createUltimatePopupNode(): Node {
-        const popupNode = new Node('UltimateSelectPopup');
-        popupNode.layer = this.node.layer;
-        const canvasNode = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
-        canvasNode.addChild(popupNode);
-        const canvasSize = canvasNode.getComponent(UITransform)?.contentSize;
-        const transform = popupNode.addComponent(UITransform);
-        if (canvasSize) transform.setContentSize(canvasSize.width, canvasSize.height);
-        const widget = popupNode.addComponent(Widget);
-        widget.isAlignTop = widget.isAlignBottom = widget.isAlignLeft = widget.isAlignRight = true;
-        widget.top = widget.bottom = widget.left = widget.right = 0;
-        return popupNode;
+    private _createUltimateArrow(btn: Node, step: 1 | -1): Node {
+        const { width: w, height: h } = btn.getComponent(UITransform)!.contentSize;
+        const node = new Node(step < 0 ? 'UltPrev' : 'UltNext');
+        node.layer = btn.layer;
+        btn.addChild(node);
+        node.addComponent(UITransform).setContentSize(w * 0.36, h);
+        node.setPosition(step * w * 0.42, 0, 0);
+        const g = node.addComponent(Graphics);
+        const r = w * 0.13;
+        g.fillColor = new Color(20, 24, 34, 225);
+        g.circle(0, 0, r);
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeColor = new Color(244, 214, 120, 255);
+        g.circle(0, 0, r);
+        g.stroke();
+        g.lineWidth = 4;
+        g.moveTo(-step * r * 0.25, r * 0.5);
+        g.lineTo(step * r * 0.35, 0);
+        g.lineTo(-step * r * 0.25, -r * 0.5);
+        g.stroke();
+        const button = node.addComponent(Button);
+        button.target = node;
+        node.on(Button.EventType.CLICK, () => this._switchUltimate(step));
+        return node;
     }
 
     /**
