@@ -8576,12 +8576,21 @@ export class LobbyScene extends Component {
 
     /** 換季前段佇列結束：清掉佇列與略過鈕 */
     private _startAutoPopups(alreadyShown: number, openChronicle: boolean): void {
+        // 季報換季時只收信箱、不開窗，不進排隊
+        if (openChronicle) this._openSeasonChronicle('season-advance');
+        // 成長小事要查詢才知道有沒有：查完才排隊，避免空排或跟別的窗疊在一起
+        const growth = this._childGrowthPopup?.hasPending() ?? Promise.resolve(false);
+        void growth.catch(() => false).then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); });
+    }
+
+    private _runAutoPopups(alreadyShown: number, hasGrowth: boolean): void {
         const session = services().session;
         const active = (host: { node: Node } | null | undefined): boolean => Boolean(host?.node?.isValid && host.node.active);
         const yearReport = this._pendingYearReport;
         this._pendingYearReport = null;
         const yearChange = yearReport !== null || this._pendingCeremonyYear > 0;
         let reportUp = false;
+        let growing = false;
         const reportHost = (): Node | null => this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName('YearReportHost') ?? null;
         const steps: AutoPopupStep[] = [
             {
@@ -8600,13 +8609,9 @@ export class LobbyScene extends Component {
             { id: 'daughter', decision: true, expires: false, pending: () => this._daughterRoute?.hasPending() === true, open: () => this._openDaughterRoutePopupIfPending(), isOpen: () => active(this._daughterRouteHost) },
             { id: 'marriage', decision: true, expires: true, pending: () => this._marriageProposal?.hasPending() === true, open: () => this._openMarriageProposalPopupIfPending(), isOpen: () => active(this._marriageProposalHost) },
             { id: 'lineage', decision: true, expires: false, pending: () => session.pendingLineageMilestone !== null && session.pendingLineageMilestone !== undefined, open: () => this._syncLineagePopup(), isOpen: () => active(this._lineagePopup?.host) },
-            { id: 'jealousy', decision: true, expires: false, pending: () => !yearChange, open: () => this._maybeTriggerJealousy(), isOpen: () => active(this._jealousyHost) },
-            { id: 'childGrowth', decision: true, expires: false, pending: () => this._childGrowthPopup !== null && this._childGrowthPopup !== undefined, open: () => { void this._childGrowthPopup?.open(); }, isOpen: () => this._childGrowthPopup?.isOpen === true },
+            { id: 'jealousy', decision: true, expires: false, pending: () => !yearChange && Boolean(this._jealousyHost && this._jealousyPanel) && this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null, open: () => this._maybeTriggerJealousy(), isOpen: () => active(this._jealousyHost) },
+            { id: 'childGrowth', decision: true, expires: false, pending: () => hasGrowth, open: () => { growing = true; void this._childGrowthPopup?.open().catch(() => false).then(() => { growing = false; }); }, isOpen: () => growing || this._childGrowthPopup?.isOpen === true },
         ];
-        if (openChronicle) {
-            let asked = false;
-            steps.push({ id: 'chronicle', decision: false, expires: false, pending: () => true, open: () => { asked = true; this._openSeasonChronicle('season-advance'); }, isOpen: () => asked && active(this._seasonPopupsCtx.seasonChroniclePopup?.host) });
-        }
         this._autoPopups = new AutoPopupRun(steps, yearChange ? YEAR_CHANGE_POPUP_CAP : AUTO_POPUP_CAP, alreadyShown, (ids) => this._fileWaitingNote(ids));
         this._pumpAutoPopups();
     }
