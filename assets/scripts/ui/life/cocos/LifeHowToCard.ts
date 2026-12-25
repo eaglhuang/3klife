@@ -33,8 +33,15 @@ export interface HowToCardOpts {
     centered?: boolean;
 }
 
+/** 每個父節點目前掛著的尺寸監聽；關卡片或重開時拆掉 */
+const resizeDetachers = new WeakMap<Node, () => void>();
+
 export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
+    resizeDetachers.get(parent)?.();
     parent.getChildByName(HOWTO_CARD_NODE)?.destroy();
+    const detach = (): void => { parent.off(Node.EventType.SIZE_CHANGED, onResize); };
+    const onClose = opts.onClose;
+    opts = { ...opts, onClose: () => { detach(); onClose?.(); } };
     let cur = buildHowToCard(parent, w, h, opts);
     let W = w;
     let H = h;
@@ -49,6 +56,7 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
         cur = buildHowToCard(parent, W, H, opts);
     };
     parent.on(Node.EventType.SIZE_CHANGED, onResize);
+    resizeDetachers.set(parent, detach);
     return cur;
 }
 
