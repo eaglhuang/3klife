@@ -101,27 +101,42 @@ export function createScoutPanelSuite(): TestSuite {
         const ctrl = new ScoutPanelController();
         const result = ctrl.ask(buildLobbyScout(SIEGE, LU_BU, ['TAC_SIEGE', 'TAC_RALLY'], TAGS));
         assert.isTrue(ctrl.getView().actives.scoutLoadoutReady);
-        assert.isTrue(ctrl.sortie());
+        ctrl.sortie();
         assert.isTrue(await result);
         assert.isFalse(ctrl.isOpen());
     });
 
-    suite.test('高風險：先跳確認框，再想想回面板，強行出征才出發；出征鈕從不鎖死', async () => {
+    suite.test('高風險：警告寫在推薦檢核，按出征直接出發，不再跳強行出征', async () => {
         const ctrl = new ScoutPanelController();
         const result = ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS));
-        const before = ctrl.getView();
-        assert.isTrue(before.actives.scoutLoadoutRisk);
-        assert.equals('⚠ 建議先換上：破城（攻城門用）、鼓舞（提振士氣）；不換也能打，只是會比較吃力', before.texts.scoutLoadoutRisk);
-        assert.isFalse(before.texts.scoutLoadoutRisk.includes('☠'));
-        assert.isTrue(before.enabled.btnScoutSortie);
-        assert.isFalse(ctrl.sortie());
-        assert.isTrue(ctrl.getView().actives.scoutConfirm);
-        assert.equals('兵勢凶險，仍可強行出征', ctrl.getView().texts.scoutConfirmBody);
-        ctrl.back();
-        assert.isFalse(ctrl.getView().actives.scoutConfirm);
-        assert.isFalse(ctrl.sortie());
-        ctrl.confirm();
+        const view = ctrl.getView();
+        assert.isTrue(view.actives.scoutLoadoutRisk);
+        assert.equals('⚠ 建議先換上：破城（攻城門用）、鼓舞（提振士氣）；不換也能打，只是會比較吃力', view.texts.scoutLoadoutRisk);
+        assert.isFalse(view.texts.scoutLoadoutRisk.includes('☠'));
+        assert.isTrue(view.enabled.btnScoutSortie);
+        ctrl.sortie();
         assert.isTrue(await result);
+        assert.isFalse(ctrl.choseQuick);
+        for (const f of ['scout-panel-main', 'scout-panel-main.portrait']) {
+            assert.isFalse(fs.readFileSync(path.join(UI_SPEC, `layouts/${f}.json`), 'utf8').includes('強行出征'), f);
+        }
+    });
+
+    suite.test('極速決戰鈕：這關能用才出現，按了就出發並記下選擇；免費次數用完寫明耗軍令狀', async () => {
+        const ctrl = new ScoutPanelController();
+        const scout = buildLobbyScout(SIEGE, LU_BU, [], TAGS);
+        void ctrl.ask(scout, undefined, { allowed: false, usesWrit: false, writCost: 1 });
+        assert.isFalse(ctrl.getView().actives.btnScoutQuick);
+        assert.isFalse(ctrl.quickSortie());
+        assert.isTrue(ctrl.isOpen());
+        const result = ctrl.ask(scout, undefined, { allowed: true, usesWrit: true, writCost: 2 });
+        assert.isTrue(ctrl.getView().actives.btnScoutQuick);
+        assert.equals('極速決戰（軍令狀 ×2）', ctrl.getView().texts.scoutQuickLabel);
+        assert.isTrue(ctrl.quickSortie());
+        assert.isTrue(await result);
+        assert.isTrue(ctrl.choseQuick);
+        void ctrl.ask(scout);
+        assert.isFalse(ctrl.choseQuick || ctrl.getView().actives.btnScoutQuick);
     });
 
     suite.test('暫不出征 resolve false；重開時前一輪視為取消', async () => {
@@ -142,7 +157,7 @@ export function createScoutPanelSuite(): TestSuite {
         void ctrl.ask(short);
         assert.equals('推薦檢核　建議對策槽 3・主將可裝 1（還差 2）', ctrl.getView().texts.scoutLoadoutHeading);
         assert.equals(true, ctrl.getView().enabled.btnScoutSortie);
-        assert.equals(true, ctrl.sortie());
+        ctrl.sortie();
         void ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS));
         assert.equals(SCOUT_PANEL_TEXTS.loadoutHeading, ctrl.getView().texts.scoutLoadoutHeading);
         void result;
@@ -162,19 +177,10 @@ export function createScoutPanelSuite(): TestSuite {
         }
     });
 
-    suite.test('確認框是整張卡的遮罩＋置中盒，不會跟底下四區塊疊字', () => {
-        type Node = { id?: string; skinSlot?: string; widget?: Record<string, unknown>; children?: Node[] };
-        const layout = readSpec<{ root: Node }>('layouts/scout-panel-main.json');
-        const confirm = layout.root.children![1].children!.find((n) => n.id === 'scoutConfirm')!;
-        assert.equals(0, confirm.widget!.top as number); assert.equals(0, confirm.widget!.left as number);
-        assert.isTrue(confirm.children!.some((c) => c.skinSlot === 'scout.confirm.dim'));
-        assert.isTrue(confirm.children!.some((c) => c.id === 'scoutConfirmBox'));
-    });
-
     suite.test('大廳接線：出征前先開偵查面板，取消就不開戰', () => {
         const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("this._mountPreviewScreenHost('ScoutPanelHost', 'scout-panel-screen'"));
-        assert.isTrue(lobby.includes('if (!(await this._askScoutBeforeSortie())) return;'));
+        assert.isTrue(lobby.includes('if (!(await this._askScoutBeforeSortie(quick))) return;'));
     });
 
     return suite;

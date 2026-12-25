@@ -124,9 +124,8 @@ export function createTacticAutofillSuite(): TestSuite {
         ctrl.autofill();
         assert.equals('tactic-insp-slow', (lead.tacticSlots ?? []).map((s) => s.tacticId).join(','));
         assert.isFalse(ctrl.getView().actives.scoutLoadoutReady);
-        // 復原後缺口回來，按出征先進確認框（高風險），不是鎖死
-        assert.isFalse(ctrl.sortie());
-        assert.isTrue(ctrl.isConfirming());
+        // 復原後缺口回來：只顯示警告，出征照樣可按
+        assert.isTrue(ctrl.getView().actives.scoutLoadoutRisk && ctrl.getView().enabled.btnScoutSortie);
     });
 
     suite.test('兩個智力槽：偵察面板預覽的槽位＝戰場實際帶的槽位（通用計謀排在前面也不吃掉智力槽）', () => {
