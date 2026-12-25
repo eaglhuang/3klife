@@ -30,14 +30,14 @@ export const MORALE_CAP = 100;
 
 /** 奧義 id → 回復參數（資料表，數值暫定） */
 export const TEAM_RECOVER_PARAMS: Readonly<Record<string, TeamRecoverParams>> = {
-    // 全軍士氣回復 25%，並解除 1 個控制狀態
-    'ult-liu-bei-1': { healPct: 0, cleanseCount: 1, moraleRestore: 25, shieldPct: 0 },
-    // 全軍回復 20% HP（2 回合減傷待後續片）
-    'ult-liu-bei-3': { healPct: 0.2, cleanseCount: 0, moraleRestore: 0, shieldPct: 0 },
+    // 全軍士氣回復 50，並解除 3 個負面狀態
+    'ult-liu-bei-1': { healPct: 0, cleanseCount: 3, moraleRestore: 50, shieldPct: 0 },
+    // 施放當下全軍回復 40% HP；之後幾回合與「多的變成攻擊」在 OugiLiteralEffects，比例要一致
+    'ult-liu-bei-3': { healPct: 0.4, cleanseCount: 0, moraleRestore: 0, shieldPct: 0 },
     // 移除 1 個負面狀態（抗性提升待後續片）
     'ult-cao-zhi-3': { healPct: 0, cleanseCount: 1, moraleRestore: 0, shieldPct: 0 },
-    // 全軍護盾：暫定 15% 最大 HP（反擊率待後續片）
-    'ult-sun-quan-4': { healPct: 0, cleanseCount: 0, moraleRestore: 0, shieldPct: 0.15 },
+    // 施放當下全軍護盾 20% 最大 HP；之後幾回合補盾在 OugiLiteralEffects，比例要一致
+    'ult-sun-quan-4': { healPct: 0, cleanseCount: 0, moraleRestore: 0, shieldPct: 0.2 },
 };
 
 export function teamRecoverParamsOf(ultimateId: string | null | undefined): TeamRecoverParams | null {

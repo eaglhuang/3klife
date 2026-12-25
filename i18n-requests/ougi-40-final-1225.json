@@ -1,0 +1,40 @@
+{
+  "task": "ougi-40-final-1225",
+  "requests": [
+    {
+      "key": "battle.explain.power.crit_hits",
+      "zhTW": "{0} 箭都暴擊",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.free_tactic",
+      "zhTW": "多放 {0} 次戰法",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.volley",
+      "zhTW": "多射一輪",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.heal_each",
+      "zhTW": "每回合回 {0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.lure",
+      "zhTW": "{0}% 機率倒戈",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    }
+  ]
+}

@@ -121,7 +121,7 @@ export function createSkillRangeDiagramSuite(): TestSuite {
             const flagged = TEAM_FLAG[id];
             if (id in TEAM_FLAG) assert.isTrue(flagged(ctrl), '全隊效果應生效');
             if (id in TEAM_ONLY) assert.isTrue(TEAM_ONLY[id](ctrl), '整隊加成應生效');
-            const declared = roles.filter((r) => !(id in TEAM_ONLY && r.pick !== 'minions') && !(id in TEAM_FLAG && (r.pick === 'foe-general' || (r.pick === 'allies' && id !== 'ult-guo-jia-1'))))
+            const declared = roles.filter((r) => !(id in TEAM_ONLY && r.pick !== 'minions' && r.pick !== 'nearest-foe') && !(id in TEAM_FLAG && (r.pick === 'foe-general' || (r.pick === 'allies' && id !== 'ult-guo-jia-1'))))
                 .flatMap((r) => ougiRoleTargets(r).units.map((u) => u.id));
             const touched = Array.from(units).filter(([key, u]) => shot(u) !== before.get(key)).map(([key]) => key);
             // 自身附帶得到的好處不畫在圖上：張飛的震源、孫權搶來的護盾、曹植的閃避；昭烈仁政施放時主將本來就滿血

@@ -9,7 +9,7 @@ import { Faction, TerrainType } from '../../core/config/Constants';
 
 export interface OugiMark { faction: Faction; bonus: number; turnsLeft: number; }
 /** 主將替全軍分擔傷害：分擔比例；主將生命低於 floorPct 就不再分擔 */
-export interface OugiGuardian { ratio: number; floorPct: number; turnsLeft: number; }
+export interface OugiGuardian { ratio: number; floorPct: number; turnsLeft: number; /** 還沒還給敵軍的擋傷量 */ absorbed: number; }
 export interface OugiStealth { unitId: string | null; turnsLeft: number; }
 export interface OugiShock { faction: Faction; unitId: string; pct: number; turnsLeft: number; }
 

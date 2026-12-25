@@ -41,24 +41,24 @@ export const TEAM_AURA_CAPS = { attackMultiplier: 2, defenseMultiplier: 2, damag
 
 /** 奧義 id → aura 參數（資料表，數值暫定） */
 export const TEAM_AURA_PARAMS: Readonly<Record<string, TeamAuraParams>> = {
-    // 義兄弟全員攻擊 ×2 並免疫控制；暫定全軍、2 回合
-    'ult-guan-yu-4': { durationTurns: 2, attackMultiplier: 2, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: true },
-    // 相鄰友軍攻防 +35% 3 回合；暫定全軍
-    'ult-liu-bei-2': { durationTurns: 3, attackMultiplier: 1.35, defenseMultiplier: 1.35, damageReduction: 0, shieldPct: 0, controlImmune: false },
-    // 攻防速全面提升：暫定攻防 +25% 2 回合（首輪必暴擊待後續片）
-    'ult-liu-bei-5': { durationTurns: 2, attackMultiplier: 1.25, defenseMultiplier: 1.25, damageReduction: 0, shieldPct: 0, controlImmune: false },
-    // 全軍防禦 +40%；回合暫定 3（自身嘲諷待後續片）
-    'ult-zhao-yun-4': { durationTurns: 3, attackMultiplier: 1, defenseMultiplier: 1.4, damageReduction: 0, shieldPct: 0, controlImmune: false },
-    // 全軍攻擊 +30% 3 回合
-    'ult-cao-cao-1': { durationTurns: 3, attackMultiplier: 1.3, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false },
+    // 全軍攻擊 ×2 並免疫控制 4 回合
+    'ult-guan-yu-4': { durationTurns: 4, attackMultiplier: 2, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: true },
+    // 全軍攻防 +80% 5 回合
+    'ult-liu-bei-2': { durationTurns: 5, attackMultiplier: 1.8, defenseMultiplier: 1.8, damageReduction: 0, shieldPct: 0, controlImmune: false },
+    // 全軍攻防 +80% 4 回合；疾行與第 1 回合傷害加倍在 OugiLiteralEffects
+    'ult-liu-bei-5': { durationTurns: 4, attackMultiplier: 1.8, defenseMultiplier: 1.8, damageReduction: 0, shieldPct: 0, controlImmune: false },
+    // 全軍防禦 +40% 4 回合；趙雲擋傷在 OugiLiteralEffects
+    'ult-zhao-yun-4': { durationTurns: 4, attackMultiplier: 1, defenseMultiplier: 1.4, damageReduction: 0, shieldPct: 0, controlImmune: false },
+    // 全軍攻擊 +65% 4 回合
+    'ult-cao-cao-1': { durationTurns: 4, attackMultiplier: 1.65, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false },
     // 我軍全體對 debuff 目標增傷 30%；回合暫定 3
     'ult-guo-jia-2': { durationTurns: 3, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false, vsDebuffedDamageBonus: 0.3 },
-    // 我軍水戰與弓兵單位命中率 +25% 持續 3 回合
-    'ult-sun-quan-2': { durationTurns: 3, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false, accuracyBonus: 0.25, accuracyTroopTypes: ['archer', 'navy'] },
-    // 智傷與減傷雙重加成 3 回合：暫定攻擊 +20%、減傷 20%
-    'ult-sima-yi-5': { durationTurns: 3, attackMultiplier: 1.2, defenseMultiplier: 1, damageReduction: 0.2, shieldPct: 0, controlImmune: false },
-    // 攻速與智傷加成 3 回合：暫定攻擊 +20%
-    'ult-zhou-yu-4': { durationTurns: 3, attackMultiplier: 1.2, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false },
+    // 我軍水戰與弓兵單位命中率 +25% 持續 4 回合；多射一輪在 OugiLiteralEffects
+    'ult-sun-quan-2': { durationTurns: 4, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false, accuracyBonus: 0.25, accuracyTroopTypes: ['archer', 'navy'] },
+    // 全軍攻擊 +70%、減傷 50% 4 回合
+    'ult-sima-yi-5': { durationTurns: 4, attackMultiplier: 1.7, defenseMultiplier: 1, damageReduction: 0.5, shieldPct: 0, controlImmune: false },
+    // 全軍攻擊 ×2 4 回合；疾行在 OugiLiteralEffects
+    'ult-zhou-yu-4': { durationTurns: 4, attackMultiplier: 2, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false },
 };
 
 export interface TeamAura extends TeamAuraParams {
@@ -98,12 +98,14 @@ export function teamAuraNoticeText(event: TeamAuraChangedEvent, isPlayer: boolea
  * 與全隊增益共用同一份 aura 結果與上限，不另做一套持續狀態。
  */
 export const TEAM_AURA_RIDERS: Readonly<Record<string, TeamAuraParams>> = {
-    // 昭烈仁政：回復 20% HP 外，獲得 2 回合減傷；暫定減傷 20%
+    // 昭烈仁政：回血外，獲得 2 回合減傷 20%
     'ult-liu-bei-3': { durationTurns: 2, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0.2, shieldPct: 0, controlImmune: false },
     // 建安風骨：移除負面狀態外，我軍全體抗性提升；暫定 3 回合、負面狀態抵抗 30%
     // 碧眼統軍：護盾外，提高 2 回合反擊率；暫定反擊發動率 +30%
     'ult-sun-quan-4': { durationTurns: 2, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false, counterRateBonus: 0.3 },
     'ult-cao-zhi-3': { durationTurns: 3, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false, debuffResistChance: 0.3 },
+    // 對酒當歌：精力回復與疾行外，全軍攻擊 +75% 4 回合
+    'ult-cao-cao-4': { durationTurns: 4, attackMultiplier: 1.75, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false },
 };
 
 export function teamAuraParamsOf(ultimateId: string | null | undefined): TeamAuraParams | null {

@@ -183,6 +183,9 @@ function createSandbox(deps: SkillPreviewDeps, crit: boolean, rescue: boolean) {
       occupancy.set(`${lane},${depth}`, true);
     },
     // ── 其他寫入與演出一律不做 ──
+    resolveBasicAttack: () => {},
+    damageGeneral: () => {},
+    castFreeTactic: () => false,
     restoreFactionVitality: () => false,
     healUnit: () => {},
     applyBuff: () => {},

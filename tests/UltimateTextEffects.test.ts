@@ -5,6 +5,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { OUGI_LITERAL_PARAMS } from '../assets/scripts/battle/runtime/OugiLiteralEffects';
+import { ENEMY_MASS_DEBUFF_PARAMS } from '../assets/scripts/battle/shared/EnemyMassDebuff';
+import { SELF_BURST_PARAMS } from '../assets/scripts/battle/shared/SelfBurstWindow';
+import { teamAuraParamsOf } from '../assets/scripts/battle/shared/TeamAura';
+import { TEAM_RECOVER_PARAMS } from '../assets/scripts/battle/shared/TeamRecover';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { OUGI_TEXT_EFFECTS, ougiHintLine } from '../assets/scripts/battle/runtime/OugiTextEffects';
 import { executeBattleEnemyDeployPhase } from '../assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase';
@@ -598,7 +603,7 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isFalse(has('e2', StatusEffect.Stun));
     });
 
-    suite.test('常山之誓：趙雲替部隊分擔三成傷害 3 回合，自己剩三成生命就停', () => {
+    suite.test('常山之誓：趙雲替部隊分擔四成傷害 4 回合並還給敵軍，自己剩三成生命就停', () => {
         const mine = unit('p1', P, 2, 1);
         const foe = unit('e1', E, 2, 2);
         const ctrl = setup([mine, foe]);
@@ -606,12 +611,17 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(cast(ctrl, 'ult-zhao-yun-4'));
         const full = general.currentHp;
         strike(ctrl, mine, 100, foe);
-        assert.equals(930, mine.currentHp);
-        assert.equals(full - 30, general.currentHp);
+        assert.equals(940, mine.currentHp);
+        assert.equals(full - 40, general.currentHp);
+        endRound(ctrl);
+        assert.equals(960, foe.currentHp, '擋下 40 就還 40');
+        endRound(ctrl);
+        assert.equals(960, foe.currentHp, '沒再擋就不再還');
+        mine.currentHp = 940;
         general.currentHp = Math.ceil(general.maxHp * 0.3);
         strike(ctrl, mine, 100, foe);
-        assert.equals(830, mine.currentHp, '生命剩三成就不再分擔');
-        for (let n = 0; n < 3; n++) endRound(ctrl);
+        assert.equals(840, mine.currentHp, '生命剩三成就不再分擔');
+        for (let n = 0; n < 2; n++) endRound(ctrl);
         assert.isFalse(ctrl.state.ougi.guardians.has(P));
     });
 
@@ -619,6 +629,183 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         const text = (id: string): string => ULTIMATES.find((u) => u.id === id)?.description ?? '';
         assert.isTrue(text('ult-zhao-yun-4').length > 0 && text('ult-zhao-yun-4').indexOf('嘲諷') < 0);
         assert.isTrue(text('ult-guo-jia-4').length > 0 && text('ult-guo-jia-4').indexOf('退場') < 0);
+    });
+
+    // ── 2026-12-25 使用者定案：11 招加強、9 招各自不同的新效果 ──
+    suite.test('奧義文字的數字與實際參數一致', () => {
+        const pct = (v: number): string => `${Math.floor(v * 100 + 1e-6)}%`;
+        const has40 = (id: string, ...parts: string[]): void => {
+            const text = ULTIMATES.find((u) => u.id === id)?.description ?? '';
+            for (const part of parts) assert.isTrue(text.indexOf(part) >= 0, `${id} 文字要有「${part}」：${text}`);
+        };
+        const L = OUGI_LITERAL_PARAMS;
+        for (const id of ['ult-cao-cao-1', 'ult-cao-cao-4', 'ult-zhou-yu-4', 'ult-guan-yu-4', 'ult-sima-yi-5', 'ult-liu-bei-2', 'ult-liu-bei-5']) {
+            const p = teamAuraParamsOf(id)!;
+            has40(id, `+${pct(p.attackMultiplier - 1)}`, `${p.durationTurns} 回合`);
+            if (p.defenseMultiplier > 1) assert.equals(p.attackMultiplier, p.defenseMultiplier, id);
+            if (p.damageReduction > 0) has40(id, `減傷 ${pct(p.damageReduction)}`);
+        }
+        assert.equals(L.marchTurns, teamAuraParamsOf('ult-zhou-yu-4')!.durationTurns);
+        has40('ult-liu-bei-5', `傷害 +${pct(L.firstStrikeBonus)}`);
+        const burst = SELF_BURST_PARAMS['ult-zhang-fei-2'];
+        has40('ult-zhang-fei-2', `攻擊 +${pct(burst.attackMultiplier - 1)}`, `暴擊率 +${pct(burst.critRateBonus)}`, `${burst.durationTurns} 回合`);
+        for (const id of ['ult-zhang-fei-1', 'ult-zhang-fei-4']) {
+            const p = ENEMY_MASS_DEBUFF_PARAMS[id];
+            has40(id, `傷害 +${pct(p.damageTakenMultiplier - 1)}`, `${p.durationTurns} 回合`);
+        }
+        has40('ult-zhang-fei-4', `攻擊 -${pct(1 - ENEMY_MASS_DEBUFF_PARAMS['ult-zhang-fei-4'].attackMultiplier)}`);
+        has40('ult-zhou-yu-1', pct(L.brandPct), `${L.brandTurns} 回合`);
+        has40('ult-lu-bu-2', `${L.snipeShots} 箭`);
+        const cheer = TEAM_RECOVER_PARAMS['ult-liu-bei-1'];
+        has40('ult-liu-bei-1', `回復 ${cheer.moraleRestore}`, `${cheer.cleanseCount} 個`);
+        has40('ult-liu-bei-3', `連 ${L.mercyTurns} 回合`, pct(TEAM_RECOVER_PARAMS['ult-liu-bei-3'].healPct), `${L.mercyAttackMult} 倍`, `減傷 ${pct(teamAuraParamsOf('ult-liu-bei-3')!.damageReduction)}`);
+        const volley = teamAuraParamsOf('ult-sun-quan-2')!;
+        assert.equals(L.volleyTurns, volley.durationTurns);
+        has40('ult-sun-quan-2', `連 ${L.volleyTurns} 回合`, `命中 +${pct(volley.accuracyBonus!)}`, `${L.volleyRange} 格內`, `${L.volleyGeneralMult} 倍`);
+        const guard = teamAuraParamsOf('ult-sun-quan-4')!;
+        has40('ult-sun-quan-4', `連 ${L.shieldTurns} 回合`, pct(TEAM_RECOVER_PARAMS['ult-sun-quan-4'].shieldPct), `${L.shieldBurstRange} 格內`, `${L.shieldBurstFoes} 支`, `${L.shieldBurstMult} 倍`, `反擊率 +${pct(guard.counterRateBonus!)}`, `${guard.durationTurns} 回合`);
+        const lure = ENEMY_MASS_DEBUFF_PARAMS['ult-diao-chan-3'];
+        has40('ult-diao-chan-3', `命中 -${pct(lure.accuracyPenalty)}`, `暴擊 -${pct(lure.critPenalty)}`, `${lure.durationTurns} 回合`, `連 ${L.lureTurns} 回合`, pct(L.lureChance));
+        const gloom = ENEMY_MASS_DEBUFF_PARAMS['ult-diao-chan-5'];
+        assert.equals(L.despairTurns, gloom.durationTurns);
+        has40('ult-diao-chan-5', `沉默 ${L.silenceTurns} 回合`, `連 ${L.despairTurns} 回合`, pct(gloom.dotPct), pct(L.despairPct));
+        const oath = teamAuraParamsOf('ult-zhao-yun-4')!;
+        assert.equals(L.guardTurns, oath.durationTurns);
+        has40('ult-zhao-yun-4', `防禦 +${pct(oath.defenseMultiplier - 1)}`, `分擔 ${pct(L.guardRatio)}`, `${L.guardReturnFoes} 支`, `${L.guardTurns} 回合`);
+        const spirit = teamAuraParamsOf('ult-cao-zhi-3')!;
+        has40('ult-cao-zhi-3', `${TEAM_RECOVER_PARAMS['ult-cao-zhi-3'].cleanseCount} 個`, `抗性 +${pct(spirit.debuffResistChance!)}`, `${spirit.durationTurns} 回合`, `${L.recastTurns} 回合`, `${L.recastCount} 次`);
+    });
+
+    /** 放一招，跑 rounds 個輪末，回傳敵將掉的血 */
+    const generalLoss = (ctrl: BattleController, id: string, rounds: number): number => {
+        const foe = ctrl.state.enemyGeneral!;
+        const before = foe.currentHp;
+        assert.isTrue(cast(ctrl, id), id);
+        for (let n = 0; n < rounds; n++) endRound(ctrl);
+        return before - foe.currentHp;
+    };
+
+    suite.test('當陽怒吼：全體敵軍受到的傷害增加，包含沒被震退的', () => {
+        const ctrl = setup([unit('p1', P, 2, 1), unit('e1', E, 2, 3), unit('e2', E, 5, 6)]);
+        assert.isTrue(cast(ctrl, 'ult-zhang-fei-1'));
+        assert.equals(ENEMY_MASS_DEBUFF_PARAMS['ult-zhang-fei-1'].damageTakenMultiplier, ctrl.state.getMassDebuff(E)?.damageTakenMultiplier);
+        assert.equals(null, ctrl.state.getMassDebuff(P));
+    });
+
+    suite.test('轅門射戟：連射 3 箭，單支敵軍也吃滿 3 箭', () => {
+        const foe = unit('e1', E, 2, 5, { hp: 1000000 });
+        const ctrl = setup([unit('p1', P, 2, 1), foe]);
+        let hits = 0;
+        services().event.on(EVENT_NAMES.UnitDamaged, () => { hits += 1; });
+        assert.isTrue(cast(ctrl, 'ult-lu-bu-2'));
+        assert.equals(3, hits);
+    });
+
+    suite.test('碧眼統軍：盾被打破就炸傷附近敵軍，下回合補回；沒破就不炸', () => {
+        const mine = unit('p1', P, 2, 1);
+        const near = unit('e1', E, 2, 3, { hp: 10000 });
+        const far = unit('e2', E, 4, 7, { hp: 10000 });
+        const ctrl = setup([mine, unit('p2', P, 0, 0), near, far]);
+        assert.isTrue(cast(ctrl, 'ult-sun-quan-4'));
+        assert.equals(200, mine.shield);
+        endRound(ctrl);
+        assert.equals(10000, near.currentHp, '盾還在');
+        mine.shield = 0;
+        endRound(ctrl);
+        assert.equals(10000 - 700, near.currentHp, '200 × 3.5');
+        assert.equals(10000, far.currentHp, '3 格外不受影響');
+        assert.equals(200, mine.shield);
+        for (let n = 0; n < 3; n++) { mine.shield = 0; endRound(ctrl); }
+        assert.equals(0, mine.shield, '5 回合後不再補');
+    });
+
+    suite.test('坐斷東南：弓兵 2 格內沒人就射敵將，連 4 回合', () => {
+        const archer = new TroopUnit('p1', TroopType.Archer, P, { hp: 1000, attack: 100, defense: 0, moveRange: 0, attackRange: 2 });
+        archer.moveTo(2, 0);
+        const ctrl = setup([archer, unit('p2', P, 0, 0), unit('e1', E, 2, 7)]);
+        assert.equals(200 * 4, generalLoss(ctrl, 'ult-sun-quan-2', 6));
+    });
+
+    suite.test('坐斷東南：沒有弓兵與水軍就由主將多射一輪，不落空；2 格內有人就打那一支', () => {
+        const empty = setup([unit('p1', P, 2, 0), unit('e1', E, 2, 7)]);
+        assert.equals(200 * 4, generalLoss(empty, 'ult-sun-quan-2', 6));
+        const foe = unit('e1', E, 2, 2);
+        const close = setup([unit('p1', P, 2, 0), foe]);
+        assert.equals(0, generalLoss(close, 'ult-sun-quan-2', 0));
+        assert.isTrue(foe.currentHp < 1000);
+    });
+
+    suite.test('貂影惑心：擲中就打身旁同伴，身旁沒人打自家主將；沒擲中不動', () => {
+        const pair = [unit('e1', E, 2, 5, { hp: 10000 }), unit('e2', E, 2, 6, { hp: 10000 })];
+        const ctrl = setup([unit('p1', P, 2, 0), unit('p2', P, 0, 0), ...pair], 0.1);
+        assert.equals(0, generalLoss(ctrl, 'ult-diao-chan-3', 0));
+        assert.equals('9900,9900', pair.map((u) => u.currentHp).join(','));
+        const alone = setup([unit('p1', P, 2, 0), unit('e1', E, 2, 6)], 0.1);
+        assert.equals(100 * 3, generalLoss(alone, 'ult-diao-chan-3', 5));
+        const miss = setup([unit('p1', P, 2, 0), unit('e1', E, 2, 6)], 0.9);
+        assert.equals(0, generalLoss(miss, 'ult-diao-chan-3', 5));
+    });
+
+    suite.test('傾國斷魂：敵將連 3 回合各損失 8% 生命，之後停止', () => {
+        const ctrl = setup([unit('p1', P, 2, 0), unit('e1', E, 2, 6)]);
+        assert.equals(Math.floor(ctrl.state.enemyGeneral!.maxHp * 0.08) * 3, generalLoss(ctrl, 'ult-diao-chan-5', 5));
+    });
+
+    suite.test('建安風骨：施放當下不放戰法，之後 4 回合每回合 2 次，不扣精力與 SP', () => {
+        const ctrl = setup([unit('p1', P, 2, 0), unit('p2', P, 0, 0), unit('e1', E, 2, 6, { hp: 1000000 })]);
+        (ctrl.state.playerGeneral as unknown as { skillId: string }).skillId = 'cao-cao-tactics';
+        assert.isTrue(cast(ctrl, 'ult-cao-zhi-3'));
+        let casts = 0;
+        services().event.on(EVENT_NAMES.GeneralSkillEffect, () => { casts += 1; });
+        const { vitality } = ctrl.state.playerGeneral!;
+        endRound(ctrl);
+        assert.equals(2, casts);
+        for (let n = 0; n < 5; n++) endRound(ctrl);
+        assert.equals(8, casts);
+        assert.equals(vitality, ctrl.state.playerGeneral!.vitality);
+    });
+
+    suite.test('昭烈仁政：補滿後多的變成攻擊，受傷就先補血，4 回合後收回', () => {
+        const full = unit('p1', P, 2, 0);
+        const hurt = unit('p2', P, 0, 0);
+        hurt.currentHp = 100;
+        const ctrl = setup([full, hurt, unit('e1', E, 2, 6)]);
+        assert.isTrue(cast(ctrl, 'ult-liu-bei-3'));
+        assert.equals('80,0', [full, hurt].map((u) => u.attackBonus).join(','), '多 40% × 2 倍');
+        assert.equals(500, hurt.currentHp);
+        endRound(ctrl);
+        assert.equals(900, hurt.currentHp);
+        endRound(ctrl);
+        assert.equals(60, hurt.attackBonus, '缺 10% 先補，多 30% × 2 倍');
+        endRound(ctrl);
+        assert.equals(80, full.attackBonus, '每回合重算、不累加');
+        endRound(ctrl);
+        assert.equals('0,0', [full, hurt].map((u) => u.attackBonus).join(','));
+    });
+
+    suite.test('敵方放同一招，次數與數值跟我方一樣', () => {
+        const castAs = (id: string, units: TroopUnit[], prepare?: (c: BattleController) => void): BattleController => {
+            const ctrl = setup(units, 0.1);
+            prepare?.(ctrl);
+            const def = ULTIMATES.find((u) => u.id === id) as CanonicalUltimateDefinition;
+            assert.isTrue(ctrl.castBattleSkill(E, { battleSkillId: def.battleSkillId, targetMode: def.targetMode as never, ultimateId: id }, SkillSourceType.Ultimate).applied, id);
+            for (let n = 0; n < 8; n++) endRound(ctrl);
+            return ctrl;
+        };
+        const loss = (c: BattleController): number => c.state.playerGeneral!.maxHp - c.state.playerGeneral!.currentHp;
+        const board = (): TroopUnit[] => [unit('p1', P, 2, 0), unit('e1', E, 2, 7)];
+        assert.equals(200 * 4, loss(castAs('ult-sun-quan-2', board())));
+        assert.equals(100 * 3, loss(castAs('ult-diao-chan-3', board())));
+        const gloom = castAs('ult-diao-chan-5', board());
+        assert.equals(Math.floor(gloom.state.playerGeneral!.maxHp * 0.08) * 3, loss(gloom));
+        let casts = 0;
+        castAs('ult-cao-zhi-3', [unit('p1', P, 2, 0, { hp: 1000000 }), unit('e1', E, 2, 7), unit('e2', E, 0, 7)], (c) => {
+            (c.state.enemyGeneral as unknown as { skillId: string }).skillId = 'cao-cao-tactics';
+            services().event.on(EVENT_NAMES.GeneralSkillEffect, () => { casts += 1; });
+        });
+        assert.equals(1 + 8, casts, '施放 1 次加免費 8 次');
+        const mercy = castAs('ult-liu-bei-3', board());
+        assert.equals(0, Array.from(mercy.state.units.values()).reduce((n, u) => n + u.attackBonus, 0));
     });
 
     return suite;

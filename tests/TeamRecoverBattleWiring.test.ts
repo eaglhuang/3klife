@@ -45,33 +45,33 @@ export function createTeamRecoverBattleWiringSuite(): TestSuite {
     const cast = (dispatcher: Dispatcher, ultimateId: string) =>
         dispatcher.dispatchDirectBattleSkill('zhao-yun-pierce', SkillSourceType.Ultimate, Faction.Player, { ultimateId });
 
-    suite.test('劉備昭烈仁政：我方存活單位回 20% 最大 HP，不越上限；敵方不受影響', () => {
+    suite.test('劉備昭烈仁政：我方存活單位回 40% 最大 HP，不越上限；敵方不受影響', () => {
         const { ctrl, mine, dispatcher } = setup();
         mine.takeDamage(50000);
         const enemy = ctrl.state.units.get('e-0')!;
         enemy.takeDamage(50000);
         assert.isTrue(cast(dispatcher, 'ult-liu-bei-3').applied);
-        assert.equals(70000, mine.currentHp);
+        assert.equals(90000, mine.currentHp);
         assert.isTrue(enemy.currentHp <= 50000, '敵方未被補血');
     });
 
-    suite.test('劉備仁德號召：解除 1 個控制狀態、保留正面狀態，士氣 +25', () => {
+    suite.test('劉備仁德號召：解除負面狀態、保留正面狀態，士氣 +50', () => {
         const { mine, dispatcher } = setup();
         services().buff.applyBuff(mine.id, StatusEffect.Stun, 2);
         services().buff.applyBuff(mine.id, StatusEffect.Fortified, 2);
         cast(dispatcher, 'ult-liu-bei-1');
         assert.isFalse(services().buff.hasBuff(mine.id, StatusEffect.Stun));
         assert.isTrue(services().buff.hasBuff(mine.id, StatusEffect.Fortified));
-        assert.equals(25, mine.morale);
+        assert.equals(50, mine.morale);
     });
 
-    suite.test('孫權碧眼統軍：護盾 15% 最大 HP，受傷先扣護盾再扣 HP，重複施放不疊加', () => {
+    suite.test('孫權碧眼統軍：護盾 20% 最大 HP，受傷先扣護盾再扣 HP，重複施放不疊加', () => {
         const { mine, dispatcher } = setup();
         cast(dispatcher, 'ult-sun-quan-4');
-        assert.equals(15000, mine.shield);
+        assert.equals(20000, mine.shield);
         cast(dispatcher, 'ult-sun-quan-4');
-        assert.equals(15000, mine.shield);
-        mine.takeDamage(20000);
+        assert.equals(20000, mine.shield);
+        mine.takeDamage(25000);
         assert.equals(0, mine.shield);
         assert.equals(95000, mine.currentHp);
     });
