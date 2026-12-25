@@ -16,7 +16,6 @@ import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPa
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
-import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { readableFontSize } from '../../shared/ReadableFontSize';
 import { PremiumButton } from '../components/PremiumButton';
@@ -25,7 +24,7 @@ import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
     APT, bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
-    statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
+    statsRects, storyRects, heroStatTexts, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
 import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, type InfoRow } from './GeneralDetailInfoModel';
@@ -835,22 +834,17 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._button('prev', head.canCycle ? R.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
         this._button('next', head.canCycle ? R.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
 
+        const shorts = SKIN.stats.map((_, i) => t(`stat_short_${STAT_ICONS[i].id}` as GeneralDetailTextId));
+        const texts = heroStatTexts(R.stats, shorts, view.stats.map((row) => row.value));
         SKIN.stats.forEach((skin, i) => {
             const r = R.stats[i];
             const row = view.stats[i];
-            // 單字標籤接在數字前面同一行；太長放不下（例如英文）就改放圖示下方
-            const short = t(`stat_short_${STAT_ICONS[i].id}` as GeneralDetailTextId);
-            const labelW = estimateTextWidth(short, 32) + 4;
-            const valueW = estimateTextWidth(row.value, 48);
-            // 五格一起決定，才不會有的同行、有的上下
-            const inline = STAT_ICONS.every((stat) => estimateTextWidth(t(`stat_short_${stat.id}` as GeneralDetailTextId), 32) + 4 + estimateTextWidth('100', 48) <= r.w);
+            const short = shorts[i];
+            const { inline, label: labelAt, value: valueAt } = texts[i];
             const size = (inline ? 36 : 29) * u;
             this._imagePath(`object${i}`, skin.icon, { x: r.x + (r.w - size) / 2, y: r.y - (inline ? u : 3 * u), w: size, h: size });
-            const left = r.x + (r.w - labelW - valueW) / 2;
-            const labelAt = inline ? { x: left, y: r.y + 37 * u, w: labelW, h: 30 * u } : { x: r.x, y: r.y + 27 * u, w: r.w, h: 18 * u };
             const label = this._text(`statL${i}`, short, labelAt, inline ? 32 : 30, K.number, 'center', true);
             this._outline(label, 5);
-            const valueAt = inline ? { x: left + labelW, y: r.y + 37 * u, w: valueW, h: 30 * u } : { x: r.x, y: r.y + 45 * u, w: r.w, h: 25 * u };
             const value = this._text(`statV${i}`, row.value, valueAt, 48, K.number, 'center', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
