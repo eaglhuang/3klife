@@ -333,7 +333,7 @@ export class OutingFlow {
         };
         const title = c.titleKey ? t(c.titleKey, c.title) : c.title;
         const shown = this._outcome
-            ? t('ui.outing.region.body_with_result', '{0}\n\n{1}', t('ui.outing.region.result', '結果：{0}・{1}', t(this._outcome.dirKey, this._outcome.dir), t(this._outcome.reasonKey, this._outcome.reason)), body)
+            ? `${t('ui.outing.region.result', '結果：{0}・{1}', t(this._outcome.dirKey, this._outcome.dir), t(this._outcome.reasonKey, this._outcome.reason))}\n\n${body}`
             : body;
         this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), shown, buttons, view);
     }
