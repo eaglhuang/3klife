@@ -379,8 +379,8 @@ export class BattlePhoneHud extends Component {
         face.setScale(1 / k, 1 / k, 1);
         face.setPosition(0, 0, 0);
         face.setSiblingIndex(ult.children.length - 1);
-        // 換招箭頭要在頭像上面
-        for (const name of ['UltPrev', 'UltNext']) ult.getChildByName(name)?.setSiblingIndex(ult.children.length - 1);
+        // 換招箭頭與圓點要在頭像上面
+        for (const name of ['UltDots', 'UltPrev', 'UltNext']) ult.getChildByName(name)?.setSiblingIndex(ult.children.length - 1);
         const lead = this._officers().find((v) => v.generalId === cmd.generalId);
         const ready = !!lead && lead.ready && !!lead.activeSkillName;
         this._face(face, frame, 80, cmd.generalId, ready, true);

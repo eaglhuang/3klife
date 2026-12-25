@@ -66,5 +66,23 @@ export function createBattleUltimateTapSuite(): TestSuite {
         assert.equals(0, settleUltimateIndex([{ used: true }], 0));
     });
 
+    suite.test('剛換招或正在拖動時不施放', () => {
+        let fired = 0;
+        const off = services().event.on(EVENT_NAMES.UltimateSkillSelected, () => { fired += 1; });
+        const tap = (extra: Record<string, unknown>): void => {
+            const c = Object.assign(Object.create(ActionCommandComposite.prototype) as object, {
+                _maxSp: 100, _currentSp: 100, _ultimateSkills: [{ skillId: 'a', label: 'a', costSp: 100 }, { skillId: 'b', label: 'b', costSp: 100 }],
+                _usedUltimateSkillIds: new Set<string>(), _ultimateHelpHeld: () => false, ...extra,
+            });
+            (c as unknown as { _onUltimateClick(): void })._onUltimateClick();
+        };
+        tap({ _ultimateDragged: true });
+        tap({ _ultimateSwitchedAt: Date.now() });
+        assert.equals(0, fired);
+        tap({ _ultimateSwitchedAt: Date.now() - 1000 });
+        assert.equals(1, fired);
+        off();
+    });
+
     return suite;
 }
