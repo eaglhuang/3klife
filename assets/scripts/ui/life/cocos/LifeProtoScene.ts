@@ -109,7 +109,7 @@ import { LIFE_WORK_ENTER_ZH, workZhOf } from './LifeWorkZh';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
-import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workUsesMiniGame, workEnterText, playButtonKey } from '../LifeWorkButtonPlan';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workUsesMiniGame, workEnterText, playButtonKey, workRewardExtra } from '../LifeWorkButtonPlan';
 import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
@@ -4820,7 +4820,8 @@ export class LifeProtoScene extends Component {
     private showWorkResult(work: UnshownWork): void {
         // 畫面開著時不開第二個：先留著，關掉後再補看
         if (this.workReward) { holdUnshownWork(work); this.unshownChecked = false; return; }
-        const notice = workWageNotice(work.generalId, work.name, work.result.gold);
+        const notice = workWageNotice(work.generalId, work.name, work.result.gold,
+            workRewardExtra(work.result, work.name, (key) => this.workText(key)));
         if (!notice) return;
         const i18n = services().i18n;
         const screen = new RewardScreen(this.node, {

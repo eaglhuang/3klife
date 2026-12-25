@@ -67,3 +67,8 @@ export function workResultText(r: LifeWorkResult, workerName: string, text: Work
     const status = text('life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
     return { title, body, status };
 }
+
+/** 領獎畫面的評級與副標：打工的 flop 對領獎的 fail；副標即結算台詞／小故事（已翻好） */
+export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string } {
+    return { grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workResultText(r, workerName, text).body };
+}

@@ -1,0 +1,21 @@
+{
+  "task": "PROG-2-reward-grade-1225",
+  "note": "zh-CN/en/ja 翻譯，鍵與 PROG-2-reward-grade-1225.json 對應；zhTW 留在請求檔。",
+  "translations": {
+    "zh-CN": {
+      "ui.reward.grade.great": "大成功",
+      "ui.reward.grade.ok": "还行",
+      "ui.reward.grade.fail": "搞砸"
+    },
+    "en": {
+      "ui.reward.grade.great": "Great!",
+      "ui.reward.grade.ok": "Okay",
+      "ui.reward.grade.fail": "Oops"
+    },
+    "ja": {
+      "ui.reward.grade.great": "大成功",
+      "ui.reward.grade.ok": "まずまず",
+      "ui.reward.grade.fail": "失敗"
+    }
+  }
+}
