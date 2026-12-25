@@ -1,5 +1,5 @@
 // @spec-source → docs/ui-ux/ui-kit-interface.md (doc_other_4292)
-/** LobbyGuideSpeech — 大廳裡史小境說一句話：擺在首年目標牌正下方，跟著大廳一起開關。 */
+/** LobbyGuideSpeech — 大廳裡的一句傳令：擺在首年目標牌正下方，跟著大廳一起開關。 */
 import { Node, UITransform, Vec3 } from 'cc';
 import { mountUiSpeech, splitSpeaker, type UiSpeechFace, type UiSpeechHandle } from '../kit/UiSpeech';
 import { uiHostInsets, uiHostSize, uiPx } from '../kit/UiKitNodes';
@@ -13,11 +13,11 @@ const NO_CARD_TOP = 150;
 
 let shown: UiSpeechHandle | null = null;
 
-/** message 是「史小境：……」整句；card＝首年目標牌，沒開就給 null */
+/** message 可帶「說話的人：」，畫面只顯示後面那句（角色圖還沒定，先不露名字）；card＝首年目標牌，沒開就給 null */
 export function showLobbyGuideSpeech(hall: Node, card: Node | null, message: string, seconds: number, face: UiSpeechFace | null = null): UiSpeechHandle {
     shown?.destroy();
-    const { name, line } = splitSpeaker(message);
-    const mine = mountUiSpeech(hall, { name: { literal: name }, text: { literal: line }, seconds }, face, () => { if (shown === mine) shown = null; });
+    const { line } = splitSpeaker(message);
+    const mine = mountUiSpeech(hall, { text: { literal: line }, seconds }, face, () => { if (shown === mine) shown = null; });
     shown = mine;
     const size = uiHostSize(hall);
     const gap = uiPx(8);

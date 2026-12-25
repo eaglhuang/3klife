@@ -1,5 +1,5 @@
 // @spec-source → docs/ui-ux/ui-kit-interface.md (doc_other_4292)
-/** UiSpeech — 人物說一句話：頭像、名字、帶尖角的半透明對話氣泡。點一下或時間到就收起。 */
+/** UiSpeech — 人物說一句話或公告：頭像（或傳令圖示）、名字、帶尖角的半透明對話氣泡。點一下或時間到就收起。 */
 import { Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, Tween, tween, UITransform } from 'cc';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { UI_KIT } from './UiKitLogic';
@@ -7,7 +7,8 @@ import { UI_WHITE, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPr
 import type { UiText } from './UiKitTypes';
 
 export interface UiSpeechView {
-    name: UiText;
+    /** 不給就是公告：畫傳令圖示、不顯示名字 */
+    name?: UiText;
     text: UiText;
     /** 幾秒後自己收起；不給就等玩家點 */
     seconds?: number;
@@ -27,6 +28,33 @@ const FACE = 46;
 const TAG = 20;
 const GLAZE = new Color(47, 127, 168, 255);
 const RIM = new Color(214, 178, 104, 255);
+
+/** 傳令喇叭：原點在圖示中心，r＝圓像半徑 */
+function drawHerald(g: Graphics, r: number): void {
+    const at = (x: number, y: number): [number, number] => [x * r, y * r];
+    g.fillColor = UI_WHITE;
+    g.roundRect(...at(-0.5, -0.16), 0.24 * r, 0.32 * r, 0.06 * r);
+    g.fill();
+    g.moveTo(...at(-0.2, 0.16));
+    g.lineTo(...at(0.22, 0.42));
+    g.lineTo(...at(0.22, -0.42));
+    g.lineTo(...at(-0.2, -0.16));
+    g.close();
+    g.fill();
+    g.moveTo(...at(-0.4, -0.22));
+    g.lineTo(...at(-0.2, -0.22));
+    g.lineTo(...at(-0.12, -0.52));
+    g.lineTo(...at(-0.32, -0.52));
+    g.close();
+    g.fill();
+    g.strokeColor = UI_WHITE;
+    g.lineWidth = 0.09 * r;
+    for (const [y, far] of [[0, 0.62], [0.26, 0.56], [-0.26, 0.56]]) {
+        g.moveTo(...at(0.38, y * 0.8));
+        g.lineTo(...at(far, y * 1.35));
+    }
+    g.stroke();
+}
 
 /** 內文大概幾行；全形算一格、半形算半格 */
 export function speechLines(text: string, columns: number): number {
@@ -63,13 +91,13 @@ export function mountUiSpeech(parent: Node, view: UiSpeechView, face: UiSpeechFa
     const draw = (): number => {
         if (!alive || !node.isValid || width <= 0) return 0;
         const px = uiPx;
-        const who = uiString(view.name);
+        const who = view.name ? uiString(view.name) : '';
         const text = uiString(view.text);
         const faceW = px(FACE + 8);
         const tailW = px(9);
         const w = width - faceW - tailW;
         const h = Math.max(px(FACE), px(18) + speechLines(text, (w - px(24)) / px(UI_KIT.bodyFont)) * px(UI_KIT.bodyFont * 1.3));
-        const total = Math.max(h, px(FACE + TAG));
+        const total = Math.max(h, px(who ? FACE + TAG : FACE));
         uiPlace(node, { x: left + width / 2, y: top - total / 2, w: width, h: total });
 
         const fx = -width / 2 + faceW / 2;
@@ -89,10 +117,11 @@ export function mountUiSpeech(parent: Node, view: UiSpeechView, face: UiSpeechFa
         rim.lineWidth = px(2);
         rim.circle(0, 0, px(FACE / 2 - 1));
         rim.stroke();
+        if (!who && !art.node.active) drawHerald(rim, px(FACE / 2));
         uiPlace(clip, { x: fx, y: fy, w: px(FACE - 4), h: px(FACE - 4) });
         fitFace();
         // 沒有圖時寫名字的末一字，看得出是誰
-        stand.node.active = !art.node.active;
+        stand.node.active = !art.node.active && who.length > 0;
         uiWrite(stand, Array.from(who).slice(-1).join(''), { x: fx, y: fy, w: px(FACE - 8), h: px(FACE - 8) }, 20);
         stand.color = UI_WHITE;
         stand.isBold = true;
