@@ -101,7 +101,15 @@ export function festivalOutcome(round: FestivalRound, choice: number, misses: nu
     return { everyone: false, beats: right ? [beat('sway', 'music'), beat('stretch', 'heart')] : [beat('fwd', 'exclaim'), beat('squash', 'dizzy')] };
 }
 
+/** 結果大圖示至少停留的秒數 */
+export const FESTIVAL_RESULT_SEC = 1.5;
+
 export interface FestivalPlayRect { x: number; y: number; w: number; h: number }
+
+/** 謎面、花瓣與結果圖示放在畫面中央偏上（讓開中段的人與下方按鈕） */
+export function festivalStageCenter(h: number): { x: number; y: number } {
+    return { x: 0, y: h * 0.08 };
+}
 
 /** 底部三個大按鈕（世界中心為原點、左下角座標）；直拿更大 */
 export function festivalButtons(w: number, h: number, bottom: number): FestivalPlayRect[] {
