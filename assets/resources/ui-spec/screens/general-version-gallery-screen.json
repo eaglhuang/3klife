@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "general-version-gallery-main",
+  "layoutPortrait": "general-version-gallery-main.portrait",
   "skin": "nurture-flow-default",
   "validation": {
     "devices": [

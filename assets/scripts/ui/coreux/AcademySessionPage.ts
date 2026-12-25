@@ -13,7 +13,7 @@
  */
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
-import { academyMobileEligible, academyMobileScreen, type MobileArt } from './AcademyMobileLayout';
+import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
@@ -29,7 +29,7 @@ import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
-import { setAcademyMobileToastOn } from '../../core/systems/ToastPlacement';
+import { setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../../core/systems/ToastPlacement';
 
 /** 總開關：預設關 */
 export const ACADEMY_SESSION_COREUX_ON = false;
@@ -284,6 +284,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             const screen = academyMobileScreen(width, height, academySessionPageView(input, host.lookup), ex, shown, insets, {
                 art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom,
             });
+            // 一般快訊避開心情泡泡／陪練頭像／說明卡／底部按鈕：放到角色下半身（版面算出的位置）
+            setAcademyMobileToastTopRatio(academyMobileToastTopRatio(width, height, insets));
             // 蓄勢爆發的淡七彩氣流：只在動畫節點上動，不重畫整頁；失敗不影響主畫面
             try {
                 rainbowFx ??= new MobileRainbowFx(page.node);

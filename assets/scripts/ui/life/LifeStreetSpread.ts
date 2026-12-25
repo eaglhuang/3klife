@@ -46,7 +46,7 @@ export interface LandscapeSpreadBounds {
 }
 
 /** band＝腳能站的帶（畫面座標，y 向上）；沒給就用舊的橫式走動帶（大頭版面會傳入長街路面帶） */
-export function landscapeSpreadBounds(W: number, H: number, band?: { bottom: number; top: number }): LandscapeSpreadBounds {
+export function landscapeSpreadBounds(W: number, H: number, band?: { bottom: number; top: number }, avoid: readonly Rect[] = []): LandscapeSpreadBounds {
     const bottom = band ? band.bottom : -H / 2 + LANDSCAPE_WALK_BOTTOM * H;
     const ground: Rect = { x: -W / 2, y: bottom, w: W, h: band ? band.top - band.bottom : (LANDSCAPE_WALK_TOP - LANDSCAPE_WALK_BOTTOM) * H };
     // 頭像欄：照最多格算，取所有格、箭頭的最右緣
@@ -62,17 +62,25 @@ export function landscapeSpreadBounds(W: number, H: number, band?: { bottom: num
     let xMax = W / 2 - halfBody;
     // 按鈕列若高過走動帶底緣，身體會跟它重疊，這時站位右緣也要讓開按鈕列
     if (button.y + button.h > ground.y) xMax = Math.min(xMax, button.x - halfBody);
-    return { xMin: railRight + halfBody, xMax, ground, railRight, button };
+    // 浮層（信封鈕、路上事件橫條等）：與身體可能重疊的高度內，左右各讓開它（同按鈕列的算法）
+    let xMinOut = railRight + halfBody;
+    const bodyTop = ground.y + ground.h + streetFigureHeight(H, false, ground.y + ground.h);
+    for (const r of avoid) {
+        if (r.y + r.h <= ground.y || r.y >= bodyTop) continue;
+        if (r.x + r.w / 2 > 0) xMax = Math.min(xMax, r.x - halfBody);
+        else xMinOut = Math.max(xMinOut, r.x + r.w + halfBody);
+    }
+    return { xMin: xMinOut, xMax, ground, railRight, button };
 }
 
 /**
  * 橫式大街站位：ids 依字母序排（同一批人每次結果一樣），第一位在左端、最後一位在右端、中間等距，
  * 偶數位在近處、奇數位在遠處。每人的走動範圍與鄰居之間讓出一個身寬，不會碰到鄰居。
  */
-export function spreadLandscapeFigures(ids: readonly string[], W: number, H: number, band?: { bottom: number; top: number }): Record<string, StreetSpot> {
+export function spreadLandscapeFigures(ids: readonly string[], W: number, H: number, band?: { bottom: number; top: number }, avoid: readonly Rect[] = []): Record<string, StreetSpot> {
     const out: Record<string, StreetSpot> = {};
     if (ids.length === 0) return out;
-    const b = landscapeSpreadBounds(W, H, band);
+    const b = landscapeSpreadBounds(W, H, band, avoid);
     const g = b.ground;
     // 超過上限的人不排進來（呼叫端改列頭像欄）；依 id 排序，結果固定
     const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);

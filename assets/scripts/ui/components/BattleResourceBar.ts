@@ -7,9 +7,11 @@
  * - 數字滾動 0.25 秒、低於 25% 轉紅並跳動一下：都只在有變化時才開 update，平時不佔每幀成本。
  * - 選卡預覽：呼叫 setPreview(cost) 在兩條進度條上標出「派出後會剩多少」的白色細豎線。
  *
+ * 底板用寶藍金邊素材（kit.materials.titan 的 panel）；素材載不到就維持 Graphics 底板。
+ *
  * Unity 對照：像一個 HUD 上的 ResourceMeter prefab，Presenter（DeployComposite）只呼叫 SetSnapshot。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, UITransform, Widget } from 'cc';
 import {
     resourceAfterDeploy,
     resourceFillRatio,
@@ -19,6 +21,9 @@ import {
 } from '../../core/systems/SortieDeployScripts';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleGlyphLabel } from '../../battle/shared/BattleLogLabel';
+import { PremiumKit, premiumSprite } from './PremiumKit';
+import { layoutMaterialSprite } from '../core/MaterialPlateLogic';
+import { currentScreenCssScale } from '../core/ReadableText';
 
 const { ccclass } = _decorator;
 
@@ -344,6 +349,7 @@ export class BattleResourceBar extends Component {
             this.layoutSection(s, cellW, cellH);
         });
         this.drawPanel(width, height, count, portrait);
+        this.dressPanel(width, height);
         this.placeTip(width, height);
         this.placeMaxLabels();
     }
@@ -406,6 +412,27 @@ export class BattleResourceBar extends Component {
             }
             g.stroke();
         }
+    }
+
+    /** Sapphire board with gold rim over the drawn panel; the drawn one stays when the art is missing. */
+    private dressPanel(w: number, h: number): void {
+        void PremiumKit.load().then(async (kit) => {
+            const region = kit?.material?.('titan')?.regions?.panel;
+            if (!kit || !region) return;
+            const frame = await kit.materialFrame('titan', 'panel', 'normal');
+            const host = this.panel?.node;
+            if (!frame || !host?.isValid) return;
+            const sprite = premiumSprite(host, 'PanelPlate');
+            sprite.type = Sprite.Type.SLICED;
+            sprite.spriteFrame = frame;
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
+            const layout = layoutMaterialSprite(region, w, h, unit);
+            sprite.node.getComponent(UITransform)!.setContentSize(layout.width, layout.height);
+            sprite.node.setScale(layout.scale, layout.scale, 1);
+            sprite.node.setPosition(layout.x, layout.y, 0);
+            // The sprite is a child of the panel node, so only the drawn background is replaced.
+            this.panel?.clear();
+        });
     }
 
     private redrawBars(): void {

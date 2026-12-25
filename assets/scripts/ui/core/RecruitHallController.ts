@@ -11,7 +11,7 @@
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { lobbyActionLock, lockedActionToast } from '../../core/systems/OfficerFeatureUnlocks';
 import { PORTRAIT_GALLERY_PAGE_SIZE, PortraitGallery, PortraitGalleryItem } from './PortraitGallery';
-import { powerStatText, type LayeredStatKey } from '../../core/systems/StatLayers';
+import { powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 export interface RecruitHallFlowView {
     texts: Record<string, string>;
@@ -51,7 +51,7 @@ export function recruitHallAccess(officerTier: number, officerExp?: number): Rec
 }
 
 function statLine(g: GeneralConfig): string {
-    const s = (key: LayeredStatKey): string => powerStatText(g, key) ?? '0';
+    const s = (key: LayeredStatKey): string => powerStatDisplay(g, key) ?? '0';
     return `武${s('str')} 智${s('int')} 統${s('lea')} 政${s('pol')} 魅${s('cha')}`;
 }
 

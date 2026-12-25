@@ -36,6 +36,8 @@ export interface BattlePhoneLayout {
     tutorial: PhoneRect;
     tutorialNext: PhoneRect;
     tutorialFold: PhoneRect;
+    /** 只有橫拿有：左上我方塊、上中回合塊、右上敵方塊，與裡面的主將頭像（直拿沒有） */
+    topBlocks?: { own: PhoneRect; round: PhoneRect; foe: PhoneRect; ownFace: PhoneRect; foeFace: PhoneRect };
 }
 
 export const PHONE_SHORT_SIDE_MAX = 600;
@@ -73,41 +75,63 @@ function tutorialOf(p: PhoneRect): Pick<BattlePhoneLayout, 'tutorial' | 'tutoria
 
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 
+/** 橫拿兵卡：左欄直排，寬 104 才有足夠寬度露出卡圖（同直拿的 banded 卡面） */
+const LAND_TALLY_W = 104;
+const LAND_TALLY_H = 62;
+const LAND_TALLY_PITCH = 70;
+const LAND_TALLY_TOP = 84;
+const LAND_BLOCK_H = 60;
+
 function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     const l = Math.max(SIDE_MIN, inset.left);
     const r = w - Math.max(SIDE_MIN, inset.right);
     const t = inset.top;
     const b = h - Math.max(SIDE_MIN, inset.bottom + 3);
-    const barsX = l + 144;
-    const bars = rect(barsX, t + 8, r - 172 - barsX, 48);
-    const toastW = Math.min(340, bars.w);
-    // 矮螢幕（高度扣掉網址列後常見）四張直排會被下緣切掉：改兩欄兩列，其他元件往右讓一欄
-    const grid = t + 66 + 4 * 66 + 3 * PHONE_MIN_GAP > b;
+    // 右上：速、自、選單三顆沿用鈕在最右；敵方塊讓在它左邊，回合塊居中
+    const speedX = r - 160;
+    const foeRight = speedX - PHONE_MIN_GAP;
+    const top = t + 6;
+    const blockW = Math.min(262, Math.floor((foeRight - l - 150 - PHONE_MIN_GAP * 2) / 2));
+    const own = rect(l, top, blockW, LAND_BLOCK_H);
+    const foe = rect(foeRight - blockW, top, blockW, LAND_BLOCK_H);
+    const center = (own.x + own.w + foe.x) / 2;
+    const round = rect(center - 75, top, 150, LAND_BLOCK_H);
+    const ownFace = rect(own.x + 4, top + 4, 52, 52);
+    const foeFace = rect(foe.x + foe.w - 56, top + 4, 52, 52);
+    const grid = t + LAND_TALLY_TOP + 3 * LAND_TALLY_PITCH + LAND_TALLY_H > b;
     const tally = (i: number): PhoneRect => (grid
-        ? rect(l + Math.floor(i / 2) * 74, t + 64 + (i % 2) * 74, 66, 66)
-        : rect(l, t + 66 + i * 74, 66, 66));
-    const side = grid ? l + 148 : l + 74;
+        ? rect(l + Math.floor(i / 2) * 74, t + LAND_TALLY_TOP + (i % 2) * LAND_TALLY_PITCH, 66, LAND_TALLY_H)
+        : rect(l, t + LAND_TALLY_TOP + i * LAND_TALLY_PITCH, LAND_TALLY_W, LAND_TALLY_H));
+    const side = grid ? l + 148 : l + 116;
+    // 右下：結束回合最大、固定右下角；計謀、出陣在它左邊；奧義再左；鼓舞條在最上
+    const endTurn = rect(r - 140, b - 100, 140, 100);
+    const duel = rect(r - 216, b - 68, 68, 68);
+    const tactics = rect(r - 292, b - 68, 68, 68);
+    const ultimate = rect(r - 380, b - 88, 80, 80);
+    const spBar = rect(r - 292, b - 124, 292, 16);
+    const toastW = Math.max(0, Math.min(340, 2 * (center - (l + 116))));
     const officerPanel = rect(side, b - 140, 408, 142);
     const menuPanel = rect(r - 292, t + 64, 292, 148);
     return {
         orientation: 'landscape',
         buttons: {
-            status: rect(l, t + 8, 132, 48),
+            status: round,
             speed: rect(r - 160, t + 8, 48, 48),
             auto: rect(r - 104, t + 8, 48, 48),
             menu: rect(r - 48, t + 8, 48, 48),
             tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
-            // 左下整列，右端讓出奧義說明鈕
-            officer: rect(l + 74, b - 56, Math.min(OFFICER_ROW_MAX, r - 280 - (l + 74)), 56),
-            skillHelp: rect(r - 272, b - 48, 48, 48),
-            tactics: rect(r - 128, b - 128, 60, 60),
-            duel: rect(r - 60, b - 128, 60, 60),
-            ultimate: rect(r - 216, b - 80, 80, 80),
-            endTurn: rect(r - 128, b - 60, 128, 60),
+            // 左上主將頭像：點了開副將面板
+            officer: ownFace,
+            skillHelp: rect(r - 436, b - 48, 48, 48),
+            tactics,
+            duel,
+            ultimate,
+            endTurn,
         },
-        bars,
-        spBar: rect(r - 100, b - 148, 100, 16),
-        toast: rect(bars.x + (bars.w - toastW) / 2, t + 66, toastW, 30),
+        topBlocks: { own, round, foe, ownFace, foeFace },
+        bars: own,
+        spBar,
+        toast: rect(center - toastW / 2, t + 70, toastW, 30),
         board: rect(0, 0, w, h),
         menuPanel,
         menuItems: menuItemsOf(menuPanel),
@@ -115,7 +139,7 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
         officerFaces: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 22 + i * 84, officerPanel.y + 8, 56, 56)),
         officerCasts: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 12 + i * 84, officerPanel.y + 86, 76, 48)),
         officerClose: rect(officerPanel.x + 348, officerPanel.y + 12, 48, 48),
-        ...tutorialOf(rect(side, t + 62, 300, 72)),
+        ...tutorialOf(rect(side, t + LAND_TALLY_TOP, 300, 72)),
     };
 }
 
@@ -242,4 +266,26 @@ export function phoneBattlePlayable(width: number, height: number): boolean {
 export function battlePhoneLayout(width: number, height: number, inset: PhoneInsets): BattlePhoneLayout | null {
     if (!isPhoneBattleScreen(width, height)) return null;
     return width >= height ? landscape(width, height, inset) : portrait(width, height, inset);
+}
+
+/** 提示上緣：預設在戰場提示格下一行；教學卡開著就再往下讓到卡片下緣之後 */
+export function needDeployHintTop(toast: { y: number; h: number }, cardBottom: number | null): number {
+    return Math.max(toast.y + toast.h + 4, cardBottom === null ? 0 : cardBottom + 4);
+}
+
+/** 一般提示條上緣：教學卡開著就排到卡片與「尚未部署」那一行的下面 */
+export function phoneToastTop(toast: { y: number; h: number }, cardBottom: number | null): number {
+    return cardBottom === null ? toast.y : needDeployHintTop(toast, cardBottom) + PHONE_NOTICE_LINE + 12;
+}
+
+/** 手機戰報內文目標字級（手機 px） */
+export const PHONE_LOG_FONT_PX = 15;
+
+/**
+ * 手機戰報：以內文看得清楚決定整塊縮放（設計單位 → 畫布單位），寬度不超過戰場的比例；
+ * 面板高度反推成「剛好填滿可用區域」的設計高度，不再靠整塊縮小去塞高度。
+ */
+export function phoneLogFit(unitsPerPx: number, maxWidthPx: number, areaHeightPx: number, panelWidth: number, fontSize: number): { scale: number; panelHeight: number } {
+    const scale = Math.min(PHONE_LOG_FONT_PX / fontSize, maxWidthPx / panelWidth) * unitsPerPx;
+    return { scale, panelHeight: Math.floor((areaHeightPx * unitsPerPx) / scale) };
 }

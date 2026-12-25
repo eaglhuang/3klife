@@ -38,7 +38,10 @@ export function enemyLastWordsStageLayoutOf(width: number, height: number): {
     bustW: number; bustH: number; bustCX: number;
     /** 文字欄左緣（半身像右側起算，文字不被立繪遮住） */
     textLeft: number;
+    /** 面板中心 y（畫布座標）與半身像框底 y（面板座標） */
+    panelY: number; bustBottom: number;
 } {
+    if (height > width) return portraitLayoutOf(width, height);
     const panelW = Math.min(width * 0.94, height * 2.2, 1500);
     const panelH = Math.min(height * 0.74, 720);
     const pad = Math.min(panelW, panelH) * 0.05;
@@ -56,6 +59,28 @@ export function enemyLastWordsStageLayoutOf(width: number, height: number): {
         nameFontSize: Math.round(fontSize * 0.72),
         hintFontSize: Math.max(14, Math.round(fontSize * 0.42)),
         bustW, bustH, bustCX, textLeft,
+        panelY: 0, bustBottom: -panelH / 2,
+    };
+}
+
+/**
+ * 直式：半身像疊在面板正上方（整顆頭與上半身都在畫面內），台詞用滿面板寬。
+ * 尺寸以寬度換算（高度很高，照高度算會讓立繪爆出畫面、文字欄變負寬）。
+ */
+function portraitLayoutOf(width: number, height: number): ReturnType<typeof enemyLastWordsStageLayoutOf> {
+    const panelW = width * 0.94;
+    const panelH = Math.min(height * 0.3, width * 0.62);
+    const pad = panelW * 0.05;
+    const fontSize = Math.round(width * 0.047);
+    const bustH = Math.min(width * 0.85 / BUST_ASPECT, height * 0.9 - panelH);
+    const bustW = bustH * BUST_ASPECT;
+    return {
+        panelW, panelH, pad, fontSize,
+        nameFontSize: Math.round(fontSize * 0.85),
+        hintFontSize: Math.round(fontSize * 0.7),
+        bustW, bustH, bustCX: 0, textLeft: -panelW / 2 + pad,
+        // 半身像＋面板整組垂直置中
+        panelY: -bustH / 2, bustBottom: panelH / 2,
     };
 }
 
@@ -75,6 +100,8 @@ const BUST_OVERSHOOT_LEFT = 0.1;
 const PANEL_RADIUS = 16;
 /** 退回全身立繪時只露上方這個比例（頭頂貼齊框頂，下半身由遮罩裁掉） */
 export const UPPER_BODY_RATIO = 0.6;
+/** 演出中檢查可視範圍有沒有變（轉向） */
+const RESIZE_CHECK_MS = 300;
 /** 保底：一句超過這麼久沒點，自動換下一句（最後一句自動收掉），玩家不會卡在結算前 */
 export const ENEMY_STAGE_IDLE_ADVANCE_SEC = 15;
 
@@ -121,6 +148,8 @@ export class EnemyLastWordsStage {
     private finished = false;
     private resolveFn: (() => void) | null = null;
     private idleTimer: ReturnType<typeof setTimeout> | null = null;
+    private sizeTimer: ReturnType<typeof setInterval> | null = null;
+    private builtSize = '';
 
     public constructor(private readonly parent: Node) {}
 
@@ -136,11 +165,23 @@ export class EnemyLastWordsStage {
         this.showLine();
         this.armIdle();
         void this.loadPortrait(present.generalId);
+        this.sizeTimer = setInterval(() => this.relayoutIfResized(present), RESIZE_CHECK_MS);
         return new Promise<void>((resolve) => { this.resolveFn = resolve; });
+    }
+
+    /** 演出中轉向：版面尺寸是建立當下算的，可視範圍變了就照新尺寸重建（停在同一句） */
+    private relayoutIfResized(present: EnemyLastWordsStagePresent): void {
+        const size = view.getVisibleSize();
+        if (this.finished || !this.root?.isValid || `${size.width}x${size.height}` === this.builtSize) return;
+        this.root.destroy();
+        this.build(present);
+        this.showLine();
+        void this.loadPortrait(present.generalId);
     }
 
     private build(present: EnemyLastWordsStagePresent): void {
         const size = view.getVisibleSize();
+        this.builtSize = `${size.width}x${size.height}`;
         const L = enemyLastWordsStageLayoutOf(size.width, size.height);
         const root = new Node('EnemyLastWordsStage');
         root.addComponent(UITransform).setContentSize(size.width, size.height);
@@ -151,7 +192,7 @@ export class EnemyLastWordsStage {
         backdrop.rect(-size.width / 2, -size.height / 2, size.width, size.height);
         backdrop.fill();
 
-        const panel = makeNode('Panel', root, L.panelW, L.panelH, 0, 0);
+        const panel = makeNode('Panel', root, L.panelW, L.panelH, 0, L.panelY);
         const pg = panel.addComponent(Graphics);
         pg.fillColor = PANEL_FILL;
         pg.roundRect(-L.panelW / 2, -L.panelH / 2, L.panelW, L.panelH, PANEL_RADIUS);
@@ -163,7 +204,7 @@ export class EnemyLastWordsStage {
 
         const { panelW: PW, panelH: PH, pad: P } = L;
         // 左欄：半身像框（底部對齊面板底，可超出面板上緣與左緣，但不出畫面）
-        this.portraitBox = { w: L.bustW, h: L.bustH, x: L.bustCX - L.bustW / 2, y: -PH / 2 };
+        this.portraitBox = { w: L.bustW, h: L.bustH, x: L.bustCX - L.bustW / 2, y: L.bustBottom };
         // 右欄：名字列、台詞、底列（從半身像右側起算，不被立繪遮住）
         const colLeft = L.textLeft;
         const colRight = PW / 2 - P;
@@ -294,6 +335,8 @@ export class EnemyLastWordsStage {
         this.finished = true;
         if (this.idleTimer) clearTimeout(this.idleTimer);
         this.idleTimer = null;
+        if (this.sizeTimer) clearInterval(this.sizeTimer);
+        this.sizeTimer = null;
         if (this.root?.isValid) this.root.destroy();
         this.root = null;
         this.portrait = null;

@@ -11,14 +11,15 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources, Vec2 } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
-import { peekOrientation } from '../core/OrientationManager';
+import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+import { createRotateRemount } from '../core/OrientationSceneReload';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
@@ -36,7 +37,7 @@ import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
-import { powerStatText } from '../../core/systems/StatLayers';
+import { powerStatDisplay } from '../../core/systems/StatLayers';
 
 const { ccclass } = _decorator;
 
@@ -218,12 +219,19 @@ export class GeneralListComposite extends CompositePanel {
     private _npcDialogueDevEntry = false;
     private _avatarRows: Array<{ row: Node; generalId: string; requested: boolean }> = [];
     private _avatarScrollBound = false;
-    /** 掛載時的版本；轉向時場景會重載，不必中途換 */
+    /** Layout variant this panel was mounted with; the scene reload is deferred while the list is open, so it remounts itself */
     private _portrait = false;
+    private _offRotate: (() => void) | null = null;
+    private readonly _remountOnRotate = createRotateRemount(
+        () => this.isValid && this.node.active && this._isMounted && this._portrait !== (peekOrientation() === 'portrait'),
+        () => this._remount(),
+    );
 
     // ── 生命週期 ─────────────────────────────────────────────
 
     protected onDestroy(): void {
+        this._offRotate?.();
+        this._offRotate = null;
         this.unmount();
         this._isMounted = false;
         this._binder = null;
@@ -253,11 +261,8 @@ export class GeneralListComposite extends CompositePanel {
             nodeActive: this.node.active,
         });
 
-        if (!this._isMounted) {
-            this._clearLegacySceneChildren();
-            this._portrait = peekOrientation() === 'portrait';
-            await this.mount('general-list-screen');
-            this._isMounted = true;
+        if (!this._isMounted || this._portrait !== (peekOrientation() === 'portrait')) {
+            await this._mountScreen();
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] mount completed', {
                 childCount: this.node.children.length,
             });
@@ -272,6 +277,32 @@ export class GeneralListComposite extends CompositePanel {
             sortKey: this._sortKey,
             sortAsc: this._sortAsc,
         });
+    }
+
+    private async _mountScreen(): Promise<void> {
+        if (this._isMounted) this.unmount();
+        this._isMounted = false;
+        this._clearLegacySceneChildren();
+        this._avatarScrollBound = false;
+        this._glossaryPopup = null;
+        this._npcDialogueMenuNode = null;
+        this._headerBaseLabels = {};
+        this._portrait = peekOrientation() === 'portrait';
+        await this.mount('general-list-screen');
+        this._isMounted = true;
+        this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
+    }
+
+    /** Rotation while open: same data, filter, sort and retirement selection, back at the same top row */
+    private async _remount(): Promise<void> {
+        const scroll = (): ScrollView | null => this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(ScrollView) ?? null;
+        const topRow = Math.floor((scroll()?.getScrollOffset().y ?? 0) / this._rowPitch());
+        await this._mountScreen();
+        this._syncNpcDialogueDevToolbarVisibility();
+        this._ensureRetirementToolbar();
+        await this._repopulate();
+        if (topRow > 0) scroll()?.scrollToOffset(new Vec2(0, topRow * this._rowPitch()));
+        this._loadVisibleAvatars();
     }
 
     public hide(): void {
@@ -397,11 +428,11 @@ export class GeneralListComposite extends CompositePanel {
                 set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
                 set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
             }
-            set('Str',     powerStatText(g, 'str') ?? 0);
-            set('Int',     powerStatText(g, 'int') ?? 0);
-            set('Lea',     powerStatText(g, 'lea') ?? 0);
-            set('Pol',     powerStatText(g, 'pol') ?? 0);
-            set('Cha',     powerStatText(g, 'cha') ?? 0);
+            set('Str',     powerStatDisplay(g, 'str', undefined, 'star') ?? 0);
+            set('Int',     powerStatDisplay(g, 'int', undefined, 'star') ?? 0);
+            set('Lea',     powerStatDisplay(g, 'lea', undefined, 'star') ?? 0);
+            set('Pol',     powerStatDisplay(g, 'pol', undefined, 'star') ?? 0);
+            set('Cha',     powerStatDisplay(g, 'cha', undefined, 'star') ?? 0);
             set('Luk',     g.luk   ?? 0);
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));
@@ -570,6 +601,8 @@ export class GeneralListComposite extends CompositePanel {
     /** 清除場景中遺留的舊版 GeneralList 子節點，避免與新 screen 疊在一起。 */
     private _clearLegacySceneChildren(): void {
         for (const child of [...this.node.children]) {
+            // detach first: destroy() is deferred and a remount must not find the old __safeArea
+            child.removeFromParent();
             child.destroy();
         }
     }
@@ -599,7 +632,8 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
-            const statIcon = STAT_ICONS.find((s) => s.id === sortKey);
+            // 直屏欄頭五維要顯示文字（武力、智力…）；圖示只給橫屏欄頭用，否則中間五欄會變空白
+            const statIcon = this._portrait ? undefined : STAT_ICONS.find((s) => s.id === sortKey);
             if (statIcon) {
                 // 五維欄頭改用共用圖示，不顯示文字；排序中只留升降箭頭
                 this._applyStatIcon(colNode, statIcon.icon, STAT_HEADER_ICON_SIZE, STAT_HEADER_ICON_Y);

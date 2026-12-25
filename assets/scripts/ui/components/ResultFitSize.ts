@@ -19,3 +19,28 @@ export function victoryPanelNeedsRebuild(built: FitSize | null, now: FitSize): b
     if (!built || now.w <= 0 || now.h <= 0) return false;
     return Math.abs(built.w - now.w) > 1 || Math.abs(built.h - now.h) > 1;
 }
+
+/** 結算卡最高占結算窗高度的比例 */
+const CARD_MAX_HEIGHT_RATIO = 0.98;
+
+/** 明細放不下時，明細區與結算卡可以一起長高多少（不超過畫面）。 */
+export function resultDetailGrowth(content: number, scroll: number, card: number, screen: number): number {
+    return Math.max(0, Math.min(content - scroll, Math.floor(screen * CARD_MAX_HEIGHT_RATIO - card)));
+}
+
+/** 右欄要折超過兩行時，欄名改放上一行，內容用整列寬度。 */
+export function stackResultRow(valueHeight: number, lineHeight: number): boolean {
+    return valueHeight > lineHeight * 2.5;
+}
+
+/** 直式勝利版面的設計寬 */
+const VICTORY_PORTRAIT_DESIGN_W = 1080;
+
+/**
+ * 勝利版面用哪一種、要放大多少。戰場的設計寬固定是橫式的 1920，直拿時可見寬仍是 1920，
+ * 直式版面（1080 寬設計）要跟著放大，字和按鈕才不會只剩一半大。橫拿維持原樣。
+ */
+export function victoryPanelFit(visible: FitSize): { orientation: 'landscape' | 'portrait'; scale: number } {
+    if (!(visible.w > 0) || visible.h <= visible.w) return { orientation: 'landscape', scale: 1 };
+    return { orientation: 'portrait', scale: visible.w / VICTORY_PORTRAIT_DESIGN_W };
+}

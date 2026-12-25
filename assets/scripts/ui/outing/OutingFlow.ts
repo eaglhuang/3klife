@@ -9,8 +9,11 @@
 import { JsonAsset, Node, UITransform, resources } from 'cc';
 import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
+import { OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
+import { OutingRevealGate } from '../../core/outing/OutingRevealGate';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
+import { regionOutcomeOf, type RegionOutcomeView } from '../../core/outing/OutingRegionEvents';
 import { buildOutingStory, harvestOf, type OutingStoryView } from '../../core/outing/OutingStory';
 import type { OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
@@ -26,7 +29,7 @@ import type { HallWeather } from '../../core/systems/HallWeather';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
-    save(p: { runId: string; wins: number; stages: number; rewardMult: number }): void;
+    save(p: { runId: string; wins: number; stages: number; rewardMult: number; eventMorale?: number }): void;
     clear(): void;
 }
 
@@ -97,6 +100,26 @@ export class OutingFlow {
     private _last: (() => void) | null = null;
     private _task: BoardTask | null = null;
     private _who: OutingRosterEntry | null = null;
+    /** 上一段地區事件的結果（方向＋原因），下一張卡顯示一次；只在記憶體 */
+    private _outcome: RegionOutcomeView | null = null;
+    /** 滿分盲盒待領：離開結果面板的任何路徑都會先領一次（只發一次） */
+    private readonly _boxGate = new OutingBoxGate();
+    /** 待領盒子的本機快照（記下待領、領後清）；沒給就只存在記憶體（舊行為） */
+    private _boxStore: PendingBoxStore | null = null;
+    public setBoxStore(store: PendingBoxStore): void { this._boxStore = store; }
+    /** 開獎面板的點穿時間閘：開獎後 600ms 內的關閉類點擊忽略 */
+    private readonly _revealGate = new OutingRevealGate();
+    /** 開獎類面板（盒子結果／開獎）：武裝時間閘＋遮罩，關閉鈕在忽略窗內不生效 */
+    private _showRevealPanel(title: string, body: string, buttons: readonly OutingPanelButton[]): void {
+        this._revealGate.arm(Date.now());
+        const gated = buttons.map((b): OutingPanelButton => ({ ...b, onClick: () => { if (this._revealGate.allow(Date.now())) b.onClick(); } }));
+        this._panel.show(title, body, gated, { blockInput: true });
+    }
+    /** 上次待領（重開遊戲後補發）：領獎走同一條路，只發一次 */
+    public resumePendingBox(p: PendingOutingBox): void {
+        this._boxGate.arm(p);
+        void this._settleBox(() => this._closeNow());
+    }
     private _unsubLocale: (() => void) | null = null;
     /** 天氣視覺（只畫氣氛，螢幕層；不影響判定與獎勵）：季節序號由呼叫端給 */
     private _ambient: Node | null = null;
@@ -173,7 +196,26 @@ export class OutingFlow {
         this._showBoard();
     }
 
+    /** 關閉：盒子還沒領就先領（畫面列出開到的內容），領完才真的關 */
     public close(): void {
+        if (this._boxGate.pending) { void this._settleBox(() => this._closeNow()); return; }
+        this._closeNow();
+    }
+
+    /** 銷毀／切場景：盒子還沒領就靜默領一次（不再秀畫面），然後直接收掉 */
+    public dispose(): void {
+        if (this._boxGate.pending && this._claimBox) {
+            const claim = this._claimBox;
+            void this._boxGate.claimOnce(async (p) => {
+                const n = await claim(p.box, p.seed, p.actorId);
+                if (n !== null && this._boxStore) clearPendingBox(this._boxStore);
+                return n;
+            }).catch(() => undefined);
+        }
+        this._closeNow();
+    }
+
+    private _closeNow(): void {
         this._unsubLocale?.();
         this._unsubLocale = null;
         this._panel.hide();
@@ -242,6 +284,7 @@ export class OutingFlow {
         this._task = task;
         this._who = who;
         const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed);
+        this._outcome = null;
         this._showCard(session, place);
     }
 
@@ -274,11 +317,11 @@ export class OutingFlow {
             sub: t('ui.outing.card.rate', '成功 {0}%', Math.round(o.rate * 100)) + (o.boosted ? t('ui.outing.card.boosted', '　★伏筆') : ''),
             icon: power ? OUTING_ATTR_ICON[power] : undefined,
             highlight: o.boosted,
-            onClick: () => { session.choose(o.key); this._showCard(session, place); },
+            onClick: () => { session.choose(o.key); this._outcome = this._outcomeOf(session); this._showCard(session, place); },
         }));
         // 關鍵卡不給自動鈕：關鍵卡一定要玩家自己選（點了原地不動是這裡的 bug）
         if (!session.isKey()) {
-            buttons.push({ label: t('ui.outing.card.auto', '交給武將自己決定'), highlight: false, onClick: () => { session.autoStep(); this._showCard(session, place); } });
+            buttons.push({ label: t('ui.outing.card.auto', '交給武將自己決定'), highlight: false, onClick: () => { this._outcome = null; session.autoStep(); this._showCard(session, place); } });
         }
         // 段末撤退：走過至少一段才有（session.retreat 會回 null 擋住第一段）；按了要確認
         if (session.stageIndex > 0) {
@@ -289,7 +332,17 @@ export class OutingFlow {
             team,
         };
         const title = c.titleKey ? t(c.titleKey, c.title) : c.title;
-        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), body, buttons, view);
+        const shown = this._outcome
+            ? `${t('ui.outing.region.result', '結果：{0}・{1}', t(this._outcome.dirKey, this._outcome.dir), t(this._outcome.reasonKey, this._outcome.reason))}\n\n${body}`
+            : body;
+        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), shown, buttons, view);
+    }
+
+    /** 最近一段的地區結果（一般卡回 null） */
+    private _outcomeOf(session: OutingSession): RegionOutcomeView | null {
+        const last = session.lastStage();
+        if (!last) return null;
+        return regionOutcomeOf(last.cardId, last.optionKey, last.success) ?? null;
     }
 
     private _showLane(session: OutingSession, place: string): void {
@@ -318,10 +371,19 @@ export class OutingFlow {
         // 沒有可結算的（第一段就撤退）：清掉快照
         if (!r) { this._inflight?.clear(); this._showBoard(); return; }
         // 結算成功才清快照（發放失敗則保留，大廳下次會再結算）
-        if (!this._finishedReported) { this._finishedReported = true; this._settled = this._settle(r); }
+        // 盲盒也在此記為待領：總結頁就重整／關閉時，重開靠這筆補發
+        if (!this._finishedReported) { this._finishedReported = true; this._armBox(r); this._settled = this._settle(r); }
         const story = buildOutingStory(r.route, harvestOf(r, this._boxNameOf(r)), r.retreated, (key, zh) => (key ? tr(key, zh) : zh));
         if (!story) { void this._afterStory(r); return; }
         this._showStory(r, story);
+    }
+
+    /** 有盲盒且接得到帳：記為待領（記憶體＋本機快照）；入帳以 grantKey 擋重複 */
+    private _armBox(r: OutingResult): void {
+        if (!r.box || !this._claimBox) return;
+        const pending = { boxName: this._boxNameOf(r)!, box: r.box, seed: r.seed, actorId: r.actorId };
+        this._boxGate.arm(pending);
+        if (this._boxStore) savePendingBox(this._boxStore, pending);
     }
 
     private _boxNameOf(r: OutingResult): string | null {
@@ -329,11 +391,22 @@ export class OutingFlow {
         return this._box?.kinds[r.box.kind]?.name ?? r.box.kind;
     }
 
+    /** 路上事件演出（不入帳）：大事件一段特別演出、小事件一句好笑的話 */
+    private _eventPerformLines(r: OutingResult): string {
+        const h = r.eventHighlight;
+        if (!h) return '';
+        let out = '';
+        if (h.big) out += `\n\n${t('ui.outing.story.event_big', '路上遇到大事：全隊停下來看了一場好戲，大家記了很久。')}`;
+        if (h.small) out += `\n\n${t('ui.outing.story.event_small', '路上遇到小事：有人差點把帽子丟進水溝，大家笑了一路。')}`;
+        return out;
+    }
+
     /** 這趟的故事（總結頁）：路線圖＋每段一句＋最大收穫；按「看獎勵」才接統一領獎畫面與原本的結果面板 */
     private _showStory(r: OutingResult, story: OutingStoryView): void {
         this._last = () => this._showStory(r, story);
         const title = r.retreated ? t('ui.outing.story.title_retreat', '這趟的故事（撤退）') : t('ui.outing.story.title', '這趟的故事');
-        const body = `${story.lines.join('\n')}\n\n${story.harvest}`;
+        const perform = this._eventPerformLines(r);
+        const body = `${story.lines.join('\n')}${perform}\n\n${story.harvest}`;
         const team = this._who?.id ? [{ id: this._who.id, name: this._who.name }] : undefined;
         this._panel.show(title, body, [
             { label: t('ui.outing.story.next', '看獎勵'), highlight: true, onClick: () => { void this._afterStory(r); } },
@@ -349,7 +422,8 @@ export class OutingFlow {
         await this._settled;
         const plan = (await this._onStoryDone?.()) ?? null;
         const drop = plan?.moraleDrop ?? 0;
-        if ((plan?.hasReward ?? false) || r.box) { this._showResultPanel(r, drop); return; }
+        const ev = plan?.eventMorale ?? 0;
+        if ((plan?.hasReward ?? false) || r.box) { this._showResultPanel(r, drop, ev); return; }
         this._showFarewell(r, drop);
     }
 
@@ -367,21 +441,30 @@ export class OutingFlow {
         ]);
     }
 
-    private _showResultPanel(r: OutingResult, drop = 0): void {
-        this._last = () => this._showResultPanel(r, drop);
+    /** 路上遇到的事：單獨一行（民心增量，入帳數字的一部分） */
+    private _eventLine(ev: number): string {
+        return ev > 0 ? `\n${t('ui.outing.result.event_morale', '路上遇到的事：民心 +{0}', ev)}` : '';
+    }
+
+    private _showResultPanel(r: OutingResult, drop = 0, ev = 0): void {
+        this._last = () => this._showResultPanel(r, drop, ev);
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
         const title = r.retreated ? t('ui.outing.result.retreat', '出巡撤退')
             : r.perfect ? t('ui.outing.result.perfect', '出巡大成功') : t('ui.outing.result.done', '出巡結束');
         const tail = [
-            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
+            { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => { void this._settleBox(() => this._showBoard()); } },
             { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ];
-        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}`, tail); return; }
-        // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）
+        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}${this._eventLine(ev)}${this._moraleDropLine(drop)}`, tail); return; }
+        // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）；離開時若還沒開會自動領（見 _settleBox）
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
-        this._panel.show(title, `${lines}\n\n${r.bubble}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
-            { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
+        this._armBox(r);
+        this._panel.show(title, `${lines}\n\n${r.bubble}${this._eventLine(ev)}${this._moraleDropLine(drop)}\n\n${t('ui.outing.result.box', '滿分！獲得一個「{0}」', boxName)}`, [
+            { label: t('ui.outing.result.open', '打開「{0}」', boxName), highlight: true, onClick: () => {
+                if (this._claimBox) void this._settleBox(() => undefined);
+                else this._showBoxReveal(boxName, box);
+            } },
             ...tail,
         ]);
     }
@@ -393,19 +476,38 @@ export class OutingFlow {
         if (ok) this._inflight?.clear();
     }
 
-    private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string, actorId: string): Promise<void> {
-        if (!this._claimBox) { this._showBoxReveal(boxName, box); return; }
-        let applied: number | null = null;
-        try { applied = await this._claimBox(box, seed, actorId); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); }
-        if (applied === null) {
+    /**
+     * 待領盒子只領一次：入帳成功後秀結果（列出開到的內容）再由玩家關；
+     * 失敗保留待領、給「再試一次」；沒有待領（已領過）就直接走 next。入帳中再進來不重送。
+     */
+    private async _settleBox(next: () => void): Promise<void> {
+        const claim = this._claimBox;
+        const r = await this._boxGate.claimOnce(async (p) => {
+            if (!claim) return null;
+            try {
+                const n = await claim(p.box, p.seed, p.actorId);
+                // 入帳成功才清待領（先入帳再清；重送靠 grantKey 擋重複）
+                if (n !== null && this._boxStore) clearPendingBox(this._boxStore);
+                return n;
+            } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); return null; }
+        });
+        if (r.kind === 'busy') return;
+        if (r.kind === 'none') { next(); return; }
+        if (r.kind === 'fail') {
+            const { boxName } = r.pending;
             this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.fail', '這個盒子暫時打不開，稍後再試。'), [
-                { label: t('ui.outing.box.retry', '再試一次'), highlight: true, onClick: () => { void this._openBox(boxName, box, seed, actorId); } },
-                { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
+                { label: t('ui.outing.box.retry', '再試一次'), highlight: true, onClick: () => { void this._settleBox(next); } },
+                { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this._closeNow() },
             ]);
             return;
         }
+        // 入帳量以真正入帳為準（糧草滿倉會被截斷）；0 代表滿額
+        this._showBoxOutcome(r.pending.boxName, r.pending.box, r.applied);
+    }
+
+    private _showBoxOutcome(boxName: string, box: { type: string; amount: number }, applied: number): void {
         if (applied === 0) {
-            this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName),
+            this._showRevealPanel(t('ui.outing.box.title', '打開「{0}」', boxName),
                 t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount)),
                 [
                     { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
@@ -413,7 +515,6 @@ export class OutingFlow {
                 ]);
             return;
         }
-        // 顯示入帳實際數量（糧草滿倉會被截斷，以真正入帳為準）；重送回同一結果
         this._showBoxReveal(boxName, { type: box.type, amount: applied });
     }
 
@@ -428,7 +529,7 @@ export class OutingFlow {
 
     private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {
         const what = this._boxLabel(box.type, box.amount);
-        this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.reveal', '盒子裡是：{0}', what), [
+        this._showRevealPanel(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.reveal', '盒子裡是：{0}', what), [
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
             { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ]);

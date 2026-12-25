@@ -523,6 +523,8 @@ export interface SessionViewModel {
     pickedCards: readonly number[];
     /** 打斷彈窗已有獨立宿主（AcademyInterruptView）時，修業畫面的占位框不再顯示 */
     interruptHosted?: boolean;
+    /** 校內事件／季事件的專用畫面接手時為 true：修業畫面的 A／B 占位不再重複顯示 */
+    eventPageHosted?: boolean;
     /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
     guideStep?: Readonly<AcademyGuideStep> | null;
     /** 玩家按過一次「略過導覽」、等第二次確認 */
@@ -770,7 +772,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     enabled.btnAcDecline = idle && g.pendingCard !== null;
 
     // 季事件（打斷點）：沒有彈窗宿主時，借用潁川事件的 A／B 按鈕做二選一；有彈窗宿主就只讓彈窗顯示，避免同一則事件出現兩次
-    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted
+    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted && !vm.eventPageHosted
         ? (ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending) ?? chainSegmentAsSeasonDef(s.seasonEventPending) ?? undefined)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
@@ -778,7 +780,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 事件排隊：結算面板未關閉（settling）前不開校內／賭一把事件，確認結算後（interrupt／idle）才出現，避免蓋住修習結算
     const eventQueueOpen = vm.mode !== 'settling';
     const gambleDef = eventQueueOpen && s.pendingInterrupt === 'GAMBLE_EVENT' ? listGambleEvents().find((e) => e.id === s.gambleEventPending) : undefined;
-    const schoolDef = eventQueueOpen && s.pendingInterrupt === 'SCHOOL_EVENT'
+    const schoolDef = eventQueueOpen && !vm.eventPageHosted && s.pendingInterrupt === 'SCHOOL_EVENT'
         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
         : undefined;
     if (gambleDef) {

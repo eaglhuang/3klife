@@ -1,0 +1,15 @@
+{
+  "_note": "現況缺鍵基準（key|file）；守門測試只擋新增。補了翻譯或後備字後請重寫基準。",
+  "entries": [
+    "life.listing_board.buy|assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts",
+    "life.listing_board.sell|assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts",
+    "ui.damage.receive|assets/scripts/core/systems/I18nSystem.ts",
+    "ui.general.str|assets/scripts/ui/core/ChildPanelBase.ts",
+    "ui.outing.board.volunteers|assets/scripts/ui/outing/OutingFlow.ts",
+    "ui.outing.card.title|assets/scripts/ui/outing/OutingFlow.ts",
+    "ui.outing.item.amount|assets/scripts/ui/outing/OutingFlow.ts",
+    "world.map.card.ev.line|assets/scripts/core/world/CityRecentEvents.ts",
+    "world.map.card.hist.pair|assets/scripts/core/world/CityOwnerHistory.ts",
+    "world.map.card.hist.when|assets/scripts/core/world/CityOwnerHistory.ts"
+  ]
+}

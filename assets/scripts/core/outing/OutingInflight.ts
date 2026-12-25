@@ -21,6 +21,8 @@ export interface OutingInflight {
     stages: number;
     wins: number;
     rewardMult: number;
+    /** 路上事件民心（撤退前完整量；舊快照沒有就當 0） */
+    eventMorale?: number;
 }
 
 /** 與 sys.localStorage 同形的最小介面（方便純邏輯測試） */
@@ -48,7 +50,8 @@ function isInflight(x: unknown): x is OutingInflight {
         && typeof o.runId === 'string'
         && Number.isInteger(o.stages) && (o.stages as number) > 0
         && Number.isInteger(o.wins) && (o.wins as number) >= 0 && (o.wins as number) <= (o.stages as number)
-        && typeof o.rewardMult === 'number' && o.rewardMult > 0;
+        && typeof o.rewardMult === 'number' && o.rewardMult > 0
+        && (o.eventMorale === undefined || (Number.isInteger(o.eventMorale) && (o.eventMorale as number) >= 0));
 }
 
 /** 取出快照並清掉（不論內容是否有效都清）；沒有或壞掉回 null。同一份快照第二次呼叫必回 null */
@@ -82,10 +85,10 @@ export function peekInflight(store: InflightStore): OutingInflight | null {
  * 強制關閉的自動撤退結算參數（總PM 定案：一律不扣民心，走 voluntary 同一套）。
  * 打輸已當場結算的不經過這裡。
  */
-export function forcedCloseSettle(snap: Pick<OutingInflight, 'wins' | 'stages' | 'rewardMult'>): {
-    wins: number; stages: number; rewardMult: number; perfect: boolean; retreated: true; voluntary: true;
+export function forcedCloseSettle(snap: Pick<OutingInflight, 'wins' | 'stages' | 'rewardMult' | 'eventMorale'>): {
+    wins: number; stages: number; rewardMult: number; perfect: boolean; retreated: true; voluntary: true; eventMorale: number;
 } {
-    return { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true, voluntary: true };
+    return { wins: snap.wins, stages: snap.stages, rewardMult: snap.rewardMult, perfect: false, retreated: true, voluntary: true, eventMorale: snap.eventMorale ?? 0 };
 }
 
 /** 正常結束或撤退後呼叫：出巡已結算，不該再被大廳當成強制關閉 */

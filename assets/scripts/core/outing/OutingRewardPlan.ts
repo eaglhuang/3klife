@@ -14,6 +14,8 @@ export interface OutingSettledAmounts {
     gems: number;
     /** 實際入帳成功的盲盒數 */
     blindbox: number;
+    /** 其中來自路上事件的民心（已折撤退、已夾上限）；只用於領獎畫面的「路上遇到的事」一行 */
+    eventMorale?: number;
 }
 
 export interface OutingRewardPlan {
@@ -23,6 +25,8 @@ export interface OutingRewardPlan {
     moraleDrop: number;
     /** 領獎畫面有東西可列 */
     hasReward: boolean;
+    /** 路上事件民心（只正數；0 不顯示） */
+    eventMorale: number;
 }
 
 export function outingRewardPlan(a: OutingSettledAmounts): OutingRewardPlan {
@@ -31,5 +35,6 @@ export function outingRewardPlan(a: OutingSettledAmounts): OutingRewardPlan {
     if (a.gems > 0) amounts.gems = a.gems;
     if (a.blindbox > 0) amounts.blindbox = a.blindbox;
     const moraleDrop = a.morale < 0 ? a.morale : 0;
-    return { amounts, moraleDrop, hasReward: Object.keys(amounts).length > 0 };
+    const eventMorale = a.eventMorale !== undefined && a.eventMorale > 0 ? Math.min(a.eventMorale, Math.max(0, a.morale)) : 0;
+    return { amounts, moraleDrop, hasReward: Object.keys(amounts).length > 0, eventMorale };
 }

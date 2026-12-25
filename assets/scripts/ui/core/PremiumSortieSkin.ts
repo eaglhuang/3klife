@@ -24,7 +24,7 @@ const BUTTON_KINDS: Readonly<Record<string, PremiumButtonKind>> = {
     btnPrevStrategist: 'square', btnNextStrategist: 'square', btnPrevDeputy: 'square', btnNextDeputy: 'square',
     btnSavePreset: 'square', btnApplyPreset: 'square', btnUndoBestLineup: 'square',
     btnClearStrategist: 'secondary', btnClearDeputy: 'secondary', btnBestLineup: 'secondary', btnPickDeck: 'secondary',
-    btnInvite: 'secondary', btnToggleSceneGambit: 'secondary',
+    btnInvite: 'secondary', btnToggleSceneGambit: 'secondary', btnTallyOverview: 'secondary',
     btnLeadHelp: 'square', btnStrategistHelp: 'square', btnDeputyHelp: 'square',
 };
 
@@ -154,8 +154,8 @@ async function dressDeckSlot(binder: UITemplateBinder, index: number, unitName: 
     const captionHeight = path ? Math.round(box.height * 0.3) : box.height - 16;
     holder.getComponent(UITransform)!.setContentSize(box.width - 12, box.height - captionHeight - 8);
     holder.setPosition(0, captionHeight / 2, 0);
-    const widget = label.getComponent(Widget);
-    if (widget) widget.enabled = false;
+    // 只停用不夠：畫布一改尺寸，引擎仍會套回停用的對齊，名字跑到卡圖後面看不見
+    label.getComponent(Widget)?.destroy();
     label.getComponent(UITransform)!.setContentSize(box.width - 16, captionHeight);
     label.setPosition(0, path ? (captionHeight - box.height) / 2 + 2 : 0, 0);
     await setArt(holder, path, () => unitFrame(path));

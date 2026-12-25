@@ -1,0 +1,12 @@
+{
+  "task": "battle-landscape-hud-1225",
+  "requests": [
+    {
+      "key": "battle.landscape.enemy_intent",
+      "zhTW": "敵情：{0}",
+      "screen": "battle-phone-landscape",
+      "maxWidth": 14,
+      "note": "橫拿戰場右上敵方塊的敵情行；{0} 為 EnemyIntentView 的預告文字，沒有預告時整行不顯示。"
+    }
+  ]
+}

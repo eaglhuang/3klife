@@ -46,6 +46,23 @@ export function rebuildOnRotate(host: RotatableHost | null | undefined, refresh:
     };
 }
 
+/**
+ * For panels that are not preview hosts: rebuild after a rotation. Calls never overlap, and it repeats
+ * until up to date, so turning back while a rebuild is still loading is not lost.
+ */
+export function createRotateRemount(isStale: () => boolean, remount: () => Promise<void>): () => Promise<void> {
+    let running = false;
+    return async () => {
+        if (running) return;
+        running = true;
+        try {
+            while (isStale()) await remount();
+        } finally {
+            running = false;
+        }
+    };
+}
+
 /** 擋切換的守衛：回傳字串＝不可切換的原因（會遺失玩家輸入或進行中的操作）；回 null＝可切換 */
 export type SwitchGuard = () => string | null;
 

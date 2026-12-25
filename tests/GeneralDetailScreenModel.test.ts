@@ -11,7 +11,7 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    bondRects, generalDetailLayout, heroRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects,
+    aptitudeHeight, bondRects, generalDetailLayout, heroRects, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
     buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
@@ -66,6 +66,8 @@ export function createGeneralDetailModelSuite(): TestSuite {
                 tidy('大畫面', [v.tally, v.cards, v.cardsBar, v.back, ...v.stats, v.gear, v.main, v.star], all);
                 tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
                 tidy('右側鈕', [...v.side, v.next, v.prev], all);
+                const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
+                tidy('資料頁', [...info.subs, info.body, info.old], tallRects(L).lifePanel);
                 tidy('兵種適性', v.aptitudes, v.frame);
                 assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
             }
@@ -104,8 +106,8 @@ export function createGeneralDetailModelSuite(): TestSuite {
         const lubu = { str: 100, lea: 95, int: 36, pol: 22, cha: 72 };
         const view = buildPower(lubu as unknown as GeneralConfig)!;
         assert.equals('1,676|null', `${view.value}|${view.grade}`);
-        // 百分制換算上限 362
-        assert.equals(362, statPowerOf({ str: 130 }, 'str'));
+        // 實力換算不截頂（真實值）：130 × 3.02 = 393；戰場上限 362 只在戰場單位與畫面標註用
+        assert.equals(393, statPowerOf({ str: 130 }, 'str'));
         assert.equals(null, buildPower({ str: 90 } as unknown as GeneralConfig));
     });
 
@@ -182,6 +184,18 @@ export function createGeneralDetailModelSuite(): TestSuite {
     suite.test('分頁：超出範圍夾回來，空清單也有一頁', () => {
         assert.equals('[5]|1|2', (({ items, page, pages }) => `${JSON.stringify(items)}|${page}|${pages}`)(pageOf([1, 2, 3, 4, 5], 9, 4)));
         assert.equals(1, pageOf([], 0, 4).pages);
+    });
+
+    suite.test('資料頁：子分頁、舊版頁鈕都至少 44 高；大畫面側欄六顆（資料、技能、關係、故事、送禮、更多）', () => {
+        for (const [w, h] of [[780, 1688], [1080, 2400], [768, 1024]]) {
+            const L = generalDetailLayout(w, h);
+            const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
+            assert.isTrue(info.subs.every((r) => r.h >= 44) && info.old.h >= 44, `${w}×${h} 按鈕太矮`);
+            assert.equals(6, heroRects(L).side.length);
+            const body = info.body;
+            assert.isTrue(body.y + body.h <= info.old.y, `${w}×${h} 內容區蓋到舊版頁鈕`);
+            assert.isTrue(aptitudeHeight({ troops: 7, terrain: 5, weather: 6 }) <= body.h, `${w}×${h} 適性超出內容區`);
+        }
     });
 
     suite.test('翻譯申請檔（兩份合起來）和畫面備援文字同值，不多不少', () => {

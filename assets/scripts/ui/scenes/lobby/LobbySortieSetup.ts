@@ -3,7 +3,7 @@
  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import { Canvas, type Node } from 'cc';
+import { Canvas, type Node, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
@@ -133,9 +133,23 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
     const rebind = host.onOrientationRebuilt;
     host.onOrientationRebuilt = (...args) => {
         rebind?.(...args);
+        // 總覽頁依開啟時的畫面大小排版，轉向後收掉回到編制頁
+        tallyOverviewView?.close();
+        tallyOverviewView = null;
         void mountSortieWidgets(ctx, sortie).then(() => { refreshSortieSetup(ctx); });
     };
     const refresh = (): void => { refreshSortieSetup(ctx); };
+    // 轉向途中畫布會先給一個暫時尺寸：等尺寸穩定後重套一次，字級照最後的畫面算
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+    const onResize = (): void => {
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { resizeTimer = null; refresh(); }, 400);
+    };
+    view.on('canvas-resize', onResize);
+    ctx.sessionEventUnsubscribers.push(() => {
+        view.off('canvas-resize', onResize);
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+    });
     const event = services().event;
     ctx.sessionEventUnsubscribers.push(
         event.on(GAME_SESSION_EVENTS.LeadGeneralChanged, refresh),
@@ -238,7 +252,7 @@ export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
     ctx.loadoutGate.reset();
 }
 
-/** 編制頁的虎符總覽（直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */
+/** 編制頁的虎符總覽（橫直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */
 let tallyOverviewView: TallyOverviewPortraitView | null = null;
 
 function openSortieTallyOverview(ctx: LobbySortieSetupContext): void {
@@ -299,7 +313,7 @@ function openSupportHint(ctx: LobbySortieSetupContext, role: SortieRole): void {
     const node = ctx.sortieHost?.node;
     if (!ctx.sortie || !node) return;
     const { texts } = ctx.sortie.getView();
-    hintWindowFor(node)?.open({ title: texts[`${role}Title`], kindLabel: texts[`${role}Name`], body: texts[`${role}Info`] });
+    hintWindowFor(node)?.open({ title: texts[`${role}Title`], kindLabel: texts[`${role}Name`], body: texts[`${role}Info`] }, node);
 }
 
 /** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
@@ -355,7 +369,7 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: Pick<Sort
                 return text === key ? undefined : text;
             },
         });
-        hintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body });
+        hintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body }, startNode);
     } catch (error) {
         UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 編隊技能提示載入失敗', error);
     }

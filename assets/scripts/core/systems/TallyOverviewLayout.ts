@@ -37,16 +37,17 @@ export function layoutTallyOverview(input: TallyOverviewInput): TallyOverviewGri
     const { width, height, safeTop, safeBottom } = input;
     const top = height / 2 - safeTop;
     const bottom = -height / 2 + safeBottom;
-    const rows = Math.max(1, Math.ceil(input.count / 2));
-    const cardWidth = (width - SIDE * 2 - GAP) / 2;
+    const columns = width > height ? 4 : 2;
+    const rows = Math.max(1, Math.ceil(input.count / columns));
+    const cardWidth = (width - SIDE * 2 - GAP * (columns - 1)) / columns;
     // The quick view is only up while a card is held, so the grid may use its room.
     const room = height - safeTop - safeBottom - HEADER - SIDE;
     const cardHeight = Math.min(TALLY_OVERVIEW_CARD_MAX_HEIGHT, (room - GAP * (rows - 1)) / rows);
     const cells: TallyOverviewCell[] = [];
     for (let i = 0; i < input.count; i++) {
         cells.push({
-            x: (i % 2 === 0 ? -1 : 1) * (cardWidth + GAP) / 2,
-            y: top - HEADER - cardHeight / 2 - Math.floor(i / 2) * (cardHeight + GAP),
+            x: ((i % columns) - (columns - 1) / 2) * (cardWidth + GAP),
+            y: top - HEADER - cardHeight / 2 - Math.floor(i / columns) * (cardHeight + GAP),
             width: cardWidth,
             height: cardHeight,
         });

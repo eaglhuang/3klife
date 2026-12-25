@@ -33,7 +33,7 @@ import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPow
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import type { LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
-import { powerStatText, type LayeredStatKey } from '../../core/systems/StatLayers';
+import { powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 export interface GeneralDetailContext {
     general: GeneralConfig;
@@ -41,6 +41,8 @@ export interface GeneralDetailContext {
     index: number;
     total: number;
     lookup?: GeneralDetailLookup;
+    /** 目前 PvP 賽季 ID（pvpSeasonIdOf）；資料頁「本季」用，拿不到就不傳 */
+    currentSeasonId?: string;
     nameOf(generalId: string): string;
     /** 對方在不在名冊：不在就沒有他的頁可看 */
     inRoster(generalId: string): boolean;
@@ -148,7 +150,7 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
             const value = Math.round(layer?.current ?? layer?.base ?? resolveStat(general, id) ?? 0);
             const luckHidden = id === 'luk' && !lukVisible;
             const hidden = luckHidden || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
-            const shown = id === 'luk' ? String(value) : powerStatText(general, id as LayeredStatKey) ?? String(value);
+            const shown = id === 'luk' ? String(value) : powerStatDisplay(general, id as LayeredStatKey) ?? String(value);
             return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? (luckHidden ? '???' : '？') : shown };
         }),
         troopsText: TROOPS

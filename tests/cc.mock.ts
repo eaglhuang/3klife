@@ -52,6 +52,7 @@ export class Label {
     static readonly VerticalAlign   = { TOP: 0, CENTER: 1, BOTTOM: 2 };
     static readonly Overflow        = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 };
     useSystemFont = false;
+    enabled = true;
     updateRenderData(_force?: boolean): void { /* mock */ }
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
@@ -94,7 +95,7 @@ export class Layout {
 export class Button {
     static readonly EventType = { CLICK: 'click' };
     static readonly Transition = { NONE: 0, COLOR: 1, SPRITE: 2, SCALE: 3 };
-    transition = 0; interactable = true; enabled = true;
+    transition = 0; interactable = true; enabled = true; zoomScale = 1;
     declare target: any;
     declare normalSprite: any;
     declare pressedSprite: any;
@@ -191,6 +192,11 @@ export class Node {
     getComponent<T = any>(type: (new (...args: any[]) => T) | string): T | null {
         if (!type || typeof type !== 'function') return null;
         return this._components.find(c => c instanceof type) || null;
+    }
+
+    getComponents<T = any>(type: (new (...args: any[]) => T) | string): T[] {
+        if (!type || typeof type !== 'function') return [];
+        return this._components.filter(c => c instanceof type) as T[];
     }
 
     addChild(node: Node): void { node.parent = this; }

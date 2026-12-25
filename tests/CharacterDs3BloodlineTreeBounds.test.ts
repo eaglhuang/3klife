@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { DS3_RIGHT_COLUMN_WIDTH, ds3BloodlineRegion } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
+import { DS3_RIGHT_COLUMN_WIDTH, ds3BloodlineLayout, ds3BloodlineRegion } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
 import { coverSize } from '../assets/scripts/ui/core/ScreenBackdrop';
 
 /** 左區四邊（host 原點在中心） */
@@ -37,6 +37,35 @@ export function createCharacterDs3BloodlineTreeBoundsSuite(): TestSuite {
         const fit = coverSize(1024, 768, 2009, 1080);
         assert.isTrue(fit.width >= 2009, `width ${fit.width} < 2009`);
         assert.isTrue(fit.height >= 1080, `height ${fit.height} < 1080`);
+    });
+
+    suite.test('直拿 1080×1920：左區整寬在上，右欄在底部整寬，兩者不重疊且合起來剛好蓋滿主體', () => {
+        const l = ds3BloodlineLayout(1080, 1920);
+        assert.equals('portrait', l.orientation);
+        assert.equals(1080, l.region.width);
+        assert.equals(1080, l.rightColumn.width);
+        // 左區下緣 = 右欄上緣
+        assert.equals(l.region.y - l.region.height / 2, l.rightColumn.y + l.rightColumn.height / 2);
+        // 上緣貼主體頂、下緣貼主體底
+        assert.equals(960, l.region.y + l.region.height / 2);
+        assert.equals(-960, l.rightColumn.y - l.rightColumn.height / 2);
+        assert.equals(1920, l.region.height + l.rightColumn.height);
+    });
+
+    suite.test('直拿：底部分頁鈕橫排高度足夠放 128 的鈕，內容區與分頁鈕不重疊', () => {
+        const l = ds3BloodlineLayout(1080, 1920);
+        assert.isTrue(l.railDirection === 'horizontal');
+        assert.isTrue(l.railHeight >= 128, `rail ${l.railHeight} < 128`);
+        assert.equals(l.rightColumn.height, l.contentHeight + l.railHeight);
+    });
+
+    suite.test('橫拿（寬 ≥ 高）版面與舊規則相同，右欄仍在右邊、分頁鈕直排', () => {
+        const l = ds3BloodlineLayout(1920, 1080);
+        assert.equals('landscape', l.orientation);
+        assert.equals('vertical', l.railDirection);
+        assert.equals(1920 / 2 - DS3_RIGHT_COLUMN_WIDTH / 2, l.rightColumn.x);
+        assert.equals(1080, l.contentHeight);
+        assert.equals(1080, l.railHeight);
     });
 
     return suite;

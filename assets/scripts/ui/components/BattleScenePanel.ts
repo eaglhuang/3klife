@@ -13,6 +13,7 @@
  * Unity 對照：BattleUIManager（掛 Canvas 根的 Coordinator Component）
  */
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
+import { setNeedDeployHintGuideBottom } from './NeedDeployHintComposite';
 import { phoneTutorialPlan, PHONE_TUTORIAL_FONT, PHONE_TUTORIAL_LINE } from '../../core/systems/BattlePhoneLayout';
 import { activeBattlePhoneFrame, canvasNodeOf, fitToPhoneRect, isBattlePhoneOverlayOpen, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, fitCoachPlacementToText, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
@@ -119,7 +120,7 @@ export class BattleScenePanel extends Component {
 
     private async _showOperationGuide(hint: OperationHint | null): Promise<void> {
         this._guideHint = hint;
-        if (!hint) { if (this._guideHost) this._guideHost.node.active = false; this._setTutorialCardOpen(false); return; }
+        if (!hint) { if (this._guideHost) this._guideHost.node.active = false; this._setTutorialCardOpen(false); setNeedDeployHintGuideBottom(null); return; }
         if (!this._guideHost) {
             const node = new Node('FirstBattleOperationGuide');
             node.layer = this.node.layer;
@@ -253,15 +254,20 @@ export class BattleScenePanel extends Component {
         const target = show && current.target ? findNodeDeep(canvas, current.target) : null;
         this._setTutorialCardOpen(show);
         const sig = ['phone', frame.key, show, text, target?.activeInHierarchy === true].join('|');
-        if (sig === this._guideLayoutSig) return;
+        const changed = sig !== this._guideLayoutSig;
         this._guideLayoutSig = sig;
-        binder.setActives({ guideCard: show, guideResume: false });
-        binder.setTexts({ guideText: text });
+        if (changed) {
+            binder.setActives({ guideCard: show, guideResume: false });
+            binder.setTexts({ guideText: text });
+        }
+        if (!show) setNeedDeployHintGuideBottom(null);
         const visibleTarget = target?.activeInHierarchy && target.worldScale.x > 0 ? target : null;
-        placeTutorialTarget(binder, visibleTarget);
+        if (changed) placeTutorialTarget(binder, visibleTarget);
+        // 卡片與按鈕每次巡檢都重放：轉向後畫布補縮放會把停用的版面 Widget 套回去（收起蓋住下一則）
         if (!show) return;
         const { layout, unitsPerPx: u } = frame;
         const plan = phoneTutorialPlan(layout, text.length);
+        setNeedDeployHintGuideBottom(plan.card.y + plan.card.h);
         const cardWidget = card.getComponent(Widget);
         if (cardWidget) cardWidget.enabled = false;
         card.getComponent(UITransform)?.setContentSize(plan.card.w * u, plan.card.h * u);
@@ -281,6 +287,7 @@ export class BattleScenePanel extends Component {
             tf.setContentSize(plan.text.w * u, plan.text.h * u);
             moveToPhoneRect(label.node, frame, plan.text, canvas);
         }
+        if (!changed) return;
         if (visibleTarget?.name === ROUND_GUIDE_TARGET) ringTutorialHighlight(binder.getNode('tutorialHighlight') ?? null);
         else for (const child of binder.getNode('tutorialHighlight')?.children ?? []) child.active = child.name !== 'HighlightRing';
     }

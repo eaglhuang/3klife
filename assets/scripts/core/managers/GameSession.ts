@@ -380,7 +380,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
 import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
 import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
 import { defenseOutcomeOf } from '../systems/DefenseBattle';
-import { advancePopulation, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
 import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
 import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
@@ -4495,6 +4495,7 @@ export class GameSession implements AcademyRecordPort {
     private async _claimFirstBattleTickets(): Promise<number> {
         if (this._firstBattleTicketGranted || !this._rewardApi) return 0;
         const claim = firstBattleTicketClaim();
+        await this._awaitRewardReady();
         try {
             const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
             if (isApiFail(res)) {
@@ -4546,6 +4547,7 @@ export class GameSession implements AcademyRecordPort {
         let ok = true;
         // Streak bundle part of this grant only (the streak note shows it, not the day's total)
         let streakAmount = 0;
+        await this._awaitRewardReady();
         for (const claim of claims) {
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
@@ -4582,6 +4584,12 @@ export class GameSession implements AcademyRecordPort {
      * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
      * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
      */
+    /** 這趟出巡盲盒是否已在主存檔的發放紀錄裡（已領記號與入帳同一次存檔）；重開補發前先查 */
+    public hasOutingBoxGrant(seed: string): boolean {
+        const key = outingBoxGrantKey(seed);
+        return this._rewardMeta.grants.some((g) => g.key === key);
+    }
+
     public async claimOutingBox(type: string, amount: number, seed: string, actorId = ''): Promise<number | null> {
         if (!this._rewardApi) return null;
         try {
@@ -4591,9 +4599,12 @@ export class GameSession implements AcademyRecordPort {
             if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
             const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
             const applied = plan?.[0]?.applied?.amount;
-            return typeof applied === 'number' ? applied : amount;
+            const credited = typeof applied === 'number' ? applied : amount;
+            // 入帳後立刻存檔（grant 紀錄隨 rewardMeta 存）；存檔失敗回 null，呼叫端保留待領，重送靠 grantKey 冪等不重發
+            if (this._autoSave && this._save) await this.save();
+            return credited;
         } catch (error) {
-            console.warn('[GameSession] 出巡盲盒入帳例外', error);
+            console.warn('[GameSession] 出巡盲盒入帳或存檔失敗', error);
             return null;
         }
     }
@@ -4606,6 +4617,7 @@ export class GameSession implements AcademyRecordPort {
                 try { await io.invoke('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source }); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
                 continue;
             }
+            await this._awaitRewardReady();
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
                 if (isApiFail(res)) console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`);
@@ -4677,6 +4689,19 @@ export class GameSession implements AcademyRecordPort {
     /** 綁共通 API（PROG-2-9205）：戰後里程碑獎勵經它走 reward.claim */
     public setRewardApi(api: IApiClient | null): void {
         this._rewardApi = api;
+    }
+
+    /** 獎勵表就緒等待（ServiceLoader 綁）：冷啟動讀檔當下表還沒載入，登入類 reward.claim 要先等它，否則回 E321 漏發 */
+    private _rewardReady: (() => Promise<void>) | null = null;
+
+    public setRewardReady(ready: (() => Promise<void>) | null): void {
+        this._rewardReady = ready;
+    }
+
+    /** 載入失敗只記警告，後續 claim 照舊回失敗（不記 grantKey、不標已領） */
+    private async _awaitRewardReady(): Promise<void> {
+        if (!this._rewardReady) return;
+        try { await this._rewardReady(); } catch (error) { console.warn('[GameSession] 獎勵表載入失敗', error); }
     }
 
     /** 任務 base 的權威狀態 port（PROG-2-9209） */
@@ -6295,12 +6320,30 @@ export class GameSession implements AcademyRecordPort {
         return this._cityEconomy.morale;
     }
 
-    /** 出巡結果寫回民心（PROG-2-12586）；夾 0～100，回傳實際增減量 */
-    public applyOutingMorale(delta: number): number {
-        const before = this._cityEconomy.morale;
-        const morale = clampMorale(before + Math.trunc(delta));
-        this._cityEconomy = { ...this._cityEconomy, morale };
-        return morale - before;
+    /** 出巡結果寫回民心（PROG-2-12586）；每季 ±10 上限的累計存在 cityEconomy.outingSeason（同一次存檔），回傳實際增減量 */
+    public applyOutingMorale(delta: number, totalSeasons: number): number {
+        const res = applyOutingMoraleToEconomy(this._cityEconomy, Math.trunc(delta), totalSeasons);
+        this._cityEconomy = res.state;
+        return res.applied;
+    }
+
+    /**
+     * 出巡民心入帳並立刻存檔（本季累計 outingSeason 同一次寫入）：成功才回實際增減量。
+     * 存檔失敗回 null 並退回記憶體變動，呼叫端保留快照下次重算，不會重複加。
+     */
+    public async commitOutingMorale(delta: number, totalSeasons: number): Promise<number | null> {
+        const before = this._cityEconomy;
+        const applied = this.applyOutingMorale(delta, totalSeasons);
+        const after = this._cityEconomy;
+        if (!this._autoSave || !this._save) return applied;
+        try {
+            await this.save();
+            return applied;
+        } catch (error) {
+            console.warn('[GameSession] 出巡民心存檔失敗', error);
+            if (this._cityEconomy === after) this._cityEconomy = before;
+            return null;
+        }
     }
 
     /**

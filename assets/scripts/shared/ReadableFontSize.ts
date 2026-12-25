@@ -36,3 +36,17 @@ export function readableLineHeight(designFontPx: number, designLineHeight: numbe
     if (!(designFontPx > 0) || !(designLineHeight > 0) || readableFontPx <= designFontPx) return designLineHeight;
     return Math.round(designLineHeight * readableFontPx / designFontPx);
 }
+
+export interface FontMemory { size: number; line: number; applied: number }
+
+/**
+ * 把字放大到至少 minFont，並記住原字級：畫面尺寸改變後重套能縮回來
+ * （轉向途中的暫時尺寸算出的大字不會一直留著）。回傳要記住的值。
+ */
+export function raiseFont(label: { fontSize: number; lineHeight: number }, kept: FontMemory | undefined, minFont: number): FontMemory {
+    const base = kept && label.fontSize === kept.applied ? kept : { size: label.fontSize, line: label.lineHeight };
+    const applied = Math.max(base.size, minFont);
+    label.fontSize = applied;
+    label.lineHeight = applied > base.size ? Math.ceil(applied * 1.15) : base.line;
+    return { size: base.size, line: base.line, applied };
+}

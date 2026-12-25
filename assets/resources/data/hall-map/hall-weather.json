@@ -16,7 +16,7 @@
     "weakCountScale": 0.5,
     "reduceMotion": { "countScale": 0.5, "speedScale": 0.6, "flashScale": 0.4 },
     "kinds": {
-      "rain": { "count": { "desktop": 70, "mobile": 32 }, "color": "#BCD2EC", "alpha": { "min": 0.5, "max": 0.85 }, "size": { "min": 105, "max": 157 }, "vx": { "min": 190, "max": 250 }, "vy": { "min": 950, "max": 1250 }, "lineWidth": 4, "swayPx": 0, "swayPeriodSec": 1, "spin": 0 },
+      "rain": { "count": { "desktop": 70, "mobile": 32 }, "color": "#86AEDC", "alpha": { "min": 0.5, "max": 0.85 }, "size": { "min": 105, "max": 157 }, "vx": { "min": 190, "max": 250 }, "vy": { "min": 950, "max": 1250 }, "lineWidth": 7, "swayPx": 0, "swayPeriodSec": 1, "spin": 0 },
       "snow": { "count": { "desktop": 56, "mobile": 28 }, "color": "#FFFFFF", "alpha": { "min": 0.6, "max": 0.95 }, "size": { "min": 13, "max": 24 }, "vx": { "min": -22, "max": 18 }, "vy": { "min": 35, "max": 80 }, "swayPx": 28, "swayPeriodSec": 5, "spin": 0.6 },
       "fog": { "count": { "desktop": 6, "mobile": 3 }, "color": "#E4EAEE", "alpha": { "min": 0.24, "max": 0.34 }, "size": { "min": 700, "max": 1100 }, "vx": { "min": 8, "max": 24 }, "vy": { "min": -2, "max": 2 }, "swayPx": 0, "swayPeriodSec": 9, "spin": 0 },
       "sakura": { "count": { "desktop": 40, "mobile": 20 }, "color": "#F7B6C8", "alpha": { "min": 0.65, "max": 0.95 }, "size": { "min": 13, "max": 24 }, "vx": { "min": 10, "max": 45 }, "vy": { "min": 35, "max": 70 }, "swayPx": 24, "swayPeriodSec": 4.2, "spin": 1.6 },

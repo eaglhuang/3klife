@@ -84,7 +84,8 @@ export function createAmbientWeatherFxSuite(): TestSuite {
         const { rain, snow, sakura, maple } = AMBIENT_CONFIG.kinds;
         assert.inRange(css(rain.size.min), 39.9, 60);
         assert.inRange(css(rain.size.max), 40, 60.1);
-        assert.isTrue((rain.lineWidth ?? 0) >= 4 && rain.alpha.min >= 0.5, 'rain line');
+        assert.inRange(rain.lineWidth ?? 0, 6, 8);
+        assert.isTrue(rain.alpha.min >= 0.5, 'rain alpha');
         for (const style of [snow, sakura, maple]) {
             assert.inRange(css(style.size.min * 2), 9.9, 18);
             assert.inRange(css(style.size.max * 2), 10, 18.4);

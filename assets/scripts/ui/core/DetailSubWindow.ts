@@ -4,11 +4,13 @@
  *
  * - 不綁任何業務資料：戰法、奧義、裝備、狀態圖示都可以傳入同樣的三段文字使用。
  * - 手機記憶體優先：同一個實例只建一次節點，之後只換文字與顯示狀態，不重複 new 節點。
- * - 不載入圖檔：遮罩與面板用 Graphics 畫出，避免多佔圖集。
+ * - 底板、標題列、關閉鈕穿開啟畫面的材質（MaterialPlate）；沒設定或貼圖缺時，沿用 Graphics 畫的面板。
  *
  * Unity 對照：像一個可重用的 Dialog Prefab，Open 時填資料、Close 時 SetActive(false)。
  */
 import { Color, Graphics, Label, Node, UITransform } from 'cc';
+import { MaterialPlate } from '../components/MaterialPlate';
+import { resolveMaterialScope } from './MaterialPlateLogic';
 
 export interface DetailSubWindowContent {
     title: string;
@@ -20,6 +22,10 @@ const PANEL_W = 560;
 const PANEL_H = 640;
 const PADDING = 28;
 const CLOSE_SIZE = 56;
+/** Touch box (44 css px on a phone) and drawn size of the close button, title bar height. */
+const CLOSE_HIT = 116;
+const CLOSE_ART = 72;
+const TITLE_BAR_H = 76;
 const MASK_COLOR = new Color(0, 0, 0, 160);
 const PANEL_COLOR = new Color(30, 26, 20, 245);
 const BORDER_COLOR = new Color(200, 160, 80, 255);
@@ -32,6 +38,7 @@ export class DetailSubWindow {
     private _titleLabel: Label | null = null;
     private _kindLabel: Label | null = null;
     private _bodyLabel: Label | null = null;
+    private _plates: { panel: Node; titleBar: Node; close: Node } | null = null;
 
     /** @param host 要掛載子視窗的父節點（通常是 Canvas），子視窗會蓋在最上層 */
     constructor(private readonly _host: Node) {}
@@ -40,7 +47,8 @@ export class DetailSubWindow {
         return this._root?.active === true;
     }
 
-    open(content: DetailSubWindowContent): void {
+    /** @param opener node of the screen that opens the window; it decides the material. */
+    open(content: DetailSubWindowContent, opener: Node = this._host): void {
         this._ensureBuilt();
         if (!this._root || !this._titleLabel || !this._kindLabel || !this._bodyLabel) return;
         this._titleLabel.string = content.title;
@@ -48,6 +56,16 @@ export class DetailSubWindow {
         this._bodyLabel.string = content.body;
         this._root.active = true;
         this._root.setSiblingIndex(this._host.children.length);
+        this._dress(resolveMaterialScope(opener));
+    }
+
+    /** The window is shared between screens, so the material is applied on every open. */
+    private _dress(material: string | null): void {
+        if (!material || !this._plates) return;
+        const { panel, titleBar, close } = this._plates;
+        MaterialPlate.attach(panel, { material, kind: 'panel', keep: ['DetailTitleBar', 'DetailClose'] });
+        MaterialPlate.attach(titleBar, { material, kind: 'main' });
+        MaterialPlate.attach(close, { material, kind: 'square', width: CLOSE_ART, height: CLOSE_ART });
     }
 
     close(): void {
@@ -61,6 +79,7 @@ export class DetailSubWindow {
         this._titleLabel = null;
         this._kindLabel = null;
         this._bodyLabel = null;
+        this._plates = null;
     }
 
     private _ensureBuilt(): void {
@@ -84,17 +103,21 @@ export class DetailSubWindow {
 
         const halfW = PANEL_W / 2;
         const halfH = PANEL_H / 2;
-        this._titleLabel = this._addLabel(panel, 'DetailTitle', PANEL_W - PADDING * 2 - CLOSE_SIZE, 48, 34, TITLE_COLOR, 'center', 0, halfH - 52);
+        const titleWidth = PANEL_W - PADDING * 2 - CLOSE_HIT * 2 + CLOSE_ART;
+        const titleBar = this._newNode('DetailTitleBar', panel, titleWidth, TITLE_BAR_H);
+        titleBar.setPosition(0, halfH - 52, 0);
+        this._titleLabel = this._addLabel(titleBar, 'DetailTitle', titleWidth - PADDING * 2, 48, 34, TITLE_COLOR, 'center', 0, 0);
         this._kindLabel = this._addLabel(panel, 'DetailKind', PANEL_W - PADDING * 2, 30, 22, KIND_COLOR, 'center', 0, halfH - 100);
         this._bodyLabel = this._addLabel(panel, 'DetailBody', PANEL_W - PADDING * 2, PANEL_H - 200, 24, BODY_COLOR, 'left', 0, halfH - 130, true);
 
         // 關閉鈕：用觸控事件而非 Button，免依賴 Sprite 轉場
-        const close = this._newNode('DetailClose', panel, CLOSE_SIZE, CLOSE_SIZE);
+        const close = this._newNode('DetailClose', panel, CLOSE_HIT, CLOSE_HIT);
         close.setPosition(halfW - PADDING - CLOSE_SIZE / 2, halfH - PADDING - CLOSE_SIZE / 2, 0);
         // Cocos 新建 Label 預設文字是 "label"，這裡必須明確設成關閉符號
         this._addLabel(close, 'DetailCloseLabel', CLOSE_SIZE, CLOSE_SIZE, 40, TITLE_COLOR, 'center', 0, 0).string = '×';
         close.on(Node.EventType.TOUCH_END, () => this.close(), this);
 
+        this._plates = { panel, titleBar, close };
         root.active = false;
     }
 

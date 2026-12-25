@@ -180,6 +180,29 @@ export function starUpRects(L: GeneralDetailLayout): StarUpRects {
     };
 }
 
+/** 適性頁版面：兵種／地形／天氣各一區、一列三欄；高度要塞進資料頁的內容區（見 aptitudeHeight） */
+export const APT = { cols: 3, head: 36, headGap: 6, row: 42, pitch: 48, blockGap: 10, colGap: 10 } as const;
+
+/** 適性頁需要的總高（px）；最壞情況（兵種 7、地形 5、天氣 6）也要比資料頁內容區矮 */
+export function aptitudeHeight(counts: { troops: number; terrain: number; weather: number }): number {
+    const lines = (n: number) => Math.max(1, Math.ceil(n / APT.cols));
+    const block = (n: number) => APT.head + APT.headGap + lines(n) * APT.pitch + APT.blockGap;
+    return block(counts.troops) + block(counts.terrain) + block(counts.weather) + 2 * APT.pitch;
+}
+
+export interface InfoRects { subs: PickerRect[]; body: PickerRect; old: PickerRect }
+/**
+ * 資料頁（只在直屏用，傳 lifePanel 進來）：上排四個子分頁（血統、適性、生涯、身分），中間內容，
+ * 底下「舊版頁」鈕（呼叫原本的 onMore，舊的完整詳情還在）。
+ */
+export function infoRects(L: GeneralDetailLayout): InfoRects {
+    const { x, w } = inside(L);
+    const y = L.panel.y;
+    const subs = row(x, w, 4, y + 22, 72, 10);
+    const old: PickerRect = { x, y: y + L.panel.h - 112, w, h: 88 };
+    return { subs, body: { x, y: y + 118, w, h: old.y - 16 - (y + 118) }, old };
+}
+
 export interface StageRects { head: PickerRect; steps: PickerRect[]; needHead: PickerRect; needs: PickerRect[]; note: PickerRect }
 export function stageRects(L: GeneralDetailLayout): StageRects {
     const { x, w } = inside(L);
@@ -367,8 +390,8 @@ export function heroRects(L: GeneralDetailLayout): HeroRects {
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
         rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),
-        // 右緣收在框內（406→398），鈕距 14
-        side: Array.from({ length: 5 }, (_, i) => at(354, 174 + i * 58, 44, 44)),
+        // 右緣收在框內（406→398）；最多六顆（資料、技能、關係、故事、送禮、更多），每顆隔 6，最下一顆離「下一位」鈕還有空
+        side: Array.from({ length: 6 }, (_, i) => at(354, 170 + i * 50, 44, 44)),
         prev: at(14, 420, 44, 44), next: at(354, 478, 44, 44),
         aptitudes: Array.from({ length: 4 }, (_, i) => low(28 + i * 46, 516, 44, 24)),
         stats: Array.from({ length: 5 }, (_, i) => low(10 + i * 79.2, 686, 75.2, 80)),

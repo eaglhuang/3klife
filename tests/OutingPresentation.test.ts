@@ -1,6 +1,8 @@
 /**
  * OutingPresentation.test.ts — 出巡畫面純資料（判定屬性、路程點數、流派配圖）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { STAT_ICONS } from '../assets/scripts/shared/StatIconConfig';
 import { powerAttrOf, routePoints, topAttrOf, OUTING_FAMILY_ART, OUTING_ATTR_ICON } from '../assets/scripts/core/outing/OutingPresentation';
@@ -29,6 +31,16 @@ export function createOutingPresentationSuite(): TestSuite {
         assert.equals(true, OUTING_ATTR_ICON.cha.indexOf('stat_cha') >= 0);
         assert.equals(STAT_ICONS.find(s => s.id === 'cha')!.icon, OUTING_ATTR_ICON.cha);
         assert.equals(true, OUTING_FAMILY_ART.H.length > 0 && OUTING_FAMILY_ART.M.length > 0);
+    });
+
+    suite.test('出巡配圖與屬性圖示路徑都對應到 assets/resources 內的實體圖檔', () => {
+        // 載入端 resources 路徑（不含副檔名、不含 /spriteFrame 或 /texture）必須有圖檔，否則畫面會留空框
+        const root = path.resolve(__dirname, '..', 'assets', 'resources');
+        const exists = (p: string) => ['.png', '.jpg'].some(ext => fs.existsSync(path.join(root, p + ext)));
+        const toFile = (p: string) => p.replace(/\/(spriteFrame|texture)$/, '');
+        for (const p of [OUTING_FAMILY_ART.H, OUTING_FAMILY_ART.M, ...Object.values(OUTING_ATTR_ICON)]) {
+            assert.equals(true, exists(toFile(p)), `missing art: ${p}`);
+        }
     });
 
     return suite;

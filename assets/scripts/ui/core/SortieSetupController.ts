@@ -28,7 +28,6 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
-import { peekOrientation } from './OrientationManager';
 import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
@@ -53,7 +52,7 @@ import {
     type SortieRosterRecord,
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
-import { battlePowerText, powerStatText } from '../../core/systems/StatLayers';
+import { battlePowerText, powerStatDisplay } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -282,7 +281,7 @@ export class SortieSetupController {
             pickLeadLabel: t('sortie.commander.pick'),
             deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
             pickDeckLabel: t('sortie.deck.pick'),
-            tallyOverviewLabel: t('ui.tally.overview.open'),
+            tallyOverviewLabel: this._tr('ui.tally.overview.open', '虎符總覽'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: t('sortie.none'),
             strategistInfo: t('sortie.strategist.info'),
@@ -316,6 +315,7 @@ export class SortieSetupController {
             // 舊「一鍵推薦編制」鈕已併入一鍵最佳陣容：節點保留隱藏（LobbyScene 仍綁定 btnRecommend，刪節點會開窗 throw）
             btnRecommend: false,
             sortieEmptyHint: commander === null,
+            btnTallyOverview: commander !== null,
             btnToggleSceneGambit: false,
         };
         const enabled: Record<string, boolean> = {
@@ -323,8 +323,6 @@ export class SortieSetupController {
             btnToggleSceneGambit: true,
             btnPickLead: true,
             btnPickDeck: true,
-            // 虎符總覽入口只在直版顯示（總覽為直版頁）
-            btnTallyOverview: peekOrientation() === 'portrait' && commander !== null,
             btnBestLineup: this._canBestLineup(),
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
@@ -342,8 +340,8 @@ export class SortieSetupController {
         }
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
-        texts.sortieCommander = t('sortie.commander', commander.name, powerStatText(commander, 'lea', t) ?? '0');
-        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatText(commander, 'str', t) ?? '0', powerStatText(commander, 'int', t) ?? '0', powerStatText(commander, 'lea', t) ?? '0', powerStatText(commander, 'pol', t) ?? '0');
+        texts.sortieCommander = t('sortie.commander', commander.name, powerStatDisplay(commander, 'lea', t) ?? '0');
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatDisplay(commander, 'str', t) ?? '0', powerStatDisplay(commander, 'int', t) ?? '0', powerStatDisplay(commander, 'lea', t) ?? '0', powerStatDisplay(commander, 'pol', t) ?? '0');
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;

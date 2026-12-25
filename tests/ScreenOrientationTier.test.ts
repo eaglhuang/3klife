@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, canReloadHall, mayApplyHallOrientation, mayRotateDuringOpening, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -24,6 +24,12 @@ export function createScreenOrientationTierSuite(): TestSuite {
         // 武將閒聊泡泡不算子畫面，轉向時不等它消失；泡泡加彈窗仍要等
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'AvatarTalkBubble']), true);
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'AvatarTalkBubble', 'DailyReportHost']), false);
+    });
+    suite.test('rotation reload waits for mounts, the opening and any sub screen', () => {
+        assert.equal(canReloadHall(true, false, IDLE_ACTIVE), true);
+        assert.equal(canReloadHall(false, false, IDLE_ACTIVE), false);
+        assert.equal(canReloadHall(true, true, IDLE_ACTIVE), false);
+        assert.equal(canReloadHall(true, false, [...IDLE_ACTIVE, 'YouthPickHost']), false);
     });
     suite.test('直屏彈窗宿主不會被遮罩擋住，遮罩自己標 portrait', () => {
         for (const n of [...LOBBY_POPUP_HOST_ORDER, 'DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']) assert.notEqual(tierOf(n), 'landscape', n);
@@ -89,6 +95,25 @@ export function createScreenOrientationTierSuite(): TestSuite {
             }
         }
         assert.ok(!Object.values(SCREEN_TIERS).includes('landscape'));
+    });
+
+    suite.test('轉向：會自己換版面的畫面開著時照樣套用新方向；其他子畫面仍按住舊尺寸', () => {
+        const names = ['Background', 'LobbyHallHost', 'SortieSetupHost'];
+        const sortie = (n: string): boolean => n === 'SortieSetupHost';
+        assert.equal(mayApplyHallOrientation(true, names, 'landscape'), false);
+        assert.equal(mayApplyHallOrientation(true, names, 'landscape', undefined, sortie), true);
+        assert.equal(mayApplyHallOrientation(true, names, 'portrait', undefined, sortie), true);
+        assert.equal(mayApplyHallOrientation(false, names, 'landscape', undefined, sortie), true);
+        // 實包根因：編制頁底下還開著出身頁，蓋住的頁面不該擋轉向
+        assert.equal(mayApplyHallOrientation(true, ['Background', 'OriginPickPage', 'LobbyHallHost', 'SortieSetupHost'], 'portrait', undefined, sortie), true);
+        assert.equal(mayApplyHallOrientation(true, [...names, 'OpeningIntroHost'], 'landscape', undefined, sortie), false);
+    });
+
+    suite.test('開場流程中：只有最上面那頁自己會換版面（首戰前的編制）才跟著轉，其他開場步驟照舊按住', () => {
+        const sortie = (n: string): boolean => n === 'SortieSetupHost';
+        assert.equal(mayRotateDuringOpening(['Background', 'LobbyHallHost', 'SortieSetupHost'], sortie), true);
+        assert.equal(mayRotateDuringOpening(['Background', 'LobbyHallHost', 'SortieSetupHost', 'OpeningIntroHost'], sortie), false);
+        assert.equal(mayRotateDuringOpening(['Background', 'LobbyHallHost'], sortie), false);
     });
 
     return suite;

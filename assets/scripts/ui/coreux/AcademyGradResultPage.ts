@@ -44,6 +44,8 @@ export class AcademyGradResultPage {
             }, (action) => this.onAction(action));
             // 轉向：直式重畫手機版、橫屏收起（不畫舊橫版）；面板與頁碼保留，不重置
             this._page.node.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._applyOrientation(); });
+            // 收起的節點收不到自己的尺寸事件，轉回直式要靠父節點
+            parent.on?.(Node.EventType.SIZE_CHANGED, this._onParentResize, this);
         }
         this._open = true;
         this._view = data;
@@ -54,6 +56,10 @@ export class AcademyGradResultPage {
         this._page.show();
         this._page.render();
         return true;
+    }
+
+    private _onParentResize(): void {
+        if (this._open && this._page?.node.isValid && !this._page.node.active) this._applyOrientation();
     }
 
     private _applyOrientation(): void {

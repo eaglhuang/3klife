@@ -128,7 +128,7 @@ interface GroundShadowRig {
   lastAlpha: number;
 }
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
-import { keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
+import { keepNameplateForKeyStatus, keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
@@ -570,23 +570,35 @@ export class UnitRenderer extends Component {
     this.unitViews.forEach((view, unitId) => {
       if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) {
         this.stopDeathTweens(unitId);
-        if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
-        this.releaseGroundShadow(unitId);
-        view.worldNode.destroy();
-        view.labelNode.destroy();
-        this.spineUnits.remove(unitId);
-        this.generalStandees.remove(unitId);
-        this.placeholders.hide(unitId);
-        if (view.persistKind) { this.tacticVfx.loopRelease(unitId, true); this.persistDirty = true; } // 陣亡：循環立即回收（PROG-2-10253）
-        this.unitViews.delete(unitId);
-        this.carriedUnits.delete(unitId);
-        this.splashTimers.delete(unitId);
-        this.generalDashes.delete(unitId);
+        this.removeUnitView(unitId, view);
       }
     });
 
     this.updateGeneralViews(state);
     this.syncTileBuffViews(state);
+  }
+
+  private removeUnitView(unitId: string, view: NonNullable<ReturnType<typeof this.unitViews.get>>): void {
+    this.stopDeathTweens(unitId);
+    if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+    this.releaseGroundShadow(unitId);
+    view.worldNode.destroy();
+    view.labelNode.destroy();
+    this.spineUnits.remove(unitId);
+    this.generalStandees.remove(unitId);
+    this.placeholders.hide(unitId);
+    if (view.persistKind) { this.tacticVfx.loopRelease(unitId, true); this.persistDirty = true; } // 陣亡：循環立即回收（PROG-2-10253）
+    this.unitViews.delete(unitId);
+    this.carriedUnits.delete(unitId);
+    this.splashTimers.delete(unitId);
+    this.generalDashes.delete(unitId);
+  }
+
+  /** 陣亡部隊歸隊：死亡演出留下的舊節點立刻回收，下一次重繪才會重建 */
+  public resetDeadUnitView(unitId: string): void {
+    const view = this.unitViews.get(unitId);
+    if (view) this.removeUnitView(unitId, view);
+    this.dyingUnits.delete(unitId);
   }
 
   private getBattleSurfaceLift(): number {
@@ -2966,7 +2978,7 @@ export class UnitRenderer extends Component {
       let hasDebuff = false;
       const kinds = view.statusKinds;
       if (kinds) for (let i = 0; i < kinds.length; i++) { if (STATUS_ICON_DEFS[kinds[i]].isDebuff) { hasDebuff = true; break; } }
-      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff);
+      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff) || keepNameplateForKeyStatus(kinds);
       this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id), keep));
     });
     this.generalViews.forEach((view, faction) => {

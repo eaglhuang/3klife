@@ -9,7 +9,7 @@
  * 配色集中在下方常數（取自生活打工面板的紙色與墨色）；不用橘色做進度或跳字。
  * 面板節點名稱固定，重複 show 會先拆掉舊的。
  */
-import { Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { BlockInputEvents, Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
 import { applyAvatarKeepRatio } from '../components/AvatarContain';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from '../mission/MissionIconModel';
@@ -106,6 +106,8 @@ export interface OutingPanelView {
     team?: ReadonlyArray<{ id: string; name: string }>;
     /** 路線圖（總結頁）：依序連線的節點；success 決定節點顏色 */
     route?: ReadonlyArray<{ text: string; success: boolean }>;
+    /** 開獎面板：蓋一層吃點擊的遮罩，點擊不穿到後面的按鈕（隨面板拆掉） */
+    blockInput?: boolean;
 }
 
 /** 內文高度（粗估：每行字數＝寬度／字級，含換行） */
@@ -145,6 +147,7 @@ export class OutingPanel {
 
     public show(title: string, body: string, buttons: readonly OutingPanelButton[], view: OutingPanelView = {}): void {
         this.hide();
+        if (view.blockInput) this._mask = this._addBlocker();
         const hostW = this._host.getComponent(UITransform)?.width ?? MAX_WIDTH;
         const W = Math.min(MAX_WIDTH, Math.max(280, hostW - SIDE_MARGIN * 2));
         const corners = buttons.filter((b) => b.corner);
@@ -209,7 +212,22 @@ export class OutingPanel {
 
     public hide(): void {
         if (this._panel?.isValid) this._panel.destroy();
+        if (this._mask?.isValid) this._mask.destroy();
         this._panel = null;
+        this._mask = null;
+    }
+
+    private _mask: Node | null = null;
+
+    /** 全寬遮罩：只吃點擊，不畫東西；加在面板之前，所以面板上的按鈕仍可點 */
+    private _addBlocker(): Node {
+        const node = new Node('outingBlocker');
+        node.layer = this._host.layer;
+        node.parent = this._host;
+        const size = this._host.getComponent(UITransform);
+        node.addComponent(UITransform).setContentSize(size?.width ?? MAX_WIDTH, size?.height ?? MAX_WIDTH * 2);
+        node.addComponent(BlockInputEvents);
+        return node;
     }
 
     /** 一列選項：左頭像／縮圖、中間文字（主字＋副字）、右屬性圖示；整列可點 */
@@ -295,7 +313,7 @@ export class OutingPanel {
 
     private _reward(parent: Node, icon: MissionIcon, x: number, y: number, size: number): void {
         const node = this._box('rewardIcon', x, y, size, size, this.C.inkOnPrimary, null, parent, 0);
-        const sprite = node.addComponent(Sprite);
+        const sprite = this._spriteOn(node, size, size);
         void rewardFrame(icon).then((frame) => {
             if (!frame || !node.isValid) return;
             applyAvatarKeepRatio(sprite, frame, { w: size, h: size });
@@ -304,11 +322,23 @@ export class OutingPanel {
 
     private _image(parent: Node, path: string, x: number, y: number, w: number, h: number, name: string): void {
         const node = this._box(name, x, y, w, h, this.C.imageBack, null, parent, 0);
-        const sprite = node.addComponent(Sprite);
-        resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => {
-            if (err || !frame || !node.isValid) return;
+        const sprite = this._spriteOn(node, w, h);
+        // 走統一資源層（與統一領獎同款）：會補 texture 路徑，單純 /spriteFrame 讀不到時不留空框
+        services().resource.loadSpriteFrame(path).then((frame) => {
+            if (!node.isValid) return;
             applyAvatarKeepRatio(sprite, frame, { w, h });
+        }).catch(() => {
+            if (node.isValid) node.active = false;
         });
+    }
+
+    /** 圖要掛在子節點：一個節點只畫得出一個渲染元件，跟底色 Graphics 同節點時圖不會出現 */
+    private _spriteOn(box: Node, w: number, h: number): Sprite {
+        const node = new Node('art');
+        node.layer = box.layer;
+        node.parent = box;
+        node.addComponent(UITransform).setContentSize(w, h);
+        return node.addComponent(Sprite);
     }
 
     private _button(parent: Node, name: string, x: number, y: number, w: number, h: number,

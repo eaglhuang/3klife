@@ -70,7 +70,7 @@ import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { markReturnFromBattle } from '../../core/systems/PostBattleQuietGate';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
-import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
+import { applyQaGeneralStartHp, applyQaPlayerUltimate, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
 import { installQaBattleHooks, QA_BATTLE_HOOK_NAMES, QA_END_TURN_TRACE_LIMIT, releaseQaGlobals, snapshotQaGlobals } from '../../core/systems/QaBattleHooks';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
@@ -364,6 +364,8 @@ export class BattleScene extends Component {
       );
       // QA 直進入口可指定主將開場生命（PROG-2-9391）；正式入口不帶參數，這行不會動任何東西
       applyQaGeneralStartHp(battleParams, pg, eg);
+      // QA 直進入口可指定我方奧義並補滿 SP（拍片／實點用）；正式入口不帶參數
+      applyQaPlayerUltimate(battleParams, pg);
       // QA 直進入口可指定我方主將進場名聲，驗證戰中升階（PROG-2-9394）；正式入口不帶參數
       const qaFame = qaPlayerStartFame(battleParams);
       if (qaFame !== null) this.ctrl.overrideBattleFame(Faction.Player, qaFame);
@@ -502,6 +504,10 @@ export class BattleScene extends Component {
           goHome: () => this._phoneBoard?.goHome(),
           commander: () => {
             const general = this.ctrl?.state.playerGeneral;
+            return general ? { generalId: general.id, name: general.name } : null;
+          },
+          enemyCommander: () => {
+            const general = this.ctrl?.state.enemyGeneral;
             return general ? { generalId: general.id, name: general.name } : null;
           },
           ultimateHelp: () => {

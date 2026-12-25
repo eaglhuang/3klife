@@ -19,5 +19,14 @@ export function createTallyOverviewLayoutSuite(): TestSuite {
         });
     }
 
+    suite.test('橫式：四欄、不超出畫面與安全區', () => {
+        const grid = layoutTallyOverview({ width: 2340, height: 1080, safeTop: 20, safeBottom: 40, count: 8 });
+        for (const cell of grid.cells) {
+            assert.isTrue(Math.abs(cell.x) + cell.width / 2 <= 1170);
+            assert.isTrue(cell.y - cell.height / 2 >= -540 + 40);
+            assert.isTrue(cell.height >= 300);
+        }
+    });
+
     return suite;
 }

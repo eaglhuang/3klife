@@ -78,7 +78,8 @@ export function dressLayoutButton(button: Node, kind: 'primary' | 'secondary', c
     for (const other of button.children) other.active = other === plate || other === note;
     plate.setSiblingIndex(0);
     plate.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height, 0);
-    PremiumButton.attach(plate, { kind, text: caption, width: box.width, height: box.height, interactive: false });
+    // The caption is already translated, so it goes in as the fallback of a key no table has
+    PremiumButton.attach(plate, { kind, text: { key: 'ui.gacha.ten.resolved_caption', zhTW: caption }, width: box.width, height: box.height, interactive: false });
     if (!note) return;
     // The cost line sits under the plate, in the blank bottom strip
     const widget = note.getComponent(Widget);
@@ -190,7 +191,7 @@ export interface GachaTenDialogOptions {
     readonly onYes: () => void;
 }
 
-/** Card with two big buttons. Returns its node; it removes itself on the first button tap. */
+/** Card with two big sides, each with a button. Returns its node; it removes itself on the first tap on a side. */
 export function openTenConfirm(screen: Node, options: GachaTenDialogOptions): Node {
     const { model } = options;
     const root = child(screen, 'TenConfirm', COVER, COVER);
@@ -217,15 +218,18 @@ export function openTenConfirm(screen: Node, options: GachaTenDialogOptions): No
         box(picture, 280, 280, 36, new Color(36, 78, 170, 255), soft);
         mark(panel, yes, 130, 40);
         text(panel, view.caption, 36, Color.WHITE, -100, 420);
+        const pick = (): void => {
+            if (done) return;
+            done = true;
+            root.destroy();
+            if (yes) options.onYes();
+        };
+        // The whole side answers, picture and caption included; a tap on the button bubbles here, hence the guard
+        panel.on(Node.EventType.TOUCH_END, pick);
         const button = child(panel, 'Button', 400, 160, 0, -235);
         PremiumButton.attach(button, {
             kind: yes ? 'secondary' : 'primary', text: view.button, width: 400, height: 160,
-            onClick: () => {
-                if (done) return;
-                done = true;
-                root.destroy();
-                if (yes) options.onYes();
-            },
+            onClick: pick,
         });
         return picture;
     };
