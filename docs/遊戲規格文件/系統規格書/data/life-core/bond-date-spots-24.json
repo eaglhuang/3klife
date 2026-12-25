@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "pack": "核心-4",
+    "title": "結義與姻緣約會地點 24 個（地點／季節／活動／小意外）",
+    "count": 24,
+    "rules": "零台詞、成年端莊、結義與姻緣各 12 個、四季均衡、無簡體字"
+  },
+  "spots": [
+    { "id": "dt_sw_01", "line": "sworn", "season": "春", "place": "城郊堤岸", "activity": "並肩放風箏比賽誰飛得穩", "accident": "線纏上柳枝兩人合力解開半天" },
+    { "id": "dt_sw_02", "line": "sworn", "season": "春", "place": "小酒肆靠窗", "activity": "溫一壺春酒配鹽豆聊近況", "accident": "鄰桌喝嗨差點把酒壺遞錯過來" },
+    { "id": "dt_sw_03", "line": "sworn", "season": "春", "place": "校場邊", "activity": "拿木槍輕鬆對練三回合", "accident": "腳滑同時坐在沙地上笑出聲" },
+    { "id": "dt_sw_04", "line": "sworn", "season": "夏", "place": "竹廊涼棚", "activity": "擺開棋盤大戰兩局", "accident": "突來陣雨把邊角棋子打濕一顆" },
+    { "id": "dt_sw_05", "line": "sworn", "season": "夏", "place": "碼頭夜市", "activity": "沿路試吃涼粉與烤餅", "accident": "搶最後一碗涼粉只好剪刀猜拳" },
+    { "id": "dt_sw_06", "line": "sworn", "season": "夏", "place": "河畔渡口", "activity": "吹江風數來往貨船", "accident": "有隻野鴨游近差點濺濕靴尖" },
+    { "id": "dt_sw_07", "line": "sworn", "season": "秋", "place": "山道高坡", "activity": "登高遠眺雲海與秋葉", "accident": "風太大把草帽吹滾下矮坡" },
+    { "id": "dt_sw_08", "line": "sworn", "season": "秋", "place": "說書茶館", "activity": "佔住前排邊喝茶邊拍桌", "accident": "說書先生突然拿兩人當例子" },
+    { "id": "dt_sw_09", "line": "sworn", "season": "秋", "place": "鐵匠鋪旁", "activity": "觀摩新鍛器具順便挑小物", "accident": "火星飄出嚇得兩人同時退半步" },
+    { "id": "dt_sw_10", "line": "sworn", "season": "冬", "place": "羊肉湯攤", "activity": "捧著大碗熱湯暖手聊天", "accident": "湯氣太濃兩人眼鏡似的睜不開" },
+    { "id": "dt_sw_11", "line": "sworn", "season": "冬", "place": "雪中廣場", "activity": "比賽堆一尊最威武的雪人", "accident": "裝上去的樹枝手臂歪成揮手姿勢" },
+    { "id": "dt_sw_12", "line": "sworn", "season": "冬", "place": "靜室爐火邊", "activity": "復盤這一年發生的趣事", "accident": "烤橘子差點忘在炭邊烤焦一角" },
+
+    { "id": "dt_mr_01", "line": "marriage", "season": "春", "place": "桃花巷廊下", "activity": "並肩散步欣賞剛開的淺粉花", "accident": "一陣春風把花瓣吹落在彼此袖口" },
+    { "id": "dt_mr_02", "line": "marriage", "season": "春", "place": "繪花紙傘攤", "activity": "一起挑選出遊適用的素雅紙傘", "accident": "兩人同時指中同一柄蘭葉圖案" },
+    { "id": "dt_mr_03", "line": "marriage", "season": "春", "place": "書齋小院", "activity": "安靜讀詩與交換壓葉書籤", "accident": "窗台橘貓跳下來壓住攤開書頁" },
+    { "id": "dt_mr_04", "line": "marriage", "season": "夏", "place": "荷塘木橋", "activity": "傍晚微風裡看荷花輕晃", "accident": "急雨忽來共撐一把傘慢步回去" },
+    { "id": "dt_mr_05", "line": "marriage", "season": "夏", "place": "七夕夜市", "activity": "逛燈謎攤並肩賞河邊紙燈", "accident": "猜謎卡關只好相視微笑求助攤主" },
+    { "id": "dt_mr_06", "line": "marriage", "season": "夏", "place": "茶館二樓窗", "activity": "靜享清甜梅飲聽樓下弦音", "accident": "點心盤最後一塊彼此客氣讓了三回" },
+    { "id": "dt_mr_07", "line": "marriage", "season": "秋", "place": "菊花長廊", "activity": "賞秋菊順便談起各自家鄉", "accident": "不小心把兩家菊名念反互相糾正" },
+    { "id": "dt_mr_08", "line": "marriage", "season": "秋", "place": "中秋石亭", "activity": "分嚐剛出模的溫熱月餅賞月", "accident": "雲朵遮月片刻反而多了安靜默契" },
+    { "id": "dt_mr_09", "line": "marriage", "season": "秋", "place": "柑橘果園邊", "activity": "挑選香甜果實帶回府中", "accident": "一顆圓橘子滾進草叢找了半天" },
+    { "id": "dt_mr_10", "line": "marriage", "season": "冬", "place": "臘八燈街", "activity": "慢步逛暖橘燈籠長街", "accident": "熱糕燙嘴兩人同時扇風微笑" },
+    { "id": "dt_mr_11", "line": "marriage", "season": "冬", "place": "雪後古橋", "activity": "踩著乾淨薄雪聽河水緩流", "accident": "橋面微滑及時禮貌扶穩彼此衣袖" },
+    { "id": "dt_mr_12", "line": "marriage", "season": "冬", "place": "廳堂暖爐旁", "activity": "喝溫茶寫下新年簡單的願望", "accident": "墨滴暈開一個圓點乾脆畫成小花" }
+  ]
+}
