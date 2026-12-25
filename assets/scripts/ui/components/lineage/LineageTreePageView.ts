@@ -108,13 +108,15 @@ export function paintLineageCard(root: Node, nodeName: string, content: LineageC
 
     const inner = width - 12;
     const top = height * 0.28;
-    const name = lineageLabel(cellNode, 'Name', 0, height * 0.12, inner, height * 0.3, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
+    const line = height / 4;
+    const slots = !!size.slots;
+    const name = lineageLabel(cellNode, 'Name', 0, slots ? line * 0.5 : height * 0.12, inner, slots ? line : height * 0.3, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
     name.string = content.empty ? '' : content.name;
 
-    const title = lineageLabel(cellNode, 'Title', 0, top, inner, height * 0.2, subFont, TEXT_TITLE);
+    const title = lineageLabel(cellNode, 'Title', 0, slots ? line * 1.5 : top, inner, slots ? line : height * 0.2, subFont, TEXT_TITLE);
     title.string = content.title;
 
-    const summary = lineageLabel(cellNode, 'Summary', 0, -height * 0.26, inner, height * 0.3, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
+    const summary = lineageLabel(cellNode, 'Summary', 0, slots ? -line * 0.5 : -height * 0.26, inner, slots ? line : height * 0.3, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
     summary.string = content.summary;
     dressLineageTitan(cellNode, 'plate', ['Frame']);
     return cellNode;

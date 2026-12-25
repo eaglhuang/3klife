@@ -21,10 +21,12 @@ import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type Lineag
 import { graduationTitleNameKeyOf } from '../../../core/systems/nurture/AcademyGraduationTitle';
 import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeacherGratitude';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
-import { lineageCellCenter, lineagePageMetrics, type LineageCellSize, type LineagePageMetrics } from './LineageTreeCellLayout';
+import { lineageCellCenter, lineageHouseRows, lineagePageMetrics, type LineageCellSize, type LineagePageMetrics } from './LineageTreeCellLayout';
 import { resolveMaterialScope } from '../../core/MaterialPlateLogic';
 import { lineageCardDrawEntry } from './LineageCardDrawEntry';
-import { dojoCandidateRowsFromSession, paintDojoCandidates } from './LineageDojoCandidates';
+import { dojoCandidateLines, dojoCandidateRowsFromSession, paintDojoCandidates } from './LineageDojoCandidates';
+import { LifeFindButton, type LifeFindButtonHandle } from '../../life/cocos/LifeFindButton';
+import { findButtonSize, unitOf } from '../../life/LifeFindButtonLayout';
 import { isLineageDojoPageShown } from '../general-detail/DetailFindButtonRule';
 import {
     addLineageNode, dressLineageTitan, drawLineageFrame, formatLineageText, LINEAGE_TITAN_TEXT, lineageLabel, paintLineageCard, paintLineageTreePage,
@@ -69,6 +71,8 @@ export interface LineagePagesContent {
     onDojoPageChange?: (shown: boolean) => void;
     /** 「返回」：只有直拿版面畫（左區蓋滿畫面時的出口） */
     onBack?: () => void;
+    /** 道場頁與道場名單右下的「找人」鈕（生活層共用外觀）；左區蓋住宿主，所以由本頁自己掛 */
+    onFindPerson?: () => void;
 }
 
 /** 看其他道場：名單頁碼；dojoId 有值＝看詳情（rows／summary 為非同步載入結果，null＝載入中） */
@@ -141,7 +145,8 @@ function paintGratitudeLine(card: Node, text: string, size: LineageCellSize): vo
     }
     const height = Math.max(size.height * 0.12, Math.min(size.subFont * 1.3, size.height * 0.18));
     const ink = resolveMaterialScope(card) === 'titan' ? LINEAGE_TITAN_TEXT : GRATITUDE_COLOR;
-    const label = lineageLabel(card, 'Gratitude', 0, -size.height * 0.48 + height / 2, size.width - 12, height, size.subFont, ink);
+    const y = size.slots ? -size.height * 0.375 : -size.height * 0.48 + height / 2;
+    const label = lineageLabel(card, 'Gratitude', 0, y, size.width - 12, height, size.subFont, ink);
     label.string = text;
     label.node.active = true;
 }
@@ -177,14 +182,24 @@ function paintHousePage(root: Node, body: Node, state: PagesState, metrics: Line
         graduationTitleKeyFor(selfId),
         gratitudeLineFor(selfId),
     );
-    const size = metrics.cell;
+    const candidates = dojoCandidateRowsFromSession();
+    const pagedRows = new Set(layout.pagers.map((p) => p.row));
+    // 直拿：名單疊在子女排下面；橫拿：放父母排右側空欄
+    const maxShown = metrics.portrait ? 2 : 3;
+    const lines = dojoCandidateLines(candidates.length, maxShown);
+    const candidateFont = metrics.portrait ? metrics.hintFont : 26;
+    const candidatesH = Math.round(candidateFont * 1.3) * lines;
+    const rows = lineageHouseRows(height, metrics.cell.height, metrics.pagerH, pagedRows.has('spouse'), pagedRows.has('child'), metrics.portrait ? candidatesH : 0);
+    const size = { ...metrics.cell, height: rows.cardH, slots: true };
+    const rowY = (nodeName: string): number => nodeName.startsWith('Parent_') ? rows.parentY : nodeName.startsWith('Child_') ? rows.childY : rows.selfY;
 
     for (const name of HOUSE_CARD_NAMES) {
         const node = body.getChildByName(name);
         if (node) node.active = false;
     }
     for (const card of layout.cards) {
-        const { x, y } = lineageCellCenter(card.xFrac, card.yFrac, width, height, metrics.reserve);
+        const { x } = lineageCellCenter(card.xFrac, card.yFrac, width, height, metrics.reserve);
+        const y = rowY(card.nodeName);
         const node = paintLineageCard(body, card.nodeName, {
             empty: card.empty,
             gender: card.gender,
@@ -208,11 +223,16 @@ function paintHousePage(root: Node, body: Node, state: PagesState, metrics: Line
         const pager = shown.get(row);
         button.active = !!pager;
         if (!pager) continue;
-        const { x, y } = lineageCellCenter(pager.xFrac, pager.yFrac, width, height, metrics.reserve);
+        const { x } = lineageCellCenter(pager.xFrac, pager.yFrac, width, height, metrics.reserve);
+        const y = row === 'spouse' ? rows.spousePagerY : rows.childPagerY;
         const text = formatLineageText({ key: 'lineage.house.more', params: { page: pager.page + 1, total: pager.pageCount } }, translate);
         paintButton(button, text, x, y, size.width * 1.4, metrics.pagerH, false);
     }
-    paintDojoCandidates(body, dojoCandidateRowsFromSession(), width, height, translate);
+    const column = (1 - metrics.reserve) * 0.25 * width;
+    const side = lineageCellCenter(0.875, 0, width, height, metrics.reserve).x;
+    paintDojoCandidates(body, candidates, metrics.portrait
+        ? { x: 0, y: rows.candidatesY, width: width - 48, height: candidatesH, font: candidateFont, maxShown }
+        : { x: side, y: rows.parentY, width: column - 8, height: candidatesH, font: candidateFont, maxShown }, translate);
 }
 
 /** 拜訪次數接到目前存檔（session.dojoVisitCounts／recordDojoVisit）；道場畫面用 localFakeDojoPort(dojoVisitStoreFromSession()) */
@@ -474,7 +494,8 @@ function render(root: Node): void {
     dressLineageTitan(sheet, 'panel');
     const textInk = resolveMaterialScope(root) === 'titan' ? LINEAGE_TITAN_TEXT : TEXT_OFF;
 
-    const metrics = lineagePageMetrics(width, height);
+    const findShown = !!state.content.onFindPerson && isLineageDojoPageShown(state.tab, !!state.browse);
+    const metrics = lineagePageMetrics(width, height, findShown);
     const { tabH, footerH, reserve, portrait } = metrics;
     const bodyH = height - tabH - footerH;
     const bodyY = (footerH - tabH) / 2;
@@ -530,18 +551,51 @@ function render(root: Node): void {
     // 直拿頁尾三等分：返回／抽傳承卡／看其他道場；橫拿沿用右下兩顆
     const third = (width - 64) / 3;
     const footerY = -height / 2 + metrics.footerButtonY;
-    const buttonW = portrait ? third : width * 0.22;
+    const buttonW = portrait ? third : width * (findShown ? 0.16 : 0.22);
+    // 找人鈕固定在右下角：橫拿時另外兩顆往左讓位
+    const find = findButtonSize(width, height);
+    const beside = findShown && !portrait;
+    const browseX = beside ? width / 2 - 14 * unitOf(width, height) - find.w - 16 - buttonW / 2 : portrait ? third + 16 : width * 0.36;
+    const drawX = beside ? browseX - buttonW - 16 : portrait ? 0 : width * 0.12;
     if (backButton.active) paintButton(backButton, translate('common.back'), -third - 16, footerY, buttonW, metrics.footerButtonH, false);
-    if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), portrait ? third + 16 : width * 0.36, footerY, buttonW, metrics.footerButtonH, false);
+    if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
     // 抽傳承卡在「看其他道場」左邊，避免重疊
-    if (drawEntry.visible) paintButton(drawNode, drawEntry.label, portrait ? 0 : width * 0.12, footerY, buttonW, metrics.footerButtonH, false);
+    if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
 
-    const footer = lineageLabel(root, 'ClanLine', portrait ? 0 : (reserve / 2) * width - width * 0.2, -height / 2 + metrics.clanY,
-        portrait ? width - 48 : width * 0.4, portrait ? metrics.footerFont * 1.4 : footerH, metrics.footerFont, textInk);
+    // 門第文字讓出找人鈕：直拿同一列靠左，橫拿靠左緣到抽傳承卡之前
+    let clanX = portrait ? 0 : (reserve / 2) * width - width * 0.2;
+    let clanW = portrait ? width - 48 : width * 0.4;
+    if (findShown) {
+        const right = portrait ? width / 2 - 14 * unitOf(width, height) - find.w - 16 : drawX - buttonW / 2 - 16;
+        clanW = Math.max(0, right - (-width / 2 + 24));
+        clanX = -width / 2 + 24 + clanW / 2;
+    }
+    const footer = lineageLabel(root, 'ClanLine', clanX, -height / 2 + metrics.clanY,
+        clanW, portrait || findShown ? metrics.footerFont * 1.4 : footerH, metrics.footerFont, textInk);
     footer.string = clanName ? formatLineageText({ key: 'lineage.house.clanTier', params: { name: clanName } }, translate) : '';
+
+    paintFindButton(root, state, findShown, width, height, portrait ? metrics.footerButtonY * 2 : 0);
 
     // Report the dojo page state so the host can show or hide its find-person button
     state.content.onDojoPageChange?.(isLineageDojoPageShown(state.tab, !!state.browse));
+}
+
+const FIND_BUTTONS = new WeakMap<Node, LifeFindButtonHandle>();
+
+/** 道場頁右下的找人鈕；bottomStrip 是要讓出的底部按鈕列高 */
+function paintFindButton(root: Node, state: PagesState, shown: boolean, width: number, height: number, bottomStrip: number): void {
+    let handle = FIND_BUTTONS.get(root);
+    if (!handle || !handle.node.isValid) {
+        if (!shown) return;
+        handle = LifeFindButton.mount(root, width, height, {
+            t: state.content.translate,
+            onTap: () => STATES.get(root)?.content.onFindPerson?.(),
+        });
+        FIND_BUTTONS.set(root, handle);
+    }
+    handle.relayout(width, height, bottomStrip > 0 ? [{ x: -width / 2, y: -height / 2, w: width, h: bottomStrip }] : []);
+    handle.setVisible(shown);
+    handle.toFront();
 }
 
 /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */

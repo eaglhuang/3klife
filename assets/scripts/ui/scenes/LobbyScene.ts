@@ -9379,6 +9379,10 @@ export class LobbyScene extends Component {
         this._refreshCharacterDs3ExpertView(hostNode); // 先建好，下面排版時直拿才收得掉
         const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage, {
             onBack: () => this._detailPanel?.requestClose(),
+            onFindPerson: () => {
+                this._detailPanel?.hide();
+                void openStreetFindPerson(this.node);
+            },
             // 直拿左區蓋滿畫面：原本疊在上面的六角圖與專家鈕只屬於右欄，一起收起來
             onLayout: (portrait) => {
                 for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {

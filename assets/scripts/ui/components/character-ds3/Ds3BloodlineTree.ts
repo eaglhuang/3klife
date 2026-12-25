@@ -48,6 +48,8 @@ export interface Ds3LineagePanel {
 export interface Ds3BloodlineTreeOptions {
     /** 直拿底列「返回」：左區蓋滿畫面時的出口 */
     onBack?: () => void;
+    /** 道場頁「找人」鈕 */
+    onFindPerson?: () => void;
     /** 每次排版（含轉向）回報是否直拿，呼叫端用來收放疊在左區上的附加節點 */
     onLayout?: (portrait: boolean) => void;
 }
@@ -153,5 +155,6 @@ export function showDs3LineageTreePage(panel: Ds3LineagePanel, vm: LineageTreePa
         dojoIds: LOCAL_FAKE_DOJO_IDS,
         onDojoPageChange,
         onBack: OPTIONS.get(panel.node)?.onBack,
+        onFindPerson: OPTIONS.get(panel.node)?.onFindPerson,
     });
 }

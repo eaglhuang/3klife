@@ -26,6 +26,8 @@ export interface LineageCellSize {
     nameFont: number;
     /** 頭銜與摘要字級（相對格高） */
     subFont: number;
+    /** 道場卡：稱呼、名字、摘要、師恩各占四分之一高，矮卡也不互相蓋住 */
+    slots?: boolean;
 }
 
 /** 依宿主寬高算出一格的尺寸與字級。宿主尺寸為 0 時回傳 0 尺寸（呼叫端自行略過）。 */
@@ -68,13 +70,17 @@ export interface LineagePageMetrics {
 /** 直拿的最低字級（360 寬手機上 40 設計單位約 13～14px） */
 export const LINEAGE_PORTRAIT_MIN_FONT = 44;
 
-/** 依整頁宿主寬高分直橫算分區與字級；高度遠大於寬度才算直式 */
-export function lineagePageMetrics(width: number, height: number): LineagePageMetrics {
+/**
+ * 依整頁宿主寬高分直橫算分區與字級；高度遠大於寬度才算直式。
+ * findRow：道場頁要放找人鈕，頁尾加高——直拿在按鈕列上方多一列，橫拿與按鈕同一列。
+ */
+export function lineagePageMetrics(width: number, height: number, findRow = false): LineagePageMetrics {
     if (height > width * 1.2) {
         const k = Math.min(1, height / 1900);
         const tabH = 210 * k;
         const buttonBar = 200 * k;
-        const clanRow = 70 * k;
+        // 找人鈕（共用元件，直式高約 166、底距 39）避開按鈕列後往上一格，整顆落在這一列
+        const clanRow = findRow ? 200 : 70 * k;
         const footerH = buttonBar + clanRow;
         const bodyH = height - tabH - footerH;
         return {
@@ -82,14 +88,16 @@ export function lineagePageMetrics(width: number, height: number): LineagePageMe
             tabH, tabButtonH: 180 * k, tabW: width * 0.27,
             footerH, footerButtonH: 180 * k, footerButtonY: buttonBar / 2, clanY: buttonBar + clanRow / 2,
             footerFont: LINEAGE_PORTRAIT_MIN_FONT, hintFont: LINEAGE_PORTRAIT_MIN_FONT,
-            pagerH: Math.min(180, bodyH * 0.12),
+            pagerH: 180 * k,
             cell: { width: width * 0.232, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
         };
     }
     // 橫拿：手機高度的畫面（≥900）把分頁鈕與頁尾鈕墊高到好按
     const tall = height >= 900;
     const tabH = tall ? 140 : height * 0.09;
-    const footerH = tall ? 120 : height * 0.05;
+    const footerH = findRow ? 170 : tall ? 120 : height * 0.05;
+    // 找人鈕固定在右下（底距約 39、高約 127），頁尾鈕與它同一條水平線
+    const footerY = findRow ? 102 : footerH / 2;
     const bodyH = height - tabH - footerH;
     const base = lineageCellSize(width, bodyH);
     const cell = tall
@@ -98,9 +106,43 @@ export function lineagePageMetrics(width: number, height: number): LineagePageMe
     return {
         portrait: false, reserve: LINEAGE_LEFT_RESERVE_FRAC,
         tabH, tabButtonH: tabH * (tall ? 0.9 : 0.75), tabW: width * 0.16,
-        footerH, footerButtonH: footerH * (tall ? 0.9 : 0.8), footerButtonY: footerH / 2, clanY: footerH / 2,
-        footerFont: tall ? 36 : Math.round(footerH * 0.45), hintFont: tall ? 36 : Math.round(bodyH * 0.026),
+        footerH, footerButtonH: findRow ? 110 : footerH * (tall ? 0.9 : 0.8), footerButtonY: footerY, clanY: footerY,
+        footerFont: tall || findRow ? 36 : Math.round(footerH * 0.45), hintFont: tall ? 36 : Math.round(bodyH * 0.026),
         pagerH: tall ? 100 : bodyH * 0.07,
         cell,
     };
+}
+
+/** 道場頁各排中心 y（內容區中心原點，向上為正）與卡高 */
+export interface LineageHouseRows {
+    cardH: number;
+    parentY: number;
+    selfY: number;
+    spousePagerY: number;
+    childY: number;
+    childPagerY: number;
+    candidatesY: number;
+}
+
+/** 由上往下堆：父母、本人、[配偶換批]、子女、[子女換批]、[候補名單]；卡高吃剩下的空間，整疊垂直置中 */
+export function lineageHouseRows(
+    bodyH: number, cardMaxH: number, pagerH: number, spousePager: boolean, childPager: boolean, candidatesH: number,
+): LineageHouseRows {
+    const gap = 12;
+    const extras = [spousePager ? pagerH : 0, childPager ? pagerH : 0, candidatesH].filter((h) => h > 0);
+    const gaps = gap * (2 + extras.length);
+    const cardH = Math.max(0, Math.min(cardMaxH, (bodyH - gaps - extras.reduce((a, b) => a + b, 0)) / 3));
+    let edge = (cardH * 3 + extras.reduce((a, b) => a + b, 0) + gaps) / 2;
+    const take = (h: number): number => {
+        if (h <= 0) return 0;
+        const center = edge - h / 2;
+        edge -= h + gap;
+        return center;
+    };
+    const parentY = take(cardH);
+    const selfY = take(cardH);
+    const spousePagerY = take(spousePager ? pagerH : 0);
+    const childY = take(cardH);
+    const childPagerY = take(childPager ? pagerH : 0);
+    return { cardH, parentY, selfY, spousePagerY, childY, childPagerY, candidatesY: take(candidatesH) };
 }

@@ -1,6 +1,10 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+import { dojoCandidateLines } from '../assets/scripts/ui/components/lineage/LineageDojoCandidates';
 import { DS3_RIGHT_COLUMN_WIDTH, ds3BloodlineLayout, type Ds3BloodlineScreen } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
-import { LINEAGE_PORTRAIT_MIN_FONT, lineageCellCenter, lineagePageMetrics } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
+import { LINEAGE_PORTRAIT_MIN_FONT, lineageCellCenter, lineageHouseRows, lineagePageMetrics } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
 import { buildHousePageLayout } from '../assets/scripts/ui/components/lineage/LineageHousePageLayout';
 import { coverSize } from '../assets/scripts/ui/core/ScreenBackdrop';
 import { PHONES, phoneCanvas } from './helpers/PortraitPhoneScale';
@@ -77,26 +81,67 @@ export function createCharacterDs3BloodlineTreeBoundsSuite(): TestSuite {
             const fonts = [m.cell.subFont, m.cell.nameFont, m.footerFont, m.hintFont, LINEAGE_PORTRAIT_MIN_FONT];
             for (const font of fonts) assert.isTrue(font * canvas.scale >= 14, `${w}x${h} font ${font * canvas.scale}`);
             for (const height of [m.tabButtonH, m.footerButtonH, m.pagerH]) {
-                // 390 以上 60px；360×640 畫布只有 1920 高，按比例放寬到 56px
-                assert.isTrue(height * canvas.scale >= (h >= 800 ? 60 : 56), `${w}x${h} button ${height * canvas.scale}`);
+                assert.isTrue(height * canvas.scale >= 60 - 1e-6, `${w}x${h} button ${height * canvas.scale}`);
             }
         }
     });
 
-    suite.test('直拿傳承／道場卡片在左右邊界內、各排與換批鈕不重疊', () => {
-        for (const [W, H] of [[1080, 1920], [1080, 2338]]) {
-            const m = lineagePageMetrics(W, H);
+    suite.test('直拿道場卡片在左右邊界內、同一排不重疊（上下排見下方堆疊測試）', () => {
+        const names = ['甲', '乙', '丙', '丁', '戊'].map((name) => ({ name, gender: 'male' as const, kindLabel: { key: 'k' } }));
+        const layout = buildHousePageLayout({ self: names[0], parents: [null, null], spouses: names, children: names, spousesEmpty: null, childrenEmpty: null } as never, 0, 0);
+        const W = 1080;
+        const m = lineagePageMetrics(W, 1920, true);
+        for (const card of layout.cards) {
+            const x = lineageCellCenter(card.xFrac, card.yFrac, W, 1000, m.reserve).x;
+            assert.isTrue(Math.abs(x) + m.cell.width / 2 <= W / 2, `${card.nodeName} x ${x}`);
+            for (const other of layout.cards) {
+                if (other === card || other.yFrac !== card.yFrac) continue;
+                const ox = lineageCellCenter(other.xFrac, other.yFrac, W, 1000, m.reserve).x;
+                assert.isTrue(Math.abs(x - ox) >= m.cell.width, `${card.nodeName} / ${other.nodeName}`);
+            }
+        }
+    });
+
+    suite.test('道場頁找人鈕：直橫都在頁面內，不蓋按鈕列、卡片區，並掛在左區自己身上', () => {
+        for (const [W, H] of [[1080, 1920], [1080, 2338], [1618, 1080], [1200, 1080]]) {
+            const m = lineagePageMetrics(W, H, true);
+            const strip = m.portrait ? [{ x: -W / 2, y: -H / 2, w: W, h: m.footerButtonY * 2 }] : [];
+            const f = layoutFindButton(W, H, strip);
+            assert.isTrue(f.fits, `${W}x${H} fits`);
+            // 整顆落在頁尾分區內，所以不會蓋到內容區
+            assert.isTrue(f.y >= -H / 2 && f.y + f.h <= -H / 2 + m.footerH, `${W}x${H} y ${f.y} h ${f.h} footer ${m.footerH}`);
+            assert.isTrue(f.x >= -W / 2 && f.x + f.w <= W / 2, `${W}x${H} x`);
+            if (m.portrait) assert.isTrue(f.y >= -H / 2 + m.footerButtonY + m.footerButtonH / 2, '在按鈕列上方');
+        }
+        const pages = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/components/lineage/LineagePagesView.ts'), 'utf8');
+        const lobby = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(pages.indexOf('LifeFindButton.mount(root') >= 0 && pages.indexOf('handle.toFront()') >= 0, '掛在左區並置頂');
+        assert.isTrue(lobby.indexOf('onFindPerson:') >= 0, '大廳接線');
+    });
+
+    suite.test('道場頁：換批鈕 360×640 有 60px；父母、本人、子女、換批、候補名單上下不重疊', () => {
+        const phone = phoneCanvas(360, 640);
+        const small = lineagePageMetrics(phone.width, phone.height, true);
+        assert.isTrue(small.pagerH * phone.scale >= 60 - 1e-6, `pager ${small.pagerH * phone.scale}`);
+        for (const [W, H] of [[1080, 1920], [1080, 2338], [1618, 1080]]) {
+            const m = lineagePageMetrics(W, H, true);
             const bodyH = H - m.tabH - m.footerH;
-            const names = ['甲', '乙', '丙', '丁', '戊'].map((name) => ({ name, gender: 'male' as const, kindLabel: { key: 'k' } }));
-            const layout = buildHousePageLayout({ self: names[0], parents: [null, null], spouses: names, children: names, spousesEmpty: null, childrenEmpty: null } as never, 0, 0);
-            const boxes = layout.cards.map((c) => ({ ...lineageCellCenter(c.xFrac, c.yFrac, W, bodyH, m.reserve), w: m.cell.width, h: m.cell.height }))
-                .concat(layout.pagers.map((p) => ({ ...lineageCellCenter(p.xFrac, p.yFrac, W, bodyH, m.reserve), w: m.cell.width * 1.4, h: m.pagerH })));
-            for (const [i, a] of boxes.entries()) {
-                assert.isTrue(Math.abs(a.x) + a.w / 2 <= W / 2, `${W}x${H} x ${a.x}`);
-                assert.isTrue(Math.abs(a.y) + a.h / 2 <= bodyH / 2, `${W}x${H} y ${a.y}`);
-                for (const b of boxes.slice(i + 1)) {
-                    assert.isFalse(Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2, `${W}x${H} overlap ${a.x},${a.y} / ${b.x},${b.y}`);
+            const candidatesH = m.portrait ? Math.round(m.hintFont * 1.3) * dojoCandidateLines(5, 2) : 0;
+            for (const [spouse, child] of [[false, false], [true, false], [false, true], [true, true]]) {
+                const r = lineageHouseRows(bodyH, m.cell.height, m.pagerH, spouse, child, candidatesH);
+                const stack: Array<[number, number]> = [[r.parentY, r.cardH], [r.selfY, r.cardH]];
+                if (spouse) stack.push([r.spousePagerY, m.pagerH]);
+                stack.push([r.childY, r.cardH]);
+                if (child) stack.push([r.childPagerY, m.pagerH]);
+                if (candidatesH) stack.push([r.candidatesY, candidatesH]);
+                for (let i = 1; i < stack.length; i++) {
+                    assert.isTrue(stack[i - 1][0] - stack[i - 1][1] / 2 >= stack[i][0] + stack[i][1] / 2, `${W}x${H} ${spouse}/${child} row ${i}`);
                 }
+                assert.isTrue(stack[0][0] + stack[0][1] / 2 <= bodyH / 2 + 1e-6, '上緣');
+                const last = stack[stack.length - 1];
+                assert.isTrue(last[0] - last[1] / 2 >= -bodyH / 2 - 1e-6, '下緣');
+                // 直拿卡片四行字仍有 14px
+                if (m.portrait) assert.isTrue(r.cardH / 4 / 1.3 * (360 / 1080) >= 14 - 0.1 || H > 1920, `card ${r.cardH}`);
             }
         }
     });
