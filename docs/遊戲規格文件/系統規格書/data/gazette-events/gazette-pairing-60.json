@@ -1,0 +1,310 @@
+{
+  "meta": {
+    "pack": "小報補件-1",
+    "title": "三國小報頭條與吐槽 1 對 1 配對表（60 組）",
+    "count": 60,
+    "note": "與 three-kingdoms-gazette-60x2.json 的 headlines / quips 一一對應，避免抽籤時前後文對不起來。"
+  },
+  "pairs": [
+    {
+      "headlineId": "gz_h01",
+      "roastId": "gz_q01",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h02",
+      "roastId": "gz_q02",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h03",
+      "roastId": "gz_q03",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h04",
+      "roastId": "gz_q04",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h05",
+      "roastId": "gz_q05",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h06",
+      "roastId": "gz_q06",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h07",
+      "roastId": "gz_q07",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h08",
+      "roastId": "gz_q08",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h09",
+      "roastId": "gz_q09",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h10",
+      "roastId": "gz_q10",
+      "category": "春"
+    },
+    {
+      "headlineId": "gz_h11",
+      "roastId": "gz_q11",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h12",
+      "roastId": "gz_q12",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h13",
+      "roastId": "gz_q13",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h14",
+      "roastId": "gz_q14",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h15",
+      "roastId": "gz_q15",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h16",
+      "roastId": "gz_q16",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h17",
+      "roastId": "gz_q17",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h18",
+      "roastId": "gz_q18",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h19",
+      "roastId": "gz_q19",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h20",
+      "roastId": "gz_q20",
+      "category": "夏"
+    },
+    {
+      "headlineId": "gz_h21",
+      "roastId": "gz_q21",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h22",
+      "roastId": "gz_q22",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h23",
+      "roastId": "gz_q23",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h24",
+      "roastId": "gz_q24",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h25",
+      "roastId": "gz_q25",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h26",
+      "roastId": "gz_q26",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h27",
+      "roastId": "gz_q27",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h28",
+      "roastId": "gz_q28",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h29",
+      "roastId": "gz_q29",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h30",
+      "roastId": "gz_q30",
+      "category": "秋"
+    },
+    {
+      "headlineId": "gz_h31",
+      "roastId": "gz_q31",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h32",
+      "roastId": "gz_q32",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h33",
+      "roastId": "gz_q33",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h34",
+      "roastId": "gz_q34",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h35",
+      "roastId": "gz_q35",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h36",
+      "roastId": "gz_q36",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h37",
+      "roastId": "gz_q37",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h38",
+      "roastId": "gz_q38",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h39",
+      "roastId": "gz_q39",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h40",
+      "roastId": "gz_q40",
+      "category": "冬"
+    },
+    {
+      "headlineId": "gz_h41",
+      "roastId": "gz_q41",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h42",
+      "roastId": "gz_q42",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h43",
+      "roastId": "gz_q43",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h44",
+      "roastId": "gz_q44",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h45",
+      "roastId": "gz_q45",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h46",
+      "roastId": "gz_q46",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h47",
+      "roastId": "gz_q47",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h48",
+      "roastId": "gz_q48",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h49",
+      "roastId": "gz_q49",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h50",
+      "roastId": "gz_q50",
+      "category": "戰績"
+    },
+    {
+      "headlineId": "gz_h51",
+      "roastId": "gz_q51",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h52",
+      "roastId": "gz_q52",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h53",
+      "roastId": "gz_q53",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h54",
+      "roastId": "gz_q54",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h55",
+      "roastId": "gz_q55",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h56",
+      "roastId": "gz_q56",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h57",
+      "roastId": "gz_q57",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h58",
+      "roastId": "gz_q58",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h59",
+      "roastId": "gz_q59",
+      "category": "城市事件"
+    },
+    {
+      "headlineId": "gz_h60",
+      "roastId": "gz_q60",
+      "category": "城市事件"
+    }
+  ]
+}
