@@ -367,7 +367,7 @@ function dressSortieLook(ctx: LobbySortieSetupContext): void {
         lead,
         strategist: support?.strategist?.id ?? null,
         deputy: support?.deputy?.id ?? null,
-    }, ctx.sortie.deckSlotCards().map((card) => card?.name ?? null)).catch((error) => { UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制外觀套用失敗', error); });
+    }, ctx.sortie.deckSlotCards().map((card) => card?.name ?? null), ctx.sortie.getView().lead).catch((error) => { UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制外觀套用失敗', error); });
 }
 
 function openLeadSkillHint(ctx: LobbySortieSetupContext): void {
