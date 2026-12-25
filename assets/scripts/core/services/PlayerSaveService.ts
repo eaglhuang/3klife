@@ -1189,6 +1189,8 @@ export class PlayerSaveService {
     private _reattached = false;
     private _sessionLoadFailed = false;
     private _abandoned = false;
+    /** 放棄舊檔清到一半又放不回去：讀檔一律失敗，不可讓玩家拿半套資料進新局 */
+    private _halfCleared = false;
     /** 記憶體裡這局對應的版本戳；null＝還沒讀過也沒寫過，不比對 */
     private _seenRev: number | null = null;
     /** 最近一次讀檔看到的版本戳，套用成功後才採用 */
@@ -1298,6 +1300,7 @@ export class PlayerSaveService {
      */
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
+        if (this._halfCleared) throw new Error('[PlayerSaveService] 舊檔只清掉一部分，請重新放棄或重新開啟遊戲');
         // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的
         const rev = revOf(await this._adapter.get<unknown>(this._revKey));
         const snapshot = await this._readMain();
@@ -1334,22 +1337,42 @@ export class PlayerSaveService {
         this._sessionLoadFailed = !ok;
         if (ok && this._readRev !== null) this._seenRev = this._readRev;
         this._readRev = null;
-        if (!ok) await this._preserveRaw();
+        if (!ok && !this._halfCleared) await this._preserveRaw();
     }
 
     /**
      * 讀不出舊檔時，玩家二次確認後放棄它重新開始：原樣備份寫入並讀回驗過才清舊檔。
      * 成功後本次執行仍不可存檔（記憶體還是舊狀態），呼叫端要重新載入遊戲。
+     * 清到一半失敗就把原值放回去並解除放棄狀態；放不回去才維持停存。
      */
     public async abandonUnreadableSave(): Promise<boolean> {
         try {
             await this._ensureReady();
             if (!(await this._preserveRaw())) return false;
+            const before = await this._captureRaw();
             this._abandoned = true;
-            await this.clear();
-            for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
-            await this._adapter.delete(this._swapKey);
+            try {
+                // 主檔與備份最後清：前面任何一步失敗，舊局都還讀得到
+                for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
+                await this._adapter.delete(this._swapKey);
+                await this.clear();
+            } catch {
+                await this._restoreRaw(before);
+                this._halfCleared = !(await this._matchesRaw(before));
+                this._abandoned = this._halfCleared;
+                return false;
+            }
+            this._halfCleared = false;
             return true;
+        } catch {
+            return false;
+        }
+    }
+
+    private async _matchesRaw(raw: ReadonlyMap<string, unknown>): Promise<boolean> {
+        try {
+            const now = await this._captureRaw();
+            return Array.from(raw.entries()).every(([key, value]) => comparable(now.get(key)) === comparable(value));
         } catch {
             return false;
         }
