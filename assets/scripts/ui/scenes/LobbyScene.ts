@@ -137,6 +137,7 @@ import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
 import { buildBattlefieldReconForEncounter } from '../../core/systems/BattlefieldRecon';
@@ -2018,12 +2019,19 @@ export class LobbyScene extends Component {
     private _loadoutGate = new SortieLoadoutGate();
     /** 目前開著的編制視窗是否由戰前入口開啟（確認鈕才會進戰場） */
     private _sortieFromBattleEntry = false;
+    /** 正在準備年終守城：編制頁顯示的對手就是這一場；確認後開打，取消清掉 */
+    private _yearEndPrep: EncounterConfig | null = null;
 
     /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
     private _quickOffer: QuickSortieRequest | null = null;
 
     /** 出戰：新手首戰先開戰前編成視窗（PROG-2-9912）；接著只看一頁戰前偵查（親自出征或極速決戰都在那一頁按） */
     private _chooseSortieMode(): void {
+        const yearEnd = this._yearEndPrep;
+        if (yearEnd) {
+            void tapGuard.runExclusive(() => this._launchYearEndDefense(yearEnd));
+            return;
+        }
         const encounter = this._currentEncounter();
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
         const lockedHint = this._seasonLockedNextHint();
@@ -4528,6 +4536,7 @@ export class LobbyScene extends Component {
             enterBattle: () => scene._enterBattle(),
             onClickEnterBattle: () => scene.onClickEnterBattle(),
             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
+            onSortieCancelled: () => { scene._yearEndPrep = null; },
             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },
             get sortie() { return scene._sortie; }, set sortie(v) { scene._sortie = v; },
             get comboRoster() { return scene._comboRoster; }, set comboRoster(v) { scene._comboRoster = v; },
@@ -8615,16 +8624,27 @@ export class LobbyScene extends Component {
         if (!encounter) return;
         const invader = strongestInvader(session.rivals, session.rivalRulerIds);
         const knownInvader = invader && this._generals.some((g) => g.id === invader.generalId) ? invader : null;
+        // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
+        this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
+        this._sortieFromBattleEntry = true;
         services().event.emit('SHOW_TOAST', {
-            message: `年終將至，${knownInvader ? `${knownInvader.nationName}大軍` : '敵軍'}壓境！全城備戰守城`,
-            duration: 3,
+            message: services().i18n.tr('battle.yearend.prepare', '{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳', knownInvader ? `${knownInvader.nationName}大軍` : '敵軍'),
+            duration: 4,
         });
+        await this._openFirstBattleLoadout();
+    }
+
+    /** 編制頁按下確認後才真的開打；自動代打一律先關，讓玩家自己指揮這一仗 */
+    private async _launchYearEndDefense(encounter: EncounterConfig): Promise<void> {
+        this._yearEndPrep = null;
+        this._loadoutGate.reset();
+        saveBattleControlPrefs({ autoPlay: false });
         await this._ensureWeatherSeasonTable();
         const params = this._buildBattleEntryParams(undefined, encounter);
         void this._sortieHint?.complete();
         services().scene.switchScene(SceneName.Battle, {
             ...params,
-            ...(knownInvader ? { enemyGeneralId: knownInvader.generalId } : {}),
+            enemyGeneralId: encounter.enemyGeneralId,
             tutorial: false,
             teachingSpirit: null,
         });
@@ -10684,6 +10704,7 @@ export class LobbyScene extends Component {
                 this._closeSageOracle();
                 this._closeRetireReview();
                 this._closeSortieSetup();
+                this._yearEndPrep = null;
                 const deckSelectHost = this._deckSelect?.host;
                 if (deckSelectHost) {
                     deckSelectHost.node.active = false;
@@ -11984,6 +12005,10 @@ export class LobbyScene extends Component {
     }
 
     private async _startBattle(battleTactic?: BattleTactic): Promise<void> {
+        if (this._yearEndPrep) {
+            await this._launchYearEndDefense(this._yearEndPrep);
+            return;
+        }
         const quick = this._quickOffer;
         this._quickOffer = null;
         await this._ensureWeatherSeasonTable();
@@ -12008,6 +12033,7 @@ export class LobbyScene extends Component {
      * 全部通關或沒有可用關卡時回到清單第一關。獨立關卡（沒有 chainId）永遠視為已解鎖。
      */
     private _currentEncounter(): EncounterConfig | undefined {
+        if (this._yearEndPrep) return this._yearEndPrep;
         const cleared = new Set(services().session.clearedStageIds);
         const season = services().session.gameTime.currentSeason;
         // 一年六關按季開放（PROG-2-9421）：連環破前置與季節都要過；本季都打完時照舊回到清單第一關（可重打）

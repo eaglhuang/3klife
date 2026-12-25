@@ -55,6 +55,8 @@ export interface LobbySortieSetupContext {
     enterBattle(): Promise<void>;
     onClickEnterBattle(): void;
     sortieFromBattleEntry: boolean;
+    /** 編制頁被取消（沒有出戰） */
+    onSortieCancelled(): void;
     sortieHost: UIScreenPreviewHost | null;
     sortie: SortieSetupController | null;
     comboRoster: ComboRosterPanel | null;
@@ -191,6 +193,7 @@ async function loadPreBattleWeights(): Promise<PreBattleWeights | null> {
 
 /** 大廳「出征編組」與選主將入口：開同一個視窗但不帶旗標，確認只關窗不進戰場（PROG-2-11953） */
 export function openSortieSetupFromLobby(ctx: LobbySortieSetupContext): void {
+    ctx.onSortieCancelled();
     ctx.sortieFromBattleEntry = false;
     openSortieSetup(ctx);
 }
@@ -250,6 +253,7 @@ export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
     closeSortieSetup(ctx);
     ctx.sortieFromBattleEntry = false;
     ctx.loadoutGate.reset();
+    ctx.onSortieCancelled();
 }
 
 /** 編制頁的虎符總覽（橫直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */

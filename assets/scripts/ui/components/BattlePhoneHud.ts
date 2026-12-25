@@ -35,7 +35,7 @@ const { ccclass } = _decorator;
 /** 只有戰場橋接層才有的資料 */
 export interface BattlePhoneHudHost {
     featRows(): readonly string[];
-    intent(): { short: string; full: string };
+    intent(): { short: string; full: string; compact: string };
     /** 直拿：戰場是否停在我方這一側、移回我方 */
     atHome(): boolean;
     goHome(): void;
@@ -276,7 +276,8 @@ export class BattlePhoneHud extends Component {
         const s = hud.phoneSummary();
         const res = this._find(BattleResourceBar)?.current ?? null;
         const sp = this._find(StrategistHudComposite)?.wisdom ?? { ratio: 0, text: '' };
-        const intent = this._host!.intent().short;
+        const said = this._host!.intent();
+        const intent = frame.layout.topBlocks ? said.compact : said.short;
         const officers = this._officers();
         const own = battleTr('battle.phone.own_hp', '我城 {0}/{1}', Math.round(s.player.hp), s.player.max);
         const foe = battleTr('battle.phone.enemy_hp', '敵城 {0}/{1}', Math.round(s.enemy.hp), s.enemy.max);
@@ -353,7 +354,7 @@ export class BattlePhoneHud extends Component {
         this._bar(fg, frame, fb, foeBar, s.enemy.hp / Math.max(1, s.enemy.max), ENEMY_BAR, true);
         this._text(foeNode, 'FoeHp', frame, foeBar, fb, 14, IVORY, 'right').string = foe;
         const intentRow: PhoneRect = { x: 8, y: 32, w: fb.w - 70, h: 22 };
-        this._text(foeNode, 'Intent', frame, intentRow, fb, 13, IVORY, 'left').string = intent ? battleTr('battle.landscape.enemy_intent', '敵情：{0}', intent) : '';
+        this._text(foeNode, 'Intent', frame, intentRow, fb, 13, IVORY, 'left').string = intent;
 
         const cmd = this._host!.enemyCommander();
         const ff = this._node('FoeFace', base, frame, top.foeFace);

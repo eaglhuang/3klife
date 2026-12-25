@@ -7,7 +7,7 @@
  * 不擋點擊，只提示；部署一隊後由 TurnFlowManager 收起。
  */
 import { _decorator, Label, UITransform } from 'cc';
-import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame } from '../core/BattlePhoneFrame';
+import { activeBattlePhoneFrame, canvasNodeOf, currentBattleHint, moveToPhoneRect, setBattleInfoWindowOpen, watchBattleHintTurn, watchBattlePhoneFrame } from '../core/BattlePhoneFrame';
 import { needDeployHintTop, PHONE_NOTICE_FONT, PHONE_NOTICE_LINE } from '../../core/systems/BattlePhoneLayout';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -21,6 +21,8 @@ export const NEED_DEPLOY_HINT_KEY = 'ui.battle.end_turn.need_deploy';
 /** 掛著的提示實例（供戰場快覽暫時收起，不靠節點名稱或父子關係找） */
 const liveHints = new Set<NeedDeployHintComposite>();
 
+watchBattleHintTurn(() => { for (const hint of Array.from(liveHints)) hint.applyActive(); });
+
 /** 虎符快覽顯示時暫時收起所有常駐提示（快覽放開後由 setNeedDeployHintPeekSuppressed(false) 恢復） */
 export function setNeedDeployHintPeekSuppressed(suppressed: boolean): void {
     for (const hint of Array.from(liveHints)) hint.setPeekSuppressed(suppressed);
@@ -32,6 +34,7 @@ let infoWindowCovers = false;
 /** 兵種資訊窗開關時呼叫；與快覽收起各自獨立，互不覆寫 */
 export function setNeedDeployHintInfoCovered(covered: boolean): void {
     infoWindowCovers = covered;
+    setBattleInfoWindowOpen(covered);
     for (const hint of Array.from(liveHints)) hint.applyActive();
 }
 
@@ -74,9 +77,14 @@ export class NeedDeployHintComposite extends CompositePanel {
         this.applyActive();
     }
 
-    /** 依「需要顯示」「快覽收起」「資訊窗遮住」三個條件決定節點是否顯示 */
+    /** 依「需要顯示」「快覽收起」「資訊窗遮住」「手機上輪到它」決定節點是否顯示 */
     public applyActive(): void {
-        if (this.node.isValid) this.node.active = this._visible && !this._peekSuppressed && !infoWindowCovers;
+        if (this.node.isValid) this.node.active = this._visible && this._mayShow();
+    }
+
+    private _mayShow(): boolean {
+        if (this._peekSuppressed || infoWindowCovers) return false;
+        return !activeBattlePhoneFrame() || currentBattleHint() === 'deploy';
     }
 
     public async setVisible(visible: boolean): Promise<void> {
@@ -96,7 +104,7 @@ export class NeedDeployHintComposite extends CompositePanel {
             liveHints.add(this);
         }
         if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
-        this.node.active = !this._peekSuppressed && !infoWindowCovers;
+        this.node.active = this._mayShow();
     }
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
@@ -105,7 +113,7 @@ export class NeedDeployHintComposite extends CompositePanel {
         label.string = services().i18n.t(NEED_DEPLOY_HINT_KEY);
         this._label = label;
         this._unwatchPhone?.();
-        this._unwatchPhone = watchBattlePhoneFrame(() => this._applyPhone(label));
+        this._unwatchPhone = watchBattlePhoneFrame(() => { this._applyPhone(label); this.applyActive(); });
         this._applyPhone(label);
     }
 
