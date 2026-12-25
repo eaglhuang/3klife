@@ -2,6 +2,10 @@
  * StreetTalkLayout.test.ts — 聊天頁與送禮小窗版面：不重疊、立繪不被蓋、字與點擊區下限、停用與選中
  */
 import { assert, TestSuite } from './TestRunner';
+import * as fs from 'fs';
+import * as path from 'path';
+import { pickGiftPracticeSkill } from '../assets/scripts/ui/life/StreetGiftPractice';
+import { countUpText } from '../assets/scripts/ui/components/PremiumResultPopupSkin';
 import { streetGiftScreen, streetTalkScreen, talkPlateOf, type StreetGiftView, type StreetTalkView } from '../assets/scripts/ui/coreux/StreetTalkLayout';
 import type { UxButton, UxFrame, UxImage, UxItem, UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 
@@ -56,6 +60,22 @@ export function createStreetTalkLayoutSuite(): TestSuite {
             }
         }
         assert.isTrue(talkPlateOf('BtnGiftSendOff').disabled && talkPlateOf('BtnStoryAction0').kind === 'main' && talkPlateOf('BtnStoryAction1').kind === 'sub', '白瓷種類');
+    });
+
+    suite.test('去做一件挑對方喜歡的技能：喜好先於愛好、厭惡不挑、沒有對應回 null', () => {
+        const taste = (likes: string[], dislikes: string[], hobby: string) => (_: string, s: readonly string[]) => ({ likes, dislikes, hobby: s.includes(hobby) });
+        const skills = ['fishing', 'smithing', 'herbal'];
+        assert.equals(pickGiftPracticeSkill('x', skills, taste(['tag_weapon'], [], 'herbal')), 'smithing');
+        assert.equals(pickGiftPracticeSkill('x', skills, taste([], ['tag_meat'], 'herbal')), 'herbal');
+        assert.equals(pickGiftPracticeSkill('x', skills, taste([], ['tag_meat'], 'fishing')), null);
+    });
+
+    suite.test('交情數字從舊值跳到新值；去做一件不關聊天頁', () => {
+        assert.equals(countUpText('交 20 差 80', 0, 8), '交 8 差 80');
+        assert.equals(countUpText('交 20 差 80', 0.5, 8), '交 14 差 80');
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeProtoScene.ts'), 'utf8');
+        const body = src.slice(src.indexOf('private openGiftPractice('), src.indexOf('private closeStreetGift('));
+        assert.isTrue(body.length > 0 && body.indexOf('closeTalk') < 0);
     });
 
     return suite;

@@ -6,12 +6,13 @@
  * 和 LifeTalkPage 相同，送禮面板可以直接掛在 root 底下。
  * 只負責畫面：字串、底圖路徑、交情字都由呼叫端給（這裡不碰 i18n）。
  */
-import { Node, type EventTouch } from 'cc';
+import { Label, Node, type EventTouch } from 'cc';
 import { storyPanelRect, type FigureStoryPerson } from '../../coreux/FigureStoryLayout';
 import { streetGiftScreen, streetTalkScreen, talkPlateOf, type StreetGiftView, type StreetTalkView } from '../../coreux/StreetTalkLayout';
 import type { UxFrame, UxItem } from '../../coreux/UxDraw';
 import { UxPage } from '../../coreux/UxPage';
 import { MaterialPlate } from '../../components/MaterialPlate';
+import { countUpLabel } from '../../components/PremiumResultPopupSkin';
 
 export interface StreetStoryOptions {
     /** 底圖路徑（UxPainter 格式，不含 /spriteFrame）；每次重畫都問一次，直橫切換時底圖跟著換 */
@@ -59,9 +60,14 @@ export class LifeStreetStory {
 
     public setBond(ratio: number): void {
         if (this.closed) return;
+        const before = this.note?.match(/\d+/)?.[0];
         this.bond = Math.max(0, Math.min(1, ratio));
         this.note = this.opts.noteOf?.(this.bond);
         this.page.render();
+        // 交情數字變了就從舊值跳到新值
+        const after = this.note?.match(/\d+/)?.[0];
+        if (before === undefined || after === undefined || before === after) return;
+        countUpLabel(this.root.getComponentsInChildren(Label).find((l) => l.string === this.note), 0.8, Number(before));
     }
 
     public close(): void {

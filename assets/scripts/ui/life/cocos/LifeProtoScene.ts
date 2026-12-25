@@ -30,11 +30,13 @@ import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { LifeStreetGift, LifeStreetStory } from './LifeStreetStory';
+import { pickGiftPracticeSkill } from '../StreetGiftPractice';
+import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
-import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
@@ -761,7 +763,6 @@ export class LifeProtoScene extends Component {
     private streetChat: UxPage | null = null;
     private weddingGuest: UxPage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
-    private giftPanel: GiftPickPanel | null = null;
     private streetGift: LifeStreetGift | null = null;
     /** 共用找人鈕（大街與店內；由 refreshFindButton 依開著的頁面決定顯示） */
     private findBtn: LifeFindButtonHandle | null = null;
@@ -2986,8 +2987,6 @@ export class LifeProtoScene extends Component {
     }
 
     private closeTalk(): void {
-        this.giftPanel?.hide();
-        this.giftPanel = null;
         this.closeStreetGift();
         this.social?.hideNeeds();
         this.talk?.close();
@@ -3033,9 +3032,23 @@ export class LifeProtoScene extends Component {
             needLabel: this.tr('life.talk.gift_need', '先選一件作品'),
             backLabel: this.tr('life.talk.back', '返回'),
             onSend: (uid) => { void this.giveGift(realId, uid); },
-            onMake: () => { this.closeTalk(); this.openSkillPractice(); },
+            onMake: () => this.openGiftPractice(realId),
             onBack: () => this.closeStreetGift(),
         });
+    }
+
+    /** 「去做一件」：直接開對方喜歡的那項練習；聊天頁留在底下，關掉練習就回到聊天頁。沒有對應才開總頁 */
+    private openGiftPractice(realId: string): void {
+        if (this.node.getChildByName('LifeSkillPractice')) return;
+        this.closeStreetGift();
+        const spots = this.practiceSpots.map((p) => p.spot).filter((sp) => PRACTICE_GAME_IDS.includes(sp.game));
+        const made = Object.keys(lifeSkillWorksJson.skills);
+        const skillId = pickGiftPracticeSkill(realId, made.filter((id) => !!findSkillPlay(id) || spots.some((sp) => sp.skillId === id)));
+        if (!skillId) { this.openSkillPractice(); return; }
+        const game: PracticeGameId = spots.find((sp) => sp.skillId === skillId)?.game ?? 'timing';
+        const generalId = this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID;
+        const levelBefore = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
+        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, skillId, levelBefore), { generalId, game, skillId, storage: lifeHintStorage() });
     }
 
     private closeStreetGift(): void {
