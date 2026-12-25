@@ -311,8 +311,10 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.isTrue(parseSeasonGazettePool('壞掉') === null, '非物件應退回 null');
     });
 
-    suite.test('三國小報：打贏的季用戰績對（頭條與吐槽成對）；打輸只用 any 的對，絕不出 win 的捷報或勝仗吐槽', () => {
+    suite.test('三國小報：打贏的季用戰績對（頭條與吐槽成對）；打輸的季只用敗仗對，絕不出戰績的捷報或勝仗吐槽', () => {
         const pool = gazettePool();
+        const defeat = pool.pairs['敗仗'].map((p) => p.headline.key);
+        assert.equals(12, defeat.length, '敗仗應有 12 對');
         for (let season = 0; season < 40; season += 1) {
             const won = gazetteIssue(season, [fact('battle_win', 'a')]);
             const wonHead = gazetteHeadKey(won);
@@ -322,13 +324,23 @@ export function createSeasonNewsSuite(): TestSuite {
 
             const lost = gazetteIssue(season, [fact('battle_lose', 'a')]);
             const lostHead = gazetteHeadKey(lost);
-            if (lostHead !== undefined) {
-                assert.isTrue(isPaired(pool, lostHead, lost.gazetteQuip!.key), `第 ${season} 期（敗）頭條與吐槽不成對`);
-                const headOutcome = allPairs(pool).find((p) => p.headline.key === lostHead)?.headline.outcome;
-                const quipOutcome = allPairs(pool).find((p) => p.quip.key === lost.gazetteQuip!.key)?.quip.outcome;
-                assert.isTrue(headOutcome !== 'win' && quipOutcome !== 'win', `第 ${season} 期打輸卻出了勝仗句：${lostHead}`);
-            }
+            assert.isTrue(lostHead !== undefined && lost.gazetteQuip != null, `第 ${season} 期（敗）應有敗仗頭條與吐槽`);
+            assert.isTrue(defeat.includes(lostHead!), `第 ${season} 期（敗）頭條應來自敗仗對：${lostHead}`);
+            assert.isTrue(isPaired(pool, lostHead!, lost.gazetteQuip!.key), `第 ${season} 期（敗）頭條與吐槽不成對`);
+            assert.isTrue(!pool.pairs['戰績'].some((p) => p.headline.key === lostHead || p.quip.key === lost.gazetteQuip!.key), '敗仗季不出戰績句');
         }
+    });
+
+    suite.test('三國小報：連續 12 期打輸，敗仗頭條與吐槽都不重複', () => {
+        const heads: string[] = [];
+        const quips: string[] = [];
+        for (let season = 0; season < 12; season += 1) {
+            const issue = gazetteIssue(season, [fact('battle_lose', 'a')]);
+            heads.push(gazetteHeadKey(issue)!);
+            quips.push(issue.gazetteQuip!.key);
+        }
+        assert.equals(12, new Set(heads).size, '連續 12 次敗仗頭條重複');
+        assert.equals(12, new Set(quips).size, '連續 12 次敗仗吐槽重複');
     });
 
     suite.test('三國小報：沒打仗就用當季的對，頭條與吐槽成對、不出戰績', () => {
