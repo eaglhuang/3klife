@@ -1100,7 +1100,7 @@ export class LobbyScene extends Component {
 
         installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
             stale: () => services().saveStaleTab,
-            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.retry', '重試') }),
+            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.save_paused.reload', '重新整理') }),
             reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
         });
         this._isNewPlayer = !(await this._loadPlayerSave());
