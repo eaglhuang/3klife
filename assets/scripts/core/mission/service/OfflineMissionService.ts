@@ -11,6 +11,7 @@
  *  - 候選武將全員列出（來自 host.generals()＝真實名冊），不可派者附全部原因；不會退回任何設計稿武將。
  *  - 大失敗才受傷 1～2 季、被俘只在高難度（由 MissionResolver 的懲罰上限保證）。
  */
+import { planVolunteers, type VolunteerMission } from '../MissionVolunteer';
 import { MissionBalance, DEFAULT_MISSION_BALANCE, clampNumber } from '../MissionBalance';
 import { findBranch } from '../MissionBranch';
 import {
@@ -186,11 +187,34 @@ export class OfflineMissionService implements IMissionService {
     // ───────────────────────── 詳情與候選 ─────────────────────────
 
     private _evalAll(inst: MissionInstance, def: MissionDefinition): { rows: CandidateEval[]; facts: MissionGeneralFacts[] } {
-        const facts = this._generals(this._host.volunteerIdsFor(def));
+        const who = this.getVolunteers()[inst.id];
+        const facts = this._generals(who ? new Set([who]) : undefined);
         const affinity: Record<string, number> = {};
         for (const g of facts) affinity[g.id] = this._host.affinityOf(g.id, def);
         const rows = evaluateAllCandidates(def, inst, facts, this._snap.flags, { balance: this._balance, affinityByGeneral: affinity });
         return { rows, facts };
+    }
+
+    /** 本季自告奮勇名單：任務 id → 武將 id */
+    public getVolunteers(): Record<string, string> {
+        const season = this._host.season();
+        const missions: VolunteerMission[] = [];
+        const sentThisSeason = new Set<string>();
+        for (const inst of this._snap.missions) {
+            const def = this._def(inst);
+            if (!def) continue;
+            const lock = inst.dispatch;
+            if (inst.status === 'OPEN') { missions.push({ id: inst.id, def }); continue; }
+            if (!lock) continue;
+            const duration = Math.max(1, def.timing.durationSeasons + (findBranch(def, lock.branchId)?.modifiers.durationDelta ?? 0));
+            if (lock.returnSeason - duration !== season) continue;
+            missions.push({ id: inst.id, def, dispatchedTo: lock.generalIds[0] });
+            sentThisSeason.add(lock.generalIds[0]);
+        }
+        const generals = this._generals().map((g) => (sentThisSeason.has(g.id) ? { ...g, block: g.block.filter((b) => b !== 'on-mission') } : g));
+        return Object.fromEntries(planVolunteers({
+            season, saveSeed: this._snap.rng.seed, missions, generals, eagerIds: this._host.eagerGeneralIds(), tuning: this._balance.volunteer,
+        }));
     }
 
     public getDetail(missionId: string, opts: { generalId?: string } = {}): MissionResult<MissionDetailView> {

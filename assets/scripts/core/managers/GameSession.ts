@@ -265,7 +265,7 @@ import { normalizeDojoVisitCounts } from '../api/dojo/DojoSnapshotPort';
 import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
-import { shouldShowVolunteerEvent } from '../systems/HallVolunteer';
+import { VOLUNTEER_EAGER_MOOD } from '../systems/HallVolunteer';
 import { MISSION_DIFFICULTIES } from '../mission/MissionBalance';
 import { MISSION_TIER_TEXT, type MissionBlock, type MissionGeneralFacts, type MissionLedgerEntry, type MissionStatKey } from '../mission/MissionTypes';
 import { hashText } from '../mission/MissionRng';
@@ -7838,15 +7838,7 @@ export class GameSession implements AcademyRecordPort {
             visibleDifficulties: (tier) => MISSION_DIFFICULTIES.filter((d) => (HALL_DIFFICULTY_MIN_RANK[d as keyof typeof HALL_DIFFICULTY_MIN_RANK] ?? 1) <= Math.max(1, tier)),
             fame: () => this._fame,
             generals: () => this.missionGeneralFacts(),
-            volunteerIdsFor: (def) => {
-                const out = new Set<string>();
-                for (const g of this._rosterRead()) {
-                    const profile = this.hallStageProfile(g.id);
-                    if (!profile) continue;
-                    if (shouldShowVolunteerEvent({ id: def.id, tags: def.tags, flags: [] }, { id: g.id, roleTags: profile.roleTags, mood: profile.mood })) out.add(g.id);
-                }
-                return out;
-            },
+            eagerGeneralIds: () => new Set(this._rosterRead().filter((g) => this.hallStageProfile(g.id)?.mood === VOLUNTEER_EAGER_MOOD).map((g) => g.id)),
             stock: () => this.hallMissionStock(),
             spend: (cost) => {
                 const have = this.hallMissionStock();
