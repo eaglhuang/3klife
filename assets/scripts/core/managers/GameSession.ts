@@ -467,7 +467,7 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
-import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
@@ -9464,6 +9464,7 @@ export class GameSession implements AcademyRecordPort {
         const plan = planNpcMarketPurchases(this._marketListings, params, {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
+            playerUnitsLeft: playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, params),
         });
         const host = this.marketHost;
         const season = this._clock.state.totalSeasonsElapsed;
