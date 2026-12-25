@@ -200,6 +200,9 @@ import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { StreetWeather, mapWeatherEffects, mapWeatherRains, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
+import { FESTIVAL_ACTS, festivalDecor, lifeFestivalOf } from '../LifeFestival';
+import type { LifeFestivalId } from '../LifeFestival';
+import { LifeFestivalDecor } from './LifeFestivalDecor';
 import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
 import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
 import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
@@ -606,6 +609,8 @@ export class LifeProtoScene extends Component {
     private startQuarter = 1;
     private slotSeq = 0;
     private readonly streetWeather = new StreetWeather();
+    private readonly festivalLayer = new StreetWeather();
+    private readonly festivalArt = new LifeFestivalDecor();
     /** 大街補位名單（進街與換時段時重算，同一時段內不變） */
     private streetFillSet = new Set<string>();
     /** 玩家在店內時段跨到打烊：等面板關了再回大街；倒數中則是先顯示「打烊了」 */
@@ -2331,7 +2336,21 @@ export class LifeProtoScene extends Component {
         return {
             seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1,
             seatId: services().session.playerHallMapSeat,
+            gameYear: services().session.gameTime.currentYear,
         };
+    }
+
+    /** 本季此刻的節慶（跟天氣同一份年份與季節） */
+    private festivalNow(): LifeFestivalId | null {
+        const s = this.weatherState();
+        return lifeFestivalOf(s.gameYear!, s.seasonIndex, new Date());
+    }
+
+    /** 節慶布置只在戶外大街；換季、撞現實節日就拆掉 */
+    private syncFestivalDecor(): void {
+        const id = this.isPlayerStreet() ? this.festivalNow() : null;
+        const key = id ? `${id}|${this.w}|${this.h}|${this.worldW}` : '';
+        this.festivalLayer.sync(!!id, key, () => this.festivalArt.mount(this.worldNode, festivalDecor(id!, this.layout.ground, this.h)));
     }
 
     /** 天氣只在戶外大街；進店、對話、小遊戲或任何疊層開著就拆掉 */
@@ -2339,7 +2358,7 @@ export class LifeProtoScene extends Component {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
         if (!show) this.streetWeatherFx = [];
-        const key = show ? `${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
+        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
         const node = this.streetWeather.sync(show, key, () => {
             // 粒子與街上行為用同一份結果
             this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
@@ -5147,6 +5166,7 @@ export class LifeProtoScene extends Component {
         this.refreshSwipeHint();
         this.updateOverlays(dt);
         this.syncStreetWeather();
+        this.syncFestivalDecor();
 
         this.sortAcc += dt;
         if (this.sortAcc > 0.3) {
@@ -5741,7 +5761,8 @@ export class LifeProtoScene extends Component {
             return;
         }
         if (this.mini || this.panQuiet > 0 || !this.ambientStageClear()) return;
-        const items = timedItemsAt(miniJson as unknown as MiniFile, scene, pool);
+        const festival = inShop ? null : this.festivalNow();
+        const items = timedItemsAt(miniJson as unknown as MiniFile, scene, pool).concat(festival ? FESTIVAL_ACTS[festival] : []);
         if (items.length === 0 || (inShop && this.shopMiniIn > 0)) return;
         this.weatherWait -= dt;
         if (this.weatherWait > 0) return;
@@ -5943,6 +5964,7 @@ export class LifeProtoScene extends Component {
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
+        step('festivalArt.release', () => this.festivalArt.release());
         step('mini.stop', () => this.stopMini());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
