@@ -146,7 +146,7 @@ export function runLifeMarketSlot(input: {
     // 玩家寄售在這個時段賣掉：講清楚入府庫與自己得多少（優先於街頭稱讚）
     const sale = playerSaleSplit(out.newRecords.filter((r) => r.sellerId === PLAYER_SELLER_ID), WALLET.saleTreasuryShare, WALLET.marketTaxRate ?? 0);
     if (sale.count > 0) {
-        return services().i18n.tr('life.market.consign_sold', '寄售成交：入府庫 {0}、你得 {1}', String(sale.treasury), String(sale.seller));
+        return services().i18n.tr('life.market.consign_sold', 'life.market.consign_sold', String(sale.treasury), String(sale.seller));
     }
 
     let text: string | null = null;
