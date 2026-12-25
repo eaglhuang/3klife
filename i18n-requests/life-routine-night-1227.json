@@ -2,6 +2,566 @@
   "task": "life-routine-night-1227",
   "requests": [
     {
+      "key": "life.routine.rt_fo_01.morning",
+      "zhTW": "晨光下沿桃林小徑緩步散心",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_01.noon",
+      "zhTW": "書坊細挑新到字帖與紙墨",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_01.evening",
+      "zhTW": "回家整理桌案與今日備忘",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_01.lateNight",
+      "zhTW": "返家在燈下安穩歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_02.morning",
+      "zhTW": "學府早課旁聽順便整理教具",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_02.noon",
+      "zhTW": "裁縫鋪挑選素雅布色並對針線",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_02.evening",
+      "zhTW": "傍晚收攤前巡走大街逛逛",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_02.lateNight",
+      "zhTW": "睡前將明日要帶之物整齊放妥",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_03.morning",
+      "zhTW": "晨光下沿桃林小徑緩步散心",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_03.noon",
+      "zhTW": "醫館協助整理藥單照顧鄉親",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_03.evening",
+      "zhTW": "傍晚收攤前巡走大街逛逛",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_03.lateNight",
+      "zhTW": "靜聽窗外夜風，早早吹燈就寢",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_04.morning",
+      "zhTW": "早茶時分聽街坊聊季節風聲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_04.noon",
+      "zhTW": "河畔看水勢與往來渡船",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_04.evening",
+      "zhTW": "戲台茶座安靜聽一折舊曲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_04.lateNight",
+      "zhTW": "整理今日筆記與短箋後安睡",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_05.morning",
+      "zhTW": "晨光下沿桃林小徑緩步散心",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_05.noon",
+      "zhTW": "竹林涼亭靜坐臨帖或寫生",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_05.evening",
+      "zhTW": "院中聽風聲看晚霞漸落",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_05.lateNight",
+      "zhTW": "客棧喝碗熱湯暖身後歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_06.morning",
+      "zhTW": "清晨至校場巡看操練儀態",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_06.noon",
+      "zhTW": "學府指點學子理清疑難",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_06.evening",
+      "zhTW": "傍晚到靜寺點香祈求平安",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_06.lateNight",
+      "zhTW": "泡過溫水擦淨雙手，安心入眠",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_07.morning",
+      "zhTW": "晨間在書庫翻閱舊卷整理筆記",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_07.noon",
+      "zhTW": "書坊細挑新到字帖與紙墨",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_07.evening",
+      "zhTW": "院中聽風聲看晚霞漸落",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_07.lateNight",
+      "zhTW": "返家在燈下安穩歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_08.morning",
+      "zhTW": "晨光下到靜寺前緩步走走",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_08.noon",
+      "zhTW": "河畔看水勢與往來渡船",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_08.evening",
+      "zhTW": "戲台茶座安靜聽一折舊曲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_08.lateNight",
+      "zhTW": "睡前將明日要帶之物整齊放妥",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_09.morning",
+      "zhTW": "學府早課旁聽順便整理教具",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_09.noon",
+      "zhTW": "到大街尋剛出爐的熱點心",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_09.evening",
+      "zhTW": "院中聽風聲看晚霞漸落",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_09.lateNight",
+      "zhTW": "靜聽窗外夜風，早早吹燈就寢",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_10.morning",
+      "zhTW": "清早到校場活動筋骨練幾招",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_10.noon",
+      "zhTW": "醫館協助整理藥單照顧鄉親",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_10.evening",
+      "zhTW": "傍晚收攤前巡走大街逛逛",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_10.lateNight",
+      "zhTW": "整理今日筆記與短箋後安睡",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_11.morning",
+      "zhTW": "早茶時分聽街坊聊季節風聲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_11.noon",
+      "zhTW": "書坊細挑新到字帖與紙墨",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_11.evening",
+      "zhTW": "傍晚收攤前巡走大街逛逛",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_11.lateNight",
+      "zhTW": "客棧喝碗熱湯暖身後歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_12.morning",
+      "zhTW": "晨間在書庫翻閱舊卷整理筆記",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_12.noon",
+      "zhTW": "廳堂與同僚議事敲定方向",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_12.evening",
+      "zhTW": "回家整理桌案與今日備忘",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_12.lateNight",
+      "zhTW": "泡過溫水擦淨雙手，安心入眠",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_13.morning",
+      "zhTW": "清早核對當日公文與帳簿",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_13.noon",
+      "zhTW": "案頭逐份批註地方民事",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_13.evening",
+      "zhTW": "回家整理桌案與今日備忘",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_13.lateNight",
+      "zhTW": "返家在燈下安穩歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_14.morning",
+      "zhTW": "自家院落修剪花葉活動肩頸",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_14.noon",
+      "zhTW": "醫館協助整理藥單照顧鄉親",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_14.evening",
+      "zhTW": "傍晚收攤前巡走大街逛逛",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_14.lateNight",
+      "zhTW": "睡前將明日要帶之物整齊放妥",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_15.morning",
+      "zhTW": "晨間在書庫翻閱舊卷整理筆記",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_15.noon",
+      "zhTW": "茶館午歇細品清茶看雲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_15.evening",
+      "zhTW": "傍晚到靜寺點香祈求平安",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_15.lateNight",
+      "zhTW": "靜聽窗外夜風，早早吹燈就寢",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_16.morning",
+      "zhTW": "清早核對當日公文與帳簿",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_16.noon",
+      "zhTW": "當鋪核驗舊物年代與登記",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_16.evening",
+      "zhTW": "傍晚到靜寺點香祈求平安",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_16.lateNight",
+      "zhTW": "整理今日筆記與短箋後安睡",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_17.morning",
+      "zhTW": "早茶時分聽街坊聊季節風聲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_17.noon",
+      "zhTW": "學府指點學子理清疑難",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_17.evening",
+      "zhTW": "回家整理桌案與今日備忘",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_17.lateNight",
+      "zhTW": "客棧喝碗熱湯暖身後歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_18.morning",
+      "zhTW": "晨間在書庫翻閱舊卷整理筆記",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_18.noon",
+      "zhTW": "案頭逐份批註地方民事",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_18.evening",
+      "zhTW": "戲台茶座安靜聽一折舊曲",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_18.lateNight",
+      "zhTW": "泡過溫水擦淨雙手，安心入眠",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_19.morning",
+      "zhTW": "晨間在書庫翻閱舊卷整理筆記",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_19.noon",
+      "zhTW": "河畔看水勢與往來渡船",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_19.evening",
+      "zhTW": "酒肆與熟識同僚輕鬆暢談",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_19.lateNight",
+      "zhTW": "返家在燈下安穩歇息",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_20.morning",
+      "zhTW": "清早核對當日公文與帳簿",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（早上）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_20.noon",
+      "zhTW": "醫館協助整理藥單照顧鄉親",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（中午）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_20.evening",
+      "zhTW": "傍晚收攤前巡走大街逛逛",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（傍晚）在做什麼。"
+    },
+    {
+      "key": "life.routine.rt_fo_20.lateNight",
+      "zhTW": "睡前將明日要帶之物整齊放妥",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "武將作息（深夜）在做什麼。"
+    },
+    {
       "key": "life.routine.place.home_general",
       "zhTW": "回家歇著了",
       "screen": "life",
