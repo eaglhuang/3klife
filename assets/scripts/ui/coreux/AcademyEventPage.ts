@@ -1,0 +1,50 @@
+// @spec-source → 學府「校內事件／季事件」專用畫面（風華祭同一套配色與按鈕）
+/**
+ * AcademyEventPage — 校內事件／季事件的全螢幕畫面宿主（UxPage）。
+ *
+ * 由 AcademyFlowController 每次刷新時 render(view)；view 為 null 之前用 hide() 收掉。
+ * 直橫轉向都用 uxPortraitColumn 排成直式欄，轉向時不會消失或卡住（畫面會重畫）。
+ * 點選項／確認鈕的行為由控制器決定（onAction 傳入的 action：opt0／opt1／confirm）。
+ */
+import { Node } from 'cc';
+import { academyEventPageScreen, type AcademyEventPageAction, type AcademyEventPageView } from './AcademyEventPageLayout';
+import { UxPage } from './UxPage';
+import { uxFrame, uxPortraitColumn } from './UxDraw';
+
+export class AcademyEventPage {
+    private _view: AcademyEventPageView | null = null;
+    private _page: UxPage | null = null;
+    private _onAction: ((action: AcademyEventPageAction) => void) | null = null;
+
+    public get shown(): boolean {
+        return this._view !== null;
+    }
+
+    /** 顯示或更新畫面；父節點銷毀後會重建 */
+    public render(parent: Node, view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): void {
+        this._onAction = onAction;
+        this._view = view;
+        if (!this._page || this._page.node.isValid === false) {
+            this._page = new UxPage(parent, 'AcademyEventPage', (s) => {
+                const v = this._view;
+                if (!v) return { frame: uxFrame(s.width, s.height, s.insets), items: [] };
+                return uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyEventPageScreen(width, height, v, insets));
+            }, (action) => {
+                if (this._view && this._onAction && (action === 'opt0' || action === 'opt1' || action === 'confirm')) this._onAction(action);
+            });
+            this._page.show();
+        } else if (this._page.node.parent !== parent) {
+            this._page.node.removeFromParent();
+            parent.addChild(this._page.node);
+            this._page.show();
+        }
+        this._page.render();
+    }
+
+    /** 收掉畫面（沒有要顯示的事件時）；沒開過就不做事 */
+    public hide(): void {
+        this._view = null;
+        this._onAction = null;
+        if (this._page && this._page.node.isValid !== false) this._page.hide();
+    }
+}

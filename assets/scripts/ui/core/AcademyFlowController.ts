@@ -116,6 +116,9 @@ import type { AcademySessionExtra, SessionOutingResult } from '../coreux/Academy
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
 import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
+import type { AcademyEventPageAction, AcademyEventPageView } from '../coreux/AcademyEventPageLayout';
+import { academyEventPageViewOf } from './AcademyEventPageModel';
+import { studentChibiOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import { academyOutingResultNeedsPopup, academyOutingMoodToastKey, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
@@ -312,6 +315,11 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
         /** 沒在勝利舞台上領的（第 4～8 名、簡單結果頁）：已入帳存檔後開統一領獎畫面，收下才 resolve */
         reward?(knowledge: number, affinity: readonly { generalId: string; delta: number }[]): Promise<void>;
     };
+    /** 校內事件／季事件的專用畫面（風華祭同一套配色）：沒接就維持原本的打斷彈窗與 A／B 鈕；render 的 onAction 收到 opt0／opt1／confirm */
+    eventPage?: {
+        render(view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): void;
+        hide(): void;
+    };
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
     lineBank?: Pick<AcademyLineBank, 'pickByContext'>;
     /** 學員性格（Loyal／Brave／Wise／Playful）；沒接或不在集合內時選句器退回預設性格 */
@@ -448,6 +456,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _popupActive = false;
     /** PROG-2-12595：季事件彈窗的「？」說明面板是否展開（每次結算後收起） */
     private _eventHelpOpen = false;
+    /** 校內事件／季事件的專用畫面目前是否接手（接手時修業畫面的 A／B 占位與原彈窗都讓位） */
+    private _eventPageShown = false;
     /** 已點選、等第二下確認的課程 */
     private _selected: AcademyStatKey | null = null;
     /** 入學時選的課程偏向（家學解鎖才生效） */
@@ -652,6 +662,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._summerEventOpen = false;
         for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost, this._eventHost, this._midtermHost]) if (extra) extra.node.active = false;
         this._popupActive = false;
+        if (this._eventPageShown) this._deps.eventPage?.hide();
+        this._eventPageShown = false;
         this._selected = null;
         this._deps.stage?.stop();
     }
@@ -1387,6 +1399,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             if (this._interruptHost) this._interruptHost.node.active = false;
             return;
         }
+        if (this._refreshEventPage(snap)) {
+            if (this._interruptHost) this._interruptHost.node.active = false;
+            return;
+        }
         const host = this._interruptHost;
         if (!host) return;
         // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
@@ -1408,6 +1424,48 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
+    }
+
+    /**
+     * 校內事件（點了就結算）與季事件（先點選再確認）的專用畫面：有接 eventPage 且這次打斷是這兩種才接手。
+     * 季事件只在打斷模式出現；校內事件在非結算中都可能出現（同修業畫面的 A／B 鈕）。
+     */
+    private _refreshEventPage(snap: Readonly<AcademyStateSnapshot> | null): boolean {
+        const page = this._deps.eventPage;
+        const season = snap?.pendingInterrupt === 'SEASON_EVENT' && this._mode === 'interrupt';
+        const school = snap?.pendingInterrupt === 'SCHOOL_EVENT' && this._mode !== 'settling';
+        let view: AcademyEventPageView | null = null;
+        if (page && snap && (season || school)) {
+            const child = this._deps.roster().find((g) => g.id === snap.childId);
+            const artId = child?.portraitKey?.trim() || snap.childId;
+            const target = { gender: child?.gender, age: child?.age };
+            view = academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentChibiOf(artId, target), studentShadowOf(target));
+        }
+        if (!page || !snap || !view) {
+            if (this._eventPageShown) page?.hide();
+            this._eventPageShown = false;
+            return false;
+        }
+        if (this._interruptPick !== null && snap.interruptOptions.indexOf(this._interruptPick) < 0) this._interruptPick = null;
+        page.render(view, (action) => { void this._onEventPageAction(action); });
+        this._eventPageShown = true;
+        return true;
+    }
+
+    /** 專用畫面的按鈕：校內事件 opt0／opt1 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */
+    private async _onEventPageAction(action: AcademyEventPageAction): Promise<void> {
+        const snap = this._snapshot();
+        if (!snap) return;
+        if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
+            if (action === 'confirm') return;
+            const option = snap.interruptOptions[action === 'opt0' ? 0 : 1];
+            if (option !== undefined) await this.resolveInterrupt(option);
+            return;
+        }
+        if (snap.pendingInterrupt === 'SEASON_EVENT') {
+            if (action === 'confirm') { await this.confirmInterrupt(); return; }
+            this.selectInterruptOption(action === 'opt0' ? 0 : 1);
+        }
     }
 
     /** PROG-2-12595：季事件彈窗或期中畫面接手時回 true；未接手（旗標關、沒掛宿主、非這兩種打斷）回 false，走原打斷路徑 */
@@ -1468,7 +1526,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const onboardHint = this._onboardingHint(snap);
         const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(),
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageShown,
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
             guideSkipAsk: this._guideSkipAsk,
@@ -2608,7 +2666,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(),
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageShown,
             tacticName: (id) => this._deps.tacticName?.(id),
             lineText: this._line, shop: this._shop,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
