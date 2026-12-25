@@ -32,7 +32,7 @@ import {
 } from './BattleButtonTheme';
 import { PremiumButton } from './PremiumButton';
 import { PremiumKit, premiumSprite } from './PremiumKit';
-import { battleButtonArt, materialInk, type MaterialSpec, type MaterialState } from '../core/MaterialPlateLogic';
+import { battleButtonLook, materialInk, type BattleButtonLook, type BattleButtonMaterial, type MaterialSpec, type MaterialState } from '../core/MaterialPlateLogic';
 import { premiumPlateFit } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 
@@ -49,6 +49,8 @@ export const BATTLE_BUTTON_THEME_PATH = 'ui-spec/battle-button-theme';
 
 export interface BattleButtonOptions {
     variant: BattleButtonVariant;
+    /** 底板素材：預設金鈦／寶藍；porcelain＝白瓷次要鈕 */
+    material?: BattleButtonMaterial;
     /** 單色線稿圖示；不給就只有文字 */
     icon?: BattleIconId;
     /** top：圖示在上、說明在下（頂欄功能鈕）；left：圖示在左（結束回合）；corner：小圖示在左上角（計謀、出陣）；center：只有圖示、置中（日誌 📋 小鈕） */
@@ -320,11 +322,11 @@ export class BattleButtonStyle extends Component {
             const rgb: [number, number, number] = [ink.r, ink.g, ink.b];
             visual = { ...visual, text: rgb, icon: rgb };
         }
-        const art = battleButtonArt(this._opts.variant, this._skin, this._flags.active);
-        if (art && this._titanSpec) visual = this._inked(visual, this._titanSpec, art, state);
+        const look = battleButtonLook(this._opts.variant, this._skin, this._flags.active, this._opts.material);
+        if (look && this._titanSpec) visual = this._inked(visual, this._titanSpec, look, state);
         else if (this._skin && this._art) this._plate.clear();
         else this._drawPlate(visual);
-        this._dressTitan(art, state, gold, visual);
+        this._dressTitan(look, state, gold, visual);
         this._paint(visual);
         if (this._bodyOpacity) this._bodyOpacity.opacity = Math.round(visual.opacity * 255);
         this._moveBody(visual.bodyOffsetY, previous !== null);
@@ -335,23 +337,23 @@ export class BattleButtonStyle extends Component {
         if (this._label) this._label.color = rgba(visual.text, 255);
     }
 
-    private _inked(visual: BattleButtonVisual, spec: MaterialSpec, art: 'main' | 'sub', state: BattleButtonState): BattleButtonVisual {
-        const hex = materialInk(spec, art, plateState(state)).color;
+    private _inked(visual: BattleButtonVisual, spec: MaterialSpec, look: BattleButtonLook, state: BattleButtonState): BattleButtonVisual {
+        const hex = look.ink && state !== 'disabled' ? look.ink : materialInk(spec, look.art, plateState(state)).color;
         const rgb = parseHexColor(hex);
         return { ...visual, text: rgb, icon: rgb };
     }
 
     /** 換上金鈦／寶藍底板；沒有適用素材就回到原本的外觀 */
-    private _dressTitan(art: 'main' | 'sub' | null, state: BattleButtonState, gold: boolean, visual: BattleButtonVisual): void {
+    private _dressTitan(look: BattleButtonLook | null, state: BattleButtonState, gold: boolean, visual: BattleButtonVisual): void {
         const seq = ++this._titanSeq;
-        if (!art) {
+        if (!look) {
             if (this._titan) this._titan.node.active = false;
             this._dressSkin(gold);
             return;
         }
         void PremiumKit.load().then(async (kit) => {
-            const spec = kit?.material?.('titan') ?? null;
-            const frame = kit && spec ? await kit.materialFrame('titan', art, plateState(state)) : null;
+            const spec = kit?.material?.(look.material) ?? null;
+            const frame = kit && spec ? await kit.materialFrame(look.material, look.art, plateState(state)) : null;
             if (seq !== this._titanSeq || !this.isValid || !this._body) return;
             if (!spec || !frame) {
                 this._dressSkin(gold);
@@ -364,6 +366,7 @@ export class BattleButtonStyle extends Component {
             sprite.node.setSiblingIndex(0);
             sprite.type = Sprite.Type.SLICED;
             sprite.spriteFrame = frame;
+            sprite.color = rgba(parseHexColor(look.tint ?? '#FFFFFF'), 255);
             // Three-slice art: scale by height, unless that would squash the two end caps.
             const { px, py, pw, ph } = this._geometry();
             const height = ph + sharedTheme.thickness;
@@ -374,7 +377,7 @@ export class BattleButtonStyle extends Component {
             sprite.node.setPosition(px + pw / 2, py - sharedTheme.thickness + height / 2, 0);
             if (this._art) this._art.active = false;
             this._plate?.clear();
-            this._paint(this._inked(visual, spec, art, state));
+            this._paint(this._inked(visual, spec, look, state));
         });
     }
 

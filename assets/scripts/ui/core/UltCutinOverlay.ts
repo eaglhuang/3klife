@@ -16,7 +16,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { slideEnterProgress } from '../../battle/shared/ReduceMotionGate';
 import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
-import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
+import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, fitCutinTitle, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
 import { burstBaseSize, burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
 const { ccclass } = _decorator;
@@ -491,13 +491,17 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   let speedParts: OverlayParts['speed'] = null;
   if (placeholder) {
     // 奧義名大字放在半身像的左側（靜止時半身像偏右），寬度只占左半邊，兩者不重疊
-    const size = Math.round(viewH * style.skillFontRatio);
-    const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, Math.round(size * 1.5));
-    const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, Math.round(viewW * 0.4), Math.round(size * 1.5));
+    const boxW = Math.round(viewW * 0.44);
+    const title = fitCutinTitle(config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate), boxW, Math.round(viewH * style.skillFontRatio), viewH > viewW);
+    const size = title.size;
+    const boxH = Math.round(size * (1.3 * title.lines + 0.3));
+    const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, boxH);
+    const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, boxW, boxH);
     node.addChild(skillNode);
-    skillNode.setPosition(-Math.round(viewW * 0.27), 0, 0);
+    skillNode.setPosition(-Math.round(viewW * 0.26), 0, 0);
     const label = skillNode.addComponent(Label);
-    label.string = config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate);
+    label.string = title.text;
+    label.enableWrapText = title.lines > 1;
     label.fontSize = size;
     label.lineHeight = Math.round(size * 1.3);
     label.isBold = true;

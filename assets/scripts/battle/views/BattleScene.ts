@@ -499,7 +499,7 @@ export class BattleScene extends Component {
       if (canvas) {
         BattlePhoneHud.mount(canvas, {
           featRows: () => this.battleUIBridge?.featRows ?? [],
-          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
+          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '', compact: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),
           commander: () => {

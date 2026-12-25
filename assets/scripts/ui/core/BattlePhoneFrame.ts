@@ -28,7 +28,34 @@ const watchers = new Set<(changed: boolean) => void>();
 
 /** 選單、副將面板開著時為 true：教學卡先讓開，關掉後再出現 */
 export function isBattlePhoneOverlayOpen(): boolean { return overlayOpen; }
-export function setBattlePhoneOverlayOpen(open: boolean): void { overlayOpen = open; }
+export function setBattlePhoneOverlayOpen(open: boolean): void { if (overlayOpen !== open) { overlayOpen = open; tellHints(); } }
+
+/**
+ * 手機戰場同一時間只出現一則提示：選單開著時全部讓開；其次是提示條，再來教學卡，最後才是「尚未部署」常駐提示。
+ * 後面的不是丟掉，前一則收掉就輪到它。
+ */
+export type BattleHintKind = 'none' | 'toast' | 'card' | 'deploy';
+export function battleHintTurn(overlay: boolean, toast: boolean, card: boolean, info = false): BattleHintKind {
+    if (overlay) return 'none';
+    if (toast) return 'toast';
+    // 兵種資訊窗開著：教學卡與常駐提示讓開，關窗後回來
+    if (info) return 'none';
+    return card ? 'card' : 'deploy';
+}
+let toastShowing = false;
+let cardWaiting = false;
+let infoWindowOpen = false;
+const hintWatchers = new Set<() => void>();
+function tellHints(): void { for (const cb of Array.from(hintWatchers)) cb(); }
+export function currentBattleHint(): BattleHintKind { return battleHintTurn(overlayOpen, toastShowing, cardWaiting, infoWindowOpen); }
+export function setBattleInfoWindowOpen(on: boolean): void { if (infoWindowOpen !== on) { infoWindowOpen = on; tellHints(); } }
+export function setBattleToastShowing(on: boolean): void { if (toastShowing !== on) { toastShowing = on; tellHints(); } }
+export function setBattleGuideCardWaiting(on: boolean): void { if (cardWaiting !== on) { cardWaiting = on; tellHints(); } }
+/** 輪到誰有變動時通知；回傳解除函式 */
+export function watchBattleHintTurn(cb: () => void): () => void {
+    hintWatchers.add(cb);
+    return () => { hintWatchers.delete(cb); };
+}
 
 /** BattlePhoneHud 每 0.25 秒通知一次；changed＝版面剛換（轉向、進出手機尺寸）。回傳解除函式 */
 export function watchBattlePhoneFrame(cb: (changed: boolean) => void): () => void {

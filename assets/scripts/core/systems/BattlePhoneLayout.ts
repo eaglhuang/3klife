@@ -81,6 +81,8 @@ const LAND_TALLY_H = 62;
 const LAND_TALLY_PITCH = 70;
 const LAND_TALLY_TOP = 84;
 const LAND_BLOCK_H = 60;
+/** 橫拿教學卡最寬：再寬會碰到敵方主將站的位置 */
+const LAND_TUTORIAL_MAX_W = 430;
 
 function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     const l = Math.max(SIDE_MIN, inset.left);
@@ -109,7 +111,7 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
     const tactics = rect(r - 292, b - 68, 68, 68);
     const ultimate = rect(r - 380, b - 88, 80, 80);
     const spBar = rect(r - 292, b - 124, 292, 16);
-    const toastW = Math.max(0, Math.min(340, 2 * (center - (l + 116))));
+    const toastW = Math.max(0, Math.min(340, 2 * (center - side)));
     const officerPanel = rect(side, b - 140, 408, 142);
     const menuPanel = rect(r - 292, t + 64, 292, 148);
     return {
@@ -218,6 +220,20 @@ export function phoneTutorialPlan(layout: BattlePhoneLayout, chars: number): { c
     const lines = (w: number): number => Math.ceil(chars / Math.max(1, Math.floor(w / PHONE_TUTORIAL_FONT)));
     if (lines(sideW) * PHONE_TUTORIAL_LINE <= t.h - 8) {
         return { card: t, text: rect(t.x + 12, t.y + 4, sideW, t.h - 8), next: layout.tutorialNext, fold: layout.tutorialFold };
+    }
+    if (layout.orientation === 'landscape') {
+        // 橫拿先往右加寬：往下長會蓋住我方底線的部署格
+        const grow = Math.min(LAND_TUTORIAL_MAX_W, layout.spBar.x + layout.spBar.w - t.x) - t.w;
+        if (grow > 0 && lines(sideW + grow) * PHONE_TUTORIAL_LINE <= t.h - 8) {
+            const need = Math.min(grow, Math.ceil(chars * PHONE_TUTORIAL_LINE / (t.h - 8)) * PHONE_TUTORIAL_FONT);
+            const add = lines(sideW + need) * PHONE_TUTORIAL_LINE <= t.h - 8 ? need : grow;
+            return {
+                card: { ...t, w: t.w + add },
+                text: rect(t.x + 12, t.y + 4, sideW + add, t.h - 8),
+                next: { ...layout.tutorialNext, x: layout.tutorialNext.x + add },
+                fold: { ...layout.tutorialFold, x: layout.tutorialFold.x + add },
+            };
+        }
     }
     const textW = t.w - 24;
     const maxText = layout.board.h / 2 - 72;

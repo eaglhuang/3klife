@@ -2,7 +2,7 @@
  * BattlePhoneLayout.test.ts — 手機戰場版面：六種尺寸不重疊、夠大、不出安全區
  */
 import { assert, TestSuite } from './TestRunner';
-import { battlePhoneLayout, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
+import { battlePhoneLayout, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, phoneTutorialPlan, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
 
 const NOTCH_H: PhoneInsets = { left: 47, right: 47, top: 0, bottom: 21 };
 const NOTCH_V: PhoneInsets = { left: 0, right: 0, top: 47, bottom: 34 };
@@ -87,6 +87,18 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
     suite.test('平板與電腦不用手機版面', () => {
         assert.isTrue(battlePhoneLayout(1024, 768, NONE) === null);
         assert.isTrue(battlePhoneLayout(1920, 1080, NONE) === null);
+    });
+
+    suite.test('橫拿：教學卡先加寬、不往下長；提示條不壓到兩欄兵卡', () => {
+        for (const [w, h, inset] of SIZES.filter(([a, b]) => a > b)) {
+            const layout = battlePhoneLayout(w, h, inset)!;
+            const plan = phoneTutorialPlan(layout, 45);
+            assert.equals(layout.tutorial.h, plan.card.h, `${w}x${h} 往下長了`);
+            assert.isTrue(inside(plan.next, plan.card) && inside(plan.fold, plan.card) && !near(plan.next, plan.fold, 0));
+            for (const id of ['tally0', 'tally1', 'tally2', 'tally3'] as const) {
+                assert.isTrue(!near(layout.toast, layout.buttons[id]!, 0), `${w}x${h} 提示條壓到 ${id}`);
+            }
+        }
     });
 
     return suite;
