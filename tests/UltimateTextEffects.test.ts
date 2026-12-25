@@ -603,7 +603,7 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isFalse(has('e2', StatusEffect.Stun));
     });
 
-    suite.test('常山之誓：趙雲替部隊分擔四成傷害 4 回合並還給敵軍，自己剩三成生命就停', () => {
+    suite.test('常山之誓：趙雲替部隊分擔五成傷害 4 回合並還給敵軍，自己剩三成生命就停', () => {
         const mine = unit('p1', P, 2, 1);
         const foe = unit('e1', E, 2, 2);
         const ctrl = setup([mine, foe]);
@@ -611,12 +611,12 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.isTrue(cast(ctrl, 'ult-zhao-yun-4'));
         const full = general.currentHp;
         strike(ctrl, mine, 100, foe);
-        assert.equals(940, mine.currentHp);
-        assert.equals(full - 40, general.currentHp);
+        assert.equals(950, mine.currentHp);
+        assert.equals(full - 50, general.currentHp);
         endRound(ctrl);
-        assert.equals(960, foe.currentHp, '擋下 40 就還 40');
+        assert.equals(950, foe.currentHp, '擋下 50 就還 50');
         endRound(ctrl);
-        assert.equals(960, foe.currentHp, '沒再擋就不再還');
+        assert.equals(950, foe.currentHp, '沒再擋就不再還');
         mine.currentHp = 940;
         general.currentHp = Math.ceil(general.maxHp * 0.3);
         strike(ctrl, mine, 100, foe);
@@ -661,7 +661,7 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         has40('ult-liu-bei-3', `連 ${L.mercyTurns} 回合`, pct(TEAM_RECOVER_PARAMS['ult-liu-bei-3'].healPct), `${L.mercyAttackMult} 倍`, `減傷 ${pct(teamAuraParamsOf('ult-liu-bei-3')!.damageReduction)}`);
         const volley = teamAuraParamsOf('ult-sun-quan-2')!;
         assert.equals(L.volleyTurns, volley.durationTurns);
-        has40('ult-sun-quan-2', `連 ${L.volleyTurns} 回合`, `命中 +${pct(volley.accuracyBonus!)}`, `${L.volleyRange} 格內`, `${L.volleyGeneralMult} 倍`);
+        has40('ult-sun-quan-2', `連 ${L.volleyTurns} 回合`, `命中 +${pct(volley.accuracyBonus!)}`, `${L.volleyRange} 格內`, `${L.volleyGeneralMult} 倍`, `${L.volleyLeaderMult} 倍`);
         const guard = teamAuraParamsOf('ult-sun-quan-4')!;
         has40('ult-sun-quan-4', `連 ${L.shieldTurns} 回合`, pct(TEAM_RECOVER_PARAMS['ult-sun-quan-4'].shieldPct), `${L.shieldBurstRange} 格內`, `${L.shieldBurstFoes} 支`, `${L.shieldBurstMult} 倍`, `反擊率 +${pct(guard.counterRateBonus!)}`, `${guard.durationTurns} 回合`);
         const lure = ENEMY_MASS_DEBUFF_PARAMS['ult-diao-chan-3'];
@@ -726,13 +726,11 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         assert.equals(200 * 4, generalLoss(ctrl, 'ult-sun-quan-2', 6));
     });
 
-    suite.test('坐斷東南：沒有弓兵與水軍就由主將多射一輪，不落空；2 格內有人就打那一支', () => {
+    suite.test('坐斷東南：沒有弓兵與水軍就由主將每回合直接射敵將，不落空；近處有敵軍也一樣', () => {
         const empty = setup([unit('p1', P, 2, 0), unit('e1', E, 2, 7)]);
-        assert.equals(200 * 4, generalLoss(empty, 'ult-sun-quan-2', 6));
-        const foe = unit('e1', E, 2, 2);
-        const close = setup([unit('p1', P, 2, 0), foe]);
-        assert.equals(0, generalLoss(close, 'ult-sun-quan-2', 0));
-        assert.isTrue(foe.currentHp < 1000);
+        assert.equals(150 * 4, generalLoss(empty, 'ult-sun-quan-2', 6));
+        const close = setup([unit('p1', P, 2, 0), unit('e1', E, 2, 2)]);
+        assert.equals(150, generalLoss(close, 'ult-sun-quan-2', 0));
     });
 
     suite.test('貂影惑心：擲中就打身旁同伴，身旁沒人打自家主將；沒擲中不動', () => {
@@ -771,14 +769,14 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         hurt.currentHp = 100;
         const ctrl = setup([full, hurt, unit('e1', E, 2, 6)]);
         assert.isTrue(cast(ctrl, 'ult-liu-bei-3'));
-        assert.equals('80,0', [full, hurt].map((u) => u.attackBonus).join(','), '多 40% × 2 倍');
+        assert.equals('120,0', [full, hurt].map((u) => u.attackBonus).join(','), '多 40% × 3 倍');
         assert.equals(500, hurt.currentHp);
         endRound(ctrl);
         assert.equals(900, hurt.currentHp);
         endRound(ctrl);
-        assert.equals(60, hurt.attackBonus, '缺 10% 先補，多 30% × 2 倍');
+        assert.equals(90, hurt.attackBonus, '缺 10% 先補，多 30% × 3 倍');
         endRound(ctrl);
-        assert.equals(80, full.attackBonus, '每回合重算、不累加');
+        assert.equals(120, full.attackBonus, '每回合重算、不累加');
         endRound(ctrl);
         assert.equals('0,0', [full, hurt].map((u) => u.attackBonus).join(','));
     });
@@ -794,7 +792,7 @@ export function createUltimateTextEffectsSuite(): TestSuite {
         };
         const loss = (c: BattleController): number => c.state.playerGeneral!.maxHp - c.state.playerGeneral!.currentHp;
         const board = (): TroopUnit[] => [unit('p1', P, 2, 0), unit('e1', E, 2, 7)];
-        assert.equals(200 * 4, loss(castAs('ult-sun-quan-2', board())));
+        assert.equals(150 * 4, loss(castAs('ult-sun-quan-2', board())));
         assert.equals(100 * 3, loss(castAs('ult-diao-chan-3', board())));
         const gloom = castAs('ult-diao-chan-5', board());
         assert.equals(Math.floor(gloom.state.playerGeneral!.maxHp * 0.08) * 3, loss(gloom));

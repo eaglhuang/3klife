@@ -24,7 +24,7 @@ const PROFILE_MAP = {
     slots: [
       { name: '仁德號召', description: '全軍士氣回復 50，並解除 3 個負面狀態。', scalingStat: 'cha', inheritanceGeneId: 'gene_honor', battleSkillId: null },
       { name: '桃園同心', description: '全軍攻防 +80%，持續 5 回合。', scalingStat: 'cha', inheritanceGeneId: 'gene_guard', battleSkillId: null },
-      { name: '昭烈仁政', description: '連 4 回合，全軍每回合回復 40% 兵力，補滿後多的部分變成攻擊（2 倍）；減傷 20%，持續 2 回合。', scalingStat: 'pol', inheritanceGeneId: 'gene_politics', battleSkillId: null },
+      { name: '昭烈仁政', description: '連 4 回合，全軍每回合回復 40% 兵力，補滿後多的部分變成攻擊（3 倍）；減傷 30%，持續 4 回合。', scalingStat: 'pol', inheritanceGeneId: 'gene_politics', battleSkillId: null },
       { name: '漢室餘暉', description: '召集援軍，立即重置 1 名友軍行動條。', scalingStat: 'lea', inheritanceGeneId: 'gene_command', battleSkillId: null },
       { name: '興復漢祚', description: '全軍攻防 +80%，並獲得疾行，持續 4 回合；第 1 回合造成的傷害 +100%。', scalingStat: 'cha', inheritanceGeneId: 'gene_hidden_05', battleSkillId: null },
     ],
@@ -32,7 +32,7 @@ const PROFILE_MAP = {
   'sun-quan': {
     slots: [
       { name: '江東虎視', description: '標記最前線敵軍，對其造成的全體傷害提升 30%。', scalingStat: 'lea', inheritanceGeneId: 'gene_command', battleSkillId: null },
-      { name: '坐斷東南', description: '連 4 回合，弓兵與水軍每回合多射一輪、命中 +25%；2 格內沒有敵軍就直接射敵將（2 倍）。沒有弓兵與水軍時，由主將多射一輪。', scalingStat: 'pol', inheritanceGeneId: 'gene_strategy', battleSkillId: null },
+      { name: '坐斷東南', description: '連 4 回合，弓兵與水軍每回合多射一輪、命中 +25%；2 格內沒有敵軍就直接射敵將（2 倍）。沒有弓兵與水軍時，由主將每回合直接射敵將（1.5 倍）。', scalingStat: 'pol', inheritanceGeneId: 'gene_strategy', battleSkillId: null },
       { name: '制衡吳都', description: '敵我雙方增益重新分配，敵方最高增益轉移給我方。', scalingStat: 'pol', inheritanceGeneId: 'gene_politics', battleSkillId: null },
       { name: '碧眼統軍', description: '連 5 回合，每回合為全軍補上最大兵力 20% 的護盾；護盾被打破時，炸傷 3 格內最近 4 支敵軍（盾量 3.5 倍）。反擊率 +30%，持續 2 回合。', scalingStat: 'cha', inheritanceGeneId: 'gene_honor', battleSkillId: null },
       { name: '江東帝業', description: '戰場轉入江東優勢態勢，水域與平原加成翻倍 3 回合。', scalingStat: 'lea', inheritanceGeneId: 'gene_hidden_05', battleSkillId: null },

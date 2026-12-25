@@ -99,7 +99,7 @@ export function teamAuraNoticeText(event: TeamAuraChangedEvent, isPlayer: boolea
  */
 export const TEAM_AURA_RIDERS: Readonly<Record<string, TeamAuraParams>> = {
     // 昭烈仁政：回血外，獲得 2 回合減傷 20%
-    'ult-liu-bei-3': { durationTurns: 2, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0.2, shieldPct: 0, controlImmune: false },
+    'ult-liu-bei-3': { durationTurns: 4, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0.3, shieldPct: 0, controlImmune: false },
     // 建安風骨：移除負面狀態外，我軍全體抗性提升；暫定 3 回合、負面狀態抵抗 30%
     // 碧眼統軍：護盾外，提高 2 回合反擊率；暫定反擊發動率 +30%
     'ult-sun-quan-4': { durationTurns: 2, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0, shieldPct: 0, controlImmune: false, counterRateBonus: 0.3 },

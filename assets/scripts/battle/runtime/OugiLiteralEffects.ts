@@ -35,7 +35,7 @@ export const OUGI_LITERAL_PARAMS = {
     chainJumps: 5, chainMult: 0.6,
     markBonus: 0.3, markTurns: 2,
     selfBoostTurns: { 'ult-lu-bu-3': 2, 'ult-guan-yu-5': 3 } as Readonly<Record<string, number>>,
-    guardRatio: 0.4, guardFloor: 0.3, guardTurns: 4, guardReturnFoes: 3,
+    guardRatio: 0.5, guardFloor: 0.3, guardTurns: 4, guardReturnFoes: 3,
     fireproofTurns: 3,
     firstStrikeBonus: 1,
     /** 全軍疾行跟著增益一起維持的回合 */
@@ -43,7 +43,7 @@ export const OUGI_LITERAL_PARAMS = {
     /** 碧眼統軍：每回合補盾；盾被打破就炸傷附近幾支（盾量的倍數、格數） */
     shieldTurns: 5, shieldBurstMult: 3.5, shieldBurstFoes: 4, shieldBurstRange: 3,
     /** 坐斷東南：弓兵水軍多射一輪；射程內沒人就射敵將（攻擊的倍數） */
-    volleyTurns: 4, volleyRange: 2, volleyGeneralMult: 2,
+    volleyTurns: 4, volleyRange: 2, volleyGeneralMult: 2, volleyLeaderMult: 1.5,
     /** 貂影惑心：每支敵軍倒戈機率 */
     lureTurns: 3, lureChance: 0.35,
     /** 傾國斷魂：敵將每回合扣最大生命的比例 */
@@ -51,7 +51,7 @@ export const OUGI_LITERAL_PARAMS = {
     /** 建安風骨：之後幾回合，每回合免費多放幾次戰法 */
     recastTurns: 4, recastCount: 2,
     /** 昭烈仁政：回血回合；超過上限的比例乘這個倍數變成攻擊 */
-    mercyTurns: 4, mercyAttackMult: 2,
+    mercyTurns: 4, mercyAttackMult: 3,
     revealTurns: 2,
     /** 每打一下最多扣目標最大兵力的幾成；大範圍與多段的招不封頂會一次清場 */
     hitCap: {
@@ -262,12 +262,13 @@ const sunQuan4: OugiEffect = (i) => {
     return textOnly(i);
 };
 
-/** 坐斷東南：弓兵、水軍每回合多射一輪；沒帶這兩種兵就由主將射 */
+/** 坐斷東南：弓兵、水軍每回合多射一輪；沒帶這兩種兵就由主將直接射敵將 */
 const sunQuan2: OugiEffect = (i) => {
     echo(i, L.volleyTurns, (again) => {
         const shooters = alliesOf(again).filter((u) => u.type === TroopType.Archer || u.type === TroopType.Navy);
         const self = shooters.length ? null : selfUnit(again);
-        for (const unit of self ? [self] : shooters) {
+        if (self) again.context.damageGeneral?.(opponentOf(again.faction), self.getEffectiveAttack() * L.volleyLeaderMult);
+        for (const unit of shooters) {
             if (unit.isDead()) continue;
             const foe = nearestTo(unit, foesOf(again))[0];
             if (foe && gap(foe, unit) <= L.volleyRange) again.context.resolveBasicAttack?.(unit, foe);
