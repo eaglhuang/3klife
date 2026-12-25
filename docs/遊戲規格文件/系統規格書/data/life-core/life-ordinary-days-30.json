@@ -1,6 +1,6 @@
 {
   "meta": {
-    "pack": "平凡一天-30-v2",
+    "pack": "平凡一天-30-v3",
     "title": "沒出過事的平凡一天 30 組（已補齊 textKey、place、mood、traitStats）",
     "count": 30,
     "traitStats": {
@@ -57,7 +57,7 @@
         "soc": 70,
         "stub": 45
       },
-      "place": "out_bamboo",
+      "place": "home_garden",
       "mood": "mid",
       "text": "在院子裡安安穩穩舉完石鎖，坐在台階吹風覺得今日舒暢。"
     },
@@ -81,7 +81,7 @@
         "soc": 70,
         "stub": 45
       },
-      "place": "mkt_tavern",
+      "place": "home_general",
       "mood": "mid",
       "text": "順手幫隔壁阿伯搬完兩缸醃菜，回家痛快喝了一大碗涼水。"
     },
@@ -94,7 +94,7 @@
         "stub": 65,
         "aliasInCode": "沈穩"
       },
-      "place": "mkt_street",
+      "place": "home_general",
       "mood": "mid",
       "text": "翻開舊書讀了半卷，抬頭發現陽光正好移到桌面墨硯旁。"
     },
@@ -107,7 +107,7 @@
         "stub": 65,
         "aliasInCode": "沈穩"
       },
-      "place": "gov_hall",
+      "place": "home_garden",
       "mood": "mid",
       "text": "慢條斯理剪完盆栽幾片黃葉，廳堂裡一整天都安靜透亮。"
     },
@@ -132,7 +132,7 @@
         "soc": 45,
         "stub": 75
       },
-      "place": "mkt_street",
+      "place": "home_general",
       "mood": "mid",
       "text": "把整間屋子從窗台抹到門檻，看著木面反光忍不住微笑。"
     },
@@ -144,7 +144,7 @@
         "soc": 45,
         "stub": 75
       },
-      "place": "mkt_tailor",
+      "place": "home_garden",
       "mood": "mid",
       "text": "趁晴朗微風把換季布巾全數晾乾，收進櫃時帶著淡淡日香。"
     },
@@ -156,7 +156,7 @@
         "soc": 45,
         "stub": 75
       },
-      "place": "mkt_street",
+      "place": "home_general",
       "mood": "mid",
       "text": "將案上的毛筆依長短重排一遍，強迫似的整齊讓人特別安心。"
     },
@@ -180,7 +180,7 @@
         "soc": 80,
         "stub": 35
       },
-      "place": "out_bamboo",
+      "place": "home_garden",
       "mood": "mid",
       "text": "下午慢火燉了一小鍋清甜瓜湯，整間小院都飄滿溫柔香氣。"
     },
@@ -252,7 +252,7 @@
         "soc": 50,
         "stub": 55
       },
-      "place": "mkt_street",
+      "place": "home_general",
       "mood": "mid",
       "text": "午後臨窗試調兩首輕鬆短曲，窗外飛鳥竟也停在枝頭靜聽。"
     },
@@ -264,7 +264,7 @@
         "soc": 50,
         "stub": 55
       },
-      "place": "out_bamboo",
+      "place": "home_garden",
       "mood": "mid",
       "text": "備了一盞清淡茶湯對著院景發呆，連時間都像跟著放慢腳步。"
     },
@@ -300,7 +300,7 @@
         "soc": 40,
         "stub": 60
       },
-      "place": "mkt_street",
+      "place": "home_general",
       "mood": "mid",
       "text": "對著窗外雲勢試猜明日天氣，決定明早起來驗證一下眼力。"
     },
@@ -408,7 +408,7 @@
         "soc": 30,
         "stub": 80
       },
-      "place": "out_bamboo",
+      "place": "home_garden",
       "mood": "mid",
       "text": "見天色微陰便先把晾在院外的布巾收進來，整晚都很踏實。"
     }
