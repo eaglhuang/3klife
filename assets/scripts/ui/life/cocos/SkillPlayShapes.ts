@@ -6,6 +6,7 @@
  * 每個圖形畫在 (0,0)～(w,h) 的矩形內；value（0～1）與 tint 由玩法每幀回報。
  */
 import { Color, Graphics } from 'cc';
+import { chessGridLines } from '../../../core/life/skillplay/games/ChessPlay';
 import type { PartTint, VectorShapeId } from '../../../core/life/skillplay/SkillPlayTypes';
 import { TINT_RGB } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { clamp } from '../../../core/life/skillplay/SkillPlayTypes';
@@ -169,12 +170,19 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
     },
     breath_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, s.tint === 'good' ? col(110, 210, 130) : s.tint === 'hot' ? col(240, 120, 60) : col(120, 190, 230)); },
     chess_board: (g, w, h) => {
-        cellWood(g, w, h, col(190, 150, 90));
+        cellWood(g, w, h, col(206, 164, 100));
+        for (const [x1, y1, x2, y2] of chessGridLines(w, h)) line(g, col(70, 44, 20), 3, x1, y1, x2, y2);
+        g.strokeColor = col(96, 62, 30); g.lineWidth = 8; g.rect(0, 0, w, h); g.stroke();
     },
     chess_stone: (g, w, h, s) => {
         const white = s.tint === 'white';
-        fillCircle(g, white ? col(240, 240, 235) : col(28, 28, 34), w / 2, h / 2, Math.min(w, h) * 0.42);
-        fillCircle(g, white ? col(255, 255, 255) : col(90, 90, 100), w * 0.4, h * 0.6, Math.min(w, h) * 0.12);
+        const r = Math.min(w, h) * 0.42;
+        // 落影 → 暗緣 → 本體（往左上偏）→ 兩層高光，做出圓鼓感
+        fillCircle(g, col(40, 24, 10, 110), w / 2 + r * 0.14, h / 2 - r * 0.18, r);
+        fillCircle(g, white ? col(176, 172, 160) : col(8, 8, 12), w / 2, h / 2, r);
+        fillCircle(g, white ? col(232, 230, 222) : col(34, 34, 42), w / 2 - r * 0.08, h / 2 + r * 0.1, r * 0.84);
+        fillCircle(g, white ? col(250, 249, 244) : col(72, 72, 86), w / 2 - r * 0.22, h / 2 + r * 0.26, r * 0.46);
+        fillCircle(g, white ? col(255, 255, 255) : col(150, 150, 170), w / 2 - r * 0.32, h / 2 + r * 0.38, r * 0.16);
     },
     chess_cell: (g, w, h) => {
         g.strokeColor = col(90, 60, 30); g.lineWidth = 2;
@@ -933,25 +941,48 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillCircle(g, col(40, 40, 40, a), w * 0.8, h * 0.12, w * 0.12);
     },
     seal_stone: (g, w, h) => {
-        fillRect(g, col(226, 220, 205), 0, 0, w, h, 6);
-        fillRect(g, col(170, 150, 130, 90), w * 0.03, h * 0.03, w * 0.94, h * 0.94, 4);
+        fillRect(g, col(96, 84, 72), 0, 0, w, h, 10);
+        fillRect(g, col(206, 196, 176), w * 0.015, h * 0.015, w * 0.97, h * 0.97, 8);
+        for (let i = 0; i < 60; i++) fillCircle(g, col(150, 138, 118, 120), w * ((i * 37 % 61) / 61), h * ((i * 23 % 59) / 59), Math.max(1, w * 0.006));
+        g.strokeColor = col(170, 44, 34); g.lineWidth = 6; g.roundRect(-6, -6, w + 12, h + 12, 12); g.stroke();
     },
     seal_cell: (g, w, h, s) => {
         const t = s.tint;
-        if (t === 'black') {
-            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
-            line(g, col(30, 30, 34), Math.max(3, w * 0.25), w * 0.15, h * 0.5, w * 0.85, h * 0.5);
+        // 石面底
+        fillRect(g, col(206, 196, 176), 0, 0, w, h);
+        fillCircle(g, col(160, 148, 128, 130), w * 0.22, h * 0.76, Math.max(1, w * 0.04));
+        fillCircle(g, col(160, 148, 128, 130), w * 0.74, h * 0.2, Math.max(1, w * 0.03));
+        if (t === 'black' || t === 'gold') {
+            // 凸起的筆畫：依相鄰關係接成字形；先落影、再本體、再高光
+            const links = Math.round(s.value);
+            const half = Math.min(w, h) * 0.28;
+            const bars = (c: Color, dx: number, dy: number, k: number): void => {
+                const r = half * k;
+                const cx = w / 2 + dx;
+                const cy = h / 2 + dy;
+                fillRect(g, c, cx - r, cy - r, r * 2, r * 2, r * 0.4);
+                if (links & 1) fillRect(g, c, cx - r, cy, r * 2, h - cy + dy);
+                if (links & 2) fillRect(g, c, cx, cy - r, w - cx + dx, r * 2);
+                if (links & 4) fillRect(g, c, cx - r, dy, r * 2, cy - dy);
+                if (links & 8) fillRect(g, c, dx, cy - r, cx - dx, r * 2);
+            };
+            bars(col(110, 98, 82), 3, -4, 1);
+            bars(col(36, 32, 34), 0, 0, 1);
+            bars(col(78, 70, 72), -2, 2, 0.4);
+            // 刻壞：筆畫上一道金色缺口
+            if (t === 'gold') fillPoly(g, col(232, 160, 60), [[w * 0.28, h * 0.8], [w * 0.5, h * 0.55], [w * 0.42, h * 0.5], [w * 0.72, h * 0.2], [w * 0.56, h * 0.48], [w * 0.64, h * 0.52]]);
         } else if (t === 'bad') {
-            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
-            fillCircle(g, col(200, 50, 40), w / 2, h / 2, Math.min(w, h) * 0.3);
+            // 待刻的廢料：凸起的紅色石塊（上左亮、下右暗）
+            fillRect(g, col(112, 36, 28), w * 0.16, h * 0.1, w * 0.74, h * 0.74, 5);
+            fillRect(g, col(232, 122, 104), w * 0.1, h * 0.16, w * 0.74, h * 0.74, 5);
+            fillRect(g, col(196, 62, 48), w * 0.16, h * 0.16, w * 0.68, h * 0.68, 4);
         } else if (t === 'white') {
-            fillRect(g, col(120, 110, 96), 0, 0, w, h, 2);
-        } else if (t === 'gold') {
-            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
-            fillCircle(g, col(230, 160, 60), w / 2, h / 2, Math.min(w, h) * 0.22);
-        } else {
-            fillRect(g, col(214, 206, 186), 0, 0, w, h, 1);
+            // 刻掉的凹坑（上左暗、下右亮）
+            fillRect(g, col(238, 232, 216), w * 0.08, h * 0.04, w * 0.88, h * 0.88, 5);
+            fillRect(g, col(84, 74, 62), w * 0.04, h * 0.08, w * 0.88, h * 0.88, 5);
+            fillRect(g, col(132, 120, 102), w * 0.12, h * 0.08, w * 0.8, h * 0.8, 4);
         }
+        g.strokeColor = col(150, 138, 118, 150); g.lineWidth = 1; g.rect(0, 0, w, h); g.stroke();
     },
     stone_dust: (g, w, h) => {
         for (let i = 0; i < 6; i++) {
