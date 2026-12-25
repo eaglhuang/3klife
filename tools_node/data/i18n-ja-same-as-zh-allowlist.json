@@ -818,6 +818,19 @@
     "ui.reward.item.skill_levels",
     "ui.reward.item.product_count",
     "life.practice.reward.exp",
-    "battle.explain.power.str"
+    "battle.explain.power.str",
+    "battle.explain.power.acc_down",
+    "battle.explain.power.acc_up",
+    "battle.explain.power.atk_def_up",
+    "event_show.title",
+    "ui.outing.place.jiangdong",
+    "sortie.pick.effect.commander",
+    "ui.reward.grade.great",
+    "ui.payroll.work.line",
+    "ui.payroll.work.event",
+    "sortie.deck.troop.cavalry",
+    "sortie.deck.troop.pikeman",
+    "sortie.deck.troop.shield",
+    "sortie.deck.troop.archer"
   ]
 }

@@ -126,6 +126,11 @@ export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
             listings: input.listings.filter((l) => l.settledAt === null && !l.sellerId.startsWith('npc:')),
             city: input.city,
             goods: input.goods,
+            // 未成交的舊商人單本時段會整批換掉，不算用過
+            usedListingIds: new Set([
+                ...input.listings.filter((l) => l.settledAt !== null).map((l) => l.id),
+                ...input.records.map((r) => r.listingId),
+            ]),
         },
         input.params,
         input.rng,

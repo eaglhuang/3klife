@@ -17,6 +17,7 @@ import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { salaryOfRank } from '../systems/GeneralSalary';
 import type { SeasonReportSection } from '../systems/SeasonReportSections';
+import type { SeasonWorkLine } from '../life/work/GeneralShift';
 
 /** 季末發薪參數（provisional）。 */
 export interface SeasonPayrollParams {
@@ -493,6 +494,8 @@ export interface SeasonPayrollReport {
     departedNames: string[];
     /** 根據地特產加成（糧食與黃金收入的百分比）；沒有加成時不給。文字由 formatSeasonPayrollNotices 以 i18n 組出。 */
     seatBonusNote?: { seat: string; foodPercent: number; goldPercent: number };
+    /** 本季武將自動上班的工錢與經驗（只在當下顯示，不存檔） */
+    work?: SeasonWorkLine[];
 }
 
 /**

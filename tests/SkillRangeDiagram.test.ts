@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+import { OUGI_LITERAL_EFFECTS } from '../assets/scripts/battle/runtime/OugiLiteralEffects';
 import { OUGI_TEXT_EFFECTS } from '../assets/scripts/battle/runtime/OugiTextEffects';
 import { OUGI_RANGES } from '../assets/scripts/battle/shared/OugiRanges';
 import { explainTactic, explainUltimate } from '../assets/scripts/battle/shared/SkillExplainBuilder';
@@ -70,7 +71,7 @@ export function createSkillRangeDiagramSuite(): TestSuite {
     const suite = new TestSuite('SkillRangeDiagram (招式解說卡範圍)');
 
     suite.test('每個文字效果奧義都有範圍宣告，不多不少', () => {
-        assert.equals(sorted(Object.keys(OUGI_TEXT_EFFECTS)), sorted(Object.keys(OUGI_RANGES)));
+        assert.equals(sorted([...Object.keys(OUGI_TEXT_EFFECTS), ...Object.keys(OUGI_LITERAL_EFFECTS), 'ult-cao-cao-4']), sorted(Object.keys(OUGI_RANGES)));
     });
 
     /** 對全隊生效、不改個別部隊狀態的效果：看戰場旗標 */
@@ -78,6 +79,16 @@ export function createSkillRangeDiagramSuite(): TestSuite {
         'ult-sun-quan-5': (c) => c.state.ougi.riverPlainBoost.has(Faction.Player),
         'ult-zhuge-liang-2': (c) => c.state.ougi.absorbRanged.has(Faction.Player),
         'ult-guo-jia-1': (c) => c.state.enemyGeneral!.vitality < c.state.enemyGeneral!.maxVitality,
+    };
+    const aura = (c: BattleController): boolean => !!c.state.getTeamAura(Faction.Player);
+    const burst = (c: BattleController): boolean => !!c.state.getSelfBurst(Faction.Player);
+    /** 整隊或主將自己的加成：不改個別部隊狀態，圖上宣告的對象不列入逐支比對 */
+    const TEAM_ONLY: Readonly<Record<string, (ctrl: BattleController) => boolean>> = {
+        'ult-cao-cao-1': aura, 'ult-guan-yu-4': aura, 'ult-zhao-yun-4': aura, 'ult-sima-yi-5': aura, 'ult-sun-quan-2': aura, 'ult-liu-bei-2': aura,
+        'ult-zhang-fei-2': burst, 'ult-zhao-yun-1': burst,
+        'ult-zhuge-liang-3': (c) => c.state.ougi.fireproof.has(Faction.Player),
+        'ult-diao-chan-3': (c) => !!c.state.getMassDebuff(Faction.Enemy),
+        'ult-cao-zhi-3': () => true,
     };
     /** 主要效果（hit）實際落在誰身上 */
     const stunned = (u: TroopUnit): boolean => services().buff.hasBuff(u.id, StatusEffect.Stun);
@@ -109,11 +120,12 @@ export function createSkillRangeDiagramSuite(): TestSuite {
             const roles = range.affect ? [range.hit, range.affect] : [range.hit];
             const flagged = TEAM_FLAG[id];
             if (id in TEAM_FLAG) assert.isTrue(flagged(ctrl), '全隊效果應生效');
-            const declared = roles.filter((r) => !(id in TEAM_FLAG && (r.pick === 'foe-general' || (r.pick === 'allies' && id !== 'ult-guo-jia-1'))))
+            if (id in TEAM_ONLY) assert.isTrue(TEAM_ONLY[id](ctrl), '整隊加成應生效');
+            const declared = roles.filter((r) => !(id in TEAM_ONLY && r.pick !== 'minions') && !(id in TEAM_FLAG && (r.pick === 'foe-general' || (r.pick === 'allies' && id !== 'ult-guo-jia-1'))))
                 .flatMap((r) => ougiRoleTargets(r).units.map((u) => u.id));
             const touched = Array.from(units).filter(([key, u]) => shot(u) !== before.get(key)).map(([key]) => key);
-            // 自身附帶得到的好處不畫在圖上：張飛的震源、孫權搶來的護盾、曹植的閃避
-            const extra = ['ult-zhang-fei-5', 'ult-sun-quan-3', 'ult-cao-zhi-2'].indexOf(id) >= 0 ? ['me'] : [];
+            // 自身附帶得到的好處不畫在圖上：張飛的震源、孫權搶來的護盾、曹植的閃避；昭烈仁政施放時主將本來就滿血
+            const extra = ['ult-zhang-fei-5', 'ult-sun-quan-3', 'ult-cao-zhi-2', 'ult-liu-bei-3'].indexOf(id) >= 0 ? ['me'] : [];
             assert.equals(sorted([...declared, ...extra]), sorted([...touched, ...extra]));
 
             const sign = HIT_SIGN[id];

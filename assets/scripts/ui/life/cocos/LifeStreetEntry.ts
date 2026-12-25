@@ -27,6 +27,7 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
+import { openBondCeremonyQaOnce } from './BondCeremonyView';
 import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
@@ -282,6 +283,7 @@ export class LifeStreetEntryButton extends Component {
         this.acc = 0;
         this.applyLandscapeChrome();
         this.refresh();
+        if (this.node.active) openBondCeremonyQaOnce(this.canvas);
     }
 
     /** openStreetFindPerson 用：進大街（或沿用已開的大街）後開找人頁 */

@@ -1,0 +1,323 @@
+{
+  "$comment": "繞過資源管理器的待搬名單（check-resource-bypass.js）。只准往下調。",
+  "perFile": {
+    "assets/scripts/battle/shared/VfxAssetRefTracker.ts": {
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/battle/views/ArrowShotView.ts": {
+      "L2": 1
+    },
+    "assets/scripts/battle/views/AttackVfxPlayer.ts": {
+      "L1": 2
+    },
+    "assets/scripts/battle/views/BattleSceneLoader.ts": {
+      "L2": 2
+    },
+    "assets/scripts/battle/views/BattleSceneSetup.ts": {
+      "L1": 1
+    },
+    "assets/scripts/battle/views/BattleShaderWarmup.ts": {
+      "L1": 1
+    },
+    "assets/scripts/battle/views/BoardRenderer.ts": {
+      "L1": 3,
+      "L2": 4
+    },
+    "assets/scripts/battle/views/MoveDustEmitter.ts": {
+      "L1": 1
+    },
+    "assets/scripts/battle/views/SceneBackground.ts": {
+      "L1": 2
+    },
+    "assets/scripts/battle/views/SlashShotView.ts": {
+      "L2": 1
+    },
+    "assets/scripts/battle/views/SpineGeneralOverlay.ts": {
+      "L1": 3,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/battle/views/SpineSharedAtlas.ts": {
+      "L1": 3
+    },
+    "assets/scripts/battle/views/TileBuffStepFx.ts": {
+      "L1": 1
+    },
+    "assets/scripts/battle/views/TileBuffVfx.ts": {
+      "L1": 1
+    },
+    "assets/scripts/battle/views/UnitRenderer.ts": {
+      "L1": 3
+    },
+    "assets/scripts/battle/views/WeatherFxLayer.ts": {
+      "L1": 1
+    },
+    "assets/scripts/battle/views/effects/BuffGainEffectPool.ts": {
+      "L1": 3,
+      "L2": 5
+    },
+    "assets/scripts/core/bigimage/BigImageLoaderCc.ts": {
+      "L1": 2,
+      "R1": 2,
+      "R2": 2
+    },
+    "assets/scripts/core/dialogue/LifeSkillLineLoader.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/core/storage/DataCatalog.ts": {
+      "L1": 1
+    },
+    "assets/scripts/core/storage/DataPageLoader.ts": {
+      "L1": 1
+    },
+    "assets/scripts/core/systems/AudioSystem.ts": {
+      "L2": 2
+    },
+    "assets/scripts/core/systems/I18nSystem.ts": {
+      "L1": 3,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/core/systems/MaterialSystem.ts": {
+      "L1": 2,
+      "R1": 4,
+      "R2": 1
+    },
+    "assets/scripts/core/systems/ResourceHubCore.ts": {
+      "R1": 1,
+      "R2": 2
+    },
+    "assets/scripts/shared/presentation/anim/cocos/QAnimDemo.ts": {
+      "L1": 2
+    },
+    "assets/scripts/shared/presentation/anim/cocos/WalkSheetView.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/shared/presentation/face/cocos/QFacePreview.ts": {
+      "L1": 2
+    },
+    "assets/scripts/shared/presentation/symbol/QSymbolPreview.ts": {
+      "L1": 1
+    },
+    "assets/scripts/tools/VfxComposerTool.ts": {
+      "L2": 2
+    },
+    "assets/scripts/ui/civilian/CivilianStreetLayer.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/components/BattleButtonStyle.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/components/BattleHUDComposite.ts": {
+      "L1": 2
+    },
+    "assets/scripts/ui/components/BattleSupportRowComposite.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/components/DeployPanel.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/components/DomesticOutcomeView.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/components/GeneralListComposite.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/components/GeneralPortraitPanel.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/components/HallStageCrowd.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 2
+    },
+    "assets/scripts/ui/components/PremiumKit.ts": {
+      "L1": 2
+    },
+    "assets/scripts/ui/components/PremiumSheen.ts": {
+      "L1": 2,
+      "R1": 2
+    },
+    "assets/scripts/ui/components/portrait/PortraitSoftMask.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/core/AcademyStageHost.ts": {
+      "L2": 2
+    },
+    "assets/scripts/ui/core/AcademyStagePanel.ts": {
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/core/BattleTouchEnlargeApplier.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/core/GeneralArt.ts": {
+      "R3": 1
+    },
+    "assets/scripts/ui/core/LobbyHallThemeNodeView.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/core/UISpecLoader.ts": {
+      "R3": 1
+    },
+    "assets/scripts/ui/coreux/UxPainter.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/dev/DevToolOverlay.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/general-detail/GearPageDs3Skin.ts": {
+      "L1": 1,
+      "R1": 1
+    },
+    "assets/scripts/ui/general-detail/GeneralDetailScreen.ts": {
+      "L1": 2,
+      "R1": 2,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/ArtRefKeeper.ts": {
+      "R1": 3,
+      "R2": 4
+    },
+    "assets/scripts/ui/life/cocos/LifeChildBornPage.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeCityMapPanel.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeDailyActIcons.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeDevOpen.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeFestivalDecor.ts": {
+      "L1": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeFindPage.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeLayerUi.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeMarketMapView.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeMarriagePage.ts": {
+      "L1": 3,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifePageBase.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeProfilePage.ts": {
+      "L1": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeProtoScene.ts": {
+      "L1": 6,
+      "R1": 3,
+      "R2": 4
+    },
+    "assets/scripts/ui/life/cocos/LifeSkillPlayView.ts": {
+      "L1": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStoryHost.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetCivilianLayer.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetLongArt.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeTalkPage.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeUiKit.ts": {
+      "R1": 2,
+      "R2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeVenueCardHost.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts": {
+      "L1": 3,
+      "R1": 3,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/life/cocos/StreetQHeadProto.ts": {
+      "L1": 2,
+      "R1": 2,
+      "R2": 1
+    },
+    "assets/scripts/ui/outing/OutingFlow.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/panels/GeneralDataDebugPanel.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/scenes/LoadingScene.ts": {
+      "L1": 4,
+      "R1": 1,
+      "R2": 1
+    },
+    "assets/scripts/ui/scenes/LobbyScene.ts": {
+      "L1": 9
+    },
+    "assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts": {
+      "L2": 2
+    },
+    "assets/scripts/ui/world/SeasonCycleMount.ts": {
+      "L1": 1
+    },
+    "assets/scripts/ui/world/SeasonShowEntry.ts": {
+      "L1": 2
+    },
+    "assets/scripts/ui/world/WorldMapEntry.ts": {
+      "L1": 4
+    },
+    "assets/scripts/ui/world/WorldMapPanel.ts": {
+      "L1": 2
+    },
+    "assets/scripts/ui/world/anim/WorldMapQFaces.ts": {
+      "L1": 1,
+      "R1": 1,
+      "R2": 1
+    }
+  }
+}

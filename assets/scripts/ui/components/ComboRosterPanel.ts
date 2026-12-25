@@ -186,7 +186,13 @@ export class ComboRosterPanel extends Component {
         this.refresh();
     }
 
-    private open(): void {
+    /** 入口鈕的文字（含可用組數），給「更多」選單用 */
+    public get entryText(): string { return this.entry?.string ?? ''; }
+
+    /** 入口收進別的選單時，把卡片上的入口鈕藏起來 */
+    public hideEntry(): void { if (this.entry?.node.parent) this.entry.node.parent.active = false; }
+
+    public open(): void {
         if (!this.sheet) return;
         this.page = 0;
         this.node.setSiblingIndex(this.node.parent!.children.length - 1);

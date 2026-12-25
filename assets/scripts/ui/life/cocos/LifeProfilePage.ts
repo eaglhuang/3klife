@@ -6,9 +6,7 @@
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, tween, Tween, UITransform, Vec3 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
-import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
-import { workDisplayName } from '../../../core/life/LifeWorks';
+import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
 import { majorEventRow, PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
@@ -77,7 +75,7 @@ const EVENT_ICON: Readonly<Record<string, CityEmote>> = {
 
 export class LifeProfilePage extends LifePageBase {
     private readonly breathing: Node[] = [];
-    private gift: GiftPickPanel | null = null;
+    private gift: LifeGiftWindow | null = null;
     private picked = -1;
     private whyOpen = false;
     private said = '';
@@ -101,7 +99,7 @@ export class LifeProfilePage extends LifePageBase {
     }
 
     public close(): void {
-        this.gift?.hide();
+        this.gift?.close();
         this.gift = null;
         this.stopBreath();
         this.destroyPage();
@@ -538,30 +536,19 @@ export class LifeProfilePage extends LifePageBase {
         });
     }
 
-    /** 送禮：和圓形選單、說話頁同一支 GameSession.giftLifeWork */
+    /** 送禮：和圓形選單、說話頁同一個送禮窗 */
     private openGift(realId: string): void {
-        this.gift?.hide();
-        this.gift = new GiftPickPanel(this.root, (uid) => { void this.give(realId, uid); }, () => this.gift?.hide());
-        const rows = services().session.lifeWorks.allWorks()
-            .filter((w) => !w.heirloom)
-            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
-        this.gift.show(rows, { title: this.host.t('ui.gift.panel.title'), empty: this.host.t('ui.gift.panel.empty'), close: this.host.t('ui.gift.panel.close') });
-    }
-
-    private async give(realId: string, uid: string): Promise<void> {
-        this.gift?.hide();
-        const res = await services().session.giftLifeWork(realId, uid);
-        let line = this.host.t('ui.gift.failed');
-        if (res) {
-            line = this.host.t('ui.gift.result', String(res.delta));
-            if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
-                const tag = res.reactionTag as GiftTag;
-                const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
-                await source.ensureTag(tag);
-                line = source.pick(realId, tag, res.level)?.text ?? line;
-            }
-        }
-        this.said = line;
-        if (this.sayLabel?.node.isValid) this.sayLabel.string = line;
+        this.gift?.close();
+        const ui = this.root.getComponent(UITransform)!; // 窗子貼齊父節點，頁面根節點要是整頁大小
+        ui.setAnchorPoint(0.5, 0.5);
+        ui.setContentSize(this.w, this.h);
+        this.gift = openLifeGiftWindow(this.root, {
+            generalId: realId,
+            t: this.host.t,
+            onResult: ({ line }) => {
+                this.said = line;
+                if (this.sayLabel?.node.isValid) this.sayLabel.string = line;
+            },
+        });
     }
 }

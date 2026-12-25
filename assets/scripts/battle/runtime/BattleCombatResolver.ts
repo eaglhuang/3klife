@@ -792,6 +792,7 @@ export class BattleCombatResolver {
     }
     // 生死相隨（PROG-2-10204）：致命傷害時相鄰戰友／義兄弟有機率介入，分攤一部分傷害
     if (!options.skipKinRescue) damage = this.resolveKinRescue(unit, damage, attackerFaction, options, svc);
+    if (attackerFaction !== null && attackerFaction !== unit.faction) damage -= this.shareWithGuardian(unit, damage, options.attackerId, svc);
     // 護盾吸收量（PROG-2-9437）：只給畫面決定跳字與格擋演出，不改結算
     const shieldBefore = (unit as { shield?: number }).shield ?? 0;
     unit.takeDamage(damage);
@@ -1010,6 +1011,19 @@ export class BattleCombatResolver {
     if (killer && !isSummon) {
       this.grantSp(killer.faction, SP_PER_KILL, svc);
     }
+  }
+
+  /** 常山之誓：主將替部隊分擔一部分傷害，回傳替掉的量；主將生命剩下 floorPct 就停，不會因此倒下 */
+  private shareWithGuardian(unit: TroopUnit, damage: number, attackerId: string | null, svc: ReturnType<typeof services>): number {
+    const guardian = this.context.state.ougi?.guardians.get(unit.faction);
+    const general = guardian ? this.context.state.getGeneral(unit.faction) : null;
+    if (!guardian || !general || general.isDead() || general.id === unit.id) return 0;
+    const spare = Math.max(0, general.currentHp - Math.ceil(general.maxHp * guardian.floorPct));
+    const shared = Math.min(Math.floor(damage * guardian.ratio), Math.floor(spare));
+    if (shared <= 0) return 0;
+    general.takeDamage(shared);
+    svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: unit.faction, hp: general.currentHp, damage: shared, attackerId, wasDodged: false, isCrit: false });
+    return shared;
   }
 
   /** 主將獲得 SP：敵方乘難度表倍率（小數捨去）；玩家跨過滿格時在戰報說一次。base 為玩家拿到的量。 */

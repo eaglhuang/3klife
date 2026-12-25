@@ -314,5 +314,10 @@
   "ui.academy.campus.acad_30.cha_ok": "謙虚に詳しく尋ね、長老は快く教えてくれた",
   "ui.academy.campus.acad_30.cha_fail": "静かに一話聞き、少し見聞が広がった",
   "ui.academy.campus.acad_30.int_ok": "逸話が書の典故を裏づけ、目から鱗",
-  "ui.academy.campus.acad_30.int_fail": "人名の順を覚え違い、帰って本で気づいた"
+  "ui.academy.campus.acad_30.int_fail": "人名の順を覚え違い、帰って本で気づいた",
+  "ui.academy.chronicle.tag.mood_turn": "気分の波",
+  "ui.academy.flow.sess.ledger_turn_row": "{0}ターン・{1}・{2} {3}（残{4}）",
+  "ui.academy.flow.shop.bought": "習得：{0}（{1}点消費）",
+  "ui.academy.flow.shop.slot_full": "戦法枠が満杯です。入れ替えてから購入を",
+  "ui.academy.flow.shop.upgraded": "学堂Lv{0}に（{1}点消費）"
 }

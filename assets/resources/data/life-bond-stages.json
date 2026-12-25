@@ -1,0 +1,45 @@
+{
+  "_note": "Bond stage thresholds (sworn / romance, five stages each). Draft values. A route is met when every requirement is met; a stage is met when friendship and any one route are met.",
+  "romanceMinAge": 18,
+  "otherLineLockStage": 2,
+  "sworn": [
+    { "stage": 1, "minFriendship": 0, "routes": [[
+      { "key": "first_contact", "anyOf": ["sortie_together", "street_meet", "life_circle_meet"], "count": 1 }
+    ]] },
+    { "stage": 2, "minFriendship": 30, "routes": [[
+      { "key": "banquet", "anyOf": ["banquet"], "count": 1 },
+      { "key": "spar_or_minigame", "anyOf": ["spar", "life_minigame"], "count": 1 }
+    ]] },
+    { "stage": 3, "minFriendship": 45, "routes": [[
+      { "key": "help_request", "anyOf": ["help_request"], "count": 1 },
+      { "key": "team_win", "anyOf": ["team_win"], "count": 2 }
+    ]] },
+    { "stage": 4, "minFriendship": 0, "routes": [
+      [{ "key": "rescue", "anyOf": ["rescue"], "count": 1 }],
+      [{ "key": "team_battle_survived", "anyOf": ["team_battle_survived"], "count": 8 }]
+    ] },
+    { "stage": 5, "minFriendship": 60, "routes": [[
+      { "key": "sworn_hall", "anyOf": ["sworn_hall"], "count": 1 },
+      { "key": "wine", "anyOf": ["wine", "heirloom_wine"], "heirloomAnyOf": ["heirloom_wine"], "count": 1 }
+    ]] }
+  ],
+  "romance": [
+    { "stage": 1, "minFriendship": 0, "routes": [[
+      { "key": "first_contact", "anyOf": ["street_meet", "life_circle_meet"], "count": 1 }
+    ]] },
+    { "stage": 2, "minFriendship": 40, "routes": [[
+      { "key": "gift_liked", "anyOf": ["gift_liked"], "count": 1 },
+      { "key": "minigame_or_outing", "anyOf": ["life_minigame", "outing"], "count": 1 }
+    ]] },
+    { "stage": 3, "minFriendship": 70, "routes": [[
+      { "key": "festival_or_help", "anyOf": ["festival", "help_request"], "count": 1 }
+    ]] },
+    { "stage": 4, "minFriendship": 0, "routes": [[
+      { "key": "betrothal_gift", "anyOf": ["betrothal_gift"], "count": 1 },
+      { "key": "matchmaker", "anyOf": ["matchmaker"], "count": 1 }
+    ]] },
+    { "stage": 5, "minFriendship": 0, "routes": [[
+      { "key": "wedding_feast", "anyOf": ["wedding_feast"], "count": 1 }
+    ]] }
+  ]
+}

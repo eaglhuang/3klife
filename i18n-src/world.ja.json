@@ -11,5 +11,18 @@
   "world.map.card.exiledLine": "亡命の君主が滞在：{0}",
   "world.map.card.hist.when": "{0}{1}",
   "world.map.card.hist.pair": "{0}→{1}",
-  "world.map.card.ev.line": "{0}：{1}"
+  "world.map.card.ev.line": "{0}：{1}",
+  "event_show.date": "{year}年目・{season}",
+  "event_show.title": "{city}・{kind}",
+  "event_show.hint": "タップで次へ",
+  "event_show.stamp.taken": "陥落",
+  "event_show.stamp.win": "勝利",
+  "event_show.stamp.lose": "撤退",
+  "event_show.stamp.alliance": "同盟",
+  "event_show.stamp.truce": "和議",
+  "event_show.stamp.marriage": "婚姻",
+  "event_show.stamp.raided": "被掠奪",
+  "event_show.stamp.repelled": "撃退",
+  "season_show.parade.price_surge": "{city}の{goods}が値上がり",
+  "season_show.parade.price_surge_plain": "{city}の物価高騰"
 }

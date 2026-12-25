@@ -7,7 +7,7 @@
 export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox', 'knowledge'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
 export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
-    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup';
+    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup' | 'work';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -33,6 +33,8 @@ export interface RewardGoods {
     nameKey: string;
     /** 翻譯缺鍵時顯示的中文名（品項才有；沒有則用通用名） */
     nameZh?: string;
+    /** 打工的武將名；有填時大字改寫「{0}的工錢」整句（工錢歸他自己，不入資源列） */
+    who?: string;
     fromLevel?: number;
     toLevel?: number;
     count?: number;
@@ -45,6 +47,28 @@ export interface RewardNotice {
     affinity?: readonly RewardAffinity[];
     notes?: Partial<Record<RewardResource, RewardNote>>;
     items?: readonly RewardGoods[];
+    /** 選填評級（不傳不顯示）：大成功／還行／搞砸 */
+    grade?: RewardGrade;
+    /** 選填副標：呼叫端已翻好的一行台詞或小故事，畫面直接顯示、不再翻譯 */
+    subtitle?: string;
+}
+
+export type RewardGrade = 'great' | 'ok' | 'fail';
+
+const REWARD_GRADE: Readonly<Record<RewardGrade, RewardText>> = {
+    great: { key: 'ui.reward.grade.great', zhTW: '大成功' },
+    ok: { key: 'ui.reward.grade.ok', zhTW: '還行' },
+    fail: { key: 'ui.reward.grade.fail', zhTW: '搞砸' },
+};
+
+/** 評級要顯示的文字；沒有評級回 null */
+export function rewardGradeText(notice: RewardNotice): RewardText | null {
+    return notice.grade ? REWARD_GRADE[notice.grade] : null;
+}
+
+/** 副標原樣回傳（已翻好）；沒有副標回 null */
+export function rewardSubtitle(notice: RewardNotice): string | null {
+    return notice.subtitle ? notice.subtitle : null;
 }
 
 /** One row of the screen; only resource rows reach the top bar. A goods row's amount is its count. */
@@ -75,6 +99,8 @@ export const REWARD_TEXT = {
     skillLevels: { key: 'ui.reward.item.skill_levels', zhTW: 'Lv{0}→Lv{1}' },
     skillLevel: { key: 'ui.bresult.exp.level', zhTW: 'Lv{0}' },
     productCount: { key: 'ui.reward.item.product_count', zhTW: '×{0}' },
+    /** 打工工錢整句；{0} 武將名、{1} 金額 */
+    workWage: { key: 'ui.reward.item.work_wage', zhTW: '{0}的工錢 {1}，歸本人' },
     /** Shown while a goods name key has no translation */
     skillName: { key: 'battle.skill_source.tactic', zhTW: '戰法' },
     productName: { key: 'ui.reward.item.product', zhTW: '物品' },
@@ -93,6 +119,7 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     festival: { key: 'ui.reward.title.festival', zhTW: '風華祭獎勵' },
     practice: { key: 'ui.reward.title.practice', zhTW: '練習成果' },
     makeup: { key: 'ui.reward.title.makeup', zhTW: '補發登入獎勵' },
+    work: { key: 'ui.reward.title.work', zhTW: '打工所得' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
@@ -107,6 +134,7 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },
     practice: { key: 'ui.reward.source.practice', zhTW: '這次練習的收穫' },
     makeup: { key: 'ui.reward.source.makeup', zhTW: '補發先前漏掉的登入獎勵' },
+    work: { key: 'ui.reward.source.work', zhTW: '武將打工賺到的' },
 };
 export const REWARD_NAME: Readonly<Record<Exclude<RewardItem['res'], 'item'>, RewardText>> = {
     gold: { key: 'ui.reward.res.gold', zhTW: '黃金' },
@@ -151,11 +179,14 @@ export function mergeRewardGoods(list: readonly RewardGoods[]): RewardGoods[] {
         if (!goods.nameKey) continue;
         const count = goods.kind === 'product' ? Math.trunc(goods.count ?? 1) : undefined;
         if (count !== undefined && !(count > 0)) continue;
-        const key = `${goods.kind}:${goods.nameKey}`;
+        // 不同武將的工錢不可併成一列
+        const who = goods.who;
+        const key = `${goods.kind}:${goods.nameKey}:${who ?? ''}`;
         const held = byKey.get(key);
         const next: RewardGoods = { kind: goods.kind, nameKey: goods.nameKey };
         const nameZh = goods.nameZh ?? held?.nameZh;
         if (nameZh) next.nameZh = nameZh;
+        if (who) next.who = who;
         const iconKey = goods.iconKey ?? held?.iconKey;
         if (iconKey) next.iconKey = iconKey;
         if (count !== undefined) next.count = (held?.count ?? 0) + count;
@@ -205,6 +236,23 @@ export function rewardNotice(
         sources: [source], amounts: { ...amounts }, art: pickRewardArt(generalIds, place), affinity: sumAffinity(affinity),
         ...(notes ? { notes: { ...notes } } : {}),
         ...(goods.length > 0 ? { items: goods } : {}),
+    };
+}
+
+/**
+ * 打工領獎：工錢歸打工的武將本人，所以只列物品列，不動任何資源列（頂欄不加錢）。
+ * 金額由呼叫端入帳（這裡只顯示）；金額不是正數回 null。
+ */
+export function workWageNotice(
+    generalId: string, name: string, wage: number, extra: { grade?: RewardGrade; subtitle?: string } = {},
+): RewardNotice | null {
+    const notice = rewardNotice('work', {}, [generalId], 'town', [], undefined,
+        [{ kind: 'product', nameKey: 'ui.reward.item.work_label', nameZh: '打工工錢', who: name, count: wage }]);
+    if (!notice) return null;
+    return {
+        ...notice,
+        ...(extra.grade ? { grade: extra.grade } : {}),
+        ...(extra.subtitle ? { subtitle: extra.subtitle } : {}),
     };
 }
 

@@ -22,6 +22,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
+import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPresentation';
@@ -101,7 +102,6 @@ import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
 import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDelist';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
 import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
-import { SortieRosterStrip } from '../core/SortieRosterStrip';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
@@ -254,6 +254,7 @@ import { OutingFlow } from '../outing/OutingFlow';
 import { resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta, retreatEventMorale, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
+import { seasonWorkReportLines } from '../../core/life/work/SeasonWorkReport';
 import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
@@ -441,6 +442,7 @@ import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+import { shouldShowDailyJadeNotice } from '../../core/reward/DailyJadeNoticePolicy';
 import { RewardScreen } from '../core/RewardScreen';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
@@ -837,7 +839,6 @@ export class LobbyScene extends Component {
     private _destinyShopHost: UIScreenPreviewHost | null = null;
     private _destinyShop: DestinyShopController | null = null;
     private _sortieHost: UIScreenPreviewHost | null = null;
-    private _sortieStrip: SortieRosterStrip | null = null;
     private _sortie: SortieSetupController | null = null;
     private _comboRoster: ComboRosterPanel | null = null;
     private _deckSelect: DeckSelectController<UIScreenPreviewHost> | null = null;
@@ -1555,7 +1556,9 @@ export class LobbyScene extends Component {
         // 登入（連續登入 PROG-2-0987、三國日報 PROG-2-1170、離線互動 PROG-2-1193）：讀檔後記一次，當天第一次登入會生成日報
         const session = services().session;
         // Daily jade is credited asynchronously (login and first outing of the day), so listen before the login is recorded
-        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean; streakAmount: number }) => {
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean; streakAmount: number; origin?: string }) => {
+            // 出巡來源的靈玉已列在出巡領獎畫面，不另跳
+            if (!shouldShowDailyJadeNotice(payload)) return;
             // Streak bonus is shown as a small note under the gems row, reusing the old toast.daily_jade_streak key.
             // The arg is only the streak part, so the note does not read as the whole daily grant.
             const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: String(payload.streakAmount) } } : undefined;
@@ -2093,11 +2096,18 @@ export class LobbyScene extends Component {
                 const state = finalAllocStateFor(general);
                 const ougi = resolveOugiFor(general, result.grade);
                 if (!shouldOpenFinalAlloc(state, ougi)) return null;
-                const chosen = await openAcademyFinalAllocOverlay(this.node, {
-                    stats: generalStatsOf(general), state, ougi,
-                    lookup: (key: string): string => services().i18n.t(key),
-                    skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
-                });
+                // 加點視窗開著時提示條先收著排隊，視窗關掉後依序補播，內容不丟
+                this._holdBanners('academyFinalAlloc', true);
+                let chosen: AcademyFinalAllocState;
+                try {
+                    chosen = await openAcademyFinalAllocOverlay(this.node, {
+                        stats: generalStatsOf(general), state, ougi,
+                        lookup: (key: string): string => services().i18n.t(key),
+                        skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
+                    });
+                } finally {
+                    this._holdBanners('academyFinalAlloc', false);
+                }
                 const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
                 let finalGeneral = applied.general;
                 if (applied.innateUpgradeSkillId) {
@@ -2277,8 +2287,16 @@ export class LobbyScene extends Component {
             onChanged: () => { this._refreshCityHub(); },
             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
             eventPage: {
-                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node)),
-                hide: () => this._academyEventPage.hide(),
+                // 校內／季事件專用頁開著時，「阿米：…」等提示條先收著排隊（不蓋人物臉），頁面收掉後依序補播，內容不丟
+                render: (view, onAction) => {
+                    const ok = this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node));
+                    this._holdBanners('academyEventPage', ok);
+                    return ok;
+                },
+                hide: () => {
+                    this._holdBanners('academyEventPage', false);
+                    this._academyEventPage.hide();
+                },
             },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {
@@ -4386,7 +4404,6 @@ export class LobbyScene extends Component {
             onClickEnterBattle: () => scene.onClickEnterBattle(),
             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },
-            get sortieStrip() { return scene._sortieStrip; }, set sortieStrip(v) { scene._sortieStrip = v; },
             get sortie() { return scene._sortie; }, set sortie(v) { scene._sortie = v; },
             get comboRoster() { return scene._comboRoster; }, set comboRoster(v) { scene._comboRoster = v; },
         };
@@ -8386,6 +8403,11 @@ export class LobbyScene extends Component {
         const payrollLines = report && config
             ? formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
             : [];
+        // 武將打工段併進季報（錢已在發薪時入帳，這裡只顯示）
+        const workLines = report
+            ? seasonWorkReportLines(report.work, report.season, (id) => session.roster.find((g) => g.id === id)?.name ?? id,
+                (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))
+            : [];
         // 同一季的人事消息合併成一則，避免 toast 互相重疊
         const notices: string[] = [];
         if (payload.forcedRetirementNames?.length) {
@@ -8400,7 +8422,7 @@ export class LobbyScene extends Component {
         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
         const delisted = session.applySeasonEndGrainDelist(config);
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...listingLines, ...delistLines]) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

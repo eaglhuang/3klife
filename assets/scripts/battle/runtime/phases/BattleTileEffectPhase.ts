@@ -120,7 +120,7 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
       continue;
     }
     if (unit.faction !== context.actingFaction) continue;
-    context.applyUnitDamage(unit, burnDamageOf(unit.maxHp, burn.stacks), null, {
+    if (!context.state.ougi?.fireproof.has(unit.faction)) context.applyUnitDamage(unit, burnDamageOf(unit.maxHp, burn.stacks), null, {
       attackerId: null,
       attackerLane: null,
       attackerDepth: null,

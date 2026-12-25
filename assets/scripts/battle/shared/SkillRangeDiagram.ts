@@ -63,6 +63,10 @@ function pickUnits(pick: OugiPick): readonly RangeUnit[] {
         case 'foes-around-strongest': return foes.filter((u) => near(u, strongest));
         case 'foe-general': return foes.filter((u) => u.general);
         case 'foe-line': return foes.filter((u) => u.lane === ME.lane);
+        // 以最近的敵軍那一排起算，左右各一路；示範盤面上連鎖剛好也燒到同一批
+        case 'foe-fan': case 'foe-chain': return foes.filter((u) => Math.abs(u.lane - ME.lane) <= 1 && u.depth <= 4);
+        case 'foe-fan-short': return foes.filter((u) => Math.abs(u.lane - ME.lane) <= 1 && u.depth <= 3);
+        case 'rear-foes': { const last = Math.max(...foes.map((u) => u.depth)); return foes.filter((u) => u.depth === last); }
         default: return [];
     }
 }

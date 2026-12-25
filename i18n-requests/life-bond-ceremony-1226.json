@@ -1,0 +1,68 @@
+{
+  "task": "life-bond-ceremony-1226",
+  "requests": [
+    {
+      "key": "life.bond.ceremony.skip",
+      "zhTW": "略過",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.sworn5.shot1",
+      "zhTW": "（開場句待寫）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.sworn5.shot2",
+      "zhTW": "（斟酒句待寫）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.sworn5.shot3",
+      "zhTW": "（回應句待寫）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.tag.incense",
+      "zhTW": "香爐與香（缺圖）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.tag.wine",
+      "zhTW": "傳世名酒（暫代）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.keepsake.sworn5",
+      "zhTW": "金蘭譜",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.keepsake.title",
+      "zhTW": "藏品入手",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.keepsake.source",
+      "zhTW": "結義留下的紀念",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    }
+  ]
+}

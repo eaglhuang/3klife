@@ -314,5 +314,10 @@
   "ui.academy.campus.acad_30.cha_ok": "謙遜請教細節，長者欣然指點",
   "ui.academy.campus.acad_30.cha_fail": "靜靜聽完一段，略長見聞",
   "ui.academy.campus.acad_30.int_ok": "從掌故中印證書上典故，豁然開朗",
-  "ui.academy.campus.acad_30.int_fail": "記錯人名順序，回去查書才發現"
+  "ui.academy.campus.acad_30.int_fail": "記錯人名順序，回去查書才發現",
+  "ui.academy.chronicle.tag.mood_turn": "心情起伏",
+  "ui.academy.flow.sess.ledger_turn_row": "第 {0} 回合・{1}・{2} {3}（餘 {4}）",
+  "ui.academy.flow.shop.bought": "學會了：{0}（花 {1} 點）",
+  "ui.academy.flow.shop.slot_full": "戰法格已滿，先到戰法欄替換再買",
+  "ui.academy.flow.shop.upgraded": "學堂升到 {0} 級（花 {1} 點）"
 }

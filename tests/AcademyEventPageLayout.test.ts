@@ -3,7 +3,7 @@
  * 資料組裝（語系鍵優先、選項數不是 2 不接手）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { academyEventPageScreen, type AcademyEventPageView } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
+import { academyEventPageLayout, academyEventPageScreen, type AcademyEventPageView } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
 import { academyEventPageViewOf } from '../assets/scripts/ui/core/AcademyEventPageModel';
 import { ACADEMY_SCHOOL_EVENTS } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import type { UxButton, UxItem, UxRect } from '../assets/scripts/ui/coreux/UxDraw';
@@ -106,6 +106,43 @@ export function createAcademyEventPageSuite(): TestSuite {
         assert.equals('校內事件', v!.kicker);
         const localized = academyEventPageViewOf({ pendingInterrupt: 'SCHOOL_EVENT', schoolEventPending: ev.id, interruptOptions: opts }, (k) => (k === ev.titleKey ? 'LOC' : k), null, [], '');
         if (ev.titleKey) assert.equals('LOC', localized!.title);
+    });
+
+    suite.test('資料組裝：事件表裡每一則校內事件都有專用畫面（含三選項）', () => {
+        const missing = ACADEMY_SCHOOL_EVENTS.filter((ev) => {
+            const v = academyEventPageViewOf({ pendingInterrupt: 'SCHOOL_EVENT', schoolEventPending: ev.id, interruptOptions: ev.options.map((o) => o.id) }, (k) => k, null, [], '');
+            return !v || v.labels.length !== ev.options.length;
+        }).map((ev) => ev.id);
+        assert.equals('', missing.join(','));
+        assert.isTrue(ACADEMY_SCHOOL_EVENTS.some((ev) => ev.options.length === 3), '事件表應有三選項事件');
+    });
+
+    suite.test('三選項：直向疊（橫拿在右欄）、在安全區內、不相疊、高≥64、字≥18、鈕距≥8、放下半部', () => {
+        const three: AcademyEventPageView = { ...base, mode: 'direct', hint: '', confirmLabel: '', scene: LONG, labels: ['自己爬上去解', '喊趙雲教官幫忙', 'Cut the line, forget the kite'] };
+        const cases: [number, number, { left: number; right: number; top: number; bottom: number }][] = [
+            [375, 812, { left: 0, right: 0, top: 47, bottom: 34 }],
+            [412, 892, { left: 0, right: 0, top: 47, bottom: 34 }],
+            [812, 375, { left: 44, right: 44, top: 0, bottom: 34 }],
+        ];
+        // design＝遊戲實際傳入的設計解析度倍率（直式寬 1920、橫式高 1080），結果仍以手機點數檢查
+        for (const [w, h, insets] of cases) for (const design of [1, w > h ? 1080 / h : 1920 / w]) {
+            const tag = `${w}x${h}*${design.toFixed(2)}`;
+            const r = academyEventPageLayout(w * design, h * design, three, { left: insets.left * design, right: insets.right * design, top: insets.top * design, bottom: insets.bottom * design });
+            const k = r.frame.scale / design;
+            const bs = buttons(r.items);
+            assert.equals('opt0,opt1,opt2', bs.map((b) => b.action).join(','), tag);
+            bs.forEach((b, i) => {
+                assert.isTrue(b.x * k >= insets.left && (b.x + b.w) * k <= w - insets.right + 0.01, `${tag} 左右出安全區`);
+                assert.isTrue(b.y * k >= h / 2 - 0.01 || w > h, `${tag} 不在下半部`);
+                assert.isTrue(b.y * k >= insets.top && (b.y + b.h) * k <= h - insets.bottom + 0.01, `${tag} 上下出安全區`);
+                assert.isTrue(b.h * k >= 64, `${tag} 高 ${b.h * k}`);
+                assert.isTrue(b.wrap === true && b.size! * k >= 18, `${tag} 字 ${b.size! * k}`);
+                if (i > 0) assert.isTrue((b.y - bs[i - 1].y - bs[i - 1].h) * k >= 8, `${tag} 鈕距`);
+            });
+            for (const t of r.items) if (t.k === 'text') for (const b of bs) assert.isFalse(overlap(t, b), `${tag} 文字壓到按鈕`);
+            const img = r.items.find((i) => i.k === 'image' && i.path.indexOf('students') >= 0)!;
+            if (w > h) assert.isTrue(img.x + img.w <= bs[0].x && img.h * k >= 60, `${tag} 學生應在左、且看得到`);
+        }
     });
 
     return suite;

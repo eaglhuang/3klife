@@ -323,6 +323,17 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('休息結算（沒有上課前五圍）：學員臉旁彈一個音符；訓練結算不彈', () => {
+        const panel = { title: '', body: '第 4 回合結算\n本回合五維沒有變化\n精力 29 → 80', buttons: [{ action: 'confirm', label: '下一回合', enabled: true }] };
+        const c = phoneCanvas(390, 844);
+        const ex = extra(null, 4, { panel });
+        const view = academySessionPageView(inputOf(ex), NO_I18N);
+        const notes = (settleFrom?: { stat: typeof STATS[number]; value: number }[]) => academyMobileScreen(c.width, c.height, view, ex, ex.mobile!, { left: 0, right: 0, top: 0, bottom: 0 }, { art: ART, lookup: NO_I18N, menuOpen: false, hidePanel: false, settleFrom })
+            .fx.filter((a) => a.text === '♪');
+        assert.equals(1, notes().length);
+        assert.equals(0, notes(ex.mobile!.stats.map((s) => ({ stat: s.stat, value: s.value }))).length);
+    });
+
     suite.test('共用屬性圖示：路徑讀設定檔，圖與匯入設定都在 resources 內', () => {
         for (const stat of STATS) {
             const file = path.join(__dirname, '..', 'assets', 'resources', `${statIconPath(stat)}.png`);
