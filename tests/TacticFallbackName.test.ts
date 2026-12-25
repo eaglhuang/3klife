@@ -4,6 +4,9 @@ import { setTacticFallbackHost, tacticLabelOrUnnamed, unnamedTacticName } from '
 import { buildDs3TacticRows } from '../assets/scripts/ui/components/character-ds3/CharacterDs3TacticsChild';
 import { buildTacticsTabView } from '../assets/scripts/core/systems/TacticsTabView';
 import { finalAllocSkillName } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
+import { skillNameOf } from '../assets/scripts/core/systems/skill/SkillCatalog';
+import { describeMentorTriggers } from '../assets/scripts/ui/core/NurtureFlowController';
+import { buildSkills } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
 import { academyGraduationTexts } from '../assets/scripts/ui/core/AcademyGraduationView';
 
 export function createTacticFallbackNameSuite(): TestSuite {
@@ -35,6 +38,22 @@ export function createTacticFallbackNameSuite(): TestSuite {
             console.warn = warn;
             setTacticFallbackHost({ t: null, dev: false });
         }
+    });
+    suite.test('有名稱的代號不退成無名戰法：支援卡語系鍵、學府技能表、靈感表', () => {
+        setTacticFallbackHost({ t: (k) => (k === 'ui.academy.flow.tactic.TACA_01' ? '識人慧眼' : k), dev: false });
+        try {
+            assert.equals('識人慧眼', unnamedTacticName('TACA_01'));
+            assert.equals(skillNameOf('TAC_YIJI'), unnamedTacticName('TAC_YIJI'));
+        } finally {
+            setTacticFallbackHost({ t: null, dev: false });
+        }
+    });
+    suite.test('TACA_ 代號、培育靈感提示、武將詳情都不露代號', () => {
+        assert.equals('無名戰法', tacticLabelOrUnnamed('TACA_99'));
+        const note = describeMentorTriggers(undefined, [{ mentorId: 'm', tacticId: 'TAC_X' }] as never, [], undefined);
+        assert.isTrue(note.indexOf('TAC_X') < 0 && note.indexOf('無名戰法') >= 0, note);
+        const view = buildSkills({ general: { id: 'g', tacticSlots: [{ tacticId: 'TAC_X' }] }, tactics: new Map(), ultimates: new Map() } as never);
+        assert.equals('無名戰法', view.tactics[0].name);
     });
     return suite;
 }
