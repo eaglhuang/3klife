@@ -1,0 +1,93 @@
+## [sweep] art/a: 舊API loadSpriteFrame 持有者 + 借用者(舊API先)
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [sweep] art/a: 借用者先,舊API後,借用者還
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [sweep] art/a: 直接 resources.load(Texture2D,不 addRef)先 + 借 sprite 再還
+   關: 直接使用者 tex=已放
+   開: 直接使用者 tex=已放
+## [sweep] tex/t: 舊API loadSpriteFrame 持有者 + 借用者(舊API先)
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [sweep] tex/t: 借用者先,舊API後,借用者還
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [sweep] tex/t: 直接 resources.load(Texture2D,不 addRef)先 + 借 sprite 再還
+   關: 直接使用者 tex=活
+   開: 直接使用者 tex=已放
+## [sweep] art/a: 直接 resources.load(SpriteFrame) 先 + 借再還
+   關: frame=已放,tex=已放
+   開: frame=已放,tex=已放
+## [sweep] art/a: 借、還「之後」才有人直接 resources.load(不 addRef),再清
+   關: frame=活,tex=活
+   開: frame=已放,tex=已放
+## [sweep] 仍借用中的資源(sprite/tex型/image/json/dir/material/prefab)
+   關: 被放掉: 無
+   開: 被放掉: 無
+## [trim] art/a: 舊API loadSpriteFrame 持有者 + 借用者(舊API先)
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [trim] art/a: 借用者先,舊API後,借用者還
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [trim] art/a: 直接 resources.load(Texture2D,不 addRef)先 + 借 sprite 再還
+   關: 直接使用者 tex=已放
+   開: 直接使用者 tex=已放
+## [trim] tex/t: 舊API loadSpriteFrame 持有者 + 借用者(舊API先)
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [trim] tex/t: 借用者先,舊API後,借用者還
+   關: frame=活,tex=活
+   開: frame=活,tex=活
+## [trim] tex/t: 直接 resources.load(Texture2D,不 addRef)先 + 借 sprite 再還
+   關: 直接使用者 tex=活
+   開: 直接使用者 tex=已放
+## [trim] art/a: 直接 resources.load(SpriteFrame) 先 + 借再還
+   關: frame=已放,tex=已放
+   開: frame=已放,tex=已放
+## [trim] art/a: 借、還「之後」才有人直接 resources.load(不 addRef),再清
+   關: frame=活,tex=活
+   開: frame=已放,tex=已放
+## [trim] 仍借用中的資源(sprite/tex型/image/json/dir/material/prefab)
+   關: 被放掉: 無
+   開: 被放掉: 無
+## prefab/material 相依貼圖: 持有 prefab(常駐)與直接載 material 後, 借同一張 texture 再還
+   關: prefab相依=活 material相依=活
+   開: prefab相依=活 material相依=活
+## 直接載的 material(無 addRef) 被別人以正式介面借了又還
+   關: material=已放 相依貼圖=已放
+   開: material=已放 相依貼圖=已放
+## 資料夾: 舊API loadSpriteFrames 持有 + loadDir 借再還
+   關: frame=活,tex=活 ; frame=活,tex=活
+   開: frame=活,tex=活 ; frame=活,tex=活
+## json: 舊API loadJson + 借再還
+   關: json=活 refCount=1
+   開: json=活 refCount=1
+## 舊 releaseByTag/releaseAsset 不影響正在借的
+   關: frame=已放,tex=已放
+   開: frame=活,tex=活
+## forceRelease 後重借(閒置區裡的)
+   關: 重借 frame=活,tex=活
+   開: 重借 frame=活,tex=活
+## MapTextureProvider: 載完再 release
+   關: borrows=0 assets=0 ref=0 autoFree=1 
+   開: borrows=0 assets=0 ref=0 autoFree=1 
+## MapTextureProvider: 載入中 release
+   關: borrows=0 assets=0 ref=0 autoFree=1 回傳=null
+   開: borrows=0 assets=0 ref=0 autoFree=1 回傳=null
+## MapTextureProvider: 開關開(載入中 hide→show→hide)
+   關: borrows=0 assets=0 ref=0 autoFree=1 
+   開: borrows=0 assets=0 ref=0 autoFree=1 
+## MapTextureProvider: 兩次 acquire 一次 release
+   關: borrows=0 assets=0 ref=0 autoFree=1 frame=活 img=活
+   開: borrows=0 assets=0 ref=0 autoFree=1 frame=活 img=活
+## MapTextureProvider: 載入失敗
+   關: borrows=0 assets=0 ref=0 autoFree=0 回傳=null
+   開: borrows=0 assets=0 ref=0 autoFree=0 回傳=null
+## 大地圖底圖: 借還後另一處舊API loadImageAsset(不 addRef)拿到同一張,之後切場景
+   關: img=活
+   開: img=已放
+## BondCeremony 式: scope 載入未完成即 dispose(畫面銷毀)
+   關: lease=null scopes=0 borrows=0 assets=0
+   開: lease=null scopes=0 borrows=0 assets=0

@@ -1,0 +1,16 @@
+import * as E from './engine';
+E.install();
+export { E };
+import { ResourceManager } from '../../assets/scripts/core/systems/ResourceManager';
+import { useResourceHub } from '../../assets/scripts/core/systems/ResourceHubCore';
+import { finalResourceHub, resetResourceHubWiringForTest, wireResourceHub } from '../../assets/scripts/core/systems/ResourceFinalBackend';
+
+export interface Ctx { rm: ResourceManager; scene(): Promise<void>; lowMem(): Promise<void>; on: boolean }
+export async function run<T>(on: boolean, fn: (c: Ctx) => Promise<T>): Promise<T> {
+    finalResourceHub()?.trimIdle();
+    useResourceHub('transitional'); resetResourceHubWiringForTest(); E.reset();
+    let s = () => {}, m = () => {};
+    const rm = new ResourceManager();
+    wireResourceHub(rm, { search: on ? '?resourceV2=1' : '', onSceneLaunch: (f) => { s = f; }, onLowMemory: (f) => { m = f; }, every: () => {} });
+    return fn({ rm, on, scene: async () => { s(); await E.settle(); }, lowMem: async () => { m(); await E.settle(); } });
+}

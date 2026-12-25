@@ -1,0 +1,105 @@
+/* 假引擎：路徑->資產快取、引用計數、相依資產 addRef、decRef 歸零後在「幀末」自動釋放 */
+const cc = require('cc');
+
+export const count = { load: 0, addRef: 0, decRef: 0, releaseAsset: 0, autoFree: 0 };
+export const log: string[] = [];
+const cache = new Map<string, any>();
+let pendingFree: any[] = [];
+let gate: Array<() => void> | null = null;
+export const failPaths = new Set<string>();
+
+export class Asset {
+    refCount = 0; isValid = true; deps: any[] = []; name = ''; key = ''; _uuid = '';
+    addRef() { count.addRef++; this.refCount++; return this; }
+    decRef(auto = true) { count.decRef++; this.refCount--; if (auto && this.refCount <= 0) pendingFree.push(this); return this; }
+    destroy() { this.isValid = false; return true; }
+}
+class SF extends Asset { texture: any; rect: any; packable = true; }
+class Tex extends Asset { width = 100; height = 100; image: any; }
+class Img extends Asset { width = 100; height = 100; }
+class Json extends Asset { json: any = { v: 1 }; }
+class Pre extends Asset {}
+class Mat extends Asset {}
+export const T = { SF, Tex, Img, Json, Pre, Mat };
+
+/** 檔案表：path -> type 名 -> 相依 [path,type] */
+type Spec = { type: any; deps?: Array<[string, any]> };
+const files = new Map<string, Spec[]>();
+const def = (path: string, type: any, deps?: Array<[string, any]>) => {
+    files.set(path, [...(files.get(path) ?? []), { type, deps }]);
+};
+export function defineFiles() {
+    files.clear();
+    // sprite 型 png
+    for (const p of ['art/a', 'art/b', 'dir/d1', 'dir/d2']) {
+        def(p, Img); def(`${p}/texture`, Tex, [[p, Img]]); def(`${p}/spriteFrame`, SF, [[`${p}/texture`, Tex]]);
+    }
+    // texture 型 png（沒有 spriteFrame 子資源）
+    for (const p of ['tex/t', 'map/terrain']) { def(p, Img); def(`${p}/texture`, Tex, [[p, Img]]); }
+    def('data/j', Json);
+    def('pre/p', Pre, [['art/a/texture', Tex]]);
+    def('mat/m', Mat, [['tex/t/texture', Tex]]);
+}
+
+function obtain(path: string, type: any): any {
+    const spec = (files.get(path) ?? []).find((s) => s.type === type);
+    if (!spec || failPaths.has(path)) return null;
+    const key = `${path}|${type.name}`;
+    let a = cache.get(key);
+    if (a && a.isValid) return a;
+    a = new type(); a.key = key; a._uuid = key; a.name = path.split('/').filter((x: string) => x !== 'spriteFrame' && x !== 'texture').pop();
+    a.deps = (spec.deps ?? []).map(([p, t]) => obtain(p, t));
+    a.deps.forEach((d: any) => { d.refCount++; });   // 引擎內部相依引用，不計入 count
+    if (a instanceof SF) a.texture = a.deps[0];
+    cache.set(key, a);
+    return a;
+}
+
+function free(a: any) {
+    if (!a.isValid || a.refCount > 0) return;
+    a.isValid = false; count.autoFree++; log.push(`free ${a.key}`);
+    if (cache.get(a.key) === a) cache.delete(a.key);
+    a.deps.forEach((d: any) => { d.refCount--; free(d); });
+}
+export function frame() { const q = pendingFree; pendingFree = []; q.forEach(free); }
+
+const later = (fn: () => void) => { if (gate) gate.push(fn); else setImmediate(fn); };
+export function pause() { gate = []; }
+export function resume() { const q = gate ?? []; gate = null; q.forEach((f) => setImmediate(f)); }
+export async function settle() { for (let i = 0; i < 40; i++) await new Promise((r) => setImmediate(r)); frame(); }
+
+const bundle = {
+    load(path: string, type: any, cb: any) {
+        count.load++;
+        later(() => { const a = obtain(path, type); a ? cb(null, a) : cb(new Error(`404 ${path}`)); });
+    },
+    loadDir(dir: string, type: any, cb: any) {
+        count.load++;
+        later(() => {
+            const out: any[] = [];
+            files.forEach((specs, p) => {
+                if (p.startsWith(`${dir}/`) && specs.some((s) => s.type === type)) out.push(obtain(p, type));
+            });
+            cb(null, out);
+        });
+    },
+    getInfoWithPath(path: string, type: any) { return (files.get(path) ?? []).some((s) => s.type === type) ? {} : null; },
+};
+
+export function install() {
+    cc.SpriteFrame = SF; cc.Texture2D = Tex; cc.ImageAsset = Img; cc.JsonAsset = Json; cc.Prefab = Pre; cc.Material = Mat;
+    cc.sp = { SkeletonData: class {} };
+    cc.isValid = (x: any) => !!x && x.isValid !== false;
+    cc.resources.load = bundle.load; cc.resources.loadDir = bundle.loadDir; cc.resources.getInfoWithPath = bundle.getInfoWithPath;
+    cc.assetManager.getBundle = () => bundle;
+    cc.assetManager.releaseAsset = (a: any) => { count.releaseAsset++; a.refCount = 0; free(a); };
+    cc.assetManager.assets = { get: () => undefined };
+}
+
+export function reset() {
+    cache.clear(); pendingFree = []; gate = null; failPaths.clear(); log.length = 0; defineFiles();
+    (Object.keys(count) as Array<keyof typeof count>).forEach((k) => { count[k] = 0; });
+}
+export function direct(path: string, type: any): Promise<any> {
+    return new Promise((res, rej) => bundle.load(path, type, (e: any, a: any) => (e ? rej(e) : res(a))));
+}

@@ -1,0 +1,39 @@
+import { E, run, Ctx } from './harness';
+
+type Kind = [string, string, any];
+const KINDS: Kind[] = [
+    ['sprite(sprite型png)', 'art/a', 'sprite'], ['sprite(texture型png)', 'tex/t', 'sprite'], ['texture', 'art/b', 'texture'],
+    ['image(大地圖)', 'map/terrain', 'image'], ['json', 'data/j', 'json'], ['prefab', 'pre/p', 'prefab'], ['material', 'mat/m', 'material'], ['dir(sprite)', 'dir', 'sprite'],
+];
+const load = (s: any, p: string, k: string) => (p === 'dir' ? s.loadDir(p, k) : s.load(p, k));
+
+const OPS: Array<[string, (c: Ctx, p: string, k: any) => Promise<string>]> = [
+    ['借→還', async ({ rm }, p, k) => { const s = rm.scope('A'); await load(s, p, k); s.dispose(); await E.settle(); return ''; }],
+    ['借→還→重借→還', async ({ rm }, p, k) => { for (let i = 0; i < 2; i++) { const s = rm.scope('A'); await load(s, p, k); s.dispose(); await E.settle(); } return ''; }],
+    ['兩人共用,先後還', async ({ rm }, p, k) => { const a = rm.scope('A'), b = rm.scope('B'); await load(a, p, k); const l = await load(b, p, k); a.dispose(); await E.settle(); const ok = p === 'dir' ? l.asset.every((x: any) => x.asset.isValid) : l.asset.isValid !== false; b.dispose(); await E.settle(); return ok ? '' : 'B 持有的被放!'; }],
+    ['同時載入(2人)', async ({ rm }, p, k) => { const a = rm.scope('A'), b = rm.scope('B'); await Promise.all([load(a, p, k), load(b, p, k)]); a.dispose(); b.dispose(); await E.settle(); return ''; }],
+    ['載入中就還', async ({ rm }, p, k) => { const s = rm.scope('A'); E.pause(); const pr = load(s, p, k); await E.settle(); s.dispose(); E.resume(); const l = await pr; await E.settle(); return l === null ? '' : 'lease 非 null!'; }],
+    ['載入中一人還,另一人留', async ({ rm }, p, k) => { const a = rm.scope('A'), b = rm.scope('B'); E.pause(); const x = load(a, p, k), y = load(b, p, k); await E.settle(); a.dispose(); E.resume(); await x; const l = await y; await E.settle(); const ok = p === 'dir' ? l.asset.every((z: any) => z.asset.isValid) : l.asset.isValid !== false; b.dispose(); await E.settle(); return ok ? '' : 'B 的被放!'; }],
+    ['載入失敗(2人同時)', async ({ rm }) => { const a = rm.scope('A'), b = rm.scope('B'); const r = await Promise.allSettled([a.load('no/such', 'sprite'), b.load('no/such', 'sprite')]); const st = rm.scopeStats(); a.dispose(); b.dispose(); return `${r.map((x) => x.status[0]).join('')} borrows=${st.borrows} assets=${st.assets}`; }],
+];
+
+const fmt = () => { const c = E.count; return `${c.load}/${c.addRef}/${c.decRef}/${c.releaseAsset}/${c.autoFree}`; };
+(async () => {
+    console.log('欄位 load/addRef/decRef/releaseAsset/引擎自動釋放；「清」=記憶體警告 trimIdle 之後');
+    for (const [name, op] of OPS) {
+        for (const [kn, p, k] of name.startsWith('載入失敗') ? [KINDS[0]] : KINDS) {
+            const row: string[] = [];
+            for (const on of [false, true]) {
+                await run(on, async (c) => {
+                    let note = '';
+                    try { note = await op(c, p, k); } catch (e: any) { note = `ERR ${e.message}`; }
+                    const before = fmt();
+                    await c.lowMem();
+                    const st = c.rm.scopeStats();
+                    row.push(`${on ? '開' : '關'} ${before} 清 ${fmt()}${st.borrows || st.assets ? ` 殘留b${st.borrows}a${st.assets}` : ''} ${note}`);
+                });
+            }
+            console.log(`| ${name} | ${name.startsWith('載入失敗') ? '-' : kn} | ${row.join(' | ')} |`);
+        }
+    }
+})();

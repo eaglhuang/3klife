@@ -1,0 +1,210 @@
+From f9fa40dd1995fc8ec33233adf3836e6ff2bb2498 Mon Sep 17 00:00:00 2001
+From: cloud-c <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:04:29 +0800
+Subject: [PATCH] =?UTF-8?q?fix(destiny):=20=E5=A4=A9=E5=91=BD=E5=95=86?=
+ =?UTF-8?q?=E5=BA=97=E5=85=8C=E6=8F=9B=E6=94=B9=E7=94=A8=20ConfirmGate?=
+ =?UTF-8?q?=EF=BC=8C=E7=95=AB=E9=9D=A2=E4=B8=8D=E5=86=8D=E5=8F=A6=E5=A4=96?=
+ =?UTF-8?q?=E4=B8=9F=E6=8E=89=E5=A4=AA=E5=BF=AB=E7=9A=84=E6=8C=89=E5=A3=93?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/ui/core/DestinyShopController.ts  | 21 ++++---
+ assets/scripts/ui/scenes/LobbyScene.ts        |  4 +-
+ tests/DestinyShopConfirmGate.test.ts          | 59 +++++++++++++++++++
+ tests/DestinyShopController.test.ts           |  3 +
+ 4 files changed, 76 insertions(+), 11 deletions(-)
+ create mode 100644 tests/DestinyShopConfirmGate.test.ts
+
+diff --git a/assets/scripts/ui/core/DestinyShopController.ts b/assets/scripts/ui/core/DestinyShopController.ts
+index 8cdf8270c..2222f3c3a 100644
+--- a/assets/scripts/ui/core/DestinyShopController.ts
++++ b/assets/scripts/ui/core/DestinyShopController.ts
+@@ -13,6 +13,7 @@
+  */
+ import { MENTOR_POOL_ID } from '../../core/systems/MentorSupportCatalog';
+ import { DESTINY_SHOP_PULLS_PER_EXCHANGE, type DestinyShopBlockReason } from '../../core/systems/DestinyShop';
++import { ConfirmGate } from '../../core/systems/ConfirmGate';
+ 
+ export interface DestinyShopCandidate {
+     id: string;
+@@ -59,6 +60,8 @@ function tx(tr: DestinyShopTr, key: string, ...args: Array<string | number>): st
+ }
+ 
+ export interface DestinyShopDeps {
++    /** 確認防穿過用的時鐘；只有測試需要換 */
++    now?(): number;
+     credits(poolId: string): number;
+     pullsToNext(poolId: string): number;
+     /** Optional translation lookup; without it the zh-TW fallback text is used. */
+@@ -123,11 +126,13 @@ export class DestinyShopController {
+     private _title = '';
+     private _candidates: DestinyShopCandidate[] = [];
+     private _targetId: string | null = null;
+-    private _armedId: string | null = null;
++    private readonly _gate: ConfirmGate;
+     private _notice = '';
+     private _busy = false;
+ 
+-    constructor(private readonly _deps: DestinyShopDeps) {}
++    constructor(private readonly _deps: DestinyShopDeps) {
++        this._gate = new ConfirmGate({ now: _deps.now ? () => _deps.now!() : undefined });
++    }
+ 
+     get poolId(): string {
+         return this._poolId;
+@@ -142,7 +147,7 @@ export class DestinyShopController {
+         this._title = title;
+         this._candidates = candidates;
+         this._targetId = null;
+-        this._armedId = null;
++        this._gate.cancel();
+         this._notice = '';
+     }
+ 
+@@ -152,7 +157,7 @@ export class DestinyShopController {
+         const current = list.findIndex((c) => c.id === this.targetId);
+         const base = current < 0 ? 0 : current;
+         this._targetId = list[(((base + step) % list.length) + list.length) % list.length].id;
+-        this._armedId = null;
++        this._gate.cancel();
+         this._notice = '';
+     }
+ 
+@@ -161,12 +166,12 @@ export class DestinyShopController {
+         const current = this._resolve();
+         // A redeem still in flight must not be sent twice.
+         if (!current || this._busy) return false;
+-        if (this._armedId !== current.id) {
+-            this._armedId = current.id;
++        const press = this._gate.press(current.id);
++        if (press === 'ignored') return false;
++        if (press === 'armed') {
+             this._notice = tx(this._tr(), 'destiny.shop.armed', current.name);
+             return false;
+         }
+-        this._armedId = null;
+         const finish = ({ reason }: { reason: DestinyShopBlockReason | null }): boolean => {
+             this._notice = reason ? blockText(this._tr(), reason) : tx(this._tr(), 'destiny.shop.done', current.name);
+             return reason === null;
+@@ -202,7 +207,7 @@ export class DestinyShopController {
+             dshopEmptyHint: tx(tr, 'destiny.shop.emptyHint'),
+             dshopTarget: current ? tx(tr, 'destiny.shop.target', current.name) : tx(tr, 'destiny.shop.targetNone'),
+             dshopRule: hidesDestinyValue(this._poolId) ? '' : tx(tr, 'destiny.shop.rule', DESTINY_SHOP_PULLS_PER_EXCHANGE),
+-            exchangeDestinyLabel: current && this._armedId === current.id ? tx(tr, 'destiny.shop.confirm') : tx(tr, 'destiny.shop.exchange'),
++            exchangeDestinyLabel: current && this._gate.isArmed(current.id) ? tx(tr, 'destiny.shop.confirm') : tx(tr, 'destiny.shop.exchange'),
+             dshopNotice: this._notice,
+         };
+         const actives: Record<string, boolean> = {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 886019521..1ae6d6b2a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -399,7 +399,7 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
+ import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
+ import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
+ import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
+-import { createTapGuard, DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
++import { DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
+ import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
+ import { ComboRosterPanel } from '../components/ComboRosterPanel';
+ import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
+@@ -8048,13 +8048,11 @@ export class LobbyScene extends Component {
+             },
+         });
+         this._destinyShop = shop;
+-        const exchangeGuard = createTapGuard();
+         this._destinyShopHost = await this._mountPreviewScreenHost('DestinyShopHost', 'destiny-shop-screen', [
+             { buttonId: 'btnCloseDestiny', handler: () => { if (this._destinyShopHost) this._destinyShopHost.node.active = false; } },
+             { buttonId: 'btnPrevDestiny', handler: () => { shop.cycle(-1); this._refreshDestinyShop(); } },
+             { buttonId: 'btnNextDestiny', handler: () => { shop.cycle(1); this._refreshDestinyShop(); } },
+             { buttonId: 'btnExchangeDestiny', handler: () => {
+-                if (!exchangeGuard()) return;
+                 const done = shop.exchange();
+                 this._refreshDestinyShop();
+                 void Promise.resolve(done).then(() => this._refreshDestinyShop());
+diff --git a/tests/DestinyShopConfirmGate.test.ts b/tests/DestinyShopConfirmGate.test.ts
+new file mode 100644
+index 000000000..75ba266f5
+--- /dev/null
++++ b/tests/DestinyShopConfirmGate.test.ts
+@@ -0,0 +1,59 @@
++/**
++ * DestinyShopConfirmGate.test.ts — 天命商店兌換的二次確認：停手滿 800ms 才算
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { DestinyShopController } from '../assets/scripts/ui/core/DestinyShopController';
++
++const SSR = [{ id: 'lu-bu', name: '呂布' }, { id: 'zhao-yun', name: '趙雲' }];
++
++function rig() {
++    const state = { now: 1000 };
++    const calls: string[] = [];
++    const ctrl = new DestinyShopController({
++        now: () => state.now,
++        credits: () => 3,
++        pullsToNext: () => 120,
++        exchange: (_pool, id) => { calls.push(id); return { reason: null }; },
++    });
++    ctrl.open('GENERAL_STANDARD_01', '名將池', SSR);
++    const press = (afterMs: number) => { state.now += afterMs; return ctrl.exchange(); };
++    return { ctrl, press, calls };
++}
++
++export function createDestinyShopConfirmGateSuite(): TestSuite {
++    const suite = new TestSuite('天命商店確認防穿過');
++
++    suite.test('連點 10 下（每 150ms）不兌換；停手 900ms 再按才 1 次', () => {
++        const r = rig();
++        for (let i = 0; i < 10; i++) r.press(150);
++        assert.equals(0, r.calls.length);
++        r.press(900);
++        assert.equals('lu-bu', r.calls.join());
++    });
++
++    suite.test('每 400ms 連點也不兌換', () => {
++        const r = rig();
++        for (let i = 0; i < 10; i++) r.press(400);
++        assert.equals(0, r.calls.length);
++    });
++
++    suite.test('換對象、重開商店都要重新確認', () => {
++        const r = rig();
++        r.press(0);
++        r.ctrl.cycle(1);
++        r.press(900);
++        assert.equals(0, r.calls.length);
++        r.ctrl.open('GENERAL_STANDARD_01', '名將池', SSR);
++        r.press(900);
++        assert.equals(0, r.calls.length);
++    });
++
++    suite.test('畫面接線不再另外用 createTapGuard 丟掉按壓（否則確認閘看不到太快的那下）', () => {
++        const lobby = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts'), 'utf8');
++        assert.equals(false, lobby.includes('createTapGuard'));
++    });
++
++    return suite;
++}
+diff --git a/tests/DestinyShopController.test.ts b/tests/DestinyShopController.test.ts
+index 6130bcd3c..bdb2670db 100644
+--- a/tests/DestinyShopController.test.ts
++++ b/tests/DestinyShopController.test.ts
+@@ -35,7 +35,10 @@ function hasName(node: SpecNode, name: string): boolean {
+ function fakeDeps(credits: number, pullsToNext = 120) {
+     const calls: string[] = [];
+     let left = credits;
++    // 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔
++    let clock = 0;
+     const deps: DestinyShopDeps = {
++        now: () => (clock += 1000),
+         credits: () => left,
+         pullsToNext: () => pullsToNext,
+         exchange: (_poolId, targetId) => {
+-- 
+2.43.0
+

@@ -1,0 +1,37 @@
+import * as E from './engine';
+E.install(); E.reset();
+(globalThis as any).location = { search: '?resourceV2=1' };
+import { ResourceManager } from '../../assets/scripts/core/systems/ResourceManager';
+import { useResourceHub } from '../../assets/scripts/core/systems/ResourceHubCore';
+import { finalResourceHub, resetResourceHubWiringForTest, wireResourceHub } from '../../assets/scripts/core/systems/ResourceFinalBackend';
+
+(async () => {
+    let n = 0, mem = 0;
+    const env = { search: '?resourceV2=1', onSceneLaunch: () => { n++; }, onLowMemory: () => { mem++; }, every: () => {} };
+    // A. 接線前若有人碰過 scopeStats（機制驗證，非現有呼叫路徑）
+    const rm = new ResourceManager();
+    rm.scopeStats();
+    wireResourceHub(rm, env); const s = rm.scope('x'); await s.load('map/terrain', 'image'); s.dispose(); await E.settle();
+    console.log(`A 先建 hub 再接線: finalResourceHub=${finalResourceHub() ? '有' : 'null'} autoFree=${E.count.autoFree}(1=仍是過渡版,立即放)`);
+    // B. 重複接線
+    for (let i = 0; i < 5; i++) wireResourceHub(new ResourceManager(), env);
+    console.log(`B 再接 5 次: onSceneLaunch 掛載=${n} onLowMemory=${mem}`);
+    // C. 真的 ServiceLoader：先不帶節點、再帶節點
+    useResourceHub('transitional'); resetResourceHubWiringForTest();
+    try {
+        const { ServiceLoader } = require('../../assets/scripts/core/managers/ServiceLoader');
+        const sl = ServiceLoader.getInstance();
+        const log = console.log; const warn = console.warn; console.log = () => {}; console.warn = () => {};
+        let before: boolean;
+        try {
+            sl.initialize();
+            before = !!(sl.resource as any)._hub;
+            sl.audio.setup = () => {};
+            const node = { isValid: true };
+            sl.initialize(node); sl.initialize(node);
+        } finally { console.log = log; console.warn = warn; }
+        sl.resource.scopeStats();
+        console.log(`C initialize() 後已有 hub=${before!}; initialize(node) 後 hub 類型=${(sl.resource as any)._hub.constructor.name} finalResourceHub=${finalResourceHub() ? '有' : 'null'}`);
+    } catch (e: any) { console.log('C 沒跑成:', e.message); }
+    process.exit(0);
+})();

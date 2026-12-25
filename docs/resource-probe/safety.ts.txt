@@ -1,0 +1,115 @@
+import { E, run, Ctx } from './harness';
+import { ResourcesMapTextureProvider } from '../../assets/scripts/ui/world/MapTextureProvider';
+const cc = require('cc');
+
+const v = (x: any) => (x.isValid ? '活' : '已放');
+let offset = 0; const realNow = Date.now; Date.now = () => realNow() + offset;
+const texOk = (f: any) => `frame=${v(f)},tex=${v(f.texture)}`;
+/** 閒置時限拉到過期，讓 scene sweep 真的淘汰 */
+async function expireAndScene(c: Ctx) { offset += 24 * 3600_000; await c.scene(); }
+async function both(name: string, fn: (c: Ctx) => Promise<string>) {
+    const out: string[] = [];
+    for (const on of [false, true]) await run(on, async (c) => { try { out.push(`${on ? '開' : '關'}: ${await fn(c)}`); } catch (e: any) { out.push(`${on ? '開' : '關'}: ERR ${e.stack}`); } });
+    console.log(`## ${name}\n   ${out.join('\n   ')}`);
+}
+const useFlush = async (c: Ctx, how: string) => { if (how === 'sweep') await expireAndScene(c); else await c.lowMem(); };
+
+(async () => {
+    for (const how of ['sweep', 'trim']) {
+        for (const p of ['art/a', 'tex/t']) {
+            await both(`[${how}] ${p}: 舊API loadSpriteFrame 持有者 + 借用者(舊API先)`, async (c) => {
+                const old = await c.rm.loadSpriteFrame(p, { preferTextureFallback: true });
+                const s = c.rm.scope('A'); await s.load(p, 'sprite'); s.dispose(); await E.settle(); await useFlush(c, how);
+                return texOk(old);
+            });
+            await both(`[${how}] ${p}: 借用者先,舊API後,借用者還`, async (c) => {
+                const s = c.rm.scope('A'); await s.load(p, 'sprite'); const old = await c.rm.loadSpriteFrame(p); await E.settle();
+                s.dispose(); await E.settle(); await useFlush(c, how); return texOk(old);
+            });
+            await both(`[${how}] ${p}: 直接 resources.load(Texture2D,不 addRef)先 + 借 sprite 再還`, async (c) => {
+                const t = await E.direct(`${p}/texture`, cc.Texture2D);
+                const s = c.rm.scope('A'); await s.load(p, 'sprite'); s.dispose(); await E.settle(); await useFlush(c, how);
+                return `直接使用者 tex=${v(t)}`;
+            });
+        }
+        await both(`[${how}] art/a: 直接 resources.load(SpriteFrame) 先 + 借再還`, async (c) => {
+            const f = await E.direct('art/a/spriteFrame', cc.SpriteFrame);
+            const s = c.rm.scope('A'); await s.load('art/a', 'sprite'); s.dispose(); await E.settle(); await useFlush(c, how);
+            return texOk(f);
+        });
+        await both(`[${how}] art/a: 借、還「之後」才有人直接 resources.load(不 addRef),再清`, async (c) => {
+            const s = c.rm.scope('A'); await s.load('art/a', 'sprite'); s.dispose(); await E.settle();
+            const f = await E.direct('art/a/spriteFrame', cc.SpriteFrame); await E.settle(); await useFlush(c, how);
+            return texOk(f);
+        });
+        await both(`[${how}] 仍借用中的資源(sprite/tex型/image/json/dir/material/prefab)`, async (c) => {
+            const s = c.rm.scope('Held'); const ls: any[] = [];
+            for (const [p, k] of [['art/a', 'sprite'], ['tex/t', 'sprite'], ['map/terrain', 'image'], ['data/j', 'json'], ['mat/m', 'material'], ['pre/p', 'prefab']] as const) ls.push(await s.load(p, k));
+            const d = await s.loadDir<any>('dir', 'sprite');
+            const t = c.rm.scope('Tmp'); for (const [p, k] of [['art/a', 'sprite'], ['tex/t', 'texture'], ['art/a', 'texture']] as const) await t.load(p, k); t.dispose();
+            await E.settle(); await useFlush(c, how);
+            const bad = ls.filter((l) => l.path !== 'data/j' && !l.asset.isValid).map((l) => l.path);
+            bad.push(...d!.asset.filter((x) => !x.asset.isValid || !x.asset.texture.isValid).map((x) => x.name));
+            if (!ls[1].asset.texture.isValid) bad.push('tex/t 的貼圖');
+            return `被放掉: ${bad.join() || '無'}`;
+        });
+    }
+    await both('prefab/material 相依貼圖: 持有 prefab(常駐)與直接載 material 後, 借同一張 texture 再還', async (c) => {
+        const pre = await c.rm.loadPrefab('pre/p'); const mat = await E.direct('mat/m', cc.Material);
+        const s = c.rm.scope('A'); await s.load('art/a', 'texture'); await s.load('tex/t', 'texture'); s.dispose(); await E.settle(); await c.lowMem();
+        return `prefab相依=${v((pre as any).deps[0])} material相依=${v(mat.deps[0])}`;
+    });
+    await both('直接載的 material(無 addRef) 被別人以正式介面借了又還', async (c) => {
+        const mat = await E.direct('mat/m', cc.Material);
+        const s = c.rm.scope('A'); await s.load('mat/m', 'material'); s.dispose(); await E.settle(); await c.lowMem();
+        return `material=${v(mat)} 相依貼圖=${v(mat.deps[0])}`;
+    });
+    await both('資料夾: 舊API loadSpriteFrames 持有 + loadDir 借再還', async (c) => {
+        const old = await c.rm.loadSpriteFrames('dir');
+        const s = c.rm.scope('A'); await s.loadDir('dir', 'sprite'); s.dispose(); await E.settle(); await c.lowMem();
+        return old.map(texOk).join(' ; ');
+    });
+    await both('json: 舊API loadJson + 借再還', async (c) => {
+        await c.rm.loadJson('data/j'); const j = await E.direct('data/j', cc.JsonAsset);
+        const s = c.rm.scope('A'); await s.load('data/j', 'json'); s.dispose(); await E.settle(); await c.lowMem();
+        return `json=${v(j)} refCount=${j.refCount}`;
+    });
+    await both('舊 releaseByTag/releaseAsset 不影響正在借的', async (c) => {
+        const s = c.rm.scope('A'); const l = await s.load<any>('art/a', 'sprite');
+        await c.rm.loadSpriteFrame('art/a', { tags: ['x'] }); c.rm.releaseByTag('x'); c.rm.releaseAsset('art/a'); await E.settle(); await c.lowMem();
+        return texOk(l!.asset);
+    });
+    await both('forceRelease 後重借(閒置區裡的)', async (c) => {
+        await c.rm.loadSpriteFrame('art/a');
+        let s = c.rm.scope('A'); const a = await s.load<any>('art/a', 'sprite'); s.dispose(); await E.settle();
+        c.rm.releaseAsset('art/a'); await E.settle();
+        cc.assetManager.releaseAsset(a!.asset);
+        s = c.rm.scope('B'); const b = await s.load<any>('art/a', 'sprite'); return `重借 ${texOk(b!.asset)}`;
+    });
+
+    // 大地圖 provider 成對
+    for (const scenario of ['載完再 release', '載入中 release', '開關開(載入中 hide→show→hide)', '兩次 acquire 一次 release', '載入失敗']) {
+        await both(`MapTextureProvider: ${scenario}`, async (c) => {
+            const m = new ResourcesMapTextureProvider(() => c.rm.scope('MapTextureProvider'));
+            const K = 'map/terrain'; let extra = '';
+            if (scenario === '載完再 release') { await m.acquire(K); m.release(K); }
+            else if (scenario === '載入中 release') { E.pause(); const p = m.acquire(K); await E.settle(); m.release(K); E.resume(); extra = `回傳=${await p}`; }
+            else if (scenario.startsWith('開關')) { E.pause(); const a = m.acquire(K); m.release(K); const b = m.acquire(K); m.release(K); E.resume(); await a; await b; }
+            else if (scenario === '兩次 acquire 一次 release') { const x = await m.acquire(K); await m.acquire(K); m.release(K); await E.settle(); await c.lowMem(); extra = `frame=${x!.isValid ? '活' : '已放'} img=${v((x as any).texture.image)}`; m.release(K); }
+            else { E.failPaths.add(K); extra = `回傳=${await m.acquire(K)}`; m.release(K); }
+            await E.settle();
+            const st = c.rm.scopeStats(); await c.lowMem();
+            return `borrows=${st.borrows} assets=${st.assets} ref=${m.refCount(K)} autoFree=${E.count.autoFree} ${extra}`;
+        });
+    }
+    await both('大地圖底圖: 借還後另一處舊API loadImageAsset(不 addRef)拿到同一張,之後切場景', async (c) => {
+        const s = c.rm.scope('A'); await s.load('map/terrain', 'image'); s.dispose(); await E.settle();
+        const img = await c.rm.loadImageAsset('map/terrain'); await E.settle(); await expireAndScene(c);
+        return `img=${v(img)}`;
+    });
+    await both('BondCeremony 式: scope 載入未完成即 dispose(畫面銷毀)', async (c) => {
+        const s = c.rm.scope('BondCeremony'); E.pause(); const p = s.load('tex/t', 'sprite'); await E.settle(); s.dispose(); E.resume();
+        const l = await p; await E.settle(); await c.lowMem(); const st = c.rm.scopeStats();
+        return `lease=${l} scopes=${st.scopes} borrows=${st.borrows} assets=${st.assets}`;
+    });
+})();
