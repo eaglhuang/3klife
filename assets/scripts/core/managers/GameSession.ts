@@ -9676,7 +9676,11 @@ export class GameSession implements AcademyRecordPort {
      * 欠薪送禮安撫（PROG-2-10998）：把庫房生活成品送給欠薪武將，回復忠誠。
      * 驗證與忠誠數值在 PayrollGiftRule；扣貨走 item.consume，扣貨失敗則不動忠誠與紀錄。不動府庫黃金（成品 → 忠誠，守恆）。
      */
-    public async giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan> {
+    public async giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan | { ok: false; reason: 'busy' }> {
+        return this._actionLock.run('giftPayrollRelief', () => this._giftPayrollRelief(generalId, goodId), { ok: false as const, reason: 'busy' as const });
+    }
+
+    private async _giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan> {
         const api = this._itemApi;
         const season = this._clock.state.totalSeasonsElapsed;
         const good = DEFAULT_LIFE_GOODS.get(goodId);

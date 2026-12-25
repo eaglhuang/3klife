@@ -90,7 +90,7 @@ export function createPayrollGiftE2ESuite(): TestSuite {
         assert.equals(giftLoyaltyOf(good!.basePrice, DEFAULT_PAYROLL_GIFT_CONFIG), 1);
     });
 
-    suite.test('double tap: unguarded consumes two goods, guarded consumes one', async () => {
+    suite.test('double tap: session 本身只扣一件，有沒有畫面端防連點都一樣', async () => {
         const run = async (guard: TapGuard | null): Promise<number> => {
             const store = new PlayerSaveService(new MemoryStorageAdapter());
             const rig = makeRig(store);
@@ -102,7 +102,7 @@ export function createPayrollGiftE2ESuite(): TestSuite {
             await Promise.all([tapOnce(), tapOnce()]);
             return rig.session.itemCount(ITEM_ID);
         };
-        assert.equals(1, await run(null), 'without a guard both in-flight gifts are charged');
+        assert.equals(2, await run(null), 'session lock charges once without a guard');
         assert.equals(2, await run(new TapGuard()), 'guarded handler charges once');
     });
 
