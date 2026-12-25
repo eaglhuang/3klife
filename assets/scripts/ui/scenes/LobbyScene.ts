@@ -7,7 +7,7 @@ import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation } from '../core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -6618,11 +6618,12 @@ export class LobbyScene extends Component {
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
         setOrientationReloadGate((to) => {
-            if (this._isOpeningInProgress()) return false;
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
             if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(names);
         });
     }
