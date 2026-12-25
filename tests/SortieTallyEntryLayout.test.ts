@@ -1,6 +1,6 @@
 /** SortieTallyEntryLayout.test.ts — the landscape tally overview entry overlaps nothing on the sortie card */
 import { assert, TestSuite } from './TestRunner';
-import { halfBodyCrop, sortieMarblePanels } from '../assets/scripts/ui/core/SortieMarblePanels';
+import { sortieMarblePanels } from '../assets/scripts/ui/core/SortieMarblePanels';
 import * as portraitLayout from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
 import * as layout from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
 
@@ -62,14 +62,6 @@ export function createSortieTallyEntryLayoutSuite(): TestSuite {
             }
         });
     }
-
-    suite.test('全身立繪裁半身：比例跟版位相同、取最上面、不超出原圖', () => {
-        for (const source of [{ width: 464, height: 690 }, { width: 1000, height: 1500 }, { width: 200, height: 1400 }]) {
-            const crop = halfBodyCrop(source, { width: 214, height: 284 }, 0.56);
-            assert.isTrue(Math.abs(crop.w / crop.h - 214 / 284) < 0.01);
-            assert.isTrue(crop.y === 0 && crop.x >= 0 && crop.x + crop.w <= source.width && crop.h <= source.height);
-        }
-    });
 
     return suite;
 }

@@ -3,19 +3,19 @@
  * PremiumSortieSkin — 把出征編制畫面換成尊爵共用元件的外觀。
  * 只管外觀：版位全在 sortie-setup-main(.portrait).json，按鈕事件與文字仍是原本的節點。可重複呼叫。
  */
-import { Button, Color, Graphics, ImageAsset, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
+import { Button, Color, Graphics, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
 import { PremiumKit } from '../components/PremiumKit';
 import { PremiumPlaque } from '../components/PremiumPlaque';
 import { services } from '../../core/managers/ServiceLoader';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
-import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { loadGeneralAvatar, loadGeneralBust } from './GeneralAvatarLoader';
 import { currentScreenCssScale } from './ReadableText';
 import { dressMarblePanel } from './MarblePanelSkin';
 import { dressPremiumFrame, dressPremiumPlate, hidePremiumBackground } from './PremiumPageSkin';
 import type { UITemplateBinder } from './UITemplateBinder';
 import type { PremiumButtonKind } from './PremiumKitLogic';
 import { PREMIUM_LINE_ICONS } from './PremiumLineIcons';
-import { halfBodyCrop, sortieMarblePanels } from './SortieMarblePanels';
+import { sortieMarblePanels } from './SortieMarblePanels';
 import type { SortieLeadStats } from './SortieSetupController';
 import { sortieTroopArtPath } from './SortieTroopArt';
 
@@ -51,8 +51,6 @@ const GOLD_LINE = new Color(196, 152, 74, 255);
 /** 主將四維的排列：統率、武力／智力、政治 */
 const LEAD_STATS = ['lea', 'str', 'int', 'pol'] as const;
 
-/** 沒有半身像時，全身立繪取上面這個比例當半身 */
-const HALF_BODY_RATIO = 0.56;
 
 /** 說明改收進「？」的文字節點 */
 const HIDDEN_INFO = ['strategistInfo', 'deputyInfo'];
@@ -114,31 +112,9 @@ async function setArt(slot: Node | null | undefined, key: string, load: () => Pr
     art.setPosition(0, (height - box.height) / 2, 0);
 }
 
-/** 切出來的半身圖：同一張原圖、同一個版位比例只做一次 */
-const halfBodies = new Map<string, SpriteFrame>();
-
-function halfBody(source: SpriteFrame, box: UITransform, ratio: number, key: string): SpriteFrame {
-    if (source.rotated) return source;
-    const cached = halfBodies.get(key);
-    if (cached?.isValid && cached.texture === source.texture) return cached;
-    const crop = halfBodyCrop(source.rect, box, ratio);
-    const made = new SpriteFrame();
-    made.texture = source.texture;
-    made.rect = new Rect(source.rect.x + crop.x, source.rect.y + crop.y, crop.w, crop.h);
-    made.originalSize = new Size(crop.w, crop.h);
-    made.packable = false;
-    halfBodies.set(key, made);
-    return made;
-}
-
-/** 主將半身像：正式半身圖 → 全身立繪取上半身 → 頭像 */
-async function loadLeadArt(id: string, slot: Node): Promise<SpriteFrame | null> {
-    const box = slot.getComponent(UITransform)!;
-    const key = `${id}|${Math.round(box.width)}x${Math.round(box.height)}`;
-    const bust = await loadGeneralBust(id);
-    if (bust) return halfBody(bust, box, 1, key);
-    const full = await loadGeneralPortrait(id);
-    return full ? halfBody(full, box, HALF_BODY_RATIO, key) : loadGeneralAvatar(id);
+/** 主將圖：只用共用讀取器給的半身圖，沒有就用頭像；不在這裡裁圖或另外找圖 */
+async function loadLeadArt(id: string): Promise<SpriteFrame | null> {
+    return (await loadGeneralBust(id)) ?? loadGeneralAvatar(id);
 }
 
 function childOf(parent: Node, name: string): Node {
@@ -411,7 +387,7 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
     const lead = avatars.lead ?? '';
     const leadSlot = binder.getNode('sortieLeadAvatar');
     if (leadSlot) {
-        jobs.push(setArt(leadSlot, lead, () => loadLeadArt(lead, leadSlot)));
+        jobs.push(setArt(leadSlot, lead, () => loadLeadArt(lead)));
         dressPortraitSlot(leadSlot);
     }
     jobs.push(dressLeadStats(binder.getLabel('sortieCommander'), leadStats));

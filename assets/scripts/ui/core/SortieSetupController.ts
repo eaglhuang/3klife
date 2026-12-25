@@ -52,6 +52,7 @@ import {
     type SortieRosterRecord,
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
+import { buildSortiePickCells, lineupAfterPick, type SortieLineupIds, type SortiePickCell, type SortiePickRole, type SortiePickSort } from './SortiePicker';
 import { battlePowerText, powerStatDisplay } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
@@ -271,6 +272,41 @@ export class SortieSetupController {
     clear(role: SortieRole): void {
         this._assign(role, null);
         this._notice = '';
+    }
+
+    private _lineupIds(): SortieLineupIds {
+        const commander = this.commander();
+        const support = commander ? this._effective(commander.id) : { strategistUid: null, deputyUid: null };
+        return { commander: commander?.id ?? null, strategist: support.strategistUid, deputy: support.deputyUid };
+    }
+
+    /** 「換將」頭像列：某個位置的候選人（含已上陣標記與不能出戰的原因） */
+    pickCells(role: SortiePickRole, sort: SortiePickSort = 'role'): SortiePickCell[] {
+        const generals = this._rosterGenerals();
+        const candidates = this.rosterStripCells().map((cell) => {
+            const g = generals.find((x) => x.id === cell.id)!;
+            const aptitude = Object.fromEntries(Object.entries(g.troopAptitude ?? {}).map(([unit, grade]) => [unit.toLowerCase(), String(grade)]));
+            return { id: cell.id, name: cell.name, lea: statOf(g, 'lea'), str: statOf(g, 'str'), int: statOf(g, 'int'), pol: statOf(g, 'pol'), aptitude, eligible: cell.eligible, reasonText: cell.reasonText };
+        });
+        return buildSortiePickCells(role, candidates, this._lineupIds(), sort);
+    }
+
+    /** 從頭像列選人（null＝清空）；被拒絕時編制不變，原因放在通知文字 */
+    async pick(role: SortiePickRole, id: string | null): Promise<boolean> {
+        const before = this._lineupIds();
+        const next = lineupAfterPick(role, id, before);
+        if (!next || (id !== null && !this.pickCells(role).some((c) => c.id === id && c.pickable))) return false;
+        const session = this._deps.session;
+        if (next.commander !== before.commander && !(await session.setLeadGeneral(next.commander))) return false;
+        const check = session.setSortieSupport(next.strategist, next.deputy, next.commander);
+        if (!check.ok) {
+            if (next.commander !== before.commander) await session.setLeadGeneral(before.commander);
+            session.setSortieSupport(before.strategist, before.deputy, before.commander);
+            this._notice = check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
+            return false;
+        }
+        this.clearRecommendation();
+        return true;
     }
 
     /** 使用者手動改動編制後，清掉舊的推薦理由與通知，避免顯示過時文字 */

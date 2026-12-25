@@ -24,15 +24,3 @@ const LANDSCAPE: readonly PanelRect[] = [
 export function sortieMarblePanels(portrait: boolean): readonly PanelRect[] {
     return portrait ? PORTRAIT : LANDSCAPE;
 }
-
-/** 全身立繪裁成半身：取上半身、比例與版位相同；回傳相對於來源區域左上角的矩形 */
-export function halfBodyCrop(source: { width: number; height: number }, slot: { width: number; height: number }, bodyRatio: number): { x: number; y: number; w: number; h: number } {
-    const aspect = slot.width / slot.height;
-    let h = source.height * bodyRatio;
-    let w = h * aspect;
-    if (w > source.width) {
-        w = source.width;
-        h = w / aspect;
-    }
-    return { x: Math.round((source.width - w) / 2), y: 0, w: Math.round(w), h: Math.round(h) };
-}
