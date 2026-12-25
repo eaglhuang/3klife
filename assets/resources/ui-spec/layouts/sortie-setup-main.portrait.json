@@ -232,19 +232,6 @@
             "height": 1920,
             "children": [
               {
-                "type": "button",
-                "name": "BtnLeadHelp",
-                "id": "btnLeadHelp",
-                "widget": {
-                  "left": 632,
-                  "top": 708
-                },
-                "width": 128,
-                "height": 128,
-                "skinSlot": "sortie.button.tertiary",
-                "children": []
-              },
-              {
                 "type": "container",
                 "name": "SortieLeadStats",
                 "id": "sortieLeadStats",
