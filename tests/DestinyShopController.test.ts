@@ -35,7 +35,10 @@ function hasName(node: SpecNode, name: string): boolean {
 function fakeDeps(credits: number, pullsToNext = 120) {
     const calls: string[] = [];
     let left = credits;
+    // 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔
+    let clock = 0;
     const deps: DestinyShopDeps = {
+        now: () => (clock += 1000),
         credits: () => left,
         pullsToNext: () => pullsToNext,
         exchange: (_poolId, targetId) => {

@@ -12,6 +12,7 @@
  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Exchange，畫面層拿 GetView() 一次刷新。
  */
 import { DESTINY_SHOP_PULLS_PER_EXCHANGE, type DestinyShopBlockReason } from '../../core/systems/DestinyShop';
+import { ConfirmGate } from '../../core/systems/ConfirmGate';
 
 export interface DestinyShopCandidate {
     id: string;
@@ -58,6 +59,8 @@ function tx(tr: DestinyShopTr, key: string, ...args: Array<string | number>): st
 }
 
 export interface DestinyShopDeps {
+    /** 確認防穿過用的時鐘；只有測試需要換 */
+    now?(): number;
     credits(poolId: string): number;
     pullsToNext(poolId: string): number;
     /** Optional translation lookup; without it the zh-TW fallback text is used. */
@@ -117,11 +120,13 @@ export class DestinyShopController {
     private _title = '';
     private _candidates: DestinyShopCandidate[] = [];
     private _targetId: string | null = null;
-    private _armedId: string | null = null;
+    private readonly _gate: ConfirmGate;
     private _notice = '';
     private _busy = false;
 
-    constructor(private readonly _deps: DestinyShopDeps) {}
+    constructor(private readonly _deps: DestinyShopDeps) {
+        this._gate = new ConfirmGate({ now: _deps.now ? () => _deps.now!() : undefined });
+    }
 
     get poolId(): string {
         return this._poolId;
@@ -136,7 +141,7 @@ export class DestinyShopController {
         this._title = title;
         this._candidates = candidates;
         this._targetId = null;
-        this._armedId = null;
+        this._gate.cancel();
         this._notice = '';
     }
 
@@ -146,7 +151,7 @@ export class DestinyShopController {
         const current = list.findIndex((c) => c.id === this.targetId);
         const base = current < 0 ? 0 : current;
         this._targetId = list[(((base + step) % list.length) + list.length) % list.length].id;
-        this._armedId = null;
+        this._gate.cancel();
         this._notice = '';
     }
 
@@ -155,12 +160,12 @@ export class DestinyShopController {
         const current = this._resolve();
         // A redeem still in flight must not be sent twice.
         if (!current || this._busy) return false;
-        if (this._armedId !== current.id) {
-            this._armedId = current.id;
+        const press = this._gate.press(current.id);
+        if (press === 'ignored') return false;
+        if (press === 'armed') {
             this._notice = tx(this._tr(), 'destiny.shop.armed', current.name);
             return false;
         }
-        this._armedId = null;
         const finish = ({ reason }: { reason: DestinyShopBlockReason | null }): boolean => {
             this._notice = reason ? blockText(this._tr(), reason) : tx(this._tr(), 'destiny.shop.done', current.name);
             return reason === null;
@@ -194,7 +199,7 @@ export class DestinyShopController {
             dshopEmptyHint: tx(tr, 'destiny.shop.emptyHint'),
             dshopTarget: current ? tx(tr, 'destiny.shop.target', current.name) : tx(tr, 'destiny.shop.targetNone'),
             dshopRule: tx(tr, 'destiny.shop.rule', DESTINY_SHOP_PULLS_PER_EXCHANGE),
-            exchangeDestinyLabel: current && this._armedId === current.id ? tx(tr, 'destiny.shop.confirm') : tx(tr, 'destiny.shop.exchange'),
+            exchangeDestinyLabel: current && this._gate.isArmed(current.id) ? tx(tr, 'destiny.shop.confirm') : tx(tr, 'destiny.shop.exchange'),
             dshopNotice: this._notice,
         };
         const actives: Record<string, boolean> = {
