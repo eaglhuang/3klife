@@ -107,7 +107,8 @@ import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
 import { LifeWorkActView } from './LifeWorkActView';
-import { LIFE_WORK_ENTER_ZH, workZhOf } from './LifeWorkZh';
+import { dutyEventSpeech, LIFE_WORK_ENTER_ZH, workZhOf } from './LifeWorkZh';
+import { jobEventOf } from '../../../core/life/work/GeneralWorkStory';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
@@ -4047,6 +4048,16 @@ export class LifeProtoScene extends Component {
     private onVenueFigureTap(id: string): void {
         const a = this.actors.find((x) => x.id === id);
         if (a) this.venueCardHost().open(id);
+        if (a) this.sayDutyEvent(id);
+    }
+
+    /** 點當班中的武將：頭上說一句今天上班的小事 */
+    private sayDutyEvent(lifeId: string): void {
+        const post = this.duty.on.get(lifeId);
+        if (post?.sceneId !== this.practiceSceneId) return;
+        const event = jobEventOf(post.jobId, this.realIdOfActor(lifeId), this.absSeason(), Math.floor(this.slotSeq / SLOTS_PER_DAY));
+        const text = dutyEventSpeech(event, (key) => this.tr(key, workZhOf(key)));
+        if (text) this.venueFigures?.say(lifeId, text);
     }
 
     /** 建築內的圓形選單、狀態卡與挑句（LifeVenueCardHost） */

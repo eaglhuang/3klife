@@ -9,6 +9,8 @@
   "minorAge": 18,
   "adultOnlyScenes": ["mkt_tavern","mkt_inn","mkt_gamble"],
   "minorJobId": "copy",
+  "jobNames": {"smith":"打鐵","herb":"藥鋪抓藥","clinic":"醫館坐診","tavern":"酒樓","tea":"茶館","grocery":"雜貨鋪","ferry":"渡口撐船","teach":"書院教書","copy":"書坊抄書","clerk":"衙門文書","drill":"軍營教頭","escort":"鏢局走鏢","stable":"馬廄養馬","farm":"農田","tailor":"裁縫","wood":"木匠","troupe":"戲班","story":"說書","ledger":"當鋪估價","kitchen":"客棧後廚","guard":"守城","govern":"上朝批公文","qin":"府中教琴","silk":"布莊掌事","star":"觀星卜卦","library":"整理藏書","wild":"山林打獵"},
+  "reportLine": "{0}：「{1}」{2}",
   "campus": {"sceneId":"edu_academy","jobIds":["library","copy","teach","kitchen"]},
   "privateHobby": {"sceneId":"home_lord","lords":["cao-cao","liu-bei","sun-quan","sun-ce","sun-jian","dong-zhuo","yuan-shao","liu-biao","ma-teng","gongsun-zan","tao-qian","liu-zhang","zhang-lu","yuan-shu","liu-yan","cao-pi","han-xuan","jin-xuan","liu-du","zhao-fan","liu-bao","ke-bi-neng","meng-huo","gongsun-yuan","sun-hao"],"places":{"kitchen":"kitchen","tailor":"study","wild":"yard","drill":"yard","escort":"yard","tavern":"kitchen","qin":"study","teach":"study","stable":"yard","guard":"yard","tea":"study","ledger":"study","clinic":"study","grocery":"study","star":"study","copy":"study","clerk":"study","ferry":"yard","wood":"yard","library":"study","story":"study","smith":"yard","farm":"yard","silk":"study","troupe":"study"}},
   "jobs": {
