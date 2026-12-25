@@ -1,0 +1,599 @@
+{
+  "version": "1.0",
+  "note": "試稿 6 段（每種關係 1 段），待審過後補齊 24 段。",
+  "items": [
+    {
+      "id": "duo_01",
+      "relation": "好友",
+      "mood": "搞笑",
+      "oneLine": "相遇互跳擊掌，高興到一起彈開",
+      "start": {
+        "A": {
+          "x": -0.5,
+          "face": "right"
+        },
+        "B": {
+          "x": 0.5,
+          "face": "left"
+        }
+      },
+      "durationSec": 4.5,
+      "steps": [
+        {
+          "t": 0,
+          "dur": 0.8,
+          "actors": [
+            "A"
+          ],
+          "action": "走路",
+          "dx": 0.25,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "閃光"
+        },
+        {
+          "t": 0,
+          "dur": 0.8,
+          "actors": [
+            "B"
+          ],
+          "action": "走路",
+          "dx": -0.25,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "閃光"
+        },
+        {
+          "t": 0.8,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "彈跳",
+          "dx": 0,
+          "dy": 0.25,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 2,
+          "icon": "音符"
+        },
+        {
+          "t": 1.8,
+          "dur": 0.7,
+          "actors": [
+            "A"
+          ],
+          "action": "走路",
+          "dx": -0.15,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "愛心"
+        },
+        {
+          "t": 1.8,
+          "dur": 0.7,
+          "actors": [
+            "B"
+          ],
+          "action": "走路",
+          "dx": 0.15,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "愛心"
+        },
+        {
+          "t": 2.5,
+          "dur": 2,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        }
+      ]
+    },
+    {
+      "id": "duo_02",
+      "relation": "結拜兄弟",
+      "mood": "溫馨",
+      "oneLine": "並肩挺胸致意，同步小跳誓同心",
+      "start": {
+        "A": {
+          "x": -0.5,
+          "face": "right"
+        },
+        "B": {
+          "x": 0.5,
+          "face": "left"
+        }
+      },
+      "durationSec": 4.6,
+      "steps": [
+        {
+          "t": 0,
+          "dur": 0.8,
+          "actors": [
+            "A"
+          ],
+          "action": "走路",
+          "dx": 0.2,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        },
+        {
+          "t": 0,
+          "dur": 0.8,
+          "actors": [
+            "B"
+          ],
+          "action": "走路",
+          "dx": -0.2,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        },
+        {
+          "t": 0.8,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1.04,
+          "sy": 0.92,
+          "repeat": 1,
+          "icon": "閃光"
+        },
+        {
+          "t": 1.8,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1.12,
+          "repeat": 1,
+          "icon": "火焰"
+        },
+        {
+          "t": 2.8,
+          "dur": 0.8,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "彈跳",
+          "dx": 0,
+          "dy": 0.2,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "愛心"
+        },
+        {
+          "t": 3.6,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        }
+      ]
+    },
+    {
+      "id": "duo_03",
+      "relation": "對手",
+      "mood": "搞笑",
+      "oneLine": "互挺胸比高，越比越高最後頭暈",
+      "start": {
+        "A": {
+          "x": -0.5,
+          "face": "right"
+        },
+        "B": {
+          "x": 0.5,
+          "face": "left"
+        }
+      },
+      "durationSec": 5,
+      "steps": [
+        {
+          "t": 0,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1.08,
+          "repeat": 1,
+          "icon": "火焰"
+        },
+        {
+          "t": 1,
+          "dur": 1.2,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1.16,
+          "repeat": 1,
+          "icon": "火焰"
+        },
+        {
+          "t": 2.2,
+          "dur": 1.2,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1.06,
+          "sy": 0.88,
+          "repeat": 1,
+          "icon": "頭暈"
+        },
+        {
+          "t": 3.4,
+          "dur": 1.6,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "流汗"
+        }
+      ]
+    },
+    {
+      "id": "duo_04",
+      "relation": "仇人",
+      "mood": "緊張",
+      "oneLine": "迎面停住互瞪，各自背身快步閃",
+      "start": {
+        "A": {
+          "x": -0.5,
+          "face": "right"
+        },
+        "B": {
+          "x": 0.5,
+          "face": "left"
+        }
+      },
+      "durationSec": 4.5,
+      "steps": [
+        {
+          "t": 0,
+          "dur": 0.8,
+          "actors": [
+            "A"
+          ],
+          "action": "走路",
+          "dx": 0.15,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "生氣"
+        },
+        {
+          "t": 0,
+          "dur": 0.8,
+          "actors": [
+            "B"
+          ],
+          "action": "走路",
+          "dx": -0.15,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "生氣"
+        },
+        {
+          "t": 0.8,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "生氣"
+        },
+        {
+          "t": 1.8,
+          "dur": 0.5,
+          "actors": [
+            "A"
+          ],
+          "action": "轉向",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "face": "left",
+          "icon": null
+        },
+        {
+          "t": 1.8,
+          "dur": 0.5,
+          "actors": [
+            "B"
+          ],
+          "action": "轉向",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "face": "right",
+          "icon": null
+        },
+        {
+          "t": 2.3,
+          "dur": 1.2,
+          "actors": [
+            "A"
+          ],
+          "action": "走路",
+          "dx": -0.4,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "流汗"
+        },
+        {
+          "t": 2.3,
+          "dur": 1.2,
+          "actors": [
+            "B"
+          ],
+          "action": "走路",
+          "dx": 0.4,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "流汗"
+        },
+        {
+          "t": 3.5,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        }
+      ]
+    },
+    {
+      "id": "duo_05",
+      "relation": "師生",
+      "mood": "溫馨",
+      "oneLine": "學生端莊行禮，師父溫和點頭回應",
+      "start": {
+        "A": {
+          "x": -0.5,
+          "face": "right"
+        },
+        "B": {
+          "x": 0.5,
+          "face": "left"
+        }
+      },
+      "durationSec": 4.8,
+      "steps": [
+        {
+          "t": 0,
+          "dur": 1.2,
+          "actors": [
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1.05,
+          "sy": 0.9,
+          "repeat": 1,
+          "icon": "竹簡"
+        },
+        {
+          "t": 1.2,
+          "dur": 0.8,
+          "actors": [
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        },
+        {
+          "t": 2,
+          "dur": 1,
+          "actors": [
+            "A"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1.03,
+          "sy": 0.94,
+          "repeat": 1,
+          "icon": "閃光"
+        },
+        {
+          "t": 3,
+          "dur": 0.8,
+          "actors": [
+            "B"
+          ],
+          "action": "彈跳",
+          "dx": 0,
+          "dy": 0.15,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "音符"
+        },
+        {
+          "t": 3.8,
+          "dur": 1,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": null
+        }
+      ]
+    },
+    {
+      "id": "duo_06",
+      "relation": "夫妻",
+      "mood": "溫馨",
+      "oneLine": "相見慢步靠攏，並肩微晃冒愛心",
+      "start": {
+        "A": {
+          "x": -0.5,
+          "face": "right"
+        },
+        "B": {
+          "x": 0.5,
+          "face": "left"
+        }
+      },
+      "durationSec": 4.8,
+      "steps": [
+        {
+          "t": 0,
+          "dur": 1,
+          "actors": [
+            "A"
+          ],
+          "action": "走路",
+          "dx": 0.25,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "愛心"
+        },
+        {
+          "t": 0,
+          "dur": 1,
+          "actors": [
+            "B"
+          ],
+          "action": "走路",
+          "dx": -0.25,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "愛心"
+        },
+        {
+          "t": 1,
+          "dur": 1.8,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "縮放",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1.02,
+          "sy": 0.98,
+          "repeat": 2,
+          "icon": "音符"
+        },
+        {
+          "t": 2.8,
+          "dur": 2,
+          "actors": [
+            "A",
+            "B"
+          ],
+          "action": "待機",
+          "dx": 0,
+          "dy": 0,
+          "sx": 1,
+          "sy": 1,
+          "repeat": 1,
+          "icon": "愛心"
+        }
+      ]
+    }
+  ]
+}

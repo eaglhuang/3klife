@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "note": "試稿 3 種（raid / price_surge / general_died 共 9 套），待審過後補齊 13 種。",
+  "items": [
+    {
+      "kind": "raid",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}盯上{b}邊境村落。",
+          "process": "輕騎夜襲，搶完糧草即退。",
+          "impact": "邊境百姓暫時閉門不敢出。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "糧倉空虛，{city}外人心躁。",
+          "process": "流匪趁黑闖入街坊搜刮。",
+          "impact": "城郊商旅一時不敢夜行。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{a}趁秋收時節出動偏師。",
+          "process": "繞過哨卡襲擾{city}外圍。",
+          "impact": "守軍加緊夜巡，氣氛轉緊。"
+        }
+      ]
+    },
+    {
+      "kind": "price_surge",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": false,
+          "cause": "近來道路難走，貨物到得慢。",
+          "process": "{city}米糧價錢悄悄往上跳。",
+          "impact": "街坊買菜時個個多嘆口氣。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "連日採辦旺盛，鋪裡存貨稀。",
+          "process": "茶館與布莊價牌一齊換新。",
+          "impact": "城中掌櫃笑得比平常還燦爛。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{a}與{b}邊境封路，商車繞遠。",
+          "process": "{city}日用之物一時緊俏。",
+          "impact": "市井精打細算之聲此起彼落。"
+        }
+      ]
+    },
+    {
+      "kind": "general_died",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": false,
+          "cause": "連年奔波，{a}積勞成疾。",
+          "process": "醫者盡力照料，終未能挽回。",
+          "impact": "舊部靜默致哀，軍中氣色轉沉。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "歲月催人，{a}於府中安詳辭世。",
+          "process": "親屬與同僚依禮素服相送。",
+          "impact": "城中上下感念舊恩，久久難平。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{a}與{b}交鋒，陣中力竭。",
+          "process": "餘部護送歸城，莊嚴安葬。",
+          "impact": "諸將收斂笑聲，暗自警醒。"
+        }
+      ]
+    }
+  ]
+}
