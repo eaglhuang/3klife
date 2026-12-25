@@ -2399,7 +2399,7 @@ export class LifeProtoScene extends Component {
     private festivalHost(): FestivalGameHost {
         const find = layoutFindButton(this.w, this.h, this.findAvoid);
         return {
-            parent: this.node, w: this.w, h: this.h, bottom: find.y + find.h + 12, reduceMotion: loadReduceMotionPref(),
+            parent: this.node, w: this.w, h: this.h, bottom: find.y + find.h + 12, mail: this.mailRect, reduceMotion: loadReduceMotionPref(),
             cast: () => this.freeStreetActors(streetMotionField(this.layout, this.w, this.h, this.panX))
                 .filter((a) => !this.inAmbientMini(a.id))
                 .map((a) => {
