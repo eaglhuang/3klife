@@ -37,12 +37,12 @@ export class AcademyEventPage {
             }, (action) => {
                 if (this._view && this._onAction && (action === 'opt0' || action === 'opt1' || action === 'confirm')) this._onAction(action);
             });
-            this._page.show();
         } else if (this._page.node.parent !== parent) {
             this._page.node.removeFromParent();
             parent.addChild(this._page.node);
-            this._page.show();
         }
+        // 每次都要 show：hide() 之後節點是關掉的，只在建立時開會讓第二次事件整頁不見（卡關）
+        this._page.show();
         this._page.render();
         // 本頁節點只建一次：之後新建的修業頁會排在上面把它蓋住，所以每次顯示都抬到最上層
         if (bringToFront) bringToFront(this._page.node);
