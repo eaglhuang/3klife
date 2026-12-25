@@ -412,6 +412,18 @@ export class BattleCombatResolver {
     if (pike.isDead()) this.onUnitKilled(pike, cavalry, svc);
   }
 
+  /** 奧義追加的普攻：規則同一般互打；不在戰鬥階段，沒有人代收陣亡，打完自己收尾（含主將判定） */
+  public resolveExtraAttack(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
+    this.resolveCombat(attacker, defender, svc);
+    for (const [unit, killer] of [[defender, attacker], [attacker, defender]] as const) {
+      // 反擊、濺射可能已經收過，離場的不再收一次
+      if (!unit.isDead() || !this.context.state.units.has(unit.id)) continue;
+      if (unit.id === this.context.getPlayerGeneralUnitId()) this.onGeneralUnitKilled(Faction.Player, svc);
+      else if (unit.id === this.context.getEnemyGeneralUnitId()) this.onGeneralUnitKilled(Faction.Enemy, svc);
+      this.onUnitKilled(unit, killer, svc);
+    }
+  }
+
   private resolveHit(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
     this.context.refreshKinAura?.();
     const tacticBehavior = resolveBattleTacticBehavior(this.context.state.battleTactic);
