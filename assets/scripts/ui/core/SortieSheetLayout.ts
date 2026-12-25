@@ -1,13 +1,15 @@
 // @spec-source → 出征編制視窗重新設計規格書 (doc_spec_1603) §10 候選
 /**
  * SortieSheetLayout — 編制頁兩張彈出面板（換將頭像列、更多選單）的版位（純函式，座標以卡片左上角為原點、y 向下）。
- * 版面約 2.77 單位＝1 CSS 點；可按範圍都 ≥ 122（44 點）。
+ * 版面約 2.77 單位＝1 CSS 點；可按範圍都 ≥ 44 點。
  */
 export interface SheetRect { x: number; y: number; w: number; h: number }
 export interface SortiePickSheetLayout { panel: SheetRect; title: SheetRect; hint: SheetRect; sort: SheetRect; strip: SheetRect; clear: SheetRect; done: SheetRect }
 
 const PAD = 36;
+/** 直拿 1080 寬、橫拿 1880 寬縮到手機後都剛好超過 44 點 */
 const BUTTON_H = 130;
+const BUTTON_H_LANDSCAPE = 136;
 
 export function sortiePickSheetLayout(width: number, height: number): SortiePickSheetLayout {
     if (height > width) {
@@ -34,10 +36,10 @@ export function sortiePickSheetLayout(width: number, height: number): SortiePick
         panel: { x: 14, y, w: width - 28, h },
         title: { x, y: y + 30, w: 420, h: 64 },
         hint: { x, y: y + 98, w: 900, h: 52 },
-        sort: { x: right - buttonW, y: y + 34, w: buttonW, h: BUTTON_H },
+        sort: { x: right - buttonW, y: y + 34, w: buttonW, h: BUTTON_H_LANDSCAPE },
         strip: { x: x - 6, y: y + 190, w: right - buttonW - 30 - x, h: 290 },
-        clear: { x: right - buttonW, y: y + 196, w: buttonW, h: BUTTON_H },
-        done: { x: right - buttonW, y: y + 358, w: buttonW, h: BUTTON_H },
+        clear: { x: right - buttonW, y: y + 196, w: buttonW, h: BUTTON_H_LANDSCAPE },
+        done: { x: right - buttonW, y: y + 358, w: buttonW, h: BUTTON_H_LANDSCAPE },
     };
 }
 
