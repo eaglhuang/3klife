@@ -1,0 +1,325 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "enc_f01": {
+   "summary": {
+    "zhTW": "在茶攤同時伸手拿最後一塊點心，兩人愣了一秒，乾脆一人一半邊吃邊笑。",
+    "zh-CN": "在茶摊同时伸手去拿最后一块点心，两人愣了一秒，干脆一人一半，边吃边笑。",
+    "en": "Two hands reach for the last snack at the tea stall. One awkward second later, it's split in half and both are laughing.",
+    "ja": "茶屋で最後の菓子に同時に手が伸びた。一瞬固まったのち、仲良く半分こ。食べながら二人で笑う。"
+   }
+  },
+  "enc_f02": {
+   "summary": {
+    "zhTW": "迎面走來發現對方竟然穿了同色系衣裳，相視點頭覺得今日默契不錯。",
+    "zh-CN": "迎面走来发现对方居然穿了同色系衣裳，相视点头，觉得今天默契不错。",
+    "en": "Meeting head-on, they find they're dressed in matching shades. They exchange a solemn nod: great minds.",
+    "ja": "ばったり会えば、まさかの色かぶりの装い。顔を見合わせてうなずく。今日は息が合っている。"
+   }
+  },
+  "enc_f03": {
+   "summary": {
+    "zhTW": "在書攤挑中同一捲舊簡，沒起爭執反而約好輪流借看。",
+    "zh-CN": "在书摊挑中了同一卷旧简，没起争执，反倒约好轮流借着看。",
+    "en": "Both pick the same old scroll at the bookstall. Instead of squabbling, they agree to take turns reading it.",
+    "ja": "書物の露店で同じ古い竹簡に目をつけた。取り合いにはならず、代わる代わる読もうと約束。"
+   }
+  },
+  "enc_f04": {
+   "summary": {
+    "zhTW": "遇上突來陣雨擠在同片屋簷下，順便把這陣子的近況聊了個透。",
+    "zh-CN": "碰上突来的阵雨挤在同一片屋檐下，顺便把这阵子的近况聊了个透。",
+    "en": "A sudden shower squeezes them under the same eaves, where they catch up on absolutely everything.",
+    "ja": "にわか雨で同じ軒下に身を寄せ合い、ついでに近ごろのあれこれを語り尽くした。"
+   }
+  },
+  "enc_f05": {
+   "summary": {
+    "zhTW": "見對方提著沉重包裹，沒等開口就順手接過另一邊一起走回家。",
+    "zh-CN": "见对方提着沉重的包裹，没等开口就顺手接过另一边，一起走回家。",
+    "en": "Seeing a friend hauling a heavy bundle, one grabs the other end unasked, and they walk it home together.",
+    "ja": "重そうな荷物を提げた相手を見て、言われる前に片側を持つ。そのまま一緒に家まで歩いた。"
+   }
+  },
+  "enc_f06": {
+   "summary": {
+    "zhTW": "在早市巧遇，兩人立刻結伴把整條街的熱食攤都巡了一遍。",
+    "zh-CN": "在早市巧遇，两人立刻结伴把整条街的热食摊都巡了一遍。",
+    "en": "A chance meeting at the morning market instantly becomes a joint inspection of every hot food stall on the street.",
+    "ja": "朝市でばったり。すぐさま連れ立って、通りの温かい食べ物屋をくまなく巡回した。"
+   }
+  },
+  "enc_f07": {
+   "summary": {
+    "zhTW": "一個剛買完酒一個剛買完滷味，抬眼對上視線就知道今晚有局了。",
+    "zh-CN": "一个刚买完酒，一个刚买完卤味，四目一对，就知道今晚有局了。",
+    "en": "One just bought wine, the other just bought braised snacks. Their eyes meet. Tonight's plans are settled.",
+    "ja": "片や酒を、片や煮込みのつまみを買ったばかり。目が合った瞬間、今夜の宴が決まった。"
+   }
+  },
+  "enc_f08": {
+   "summary": {
+    "zhTW": "遠遠看見對方發呆差點撞到柱子，及時伸手拍肩拉回安全線。",
+    "zh-CN": "远远看见对方发呆差点撞上柱子，及时伸手拍肩，把人拉回安全线。",
+    "en": "Spotting a friend daydreaming straight toward a pillar, one taps their shoulder and steers them to safety just in time.",
+    "ja": "ぼんやり歩く相手が柱にぶつかりそうなのを発見。すんでのところで肩を叩き、無事に生還させた。"
+   }
+  },
+  "enc_f09": {
+   "summary": {
+    "zhTW": "在渡口等船時撞見彼此，原本無聊的等待瞬間變得熱鬧有趣。",
+    "zh-CN": "在渡口等船时撞见彼此，原本无聊的等待瞬间变得热闹有趣。",
+    "en": "They run into each other waiting for the ferry, and a dull wait turns lively at once.",
+    "ja": "渡し場で舟を待っていたら鉢合わせ。退屈な待ち時間が、たちまちにぎやかで楽しくなった。"
+   }
+  },
+  "enc_f10": {
+   "summary": {
+    "zhTW": "各自想偷偷買禮物送對方，結果就在同一家店門口正面撞個正著。",
+    "zh-CN": "各自想偷偷买礼物送对方，结果就在同一家店门口撞了个正着。",
+    "en": "Each sneaks off to buy the other a surprise gift, and they collide in the doorway of the very same shop.",
+    "ja": "互いにこっそり贈り物を買うつもりが、同じ店の入口で正面衝突。内緒の計画は台無し。"
+   }
+  },
+  "enc_f11": {
+   "summary": {
+    "zhTW": "街邊下起一局臨時殘棋，圍觀路人越聚越多，兩人卻樂在其中。",
+    "zh-CN": "街边摆开一局临时残棋，围观的路人越聚越多，两人却乐在其中。",
+    "en": "An impromptu endgame puzzle breaks out by the roadside. The crowd keeps growing; the two are having a ball.",
+    "ja": "道端で急きょ象棋の詰め勝負が始まった。見物人は増える一方だが、二人は夢中で楽しんでいる。"
+   }
+  },
+  "enc_f12": {
+   "summary": {
+    "zhTW": "發現對方衣角沾著草屑，順手幫忙拍乾淨又順帶提醒天氣轉涼。",
+    "zh-CN": "发现对方衣角沾着草屑，顺手帮忙拍干净，又顺带提醒天气转凉了。",
+    "en": "Noticing bits of grass on a friend's hem, one brushes them off and adds, while at it, that it's getting chilly.",
+    "ja": "相手の裾についた草くずを見つけて、さっと払う。ついでに、冷えてきたから気をつけて、とひと言。"
+   }
+  },
+  "enc_f13": {
+   "summary": {
+    "zhTW": "剛好同時來逛夜市燈會，並肩邊走邊數哪家的燈籠最有趣。",
+    "zh-CN": "刚好同时来逛夜市灯会，并肩边走边数哪家的灯笼最有趣。",
+    "en": "Both happen to visit the lantern night market, and stroll side by side judging whose lantern is the most fun.",
+    "ja": "たまたま同じ夜に灯籠市へ。肩を並べて歩きながら、どの店の灯籠がいちばん面白いか品定め。"
+   }
+  },
+  "enc_f14": {
+   "summary": {
+    "zhTW": "在藥鋪碰頭，兩人互相叮嚀最近別再熬夜硬撐，語氣意外溫柔。",
+    "zh-CN": "在药铺碰头，两人互相叮嘱最近别再熬夜硬撑，语气意外温柔。",
+    "en": "Meeting at the apothecary, they each tell the other to quit staying up so late, in surprisingly gentle voices.",
+    "ja": "薬屋で顔を合わせ、夜更かしして無理するなと互いに念押し。その口ぶりは意外なほど優しい。"
+   }
+  },
+  "enc_f15": {
+   "summary": {
+    "zhTW": "看見對方在攤前猶豫半天，幫忙挑了最順眼的一件還替他砍了點小價。",
+    "zh-CN": "看见对方在摊前犹豫半天，帮忙挑了最顺眼的一件，还替对方砍了点小价。",
+    "en": "Finding a friend dithering at a stall, one picks out the nicest piece and even haggles a little off the price.",
+    "ja": "露店の前で延々と迷う相手に、いちばん良さそうな品を選んでやり、ついでに少し値切ってあげた。"
+   }
+  },
+  "enc_f16": {
+   "summary": {
+    "zhTW": "同時被街上可愛小貓吸住腳步，兩人蹲成一排安靜看貓看得出神。",
+    "zh-CN": "同时被街上可爱的小猫绊住脚步，两人蹲成一排静静看猫，看得出神。",
+    "en": "A cute kitten stops them both in their tracks. They crouch in a row, silent and utterly spellbound.",
+    "ja": "かわいい子猫に二人そろって足止め。横並びにしゃがみ込み、黙ってうっとり見入っている。"
+   }
+  },
+  "enc_f17": {
+   "summary": {
+    "zhTW": "在橋邊停下來吹風，不用刻意找話題也能並肩安靜待上一會兒。",
+    "zh-CN": "在桥边停下来吹风，不用刻意找话题，也能并肩安安静静待上一会儿。",
+    "en": "They pause by the bridge to catch the breeze, content to stand side by side without hunting for things to say.",
+    "ja": "橋のたもとで風に当たる。無理に話題を探さなくても、肩を並べて静かに過ごせる二人。"
+   }
+  },
+  "enc_f18": {
+   "summary": {
+    "zhTW": "順手把多買的熱烤餅塞進對方手裡，對方微笑道謝收得格外珍重。",
+    "zh-CN": "顺手把多买的热烤饼塞进对方手里，对方微笑道谢，收得格外珍重。",
+    "en": "One presses a spare hot flatbread into the other's hands. It is accepted with a smile, like a treasure.",
+    "ja": "余分に買った焼きたての餅を、ひょいと相手の手へ。相手は笑って礼を言い、大事そうに受け取った。"
+   }
+  },
+  "enc_f19": {
+   "summary": {
+    "zhTW": "各自剛忙完苦差事，遇見後同時長吐一口氣，決定一起偷閒喝碗茶。",
+    "zh-CN": "各自刚忙完苦差事，遇见后同时长吐一口气，决定一起偷闲喝碗茶。",
+    "en": "Fresh off miserable chores, they meet, sigh in perfect unison, and agree to play hooky over a bowl of tea.",
+    "ja": "それぞれ面倒な仕事を終えたところで遭遇。同時に長いため息をつき、一緒に茶でさぼることに。"
+   }
+  },
+  "enc_f20": {
+   "summary": {
+    "zhTW": "分別前用力揮了揮手，各自回頭時還不忘確認對方已經拐進巷口。",
+    "zh-CN": "分别前用力挥了挥手，各自回头时还不忘确认对方已经拐进巷口。",
+    "en": "They wave hard goodbye, then each keeps glancing back until the other has safely turned down their lane.",
+    "ja": "別れ際に大きく手を振り、歩きながら振り返っては、相手が路地を曲がったのを確かめる。"
+   }
+  },
+  "enc_r01": {
+   "summary": {
+    "zhTW": "在窄巷正面相遇，誰也不肯先挪步，最後靠眼神對瞪半晌才各側半身通過。",
+    "zh-CN": "在窄巷迎面相遇，谁也不肯先挪步，最后靠眼神对瞪半晌，才各侧半身通过。",
+    "en": "Face to face in a narrow alley, neither yields. After a long glaring match, both turn sideways and squeeze past.",
+    "ja": "狭い路地で鉢合わせ。どちらも譲らず、しばらく睨み合った末、互いに半身になってすれ違った。"
+   }
+  },
+  "enc_r02": {
+   "summary": {
+    "zhTW": "同時盯上攤位上最後一把好扇子，兩人僵持片刻竟都冷哼著轉身不買了。",
+    "zh-CN": "同时盯上摊位上最后一把好扇子，两人僵持片刻，竟都冷哼着转身不买了。",
+    "en": "Both eye the last fine fan at the stall. After a standoff, each snorts, turns away, and buys nothing. Victory?",
+    "ja": "最後の上等な扇に同時に目をつけた。しばし膠着した末、二人とも鼻を鳴らして買わずに立ち去った。"
+   }
+  },
+  "enc_r03": {
+   "summary": {
+    "zhTW": "在茶館不小心坐成背靠背，明明各喝各的茶，脊背卻都挺得比平常還直。",
+    "zh-CN": "在茶馆不小心坐成了背靠背，明明各喝各的茶，脊背却都挺得比平时还直。",
+    "en": "Seated back to back at the teahouse by accident, each drinks their own tea with suspiciously excellent posture.",
+    "ja": "茶館でうっかり背中合わせの席に。それぞれ茶を飲んでいるだけなのに、背筋はいつになくぴんと伸びている。"
+   }
+  },
+  "enc_r04": {
+   "summary": {
+    "zhTW": "發現對方衣裳穿得跟自己一樣講究，彼此上下打量一圈後微微皺眉。",
+    "zh-CN": "发现对方衣裳穿得跟自己一样讲究，彼此上下打量一圈后微微皱眉。",
+    "en": "Discovering the other is just as well dressed, they look each other up and down and frown ever so slightly.",
+    "ja": "相手も自分と同じくらいめかし込んでいる。互いに上から下まで眺め回し、かすかに眉をひそめた。"
+   }
+  },
+  "enc_r05": {
+   "summary": {
+    "zhTW": "同場比試投壺，對方一箭中邊，另一人立刻把站姿調整得更標準。",
+    "zh-CN": "同场比试投壶，对方一箭中边，另一人立刻把站姿调整得更标准。",
+    "en": "At pitch-pot, one's arrow clips the rim. The other immediately adopts a textbook-perfect stance.",
+    "ja": "投壺の勝負で、相手の矢が壺の縁に当たった。するともう一人は、すかさず構えをお手本どおりに正した。"
+   }
+  },
+  "enc_r06": {
+   "summary": {
+    "zhTW": "路邊小販誤把兩人當成同路朋友一起招呼，雙方同時連忙擺手否認。",
+    "zh-CN": "路边小贩误把两人当成结伴的朋友一起招呼，双方同时连忙摆手否认。",
+    "en": "A vendor greets them as if they're friends out together. Both instantly wave their hands: absolutely not.",
+    "ja": "露店の主に仲良しの連れだと思われ、まとめて声をかけられた。二人は同時に手を振って全力で否定。"
+   }
+  },
+  "enc_r07": {
+   "summary": {
+    "zhTW": "走過積水邊誰也沒提醒誰，結果一輛馬車駛過，兩人整齊各濺了一褲腳泥。",
+    "zh-CN": "走过积水边谁也没提醒谁，结果一辆马车驶过，两人整整齐齐各溅了一裤脚泥。",
+    "en": "Neither warns the other about the puddle. A carriage rolls by, and both get matching mud on their trousers.",
+    "ja": "水たまりの脇で、どちらも注意を促さなかった。そこへ馬車が通り、二人そろって裾に泥はね。"
+   }
+  },
+  "enc_r08": {
+   "summary": {
+    "zhTW": "在書攤挑起相反立場的兵書，各自冷冷點了點頭，氣氛瞬間像要打辯論。",
+    "zh-CN": "在书摊挑起立场相反的兵书，各自冷冷点了点头，气氛瞬间像要开辩论。",
+    "en": "At the bookstall each picks up a war treatise arguing the opposite view. Curt nods. A debate looms.",
+    "ja": "書物の露店で、正反対の説を唱える兵法書をそれぞれ手に取る。冷ややかに会釈し、今にも論戦が始まりそう。"
+   }
+  },
+  "enc_r09": {
+   "summary": {
+    "zhTW": "排隊買熱餅剛好前後相鄰，前面的買完回頭挑眉，後面的咬牙多買兩塊。",
+    "zh-CN": "排队买热饼刚好一前一后，前面的买完回头挑眉，后面的咬牙多买两块。",
+    "en": "In the flatbread line, the one in front buys, turns, and raises an eyebrow. The one behind grimly buys two extra.",
+    "ja": "焼き餅の列で前後になった。先に買った方が振り返って眉を上げると、後ろは歯を食いしばって二枚多く買った。"
+   }
+  },
+  "enc_r10": {
+   "summary": {
+    "zhTW": "不約而同躲進同一間廊下避雨，一個靠左柱一個靠右柱，中間空出好大一片。",
+    "zh-CN": "不约而同躲进同一条廊下避雨，一个靠左柱，一个靠右柱，中间空出好大一片。",
+    "en": "Both duck under the same porch from the rain: one at the left pillar, one at the right, a vast no-man's-land between.",
+    "ja": "示し合わせたわけでもなく同じ軒下で雨宿り。左の柱と右の柱に分かれ、間はがら空き。"
+   }
+  },
+  "enc_r11": {
+   "summary": {
+    "zhTW": "看見對方差點踩到香蕉皮似的滑一下，剛想偷笑自己腳下也跟著一頓。",
+    "zh-CN": "看见对方像踩到香蕉皮似的滑了一下，刚想偷笑，自己脚下也跟着一趔趄。",
+    "en": "One watches the other slip as if on a banana peel, starts to snicker, and promptly stumbles too.",
+    "ja": "相手が何かの皮でも踏んだようにつるり。こっそり笑おうとした瞬間、自分の足元もよろけた。"
+   }
+  },
+  "enc_r12": {
+   "summary": {
+    "zhTW": "在市集比誰先找出假貨，兩人同時指中同一隻舊瓶，意外同步得有點尷尬。",
+    "zh-CN": "在市集比谁先找出假货，两人同时指中同一只旧瓶，意外同步得有点尴尬。",
+    "en": "Racing to spot a fake at the market, both point at the same old vase at once. Awkwardly in sync.",
+    "ja": "市場でどちらが先に偽物を見抜くか勝負。同じ古瓶を同時に指さしてしまい、息ぴったりで気まずい。"
+   }
+  },
+  "enc_r13": {
+   "summary": {
+    "zhTW": "經過棋攤恰好都看出同一步妙棋，眼神一交會立刻裝作沒看見對方。",
+    "zh-CN": "经过棋摊恰好都看出同一步妙棋，眼神一交会，立刻装作没看见对方。",
+    "en": "Passing a chess stall, both spot the same brilliant move. Eyes meet; each at once pretends not to have seen the other.",
+    "ja": "象棋の露店を通りかかり、二人とも同じ妙手に気づいた。目が合うや、揃って相手を見なかったふり。"
+   }
+  },
+  "enc_r14": {
+   "summary": {
+    "zhTW": "牽馬經過同一個繫馬樁，兩匹馬倒是先低頭聞了聞，把主人都看愣了。",
+    "zh-CN": "牵马经过同一根拴马桩，两匹马倒是先低头闻了闻彼此，把主人都看愣了。",
+    "en": "Leading their horses past the same hitching post, the rivals watch in shock as the horses sniff hello.",
+    "ja": "同じ馬つなぎ杭を通りかかると、馬同士が先に鼻を寄せて嗅ぎ合った。飼い主二人は唖然。"
+   }
+  },
+  "enc_r15": {
+   "summary": {
+    "zhTW": "各自來送禮給同一位長輩，在門口碰上時不約而同把禮盒挺高了兩吋。",
+    "zh-CN": "各自来给同一位长辈送礼，在门口碰上时不约而同把礼盒举高了两寸。",
+    "en": "Both bring gifts to the same elder. Meeting at the door, each casually raises their gift box two inches higher.",
+    "ja": "同じ目上の方への贈り物を手に、門前で鉢合わせ。二人とも示し合わせたように礼箱を二寸高く掲げた。"
+   }
+  },
+  "enc_r16": {
+   "summary": {
+    "zhTW": "一場街頭風沙吹來，兩人各自背身擋風，風過後還悄悄看對方有沒有沾灰。",
+    "zh-CN": "一阵街头风沙吹来，两人各自背身挡风，风过后还悄悄瞄对方有没有沾灰。",
+    "en": "A dusty gust hits the street. Both turn their backs, then sneak a look to see whether the other got dirty.",
+    "ja": "通りに砂ぼこりの風。二人とも背を向けてやり過ごし、風がやむと、相手が砂まみれか横目で確認。"
+   }
+  },
+  "enc_r17": {
+   "summary": {
+    "zhTW": "在酒肆不小心點了同一道招牌菜，掌櫃順口併桌，雙方默默加快吃飯速度。",
+    "zh-CN": "在酒肆不小心点了同一道招牌菜，掌柜顺口让两人拼桌，双方默默加快了吃饭速度。",
+    "en": "Both order the house specialty, so the innkeeper seats them together. Both silently begin eating much faster.",
+    "ja": "酒場でうっかり同じ名物料理を注文し、店主の一声で相席に。二人とも黙々と食べる速度を上げた。"
+   }
+  },
+  "enc_r18": {
+   "summary": {
+    "zhTW": "對面攤位剛開獎猜謎，兩人同時舉手搶答同一個答案，氣氛一秒僵住。",
+    "zh-CN": "对面摊位刚开猜谜有奖，两人同时举手抢答同一个答案，气氛瞬间僵住。",
+    "en": "A riddle contest opens across the way. Both shoot up a hand and blurt the same answer. The air freezes.",
+    "ja": "向かいの屋台で賞品付きの謎かけが始まった。二人同時に手を挙げて同じ答えを叫び、空気が凍った。"
+   }
+  },
+  "enc_r19": {
+   "summary": {
+    "zhTW": "散步時互相超前又被對方追平，不知不覺把散步硬生生走成了競走。",
+    "zh-CN": "散步时一会儿超过对方，一会儿又被追平，不知不觉把散步硬生生走成了竞走。",
+    "en": "One pulls ahead, the other catches up, and before long a gentle stroll has become a full-blown walking race.",
+    "ja": "散歩中、抜いては追いつかれを繰り返し、気づけばのんびり歩きが本気の競歩になっていた。"
+   }
+  },
+  "enc_r20": {
+   "summary": {
+    "zhTW": "轉角差點撞上彼此停下腳步，冷著臉點頭算數，心裡卻記住下次別再大意。",
+    "zh-CN": "拐角差点撞上彼此，停下脚步冷着脸点头算是招呼，心里却记着下次别再大意。",
+    "en": "Nearly colliding at a corner, they stop, nod stonily, and each privately vows never to be caught off guard again.",
+    "ja": "曲がり角で危うく衝突。立ち止まり、仏頂面の会釈で済ませつつ、次は油断すまいと心に刻んだ。"
+   }
+  }
+ }
+}
