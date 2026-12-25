@@ -1,6 +1,7 @@
 import json,sys
 D=json.load(open(sys.argv[1]))
-M={'最低一維':lambda s:min(s),'最低三維':lambda s:sum(sorted(s)[:3]),'五維總和':lambda s:sum(s),'最高三維':lambda s:sum(sorted(s)[-3:]),'主修加權(智政×2)':lambda s:sum(s)+s[2]+s[3],'只比主修兩維':lambda s:s[2]+s[3]}
+import math
+M={'幾何平均':lambda s:math.prod(s)**0.2,'總和+最低一維x1':lambda s:sum(s)+min(s),'總和+最低一維x2':lambda s:sum(s)+2*min(s),'總和+最低一維x3':lambda s:sum(s)+3*min(s),'總和+最低三維x1.5':lambda s:sum(s)+1.5*sum(sorted(s)[:3]),'最低一維':lambda s:min(s),'最低三維':lambda s:sum(sorted(s)[:3]),'五維總和':lambda s:sum(s),'最高三維':lambda s:sum(sorted(s)[-3:]),'主修加權(智政×2)':lambda s:sum(s)+s[2]+s[3],'只比主修兩維':lambda s:s[2]+s[3]}
 for e in ('midterm','final'):
     print('==',e,len(D['亂練']))
     for n,f in M.items():
