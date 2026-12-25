@@ -111,6 +111,7 @@ import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
 import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
@@ -1064,6 +1065,7 @@ export class LobbyScene extends Component {
         this._offLobbyBridges = [
             bindLobbyShowToast(services().event),
             bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+            services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._showSaveApplyRetry(); }),
         ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
@@ -1582,6 +1584,20 @@ export class LobbyScene extends Component {
             });
         }
         return new Promise<boolean>(() => { /* 舊記憶體不可再往下跑 */ });
+    }
+
+    /** 同步衝突套用失敗：存檔已停，請玩家重試；仍失敗就再問一次 */
+    private _showSaveApplyRetry(): void {
+        if (!this.node?.isValid) return;
+        showConfirmModal(this.node, {
+            key: `lobby.save-apply-failed.${++this._saveLoadFailures}`,
+            title: this._saveLoadText('ui.save_apply_failed.title', '同步存檔失敗'),
+            body: this._saveLoadText('ui.save_apply_failed.body', '新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。'),
+            buttons: [{
+                label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true,
+                onClick: () => { void services().cloudSave?.retryApply(); },
+            }],
+        });
     }
 
     /** 開場讀檔：只有確實沒有存檔才是新局；逾時或任何讀檔錯誤都停在提示，不往下走 */

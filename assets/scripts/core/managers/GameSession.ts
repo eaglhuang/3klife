@@ -11303,6 +11303,11 @@ export class GameSession implements AcademyRecordPort {
         return snapshot;
     }
 
+    /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
+    public async reportSessionLoad(ok: boolean): Promise<void> {
+        await this._save?.reportSessionLoad?.(ok);
+    }
+
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
     public async load(): Promise<boolean> {
         const save = this._requireSave();

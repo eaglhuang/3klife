@@ -1,0 +1,7 @@
+{
+  "task": "save-apply-failed-1226",
+  "requests": [
+    { "key": "ui.save_apply_failed.title", "zhTW": "同步存檔失敗", "screen": "save-load-failed", "maxWidth": 12 },
+    { "key": "ui.save_apply_failed.body", "zhTW": "新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。", "screen": "save-load-failed", "maxWidth": 40, "note": "線上同步衝突套用出錯時的提示，兩行。" }
+  ]
+}

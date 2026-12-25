@@ -18,7 +18,7 @@ import { BattleSystem } from "../systems/BattleSystem";
 import { NetworkService } from "../systems/NetworkService";
 import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
 import type { SaveSyncOutcome } from "../systems/SyncManager";
-import { CloudSaveSync } from "./CloudSaveSync";
+import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
 import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
@@ -431,7 +431,7 @@ export class ServiceLoader {
         const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
-        }, lifeHeldBackRoots);
+        }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
         // 生活圈結親生子旗標（PROG-2-12616）與事件紀錄旗標（lifeStory、lifeGossip）各自關閉時，對應欄位只留本機；兩者取聯集
         this.sync.setHeldBackRoots(lifeHeldBackRoots);
         this.cloudSave = cloud;
