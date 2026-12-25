@@ -6386,13 +6386,13 @@ export class LobbyScene extends Component {
             assigned: c.assigned,
             walkable: !!wander && spinePathFor(wander, c.id) !== null,
         })), (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null);
-        // 自告奮勇：任務資料指名的自薦者，加上武將心智算出心情 EAGER、想找差事做的人（PROG-2-9146）
+        // 「！」只給本季真的有任務可自薦的人（門檻與名額同任務牆）與閒置舉手的人
         // 任務牆只算一次再逐位查（逐位重算整面牆會讓大廳每 5 秒卡一次）
         const volunteerOf = this._hallBoard?.volunteerTaskLookup() ?? null;
         // 閒置武將季初舉手（QLIFE-04）：本季還沒回覆的人優先上場並掛「！」；技能與場景名稱走 i18n
         session.idleNameResolver = (kind, id) => services().i18n.t(`life.${kind}.${id}`);
         const idleIds = new Set(session.idleProposalIds());
-        const volunteerIds = owned.filter(c => !c.assigned && (volunteerOf?.(c.id) || idleIds.has(c.id) || session.hallStageProfile(c.id)?.mood === 'EAGER')).map(c => c.id);
+        const volunteerIds = owned.filter(c => !c.assigned && (volunteerOf?.(c.id) || idleIds.has(c.id))).map(c => c.id);
         const plan = planHallWalkers({
             state: this._hallWalkerState,
             nowSec: Date.now() / 1000,

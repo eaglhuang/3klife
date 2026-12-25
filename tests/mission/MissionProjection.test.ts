@@ -168,7 +168,7 @@ export function createMissionProjectionSuite(): TestSuite {
     suite.test('IMissionService 型別可被實作（編譯期檢查：只有型別，無宿主）', () => {
         const stub = (): MissionResult<never> => ({ ok: false, code: 'NO_MISSION', text: 'stub' });
         const svc: IMissionService = {
-            getBoard: stub, getDetail: stub, getCandidates: stub, getHistory: stub,
+            getBoard: stub, getDetail: stub, getCandidates: stub, getHistory: stub, getVolunteers: () => ({}),
             recon: async () => stub(), wait: async () => stub(), dispatch: async () => stub(), advanceSeason: async () => stub(),
             getSnapshot: () => ({ version: 2, revision: 0, rng: { seed: 1, serial: 0 }, season: 1, missions: [], history: [], flags: {} }),
             loadSnapshot: () => undefined, onChanged: () => () => undefined,
