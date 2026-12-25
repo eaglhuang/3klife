@@ -11,6 +11,7 @@
  */
 
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
+import { SKILL_PUSH_REASON } from '../shared/HeldPush';
 import { batchedFrontInsertIndex, type CastBatchMark } from '../shared/CastBatchOrder';
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
@@ -1462,8 +1463,14 @@ export class BattleUIBridge {
           data.swapPassengerFromLane, data.swapPassengerFromDepth, data.swapPassengerToLane, data.swapPassengerToDepth);
       } else if (data.forcedMove) {
         this.appendLog(hlTranslate('battle.log.forced_move', '{0}{1} 受地格影響位移到 {2}', side, battleUnitLabel(unit.type, unit.name, hlTranslate), battleCellLabel(data.lane, data.depth, hlTranslate)));
-        c.unitRenderer?.animateMove(unit, data.fromLane, data.fromDepth, data.forcedMoveReason);
-        playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.forcedMove, data.lane, data.depth, 0.95, 0.1);
+        if (data.forcedMoveReason === SKILL_PUSH_REASON && c.unitRenderer?.holdPush) {
+          // 逼退事件比放招事件早到；排進佇列，演出卡插到最前面，才會先出招再逼退
+          c.unitRenderer.holdPush(unit, data.fromLane, data.fromDepth, data.forcedMoveReason);
+          this._enqueueCombatVisual('skill-push', () => this._playHeldPushes());
+        } else {
+          c.unitRenderer?.animateMove(unit, data.fromLane, data.fromDepth, data.forcedMoveReason);
+          playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.forcedMove, data.lane, data.depth, 0.95, 0.1);
+        }
       } else if (!data.isSwapPassenger) {
         this.appendLog(hlTranslate('battle.log.advance', '{0}{1} 前進到 {2}', side, battleUnitLabel(unit.type, unit.name, hlTranslate), battleCellLabel(data.lane, data.depth, hlTranslate)));
         c.unitRenderer?.animateMove(unit, data.fromLane, data.fromDepth, data.forcedMoveReason);
@@ -1471,6 +1478,15 @@ export class BattleUIBridge {
       this._showTerrainFeedback(unit.id, unit.faction, data);
     }
     this.refreshBattleViews();
+  }
+
+  /** 一次施放逼退多隊時每隊各排一筆；第一筆全部播完，其餘直接略過 */
+  private async _playHeldPushes(): Promise<void> {
+    const c = this.ctx;
+    const cells = c.unitRenderer?.releaseHeldPushes() ?? [];
+    if (cells.length === 0) return;
+    for (const cell of cells) playBattleFlowEffectAtCell(services().effect, c.boardRenderer, BATTLE_FLOW_FX.forcedMove, cell.lane, cell.depth, 0.95, 0.1);
+    await c.unitRenderer?.waitForMovementIdle?.(BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs);
   }
 
   /**

@@ -318,10 +318,14 @@ async function refreshExplainCard(ctx: LobbySortieSetupContext): Promise<void> {
     if (!card || !slot) return;
     if (!id) { card.node.active = false; return; }
     try {
-        const [tactics, ultimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
+        const [tactics, ultimates, numbers] = await Promise.all([
+            loadTacticDefinitionMap(), loadUltimateDefinitionMap(),
+            services().resource.loadJson<{ NumericalConfig?: { Ult_Base_Power?: Record<string, number> } }>('data/numerical-config'),
+        ]);
         // 等資料時可能已換人或版面已重建
         if (card !== explainCard || !card.node.isValid || id !== explainedGeneralId(ctx)) return;
-        const hint = sortieSkillHintOf(generalById(ctx, id), ultimates);
+        const general = generalById(ctx, id);
+        const hint = sortieSkillHintOf(general, ultimates);
         const choice = hint.choices[0];
         const ultimate = choice?.ultimateId ? ultimates.get(choice.ultimateId)
             : Array.from(ultimates.values()).find((u) => choice && u.battleSkillId === choice.skillId);
@@ -333,7 +337,10 @@ async function refreshExplainCard(ctx: LobbySortieSetupContext): Promise<void> {
         const desc = tactic?.descKey ? i18n.t(tactic.descKey) : undefined;
         card.setContent({
             generalId: id,
-            ultimate: ultimate ? explainUltimate(ultimate) : null,
+            ultimate: ultimate ? explainUltimate(ultimate, {
+                basePower: numbers.NumericalConfig?.Ult_Base_Power ?? {},
+                level: general?.ultimateSlots?.find((slot) => slot.ultimateId === ultimate.id)?.ultLevel,
+            }) : null,
             tactic: tactic ? explainTactic(tactic, desc === tactic.descKey ? undefined : desc) : null,
             reason: ctx.sortie?.reasonText() ?? null,
         }, box.width, box.height);
@@ -418,7 +425,10 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: Pick<Sort
     const hintWindow = hintWindowFor(startNode);
     if (!hintWindow) return;
     try {
-        const [tactics, ultimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
+        const [tactics, ultimates, numbers] = await Promise.all([
+            loadTacticDefinitionMap(), loadUltimateDefinitionMap(),
+            services().resource.loadJson<{ NumericalConfig?: { Ult_Base_Power?: Record<string, number> } }>('data/numerical-config'),
+        ]);
         const general = (services().session.roster ?? ctx.generals).find((g) => g.id === cell.id);
         const body = buildSortieSkillHintBody(sortieSkillHintOf(general, ultimates), {
             tactics,

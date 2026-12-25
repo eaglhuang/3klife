@@ -33,6 +33,11 @@ export interface SkillExplain {
     diagram: RangeDiagram;
 }
 
+/** 比例換成給玩家看的整數百分比 */
+export function percentOf(ratio: number): number {
+    return Math.floor(ratio * 100 + 0.5);
+}
+
 /** 完整說明太長時，小版只留第一句 */
 export function firstSentence(text: string): string {
     const end = text.search(/[。！？]|[.!?](\s|$)/);
