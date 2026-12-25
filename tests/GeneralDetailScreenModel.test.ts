@@ -11,7 +11,7 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    bondRects, generalDetailLayout, heroRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects,
+    bondRects, generalDetailLayout, heroRects, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
     buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
@@ -66,6 +66,8 @@ export function createGeneralDetailModelSuite(): TestSuite {
                 tidy('大畫面', [v.tally, v.cards, v.cardsBar, v.back, ...v.stats, v.gear, v.main, v.star], all);
                 tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
                 tidy('右側鈕', [...v.side, v.next, v.prev], all);
+                const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
+                tidy('資料頁', [...info.subs, info.body, info.old], tallRects(L).lifePanel);
                 tidy('兵種適性', v.aptitudes, v.frame);
                 assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
             }
@@ -182,6 +184,15 @@ export function createGeneralDetailModelSuite(): TestSuite {
     suite.test('分頁：超出範圍夾回來，空清單也有一頁', () => {
         assert.equals('[5]|1|2', (({ items, page, pages }) => `${JSON.stringify(items)}|${page}|${pages}`)(pageOf([1, 2, 3, 4, 5], 9, 4)));
         assert.equals(1, pageOf([], 0, 4).pages);
+    });
+
+    suite.test('資料頁：子分頁、舊版頁鈕都至少 44 高；大畫面側欄六顆（資料、技能、關係、故事、送禮、更多）', () => {
+        for (const [w, h] of [[780, 1688], [1080, 2400], [768, 1024]]) {
+            const L = generalDetailLayout(w, h);
+            const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
+            assert.isTrue(info.subs.every((r) => r.h >= 44) && info.old.h >= 44, `${w}×${h} 按鈕太矮`);
+            assert.equals(6, heroRects(L).side.length);
+        }
     });
 
     suite.test('翻譯申請檔（兩份合起來）和畫面備援文字同值，不多不少', () => {

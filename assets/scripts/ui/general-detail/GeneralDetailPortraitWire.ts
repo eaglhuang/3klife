@@ -14,6 +14,7 @@ import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
 import { services } from '../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
+import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { GIFT_ENTRY_NODE_NAME } from '../scenes/lobby/LobbyConstants';
@@ -123,6 +124,7 @@ function contextOf(): GeneralDetailContext | null {
         index: Math.max(0, at),
         total: at >= 0 ? roster.length : 0,
         lookup: (key, ...args) => services().i18n.t(key, ...args.map(String)),
+        currentSeasonId: pvpSeasonIdOf(session.gameTime.totalSeasonsElapsed),
         nameOf: (id) => session.roster.find((g) => g.id === id)?.name ?? session.adultTemplateOf(id)?.name ?? String(id),
         inRoster: (id) => roster.some((g) => g.id === id),
         table: services().historicalPairTable(),

@@ -175,6 +175,461 @@
       "screen": "general",
       "maxWidth": 8,
       "note": "關係頁沒有任何關係時的按鈕，點了開大街"
+    },
+    {
+      "key": "ui.general.ux.id_no",
+      "zhTW": "編號",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_title",
+      "zhTW": "官職",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_template",
+      "zhTW": "模板",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_faction",
+      "zhTW": "陣營",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_gender",
+      "zhTW": "性別",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_role",
+      "zhTW": "角色",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_status",
+      "zhTW": "狀態",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_age",
+      "zhTW": "年齡",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_growth",
+      "zhTW": "成長",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；成長曲線小標"
+    },
+    {
+      "key": "ui.general.ux.id_source",
+      "zhTW": "來源",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.id_unknown",
+      "zhTW": "未知",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁；查不到資料時的值"
+    },
+    {
+      "key": "ui.general.ux.age_fmt",
+      "zhTW": "{0} 歲",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁年齡；{0}=歲數"
+    },
+    {
+      "key": "ui.general.ux.career_none",
+      "zhTW": "尚未出征",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；沒有出征紀錄"
+    },
+    {
+      "key": "ui.general.ux.career_line",
+      "zhTW": "{0} 勝 {1} 敗 斬 {2} 人",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "資料頁生涯；{0}=勝場 {1}=敗場 {2}=擊殺數"
+    },
+    {
+      "key": "ui.general.ux.career_rate",
+      "zhTW": "勝率 {0}%",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "資料頁生涯；{0}=勝率百分比"
+    },
+    {
+      "key": "ui.general.ux.career_rate_none",
+      "zhTW": "勝率 —",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；沒有出征紀錄"
+    },
+    {
+      "key": "ui.general.ux.career_wins",
+      "zhTW": "勝場",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_losses",
+      "zhTW": "敗場",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_kills",
+      "zhTW": "擊殺數",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_damage",
+      "zhTW": "傷害總量",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_guard",
+      "zhTW": "守護力",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁生涯；數據項名"
+    },
+    {
+      "key": "ui.general.ux.career_season",
+      "zhTW": "本季",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁生涯；本賽季小標"
+    },
+    {
+      "key": "ui.general.ux.career_season_line",
+      "zhTW": "{0} 勝 {1} 敗 斬 {2} 人",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "資料頁生涯；本季，{0}=勝 {1}=敗 {2}=擊殺"
+    },
+    {
+      "key": "ui.general.ux.career_milestones",
+      "zhTW": "里程碑",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁生涯；小標"
+    },
+    {
+      "key": "ui.general.ux.career_milestones_none",
+      "zhTW": "尚未達成",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；沒有里程碑"
+    },
+    {
+      "key": "ui.general.ux.career_retire",
+      "zhTW": "退役評價",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；小標"
+    },
+    {
+      "key": "ui.general.ux.tab_info",
+      "zhTW": "資料",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "大畫面右側方鈕（資料頁入口）圖示下的小字"
+    },
+    {
+      "key": "ui.general.ux.info_sub_blood",
+      "zhTW": "血統",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_sub_apt",
+      "zhTW": "適性",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_sub_career",
+      "zhTW": "生涯",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_sub_id",
+      "zhTW": "身分",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "資料頁上排子分頁"
+    },
+    {
+      "key": "ui.general.ux.info_old",
+      "zhTW": "舊版頁",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "資料頁底部鈕，開原本的完整詳情頁"
+    },
+    {
+      "key": "ui.general.ux.info_wip",
+      "zhTW": "整理中",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "血統、適性子分頁尚無資料時的占位字"
+    },
+    {
+      "key": "ui.general.ux.apt_head_troop",
+      "zhTW": "兵種",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種適性標題"
+    },
+    {
+      "key": "ui.general.ux.apt_head_terrain",
+      "zhTW": "地形",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "地形適性標題"
+    },
+    {
+      "key": "ui.general.ux.apt_head_weather",
+      "zhTW": "天氣",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "天氣適性標題"
+    },
+    {
+      "key": "ui.general.ux.apt_pref",
+      "zhTW": "偏好地形",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "武將偏好的地形"
+    },
+    {
+      "key": "ui.general.ux.apt_pref_bonus",
+      "zhTW": "偏好地形加成",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "在偏好地形作戰時的防守加成"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_cavalry",
+      "zhTW": "騎兵",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種名：騎兵"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_infantry",
+      "zhTW": "步兵",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種名：步兵"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_shield",
+      "zhTW": "盾兵",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種名：盾兵"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_pike",
+      "zhTW": "長槍兵",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "兵種名：長槍兵"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_archer",
+      "zhTW": "弓兵",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種名：弓兵"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_siege",
+      "zhTW": "機械",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種名：機械"
+    },
+    {
+      "key": "ui.general.ux.apt_troop_navy",
+      "zhTW": "水軍",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兵種名：水軍"
+    },
+    {
+      "key": "ui.general.ux.apt_terrain_plain",
+      "zhTW": "平原",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "地形名：平原"
+    },
+    {
+      "key": "ui.general.ux.apt_terrain_mountain",
+      "zhTW": "山地",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "地形名：山地"
+    },
+    {
+      "key": "ui.general.ux.apt_terrain_water",
+      "zhTW": "水域",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "地形名：水域"
+    },
+    {
+      "key": "ui.general.ux.apt_terrain_forest",
+      "zhTW": "林地",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "地形名：林地"
+    },
+    {
+      "key": "ui.general.ux.apt_terrain_desert",
+      "zhTW": "沙漠",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "地形名：沙漠"
+    },
+    {
+      "key": "ui.general.ux.apt_weather_sunny",
+      "zhTW": "晴",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "天氣名：晴"
+    },
+    {
+      "key": "ui.general.ux.apt_weather_rainy",
+      "zhTW": "雨",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "天氣名：雨"
+    },
+    {
+      "key": "ui.general.ux.apt_weather_fog",
+      "zhTW": "霧",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "天氣名：霧"
+    },
+    {
+      "key": "ui.general.ux.apt_weather_windy",
+      "zhTW": "風",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "天氣名：風"
+    },
+    {
+      "key": "ui.general.ux.apt_weather_night",
+      "zhTW": "夜",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "天氣名：夜"
+    },
+    {
+      "key": "ui.general.ux.apt_weather_thunder",
+      "zhTW": "雷",
+      "screen": "general",
+      "maxWidth": 3,
+      "note": "天氣名：雷"
+    },
+    {
+      "key": "ui.general.ux.bl_ep",
+      "zhTW": "EP 評級",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "血統的爆發力評級"
+    },
+    {
+      "key": "ui.general.ux.bl_ep_none",
+      "zhTW": "尚未判定",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "EP 評級還沒有資料"
+    },
+    {
+      "key": "ui.general.ux.bl_id",
+      "zhTW": "血統",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "血統名稱"
+    },
+    {
+      "key": "ui.general.ux.bl_unnamed",
+      "zhTW": "未定名血脈",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "血統沒有中文名時的備援"
+    },
+    {
+      "key": "ui.general.ux.bl_parents",
+      "zhTW": "父母",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "父母摘要"
+    },
+    {
+      "key": "ui.general.ux.bl_awaken",
+      "zhTW": "覺醒",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "覺醒稱號"
+    },
+    {
+      "key": "ui.general.ux.bl_awaken_none",
+      "zhTW": "尚未覺醒",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "還沒有覺醒稱號"
+    },
+    {
+      "key": "ui.general.ux.bl_gene_locked",
+      "zhTW": "尚未發現",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "因子還沒被發現"
+    },
+    {
+      "key": "ui.general.ux.bl_head_genes",
+      "zhTW": "五基因",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "五個基因槽的標題"
     }
   ]
 }

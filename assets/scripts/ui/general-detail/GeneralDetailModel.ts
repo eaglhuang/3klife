@@ -41,6 +41,8 @@ export interface GeneralDetailContext {
     index: number;
     total: number;
     lookup?: GeneralDetailLookup;
+    /** 目前 PvP 賽季 ID（pvpSeasonIdOf）；資料頁「本季」用，拿不到就不傳 */
+    currentSeasonId?: string;
     nameOf(generalId: string): string;
     /** 對方在不在名冊：不在就沒有他的頁可看 */
     inRoster(generalId: string): boolean;

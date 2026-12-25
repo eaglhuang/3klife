@@ -1,0 +1,130 @@
+/**
+ * GeneralDetailInfoModel.test.ts — 武將「資料」頁的身分與生涯內容（PROG-2-12783）
+ *
+ * Unity 對照：對 Presenter 寫 EditMode 測試，不開場景。
+ */
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
+import { assert, TestSuite } from './TestRunner';
+
+const t = infoTextOf();
+const cfg = (extra: Record<string, unknown> = {}) => ({ id: 'guan-yu', name: '關羽', ...extra } as unknown as GeneralConfig);
+const hasUndefined = (values: string[]) => values.some((v) => v.includes('undefined') || v.includes('null'));
+
+export function createGeneralDetailInfoSuite(): TestSuite {
+    const suite = new TestSuite('GeneralDetailInfo（武將資料頁 身分／生涯 PROG-2-12783）');
+
+    suite.test('身分：十項齊全，空欄位顯示「未知」不露 undefined', () => {
+        const rows = buildIdentityRows(cfg(), t);
+        assert.equals(10, rows.length);
+        assert.isTrue(!hasUndefined(rows.map((r) => r.value)), '不可有 undefined');
+        assert.equals('未知', rows.find((r) => r.label === '官職')?.value);
+        assert.equals('未知', rows.find((r) => r.label === '年齡')?.value);
+        assert.equals('guan-yu', rows.find((r) => r.label === '編號')?.value);
+    });
+
+    suite.test('身分：年齡有值時顯示「N 歲」', () => {
+        const rows = buildIdentityRows(cfg({ age: 42.7 }), t);
+        assert.equals('42 歲', rows.find((r) => r.label === '年齡')?.value);
+    });
+
+    suite.test('身分：翻譯查得到時用翻譯，查不到用備援', () => {
+        const lookup = (key: string) => (key === 'ui.general.ux.id_title' ? 'Title' : key);
+        const rows = buildIdentityRows(cfg({ title: '亞聖' }), infoTextOf(lookup));
+        assert.equals('Title', rows[1].label);
+        assert.equals('亞聖', rows[1].value);
+        assert.equals('陣營', buildIdentityRows(cfg(), infoTextOf(lookup))[3].label);
+    });
+
+    suite.test('生涯：沒有出征紀錄整頁顯示尚未出征、勝率 —', () => {
+        const view = buildCareerView(null, t, 'S1');
+        assert.isTrue(!view.hasRecord);
+        assert.equals('尚未出征', view.careerLine);
+        assert.equals('勝率 —', view.winRateText);
+        assert.equals('尚未達成', view.milestonesLine);
+        assert.equals('尚未出征', view.seasonLine);
+    });
+
+    suite.test('生涯：勝率與數字；千分位', () => {
+        const view = buildCareerView({ wins: 3, losses: 1, kills: 1200, totalDamage: 15234 }, t, undefined);
+        assert.isTrue(view.hasRecord);
+        assert.equals(75, view.winRate);
+        assert.equals('勝率 75%', view.winRateText);
+        assert.equals('3 勝 1 敗 斬 1200 人', view.careerLine);
+        assert.equals('15,234', view.stats.find((r) => r.label === '傷害總量')?.value);
+        assert.equals('未知', view.seasonLine);
+    });
+
+    suite.test('生涯：本季只認目前賽季；上一季殘留不算', () => {
+        const old = buildCareerView({ wins: 1, losses: 0, season: { seasonId: 'S0', wins: 1, losses: 0, kills: 2 } as never }, t, 'S1');
+        assert.equals('尚未出征', old.seasonLine);
+        const now = buildCareerView({ wins: 1, losses: 0, season: { seasonId: 'S1', wins: 2, losses: 1, kills: 5 } as never }, t, 'S1');
+        assert.equals('2 勝 1 敗 斬 5 人', now.seasonLine);
+    });
+
+    suite.test('生涯：里程碑與退役評價有值就列出', () => {
+        const view = buildCareerView({ wins: 1, losses: 0, milestones: ['m_first_win'] }, t, 'S1');
+        assert.isTrue(view.milestonesLine !== '尚未達成');
+        assert.isTrue(!hasUndefined([view.milestonesLine, view.retireLine]));
+    });
+
+    suite.test('適性：兵種只列資料有的，地形、天氣固定列出，缺的顯示未知', () => {
+        const view = buildAptitudeInfoView(cfg({
+            troopAptitude: { CAVALRY: 'A', INFANTRY: 'B' },
+            terrainAptitude: { PLAIN: 'A' },
+            weatherAptitude: { FOG: 'A' },
+        }), t);
+        assert.equals(JSON.stringify(['騎兵', '步兵']), JSON.stringify(view.troops.map((r) => r.label)));
+        assert.equals(JSON.stringify(['A', 'B']), JSON.stringify(view.troops.map((r) => r.value)));
+        assert.equals(5, view.terrain.length);
+        assert.equals('A', view.terrain[0].value);
+        assert.equals('未知', view.terrain[1].value);
+        assert.equals(6, view.weather.length);
+        assert.equals('霧', view.weather[2].label);
+        assert.equals('A', view.weather[2].value);
+        assert.isTrue(!hasUndefined([...view.troops, ...view.terrain, ...view.weather].map((r) => r.value)));
+    });
+
+    suite.test('適性：沒有兵種資料時放一列未知；等級不是 S～D 就當未知', () => {
+        const empty = buildAptitudeInfoView(cfg(), t);
+        assert.equals(JSON.stringify([{ label: '未知', value: '未知' }]), JSON.stringify(empty.troops));
+        assert.equals('未知', empty.preferred.value);
+        assert.equals('未知', empty.preferredBonus.value);
+        const odd = buildAptitudeInfoView(cfg({ troopAptitude: { CAVALRY: 'S+' } }), t);
+        assert.equals('未知', odd.troops[0].value);
+    });
+
+    suite.test('適性：偏好地形與加成，河視為水域，加成四捨五入成百分比', () => {
+        const view = buildAptitudeInfoView(cfg({ preferredTerrain: 'river', terrainDefenseBonus: 0.15 }), t);
+        assert.equals('水域', view.preferred.value);
+        assert.equals('+15%', view.preferredBonus.value);
+        assert.equals('0%', buildAptitudeInfoView(cfg({ terrainDefenseBonus: 0 }), t).preferredBonus.value);
+    });
+
+    suite.test('血統：EP、血統 ID、父母、覺醒；血統 ID 空值用備援，不露出 undefined', () => {
+        const view = buildLineageInfoView(cfg({ ep: 92, epRating: 'S+', bloodlineId: 'BL_WEI_BAQUAN', parentsSummary: '父：曹嵩', awakeningTitle: '挾天子令諸侯' }), t);
+        assert.equals('S+（92）', view.facts[0].value);
+        assert.equals('父：曹嵩', view.facts[2].value);
+        assert.equals('挾天子令諸侯', view.facts[3].value);
+        const empty = buildLineageInfoView(cfg({ bloodlineId: undefined }), t);
+        assert.equals('尚未判定', empty.facts[0].value);
+        assert.equals('未定名血脈', empty.facts[1].value);
+        assert.equals('尚未覺醒', empty.facts[3].value);
+        assert.isTrue(!hasUndefined([...view.facts, ...empty.facts].map((r) => r.value)));
+    });
+
+    suite.test('血統：五基因列出名稱、類型與星數；未發現的基因不露內容', () => {
+        const view = buildLineageInfoView(cfg({
+            genes: [
+                { id: 'gene_strategy', displayName: '權謀', type: '謀略', level: 4 },
+                { id: 'gene_x', displayName: '隱藏', isLocked: true },
+            ],
+        }), t);
+        assert.equals('權謀', view.genes[0].label);
+        assert.equals('謀略 ★4', view.genes[0].value);
+        assert.equals('尚未發現', view.genes[1].value);
+        assert.equals('未知', buildLineageInfoView(cfg(), t).genes[0].label);
+    });
+
+    return suite;
+}
