@@ -25,9 +25,10 @@ export function createBondCeremonyModelSuite(): TestSuite {
         assert.equals(ceremonyQaCast('?bondCeremonyQa=2')!.length, 2);
     });
 
-    suite.test('看過後只演最後一鏡；QA 可停指定鏡', () => {
+    suite.test('結義重播仍完整版，其他看過只演最後一鏡；QA 可停指定鏡', () => {
         assert.equals(SWORN5_CEREMONY.shots.length, ceremonyShots(SWORN5_CEREMONY, false).length);
-        const short = ceremonyShots(SWORN5_CEREMONY, true);
+        assert.equals(SWORN5_CEREMONY.shots.length, ceremonyShots(SWORN5_CEREMONY, true).length);
+        const short = ceremonyShots({ ...SWORN5_CEREMONY, replayFull: false }, true);
         assert.equals(1, short.length);
         assert.equals('cast', short[0].focus.kind);
         assert.isTrue(short[0].sec < 5);

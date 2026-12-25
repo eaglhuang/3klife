@@ -391,7 +391,6 @@ import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
 import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
 import { seasonWorkStoryLines, type SeasonWorker } from '../life/work/GeneralWorkStory';
-import { whereaboutsOf } from '../life/LifeWhereabouts';
 import { buildSeasonReportSections, emptySeasonActivity, type MindVoiceCandidate, type SeasonActivityLog, type SeasonReportSection } from '../systems/SeasonReportSections';
 import { rankTitleOf } from '../systems/OfficerFeatureUnlocks';
 import { withLifeImprints } from '../systems/LifeImprint';

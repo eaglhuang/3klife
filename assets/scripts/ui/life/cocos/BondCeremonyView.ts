@@ -2,9 +2,9 @@
  * BondCeremonyView — 羈絆儀式演出（資料在 ui/life/BondCeremonyModel.ts）。
  * 一鏡一個焦點、可隨時略過；末鏡藏品走共用領獎畫面。只演出：不寫存檔、不發任何東西。
  * QA 預覽：網址帶 ?bondCeremonyQa=1（武將）或 =2（男女剪影）；
- * 另加 &bondCeremonyShot=1~4 停在指定鏡（4＝藏品）、&bondCeremonySeen=1 看短版。
+ * 另加 &bondCeremonyShot=1~4 停在指定鏡（4＝藏品）、&bondCeremonySeen=1 看短版（結義第 5 階重播一律完整版）。
  */
-import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { rewardNotice } from '../../../core/reward/RewardScreenLogic';
 import { GeneralRingAvatar } from '../../components/GeneralRingAvatar';
@@ -52,7 +52,7 @@ export class BondCeremonyView extends Component {
     private index = 0;
     private content: Node | null = null;
     private faces: GeneralRingAvatar[] = [];
-    private frames: SpriteFrame[] = [];
+    private readonly res = services().resource.scope('BondCeremony');
     private drawnW = 0;
     private drawnH = 0;
     private reward: RewardScreen | null = null;
@@ -93,6 +93,7 @@ export class BondCeremonyView extends Component {
 
     public onDestroy(): void {
         this.clearContent();
+        this.res.dispose();
         this.reward?.destroy();
         this.reward = null;
     }
@@ -102,8 +103,6 @@ export class BondCeremonyView extends Component {
         this.faces = [];
         this.content?.destroy();
         this.content = null;
-        this.frames.forEach((f) => f.decRef());
-        this.frames = [];
     }
 
     private render(): void {
@@ -145,12 +144,9 @@ export class BondCeremonyView extends Component {
             const sprite = box.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             placeBox(box, art.x, art.y, art.w, art.h);
-            resources.load(`${focus.path}/spriteFrame`, SpriteFrame, (err, frame) => {
-                if (err || !frame || !box.isValid) return;
-                frame.addRef();
-                this.frames.push(frame);
-                sprite.spriteFrame = frame;
-            });
+            void this.res.load<SpriteFrame>(focus.path, 'sprite').then((lease) => {
+                if (lease && box.isValid) sprite.spriteFrame = lease.asset;
+            }).catch((): void => {});
         } else {
             const g = newUiNode('Incense', root).addComponent(Graphics);
             const cx = art.x + art.w / 2;

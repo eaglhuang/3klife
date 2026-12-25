@@ -23,6 +23,8 @@ export interface CeremonyScript {
     readonly id: string;
     readonly shots: readonly CeremonyShot[];
     readonly keepsakeKey: string;
+    /** true＝重播也演完整版（結義第 5 階） */
+    readonly replayFull?: boolean;
 }
 
 /** 點任一處離開藏品前先停多久（秒） */
@@ -31,9 +33,9 @@ export const CEREMONY_LEAVE_HOLD_SEC = 0.6;
 /** 看過同類儀式後的短版秒數 */
 export const CEREMONY_SHORT_SEC = 2;
 
-/** 第一次完整演；看過同一套後只留最後一鏡（仍可略過、照樣收藏品） */
+/** 第一次完整演；看過同一套後只留最後一鏡（仍可略過、照樣收藏品）。replayFull 的儀式每次都完整演 */
 export function ceremonyShots(script: CeremonyScript, seen: boolean): readonly CeremonyShot[] {
-    return seen ? [{ ...script.shots[script.shots.length - 1], sec: CEREMONY_SHORT_SEC }] : script.shots;
+    return seen && !script.replayFull ? [{ ...script.shots[script.shots.length - 1], sec: CEREMONY_SHORT_SEC }] : script.shots;
 }
 
 export interface CeremonyPlayOptions {
@@ -52,6 +54,7 @@ export function ceremonyQaOptions(search: string | undefined): CeremonyPlayOptio
 /** 結義第 5 階 */
 export const SWORN5_CEREMONY: CeremonyScript = {
     id: 'sworn5',
+    replayFull: true,
     shots: [
         { sec: 3, focus: { kind: 'incense', tagKey: 'life.bond.ceremony.tag.incense' }, captionKey: 'life.bond.ceremony.sworn5.shot1' },
         { sec: 4, focus: { kind: 'image', path: 'sprites/items/item_dukang_wine', tagKey: 'life.bond.ceremony.tag.wine' }, captionKey: 'life.bond.ceremony.sworn5.shot2' },
