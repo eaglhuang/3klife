@@ -29,6 +29,21 @@ function pathMentions(dir: string = SCRIPTS, out: Record<string, number> = {}): 
     return out;
 }
 
+/** 直接呼叫 load／自己借圖的檔（畫面顯示一律走 GeneralArtView，這裡以外的要先進名單） */
+function directLoadCallers(dir: string = SCRIPTS, out: string[] = []): string[] {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) { directLoadCallers(full, out); continue; }
+        if (!entry.name.endsWith('.ts')) continue;
+        const rel = path.relative(SCRIPTS, full).replace(/\\/g, '/');
+        if (rel === 'ui/core/GeneralArt.ts' || rel === 'ui/components/GeneralArtView.ts') continue;
+        if (DIRECT_LOAD.test(fs.readFileSync(full, 'utf8'))) out.push(rel);
+    }
+    return out;
+}
+
+const DIRECT_LOAD = /GeneralArt\s*(\.\s*load\b|\[)|\bGeneralArtSlot\b|\bGeneralArt\s+as\b/;
+
 function manifestTool(): {
     scanGeneralArt(resDir?: string, config?: Record<string, string[]>): { kinds: Record<string, string[]>; duplicates: Array<{ kind: string; stem: string }> };
     renderManifest(kinds: Record<string, string[]>): string;
@@ -80,6 +95,14 @@ export function createGeneralArtSuite(): TestSuite {
         const grown = Object.entries(pathMentions()).filter(([file, n]) => n > (baseline[file] ?? 0))
             .map(([file, n]) => `${file} ${baseline[file] ?? 0}→${n}`);
         assert.equals('', grown.join('、'), `請改用 GeneralArt.load／GeneralArtView：${grown.join('、')}`);
+    });
+
+    suite.test('呼叫 GeneralArt.load 的檔都在名單內（畫面顯示走 GeneralArtView）', () => {
+        const allowed = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools_node/general-art-load-allowlist.json'), 'utf8')).files as string[];
+        const extra = directLoadCallers().filter((file) => !allowed.includes(file));
+        assert.equals('', extra.join('、'), `畫面顯示請掛 GeneralArtView；特殊演出才加進 general-art-load-allowlist.json：${extra.join('、')}`);
+        assert.isTrue(DIRECT_LOAD.test('await GeneralArt.load(id, kind)'), '偵測式抓得到直接呼叫');
+        assert.isFalse(DIRECT_LOAD.test('view.addComponent(GeneralArtView)'), '用元件不算');
     });
 
     suite.test('圖資料夾沒有同一武將同一種兩個檔，清單與資料夾一致', () => {
