@@ -7,6 +7,19 @@
     { "key": "world.map.card.exiledLine", "zhTW": "流亡君主駐此：{0}", "screen": "world", "maxWidth": 20, "note": "大地圖城資訊卡：流亡君主駐在本州時的首行。{0}＝君主名。" },
     {"key": "world.map.card.hist.when", "zhTW": "{0}{1}", "screen": "world", "maxWidth": 10, "note": "大地圖城資訊卡易主行的季別前綴。{0}＝年別（今年／去年／前年／N年前），{1}＝季名（春夏秋冬）。例：今年秋。"},
     {"key": "world.map.card.hist.pair", "zhTW": "{0}→{1}", "screen": "world", "maxWidth": 14, "note": "大地圖城資訊卡易主行，季序不明時用。{0}＝原持有者（無主則為「無主」），{1}＝新持有者；語序依譯文調整。"},
-    {"key": "world.map.card.ev.line", "zhTW": "{0}：{1}", "screen": "world", "maxWidth": 18, "note": "大地圖城資訊卡大事行的季別前綴。{0}＝季別（今年秋／去年春…），{1}＝事件句（見 world.map.card.ev.* 各句）。"}
+    {"key": "world.map.card.ev.line", "zhTW": "{0}：{1}", "screen": "world", "maxWidth": 18, "note": "大地圖城資訊卡大事行的季別前綴。{0}＝季別（今年秋／去年春…），{1}＝事件句（見 world.map.card.ev.* 各句）。"},
+    {"key": "event_show.date", "zhTW": "第 {year} 年・{season}", "screen": "world", "maxWidth": 14, "note": "事件特寫標題上方的年份季節。{year}＝遊戲年，{season}＝季名。"},
+    {"key": "event_show.title", "zhTW": "{city}・{kind}", "screen": "world", "maxWidth": 12, "note": "事件特寫標題。{city}＝城名，{kind}＝事件種類（season_show.kind.*）。"},
+    {"key": "event_show.hint", "zhTW": "點一下繼續", "screen": "world", "maxWidth": 10, "note": "事件特寫底部提示。"},
+    {"key": "event_show.stamp.taken", "zhTW": "易主", "screen": "world", "maxWidth": 4, "note": "結果印章：城換了主人。"},
+    {"key": "event_show.stamp.win", "zhTW": "得勝", "screen": "world", "maxWidth": 4, "note": "結果印章：出兵的一方打贏。"},
+    {"key": "event_show.stamp.lose", "zhTW": "退兵", "screen": "world", "maxWidth": 4, "note": "結果印章：出兵的一方退兵。"},
+    {"key": "event_show.stamp.alliance", "zhTW": "結盟", "screen": "world", "maxWidth": 4, "note": "結果印章。"},
+    {"key": "event_show.stamp.truce", "zhTW": "議和", "screen": "world", "maxWidth": 4, "note": "結果印章。"},
+    {"key": "event_show.stamp.marriage", "zhTW": "結親", "screen": "world", "maxWidth": 4, "note": "結果印章。"},
+    {"key": "event_show.stamp.raided", "zhTW": "遭掠", "screen": "world", "maxWidth": 4, "note": "結果印章：部族劫掠得手。"},
+    {"key": "event_show.stamp.repelled", "zhTW": "擊退", "screen": "world", "maxWidth": 4, "note": "結果印章：部族被擊退。"},
+    {"key": "season_show.parade.price_surge", "zhTW": "{city}的{goods}漲價了", "screen": "world", "maxWidth": 24, "note": "季末演出物價大漲一句話；{city}＝城名，{goods}＝貨名，不要改動位置。"},
+    {"key": "season_show.parade.price_surge_plain", "zhTW": "{city}物價上漲", "screen": "world", "maxWidth": 16, "note": "季末演出物價大漲、查不到貨名時的一句話；{city}＝城名。"}
   ]
 }
