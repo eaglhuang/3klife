@@ -4,5 +4,12 @@
   "world.map.card.grain": "军粮",
   "world.map.card.provisional": "暂定",
   "world.citylist.title": "{0}｜城池名单（共 {1} 城）",
-  "world.citylist.empty": "此州尚无城池"
+  "world.citylist.empty": "此州尚无城池",
+  "world.frontier.recent.line": "本季{0}{1}",
+  "world.map.card.ownerLine": "持有：{0}",
+  "world.map.card.provinceLine": "州：{0}",
+  "world.map.card.exiledLine": "流亡君主驻此：{0}",
+  "world.map.card.hist.when": "{0}{1}",
+  "world.map.card.hist.pair": "{0}→{1}",
+  "world.map.card.ev.line": "{0}：{1}"
 }

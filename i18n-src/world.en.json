@@ -4,5 +4,12 @@
   "world.map.card.grain": "Grain",
   "world.map.card.provisional": "Est.",
   "world.citylist.title": "{0}｜Cities ({1})",
-  "world.citylist.empty": "No cities yet"
+  "world.citylist.empty": "No cities yet",
+  "world.frontier.recent.line": "{0}{1} this season",
+  "world.map.card.ownerLine": "Owner: {0}",
+  "world.map.card.provinceLine": "Prov.: {0}",
+  "world.map.card.exiledLine": "Exiled lord here: {0}",
+  "world.map.card.hist.when": "{0} {1}",
+  "world.map.card.hist.pair": "{0}→{1}",
+  "world.map.card.ev.line": "{0}: {1}"
 }
