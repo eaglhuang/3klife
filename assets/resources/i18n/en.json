@@ -9670,7 +9670,7 @@
   "save.restore.fail.BACKUP_INVALID": "The backup is corrupted and cannot be restored. Your current progress was not touched.",
   "save.restore.fail.RESTORE_FAILED": "Restore did not finish. Your current progress is kept and nothing was lost.",
   "save.restart.confirm.brief": "Your current progress is backed up first, then a new game starts.\nLater you can press Restore Previous Game in Settings to switch back.\nOnly the latest backup is kept.",
-  "save.reload.fail": "Reload failed. Please restart the game.",
+  "save.reload.fail": "Reload failed. Close and reopen the game. Progress before reopening is lost.",
   "ui.gacha.dup.auto_star_up": "{0} duplicate, up from {1} to {2} stars",
   "ui.gacha.dup.auto_card": "{0} duplicate, same-name cards {1}/{2}, star up when full",
   "ui.gacha.dup.auto_rebirth": "{0} duplicate, already 5 stars, goes to Rebirth instead",

@@ -9670,7 +9670,7 @@
   "save.restore.fail.BACKUP_INVALID": "备份已损坏，无法还原；目前的进度没有动。",
   "save.restore.fail.RESTORE_FAILED": "还原没有完成，目前的进度保留着，没有丢失。",
   "save.restart.confirm.brief": "目前进度会先备份，再开新的一局。\n之后可在设置按「还原上一局」换回来。\n只保留最近一份备份。",
-  "save.reload.fail": "重新加载未成功，请重新打开游戏。",
+  "save.reload.fail": "重新载入没有成功，请关掉再重新打开游戏。重开前玩的进度不会保存。",
   "ui.gacha.dup.auto_star_up": "{0}重复，{1} 星升到 {2} 星",
   "ui.gacha.dup.auto_card": "{0}重复，同名卡 {1}／{2}，集满升星",
   "ui.gacha.dup.auto_rebirth": "{0}重复，已满 5 星，改走复生",

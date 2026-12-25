@@ -19,5 +19,5 @@
   "save.restore.fail.BACKUP_INVALID": "備份已損壞，無法還原；目前的進度沒有動。",
   "save.restore.fail.RESTORE_FAILED": "還原沒有完成，目前的進度保留著，沒有遺失。",
   "save.restart.confirm.brief": "目前進度會先備份，再開新的一局。\n之後可在設定按「還原上一局」換回來。\n只保留最近一份備份。",
-  "save.reload.fail": "重新載入沒有成功，請重新開啟遊戲。"
+  "save.reload.fail": "重新載入沒有成功，請關掉再重新打開遊戲。重開前玩的進度不會保存。"
 }
