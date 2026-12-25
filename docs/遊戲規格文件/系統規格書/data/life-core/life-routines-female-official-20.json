@@ -3,7 +3,50 @@
     "pack": "核心-10-female-official-20",
     "title": "作息產生器產出：20 組女將與文官日常（女將10＋文官10）",
     "count": 20,
-    "rule": "對齊 life-scenes.json 43 場景 openSlots，連續三天下午不在同一地點"
+    "rule": "對齊 life-scenes.json 43 場景 openSlots，連續三天下午不在同一地點",
+    "traitStats": {
+      "勇猛": {
+        "soc": 70,
+        "stub": 45
+      },
+      "沉穩": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "愛乾淨": {
+        "soc": 45,
+        "stub": 75
+      },
+      "貪吃": {
+        "soc": 80,
+        "stub": 35
+      },
+      "節儉": {
+        "soc": 35,
+        "stub": 70
+      },
+      "雅緻": {
+        "soc": 50,
+        "stub": 55
+      },
+      "好學": {
+        "soc": 40,
+        "stub": 60
+      },
+      "愛熱鬧": {
+        "soc": 95,
+        "stub": 25
+      },
+      "重情": {
+        "soc": 85,
+        "stub": 50
+      },
+      "謹慎": {
+        "soc": 30,
+        "stub": 80
+      }
+    }
   },
   "routines": [
     {
@@ -28,7 +71,7 @@
         },
         "noon": {
           "place": "mkt_bookshop",
-          "activity": "書坊細挑新印字帖與紙墨",
+          "activity": "書坊細挑新到字帖與紙墨",
           "mood": "high",
           "textKey": "life.routine.rt_fo_01.noon"
         },
@@ -80,7 +123,7 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
+          "activity": "睡前將明日要帶之物整齊放妥",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_02.lateNight"
         }
@@ -120,8 +163,8 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "activity": "靜聽窗外夜風，早早吹燈就寢",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_03.lateNight"
         }
       }
@@ -160,7 +203,7 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
+          "activity": "整理今日筆記與短箋後安睡",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_04.lateNight"
         }
@@ -199,9 +242,9 @@
           "textKey": "life.routine.rt_fo_05.evening"
         },
         "lateNight": {
-          "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "place": "mkt_inn",
+          "activity": "客棧喝碗熱湯暖身後歇息",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_05.lateNight"
         }
       }
@@ -222,8 +265,8 @@
       "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。",
       "slots": {
         "morning": {
-          "place": "gov_library",
-          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "place": "mil_arena",
+          "activity": "清晨至校場巡看操練儀態",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_06.morning"
         },
@@ -241,8 +284,8 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "activity": "泡過溫水擦淨雙手，安心入眠",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_06.lateNight"
         }
       }
@@ -269,7 +312,7 @@
         },
         "noon": {
           "place": "mkt_bookshop",
-          "activity": "書坊細挑新印字帖與紙墨",
+          "activity": "書坊細挑新到字帖與紙墨",
           "mood": "high",
           "textKey": "life.routine.rt_fo_07.noon"
         },
@@ -302,8 +345,8 @@
       "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。",
       "slots": {
         "morning": {
-          "place": "out_peach",
-          "activity": "晨光下沿桃林小徑緩步散心",
+          "place": "edu_temple",
+          "activity": "晨光下到靜寺前緩步走走",
           "mood": "high",
           "textKey": "life.routine.rt_fo_08.morning"
         },
@@ -321,7 +364,7 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
+          "activity": "睡前將明日要帶之物整齊放妥",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_08.lateNight"
         }
@@ -348,8 +391,8 @@
           "textKey": "life.routine.rt_fo_09.morning"
         },
         "noon": {
-          "place": "edu_academy",
-          "activity": "學府指點學子理清疑難",
+          "place": "mkt_street",
+          "activity": "到大街尋剛出爐的熱點心",
           "mood": "high",
           "textKey": "life.routine.rt_fo_09.noon"
         },
@@ -361,8 +404,8 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "activity": "靜聽窗外夜風，早早吹燈就寢",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_09.lateNight"
         }
       }
@@ -382,8 +425,8 @@
       "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。",
       "slots": {
         "morning": {
-          "place": "edu_academy",
-          "activity": "學府早課旁聽順便整理教具",
+          "place": "mil_arena",
+          "activity": "清早到校場活動筋骨練幾招",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_10.morning"
         },
@@ -401,7 +444,7 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
+          "activity": "整理今日筆記與短箋後安睡",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_10.lateNight"
         }
@@ -430,7 +473,7 @@
         },
         "noon": {
           "place": "mkt_bookshop",
-          "activity": "書坊細挑新印字帖與紙墨",
+          "activity": "書坊細挑新到字帖與紙墨",
           "mood": "high",
           "textKey": "life.routine.rt_fo_11.noon"
         },
@@ -441,9 +484,9 @@
           "textKey": "life.routine.rt_fo_11.evening"
         },
         "lateNight": {
-          "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "place": "mkt_inn",
+          "activity": "客棧喝碗熱湯暖身後歇息",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_11.lateNight"
         }
       }
@@ -482,8 +525,8 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "activity": "泡過溫水擦淨雙手，安心入眠",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_12.lateNight"
         }
       }
@@ -521,9 +564,9 @@
           "textKey": "life.routine.rt_fo_13.evening"
         },
         "lateNight": {
-          "place": "mkt_inn",
-          "activity": "客棧喝碗熱湯暖身後就寢",
-          "mood": "high",
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
           "textKey": "life.routine.rt_fo_13.lateNight"
         }
       }
@@ -561,9 +604,9 @@
           "textKey": "life.routine.rt_fo_14.evening"
         },
         "lateNight": {
-          "place": "mkt_inn",
-          "activity": "客棧喝碗熱湯暖身後就寢",
-          "mood": "high",
+          "place": "home_general",
+          "activity": "睡前將明日要帶之物整齊放妥",
+          "mood": "mid",
           "textKey": "life.routine.rt_fo_14.lateNight"
         }
       }
@@ -602,8 +645,8 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "activity": "靜聽窗外夜風，早早吹燈就寢",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_15.lateNight"
         }
       }
@@ -642,7 +685,7 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
+          "activity": "整理今日筆記與短箋後安睡",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_16.lateNight"
         }
@@ -681,9 +724,9 @@
           "textKey": "life.routine.rt_fo_17.evening"
         },
         "lateNight": {
-          "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "place": "mkt_inn",
+          "activity": "客棧喝碗熱湯暖身後歇息",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_17.lateNight"
         }
       }
@@ -722,8 +765,8 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
-          "mood": "mid",
+          "activity": "泡過溫水擦淨雙手，安心入眠",
+          "mood": "high",
           "textKey": "life.routine.rt_fo_18.lateNight"
         }
       }
@@ -802,7 +845,7 @@
         },
         "lateNight": {
           "place": "home_general",
-          "activity": "返家在燈下安穩歇息",
+          "activity": "睡前將明日要帶之物整齊放妥",
           "mood": "mid",
           "textKey": "life.routine.rt_fo_20.lateNight"
         }

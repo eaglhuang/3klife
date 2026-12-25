@@ -1,9 +1,10 @@
 {
   "meta": {
-    "pack": "核心-3-v2",
+    "pack": "核心-3-v3",
     "title": "武將大事紀 60 種（含前情徵兆 prelude＋兩種後續 aftermaths，改變隔天去向與想找的人）",
     "count": 60,
-    "rules": "零台詞、不寫數字數值、涵蓋升官結義受傷出師買房等、無簡體字"
+    "rules": "零台詞、不寫數字數值、涵蓋升官結義受傷出師買房等、無簡體字",
+    "i18nNote": "翻譯鍵建議使用 life.milestone.{id}；後續若需每筆完全獨立無共用，可再逐批細化。"
   },
   "milestones": [
     {
@@ -34,7 +35,7 @@
       "trigger": "受委派治理一城",
       "chronicle": "第一次獨當一面掌理城務，把大小庶務都理出眉目。",
       "routineChange": "上午改去巡查城內工坊與糧倉。",
-      "prelude": "上頭連著兩回在議事後多留他聊了幾句，旁人都隱約察覺有變化。",
+      "prelude": "上頭連著兩回在議事後多留人聊了幾句，旁人都隱約察覺有變化。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -56,7 +57,7 @@
       "trigger": "獲主公公開嘉獎",
       "chronicle": "堂前受讚時嘴上謙虛，走出府門卻偷偷多走了兩圈。",
       "routineChange": "隔日清晨校場操練格外起勁。",
-      "prelude": "近期總見他對著城防與賬冊反覆核對，像是提前在準備大事。",
+      "prelude": "近期案頭總攤著反覆核對過的城防圖與賬冊，像是提前在準備大事。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -100,7 +101,7 @@
       "trigger": "調任邊關守將",
       "chronicle": "告別熟悉的鬧市街景，披上厚袍踏上風沙寬闊的邊道。",
       "routineChange": "夜晚增加巡檢城樓燈火時段。",
-      "prelude": "上頭連著兩回在議事後多留他聊了幾句，旁人都隱約察覺有變化。",
+      "prelude": "上頭連著兩回在議事後多留人聊了幾句，旁人都隱約察覺有變化。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -119,21 +120,21 @@
     {
       "id": "hm_06",
       "category": "仕途",
-      "trigger": "退下要職轉任顧問",
+      "trigger": "退下要職改任參議",
       "chronicle": "放下繁重印信之後，眼神反而多了幾分從容與寬厚。",
       "routineChange": "改在午後到學府指點年輕後輩。",
-      "prelude": "近期總見他對著城防與賬冊反覆核對，像是提前在準備大事。",
+      "prelude": "近來旁人請示時，總笑著讓年輕人先拿主意。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天親自到糧倉與城門復查。",
-          "nextPlace": "mil_granary",
+          "desc": "隔天到學府和年輕後輩聊聊舊事。",
+          "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "約好友去酒肆小聚慶祝一番。",
-          "nextPlace": "mkt_tavern",
+          "desc": "約老友到茶館慢慢喝一壺。",
+          "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
       ]
@@ -163,10 +164,10 @@
     {
       "id": "hm_08",
       "category": "仕途",
-      "trigger": "獲選為地方典範",
+      "trigger": "獲選為鄉里表率",
       "chronicle": "沒有驚天動地的大功，卻憑踏實作風贏得鄉親齊聲稱道。",
-      "routineChange": "街上遇見熟人打招呼頻率明顯變高。",
-      "prelude": "上頭連著兩回在議事後多留他聊了幾句，旁人都隱約察覺有變化。",
+      "routineChange": "街上遇見熟人打招呼的次數明顯多了。",
+      "prelude": "近來街坊議起辦事公道之人，總會先提到這個名字。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -188,7 +189,7 @@
       "trigger": "自願接下冷門差事",
       "chronicle": "別人嫌繁瑣的工作被默默扛起，半年後反而成了好口碑。",
       "routineChange": "固定每早先巡視容易被忽略的角落。",
-      "prelude": "近期總見他對著城防與賬冊反覆核對，像是提前在準備大事。",
+      "prelude": "那件沒人想接的差事，在案頭擱了好幾天。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -210,17 +211,17 @@
       "trigger": "功成暫歇",
       "chronicle": "歷經長久奔忙終於告一段落，安安靜靜放了自己一天假。",
       "routineChange": "偶爾在午後到河邊發呆吹風。",
-      "prelude": "前幾日案頭上的文書明顯厚了一疊，連傳令兵也比平常多跑了兩趟。",
+      "prelude": "連著忙了好些時日，身邊人都勸該歇一歇了。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日提早去官署理順新事務。",
-          "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "desc": "隔天到河邊走走，什麼公事也不想。",
+          "nextPlace": "out_river",
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "忙裡偷閒去茶館聽聽城裡反應。",
+          "desc": "睡到日上三竿，再去茶館坐坐。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "路人"
         }
@@ -298,7 +299,7 @@
       "trigger": "共度生死危機",
       "chronicle": "煙塵散盡兩人依然站著，這份後背相託的情分無人能替。",
       "routineChange": "出征前必定互相確認隨身護具。",
-      "prelude": "原本只是普通寒暄，卻發現彼此愛聊的話題竟意外接得上。",
+      "prelude": "出發前兩人反覆核對彼此的護具，誰也沒把擔心說出口。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -364,7 +365,7 @@
       "trigger": "提親成功",
       "chronicle": "媒人笑著走出門檻，這段用心經營的緣分終於有了歸期。",
       "routineChange": "白日抽空去布莊與木匠鋪籌備。",
-      "prelude": "原本只是普通寒暄，卻發現彼此愛聊的話題竟意外接得上。",
+      "prelude": "這些日子常託人打聽對方家中的喜好，禮單改了又改。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -390,13 +391,13 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天主動到對方常去的巷口等著同行。",
+          "desc": "隔天一起上早市挑些家用。",
           "nextPlace": "mkt_street",
-          "wantMeet": "朋友"
+          "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "回家翻出舊信或舊物準備明日帶去。",
+          "desc": "在家把新添的物件一一歸位。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         }
@@ -408,7 +409,7 @@
       "trigger": "與宿敵握手言和",
       "chronicle": "多年較勁忽然化作相視一笑，連旁人都鬆了一大口氣。",
       "routineChange": "街角碰頭不再刻意繞開。",
-      "prelude": "這陣子兩人在街角碰面的次數變多，每次揮手都比上回多留了兩步。",
+      "prelude": "最近幾次較勁之後，兩人誰也沒再放狠話，反倒點了點頭。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -429,20 +430,20 @@
       "category": "羈絆",
       "trigger": "送別舊友離去",
       "chronicle": "在城門揮手作別後，回到院裡安靜坐了一整個傍晚。",
-      "routineChange": "忌季或換季時會獨自去懷念館停留。",
-      "prelude": "原本只是普通寒暄，卻發現彼此愛聊的話題竟意外接得上。",
+      "routineChange": "換季時會繞到城門口走一走，想起遠行的舊友。",
+      "prelude": "這幾日舊友收拾行囊的身影越來越常見，話也比平常多了幾句。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日傍晚去酒肆續上一杯未完的話題。",
-          "nextPlace": "mkt_tavern",
-          "wantMeet": "朋友"
+          "desc": "隔天到城門邊多站一會兒，望著舊友離去的方向。",
+          "nextPlace": "mil_city",
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "約去校場或竹林一起活動筋骨。",
-          "nextPlace": "out_bamboo",
-          "wantMeet": "朋友"
+          "desc": "回家寫封短信，打算託人捎給遠行的舊友。",
+          "nextPlace": "home_general",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -456,14 +457,14 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去學府或書坊看看合適的啟蒙物。",
-          "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "desc": "隔天去雜貨鋪添幾樣碗盞家什。",
+          "nextPlace": "mkt_grocery",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "一整天待在家中好好陪陪身邊的人。",
-          "nextPlace": "home_general",
+          "desc": "傍晚在家裡好好打量新買的小院。",
+          "nextPlace": "home_garden",
           "wantMeet": "家人"
         }
       ]
@@ -500,14 +501,14 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日早市多買些新鮮菜蔬準備開伙。",
-          "nextPlace": "mkt_street",
+          "desc": "隔日託人到早市多買些新鮮菜蔬。",
+          "nextPlace": "home_general",
           "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚帶孩子或親友到河邊散散心。",
-          "nextPlace": "out_river",
+          "desc": "傍晚早早回府，守著剛出世的孩子。",
+          "nextPlace": "home_general",
           "wantMeet": "家人"
         }
       ]
@@ -516,7 +517,7 @@
       "id": "hm_24",
       "category": "家庭",
       "trigger": "送孩子踏入學府",
-      "chronicle": "站在校門口目送小小背影走進去，心裡又驕傲又不捨。",
+      "chronicle": "站在學府門口目送小小背影走進去，心裡又驕傲又不捨。",
       "routineChange": "每天傍晚多了一段聽孩子講課堂趣事。",
       "prelude": "這幾天把雜事一件件提前收尾，就是想替家裡騰出更安心的空間。",
       "aftermaths": [
@@ -588,13 +589,13 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去學府或書坊看看合適的啟蒙物。",
-          "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "desc": "隔天陪剛到的家眷認認城裡的街。",
+          "nextPlace": "mkt_street",
+          "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "一整天待在家中好好陪陪身邊的人。",
+          "desc": "一整天待在家中好好陪著家人。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         }
@@ -627,7 +628,7 @@
       "category": "家庭",
       "trigger": "修妥傳家老物件",
       "chronicle": "舊木桌與老琴重新煥發溫潤光澤，彷彿留住了幾代記憶。",
-      "routineChange": "每週固定擦拭愛惜那件舊物。",
+      "routineChange": "每隔幾日固定擦拭愛惜那件舊物。",
       "prelude": "屋裡長輩與鄰里最近聊起家務總帶著笑意，隱約醞釀著溫馨變化。",
       "aftermaths": [
         {
@@ -654,13 +655,13 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去學府或書坊看看合適的啟蒙物。",
-          "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "desc": "隔天去雜貨鋪添幾樣碗盞家什。",
+          "nextPlace": "mkt_grocery",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "一整天待在家中好好陪陪身邊的人。",
+          "desc": "傍晚在家整理團圓飯後的杯盤。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         }
@@ -672,7 +673,7 @@
       "trigger": "戰場輕傷",
       "chronicle": "包紮妥當雖不算大礙，卻被提醒最近別太愛逞強。",
       "routineChange": "暫停重訓與夜巡，多去藥鋪換藥。",
-      "prelude": "前兩日打完呵欠頻率明顯變高，連平時俐落的步子也慢了半拍。",
+      "prelude": "出陣前就有人提醒，最近衝得太前面了些。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -694,7 +695,7 @@
       "trigger": "大病初癒",
       "chronicle": "重新踏出門檻曬到陽光時，連平常的粥飯都顯得甘甜。",
       "routineChange": "早睡早起，午後增加緩慢散步。",
-      "prelude": "天氣忽然轉變，再加上連日操勞，身邊人都曾輕聲提醒別硬撐。",
+      "prelude": "這兩日胃口漸開，已能自己下床走幾步。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -715,7 +716,7 @@
       "category": "健康",
       "trigger": "操練扭傷腳踝",
       "chronicle": "原想示範俐落起手式，結果乖乖坐著休息了好幾天。",
-      "routineChange": "改在書齋整理兵書與復盤筆記。",
+      "routineChange": "改在書齋整理兵書與推演筆記。",
       "prelude": "身體發出的小小訊號其實早有跡象，只是之前總想著忙完再歇。",
       "aftermaths": [
         {
@@ -738,7 +739,7 @@
       "trigger": "連日勞累感冒",
       "chronicle": "終於明白硬撐並不是美德，喝完薑湯安安靜靜睡了一覺。",
       "routineChange": "天候轉涼時會提前添上外袍。",
-      "prelude": "前兩日打完呵欠頻率明顯變高，連平時俐落的步子也慢了半拍。",
+      "prelude": "前兩日呵欠打個不停，夜裡又受了點風。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -782,19 +783,19 @@
       "trigger": "傷勢完全康復",
       "chronicle": "重新揮動順手的傢伙，感覺久違的輕快活力全回來了。",
       "routineChange": "恢復原本的校場與市井行程。",
-      "prelude": "身體發出的小小訊號其實早有跡象，只是之前總想著忙完再歇。",
+      "prelude": "這幾天換藥時傷口已經不疼，手腳也越來越靈活。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天把重活先放一旁去書庫靜讀。",
-          "nextPlace": "gov_library",
-          "wantMeet": "獨自"
+          "desc": "隔天回校場活動筋骨。",
+          "nextPlace": "mil_arena",
+          "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "早早回府睡足覺養回滿滿精神。",
-          "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "desc": "約朋友到酒肆慶祝身子大好。",
+          "nextPlace": "mkt_tavern",
+          "wantMeet": "朋友"
         }
       ]
     },
@@ -808,14 +809,14 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天乖乖去藥鋪或醫館檢視調理。",
-          "nextPlace": "mkt_pharmacy",
-          "wantMeet": "路人"
+          "desc": "隔天早起到河邊走走。",
+          "nextPlace": "out_river",
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "選擇待在家中院落靜養曬太陽。",
-          "nextPlace": "home_garden",
+          "desc": "天一黑就熄燈歇下。",
+          "nextPlace": "home_general",
           "wantMeet": "家人"
         }
       ]
@@ -824,9 +825,9 @@
       "id": "hm_38",
       "category": "健康",
       "trigger": "學會簡易伸展",
-      "chronicle": "抄寫或鍛鍊後拉拉肩膀，腰酸背痛的頻率明顯變低。",
+      "chronicle": "抄寫或鍛鍊後拉拉肩膀，腰痠背痛明顯少了。",
       "routineChange": "午休後多出一段伸懶腰時間。",
-      "prelude": "天氣忽然轉變，再加上連日操勞，身邊人都曾輕聲提醒別硬撐。",
+      "prelude": "抄寫久了肩頸僵硬，同僚教了幾個舒展的法子。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -867,10 +868,10 @@
     {
       "id": "hm_40",
       "category": "健康",
-      "trigger": "步入銀髮歲月",
+      "trigger": "步入暮年",
       "chronicle": "動作或許慢了半拍，看事的眼神卻比年輕時更加透徹。",
       "routineChange": "晨練改為緩步散心與喝溫茶。",
-      "prelude": "前兩日打完呵欠頻率明顯變高，連平時俐落的步子也慢了半拍。",
+      "prelude": "近來步子慢了些，看竹簡也得拿遠一點。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -892,17 +893,17 @@
       "trigger": "手藝練至熟練",
       "chronicle": "從手忙腳亂的學徒走到穩如泰山的好手，心裡格外踏實。",
       "routineChange": "開始有人主動在店外等著請教。",
-      "prelude": "先前遇上的小挫折讓他沉默了兩天，反倒激起了沉下心重來的決心。",
+      "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日主動找同僚或師長復盤交流。",
+          "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚去夜市或茶攤放鬆換個腦袋。",
+          "desc": "傍晚去茶攤放鬆換個腦袋。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -914,7 +915,7 @@
       "trigger": "成為一方師傅",
       "chronicle": "接過傳藝木牌那一刻，懂得了什麼叫既負責又溫柔。",
       "routineChange": "每日固定留一段時間指點學徒。",
-      "prelude": "連路過的老師傅都忍不住多瞄他兩眼，覺得這小子最近大有進步。",
+      "prelude": "連路過的老師傅都忍不住多瞄兩眼，覺得最近大有進步。",
       "aftermaths": [
         {
           "choice": "選項一",
@@ -936,18 +937,18 @@
       "trigger": "第一位弟子出師",
       "chronicle": "看著徒弟收拾行囊獨當一面，嘴角微笑裡藏著淡淡不捨。",
       "routineChange": "傍晚偶爾翻看與弟子有關的舊筆記。",
-      "prelude": "連續許多天對著同一個細節反覆琢磨，直到昨日終於隱約開竅。",
+      "prelude": "徒弟近來遇事不再先來問，做完了才回報。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天再去原本練習的場地鞏固手感。",
-          "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "desc": "隔天到城門口送徒弟一程。",
+          "nextPlace": "mil_city",
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "去書坊或藏書室補記剛剛悟出的心得。",
-          "nextPlace": "gov_library",
+          "desc": "回家收好徒弟留下的舊課業。",
+          "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
       ]
@@ -956,19 +957,19 @@
       "id": "hm_44",
       "category": "成長",
       "trigger": "首次在戰場識破計策",
-      "chronicle": "冷靜察覺異狀提前防住對手，全營看向他的眼神都亮了。",
+      "chronicle": "冷靜察覺異狀提前防住對手，全營投來的眼神都亮了。",
       "routineChange": "出征前更愛先去觀察風向與地形。",
-      "prelude": "先前遇上的小挫折讓他沉默了兩天，反倒激起了沉下心重來的決心。",
+      "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日主動找同僚或師長復盤交流。",
+          "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚去夜市或茶攤放鬆換個腦袋。",
+          "desc": "去茶館與同袍復想今日的細節。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -977,20 +978,20 @@
     {
       "id": "hm_45",
       "category": "成長",
-      "trigger": "首次用錯計翻車",
+      "trigger": "首次用計失手",
       "chronicle": "被煙燻得灰頭土臉卻忍不住自嘲，笑完後學到最實在的課。",
       "routineChange": "準備計策時會多核對一次方向。",
-      "prelude": "連路過的老師傅都忍不住多瞄他兩眼，覺得這小子最近大有進步。",
+      "prelude": "這回佈置得急，出發前沒有再多看一眼風向。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去店鋪或校場大方試一次新手法。",
-          "nextPlace": "mkt_smithy",
+          "desc": "隔天到學府找人討教哪裡出了差錯。",
+          "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "回家把筆記整理成清楚條列留給後人。",
+          "desc": "回家把這回的疏漏一條條記下來。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
@@ -1006,15 +1007,15 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天再去原本練習的場地鞏固手感。",
-          "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "desc": "隔天再到市集打聽行情。",
+          "nextPlace": "mkt_grocery",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "去書坊或藏書室補記剛剛悟出的心得。",
-          "nextPlace": "gov_library",
-          "wantMeet": "獨自"
+          "desc": "約朋友到茶館聊聊這次的眼光。",
+          "nextPlace": "mkt_teahouse",
+          "wantMeet": "朋友"
         }
       ]
     },
@@ -1024,19 +1025,19 @@
       "trigger": "寫完第一冊筆記",
       "chronicle": "厚厚竹簡紀錄著一路走來的點滴，翻開每一頁都有溫度。",
       "routineChange": "睡前固定補記一句當日趣事。",
-      "prelude": "先前遇上的小挫折讓他沉默了兩天，反倒激起了沉下心重來的決心。",
+      "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日主動找同僚或師長復盤交流。",
+          "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚去夜市或茶攤放鬆換個腦袋。",
-          "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "desc": "回家在燈下整理新一冊筆記。",
+          "nextPlace": "home_general",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -1046,17 +1047,17 @@
       "trigger": "克服說話緊張",
       "chronicle": "終於能平穩把想法說給眾人聽，不再紅著臉低頭。",
       "routineChange": "更願意參加辯論與茶棚閒聊。",
-      "prelude": "連路過的老師傅都忍不住多瞄他兩眼，覺得這小子最近大有進步。",
+      "prelude": "連路過的老師傅都忍不住多瞄兩眼，覺得最近大有進步。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去店鋪或校場大方試一次新手法。",
-          "nextPlace": "mkt_smithy",
-          "wantMeet": "同僚"
+          "desc": "隔天到茶館試著和眾人多聊幾句。",
+          "nextPlace": "mkt_teahouse",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "回家把筆記整理成清楚條列留給後人。",
+          "desc": "回家把心得一條條寫在簡冊上。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
@@ -1066,21 +1067,21 @@
       "id": "hm_49",
       "category": "成長",
       "trigger": "獲得人生第一個稱號",
-      "chronicle": "別人用這個親切名字喚他時，心裡湧起小小的自豪。",
+      "chronicle": "別人用這個親切名字喚起時，心裡湧起小小的自豪。",
       "routineChange": "待人處事更注重維持好口碑。",
       "prelude": "連續許多天對著同一個細節反覆琢磨，直到昨日終於隱約開竅。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天再去原本練習的場地鞏固手感。",
-          "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "desc": "隔天上街，聽熟人用新稱號招呼。",
+          "nextPlace": "mkt_street",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "去書坊或藏書室補記剛剛悟出的心得。",
-          "nextPlace": "gov_library",
-          "wantMeet": "獨自"
+          "desc": "回家和家人說起這個稱號的由來。",
+          "nextPlace": "home_general",
+          "wantMeet": "家人"
         }
       ]
     },
@@ -1090,17 +1091,17 @@
       "trigger": "完成五站長途出巡",
       "chronicle": "帶著一身風塵與珍貴見聞歸城，眼界比出發前寬廣許多。",
       "routineChange": "聊天時多了許多地方風土話題。",
-      "prelude": "先前遇上的小挫折讓他沉默了兩天，反倒激起了沉下心重來的決心。",
+      "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日主動找同僚或師長復盤交流。",
+          "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚去夜市或茶攤放鬆換個腦袋。",
+          "desc": "去茶館與人分享這一路的風土。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -1116,14 +1117,14 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天特地帶上謝意去拜訪那位有緣人。",
-          "nextPlace": "mkt_inn",
-          "wantMeet": "朋友"
+          "desc": "隔天帶著舊冊到藏書處請教來歷。",
+          "nextPlace": "gov_library",
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "去寺廟靜坐片刻感謝一路平安順遂。",
-          "nextPlace": "edu_temple",
+          "desc": "回家靜坐臨摹其中一頁。",
+          "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
       ]
@@ -1138,13 +1139,13 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天忍不住再去同一條路看看有沒有續集。",
+          "desc": "隔天忍不住再去同一條路看看還有沒有下文。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "去說書茶館把這段奇遇分享給大家聽。",
+          "desc": "去茶館將這件趣事說給友人聽。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -1204,14 +1205,14 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天忍不住再去同一條路看看有沒有續集。",
+          "desc": "隔天忍不住再去同一條路看看還有沒有下文。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "去說書茶館把這段奇遇分享給大家聽。",
-          "nextPlace": "mkt_teahouse",
+          "desc": "去驛館打聽遠方商路消息。",
+          "nextPlace": "mkt_inn",
           "wantMeet": "朋友"
         }
       ]
@@ -1226,13 +1227,13 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日繞去城郊桃林或河畔尋找新靈感。",
-          "nextPlace": "out_peach",
-          "wantMeet": "獨自"
+          "desc": "隔日約舊友到客棧再敘。",
+          "nextPlace": "mkt_inn",
+          "wantMeet": "朋友"
         },
         {
           "choice": "選項二",
-          "desc": "回家拿出舊紙筆畫下這難得的畫面。",
+          "desc": "回家把重逢的喜悅寫進隨手札記。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
@@ -1248,14 +1249,14 @@
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天特地帶上謝意去拜訪那位有緣人。",
-          "nextPlace": "mkt_inn",
+          "desc": "隔天約朋友一起走一趟那條小徑。",
+          "nextPlace": "out_bamboo",
           "wantMeet": "朋友"
         },
         {
           "choice": "選項二",
-          "desc": "去寺廟靜坐片刻感謝一路平安順遂。",
-          "nextPlace": "edu_temple",
+          "desc": "回家在舊圖上補畫這條清靜小路。",
+          "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
       ]
@@ -1263,22 +1264,22 @@
     {
       "id": "hm_58",
       "category": "奇遇",
-      "trigger": "被寫進說書段子",
+      "trigger": "被編成說書故事",
       "chronicle": "在茶館聽見自己當年的糗事被誇成英雄故事，又好笑又害羞。",
       "routineChange": "經過茶館門口會稍微加速或戴草帽。",
       "prelude": "那天出門前右眼皮跳了一下，原本以為只是沒睡飽沒太放在心上。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天忍不住再去同一條路看看有沒有續集。",
+          "desc": "隔天刻意從後巷繞過茶館。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "去說書茶館把這段奇遇分享給大家聽。",
-          "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "desc": "回家向家人說明當年實情。",
+          "nextPlace": "home_general",
+          "wantMeet": "家人"
         }
       ]
     },
@@ -1286,7 +1287,7 @@
       "id": "hm_59",
       "category": "奇遇",
       "trigger": "收穫一隻親人的駿馬",
-      "chronicle": "原本難馴的烈馬居然輕輕低頭蹭肩，從此成了最懂他的夥伴。",
+      "chronicle": "原本難馴的烈馬居然輕輕低頭蹭肩，從此成了最貼心的夥伴。",
       "routineChange": "每天傍晚固定去馬廄梳毛餵草。",
       "prelude": "微風裡彷彿帶著不一樣的氣息，連平常安靜的街角也顯得特別有趣。",
       "aftermaths": [
@@ -1308,20 +1309,20 @@
       "id": "hm_60",
       "category": "奇遇",
       "trigger": "見證雙虹掛江",
-      "chronicle": "一場大雨過後的絢麗雙虹，讓忙碌了很久的心瞬間被治癒。",
+      "chronicle": "一場大雨過後的絢麗雙虹，讓忙碌了很久的心一下子舒坦了。",
       "routineChange": "雨歇之後特別喜歡到高處望天邊。",
       "prelude": "誰也沒料到隨手幫的小忙或隨意轉的彎，竟藏著一段意外驚喜。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天特地帶上謝意去拜訪那位有緣人。",
-          "nextPlace": "mkt_inn",
-          "wantMeet": "朋友"
+          "desc": "隔天到河畔看看天色，盼著再見一次。",
+          "nextPlace": "out_river",
+          "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "去寺廟靜坐片刻感謝一路平安順遂。",
-          "nextPlace": "edu_temple",
+          "desc": "回家把雙虹的顏色記在畫紙角落。",
+          "nextPlace": "home_general",
           "wantMeet": "獨自"
         }
       ]
