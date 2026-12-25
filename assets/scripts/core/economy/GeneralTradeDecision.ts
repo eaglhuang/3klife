@@ -94,6 +94,8 @@ export interface TradeContext {
     listings: readonly MarketListing[];
     city: TradeCityProfile;
     goods: readonly TradeGoodRef[];
+    /** 已被掛單表或成交紀錄用過的掛單編號；商人新單會避開。 */
+    usedListingIds?: ReadonlySet<string>;
     /** 商人／NPC 補位的單價（缺省＝基準價乘城市係數；市場價格浮動由呼叫端注入）。 */
     unitPriceOf?: (good: TradeGoodRef) => number;
 }
@@ -219,10 +221,17 @@ export function buildNpcListings(
     const specialties = ctx.city.specialties.filter((id) => goodsById.has(id));
     const listings: TradeListingOffer[] = [];
     const unitPriceOf = (good: TradeGoodRef): number => ctx.unitPriceOf ? ctx.unitPriceOf(good) : merchantUnitPrice(good, ctx.city);
+    // 商人掛單編號帶季數；同季已用過（成交單仍在表內或紀錄內）就加序號，不重用。
+    const freshId = (base: string): string => {
+        const first = `${base}:s${ctx.season}`;
+        let id = first;
+        for (let n = 2; ctx.usedListingIds?.has(id); n++) id = `${first}.${n}`;
+        return id;
+    };
     for (const itemId of specialties) {
         const good = goodsById.get(itemId)!;
         listings.push({
-            id: `${sellerId}:${itemId}`,
+            id: freshId(`${sellerId}:${itemId}`),
             sellerId,
             itemId,
             count: params.merchantStockPerSpecialty,
@@ -234,7 +243,7 @@ export function buildNpcListings(
         for (let i = 0; i < supplementCount; i++) {
             const itemId = specialties[i % specialties.length];
             listings.push({
-                id: `${sellerId}:supp:${i}`,
+                id: freshId(`${sellerId}:supp:${i}`),
                 sellerId,
                 itemId,
                 count: params.merchantStockPerSpecialty,
