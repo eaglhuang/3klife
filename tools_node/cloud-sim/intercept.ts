@@ -44,7 +44,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
     const variant = arg('shield', 'now');
     const ctrl = new BattleController();
     await ctrl.loadData();
-    const atk = variant === 'A' ? 35 : variant === 'B' ? 30 : 0;
+    const atk = variant === 'A' ? 35 : variant === 'B' ? 30 : variant === 'D' ? 25 : 0;
     if (atk) { const sp = (ctrl as any).unitSpawner; sp.setTroopData({ ...sp.troopData, [TroopType.Shield]: { ...sp.troopData[TroopType.Shield], attack: atk } }); }
     let reflects = 0;
     const cfg = { ...generalConfig(generals[k % generals.length]), ultimateSlots: [], tacticSlots: [] };
@@ -61,12 +61,12 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         // 純化：敵將的天生虎符不配（玩家方沒有虎符）
         (ctrl as any).enemyNativeTally = null;
         if (real) {
-            ctrl.configureSortie({ commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }), cityTroops: unlimited ? 1000000 : STARTER_MILITARY.cityTroops, food: unlimited ? 1000000 : flag('late') ? STARTER_MILITARY.foodCap : STARTER_MILITARY.food });
+            ctrl.configureSortie({ commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }), cityTroops: unlimited ? 1000000 : Number(arg('citycap', String(STARTER_MILITARY.cityTroops))), food: unlimited ? 1000000 : flag('late') ? STARTER_MILITARY.foodCap : STARTER_MILITARY.food });
             if (!flag('late')) (ctrl as any).refillSortiePool = () => 0;
         }
         svc.battle.configureTurnLimit(rule.limit, rule.outcome, { judgement, showLimit: true });
         const c = ctrl as any;
-        if (!unlimited && !flag('late')) assertOfficialStart(ctrl, { sortie: real, player: { id: cfg.id, unit: pg }, enemy: { id: cfg.id, unit: eg }, enemyScale: 1 });
+        if (!unlimited && !flag('late') && !arg('citycap', '')) assertOfficialStart(ctrl, { sortie: real, player: { id: cfg.id, unit: pg }, enemy: { id: cfg.id, unit: eg }, enemyScale: 1 });
         const freeLanes = (depth: number, taken: Set<number>): number[] => Array.from({ length: GAME_CONFIG.GRID_LANES }, (_, i) => i).filter((l) => !ctrl.state.getCell(l, depth)?.occupantId && !c.combatResolver.isCellMovementBlocked(l, depth) && !taken.has(l));
         const pick = (l: number[]): number => l[Math.floor(rand() * l.length)];
         c.enemyAi.decideDeploy = (_s: unknown, food: number, count: number) => {
@@ -126,7 +126,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         let turn = 1;
         for (; turn <= rule.limit + 1 && !winner; turn += 1) {
             const count = real ? GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN : getAIDeployCount({ difficultyBonus: entry.difficultyBonus }, svc.battle.getSnapshot().turn);
-            if (!unlimited && !flag('late')) assertOfficialTurn(ctrl);
+            if (!unlimited && !flag('late') && !arg('citycap', '')) assertOfficialTurn(ctrl);
             const taken = new Set<number>();
             for (let i = 0; i < count; i += 1) {
                 const open = freeLanes(0, taken);
@@ -173,7 +173,7 @@ async function main(): Promise<void> {
         const generals = POOL.filter((id) => !isBossGuardGeneral(id, generalConfig(id).name));
         const games: any[] = []; let j = 0;
         for (let a = 0; a < 5; a += 1) for (let b = 0; b < 5; b += 1) {
-            if (only === 'shield' ? a !== 2 : only && !((a === 0 && b === 4) || (a === 4 && b === 0))) continue;
+            if (only === 'shield' ? a !== 2 && b !== 2 : only && !((a === 0 && b === 4) || (a === 4 && b === 0))) continue;
             for (let k = 0; k < n; k += 1, j += 1) {
                 if (j % W !== Number(arg('shard', '0'))) continue;
                 games.push(await play(RULES[1], a, b, k, seed + k * 25 + a * 5 + b, judgement, entry, generals, mode !== 'equal', mode === 'unlimited'));

@@ -19,8 +19,10 @@ export function ultNames(): Map<string, string> {
 }
 export function jobs(n: number, seed: number): Job[] {
     const fixed = process.argv.includes('--fixed'); const res: Job[] = [];
-    const ids = Array.from(ultNames().keys());
-    if (FORTY.length !== 40 || FORTY.some((f) => !ids.includes(f))) throw new Error('40 招清單對不上奧義表');
+    const only = (process.env.ULTS ?? '').split(',').filter(Boolean);
+    const all = Array.from(ultNames().keys());
+    const ids = only.length ? all.filter((i) => only.includes(i)) : all;
+    if (FORTY.length !== 40 || FORTY.some((f) => !all.includes(f))) throw new Error('40 招清單對不上奧義表');
     const byOwner = new Map<string, string[]>();
     for (const id of ids) { const o = fixed ? 'zhang-he' : id.slice(4).replace(/-\d$/, ''); byOwner.set(o, [...(byOwner.get(o) ?? []), id]); }
     for (const [owner, list] of byOwner) for (const [ln, lu] of Object.entries(LINEUPS)) for (const ult of [null, ...list]) {
