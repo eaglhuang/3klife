@@ -43,7 +43,8 @@ export interface TopBarLayout {
 
 export const MIN_TAP_PT = 44;
 const TOP_GAP_PT = 10;
-const SIDE_GAP_PT = 12;
+/** 右緣至少留 16 點（12/25 實機：返回鈕貼到螢幕右緣，離邊太近） */
+export const SIDE_GAP_PT = 16;
 const BTN_GAP_PT = 4;
 
 export function layoutTopBar(i: TopBarInput): TopBarLayout {
