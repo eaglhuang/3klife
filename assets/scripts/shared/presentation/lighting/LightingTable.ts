@@ -97,7 +97,7 @@ export function resolveLightingTarget(
     return { r: base.r * k, g: base.g * k, b: base.b * k, intensity: table.lightIntensity[phase] };
 }
 
-/** 深夜時某光源 tag 是否仍亮（客棧、酒館、戲館、賭坊、守夜處、路燈） */
+/** 深夜時某光源 tag 是否仍亮（客棧、酒樓、戲館、賭坊、守夜處、路燈） */
 export function isLightOnInDeepNight(table: LightingTable, tag: string): boolean {
     return table.deepNightLightTags.includes(tag);
 }

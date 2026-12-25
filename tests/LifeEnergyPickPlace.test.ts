@@ -93,7 +93,7 @@ export function createLifeEnergyPickPlaceSuite(): TestSuite {
         const zf = prof('zhang_fei');
         const love = resolvePickPlace({ profile: zf, scene: scene('mkt_tavern'), slot: 5, occupants: 0 });
         assert.equals('love', love.kind);
-        assert.equals(2, love.gestureChanceMul, '酒館有專屬酒罈道具');
+        assert.equals(2, love.gestureChanceMul, '酒樓有專屬酒罈道具');
         assert.equals(3, love.moodDelta);
         assert.equals(1, love.stayslots);
         const hate = resolvePickPlace({ profile: zf, scene: scene('gov_library'), slot: 3, occupants: 0, trait: 'Brave' });

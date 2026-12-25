@@ -147,7 +147,7 @@ for (let day = 1; day <= DAYS; day++) {
 // ── 中文輸出 ────────────────────────────────────────────────────────────
 const PLACE = {
     mil_barracks: '兵營', mil_arena: '演武場', mil_range: '靶場', mil_city: '城防', mil_granary: '糧倉', gov_office: '官署', gov_strategy: '軍議廳', gov_library: '藏書閣',
-    gov_hall: '議事堂', gov_stable: '馬廄', gov_vault: '府庫', mkt_tavern: '酒館', mkt_teahouse: '茶肆', mkt_inn: '客棧', mkt_street: '大街', mkt_smithy: '鐵匠鋪',
+    gov_hall: '議事堂', gov_stable: '馬廄', gov_vault: '府庫', mkt_tavern: '酒樓', mkt_teahouse: '茶肆', mkt_inn: '客棧', mkt_street: '大街', mkt_smithy: '鐵匠鋪',
     mkt_tailor: '布莊', mkt_bookshop: '書肆', mkt_pharmacy: '藥鋪', mkt_grocery: '雜貨鋪', mkt_clinic: '醫館', mkt_theater: '戲台', mkt_guild: '行會', mkt_pawn: '當鋪',
     mkt_carpenter: '木工坊', mkt_bath: '澡堂', edu_temple: '文廟', out_bamboo: '竹林', home_lord_mansion: '家中',
 };
