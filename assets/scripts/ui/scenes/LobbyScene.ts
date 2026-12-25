@@ -2265,7 +2265,7 @@ export class LobbyScene extends Component {
             onChanged: () => { this._refreshCityHub(); },
             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
             eventPage: {
-                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction),
+                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node)),
                 hide: () => this._academyEventPage.hide(),
             },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁

@@ -11,21 +11,26 @@ import { academyEventPageScreen, type AcademyEventPageAction, type AcademyEventP
 import { UxPage } from './UxPage';
 import { uxFrame, uxPortraitColumn } from './UxDraw';
 
+type UxPageFactory = (...args: ConstructorParameters<typeof UxPage>) => UxPage;
+
 export class AcademyEventPage {
     private _view: AcademyEventPageView | null = null;
     private _page: UxPage | null = null;
     private _onAction: ((action: AcademyEventPageAction) => void) | null = null;
+
+    /** createPage 只有測試會換（cc 替身畫不出 UxPage） */
+    constructor(private readonly _createPage: UxPageFactory = (...args) => new UxPage(...args)) {}
 
     public get shown(): boolean {
         return this._view !== null;
     }
 
     /** 顯示或更新畫面；父節點銷毀後會重建 */
-    public render(parent: Node, view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): void {
+    public render(parent: Node, view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void, bringToFront?: (node: Node) => void): void {
         this._onAction = onAction;
         this._view = view;
         if (!this._page || this._page.node.isValid === false) {
-            this._page = new UxPage(parent, 'AcademyEventPage', (s) => {
+            this._page = this._createPage(parent, 'AcademyEventPage', (s) => {
                 const v = this._view;
                 if (!v) return { frame: uxFrame(s.width, s.height, s.insets), items: [] };
                 return uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyEventPageScreen(width, height, v, insets));
@@ -39,6 +44,9 @@ export class AcademyEventPage {
             this._page.show();
         }
         this._page.render();
+        // 本頁節點只建一次：之後新建的修業頁會排在上面把它蓋住，所以每次顯示都抬到最上層
+        if (bringToFront) bringToFront(this._page.node);
+        else this._page.node.setSiblingIndex(parent.children.length - 1);
     }
 
     /** 收掉畫面（沒有要顯示的事件時）；沒開過就不做事 */

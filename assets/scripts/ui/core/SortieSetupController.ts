@@ -52,7 +52,7 @@ import {
     type SortieRosterRecord,
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
-import { battlePowerText, powerStatDisplay } from '../../core/systems/StatLayers';
+import { anyStatCapped, battleCapStarNote, battlePowerText, powerStatDisplay } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -348,8 +348,11 @@ export class SortieSetupController {
         }
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
-        texts.sortieCommander = t('sortie.commander', commander.name, powerStatDisplay(commander, 'lea', t) ?? '0');
-        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatDisplay(commander, 'str', t) ?? '0', powerStatDisplay(commander, 'int', t) ?? '0', powerStatDisplay(commander, 'lea', t) ?? '0', powerStatDisplay(commander, 'pol', t) ?? '0');
+        texts.sortieCommander = t('sortie.commander', commander.name, powerStatDisplay(commander, 'lea', t, 'star') ?? '0');
+        const star = (key: 'str' | 'int' | 'lea' | 'pol'): string => powerStatDisplay(commander, key, t, 'star') ?? '0';
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', star('str'), star('int'), star('lea'), star('pol'));
+        // 主將欄塞不下再一行（會壓到選主將鈕），說明放提示列；有其他提示時讓給其他提示
+        if (!texts.sortieNotice && anyStatCapped([commander])) texts.sortieNotice = battleCapStarNote(t);
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;
