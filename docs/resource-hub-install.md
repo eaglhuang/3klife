@@ -1,6 +1,13 @@
 # 資源管理器正式版：接上遊戲與退回
 
-給本機大地圖組。雲端只在倉庫副本上套用過下面的改法（型別檢查與單元測試），**倉庫裡的 `ServiceLoader.ts` 沒有改**，也沒有進過 Cocos 編輯器、打包或實機。
+**已接線（本機，1226）**：`ServiceLoader.initialize(hostNode)` 呼叫 `wireResourceHub()`，**預設仍是過渡版**。下面「在哪裡呼叫」起是雲端當時的建議改法，以程式為準。
+
+| 要做什麼 | 怎麼做 |
+|---|---|
+| 開正式版 | 網址加 `?resourceV2=1`；原生包把 `ResourceFinalBackend.ts` 的 `resourceSwitch.v2` 改 true |
+| 強制退回 | 網址加 `?resourceLegacy=1`（蓋過上面兩者） |
+| 清閒置 | 已掛：切場景 `sweep()`、記憶體警告 `trimIdle()`（引擎只在 iOS／Android 發） |
+| QA 量測 | 網址加 `?resourceStats=1`：數字有變就印 cacheStats／leakReport；主控台 `__resourceQA.baseline()`、`.print()`、`.trim()` |
 
 ## 在哪裡呼叫
 
