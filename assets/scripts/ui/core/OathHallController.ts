@@ -13,6 +13,7 @@ import { activePactOf, isSeveredPair, nemesesOf, type SwornState } from '../../c
 import type { BanquetResult } from '../../core/systems/WineBanquet';
 import type { FormPactResult, SeverResult } from '../../core/systems/SwornPact';
 import { fillOathArgs, type OathTextLookup } from '../../core/systems/MercenaryOath';
+import { ConfirmGate } from '../../core/systems/ConfirmGate';
 
 export const OATH_HALL_MAX_ROWS = 6;
 
@@ -55,6 +56,8 @@ export const OATH_HALL_TEXTS = {
     noteBanquetOk: '與 {0} 共飲{1}，好感 +{2}（現為 {3}）',
     noteBanquetNoWine: '沒有{0}',
     noteBanquetSevered: '已割袍斷義，無法同席宴飲',
+    noteBanquetFull: '好感已滿，這瓶酒先留著',
+    noteBanquetConfirm: '再按一次，與 {0} 共飲{1}',
     noteSeverOk: '拔劍割袍：{0} 與 {1} 恩斷義絕，好感鎖死 {2}',
     noteSeverNotSworn: '雙方不在同一盟約，無從割袍斷義',
     noteFailed: '操作失敗，請稍後再試',
@@ -81,6 +84,8 @@ export interface OathHallCandidate {
 }
 
 export interface OathHallDeps {
+    /** 確認防穿過用的時鐘；只有測試需要換 */
+    now?: () => number;
     lead: () => string | null;
     nameOf: (id: string) => string;
     candidates: () => OathHallCandidate[];
@@ -109,7 +114,11 @@ export class OathHallController {
     /** QA 探針：最近一次操作的結果文案 */
     public lastNotice = '';
 
-    constructor(private readonly deps: OathHallDeps) {}
+    private readonly _gate: ConfirmGate;
+
+    constructor(private readonly deps: OathHallDeps) {
+        this._gate = new ConfirmGate({ now: deps.now ? () => deps.now!() : undefined });
+    }
 
     private t(key: OathHallTextKey, ...args: Array<string | number>): string {
         return oathHallText(this.deps.lookup, key, ...args);
@@ -124,6 +133,7 @@ export class OathHallController {
     reset(): void {
         this._selected = [];
         this._notice = '';
+        this._gate.cancel();
     }
 
     selectedIds(): readonly string[] {
@@ -134,6 +144,7 @@ export class OathHallController {
     select(index: number): void {
         const row = this.rows()[index];
         if (!row) return;
+        this._gate.cancel();
         const at = this._selected.indexOf(row.id);
         if (at >= 0) this._selected.splice(at, 1);
         else if (this._selected.length < this.deps.config().pact.maxMembers - 1) this._selected.push(row.id);
@@ -144,6 +155,7 @@ export class OathHallController {
     }
 
     cycleWine(): void {
+        this._gate.cancel();
         this._wineIndex = (this._wineIndex + 1) % WINE_IDS.length;
     }
 
@@ -188,10 +200,18 @@ export class OathHallController {
         const guest = this._selected[0];
         if (!guest) { this.say(this.t('noteNeedPartner')); return false; }
         const wine = this.currentWine();
+        if (this.deps.affinity(lead, guest) >= 100) { this.say(this.t('noteBanquetFull')); return false; }
+        // 會扣酒的才要確認；缺酒、已割袍直接讓規則回原因
+        if (this.wineCount(wine) > 0 && !isSeveredPair(this.deps.sworn(), lead, guest)) {
+            const press = this._gate.press(`banquet|${wine}|${guest}`);
+            if (press === 'ignored') return false;
+            if (press === 'armed') { this.say(this.t('noteBanquetConfirm', this.deps.nameOf(guest), this.wineName(wine))); return false; }
+        }
         const result = await this.deps.banquet(wine, lead, guest);
         if (!result.ok) {
             this.say(result.reason === 'severed-pair' ? this.t('noteBanquetSevered')
                 : result.reason === 'no-wine' ? this.t('noteBanquetNoWine', this.wineName(wine))
+                : result.reason === 'affinity-full' ? this.t('noteBanquetFull')
                     : this.t('noteFailed'));
             return false;
         }
