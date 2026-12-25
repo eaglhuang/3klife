@@ -293,6 +293,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     api: AcademyApi;
     /** 有進行中（未結業）的修業 */
     isActive(): boolean;
+    /** 這位子嗣正任內政主事：卸下前不能入學 */
+    isGovernor?(childId: string): boolean;
     /** 狀態變動時通知宿主更新大廳入口（可選） */
     onChanged?(): void;
     /** PROG-2-9190 打斷點彈窗宿主（學府打斷宿主，見 academy-interrupt-screen）；沒有時用修業畫面的占位框 */
@@ -864,7 +866,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const tokens = this._deps.tokensLeft();
         const needToken = !!child && elig.yearsShort === 0 && tokens <= 0;
         const blockReason = child ? enrollBlockReason({ age: child.age ?? 0, tokens, mentorCount: chosen.length }) : null;
-        const blockNotice = blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
+        const governing = !!child && this._deps.isGovernor?.(child.id) === true;
+        const blockNotice = governing ? this._t('enroll.err.governor')
+            : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
             : blockReason === 'no_token' ? this._t('enroll.need_token_season')
             : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
@@ -892,7 +896,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             tokens,
             needToken,
             notice: this._notice || blockNotice,
-            canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
+            canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive() && !governing,
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };
     }
@@ -936,6 +940,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._deps.isActive()) { this._failEnroll(this._t('enroll.err.active')); return false; }
         const elig = this.eligibility(child);
         if (elig.yearsShort > 0 && !opts.qa) { this._failEnroll(this._t('enroll.err.too_young', elig.yearsShort)); return false; }
+        if (this._deps.isGovernor?.(child.id)) { this._failEnroll(this._t('enroll.err.governor')); return false; }
         if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
         const cards = this._chosenMentors();
         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }

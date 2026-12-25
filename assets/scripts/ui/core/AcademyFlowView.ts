@@ -91,6 +91,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.enroll.err.no_token": "本季入學令已用完，下一季開頭會再補發一枚",
     "ui.academy.flow.enroll.err.active": "已有進行中的修業，請先回到修業畫面",
     "ui.academy.flow.enroll.err.no_mentor": "沒有可用的教官",
+    "ui.academy.flow.enroll.err.governor": "正任內政主事，卸下後才能入學",
     "ui.academy.flow.enroll.err.failed": "入學失敗：{0}",
     "ui.academy.flow.enroll.err.save": "存檔失敗，入學未成立",
     "ui.academy.flow.sess.turn": "第 {0} / {1} 回合",

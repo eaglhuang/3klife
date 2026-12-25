@@ -2415,6 +2415,7 @@ export class LobbyScene extends Component {
             // 存檔（save.write）、36 回合任務推進（task.advance）、世界種子（rng.issueSeed）一律走共通 API（PROG-2-9215）
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
+            isGovernor: (childId) => session.governanceAssignments.some((a) => a.generalUid === childId),
             onChanged: () => { this._refreshCityHub(); },
             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
             eventPage: {
