@@ -50,3 +50,11 @@
 | 市井商路 | 商隊鈴 | 十種貨品 | `assets/resources/life/skill-art/street_stall.png` |
 | 市井商路 | 當票 | 當鋪往來 | `assets/resources/life/skill-art/appraisal.png` |
 | 市井商路 | 行會牙牌 | 行會事件 | `assets/resources/life/skill-art/play/jade_finished.png` |
+
+# 友誼懷念館需要的圖
+
+| 用途 | 目前借用 |
+|---|---|
+| 碑上與立碑分鏡的兩人信物 | 道具、技藝圖（`skills/spear_drill`、`item_bamboo_slips`、`skills/flute`、婚禮合卺杯、`gear_wood_hairpin`、`work_carpentry_2`） |
+| 背影（分鏡第五鏡、內頁末段） | Q 版或立繪壓成剪影，沒有真的背影圖 |
+| 相識、同行、爭吵、最後的場景 | 借用大地圖與內政背景，不是專畫的記憶畫面 |

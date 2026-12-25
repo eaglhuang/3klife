@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>友誼懷念館 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf7eacc,#f7efdd8c 45%,#efe3c9e0)}
+.sc{filter:saturate(.55) brightness(1.12) blur(1px);inset:-4px}
+.wt{position:absolute;left:var(--sl);top:var(--st);font-size:22px;letter-spacing:.14em;z-index:5}
+/* 碑：白瓷面＋石座，名字直書 */
+.stele{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px 14px;--k:1}
+.stele::after{content:"";position:absolute;left:-8%;right:-8%;bottom:-20px;height:18px;border-radius:5px 5px 9px 9px;background:linear-gradient(#e6ddc8,#bfb193 60%,#9d8f72);box-shadow:0 10px 14px #4a3a1c44}
+.stele .keep{width:58%;max-height:42%;object-fit:contain;filter:drop-shadow(0 5px 4px #4a3a1c55)}
+.names{display:flex;flex-direction:row-reverse;justify-content:center;gap:14px}
+.names>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.names b{writing-mode:vertical-rl;letter-spacing:.2em;font-size:19px;line-height:1.1}
+.names .gone .head{filter:grayscale(.85) brightness(1.08)}
+.lampdot{width:34px;position:absolute;top:-24px;right:-8px}
+.tmp{font-style:normal;font-size:12px;letter-spacing:.1em;padding:1px 8px;border-radius:9px;background:#fffdf4d9;color:#6b5a34;box-shadow:0 0 0 1px var(--gold)}
+/* 甲：碑廊 */
+.rows{position:absolute;left:0;right:0;top:calc(var(--st) + 52px);bottom:calc(var(--sb) + 74px);overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,150px));justify-content:center;align-content:start;gap:44px 34px;padding:28px 0 34px;-webkit-mask-image:linear-gradient(#0000,#000 24px,#000 calc(100% - 24px),#0000)}
+.rows .stele{height:232px}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;letter-spacing:.2em;color:var(--soft)}
+/* 甲：碑內頁，往下慢慢看 */
+.page{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:calc(var(--st) + 6px) 26px calc(var(--sb) + 96px);display:flex;flex-direction:column;align-items:center;gap:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - var(--sb) - 110px),#0000 calc(100% - var(--sb) - 56px))}
+.page::-webkit-scrollbar,.rows::-webkit-scrollbar{display:none}
+.page .stele{flex:none;width:190px;height:270px;margin:8px 0 14px}
+.mem{flex:none;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.mem h3{margin:0;font-size:19px;letter-spacing:.3em;display:flex;align-items:center;gap:12px}
+.mem h3::before,.mem h3::after{content:"";width:44px;height:1px;background:var(--gold)}
+.mem .pic{width:100%;height:132px;border-radius:14px;background-size:cover;background-position:50% 65%;box-shadow:0 0 0 1.5px var(--gold),0 8px 14px #4a3a1c33;filter:sepia(.25) saturate(.8)}
+.mem p{margin:0;font-size:15px}
+.side{display:flex;align-items:flex-end;gap:6px;opacity:.9}.side img{height:120px}
+/* 乙：一次一座，左右換；記憶一段一段翻 */
+.solo2 .lamp{position:absolute;left:50%;top:40%;width:150%;height:70%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff6d8e6,#fff0c200)}
+.hang{position:absolute;right:calc(var(--sr) + 4px);top:var(--st);height:110px;filter:drop-shadow(0 0 16px #ffd56a)}
+.track{position:absolute;left:0;right:0;top:calc(var(--st) + 40px);bottom:calc(var(--sb) + 112px)}
+.track .stele{position:absolute;left:50%;top:50%;width:min(60vw,36vh);height:min(100% - 34px,400px);transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .7s;transform:translate(-50%,-50%)}
+.track .stele .names b{font-size:26px}.track .stele .keep{max-height:36%}
+.frag{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:var(--st) 26px calc(var(--sb) + 80px);text-align:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+.frag.on{opacity:1;visibility:visible}
+.frag .pic{width:min(100%,520px);flex:0 1 320px;min-height:0;border-radius:18px;background-size:cover;background-position:50% 60%;box-shadow:0 0 0 1.5px var(--gold),0 12px 22px #4a3a1c40;filter:sepia(.22) saturate(.8);position:relative}
+.frag .pic .side{position:absolute;right:8px;bottom:0}
+.frag h3{margin:0;font-size:26px;letter-spacing:.4em;text-indent:.4em}.frag p{margin:0;font-size:16px}
+.dots{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 80px);display:flex;justify-content:center;gap:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#b9a97f66}.dots i.y{background:var(--gold)}
+/* 忌季小卡、低調提示 */
+.card{position:absolute!important;left:50%;bottom:calc(var(--sb) + 84px);transform:translate(-50%,16px);width:min(330px,86vw);padding:18px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;visibility:hidden;transition:.6s;z-index:40}
+.card.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.card img.wine{height:74px}.card .row{display:flex;gap:18px;margin-top:4px}
+.note{position:absolute!important;right:var(--sr);top:var(--st);z-index:20}
+/* 立碑分鏡：安靜、慢、沒有金光 */
+.rite{background:#131b20;color:#eee4cc;transition-duration:1s}
+.sh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:var(--st) 30px calc(var(--sb) + 90px);text-align:center;opacity:0;transition:opacity 1.2s}
+.rite.cut .sh,.rite.cut .sh *{transition:none!important}
+.rite[data-shot="1"] .s1,.rite[data-shot="2"] .s2,.rite[data-shot="3"] .s3,.rite[data-shot="4"] .s4,.rite[data-shot="5"] .s5,.rite[data-shot="6"] .s6{opacity:1}
+.s1 .flame{width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,#ffe2a0cc,#ffc96a33 55%,#0000);display:grid;place-items:center;transform:scale(.2);transition:transform 2.6s ease-out}
+.s1 .flame img{height:190px}.rite[data-shot="1"] .flame{transform:scale(1)}
+.s2 .table{display:flex;gap:24px;align-items:flex-end;padding:0 26px 6px;border-bottom:3px solid #6d5236;box-shadow:0 14px 20px -12px #000}
+.s2 .table img{height:110px;filter:drop-shadow(0 8px 6px #000a)}
+.sh .pic{width:min(100%,460px);height:min(34vh,250px);border-radius:8px;background-size:cover;background-position:50% 60%;filter:sepia(.45) brightness(.82);-webkit-mask-image:radial-gradient(120% 110% at 50% 50%,#000 55%,#0000 78%)}
+.sh p{margin:0;font-size:19px;letter-spacing:.2em}
+.s5 .shade{height:min(30vh,210px);filter:brightness(0) invert(62%) sepia(20%);opacity:.7}
+.side img{filter:brightness(0) sepia(1);opacity:.6}
+.s6 .stele{width:200px;height:min(290px,56vh);color:var(--ink)}
+.s6 .names b{clip-path:inset(0 0 100% 0);transition:clip-path 2.6s ease-in .5s}.rite[data-shot="6"] .s6 .names b{clip-path:inset(0)}
+.s6 .yr{font-size:15px;letter-spacing:.2em;margin-top:14px}
+.rite .act .btn{color:var(--ink)}.rite .act .take{display:none}.rite[data-shot="6"] .take{display:inline-flex}.rite[data-shot="6"] .skip{display:none}
+@media (orientation:landscape){
+ .rows{grid-template-columns:repeat(4,minmax(0,142px));gap:40px 30px;top:calc(var(--st) + 36px);bottom:calc(var(--sb) + 10px);left:64px}.rows .stele{height:206px}
+ .page{padding:14px 70px calc(var(--sb) + 116px) 330px;gap:16px}
+ .page .stele{position:absolute;left:110px;top:30px;width:170px;height:236px}
+ .track{top:28px;bottom:calc(var(--sb) + 26px)}.track .stele{width:34vh;height:calc(100% - 40px)}.track .stele .names b{font-size:20px}
+ .frag{flex-direction:column;gap:8px;padding:20px 160px calc(var(--sb) + 40px)}.frag .pic{width:100%;flex:1 1 0}.frag h3{font-size:20px}
+ .dots{bottom:calc(var(--sb) + 18px)}
+ .card{gap:6px;padding:12px 16px 16px}.card img.wine{height:52px}
+ .sh{gap:10px;padding:20px 160px calc(var(--sb) + 20px)}.sh .pic{height:48vh}.s5 .shade{height:42vh}
+ .s6{flex-direction:row;gap:36px}.s6 .stele{height:66vh}
+}
+</style></head><body><div class="app"></div>
+<script id="imgs" type="application/json">{"hall":"C/gov_dais@900","gdn":"C/home_garden@900","meet":"C/out_orchard@720","street":"C/mkt_street@720","save":"C/mil_ground@720","oath":"C/home_general@720","walk":"C/out_river@720","talk":"C/mkt_teahouse@720","end":"C/out_steppe@720",
+"lamp":"F/lantern","wine":"I/item_dukang_wine","cup":"D/wedding_wine_cup","flute":"S/flute","shield":"S/spear_drill","box":"W/work_carpentry_2","slips":"I/item_bamboo_slips","pin":"I/gear_wood_hairpin",
+"zl":"Q/zhao_yun_qhead@128","hz":"Q/huang_zhong_qhead@128","zy":"Q/zhou_yu_qhead@128","xq":"Q/xiao_qiao_qhead@128","ls":"Q/lu_su_qhead@128","dq":"Q/da_qiao_qhead@128","sc":"V/sun_ce_avatar@128","gn":"Q/gan_ning_qhead@128",
+"czl":"H/zhao_yun_chibi@200","cxq":"B/xiao_qiao_bust@300","cdq":"H/da_qiao_chibi@260","cgn":"H/gan_ning_chibi@200"}</script>
+<script src="kit.js"></script>
+<script>
+// 展示用假資料。gone＝先走的人；留下的人在前。缺的紀錄整行不顯示（第 4 座沒有爭吵紀錄）。
+const M=[
+{a:['趙雲','zl','czl'],b:['黃忠','hz'],bond:'結義',keep:['shield','slips'],from:3,five:14,to:27,
+ meet:'第 3 季・同隊出征',walk:'同場 31 戰・互救 4 次',talk:'吵過 3 次・和好 3 次',end:'第 27 季・黃忠病逝',top:'第 11 季・兵危之際合攻脫困',fresh:true},
+{a:['小喬','xq','cxq'],b:['周瑜','zy'],bond:'姻緣',keep:['flute','cup'],from:5,five:12,to:24,meet:'第 5 季・街上初見',walk:'節慶同遊 6 次',talk:'吵過 2 次・和好 2 次',end:'第 24 季・周瑜病逝',bg:'street',top:'第 12 季・喜堂成親'},
+{a:['大喬','dq','cdq'],b:['孫策','sc'],bond:'姻緣',keep:['pin','cup'],from:2,five:8,to:13,meet:'第 2 季・皖城相識',walk:'出巡同行 3 次',talk:'吵過 1 次・和好 1 次',end:'第 13 季・孫策遇害',top:'第 8 季・喜堂成親'},
+{a:['甘寧','gn','cgn'],b:['魯肅','ls'],bond:'結義',keep:['box','slips'],from:9,five:18,to:22,meet:'第 9 季・酒樓對飲',walk:'同場 12 戰',talk:'',end:'第 22 季・魯肅病逝',top:'第 18 季・結義堂立誓'}];
+const EMPTY=location.hash.split(',')[2]==='empty';
+const names=m=>`<div class="names"><div class="gone">${head(m.b[1],'',{h:46})}<b>${m.b[0]}</b></div><div>${head(m.a[1],'',{h:46})}<b>${m.a[0]}</b></div></div>`;
+const stele=(m,i,tag='button')=>`<${tag} class="stele" data-pc="panel" ${tag==='button'?`data-m="${i}" aria-label="${m.a[0]}與${m.b[0]}的碑"`:''}>${names(m)}${img(m.keep[0],'keep')}</${tag}>`;
+const MEM=m=>[['相識',m.bg||'meet',m.meet],['同行','walk',m.walk],['爭吵與和好','talk',m.talk],['最後','end',m.end]].filter(x=>x[2]);
+let app;
+// 立碑分鏡（約 25 秒，略過直接到石碑）
+function rite(i,after,label='回館'){const m=M[i],o=document.createElement('div');o.className='ov rite';
+ o.innerHTML=`<div class="sh s1"><div class="flame">${img('lamp')}</div></div>
+ <div class="sh s2"><div class="table">${img(m.keep[0])}${img(m.keep[1])}</div><em class="tmp">暫代圖</em></div>
+ <div class="sh s3"><div class="pic" data-bg="${m.bg||'meet'}"></div><p>第 ${m.from} 季（示意）</p></div>
+ <div class="sh s4"><div class="pic" data-bg="${m.bond==='結義'?'save':'oath'}"></div><p>${m.top}（示意）</p></div>
+ <div class="sh s5">${img(m.a[2],'shade')}<em class="tmp">暫代圖</em><p class="ph" style="color:#c9bfa6">（台詞待補）</p></div>
+ <div class="sh s6">${stele(m,i,'div')}<div class="yr">第 ${m.from} 季　至　第 ${m.to} 季（示意）</div></div>
+ ${backBtn('')}<div class="act">${btn('sub','略過','','skip')}${btn('sub',label,'','take')}</div>`;
+ app.append(o);skin(o);void o.offsetWidth;const p=play(o,[900,3000,4000,5000,5000,4000]);
+ const close=()=>{p.stop();setTimeout(()=>o.remove(),1100)};$('.back',o).onclick=close;$('.skip',o).onclick=()=>p.skip();$('.take',o).onclick=()=>{if(p.fresh())return;close();after&&after()}}
+// 忌季來訪：一張小卡，可略過，錯過不懲罰
+function visit(scr,open){const m=M[1],c=$('.card',scr);c.innerHTML=`${head(m.a[1],m.a[0],{h:54})}${img('wine','wine')}<div class="ph">忌季・帶酒來看${m.b[0]}</div><div class="ph">（台詞待補）</div><div class="row">${btn('capsule','略過','vSkip')}${btn('capsule','去看看','vGo')}</div>`;c.dataset.pc='panel';skin(scr);c.classList.add('on');
+ $('#vSkip',scr).onclick=()=>c.classList.remove('on');$('#vGo',scr).onclick=()=>{c.classList.remove('on');open(1)}}
+const frame=(scene,extra)=>`<div class="bg sc" data-bg="${scene}"></div><div class="wash"></div>${extra}`;
+
+// ───────── 甲：碑廊，一排排小碑；點進去往下慢慢看 ─────────
+function runA(a){app=a;let cur=0,visited=false;
+ a.innerHTML=lobbyScr('home','祠堂','lamp')+`<section class="scr" id="hall">${frame('gdn','<div class="wt">友誼懷念館</div>')}${EMPTY?'<div class="empty">這裡還很安靜。</div>':'<div class="rows"></div>'}${backBtn('hBack')}<div class="act"></div><div class="card" data-pc="panel"></div></section><section class="scr" id="in"></section>`;
+ const draw=()=>{if(EMPTY)return;$('.rows').innerHTML=M.map((m,i)=>stele(m,i)).join('');skin($('.rows'));
+  $$('.rows .stele').forEach(s=>s.onclick=()=>{const i=+s.dataset.m;M[i].fresh?watch(i):open(i)});
+  const f=M.findIndex(m=>m.fresh);const act=$('#hall .act');act.innerHTML=f>=0?btn('sub','看新立的碑','go'):'';skin(act);if($('#go'))$('#go').onclick=()=>watch(f)};
+ const call=()=>{if(!visited&&!EMPTY&&!M.some(m=>m.fresh)){visited=true;visit($('#hall'),open)}};
+ const watch=i=>rite(i,()=>{M[i].fresh=false;draw();setTimeout(call,900)});
+ function open(i){cur=i;const m=M[i],s=$('#in');s.innerHTML=frame('hall',`<div class="page">${stele(m,i,'div')}
+   ${MEM(m).map(([t,k,x])=>`<div class="mem"><h3>${t}</h3><div class="pic" data-bg="${k}"></div><p>${x}（示意）</p></div>`).join('')}
+   <div class="side">${img(m.a[2])}</div><em class="tmp">暫代圖</em><div class="ph">（台詞待補）</div></div>${backBtn('iBack')}<div class="act">${btn('sub','重看立碑','again')}</div>`);skin(s);$('.page',s).scrollTop=0;show('in');
+  $('#iBack').onclick=()=>show('hall');$('#again').onclick=()=>rite(i,null,'回碑前')}
+ draw();$('#homeGo').onclick=()=>show('hall');$('#hBack').onclick=()=>{$('.card').classList.remove('on');show('home')};show('hall')}
+
+// ───────── 乙：燈下一次一座；記憶一段一段翻 ─────────
+function runB(a){app=a;let at=0,k=0,visited=false;
+ a.innerHTML=lobbyScr('home','祠堂','lamp')+`<section class="scr solo2" id="hall">${frame('hall',`<div class="lamp"></div><img class="hang" src="${src('lamp')}" alt=""><div class="wt">友誼懷念館</div>`)}${EMPTY?'<div class="empty">這裡還很安靜。</div>':'<div class="track"></div><div class="dots"></div>'}${backBtn('hBack')}<div class="act"></div><div class="card" data-pc="panel"></div></section><section class="scr solo2" id="in"></section>`;
+ if(!EMPTY){$('.track').innerHTML=M.map((m,i)=>stele(m,i)).join('');skin($('.track'));
+  $$('.track .stele').forEach(s=>s.onclick=()=>{const i=+s.dataset.m;i!==at?go(i):M[i].fresh?watch(i):open(i)});swipe($('.track'),d=>go(Math.max(0,Math.min(M.length-1,at+d))))}
+ function go(i){at=i;if(EMPTY)return;$$('.track .stele').forEach((s,j)=>{const o=j-i;s.style.transform=`translate(calc(-50% + ${o*78}%),-50%) scale(${o?.7:1})`;s.style.zIndex=o?1:2;s.style.opacity=Math.abs(o)>1?0:o?.45:1;s.style.pointerEvents=Math.abs(o)>1?'none':''});
+  $('.dots').innerHTML=M.map((_,j)=>`<i class="${j===i?'y':''}"></i>`).join('');
+  const act=$('#hall .act');act.innerHTML=btn('sub',M[i].fresh?'看立碑':'走近','go');skin(act);
+  $('#go').onclick=()=>M[i].fresh?watch(i):open(i)}
+ const watch=i=>rite(i,()=>{M[i].fresh=false;go(i);setTimeout(()=>{if(!visited){visited=true;visit($('#hall'),open)}},900)});
+ function open(i){const m=M[i],L=MEM(m);k=0;go(i);const s=$('#in');
+  s.innerHTML=frame('hall',`<div class="lamp"></div>${L.map(([t,key,x],j)=>`<div class="frag"><h3>${t}</h3><div class="pic" data-bg="${key}">${j===L.length-1?`<span class="side">${img(m.a[2])}<em class="tmp">暫代圖</em></span>`:''}</div><p>${x}（示意）</p>${j===L.length-1?'<p class="ph">（台詞待補）</p>':`<div class="who">${head(m.a[1],m.a[0])}　${head(m.b[1],m.b[0])}</div>`}</div>`).join('')}<div class="dots"></div>${backBtn('iBack')}<div class="act"></div>`);skin(s);
+  const turn=j=>{k=j;$$('.frag',s).forEach((f,n)=>f.classList.toggle('on',n===j));$('.dots',s).innerHTML=L.map((_,n)=>`<i class="${n===j?'y':''}"></i>`).join('');
+   const last=j===L.length-1,act=$('.act',s);act.innerHTML=btn('sub',last?'重看立碑':'再往下','nx');skin(act);$('#nx').onclick=()=>last?rite(i,null,'回碑前'):turn(j+1)};
+  turn(0);flip=d=>turn(Math.max(0,Math.min(L.length-1,k+d)));
+  $('#iBack').onclick=()=>show('hall');show('in')}
+ let flip=()=>{};swipe($('#in'),d=>$('#in').classList.contains('on')&&flip(d));
+ go(0);$('#homeGo').onclick=()=>show('hall');$('#hBack').onclick=()=>{$('.card').classList.remove('on');show('home')};show('hall')}
+boot('② 友誼懷念館',{a:{title:'碑廊',run:runA},b:{title:'燈下一座',run:runB},extra:v=>`<a href="#${v},,${EMPTY?'':'empty'}">${EMPTY?'有碑':'空館'}</a>`});
+</script></body></html>
