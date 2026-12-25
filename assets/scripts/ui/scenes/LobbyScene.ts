@@ -8,6 +8,7 @@ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
+import { redrawsOnResize } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -494,7 +495,7 @@ import { workDisplayName } from '../../core/life/LifeWorks';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
-import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, restoreDs3RightColumn, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
+import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
 import { lineageTreeViewModelFor } from '../components/lineage/LineagePagesView';
 import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
 import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
@@ -4106,11 +4107,8 @@ export class LobbyScene extends Component {
         await panels.mountOnboarding();
         // The tutorial is the first thing a new player sees: rebuild it in place on a rotation, then re-apply the
         // step from the session state (refreshOnboarding), so the step is not reset and no step is skipped
-        const tutorial = panels.onboardingHost?.node.getComponent(UIScreenPreviewHost);
-        if (tutorial) {
-            tutorial.rebuildWhileVisible = true;
-            tutorial.onOrientationRebuilt = () => { this._getOpeningPanels().refreshOnboarding(); };
-        }
+        // Chained behind the mount's own handler: that one binds the new "next" button after the rebuild
+        rebuildOnRotate(panels.onboardingHost?.node.getComponent(UIScreenPreviewHost), () => { this._getOpeningPanels().refreshOnboarding(); });
     }
 
     private async _mountOpeningLetter(): Promise<void> {
@@ -6645,7 +6643,19 @@ export class LobbyScene extends Component {
             if (this._rewardScreen?.isOpen) names.push('RewardScreen');
             // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
             if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
-            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, (name) => this._hostRebuildsOnRotate(name)) : this._hallMountsDone && isHallIdle(names);
+            // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
+            // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
+            const redrawing = new Set<string>();
+            for (const child of this._overlayChildren()) {
+                if (!child.activeInHierarchy || !redrawsOnResize(child) || redrawing.has(child.name)) continue;
+                redrawing.add(child.name);
+                names.push(child.name);
+            }
+            const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
+            // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
+            const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
+            if (to && this._hallMountsDone && allRedraw) return true;
+            return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
         });
     }
 
@@ -9372,7 +9382,21 @@ export class LobbyScene extends Component {
         const general = this._characterDs3General;
         if (!hostNode || !general) return;
         const stage = services().session.displayStage;
-        const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage);
+        this._refreshCharacterDs3ExpertView(hostNode); // 先建好，下面排版時直拿才收得掉
+        const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage, {
+            onBack: () => this._detailPanel?.requestClose(),
+            onFindPerson: () => {
+                this._detailPanel?.hide();
+                void openStreetFindPerson(this.node);
+            },
+            // 直拿左區蓋滿畫面：原本疊在上面的六角圖與專家鈕只屬於右欄，一起收起來
+            onLayout: (portrait) => {
+                for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
+                    const node = hostNode.getChildByName(name);
+                    if (node) node.active = !portrait && this._characterDs3ActiveTab === 'Bloodline';
+                }
+            },
+        });
         // 命分頁預設改畫傳承 7 格（取代舊 14 人樹；PROG-2-10688）
         showDs3LineageTreePage(panel, lineageTreeViewModelFor(general), key => services().i18n.t(key), shown => this._refreshDetailFindButton(shown));
         panel.onCardPeek = (view) => this._showToast(`${view.title}：${view.tendency}`);
@@ -9382,7 +9406,6 @@ export class LobbyScene extends Component {
             generalId: general.id,
             line: popupSpeakerLine('bloodline-tree', popupVoiceOf(general), key => services().i18n.t(key)),
         }, BLOODLINE_SPEAKER_PLACEMENT);
-        this._refreshCharacterDs3ExpertView(hostNode);
         for (const name of [FACTOR_HEX_NODE_NAME, 'btnGeneralJournal', 'btnSoulInject', JOB_CHANGE_ENTRY_NODE_NAME, GALLERY_ENTRY_NODE_NAME, TOTAL_TP_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
             hostNode.getChildByName(name)?.setSiblingIndex(hostNode.children.length - 1);
         }
@@ -9436,12 +9459,12 @@ export class LobbyScene extends Component {
         const onBloodline = this._characterDs3ActiveTab === 'Bloodline';
         const tree = hostNode?.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME);
         if (tree) tree.active = onBloodline;
+        for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
+            const node = hostNode?.getChildByName(name);
+            if (node) node.active = onBloodline;
+        }
+        // 左區排版時會依直橫再收放上面兩個節點，所以放在它們之後
         if (onBloodline) this._refreshCharacterDs3BloodlineTree();
-        else if (hostNode) restoreDs3RightColumn(hostNode);
-        const factorHex = hostNode?.getChildByName(FACTOR_HEX_NODE_NAME);
-        if (factorHex) factorHex.active = onBloodline;
-        const expertButton = hostNode?.getChildByName(EXPERT_VIEW_NODE_NAME);
-        if (expertButton) expertButton.active = onBloodline;
         // 能力頁的左側側欄（武將日誌、版本圖鑑、禮物、調職、志願、總 TP…）在命分頁不屬於這一頁，收起來讓傳承／道場左欄撐滿
         if (onBloodline !== this._ds3StatsSideHidden) {
             for (const name of ['btnGeneralJournal', 'btnSoulInject', GALLERY_ENTRY_NODE_NAME, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, TOTAL_TP_NODE_NAME]) {
