@@ -392,7 +392,7 @@ import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCel
 import { PRISON_PAGE_SIZE } from '../core/PrisonCellController';
 import { dressPortraitPopup } from '../core/PortraitPopupSkin';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
-import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
+import { buildLobbyScout, ScoutPanelController, type LobbyScout, scoutTroopsOf } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
@@ -7834,7 +7834,7 @@ export class LobbyScene extends Component {
             writeSlots: (generalId, slots) => services().session.setGeneralTacticSlots(generalId, slots),
             rebuild,
         });
-        const result = this._scoutPanel.ask(rebuild(), hooks, quick?.gate ?? null);
+        const result = this._scoutPanel.ask(rebuild(), hooks, quick?.gate ?? null, scoutTroopsOf(leadId ? services().session.getSortieInput(leadId) : null, encounter));
         host.node.active = true;
         this._bringNodeToFront(host.node);
         if (host.binder) {
