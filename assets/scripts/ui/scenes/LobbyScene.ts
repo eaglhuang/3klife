@@ -8581,8 +8581,12 @@ export class LobbyScene extends Component {
         // 季報換季時只收信箱、不開窗，不進排隊
         if (openChronicle) this._openSeasonChronicle('season-advance');
         // 成長小事要查詢才知道有沒有：查完才排隊，避免空排或跟別的窗疊在一起
+        // 查詢期間旗標要舉著，不然典禮補開會搶在年度總結前面；查成查敗、排好或出錯都要放掉
+        this._seasonFlowPending = true;
         const growth = this._childGrowthPopup?.hasPending() ?? Promise.resolve(false);
-        void growth.catch(() => false).then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); });
+        void growth.catch(() => false)
+            .then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); })
+            .finally(() => { this._seasonFlowPending = false; });
     }
 
     private _runAutoPopups(alreadyShown: number, hasGrowth: boolean): void {
@@ -8722,11 +8726,15 @@ export class LobbyScene extends Component {
             const afterNews = (): void => {
                 // 彈窗佇列收完時大廳可能已經離場（切場景），之後的彈窗與 session 都不能再碰
                 if (!this.isValid) return;
-                this._seasonFlowPending = false;
-                this._endSeasonPopupQueue();
-                this._collapseCityHubSubMenu();
-                this._syncSeasonEventPopup();
-                this._startAutoPopups(frontShown, flow.openChronicle);
+                try {
+                    this._endSeasonPopupQueue();
+                    this._collapseCityHubSubMenu();
+                    this._syncSeasonEventPopup();
+                    this._startAutoPopups(frontShown, flow.openChronicle);
+                } catch (error) {
+                    this._seasonFlowPending = false;
+                    throw error;
+                }
             };
             // 前段佇列：只剩有選項的諸侯來訪
             const queue = new SeasonPopupQueue();
@@ -8748,7 +8756,8 @@ export class LobbyScene extends Component {
             };
             // The season popups start once the queued modals (domestic outcomes, rewards) are done
             const modalsOpen = !this._eventModals.isIdle();
-            if (modalsOpen) this._seasonFlowPending = true;
+            // 前段彈窗（含來訪）走完到自動彈窗排好之前，典禮補開一律讓路
+            this._seasonFlowPending = true;
             void (modalsOpen ? this._eventModals.whenIdle().then(() => (this.isValid ? drain() : undefined)) : drain()).then(afterNews, (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 換季前段彈窗佇列失敗，略過直接進後續流程', error);
                 afterNews();
