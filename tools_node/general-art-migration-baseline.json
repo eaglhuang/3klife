@@ -1,0 +1,18 @@
+{
+  "$comment": "assets/scripts 裡還自己寫 sprites/generals 路徑的檔案與出現次數（待搬名單）。改呼叫 GeneralArt 後把數字調低或刪掉那一行；只能減不能增（tests/GeneralArt.test.ts）。",
+  "files": {
+    "battle/views/UltCutinDirector.ts": 1,
+    "battle/views/UnitChibiPlaceholder.ts": 1,
+    "core/systems/AvatarTalkHead.ts": 2,
+    "core/systems/annual_ranking/CeremonyScriptAssembler.ts": 2,
+    "ui/components/GeneralPortraitPanel.ts": 1,
+    "ui/core/AcademyMentorHeadIds.ts": 1,
+    "ui/coreux/AcademyMobileArt.ts": 6,
+    "ui/life/LifeActorHead.ts": 3,
+    "ui/life/LifeChibiBodyScale.ts": 1,
+    "ui/life/LifeVenueFigureArt.ts": 2,
+    "ui/life/cocos/LifeProtoScene.ts": 2,
+    "ui/life/cocos/LifeStreetCivilianLayer.ts": 2,
+    "ui/world/anim/WorldMapQFaces.ts": 1
+  }
+}
