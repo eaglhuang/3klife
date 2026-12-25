@@ -3,7 +3,7 @@
  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import { Canvas, type Node, view } from 'cc';
+import { Canvas, type Node, UITransform, Widget, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
@@ -16,6 +16,7 @@ import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../../battle
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, type SortieLoadoutGate } from '../../../shared/BattleEntryParams';
 import { ComboRosterPanel } from '../../components/ComboRosterPanel';
+import { SkillExplainCard } from '../../components/SkillExplainCard';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieRosterStrip } from '../../core/SortieRosterStrip';
@@ -27,6 +28,7 @@ import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type S
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
+import { explainTactic, explainUltimate } from '../../../battle/shared/SkillExplainBuilder';
 import { buildBattleHandLoadout } from '../../../battle/views/BattleSceneLoader';
 import { openTallyOverview } from '../../components/TigerTallyComposite';
 import type { TallyOverviewPortraitView } from '../../components/TallyOverviewPortraitView';
@@ -163,9 +165,14 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
 /** 版面建好後由程式掛上的元件：合攻名單與底部武將頭像列（版面重建後要重掛） */
 async function mountSortieWidgets(ctx: LobbySortieSetupContext, sortie: SortieSetupController): Promise<void> {
     await mountComboRoster(ctx, sortie);
+    const slot = ctx.sortieHost?.binder?.getNode('sortieExplainSlot') ?? null;
+    explainCard = slot ? new SkillExplainCard(slot, () => { openExplainedSkillHint(ctx); }) : null;
+    const reason = ctx.sortieHost?.binder?.getNode('recommendReasonLabel');
+    // 推薦理由改放解說卡的「理由」頁
+    if (reason && explainCard) reason.active = false;
     // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
     const stripNode = ctx.sortieHost?.binder?.getNode('sortieRosterStrip') ?? null;
-    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(cell); }, (cell) => { void openSortieSkillHint(ctx, cell, stripNode); }) : null;
+    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(ctx, cell); }, (cell) => { void openSortieSkillHint(ctx, cell, stripNode); }) : null;
 }
 
 /** 戰前推薦權重（PROG-2-9910 的 JSON）；讀取或驗證失敗回傳 null，編制視窗的推薦鈕會停用 */
@@ -287,6 +294,59 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
     ctx.sortieStrip?.setCells(ctx.sortie.rosterStripCells());
     ctx.comboRoster?.refresh();
     dressSortieLook(ctx);
+    void refreshExplainCard(ctx);
+}
+
+/** 編制頁下方的招式解說卡：預設看主將，點頭像列就換成那位武將 */
+let explainCard: SkillExplainCard | null = null;
+let explainPick: { lead: string; id: string } | null = null;
+
+function explainedGeneralId(ctx: LobbySortieSetupContext): string | null {
+    const lead = ctx.sortie?.commander()?.id ?? null;
+    // 換了主將就回到主將
+    return explainPick && explainPick.lead === lead ? explainPick.id : lead;
+}
+
+function generalById(ctx: LobbySortieSetupContext, id: string): GeneralConfig | undefined {
+    return (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
+}
+
+async function refreshExplainCard(ctx: LobbySortieSetupContext): Promise<void> {
+    const card = explainCard;
+    const slot = card?.node.parent;
+    const id = explainedGeneralId(ctx);
+    if (!card || !slot) return;
+    if (!id) { card.node.active = false; return; }
+    try {
+        const [tactics, ultimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
+        // 等資料時可能已換人或版面已重建
+        if (card !== explainCard || !card.node.isValid || id !== explainedGeneralId(ctx)) return;
+        const hint = sortieSkillHintOf(generalById(ctx, id), ultimates);
+        const choice = hint.choices[0];
+        const ultimate = choice?.ultimateId ? ultimates.get(choice.ultimateId)
+            : Array.from(ultimates.values()).find((u) => choice && u.battleSkillId === choice.skillId);
+        const tactic = hint.tacticIds.length > 0 ? tactics.get(hint.tacticIds[0]) : undefined;
+        const box = slot.getComponent(UITransform);
+        slot.getComponent(Widget)?.updateAlignment();
+        if (!box) return;
+        const i18n = services().i18n;
+        const desc = tactic?.descKey ? i18n.t(tactic.descKey) : undefined;
+        card.setContent({
+            generalId: id,
+            ultimate: ultimate ? explainUltimate(ultimate) : null,
+            tactic: tactic ? explainTactic(tactic, desc === tactic.descKey ? undefined : desc) : null,
+            reason: ctx.sortie?.reasonText() ?? null,
+        }, box.width, box.height);
+    } catch (error) {
+        UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招式解說卡載入失敗', error);
+    }
+}
+
+function openExplainedSkillHint(ctx: LobbySortieSetupContext): void {
+    const id = explainedGeneralId(ctx);
+    const node = ctx.sortieHost?.node;
+    const general = id ? generalById(ctx, id) : undefined;
+    if (general && node) void openSortieSkillHint(ctx, { id: general.id, name: general.name }, node);
 }
 
 /** 尊爵外觀與主將／敵將／支援官頭像（只改外觀，可重複呼叫） */
@@ -316,8 +376,13 @@ function openSupportHint(ctx: LobbySortieSetupContext, role: SortieRole): void {
     hintWindowFor(node)?.open({ title: texts[`${role}Title`], kindLabel: texts[`${role}Name`], body: texts[`${role}Info`] }, node);
 }
 
-/** 點底列的不可出戰者：顯示原因與解決提示（§10.2）；可出戰者不動作 */
-function onSortieStripTap(cell: SortieStripCell): void {
+/** 點底列頭像：解說卡換成這位武將；不可出戰者另外顯示原因與解決提示（§10.2） */
+function onSortieStripTap(ctx: LobbySortieSetupContext, cell: SortieStripCell): void {
+    const lead = ctx.sortie?.commander()?.id;
+    if (lead) {
+        explainPick = { lead, id: cell.id };
+        void refreshExplainCard(ctx);
+    }
     if (cell.eligible || !cell.reasonText) return;
     const message = cell.fixText ? `${cell.reasonText}：${cell.fixText}` : cell.reasonText;
     services().event.emit('SHOW_TOAST', { message, duration: 3 });

@@ -795,20 +795,6 @@
                 ]
               },
               {
-                "type": "label",
-                "name": "SortieNotice",
-                "id": "sortieNotice",
-                "widget": {
-                  "left": 1356,
-                  "top": 276
-                },
-                "width": 496,
-                "height": 80,
-                "text": "",
-                "styleSlot": "sortie.label.meta",
-                "fontSize": 32
-              },
-              {
                 "type": "button",
                 "name": "BtnToggleSceneGambit",
                 "id": "btnToggleSceneGambit",
@@ -851,32 +837,45 @@
                 "fontSize": 32
               },
               {
-                "type": "label",
-                "name": "SortiePredict",
-                "id": "sortiePredict",
+                "type": "container",
+                "name": "SortieStatusBox",
+                "id": "sortieStatusBox",
                 "widget": {
                   "left": 1356,
                   "top": 178
                 },
                 "width": 496,
                 "height": 90,
-                "text": "",
-                "styleSlot": "sortie.label.name",
-                "fontSize": 32
-              },
-              {
-                "type": "label",
-                "name": "RecommendReasonLabel",
-                "id": "recommendReasonLabel",
-                "widget": {
-                  "left": 1356,
-                  "top": 364
-                },
-                "width": 496,
-                "height": 184,
-                "text": "",
-                "styleSlot": "sortie.label.body",
-                "fontSize": 32
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SortiePredict",
+                    "id": "sortiePredict",
+                    "widget": {
+                      "left": 0,
+                      "top": 0
+                    },
+                    "width": 496,
+                    "height": 90,
+                    "text": "",
+                    "styleSlot": "sortie.label.name",
+                    "fontSize": 32
+                  },
+                  {
+                    "type": "label",
+                    "name": "SortieNotice",
+                    "id": "sortieNotice",
+                    "widget": {
+                      "left": 0,
+                      "top": 0
+                    },
+                    "width": 496,
+                    "height": 90,
+                    "text": "",
+                    "styleSlot": "sortie.label.meta",
+                    "fontSize": 32
+                  }
+                ]
               }
             ]
           },
@@ -888,7 +887,7 @@
               "left": 14,
               "top": 700
             },
-            "width": 1852,
+            "width": 1338,
             "height": 156,
             "lazySlot": true,
             "children": []
@@ -1083,6 +1082,33 @@
             "width": 300,
             "height": 122,
             "children": []
+          },
+          {
+            "type": "container",
+            "name": "SortieExplainSlot",
+            "id": "sortieExplainSlot",
+            "widget": {
+              "left": 1370,
+              "top": 420
+            },
+            "width": 496,
+            "height": 436,
+            "children": [
+              {
+                "type": "label",
+                "name": "RecommendReasonLabel",
+                "id": "recommendReasonLabel",
+                "widget": {
+                  "left": 0,
+                  "top": 0
+                },
+                "width": 496,
+                "height": 436,
+                "text": "",
+                "styleSlot": "sortie.label.body",
+                "fontSize": 32
+              }
+            ]
           }
         ]
       }
