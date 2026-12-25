@@ -30,6 +30,12 @@ function findAll(root: Node, pick: (node: Node) => boolean, out: Node[] = []): N
     return out;
 }
 
+/** 同一個格子只留一個 GearIcon：重進分頁或重複套用時不再累加節點（多出來的直接銷毀） */
+function keepOneGearIcon(glyph: Node): void {
+    const icons = glyph.children.filter((child) => child.name === 'GearIcon');
+    for (const extra of icons.slice(1)) extra.destroy();
+}
+
 /** 直拿嵌入：格子換寶藍琉璃底與金框；沒有裝備圖的格子改放 ic_gear。 */
 export function applyEquipCellLook(root: Node, portrait: boolean): void {
     const look = equipCellLookOf(portrait);
@@ -43,6 +49,7 @@ export function applyEquipCellLook(root: Node, portrait: boolean): void {
         ], { cornerRadius: look.radius, borderWidth: look.line, borderColor: hex(look.edge) });
         cardsReskinned.add(card);
         for (const glyph of findAll(card, (n) => n.name.startsWith(GLYPH_PREFIX))) {
+            keepOneGearIcon(glyph);
             if (glyph.getChildByName('GearIcon')?.active) continue;
             const label = glyph.getComponent(Label);
             glyphsWithIcon.add(glyph);
