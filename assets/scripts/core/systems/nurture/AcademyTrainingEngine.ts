@@ -110,6 +110,7 @@ import {
     settleSchoolEvent,
 } from './AcademySchoolEventEngine';
 import lifeSchoolEventsJson from '../../../../resources/data/life-school-random-events.json';
+import campusEventsJson from '../../../../resources/data/academy-campus-events.json';
 import {
     ACADEMY_COMING_OF_AGE_TURN,
     ACADEMY_CONTROL_EFFICIENCY_PCT,
@@ -312,11 +313,21 @@ function toAcademySchoolEvent(event: SchoolRandomEvent): SchoolRandomEvent {
             ...event.trigger,
             minStats: event.trigger.minStats ? mapSchoolEventStats(event.trigger.minStats) : undefined,
         },
-        options: event.options.map((o) => ({ ...o, statDelta: mapSchoolEventStats(o.statDelta) })),
+        options: event.options.map((o) => ({
+            ...o,
+            statDelta: mapSchoolEventStats(o.statDelta),
+            check: o.check ? {
+                ...o.check,
+                stat: SCHOOL_EVENT_STAT_KEY_MAP[o.check.stat] ?? o.check.stat,
+                success: { ...o.check.success, statDelta: mapSchoolEventStats(o.check.success.statDelta) },
+                fail: { ...o.check.fail, statDelta: mapSchoolEventStats(o.check.fail.statDelta) },
+            } : undefined,
+        })),
     };
 }
 
-const SCHOOL_EVENT_PARSED = parseSchoolRandomEvents(lifeSchoolEventsJson);
+// 校園事件 30 則與原事件表同格式，併成一個候選池
+const SCHOOL_EVENT_PARSED = parseSchoolRandomEvents({ events: [...lifeSchoolEventsJson.events, ...campusEventsJson.events] });
 /** 格式錯的事件已被略過，錯誤內容見 ACADEMY_SCHOOL_EVENT_ERRORS */
 export const ACADEMY_SCHOOL_EVENTS: readonly SchoolRandomEvent[] = SCHOOL_EVENT_PARSED.events.map(toAcademySchoolEvent);
 export const ACADEMY_SCHOOL_EVENT_ERRORS: readonly string[] = SCHOOL_EVENT_PARSED.errors;
@@ -399,7 +410,10 @@ function applySchoolEventOption(state: AcademyStateSnapshot, optionId: string): 
         turn: state.currentTurn,
         kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'),
         description: academyChronicleDescKey('event_pair'),
-        descArgs: [zhTwOf(event.title), option ? zhTwOf(option.label) : optionId],
+        // 有成敗判定的事件記「標題鍵＋結果鍵」，顯示端換語系（AcademyChronicleText）
+        descArgs: settled.outcome && event.titleKey
+            ? [event.titleKey, settled.outcome.textKey]
+            : [zhTwOf(event.title), option ? zhTwOf(option.label) : optionId],
         highlightScore: 1,
     });
 }

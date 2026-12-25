@@ -23,6 +23,7 @@ import {
 } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_MOOD_EVENTS } from '../../core/systems/nurture/AcademyMoodEvents';
 import { moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
+import campusEventsJson from '../../../resources/data/academy-campus-events.json';
 import examAnecdoteZhTw from '../../../resources/i18n/parts/ACADEXAM.zh-TW.json';
 import {
     academyStatDisplayName,
@@ -144,9 +145,20 @@ const CHRONICLE_TAG_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.chronicle.tag.exam': '考場趣聞',
     'ui.academy.chronicle.tag.mood_turn': '心情起伏',
 };
+/** 校園事件標題與結果的語系鍵 → 資料檔內的繁中退回字 */
+const CAMPUS_ZH_TW = new Map<string, string>();
+for (const event of campusEventsJson.events) {
+    CAMPUS_ZH_TW.set(event.titleKey, event.title['zh-TW']);
+    for (const { check } of event.options) {
+        CAMPUS_ZH_TW.set(check.success.textKey, check.success.text['zh-TW']);
+        CAMPUS_ZH_TW.set(check.fail.textKey, check.fail.text['zh-TW']);
+    }
+}
+
 function eventKeyFallback(arg: string): string | undefined {
     if (Object.prototype.hasOwnProperty.call(CHRONICLE_TAG_ZH_TW, arg)) return CHRONICLE_TAG_ZH_TW[arg];
     if (arg.startsWith('ui.academy.mood_event.')) return ACADEMY_MOOD_EVENTS.find((e) => e.lineKey === arg)?.zhTW;
+    if (arg.startsWith('ui.academy.campus.')) return CAMPUS_ZH_TW.get(arg);
     if (arg.startsWith('ui.academy.mood_turn.')) return moodTurnEventZhTw(arg);
     if (arg.startsWith('exam.anecdote.')) return (examAnecdoteZhTw as unknown as Record<string, string>)[arg];
     return undefined;

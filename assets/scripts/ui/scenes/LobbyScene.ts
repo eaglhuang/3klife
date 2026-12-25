@@ -241,6 +241,7 @@ import { AcademyGradResultPage } from '../coreux/AcademyGradResultPage';
 import { AcademyGradSeqPage } from '../coreux/AcademyGradSeqPage';
 import { AcademyRivalPage } from '../coreux/AcademyRivalPage';
 import { AcademyFestivalPage } from '../coreux/AcademyFestivalPage';
+import { AcademyEventPage } from '../coreux/AcademyEventPage';
 import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
@@ -618,6 +619,8 @@ export class LobbyScene extends Component {
     private _academySessionPage: UxPage | null = null;
     private readonly _academyRivalPage = new AcademyRivalPage();
     private readonly _academyFestivalPage = new AcademyFestivalPage();
+    /** 校內事件／季事件的專用畫面（風華祭同一套配色） */
+    private readonly _academyEventPage = new AcademyEventPage();
     private readonly _academyFestivalReward = new AcademyFestivalReward();
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
@@ -2254,7 +2257,11 @@ export class LobbyScene extends Component {
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
             onChanged: () => { this._refreshCityHub(); },
-            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._closeAcademySessionPage(); },
+            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
+            eventPage: {
+                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction),
+                hide: () => this._academyEventPage.hide(),
+            },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {
                 lookup: (key: string): string => services().i18n.t(key),
