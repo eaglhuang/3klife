@@ -1466,6 +1466,8 @@ export class LifeProtoScene extends Component {
             headH: () => this.layout.headH,
             isBlocked: () => this.socialBlocked(false),
             isBlockedForNeeds: () => this.socialBlocked(true),
+            menuOpen: () => !!this.radial?.isOpen,
+            corner: () => this.cornerRects(),
         });
         this.social.layout(this.w, this.h);
     }
@@ -2415,7 +2417,8 @@ export class LifeProtoScene extends Component {
 
     /** 互動進行中收掉對話泡泡、習慣與路人演出、事件橫條與信封；結束後放回 */
     private hushForFestival(busy: boolean): void {
-        this.streetEncounter?.setHidden(busy);
+        // 圓形選單開著時事件列也先收起
+        this.streetEncounter?.setHidden(busy || !!this.radial?.isOpen);
         if (busy) {
             this.passerbyTalk?.hideAll();
             for (const a of this.actors) removeLifeBubbles(a.view.root);
@@ -2428,6 +2431,12 @@ export class LifeProtoScene extends Component {
             this.festivalQuiet = busy;
             this.syncMailEntry();
         }
+    }
+
+    /** 右下那一欄（找人、信封、節慶入口）與事件列現在佔的位置 */
+    private cornerRects(): FindRect[] {
+        const find = this.findShown ? layoutFindButton(this.w, this.h, this.findAvoid) : null;
+        return [find, this.mailRect, this.festivalGame.entryRect(), this.streetEncounter?.barRect() ?? null].filter((r): r is FindRect => !!r);
     }
 
     private festivalHost(): FestivalGameHost {
