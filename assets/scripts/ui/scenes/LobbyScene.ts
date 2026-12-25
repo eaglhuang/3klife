@@ -21,6 +21,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
+import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPresentation';
@@ -2082,11 +2083,18 @@ export class LobbyScene extends Component {
                 const state = finalAllocStateFor(general);
                 const ougi = resolveOugiFor(general, result.grade);
                 if (!shouldOpenFinalAlloc(state, ougi)) return null;
-                const chosen = await openAcademyFinalAllocOverlay(this.node, {
-                    stats: generalStatsOf(general), state, ougi,
-                    lookup: (key: string): string => services().i18n.t(key),
-                    skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
-                });
+                // 加點視窗開著時提示條先收著排隊，視窗關掉後依序補播，內容不丟
+                this._holdBanners('academyFinalAlloc', true);
+                let chosen: AcademyFinalAllocState;
+                try {
+                    chosen = await openAcademyFinalAllocOverlay(this.node, {
+                        stats: generalStatsOf(general), state, ougi,
+                        lookup: (key: string): string => services().i18n.t(key),
+                        skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
+                    });
+                } finally {
+                    this._holdBanners('academyFinalAlloc', false);
+                }
                 const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
                 let finalGeneral = applied.general;
                 if (applied.innateUpgradeSkillId) {
@@ -2266,8 +2274,16 @@ export class LobbyScene extends Component {
             onChanged: () => { this._refreshCityHub(); },
             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
             eventPage: {
-                render: (view, onAction) => this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node)),
-                hide: () => this._academyEventPage.hide(),
+                // 校內／季事件專用頁開著時，「阿米：…」等提示條先收著排隊（不蓋人物臉），頁面收掉後依序補播，內容不丟
+                render: (view, onAction) => {
+                    const ok = this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node));
+                    this._holdBanners('academyEventPage', ok);
+                    return ok;
+                },
+                hide: () => {
+                    this._holdBanners('academyEventPage', false);
+                    this._academyEventPage.hide();
+                },
             },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {
