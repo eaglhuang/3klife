@@ -47,6 +47,23 @@ export function createSaveMainMissingSuite(): TestSuite {
         assert.equals('{"broken":true}', JSON.stringify(await db.get('player.save.bak')));
     });
 
+    for (const failKey of ['player.save.bak', 'player.save']) {
+        suite.test(`清檔刪到 ${failKey} 失敗：讀得到的只會是最新主檔，舊備份不復活`, async () => {
+            const db = new (class extends MemoryStorageAdapter {
+                public failDelete = '';
+                public override async delete(key: string): Promise<void> {
+                    if (key === this.failDelete) throw new Error('io');
+                    return super.delete(key);
+                }
+            })();
+            await db.set('player.save', { n: 'newest' });
+            await db.set('player.save.bak', { n: 'older' });
+            db.failDelete = failKey;
+            assert.isTrue(await rejects(() => new PlayerSaveService(db).clear()));
+            assert.equals('{"n":"newest"}', JSON.stringify(await db.get('player.save')));
+        });
+    }
+
     suite.test('QA 全新槽：清主檔時備份一起清，仍從新手局開始', async () => {
         const db = new MemoryStorageAdapter();
         await db.set('qa.player.save', { old: 1 });

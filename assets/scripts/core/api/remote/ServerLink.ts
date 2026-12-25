@@ -54,6 +54,10 @@ export interface ServerLinkOptions {
     seedPurposes?: readonly string[];
     newDeviceId?: () => string;
     now?: () => number;
+    /** 存檔被封鎖（讀檔失敗、舊分頁）時回 false：不上傳、不送指令、不寫本機 */
+    writable?: () => Promise<boolean>;
+    /** 同上的同步版，給 saveSeedPool 用 */
+    blocked?: () => boolean;
 }
 
 /** 伺服器抽 gems 池的參數與結果（PROG-2-12528；伺服器端 PROG-2-12527） */
@@ -157,6 +161,7 @@ export class ServerLink {
 
     /** 種子池有變動（本機用掉或領到新批）後存回本機儲存；本機 adapter 取種子後也要呼叫 */
     public saveSeedPool(): void {
+        if (this._opts.blocked?.()) return;
         this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot()));
     }
 
@@ -181,6 +186,7 @@ export class ServerLink {
 
     /** 送一個 A 級命令到 /api/v1/cmd；連不上回 offline，伺服器拒絕回 rejected 與錯誤碼 */
     private async _cmd<T>(cmd: string, args: Record<string, unknown>, idemKey: string, configVer: string, valid: (r: T) => boolean): Promise<{ ok: true; result: T } | ServerCmdFail> {
+        if (this._opts.writable && !(await this._opts.writable())) return { ok: false, reason: 'offline' };
         const token = await this.auth.accessToken();
         if (!token) return { ok: false, reason: 'offline' };
         const res = await this.transport.post('/api/v1/cmd', {
@@ -201,6 +207,7 @@ export class ServerLink {
      * idemKey 由國別與季組成，重送拿回原結果、不重複扣款。連不上回 offline；伺服器拒絕回 rejected 與錯誤碼。
      */
     public async serverRivalRefresh(args: ServerRivalRefreshArgs): Promise<ServerRivalRefreshOutcome> {
+        if (this._opts.writable && !(await this._opts.writable())) return { ok: false, reason: 'offline' };
         const token = await this.auth.accessToken();
         if (!token) return { ok: false, reason: 'offline' };
         const key = `rival-refresh:${args.nationId}:${args.season}`;
@@ -226,6 +233,7 @@ export class ServerLink {
     }
 
     private async _sync(): Promise<ServerSyncReport> {
+        if (this._opts.writable && !(await this._opts.writable())) return { online: false, signedIn: false, seedsRefilled: [], upload: { kind: 'offline' } };
         const token = await this.auth.accessToken();
         if (!token) return { online: false, signedIn: false, seedsRefilled: [], upload: { kind: 'offline' } };
         const seedsRefilled: string[] = [];
@@ -234,7 +242,7 @@ export class ServerLink {
         }
         if (seedsRefilled.length > 0) this.saveSeedPool();
         const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
-        if (this._state.baseRev !== null) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
+        if (this._state.baseRev !== null && !this._opts.blocked?.()) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
         return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };
     }
 }

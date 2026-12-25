@@ -92,9 +92,12 @@ function ensureLoaded(): void {
     }
 }
 
+/** 存檔被封鎖的分頁不可覆寫名冊快取（記憶體照常更新） */
+let writeBlock: (() => boolean) | null = null;
+
 function persist(): void {
     rosterVersion++;
-    if (cachedRoster === null || !saveCorruptCopy()) {
+    if (cachedRoster === null || writeBlock?.() || !saveCorruptCopy()) {
         return;
     }
 
@@ -114,6 +117,10 @@ function persist(): void {
 }
 
 export class PlayerRosterService {
+    public static setWriteBlock(blocked: (() => boolean) | null): void {
+        writeBlock = blocked;
+    }
+
     public static getAll(): GeneralConfig[] {
         ensureLoaded();
         return (cachedRoster ?? []).map(cloneGeneral);
