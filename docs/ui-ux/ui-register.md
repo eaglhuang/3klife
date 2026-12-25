@@ -245,3 +245,26 @@
 ## 審核紀錄
 
 全部列預設「未審」，審核版本「—」。依 `ui-ux-standard.md` 第六節，通過須附直橫實拍並由側輔組蓋章；本骨架未附實拍。
+
+## 戰力數字出現處
+
+依程式與多語系字串掃描（2026-12-25），未逐頁實機確認。「大字」指以大字號顯示戰力數值。
+
+| 檔名:行 | 畫面中文名 | 是否大字 | 說明 |
+|---|---|---|---|
+| assets/scripts/ui/general-detail/GeneralDetailScreen.ts:806-807 | 武將詳情 | 是（72 號字） | 單一武將戰力；算法 GeneralDetailModel.buildPower |
+| assets/scripts/ui/general-detail/GeneralDetailScreen.ts:1374-1376 | 武將詳情（戰力說明彈窗） | 否 | 點戰力看說明一句 |
+| assets/scripts/ui/core/TournamentPanelController.ts:119 | 錦標賽報名狀態 | 否 | 文字行「出戰：…（戰力 N）」，總戰力小字 |
+| assets/scripts/ui/core/ScoutPanelController.ts:146 | 偵查面板 | 否 | 將領「評級」文字串接，非數值 |
+| assets/scripts/battle/views/UnitRenderer.ts:3403 | 戰鬥單位列 | 未確認 | 註解寫「戰力」，程式實為 AttackBadge 區段，需實機確認 |
+| assets/scripts/ui/core/SortieSetupController.ts:351-373 | 出征編制 | 否 | 顯示統率／智力等單項星數，未見總戰力數字 |
+| assets/resources/i18n/zh-TW.json:11078 (`ui.general.ux.power`) | 武將詳情（戰力標籤） | 是 | 上列武將詳情的標籤字樣 |
+| assets/resources/i18n/zh-TW.json:6732 (`sortie.best.reason.power`) | 出征編制（建議理由） | 否 | 「戰力不及」一句，無數字 |
+
+查無結果（已查）：
+- 搜尋畫面：未找到顯示總戰力的程式。
+- 諸侯榜（ui/coreux/LordsBoardPage.ts）：國力分數有算（LordsBoardModel.ts:33），頁面未顯示數字。
+- 版面 JSON（assets/resources/ui-spec/layouts）：無「戰力」「power」字樣的版面欄位。
+- 資料層（GameSession.ts:7734、9980 `estimateSortiePower`）：只傳資料，UI 顯示未查到。
+
+待確認：出征編制頁是否有總戰力大字，需實機或版面截圖確認；本次結論是未見。
