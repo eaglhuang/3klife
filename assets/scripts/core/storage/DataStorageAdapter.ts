@@ -67,6 +67,16 @@ export abstract class DataStorageAdapter {
   abstract delete(key: string): Promise<void>;
 
   /**
+   * guardKey 目前的值通過 matches 才寫入 entries（依序）；不通過回 false、一個字都不寫。
+   * 預設實作是先讀後寫；支援交易的後端要覆寫成同一個寫入交易。
+   */
+  async setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+    if (!matches(await this.get<unknown>(guardKey))) return false;
+    for (const [key, value] of entries) await this.set(key, value);
+    return true;
+  }
+
+  /**
    * 清除所有資料（危險操作，主要用於測試或重置）。
    */
   abstract clear(): Promise<void>;
