@@ -122,7 +122,7 @@ import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
 import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
-import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
+import { absoluteLifeSeason, dayOfSeq, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { paintCityEmote } from './LifeCityEmoteArt';
@@ -220,7 +220,8 @@ import routinesJson from '../../../../resources/data/life-hero-routines.json';
 import pilotRoutinesJson from '../../../../resources/data/life-hero-routines-40.json';
 import pilotDaysJson from '../../../../resources/data/life-ordinary-days-30.json';
 import pilotConfigJson from '../../../../resources/data/life-routine-pilot.json';
-import { createPilotScheduleProvider, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, type PilotData } from '../../../core/life/LifeRoutinePilot';
+import { createPilotScheduleProvider, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, pilotRoutinesOf, type PilotData, type PilotPerson } from '../../../core/life/LifeRoutinePilot';
+import { resolveProfile } from '../../../core/life/LifeFactors';
 import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import type { LayerPerson } from '../LifeLayerModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
@@ -379,7 +380,20 @@ const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
-const PILOT = { config: pilotConfigJson, routines: pilotRoutinesJson, days: pilotDaysJson } as unknown as PilotData;
+const PILOT: PilotData = {
+    ...({ config: pilotConfigJson, routines: pilotRoutinesJson, days: pilotDaysJson } as unknown as Pick<PilotData, 'config' | 'routines' | 'days'>),
+    openSlots: Object.fromEntries(scenesJson.scenes.filter((s) => s.area === 'mkt').map((s) => [s.id, s.openSlots])),
+    personOf: pilotPersonOf,
+};
+
+/** 個性取人生檔、職務取武將表；未滿 13 歲沿用原本的兒童作息 */
+function pilotPersonOf(realId: string): PilotPerson | null {
+    const g = (generalsJson as unknown as { id: string; age?: number; gender?: string; role?: string }[]).find((x) => x.id === realId);
+    if (!g || (g.age !== undefined && g.age < 13)) return null;
+    const p = resolveProfile(profileJson as unknown as LifeData['profiles'], realId.replace(/-/g, '_'));
+    const roleCat = g.gender === '女' ? 'female_general' : /Combat|Commander|Warrior/.test(g.role ?? '') ? 'warrior' : /Advisor|Planner/.test(g.role ?? '') ? 'strategist' : 'official';
+    return { soc: p.sociability, stub: p.stubbornness, roleCat };
+}
 const PILOT_MOOD_EVERY_SEC = 9;
 const PILOT_MOOD_SEC = 3;
 /** 第二層長街底圖（左半張；UxPainter 格式，不含 /spriteFrame） */
@@ -828,7 +842,10 @@ export class LifeProtoScene extends Component {
         this.scheduleProvider = options.schedule ?? DEFAULT_SCHEDULE_PROVIDER;
         if (!options.schedule) this.scheduleProvider = createRoutineScheduleProvider(DEFAULT_SCHEDULE_PROVIDER, routinesJson as unknown as RoutineFile, (id) => this.routineFactsOf(id));
         // 試行武將照新作息（疊最上層）
-        if (!options.schedule) this.scheduleProvider = createPilotScheduleProvider(this.scheduleProvider, PILOT, () => this.pilotSeason(), (id) => this.realIdOfActor(id));
+        if (!options.schedule) this.scheduleProvider = createPilotScheduleProvider(this.scheduleProvider, PILOT, () => this.pilotSeason(), (id) => this.realIdOfActor(id), () => ({
+            max: this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET,
+            canStand: (id) => pickVenueFigurePath(this.realIdOfActor(id), (q) => resources.getInfoWithPath(`${q}/texture`, Texture2D) !== null) !== null,
+        }));
         this.buildAll();
     }
 
@@ -1443,8 +1460,9 @@ export class LifeProtoScene extends Component {
     /** 試行武將這時段照作息該在的店；其他人、占用中、注入行程時回 undefined */
     private pilotVenueOf(id: string, snap: LifeSnapshot | null, meetOnly = false): string | undefined {
         const c = snap?.choices[id];
-        if (!snap || !c || c.reason === 'occupied' || this.opts.schedule || !pilotHeroOf(PILOT, this.realIdOfActor(id))) return undefined;
-        return meetOnly && slotOfSeq(snap.slotSeq) !== pilotMeetSlot(PILOT, this.pilotSeason()) ? undefined : c.sceneId;
+        if (!snap || !c || c.reason === 'occupied' || this.opts.schedule || !pilotRoutinesOf(PILOT, this.realIdOfActor(id)).length) return undefined;
+        // 碰面時段只有指定武將壓過打工與社交改道
+        return meetOnly && (!pilotHeroOf(PILOT, this.realIdOfActor(id)) || slotOfSeq(snap.slotSeq) !== pilotMeetSlot(PILOT, this.pilotSeason(), dayOfSeq(snap.slotSeq))) ? undefined : c.sceneId;
     }
 
     /** 試行武將閒著時隔一陣子做自己的招牌動作與表情 */
@@ -2043,7 +2061,7 @@ export class LifeProtoScene extends Component {
         const eventsNeed = session.lifeUnlockNeed(realId, 'events');
         // 這一季沒大事才給小日常一句
         const season = this.absSeason();
-        const daily = file.events.some((e) => e.season === season) ? null : pilotDaily(PILOT, realId, season);
+        const daily = file.events.some((e) => e.season === season) ? null : pilotDaily(PILOT, realId, season, dayOfSeq(this.slotSeq));
         return {
             daily,
             activityZh: pilotFallbackTexts(PILOT, realId),
