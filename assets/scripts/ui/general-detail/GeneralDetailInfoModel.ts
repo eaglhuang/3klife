@@ -14,6 +14,7 @@ import { peakCurveLabel, type PeakCurveSubject } from '../../core/systems/PeakCu
 import { buildBattleRecordPanel, type BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import { formatFaction, formatRole, formatStatus } from '../components/general-detail/GeneralDetailFormatters';
 import { aptitudeGradeOf } from '../../core/systems/AptitudeView';
+import { bloodlineDisplayName } from '../../core/utils/PlayerFacingText';
 import { generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
 
 export type InfoText = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
@@ -173,5 +174,38 @@ export function buildAptitudeInfoView(general: GeneralConfig, t: InfoText): Apti
         weather,
         preferred: { label: t('apt_pref'), value: preferredCode ? t(TERRAIN_APTITUDE_IDS[preferredCode]) : t('id_unknown') },
         preferredBonus: { label: t('apt_pref_bonus'), value: bonusText },
+    };
+}
+
+// ── 血統頁 ──────────────────────────────────────────────────────────────
+
+export interface LineageInfoView {
+    /** EP 評級（含數值）、血統、父母、覺醒 */
+    facts: InfoRow[];
+    /** 五基因：有幾個列幾個；沒有就放一列未知 */
+    genes: InfoRow[];
+}
+
+/** 血統頁：不含英靈卡槽（互動另做）與隱藏因子（沒有說明鈕可收） */
+export function buildLineageInfoView(general: GeneralConfig, t: InfoText): LineageInfoView {
+    const rating = typeof general.epRating === 'string' ? general.epRating.trim() : '';
+    const ep = typeof general.ep === 'number' && Number.isFinite(general.ep) ? String(Math.floor(general.ep)) : '';
+    const epText = rating && ep ? `${rating}（${ep}）` : rating || ep;
+    const parents = typeof general.parentsSummary === 'string' ? general.parentsSummary.trim() : '';
+    const awakening = typeof general.awakeningTitle === 'string' ? general.awakeningTitle.trim() : '';
+    const genes: InfoRow[] = (Array.isArray(general.genes) ? general.genes : []).map((gene) => {
+        const name = gene?.displayName || gene?.id || t('id_unknown');
+        if (gene?.isLocked) return { label: name, value: t('bl_gene_locked') };
+        const detail = [gene?.type, typeof gene?.level === 'number' ? `★${Math.floor(gene.level)}` : ''].filter(Boolean).join(' ');
+        return { label: name, value: detail || t('id_unknown') };
+    });
+    return {
+        facts: [
+            { label: t('bl_ep'), value: epText || t('bl_ep_none') },
+            { label: t('bl_id'), value: bloodlineDisplayName(general.bloodlineId, t('bl_unnamed')) },
+            { label: t('bl_parents'), value: parents || t('id_unknown') },
+            { label: t('bl_awaken'), value: awakening || t('bl_awaken_none') },
+        ],
+        genes: genes.length > 0 ? genes : [{ label: t('id_unknown'), value: t('id_unknown') }],
     };
 }

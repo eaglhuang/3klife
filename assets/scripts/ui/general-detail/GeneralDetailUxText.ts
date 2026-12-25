@@ -190,6 +190,15 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     apt_weather_windy: '風',
     apt_weather_night: '夜',
     apt_weather_thunder: '雷',
+    bl_ep: 'EP 評級',
+    bl_ep_none: '尚未判定',
+    bl_id: '血統',
+    bl_unnamed: '未定名血脈',
+    bl_parents: '父母',
+    bl_awaken: '覺醒',
+    bl_awaken_none: '尚未覺醒',
+    bl_gene_locked: '尚未發現',
+    bl_head_genes: '五基因',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 

@@ -567,6 +567,69 @@
       "screen": "general",
       "maxWidth": 3,
       "note": "天氣名：雷"
+    },
+    {
+      "key": "ui.general.ux.bl_ep",
+      "zhTW": "EP 評級",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "血統的爆發力評級"
+    },
+    {
+      "key": "ui.general.ux.bl_ep_none",
+      "zhTW": "尚未判定",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "EP 評級還沒有資料"
+    },
+    {
+      "key": "ui.general.ux.bl_id",
+      "zhTW": "血統",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "血統名稱"
+    },
+    {
+      "key": "ui.general.ux.bl_unnamed",
+      "zhTW": "未定名血脈",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "血統沒有中文名時的備援"
+    },
+    {
+      "key": "ui.general.ux.bl_parents",
+      "zhTW": "父母",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "父母摘要"
+    },
+    {
+      "key": "ui.general.ux.bl_awaken",
+      "zhTW": "覺醒",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "覺醒稱號"
+    },
+    {
+      "key": "ui.general.ux.bl_awaken_none",
+      "zhTW": "尚未覺醒",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "還沒有覺醒稱號"
+    },
+    {
+      "key": "ui.general.ux.bl_gene_locked",
+      "zhTW": "尚未發現",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "因子還沒被發現"
+    },
+    {
+      "key": "ui.general.ux.bl_head_genes",
+      "zhTW": "五基因",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "五個基因槽的標題"
     }
   ]
 }

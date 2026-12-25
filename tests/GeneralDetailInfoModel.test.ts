@@ -4,7 +4,7 @@
  * Unity 對照：對 Presenter 寫 EditMode 測試，不開場景。
  */
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
-import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, infoTextOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
 import { assert, TestSuite } from './TestRunner';
 
 const t = infoTextOf();
@@ -99,6 +99,31 @@ export function createGeneralDetailInfoSuite(): TestSuite {
         assert.equals('水域', view.preferred.value);
         assert.equals('+15%', view.preferredBonus.value);
         assert.equals('0%', buildAptitudeInfoView(cfg({ terrainDefenseBonus: 0 }), t).preferredBonus.value);
+    });
+
+    suite.test('血統：EP、血統 ID、父母、覺醒；血統 ID 空值用備援，不露出 undefined', () => {
+        const view = buildLineageInfoView(cfg({ ep: 92, epRating: 'S+', bloodlineId: 'BL_WEI_BAQUAN', parentsSummary: '父：曹嵩', awakeningTitle: '挾天子令諸侯' }), t);
+        assert.equals('S+（92）', view.facts[0].value);
+        assert.equals('父：曹嵩', view.facts[2].value);
+        assert.equals('挾天子令諸侯', view.facts[3].value);
+        const empty = buildLineageInfoView(cfg({ bloodlineId: undefined }), t);
+        assert.equals('尚未判定', empty.facts[0].value);
+        assert.equals('未定名血脈', empty.facts[1].value);
+        assert.equals('尚未覺醒', empty.facts[3].value);
+        assert.isTrue(!hasUndefined([...view.facts, ...empty.facts].map((r) => r.value)));
+    });
+
+    suite.test('血統：五基因列出名稱、類型與星數；未發現的基因不露內容', () => {
+        const view = buildLineageInfoView(cfg({
+            genes: [
+                { id: 'gene_strategy', displayName: '權謀', type: '謀略', level: 4 },
+                { id: 'gene_x', displayName: '隱藏', isLocked: true },
+            ],
+        }), t);
+        assert.equals('權謀', view.genes[0].label);
+        assert.equals('謀略 ★4', view.genes[0].value);
+        assert.equals('尚未發現', view.genes[1].value);
+        assert.equals('未知', buildLineageInfoView(cfg(), t).genes[0].label);
     });
 
     return suite;

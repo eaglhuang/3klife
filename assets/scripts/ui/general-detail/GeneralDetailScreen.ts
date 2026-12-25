@@ -28,7 +28,7 @@ import {
     statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
-import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, type InfoRow } from './GeneralDetailInfoModel';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, type InfoRow } from './GeneralDetailInfoModel';
 import type { BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import {
     buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
@@ -1020,10 +1020,21 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         } else if (this._infoSub === 'career') {
             this._renderCareer(body, ctx, t);
         } else {
-            // 血統尚未接線，先顯示占位字
-            this._text('infoWip', t('info_wip'), body, 40, K.sub, 'center', true);
+            this._renderLineage(body, ctx, t);
         }
         this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+    }
+
+    /** 血統：EP、血統、父母、覺醒四列，再接五基因（英靈卡槽之後另做） */
+    private _renderLineage(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        const view = buildLineageInfoView(ctx.general, t);
+        const rowH = 46;
+        const step = 52;
+        view.facts.forEach((row, i) => this._fact(`blood${i}`, row, { x: body.x, y: body.y + i * step, w: body.w, h: rowH }));
+        let y = body.y + view.facts.length * step + 12;
+        this._text('genesHead', t('bl_head_genes'), { x: body.x, y, w: body.w, h: 40 }, 34, K.gold, 'left', true);
+        y += 46;
+        view.genes.forEach((row, i) => this._fact(`gene${i}`, row, { x: body.x, y: y + i * step, w: body.w, h: rowH }));
     }
 
     /** 適性：兵種、地形、天氣各一區（兩欄排列），最後是偏好地形與加成 */
