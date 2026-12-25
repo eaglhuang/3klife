@@ -75,7 +75,7 @@ export function syncSaveStaleBlocker(canvas: Node | null, stale: boolean, copy: 
         found.destroy();
     }
     const { body, button } = copy();
-    showConfirmModal(canvas, { key: STALE_KEY, title: '', body, buttons: [{ label: button, primary: true, onClick: reload }] });
+    showConfirmModal(canvas, { key: STALE_KEY, touch: true, title: '', body, buttons: [{ label: button, primary: true, onClick: reload }] });
 }
 
 /** 網頁版鍵盤熱鍵：在 window 擷取階段攔下，傳不到遊戲畫布。不 preventDefault，瀏覽器自己的重新整理鍵照常 */

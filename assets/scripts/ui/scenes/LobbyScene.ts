@@ -1538,6 +1538,7 @@ export class LobbyScene extends Component {
     private _waitSaveLoadRetry(): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key: 'lobby.save-load-timeout',
                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
@@ -1559,6 +1560,7 @@ export class LobbyScene extends Component {
         const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
         return new Promise((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key,
                 title: this._saveLoadText('ui.save_load_failed.title', '存檔讀取失敗'),
                 body: this._saveLoadText('ui.save_load_failed.body', '舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。'),
@@ -1575,6 +1577,7 @@ export class LobbyScene extends Component {
         const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
         return new Promise((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key,
                 title: this._saveLoadText('ui.save_load_failed.confirm_title', '確定要重新開始？'),
                 body: this._saveLoadText('ui.save_load_failed.confirm_body', '舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。'),
@@ -1593,6 +1596,7 @@ export class LobbyScene extends Component {
         services().session.setAutoSave(false);
         if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
             showConfirmModal(this.node, {
+                touch: true,
                 key: 'lobby.save-load-reload-fail',
                 title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
                 body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
@@ -1606,6 +1610,7 @@ export class LobbyScene extends Component {
     private _showSaveApplyRetry(): void {
         if (!this.node?.isValid) return;
         showConfirmModal(this.node, {
+            touch: true,
             key: `lobby.save-apply-failed.${++this._saveLoadFailures}`,
             title: this._saveLoadText('ui.save_apply_failed.title', '同步存檔失敗'),
             body: this._saveLoadText('ui.save_apply_failed.body', '新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。'),
