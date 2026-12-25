@@ -83,3 +83,12 @@ export function skipEventShow(s: EventShowState): EventShowState {
     if (isEventShowDone(s)) return s;
     return { ...s, index: s.steps.length, elapsedMs: 0 };
 }
+
+/**
+ * 把一件演出事件的資料對應成步驟輸入。
+ * - 有起點與終點才有行軍（沒有箭頭的事件跳過行軍步）。
+ * - 對手由呼叫端明確傳入；目前演出資料沒有對手欄位，預設 false，不補假資料。
+ */
+export function eventShowInputFor(item: { from: string | null; to: string | null }, hasOpponent = false): EventShowInput {
+    return { hasOpponent, hasMarch: !!(item.from && item.to) };
+}

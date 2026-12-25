@@ -1,7 +1,7 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     EVENT_SHOW_CLEAR_MS, EVENT_SHOW_STEP_MS, buildEventShowSteps, createEventShowState, eventShowClearAlpha,
-    currentEventShowStep, isEventShowDone, skipEventShow, tapEventShow, tickEventShow,
+    currentEventShowStep, eventShowInputFor, isEventShowDone, skipEventShow, tapEventShow, tickEventShow,
 } from '../assets/scripts/core/world/EventShowSteps';
 
 export function createEventShowStepsSuite(): TestSuite {
@@ -71,6 +71,12 @@ export function createEventShowStepsSuite(): TestSuite {
         assert.equals(eventShowClearAlpha(EVENT_SHOW_CLEAR_MS / 2), 0.5);
         assert.equals(eventShowClearAlpha(EVENT_SHOW_CLEAR_MS), 0);
         assert.equals(eventShowClearAlpha(EVENT_SHOW_CLEAR_MS * 3), 0);
+    });
+
+    suite.test('事件對應：有起訖點才有行軍；對手預設無', () => {
+        assert.equals(buildEventShowSteps(eventShowInputFor({ from: 'a', to: 'b' })).join(','), 'clear,push,firstActor,march,result,panel');
+        assert.equals(buildEventShowSteps(eventShowInputFor({ from: null, to: 'b' })).join(','), 'clear,push,firstActor,result,panel');
+        assert.equals(buildEventShowSteps(eventShowInputFor({ from: 'a', to: 'b' }, true)).join(','), 'clear,push,firstActor,march,opponent,result,panel');
     });
 
     return suite;
