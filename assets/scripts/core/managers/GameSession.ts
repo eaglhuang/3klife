@@ -1901,6 +1901,10 @@ export class GameSession implements AcademyRecordPort {
      * 失敗時不改任何狀態。結義點數從 GCH-06 的餘額（bondPoints）扣除。
      */
     public async bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
+        return this._actionLock.run('bondMercenaryToRoster', () => this._bondMercenaryToRoster(uid, template), { ok: false, reason: 'busy' as const, pointsSpent: 0 });
+    }
+
+    private async _bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
         const mercenary = this._mercenaries.mercenaries.find((m) => m.uid === uid);
         if (!mercenary) {
             return { ok: false, reason: 'not-found', pointsSpent: 0 };
@@ -1916,8 +1920,8 @@ export class GameSession implements AcademyRecordPort {
             return result;
         }
         if (plan && plan.ok && plan.path === 'wine') {
-            // 名酒走共通物品 API 扣除（防繞過棘輪）；結義已成立，扣除失敗只記警告
-            if (!await this._consumeViaItemApi(plan.itemId, plan.qty, 'OATH_BOND')) console.warn('[GameSession] 結義名酒扣除失敗 ' + plan.itemId);
+            // 名酒走共通物品 API 扣除（防繞過棘輪）；扣不到酒就不成立，狀態不動
+            if (!await this._consumeViaItemApi(plan.itemId, plan.qty, 'OATH_BOND')) return { ok: false, reason: 'insufficient-wine', pointsSpent: 0 };
         }
         this._mercenaries = {
             mercenaries: this._mercenaries.mercenaries.map((m) => (m.uid === uid ? result.mercenary! : m)),

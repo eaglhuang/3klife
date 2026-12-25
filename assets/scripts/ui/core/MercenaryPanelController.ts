@@ -143,6 +143,8 @@ export class MercenaryPanelController {
         return true;
     }
 
+    private _bonding = false;
+
     /** 結義選中的傭兵；按鈕不可用或點數不足時只設提示，不呼叫 bond。 */
     public async bondSelected(): Promise<boolean> {
         const state = this.selected();
@@ -156,9 +158,16 @@ export class MercenaryPanelController {
             this._notice = this._t('noteNotReady');
             return false;
         }
-        const ok = await this._deps.bond(state.uid);
-        this._notice = ok ? null : this._t('noteBondFailed');
-        return ok;
+        // 上一次還沒做完：這一下什麼都不做，免得跳「無法結義」
+        if (this._bonding) return false;
+        this._bonding = true;
+        try {
+            const ok = await this._deps.bond(state.uid);
+            this._notice = ok ? null : this._t('noteBondFailed');
+            return ok;
+        } finally {
+            this._bonding = false;
+        }
     }
 
     /** 扁平 FlowView：key 與 mercenary-panel-main.json 的節點 id 對應。 */
