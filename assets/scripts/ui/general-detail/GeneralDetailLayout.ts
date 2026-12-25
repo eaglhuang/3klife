@@ -122,7 +122,7 @@ function grid(L: GeneralDetailLayout, y: number, h: number, gap: number): Picker
 }
 
 export interface StatsRects { stats: PickerRect[]; troops: PickerRect }
-/** 能力：六項（武力、統率、智力、政治、魅力、運氣）；直式兩欄三列，橫式左欄六列；最後一行是兵種適性 */
+/** 能力：六項（武力、統率、智力、政治、魅力、運氣）；兩欄三列；最後一行是兵種適性 */
 export function statsRects(L: GeneralDetailLayout): StatsRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
@@ -133,10 +133,10 @@ export function statsRects(L: GeneralDetailLayout): StatsRects {
             troops: { x, y: y + 36 + 3 * 130 + 20, w, h: 80 },
         };
     }
-    const right = x + col + 46;
     return {
-        stats: Array.from({ length: 6 }, (_, i) => ({ x, y: y + 24 + i * 72, w: col, h: 64 })),
-        troops: { x: right, y: y + 24, w: col, h: 120 },
+        // 橫拿一格 108 高，約 45 css px，手指點得到
+        stats: Array.from({ length: 6 }, (_, i) => ({ x: x + (i % 2) * (col + 46), y: y + 20 + Math.floor(i / 2) * 120, w: col, h: 108 })),
+        troops: { x, y: y + 386, w, h: 80 },
     };
 }
 
