@@ -315,7 +315,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
         /** 沒在勝利舞台上領的（第 4～8 名、簡單結果頁）：已入帳存檔後開統一領獎畫面，收下才 resolve */
         reward?(knowledge: number, affinity: readonly { generalId: string; delta: number }[]): Promise<void>;
     };
-    /** 校內事件／季事件的專用畫面（風華祭同一套配色）：沒接就維持原本的打斷彈窗與 A／B 鈕；render 的 onAction 收到 opt0／opt1／confirm */
+    /** 校內事件／季事件的專用畫面（風華祭同一套配色）：沒接就維持原本的打斷彈窗與 A／B 鈕；render 的 onAction 收到 opt0／opt1／opt2／confirm */
     eventPage?: {
         /** 回傳 false（或丟錯）＝畫不出來，流程退回修業畫面的舊選項鈕／打斷彈窗 */
         render(view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): boolean | void;
@@ -1481,19 +1481,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentChibiOf(artId, target), studentShadowOf(target));
     }
 
-    /** 專用畫面的按鈕：校內事件 opt0／opt1 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */
+    /** 專用畫面的按鈕：校內事件 opt0／opt1／opt2 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */
     private async _onEventPageAction(action: AcademyEventPageAction): Promise<void> {
         const snap = this._snapshot();
         if (!snap) return;
         if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
             if (action === 'confirm') return;
-            const option = snap.interruptOptions[action === 'opt0' ? 0 : 1];
+            const option = snap.interruptOptions[Number(action.slice(3))];
             if (option !== undefined) await this.resolveInterrupt(option);
             return;
         }
         if (snap.pendingInterrupt === 'SEASON_EVENT') {
             if (action === 'confirm') { await this.confirmInterrupt(); return; }
-            this.selectInterruptOption(action === 'opt0' ? 0 : 1);
+            if (action !== 'opt2') this.selectInterruptOption(action === 'opt0' ? 0 : 1);
         }
     }
 

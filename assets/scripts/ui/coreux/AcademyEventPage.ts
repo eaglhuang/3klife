@@ -3,13 +3,13 @@
  * AcademyEventPage — 校內事件／季事件的全螢幕畫面宿主（UxPage）。
  *
  * 由 AcademyFlowController 每次刷新時 render(view)；view 為 null 之前用 hide() 收掉。
- * 直橫轉向都用 uxPortraitColumn 排成直式欄，轉向時不會消失或卡住（畫面會重畫）。
- * 點選項／確認鈕的行為由控制器決定（onAction 傳入的 action：opt0／opt1／confirm）。
+ * 直橫轉向的排法見 academyEventPageLayout，轉向時不會消失或卡住（畫面會重畫）。
+ * 點選項／確認鈕的行為由控制器決定（onAction 傳入的 action：opt0／opt1／opt2／confirm）。
  */
 import { Node } from 'cc';
-import { academyEventPageScreen, type AcademyEventPageAction, type AcademyEventPageView } from './AcademyEventPageLayout';
+import { academyEventPageLayout, type AcademyEventPageAction, type AcademyEventPageView } from './AcademyEventPageLayout';
 import { UxPage } from './UxPage';
-import { uxFrame, uxPortraitColumn } from './UxDraw';
+import { uxFrame } from './UxDraw';
 
 type UxPageFactory = (...args: ConstructorParameters<typeof UxPage>) => UxPage;
 
@@ -43,9 +43,9 @@ export class AcademyEventPage {
             this._page = this._createPage(parent, 'AcademyEventPage', (s) => {
                 const v = this._view;
                 if (!v) return { frame: uxFrame(s.width, s.height, s.insets), items: [] };
-                return uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyEventPageScreen(width, height, v, insets));
+                return academyEventPageLayout(s.width, s.height, v, s.insets);
             }, (action) => {
-                if (this._view && this._onAction && (action === 'opt0' || action === 'opt1' || action === 'confirm')) this._onAction(action);
+                if (this._view && this._onAction && (action === 'opt0' || action === 'opt1' || action === 'opt2' || action === 'confirm')) this._onAction(action);
             });
         } else if (this._page.node.parent !== parent) {
             this._page.node.removeFromParent();
