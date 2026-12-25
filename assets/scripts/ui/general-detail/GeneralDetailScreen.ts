@@ -28,7 +28,7 @@ import {
     statsRects, storyRects, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
-import { buildCareerView, buildIdentityRows } from './GeneralDetailInfoModel';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, type InfoRow } from './GeneralDetailInfoModel';
 import type { BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import {
     buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
@@ -1015,18 +1015,45 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const rows = buildIdentityRows(ctx.general, t);
             const each = body.h / rows.length;
             rows.forEach((row, i) => this._fact(`id${i}`, row, { x: body.x, y: body.y + i * each, w: body.w, h: each - 6 }));
+        } else if (this._infoSub === 'apt') {
+            this._renderAptitude(body, ctx, t);
         } else if (this._infoSub === 'career') {
             this._renderCareer(body, ctx, t);
         } else {
-            // 血統、適性尚無資料來源，先顯示占位字
+            // 血統尚未接線，先顯示占位字
             this._text('infoWip', t('info_wip'), body, 40, K.sub, 'center', true);
         }
         this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
     }
 
+    /** 適性：兵種、地形、天氣各一區（兩欄排列），最後是偏好地形與加成 */
+    private _renderAptitude(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        const view = buildAptitudeInfoView(ctx.general, t);
+        const gap = 16;
+        const cw = (body.w - gap) / 2;
+        const rowH = 46;
+        const step = 52;
+        let y = body.y;
+        const block = (name: string, head: string, rows: InfoRow[]) => {
+            this._text(`${name}Head`, head, { x: body.x, y, w: body.w, h: 40 }, 34, K.gold, 'left', true);
+            y += 46;
+            rows.forEach((row, i) => {
+                const col = i % 2;
+                const line = Math.floor(i / 2);
+                this._fact(`${name}${i}`, row, { x: body.x + col * (cw + gap), y: y + line * step, w: cw, h: rowH });
+            });
+            y += Math.ceil(rows.length / 2) * step + 12;
+        };
+        block('troop', t('apt_head_troop'), view.troops);
+        block('terrain', t('apt_head_terrain'), view.terrain);
+        block('weather', t('apt_head_weather'), view.weather);
+        this._fact('prefer0', view.preferred, { x: body.x, y, w: body.w, h: rowH });
+        this._fact('prefer1', view.preferredBonus, { x: body.x, y: y + step, w: body.w, h: rowH });
+    }
+
     /** 生涯：一行戰績、勝率條、五項數字，再接本季、里程碑、退役評價 */
     private _renderCareer(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
-        const view = buildCareerView((ctx.general as { battleRecord?: BattleRecordLike }).battleRecord, t);
+        const view = buildCareerView((ctx.general as { battleRecord?: BattleRecordLike }).battleRecord, t, ctx.currentSeasonId);
         const x = body.x;
         const w = body.w;
         this._text('careerLine', view.careerLine, { x, y: body.y, w, h: 44 }, 36, K.text, 'left', true);

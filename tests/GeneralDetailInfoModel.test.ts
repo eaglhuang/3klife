@@ -4,7 +4,7 @@
  * Unity 對照：對 Presenter 寫 EditMode 測試，不開場景。
  */
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
-import { buildCareerView, buildIdentityRows, infoTextOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, infoTextOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
 import { assert, TestSuite } from './TestRunner';
 
 const t = infoTextOf();
@@ -66,6 +66,39 @@ export function createGeneralDetailInfoSuite(): TestSuite {
         const view = buildCareerView({ wins: 1, losses: 0, milestones: ['m_first_win'] }, t, 'S1');
         assert.isTrue(view.milestonesLine !== '尚未達成');
         assert.isTrue(!hasUndefined([view.milestonesLine, view.retireLine]));
+    });
+
+    suite.test('適性：兵種只列資料有的，地形、天氣固定列出，缺的顯示未知', () => {
+        const view = buildAptitudeInfoView(cfg({
+            troopAptitude: { CAVALRY: 'A', INFANTRY: 'B' },
+            terrainAptitude: { PLAIN: 'A' },
+            weatherAptitude: { FOG: 'A' },
+        }), t);
+        assert.equals(JSON.stringify(['騎兵', '步兵']), JSON.stringify(view.troops.map((r) => r.label)));
+        assert.equals(JSON.stringify(['A', 'B']), JSON.stringify(view.troops.map((r) => r.value)));
+        assert.equals(5, view.terrain.length);
+        assert.equals('A', view.terrain[0].value);
+        assert.equals('未知', view.terrain[1].value);
+        assert.equals(6, view.weather.length);
+        assert.equals('霧', view.weather[2].label);
+        assert.equals('A', view.weather[2].value);
+        assert.isTrue(!hasUndefined([...view.troops, ...view.terrain, ...view.weather].map((r) => r.value)));
+    });
+
+    suite.test('適性：沒有兵種資料時放一列未知；等級不是 S～D 就當未知', () => {
+        const empty = buildAptitudeInfoView(cfg(), t);
+        assert.equals(JSON.stringify([{ label: '未知', value: '未知' }]), JSON.stringify(empty.troops));
+        assert.equals('未知', empty.preferred.value);
+        assert.equals('未知', empty.preferredBonus.value);
+        const odd = buildAptitudeInfoView(cfg({ troopAptitude: { CAVALRY: 'S+' } }), t);
+        assert.equals('未知', odd.troops[0].value);
+    });
+
+    suite.test('適性：偏好地形與加成，河視為水域，加成四捨五入成百分比', () => {
+        const view = buildAptitudeInfoView(cfg({ preferredTerrain: 'river', terrainDefenseBonus: 0.15 }), t);
+        assert.equals('水域', view.preferred.value);
+        assert.equals('+15%', view.preferredBonus.value);
+        assert.equals('0%', buildAptitudeInfoView(cfg({ terrainDefenseBonus: 0 }), t).preferredBonus.value);
     });
 
     return suite;

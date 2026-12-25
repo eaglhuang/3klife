@@ -13,6 +13,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { peakCurveLabel, type PeakCurveSubject } from '../../core/systems/PeakCurve';
 import { buildBattleRecordPanel, type BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import { formatFaction, formatRole, formatStatus } from '../components/general-detail/GeneralDetailFormatters';
+import { aptitudeGradeOf } from '../../core/systems/AptitudeView';
 import { generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
 
 export type InfoText = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
@@ -91,5 +92,86 @@ export function buildCareerView(record: BattleRecordLike | null | undefined, t: 
         seasonLine,
         milestonesLine: panel.milestones.length > 0 ? panel.milestones.join('、') : t('career_milestones_none'),
         retireLine: panel.retireGrade ? panel.retireGrade : t('id_unknown'),
+    };
+}
+
+// ── 適性頁 ──────────────────────────────────────────────────────────────
+
+/** 武將資料裡的兵種代碼（troopAptitude 的 key）→ 翻譯鍵 */
+const TROOP_APTITUDE_IDS = {
+    CAVALRY: 'apt_troop_cavalry',
+    INFANTRY: 'apt_troop_infantry',
+    SHIELD: 'apt_troop_shield',
+    PIKE: 'apt_troop_pike',
+    ARCHER: 'apt_troop_archer',
+    SIEGE: 'apt_troop_siege',
+    NAVY: 'apt_troop_navy',
+} as const satisfies Record<string, GeneralDetailTextId>;
+
+const TERRAIN_APTITUDE_IDS = {
+    PLAIN: 'apt_terrain_plain',
+    MOUNTAIN: 'apt_terrain_mountain',
+    WATER: 'apt_terrain_water',
+    FOREST: 'apt_terrain_forest',
+    DESERT: 'apt_terrain_desert',
+} as const satisfies Record<string, GeneralDetailTextId>;
+
+const WEATHER_APTITUDE_IDS = {
+    SUNNY: 'apt_weather_sunny',
+    RAINY: 'apt_weather_rainy',
+    FOG: 'apt_weather_fog',
+    WINDY: 'apt_weather_windy',
+    NIGHT: 'apt_weather_night',
+    THUNDER: 'apt_weather_thunder',
+} as const satisfies Record<string, GeneralDetailTextId>;
+
+/** TerrainType（小寫）→ 地形代碼；資料只用到這幾種，河與城池不在適性表內 */
+const PREFERRED_TERRAIN_KEYS: Readonly<Record<string, keyof typeof TERRAIN_APTITUDE_IDS>> = {
+    plain: 'PLAIN',
+    mountain: 'MOUNTAIN',
+    river: 'WATER',
+    water: 'WATER',
+    forest: 'FOREST',
+    desert: 'DESERT',
+};
+
+export interface AptitudeInfoView {
+    /** 只列武將資料有的兵種；一個都沒有時放一列「未知」 */
+    troops: InfoRow[];
+    /** 地形、天氣固定列出，資料沒有的格子顯示「未知」 */
+    terrain: InfoRow[];
+    weather: InfoRow[];
+    preferred: InfoRow;
+    preferredBonus: InfoRow;
+}
+
+/** 適性等級只認 S～D，其他（含空值）一律「未知」 */
+function gradeText(t: InfoText, raw: unknown): string {
+    return aptitudeGradeOf(raw) ?? t('id_unknown');
+}
+
+/** 適性頁。troopAptitude／terrainAptitude／weatherAptitude 的值是 S～D；preferredTerrain 與 terrainDefenseBonus 是 0～1 的小數 */
+export function buildAptitudeInfoView(general: GeneralConfig, t: InfoText): AptitudeInfoView {
+    const troopAptitude = (general.troopAptitude ?? {}) as Readonly<Record<string, unknown>>;
+    const terrainAptitude = (general.terrainAptitude ?? {}) as Readonly<Record<string, unknown>>;
+    const weatherAptitude = (general.weatherAptitude ?? {}) as Readonly<Record<string, unknown>>;
+    const troops: InfoRow[] = (Object.keys(TROOP_APTITUDE_IDS) as Array<keyof typeof TROOP_APTITUDE_IDS>)
+        .filter((code) => Object.prototype.hasOwnProperty.call(troopAptitude, code))
+        .map((code) => ({ label: t(TROOP_APTITUDE_IDS[code]), value: gradeText(t, troopAptitude[code]) }));
+    const terrain: InfoRow[] = (Object.keys(TERRAIN_APTITUDE_IDS) as Array<keyof typeof TERRAIN_APTITUDE_IDS>)
+        .map((code) => ({ label: t(TERRAIN_APTITUDE_IDS[code]), value: gradeText(t, terrainAptitude[code]) }));
+    const weather: InfoRow[] = (Object.keys(WEATHER_APTITUDE_IDS) as Array<keyof typeof WEATHER_APTITUDE_IDS>)
+        .map((code) => ({ label: t(WEATHER_APTITUDE_IDS[code]), value: gradeText(t, weatherAptitude[code]) }));
+    const preferredCode = typeof general.preferredTerrain === 'string' ? PREFERRED_TERRAIN_KEYS[general.preferredTerrain.toLowerCase()] : undefined;
+    const bonus = general.terrainDefenseBonus;
+    const bonusText = typeof bonus === 'number' && Number.isFinite(bonus)
+        ? `${Math.round(bonus * 100) > 0 ? '+' : ''}${Math.round(bonus * 100)}%`
+        : t('id_unknown');
+    return {
+        troops: troops.length > 0 ? troops : [{ label: t('id_unknown'), value: t('id_unknown') }],
+        terrain,
+        weather,
+        preferred: { label: t('apt_pref'), value: preferredCode ? t(TERRAIN_APTITUDE_IDS[preferredCode]) : t('id_unknown') },
+        preferredBonus: { label: t('apt_pref_bonus'), value: bonusText },
     };
 }
