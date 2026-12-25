@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>時間快到 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+:root{--us:#2E8397;--foe:#8A5A78}
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf8ecb0,#f6ecd633 30%,#f6ecd622 70%,#e9dbbbc0)}
+.tag{position:absolute;right:var(--sr);top:calc(var(--st) - 4px);z-index:6;font-size:11px;letter-spacing:.14em;background:#fffaf0;border:1px solid var(--gold);border-radius:20px;padding:3px 10px;color:#6a5526}
+/* 上方兩軍 */
+.top{position:absolute;left:10px;right:10px;top:calc(var(--st) + 20px);display:grid;grid-template-columns:1fr 76px 1fr;align-items:start;gap:6px;z-index:5}
+.side{display:flex;flex-direction:column;gap:4px;background:#fffaf0e6;border:1px solid var(--gold);border-radius:14px;padding:6px 8px 8px;min-width:0}
+.side .who{font-size:14px;gap:6px}.side.r .who{flex-direction:row-reverse}
+.hp{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:5px}.side.r .hp{grid-template-columns:1fr 20px}.side.r .hp>:first-child{order:2}
+.hp>img{width:20px;height:20px;object-fit:contain}.hp .who .head{width:20px;height:20px}
+.hp i{display:block;height:8px;border-radius:5px;background:#d9d2c0;overflow:hidden;position:relative}
+.hp i b{position:absolute;left:0;top:0;bottom:0;background:var(--us);transition:width .7s}.side.r .hp i b{left:auto;right:0;background:var(--foe)}
+.turn{display:flex;flex-direction:column;align-items:center;justify-content:center;height:62px;border-radius:14px;background:#fffaf0e6;border:1px solid var(--gold)}
+.turn b{font-size:28px;line-height:1.1}.turn small{font-size:11px;letter-spacing:.2em;color:var(--soft)}
+.turn.last{height:76px;background:#FFF1C4;border-width:2px;box-shadow:0 0 0 4px #ffe59a88,0 0 22px #ffc94a;animation:beat 1.1s ease-in-out infinite}
+.turn.last b{font-size:40px;color:#7A4A00}@keyframes beat{50%{transform:scale(1.07)}}
+/* 戰場 */
+.field{position:absolute;left:0;right:0;top:36%;bottom:calc(var(--sb) + 72px)}
+.unit{position:absolute;left:var(--x);top:var(--y);height:84px;filter:drop-shadow(0 6px 4px #0007)}.unit.f{transform:scaleX(-1)}
+.fires{position:absolute;inset:0;pointer-events:none}
+/* 剩 5 回合：領先條 */
+.lead{position:absolute;left:14px;right:14px;top:calc(var(--st) + 120px);z-index:7;opacity:0;visibility:hidden;transform:translateY(-8px);transition:.4s}
+.lead.on{opacity:1;visibility:visible;transform:none}
+.verdictText{text-align:center;font-size:22px;letter-spacing:.12em;text-shadow:0 0 8px #fff,0 0 3px #fff}
+.verdictText.us{color:#14596B}.verdictText.foe{color:#6C3A5A}
+.pct{display:inline-block;font-size:30px;letter-spacing:0;vertical-align:-2px}
+/* 甲：天秤 */
+.scale{position:relative;height:104px;margin-top:2px}
+.scale .post{position:absolute;left:50%;top:22px;width:6px;height:70px;margin-left:-3px;background:linear-gradient(90deg,#b8913c,#f0dba0,#b8913c);border-radius:4px}
+.scale .foot{position:absolute;left:50%;top:88px;width:70px;height:10px;margin-left:-35px;border-radius:8px;background:linear-gradient(#f0dba0,#b8913c)}
+.beam{position:absolute;left:12%;right:12%;top:20px;height:6px;border-radius:4px;background:linear-gradient(#f0dba0,#b8913c);transition:transform .8s cubic-bezier(.3,1.5,.4,1)}
+.pan{position:absolute;width:88px;margin-left:-44px;display:flex;flex-direction:column;align-items:center;transition:top .8s cubic-bezier(.3,1.5,.4,1),left .8s}
+.pan b{display:block;width:88px;height:44px;line-height:40px;text-align:center;font-size:26px;border-radius:12px 12px 44px 44px;background:#fffaf0;border:2px solid var(--us);box-shadow:0 4px 8px #0003}
+.pan.r b{border-color:var(--foe)}.pan.win b{background:#FFF1C4;box-shadow:0 0 18px #ffc94a}
+.pan span{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px;margin-top:3px;background:#fffaf0e8;border-radius:14px;padding:2px 8px 2px 3px}
+.flag{font-style:normal;font-size:13px;white-space:nowrap;border-radius:12px;padding:1px 9px;color:#fff;background:var(--us);opacity:0}.flag.on{opacity:1}
+.pan.r .flag,.row.r .flag{background:var(--foe)}.pan .flag{margin-bottom:3px;line-height:18px;transform:translateY(-2px)}
+/* 乙：拔河條 */
+.tug{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.face{display:flex;flex-direction:column;align-items:center;gap:1px}.face small{font-size:11px;white-space:nowrap;background:#fffaf0d8;border-radius:8px;padding:0 4px}
+.row{display:grid;grid-template-columns:44px 1fr 58px;align-items:center;gap:7px}
+.row .head{--h:40px}
+.track .flag{position:absolute;right:6px;top:3px;line-height:18px}
+.track{position:relative;height:26px;border-radius:14px;background:#fffaf0e0;border:1px solid var(--gold);overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#63b4c6,var(--us));transition:width .8s}
+.row.r .track i{background:linear-gradient(#b98aa8,var(--foe))}
+.row>b{font-size:24px;text-align:right;text-shadow:0 0 6px #fff}
+.row.win .track{box-shadow:0 0 14px #ffc94a;border-width:2px}
+.tie{display:inline-block;font-size:13px;letter-spacing:.08em;background:var(--foe);color:#fff;border-radius:14px;padding:2px 10px;margin-left:8px;vertical-align:3px}
+/* 時間到 */
+.judge{background:linear-gradient(#f9f2e0,#eadcbc)}
+.judge h1{position:absolute;left:0;right:0;top:var(--st);margin:0;text-align:center;font-size:26px;letter-spacing:.3em;text-indent:.3em}
+.cmp{position:absolute;left:14px;right:14px;top:calc(var(--st) + 44px);bottom:calc(var(--sb) + 78px);display:flex;flex-direction:column;justify-content:safe center;gap:12px;overflow-y:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;--k:1;padding:12px 8px 18px}
+.col>.head{--h:64px}.col>span.n{font-size:14px}
+.hit{width:100%;display:grid;grid-template-columns:44px 1fr;align-items:center;gap:6px;opacity:0;transform:translateY(8px);transition:.35s}
+.hit.on{opacity:1;transform:none}
+.hit .pic{position:relative;width:44px;height:44px}.hit .pic>*{width:44px;height:44px;object-fit:contain;--h:44px}
+.hit div{min-width:0}.hit small{display:block;font-size:12px;color:var(--soft)}.hit b{font-size:22px}
+.sum{font-size:46px;line-height:1;opacity:0;transform:scale(.6);transition:.4s cubic-bezier(.3,1.6,.4,1)}.sum.on{opacity:1;transform:none}
+.col small.k{font-size:12px;letter-spacing:.14em;color:var(--soft)}
+.col.win{filter:drop-shadow(0 0 16px #ffc94a)}.col.lose{opacity:.6}
+/* 乙版判定：兩條從同一起點比長短 */
+.bars{display:flex;flex-direction:column;gap:14px}
+.army{display:grid;grid-template-columns:52px 1fr;gap:4px 8px;align-items:center}
+.army>.head{--h:52px}.army.lose{opacity:.62}.army.win .long{box-shadow:0 0 18px #ffc94a;border-width:2px}
+.long{position:relative;height:40px;border-radius:14px;border:1px solid var(--gold);background:#fffaf0;display:flex;overflow:hidden}
+.seg{width:0;transition:width .8s;background:var(--us)}
+.seg+.seg{background:#4e9fb2;border-left:2px solid #fff}.army.r .seg{background:var(--foe)}.army.r .seg+.seg{background:#a87896}
+.parts{grid-column:2;display:flex;gap:14px;flex-wrap:wrap}.part{display:flex;align-items:center;gap:5px;font-size:13px}.part>img,.part .head{width:22px;height:22px;--h:22px;object-fit:contain}.part b{font-size:18px}
+.army .total{grid-column:2;font-size:13px;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline}
+.army .total b{font-size:34px;color:var(--ink)}
+.stamp{position:static;align-self:center;text-align:center;font-size:30px;letter-spacing:.14em;white-space:nowrap;padding:8px 20px;background:#fffaf0;border:3px double var(--gold);border-radius:12px;box-shadow:0 8px 22px #0003;opacity:0;transform:scale(2);transition:.45s cubic-bezier(.2,1.4,.4,1)}
+.stamp.on{opacity:1;transform:none}
+.stamp .head{display:block;margin:0 auto 2px}.stamp.us{color:#14596B;border-color:var(--us);background:#eef8f8}.stamp.foe{color:#6C3A5A;border-color:var(--foe);background:#f8eef4}
+.stamp small.t{font-size:17px;color:#6C3A5A}
+.col.win{border-radius:18px}.col[data-s].win:first-child{box-shadow:0 0 0 3px var(--us)}.col[data-s].win:last-child{box-shadow:0 0 0 3px var(--foe)}
+#out{opacity:0;visibility:hidden;transition:.3s}.judge.on #out.ready{opacity:1;visibility:visible}
+.pause{display:flex;align-items:center;justify-content:center;background:#0c1c2699;z-index:60}.sheet{display:flex;flex-direction:column;align-items:center;gap:18px;width:230px;padding:22px 16px 28px}.sheet b{font-size:22px;letter-spacing:.3em}
+#war.look .pick{display:none}.stamp small{display:block;font-size:14px;letter-spacing:.08em;color:var(--soft)}
+.veil{position:absolute;inset:0;z-index:20}
+.act .btn small{font-size:11px}
+/* 示範情境 */
+.pick{position:absolute;left:var(--sl);right:var(--sr);bottom:calc(var(--sb) + 76px);display:flex;justify-content:center;gap:10px;z-index:6}
+.pick .on{filter:drop-shadow(0 0 8px #ffc94a)}
+@media (orientation:portrait) and (max-height:700px){
+ .top{top:calc(var(--st) + 14px)}.lead{top:calc(var(--st) + 112px)}.field{top:44%}.unit{height:62px}
+ .cmp{gap:8px}.col{gap:5px;padding:8px 6px 12px}.col>.head{--h:46px}.sum{font-size:36px}.stamp{font-size:24px}
+}
+@media (orientation:landscape){
+ .tag{top:auto;bottom:calc(var(--sb) + 62px)}
+ .top{top:8px;left:var(--sl);right:var(--sr);grid-template-columns:1fr 84px 1fr;gap:12px}
+ .lead{left:25%;right:25%;top:104px}
+ .field{top:34%;bottom:8px}.unit{height:66px;left:var(--lx);top:var(--ly)}
+ .lead{background:#fdf8ecd0;border-radius:14px;padding:2px 8px 6px}.scale{height:104px}.verdictText{font-size:19px}.pct{font-size:24px}
+ .judge h1{top:8px;font-size:22px}
+ .cmp{left:var(--sl);right:var(--sr);top:44px;bottom:calc(var(--sb) + 58px);gap:8px}
+ .cols{gap:30px;width:620px;max-width:100%;align-self:center}
+ .col{display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto auto;column-gap:10px;row-gap:4px;padding:8px 14px 14px;justify-items:center}
+ .col>.head{--h:44px;grid-column:1;grid-row:1}.col>span.n{grid-column:1;grid-row:2;font-size:12px}.sum{grid-column:1;grid-row:3;font-size:36px}.col small.k{grid-column:1;grid-row:4}
+ .hit{grid-column:2}.col .hit:nth-of-type(1){grid-row:1/3}.col .hit:nth-of-type(2){grid-row:3/5}
+ .bars{width:640px;max-width:100%;align-self:center;gap:8px}.long{height:26px}.army{gap:2px 8px}.army .total b{font-size:26px}
+ .stamp{display:flex;align-items:center;gap:10px;font-size:20px;padding:3px 14px}.stamp .head{width:28px;height:28px;margin:0}.stamp small{display:inline}
+}
+</style></head><body>
+<div class="app"></div>
+<script id="imgs" type="application/json">{"field":"T/bg_normal_day@1100",
+"meH":"Q/zhao_yun_qhead@128","foeH":"Q/zhang_liao_qhead@128",
+"u1":"H/zhao_yun_chibi@200","u2":"H/zhang_fei_chibi@200","u3":"H/gan_ning_chibi@200","f1":"H/zhang_liao_chibi@200","f2":"H/cao_cao_chibi@200","f3":"H/zhang_he_chibi@200",
+"gen":"E/warfare"}</script>
+<script src="kit.js"></script>
+<script>
+// 城寨圖示：原創的簡單城門（倉庫沒有合適的小圖）
+RAW.fort='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#C39A3E" stroke="#17445A" stroke-width="2.5" stroke-linejoin="round"><path d="M5 44V14h7v6h7v-6h10v6h7v-6h7v30H30V34a6 6 0 0 0-12 0v10Z"/></svg>');
+const LIMIT=30,START=24;
+// 三組示範血量：[我寨,我將,敵寨,敵將] 起始與第 30 回合末（百分比）
+const CASE={win:{name:'示範：勝',from:[82,80,78,84],to:[70,62,42,58]},
+ lose:{name:'示範：敗',from:[76,70,90,88],to:[50,38,76,70]},
+ tie:{name:'示範：平手',from:[80,76,84,72],to:[66,58,70,54]}};
+let app,v,key='win',turn=START,over=false,timers=[];
+const hpAt=t=>{const c=CASE[key],p=Math.min(1,(t-START)/(LIMIT-START));return c.from.map((a,i)=>Math.round(a+(c.to[i]-a)*p))};
+// 與 TimeUpJudgement.ts 相同：失血比例相加（權重各 1），百分比以權重總和為 100%；平手判敵方勝
+function judge(h){const[pf,pg,ef,eg]=h.map(x=>x/100),me=(1-ef)+(1-eg),foe=(1-pf)+(1-pg),win=me-foe>1e-9;
+ let p=Math.round(me*50+1e-6),e=Math.round(foe*50+1e-6);if(p===e&&Math.abs(me-foe)>1e-9){p=(me*50).toFixed(1);e=(foe*50).toFixed(1)}
+ return{me,foe,p,e,win,tie:Math.abs(me-foe)<=1e-9,lost:{ef:100-h[2],eg:100-h[3],pf:100-h[0],pg:100-h[1]}}}
+function words(j){if(j.tie)return['foe','平手 → 敵方勝'];
+ const d=+Math.abs(j.p-j.e).toFixed(1);return[j.win?'us':'foe',`${j.win?'我方':'敵方'}領先 <span class="pct">${d?d+'%':'不到1%'}</span>`]}
+const side=(cls,who,name,ids)=>`<div class="side ${cls}">${head(who,name,{h:30,full:1})}${ids.map((id,i)=>`<div class="hp">${i?head(who,'',{h:20,full:1}):img('fort')}<i><b id="${id}"></b></i></div>`).join('')}</div>`;
+// 直拿 x,y｜橫拿 x,y（中間留給領先圖）
+const UNITS=[['u1',14,4,10,2],['u2',40,22,17,38],['u3',22,56,7,62],['f1',68,8,82,2,1],['f2',52,38,75,38,1],['f3',74,62,85,62,1]];
+function battle(){timers.forEach(clearTimeout);timers=[];over=false;turn=START;
+ app.innerHTML=`<section class="scr on" id="war"><div class="bg" data-bg="field"></div><div class="wash"></div><span class="tag">規則示意</span>
+ <div class="top">${side('l','meH','我軍',['pf','pg'])}<div class="turn" id="turn"></div>${side('r','foeH','敵軍',['ef','eg'])}</div>
+ <div class="lead" id="lead"></div>
+ <div class="field">${UNITS.map(([k,x,y,lx,ly,f])=>`<img class="unit ${f?'f':''}" src="${src(k)}" style="--x:${x}%;--y:${y}%;--lx:${lx}%;--ly:${ly}%" alt="">`).join('')}</div>
+ <div class="pick">${Object.entries(CASE).map(([k,c])=>`<button class="btn capsule ${k===key?'on':''}" data-pc="capsule" data-k="${k}">${c.name}</button>`).join('')}</div>
+ ${backBtn('bk')}<div class="act">${btn('main','下一回合','next')}</div></section>`;
+ skin(app);
+ $$('.pick button').forEach(b=>b.onclick=()=>{key=b.dataset.k;battle()});
+ // 返回＝退回上一回合；開頭時重新整理本場
+ $('#bk').onclick=pause;
+ // 到第 30 回合後先鎖一下，連點不會直接跳進判定
+ let lock=0;$('#next').onclick=()=>{if(over){$('#judge').classList.add('on');$('#war').classList.remove('look');return}
+  if(performance.now()<lock)return;if(turn<LIMIT){turn++;paint();if(turn===LIMIT)lock=performance.now()+900}else timeUp()};
+ paint()}
+function pause(){app.insertAdjacentHTML('beforeend',`<section class="ov on pause" id="pause"><div class="sheet" data-pc="panel"><b>暫停</b>${btn('main','繼續','go')}${btn('sub','重新開戰','again')}</div></section>`);const o=$('#pause');skin(o);
+ $('#go',o).onclick=()=>o.remove();$('#again',o).onclick=()=>{o.remove();battle()}}
+function paint(){const h=hpAt(turn),left=LIMIT-turn+1,last=left<=5,t=$('#turn');
+ ['pf','pg','ef','eg'].forEach((id,i)=>$('#'+id).style.width=h[i]+'%');
+ t.className='turn'+(last?' last':'');
+ t.innerHTML=last?`<small>剩</small><b>${left}</b><small>回合</small>`:`<b>${turn}</b><small>回合</small>`;
+ $('#next').firstChild&&[...$('#next').childNodes].filter(n=>n.nodeType===3).forEach(n=>n.textContent=over?'看結果':turn===LIMIT?'時間到':'下一回合');
+ $('.pick').style.display=turn===START?'':'none';
+ const L=$('#lead');L.classList.toggle('on',last);if(!last){L.innerHTML='';return}
+ const j=judge(h),[c,w]=words(j);
+ if(!L.innerHTML)L.innerHTML=`<div class="verdictText"></div>`+(v==='a'
+  ?`<div class="scale"><div class="post"></div><div class="foot"></div><div class="beam"></div>${[['l','meH','我方打掉'],['r','foeH','敵方打掉']].map(([s,k,t])=>`<div class="pan ${s}"><em class="flag"></em><b></b><span>${head(k,'',{h:22,full:1})}${t}</span></div>`).join('')}</div>`
+  :`<div class="tug">${[['l','meH','我打掉'],['r','foeH','敵打掉']].map(([s,k,t])=>`<div class="row ${s}"><span class="face">${head(k,'',{full:1})}<small>${t}</small></span><div class="track"><i></i><em class="flag"></em></div><b></b></div>`).join('')}</div>`);
+ const vt=$('.verdictText',L);vt.className='verdictText '+c;vt.innerHTML=w;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>v==='a'?tilt(j):tug(j)))}
+function tilt(j){const box=$('.scale');if(!box)return;
+ // 贏的一邊往下沉
+ const d=j.tie?6:Math.max(-16,Math.min(16,(j.e-j.p)*1.1)),deg=Math.atan2(d,box.clientWidth*.38)*180/Math.PI;
+ $('.beam',box).style.transform=`rotate(${deg}deg)`;
+ const l=$('.pan.l',box),r=$('.pan.r',box);l.style.left='14%';r.style.left='86%';l.style.top=(24-d)+'px';r.style.top=(24+d)+'px';
+ $('b',l).textContent=j.p+'%';$('b',r).textContent=j.e+'%';
+ l.classList.toggle('win',j.win);r.classList.toggle('win',!j.win);flag(j,[$('.flag',l),$('.flag',r)])}
+function tug(j){const rows=$$('.row');if(!rows.length)return;const max=Math.max(60,j.p,j.e)*1.08;
+ rows.forEach((r,i)=>{const mine=i?j.e:j.p;$('i',r).style.width=mine/max*100+'%';
+  $(':scope>b',r).textContent=mine+'%';r.classList.toggle('win',i?!j.win:j.win)});flag(j,$$('.row .flag'))}
+function flag(j,f){f.forEach((e,i)=>{const on=i?!j.win:j.win;e.textContent=on?(j.tie?'平手敵勝':'領先'):'';e.classList.toggle('on',on)})}
+/* 時間到：依序亮出打掉多少，最後蓋章 */
+function timeUp(){over=true;const j=judge(hpAt(LIMIT)),d=+Math.abs(j.p-j.e).toFixed(1);
+ const reason=j.tie?`雙方都是 ${j.p}%，平手算敵方勝`:j.win?`我方打掉得多 ${d?d+'%':'（不到 1%）'}`:`敵方打掉得多 ${d?d+'%':'（不到 1%）'}`;
+ const stamp=`<div class="stamp ${j.win?'us':'foe'}" id="stamp">${head(j.win?'meH':'foeH','',{h:40,full:1})}${j.win?'我方勝':'敵方勝'}<small class="${j.tie?'t':''}">${reason}</small></div>`;
+ const hit=(pic,label,val,i)=>`<div class="hit" data-t="${i}"><span class="pic">${pic}</span><div><small>${label}</small><b>${val}%</b></div></div>`;
+ const col=(who,name,fk,gh,fv,gv,sum,state,lab,glab)=>`<div class="col ${j.tie&&state==='win'?'win':''}" data-pc="panel" data-s="${state}">${head(who,'',{full:1})}<span class="n">${name}打掉</span>${hit(img('fort'),lab,fv,0)}${hit(head(gh,'',{full:1,h:44}),glab,gv,1)}<b class="sum">${sum}%</b><small class="k">兩項平均</small></div>`;
+ const seg=(val,t)=>`<span class="seg" data-t="${t}" data-w="${val/2}"></span>`;
+ const part=(pic,label,val)=>`<span class="part">${pic}${label}<b>${val}%</b></span>`;
+ const army=(cls,who,fv,gh,gv,sum,state,name,foe)=>`<div class="army ${cls}" data-s="${state}">${head(who,'',{full:1})}<div class="long">${seg(fv,0)}${seg(gv,1)}</div><div class="parts">${part(img('fort'),foe+'城寨',fv)}${part(head(gh,'',{full:1,h:22}),foe+'主將',gv)}</div><div class="total"><span>${name}打掉（兩項平均）</span><b class="sum">${sum}%</b></div></div>`;
+ const L=j.lost,A=j.win?'win':'lose',B=j.win?'lose':'win';
+ const body=v==='a'
+  ?`<div class="cols">${col('meH','我方','fort','foeH',L.ef,L.eg,j.p,A,'敵方城寨','敵方主將')}${col('foeH','敵方','fort','meH',L.pf,L.pg,j.e,B,'我方城寨','我方主將')}</div>`
+  :`<div class="bars">${army('l','meH',L.ef,'foeH',L.eg,j.p,A,'我方','敵')}${army('r','foeH',L.pf,'meH',L.pg,j.e,B,'敵方','我')}</div>`;
+ app.insertAdjacentHTML('beforeend',`<section class="ov judge" id="judge"><h1>時間到</h1><span class="tag">規則示意</span><div class="cmp">${body}${stamp}</div><canvas class="dust"></canvas><div class="veil"></div><button class="btn square back" data-pc="square" id="jbk" aria-label="返回">${img('back','ic ink')}</button><div class="act" id="out">${btn('main','收兵','done','glow')}</div></section>`);
+ const ov=$('#judge');skin(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+ const show1=t=>{$$(`[data-t="${t}"]`,ov).forEach(e=>{e.classList.add('on');if(e.dataset.w)e.style.width=e.dataset.w+'%'})};
+ let ended=false;const end=()=>{if(ended)return;ended=true;timers.forEach(clearTimeout);show1(0);show1(1);$$('.sum',ov).forEach(e=>e.classList.add('on'));
+  $$('[data-s]',ov).forEach(e=>e.classList.add(e.dataset.s));$('#stamp',ov).classList.add('on');$('.veil',ov)?.remove();if(j.win)dust($('.dust',ov),60);
+  setTimeout(()=>$('#out',ov).classList.add('ready'),1000)}; // 蓋章後一秒才出現收兵
+ timers=[setTimeout(()=>show1(0),500),setTimeout(()=>show1(1),1200),setTimeout(()=>$$('.sum',ov).forEach(e=>e.classList.add('on')),1900),setTimeout(end,2600)];
+ $('.veil',ov).onclick=end; // 點一下略過
+ // 返回＝回看戰場（不能再改回合），按「看結果」回來
+ $('#jbk',ov).style.zIndex=30;$('#jbk',ov).onclick=()=>{end();ov.classList.remove('on');$('#war').classList.add('look');paint()};
+ $('#done',ov).onclick=battle;
+}
+boot('時間快到',{a:{title:'天秤',run:a=>{app=a;v='a';battle()}},b:{title:'拔河條',run:a=>{app=a;v='b';battle()}}});
+</script></body></html>
