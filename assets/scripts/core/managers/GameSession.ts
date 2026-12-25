@@ -22,6 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { InFlightLock } from '../systems/InFlightLock';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -9746,10 +9747,19 @@ export class GameSession implements AcademyRecordPort {
         return rows;
     }
 
+    /** 花錢或給獎的動作進行中鎖（以動作名為鍵） */
+    private readonly _actionLock = new InFlightLock();
+
+    public isActionPending(action: string): boolean { return this._actionLock.has(action); }
+
     /**
      * 玩家用府庫黃金買進市集掛單（PROG-2-12510）：府庫扣全額付給賣家；先 item.grant 入庫，成功才改府庫與掛單。
      */
-    public async buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
+    public async buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' | 'busy' }> {
+        return this._actionLock.run('buyMarketListing', () => this._buyMarketListing(listingId), { ok: false as const, reason: 'busy' as const });
+    }
+
+    private async _buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
         const api = this._itemApi;
         if (!api) return { ok: false, reason: 'no-api' };
         const season = this._clock.state.totalSeasonsElapsed;
@@ -9757,10 +9767,17 @@ export class GameSession implements AcademyRecordPort {
         if (plan.ok === false) return { ok: false, reason: plan.reason };
         const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'SHOP' });
         if (granted.ok !== true) return { ok: false, reason: 'grant-failed' };
-        this._economy = plan.economy;
-        this._marketListings = plan.listings;
+        // 等入庫的期間府庫與掛單可能變了：用現在的狀態重算，不能成交就把貨退掉
+        const latest = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
+        if (latest.ok === false) {
+            const refund = await api.cmd('item.consume', { itemId: plan.itemId, qty: plan.count, sink: 'REFUND' });
+            if (refund.ok !== true) console.warn('[GameSession] 買進取消但退貨失敗 ' + plan.itemId);
+            return { ok: false, reason: latest.reason };
+        }
+        this._economy = latest.economy;
+        this._marketListings = latest.listings;
         await this._autoSaveAfterTallyChange();
-        return { ok: true, price: plan.price };
+        return { ok: true, price: latest.price };
     }
 
     /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */

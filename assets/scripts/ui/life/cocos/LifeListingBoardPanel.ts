@@ -135,6 +135,7 @@ export class LifeListingBoardPanel extends Component {
         const listingId = this.rowListingIds[index];
         if (!listingId) return;
         const res = await services().session.buyMarketListing(listingId);
+        if (res.ok === false && res.reason === 'busy') return;
         if (res.ok === true) this.statusMsg = `已買進，付出 ${res.price} 黃金`;
         else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
         await this.refresh();
