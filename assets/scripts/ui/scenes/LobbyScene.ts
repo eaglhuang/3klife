@@ -3187,6 +3187,10 @@ export class LobbyScene extends Component {
                 if (!general) return;
                 services().event.emit('SHOW_TOAST', { message: `${formatGeneralDisplayName(general.name, general.title)}：${AGING_CIVIL_LINE}`, duration: 4 });
             }),
+            event.on(GAME_SESSION_EVENTS.GovernorVacated, (payload?: unknown) => {
+                const name = (payload as { name?: string } | undefined)?.name ?? '';
+                event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.domestic.governor_vacant', '{0} 退隱，太守出缺', name), duration: 3 });
+            }),
             // 退役劇本句（LIFE-13，PROG-2-0800）：玩家確認退役後顯示
             event.on(GAME_SESSION_EVENTS.GeneralRetired, (payload?: unknown) => {
                 const card = payload as { name?: string } | undefined;
