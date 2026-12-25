@@ -1,0 +1,572 @@
+{
+ "version": "1.0",
+ "unitBodies": 1.9,
+ "leadInSec": 0.4,
+ "start": {
+  "A": {
+   "x": -0.5,
+   "face": "right"
+  },
+  "B": {
+   "x": 0.5,
+   "face": "left"
+  }
+ },
+ "emotes": {
+  "smile": "snicker",
+  "laugh": "music",
+  "angry": "anger",
+  "sorry": "sweat"
+ },
+ "props": {
+  "gift": "sprites/items/item_dukang_wine",
+  "cup": "life/wedding/wedding_wine_cup",
+  "palm": null,
+  "handshake": null,
+  "highfive": null
+ },
+ "duoMoves": {
+  "走路": "walk",
+  "彈跳": "hop",
+  "待機": "idle",
+  "轉向": "turn",
+  "縮放": "squash"
+ },
+ "duoIcons": {
+  "閃光": "starry",
+  "音符": "music",
+  "愛心": "heart",
+  "驚嘆": "exclaim",
+  "疑問": "question",
+  "偷笑": "snicker",
+  "頭暈": "dizzy",
+  "火焰": "fire",
+  "流汗": "sweat",
+  "生氣": "anger",
+  "竹簡": "scroll"
+ },
+ "acts": [
+  {
+   "id": "nod",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.9,
+     "dur": 1.2,
+     "who": [
+      "B"
+     ],
+     "move": "squash",
+     "sx": 1.02,
+     "sy": 0.91,
+     "repeat": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "bow",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.6,
+     "dur": 1.9,
+     "who": [
+      "A"
+     ],
+     "move": "tilt",
+     "tilt": 24
+    },
+    {
+     "t": 2,
+     "dur": 0.5,
+     "who": [
+      "B"
+     ],
+     "move": "squash",
+     "sx": 1.02,
+     "sy": 0.95
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "wave",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.5,
+     "dur": 1.8,
+     "who": [
+      "A"
+     ],
+     "move": "hop",
+     "dy": 0.05,
+     "repeat": 4
+    },
+    {
+     "t": 1,
+     "dur": 1.3,
+     "who": [
+      "B"
+     ],
+     "move": "hop",
+     "dy": 0.04,
+     "repeat": 3
+    }
+   ],
+   "props": [
+    {
+     "icon": "palm",
+     "t": 0.5,
+     "dur": 2.3,
+     "from": [
+      -0.25,
+      0.8
+     ],
+     "to": [
+      -0.25,
+      0.8
+     ],
+     "arc": 0
+    }
+   ]
+  },
+  {
+   "id": "shake",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.3,
+     "dur": 0.6,
+     "who": [
+      "A"
+     ],
+     "move": "walk",
+     "dx": 0.15
+    },
+    {
+     "t": 0.3,
+     "dur": 0.6,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": -0.15
+    },
+    {
+     "t": 2.5,
+     "dur": 0.4,
+     "who": [
+      "A"
+     ],
+     "move": "walk",
+     "dx": -0.15
+    },
+    {
+     "t": 2.5,
+     "dur": 0.4,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": 0.15
+    }
+   ],
+   "props": [
+    {
+     "icon": "handshake",
+     "t": 0.8,
+     "dur": 2,
+     "from": [
+      0,
+      0.45
+     ],
+     "to": [
+      0,
+      0.45
+     ],
+     "arc": 0
+    }
+   ]
+  },
+  {
+   "id": "five",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "laugh"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "laugh"
+    },
+    {
+     "t": 0.3,
+     "dur": 0.6,
+     "who": [
+      "A"
+     ],
+     "move": "walk",
+     "dx": 0.17
+    },
+    {
+     "t": 0.3,
+     "dur": 0.6,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": -0.17
+    },
+    {
+     "t": 2.5,
+     "dur": 0.4,
+     "who": [
+      "A"
+     ],
+     "move": "walk",
+     "dx": -0.17
+    },
+    {
+     "t": 2.5,
+     "dur": 0.4,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": 0.17
+    },
+    {
+     "t": 0.9,
+     "dur": 0.7,
+     "who": [
+      "A",
+      "B"
+     ],
+     "move": "hop",
+     "dy": 0.16
+    }
+   ],
+   "props": [
+    {
+     "icon": "highfive",
+     "t": 1,
+     "dur": 1.5,
+     "from": [
+      0,
+      0.9
+     ],
+     "to": [
+      0,
+      0.9
+     ],
+     "arc": 0
+    }
+   ]
+  },
+  {
+   "id": "give",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 0.6,
+     "dur": 1.4,
+     "who": [
+      "A"
+     ],
+     "move": "tilt",
+     "tilt": 8
+    },
+    {
+     "t": 1.7,
+     "dur": 0.7,
+     "who": [
+      "B"
+     ],
+     "move": "hop",
+     "dy": 0.06,
+     "repeat": 2
+    },
+    {
+     "t": 1.8,
+     "dur": 1,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "laugh"
+    }
+   ],
+   "props": [
+    {
+     "icon": "gift",
+     "t": 0.5,
+     "dur": 2.4,
+     "from": [
+      -0.3,
+      0.55
+     ],
+     "to": [
+      0.3,
+      0.55
+     ],
+     "arc": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cheers",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 2.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "laugh"
+    },
+    {
+     "t": 0.5,
+     "dur": 2.3,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "laugh"
+    },
+    {
+     "t": 0.3,
+     "dur": 0.6,
+     "who": [
+      "A"
+     ],
+     "move": "walk",
+     "dx": 0.1
+    },
+    {
+     "t": 0.3,
+     "dur": 0.6,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": -0.1
+    },
+    {
+     "t": 2.5,
+     "dur": 0.4,
+     "who": [
+      "A"
+     ],
+     "move": "walk",
+     "dx": -0.1
+    },
+    {
+     "t": 2.5,
+     "dur": 0.4,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": 0.1
+    }
+   ],
+   "props": [
+    {
+     "icon": "cup",
+     "t": 0.6,
+     "dur": 1.8,
+     "from": [
+      -0.3,
+      0.55
+     ],
+     "to": [
+      -0.09,
+      0.55
+     ],
+     "arc": 0
+    },
+    {
+     "icon": "cup",
+     "t": 0.6,
+     "dur": 1.8,
+     "from": [
+      0.3,
+      0.55
+     ],
+     "to": [
+      0.09,
+      0.55
+     ],
+     "arc": 0
+    }
+   ]
+  },
+  {
+   "id": "ignore",
+   "durationSec": 3.2,
+   "steps": [
+    {
+     "t": 0.2,
+     "dur": 1.2,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 1.4,
+     "dur": 1.6,
+     "who": [
+      "A"
+     ],
+     "move": "idle",
+     "emote": "sorry"
+    },
+    {
+     "t": 0.4,
+     "dur": 0.6,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "smile"
+    },
+    {
+     "t": 1,
+     "dur": 0.3,
+     "who": [
+      "B"
+     ],
+     "move": "turn",
+     "face": "right",
+     "shade": 1
+    },
+    {
+     "t": 1,
+     "dur": 0.3,
+     "who": [
+      "B"
+     ],
+     "move": "walk",
+     "dx": 0.1
+    },
+    {
+     "t": 1.1,
+     "dur": 1.9,
+     "who": [
+      "B"
+     ],
+     "move": "idle",
+     "emote": "angry"
+    }
+   ],
+   "props": []
+  }
+ ]
+}
