@@ -193,7 +193,7 @@ import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
-import { festivalToday } from '../../../core/economy/GroceryStock';
+import { festivalToday, grocerySeasonOf } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
@@ -4407,7 +4407,7 @@ export class LifeProtoScene extends Component {
             cfg: parseGroceryShopConfig(groceryShopJson),
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
             wallet: port,
-            season: () => svc.session.gameTime.currentSeason,
+            season: () => grocerySeasonOf(svc.session.gameTime),
             getSave: () => svc.session.groceryMarket,
             setSave: (save) => svc.session.setGroceryMarket(save),
             // 入庫失敗（回 fail 或拋錯）時控制器會退回銀兩

@@ -2535,7 +2535,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
             lastDismissTurn: this._guideDismissTurn ?? undefined,
-            lowEnergy: snap.energy / ACADEMY_ENERGY_MAX <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
+            lowEnergy: snap.energy / (snap.energyMax ?? ACADEMY_ENERGY_MAX) <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
         });
     }
 
@@ -2551,7 +2551,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const fresh = this._store.peek() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
-            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
+            snapshot: { energy: snap.energy, maxEnergy: snap.energyMax ?? ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
             onboardingDone: fresh.onboardingDone as readonly string[],
             firstShownTurns: this._hintFirstTurn,
         });

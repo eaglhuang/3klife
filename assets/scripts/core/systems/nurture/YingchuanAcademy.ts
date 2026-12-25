@@ -22,6 +22,7 @@ import growthRulesJson from '../../../../resources/data/academy-growth-rules.jso
 import type { AcademyMentorRarity } from './AcademyCoursePlacement';
 import { ACADEMY_MENTOR_TRAINING, academyTurnRng, normalizeAcademyMentorTrainingConfig } from './AcademyCourseStation';
 import {
+    ACADEMY_ENERGY_MAX,
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
     AcademyChronicleKind,
@@ -394,7 +395,7 @@ function resolveEvent(state: AcademyStateSnapshot, g: YingchuanGimmickState, cho
                 if (win) g.fameEarned += YINGCHUAN_TUNING.eventCriticFame;
                 result = academyChronicleDescKey(win ? 'yc_evt_critic_win' : 'yc_evt_critic_lose');
             } else {
-                state.energy = Math.min(100, state.energy + YINGCHUAN_TUNING.eventCriticRestEnergy);
+                state.energy = Math.min(state.energyMax ?? ACADEMY_ENERGY_MAX, state.energy + YINGCHUAN_TUNING.eventCriticRestEnergy);
                 result = academyChronicleDescKey('yc_evt_critic_rest');
             }
             break;

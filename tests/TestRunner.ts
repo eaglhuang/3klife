@@ -71,7 +71,8 @@ export const assert = {
 
     /** 數值在指定範圍內（含兩端） */
     inRange(actual: number, min: number, max: number, msg?: string): void {
-        if (actual < min || actual > max) {
+        // NaN／undefined 和任何數比較都是假，要另外擋，否則會假綠燈
+        if (!Number.isFinite(actual) || !(actual >= min && actual <= max)) {
             throw new AssertionError(
                 msg || `Expected value in [${min}, ${max}], got ${actual}`
             );
