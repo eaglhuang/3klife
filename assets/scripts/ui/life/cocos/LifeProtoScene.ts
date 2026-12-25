@@ -29,7 +29,7 @@ import bondingConfig from '../../../../resources/data/master/bonding-config.json
 import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
-import { LifeStreetStory } from './LifeStreetStory';
+import { LifeStreetGift, LifeStreetStory } from './LifeStreetStory';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
@@ -762,6 +762,7 @@ export class LifeProtoScene extends Component {
     private weddingGuest: UxPage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
     private giftPanel: GiftPickPanel | null = null;
+    private streetGift: LifeStreetGift | null = null;
     /** 共用找人鈕（大街與店內；由 refreshFindButton 依開著的頁面決定顯示） */
     private findBtn: LifeFindButtonHandle | null = null;
     /** 店內「來打工」鈕（玩家大街的工作店、店裡有自己的家臣時才顯示；與找人鈕同一列，在它左邊） */
@@ -2290,7 +2291,7 @@ export class LifeProtoScene extends Component {
         if (!btn || !this.built) return;
         const shown = findButtonVisible({
             street: !!this.opts.visit,
-            blocked: this.findBlocked(),
+            blocked: !!this.streetGift || this.findBlocked(),
             drawerOpen: this.panelCtrl.getView().open,
             openNames: this.openPageNames(),
         });
@@ -2308,6 +2309,8 @@ export class LifeProtoScene extends Component {
             // 說話頁：找人鈕移到對話框上方，不蓋選項鈕與台詞
             const talkBox = this.talk?.panelRect();
             if (talkBox) avoid.push(talkBox);
+            // 聊天頁：找人鈕固定在頂列右側，不浮在內容上
+            btn.pin(this.talk?.findRect() ?? null);
             if (this.mindPanelOpen() && this.mindPanel) avoid.push(...this.mindPanel.occupiedRects());
             // 店內的練習木牌貼近底部，找人鈕讓開不蓋住
             if (this.isShopInterior()) {
@@ -2804,7 +2807,7 @@ export class LifeProtoScene extends Component {
             speakerId: a.id,
             line: this.nextChatLine(a),
             actions: choices.map((c) => c.label),
-            leaveLabel: this.tr('life.shop_roster.leave', '離開'),
+            leaveLabel: this.tr('life.talk.back', '返回'),
             noteOf: (ratio) => this.talkNote(realId, ratio),
             bond: this.bondRatio(realId),
             onAction: (action) => {
@@ -2985,9 +2988,11 @@ export class LifeProtoScene extends Component {
     private closeTalk(): void {
         this.giftPanel?.hide();
         this.giftPanel = null;
+        this.closeStreetGift();
         this.social?.hideNeeds();
         this.talk?.close();
         this.talk = null;
+        this.findBtn?.pin(null);
     }
 
     private bondRatio(realId: string): number {
@@ -3011,18 +3016,37 @@ export class LifeProtoScene extends Component {
     private openTalkGift(realId: string): void {
         const host = this.talk?.root;
         if (!host) return;
-        const rows = services().session.lifeWorks.allWorks()
+        const works = services().session.lifeWorks.allWorks()
             .filter((w) => !w.heirloom)
             .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
-        this.giftPanel?.hide();
-        this.giftPanel = new GiftPickPanel(host, (uid) => { void this.giveGift(realId, uid); }, () => this.giftPanel?.hide());
-        this.giftPanel.show(rows, { title: this.t('ui.gift.panel.title'), empty: this.t('ui.gift.panel.empty'), close: this.t('ui.gift.panel.close') });
+        this.closeStreetGift();
+        this.social?.hideNeeds();
+        this.streetGift = new LifeStreetGift(host, {
+            toLabel: this.tr('life.talk.gift_to', '送禮給'),
+            name: services().session.roster.find((g) => g.id === realId)?.name ?? '',
+            headId: realId,
+            works,
+            listLabel: this.tr('life.talk.gift_list', '手上的作品'),
+            emptyLabel: this.tr('life.talk.gift_none', '還沒有作品'),
+            makeLabel: this.tr('life.talk.gift_make', '去做一件'),
+            sendLabel: this.tr('life.talk.gift_send', '送出'),
+            needLabel: this.tr('life.talk.gift_need', '先選一件作品'),
+            backLabel: this.tr('life.talk.back', '返回'),
+            onSend: (uid) => { void this.giveGift(realId, uid); },
+            onMake: () => { this.closeTalk(); this.openSkillPractice(); },
+            onBack: () => this.closeStreetGift(),
+        });
+    }
+
+    private closeStreetGift(): void {
+        this.streetGift?.close();
+        this.streetGift = null;
     }
 
     /** 送禮結果寫在台詞框；好感與扣作品由 GameSession 做（和人物頁送禮同一支） */
     private async giveGift(realId: string, uid: string): Promise<void> {
         const talk = this.talk; // 送禮是 await；回來時若已換人或關掉，就不寫到別人的台詞框
-        this.giftPanel?.hide();
+        this.closeStreetGift();
         const res = await services().session.giftLifeWork(realId, uid);
         let line = this.t('ui.gift.failed');
         if (res) {
