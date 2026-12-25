@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "pack": "丙包-17",
+    "title": "12 種工作由新手到師傅的五級變化（動作／道具／旁人反應）",
+    "jobs": 12,
+    "levelsPerJob": 5,
+    "rules": "零台詞、不寫數字數值、看得出成長感、無簡體字"
+  },
+  "jobs": [
+    {
+      "job": "打鐵",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "雙手緊握小錘小心試敲", "prop": "輕木柄小錘", "reaction": "師傅在旁盯緊手勢" },
+        { "level": 2, "rank": "熟手", "action": "節奏平穩連續敲打鐵條", "prop": "鐵錘與鐵鉗", "reaction": "學徒開始偷看手法" },
+        { "level": 3, "rank": "好手", "action": "單手翻轉燒紅鐵錠精準落錘", "prop": "重鐵錘與淬火桶", "reaction": "路過客人駐足張望" },
+        { "level": 4, "rank": "名匠", "action": "聽聲辨溫幾錘定出清晰輪廓", "prop": "精鋼鍛錘與厚圍裙", "reaction": "同業工匠點頭佩服" },
+        { "level": 5, "rank": "師傅", "action": "從容指點火候並俐落收尾", "prop": "傳家大鐵錘與刻印鑿", "reaction": "門前常有人慕名求件" }
+      ]
+    },
+    {
+      "job": "藥鋪抓藥",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "來回翻找藥斗標籤", "prop": "小竹匙與紙包", "reaction": "掌櫃幫忙復核份量" },
+        { "level": 2, "rank": "熟手", "action": "平穩稱藥並折好整齊方包", "prop": "細桿藥秤", "reaction": "客人放心接過藥袋" },
+        { "level": 3, "rank": "好手", "action": "聞香辨材順手抽開對的藥櫃", "prop": "藥秤與青布圍裙", "reaction": "老顧客指定要他抓藥" },
+        { "level": 4, "rank": "名匠", "action": "同時核對多帖藥方毫不混亂", "prop": "雙盤細秤與藥單夾", "reaction": "學徒排隊在旁抄筆記" },
+        { "level": 5, "rank": "師傅", "action": "從容把關藥材乾濕與成色", "prop": "老玉藥臼與總帳簿", "reaction": "遠近藥鋪皆敬重請教" }
+      ]
+    },
+    {
+      "job": "酒樓",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "小心翼翼捧盤小步挪移", "prop": "小木托盤", "reaction": "客人略顯緊張護住杯子" },
+        { "level": 2, "rank": "熟手", "action": "俐落收碗並順手抹淨桌面", "prop": "托盤與布巾", "reaction": "掌櫃滿意點頭" },
+        { "level": 3, "rank": "好手", "action": "單肩穩扛多碟熱菜穿越人潮", "prop": "大圓托盤與酒壺", "reaction": "席間食客齊聲稱利落" },
+        { "level": 4, "rank": "名匠", "action": "一眼記清各桌冷熱與先後次序", "prop": "備菜木牌與茶壺", "reaction": "繁忙時全堂都跟隨他的節奏" },
+        { "level": 5, "rank": "師傅", "action": "從容調度前後場維持滿堂秩序", "prop": "掌堂算盤與總菜單", "reaction": "賓客稱讚如沐春風" }
+      ]
+    },
+    {
+      "job": "茶館",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "提著水壺謹慎瞄準茶杯", "prop": "小陶水壺", "reaction": "茶客微笑幫忙扶穩" },
+        { "level": 2, "rank": "熟手", "action": "穩穩注水並適時收走空杯", "prop": "銅壺與茶盤", "reaction": "常客點頭致意" },
+        { "level": 3, "rank": "好手", "action": "看茶葉舒展掌握沖泡時機", "prop": "長嘴壺與茶夾", "reaction": "鄰桌好奇伸長脖子看" },
+        { "level": 4, "rank": "名匠", "action": "一壺茶香飄散引得眾人靜心", "prop": "紫砂壺與竹茶則", "reaction": "老茶客讚賞火候剛剛好" },
+        { "level": 5, "rank": "師傅", "action": "舉手投足從容不迫自成雅趣", "prop": "溫潤舊壺與品茶冊", "reaction": "整間茶館安靜欣賞" }
+      ]
+    },
+    {
+      "job": "書院教書",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "頻頻低頭查看手中筆記", "prop": "手抄竹簡", "reaction": "學子偶爾交頭接耳" },
+        { "level": 2, "rank": "熟手", "action": "口齒清晰分段講解章義", "prop": "竹簡與木尺", "reaction": "全班安靜跟讀" },
+        { "level": 3, "rank": "好手", "action": "隨手舉生活例子化解難點", "prop": "簡冊與毛筆", "reaction": "學子恍然大悟紛紛點頭" },
+        { "level": 4, "rank": "名匠", "action": "不看講稿也能條理分明串連典故", "prop": "教席木戒尺與硯台", "reaction": "窗外也站滿旁聽學子" },
+        { "level": 5, "rank": "師傅", "action": "因材施教幾句點撥便切中要害", "prop": "舊批註卷軸", "reaction": "滿堂敬重如坐春風" }
+      ]
+    },
+    {
+      "job": "裁縫",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "捏著細針反覆對準線頭", "prop": "繡針與碎布", "reaction": "師傅輕聲提醒放鬆手腕" },
+        { "level": 2, "rank": "熟手", "action": "穩穩沿著粉線走出一排平針", "prop": "木裁尺與線軸", "reaction": "客人覺得修補很整齊" },
+        { "level": 3, "rank": "好手", "action": "量體俐落幾剪便裁出合身弧度", "prop": "鐵剪刀與布匹", "reaction": "試穿者轉身微笑" },
+        { "level": 4, "rank": "名匠", "action": "順手搭出恰當配色與領口收邊", "prop": "精銅剪與圖樣紙", "reaction": "鄰里爭相上門訂衣" },
+        { "level": 5, "rank": "師傅", "action": "一眼看出肩線微差並點到為止修正", "prop": "溫潤黃楊裁尺", "reaction": "城內衣鋪皆視為標竿" }
+      ]
+    },
+    {
+      "job": "木匠",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "雙手推刨略微左右搖擺", "prop": "小木刨與廢料", "reaction": "木屑灑滿靴面引旁人微笑" },
+        { "level": 2, "rank": "熟手", "action": "彈出筆直墨線整齊鋸下木板", "prop": "墨斗與手鋸", "reaction": "工頭放心交代小件" },
+        { "level": 3, "rank": "好手", "action": "敲合榫卯無須多餘釘子便穩固", "prop": "木錘與鑿刀", "reaction": "路人輕拍桌面連聲稱紮實" },
+        { "level": 4, "rank": "名匠", "action": "修補老家具時細心保留原本木紋", "prop": "成套精鑿與角尺", "reaction": "客人愛惜得捨不得離開" },
+        { "level": 5, "rank": "師傅", "action": "只憑草圖就能精準配出全套構件", "prop": "傳家老墨斗", "reaction": "年輕工匠齊齊圍觀學習" }
+      ]
+    },
+    {
+      "job": "客棧後廚",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "專注切著整排配菜不敢分心", "prop": "菜刀與木盆", "reaction": "主廚瞄了一眼點頭說還行" },
+        { "level": 2, "rank": "熟手", "action": "熟練控火翻炒及時起鍋", "prop": "鐵鍋與鍋鏟", "reaction": "端菜小二不用久等" },
+        { "level": 3, "rank": "好手", "action": "同時照顧湯鍋與快炒井然有序", "prop": "雙耳鍋與湯勺", "reaction": "香氣飄到門口引路人回頭" },
+        { "level": 4, "rank": "名匠", "action": "只聞香味就知道鹹淡火候正好", "prop": "順手老鐵勺", "reaction": "食客頻頻詢問今日掌杓人是誰" },
+        { "level": 5, "rank": "師傅", "action": "節奏沉穩帶動整間後廚流水作業", "prop": "厚背切菜刀", "reaction": "整條街都記住這股招牌好味" }
+      ]
+    },
+    {
+      "job": "說書",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "緊張握著摺扇偶爾停頓", "prop": "舊紙摺扇", "reaction": "聽客寬容點頭等待" },
+        { "level": 2, "rank": "熟手", "action": "節奏平穩把整段典故講完", "prop": "木製醒木", "reaction": "座中有人輕輕拍手" },
+        { "level": 3, "rank": "好手", "action": "恰到好處停在轉折處吊起胃口", "prop": "醒木與竹扇", "reaction": "滿堂聽客齊齊向前傾身" },
+        { "level": 4, "rank": "名匠", "action": "一拍一頓便把氣氛拉得起落分明", "prop": "包銅醒木與茶杯", "reaction": "連經過門口的行人都停下腳步" },
+        { "level": 5, "rank": "師傅", "action": "舉重若輕讓眾人如臨故事現場", "prop": "溫潤黑檀醒木", "reaction": "散場後仍久久有人回味討論" }
+      ]
+    },
+    {
+      "job": "當鋪估價",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "小心翼翼雙手捧起舊物端詳", "prop": "素布手套", "reaction": "掌櫃從旁輕聲指點細節" },
+        { "level": 2, "rank": "熟手", "action": "熟練登記物品並開立整齊當票", "prop": "當票簿與毛筆", "reaction": "客人安心收好憑據" },
+        { "level": 3, "rank": "好手", "action": "輕敲聽聲分辨銅錫真偽成色", "prop": "小銅秤與算盤", "reaction": "客人驚訝眼力這麼利" },
+        { "level": 4, "rank": "名匠", "action": "快速判斷物件年代與保存狀況", "prop": "放大鏡與帳簿", "reaction": "同業遇疑難也會登門詢問" },
+        { "level": 5, "rank": "師傅", "action": "處事公道讓雙方都能體面成交", "prop": "舊玉鎮紙", "reaction": "整間當鋪口碑穩如泰山" }
+      ]
+    },
+    {
+      "job": "渡口撐船",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "雙手緊抓竹篙略顯搖晃", "prop": "練習短篙", "reaction": "船客抓緊船沿微微緊張" },
+        { "level": 2, "rank": "熟手", "action": "穩定沿著常行水路往返兩岸", "prop": "長竹篙與纜繩", "reaction": "常搭船的鄉親點頭微笑" },
+        { "level": 3, "rank": "好手", "action": "借著水勢輕輕一撥便平穩靠岸", "prop": "順手老竹篙", "reaction": "挑擔路人稱讚一點都不晃" },
+        { "level": 4, "rank": "名匠", "action": "遇上起風起霧仍精準判斷岸線", "prop": "竹篙與防風燈籠", "reaction": "渡客安心坐著聊天看河景" },
+        { "level": 5, "rank": "師傅", "action": "閉著眼也能記清暗流與淺灘位置", "prop": "舊木槳與草帽", "reaction": "沿岸船夫都敬他一聲前輩" }
+      ]
+    },
+    {
+      "job": "整理藏書",
+      "levels": [
+        { "level": 1, "rank": "學徒", "action": "小心撢去灰塵慢慢對齊邊角", "prop": "雞毛撢與標籤", "reaction": "老管事叮嚀別弄亂卷序" },
+        { "level": 2, "rank": "熟手", "action": "迅速依類歸架並補好破損繫繩", "prop": "細麻繩與木籤", "reaction": "借書學子省下不少找書時間" },
+        { "level": 3, "rank": "好手", "action": "看封皮顏色便知屬於哪一架位", "prop": "索引木牌與毛筆", "reaction": "來訪文士稱讚架上井井有條" },
+        { "level": 4, "rank": "名匠", "action": "順手修補受潮邊緣並做好防蛀記錄", "prop": "香草包與修書紙", "reaction": "館長滿意將關鍵善本託付保管" },
+        { "level": 5, "rank": "師傅", "action": "隨手抽出一卷就能精準補全缺漏", "prop": "總目舊冊", "reaction": "眾人視他如活著的書庫目錄" }
+      ]
+    }
+  ]
+}
