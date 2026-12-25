@@ -670,6 +670,8 @@ export class BattleController {
       const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
+      // UnitDeployed 在扣兵糧之前就發出；扣完再通知一次，畫面數字才會當下變
+      services().event.emit(EVENT_NAMES.DeployCostPaid, undefined);
     }
     return { ok: true, unit };
   }

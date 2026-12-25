@@ -1,11 +1,13 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
 import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
-import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
+import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, toastBelowBoard, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
 import { mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
+import { onboardingLines } from '../core/OnboardingCardLogic';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { topScreenMaterial } from '../core/MaterialPlateLogic';
 import { MaterialPlate } from './MaterialPlate';
 
@@ -30,6 +32,21 @@ export interface ToastOptions {
   surviveOverlay?: boolean;
 }
 
+const TOAST_FONT_CSS = 16;
+const TOAST_WIDTH_CSS = 340;
+const TOAST_PAD = 40;
+const TOAST_BOARD_GAP = 20;
+
+function findShown(node: Node, name: string): Node | null {
+  if (!node.active) return null;
+  if (node.name === name) return node;
+  for (const child of node.children) {
+    const hit = findShown(child, name);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 interface QueuedToast {
   message: string;
   duration?: number;
@@ -52,6 +69,8 @@ export class ToastMessage extends UIPreviewBuilder {
   private _importantShownAtMs = 0;
   private _importantActive = false;
   private _dismissBound = false;
+  /** Sizes from the layout file, restored for the academy phone page */
+  private _specSize: { width: number; height: number; textWidth: number; textHeight: number; font: number; lineHeight: number } | null = null;
   private _isBuilt = false;
   private _blockingOverlay: Node | null = null;
   private _activeToastKey: string | null = null;
@@ -180,6 +199,8 @@ export class ToastMessage extends UIPreviewBuilder {
     const rootNode = this.node.getChildByName('ToastRoot');
     if (!rootNode) return;
 
+    this._fitMessage(rootNode, message);
+
     // The bar wears the material of whatever screen is on top right now.
     const material = topScreenMaterial(this.node.parent, this.node);
     if (material) MaterialPlate.attach(rootNode, { material, kind: 'plate' });
@@ -189,7 +210,7 @@ export class ToastMessage extends UIPreviewBuilder {
     if (lblNode) {
         const lbl = lblNode.getComponent(Label);
         if (lbl) {
-            lbl.string = keepBracketsTogether(message, this._unitsPerLine(lblNode, lbl));
+            if (isAcademyMobileToastOn()) lbl.string = keepBracketsTogether(message, this._unitsPerLine(lblNode, lbl));
             if (options?.color) lbl.color = options.color;
         }
     }
@@ -249,11 +270,59 @@ export class ToastMessage extends UIPreviewBuilder {
     const size = this.node.getComponent(UITransform)?.contentSize;
     // 中央提示：畫面正中（棋盤與底排之間），不走頂部偏移
     const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT, isAcademyMobileToastOn());
+    const y = level === 'normal' && !center ? this._clearOfBoards(root, o.y) : o.y;
     const base = this._rootBasePos ?? root.position.clone();
-    this._rootBasePos = new Vec3(o.x, o.y, base.z);
+    this._rootBasePos = new Vec3(o.x, y, base.z);
     root.setPosition(this._rootBasePos);
     const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
     root.setScale(scale, scale, 1);
+  }
+
+  /** Phone-readable text; the bar grows with the lines. The academy phone page keeps its own narrow lane */
+  private _fitMessage(root: Node, message: string): void {
+    const label = root.getChildByName('Message')?.getComponent(Label);
+    const text = label?.node.getComponent(UITransform);
+    const bar = root.getComponent(UITransform);
+    const host = this.node.getComponent(UITransform);
+    if (!label || !text || !bar || !host) return;
+    this._specSize ??= { width: bar.width, height: bar.height, textWidth: text.width, textHeight: text.height, font: label.fontSize, lineHeight: label.lineHeight };
+    if (isAcademyMobileToastOn()) {
+      const spec = this._specSize;
+      bar.setContentSize(spec.width, spec.height);
+      text.setContentSize(spec.textWidth, spec.textHeight);
+      label.fontSize = spec.font;
+      label.lineHeight = spec.lineHeight;
+      return;
+    }
+    const css = Math.max(0.01, currentScreenCssScale());
+    const font = Math.max(24, Math.ceil(TOAST_FONT_CSS / css));
+    const lineHeight = Math.ceil(font * 1.4);
+    const width = Math.min(host.width - 48, Math.max(800, Math.ceil(TOAST_WIDTH_CSS / css)));
+    const lines = onboardingLines(message, width - TOAST_PAD * 2, font);
+    const height = Math.max(112, lines.split('\n').length * lineHeight + TOAST_PAD);
+    bar.setContentSize(width, height);
+    text.setContentSize(width - TOAST_PAD * 2, height);
+    label.fontSize = font;
+    label.lineHeight = lineHeight;
+    label.string = lines;
+  }
+
+  /** Lowers the bar below a board it would otherwise cover (the lobby goal board) */
+  private _clearOfBoards(root: Node, y: number): number {
+    const own = this.node.getComponent(UITransform);
+    const bar = root.getComponent(UITransform);
+    const canvas = this.node.parent;
+    if (!own || !bar || !canvas) return y;
+    let at = y;
+    for (const name of TOAST_KEEP_CLEAR) {
+      const board = findShown(canvas, name)?.getComponent(UITransform);
+      if (!board) continue;
+      const box = board.getBoundingBoxToWorld();
+      const top = own.convertToNodeSpaceAR(new Vec3(box.x, box.y + box.height, 0)).y;
+      const bottom = own.convertToNodeSpaceAR(new Vec3(box.x, box.y, 0)).y;
+      at = toastBelowBoard(at, bar.height, top, bottom, TOAST_BOARD_GAP);
+    }
+    return at;
   }
 
   /** 中央提示底色不透明（避免下層資源列文字透出來疊字）；一般提示還原成皮膚原本的透明度 */

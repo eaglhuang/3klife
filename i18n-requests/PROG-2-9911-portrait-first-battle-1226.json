@@ -3,10 +3,17 @@
   "requests": [
     {
       "key": "battle.guide.step.deploy_portrait",
-      "zhTW": "① 從下方選兵種卡，點第3路的綠色格部署。左右拖曳可看整個戰場。",
+      "zhTW": "① 從下方選張兵卡，拖上綠格！左右拖可看整個戰場。",
       "screen": "battle",
       "maxWidth": 40,
       "note": "首戰教學第一步，手機直拿專用；卡在下方、戰場可左右拖"
+    },
+    {
+      "key": "battle.guide.step.deploy_landscape",
+      "zhTW": "① 從左側選張兵卡，拖上中路綠格！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "首戰教學第一步，手機橫拿專用；卡在左側"
     }
   ]
 }

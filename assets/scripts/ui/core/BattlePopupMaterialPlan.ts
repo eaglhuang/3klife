@@ -34,17 +34,15 @@ export const QUICK_SORTIE_PLATES: readonly PopupPlate[] = [
     button('btnQuickReportClose', 'main'),
 ];
 
-/** 高風險確認鈕（btnScoutConfirmYes）維持紅色：紅代表危險 */
 export const SCOUT_PLATES: readonly PopupPlate[] = [
     {
         id: 'scoutCard', kind: 'panel',
-        keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutAutofill', 'ScoutConfirm', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk'],
+        keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutQuick', 'BtnScoutAutofill', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk', 'ScoutTroopWarn'],
     },
     button('btnScoutSortie', 'main'),
     button('btnScoutCancel', 'sub'),
+    button('btnScoutQuick', 'sub'),
     { ...button('btnScoutAutofill', 'sub'), noteId: 'scoutAutofillNote' },
-    { id: 'scoutConfirmBox', kind: 'panel', keep: ['BtnScoutConfirmNo', 'BtnScoutConfirmYes'] },
-    button('btnScoutConfirmNo', 'sub'),
 ];
 
 const option = (name: 'Persuade' | 'Recruit' | 'Imprison' | 'Release'): PopupPlate =>

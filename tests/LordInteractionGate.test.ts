@@ -1,16 +1,12 @@
 /**
  * LordInteractionGate.test.ts — 諸侯來訪面板與季節事件／內政結果彈窗排隊（PROG-2-11641）。
- * 守住：彈窗開著時面板不顯示也不擋點擊、彈窗關掉後重新顯示、面板不蓋到首年「前往」與底部「出征」。
+ * 守住：彈窗開著時面板不顯示也不擋點擊、彈窗關掉後重新顯示、面板版面放得下。
  */
 import { assert, TestSuite } from './TestRunner';
 import { isLobbyFirstYearTutorial } from '../assets/scripts/ui/core/LobbyPopupGuards';
-import { hasBlockingPopup, LORD_PANEL_YIELD_TO_POPUPS, LordInteractionGate, panelOverlapsRect } from '../assets/scripts/ui/core/LordInteractionGate';
-
-/** 大廳實測位置（設計解析度 1920x1080，中心為原點）：首年目標「前往」與底部「出征」按鈕。 */
-const GO_BUTTON = { x: 298, y: 368, width: 130, height: 44 };
-const SORTIE_BUTTON = { x: -420, y: -473, width: 196, height: 76 };
-/** 面板尺寸要與 LordInteractionPanel.LORD_PANEL_SIZE 一致（面板檔依賴 cc，這裡不直接載入）。 */
-const PANEL = { width: 640, height: 420 };
+import { hasBlockingPopup, LORD_PANEL_YIELD_TO_POPUPS, LordInteractionGate } from '../assets/scripts/ui/core/LordInteractionGate';
+import { lordPanelLayout } from '../assets/scripts/ui/core/LordInteractionLayout';
+import { uiSafeInsets, type UiBox } from '../assets/scripts/ui/kit/UiKitLogic';
 
 export function createLordInteractionGateSuite(): TestSuite {
     const suite = new TestSuite('LordInteractionGate (來訪面板讓位)');
@@ -93,11 +89,27 @@ export function createLordInteractionGateSuite(): TestSuite {
         assert.equals(1, calls);
     });
 
-    suite.test('防呆：面板置中時碰不到首年目標「前往」與底部「出征」', () => {
-        assert.isFalse(panelOverlapsRect(PANEL, GO_BUTTON), '前往不被面板蓋住');
-        assert.isFalse(panelOverlapsRect(PANEL, SORTIE_BUTTON), '出征不被面板蓋住');
-        assert.isTrue(panelOverlapsRect(PANEL, { x: 0, y: -160, width: 560, height: 48 }), '自我檢查：面板內的選項位置判定為重疊');
-    });
+    for (const [name, w, h] of [['直拿', 375, 812], ['橫拿', 812, 375], ['小手機', 320, 568]] as const) {
+        suite.test(`${name}：面板在安全區內、文字互不相疊、選項好按`, () => {
+            const css = 375 / 1080;
+            const host = { width: w / css, height: h / css };
+            const insets = uiSafeInsets(host, { left: 0, right: 0, top: 0, bottom: 0 }, css);
+            const words = {
+                opening: '「我與貴方素無仇怨，奈何麾下將士求戰心切。三日之內不見誠意，休怪大軍壓境！」',
+                body: '曹操集結大軍於邊境，要求我方交出糧草，否則開戰',
+                options: ['獻上糧草求和', '請盟友出面調停', '備戰迎敵'].map((label, i) => ({ id: String(i), label })),
+            };
+            const box = lordPanelLayout(host, insets, css, words);
+            const low = (b: UiBox): number => b.y - b.h / 2;
+            const high = (b: UiBox): number => b.y + b.h / 2;
+            assert.isTrue(high(box.panel) <= host.height / 2 - insets.top && low(box.panel) >= -host.height / 2 + insets.bottom, '安全區');
+            assert.isTrue(low(box.title) >= high(box.name) && low(box.name) >= high(box.body) - 0.5 && low(box.body) >= high(box.speech), '由上而下');
+            assert.isTrue(low(box.speech) >= Math.max(...box.buttons.map(high)) - 0.5, '台詞不壓到選項');
+            assert.isTrue(box.face.x + box.face.w / 2 < box.name.x - box.name.w / 2, '頭像不壓到字');
+            assert.isTrue(box.buttons.every((b) => b.h * css >= 43.9 && b.w * css >= 100), '選項大小');
+            assert.isTrue(box.speech.h * css >= 44, '台詞至少兩行');
+        });
+    }
 
     return suite;
 }

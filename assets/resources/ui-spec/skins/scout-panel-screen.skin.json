@@ -19,16 +19,6 @@
       "color": "backgroundMid",
       "alpha": 230
     },
-    "scout.confirm.dim": {
-      "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 255
-    },
-    "scout.confirm.bg": {
-      "kind": "color-rect",
-      "color": "backgroundMid",
-      "alpha": 252
-    },
     "scout.button.sortie.bg": {
       "kind": "color-rect",
       "color": "primary",
@@ -38,11 +28,6 @@
       "kind": "color-rect",
       "color": "primary",
       "alpha": 120
-    },
-    "scout.button.risk.bg": {
-      "kind": "color-rect",
-      "color": "error",
-      "alpha": 220
     },
     "scout.label.title": {
       "kind": "label-style",
@@ -97,16 +82,6 @@
       "color": "error",
       "overflow": "SHRINK",
       "isBold": true
-    },
-    "scout.label.confirm": {
-      "kind": "label-style",
-      "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 30,
-      "lineHeight": 38,
-      "color": "secondaryLight",
-      "overflow": "SHRINK",
-      "isBold": true,
-      "horizontalAlign": "CENTER"
     },
     "scout.label.button": {
       "kind": "label-style",

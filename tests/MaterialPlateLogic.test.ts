@@ -6,7 +6,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     layoutMaterialSprite, materialForScreenHost, MaterialKind, MaterialScopeNode, MaterialTable, MaterialTreeNode,
-    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, detailWindowLayout, DETAIL_WINDOW
+    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, battleButtonLook, DANGER_TINT, detailWindowLayout, DETAIL_WINDOW
 } from '../assets/scripts/ui/core/MaterialPlateLogic';
 
 const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate', 'panel'];
@@ -119,6 +119,16 @@ export function createMaterialPlateLogicSuite(): TestSuite {
         const long = detailWindowLayout(3000, 1920, 0.38);
         assert.equals(1800, long.height);
         assert.isTrue(long.bodyTop - long.bodyHeight >= -long.height / 2 + long.keep, 'body inside');
+    });
+
+    suite.test('danger wears the tinted porcelain plate, secondary can opt into white porcelain', () => {
+        const danger = battleButtonLook('danger', null, false);
+        assert.equals('porcelain/sub', `${danger?.material}/${danger?.art}`);
+        assert.equals(DANGER_TINT, danger?.tint);
+        assert.equals('titan', battleButtonLook('secondary', null, false)?.material);
+        assert.equals('porcelain', battleButtonLook('secondary', null, false, 'porcelain')?.material);
+        assert.equals('titan', battleButtonLook('secondary', null, true, 'porcelain')?.material, 'toggled-on stays gold');
+        assert.isTrue(battleButtonLook('crimson', null, false) === null);
     });
 
     return suite;
