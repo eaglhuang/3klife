@@ -59,6 +59,7 @@ export function buildMissionResultScreen(cards: readonly HallMissionReportCardWi
     add('grain', T('mission.proj.res.grain'), card.gains.grain);
     add('gold', T('mission.proj.res.gold'), card.gains.gold);
     add('silver', T('mission.proj.res.silver'), card.gains.silver);
+    add('troops', T('ui.resource.troops'), card.gains.troops);
     add('fame', T('mission.proj.res.fame'), card.fame);
     add('generalExp', T('ui.mission.ux.exp_of', card.generalName), card.gains.generalExp);
     add('officerExp', T('mission.proj.res.officerExp'), card.officerExp);

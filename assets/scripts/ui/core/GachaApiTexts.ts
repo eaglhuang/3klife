@@ -40,7 +40,7 @@ function percentText(value: number): string {
 
 /**
  * 名稱「名將召喚」→ 說明框標題「名將池說明」。
- * 左上說明框同時是天命商店入口（紅顏池不累計天命值），要在框上寫明，玩家才知道可以點。
+ * 左上說明框同時是天命商店入口（紅顏池不累計天命值；教官池定案前先藏入口），要在框上寫明，玩家才知道可以點。
  */
 function briefTagOf(name: string, hasDestinyShop: boolean): string {
     return `▸ ${name.replace(/召喚$/, '池')}說明${hasDestinyShop ? ' ・ 點此開天命商店' : ''}`;
@@ -112,7 +112,7 @@ export function gachaApiView(
 
     const texts: Record<string, string> = {
         [GACHA_NODES.poolNameStrip]: dto.name,
-        [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key !== 'legendary'),
+        [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key !== 'legendary' && pool.key !== 'support'),
         [GACHA_NODES.briefLine]: limited && heroName ? `${briefFirst}\n本期 UP：${heroName}　機率提升` : dto.brief,
         [GACHA_NODES.rpPoolName]: dto.name,
         [GACHA_NODES.rpPoolSub]: dto.sub,

@@ -1,0 +1,6 @@
+{
+  "task": "outing-box-claimed-1226",
+  "requests": [
+    { "key": "ui.outing.box.claimed", "zhTW": "本季這趟任務的盲盒已經領過，這次沒有再入帳。", "screen": "outing", "maxWidth": 48, "note": "出巡開盲盒面板內文；同季重跑同一任務時顯示。程式有中文備援。" }
+  ]
+}

@@ -1196,6 +1196,8 @@ export class PlayerSaveService {
     /** 最近一次讀檔看到的版本戳，套用成功後才採用 */
     private _readRev: number | null = null;
     private _staleTab = false;
+    /** 這次執行已經成功重新開始／還原上一局 */
+    private _replaced = false;
     private _writing: Promise<unknown> = Promise.resolve();
 
     constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
@@ -1217,6 +1219,31 @@ export class PlayerSaveService {
     /** 儲存裡的版本戳已不是本分頁讀到的那份：停止存檔直到重新整理頁面 */
     public get staleTab(): boolean {
         return this._staleTab;
+    }
+
+    /**
+     * 附屬鍵與上傳的寫入閘門：和存檔用同一套封鎖。順便比一次版本戳，不必等到存檔被擋才知道自己落後。
+     * 排在存檔佇列後面，自己正在寫的那筆不會被誤認成別的分頁。
+     */
+    public async writable(): Promise<boolean> {
+        if (this.saveBlocked) return false;
+        try {
+            await this._ensureReady();
+            const job = this._writing.then(async () => {
+                if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
+            });
+            this._writing = job.catch(() => undefined);
+            await job;
+        } catch {
+            return false;
+        }
+        return !this.saveBlocked;
+    }
+
+    /** 名冊快取（localStorage，同步寫入）是否不可覆寫；放棄舊檔、重新開始之後清快取要放行 */
+    public get rosterBlocked(): boolean {
+        if (this._halfCleared) return true;
+        return !this._abandoned && !this._replaced && (this._sessionLoadFailed || this._staleTab);
     }
 
     /** 這次開機是否用中繼鍵接回上次沒換完的那局（PROG-2-12456）；開機期間不會重設 */
@@ -1418,8 +1445,9 @@ export class PlayerSaveService {
         await this._ensureReady();
         // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
         await this._bumpRev();
-        await this._adapter.delete(this._key);
+        // 先刪備份再刪主檔：主檔不見會讀備份，反過來刪到一半舊備份會復活
         await this._adapter.delete(this._backupKey);
+        await this._adapter.delete(this._key);
     }
 
     /** 版本戳只增不減：清檔前先進一號，其他分頁才不會把舊局寫回去。本分頁原本就落後的不跟進 */
@@ -1517,6 +1545,7 @@ export class PlayerSaveService {
         } catch {
             return { ok: false, reason: 'CLEAR_FAILED' };
         }
+        this._replaced = true;
         return { ok: true };
     }
 
@@ -1576,6 +1605,7 @@ export class PlayerSaveService {
             }
             try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
         }
+        this._replaced = true;
         return { ok: true };
     }
 

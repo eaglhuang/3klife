@@ -106,3 +106,27 @@ export abstract class DataStorageAdapter {
    */
   abstract dispose(): Promise<void>;
 }
+
+/** 存檔被封鎖（讀檔失敗、舊分頁）時，寫入與刪除一律不生效；讀取照常。給存檔以外、共用同一個後端的服務用 */
+export class GuardedStorageAdapter extends DataStorageAdapter {
+  readonly adapterName: string;
+
+  constructor(private readonly _inner: DataStorageAdapter, private readonly _writable: () => Promise<boolean>) {
+    super();
+    this.adapterName = _inner.adapterName;
+  }
+
+  init(): Promise<void> { return this._inner.init(); }
+  get<T>(key: string): Promise<T | null> { return this._inner.get<T>(key); }
+  async set<T>(key: string, value: T): Promise<void> { if (await this._writable()) await this._inner.set(key, value); }
+  async delete(key: string): Promise<void> { if (await this._writable()) await this._inner.delete(key); }
+  async clear(): Promise<void> { if (await this._writable()) await this._inner.clear(); }
+  override async setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+    return (await this._writable()) && this._inner.setIfMatches(guardKey, matches, entries);
+  }
+  query<T>(storeName: string, filters: StorageQueryFilter[], limit?: number, offset?: number): Promise<T[]> {
+    return this._inner.query<T>(storeName, filters, limit, offset);
+  }
+  getStorageStats(): Promise<StorageStats> { return this._inner.getStorageStats(); }
+  dispose(): Promise<void> { return this._inner.dispose(); }
+}

@@ -2,7 +2,7 @@ import { TestSuite, assert } from './TestRunner';
 import { GENERAL_WORK } from '../assets/scripts/core/life/work/GeneralShift';
 import { jobEventOf, seasonWorkStoryLines } from '../assets/scripts/core/life/work/GeneralWorkStory';
 
-export const suite = new TestSuite('GeneralWorkStory');
+const suite = new TestSuite('GeneralWorkStory');
 
 suite.test('27 種工作都抽得到小事件，且同季同日同人固定', () => {
     for (const jobId of Object.keys(GENERAL_WORK.jobs)) {
@@ -24,3 +24,6 @@ suite.test('季末紀事每人一行；在外與名冊外不列', () => {
     assert.isTrue(lines[0].indexOf('A') === 0 && lines[1].indexOf('B') === 0);
 });
 
+export function createGeneralWorkStorySuite(): TestSuite {
+    return suite;
+}

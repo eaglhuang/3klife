@@ -323,6 +323,7 @@ export class OfflineMissionService implements IMissionService {
             this._host.drainEnergy(general.id, cost.energy);
             inst.status = 'ACTIVE';
             inst.dispatch = lock;
+            this._host.onDispatched?.();
             this._touch('dispatch');
             return this._ok<DispatchResult>(
                 { missionId: inst.id, generalIds: lock.generalIds.slice(), delegated, returnSeason: lock.returnSeason, cost },

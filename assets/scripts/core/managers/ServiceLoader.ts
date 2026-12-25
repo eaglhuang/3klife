@@ -61,7 +61,7 @@ import { buildFactorDictionary, FactorDictionary } from "../systems/FactorInheri
 import type { ChildUltimateDefinition } from "../systems/ChildUltimateAwaken";
 import { parseNpcFriendMentors } from "../systems/NpcFriendMentor";
 import type { PersonRegistryData } from "../models/PersonRegistry";
-import { DataStorageAdapter } from "../storage/DataStorageAdapter";
+import { DataStorageAdapter, GuardedStorageAdapter } from "../storage/DataStorageAdapter";
 import { PrefixedStorageAdapter } from "../storage/QaSaveSlot";
 import { IndexedDbAdapter } from "../storage/IndexedDbAdapter";
 import { MemoryStorageAdapter } from "../storage/MemoryStorageAdapter";
@@ -486,6 +486,8 @@ export class ServiceLoader {
             clientVersion: GAME_VERSION_LABEL,
             storage,
             outbox,
+            writable: () => this.saveService?.writable() ?? Promise.resolve(true),
+            blocked: () => this.saveService?.saveBlocked ?? false,
         });
     }
 
@@ -536,6 +538,9 @@ export class ServiceLoader {
         this.commandOutbox = outbox;
         const saveService = new PlayerSaveService(storageAdapter);
         this.saveService = saveService;
+        // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫
+        PlayerRosterService.setWriteBlock(() => saveService.rosterBlocked);
+        this.sync.setWriteGate(() => saveService.writable());
         const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         // 遊戲伺服器（PROG-2-12501）：只有正式存檔才連；種子池交給本機 adapter，擲骰取伺服器預發種子
         this.serverLink = this.createServerLink(outbox);
@@ -679,7 +684,7 @@ export class ServiceLoader {
         this.localApi.setStoryAuthority(this.session.storyAuthority());
         this.session.setSaveService(new ApiSaveGateway(this.localApi.api, saveService));
         // 退役 / 死亡歸檔 / 季結排程與存檔共用同一個儲存後端（key 不同，不會互蓋）
-        this.legacy = new LegacyService(storageAdapter);
+        this.legacy = new LegacyService(new GuardedStorageAdapter(storageAdapter, () => saveService.writable()));
         this.session.setLifecycle(this.legacy);
     }
 

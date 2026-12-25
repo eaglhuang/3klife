@@ -9,7 +9,7 @@
 import { JsonAsset, Node, UITransform, resources } from 'cc';
 import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
-import { OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
+import { OUTING_BOX_ALREADY_CLAIMED, OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
 import { OutingRevealGate } from '../../core/outing/OutingRevealGate';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
@@ -512,9 +512,11 @@ export class OutingFlow {
     }
 
     private _showBoxOutcome(boxName: string, box: { type: string; amount: number }, applied: number): void {
-        if (applied === 0) {
+        if (applied === 0 || applied === OUTING_BOX_ALREADY_CLAIMED) {
             this._showRevealPanel(t('ui.outing.box.title', '打開「{0}」', boxName),
-                t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount)),
+                applied === 0
+                    ? t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount))
+                    : t('ui.outing.box.claimed', '本季這趟任務的盲盒已經領過，這次沒有再入帳。'),
                 [
                     { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
                     { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },

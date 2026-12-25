@@ -93,7 +93,7 @@ const NODE_TASKS = Object.keys(NODE_NAME) as DomesticTaskId[];
 
 /** zh-TW 預設文字：i18n 沒載入時的退路；正式文字以 i18n 四語系為準 */
 const FALLBACK_TEXT: Readonly<Record<string, string>> = Object.freeze({
-    'ui.domestic.guide.line': '每季選一項內政（點左側按鈕），再用「換將」派一位武將去做。「本季已選」＝這季已做過，下一季可再選。',
+    'ui.domestic.guide.pick': '每季點一項內政，再按「換將」派人去做。',
     'ui.domestic.guide.auto': '自動治理開著：空的任務格會自動補人；你仍可手動換將。',
     'ui.domestic.notice.slotsFull': '太守府 {0} 格主事已滿（{1}）。先到其中一格按「換將」卸下，這格才能派人；或升級太守府加格數。',
     'ui.domestic.notice.idleList': '閒置可派：{0}',
@@ -335,7 +335,7 @@ export class DomesticPanelController {
         const canAssign = !!(this._deps.candidates && this._deps.assignedUid && this._deps.assign);
         const texts: Record<string, string> = {
             // 頂部白話引導（第一次看懂怎麼點）；自動治理開著時補一句說明手動仍可換將
-            sectionTasks: domesticText(this._deps.t, 'ui.domestic.guide.line') + (this._deps.autoMode?.() ? ' ' + domesticText(this._deps.t, 'ui.domestic.guide.auto') : ''),
+            sectionTasks: domesticText(this._deps.t, 'ui.domestic.guide.pick') + (this._deps.autoMode?.() ? ' ' + domesticText(this._deps.t, 'ui.domestic.guide.auto') : ''),
             seasonLabel: this._deps.seasonDisplay ? this._deps.seasonDisplay() : `第 ${Math.max(1, this._deps.season())} 季`,
             noticeLabel: this._notice ?? this._deps.eventLine?.() ?? '',
             btnOpenJournalHubLabel: JOURNAL_HUB_ENTRY_LABEL + ((this._deps.journalPending?.() ?? 0) > 0 ? JOURNAL_HUB_PENDING_MARK : ''),

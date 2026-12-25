@@ -11,6 +11,9 @@ export interface PendingOutingBox {
     readonly actorId: string;
 }
 
+/** 入帳回報值：這個種子早就入帳也回報過了（同季重跑同一趟），這次沒有任何東西入帳 */
+export const OUTING_BOX_ALREADY_CLAIMED = -1;
+
 export type OutingBoxClaimResult =
     | { readonly kind: 'none' }
     | { readonly kind: 'busy' }
@@ -27,7 +30,7 @@ export class OutingBoxGate {
     /** 結果面板出現盒子時掛上待領 */
     public arm(p: PendingOutingBox): void { this._pending = p; }
 
-    /** 領一次：入帳回實際量（0 代表滿額）即清待領；失敗（回 null 或拋錯）保留待領 */
+    /** 領一次：入帳回實際量（0 代表滿額、-1 代表早已領過）即清待領；失敗（回 null 或拋錯）保留待領 */
     public async claimOnce(claim: (p: PendingOutingBox) => Promise<number | null>): Promise<OutingBoxClaimResult> {
         const p = this._pending;
         if (!p) return { kind: 'none' };
