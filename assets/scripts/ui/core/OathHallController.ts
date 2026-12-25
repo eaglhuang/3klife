@@ -58,6 +58,7 @@ export const OATH_HALL_TEXTS = {
     noteBanquetSevered: '已割袍斷義，無法同席宴飲',
     noteBanquetFull: '好感已滿，這瓶酒先留著',
     noteBanquetConfirm: '再按一次，與 {0} 共飲{1}',
+    noteSeverConfirm: '斷了就無法挽回，再按一次與 {0} 割袍',
     noteSeverOk: '拔劍割袍：{0} 與 {1} 恩斷義絕，好感鎖死 {2}',
     noteSeverNotSworn: '雙方不在同一盟約，無從割袍斷義',
     noteFailed: '操作失敗，請稍後再試',
@@ -225,6 +226,12 @@ export class OathHallController {
         if (!lead) { this.say(this.t('noteNeedLead')); return false; }
         const victim = this._selected[0];
         if (!victim) { this.say(this.t('noteNeedPartner')); return false; }
+        // 只有真的斷得了才要確認；不在同一盟約直接讓規則回原因
+        if (activePactOf(this.deps.sworn(), lead)?.swornBrotherIds.includes(victim)) {
+            const press = this._gate.press(`sever|${victim}`);
+            if (press === 'ignored') return false;
+            if (press === 'armed') { this.say(this.t('noteSeverConfirm', this.deps.nameOf(victim))); return false; }
+        }
         const result = await this.deps.sever(lead, victim);
         if (!result.ok) {
             this.say(result.reason === 'not-sworn' ? this.t('noteSeverNotSworn') : this.t('noteFailed'));

@@ -6,15 +6,19 @@ import { OathHallController } from '../assets/scripts/ui/core/OathHallController
 import { holdBanquet } from '../assets/scripts/core/systems/WineBanquet';
 import { DEFAULT_OATH_CONFIG as OATH_CONFIG_DEFAULT } from '../assets/scripts/core/systems/OathConfig';
 
-function rig(affinity = 0) {
-    const state = { now: 1000, affinity, drinks: [] as string[], wine: 5 };
+function rig(affinity = 0, sworn = false) {
+    const state = { now: 1000, affinity, drinks: [] as string[], wine: 5, cuts: [] as string[] };
     const ctrl = new OathHallController({
         now: () => state.now,
         lead: () => 'a', nameOf: (id) => id, candidates: () => [{ id: 'b', name: 'b' }, { id: 'c', name: 'c' }],
-        affinity: () => state.affinity, sworn: () => ({ pacts: [], severedPairs: [] }), config: () => OATH_CONFIG_DEFAULT,
+        affinity: () => state.affinity, sworn: () => ({ pacts: sworn ? [{ pactId: 'P', swornBrotherIds: ['a', 'b'], isPactActive: true, createdSeason: 1 }] : [], severedPairs: [] }), config: () => OATH_CONFIG_DEFAULT,
         itemCount: () => state.wine,
         formPact: async () => ({ ok: false, reason: 'member-count' }) as never,
-        sever: async () => ({ ok: false, reason: 'not-sworn' }) as never,
+        sever: async (_offender, victim) => {
+            if (!sworn) return { ok: false, reason: 'not-sworn' } as never;
+            state.cuts.push(victim);
+            return { ok: true, lockedAffinity: -100 } as never;
+        },
         banquet: async (wine, _host, guest) => {
             state.drinks.push(`${wine}:${guest}`);
             return { ok: true, wineId: wine, itemId: 'x', affinityGain: 1, affinityAfter: state.affinity + 1 };
@@ -22,7 +26,8 @@ function rig(affinity = 0) {
     });
     ctrl.select(0);
     const press = (afterMs: number) => { state.now += afterMs; return ctrl.banquet(); };
-    return { state, ctrl, press };
+    const cut = (afterMs: number) => { state.now += afterMs; return ctrl.sever(); };
+    return { state, ctrl, press, cut };
 }
 
 export function createOathBanquetGuardSuite(): TestSuite {
@@ -54,6 +59,26 @@ export function createOathBanquetGuardSuite(): TestSuite {
         assert.isFalse(await r.press(900));
         assert.equals(0, r.state.drinks.length);
         assert.equals('好感已滿，這瓶酒先留著', r.ctrl.lastNotice);
+    });
+
+    suite.test('割袍：連點 10 下不斷義；停手 900ms 再按才 1 次', async () => {
+        const r = rig(70, true);
+        for (let i = 0; i < 10; i++) assert.isFalse(await r.cut(150));
+        assert.equals(0, r.state.cuts.length);
+        assert.equals('斷了就無法挽回，再按一次與 b 割袍', r.ctrl.lastNotice);
+        assert.isTrue(await r.cut(900));
+        assert.equals('b', r.state.cuts.join());
+    });
+
+    suite.test('割袍：取消選取再選回來要重新確認；不在同一盟約直接回原因', async () => {
+        const r = rig(70, true);
+        await r.cut(0);
+        r.ctrl.select(0); r.ctrl.select(0);
+        assert.isFalse(await r.cut(900));
+        assert.equals(0, r.state.cuts.length);
+        const stranger = rig(70);
+        assert.isFalse(await stranger.cut(0));
+        assert.equals('雙方不在同一盟約，無從割袍斷義', stranger.ctrl.lastNotice);
     });
 
     suite.test('規則端：好感 100 拒絕，99 仍可喝到 100', () => {
