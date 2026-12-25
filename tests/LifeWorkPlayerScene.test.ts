@@ -96,7 +96,10 @@ export function createLifeWorkPlayerSceneSuite(): TestSuite {
 
     suite.test('領獎通知帶評級與台詞副標（flop 對 fail）', () => {
         const worker: LifeWorker = { generalId: 'zhang-fei', personality: 'Playful', levelOf: () => 0 };
-        const r = rollLifeWork('mkt_smithy', worker, () => 0.99)!;
+        const r = rollLifeWork('mkt_grocery', worker, () => 0.99)!;
+        const smith = rollLifeWork('mkt_smithy', worker, () => 0.99)!;
+        const event = workRewardExtra(smith, '張飛', workZhOf).subtitle;
+        assert.isTrue(event.indexOf('「') === 0 && event.indexOf('」') > 0, '有小事件的工作用小事件當副標');
         const extra = workRewardExtra(r, '張飛', workZhOf);
         assert.equals(extra.grade, 'ok');
         assert.equals(extra.subtitle, workResultText(r, '張飛', workZhOf).body);
