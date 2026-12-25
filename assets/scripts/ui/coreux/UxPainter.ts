@@ -6,7 +6,7 @@
  * Unity 對照：一個帶物件池的 View，SetItems() 後把用不到的 GameObject 設 inactive。
  */
 import { STUDENT_RIM_OFFSETS, STUDENT_RIM_RGB, STUDENT_SHADOW_RGB } from './AcademyMobileArt';
-import { Button, Color, Font, Graphics, Label, Mask, Node, resources, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
+import { Button, Color, Font, Graphics, Label, Mask, Node, Rect, resources, Size, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { services } from '../../core/managers/ServiceLoader';
@@ -14,7 +14,8 @@ import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
-import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { faceCropOf } from '../life/LifeActorHead';
+import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralChibi, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
@@ -325,7 +326,8 @@ export class UxPainter {
         const ring = (): void => { void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined); };
         const showAvatar = (): void => {
             void (slot.square ? loadGeneralAvatar(id, false) : loadAvatarTalkHead(id)).then((frame) => {
-                if (!frame || !same()) return;
+                if (!same()) return;
+                if (!frame) { if (!slot.hide) this._loadChibiFace(slot, id, same); return; }
                 if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
                 slot.face.spriteFrame = frame;
                 if (slot.hide) ring();
@@ -335,6 +337,24 @@ export class UxPainter {
         else showAvatar();
         if (!hide) ring();
         return slot;
+    }
+
+    /** 沒有頭像圖的人：裁自己全身圖的臉（不借別人的圖）；另做一張 SpriteFrame，不動共用快取那張 */
+    private _loadChibiFace(slot: HeadSlot, id: string, same: () => boolean): void {
+        void loadGeneralChibi(id).then((chibi) => {
+            if (!chibi || !same()) return;
+            const full = chibi.frame;
+            const whole = full.rect;
+            const c = faceCropOf(chibi.path, whole.width, whole.height);
+            if (!c) return;
+            const face = new SpriteFrame();
+            face.packable = false;
+            face.texture = full.texture;
+            face.rect = new Rect(whole.x + c.x, whole.y + c.y, c.size, c.size);
+            face.originalSize = new Size(c.size, c.size);
+            if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
+            slot.face.spriteFrame = face;
+        }).catch(() => undefined);
     }
 
     /**
