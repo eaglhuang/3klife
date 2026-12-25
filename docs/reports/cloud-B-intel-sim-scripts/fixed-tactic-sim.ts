@@ -15,6 +15,8 @@ import { scenePresetIdOf } from '../../../assets/scripts/core/systems/SortieDepl
 import { buildPreviewSortieInput } from '../../../assets/scripts/core/systems/PreviewSortie';
 import { igniteUnit } from '../../../assets/scripts/battle/runtime/BurnIgnite';
 import { StatusEffect } from '../../../assets/scripts/shared/CommonEnums';
+import { BATTLE_TACTIC_BEHAVIOR_REGISTRY, resolveBattleTacticBehavior } from '../../../assets/scripts/battle/shared/BattleTacticBehavior';
+import { resolveBattleSceneMode } from '../../../assets/scripts/battle/shared/BattleSceneMode';
 
 const ROOT = process.cwd();
 const readJson = (p: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources', p.endsWith('.json') ? p : p + '.json'), 'utf8'));
@@ -24,6 +26,32 @@ const enc = encs[Number(process.env.ENC ?? 0)];
 /** 甲2：第一次接戰時對中計方發作。k＝強度（1＝得手、0.7＝被反制、0.5＝反制失手） */
 const SCALE: Record<string, number> = { 'fire-attack': 0.85, 'flood-attack': 1.4, 'night-raid': 1, 'ambush-attack': 1, 'rock-slide': 1.4, siege: 1.2 };
 interface Mod { keep: boolean; victim?: Faction; k?: number; noCamp?: boolean }
+
+/** STACK=<戰法>：任務戰法「疊在」關卡佈景上（模擬用的合併規則：衝突格子以佈景為準；數值相乘／相加；視野取聯集） */
+const STACK = process.env.STACK as BattleTactic | undefined;
+let stacked = false;
+function stackRegistry(scene: BattleTactic) {
+  if (!STACK || STACK === scene || stacked) return;
+  stacked = true;
+  const a: any = resolveBattleTacticBehavior(scene), b: any = resolveBattleTacticBehavior(STACK);
+  const mul = (k: string) => (u: any, st: any) => (a[k]?.(u, st) ?? 1) * (b[k]?.(u, st) ?? 1);
+  const add = (k: string) => (u: any, st: any) => (a[k]?.(u, st) ?? 0) + (b[k]?.(u, st) ?? 0);
+  (BATTLE_TACTIC_BEHAVIOR_REGISTRY as any)[resolveBattleSceneMode(scene)] = {
+    applyStartOfBattle: (st: any, c: any) => {
+      a.applyStartOfBattle(st, c);
+      const keep = Array.from(st.tileEffects.values()) as any[];
+      b.applyStartOfBattle(st, c);
+      keep.forEach((t) => st.setTileEffect(t));
+    },
+    advanceTurn: (st: any, c: any) => { a.advanceTurn(st, c); b.advanceTurn(st, c); },
+    isFactionHiddenFrom: (x: any, y: any, st: any) => a.isFactionHiddenFrom(x, y, st) || b.isFactionHiddenFrom(x, y, st),
+    getEffectiveMoveRange: (u: any, st: any) => Math.min(a.getEffectiveMoveRange(u, st), b.getEffectiveMoveRange(u, st)),
+    getEffectiveAttackRange: (u: any, st: any) => Math.max(0, a.getEffectiveAttackRange(u, st) + b.getEffectiveAttackRange(u, st) - u.attackRange),
+    resolveDamageAdjustment: a.resolveDamageAdjustment,
+    getAccuracyDelta: add('getAccuracyDelta'), getCritBonus: add('getCritBonus'), getCatapultDamage: add('getCatapultDamage'),
+    getFireDamageTakenMultiplier: mul('getFireDamageTakenMultiplier'), getDefenseMultiplier: mul('getDefenseMultiplier'), getSiegeDamageMultiplier: mul('getSiegeDamageMultiplier'),
+  };
+}
 
 async function one(seed: number, mod: Mod) {
   services().initialize();
@@ -39,6 +67,7 @@ async function one(seed: number, mod: Mod) {
   ctrl.configureSiegeDefender(siegeDefenderOf(enc.battleKind));
   // SCHEME 可覆寫敵計用哪一招（預設同關卡戰法）
   const scheme: string = process.env.SCHEME ?? enc.battleTactic;
+  if (mod.keep) stackRegistry(enc.battleTactic);
   ctrl.initBattle(p, e, enc.terrain, enc.weather ?? Weather.Clear, mod.keep ? (process.env.GAMBIT ?? enc.battleTactic) as BattleTactic : BattleTactic.Normal, 'normal', scale.difficulty.difficultyBonus ?? 0);
   if (mod.noCamp) for (const t of Array.from(ctrl.state.tileEffects.values())) if (t.state === 'scene-camp') ctrl.state.removeTileEffect(t.lane, t.depth);
   ctrl.state.visionRadius = stageThemeVisionRadius(enc.stageThemeId);
