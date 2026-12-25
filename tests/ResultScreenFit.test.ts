@@ -95,5 +95,12 @@ export function createResultScreenFitSuite(): TestSuite {
         assert.equals(28, text?.widget?.bottom);
     });
 
+    suite.test('tutor bubble: flat backing, height follows the text, gap under the retry button', () => {
+        const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/ResultPopupComposite.ts'), 'utf8');
+        assert.isTrue(source.includes("binder.getNode('AmiBubble'), RESULT_POPUP_FILL.panel, false)"));
+        assert.isTrue(source.includes('this._layoutAmiBubble(cardNode, this._amiCard.tag, this._amiCard.line);'));
+        assert.isTrue(source.includes('Math.max(height, retryH) + AMI_PAD.below'));
+    });
+
     return suite;
 }
