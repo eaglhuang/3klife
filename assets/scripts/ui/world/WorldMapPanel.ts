@@ -62,6 +62,7 @@ import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
+import { portraitLayoutOn, portraitWorldMapLayout } from './WorldMapPortraitLayout';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { openCityCardPage } from '../coreux/CityCardEntry';
 import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
@@ -200,6 +201,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 打開時的縮放＝能縮到的最小；直式可看到整張圖的寬 */
     private _homeZoom = 1;
     private _fit = 1;
+    /** 直屏新版面下方保留給說明卡區的高度（關著為 0） */
+    private _bottomReserve = 0;
     private _panX = 0;
     private _panY = 0;
     private readonly _pointers = new PointerTracker();
@@ -683,7 +686,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._bg.fill();
         const barH = this._layoutButtons(W, H);
         this._barH = barH;
-        this._fit = coverFit(W, H, barH, MAP_W, MAP_H);
+        const pl = portraitLayoutOn(W, H) ? portraitWorldMapLayout(W, H, MAP_W, MAP_H) : null;
+        this._fit = pl ? pl.fit : coverFit(W, H, barH, MAP_W, MAP_H);
+        this._bottomReserve = pl ? pl.card.h : 0;
         const atHome = this._zoom === this._homeZoom;
         this._homeZoom = homeZoom(W, H, this._fit, MAP_W);
         this._zoom = atHome ? this._homeZoom : Math.max(this._homeZoom, this._zoom);
@@ -791,7 +796,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!this._content) return;
         const s = this._fit * this._zoom;
         this._content.setScale(s, s, 1);
-        this._content.setPosition(this._panX, this._panY - this._barH / 2, 0);
+        this._content.setPosition(this._panX, this._panY - this._barH / 2 + this._bottomReserve / 2, 0);
         this._cities?.setDetail(this._zoom);
         // 牌子節點已除以 zoom 抵銷縮放，這裡只給 fit；再乘 zoom 會重複放大（v55 直式州牌大 2.3 倍疊成一團）
         const ui = this.node.getComponent(UITransform);
@@ -801,7 +806,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _clampPan(W: number, H: number): void {
         const s = this._fit * this._zoom;
         const maxX = Math.max(0, (MAP_W * s - W) / 2);
-        const maxY = Math.max(0, (MAP_H * s - (H - this._barH)) / 2);
+        const maxY = Math.max(0, (MAP_H * s - (H - this._barH - this._bottomReserve)) / 2);
         this._panX = Math.max(-maxX, Math.min(maxX, this._panX));
         this._panY = Math.max(-maxY, Math.min(maxY, this._panY));
     }
