@@ -378,7 +378,7 @@
         "id": "subMenu",
         "active": false,
         "widget": {
-          "bottom": 180,
+          "bottom": 203,
           "hCenter": true
         },
         "height": 208,

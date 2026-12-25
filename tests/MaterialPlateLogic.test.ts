@@ -6,7 +6,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     layoutMaterialSprite, materialForScreenHost, MaterialKind, MaterialScopeNode, MaterialTable, MaterialTreeNode,
-    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, battleButtonLook, DANGER_TINT, detailWindowLayout, DETAIL_WINDOW
+    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, battleButtonLook, DANGER_TINT, detailWindowLayout, DETAIL_WINDOW, materialRim
 } from '../assets/scripts/ui/core/MaterialPlateLogic';
 
 const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate', 'panel'];
@@ -99,6 +99,13 @@ export function createMaterialPlateLogicSuite(): TestSuite {
         assert.equals('main', battleButtonArt('secondary', 'primary', false));
         assert.isTrue(battleButtonArt('danger', null, false) === null);
         assert.isTrue(battleButtonArt('crimson', null, false) === null);
+    });
+
+    suite.test('only light words on a main plate get a dark rim', () => {
+        const light = { color: '#FFFAF0', shadow: '#0F4256', shadowY: 2 };
+        assert.equals('#0F4256', materialRim(light, 'main'));
+        assert.isTrue(materialRim(light, 'capsule') === null);
+        assert.isTrue(materialRim({ color: '#3D2606', shadow: '#FFF3D6', shadowY: -2 }, 'main') === null);
     });
 
     suite.test('titan toast plate is the sapphire gold-rim board, not marble', () => {

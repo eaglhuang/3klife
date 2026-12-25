@@ -86,15 +86,44 @@ function drawGlow(g: Graphics, radius: number, color: string): void {
     }
 }
 
-/** Two joined tally halves, line only */
+const EMBLEM_NAVY = '#12306F';
+
+/** Tiger head of the tally: gold shape, features cut out in the colour of the card back */
 function drawEmblem(g: Graphics, size: number): void {
+    const u = size;
+    const poly = (points: readonly number[][]): void => {
+        points.forEach(([x, y], i) => { if (i === 0) g.moveTo(x * u, y * u); else g.lineTo(x * u, y * u); });
+        g.close();
+        g.fill();
+    };
+    const bar = (x: number, y: number, w: number, h: number): void => {
+        g.roundRect((x - w / 2) * u, (y - h / 2) * u, w * u, h * u, h * u * 0.4);
+        g.fill();
+    };
     g.clear();
-    g.strokeColor = hex(GOLD);
-    g.lineWidth = size * 0.05;
-    g.circle(0, 0, size * 0.5);
-    g.stroke();
-    g.roundRect(-size * 0.24, -size * 0.32, size * 0.2, size * 0.64, size * 0.09);
-    g.roundRect(size * 0.04, -size * 0.32, size * 0.2, size * 0.64, size * 0.09);
+    g.fillColor = hex(GOLD);
+    for (const side of [-1, 1]) { g.circle(side * 0.33 * u, 0.33 * u, 0.15 * u); g.fill(); }
+    g.ellipse(0, 0, 0.47 * u, 0.42 * u);
+    g.fill();
+    g.fillColor = hex(EMBLEM_NAVY);
+    for (const side of [-1, 1]) {
+        g.circle(side * 0.33 * u, 0.33 * u, 0.07 * u);
+        g.fill();
+        poly([[side * 0.1, 0], [side * 0.3, 0.1], [side * 0.27, -0.03], [side * 0.17, -0.06]]);
+        poly([[side * 0.46, 0.02], [side * 0.34, -0.02], [side * 0.45, -0.05]]);
+        poly([[side * 0.43, -0.13], [side * 0.3, -0.13], [side * 0.39, -0.2]]);
+    }
+    // The three strokes on the forehead
+    bar(0, 0.33, 0.2, 0.04);
+    bar(0, 0.24, 0.26, 0.04);
+    bar(0, 0.15, 0.16, 0.04);
+    bar(0, 0.24, 0.045, 0.2);
+    poly([[-0.09, -0.09], [0.09, -0.09], [0, -0.18]]);
+    g.strokeColor = hex(EMBLEM_NAVY);
+    g.lineWidth = 0.035 * u;
+    g.moveTo(-0.18 * u, -0.22 * u);
+    g.quadraticCurveTo(-0.08 * u, -0.32 * u, 0, -0.2 * u);
+    g.quadraticCurveTo(0.08 * u, -0.32 * u, 0.18 * u, -0.22 * u);
     g.stroke();
 }
 
