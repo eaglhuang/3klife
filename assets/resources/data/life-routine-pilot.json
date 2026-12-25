@@ -1,0 +1,20 @@
+{
+  "note": "作息上街暫代對照（Antigravity 補欄位後直接換）：時段自帶 place 時以資料為準，這裡的 places 只補缺。街上只有市井 16 場景，校場、城樓等暫用相近市井地點。",
+  "meet": { "scene": "mkt_street", "slots": [3, 4, 5, 6] },
+  "heroes": {
+    "zhang-fei": { "trait": "勇猛", "routines": ["rt_01", "rt_02", "rt_04"], "ordinary": ["od_01", "od_02", "od_03"], "emote": "fire", "clip": null },
+    "sun-lu-ban": { "trait": "愛熱鬧", "routines": ["rt_29", "rt_30", "rt_31"], "ordinary": ["od_22", "od_23", "od_24"], "emote": "music", "clip": "nod" },
+    "cao-jie": { "trait": "雅緻", "routines": ["rt_21", "rt_23", "rt_24"], "ordinary": ["od_16", "od_17", "od_18"], "emote": "starry", "clip": "sit" }
+  },
+  "places": {
+    "rt_01": { "morning": "mkt_street", "noon": "mkt_inn", "evening": "mkt_tavern", "lateNight": "mkt_street" },
+    "rt_02": { "morning": "mkt_street", "noon": "mkt_smithy", "evening": "mkt_tavern", "lateNight": "mkt_street" },
+    "rt_04": { "morning": "mkt_street", "noon": "mkt_tavern", "evening": "mkt_street", "lateNight": "mkt_street" },
+    "rt_29": { "morning": "mkt_guild", "noon": "mkt_guild", "evening": "mkt_theater", "lateNight": "mkt_street" },
+    "rt_30": { "morning": "mkt_guild", "noon": "mkt_grocery", "evening": "mkt_theater", "lateNight": "mkt_street" },
+    "rt_31": { "morning": "mkt_grocery", "noon": "mkt_guild", "evening": "mkt_gamble", "lateNight": "mkt_street" },
+    "rt_21": { "morning": "mkt_teahouse", "noon": "mkt_bookshop", "evening": "mkt_inn", "lateNight": "mkt_inn" },
+    "rt_23": { "morning": "mkt_teahouse", "noon": "mkt_teahouse", "evening": "mkt_inn", "lateNight": "mkt_inn" },
+    "rt_24": { "morning": "mkt_teahouse", "noon": "mkt_tailor", "evening": "mkt_bath", "lateNight": "mkt_inn" }
+  }
+}

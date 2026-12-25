@@ -1,0 +1,320 @@
+{
+  "task": "life-routine-pilot-1226",
+  "requests": [
+    {
+      "key": "life.routine.pilot.rt_01.morning",
+      "zhTW": "校場揮槍熱身",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_01.noon",
+      "zhTW": "營房大口吃飯",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_01.evening",
+      "zhTW": "鐵匠鋪檢查護腕",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_01.lateNight",
+      "zhTW": "擦拭兵器早歇",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_02.morning",
+      "zhTW": "帶新兵跑圈操練",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_02.noon",
+      "zhTW": "樹蔭下啃乾餅",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_02.evening",
+      "zhTW": "道場切磋試招",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_02.lateNight",
+      "zhTW": "酒肆喝半碗暖酒",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_04.morning",
+      "zhTW": "巡視四門城垛",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_04.noon",
+      "zhTW": "城樓吹風用餐",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_04.evening",
+      "zhTW": "巡街留意治安",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_04.lateNight",
+      "zhTW": "點燈提防夜風",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_01",
+      "zhTW": "在院子裡安安穩穩舉完石鎖，坐在台階吹風覺得今日舒暢。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（勇猛）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_02",
+      "zhTW": "擦亮護腕後繞街走了兩圈，沒遇見半個鬧事的人反倒挺清靜。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（勇猛）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_03",
+      "zhTW": "順手幫隔壁阿伯搬完兩缸醃菜，回家痛快喝了一大碗涼水。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（勇猛）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_29.morning",
+      "zhTW": "茶攤收集新鮮八卦",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_29.noon",
+      "zhTW": "練習醒木節奏",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_29.evening",
+      "zhTW": "滿堂開講抖包袱",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_29.lateNight",
+      "zhTW": "跟聽客聊到收攤",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_30.morning",
+      "zhTW": "空地吊嗓壓腿",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_30.noon",
+      "zhTW": "和夥伴排練轉身",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_30.evening",
+      "zhTW": "登台贏得喝采聲",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_30.lateNight",
+      "zhTW": "分吃熱湯宵夜",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_31.morning",
+      "zhTW": "熱情招呼早市鄰居",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_31.noon",
+      "zhTW": "邊算帳邊聊家常",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_31.evening",
+      "zhTW": "夜市逛遍各小攤",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_31.lateNight",
+      "zhTW": "期待明日再見面",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_22",
+      "zhTW": "站在街口聽鄰居們聊了半個時辰家常，笑聲把疲憊全趕跑。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（愛熱鬧）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_23",
+      "zhTW": "傍晚逛了一圈夜市看雜耍熱鬧，什麼都沒買卻逛得超級開心。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（愛熱鬧）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_24",
+      "zhTW": "順路和茶攤老闆聊開，意外多知道兩條城裡好吃的小巷子。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（愛熱鬧）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_21.morning",
+      "zhTW": "廊下賞花聽鳥",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_21.noon",
+      "zhTW": "書齋臨帖一頁",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_21.evening",
+      "zhTW": "茶館品清茶看雲",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_21.lateNight",
+      "zhTW": "翻閱舊詩入眠",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_23.morning",
+      "zhTW": "提水試今日水質",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_23.noon",
+      "zhTW": "靜坐烘乾新茶葉",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_23.evening",
+      "zhTW": "與熟客對品兩杯",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_23.lateNight",
+      "zhTW": "洗淨茶盤靜室歇",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_24.morning",
+      "zhTW": "近郊寫生看晨光",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_24.noon",
+      "zhTW": "涼亭整理畫紙",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_24.evening",
+      "zhTW": "街巷描繪晚霞",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.pilot.rt_24.lateNight",
+      "zhTW": "收好畫卷安睡",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_16",
+      "zhTW": "插了一枝剛折的素花進青釉瓶，整個書齋突然有了春天氣息。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（雅緻）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_17",
+      "zhTW": "午後臨窗試調兩首輕鬆短曲，窗外飛鳥竟也停在枝頭靜聽。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（雅緻）。敘述句、非台詞。"
+    },
+    {
+      "key": "life.ordinary.od_18",
+      "zhTW": "備了一盞清淡茶湯對著院景發呆，連時間都像跟著放慢腳步。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」卡的小日常一句（雅緻）。敘述句、非台詞。"
+    }
+  ]
+}

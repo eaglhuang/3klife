@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "pack": "核心-1",
+    "title": "武將一天的作息 40 組（依個性與職業）",
+    "count": 40,
+    "slots": ["morning", "noon", "evening", "night"],
+    "rules": "零台詞、不寫數字數值、涵蓋早午傍晚夜、去哪、遇到誰、心情變化、無簡體字"
+  },
+  "routines": [
+    { "id": "rt_01", "trait": "勇猛", "role": "前鋒", "morning": "校場揮槍熱身", "noon": "營房大口吃飯", "evening": "鐵匠鋪檢查護腕", "night": "擦拭兵器早歇", "meet": "守城同袍", "moodFlow": "精神→暢快→踏實→安穩" },
+    { "id": "rt_02", "trait": "勇猛", "role": "教頭", "morning": "帶新兵跑圈操練", "noon": "樹蔭下啃乾餅", "evening": "道場切磋試招", "night": "酒肆喝半碗暖酒", "meet": "學府教官", "moodFlow": "振奮→微累→痛快→放鬆" },
+    { "id": "rt_03", "trait": "勇猛", "role": "鏢師", "morning": "馬廄檢查鞍具", "noon": "驛道茶攤歇腳", "evening": "街角幫人扛木箱", "night": "早早捲被補眠", "meet": "行腳商人", "moodFlow": "爽利→忙碌→熱心→滿足" },
+    { "id": "rt_04", "trait": "勇猛", "role": "守將", "morning": "巡視四門城垛", "noon": "城樓吹風用餐", "evening": "巡街留意治安", "night": "點燈提防夜風", "meet": "巡夜士卒", "moodFlow": "警覺→平靜→威嚴→安心" },
+
+    { "id": "rt_05", "trait": "沉穩", "role": "軍師", "morning": "靜室翻閱輿圖", "noon": "茶館聽街頭風聲", "evening": "沙盤推演走勢", "night": "整理竹簡記要", "meet": "說書先生", "moodFlow": "清澈→留心→專注→從容" },
+    { "id": "rt_06", "trait": "沉穩", "role": "文吏", "morning": "衙門核對舊帳", "noon": "安靜吃一碗清麵", "evening": "書坊挑新紙墨", "night": "燈下謄寫備忘", "meet": "掌櫃", "moodFlow": "規律→平和→充實→踏實" },
+    { "id": "rt_07", "trait": "沉穩", "role": "教官", "morning": "備妥今日講簡", "noon": "與同窗聊課業", "evening": "整理藏書歸架", "night": "靜坐聽院外風聲", "meet": "學子", "moodFlow": "端正→溫暖→細緻→安寧" },
+    { "id": "rt_08", "trait": "沉穩", "role": "醫者", "morning": "藥鋪確認藥材", "noon": "坐診耐心把脈", "evening": "後院晾曬草葉", "night": "翻看醫案筆記", "meet": "街坊鄉親", "moodFlow": "專心→忙碌→寬慰→平靜" },
+
+    { "id": "rt_09", "trait": "愛乾淨", "role": "掌櫃", "morning": "擦亮櫃台與算盤", "noon": "整理貨架成直線", "evening": "掃淨門前石板路", "night": "換上素淨布枕", "meet": "布莊學徒", "moodFlow": "清爽→得意→滿足→舒心" },
+    { "id": "rt_10", "trait": "愛乾淨", "role": "裁縫", "morning": "撢淨桌面灰塵", "noon": "量體裁布整齊放", "evening": "分類線軸收進盒", "night": "洗手抹布熄燈", "meet": "鄰里主婦", "moodFlow": "輕快→細心→安心→平穩" },
+    { "id": "rt_11", "trait": "愛乾淨", "role": "文書", "morning": "將卷宗依色排列", "noon": "仔細擦淨桌面墨跡", "evening": "檢視窗紙有無破損", "night": "拍淨衣角才入眠", "meet": "同僚", "moodFlow": "舒適→專注→挑剔→放鬆" },
+    { "id": "rt_12", "trait": "愛乾淨", "role": "琴師", "morning": "拂去古琴微塵", "noon": "慢飲一盞清茶", "evening": "整理琴譜折角", "night": "點一截淡草香", "meet": "雅緻好友", "moodFlow": "靜雅→悠閒→舒暢→安然" },
+
+    { "id": "rt_13", "trait": "貪吃", "role": "廚師", "morning": "早市挑最鮮青菜", "noon": "後廚掌勺出熱菜", "evening": "試嚐新湯調鹹淡", "night": "心滿意足洗碗", "meet": "魚販菜農", "moodFlow": "期待→熱烈→幸福→滿足" },
+    { "id": "rt_14", "trait": "貪吃", "role": "酒樓幫手", "morning": "偷聞剛出爐蒸包", "noon": "忙著上菜練腳力", "evening": "找街尾攤試新餅", "night": "回想美味入夢", "meet": "常客", "moodFlow": "嘴饞→充實→開心→愉悅" },
+    { "id": "rt_15", "trait": "貪吃", "role": "農夫", "morning": "田埂摘嫩野菜", "noon": "樹蔭大口吃熱飯", "evening": "灶前慢燉瓜湯", "night": "拍拍肚子歇息", "meet": "村口老農", "moodFlow": "勤快→滿足→溫馨→酣甜" },
+    { "id": "rt_16", "trait": "貪吃", "role": "商旅", "morning": "打聽哪攤早餐香", "noon": "邊跑貨邊買蜜餞", "evening": "找當地招牌麵館", "night": "記錄各地美食", "meet": "店主", "moodFlow": "好奇→愉快→驚喜→滿足" },
+
+    { "id": "rt_17", "trait": "節儉", "role": "掌事", "morning": "核對昨日開銷", "noon": "自帶素餅配白水", "evening": "補好磨損的布袋", "night": "記帳收起銅錢", "meet": "雜貨老闆", "moodFlow": "踏實→精明→安心→滿足" },
+    { "id": "rt_18", "trait": "節儉", "role": "木匠", "morning": "撿齊可用邊角木", "noon": "簡餐過後繼續刨", "evening": "修補鄰居舊矮凳", "night": "擦拭工具收進箱", "meet": "鄰里鄉親", "moodFlow": "專注→務實→熱心→安穩" },
+    { "id": "rt_19", "trait": "節儉", "role": "書坊吏", "morning": "裁整廢紙作草稿", "noon": "清點剩餘墨條", "evening": "在早晚市挑便宜菜", "night": "省油早點熄燈", "meet": "學子", "moodFlow": "細算→踏實→滿足→平靜" },
+    { "id": "rt_20", "trait": "節儉", "role": "船夫", "morning": "檢修舊繩不亂丟", "noon": "碼頭吃碗陽春麵", "evening": "替船板再刷防漆", "night": "數清本日船錢", "meet": "渡客", "moodFlow": "勤勞→穩健→安心→踏實" },
+
+    { "id": "rt_21", "trait": "雅緻", "role": "文士", "morning": "廊下賞花聽鳥", "noon": "書齋臨帖一頁", "evening": "茶館品清茶看雲", "night": "翻閱舊詩入眠", "meet": "同窗友人", "moodFlow": "清朗→靜心→愜意→安然" },
+    { "id": "rt_22", "trait": "雅緻", "role": "傘匠", "morning": "調配素雅顏料", "noon": "細筆勾勒蘭竹葉", "evening": "掛出紙傘乘微風", "night": "欣賞今日成品", "meet": "布莊客人", "moodFlow": "愉悅→細膩→驕傲→滿足" },
+    { "id": "rt_23", "trait": "雅緻", "role": "茶師", "morning": "提水試今日水質", "noon": "靜坐烘乾新茶葉", "evening": "與熟客對品兩杯", "night": "洗淨茶盤靜室歇", "meet": "茶客", "moodFlow": "寧靜→專注→融洽→舒暢" },
+    { "id": "rt_24", "trait": "雅緻", "role": "畫師", "morning": "近郊寫生看晨光", "noon": "涼亭整理畫紙", "evening": "街巷描繪晚霞", "night": "收好畫卷安睡", "meet": "路邊孩童", "moodFlow": "靈動→愜意→感動→平靜" },
+
+    { "id": "rt_25", "trait": "好學", "role": "學子", "morning": "早起朗誦重點簡", "noon": "向教官請教疑惑", "evening": "同組討論陣圖謎", "night": "溫習筆記準時睡", "meet": "同窗", "moodFlow": "振作→好奇→豁然→踏實" },
+    { "id": "rt_26", "trait": "好學", "role": "觀星師", "morning": "記錄昨晚天象變化", "noon": "翻閱舊曆書比對", "evening": "屋頂確認風向雲層", "night": "靜候星辰現身", "meet": "農政官員", "moodFlow": "專注→思索→期待→沉靜" },
+    { "id": "rt_27", "trait": "好學", "role": "藏書吏", "morning": "分類修補散落竹簡", "noon": "偷閒翻看遊記故事", "evening": "替新書綁好木籤", "night": "記下今日新學詞", "meet": "訪書人", "moodFlow": "充實→入迷→滿足→寧靜" },
+    { "id": "rt_28", "trait": "好學", "role": "估價師", "morning": "研究舊器紋路差異", "noon": "當鋪細看新收古物", "evening": "向老師傅請教經驗", "night": "筆記畫下鑑定點", "meet": "古玩商", "moodFlow": "好奇→謹慎→收穫→安心" },
+
+    { "id": "rt_29", "trait": "愛熱鬧", "role": "說書人", "morning": "茶攤收集新鮮八卦", "noon": "練習醒木節奏", "evening": "滿堂開講抖包袱", "night": "跟聽客聊到收攤", "meet": "茶館常客", "moodFlow": "雀躍→投入→嗨翻→滿足" },
+    { "id": "rt_30", "trait": "愛熱鬧", "role": "戲班角", "morning": "空地吊嗓壓腿", "noon": "和夥伴排練轉身", "evening": "登台贏得喝采聲", "night": "分吃熱湯宵夜", "meet": "街頭觀眾", "moodFlow": "活潑→認真→亢奮→溫馨" },
+    { "id": "rt_31", "trait": "愛熱鬧", "role": "雜貨郎", "morning": "熱情招呼早市鄰居", "noon": "邊算帳邊聊家常", "evening": "夜市逛遍各小攤", "night": "期待明日再見面", "meet": "左鄰右舍", "moodFlow": "開心→忙碌→熱絡→愉悅" },
+    { "id": "rt_32", "trait": "愛熱鬧", "role": "少年將", "morning": "約好友結伴巡街", "noon": "投壺比試笑鬧", "evening": "燈籠街頭看雜耍", "night": "揮手道別回家睡", "meet": "好友", "moodFlow": "興奮→暢快→熱鬧→安心" },
+
+    { "id": "rt_33", "trait": "重情", "role": "老兵", "morning": "早早探望舊友近況", "noon": "共吃一碗家常熱麵", "evening": "幫鄰居小孩修風箏", "night": "整理舊信微笑睡", "meet": "舊友", "moodFlow": "掛念→暖心→慈祥→安穩" },
+    { "id": "rt_34", "trait": "重情", "role": "媒人幫手", "morning": "留意誰最近心情好", "noon": "茶棚幫忙牽線聊天", "evening": "替好友挑小賀禮", "night": "替大家默默祝福", "meet": "成年友人", "moodFlow": "熱心→愉快→期待→滿足" },
+    { "id": "rt_35", "trait": "重情", "role": "家主", "morning": "陪長輩吃頓安穩飯", "noon": "處理庶務照顧後輩", "evening": "院子聽孩子講童言", "night": "替全家拉好被角", "meet": "家人", "moodFlow": "踏實→忙碌→柔軟→安心" },
+    { "id": "rt_36", "trait": "重情", "role": "義士", "morning": "順路幫朋友取包裹", "noon": "與手足碰面小聚", "evening": "路邊扶穩滑倒路人", "night": "寫短箋問候遠友", "meet": "結義手足", "moodFlow": "爽朗→熱絡→溫暖→平靜" },
+
+    { "id": "rt_37", "trait": "謹慎", "role": "斥候", "morning": "檢查沿路鞋底泥痕", "noon": "避開擁擠處歇息", "evening": "核對今日所見風聲", "night": "確認門窗再入眠", "meet": "守門兵", "moodFlow": "警覺→冷靜→細密→踏實" },
+    { "id": "rt_38", "trait": "謹慎", "role": "倉管", "morning": "查點糧袋有無受潮", "noon": "核對進出木牌", "evening": "再鎖一次大門鐵鎖", "night": "留意天氣有無驟變", "meet": "後勤隊", "moodFlow": "謹嚴→規律→安心→平穩" },
+    { "id": "rt_39", "trait": "謹慎", "role": "藥師", "morning": "逐瓶確認藥籤無誤", "noon": "慢工細搗不急躁", "evening": "收妥易受潮草藥", "night": "檢視燈火安全歇", "meet": "學徒", "moodFlow": "細心→穩定→踏實→放鬆" },
+    { "id": "rt_40", "trait": "謹慎", "role": "獵人", "morning": "檢查弓弦鬆緊度", "noon": "安靜觀察山林風向", "evening": "沿熟路平安下山", "night": "收好短刀暖手睡", "meet": "山民", "moodFlow": "沉著→專注→穩妥→安心" }
+  ]
+}

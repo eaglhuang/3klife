@@ -217,6 +217,10 @@ import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
 import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
 import type { RoutineFacts, RoutineFile } from '../../../core/life/LifeRoutine';
 import routinesJson from '../../../../resources/data/life-hero-routines.json';
+import pilotRoutinesJson from '../../../../resources/data/life-hero-routines-40.json';
+import pilotDaysJson from '../../../../resources/data/life-ordinary-days-30.json';
+import pilotConfigJson from '../../../../resources/data/life-routine-pilot.json';
+import { createPilotScheduleProvider, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, type PilotData } from '../../../core/life/LifeRoutinePilot';
 import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import type { LayerPerson } from '../LifeLayerModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
@@ -375,6 +379,9 @@ const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
+const PILOT = { config: pilotConfigJson, routines: pilotRoutinesJson, days: pilotDaysJson } as unknown as PilotData;
+const PILOT_MOOD_EVERY_SEC = 9;
+const PILOT_MOOD_SEC = 3;
 /** 第二層長街底圖（左半張；UxPainter 格式，不含 /spriteFrame） */
 const LONG_STREET_BG = 'life/mkt/mkt_L1_left_seamfix';
 const STREET_DAILY_ACTS: boolean = false;
@@ -810,6 +817,7 @@ export class LifeProtoScene extends Component {
     private sizeW = 0;
     private sizeH = 0;
     private maxPairs = 0;
+    private pilotMoodWait = 0;
 
     /** 由 LifeProtoEntry 呼叫：傳入翻譯函式與離開回呼，然後建好全部節點 */
     public init(t: Translate, onExit: () => void, options: StreetSceneOptions = {}): void {
@@ -819,6 +827,8 @@ export class LifeProtoScene extends Component {
         // 注入的行程以它為準；預設行程才疊武將作息範本
         this.scheduleProvider = options.schedule ?? DEFAULT_SCHEDULE_PROVIDER;
         if (!options.schedule) this.scheduleProvider = createRoutineScheduleProvider(DEFAULT_SCHEDULE_PROVIDER, routinesJson as unknown as RoutineFile, (id) => this.routineFactsOf(id));
+        // 試行武將照新作息（疊最上層）
+        if (!options.schedule) this.scheduleProvider = createPilotScheduleProvider(this.scheduleProvider, PILOT, () => this.pilotSeason(), (id) => this.realIdOfActor(id));
         this.buildAll();
     }
 
@@ -1426,6 +1436,29 @@ export class LifeProtoScene extends Component {
         this.refreshPairs();
     }
 
+    private pilotSeason(): number {
+        try { return this.absSeason(); } catch { return this.quarter; /* 開發原型沒有存檔服務 */ }
+    }
+
+    /** 試行武將這時段照作息該在的店；其他人、占用中、注入行程時回 undefined */
+    private pilotVenueOf(id: string, snap: LifeSnapshot | null, meetOnly = false): string | undefined {
+        const c = snap?.choices[id];
+        if (!snap || !c || c.reason === 'occupied' || this.opts.schedule || !pilotHeroOf(PILOT, this.realIdOfActor(id))) return undefined;
+        return meetOnly && slotOfSeq(snap.slotSeq) !== pilotMeetSlot(PILOT, this.pilotSeason()) ? undefined : c.sceneId;
+    }
+
+    /** 試行武將閒著時隔一陣子做自己的招牌動作與表情 */
+    private stepPilotMoods(dt: number): void {
+        this.pilotMoodWait -= dt;
+        if (this.pilotMoodWait > 0) return;
+        this.pilotMoodWait = PILOT_MOOD_EVERY_SEC;
+        for (const a of this.actors) {
+            const hero = pilotHeroOf(PILOT, this.realIdOfActor(a.id));
+            if (!hero || !a.view.root.active || this.gestures[a.id] || hasLifeBubble(a.view.root)) continue;
+            this.startGesture(a, hero.clip, hero.emote as CityEmote, PILOT_MOOD_SEC);
+        }
+    }
+
     /** 作息範本要看的現況；讀不到的項目留空（不觸發改道） */
     private routineFactsOf(lifeId: string): RoutineFacts {
         const realId = this.realIdOfActor(lifeId);
@@ -1448,7 +1481,7 @@ export class LifeProtoScene extends Component {
 
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
-        return venueCommands.venueOf(id) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
+        return venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
             ?? offDutyScene(this.duty, id, this.scheduleProvider.sceneOf(snap, id), STREET_SCENE_ID);
     }
 
@@ -1521,7 +1554,7 @@ export class LifeProtoScene extends Component {
         const max = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
         const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap) ?? this.cfg.venues[0],
             // 社交改道去店裡的人抓不回來（覆寫順序在補位之前），不列入可補名單
-            (id) => figured.has(id) && !this.duty.on.has(id) && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
+            (id) => figured.has(id) && !this.duty.on.has(id) && this.pilotVenueOf(id, snap) === undefined && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
         add.forEach((id) => this.streetFillSet.add(id));
     }
 
@@ -2008,7 +2041,12 @@ export class LifeProtoScene extends Component {
             r ? { target: r.target, name: nameById(r.target), reasonKey: relationReasonKey(r) } : null;
         const mood = session.mindMoodOf(realId);
         const eventsNeed = session.lifeUnlockNeed(realId, 'events');
+        // 這一季沒大事才給小日常一句
+        const season = this.absSeason();
+        const daily = file.events.some((e) => e.season === season) ? null : pilotDaily(PILOT, realId, season);
         return {
+            daily,
+            activityZh: pilotFallbackTexts(PILOT, realId),
             realId,
             name: nameById(realId),
             moodKey: mood ? `life.file.mood.${mood}` : null,
@@ -5447,6 +5485,7 @@ export class LifeProtoScene extends Component {
         setBubbleView(this.bubbleViewFn);
         keepBubblesInView();
         this.stepGestures(dt);
+        this.stepPilotMoods(dt);
         this.tickRadial(dt);
         if (this.sceneLineLeft > 0) {
             const free = !this.firstGuide?.visible;
