@@ -14,13 +14,19 @@ const hasUndefined = (values: string[]) => values.some((v) => v.includes('undefi
 export function createGeneralDetailInfoSuite(): TestSuite {
     const suite = new TestSuite('GeneralDetailInfo（武將資料頁 身分／生涯 PROG-2-12783）');
 
-    suite.test('身分：十項齊全，空欄位顯示「未知」不露 undefined', () => {
+    suite.test('身分：查不到的項目整列不顯示，不露未知與內部代碼', () => {
         const rows = buildIdentityRows(cfg(), t);
-        assert.equals(10, rows.length);
+        assert.equals(1, rows.length);
+        assert.equals('姓名', rows[0].label);
+        assert.equals('關羽', rows[0].value);
+        assert.isTrue(!rows.some((r) => r.value === '未知' || r.value.includes('guan-yu')), '不可露未知或內部編號');
         assert.isTrue(!hasUndefined(rows.map((r) => r.value)), '不可有 undefined');
-        assert.equals('未知', rows.find((r) => r.label === '官職')?.value);
-        assert.equals('未知', rows.find((r) => r.label === '年齡')?.value);
-        assert.equals('guan-yu', rows.find((r) => r.label === '編號')?.value);
+    });
+
+    suite.test('身分：陣營代碼顯示中文，模板與來源不列出', () => {
+        const rows = buildIdentityRows(cfg({ faction: 'wei', templateId: 'GEN_WEI_CAO_CAO', source: '資料中心 master build' }), t);
+        assert.equals('魏', rows.find((r) => r.label === '陣營')?.value);
+        assert.isTrue(!rows.some((r) => r.value.includes('GEN_') || r.value.includes('master build')), '不可露模板代碼或來源');
     });
 
     suite.test('身分：年齡有值時顯示「N 歲」', () => {
@@ -33,7 +39,7 @@ export function createGeneralDetailInfoSuite(): TestSuite {
         const rows = buildIdentityRows(cfg({ title: '亞聖' }), infoTextOf(lookup));
         assert.equals('Title', rows[1].label);
         assert.equals('亞聖', rows[1].value);
-        assert.equals('陣營', buildIdentityRows(cfg(), infoTextOf(lookup))[3].label);
+        assert.equals('陣營', buildIdentityRows(cfg({ faction: 'shu' }), infoTextOf(lookup)).find((r) => r.label === '陣營')?.label);
     });
 
     suite.test('生涯：沒有出征紀錄整頁顯示尚未出征、勝率 —', () => {
