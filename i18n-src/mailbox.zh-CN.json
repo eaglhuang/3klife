@@ -1,4 +1,14 @@
 {
   "ui.mailbox.kind.life": "武将来信",
-  "ui.mailbox.btn.find": "去见一面"
+  "ui.mailbox.btn.find": "去见一面",
+  "ui.season_digest.waiting.daughter": "女儿及笄，等你决定去向",
+  "ui.season_digest.waiting.chronicle": "本季市井奇遇",
+  "ui.season_digest.waiting.childGrowth": "孩子的成长小事",
+  "ui.season_digest.waiting.marriage": "有人前来提亲",
+  "ui.season_digest.arrears_title": "欠薪警告",
+  "ui.season_digest.waiting_title": "还有事等你",
+  "ui.season_digest.waiting.lineage": "子嗣有大事等你决定",
+  "ui.season_digest.btn_full": "看完整版",
+  "ui.season_digest.waiting.yearEnd": "年终典礼",
+  "ui.season_digest.waiting.jealousy": "家中有人吃醋了"
 }

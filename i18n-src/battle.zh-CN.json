@@ -4,7 +4,7 @@
   "battle.allybar.arrived": "盟军 {0}：已到场作战",
   "battle.allybar.resting": "盟军 {0}：受伤退场休养",
   "battle.ally.arrived_lanes": "盟军{0}的援兵从第 {1} 路赶到战场！",
-  "battle.tutorial.auto_advance": "部署完会自动结束回合，敌军行动后轮到你再部署。",
+  "battle.tutorial.auto_advance": "放好兵会自动换敌人动喔。",
   "battle.rotate.back": "先不打",
   "battle.rotate.siege_cost": "攻城已扣主将寿命，先不打也不会退回",
   "battle.tactic.defense_siege": "守城战",
@@ -158,5 +158,15 @@
   "battle.autoplay.on": "自动代打：由{@ui.guide.name}部署并逐回合交战，再按一次“代打”就换你指挥",
   "ui.battle.highlight.pikeIntercept": "拦截",
   "battle.troop_counter.pike_intercept": "【拦截】枪兵举枪，骑兵被迫停下！",
-  "battle.guide.step.deploy_portrait": "① 从下方选兵种卡，点第3路的绿色格部署。左右拖动可看整个战场。"
+  "battle.guide.step.deploy_portrait": "① 从下方选兵种卡，点第3路的绿色格部署。左右拖动可看整个战场。",
+  "battle.tutorial.turn_limit": "撑过 {0} 回合就赢，敌人会撤退。",
+  "ui.battle.defense.banner_deploy": "把兵卡拖上绿格，放好就开打！",
+  "battle.tutorial.unguarded": "快派兵堵住{0}，主将要紧张了！",
+  "battle.tutorial.enemy_lane": "{0}有敌军！派兵到同一路挡住他。",
+  "battle.tutorial.sp_hint_known": "SP {1}/{2}，满 {3} 就能放奥义！",
+  "battle.tutorial.sp_hint_unknown": "打倒敌人会集 SP，集满就能放奥义！",
+  "battle.guide.step.ultimate": "③ 打倒敌人会集 SP，满了就放奥义！",
+  "battle.guide.step.ultimateSp": "目前 {1}/{2}。",
+  "ui.battle.tutorial.speed_x2": "现在是二倍速，右上角可调慢。",
+  "ui.battle.tutorial.speed_x2_toast": "二倍速中，右上可切回一倍。"
 }

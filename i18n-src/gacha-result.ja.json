@@ -8,7 +8,7 @@
   "ui.gacha.result.badge_new": "新",
   "ui.gacha.result.badge_dup": "重複",
   "ui.gacha.result.tap_hint": "「新」の武将のアイコンをタップすると声が聞けます",
-  "ui.gacha.result.back_lobby": "ホールへ戻る",
+  "ui.gacha.result.back_lobby": "ロビーへ戻る",
   "ui.gacha.result.repull_ten": "もう一度十連",
   "ui.gacha.result.view_star_up": "昇星を見る",
   "ui.gacha.dup.auto_summary": "重複武将 {0} 人を自動処理しました：{1}",

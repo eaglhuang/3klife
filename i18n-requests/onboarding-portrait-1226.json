@@ -10,7 +10,7 @@
     },
     {
       "key": "ui.onboarding.fate.action",
-      "zhTW": "盯緊上方金玉糧，夠了再行動！",
+      "zhTW": "盯上方金、靈玉、糧，夠了再行動！",
       "screen": "onboarding",
       "maxWidth": 16,
       "note": "改字：新手直版頁說明，只講金、玉、糧三種資源，不提兵。語氣輕快、催促式。"

@@ -832,6 +832,8 @@
     "sortie.deck.troop.pikeman",
     "sortie.deck.troop.shield",
     "sortie.deck.troop.archer",
-    "sortie.deck.troop.navy"
+    "sortie.deck.troop.navy",
+    "ui.academy.ux.deck_filter_mentor",
+    "ui.academy.deck.kind.mentor"
   ]
 }

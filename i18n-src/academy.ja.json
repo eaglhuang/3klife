@@ -319,5 +319,11 @@
   "ui.academy.flow.sess.ledger_turn_row": "{0}ターン・{1}・{2} {3}（残{4}）",
   "ui.academy.flow.shop.bought": "習得：{0}（{1}点消費）",
   "ui.academy.flow.shop.slot_full": "戦法枠が満杯です。入れ替えてから購入を",
-  "ui.academy.flow.shop.upgraded": "学堂Lv{0}に（{1}点消費）"
+  "ui.academy.flow.shop.upgraded": "学堂Lv{0}に（{1}点消費）",
+  "ui.academy.chronicle.desc.coming_of_age_trait_full": "元服で家風{0}を選ぶも特性枠が満杯",
+  "ui.academy.finalalloc.must_finish": "「配分を確定」で退出できます",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_swapped": "元服で【{0}】を習得、【{1}】と交換",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_full": "元服で【{0}】を選定。戦法枠が満杯、要整理",
+  "ui.academy.finalalloc.recommend": "おすすめ",
+  "ui.academy.chronicle.desc.coming_of_age_tactic_kept": "元服で【{0}】を選ぶも枠が満杯、習得せず"
 }
