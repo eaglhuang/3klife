@@ -658,41 +658,6 @@
       "screen": "tactic-list",
       "maxWidth": 8,
       "note": "戰法名稱"
-    },
-    {
-      "key": "trait.name.TRT_YINGSHUI_QINGLIU",
-      "zhTW": "潁水清流",
-      "screen": "academy-graduation",
-      "maxWidth": 8,
-      "note": "門閥特質名稱"
-    },
-    {
-      "key": "trait.name.TRT_JIANGDONG_NONGCHAO",
-      "zhTW": "江東弄潮",
-      "screen": "academy-graduation",
-      "maxWidth": 8,
-      "note": "門閥特質名稱"
-    },
-    {
-      "key": "trait.name.TRT_QIAOJIANG_TIANGONG",
-      "zhTW": "巧匠天工",
-      "screen": "academy-graduation",
-      "maxWidth": 8,
-      "note": "門閥特質名稱"
-    },
-    {
-      "key": "trait.name.TRT_GUANMIAN_SHIZU",
-      "zhTW": "冠冕世族",
-      "screen": "academy-graduation",
-      "maxWidth": 8,
-      "note": "門閥特質名稱"
-    },
-    {
-      "key": "trait.name.TRT_SAIWAI_BAIZHAN",
-      "zhTW": "塞外百戰",
-      "screen": "academy-graduation",
-      "maxWidth": 8,
-      "note": "門閥特質名稱"
     }
   ]
 }

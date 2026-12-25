@@ -10,6 +10,7 @@ import { INSPIRED_TACTIC_MAP, inspiredTacticName } from '../assets/scripts/core/
 import { skillNameOf } from '../assets/scripts/core/systems/skill/SkillCatalog';
 import { buildDs3TacticRows } from '../assets/scripts/ui/components/character-ds3/CharacterDs3TacticsChild';
 import { academyGraduationTexts } from '../assets/scripts/ui/core/AcademyGraduationView';
+import { academyTraitName } from '../assets/scripts/ui/core/AcademyTraitName';
 
 const root = path.join(__dirname, '..', 'assets/resources');
 const load = (p: string): any => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
@@ -31,7 +32,7 @@ function missingKeys(keys: string[]): string[] {
     }).filter(Boolean);
 }
 function raw(ids: string[], nameOf: (id: string) => string | undefined): string {
-    const miss = ids.filter((id) => { const n = nameOf(id); return !n || n === id; });
+    const miss = ids.filter((id) => { const n = nameOf(id); return !n || n === id || n === '無名戰法'; });
     return miss.length ? `露代號 ${miss.length}：${miss.join(' ')}` : '';
 }
 
@@ -61,12 +62,12 @@ export function createPlayerSkillNamesSuite(): TestSuite {
         const bad = tacticIds().filter((id) => {
             const slot = buildDs3TacticRows({ tacticSlots: [{ tacticId: id }] } as never, (t) => lib.get(t)).learned[0]?.name;
             const plain = buildDs3TacticRows({ learnedTactics: [id] }, (t) => lib.get(t)).learned[0]?.name;
-            return slot === id || plain === id;
+            return [slot, plain].some((n) => n === id || n === '無名戰法');
         });
         assert.equals('', bad.length ? `露代號 ${bad.length}：${bad.join(' ')}` : '');
     });
     suite.test('學府結業彈窗：特質不顯示代號', () => {
-        const texts = academyGraduationTexts({ grade: "A", statTotal: 0, newTactics: [], traits: TRAITS } as never);
+        const texts = academyGraduationTexts({ grade: 'A', statTotal: 0, newTactics: [], traits: TRAITS } as never, { traitName: (id) => academyTraitName(id, (k) => k) });
         assert.isFalse(texts.academyGradTraits.indexOf('TRT_') >= 0, texts.academyGradTraits);
     });
     return suite;
