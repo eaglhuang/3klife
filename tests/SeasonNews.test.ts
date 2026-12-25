@@ -236,7 +236,8 @@ export function createSeasonNewsSuite(): TestSuite {
         const body = lobby.slice(start, lobby.indexOf('private async _applyGachaMentorJournal', start));
         assert.isFalse(body.includes('_showSeasonNews('), '換季不自動跳小報');
         const afterNews = lobby.indexOf('const afterNews = (): void => {');
-        assert.isTrue(afterNews > 0 && lobby.indexOf("this._openSeasonChronicle('season-advance')", afterNews) > afterNews);
+        assert.isTrue(afterNews > 0 && lobby.indexOf('this._startAutoPopups(frontShown, flow.openChronicle);', afterNews) > afterNews);
+        assert.isTrue(lobby.includes("this._openSeasonChronicle('season-advance')"), '季報排進自動跳窗佇列');
         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');
         assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
     });

@@ -114,7 +114,7 @@ export function lifeLetterItem(mail: LifeLetterMail, nameOf: (id: string) => str
 export function noteItem(note: SeasonDigestNote, row: SeasonDigestRowView, t: MailboxT): MailItem {
     return {
         key: `note:${note.id}`, id: note.id, type: 'note', generalId: '',
-        title: t(NOTE_TITLE[note.kind]), sub: t(NOTE_SUB[note.kind]),
+        title: t(note.id.startsWith('arrears-') ? 'ui.season_digest.arrears_title' : note.id.startsWith('waiting-') ? 'ui.season_digest.waiting_title' : NOTE_TITLE[note.kind]), sub: t(NOTE_SUB[note.kind]),
         tag: row.unread ? t('ui.season_digest.unread') : '',
         done: false, pending: false, unread: row.unread,
         kindLine: t(NOTE_SUB[note.kind]), body: row.text, buttons: [], canOpen: row.canOpen,

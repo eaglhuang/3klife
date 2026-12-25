@@ -115,7 +115,17 @@ export function buildOfferDigestNote(season: number): SeasonDigestNote {
 export function appendSeasonDigest(list: readonly SeasonDigestNote[], note: SeasonDigestNote): SeasonDigestNote[] {
     if (list.some((item) => item.id === note.id)) return list.map(copyNote);
     const next = [...list.map(copyNote), copyNote(note)];
-    return next.length > SEASON_DIGEST_LIMIT ? next.slice(next.length - SEASON_DIGEST_LIMIT) : next;
+    return trimDigest(next);
+}
+
+/** 超過上限先擠掉最舊的已讀；全都未讀才丟最舊的。剛加入的那則不丟 */
+function trimDigest(list: SeasonDigestNote[]): SeasonDigestNote[] {
+    const out = [...list];
+    while (out.length > SEASON_DIGEST_LIMIT) {
+        const read = out.findIndex((item, i) => item.read && i < out.length - 1);
+        out.splice(read >= 0 ? read : 0, 1);
+    }
+    return out;
 }
 
 export function markSeasonDigestRead(list: readonly SeasonDigestNote[], id: string): SeasonDigestNote[] {
@@ -144,5 +154,5 @@ export function normalizeSeasonDigest(raw: unknown): SeasonDigestNote[] {
         if (out.some((existing) => existing.id === v.id)) continue;
         out.push({ id: v.id, season: v.season as number, kind: v.kind, args, read: v.read === true });
     }
-    return out.slice(-SEASON_DIGEST_LIMIT);
+    return trimDigest(out);
 }
