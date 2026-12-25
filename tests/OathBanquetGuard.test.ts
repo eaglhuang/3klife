@@ -81,6 +81,35 @@ export function createOathBanquetGuardSuite(): TestSuite {
         assert.equals('雙方不在同一盟約，無從割袍斷義', stranger.ctrl.lastNotice);
     });
 
+    suite.test('按過割袍／擺酒後改按桃園結義，之後按一下不會直接成立', async () => {
+        const cut = rig(70, true);
+        await cut.cut(0);
+        await cut.ctrl.formPact();
+        assert.isFalse(await cut.cut(900));
+        assert.equals(0, cut.state.cuts.length);
+        const drink = rig();
+        await drink.press(0);
+        await drink.ctrl.formPact();
+        assert.isFalse(await drink.press(900));
+        assert.equals(0, drink.state.drinks.length);
+    });
+
+    suite.test('扣酒還沒做完時，再確認一輪也不會扣第二瓶', async () => {
+        const r = rig();
+        let release = (): void => undefined;
+        const gate = new Promise<void>((done) => { release = done; });
+        const original = (r.ctrl as unknown as { deps: { banquet: (...a: unknown[]) => Promise<unknown> } }).deps;
+        const inner = original.banquet;
+        original.banquet = async (...a) => { const out = await inner(...a); await gate; return out; };
+        await r.press(0);
+        const first = r.press(900);
+        const second = r.press(900);
+        const third = r.press(900);
+        release();
+        await Promise.all([first, second, third]);
+        assert.equals(1, r.state.drinks.length);
+    });
+
     suite.test('規則端：好感 100 拒絕，99 仍可喝到 100', () => {
         const inventory = { ITEM_WINE_DUKANG: 3 };
         assert.equals('affinity-full', (holdBanquet(inventory, 'DUKANG_WINE', 'a', 'b', 100, false, OATH_CONFIG_DEFAULT) as { reason: string }).reason);
