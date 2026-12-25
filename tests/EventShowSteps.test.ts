@@ -1,6 +1,6 @@
 import { TestSuite, assert } from './TestRunner';
 import {
-    EVENT_SHOW_CLEAR_MS, EVENT_SHOW_STEP_MS, buildEventShowSteps, createEventShowState,
+    EVENT_SHOW_CLEAR_MS, EVENT_SHOW_STEP_MS, buildEventShowSteps, createEventShowState, eventShowClearAlpha,
     currentEventShowStep, isEventShowDone, skipEventShow, tapEventShow, tickEventShow,
 } from '../assets/scripts/core/world/EventShowSteps';
 
@@ -63,6 +63,14 @@ export function createEventShowStepsSuite(): TestSuite {
         const s = skipEventShow(createEventShowState({ hasOpponent: false, hasMarch: false }));
         assert.equals(skipEventShow(s), s);
         assert.equals(tapEventShow(s), s);
+    });
+
+    suite.test('清場淡出：0ms 全顯、中途半透明、清場時長到就全淡出並停住', () => {
+        assert.equals(eventShowClearAlpha(0), 1);
+        assert.equals(eventShowClearAlpha(-5), 1);
+        assert.equals(eventShowClearAlpha(EVENT_SHOW_CLEAR_MS / 2), 0.5);
+        assert.equals(eventShowClearAlpha(EVENT_SHOW_CLEAR_MS), 0);
+        assert.equals(eventShowClearAlpha(EVENT_SHOW_CLEAR_MS * 3), 0);
     });
 
     return suite;

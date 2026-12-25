@@ -72,6 +72,12 @@ export function tickEventShow(s: EventShowState, dtMs: number): EventShowState {
     return { ...s, elapsedMs: elapsed };
 }
 
+/** 清場淡出：清場開始後經過 elapsedMs，頂欄／按鈕／城標等的不透明度（1＝全顯，0＝全淡出；超過清場時長就停在 0） */
+export function eventShowClearAlpha(elapsedMs: number): number {
+    if (!(elapsedMs > 0)) return 1;
+    return Math.max(0, 1 - elapsedMs / EVENT_SHOW_CLEAR_MS);
+}
+
 /** 跳過：直接到結束，之後任何時間推進或點擊都不再改變狀態 */
 export function skipEventShow(s: EventShowState): EventShowState {
     if (isEventShowDone(s)) return s;

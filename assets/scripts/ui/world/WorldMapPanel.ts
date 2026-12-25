@@ -416,7 +416,26 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._anim?.clear();
             this._hideCard();
         } finally {
+            // 任何離開路徑（完成、跳過、關面板、出錯）都把清場淡掉的東西還原
+            this._setChromeAlpha(1);
+            this._showing = false;
             this.node.active = false;
+        }
+    }
+
+    /** 季末演出清場：頂欄、標題、按鈕、州城標記與小人動態的不透明度（0＝淡出，1＝還原）。 */
+    private _setChromeAlpha(a: number): void {
+        const v = Math.round(255 * Math.max(0, Math.min(1, a)));
+        const nodes: (Node | null | undefined)[] = [this._bar?.node, this._title?.node, this._closeBtn, this._showBtn, this._autoBtn];
+        if (this._content) {
+            for (const c of this._content.children) {
+                if (c.name === 'frontier' || c.name === 'anim' || c.name === 'world_city_marks' || c.name.startsWith('world_province_')) nodes.push(c);
+            }
+        }
+        for (const n of nodes) {
+            if (!n || !n.isValid) continue;
+            const op = n.getComponent(UIOpacity) ?? n.addComponent(UIOpacity);
+            op.opacity = v;
         }
     }
 
@@ -1166,6 +1185,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                     return { x: -this._panX / s, y: -this._panY / s };
                 },
                 setShowing: (on) => this._setShowing(on),
+                chromeFade: (a) => this._setChromeAlpha(a),
                 done: () => { if (this._closeAfterShow) this.hide(); },
             });
         }
@@ -1211,6 +1231,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     private _setShowing(on: boolean): void {
         this._showing = on;
+        if (!on) this._setChromeAlpha(1);
         // 季末演出照原本鋪滿畫面、逐城平移；結束回到看得到全圖
         this._zoom = on ? 1 : this._homeZoom;
         if (on) this._hideCard();

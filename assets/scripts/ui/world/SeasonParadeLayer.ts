@@ -14,6 +14,7 @@ import { getParadeAboutYou } from '../../core/world/ParadeAboutYou';
 import { ownerChangeFxOn, PROVINCE_NOTICE_SEC, type ProvinceFlip } from '../../core/world/OwnerChangeFx';
 import type { ShowScript } from '../../core/world/SeasonShowStage';
 import { destroyAlive, isAlive, runAllSafely } from '../../core/world/SafeTeardown';
+import { EVENT_SHOW_CLEAR_MS, eventShowClearAlpha } from '../../core/world/EventShowSteps';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import type { WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
@@ -41,6 +42,8 @@ export interface SeasonParadeHost {
     panNow(): { x: number; y: number };
     /** 演出中面板自己的按鈕與標題收起來 */
     setShowing(on: boolean): void;
+    /** 清場淡出：大地圖的頂欄、按鈕、標題、州城與小人動態的不透明度（1＝全顯）；沒接就不淡 */
+    chromeFade?(alpha: number): void;
     /** 玩家在清單按「完成」 */
     done(): void;
     resetView(): void;
@@ -185,6 +188,8 @@ export class SeasonParadeLayer {
     private _panTo: { x: number; y: number } | null = null;
     private _lastSize = '';
     private _destroyed = false;
+    /** 清場淡出已經過的毫秒數（到 EVENT_SHOW_CLEAR_MS 為止） */
+    private _clearMs = EVENT_SHOW_CLEAR_MS;
     /** 這一步要跳的整州易主通知（州 id → 內容），泡泡畫好後才擺，避免互相蓋住 */
     private _flips = new Map<string, { flip: ProvinceFlip; name: string; x: number; y: number }>();
     /** 這一步已經跳出來的通知內容；轉向或縮放重建畫面後照樣補畫 */
@@ -239,6 +244,8 @@ export class SeasonParadeLayer {
         }, TRIBE_CAMPS);
         this._host.resetView();
         this._host.setShowing(true);
+        this._clearMs = 0;
+        this._host.chromeFade?.(1);
         this._build();
         if (this._parade.steps.length === 0) this._showList();
         else this._enterStep(0);
@@ -258,6 +265,7 @@ export class SeasonParadeLayer {
             () => this._destroyNodes(),
             () => this._faces.dispose(),
             () => { if (this._parade) this._host.setShowing(false); },
+            () => { if (this._parade) this._host.chromeFade?.(1); },
         ]);
         this._parade = null;
         this._actors = [];
@@ -304,6 +312,10 @@ export class SeasonParadeLayer {
                 this._drawNotices();
             }
             return;
+        }
+        if (this._clearMs < EVENT_SHOW_CLEAR_MS) {
+            this._clearMs = Math.min(EVENT_SHOW_CLEAR_MS, this._clearMs + dt * 1000);
+            this._host.chromeFade?.(eventShowClearAlpha(this._clearMs));
         }
         if (this._panTo) {
             const since = this._listing ? this._t : this._t - this._sub * this._slotSec();
