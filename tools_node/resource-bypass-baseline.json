@@ -302,11 +302,6 @@
     "assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts": {
       "L2": 2
     },
-    "assets/scripts/ui/world/MapTextureProvider.ts": {
-      "L1": 1,
-      "R1": 1,
-      "R2": 1
-    },
     "assets/scripts/ui/world/SeasonCycleMount.ts": {
       "L1": 1
     },
