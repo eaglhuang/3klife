@@ -188,13 +188,13 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), prebattle: { weights: weights(), encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
         const defaults = ctrl.getView().texts;
         assert.equals(cards[0].name, defaults.deckSlotLabel0);
-        assert.equals('出戰卡組（手動 0/4）', defaults.deckTitleLabel);
+        assert.equals('出戰卡組 4/4', defaults.deckTitleLabel);
 
         await session.setDeck([cards[1].cardId], cards.map((c) => c.cardId));
         const manual = ctrl.getView().texts;
         assert.equals(cards[1].name, manual.deckSlotLabel0);
         assert.equals('空位', manual.deckSlotLabel1);
-        assert.equals('出戰卡組（手動 1/4）', manual.deckTitleLabel);
+        assert.equals('出戰卡組 1/4', manual.deckTitleLabel);
     });
 
     suite.test('選卡面板：預設卡組顯示為已選；點掉一張就變手動卡組，滿了再點別張回報滿；兵種可篩選', async () => {

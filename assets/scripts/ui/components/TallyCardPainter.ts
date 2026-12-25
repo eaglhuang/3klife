@@ -7,10 +7,11 @@
 import { Color, Label, Node, Rect, Sprite, SpriteFrame, UITransform } from 'cc';
 import { battleTr } from '../../core/managers/BattleTr';
 import { services } from '../../core/managers/ServiceLoader';
-import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
+import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
 import type { TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
-import { buildTallyCardFaceB, tallyFrameTierOfCard, validateTallyCardTheme, withTallyCardTextFallback, type Rgba, type TallyCardFaceB, type TallyCardTheme } from '../../core/systems/TallyCardStyle';
+import { buildTallyCardFaceB, tallyFrameTierOfCard, validateTallyCardTheme, withTallyCardTextFallback, type Rgba, type TallyCardFaceB, type TallyCardFaceSource, type TallyCardTheme } from '../../core/systems/TallyCardStyle';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+import type { TroopType } from '../../shared/CommonEnums';
 import type { TallyCardData } from '../../shared/TallyCardContract';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 
@@ -108,6 +109,9 @@ export function fitTallyFrame(cardNode: Node, node: Node, theme: TallyCardTheme,
 }
 
 
+/** 畫卡面要的欄位；圖鑑的未擁有卡沒有攻防血也能畫 */
+export type TallyPaintSource = TallyCardFaceSource & Pick<TallyCardData, 'unitType'> & Partial<Pick<TallyCardData, 'artResource'>>;
+
 export interface TallyCardPaintOptions {
     /** 卡名與等階字的最小字級（版面單位） */
     font: number;
@@ -142,6 +146,7 @@ function write(node: Node, text: string, font: number, color: Color, align = Lab
     label.lineHeight = Math.round(font * 1.2);
     label.isBold = true;
     label.color = color;
+    label.enableWrapText = false;
     label.overflow = Label.Overflow.SHRINK;
     label.horizontalAlign = align;
     label.verticalAlign = Label.VerticalAlign.CENTER;
@@ -180,23 +185,25 @@ function cropTo(art: SpriteFrame, ratio: number): SpriteFrame {
 }
 
 /** 在 host 裡畫一張完整的虎符卡；尺寸照 host，直的橫的都可以 */
-export async function paintTallyCard(host: Node, source: TallyCardData, options: TallyCardPaintOptions): Promise<void> {
+export async function paintTallyCard(host: Node, source: TallyPaintSource, options: TallyCardPaintOptions): Promise<void> {
     const seq = (paints.get(host) ?? 0) + 1;
     paints.set(host, seq);
     const res = services().resource;
-    const face = buildTallyCardFaceB(localizeTallyCard(source, battleTr), withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
+    const face = buildTallyCardFaceB({ ...source, unitName: battleUnitLabel(source.unitType as TroopType, source.unitName, battleTr) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
     const theme = await loadTallyCardTheme();
     if (!theme) return;
-    const ft = theme.frameTiers[tallyFrameTierOfCard(theme, face)];
+    const ft: TallyFrameTierTheme & { framePortrait?: string | null } = theme.frameTiers[tallyFrameTierOfCard(theme, face)];
+    const { width: w, height: h } = host.getComponent(UITransform)!;
+    // 直的卡優先用直式框，沒有就用一般框
+    const framePath = (h > w ? ft.framePortrait : null) ?? ft.frame;
     const loadArt = async (): Promise<SpriteFrame | null> => await options.art?.()
         ?? (source.artResource ? await res.loadSpriteFrame(source.artResource, { preferTextureFallback: true }).catch(() => null) : null)
         ?? await res.loadSpriteFrame(ART_FALLBACK).catch(() => null);
     const [own, shared, plain, art] = await Promise.all([
-        ft.frame ? loadTallyThemeFrame(ft.frame) : null, loadTallyThemeFrame(theme.placeholderFrame), loadTallyThemeFrame(theme.brushed), loadArt(),
+        framePath ? loadTallyThemeFrame(framePath) : null, loadTallyThemeFrame(theme.placeholderFrame), loadTallyThemeFrame(theme.brushed), loadArt(),
     ]);
     if (!host.isValid || paints.get(host) !== seq) return;
 
-    const { width: w, height: h } = host.getComponent(UITransform)!;
     const inset = 8;
     const picture = childOf(host, 'Art', w - inset * 2, h - inset * 2, 0, 0);
     if (art) {

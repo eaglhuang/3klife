@@ -400,7 +400,7 @@ export class SortieSetupController {
             sortieEmptyHint: t('sortie.emptyHint'),
             sortieCommander: t('sortie.commander.none'),
             moreLabel: this._tr('sortie.more', '更多'),
-            deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
+            deckTitleLabel: this.deckTitle(),
             pickDeckLabel: this._tr('sortie.deck.tapHint', '點卡片更換'),
             strategistTitle: t('sortie.strategist.title'),
             strategistName: this._tr('sortie.slot.assign', '點我派人'),
@@ -541,6 +541,11 @@ export class SortieSetupController {
             cells.push({ ...match, name: card.name, unitType: card.unitType, selected: picked.has(card.cardId) });
         }
         return cells;
+    }
+
+    /** 「出戰卡組 4/4」；張數照畫面看到的算，用預設卡組時也一樣 */
+    deckTitle(): string {
+        return `${this._t('sortie.deck.label')} ${this.deckSlotCards().filter((c) => c !== null).length}/${PLAYER_DECK_MAX_SIZE}`;
     }
 
     /** 出戰卡組 4 槽（含優劣勢）；空槽為 null */

@@ -31,7 +31,6 @@ import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sort
 import { dressSortiePage, sortieTallyArt } from '../../core/PremiumSortieSkin';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../../components/general-detail/SkillDefinitionCache';
 import { SortieSetupController, type SortieDeckCardInfo, type SortieDeckCell, type SortieMenuId, type SortiePickStripCell, type SortieStripCell } from '../../core/SortieSetupController';
-import { PLAYER_DECK_MAX_SIZE } from '../../../core/services/PlayerDeckRules';
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
@@ -466,7 +465,7 @@ function refreshDeckSheet(ctx: LobbySortieSetupContext): void {
     if (!deckSheet || !ctx.sortie) return;
     const { i18n } = services();
     deckSheet.show({
-        title: i18n.t('sortie.deck.title', String(services().session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
+        title: ctx.sortie.deckTitle(),
         hint: deckHint || i18n.tr('sortie.deck.pickHint', '點卡片放進或拿出；點角標看原因'),
         allLabel: i18n.t('ui.academy.deck.filter.all'),
         doneLabel: i18n.tr('sortie.pick.done', '完成'),

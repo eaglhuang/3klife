@@ -252,6 +252,11 @@ async function dressDeckSlot(binder: UITemplateBinder, index: number, face: Sort
     holder.getComponent(UITransform)!.setContentSize(box.width, box.height);
     holder.active = !!face;
     label.active = !face;
+    const empty = label.getComponent(Label);
+    if (empty) {
+        empty.horizontalAlign = Label.HorizontalAlign.CENTER;
+        empty.verticalAlign = Label.VerticalAlign.CENTER;
+    }
     TallyVerdictTag.show(slot, face?.verdict ?? 'even', face?.verdictText ?? '', DECK_FONT);
     if (face) await paintTallyCard(holder, face.data, { font: DECK_FONT, art: () => sortieTallyArt(face.data.unitName) });
 }
