@@ -1,3 +1,4 @@
+import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
@@ -7847,7 +7848,7 @@ export class LobbyScene extends Component {
             currentLead,
             tagTable,
             rules,
-            nameOf: (id) => tacticNames.get(id) ?? inspiredTacticName(id) ?? id,
+            nameOf: (id) => tacticNames.get(id) ?? inspiredTacticName(id) ?? unnamedTacticName(id),
             writeSlots: (generalId, slots) => services().session.setGeneralTacticSlots(generalId, slots),
             rebuild,
         });
