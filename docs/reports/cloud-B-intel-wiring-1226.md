@@ -1,6 +1,6 @@
 # 情報戰接線設計（給本機照做，2026-12-26）
 
-行號以起點提交 `bc8e6a0dc6` 為準，合併前本機若改過這些檔要重新對。本文只是設計，沒有改任何遊戲程式。
+行號以起點提交 `bc8e6a0dc6` 為準，合併前本機若改過這些檔要重新對。本文只是設計，沒有改任何遊戲程式。`intel/` 的行號與簽名以 `cloud/B-intel` 的 `2e99a4676` 起為準。
 簡寫：`GS`＝`assets/scripts/core/managers/GameSession.ts`、`LS`＝`assets/scripts/ui/scenes/LobbyScene.ts`、`PSS`＝`assets/scripts/core/services/PlayerSaveService.ts`。
 
 ## 開工前要先定的事
@@ -33,7 +33,7 @@
 |---|---|---|---|
 | **甲：有欄位（建議）** | 新增選填欄位 `seenStrategists` | 讀檔後敵方仍記得；行為可重現 | 約 3 個檔、30 行上下。照現有慣例，選填欄位不升版號（`SAVE_VERSION_LATEST`，`core/storage/SaveVersion.ts:16`） |
 | 乙一：只放記憶體 | 存在 `GS` 私有變數 | 不動存檔 | 重開遊戲就忘；玩家可靠重開洗掉敵方記憶 |
-| 乙二：完全不用 | 永遠不傳 `observed` | 零改動 | 敵方一律假設軍師智力 70；「看過才知道」等於沒做 |
+| 乙二：完全不用 | 永遠傳 `'unseen'` | 零改動 | 敵方一律假設軍師智力 70；「看過才知道」等於沒做 |
 
 甲案要改的地方（照 `pendingSceneGambit` 的寫法）：
 
@@ -55,12 +55,15 @@
 
 **智力一律用百分制。** 存檔裡有三種尺度（`core/systems/StatLayers.ts:5-8`，學府畢業生是 0～500），情報戰只擋負數，給錯不會報錯。主將、軍師、敵將、`seenStrategists`、世界基準都用現行場景戰法的換算 `percentStatOf`（`GS:7595`）。`getSortieSupportSummary` 回的是戰鬥值複本，只拿它的 id，回名冊取原始資料再換算。
 
+兩邊兵種都整理成「兵種 → 數量」再填 `field.troops`（缺了會丟錯）。我方算的是手牌張數，敵方算的是開場隊數，兩邊單位不同；`intel/` 用兵種做挑計與倍率時是看占比，接線時照這個定義即可。接線模組在 `core/`，不要反過來匯入 `battle/views/`：由大廳算好兵種清單傳進去。
+
 | 輸入 | 來源 |
 |---|---|
 | 天氣 | `LS:7734 _resolveEncounterWeather` |
 | 地形格數 | `encounter.terrain` 經 `terrainCountsOf` |
 | 攻守方 | `siegeDefenderOf(encounter.battleKind)`（`BattleScene.ts:355`）；只有守城戰改守方（主線 `_startBattle` 不會遇到，守城走 `LS:8432`） |
-| 雙方兵種 | 敵方用 `encounter.enemyInitialDeployment`（目前 12 關都有填），沒有時給空物件（兵種倍率當 1）；戰中增援不算。**我方來源還沒查清**（虎符牌組或城兵，接線時要定）；`field.troops.ally` 是必填，缺了會丟錯，也直接影響挑計與倍率 |
+| 我方兵種 | **手牌虎符的兵種**：`buildBattleHandLoadout(session.deck, 主將id, session.tallyCards).cards` 各張的 `unitType`（`battle/views/BattleSceneLoader.ts:544`，手牌上限 4 張）。大廳已有同樣呼叫（`ui/scenes/lobby/LobbySortieSetup.ts:266`）。戰場上點手牌才決定部署兵種（`ui/components/DeployComposite.ts:483`、`:510` → `:721 tryDeployTroop`）。`deck` 是空的或沒有有效卡時退回預設 4 張（`BattleSceneLoader.ts:584`）。城兵（`cityTroops`）只是兵源數量，**不決定兵種** |
+| 敵方兵種 | `encounter.enemyInitialDeployment`（目前 12 關都有填，出現步、槍、盾、弓、騎、工兵），沒有時給空物件（兵種倍率當 1）；戰中增援不算 |
 | 雙方主將智力 | 大廳武將資料（`LS:11833`、`:11834` 的兩個 id）。用難度縮放**前**的值，戰場的 `eg` 是縮放後的 |
 | 我方軍師 | `GS:8370 getSortieSupportSummary` 的 `strategist`（取 id 後照上面換算） |
 | 敵方軍師 | `encounter.enemyStrategistId` 查武將表；沒填傳 `null`。現在每關都沒填 |
@@ -88,11 +91,13 @@
 
 重演：`observed` 是算不回來的輸入，做排行重演時要和指令一起記進 `shared/battle/BattleInputLog.ts`。
 
-## ④ `resolveAgainstEnemyAi` 和 `enemyAiWarning` 漏傳 `observed`
+## ④ `resolveAgainstEnemyAi` 和 `enemyAiWarning` 的 `observed` 不一致
 
-型別上是選填，只傳一邊不會報錯。結果是**軍師的提醒講一件事，敵人做另一件事**。實測（敵看過玩家軍師 95，穩健性格，每組 1 萬場）：
+`observed` 已改為**必填**（沒看過明寫 `'unseen'`），漏傳會編譯失敗，執行時傳 `undefined`、`null` 也會丟錯。簽名：`enemyAiWarning(input, side, observed, styleId?, …)`、`resolveAgainstEnemyAi(input, side, opponent, observed, styleId?, …)`。
 
-| 我方主將／敵主將 | 只有一邊傳 `observed` 時，提醒與實際不符 |
+編譯器擋不到的是**一邊給紀錄、一邊寫 `'unseen'`**。結果是**軍師的提醒講一件事，敵人做另一件事**。實測（敵看過玩家軍師 95，穩健性格，每組 1 萬場）：
+
+| 我方主將／敵主將 | 只有一邊給紀錄時，提醒與實際不符 |
 |---|---|
 | 60／75、70／75 | 約九成 |
 | 60／85、70／85、80 或 90 對 75／85 | 0% |
@@ -100,9 +105,9 @@
 只在「看過」足以改變出手決定時出錯，所以很容易測不到。擋法：
 
 1. 接線模組只讀一次 `observed`，一次回傳提醒與指令。
-2. 測試（走接線模組，不是直接呼叫兩個函式）：已記錄軍師 95、穩健、我方情報 60 以上、晴天平原、雙方各 2 隊長槍兵，各跑 500 個種子，斷言 `(warning.scheme ?? 'none') === commands.foe.scheme`。要跑兩組：我方 60／敵 75（敵方看過就不出手，漏傳會抓到約九成）、我方 60／敵 85（敵方九成出手，確認計名對得上）。只寫 `warning.scheme === commands.foe.scheme` 會在敵方不出手時誤判失敗，因為提醒這時沒有 `scheme` 欄位。
+2. 測試（走接線模組，不是直接呼叫兩個函式）：已記錄軍師 95、穩健、我方情報 60 以上、晴天平原、雙方各 2 隊長槍兵，各跑 500 個種子，斷言 `(warning.scheme ?? 'none') === commands.foe.scheme`。要跑兩組：我方 60／敵 75（敵方看過就不出手，兩邊不一致會抓到約九成）、我方 60／敵 85（敵方九成出手，確認計名對得上）。只寫 `warning.scheme === commands.foe.scheme` 會在敵方不出手時誤判失敗，因為提醒這時沒有 `scheme` 欄位。
 3. 掃描測試：除了 `core/systems/intel/` 和 `tests/`，任何檔案不得匯入 `enemyAiWarning`、`resolveAgainstEnemyAi`、`strategistWarning`。
-4. 可選：把兩個函式的 `observed` 改成必填（沒看過明寫 `'unseen'`），讓編譯器擋。這要改 `intel/`，雲端可以做。
+4. 編譯期：必填已完成。跑 `npx tsc -p tsconfig.test.json --noEmit` 即可擋漏傳。
 
 ## ⑤ 新手前幾場要不要關閉敵方用計
 
