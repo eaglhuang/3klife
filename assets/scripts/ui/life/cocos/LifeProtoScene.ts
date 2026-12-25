@@ -109,7 +109,7 @@ import { LIFE_WORK_ENTER_ZH, workZhOf } from './LifeWorkZh';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
-import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workUsesMiniGame, workEnterText, playButtonKey } from '../LifeWorkButtonPlan';
+import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workUsesMiniGame, workEnterText, playButtonKey } from '../LifeWorkButtonPlan';
 import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
@@ -314,6 +314,9 @@ import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.js
 import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
 import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
 import { LifeVenueFigureLayer, type VenueFigureEntry, type VenueFigureRect } from './LifeVenueFigureLayer';
+import { RewardScreen } from '../../core/RewardScreen';
+import { workWageNotice } from '../../../core/reward/RewardScreenLogic';
+import { holdUnshownWork, takeUnshownWork, type UnshownWork } from '../LifeUnshownWork';
 import { chibiPathOf, pickVenueFigurePath } from '../LifeVenueFigureArt';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
@@ -761,6 +764,11 @@ export class LifeProtoScene extends Component {
     private workBtnKey = '';
     /** 打工演出中的武將（演出時站定，不能重按，找人鈕隱藏）；null＝沒在演 */
     private workActing: Actor | null = null;
+    /** 工錢已入帳、結果還沒給玩家看的那一筆 */
+    private unshownWork: UnshownWork | null = null;
+    private unshownChecked = false;
+    /** 開著的打工領獎畫面 */
+    private workReward: RewardScreen | null = null;
     /** 打工用的暫時節點：小遊戲畫面，或演出用的頭部錨點（掛在武將節點底下）；完了清掉 */
     private workAnchor: Node | null = null;
     /** 本時段已在店裡打過工的武將（換時段清空）；店內據此改做端茶、打鐵等動作 */
@@ -1242,7 +1250,7 @@ export class LifeProtoScene extends Component {
     private anyOverlayOpen(): boolean {
         const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
             'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
-        return !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
+        return !!this.talk || !!this.workReward || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
     }
 
@@ -1458,6 +1466,8 @@ export class LifeProtoScene extends Component {
             headH: () => this.layout.headH,
             isBlocked: () => this.socialBlocked(false),
             isBlockedForNeeds: () => this.socialBlocked(true),
+            menuOpen: () => !!this.radial?.isOpen,
+            corner: () => this.cornerRects(),
         });
         this.social.layout(this.w, this.h);
     }
@@ -2233,7 +2243,7 @@ export class LifeProtoScene extends Component {
         const visit = this.opts.visit;
         return !!this.marriagePage || !!this.weddingGuest || !!this.streetChat || !!this.streetEncounter?.busy || !!this.workActing
             || !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching'))
-            || this.slotSkipConfirmOpen() || this.grab.phase !== 'idle' || !!this.grabbedActor;
+            || this.slotSkipConfirmOpen() || this.grab.phase !== 'idle' || !!this.grabbedActor || !!this.workReward;
     }
 
     /** 每幀依目前開著的頁面決定找人鈕顯示；顯示時移到最上層（蓋在要放的頁面上） */
@@ -2257,6 +2267,9 @@ export class LifeProtoScene extends Component {
                 const page = this.node.getChildByName(n);
                 if (page && FIND_BUTTON_SHOW_PAGES.indexOf(n) >= 0) this.collectButtonRects(page, avoid);
             });
+            // 說話頁：找人鈕移到對話框上方，不蓋選項鈕與台詞
+            const talkBox = this.talk?.panelRect();
+            if (talkBox) avoid.push(talkBox);
             if (this.mindPanelOpen() && this.mindPanel) avoid.push(...this.mindPanel.occupiedRects());
             // 店內的練習木牌貼近底部，找人鈕讓開不蓋住
             if (this.isShopInterior()) {
@@ -2404,7 +2417,8 @@ export class LifeProtoScene extends Component {
 
     /** 互動進行中收掉對話泡泡、習慣與路人演出、事件橫條與信封；結束後放回 */
     private hushForFestival(busy: boolean): void {
-        this.streetEncounter?.setHidden(busy);
+        // 圓形選單開著時事件列也先收起
+        this.streetEncounter?.setHidden(busy || !!this.radial?.isOpen);
         if (busy) {
             this.passerbyTalk?.hideAll();
             for (const a of this.actors) removeLifeBubbles(a.view.root);
@@ -2417,6 +2431,12 @@ export class LifeProtoScene extends Component {
             this.festivalQuiet = busy;
             this.syncMailEntry();
         }
+    }
+
+    /** 右下那一欄（找人、信封、節慶入口）與事件列現在佔的位置 */
+    private cornerRects(): FindRect[] {
+        const find = this.findShown ? layoutFindButton(this.w, this.h, this.findAvoid) : null;
+        return [find, this.mailRect, this.festivalGame.entryRect(), this.streetEncounter?.barRect() ?? null].filter((r): r is FindRect => !!r);
     }
 
     private festivalHost(): FestivalGameHost {
@@ -4766,6 +4786,7 @@ export class LifeProtoScene extends Component {
         }
         const r = out.result;
         this.workedHere.add(a.id);
+        this.unshownWork = { generalId: this.realIdOfActor(a.id), name: this.nameOf(a.id), result: r };
         // 工錢已在 desk 入帳；這裡只記事件（不再加錢）
         this.story?.emitSettled(workHappening(r, { season: this.absSeason(), slotSeq: this.slotSeq, atSec: 0 }));
         // 人已離場，或店內畫面（街上小人收起、演出不會走）：直接給結果
@@ -4791,14 +4812,35 @@ export class LifeProtoScene extends Component {
         this.refreshFindButton();
         this.refreshWorkButton();
         if (!this.built) return;
-        const name = this.nameOf(a.id);
-        const text = workResultText(r, name, (k) => this.workText(k));
-        this.openInfoPanel('LifeWorkResult', {
-            title: text.title,
-            body: text.body,
-            status: text.status,
-            buttons: [{ label: this.t('life.street_shop.close') }],
+        this.unshownWork = null;
+        this.showWorkResult({ generalId: this.realIdOfActor(a.id), name: this.nameOf(a.id), result: r });
+    }
+
+    /** 打工結果走統一領獎畫面（只顯示；工錢與經驗已在 LifeWorkDesk 入帳） */
+    private showWorkResult(work: UnshownWork): void {
+        // 畫面開著時不開第二個：先留著，關掉後再補看
+        if (this.workReward) { holdUnshownWork(work); this.unshownChecked = false; return; }
+        const notice = workWageNotice(work.generalId, work.name, work.result.gold);
+        if (!notice) return;
+        const i18n = services().i18n;
+        const screen = new RewardScreen(this.node, {
+            tr: (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args),
+            onLocaleChanged: (handler) => i18n.onLocaleChanged(handler),
         });
+        this.workReward = screen;
+        this.refreshFindButton();
+        void screen.show(notice).then(() => {
+            screen.destroy();
+            if (this.workReward === screen) this.workReward = null;
+        });
+    }
+
+    /** 上次沒看到的打工結果補看一次（工錢當時已入帳，這裡只顯示） */
+    private flushUnshownWork(): void {
+        if (!this.built || !this.isPlayerStreet() || this.anyOverlayOpen()) return;
+        const work = takeUnshownWork(ownedLivingGenerals(services().session.roster).map((g) => g.id));
+        this.unshownChecked = true;
+        if (work) this.showWorkResult(work);
     }
 
     /** 選人派去打工：列出自家家臣、這份工用的技能、心情；不能派的寫原因 */
@@ -5267,6 +5309,7 @@ export class LifeProtoScene extends Component {
         if (!this.built) return;
         dt = Math.min(dt, 0.1);
         this.tickClosedLeave(dt);
+        if (!this.unshownChecked) this.flushUnshownWork();
         this.social?.tick(dt);
         const ui = this.node.getComponent(UITransform)!;
         const cs = ui.contentSize;
@@ -6173,6 +6216,7 @@ export class LifeProtoScene extends Component {
         step('bubbleView.clear', () => setBubbleView(null));
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
+        step('workResult.hold', () => { if (this.unshownWork) holdUnshownWork(this.unshownWork); this.unshownWork = null; });
         step('workAct.cancel', () => this.cancelWork());
         step('workBtn.destroy', () => { if (this.workBtn && this.workBtn.isValid) this.workBtn.destroy(); this.workBtn = null; this.workLabel = null; });
         this.findBtn = null;
