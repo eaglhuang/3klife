@@ -8275,7 +8275,7 @@ export class LobbyScene extends Component {
      * 中間不跳季度戰報，只在最後提示停下的原因。
      */
     private async _onClickFastForward(): Promise<void> {
-        if (this._fastForwarding) return;
+        if (this._fastForwarding || this._advancingSeason) return;
         if (this._blockedByAcademy()) return;
         // 年終守城還沒打時不能跨年（PROG-2-9426）：一季都還沒推就被擋，直接開打守城
         if (this._isYearEndDefenseDue()) {
@@ -8639,7 +8639,7 @@ export class LobbyScene extends Component {
 
     private async _onClickAdvanceSeason(): Promise<void> {
         // 換季結算是非同步的，連點不重入（PROG-2-9116：大廳右上角也接這個入口）
-        if (this._advancingSeason) return;
+        if (this._advancingSeason || this._fastForwarding) return;
         if (this._blockedByAcademy()) return;
         // 第 4 季結束時今年還沒守城：先打年終守城，打完回大廳再換年（PROG-2-9426）
         if (this._isYearEndDefenseDue()) {

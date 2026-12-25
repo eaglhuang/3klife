@@ -242,5 +242,12 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
     });
 
+    suite.test('換季與快轉互擋：任一條在跑，另一條不進場', () => {
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        assert.contains(lobby, 'if (this._advancingSeason || this._fastForwarding) return;');
+        assert.contains(lobby, 'if (this._fastForwarding || this._advancingSeason) return;');
+        assert.contains(lobby, 'this._fastForwarding = false;');
+    });
+
     return suite;
 }
