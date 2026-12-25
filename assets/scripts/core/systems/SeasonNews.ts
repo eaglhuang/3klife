@@ -295,5 +295,5 @@ export function seasonNewsRoastLine(
     const key = seasonNewsRoastKey(tone, profile.type ?? 'Loyal');
     const template = translate(key);
     if (!template || template === key) return '';
-    return fillSlots(template, voiceSlots(profile));
+    return fillSlots(template, voiceSlots(profile, translate));
 }

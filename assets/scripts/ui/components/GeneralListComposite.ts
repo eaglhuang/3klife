@@ -431,7 +431,7 @@ export class GeneralListComposite extends CompositePanel {
             if (this._portrait) {
                 // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
                 set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
-                set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
+                set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0, key => services().i18n.t(key))}`);
             }
             set('Str',     powerStatDisplay(g, 'str', undefined, 'star') ?? 0);
             set('Int',     powerStatDisplay(g, 'int', undefined, 'star') ?? 0);
