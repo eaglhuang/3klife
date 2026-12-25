@@ -18,10 +18,10 @@
     },
     {
       "key": "ui.outing.region.jz.e01.opt_A",
-      "zhTW": "喝令起身趕鳥",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e01.opt_A_ok",
@@ -39,10 +39,10 @@
     },
     {
       "key": "ui.outing.region.jz.e01.opt_B",
-      "zhTW": "幫看守排輪班",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e01.opt_B_ok",
@@ -74,10 +74,10 @@
     },
     {
       "key": "ui.outing.region.jz.e02.opt_A",
-      "zhTW": "徒手推開歪樹",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e02.opt_A_ok",
@@ -95,10 +95,10 @@
     },
     {
       "key": "ui.outing.region.jz.e02.opt_B",
-      "zhTW": "改走乾涸河灘",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e02.opt_B_ok",
@@ -130,10 +130,10 @@
     },
     {
       "key": "ui.outing.region.jz.e03.opt_A",
-      "zhTW": "下場扛糧袋",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e03.opt_A_ok",
@@ -151,10 +151,10 @@
     },
     {
       "key": "ui.outing.region.jz.e03.opt_B",
-      "zhTW": "讓老農先贏",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e03.opt_B_ok",
@@ -186,10 +186,10 @@
     },
     {
       "key": "ui.outing.region.jz.e04.opt_A",
-      "zhTW": "趁席間談減稅",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e04.opt_A_ok",
@@ -207,10 +207,10 @@
     },
     {
       "key": "ui.outing.region.jz.e04.opt_B",
-      "zhTW": "叫停整隊回營",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e04.opt_B_ok",
@@ -242,10 +242,10 @@
     },
     {
       "key": "ui.outing.region.jz.e05.opt_A",
-      "zhTW": "拿肉乾引出狗",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e05.opt_A_ok",
@@ -263,10 +263,10 @@
     },
     {
       "key": "ui.outing.region.jz.e05.opt_B",
-      "zhTW": "堵在門口嚇狗",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e05.opt_B_ok",
@@ -298,10 +298,10 @@
     },
     {
       "key": "ui.outing.region.jz.e06.opt_A",
-      "zhTW": "當場查假立告示",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e06.opt_A_ok",
@@ -319,10 +319,10 @@
     },
     {
       "key": "ui.outing.region.jz.e06.opt_B",
-      "zhTW": "細看銀子成色",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jz.e06.opt_B_ok",
@@ -354,10 +354,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e01.opt_A",
-      "zhTW": "按貨物排先後",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e01.opt_A_ok",
@@ -375,10 +375,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e01.opt_B",
-      "zhTW": "站中間隔開兩隊",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e01.opt_B_ok",
@@ -410,10 +410,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e02.opt_A",
-      "zhTW": "笑著引鴨讓路",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e02.opt_A_ok",
@@ -431,10 +431,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e02.opt_B",
-      "zhTW": "令隊伍停步讓鴨",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e02.opt_B_ok",
@@ -466,10 +466,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e03.opt_A",
-      "zhTW": "看水流辨渡口",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e03.opt_A_ok",
@@ -487,10 +487,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e03.opt_B",
-      "zhTW": "向漁家問路",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e03.opt_B_ok",
@@ -522,10 +522,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e04.opt_A",
-      "zhTW": "打趣化解尷尬",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e04.opt_A_ok",
@@ -543,10 +543,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e04.opt_B",
-      "zhTW": "叫全隊列隊遮擋",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e04.opt_B_ok",
@@ -578,10 +578,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e05.opt_A",
-      "zhTW": "出聲喝住新兵",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e05.opt_A_ok",
@@ -599,10 +599,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e05.opt_B",
-      "zhTW": "給漁家頒賽事彩頭",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e05.opt_B_ok",
@@ -634,10 +634,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e06.opt_A",
-      "zhTW": "比對碑文字跡",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e06.opt_A_ok",
@@ -655,10 +655,10 @@
     },
     {
       "key": "ui.outing.region.jnz.e06.opt_B",
-      "zhTW": "請鄉老輪流陳述",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jnz.e06.opt_B_ok",
@@ -690,10 +690,10 @@
     },
     {
       "key": "ui.outing.region.yz.e01.opt_A",
-      "zhTW": "帶頭搬開落石",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e01.opt_A_ok",
@@ -711,10 +711,10 @@
     },
     {
       "key": "ui.outing.region.yz.e01.opt_B",
-      "zhTW": "勘地形另闢小路",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e01.opt_B_ok",
@@ -746,10 +746,10 @@
     },
     {
       "key": "ui.outing.region.yz.e02.opt_A",
-      "zhTW": "揮棍趕走山猴",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e02.opt_A_ok",
@@ -767,10 +767,10 @@
     },
     {
       "key": "ui.outing.region.yz.e02.opt_B",
-      "zhTW": "拿果子換回乾糧",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e02.opt_B_ok",
@@ -802,10 +802,10 @@
     },
     {
       "key": "ui.outing.region.yz.e03.opt_A",
-      "zhTW": "哄攤主幫挑色",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e03.opt_A_ok",
@@ -823,10 +823,10 @@
     },
     {
       "key": "ui.outing.region.yz.e03.opt_B",
-      "zhTW": "按用途定下花色",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e03.opt_B_ok",
@@ -858,10 +858,10 @@
     },
     {
       "key": "ui.outing.region.yz.e04.opt_A",
-      "zhTW": "喊醒全隊集合",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e04.opt_A_ok",
@@ -879,10 +879,10 @@
     },
     {
       "key": "ui.outing.region.yz.e04.opt_B",
-      "zhTW": "說笑話提神",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e04.opt_B_ok",
@@ -914,10 +914,10 @@
     },
     {
       "key": "ui.outing.region.yz.e05.opt_A",
-      "zhTW": "召集農戶分段清",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e05.opt_A_ok",
@@ -935,10 +935,10 @@
     },
     {
       "key": "ui.outing.region.yz.e05.opt_B",
-      "zhTW": "找出堵點挖開",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e05.opt_B_ok",
@@ -970,10 +970,10 @@
     },
     {
       "key": "ui.outing.region.yz.e06.opt_A",
-      "zhTW": "下令警戒再查看",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e06.opt_A_ok",
@@ -991,10 +991,10 @@
     },
     {
       "key": "ui.outing.region.yz.e06.opt_B",
-      "zhTW": "上樓查看鐘繩",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yz.e06.opt_B_ok",
@@ -1026,10 +1026,10 @@
     },
     {
       "key": "ui.outing.region.lz.e01.opt_A",
-      "zhTW": "衝上去拉住韁繩",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e01.opt_A_ok",
@@ -1047,10 +1047,10 @@
     },
     {
       "key": "ui.outing.region.lz.e01.opt_B",
-      "zhTW": "輕聲慢慢靠近馬",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e01.opt_B_ok",
@@ -1082,10 +1082,10 @@
     },
     {
       "key": "ui.outing.region.lz.e02.opt_A",
-      "zhTW": "結陣圍圈擋風",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e02.opt_A_ok",
@@ -1103,10 +1103,10 @@
     },
     {
       "key": "ui.outing.region.lz.e02.opt_B",
-      "zhTW": "找背風土坡躲避",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e02.opt_B_ok",
@@ -1138,10 +1138,10 @@
     },
     {
       "key": "ui.outing.region.lz.e03.opt_A",
-      "zhTW": "細看牙口挑馬",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e03.opt_A_ok",
@@ -1159,10 +1159,10 @@
     },
     {
       "key": "ui.outing.region.lz.e03.opt_B",
-      "zhTW": "向本地馬夫請教",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e03.opt_B_ok",
@@ -1194,10 +1194,10 @@
     },
     {
       "key": "ui.outing.region.lz.e04.opt_A",
-      "zhTW": "派快馬去澄清",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e04.opt_A_ok",
@@ -1215,10 +1215,10 @@
     },
     {
       "key": "ui.outing.region.lz.e04.opt_B",
-      "zhTW": "帶乾糧向鄰哨賠禮",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e04.opt_B_ok",
@@ -1250,10 +1250,10 @@
     },
     {
       "key": "ui.outing.region.lz.e05.opt_A",
-      "zhTW": "訂下取水順序",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e05.opt_A_ok",
@@ -1271,10 +1271,10 @@
     },
     {
       "key": "ui.outing.region.lz.e05.opt_B",
-      "zhTW": "說笑請兩邊輪流",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e05.opt_B_ok",
@@ -1306,10 +1306,10 @@
     },
     {
       "key": "ui.outing.region.lz.e06.opt_A",
-      "zhTW": "下場與壯漢角力",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e06.opt_A_ok",
@@ -1327,10 +1327,10 @@
     },
     {
       "key": "ui.outing.region.lz.e06.opt_B",
-      "zhTW": "敬酒笑著邀共舞",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.lz.e06.opt_B_ok",
@@ -1362,10 +1362,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e01.opt_A",
-      "zhTW": "上台接著說下去",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e01.opt_A_ok",
@@ -1383,10 +1383,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e01.opt_B",
-      "zhTW": "當場點破破綻",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e01.opt_B_ok",
@@ -1418,10 +1418,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e02.opt_A",
-      "zhTW": "指揮信使分道走",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e02.opt_A_ok",
@@ -1439,10 +1439,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e02.opt_B",
-      "zhTW": "依公文急緩放行",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e02.opt_B_ok",
@@ -1474,10 +1474,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e03.opt_A",
-      "zhTW": "上前加入辯論",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e03.opt_A_ok",
@@ -1495,10 +1495,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e03.opt_B",
-      "zhTW": "替雙方打圓場",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e03.opt_B_ok",
@@ -1530,10 +1530,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e04.opt_A",
-      "zhTW": "對照筆跡找主人",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e04.opt_A_ok",
@@ -1551,10 +1551,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e04.opt_B",
-      "zhTW": "抄下詩稿收進府",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e04.opt_B_ok",
@@ -1586,10 +1586,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e05.opt_A",
-      "zhTW": "調撥官料補木楔",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e05.opt_A_ok",
@@ -1607,10 +1607,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e05.opt_B",
-      "zhTW": "親手削木楔補上",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e05.opt_B_ok",
@@ -1642,10 +1642,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e06.opt_A",
-      "zhTW": "圍住牆角再查看",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e06.opt_A_ok",
@@ -1663,10 +1663,10 @@
     },
     {
       "key": "ui.outing.region.yuz.e06.opt_B",
-      "zhTW": "借機清點官倉",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.yuz.e06.opt_B_ok",
@@ -1698,10 +1698,10 @@
     },
     {
       "key": "ui.outing.region.jd.e01.opt_A",
-      "zhTW": "看舵位指點調整",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e01.opt_A_ok",
@@ -1719,10 +1719,10 @@
     },
     {
       "key": "ui.outing.region.jd.e01.opt_B",
-      "zhTW": "喊號子指揮划槳",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e01.opt_B_ok",
@@ -1754,10 +1754,10 @@
     },
     {
       "key": "ui.outing.region.jd.e02.opt_A",
-      "zhTW": "笑著先退一步讓",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e02.opt_A_ok",
@@ -1775,10 +1775,10 @@
     },
     {
       "key": "ui.outing.region.jd.e02.opt_B",
-      "zhTW": "立下過橋先後規矩",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e02.opt_B_ok",
@@ -1810,10 +1810,10 @@
     },
     {
       "key": "ui.outing.region.jd.e03.opt_A",
-      "zhTW": "好言引她划出去",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e03.opt_A_ok",
@@ -1831,10 +1831,10 @@
     },
     {
       "key": "ui.outing.region.jd.e03.opt_B",
-      "zhTW": "派小船護送出港",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e03.opt_B_ok",
@@ -1866,10 +1866,10 @@
     },
     {
       "key": "ui.outing.region.jd.e04.opt_A",
-      "zhTW": "鋪草蓆防滑",
+      "zhTW": "以智力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e04.opt_A_ok",
@@ -1887,10 +1887,10 @@
     },
     {
       "key": "ui.outing.region.jd.e04.opt_B",
-      "zhTW": "穩住下盤扛貨走",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e04.opt_B_ok",
@@ -1922,10 +1922,10 @@
     },
     {
       "key": "ui.outing.region.jd.e05.opt_A",
-      "zhTW": "叫大家排隊限購",
+      "zhTW": "以政治應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e05.opt_A_ok",
@@ -1943,10 +1943,10 @@
     },
     {
       "key": "ui.outing.region.jd.e05.opt_B",
-      "zhTW": "幫漁家吆喝叫賣",
+      "zhTW": "以魅力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e05.opt_B_ok",
@@ -1978,10 +1978,10 @@
     },
     {
       "key": "ui.outing.region.jd.e06.opt_A",
-      "zhTW": "喊隊伍退回硬地",
+      "zhTW": "以統率應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e06.opt_A_ok",
@@ -1999,10 +1999,10 @@
     },
     {
       "key": "ui.outing.region.jd.e06.opt_B",
-      "zhTW": "踩穩把人拉出來",
+      "zhTW": "以武力應對",
       "screen": "outing",
       "maxWidth": 14,
-      "note": "選項文字（具體動作短句）"
+      "note": "選項文字（模板：依屬性）"
     },
     {
       "key": "ui.outing.region.jd.e06.opt_B_ok",
