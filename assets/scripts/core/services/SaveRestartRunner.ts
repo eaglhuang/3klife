@@ -17,13 +17,17 @@ export interface RestartCmdPort {
 
 /**
  * 換存檔後重新載入：網頁整頁重載（game.restart 會讓已快取的圖片失效，標題立繪變空白）；
- * 沒有 location 的原生平台才用引擎重啟。
+ * 沒有 location 的原生平台才用引擎重啟。回傳是否已成功觸發重載；失敗時由畫面提示玩家重新開啟遊戲。
+ * 失敗時不解除存檔封鎖（見 SaveCommands 的 sealSaves）：舊記憶體的存檔會覆蓋剛換入的存檔。
  */
-export function reloadApp(page: { reload?: () => void } | null | undefined, engineRestart: () => void): void {
+export function reloadApp(page: { reload?: () => void } | null | undefined, engineRestart: () => void): boolean {
     try {
         if (page?.reload) page.reload();
         else engineRestart();
-    } catch { /* 預覽環境無法重啟時，玩家手動重新整理即可 */ }
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 const KNOWN_REASONS: readonly SaveRestartFailure[] = ['NO_SAVE', 'BACKUP_FAILED', 'CLEAR_FAILED', 'NO_BACKUP', 'BACKUP_INVALID', 'RESTORE_FAILED'];
