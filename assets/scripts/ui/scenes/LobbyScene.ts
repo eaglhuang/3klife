@@ -10543,7 +10543,10 @@ export class LobbyScene extends Component {
             throw new Error('[LobbyScene] GeneralDetailComposite 尚未初始化，無法開啟人物頁');
         }
         (globalThis as { __UCUF_GENERAL_DETAIL_VARIANT?: string }).__UCUF_GENERAL_DETAIL_VARIANT = 'ds3';
-        if (services().ui.isOpen(UIID.GeneralList)) {
+        // 返回要回到進來的地方：名冊進來的重開名冊（排序由名冊自己留著，捲動列在這裡記），其他入口照舊只收詳情
+        const fromList = services().ui.isOpen(UIID.GeneralList);
+        const listRow = fromList ? this._listPanel?.scrollRow() ?? 0 : 0;
+        if (fromList) {
             await services().ui.closeCurrentUI();
         } else {
             this._listPanel?.hide();
@@ -10551,7 +10554,12 @@ export class LobbyScene extends Component {
         if (this._characterDs3Host) {
             this._characterDs3Host.node.active = false;
         }
-        panel.onRequestClose = () => panel.hide();
+        panel.onRequestClose = async () => {
+            panel.hide();
+            if (!fromList) return;
+            await services().ui.open(UIID.GeneralList);
+            this._listPanel?.scrollToRow(listRow);
+        };
         this._characterNavPool = navPool;
         panel.onRequestCycle = (step: number) => {
             const next = cycleNavPool(this._characterNavPool, this._characterDs3General?.id, step);

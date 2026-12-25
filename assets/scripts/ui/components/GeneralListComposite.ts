@@ -298,15 +298,29 @@ export class GeneralListComposite extends CompositePanel {
         this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
     }
 
+    private _listScroll(): ScrollView | null {
+        return this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(ScrollView) ?? null;
+    }
+
+    /** 目前捲到第幾列（可含小數）；用列數記，轉向後列高不同也對得上 */
+    public scrollRow(): number {
+        return (this._listScroll()?.getScrollOffset().y ?? 0) / this._rowPitch();
+    }
+
+    public scrollToRow(row: number): void {
+        if (row <= 0) return;
+        this._listScroll()?.scrollToOffset(new Vec2(0, row * this._rowPitch()));
+        this._loadVisibleAvatars();
+    }
+
     /** Rotation while open: same data, filter, sort and retirement selection, back at the same top row */
     private async _remount(): Promise<void> {
-        const scroll = (): ScrollView | null => this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(ScrollView) ?? null;
-        const topRow = Math.floor((scroll()?.getScrollOffset().y ?? 0) / this._rowPitch());
+        const topRow = Math.floor(this.scrollRow());
         await this._mountScreen();
         this._syncNpcDialogueDevToolbarVisibility();
         this._ensureRetirementToolbar();
         await this._repopulate();
-        if (topRow > 0) scroll()?.scrollToOffset(new Vec2(0, topRow * this._rowPitch()));
+        this.scrollToRow(topRow);
         this._loadVisibleAvatars();
     }
 
