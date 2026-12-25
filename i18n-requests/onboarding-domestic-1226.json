@@ -1,0 +1,12 @@
+{
+  "task": "onboarding-domestic-1226",
+  "requests": [
+    {
+      "key": "ui.domestic.guide.line",
+      "zhTW": "每季點一項內政，再按「換將」派人去做。",
+      "screen": "domestic",
+      "maxWidth": 20,
+      "note": "內政面板頂部白話引導；點任務格，再按格內「換將」派武將。不寫位置。"
+    }
+  ]
+}

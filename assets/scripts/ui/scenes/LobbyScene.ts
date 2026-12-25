@@ -193,14 +193,15 @@ import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController
 import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
-import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
+import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
 import { LobbyEventModals } from './lobby/LobbyEventModals';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
-    DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine,
+    DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine, formatSeasonNewsHeadline,
     type SeasonNewsRules,
 } from '../../core/systems/SeasonNews';
+import { buildSeasonReportPanelTexts, SEASON_REPORT_ACTIONS_LABEL_PATH, SEASON_REPORT_POPULATION_LABEL_PATH, SEASON_REPORT_HALL_LABEL_PATH } from '../../core/systems/SeasonReportPanel';
 import { popupVoiceOf } from '../../core/systems/PopupSpeakerLine';
 import {
     buildPinnedMissions, fallbackLineKey, missionContextKey, resolveCardLines, MISSION_LINE_TIMEOUT_MS,
@@ -296,7 +297,7 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolut
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
-import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
+import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
@@ -707,8 +708,6 @@ export class LobbyScene extends Component {
     private _dailyReportDeferred = false;
     /** Daily supply is settled once per scene load, when the lobby is entered (not at load: a new game resets it) */
     private _subsidySettled = false;
-    /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
-    private _deferredSeasonReportOpen: (() => void) | null = null;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
     private readonly _suppressedOverlayNames = new Set<string>();
     private readonly _watchedPanelNodes = new Set<Node>();
@@ -2101,7 +2100,14 @@ export class LobbyScene extends Component {
     private _openSeasonChronicle(trigger: ChronicleTrigger): void { return seasonPopups.openSeasonChronicle(this._seasonPopupsCtx, trigger); }
 
     /** 這則紀要對應的市井奇遇是否還能抉擇（只有本季季報可抉擇，往期已逝） */
-    private _digestEncounterOpen(note: SeasonDigestNote): boolean { return seasonPopups.digestEncounterOpen(this._seasonPopupsCtx, note); }
+    private _digestEncounterOpen(note: SeasonDigestNote): boolean {
+        if (note.kind === 'report') return this._seasonSheets?.season === note.season;
+        if (note.kind === 'news') return this._seasonSheets?.season === note.season && this._seasonSheets.news !== null;
+        return seasonPopups.digestEncounterOpen(this._seasonPopupsCtx, note);
+    }
+
+    /** 目前這一季的戰報與小報版面資料（只在記憶體；讀檔後信箱仍看得到紀要文字） */
+    private _seasonSheets: { season: number; report: SeasonReportOpenPayload; news: SeasonNewsView | null } | null = null;
 
     /** 信箱「去看看」：依紀要種類開對應的窗（日報／紅顏來信／三國季報） */
     private _openDigestNote(id: string): void {
@@ -2109,7 +2115,16 @@ export class LobbyScene extends Component {
         if (!note || note.kind === 'chronicle' || note.kind === 'mission') { this._openChronicleFromDigest(id); return; }
         services().session.markSeasonDigestRead(id);
         this._mindPanel?.close();
-        if (note.kind === 'daily') {
+        if (note.kind === 'report' || note.kind === 'news') {
+            const sheets = this._seasonSheets;
+            if (!sheets || sheets.season !== note.season) return;
+            if (note.kind === 'report') {
+                // 關閉要走 UIManager，遮罩與堆疊才會一起收（PROG-2-9122）
+                void services().ui.open(UIID.SeasonReport, { ...sheets.report, onRequestClose: () => { void services().ui.close(UIID.SeasonReport); } });
+            } else if (sheets.news) {
+                void this._showSeasonNews(sheets.news);
+            }
+        } else if (note.kind === 'daily') {
             this._openDailyReportIfPending();
         } else {
             const popup = this._wishOffer.openingOfferPopup;
@@ -3863,9 +3878,6 @@ export class LobbyScene extends Component {
             if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
             else this._openDailyReportIfPending();
         }
-        const deferredSeason = this._deferredSeasonReportOpen;
-        this._deferredSeasonReportOpen = null;
-        deferredSeason?.();
     };
 
     /** 收起／還原大廳浮層（首年目標面板、榮譽牆全頁與入口）。首年面板還原交給 _settleYear1Goals 依進度決定 */
@@ -7170,7 +7182,8 @@ export class LobbyScene extends Component {
                 // 季度治理報告與治理事件（領地治理 §G，PROG-2-1773）
                 if (payload?.autoDomestic) services().event.emit('SHOW_TOAST', { message: autoDomesticLine((key, ...args) => services().i18n.t(key, ...args.map(String)), payload.autoDomestic), duration: 4 });
                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
-                if (payload?.domesticOutcomeCues?.length) this._playDomesticSeasonCues(payload.domesticOutcomeCues);
+                const outcomeCues = seasonOutcomeCues(payload);
+                if (outcomeCues.length) this._playDomesticSeasonCues(outcomeCues);
                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
                 // 年度月旦評放榜（血統傳承 G4 §G，PROG-2-1803）
                 for (const message of payload?.yuedanLines ?? []) services().event.emit('SHOW_TOAST', { message, duration: 4 });
@@ -8388,11 +8401,10 @@ export class LobbyScene extends Component {
      * 季末小報（PROG-2-10150，doc_spec_1345）：把既有數據（日誌、心智事件、官階、名冊增減）整理成三行大事＋一句吐槽。
      * 組稿失敗（資料異常等）一律略過不擋後續彈窗；Promise 在小報收起後完成。
      */
-    private async _showSeasonNews(
+    private _buildSeasonNewsView(
         advance: { previous: GameTimeState; current: GameTimeState },
         before: { tier: number; roster: readonly GeneralConfig[] },
-    ): Promise<void> {
-        if (!this.node?.isValid) return;
+    ): SeasonNewsView | null {
         try {
             const session = services().session;
             const after = session.roster;
@@ -8425,25 +8437,50 @@ export class LobbyScene extends Component {
             });
             const t = (key: string): string => services().i18n.t(key);
             const roaster = after.find((g) => g.id === issue.roasterId);
+            return {
+                headlines: issue.headlines,
+                issueNo: advance.current.totalSeasonsElapsed,
+                seasonLabel: seasonText(advance.previous),
+                roasterId: roaster ? roaster.id : null,
+                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed) : '',
+            };
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);
+            return null;
+        }
+    }
+
+    private async _showSeasonNews(view: SeasonNewsView): Promise<void> {
+        if (!this.node?.isValid) return;
+        try {
             const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
             // 小報開著時先收起首年目標卡，免得壓住小報標題（總 PM 12/16 第 2 段順手修）
             const year1Host = this.node.getChildByName('Year1GoalsHost');
             const year1WasOn = !!year1Host?.active;
             if (year1Host) year1Host.active = false;
             try {
-            await this._seasonNewsPopup.show(host, {
-                headlines: issue.headlines,
-                issueNo: advance.current.totalSeasonsElapsed,
-                seasonLabel: seasonText(advance.previous),
-                roasterId: roaster ? roaster.id : null,
-                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed) : '',
-            });
+            await this._seasonNewsPopup.show(host, view);
             } finally {
                 if (year1Host?.isValid) year1Host.active = year1WasOn;
             }
         } catch (error) {
-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報開啟失敗', error);
         }
+    }
+
+    /** 本季戰報與小報寫進信箱（紅點）；本次遊玩期間可從信箱點開完整版面 */
+    private _fileSeasonSheets(season: number, report: SeasonReportOpenPayload, news: SeasonNewsView | null): void {
+        const session = services().session;
+        this._seasonSheets = { season, report, news };
+        const texts = buildSeasonReportPanelTexts(report.seasonLabel, report.reports, report.hallMissionLines, '', report.sections);
+        const notes = [buildSheetDigestNote('report', season, report.seasonLabel, [texts[SEASON_REPORT_ACTIONS_LABEL_PATH], texts[SEASON_REPORT_POPULATION_LABEL_PATH], texts[SEASON_REPORT_HALL_LABEL_PATH]])];
+        if (news) {
+            const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+            notes.push(buildSheetDigestNote('news', season, news.seasonLabel, news.headlines.map((h) => formatSeasonNewsHeadline(h, t))));
+        }
+        if (session.fileSeasonDigest(notes) === 0) return;
+        void session.save().catch(() => undefined);
+        this._mindPanel?.refresh();
     }
 
     /** 讀取季末發薪參數（PROG-2-10651）；缺欄位或讀取失敗回傳 null，本季略過發薪並提示 */
@@ -8618,7 +8655,7 @@ export class LobbyScene extends Component {
             // Show what this season brought before the other popups. With the mission report stack off, mission
             // gains would otherwise arrive silently, so they join this screen.
             const incomeNotice = seasonIncome ? rewardNotice('season_income', { gold: seasonIncome.gold, grain: seasonIncome.food, troops: seasonIncome.troops }, [], 'yamen') : null;
-            const missionNotice = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).showMissionStack ? null : this._missionRewardNotice(hallMissionReport?.cards ?? []);
+            const missionNotice = this._missionRewardNotice(hallMissionReport?.cards ?? []);
             void this._eventModals.reward(incomeNotice, missionNotice);
             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
             this._refreshLobbyHallTopbar();
@@ -8629,7 +8666,16 @@ export class LobbyScene extends Component {
             // 首年前 2 季只彈戰報＋決策事件：任務回報與市井奇遇併進信箱，第 3 季起恢復完整流程（PROG-2-10068）
             const flow = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed);
             if (flow.fileDigest) this._fileSeasonDigest(hallMissionReport);
-            // 換季彈窗佇列：任務回報卡 → 季報 → 季末小報 → 三國季報／事件／血統 → 年終典禮（規格 doc_spec_1345 §5）
+            // 季度戰報與三國小報不自動跳窗，改進信箱亮紅點；換季自動跳窗只留收入畫面與需要選擇的事件
+            this._fileSeasonSheets(advance.current.totalSeasonsElapsed, {
+                seasonLabel: seasonText(advance.current),
+                reports: quarterlyReports ?? [],
+                hallMissionLines: hallLines,
+                sections: seasonReportSections ?? [],
+                rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
+                bondRowLimit: flow.bondRowLimit,
+                onRequestClose: () => undefined,
+            }, this._buildSeasonNewsView(advance, newsBefore));
             const afterNews = (): void => {
                 // 彈窗佇列收完時大廳可能已經離場（切場景），之後的彈窗與 session 都不能再碰
                 if (!this.isValid) return;
@@ -8648,53 +8694,11 @@ export class LobbyScene extends Component {
                 // 換年排出的孩子成長小事排在最後；前面有彈窗開著就合併成待開，等它們收起再補開（PROG-2-10070）
                 void this._childGrowthPopup?.open();
             };
-            // 季報每季都開（PROG-2-9155）：一則彈窗的收起（onRequestClose 或略過全部）才完成這一步
-            const showSeasonReportStep = (): Promise<void> => new Promise<void>((resolve) => {
-                const close = (): void => { void Promise.resolve(services().ui.close(UIID.SeasonReport)).finally(() => resolve()); };
-                this._seasonPopupCloser = close;
-                // 關閉要走 UIManager，遮罩與堆疊才會一起收（PROG-2-9122）
-                const payload: SeasonReportOpenPayload = {
-                    seasonLabel: seasonText(advance.current),
-                    reports: quarterlyReports ?? [],
-                    hallMissionLines: hallLines,
-                    sections: seasonReportSections ?? [],
-                    rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
-                    bondRowLimit: flow.bondRowLimit,
-                    // 季度戰報關了才輪到季報／事件／血統彈窗，兩者不會疊在一起搶點擊（建置版實測 06）
-                    onRequestClose: close,
-                };
-                // 季報沒註冊或開不了（背景面板還沒掛好）時 onRequestClose 永遠不會來：直接走後續流程，典禮才不會被吃掉
-                this._seasonFlowPending = true;
-                // 開啟失敗（例如面板控制器拋錯）要留 warn 並照常走後續流程，不能變成未處理的 pageerror 把季報佇列卡住
-                const openSeasonReport = (): void => {
-                    void Promise.resolve(services().ui.open(UIID.SeasonReport, payload)).then((opened) => { if (opened === false) resolve(); else this._seasonSkipButton.raise(); }, (error) => {
-                        UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季報開啟失敗，略過直接進後續流程', error);
-                        resolve();
-                    });
-                };
-                // 全畫面頁（修業）開著時季報延後，回大廳後才開；等待中的流程不會因此被跳過
-                if (isFullscreenPageOpen(this.node.children)) this._deferredSeasonReportOpen = openSeasonReport;
-                else openSeasonReport();
-            });
-            // 前段佇列：任務回報疊（有開才排）→ 季報 → 季末小報，一次只開一則，收起後才輪下一則（PROG-2-11020）
+            // 前段佇列：只剩有選項的諸侯來訪
             const queue = new SeasonPopupQueue();
-            for (const kind of planSeasonFrontPopups({ showMissionStack: flow.showMissionStack, showLordVisit: this._lordInteractionHost?.hasPending() === true })) queue.enqueue(kind);
+            for (const kind of planSeasonFrontPopups({ showLordVisit: this._lordInteractionHost?.hasPending() === true })) queue.enqueue(kind);
             this._seasonPopupQueue = queue;
-            const runStep = (kind: SeasonPopupKind): Promise<void> => {
-                if (kind === 'mission-stack') {
-                    this._seasonPopupCloser = () => this._missionScreens.closeReport();
-                    const cards = hallMissionReport?.cards ?? [];
-                    // The report presents the gains; once it closes they fly to the top bar (already credited)
-                    return this._showMissionReportStack(cards).then(() => (this.isValid ? this._rewards().fly(this._missionRewardNotice(cards)) : undefined));
-                }
-                if (kind === 'season-report') return showSeasonReportStep();
-                if (kind === 'lord-visit') {
-                    this._seasonPopupCloser = null;
-                    return this._lordInteractionHost?.showPending() ?? Promise.resolve();
-                }
-                this._seasonPopupCloser = () => this._seasonNewsPopup.dismiss();
-                return this._showSeasonNews(advance, newsBefore);
-            };
+            const runStep = (_kind: SeasonPopupKind): Promise<void> => this._lordInteractionHost?.showPending() ?? Promise.resolve();
             const drain = async (): Promise<void> => {
                 for (let entry = queue.next(); entry; entry = queue.next()) {
                     // A scene change resolves the open popup; the rest has no lobby left to show on

@@ -136,16 +136,11 @@ export class SeasonPopupQueue {
 }
 
 /**
- * 換季前段要排進佇列的彈窗（接線決策）：任務回報疊只在本季有開才排，之後一定是季報、季末小報。
+ * 換季前段要排進佇列的彈窗：季度戰報與三國小報改進信箱、任務回報併進收入畫面，這裡只剩諸侯來訪（有選項）。
  * 決策事件、血統、典禮、吃醋、孩子成長仍由 LobbyScene 既有同步觸發，不在這裡排。
  */
-export function planSeasonFrontPopups(input: { readonly showMissionStack: boolean; readonly showLordVisit?: boolean }): SeasonPopupKind[] {
-    const plan: SeasonPopupKind[] = input.showMissionStack
-        ? ['mission-stack', 'season-report', 'season-news']
-        : ['season-report', 'season-news'];
-    // 諸侯來訪排在小報之後（PROG-2-11845）：有待處理的報告才排，避免面板疊在小報／季報上
-    if (input.showLordVisit) plan.push('lord-visit');
-    return plan;
+export function planSeasonFrontPopups(input: { readonly showLordVisit?: boolean }): SeasonPopupKind[] {
+    return input.showLordVisit ? ['lord-visit'] : [];
 }
 
 /** 「略過全部」要不要露出：佇列（含顯示中）裡純資訊彈窗至少 2 則 */
