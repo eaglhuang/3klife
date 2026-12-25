@@ -1,0 +1,22 @@
+{
+  "task": "academy-rite-trait-swap-1226",
+  "requests": [
+    {"key": "ui.academy.chronicle.desc.coming_of_age_trait_swapped", "zhTW": "弱冠禮承襲門風{0}，換下{1}", "screen": "academy", "maxWidth": 24, "note": "紀事。{0}＝新特質名，{1}＝被換下的特質名。程式有中文備援。"},
+    {"key": "ui.academy.traitreplace.title", "zhTW": "特質格已滿，要換掉哪一個？", "screen": "academy", "maxWidth": 16, "note": "換特質視窗標題。程式有中文備援。"},
+    {"key": "ui.academy.traitreplace.hint", "zhTW": "點選一個特質換掉它，或保留原有特質，這次不承襲。", "screen": "academy", "maxWidth": 28, "note": "換特質視窗說明。程式有中文備援。"},
+    {"key": "ui.academy.traitreplace.newLabel", "zhTW": "新特質", "screen": "academy", "maxWidth": 6, "note": "換特質視窗欄位名。程式有中文備援。"},
+    {"key": "ui.academy.traitreplace.currentLabel", "zhTW": "目前的特質", "screen": "academy", "maxWidth": 8, "note": "換特質視窗欄位名。程式有中文備援。"},
+    {"key": "ui.academy.traitreplace.giveUp", "zhTW": "保留原有", "screen": "academy", "maxWidth": 6, "note": "換特質視窗的保留鈕。程式有中文備援。"},
+    {"key": "ui.academy.trait.TRT_YINGSHUI_QINGLIU.name", "zhTW": "潁水清流", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.TRT_SAIWAI_BAIZHAN.name", "zhTW": "塞外百戰", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.TRT_JIANGDONG_NONGCHAO.name", "zhTW": "江東弄潮", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.TRT_GUANMIAN_SHIZU.name", "zhTW": "冠冕世族", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.TRT_QIAOJIANG_TIANGONG.name", "zhTW": "巧匠天工", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.valor.name", "zhTW": "勇烈", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.strategy.name", "zhTW": "謀略", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.righteousness.name", "zhTW": "忠義", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.governance.name", "zhTW": "治政", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.military-commander.name", "zhTW": "統軍將才", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.naval-commander.name", "zhTW": "水戰將才", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"}
+  ]
+}
