@@ -114,6 +114,32 @@ export function playerUnitsLeft(
     return Math.max(0, marketSeasonUnitCap(params, citizenCount) - sold);
 }
 
+/**
+ * 超過單季可成交量的未成交玩家掛單拆成多筆（原 id 保留第一筆，其餘加 ~n），才能分季賣完；總件數與單價不變。
+ * 每筆上限＝min(每季需求件數, 預算買得起的件數)；單價高於預算時只看需求件數。不需拆時回傳原內容。
+ */
+export function splitPlayerLots(listings: readonly MarketListing[], params: NpcMarketBuyParams): MarketListing[] {
+    const cap = marketSeasonUnitCap(params);
+    const used = new Set(listings.map((l) => l.id));
+    const out: MarketListing[] = [];
+    for (const l of listings) {
+        const size = Math.max(1, Math.min(cap, Math.floor(params.budgetPerSeasonGold / l.unitPriceGold) || cap));
+        if (l.sellerId !== PLAYER_SELLER_ID || l.settledAt !== null || l.count <= size) {
+            out.push(l);
+            continue;
+        }
+        out.push({ ...l, count: size });
+        let n = 2;
+        for (let rest = l.count - size; rest > 0; rest -= size) {
+            while (used.has(`${l.id}~${n}`)) n++;
+            const id = `${l.id}~${n}`;
+            used.add(id);
+            out.push({ ...l, id, count: Math.min(size, rest) });
+        }
+    }
+    return out;
+}
+
 /** 規劃本季 NPC 採購。不修改輸入掛單表。 */
 export function planNpcMarketPurchases(
     listings: readonly MarketListing[],

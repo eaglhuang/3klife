@@ -17,7 +17,7 @@ export interface CeremonyShot {
     readonly captionKey: string;
 }
 
-export type CeremonyCast = { readonly generalId: string } | { readonly silhouette: 'male' | 'female' };
+export type CeremonyCast = { readonly generalId: string } | { readonly silhouette: 'male' | 'female'; readonly name?: string };
 
 export interface CeremonyScript {
     readonly id: string;
