@@ -150,8 +150,8 @@ export class LifeStreetEntryButton extends Component {
         placeBox(this.label.node, LABEL_X, 0, btnW() - LABEL_X - 8, btnH());
         this.label.string = services().i18n.t('life.street_entry.label');
         // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
-        this.caption = makeLabel(root, 'Caption', 22, GOLD_DIM);
-        placeBox(this.caption.node, LABEL_X, 4, btnW() - LABEL_X - 8, 26);
+        this.caption = makeLabel(root, 'Caption', 24, GOLD_DIM);
+        placeBox(this.caption.node, LABEL_X, 2, btnW() - LABEL_X - 8, 34);
         this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
@@ -262,8 +262,8 @@ export class LifeStreetEntryButton extends Component {
         this.caption.node.active = caption.length > 0;
         const off = new Vec3(-btnW() / 2, -btnH() / 2, 0);
         const w = btnW() - LABEL_X - 8;
-        const y = caption ? 30 : 0;
-        const h = caption ? btnH() - 34 : btnH();
+        const y = caption ? 34 : 0;
+        const h = caption ? btnH() - 40 : btnH();
         this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
         this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }
