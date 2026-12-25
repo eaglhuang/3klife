@@ -151,7 +151,7 @@
             "name": "MainRow",
             "id": "mainRow",
             "width": "100%",
-            "height": "60%",
+            "height": "65.5%",
             "layout": {
               "type": "vertical",
               "spacing": 10
@@ -235,7 +235,7 @@
                 "name": "CenterColumn",
                 "id": "centerColumn",
                 "width": "100%",
-                "height": "58%",
+                "height": "61%",
                 "layout": {
                   "type": "vertical",
                   "spacing": 10
@@ -1510,7 +1510,7 @@
             "name": "ButtonRow",
             "id": "buttonRow",
             "width": "100%",
-            "height": "22%",
+            "height": "21%",
             "layout": {
               "type": "vertical",
               "spacing": 8,
@@ -1522,7 +1522,7 @@
                 "name": "ButtonTopRow",
                 "id": "buttonTopRow",
                 "width": "100%",
-                "height": "50%",
+                "height": "49%",
                 "layout": {
                   "type": "horizontal",
                   "spacing": 16,
@@ -1562,7 +1562,7 @@
                 "name": "BtnHome",
                 "id": "btnHome",
                 "width": "100%",
-                "height": "50%",
+                "height": "49%",
                 "skinSlot": "common.button.primary",
                 "textKey": "ui.result.victory.btn.home",
                 "onClick": "onClickHome",

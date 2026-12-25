@@ -14,8 +14,8 @@ export interface VictoryPortraitButtonPlan {
     home: VictoryPortraitRect;
 }
 
-/** 鈕列佔卡高的比例（與直式版面檔 buttonRow.height 22% 同步） */
-export const VICTORY_PORTRAIT_BUTTON_ROW_RATIO = 0.22;
+/** 鈕列佔卡高的比例（與直式版面檔 buttonRow.height 21% 同步） */
+export const VICTORY_PORTRAIT_BUTTON_ROW_RATIO = 0.21;
 /** 每顆鈕的最低高度（邏輯像素） */
 export const VICTORY_PORTRAIT_BUTTON_MIN_H = 60;
 const ROW_GAP = 8;
