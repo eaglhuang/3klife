@@ -77,10 +77,10 @@
             "id": "sortieEncounterSub",
             "widget": {
               "left": 16,
-              "top": 1262
+              "top": 872
             },
-            "width": 1048,
-            "height": 36,
+            "width": 376,
+            "height": 52,
             "text": "",
             "styleSlot": "sortie.label.meta",
             "fontSize": 32
@@ -91,9 +91,9 @@
             "id": "btnInvite",
             "widget": {
               "left": 16,
-              "top": 1132
+              "top": 1658
             },
-            "width": 1048,
+            "width": 648,
             "height": 122,
             "skinSlot": "sortie.button.secondary",
             "children": [
@@ -270,7 +270,7 @@
                   "top": 616
                 },
                 "width": 376,
-                "height": 100,
+                "height": 56,
                 "text": "",
                 "styleSlot": "sortie.label.name",
                 "fontSize": 32
@@ -339,7 +339,7 @@
                   "top": 746
                 },
                 "width": 250,
-                "height": 180,
+                "height": 150,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -351,7 +351,7 @@
                       "top": 8
                     },
                     "width": 234,
-                    "height": 164,
+                    "height": 134,
                     "text": "",
                     "styleSlot": "sortie.label.body",
                     "fontSize": 32
@@ -366,7 +366,7 @@
                   "top": 746
                 },
                 "width": 250,
-                "height": 180,
+                "height": 150,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -378,7 +378,7 @@
                       "top": 8
                     },
                     "width": 234,
-                    "height": 164,
+                    "height": 134,
                     "text": "",
                     "styleSlot": "sortie.label.body",
                     "fontSize": 32
@@ -393,7 +393,7 @@
                   "top": 746
                 },
                 "width": 250,
-                "height": 180,
+                "height": 150,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -405,7 +405,7 @@
                       "top": 8
                     },
                     "width": 234,
-                    "height": 164,
+                    "height": 134,
                     "text": "",
                     "styleSlot": "sortie.label.body",
                     "fontSize": 32
@@ -420,7 +420,7 @@
                   "top": 746
                 },
                 "width": 250,
-                "height": 180,
+                "height": 150,
                 "skinSlot": "sortie.slot.bg",
                 "children": [
                   {
@@ -432,7 +432,7 @@
                       "top": 8
                     },
                     "width": 234,
-                    "height": 164,
+                    "height": 134,
                     "text": "",
                     "styleSlot": "sortie.label.body",
                     "fontSize": 32
@@ -796,26 +796,12 @@
                 ]
               },
               {
-                "type": "label",
-                "name": "SortieNotice",
-                "id": "sortieNotice",
-                "widget": {
-                  "left": 0,
-                  "top": 1378
-                },
-                "width": 1048,
-                "height": 40,
-                "text": "",
-                "styleSlot": "sortie.label.meta",
-                "fontSize": 32
-              },
-              {
                 "type": "button",
                 "name": "BtnToggleSceneGambit",
                 "id": "btnToggleSceneGambit",
                 "widget": {
                   "left": 660,
-                  "top": 1422
+                  "top": 1462
                 },
                 "width": 388,
                 "height": 122,
@@ -843,41 +829,54 @@
                 "id": "sortieSummary",
                 "widget": {
                   "left": 0,
-                  "top": 1268
+                  "top": 1354
                 },
                 "width": 1048,
-                "height": 62,
+                "height": 58,
                 "text": "",
                 "styleSlot": "sortie.label.body",
                 "fontSize": 32
               },
               {
-                "type": "label",
-                "name": "SortiePredict",
-                "id": "sortiePredict",
+                "type": "container",
+                "name": "SortieStatusBox",
+                "id": "sortieStatusBox",
                 "widget": {
                   "left": 0,
-                  "top": 1332
+                  "top": 1414
                 },
                 "width": 1048,
                 "height": 44,
-                "text": "",
-                "styleSlot": "sortie.label.name",
-                "fontSize": 32
-              },
-              {
-                "type": "label",
-                "name": "RecommendReasonLabel",
-                "id": "recommendReasonLabel",
-                "widget": {
-                  "left": 0,
-                  "top": 1422
-                },
-                "width": 640,
-                "height": 122,
-                "text": "",
-                "styleSlot": "sortie.label.body",
-                "fontSize": 32
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SortiePredict",
+                    "id": "sortiePredict",
+                    "widget": {
+                      "left": 0,
+                      "top": 0
+                    },
+                    "width": 1048,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "sortie.label.name",
+                    "fontSize": 32
+                  },
+                  {
+                    "type": "label",
+                    "name": "SortieNotice",
+                    "id": "sortieNotice",
+                    "widget": {
+                      "left": 0,
+                      "top": 0
+                    },
+                    "width": 1048,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "sortie.label.meta",
+                    "fontSize": 32
+                  }
+                ]
               }
             ]
           },
@@ -887,7 +886,7 @@
             "id": "sortieRosterStrip",
             "widget": {
               "left": 16,
-              "top": 1302
+              "top": 1100
             },
             "width": 1048,
             "height": 156,
@@ -928,10 +927,10 @@
             "id": "btnUndoBestLineup",
             "widget": {
               "left": 380,
-              "top": 1748
+              "top": 1784
             },
             "width": 166,
-            "height": 166,
+            "height": 130,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
@@ -956,10 +955,10 @@
             "id": "btnSavePreset",
             "widget": {
               "left": 24,
-              "top": 1748
+              "top": 1784
             },
             "width": 166,
-            "height": 166,
+            "height": 130,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
@@ -984,10 +983,10 @@
             "id": "btnApplyPreset",
             "widget": {
               "left": 202,
-              "top": 1748
+              "top": 1784
             },
             "width": 166,
-            "height": 166,
+            "height": 130,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
@@ -1012,10 +1011,10 @@
             "id": "btnConfirmSortie",
             "widget": {
               "left": 566,
-              "top": 1748
+              "top": 1784
             },
             "width": 498,
-            "height": 166,
+            "height": 130,
             "skinSlot": "sortie.button.primary",
             "children": [
               {
@@ -1084,6 +1083,33 @@
             "width": 336,
             "height": 122,
             "children": []
+          },
+          {
+            "type": "container",
+            "name": "SortieExplainSlot",
+            "id": "sortieExplainSlot",
+            "widget": {
+              "left": 16,
+              "top": 1264
+            },
+            "width": 1048,
+            "height": 280,
+            "children": [
+              {
+                "type": "label",
+                "name": "RecommendReasonLabel",
+                "id": "recommendReasonLabel",
+                "widget": {
+                  "left": 0,
+                  "top": 0
+                },
+                "width": 1048,
+                "height": 280,
+                "text": "",
+                "styleSlot": "sortie.label.body",
+                "fontSize": 32
+              }
+            ]
           }
         ]
       }
