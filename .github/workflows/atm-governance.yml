@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - master
+      - integration/v13
   push:
     branches:
       - main
       - master
+      - integration/v13
 
 permissions:
   contents: read
