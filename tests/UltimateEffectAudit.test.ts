@@ -105,7 +105,7 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         const def = ULTIMATES.find((u) => u.id === 'ult-zhang-fei-1') as CanonicalUltimateDefinition;
         assert.equals('當陽怒吼', def.name);
         assert.equals('zhang-fei-roar', def.battleSkillId);
-        assert.equals('震退前方敵軍並附加 1 回合暈眩。', def.description);
+        assert.equals('震退前方敵軍並暈眩 1 回合；全體敵軍受到的傷害 +50%，持續 3 回合。', def.description);
         // 演出文字：BattleSkillPresentation 以 battleSkillId 為鍵，與奧義定義無關
         const pres = getBattleSkillPresentation('zhang-fei-roar');
         assert.equals('震軍怒喝', pres.name);

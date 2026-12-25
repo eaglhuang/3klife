@@ -6197,6 +6197,7 @@ export class LobbyScene extends Component {
         const recruit = new RecruitHallController({
             candidates: () => ids.map((id) => this._generals.find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
             ownedIds: () => new Set(services().session.roster.map((g) => g.id)),
+            heldIds: () => services().session.heldPrisonerIds(),
             gold: () => gacha.getCurrencyAmount('gold'),
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             recruit: async (general) => { await services().session.addGenerals([{ ...general }]); },
@@ -7066,6 +7067,7 @@ export class LobbyScene extends Component {
             heroPoolIds: () => this._heroPoolIds,
             generals: () => this._generals,
             rosterIds: () => session.roster.map((g) => g.id),
+            heldIds: () => services().session.heldPrisonerIds(),
             gold: () => gacha.getCurrencyAmount('gold'),
             spendGold: (amount) => gacha.spendCurrency('gold', amount),
             addGenerals: (generals) => session.addGenerals(generals),
@@ -8652,7 +8654,19 @@ export class LobbyScene extends Component {
         if (this._prisonerShowing()) { this._rolloverWaitsForPrisoner = true; return; }
         await this._onClickAdvanceSeason();
         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
+        this._openCeremonyIfMissed();
+    }
+
+    /** 有待播的典禮、沒在播、也沒有流程會接手時補開一次 */
+    private _openCeremonyIfMissed(): void {
         if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending || Boolean(this._autoPopups?.holds('yearEnd')) })) this._openYearEndCeremony();
+    }
+
+    /** 換季彈窗流程中途出錯：放掉旗標後補判典禮，不然沒有人會再開它 */
+    private _abortSeasonFlow(error: unknown): void {
+        this._seasonFlowPending = false;
+        UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 換季彈窗流程中斷', error);
+        if (this.isValid) this._openCeremonyIfMissed();
     }
 
     /** 換季前段佇列的「略過全部」：清掉排隊中的純資訊彈窗，顯示中的若可略過就收起（PROG-2-11020） */
@@ -8677,8 +8691,12 @@ export class LobbyScene extends Component {
         // 季報換季時只收信箱、不開窗，不進排隊
         if (openChronicle) this._openSeasonChronicle('season-advance');
         // 成長小事要查詢才知道有沒有：查完才排隊，避免空排或跟別的窗疊在一起
+        // 查詢期間旗標要舉著，不然典禮補開會搶在年度總結前面；查成查敗、排好或出錯都要放掉
+        this._seasonFlowPending = true;
         const growth = this._childGrowthPopup?.hasPending() ?? Promise.resolve(false);
-        void growth.catch(() => false).then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); });
+        void growth.catch(() => false)
+            .then((hasGrowth) => { if (this.isValid) this._runAutoPopups(alreadyShown, hasGrowth); })
+            .then(() => { this._seasonFlowPending = false; }, (error) => this._abortSeasonFlow(error));
     }
 
     private _runAutoPopups(alreadyShown: number, hasGrowth: boolean): void {
@@ -8738,7 +8756,8 @@ export class LobbyScene extends Component {
             case 'marriage': return this._marriageProposal?.hasPending() === true;
             case 'daughter': return this._daughterRoute?.hasPending() === true;
             case 'lineage': return Boolean(session.pendingLineageMilestone);
-            case 'childGrowth': return Boolean(this._childGrowthPopup);
+            // 面板在不代表有事：讀權威端的待決清單（和彈窗查的是同一份，同步讀，按鈕不會閃）
+            case 'childGrowth': return Boolean(this._childGrowthPopup) && session.childGrowthHost.growthEvents().pending.length > 0;
             case 'jealousy': return this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null;
             default: return false;
         }
@@ -8817,11 +8836,14 @@ export class LobbyScene extends Component {
             const afterNews = (): void => {
                 // 彈窗佇列收完時大廳可能已經離場（切場景），之後的彈窗與 session 都不能再碰
                 if (!this.isValid) return;
-                this._seasonFlowPending = false;
-                this._endSeasonPopupQueue();
-                this._collapseCityHubSubMenu();
-                this._syncSeasonEventPopup();
-                this._startAutoPopups(frontShown, flow.openChronicle);
+                try {
+                    this._endSeasonPopupQueue();
+                    this._collapseCityHubSubMenu();
+                    this._syncSeasonEventPopup();
+                    this._startAutoPopups(frontShown, flow.openChronicle);
+                } catch (error) {
+                    this._abortSeasonFlow(error);
+                }
             };
             // 前段佇列：只剩有選項的諸侯來訪
             const queue = new SeasonPopupQueue();
@@ -8843,7 +8865,8 @@ export class LobbyScene extends Component {
             };
             // The season popups start once the queued modals (domestic outcomes, rewards) are done
             const modalsOpen = !this._eventModals.isIdle();
-            if (modalsOpen) this._seasonFlowPending = true;
+            // 前段彈窗（含來訪）走完到自動彈窗排好之前，典禮補開一律讓路
+            this._seasonFlowPending = true;
             void (modalsOpen ? this._eventModals.whenIdle().then(() => (this.isValid ? drain() : undefined)) : drain()).then(afterNews, (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 換季前段彈窗佇列失敗，略過直接進後續流程', error);
                 afterNews();

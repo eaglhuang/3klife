@@ -425,7 +425,7 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
-import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
@@ -468,7 +468,7 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
-import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft } from '../economy/NpcMarketBuyer';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
@@ -1353,6 +1353,10 @@ export class GameSession implements AcademyRecordPort {
     public get economySlice(): EconomySaveSlice | null { return this._economy; }
     /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
     public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
+    /** 看板上超過單季可成交量的玩家掛單拆成多筆，分季賣完。 */
+    public splitBoardPlayerLots(): void {
+        this._marketListings = splitPlayerLots(this._marketListings, parseNpcMarketBuyParams(npcMarketBuyData));
+    }
     /** 市場時段成交的看板掛單標成交，避免同一筆貨再賣一次。 */
     public settleBoardListings(sales: readonly { listingId: string; buyerId: string; season: number }[]): void {
         if (sales.length === 0) return;
@@ -5239,6 +5243,22 @@ export class GameSession implements AcademyRecordPort {
      * 試用傭兵豁免、已在名冊 / 已被俘 / 已關押的武將不重複俘虜，回傳 null。
      * 勸降率以出戰主將（沒有時用名冊第一位可出戰武將）的魅力與運氣計算。
      */
+    /** 大牢與待處置中的俘虜 id：這些人不可從別的管道再取得 */
+    public heldPrisonerIds(): ReadonlySet<string> {
+        return new Set([...this._prison.pending.map((p) => p.record.targetUid), ...this._prison.prisoners.map((p) => p.targetUid)]);
+    }
+
+    /** 舊存檔「名冊與大牢都有」：只清牢籍（不給錢、不動邦交） */
+    private async _dropJoinedPrisoner(targetUid: string): Promise<boolean> {
+        if (!this._roster.getAll().some((g) => g.id === targetUid)) return false;
+        UCUFLogger.info(LogCategory.DATA, `[GameSession] 俘虜 ${targetUid} 已在名冊，註銷牢籍（不給錢、不扣錢）`);
+        this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+        if (this._autoSave && this._save) {
+            await this.save();
+        }
+        return true;
+    }
+
     public async capturePrisoner(target: GeneralConfig, tallyId?: string): Promise<PowRecord | null> {
         const taken = new Set([
             ...this._roster.getAll().map((g) => g.id),
@@ -5331,6 +5351,7 @@ export class GameSession implements AcademyRecordPort {
     public async persuadeImprisoned(targetUid: string): Promise<ImprisonedPersuadeResult | null> {
         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
         if (!entry) return null;
+        if (await this._dropJoinedPrisoner(targetUid)) return { ok: false, reason: 'ALREADY_JOINED', rate: 0, roll: 0, line: imprisonedAlreadyJoinedLine(entry.targetName) };
         const target = entry.target as GeneralConfig | undefined;
         if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
         if (needsVisitBeforePersuade(entry.visits)) return { ok: false, reason: 'NEEDS_VISIT', rate: 0, roll: 0, line: '' };
@@ -5407,6 +5428,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 收錢放人（12/09 裁決）：贖金交給 grantGold，俘虜離開監獄，原勢力邦交加 ransomRelationGain（比釋放少） */
     public async acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null> {
+        const joined = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (joined && await this._dropJoinedPrisoner(targetUid)) return { ok: false, gold: 0, nationId: '', relationGain: 0, line: imprisonedAlreadyJoinedLine(joined.targetName) };
         const offer = this.ransomOfferOf(targetUid);
         if (!offer) return null;
         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
@@ -9483,6 +9506,7 @@ export class GameSession implements AcademyRecordPort {
     public async planSeasonEndNpcBuys(api: IApiClient | null): Promise<{ bought: number; gold: number }> {
         if (!api) return { bought: 0, gold: 0 };
         const params = parseNpcMarketBuyParams(npcMarketBuyData);
+        this.splitBoardPlayerLots();
         const plan = planNpcMarketPurchases(this._marketListings, params, {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
@@ -9672,6 +9696,11 @@ export class GameSession implements AcademyRecordPort {
         this._marketListings = appendListingsUnique(this._marketListings, [plan.listing]).listings;
         await this._autoSaveAfterTallyChange();
         return { ok: true, listingId };
+    }
+
+    /** 本季玩家寄售還能成交的件數（武將與 NPC 買家合計）；寄售畫面顯示用。 */
+    public get playerSeasonSellLeft(): number {
+        return playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, parseNpcMarketBuyParams(npcMarketBuyData));
     }
 
     /** 玩家可上架的庫房成品（數量 > 0），供選品面板列出（PROG-2-12510）。 */
