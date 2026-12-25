@@ -31,6 +31,8 @@ export interface RewardGoods {
     kind: 'skill' | 'product';
     iconKey?: string;
     nameKey: string;
+    /** 翻譯缺鍵時顯示的中文名（品項才有；沒有則用通用名） */
+    nameZh?: string;
     fromLevel?: number;
     toLevel?: number;
     count?: number;
@@ -148,6 +150,8 @@ export function mergeRewardGoods(list: readonly RewardGoods[]): RewardGoods[] {
         const key = `${goods.kind}:${goods.nameKey}`;
         const held = byKey.get(key);
         const next: RewardGoods = { kind: goods.kind, nameKey: goods.nameKey };
+        const nameZh = goods.nameZh ?? held?.nameZh;
+        if (nameZh) next.nameZh = nameZh;
         const iconKey = goods.iconKey ?? held?.iconKey;
         if (iconKey) next.iconKey = iconKey;
         if (count !== undefined) next.count = (held?.count ?? 0) + count;
