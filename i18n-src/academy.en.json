@@ -127,5 +127,7 @@
   "ui.academy.rivalpage.diff.draw.near": "You and {0}: {1} apart",
   "ui.academy.rivalpage.diff.draw.even": "You tied with {0}",
   "ui.academy.rivalpage.reveal": "See Result",
-  "ui.academy.rivalpage.continue": "Continue"
+  "ui.academy.rivalpage.continue": "Continue",
+  "ui.academy.event_page.kicker.school": "School Event",
+  "ui.academy.int.resonance.body": "Your officer's heart is one with yours. Witness it."
 }

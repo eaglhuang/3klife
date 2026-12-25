@@ -1504,5 +1504,17 @@
   "life.work.send.mood.neutral": "心情：平常",
   "life.work.send.mood.cold": "心情：冷淡",
   "life.work.send.mood.angry": "心情：在生气",
-  "life.work.send.mood.drunk": "心情：喝醉了"
+  "life.work.send.mood.drunk": "心情：喝醉了",
+  "life.event.beauty_first": "{0}在美女大会夺下第一。",
+  "life.event.beauty_place": "{0}在美女大会上榜。",
+  "life.file.events.all": "看全部 {0} 件",
+  "life.file.events.back": "收起来",
+  "life.file.major.le_27": "喜结连理成亲",
+  "life.file.major.le_36": "结为金兰之交",
+  "life.file.major.le_28": "家里添了新成员",
+  "life.file.major.le_33": "至亲辞世哀恸",
+  "life.file.major.le_06": "沙场失利退军",
+  "life.file.major.le_37": "宿怨终得冰释",
+  "life.file.major.le_19": "营生大有斩获",
+  "life.file.major.le_44": "当众口角失和"
 }

@@ -1504,5 +1504,17 @@
   "life.work.send.mood.neutral": "Mood: Normal",
   "life.work.send.mood.cold": "Mood: Cold",
   "life.work.send.mood.angry": "Mood: Angry",
-  "life.work.send.mood.drunk": "Mood: Drunk"
+  "life.work.send.mood.drunk": "Mood: Drunk",
+  "life.event.beauty_first": "{0} won the beauty contest.",
+  "life.event.beauty_place": "{0} placed in the beauty contest.",
+  "life.file.events.all": "See all {0}",
+  "life.file.events.back": "Collapse",
+  "life.file.major.le_27": "Got married",
+  "life.file.major.le_36": "Became sworn friends",
+  "life.file.major.le_28": "New family member",
+  "life.file.major.le_33": "Mourned a loved one",
+  "life.file.major.le_06": "Lost and retreated",
+  "life.file.major.le_37": "Old feud resolved",
+  "life.file.major.le_19": "Big business gains",
+  "life.file.major.le_44": "Public quarrel"
 }

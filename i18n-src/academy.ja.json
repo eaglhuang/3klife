@@ -127,5 +127,7 @@
   "ui.academy.rivalpage.diff.draw.near": "{0}との差はわずか{1}点",
   "ui.academy.rivalpage.diff.draw.even": "{0}と同点です",
   "ui.academy.rivalpage.reveal": "結果を見る",
-  "ui.academy.rivalpage.continue": "次へ"
+  "ui.academy.rivalpage.continue": "次へ",
+  "ui.academy.event_page.kicker.school": "学内の出来事",
+  "ui.academy.int.resonance.body": "武将と心が通じ合いました。この瞬間を見届けて"
 }

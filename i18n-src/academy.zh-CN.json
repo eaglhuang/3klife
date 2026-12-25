@@ -127,5 +127,7 @@
   "ui.academy.rivalpage.diff.draw.near": "你和{0}只差 {1} 分",
   "ui.academy.rivalpage.diff.draw.even": "你和{0}同分",
   "ui.academy.rivalpage.reveal": "直接看结果",
-  "ui.academy.rivalpage.continue": "继续"
+  "ui.academy.rivalpage.continue": "继续",
+  "ui.academy.event_page.kicker.school": "校内事件",
+  "ui.academy.int.resonance.body": "武将与您心意相通，请见证这一刻"
 }
