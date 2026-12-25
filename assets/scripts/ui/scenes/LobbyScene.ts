@@ -1087,7 +1087,11 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
-        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText());
+        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
+            stale: () => services().saveStaleTab,
+            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.retry', '重試') }),
+            reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+        });
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
@@ -1540,7 +1544,6 @@ export class LobbyScene extends Component {
 
     /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
     private _savePausedText(): string {
-        if (services().saveStaleTab) return this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理');
         return this._saveLoadText('ui.save_paused.hint', '進度暫停儲存，回大廳重試');
     }
 
