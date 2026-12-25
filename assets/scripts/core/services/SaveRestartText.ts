@@ -18,7 +18,7 @@ export const SAVE_RESTART_FALLBACK: Readonly<Record<string, string>> = {
     'save.restart.fail.NO_SAVE': '目前沒有進度，不需要重新開始。',
     'save.restart.fail.BACKUP_FAILED': '備份沒有成功（可能是儲存空間不足），目前的進度完全沒有動。請先清出空間，或用「匯出存檔」留一份再試。',
     'save.restart.fail.CLEAR_FAILED': '備份已完成，但清除舊進度時出了問題，請關掉遊戲重開再試。',
-    'save.reload.fail': '重新載入沒有成功，請重新開啟遊戲。',
+    'save.reload.fail': '重新載入沒有成功，請關掉再重新打開遊戲。重開前玩的進度不會保存。',
     'save.restore.btn': '還原上一局',
     'save.restore.confirm.title': '要還原上一局嗎？',
     'save.restore.confirm.body': '會把目前這局（第{0}年第{1}季、武將{2}位）換成備份的那局（第{3}年第{4}季、武將{5}位，{6}備份）。\n目前這局會改放進備份槽，兩份對調，不會消失。',
