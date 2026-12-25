@@ -2,6 +2,7 @@
 import { sys } from 'cc';
 import type { GeneralConfig } from '../models/GeneralUnit';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+import { isQuotaError } from '../storage/DataStorageAdapter';
 import { genesForSave, genesFromSave, type GeneSaveEntry } from '../models/GeneObject';
 
 const BASE_STORAGE_KEY = 'ucuf.player-roster';
@@ -98,7 +99,15 @@ function persist(): void {
     }
 
     try {
-        writeRaw(STORAGE_KEY, JSON.stringify(cachedRoster.map(withGenesForSave)));
+        const value = JSON.stringify(cachedRoster.map(withGenesForSave));
+        try {
+            writeRaw(STORAGE_KEY, value);
+        } catch (error) {
+            if (!isQuotaError(error)) throw error;
+            // 空間不足：清掉壞名冊副本（此時名冊本身是好的）再寫一次
+            writeRaw(STORAGE_KEY + CORRUPT_SUFFIX, '');
+            writeRaw(STORAGE_KEY, value);
+        }
     } catch (error) {
         UCUFLogger.warn(LogCategory.DATA, '[PlayerRosterService] 名冊寫入失敗。', error);
     }
