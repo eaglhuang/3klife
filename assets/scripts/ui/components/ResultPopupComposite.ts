@@ -137,6 +137,12 @@ function detailStyleFor(cssScale: number, theme: ThemeService | null = null): De
     };
 }
 
+/** 結算窗背後的整面遮罩：不透明深藍，戰場不露出，也不是死黑 */
+const MASK_NODE = 'ResultMask';
+const MASK_COLOR = new Color(12, 29, 64, 255);
+/** 遮罩比可見畫面大一圈，避開取整與轉向當下的尺寸落差 */
+const MASK_OVERSCAN = 1.2;
+
 /** 舊結算卡版面尺寸（result-popup-main.json 的 Card） */
 const CLASSIC_CARD = { w: 1120, h: 944 } as const;
 /** 明細區內容離金框的距離（螢幕 CSS px）：上緣避開角花，其餘避開框線 */
@@ -255,6 +261,7 @@ export class ResultPopupComposite extends CompositePanel {
         const fit = pickResultFitSize({ w: view.getVisibleSize().width, h: view.getVisibleSize().height },
             parentTf ? { w: parentTf.width, h: parentTf.height } : null);
         this.node.getComponent(UITransform)?.setContentSize(fit.w, fit.h);
+        this._coverScreen(fit);
         this._binder?.getNode('Card')?.setScale(this._cardZoom(), this._cardZoom(), 1);
         this._applyDetailArea();
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
@@ -278,6 +285,30 @@ export class ResultPopupComposite extends CompositePanel {
             this._applyReadableVerdict();
             this._renderDetails(this._description.split('\n').slice(1));
         }
+    }
+
+    /** 整面遮罩：蓋滿可見畫面（直橫、轉向後都重畫）並吃掉點擊；排在暗幕之上、結算內容之下 */
+    private _coverScreen(size: FitSize): void {
+        let mask = this.node.getChildByName(MASK_NODE);
+        if (!mask) {
+            mask = new Node(MASK_NODE);
+            mask.layer = this.node.layer;
+            mask.addComponent(UITransform);
+            mask.addComponent(Graphics);
+            mask.addComponent(BlockInputEvents);
+            this.node.addChild(mask);
+            mask.setSiblingIndex?.((this.node.getChildByName('Overlay')?.getSiblingIndex() ?? -1) + 1);
+        }
+        mask.active = true;
+        const width = size.w * MASK_OVERSCAN;
+        const height = size.h * MASK_OVERSCAN;
+        mask.getComponent(UITransform)?.setContentSize(width, height);
+        const g = mask.getComponent(Graphics);
+        if (!g) return;
+        g.clear();
+        g.fillColor = MASK_COLOR;
+        g.rect(-width / 2, -height / 2, width, height);
+        g.fill();
     }
 
     /** 舊結算卡目前的整張縮放 */
@@ -469,7 +500,7 @@ export class ResultPopupComposite extends CompositePanel {
         for (const child of this.node.children) {
             if (child.name === VICTORY_PANEL_NODE) {
                 child.active = !classic;
-            } else if (child.name !== 'Overlay') {
+            } else if (child.name !== 'Overlay' && child.name !== MASK_NODE) {
                 child.active = classic;
             }
         }
