@@ -17,7 +17,9 @@ export type BanquetRejectReason = 'unknown-wine' | 'same-general' | 'no-wine' | 
 
 export type BanquetResult =
     | { ok: true; wineId: WineId; itemId: string; affinityGain: number; affinityAfter: number }
-    | { ok: false; reason: BanquetRejectReason };
+    | { ok: false; reason: BanquetRejectReason }
+    /** 上一次宴飲還沒做完（GameSession 擋下） */
+    | { ok: false; reason: 'busy' };
 
 /** 宴飲判定：需持有 1 瓶指定名酒，回傳好感增量（上限夾在 100）；不扣酒。 */
 export function holdBanquet(
