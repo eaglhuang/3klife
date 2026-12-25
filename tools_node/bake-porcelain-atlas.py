@@ -1,6 +1,7 @@
 # Bakes the porcelain UI atlas (white porcelain glaze with a thin gold rim) and its sprite-frame meta.
 # Per-pixel height field + lighting, numpy/cv2 only. Text is never baked; regions are written into
 # assets/resources/ui-spec/skins/premium-kit-default.json (kit.materials.porcelain.regions).
+# Flat style: thin side wall and gold line, short faint shadow; pressed darkens in place instead of sinking.
 # usage: python tools_node/bake-porcelain-atlas.py
 import json, os, uuid
 import numpy as np, cv2
@@ -17,11 +18,11 @@ CROP = (6, 3, 6, 9)
 ATLAS_W, ATLAS_H, GAP = 1024, 512, 2
 # kind: face role, content width, height, corner radius (css), side thickness, crackle strength
 KINDS = {
-    'main': ('primary', 140, 46, 23, 4.2, 1.0),
-    'sub': ('secondary', 130, 46, 14, 3.8, 1.0),
-    'square': ('secondary', 56, 56, 13, 3.6, 1.0),
-    'capsule': ('secondary', 68, 34, 17, 2.4, 0.5),
-    'plate': ('secondary', 200, 48, 15, 2.4, 0.4),
+    'main': ('primary', 140, 46, 23, 1.4, 0.4),
+    'sub': ('secondary', 130, 46, 14, 1.3, 0.4),
+    'square': ('secondary', 56, 56, 13, 1.2, 0.4),
+    'capsule': ('secondary', 68, 34, 17, 0.8, 0.2),
+    'plate': ('secondary', 200, 48, 15, 0.8, 0.16),
 }
 STATES = ('normal', 'pressed', 'disabled')
 
@@ -84,7 +85,7 @@ def celadon_face(tint, deep):
         pool = fbm(X, Y, 26, 31)
         img = mix(np.ones(v.shape + (3,), np.float32) * hx(tint), hx(deep), np.clip(sm(0.35, 0.75, pool) * 0.45 + sm(0.45, 1.0, v) * 0.4, 0, 1))
         specks = sm(0.86, 0.95, vnoise(X, Y, 0.9, 33))
-        return img * (1 - 0.10 * specks)[..., None]
+        return img * (1 - 0.04 * specks)[..., None]
     return face
 
 
@@ -108,10 +109,10 @@ def flat_face(top, bottom):
 
 
 ROLES = {
-    'primary': M(celadon_face('#5cb3c9', '#1f6f8e'), 1.7, '#7c5a22', 1.0),
-    'secondary': M(celadon_face('#eef3ec', '#b9d0c8'), 1.7, '#8a6b2e', 1.0),
-    'panel_porcelain': M(flat_face('#f4f7f1', '#dce9e3'), 2.4, '#8a6b2e', 0.55),
-    'panel_titan': M(flat_face('#1f4a94', '#0b2150'), 2.6, '#6b4a17', 0.55),
+    'primary': M(celadon_face('#5cb3c9', '#1f6f8e'), 0.8, '#7c5a22', 1.0),
+    'secondary': M(celadon_face('#eef3ec', '#b9d0c8'), 0.8, '#8a6b2e', 1.0),
+    'panel_porcelain': M(flat_face('#f4f7f1', '#dce9e3'), 1.0, '#8a6b2e', 0.55),
+    'panel_titan': M(flat_face('#1f4a94', '#0b2150'), 1.0, '#6b4a17', 0.55),
 }
 
 
@@ -129,8 +130,8 @@ def render(role, w, h, r, k_out, state='normal', thick=4.0, crack=1.0, seed_off=
     W, H = int(round((w + pad * 2) * k)), int(round((h + pad * 2) * k))
     X, Y = np.meshgrid((np.arange(W, dtype=np.float32) + 0.5) / k - pad, (np.arange(H, dtype=np.float32) + 0.5) / k - pad)
     pressed, disabled = state == 'pressed', state == 'disabled'
-    T = thick if not pressed else thick * 0.25
-    drop = thick - T
+    T = thick
+    drop = thick - T  # pressed keeps its place
     Yt = Y - drop
     r = min(r, h / 2)
     sd = sdf_rrect(X, Yt, w / 2, h / 2, w, h, r)
@@ -140,18 +141,18 @@ def render(role, w, h, r, k_out, state='normal', thick=4.0, crack=1.0, seed_off=
     side = np.clip(-side_sd * k + 0.5, 0, 1)
 
     # height field (css units): rounded bevel, shallow dome, raised rim, engraved ink
-    R = min(6.5 if not m['rim'] else 4.5, h * 0.22)
+    R = min(3.2, h * 0.16)
     t = np.clip(d / R, 0, 1)
-    hgt = R * 0.85 * np.sqrt(np.clip(1 - (1 - t) ** 2, 0, 1))
+    hgt = R * 0.6 * np.sqrt(np.clip(1 - (1 - t) ** 2, 0, 1))
     u = np.clip(X / w, 0, 1)
     v = np.clip(Yt / h, 0, 1)
-    hgt = hgt + min(2.6, h * 0.07) * np.clip(1 - (2 * u - 1) ** 4, 0, 1) * np.clip(1 - (2 * v - 1) ** 2, 0, 1)
+    hgt = hgt + min(1.3, h * 0.035) * np.clip(1 - (2 * u - 1) ** 4, 0, 1) * np.clip(1 - (2 * v - 1) ** 2, 0, 1)
     rim = m['rim']
     rim_mask = np.zeros_like(d)
     if rim:
         rim_mask = np.clip((rim - d) * k + 0.5, 0, 1) * top
         ridge = np.clip(1 - ((d - rim * 0.5) / (rim * 0.62)) ** 2, 0, 1)
-        hgt = hgt * (1 - rim_mask * 0.4) + ridge * rim * 0.9 - np.exp(-((d - rim - 0.45) / 0.4) ** 2) * 0.55
+        hgt = hgt * (1 - rim_mask * 0.4) + ridge * rim * 0.6 - np.exp(-((d - rim - 0.35) / 0.3) ** 2) * 0.25
     hgt = blur(hgt.astype(np.float32), 0.35 * k)
 
     gy, gx = np.gradient(hgt)
@@ -189,18 +190,18 @@ def render(role, w, h, r, k_out, state='normal', thick=4.0, crack=1.0, seed_off=
     band = (1 - sm(edge_curve - 0.025, edge_curve + 0.025, v)) * sm(rim + 1.0, rim + 2.2, d) * (1 - 0.75 * v / 0.46)
     streak = np.exp(-(((u - 0.17) / 0.11) ** 2 + ((v - 0.20) / 0.055) ** 2)) + 0.6 * np.exp(-(((u - 0.33) / 0.018) ** 2 + ((v - 0.19) / 0.04) ** 2))
     fres = (1 - nz) ** 2
-    light = spec + softbox * 0.34 + np.clip(band, 0, 1) * 0.26 + streak * 0.62 * sm(1.5, 3.0, d)
+    light = spec + softbox * 0.20 + np.clip(band, 0, 1) * 0.26 + streak * 0.40 * sm(1.5, 3.0, d)
     if flat:
         light = spec * 0.6
     col = col + (light * g)[..., None]
     col = col + (hx('#ffe9c4') - col) * (fres * np.clip(ny, 0, 1) * 0.55)[..., None]
-    col = col * (1 - 0.34 * np.exp(-np.maximum(d, 0) / 0.55))[..., None]  # dark hairline edge
+    col = col * (1 - 0.22 * np.exp(-np.maximum(d, 0) / 0.55))[..., None]  # dark hairline edge
     if pressed:
         inner = blur(np.clip(1 - top, 0, 1).astype(np.float32), 2.2 * k)
         sh = np.zeros_like(inner)
         o = int(2.4 * k)
         sh[o:] = inner[:-o]
-        col = col * (1 - 0.75 * sh)[..., None] * 0.90
+        col = col * (1 - 0.35 * sh)[..., None] * 0.86
 
     # side wall
     sv = np.clip((Y - h + 2) / (thick + 2), 0, 1)
@@ -221,9 +222,9 @@ def render(role, w, h, r, k_out, state='normal', thick=4.0, crack=1.0, seed_off=
         mtx = np.float32([[1, 0, 0], [0, 1, dy * k]])
         return blur(cv2.warpAffine(a, mtx, (W, H)), s * k)
 
-    lift = 0.35 if pressed else 1.0
+    lift = 0.6 if pressed else 1.0
     sil = alpha.astype(np.float32)
-    shadow = 1 - (1 - 0.42 * shifted(sil, 4.0 * lift, 4.0 * lift + 0.6)) * (1 - 0.55 * shifted(sil, 1.2 * lift, 1.1))
+    shadow = 1 - (1 - 0.20 * shifted(sil, 1.6 * lift, 1.8 * lift + 0.4)) * (1 - 0.26 * shifted(sil, 0.6 * lift, 0.6))
     if disabled:
         shadow *= 0.6
     out_a = alpha + shadow * (1 - alpha)
@@ -253,7 +254,7 @@ def bake(kind, state):
 
 
 # nine-slice panels: content css size, corner radius, side thickness, corner cap (css) kept unstretched
-PANEL_SIZE, PANEL_RADIUS, PANEL_THICK, PANEL_CAP = 72, 16, 3.0, 24
+PANEL_SIZE, PANEL_RADIUS, PANEL_THICK, PANEL_CAP = 72, 16, 1.0, 24
 PANEL_ATLAS_W, PANEL_ATLAS_H = 512, 256
 
 
