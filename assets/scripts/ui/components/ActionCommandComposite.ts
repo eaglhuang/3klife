@@ -22,7 +22,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
  *
  * Unity 對照：UltimateButtonController + ActionBtnGroup，但透過 CompositePanel 統一管理
  */
-import { _decorator, Button, Color, EventTouch, Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Button, Canvas, Color, EventTouch, Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3, Widget } from 'cc';
 import { activeBattlePhoneFrame, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { ULTIMATE_READY_PULSE, ultimateRingState } from '../../core/systems/UltimateRingView';
