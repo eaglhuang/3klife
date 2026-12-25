@@ -182,7 +182,7 @@ export class PrisonChooseController {
             texts[`opt${cap(a)}Title`] = titles[a];
             texts[`opt${cap(a)}Sub`] = a !== 'recruit' ? subs[a]
                 : !entry.target ? this._t('prisonChoose.sub.nodata', '資料不全，沒辦法談')
-                    : needsVisitBeforePersuade(entry.visits) ? this._t('prisonChoose.sub.need_visit', '剛勸降失敗，先探望一次才能再勸') : subs[a];
+                    : needsVisitBeforePersuade(entry.visits) ? this._t('prisonChoose.sub.need_visit', '先探望一次，再來勸降') : subs[a];
             enabled[`btnOpt${cap(a)}`] = this._phase === 'choose' && this._actionEnabled(a);
             actives[`opt${cap(a)}Sel`] = on;
             actives[`opt${cap(a)}Badge`] = on && this._phase === 'choose';
