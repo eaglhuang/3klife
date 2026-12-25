@@ -3,6 +3,8 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
+import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from '../assets/scripts/core/life/work/WorkEvents';
+import translations from '../i18n-requests/life-work-events-1225.translations.json';
 import type { SeasonWorkLine } from '../assets/scripts/core/life/work/GeneralShift';
 
 const tr = (_key: string, zh: string, ...args: string[]): string => zh.replace(/\{(\d+)\}/g, (_m, i) => args[Number(i)] ?? '');
@@ -28,6 +30,29 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         assert.equals(run(3).join('|'), run(3, [...lines].reverse()).join('|'));
         assert.equals(0, run(3, [line('f', 0, 'away')]).length);
         assert.equals(0, seasonWorkReportLines(undefined, 3, (id) => id, tr).length);
+    });
+
+    suite.test('打工小事件：資料全過驗證、壞資料跳過、缺檔回空、固定抽、四語鍵齊全', () => {
+        const names = new Set(['打鐵', '書院教書', '客棧後廚']);
+        const real = parseWorkEvents(WORK_EVENTS_RAW, names);
+        assert.equals(0, real.errors.length, real.errors.join());
+        const good = { id: 'x', job: '打鐵', grade: 'fail', title: '題', summary: '文' };
+        const out = parseWorkEvents({ items: [good, good, null, { ...good, id: 'y', job: '沒這行' }, { ...good, id: 'z', grade: '?' }] }, names);
+        assert.equals(1, out.events.length);
+        assert.equals('flop', out.events[0].grade);
+        assert.equals(4, out.errors.length);
+        assert.equals(0, parseWorkEvents(undefined, names).events.length);
+        const grades = new Set<string>();
+        for (let s = 0; s < 100; s++) grades.add(pickWorkEvent(real.events, '打鐵', 'a', s)!.grade);
+        assert.equals(3, grades.size);
+        assert.equals(pickWorkEvent(real.events, '打鐵', 'a', 7)!.id, pickWorkEvent(real.events, '打鐵', 'a', 7)!.id);
+        assert.equals(null, pickWorkEvent(real.events, '藥鋪抓藥', 'a', 7));
+        const text = seasonWorkReportLines([{ ...line('a'), jobId: 'smith' }], 7, (id) => id, tr)[2];
+        assert.isTrue(text.includes(pickWorkEvent(real.events, '打鐵', 'a', 7)!.title), text);
+        const tl = translations.translations as unknown as Record<string, Record<string, string>>;
+        for (const e of real.events) {
+            for (const f of ['title', 'summary']) for (const lang of ['zh-CN', 'en', 'ja']) assert.isTrue(!!tl[lang][`life.workevent.${e.id}.${f}`], `${lang} ${e.id}.${f}`);
+        }
     });
 
     return suite;

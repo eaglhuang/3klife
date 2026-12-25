@@ -4,6 +4,7 @@
  */
 import type { JobId, SeasonWorkLine } from './GeneralShift';
 import { WORK_SKILLS } from './WorkSkills';
+import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from './WorkEvents';
 
 export type SeasonWorkTr = (key: string, zhTW: string, ...args: string[]) => string;
 
@@ -26,6 +27,9 @@ const TALES: readonly string[] = [
     '撿到一枚銅錢，物歸原主',
 ];
 const QUARREL_TALE = '心裡還惦著那場吵架，做事慢了半拍';
+
+const EVENTS = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(JOB_ZH)));
+if (EVENTS.errors.length > 0) console.warn(`[WorkEvents] 跳過壞資料：${EVENTS.errors.join('；')}`);
 
 /** 固定雜湊（FNV-1a） */
 function hashOf(text: string): number {
@@ -51,9 +55,13 @@ export function seasonWorkReportLines(
         tr('ui.payroll.work.summary', '{0} 人上班，一共賺了 {1} 金（工錢歸本人）', String(paid.length), String(total)),
         ...picked.map((l) => {
             const i = hashOf(`tale|${season}|${l.generalId}`) % TALES.length;
+            // 吵架的那句優先；這工作有小事件就用事件，沒有用通用小事
+            const event = pickWorkEvent(EVENTS.events, JOB_ZH[l.jobId], l.generalId, season);
             const tale = l.note === 'quarrel'
                 ? tr('ui.payroll.work.tale.quarrel', QUARREL_TALE)
-                : tr(`ui.payroll.work.tale.${i + 1}`, TALES[i]);
+                : event
+                    ? tr('ui.payroll.work.event', '「{0}」{1}', tr(`life.workevent.${event.id}.title`, event.title), tr(`life.workevent.${event.id}.summary`, event.summary))
+                    : tr(`ui.payroll.work.tale.${i + 1}`, TALES[i]);
             return tr('ui.payroll.work.line', '{0}（{1}）：{2}', nameOf(l.generalId),
                 tr(`life.job.${l.jobId}.working`, `${JOB_ZH[l.jobId]}中`), tale);
         }),
