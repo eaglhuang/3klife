@@ -159,9 +159,10 @@ class Harness {
     /** 每步秒數（建好時記下，之後 stop 不影響） */
     readonly stepSec: number;
 
-    /** 播完一步：給足秒數（一步多件時逐件各停一段）；一次 update 最多只換一步 */
+    /** 播完一步：給足秒數（一步多件時逐件各停一段）；特寫件要走完分鏡步驟，所以更新到換步為止 */
     advanceStep(): void {
-        this.layer.update(this.stepSec * 20);
+        const from = this.layer.step;
+        for (let i = 0; i < 200 && this.layer.step === from; i++) this.layer.update(this.stepSec * 20);
     }
 
     /** 這一局應該派送的易主事件（腳本裡所有 city_captured／defection） */

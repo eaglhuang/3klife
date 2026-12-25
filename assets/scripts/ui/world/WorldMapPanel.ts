@@ -57,6 +57,7 @@ import { exiledMarksOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
+import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
@@ -1186,12 +1187,22 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 },
                 setShowing: (on) => this._setShowing(on),
                 chromeFade: (a) => this._setChromeAlpha(a),
+                zoomTo: (z) => this._showZoom(z),
+                portrait: async (id) => (await loadGeneralBust(id)) ?? loadGeneralPortrait(id),
                 done: () => { if (this._closeAfterShow) this.hide(); },
             });
         }
         this._ownerFx = ownerChangeFxOn(input.tuning);
         this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
         return this._show;
+    }
+
+    /** 事件特寫推鏡：相對全圖的倍率，平移夾回邊界 */
+    private _showZoom(z: number): void {
+        const ui = this.node.getComponent(UITransform);
+        this._zoom = z;
+        if (ui) this._clampPan(ui.width, ui.height);
+        this._applyTransform();
     }
 
     private _showFrame(): { W: number; H: number; barH: number; closeX: number; closeY: number; closeW: number } {
