@@ -70,6 +70,8 @@ const MAP_SKIP_BTN_GAP = 20;
 
 /** 直屏牆面最多顯示的任務卡數 */
 const WALL_PORTRAIT_MAX_ROWS = 3;
+/** 橫屏牆面最多顯示的任務卡數：第 4 張會被底部「展開軍務牆／內政牆」鈕蓋住第二行，其餘走展開 */
+const WALL_LANDSCAPE_MAX_ROWS = 3;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -556,8 +558,8 @@ export class LobbyHallScreenBinder {
             countLabel.overflow = Label.Overflow.SHRINK;
             head.getComponent(Layout)?.updateLayout();
         }
-        // 直屏一面牆只放 3 張卡，其餘走「展開」頁尾（橫屏不限）
-        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : Infinity;
+        // 直屏一面牆只放 3 張卡，橫屏也是 3 張（第 4 張被頁尾鈕蓋住），其餘走「展開」頁尾
+        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : WALL_LANDSCAPE_MAX_ROWS;
         rowNodes.forEach((rowNode, i) => {
             const row = i < maxRows ? view.rows[i] : undefined;
             rowNode.active = !!row;
