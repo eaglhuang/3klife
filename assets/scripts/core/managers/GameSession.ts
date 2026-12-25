@@ -226,6 +226,11 @@ import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
+import { LifeWorkDesk } from '../life/work/LifeWorkDesk';
+import { LifePurse } from '../life/work/LifePurse';
+import { greetStoryFlagsOf } from '../life/LifeGreetLine';
+import { whereaboutsOf } from '../life/LifeWhereabouts';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
@@ -9750,8 +9755,11 @@ export class GameSession implements AcademyRecordPort {
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
         }
+        // 武將自動上班的工錢：跟俸祿共用 lastSettledSeason 防重複，下面一起存檔
+        const work = this._settleAutoWork(payees.filter((g) => !gone.has(g.id)));
         if (this._autoSave && this._save) await this.save();
         return {
+            work,
             season,
             taxGold: result.taxGold,
             paidGold: result.paidGold,
@@ -9765,6 +9773,40 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+
+    /** 換季自動工錢（打工表見 life-general-work.json）。要在 _economy 更新之後呼叫；這裡不存檔 */
+    private _settleAutoWork(workers: readonly GeneralConfig[]): SeasonWorkLine[] {
+        const lines: SeasonWorkLine[] = [];
+        for (const g of workers) {
+            const at = whereaboutsOf(g.id, this._occupancy.query(g.id), this._clock.state.totalSeasonsElapsed, Date.now(), this.travel);
+            const line = seasonWorkLineOf(g.id, {
+                away: at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none',
+                quarrel: greetStoryFlagsOf(this._lifeStory, g.id).quarrelPending,
+                age: g.age ?? Number.POSITIVE_INFINITY,
+            });
+            if (line) lines.push(line);
+        }
+        const desk = new LifeWorkDesk({
+            purse: new LifePurse({ read: () => this.economySlice, commit: (next) => this.commitEconomySlice(next) }),
+            rng: () => 0,
+            isBusy: () => false,
+            quota: () => this._workQuota,
+            commit: (generalId, skillId, exp, quota) => this.commitLifeWork(generalId, skillId, exp, quota),
+        });
+        return desk.workAuto(lines, (paid) => this._addWorkExp(paid));
+    }
+
+    /** 整批加打工經驗（清貧時打折，與 commitLifeWork 同一套），不存檔 */
+    private _addWorkExp(lines: readonly SeasonWorkLine[]): void {
+        let save = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
+        for (const line of lines) {
+            for (const [skillId, exp] of Object.entries(line.exp)) {
+                const out = applyPracticeResult(save, line.generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: Math.round(exp * this._poorShare.coefficient) });
+                if (out.ok && out.save) save = out.save;
+            }
+        }
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(save).exp);
+    }
 
     /**
      * 年度推進：一直推進季，直到本年年末（第 4 季結束）為止，回傳年報。
