@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>名人紀念堂 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf8ecd9,#f6ecd6a6 45%,#e9dbbbe0)}
+.sc{filter:saturate(.5) brightness(1.1) blur(1.5px);inset:-5px}
+.wt{position:absolute;left:var(--sl);top:var(--st);font-size:22px;letter-spacing:.14em;z-index:5}
+.cnt{position:absolute!important;right:var(--sr);top:var(--st);z-index:6}
+/* 雕像：立繪轉成白瓷色，立在漢白玉台座上 */
+.statue{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:0}
+.statue .fig{flex:1;min-height:0;width:100%;object-fit:contain;object-position:50% 100%;filter:grayscale(1) sepia(.2) brightness(1.3) contrast(.82) drop-shadow(0 0 1px #9b7b2c) drop-shadow(0 9px 8px #4a3a1c55);margin-bottom:-4px}
+.ped{position:relative;width:86%;flex:none;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#fffdf8,#e9e1cd 70%,#c9bb98);border-radius:7px 7px 11px 11px;box-shadow:0 0 0 1.5px var(--gold),0 12px 16px #4a3a1c44}
+.ped::before{content:"";position:absolute;left:-5%;right:-5%;top:-7px;height:10px;border-radius:5px;background:linear-gradient(#fff,#ded3b8);box-shadow:0 0 0 1px var(--gold)}
+.ped b{font-size:19px;letter-spacing:.2em;text-indent:.2em}.ped small{font-size:12px;color:var(--soft);letter-spacing:.1em}
+.vacant .fig{visibility:hidden}.vacant .ped{opacity:.55}
+.ready .fig{filter:brightness(0) invert(86%) sepia(45%) saturate(500%) drop-shadow(0 0 12px #ffdf80);opacity:.75;animation:br 2s infinite ease-in-out}@keyframes br{50%{opacity:.4}}
+.shaft{position:absolute;left:50%;top:-4%;width:120%;height:104%;transform:translateX(-50%);background:linear-gradient(#fffef6,#fff1c000 95%);clip-path:polygon(36% 0,64% 0,94% 100%,6% 100%);-webkit-mask-image:linear-gradient(#0000,#000 40%);mask-image:linear-gradient(#0000,#000 40%);pointer-events:none}
+.tmp{font-style:normal;font-size:12px;letter-spacing:.1em;padding:1px 8px;border-radius:9px;background:#fffdf4d9;color:#6b5a34;box-shadow:0 0 0 1px var(--gold);white-space:nowrap;text-indent:0}
+.stamp2{position:absolute;right:var(--sr);top:var(--st);z-index:6}
+/* 甲：雕像長廊 */
+.gal{position:absolute;left:0;right:0;top:calc(var(--st) + 50px);bottom:calc(var(--sb) + 84px)}
+.gal .statue{position:absolute;left:50%;top:0;bottom:8px;width:min(80vw,54vh);transform:translateX(-50%);transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .5s}
+.gal .shaft{opacity:0;transition:opacity .5s}.gal .cur .shaft{opacity:.9}
+/* 甲：一生（左右或上下分欄，往下看） */
+.life{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--st) 20px calc(var(--sb) + 68px);gap:12px}
+.life>.statue{height:34%;flex:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:16px;padding:14px 4px 26px;-webkit-mask-image:linear-gradient(#0000,#000 16px,#000 calc(100% - 28px),#0000)}
+.scroll::-webkit-scrollbar{display:none}
+.scroll h3{margin:4px 0 0;font-size:17px;letter-spacing:.3em;display:flex;align-items:center;gap:10px;flex:none}
+.scroll h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),#0000)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;flex:none}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 8px 10px;--k:.8}
+.stat .ico{width:40px;height:40px;object-fit:contain}.stat b{font-size:26px;line-height:1}.stat small{font-size:11px;color:var(--soft);white-space:nowrap}
+.tl{flex:none;display:flex;flex-direction:column;gap:9px}
+.ev{display:flex;align-items:center;gap:10px;font-size:15px}.ev .ico{width:34px;height:34px;object-fit:contain;flex:none}.ev i{font-style:normal;color:var(--soft);font-size:13px;min-width:54px}
+.kin{display:flex;flex-wrap:wrap;gap:10px 16px;flex:none}
+.seal{display:inline-flex;gap:8px;flex:none;align-self:center}
+.seal span{border:1.5px solid var(--gold);border-radius:6px;padding:4px 12px;font-size:15px;letter-spacing:.2em;background:#fffaf0;box-shadow:inset 0 0 0 2px #fff}
+/* 乙：神龕 */
+.shrine{position:absolute;left:12px;right:12px;top:calc(var(--st) + 52px);bottom:calc(var(--sb) + 76px);display:grid;grid-template:repeat(4,1fr)/repeat(3,1fr);gap:9px}
+.nic{position:relative;border-radius:46px 46px 10px 10px;background:linear-gradient(#f6eeda,#fffcf3 60%,#eadfc4);box-shadow:0 0 0 1.5px var(--gold),inset 0 10px 18px #5a431c33;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;overflow:hidden}
+.nic .fig{position:absolute;left:6%;width:88%;top:6px;height:calc(100% - 30px);object-fit:cover;object-position:50% 0;filter:grayscale(1) sepia(.2) brightness(1.25) contrast(.85)}
+.nic span{position:relative;width:100%;text-align:center;font-size:14px;letter-spacing:.15em;background:#fffbf0e6;border-top:1px solid var(--gold);padding:2px 0 3px}
+.nic.none{opacity:.5}.nic.none::after{content:"";width:30px;height:8px;border-radius:4px;background:#c9bb98;margin-bottom:16px}
+.nic.ready .fig{filter:brightness(0) invert(86%) sepia(45%) saturate(500%) drop-shadow(0 0 8px #ffdf80)}.nic.ready{box-shadow:0 0 0 2px #f0c95e,0 0 18px #ffe08a}
+.one{position:absolute;left:8%;right:8%;top:calc(var(--st) + 46px);bottom:calc(var(--sb) + 100px)}
+.one .statue{height:100%}
+.leaf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:var(--st) 28px calc(var(--sb) + 90px);text-align:center}
+.leaf .ico{width:min(44vw,190px);height:min(44vw,190px);object-fit:contain;filter:drop-shadow(0 8px 6px #4a3a1c55)}
+.leaf .big{font-size:86px;line-height:1}.leaf .unit{font-size:20px;letter-spacing:.3em}.leaf h3{margin:0;font-size:24px;letter-spacing:.4em;text-indent:.4em}
+.leaf .tl{align-items:flex-start;gap:12px}.leaf .ev .ico{width:34px;height:34px;filter:none}
+.dots{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 76px);display:flex;justify-content:center;gap:9px}.dots i{width:8px;height:8px;border-radius:50%;background:#b9a97f66}.dots i.y{background:var(--gold)}
+.tag{position:absolute;left:var(--sl);top:var(--st);display:flex;align-items:center;gap:10px}
+/* 立像分鏡 */
+.rite{background:#141b21;color:#f0e6cc}
+.rite .act .btn{color:var(--ink)}.rite .act .take{display:none}.rite[data-shot="4"] .take{display:inline-flex}.rite[data-shot="4"] .skip{display:none}
+.stagebox{position:absolute;left:50%;top:var(--st);bottom:calc(var(--sb) + 100px);width:min(84vw,52vh);transform:translateX(-50%);color:var(--ink)}
+.stagebox .statue{height:100%}
+.rite .shaft{opacity:0;transition:opacity 2s}.rite[data-shot] .shaft{opacity:.32}.rite[data-shot="0"] .shaft{opacity:0}
+.rite .obj{position:absolute;left:50%;bottom:66px;width:46%;transform:translateX(-50%);opacity:0;transition:opacity 1.2s;filter:drop-shadow(0 8px 6px #000a)}.rite[data-shot="2"] .obj{opacity:1}
+.rite .fig{clip-path:inset(100% 0 0 0);transition:clip-path 3s ease-in-out}.rite[data-shot="3"] .fig,.rite[data-shot="4"] .fig{clip-path:inset(0)}
+.rite .ped b,.rite .ped small{clip-path:inset(0 100% 0 0);transition:clip-path 2s ease-in}.rite[data-shot="4"] .ped b,.rite[data-shot="4"] .ped small{clip-path:inset(0)}
+.rite.cut *{transition:none!important}
+@media (orientation:landscape){
+ .gal{top:24px;bottom:calc(var(--sb) + 0px)}.gal .statue{width:52vh;bottom:4px}
+ .life{flex-direction:row;padding:12px var(--sr) 0 calc(var(--sl) + 62px);gap:24px}.life>.statue{height:calc(100% - 20px);width:30%}
+ .scroll{padding-bottom:calc(var(--sb) + 70px)}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:4px 0 6px}.stat .ico{width:30px;height:30px}.stat b{font-size:22px}
+ .shrine{grid-template:repeat(2,1fr)/repeat(6,1fr);left:calc(var(--sl) + 66px);right:var(--sr);top:calc(var(--st) + 44px);bottom:var(--sb)}
+ .one{left:25%;right:25%;top:14px;bottom:var(--sb)}
+ .leaf{flex-direction:row;flex-wrap:wrap;align-content:center;gap:10px 30px;padding:40px 150px calc(var(--sb) + 34px)}.leaf .ico{width:130px;height:130px}.leaf h3{width:100%;font-size:20px}.leaf .big{font-size:70px}.leaf .tl{gap:4px}.leaf .ev .ico{width:24px;height:24px}
+ .dots{bottom:calc(var(--sb) + 16px)}
+ .stagebox{top:10px;bottom:var(--sb);width:62vh}
+}
+</style></head><body><div class="app"></div>
+<script id="imgs" type="application/json">{"room":"C/gov_library@900","hall":"C/gov_dais@900",
+"a":"B/zhao_yun_bust@420","b":"B/ma_yun_lu_bust@420","c":"B/xiao_qiao_bust@420","d":"B/huang_zhong_bust@420","e":"B/lu_ling_qi_bust@420",
+"spear":"S/spear_drill","brush":"S/calligraphy","herb":"S/herbal","bow":"S/archery","flute":"S/flute",
+"war":"E/warfare","gov":"E/domestic_affairs","dip":"E/diplomacy","edu":"E/strategy","home":"E/gift","wed":"E/marriage_alliance","meet":"E/meeting","flag":"E/military_recruitment","farm":"E/agriculture","cast":"E/construction",
+"zl":"Q/zhao_yun_qhead@128","hz":"Q/huang_zhong_qhead@128","hy":"Q/huang_yue_ying_qhead@128","gn":"Q/gan_ning_qhead@128","dq":"Q/da_qiao_qhead@128"}</script>
+<script src="kit.js"></script>
+<script>
+// 展示用假資料：非史實（培育或開局產生）的人物。立繪是倉庫現有圖暫代。
+// ev＝[季,圖,事]，最多 8 格；沒有紀錄的欄位就不放，畫面整行不顯示。
+const F=[
+{n:'承安',art:'a',title:'白袍少將',born:3,died:44,keep:'spear',seal:['征戰','育才'],kin:['趙雲之子','zl'],
+ st:[['出戰',46,'場','war'],['勝',33,'場','flag'],['敗',13,'場','war'],['擊破',132,'隊','war','約 6,600 人'],['單挑勝',9,'次','flag'],['子女',3,'人','home'],['出師弟子',2,'人','edu']],
+ ev:[[19,'flag','初次出戰'],[23,'war','單挑得勝第一回'],[27,'wed','成親'],[30,'home','長子出生'],[36,'edu','第一位弟子出師'],[41,'war','擊破第一百隊']],pupil:['甘寧','gn']},
+{n:'若寧',art:'b',title:'水渠娘子',born:6,died:50,keep:'brush',seal:['治理','外交'],kin:['黃月英之徒','hy'],
+ st:[['治理',31,'季','gov'],['外交',12,'次','dip'],['出戰',8,'場','war'],['追求',2,'人','wed'],['子女',1,'人','home'],['打工',17,'回','farm']],
+ ev:[[22,'gov','初任地方官'],[28,'cast','水渠落成'],[33,'dip','結盟成功'],[37,'wed','成親'],[44,'farm','大有之年']]},
+{n:'長風',art:'d',title:'百步老弓',born:1,died:39,keep:'bow',seal:['征戰'],kin:['黃忠之子','hz'],
+ st:[['出戰',61,'場','war'],['勝',40,'場','flag'],['敗',21,'場','war'],['擊破',104,'隊','war','約 5,200 人'],['子女',2,'人','home']],
+ ev:[[17,'flag','初次出戰'],[25,'war','守城不退'],[31,'war','擊破第一百隊']]}];
+const READY={n:'明月',art:'e',title:'持家良助',born:9,died:52,keep:'herb',seal:['持家','育才'],kin:['大喬之女','dq'],
+ st:[['子女',4,'人','home'],['出師弟子',2,'人','edu'],['打工',26,'回','farm'],['出戰',5,'場','war']],ev:[[25,'meet','初次當家'],[29,'wed','成親'],[32,'home','長女出生'],[40,'edu','弟子出師']]};
+const SLOTS=12;let built=false;const list=()=>built?[...F,READY]:F;
+const ped=p=>`<div class="ped">${p?`<b>${p.n}</b><small>${p.title}　${p.born}～${p.died} 季</small>`:''}</div>`;
+const statue=(p,cls='',extra='',tag='div',attr='')=>`<${tag} class="statue ${cls}" ${attr}>${extra}${p?img(p.art,'fig'):'<div class="fig"></div>'}${ped(cls==='ready'?{...p,title:'尚未立像'}:p)}</${tag}>`;
+const stat=([k,v,u,ic,sub])=>`<div class="stat" data-pc="panel">${img(ic,'ico')}<b data-v="${v}">0</b><small>${k}（${u}）</small>${sub?`<small>${sub}</small>`:''}</div>`;
+const evs=p=>`<div class="tl">${p.ev.slice(0,8).map(([s,ic,t])=>`<div class="ev"><i>第 ${s} 季</i>${img(ic,'ico')}<span>${t}</span></div>`).join('')}</div>`;
+const rollAll=s=>$$('[data-v]',s).forEach(e=>roll(e,0,+e.dataset.v,1100));
+const cntTag=()=>`<div class="btn capsule cnt" data-pc="capsule">${list().length}／${SLOTS} 座</div>`;
+let app;
+function rite(p,after){const o=document.createElement('div');o.className='ov rite';
+ o.innerHTML=`<div class="stagebox">${statue(p,'','<div class="shaft"></div>')}${img(p.keep,'obj')}</div><em class="tmp stamp2">暫代圖</em>${backBtn('')}<div class="act">${btn('sub','略過','','skip')}${btn('sub','看一生','','take')}</div>`;
+ app.append(o);skin(o);void o.offsetWidth;const pl=play(o,[200,3000,4000,4000]);
+ $('.back',o).onclick=()=>{pl.stop();setTimeout(()=>o.remove(),600)};$('.skip',o).onclick=()=>pl.skip();$('.take',o).onclick=()=>{if(pl.fresh())return;pl.stop();after();setTimeout(()=>o.remove(),600)}}
+const scr=(scene,id)=>`<section class="scr" id="${id}"></section>`;
+const bg=s=>`<div class="bg sc" data-bg="${s}"></div><div class="wash"></div>`;
+
+// ───────── 甲：雕像長廊，左右走；點一座看一生（往下看） ─────────
+function runA(a){app=a;let at=0;
+ a.innerHTML=lobbyScr('home','紀念堂','flag')+scr('','hall')+scr('','in');
+ const all=()=>[...F,built?READY:{...READY,wait:true},null];
+ function draw(){const s=$('#hall');s.innerHTML=bg('room')+`<div class="wt">名人紀念堂</div>${cntTag()}<div class="gal">${all().map((p,i)=>statue(p,!p?'vacant':p.wait?'ready':'','<div class="shaft"></div>','button',`data-i="${i}" aria-label="${p?p.n:'空台座'}"`)).join('')}</div>${backBtn('hBack')}<div class="act"></div><em class="tmp" style="position:absolute;left:var(--sl);top:calc(var(--st) + 34px);z-index:6">暫代圖</em>`;skin(s);
+  $('#hBack').onclick=()=>show('home');$$('.gal .statue').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;i!==at?go(i):act1()});swipe($('.gal'),d=>go(Math.max(0,Math.min(all().length-1,at+d))));go(at)}
+ const act1=()=>{const p=all()[at];if(!p)return;p.wait?rite(READY,()=>{built=true;draw();open(at)}):open(at)};
+ function go(i){at=i;$$('.gal .statue').forEach((e,j)=>{const o=j-i;e.classList.toggle('cur',!o);e.style.transform=`translateX(calc(-50% + ${o*80}%)) scale(${o?.7:1})`;e.style.transformOrigin='50% 100%';e.style.opacity=Math.abs(o)>1?0:o?.6:1;e.style.pointerEvents=Math.abs(o)>1?'none':'';e.style.zIndex=o?1:2});
+  const p=all()[i],act=$('#hall .act');act.innerHTML=!p?'':p.wait?btn('main','立像','go','glow'):btn('sub','看一生','go');skin(act);if(p)$('#go').onclick=act1}
+ function open(i){const p=all()[i],s=$('#in');s.innerHTML=bg('hall')+`<div class="life">${statue(p)}<div class="scroll"><div class="seal">${p.seal.map(x=>`<span>${x}</span>`).join('')}</div>
+   <h3>一生所為 <em class="tmp">示意</em></h3><div class="stats">${p.st.map(stat).join('')}</div><h3>大事 <em class="tmp">示意</em></h3>${evs(p)}<h3>牽絆 <em class="tmp">暫代圖</em></h3><div class="kin">${head(p.kin[1],p.kin[0])}${p.pupil?head(p.pupil[1],`弟子 ${p.pupil[0]}`):''}</div></div></div>${backBtn('iBack')}<div class="act">${btn('sub','下一位','nx')}</div>`;
+  skin(s);show('in');rollAll(s);$('#iBack').onclick=()=>{show('hall')};$('#nx').onclick=()=>{const n=list().length,k=(at+1)%n;go(k);open(k)}}
+ draw();$('#homeGo').onclick=()=>show('hall');show('hall')}
+
+// ───────── 乙：神龕一覽；單尊，一生一頁一件事 ─────────
+function runB(a){app=a;let at=0,k=0;
+ a.innerHTML=lobbyScr('home','紀念堂','flag')+scr('','hall')+scr('','in')+scr('','leafs');
+ function draw(){const s=$('#hall');s.innerHTML=bg('room')+`<div class="wt">名人紀念堂</div>${cntTag()}<em class="tmp" style="position:absolute;left:var(--sl);top:calc(var(--st) + 30px);z-index:6">暫代圖</em><div class="shrine">${[...Array(SLOTS)].map((_,i)=>{const p=list()[i]||(i===F.length&&!built?READY:null);const w=p===READY&&!built;return p?`<button class="nic ${w?'ready':''}" data-i="${i}">${img(p.art,'fig')}<span>${w?p.n+'・立像':p.n}</span></button>`:'<div class="nic none"></div>'}).join('')}</div>${backBtn('hBack')}`;skin(s);
+  $('#hBack').onclick=()=>show('home');$$('button.nic').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(i===F.length&&!built)rite(READY,()=>{built=true;draw();one(i);leaf(0)});else{one(i);show('in')}})}
+ function one(i){at=i;const p=list()[i],s=$('#in');s.innerHTML=bg('hall')+`<div class="one">${statue(p,'','<div class="shaft"></div>')}</div><div class="tag">${head(p.kin[1],p.kin[0])}<em class="tmp">暫代圖</em></div>${backBtn('iBack')}<div class="act">${btn('sub','看一生','go')}</div>`;skin(s);
+  $('#iBack').onclick=()=>show('hall');$('#go').onclick=()=>leaf(0);swipe($('.one'),d=>one((at+d+list().length)%list().length))}
+ function leaf(j){k=j;const p=list()[at],s=$('#leafs');
+  const L=[...p.st.map(([n,v,u,ic,sub])=>`<h3>${n}</h3>${img(ic,'ico')}<div><div class="big" data-v="${v}">0</div><div class="unit">${u}</div>${sub?`<div class="ph">${sub}</div>`:''}</div>`),
+   `<h3>大事</h3>${evs(p)}`,`<h3>${p.seal.join('・')}</h3>${img(p.keep,'ico')}<div>${head(p.kin[1],p.kin[0])}${p.pupil?`<div style="margin-top:10px">${head(p.pupil[1],`弟子 ${p.pupil[0]}`)}</div>`:''}<div class="ph" style="margin-top:12px">（生平一句待補）</div><em class="tmp">暫代圖</em></div>`];
+  const last=j===L.length-1;s.innerHTML=bg('hall')+`<div class="leaf">${L[j]}</div><div class="tag"><span class="head" style="width:44px;height:44px;overflow:hidden;border-radius:50%;box-shadow:0 0 0 1.5px var(--gold);background:#fffaf0"><img src="${src(p.art)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 0"></span><b style="font-size:20px;letter-spacing:.2em">${p.n}</b></div><em class="tmp stamp2">示意</em><div class="dots">${L.map((_,n)=>`<i class="${n===j?'y':''}"></i>`).join('')}</div>${backBtn('lBack')}<div class="act">${btn('sub',last?'回神龕':'下一頁','lx')}</div>`;skin(s);show('leafs');rollAll(s);
+  $('#lBack').onclick=()=>{one(at);show('in')};$('#lx').onclick=()=>last?(draw(),show('hall')):leaf(j+1);swipe($('.leaf'),d=>leaf(Math.max(0,Math.min(L.length-1,k+d))))}
+ draw();$('#homeGo').onclick=()=>show('hall');show('hall')}
+boot('③ 名人紀念堂',{a:{title:'雕像長廊',run:runA},b:{title:'神龕與單尊',run:runB}});
+</script></body></html>
