@@ -5,6 +5,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { isHallIdle, mayApplyHallOrientation } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { markSelfRedrawing, redrawsOnResize } from '../assets/scripts/ui/core/SelfRedrawingScreens';
+import { hostRebuildsInPlace } from '../assets/scripts/ui/core/OrientationSceneReload';
 
 const REDRAWING = new Set(['MissionDetailScreen', 'RewardScreen']);
 const redraws = (name: string): boolean => REDRAWING.has(name);
@@ -49,6 +50,18 @@ export function createDialogRotateGateSuite(): TestSuite {
         const life = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
         assert.contains(life, 'markSelfRedrawing(root);');
         assert.contains(life, 'this.h = cs.height;');
+    });
+    suite.test('新手引導框：在大廳開著時可就地重建；未開著或未設定就不重建', () => {
+        assert.isTrue(hostRebuildsInPlace(true, true, true));
+        assert.isFalse(hostRebuildsInPlace(true, false, true));
+        assert.isFalse(hostRebuildsInPlace(true, true, false));
+    });
+    suite.test('場景接線：引導框掛上後設為就地重建，重建完以目前步驟重套（不重置、不跳步）', () => {
+        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const panels = readFileSync(join(__dirname, '../assets/scripts/ui/core/LobbyOpeningPanels.ts'), 'utf8');
+        assert.contains(scene, 'tutorial.rebuildWhileVisible = true;');
+        assert.contains(scene, 'tutorial.onOrientationRebuilt = () => { this._getOpeningPanels().refreshOnboarding(); };');
+        assert.contains(panels, 'public get onboardingHost(): LobbyOpeningPanelHost | null {');
     });
     return suite;
 }

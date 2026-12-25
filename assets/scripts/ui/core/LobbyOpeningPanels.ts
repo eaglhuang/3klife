@@ -93,6 +93,11 @@ export class LobbyOpeningPanels {
         return nodes;
     }
 
+    /** The mounted onboarding tutorial host (null until mountOnboarding has finished) */
+    public get onboardingHost(): LobbyOpeningPanelHost | null {
+        return this._onboardingHost;
+    }
+
     public async mountOnboarding(): Promise<void> {
         this._onboarding = new OnboardingFlowController({
             // 結算畫面還開著時不出引導，避免疊在結算上（PROG-2-2236）
