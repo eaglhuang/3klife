@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>宿命轉蛋開獎 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf8ece6,#f5ecd6bf 50%,#e8dabaea)}
+.sc{filter:saturate(.55) brightness(1.1) blur(2px);inset:-6px}
+.wt{position:absolute;left:var(--sl);top:var(--st);font-size:22px;letter-spacing:.14em;z-index:5}
+.tag{position:absolute!important;right:var(--sr);top:var(--st);z-index:5}
+.tmp{font-style:normal;font-size:12px;letter-spacing:.1em;padding:1px 8px;border-radius:9px;background:#fffdf4d9;color:#6b5a34;box-shadow:0 0 0 1px var(--gold);white-space:nowrap}
+/* 牌 */
+.gc{position:relative;display:block;min-width:0;min-height:0;border-radius:12px;transition:transform .25s,filter .25s,opacity .25s}
+.gc i{font-style:normal}
+.gc .bk,.gc .fc{position:absolute;inset:0;border-radius:12px;overflow:hidden;transition:opacity 0s .2s}
+.gc .bk{background:radial-gradient(120% 90% at 50% 30%,#3d8595,#17485a 70%,#0f3442);box-shadow:0 0 0 1.5px var(--gold2),inset 0 0 0 4px #17485a,inset 0 0 0 5.5px var(--gold),0 6px 10px #3a2a1055;display:grid;place-items:center}
+.gc .bk i{width:52%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#ffe9a8;box-shadow:0 0 0 1.5px var(--gold2),inset 0 0 14px #ffe08a55}
+.gc .fc{opacity:0;background:linear-gradient(#fffef9,#eef4ee);box-shadow:0 0 0 1.5px var(--gold),0 6px 10px #3a2a1044}
+.gc.up .bk{opacity:0}.gc.up .fc{opacity:1}
+.gc.turn{animation:turn .4s ease-in-out}@keyframes turn{50%{transform:scaleX(.04) translateY(-6px)}}
+.fc img{position:absolute;left:0;width:100%;top:0;height:calc(100% - 34px);object-fit:cover;object-position:50% 8%}
+.fc b{position:absolute;left:0;right:0;bottom:15px;text-align:center;font-size:14px;letter-spacing:.08em;line-height:1.2;white-space:nowrap}
+.fc small{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;letter-spacing:.2em;color:var(--soft);line-height:1.2}
+.SR .fc{box-shadow:0 0 0 2px #3f9fae,0 0 12px #7fd6e0}
+.SSR .fc{box-shadow:0 0 0 2.5px #e3b53f,0 0 18px #ffd95e;background:linear-gradient(#fffdf0,#ffedb4)}
+.grid{position:absolute;left:16px;right:16px;top:calc(var(--st) + 48px);bottom:calc(var(--sb) + 86px);display:grid;grid-template:repeat(4,1fr)/repeat(6,1fr);gap:12px}
+.grid .gc{grid-column:span 2}.grid .gc:last-child{grid-column:3/5}
+.grid.pick .gc:not(.sel){opacity:.92}.gc.sel{transform:translateY(-6px) scale(1.06);filter:drop-shadow(0 0 10px #ffd45c);z-index:2}
+/* 乙：中央一張＋上方收牌列 */
+.tray{position:absolute;left:12px;right:12px;top:calc(var(--st) + 44px);display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:52px;gap:7px}
+.tray .gc b{bottom:1px;font-size:10px;letter-spacing:0;background:#fffdf4e6;bottom:0;padding:1px 0}.tray .fc img{height:100%}.tray .fc small{display:none}.tray .bk i{display:none}
+.one{position:absolute;left:50%;top:calc(var(--st) + 172px);bottom:calc(var(--sb) + 96px);aspect-ratio:.7;max-width:80vw;transform:translateX(-50%)}
+.one .gc{width:100%;height:100%}.one .fc img{height:calc(100% - 74px)}.one .fc b{font-size:28px;bottom:30px}.one .fc small{font-size:15px;bottom:9px}.one .bk i{font-size:52px}
+.left{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 74px);text-align:center;font-size:14px;color:var(--soft);letter-spacing:.2em}
+.deal .grid,.deal .one{cursor:pointer}
+.hint{position:absolute;left:var(--sl);top:calc(var(--st) + 28px);font-size:13px;letter-spacing:.2em;color:var(--soft)}
+/* 最高獎全螢幕亮相 */
+.big{background:radial-gradient(110% 70% at 50% 42%,#2c5a6b,#0b2833);color:#fff6dd;cursor:pointer}
+.big .beam{position:absolute;left:50%;top:-4%;width:150%;height:90%;transform:translateX(-50%);background:linear-gradient(#fff8d8aa,#ffe08a00 90%);clip-path:polygon(40% 0,60% 0,90% 100%,10% 100%);animation:beam .8s ease-out}@keyframes beam{from{opacity:0}}
+.big .fig{position:absolute;left:0;right:0;top:var(--st);height:calc(100% - var(--st) - var(--sb) - 150px);width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 18px #ffd95e99);-webkit-mask-image:linear-gradient(#000 72%,#0000 98%);mask-image:linear-gradient(#000 72%,#0000 98%);animation:rise .7s cubic-bezier(.2,1.3,.4,1) .15s backwards}@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.85)}}
+.big .nm{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 56px);text-align:center;animation:rise .6s .55s backwards}
+.big .nm small{display:block;font-size:18px;letter-spacing:.6em;text-indent:.6em;color:#ffe9a8}.big .nm b{font-size:52px;letter-spacing:.3em;text-indent:.3em}
+.big p{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 26px);margin:0;text-align:center;font-size:14px;opacity:.75}
+/* 定下 */
+.lockin{background:#fbf5e6}
+.lockin .gc{position:absolute;left:50%;top:calc(var(--st) + 40px);bottom:calc(var(--sb) + 130px);aspect-ratio:.7;max-width:82vw;transform:translateX(-50%)}
+.lockin .fc img{height:calc(100% - 74px)}.lockin .fc b{font-size:28px;bottom:30px}.lockin .fc small{font-size:15px;bottom:9px}
+.lockin h2{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 76px);margin:0;text-align:center;font-size:24px;letter-spacing:.4em;text-indent:.4em;animation:rise .6s .3s backwards}
+@media (orientation:landscape){
+ .grid{left:calc(var(--sl) + 66px);right:calc(var(--sr) + 156px);top:calc(var(--st) + 36px);bottom:var(--sb);grid-template:repeat(2,1fr)/repeat(5,1fr);gap:12px}
+ .grid .gc,.grid .gc:last-child{grid-column:auto}
+ .tray{left:calc(var(--sl) + 56px);right:auto;width:250px;top:calc(var(--st) + 42px);grid-auto-rows:54px}
+ .one{left:auto;right:calc(var(--sr) + 150px);top:14px;bottom:var(--sb);transform:none;max-width:calc(100vw - 500px)}
+ .left{left:calc(var(--sl) + 56px);right:auto;width:250px;bottom:calc(var(--sb) + 8px)}
+ .act{flex-direction:column;align-items:flex-end}.act .btn.main,.act .btn.sub{min-width:112px}
+ .big .fig{left:0;width:58%;top:8px;height:calc(100% - 8px)}.big .nm{left:52%;bottom:44%}.big p{left:52%}
+ .lockin .gc{top:14px;bottom:var(--sb);left:36%}.lockin h2{left:52%;bottom:48%}
+ .hint{left:auto;right:var(--sr)}
+}
+@media (orientation:landscape) and (max-width:700px){.tray{width:180px;gap:4px;grid-auto-rows:46px}.left{width:180px}}
+</style></head><body><div class="app"></div>
+<script id="imgs" type="application/json">{"room":"C/gov_dais@900",
+"zhao_yun":"B/zhao_yun_bust@460","lu_bu":"B/lu_bu_bust@460","zhuge_liang":"B/zhuge_liang_bust@460",
+"zhang_fei":"B/zhang_fei_bust@300","huang_zhong":"B/huang_zhong_bust@300","gan_ning":"B/gan_ning_bust@300","zhang_liao":"B/zhang_liao_bust@300","taishi_ci":"B/taishi_ci_bust@300","ma_chao":"B/ma_chao_bust@300","guan_yu":"B/guan_yu_bust@300",
+"cheng_yu":"B/cheng_yu_bust@300","jia_xu":"B/jia_xu_bust@300","xun_yu":"B/xun_yu_bust@300","zhang_he":"B/zhang_he_bust@300","da_qiao":"B/da_qiao_bust@300","xiao_qiao":"B/xiao_qiao_bust@300","cai_yan":"B/cai_yan_bust@300","zhen_ji":"B/zhen_ji_bust@300"}</script>
+<script src="kit.js"></script>
+<script>
+// 展示用假資料。品級名稱照 destiny-gacha-rarity.json（名將／精銳／良才），誰是哪一級是示意。
+// 規則照 DestinyGacha：十連一次、十張不重複、重抽免費不限次、選一位定下後鎖住。
+const NAME={zhao_yun:'趙雲',lu_bu:'呂布',zhuge_liang:'諸葛亮',zhang_fei:'張飛',huang_zhong:'黃忠',gan_ning:'甘寧',zhang_liao:'張遼',taishi_ci:'太史慈',ma_chao:'馬超',guan_yu:'關羽',cheng_yu:'程昱',jia_xu:'賈詡',xun_yu:'荀彧',zhang_he:'張郃',da_qiao:'大喬',xiao_qiao:'小喬',cai_yan:'蔡琰',zhen_ji:'甄姬'};
+const TIER={SSR:'名將',SR:'精銳',R:'良才'};
+// 每組最後一張是最高獎
+const HANDS=[['cheng_yu:R','da_qiao:R','zhang_fei:SR','jia_xu:R','cai_yan:R','gan_ning:SR','xun_yu:R','zhang_he:R','huang_zhong:SR','zhao_yun:SSR'],
+ ['xiao_qiao:R','zhen_ji:R','ma_chao:SR','cheng_yu:R','zhang_he:R','taishi_ci:SR','da_qiao:R','jia_xu:R','zhang_liao:SR','lu_bu:SSR'],
+ ['jia_xu:R','xun_yu:R','guan_yu:SR','cai_yan:R','xiao_qiao:R','huang_zhong:SR','zhen_ji:R','cheng_yu:R','ma_chao:SR','zhuge_liang:SSR']].map(h=>h.map(s=>{const[k,r]=s.split(':');return{k,r}}));
+let app,V,round=0,phase='idle',n=0,sel=-1,timer=0,bigTimer=0,opened=0,last=0;
+const hand=()=>HANDS[round%HANDS.length];
+let armed=0;const arm=()=>armed=performance.now()+700,hot=()=>performance.now()<armed; // 按鈕剛換功能時不收點擊
+const face=c=>`<i class="bk"><i>命</i></i><i class="fc">${img(c.k)}<b>${NAME[c.k]}</b><small>${TIER[c.r]}</small></i>`;
+const card=(c,i,tag='button')=>`<${tag} class="gc ${c.r}" data-i="${i}" aria-label="第 ${i+1} 張">${face(c)}</${tag}>`;
+const stop=()=>{clearTimeout(timer);clearTimeout(bigTimer)};
+const flip=(e,anim=true)=>{if(!e||e.classList.contains('up'))return;if(anim)e.classList.add('turn');e.classList.add('up')};
+const later=ms=>{clearTimeout(timer);timer=setTimeout(next,ms)};
+
+function lobby(){stop();$('.big')?.remove();show('home')}
+function page(){const s=$('#play');
+ s.innerHTML=`<div class="bg sc" data-bg="room"></div><div class="wash"></div><div class="wt">宿命轉蛋</div><em class="tmp tag">示意・暫代圖</em>${V==='a'?`<div class="grid">${hand().map((c,i)=>card(c,i)).join('')}</div>`:phase==='pick'?`<div class="grid">${hand().map((c,i)=>card(c,i)).join('')}</div>`:`<div class="tray">${hand().map((c,i)=>card(c,i,'span')).join('')}</div><div class="one"></div><div class="left"></div>`}${backBtn('bk')}<div class="act"></div>`;
+ skin(s);$('#bk').onclick=lobby;
+ if(phase==='pick')picking();
+ else{$$('.gc',s).forEach((e,i)=>{if(i<n)flip(e,false)});if(V==='b')centre();buttons();const tap=$('.grid,.one',s);tap.onclick=()=>{if(phase==='deal'&&performance.now()-last>140)next()}}
+ s.classList.toggle('deal',phase==='deal');show('play')}
+function buttons(){const a=$('#play .act');a.innerHTML=phase==='idle'?btn('main','十連','start','glow'):phase==='deal'?btn('sub','全部略過','all'):'';skin(a);
+ $('#start')&&($('#start').onclick=start);$('#all')&&($('#all').onclick=skipAll)}
+// 乙：中央那張
+function centre(){const o=$('#play .one');if(!o)return;const i=Math.max(0,n-1),c=hand()[i];o.innerHTML=card(c,i,'div');const e=$('.gc',o);if(n)flip(e,false);$('#play .left').textContent=phase==='idle'?'':`${n}／10`}
+function start(){if(phase!=='idle'||hot())return;arm();phase='deal';n=0;last=performance.now();page();later(250)}
+// 翻下一張；第十張（最高獎）先全螢幕亮相
+function next(){if(phase!=='deal')return;clearTimeout(timer);last=performance.now();
+ if(n>=9){big();return}
+ const i=n++;flip($(`#play ${V==='a'?'.grid':'.tray'} .gc[data-i="${i}"]`));
+ if(V==='b'){const o=$('#play .one'),c=hand()[i];o.innerHTML=card(c,i,'div');const e=$('.gc',o);void e.offsetWidth;flip(e);$('#play .left').textContent=`${n}／10`}
+ later(V==='a'?430:750)}
+function big(){phase='big';const c=hand()[9],o=document.createElement('div');o.className='ov big';
+ o.innerHTML=`<div class="beam"></div><canvas class="dust"></canvas>${img(c.k,'fig')}<div class="nm"><small>${TIER[c.r]}</small><b>${NAME[c.k]}</b></div><p>點一下收入</p>`;app.append(o);void o.offsetWidth;o.classList.add('on');
+ dust($('.dust',o),80,true,[innerWidth/2,innerHeight*.55,innerWidth*.7]);const t0=performance.now();o.onclick=()=>{if(performance.now()-t0>450)land()};bigTimer=setTimeout(land,2300)}
+function land(){if(phase!=='big')return;stop();const o=$('.big');o.onclick=null;o.classList.remove('on');o.style.pointerEvents='none';setTimeout(()=>o.remove(),500);finish()}
+// 全部略過：其餘直接翻開，最高獎仍亮相（再點一下就收入）
+function skipAll(){if(phase!=='deal'||hot())return;stop();n=9;$$(`#play ${V==='a'?'.grid':'.tray'} .gc`).forEach(e=>+e.dataset.i<9&&flip(e,false));if(V==='b')centre();$('#play .act').innerHTML='';big()}
+function finish(){stop();arm();n=10;phase='pick';sel=-1;if(V==='b'){page();return}$$('#play .grid .gc').forEach(e=>flip(e));$('#play').classList.remove('deal');picking()}
+function picking(){const g=$('#play .grid');g.classList.add('pick');$$('.gc',g).forEach(e=>{flip(e,false);e.classList.toggle('sel',+e.dataset.i===sel);e.onclick=()=>{sel=+e.dataset.i;picking()}});
+ $('#play .hint')?.remove();if(sel<0)$('#play').insertAdjacentHTML('beforeend','<div class="hint">點一位定下</div>');
+ const a=$('#play .act');a.innerHTML=btn('sub','重抽','re')+(sel<0?'':btn('main','定下','ok','glow'));skin(a);
+ $('#re').onclick=()=>{if(hot())return;armed=0;round++;phase='idle';n=0;sel=-1;page();start()};$('#ok')&&($('#ok').onclick=lock)}
+function lock(){if(phase!=='pick'||sel<0||hot())return;arm();phase='locked';const c=hand()[sel],o=document.createElement('div');o.className='ov lockin';
+ o.innerHTML=`${card(c,sel,'div')}<h2>就此定下</h2><canvas class="dust"></canvas><div class="act">${btn('main','啟程','go','glow')}</div>`;app.append(o);skin(o);flip($('.gc',o),false);void o.offsetWidth;o.classList.add('on');
+ dust($('.dust',o),60,true,[innerWidth/2,innerHeight*.5,innerWidth*.6]);$('#go').onclick=()=>{if(hot())return;o.remove();lobby()}}
+function run(v){return a=>{app=a;V=v;a.innerHTML=lobbyScr('home','宿命轉蛋','')+'<section class="scr" id="play"></section>';skin();
+ $('#homeGo').onclick=()=>{if(phase==='locked'){phase='idle';n=0;sel=-1;round++}else if(phase==='big'){phase='deal';n=9}arm();page();if(phase==='deal')later(500)};page()}}
+boot('⑦ 宿命轉蛋開獎',{a:{title:'十牌翻開',run:run('a')},b:{title:'一張一張',run:run('b')}});
+</script></body></html>
