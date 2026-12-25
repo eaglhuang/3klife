@@ -4,6 +4,7 @@
 import { Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import type { FestivalArt, FestivalDecorItem } from '../LifeFestival';
+import { LANTERN_RIDDLE_ART } from './LifeRiddleArt';
 import { newUiNode } from './LifeUiKit';
 
 const ART: Readonly<Record<FestivalArt, string>> = {
@@ -16,7 +17,7 @@ const ART: Readonly<Record<FestivalArt, string>> = {
 const ABOVE: readonly string[] = ['MapWeatherFx', 'Names', 'BuildingSigns', 'LongStreetPlates', 'PasserbyTalk', 'Actors'];
 
 export class LifeFestivalDecor {
-    private readonly keeper = new ArtRefKeeper<SpriteFrame>(Object.keys(ART).length);
+    private readonly keeper = new ArtRefKeeper<SpriteFrame>(Object.keys(ART).length + Object.keys(LANTERN_RIDDLE_ART).length);
 
     public mount(world: Node, items: readonly FestivalDecorItem[]): Node {
         const root = newUiNode('FestivalDecor', world);
@@ -36,9 +37,14 @@ export class LifeFestivalDecor {
 
     /** 在 node 上掛一張節慶圖（底邊置中）；入口鈕也用它 */
     public paint(node: Node, art: FestivalArt, w: number, h: number): void {
-        this.load(art, (frame) => {
+        this.paintPath(node, ART[art], w, h);
+    }
+
+    /** 同上，給燈謎謎面圖用；路徑結尾照匯入型別 */
+    public paintPath(node: Node, path: string, w: number, h: number): void {
+        this.load(path, (frame) => {
             if (!node.isValid) return;
-            this.keeper.adopt(ART[art], frame);
+            this.keeper.adopt(path, frame);
             const sprite = node.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.spriteFrame = frame;
@@ -50,12 +56,12 @@ export class LifeFestivalDecor {
 
     public release(): void { this.keeper.releaseAll(); }
 
-    private load(art: FestivalArt, done: (frame: SpriteFrame) => void): void {
-        if (art !== 'flag') {
-            resources.load(ART[art], SpriteFrame, (err, frame) => { if (!err && frame) done(frame); });
+    private load(path: string, done: (frame: SpriteFrame) => void): void {
+        if (!path.endsWith('/texture')) {
+            resources.load(path, SpriteFrame, (err, frame) => { if (!err && frame) done(frame); });
             return;
         }
-        resources.load(ART[art], Texture2D, (err, tex) => {
+        resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex) return;
             const frame = new SpriteFrame();
             frame.texture = tex;

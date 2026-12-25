@@ -5,7 +5,13 @@ import { TestSuite, assert } from './TestRunner';
 import { FESTIVAL_ACTS, FESTIVAL_WEATHER, festivalDecor, lifeFestivalOf } from '../assets/scripts/ui/life/LifeFestival';
 import {
     FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RIDDLES, festivalButtons, festivalOutcome, festivalRound, petalAt, riddlesOfYear,
+    FESTIVAL_WHY_SEC, festivalStageCenter, festivalWhyRect, HELD_RIDDLE_IDS, LANTERN_RIDDLES, pickRiddle, playableRiddles,
 } from '../assets/scripts/ui/life/LifeFestivalPlay';
+import { LANTERN_RIDDLE_ART, LANTERN_RIDDLE_KEYS } from '../assets/scripts/ui/life/cocos/LifeRiddleArt';
+import type { RiddleArt } from '../assets/scripts/ui/life/cocos/LifeRiddleArt';
+import riddleRequests from '../i18n-requests/life-riddles-1225.json';
+import * as fs from 'fs';
+import * as path from 'path';
 
 type State = { seasonIndex: number; seatId: string | null; gameYear?: number; slotSeq?: number };
 // 畫面檔用 require 載入，免得把 cc 替身拉進型別檢查
@@ -65,6 +71,79 @@ export function createLifeFestivalSuite(): TestSuite {
             const round = festivalRound('fest_sp_1', 1, 1, () => roll);
             assert.equals(riddlesOfYear(1)[1].answer, round.options[round.answer]);
             assert.equals(3, new Set(round.options).size);
+        }
+    });
+
+    /** 每個圖示都假裝有圖 */
+    const allArt: Record<string, RiddleArt> = {};
+    for (const r of LANTERN_RIDDLES) for (const i of r.icons) allArt[i] = { path: 'x', copies: 1 };
+
+    suite.test('題庫燈謎：扣住題與缺圖題不出；可出題不足 2 題退回舊題', () => {
+        assert.equals(30, LANTERN_RIDDLES.length);
+        assert.equals(30 - HELD_RIDDLE_IDS.length, playableRiddles(allArt).length);
+        assert.equals(true, playableRiddles(allArt).every((r) => HELD_RIDDLE_IDS.indexOf(r.id) < 0));
+        assert.equals(true, playableRiddles().every((r) => r.icons.every((i) => !!LANTERN_RIDDLE_ART[i])));
+        const one = LANTERN_RIDDLES[0];
+        const art: Record<string, RiddleArt> = {};
+        for (const i of one.icons) art[i] = allArt[i];
+        assert.equals(1, playableRiddles(art).length);
+        const old = festivalRound('fest_sp_1', 1, 0, () => 0, '', art);
+        assert.equals(undefined, old.riddle);
+        assert.equals(true, old.clue.length > 0);
+    });
+
+    suite.test('抽題不和上一題連續重複', () => {
+        const bank = playableRiddles(allArt);
+        for (const list of [bank, bank.slice(0, 2)]) {
+            for (const last of list) {
+                for (const roll of [0, 0.5, 0.999]) assert.equals(false, pickRiddle(list, last.id, () => roll).id === last.id);
+            }
+        }
+        let last = '';
+        for (let n = 0; n < 40; n++) {
+            const id = festivalRound('fest_sp_1', 1, n, () => (n % 3) / 3, last, allArt).riddle!.id;
+            assert.equals(false, id === last);
+            last = id;
+        }
+    });
+
+    suite.test('答案在按鈕上、答完有解釋卡且不蓋按鈕列以下；鍵與中文都在請求檔', () => {
+        const zh = new Map(riddleRequests.requests.map((r) => [r.key, r.zhTW]));
+        assert.equals(riddleRequests.requests.length, zh.size, '鍵不重複');
+        for (const q of LANTERN_RIDDLES) {
+            const keys = LANTERN_RIDDLE_KEYS[q.id];
+            assert.equals([...q.options, q.why].join('|'), keys.map((k) => zh.get(k)).join('|'));
+        }
+        for (const roll of [0, 0.5, 0.99]) {
+            const round = festivalRound('fest_sp_1', 1, 0, () => roll, '', allArt);
+            const q = LANTERN_RIDDLES.find((r) => r.id === round.riddle!.id)!;
+            assert.equals(q.answer, round.riddle!.options[round.answer].zh);
+            assert.equals(q.why, round.riddle!.why.zh);
+        }
+        assert.equals(true, FESTIVAL_WHY_SEC >= 4);
+        for (const [w, h] of [[390, 844], [720, 1280], [1280, 720]]) {
+            const bottom = -h * 0.35;
+            const r = festivalWhyRect(w, h, bottom);
+            assert.equals(true, r.x >= -w / 2 && r.x + r.w <= w / 2 && r.y >= bottom);
+            assert.equals(true, r.y + r.h <= festivalStageCenter(h).y - Math.min(w, h) * 0.21, '不壓大圖示');
+            // 最長的解釋換行後放得下
+            const font = Math.round(Math.min(w, h) * 0.045);
+            const perLine = Math.floor((r.w - font * 1.2) / font);
+            const longest = Math.max(...LANTERN_RIDDLES.map((q) => q.why.length));
+            assert.equals(true, Math.ceil(longest / perLine) * font * 1.3 <= r.h);
+        }
+        const view = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/life/cocos/LifeFestivalGame.ts'), 'utf8');
+        assert.equals(true, view.includes('this.showWhy(round.riddle.why'));
+    });
+
+    suite.test('對照表的圖檔都存在，結尾和匯入型別相符', () => {
+        for (const name of Object.keys(LANTERN_RIDDLE_ART)) {
+            const res = LANTERN_RIDDLE_ART[name].path;
+            const cut = res.lastIndexOf('/');
+            const file = path.join(process.cwd(), 'assets/resources', `${res.slice(0, cut)}.png`);
+            assert.equals(true, fs.existsSync(file), res);
+            const meta = JSON.parse(fs.readFileSync(`${file}.meta`, 'utf8')) as { subMetas: Record<string, { name: string }> };
+            assert.equals(true, Object.keys(meta.subMetas).some((k) => meta.subMetas[k].name === res.slice(cut + 1)), res);
         }
     });
 
