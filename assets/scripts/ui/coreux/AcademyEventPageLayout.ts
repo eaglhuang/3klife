@@ -95,7 +95,7 @@ export function academyEventPageScreen(
         shadowPath: view.studentShadow, bright: 1, fit: 'contain', x: left, y: cy, w: iw, h: heroH,
     });
 
-    if (hasHint) label(view.hint, 16, { x: left, y: hintY, w: iw, h: HINT_H }, SKIN.dim);
+    if (hasHint) label(view.hint, 16, { x: left, y: hintY, w: iw, h: HINT_H }, SKIN.ink);
 
     // 兩顆大鈕左右並排
     const bw = (iw - GAP) / 2;
