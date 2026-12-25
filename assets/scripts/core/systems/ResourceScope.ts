@@ -68,7 +68,8 @@ export interface ResourceScope {
      * 回 null＝載完前範圍已關（已代為歸還）。載入失敗 reject。
      */
     load<T = unknown>(path: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<T> | null>;
-    /** 整個目錄一起借（序列幀、分包音效）；一個 Lease 代表整包 */
+    /** 整個目錄一起借（序列幀、分包音效、語系分檔）；一個 Lease 代表整包。
+     *  元素是引擎資產本身（有 name）；json 目錄給的是 JsonAsset，資料在 .json（和單檔 load 不同） */
     loadDir<T = unknown>(dir: string, kind: ResKind, opts?: ResLoadOpts): Promise<Lease<T[]> | null>;
     /** 打包裡有沒有這個資源（不載入）；分包尚未載入時回 false */
     has(path: string, kind: ResKind, opts?: ResLoadOpts): boolean;

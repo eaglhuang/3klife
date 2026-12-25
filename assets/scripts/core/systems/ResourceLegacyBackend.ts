@@ -78,7 +78,8 @@ async function loadOwned(req: AssetRequest): Promise<LoadedAsset> {
             const assets: Asset[] = req.dir ? result.slice() : [result];
             assets.forEach((a) => a.addRef());
             return {
-                asset: req.dir ? assets.map((a) => assetOf(req, a)) : assetOf(req, result),
+                // 整目錄給引擎資產本身（保留 name；json 是 JsonAsset）
+                asset: req.dir ? assets.slice() : assetOf(req, result),
                 dispose: () => assets.forEach((a) => a.decRef()),
             };
         } catch (error) {
