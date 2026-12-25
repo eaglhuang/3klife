@@ -67,6 +67,31 @@
 - 「查過有擋住」的項目沒有逐行覆核。
 - `aff1642871` 之後的提交（含 `f646f5a08`）沒有重掃。
 
+## 第二批：結義堂、俸祿賞賜、征伐、太守府升級、天命商店、直式百寶閣
+
+基準 `7f012b39f0`，node 假資料＋假時鐘，沒有在引擎或實機點過；未另派人覆核行號（重現檔本人重跑過，全過）。
+這四支是「量測」型：全綠＝現況如上。同一筆交易扣兩次且手指按得出來的：**本範圍沒有查到**。
+
+| 項目 | 檔案:行號 | 結果 | 建議（約幾行） |
+|--|--|--|--|
+|擺酒一按即扣，沒確認沒忙碌鎖|`ui/scenes/LobbyScene.ts:4376`、`ui/core/OathHallController.ts:185`|0/350ms 扣 **2 瓶杜康佳釀**；好感滿了第二瓶加 0 照扣。無貨幣售價，金額算不出|用 `ConfirmGate`（約 10）；加 0 時拒絕（約 3～5）|
+|征伐出征：寬 ≥1950（高 1080）橫式，確認鈕壓到主鈕上緣|`ui/coreux/CampaignPage.ts:89-118`|2340x1080 快按兩下直接出征：次數 -1、交情 -50；1920x1080 不會。安全區內縮沒算|開窗 500ms 內不收 yes（約 3），或移開確認窗|
+|天命商店兩段確認只隔 500ms（設計行為，供裁決）|`ui/core/DestinyShopController.ts:94,154`|0/600ms 用掉 1 次資格（200 抽）；0/350ms 不會|要一致可改 800（1 行）|
+|割袍一按即生效（供裁決，不涉及錢）|`ui/scenes/LobbyScene.ts:4378`、`ui/core/OathHallController.ts:203`|連按不重複，但誤觸即成立|加確認（約 10）|
+|欠薪送禮（只有程式重入）|`core/managers/GameSession.ts:9576`|同一 tick 兩次扣 2 件成品；按鈕路徑只扣 1|await 前先佔位（約 4）|
+
+查過沒問題：結盟、太守府升級（確認一次扣 4000 金＋1000 糧，不重扣）、直式百寶閣六樣商品。
+「俸祿賞賜」可按的入口只找到欠薪送禮，沒有找到領季俸的按鈕。
+
+重現檔：`OathHall`、`CampaignGovernor`、`ShopChooseDestiny`、`PayrollGift`（後接 `DoubleClick.repro.ts`），在 `7f012b39f0` 跑。
+
+## 在 `test/stack-1226-c` @ `7c18202897` 的狀態
+
+- **換季修正 `9bfdd8ed2` 與大牢修正 `7f012b39f0` 不在這個分支**，要併入。
+- 已修：俘虜雙重確認；極速決戰重複扣軍令狀（「跳過」獨立成鈕；重現檔要改呼叫 `_onAutoBattleSkip`、假物件補 `stop`／`setDelegateEnabled` 才量得到）。
+- 還在：SeasonDefense、SeasonAdvance、PrisonRecruit、DiplomacyGift、MercenaryHire、TournamentEntry；只有程式重入的 MarketBuy、PlayerList、MercenaryBondWine。
+- 行為紀錄（現況沒變）：GemSpend、AcademyHall、ListBackfill 與本批四支。
+
 ## 重現檔怎麼跑
 
 重現檔對的是 `aff1642871` 的程式，要在該提交的 worktree 跑（紅＝重現成功；「量測」類全綠代表記錄現況）：
