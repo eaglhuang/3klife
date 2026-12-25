@@ -103,7 +103,7 @@
             "id": "dispTroops",
             "widget": {
               "top": 38,
-              "right": 28
+              "right": 84
             },
             "height": 44,
             "text": "",
@@ -116,7 +116,7 @@
             "id": "dispGold",
             "widget": {
               "top": 38,
-              "right": 300
+              "right": 356
             },
             "height": 44,
             "text": "",
@@ -575,7 +575,7 @@
                   "left": 0
                 },
                 "width": 320,
-                "height": 68,
+                "height": 128,
                 "skinSlot": "pow2.secondary.bg",
                 "children": [
                   {
@@ -602,7 +602,7 @@
                   "left": 0
                 },
                 "width": 200,
-                "height": 100,
+                "height": 130,
                 "skinSlot": "pow2.secondary.bg",
                 "children": [
                   {
@@ -629,7 +629,7 @@
                   "left": 220,
                   "right": 0
                 },
-                "height": 100,
+                "height": 130,
                 "skinSlot": "pow2.primary.bg",
                 "children": [
                   {

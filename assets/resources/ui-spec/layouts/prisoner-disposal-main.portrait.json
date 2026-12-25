@@ -103,12 +103,12 @@
             "id": "dispGold",
             "widget": {
               "top": 34,
-              "right": 28
+              "right": 84
             },
             "height": 44,
             "text": "",
             "styleSlot": "pow2.label.gold",
-            "width": 320
+            "width": 270
           },
           {
             "type": "label",
@@ -116,12 +116,12 @@
             "id": "dispTroops",
             "widget": {
               "top": 90,
-              "right": 28
+              "right": 84
             },
             "height": 44,
             "text": "",
             "styleSlot": "pow2.label.gold",
-            "width": 320
+            "width": 270
           }
         ]
       },
@@ -617,7 +617,7 @@
             "widget": {
               "bottom": 40,
               "left": 284,
-              "right": 24
+              "right": 284
             },
             "height": 130,
             "skinSlot": "pow2.primary.bg",
