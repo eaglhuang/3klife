@@ -13829,6 +13829,9 @@
   "ui.reward.source.work": "アルバイトで稼いだお金",
   "ui.reward.item.work_wage": "{0}の給金 {1} は本人のもの",
   "ui.reward.item.work_label": "給金",
+  "ui.reward.grade.great": "大成功",
+  "ui.reward.grade.ok": "まずまず",
+  "ui.reward.grade.fail": "失敗",
   "ui.settings.weatherfx.label": "天候演出",
   "ui.settings.weatherfx.on": "オン",
   "ui.settings.weatherfx.off": "オフ",
@@ -14045,5 +14048,7 @@
   "sortie.pick.sort.archer": "順：弓兵適性",
   "sortie.pick.sort.pikeman": "順：槍兵適性",
   "sortie.pick.clear": "外す",
-  "sortie.pick.done": "完了"
+  "sortie.pick.done": "完了",
+  "sortie.pick.sort.recommend": "順：おすすめ",
+  "sortie.pick.sort.rank": "順：官位"
 }

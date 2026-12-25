@@ -13829,6 +13829,9 @@
   "ui.reward.source.work": "Earned on the job",
   "ui.reward.item.work_wage": "{0} keeps the {1} wage",
   "ui.reward.item.work_label": "Wages",
+  "ui.reward.grade.great": "Great!",
+  "ui.reward.grade.ok": "Okay",
+  "ui.reward.grade.fail": "Oops",
   "ui.settings.weatherfx.label": "Weather FX",
   "ui.settings.weatherfx.on": "On",
   "ui.settings.weatherfx.off": "Off",
@@ -14045,5 +14048,7 @@
   "sortie.pick.sort.archer": "Sort: Archers",
   "sortie.pick.sort.pikeman": "Sort: Pikemen",
   "sortie.pick.clear": "Clear",
-  "sortie.pick.done": "Done"
+  "sortie.pick.done": "Done",
+  "sortie.pick.sort.recommend": "Sort: Top pick",
+  "sortie.pick.sort.rank": "Sort: Rank"
 }

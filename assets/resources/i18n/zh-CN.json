@@ -13829,6 +13829,9 @@
   "ui.reward.source.work": "武将打工赚到的",
   "ui.reward.item.work_wage": "{0}的工钱 {1}，归本人",
   "ui.reward.item.work_label": "打工工钱",
+  "ui.reward.grade.great": "大成功",
+  "ui.reward.grade.ok": "还行",
+  "ui.reward.grade.fail": "搞砸",
   "ui.settings.weatherfx.label": "天气特效",
   "ui.settings.weatherfx.on": "开",
   "ui.settings.weatherfx.off": "关",
@@ -14045,5 +14048,7 @@
   "sortie.pick.sort.archer": "排序：擅弓兵",
   "sortie.pick.sort.pikeman": "排序：擅枪兵",
   "sortie.pick.clear": "清空",
-  "sortie.pick.done": "完成"
+  "sortie.pick.done": "完成",
+  "sortie.pick.sort.recommend": "排序：推荐",
+  "sortie.pick.sort.rank": "排序：官阶"
 }
