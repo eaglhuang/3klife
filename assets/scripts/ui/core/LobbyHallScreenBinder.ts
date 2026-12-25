@@ -19,7 +19,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
 import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
@@ -332,6 +332,7 @@ export class LobbyHallScreenBinder {
             if (transform && parent && spec.alignRight !== undefined) node.setPosition(parent.width / 2 - spec.alignRight - transform.width / 2, node.position.y, 0);
             const layout = node.getComponent(Layout);
             if (layout && spec.padLeft !== undefined) layout.paddingLeft = spec.padLeft;
+            if (layout && spec.padTop !== undefined) layout.paddingTop = spec.padTop;
             const label = node.getComponent(Label);
             if (label && spec.font !== undefined) {
                 label.fontSize = spec.font;
@@ -1050,7 +1051,7 @@ export class LobbyHallScreenBinder {
         this._insertAfterSandbox(node);
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
-        crowd.configureWander(input.wander ?? null, input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+        crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
         this._crowd = crowd;
         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
         for (let i = 1; ; i++) {
@@ -1067,14 +1068,24 @@ export class LobbyHallScreenBinder {
 
     /** 橫屏：站位 y 與底圖同一換算並避開底部導覽（HallLandscapeChrome.landscapeStageFootY）；直屏與沒填資料檔時原樣回傳 */
     private _landscapeStageLayout(layout: HallStageLayout): HallStageLayout {
-        const cfg = this._deps.themeConfig?.landscape;
-        if (peekOrientation() === 'portrait' || !cfg?.chrome) return layout;
+        const opt = this._landscapeStageOptions(layout.canvas.height);
+        if (!opt) return layout;
         const size = view.getVisibleSize();
+        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
+    }
+
+    private _landscapeStageOptions(designHeight: number): LandscapeStageOptions | null {
+        const cfg = this._deps.themeConfig?.landscape;
+        if (peekOrientation() === 'portrait' || !cfg?.chrome) return null;
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
         const chrome = resolveHallLandscapeChrome(cfg.chrome, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
-        const opt = { zoom: cfg.fit.zoom, designHeight: layout.canvas.height, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
-        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
+        return { zoom: cfg.fit.zoom, designHeight, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
+    }
+
+    private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
+        const opt = this._landscapeStageOptions(designHeight);
+        return data && opt ? clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt)) : data;
     }
 
     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */

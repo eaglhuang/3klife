@@ -134,9 +134,30 @@ export function landscapeStageFootY(viewW: number, viewH: number, designFootY: n
     const scale = hallBgLandscapeScale(viewW, viewH, opt.zoom);
     const mid = opt.designHeight / 2;
     const mapped = mid + (designFootY - mid) * scale;
-    // 夾限：腳底（畫面中心為原點、向上為正）不低於導覽上緣＋間距
-    const lowestFromTop = mid + viewH / 2 - opt.dockTop - opt.clearance;
-    return Math.min(mapped, lowestFromTop);
+    return Math.min(mapped, landscapeMaxFootY(viewH, opt));
+}
+
+/** 腳底最低可到的設計座標 y：導覽上緣再加間距 */
+export function landscapeMaxFootY(viewH: number, opt: Readonly<LandscapeStageOptions>): number {
+    return opt.designHeight / 2 + viewH / 2 - opt.dockTop - opt.clearance;
+}
+
+export interface WalkFloor {
+    floor: { x0: number; y0: number; x1: number; y1: number };
+    floorPolygon?: { x: number; y: number }[];
+}
+
+/** 走動地板帶也夾在底部導覽上緣之上（站位夾了、走動沒夾時，武將會走到導覽鈕後面、名牌被蓋住） */
+export function clampWalkFloor<T extends WalkFloor>(data: T, maxFootY: number): T {
+    const { floor, floorPolygon } = data;
+    if (!Number.isFinite(maxFootY) || maxFootY >= floor.y1) return data;
+    const y0 = Math.min(floor.y0, maxFootY - 1);
+    return {
+        ...data,
+        floor: { ...floor, y0, y1: maxFootY },
+        // 多邊形整帶被壓扁時退回矩形，避免沒有可走的點
+        floorPolygon: maxFootY > floor.y0 ? floorPolygon?.map((p) => ({ x: p.x, y: Math.min(p.y, maxFootY) })) : undefined,
+    };
 }
 
 /** Absolute overrides (design units) for one hall layout node */
@@ -152,6 +173,8 @@ export interface HallTextNodeSpec {
     alignRight?: number;
     /** Left padding of the node's own layout */
     padLeft?: number;
+    /** Top padding of the node's own layout */
+    padTop?: number;
     font?: number;
     /** Clip instead of shrinking, so long text never drops below the font floor */
     clip?: boolean;
@@ -204,7 +227,9 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     }
 
     // Top-bar date line (「第 N 年 季 · 晝」) and the caption under the map; widen the title column so the date fits in one line
-    specs.push({ name: id('div_8'), width: 360 }, { name: id('div_9'), width: 360 }, box('div_10', 360, line, { font }));
+    // The plate grows to hold both lines; at the design height (74) the date spilled out below it
+    const titleLine = font + 4;
+    specs.push(box('div_8', 360, 2 * titleLine + 8, { padTop: 4 }), box('div_9', 360, titleLine, { font }), box('div_10', 360, titleLine, { font }));
     specs.push(box('span_53', 240, line, { font }));
 
     // Officer title and advance-season button
