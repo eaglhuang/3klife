@@ -200,7 +200,7 @@ const SEED_GENERALS = [
   { id: 'shen-pei', name: '審配', faction: 'enemy', role: 'Support' },
   { id: 'dong-zhao', name: '董昭', faction: 'wei', role: 'Support' },
   { id: 'han-hao', name: '韓浩', faction: 'wei', role: 'Combat' },
-  { id: 'wang-yi', name: '王異', faction: 'wei', role: 'Combat' },
+  { id: 'wang-yi', name: '王異', faction: 'wei', role: 'Combat', gender: '女' },
   { id: 'xi-zhi-cai', name: '戲志才', faction: 'wei', role: 'Support' },
   { id: 'mao-jie', name: '毛玠', faction: 'wei', role: 'Support' },
   { id: 'lu-su', name: '魯肅', faction: 'wu', role: 'Support' },
@@ -299,7 +299,7 @@ function mapToGeneralBase(seed, wikiExtract) {
     name: seed.name,
     faction: seed.faction,
     role: seed.role || 'Combat',
-    gender: '男',
+    gender: seed.gender || '男',
     ...stats,
     ep,
     // historicalAnecdote 填入 wiki 摘要（或佔位）
