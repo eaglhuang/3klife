@@ -4,7 +4,9 @@
  * 用法：node tools_node/cloud-sim/sim.js --script tools_node/cloud-sim/economy.ts [--seeds 24] [--seasons 40] [--out 檔]
  */
 import { assertOfficialEconomyStart } from './guard';
-import { BATTLE_AFTERMATH_TUNING } from '../../assets/scripts/core/systems/BattleAftermath';
+import { BATTLE_AFTERMATH_TUNING, quickSortieCost } from '../../assets/scripts/core/systems/BattleAftermath';
+import { adviseDomesticTask } from '../../assets/scripts/core/systems/DomesticAdvice';
+import { domesticOutputFor } from '../../assets/scripts/core/systems/DomesticTasks';
 import { goldToSilver } from '../../assets/scripts/shared/economy/CurrencyExchange';
 import { clampMorale } from '../../assets/scripts/core/systems/CityEconomy';
 import * as fs from 'fs';
@@ -28,6 +30,9 @@ interface Profile {
 const PROFILES: Profile[] = [
     { name: '休閒', seasonsPerDay: 1, daysPerWeek: 3, domestic: true, missions: 1, battles: 1, winRate: 0.7, unitsPerBattle: 6, minigames: 1, outing: false, upgrade: false, recruitAbove: Infinity, pullAt: 1350 },
     { name: '一般', seasonsPerDay: 2, daysPerWeek: 7, domestic: true, missions: 3, battles: 3, winRate: 0.75, unitsPerBattle: 8, minigames: 3, outing: true, upgrade: true, recruitAbove: 8000, pullAt: 1350 },
+    // 新手壓力情境（--profile 指名才跑）
+    { name: '新手不理內政', seasonsPerDay: 1, daysPerWeek: 3, domestic: false, missions: 1, battles: 2, winRate: 0.5, unitsPerBattle: 6, minigames: 0, outing: false, upgrade: false, recruitAbove: Infinity, pullAt: Infinity },
+    { name: '新手猛打常輸', seasonsPerDay: 1, daysPerWeek: 3, domestic: true, missions: 0, battles: 5, winRate: 0.4, unitsPerBattle: 10, minigames: 0, outing: false, upgrade: true, recruitAbove: Infinity, pullAt: Infinity },
     { name: '認真', seasonsPerDay: 4, daysPerWeek: 7, domestic: true, missions: 6, battles: 8, winRate: 0.85, unitsPerBattle: 10, minigames: 9, outing: true, upgrade: true, recruitAbove: 4000, pullAt: 1350 },
 ];
 const ROSTER = ['zhang-he', 'zhang-liao', 'cao-cao', 'guan-yu', 'liu-bei', 'zhuge-liang', 'zhou-yu', 'huang-zhong', 'ma-chao', 'taishi-ci'];
@@ -42,7 +47,7 @@ if (capBase !== RC.BASE_RESOURCE_CAPS.gold) RC.goldCapOfLevel = (level: number):
 const overflow = arg('overflow', '');
 const GOLD_PER_MORALE = 150;
 
-async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: Array<Record<Cur, number>>; flow: Flow; notes: Record<string, number>; errors: Record<string, number>; minFood: number; cross: number }> {
+async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: Array<Record<Cur, number>>; flow: Flow; notes: Record<string, number>; errors: Record<string, number>; minFood: number; cross: number; early: Array<Record<string, number>> }> {
     services().initialize();
     const svc = services() as any;
     const s = services().session;
@@ -80,6 +85,7 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
         for (const c of CURS) if (b[c] !== a[c]) { flow[label] ??= {}; flow[label][c] = (flow[label][c] ?? 0) + b[c] - a[c]; }
     };
     const rows: Array<Record<Cur, number>> = [snap()];
+    const early: Array<Record<string, number>> = [];
     let minFood = Infinity; let epoch = Date.parse('2027-01-01T04:00:00Z'); let playedToday = p.seasonsPerDay;
     for (let q = 0; q < seasons; q += 1) {
         if (playedToday >= p.seasonsPerDay) {
@@ -91,7 +97,12 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
             if (p.outing) await step('出巡靈玉', () => s.claimOutingDailyJade(epoch));
         }
         playedToday += 1;
-        if (p.domestic) await step('內政', () => s.chooseDomesticTask(s.military.food < 2000 ? 'farming' : 'commerce', gold.grant));
+        // 內政照遊戲的「這季建議」（DomesticAdvice.adviseDomesticTask），不自己訂規則
+        if (p.domestic) await step('內政', () => {
+            const sx = s as any;
+            const pick = adviseDomesticTask({ ...sx.domesticLedger, outputOf: (t: any) => domesticOutputFor(t, null, sx.magistrateGoldBonus, sx.domesticOutputMultiplier(t)).amount });
+            if (pick) { note(`內政:${pick.task}`); s.chooseDomesticTask(pick.task, gold.grant); }
+        });
         await step('大廳任務(派遣成本)', async () => {
             const svcM = s.missionService as any;
             const board = svcM.getBoard();
@@ -105,9 +116,9 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
             note('派出任務', done);
         });
         for (let b = 0; b < p.battles; b += 1) {
-            const units = p.unitsPerBattle; const food = units * 15;
-            if (s.military.food < food) { note('缺糧沒打'); continue; }
-            if (s.military.cityTroops < units * 100) { note('缺兵沒打'); continue; }
+            const wipe = arg('battle', 'quick') === 'wipe';
+            const troops = s.military.cityTroops;
+            if (troops < 500) note('兵源不足一隊(保底出一隊)');
             const win = rand() < p.winRate;
             let lostGold = 0;
             if (win) {
@@ -118,7 +129,11 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
                 if (room <= 0) { note('勝場拿不到金'); if (notes['首次拿不到金的季'] === undefined) notes['首次拿不到金的季'] = q + 1; }
                 else if (room < 150) note('勝場金被截短');
             }
-            await step('出戰(戰後入帳與糧耗)', () => s.recordBattle(team.slice(b % (team.length - 3), b % (team.length - 3) + 3), (win ? 'player-win' : 'enemy-win') as any, { sortie: { lostTroops: units * 40, foodSpent: food } }));
+            // wipe：最多 6 隊步兵（每隊 500 兵、10 糧），全部打光
+            const squads = Math.max(1, Math.min(6, Math.floor(troops / 500)));
+            const cost = wipe ? { lostTroops: Math.min(troops, squads * 500), foodSpent: squads * 10 } : quickSortieCost(win ? 'win' : 'loss', troops);
+            if (s.military.food < cost.foodSpent) note('戰前糧不足');
+            await step('出戰(戰後入帳與糧耗)', () => s.recordBattle(team.slice(b % (team.length - 3), b % (team.length - 3) + 3), (win ? 'player-win' : 'enemy-win') as any, wipe ? { sortie: cost } : { offBoard: true }));
             note('戰鬥');
             // 府庫兩案的 (乙)：超過上限的部分改發（模擬器自己加，遊戲沒有）
             if (lostGold > 0 && overflow === 'silver') { s.silverLedger.creditSilver(goldToSilver(lostGold)!); note('改發銀兩', goldToSilver(lostGold)!); }
@@ -147,6 +162,7 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
         });
         await step('缺糧下架', () => s.applySeasonEndGrainDelist(payroll));
         rows.push(snap());
+        early.push({ troops: s.military.cityTroops, noFood: notes['缺糧沒打'] ?? 0, noTroops: notes['缺兵沒打'] ?? 0, unpaid: notes['欠薪人次'] ?? 0, left: notes['下野人數'] ?? 0 });
         note('糧倉滿', s.military.food >= s.military.foodCap ? 1 : 0);
         minFood = Math.min(minFood, s.military.food);
     }
@@ -155,7 +171,7 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
     note('第40季名冊人數', s.roster.length);
     note('府庫超過戰利金上限的季數', rows.slice(1).filter((r) => r.treasury >= RC.goldCapOfLevel(s.territoryLevel)).length);
     const cross = rows.findIndex((r, i) => i > 0 && r.treasury >= 5000);
-    return { rows, flow, notes, errors, minFood, cross };
+    return { rows, flow, notes, errors, minFood, cross, early };
 }
 
 (async () => {
@@ -163,7 +179,7 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
     const N = Number(arg('seeds', '24')); const S = Number(arg('seasons', '40')); const file = arg('out', 'temp/cloud-sim-economy.json');
     const only = arg('profile', '');
     const result: any = { seeds: N, seasons: S, profiles: {} };
-    for (const p of PROFILES.filter((x) => !only || x.name === only)) {
+    for (const p of PROFILES.filter((x) => (only ? only.split(',').includes(x.name) : !x.name.startsWith('新手')))) {
         const runs: Array<Awaited<ReturnType<typeof play>>> = [];
         for (let i = 0; i < N; i += 1) runs.push(await play(p, 20261200 + i, S));
         const avg = (v: number[]): number => Math.round(v.reduce((a, b) => a + b, 0) / v.length);
@@ -177,7 +193,7 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
         const perSeed = runs.map((r) => (r.notes['勝場拿不到金'] ?? 0) / Math.max(1, r.notes['勝場'] ?? 0));
         const extra = { perSeed, zeroSeeds: first.length, zeroMed: first[Math.floor(first.length / 2)] ?? null, zeroMin: first[0] ?? null, zeroMax: first[first.length - 1] ?? null, minFood: Math.min(...runs.map((r) => r.minFood)), crossN: crosses.length, crossMin: crosses[0] ?? null, crossMed: crosses[Math.floor(crosses.length / 2)] ?? null, crossMax: crosses[crosses.length - 1] ?? null };
         out(`  其他 ${JSON.stringify(extra)}`);
-        result.profiles[p.name] = { assume: p, extra, rows, range, flow, notes: merge('notes'), errors: merge('errors') };
+        result.profiles[p.name] = { perRun: runs.map((r) => ({ rows: r.rows, early: r.early })), assume: p, extra, rows, range, flow, notes: merge('notes'), errors: merge('errors') };
         out(`== ${p.name}`);
         for (const q of [0, 1, 2, 4, 8, 12, 20, 28, 36, 40].filter((x) => x <= S)) out(`季${q}\t${CURS.map((c) => `${c}=${rows[q][c]}`).join('\t')}`);
         for (const [k, v] of Object.entries(flow)) out(`  流量 ${k}: ${Object.entries(v).map(([c, x]) => `${c} ${Math.round(x as number)}`).join(', ')}`);
