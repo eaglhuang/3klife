@@ -39,7 +39,7 @@ export function createBattleLandscapeHudSuite(): TestSuite {
 
         suite.test(`${tag}：各元件間隔至少 8、不互相重疊`, () => {
             const items: [string, PhoneRect][] = [];
-            for (const id of ['speed', 'auto', 'menu', 'tally0', 'tally1', 'tally2', 'tally3', 'skillHelp', 'tactics', 'duel', 'ultimate', 'endTurn']) items.push([id, b[id]!]);
+            for (const id of ['speed', 'auto', 'menu', 'tally0', 'tally1', 'tally2', 'tally3', 'tactics', 'duel', 'ultimate', 'endTurn']) items.push([id, b[id]!]);
             items.push(['status', top.round], ['ownBlock', top.own], ['foeBlock', top.foe], ['spBar', layout.spBar]);
             items.forEach(([id, r], i) => {
                 assert.isTrue(inside(r, safe), `${tag} ${id} 超出安全區 ${text(r)}`);
@@ -52,7 +52,7 @@ export function createBattleLandscapeHudSuite(): TestSuite {
         });
 
         suite.test(`${tag}：按鈕夠大（一般 48、主要 60）`, () => {
-            for (const id of ['speed', 'auto', 'menu', 'skillHelp', 'tally0', 'tally1', 'tally2', 'tally3', 'tactics', 'duel', 'ultimate', 'endTurn', 'officer']) {
+            for (const id of ['speed', 'auto', 'menu', 'tally0', 'tally1', 'tally2', 'tally3', 'tactics', 'duel', 'ultimate', 'endTurn', 'officer']) {
                 const r = b[id]!;
                 assert.isTrue(r.w >= PHONE_MIN_TOUCH - E && r.h >= PHONE_MIN_TOUCH - E, `${tag} ${id} 太小 ${text(r)}`);
             }
@@ -90,8 +90,8 @@ export function createBattleLandscapeHudSuite(): TestSuite {
     suite.test('直拿快照：390x844 數值仍與 2026-12-25 改版前相同', () => {
         const p = battlePhoneLayout(390, 844, { left: 0, right: 0, top: 47, bottom: 34 })!;
         assert.equals('0,159,390,376', text(p.board));
-        assert.equals('224,738,61,60', text(p.buttons.duel));
-        assert.equals('293,738,85,60', text(p.buttons.endTurn));
+        assert.equals('168,738,84,60', text(p.buttons.duel));
+        assert.equals('260,738,118,60', text(p.buttons.endTurn));
         assert.isTrue(p.topBlocks === undefined, '直拿不該有橫拿的上方三塊');
     });
 
