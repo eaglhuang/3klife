@@ -4106,11 +4106,8 @@ export class LobbyScene extends Component {
         await panels.mountOnboarding();
         // The tutorial is the first thing a new player sees: rebuild it in place on a rotation, then re-apply the
         // step from the session state (refreshOnboarding), so the step is not reset and no step is skipped
-        const tutorial = panels.onboardingHost?.node.getComponent(UIScreenPreviewHost);
-        if (tutorial) {
-            tutorial.rebuildWhileVisible = true;
-            tutorial.onOrientationRebuilt = () => { this._getOpeningPanels().refreshOnboarding(); };
-        }
+        // Chained behind the mount's own handler: that one binds the new "next" button after the rebuild
+        rebuildOnRotate(panels.onboardingHost?.node.getComponent(UIScreenPreviewHost), () => { this._getOpeningPanels().refreshOnboarding(); });
     }
 
     private async _mountOpeningLetter(): Promise<void> {

@@ -5,7 +5,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { isHallIdle, mayApplyHallOrientation } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { markSelfRedrawing, redrawsOnResize } from '../assets/scripts/ui/core/SelfRedrawingScreens';
-import { hostRebuildsInPlace } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { hostRebuildsInPlace, rebuildOnRotate, type RotatableHost } from '../assets/scripts/ui/core/OrientationSceneReload';
 
 const REDRAWING = new Set(['MissionDetailScreen', 'RewardScreen']);
 const redraws = (name: string): boolean => REDRAWING.has(name);
@@ -59,9 +59,18 @@ export function createDialogRotateGateSuite(): TestSuite {
     suite.test('場景接線：引導框掛上後設為就地重建，重建完以目前步驟重套（不重置、不跳步）', () => {
         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         const panels = readFileSync(join(__dirname, '../assets/scripts/ui/core/LobbyOpeningPanels.ts'), 'utf8');
-        assert.contains(scene, 'tutorial.rebuildWhileVisible = true;');
-        assert.contains(scene, 'tutorial.onOrientationRebuilt = () => { this._getOpeningPanels().refreshOnboarding(); };');
+        assert.contains(scene, 'rebuildOnRotate(panels.onboardingHost?.node.getComponent(UIScreenPreviewHost), () => { this._getOpeningPanels().refreshOnboarding(); });');
         assert.contains(panels, 'public get onboardingHost(): LobbyOpeningPanelHost | null {');
     });
+    suite.test('rebuilt tutorial keeps the mount handler that rebinds its next button, then redraws the step', () => {
+        const calls: string[] = [];
+        const host: RotatableHost = { rebuildWhileVisible: false, onOrientationRebuilt: () => { calls.push('rebind'); } };
+        rebuildOnRotate(host, () => { calls.push('refresh'); });
+        assert.isTrue(host.rebuildWhileVisible);
+        host.onOrientationRebuilt!('onboarding-tutorial-screen', 'landscape');
+        host.onOrientationRebuilt!('onboarding-tutorial-screen', 'portrait');
+        assert.equals('rebind,refresh,rebind,refresh', calls.join(','));
+    });
+
     return suite;
 }
