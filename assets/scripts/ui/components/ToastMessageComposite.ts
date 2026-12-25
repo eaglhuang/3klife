@@ -9,7 +9,7 @@ import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
 import { stepToastFx, TOAST_FX_OUT_MS, type ToastFx } from '../../core/systems/ToastMotion';
-import { activeBattlePhoneFrame, isBattlePhoneOverlayOpen, phoneRectToCanvas, setBattleToastShowing, watchBattleHintTurn } from '../core/BattlePhoneFrame';
+import { activeBattlePhoneFrame, battleToastCovered, phoneRectToCanvas, setBattleToastShowing, watchBattleHintTurn } from '../core/BattlePhoneFrame';
 import { guideCardBottomPx, watchGuideCardBottom } from './NeedDeployHintComposite';
 import { PHONE_NOTICE_FONT, PHONE_NOTICE_LINE, phoneToastTop } from '../../core/systems/BattlePhoneLayout';
 import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
@@ -255,10 +255,10 @@ export class ToastMessageComposite extends CompositePanel {
         if (this._queue.offer(toast, Date.now() / 1000)) await this._present(toast);
     }
 
-    /** 高層橫幅，或手機選單還開著：提示先等，選單關掉再播（放太久的照原規則丟掉） */
+    /** 高層橫幅，或會被手機選單或橫拿資訊窗蓋住：提示先等，關掉再播（放太久的照原規則丟掉） */
     private _blockedUntil(layer: string, now: number): number {
         const until = battleOverlayArbiter().blockedUntilMs(layer, now);
-        return activeBattlePhoneFrame() && isBattlePhoneOverlayOpen() ? Math.max(until, now + PANEL_RECHECK_MS) : until;
+        return battleToastCovered() ? Math.max(until, now + PANEL_RECHECK_MS) : until;
     }
 
     private _sleep(): void {
@@ -268,7 +268,7 @@ export class ToastMessageComposite extends CompositePanel {
 
     private _ensureOverlaySubscription(): void {
         if (!this._unwatchHints) this._unwatchHints = watchBattleHintTurn(() => {
-            if (this._presenting && activeBattlePhoneFrame() && isBattlePhoneOverlayOpen()) this.holdFor(PANEL_RECHECK_MS / 1000);
+            if (this._presenting && battleToastCovered()) this.holdFor(PANEL_RECHECK_MS / 1000);
         });
         if (!this._unsubOverlay) this._unsubOverlay = battleOverlayArbiter().subscribe((e) => this._onOverlayClaim(e));
         // 登記簿有層級釋放（例如全屏演出收尾）：被壓下的提示重新判斷，能播就播

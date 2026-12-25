@@ -48,6 +48,10 @@ let infoWindowOpen = false;
 const hintWatchers = new Set<() => void>();
 function tellHints(): void { for (const cb of Array.from(hintWatchers)) cb(); }
 export function currentBattleHint(): BattleHintKind { return battleHintTurn(overlayOpen, toastShowing, cardWaiting, infoWindowOpen); }
+/** 提示條現在會不會被蓋住：選單開著，或橫拿時兵種資訊窗開著（直拿兩者不重疊） */
+export function battleToastCovered(): boolean {
+    return !!active && (overlayOpen || (infoWindowOpen && active.layout.orientation === 'landscape'));
+}
 export function setBattleInfoWindowOpen(on: boolean): void { if (infoWindowOpen !== on) { infoWindowOpen = on; tellHints(); } }
 export function setBattleToastShowing(on: boolean): void { if (toastShowing !== on) { toastShowing = on; tellHints(); } }
 export function setBattleGuideCardWaiting(on: boolean): void { if (cardWaiting !== on) { cardWaiting = on; tellHints(); } }

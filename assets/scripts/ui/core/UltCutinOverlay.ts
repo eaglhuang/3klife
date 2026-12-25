@@ -78,6 +78,8 @@ export function abortAllUltCutins(): void {
 const REFERENCE_HEIGHT = 720;
 const NAME_FONT = 0.075;
 const SKILL_FONT = 0.052;
+/** 黑邊往畫面外多畫的比例：安全區讓畫布比螢幕小時，邊緣不漏圖 */
+const BAR_BLEED = 1;
 const TEXT_MARGIN = 24;
 /** 暫代演出的速度線在入場後淡出所需秒數 */
 const SPEED_FADE_SECONDS = 0.8;
@@ -403,8 +405,9 @@ export class UltCutinDriver extends Component {
 
     // 黑邊：以邊緣為錨點，縮放 Y 即高度變化
     const barScale = Math.max(0, Math.min(1, s.letterbox));
-    p.barTop.setScale(1, barScale, 1);
-    p.barBottom.setScale(1, barScale, 1);
+    const barY = (barScale + (barScale > 0 ? BAR_BLEED : 0)) / (1 + BAR_BLEED);
+    p.barTop.setScale(1, barY, 1);
+    p.barBottom.setScale(1, barY, 1);
 
     p.textOpacity.opacity = Math.round(Math.max(0, Math.min(1, s.textAlpha)) * 255);
     if (s.textAlpha > 0) {
@@ -449,15 +452,15 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   }
 
   const barMax = (config.letterboxMax ?? 44 / REFERENCE_HEIGHT) * viewH;
-  const barTop = makeSolid(`${ULT_CUTIN_NODE}BarTop`, layer, viewW, barMax, 1);
-  const barBottom = makeSolid(`${ULT_CUTIN_NODE}BarBottom`, layer, viewW, barMax, 0);
+  const barTop = makeSolid(`${ULT_CUTIN_NODE}BarTop`, layer, viewW, barMax * (1 + BAR_BLEED), 1);
+  const barBottom = makeSolid(`${ULT_CUTIN_NODE}BarBottom`, layer, viewW, barMax * (1 + BAR_BLEED), 0);
   for (const bar of [barTop, barBottom]) {
     bar.paint(new Color(0, 0, 0, 255));
     bar.opacity.opacity = 255;
     bar.node.setScale(1, 0, 1);
   }
-  barTop.node.setPosition(0, viewH / 2, 0);
-  barBottom.node.setPosition(0, -viewH / 2, 0);
+  barTop.node.setPosition(0, viewH / 2 + barMax * BAR_BLEED, 0);
+  barBottom.node.setPosition(0, -viewH / 2 - barMax * BAR_BLEED, 0);
 
   const nameSize = Math.round(viewH * NAME_FONT);
   const skillSize = Math.round(viewH * SKILL_FONT);
@@ -490,6 +493,14 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   let placeholderParts: OverlayParts['placeholder'] = null;
   let speedParts: OverlayParts['speed'] = null;
   if (placeholder) {
+    // 大字已經是奧義名：下方只留武將名，不重複也不用底條壓住人物；橫拿時名字跟大字同在左半邊
+    textStrip.node.active = false;
+    skillLabel.node.active = false;
+    if (viewW > viewH) {
+      nameLabel.node.getComponent(UITransform)!.setContentSize(Math.round(viewW * 0.44), Math.round(nameSize * 1.4));
+      nameLabel.node.setPosition(-Math.round(viewW * 0.26), 0, 0);
+      nameLabel.horizontalAlign = Label.HorizontalAlign.LEFT;
+    }
     // 奧義名大字放在半身像的左側（靜止時半身像偏右），寬度只占左半邊，兩者不重疊
     const boxW = Math.round(viewW * 0.44);
     const title = fitCutinTitle(config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate), boxW, Math.round(viewH * style.skillFontRatio), viewH > viewW);
