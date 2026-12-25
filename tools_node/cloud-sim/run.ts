@@ -14,7 +14,7 @@ interface Row { i: number; r: BattleOutcome; a?: number[]; d?: number[]; h: numb
 
 export interface Cell {
     cell: string; n: number; win: number; ci: [number, number]; turns: number; timeUp: number;
-    ultRate: number; ultTurn: number; deputy: number; cappedPct: number; bits: string;
+    ultRate: number; ultTurn: number; deputy: number; cappedPct: number; bits: string; bitsNow?: string;
     atkQ?: number[]; defQ?: number[];
 }
 
@@ -65,7 +65,7 @@ async function main(): Promise<void> {
             timeUp: rs.filter((x) => x.r.cause === 'time-up').length / rs.length, ultRate: cast.length / rs.length,
             ultTurn: cast.length ? cast.reduce((s, x) => s + x.r.playerUltTurn, 0) / cast.length : 0,
             deputy: rs.reduce((s, x) => s + x.r.deputyUlts, 0) / rs.length, cappedPct: hits ? rs.reduce((s, x) => s + x.h, 0) / hits : 0,
-            bits: rs.map((x) => (x.r.result === 'player-win' ? '1' : '0')).join(''),
+            bits: rs.map((x) => (x.r.result === 'player-win' ? '1' : '0')).join(''), bitsNow: rs.map((x) => (x.r.result === 'player-win' && x.r.cause !== 'time-up' ? '1' : '0')).join(''),
             atkQ: quant(rs.flatMap((x) => x.a ?? [])), defQ: quant(rs.flatMap((x) => x.d ?? [])),
         });
     }

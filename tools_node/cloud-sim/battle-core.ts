@@ -82,6 +82,8 @@ export interface BattleSpec {
     tallies?: readonly TallySpec[];
     /** 主將帶哪一招奧義：指定 id；null＝不放奧義；undefined＝照武將資料 */
     playerUlt?: string | null;
+    /** 時間到看戰果（事後可換算成算輸）；late＝軍糧上限＋升階補兵；patch＝套用哪一招的改法 */
+    judge?: boolean; late?: boolean; patch?: string;
     enemyUlt?: string | null;
     /** 副將：武將 id 與指定奧義 */
     staff?: { id: string; ult?: string | null } | null;
@@ -192,6 +194,9 @@ export function installCaps(): void {
 }
 
 // ── 單場 ────────────────────────────────────────────────────────────────
+import { PATCHES } from './ult-patch';
+import { DEFAULT_TIME_UP_JUDGEMENT, parseTimeUpJudgementConfig } from '../../assets/scripts/core/systems/TimeUpJudgement';
+
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const svc = services();
     svc.session.setRandomSource(rng(spec.seed));
@@ -206,6 +211,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const k = (v: number | undefined): number => Math.floor((v ?? 0) * scale);
     const eg = new GeneralUnit({ ...eCfg, str: k(eCfg.str), int: k(eCfg.int), lea: spec.keepEnemyLea ? eCfg.lea : k(eCfg.lea), luk: k(eCfg.luk), faction: Faction.Enemy });
     let ended = ''; let cause = '';
+    const restore = spec.patch ? PATCHES[spec.patch]() : null;
     const onEnd = (p: any): void => { ended = p.result; cause = p.cause ?? ''; };
     svc.event.on(EVENT_NAMES.BattleEnded, onEnd);
     try {
@@ -214,9 +220,10 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         if (spec.enemyTroops) ctrl.overrideEnemyDeployTroops(spec.enemyTroops);
         ctrl.configureSortie({
             commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }),
-            cityTroops: spec.cityTroops ?? STARTER_MILITARY.cityTroops, food: STARTER_MILITARY.food,
+            cityTroops: spec.cityTroops ?? STARTER_MILITARY.cityTroops, food: spec.late ? STARTER_MILITARY.foodCap : STARTER_MILITARY.food,
         });
-        assertOfficialStart(ctrl, { sortie: true, player: { id: spec.player, unit: pg }, enemy: { id: spec.enemy, unit: eg }, enemyScale: scale, keepEnemyLea: spec.keepEnemyLea });
+        if (spec.judge) svc.battle.configureTurnLimit(30, 'by-damage', { judgement: parseTimeUpJudgementConfig(readJson('data/time-up-judgement')) ?? DEFAULT_TIME_UP_JUDGEMENT, showLimit: true });
+        if (!spec.late) assertOfficialStart(ctrl, { sortie: true, player: { id: spec.player, unit: pg }, enemy: { id: spec.enemy, unit: eg }, enemyScale: scale, keepEnemyLea: spec.keepEnemyLea });
         const dep = (d: BattleSpec['staff']): any => (d ? withUlt(generalConfig(d.id), d.ult) : null);
         const staff = dep(spec.staff); const logistics = dep(spec.logistics);
         const useTactics = spec.tactics !== false;
@@ -239,7 +246,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             if (u && b) (u as any).simFlatBonus = b;
         };
         for (; turn <= 31 && !ended; turn += 1) {
-            assertOfficialTurn(ctrl);
+            if (!spec.late) assertOfficialTurn(ctrl);
             // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
             ctrl.runDeputyAutoCast();
             // 主將奧義：精力滿且場上有敵軍就放（玩家手動放招的同一入口）
@@ -287,6 +294,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         return { result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
     } finally {
         svc.event.off(EVENT_NAMES.BattleEnded, onEnd);
+        restore?.();
     }
 }
 
