@@ -158,7 +158,7 @@
   "battle.autoplay.on": "自動代打：由{@ui.guide.name}部署並逐回合交戰，再按一次「代打」就換你指揮",
   "ui.battle.highlight.pikeIntercept": "攔截",
   "battle.troop_counter.pike_intercept": "【攔截】槍兵舉槍，騎兵被迫停下！",
-  "battle.guide.step.deploy_portrait": "① 從下方選兵種卡，點第3路的綠色格部署。左右拖曳可看整個戰場。",
+  "battle.guide.step.deploy_portrait": "① 從下方選張兵卡，拖上綠格！左右拖可看整個戰場。",
   "battle.tutorial.turn_limit": "撐過 {0} 回合就贏，敵人會撤退。",
   "ui.battle.defense.banner_deploy": "把兵卡拖上綠格，放好就開打！",
   "battle.tutorial.unguarded": "快派兵堵住{0}，主將要緊張了！",
