@@ -7,7 +7,6 @@ import { assert, TestSuite } from './TestRunner';
 import { fakeDrawing } from './GachaTenPortraitModel.test';
 import { fixture } from './LobbyOpeningPanels.test';
 import { PremiumButton } from '../assets/scripts/ui/components/PremiumButton';
-import type { GachaFlowCoordinator as Coordinator } from '../assets/scripts/ui/core/GachaFlowCoordinator';
 
 // The coordinator's imports reach 'cc/env', which only the engine provides
 const Module = require('module');
@@ -50,14 +49,14 @@ export function createGachaTenClaimOnceSuite(): TestSuite {
             try {
                 const stage = new Node('GachaPullResult_stage');
                 new Node('screen').addChild(stage);
-                const coordinator: Coordinator = Object.create(GachaFlowCoordinator.prototype);
+                const coordinator: Exits = Object.create(GachaFlowCoordinator.prototype);
                 Object.assign(coordinator, {
                     _options: {}, _portraitPage: true, _confirmDialog: null, _resultRepullPending: false,
                     _portraitBatch: { count: 10, topLabel: 'SSR', topName: 'x', topId: '', freeReroll: true },
                     _showcaseBinder: { getNode: () => stage },
                     _resultBackAction: confirm, _resultCloseAction: confirm,
                 });
-                const exits = coordinator as unknown as Exits;
+                const exits = coordinator;
                 const leave = (): void => {
                     if (exit === 'gold button') { exits._onResultBack(); exits._onResultBack(); return; }
                     answers.length = 0;
