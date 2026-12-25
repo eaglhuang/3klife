@@ -135,7 +135,8 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         return;
     }
     // 首年前 2 季不彈季報：改收進信箱（紅點），玩家想看再從信箱點「去看看」（PROG-2-10068）
-    if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
+    // 換季當下一律不自動開，改收進信箱
+    if (trigger === 'season-advance' || !planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
         fileSeasonDigest(ctx, null);
         return;
     }

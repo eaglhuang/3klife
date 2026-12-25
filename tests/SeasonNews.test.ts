@@ -228,12 +228,15 @@ export function createSeasonNewsSuite(): TestSuite {
         for (const kind of Object.keys(rules.kinds)) assert.isTrue(rules.kinds[kind].tone === 'good' || rules.kinds[kind].tone === 'bad', `${kind} tone`);
     });
 
-    suite.test('接線：LobbyScene 用資料檔規則、小報在季報之後且在其他彈窗之前、彈窗用比例版面與共用頭像元件', () => {
+    suite.test('接線：LobbyScene 用資料檔規則、小報進信箱不自動跳、彈窗用比例版面與共用頭像元件', () => {
         const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("'data/season-news-rules'"), '應讀資料檔');
-        assert.isTrue(/return this\._showSeasonNews\(advance, newsBefore\)[\s\S]{0,200}const drain = async/.test(lobby), '小報應排在季報關閉後的最前面（前段佇列）');
+        assert.isTrue(lobby.includes('this._buildSeasonNewsView(advance, newsBefore));'), '小報組稿後寫進信箱');
+        const start = lobby.indexOf('private async _onClickAdvanceSeason');
+        const body = lobby.slice(start, lobby.indexOf('private async _applyGachaMentorJournal', start));
+        assert.isFalse(body.includes('_showSeasonNews('), '換季不自動跳小報');
         const afterNews = lobby.indexOf('const afterNews = (): void => {');
-        assert.isTrue(afterNews > 0 && lobby.indexOf("this._openSeasonChronicle('season-advance')", afterNews) > afterNews, '其他彈窗應排在小報之後');
+        assert.isTrue(afterNews > 0 && lobby.indexOf("this._openSeasonChronicle('season-advance')", afterNews) > afterNews);
         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');
         assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
     });

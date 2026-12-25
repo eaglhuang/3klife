@@ -90,21 +90,9 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         assert.isFalse(result.closeCurrent);
     });
 
-    suite.test('接線決策：有任務回報疊就排 疊→季報→小報，沒有就只排季報→小報', () => {
-        assert.equals(JSON.stringify(['mission-stack', 'season-report', 'season-news']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: true })));
-        assert.equals(JSON.stringify(['season-report', 'season-news']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: false })));
-    });
-
-    suite.test('前段排好的佇列出場順序仍是 疊→季報→小報，且一次只一則', () => {
-        const queue = new SeasonPopupQueue();
-        for (const kind of planSeasonFrontPopups({ showMissionStack: true })) queue.enqueue(kind);
-        const shown: string[] = [];
-        for (let entry = queue.next(); entry; entry = queue.next()) {
-            assert.equals(null as unknown as string, queue.next() as unknown as string);
-            shown.push(entry.kind);
-            queue.done();
-        }
-        assert.equals(JSON.stringify(['mission-stack', 'season-report', 'season-news']), JSON.stringify(shown));
+    suite.test('接線決策：戰報、小報、任務回報都不排進自動彈窗', () => {
+        assert.equals('[]', JSON.stringify(planSeasonFrontPopups({})));
+        assert.equals('["lord-visit"]', JSON.stringify(planSeasonFrontPopups({ showLordVisit: true })));
     });
 
     suite.test('略過全部鈕：佇列（含顯示中）純資訊彈窗 2 則以上才露出，只剩一則或只有選擇類都不露出', () => {
@@ -154,7 +142,6 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         assert.isTrue(/host\.on\(Node\.EventType\.CHILD_ADDED, this\.raise, this\)/.test(button), '按鈕要監聽宿主新增子節點');
         assert.isTrue(/host\.off\(Node\.EventType\.CHILD_ADDED|_host\.off\(Node\.EventType\.CHILD_ADDED/.test(button), '銷毀時要解除監聽');
         assert.isTrue(/const stepDone = runStep\(entry\.kind\);[\s\S]{0,200}this\._seasonSkipButton\.raise\(\);/.test(lobby), '佇列每則彈窗開啟後要再拉回按鈕');
-        assert.isTrue(/else this\._seasonSkipButton\.raise\(\)/.test(lobby), '季報 UIManager.open 完成後要再拉回按鈕');
     });
 
     suite.test('諸侯來訪排在小報之後、決策事件之前，且不可略過（PROG-2-11845）', () => {
@@ -169,14 +156,10 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         assert.equals(0, q2.skipAll().dropped.indexOf('lord-visit') + 1, '略過全部不清掉諸侯來訪');
     });
 
-    suite.test('planSeasonFrontPopups：有待處理的諸侯來訪才排 lord-visit，排在最後', () => {
-        assert.equals(JSON.stringify(['season-report', 'season-news']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: false })));
-        assert.equals(JSON.stringify(['mission-stack', 'season-report', 'season-news', 'lord-visit']), JSON.stringify(planSeasonFrontPopups({ showMissionStack: true, showLordVisit: true })));
-    });
 
-    suite.test('LobbyScene 接線：輪到 lord-visit 呼叫宿主 showPending，並用 hasPending 決定要不要排', () => {
+    suite.test('LobbyScene 接線：佇列只剩 lord-visit，呼叫宿主 showPending，並用 hasPending 決定要不要排', () => {
         const lobby = readLobbySceneSources();
-        assert.isTrue(/kind === 'lord-visit'[\s\S]{0,200}showPending\(\)/.test(lobby));
+        assert.isTrue(/const runStep = [\s\S]{0,200}showPending\(\)/.test(lobby));
         assert.isTrue(/showLordVisit: this\._lordInteractionHost\?\.hasPending\(\) === true/.test(lobby));
     });
 

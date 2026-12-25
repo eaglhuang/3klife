@@ -19,7 +19,7 @@ export const EARLY_QUIET_BOND_ROWS = 3;
 /** 信箱紀要最多保留幾則，超過丟最舊的 */
 export const SEASON_DIGEST_LIMIT = 12;
 
-export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer';
+export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news';
 
 export interface SeasonDigestNote {
     /** `<kind>-<season>`：同一季同一種只會有一則 */
@@ -52,11 +52,29 @@ export interface SeasonAdvanceFlowPlan {
 export function planSeasonAdvanceFlow(totalSeasonsElapsed: number): SeasonAdvanceFlowPlan {
     const quiet = isEarlyQuietSeason(totalSeasonsElapsed);
     return {
-        showMissionStack: !quiet,
+        // 換季自動跳窗最多 2 個（收入＋事件二選一）：任務回報一律併進收入畫面與信箱
+        showMissionStack: false,
         openChronicle: !quiet,
         bondRowLimit: quiet ? EARLY_QUIET_BOND_ROWS : undefined,
-        fileDigest: quiet,
+        fileDigest: true,
     };
+}
+
+/** 紀要裡的戰報／小報最多留幾行 */
+export const SEASON_DIGEST_BODY_LINES = 8;
+
+/** 季度戰報、三國小報紀要（不自動跳窗）：args = [季別文字, 內文（換行分隔）] */
+export function buildSheetDigestNote(kind: 'report' | 'news', season: number, seasonLabel: string, lines: readonly string[]): SeasonDigestNote {
+    const body = lines.join('\n').split('\n').filter((line) => line.length > 0).slice(0, SEASON_DIGEST_BODY_LINES);
+    return { id: `${kind}-${season}`, season, kind, args: [seasonLabel, body.join('\n')], read: false };
+}
+
+/**
+ * 換季時內政成果卡要不要演：成果卡的數字與「本季收入」畫面是同一批入帳，
+ * 有本季收入就併進那一個畫面，不再另跳成果卡。
+ */
+export function seasonOutcomeCues<T>(payload: { seasonIncome?: unknown; domesticOutcomeCues?: readonly T[] } | null | undefined): readonly T[] {
+    return payload?.seasonIncome ? [] : payload?.domesticOutcomeCues ?? [];
 }
 
 /** 任務回報紀要：args = [完成件數, 成功件數, 逐筆文字（換行分隔，最多 2 行）]；沒有任務結算回傳 null */
@@ -120,7 +138,7 @@ export function normalizeSeasonDigest(raw: unknown): SeasonDigestNote[] {
         if (!item || typeof item !== 'object') continue;
         const v = item as Partial<SeasonDigestNote>;
         if (typeof v.id !== 'string' || v.id.length === 0) continue;
-        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer') continue;
+        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer' && v.kind !== 'report' && v.kind !== 'news') continue;
         if (!Number.isInteger(v.season) || (v.season as number) < 0) continue;
         const args = Array.isArray(v.args) ? v.args.filter((a): a is string => typeof a === 'string') : [];
         if (out.some((existing) => existing.id === v.id)) continue;
