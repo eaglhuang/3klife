@@ -11,7 +11,7 @@
     },
     {
       "key": "ui.outing.region.jz.e01.desc",
-      "zhTW": "巡視麥田時兩名看守原地大幅壓扁縮放打瞌睡，旁邊麻雀滿地跳。",
+      "zhTW": "巡視麥田時兩名看守倚著草垛打瞌睡，腦袋一點一點，旁邊麻雀滿地跳。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（冀州）場景敘述"
@@ -67,7 +67,7 @@
     },
     {
       "key": "ui.outing.region.jz.e02.desc",
-      "zhTW": "數輛運糧車卡在窄道前原地停住，眾人圍著路邊歪樹左右微移。",
+      "zhTW": "數輛運糧車卡在窄道前停住不動，眾人圍著路邊歪樹商量對策。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（冀州）場景敘述"
@@ -123,7 +123,7 @@
     },
     {
       "key": "ui.outing.region.jz.e03.desc",
-      "zhTW": "豐收日農夫們在打穀場原地連跳起鬨，拉隊伍下場比試。",
+      "zhTW": "豐收日農夫們在打穀場上吆喝起鬨，拉著隊伍下場比試。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（冀州）場景敘述"
@@ -144,7 +144,7 @@
     },
     {
       "key": "ui.outing.region.jz.e03.opt_A_ng",
-      "zhTW": "轉身耍帥腳滑壓扁在地，逗笑全村",
+      "zhTW": "轉身耍帥腳底一滑摔個四腳朝天，逗笑全村",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -179,7 +179,7 @@
     },
     {
       "key": "ui.outing.region.jz.e04.desc",
-      "zhTW": "接續打穀場比試，村長熱心遞酒，幾人晃來晃去冒出頭暈。",
+      "zhTW": "接續打穀場比試，村長熱心遞酒，幾人走路東倒西歪，頭暈目眩。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（冀州）場景敘述"
@@ -221,7 +221,7 @@
     },
     {
       "key": "ui.outing.region.jz.e04.opt_B_ng",
-      "zhTW": "自己也晃了兩下差點走反營門方向",
+      "zhTW": "自己也醉得踉蹌，差點走反營門方向",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -235,7 +235,7 @@
     },
     {
       "key": "ui.outing.region.jz.e05.desc",
-      "zhTW": "糧倉門口一陣雞飛狗跳，護衛左右亂跳閃避追趕。",
+      "zhTW": "糧倉門口一陣雞飛狗跳，護衛四處閃避追趕。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（冀州）場景敘述"
@@ -291,7 +291,7 @@
     },
     {
       "key": "ui.outing.region.jz.e06.desc",
-      "zhTW": "攤販與買客在街口原地互跳對峙，圍觀群眾越聚越多。",
+      "zhTW": "攤販與買客在街口吵得面紅耳赤、互不相讓，圍觀群眾越聚越多。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（冀州）場景敘述"
@@ -347,7 +347,7 @@
     },
     {
       "key": "ui.outing.region.jnz.e01.desc",
-      "zhTW": "碼頭兩隊商旅原地互跳卡位不肯讓，河邊渡船搖晃停著不動。",
+      "zhTW": "碼頭兩隊商旅爭著卡位誰都不肯讓，河邊渡船停靠著不動。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（荊州）場景敘述"
@@ -459,7 +459,7 @@
     },
     {
       "key": "ui.outing.region.jnz.e03.desc",
-      "zhTW": "晨霧濃重看不清對岸，隊伍在江邊停步左右轉向猶豫。",
+      "zhTW": "晨霧濃重看不清對岸，隊伍在江邊停步張望，拿不定主意。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（荊州）場景敘述"
@@ -515,7 +515,7 @@
     },
     {
       "key": "ui.outing.region.jnz.e04.desc",
-      "zhTW": "接續渡江，數人站在茶攤前原地壓扁縮放，忙著避開旁人目光。",
+      "zhTW": "接續渡江，數人站在茶攤前縮著身子，忙著避開旁人目光。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（荊州）場景敘述"
@@ -571,7 +571,7 @@
     },
     {
       "key": "ui.outing.region.jnz.e05.desc",
-      "zhTW": "河面兩支漁家竹排競速，岸邊新兵看得熱血沸騰原地跳躍。",
+      "zhTW": "河面兩支漁家竹排競速，岸邊新兵看得熱血沸騰，忍不住跳起來叫好。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（荊州）場景敘述"
@@ -627,7 +627,7 @@
     },
     {
       "key": "ui.outing.region.jnz.e06.desc",
-      "zhTW": "鄉老圍著石碑爭論字跡年代，原地你來我往搖頭晃腦。",
+      "zhTW": "鄉老圍著石碑爭論字跡年代，你來我往搖頭晃腦。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（荊州）場景敘述"
@@ -683,7 +683,7 @@
     },
     {
       "key": "ui.outing.region.yz.e01.desc",
-      "zhTW": "山道窄處突然震動，護衛紛紛後跳，路中堆起碎石無法通行。",
+      "zhTW": "山道窄處突然震動，護衛紛紛往後退開，路中堆起碎石無法通行。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（益州）場景敘述"
@@ -739,7 +739,7 @@
     },
     {
       "key": "ui.outing.region.yz.e02.desc",
-      "zhTW": "林間傳來騷動，幾人原地急轉向追趕空氣，乾糧差點飛走。",
+      "zhTW": "林間傳來騷動，幾人慌忙轉身追向空無一物的樹叢，乾糧差點飛走。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（益州）場景敘述"
@@ -851,7 +851,7 @@
     },
     {
       "key": "ui.outing.region.yz.e04.desc",
-      "zhTW": "山谷溫泉熱氣瀰漫，眾人停在池邊開始大幅度搖晃打盹。",
+      "zhTW": "山谷溫泉熱氣瀰漫，眾人靠在池邊開始打盹，腦袋直點。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（益州）場景敘述"
@@ -907,7 +907,7 @@
     },
     {
       "key": "ui.outing.region.yz.e05.desc",
-      "zhTW": "山腰水渠水流停滯，農夫們急得原地來回踱步。",
+      "zhTW": "山腰水渠水流停滯，農夫們急得來回踱步。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（益州）場景敘述"
@@ -963,7 +963,7 @@
     },
     {
       "key": "ui.outing.region.yz.e06.desc",
-      "zhTW": "半夜風大誤撞古鐘，全隊彈跳起來以為緊急集合。",
+      "zhTW": "半夜風大誤撞古鐘，全隊嚇得一骨碌坐起，以為緊急集合。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（益州）場景敘述"
@@ -1019,7 +1019,7 @@
     },
     {
       "key": "ui.outing.region.lz.e01.desc",
-      "zhTW": "市集邊一匹烈馬受驚，眾人四散彈跳閃避，場中一團亂。",
+      "zhTW": "市集邊一匹烈馬受驚，眾人四散躲避，場中一團亂。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（涼州）場景敘述"
@@ -1075,7 +1075,7 @@
     },
     {
       "key": "ui.outing.region.lz.e02.desc",
-      "zhTW": "邊塞大風吹起黃沙，隊伍緊縮成一團原地左右搖晃。",
+      "zhTW": "邊塞大風吹起黃沙，隊伍擠成一團，在風沙裡站都站不穩。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（涼州）場景敘述"
@@ -1152,7 +1152,7 @@
     },
     {
       "key": "ui.outing.region.lz.e03.opt_A_ng",
-      "zhTW": "挑中一匹只會原地轉圈的倔馬",
+      "zhTW": "挑中一匹倔得只會打轉的馬",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -1187,7 +1187,7 @@
     },
     {
       "key": "ui.outing.region.lz.e04.desc",
-      "zhTW": "新兵燒乾草取暖冒出黑煙，遠方隊伍緊張地原地急跳。",
+      "zhTW": "新兵燒乾草取暖冒出黑煙，遠方隊伍緊張得直跺腳。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（涼州）場景敘述"
@@ -1299,7 +1299,7 @@
     },
     {
       "key": "ui.outing.region.lz.e06.desc",
-      "zhTW": "營火旁邊塞壯漢熱情邀戰，眾人圍圈彈跳起鬨。",
+      "zhTW": "營火旁邊塞壯漢熱情邀戰，眾人圍成一圈拍手起鬨。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（涼州）場景敘述"
@@ -1320,7 +1320,7 @@
     },
     {
       "key": "ui.outing.region.lz.e06.opt_A_ng",
-      "zhTW": "咬牙撐太久最後當場壓扁投降",
+      "zhTW": "咬牙撐太久最後當場癱倒認輸",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -1355,7 +1355,7 @@
     },
     {
       "key": "ui.outing.region.yuz.e01.desc",
-      "zhTW": "驛站茶寮旁聚滿人圍聽，說書人原地連跳講得離譜到好笑。",
+      "zhTW": "驛站茶寮旁聚滿人圍聽，說書人手舞足蹈講得離譜到好笑。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（豫州）場景敘述"
@@ -1411,7 +1411,7 @@
     },
     {
       "key": "ui.outing.region.yuz.e02.desc",
-      "zhTW": "兩名快信差官同時衝進院子差點撞翻，原地對跳急煞車。",
+      "zhTW": "兩名快信差官同時衝進院子差點撞翻，雙雙急煞住腳步。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（豫州）場景敘述"
@@ -1579,7 +1579,7 @@
     },
     {
       "key": "ui.outing.region.yuz.e05.desc",
-      "zhTW": "橋頭工匠急得連跳比劃，差最後一步卻少幾枚木楔。",
+      "zhTW": "橋頭工匠急得連比帶劃，差最後一步卻少幾枚木楔。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（豫州）場景敘述"
@@ -1656,7 +1656,7 @@
     },
     {
       "key": "ui.outing.region.yuz.e06.opt_A_ng",
-      "zhTW": "自己嚇得原地跳最高被眾人看見",
+      "zhTW": "自己嚇得一蹦老高，被眾人看見",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -1691,7 +1691,7 @@
     },
     {
       "key": "ui.outing.region.jd.e01.desc",
-      "zhTW": "新船剛離岸就打起轉來，岸上工匠急得原地亂跳。",
+      "zhTW": "新船剛離岸就打起轉來，岸上工匠急得團團轉。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（江東）場景敘述"
@@ -1733,7 +1733,7 @@
     },
     {
       "key": "ui.outing.region.jd.e01.opt_B_ng",
-      "zhTW": "纜繩一繃眾人同時後跌成一排",
+      "zhTW": "纜繩一繃眾人同時往後仰倒成一排",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -1747,7 +1747,7 @@
     },
     {
       "key": "ui.outing.region.jd.e02.desc",
-      "zhTW": "兩側菜農與巡隊同時停在石橋中央，左右晃動僵持。",
+      "zhTW": "兩側菜農與巡隊同時停在石橋中央，僵持不下。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（江東）場景敘述"
@@ -1789,7 +1789,7 @@
     },
     {
       "key": "ui.outing.region.jd.e02.opt_B_ng",
-      "zhTW": "規矩講太複雜，菜農聽完原地頭暈",
+      "zhTW": "規矩講太複雜，菜農聽完頭都暈了",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -1859,7 +1859,7 @@
     },
     {
       "key": "ui.outing.region.jd.e04.desc",
-      "zhTW": "連日細雨讓碼頭木板滑不留腳，隊員走一步晃三晃。",
+      "zhTW": "連日細雨讓碼頭木板滑不留腳，隊員一步一滑，個個站不穩。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（江東）場景敘述"
@@ -1901,7 +1901,7 @@
     },
     {
       "key": "ui.outing.region.jd.e04.opt_B_ng",
-      "zhTW": "硬撐跨大步結果直接劈叉壓扁",
+      "zhTW": "硬撐跨大步結果一屁股坐在地上",
       "screen": "outing",
       "maxWidth": 26,
       "note": "失敗結果（方向：壞）"
@@ -1915,7 +1915,7 @@
     },
     {
       "key": "ui.outing.region.jd.e05.desc",
-      "zhTW": "早晨漁市人聲鼎沸，群眾原地跳動爭搶剛上岸的蟹籠。",
+      "zhTW": "早晨漁市人聲鼎沸，群眾擠上前爭搶剛上岸的蟹籠。",
       "screen": "outing",
       "maxWidth": 48,
       "note": "出巡地區事件（江東）場景敘述"
@@ -1985,7 +1985,7 @@
     },
     {
       "key": "ui.outing.region.jd.e06.opt_A_ok",
-      "zhTW": "冷靜下令原地拉成一排陸續拔腳",
+      "zhTW": "冷靜下令眾人排成一列，陸續拔腳",
       "screen": "outing",
       "maxWidth": 26,
       "note": "成功結果（方向：好）"
