@@ -6,5 +6,9 @@
   "ui.eventModal.cost.food": "兵糧を{0}消費",
   "ui.eventModal.cost.none": "消費なし",
   "ui.domestic.governor_vacant": "{0}が引退、太守が空席",
-  "battle.yearend.prepare": "{0}が迫る！編成して出陣。補充はキャンセルでロビーへ"
+  "battle.yearend.prepare": "{0}が迫る！編成して出陣。補充はキャンセルでロビーへ",
+  "sceneGambit.replace.title": "任務戦法を使う？",
+  "sceneGambit.replace.body": "地の利は【{0}】。任務戦法【{1}】が発動すると置き換わる。",
+  "sceneGambit.replace.use": "使う",
+  "sceneGambit.replace.keep": "地の利維持"
 }

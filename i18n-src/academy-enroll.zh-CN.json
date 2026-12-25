@@ -1,5 +1,6 @@
 {
   "ui.academy.flow.enroll.legacy_hint": "师承提示：{0}（Lv1）",
   "ui.academy.flow.enroll.need_token": "缺入学令：每季发放，或到商城购买",
-  "ui.academy.flow.enroll.shop": "前往商城"
+  "ui.academy.flow.enroll.shop": "前往商城",
+  "ui.academy.flow.enroll.err.governor": "正任内政主事，卸下后才能入学"
 }

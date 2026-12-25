@@ -26,5 +26,6 @@
   "ui.academy.mood_turn.DOWN_CALLED.line": "被先生當眾點名答不出來，心情變差了",
   "ui.academy.mood_turn.DOWN_QUARREL.line": "和同窗為小事拌嘴，心情變差了",
   "ui.academy.mood_turn.DOWN_RAIN.line": "忽然下雨淋濕了衣裳，心情變差了",
-  "ui.academy.mood_turn.DOWN_PEN.line": "心愛的毛筆不見了，心情變差了"
+  "ui.academy.mood_turn.DOWN_PEN.line": "心愛的毛筆不見了，心情變差了",
+  "ui.academy.flow.sess.rest_energy_only": "心情普通時只回體力"
 }

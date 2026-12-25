@@ -1,0 +1,8 @@
+{
+  "task": "cloud-c-oath-banquet-1226",
+  "requests": [
+    { "key": "oathHall.noteBanquetFull", "zhTW": "好感已滿，這瓶酒先留著", "screen": "oathHall", "maxWidth": 16, "note": "結義堂宴飲：兩人好感已是上限，拒絕開酒、不扣道具。語氣平和。" },
+    { "key": "oathHall.noteBanquetConfirm", "zhTW": "再按一次，與 {0} 共飲{1}", "screen": "oathHall", "maxWidth": 20, "note": "結義堂宴飲的二次確認提示。{0}＝同伴名字，{1}＝酒名。" },
+    { "key": "oathHall.noteSeverConfirm", "zhTW": "斷了就無法挽回，再按一次與 {0} 割袍", "screen": "oathHall", "maxWidth": 20, "note": "結義堂割袍斷義的二次確認提示，語氣鄭重。{0}＝對象名字。" }
+  ]
+}

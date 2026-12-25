@@ -1703,7 +1703,7 @@
   "life.find.name.hanxuan": "韓玄",
   "life.find.name.jinxuan": "金旋",
   "life.find.name.liudu": "劉度",
-  "life.find.name.zhaofan": "趙范",
+  "life.find.name.zhaofan": "趙範",
   "life.find.name.zhangbaoenemy": "張宝",
   "life.find.name.zhangjue": "張角",
   "life.find.name.zhangliangenemy": "張梁",
@@ -1828,7 +1828,7 @@
   "life.find.name.hefuren": "何夫人",
   "life.find.name.hefurenmei": "張譲子婦",
   "life.find.name.dongyi": "董宜",
-  "life.find.name.zhenjiang": "甄薑",
+  "life.find.name.zhenjiang": "甄姜",
   "life.find.name.tangji": "唐姫",
   "life.find.name.fuhuanghou": "伏皇后",
   "life.find.name.dongguiren": "董貴人",
@@ -2124,5 +2124,12 @@
   "life.talk.gift_none_hint": "作品がありません。作ってから贈りましょう。",
   "life.talk.gift_to": "贈る相手",
   "life.talk.gift_send": "贈る",
-  "life.talk.back": "戻る"
+  "life.talk.back": "戻る",
+  "life.market.collector_visit": "作品を求め来客",
+  "life.market.consign_sold": "委託成立：府庫{0}・取り分{1}",
+  "life.listing_board.delist": "取下げ",
+  "life.listing_board.delist_confirm": "もう一度押すと取下げ（{0}点返却）",
+  "life.listing_board.delisted": "取下げ、{0}点返却",
+  "life.listing_board.delist_fail": "取下げ失敗",
+  "life.work.block.on_mission": "任務に出ている"
 }

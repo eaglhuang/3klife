@@ -1,0 +1,19 @@
+{
+  "task": "life-next-1226-occupancy",
+  "requests": [
+    {
+      "key": "ui.mission.block.working",
+      "zhTW": "正在打工",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "Mission candidate list: this officer is on a dispatch board job."
+    },
+    {
+      "key": "life.work.block.on_mission",
+      "zhTW": "正在出任務",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "Work-send picker: this retainer is on a mission. Followed by the return time."
+    }
+  ]
+}

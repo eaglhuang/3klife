@@ -6,5 +6,9 @@
   "ui.eventModal.cost.food": "Cost {0} Grain",
   "ui.eventModal.cost.none": "No Cost",
   "ui.domestic.governor_vacant": "{0} retired; post vacant",
-  "battle.yearend.prepare": "{0} nears! Form up first; Cancel to get troops in the lobby"
+  "battle.yearend.prepare": "{0} nears! Form up first; Cancel to get troops in the lobby",
+  "sceneGambit.replace.title": "Use mission tactic?",
+  "sceneGambit.replace.body": "Terrain: [{0}]; [{1}] would replace it.",
+  "sceneGambit.replace.use": "Use it",
+  "sceneGambit.replace.keep": "Keep terrain"
 }

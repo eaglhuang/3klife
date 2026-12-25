@@ -2124,5 +2124,12 @@
   "life.talk.gift_none_hint": "手上还没有作品，先去做一件再来送。",
   "life.talk.gift_to": "送礼给",
   "life.talk.gift_send": "送出",
-  "life.talk.back": "返回"
+  "life.talk.back": "返回",
+  "life.market.collector_visit": "有人上门求作品",
+  "life.market.consign_sold": "寄售成交：入府库 {0}、你得 {1}",
+  "life.listing_board.delist": "下架",
+  "life.listing_board.delist_confirm": "再按一次下架，退回 {0} 件",
+  "life.listing_board.delisted": "已下架，退回 {0} 件",
+  "life.listing_board.delist_fail": "下架失败",
+  "life.work.block.on_mission": "正在出任务"
 }
