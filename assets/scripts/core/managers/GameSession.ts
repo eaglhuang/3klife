@@ -226,6 +226,12 @@ import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
+import { applyTeamWorkSkills, dishLuck, renewGiftBonus, WORK_SKILL_GRAIN_BONUS, WORK_SKILLS } from '../life/work/WorkSkills';
+import { LifeWorkDesk } from '../life/work/LifeWorkDesk';
+import { LifePurse } from '../life/work/LifePurse';
+import { greetStoryFlagsOf } from '../life/LifeGreetLine';
+import { whereaboutsOf } from '../life/LifeWhereabouts';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
@@ -384,6 +390,7 @@ import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, cla
 import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
 import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
+import { seasonWorkStoryLines, type SeasonWorker } from '../life/work/GeneralWorkStory';
 import { buildSeasonReportSections, emptySeasonActivity, type MindVoiceCandidate, type SeasonActivityLog, type SeasonReportSection } from '../systems/SeasonReportSections';
 import { rankTitleOf } from '../systems/OfficerFeatureUnlocks';
 import { withLifeImprints } from '../systems/LifeImprint';
@@ -460,7 +467,7 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
-import { parseNpcMarketBuyParams, planNpcMarketPurchases } from '../economy/NpcMarketBuyer';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
@@ -636,6 +643,8 @@ export const GAME_SESSION_EVENTS = {
     FriendshipActionApplied: 'game-session-friendship-action-applied',
     /** payload: { generalId: string }（作品已送出；台詞系統據此只載入該武將的送禮台詞檔，PROG-2-12453） */
     LifeWorkGifted: 'game-session-life-work-gifted',
+    /** payload: { name: string }（退隱的武將原本在任太守，已自動卸任） */
+    GovernorVacated: 'game-session-governor-vacated',
     /** payload: MentorCard */
     GeneralRetired: 'game-session-general-retired',
     /** payload: { generalId, name, imprints }（退役或去世凝練生平印記，PROG-2-1794） */
@@ -1343,6 +1352,15 @@ export class GameSession implements AcademyRecordPort {
     public get economySlice(): EconomySaveSlice | null { return this._economy; }
     /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
     public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
+    /** 市場時段成交的看板掛單標成交，避免同一筆貨再賣一次。 */
+    public settleBoardListings(sales: readonly { listingId: string; buyerId: string; season: number }[]): void {
+        if (sales.length === 0) return;
+        const sold = new Map(sales.map((sale) => [sale.listingId, sale]));
+        this._marketListings = this._marketListings.map((listing) => {
+            const sale = sold.get(listing.id);
+            return sale && listing.settledAt === null ? { ...listing, buyerId: sale.buyerId, settledAt: sale.season } : listing;
+        });
+    }
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
@@ -3237,11 +3255,18 @@ export class GameSession implements AcademyRecordPort {
         const tags = giftTagsOfSkills(makerSkills);
         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
         this._lifeWorks.take(workUid);
-        const affection = this.giftFemale(generalId, result.delta);
-        this._noteLordBond(generalId, { kind: 'gift', target: work.recipeId });
+        // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。
+        // 查不到對象（記不了明細）就不加，否則擋不住重複
+        const season = this._clock.state.totalSeasonsElapsed;
+        const renew = this._lordBondKey(generalId) !== null
+            && this.lordBondRecent(generalId, 1, (r) => r.kind === 'gift' && r.result === 'success' && r.season === season).length === 0
+            ? renewGiftBonus(work.makers) : 0;
+        const delta = result.delta + renew;
+        const affection = this.giftFemale(generalId, delta);
+        this._noteLordBond(generalId, { kind: 'gift', target: work.recipeId, ...(renew > 0 ? { result: 'success' } : {}) });
         this._emit(GAME_SESSION_EVENTS.LifeWorkGifted, { generalId });
         if (this._autoSave && this._save) await this.save();
-        return { delta: result.delta, level: result.level, affection, reactionTag: tags[0] ?? null };
+        return { delta, level: result.level, affection, reactionTag: tags[0] ?? null };
     }
 
     /** 傭兵池到期才刷新：未到期回傳 null；到期則記下時間戳並抽出女性池 */
@@ -8883,10 +8908,22 @@ export class GameSession implements AcademyRecordPort {
             domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}), ...(autoDomestic ? { auto: { governorName: autoDomestic.governorName, raiserName: autoDomestic.raiserName } } : {}) } : null,
             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
             idleLines,
+            workLines: seasonWorkStoryLines(this._seasonWorkers(), previous),
             population: { before: economyBase.population, after: this._cityEconomy.population },
             morale: { before: economyBase.morale, after: this._cityEconomy.morale },
             voices,
         });
+    }
+
+    /** 上班紀事要列的人：在世、非師範卡；學府／出門／被俘的狀態沿用行蹤判斷 */
+    private _seasonWorkers(): SeasonWorker[] {
+        return this._roster.getAll()
+            .filter((g) => g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard)
+            .map((g) => {
+                const at = whereaboutsOf(g.id, this.occupancyHost.service.query(g.id), this.gameTime.totalSeasonsElapsed, Date.now(), this.travel);
+                const away = isCaptive(g) ? 'away' : at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none';
+                return { id: g.id, name: g.name, away, age: g.age ?? Number.POSITIVE_INFINITY };
+            });
     }
 
     /** 風雲榜殺敵榜用的敵將戰力（未縮放模板戰力，同 AiPowerMatch.evaluateAiPower）；找不到敵將回 0 */
@@ -9429,6 +9466,7 @@ export class GameSession implements AcademyRecordPort {
         const plan = planNpcMarketPurchases(this._marketListings, params, {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
+            playerUnitsLeft: playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, params),
         });
         const host = this.marketHost;
         const season = this._clock.state.totalSeasonsElapsed;
@@ -9750,14 +9788,20 @@ export class GameSession implements AcademyRecordPort {
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
         }
+        // 武將自動上班的工錢：跟俸祿共用 lastSettledSeason 防重複，下面一起存檔
+        const work = await this._grantWorkDishes(this._settleAutoWork(payees.filter((g) => !gone.has(g.id))), season);
+        // 打工特技「豐年手」：府庫糧增加，不超過糧倉上限
+        const farmers = work.filter((l) => l.skills?.includes('harvest')).length;
+        if (farmers > 0) this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + farmers * WORK_SKILL_GRAIN_BONUS) };
         if (this._autoSave && this._save) await this.save();
         return {
+            work,
             season,
             taxGold: result.taxGold,
             paidGold: result.paidGold,
             paidGrain: result.paidGrain,
             treasuryGold: result.economy.treasury.gold,
-            foodLeft: result.food,
+            foodLeft: this._military.food,
             unpaid: result.unpaid.map((u) => ({ id: u.id, name: u.name, reason: u.reason, owedGold: u.owedGold, owedGrain: u.owedGrain })),
             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
             departedNames,
@@ -9765,6 +9809,59 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+
+    /** 換季自動工錢（打工表見 life-general-work.json）。要在 _economy 更新之後呼叫；這裡不存檔
+     * 在不在外沿用 whereaboutsOf。出巡是面板裡當場走完的，換季時沒有「出巡中」狀態可查
+     *（進行中快照只在本機 localStorage、不記武將），所以出巡不影響工錢。 */
+    private _settleAutoWork(workers: readonly GeneralConfig[]): SeasonWorkLine[] {
+        const lines: SeasonWorkLine[] = [];
+        for (const g of workers) {
+            const at = whereaboutsOf(g.id, this._occupancy.query(g.id), this._clock.state.totalSeasonsElapsed, Date.now(), this.travel);
+            const line = seasonWorkLineOf(g.id, {
+                away: at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none',
+                quarrel: greetStoryFlagsOf(this._lifeStory, g.id).quarrelPending,
+                age: g.age ?? Number.POSITIVE_INFINITY,
+                levelOf: (skillId) => this._lifeSkills.level(g.id, skillId),
+            });
+            if (line) lines.push(line);
+        }
+        const desk = new LifeWorkDesk({
+            purse: new LifePurse({ read: () => this.economySlice, commit: (next) => this.commitEconomySlice(next) }),
+            rng: () => 0,
+            isBusy: () => false,
+            quota: () => this._workQuota,
+            commit: (generalId, skillId, exp, quota) => this.commitLifeWork(generalId, skillId, exp, quota),
+        });
+        return desk.workAuto(applyTeamWorkSkills(lines), (paid) => this._addWorkExp(paid));
+    }
+
+    /** 打工特技「拿手菜」：抽中的人多帶一份菜入背包；沒入庫成功就不列為發動，季報不會寫假的 */
+    private async _grantWorkDishes(lines: readonly SeasonWorkLine[], season: number): Promise<SeasonWorkLine[]> {
+        const good = Array.from(DEFAULT_LIFE_GOODS.values()).find((x) => x.skillId === WORK_SKILLS.signature_dish.skillId);
+        const out: SeasonWorkLine[] = [];
+        for (const line of lines) {
+            if (!line.skills?.includes('signature_dish')) { out.push(line); continue; }
+            let granted = false;
+            if (good && this._itemApi && dishLuck(line.generalId, season)) {
+                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}` });
+                granted = res.ok === true;
+            }
+            out.push(granted ? line : { ...line, skills: line.skills.filter((s) => s !== 'signature_dish') });
+        }
+        return out;
+    }
+
+    /** 整批加打工經驗（清貧時打折，與 commitLifeWork 同一套），不存檔 */
+    private _addWorkExp(lines: readonly SeasonWorkLine[]): void {
+        let save = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
+        for (const line of lines) {
+            for (const [skillId, exp] of Object.entries(line.exp)) {
+                const out = applyPracticeResult(save, line.generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: Math.round(exp * this._poorShare.coefficient) });
+                if (out.ok && out.save) save = out.save;
+            }
+        }
+        this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(save).exp);
+    }
 
     /**
      * 年度推進：一直推進季，直到本年年末（第 4 季結束）為止，回傳年報。
@@ -9862,6 +9959,9 @@ export class GameSession implements AcademyRecordPort {
         }
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
+        // 退隱當下卸任太守，存檔前就清掉
+        const vacated = this._governance.filter((a) => a.generalUid === generalId).map((a) => a.task);
+        for (const task of vacated) this.unassignGovernor(task as DomesticTaskId);
         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
         this._releaseGearOfInactiveGenerals();
         const reason = result.card.mentorRoute?.reason;
@@ -9881,6 +9981,7 @@ export class GameSession implements AcademyRecordPort {
         const retired = roster.find((g) => g.id === generalId);
         if (retired) this._recordEpitaph(retired, 'retire');
         this._emit(GAME_SESSION_EVENTS.GeneralRetired, result.card);
+        if (vacated.length > 0) this._emit(GAME_SESSION_EVENTS.GovernorVacated, { name: retired?.name ?? generalId });
         if (prestige) this._emit(GAME_SESSION_EVENTS.ClanPrestigeChanged, prestige);
         this._emitLifeImprints(retireImprints.imprinted);
         if (forged.born) this._emit(GAME_SESSION_EVENTS.CustomGoldFactorBorn, forged.born);
@@ -11218,18 +11319,31 @@ export class GameSession implements AcademyRecordPort {
         return snapshot;
     }
 
+    /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
+    public async reportSessionLoad(ok: boolean): Promise<void> {
+        await this._save?.reportSessionLoad?.(ok);
+    }
+
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
     public async load(): Promise<boolean> {
-        const snapshot = await this._requireSave().load();
-        if (!snapshot) {
-            return false;
+        const save = this._requireSave();
+        try {
+            const snapshot = await save.load();
+            // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
+            await save.reportSessionLoad?.(true);
+            if (!snapshot) {
+                return false;
+            }
+            this._streetEnergyRuntime = {};
+            await this.applySnapshot(snapshot);
+            if (save.lastLoadRecoveredFromBackup()) {
+                this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+            }
+            return true;
+        } catch (error) {
+            await save.reportSessionLoad?.(false);
+            throw error;
         }
-        this._streetEnergyRuntime = {};
-        await this.applySnapshot(snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     /**
