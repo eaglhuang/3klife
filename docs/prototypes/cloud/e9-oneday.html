@@ -59,7 +59,8 @@
 .lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 62%,#ffcf6a55,#ffcf6a00 70%);animation:flicker 3.4s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes flicker{35%{opacity:.45}55%{opacity:.85}70%{opacity:.55}}
 #world .desk{position:absolute;left:var(--x);bottom:calc(var(--floor) - 3.5%);height:calc(var(--h)*.4);translate:-50% 0;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 6px #0007)}
-#world .nm.plate{top:auto;bottom:calc(var(--floor) - 6%);z-index:6}
+#world .actor.sit>.nm{display:none}
+#world .nm.tag9{top:auto;bottom:calc(var(--floor) - 6%);z-index:6}
 /* 心情與原因 */
 .mood{position:absolute;left:var(--x);bottom:calc(var(--floor) + var(--h) - 8px);translate:-50% 0;z-index:8;display:flex;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s)}
 .face{display:block;width:62px;height:62px;flex:none;filter:drop-shadow(0 3px 4px #0005)}
@@ -161,7 +162,7 @@ RAW.desk=svgUri('0 0 180 100','<g stroke="#3E2A1B" stroke-width="3" stroke-linej
 RAW.table=svgUri('0 0 300 100','<g stroke="#3E2A1B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 36h272v62H14z" fill="#3F6E7A"/><path d="M14 86h272" fill="none" stroke="#E9CF8C" stroke-width="5"/><path d="M100 44v38M200 44v38" fill="none" stroke="#2F5560"/><path d="M6 24h288l-6 16H12z" fill="#8A5A36"/></g>');
 const desk=x=>`<img class="desk" src="${src('desk')}" style="--x:${x}" alt="">`;
 const table=()=>`<img class="desk" src="${src('table')}" style="--x:50%" alt="">`;
-const plate=(k,x)=>`<span class="nm plate" style="left:${x}">${NAME[k]}</span>`;
+const plate=(k,x)=>`<span class="nm tag9" style="left:${x}">${NAME[k]}</span>`;
 const cradle=x=>`<div class="cradle" style="--x:${x}">${img('cradle')}${nm('孩子')}</div>`;
 const cradleA=()=>img('cradle');
 const sleeper=x=>`<div class="sleeper" style="--x:${x}">${img('bed','bed')}${img('quilt','quilt')}${img('hair','quilt')}</div>`+[0,1,2].map(n=>`<span class="zz" style="--x:${x};animation-delay:${n}s">z</span>`).join('');
