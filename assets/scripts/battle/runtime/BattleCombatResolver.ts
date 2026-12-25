@@ -1127,8 +1127,6 @@ export class BattleCombatResolver {
   }
 
   private canAttackGeneral(unit: TroopUnit): boolean {
-    // 韜光養晦：隱匿中的主將本陣打不到
-    if (this.context.state.ougi?.stealth.has(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     if (this.isGeneralFleeImmune(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     if (this.isFactionHiddenFrom(unit.faction, unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) {
       return false;
@@ -1144,6 +1142,8 @@ export class BattleCombatResolver {
         return false;
       }
     }
+    // 韜光養晦：隱匿中的主將本陣打不到
+    if (this.context.state.ougi?.stealth.has(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     const generalDepth = unit.faction === Faction.Player ? GAME_CONFIG.GRID_DEPTH : -1;
     const distanceToGeneral = Math.abs(generalDepth - unit.depth);
     return distanceToGeneral <= this.getEffectiveAttackRange(unit);

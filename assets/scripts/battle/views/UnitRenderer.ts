@@ -568,7 +568,10 @@ export class UnitRenderer extends Component {
     });
 
     this.unitViews.forEach((view, unitId) => {
-      if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) this.removeUnitView(unitId, view);
+      if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) {
+        this.stopDeathTweens(unitId);
+        this.removeUnitView(unitId, view);
+      }
     });
 
     this.updateGeneralViews(state);
