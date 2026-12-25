@@ -9,7 +9,7 @@
  * 配色集中在下方常數（取自生活打工面板的紙色與墨色）；不用橘色做進度或跳字。
  * 面板節點名稱固定，重複 show 會先拆掉舊的。
  */
-import { Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { BlockInputEvents, Button, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
 import { applyAvatarKeepRatio } from '../components/AvatarContain';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from '../mission/MissionIconModel';
@@ -106,6 +106,8 @@ export interface OutingPanelView {
     team?: ReadonlyArray<{ id: string; name: string }>;
     /** 路線圖（總結頁）：依序連線的節點；success 決定節點顏色 */
     route?: ReadonlyArray<{ text: string; success: boolean }>;
+    /** 開獎面板：蓋一層吃點擊的遮罩，點擊不穿到後面的按鈕（隨面板拆掉） */
+    blockInput?: boolean;
 }
 
 /** 內文高度（粗估：每行字數＝寬度／字級，含換行） */
@@ -145,6 +147,7 @@ export class OutingPanel {
 
     public show(title: string, body: string, buttons: readonly OutingPanelButton[], view: OutingPanelView = {}): void {
         this.hide();
+        if (view.blockInput) this._mask = this._addBlocker();
         const hostW = this._host.getComponent(UITransform)?.width ?? MAX_WIDTH;
         const W = Math.min(MAX_WIDTH, Math.max(280, hostW - SIDE_MARGIN * 2));
         const corners = buttons.filter((b) => b.corner);
@@ -209,7 +212,22 @@ export class OutingPanel {
 
     public hide(): void {
         if (this._panel?.isValid) this._panel.destroy();
+        if (this._mask?.isValid) this._mask.destroy();
         this._panel = null;
+        this._mask = null;
+    }
+
+    private _mask: Node | null = null;
+
+    /** 全寬遮罩：只吃點擊，不畫東西；加在面板之前，所以面板上的按鈕仍可點 */
+    private _addBlocker(): Node {
+        const node = new Node('outingBlocker');
+        node.layer = this._host.layer;
+        node.parent = this._host;
+        const size = this._host.getComponent(UITransform);
+        node.addComponent(UITransform).setContentSize(size?.width ?? MAX_WIDTH, size?.height ?? MAX_WIDTH * 2);
+        node.addComponent(BlockInputEvents);
+        return node;
     }
 
     /** 一列選項：左頭像／縮圖、中間文字（主字＋副字）、右屬性圖示；整列可點 */
