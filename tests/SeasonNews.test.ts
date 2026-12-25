@@ -20,6 +20,8 @@ import {
     seasonJournalStamp,
     seasonNewsRoastKey,
     seasonNewsRoastLine,
+    parseSeasonGazettePool,
+    type SeasonGazettePool,
     type SeasonNewsContext,
     type SeasonNewsFact,
     type SeasonNewsInput,
@@ -277,6 +279,62 @@ export function createSeasonNewsSuite(): TestSuite {
             // 季序 1 取變體 2（奇數季），翻譯表沒有該鍵時走繁中後備，不能是空字串
             assert.isTrue(seasonNewsRoastLine(tone, { gender: '男', type, age: 30 }, (k) => k, 1).length > 0, `${key} 應有後備句`);
         }
+    });
+
+    suite.test('三國小報池（season-gazette-pool）：四季各 10 則頭條與吐槽，每則有鍵與繁中後備，長度不超過 30 字', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'));
+        const pool = parseSeasonGazettePool(raw);
+        assert.isTrue(pool !== null, '池檔應可解析');
+        for (const name of ['春', '夏', '秋', '冬']) {
+            assert.equals(10, pool!.headlines[name].length, `頭條 ${name}`);
+            assert.equals(10, pool!.quips[name].length, `吐槽 ${name}`);
+        }
+        const all = [...Object.values(pool!.headlines), ...Object.values(pool!.quips)].flat();
+        for (const entry of all) {
+            assert.isTrue(entry.key.startsWith('ui.seasonNews.gazette.') && entry.fallback.length > 0, entry.key);
+            assert.isTrue([...entry.fallback].length <= 30, `超過 30 字：${entry.fallback}`);
+        }
+        assert.isTrue(new Set(all.map((e) => e.key)).size === all.length, '鍵不重複');
+        assert.isTrue(parseSeasonGazettePool({ headlines: [], quips: [] }) === null, '缺季應退回 null');
+        assert.isTrue(parseSeasonGazettePool('壞掉') === null, '非物件應退回 null');
+    });
+
+    suite.test('三國小報輪播：任何連續 12 期的頭條與吐槽都不重複（同一季每 4 期一次，連續 12 期內同季 3 次）', () => {
+        const pool = parseSeasonGazettePool(JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'))) as SeasonGazettePool;
+        const keysAt = (season: number): { heads: string[]; quip: string } => {
+            const issue = buildSeasonNews([], rules, { ...ctxOf(season), gazette: { pool, seasonOfYear: (season % 4) + 1 } });
+            return { heads: issue.headlines.map((h) => h.key), quip: issue.gazetteQuip?.key ?? '' };
+        };
+        for (let start = 0; start <= 60; start += 1) {
+            const heads: string[] = [];
+            const quips: string[] = [];
+            for (let season = start; season < start + 12; season += 1) {
+                const at = keysAt(season);
+                heads.push(...at.heads);
+                quips.push(at.quip);
+            }
+            assert.equals(heads.length, new Set(heads).size, `自第 ${start} 期起 12 期頭條重複`);
+            assert.equals(quips.length, new Set(quips).size, `自第 ${start} 期起 12 期吐槽重複`);
+        }
+        for (let season = 0; season < 40; season += 1) {
+            same(buildSeasonNews([], rules, { ...ctxOf(season), gazette: { pool, seasonOfYear: (season % 4) + 1 } }), buildSeasonNews([], rules, { ...ctxOf(season), gazette: { pool, seasonOfYear: (season % 4) + 1 } }), '同一期重算結果相同');
+        }
+        const spring = buildSeasonNews([], rules, { ...ctxOf(0), gazette: { pool, seasonOfYear: 1 } });
+        assert.isTrue(spring.headlines.every((h) => pool.headlines['春'].some((e) => e.key === h.key)), '春季補行應來自春季池');
+    });
+
+    suite.test('三國小報：缺池時沿用固定補行與吐槽句；有池時補行與吐槽取池句，翻譯缺鍵時用池裡的繁中後備', () => {
+        const plain = buildSeasonNews([], rules, ctxOf(3));
+        assert.isTrue(plain.headlines.every((h) => h.key.startsWith('ui.seasonNews.filler.')), '無池走固定補行');
+        assert.isTrue(plain.gazetteQuip === undefined, '無池不帶吐槽池欄位');
+        const pool = parseSeasonGazettePool(JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'))) as SeasonGazettePool;
+        const withPool = buildSeasonNews([], rules, { ...ctxOf(3), gazette: { pool, seasonOfYear: 1 } });
+        const line = formatSeasonNewsHeadline(withPool.headlines[0], (k) => k);
+        assert.isTrue(pool.headlines['春'].some((e) => e.fallback === line), `翻譯缺鍵時應用池裡的繁中後備：${line}`);
+        const quipLine = seasonNewsRoastLine('quiet', { gender: '男', type: 'Brave', age: 30 }, (k) => k, 3, withPool.gazetteQuip);
+        assert.isTrue(pool.quips['春'].some((e) => e.fallback === quipLine), '吐槽應取池句且無 {self}');
+        const withPoolEmpty = buildSeasonNews([], rules, { ...ctxOf(3), gazette: { pool, seasonOfYear: 1 } });
+        assert.equals(JSON.stringify(withPool), JSON.stringify(withPoolEmpty), '同輸入同輸出');
     });
 
     return suite;

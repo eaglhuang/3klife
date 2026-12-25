@@ -235,18 +235,107 @@ export const SEASON_NEWS_FALLBACK_ZH_TW: Readonly<Record<string, string>> = Obje
     'ui.seasonNews.roast.world.Playful.2': '天下大事一籮筐，{self}的瓜子都嗑完了！',
 });
 
-/** 先問翻譯表；鍵不存在（或回傳鍵名本身）時用繁中後備，都沒有回空字串。 */
-function textOf(key: string, translate: (key: string) => string): string {
+/** 先問翻譯表；鍵不存在（或回傳鍵名本身）時用繁中後備（池裡自帶的優先），都沒有回空字串。 */
+function textOf(key: string, translate: (key: string) => string, fallback?: string): string {
     const value = translate(key);
     if (value && value !== key) return value;
-    return SEASON_NEWS_FALLBACK_ZH_TW[key] ?? '';
+    return fallback ?? SEASON_NEWS_FALLBACK_ZH_TW[key] ?? '';
+}
+
+// ── 三國小報頭條／吐槽池（data/season-gazette-pool.json，PROG-2-gazette 1226）────────
+
+const SEASON_NAMES: readonly string[] = ['春', '夏', '秋', '冬'];
+/** 洗牌種子固定：同一份資料永遠洗成同一順序，重看同一期一樣 */
+const GAZETTE_SHUFFLE_SEED = 1226;
+
+export interface SeasonGazetteEntry {
+    /** i18n 鍵：ui.seasonNews.gazette.h.<id> 或 ui.seasonNews.gazette.q.<id> */
+    key: string;
+    /** 繁中後備（翻譯表缺鍵時用） */
+    fallback: string;
+}
+
+/** 依季分池（春夏秋冬）；池內已依固定種子洗牌 */
+export interface SeasonGazettePool {
+    headlines: Readonly<Record<string, readonly SeasonGazetteEntry[]>>;
+    quips: Readonly<Record<string, readonly SeasonGazetteEntry[]>>;
+}
+
+function mulberry32(seed: number): () => number {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function seededShuffle<T>(items: readonly T[], seed: number): T[] {
+    const out = items.slice();
+    const rand = mulberry32(seed);
+    for (let i = out.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = out[i];
+        out[i] = out[j];
+        out[j] = tmp;
+    }
+    return out;
+}
+
+/** 解析池檔；任一季的頭條或吐槽缺漏、格式壞掉就回傳 null，呼叫端退回舊的固定句。永不拋例外。 */
+export function parseSeasonGazettePool(raw: unknown): SeasonGazettePool | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const src = raw as { headlines?: unknown; quips?: unknown };
+    const group = (list: unknown, salt: number): Record<string, SeasonGazetteEntry[]> | null => {
+        if (!Array.isArray(list)) return null;
+        const byCategory: Record<string, SeasonGazetteEntry[]> = {};
+        for (const item of list) {
+            const row = item as { category?: unknown; key?: unknown; zhTW?: unknown } | null;
+            if (!row || typeof row.category !== 'string' || typeof row.key !== 'string' || typeof row.zhTW !== 'string') continue;
+            if (!row.key || !row.zhTW) continue;
+            const bucket = byCategory[row.category] ?? [];
+            bucket.push({ key: row.key, fallback: row.zhTW });
+            byCategory[row.category] = bucket;
+        }
+        const out: Record<string, SeasonGazetteEntry[]> = {};
+        for (let index = 0; index < SEASON_NAMES.length; index += 1) {
+            const name = SEASON_NAMES[index];
+            const entries = byCategory[name];
+            if (!entries || entries.length === 0) return null;
+            out[name] = seededShuffle(entries, GAZETTE_SHUFFLE_SEED + salt * 10 + index);
+        }
+        return out;
+    };
+    const headlines = group(src.headlines, 1);
+    const quips = group(src.quips, 2);
+    return headlines && quips ? { headlines, quips } : null;
+}
+
+/**
+ * 季序輪播（決定性，不加存檔欄位）：第 k＝floor(季數／4) 輪；位置 = (k×stride＋slot) mod 池長。
+ * 同一季的三輪是連續的 k，連續 12 期內同一季共 3 輪。頭條 stride＝headlineCount（3）、slot＜3，
+ * 連續 9 個位置；吐槽 stride＝1，連續 3 個位置。池長 10 時都不重複；headlineCount 超過 3 要重新檢查。
+ */
+export function pickGazetteEntry(list: readonly SeasonGazetteEntry[], seasonIndex: number, stride: number, slot: number): SeasonGazetteEntry | undefined {
+    if (list.length === 0) return undefined;
+    const cycle = Math.floor(Math.max(0, seasonIndex) / 4);
+    return list[(cycle * stride + slot) % list.length];
+}
+
+/** 季數（1～4）對應的季名；池裡的分類也用這個名字 */
+export function seasonNameOfYear(seasonOfYear: number): string | undefined {
+    return SEASON_NAMES[seasonOfYear - 1];
 }
 
 export interface SeasonNewsHeadline {
     /** null＝filler（沒事可報的補行） */
     kind: string | null;
-    /** i18n 鍵：ui.seasonNews.item.<kind> 或 ui.seasonNews.filler.<n> */
+    /** i18n 鍵：ui.seasonNews.item.<kind>、ui.seasonNews.filler.<n> 或 ui.seasonNews.gazette.h.<id> */
     key: string;
+    /** 池裡自帶的繁中後備（只有池裡的補行會有） */
+    fallback?: string;
     /** 最多 maxNames 位 */
     names: string[];
     /** 超出 maxNames 的人數 */
@@ -257,6 +346,8 @@ export interface SeasonNewsHeadline {
 
 export interface SeasonNewsIssue {
     headlines: SeasonNewsHeadline[];
+    /** 池裡抽到的吐槽句（有池才有）；有值時取代固定吐槽句 */
+    gazetteQuip?: SeasonGazetteEntry | null;
     /** 吐槽者的武將 id；沒人可用時 null（小報只顯示頭條） */
     roasterId: string | null;
     tone: SeasonNewsTone;
@@ -271,6 +362,8 @@ export interface SeasonNewsContext {
     rosterIds: ReadonlySet<string>;
     /** 天下大事的整句（PROG-2-12692）；有的話接在自家頭條後面，不再補「本季沒事」那類補行 */
     worldNews?: readonly string[];
+    /** 三國小報頭條／吐槽池；缺就沿用舊的固定補行與吐槽句 */
+    gazette?: { pool: SeasonGazettePool; seasonOfYear: number };
 }
 
 /** 挑頭條：priority 高者在前，同分人數多者在前，再以種類排序；不足補 filler */
@@ -292,7 +385,14 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
     for (const text of world) headlines.push({ kind: WORLD_NEWS_KIND, key: '', names: [], more: 0, text });
     // 補行的起點每期前進一個頭條行數，相鄰兩期不會挑到同一批句子（沒有任何亂數，同一季重算結果不變）
     const fillerStart = (Math.max(0, ctx.seasonIndex) * rules.headlineCount) % rules.fillerCount;
+    const seasonName = ctx.gazette ? seasonNameOfYear(ctx.gazette.seasonOfYear) : undefined;
+    const gazetteHeadlines = ctx.gazette && seasonName ? ctx.gazette.pool.headlines[seasonName] : undefined;
     for (let i = 0; world.length === 0 && headlines.length < rules.headlineCount; i += 1) {
+        const picked = gazetteHeadlines ? pickGazetteEntry(gazetteHeadlines, ctx.seasonIndex, rules.headlineCount, i) : undefined;
+        if (picked) {
+            headlines.push({ kind: null, key: picked.key, fallback: picked.fallback, names: [], more: 0 });
+            continue;
+        }
         headlines.push({
             kind: null,
             key: `ui.seasonNews.filler.${((fillerStart + i) % rules.fillerCount) + 1}`,
@@ -304,13 +404,20 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
     const top = ranked[0];
     const fromFact = top?.ids.find((id) => ctx.rosterIds.has(id));
     const roasterId = fromFact ?? ctx.fallbackRoasterIds.find((id) => ctx.rosterIds.has(id)) ?? null;
-    return { headlines, roasterId, tone: top ? rules.kinds[top.kind].tone : world.length > 0 ? 'world' : 'quiet' };
+    const quipList = ctx.gazette && seasonName ? ctx.gazette.pool.quips[seasonName] : undefined;
+    const gazetteQuip = quipList ? pickGazetteEntry(quipList, ctx.seasonIndex, 1, 0) ?? null : undefined;
+    return {
+        headlines,
+        roasterId,
+        tone: top ? rules.kinds[top.kind].tone : world.length > 0 ? 'world' : 'quiet',
+        ...(gazetteQuip !== undefined ? { gazetteQuip } : {}),
+    };
 }
 
 /** 一行頭條的最終文字：名字以「、」串接，超出人數接 ui.seasonNews.etc */
 export function formatSeasonNewsHeadline(headline: Readonly<SeasonNewsHeadline>, t: (key: string, ...args: string[]) => string): string {
     if (headline.text) return headline.text;
-    if (headline.kind === null) return textOf(headline.key, t);
+    if (headline.kind === null) return textOf(headline.key, t, headline.fallback);
     const joined = headline.names.join('、') + (headline.more > 0 ? t('ui.seasonNews.etc', String(headline.more)) : '');
     return t(headline.key, joined, String(headline.names.length + headline.more));
 }
@@ -331,7 +438,10 @@ export function seasonNewsRoastLine(
     profile: Readonly<VoiceProfile>,
     translate: (key: string) => string,
     seasonIndex = 0,
+    gazetteQuip?: SeasonGazetteEntry | null,
 ): string {
+    // 池裡抽到的吐槽句沒有 {self}，直接顯示
+    if (gazetteQuip) return textOf(gazetteQuip.key, translate, gazetteQuip.fallback);
     const type = profile.type ?? 'Loyal';
     const variant = (Math.max(0, seasonIndex) % 2) + 1;
     const template = textOf(seasonNewsRoastKey(tone, type, variant), translate)

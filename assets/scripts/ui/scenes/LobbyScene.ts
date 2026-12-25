@@ -192,8 +192,8 @@ import { LobbyEventModals } from './lobby/LobbyEventModals';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { SeasonPopupQueue, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
-    DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine,
-    type SeasonNewsRules,
+    DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonGazettePool, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine,
+    type SeasonGazettePool, type SeasonNewsRules,
 } from '../../core/systems/SeasonNews';
 import { popupVoiceOf } from '../../core/systems/PopupSpeakerLine';
 import {
@@ -1270,6 +1270,13 @@ export class LobbyScene extends Component {
             } catch (newsError) {
                 this._seasonNewsRules = DEFAULT_SEASON_NEWS_RULES;
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報規則載入失敗，改用預設', newsError);
+            }
+            // 三國小報頭條／吐槽池（PROG-2-gazette）：讀不到就沿用固定句，不擋大廳
+            try {
+                this._seasonGazettePool = parseSeasonGazettePool(await services().resource.loadJson<unknown>('data/season-gazette-pool', { tags: ['LobbyScene'] }));
+            } catch (gazetteError) {
+                this._seasonGazettePool = null;
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 三國小報池載入失敗，沿用固定句', gazetteError);
             }
             // 季節關卡排程（PROG-2-9421）：讀不到就不設季節閘門，不擋大廳
             try {
@@ -6591,6 +6598,8 @@ export class LobbyScene extends Component {
     private _seasonPopupCloser: (() => void) | null = null;
     private readonly _seasonSkipButton = new SeasonPopupSkipButton();
     private _seasonNewsRules: SeasonNewsRules = DEFAULT_SEASON_NEWS_RULES;
+    /** 三國小報頭條／吐槽池（data/season-gazette-pool）；null＝沿用固定句 */
+    private _seasonGazettePool: SeasonGazettePool | null = null;
 
     /** 任務回報／派出台詞：先問台詞系統（本機快取或中台，限時），不通就用本機預設（i18n），玩家看不出差別 */
     private _missionLineText(kind: 'dispatch' | 'return', generalId: string, tier: HallMissionReportCard['tier'] | undefined, pick: number): Promise<string> {
@@ -8363,6 +8372,7 @@ export class LobbyScene extends Component {
                 fallbackRoasterIds: [session.leadGeneralId ?? '', ...after.filter(isAdult).map((g) => g.id), ...after.filter((g) => g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard).map((g) => g.id)],
                 rosterIds,
                 worldNews: peekSeasonWorldNews(session.clanUuid, advance.previous.totalSeasonsElapsed),
+                gazette: this._seasonGazettePool ? { pool: this._seasonGazettePool, seasonOfYear: advance.previous.currentSeason } : undefined,
             });
             const t = (key: string): string => services().i18n.t(key);
             const roaster = after.find((g) => g.id === issue.roasterId);
@@ -8377,7 +8387,7 @@ export class LobbyScene extends Component {
                 issueNo: advance.current.totalSeasonsElapsed,
                 seasonLabel: seasonText(advance.previous),
                 roasterId: roaster ? roaster.id : null,
-                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed) : '',
+                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed, issue.gazetteQuip) : '',
             });
             } finally {
                 if (year1Host?.isValid) year1Host.active = year1WasOn;
