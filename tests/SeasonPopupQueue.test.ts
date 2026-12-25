@@ -1,3 +1,4 @@
+import { AutoPopupRun, AUTO_POPUP_CAP, YEAR_CHANGE_POPUP_CAP, type AutoPopupStep } from '../assets/scripts/core/systems/SeasonPopupQueue';
 // @spec-source → 新手缺口報告 2026-12-07 第 (1) 點第 2 項（換季彈窗疊在出征子選單上）
 /**
  * SeasonPopupQueue.test.ts — 換季彈窗佇列：一次一則、固定順序、同種不重複、略過全部只清純資訊類。
@@ -161,6 +162,41 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         const lobby = readLobbySceneSources();
         assert.isTrue(/const runStep = [\s\S]{0,200}showPending\(\)/.test(lobby));
         assert.isTrue(/showLordVisit: this\._lordInteractionHost\?\.hasPending\(\) === true/.test(lobby));
+    });
+
+    const fake = (ids: Array<[string, boolean, boolean]>) => {
+        const up = new Set<string>();
+        const opened: string[] = [];
+        const steps: AutoPopupStep[] = ids.map(([id, decision, expires]) => ({
+            id, decision, expires, pending: () => true,
+            open: () => { up.add(id); opened.push(id); }, isOpen: () => up.has(id),
+        }));
+        return { up, opened, steps };
+    };
+
+    suite.test('自動跳窗一次一個、會過期的決定優先', () => {
+        const f = fake([['info', false, false], ['keep', true, false], ['now', true, true]]);
+        const run = new AutoPopupRun(f.steps, YEAR_CHANGE_POPUP_CAP, 0, () => undefined);
+        run.pump(false);
+        run.pump(false);
+        assert.equals('now', f.opened.join());
+        assert.isTrue(run.holds('keep'));
+        f.up.clear(); run.pump(true);
+        assert.equals(1, f.opened.length, '有別的窗時不開');
+        run.pump(false); f.up.clear(); run.pump(false); f.up.clear(); run.pump(false);
+        assert.equals('now,keep,info', f.opened.join());
+        assert.isTrue(run.done);
+    });
+
+    suite.test('平常最多 2、換年最多 4（含收入畫面），超過的交給信箱', () => {
+        for (const [cap, expected] of [[AUTO_POPUP_CAP, 1], [YEAR_CHANGE_POPUP_CAP, 3]]) {
+            const f = fake([['a', true, true], ['b', true, false], ['c', true, false], ['d', true, false], ['e', false, false]]);
+            let overflow: string[] = [];
+            const run = new AutoPopupRun(f.steps, cap, 1, (ids) => { overflow = ids; });
+            for (let i = 0; i < 8; i++) { run.pump(false); f.up.clear(); }
+            assert.equals(expected, f.opened.length);
+            assert.equals(5 - expected, overflow.length);
+        }
     });
 
     return suite;

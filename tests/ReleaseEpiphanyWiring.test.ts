@@ -205,5 +205,11 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
         assert.equals(undefined, small?.epiphany);
     });
 
+    suite.test('LobbyScene：頓悟回答完會重畫俘虜頁', () => {
+        const fs = require('fs'); const path = require('path');
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.contains(src, 'void prisoner.whenEpiphanySettled().then(() => this._refreshPrisonerPopup());');
+    });
+
     return suite;
 }

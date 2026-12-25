@@ -249,7 +249,7 @@ export function createUiKitSuite(): TestSuite {
     suite.test('掛上的虎符卡：能用發 press；未擁有發 blocked；銷毀後不再發', () => withNodes(() => {
         const parent = host();
         const events: TallyCardEvent[] = [];
-        const view: TallyCardView = { id: 'c1', name: text('虎豹騎'), troopType: 'cavalry', rarity: 'SSR', stars: 3, ownership: { kind: 'owned', count: 2 }, matchup: { kind: 'advantage', reason: text('剋制弓兵') } };
+        const view: TallyCardView = { id: 'c1', name: text('虎豹騎'), troopType: 'cavalry', rarity: 'SSR', stars: 3, ownership: { kind: 'owned', count: 2 }, matchup: { kind: 'good', reason: text('剋制弓兵') } };
         const card = mountTallyCard(parent, view, { size: 'cell' }, (e) => events.push(e));
         assert.isTrue(card.place(0, 0, 480) > (480 * 142) / 287, '有原因時總高要含原因列');
         tap(card.node);

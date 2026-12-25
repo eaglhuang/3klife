@@ -14,8 +14,8 @@ import {
 import type { HubArtPort, HubBadge, HubEntrance, HubEvent, HubHandle, HubPorts, HubSection, HubView } from './UiHubTypes';
 import { uiBadgeText, UI_KIT } from './UiKitLogic';
 import {
-    uiDrawLock, uiFillMiddle, uiHostInsets, uiHostSize, uiInfoPlate, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
-    uiScroll, uiScrollSize, uiString, uiWrite, UI_INFO_INK, UI_SCROLLING, type UiScroll,
+    uiDrawLock, uiFillMiddle, uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
+    uiScroll, uiScrollSize, uiString, uiWrite, UI_SCROLLING, UI_WHITE, type UiScroll,
 } from './UiKitNodes';
 import type { UiText } from './UiKitTypes';
 import { mountUiLoading } from './UiStatus';
@@ -74,12 +74,16 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         const nodes = sections[index];
         if (!nodes?.root.isValid) return;
         const frame = frames.get(artIdOf(index));
-        nodes.art.spriteFrame = frame ?? null;
+        if (frame) nodes.art.spriteFrame = frame;
+        else clearArt(nodes.art);
         // 圖的比例和這段不同時等比填滿、裁掉多的，不拉扁
         const { width } = uiHostSize(parent);
         const crop = coverCrop({ w: frame?.originalSize?.width ?? 0, h: frame?.originalSize?.height ?? 0 }, { w: width, h: slots[index].height });
         uiPlace(nodes.art.node, { x: 0, y: 0, w: crop.w, h: crop.h });
-        uiFillMiddle(nodes.art, crop.horizontal, crop.range);
+        if (frame) {
+            nodes.art.type = Sprite.Type.FILLED;
+            uiFillMiddle(nodes.art, crop.horizontal, crop.range);
+        }
         nodes.art.node.active = !!frame;
         if (frame !== undefined) { nodes.loading?.(); nodes.loading = null; }
     };
@@ -88,7 +92,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         for (const id of Array.from(frames.keys())) {
             // 還在載的先留著，載完會再檢查一次
             if (keep.has(id) || frames.get(id) === undefined) continue;
-            sections.forEach((nodes, i) => { if (view.sections[i] && artIdOf(i) === id) nodes.art.spriteFrame = null; });
+            sections.forEach((nodes, i) => { if (view.sections[i] && artIdOf(i) === id) clearArt(nodes.art); });
             ports.art.release(id, owner);
             frames.delete(id);
         }
@@ -254,7 +258,6 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, width:
 
     const art = uiNode(root, 'Art').addComponent(Sprite);
     art.sizeMode = Sprite.SizeMode.CUSTOM;
-    art.type = Sprite.Type.FILLED;
     art.node.active = false;
 
     const over = uiNode(root, 'Over').addComponent(Graphics);
@@ -299,10 +302,10 @@ function buildBubble(root: Node, text: string, x: number, y: number, width: numb
     const h = px(12 + Math.max(1, Math.min(3, lines)) * 19);
     const limit = (width - w) / 2 - px(8);
     uiPlace(node, { x: Math.max(-limit, Math.min(limit, x)), y: y + h / 2 + px(4), w, h });
-    uiInfoPlate(uiNode(node, 'Plate').addComponent(Graphics), w, h);
     const label = uiLabel(node, 'Text');
     uiWrite(label, text, { x: 0, y: 0, w: w - px(16), h: h - px(6) }, UI_KIT.buttonFont, true);
-    label.color = UI_INFO_INK;
+    MaterialPlate.attach(node, { kind: 'bubble', material: uiMaterial(root) });
+    uiInk(label, uiMaterial(root), false);
     node.active = false;
     return node;
 }
@@ -360,7 +363,7 @@ function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
     if (badge.kind !== 'count') return;
     const label: Label = uiLabel(dot.node, 'Count');
     uiWrite(label, uiBadgeText(badge.value), { x: 0, y: 0, w: size, h: size }, UI_KIT.tagFont);
-    label.color = UI_INFO_INK;
+    label.color = UI_WHITE;
 }
 
 /** 右下「速往」按開的清單；點旁邊收起 */
@@ -402,6 +405,12 @@ function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (in
     layer.on(Node.EventType.TOUCH_END, close);
     panel.on(Node.EventType.TOUCH_END, (touch?: { propagationStopped: boolean }) => { if (touch) touch.propagationStopped = true; });
     return { node: layer, close };
+}
+
+/** 裁切模式不能沒有圖，先退回一般模式再拿掉 */
+function clearArt(art: Sprite): void {
+    art.type = Sprite.Type.SIMPLE;
+    art.spriteFrame = null;
 }
 
 /** 資源管理器定案前的轉接：代號轉路徑由畫面給，用標籤歸還 */
