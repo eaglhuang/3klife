@@ -766,7 +766,7 @@
     },
     {
       "key": "life.workevent.wk_crt_1.summary",
-      "zhTW": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑準奏。",
+      "zhTW": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑准奏。",
       "screen": "season-report",
       "maxWidth": 80,
       "note": "打工小事件（上朝批公文／great）summary"
@@ -794,7 +794,7 @@
     },
     {
       "key": "life.workevent.wk_crt_3.summary",
-      "zhTW": "會議太長差點睡著，批註寫完重看，居然把準字重複畫了一對。",
+      "zhTW": "會議太長差點睡著，批註寫完重看，居然把准字重複畫了一對。",
       "screen": "season-report",
       "maxWidth": 80,
       "note": "打工小事件（上朝批公文／flop）summary"
@@ -892,7 +892,7 @@
     },
     {
       "key": "life.workevent.wk_ast_1.summary",
-      "zhTW": "隨口算出明日午後有陣風，大家收好晾衣，果真一滴雨都沒淋。",
+      "zhTW": "隨口算出明日午後有陣雨，大家收好晾衣，果真沒淋濕一件。",
       "screen": "season-report",
       "maxWidth": 80,
       "note": "打工小事件（觀星卜卦／great）summary"
