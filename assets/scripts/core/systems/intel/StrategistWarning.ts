@@ -38,13 +38,14 @@ export interface WarningInput {
 export function strategistWarning(input: WarningInput, tuning: IntelWarTuning = loadIntelWarTuning()): StrategistWarning {
     // 先檢查全部輸入再看情報高低，壞資料的反應才不會因情報不同而不同
     assertField(input.field);
+    const rollOf = createIntelWarRoll(input.seed);
     const intel = requireStat('情報', input.viewerIntel);
     const opponentIntel = requireStat('情報', input.opponentIntel);
     const usage = input.opponentUsage ?? { used: 0, spent: [] };
     assertUsage(usage.used, usage.spent);
     if (intel < tuning.warning.vagueIntel) return { code: 'intelwar.warn.unclear' };
     const scheme = planScheme(
-        otherSide(input.viewer), input.field, opponentIntel, usage.used, usage.spent, tuning, createIntelWarRoll(input.seed),
+        otherSide(input.viewer), input.field, opponentIntel, usage.used, usage.spent, tuning, rollOf,
     );
     if (!scheme) return { code: 'intelwar.warn.noSign' };
     if (intel < tuning.warning.exactIntel) return { code: 'intelwar.warn.maybeScheme' };

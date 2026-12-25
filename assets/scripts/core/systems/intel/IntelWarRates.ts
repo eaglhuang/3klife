@@ -24,9 +24,9 @@ function clamp(v: number, min: number, max: number): number {
     return v < min ? min : v > max ? max : v;
 }
 
-/** 錯誤訊息不可分辨主將或軍師，免得壞資料的紀錄洩漏對方有軍師 */
+/** 錯誤訊息不分主將或軍師、也不帶數值；仍然不要把例外訊息傳給玩家端 */
 export function requireStat(name: string, v: number): number {
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`[IntelWar] ${name} 不是合法數值：${v}`);
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`[IntelWar] ${name} 不是合法數值`);
     return v;
 }
 

@@ -64,9 +64,15 @@ function resolved(i: IntelWarInput, ally: IntelWarCommand, foe: IntelWarCommand,
     if (out.status !== 'resolved') throw new Error(`應算完，卻是 ${json(out)}`);
     return out;
 }
+/** 不經檢查的設定：只給測試走固定分支用，正式設定不接受 0 或 1 */
+function unchecked(edit: (t: any) => void): IntelWarTuning {
+    const t = copy();
+    edit(t);
+    return t as IntelWarTuning;
+}
 /** 指定三個機率（0 或 1），讓流程走向固定的結局 */
 function forced(success: number, detect: number, counter: number): IntelWarTuning {
-    return tuned((t) => {
+    return unchecked((t) => {
         Object.assign(t.success, { baseRate: success, belowThresholdRate: success, maxRate: success, ratePerPoint: 0 });
         Object.assign(t.detect, { minRate: detect, maxRate: detect });
         Object.assign(t.counter, { minRate: counter, maxRate: counter });
@@ -140,11 +146,9 @@ export function createIntelWarSuite(): TestSuite {
     test('用計成功率：剛好到門檻是 50%', () => { near(0.5, schemeSuccessRate(73, 73, T)); });
     test('用計成功率：再聰明也不超過 85%', () => { near(0.85, schemeSuccessRate(200, 73, T)); });
     test('用計成功率：不到門檻剩 15%', () => { near(0.15, schemeSuccessRate(75, schemeThreshold(95, SIM_WORLD, T), T)); });
-    test('不到門檻的機率可以在設定檔關成 0，而且真的必敗', () => {
-        const t = tuned((x) => { x.success.belowThresholdRate = 0; });
-        for (let seed = 0; seed < 200; seed++) {
-            const r = resolved(input({ seed, ally: { commanderInt: 40, intel: 0 } }), cmd(FIRE), cmd('none'), t).results[0];
-            assert.equals('failed', r.outcome);
+    test('會讓單場推出軍師的 0 與 1，設定檔不接受', () => {
+        for (const [part, key, v] of [['success', 'belowThresholdRate', 0], ['success', 'maxRate', 1], ['detect', 'minRate', 0], ['detect', 'maxRate', 1], ['counter', 'minRate', 0], ['counter', 'maxRate', 1]] as const) {
+            assert.throws(() => tuned((x) => { x[part][key] = v; }), `${part}.${key}=${v}`);
         }
     });
     const detectCases: [string, number, number, number, number][] = [
@@ -277,7 +281,7 @@ export function createIntelWarSuite(): TestSuite {
     });
 
     // ── 作廢與次數 ──
-    const two = tuned((t) => { t.limits.maxSchemesPerSide = 2; Object.assign(t.success, { baseRate: 0, belowThresholdRate: 0, maxRate: 0 }); });
+    const two = unchecked((t) => { t.limits.maxSchemesPerSide = 2; Object.assign(t.success, { baseRate: 0, belowThresholdRate: 0, maxRate: 0 }); });
     test('失敗的計整場不能再用，別的計還可以', () => {
         const first = resolved(input(), cmd(FIRE), cmd('none'), two);
         const again = resolveIntelWar(input({ usage: first.usage }), { ally: cmd(FIRE), foe: cmd('none') }, two);
@@ -375,6 +379,28 @@ export function createIntelWarSuite(): TestSuite {
         assert.equals('broken,turned', (a2.outcome as IntelWarResolved).results.map((r) => r.outcome).join());
     });
 
+    test('暫停結果欄位順序被重排，仍可續算', () => {
+        const c = { ally: cmd('none', 'ask'), foe: cmd(FIRE) };
+        const t = forced(1, 1, 1);
+        const paused = resolveIntelWar(input(), c, t);
+        if (paused.status !== 'awaiting-response') throw new Error('應停下來');
+        const shuffled = Object.fromEntries(Object.entries(paused).reverse()) as unknown as typeof paused;
+        assert.equals('resolved', answerIntelWar(input(), c, shuffled, 'turn', t).outcome.status);
+    });
+    test('改結果裡的使用紀錄，不會改到傳進來的資料', () => {
+        const usage = { ally: { used: 0, spent: [] as SchemeId[] } };
+        const out = resolved(input({ usage }), cmd('none'), cmd(FIRE));
+        (out.usage.ally.spent as SchemeId[]).push(SIEGE);
+        assert.equals(0, usage.ally.spent.length);
+    });
+    test('雙方都不用計、或情報 0 時，壞的格數與種子一樣丟錯', () => {
+        const bad = field({ terrain: { [TerrainType.Plain]: -1 } });
+        assert.throws(() => resolveIntelWar(input({ field: bad }), { ally: cmd('none'), foe: cmd('none') }));
+        const base = { seed: 7, viewer: 'ally' as const, viewerIntel: 0, field: field(), opponentIntel: 0 };
+        assert.throws(() => strategistWarning({ ...base, field: bad }));
+        assert.throws(() => strategistWarning({ ...base, seed: -1 }));
+    });
+
     // ── 壞資料 ──
     const broken: [string, unknown][] = [
         ['世界基本值是 NaN', { world: { base: NaN, median: 70 } }], ['世界中位數缺漏', { world: { base: 73 } }],
@@ -392,7 +418,7 @@ export function createIntelWarSuite(): TestSuite {
     test('錯誤訊息不會說出是軍師的資料壞掉', () => {
         let message = '';
         try { resolveIntelWar(input({ foe: { commanderInt: 60, strategistInt: NaN, intel: 0 } }), { ally: cmd(FIRE), foe: cmd('none') }); } catch (e) { message = (e as Error).message; }
-        assert.contains(message, '[IntelWar]'); assert.notContains(message, '軍師');
+        assert.contains(message, '[IntelWar]'); assert.notContains(message, '軍師'); assert.notContains(message, 'NaN');
     });
 
     // ── 重演 ──
@@ -471,7 +497,7 @@ export function createIntelWarSuite(): TestSuite {
         }
     });
     test('玩家開自動時的應對，不受對方軍師影響', () => {
-        const t = tuned((x) => { Object.assign(x.success, { baseRate: 1, maxRate: 1, belowThresholdRate: 1 }); Object.assign(x.detect, { minRate: 1, maxRate: 1 }); });
+        const t = unchecked((x) => { Object.assign(x.success, { baseRate: 1, maxRate: 1, belowThresholdRate: 1 }); Object.assign(x.detect, { minRate: 1, maxRate: 1 }); });
         for (const mine of [60, 74, 76, 95]) {
             const kinds = [null, 100].map((strategistInt) => {
                 const seen: Record<string, true> = {};
@@ -594,7 +620,7 @@ export function createIntelWarSuite(): TestSuite {
         near(0.6125 * 0.4 * 0.4, count.turned / 40000, 0.01); near(0.6125 * 0.4 * 0.6, count.turnFailed / 40000, 0.01);
     });
     test('用公式重算規格第五節 ④：59% 與 42% 對得上，85 對 85 是 50.9%（規格寫 50%）', () => {
-        const t = tuned((x) => { x.success.belowThresholdRate = 0; });
+        const t = unchecked((x) => { x.success.belowThresholdRate = 0; });
         // 規格沒寫敵方情報；三列都用同一組前提最接近的是：我方情報 60、敵方情報 0、識破後都將計就計、不到門檻不能用
         const value = (by: number, target: number, targetIntel: number): number => {
             const ok = schemeSuccessRate(by, schemeThreshold(target, SIM_WORLD, t), t);

@@ -129,6 +129,14 @@ export function validateIntelWarTuning(raw: unknown): IntelWarTuning {
     if (!Array.isArray(spent) || spent.some((o) => SCHEME_OUTCOMES.indexOf(o as SchemeOutcome) < 0)) fail('limits.spentOutcomes 不合法');
     if ((spent as string[]).indexOf('failed') < 0) fail('用計失敗後這一計必須作廢，spentOutcomes 要含 failed');
 
+    // 任何一邊變成必成或必敗，「不可能出現的結局出現了」就等於證明對方有軍師
+    const chances: [string, Record<string, unknown>, string[]][] = [
+        ['success', success, ['belowThresholdRate', 'maxRate']], ['detect', detect, ['minRate', 'maxRate']], ['counter', counter, ['minRate', 'maxRate']],
+    ];
+    for (const [name, obj, keys] of chances) {
+        for (const k of keys) if (!((obj[k] as number) > 0 && (obj[k] as number) < 1)) fail(`${name}.${k} 要大於 0 且小於 1，否則單場就能推出對方有軍師`);
+    }
+
     const strength = section(root, 'strength');
     num('strength', strength, 'min', 0, 10);
     num('strength', strength, 'max', 0, 10);

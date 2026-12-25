@@ -6,7 +6,8 @@
  *   選計 → 用計成不成 → 對方識不識破 → 破解或將計就計 → 結果。最多到計中計，不再往下一層。
  *
  * 需要玩家決定時會停下來（status: 'awaiting-response'），用 answerIntelWar 補上答案續算。
- * 它會重算並核對暫停前的結果，中途換計或改資料都會丟錯。伺服器請保存第一次的輸入與暫停結果。
+ * 它會重算並核對暫停結果：換掉已定的計、或改動到已公布的內容會丟錯。它不核對整份輸入
+ * （放核對碼會把軍師資料帶進暫停結果），所以伺服器必須自己保存第一次的輸入，不可用玩家端送回來的。
  *
  * 結果物件刻意不含智力、門檻、機率，也不說對方有沒有軍師。
  */
@@ -141,7 +142,8 @@ export function resolveIntelWar(
     const rollOf = createIntelWarRoll(input.seed);
     assertField(input.field);
     const order: readonly SideId[] = [input.field.attacker, otherSide(input.field.attacker)];
-    const usage: Record<SideId, SchemeUsage> = { ally: input.usage?.ally ?? NO_USAGE, foe: input.usage?.foe ?? NO_USAGE };
+    const copyUsage = (u: SchemeUsage = NO_USAGE): SchemeUsage => ({ used: u.used, spent: Array.isArray(u.spent) ? u.spent.slice() : u.spent });
+    const usage: Record<SideId, SchemeUsage> = { ally: copyUsage(input.usage?.ally), foe: copyUsage(input.usage?.foe) };
     // 先把輸入全部檢查完，壞資料不會因為剛好沒擲到那一步而漏過
     requireStat('世界智力基本值', input.world.base);
     requireStat('世界智力中位數', input.world.median);
@@ -179,6 +181,13 @@ export function resolveIntelWar(
     return { status: 'resolved', tuningVersion: tuning.version, results, usage };
 }
 
+/** 比內容用：欄位順序不影響（暫停結果存進資料庫再讀出來，順序可能被重排） */
+function canonical(value: unknown): string {
+    return JSON.stringify(value, (_key, v) => (v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.keys(v).sort().reduce<Record<string, unknown>>((out, k) => { out[k] = (v as Record<string, unknown>)[k]; return out; }, {})
+        : v));
+}
+
 /**
  * 補上玩家的答案續算。commands 用暫停時那一份；回傳的 commands 已填好答案，
  * 若接著換另一方要決定，拿它再答一次即可。
@@ -188,7 +197,7 @@ export function answerIntelWar(
     tuning: IntelWarTuning = loadIntelWarTuning(),
 ): { readonly commands: Readonly<Record<SideId, IntelWarCommand>>; readonly outcome: IntelWarOutcome } {
     if (response !== 'break' && response !== 'turn') throw new Error(`[IntelWar] 應對不合法：${String(response)}`);
-    if (JSON.stringify(resolveIntelWar(input, commands, tuning)) !== JSON.stringify(paused)) throw new Error('[IntelWar] 和暫停前對不上，不能續算');
+    if (canonical(resolveIntelWar(input, commands, tuning)) !== canonical(paused)) throw new Error('[IntelWar] 和暫停前對不上，不能續算');
     const answered: Record<SideId, IntelWarCommand> = { ally: commands.ally, foe: commands.foe };
     answered[paused.side] = { scheme: paused.locked, response };
     return { commands: answered, outcome: resolveIntelWar(input, answered, tuning) };

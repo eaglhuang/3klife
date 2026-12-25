@@ -55,7 +55,11 @@ function weightedFactor(counts: Counts<string>, factors: Counts<string>): number
 
 function assertCounts(name: string, counts: Counts<string>, allowed: readonly string[]): void {
     if (!counts || typeof counts !== 'object') throw new Error(`[IntelWar] 缺${name}`);
-    for (const key of Object.keys(counts)) if (allowed.indexOf(key) < 0) throw new Error(`[IntelWar] 不認得的${name}：${key}`);
+    for (const key of Object.keys(counts)) {
+        if (allowed.indexOf(key) < 0) throw new Error(`[IntelWar] 不認得的${name}：${key}`);
+        const n = counts[key] ?? 0;
+        if (!Number.isFinite(n) || n < 0) throw new Error(`[IntelWar] ${name} ${key} 的數量不合法`);
+    }
 }
 
 /** 代碼打錯就丟錯，不默默當成沒有加成（舊的小寫天氣碼請先用 normalizeWeather 轉） */
