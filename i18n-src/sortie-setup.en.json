@@ -20,5 +20,7 @@
   "sortie.pick.sort.archer": "Sort: Archers",
   "sortie.pick.sort.pikeman": "Sort: Pikemen",
   "sortie.pick.clear": "Clear",
-  "sortie.pick.done": "Done"
+  "sortie.pick.done": "Done",
+  "sortie.pick.sort.recommend": "Sort: Top pick",
+  "sortie.pick.sort.rank": "Sort: Rank"
 }

@@ -10,5 +10,8 @@
   "ui.reward.title.work": "アルバイト収入",
   "ui.reward.source.work": "アルバイトで稼いだお金",
   "ui.reward.item.work_wage": "{0}の給金 {1} は本人のもの",
-  "ui.reward.item.work_label": "給金"
+  "ui.reward.item.work_label": "給金",
+  "ui.reward.grade.great": "大成功",
+  "ui.reward.grade.ok": "まずまず",
+  "ui.reward.grade.fail": "失敗"
 }

@@ -20,5 +20,7 @@
   "sortie.pick.sort.archer": "排序：擅弓兵",
   "sortie.pick.sort.pikeman": "排序：擅枪兵",
   "sortie.pick.clear": "清空",
-  "sortie.pick.done": "完成"
+  "sortie.pick.done": "完成",
+  "sortie.pick.sort.recommend": "排序：推荐",
+  "sortie.pick.sort.rank": "排序：官阶"
 }

@@ -10,5 +10,8 @@
   "ui.reward.title.work": "Job Earnings",
   "ui.reward.source.work": "Earned on the job",
   "ui.reward.item.work_wage": "{0} keeps the {1} wage",
-  "ui.reward.item.work_label": "Wages"
+  "ui.reward.item.work_label": "Wages",
+  "ui.reward.grade.great": "Great!",
+  "ui.reward.grade.ok": "Okay",
+  "ui.reward.grade.fail": "Oops"
 }
