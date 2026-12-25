@@ -407,6 +407,9 @@ export class BattleCombatResolver {
       svc.event.emit(EVENT_NAMES.TroopCounterLine, '【攔截】槍兵舉槍，騎兵被迫停下！');
     }
     this.resolveHit(pike, cavalry, svc);
+    // 不在戰鬥階段，沒有人代收陣亡：自己讓倒下的一方離場（主將不攔人也不被攔）
+    if (cavalry.isDead()) this.onUnitKilled(cavalry, pike, svc);
+    if (pike.isDead()) this.onUnitKilled(pike, cavalry, svc);
   }
 
   private resolveHit(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
