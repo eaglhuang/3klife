@@ -49,6 +49,8 @@ const NOTE_NEAR = '#FFD24A';
 const HERO_GLOW_NODE = 'HeroGlow';
 /** 結算窗開啟後延遲多久開始慶祝（秒）：等 Widget 對齊出正確尺寸，約與規格 0.2 秒起彩帶一致 */
 const CELEBRATE_DELAY_SEC = 0.1;
+/** 直式戰報面板上下留白（與版面 ReportText 的 top/bottom 一致） */
+const REPORT_PADDING_PORTRAIT = 28;
 
 /** 十六進位色（#RRGGBB）轉 Color；執行時才建立，避免模組載入時依賴引擎 */
 function hexColor(hex: string, alpha = 255): Color {
@@ -303,9 +305,25 @@ export class VictoryResultComposite extends CompositePanel {
             base(slot);
             base(info);
             resize(slot, plan.heroSlotRatio > 0.36 ? slotW : base(slot).w, plan.poseH);
-            resize(info, plan.heroSlotRatio > 0.36 ? base(pose).w * (0.96 - plan.heroSlotRatio) : base(info).w, plan.poseH);
+            const infoW = plan.heroSlotRatio > 0.36 ? base(pose).w * (0.96 - plan.heroSlotRatio) : base(info).w;
+            resize(info, infoW, plan.poseH);
+            this._centerHeroText(infoW);
         }
         for (const node of [nodes.pose, nodes.center, nodes.row]) node.getComponent(Layout)?.updateLayout();
+    }
+
+    /** 直式「主將」與名字同寬置中：子標籤的百分比寬只在建立時換算，改了欄寬要一起改 */
+    private _centerHeroText(width: number): void {
+        for (const id of ['heroTitle', 'heroName']) {
+            const node = this._binder?.getNode(id);
+            const size = node?.getComponent(UITransform);
+            if (!node || !size) continue;
+            size.setAnchorPoint(0.5, size.anchorY);
+            size.setContentSize(width, size.height);
+            node.setPosition(0, node.position.y, 0);
+            const label = node.getComponent(Label);
+            if (label) label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        }
     }
 
     /** 經驗、戰利品數量、聲望的數字跳上去 */
@@ -365,9 +383,11 @@ export class VictoryResultComposite extends CompositePanel {
     private _dressPremium(binder: UITemplateBinder): void {
         dressResultButton(binder.getNode('btnHome'), 'primary');
         for (const id of ['btnAgain', 'btnReportToggle', 'lootMore']) dressResultButton(binder.getNode(id), 'secondary');
-        void dressResultPanel(binder.getNode('victoryCard'), RESULT_POPUP_FILL.card);
+        // 直式版面整張放大過，金框不能跟著再放大，否則角花壓到標題與戰利品
+        const zoom = (): number => this.node.scale?.x || 1;
+        void dressResultPanel(binder.getNode('victoryCard'), RESULT_POPUP_FILL.card, true, zoom);
         for (const id of ['poseColumn', 'expPanel', 'lootPanel', 'prestigePanel', 'reportBody']) {
-            void dressResultPanel(binder.getNode(id), RESULT_POPUP_FILL.panel);
+            void dressResultPanel(binder.getNode(id), RESULT_POPUP_FILL.panel, true, zoom);
         }
         for (let i = 0; i < LOOT_SLOT_COUNT; i++) void dressResultPanel(binder.getNode(`lootSlot${i}`), RESULT_POPUP_FILL.card, false);
         raiseResultFonts(binder.getNode('victoryCard'));
@@ -407,9 +427,9 @@ export class VictoryResultComposite extends CompositePanel {
             return;
         }
         const host = fold.parent?.parent ?? fold.parent;
-        // 直式：往上浮時底邊對齊「下一步建議」那行的上緣，兩段字才不會疊在一起
-        const nextStep = binder.getNode('heroInfo') ? binder.getNode('nextStepLabel') : null;
-        const foldTf = (nextStep?.active ? nextStep : fold).getComponent(UITransform);
+        // 直式：底邊對齊戰利品面板的上緣，往上浮在主將那塊，戰利品格全部看得到
+        const loot = binder.getNode('heroInfo') ? binder.getNode('lootPanel') : null;
+        const foldTf = (loot ?? fold).getComponent(UITransform);
         const bodyTf = body.getComponent(UITransform);
         if (!host || !foldTf || !bodyTf) return;
         if (body.parent !== host) body.setParent(host);
@@ -422,7 +442,8 @@ export class VictoryResultComposite extends CompositePanel {
         const plan = planVictoryReportPanel({
             lines: this._reportText.split('\n').length,
             lineHeight,
-            padding: 12,
+            // 直式面板有金框角花，字離上下緣要遠一點
+            padding: loot ? REPORT_PADDING_PORTRAIT : 12,
             foldTopY: foldTop.y,
             maxHeight: hostTf ? hostTf.height * 0.5 : 400,
         });
