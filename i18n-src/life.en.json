@@ -2124,5 +2124,12 @@
   "life.talk.gift_none_hint": "No works yet. Make one, then come back.",
   "life.talk.gift_to": "Gift to",
   "life.talk.gift_send": "Send",
-  "life.talk.back": "Back"
+  "life.talk.back": "Back",
+  "life.market.collector_visit": "A buyer calls",
+  "life.market.consign_sold": "Sold: Treasury {0}, you {1}",
+  "life.listing_board.delist": "Delist",
+  "life.listing_board.delist_confirm": "Tap again to delist, return {0}",
+  "life.listing_board.delisted": "Delisted, {0} returned",
+  "life.listing_board.delist_fail": "Delist failed",
+  "life.work.block.on_mission": "On a mission"
 }
