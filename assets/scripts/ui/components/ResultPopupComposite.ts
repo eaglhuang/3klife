@@ -304,7 +304,7 @@ export class ResultPopupComposite extends CompositePanel {
         const height = size.h * MASK_OVERSCAN;
         mask.getComponent(UITransform)?.setContentSize(width, height);
         const g = mask.getComponent(Graphics);
-        if (!g) return;
+        if (!g?.clear) return;
         g.clear();
         g.fillColor = MASK_COLOR;
         g.rect(-width / 2, -height / 2, width, height);
