@@ -69,6 +69,12 @@ director.on(Director.EVENT_AFTER_SCENE_LAUNCH, () => finalResourceHub()?.sweep()
 2. 主控台拿不到這些函式，要暫時在程式裡加兩行。**先開關地圖一次**（之前 hub 還是 null），再拍 `const base = finalResourceHub()!.leakBaseline()`，之後進出地圖一次，`console.log(formatLeakReport(finalResourceHub()!.leakReport({ baseline: base })))` 應為「疑似外洩 0」。`formatLeakReport` 在 `ResourceHubFinal.ts`。
 3. 開關地圖 5 次，底圖正常顯示、`cacheStats()` 的使用量不持續上升。
 
+## 呼叫規則（正式版打開後）
+
+- 不要自己 `resources.load` 之後不 `addRef` 就長時間拿著用。同一份資產若有人用 `scope` 借過，閒置區之後清掉它時，你手上那份會跟著被銷毀。要嘛改走 `scope`，要嘛自己 `addRef`、用完 `decRef`。
+- 借 texture（含貼圖型 sprite）時，借之前就在引擎裡、引用數是 0 的貼圖（有人直接載了在用）歸零不銷毀；其餘照樣釋放。整目錄借用與貼圖以外的資產沒有這層保護。
+- `installFinalResourceHub` 要在任何 `scope`／`pin` 之前；太晚會印一行警告、不生效。
+
 ## 上線前還沒驗的
 
 - 真引擎的載入與釋放時序（測試用假引擎）。
