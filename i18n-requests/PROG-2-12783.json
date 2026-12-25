@@ -191,11 +191,11 @@
       "note": "資料頁身分；項目名"
     },
     {
-      "key": "ui.general.ux.id_template",
-      "zhTW": "模板",
+      "key": "ui.general.ux.id_name",
+      "zhTW": "姓名",
       "screen": "general",
       "maxWidth": 4,
-      "note": "資料頁身分；項目名"
+      "note": "資料頁身分列；項目名"
     },
     {
       "key": "ui.general.ux.id_faction",
@@ -203,6 +203,41 @@
       "screen": "general",
       "maxWidth": 4,
       "note": "資料頁身分；項目名"
+    },
+    {
+      "key": "ui.general.ux.faction_shu",
+      "zhTW": "蜀",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將資料頁身分列的陣營名"
+    },
+    {
+      "key": "ui.general.ux.faction_wei",
+      "zhTW": "魏",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將資料頁身分列的陣營名"
+    },
+    {
+      "key": "ui.general.ux.faction_wu",
+      "zhTW": "吳",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將資料頁身分列的陣營名"
+    },
+    {
+      "key": "ui.general.ux.faction_qun",
+      "zhTW": "群",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將資料頁身分列的陣營名"
+    },
+    {
+      "key": "ui.general.ux.faction_wild",
+      "zhTW": "在野",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將資料頁身分列的陣營名"
     },
     {
       "key": "ui.general.ux.id_gender",
@@ -238,13 +273,6 @@
       "screen": "general",
       "maxWidth": 4,
       "note": "資料頁身分；成長曲線小標"
-    },
-    {
-      "key": "ui.general.ux.id_source",
-      "zhTW": "來源",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "資料頁身分；項目名"
     },
     {
       "key": "ui.general.ux.id_unknown",

@@ -12,7 +12,7 @@
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { peakCurveLabel, type PeakCurveSubject } from '../../core/systems/PeakCurve';
 import { buildBattleRecordPanel, type BattleRecordLike } from '../../core/systems/BattleRecordStats';
-import { formatFaction, formatRole, formatStatus } from '../components/general-detail/GeneralDetailFormatters';
+import { formatRole, formatStatus } from '../components/general-detail/GeneralDetailFormatters';
 import { aptitudeGradeOf } from '../../core/systems/AptitudeView';
 import { bloodlineDisplayName } from '../../core/utils/PlayerFacingText';
 import { generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
@@ -25,28 +25,33 @@ export function infoTextOf(lookup?: GeneralDetailLookup): InfoText {
     return (id, ...args) => generalDetailText(lookup, id, ...args);
 }
 
-const orUnknown = (t: InfoText, value: unknown): string => {
-    if (value === undefined || value === null) return t('id_unknown');
-    const text = `${value}`.trim();
-    return text === '' ? t('id_unknown') : text;
+/** 陣營代碼（資料用的小寫）→ 翻譯鍵；未知代碼與空值都顯示「未知」，不露內部代碼 */
+const FACTION_IDS: Readonly<Record<string, GeneralDetailTextId>> = {
+    shu: 'faction_shu',
+    wei: 'faction_wei',
+    wu: 'faction_wu',
+    neutral: 'faction_qun',
+    other: 'faction_qun',
+    enemy: 'faction_wild',
 };
 
-/** 身分頁：十項，順序同規格 ④ */
+/** 身分頁：只列查得到的項目；查不到的整列不顯示（不露內部代碼、不露「未知」）。順序同規格 ④ */
 export function buildIdentityRows(general: GeneralConfig, t: InfoText): InfoRow[] {
     const age = general.age;
     const curve = peakCurveLabel(general as unknown as PeakCurveSubject);
-    return [
-        { label: t('id_no'), value: orUnknown(t, general.id) },
-        { label: t('id_title'), value: orUnknown(t, general.title) },
-        { label: t('id_template'), value: orUnknown(t, general.templateId) },
-        { label: t('id_faction'), value: formatFaction(general.faction || undefined) },
-        { label: t('id_gender'), value: orUnknown(t, general.gender) },
-        { label: t('id_role'), value: formatRole(general.role || undefined) },
-        { label: t('id_status'), value: formatStatus(general.status || undefined) },
-        { label: t('id_age'), value: typeof age === 'number' && Number.isFinite(age) ? t('age_fmt', Math.floor(age)) : t('id_unknown') },
-        { label: t('id_growth'), value: curve ?? t('id_unknown') },
-        { label: t('id_source'), value: orUnknown(t, general.source) },
+    const factionId = general.faction ? FACTION_IDS[general.faction] : undefined;
+    const known = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+    const candidates: InfoRow[] = [
+        { label: t('id_name'), value: known(general.name) },
+        { label: t('id_title'), value: known(general.title) },
+        { label: t('id_faction'), value: factionId ? t(factionId) : '' },
+        { label: t('id_gender'), value: known(general.gender) },
+        { label: t('id_role'), value: general.role ? formatRole(general.role) : '' },
+        { label: t('id_status'), value: general.status ? formatStatus(general.status) : '' },
+        { label: t('id_age'), value: typeof age === 'number' && Number.isFinite(age) ? t('age_fmt', Math.floor(age)) : '' },
+        { label: t('id_growth'), value: curve ?? '' },
     ];
+    return candidates.filter((row) => row.value !== '');
 }
 
 export interface CareerView {
