@@ -50,10 +50,10 @@
             "id": "btnDispBack",
             "widget": {
               "left": 28,
-              "top": 46
+              "top": 26
             },
             "width": 230,
-            "height": 88,
+            "height": 128,
             "skinSlot": "pow2.back.bg",
             "children": [
               {
@@ -323,11 +323,11 @@
                     "name": "OptPersuadeSub",
                     "id": "optPersuadeSub",
                     "widget": {
-                      "top": 150,
+                      "top": 140,
                       "left": 12,
                       "right": 12
                     },
-                    "height": 40,
+                    "height": 96,
                     "text": "",
                     "styleSlot": "pow2.label.optSub"
                   },
@@ -388,11 +388,11 @@
                     "name": "OptRecruitSub",
                     "id": "optRecruitSub",
                     "widget": {
-                      "top": 150,
+                      "top": 140,
                       "left": 12,
                       "right": 12
                     },
-                    "height": 40,
+                    "height": 96,
                     "text": "",
                     "styleSlot": "pow2.label.optSub"
                   },
@@ -453,11 +453,11 @@
                     "name": "OptImprisonSub",
                     "id": "optImprisonSub",
                     "widget": {
-                      "top": 150,
+                      "top": 140,
                       "left": 12,
                       "right": 12
                     },
-                    "height": 40,
+                    "height": 96,
                     "text": "",
                     "styleSlot": "pow2.label.optSub"
                   },
@@ -518,11 +518,11 @@
                     "name": "OptReleaseSub",
                     "id": "optReleaseSub",
                     "widget": {
-                      "top": 150,
+                      "top": 140,
                       "left": 12,
                       "right": 12
                     },
-                    "height": 40,
+                    "height": 96,
                     "text": "",
                     "styleSlot": "pow2.label.optSub"
                   },

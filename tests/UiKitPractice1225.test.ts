@@ -102,5 +102,25 @@ export function createUiKitPractice1225Suite(): TestSuite {
         }
     });
 
+    suite.test('俘虜窗：返回鍵 44 css px 以上且在標題列內；選項說明 12 css px 以上、容得下兩行且不出格', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        const skin = JSON.parse(fs.readFileSync(`${__dirname}/../assets/resources/ui-spec/skins/prisoner-disposal-screen.skin.json`, 'utf8'));
+        const style = skin.slots['pow2.label.optSub'];
+        assert.isTrue(style.fontSize * CSS >= 12);
+        for (const file of ['prisoner-disposal-main.json', 'prisoner-disposal-main.portrait.json']) {
+            const n = nodes(file);
+            const back = n.get('btnDispBack')!;
+            assert.isTrue(back.height! * CSS >= 44 && back.widget!.top + back.height! <= n.get('dispHeader')!.height!, `${file} 返回鍵`);
+            assert.equals(n.get('dispHeader')!.height, n.get('dispContent')!.widget!.top);
+            for (const name of ['Persuade', 'Recruit', 'Imprison', 'Release']) {
+                const title = n.get(`opt${name}Title`)!;
+                const sub = n.get(`opt${name}Sub`)!;
+                assert.isTrue(sub.height! >= style.lineHeight * 2 && title.widget!.top + title.height! <= sub.widget!.top, `${file} ${name}`);
+                assert.isTrue(sub.widget!.top + sub.height! <= n.get(`btnOpt${name}`)!.height!, `${file} ${name} 出格`);
+            }
+        }
+    });
+
     return suite;
 }
