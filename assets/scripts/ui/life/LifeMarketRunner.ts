@@ -13,6 +13,7 @@ import { createSeededRng, parseTradeDecisionParams } from '../../core/economy/Ge
 import type { TradeGeneral, TradeGoodRef, TradeCityProfile, TradeDecisionParams } from '../../core/economy/GeneralTradeDecision';
 import { parseEconomyWalletParams } from '../../core/economy/EconomyWalletModel';
 import { runMarketTradeSlot } from '../../core/economy/MarketTradeTick';
+import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
 import { parseSeasonalPriceConfig } from '../../core/economy/SeasonalPriceDrift';
 import { createStreetPraiseState } from '../../core/dialogue/StreetPraise';
 import type { StreetPraiseData, StreetPraiseGender, StreetPraiseState } from '../../core/dialogue/StreetPraise';
@@ -110,11 +111,17 @@ export function runLifeMarketSlot(input: {
     }
     if (generals.length === 0) return null;
 
+    // 玩家掛單只以看板（session.marketListings）為準；經濟分區只放市場時段自己的單，不留看板的副本。
+    const board = session.marketListings;
+    const boardIds = new Set(board.map((l) => l.id));
+    const playerListings = board.filter((l) => l.sellerId === PLAYER_SELLER_ID);
+    const slotListings = (economy.marketListings ?? []).filter((l) => !boardIds.has(l.id) && l.sellerId !== PLAYER_SELLER_ID);
+
     const out = runMarketTradeSlot({
         season: input.season,
         timestamp: Date.now(),
         economy,
-        listings: economy.marketListings ?? [],
+        listings: [...slotListings, ...playerListings],
         records: economy.marketRecords ?? [],
         generals,
         city,
@@ -126,7 +133,10 @@ export function runLifeMarketSlot(input: {
         priceDrift: { config: DRIFT, cityId: city.cityId },
         rng: createSeededRng(`market|${input.season}|${input.slotSeq}`),
     });
-    if (out.report.bought + out.report.listed > 0) session.commitEconomySlice(out.economy);
+    if (out.report.bought + out.report.listed > 0) {
+        session.commitEconomySlice({ ...out.economy, marketListings: out.listings.filter((l) => l.sellerId !== PLAYER_SELLER_ID) });
+        session.settleBoardListings(out.newRecords);
+    }
 
     let text: string | null = null;
     for (const w of out.soldWorks) {

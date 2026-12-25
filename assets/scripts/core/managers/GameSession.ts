@@ -1350,6 +1350,15 @@ export class GameSession implements AcademyRecordPort {
     public get economySlice(): EconomySaveSlice | null { return this._economy; }
     /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
     public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
+    /** 市場時段成交的看板掛單標成交，避免同一筆貨再賣一次。 */
+    public settleBoardListings(sales: readonly { listingId: string; buyerId: string; season: number }[]): void {
+        if (sales.length === 0) return;
+        const sold = new Map(sales.map((sale) => [sale.listingId, sale]));
+        this._marketListings = this._marketListings.map((listing) => {
+            const sale = sold.get(listing.id);
+            return sale && listing.settledAt === null ? { ...listing, buyerId: sale.buyerId, settledAt: sale.season } : listing;
+        });
+    }
     private _extremeTask: ExtremeTaskState = createExtremeTaskState();
     private _pendingSceneGambit: PendingSceneGambit | null = null;
     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
