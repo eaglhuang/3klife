@@ -134,6 +134,14 @@ export class MissionSceneArt {
     }
 }
 
+/** Root nodes of every screen built on this base: each one redraws itself on a size change (`_onResize`) */
+const selfRedrawingScreenNodes = new WeakSet<Node>();
+
+/** True for a mission-family screen node, which lays itself out again when the design size changes */
+export function redrawsOnResize(node: Node): boolean {
+    return selfRedrawingScreenNodes.has(node);
+}
+
 export abstract class MissionScreenBase<L extends MissionPageSize> {
     public readonly node: Node;
     protected readonly _parent: Node;
@@ -151,6 +159,7 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     constructor(parent: Node, name: string) {
         this._parent = parent;
         this.node = this._child(name, parent);
+        selfRedrawingScreenNodes.add(this.node);
         this.node.addComponent(BlockInputEvents);
         this.node.addComponent(UIOpacity);
         this._shade = this._child('Shade', this.node).addComponent(Graphics);
