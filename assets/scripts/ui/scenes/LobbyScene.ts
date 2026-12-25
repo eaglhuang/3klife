@@ -464,6 +464,7 @@ import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
 import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
 import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
+import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
 import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
@@ -6477,7 +6478,7 @@ export class LobbyScene extends Component {
             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
             hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0,
             setPulse: on => pulse.setPulse(on),
-            say: () => services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.onboarding.sortie_hint'), duration: 6 }),
+            say: () => { showLobbyGuideSpeech(hallRoot, this._year1Panel?.progressLabel?.node.parent ?? null, services().i18n.t('ui.onboarding.sortie_hint'), 6); },
             markDone: async () => {
                 try {
                     await services().session.completeSortieHint();

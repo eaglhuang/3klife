@@ -14,8 +14,8 @@ import {
 import type { HubArtPort, HubBadge, HubEntrance, HubEvent, HubHandle, HubPorts, HubSection, HubView } from './UiHubTypes';
 import { uiBadgeText, UI_KIT } from './UiKitLogic';
 import {
-    uiDrawLock, uiFillMiddle, uiHostInsets, uiHostSize, uiInfoPlate, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
-    uiScroll, uiScrollSize, uiString, uiWrite, UI_INFO_INK, UI_SCROLLING, type UiScroll,
+    uiDrawLock, uiFillMiddle, uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
+    uiScroll, uiScrollSize, uiString, uiWrite, UI_SCROLLING, UI_WHITE, type UiScroll,
 } from './UiKitNodes';
 import type { UiText } from './UiKitTypes';
 import { mountUiLoading } from './UiStatus';
@@ -302,10 +302,10 @@ function buildBubble(root: Node, text: string, x: number, y: number, width: numb
     const h = px(12 + Math.max(1, Math.min(3, lines)) * 19);
     const limit = (width - w) / 2 - px(8);
     uiPlace(node, { x: Math.max(-limit, Math.min(limit, x)), y: y + h / 2 + px(4), w, h });
-    uiInfoPlate(uiNode(node, 'Plate').addComponent(Graphics), w, h);
     const label = uiLabel(node, 'Text');
     uiWrite(label, text, { x: 0, y: 0, w: w - px(16), h: h - px(6) }, UI_KIT.buttonFont, true);
-    label.color = UI_INFO_INK;
+    MaterialPlate.attach(node, { kind: 'bubble', material: uiMaterial(root) });
+    uiInk(label, uiMaterial(root), false);
     node.active = false;
     return node;
 }
@@ -363,7 +363,7 @@ function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
     if (badge.kind !== 'count') return;
     const label: Label = uiLabel(dot.node, 'Count');
     uiWrite(label, uiBadgeText(badge.value), { x: 0, y: 0, w: size, h: size }, UI_KIT.tagFont);
-    label.color = UI_INFO_INK;
+    label.color = UI_WHITE;
 }
 
 /** 右下「速往」按開的清單；點旁邊收起 */
