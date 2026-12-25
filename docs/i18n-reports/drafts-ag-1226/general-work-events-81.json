@@ -1,5 +1,5 @@
 {
- "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
  "drafts": {
   "wk_hrb_1": {
    "title": {
@@ -765,7 +765,7 @@
     "ja": "明快な整理に称賛"
    },
    "summary": {
-    "zhTW": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑準奏。",
+    "zhTW": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑准奏。",
     "zh-CN": "一摞厚奏疏理出重点三行，主上扫了一眼，当场微笑准奏。",
     "en": "Boiled a thick stack of memorials down to three lines. My lord glanced, smiled and approved on the spot.",
     "ja": "分厚い上奏の束を要点三行に整理。主君は一目見て、にっこりその場で裁可した。"
@@ -793,7 +793,7 @@
     "ja": "同じ句を二度書き"
    },
    "summary": {
-    "zhTW": "會議太長差點睡著，批註寫完重看，居然把準字重複畫了一對。",
+    "zhTW": "會議太長差點睡著，批註寫完重看，居然把准字重複畫了一對。",
     "zh-CN": "会议太长差点睡着，批注写完重看，居然把准字重复画了一对。",
     "en": "Nearly dozed off in an endless session. Rereading my notes, I'd written \"Approved\" twice. Very approved.",
     "ja": "朝議が長すぎて寝落ち寸前。朱批を読み返すと「可」の字が仲良く二つ並んでいた。"
@@ -891,10 +891,10 @@
     "ja": "天気予報が大当たり"
    },
    "summary": {
-    "zhTW": "隨口算出明日午後有陣風，大家收好晾衣，果真一滴雨都沒淋。",
-    "zh-CN": "随口算出明日午后有阵风，大家收好晾衣，果真一滴雨都没淋。",
-    "en": "Offhandedly foretold gusts tomorrow afternoon. Everyone took in the wash, and not one drop touched it.",
-    "ja": "明日の午後は風が出ると気軽に占った。皆が洗濯物を取り込み、本当に一滴も濡れずに済んだ。"
+    "zhTW": "隨口算出明日午後有陣雨，大家收好晾衣，果真沒淋濕一件。",
+    "zh-CN": "随口算出明日午后有阵雨，大家收好晾衣，果真没淋湿一件。",
+    "en": "Offhandedly foretold showers tomorrow afternoon. Everyone took in the wash, and not one piece got wet.",
+    "ja": "明日の午後はにわか雨と気軽に占った。皆が洗濯物を取り込み、一枚も濡れずに済んだ。"
    }
   },
   "wk_ast_2": {

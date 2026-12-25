@@ -1,5 +1,5 @@
 {
- "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
  "drafts": {
   "enc_f01": {
    "summary": {
@@ -243,10 +243,10 @@
   },
   "enc_r11": {
    "summary": {
-    "zhTW": "看見對方差點踩到香蕉皮似的滑一下，剛想偷笑自己腳下也跟著一頓。",
-    "zh-CN": "看见对方像踩到香蕉皮似的滑了一下，刚想偷笑，自己脚下也跟着一趔趄。",
-    "en": "One watches the other slip as if on a banana peel, starts to snicker, and promptly stumbles too.",
-    "ja": "相手が何かの皮でも踏んだようにつるり。こっそり笑おうとした瞬間、自分の足元もよろけた。"
+    "zhTW": "看見對方差點踩到瓜皮滑一下，剛想偷笑自己腳下也跟著一頓。",
+    "zh-CN": "看见对方差点踩到瓜皮滑一下，刚想偷笑，自己脚下也跟着一顿。",
+    "en": "One watches the other nearly slip on a melon rind, starts to snicker, and promptly stumbles too.",
+    "ja": "相手が瓜の皮を踏んで滑りかけた。こっそり笑おうとした瞬間、自分の足もつまずいた。"
    }
   },
   "enc_r12": {

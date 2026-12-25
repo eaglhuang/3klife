@@ -1,5 +1,5 @@
 {
- "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
  "drafts": {
   "illness": {
    "name": {
@@ -11,10 +11,10 @@
   },
   "ep_ill_01": {
    "text": {
-    "zhTW": "{a}與{b}曾於{metSeason}相識，一路走到{bondLine}。後來{dead}染恙臥床，終究沒能熬過{deathSeason}那場長冬；石碑不記功過，只留當年共飲的那杯溫酒。",
-    "zh-CN": "{a}与{b}于{metSeason}相识，一路走到{bondLine}。后来{dead}染恙卧床，终究没能熬过{deathSeason}那场长冬；石碑不记功过，只留当年共饮的那杯温酒。",
-    "en": "{a} and {b} met in {metSeason} and came as far as {bondLine}. Then {dead} fell ill and did not outlast the long winter of {deathSeason}. No deeds are carved here, only one warm cup they shared.",
-    "ja": "{a}と{b}は{metSeason}に出会い、{bondLine}の絆に至った。やがて{dead}は病に伏し、{deathSeason}の長い冬を越せなかった。碑は功罪を記さず、共に酌んだ温かな一杯だけを残す。"
+    "zhTW": "{a}與{b}曾於{metSeason}相識，一路走到{bondLine}。後來{dead}染恙臥床，終究沒能熬過{deathSeason}那場久病；石碑不記功過，只留當年共飲的那杯溫酒。",
+    "zh-CN": "{a}与{b}于{metSeason}相识，一路走到{bondLine}。后来{dead}染恙卧床，终究没能熬过{deathSeason}那场久病；石碑不记功过，只留当年共饮的那杯温酒。",
+    "en": "{a} and {b} met in {metSeason} and came as far as {bondLine}. Then {dead} fell ill, and that long sickness in {deathSeason} was the last. No deeds are carved here, only one warm cup they shared.",
+    "ja": "{a}と{b}は{metSeason}に出会い、{bondLine}の絆に至った。やがて{dead}は病に伏し、{deathSeason}の長患いを越えられなかった。碑は功罪を記さず、共に酌んだ温かな一杯だけを残す。"
    }
   },
   "ep_ill_02": {
@@ -35,10 +35,10 @@
   },
   "ep_ill_04": {
    "text": {
-    "zhTW": "這一回沒能等到春暖花開。{dead}在{deathSeason}病逝，留下這座不大的石碑，記著{a}與{b}曾經一起走過的每一段晴雨。",
-    "zh-CN": "这一回没能等到春暖花开。{dead}在{deathSeason}病逝，留下这座不大的石碑，记着{a}与{b}曾经一起走过的每一段晴雨。",
-    "en": "This time, spring did not come soon enough. {dead} died in {deathSeason}. This small stone remembers every fair day and rainy one that {a} and {b} walked through.",
-    "ja": "今度ばかりは、花咲く春に間に合わなかった。{dead}は{deathSeason}に病没。この小さな碑は、{a}と{b}が共に歩いた晴れと雨を覚えている。"
+    "zhTW": "這一回沒能等到康復之日。{dead}在{deathSeason}病逝，留下這座不大的石碑，記著{a}與{b}曾經一起走過的每一段晴雨。",
+    "zh-CN": "这一回没能等到康复之日。{dead}在{deathSeason}病逝，留下这座不大的石碑，记着{a}与{b}曾经一起走过的每一段晴雨。",
+    "en": "This time, the day of recovery never came. {dead} died in {deathSeason}. This small stone remembers every fair day and rainy one that {a} and {b} walked through.",
+    "ja": "今度ばかりは、快復の日は来なかった。{dead}は{deathSeason}に病没。この小さな碑は、{a}と{b}が共に歩いた晴れと雨を覚えている。"
    }
   },
   "ep_ill_05": {
