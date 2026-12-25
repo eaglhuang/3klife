@@ -1,30 +1,240 @@
 {
-  "version": "1.0",
-  "note": "試稿 3 種（raid / price_surge / general_died 共 9 套），待審過後補齊 13 種。",
+  "version": "2.0",
+  "note": "大地圖季末事件說明 13 種修訂版。落實 when 分組、raid 必有 {a}、price_surge 用 {goods}、每行估算 ≤18 字。",
   "items": [
+    {
+      "kind": "war",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}大軍逼近{b}邊境。",
+          "process": "列陣城外，戰鼓震天。",
+          "impact": "周邊百姓紛紛閉戶觀望。"
+        },
+        {
+          "id": 2,
+          "needsB": true,
+          "cause": "{a}向{city}發起攻勢。",
+          "process": "雙方兵馬在城下交鋒。",
+          "impact": "此役結果將牽動一方局勢。"
+        },
+        {
+          "id": 3,
+          "needsB": false,
+          "cause": "{a}整軍出征目標明確。",
+          "process": "兵臨{city}城門之外。",
+          "impact": "城內外氣氛一時緊繃。"
+        }
+      ]
+    },
+    {
+      "kind": "city_attacked",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{b}兵馬突襲{city}。",
+          "process": "守軍連忙登牆戒備。",
+          "impact": "城中街坊暫停集市避險。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "敵軍兵鋒直指{city}。",
+          "process": "烽火連夜傳出城外。",
+          "impact": "守城將士整夜不敢鬆懈。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{b}趁夜逼近{city}外圍。",
+          "process": "兩軍於門樓前對峙。",
+          "impact": "城內人心一時浮動。"
+        }
+      ]
+    },
+    {
+      "kind": "city_captured",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}久攻{city}終於突破。",
+          "process": "{b}退守，城頭換上新旗。",
+          "impact": "城中商民靜觀新政動向。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "{city}防線最終失守。",
+          "process": "城門開啟，易主已成定局。",
+          "impact": "街頭巷尾悄悄傳開消息。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{a}與{b}激戰後分高下。",
+          "process": "{city}從此歸入新勢力。",
+          "impact": "周邊城鎮各自提高警覺。"
+        }
+      ]
+    },
+    {
+      "kind": "defection",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "內部積怨，{a}轉投{b}。",
+          "process": "連夜收拾行囊改換門庭。",
+          "impact": "舊部一時驚愕議論紛紛。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "{a}心意已決另尋去處。",
+          "process": "悄然離開原營不知所向。",
+          "impact": "營中眾將面色沉重。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{b}暗中招攬打動{a}。",
+          "process": "雙方約定後正式易幟。",
+          "impact": "各勢力開始提防內變。"
+        }
+      ]
+    },
+    {
+      "kind": "general_died",
+      "variants": [
+        {
+          "id": 1,
+          "when": "illness",
+          "needsB": false,
+          "cause": "連年奔波，{a}積勞成疾。",
+          "process": "醫者盡力照料未能挽回。",
+          "impact": "舊部靜默致哀氣氛轉沉。"
+        },
+        {
+          "id": 2,
+          "when": "illness",
+          "needsB": false,
+          "cause": "{a}臥病多時氣色轉衰。",
+          "process": "親屬守在床前安詳送別。",
+          "impact": "城中上下感念舊恩難平。"
+        },
+        {
+          "id": 3,
+          "when": "age",
+          "needsB": false,
+          "cause": "歲月催人，{a}年事已高。",
+          "process": "於府中壽終正寢辭世。",
+          "impact": "後輩肅然依禮厚葬。"
+        },
+        {
+          "id": 4,
+          "when": "age",
+          "needsB": false,
+          "cause": "{a}一生辛勞終歸平靜。",
+          "process": "無病無痛安然離開人世。",
+          "impact": "眾人追思往日風範。"
+        },
+        {
+          "id": 5,
+          "when": "battle",
+          "needsB": true,
+          "cause": "{a}與{b}交鋒陣中力竭。",
+          "process": "餘部護送歸城莊嚴安葬。",
+          "impact": "諸將收斂笑聲暗自警醒。"
+        },
+        {
+          "id": 6,
+          "when": "battle",
+          "needsB": false,
+          "cause": "{a}沙場奮戰身負重傷。",
+          "process": "終因傷重殉職於營中。",
+          "impact": "軍中士氣低落同聲哀悼。"
+        },
+        {
+          "id": 7,
+          "when": "any",
+          "needsB": false,
+          "cause": "{a}忽然傳來噩耗辭世。",
+          "process": "親屬與同僚素服相送。",
+          "impact": "城內上下一時陷入寂靜。"
+        },
+        {
+          "id": 8,
+          "when": "any",
+          "needsB": false,
+          "cause": "消息傳開，{a}已然離世。",
+          "process": "舊部設案簡樸致哀。",
+          "impact": "往事難忘眾人徒增唏噓。"
+        }
+      ]
+    },
+    {
+      "kind": "general_captured",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}戰陣失手遭{b}圍困。",
+          "process": "突圍無果只得束手。",
+          "impact": "後方眾人急著籌謀營救。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "{a}孤軍深入退路斷絕。",
+          "process": "力戰之後仍落入敵手。",
+          "impact": "營中氣氛一時轉為焦慮。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{b}設伏成功擒獲{a}。",
+          "process": "隨即將人押往後方看管。",
+          "impact": "雙方局勢添上新變數。"
+        }
+      ]
+    },
     {
       "kind": "raid",
       "variants": [
         {
           "id": 1,
+          "when": "raided",
           "needsB": true,
           "cause": "{a}盯上{b}邊境村落。",
-          "process": "輕騎夜襲，搶完糧草即退。",
+          "process": "輕騎夜襲，搶掠後速退。",
           "impact": "邊境百姓暫時閉門不敢出。"
         },
         {
           "id": 2,
+          "when": "raided",
           "needsB": false,
-          "cause": "糧倉空虛，{city}外人心躁。",
-          "process": "流匪趁黑闖入街坊搜刮。",
+          "cause": "{a}趁夜突襲{city}外圍。",
+          "process": "守哨不及，街坊遭搜刮。",
           "impact": "城郊商旅一時不敢夜行。"
         },
         {
           "id": 3,
+          "when": "repelled",
           "needsB": true,
-          "cause": "{a}趁秋收時節出動偏師。",
-          "process": "繞過哨卡襲擾{city}外圍。",
-          "impact": "守軍加緊夜巡，氣氛轉緊。"
+          "cause": "{a}率部夜犯{b}地界。",
+          "process": "守軍早有防備將其擊退。",
+          "impact": "邊境百姓暫時鬆了口氣。"
+        },
+        {
+          "id": 4,
+          "when": "repelled",
+          "needsB": false,
+          "cause": "{a}的人馬逼近{city}郊外。",
+          "process": "巡兵察覺示警成功逼退。",
+          "impact": "城中商民安心恢復集市。"
         }
       ]
     },
@@ -34,49 +244,155 @@
         {
           "id": 1,
           "needsB": false,
-          "cause": "近來道路難走，貨物到得慢。",
-          "process": "{city}米糧價錢悄悄往上跳。",
-          "impact": "街坊買菜時個個多嘆口氣。"
+          "cause": "近來道路難走貨物到慢。",
+          "process": "{city}{goods}悄悄漲了價。",
+          "impact": "街坊買賣時個個嘆口氣。"
         },
         {
           "id": 2,
           "needsB": false,
-          "cause": "連日採辦旺盛，鋪裡存貨稀。",
-          "process": "茶館與布莊價牌一齊換新。",
-          "impact": "城中掌櫃笑得比平常還燦爛。"
+          "cause": "連日採辦旺盛存貨變少。",
+          "process": "鋪子裡的價牌一齊換新。",
+          "impact": "掌櫃笑得比平常還燦爛。"
         },
         {
           "id": 3,
           "needsB": true,
-          "cause": "{a}與{b}邊境封路，商車繞遠。",
-          "process": "{city}日用之物一時緊俏。",
-          "impact": "市井精打細算之聲此起彼落。"
+          "cause": "{a}與{b}封路商車繞遠。",
+          "process": "{city}{goods}一時緊俏。",
+          "impact": "市井精打細算聲此起彼落。"
         }
       ]
     },
     {
-      "kind": "general_died",
+      "kind": "unrest",
+      "variants": [
+        {
+          "id": 1,
+          "when": "ongoing",
+          "needsB": false,
+          "cause": "{city}連月不安人心浮動。",
+          "process": "街頭出現成群抗議百姓。",
+          "impact": "市集攤位紛紛提早收攤。"
+        },
+        {
+          "id": 2,
+          "when": "calmed",
+          "needsB": false,
+          "cause": "{city}民怨積累險些爆發。",
+          "process": "官府及時安撫平息風波。",
+          "impact": "城中秩序暫時恢復平靜。"
+        },
+        {
+          "id": 3,
+          "needsB": false,
+          "cause": "傳言四起引發{city}躁動。",
+          "process": "眾人聚在衙門外喧嘩。",
+          "impact": "周邊商旅選擇暫避風頭。"
+        }
+      ]
+    },
+    {
+      "kind": "disaster",
       "variants": [
         {
           "id": 1,
           "needsB": false,
-          "cause": "連年奔波，{a}積勞成疾。",
-          "process": "醫者盡力照料，終未能挽回。",
-          "impact": "舊部靜默致哀，軍中氣色轉沉。"
+          "cause": "天時驟變，{city}突逢災。",
+          "process": "連日風雨沖毀田舍道路。",
+          "impact": "百姓受苦亟待安撫賑濟。"
         },
         {
           "id": 2,
           "needsB": false,
-          "cause": "歲月催人，{a}於府中安詳辭世。",
-          "process": "親屬與同僚依禮素服相送。",
-          "impact": "城中上下感念舊恩，久久難平。"
+          "cause": "氣候失調，{city}收成驟減。",
+          "process": "鄉里莊稼枯黃令人憂心。",
+          "impact": "城中上下氣氛莊重低迷。"
+        },
+        {
+          "id": 3,
+          "needsB": false,
+          "cause": "地氣不穩震動{city}四周。",
+          "process": "屋瓦傾塌，眾人連忙避難。",
+          "impact": "官民同心整理善後家園。"
+        }
+      ]
+    },
+    {
+      "kind": "alliance",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}與{b}各自審時度勢。",
+          "process": "雙方遣使互換盟書結好。",
+          "impact": "兩家商路頓時熱鬧許多。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "大勢所需，{a}尋得新盟。",
+          "process": "簽押完成雙方握手言歡。",
+          "impact": "周邊勢力各自暗自盤算。"
         },
         {
           "id": 3,
           "needsB": true,
-          "cause": "{a}與{b}交鋒，陣中力竭。",
-          "process": "餘部護送歸城，莊嚴安葬。",
-          "impact": "諸將收斂笑聲，暗自警醒。"
+          "cause": "{a}主動示好獲得{b}回應。",
+          "process": "設宴舉杯正式定下盟約。",
+          "impact": "邊境將士暫時笑臉相迎。"
+        }
+      ]
+    },
+    {
+      "kind": "marriage",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}與{b}兩家互有好感。",
+          "process": "擇定吉日歡喜完婚結親。",
+          "impact": "兩地百姓沾喜氣笑開懷。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "{a}府上迎來大喜之日。",
+          "process": "賓客齊聚依禮完成婚儀。",
+          "impact": "城中張燈結彩熱鬧非凡。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "{a}與{b}藉聯姻拉近距離。",
+          "process": "禮成之後彼此往來更密。",
+          "impact": "眾人期盼往後和平相處。"
+        }
+      ]
+    },
+    {
+      "kind": "truce",
+      "variants": [
+        {
+          "id": 1,
+          "needsB": true,
+          "cause": "{a}與{b}久戰俱感疲乏。",
+          "process": "雙方點頭同意暫時停兵。",
+          "impact": "邊境百姓終於睡個安穩覺。"
+        },
+        {
+          "id": 2,
+          "needsB": false,
+          "cause": "前線僵持，{a}決定休兵。",
+          "process": "兩邊各自後撤重整隊伍。",
+          "impact": "緊張許久的局勢略微舒緩。"
+        },
+        {
+          "id": 3,
+          "needsB": true,
+          "cause": "經人居中，{a}與{b}議和。",
+          "process": "放下兵戈約定互不侵犯。",
+          "impact": "市井恢復生氣人人寬心。"
         }
       ]
     }
