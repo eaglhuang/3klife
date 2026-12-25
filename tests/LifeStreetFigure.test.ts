@@ -82,7 +82,7 @@ export function createLifeStreetFigureSuite(): TestSuite {
     });
 
     suite.test('路人沒有全身圖就不上街；每張全身圖都有 meta 且高度不超過 512、代號不重複', () => {
-        assert.equals(false, STREET_PASSERBY_READY);
+        assert.equals(true, STREET_PASSERBY_READY);
         const pngs = fs.readdirSync(CHIBI).filter((f) => f.endsWith('_chibi.png'));
         assert.isTrue(pngs.length >= 35);
         const uuids = new Set<string>();

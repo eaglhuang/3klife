@@ -173,6 +173,8 @@ export class CivilianNpcView {
         const g = this.plate;
         const r = this.diameter / 2;
         g.clear();
+        // 路人只用現成 Q 圖：不畫灰圓、不加字
+        if (identity.kind === 'passerby') { this.glyph.string = ''; return; }
         g.fillColor = toColor(style.fill, style.alpha);
         g.circle(0, 0, r);
         g.fill();

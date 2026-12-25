@@ -1,7 +1,7 @@
 /**
  * CivilianStreetLayer.ts — 市井大街路人層（P23-N04 接線）
  *
- *  - 在生活層（市井大街）的地面帶上放數位路人（CivilianNpcView，素色半透明底盤）；
+ *  - 在生活層（市井大街）的地面帶上放數位路人（CivilianNpcView）；只放有現成 Q 圖的，圖沒載到不出現；
  *  - 在自己那一段路左右緩步走動，走到邊界就折返，不做逐幀資料、不寫存檔；說話由 PasserbyTalkLayer 負責；
  *  - 節點建一次後重用（不每次 new）；位置與尺寸只依傳入的地面矩形與直徑算，不寫死橫式；
  *  - 純函式 civilianStepX 可在 ts-node 直接測。
@@ -71,6 +71,12 @@ interface Walker {
     talking: boolean;
     /** 正在演小片段：停下腳步，位置與縮放交給播放器 */
     acting: boolean;
+    /** Q 圖檔名；null＝沒有現成圖，永遠不出現 */
+    art: string | null;
+    /** 這個時段人潮輪到他 */
+    wanted: boolean;
+    /** Q 圖已換上 */
+    ready: boolean;
 }
 
 /** 把節點與子孫都放到畫面用的圖層；預設圖層會畫在大街底圖後面，看不到 */
@@ -84,6 +90,7 @@ export class CivilianStreetLayer {
     private readonly walkers: Walker[] = [];
     private band: CivilianBand = { x: 0, y: 0, w: 0, h: 0 };
     private footY = 0;
+    private laneStep = 0;
 
     private constructor(
         private readonly node: Node,
@@ -110,10 +117,14 @@ export class CivilianStreetLayer {
         return layer;
     }
 
-    /** 依地面矩形重新排站位（視窗尺寸變動時呼叫；直徑維持 create 時的值） */
-    public place(band: CivilianBand): void {
+    /**
+     * 依地面矩形重新排站位（視窗尺寸變動時呼叫；直徑維持 create 時的值）。
+     * inside＝band 是腳能站的帶，三排都排在帶內（長街用）。
+     */
+    public place(band: CivilianBand, inside = false): void {
         this.band = band;
-        this.footY = band.y + this.diameter * CIVILIAN_STREET.footRel;
+        this.footY = inside ? band.y : band.y + this.diameter * CIVILIAN_STREET.footRel;
+        this.laneStep = inside ? band.h / 2 : this.diameter * CIVILIAN_STREET.laneRel;
         for (const w of this.walkers) this.seat(w);
     }
 
@@ -123,7 +134,7 @@ export class CivilianStreetLayer {
     }
 
     private footOf(w: Walker): number {
-        return this.footY + w.lane * this.diameter * CIVILIAN_STREET.laneRel;
+        return this.footY + w.lane * this.laneStep;
     }
 
     /** 這位路人走動的那一段路 */
@@ -134,8 +145,9 @@ export class CivilianStreetLayer {
         return { x: left, y: b.y, w: right - left, h: b.h };
     }
 
-    /** Q 頭素材：有對應且讀得到才換上，讀不到維持圓牌字 */
-    private loadAvatar(view: CivilianNpcView, path: string | null): void {
+    /** Q 頭素材：有對應且讀得到才讓他出現 */
+    private loadAvatar(w: Walker, path: string | null): void {
+        const view = w.view;
         if (!path) return;
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex || !view.root.isValid) return;
@@ -144,6 +156,8 @@ export class CivilianStreetLayer {
             const frame = new SpriteFrame();
             frame.texture = tex;
             view.setAvatar(frame);
+            w.ready = true;
+            view.root.active = w.wanted;
         });
     }
 
@@ -167,21 +181,36 @@ export class CivilianStreetLayer {
         for (let i = 0; i < count; i++) {
             const view = new CivilianNpcView(this.node, this.diameter);
             view.setIdentity({ kind: 'passerby', glyph: this.glyphOf(start + i) });
-            this.loadAvatar(view, this.avatarPathOf(start + i));
+            const path = this.avatarPathOf(start + i);
             toUiLayer(view.root);
-            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false, acting: false };
+            view.root.active = false;
+            const art = path ? path.split('/').slice(-2)[0] : null;
+            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false, acting: false, art, wanted: !!art, ready: false };
             this.walkers.push(w);
             this.seat(w);
+            this.loadAvatar(w, path);
         }
         return count;
     }
 
-    /** 依時段人潮設定可見路人數：不足就補建，多的隱藏（節點重用，不銷毀）；回傳實際可見數 */
+    /** 依時段人潮設定路人數（只算有圖的）：不足就補建，多的隱藏（節點重用，不銷毀）；回傳輪到的人數 */
     public setCrowd(target: number): number {
         const want = Math.max(0, Math.floor(target));
-        if (this.walkers.length < want) this.addWalkers(want - this.walkers.length);
-        this.walkers.forEach((w, i) => { w.view.root.active = i < want; });
-        return want;
+        let n = 0;
+        // 有些位置沒有圖，往後多補幾位；上限避免全都沒圖時一直補
+        for (let i = 0; i < this.walkers.length || (n < want && i < want * 3 + 6); i++) {
+            if (i >= this.walkers.length) this.addWalkers(1);
+            const w = this.walkers[i];
+            w.wanted = !!w.art && n < want;
+            if (w.wanted) n++;
+            w.view.root.active = w.wanted && w.ready;
+        }
+        return n;
+    }
+
+    /** 第 index 位路人用的 Q 圖檔名 */
+    public artOf(index: number): string | null {
+        return this.walkers[index]?.art ?? null;
     }
 
     /** 畫面上可見的路人數（驗收與除錯用） */
