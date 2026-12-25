@@ -1373,5 +1373,23 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(layers[layers.length - 1], 'AcademyEventPage');
     });
 
+    suite.test('校內事件打斷（mode=interrupt）會呼叫 eventPage.render，帶點了就結算的兩個選項', async () => {
+        const views: { mode: string; labels: readonly string[] }[] = [];
+        const h = await harness({ extra: { eventPage: { render: (view) => { views.push(view); }, hide: () => {} } } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SCHOOL_EVENT');
+        assert.equals('interrupt', h.ctrl.mode);
+        assert.isTrue(views.length > 0, 'eventPage.render 沒被呼叫');
+        assert.equals('direct', views[views.length - 1].mode);
+        assert.equals(2, views[views.length - 1].labels.length);
+    });
+
+    suite.test('大廳有把 eventPage 接給學府流程（合併時不能掉）', () => {
+        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(lobby.indexOf('eventPage: {') >= 0);
+        assert.isTrue(lobby.indexOf('this._academyEventPage.render(this.node, view, onAction, (node) => this._bringNodeToFront(node))') >= 0);
+    });
+
     return suite;
 }
