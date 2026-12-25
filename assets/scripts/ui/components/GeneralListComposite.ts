@@ -599,7 +599,8 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
-            const statIcon = STAT_ICONS.find((s) => s.id === sortKey);
+            // 直屏欄頭五維要顯示文字（武力、智力…）；圖示只給橫屏欄頭用，否則中間五欄會變空白
+            const statIcon = this._portrait ? undefined : STAT_ICONS.find((s) => s.id === sortKey);
             if (statIcon) {
                 // 五維欄頭改用共用圖示，不顯示文字；排序中只留升降箭頭
                 this._applyStatIcon(colNode, statIcon.icon, STAT_HEADER_ICON_SIZE, STAT_HEADER_ICON_Y);
