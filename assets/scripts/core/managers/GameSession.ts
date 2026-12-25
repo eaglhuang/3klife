@@ -424,7 +424,7 @@ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
-import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
@@ -5323,6 +5323,7 @@ export class GameSession implements AcademyRecordPort {
         if (!entry) return null;
         const target = entry.target as GeneralConfig | undefined;
         if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
+        if (needsVisitBeforePersuade(entry.visits)) return { ok: false, reason: 'NEEDS_VISIT', rate: 0, roll: 0, line: '' };
         const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
         const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
         const rate = persuadeRate(
@@ -5450,7 +5451,6 @@ export class GameSession implements AcademyRecordPort {
                     yieldPerSeason: { ...pending.record.options.prisonYield },
                     ...captureMetaFields(pending),
                     target: { ...pending.target },
-                    visits: 0,
                 }]
                 : this._prison.prisoners,
             fame: this._prison.fame + resolution.fameGained,
@@ -5660,7 +5660,7 @@ export class GameSession implements AcademyRecordPort {
             return result;
         }
         const quota = consumePaidFeatureUse(this._paidFeatureQuota, QUOTA_FEATURE_OFC_REFRESH, epochMs, wallet.gems);
-        if (!quota.ok) return { ok: false, world: this._rivals, message: '玉璧不足，無法刷新通商' };
+        if (!quota.ok) return { ok: false, world: this._rivals, message: '靈玉不足，無法刷新通商' };
         if (quota.gemsSpent > 0) wallet.spend(quota.gemsSpent);
         this._paidFeatureQuota = quota.state;
         this._rivals = result.world;

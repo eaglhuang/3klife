@@ -239,7 +239,7 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.isFalse(body.includes('_showSeasonNews('), '換季不自動跳小報');
         const afterNews = lobby.indexOf('const afterNews = (): void => {');
         assert.isTrue(afterNews > 0 && lobby.indexOf('this._startAutoPopups(frontShown, flow.openChronicle);', afterNews) > afterNews);
-        assert.isTrue(lobby.includes("this._openSeasonChronicle('season-advance')"), '季報排進自動跳窗佇列');
+        assert.isTrue(lobby.includes("this._openSeasonChronicle('season-advance')"), '季報照舊收信箱');
         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');
         assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
     });
@@ -288,6 +288,20 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.contains(lobby, 'if (this._advancingSeason || this._fastForwarding) return;');
         assert.contains(lobby, 'if (this._fastForwarding || this._advancingSeason) return;');
         assert.contains(lobby, 'this._fastForwarding = false;');
+    });
+
+    suite.test('排隊前先查有沒有真事：吃醋、孩子成長不再永遠成立，市井奇遇不進排隊', () => {
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        assert.contains(lobby, 'pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null');
+        assert.contains(lobby, "pending: () => hasGrowth");
+        assert.isFalse(lobby.includes("id: 'chronicle'"));
+    });
+
+    suite.test('超過上限的事：一件一則紀要，信箱點了直接開窗', () => {
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        assert.contains(lobby, "if (note.id.startsWith('waiting-')) return this._waitingOpen(note.id);");
+        assert.contains(lobby, "if (note.id.startsWith('waiting-')) { this._openWaiting(note.id); return; }");
+        assert.contains(lobby, "case 'marriage': this._openMarriageProposalPopupIfPending(); break;");
     });
 
     return suite;

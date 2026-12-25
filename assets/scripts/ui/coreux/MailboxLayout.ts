@@ -166,7 +166,7 @@ function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: Ma
             : { name: 'BtnMailDone', action: 'back', label: t(p ? 'ui.mailbox.back' : 'life.panel.backToLobby'), gold: true });
     } else {
         buttons.push({ name: 'BtnDigestAck-0', action: 'ack', label: t('ui.season_digest.btn_ack'), gold: !m.canOpen });
-        if (m.canOpen) buttons.push({ name: 'BtnDigestOpen-0', action: 'go', label: t(/^(report|news)-/.test(m.id) ? 'ui.season_digest.btn_full' : 'ui.season_digest.btn_open'), gold: true });
+        if (m.canOpen) buttons.push({ name: 'BtnDigestOpen-0', action: 'go', label: t(/^(report|news|arrears)-/.test(m.id) ? 'ui.season_digest.btn_full' : 'ui.season_digest.btn_open'), gold: true });
     }
     const bgap = p ? 10 : 20;
     const unit = (area.w - bgap * (buttons.length - 1)) / buttons.reduce((n, b) => n + (b.gold ? 1.4 : 1), 0);

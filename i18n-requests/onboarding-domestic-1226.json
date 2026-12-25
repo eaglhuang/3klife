@@ -2,7 +2,7 @@
   "task": "onboarding-domestic-1226",
   "requests": [
     {
-      "key": "ui.domestic.guide.line",
+      "key": "ui.domestic.guide.pick",
       "zhTW": "每季點一項內政，再按「換將」派人去做。",
       "screen": "domestic",
       "maxWidth": 20,
