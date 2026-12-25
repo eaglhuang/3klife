@@ -10,6 +10,7 @@ import { JsonAsset, Node, UITransform, resources } from 'cc';
 import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { OUTING_BOX_ALREADY_CLAIMED, OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
+import { startRun } from '../../core/outing/OutingStageFlow';
 import { OutingRevealGate } from '../../core/outing/OutingRevealGate';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
@@ -146,6 +147,15 @@ export class OutingFlow {
     /** 總結頁按鈕的接線：大廳傳入，按下後才顯示統一領獎畫面 */
     public setStoryDone(cb: () => OutingRewardPlan | null | Promise<OutingRewardPlan | null>): void { this._onStoryDone = cb; }
 
+    private _boxClaimed: (seed: string) => boolean = () => false;
+
+    /** 這趟任務的盲盒本季是否已領（大廳查主存檔的發放紀錄）；沒給就不標示 */
+    public setBoxClaimed(check: (seed: string) => boolean): void { this._boxClaimed = check; }
+
+    private _taskBoxClaimed(task: BoardTask): boolean {
+        return this._boxClaimed(startRun(task.id, this._saveSeed, task.family, task.distance).seed);
+    }
+
     /** 季節序號（1 春 .. 4 冬，與 GameClock.currentSeason 同義） */
     public setSeasonIndex(index: number): void { this._seasonIndex = index; }
 
@@ -236,7 +246,8 @@ export class OutingFlow {
         const body = t('ui.outing.board.body_weather', '本季出巡任務：挑一個，再選派誰去。\n帶 ★ 的是武將自薦。\n天氣：{0}', this._weatherName());
         this._panel.show(t('ui.outing.board.title', '出巡任務板'), body, board.slice(0, 6).map((task, i): OutingPanelButton => ({
             label: t('ui.outing.board.task', '{0}{1}・{2}途',
-                task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '',
+                (task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '')
+                    + (this._taskBoxClaimed(task) ? t('ui.outing.board.box_claimed', '【盲盒已領】') : ''),
                 familyName(task.family),
                 distanceName(task.distance)),
             sub: t('ui.outing.board.route', '路程 {0} 點', routePoints(task.distance))
@@ -264,7 +275,8 @@ export class OutingFlow {
             return t('ui.outing.pick.reason', '{0}最高（{1}）', t(OUTING_ATTR_TEXT[top.key].key, OUTING_ATTR_TEXT[top.key].zh), top.value);
         })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
-            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : ''),
+            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : '')
+                + (this._taskBoxClaimed(task) ? `\n${t('ui.outing.pick.box_claimed', '本季這趟任務的盲盒已經領過，這次出發不會再拿到。')}` : ''),
             ordered.map((n): OutingPanelButton => {
                 const r = this._roster.find(x => x.name === n);
                 const a = r ? attrsOf(r) : null;
