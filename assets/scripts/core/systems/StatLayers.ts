@@ -242,6 +242,11 @@ export function isStatCapped(general: object, key: LayeredStatKey): boolean {
     return (powerStatOf(general, key) ?? 0) > POWER_DISPLAY_CAP;
 }
 
+/** 名冊裡有沒有任何人、任何一項實力值超過戰場上限（名冊底部說明是否顯示） */
+export function anyStatCapped(generals: readonly object[]): boolean {
+    return generals.some((general) => LAYERED_STAT_KEYS.some((key) => isStatCapped(general, key)));
+}
+
 /** 天生根基（百分制）：只在名冊／屬性頁顯示；大數值層讀 dualLayerStats，沒有就是 undefined */
 export function innateStatOf(general: object, key: LayeredStatKey): number | undefined {
     const g = loose(general);

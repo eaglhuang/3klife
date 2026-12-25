@@ -26,7 +26,7 @@ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
-import { generalListTops } from '../core/GeneralListLayout';
+import { battleCapNoteLayout, generalListTops } from '../core/GeneralListLayout';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -37,7 +37,7 @@ import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
-import { powerStatDisplay } from '../../core/systems/StatLayers';
+import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
 
 const { ccclass } = _decorator;
 
@@ -103,6 +103,7 @@ const DEFAULT_HEADER_LABELS: Record<SortKey, string> = {
 };
 
 const LIST_ROOT_NAME = 'GeneralListRoot';
+const MAIN_CONTAINER_REL_PATH = 'MainContainer';
 const LIST_PANEL_REL_PATH = 'MainContainer/ListPanel';
 const LIST_REL_PATH = `${LIST_PANEL_REL_PATH}/DataList`;
 const HEADER_ROW_REL_PATH = `${LIST_PANEL_REL_PATH}/ColumnHeaderRow`;
@@ -142,6 +143,10 @@ const RETIRE_INK_DISABLED = new Color(232, 220, 190, 90);
 const PANEL_BG = new Color(12, 31, 74, 255);
 /** 五維圖示：欄頭與直屏卡片共用 StatIconConfig；欄頭節點名與尺寸 */
 const STAT_ICON_NODE_NAME = 'StatIcon';
+// 名冊底部說明：有人超過戰場上限才顯示；翻譯鍵未落地用中文備援
+const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
+const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
+const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
 const STAT_HEADER_ICON_SIZE = 56;
 const STAT_HEADER_ICON_Y = 14;
 const STAT_ICON_ROW_SIZE = 40;
@@ -456,6 +461,7 @@ export class GeneralListComposite extends CompositePanel {
             }, this);
         });
         this._syncContentWidth();
+        this._syncBattleCapNote();
         this._updateHeaderLabels();
         if (!this._portrait) this._syncHeaderColumnWidths();
         this._placeGlossaryInfos();
@@ -605,6 +611,47 @@ export class GeneralListComposite extends CompositePanel {
             child.removeFromParent();
             child.destroy();
         }
+    }
+
+    /** 名冊（全部武將，不看篩選）有人超過戰場上限才在畫面底部顯示說明；沒人超過就隱藏 */
+    private _syncBattleCapNote(): void {
+        const show = anyStatCapped(this._allGenerals);
+        const layout = battleCapNoteLayout(show);
+        // 顯示時讓出底部一列（MainContainer 底邊抬高），列表與退役列往上縮，不被說明蓋住
+        const mainWidget = this.node.getChildByPath(this._mainPath(MAIN_CONTAINER_REL_PATH))?.getComponent(Widget);
+        if (mainWidget && mainWidget.bottom !== layout.mainBottom) {
+            mainWidget.bottom = layout.mainBottom;
+            mainWidget.updateAlignment();
+        }
+        let note = this.node.getChildByName(BATTLE_CAP_NOTE_NODE_NAME);
+        if (!show) {
+            note?.destroy();
+            return;
+        }
+        if (!note) {
+            note = new Node(BATTLE_CAP_NOTE_NODE_NAME);
+            note.layer = this.node.layer;
+            this.node.addChild(note);
+            note.addComponent(UITransform).setContentSize(1680, layout.height);
+            const widget = note.addComponent(Widget);
+            widget.isAlignLeft = widget.isAlignRight = widget.isAlignBottom = true;
+            widget.left = 48;
+            widget.right = 48;
+            widget.bottom = 0;
+            widget.alignMode = Widget.AlignMode.ON_WINDOW_RESIZE;
+            const label = note.addComponent(Label);
+            label.fontSize = layout.fontSize;
+            label.lineHeight = layout.height;
+            label.color = new Color(240, 230, 200, 255);
+            label.horizontalAlign = HorizontalTextAlignment.LEFT;
+            label.verticalAlign = VerticalTextAlignment.CENTER;
+            label.overflow = Label.Overflow.SHRINK;
+        }
+        const tpl = services().i18n.t(BATTLE_CAP_NOTE_KEY);
+        const template = tpl && tpl !== BATTLE_CAP_NOTE_KEY ? tpl : BATTLE_CAP_NOTE_FALLBACK;
+        const label = note.getComponent(Label);
+        if (label) label.string = template.replace({0}, String(BATTLE_CAP_DISPLAY));
+        note.active = true;
     }
 
     private _syncContentWidth(): void {
