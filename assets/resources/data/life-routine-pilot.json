@@ -146,9 +146,5 @@
     "mkt_grocery",
     "mkt_guild"
   ],
-  "textPlace": {
-    "rt_core_06.morning": "gov_office",
-    "rt_core_24.morning": "out_bamboo",
-    "rt_core_28.noon": "mkt_pawn"
-  }
+  "textPlace": {}
 }
