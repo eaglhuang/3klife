@@ -2,6 +2,9 @@
 import { Asset, assetManager, AssetManager, Font, ImageAsset, JsonAsset, Prefab, Rect, resources, SpriteFrame, Texture2D } from "cc";
 import { MemoryManager } from "./MemoryManager";
 import { UCUFLogger, LogCategory } from "../utils/UCUFLogger";
+import { createResourceHub } from "./ResourceHubCore";
+import { createLegacyBackend } from "./ResourceLegacyBackend";
+import type { BorrowFilter, BorrowInfo, ResKind, ResLoadOpts, ResourceHub, ResourceHubStats, ResourceScope } from "./ResourceScope";
 
 export interface LoadOptions {
     tags?: string[];
@@ -476,6 +479,34 @@ export class ResourceManager {
 
     this.pathTags.delete(path);
     this.memoryManager?.notifyReleased(path);
+  }
+
+  // Resource scopes (frozen interface, see ResourceScope.ts)
+
+  private _hub: ResourceHub | null = null;
+
+  private get hub(): ResourceHub {
+    return (this._hub ??= createResourceHub(createLegacyBackend(this)));
+  }
+
+  public scope(name: string): ResourceScope {
+    return this.hub.scope(name);
+  }
+
+  public pin(path: string, kind: ResKind, opts?: ResLoadOpts): Promise<boolean> {
+    return this.hub.pin(path, kind, opts);
+  }
+
+  public unpin(path: string, kind: ResKind, opts?: ResLoadOpts): void {
+    this.hub.unpin(path, kind, opts);
+  }
+
+  public borrows(filter?: BorrowFilter): BorrowInfo[] {
+    return this.hub.borrows(filter);
+  }
+
+  public scopeStats(): ResourceHubStats {
+    return this.hub.stats();
   }
 
   // ─── DC-2-0004: 分層分頁載入 API ──────────────────────────────────────────

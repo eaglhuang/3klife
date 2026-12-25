@@ -416,6 +416,7 @@ export class EditBox {
 }
 export class Material { [key: string]: any; }
 export class EffectAsset { [key: string]: any; }
+export class SpriteAtlas { [key: string]: any; }
 export class MeshRenderer { [key: string]: any; }
 export class NodePool { [key: string]: any; }
 export class AssetManager { [key: string]: any; }
