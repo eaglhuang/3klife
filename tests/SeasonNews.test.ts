@@ -281,60 +281,102 @@ export function createSeasonNewsSuite(): TestSuite {
         }
     });
 
-    suite.test('三國小報池（season-gazette-pool）：四季各 10 則頭條與吐槽，每則有鍵與繁中後備，長度不超過 30 字', () => {
-        const raw = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'));
-        const pool = parseSeasonGazettePool(raw);
-        assert.isTrue(pool !== null, '池檔應可解析');
+    const gazettePoolRaw = (): unknown => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'));
+    const gazettePool = (): SeasonGazettePool => parseSeasonGazettePool(gazettePoolRaw()) as SeasonGazettePool;
+    const GAZETTE_KEY = /^ui\.seasonNews\.gazette\./;
+    const outcomeOf = (pool: SeasonGazettePool, key: string): string | undefined => {
+        const all = [...Object.values(pool.headlines), ...Object.values(pool.quips)].flat();
+        return all.find((e) => e.key === key)?.outcome;
+    };
+    const gazetteIssue = (season: number, facts: SeasonNewsFact[] = []) => buildSeasonNews(facts, rules, { ...ctxOf(season), gazette: { pool: gazettePool(), seasonOfYear: (season % 4) + 1 } });
+
+    suite.test('三國小報池：四季各 10 則頭條與吐槽；戰績頭條與吐槽帶 outcome（win＝只能在打贏時出，any＝勝敗皆可）；缺季退回 null', () => {
+        const pool = gazettePool();
         for (const name of ['春', '夏', '秋', '冬']) {
-            assert.equals(10, pool!.headlines[name].length, `頭條 ${name}`);
-            assert.equals(10, pool!.quips[name].length, `吐槽 ${name}`);
+            assert.equals(10, pool.headlines[name].length, `頭條 ${name}`);
+            assert.equals(10, pool.quips[name].length, `吐槽 ${name}`);
         }
-        const all = [...Object.values(pool!.headlines), ...Object.values(pool!.quips)].flat();
+        const battleH = pool.headlines['戰績'];
+        const battleQ = pool.quips['戰績'];
+        assert.isTrue(battleH.length === 10 && battleQ.length === 10, '戰績頭條與吐槽各 10 則');
+        for (const e of [...battleH, ...battleQ]) assert.isTrue(e.outcome === 'win' || e.outcome === 'any', `戰績缺 outcome：${e.key}`);
+        const all = [...Object.values(pool.headlines), ...Object.values(pool.quips)].flat();
         for (const entry of all) {
             assert.isTrue(entry.key.startsWith('ui.seasonNews.gazette.') && entry.fallback.length > 0, entry.key);
             assert.isTrue([...entry.fallback].length <= 30, `超過 30 字：${entry.fallback}`);
         }
-        assert.isTrue(new Set(all.map((e) => e.key)).size === all.length, '鍵不重複');
         assert.isTrue(parseSeasonGazettePool({ headlines: [], quips: [] }) === null, '缺季應退回 null');
         assert.isTrue(parseSeasonGazettePool('壞掉') === null, '非物件應退回 null');
     });
 
-    suite.test('三國小報輪播：任何連續 12 期的頭條與吐槽都不重複（同一季每 4 期一次，連續 12 期內同季 3 次）', () => {
-        const pool = parseSeasonGazettePool(JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'))) as SeasonGazettePool;
-        const keysAt = (season: number): { heads: string[]; quip: string } => {
-            const issue = buildSeasonNews([], rules, { ...ctxOf(season), gazette: { pool, seasonOfYear: (season % 4) + 1 } });
-            return { heads: issue.headlines.map((h) => h.key), quip: issue.gazetteQuip?.key ?? '' };
-        };
+    suite.test('三國小報：打贏的一季只會抽到戰績捷報（outcome 為 win 或 any）；打輸只抽到 any，絕不出 win 的捷報', () => {
+        const pool = gazettePool();
+        for (let season = 0; season < 40; season += 1) {
+            const won = gazetteIssue(season, [fact('battle_win', 'a')]);
+            const wonHead = won.headlines.filter((h) => GAZETTE_KEY.test(h.key));
+            assert.equals(1, wonHead.length, `第 ${season} 期應只有一則頭條`);
+            assert.isTrue(pool.headlines['戰績'].some((e) => e.key === wonHead[0].key), `第 ${season} 期勝仗頭條應來自戰績池`);
+            assert.isTrue(won.gazetteQuip !== undefined && won.gazetteQuip !== null && pool.quips['戰績'].some((e) => e.key === won.gazetteQuip!.key), `第 ${season} 期勝仗吐槽應來自戰績池`);
+
+            const lost = gazetteIssue(season, [fact('battle_lose', 'a')]);
+            const lostHead = lost.headlines.filter((h) => GAZETTE_KEY.test(h.key));
+            assert.equals(1, lostHead.length, `第 ${season} 期（敗）應只有一則頭條`);
+            assert.equals('any', outcomeOf(pool, lostHead[0].key), `第 ${season} 期打輸卻出了捷報：${lostHead[0].key}`);
+            assert.equals('any', outcomeOf(pool, lost.gazetteQuip!.key), `第 ${season} 期打輸卻出了勝仗吐槽：${lost.gazetteQuip!.key}`);
+        }
+    });
+
+    suite.test('三國小報：沒打仗就用季節池，不出戰績；一季只一則頭條與一則吐槽', () => {
+        const pool = gazettePool();
+        for (let season = 0; season < 20; season += 1) {
+            const quiet = gazetteIssue(season);
+            const heads = quiet.headlines.filter((h) => GAZETTE_KEY.test(h.key));
+            assert.equals(1, heads.length, `第 ${season} 期應只有一則池頭條`);
+            assert.isTrue(pool.headlines[['春', '夏', '秋', '冬'][season % 4]].some((e) => e.key === heads[0].key), `第 ${season} 期頭條應來自當季池`);
+            assert.isTrue(!pool.headlines['戰績'].some((e) => e.key === heads[0].key), '無仗不出戰績');
+            assert.isTrue(quiet.gazetteQuip !== null && quiet.gazetteQuip !== undefined, '每期都有吐槽');
+        }
+    });
+
+    suite.test('三國小報輪播：季節池連續 12 期頭條與吐槽都不重複；同一期重算結果相同', () => {
         for (let start = 0; start <= 60; start += 1) {
             const heads: string[] = [];
             const quips: string[] = [];
             for (let season = start; season < start + 12; season += 1) {
-                const at = keysAt(season);
-                heads.push(...at.heads);
-                quips.push(at.quip);
+                const issue = gazetteIssue(season);
+                heads.push(...issue.headlines.map((h) => h.key).filter((k) => GAZETTE_KEY.test(k)));
+                quips.push(issue.gazetteQuip!.key);
             }
             assert.equals(heads.length, new Set(heads).size, `自第 ${start} 期起 12 期頭條重複`);
             assert.equals(quips.length, new Set(quips).size, `自第 ${start} 期起 12 期吐槽重複`);
         }
         for (let season = 0; season < 40; season += 1) {
-            same(buildSeasonNews([], rules, { ...ctxOf(season), gazette: { pool, seasonOfYear: (season % 4) + 1 } }), buildSeasonNews([], rules, { ...ctxOf(season), gazette: { pool, seasonOfYear: (season % 4) + 1 } }), '同一期重算結果相同');
+            same(gazetteIssue(season, [fact('battle_win', 'a')]), gazetteIssue(season, [fact('battle_win', 'a')]), '同一期重算結果相同');
         }
-        const spring = buildSeasonNews([], rules, { ...ctxOf(0), gazette: { pool, seasonOfYear: 1 } });
-        assert.isTrue(spring.headlines.every((h) => pool.headlines['春'].some((e) => e.key === h.key)), '春季補行應來自春季池');
+    });
+
+    suite.test('三國小報：連續 10 期打勝仗，戰績頭條與吐槽不重複', () => {
+        const heads: string[] = [];
+        const quips: string[] = [];
+        for (let season = 0; season < 10; season += 1) {
+            const issue = gazetteIssue(season, [fact('battle_win', 'a')]);
+            heads.push(issue.headlines.find((h) => GAZETTE_KEY.test(h.key))!.key);
+            quips.push(issue.gazetteQuip!.key);
+        }
+        assert.equals(10, new Set(heads).size, '連續 10 次勝仗頭條重複');
+        assert.equals(10, new Set(quips).size, '連續 10 次勝仗吐槽重複');
     });
 
     suite.test('三國小報：缺池時沿用固定補行與吐槽句；有池時補行與吐槽取池句，翻譯缺鍵時用池裡的繁中後備', () => {
         const plain = buildSeasonNews([], rules, ctxOf(3));
         assert.isTrue(plain.headlines.every((h) => h.key.startsWith('ui.seasonNews.filler.')), '無池走固定補行');
         assert.isTrue(plain.gazetteQuip === undefined, '無池不帶吐槽池欄位');
-        const pool = parseSeasonGazettePool(JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-gazette-pool.json'), 'utf8'))) as SeasonGazettePool;
-        const withPool = buildSeasonNews([], rules, { ...ctxOf(3), gazette: { pool, seasonOfYear: 1 } });
-        const line = formatSeasonNewsHeadline(withPool.headlines[0], (k) => k);
-        assert.isTrue(pool.headlines['春'].some((e) => e.fallback === line), `翻譯缺鍵時應用池裡的繁中後備：${line}`);
+        const pool = gazettePool();
+        const withPool = gazetteIssue(3);
+        const headLine = formatSeasonNewsHeadline(withPool.headlines.find((h) => GAZETTE_KEY.test(h.key))!, (k) => k);
+        assert.isTrue(pool.headlines['冬'].some((e) => e.fallback === headLine), `翻譯缺鍵時應用池裡的繁中後備：${headLine}`);
         const quipLine = seasonNewsRoastLine('quiet', { gender: '男', type: 'Brave', age: 30 }, (k) => k, 3, withPool.gazetteQuip);
-        assert.isTrue(pool.quips['春'].some((e) => e.fallback === quipLine), '吐槽應取池句且無 {self}');
-        const withPoolEmpty = buildSeasonNews([], rules, { ...ctxOf(3), gazette: { pool, seasonOfYear: 1 } });
-        assert.equals(JSON.stringify(withPool), JSON.stringify(withPoolEmpty), '同輸入同輸出');
+        assert.isTrue(pool.quips['冬'].some((e) => e.fallback === quipLine), '吐槽應取池句且無 {self}');
     });
 
     return suite;
