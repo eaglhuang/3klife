@@ -110,7 +110,7 @@ export interface BattleSpec {
 }
 
 export interface BattleOutcome {
-    result: string; turns: number; cause: string; dP?: number; dE?: number; dInit?: number;
+    result: string; turns: number; cause: string; sortieTurn?: number; dP?: number; dE?: number; dInit?: number;
     playerUltTurn: number; deputyUlts: number;
     playerHp: number; enemyHp: number;
 }
@@ -280,7 +280,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 strategist: { id: pg.id, name: pg.name }, staff: staff ? { id: staff.id, name: staff.name } : null, logistics: logistics ? { id: logistics.id, name: logistics.name } : null,
             });
         }
-        let deputyUlts = 0; let playerUltTurn = 0; let turn = 1;
+        let deputyUlts = 0; let playerUltTurn = 0; let turn = 1; let sortieTurn = 0;
         const onSkill = (p: any): void => { if (p.casterGeneralId && (p.casterGeneralId === staff?.id || p.casterGeneralId === logistics?.id) && p.sourceType === SkillSourceType.Ultimate) deputyUlts += 1; };
         svc.event.on(EVENT_NAMES.GeneralSkillUsed, onSkill);
         ctrl.configureDeputyAutoCast({ staff, logistics });
@@ -329,8 +329,9 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                     else if (!r.reasons?.length) break;
                 }
             }
-            ctrl.tryDelegateGeneralSortie();
+            if (process.env.NOSORTIE !== '1' && ctrl.tryDelegateGeneralSortie() && !sortieTurn) sortieTurn = turn;
             ctrl.disableDelegate();
+            if (process.env.TRACE === '1') process.stdout.write(`T${turn} pool${(ctrl as any).sortie?.poolCurrent} ` + [...ctrl.state.units.values()].filter((u: any) => !u.isDead()).map((u: any) => `${u.faction === Faction.Player ? '我' : '敵'}${String(u.id).includes('general') ? '將' : u.type.slice(0, 2)}${u.lane}.${u.depth}`).sort().join(' ') + '\n');
             if (ctrl.resolvePlayerTurn() !== 'ongoing') break;
             duel(ctrl); if (ended) break;
             ctrl.resolveEnemyTurn();
@@ -339,7 +340,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         }
         svc.event.off(EVENT_NAMES.GeneralSkillUsed, onSkill);
         const result = ended || c.flowStateMachine.result || 'ongoing';
-        return { dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
+        return { sortieTurn, dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
     } finally {
         svc.event.off(EVENT_NAMES.BattleEnded, onEnd);
         restore?.();
