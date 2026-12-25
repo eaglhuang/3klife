@@ -8,8 +8,8 @@ import type { LifeFestivalId } from './LifeFestival';
 import { MINI_BEAT_SEC } from './LifeMiniModel';
 import type { MiniBeat } from './LifeMiniModel';
 
-/** 等玩家選的秒數；加上反應演出整次在 10 秒內 */
-export const FESTIVAL_ASK_SEC = 5;
+/** 等玩家選的秒數；加上反應演出整次在 14 秒內 */
+export const FESTIVAL_ASK_SEC = 10;
 export const FESTIVAL_REACT_SEC = 2 * MINI_BEAT_SEC + 0.8;
 
 export interface FestivalRiddle { clue: readonly CityEmote[]; answer: CityEmote; wrong: readonly [CityEmote, CityEmote] }

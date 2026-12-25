@@ -2340,13 +2340,14 @@ export class LifeProtoScene extends Component {
             seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1,
             seatId: services().session.playerHallMapSeat,
             gameYear: services().session.gameTime.currentYear,
+            slotSeq: this.slotSeq,
         };
     }
 
     /** 本季此刻的節慶（跟天氣同一份年份與季節） */
     private festivalNow(): LifeFestivalId | null {
         const s = this.weatherState();
-        return lifeFestivalOf(s.gameYear!, s.seasonIndex, new Date());
+        return lifeFestivalOf(s.gameYear!, s.seasonIndex, new Date(), this.slotSeq);
     }
 
     /** 節慶布置只在戶外大街；換季、撞現實節日就拆掉 */

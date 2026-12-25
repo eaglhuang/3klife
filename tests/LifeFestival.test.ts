@@ -7,7 +7,7 @@ import {
     FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RIDDLES, festivalButtons, festivalOutcome, festivalRound, petalAt, riddlesOfYear,
 } from '../assets/scripts/ui/life/LifeFestivalPlay';
 
-type State = { seasonIndex: number; seatId: string | null; gameYear?: number };
+type State = { seasonIndex: number; seatId: string | null; gameYear?: number; slotSeq?: number };
 // 畫面檔用 require 載入，免得把 cc 替身拉進型別檢查
 const { mapWeatherEffects, mapWeatherRains } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as {
     mapWeatherEffects(state: State, now: Date, search: string | null): readonly string[];
@@ -19,21 +19,21 @@ export function createLifeFestivalSuite(): TestSuite {
     const plain = new Date(2026, 11, 24);
 
     suite.test('春季依遊戲年份輪流，一次一個；其他季節不辦', () => {
-        assert.equals('fest_sp_1,fest_sp_2,fest_sp_3,fest_sp_1', [1, 2, 3, 4].map((y) => lifeFestivalOf(y, 1, plain)).join(','));
-        for (const season of [2, 3, 4]) assert.equals(null, lifeFestivalOf(1, season, plain));
+        assert.equals('fest_sp_1,fest_sp_2,fest_sp_3,fest_sp_1', [1, 2, 3, 4].map((y) => lifeFestivalOf(y, 1, plain, 0)).join(','));
+        for (const season of [2, 3, 4]) assert.equals(null, lifeFestivalOf(1, season, plain, 0));
     });
 
     suite.test('撞到現實節慶或換季日，以現實日期為準', () => {
-        assert.equals(null, lifeFestivalOf(1, 1, new Date(2027, 1, 20)), '元宵');
-        assert.equals(null, lifeFestivalOf(1, 1, new Date(2027, 1, 4)), '立春');
-        assert.equals('fest_sp_1', lifeFestivalOf(1, 1, new Date(2027, 1, 21)));
+        assert.equals(null, lifeFestivalOf(1, 1, new Date(2027, 1, 20), 0), '元宵');
+        assert.equals(null, lifeFestivalOf(1, 1, new Date(2027, 1, 4), 0), '立春');
+        assert.equals('fest_sp_1', lifeFestivalOf(1, 1, new Date(2027, 1, 21), 0));
     });
 
     suite.test('節慶天氣蓋過原本天氣，節慶結束還原', () => {
         const base = { seasonIndex: 1, seatId: null };
         const normal = mapWeatherEffects(base, plain, null).join(',');
         for (const year of [1, 2, 3]) {
-            const id = lifeFestivalOf(year, 1, plain)!;
+            const id = lifeFestivalOf(year, 1, plain, 0)!;
             assert.equals(FESTIVAL_WEATHER[id].join(','), mapWeatherEffects({ ...base, gameYear: year }, plain, null).join(','));
             assert.equals(false, mapWeatherRains({ ...base, gameYear: year }, plain, null));
         }
@@ -48,7 +48,7 @@ export function createLifeFestivalSuite(): TestSuite {
     suite.test('每個節慶有動作與布置，布置落在街寬內', () => {
         const ground = { x: -900, y: -300, w: 1800, h: 200 };
         for (const year of [1, 2, 3]) {
-            const id = lifeFestivalOf(year, 1, plain)!;
+            const id = lifeFestivalOf(year, 1, plain, 0)!;
             assert.equals(3, FESTIVAL_ACTS[id].length);
             const items = festivalDecor(id, ground, 720);
             assert.equals(true, items.length > 0 && items.every((i) => i.x > ground.x && i.x < ground.x + ground.w));
@@ -85,13 +85,27 @@ export function createLifeFestivalSuite(): TestSuite {
         }
     });
 
-    suite.test('三個攤位各演各的；一次在 10 秒內；直拿按鈕更大且在畫面內', () => {
+    suite.test('三個攤位各演各的；限時 10 秒；直拿按鈕更大且在畫面內', () => {
         const round = festivalRound('fest_sp_3', 3, 0, () => 0);
         assert.equals(3, new Set([0, 1, 2].map((i) => JSON.stringify(festivalOutcome(round, i, 0).beats))).size);
-        assert.equals(true, FESTIVAL_ASK_SEC + FESTIVAL_REACT_SEC <= 10);
+        assert.equals(10, FESTIVAL_ASK_SEC);
+        assert.equals(true, FESTIVAL_ASK_SEC + FESTIVAL_REACT_SEC <= 14);
         const tall = festivalButtons(720, 1280, -500);
         assert.equals(true, tall[0].w > festivalButtons(1280, 720, -250)[0].w);
         assert.equals(true, tall[0].x >= -360 && tall[2].x + tall[2].w <= 360);
+    });
+
+    suite.test('只辦每季開頭 3 天：第 3 天最後一個時段還在，第 4 天沒有、天氣還原', () => {
+        assert.equals('fest_sp_2', lifeFestivalOf(2, 1, plain, 14), '第 3 天第一時段');
+        assert.equals('fest_sp_2', lifeFestivalOf(2, 1, plain, 20), '第 3 天最後時段');
+        assert.equals(null, lifeFestivalOf(2, 1, plain, 21), '第 4 天');
+        const base = { seasonIndex: 1, seatId: null };
+        const state = { ...base, gameYear: 2 };
+        assert.equals('sakura', mapWeatherEffects({ ...state, slotSeq: 20 }, plain, null).join(','));
+        // 正常春天要照常下雨
+        const rainy = Array.from({ length: 200 }, (_, i) => new Date(2027, 2, 1 + i)).find((d) => mapWeatherRains(base, d, null))!;
+        assert.equals(false, mapWeatherRains({ ...state, slotSeq: 20 }, rainy, null));
+        assert.equals(true, mapWeatherRains({ ...state, slotSeq: 21 }, rainy, null));
     });
 
     return suite;

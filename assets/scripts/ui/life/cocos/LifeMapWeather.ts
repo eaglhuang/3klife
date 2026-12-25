@@ -19,6 +19,8 @@ export interface MapWeatherState {
     readonly seatId: string | null;
     /** 遊戲年份；有給才算節慶 */
     readonly gameYear?: number;
+    /** 本季內時段序號；不給當作季初 */
+    readonly slotSeq?: number;
 }
 
 export function mapWeatherEffects(state: MapWeatherState, now: Date, search: string | null): readonly AmbientKind[] {
@@ -26,7 +28,7 @@ export function mapWeatherEffects(state: MapWeatherState, now: Date, search: str
     const { seasonIndex, seatId } = state;
     const forced = parseForcedWeather(search);
     // 節慶天氣最高優先（網址 ?weather= 是測試用，仍可蓋過）
-    const festival = forced === null && state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now) : null;
+    const festival = forced === null && state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now, state.slotSeq ?? 0) : null;
     if (festival) return FESTIVAL_WEATHER[festival];
     const weather = deriveHallWeather({ province: hallWeatherProvince(seatId), seasonIndex, dateKey });
     return resolveAmbientPlan({ weather, seasonIndex, dateKey, forced }).effects;

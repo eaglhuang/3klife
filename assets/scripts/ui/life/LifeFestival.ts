@@ -1,10 +1,11 @@
 /**
  * LifeFestival — 遊戲內季節的節慶（純邏輯，不依賴 cc、無顯示文字）
  *
- * 一季只辦一個，依遊戲年份輪流；現在只做春季三個。
+ * 一季只辦一個，依遊戲年份輪流；現在只做春季三個。只辦每季開頭 FESTIVAL_DAYS 個生活日（每日 7 時段）。
  * 現實日期撞到節慶或換季日（festival-calendar.json）時以現實日期為準，本季節慶整個讓位。
  * 不給獎勵、不寫台詞、不存檔。
  */
+import { dayOfSeq } from '../../core/life/LifeClock';
 import { festiveKeyOf } from '../../core/dialogue/FestiveLineService';
 import type { AmbientKind } from '../../core/systems/AmbientWeatherFx';
 import type { MiniBeat, MiniTimedItem } from './LifeMiniModel';
@@ -15,9 +16,12 @@ export type FestivalArt = 'lantern' | 'flag' | 'stall';
 /** 依季序（1 春～4 冬）的輪流名單；沒列的季節不辦 */
 const BY_SEASON: Readonly<Record<number, readonly LifeFestivalId[]>> = { 1: ['fest_sp_1', 'fest_sp_2', 'fest_sp_3'] };
 
-export function lifeFestivalOf(gameYear: number, seasonIndex: number, today: Date): LifeFestivalId | null {
+export const FESTIVAL_DAYS = 3;
+
+/** slotSeq＝本季內從 0 累計的時段序號 */
+export function lifeFestivalOf(gameYear: number, seasonIndex: number, today: Date, slotSeq: number): LifeFestivalId | null {
     const list = BY_SEASON[seasonIndex];
-    if (!list) return null;
+    if (!list || dayOfSeq(slotSeq) >= FESTIVAL_DAYS) return null;
     if (festiveKeyOf({ year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() })) return null;
     const i = (Math.floor(gameYear) - 1) % list.length;
     return list[(i + list.length) % list.length];
