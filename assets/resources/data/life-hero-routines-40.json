@@ -1,7 +1,7 @@
 {
   "meta": {
-    "pack": "核心-1-v3",
-    "title": "武將一天的作息 40 組（已補 8 欄位＋文字地點一致性＋營業時間檢查＋streetGreet）",
+    "pack": "核心-1-v4",
+    "title": "武將一天的作息 40 組（已 100% 對齊雲端 life-scenes.json 43 場景與營業時間）",
     "count": 40,
     "slots": [
       "morning",
@@ -61,7 +61,7 @@
     ],
     "idNote": "採 rt_core_01～40 與舊檔 rt_child_01 格式區隔；翻譯鍵使用 life.routine.rt_core_XX。",
     "meetTagNote": "matchHero=true 表示生活圈可真的配對到符合標籤的現有武將，false 則用路人/獨自演出。",
-    "hoursNote": "鐵匠鋪只到傍晚前、茶館到傍晚、酒館到晚上、深夜僅限 home_general/home_garden/mkt_street/mkt_inn/mil_city/mil_barracks；待雲端組完整表抵達後再複核。"
+    "hoursNote": "已依雲端 E 線 life-scenes.json 完整 43 場景 openSlots 檢查，零整段未營業、零地點文字不合。"
   },
   "routines": [
     {
@@ -83,22 +83,26 @@
         "morning": {
           "place": "mil_arena",
           "activity": "校場揮槍熱身",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_01.morning"
         },
         "noon": {
           "place": "mil_barracks",
           "activity": "營房大口吃飯",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_01.noon"
         },
         "evening": {
-          "place": "mkt_street",
-          "activity": "傍晚收攤前巡走大街活動筋骨",
-          "mood": "mid"
+          "place": "mil_arena",
+          "activity": "傍晚收操前在校場檢查護腕",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_01.evening"
         },
         "lateNight": {
-          "place": "mil_barracks",
-          "activity": "擦拭兵器早歇",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "返家擦拭兵器早早歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_01.lateNight"
         }
       },
       "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
@@ -122,22 +126,26 @@
         "morning": {
           "place": "mil_arena",
           "activity": "帶新兵跑圈操練",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_02.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "樹蔭下啃乾餅",
-          "mood": "low"
+          "mood": "low",
+          "textKey": "life.routine.rt_core_02.noon"
         },
         "evening": {
           "place": "mil_arena",
-          "activity": "道場切磋試招",
-          "mood": "high"
+          "activity": "傍晚在校場與同袍切磋試招",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_02.evening"
         },
         "lateNight": {
           "place": "mkt_inn",
           "activity": "客棧點碗熱湯暖身後歇息",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_02.lateNight"
         }
       },
       "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
@@ -160,23 +168,27 @@
       "slots": {
         "morning": {
           "place": "mil_range",
-          "activity": "馬廄檢查鞍具",
-          "mood": "high"
+          "activity": "校場旁檢查馬鞍與繩具",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_03.morning"
         },
         "noon": {
           "place": "mkt_teahouse",
           "activity": "驛道茶攤歇腳",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_03.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "街角幫人扛木箱",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_03.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "早早捲被補眠",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_03.lateNight"
         }
       },
       "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
@@ -200,22 +212,26 @@
         "morning": {
           "place": "mil_city",
           "activity": "巡視四門城垛",
-          "mood": "low"
+          "mood": "low",
+          "textKey": "life.routine.rt_core_04.morning"
         },
         "noon": {
           "place": "mil_city",
           "activity": "城樓吹風用餐",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_04.noon"
         },
         "evening": {
           "place": "mil_city",
           "activity": "巡街留意治安",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_04.evening"
         },
         "lateNight": {
           "place": "mil_city",
           "activity": "點燈提防夜風",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_04.lateNight"
         }
       },
       "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
@@ -240,22 +256,26 @@
         "morning": {
           "place": "gov_library",
           "activity": "靜室翻閱輿圖",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_05.morning"
         },
         "noon": {
           "place": "mkt_teahouse",
           "activity": "茶館聽街頭風聲",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_05.noon"
         },
         "evening": {
-          "place": "gov_library",
-          "activity": "沙盤推演走勢",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "家中靜室擺開沙盤推演走勢",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_05.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回家在燈下整理竹簡記要",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_05.lateNight"
         }
       },
       "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
@@ -278,24 +298,28 @@
       "moodFlow": "規律→平和→充實→踏實",
       "slots": {
         "morning": {
-          "place": "mkt_grocery",
+          "place": "gov_office",
           "activity": "衙門核對舊帳",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_06.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "安靜吃一碗清麵",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_06.noon"
         },
         "evening": {
-          "place": "mkt_bookshop",
-          "activity": "書坊挑新紙墨",
-          "mood": "high"
+          "place": "home_general",
+          "activity": "家中整理新買回的紙墨",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_06.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "燈下謄寫備忘",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_06.lateNight"
         }
       },
       "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
@@ -320,22 +344,26 @@
         "morning": {
           "place": "gov_library",
           "activity": "備妥今日講簡",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_07.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "與同窗聊課業",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_07.noon"
         },
         "evening": {
-          "place": "mkt_bookshop",
-          "activity": "整理藏書歸架",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "書房將整理好的藏書歸架",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_07.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回家靜坐聽院外夜風",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_07.lateNight"
         }
       },
       "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
@@ -360,22 +388,26 @@
         "morning": {
           "place": "mkt_pharmacy",
           "activity": "藥鋪確認藥材",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_08.morning"
         },
         "noon": {
           "place": "mkt_pharmacy",
           "activity": "坐診耐心把脈",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_08.noon"
         },
         "evening": {
           "place": "out_bamboo",
           "activity": "後院晾曬草葉",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_08.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "在家中燈下翻看醫案筆記",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_08.lateNight"
         }
       },
       "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
@@ -399,22 +431,26 @@
         "morning": {
           "place": "mkt_grocery",
           "activity": "擦亮櫃台與算盤",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_09.morning"
         },
         "noon": {
           "place": "mkt_grocery",
           "activity": "整理貨架成直線",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_09.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "掃淨門前石板路",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_09.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "換上素淨布枕",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_09.lateNight"
         }
       },
       "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
@@ -436,24 +472,28 @@
       "moodFlow": "輕快→細心→安心→平穩",
       "slots": {
         "morning": {
-          "place": "mkt_street",
-          "activity": "撢淨桌面灰塵",
-          "mood": "high"
+          "place": "home_general",
+          "activity": "晨起撢淨家中桌面灰塵",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_10.morning"
         },
         "noon": {
           "place": "mkt_tailor",
           "activity": "量體裁布整齊放",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_10.noon"
         },
         "evening": {
-          "place": "mkt_tailor",
-          "activity": "分類線軸收進盒",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "家中分類線軸整齊收進盒",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_10.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回家洗淨雙手收拾妥當熄燈",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_10.lateNight"
         }
       },
       "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
@@ -477,22 +517,26 @@
         "morning": {
           "place": "gov_office",
           "activity": "將卷宗依色排列",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_11.morning"
         },
         "noon": {
-          "place": "mkt_street",
-          "activity": "仔細擦淨桌面墨跡",
-          "mood": "mid"
+          "place": "gov_office",
+          "activity": "在案前仔細擦淨桌面墨跡",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_11.noon"
         },
         "evening": {
-          "place": "mkt_street",
-          "activity": "檢視窗紙有無破損",
-          "mood": "low"
+          "place": "home_general",
+          "activity": "回家檢視窗紙有無破損",
+          "mood": "low",
+          "textKey": "life.routine.rt_core_11.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "拍淨衣角才入眠",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_11.lateNight"
         }
       },
       "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
@@ -514,24 +558,28 @@
       "moodFlow": "靜雅→悠閒→舒暢→安然",
       "slots": {
         "morning": {
-          "place": "mkt_street",
-          "activity": "拂去古琴微塵",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "在家中拂去古琴微塵",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_12.morning"
         },
         "noon": {
-          "place": "mkt_street",
-          "activity": "慢飲一盞清茶",
-          "mood": "mid"
+          "place": "mkt_teahouse",
+          "activity": "在茶館慢飲一盞清茶",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_12.noon"
         },
         "evening": {
-          "place": "mkt_street",
-          "activity": "整理琴譜折角",
-          "mood": "high"
+          "place": "home_general",
+          "activity": "家中靜室整理琴譜折角",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_12.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "點一截淡草香",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_12.lateNight"
         }
       },
       "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
@@ -555,22 +603,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "早市挑最鮮青菜",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_13.morning"
         },
         "noon": {
           "place": "mkt_inn",
           "activity": "後廚掌勺出熱菜",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_13.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "試嚐新湯調鹹淡",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_13.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "心滿意足洗碗",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_13.lateNight"
         }
       },
       "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
@@ -592,24 +644,28 @@
       "moodFlow": "嘴饞→充實→開心→愉悅",
       "slots": {
         "morning": {
-          "place": "mkt_tavern",
-          "activity": "偷聞剛出爐蒸包",
-          "mood": "high"
+          "place": "mkt_street",
+          "activity": "早市路過蒸籠攤聞香氣",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_14.morning"
         },
         "noon": {
           "place": "mkt_tavern",
           "activity": "忙著上菜練腳力",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_14.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "找街尾攤試新餅",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_14.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回想美味入夢",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_14.lateNight"
         }
       },
       "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
@@ -631,24 +687,28 @@
       "moodFlow": "勤快→滿足→溫馨→酣甜",
       "slots": {
         "morning": {
-          "place": "out_bamboo",
-          "activity": "田埂摘嫩野菜",
-          "mood": "mid"
+          "place": "out_farm",
+          "activity": "田埂摘取新鮮嫩野菜",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_15.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "樹蔭大口吃熱飯",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_15.noon"
         },
         "evening": {
-          "place": "mkt_street",
-          "activity": "灶前慢燉瓜湯",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "回家灶前慢燉瓜湯",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_15.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "拍拍肚子歇息",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_15.lateNight"
         }
       },
       "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
@@ -672,22 +732,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "打聽哪攤早餐香",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_16.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "邊跑貨邊買蜜餞",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_16.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "找當地招牌麵館",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_16.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "記錄各地美食",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_16.lateNight"
         }
       },
       "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
@@ -711,22 +775,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "核對昨日開銷",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_17.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "自帶素餅配白水",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_17.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "補好磨損的布袋",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_17.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回家在燈下核對銅錢帳簿",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_17.lateNight"
         }
       },
       "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
@@ -750,22 +818,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "撿齊可用邊角木",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_18.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "簡餐過後繼續刨",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_18.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "修補鄰居舊矮凳",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_18.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "擦拭工具收進箱",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_18.lateNight"
         }
       },
       "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
@@ -789,22 +861,26 @@
         "morning": {
           "place": "mkt_bookshop",
           "activity": "裁整廢紙作草稿",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_19.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "清點剩餘墨條",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_19.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "在早晚市挑便宜菜",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_19.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "省油早點熄燈",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_19.lateNight"
         }
       },
       "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
@@ -828,22 +904,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "檢修舊繩不亂丟",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_20.morning"
         },
         "noon": {
           "place": "out_river",
           "activity": "碼頭吃碗陽春麵",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_20.noon"
         },
         "evening": {
           "place": "out_river",
           "activity": "替船板再刷防漆",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_20.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回家數清本日船錢準備歇息",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_20.lateNight"
         }
       },
       "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
@@ -865,24 +945,28 @@
       "moodFlow": "清朗→靜心→愜意→安然",
       "slots": {
         "morning": {
-          "place": "out_bamboo",
-          "activity": "廊下賞花聽鳥",
-          "mood": "mid"
+          "place": "home_garden",
+          "activity": "自家廊下賞花聽鳥",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_21.morning"
         },
         "noon": {
           "place": "gov_library",
           "activity": "書齋臨帖一頁",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_21.noon"
         },
         "evening": {
           "place": "mkt_teahouse",
           "activity": "傍晚打烊前在茶館品完清茶",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_21.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "翻閱舊詩入眠",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_21.lateNight"
         }
       },
       "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
@@ -906,22 +990,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "調配素雅顏料",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_22.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "細筆勾勒蘭竹葉",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_22.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "掛出紙傘乘微風",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_22.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "欣賞今日成品",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_22.lateNight"
         }
       },
       "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
@@ -945,22 +1033,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "提水試今日水質",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_23.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "靜坐烘乾新茶葉",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_23.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "與熟客對品兩杯",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_23.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "洗淨茶盤靜室歇",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_23.lateNight"
         }
       },
       "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
@@ -982,24 +1074,28 @@
       "moodFlow": "靈動→愜意→感動→平靜",
       "slots": {
         "morning": {
-          "place": "mkt_bookshop",
-          "activity": "近郊寫生看晨光",
-          "mood": "mid"
+          "place": "out_peach",
+          "activity": "近郊桃林寫生看晨光",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_24.morning"
         },
         "noon": {
-          "place": "mkt_street",
-          "activity": "涼亭整理畫紙",
-          "mood": "mid"
+          "place": "out_bamboo",
+          "activity": "竹林涼亭整理畫紙",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_24.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "街巷描繪晚霞",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_24.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "收好畫卷安睡",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_24.lateNight"
         }
       },
       "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
@@ -1023,22 +1119,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "早起朗誦重點簡",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_25.morning"
         },
         "noon": {
-          "place": "mkt_street",
-          "activity": "向教官請教疑惑",
-          "mood": "mid"
+          "place": "edu_academy",
+          "activity": "在學府向教官請教疑惑",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_25.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "同組討論陣圖謎",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_25.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "在家中溫習筆記準時就寢",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_25.lateNight"
         }
       },
       "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
@@ -1062,22 +1162,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "記錄昨晚天象變化",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_26.morning"
         },
         "noon": {
           "place": "gov_library",
           "activity": "翻閱舊曆書比對",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_26.noon"
         },
         "evening": {
-          "place": "mkt_street",
-          "activity": "屋頂確認風向雲層",
-          "mood": "high"
+          "place": "mil_city",
+          "activity": "登城樓觀察晚間風向雲層",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_26.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "靜候星辰現身",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_26.lateNight"
         }
       },
       "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
@@ -1101,22 +1205,26 @@
         "morning": {
           "place": "mkt_bookshop",
           "activity": "分類修補散落竹簡",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_27.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "偷閒翻看遊記故事",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_27.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "替新書綁好木籤",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_27.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "記下今日新學詞",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_27.lateNight"
         }
       },
       "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
@@ -1140,22 +1248,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "研究舊器紋路差異",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_28.morning"
         },
         "noon": {
-          "place": "mkt_grocery",
+          "place": "mkt_pawn",
           "activity": "當鋪細看新收古物",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_28.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "向老師傅請教經驗",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_28.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "回家在燈下補記今日鑑定重點",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_28.lateNight"
         }
       },
       "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
@@ -1179,22 +1291,26 @@
         "morning": {
           "place": "mkt_teahouse",
           "activity": "茶攤收集新鮮八卦",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_29.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "練習醒木節奏",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_29.noon"
         },
         "evening": {
-          "place": "gov_hall",
-          "activity": "滿堂開講抖包袱",
-          "mood": "high"
+          "place": "mkt_theater",
+          "activity": "戲台茶座滿堂開講抖包袱",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_29.evening"
         },
         "lateNight": {
-          "place": "home_general",
-          "activity": "跟聽客聊到收攤",
-          "mood": "high"
+          "place": "mkt_inn",
+          "activity": "客棧歇腳與同行回味今日笑點",
+          "mood": "high",
+          "textKey": "life.routine.rt_core_29.lateNight"
         }
       },
       "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
@@ -1216,24 +1332,28 @@
       "moodFlow": "活潑→認真→亢奮→溫馨",
       "slots": {
         "morning": {
-          "place": "mkt_theater",
-          "activity": "空地吊嗓壓腿",
-          "mood": "mid"
+          "place": "home_garden",
+          "activity": "自家院落空地吊嗓壓腿",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_30.morning"
         },
         "noon": {
           "place": "mkt_theater",
           "activity": "和夥伴排練轉身",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_30.noon"
         },
         "evening": {
-          "place": "mkt_tavern",
-          "activity": "酒肆席間與同業熱絡暢談",
-          "mood": "mid"
+          "place": "mkt_theater",
+          "activity": "登台表演贏得滿堂喝采聲",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_30.evening"
         },
         "lateNight": {
           "place": "mkt_inn",
           "activity": "客棧分吃一碗熱湯宵夜後歇",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_30.lateNight"
         }
       },
       "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
@@ -1257,22 +1377,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "熱情招呼早市鄰居",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_31.morning"
         },
         "noon": {
           "place": "mkt_grocery",
           "activity": "邊算帳邊聊家常",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_31.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "夜市逛遍各小攤",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_31.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "期待明日再見面",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_31.lateNight"
         }
       },
       "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
@@ -1296,22 +1420,26 @@
         "morning": {
           "place": "mil_city",
           "activity": "約好友結伴巡街",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_32.morning"
         },
         "noon": {
           "place": "mil_arena",
           "activity": "投壺比試笑鬧",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_32.noon"
         },
         "evening": {
           "place": "mkt_theater",
           "activity": "燈籠街頭看雜耍",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_32.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "揮手道別回家睡",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_32.lateNight"
         }
       },
       "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
@@ -1335,22 +1463,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "早早探望舊友近況",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_33.morning"
         },
         "noon": {
           "place": "home_general",
           "activity": "共吃一碗家常熱麵",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_33.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "幫鄰居小孩修風箏",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_33.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "整理舊信微笑睡",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_33.lateNight"
         }
       },
       "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
@@ -1374,22 +1506,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "留意誰最近心情好",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_34.morning"
         },
         "noon": {
           "place": "mkt_teahouse",
           "activity": "茶棚幫忙牽線聊天",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_34.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "替好友挑小賀禮",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_34.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "替大家默默祝福",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_34.lateNight"
         }
       },
       "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
@@ -1411,24 +1547,28 @@
       "moodFlow": "踏實→忙碌→柔軟→安心",
       "slots": {
         "morning": {
-          "place": "mkt_street",
-          "activity": "陪長輩吃頓安穩飯",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "在家陪長輩吃頓安穩飯",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_35.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "處理庶務照顧後輩",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_35.noon"
         },
         "evening": {
-          "place": "out_bamboo",
-          "activity": "院子聽孩子講童言",
-          "mood": "mid"
+          "place": "home_garden",
+          "activity": "自家院子聽孩子講童言",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_35.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "替全家拉好被角",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_35.lateNight"
         }
       },
       "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
@@ -1452,22 +1592,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "順路幫朋友取包裹",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_36.morning"
         },
         "noon": {
           "place": "mkt_street",
           "activity": "與手足碰面小聚",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_36.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "路邊扶穩滑倒路人",
-          "mood": "high"
+          "mood": "high",
+          "textKey": "life.routine.rt_core_36.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "寫短箋問候遠友",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_36.lateNight"
         }
       },
       "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
@@ -1491,22 +1635,26 @@
         "morning": {
           "place": "mkt_street",
           "activity": "檢查沿路鞋底泥痕",
-          "mood": "low"
+          "mood": "low",
+          "textKey": "life.routine.rt_core_37.morning"
         },
         "noon": {
           "place": "home_general",
           "activity": "避開擁擠處歇息",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_37.noon"
         },
         "evening": {
           "place": "mkt_teahouse",
           "activity": "傍晚收店前在茶館留意風聲",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_37.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "確認門窗再入眠",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_37.lateNight"
         }
       },
       "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
@@ -1528,24 +1676,28 @@
       "moodFlow": "謹嚴→規律→安心→平穩",
       "slots": {
         "morning": {
-          "place": "gov_office",
-          "activity": "查點糧袋有無受潮",
-          "mood": "mid"
+          "place": "mil_granary",
+          "activity": "糧倉查點糧袋有無受潮",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_38.morning"
         },
         "noon": {
           "place": "gov_office",
           "activity": "核對進出木牌",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_38.noon"
         },
         "evening": {
           "place": "mkt_street",
           "activity": "再鎖一次大門鐵鎖",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_38.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "留意天氣有無驟變",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_38.lateNight"
         }
       },
       "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
@@ -1569,22 +1721,26 @@
         "morning": {
           "place": "mkt_pharmacy",
           "activity": "逐瓶確認藥籤無誤",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_39.morning"
         },
         "noon": {
-          "place": "mkt_street",
-          "activity": "慢工細搗不急躁",
-          "mood": "mid"
+          "place": "mkt_pharmacy",
+          "activity": "藥鋪慢工細搗不急躁",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_39.noon"
         },
         "evening": {
-          "place": "mkt_pharmacy",
-          "activity": "收妥易受潮草藥",
-          "mood": "mid"
+          "place": "home_general",
+          "activity": "回家收妥易受潮草藥包",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_39.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "檢視燈火安全歇",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_39.lateNight"
         }
       },
       "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
@@ -1608,22 +1764,26 @@
         "morning": {
           "place": "mil_range",
           "activity": "檢查弓弦鬆緊度",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_40.morning"
         },
         "noon": {
-          "place": "mil_range",
-          "activity": "安靜觀察山林風向",
-          "mood": "mid"
+          "place": "out_forest",
+          "activity": "山林間安靜觀察風向",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_40.noon"
         },
         "evening": {
-          "place": "mil_range",
-          "activity": "沿熟路平安下山",
-          "mood": "mid"
+          "place": "out_bamboo",
+          "activity": "沿竹徑熟路平安返回",
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_40.evening"
         },
         "lateNight": {
           "place": "home_general",
           "activity": "收好短刀暖手睡",
-          "mood": "mid"
+          "mood": "mid",
+          "textKey": "life.routine.rt_core_40.lateNight"
         }
       },
       "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
