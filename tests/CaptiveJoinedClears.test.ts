@@ -70,5 +70,29 @@ export function createCaptiveJoinedClearsSuite(): TestSuite {
         assert.isTrue((await s.resolvePrisoner('r', 'persuade'))!.joined);
         cleared(s, 'r');
     });
+    suite.test('收贖金後再相遇：可再俘、可再招降', async () => {
+        const s = await held(captive('t'), '大牢', 0);
+        assert.isTrue((await s.acceptRansom('t', () => undefined))!.ok, '前提：贖走');
+        assert.isTrue((await s.capturePrisoner(captive('t'))) !== null);
+        assert.isTrue((await s.resolvePrisoner('t', 'persuade'))!.joined);
+        cleared(s, 't');
+    });
+    // 兵符：持有表裡那一枚最後只在他身上，不多不少
+    const tallyCase = (name: string, join: (s: GameSession) => Promise<unknown>): void => {
+        suite.test(name, async () => {
+            const s = new GameSession();
+            s.setRosterStore(new InMemoryRosterStore([]));
+            s.startNewGame(11);
+            s.setRandomSource(() => 0);
+            (s as unknown as { _tallyHoldings: { holders: Record<string, string | null> } })._tallyHoldings = { holders: { t1: null } };
+            await s.capturePrisoner(captive('z'), 't1');
+            await join(s);
+            const holders = (s as unknown as { _tallyHoldings: { holders: Record<string, string | null> } })._tallyHoldings.holders;
+            assert.equals(JSON.stringify({ t1: 'z' }), JSON.stringify(holders));
+            cleared(s, 'z');
+        });
+    };
+    tallyCase('帶兵符：當場招降只有一份', (s) => s.resolvePrisoner('z', 'persuade'));
+    tallyCase('帶兵符：待處置時從別的管道入冊，兵符跟人走', async (s) => { s.enrollGenerals([captive('z')]); });
     return suite;
 }
