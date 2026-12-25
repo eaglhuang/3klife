@@ -172,6 +172,9 @@ export class BattleSkillDispatcher {
       };
     }
 
+    if (this.context.state.ougi.silenced.has(casterFaction) && (sourceType === SkillSourceType.Ultimate || sourceType === SkillSourceType.SeedTactic)) {
+      return { requestId: `${general.id}:${skillId}`, battleSkillId: skillId, applied: false, blockedReason: 'silenced', deltas: [], battleLogLines: [`${skillId}:silenced`] };
+    }
     const result = this.executeBattleSkillRequest(this.buildDirectRequest(general.id, skillId, sourceType, casterFaction, options));
     // 自身爆發家族奧義施放成功後開窗（SYS-SKILL-ULT-0001）；非爆發奧義 startSelfBurst 原樣回傳
     if (result.applied && options.ultimateId && !this.lastCastNullified) {
