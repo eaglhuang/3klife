@@ -1,0 +1,425 @@
+From c750c9aab4bdf984b5d267acd6e324599b353cb9 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:21:09 +0000
+Subject: [PATCH 1/4] =?UTF-8?q?fix(life):=20=E8=AA=AA=E6=98=8E=E5=8D=A1?=
+ =?UTF-8?q?=E9=97=9C=E9=96=89=E6=99=82=E8=A7=A3=E9=99=A4=E5=B0=BA=E5=AF=B8?=
+ =?UTF-8?q?=E7=9B=A3=E8=81=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/life/cocos/LifeHowToCard.ts |  8 +++
+ tests/LifeHowToCardListener.test.ts           | 54 +++++++++++++++++++
+ 2 files changed, 62 insertions(+)
+ create mode 100644 tests/LifeHowToCardListener.test.ts
+
+diff --git a/assets/scripts/ui/life/cocos/LifeHowToCard.ts b/assets/scripts/ui/life/cocos/LifeHowToCard.ts
+index 2604fcba6..be2775661 100644
+--- a/assets/scripts/ui/life/cocos/LifeHowToCard.ts
++++ b/assets/scripts/ui/life/cocos/LifeHowToCard.ts
+@@ -33,8 +33,15 @@ export interface HowToCardOpts {
+     centered?: boolean;
+ }
+ 
++/** 每個父節點目前掛著的尺寸監聽；關卡片或重開時拆掉 */
++const resizeDetachers = new WeakMap<Node, () => void>();
++
+ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
++    resizeDetachers.get(parent)?.();
+     parent.getChildByName(HOWTO_CARD_NODE)?.destroy();
++    const detach = (): void => { parent.off(Node.EventType.SIZE_CHANGED, onResize); };
++    const onClose = opts.onClose;
++    opts = { ...opts, onClose: () => { detach(); onClose?.(); } };
+     let cur = buildHowToCard(parent, w, h, opts);
+     let W = w;
+     let H = h;
+@@ -49,6 +56,7 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
+         cur = buildHowToCard(parent, W, H, opts);
+     };
+     parent.on(Node.EventType.SIZE_CHANGED, onResize);
++    resizeDetachers.set(parent, detach);
+     return cur;
+ }
+ 
+diff --git a/tests/LifeHowToCardListener.test.ts b/tests/LifeHowToCardListener.test.ts
+new file mode 100644
+index 000000000..b3efe316b
+--- /dev/null
++++ b/tests/LifeHowToCardListener.test.ts
+@@ -0,0 +1,54 @@
++// 說明卡反覆開關：父節點的尺寸監聽不可越積越多（假節點，不等於真 Cocos）
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++
++export function createLifeHowToCardListenerSuite(): TestSuite {
++    const suite = new TestSuite('說明卡監聽不累積');
++
++    const run = (closeEach: boolean): number => {
++        const { Node } = require('cc');
++        const proto = Node.prototype as any;
++        const saved = { destroy: proto.destroy, isValid: Object.getOwnPropertyDescriptor(proto, 'isValid') };
++        proto.destroy = function (this: any): void {
++            this._dead = true;
++            if (this.parent) this.parent.children = this.parent.children.filter((c: any) => c !== this);
++        };
++        Object.defineProperty(proto, 'isValid', { configurable: true, get(this: any) { return !this._dead; }, set() { /* stub */ } });
++        const kit = require('../assets/scripts/ui/life/cocos/LifeUiKit');
++        const taps: Array<{ name: string; tap: () => void }> = [];
++        const names = ['newUiNode', 'makeBox', 'makeLabel', 'placeBox', 'fitLabel', 'onTapButton'];
++        const original = Object.fromEntries(names.map((n) => [n, kit[n]]));
++        const make = (name: string, parent: any): any => {
++            const node = new Node(name);
++            node.parent = parent;
++            parent.children.push(node);
++            return node;
++        };
++        kit.newUiNode = make;
++        kit.makeBox = (parent: any, name: string) => make(name, parent);
++        kit.makeLabel = (parent: any, name: string) => { const node = make(name, parent); node.setPosition = () => undefined; return { node, string: '' }; };
++        kit.placeBox = () => undefined;
++        kit.fitLabel = () => undefined;
++        kit.onTapButton = (node: any, tap: () => void) => { taps.push({ name: node.name, tap }); };
++        try {
++            const { openHowToCard } = require('../assets/scripts/ui/life/cocos/LifeHowToCard');
++            const parent: any = new Node('panel');
++            for (let i = 0; i < 20; i++) {
++                openHowToCard(parent, 800, 600, { lines: ['t', 'a'], okText: 'ok' });
++                if (closeEach) taps.filter((t) => t.name === 'Ok').pop()!.tap();
++            }
++            return parent._events.get(Node.EventType.SIZE_CHANGED)?.length ?? 0;
++        } finally {
++            Object.assign(kit, original);
++            proto.destroy = saved.destroy;
++            if (saved.isValid) Object.defineProperty(proto, 'isValid', saved.isValid);
++            else delete proto.isValid;
++        }
++    };
++
++    suite.test('開 20 次、每次按知道了：不留監聽', () => { assert.equals(0, run(true)); });
++    suite.test('沒關就重開 20 次：只留目前這張的一個', () => { assert.equals(1, run(false)); });
++
++    return suite;
++}
+-- 
+2.43.0
+
+
+From 8280541ef32a4daa60f33f66b6eecf049ebbe982 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:34:27 +0000
+Subject: [PATCH 2/4] =?UTF-8?q?fix(general-detail):=20=E5=AF=B6=E5=88=86?=
+ =?UTF-8?q?=E9=A0=81=E9=87=8D=E9=80=B2=E4=B8=8D=E5=86=8D=E9=87=8D=E8=A4=87?=
+ =?UTF-8?q?=E6=8E=9B=E6=A0=BC=E4=BD=8D=E9=BB=9E=E6=93=8A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui/components/character-ds3/CharacterDs3EquipChild.ts | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+index 47bf0a09a..0e1bee9b1 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+@@ -34,6 +34,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+     private _gearPick: GearSlotPickController | null = null;
+     private _gearPickChanged: (() => void) | null = null;
+     private _gearPickView: GearPickPanelView | null = null;
++    /** 每格固定一個點擊處理，重進分頁時先拆再掛 */
++    private _slotTaps: Map<EquipSlot, () => void> | null = null;
+ 
+     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
+         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3EquipChild] onMount', { rootPath: CharacterDs3EquipChild.ROOT_PATH });
+@@ -54,7 +56,11 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+         const label = this.binder.getLabel(`${EQUIP_GEAR_NODE_PREFIX}${slot}`);
+         if (!label) return;
+         const button = label.node.getComponent(Button) ?? label.node.addComponent(Button);
+-        button.node.on(Button.EventType.CLICK, () => this._openGearPick(slot), this);
++        const taps = (this._slotTaps ??= new Map());
++        const tap = taps.get(slot) ?? (() => this._openGearPick(slot));
++        taps.set(slot, tap);
++        button.node.off(Button.EventType.CLICK, tap, this);
++        button.node.on(Button.EventType.CLICK, tap, this);
+     }
+ 
+     private _openGearPick(slot: EquipSlot): void {
+-- 
+2.43.0
+
+
+From f4eee186c72bcd0d81452b1ff97c7c83892b4c2e Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:34:27 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?fix(general-detail):=20=E5=85=B5=E5=88=86?=
+ =?UTF-8?q?=E9=A0=81=E9=87=8D=E9=80=B2=E4=B8=8D=E5=86=8D=E9=87=8D=E8=A4=87?=
+ =?UTF-8?q?=E8=A8=82=E9=96=B1=E8=88=87=E6=8E=9B=E9=88=95?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../components/character-ds3/CharacterDs3AptitudeChild.ts | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
+index ff4677e1a..3918db719 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
+@@ -104,10 +104,12 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+     private _hint = '';
+     private _offSpiritInserted: (() => void) | null = null;
+     private _timers: ReturnType<typeof setTimeout>[] = [];
++    private _tallyTaps: ReadonlyArray<readonly [string, () => void]> | null = null;
+ 
+     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
+         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3AptitudeChild] onMount', { rootPath: CharacterDs3AptitudeChild.ROOT_PATH });
+         this._bindTallyButtons();
++        this._offSpiritInserted?.();
+         this._offSpiritInserted = services().event.on(EVENT_NAMES.TallySpiritInserted, (data?: unknown) => {
+             this._onSpiritInserted(data);
+         });
+@@ -187,15 +189,17 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+ 
+     /** 片段的按鈕沒有掛 Button，執行期補上（與裝備格相同做法） */
+     private _bindTallyButtons(): void {
+-        const handlers: ReadonlyArray<readonly [string, () => void]> = [
++        // 處理函式固定下來，重進分頁時先拆再掛
++        const handlers: ReadonlyArray<readonly [string, () => void]> = (this._tallyTaps ??= [
+             ['AptitudeTally_btn_primary', () => this._onPrimary()],
+             ['AptitudeTally_btn_secondary', () => { void this._onSecondary(); }],
+             ['AptitudeTally_btn_detail', () => this._onDetail()],
+-        ];
++        ]);
+         for (const [name, handler] of handlers) {
+             const node = ds3Node(this.binder, this.hostNode, name);
+             if (!node) continue;
+             if (!node.getComponent(Button)) node.addComponent(Button);
++            node.off(Button.EventType.CLICK, handler, this);
+             node.on(Button.EventType.CLICK, handler, this);
+         }
+     }
+-- 
+2.43.0
+
+
+From 302887a79c566f39faf23e7fdee0985d9b2e7f99 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:34:27 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?fix(general-detail):=20=E8=A9=B3=E6=83=85?=
+ =?UTF-8?q?=E5=A4=A7=E7=95=AB=E9=9D=A2=E9=97=9C=E9=96=89=E5=BE=8C=E9=87=8D?=
+ =?UTF-8?q?=E7=94=A8=EF=BC=8C=E4=B8=8D=E5=86=8D=E6=AF=8F=E9=96=8B=E4=B8=80?=
+ =?UTF-8?q?=E6=AC=A1=E5=A4=9A=E4=B8=80=E6=A3=B5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../GeneralDetailPortraitWire.ts              |  18 ++-
+ .../ui/general-detail/GeneralDetailScreen.ts  |   4 +
+ tests/DetailReopenLeak.test.ts                | 128 ++++++++++++++++++
+ 3 files changed, 149 insertions(+), 1 deletion(-)
+ create mode 100644 tests/DetailReopenLeak.test.ts
+
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index 42f2ce7c7..50f46782c 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -52,6 +52,18 @@ interface Open {
+ }
+ 
+ let current: Open | null = null;
++/** 關掉的畫面留著下次用；每次重建會多一棵節點、一個尺寸監聽與一批貼圖引用 */
++let idle: { screen: GeneralDetailScreen; parent: Node } | null = null;
++
++function takeScreen(parent: Node): GeneralDetailScreen {
++    const spare = idle;
++    idle = null;
++    if (spare) {
++        if (spare.parent === parent && spare.screen.node.isValid !== false) return spare.screen;
++        spare.screen.destroy();
++    }
++    return new GeneralDetailScreen(parent);
++}
+ let generation = 0;
+ let giftWindow: LifeGiftWindow | null = null;
+ /** 切語言時當場重畫 */
+@@ -71,7 +83,7 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
+     // 等資料載入的時間內又開了別的人，就不蓋這次的
+     if (mine !== generation) return false;
+ 
+-    const screen = current?.screen ?? new GeneralDetailScreen(parent);
++    const screen = current?.screen ?? takeScreen(parent);
+     // 換人或重開前先把裝備頁接的舊節點還回去，免得舊畫面重切分頁時找不到
+     screen.detachEmbed();
+     current = { screen, host, config, tactics, ultimates };
+@@ -92,7 +104,11 @@ export function closeGeneralDetailPortraitScreen(): void {
+     const open = current;
+     if (!open) return;
+     current = null;
++    // 停在「更多」時畫面是藏著的，先打開才收得乾淨（close 對沒開的畫面不做事）
++    if (open.screen.node.isValid !== false) open.screen.node.active = true;
+     open.screen.close();
++    const parent = open.screen.node.parent;
++    if (parent) idle = { screen: open.screen, parent };
+     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
+ }
+ 
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index 4360db223..405f3966f 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -315,6 +315,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._watchFocus(false);
+         this.detachEmbed();
+         this._popup = null;
++        // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
++        this._panelShown = true;
++        this._spiritPick = null;
++        this.node.getChildByName('GeneralRelation')?.destroy();
+         for (const face of this._faces.concat(this._popFaces)) face.clear();
+         for (const icon of this._icons) icon.clear();
+         this._releaseFigure();
+diff --git a/tests/DetailReopenLeak.test.ts b/tests/DetailReopenLeak.test.ts
+new file mode 100644
+index 000000000..52d04bd5f
+--- /dev/null
++++ b/tests/DetailReopenLeak.test.ts
+@@ -0,0 +1,128 @@
++// 武將詳情反覆開關：畫面、點擊監聽、事件訂閱不可越開越多（假節點，不等於真 Cocos）
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++
++/** 測試用 cc 樁沒有 Button.EventType */
++function stubButtonEvents(): void {
++    const { Button } = require('cc');
++    Button.EventType ??= { CLICK: 'click' };
++}
++
++/** 不去重的假節點事件（與引擎相同） */
++function fakeNode() {
++    const list: Array<{ type: string; fn: () => void; target: unknown }> = [];
++    const node = {
++        list,
++        getComponent: (): unknown => ({ node }),
++        addComponent: () => ({}),
++        on: (type: string, fn: () => void, target?: unknown) => { list.push({ type, fn, target }); },
++        off: (type: string, fn: () => void, target?: unknown) => {
++            for (let i = list.length - 1; i >= 0; i--) if (list[i].type === type && list[i].fn === fn && list[i].target === target) list.splice(i, 1);
++        },
++    };
++    return node;
++}
++
++async function openCloseScreens(parents: any[]): Promise<{ built: number; alive: number }> {
++    const screenModule = require('../assets/scripts/ui/general-detail/GeneralDetailScreen');
++    const defs = require('../assets/scripts/ui/components/general-detail/SkillDefinitionCache');
++    const { services } = require('../assets/scripts/core/managers/ServiceLoader');
++    const wire = require('../assets/scripts/ui/general-detail/GeneralDetailPortraitWire');
++    let built = 0;
++    let destroyed = 0;
++    class FakeScreen {
++        node: any;
++        constructor(parent: unknown) { built++; this.node = { parent, isValid: true, active: false }; }
++        detachEmbed() { /* 無 */ }
++        show() { this.node.active = true; return true; }
++        close() { this.node.active = false; }
++        refresh() { return true; }
++        destroy() { destroyed++; this.node.isValid = false; }
++    }
++    const saved = { screen: screenModule.GeneralDetailScreen };
++    Object.defineProperty(screenModule, 'GeneralDetailScreen', { configurable: true, writable: true, value: FakeScreen });
++    const patched: Array<[any, string, PropertyDescriptor | undefined]> = [];
++    const patch = (target: any, key: string, value: unknown) => {
++        patched.push([target, key, Object.getOwnPropertyDescriptor(target, key)]);
++        Object.defineProperty(target, key, { configurable: true, value });
++    };
++    patch(defs, 'loadTacticDefinitionMap', async () => new Map());
++    patch(defs, 'loadUltimateDefinitionMap', async () => new Map());
++    patch(services(), 'historicalPairTable', () => ({}));
++    patch(services().i18n, 'onLocaleChanged', () => () => undefined);
++    try {
++        for (const parent of parents) {
++            await wire.openGeneralDetailPortraitScreen({ node: { parent }, onRequestCloseIntercept: null }, { id: 'g' });
++            wire.closeGeneralDetailPortraitScreen();
++        }
++    } finally {
++        Object.defineProperty(screenModule, 'GeneralDetailScreen', { configurable: true, writable: true, value: saved.screen });
++        for (const [target, key, own] of patched) { if (own) Object.defineProperty(target, key, own); else delete target[key]; }
++    }
++    return { built, alive: built - destroyed };
++}
++
++export function createDetailReopenLeakSuite(): TestSuite {
++    const suite = new TestSuite('詳情反覆開關不累積');
++
++    suite.test('同一個畫布開關 20 次只建一棵；換畫布後舊的銷毀', async () => {
++        const a = {}, b = {};
++        // 前 20 次同一畫布，最後 2 次換畫布
++        const all = await openCloseScreens([...Array(20).fill(a), b, b]);
++        assert.equals(2, all.built, '每個畫布各建一棵');
++        assert.equals(1, all.alive, '舊畫布那棵要銷毀');
++    });
++
++    suite.test('重用前關閉要清乾淨：停留可再計、虎符選卡與關係頁不殘留', () => {
++        const { GeneralDetailScreen } = require('../assets/scripts/ui/general-detail/GeneralDetailScreen');
++        let relationGone = false;
++        const screen: any = Object.create(GeneralDetailScreen.prototype);
++        Object.assign(screen, {
++            node: { active: true, getChildByName: (name: string) => (name === 'GeneralRelation' ? { destroy: () => { relationGone = true; } } : null) },
++            _dwell: { stop: () => undefined }, _watchFocus: () => undefined, detachEmbed: () => undefined,
++            _faces: [], _popFaces: [], _icons: [], _releaseFigure: () => undefined, _embedScroll: {}, _hide: () => undefined,
++            _panelShown: false, _spiritPick: { generalId: 'g' },
++        });
++        screen.close();
++        assert.equals(true, screen._panelShown);
++        assert.equals(null, screen._spiritPick);
++        assert.isTrue(relationGone);
++    });
++
++    suite.test('寶分頁進 20 次，點一格只開一次', async () => {
++        stubButtonEvents();
++        const { CharacterDs3EquipChild } = require('../assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild');
++        const nodes = new Map<string, ReturnType<typeof fakeNode>>();
++        const child: any = Object.create(CharacterDs3EquipChild.prototype);
++        child.binder = { getLabel: (name: string) => ({ node: nodes.get(name) ?? nodes.set(name, fakeNode()).get(name) }) };
++        for (let i = 0; i < 20; i++) await child.onMount({});
++        assert.equals(6, nodes.size);
++        for (const node of nodes.values()) assert.equals(1, node.list.length);
++    });
++
++    suite.test('兵分頁進 20 次：虎符事件與三顆鈕各只留一份', async () => {
++        stubButtonEvents();
++        const { CharacterDs3AptitudeChild } = require('../assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild');
++        const { services } = require('../assets/scripts/core/managers/ServiceLoader');
++        const nodes = new Map<string, ReturnType<typeof fakeNode>>();
++        let subs = 0;
++        Object.defineProperty(services().event, 'on', { configurable: true, value: () => { subs++; return () => { subs--; }; } });
++        try {
++            const child: any = Object.create(CharacterDs3AptitudeChild.prototype);
++            child._timers = [];
++            child.binder = { getNode: (name: string) => nodes.get(name) ?? nodes.set(name, fakeNode()).get(name) };
++            child.hostNode = { getChildByName: () => null };
++            for (let i = 0; i < 20; i++) await child.onMount({});
++            assert.equals(1, subs);
++            assert.equals(3, nodes.size);
++            for (const node of nodes.values()) assert.equals(1, node.list.length);
++            child.onUnmount();
++            assert.equals(0, subs);
++        } finally {
++            delete (services().event as any).on;
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
