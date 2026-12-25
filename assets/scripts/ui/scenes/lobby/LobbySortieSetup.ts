@@ -429,7 +429,7 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: Pick<Sort
             loadTacticDefinitionMap(), loadUltimateDefinitionMap(),
             services().resource.loadJson<{ NumericalConfig?: { Ult_Base_Power?: Record<string, number> } }>('data/numerical-config'),
         ]);
-        const general = (services().session.roster ?? ctx.generals).find((g) => g.id === cell.id);
+        const general = generalById(ctx, cell.id);
         const body = buildSortieSkillHintBody(sortieSkillHintOf(general, ultimates), {
             tactics,
             ultimates,
