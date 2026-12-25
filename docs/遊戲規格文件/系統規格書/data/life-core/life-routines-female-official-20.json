@@ -1,0 +1,812 @@
+{
+  "meta": {
+    "pack": "核心-10-female-official-20",
+    "title": "作息產生器產出：20 組女將與文官日常（女將10＋文官10）",
+    "count": 20,
+    "rule": "對齊 life-scenes.json 43 場景 openSlots，連續三天下午不在同一地點"
+  },
+  "routines": [
+    {
+      "id": "rt_fo_01",
+      "i18nKey": "life.routine.rt_fo_01",
+      "trait": "雅緻",
+      "traitStats": {
+        "soc": 50,
+        "stub": 55
+      },
+      "roleCat": "female_general",
+      "season": "春",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。",
+      "slots": {
+        "morning": {
+          "place": "out_peach",
+          "activity": "晨光下沿桃林小徑緩步散心",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_01.morning"
+        },
+        "noon": {
+          "place": "mkt_bookshop",
+          "activity": "書坊細挑新印字帖與紙墨",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_01.noon"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "回家整理桌案與今日備忘",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_01.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_01.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_02",
+      "i18nKey": "life.routine.rt_fo_02",
+      "trait": "愛乾淨",
+      "traitStats": {
+        "soc": 45,
+        "stub": 75
+      },
+      "roleCat": "female_general",
+      "season": "夏",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。",
+      "slots": {
+        "morning": {
+          "place": "edu_academy",
+          "activity": "學府早課旁聽順便整理教具",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_02.morning"
+        },
+        "noon": {
+          "place": "mkt_tailor",
+          "activity": "裁縫鋪挑選素雅布色並對針線",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_02.noon"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街逛逛",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_02.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_02.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_03",
+      "i18nKey": "life.routine.rt_fo_03",
+      "trait": "重情",
+      "traitStats": {
+        "soc": 85,
+        "stub": 50
+      },
+      "roleCat": "female_general",
+      "season": "秋",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。",
+      "slots": {
+        "morning": {
+          "place": "out_peach",
+          "activity": "晨光下沿桃林小徑緩步散心",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_03.morning"
+        },
+        "noon": {
+          "place": "mkt_clinic",
+          "activity": "醫館協助整理藥單照顧鄉親",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_03.noon"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街逛逛",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_03.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_03.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_04",
+      "i18nKey": "life.routine.rt_fo_04",
+      "trait": "好學",
+      "traitStats": {
+        "soc": 40,
+        "stub": 60
+      },
+      "roleCat": "female_general",
+      "season": "冬",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。",
+      "slots": {
+        "morning": {
+          "place": "mkt_teahouse",
+          "activity": "早茶時分聽街坊聊季節風聲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_04.morning"
+        },
+        "noon": {
+          "place": "out_river",
+          "activity": "河畔看水勢與往來渡船",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_04.noon"
+        },
+        "evening": {
+          "place": "mkt_theater",
+          "activity": "戲台茶座安靜聽一折舊曲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_04.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_04.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_05",
+      "i18nKey": "life.routine.rt_fo_05",
+      "trait": "謹慎",
+      "traitStats": {
+        "soc": 30,
+        "stub": 80
+      },
+      "roleCat": "female_general",
+      "season": "春",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。",
+      "slots": {
+        "morning": {
+          "place": "out_peach",
+          "activity": "晨光下沿桃林小徑緩步散心",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_05.morning"
+        },
+        "noon": {
+          "place": "out_bamboo",
+          "activity": "竹林涼亭靜坐臨帖或寫生",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_05.noon"
+        },
+        "evening": {
+          "place": "home_garden",
+          "activity": "院中聽風聲看晚霞漸落",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_05.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_05.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_06",
+      "i18nKey": "life.routine.rt_fo_06",
+      "trait": "沉穩",
+      "traitStats": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "roleCat": "female_general",
+      "season": "夏",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。",
+      "slots": {
+        "morning": {
+          "place": "gov_library",
+          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_06.morning"
+        },
+        "noon": {
+          "place": "edu_academy",
+          "activity": "學府指點學子理清疑難",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_06.noon"
+        },
+        "evening": {
+          "place": "edu_temple",
+          "activity": "傍晚到靜寺點香祈求平安",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_06.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_06.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_07",
+      "i18nKey": "life.routine.rt_fo_07",
+      "trait": "節儉",
+      "traitStats": {
+        "soc": 35,
+        "stub": 70
+      },
+      "roleCat": "female_general",
+      "season": "秋",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。",
+      "slots": {
+        "morning": {
+          "place": "gov_library",
+          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_07.morning"
+        },
+        "noon": {
+          "place": "mkt_bookshop",
+          "activity": "書坊細挑新印字帖與紙墨",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_07.noon"
+        },
+        "evening": {
+          "place": "home_garden",
+          "activity": "院中聽風聲看晚霞漸落",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_07.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_07.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_08",
+      "i18nKey": "life.routine.rt_fo_08",
+      "trait": "愛熱鬧",
+      "traitStats": {
+        "soc": 95,
+        "stub": 25
+      },
+      "roleCat": "female_general",
+      "season": "冬",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。",
+      "slots": {
+        "morning": {
+          "place": "out_peach",
+          "activity": "晨光下沿桃林小徑緩步散心",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_08.morning"
+        },
+        "noon": {
+          "place": "out_river",
+          "activity": "河畔看水勢與往來渡船",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_08.noon"
+        },
+        "evening": {
+          "place": "mkt_theater",
+          "activity": "戲台茶座安靜聽一折舊曲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_08.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_08.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_09",
+      "i18nKey": "life.routine.rt_fo_09",
+      "trait": "貪吃",
+      "traitStats": {
+        "soc": 80,
+        "stub": 35
+      },
+      "roleCat": "female_general",
+      "season": "春",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。",
+      "slots": {
+        "morning": {
+          "place": "edu_academy",
+          "activity": "學府早課旁聽順便整理教具",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_09.morning"
+        },
+        "noon": {
+          "place": "edu_academy",
+          "activity": "學府指點學子理清疑難",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_09.noon"
+        },
+        "evening": {
+          "place": "home_garden",
+          "activity": "院中聽風聲看晚霞漸落",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_09.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_09.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_10",
+      "i18nKey": "life.routine.rt_fo_10",
+      "trait": "勇猛",
+      "traitStats": {
+        "soc": 70,
+        "stub": 45
+      },
+      "roleCat": "female_general",
+      "season": "夏",
+      "meetTag": "朋友",
+      "matchHero": true,
+      "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。",
+      "slots": {
+        "morning": {
+          "place": "edu_academy",
+          "activity": "學府早課旁聽順便整理教具",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_10.morning"
+        },
+        "noon": {
+          "place": "mkt_clinic",
+          "activity": "醫館協助整理藥單照顧鄉親",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_10.noon"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街逛逛",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_10.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_10.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_11",
+      "i18nKey": "life.routine.rt_fo_11",
+      "trait": "沉穩",
+      "traitStats": {
+        "soc": 40,
+        "stub": 65,
+        "aliasInCode": "沈穩"
+      },
+      "roleCat": "official",
+      "season": "春",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。",
+      "slots": {
+        "morning": {
+          "place": "mkt_teahouse",
+          "activity": "早茶時分聽街坊聊季節風聲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_11.morning"
+        },
+        "noon": {
+          "place": "mkt_bookshop",
+          "activity": "書坊細挑新印字帖與紙墨",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_11.noon"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街逛逛",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_11.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_11.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_12",
+      "i18nKey": "life.routine.rt_fo_12",
+      "trait": "好學",
+      "traitStats": {
+        "soc": 40,
+        "stub": 60
+      },
+      "roleCat": "official",
+      "season": "夏",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。",
+      "slots": {
+        "morning": {
+          "place": "gov_library",
+          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_12.morning"
+        },
+        "noon": {
+          "place": "gov_hall",
+          "activity": "廳堂與同僚議事敲定方向",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_12.noon"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "回家整理桌案與今日備忘",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_12.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_12.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_13",
+      "i18nKey": "life.routine.rt_fo_13",
+      "trait": "謹慎",
+      "traitStats": {
+        "soc": 30,
+        "stub": 80
+      },
+      "roleCat": "official",
+      "season": "秋",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。",
+      "slots": {
+        "morning": {
+          "place": "gov_office",
+          "activity": "清早核對當日公文與帳簿",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_13.morning"
+        },
+        "noon": {
+          "place": "gov_office",
+          "activity": "案頭逐份批註地方民事",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_13.noon"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "回家整理桌案與今日備忘",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_13.evening"
+        },
+        "lateNight": {
+          "place": "mkt_inn",
+          "activity": "客棧喝碗熱湯暖身後就寢",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_13.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_14",
+      "i18nKey": "life.routine.rt_fo_14",
+      "trait": "節儉",
+      "traitStats": {
+        "soc": 35,
+        "stub": 70
+      },
+      "roleCat": "official",
+      "season": "冬",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。",
+      "slots": {
+        "morning": {
+          "place": "home_garden",
+          "activity": "自家院落修剪花葉活動肩頸",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_14.morning"
+        },
+        "noon": {
+          "place": "mkt_clinic",
+          "activity": "醫館協助整理藥單照顧鄉親",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_14.noon"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街逛逛",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_14.evening"
+        },
+        "lateNight": {
+          "place": "mkt_inn",
+          "activity": "客棧喝碗熱湯暖身後就寢",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_14.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_15",
+      "i18nKey": "life.routine.rt_fo_15",
+      "trait": "雅緻",
+      "traitStats": {
+        "soc": 50,
+        "stub": 55
+      },
+      "roleCat": "official",
+      "season": "春",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。",
+      "slots": {
+        "morning": {
+          "place": "gov_library",
+          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_15.morning"
+        },
+        "noon": {
+          "place": "mkt_teahouse",
+          "activity": "茶館午歇細品清茶看雲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_15.noon"
+        },
+        "evening": {
+          "place": "edu_temple",
+          "activity": "傍晚到靜寺點香祈求平安",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_15.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_15.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_16",
+      "i18nKey": "life.routine.rt_fo_16",
+      "trait": "愛乾淨",
+      "traitStats": {
+        "soc": 45,
+        "stub": 75
+      },
+      "roleCat": "official",
+      "season": "夏",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。",
+      "slots": {
+        "morning": {
+          "place": "gov_office",
+          "activity": "清早核對當日公文與帳簿",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_16.morning"
+        },
+        "noon": {
+          "place": "mkt_pawn",
+          "activity": "當鋪核驗舊物年代與登記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_16.noon"
+        },
+        "evening": {
+          "place": "edu_temple",
+          "activity": "傍晚到靜寺點香祈求平安",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_16.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_16.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_17",
+      "i18nKey": "life.routine.rt_fo_17",
+      "trait": "重情",
+      "traitStats": {
+        "soc": 85,
+        "stub": 50
+      },
+      "roleCat": "official",
+      "season": "秋",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。",
+      "slots": {
+        "morning": {
+          "place": "mkt_teahouse",
+          "activity": "早茶時分聽街坊聊季節風聲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_17.morning"
+        },
+        "noon": {
+          "place": "edu_academy",
+          "activity": "學府指點學子理清疑難",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_17.noon"
+        },
+        "evening": {
+          "place": "home_general",
+          "activity": "回家整理桌案與今日備忘",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_17.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_17.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_18",
+      "i18nKey": "life.routine.rt_fo_18",
+      "trait": "愛熱鬧",
+      "traitStats": {
+        "soc": 95,
+        "stub": 25
+      },
+      "roleCat": "official",
+      "season": "冬",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。",
+      "slots": {
+        "morning": {
+          "place": "gov_library",
+          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_18.morning"
+        },
+        "noon": {
+          "place": "gov_office",
+          "activity": "案頭逐份批註地方民事",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_18.noon"
+        },
+        "evening": {
+          "place": "mkt_theater",
+          "activity": "戲台茶座安靜聽一折舊曲",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_18.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_18.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_19",
+      "i18nKey": "life.routine.rt_fo_19",
+      "trait": "貪吃",
+      "traitStats": {
+        "soc": 80,
+        "stub": 35
+      },
+      "roleCat": "official",
+      "season": "春",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。",
+      "slots": {
+        "morning": {
+          "place": "gov_library",
+          "activity": "晨間在書庫翻閱舊卷整理筆記",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_19.morning"
+        },
+        "noon": {
+          "place": "out_river",
+          "activity": "河畔看水勢與往來渡船",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_19.noon"
+        },
+        "evening": {
+          "place": "mkt_tavern",
+          "activity": "酒肆與熟識同僚輕鬆暢談",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_19.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_19.lateNight"
+        }
+      }
+    },
+    {
+      "id": "rt_fo_20",
+      "i18nKey": "life.routine.rt_fo_20",
+      "trait": "勇猛",
+      "traitStats": {
+        "soc": 70,
+        "stub": 45
+      },
+      "roleCat": "official",
+      "season": "夏",
+      "meetTag": "同僚",
+      "matchHero": true,
+      "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。",
+      "slots": {
+        "morning": {
+          "place": "gov_office",
+          "activity": "清早核對當日公文與帳簿",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_20.morning"
+        },
+        "noon": {
+          "place": "mkt_clinic",
+          "activity": "醫館協助整理藥單照顧鄉親",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_20.noon"
+        },
+        "evening": {
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街逛逛",
+          "mood": "high",
+          "textKey": "life.routine.rt_fo_20.evening"
+        },
+        "lateNight": {
+          "place": "home_general",
+          "activity": "返家在燈下安穩歇息",
+          "mood": "mid",
+          "textKey": "life.routine.rt_fo_20.lateNight"
+        }
+      }
+    }
+  ]
+}
