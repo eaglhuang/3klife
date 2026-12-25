@@ -64,7 +64,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         regionId: 'jz', zoneName: '冀州', placeName: '徐州',
         events: [
             { id: 'e01', src: 'patrol_jz_01', family: 'H', role: 'single',
-                title: '麥田裡的懶惰看守', desc: '巡視麥田時兩名看守原地大幅壓扁縮放打瞌睡，旁邊麻雀滿地跳。',
+                title: '麥田裡的懶惰看守', desc: '巡視麥田時兩名看守倚著草垛打瞌睡，腦袋一點一點，旁邊麻雀滿地跳。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '小',
                         success: { dir: '好', reason: '立規矩整頓農紀' },
@@ -74,7 +74,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '管太鬆，隔日麥穗被麻雀啄禿一角' } },
                 ] },
             { id: 'e02', src: 'patrol_jz_02', family: 'H', role: 'single',
-                title: '河堤老樹擋住糧車', desc: '數輛運糧車卡在窄道前原地停住，眾人圍著路邊歪樹左右微移。',
+                title: '河堤老樹擋住糧車', desc: '數輛運糧車卡在窄道前停住不動，眾人圍著路邊歪樹商量對策。',
                 options: [
                     { key: 'A', stat: '武力', label: '以武力應對', reward: '中',
                         success: { dir: '好', reason: '帶頭推開樹幹疏通糧道' },
@@ -84,27 +84,27 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '繞道繞得遠些，平安但多花腳程' } },
                 ] },
             { id: 'e03', src: 'patrol_jz_03', family: 'H', role: 'foreshadow',
-                title: '村口比誰扛糧袋穩', desc: '豐收日農夫們在打穀場原地連跳起鬨，拉隊伍下場比試。',
+                title: '村口比誰扛糧袋穩', desc: '豐收日農夫們在打穀場上吆喝起鬨，拉著隊伍下場比試。',
                 options: [
                     { key: 'A', stat: '武力', label: '以武力應對', reward: '大',
                         success: { dir: '好', reason: '穩穩扛到終點，全村喝采聲震天' },
-                        fail: { dir: '壞', reason: '轉身耍帥腳滑壓扁在地，逗笑全村' } },
+                        fail: { dir: '壞', reason: '轉身耍帥腳底一滑摔個四腳朝天，逗笑全村' } },
                     { key: 'B', stat: '魅力', label: '以魅力應對', reward: '中',
                         success: { dir: '好', reason: '笑著讓給老農並幫扶起，贏得人心' },
                         fail: { dir: '普通', reason: '謙讓過頭冷場片刻，大家繼續各玩各的' } },
                 ] },
             { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03',
-                title: '豐收宴上誤喝烈酒', desc: '接續打穀場比試，村長熱心遞酒，幾人晃來晃去冒出頭暈。',
+                title: '豐收宴上誤喝烈酒', desc: '接續打穀場比試，村長熱心遞酒，幾人走路東倒西歪，頭暈目眩。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '中',
                         success: { dir: '好', reason: '借機談妥來年賦稅減免試辦，皆大歡喜' },
                         fail: { dir: '壞', reason: '醉話講太大聲，許諾太多難以收尾' } },
                     { key: 'B', stat: '統率', label: '以統率應對', reward: '小',
                         success: { dir: '好', reason: '及時叫停整隊回營，軍紀無虞' },
-                        fail: { dir: '壞', reason: '自己也晃了兩下差點走反營門方向' } },
+                        fail: { dir: '壞', reason: '自己也醉得踉蹌，差點走反營門方向' } },
                 ] },
             { id: 'e05', src: 'patrol_jz_05', family: 'M', role: 'single',
-                title: '穀倉裡跑進大野狗', desc: '糧倉門口一陣雞飛狗跳，護衛左右亂跳閃避追趕。',
+                title: '穀倉裡跑進大野狗', desc: '糧倉門口一陣雞飛狗跳，護衛四處閃避追趕。',
                 options: [
                     { key: 'A', stat: '智力', label: '以智力應對', reward: '中',
                         success: { dir: '好', reason: '用肉乾引出倉外關門，一粒糧都沒灑' },
@@ -114,7 +114,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '撲空撞倒空糧筐，自己蓋在筐底下' } },
                 ] },
             { id: 'e06', src: 'patrol_jz_06', family: 'M', role: 'single',
-                title: '集市假銀風波', desc: '攤販與買客在街口原地互跳對峙，圍觀群眾越聚越多。',
+                title: '集市假銀風波', desc: '攤販與買客在街口吵得面紅耳赤、互不相讓，圍觀群眾越聚越多。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '大',
                         success: { dir: '好', reason: '當場釐清來源並立下辨偽告示，商市大安' },
@@ -129,7 +129,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         regionId: 'jnz', zoneName: '荊州', placeName: '襄陽',
         events: [
             { id: 'e01', src: 'patrol_jnz_01', family: 'M', role: 'single',
-                title: '渡船爭搶先後', desc: '碼頭兩隊商旅原地互跳卡位不肯讓，河邊渡船搖晃停著不動。',
+                title: '渡船爭搶先後', desc: '碼頭兩隊商旅爭著卡位誰都不肯讓，河邊渡船停靠著不動。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '中',
                         success: { dir: '好', reason: '排定貨物輕重先後，商路順暢' },
@@ -149,7 +149,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '吹哨太大聲，鴨子嚇得四處亂飛' } },
                 ] },
             { id: 'e03', src: 'patrol_jnz_03', family: 'M', role: 'foreshadow',
-                title: '霧鎖漢水找錯渡口', desc: '晨霧濃重看不清對岸，隊伍在江邊停步左右轉向猶豫。',
+                title: '霧鎖漢水找錯渡口', desc: '晨霧濃重看不清對岸，隊伍在江邊停步張望，拿不定主意。',
                 options: [
                     { key: 'A', stat: '智力', label: '以智力應對', reward: '大',
                         success: { dir: '好', reason: '聽水聲辨認主渡口，準時抵達對岸' },
@@ -159,7 +159,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '安全等霧散才渡江，多耗半個時辰' } },
                 ] },
             { id: 'e04', src: 'patrol_jnz_04', family: 'M', role: 'reveal', pairWith: 'e03',
-                title: '對岸茶攤的濕衣尷尬', desc: '接續渡江，數人站在茶攤前原地壓扁縮放，忙著避開旁人目光。',
+                title: '對岸茶攤的濕衣尷尬', desc: '接續渡江，數人站在茶攤前縮著身子，忙著避開旁人目光。',
                 options: [
                     { key: 'A', stat: '魅力', label: '以魅力應對', reward: '中',
                         success: { dir: '好', reason: '大方自嘲烘衣，贏得對岸鄉親好感' },
@@ -169,7 +169,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '匆忙上路，袍角仍濕噠噠拍腿' } },
                 ] },
             { id: 'e05', src: 'patrol_jnz_05', family: 'H', role: 'single',
-                title: '竹排比賽誤當軍演', desc: '河面兩支漁家竹排競速，岸邊新兵看得熱血沸騰原地跳躍。',
+                title: '竹排比賽誤當軍演', desc: '河面兩支漁家竹排競速，岸邊新兵看得熱血沸騰，忍不住跳起來叫好。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '順勢當水戰觀摩，士氣小漲' },
@@ -179,7 +179,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '賞完後大家仍各自回船捕魚' } },
                 ] },
             { id: 'e06', src: 'patrol_jnz_06', family: 'M', role: 'single',
-                title: '祠堂前的舊石碑爭論', desc: '鄉老圍著石碑爭論字跡年代，原地你來我往搖頭晃腦。',
+                title: '祠堂前的舊石碑爭論', desc: '鄉老圍著石碑爭論字跡年代，你來我往搖頭晃腦。',
                 options: [
                     { key: 'A', stat: '智力', label: '以智力應對', reward: '大',
                         success: { dir: '好', reason: '辨出古體年號化解爭端，聲望大增' },
@@ -194,7 +194,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         regionId: 'yz', zoneName: '益州', placeName: '成都',
         events: [
             { id: 'e01', src: 'patrol_yz_01', family: 'H', role: 'single',
-                title: '棧道落石擋路', desc: '山道窄處突然震動，護衛紛紛後跳，路中堆起碎石無法通行。',
+                title: '棧道落石擋路', desc: '山道窄處突然震動，護衛紛紛往後退開，路中堆起碎石無法通行。',
                 options: [
                     { key: 'A', stat: '武力', label: '以武力應對', reward: '中',
                         success: { dir: '好', reason: '帶頭推開大石，士氣大振' },
@@ -204,7 +204,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '繞路走得較遠，平安但多花時間' } },
                 ] },
             { id: 'e02', src: 'patrol_yz_02', family: 'H', role: 'single',
-                title: '山猴偷搶乾糧袋', desc: '林間傳來騷動，幾人原地急轉向追趕空氣，乾糧差點飛走。',
+                title: '山猴偷搶乾糧袋', desc: '林間傳來騷動，幾人慌忙轉身追向空無一物的樹叢，乾糧差點飛走。',
                 options: [
                     { key: 'A', stat: '武力', label: '以武力應對', reward: '小',
                         success: { dir: '好', reason: '氣勢震退山猴保住乾糧' },
@@ -224,7 +224,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '議價說太硬，商戶轉頭收起好料' } },
                 ] },
             { id: 'e04', src: 'patrol_yz_04', family: 'H', role: 'single',
-                title: '溫泉蒸汽讓人迷糊', desc: '山谷溫泉熱氣瀰漫，眾人停在池邊開始大幅度搖晃打盹。',
+                title: '溫泉蒸汽讓人迷糊', desc: '山谷溫泉熱氣瀰漫，眾人靠在池邊開始打盹，腦袋直點。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '限時輪休後準時整隊，體力恢復佳' },
@@ -234,7 +234,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '單純舒坦歇息一場' } },
                 ] },
             { id: 'e05', src: 'patrol_yz_05', family: 'M', role: 'single',
-                title: '梯田水渠被枯葉堵住', desc: '山腰水渠水流停滯，農夫們急得原地來回踱步。',
+                title: '梯田水渠被枯葉堵住', desc: '山腰水渠水流停滯，農夫們急得來回踱步。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '中',
                         success: { dir: '好', reason: '協調上下梯田輪灌，爭端平息' },
@@ -244,7 +244,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '只通了眼前這段，幾天後還得再清' } },
                 ] },
             { id: 'e06', src: 'patrol_yz_06', family: 'H', role: 'single',
-                title: '夜宿山寺聽錯鐘聲', desc: '半夜風大誤撞古鐘，全隊彈跳起來以為緊急集合。',
+                title: '夜宿山寺聽錯鐘聲', desc: '半夜風大誤撞古鐘，全隊嚇得一骨碌坐起，以為緊急集合。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '順勢誇獎眾人反應迅速，化驚為喜' },
@@ -259,7 +259,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         regionId: 'lz', zoneName: '涼州', placeName: '洛陽',
         events: [
             { id: 'e01', src: 'patrol_lz_01', family: 'H', role: 'single',
-                title: '烈馬受驚亂竄', desc: '市集邊一匹烈馬受驚，眾人四散彈跳閃避，場中一團亂。',
+                title: '烈馬受驚亂竄', desc: '市集邊一匹烈馬受驚，眾人四散躲避，場中一團亂。',
                 options: [
                     { key: 'A', stat: '武力', label: '以武力應對', reward: '大',
                         success: { dir: '好', reason: '俐落攔下安撫，贏得邊塞喝采' },
@@ -269,7 +269,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '馬匹自行跑回馬廄，虛驚一場' } },
                 ] },
             { id: 'e02', src: 'patrol_lz_02', family: 'H', role: 'single',
-                title: '沙塵突來遮住旗幟', desc: '邊塞大風吹起黃沙，隊伍緊縮成一團原地左右搖晃。',
+                title: '沙塵突來遮住旗幟', desc: '邊塞大風吹起黃沙，隊伍擠成一團，在風沙裡站都站不穩。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '迅速結成半圓避風隊形，無人走散' },
@@ -283,13 +283,13 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                 options: [
                     { key: 'A', stat: '智力', label: '以智力應對', reward: '大',
                         success: { dir: '好', reason: '一眼挑中隱藏良駒，商旅刮目相看' },
-                        fail: { dir: '壞', reason: '挑中一匹只會原地轉圈的倔馬' } },
+                        fail: { dir: '壞', reason: '挑中一匹倔得只會打轉的馬' } },
                     { key: 'B', stat: '魅力', label: '以魅力應對', reward: '中',
                         success: { dir: '好', reason: '坦率請教本地馬夫，結下好交情' },
                         fail: { dir: '普通', reason: '照建議買到普通好馬，平平無奇' } },
                 ] },
             { id: 'e04', src: 'patrol_lz_04', family: 'H', role: 'single',
-                title: '烽火台誤點狼煙', desc: '新兵燒乾草取暖冒出黑煙，遠方隊伍緊張地原地急跳。',
+                title: '烽火台誤點狼煙', desc: '新兵燒乾草取暖冒出黑煙，遠方隊伍緊張得直跺腳。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '即時派信使澄清並嚴申煙規' },
@@ -309,11 +309,11 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '普通', reason: '隊伍多等了半晌才輪到' } },
                 ] },
             { id: 'e06', src: 'patrol_lz_06', family: 'H', role: 'single',
-                title: '烤全羊邊的比力氣', desc: '營火旁邊塞壯漢熱情邀戰，眾人圍圈彈跳起鬨。',
+                title: '烤全羊邊的比力氣', desc: '營火旁邊塞壯漢熱情邀戰，眾人圍成一圈拍手起鬨。',
                 options: [
                     { key: 'A', stat: '武力', label: '以武力應對', reward: '大',
                         success: { dir: '好', reason: '穩穩贏下比試，全場敬服' },
-                        fail: { dir: '壞', reason: '咬牙撐太久最後當場壓扁投降' } },
+                        fail: { dir: '壞', reason: '咬牙撐太久最後當場癱倒認輸' } },
                     { key: 'B', stat: '魅力', label: '以魅力應對', reward: '中',
                         success: { dir: '好', reason: '輸得乾脆又大方敬酒，反而最受歡迎' },
                         fail: { dir: '普通', reason: '握手言和各自回去吃肉' } },
@@ -324,7 +324,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         regionId: 'yuz', zoneName: '豫州', placeName: '許昌',
         events: [
             { id: 'e01', src: 'patrol_yuz_01', family: 'M', role: 'single',
-                title: '說書人散播誇張傳聞', desc: '驛站茶寮旁聚滿人圍聽，說書人原地連跳講得離譜到好笑。',
+                title: '說書人散播誇張傳聞', desc: '驛站茶寮旁聚滿人圍聽，說書人手舞足蹈講得離譜到好笑。',
                 options: [
                     { key: 'A', stat: '魅力', label: '以魅力應對', reward: '中',
                         success: { dir: '好', reason: '順勢一笑置之，百姓覺得主公大度' },
@@ -334,7 +334,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '越澄清越被當作掩飾，流言反而更旺' } },
                 ] },
             { id: 'e02', src: 'patrol_yuz_02', family: 'H', role: 'single',
-                title: '古道驛站信使撞車', desc: '兩名快信差官同時衝進院子差點撞翻，原地對跳急煞車。',
+                title: '古道驛站信使撞車', desc: '兩名快信差官同時衝進院子差點撞翻，雙雙急煞住腳步。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '重排進出動線，驛務更利落' },
@@ -364,7 +364,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '差役不小心把草稿摺歪沾了茶水' } },
                 ] },
             { id: 'e05', src: 'patrol_yuz_05', family: 'M', role: 'single',
-                title: '官道修橋缺了木楔', desc: '橋頭工匠急得連跳比劃，差最後一步卻少幾枚木楔。',
+                title: '官道修橋缺了木楔', desc: '橋頭工匠急得連比帶劃，差最後一步卻少幾枚木楔。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '大',
                         success: { dir: '好', reason: '立刻調動鄰村餘料補齊，提前通橋' },
@@ -378,7 +378,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '小',
                         success: { dir: '好', reason: '笑稱貓兒替我們守糧，化解尷尬' },
-                        fail: { dir: '壞', reason: '自己嚇得原地跳最高被眾人看見' } },
+                        fail: { dir: '壞', reason: '自己嚇得一蹦老高，被眾人看見' } },
                     { key: 'B', stat: '政治', label: '以政治應對', reward: '中',
                         success: { dir: '好', reason: '順勢改善倉門防鼠細縫，未雨綢繆' },
                         fail: { dir: '普通', reason: '巡查一圈確認糧袋完好' } },
@@ -389,24 +389,24 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         regionId: 'jd', zoneName: '江東', placeName: '江東',
         events: [
             { id: 'e01', src: 'patrol_jd_01', family: 'M', role: 'single',
-                title: '船塢新船試水偏航', desc: '新船剛離岸就打起轉來，岸上工匠急得原地亂跳。',
+                title: '船塢新船試水偏航', desc: '新船剛離岸就打起轉來，岸上工匠急得團團轉。',
                 options: [
                     { key: 'A', stat: '智力', label: '以智力應對', reward: '大',
                         success: { dir: '好', reason: '一眼指出舵角偏斜，修正後破浪飛馳' },
                         fail: { dir: '壞', reason: '建議調整相反，新船多轉了兩圈' } },
                     { key: 'B', stat: '統率', label: '以統率應對', reward: '中',
                         success: { dir: '好', reason: '迅速號令拉回纜繩，保住新船完好' },
-                        fail: { dir: '壞', reason: '纜繩一繃眾人同時後跌成一排' } },
+                        fail: { dir: '壞', reason: '纜繩一繃眾人同時往後仰倒成一排' } },
                 ] },
             { id: 'e02', src: 'patrol_jd_02', family: 'M', role: 'single',
-                title: '水網小橋窄到難會車', desc: '兩側菜農與巡隊同時停在石橋中央，左右晃動僵持。',
+                title: '水網小橋窄到難會車', desc: '兩側菜農與巡隊同時停在石橋中央，僵持不下。',
                 options: [
                     { key: 'A', stat: '魅力', label: '以魅力應對', reward: '中',
                         success: { dir: '好', reason: '主動退下橋頭讓菜農先過，贏得稱讚' },
                         fail: { dir: '普通', reason: '兩邊一起慢吞吞擠過去' } },
                     { key: 'B', stat: '政治', label: '以政治應對', reward: '中',
                         success: { dir: '好', reason: '當場豎立單向通行規矩，後人便利' },
-                        fail: { dir: '壞', reason: '規矩講太複雜，菜農聽完原地頭暈' } },
+                        fail: { dir: '壞', reason: '規矩講太複雜，菜農聽完頭都暈了' } },
                 ] },
             { id: 'e03', src: 'patrol_jd_03', family: 'M', role: 'single',
                 title: '採菱小舟飄進軍港', desc: '少女採菱小舟誤入停泊區，護衛們愣在岸邊不敢亂動。',
@@ -419,17 +419,17 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         fail: { dir: '壞', reason: '大喊停船嚇得菱角撒了一池' } },
                 ] },
             { id: 'e04', src: 'patrol_jd_04', family: 'M', role: 'single',
-                title: '梅雨季節甲板發滑', desc: '連日細雨讓碼頭木板滑不留腳，隊員走一步晃三晃。',
+                title: '梅雨季節甲板發滑', desc: '連日細雨讓碼頭木板滑不留腳，隊員一步一滑，個個站不穩。',
                 options: [
                     { key: 'A', stat: '智力', label: '以智力應對', reward: '中',
                         success: { dir: '好', reason: '想到鋪撒粗沙防滑，眾人通行穩當' },
                         fail: { dir: '壞', reason: '沙子撒不勻，自己先表演一段滑步' } },
                     { key: 'B', stat: '武力', label: '以武力應對', reward: '小',
                         success: { dir: '好', reason: '憑紮實下盤穩穩走完並扶起同伴' },
-                        fail: { dir: '壞', reason: '硬撐跨大步結果直接劈叉壓扁' } },
+                        fail: { dir: '壞', reason: '硬撐跨大步結果一屁股坐在地上' } },
                 ] },
             { id: 'e05', src: 'patrol_jd_05', family: 'M', role: 'single',
-                title: '漁市搶購首網肥蟹', desc: '早晨漁市人聲鼎沸，群眾原地跳動爭搶剛上岸的蟹籠。',
+                title: '漁市搶購首網肥蟹', desc: '早晨漁市人聲鼎沸，群眾擠上前爭搶剛上岸的蟹籠。',
                 options: [
                     { key: 'A', stat: '政治', label: '以政治應對', reward: '大',
                         success: { dir: '好', reason: '臨時分流維持市序，漁市生意興隆' },
@@ -442,7 +442,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                 title: '湖邊賞荷誤踩泥灘', desc: '水岸風光怡人，眾人一邊轉頭看景一邊不知不覺走進軟泥。',
                 options: [
                     { key: 'A', stat: '統率', label: '以統率應對', reward: '中',
-                        success: { dir: '好', reason: '冷靜下令原地拉成一排陸續拔腳' },
+                        success: { dir: '好', reason: '冷靜下令眾人排成一列，陸續拔腳' },
                         fail: { dir: '壞', reason: '越用力越陷越深，半隊鞋都留在泥裡' } },
                     { key: 'B', stat: '武力', label: '以武力應對', reward: '中',
                         success: { dir: '好', reason: '俐落發力跳上硬岸並順手拉起眾人' },
