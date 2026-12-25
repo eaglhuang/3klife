@@ -6,7 +6,7 @@
  * 資料只經 market.list.query 讀取，不碰存檔。寫入只有買進與自己掛單的下架（都經 GameSession）。
  *  - 顯示：標題、當季成交摘要一行、掛單列（賣家、品名、數量、單價）、空狀態「市集今天很安靜」。
  *  - 版面用父節點寬高比例定位（placeBox），不寫死像素；812x375 橫式不爆版。
- *  - 單頁最多顯示 LISTING_VISIBLE_ROWS 列，其餘以「另有 N 筆」一行帶過（尚未做捲動）。
+ *  - 單頁 LISTING_VISIBLE_ROWS 列，其餘用標題列右側的翻頁鈕看。
  *  - 文字全走 i18n 鍵（t 由 open() 注入）。
  */
 import { tapGuard } from '../../../core/systems/TapGuardCore';
@@ -20,6 +20,7 @@ import { listingRootId, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMar
 import { GachaSpendConfirmGate } from '../../../core/gacha/GachaSpendConfirmGate';
 import { touchAreaRect } from '../LifeLayoutMetrics';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { openPlayerListNode } from './LifePlayerListPanel';
 
@@ -49,6 +50,35 @@ const BUY_REASON_ZH: Record<string, string> = {
 export function tapButton(node: Node, onTap: () => void): void {
     node.on(Node.EventType.TOUCH_START, () => undefined);
     node.on(Node.EventType.TOUCH_END, onTap);
+}
+
+export interface Pager { show(page: number, pageCount: number): void }
+
+/** 翻頁列（上一頁／頁碼／下一頁，白瓷鈕）；只有一頁就整列藏起來。熱區高寬都 ≥44。 */
+export function makePager(parent: Node, x: number, y: number, w: number, h: number, onStep: (delta: number) => void): Pager {
+    const root = newUiNode('Pager', parent);
+    placeBox(root, x, y, w, h);
+    const hh = Math.max(44, h);
+    const bw = Math.max(44, w * 0.3);
+    const button = (name: string, bx: number, text: string, delta: number): void => {
+        const btn = makeBox(root, name, C_ROW);
+        placeBox(btn, bx, (h - hh) / 2, bw, hh);
+        const lb = makeLabel(btn, 'Label', 20, C_TEXT);
+        lb.string = text;
+        tapButton(btn, () => onStep(delta));
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
+    };
+    button('Prev', 0, '‹', -1);
+    button('Next', w - bw, '›', 1);
+    const pageLb = makeLabel(root, 'Page', 16, C_TEXT, 'center');
+    placeBox(pageLb.node, bw, 0, w - bw * 2, h);
+    root.active = false;
+    return {
+        show(page: number, pageCount: number): void {
+            root.active = pageCount > 1;
+            pageLb.string = `${page + 1}/${pageCount}`;
+        },
+    };
 }
 
 /** 版面比例（相對於面板根節點；原點在左下） */
@@ -89,6 +119,8 @@ export class LifeListingBoardPanel extends Component {
     private summaryLb!: Label;
     private emptyLb!: Label;
     private moreLb!: Label;
+    private page = 0;
+    private pager!: Pager;
 
     /** 開啟看板：每次開啟都重讀 market.list.query。 */
     public open(opts: { t: ListingBoardTranslate; onClose: () => void }): void {
@@ -102,6 +134,7 @@ export class LifeListingBoardPanel extends Component {
     public close(): void {
         this.node.active = false;
         this.statusMsg = '';
+        this.page = 0;
         this.delistGate = new GachaSpendConfirmGate();
         this.onClose();
     }
@@ -125,7 +158,9 @@ export class LifeListingBoardPanel extends Component {
         const t = this.t;
         // 武將名由名冊（session.roster）查；查無時模型改用通用稱呼，不露出內部 id
         const labels = buildListingBoardLabels(services().session.roster, t, productNameOfItem);
-        const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS, PLAYER_SELLER_ID);
+        const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS, PLAYER_SELLER_ID, this.page);
+        this.page = screen.page;
+        this.pager.show(screen.page, screen.pageCount);
 
         this.summaryLb.string = screen.summaryText;
         this.emptyLb.string = screen.emptyText;
@@ -202,7 +237,12 @@ export class LifeListingBoardPanel extends Component {
 
         const titleY = ch * (1 - TITLE_H);
         this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
-        placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.94, ch * TITLE_H);
+        placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.55, ch * TITLE_H);
+        this.pager = makePager(card, cw * 0.65, titleY, cw * 0.32, ch * TITLE_H, (delta) => {
+            this.page += delta;
+            this.statusMsg = '';
+            void this.refresh();
+        });
 
         const summaryY = ch * (1 - TITLE_H - SUMMARY_H);
         this.summaryLb = makeLabel(card, 'Summary', 16, C_GOLD, 'left');

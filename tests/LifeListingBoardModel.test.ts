@@ -136,6 +136,18 @@ export function createLifeListingBoardModelSuite(): TestSuite {
         assert.equals(snapshot, JSON.stringify(input));
     });
 
+    suite.test('翻頁：52 筆分 11 頁，每筆都翻得到；第 6 筆在第 2 頁；末頁清空退回前一頁', () => {
+        const listings = Array.from({ length: 52 }, (_, n) => listing({ id: `L${String(n).padStart(2, '0')}`, sellerId: 'player' }));
+        const at = (page: number, list = listings) => buildListingBoardScreen({ listings: list, season: 4 }, LABELS, params, t, 5, 'player', page);
+        const seen: string[] = [];
+        for (let p = 0; p < 11; p++) seen.push(...at(p).view.rows.map((r) => r.listingId));
+        assert.equals(52, new Set(seen).size);
+        assert.equals(11, at(0).pageCount);
+        assert.equals('L05', at(1).view.rows[0].listingId);
+        assert.equals('', at(0).moreText);
+        assert.equals(9, at(10, listings.slice(0, 50)).page);
+    });
+
     return suite;
 }
 
