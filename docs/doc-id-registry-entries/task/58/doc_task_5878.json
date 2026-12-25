@@ -1,0 +1,6 @@
+{
+  "id": "doc_task_5878",
+  "path": "docs/agent-briefs/tasks/PROG/PROG-2-12709.md",
+  "title": "[PROG-2-12709] 伺服器允許的規則版本改成明列發布過的版本（RULE_VER 跳號時不縮窄保留範圍）",
+  "category": "task"
+}
