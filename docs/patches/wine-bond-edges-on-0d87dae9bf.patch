@@ -1,0 +1,203 @@
+From 73a0b8b1cc5c91ac6ed2c2fd5b6edaf3746756df Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:16:13 +0000
+Subject: [PATCH] =?UTF-8?q?fix(mercenary):=20=E5=90=8D=E9=85=92=E7=A2=BA?=
+ =?UTF-8?q?=E8=AA=8D=E7=AA=97=E6=8C=89=E8=BF=94=E5=9B=9E=E5=8F=AA=E9=97=9C?=
+ =?UTF-8?q?=E7=AA=97=EF=BC=9B=E6=A2=9D=E4=BB=B6=E6=B8=85=E5=96=AE=E5=AF=AB?=
+ =?UTF-8?q?=E6=98=8E=E4=BB=A5=E5=90=8D=E9=85=92=E4=BB=A3=E6=9B=BF=E9=BB=9E?=
+ =?UTF-8?q?=E6=95=B8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/systems/MercenaryOath.ts  |  1 +
+ .../core/systems/MercenaryPanelView.ts        |  6 +-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 44 +++++++++----
+ i18n-requests/cloud-c-wine-bond-1226.json     |  3 +-
+ tests/MercenaryWineBondEdges.test.ts          | 61 +++++++++++++++++++
+ 5 files changed, 101 insertions(+), 14 deletions(-)
+ create mode 100644 tests/MercenaryWineBondEdges.test.ts
+
+diff --git a/assets/scripts/core/systems/MercenaryOath.ts b/assets/scripts/core/systems/MercenaryOath.ts
+index e172b8395..568f1d404 100644
+--- a/assets/scripts/core/systems/MercenaryOath.ts
++++ b/assets/scripts/core/systems/MercenaryOath.ts
+@@ -90,6 +90,7 @@ export const OATH_WINE_TEXTS = {
+     noteUseWine: '結義點數不足，可改用名酒結義',
+     noteNoWine: '名酒不足，無法結義',
+     bondButtonWine: '名酒結義（{0} 瓶）',
++    condWine: '結義點數以名酒代替（{0} {1} 瓶）',
+ } as const;
+ 
+ export function oathWineText(lookup: OathTextLookup | undefined, key: keyof typeof OATH_WINE_TEXTS, ...args: Array<string | number>): string {
+diff --git a/assets/scripts/core/systems/MercenaryPanelView.ts b/assets/scripts/core/systems/MercenaryPanelView.ts
+index c1cef735c..b90d52491 100644
+--- a/assets/scripts/core/systems/MercenaryPanelView.ts
++++ b/assets/scripts/core/systems/MercenaryPanelView.ts
+@@ -85,7 +85,11 @@ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input:
+         nametagText: oathText(lookup, 'nametag', input.originalOwnerName),
+         affectionText: oathText(lookup, 'affection', state.affection ?? 0, AFFECTION_CAP),
+         pointsText: oathText(lookup, 'points', input.bondPoints, cost),
+-        conditionsText: oathConditionLines(evaluation),
++        // 走名酒且點數不夠：點數那一條由名酒代替，不顯示成未達
++        conditionsText: oathConditionLines(wine && insufficient
++            ? { ...evaluation, conditions: evaluation.conditions.map((c) => (c.id === 'points'
++                ? { ...c, ok: true, text: oathWineText(lookup, 'condWine', input.wineName ?? '', wine.qty) } : c)) }
++            : evaluation),
+         swornText,
+         confirmText: wine ? wine.confirmText : bondable ? oathText(lookup, 'confirm', cost, input.generalName) : null,
+         farewellText: state.status === 'Expired' ? oathText(lookup, 'farewell', input.generalName) : null,
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 1a932d854..c3eb07cfb 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4412,18 +4412,16 @@ export class LobbyScene extends Component {
+                 const wineName = plan?.ok && plan.path === 'wine' ? services().i18n.t(`item.name.${plan.itemId}`, plan.itemId) : '';
+                 return { plan, wineName };
+             },
+-            confirmWine: (body) => new Promise<boolean>((resolve) => {
+-                showConfirmModal(this.node, {
+-                    touch: true,
+-                    key: 'lobby.merc-bond-wine',
+-                    title: this._oathText('panelTitle'),
+-                    body,
+-                    buttons: [
+-                        { label: services().i18n.t('common.cancel', '取消'), onClick: () => resolve(false) },
+-                        { label: services().i18n.t('common.confirm', '確認'), primary: true, onClick: () => resolve(true) },
+-                    ],
+-                });
+-            }),
++            confirmWine: (body) => this._trackWineBondConfirm((done) => showConfirmModal(this.node, {
++                touch: true,
++                key: 'lobby.merc-bond-wine',
++                title: this._oathText('panelTitle'),
++                body,
++                buttons: [
++                    { label: services().i18n.t('common.cancel', '取消'), onClick: () => done(false) },
++                    { label: services().i18n.t('common.confirm', '確認'), primary: true, onClick: () => done(true) },
++                ],
++            })),
+             bond: async (uid, allowWine) => {
+                 const state = services().session.mercenaries.mercenaries.find(m => m.uid === uid);
+                 const template = this._generals.find(g => g.id === state?.generalId);
+@@ -5138,6 +5136,23 @@ export class LobbyScene extends Component {
+         this._refreshMercenaryPanel();
+     }
+ 
++    private _cancelWineBond: (() => void) | null = null;
++
++    /** 開名酒結義確認窗，並記住怎麼從返回鍵取消它 */
++    private _trackWineBondConfirm(open: (done: (ok: boolean) => void) => Node): Promise<boolean> {
++        return new Promise<boolean>((resolve) => {
++            const done = (ok: boolean): void => {
++                this._cancelWineBond = null;
++                resolve(ok);
++            };
++            const dialog = open(done);
++            this._cancelWineBond = () => {
++                if (dialog.isValid) dialog.destroy();
++                done(false);
++            };
++        });
++    }
++
+     private async _onClickMercenaryBond(): Promise<void> {
+         if (!this._mercPanel) {
+             return;
+@@ -7008,6 +7023,11 @@ export class LobbyScene extends Component {
+ 
+     /** UiBackRequested 的處理端：關最上層大廳彈窗；沒有彈窗開著回傳 false（PROG-2-11249） */
+     private _closeTopLobbyOverlay(): boolean {
++        // 確認窗蓋在最上面：返回鍵只取消它，底下面板不動
++        if (this._cancelWineBond) {
++            this._cancelWineBond();
++            return true;
++        }
+         const hosts = [
+             ...this._secondaryOverlayHosts(),
+             this._mentorCardHost,
+diff --git a/i18n-requests/cloud-c-wine-bond-1226.json b/i18n-requests/cloud-c-wine-bond-1226.json
+index cbfc1ad57..1d9c7db2e 100644
+--- a/i18n-requests/cloud-c-wine-bond-1226.json
++++ b/i18n-requests/cloud-c-wine-bond-1226.json
+@@ -4,6 +4,7 @@
+     {"key": "oath.confirmWine", "zhTW": "要用掉 {0} 瓶{1}，將 {2} 納為永久武將？", "screen": "名酒結義確認窗內文", "maxWidth": 30, "note": "名酒結義確認窗內文；{0} 瓶數、{1} 酒名、{2} 武將名。"},
+     {"key": "oath.noteUseWine", "zhTW": "結義點數不足，可改用名酒結義", "screen": "傭兵面板提示", "maxWidth": 16, "note": "傭兵面板：點數不足但有名酒。"},
+     {"key": "oath.noteNoWine", "zhTW": "名酒不足，無法結義", "screen": "傭兵面板提示", "maxWidth": 10, "note": "傭兵面板：點數與名酒都不夠。"},
+-    {"key": "oath.bondButtonWine", "zhTW": "名酒結義（{0} 瓶）", "screen": "傭兵面板結義鈕", "maxWidth": 10, "note": "用名酒付款時的結義鈕；{0} 瓶數。"}
++    {"key": "oath.bondButtonWine", "zhTW": "名酒結義（{0} 瓶）", "screen": "傭兵面板結義鈕", "maxWidth": 10, "note": "用名酒付款時的結義鈕；{0} 瓶數。"},
++    {"key": "oath.condWine", "zhTW": "結義點數以名酒代替（{0} {1} 瓶）", "screen": "傭兵面板結義條件清單", "maxWidth": 20, "note": "條件清單的點數那一行；{0} 酒名、{1} 瓶數。"}
+   ]
+ }
+diff --git a/tests/MercenaryWineBondEdges.test.ts b/tests/MercenaryWineBondEdges.test.ts
+new file mode 100644
+index 000000000..1c51515ff
+--- /dev/null
++++ b/tests/MercenaryWineBondEdges.test.ts
+@@ -0,0 +1,61 @@
++// 名酒結義兩個邊角：確認窗開著按返回只關窗；走名酒時條件清單寫「以名酒代替」
++import { TestSuite, assert } from './TestRunner';
++import { buildMercenaryPanelView } from '../assets/scripts/core/systems/MercenaryPanelView';
++import type { MercenaryState } from '../assets/scripts/core/systems/MercenaryBond';
++
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++
++const merc: MercenaryState = { uid: 'm', daysLeft: 0, bond: 6, affection: 60, status: 'Trial', generalId: 'g' };
++const view = (bondPoints: number, payment: any) => buildMercenaryPanelView(merc, {
++    originalOwnerName: '舊主', generalName: '名酒客', bondPoints, rarity: 'SSR', payment, wineName: '杜康佳釀',
++});
++const winePay = { ok: true, path: 'wine', wineId: 'DUKANG_WINE', itemId: 'ITEM_WINE_DUKANG', qty: 2 };
++
++export function createMercenaryWineBondEdgesSuite(): TestSuite {
++    const suite = new TestSuite('名酒結義邊角');
++
++    suite.test('走名酒：點數那一行打勾並寫明用名酒代替', () => {
++        const lines = view(0, winePay).conditionsText.split('\n');
++        assert.equals('✓ 結義點數以名酒代替（杜康佳釀 2 瓶）', lines[2]);
++        assert.equals(3, lines.length);
++    });
++
++    suite.test('沒有名酒可代替：點數那一行維持未達', () => {
++        const lines = view(0, { ok: false, reason: 'insufficient-points' }).conditionsText.split('\n');
++        assert.isTrue(lines[2].startsWith('○ 結義點數達'), lines[2]);
++    });
++
++    suite.test('確認窗開著按返回：只取消確認窗，底下面板不關；下一次返回才關面板', async () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        let destroyed = 0;
++        const panelNode = { isValid: true, active: true, activeInHierarchy: true, uuid: 'p', parent: null };
++        const scene: any = Object.create(LobbyScene.prototype);
++        Object.assign(scene, {
++            _secondaryOverlayHosts: () => [{ node: panelNode }],
++            _records: {}, _codex: {},
++        });
++        const answer = scene._trackWineBondConfirm((done: (ok: boolean) => void) => {
++            void done;
++            return { isValid: true, destroy: () => { destroyed++; } };
++        });
++        assert.isTrue(scene._closeTopLobbyOverlay());
++        assert.equals(false, await answer);
++        assert.equals(1, destroyed);
++        assert.isTrue(panelNode.active);
++        assert.isTrue(scene._closeTopLobbyOverlay());
++        assert.isFalse(panelNode.active);
++    });
++
++    suite.test('按確認後返回鍵不再攔截', async () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene: any = Object.create(LobbyScene.prototype);
++        const answer = scene._trackWineBondConfirm((done: (ok: boolean) => void) => {
++            setTimeout(() => done(true), 0);
++            return { isValid: true, destroy: () => undefined };
++        });
++        assert.equals(true, await answer);
++        assert.equals(null, scene._cancelWineBond);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
