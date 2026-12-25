@@ -1458,6 +1458,45 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(actions.indexOf('eventA') >= 0 && actions.indexOf('eventB') >= 0, `舊鈕不見：${actions.join(',')}`);
     });
 
+    suite.test('idleline：確認結算後換一句新的待機台詞，不沿用結算那句', async () => {
+        resetAcademyEnrollRules();
+        const bank = fakeLineBank();
+        const h = await harness({ lineBank: bank });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await h.ctrl.act({ actionType: 'REST' });
+        const settled = h.ctrl.sessionReadout!.lineText;
+        await h.ctrl.confirm();
+        const idle = h.ctrl.sessionReadout!.lineText;
+        assert.isTrue(idle !== '' && idle !== settled, `結算「${settled}」待機「${idle}」`);
+    });
+
+    suite.test('idleline：紀錄沒帶 recentLineIds 時，最近講過的句子也不重複', async () => {
+        resetAcademyEnrollRules();
+        let cycle = 0;
+        const bank: FakeLineBank = {
+            calls: [],
+            pickByContext(contextKey, _p, _l, lastLineId) {
+                // 模擬選句器只避開上一句：沒指定就永遠回第一句
+                cycle = lastLineId ? (Number(lastLineId.split(':')[1]) + 1) % 3 : 0;
+                return { text: `第${cycle}句`, key: contextKey, lineId: `${contextKey}:${cycle}` };
+            },
+        };
+        const h = await harness({ lineBank: bank });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const said = [h.ctrl.sessionReadout!.lineText];
+        for (let i = 0; i < 2; i++) {
+            const store = (h.ctrl as unknown as { _store: { read(): { committed: { recentLineIds?: string[] } }; replace(r: unknown): void } })._store;
+            const rec = store.read();
+            delete rec.committed.recentLineIds;
+            store.replace(rec);
+            await h.ctrl.noticeLine('buy_skill');
+            said.push(h.ctrl.sessionReadout!.lineText);
+        }
+        assert.equals(3, new Set(said).size, said.join('／'));
+    });
+
     suite.test('大廳有把 eventPage 接給學府流程（合併時不能掉）', () => {
         const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.isTrue(lobby.indexOf('eventPage: {') >= 0);
