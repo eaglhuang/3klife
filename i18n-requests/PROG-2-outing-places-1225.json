@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-outing-places-1225",
+  "requests": [
+    {
+      "key": "ui.outing.region.prev_result",
+      "zhTW": "上一段結果：{0}・{1}",
+      "screen": "outing",
+      "maxWidth": 30,
+      "note": "事件卡上方顯示上一段的結果；{0} 方向、{1} 原因"
+    },
+    {
+      "key": "ui.outing.place.jiangdong",
+      "zhTW": "江東",
+      "screen": "outing",
+      "maxWidth": 6,
+      "note": "出巡目的地名"
+    }
+  ]
+}
