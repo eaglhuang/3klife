@@ -723,6 +723,22 @@ export class BattleSkillDispatcher {
         }
         return true;
       },
+      resolveBasicAttack: (attacker: TroopUnit, defender: TroopUnit) => combatResolver.resolveCombat(attacker, defender, services()),
+      damageGeneral: (faction: Faction, damage: number) => {
+        const general = state.getGeneral(faction);
+        const amount = Math.floor(damage);
+        if (!general || general.isDead() || amount <= 0) return;
+        general.takeDamage(amount);
+        services().event.emit(EVENT_NAMES.GeneralDamaged, { faction, hp: general.currentHp, damage: amount, attackerId: null, wasDodged: false, isCrit: false });
+      },
+      castFreeTactic: (faction: Faction, targetUnitUid: string) => {
+        const general = state.getGeneral(faction);
+        const main = general ? this.skillSourceTranslator.resolvePrimarySeedTacticDescriptor(general) : null;
+        const battleSkillId = main?.battleSkillId ?? general?.skillId ?? general?.battlePrimarySkillId ?? null;
+        if (!battleSkillId) return false;
+        const targetMode = main?.targetMode ?? resolveBattleSkillTargetMode(battleSkillId, BattleSkillTargetMode.EnemyAll);
+        return this.dispatchSeedTactic(faction, { battleSkillId, targetMode, targetUnitUid, quietBlock: true }).applied;
+      },
       getTerrain: (lane: number, depth: number) => state.getCell(lane, depth)?.terrain ?? TerrainType.Plain,
       isLastSpurt: () => state.lastSpurtMode,
       isStaminaExhausted: (faction) => state.isStaminaExhausted(faction),

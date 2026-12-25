@@ -31,10 +31,11 @@ export function createTeamAuraSuite(): TestSuite {
         assert.equals('a', picked.map((x) => x.id).join(','));
     });
 
-    suite.test('曹操魏武揮鞭：攻擊 ×1.3 持續 3 回合，到期回報 ended 並回 1', () => {
+    suite.test('曹操魏武揮鞭：攻擊 ×1.65 持續 4 回合，到期回報 ended 並回 1', () => {
         let a = startTeamAura(null, 'ult-cao-cao-1');
-        assert.equals(1.3, teamAuraAttackMultiplier(a));
+        assert.equals(1.65, teamAuraAttackMultiplier(a));
         let t = tickTeamAura(a);
+        t = tickTeamAura(t.aura);
         t = tickTeamAura(t.aura);
         assert.equals('active', t.phase);
         t = tickTeamAura(t.aura);
@@ -45,7 +46,7 @@ export function createTeamAuraSuite(): TestSuite {
     suite.test('同家族不疊加：逐欄取高、回合取長、來源改為最後施放者，且不超過上限', () => {
         const a = startTeamAura(startTeamAura(null, 'ult-cao-cao-1'), 'ult-zhao-yun-4');
         assert.equals('ult-zhao-yun-4', a?.ultimateId);
-        assert.equals(1.3, teamAuraAttackMultiplier(a));
+        assert.equals(1.65, teamAuraAttackMultiplier(a));
         assert.equals(1.4, teamAuraDefenseMultiplier(a));
         const twice = startTeamAura(startTeamAura(null, 'ult-guan-yu-4'), 'ult-guan-yu-4');
         assert.isTrue(teamAuraAttackMultiplier(twice) <= TEAM_AURA_CAPS.attackMultiplier);
@@ -54,9 +55,9 @@ export function createTeamAuraSuite(): TestSuite {
 
     suite.test('結算順序：先減傷再護盾吸收，剩餘扣 HP', () => {
         const sima = startTeamAura(null, 'ult-sima-yi-5');
-        assert.equals(80, applyTeamAuraToDamage(sima, 100, 0).hpDamage);
+        assert.equals(50, applyTeamAuraToDamage(sima, 100, 0).hpDamage);
         const r = applyTeamAuraToDamage(sima, 100, 30);
-        assert.equals(50, r.hpDamage);
+        assert.equals(20, r.hpDamage);
         assert.equals(0, r.shieldLeft);
         const shielded = { ...startTeamAura(null, 'ult-cao-cao-1')!, shieldPct: 0.15 };
         assert.equals(150, teamAuraShieldFor(shielded, 1000));
@@ -72,10 +73,10 @@ export function createTeamAuraSuite(): TestSuite {
     });
 
     suite.test('戰報提示：開始寫全隊效果與回合，結束寫回退', () => {
-        assert.equals('我軍全隊增益：攻擊 +30%（3 回合）',
-            teamAuraNoticeText({ faction: 'player', phase: 'started', ultimateId: 'ult-cao-cao-1', turns: 3 }, true));
-        assert.equals('敵軍全隊增益：攻擊 +100%、免控（2 回合）',
-            teamAuraNoticeText({ faction: 'enemy', phase: 'started', ultimateId: 'ult-guan-yu-4', turns: 2 }, false));
+        assert.equals('我軍全隊增益：攻擊 +65%（4 回合）',
+            teamAuraNoticeText({ faction: 'player', phase: 'started', ultimateId: 'ult-cao-cao-1', turns: 4 }, true));
+        assert.equals('敵軍全隊增益：攻擊 +100%、免控（4 回合）',
+            teamAuraNoticeText({ faction: 'enemy', phase: 'started', ultimateId: 'ult-guan-yu-4', turns: 4 }, false));
         assert.equals('我軍全隊增益結束',
             teamAuraNoticeText({ faction: 'player', phase: 'ended', ultimateId: 'ult-cao-cao-1', turns: 0 }, true));
     });
@@ -96,7 +97,7 @@ export function createTeamAuraSuite(): TestSuite {
         assert.equals(0, teamAuraAccuracyDelta(a, 'cavalry'));
         const merged = startTeamAura(a, 'ult-cao-cao-1');
         assert.equals(0.25, teamAuraAccuracyDelta(merged, 'archer'));
-        assert.equals(1.3, teamAuraAttackMultiplier(merged));
+        assert.equals(1.65, teamAuraAttackMultiplier(merged));
     });
 
     suite.test('曹植建安風骨抗性：負面狀態依 30% 機率抵抗，正面狀態不受影響', () => {

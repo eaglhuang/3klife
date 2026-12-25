@@ -8,6 +8,10 @@ import { GeneralArtView } from '../components/GeneralArtView';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { PremiumKit } from '../components/PremiumKit';
 import { PremiumPlaque } from '../components/PremiumPlaque';
+import { paintTallyCard } from '../components/TallyCardPainter';
+import { TallyVerdictTag } from '../components/TallyVerdictTag';
+import type { TallyVerdict } from '../../core/systems/TallyMatchup';
+import type { TallyCardData } from '../../shared/TallyCardContract';
 import { services } from '../../core/managers/ServiceLoader';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import { currentScreenCssScale } from './ReadableText';
@@ -42,6 +46,9 @@ const CENTERED = ['sortieCommander', 'strategistTitle', 'strategistName', 'strat
 const BACKDROP_ART = 'textures/bg_normal_day';
 const BACKDROP_TINT = new Color(168, 162, 152, 255);
 
+/** 標題字級（版面單位）：手機上約 19px */
+const TITLE_FONT = 54;
+
 const INK = new Color(44, 38, 34, 255);
 const PORTRAIT_BACK = new Color(214, 203, 182, 255);
 const GOLD_LINE = new Color(196, 152, 74, 255);
@@ -71,42 +78,10 @@ const PORTRAIT_SLOTS: ReadonlyArray<[string, keyof SortieAvatarIds]> = [
     ['sortieLeadAvatar', 'lead'], ['sortieStrategistAvatar', 'strategist'], ['sortieDeputyAvatar', 'deputy'],
 ];
 
-/** 每個版位目前要顯示的圖；非同步載圖回來時用來擋掉過期的結果 */
-const boundArt = new WeakMap<Node, string>();
-
 function shrink(label: Label | null | undefined): void {
     if (!label) return;
     label.enableWrapText = true;
     label.overflow = Label.Overflow.SHRINK;
-}
-
-/** 版位裡放一張圖：等比塞進版位、腳底對齊；key 相同就不重載，載不到就留空 */
-async function setArt(slot: Node | null | undefined, key: string, load: () => Promise<SpriteFrame | null>): Promise<void> {
-    if (!slot) return;
-    let art = slot.getChildByName('Art');
-    if (!art) {
-        art = new Node('Art');
-        art.layer = slot.layer;
-        art.parent = slot;
-        art.addComponent(UITransform);
-        art.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
-        art.setSiblingIndex(0);
-    }
-    const sprite = art.getComponent(Sprite)!;
-    if (boundArt.get(slot) === key && sprite.spriteFrame) return;
-    if (boundArt.get(slot) !== key) sprite.spriteFrame = null;
-    boundArt.set(slot, key);
-    if (!key) return;
-    const frame = await load();
-    if (!frame || !art.isValid || boundArt.get(slot) !== key) return;
-    sprite.spriteFrame = frame;
-    const box = slot.getComponent(UITransform)!;
-    const source = frame.originalSize;
-    const k = source && source.width > 0 && source.height > 0 ? Math.min(box.width / source.width, box.height / source.height) : 0;
-    const width = k > 0 ? source.width * k : box.width;
-    const height = k > 0 ? source.height * k : box.height;
-    art.getComponent(UITransform)!.setContentSize(width, height);
-    art.setPosition(0, (height - box.height) / 2, 0);
 }
 
 /** 武將圖一律走全遊戲共用的 GeneralArtView（缺圖時它會顯示寫名字的暫代像） */
@@ -256,29 +231,34 @@ function unitFrame(path: string): Promise<SpriteFrame | null> {
     return frame;
 }
 
-/** 卡組槽：放兵種卡圖（沒有自己的就借同類圖）、名字移到下方；都沒有才只寫名字 */
-async function dressDeckSlot(binder: UITemplateBinder, index: number, unitName: string | null): Promise<void> {
+/** 編制頁用的卡圖：兵種自己的卡圖優先，沒有就借同類圖 */
+export async function sortieTallyArt(unitName: string): Promise<SpriteFrame | null> {
+    const path = sortieTroopArtPath(unitName, await codexArtByTroop());
+    return path ? unitFrame(path) : null;
+}
+
+const DECK_FONT = 36;
+
+/** 出戰卡組的一格；data 是戰場同一份虎符資料 */
+export interface SortieDeckFace { data: TallyCardData; verdict: TallyVerdict; verdictText: string }
+
+/** 卡組槽：畫成戰場那張虎符卡，左側加優劣勢角標；空槽只留「空位」 */
+async function dressDeckSlot(binder: UITemplateBinder, index: number, face: SortieDeckFace | null): Promise<void> {
     const label = binder.getNode(`deckSlotLabel${index}`);
     const slot = label?.parent;
     const box = slot?.getComponent(UITransform);
     if (!label || !slot || !box) return;
-    const path = unitName ? sortieTroopArtPath(unitName, await codexArtByTroop()) : '';
-    if (!label.isValid) return;
-    let holder = slot.getChildByName('UnitArt');
-    if (!holder) {
-        holder = new Node('UnitArt');
-        holder.layer = slot.layer;
-        holder.parent = slot;
-        holder.addComponent(UITransform);
+    const holder = childOf(slot, 'TallyCard');
+    holder.getComponent(UITransform)!.setContentSize(box.width, box.height);
+    holder.active = !!face;
+    label.active = !face;
+    const empty = label.getComponent(Label);
+    if (empty) {
+        empty.horizontalAlign = Label.HorizontalAlign.CENTER;
+        empty.verticalAlign = Label.VerticalAlign.CENTER;
     }
-    const captionHeight = path ? Math.round(box.height * 0.3) : box.height - 16;
-    holder.getComponent(UITransform)!.setContentSize(box.width - 12, box.height - captionHeight - 8);
-    holder.setPosition(0, captionHeight / 2, 0);
-    // 只停用不夠：畫布一改尺寸，引擎仍會套回停用的對齊，名字跑到卡圖後面看不見
-    label.getComponent(Widget)?.destroy();
-    label.getComponent(UITransform)!.setContentSize(box.width - 16, captionHeight);
-    label.setPosition(0, path ? (captionHeight - box.height) / 2 + 2 : 0, 0);
-    await setArt(holder, path, () => unitFrame(path));
+    TallyVerdictTag.show(slot, face?.verdict ?? 'even', face?.verdictText ?? '', DECK_FONT);
+    if (face) await paintTallyCard(holder, face.data, { font: DECK_FONT, art: () => sortieTallyArt(face.data.unitName) });
 }
 
 /** 標題換寶藍金匾（共用元件）：照標題版位高度整塊縮放；元件載不到就留原本文字 */
@@ -295,9 +275,13 @@ async function dressTitle(card: Node, title: Label | null | undefined): Promise<
     }
     title.node.getComponent(Widget)?.updateAlignment();
     holder.setPosition(title.node.position);
-    const scale = box.height / (kit.manifest.kit.plaque.cssSize[1] / currentScreenCssScale());
+    const plaqueCss = kit.manifest.kit.plaque.cssSize[1];
+    const scale = box.height / (plaqueCss / currentScreenCssScale());
     holder.setScale(scale, scale, 1);
-    PremiumPlaque.attach(holder, { text: { key: 'sortie.title', zhTW: '出征編制' }, width: box.width / scale, material: 'titan' });
+    PremiumPlaque.attach(holder, {
+        text: { key: 'sortie.title', zhTW: '出征編制' }, width: box.width / scale, material: 'titan',
+        fontCssPx: TITLE_FONT * plaqueCss / box.height, sideInset: 20,
+    });
     title.node.active = false;
 }
 
@@ -359,6 +343,31 @@ function dressSwapMark(slot: Node, filled: boolean): void {
     g.stroke();
 }
 
+/** 上鎖的按鈕：右上角一把鎖；按鈕仍可按，按了說原因 */
+function dressLock(node: Node, locked: boolean): void {
+    const mark = childOf(node, 'LockMark');
+    mark.active = locked;
+    if (!locked) return;
+    const { width, height } = node.getComponent(UITransform)!;
+    mark.setSiblingIndex(node.children.length - 1);
+    mark.setPosition(width / 2 - 34, height / 2 - 34, 0);
+    const g = mark.getComponent(Graphics) ?? mark.addComponent(Graphics);
+    g.clear();
+    g.fillColor = new Color(255, 255, 255, 245);
+    g.strokeColor = GOLD_LINE;
+    g.lineWidth = 3;
+    g.circle(0, 0, 28);
+    g.fill();
+    g.stroke();
+    g.strokeColor = SWAP_INK;
+    g.lineWidth = 5;
+    g.arc(0, 3, 9, 0, Math.PI, true);
+    g.stroke();
+    g.fillColor = SWAP_INK;
+    g.roundRect(-14, -16, 28, 20, 4);
+    g.fill();
+}
+
 /** 小問號：看得到的圓小、可按範圍是整個節點 */
 function dressHelpMark(button: Node | null | undefined): void {
     if (!button) return;
@@ -411,7 +420,7 @@ async function dressComboSheet(card: Node): Promise<void> {
     ]);
 }
 
-export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieAvatarIds, deck: ReadonlyArray<string | null>, leadStats?: SortieLeadStats): Promise<void> {
+export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieAvatarIds, deck: ReadonlyArray<SortieDeckFace | null>, leadStats?: SortieLeadStats, locked: Readonly<Record<string, boolean>> = {}): Promise<void> {
     for (const id of SHRINK_LABELS) shrink(binder.getLabel(id));
     for (const id of CENTERED) {
         const label = binder.getLabel(id);
@@ -447,7 +456,8 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
         if (!node) continue;
         fitButtonLabel(node);
         const button = node.getComponent(Button);
-        jobs.push(dressPremiumPlate(node, kind, { disabled: button ? !button.interactable : false }));
+        jobs.push(dressPremiumPlate(node, kind, { disabled: !!locked[id] || (button ? !button.interactable : false) }));
+        dressLock(node, !!locked[id]);
     }
     for (const id of WHITE_BUTTONS) {
         const node = binder.getNode(id);

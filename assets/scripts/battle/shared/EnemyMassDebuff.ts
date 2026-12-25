@@ -42,7 +42,7 @@ export const ENEMY_MASS_DEBUFF_CAPS = {
     accuracyPenalty: 0.5,
     critPenalty: 0.5,
     minAttackMultiplier: 0.5,
-    maxDamageTakenMultiplier: 1.5,
+    maxDamageTakenMultiplier: 1.7,
     dotPct: 0.15,
     dispelShieldPct: 0.3,
 } as const;
@@ -59,18 +59,18 @@ const BASE: EnemyMassDebuffParams = {
 export const ENEMY_MASS_DEBUFF_PARAMS: Readonly<Record<string, EnemyMassDebuffParams>> = {
     // 大幅降低命中與暴擊 2 回合
     'ult-diao-chan-3': { ...BASE, durationTurns: 2, accuracyPenalty: 0.25, critPenalty: 0.2 },
-    // 魅惑＋沉默（暫以暈眩 1 回合近似）＋精神 DOT
-    'ult-diao-chan-5': { ...BASE, durationTurns: 2, dotPct: 0.05, statuses: [StatusEffect.Stun], statusTurns: 1 },
-    // 攻擊下降、降低行動條（暫以減速 1 回合）
-    'ult-zhang-fei-4': { ...BASE, durationTurns: 2, attackMultiplier: 0.8, statuses: [StatusEffect.Slow], statusTurns: 1 },
+    // 全體暈眩 1 回合，連 3 回合每回合扣 12% 兵力；沉默與敵將扣血在 OugiLiteralEffects
+    'ult-diao-chan-5': { ...BASE, durationTurns: 3, dotPct: 0.12, statuses: [StatusEffect.Stun], statusTurns: 1 },
+    // 震退之外，全體敵軍受到的傷害增加
+    'ult-zhang-fei-1': { ...BASE, durationTurns: 3, damageTakenMultiplier: 1.5 },
+    // 攻擊 -20%、受到傷害 +70% 4 回合，減速 1 回合
+    'ult-zhang-fei-4': { ...BASE, durationTurns: 4, attackMultiplier: 0.8, damageTakenMultiplier: 1.7, statuses: [StatusEffect.Slow], statusTurns: 1 },
     // 隨機 3 名敵軍施加不同減益（延長 1 回合 → 2 回合）
     'ult-guo-jia-3': { ...BASE, statuses: [StatusEffect.Slow, StatusEffect.Weak, StatusEffect.Rooted], statusTurns: 2, rotateStatuses: true, targetCount: 3 },
     // 崩解：易傷 2 回合
     'ult-guo-jia-5': { ...BASE, durationTurns: 2, damageTakenMultiplier: 1.25 },
     // 清除敵方全體增益，每清 1 個轉化 5% 最大 HP 護盾給我方全體
     'ult-sima-yi-4': { ...BASE, dispel: true, shieldPerDispelPct: 0.05 },
-    // 火傷印記 2 回合
-    'ult-zhou-yu-1': { ...BASE, durationTurns: 2, dotPct: 0.04 },
 };
 
 /** 掛在被減益陣營上的持續層 */
