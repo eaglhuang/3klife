@@ -1,7 +1,7 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；裝備分頁直屏嵌入換皮（PROG-2-12783）
 /**
  * GeneralDetailEquipSkin — 裝備分頁的六格：直拿嵌入時換成寶藍琉璃格＋ic_gear 圖示，離開分頁時還原。
- * 只改外觀；節點名、資料流與點擊都不動。橫拿不呼叫（equipCellLookOf 回 null）。
+ * 只改外觀；節點名、資料流與點擊都不動。直拿、橫拿都套用。
  *
  * Unity 對照：嵌入時換一組 Material，拿掉時還原原本那組。
  */
@@ -45,8 +45,8 @@ function keepOneGearIcon(glyph: Node): void {
 }
 
 /** 直拿嵌入：格子換寶藍琉璃底與金框；沒有裝備圖的格子改放 ic_gear。 */
-export function applyEquipCellLook(root: Node, portrait: boolean): void {
-    const look = equipCellLookOf(portrait);
+export function applyEquipCellLook(root: Node): void {
+    const look = equipCellLookOf();
     if (!look) return;
     for (const card of findAll(root, (n) => n.name.startsWith(CARD_PREFIX))) {
         const gradient = card.getComponent(GradientBackground);
