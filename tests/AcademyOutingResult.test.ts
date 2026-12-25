@@ -14,7 +14,7 @@ import { academyOutingResultNeedsPopup, buildAcademyOutingResultModel } from '..
 import { ACADEMY_OUTING_RESULT_POPUP, academyOutingResultOn, academyOutingResultPopupOf } from '../assets/scripts/ui/core/AcademyPopupWire';
 import { academyOutingResultSessionView } from '../assets/scripts/ui/coreux/AcademyOutingResultLayout';
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
-import { uxFitText, uxFrame, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxFitText, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 import type { AcademySessionExtra, SessionOutingResult } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import { academySessionPageView, academySessionInputOf } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
@@ -258,39 +258,31 @@ export function createAcademyOutingResultSuite(): TestSuite {
         assert.isTrue(view.rest.enabled, '休息鈕照舊可用');
     });
 
-    suite.test('排隊：小視窗畫在整頁最上層，關閉後才看得到下面的季事件面板', () => {
+    suite.test('排隊：外出結果是整頁，開著時下面的季事件鈕不出現，關閉後仍在', () => {
         const base = baseExtra();
         const panel: AcademySessionExtra['panel'] = { title: '季事件', body: '同學邀你加入', buttons: [{ name: 'EvA', action: 'eventA', label: '好', enabled: true } as never] };
         const withPopup: AcademySessionExtra = { ...base, panel, outingResult: fakeResult(7, true, false) };
         const closed: AcademySessionExtra = { ...base, panel, outingResult: null };
         for (const [w, h] of [[390, 720], [1600, 816]]) {
-            const items = screenItems(withPopup, w, h);
-            const idxEv = items.findIndex((i) => i.k === 'button' && i.action === 'eventA');
-            const idxClose = items.findIndex((i) => i.k === 'button' && i.action === 'outingresult');
-            const idxHelp = items.findIndex((i) => i.k === 'button' && i.action === 'outinghelp');
-            assert.isTrue(idxEv >= 0 && idxClose > idxEv && idxHelp > idxEv, `${w}x${h} 季事件鈕在下、小視窗在上`);
-            const dim = items.findIndex((i, n) => n > idxEv && i.k === 'box' && i.style === 'panel');
-            assert.isTrue(dim > idxEv && dim < idxClose, `${w}x${h} 有整頁暗幕蓋住下層`);
+            const actions = screenItems(withPopup, w, h).flatMap((i) => (i.k === 'button' ? [i.action] : []));
+            assert.equals('outinghelp,outingresult', actions.join(','), `${w}x${h} 整頁只有？與收下`);
             const after = screenItems(closed, w, h);
             assert.isTrue(after.some((i) => i.k === 'button' && i.action === 'eventA'), `${w}x${h} 關閉後季事件面板仍在`);
             assert.isFalse(after.some((i) => i.k === 'button' && i.action === 'outingresult'));
         }
     });
 
-    suite.test('版面：直式與橫式（含小手機）元件都在面板內、互不重疊、字放得下', () => {
+    suite.test('版面：直式與橫式（含小手機）按鈕、文字、圖示都在安全區內、互不重疊、字放得下', () => {
         for (const [w, h] of [[360, 640], [720, 1280], [1280, 720], [640, 360], [390, 720], [1600, 816]]) {
             for (const n of [0, 3, 7]) {
                 for (const enc of [false, true]) {
                     for (const help of [false, true]) {
-                        const f = uxFrame(w, h);
-                        const items = screenItems({ ...baseExtra(), outingResult: fakeResult(n, enc, help) }, w, h);
-                        const at = items.findIndex((i) => i.k === 'box' && i.style === 'panel' && i.w >= f.safe.w - 0.01);
-                        const parts = items.slice(at + 2); // 暗幕與紙面之後的元件
-                        const paper = items[at + 1] as UxRect;
-                        assert.isTrue(inside(paper, f.safe), `${w}x${h} 面板在安全區內`);
+                        const view = screenView({ ...baseExtra(), outingResult: fakeResult(n, enc, help) });
+                        const screen = academySessionScreen(w, h, view);
                         const tag = `${w}x${h} n=${n} enc=${enc} help=${help}`;
+                        const parts = screen.items.filter((i) => i.k === 'button' || i.k === 'text' || i.k === 'icon');
                         parts.forEach((p, i) => {
-                            assert.isTrue(inside(p, paper), `${tag} 元件${i} 在面板內`);
+                            assert.isTrue(inside(p, screen.frame.safe), `${tag} 元件${i} 在安全區內`);
                             if (p.k === 'text' && p.wrap) assert.isTrue(uxFitText(p.text, p.w, p.h, p.size, p.size).fits, `${tag} 文字放得下: ${p.text.slice(0, 6)}`);
                         });
                         for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
@@ -312,7 +304,10 @@ function baseExtra(): AcademySessionExtra {
     };
 }
 
+function screenView(extra: AcademySessionExtra) {
+    return academySessionPageView({ seasonNo: 1, currentWeek: 1, mentorName: '郭嘉', dialogue: '', canTrain: true, canRest: true, extra }, lookup);
+}
+
 function screenItems(extra: AcademySessionExtra, w: number, h: number): UxItem[] {
-    const view = academySessionPageView({ seasonNo: 1, currentWeek: 1, mentorName: '郭嘉', dialogue: '', canTrain: true, canRest: true, extra }, lookup);
-    return academySessionScreen(w, h, view).items;
+    return academySessionScreen(w, h, screenView(extra)).items;
 }
