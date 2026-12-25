@@ -172,5 +172,11 @@
   "sortie.match.terrain.good": "Good: {0}",
   "sortie.match.terrain.bad": "Poor: {0}",
   "sortie.deck.full": "Deck full. Remove a card first.",
-  "sortie.deck.pickHint": "Tap card to add/remove; tag: why"
+  "sortie.deck.pickHint": "Tap card to add/remove; tag: why",
+  "sortie.deck.noRecommend": "No standout tally this battle",
+  "sortie.deck.troop.cavalry": "Cav",
+  "sortie.deck.troop.infantry": "Inf",
+  "sortie.deck.troop.pikeman": "Pike",
+  "sortie.deck.troop.shield": "Shield",
+  "sortie.deck.troop.archer": "Bow"
 }

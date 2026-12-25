@@ -172,5 +172,11 @@
   "sortie.match.terrain.good": "擅長{0}",
   "sortie.match.terrain.bad": "不擅長{0}",
   "sortie.deck.full": "卡組滿了，先點一張已選的拿出來",
-  "sortie.deck.pickHint": "點卡片放進或拿出；點角標看原因"
+  "sortie.deck.pickHint": "點卡片放進或拿出；點角標看原因",
+  "sortie.deck.noRecommend": "這場沒有特別推薦的虎符",
+  "sortie.deck.troop.cavalry": "騎",
+  "sortie.deck.troop.infantry": "步",
+  "sortie.deck.troop.pikeman": "槍",
+  "sortie.deck.troop.shield": "盾",
+  "sortie.deck.troop.archer": "弓"
 }

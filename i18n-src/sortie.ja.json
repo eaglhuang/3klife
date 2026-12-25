@@ -172,5 +172,11 @@
   "sortie.match.terrain.good": "{0}が得意",
   "sortie.match.terrain.bad": "{0}が苦手",
   "sortie.deck.full": "デッキが満杯。先に1枚外してください",
-  "sortie.deck.pickHint": "カードで出し入れ、角印で理由"
+  "sortie.deck.pickHint": "カードで出し入れ、角印で理由",
+  "sortie.deck.noRecommend": "今回おすすめの虎符はなし",
+  "sortie.deck.troop.cavalry": "騎",
+  "sortie.deck.troop.infantry": "歩",
+  "sortie.deck.troop.pikeman": "槍",
+  "sortie.deck.troop.shield": "盾",
+  "sortie.deck.troop.archer": "弓"
 }

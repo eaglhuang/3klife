@@ -827,6 +827,10 @@
     "sortie.pick.effect.commander",
     "ui.reward.grade.great",
     "ui.payroll.work.line",
-    "ui.payroll.work.event"
+    "ui.payroll.work.event",
+    "sortie.deck.troop.cavalry",
+    "sortie.deck.troop.pikeman",
+    "sortie.deck.troop.shield",
+    "sortie.deck.troop.archer"
   ]
 }
