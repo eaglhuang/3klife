@@ -10563,11 +10563,21 @@ export class LobbyScene extends Component {
         if (this._characterDs3Host) {
             this._characterDs3Host.node.active = false;
         }
+        // 名冊在詳情底下透明建好才收詳情，否則建列那段時間會露出大廳
+        let returning = false;
         panel.onRequestClose = async () => {
-            panel.hide();
-            if (!fromList) return;
-            await services().ui.open(UIID.GeneralList);
-            this._listPanel?.scrollToRow(listRow);
+            if (!fromList) { panel.hide(); return; }
+            if (returning) return;
+            returning = true;
+            try {
+                this._listPanel?.conceal();
+                await services().ui.open(UIID.GeneralList);
+                this._listPanel?.scrollToRow(listRow);
+            } finally {
+                this._listPanel?.revealNow();
+                panel.hide();
+                returning = false;
+            }
         };
         this._characterNavPool = navPool;
         panel.onRequestCycle = (step: number) => {

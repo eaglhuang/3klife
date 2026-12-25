@@ -11,7 +11,7 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources, Vec2 } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources, Vec2, Tween, UIOpacity } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
@@ -311,6 +311,22 @@ export class GeneralListComposite extends CompositePanel {
         if (row <= 0) return;
         this._listScroll()?.scrollToOffset(new Vec2(0, row * this._rowPitch()));
         this._loadVisibleAvatars();
+    }
+
+    /** 重開前先設成透明：列還沒建好時，底下的詳情頁照樣看得到 */
+    public conceal(): void {
+        this._opacity().opacity = 0;
+    }
+
+    /** 列建好後直接顯示，不走淡入（淡入期間會透出大廳） */
+    public revealNow(): void {
+        const opacity = this._opacity();
+        Tween.stopAllByTarget(opacity);
+        opacity.opacity = 255;
+    }
+
+    private _opacity(): UIOpacity {
+        return this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
     }
 
     /** Rotation while open: same data, filter, sort and retirement selection, back at the same top row */

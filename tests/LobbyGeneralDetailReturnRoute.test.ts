@@ -10,19 +10,21 @@ import { UIID } from '../assets/scripts/core/config/UIConfig';
 const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
 import { TestSuite, assert } from './TestRunner';
 
-async function openDetail(listOpen: boolean): Promise<{ log: string[]; back: () => Promise<void> }> {
+async function openDetail(listOpen: boolean, buildList: () => Promise<void> = async () => undefined): Promise<{ log: string[]; back: (times?: number) => Promise<void> }> {
     const log: string[] = [];
     let open = listOpen;
     const fakeUi = {
         isOpen: (id: UIID) => id === UIID.GeneralList && open,
         closeCurrentUI: async () => { open = false; log.push('closeList'); return true; },
-        open: async (id: UIID) => { open = id === UIID.GeneralList; log.push(`open:${id}`); return true; },
+        open: async (id: UIID) => { log.push(`open:${id}`); await buildList(); open = id === UIID.GeneralList; return true; },
     };
     const panel: Record<string, any> = { hide: () => { log.push('hideDetail'); }, onRequestClose: null };
     const scene = Object.create(LobbyScene.prototype) as Record<string, any>;
     scene._detailPanel = panel;
     scene._listPanel = {
         hide: () => undefined,
+        conceal: () => { log.push('conceal'); },
+        revealNow: () => { log.push('reveal'); },
         scrollRow: () => 7.5,
         scrollToRow: (row: number) => { log.push(`scroll:${row}`); },
     };
@@ -42,16 +44,30 @@ async function openDetail(listOpen: boolean): Promise<{ log: string[]; back: () 
     };
     await withUi(() => scene._openCharacterFormalPanel({ id: 'zhang-fei' }));
     log.length = 0;
-    return { log, back: () => withUi(() => panel.onRequestClose()) };
+    return { log, back: (times = 1) => withUi(async () => { await Promise.all(Array.from({ length: times }, () => panel.onRequestClose())); }) };
 }
 
 export function createLobbyGeneralDetailReturnRouteSuite(): TestSuite {
     const suite = new TestSuite('LobbyGeneralDetailReturnRoute（詳情返回路線 d-fix-1225）');
 
-    suite.test('名冊進詳情 → 返回：收詳情、重開名冊、回到原捲動位置', async () => {
+    suite.test('名冊進詳情 → 返回：重開名冊、回到原捲動位置，名冊畫好才收詳情', async () => {
         const { log, back } = await openDetail(true);
         await back();
-        assert.equals(`hideDetail,open:${UIID.GeneralList},scroll:7.5`, log.join(','));
+        assert.equals(`conceal,open:${UIID.GeneralList},scroll:7.5,reveal,hideDetail`, log.join(','));
+    });
+
+    suite.test('名冊還在建列時詳情不收（不露出大廳）；連按返回只開一次', async () => {
+        let seenWhileBuilding = '';
+        const holder: { log?: string[] } = {};
+        const { log, back } = await openDetail(true, async () => {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            seenWhileBuilding = holder.log!.join(',');
+        });
+        holder.log = log;
+        await back(2);
+        assert.equals(`conceal,open:${UIID.GeneralList}`, seenWhileBuilding);
+        assert.equals(1, log.filter((e) => e === 'hideDetail').length);
+        assert.equals(1, log.filter((e) => e.startsWith('open:')).length);
     });
 
     suite.test('其他入口進詳情 → 返回：只收詳情，不開名冊', async () => {
