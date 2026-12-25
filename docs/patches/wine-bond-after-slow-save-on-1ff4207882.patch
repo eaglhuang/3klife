@@ -1,0 +1,458 @@
+From aab03a1109f11757bd09fa0fca5b29416a118396 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:45:45 +0000
+Subject: [PATCH] =?UTF-8?q?feat(mercenary):=20=E5=90=8D=E9=85=92=E7=B5=90?=
+ =?UTF-8?q?=E7=BE=A9=E9=96=8B=E6=94=BE=E2=80=94=E2=80=94=E9=BB=9E=E6=95=B8?=
+ =?UTF-8?q?=E4=B8=8D=E8=B6=B3=E6=9C=89=E9=85=92=E6=99=82=E5=8F=AF=E6=8C=89?=
+ =?UTF-8?q?=EF=BC=8C=E7=A2=BA=E8=AA=8D=E5=BE=8C=E6=89=8D=E6=89=A3=E9=85=92?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts   | 18 ++--
+ assets/scripts/core/systems/MercenaryOath.ts  | 14 +++
+ .../core/systems/MercenaryPanelView.ts        | 22 ++++-
+ .../ui/core/MercenaryPanelController.ts       | 38 +++++---
+ assets/scripts/ui/scenes/LobbyScene.ts        | 23 ++++-
+ i18n-requests/cloud-c-wine-bond-1226.json     |  9 ++
+ tests/MercenaryPanelController.test.ts        |  6 +-
+ tests/MercenaryWineBond.test.ts               | 89 +++++++++++++++++++
+ tests/SlowSaveDoubleTapBond.test.ts           |  2 +-
+ 9 files changed, 193 insertions(+), 28 deletions(-)
+ create mode 100644 i18n-requests/cloud-c-wine-bond-1226.json
+ create mode 100644 tests/MercenaryWineBond.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ac69063aa..2c5f7740e 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -116,7 +116,7 @@ import { clampBondPoints } from '../systems/MercenaryOath';
+ import { bondMercenaryToRoster, rarityOfTemplate, statsOfTemplate, type RosterBondResult } from '../systems/MercenaryRoster';
+ import { BOND_POINT_COST } from '../systems/MercenaryBondPermanent';
+ import { DEFAULT_OATH_CONFIG, normalizeOathConfig, type OathConfig } from '../systems/OathConfig';
+-import { holdBanquet, planBondPayment, type BanquetResult } from '../systems/WineBanquet';
++import { holdBanquet, planBondPayment, type BanquetResult, type BondPayPlan } from '../systems/WineBanquet';
+ import {
+     swornBrothersOf,
+     nemesesOf,
+@@ -1887,18 +1887,24 @@ export class GameSession implements AcademyRecordPort {
+      * 結義入名冊：傭兵結義轉永久（好感滿 60 為門檻，扣結義點數）、寫入武將名冊、進入 30 天冷卻、移除欠薪紀錄，並自動存檔。
+      * 失敗時不改任何狀態。結義點數從 GCH-06 的餘額（bondPoints）扣除。
+      */
+-    public async bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
+-        return this._actionLock.run('bondMercenaryToRoster', () => this._bondMercenaryToRoster(uid, template), { ok: false, reason: 'busy' as const, pointsSpent: 0 });
++    public async bondMercenaryToRoster(uid: string, template: GeneralConfig, allowWine = true): Promise<RosterBondResult & { rosterAdded?: boolean }> {
++        return this._actionLock.run('bondMercenaryToRoster', () => this._bondMercenaryToRoster(uid, template, allowWine), { ok: false, reason: 'busy' as const, pointsSpent: 0 });
+     }
+ 
+-    private async _bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
++    /** 結義付款方案（只讀）；稀有度不明回 null */
++    public bondPaymentPlan(template: GeneralConfig): BondPayPlan | null {
++        const rarity = rarityOfTemplate(template);
++        return rarity ? planBondPayment(rarity, BOND_POINT_COST[rarity], this._bondPoints, this._inventory, this._oathConfig) : null;
++    }
++
++    private async _bondMercenaryToRoster(uid: string, template: GeneralConfig, allowWine: boolean): Promise<RosterBondResult & { rosterAdded?: boolean }> {
+         const mercenary = this._mercenaries.mercenaries.find((m) => m.uid === uid);
+         if (!mercenary) {
+             return { ok: false, reason: 'not-found', pointsSpent: 0 };
+         }
+         // 付款方案（點數或名酒，Q42 路線由 oath-config.json 決定）；稀有度不明時交給名冊計算回報 unknown-rarity
+-        const rarity = rarityOfTemplate(template);
+-        const plan = rarity ? planBondPayment(rarity, BOND_POINT_COST[rarity], this._bondPoints, this._inventory, this._oathConfig) : null;
++        const plan = this.bondPaymentPlan(template);
++        if (!allowWine && plan?.ok && plan.path === 'wine') return { ok: false, reason: 'insufficient-points', pointsSpent: 0 };
+         const payment = plan && plan.ok && plan.path === 'wine' ? { path: 'wine' as const, available: true }
+             : plan && !plan.ok && plan.reason === 'insufficient-wine' ? { path: 'wine' as const, available: false }
+                 : undefined;
+diff --git a/assets/scripts/core/systems/MercenaryOath.ts b/assets/scripts/core/systems/MercenaryOath.ts
+index cb03a95e8..e172b8395 100644
+--- a/assets/scripts/core/systems/MercenaryOath.ts
++++ b/assets/scripts/core/systems/MercenaryOath.ts
+@@ -84,6 +84,20 @@ export function oathText(lookup: OathTextLookup | undefined, key: OathTextKey, .
+     return found && found !== i18nKey ? fillOathArgs(found, args) : fillOathArgs(OATH_TEXTS[key], args);
+ }
+ 
++/** 名酒結義新增文案：主翻譯檔由翻譯管理者維護，鍵在 i18n-requests/cloud-c-wine-bond-1226.json */
++export const OATH_WINE_TEXTS = {
++    confirmWine: '要用掉 {0} 瓶{1}，將 {2} 納為永久武將？',
++    noteUseWine: '結義點數不足，可改用名酒結義',
++    noteNoWine: '名酒不足，無法結義',
++    bondButtonWine: '名酒結義（{0} 瓶）',
++} as const;
++
++export function oathWineText(lookup: OathTextLookup | undefined, key: keyof typeof OATH_WINE_TEXTS, ...args: Array<string | number>): string {
++    const i18nKey = `oath.${key}`;
++    const found = lookup ? lookup(i18nKey, ...args) : i18nKey;
++    return fillOathArgs(found && found !== i18nKey ? found : OATH_WINE_TEXTS[key], args);
++}
++
+ export type OathConditionId = 'trial' | 'affection' | 'points';
+ 
+ export interface OathCondition {
+diff --git a/assets/scripts/core/systems/MercenaryPanelView.ts b/assets/scripts/core/systems/MercenaryPanelView.ts
+index 467aea626..c1cef735c 100644
+--- a/assets/scripts/core/systems/MercenaryPanelView.ts
++++ b/assets/scripts/core/systems/MercenaryPanelView.ts
+@@ -9,10 +9,11 @@
+  * Unity 對照：像 Presenter 把 Model 轉成 Label 的 text 與 Button.interactable，畫面層不自己算。
+  */
+ import { BOND_POINT_COST, BondRarity } from './MercenaryBondPermanent';
++import type { BondPayPlan } from './WineBanquet';
+ import { canBondMercenary, MercenaryState, TRIAL_DAYS } from './MercenaryBond';
+ import { ILLUSTRATION_STAGE_MAX, ILLUSTRATION_STAGE_MIN } from './MercenaryIllustration';
+ import { AFFECTION_CAP } from './MercenaryAffection';
+-import { evaluateOath, oathConditionLines, oathText, SWORN_MORALE_BONUS, type OathTextLookup } from './MercenaryOath';
++import { evaluateOath, oathConditionLines, oathText, oathWineText, SWORN_MORALE_BONUS, type OathTextLookup } from './MercenaryOath';
+ 
+ export interface MercenaryPanelInput {
+     /** 原主名字（名牌用） */
+@@ -27,6 +28,10 @@ export interface MercenaryPanelInput {
+     lookup?: OathTextLookup;
+     /** 已結義後的義兄弟名字；尚未結義或沒有時為 null（PROG-2-10201） */
+     swornPartnerName?: string | null;
++    /** 目前的付款方案（點數或名酒）；沒給就只看點數 */
++    payment?: BondPayPlan | null;
++    /** 名酒顯示名（付款方案走名酒時用） */
++    wineName?: string;
+ }
+ 
+ export interface MercenaryPanelView {
+@@ -50,6 +55,10 @@ export interface MercenaryPanelView {
+     bondEnabled: boolean;
+     bondPointCost: number;
+     insufficientPoints: boolean;
++    /** 這次結義要用名酒付（按下後須先確認）；否則 null */
++    wine: { qty: number; confirmText: string } | null;
++    /** 名酒也不夠，按鈕停用的原因是缺酒 */
++    wineShort: boolean;
+ }
+ 
+ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input: Readonly<MercenaryPanelInput>): MercenaryPanelView {
+@@ -58,6 +67,10 @@ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input:
+     const bondable = canBondMercenary(state) && (state.affection ?? 0) >= AFFECTION_CAP;
+     const insufficient = bondable && input.bondPoints < cost;
+     const lookup = input.lookup;
++    const payment = bondable ? input.payment : null;
++    const wine = payment?.ok && payment.path === 'wine'
++        ? { qty: payment.qty, confirmText: oathWineText(lookup, 'confirmWine', payment.qty, input.wineName ?? '', input.generalName) }
++        : null;
+     const evaluation = evaluateOath(state, { cost, bondPoints: input.bondPoints, lookup });
+     let swornText: string | null = null;
+     if (state.status === 'Bonded' && input.swornPartnerName) {
+@@ -74,10 +87,13 @@ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input:
+         pointsText: oathText(lookup, 'points', input.bondPoints, cost),
+         conditionsText: oathConditionLines(evaluation),
+         swornText,
+-        confirmText: bondable ? oathText(lookup, 'confirm', cost, input.generalName) : null,
++        confirmText: wine ? wine.confirmText : bondable ? oathText(lookup, 'confirm', cost, input.generalName) : null,
+         farewellText: state.status === 'Expired' ? oathText(lookup, 'farewell', input.generalName) : null,
+-        bondEnabled: bondable && !insufficient,
++        bondEnabled: bondable && (payment ? payment.ok : !insufficient),
+         bondPointCost: cost,
+         insufficientPoints: insufficient,
++        wine,
++        // SSR／UR 才有名酒路線（oath-config.json highRarities）
++        wineShort: !!payment && !payment.ok && (input.rarity === 'SSR' || input.rarity === 'UR'),
+     };
+ }
+diff --git a/assets/scripts/ui/core/MercenaryPanelController.ts b/assets/scripts/ui/core/MercenaryPanelController.ts
+index 905a336bf..f9393297d 100644
+--- a/assets/scripts/ui/core/MercenaryPanelController.ts
++++ b/assets/scripts/ui/core/MercenaryPanelController.ts
+@@ -11,10 +11,11 @@
+  * Unity 對照：Presenter。Button onClick 只呼叫 select() / bond()，畫面層拿 getFlowView() 一次刷新。
+  */
+ import type { BondRarity } from '../../core/systems/MercenaryBondPermanent';
++import type { BondPayPlan } from '../../core/systems/WineBanquet';
+ import { MercenaryState } from '../../core/systems/MercenaryBond';
+ import { buildMercenaryPanelView, MercenaryPanelView } from '../../core/systems/MercenaryPanelView';
+ import { femalePoolHireLabel } from '../../core/systems/FemalePoolRefresh';
+-import { oathText, type OathTextLookup } from '../../core/systems/MercenaryOath';
++import { oathText, oathWineText, type OathTextLookup } from '../../core/systems/MercenaryOath';
+ import { buildMercenaryNameplateRows, MERC_PANEL_MAX_ROWS } from './MercenaryNameplateRows';
+ 
+ export { MERC_PANEL_MAX_ROWS };
+@@ -42,7 +43,11 @@ export interface MercenaryPanelDeps {
+     info: (state: Readonly<MercenaryState>) => MercenaryDisplayInfo;
+     bondPoints: () => number;
+     /** 結義：回傳是否成功；失敗時由畫面提示。 */
+-    bond: (uid: string) => Promise<boolean>;
++    bond: (uid: string, allowWine: boolean) => Promise<boolean>;
++    /** 付款方案與名酒顯示名；未提供時只看結義點數 */
++    payment?: (state: Readonly<MercenaryState>) => { plan: BondPayPlan | null; wineName: string };
++    /** 名酒付款前的確認窗：true＝確認 */
++    confirmWine?: (body: string) => Promise<boolean>;
+     /** 背包試用券數量；未提供時不顯示招募（PROG-2-1152） */
+     trialTickets?: () => number;
+     /** 用 1 張試用券招募試用傭兵：成功回傳武將名，失敗回傳 null */
+@@ -67,6 +72,10 @@ export class MercenaryPanelController {
+         return oathText(this._deps.lookup, key, ...args);
+     }
+ 
++    private _wine(key: Parameters<typeof oathWineText>[1], ...args: Array<string | number>): string {
++        return oathWineText(this._deps.lookup, key, ...args);
++    }
++
+     /** 傭兵列（最多 6 格）。 */
+     public rows(): MercenaryState[] {
+         return this._deps.mercenaries().slice(0, MERC_PANEL_MAX_ROWS);
+@@ -107,7 +116,10 @@ export class MercenaryPanelController {
+         const state = this.selected();
+         if (!state) return null;
+         const info = this._deps.info(state);
++        const pay = this._deps.payment?.(state);
+         return buildMercenaryPanelView(state, {
++            payment: pay?.plan,
++            wineName: pay?.wineName,
+             originalOwnerName: info.originalOwnerName,
+             generalName: info.generalName,
+             bondPoints: this._deps.bondPoints(),
+@@ -145,24 +157,22 @@ export class MercenaryPanelController {
+ 
+     private _bonding = false;
+ 
+-    /** 結義選中的傭兵；按鈕不可用或點數不足時只設提示，不呼叫 bond。 */
+-    public async bondSelected(): Promise<boolean> {
++    /** 結義選中的傭兵；按鈕不可用時只設提示，不呼叫 bond。回傳 null＝這一下什麼都沒做（上一次還沒做完、或確認窗按取消）。 */
++    public async bondSelected(): Promise<boolean | null> {
+         const state = this.selected();
+         const view = this.view();
+         if (!state || !view) return false;
+-        if (view.insufficientPoints) {
+-            this._notice = this._t('noteNoPoints');
+-            return false;
+-        }
+         if (!view.bondEnabled) {
+-            this._notice = this._t('noteNotReady');
++            this._notice = view.wineShort ? this._wine('noteNoWine') : this._t(view.insufficientPoints ? 'noteNoPoints' : 'noteNotReady');
+             return false;
+         }
+         // 上一次還沒做完：這一下什麼都不做，免得跳「無法結義」
+-        if (this._bonding) return false;
++        if (this._bonding) return null;
+         this._bonding = true;
+         try {
+-            const ok = await this._deps.bond(state.uid);
++            if (view.wine && !(await this._deps.confirmWine?.(view.wine.confirmText))) return null;
++            // 沒跳過確認就不准用酒：期間點數若變少，寧可失敗也不默默扣酒
++            const ok = await this._deps.bond(state.uid, view.wine !== null);
+             this._notice = ok ? null : this._t('noteBondFailed');
+             return ok;
+         } finally {
+@@ -188,8 +198,10 @@ export class MercenaryPanelController {
+             mercSworn: view?.swornText ?? '',
+             mercConfirm: view?.confirmText ?? '',
+             mercFarewell: view?.farewellText ?? '',
+-            mercNotice: this._notice ?? (view?.insufficientPoints ? this._t('noteNoPoints') : ''),
+-            btnMercBondLabel: view ? this._t('bondButton', view.bondPointCost) : this._t('bondButtonIdle'),
++            mercNotice: this._notice ?? (view?.wine && view.insufficientPoints ? this._wine('noteUseWine')
++                : view?.wineShort ? this._wine('noteNoWine')
++                    : view?.insufficientPoints ? this._t('noteNoPoints') : ''),
++            btnMercBondLabel: view?.wine ? this._wine('bondButtonWine', view.wine.qty) : view ? this._t('bondButton', view.bondPointCost) : this._t('bondButtonIdle'),
+             btnCloseLabel: this._t('close'),
+             btnMercHireLabel: this._t('hireButton', this._deps.trialTickets?.() ?? 0),
+             btnMercHireFemaleLabel: femalePool ? femalePoolHireLabel(femalePool.count, femalePool.remainingMs) : '',
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4f80a4666..7eace2ac3 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4408,11 +4408,29 @@ export class LobbyScene extends Component {
+                 };
+             },
+             bondPoints: () => services().session.bondPoints,
+-            bond: async (uid) => {
++            payment: (state) => {
++                const template = this._generals.find(g => g.id === state.generalId);
++                const plan = template ? services().session.bondPaymentPlan(template) : null;
++                const wineName = plan?.ok && plan.path === 'wine' ? services().i18n.t(`item.name.${plan.itemId}`, plan.itemId) : '';
++                return { plan, wineName };
++            },
++            confirmWine: (body) => new Promise<boolean>((resolve) => {
++                showConfirmModal(this.node, {
++                    touch: true,
++                    key: 'lobby.merc-bond-wine',
++                    title: this._oathText('panelTitle'),
++                    body,
++                    buttons: [
++                        { label: services().i18n.t('common.cancel', '取消'), onClick: () => resolve(false) },
++                        { label: services().i18n.t('common.confirm', '確認'), primary: true, onClick: () => resolve(true) },
++                    ],
++                });
++            }),
++            bond: async (uid, allowWine) => {
+                 const state = services().session.mercenaries.mercenaries.find(m => m.uid === uid);
+                 const template = this._generals.find(g => g.id === state?.generalId);
+                 if (!template) return false;
+-                const result = await services().session.bondMercenaryToRoster(uid, template);
++                const result = await services().session.bondMercenaryToRoster(uid, template, allowWine);
+                 return result.ok;
+             },
+             trialTickets: () => services().session.itemCount(ITEM_TRIAL_TICKET),
+@@ -5130,6 +5148,7 @@ export class LobbyScene extends Component {
+             const name = this._mercPanel.selectedGeneralName();
+             const generalId = this._mercPanel.selected()?.generalId;
+             const ok = await this._mercPanel.bondSelected();
++            if (ok === null) return;
+             if (!ok) {
+                 services().event.emit('SHOW_TOAST', { message: this._oathText('bondFailedToast'), duration: 2.5 });
+             } else if (name) {
+diff --git a/i18n-requests/cloud-c-wine-bond-1226.json b/i18n-requests/cloud-c-wine-bond-1226.json
+new file mode 100644
+index 000000000..cbfc1ad57
+--- /dev/null
++++ b/i18n-requests/cloud-c-wine-bond-1226.json
+@@ -0,0 +1,9 @@
++{
++  "task": "cloud-c-wine-bond-1226",
++  "requests": [
++    {"key": "oath.confirmWine", "zhTW": "要用掉 {0} 瓶{1}，將 {2} 納為永久武將？", "screen": "名酒結義確認窗內文", "maxWidth": 30, "note": "名酒結義確認窗內文；{0} 瓶數、{1} 酒名、{2} 武將名。"},
++    {"key": "oath.noteUseWine", "zhTW": "結義點數不足，可改用名酒結義", "screen": "傭兵面板提示", "maxWidth": 16, "note": "傭兵面板：點數不足但有名酒。"},
++    {"key": "oath.noteNoWine", "zhTW": "名酒不足，無法結義", "screen": "傭兵面板提示", "maxWidth": 10, "note": "傭兵面板：點數與名酒都不夠。"},
++    {"key": "oath.bondButtonWine", "zhTW": "名酒結義（{0} 瓶）", "screen": "傭兵面板結義鈕", "maxWidth": 10, "note": "用名酒付款時的結義鈕；{0} 瓶數。"}
++  ]
++}
+diff --git a/tests/MercenaryPanelController.test.ts b/tests/MercenaryPanelController.test.ts
+index 490a397e8..ce2a68393 100644
+--- a/tests/MercenaryPanelController.test.ts
++++ b/tests/MercenaryPanelController.test.ts
+@@ -59,7 +59,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
+             bondPoints: () => 10,
+             bond: async () => { called = true; return true; },
+         }));
+-        assert.isFalse(await controller.bondSelected());
++        assert.equals(false, await controller.bondSelected());
+         assert.isFalse(called);
+         assert.equals('結義點數不足', controller.getFlowView().texts.mercNotice);
+         assert.isTrue(controller.getFlowView().actives.mercNotice);
+@@ -69,7 +69,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
+         const controller = new MercenaryPanelController(makeDeps({
+             mercenaries: () => [{ ...TRIAL, daysLeft: 2, bond: 4 }],
+         }));
+-        assert.isFalse(await controller.bondSelected());
++        assert.equals(false, await controller.bondSelected());
+         assert.equals('尚未滿足結義條件，請看條件清單', controller.getFlowView().texts.mercNotice);
+     });
+ 
+@@ -78,7 +78,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
+         const controller = new MercenaryPanelController(makeDeps({
+             bond: async (uid) => { seen.push(uid); return true; },
+         }));
+-        assert.isTrue(await controller.bondSelected());
++        assert.equals(true, await controller.bondSelected());
+         assert.equals('m1', seen[0]);
+         assert.isFalse(controller.getFlowView().actives.mercNotice);
+     });
+diff --git a/tests/MercenaryWineBond.test.ts b/tests/MercenaryWineBond.test.ts
+new file mode 100644
+index 000000000..60aebc686
+--- /dev/null
++++ b/tests/MercenaryWineBond.test.ts
+@@ -0,0 +1,89 @@
++// 名酒結義開放：點夠／點不夠有酒／點不夠沒酒／確認窗取消／慢速存檔連點
++import { TestSuite, assert } from './TestRunner';
++import { MercenaryPanelController } from '../assets/scripts/ui/core/MercenaryPanelController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { MercenaryState } from '../assets/scripts/core/systems/MercenaryBond';
++import { slowSaveRig } from './helpers/slowSaveRig';
++
++const WINE = 'ITEM_WINE_DUKANG';
++const template = { id: 'h-wine', name: '名酒客', gender: '男', rarityTier: 'epic', str: 70, int: 60, hp: 100 } as unknown as GeneralConfig;
++
++async function setup(points: number, bottles: number, answer = true) {
++    const rig = slowSaveRig();
++    rig.session.startNewGame(7);
++    if (bottles > 0) await rig.api.cmd('item.grant', { itemId: WINE, qty: bottles, source: 'REWARD' });
++    const merc: MercenaryState = { uid: 'merc-1', daysLeft: 0, bond: 6, affection: 60, status: 'Trial', generalId: template.id };
++    const s = rig.session as any;
++    s._mercenaries = { ...s._mercenaries, mercenaries: [merc] };
++    s._bondPoints = points;
++    const prompts: string[] = [];
++    const panel = new MercenaryPanelController({
++        mercenaries: () => rig.session.mercenaries.mercenaries,
++        info: () => ({ originalOwnerName: '舊主', generalName: template.name!, rarity: 'SSR' }),
++        bondPoints: () => rig.session.bondPoints,
++        payment: () => ({ plan: rig.session.bondPaymentPlan(template), wineName: '杜康佳釀' }),
++        confirmWine: async (body) => { prompts.push(body); return answer; },
++        bond: async (uid, allowWine) => (await rig.session.bondMercenaryToRoster(uid, template, allowWine)).ok,
++    });
++    const status = () => rig.session.mercenaries.mercenaries[0].status;
++    return { rig, panel, prompts, status, bottles: () => rig.session.itemCount(WINE) };
++}
++
++export function createMercenaryWineBondSuite(): TestSuite {
++    const suite = new TestSuite('名酒結義開放');
++
++    suite.test('點數足夠：不跳確認、扣點不扣酒', async () => {
++        const t = await setup(9999, 2);
++        assert.equals(true, await t.panel.bondSelected());
++        assert.equals(0, t.prompts.length);
++        assert.equals(2, t.bottles());
++        assert.equals('Bonded', t.status());
++    });
++
++    suite.test('點數不足有名酒：按鈕可按，確認後扣酒結義', async () => {
++        const t = await setup(0, 2);
++        const view = t.panel.getFlowView();
++        assert.isTrue(view.enabled.btnMercBond);
++        assert.equals('名酒結義（2 瓶）', view.texts.btnMercBondLabel);
++        assert.equals('結義點數不足，可改用名酒結義', view.texts.mercNotice);
++        assert.equals(true, await t.panel.bondSelected());
++        assert.equals('要用掉 2 瓶杜康佳釀，將 名酒客 納為永久武將？', t.prompts.join('|'));
++        assert.equals(0, t.bottles());
++        assert.equals('Bonded', t.status());
++    });
++
++    suite.test('點數不足沒有名酒：按鈕停用並說明原因', async () => {
++        const t = await setup(0, 1);
++        const view = t.panel.getFlowView();
++        assert.isFalse(view.enabled.btnMercBond);
++        assert.equals('名酒不足，無法結義', view.texts.mercNotice);
++        assert.equals(false, await t.panel.bondSelected());
++        assert.equals(0, t.prompts.length);
++        assert.equals(1, t.bottles());
++    });
++
++    suite.test('確認窗按取消：不扣酒、不結義，回 null', async () => {
++        const t = await setup(0, 2, false);
++        assert.equals(null, await t.panel.bondSelected());
++        assert.equals(2, t.bottles());
++        assert.equals('Trial', t.status());
++    });
++
++    suite.test('沒經過確認不准用酒', async () => {
++        const t = await setup(0, 2);
++        assert.isFalse((await t.rig.session.bondMercenaryToRoster('merc-1', template, false)).ok);
++        assert.equals(2, t.bottles());
++    });
++
++    suite.test('慢速存檔中連點：只問一次、只扣一次', async () => {
++        const t = await setup(0, 4);
++        const save = t.rig.startSlowSave();
++        const results = await Promise.all([t.panel.bondSelected(), t.panel.bondSelected()]);
++        await save;
++        assert.equals('true,null', results.map(String).join(','));
++        assert.equals(1, t.prompts.length);
++        assert.equals(2, t.bottles());
++    });
++
++    return suite;
++}
+diff --git a/tests/SlowSaveDoubleTapBond.test.ts b/tests/SlowSaveDoubleTapBond.test.ts
+index 5026c9b52..e3c49a353 100644
+--- a/tests/SlowSaveDoubleTapBond.test.ts
++++ b/tests/SlowSaveDoubleTapBond.test.ts
+@@ -56,7 +56,7 @@ export function createSlowSaveDoubleTapBondSuite(): TestSuite {
+             _deps: { bond: () => { calls++; return new Promise<boolean>((done) => { release = done; }); } },
+         });
+         const first = panel.bondSelected();
+-        assert.isFalse(await panel.bondSelected());
++        assert.equals(null, await panel.bondSelected(), '回 null，大廳不跳失敗提示');
+         assert.equals(null, panel._notice);
+         assert.equals(1, calls);
+         release(true);
+-- 
+2.43.0
+
