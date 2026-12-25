@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
 import { createMotionState, tickChat, type MotionField, type MotionPerson } from '../assets/scripts/ui/life/LifeStreetMotion';
-import { itemsAt, miniBeats, periodOfSlot, pickMini, pickTimedMini, pickWorkMini, timedItemsAt, poseAt, weatherPoolOf, type MiniBeat, type MiniFile, type MiniItem } from '../assets/scripts/ui/life/LifeMiniModel';
+import { itemsAt, miniBeats, periodOfSlot, pickMini, dueHabit, habitIdentityOf, habitsOf, pickTimedMini, pickWorkMini, timedItemsAt, poseAt, weatherPoolOf, type MiniBeat, type MiniFile, type MiniItem } from '../assets/scripts/ui/life/LifeMiniModel';
 
 const file = JSON.parse(fs.readFileSync('assets/resources/data/life-mini-interactions.json', 'utf8')) as MiniFile;
 const OPS = ['in', 'fwd', 'ret', 'chase', 'leave', 'back', 'face', 'hop', 'hop2', 'squash', 'stretch', 'sway', 'spin', 'still', 'crouch', 'rise'];
@@ -120,6 +120,50 @@ export function createLifeMiniModelSuite(): TestSuite {
         const last: Record<string, number> = { job_inn_1: 0, job_inn_2: 0 };
         assert.equals(null, pick(one, 89, last));
         assert.isTrue(!!pick(one, 90, last));
+    });
+
+    suite.test('習慣 30 個：id、間隔、略過狀況、合法動作、零台詞零圖示；四型對得到 20 個性', () => {
+        assert.equals(Array.from({ length: 30 }, (_, n) => `hab_${n < 9 ? '0' : ''}${n + 1}`).join(), file.habits.map((h) => h.id).join());
+        assert.equals('45,35,40,40,30,40,45,35,40,50,25,35,30,30,45,20,25,35,35,40,35,25,30,40,45,40,35,30,40,25', file.habits.map((h) => h.intervalSec).join());
+        const names = Object.values(file.habitTypes).reduce((l: string[], n) => l.concat(n), []);
+        assert.equals(20, new Set(names).size);
+        names.forEach((n) => assert.isTrue(file.habits.some((h) => h.bind === n), n));
+        file.habits.forEach((h) => {
+            assert.isTrue(h.skip.length > 0, h.id);
+            assert.equals(3, h.beats.length, h.id);
+            h.beats.forEach((b) => {
+                b.a.forEach((op) => assert.isTrue(OPS.indexOf(op) >= 0, `${h.id} ${op}`));
+                assert.equals('', b.b.join() + b.ia + b.ib, h.id);
+            });
+        });
+    });
+
+    suite.test('習慣：身分判定；女性與學生只用五種動作', () => {
+        const base = { id: 'x', personality: 'Brave' as const, age: 30 };
+        assert.equals('lord', habitIdentityOf({ ...base, id: 'liu-bei' }, file.habitLords));
+        assert.equals('elder', habitIdentityOf({ ...base, age: 60 }, file.habitLords));
+        assert.equals('healer', habitIdentityOf({ ...base, skills: { decoction: 3 } }, file.habitLords));
+        assert.equals('warrior', habitIdentityOf({ ...base, role: 'Combat' }, file.habitLords));
+        assert.equals(null, habitIdentityOf(base, file.habitLords));
+        ['a', 'b', 'c', 'd', 'e'].forEach((id) => (['Loyal', 'Brave', 'Wise', 'Playful'] as const).forEach((personality) => {
+            habitsOf(file, { id, personality, female: true }).forEach((h) => h.beats.forEach((b) =>
+                b.a.forEach((op) => assert.isTrue(['still', 'sway', 'squash', 'stretch', 'hop'].indexOf(op) >= 0, `${h.id} ${op}`))));
+        }));
+    });
+
+    suite.test('習慣：照 intervalSec；略過狀況、旁人與地點不符就不做', () => {
+        const of = (id: string) => file.habits.filter((h) => h.id === id);
+        const run = (id: string, now: number, due: Record<string, number>, facts: string[] = [], spots: string[] = [], near = false) =>
+            dueHabit(of(id), 'p', new Set(facts) as Set<never>, new Set(spots), near, now, due, () => 1);
+        const due: Record<string, number> = {};
+        assert.equals(null, run('hab_16', 0, due));
+        assert.equals(null, run('hab_16', 19, due));
+        assert.equals('hab_16', run('hab_16', 20, due)!.id);
+        assert.equals(null, run('hab_16', 20, due, ['praying']));
+        assert.equals(null, run('hab_19', 100, { 'p|hab_19': 0 }));
+        assert.equals('hab_19', run('hab_19', 100, { 'p|hab_19': 0 }, [], [], true)!.id);
+        assert.equals(null, run('hab_13', 100, { 'p|hab_13': 0 }));
+        assert.equals('hab_13', run('hab_13', 100, { 'p|hab_13': 0 }, [], ['mkt_tavern'])!.id);
     });
 
     return suite;
