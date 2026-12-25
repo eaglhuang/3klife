@@ -134,9 +134,6 @@ interface EventRun {
 /** 特寫收場淡出、一般畫面淡回的毫秒 */
 const EVENT_FADE_MS = 300;
 const UI_EVENT_TEXTS: Readonly<Record<string, string>> = {
-    'event_show.date': '第 {year} 年・{season}',
-    'event_show.title': '{city}・{kind}',
-    'event_show.hint': '點一下繼續',
     'event_show.stamp.taken': '易主',
     'event_show.stamp.win': '得勝',
     'event_show.stamp.lose': '退兵',
@@ -152,8 +149,9 @@ const CREAM = new Color(255, 244, 220, 255);
 const BROWN = new Color(70, 52, 36, 245);
 const GOLD = new Color(214, 188, 128, 255);
 
-function t(key: string): string {
-    return tr(key, UI_TEXTS[key] ?? UI_EVENT_TEXTS[key] ?? PARADE_TEXTS[key] ?? key);
+/** fallback：呼叫處直接寫的繁中後備（缺鍵守門看得到） */
+function t(key: string, fallback?: string): string {
+    return tr(key, fallback ?? UI_TEXTS[key] ?? UI_EVENT_TEXTS[key] ?? PARADE_TEXTS[key] ?? key);
 }
 
 /** 物價貨名（繁中）；查不到回 ''，句子就用不帶貨名的版本 */
@@ -469,8 +467,8 @@ export class SeasonParadeLayer {
         const stamp = eventShowStamp(e.kind, e.outcome);
         const from = item.from ? this._point(item.from) : null;
         return {
-            date: year === null ? season : fill(t('event_show.date'), { year, season }),
-            title: fill(t('event_show.title'), { city, kind: tr(kindKey(titleKind), kindText(titleKind)) }),
+            date: year === null ? season : fill(t('event_show.date', '第 {year} 年・{season}'), { year, season }),
+            title: fill(tr('event_show.title', '{city}・{kind}'), { city, kind: tr(kindKey(titleKind), kindText(titleKind)) }),
             actor,
             opponent,
             from,
@@ -551,7 +549,7 @@ export class SeasonParadeLayer {
         const hint = mk(ui, 'event_hint');
         hint.setScale(u, u, 1);
         hint.setPosition(0, -f.H / 2 + 24 * u, 0);
-        label(hint, t('event_show.hint'), 14, 0, 0, CREAM);
+        label(hint, t('event_show.hint', '點一下繼續'), 14, 0, 0, CREAM);
         const step = currentEventShowStep(run.state);
         if (step) run.view.enter(step);
         this._applyEventFrame(run);
