@@ -11,7 +11,7 @@
  * - 選項 bonusOption（10 則，需個性或關係）：既有機制沒有個性／關係，未實作。
  * - 原文沒有選項字，選項文字為「以{屬性}應對」模板，走翻譯鍵。
  * 文字走翻譯鍵（ui.outing.region.<地區>.<事件>.title／.desc／.opt_<選項>／.opt_<選項>_ok／_ng），中文為保底。
- * 目的地對應（1225 總PM裁定）：冀州（平原）→徐州、涼州（馬市）→洛陽，為地形最接近的現有目的地；顯示文字不出現原地區名，地區原名只留在 zoneName 欄位。
+ * 目的地名就是事件所在地區（冀州、涼州），不另對應到別的地名（避免事件內容與地名錯配）。
  */
 import { OutingCard, OutingCardPool, OutingFamily, OutingRole } from './OutingCardPool';
 
@@ -61,7 +61,7 @@ export interface RegionSpec {
 
 export const OUTING_REGIONS: readonly RegionSpec[] = [
     {
-        regionId: 'jz', zoneName: '冀州', placeName: '徐州',
+        regionId: 'jz', zoneName: '冀州', placeName: '冀州',
         events: [
             { id: 'e01', src: 'patrol_jz_01', family: 'H', role: 'single',
                 title: '麥田裡的懶惰看守', desc: '巡視麥田時兩名看守倚著草垛打瞌睡，腦袋一點一點，旁邊麻雀滿地跳。',
@@ -256,7 +256,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
         ],
     },
     {
-        regionId: 'lz', zoneName: '涼州', placeName: '洛陽',
+        regionId: 'lz', zoneName: '涼州', placeName: '涼州',
         events: [
             { id: 'e01', src: 'patrol_lz_01', family: 'H', role: 'single',
                 title: '烈馬受驚亂竄', desc: '市集邊一匹烈馬受驚，眾人四散躲避，場中一團亂。',
