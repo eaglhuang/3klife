@@ -1,0 +1,161 @@
+// @spec-source → 規格-武將圖統一讀取器-1225（防呆測試）
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { TestSuite, assert } from './TestRunner';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { GeneralArt, GeneralArtSlot, type GeneralArtResult } from '../assets/scripts/ui/core/GeneralArt';
+
+const ROOT = path.resolve(__dirname, '..');
+const SCRIPTS = path.join(ROOT, 'assets/scripts');
+/** 讀取器本身：只有這些檔可以寫武將圖路徑 */
+const READER_FILES = new Set([
+    'core/systems/GeneralArtPaths.ts',
+    'ui/core/GeneralArt.ts',
+    'ui/core/GeneralAvatarLoader.ts',
+    'ui/components/GeneralArtView.ts',
+]);
+
+function pathMentions(dir: string = SCRIPTS, out: Record<string, number> = {}): Record<string, number> {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) { pathMentions(full, out); continue; }
+        if (!entry.name.endsWith('.ts')) continue;
+        const rel = path.relative(SCRIPTS, full).replace(/\\/g, '/');
+        if (READER_FILES.has(rel)) continue;
+        const count = fs.readFileSync(full, 'utf8').split('sprites/generals').length - 1;
+        if (count) out[rel] = count;
+    }
+    return out;
+}
+
+function manifestTool(): {
+    scanGeneralArt(resDir?: string, config?: Record<string, string[]>): { kinds: Record<string, string[]>; duplicates: Array<{ kind: string; stem: string }> };
+    renderManifest(kinds: Record<string, string[]>): string;
+    OUT: string;
+} {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('../tools_node/build-general-art-manifest.js');
+}
+
+/** 換掉 ResourceManager 的載入（資料檔仍讀真的），跑完一定還原。 */
+async function withFakeResource(
+    existing: Set<string>,
+    manifest: () => unknown,
+    run: (loaded: string[], released: string[]) => Promise<void>,
+): Promise<void> {
+    const resource = services().resource as any;
+    const original = { json: resource.loadJson, frame: resource.loadSpriteFrame, release: resource.releaseAsset };
+    const loaded: string[] = [];
+    const released: string[] = [];
+    resource.loadJson = async (p: string) => (p === 'data/general-art-manifest'
+        ? manifest()
+        : JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources', `${p}.json`), 'utf8')));
+    resource.loadSpriteFrame = async (p: string) => {
+        loaded.push(p);
+        if (!existing.has(p)) throw new Error(`missing ${p}`);
+        return { path: p };
+    };
+    resource.releaseAsset = (p: string) => { released.push(p); };
+    GeneralArt.resetForTest();
+    try {
+        await run(loaded, released);
+    } finally {
+        resource.loadJson = original.json;
+        resource.loadSpriteFrame = original.frame;
+        resource.releaseAsset = original.release;
+        GeneralArt.resetForTest();
+    }
+}
+
+const SILHOUETTES = ['sprites/ui_avatars/unknown_avatar_m', 'sprites/ui_avatars/unknown_avatar_f'];
+const REAL_BUST = 'sprites/generals/bust/cao_cao_bust';
+const REAL_FULL = 'sprites/generals/cao_cao_portrait';
+
+export function createGeneralArtSuite(): TestSuite {
+    const suite = new TestSuite('GeneralArt');
+
+    suite.test('讀取器以外的 sprites/generals 路徑：待搬名單只能減不能增', () => {
+        const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools_node/general-art-migration-baseline.json'), 'utf8')).files as Record<string, number>;
+        const grown = Object.entries(pathMentions()).filter(([file, n]) => n > (baseline[file] ?? 0))
+            .map(([file, n]) => `${file} ${baseline[file] ?? 0}→${n}`);
+        assert.equals('', grown.join('、'), `請改用 GeneralArt.load／GeneralArtView：${grown.join('、')}`);
+    });
+
+    suite.test('圖資料夾沒有同一武將同一種兩個檔，清單與資料夾一致', () => {
+        const tool = manifestTool();
+        const scan = tool.scanGeneralArt();
+        assert.equals('', scan.duplicates.map((d) => `${d.kind}:${d.stem}`).join(','));
+        assert.isTrue(scan.kinds.full.length > 100, '掃得到立繪');
+        assert.equals(tool.renderManifest(scan.kinds), fs.readFileSync(tool.OUT, 'utf8').replace(/\r\n/g, '\n'),
+            '清單過期：node tools_node/build-general-art-manifest.js');
+    });
+
+    suite.test('掃描抓得到重複檔，通用替身不算武將', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'general-art-'));
+        try {
+            fs.mkdirSync(path.join(dir, 'bust'));
+            for (const f of ['a_b_bust.png', 'a_b_bust.jpg', 'generic_bust.png']) fs.writeFileSync(path.join(dir, 'bust', f), '');
+            const scan = manifestTool().scanGeneralArt(dir, { bust: ['bust/{file}_bust'] });
+            assert.equals('a_b', scan.kinds.bust.join(','));
+            assert.equals('bust:a_b', scan.duplicates.map((d) => `${d.kind}:${d.stem}`).join(','));
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    suite.test('沒圖回暫代像且有名字；清單補上圖後同一呼叫改回正式圖', async () => {
+        let kinds: Record<string, string[]> = { bust: [] };
+        const files = new Set([...SILHOUETTES]);
+        await withFakeResource(files, () => ({ kinds }), async (loaded) => {
+            const before = await GeneralArt.load('cao-cao', 'bust');
+            assert.isTrue(before.isPlaceholder);
+            assert.equals('sprites/ui_avatars/unknown_avatar_m', before.path);
+            assert.isFalse(loaded.includes(REAL_BUST), '清單沒有就不去試');
+            assert.equals('曹操', await GeneralArt.rawName('cao-cao'));
+
+            kinds = { bust: ['cao_cao'] };
+            files.add(REAL_BUST);
+            GeneralArt.resetForTest();
+            const after = await GeneralArt.load('cao-cao', 'bust');
+            assert.isFalse(after.isPlaceholder);
+            assert.equals(REAL_BUST, after.path);
+        });
+    });
+
+    suite.test('沒半身時預設不借全身；fallbackToFull 才改用全身', async () => {
+        await withFakeResource(new Set([...SILHOUETTES, REAL_FULL]), () => ({ kinds: { full: ['cao_cao'] } }), async () => {
+            assert.isTrue((await GeneralArt.load('cao-cao', 'bust')).isPlaceholder);
+            const fallback = await GeneralArt.load('cao-cao', 'bust', { fallbackToFull: true });
+            assert.isFalse(fallback.isPlaceholder);
+            assert.equals('full', fallback.sourceKind);
+        });
+    });
+
+    suite.test('清單讀不到時直接試路徑', async () => {
+        await withFakeResource(new Set([REAL_BUST]), () => null, async () => {
+            assert.equals(REAL_BUST, (await GeneralArt.load('cao-cao', 'bust')).path);
+        });
+    });
+
+    suite.test('快速切換 A→B：A 較晚回來也只留 B，過期與換掉的圖都歸還', async () => {
+        const pending: Record<string, (r: GeneralArtResult) => void> = {};
+        const released: string[] = [];
+        const slot = new GeneralArtSlot({
+            load: (id: string) => new Promise<GeneralArtResult>((resolve) => { pending[id] = resolve; }),
+            release: (r) => { if (r?.path) released.push(r.path); },
+        });
+        const result = (p: string): GeneralArtResult => ({ frame: null, isPlaceholder: false, path: p });
+        const a = slot.request('a', 'bust');
+        const b = slot.request('b', 'bust');
+        pending.b(result('B'));
+        pending.a(result('A'));
+        assert.isTrue((await a) === null);
+        assert.equals('B', (await b)?.path);
+        assert.equals('A', released.join(','));
+        slot.clear();
+        assert.equals('A,B', released.join(','));
+    });
+
+    return suite;
+}
