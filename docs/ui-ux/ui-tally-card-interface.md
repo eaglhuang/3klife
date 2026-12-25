@@ -1,7 +1,7 @@
 <!-- doc_id: doc_other_4293 -->
-# 共用虎符卡接口草稿（v0.1）
+# 共用虎符卡接口（v0.2）
 
-- 狀態：**草稿，等 UIUX專家審**，審過才寫程式。任務卡 PROG-2-12785。
+- 狀態：接口已由 UIUX專家審過，元件已寫好並有邏輯測試。**外觀還沒有直橫實拍，也還沒有畫面接用**。任務卡 PROG-2-12785。
 - 日期：2026-12-25。盤點基底：`17a9900f8a`。
 - 依據：使用者裁定「全遊戲兵種卡都用戰場的標準虎符卡畫法」。共通規則沿用 [ui-kit-interface.md](ui-kit-interface.md)：輸入是資料、輸出是事件，文字傳翻譯鍵。
 
@@ -27,110 +27,44 @@
 
 ## 2. 型別
 
-```ts
-export type TallyCardSize = 'hand' | 'cell' | 'large';
-export type TallyRarity = 'R' | 'SR' | 'SSR' | 'UR';
-
-export type TallyOwnership =
-    | { kind: 'owned'; count: number }
-    /** 沒有就要說怎麼取得 */
-    | { kind: 'unowned'; howTo: UiText };
-
-export type TallyCardState =
-    | { kind: 'normal' }
-    | { kind: 'locked'; reason: UiText }
-    /** 有這張卡但現在不能用：兵不夠、糧不夠、名額滿。short 是角上短字 */
-    | { kind: 'unavailable'; short: UiText; reason: UiText };
-
-export interface TallyMatchup {
-    kind: 'recommended' | 'advantage' | 'disadvantage';
-    /** 一行原因，例如「剋制敵方騎兵」 */
-    reason: UiText;
-}
-
-export interface TallyCardView {
-    /** 列表內唯一；同名卡可有多張 */
-    id: string;
-    name: UiText;
-    /** 沿用戰場的兵種代號，圖示與單字由元件查 */
-    troopType: string;
-    rarity: TallyRarity;
-    /** 1～5，超過該稀有度上限會截掉 */
-    stars: number;
-    ownership: TallyOwnership;
-    /** 卡圖代號；不給或載不到就用暫代卡圖 */
-    artId?: string;
-    /** 不給＝normal */
-    state?: TallyCardState;
-    selected?: boolean;
-    matchup?: TallyMatchup;
-    /** 出戰中 */
-    deployed?: boolean;
-    /** 灌注等級：5 銀章、8 金章 */
-    infuseLevel?: number;
-    ownerName?: UiText;
-    cost?: { troops?: number; food?: number };
-    badge?: { kind: 'dot' } | { kind: 'count'; value: number };
-}
-
-export type TallyCardEvent =
-    | { type: 'press'; id: string }
-    | { type: 'longPress'; id: string }
-    /** 只有 draggable 時發；拖曳本體由畫面自己做 */
-    | { type: 'dragStart'; id: string; x: number; y: number }
-    | { type: 'blocked'; id: string; why: 'locked' | 'unowned' | 'unavailable'; reason: UiText };
-
-export interface TallyCardOptions { size: TallyCardSize; draggable?: boolean }
-
-export interface TallyFilterOption { id: string; text: UiText; count: number; troopType?: string }
-export interface TallyFilterGroup { id: string; options: TallyFilterOption[]; selected: string }
-
-export interface TallyCardListView {
-    /** 換了代號才回到頂端；同代號更新資料會留在原位置 */
-    key: string;
-    size: 'cell' | 'large';
-    /** 已經篩好、排好的結果 */
-    cards: TallyCardView[];
-    filters?: TallyFilterGroup[];
-    empty: UiEmptyView;
-}
-export type TallyCardListEvent =
-    | TallyCardEvent
-    | { type: 'filter'; group: string; option: string }
-    | UiButtonEvent;
-```
+型別以 [UiTallyTypes.ts](../../assets/scripts/ui/kit/UiTallyTypes.ts) 為準，本文不重抄。
 
 呼叫：`mountTallyCard(parent, view, options, onEvent)`、`mountTallyCardList(parent, view, onEvent)`，都回傳 `UiHandle`，單張另有 `place(x, y, 寬)`，高度依比例算。
 
 ## 3. 規則
 
 1. **稀有度與等階**：`rarity` 決定右上字章；外框七階由元件拿 `rarity`＋`stars` 查現有規則表，各組不傳外框顏色。
-2. **比例固定 287:142**，三種尺寸同一張臉，只差顯示哪些欄位。
+2. **比例固定 287:142**，只有窄版 `slot` 是直式。四種尺寸差在顯示哪些欄位。
 
 | 尺寸 | 直拿寬 × 高（css px） | 顯示 |
 |---|---|---|
 | `hand` 手牌 | 由戰場版面給 | 兵種章、名稱、稀有度、兵糧、短字 |
 | `cell` 卡組格 | 168 × 83，一排兩張 | 加星級、數量、角標 |
+| `slot` 編制卡組窄版 | 80 × 112，一排四張 | 外框、稀有度、星、名稱、角標、狀態短字 |
 | `large` 圖鑑大卡 | 343 × 170 | 全部，含持有者與原因 |
 
 3. **狀態**：鎖定＝鎖頭加原因；未擁有＝卡圖變剪影、看得到名稱與取得方式；不能用＝變暗加短字。選中可與任何狀態並存，用外框加勾，不只換顏色。
 4. **按到鎖定、未擁有、不能用的卡**發 `blocked` 並帶原因；圖鑑要看詳情就照樣開。
 5. **角標三種**：推薦、優勢、劣勢，圖形不同並附文字，不只靠顏色。一張卡只掛一個。元件不算相剋，由畫面傳入。
-6. **一行原因**在 `large` 直接寫在卡上；`cell` 寫在卡下方，該列因此加高 20 css px；`hand` 只掛角標，長按看原因。
+6. **一行原因**在 `large` 直接寫在卡上；`cell` 寫在卡下方，該列因此加高 20 css px；`hand`、`slot` 只掛角標，長按看原因（`slot` 太窄，角標只有圖形沒有字）。
 7. **缺圖**：用共用暫代卡圖，卡名照樣在。玩家畫面不寫「占位圖」；缺圖清單只進開發紀錄。
 8. **數量**：1 張不寫，2 張以上寫「×N」。
-9. **列表**：只畫看得到的卡，捲出去的回收再用；圖離開畫面就歸還。篩選列固定在上方可左右滑，按了只發事件，篩選與排序由畫面做完再傳回來。
+9. **列表**：只畫看得到的卡，捲出去的回收再用；卡片換圖或列表關掉時歸還舊圖。篩選列固定在上方可左右滑，按了只發事件，篩選與排序由畫面做完再傳回來。
 10. **不顯示總戰力**，接口也沒有這一欄。
 
 ## 4. 測試與驗收
 
 - 邏輯測試：三尺寸欄位取捨、七階外框對應、`blocked` 三種原因、星數截斷、更新資料後捲動位置、300 張時同時存在的卡節點數。
-- 展示頁：三尺寸 × 一般／選中／鎖定／未擁有／不能用／缺圖／長英文，直橫各一。
+- 展示頁：四尺寸 × 一般／選中／鎖定／未擁有／不能用／缺圖／長英文，直橫各一。
 
-## 5. 請專家裁定
+## 5. 專家裁定（2026-12-25）
 
-| 問題 | 建議 |
+| 問題 | 裁定 |
 |---|---|
-| 圖鑑大卡要不要改直式大圖 | 先維持橫式同比例，與戰場一致；直式等七階外框美術到位再議 |
-| 七階外框正式圖 | 排美術，每階一張可拉伸的框，補圖不必改接口 |
-| 換的順序 | 出征選卡 → 虎符總覽 → 兵種圖鑑；戰場手牌由戰場組排 |
+| 圖鑑大卡 | 橫式，與戰場同比例 |
+| 編制頁卡組 | 加窄版 `slot`，直拿四張排一列 |
+| 七階外框正式圖 | 專家向總PM 要美術；補圖只改 `tiger-tally-card-theme.json`，不改程式 |
+
+換的順序：出征選卡 → 虎符總覽 → 兵種圖鑑；戰場手牌由戰場組排。
+
+**卡圖解析度不夠**：已查的卡圖都是 287×142，`large` 在三倍螢幕上約需 1030×510，放大會糊。排七階外框時建議一起補大圖。

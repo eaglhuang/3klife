@@ -1,0 +1,92 @@
+// @spec-source → docs/ui-ux/ui-scene-hub-interface.md (doc_other_4294) v0.2
+/** UiHubLogic — 據點的段落位置、目前段判定、載圖範圍、可按範圍（純函式，不依賴 cc）。 */
+import type { UiBox } from './UiKitLogic';
+import type { UiText } from './UiKitTypes';
+import type { HubEntrance, HubGate, HubPoint, HubRect, HubSection } from './UiHubTypes';
+
+export type HubOrientation = 'portrait' | 'landscape';
+/** 停在哪：第幾段、該段捲過多少（0～1） */
+export interface HubAnchor { section: string; ratio: number }
+export interface HubSlot { id: string; top: number; height: number }
+
+const MIN_ASPECT = 0.3;
+
+/** 每段滿寬，高度依圖比例；top 從內容上緣往下算 */
+export function hubSlots(sections: readonly HubSection[], width: number, side: HubOrientation): HubSlot[] {
+    let top = 0;
+    return sections.map((section) => {
+        const height = width / Math.max(MIN_ASPECT, section.art[side].aspect);
+        const slot = { id: section.id, top, height };
+        top += height;
+        return slot;
+    });
+}
+
+export const hubLength = (slots: readonly HubSlot[]): number => slots.reduce((sum, slot) => sum + slot.height, 0);
+
+/** 可視範圍中線落在哪一段 */
+export function hubCurrent(slots: readonly HubSlot[], offset: number, viewHeight: number): number {
+    const middle = offset + viewHeight / 2;
+    const hit = slots.findIndex((slot) => middle < slot.top + slot.height);
+    return hit < 0 ? slots.length - 1 : hit;
+}
+
+/** 目前段先載，再載前後各一段；離兩段以上才歸還，來回滑不會一直重載 */
+export function hubArtPlan(current: number, count: number, held: ReadonlySet<number>): { load: number[]; drop: number[] } {
+    const near = [current, current + 1, current - 1].filter((i) => i >= 0 && i < count);
+    return {
+        load: near.filter((i) => !held.has(i)),
+        drop: Array.from(held).filter((i) => i >= count || Math.abs(i - current) > 2),
+    };
+}
+
+export function hubAnchorOf(slots: readonly HubSlot[], offset: number, viewHeight: number): HubAnchor | null {
+    const slot = slots[hubCurrent(slots, offset, viewHeight)];
+    return slot ? { section: slot.id, ratio: (offset + viewHeight / 2 - slot.top) / slot.height } : null;
+}
+
+const clampOffset = (offset: number, slots: readonly HubSlot[], viewHeight: number): number =>
+    Math.max(0, Math.min(Math.max(0, hubLength(slots) - viewHeight), offset));
+
+/** 資料更新或轉向後回到同一個地方；那段不見了就停在原順位最近的一段 */
+export function hubRestore(slots: readonly HubSlot[], viewHeight: number, anchor: HubAnchor, oldIds: readonly string[]): number {
+    const same = slots.find((slot) => slot.id === anchor.section);
+    const slot = same ?? slots[Math.min(slots.length - 1, Math.max(0, oldIds.indexOf(anchor.section)))];
+    if (!slot) return 0;
+    return clampOffset(slot.top + slot.height * (same ? anchor.ratio : 0.5) - viewHeight / 2, slots, viewHeight);
+}
+
+/** 跳到某段：段的上緣對齊畫面上緣（留出安全區）；給了點就把那個點放到畫面中間 */
+export function hubJump(slots: readonly HubSlot[], index: number, viewHeight: number, safeTop: number, focusY?: number): number {
+    const slot = slots[index];
+    const wanted = focusY === undefined ? slot.top - safeTop : slot.top + slot.height * focusY - viewHeight / 2;
+    return clampOffset(wanted, slots, viewHeight);
+}
+
+/** 以段中心為原點、y 向上；不足 44 css px 的往外補，並留在段內 */
+export function hubHitBox(rect: HubRect, width: number, height: number, touch: number): UiBox {
+    const w = Math.min(width, Math.max(touch, rect.width * width));
+    const h = Math.min(height, Math.max(touch, rect.height * height));
+    const point = hubPoint({ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }, width, height);
+    const keep = (value: number, limit: number): number => Math.max(-limit, Math.min(limit, value));
+    return { x: keep(point.x, (width - w) / 2), y: keep(point.y, (height - h) / 2), w, h };
+}
+
+export const hubPoint = (at: HubPoint, width: number, height: number): { x: number; y: number } => ({ x: (at.x - 0.5) * width, y: (0.5 - at.y) * height });
+
+/** 整段鎖優先於入口自己的鎖；開放回傳 null */
+export function hubLock(section: HubSection, entrance?: HubEntrance): { condition: UiText; progress?: { now: number; goal: number } } | null {
+    const locked = [section.gate, entrance?.gate].find((gate): gate is Extract<HubGate, { kind: 'locked' }> => gate?.kind === 'locked');
+    return locked ? { condition: locked.condition, progress: locked.progress } : null;
+}
+
+export const hubHasBadge = (section: HubSection): boolean => section.entrances.some((entrance) => !!entrance.badge);
+
+/** 補到 44 之後互相重疊的入口；測試與展示頁用來提醒擺位置的人 */
+export function hubOverlaps(section: HubSection, side: HubOrientation, width: number, touch: number): string[] {
+    const height = width / Math.max(MIN_ASPECT, section.art[side].aspect);
+    const boxes = section.entrances.map((entrance) => ({ id: entrance.id, box: hubHitBox(entrance.hit[side], width, height, touch) }));
+    return boxes.flatMap((a, i) => boxes.slice(i + 1)
+        .filter((b) => Math.abs(a.box.x - b.box.x) * 2 < a.box.w + b.box.w && Math.abs(a.box.y - b.box.y) * 2 < a.box.h + b.box.h)
+        .map((b) => `${a.id}×${b.id}`));
+}
