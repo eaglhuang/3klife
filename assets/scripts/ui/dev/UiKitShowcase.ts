@@ -7,7 +7,7 @@ import { BlockInputEvents, Color, Graphics, Node, UITransform } from 'cc';
 import { setMaterialScope } from '../core/MaterialPlateLogic';
 import { mountUiButton } from '../kit/UiButton';
 import type { HubSection } from '../kit/UiHubTypes';
-import { uiHostInsets, uiHostSize, uiNode, uiPlace, uiPx } from '../kit/UiKitNodes';
+import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiNode, uiPlace, uiPx, uiWrite } from '../kit/UiKitNodes';
 import type { UiButtonView, UiText } from '../kit/UiKitTypes';
 import { mountUiPopup, uiConfirm } from '../kit/UiPopup';
 import { mountSceneHub, resourceHubArt } from '../kit/UiSceneHub';
@@ -119,6 +119,10 @@ export function openUiKitShowcase(canvas: Node, page: string, material: string):
             key: 'showcase', size: 'medium', title: lit('可下滑的說明'), close: { corner: true, mask: true }, back: true, help: lit('說明'),
             buttons: [{ id: 'showcase.no', role: 'secondary', text: lit('先不要') }, { id: 'showcase.yes', role: 'primary', text: lit(LONG) }],
         }, (event) => { tell(event); if (event.type === 'close') popup.destroy(); });
+        const text = uiLabel(popup.content, 'Body');
+        const size = popup.contentSize();
+        uiWrite(text, '內容由各畫面自己掛在這裡。', { x: 0, y: 0, w: size.width, h: size.height }, 16, true);
+        uiInk(text, material, false);
     } else if (page === 'confirm') {
         void uiConfirm(root, { key: 'showcase', title: lit('放棄修業'), body: lit('放棄後這次的進度不會保留，確定嗎？'), confirm: lit('放棄'), cancel: lit('再想想'), tone: 'danger' })
             .then((result) => tell({ type: result }));

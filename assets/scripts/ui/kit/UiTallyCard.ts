@@ -78,7 +78,7 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
 
     /** 卡面只在內容或大小變了才重畫 */
     const paintFace = (height: number): void => {
-        const source = { unitName: uiString(view.name), unitType: view.troopType, rarity: view.rarity, starLevel: view.stars, cost: 0, artResource: view.artId };
+        const source = { unitName: uiString(view.name), unitType: view.troopType, rarity: view.rarity, qualityTier: view.rarity, starLevel: view.stars, cost: 0, artResource: view.artId };
         const font = tallyFaceFont(size, uiPx(1));
         const wanted = JSON.stringify([source, width, height, font]);
         if (wanted !== painted) {
@@ -118,7 +118,7 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
         write(count, 'count', have.kind === 'owned' && have.count > 1 ? `×${have.count}` : '', WHITE, UI_KIT.tagFont, RIGHT);
         write(owner, 'owner', have.kind === 'unowned' ? uiString(have.howTo) : view.ownerName ? uiString(view.ownerName) : '', WHITE, UI_KIT.tagFont, LEFT);
         const infused = tallyInfuseBadgeOf(view.infuseLevel);
-        write(infuse, 'infuse', infused ? `Lv${infused.slice(2)}` : '', theme ? (infused === 'lv8' ? theme.infuse.lv8Color : theme.infuse.lv5Color) : WHITE);
+        write(infuse, 'infuse', infused ? `Lv${infused.slice(2)}` : '', theme ? (infused === 'lv8' ? theme.infuse.lv8Color : theme.infuse.lv5Color) : WHITE, UI_KIT.tagFont, RIGHT);
 
         // 橫式小卡中間只剩兩行，用小一級的字
         const small = size === 'large' ? UI_KIT.buttonFont : UI_KIT.tagFont;
@@ -136,12 +136,14 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
         // 卡內有字的那幾行才壓暗，其餘露出卡圖
         shade.clear();
         shade.fillColor = color(SHADE);
-        for (const [y, h] of lines) if (y > -height / 2) shade.rect(-width / 2 + 8, y - h / 2, width - 16, h);
+        for (const [y, h] of lines) if (y > -height / 2) shade.rect(-width * 0.45, y - h / 2, width * 0.9, h);
         shade.fill();
 
         lock.clear();
         if (state === 'locked') {
-            lock.node.setPosition(0, size === 'slot' ? px(6) : 0, 0);
+            // 橫式放在判定的位置，才不會壓到兵糧；窄版放中間
+            const spot = size === 'slot' || style ? null : boxes.matchup;
+            lock.node.setPosition(spot ? spot.x - spot.w / 2 + px(9) : 0, spot ? spot.y : px(6), 0);
             uiDrawLock(lock, px(16), color(GOLD));
         }
 

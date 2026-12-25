@@ -20,9 +20,9 @@ export function tallyCardTap(view: TallyCardView, longPress = false): TallyCardE
 
 export const tallyCardDraggable = (view: TallyCardView): boolean => tallyCardTap(view).type === 'press';
 
-/** 卡圖亮度 0～1；未擁有是全黑剪影 */
+/** 卡圖亮度 0～1；未擁有只留一點輪廓 */
 export function tallyArtShade(view: TallyCardView): number {
-    if (view.ownership.kind === 'unowned') return 0;
+    if (view.ownership.kind === 'unowned') return 0.16;
     return (view.state?.kind ?? 'normal') === 'normal' ? 1 : 0.45;
 }
 
@@ -43,7 +43,7 @@ export function tallyCardLayout(size: TallyCardSize, width: number, pxPerCss: nu
     const px = (value: number): number => value * pxPerCss;
     const height = width * tallyCardRatio(size);
     const { top, bottom } = tallyFaceMiddle(height, tallyFaceFont(size, pxPerCss));
-    const left = -width / 2 + px(size === 'slot' ? 6 : 9);
+    const left = -width / 2 + px({ slot: 6, hand: 10, cell: 10, large: 20 }[size]);
     const right = -left;
     const inner = right - left;
     const row = (x0: number, x1: number, y: number, h: number): UiBox => ({ x: (x0 + x1) / 2, y, w: Math.max(1, x1 - x0), h });

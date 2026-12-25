@@ -203,6 +203,9 @@ export function uiScroll(parent: Node, name: string, horizontal = false): UiScro
     scroll.inertia = true;
     scroll.elastic = true;
     scroll.content = content;
+    // 掛上元件時還沒有內容，重新啟用一次才會跟著 view 的大小重算邊界，否則捲動量從一開始就是錯的
+    scroll.enabled = false;
+    scroll.enabled = true;
     return { node, content, scroll };
 }
 

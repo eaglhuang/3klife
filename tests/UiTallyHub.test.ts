@@ -39,7 +39,7 @@ export function createUiTallyHubSuite(): TestSuite {
         assert.equals('press|unowned:招募|locked:三級|unavailable:還差 200 兵', seen.join('|'));
         assert.isTrue(states.every((view) => tallyCardTap(view, true).type === 'longPress'));
         assert.equals('true,false,false,false', states.map(tallyCardDraggable).join());
-        assert.equals('1,0,0.45,0.45', states.map(tallyArtShade).join());
+        assert.equals('1,0.16,0.45,0.45', states.map(tallyArtShade).join());
     });
 
     suite.test('虎符卡：四種尺寸疊上去的欄位都落在卡面兩條字帶之間，同一行不互相蓋到', () => {
