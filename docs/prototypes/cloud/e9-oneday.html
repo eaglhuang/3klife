@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>武將的一天 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.scene{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .7s}
+.tint{position:absolute;inset:0;transition:background .9s;pointer-events:none}
+.tint.morning{background:linear-gradient(#ffe2b455,#fff6e000 45%,#3a2a1055)}
+.tint.noon{background:linear-gradient(#fffbe822,#fff0 50%,#3a2a1040)}
+.tint.dusk{background:linear-gradient(#ffb75a66,#c9731f22 50%,#2a1c3388)}
+.tag{position:absolute;right:var(--sr);top:calc(var(--st) + 66px);z-index:6;font-size:11px;letter-spacing:.14em;background:#fffaf0;border:1px solid var(--gold);border-radius:20px;padding:3px 10px;color:#6a5526}
+/* 上方：一天的四個時刻 */
+.day{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day button{height:54px;border-radius:14px;background:#fffaf0d9;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px}
+.day button .face{width:30px;height:30px}
+.day button.on{background:#FFF1C4;border-width:2px;box-shadow:0 0 14px #ffc94a}
+.day button:disabled{opacity:.55;cursor:default}
+.who9{position:absolute;left:var(--sl);top:calc(var(--st) + 62px);z-index:6;font-size:15px;background:#fffaf0e0;border:1px solid var(--gold);border-radius:30px;padding:3px 14px 3px 3px}
+/* 人物 */
+.actor{position:absolute;bottom:var(--floor);translate:-50% 0;left:var(--x);height:var(--h);transition:left .9s cubic-bezier(.4,0,.2,1),height .6s,filter .5s;filter:drop-shadow(0 10px 8px #0006)}
+.actor>img{height:100%;width:auto}
+.actor.flip>img{transform:scaleX(-1)}
+.actor.in{animation:walk .9s ease-out}@keyframes walk{0%{translate:-120% 0;opacity:0}25%{translate:-95% -6px;opacity:1}50%{translate:-75% 0}75%{translate:-62% -6px}100%{translate:-50% 0}}
+.actor.foe.in{animation-name:walkR}@keyframes walkR{0%{translate:20% 0;opacity:0}25%{translate:-5% -6px;opacity:1}50%{translate:-25% 0}75%{translate:-38% -6px}100%{translate:-50% 0}}
+.actor.lie{rotate:-84deg;transform-origin:50% 80%}
+.actor.rise{animation:rise 1.6s .7s both}@keyframes rise{0%{rotate:-84deg;translate:-50% 0}100%{rotate:0deg}}
+.actor.clash{animation:clash .45s 4}@keyframes clash{50%{translate:-30% -8px}}
+.actor.foe.clash{animation-name:clashR}@keyframes clashR{50%{translate:-70% -8px}}
+.actor.lost{filter:drop-shadow(0 6px 6px #0005) saturate(.55);rotate:-9deg}
+.actor.sway{animation:sway 1.6s ease-in-out infinite}@keyframes sway{25%{rotate:-7deg}75%{rotate:7deg}}
+.actor.hop{animation:hop .7s 3}@keyframes hop{50%{translate:-50% -18px}}
+/* 心情與原因 */
+.mood{position:absolute;left:var(--x);bottom:calc(var(--floor) + var(--h) - 8px);translate:-50% 0;z-index:8;display:flex;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s)}
+.face{display:block;width:62px;height:62px;flex:none;filter:drop-shadow(0 3px 4px #0005)}
+.cause{display:flex;align-items:center;gap:6px;background:#fffaf0;border:2px solid var(--gold);border-radius:30px;padding:5px 12px 5px 6px;font-size:20px;white-space:nowrap}
+.cause img,.cause .head{width:38px;height:38px;--h:38px;object-fit:contain}
+.cause.x{position:relative}.cause .no{position:relative;display:inline-block}.cause .no::after{content:"";position:absolute;left:-3px;right:-3px;top:47%;height:5px;background:#8A3A5A;border-radius:3px;rotate:-38deg}
+@keyframes pop{from{opacity:0;scale:.3}}
+.bars9{position:absolute;left:var(--sl);right:var(--sr);top:calc(var(--st) + 108px);display:flex;gap:18px;z-index:6}
+.bars9>div{flex:1;display:flex;align-items:center;gap:6px}.bars9 i{position:relative;flex:1;height:12px;border-radius:8px;background:#fffaf0;border:1px solid var(--gold);overflow:hidden}
+.bars9 b{position:absolute;left:0;top:0;bottom:0;width:100%;background:#2E8397;transition:width 1.6s .5s}.bars9>div:last-child b{background:#8A5A78;left:auto;right:0}
+.bars9>div:last-child{flex-direction:row-reverse}
+.spark{position:absolute;left:50%;bottom:calc(var(--floor) + var(--h)*.55);width:90px;height:90px;translate:-50% 0;pointer-events:none;background:radial-gradient(closest-side,#fff,#ffd45a 35%,#ffd45a00);animation:flash .45s 4 both}@keyframes flash{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1.2}}
+.prop{position:absolute;left:var(--x);bottom:var(--floor);height:var(--h);translate:-50% 0;filter:drop-shadow(0 6px 5px #0006);animation:pop .5s both;animation-delay:var(--d,0s)}
+.hearts{position:absolute;left:var(--x);bottom:calc(var(--floor) + var(--h));font-size:28px;color:#B0567C;translate:-50% 0;animation:float 2.2s ease-out infinite;animation-delay:var(--d,0s);opacity:0}@keyframes float{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
+/* 送禮三選一 */
+.gifts{position:absolute;left:var(--sl);right:var(--sr);bottom:calc(var(--sb) + 72px);z-index:25;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gifts button{--k:1;height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:17px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.gifts button:nth-child(2){animation-delay:.1s}.gifts button:nth-child(3){animation-delay:.2s}
+.gifts img{width:66px;height:66px;object-fit:contain}
+.fly{position:absolute;width:76px;height:76px;object-fit:contain;z-index:40;transition:all .7s cubic-bezier(.4,-.3,.4,1)}
+/* 暮：鉤子 */
+.hook{position:absolute;left:50%;top:40%;translate:-50% -50%;z-index:12;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 26px 28px;--k:1.1;animation:pop .6s both;animation-delay:.8s}
+.hook .row9{display:flex;align-items:center;gap:12px;font-size:28px}.hook .head{--h:74px!important}.hook img{width:74px;height:74px;object-fit:contain}
+.hook b{font-size:17px;letter-spacing:.16em}
+.hint9{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 206px);text-align:center;font-size:20px;letter-spacing:.28em;text-indent:.28em;z-index:24;text-shadow:0 0 8px #fff,0 0 4px #fff}
+.act .fast{min-width:62px;padding:0 12px}.act .fast.on{filter:drop-shadow(0 0 8px #ffc94a)}
+.timer{position:absolute;left:var(--sl);right:var(--sr);bottom:calc(var(--sb) + 64px);height:4px;border-radius:3px;background:#fffaf066;z-index:20}
+.timer i{display:block;height:100%;width:0;border-radius:3px;background:var(--gold)}
+.tapzone{position:absolute;inset:0;z-index:3}
+@media (orientation:landscape){
+ .day{left:var(--sl);right:auto;width:420px;top:8px}.day button{height:42px;font-size:16px}
+ .who9{top:56px}.tag{top:12px}.bars9{top:58px;left:26%;right:var(--sr)}
+ .face{width:48px;height:48px}.cause{font-size:16px}.cause img,.cause .head{width:28px;height:28px;--h:28px}
+ .gifts{left:22%;right:22%;bottom:calc(var(--sb) + 8px)}.gifts button{height:96px;font-size:15px}.gifts img{width:46px;height:46px}
+ .hint9{bottom:calc(var(--sb) + 116px);font-size:16px}
+ .timer{left:36%;right:36%;bottom:6px}
+ .hook{top:52%;padding:12px 22px 20px}.hook .head{--h:52px!important}.hook img{width:52px;height:52px}
+}
+@media (orientation:portrait) and (max-height:700px){.gifts button{height:108px}.gifts img{width:52px;height:52px}.hint9{bottom:calc(var(--sb) + 188px)}.face{width:50px;height:50px}}
+</style></head><body>
+<div class="app"><section class="scr on" id="day9">
+ <div class="scene" id="s1"></div><div class="scene" id="s2" style="opacity:0"></div><div class="tint" id="tint"></div>
+ <div class="tapzone" id="tap"></div><div id="world"></div>
+ <nav class="day" id="strip"></nav><span class="who9" id="who"></span><span class="tag">示意</span>
+ <div class="timer"><i id="bar"></i></div>
+ <div id="bkw"></div><div class="act" id="act"></div>
+</section></div>
+<script id="imgs" type="application/json">{"home":"C/home_general@900","bar":"C/mil_barracks@900","arena":"C/mil_arena@900","inn":"C/mkt_tavern@900","nurse":"C/home_nursery@900",
+"zf":"H/zhang_fei_chibi@360","zy":"H/zhao_yun_chibi@360","xh":"H/xiahou_shi_chibi@300",
+"zfA":"V/zhang_fei_avatar@128","zyA":"V/zhao_yun_avatar@128","xcA":"V/zhang_xing_cai_avatar@128",
+"wine":"I/item_dukang_wine@220","spear":"I/gear_ring_saber@220","book":"I/gear_sunzi_fragment@220"}</script>
+<script src="kit.js"></script>
+<script>
+// ── 表情（原創簡單表情圖，倉庫沒有表情素材）──
+const FACE={
+ sleepy:['M14 25q6 4 12 0M38 25q6 4 12 0','M26 44q6 4 12 0','#EADFC6'],
+ glum:['M15 27l11-3M49 27l-11-3M19 30v1M45 30v1','M23 47q9-8 18 0','#D9E2E4'],
+ angry:['M13 20l13 8M51 20l-13 8M20 31v1M44 31v1','M22 48q10-9 20 0','#E9C3CF'],
+ happy:['M14 27q6-8 12 0M38 27q6-8 12 0','M20 40q12 14 24 0z','#FBE6A8'],
+ drunk:['M15 24l9 4-9 4M49 24l-9 4 9 4','M22 44q5 6 10 0t10 0','#F3C9C0'],
+ fire:['M14 22l12 4M50 22l-12 4M20 30v3M44 30v3','M21 42h22q-2 9-11 9t-11-9z','#F6D9A0'],
+ tender:['M15 28q5 5 11 0M38 28q5 5 11 0','M24 43q8 7 16 0','#F6E3D0']};
+const face=k=>`<svg class="face" viewBox="0 0 64 64" aria-label="${k}"><circle cx="32" cy="32" r="29" fill="${FACE[k][2]}" stroke="#C39A3E" stroke-width="3"/><path d="${FACE[k][0]}" fill="none" stroke="#17445A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="${FACE[k][1]}" fill="none" stroke="#17445A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PURSE='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#E9CF8C" stroke="#17445A" stroke-width="2.6" stroke-linejoin="round"><path d="M17 12h14l-4 7c10 4 15 13 13 19-2 6-30 6-32 0-2-6 3-15 13-19z"/><path d="M18 19h12" fill="none"/></svg>');
+RAW.purse=PURSE;
+
+// ── 一天的資料（時刻、地點、人物、心情與原因）──
+const T={morning:'早',noon:'午',dusk:'暮',night:'夜'};
+const GIFT={wine:{name:'美酒',img:'wine'},spear:{name:'環首刀',img:'spear'},book:{name:'兵書',img:'book'}};
+const cause=(inner,x='')=>`<span class="cause ${x}">${inner}</span>`;
+const who=(k)=>head(k,'',{full:1,h:38});
+const mood=(f,x,d,c='')=>`<div class="mood" style="--x:${x};--d:${d}s">${face(f)}${c}</div>`;
+const actor=(k,x,cls='')=>`<div class="actor ${cls}" style="--x:${x}">${img(k)}</div>`;
+const item=(k,x,h,d=0)=>`<img class="prop" src="${src(k)}" style="--x:${x};--h:${h};--d:${d}s" alt="">`;
+const bars=(a,b)=>`<div class="bars9"><div>${who('zfA')}<i><b data-w="${a}"></b></i></div><div>${who('zyA')}<i><b data-w="${b}"></b></i></div></div>`;
+// 每一刻：t 時段、bg 場景、ms 停留、html 畫面
+const START=[
+ {t:'morning',bg:'home',ms:5200,html:()=>actor('zf','42%','rise')+mood('sleepy','42%',.3)+`<div class="mood" style="--x:66%;--d:2.4s">${cause(img('wine'))}${cause('<span class="no">'+img('purse')+'</span>')}</div>`},
+ {t:'morning',bg:'bar',ms:4200,html:()=>actor('zf','32%','in')+actor('zy','70%','foe flip in')+mood('fire','32%',1,cause(who('zyA')+'⚔'))},
+ // 切磋：友好切磋，一方剩三成就停（life-duel.json friendlyStopRatio 0.3）
+ {t:'morning',bg:'arena',ms:5200,html:()=>bars(30,58)+actor('zf','36%','clash')+actor('zy','64%','foe flip clash')+'<div class="spark"></div>'},
+ {t:'morning',bg:'arena',ms:4600,html:()=>actor('zf','34%','lost')+actor('zy','74%','foe flip')+mood('angry','34%',.2,cause(who('zyA')+'⚔✕'))},
+ {t:'noon',bg:'inn',ms:0,choose:1,html:()=>actor('zf','36%','in')+mood('glum','36%',.9,cause('<span class="no">'+img('purse')+'</span>'+img('wine')))}
+];
+// 三樣禮物，三個下午
+const BRANCH={
+ wine:[
+  {t:'noon',bg:'inn',ms:4600,html:()=>actor('zf','42%','hop')+item('wine','66%','11%')+mood('happy','42%',.3,cause(img('wine')+'♥'))},
+  {t:'noon',bg:'inn',ms:5200,html:()=>actor('zf','40%','sway')+item('wine','62%','10%')+item('wine','74%','9%',.5)+item('wine','84%','8%',1)+mood('drunk','40%',.4,cause(who('zyA')+'！'))},
+  // 出乎意料：醉了反而在夫人面前睡著
+  {t:'dusk',bg:'inn',ms:5200,html:()=>actor('zf','38%','lie')+actor('xh','70%','foe flip in')+mood('sleepy','38%',.3)+mood('glum','70%',1.2,cause(img('wine')+'✕'))}],
+ spear:[
+  {t:'noon',bg:'bar',ms:4600,html:()=>actor('zf','42%','hop')+item('spear','68%','24%')+mood('happy','42%',.3,cause(img('spear')+'♥'))},
+  {t:'noon',bg:'arena',ms:5200,html:()=>actor('zf','40%','clash')+item('spear','68%','26%')+'<div class="spark"></div>'+mood('fire','40%',.4,cause(who('zyA')+'⚔'))},
+  {t:'dusk',bg:'inn',ms:5200,html:()=>actor('zf','30%','in')+actor('zy','72%','foe flip in')+mood('fire','30%',1.1,cause(img('spear')+'⚔'))+mood('happy','72%',1.6,cause(img('wine')))}],
+ // 出乎意料但合理：兵書圖多字少（送禮反應 tag_book），他帶回去唸給女兒聽；育兒房是他愛去的地方
+ book:[
+  {t:'noon',bg:'inn',ms:4600,html:()=>actor('zf','42%')+item('book','66%','11%')+mood('sleepy','42%',.3,cause(img('book')+'？'))},
+  {t:'noon',bg:'nurse',ms:5200,html:()=>actor('zf','38%','in')+item('book','60%','11%',.8)+`<div class="mood" style="--x:74%;--d:1.2s">${head('xcA','',{full:1,h:78})}</div>`+mood('tender','38%',1.4,cause(who('xcA')+'♥'))},
+  {t:'dusk',bg:'nurse',ms:5200,html:()=>actor('zf','38%')+`<div class="mood" style="--x:72%">${head('xcA','',{full:1,h:78})}</div>`+[0,1,2].map(i=>`<span class="hearts" style="--x:${52+i*9}%;--d:${i*.6}s;--h:30%">♥</span>`).join('')+mood('happy','38%',.4)}]};
+// 暮：傍晚的鉤子（早上那一場的回響），下一版接著做
+const HOOK={wine:[who('zyA'),'…',img('wine'),'酒醒之後'],spear:[who('zfA'),'⚔',who('zyA'),'酒肆再戰'],book:[who('xcA'),'…',img('book'),'睡前還想著']};
+
+let gift=null,at=0,speed=1,h=0,front='s1';
+const beats=()=>gift?[...START,...BRANCH[gift],{t:'dusk',bg:{wine:'inn',spear:'inn',book:'nurse'}[gift],ms:0,end:1,html:()=>{const[a,b,c,n]=HOOK[gift];return `<div class="hook" data-pc="panel"><div class="row9">${a}<span>${b}</span>${c}</div><b>${n}</b></div>`}}]:START;
+function setBg(k){const cur=$('#'+front),other=front==='s1'?$('#s2'):$('#s1');if(cur.dataset.k===k)return;other.dataset.k=k;other.style.backgroundImage=`url("${src(k)}")`;other.style.opacity=1;cur.style.opacity=0;front=other.id}
+function layout(){const land=innerWidth>innerHeight,s=$('#day9').style;s.setProperty('--floor',land?'7%':$('.gifts')?'34%':'26%');s.setProperty('--h',land?'50%':'33%')}
+function strip(){const list=beats(),cur=list[at].t;
+ $('#strip').innerHTML=Object.entries(T).map(([k,n])=>{const i=list.findIndex(b=>b.t===k),f={morning:'angry',noon:gift?{wine:'drunk',spear:'fire',book:'tender'}[gift]:'glum',dusk:gift?{wine:'sleepy',spear:'fire',book:'happy'}[gift]:''}[k],seen=i>=0&&i<=at;
+  return `<button data-i="${i}" class="${k===cur?'on':''}" ${i<0||(!gift&&i>at)?'disabled':''}>${n}${seen&&f&&(k!==cur||list[at].end)?face(f):''}</button>`}).join('');
+ $$('#strip button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+function go(i){clearTimeout(h);const list=beats();at=Math.max(0,Math.min(i,list.length-1));const b=list[at];
+ setBg(b.bg);$('#tint').className='tint '+b.t;$('#world').innerHTML=b.html();skin($('#world'));
+ // 血條動畫
+ requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#world [data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));
+ if(b.choose){$('#world').insertAdjacentHTML('beforeend',`<div class="hint9">送他什麼？</div><div class="gifts">${Object.entries(GIFT).map(([k,g])=>`<button data-pc="panel" data-g="${k}" class="pc-btn">${img(g.img)}<span>${g.name}</span></button>`).join('')}</div>`);skin($('#world'));
+  $$('.gifts button').forEach(x=>x.onclick=()=>give(x,x.dataset.g))}
+ layout();
+ $('#act').innerHTML=(b.choose?'':btn('sub',speed>1?'快 ▶▶':'▶▶','fast','fast'+(speed>1?' on':'')))+(b.choose?'':btn('main',b.end?(gift?'換禮物':'下一刻'):'下一刻','next',b.end?'glow':''));skin($('#act'));
+ if(!b.choose){$('#fast').onclick=()=>{speed=speed>1?1:2.4;go(at)};$('#next').onclick=next}
+ $('#bkw').innerHTML=at?backBtn('bk'):'';skin($('#bkw'));if(at)$('#bk').onclick=()=>go(at-1);
+ strip();
+ const bar=$('#bar');bar.style.transition='none';bar.style.width='0';
+ if(b.ms){const ms=b.ms/speed;void bar.offsetWidth;bar.style.transition=`width ${ms}ms linear`;bar.style.width='100%';h=setTimeout(()=>go(at+1),ms)}}
+let guard=0;
+function next(){const now=performance.now();if(now-guard<350)return;guard=now;const b=beats()[at];if(b.end){gift=null;go(START.length-1)}else go(at+1)}
+let giving=false;
+function give(btnEl,k){if(giving)return;giving=true;const r=btnEl.querySelector('img').getBoundingClientRect(),f=document.createElement('img');f.className='fly';f.src=src(GIFT[k].img);f.style.left=r.left+'px';f.style.top=r.top+'px';$('#day9').append(f);
+ $$('.gifts button').forEach(x=>x.style.visibility='hidden');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('.actor').getBoundingClientRect();f.style.left=(a.left+a.width/2-38)+'px';f.style.top=(a.top+a.height*.4)+'px';f.style.opacity=.2;f.style.scale='.6'}));
+ setTimeout(()=>{f.remove();giving=false;gift=k;go(START.length)},760)}
+// 點畫面任一處＝跳到下一刻
+$('#tap').onclick=()=>{if(!beats()[at].choose&&!beats()[at].end)next()};
+$('#who').innerHTML=head('zfA','張飛',{full:1,h:34});
+addEventListener('resize',layout);layout();go(0);
+</script></body></html>
