@@ -116,7 +116,7 @@ import { clampBondPoints } from '../systems/MercenaryOath';
 import { bondMercenaryToRoster, rarityOfTemplate, statsOfTemplate, type RosterBondResult } from '../systems/MercenaryRoster';
 import { BOND_POINT_COST } from '../systems/MercenaryBondPermanent';
 import { DEFAULT_OATH_CONFIG, normalizeOathConfig, type OathConfig } from '../systems/OathConfig';
-import { holdBanquet, planBondPayment, type BanquetResult } from '../systems/WineBanquet';
+import { holdBanquet, planBondPayment, type BanquetResult, type BondPayPlan } from '../systems/WineBanquet';
 import {
     swornBrothersOf,
     nemesesOf,
@@ -1903,18 +1903,24 @@ export class GameSession implements AcademyRecordPort {
      * 結義入名冊：傭兵結義轉永久（好感滿 60 為門檻，扣結義點數）、寫入武將名冊、進入 30 天冷卻、移除欠薪紀錄，並自動存檔。
      * 失敗時不改任何狀態。結義點數從 GCH-06 的餘額（bondPoints）扣除。
      */
-    public async bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
-        return this._actionLock.run('bondMercenaryToRoster', () => this._bondMercenaryToRoster(uid, template), { ok: false, reason: 'busy' as const, pointsSpent: 0 });
+    public async bondMercenaryToRoster(uid: string, template: GeneralConfig, allowWine = true): Promise<RosterBondResult & { rosterAdded?: boolean }> {
+        return this._actionLock.run('bondMercenaryToRoster', () => this._bondMercenaryToRoster(uid, template, allowWine), { ok: false, reason: 'busy' as const, pointsSpent: 0 });
     }
 
-    private async _bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
+    /** 結義付款方案（只讀）；稀有度不明回 null */
+    public bondPaymentPlan(template: GeneralConfig): BondPayPlan | null {
+        const rarity = rarityOfTemplate(template);
+        return rarity ? planBondPayment(rarity, BOND_POINT_COST[rarity], this._bondPoints, this._inventory, this._oathConfig) : null;
+    }
+
+    private async _bondMercenaryToRoster(uid: string, template: GeneralConfig, allowWine: boolean): Promise<RosterBondResult & { rosterAdded?: boolean }> {
         const mercenary = this._mercenaries.mercenaries.find((m) => m.uid === uid);
         if (!mercenary) {
             return { ok: false, reason: 'not-found', pointsSpent: 0 };
         }
         // 付款方案（點數或名酒，Q42 路線由 oath-config.json 決定）；稀有度不明時交給名冊計算回報 unknown-rarity
-        const rarity = rarityOfTemplate(template);
-        const plan = rarity ? planBondPayment(rarity, BOND_POINT_COST[rarity], this._bondPoints, this._inventory, this._oathConfig) : null;
+        const plan = this.bondPaymentPlan(template);
+        if (!allowWine && plan?.ok && plan.path === 'wine') return { ok: false, reason: 'insufficient-points', pointsSpent: 0 };
         const payment = plan && plan.ok && plan.path === 'wine' ? { path: 'wine' as const, available: true }
             : plan && !plan.ok && plan.reason === 'insufficient-wine' ? { path: 'wine' as const, available: false }
                 : undefined;

@@ -4406,11 +4406,29 @@ export class LobbyScene extends Component {
                 };
             },
             bondPoints: () => services().session.bondPoints,
-            bond: async (uid) => {
+            payment: (state) => {
+                const template = this._generals.find(g => g.id === state.generalId);
+                const plan = template ? services().session.bondPaymentPlan(template) : null;
+                const wineName = plan?.ok && plan.path === 'wine' ? services().i18n.t(`item.name.${plan.itemId}`, plan.itemId) : '';
+                return { plan, wineName };
+            },
+            confirmWine: (body) => new Promise<boolean>((resolve) => {
+                showConfirmModal(this.node, {
+                    touch: true,
+                    key: 'lobby.merc-bond-wine',
+                    title: this._oathText('panelTitle'),
+                    body,
+                    buttons: [
+                        { label: services().i18n.t('common.cancel', '取消'), onClick: () => resolve(false) },
+                        { label: services().i18n.t('common.confirm', '確認'), primary: true, onClick: () => resolve(true) },
+                    ],
+                });
+            }),
+            bond: async (uid, allowWine) => {
                 const state = services().session.mercenaries.mercenaries.find(m => m.uid === uid);
                 const template = this._generals.find(g => g.id === state?.generalId);
                 if (!template) return false;
-                const result = await services().session.bondMercenaryToRoster(uid, template);
+                const result = await services().session.bondMercenaryToRoster(uid, template, allowWine);
                 return result.ok;
             },
             trialTickets: () => services().session.itemCount(ITEM_TRIAL_TICKET),
@@ -5128,6 +5146,7 @@ export class LobbyScene extends Component {
             const name = this._mercPanel.selectedGeneralName();
             const generalId = this._mercPanel.selected()?.generalId;
             const ok = await this._mercPanel.bondSelected();
+            if (ok === null) return;
             if (!ok) {
                 services().event.emit('SHOW_TOAST', { message: this._oathText('bondFailedToast'), duration: 2.5 });
             } else if (name) {

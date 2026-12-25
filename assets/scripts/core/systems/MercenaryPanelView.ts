@@ -9,10 +9,11 @@
  * Unity 對照：像 Presenter 把 Model 轉成 Label 的 text 與 Button.interactable，畫面層不自己算。
  */
 import { BOND_POINT_COST, BondRarity } from './MercenaryBondPermanent';
+import type { BondPayPlan } from './WineBanquet';
 import { canBondMercenary, MercenaryState, TRIAL_DAYS } from './MercenaryBond';
 import { ILLUSTRATION_STAGE_MAX, ILLUSTRATION_STAGE_MIN } from './MercenaryIllustration';
 import { AFFECTION_CAP } from './MercenaryAffection';
-import { evaluateOath, oathConditionLines, oathText, SWORN_MORALE_BONUS, type OathTextLookup } from './MercenaryOath';
+import { evaluateOath, oathConditionLines, oathText, oathWineText, SWORN_MORALE_BONUS, type OathTextLookup } from './MercenaryOath';
 
 export interface MercenaryPanelInput {
     /** 原主名字（名牌用） */
@@ -27,6 +28,10 @@ export interface MercenaryPanelInput {
     lookup?: OathTextLookup;
     /** 已結義後的義兄弟名字；尚未結義或沒有時為 null（PROG-2-10201） */
     swornPartnerName?: string | null;
+    /** 目前的付款方案（點數或名酒）；沒給就只看點數 */
+    payment?: BondPayPlan | null;
+    /** 名酒顯示名（付款方案走名酒時用） */
+    wineName?: string;
 }
 
 export interface MercenaryPanelView {
@@ -50,6 +55,10 @@ export interface MercenaryPanelView {
     bondEnabled: boolean;
     bondPointCost: number;
     insufficientPoints: boolean;
+    /** 這次結義要用名酒付（按下後須先確認）；否則 null */
+    wine: { qty: number; confirmText: string } | null;
+    /** 名酒也不夠，按鈕停用的原因是缺酒 */
+    wineShort: boolean;
 }
 
 export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input: Readonly<MercenaryPanelInput>): MercenaryPanelView {
@@ -58,6 +67,10 @@ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input: 
     const bondable = canBondMercenary(state) && (state.affection ?? 0) >= AFFECTION_CAP;
     const insufficient = bondable && input.bondPoints < cost;
     const lookup = input.lookup;
+    const payment = bondable ? input.payment : null;
+    const wine = payment?.ok && payment.path === 'wine'
+        ? { qty: payment.qty, confirmText: oathWineText(lookup, 'confirmWine', payment.qty, input.wineName ?? '', input.generalName) }
+        : null;
     const evaluation = evaluateOath(state, { cost, bondPoints: input.bondPoints, lookup });
     let swornText: string | null = null;
     if (state.status === 'Bonded' && input.swornPartnerName) {
@@ -74,10 +87,13 @@ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input: 
         pointsText: oathText(lookup, 'points', input.bondPoints, cost),
         conditionsText: oathConditionLines(evaluation),
         swornText,
-        confirmText: bondable ? oathText(lookup, 'confirm', cost, input.generalName) : null,
+        confirmText: wine ? wine.confirmText : bondable ? oathText(lookup, 'confirm', cost, input.generalName) : null,
         farewellText: state.status === 'Expired' ? oathText(lookup, 'farewell', input.generalName) : null,
-        bondEnabled: bondable && !insufficient,
+        bondEnabled: bondable && (payment ? payment.ok : !insufficient),
         bondPointCost: cost,
         insufficientPoints: insufficient,
+        wine,
+        // SSR／UR 才有名酒路線（oath-config.json highRarities）
+        wineShort: !!payment && !payment.ok && (input.rarity === 'SSR' || input.rarity === 'UR'),
     };
 }

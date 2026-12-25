@@ -56,7 +56,7 @@ export function createSlowSaveDoubleTapBondSuite(): TestSuite {
             _deps: { bond: () => { calls++; return new Promise<boolean>((done) => { release = done; }); } },
         });
         const first = panel.bondSelected();
-        assert.isFalse(await panel.bondSelected());
+        assert.equals(null, await panel.bondSelected(), '回 null，大廳不跳失敗提示');
         assert.equals(null, panel._notice);
         assert.equals(1, calls);
         release(true);
