@@ -51,7 +51,7 @@
         },
         "noon": {
           "place": "mkt_tavern",
-          "activity": "由大人帶進酒樓角落用午膳",
+          "activity": "由大人帶進酒館角落用午膳",
           "why": "直奔飯菜最香處",
           "companionNote": "須有大人或年長同伴同行"
         },
@@ -256,7 +256,7 @@
         },
         "noon": {
           "place": "mkt_tavern",
-          "activity": "直奔酒樓點招牌肉菜",
+          "activity": "直奔酒館點招牌肉菜",
           "why": "吃飽才有力氣辦事"
         },
         "evening": {
@@ -308,7 +308,7 @@
         "slot": "evening",
         "cond": "剛結拜",
         "altPlace": "mkt_tavern",
-        "altActivity": "改在酒樓大設宴席風光慶祝"
+        "altActivity": "改在酒館大設宴席風光慶祝"
       }
     },
     {
@@ -358,7 +358,7 @@
         },
         "noon": {
           "place": "mkt_tavern",
-          "activity": "酒樓慢用軟爛湯麵",
+          "activity": "酒館慢用軟爛湯麵",
           "why": "固定午間享受"
         },
         "evening": {

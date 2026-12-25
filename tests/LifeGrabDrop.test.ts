@@ -123,7 +123,7 @@ export function createLifeGrabDropSuite(): TestSuite {
 export function createLifeGrabLinesSuite(): TestSuite {
     const suite = new TestSuite('LifeGrabLines（抓放台詞選取；PM 17:35 下一件）');
 
-    suite.test('茶館拒絕只配茶館的情境，不配酒樓句', () => {
+    suite.test('茶館拒絕只配茶館的情境，不配酒館句', () => {
         const teaDislike: GrabOutcome = { kind: 'venue_refuse', venueId: 'mkt_teahouse' };
         assert.equals('place_dislike.teahouse', grabLineSituation(teaDislike) ?? '');
         const wineDislike: GrabOutcome = { kind: 'venue_refuse', venueId: 'mkt_tavern' };

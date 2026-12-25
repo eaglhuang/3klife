@@ -58,7 +58,7 @@
         "ja": ["{actor}が城を囲んだそうだ。包囲戦は長引くぞ", "{actor}が{target}の城を攻めているらしい。城内は気が気でないだろう"]
       },
       "victory": {
-        "zh-TW": ["聽說{actor}打了勝仗，大家都在慶祝", "{actor}這次大獲全勝，酒樓裡都在講這件事"],
+        "zh-TW": ["聽說{actor}打了勝仗，大家都在慶祝", "{actor}這次大獲全勝，酒館裡都在講這件事"],
         "zh-CN": ["听说{actor}打了胜仗，大家都在庆祝", "{actor}这次大获全胜，酒馆里都在讲这件事"],
         "en": ["Heard {actor} won a big victory. The tavern is buzzing!", "{actor} came out on top this time. Everyone's cheering."],
         "ja": ["{actor}が勝ち戦をしたそうだ。皆で祝っているらしい", "{actor}が今回は大勝したらしい。酒場はその話で持ちきりだ"]
