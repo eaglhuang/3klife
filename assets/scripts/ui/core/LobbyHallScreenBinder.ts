@@ -388,6 +388,41 @@ export class LobbyHallScreenBinder {
     }
 
     /** 依節點名稱深度優先尋找子孫節點 */
+    /** 直屏名牌：主將名在上（大字、粗體、單行截斷）、官職行在下（小字），兩行互不重疊 */
+    private _stackPortraitNameplate(): void {
+        const name = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_6');
+        const office = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_7');
+        const box = name?.parent;
+        const boxSize = box?.getComponent(UITransform);
+        if (!name || !office || !box || !boxSize) return;
+        const nameLabel = name.getComponent(Label);
+        const officeLabel = office.getComponent(Label);
+        if (nameLabel) {
+            nameLabel.isBold = true;
+            nameLabel.fontSize = 36;
+            nameLabel.lineHeight = 42;
+            nameLabel.overflow = Label.Overflow.CLAMP;
+        }
+        if (officeLabel) {
+            officeLabel.fontSize = 24;
+            officeLabel.lineHeight = 30;
+            officeLabel.overflow = Label.Overflow.CLAMP;
+        }
+        // 兩行都錨在左上，由上往下排；行高取實際節點高度，避免官職字壓到名字
+        const width = boxSize.width;
+        const height = boxSize.height;
+        const left = -width * boxSize.anchorX;
+        let top = height * (1 - boxSize.anchorY);
+        for (const row of [name, office]) {
+            const transform = row.getComponent(UITransform);
+            if (!transform) continue;
+            transform.setAnchorPoint(0, 1);
+            transform.setContentSize(width, transform.height);
+            row.setPosition(left, top, 0);
+            top -= transform.height;
+        }
+    }
+
     private _findDescendantByName(root: Node, name: string): Node | null {
         if (root.name === name) return root;
         for (const child of root.children) {
@@ -428,8 +463,7 @@ export class LobbyHallScreenBinder {
             if (peekOrientation() === 'portrait' && view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
                 applyField('LobbyHallScreen_div_6', view.portraitLeadName);
                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
-                const nameLabel = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_6')?.getComponent(Label);
-                if (nameLabel) nameLabel.isBold = true;
+                this._stackPortraitNameplate();
             } else applyField('LobbyHallScreen_div_7', view.officerSubtitle);
             this._syncLeadAvatar();
         }
