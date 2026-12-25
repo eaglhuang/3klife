@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "$note": "敵方用計 AI 的性格（暫定，使用者尚未定案）。minValue：效果倍率×估計成功率低於此值就不出手；nearBestRatio：和最好的一計差多少以內也會考慮；holdRate：有好機會也按兵不動的機率；turnMinRate：估計將計就計成功率到此值才反制（低於 0.5 期望值是虧的）。性格只能依主將決定，不可依軍師，否則行為會洩漏軍師。",
+  "defaultStyle": "steady",
+  "styles": {
+    "cautious": { "minValue": 0.55, "nearBestRatio": 0.95, "holdRate": 0.1, "turnMinRate": 0.6 },
+    "steady": { "minValue": 0.3, "nearBestRatio": 0.8, "holdRate": 0.1, "turnMinRate": 0.5 },
+    "bold": { "minValue": 0.08, "nearBestRatio": 0.6, "holdRate": 0, "turnMinRate": 0.45 }
+  }
+}

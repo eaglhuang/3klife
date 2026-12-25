@@ -1,0 +1,143 @@
+// @spec-source → 戰場規格初稿 1226 第五節 ⑥「敵方用計與選計」；底子 doc_spec_0039
+/**
+ * EnemyGambitAi — 電腦控制的一方怎麼用場景戰法（純邏輯，還沒接進戰鬥）。
+ *
+ * 決定三件事：要不要出手、用哪一計、被識破以外的應對（破解或將計就計）。
+ * 能不能用、成不成功仍走 IntelWar／SchemePicker 的同一套規則，AI 沒有任何特權。
+ *
+ * AI 只看玩家也看得到的東西（天氣、地形、兵種、雙方主將智力）和自己的情報。
+ * 輸入型別沒有軍師欄位：一旦把軍師算進去，從「敵方出不出手」就能猜出有沒有軍師。
+ */
+import tuningJson from '../../../../resources/data/intel-enemy-ai-tuning.json';
+import { loadIntelWarTuning, type IntelWarTuning, type SchemeId } from './IntelWarConfig';
+import { resolveIntelWar, type CounterResponse, type IntelWarCommand, type IntelWarInput, type IntelWarOutcome, type SchemeUsage } from './IntelWar';
+import { counterRate, requireStat, schemeSuccessRate, schemeThreshold, type WorldIntellect } from './IntelWarRates';
+import { createIntelWarRoll } from './IntelWarRng';
+import { assertField, assertUsage, listSchemes, otherSide, pickScheme, type BattlefieldView, type SideId } from './SchemePicker';
+import type { StrategistWarning } from './StrategistWarning';
+
+export interface EnemyStyle {
+    readonly minValue: number;
+    readonly nearBestRatio: number;
+    readonly holdRate: number;
+    readonly turnMinRate: number;
+}
+
+export interface EnemyAiTuning {
+    readonly version: number;
+    readonly defaultStyle: string;
+    readonly styles: Readonly<Record<string, EnemyStyle>>;
+}
+
+/** AI 看得到的全部資料 */
+export interface EnemyAiView {
+    readonly seed: number;
+    readonly side: SideId;
+    readonly world: WorldIntellect;
+    readonly field: BattlefieldView;
+    readonly ownCommanderInt: number;
+    readonly opponentCommanderInt: number;
+    readonly ownIntel: number;
+    readonly usage: SchemeUsage;
+}
+
+export interface EnemyGambitPlan {
+    readonly scheme: SchemeId | 'none';
+    readonly response: CounterResponse;
+}
+
+export function validateEnemyAiTuning(raw: unknown): EnemyAiTuning {
+    const fail = (what: string): never => { throw new Error(`[intel-enemy-ai-tuning] ${what}`); };
+    const root = raw as EnemyAiTuning;
+    if (!root || !Number.isInteger(root.version) || !root.styles || typeof root.styles !== 'object') return fail('缺 version 或 styles');
+    if (!Object.prototype.hasOwnProperty.call(root.styles, root.defaultStyle)) return fail('defaultStyle 不在 styles 裡');
+    for (const id of Object.keys(root.styles)) {
+        const s = root.styles[id];
+        for (const [key, max] of [['minValue', 10], ['nearBestRatio', 1], ['holdRate', 1], ['turnMinRate', 1]] as const) {
+            const v = s?.[key];
+            if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > max) return fail(`styles.${id}.${key} 應為 0～${max} 的數字`);
+        }
+    }
+    return root;
+}
+
+let cached: EnemyAiTuning | null = null;
+
+export function loadEnemyAiTuning(): EnemyAiTuning {
+    if (!cached) cached = validateEnemyAiTuning(tuningJson);
+    return cached;
+}
+
+function styleOf(id: string | undefined, ai: EnemyAiTuning): EnemyStyle {
+    const key = id ?? ai.defaultStyle;
+    if (!Object.prototype.hasOwnProperty.call(ai.styles, key)) throw new Error(`[IntelWar] 不認得的性格：${key}`);
+    return ai.styles[key];
+}
+
+/** 從完整戰場資料取出 AI 看得到的部分；軍師在這裡就丟掉了 */
+export function enemyAiViewOf(input: IntelWarInput, side: SideId): EnemyAiView {
+    return {
+        seed: input.seed,
+        side,
+        world: input.world,
+        field: input.field,
+        ownCommanderInt: input[side].commanderInt,
+        opponentCommanderInt: input[otherSide(side)].commanderInt,
+        ownIntel: input[side].intel,
+        usage: input.usage?.[side] ?? { used: 0, spent: [] },
+    };
+}
+
+/** 決定這一輪怎麼做；同樣的資料一定得到同樣的決定 */
+export function planEnemyGambit(
+    view: EnemyAiView, styleId?: string, tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
+): EnemyGambitPlan {
+    const style = styleOf(styleId, ai);
+    assertField(view.field);
+    assertUsage(view.usage.used, view.usage.spent);
+    requireStat('智力', view.ownCommanderInt);
+    requireStat('智力', view.opponentCommanderInt);
+    requireStat('情報', view.ownIntel);
+    requireStat('世界智力基本值', view.world.base);
+    requireStat('世界智力中位數', view.world.median);
+    const rollOf = createIntelWarRoll(view.seed);
+    const label = `${view.side}.${view.usage.used}.ai`;
+    const response: CounterResponse = counterRate(view.ownCommanderInt, view.opponentCommanderInt, tuning) >= style.turnMinRate ? 'turn' : 'break';
+
+    // 每一計的價值＝效果倍率×估計成功率（只用主將估）
+    const valued = listSchemes(view.side, view.field, view.ownIntel, view.usage.used, view.usage.spent, tuning).map((c) => {
+        const threshold = schemeThreshold(view.opponentCommanderInt, view.world, tuning, tuning.schemes[c.scheme].thresholdOffset);
+        return { scheme: c.scheme, strength: c.strength * schemeSuccessRate(view.ownCommanderInt, threshold, tuning) };
+    }).filter((c) => c.strength >= style.minValue);
+    if (valued.length === 0 || rollOf(`${label}.hold`) < style.holdRate) return { scheme: 'none', response };
+
+    const scheme = pickScheme(valued, rollOf(`${label}.pick`), { ...tuning, pick: { nearBestRatio: style.nearBestRatio, minScore: 0 } });
+    return { scheme: scheme ?? 'none', response };
+}
+
+/** 電腦控制 side、另一方用 opponent 指令，跑完一輪情報戰 */
+export function resolveAgainstEnemyAi(
+    input: IntelWarInput, side: SideId, opponent: IntelWarCommand, styleId?: string,
+    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
+): { readonly commands: Readonly<Record<SideId, IntelWarCommand>>; readonly outcome: IntelWarOutcome } {
+    const plan = planEnemyGambit(enemyAiViewOf(input, side), styleId, tuning, ai);
+    const commands = { [side]: plan, [otherSide(side)]: opponent } as Record<SideId, IntelWarCommand>;
+    return { commands, outcome: resolveIntelWar(input, commands, tuning) };
+}
+
+/**
+ * 對上這個 AI 時的開場提醒：講的就是 AI 這一輪真的要用的計。
+ * （StrategistWarning 是照 'auto' 挑計猜的，和 AI 的決定可能不同，對上 AI 要用這個。）
+ */
+export function enemyAiWarning(
+    input: IntelWarInput, side: SideId, styleId?: string,
+    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
+): StrategistWarning {
+    const viewer = otherSide(side);
+    const intel = requireStat('情報', input[viewer].intel);
+    const plan = planEnemyGambit(enemyAiViewOf(input, side), styleId, tuning, ai);
+    if (intel < tuning.warning.vagueIntel) return { code: 'intelwar.warn.unclear' };
+    if (plan.scheme === 'none') return { code: 'intelwar.warn.noSign' };
+    if (intel < tuning.warning.exactIntel) return { code: 'intelwar.warn.maybeScheme' };
+    return { code: 'intelwar.warn.likelyScheme', scheme: plan.scheme };
+}
