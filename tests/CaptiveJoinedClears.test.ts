@@ -1,0 +1,65 @@
+/** 大牢／待處置的人從任何管道入冊，牢籍一併註銷（不給錢、不扣錢） */
+import { assert, TestSuite } from './TestRunner';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import * as fs from 'fs';
+import * as path from 'path';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+
+const captive = (id: string, gender: '男' | '女' = '男'): GeneralConfig =>
+    ({ id, name: id, gender, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
+
+async function held(target: GeneralConfig, where: '大牢' | '待處置', random = 0.99): Promise<GameSession> {
+    const s = new GameSession();
+    s.setRosterStore(new InMemoryRosterStore([]));
+    s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+    s.startNewGame(11);
+    s.configureFamily(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/family-config.json'), 'utf8')));
+    s.setRandomSource(() => random);
+    await s.capturePrisoner(target);
+    if (where === '大牢') await s.resolvePrisoner(target.id, 'imprison');
+    return s;
+}
+
+const cleared = (s: GameSession, id: string): void => {
+    assert.equals(0, s.prison.prisoners.length + s.prison.pending.length, '牢籍要清掉');
+    assert.equals(1, s.roster.filter((g) => g.id === id).length);
+};
+
+export function createCaptiveJoinedClearsSuite(): TestSuite {
+    const suite = new TestSuite('CaptiveJoinedClears（入冊即註銷牢籍）');
+    for (const where of ['大牢', '待處置'] as const) {
+        suite.test(`${where}：傭兵結義`, async () => {
+            const s = await held(captive('m'), where);
+            s.setMercenaries({
+                mercenaries: [{ uid: 'merc-1', daysLeft: 0, bond: 6, status: 'Trial', generalId: 'm', affection: 60 }],
+                upkeep: [{ uid: 'merc-1', status: 'Active', unpaidDays: 0, frozenDaysLeft: 0 }],
+                cooldowns: [],
+            });
+            (s as unknown as { _bondPoints: number })._bondPoints = 9999;
+            const r = await s.bondMercenaryToRoster('merc-1', captive('m'));
+            assert.isTrue(r.ok, `前提：結義成功（${r.reason}）`);
+            cleared(s, 'm');
+        });
+        suite.test(`${where}：名將池抽到`, async () => {
+            const s = await held(captive('g'), where);
+            s.enrollGenerals([captive('g')], { rebirthOnDuplicate: true, fromGacha: true });
+            cleared(s, 'g');
+        });
+        suite.test(`${where}：聯姻`, async () => {
+            const s = await held(captive('w', '女'), where);
+            assert.isTrue(s.enrollSpouse(captive('w', '女')).ok, '前提：納為配偶');
+            cleared(s, 'w');
+        });
+    }
+    suite.test('勸降成功與俘虜當場招降照舊', async () => {
+        const jailed = await held(captive('p'), '大牢', 0);
+        assert.isTrue((await jailed.persuadeImprisoned('p'))!.ok);
+        cleared(jailed, 'p');
+        const fresh = await held(captive('q'), '待處置', 0);
+        assert.isTrue((await fresh.resolvePrisoner('q', 'persuade'))!.joined, '前提：招降成功');
+        cleared(fresh, 'q');
+    });
+    return suite;
+}
