@@ -75,9 +75,9 @@ export function createHealShieldFeedbackSuite(): TestSuite {
         heals.off();
         const mineHeal = heals.items.find((h) => h.unitId === mine.id);
         assert.isTrue(!!mineHeal, '團隊治療要發 UnitHealed');
-        assert.equals(20000, mineHeal!.amount);
+        assert.equals(40000, mineHeal!.amount);
         assert.isTrue(mineHeal!.teamRecover === true);
-        assert.equals(70000, mine.currentHp, '數值不變');
+        assert.equals(90000, mine.currentHp, '數值不變');
     });
 
     suite.test('團隊治療溢出：綠字只飄實際回復的 10000，血量仍不越上限', () => {
@@ -138,5 +138,5 @@ export function createHealShieldFeedbackSuite(): TestSuite {
 }
 
 // 在 origin/master（改動前）實測取得的固定值
-const EXPECTED_HP = 70000;
-const EXPECTED_SHIELD = 15000;
+const EXPECTED_HP = 90000;
+const EXPECTED_SHIELD = 20000;

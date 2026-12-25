@@ -10,15 +10,15 @@ export const MARBLE_FRAME_WIDTH = 14;
 
 const PORTRAIT: readonly PanelRect[] = [
     { name: 'MarbleEnemy', x: 8, y: 150, w: 1064, h: 128 },
-    { name: 'MarblePeople', x: 8, y: 288, w: 1064, h: 702 },
-    { name: 'MarbleDeck', x: 8, y: 1000, w: 1064, h: 296 },
+    { name: 'MarblePeople', x: 8, y: 288, w: 1064, h: 640 },
+    { name: 'MarbleDeck', x: 8, y: 938, w: 1064, h: 342 },
     { name: 'MarbleSummary', x: 8, y: 1636, w: 1064, h: 124 },
 ];
 
 const LANDSCAPE: readonly PanelRect[] = [
     { name: 'MarbleEnemy', x: 324, y: 6, w: 1362, h: 126 },
     { name: 'MarblePeople', x: 14, y: 140, w: 900, h: 726 },
-    { name: 'MarbleDeck', x: 926, y: 140, w: 940, h: 300 },
+    { name: 'MarbleDeck', x: 926, y: 140, w: 940, h: 346 },
     { name: 'MarbleSummary', x: 184, y: 876, w: 804, h: 154 },
 ];
 

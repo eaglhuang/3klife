@@ -1022,6 +1022,7 @@ export class BattleCombatResolver {
     const shared = Math.min(Math.floor(damage * guardian.ratio), Math.floor(spare));
     if (shared <= 0) return 0;
     general.takeDamage(shared);
+    guardian.absorbed += shared;
     svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: unit.faction, hp: general.currentHp, damage: shared, attackerId, wasDodged: false, isCrit: false });
     return shared;
   }
