@@ -18,5 +18,6 @@
   "save.restore.fail.NO_BACKUP": "没有可以还原的备份。",
   "save.restore.fail.BACKUP_INVALID": "备份已损坏，无法还原；目前的进度没有动。",
   "save.restore.fail.RESTORE_FAILED": "还原没有完成，目前的进度保留着，没有丢失。",
-  "save.restart.confirm.brief": "目前进度会先备份，再开新的一局。\n之后可在设置按「还原上一局」换回来。\n只保留最近一份备份。"
+  "save.restart.confirm.brief": "目前进度会先备份，再开新的一局。\n之后可在设置按「还原上一局」换回来。\n只保留最近一份备份。",
+  "save.reload.fail": "重新加载未成功，请重新打开游戏。"
 }

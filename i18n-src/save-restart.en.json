@@ -18,5 +18,6 @@
   "save.restore.fail.NO_BACKUP": "There is no backup to restore.",
   "save.restore.fail.BACKUP_INVALID": "The backup is corrupted and cannot be restored. Your current progress was not touched.",
   "save.restore.fail.RESTORE_FAILED": "Restore did not finish. Your current progress is kept and nothing was lost.",
-  "save.restart.confirm.brief": "Your current progress is backed up first, then a new game starts.\nLater you can press Restore Previous Game in Settings to switch back.\nOnly the latest backup is kept."
+  "save.restart.confirm.brief": "Your current progress is backed up first, then a new game starts.\nLater you can press Restore Previous Game in Settings to switch back.\nOnly the latest backup is kept.",
+  "save.reload.fail": "Reload failed. Please restart the game."
 }
