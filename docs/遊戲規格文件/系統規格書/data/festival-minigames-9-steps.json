@@ -1,0 +1,1897 @@
+{
+  "version": "1.0",
+  "note": "9 個節慶 27 個結果動作腳本。位移以角色身高為 1、角色為陣列、無重疊、不出畫面。",
+  "items": [
+    {
+      "id": "fmini_su_1",
+      "name": "端陽競渡",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "用力助威",
+          "durationSec": 5.5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.05,
+              "sy": 0.94,
+              "repeat": 3,
+              "icon": "火焰",
+              "note": "快速左右微晃助威"
+            },
+            {
+              "t": 1.2,
+              "dur": 0.8,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.25,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 2,
+              "dur": 0.9,
+              "actors": [
+                "B"
+              ],
+              "action": "走路",
+              "dx": -0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "頭暈"
+            },
+            {
+              "t": 2,
+              "dur": 0.9,
+              "actors": [
+                "C"
+              ],
+              "action": "走路",
+              "dx": 0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "頭暈"
+            },
+            {
+              "t": 2.9,
+              "dur": 1,
+              "actors": [
+                "B",
+                "C"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.08,
+              "sy": 0.88,
+              "repeat": 1,
+              "icon": "流汗",
+              "note": "小幅壓扁停頓"
+            },
+            {
+              "t": 3.9,
+              "dur": 1.6,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "音符"
+            }
+          ]
+        },
+        {
+          "option": "穩健打拍",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.04,
+              "sy": 0.96,
+              "repeat": 2,
+              "icon": "音符",
+              "note": "整齊同步兩拍"
+            },
+            {
+              "t": 2,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.2,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 3,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.12,
+              "repeat": 1,
+              "icon": "閃光",
+              "note": "拉長挺胸"
+            },
+            {
+              "t": 4,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "偷溜乘涼",
+          "durationSec": 5.5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.4,
+              "actors": [
+                "A"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "偷笑"
+            },
+            {
+              "t": 0.4,
+              "dur": 2,
+              "actors": [
+                "A"
+              ],
+              "action": "走路",
+              "dx": -0.45,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 2.4,
+              "dur": 0.6,
+              "actors": [
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "疑問"
+            },
+            {
+              "t": 3,
+              "dur": 1,
+              "actors": [
+                "A"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.03,
+              "sy": 0.97,
+              "repeat": 2,
+              "icon": "音符",
+              "note": "原地微晃乘涼"
+            },
+            {
+              "t": 4,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_su_2",
+      "name": "納涼夜市",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "吹風歇息",
+          "durationSec": 4.8,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.8,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.03,
+              "sy": 0.97,
+              "repeat": 2,
+              "icon": "音符"
+            },
+            {
+              "t": 1.8,
+              "dur": 1.2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.1,
+              "repeat": 1,
+              "icon": "閃光",
+              "note": "舒服拉長"
+            },
+            {
+              "t": 3,
+              "dur": 1.8,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "逛吃點心",
+          "durationSec": 5.2,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.2,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "走路",
+              "dx": 0.3,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "閃光"
+            },
+            {
+              "t": 1.2,
+              "dur": 0.8,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.22,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 2,
+              "icon": null
+            },
+            {
+              "t": 2,
+              "dur": 1.2,
+              "actors": [
+                "C",
+                "D"
+              ],
+              "action": "走路",
+              "dx": -0.25,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "音符"
+            },
+            {
+              "t": 3.2,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "愛心"
+            }
+          ]
+        },
+        {
+          "option": "早些回府",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.4,
+              "actors": [
+                "A"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "流汗"
+            },
+            {
+              "t": 0.4,
+              "dur": 2,
+              "actors": [
+                "A"
+              ],
+              "action": "走路",
+              "dx": -0.4,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 2.4,
+              "dur": 2.6,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_su_3",
+      "name": "曬書雅集",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "細讀舊卷",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.02,
+              "sy": 0.98,
+              "repeat": 2,
+              "icon": "竹簡"
+            },
+            {
+              "t": 2,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.04,
+              "sy": 0.92,
+              "repeat": 1,
+              "icon": "音符",
+              "note": "輕微點頭"
+            },
+            {
+              "t": 3,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "借閱討論",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.5,
+              "actors": [
+                "A"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "right",
+              "icon": "竹簡"
+            },
+            {
+              "t": 0,
+              "dur": 0.5,
+              "actors": [
+                "B"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "竹簡"
+            },
+            {
+              "t": 0.5,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.18,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "音符"
+            },
+            {
+              "t": 1.5,
+              "dur": 3.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "假裝看懂",
+          "durationSec": 5.2,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.5,
+              "actors": [
+                "A"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.14,
+              "repeat": 1,
+              "icon": "閃光",
+              "note": "大幅拉長裝鎮定"
+            },
+            {
+              "t": 1.5,
+              "dur": 1.5,
+              "actors": [
+                "A"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.05,
+              "sy": 0.92,
+              "repeat": 1,
+              "icon": "流汗"
+            },
+            {
+              "t": 3,
+              "dur": 2.2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_au_1",
+      "name": "中秋賞月",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "一起仰望",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2.8,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.1,
+              "repeat": 1,
+              "icon": "閃光",
+              "note": "同時拉長仰望"
+            },
+            {
+              "t": 2.8,
+              "dur": 2.2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "愛心"
+            }
+          ]
+        },
+        {
+          "option": "互讓好位",
+          "durationSec": 5.2,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.8,
+              "actors": [
+                "B"
+              ],
+              "action": "走路",
+              "dx": -0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 0,
+              "dur": 0.8,
+              "actors": [
+                "C"
+              ],
+              "action": "走路",
+              "dx": 0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 0.8,
+              "dur": 0.8,
+              "actors": [
+                "B"
+              ],
+              "action": "走路",
+              "dx": 0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "流汗"
+            },
+            {
+              "t": 0.8,
+              "dur": 0.8,
+              "actors": [
+                "C"
+              ],
+              "action": "走路",
+              "dx": -0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "流汗"
+            },
+            {
+              "t": 1.6,
+              "dur": 1,
+              "actors": [
+                "B",
+                "C"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.2,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "音符"
+            },
+            {
+              "t": 2.6,
+              "dur": 2.6,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "先瞄點心",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.4,
+              "actors": [
+                "A"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "偷笑"
+            },
+            {
+              "t": 0.4,
+              "dur": 1.6,
+              "actors": [
+                "A"
+              ],
+              "action": "走路",
+              "dx": -0.35,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 2,
+              "dur": 1,
+              "actors": [
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "偷笑"
+            },
+            {
+              "t": 3,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_au_2",
+      "name": "秋收大集",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "拍肩慶賀",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "走路",
+              "dx": 0.2,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 1,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.22,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 2,
+              "icon": "愛心"
+            },
+            {
+              "t": 2,
+              "dur": 3,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "比站得直",
+          "durationSec": 5.2,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.5,
+              "actors": [
+                "B",
+                "C"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.15,
+              "repeat": 1,
+              "icon": "火焰"
+            },
+            {
+              "t": 1.5,
+              "dur": 1.2,
+              "actors": [
+                "B",
+                "C"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.06,
+              "sy": 0.88,
+              "repeat": 1,
+              "icon": "頭暈"
+            },
+            {
+              "t": 2.7,
+              "dur": 2.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "安靜旁觀",
+          "durationSec": 4.8,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1,
+              "actors": [
+                "A"
+              ],
+              "action": "走路",
+              "dx": -0.2,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 1,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.02,
+              "sy": 0.98,
+              "repeat": 2,
+              "icon": "音符"
+            },
+            {
+              "t": 2.5,
+              "dur": 2.3,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_au_3",
+      "name": "重陽登高",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "登頂遠眺",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "走路",
+              "dx": 0,
+              "dy": 0.15,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 1.5,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.12,
+              "repeat": 1,
+              "icon": "閃光"
+            },
+            {
+              "t": 3,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "歇腳喘氣",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.06,
+              "sy": 0.9,
+              "repeat": 2,
+              "icon": "流汗"
+            },
+            {
+              "t": 2,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.05,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 3,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "原路折返",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": null
+            },
+            {
+              "t": 0.5,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "走路",
+              "dx": -0.25,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "音符"
+            },
+            {
+              "t": 2,
+              "dur": 3,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_wi_1",
+      "name": "冬至煮湯",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "擠近取暖",
+          "durationSec": 5.4,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.2,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "走路",
+              "dx": 0.25,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 0,
+              "dur": 1.2,
+              "actors": [
+                "C",
+                "D"
+              ],
+              "action": "走路",
+              "dx": -0.25,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 1.2,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "走路",
+              "dx": -0.2,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "流汗"
+            },
+            {
+              "t": 1.2,
+              "dur": 1,
+              "actors": [
+                "C",
+                "D"
+              ],
+              "action": "走路",
+              "dx": 0.2,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "流汗"
+            },
+            {
+              "t": 2.2,
+              "dur": 3.2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "原地踏步",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.18,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 3,
+              "icon": "火焰"
+            },
+            {
+              "t": 2,
+              "dur": 1,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1.1,
+              "repeat": 1,
+              "icon": "閃光"
+            },
+            {
+              "t": 3,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "禮讓門口",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1,
+              "actors": [
+                "A"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.04,
+              "sy": 0.92,
+              "repeat": 1,
+              "icon": "音符"
+            },
+            {
+              "t": 1,
+              "dur": 1,
+              "actors": [
+                "B"
+              ],
+              "action": "走路",
+              "dx": -0.15,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "愛心"
+            },
+            {
+              "t": 2,
+              "dur": 3,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_wi_2",
+      "name": "臘八祈福",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "端莊行禮",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.05,
+              "sy": 0.9,
+              "repeat": 1,
+              "icon": "閃光",
+              "note": "端莊行禮"
+            },
+            {
+              "t": 1.5,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 3,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "靜心佇立",
+          "durationSec": 4.8,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.02,
+              "sy": 0.98,
+              "repeat": 2,
+              "icon": "愛心"
+            },
+            {
+              "t": 2,
+              "dur": 2.8,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "悄悄回望",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.5,
+              "actors": [
+                "A"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": "疑問"
+            },
+            {
+              "t": 0.5,
+              "dur": 1.5,
+              "actors": [
+                "A"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            },
+            {
+              "t": 2,
+              "dur": 0.5,
+              "actors": [
+                "A"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "right",
+              "icon": null
+            },
+            {
+              "t": 2.5,
+              "dur": 2.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fmini_wi_3",
+      "name": "除夕守歲",
+      "start": {
+        "A": {
+          "x": -0.9,
+          "face": "right"
+        },
+        "B": {
+          "x": -0.3,
+          "face": "right"
+        },
+        "C": {
+          "x": 0.3,
+          "face": "left"
+        },
+        "D": {
+          "x": 0.9,
+          "face": "left"
+        }
+      },
+      "results": [
+        {
+          "option": "連跳迎新",
+          "durationSec": 5.2,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2.2,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.25,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 3,
+              "icon": "愛心"
+            },
+            {
+              "t": 2.2,
+              "dur": 3,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "音符"
+            }
+          ]
+        },
+        {
+          "option": "互道致意",
+          "durationSec": 5,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 0.5,
+              "actors": [
+                "A",
+                "B"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "right",
+              "icon": null
+            },
+            {
+              "t": 0,
+              "dur": 0.5,
+              "actors": [
+                "C",
+                "D"
+              ],
+              "action": "轉向",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "face": "left",
+              "icon": null
+            },
+            {
+              "t": 0.5,
+              "dur": 1.5,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.04,
+              "sy": 0.92,
+              "repeat": 1,
+              "icon": "閃光"
+            },
+            {
+              "t": 2,
+              "dur": 3,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        },
+        {
+          "option": "躲邊打盹",
+          "durationSec": 5.4,
+          "steps": [
+            {
+              "t": 0,
+              "dur": 2.2,
+              "actors": [
+                "D"
+              ],
+              "action": "縮放",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1.06,
+              "sy": 0.86,
+              "repeat": 1,
+              "icon": "頭暈",
+              "note": "緩慢下沉想睡"
+            },
+            {
+              "t": 2.2,
+              "dur": 0.8,
+              "actors": [
+                "D"
+              ],
+              "action": "彈跳",
+              "dx": 0,
+              "dy": 0.28,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": "驚嘆",
+              "note": "被熱鬧驚起"
+            },
+            {
+              "t": 3,
+              "dur": 2.4,
+              "actors": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "action": "待機",
+              "dx": 0,
+              "dy": 0,
+              "sx": 1,
+              "sy": 1,
+              "repeat": 1,
+              "icon": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
