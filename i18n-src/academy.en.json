@@ -314,5 +314,10 @@
   "ui.academy.campus.acad_30.cha_ok": "Humbly asked for details; the elder obliged",
   "ui.academy.campus.acad_30.cha_fail": "Listened to one tale and learned a little",
   "ui.academy.campus.acad_30.int_ok": "The tales confirmed the books; all became clear",
-  "ui.academy.campus.acad_30.int_fail": "Mixed up the names; found out from books later"
+  "ui.academy.campus.acad_30.int_fail": "Mixed up the names; found out from books later",
+  "ui.academy.chronicle.tag.mood_turn": "Mood shift",
+  "ui.academy.flow.sess.ledger_turn_row": "Turn {0} · {1} · {2} {3} (left {4})",
+  "ui.academy.flow.shop.bought": "Learned: {0} ({1} pts)",
+  "ui.academy.flow.shop.slot_full": "Tactic slots full. Swap one first.",
+  "ui.academy.flow.shop.upgraded": "Hall now Lv {0} ({1} pts)"
 }

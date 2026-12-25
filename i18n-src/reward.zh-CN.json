@@ -6,5 +6,9 @@
   "ui.reward.item.product_count": "×{0}",
   "ui.reward.item.product": "物品",
   "ui.reward.title.practice": "练习成果",
-  "ui.reward.source.practice": "这次练习的收获"
+  "ui.reward.source.practice": "这次练习的收获",
+  "ui.reward.title.work": "打工所得",
+  "ui.reward.source.work": "武将打工赚到的",
+  "ui.reward.item.work_wage": "{0}的工钱 {1}，归本人",
+  "ui.reward.item.work_label": "打工工钱"
 }

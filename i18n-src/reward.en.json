@@ -6,5 +6,9 @@
   "ui.reward.item.product_count": "×{0}",
   "ui.reward.item.product": "Item",
   "ui.reward.title.practice": "Practice Results",
-  "ui.reward.source.practice": "Gains from this practice"
+  "ui.reward.source.practice": "Gains from this practice",
+  "ui.reward.title.work": "Job Earnings",
+  "ui.reward.source.work": "Earned on the job",
+  "ui.reward.item.work_wage": "{0} keeps the {1} wage",
+  "ui.reward.item.work_label": "Wages"
 }
