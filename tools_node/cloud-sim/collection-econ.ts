@@ -24,6 +24,12 @@ const pct = (a: number, b: number): string => `${(((b - a) / a) * 100).toFixed(2
         const a = units.reduce((s, u) => s + u * qty, 0); const c = units.reduce((s, u) => s + Math.floor(u * qty * (1 + b)), 0);
         out(`賣出價 +${b * 100}%（一次賣 ${qty} 件、整筆捨去）：${pct(a, c)}`);
     }
+    // 正式行情程式的價格是四捨五入（MarketPriceFluctuation.ts），另列一組對照
+    for (const b of [0.05, 0.1]) for (const qty of [1, 10]) {
+        const a = units.reduce((s, u) => s + u * qty, 0); const c = units.reduce((s, u) => s + Math.floor(u * qty * (1 + b) + 0.5), 0);
+        out(`賣出價 +${b * 100}%（一次賣 ${qty} 件、整筆四捨五入）：${pct(a, c)}`);
+    }
+    for (const v of [18, 12, 4]) for (const b of [0.1, 0.2]) out(`打工 ${v} 金 +${b * 100}% 四捨五入 → ${Math.floor(v * (1 + b) + 0.5)}`);
     const jobs = readJson('data/life-work-jobs');
     for (const [k, v] of Object.entries(jobs.gold as Record<string, number>)) for (const rate of [0.1, 0.2]) out(`打工 ${k} ${v} 金 +${rate * 100}% → ${Math.floor(v * (1 + rate))}`);
     process.exit(0);

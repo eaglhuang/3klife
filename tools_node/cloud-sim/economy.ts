@@ -92,6 +92,12 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
             if (s.military.food < food) { note('缺糧沒打'); continue; }
             if (s.military.cityTroops < units * 100) { note('缺兵沒打'); continue; }
             const win = rand() < p.winRate;
+            if (win) {
+                const room = Math.max(0, 5000 + 2500 * (s.territoryLevel - 1) - (s.treasuryGold ?? 0));
+                note('勝場');
+                if (room <= 0) { note('勝場拿不到金'); if (notes['首次拿不到金的季'] === undefined) notes['首次拿不到金的季'] = q + 1; }
+                else if (room < 150) note('勝場金被截短');
+            }
             await step('出戰(戰後入帳與糧耗)', () => s.recordBattle(ROSTER.slice(b % 7, b % 7 + 3), (win ? 'player-win' : 'enemy-win') as any, { sortie: { lostTroops: units * 40, foodSpent: food } }));
             note('戰鬥');
         }
@@ -138,7 +144,8 @@ async function play(p: Profile, seed: number, seasons: number): Promise<{ rows: 
         for (const r of runs) for (const [k, v] of Object.entries(r.flow)) for (const [c, x] of Object.entries(v)) { flow[k] ??= {}; (flow[k] as any)[c] = ((flow[k] as any)[c] ?? 0) + (x as number) / N; }
         const merge = (key: 'notes' | 'errors'): Record<string, number> => { const o: Record<string, number> = {}; for (const r of runs) for (const [k, v] of Object.entries(r[key])) o[k] = (o[k] ?? 0) + v / N; return o; };
         const crosses = runs.map((r) => r.cross).filter((x) => x > 0).sort((a, b) => a - b);
-        const extra = { minFood: Math.min(...runs.map((r) => r.minFood)), crossN: crosses.length, crossMin: crosses[0] ?? null, crossMed: crosses[Math.floor(crosses.length / 2)] ?? null, crossMax: crosses[crosses.length - 1] ?? null };
+        const first = runs.map((r) => r.notes['首次拿不到金的季']).filter((x) => x !== undefined).sort((a, b) => a - b);
+        const extra = { zeroSeeds: first.length, zeroMed: first[Math.floor(first.length / 2)] ?? null, zeroMin: first[0] ?? null, zeroMax: first[first.length - 1] ?? null, minFood: Math.min(...runs.map((r) => r.minFood)), crossN: crosses.length, crossMin: crosses[0] ?? null, crossMed: crosses[Math.floor(crosses.length / 2)] ?? null, crossMax: crosses[crosses.length - 1] ?? null };
         out(`  其他 ${JSON.stringify(extra)}`);
         result.profiles[p.name] = { assume: p, extra, rows, range, flow, notes: merge('notes'), errors: merge('errors') };
         out(`== ${p.name}`);
