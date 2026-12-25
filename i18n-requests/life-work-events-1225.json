@@ -2,55 +2,6 @@
   "task": "life-work-events-1225",
   "requests": [
     {
-      "key": "ui.payroll.work.event",
-      "zhTW": "「{0}」{1}",
-      "screen": "season-report",
-      "maxWidth": 60,
-      "note": "打工小事件：標題＋內文。"
-    },
-    {
-      "key": "life.workevent.wk_smi_1.title",
-      "zhTW": "一錘定音",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（打鐵／great）title"
-    },
-    {
-      "key": "life.workevent.wk_smi_1.summary",
-      "zhTW": "主管剛巡到爐邊，剛好一錘打出漂亮火花，準時收工。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（打鐵／great）summary"
-    },
-    {
-      "key": "life.workevent.wk_smi_2.title",
-      "zhTW": "風箱拉到出神",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（打鐵／ok）title"
-    },
-    {
-      "key": "life.workevent.wk_smi_2.summary",
-      "zhTW": "拉了一下午風箱順便發呆，幸好鐵條沒燒軟，剛剛好過關。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（打鐵／ok）summary"
-    },
-    {
-      "key": "life.workevent.wk_smi_3.title",
-      "zhTW": "差點敲到鞋",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（打鐵／flop）title"
-    },
-    {
-      "key": "life.workevent.wk_smi_3.summary",
-      "zhTW": "偷懶打個呵欠一錘歪掉，把鐵砧震得嗡嗡響，當場嚇醒。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（打鐵／flop）summary"
-    },
-    {
       "key": "life.workevent.wk_hrb_1.title",
       "zhTW": "一抓就準",
       "screen": "season-report",
@@ -301,48 +252,6 @@
       "screen": "season-report",
       "maxWidth": 80,
       "note": "打工小事件（渡口撐船／flop）summary"
-    },
-    {
-      "key": "life.workevent.wk_tea_1.title",
-      "zhTW": "全班都點頭",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（書院教書／great）title"
-    },
-    {
-      "key": "life.workevent.wk_tea_1.summary",
-      "zhTW": "隨手舉個買菜例子，結果整堂學子瞬間聽懂，齊聲點頭。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（書院教書／great）summary"
-    },
-    {
-      "key": "life.workevent.wk_tea_2.title",
-      "zhTW": "敲鐘剛說到這",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（書院教書／ok）title"
-    },
-    {
-      "key": "life.workevent.wk_tea_2.summary",
-      "zhTW": "講到一半眼看下課鐘快響，趕緊加快語速順利壓線收尾。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（書院教書／ok）summary"
-    },
-    {
-      "key": "life.workevent.wk_tea_3.title",
-      "zhTW": "拿錯課卷",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（書院教書／flop）title"
-    },
-    {
-      "key": "life.workevent.wk_tea_3.summary",
-      "zhTW": "翻開講義講得慷慨激昂，才發現拿到昨天已經教過的那卷。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（書院教書／flop）summary"
     },
     {
       "key": "life.workevent.wk_cpy_1.title",
@@ -805,48 +714,6 @@
       "screen": "season-report",
       "maxWidth": 80,
       "note": "打工小事件（當鋪估價／flop）summary"
-    },
-    {
-      "key": "life.workevent.wk_kit_1.title",
-      "zhTW": "準點出菜",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（客棧後廚／great）title"
-    },
-    {
-      "key": "life.workevent.wk_kit_1.summary",
-      "zhTW": "午市爆滿硬是一鍋接一鍋出菜，掌櫃在門口看著，不住點頭。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（客棧後廚／great）summary"
-    },
-    {
-      "key": "life.workevent.wk_kit_2.title",
-      "zhTW": "切菜切到節拍",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（客棧後廚／ok）title"
-    },
-    {
-      "key": "life.workevent.wk_kit_2.summary",
-      "zhTW": "剁完三大盆配菜忽然覺得很療癒，差點忘了鍋裡還溫著高湯。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（客棧後廚／ok）summary"
-    },
-    {
-      "key": "life.workevent.wk_kit_3.title",
-      "zhTW": "鹽糖拿反了",
-      "screen": "season-report",
-      "maxWidth": 12,
-      "note": "打工小事件（客棧後廚／flop）title"
-    },
-    {
-      "key": "life.workevent.wk_kit_3.summary",
-      "zhTW": "趕著上菜手忙腳亂抓錯罐子，整鍋熱湯喝起來竟有點甜滋滋。",
-      "screen": "season-report",
-      "maxWidth": 80,
-      "note": "打工小事件（客棧後廚／flop）summary"
     },
     {
       "key": "life.workevent.wk_grd_1.title",
