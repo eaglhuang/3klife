@@ -102,3 +102,8 @@ export interface TallyBattleInfo {
 export function tallyBattleInfoOf(card: TigerTallyCard, infusionLevel = 0): TallyBattleInfo {
     return { star: readCardStarState(card).star, templateId: card.templateId, sourceTemplateId: card.templateId, infusionLevel };
 }
+
+/** 出陣讀虎符：灌注層級依卡的模板 id 查（場景注入查詢函式）；沒有灌注查詢就視為 0。 */
+export function tallyBattleInfoWithInfusion(card: TigerTallyCard, infusionLevelOf: ((templateId: string) => number) | null | undefined): TallyBattleInfo {
+    return tallyBattleInfoOf(card, infusionLevelOf ? infusionLevelOf(card.templateId) : 0);
+}
