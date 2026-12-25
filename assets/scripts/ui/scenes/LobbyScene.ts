@@ -12082,9 +12082,11 @@ export class LobbyScene extends Component {
         if (!encounter || isTutorialBattle(session.clearedStageIds)) return undefined;
         const pending = session.pendingSceneGambit;
         const terrain = encounter.battleTactic;
-        // 選保留地利：本場不判定，任務戰法留到下一場
-        if (pending && terrain && gambitReplacesTerrain(terrain, pending) && !(await this._askGambitReplacesTerrain(terrain, pending.tactic))) return undefined;
-        const outcome = await session.resolvePendingSceneGambit(session.resolveLeadGeneralId(encounter.playerGeneralId));
+        const leadId = session.resolveLeadGeneralId(encounter.playerGeneralId);
+        // 條件確定不足就不問（反正發動不了）；選保留地利：本場不判定，任務戰法留到下一場
+        if (pending && terrain && gambitReplacesTerrain(terrain, pending) && !session.sceneGambitBlocked(leadId)
+            && !(await this._askGambitReplacesTerrain(terrain, pending.tactic))) return undefined;
+        const outcome = await session.resolvePendingSceneGambit(leadId);
         if (!outcome) return undefined;
         services().event.emit('SHOW_TOAST', { message: sceneGambitNotice(outcome), duration: 3 });
         return outcome.kind === 'triggered' ? outcome.tactic : undefined;

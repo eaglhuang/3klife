@@ -438,6 +438,7 @@ import { advanceBreedingSeason, clampRosterPregnancySeasons, holdPregnancyVigor,
 import { DynamicRelationBook, battleComradePairs, type DynamicRelationResult } from '../systems/KinDynamicRelations';
 import { claimAllSeasonPass, createSeasonPassState, isDefaultSeasonPassState, mockSeasonPassLevelUp, normalizeSeasonPassState, type SeasonPassReward, type SeasonPassState } from '../systems/SeasonPass';
 import { normalizePendingSceneGambit, pendingSceneGambitOfTask, resolveSceneGambit, type PendingSceneGambit, type SceneGambitOutcome } from '../systems/HallSceneGambit';
+import type { BattleTactic } from '../../shared/CommonEnums';
 import { quickResolveWritClaimsFor } from '../systems/QuickResolveWritSources';
 import { AnnualRankingHook } from '../systems/annual_ranking/AnnualRankingHook';
 import { AnnualRankingManager } from '../systems/annual_ranking/AnnualRankingManager';
@@ -7693,6 +7694,17 @@ export class GameSession implements AcademyRecordPort {
         return true;
     }
 
+    /** 待發動的場景戰法是否確定過不了智力／情報門檻（門檻固定、不擲骰）；只讀 */
+    public sceneGambitBlocked(generalId: string): boolean {
+        const pending = this._pendingSceneGambit;
+        return !!pending && this._previewSceneGambit(pending.tactic, generalId, 0).kind === 'blocked';
+    }
+
+    private _previewSceneGambit(tactic: BattleTactic, generalId: string, roll: number): SceneGambitOutcome {
+        const general = this._roster.getAll().find((g) => g.id === generalId);
+        return resolveSceneGambit(tactic, (general ? percentStatOf(general, 'int') : undefined) ?? 0, this.intel, roll);
+    }
+
     /**
      * 開戰前判定場景戰法（SCN-04）：未達門檻保留到下一場，擲過骰就用掉。
      * 取消勾選時不判定、不用掉，視同本場沒有。
@@ -7701,8 +7713,7 @@ export class GameSession implements AcademyRecordPort {
     public async resolvePendingSceneGambit(generalId: string, roll: () => number = Math.random): Promise<SceneGambitOutcome | null> {
         const pending = this._pendingSceneGambit;
         if (!pending || pending.disarmed) return null;
-        const general = this._roster.getAll().find((g) => g.id === generalId);
-        const outcome = resolveSceneGambit(pending.tactic, (general ? percentStatOf(general, 'int') : undefined) ?? 0, this.intel, roll());
+        const outcome = this._previewSceneGambit(pending.tactic, generalId, roll());
         if (outcome.kind === 'blocked') return outcome;
         this._pendingSceneGambit = null;
         if (this._autoSave && this._save) await this.save();
