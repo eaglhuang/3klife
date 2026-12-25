@@ -3,9 +3,9 @@
  * 直屏：hallBgPortraitRect 與 resolveHallTheme 的 portraitFit 輸出必須與改動前一致。
  */
 import { assert, TestSuite } from './TestRunner';
-import { landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin, HALL_STREET_BASE, HALL_ADVANCE_BOTTOM, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
+import { clampWalkFloor, landscapeMaxFootY, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin, HALL_STREET_BASE, HALL_ADVANCE_BOTTOM, setHallStreetChrome, getHallStreetScale, getHallStreetInset } from '../assets/scripts/core/systems/HallLandscapeChrome';
 import { honorBottomLandscape, type LobbyRect } from '../assets/scripts/ui/core/LobbyEntryLayout';
-import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
+import { landscapeRightRects, mailboxEntryAnchor } from '../assets/scripts/ui/core/LobbyOverlayRules';
 import hallThemeJson from '../assets/resources/data/hall-map/hall-theme.json';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../assets/scripts/core/systems/HallBackgroundFit';
 import { HallThemeConfig, resolveHallTheme } from '../assets/scripts/core/systems/HallTheme';
@@ -240,6 +240,27 @@ export function createHallLandscapeFitSuite(): TestSuite {
         const wallBottom = 1080 - 122 - 630;
         assert.equals(true, r.honor.y + r.honor.h <= wallBottom + 1e-6);
         assert.equals(false, overlap(adv, r.mailbox));
+    });
+
+    suite.test('812x375：頂列牌子裝得下兩行；信箱不壓放大後的逛逛鈕；走動地板不進底部導覽', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        const css = 375 / 1080;
+        const specs = resolveHallLandscapeText(cfg, css);
+        const of = (n: string) => specs.find((s) => s.name === `LobbyHallScreen_${n}`)!;
+        assert.equals(true, of('div_9').height! + of('div_10').height! + of('div_8').padTop! <= of('div_8').height!);
+
+        const c = resolveHallLandscapeChrome(cfg, css);
+        const canvasW = 812 / css;
+        const m = mailboxEntryAnchor(false, canvasW, 1080, c.streetScale, c.sideInset);
+        const streetLeftFromRight = Math.max(0.02 * canvasW, c.sideInset) + HALL_STREET_BASE.width * c.streetScale;
+        assert.equals(true, m.right >= streetLeftFromRight);
+
+        const data = { floor: { x0: 480, y0: 842, x1: 1440, y1: 933 }, floorPolygon: [{ x: 540, y: 848 }, { x: 1440, y: 933 }] };
+        const maxY = landscapeMaxFootY(1080, { zoom: 1, designHeight: 1080, dockTop: 24 + c.dockHeight + 8, clearance: cfg.stageDockClearance });
+        const cut = clampWalkFloor(data, maxY);
+        assert.equals(maxY, cut.floor.y1);
+        assert.equals(true, cut.floorPolygon!.every((p) => p.y <= maxY));
+        assert.equals(true, clampWalkFloor(data, 2000) === data);
     });
 
     suite.test('1920x886 and 1920x1080: no text overrides at all', () => {

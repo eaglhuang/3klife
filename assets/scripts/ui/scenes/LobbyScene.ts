@@ -27,6 +27,9 @@ import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPrese
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
+import { dressOnboardingCard } from '../core/OnboardingCardSkin';
+import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
+import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
 import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
 import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
@@ -1886,7 +1889,11 @@ export class LobbyScene extends Component {
     private async _mountQuickSortiePopup(): Promise<void> {
         const popup = new QuickSortiePopupController<UIScreenPreviewHost>({
             mountHost: (bindings) => this._mountPreviewScreenHost('QuickSortieHost', 'quick-sortie-screen', bindings),
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            apply: (host, view) => {
+                if (!host.binder) return;
+                applyFlowView(host.binder, view);
+                dressBattlePopup(host.binder, QUICK_SORTIE_PLATES);
+            },
         });
         await popup.mount();
         this._quickSortiePopup = popup;
@@ -3984,18 +3991,29 @@ export class LobbyScene extends Component {
                 openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
                 // 幕府大堂開著時城市畫面被整個蓋住：改框大堂上的同功能入口（PROG-2-2226）
-                focusTutorial: (host, step) => {
-                    const actionId = onboardingActionIdAt(step);
-                    const hall = this._lobbyHallHost?.node ?? null;
-                    const targets = actionId ? resolveTutorialTargets(actionId, {
-                        hallRoot: hall?.activeInHierarchy ? hall : null,
-                        cityTarget: name => this._cityHubHost?.binder?.getNode(name) ?? null,
-                    }) : [];
-                    placeTutorialTarget(host.binder as UITemplateBinder | null, targets);
+                focusTutorial: (host) => {
+                    const binder = host.node.getComponent(UIScreenPreviewHost)?.binder;
+                    if (binder) dressOnboardingCard(binder);
+                    this._focusTutorialTarget();
+                    // 轉向後大堂比引導框晚重建，當下量不到目標：稍後再對兩次
+                    for (const delay of [0.5, 1.5]) this.scheduleOnce(() => this._focusTutorialTarget(), delay);
                 },
             });
         }
         return this._openingPanels;
+    }
+
+    /** 依目前引導步驟把框與箭頭套到眼前的入口上 */
+    private _focusTutorialTarget(): void {
+        const host = this._openingPanels?.onboardingHost;
+        if (!host?.node.isValid || !host.node.active) return;
+        const actionId = onboardingActionIdAt(services().session.onboarding.nextIndex);
+        const hall = this._lobbyHallHost?.node ?? null;
+        const targets = actionId ? resolveTutorialTargets(actionId, {
+            hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
+            cityTarget: name => this._cityHubHost?.binder?.getNode(name) ?? null,
+        }) : [];
+        placeTutorialTarget(host.node.getComponent(UIScreenPreviewHost)?.binder ?? null, targets);
     }
 
     /**
@@ -7608,7 +7626,12 @@ export class LobbyScene extends Component {
     /** LVL-03: pre-battle scout panel (four intel blocks, high-risk confirm). Rules live in ScoutPanelController. */
     private async _mountScoutPanel(): Promise<void> {
         const close = (): void => { if (this._scoutPanelHost) this._scoutPanelHost.node.active = false; };
-        const refresh = (): void => { const binder = this._scoutPanelHost?.binder; if (binder) applyFlowView(binder, this._scoutPanel.getView()); };
+        const refresh = (): void => {
+            const binder = this._scoutPanelHost?.binder;
+            if (!binder) return;
+            applyFlowView(binder, this._scoutPanel.getView());
+            dressBattlePopup(binder, SCOUT_PLATES);
+        };
         this._scoutPanelHost = await this._mountPreviewScreenHost('ScoutPanelHost', 'scout-panel-screen', [
             { buttonId: 'btnScoutSortie', handler: () => { if (this._scoutPanel.sortie()) close(); else refresh(); } },
             { buttonId: 'btnScoutAutofill', handler: () => { this._scoutPanel.autofill(); refresh(); } },
@@ -7658,7 +7681,10 @@ export class LobbyScene extends Component {
         const result = this._scoutPanel.ask(rebuild(), hooks);
         host.node.active = true;
         this._bringNodeToFront(host.node);
-        if (host.binder) applyFlowView(host.binder, this._scoutPanel.getView());
+        if (host.binder) {
+            applyFlowView(host.binder, this._scoutPanel.getView());
+            dressBattlePopup(host.binder, SCOUT_PLATES);
+        }
         return result;
     }
 
@@ -7947,6 +7973,7 @@ export class LobbyScene extends Component {
         }
         const view = this._prisoner.getView();
         applyFlowView(binder, view);
+        dressBattlePopup(binder, PRISONER_PLATES);
         this._loadPrisonerBackdrop(binder);
         // 俘虜立繪：放大貼滿左側框；框的尺寸取實際節點，臉部對齊規格依框高等比放大
         if (view.targetUid) {

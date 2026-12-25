@@ -2,7 +2,7 @@
 /**
  * VictoryPortraitButtons.test.ts — 直式勝利結算鈕列版面（純函式，不跑 cc）。
  * 驗證：390x844 與 360x640 下三顆鈕互不重疊、不出界、每顆至少 60 高；
- * 返回首頁為整排寬；直式版面檔的鈕列比例與程式常數一致。
+ * 再來一場與返回首頁同寬並排；直式版面檔的鈕列比例與程式常數一致。
  */
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -57,13 +57,13 @@ export function createVictoryPortraitButtonsSuite(): TestSuite {
         });
     }
 
-    suite.test('返回首頁為整排寬；上排戰報與再來一場左右各半', () => {
+    suite.test('再來一場與返回首頁同寬並排；戰報在上排整排', () => {
         const card = cardFor(390, 844);
         const p = planVictoryPortraitButtons(card.w, card.h);
-        assert.isTrue(Math.abs(p.home.w - (card.w - 32)) < 1e-6, '返回首頁應為整排寬');
-        assert.isTrue(Math.abs(p.report.w - p.again.w) < 1e-6, '上排兩顆應等寬');
-        assert.isTrue(p.report.y === p.again.y, '戰報與再來一場應同一排');
-        assert.isTrue(p.home.y > p.report.y, '返回首頁在下排');
+        assert.isTrue(Math.abs(p.report.w - (card.w - 32)) < 1e-6, '戰報應為整排寬');
+        assert.isTrue(Math.abs(p.again.w - p.home.w) < 1e-6, '下排兩顆應等寬');
+        assert.isTrue(p.again.y === p.home.y, '再來一場與返回首頁應同一排');
+        assert.isTrue(p.again.y > p.report.y, '戰報在上排');
     });
 
     suite.test('直式版面檔的鈕列高度比例與程式常數一致', () => {
