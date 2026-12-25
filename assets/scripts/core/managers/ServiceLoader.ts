@@ -509,6 +509,11 @@ export class ServiceLoader {
         return this.saveService?.reattachedFromSwap() ?? false;
     }
 
+    /** 讀不出舊檔、玩家二次確認重新開始（見 PlayerSaveService.abandonUnreadableSave） */
+    public async abandonUnreadableSave(): Promise<boolean> {
+        return (await this.saveService?.abandonUnreadableSave()) ?? false;
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
@@ -659,7 +664,7 @@ export class ServiceLoader {
         // 劇情 base（PROG-2-9208）：劇本設定與旗標、已看、打斷佇列存在 GameSession
         this.localApi.setStoryConfig(this.storyConfig);
         this.localApi.setStoryAuthority(this.session.storyAuthority());
-        this.session.setSaveService(new ApiSaveGateway(this.localApi.api));
+        this.session.setSaveService(new ApiSaveGateway(this.localApi.api, saveService));
         // 退役 / 死亡歸檔 / 季結排程與存檔共用同一個儲存後端（key 不同，不會互蓋）
         this.legacy = new LegacyService(storageAdapter);
         this.session.setLifecycle(this.legacy);

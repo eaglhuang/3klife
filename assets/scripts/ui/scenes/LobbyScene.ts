@@ -39,7 +39,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -104,6 +104,7 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
@@ -1524,19 +1525,74 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 開場讀檔：沒有存檔就維持新局；壞檔只警告，不覆蓋也不中斷大廳啟動；逾時則提示並等玩家重試 */
+    private _saveLoadFailures = 0;
+
+    /** 讀檔出錯（非逾時）：重試（主要）或重新開始 */
+    private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
+        // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+        const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                key,
+                title: this._saveLoadText('ui.save_load_failed.title', '存檔讀取失敗'),
+                body: this._saveLoadText('ui.save_load_failed.body', '舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.restart', '重新開始'), onClick: () => resolve('restart') },
+                    { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
+                ],
+            });
+        });
+    }
+
+    /** 重新開始的二次確認 */
+    private _confirmAbandonSave(): Promise<boolean> {
+        const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                key,
+                title: this._saveLoadText('ui.save_load_failed.confirm_title', '確定要重新開始？'),
+                body: this._saveLoadText('ui.save_load_failed.confirm_body', '舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.confirm_ok', '確定重新開始'), onClick: () => resolve(true) },
+                    { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
+                ],
+            });
+        });
+    }
+
+    /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
+    private async _abandonSaveAndReload(): Promise<boolean> {
+        if (!(await services().abandonUnreadableSave())) return false;
+        PlayerRosterService.clear();
+        services().session.setAutoSave(false);
+        if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
+            showConfirmModal(this.node, {
+                key: 'lobby.save-load-reload-fail',
+                title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
+                body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
+                buttons: [],
+            });
+        }
+        return new Promise<boolean>(() => { /* 舊記憶體不可再往下跑 */ });
+    }
+
+    /** 開場讀檔：只有確實沒有存檔才是新局；逾時或任何讀檔錯誤都停在提示，不往下走 */
     private async _loadPlayerSave(): Promise<boolean> {
         for (;;) {
             try {
                 const loaded = await withTimeout(this._startSaveLoad(), SESSION_LOAD_TIMEOUT_MS, 'session.load');
                 return this._applyLoadedSave(loaded);
             } catch (error) {
-                if (!isLoadTimeoutError(error)) {
-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，從新局開始', error);
-                    return false;
+                if (!this.node?.isValid) return false;
+                if (isLoadTimeoutError(error)) {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
+                    await this._waitSaveLoadRetry();
+                } else {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，等待玩家處理', error);
+                    if (await this._askSaveLoadFailed() === 'restart' && await this._confirmAbandonSave()) {
+                        await this._abandonSaveAndReload();
+                    }
                 }
-                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
-                await this._waitSaveLoadRetry();
                 if (!this.node?.isValid) return false;
             }
         }
