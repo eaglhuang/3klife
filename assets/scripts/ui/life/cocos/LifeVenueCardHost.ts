@@ -92,6 +92,16 @@ export class LifeVenueCardHost {
         });
     }
 
+    public get cardShown(): boolean {
+        return !!this.card?.isValid;
+    }
+
+    /** 要冒泡說話前先收卡（一次一焦點） */
+    public hideCard(): void {
+        this.selected = null;
+        this.clearCard();
+    }
+
     /** 點店裡的人：狀態卡＋圓形選單（人沒畫出來就只從畫面中央開） */
     public open(id: string): void {
         this.selected = id;
