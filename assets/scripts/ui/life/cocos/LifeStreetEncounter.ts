@@ -76,6 +76,11 @@ export class LifeStreetEncounter {
         return encounterBarRect(w, h, uiUnitH(w, h), isPortrait(w, h));
     }
 
+    /** 其他互動進行中暫時藏起提示卡 */
+    public setHidden(hidden: boolean): void {
+        if (this.layer?.isValid && this.layer.active === hidden) this.layer.active = !hidden;
+    }
+
     public close(): void {
         this.closePage();
         if (this.layer?.isValid) {

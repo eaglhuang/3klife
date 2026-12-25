@@ -114,7 +114,7 @@ import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
-import { hasLifeBubble, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { hasLifeBubble, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -136,7 +136,7 @@ import type { CityEmote } from '../LifeCityQHeadModel';
 import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
 import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
-import { spreadLandscapeFigures } from '../LifeStreetSpread';
+import { spreadLandscapeFigures, spreadPortraitHeads } from '../LifeStreetSpread';
 import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
@@ -2033,7 +2033,9 @@ export class LifeProtoScene extends Component {
     }
 
     /** 右下信件鈕目前的矩形（畫面中心為原點）；沒顯示時 null */
-    private mailRect: { x: number; w: number } | null = null;
+    private mailRect: { x: number; y: number; w: number; h: number } | null = null;
+    /** 節慶互動進行中（收掉泡泡、橫條、信封） */
+    private festivalQuiet = false;
 
     private mindPanelOpen(): boolean {
         return !!this.mindPanel?.isOpen || !!this.letters;
@@ -2123,7 +2125,7 @@ export class LifeProtoScene extends Component {
         const find = layoutFindButton(this.w, this.h, this.findAvoid);
         const bar = this.streetEncounter?.barRect() ?? null;
         const box = layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
-        const show = this.findShown && box.fits && !this.mindPanelOpen();
+        const show = this.findShown && box.fits && !this.mindPanelOpen() && !this.festivalGame.busy;
         const key = `${box.x}|${box.y}|${box.w}`;
         if (key !== this.mailKey) {
             this.mailKey = key;
@@ -2378,6 +2380,24 @@ export class LifeProtoScene extends Component {
         for (const id of released) {
             const a = this.actors.find((x) => x.id === id);
             if (a) a.clip = '';
+        }
+        this.hushForFestival(this.festivalGame.busy);
+    }
+
+    /** 互動進行中收掉對話泡泡、習慣與路人演出、事件橫條與信封；結束後放回 */
+    private hushForFestival(busy: boolean): void {
+        this.streetEncounter?.setHidden(busy);
+        if (busy) {
+            this.passerbyTalk?.hideAll();
+            for (const a of this.actors) removeLifeBubbles(a.view.root);
+            if (!this.festivalQuiet) {
+                this.playHabit(cancelHabit(this.habits));
+                if (this.mini?.ambient) this.stopMini();
+            }
+        }
+        if (busy !== this.festivalQuiet) {
+            this.festivalQuiet = busy;
+            this.syncMailEntry();
         }
     }
 
@@ -3063,7 +3083,7 @@ export class LifeProtoScene extends Component {
     /** 大頭版面的長街腳站帶（畫面座標，y 向上）；舊版或不是玩家的大街回 undefined（沿用原本的走動帶） */
     private feetBand(worldW: number): { bottom: number; top: number } | undefined {
         if (!this.isBigHeadStreet() || !this.isPlayerStreet()) return undefined;
-        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, this.isStreetPortrait()));
+        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, this.isStreetPortrait()), this.isStreetPortrait());
     }
 
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
@@ -3089,6 +3109,13 @@ export class LifeProtoScene extends Component {
     private streetSpots(people: readonly { id: string; sceneId: string; shown: boolean }[]): ReturnType<typeof spreadStreetPeople> {
         this.streetOverflow = new Set<string>();
         if (!this.streetBandOn) return {};
+        const band = this.isStreetPortrait() ? this.feetBand(this.streetWorldW()) : undefined;
+        if (band) {
+            const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
+            const spots = spreadPortraitHeads(onStreet, this.w, this.h, this.streetWorldW(), band);
+            onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
+            return spots;
+        }
         // 橫式只排「站在大街上」的人；店裡的人不佔格（否則街上的人會擠在左邊）
         if (!this.layout.portrait) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
@@ -3549,7 +3576,7 @@ export class LifeProtoScene extends Component {
             view: () => ({ x: -this.w / 2 - this.panX + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }),
             avoid: () => this.passerbyAvoidRects(),
             portrait: () => this.isStreetPortrait(),
-            paused: () => !!(this.talk || this.marriagePage || this.streetEncounter?.busy),
+            paused: () => !!(this.talk || this.marriagePage || this.streetEncounter?.busy) || this.festivalGame.busy,
             clock: () => ({ slotSeq: this.slotSeq, slot: slotOfSeq(this.slotSeq) }),
         });
     }
@@ -5370,7 +5397,7 @@ export class LifeProtoScene extends Component {
         if (z) {
             const reach = field.bodyW(z.y) * 2;
             field.keepOut = { x0: z.x - reach, x1: z.x + reach };
-        } else if (this.mailRect) {
+        } else if (this.mailRect && (!this.isStreetPortrait() || this.mailRect.y + this.mailRect.h > field.y0)) {
             // 信件鈕下面不站人；聊天與生活感也只挑它左邊
             const half = field.bodyW(field.y0) / 2;
             field.keepOut = { x0: this.mailRect.x - this.panX - half, x1: this.mailRect.x + this.mailRect.w - this.panX + half };
@@ -5385,7 +5412,7 @@ export class LifeProtoScene extends Component {
         }
         field.avoid = this.avoidPair(dt);
         const rnd = Math.random;
-        const blocked = !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0;
+        const blocked = this.festivalGame.busy || !!this.talk || !!this.story?.isPerforming() || Object.keys(this.storyHold).length > 0;
         // 生活感：同一時間一位（聊天中的兩人不挑）；做事中的人其他走動邏輯當障礙物
         const talking = this.motion.chat;
         this.playHabit(tickHabit(this.habits, field, people.map((p) => (talking && (p.id === talking.aId || p.id === talking.bId) ? { ...p, held: true } : p)), dt, { blocked, rnd }));

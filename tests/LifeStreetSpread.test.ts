@@ -5,6 +5,15 @@
  * 整個身體在畫面內、走動抽樣後兩端仍有人；直式 390×844 結果與修改前相同（寫死數值）。
  */
 import type { Rect, StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
+import { spreadPortraitHeads } from '../assets/scripts/ui/life/LifeStreetSpread';
+import { bigHeadSize, bigHeadTagPx, longStreetFeetBand, longStreetFit, longStreetWorldWidth, LONG_STREET } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { signBox } from '../assets/scripts/ui/life/LifeMarketMapModel';
+import type { MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
+import { layoutBottomRow, layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+import { encounterBarRect, layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
+import { festivalButtons, festivalStageCenter } from '../assets/scripts/ui/life/LifeFestivalPlay';
+import { uiUnitH } from '../assets/scripts/ui/life/LifePortraitLayout';
+import mapJson from '../assets/resources/data/life-market-street.json';
 import { assert, TestSuite } from './TestRunner';
 import { bodiesCrowded, spreadStreetPeople, streetBodyWidth, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { createWalker, layoutStreet, pickWanderTarget } from '../assets/scripts/ui/life/LifeStreetModel';
@@ -224,6 +233,48 @@ export function createLifeStreetSpreadSuite(): TestSuite {
             const got = JSON.stringify(spreadStreetPeople(people, layout, 844), roundReplacer);
             assert.equals(want, got, `直式 n=${n} 結果變了`);
         }
+    });
+
+    suite.test('直拿 390×844（畫布 1920×4155）：大頭都在開場畫面中段，互不疊、不壓按鈕、橫條、信封與店名牌', () => {
+        const w = 1920, h = Math.round(1920 * 844 / 390);
+        const ww = longStreetWorldWidth(w, h);
+        const band = longStreetFeetBand(ww, h, bigHeadTagPx(h, true), true);
+        const fit = longStreetFit(ww, h);
+        const panX = (ww - w) / 2; // 進場停在最左邊
+        const u = uiUnitH(w, h);
+        const bar = encounterBarRect(w, h, u, true);
+        const find = layoutFindButton(w, h, []);
+        const mail = layoutMailEnvelope(w, h, find, [bar]);
+        const overlays = [bar, find, mail, ...layoutBottomRow(w, h, [0.36, 0.3]).others];
+        const map = mapJson as unknown as MarketMapFile;
+        for (const s of map.shops) {
+            const b = signBox(s, '布莊布莊', { w: LONG_STREET.w, h: LONG_STREET.h });
+            overlays.push({ x: fit.x + b.x * fit.k + panX, y: fit.y + b.y * fit.k, w: b.w * fit.k, h: b.h * fit.k });
+        }
+        for (let n = 1; n <= 6; n++) {
+            const spots = spreadPortraitHeads(['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n), w, h, ww, band);
+            const heads = Object.keys(spots).map((id) => {
+                const p = spots[id];
+                const d = bigHeadSize(h, true, streetFigureHeight(h, true, p.y));
+                return { x: p.x + panX, y: p.y, d };
+            });
+            assert.isTrue(heads.length === n);
+            heads.forEach((a, i) => {
+                // 含彈跳高度與腳下名牌
+                const r = { x: a.x - a.d / 2, y: a.y - bigHeadTagPx(h, true), w: a.d, h: a.d * 1.14 + bigHeadTagPx(h, true) };
+                assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2, `出畫面 ${n}:${i}`);
+                assert.isTrue(a.y > -h / 2 + h * 0.3 && a.y + a.d < h * 0.1, '在中段');
+                for (const o of overlays) {
+                    const hit = r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
+                    assert.isTrue(!hit, `壓到浮層 ${n}:${i} y=${o.y}`);
+                }
+                heads.slice(i + 1).forEach((b) => assert.isTrue(Math.hypot(a.x - b.x, a.y - b.y) >= (a.d + b.d) / 2, `大頭重疊 ${n}`));
+            });
+        }
+        // 節慶三選一時謎面置中偏上：不壓大按鈕
+        const buttons = festivalButtons(w, h, find.y + find.h + 12);
+        const clueHalf = buttons[0].w * 0.45;
+        assert.isTrue(festivalStageCenter(h).y - clueHalf > buttons[0].y + buttons[0].h);
     });
 
     return suite;

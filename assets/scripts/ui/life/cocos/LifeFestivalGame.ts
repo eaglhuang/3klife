@@ -3,7 +3,7 @@
  */
 import { EventTouch, Graphics, Node } from 'cc';
 import type { LifeFestivalId, FestivalArt } from '../LifeFestival';
-import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, festivalButtons, festivalOutcome, festivalRound, petalAt } from '../LifeFestivalPlay';
+import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RESULT_SEC, festivalButtons, festivalOutcome, festivalStageCenter, festivalRound, petalAt } from '../LifeFestivalPlay';
 import type { FestivalRound } from '../LifeFestivalPlay';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { LifeFestivalDecor } from './LifeFestivalDecor';
@@ -25,13 +25,19 @@ const FILL = hexToColor('FFF8E7');
 const EDGE = hexToColor('C8B48A');
 const PETAL = hexToColor('F4A9C0');
 const INK = hexToColor('3A2E1F');
+const RIGHT = hexToColor('2E9E5B');
+const WRONG = hexToColor('D4483B');
 const PETALS = 9;
 const PETAL_CYCLE_SEC = 1.6;
+
+/** 圖示彈出：0.25 秒由小放大 */
+const markScale = (t: number): number => Math.min(1, 0.4 + t * 2.4);
 
 export class LifeFestivalGame {
     private entry: Node | null = null;
     private entryKey = '';
     private panel: Node | null = null;
+    private mark: Node | null = null;
     private petals: Graphics | null = null;
     private round: FestivalRound | null = null;
     private t = 0;
@@ -55,6 +61,7 @@ export class LifeFestivalGame {
         this.petals = null;
         if (this.panel?.isValid) this.panel.destroy();
         this.panel = null;
+        this.mark = null;
         const ids = this.held.map((c) => c.id);
         this.held = [];
         return ids;
@@ -68,7 +75,9 @@ export class LifeFestivalGame {
         }
         if (this.players.length > 0) {
             this.players.forEach((p) => p.tick(dt));
-            if (this.players.every((p) => p.done)) return this.stop();
+            this.t += dt;
+            this.mark?.setScale(markScale(this.t), markScale(this.t), 1);
+            if (this.t >= FESTIVAL_RESULT_SEC && this.players.every((p) => p.done)) return this.stop();
             return [];
         }
         if (this.round) {
@@ -120,11 +129,11 @@ export class LifeFestivalGame {
             if (id === 'fest_sp_2') this.arrow(g, i, r.w * 0.3);
             else paintCityEmote(g, this.round!.options[i], r.w * 0.34);
         });
-        const top = rects[0].y + rects[0].h;
-        const size = rects[0].w * 0.6;
+        const center = festivalStageCenter(host.h);
+        const size = rects[0].w * 0.9;
         this.round.clue.forEach((emote, i) => {
             const card = newUiNode('Clue', root);
-            placeBox(card, (i - this.round!.clue.length / 2) * size * 1.1, top + size * 0.3, size, size);
+            placeBox(card, (i - this.round!.clue.length / 2) * size * 1.1 + size * 0.05, center.y - size / 2, size, size);
             this.plate(card.addComponent(Graphics), size, size);
             const icon = newUiNode('Icon', card);
             icon.setPosition(size / 2, size / 2, 0);
@@ -132,7 +141,7 @@ export class LifeFestivalGame {
         });
         if (id === 'fest_sp_2') {
             const petals = newUiNode('Petals', root);
-            petals.setPosition(0, top + rects[0].h * 0.5, 0);
+            petals.setPosition(center.x, center.y, 0);
             this.petals = petals.addComponent(Graphics);
             this.paintPetals();
         }
@@ -148,10 +157,40 @@ export class LifeFestivalGame {
         this.petals = null;
         if (this.panel?.isValid) this.panel.destroy();
         this.panel = null;
+        this.t = 0;
+        this.showMark(round, choice, host);
         this.held = out.everyone ? this.held : this.held.slice(0, 1);
         this.players = this.held.map((c) => new LifeMiniPlayer({
             a: c.stage, facingA: 1, beats: out.beats, reduceMotion: host.reduceMotion, panel: () => null,
         }));
+    }
+
+    /** 置中大圖示：猜對打勾、猜錯打叉；逛攤沒有對錯，放大所選的圖示 */
+    private showMark(round: FestivalRound, choice: number, host: FestivalGameHost): void {
+        const root = newUiNode('LifeFestivalResult', host.parent);
+        this.panel = root;
+        const mark = newUiNode('Mark', root);
+        const center = festivalStageCenter(host.h);
+        mark.setPosition(center.x, center.y, 0);
+        const g = mark.addComponent(Graphics);
+        const s = Math.min(host.w, host.h) * 0.17;
+        if (round.answer < 0) paintCityEmote(g, round.options[choice], s);
+        else {
+            const right = choice === round.answer;
+            const lines = right ? [[-1, 0, -0.3, -0.7, 1, 0.7]] : [[-0.8, -0.8, 0.8, 0.8], [-0.8, 0.8, 0.8, -0.8]];
+            // 白邊墊底再上色，壓在街景上也看得清楚
+            for (const [color, width] of [[FILL, 0.5], [right ? RIGHT : WRONG, 0.3]] as const) {
+                g.strokeColor = color;
+                g.lineWidth = s * width;
+                for (const p of lines) {
+                    g.moveTo(p[0] * s, p[1] * s);
+                    for (let i = 2; i < p.length; i += 2) g.lineTo(p[i] * s, p[i + 1] * s);
+                    g.stroke();
+                }
+            }
+        }
+        this.mark = mark;
+        if (!host.reduceMotion) mark.setScale(markScale(0), markScale(0), 1);
     }
 
     /** 花瓣朝答案方向飄；減少動態時畫成一道由小到大的花瓣軌跡 */

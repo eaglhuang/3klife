@@ -4,11 +4,12 @@
  * 只排「站在大街上」的人（呼叫端先過濾掉店裡的人），最多 6 位：近處、遠處交錯。
  * 第一位貼左邊界（頭像欄右緣＋半個身寬）、最後一位貼右邊界，其餘在兩端之間等距排列，
  * 所以左右兩端一定有人（人數 ≥ 2 時）。左端的人只在左側四分之一內走動、右端的人只在右側四分之一內走動。
- * 左側讓開頭像欄（用 rosterRailLayout 算），右下讓開按鈕列。直式不走這裡（沿用 spreadStreetPeople）。
+ * 左側讓開頭像欄（用 rosterRailLayout 算），右下讓開按鈕列。直式大頭版面走 spreadPortraitHeads（舊版全身直式沿用 spreadStreetPeople）。
  */
 import type { Rect } from './LifeStreetModel';
 import { streetBodyWidth, streetFigureHeight } from './LifeStreetFigure';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP } from './LifeStreetPortrait';
+import { bigHeadSize } from './LifeStreetStyle';
 import { ROSTER_RAIL_MAX, rosterRailLayout } from './LifeVenueRosterRail';
 import { uiUnitH } from './LifePortraitLayout';
 
@@ -31,6 +32,9 @@ export interface StreetSpot { x: number; y: number; yard: Rect }
 const TAP_HALF_FRAC = 0.36;
 /** 「左端／右端」＝離畫面中心超過街寬的這個比例（四分之一）以外的範圍 */
 export const LANDSCAPE_END_FRAC = 0.25;
+
+/** 直式站位左右留白（占畫面寬） */
+const PORTRAIT_EDGE_FRAC = 0.01;
 
 /** 橫式站位可用範圍（畫面中心為原點、y 向上） */
 export interface LandscapeSpreadBounds {
@@ -100,6 +104,29 @@ export function spreadLandscapeFigures(ids: readonly string[], W: number, H: num
         lo = Math.min(lo, x);
         hi = Math.max(hi, x);
         out[id] = { x, y, yard: { x: lo, y: y0, w: hi - lo, h: top - y0 } };
+    });
+    return out;
+}
+
+/**
+ * 直拿大街（大頭版面）：開場鏡位停在街的最左邊，人一律排在這一屏的中段空地，
+ * 左右等距、一低一高錯開；超過上限的不排（呼叫端改列頭像欄）。
+ */
+export function spreadPortraitHeads(ids: readonly string[], w: number, h: number, worldW: number, band: { bottom: number; top: number }): Record<string, StreetSpot> {
+    const out: Record<string, StreetSpot> = {};
+    const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
+    const n = sorted.length;
+    // 大頭最大的那排（腳最低）決定左右留白
+    const head = bigHeadSize(h, true, streetFigureHeight(h, true, band.bottom));
+    const viewLeft = -worldW / 2;
+    const lo = viewLeft + PORTRAIT_EDGE_FRAC * w + head / 2;
+    const hi = viewLeft + w - PORTRAIT_EDGE_FRAC * w - head / 2;
+    const step = n > 1 ? (hi - lo) / (n - 1) : 0;
+    const half = Math.max(0, step - head) / 2;
+    sorted.forEach((id, i) => {
+        const x = n === 1 ? (lo + hi) / 2 : lo + step * i;
+        const y = i % 2 === 0 ? band.bottom : band.top;
+        out[id] = { x, y, yard: { x: x - half, y, w: half * 2, h: 0 } };
     });
     return out;
 }

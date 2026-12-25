@@ -109,6 +109,17 @@ export function hasLifeBubble(anchor: Node): boolean {
     return !!anchor.getChildByName?.(BUBBLE_NODE_NAME)?.isValid || !!anchor.getChildByName?.('LifeStoryBubble')?.isValid;
 }
 
+/** 收掉掛在 anchor 上的頭上泡泡與劇情泡泡 */
+export function removeLifeBubbles(anchor: Node): void {
+    for (const name of [BUBBLE_NODE_NAME, 'LifeStoryBubble']) {
+        const node = anchor.getChildByName?.(name);
+        if (!node?.isValid) continue;
+        Tween.stopAllByTarget(node);
+        node.removeFromParent();
+        node.destroy();
+    }
+}
+
 export function removeLifeHeadBubble(key: string): void {
     const old = shown.get(key);
     if (!old) return;
