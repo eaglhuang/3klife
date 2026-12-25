@@ -65,7 +65,7 @@
               "top": 104,
               "left": 48
             },
-            "height": 236,
+            "height": 220,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -92,7 +92,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 42,
@@ -109,7 +109,7 @@
               "top": 104,
               "right": 48
             },
-            "height": 236,
+            "height": 220,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -136,7 +136,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 42,
@@ -150,10 +150,10 @@
             "name": "ScoutRiskBlock",
             "id": "scoutRiskBlock",
             "widget": {
-              "top": 356,
+              "top": 340,
               "left": 48
             },
-            "height": 236,
+            "height": 220,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -180,7 +180,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 42,
@@ -194,10 +194,10 @@
             "name": "ScoutLoadoutBlock",
             "id": "scoutLoadoutBlock",
             "widget": {
-              "top": 356,
+              "top": 340,
               "right": 48
             },
-            "height": 236,
+            "height": 220,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -224,7 +224,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.ready",
                 "fontSize": 42,
@@ -239,7 +239,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.missing",
                 "fontSize": 42,
@@ -254,7 +254,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.risk",
                 "fontSize": 42,
@@ -269,7 +269,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 152,
+                "height": 136,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 42,
@@ -385,11 +385,11 @@
             "name": "ScoutLoadoutHelp",
             "id": "scoutLoadoutHelp",
             "widget": {
-              "top": 602,
+              "top": 572,
               "left": 72,
               "right": 72
             },
-            "height": 104,
+            "height": 100,
             "text": "",
             "styleSlot": "scout.label.body",
             "fontSize": 42,
@@ -400,7 +400,7 @@
             "name": "ScoutAutofillNote",
             "id": "scoutAutofillNote",
             "widget": {
-              "top": 716,
+              "top": 680,
               "left": 412,
               "right": 72
             },
@@ -415,7 +415,7 @@
             "name": "BtnScoutAutofill",
             "id": "btnScoutAutofill",
             "widget": {
-              "top": 716,
+              "top": 680,
               "left": 72
             },
             "width": 316,
