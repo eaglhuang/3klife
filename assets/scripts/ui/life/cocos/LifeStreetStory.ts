@@ -3,12 +3,12 @@
  * LifeStreetStory — 大街上點武將後的劇情畫面（和店內劇情模式同一套版面）
  *
  * 大街當底（變暗）、方形大頭照欄、下方對話框加選項。外殼是 UxPage，對外的 setLine／setBond／close／root
- * 和 LifeTalkPage 相同，送禮面板可以直接掛在 root 底下。
+ * 和 LifeTalkPage 相同，送禮窗（LifeGiftWindow）可以直接掛在 root 底下。
  * 只負責畫面：字串、底圖路徑、交情字都由呼叫端給（這裡不碰 i18n）。
  */
 import { Label, Node, type EventTouch } from 'cc';
 import { storyPanelRect, type FigureStoryPerson } from '../../coreux/FigureStoryLayout';
-import { streetGiftScreen, streetTalkScreen, talkPlateOf, type StreetGiftView, type StreetTalkView } from '../../coreux/StreetTalkLayout';
+import { streetTalkScreen, talkPlateOf, type StreetTalkView } from '../../coreux/StreetTalkLayout';
 import type { UxFrame, UxItem } from '../../coreux/UxDraw';
 import { UxPage } from '../../coreux/UxPage';
 import { MaterialPlate } from '../../components/MaterialPlate';
@@ -127,50 +127,11 @@ export class LifeStreetStory {
 }
 
 /** UxPainter 畫完後把按鈕換成既有白瓷／藍釉（節點順序＝清單順序） */
-function dressTalkButtons(painter: Node, _frame: UxFrame, items: readonly UxItem[]): void {
+export function dressTalkButtons(painter: Node, _frame: UxFrame, items: readonly UxItem[]): void {
     items.forEach((item, i) => {
         const node = painter.children[i];
         if (item.k !== 'button' || !node) return;
         const plate = talkPlateOf(item.name);
         MaterialPlate.attach(node, { material: 'porcelain', ...plate });
     });
-}
-
-export interface StreetGiftOptions extends Omit<StreetGiftView, 'selected' | 'page' | 'reason'> {
-    needLabel: string;
-    onSend: (uid: string) => void;
-    onMake: () => void;
-    onBack: () => void;
-}
-
-/** 送禮小窗：收禮人、作品卡（選中有外框與勾）、返回左下、送出右下 */
-export class LifeStreetGift {
-    private readonly page: UxPage;
-    private selected: string | null = null;
-    private index = 0;
-    private reason: string | undefined;
-
-    public constructor(parent: Node, private readonly o: StreetGiftOptions) {
-        this.page = new UxPage(parent, 'LifeStreetGift', ({ width, height, insets }) => streetGiftScreen(width, height, { ...this.o, selected: this.selected, page: this.index, reason: this.reason }, insets), (action) => this.act(action));
-        this.page.afterRender = dressTalkButtons;
-        this.page.show();
-        this.page.render();
-    }
-
-    public close(): void {
-        if (!this.page.node.isValid) return;
-        this.page.hide();
-        this.page.node.removeFromParent();
-        this.page.node.destroy();
-    }
-
-    private act(action: string): void {
-        if (action === 'back') { this.o.onBack(); return; }
-        if (action === 'make') { this.o.onMake(); return; }
-        if (action === 'send') { if (this.selected) this.o.onSend(this.selected); return; }
-        if (action === 'need') this.reason = this.o.needLabel;
-        else if (action.startsWith('pick:')) { this.selected = action.slice(5); this.reason = undefined; }
-        else if (action.startsWith('page:')) this.index = Math.max(0, this.index + Number(action.slice(5)));
-        this.page.render();
-    }
 }

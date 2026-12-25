@@ -29,7 +29,8 @@ import bondingConfig from '../../../../resources/data/master/bonding-config.json
 import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
-import { LifeStreetGift, LifeStreetStory } from './LifeStreetStory';
+import { LifeStreetStory } from './LifeStreetStory';
+import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
@@ -37,7 +38,6 @@ import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
-import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
@@ -763,7 +763,7 @@ export class LifeProtoScene extends Component {
     private streetChat: UxPage | null = null;
     private weddingGuest: UxPage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
-    private streetGift: LifeStreetGift | null = null;
+    private streetGift: LifeGiftWindow | null = null;
     /** 共用找人鈕（大街與店內；由 refreshFindButton 依開著的頁面決定顯示） */
     private findBtn: LifeFindButtonHandle | null = null;
     /** 店內「來打工」鈕（玩家大街的工作店、店裡有自己的家臣時才顯示；與找人鈕同一列，在它左邊） */
@@ -3013,27 +3013,22 @@ export class LifeProtoScene extends Component {
     }
 
     private openTalkGift(realId: string): void {
-        const host = this.talk?.root;
-        if (!host) return;
-        const works = services().session.lifeWorks.allWorks()
-            .filter((w) => !w.heirloom)
-            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
+        const talk = this.talk; // 送禮是 await；回來時若已換人或關掉，就不寫到別人的台詞框
+        const host = talk?.root;
+        if (!talk || !host) return;
         this.closeStreetGift();
         this.social?.hideNeeds();
-        this.streetGift = new LifeStreetGift(host, {
-            toLabel: this.tr('life.talk.gift_to', '送禮給'),
-            name: services().session.roster.find((g) => g.id === realId)?.name ?? '',
-            headId: realId,
-            works,
-            listLabel: this.tr('life.talk.gift_list', '手上的作品'),
-            emptyLabel: this.tr('life.talk.gift_none', '還沒有作品'),
-            makeLabel: this.tr('life.talk.gift_make', '去做一件'),
-            sendLabel: this.tr('life.talk.gift_send', '送出'),
-            needLabel: this.tr('life.talk.gift_need', '先選一件作品'),
-            backLabel: this.tr('life.talk.back', '返回'),
-            onSend: (uid) => { void this.giveGift(realId, uid); },
+        this.streetGift = openLifeGiftWindow(host, {
+            generalId: realId,
+            t: this.t,
             onMake: () => this.openGiftPractice(realId),
             onBack: () => this.closeStreetGift(),
+            onSent: () => this.closeStreetGift(),
+            onResult: ({ line }) => {
+                if (!this.isValid || this.talk !== talk) return;
+                talk.setLine(line);
+                talk.setBond(this.bondRatio(realId));
+            },
         });
     }
 
@@ -3054,26 +3049,6 @@ export class LifeProtoScene extends Component {
     private closeStreetGift(): void {
         this.streetGift?.close();
         this.streetGift = null;
-    }
-
-    /** 送禮結果寫在台詞框；好感與扣作品由 GameSession 做（和人物頁送禮同一支） */
-    private async giveGift(realId: string, uid: string): Promise<void> {
-        const talk = this.talk; // 送禮是 await；回來時若已換人或關掉，就不寫到別人的台詞框
-        this.closeStreetGift();
-        const res = await services().session.giftLifeWork(realId, uid);
-        let line = this.t('ui.gift.failed');
-        if (res) {
-            line = this.t('ui.gift.result', String(res.delta));
-            if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
-                const tag = res.reactionTag as GiftTag;
-                const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
-                await source.ensureTag(tag);
-                line = source.pick(realId, tag, res.level)?.text ?? line;
-            }
-        }
-        if (!this.isValid || !talk || this.talk !== talk) return;
-        talk.setLine(line);
-        talk.setBond(this.bondRatio(realId));
     }
 
     private figurePathOf(id: string): string | null {
