@@ -396,7 +396,8 @@
             "height": 44,
             "text": "",
             "styleSlot": "hub.label.sub",
-            "fontSize": 30
+            "fontSize": 30,
+            "horizontalAlign": "CENTER"
           },
           {
             "type": "button",
