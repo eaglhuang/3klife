@@ -24,7 +24,7 @@
     { "id": "pb_16", "side": "advantage", "tag": "士氣", "text": "全軍連勝士氣高昂。" },
     { "id": "pb_17", "side": "advantage", "tag": "士氣", "text": "主將鎮定穩定軍心。" },
     { "id": "pb_18", "side": "advantage", "tag": "後勤", "text": "軍糧充足無後顧之憂。" },
-    { "id": "pb_19", "side": "advantage", "tag": "後勤", "text": "援軍已隨時準備接應。" },
+    { "id": "pb_19", "side": "advantage", "tag": "後勤", "text": "營寨補給穩當，陣線能持久作戰。" },
     { "id": "pb_20", "side": "advantage", "tag": "狀態", "text": "敵軍長途奔波顯得疲乏。" },
 
     { "id": "pb_21", "side": "disadvantage", "tag": "天氣", "text": "我方正對著迎面逆風。" },

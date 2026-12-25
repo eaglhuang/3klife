@@ -5,6 +5,9 @@
     "count": 40,
     "perCategory": 10,
     "placeholders": ["{a}", "{b}", "{dead}", "{metSeason}", "{deathSeason}", "{bondLine}", "{place}"],
+    "placeholdersDoc": {
+      "{bondLine}": "短名詞，填入兩人的情分稱謂（例：結義之交、白首之約、患難之交），不帶動詞或句尾標點。"
+    },
     "rules": "溫度優先、安靜克制、不催促、無進度條、無台詞、無簡體字"
   },
   "categories": [
@@ -12,10 +15,10 @@
       "id": "illness",
       "name": "病故",
       "items": [
-        { "id": "ep_ill_01", "text": "{a}與{b}曾於{metSeason}相識，一路走到{bondLine}。後來{dead}染恙臥床，終究沒能熬過{deathSeason}那場長冬；石碑不記功過，只留當年共飲的那杯溫酒。" },
+        { "id": "ep_ill_01", "text": "{a}與{b}曾於{metSeason}相識，一路走到{bondLine}。後來{dead}染恙臥床，終究沒能熬過{deathSeason}那場久病；石碑不記功過，只留當年共飲的那杯溫酒。" },
         { "id": "ep_ill_02", "text": "藥香散去之後，{place}的院子便安靜了許多。{dead}於{deathSeason}因病辭世，昔日與對方並肩的日子，都被穩穩刻進這方青石裡。" },
         { "id": "ep_ill_03", "text": "自{metSeason}初遇以來，{a}與{b}始終相伴。可惜纏綿病榻擋住了往後的路，{dead}於{deathSeason}安然歇下，再也不用替藥碗皺眉。" },
-        { "id": "ep_ill_04", "text": "這一回沒能等到春暖花開。{dead}在{deathSeason}病逝，留下這座不大的石碑，記著{a}與{b}曾經一起走過的每一段晴雨。" },
+        { "id": "ep_ill_04", "text": "這一回沒能等到康復之日。{dead}在{deathSeason}病逝，留下這座不大的石碑，記著{a}與{b}曾經一起走過的每一段晴雨。" },
         { "id": "ep_ill_05", "text": "燈影照著窗紙，一如兩人過去長談的夜晚。{dead}於{deathSeason}病去，沒有喧鬧，只有一縷清風送走這位{bondLine}的舊友。" },
         { "id": "ep_ill_06", "text": "{metSeason}的相遇原本尋常，卻陪著彼此走了這麼遠。{dead}因疾離世於{deathSeason}，往後歲月裡，總有人會在換季時想起對方的囑咐。" },
         { "id": "ep_ill_07", "text": "幾度調養終究未能留住。{dead}在{deathSeason}辭別人世，碑上不寫遺憾，只記這輩子曾有過那樣一段真誠的情分。" },
