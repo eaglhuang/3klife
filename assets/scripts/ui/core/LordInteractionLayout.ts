@@ -3,7 +3,7 @@
 import { UI_KIT, uiPopupLayout, type UiBox, type UiInsets, type UiSize } from '../kit/UiKitLogic';
 import type { UiPopupView } from '../kit/UiKitTypes';
 import type { InteractionView } from './LordInteractionController';
-import { balancedLines, onboardingLines } from './OnboardingCardLogic';
+import { onboardingLines } from './OnboardingCardLogic';
 
 export const LORD_PANEL_CSS = { titleFont: 18, face: 76, line: 22, bubblePad: 12, gap: 10 } as const;
 
@@ -49,18 +49,21 @@ export function lordPanelLayout(host: UiSize, insets: UiInsets, cssScale: number
 
 const FLOAT_CSS = { w: 240, h: 30, gap: 4, rise: 40, edge: 8 } as const;
 
-/** Where the first change tag appears: above the window, or beside it when there is no room above */
-export function lordFloatSpot(host: UiSize, insets: UiInsets, cssScale: number, panel: UiBox): UiBox {
+export interface LordFloats { tags: UiBox[]; /** They took the place of the choices, which are done with by then */ row: boolean }
+
+/** Where the change tags appear: above the window, or in the row of the choices when there is no room above */
+export function lordFloats(host: UiSize, insets: UiInsets, cssScale: number, box: LordPanelLayout, count: number): LordFloats {
     const px = (value: number): number => value / Math.max(0.01, cssScale);
     const { w, h, gap, rise, edge } = FLOAT_CSS;
+    const { panel, speech, buttons } = box;
     const panelTop = panel.y + panel.h / 2;
-    const above = host.height / 2 - insets.top - panelTop;
-    // Two tags and the way they travel
-    if (above >= px(h * 2 + gap + edge * 2 + rise)) return { x: panel.x, y: panelTop + px(edge + h * 1.5 + gap), w: px(w), h: px(h) };
-    const right = panel.x + panel.w / 2;
-    const side = host.width / 2 - insets.right - right - px(edge * 2);
-    // A small phone has room for neither: over the heading, which is done with by then
-    if (side < px(120)) return { x: panel.x, y: panelTop - px(edge + h / 2), w: px(w), h: px(h) };
-    const width = Math.min(px(w), side);
-    return { x: right + px(edge) + width / 2, y: panelTop - px(rise + h), w: width, h: px(h) };
+    const index = Array.from({ length: count }, (_, i) => i);
+    const stackH = count * h + (count - 1) * gap;
+    if (host.height / 2 - insets.top - panelTop >= px(edge * 2 + stackH + rise)) {
+        const first = panelTop + px(edge + stackH - h / 2);
+        return { row: false, tags: index.map((i) => ({ x: panel.x, y: first - i * px(h + gap), w: px(w), h: px(h) })) };
+    }
+    const y = buttons.length > 0 ? buttons[0].y : speech.y;
+    const each = (speech.w - (count - 1) * px(edge)) / Math.max(1, count);
+    return { row: true, tags: index.map((i) => ({ x: speech.x - speech.w / 2 + each / 2 + i * (each + px(edge)), y, w: each, h: px(h) })) };
 }

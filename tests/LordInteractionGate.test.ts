@@ -6,7 +6,7 @@ import { assert, TestSuite } from './TestRunner';
 import { isLobbyFirstYearTutorial } from '../assets/scripts/ui/core/LobbyPopupGuards';
 import { hasBlockingPopup, LORD_PANEL_YIELD_TO_POPUPS, LordInteractionGate } from '../assets/scripts/ui/core/LordInteractionGate';
 import { balancedLines, onboardingLines } from '../assets/scripts/ui/core/OnboardingCardLogic';
-import { lordFloatSpot, lordPanelLayout } from '../assets/scripts/ui/core/LordInteractionLayout';
+import { lordFloats, lordPanelLayout } from '../assets/scripts/ui/core/LordInteractionLayout';
 import { uiSafeInsets, type UiBox } from '../assets/scripts/ui/kit/UiKitLogic';
 
 export function createLordInteractionGateSuite(): TestSuite {
@@ -109,10 +109,12 @@ export function createLordInteractionGateSuite(): TestSuite {
             assert.isTrue(box.face.x + box.face.w / 2 < box.name.x - box.name.w / 2, '頭像不壓到字');
             assert.isTrue(box.buttons.every((b) => b.h * css >= 43.9 && b.w * css >= 100), '選項大小');
             assert.isTrue(box.speech.h * css >= 44, '台詞至少兩行');
-            const tag = lordFloatSpot(host, insets, css, box.panel);
-            const beside = tag.x - tag.w / 2 >= box.panel.x + box.panel.w / 2;
-            assert.isTrue(low(tag) - 34 / css >= high(box.name) - 0.5 || beside, '兩張數值小牌不蓋到君主名');
-            assert.isTrue(tag.x + tag.w / 2 <= host.width / 2 - insets.right + 0.5 && high(tag) <= host.height / 2 - insets.top + 0.5, '數值小牌在畫面內');
+            const floats = lordFloats(host, insets, css, box, 2);
+            for (const tag of floats.tags) {
+                assert.isTrue(floats.row ? high(tag) <= low(box.speech) + 0.5 : low(tag) >= high(box.panel), '數值小牌不蓋到君主名與台詞');
+                assert.isTrue(high(tag) <= host.height / 2 - insets.top && tag.w * css >= 130, '數值小牌在畫面內、放得下字');
+            }
+            assert.equals(w < h && h > 700, !floats.row);
         });
     }
 
