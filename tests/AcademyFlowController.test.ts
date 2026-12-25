@@ -1385,6 +1385,21 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals(2, views[views.length - 1].labels.length);
     });
 
+    suite.test('事件頁收掉後再遇到事件，節點要重新打開（否則整頁不見、卡關）', () => {
+        let active = false;
+        const parent = { children: [] as string[] };
+        const page = new AcademyEventPage(() => ({
+            node: { isValid: true, parent, setSiblingIndex: () => {} },
+            show: () => { active = true; }, hide: () => { active = false; }, render: () => {},
+        } as unknown as UxPage));
+        page.render(parent as never, {} as never, () => {});
+        assert.isTrue(active, '第一次沒打開');
+        page.hide();
+        assert.isTrue(!active, '沒收掉');
+        page.render(parent as never, {} as never, () => {});
+        assert.isTrue(active, '第二次事件頁沒重新打開');
+    });
+
     suite.test('大廳有把 eventPage 接給學府流程（合併時不能掉）', () => {
         const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.isTrue(lobby.indexOf('eventPage: {') >= 0);
