@@ -1,0 +1,202 @@
+{
+  "version": "1.0",
+  "note": "出巡一般路線路上風景 24 則（4 地形 × 6 則，每地形 1 則三國蹤跡不點名）。",
+  "items": [
+    {
+      "id": "sc_pl_1",
+      "terrain": "平原官道",
+      "weather": "晴",
+      "period": "早",
+      "encounter": "農夫與牛車",
+      "desc": "兩側金黃麥浪隨晨風起伏，遠處薄霧裡緩緩駛出載滿稻束的牛車。"
+    },
+    {
+      "id": "sc_pl_2",
+      "terrain": "平原官道",
+      "weather": "雨",
+      "period": "中",
+      "encounter": "躲雨旅商",
+      "desc": "官道泥土被細雨打成深褐色，路旁茅亭下擠著數擔蓋油布的貨箱。"
+    },
+    {
+      "id": "sc_pl_3",
+      "terrain": "平原官道",
+      "weather": "晴",
+      "period": "晚",
+      "encounter": "歸營斥候",
+      "desc": "夕陽將楊柳長影斜斜鋪過石路，幾匹快馬沿著塵土飛揚的土坡奔向遠城。"
+    },
+    {
+      "id": "sc_pl_4",
+      "terrain": "平原官道",
+      "weather": "櫻花",
+      "period": "早",
+      "encounter": "趕集村童",
+      "desc": "村口野桃與花瓣飄滿青石板，數個小布包袱在路邊石凳上整齊排開。"
+    },
+    {
+      "id": "sc_pl_5",
+      "terrain": "平原官道",
+      "weather": "霧",
+      "period": "早",
+      "encounter": "挑擔賣菜郎",
+      "desc": "白霧低低籠住田埂與界碑，只能看見遠方兩點暖紅燈籠慢慢靠近。"
+    },
+    {
+      "id": "sc_pl_6",
+      "terrain": "平原官道",
+      "weather": "晴",
+      "period": "中",
+      "encounter": "無（蹤跡）",
+      "trace": true,
+      "desc": "路邊乾涸車轍旁斜插著半截崩口長刀與褪色綠布條，風吹過時輕輕晃動。"
+    },
+    {
+      "id": "sc_rv_1",
+      "terrain": "水鄉河岸",
+      "weather": "霧",
+      "period": "早",
+      "encounter": "撐篙漁翁",
+      "desc": "蘆葦叢邊泊著兩葉輕舟，漁翁立在船頭慢悠悠點篙劃開乳白色水面。"
+    },
+    {
+      "id": "sc_rv_2",
+      "terrain": "水鄉河岸",
+      "weather": "晴",
+      "period": "中",
+      "encounter": "採蓮村姑",
+      "desc": "寬闊河面上荷葉連成一片碧綠，幾艘小木舟緩緩穿行其間留下一道波紋。"
+    },
+    {
+      "id": "sc_rv_3",
+      "terrain": "水鄉河岸",
+      "weather": "雨",
+      "period": "晚",
+      "encounter": "守渡船夫",
+      "desc": "雨點在昏黃河燈映照下密密敲打水面，渡口木棧橋泛著一層濕亮水光。"
+    },
+    {
+      "id": "sc_rv_4",
+      "terrain": "水鄉河岸",
+      "weather": "楓葉",
+      "period": "中",
+      "encounter": "過河商隊",
+      "desc": "岸邊烏柏與紅葉映進清澈淺灘，幾隻白鷺被馬蹄驚起貼著水面飛遠。"
+    },
+    {
+      "id": "sc_rv_5",
+      "terrain": "水鄉河岸",
+      "weather": "晴",
+      "period": "晚",
+      "encounter": "洗衣婦人",
+      "desc": "晚霞將寬江染成橘紅色，木盆與竹籃沿著青石階整齊排在水線邊。"
+    },
+    {
+      "id": "sc_rv_6",
+      "terrain": "水鄉河岸",
+      "weather": "霧",
+      "period": "晚",
+      "encounter": "無（蹤跡）",
+      "trace": true,
+      "desc": "岸邊擱著一只紮滿乾草的空木船，船舷上仍插著十來支無羽斷箭。"
+    },
+    {
+      "id": "sc_mt_1",
+      "terrain": "山道棧道",
+      "weather": "楓葉",
+      "period": "中",
+      "encounter": "採藥山民",
+      "desc": "陡峭石壁掛著半幅紅楓，木棧道拐角處堆著剛綑好的乾柴與藥簍。"
+    },
+    {
+      "id": "sc_mt_2",
+      "terrain": "山道棧道",
+      "weather": "霧",
+      "period": "早",
+      "encounter": "趕山腳夫",
+      "desc": "雲海沿著山腰翻湧漫過木欄，前方石階隱沒在一片蒼白松影之中。"
+    },
+    {
+      "id": "sc_mt_3",
+      "terrain": "山道棧道",
+      "weather": "晴",
+      "period": "早",
+      "encounter": "山寺小僧",
+      "desc": "晨光穿過茂密翠竹落在濕潤石徑上，遠方山頂傳來一聲悠長木鐘。"
+    },
+    {
+      "id": "sc_mt_4",
+      "terrain": "山道棧道",
+      "weather": "雨",
+      "period": "中",
+      "encounter": "避雨獵戶",
+      "desc": "山澗瀑布因雨水驟然變寬，棧道下方白霧升騰水聲轟鳴。"
+    },
+    {
+      "id": "sc_mt_5",
+      "terrain": "山道棧道",
+      "weather": "雪",
+      "period": "晚",
+      "encounter": "無",
+      "desc": "薄雪壓彎路旁老松枝幹，木欄上積著一條筆直雪線直通山谷深處。"
+    },
+    {
+      "id": "sc_mt_6",
+      "terrain": "山道棧道",
+      "weather": "晴",
+      "period": "中",
+      "encounter": "無（蹤跡）",
+      "trace": true,
+      "desc": "窄道轉角石碑旁留著一隻孤零零的草鞋與半張畫滿山勢折痕的舊地圖。"
+    },
+    {
+      "id": "sc_bd_1",
+      "terrain": "邊塞荒原",
+      "weather": "雪",
+      "period": "晚",
+      "encounter": "巡哨騎卒",
+      "desc": "暮色下枯草被薄雪覆蓋，遠方烽火台旁亮起一盞隨風搖曳的暖黃孤燈。"
+    },
+    {
+      "id": "sc_bd_2",
+      "terrain": "邊塞荒原",
+      "weather": "晴",
+      "period": "中",
+      "encounter": "邊塞馬商",
+      "desc": "遼闊黃土高原一望無際，十餘匹駿馬在背風坡低頭啃著乾草。"
+    },
+    {
+      "id": "sc_bd_3",
+      "terrain": "邊塞荒原",
+      "weather": "霧",
+      "period": "早",
+      "encounter": "駝隊旅人",
+      "desc": "寒風捲起淡淡沙霧掠過土坡，遠處隱約傳來規律沉悶的銅鈴聲。"
+    },
+    {
+      "id": "sc_bd_4",
+      "terrain": "邊塞荒原",
+      "weather": "晴",
+      "period": "晚",
+      "encounter": "牧羊老漢",
+      "desc": "落日大如銅盤壓在戈壁盡頭，羊群沿著淺淺土溝緩步退回石圈。"
+    },
+    {
+      "id": "sc_bd_5",
+      "terrain": "邊塞荒原",
+      "weather": "閃電",
+      "period": "晚",
+      "encounter": "無",
+      "desc": "烏雲低壓邊塞殘牆，遠方天際劃過一道白光短暫照亮整排枯樹。"
+    },
+    {
+      "id": "sc_bd_6",
+      "terrain": "邊塞荒原",
+      "weather": "晴",
+      "period": "中",
+      "encounter": "無（蹤跡）",
+      "trace": true,
+      "desc": "沙坡背風處半埋著一截斷裂紅纓長戟，旁邊石塊上刻著數道深淺刀痕。"
+    }
+  ]
+}
