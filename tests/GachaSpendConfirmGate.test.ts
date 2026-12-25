@@ -1,7 +1,7 @@
 /**
  * GachaSpendConfirmGate.test.ts — 付費抽卡「再按一次確定」防穿過
  *
- * 鎖住：提示出現後 0.8 秒內的點擊不扣款；滿 0.8 秒後第二下扣一次；時鐘可注入。
+ * 鎖住：停手滿 0.8 秒的第二下才扣一次；0.8 秒內的點擊不扣款並重新計時；單抽不用等；時鐘可注入。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -12,8 +12,8 @@ function setup() {
     const clock = { ms: 10_000 };
     const gate = new GachaSpendConfirmGate(() => clock.ms);
     let charged = 0;
-    const tap = (key = '0:10'): string => {
-        const result = gate.tap(key);
+    const tap = (key = '0:10', quietMs?: number): string => {
+        const result = gate.tap(key, quietMs);
         if (result === 'confirm') charged++;
         return result;
     };
@@ -41,13 +41,49 @@ export function createGachaSpendConfirmGateSuite(): TestSuite {
         assert.equals(1, s.charged());
     });
 
-    suite.test('忽略的點擊不延後解鎖時間', () => {
+    suite.test('忽略的點擊重新計時：連點不會扣款，停手滿 0.8 秒才扣', () => {
         const s = setup();
         s.tap();
-        s.clock.ms += 500;
-        s.tap();
-        s.clock.ms += 300;
+        for (let i = 0; i < 4; i++) {
+            s.clock.ms += 500;
+            assert.equals('ignore', s.tap());
+        }
+        s.clock.ms += GACHA_CONFIRM_IGNORE_MS - 1;
+        assert.equals('ignore', s.tap());
+        s.clock.ms += GACHA_CONFIRM_IGNORE_MS;
         assert.equals('confirm', s.tap());
+        assert.equals(1, s.charged());
+    });
+
+    suite.test('每 150 毫秒連點 10 下：0 次成交；停手 0.9 秒再點：成交 1 次', () => {
+        const s = setup();
+        for (let i = 0; i < 10; i++) {
+            s.tap();
+            s.clock.ms += 150;
+        }
+        assert.equals(0, s.charged());
+        s.clock.ms += 900 - 150;
+        assert.equals('confirm', s.tap());
+        assert.equals(1, s.charged());
+    });
+
+    suite.test('5 秒逾時從第一次提示起算，忽略的點擊不延長', () => {
+        const s = setup();
+        s.tap();
+        for (let i = 0; i < 9; i++) {
+            s.clock.ms += 500;
+            s.tap();
+        }
+        s.clock.ms += 500;
+        assert.equals('prompt', s.tap());
+        assert.equals(0, s.charged());
+    });
+
+    suite.test('單抽不用等：quietMs 0 時第二下立刻確認', () => {
+        const s = setup();
+        assert.equals('prompt', s.tap('0:1', 0));
+        assert.equals('confirm', s.tap('0:1', 0));
+        assert.equals(1, s.charged());
     });
 
     suite.test('逾時或換池／換次數：重新提示，一樣要等 0.8 秒', () => {

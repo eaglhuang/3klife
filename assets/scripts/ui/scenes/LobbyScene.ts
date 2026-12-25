@@ -350,6 +350,7 @@ import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, typ
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
 import { gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+import { GachaSpendConfirmGate } from '../../core/gacha/GachaSpendConfirmGate';
 import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
 import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
 import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
@@ -1027,8 +1028,7 @@ export class LobbyScene extends Component {
     /** 按鈕同時聽 click 與 touch-end，同一次點擊會進來兩次；短時間內只算一次（PROG-2-9117） */
     private _lastGachaTapMs = 0;
     /** 抽卡確認（名將池、紅顏池）：第一次按只顯示扣款內容，短時間內再按同一顆才真的抽 */
-    private _gachaConfirmKey: string | null = null;
-    private _gachaConfirmAt = 0;
+    private readonly _gachaConfirmGate = new GachaSpendConfirmGate();
     private _ready = false;
     /** 大廳出現後才背景掛載的面板（PROG-2-9040） */
     private _deferredMounts: LobbyMountEntry[] = [];
@@ -10232,15 +10232,9 @@ export class LobbyScene extends Component {
             // 名將池、紅顏池抽前確認：先顯示扣款內容，再按一次才抽（describeGachaSpend／describeRedFacePayment）
             const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
             if (spendText) {
-                const key = `${poolIndex}:${plan.count}`;
-                const confirmed = this._gachaConfirmKey === key && nowMs - this._gachaConfirmAt < 5000;
-                if (!confirmed) {
-                    this._gachaConfirmKey = key;
-                    this._gachaConfirmAt = nowMs;
-                    services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
-                    return;
-                }
-                this._gachaConfirmKey = null;
+                const tap = this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`, plan.count === 10 ? undefined : 0);
+                if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
+                if (tap !== 'confirm') return;
             }
             // One paid pull at a time (tap guard)
             await tapGuard.runExclusive(async () => {
