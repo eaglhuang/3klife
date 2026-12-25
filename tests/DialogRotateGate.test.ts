@@ -4,6 +4,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { isHallIdle, mayApplyHallOrientation } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { markSelfRedrawing, redrawsOnResize } from '../assets/scripts/ui/core/SelfRedrawingScreens';
 
 const REDRAWING = new Set(['MissionDetailScreen', 'RewardScreen']);
 const redraws = (name: string): boolean => REDRAWING.has(name);
@@ -34,7 +35,20 @@ export function createDialogRotateGateSuite(): TestSuite {
         assert.contains(scene, 'if (!child.activeInHierarchy || !redrawsOnResize(child) || redrawing.has(child.name)) continue;');
         assert.contains(scene, 'if (to && this._hallMountsDone && allRedraw) return true;');
         assert.contains(scene, 'return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);');
-        assert.contains(base, 'selfRedrawingScreenNodes.add(this.node);');
+        assert.contains(base, 'markSelfRedrawing(this.node);');
+    });
+    suite.test('登記的根節點才算會自行重排；沒登記的（例如一般彈窗）不算', () => {
+        const street = {};
+        const plainDialog = {};
+        assert.isFalse(redrawsOnResize(street));
+        markSelfRedrawing(street);
+        assert.isTrue(redrawsOnResize(street));
+        assert.isFalse(redrawsOnResize(plainDialog));
+    });
+    suite.test('大街（生活圈）根節點登記為可就地重排：直進大街後轉橫，不被延後', () => {
+        const life = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+        assert.contains(life, 'markSelfRedrawing(root);');
+        assert.contains(life, 'this.h = cs.height;');
     });
     return suite;
 }
