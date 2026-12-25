@@ -11,5 +11,18 @@
   "world.map.card.exiledLine": "Exiled lord here: {0}",
   "world.map.card.hist.when": "{0} {1}",
   "world.map.card.hist.pair": "{0}→{1}",
-  "world.map.card.ev.line": "{0}: {1}"
+  "world.map.card.ev.line": "{0}: {1}",
+  "event_show.date": "Year {year} · {season}",
+  "event_show.title": "{city} · {kind}",
+  "event_show.hint": "Tap to continue",
+  "event_show.stamp.taken": "Seized",
+  "event_show.stamp.win": "Victory",
+  "event_show.stamp.lose": "Retreat",
+  "event_show.stamp.alliance": "Allied",
+  "event_show.stamp.truce": "Truce",
+  "event_show.stamp.marriage": "Wed",
+  "event_show.stamp.raided": "Raided",
+  "event_show.stamp.repelled": "Repelled",
+  "season_show.parade.price_surge": "{goods} price up in {city}",
+  "season_show.parade.price_surge_plain": "{city} prices up"
 }

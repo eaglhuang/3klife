@@ -6,5 +6,9 @@
   "ui.reward.item.product_count": "×{0}",
   "ui.reward.item.product": "アイテム",
   "ui.reward.title.practice": "稽古の成果",
-  "ui.reward.source.practice": "今回の稽古の収穫"
+  "ui.reward.source.practice": "今回の稽古の収穫",
+  "ui.reward.title.work": "アルバイト収入",
+  "ui.reward.source.work": "アルバイトで稼いだお金",
+  "ui.reward.item.work_wage": "{0}の給金 {1} は本人のもの",
+  "ui.reward.item.work_label": "給金"
 }

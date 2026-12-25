@@ -818,6 +818,11 @@
     "ui.reward.item.skill_levels",
     "ui.reward.item.product_count",
     "life.practice.reward.exp",
-    "battle.explain.power.str"
+    "battle.explain.power.str",
+    "battle.explain.power.acc_down",
+    "battle.explain.power.acc_up",
+    "battle.explain.power.atk_def_up",
+    "event_show.title",
+    "ui.outing.place.jiangdong"
   ]
 }
