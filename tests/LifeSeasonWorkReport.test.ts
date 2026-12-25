@@ -33,7 +33,7 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
     });
 
     suite.test('打工小事件：資料全過驗證、壞資料跳過、缺檔回空、固定抽、四語鍵齊全', () => {
-        const names = new Set(['打鐵', '書院教書', '客棧後廚']);
+        const names = new Set(((WORK_EVENTS_RAW as { items: { job: string }[] }).items).map((x) => x.job));
         const real = parseWorkEvents(WORK_EVENTS_RAW, names);
         assert.equals(0, real.errors.length, real.errors.join());
         const good = { id: 'x', job: '打鐵', grade: 'fail', title: '題', summary: '文' };
@@ -46,7 +46,7 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         for (let s = 0; s < 100; s++) grades.add(pickWorkEvent(real.events, '打鐵', 'a', s)!.grade);
         assert.equals(3, grades.size);
         assert.equals(pickWorkEvent(real.events, '打鐵', 'a', 7)!.id, pickWorkEvent(real.events, '打鐵', 'a', 7)!.id);
-        assert.equals(null, pickWorkEvent(real.events, '藥鋪抓藥', 'a', 7));
+        assert.equals(null, pickWorkEvent(real.events, '不存在的工作', 'a', 7));
         const text = seasonWorkReportLines([{ ...line('a'), jobId: 'smith' }], 7, (id) => id, tr)[2];
         assert.isTrue(text.includes(pickWorkEvent(real.events, '打鐵', 'a', 7)!.title), text);
         const tl = translations.translations as unknown as Record<string, Record<string, string>>;
