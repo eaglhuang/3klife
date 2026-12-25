@@ -195,9 +195,23 @@ export class OfflineMissionService implements IMissionService {
         return { rows, facts };
     }
 
-    /** 本季自告奮勇名單：任務 id → 武將 id */
+    private _volunteerCache: { key: string; value: Record<string, string> } | null = null;
+
+    /**
+     * 本季自告奮勇名單：任務 id → 武將 id。
+     * 開一次任務牆會問幾十次，同一個同步回合內只排一次；回合結束就丟掉，心情或名冊變了不會拿到舊名單。
+     */
     public getVolunteers(): Record<string, string> {
         const season = this._host.season();
+        const key = `${season}:${this._snap.revision}`;
+        if (this._volunteerCache?.key === key) return this._volunteerCache.value;
+        const value = this._planSeasonVolunteers(season);
+        this._volunteerCache = { key, value };
+        void Promise.resolve().then(() => { this._volunteerCache = null; });
+        return value;
+    }
+
+    private _planSeasonVolunteers(season: number): Record<string, string> {
         const missions: VolunteerMission[] = [];
         const sentThisSeason = new Set<string>();
         for (const inst of this._snap.missions) {

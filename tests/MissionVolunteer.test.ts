@@ -60,5 +60,20 @@ export function createMissionVolunteerSuite(): TestSuite {
         const rest = service.getVolunteers();
         assert.equals(JSON.stringify(Object.entries(plan1).filter(([id]) => id !== missionId)), JSON.stringify(Object.entries(rest)));
     });
+    suite.test('同一回合問很多次只排一次；下一回合重排', async () => {
+        const host = new FakeMissionHost();
+        host.roster = [mkGeneral({ id: 'a', name: 'a', stats: stats(95) })];
+        let asked = 0;
+        host.eagerGeneralIds = () => { asked += 1; return new Set(['a']); };
+        const service = new OfflineMissionService(bundle, host, null, 5);
+        service.ensureBoards();
+        await Promise.resolve();
+        asked = 0;
+        for (let i = 0; i < 20; i++) service.getVolunteers();
+        assert.equals(1, asked);
+        await Promise.resolve();
+        service.getVolunteers();
+        assert.equals(2, asked);
+    });
     return suite;
 }
