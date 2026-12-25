@@ -293,7 +293,7 @@ import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedb
 import { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
 import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
 import { ACADEMY_LINES_PATH } from '../../core/dialogue/AcademyLineBank';
-import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
+import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
@@ -2011,7 +2011,10 @@ export class LobbyScene extends Component {
     /** 目前開著的編制視窗是否由戰前入口開啟（確認鈕才會進戰場） */
     private _sortieFromBattleEntry = false;
 
-    /** 出戰：新手首戰先開戰前編成視窗（PROG-2-9912）；沒有關卡資料時照舊直接進戰場，其餘先彈出模式選擇 */
+    /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
+    private _quickOffer: QuickSortieRequest | null = null;
+
+    /** 出戰：新手首戰先開戰前編成視窗（PROG-2-9912）；接著只看一頁戰前偵查（親自出征或極速決戰都在那一頁按） */
     private _chooseSortieMode(): void {
         const encounter = this._currentEncounter();
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
@@ -2028,25 +2031,20 @@ export class LobbyScene extends Component {
         if (substitution) {
             services().event.emit('SHOW_TOAST', { message: services().i18n.t(LEAD_BUSY_NOTICE_KEY, substitution.lead.name, substitution.substitute.name), duration: 3 });
         }
-        const popup = this._quickSortiePopup;
-        if (!encounter || !popup?.host || isTutorialBattle(services().session.clearedStageIds)) {
+        if (!encounter || !this._quickSortiePopup?.host || isTutorialBattle(services().session.clearedStageIds)) {
             void this._enterBattle();
             return;
         }
         const enemyName = this._generals.find((g) => g.id === encounter.enemyGeneralId)?.name ?? encounter.enemyGeneralId;
-        const opened = popup.open({
+        this._quickOffer = {
             stageName: encounter.name,
             enemyName,
             // 極速決戰可用條件（PROG-2-9709）：首次挑戰劇情關／守城／單挑／次數用完沒軍令狀 → 按鈕灰掉並顯示原因
             gate: services().session.checkQuickResolve(encounter),
             command: () => { void this._enterBattle(); },
             quick: () => this._runQuickSortie(encounter),
-        });
-        if (!opened) {
-            void this._enterBattle();
-            return;
-        }
-        this._bringNodeToFront(popup.host.node);
+        };
+        void this._enterBattle();
     }
 
     /**
@@ -2054,7 +2052,6 @@ export class LobbyScene extends Component {
      * 戰後照戰場流程寫 AUTO_RESOLVE 快照與 recordBattle（通關、戰績、官職、虎符、覺醒）。
      */
     private async _runQuickSortie(encounter: EncounterConfig): Promise<{ resolution: QuickSortieResolution; details: string[] } | null> {
-        if (!(await this._askScoutBeforeSortie())) return null;
         const session = services().session;
         const pgId = session.resolveLeadGeneralId(encounter.playerGeneralId);
         // 先計次（免費次數或軍令狀）：偵查詢問按了返回的取消不計次；條件不符（換日、道具被用掉）直接不結算
@@ -7783,7 +7780,7 @@ export class LobbyScene extends Component {
         return this._bag.askDuplicatePullRoutes(entries);
     }
 
-    /** LVL-03: pre-battle scout panel (four intel blocks, high-risk confirm). Rules live in ScoutPanelController. */
+    /** LVL-03: pre-battle scout panel (four intel blocks, sortie or quick resolve). Rules live in ScoutPanelController. */
     private async _mountScoutPanel(): Promise<void> {
         const close = (): void => { if (this._scoutPanelHost) this._scoutPanelHost.node.active = false; };
         const refresh = (): void => {
@@ -7793,17 +7790,16 @@ export class LobbyScene extends Component {
             dressBattlePopup(binder, SCOUT_PLATES);
         };
         this._scoutPanelHost = await this._mountPreviewScreenHost('ScoutPanelHost', 'scout-panel-screen', [
-            { buttonId: 'btnScoutSortie', handler: () => { if (this._scoutPanel.sortie()) close(); else refresh(); } },
+            { buttonId: 'btnScoutSortie', handler: () => { this._scoutPanel.sortie(); close(); } },
+            { buttonId: 'btnScoutQuick', handler: () => { if (this._scoutPanel.quickSortie()) close(); } },
             { buttonId: 'btnScoutAutofill', handler: () => { this._scoutPanel.autofill(); refresh(); } },
             { buttonId: 'btnScoutCancel', handler: () => { this._scoutPanel.cancel(); close(); } },
-            { buttonId: 'btnScoutConfirmYes', handler: () => { this._scoutPanel.confirm(); close(); } },
-            { buttonId: 'btnScoutConfirmNo', handler: () => { this._scoutPanel.back(); refresh(); } },
         ]);
         rebuildOnRotate(this._scoutPanelHost, refresh);
     }
 
     /** LVL-03: show the scout panel before sortie; false when the player backs out. No host or encounter never blocks. */
-    private async _askScoutBeforeSortie(): Promise<boolean> {
+    private async _askScoutBeforeSortie(quick: QuickSortieRequest | null = null): Promise<boolean> {
         const encounter = this._currentEncounter();
         const host = this._scoutPanelHost;
         if (!encounter || !host) return true;
@@ -7838,7 +7834,7 @@ export class LobbyScene extends Component {
             writeSlots: (generalId, slots) => services().session.setGeneralTacticSlots(generalId, slots),
             rebuild,
         });
-        const result = this._scoutPanel.ask(rebuild(), hooks);
+        const result = this._scoutPanel.ask(rebuild(), hooks, quick?.gate ?? null);
         host.node.active = true;
         this._bringNodeToFront(host.node);
         if (host.binder) {
@@ -11947,8 +11943,16 @@ export class LobbyScene extends Component {
     }
 
     private async _startBattle(battleTactic?: BattleTactic): Promise<void> {
+        const quick = this._quickOffer;
+        this._quickOffer = null;
         await this._ensureWeatherSeasonTable();
-        if (!(await this._askScoutBeforeSortie())) return;
+        if (!(await this._askScoutBeforeSortie(quick))) return;
+        const popup = this._quickSortiePopup;
+        if (quick && this._scoutPanel.choseQuick && popup?.host) {
+            this._bringNodeToFront(popup.host.node);
+            await popup.runQuick(quick);
+            return;
+        }
         const params = this._buildBattleEntryParams(battleTactic ?? await this._resolveSceneGambit());
         const siege = lifespanCommandForBattleKind(this._currentEncounter()?.battleKind);
         if (siege && params.playerGeneralId) {

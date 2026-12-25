@@ -46,6 +46,11 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             }
             checkGroup('選單', layout.menuItems, layout.menuPanel);
             checkGroup('教學卡', { next: layout.tutorialNext, fold: layout.tutorialFold }, layout.tutorial);
+            // 直拿：教學卡在戰場下方，不蓋前線，也不蓋兵卡
+            if (layout.orientation === 'portrait') {
+                assert.isTrue(!near(layout.tutorial, layout.board, 0), `教學卡蓋住戰場 ${text(layout.tutorial)}`);
+                assert.isTrue(!near(layout.tutorial, buttons.tally0, 0), `教學卡蓋住兵卡 ${text(layout.tutorial)}`);
+            }
             const casts: Record<string, PhoneRect> = { close: layout.officerClose };
             layout.officerCasts.forEach((r, i) => { casts[`cast${i}`] = r; });
             checkGroup('發動', casts, layout.officerPanel);

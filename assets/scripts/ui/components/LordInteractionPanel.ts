@@ -40,6 +40,7 @@ export class LordInteractionPanel extends Component {
     private _screen: Node | null = null;
     private _draw: () => void = () => undefined;
     private _buttons: UiButtonHandle[] = [];
+    private _floatTop = 0;
 
     public build(screen: Node): void {
         const root = this.node;
@@ -70,6 +71,7 @@ export class LordInteractionPanel extends Component {
             mask.rect(-size.width / 2, -size.height / 2, size.width, size.height);
             mask.fill();
             uiPlace(panel, box.panel);
+            this._floatTop = box.title.y;
             MaterialPlate.attach(panel, { kind: 'panel', material });
             uiWrite(title, view.title, box.title, LORD_PANEL_CSS.titleFont);
             uiWrite(name, view.lordName, box.name, UI_KIT.bodyFont);
@@ -108,10 +110,9 @@ export class LordInteractionPanel extends Component {
     public render(view: InteractionView): void {
         this._view = view;
         for (const button of this._buttons) button.destroy();
-        const last = view.options.length - 1;
         this._buttons = view.options.map((option, i) => mountUiButton(
             this.node,
-            { id: `lordVisit.option${i}`, role: i === last ? 'primary' : 'secondary', text: { literal: option.label } },
+            { id: `lordVisit.option${i}`, role: view.options.length === 1 ? 'primary' : 'secondary', text: { literal: option.label } },
             () => this._onChoose?.(option.id),
         ));
         this._draw();
@@ -130,7 +131,8 @@ export class LordInteractionPanel extends Component {
         const px = (value: number): number => value / Math.max(0.01, currentScreenCssScale());
         lines.forEach((line, index) => {
             const tag = uiNode(this.node, `float_${index}`);
-            const y = px(-index * 34);
+            // Over the heading, so the reaction line stays readable
+            const y = this._floatTop - px(index * 34);
             const box = { x: 0, y, w: px(240), h: px(30) };
             uiPlace(tag, box);
             const plate = tag.addComponent(Graphics);

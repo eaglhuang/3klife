@@ -106,6 +106,9 @@ export class BattleScenePanel extends Component {
     /** 教學文字走 i18n；查不到（回傳 key 本身）就用 zh-TW 後備文字 */
     private _guideText(hint: OperationHint): string {
         const i18n = services().i18n;
+        if (hint.portraitKey && hint.portraitMessage && activeBattlePhoneFrame()?.layout.orientation === 'portrait') {
+            return i18n.tr(hint.portraitKey, hint.portraitMessage);
+        }
         const base = hint.key ? i18n.t(hint.key) : hint.message;
         if (hint.key && base === hint.key) return hint.message;
         const suffix = hint.suffixKey ? i18n.t(hint.suffixKey, ...(hint.suffixArgs ?? [])) : '';
@@ -267,7 +270,8 @@ export class BattleScenePanel extends Component {
         if (!show) return;
         const { layout, unitsPerPx: u } = frame;
         const plan = phoneTutorialPlan(layout, text.length);
-        setNeedDeployHintGuideBottom(plan.card.y + plan.card.h);
+        // 直拿的教學卡在戰場下方，上方提示條不用讓位
+        setNeedDeployHintGuideBottom(layout.orientation === 'portrait' ? null : plan.card.y + plan.card.h);
         const cardWidget = card.getComponent(Widget);
         if (cardWidget) cardWidget.enabled = false;
         card.getComponent(UITransform)?.setContentSize(plan.card.w * u, plan.card.h * u);

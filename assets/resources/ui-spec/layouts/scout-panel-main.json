@@ -284,9 +284,9 @@
             "id": "btnScoutCancel",
             "widget": {
               "bottom": 32,
-              "left": 400
+              "left": 72
             },
-            "width": 420,
+            "width": 320,
             "height": 128,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
@@ -309,13 +309,42 @@
           },
           {
             "type": "button",
+            "name": "BtnScoutQuick",
+            "id": "btnScoutQuick",
+            "widget": {
+              "bottom": 32,
+              "left": 416
+            },
+            "width": 380,
+            "height": 128,
+            "skinSlot": "scout.button.cancel.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnScoutQuickLabel",
+                "id": "scoutQuickLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 104,
+                "text": "極速決戰",
+                "styleSlot": "scout.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
+              }
+            ]
+          },
+          {
+            "type": "button",
             "name": "BtnScoutSortie",
             "id": "btnScoutSortie",
             "widget": {
               "bottom": 32,
-              "right": 400
+              "right": 72
             },
-            "width": 420,
+            "width": 400,
             "height": 128,
             "skinSlot": "scout.button.sortie.bg",
             "children": [
@@ -335,6 +364,21 @@
                 "lineHeight": 50
               }
             ]
+          },
+          {
+            "type": "label",
+            "name": "ScoutTroopWarn",
+            "id": "scoutTroopWarn",
+            "widget": {
+              "bottom": 32,
+              "left": 820,
+              "right": 496
+            },
+            "height": 128,
+            "text": "",
+            "styleSlot": "scout.label.risk",
+            "fontSize": 42,
+            "lineHeight": 50
           },
           {
             "type": "label",
@@ -392,117 +436,6 @@
                 "styleSlot": "scout.label.button",
                 "fontSize": 42,
                 "lineHeight": 50
-              }
-            ]
-          },
-          {
-            "type": "container",
-            "name": "ScoutConfirm",
-            "id": "scoutConfirm",
-            "widget": {
-              "top": 0,
-              "bottom": 0,
-              "left": 0,
-              "right": 0
-            },
-            "children": [
-              {
-                "type": "panel",
-                "name": "ScoutConfirmDim",
-                "widget": {
-                  "top": 0,
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0
-                },
-                "skinSlot": "scout.confirm.dim"
-              },
-              {
-                "type": "panel",
-                "name": "ScoutConfirmBox",
-                "id": "scoutConfirmBox",
-                "widget": {
-                  "hCenter": true,
-                  "vCenter": true
-                },
-                "width": 900,
-                "height": 380,
-                "skinSlot": "scout.confirm.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "ScoutConfirmBody",
-                    "id": "scoutConfirmBody",
-                    "widget": {
-                      "top": 56,
-                      "left": 56,
-                      "right": 56
-                    },
-                    "height": 116,
-                    "text": "兵勢凶險，仍可強行出征",
-                    "styleSlot": "scout.label.confirm",
-                    "fontSize": 44,
-                    "lineHeight": 56
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnScoutConfirmNo",
-                    "id": "btnScoutConfirmNo",
-                    "widget": {
-                      "bottom": 40,
-                      "left": 72
-                    },
-                    "width": 350,
-                    "height": 128,
-                    "skinSlot": "scout.button.cancel.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnScoutConfirmNoLabel",
-                        "id": "scoutConfirmNoLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 54,
-                        "text": "再想想",
-                        "styleSlot": "scout.label.button",
-                        "fontSize": 42,
-                        "lineHeight": 50
-                      }
-                    ]
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnScoutConfirmYes",
-                    "id": "btnScoutConfirmYes",
-                    "widget": {
-                      "bottom": 40,
-                      "right": 72
-                    },
-                    "width": 350,
-                    "height": 128,
-                    "skinSlot": "scout.button.risk.bg",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnScoutConfirmYesLabel",
-                        "id": "scoutConfirmYesLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 54,
-                        "text": "強行出征",
-                        "styleSlot": "scout.label.button",
-                        "fontSize": 42,
-                        "lineHeight": 50
-                      }
-                    ]
-                  }
-                ]
               }
             ]
           }
