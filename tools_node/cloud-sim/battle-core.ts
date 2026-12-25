@@ -20,7 +20,9 @@ import { TroopUnit } from '../../assets/scripts/core/models/TroopUnit';
 import { services } from '../../assets/scripts/core/managers/ServiceLoader';
 import { aiDifficultyEntryOf, parseAiDifficultyTable } from '../../assets/scripts/core/systems/AiDifficultyTable';
 import { shouldAutoAcceptDuel } from '../../assets/scripts/core/systems/DuelOddsEstimate';
-import { computeCommandCapacity, DEFAULT_CITY_TROOPS, DEFAULT_SORTIE_FOOD } from '../../assets/scripts/core/systems/SortieDeploy';
+import { computeCommandCapacity } from '../../assets/scripts/core/systems/SortieDeploy';
+import { assertOfficialStart, assertOfficialTurn } from './guard';
+import { STARTER_MILITARY } from '../../assets/scripts/core/systems/MilitaryReserve';
 import { BattleSkillTargetMode, SkillSourceType } from '../../assets/scripts/shared/SkillRuntimeContract';
 
 export const ROOT = path.join(__dirname, '..', '..');
@@ -212,8 +214,9 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         if (spec.enemyTroops) ctrl.overrideEnemyDeployTroops(spec.enemyTroops);
         ctrl.configureSortie({
             commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }),
-            cityTroops: spec.cityTroops ?? DEFAULT_CITY_TROOPS, food: DEFAULT_SORTIE_FOOD,
+            cityTroops: spec.cityTroops ?? STARTER_MILITARY.cityTroops, food: STARTER_MILITARY.food,
         });
+        assertOfficialStart(ctrl, { sortie: true, player: { id: spec.player, unit: pg }, enemy: { id: spec.enemy, unit: eg }, enemyScale: scale, keepEnemyLea: spec.keepEnemyLea });
         const dep = (d: BattleSpec['staff']): any => (d ? withUlt(generalConfig(d.id), d.ult) : null);
         const staff = dep(spec.staff); const logistics = dep(spec.logistics);
         const useTactics = spec.tactics !== false;
@@ -236,6 +239,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             if (u && b) (u as any).simFlatBonus = b;
         };
         for (; turn <= 31 && !ended; turn += 1) {
+            assertOfficialTurn(ctrl);
             // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
             ctrl.runDeputyAutoCast();
             // 主將奧義：精力滿且場上有敵軍就放（玩家手動放招的同一入口）

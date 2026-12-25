@@ -23,6 +23,7 @@ import { computeCommandCapacity } from '../../assets/scripts/core/systems/Sortie
 import { STARTER_MILITARY } from '../../assets/scripts/core/systems/MilitaryReserve';
 import { DEFAULT_TIME_UP_JUDGEMENT, parseTimeUpJudgementConfig } from '../../assets/scripts/core/systems/TimeUpJudgement';
 import { POOL } from './exp-caps';
+import { assertOfficialStart, assertOfficialTurn } from './guard';
 
 const arg = (k: string, d: string): string => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const flag = (k: string): boolean => process.argv.includes(`--${k}`);
@@ -59,6 +60,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         }
         svc.battle.configureTurnLimit(rule.limit, rule.outcome, { judgement, showLimit: true });
         const c = ctrl as any;
+        assertOfficialStart(ctrl, { sortie: real, player: { id: cfg.id, unit: pg }, enemy: { id: cfg.id, unit: eg }, enemyScale: 1 });
         const freeLanes = (depth: number, taken: Set<number>): number[] => Array.from({ length: GAME_CONFIG.GRID_LANES }, (_, i) => i).filter((l) => !ctrl.state.getCell(l, depth)?.occupantId && !c.combatResolver.isCellMovementBlocked(l, depth) && !taken.has(l));
         const pick = (l: number[]): number => l[Math.floor(rand() * l.length)];
         c.enemyAi.decideDeploy = (_s: unknown, food: number, count: number) => {
@@ -103,6 +105,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         let turn = 1;
         for (; turn <= rule.limit + 1 && !winner; turn += 1) {
             const count = real ? GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN : getAIDeployCount({ difficultyBonus: entry.difficultyBonus }, svc.battle.getSnapshot().turn);
+            assertOfficialTurn(ctrl);
             const taken = new Set<number>();
             for (let i = 0; i < count; i += 1) {
                 const open = freeLanes(0, taken);
