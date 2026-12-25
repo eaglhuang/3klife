@@ -1,7 +1,7 @@
 {
   "meta": {
-    "pack": "核心-1-v2",
-    "title": "武將一天的作息 40 組（已補齊程式對接 8 個欄位）",
+    "pack": "核心-1-v3",
+    "title": "武將一天的作息 40 組（已補 8 欄位＋文字地點一致性＋營業時間檢查＋streetGreet）",
     "count": 40,
     "slots": [
       "morning",
@@ -60,7 +60,8 @@
       "sima-yi"
     ],
     "idNote": "採 rt_core_01～40 與舊檔 rt_child_01 格式區隔；翻譯鍵使用 life.routine.rt_core_XX。",
-    "meetTagNote": "matchHero=true 表示生活圈可真的配對到符合標籤的現有武將，false 則用路人/獨自演出。"
+    "meetTagNote": "matchHero=true 表示生活圈可真的配對到符合標籤的現有武將，false 則用路人/獨自演出。",
+    "hoursNote": "鐵匠鋪只到傍晚前、茶館到傍晚、酒館到晚上、深夜僅限 home_general/home_garden/mkt_street/mkt_inn/mil_city/mil_barracks；待雲端組完整表抵達後再複核。"
   },
   "routines": [
     {
@@ -90,8 +91,8 @@
           "mood": "high"
         },
         "evening": {
-          "place": "mkt_smithy",
-          "activity": "鐵匠鋪檢查護腕",
+          "place": "mkt_street",
+          "activity": "傍晚收攤前巡走大街活動筋骨",
           "mood": "mid"
         },
         "lateNight": {
@@ -99,7 +100,8 @@
           "activity": "擦拭兵器早歇",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
     },
     {
       "id": "rt_core_02",
@@ -133,11 +135,12 @@
           "mood": "high"
         },
         "lateNight": {
-          "place": "mkt_tavern",
-          "activity": "酒肆喝半碗暖酒",
+          "place": "mkt_inn",
+          "activity": "客棧點碗熱湯暖身後歇息",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
     },
     {
       "id": "rt_core_03",
@@ -175,7 +178,8 @@
           "activity": "早早捲被補眠",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
     },
     {
       "id": "rt_core_04",
@@ -213,7 +217,8 @@
           "activity": "點燈提防夜風",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。"
     },
     {
       "id": "rt_core_05",
@@ -248,11 +253,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "mkt_bookshop",
-          "activity": "整理竹簡記要",
+          "place": "home_general",
+          "activity": "回家在燈下整理竹簡記要",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
     },
     {
       "id": "rt_core_06",
@@ -291,7 +297,8 @@
           "activity": "燈下謄寫備忘",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
     },
     {
       "id": "rt_core_07",
@@ -326,11 +333,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "mkt_teahouse",
-          "activity": "靜坐聽院外風聲",
+          "place": "home_general",
+          "activity": "回家靜坐聽院外夜風",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
     },
     {
       "id": "rt_core_08",
@@ -365,11 +373,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "mkt_pharmacy",
-          "activity": "翻看醫案筆記",
+          "place": "home_general",
+          "activity": "在家中燈下翻看醫案筆記",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。"
     },
     {
       "id": "rt_core_09",
@@ -407,7 +416,8 @@
           "activity": "換上素淨布枕",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
     },
     {
       "id": "rt_core_10",
@@ -441,11 +451,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "mkt_bath",
-          "activity": "洗手抹布熄燈",
+          "place": "home_general",
+          "activity": "回家洗淨雙手收拾妥當熄燈",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
     },
     {
       "id": "rt_core_11",
@@ -483,7 +494,8 @@
           "activity": "拍淨衣角才入眠",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
     },
     {
       "id": "rt_core_12",
@@ -521,7 +533,8 @@
           "activity": "點一截淡草香",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。"
     },
     {
       "id": "rt_core_13",
@@ -559,7 +572,8 @@
           "activity": "心滿意足洗碗",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
     },
     {
       "id": "rt_core_14",
@@ -597,7 +611,8 @@
           "activity": "回想美味入夢",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
     },
     {
       "id": "rt_core_15",
@@ -635,7 +650,8 @@
           "activity": "拍拍肚子歇息",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
     },
     {
       "id": "rt_core_16",
@@ -673,7 +689,8 @@
           "activity": "記錄各地美食",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。"
     },
     {
       "id": "rt_core_17",
@@ -707,11 +724,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "mkt_grocery",
-          "activity": "記帳收起銅錢",
+          "place": "home_general",
+          "activity": "回家在燈下核對銅錢帳簿",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
     },
     {
       "id": "rt_core_18",
@@ -749,7 +767,8 @@
           "activity": "擦拭工具收進箱",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
     },
     {
       "id": "rt_core_19",
@@ -787,7 +806,8 @@
           "activity": "省油早點熄燈",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
     },
     {
       "id": "rt_core_20",
@@ -821,11 +841,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "out_river",
-          "activity": "數清本日船錢",
+          "place": "home_general",
+          "activity": "回家數清本日船錢準備歇息",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。"
     },
     {
       "id": "rt_core_21",
@@ -855,7 +876,7 @@
         },
         "evening": {
           "place": "mkt_teahouse",
-          "activity": "茶館品清茶看雲",
+          "activity": "傍晚打烊前在茶館品完清茶",
           "mood": "mid"
         },
         "lateNight": {
@@ -863,7 +884,8 @@
           "activity": "翻閱舊詩入眠",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
     },
     {
       "id": "rt_core_22",
@@ -901,7 +923,8 @@
           "activity": "欣賞今日成品",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
     },
     {
       "id": "rt_core_23",
@@ -939,7 +962,8 @@
           "activity": "洗淨茶盤靜室歇",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
     },
     {
       "id": "rt_core_24",
@@ -977,7 +1001,8 @@
           "activity": "收好畫卷安睡",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。"
     },
     {
       "id": "rt_core_25",
@@ -1011,11 +1036,12 @@
           "mood": "high"
         },
         "lateNight": {
-          "place": "mkt_bookshop",
-          "activity": "溫習筆記準時睡",
+          "place": "home_general",
+          "activity": "在家中溫習筆記準時就寢",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
     },
     {
       "id": "rt_core_26",
@@ -1053,7 +1079,8 @@
           "activity": "靜候星辰現身",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
     },
     {
       "id": "rt_core_27",
@@ -1091,7 +1118,8 @@
           "activity": "記下今日新學詞",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
     },
     {
       "id": "rt_core_28",
@@ -1125,11 +1153,12 @@
           "mood": "mid"
         },
         "lateNight": {
-          "place": "mkt_bookshop",
-          "activity": "筆記畫下鑑定點",
+          "place": "home_general",
+          "activity": "回家在燈下補記今日鑑定重點",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。"
     },
     {
       "id": "rt_core_29",
@@ -1167,7 +1196,8 @@
           "activity": "跟聽客聊到收攤",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
     },
     {
       "id": "rt_core_30",
@@ -1197,15 +1227,16 @@
         },
         "evening": {
           "place": "mkt_tavern",
-          "activity": "登台贏得喝采聲",
+          "activity": "酒肆席間與同業熱絡暢談",
           "mood": "mid"
         },
         "lateNight": {
-          "place": "home_general",
-          "activity": "分吃熱湯宵夜",
+          "place": "mkt_inn",
+          "activity": "客棧分吃一碗熱湯宵夜後歇",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
     },
     {
       "id": "rt_core_31",
@@ -1243,7 +1274,8 @@
           "activity": "期待明日再見面",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
     },
     {
       "id": "rt_core_32",
@@ -1281,7 +1313,8 @@
           "activity": "揮手道別回家睡",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。"
     },
     {
       "id": "rt_core_33",
@@ -1319,7 +1352,8 @@
           "activity": "整理舊信微笑睡",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
     },
     {
       "id": "rt_core_34",
@@ -1357,7 +1391,8 @@
           "activity": "替大家默默祝福",
           "mood": "high"
         }
-      }
+      },
+      "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
     },
     {
       "id": "rt_core_35",
@@ -1395,7 +1430,8 @@
           "activity": "替全家拉好被角",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
     },
     {
       "id": "rt_core_36",
@@ -1433,7 +1469,8 @@
           "activity": "寫短箋問候遠友",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。"
     },
     {
       "id": "rt_core_37",
@@ -1463,7 +1500,7 @@
         },
         "evening": {
           "place": "mkt_teahouse",
-          "activity": "核對今日所見風聲",
+          "activity": "傍晚收店前在茶館留意風聲",
           "mood": "mid"
         },
         "lateNight": {
@@ -1471,7 +1508,8 @@
           "activity": "確認門窗再入眠",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
     },
     {
       "id": "rt_core_38",
@@ -1509,7 +1547,8 @@
           "activity": "留意天氣有無驟變",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
     },
     {
       "id": "rt_core_39",
@@ -1547,7 +1586,8 @@
           "activity": "檢視燈火安全歇",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
     },
     {
       "id": "rt_core_40",
@@ -1585,7 +1625,8 @@
           "activity": "收好短刀暖手睡",
           "mood": "mid"
         }
-      }
+      },
+      "streetGreet": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。"
     }
   ]
 }
