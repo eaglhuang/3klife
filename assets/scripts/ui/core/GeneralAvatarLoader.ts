@@ -16,6 +16,7 @@ import {
     generalIdFromKey,
     portraitCandidates,
 } from '../../core/systems/GeneralArtPaths';
+import { actorHeadPaths } from '../life/LifeActorHead';
 import { qheadCandidates } from '../../core/systems/AvatarTalkHead';
 import {
     INSTRUCTOR_CARD_ART_MAP_JSON,
@@ -73,6 +74,13 @@ export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder
     const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
     if (frame || !withPlaceholder) return frame;
     return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
+}
+
+/** 自己的 Q 版全身圖（沒有頭像圖時給呼叫端裁臉）；沒有回 null。path 供 faceCropOf 判斷。 */
+export async function loadGeneralChibi(id: string): Promise<{ path: string; frame: SpriteFrame } | null> {
+    const path = actorHeadPaths(id)[2];
+    const frame = await firstLoadable([path.replace(/\/texture$/, '')]);
+    return frame ? { path, frame } : null;
 }
 
 /** 教官卡載圖對照表（只讀一次；讀不到視為空表，教官卡就走剪影）。 */
