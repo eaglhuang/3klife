@@ -3,7 +3,7 @@
  * LobbyMaterialSkin — which lobby nodes wear the lobby material, and the resource icons.
  * The lobby decides its own material here; change LOBBY_MATERIAL to reskin it.
  */
-import { Label, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
+import { Label, Layout, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate, MaterialPlateOptions } from '../components/MaterialPlate';
 import { premiumSprite } from '../components/PremiumKit';
@@ -15,15 +15,19 @@ export const LOBBY_MATERIAL = 'porcelain';
 
 const DOCK_IDS = ['sortie', 'generals', 'domestic', 'training', 'shop'];
 const HEADER_NODES = ['LobbyHallScreen_div_4', 'LobbyHallScreen_div_8'];
-/** Resource chip → its character label and the existing icon that replaces it (no gem icon exists). */
-const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon | null]> = [
+const GEM_ICON_PATH = 'ui/porcelain/icon_lingyu';
+/** Resource chip → its character label and the icon that replaces it. */
+const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon | 'gem']> = [
     ['LobbyHallScreen_div_12', 'LobbyHallScreen_b_1', 'gold'],
     ['LobbyHallScreen_silver_chip', 'LobbyHallScreen_silver_name', 'silver'],
-    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', null],
+    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', 'gem'],
     ['LobbyHallScreen_div_14', 'LobbyHallScreen_b_3', 'grain'],
     ['LobbyHallScreen_div_15', 'LobbyHallScreen_b_4', 'troops'],
 ];
-const ICON_SIZE = 50;
+const ICON_SIZE = 44;
+/** Space kept between the capsule rim and its content. */
+const CHIP_PAD = 18;
+const CHIP_GAP = 6;
 /** 44 css px on a 412 wide phone, in design units. */
 const MIN_TOUCH = 116;
 const visualHeights = new WeakMap<Node, number>();
@@ -56,7 +60,7 @@ export function dressLobbyHall(screenRoot: Node): void {
     for (const [chipName, labelName, icon] of CHIPS) {
         const chip = byName(screenRoot, chipName);
         dressLobbyNode(chip, { kind: 'capsule', keep: ['ResourceIcon'] });
-        if (chip && icon) void showResourceIcon(chip, labelName, icon);
+        if (chip) void showResourceIcon(chip, labelName, icon);
     }
     // A rebuilt column can coexist with the destroyed one until the frame ends: dress every match.
     for (const column of screenRoot.children.filter((child) => child.name === 'PortraitHudIcons')) {
@@ -81,26 +85,49 @@ export function dressYear1Card(card: Node | null, button: Node | null): void {
 }
 
 /** Swaps the one-character resource label for its icon; the label stays when the icon cannot load. */
-async function showResourceIcon(chip: Node, labelName: string, icon: MissionIcon): Promise<void> {
+async function showResourceIcon(chip: Node, labelName: string, icon: MissionIcon | 'gem'): Promise<void> {
     let source: SpriteFrame | null = null;
     try {
-        source = await services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH);
+        source = await services().resource.loadSpriteFrame(icon === 'gem' ? GEM_ICON_PATH : MISSION_ICON_SHEET_PATH);
     } catch {
         return;
     }
     const caption = chip.isValid ? byName(chip, labelName) : null;
     if (!source?.texture || !caption?.getComponent(Label)) return;
-    const cell = missionIconRect(icon);
-    const frame = new SpriteFrame();
-    frame.reset({
-        texture: source.texture, rect: new Rect(cell.x, cell.y, cell.width, cell.height),
-        originalSize: new Size(cell.width, cell.height), offset: new Vec2(0, 0), isRotate: false,
-    });
+    let frame = source;
+    if (icon !== 'gem') {
+        const cell = missionIconRect(icon);
+        frame = new SpriteFrame();
+        frame.reset({
+            texture: source.texture, rect: new Rect(cell.x, cell.y, cell.width, cell.height),
+            originalSize: new Size(cell.width, cell.height), offset: new Vec2(0, 0), isRotate: false,
+        });
+    }
     const holder = caption.parent ?? chip;
     const sprite = premiumSprite(holder, 'ResourceIcon');
     sprite.type = Sprite.Type.SIMPLE;
     sprite.spriteFrame = frame;
-    sprite.node.getComponent(UITransform)!.setContentSize(ICON_SIZE, ICON_SIZE);
-    sprite.node.setPosition(caption.position);
     caption.active = false;
+    padChip(holder, caption, sprite.node);
+}
+
+/** Icon at the left, value in the rest, both inside the rim. The row layout would undo this. */
+function padChip(chip: Node, caption: Node, icon: Node): void {
+    const size = chip.getComponent(UITransform);
+    if (!size) return;
+    const layout = chip.getComponent(Layout);
+    if (layout) layout.enabled = false;
+    const side = Math.min(ICON_SIZE, size.height - 16);
+    const left = -size.width * size.anchorX + CHIP_PAD;
+    const middle = (0.5 - size.anchorY) * size.height;
+    icon.getComponent(UITransform)!.setContentSize(side, side);
+    icon.setPosition(left + side / 2, middle, 0);
+    const value = chip.children.find((child) => child !== caption && child !== icon && !!child.getComponent(Label));
+    const box = value?.getComponent(UITransform);
+    const label = value?.getComponent(Label);
+    if (!value || !box || !label) return;
+    const width = size.width - CHIP_PAD * 2 - side - CHIP_GAP;
+    label.overflow = Label.Overflow.SHRINK;
+    box.setContentSize(width, box.height);
+    value.setPosition(left + side + CHIP_GAP + width * box.anchorX, middle, 0);
 }
