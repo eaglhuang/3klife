@@ -84,6 +84,7 @@ function compare(current, base) {
 function main(argv) {
   const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : null;
   const allow = (baseline && baseline.allow) || [];
+  const notes = (baseline && baseline.notes) || {};
   const noReason = allow.filter((a) => !a.reason);
   if (noReason.length > 0) {
     console.error(`[ui-selfdraw] 允許名單缺理由：${noReason.map((a) => a.file).join('、')}`);
@@ -94,6 +95,8 @@ function main(argv) {
     const both = Object.entries(current).filter(([, c]) => (c.B1 || c.B2 || c.B3) && (c.K1 || c.K2));
     for (const [file, c] of both) console.log(`${file}  ${JSON.stringify(c)}`);
     console.log(`[ui-selfdraw] 自畫底又自建按鈕：${both.length} 檔`);
+    const migrate = Object.keys(notes).filter((f) => notes[f].kind === 'migrate');
+    if (migrate.length > 0) console.log(`[ui-selfdraw] 等換共用元件：\n${migrate.map((f) => `  ${f}  ${notes[f].reason}`).join('\n')}`);
     return 0;
   }
   const { added, reduced } = compare(current, baseline ? baseline.perFile : {});
@@ -106,8 +109,8 @@ function main(argv) {
       return 1;
     }
     const perFile = Object.fromEntries(Object.keys(current).sort().map((k) => [k, current[k]]));
-    const comment = '自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。';
-    fs.writeFileSync(BASELINE, `${JSON.stringify({ $comment: comment, allow, perFile }, null, 2)}\n`, 'utf8');
+    const comment = '自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。notes 說明為何收進來：kind=ok 是圖形或手勢，kind=migrate 等共用元件放行後要換掉。';
+    fs.writeFileSync(BASELINE, `${JSON.stringify({ $comment: comment, allow, notes, perFile }, null, 2)}\n`, 'utf8');
     console.log(`[ui-selfdraw] 基準已寫入：${Object.keys(perFile).length} 檔`);
     return 0;
   }

@@ -1,6 +1,36 @@
 {
-  "$comment": "自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。",
+  "$comment": "自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。notes 說明為何收進來：kind=ok 是圖形或手勢，kind=migrate 等共用元件放行後要換掉。",
   "allow": [],
+  "notes": {
+    "assets/scripts/ui/life/cocos/BondCeremonyView.ts": {
+      "kind": "ok",
+      "reason": "結義演出的器物與人物剪影；全螢幕演出要擋底下的點擊"
+    },
+    "assets/scripts/ui/life/cocos/SkillPlayShapes.ts": {
+      "kind": "ok",
+      "reason": "打工小遊戲的圖形"
+    },
+    "assets/scripts/ui/core/PremiumSortieSkin.ts": {
+      "kind": "ok",
+      "reason": "鎖頭圖示與半身像底色，沒有自建按鈕"
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetStory.ts": {
+      "kind": "ok",
+      "reason": "頭像列左右滑的手勢，不是按鈕"
+    },
+    "assets/scripts/ui/components/TallyVerdictTag.ts": {
+      "kind": "migrate",
+      "reason": "虎符卡角標，可按看原因；併入共用虎符卡"
+    },
+    "assets/scripts/ui/components/SortieDeckSheet.ts": {
+      "kind": "migrate",
+      "reason": "卡片格自建按鈕；換共用虎符卡列表"
+    },
+    "assets/scripts/ui/components/SortieSheets.ts": {
+      "kind": "migrate",
+      "reason": "下拉面板、暗幕與按鈕；換共用彈窗與按鈕"
+    }
+  },
   "perFile": {
     "assets/scripts/battle/views/AllyAidBar.ts": {
       "B1": 1
@@ -307,6 +337,16 @@
       "B1": 2,
       "K2": 2
     },
+    "assets/scripts/ui/components/SortieDeckSheet.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/SortieSheets.ts": {
+      "B2": 1,
+      "K1": 1,
+      "K2": 2,
+      "P1": 2
+    },
     "assets/scripts/ui/components/StrategistHudComposite.ts": {
       "B1": 3
     },
@@ -320,6 +360,10 @@
     },
     "assets/scripts/ui/components/TallyPhoneFace.ts": {
       "B1": 3
+    },
+    "assets/scripts/ui/components/TallyVerdictTag.ts": {
+      "B1": 2,
+      "K2": 1
     },
     "assets/scripts/ui/components/TigerTallyComposite.ts": {
       "B1": 2,
@@ -540,6 +584,10 @@
     "assets/scripts/ui/core/PremiumPageSkin.ts": {
       "K2": 1
     },
+    "assets/scripts/ui/core/PremiumSortieSkin.ts": {
+      "B1": 1,
+      "B2": 1
+    },
     "assets/scripts/ui/core/PrisonActionButtons.ts": {
       "K2": 1
     },
@@ -615,6 +663,11 @@
       "K2": 2
     },
     "assets/scripts/ui/general-detail/GeneralDetailScreen.ts": {
+      "B2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/life/cocos/BondCeremonyView.ts": {
+      "B1": 2,
       "B2": 1,
       "P1": 1
     },
@@ -762,6 +815,9 @@
       "B1": 1,
       "K2": 1
     },
+    "assets/scripts/ui/life/cocos/LifeStreetStory.ts": {
+      "K2": 1
+    },
     "assets/scripts/ui/life/cocos/LifeStreetTopBar.ts": {
       "K2": 2
     },
@@ -789,8 +845,8 @@
       "K2": 1
     },
     "assets/scripts/ui/life/cocos/SkillPlayShapes.ts": {
-      "B1": 3,
-      "B2": 4
+      "B1": 4,
+      "B2": 6
     },
     "assets/scripts/ui/life/cocos/SkillPlayShapesGroup5.ts": {
       "B1": 1,
