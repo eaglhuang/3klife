@@ -201,7 +201,7 @@ import { DEFAULT_TIME_UP_JUDGEMENT, parseTimeUpJudgementConfig } from '../../ass
 
 import { playerPowerOfGeneral, loadEnemyScale, createGeneral } from '../../assets/scripts/battle/views/BattleSceneLoader';
 import { siegeDefenderOf, resolveDefenseTurnLimit } from '../../assets/scripts/core/systems/DefenseBattle';
-import { scenePresetIdOf, getTacticTpCost } from '../../assets/scripts/core/systems/SortieDeploy';
+import { computeSortiePoolMax, getFieldDeployTroopCost, scenePresetIdOf, getTacticTpCost } from '../../assets/scripts/core/systems/SortieDeploy';
 
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const svc = services();
@@ -232,6 +232,19 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             const sp = (ctrl as any).unitSpawner;
             if (!sp.troopData[t]) throw new Error(`SIMTROOP 兵種不存在：${t}`);
             sp.setTroopData({ ...sp.troopData, [t]: { ...sp.troopData[t], [key]: Number(v) } });
+        }
+        // EBUFF=1.2：只把敵方部隊的攻擊與生命乘上倍率（粗估補強用）
+        const ebuff = Number(process.env.EBUFF ?? 1);
+        if (ebuff !== 1) {
+            const sp = (ctrl as any).unitSpawner; const spawn = sp.spawnUnit.bind(sp);
+            sp.spawnUnit = (...args: any[]): any => { const u = spawn(...args); if (args[1] === Faction.Enemy) { u.attack = Math.round(u.attack * ebuff); u.maxHp = Math.round(u.maxHp * ebuff); u.currentHp = u.maxHp; } return u; };
+        }
+        // EPOOL=3000：敵方也套用出征軍勢上限（每隊扣和玩家相同的兵數；開場布陣不算）
+        const epool = Number(process.env.EPOOL ?? 0);
+        if (epool) {
+            const ai = (ctrl as any).enemyAi; const decide = ai.decideDeploy.bind(ai);
+            let left = computeSortiePoolMax(computeCommandCapacity({ lea: eg.lea, generalRank: 0 }), epool);
+            ai.decideDeploy = (...args: any[]): any[] => decide(...args).filter((d: any) => { const cost = getFieldDeployTroopCost(d.type); if (left < cost) return false; left -= cost; return true; });
         }
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
