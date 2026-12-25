@@ -1,80 +1,72 @@
 /**
  * 人物頁命分頁血統樹的版面幾何（純資料、不依賴 cc，方便單元測試）。
  *
- * 橫拿（寬 ≥ 高）：右欄（CharacterDs3Main_div_6：內容 560 + 分頁鈕 160）固定 720 寬、貼齊主體右上下；
- * 左區就是主體扣掉右欄後剩下的整塊，視窗變寬或變高都跟著撐滿，不露出底下人物圖。
+ * 一律以畫布可見區計算，再換回宿主座標：宿主可能被整頁縮放（舊詳情直拿 scale 0.5625）或置中偏移，
+ * 左區用 1/scale 抵消，內容永遠是畫布單位（字級、按鈕高不跟著縮小）。
  *
- * 直拿（高 > 寬）：左區撐滿整寬（頂部），右欄改排到下方：內容在上、分頁鈕做成底部橫排，
- * 每顆鈕仍是 128 CSS 單位（≥ 44 px 點擊區），互不重疊。
+ * 橫拿（寬 ≥ 高）：安全區內扣掉右欄（720 寬）剩下的整塊。
+ * 直拿（高 > 寬）：安全區整塊（蓋住沒有直式版面的右欄，返回鈕在左區自己的底列）。
  */
 
-/** 設計解析度（版面根節點 1920×1080） */
-export const DS3_DESIGN_WIDTH = 1920;
-export const DS3_DESIGN_HEIGHT = 1080;
-
-/** 橫拿右欄寬：左區不可超過「主體寬 − 這個值」，否則會蓋到右欄 ContentSlot */
+/** 橫拿右欄寬：左區不可超過「畫布寬 − 這個值」，否則會蓋到右欄 ContentSlot */
 export const DS3_RIGHT_COLUMN_WIDTH = 720;
-
-/** 直拿下方右欄的高度比例（相對主體高） */
-export const DS3_PORTRAIT_RIGHT_HEIGHT_RATIO = 0.4;
-/** 直拿下方分頁鈕橫排的高度（鈕 128 + 上下留白） */
-export const DS3_PORTRAIT_RAIL_HEIGHT = 160;
 
 export type Ds3BloodlineOrientation = 'landscape' | 'portrait';
 
 export interface Ds3Rect {
-    /** 中心 x、y（host 原點在中心） */
+    /** 中心 x、y */
     x: number;
     y: number;
     width: number;
     height: number;
 }
 
-export interface Ds3BloodlineRegion extends Ds3Rect {}
+export interface Ds3BloodlineScreen {
+    /** 畫布可見尺寸（設計單位） */
+    viewWidth: number;
+    viewHeight: number;
+    insets: { left: number; right: number; top: number; bottom: number };
+    /** 宿主中心相對畫布中心的位移、宿主的世界縮放 */
+    hostX: number;
+    hostY: number;
+    hostScale: number;
+}
 
 export interface Ds3BloodlineLayout {
     orientation: Ds3BloodlineOrientation;
-    /** 左區（命分頁血統樹底板） */
-    region: Ds3BloodlineRegion;
-    /** 右欄容器（CharacterDs3Main_div_6）在 host 內的矩形 */
-    rightColumn: Ds3Rect;
-    /** 右欄內容區（ContentSlot）的高；橫拿時為整欄高 */
-    contentHeight: number;
-    /** 分頁鈕區高；橫拿時為整欄高（垂直排列），直拿時為底部橫排高 */
-    railHeight: number;
-    /** 右欄內分頁鈕的排列：橫拿垂直、直拿水平 */
-    railDirection: 'vertical' | 'horizontal';
+    /** 左區節點在宿主座標的位置 */
+    x: number;
+    y: number;
+    /** 左區節點的內容尺寸（畫布單位） */
+    width: number;
+    height: number;
+    /** 左區節點的縮放（抵消宿主縮放） */
+    scale: number;
+    /** 整個畫布在左區節點座標下的矩形（底色鋪滿安全區外） */
+    backdrop: Ds3Rect;
 }
 
-/** 依主體尺寸算出版面：寬 ≥ 高為橫拿，否則直拿 */
-export function ds3BloodlineLayout(hostWidth: number, hostHeight: number): Ds3BloodlineLayout {
-    if (hostWidth >= hostHeight) {
-        const width = Math.max(0, hostWidth - DS3_RIGHT_COLUMN_WIDTH);
-        return {
-            orientation: 'landscape',
-            // 左貼齊主體左緣、右貼齊右欄、上下撐滿
-            region: { x: -hostWidth / 2 + width / 2, y: 0, width, height: hostHeight },
-            rightColumn: { x: hostWidth / 2 - DS3_RIGHT_COLUMN_WIDTH / 2, y: 0, width: DS3_RIGHT_COLUMN_WIDTH, height: hostHeight },
-            contentHeight: hostHeight,
-            railHeight: hostHeight,
-            railDirection: 'vertical',
-        };
-    }
-    const rightHeight = Math.round(hostHeight * DS3_PORTRAIT_RIGHT_HEIGHT_RATIO);
-    const regionHeight = Math.max(0, hostHeight - rightHeight);
+export function ds3BloodlineLayout(screen: Ds3BloodlineScreen): Ds3BloodlineLayout {
+    const { viewWidth, viewHeight, insets, hostX, hostY } = screen;
+    const s = screen.hostScale > 0 ? screen.hostScale : 1;
+    const portrait = viewHeight > viewWidth;
+    const left = -viewWidth / 2 + insets.left;
+    const right = portrait
+        ? viewWidth / 2 - insets.right
+        : viewWidth / 2 - Math.max(insets.right, DS3_RIGHT_COLUMN_WIDTH * s);
+    const top = viewHeight / 2 - insets.top;
+    const bottom = -viewHeight / 2 + insets.bottom;
+    const width = Math.max(0, right - left);
+    const height = Math.max(0, top - bottom);
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
     return {
-        orientation: 'portrait',
-        // 上方整寬，底下是右欄
-        region: { x: 0, y: hostHeight / 2 - regionHeight / 2, width: hostWidth, height: regionHeight },
-        rightColumn: { x: 0, y: -hostHeight / 2 + rightHeight / 2, width: hostWidth, height: rightHeight },
-        contentHeight: Math.max(0, rightHeight - DS3_PORTRAIT_RAIL_HEIGHT),
-        railHeight: Math.min(DS3_PORTRAIT_RAIL_HEIGHT, rightHeight),
-        railDirection: 'horizontal',
+        orientation: portrait ? 'portrait' : 'landscape',
+        x: (cx - hostX) / s,
+        y: (cy - hostY) / s,
+        width,
+        height,
+        scale: 1 / s,
+        backdrop: { x: -cx, y: -cy, width: viewWidth, height: viewHeight },
     };
-}
-
-/** 依主體尺寸算出左區（橫拿相容舊介面；直拿為頂部整寬區） */
-export function ds3BloodlineRegion(hostWidth: number, hostHeight: number): Ds3BloodlineRegion {
-    const { region } = ds3BloodlineLayout(hostWidth, hostHeight);
-    return { ...region };
 }
