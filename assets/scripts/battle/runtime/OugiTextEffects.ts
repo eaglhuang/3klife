@@ -452,7 +452,10 @@ const caoCao5: OugiEffect = (i) => {
     const foes = foesOf(i).filter((u) => u.id !== i.enemyGeneralUnitId);
     if (!caster || !foes.length) return noTarget(i);
     const chance = Math.min(OUGI_PARAMS.surrenderMax, Math.max(0, OUGI_PARAMS.surrenderBase + (caster.cha - (enemyGeneral?.cha ?? 0)) / 100));
-    const random = i.context.randomSource ?? Math.random;
+    // 伺服器要能重演，招降只能用戰場亂數；漏傳直接報錯，不可退回系統亂數
+    const context = i.context;
+    if (!context.randomSource) throw new Error('[OugiTextEffects] 天下歸心需要 context.randomSource');
+    const random = (): number => context.randomSource!();
     const deltas: OugiDelta[] = [];
     for (const unit of foes) {
         if (random() >= chance * (1 - unit.controlResistChance)) continue;
