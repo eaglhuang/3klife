@@ -7,6 +7,7 @@
  * 3. 數值不變：同一個種子，有沒有人聽事件，施放後血量與護盾完全一樣；也等於改動前的固定數字。
  * 4. 一般治療（醫護兵、治療技）的 UnitHealed.amount 仍是原本的治療量（溢出時也不縮）。
  */
+import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
 import { Faction, TroopType, EVENT_NAMES } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -38,6 +39,8 @@ function troop(id: string, faction: Faction, lane: number, depth: number): Troop
 
 function setup() {
     services().initialize();
+    // 奧義資料表是模組層快取：別的測試檔灌過正式資料會改變治療量，這裡固定回到未載入狀態
+    seedUltimateDataForHeadless([], {});
     services().session.setRandomSource(() => 0.99);
     const ctrl = new BattleController();
     ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));

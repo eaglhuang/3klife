@@ -55,14 +55,18 @@ export function createAcademyInterruptViewSuite(): TestSuite {
 
     // 文案 key 走劇情資料（story-config.json 的 popup）；先載入正式劇本
     const story = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/story-config.json'), 'utf8')) as StoryConfigV1;
-    configureAcademyStories(story);
+    // 全測共用模組狀態：別的測試檔（StoryBase）會還原成預設劇本，所以每次取畫面前都重新載入
+    const view: typeof academyInterruptView = (model, t) => {
+        configureAcademyStories(story);
+        return academyInterruptView(model, t);
+    };
 
     suite.test('選擇型：期中三個方針都可點；未選前確認鈕停用，選定後才可按', () => {
-        const unpicked = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH', 'BALANCE', 'NOURISH'] }), lookup);
+        const unpicked = view(vm({ kind: 'MIDTERM', options: ['STRENGTH', 'BALANCE', 'NOURISH'] }), lookup);
         assert.equals(3, optionsActive(unpicked));
         assert.isFalse(unpicked.enabled.interruptConfirm);
         assert.equals('ui.academy.int.btn.choose', unpicked.texts.interruptConfirmLabel);
-        const picked = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH', 'BALANCE', 'NOURISH'], picked: 'BALANCE' }), lookup);
+        const picked = view(vm({ kind: 'MIDTERM', options: ['STRENGTH', 'BALANCE', 'NOURISH'], picked: 'BALANCE' }), lookup);
         assert.isTrue(picked.enabled.interruptConfirm);
         assert.equals('▶ 補強均衡\n最低 130% 多耗 5', picked.texts.interruptOptionLabel1);
         assert.equals('強項深耕\n最高 120% 其餘 90%', unpicked.texts.interruptOptionLabel0);
@@ -70,7 +74,7 @@ export function createAcademyInterruptViewSuite(): TestSuite {
     });
 
     suite.test('弱冠禮：戰法名走 tactic-library；門風特質顯示「先祖門風」不外露 id；查無名回未知戰法', () => {
-        const state = academyInterruptView(vm({
+        const state = view(vm({
             kind: 'COMING_OF_AGE',
             options: ['TAC_TEST', 'TRAIT_SEED_X', 'TAC_UNKNOWN'],
             traitSeeds: ['TRAIT_SEED_X'],
@@ -85,7 +89,7 @@ export function createAcademyInterruptViewSuite(): TestSuite {
     });
 
     suite.test('單鍵型：共鳴只顯示見證鈕（三個選項鈕全隱藏），確認即可按', () => {
-        const state = academyInterruptView(vm({ kind: 'RESONANCE', options: ['WITNESS'] }), lookup);
+        const state = view(vm({ kind: 'RESONANCE', options: ['WITNESS'] }), lookup);
         assert.isFalse(isChoiceInterrupt('RESONANCE'));
         assert.equals(0, optionsActive(state));
         assert.isTrue(state.actives.interruptConfirm);
@@ -95,30 +99,30 @@ export function createAcademyInterruptViewSuite(): TestSuite {
     });
 
     suite.test('單鍵型：結業確認只顯示結業鈕，四種打斷的鈕文案各自對應', () => {
-        const state = academyInterruptView(vm({ kind: 'GRADUATION', options: ['CONFIRM'] }), lookup);
+        const state = view(vm({ kind: 'GRADUATION', options: ['CONFIRM'] }), lookup);
         assert.equals(0, optionsActive(state));
         assert.isTrue(state.enabled.interruptConfirm);
         assert.equals('ui.academy.int.btn.graduate', state.texts.interruptConfirmLabel);
     });
 
     suite.test('文案：標題與內文讀劇情資料的 popup key，內文把標題代入 {0}', () => {
-        const state = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH'] }), lookup);
+        const state = view(vm({ kind: 'MIDTERM', options: ['STRENGTH'] }), lookup);
         assert.equals('期中考評', state.texts.interruptTitle, '標題 key 查無譯文時退回 zh-TW 預設');
         assert.equals('身體期中考評', state.texts.interruptBody);
     });
 
     suite.test('期中：打斷點出現時已結算的達標／未達標獎懲，接在內文後面，選方針前就看得到', () => {
-        const plain = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH'] }), lookup);
-        const met = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH'], midtermResult: '期中達標：五維合計達 600，各項 +5' }), lookup);
+        const plain = view(vm({ kind: 'MIDTERM', options: ['STRENGTH'] }), lookup);
+        const met = view(vm({ kind: 'MIDTERM', options: ['STRENGTH'], midtermResult: '期中達標：五維合計達 600，各項 +5' }), lookup);
         assert.equals(`${plain.texts.interruptBody}\n\n期中達標：五維合計達 600，各項 +5`, met.texts.interruptBody, '結果接在原內文後');
         assert.equals(plain.texts.interruptOptionLabel0, met.texts.interruptOptionLabel0, '方針選項文字不受結果影響');
-        const other = academyInterruptView(vm({ kind: 'COMING_OF_AGE', options: ['TACTIC_X'], midtermResult: '不該出現' }), lookup);
+        const other = view(vm({ kind: 'COMING_OF_AGE', options: ['TACTIC_X'], midtermResult: '不該出現' }), lookup);
         assert.isFalse(other.texts.interruptBody.indexOf('不該出現') >= 0, '只有期中打斷才顯示結果');
     });
 
     suite.test('季事件：選擇型，顯示類別、事件名與 A／B 兩個選項；點選前不可確認，鈕不寫結業', () => {
         const model = vm({ kind: 'SEASON_EVENT', options: ['A', 'B'], seasonEventId: 'SE_STUDY_CIRCLE' });
-        const state = academyInterruptView(model, lookup);
+        const state = view(model, lookup);
         assert.isTrue(isChoiceInterrupt('SEASON_EVENT'));
         assert.equals('季事件', state.texts.interruptTitle);
         assert.equals('讀書會缺人手', state.texts.interruptBody);
@@ -128,7 +132,7 @@ export function createAcademyInterruptViewSuite(): TestSuite {
         assert.equals('ui.academy.int.btn.choose', state.texts.interruptConfirmLabel);
         assert.equals('ui.academy.int.hint.choice', state.texts.interruptHint);
         assert.isFalse(state.enabled.interruptConfirm);
-        const picked = academyInterruptView({ ...model, picked: 'B' }, lookup);
+        const picked = view({ ...model, picked: 'B' }, lookup);
         assert.equals('▶ 裝忙溜回宿舍', picked.texts.interruptOptionLabel1);
         assert.isTrue(picked.enabled.interruptConfirm);
     });
@@ -136,10 +140,10 @@ export function createAcademyInterruptViewSuite(): TestSuite {
     suite.test('版面 id 對照：四種打斷產生的每個 key 都是 academy-interrupt-main 的節點 id', () => {
         const ids = layoutIds('academy-interrupt-main');
         const states = [
-            academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH', 'BALANCE', 'NOURISH'], picked: 'STRENGTH' }), lookup),
-            academyInterruptView(vm({ kind: 'COMING_OF_AGE', options: ['A', 'B', 'C'] }), lookup),
-            academyInterruptView(vm({ kind: 'RESONANCE', options: ['WITNESS'] }), lookup),
-            academyInterruptView(vm({ kind: 'GRADUATION', options: ['CONFIRM'] }), lookup),
+            view(vm({ kind: 'MIDTERM', options: ['STRENGTH', 'BALANCE', 'NOURISH'], picked: 'STRENGTH' }), lookup),
+            view(vm({ kind: 'COMING_OF_AGE', options: ['A', 'B', 'C'] }), lookup),
+            view(vm({ kind: 'RESONANCE', options: ['WITNESS'] }), lookup),
+            view(vm({ kind: 'GRADUATION', options: ['CONFIRM'] }), lookup),
         ];
         for (const st of states) {
             for (const block of [st.texts, st.actives, st.enabled]) {

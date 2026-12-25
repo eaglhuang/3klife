@@ -3,6 +3,7 @@
  *
  * 用真實 BattleSkillDispatcher：團隊回復奧義施放成功後補血、淨化、回士氣、加護盾。
  */
+import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
 import { Faction, StatusEffect, TroopType } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -30,6 +31,8 @@ function troop(id: string, faction: Faction, lane: number, depth: number): Troop
 
 function setup() {
     services().initialize();
+    // 奧義資料表是模組層快取：別的測試檔灌過正式資料會改變治療量，這裡固定回到未載入狀態
+    seedUltimateDataForHeadless([], {});
     services().session.setRandomSource(() => 0.99);
     const ctrl = new BattleController();
     ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));

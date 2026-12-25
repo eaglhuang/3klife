@@ -5,6 +5,7 @@
  * 並用四種語系的真實語系表產生畫面文字，確認 {0} 年份占位都被代入。
  */
 import { assert, TestSuite } from './TestRunner';
+import { muteSeasonWorldSink } from './muteSeasonWorldSink';
 import { GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { buildYearReportTexts, withYearReportFallback, type YearReport } from '../assets/scripts/core/systems/YearReport';
@@ -33,7 +34,9 @@ export function createYearReportFlowE2ESuite(): TestSuite {
         services().initialize();
         const received: YearReport[] = [];
         const off = services().event.on(GAME_SESSION_EVENTS.YearEnded, (payload?: unknown) => { received.push(payload as YearReport); });
-        const report = await services().session.advanceYear();
+        const unmute = muteSeasonWorldSink();
+        let report: YearReport;
+        try { report = await services().session.advanceYear(); } finally { unmute(); }
         off?.();
         assert.equals(1, received.length);
         assert.equals(report.year, received[0].year);

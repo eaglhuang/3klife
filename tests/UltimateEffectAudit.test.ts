@@ -99,8 +99,8 @@ export function createUltimateEffectAuditSuite(): TestSuite {
     // ───────────────────────── 張飛：名稱與資料來源 ─────────────────────────
 
     suite.test('張飛名稱：選單「當陽怒吼」來自奧義定義、演出「震軍怒喝」來自技能 id 表，兩份資料互不相連', () => {
-        useZhTwSkillNames();
         services().initialize();
+        useZhTwSkillNames(); // 要在 initialize 之後：第一次初始化會把翻譯器換成 i18n
         seedUltimateDataForHeadless(ULTIMATES, {});
         const def = ULTIMATES.find((u) => u.id === 'ult-zhang-fei-1') as CanonicalUltimateDefinition;
         assert.equals('當陽怒吼', def.name);
