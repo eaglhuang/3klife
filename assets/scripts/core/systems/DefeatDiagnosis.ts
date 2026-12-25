@@ -134,13 +134,6 @@ export function defeatDiagnosisLines(reasons: readonly DefeatReason[], tr: Defea
     return reasons.map((reason) => `${head}：${reason.text}`);
 }
 
-/** 「下一步建議」按鈕文字 */
-export function defeatAdviceLabel(advice: DefeatAdvice, tr: DefeatTr = defaultTr): string {
-    return advice === 'prepare'
-        ? tr('battle.defeat.advice.prepare', '回去整備')
-        : tr('battle.defeat.advice.replay', '照建議再戰');
-}
-
 /** 照建議再戰時，下一場開場要顯示的提醒（重打流程取用一次即清空） */
 let pendingBattleTip: string | null = null;
 

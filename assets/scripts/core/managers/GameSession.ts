@@ -643,6 +643,8 @@ export const GAME_SESSION_EVENTS = {
     FriendshipActionApplied: 'game-session-friendship-action-applied',
     /** payload: { generalId: string }（作品已送出；台詞系統據此只載入該武將的送禮台詞檔，PROG-2-12453） */
     LifeWorkGifted: 'game-session-life-work-gifted',
+    /** payload: { name: string }（退隱的武將原本在任太守，已自動卸任） */
+    GovernorVacated: 'game-session-governor-vacated',
     /** payload: MentorCard */
     GeneralRetired: 'game-session-general-retired',
     /** payload: { generalId, name, imprints }（退役或去世凝練生平印記，PROG-2-1794） */
@@ -9967,6 +9969,9 @@ export class GameSession implements AcademyRecordPort {
         }
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
+        // 退隱當下卸任太守，存檔前就清掉
+        const vacated = this._governance.filter((a) => a.generalUid === generalId).map((a) => a.task);
+        for (const task of vacated) this.unassignGovernor(task as DomesticTaskId);
         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
         this._releaseGearOfInactiveGenerals();
         const reason = result.card.mentorRoute?.reason;
@@ -9986,6 +9991,7 @@ export class GameSession implements AcademyRecordPort {
         const retired = roster.find((g) => g.id === generalId);
         if (retired) this._recordEpitaph(retired, 'retire');
         this._emit(GAME_SESSION_EVENTS.GeneralRetired, result.card);
+        if (vacated.length > 0) this._emit(GAME_SESSION_EVENTS.GovernorVacated, { name: retired?.name ?? generalId });
         if (prestige) this._emit(GAME_SESSION_EVENTS.ClanPrestigeChanged, prestige);
         this._emitLifeImprints(retireImprints.imprinted);
         if (forged.born) this._emit(GAME_SESSION_EVENTS.CustomGoldFactorBorn, forged.born);
@@ -11323,18 +11329,31 @@ export class GameSession implements AcademyRecordPort {
         return snapshot;
     }
 
+    /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
+    public async reportSessionLoad(ok: boolean): Promise<void> {
+        await this._save?.reportSessionLoad?.(ok);
+    }
+
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
     public async load(): Promise<boolean> {
-        const snapshot = await this._requireSave().load();
-        if (!snapshot) {
-            return false;
+        const save = this._requireSave();
+        try {
+            const snapshot = await save.load();
+            // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
+            await save.reportSessionLoad?.(true);
+            if (!snapshot) {
+                return false;
+            }
+            this._streetEnergyRuntime = {};
+            await this.applySnapshot(snapshot);
+            if (save.lastLoadRecoveredFromBackup()) {
+                this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+            }
+            return true;
+        } catch (error) {
+            await save.reportSessionLoad?.(false);
+            throw error;
         }
-        this._streetEnergyRuntime = {};
-        await this.applySnapshot(snapshot);
-        if (this._requireSave().lastLoadRecoveredFromBackup()) {
-            this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
-        }
-        return true;
     }
 
     /**

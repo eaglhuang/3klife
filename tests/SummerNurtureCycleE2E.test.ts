@@ -4,6 +4,7 @@
  * Unity 對照：像 PlayMode 測試，用真正的 ServiceLoader 接線（培育服務讀 session 的季節），
  * 一路推進四季，看同一場培育在不同季節訓練扣多少體力，並在夏季存檔後回讀確認狀態一致。
  */
+import { muteSeasonWorldSink } from './muteSeasonWorldSink';
 import { assert, TestSuite } from './TestRunner';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { PlayerRosterService } from '../assets/scripts/core/services/PlayerRosterService';
@@ -27,6 +28,7 @@ export function createSummerNurtureCycleE2ESuite(): TestSuite {
         setActiveSeasonModifiers(DEFAULT_SEASON_MODIFIERS);
         services().initialize();
         const original = PlayerRosterService.getAll();
+        const unmute = muteSeasonWorldSink();
         try {
             const { session, nurture } = services();
             PlayerRosterService.replaceAll([readyChild('kid')]);
@@ -62,6 +64,7 @@ export function createSummerNurtureCycleE2ESuite(): TestSuite {
             const again = nurture.train('kid', 'str');
             assert.equals(31, summerBefore - again.session.vigor, '回讀後夏季訓練仍扣 31');
         } finally {
+            unmute();
             PlayerRosterService.replaceAll(original);
         }
     });

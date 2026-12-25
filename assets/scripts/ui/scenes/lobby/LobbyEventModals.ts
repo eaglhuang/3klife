@@ -32,6 +32,8 @@ export interface LobbyEventModalsContext {
     rewards(): RewardScreen;
     season(): number;
     bringNodeToFront(node: Node): void;
+    /** Toasts wait while a window is open and play once the queue is empty */
+    holdBanners?(on: boolean): void;
 }
 
 export class LobbyEventModals {
@@ -66,6 +68,12 @@ export class LobbyEventModals {
         if (real.length === 0 || this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
         for (const notice of real) this._ctx.rewards().reserve(notice);
         return this._enqueue('reward', null, { type: 'reward', notices: real });
+    }
+
+    /** A notice whose amounts the top bar already holds; queued like any reward, never reserved twice */
+    public reservedReward(notice: RewardNotice): Promise<void> {
+        if (this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
+        return this._enqueue('reward', null, { type: 'reward', notices: [notice] });
     }
 
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
@@ -123,12 +131,14 @@ export class LobbyEventModals {
     private _startTicking(): void {
         if (this._ticking) return;
         this._ticking = true;
+        this._ctx.holdBanners?.(true);
         director.on(Director.EVENT_BEFORE_UPDATE, this._tick, this);
     }
 
     private _stopTicking(): void {
         if (!this._ticking) return;
         this._ticking = false;
+        this._ctx.holdBanners?.(false);
         director.off(Director.EVENT_BEFORE_UPDATE, this._tick, this);
     }
 

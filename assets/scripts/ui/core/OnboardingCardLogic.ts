@@ -80,3 +80,48 @@ export function onboardingCardShift(
     options.sort((a, b) => a.left - b.left || a.move - b.move);
     return { x: options[0].x, y: options[0].y };
 }
+
+/** Punctuation that never starts a line */
+const NO_LINE_START = '，。！？、；：」』）】》,.!?;:)…';
+const BRACKETS: Readonly<Record<string, string>> = { '「': '」', '『': '』', '（': '）', '【': '】', '《': '》' };
+/** Longer bracketed passages are sentences, not names, and may break inside */
+const MAX_BRACKET_UNITS = 10;
+
+function unitsOf(text: string): number {
+    return Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
+}
+
+/** Pieces a line may not break inside: a bracketed name or a Latin word, with the punctuation after it */
+function unbreakable(text: string): string[] {
+    const chars = Array.from(text);
+    const pieces: string[] = [];
+    for (let i = 0; i < chars.length;) {
+        const close = BRACKETS[chars[i]];
+        const end = close === undefined ? -1 : chars.indexOf(close, i + 1);
+        let next = i + 1;
+        if (end > i && unitsOf(chars.slice(i, end + 1).join('')) <= MAX_BRACKET_UNITS) next = end + 1;
+        else if (/[A-Za-z0-9]/.test(chars[i])) while (next < chars.length && /[A-Za-z0-9'’-]/.test(chars[next])) next += 1;
+        while (next < chars.length && NO_LINE_START.includes(chars[next])) next += 1;
+        pieces.push(chars.slice(i, next).join(''));
+        i = next;
+    }
+    return pieces;
+}
+
+/** Breaks every line explicitly, one unit short of the box, so the label has no wrapping of its own left to do */
+export function onboardingLines(text: string, boxWidth: number, font: number): string {
+    const room = Math.floor(boxWidth / Math.max(1, font)) - 1;
+    if (room < 2) return text;
+    return text.split('\n').map((paragraph) => {
+        const lines: string[] = [];
+        let line = '';
+        for (const piece of unbreakable(paragraph)) {
+            if (line && unitsOf(line + piece.trimEnd()) > room) {
+                lines.push(line.trimEnd());
+                line = piece.trimStart();
+            } else line += piece;
+        }
+        lines.push(line);
+        return lines.join('\n');
+    }).join('\n');
+}

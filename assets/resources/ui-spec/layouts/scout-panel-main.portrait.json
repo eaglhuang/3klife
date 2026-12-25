@@ -81,7 +81,7 @@
                 "height": 52,
                 "text": "敵首情報",
                 "styleSlot": "scout.label.heading",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -96,7 +96,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.body",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -125,7 +125,7 @@
                 "height": 52,
                 "text": "核心機制",
                 "styleSlot": "scout.label.heading",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -140,7 +140,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.body",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -169,7 +169,7 @@
                 "height": 52,
                 "text": "風險標籤",
                 "styleSlot": "scout.label.heading",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -184,7 +184,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.body",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -213,7 +213,7 @@
                 "height": 52,
                 "text": "推薦檢核",
                 "styleSlot": "scout.label.heading",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -228,7 +228,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.ready",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -243,7 +243,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.missing",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -258,7 +258,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.risk",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               },
               {
@@ -273,7 +273,7 @@
                 "height": 172,
                 "text": "",
                 "styleSlot": "scout.label.body",
-                "fontSize": 38,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -299,10 +299,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 54,
                 "text": "暫不出征",
                 "styleSlot": "scout.label.button",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -328,10 +328,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 54,
                 "text": "出征",
                 "styleSlot": "scout.label.button",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -342,13 +342,13 @@
             "id": "scoutLoadoutHelp",
             "widget": {
               "top": 1200,
-              "left": 48,
-              "right": 48
+              "left": 72,
+              "right": 72
             },
             "height": 92,
             "text": "",
             "styleSlot": "scout.label.body",
-            "fontSize": 38,
+            "fontSize": 42,
             "lineHeight": 50
           },
           {
@@ -357,13 +357,13 @@
             "id": "scoutAutofillNote",
             "widget": {
               "top": 1304,
-              "left": 372,
-              "right": 48
+              "left": 396,
+              "right": 72
             },
             "height": 132,
             "text": "",
             "styleSlot": "scout.label.body",
-            "fontSize": 38,
+            "fontSize": 42,
             "lineHeight": 50
           },
           {
@@ -372,7 +372,7 @@
             "id": "btnScoutAutofill",
             "widget": {
               "top": 1304,
-              "left": 48
+              "left": 72
             },
             "width": 300,
             "height": 132,
@@ -387,10 +387,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 54,
                 "text": "幫我換上",
                 "styleSlot": "scout.label.button",
-                "fontSize": 40,
+                "fontSize": 42,
                 "lineHeight": 50
               }
             ]
@@ -465,10 +465,10 @@
                           "left": 0,
                           "right": 0
                         },
-                        "height": 40,
+                        "height": 54,
                         "text": "再想想",
                         "styleSlot": "scout.label.button",
-                        "fontSize": 40,
+                        "fontSize": 42,
                         "lineHeight": 50
                       }
                     ]
@@ -494,10 +494,10 @@
                           "left": 0,
                           "right": 0
                         },
-                        "height": 40,
+                        "height": 54,
                         "text": "強行出征",
                         "styleSlot": "scout.label.button",
-                        "fontSize": 40,
+                        "fontSize": 42,
                         "lineHeight": 50
                       }
                     ]

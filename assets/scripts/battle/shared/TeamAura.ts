@@ -98,7 +98,7 @@ export function teamAuraNoticeText(event: TeamAuraChangedEvent, isPlayer: boolea
  * 與全隊增益共用同一份 aura 結果與上限，不另做一套持續狀態。
  */
 export const TEAM_AURA_RIDERS: Readonly<Record<string, TeamAuraParams>> = {
-    // 昭烈仁政：回血外，獲得 2 回合減傷 20%
+    // 昭烈仁政：回血外，獲得 4 回合減傷 30%（40 招總表）
     'ult-liu-bei-3': { durationTurns: 4, attackMultiplier: 1, defenseMultiplier: 1, damageReduction: 0.3, shieldPct: 0, controlImmune: false },
     // 建安風骨：移除負面狀態外，我軍全體抗性提升；暫定 3 回合、負面狀態抵抗 30%
     // 碧眼統軍：護盾外，提高 2 回合反擊率；暫定反擊發動率 +30%

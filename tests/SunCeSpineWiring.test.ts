@@ -57,6 +57,9 @@ export function createSunCeSpineWiringSuite(): TestSuite {
         assert.ok(R3_ANIMATIONS.includes(name), `${action} 對到 ${name}，r3 沒有此動作`);
       }
       assert.equal(firstMissingClip(config, R3_ANIMATIONS), null);
+      assert.equal(config.clips.move.name, 'walk', '孫策前進用走路');
+      assert.equal(firstMissingClip(config, R3_ANIMATIONS.filter(n => n !== 'walk')), null, '沒有走路時退回衝刺');
+      assert.equal(generalSpineConfig('lu-bu')!.clips.move.name, 'dash_in', '其他武將不變');
     } finally {
       setSunCeSpineEnabled(null);
     }

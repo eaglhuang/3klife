@@ -7,7 +7,7 @@
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Button, Canvas, director, Node, view } from 'cc';
+import { Canvas, director, Node, view } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
@@ -17,8 +17,7 @@ import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
 import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
-import { GIFT_ENTRY_NODE_NAME } from '../scenes/lobby/LobbyConstants';
-import { GIFT_PICK_PANEL_NAME } from '../components/character-ds3/GiftPickPanel';
+import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
@@ -58,6 +57,7 @@ interface Open {
 
 let current: Open | null = null;
 let generation = 0;
+let giftWindow: LifeGiftWindow | null = null;
 /** 切語言時當場重畫 */
 let unsubLocale: (() => void) | null = null;
 
@@ -98,6 +98,8 @@ export function closeGeneralDetailPortraitScreen(): void {
     generation++; // 資料還在載入時也要作廢，免得關掉後新畫面才跳出來
     unsubLocale?.();
     unsubLocale = null;
+    giftWindow?.close();
+    giftWindow = null;
     const open = current;
     if (!open) return;
     current = null;
@@ -197,14 +199,12 @@ function handlersOf(): GeneralDetailHandlers {
             });
         },
         onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
-        onGift: () => openGiftPanel(open),
+        onGift: (id) => openGiftPanel(open, id),
         onGacha: () => {
             closeGeneralDetailPortraitScreen();
             void services().ui.open(UIID.GachaMain);
             // 轉蛋開好後，提示訊息要抬到最上面
-            const parent = open.host.node.parent;
-            const toast = parent?.getChildByName('ToastContainer');
-            if (parent && toast) toast.setSiblingIndex(parent.children.length - 1);
+            raiseToast(open.host.node.parent);
         },
         onAwaken: (id) => services().session.awakenBloodlineUltimate(id),
     };
@@ -240,43 +240,26 @@ async function openLifeProfileFromDetail(open: Open, generalId: string): Promise
     screen.refresh();
 }
 
-/** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */
-function openGiftPanel(open: Open): void {
+/** 送禮：共用送禮窗蓋在這個畫面上；送完重畫好感，把那句回應顯示在最上面 */
+function openGiftPanel(open: Open, generalId: string): void {
     const root = open.host.node.parent;
     if (!root) return;
-    const entry = findNodeDeep(root, GIFT_ENTRY_NODE_NAME)?.getComponent(Button) ?? null;
-    if (!entry) return;
-    const panel = findNodeDeep(root, GIFT_PICK_PANEL_NAME);
-    open.screen.detachEmbed();
-    open.screen.node.active = false;
-    entry.node.emit(Button.EventType.CLICK, entry);
-
-    // 面板沒有關閉事件可掛，用輪詢：看過它打開、又關掉，或等太久，就叫回新畫面
-    const scheduler = director.getScheduler();
-    let seen = false;
-    let elapsed = 0;
-    const check = (): void => {
-        elapsed += 0.2;
-        const showing = !!panel?.isValid && panel.active;
-        if (showing) seen = true;
-        if ((seen && !showing) || elapsed > 5) {
-            scheduler.unschedule(check, open.screen.node);
+    giftWindow?.close();
+    giftWindow = openLifeGiftWindow(root, {
+        generalId,
+        onResult: ({ line }) => {
+            services().event.emit('SHOW_TOAST', { message: line });
             if (current?.screen !== open.screen) return;
-            open.screen.node.active = true;
             open.screen.refresh();
-        }
-    };
-    scheduler.schedule(check, open.screen.node, 0.2);
+            raiseToast(root);
+        },
+    });
 }
 
-function findNodeDeep(root: Node, name: string): Node | null {
-    const direct = root.getChildByName(name);
-    if (direct) return direct;
-    for (const child of root.children) {
-        const found = findNodeDeep(child, name);
-        if (found) return found;
-    }
-    return null;
+/** 提示訊息抬到最上面，免得被整頁畫面蓋住 */
+function raiseToast(parent: Node | null): void {
+    const toast = parent?.getChildByName('ToastContainer');
+    if (parent && toast) toast.setSiblingIndex(parent.children.length - 1);
 }
 
 /** 生活技能列：和舊總覽同一份規則（六項經驗＋愛好） */

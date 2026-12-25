@@ -97,6 +97,7 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         const index = ACADEMY_OUTING_MENU_ITEM_IDS.indexOf('market');
         const before = h.port.writes;
         await Promise.all([h.ctrl.pickOuting(index), h.ctrl.pickOuting(index)]);
+        await new Promise((r) => setTimeout(r, 50)); // pickOuting 不等結算，讓它跑完
         const once = h.port.writes - before;
         assert.isTrue(once >= 1, '第一下要落盤');
         // 單點基準：另開一份只點一次，落盤次數必須相同
@@ -105,6 +106,7 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         g.ctrl.openOuting();
         const base = g.port.writes;
         await g.ctrl.pickOuting(index);
+        await new Promise((r) => setTimeout(r, 50)); // pickOuting 不等結算，讓它跑完
         assert.equals(g.port.writes - base, once, '連點與單點的落盤次數相同');
     });
 

@@ -42,9 +42,20 @@
       "nextAction": "domestic"
     },
     {
-      "id": "y1_first_talk",
+      "id": "y1_first_spouse",
       "order": 4,
       "season": 2,
+      "trigger": { "type": "spouse", "min": 1 },
+      "reward": { "silver": 150, "titleId": "newlywed", "bundleId": "BUNDLE_Y1_GOAL_FIRST_SPOUSE" },
+      "nameKey": "year1.goal.first_spouse.name",
+      "actionKey": "year1.goal.first_spouse.action",
+      "toastKey": "year1.goal.first_spouse.toast",
+      "nextAction": "bonding"
+    },
+    {
+      "id": "y1_first_talk",
+      "order": 5,
+      "season": 3,
       "trigger": {
         "type": "child-talk",
         "counter": "childInteractionCountThisYear",
@@ -60,17 +71,6 @@
       "actionKey": "year1.goal.first_talk.action",
       "toastKey": "year1.goal.first_talk.toast",
       "nextAction": "nurture"
-    },
-    {
-      "id": "y1_first_spouse",
-      "order": 5,
-      "season": 3,
-      "trigger": { "type": "spouse", "min": 1 },
-      "reward": { "silver": 150, "titleId": "newlywed", "bundleId": "BUNDLE_Y1_GOAL_FIRST_SPOUSE" },
-      "nameKey": "year1.goal.first_spouse.name",
-      "actionKey": "year1.goal.first_spouse.action",
-      "toastKey": "year1.goal.first_spouse.toast",
-      "nextAction": "bonding"
     },
     {
       "id": "y1_top3_sprint",

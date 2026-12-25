@@ -1,0 +1,1141 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "T1": {
+   "name": {
+    "zhTW": "義結金蘭",
+    "zh-CN": "义结金兰",
+    "en": "Sworn Friendship",
+    "ja": "金蘭の契り"
+   }
+  },
+  "col_t1_01": {
+   "name": {
+    "zhTW": "初識名刺",
+    "zh-CN": "初识名刺",
+    "en": "First Calling Card",
+    "ja": "出会いの名刺"
+   },
+   "desc": {
+    "zhTW": "邊角有些起毛，背面還沾著一點墨漬。那時候誰也沒料到，這張小小木刺後來會被收進彼此最要緊的匣子裡。",
+    "zh-CN": "边角有些起毛，背面还沾着一点墨渍。那时候谁也没料到，这张小小木刺后来会被收进彼此最要紧的匣子里。",
+    "en": "Frayed at the corners, a blot of ink on the back. No one guessed this little wooden card would end up in the box each of them treasured most.",
+    "ja": "角はささくれ、裏には小さな墨の染み。この小さな木の名刺が、やがて互いの一番大切な箱にしまわれるとは、あの頃は誰も思わなかった。"
+   }
+  },
+  "col_t1_02": {
+   "name": {
+    "zhTW": "對飲陶盞",
+    "zh-CN": "对饮陶盏",
+    "en": "Shared Clay Cups",
+    "ja": "差し向かいの陶杯"
+   },
+   "desc": {
+    "zhTW": "窯燒得算不上精細，杯沿還有一處微小的缺痕。偏偏用它盛過的那幾壺粗酒，比往後喝過的珍饈都更順口。",
+    "zh-CN": "窑烧得算不上精细，杯沿还有一处微小的缺痕。偏偏用它盛过的那几壶粗酒，比往后喝过的珍馐都更顺口。",
+    "en": "Roughly fired, with a tiny chip in the rim. Yet the cheap wine poured into these cups went down better than any fine vintage since.",
+    "ja": "焼きは粗く、縁には小さな欠けがある。それでもこの杯で飲んだ安酒は、後に味わったどんな美酒よりも喉に馴染んだ。"
+   }
+  },
+  "col_t1_03": {
+   "name": {
+    "zhTW": "夜話燈",
+    "zh-CN": "夜话灯",
+    "en": "Night-Talk Lamp",
+    "ja": "夜語りの灯"
+   },
+   "desc": {
+    "zhTW": "燈芯剪過許多回，紗罩上也留著淡淡煙燻痕。它曾照著兩道影子，把白天不便開口的心事慢慢理清。",
+    "zh-CN": "灯芯剪过许多回，纱罩也留着淡淡烟熏痕。它曾照着两道影子，把白天不便开口的心事慢慢理清。",
+    "en": "Its wick trimmed many times, its gauze faintly smoked. It lit two shadows as they slowly untangled what could never be said by day.",
+    "ja": "何度も芯を切り、紗の覆いはうっすら煤けた。昼には口にできぬ胸の内を、二つの影がこの灯の下でゆっくりほどいていった。"
+   }
+  },
+  "col_t1_04": {
+   "name": {
+    "zhTW": "裂盾片",
+    "zh-CN": "裂盾片",
+    "en": "Split Shield Shard",
+    "ja": "割れた盾の欠片"
+   },
+   "desc": {
+    "zhTW": "木紋裡嵌著早已發暗的泥沙，邊緣被削去了一角。這塊不起眼的殘片，記著有人曾毫不猶豫地擋在自己身前。",
+    "zh-CN": "木纹里嵌着早已发暗的泥沙，边缘被削去了一角。这块不起眼的残片，记着有人曾毫不犹豫地挡在自己身前。",
+    "en": "Old grit darkens the grain, and one corner is sheared away. A humble scrap that remembers someone stepping in front of you without a second thought.",
+    "ja": "木目には黒ずんだ砂が食い込み、角は削ぎ落とされている。ためらいなく身を挺してくれた者がいたことを、この欠片は覚えている。"
+   }
+  },
+  "col_t1_05": {
+   "name": {
+    "zhTW": "金蘭譜",
+    "zh-CN": "金兰谱",
+    "en": "Sworn Register",
+    "ja": "金蘭の譜"
+   },
+   "desc": {
+    "zhTW": "紅紙上的墨字沉穩有力，連折線處都壓得十分平整。寫上去的名字不多，卻個個都能放心交付後背。",
+    "zh-CN": "红纸上的墨字沉稳有力，连折线处都压得十分平整。写上去的名字不多，却个个都能放心交付后背。",
+    "en": "Firm black characters on red paper, every fold pressed flat. The names are few, but each is someone you could trust to guard your back.",
+    "ja": "紅い紙に力強い墨の字、折り目まできちんと押さえてある。記された名は多くないが、どれも安心して背を預けられる者ばかりだ。"
+   }
+  },
+  "col_t1_06": {
+   "name": {
+    "zhTW": "一年酒罈",
+    "zh-CN": "一年酒坛",
+    "en": "One-Year Wine Jar",
+    "ja": "一年目の酒甕"
+   },
+   "desc": {
+    "zhTW": "封泥已經拆過，裡頭只剩淡淡的陳釀餘香。一年不算長，但足夠讓兩人把彼此的酒量與脾氣都摸清楚。",
+    "zh-CN": "封泥已经拆过，里头只剩淡淡的陈酿余香。一年不算长，但足够让两人把彼此的酒量与脾气都摸清楚。",
+    "en": "The seal is broken and only a faint mellow scent remains. A year is not long, but long enough to learn how the other drinks, and how they sulk.",
+    "ja": "封泥は解かれ、残るのはほのかな古酒の香りだけ。一年は長くないが、互いの酒量と気性を知り尽くすには十分だった。"
+   }
+  },
+  "col_t1_07": {
+   "name": {
+    "zhTW": "五年同袍旗",
+    "zh-CN": "五年同袍旗",
+    "en": "Five-Year Banner",
+    "ja": "五年の戦友旗"
+   },
+   "desc": {
+    "zhTW": "旗面洗得有些褪色，角落的針腳卻補得細密結實。走過五載風雨之後，這份並肩早就成了習慣。",
+    "zh-CN": "旗面洗得有些褪色，角落的针脚却补得细密结实。走过五载风雨之后，这份并肩早就成了习惯。",
+    "en": "Washed until faded, yet mended at the corners with tight, sturdy stitches. After five years of storms, standing side by side is simply habit.",
+    "ja": "旗は洗いざらして色あせたが、隅の繕いは細かく丈夫だ。五年の風雨を越え、肩を並べることはもう当たり前になった。"
+   }
+  },
+  "col_t1_08": {
+   "name": {
+    "zhTW": "十年舊劍穗",
+    "zh-CN": "十年旧剑穗",
+    "en": "Ten-Year Tassel",
+    "ja": "十年の剣穂"
+   },
+   "desc": {
+    "zhTW": "絲線早已磨出毛邊，顏色也由深轉淡。十年過去，人或許老了幾分，但看見它仍會想起當年並行的模樣。",
+    "zh-CN": "丝线早已磨出毛边，颜色也由深转淡。十年过去，人或许老了几分，但看见它仍会想起当年并行的模样。",
+    "en": "Its threads are frayed, its deep color gone pale. Ten years may have aged you both, but one look brings back how you once walked side by side.",
+    "ja": "糸はほつれ、深かった色も淡くなった。十年で少し老いたとしても、これを見れば並んで歩いたあの日の姿がよみがえる。"
+   }
+  },
+  "T2": {
+   "name": {
+    "zhTW": "白首之約",
+    "zh-CN": "白首之约",
+    "en": "Vow of a Lifetime",
+    "ja": "偕老の契り"
+   }
+  },
+  "col_t2_01": {
+   "name": {
+    "zhTW": "落花箋",
+    "zh-CN": "落花笺",
+    "en": "Fallen Petal Note",
+    "ja": "落花の文"
+   },
+   "desc": {
+    "zhTW": "素紙上夾著一瓣早已風乾的淺粉花朵，邊角微捲。它記著那個不經意的回頭，以及一段安靜起步的緣分。",
+    "zh-CN": "素纸上夹着一瓣早已风干的浅粉花朵，边角微卷。它记着那个不经意的回头，以及一段安静起步的缘分。",
+    "en": "A dried, pale pink petal pressed in plain paper. It remembers a chance glance over the shoulder, and a bond that began very quietly.",
+    "ja": "白い紙には乾いた薄紅の花びらが一枚。ふと振り返ったあの瞬間と、静かに始まったご縁を覚えている。"
+   }
+  },
+  "col_t2_02": {
+   "name": {
+    "zhTW": "繡帕",
+    "zh-CN": "绣帕",
+    "en": "Stitched Kerchief",
+    "ja": "刺繍の手巾"
+   },
+   "desc": {
+    "zhTW": "角落繡著幾筆簡潔的葉紋，布質洗過後格外柔軟。遞出去時帶著小心翼翼的關照，收下時藏著難以言說的歡喜。",
+    "zh-CN": "角落绣着几笔简洁的叶纹，布质洗过后格外柔软。递出去时带着小心翼翼的关照，收下时藏着难以言说的欢喜。",
+    "en": "A few simple leaves in one corner, soft from washing. It was offered with shy, careful concern and accepted with a joy too deep to name.",
+    "ja": "隅には簡素な葉の刺繍、洗うほどに柔らかい。差し出す手にはおずおずとした気遣いが、受け取る胸には言葉にならぬ喜びがあった。"
+   }
+  },
+  "col_t2_03": {
+   "name": {
+    "zhTW": "定情簪",
+    "zh-CN": "定情簪",
+    "en": "Betrothal Hairpin",
+    "ja": "誓いの簪"
+   },
+   "desc": {
+    "zhTW": "簪身打磨得溫潤素淨，沒有過多繁複的雕飾。在那個燈火搖曳的節夜裡，它安靜地替兩顆心定了方向。",
+    "zh-CN": "簪身打磨得温润素净，没有过多繁复的雕饰。在那个灯火摇曳的节夜里，它安静地替两颗心定了方向。",
+    "en": "Smooth and plain, with no elaborate carving. On a festival night of flickering lanterns, it quietly showed two hearts which way to go.",
+    "ja": "なめらかに磨かれ、凝った彫りはない。灯の揺れる祭りの夜、この簪は静かに二つの心の行く先を決めた。"
+   }
+  },
+  "col_t2_04": {
+   "name": {
+    "zhTW": "納采雁",
+    "zh-CN": "纳采雁",
+    "en": "Proposal Goose",
+    "ja": "納采の雁"
+   },
+   "desc": {
+    "zhTW": "木雕的小雁繫著一段平整紅繩，模樣端莊討喜。它曾跟著禮盒踏進門檻，替兩家人帶去了踏實的承諾。",
+    "zh-CN": "木雕的小雁系着一段平整红绳，模样端庄讨喜。它曾跟着礼盒踏进门槛，替两家人带去了踏实的承诺。",
+    "en": "A little wooden goose tied with red cord, prim and charming. It crossed the threshold with the gifts, carrying a solemn promise between families.",
+    "ja": "赤い紐を結んだ木彫りの雁は、行儀よく愛らしい。結納の品とともに敷居をまたぎ、両家に確かな約束を届けた。"
+   }
+  },
+  "col_t2_05": {
+   "name": {
+    "zhTW": "合卺杯",
+    "zh-CN": "合卺杯",
+    "en": "Wedding Cups",
+    "ja": "固めの杯"
+   },
+   "desc": {
+    "zhTW": "兩隻酒杯以紅線相連，杯底留著細微的溫潤光澤。喝過這一杯之後，兩個人的日子便算真正繫在了一起。",
+    "zh-CN": "两只酒杯以红线相连，杯底留着细微的温润光泽。喝过这一杯之后，两个人的日子便算真正系在了一起。",
+    "en": "Two cups joined by a red thread, a soft sheen in each. Once they were drained, two lives were truly tied together.",
+    "ja": "赤い糸で結ばれた二つの杯、底には柔らかな艶。この一杯を飲み干して、二人の日々は本当に一つに結ばれた。"
+   }
+  },
+  "col_t2_06": {
+   "name": {
+    "zhTW": "一年紅箋",
+    "zh-CN": "一年红笺",
+    "en": "First-Year Note",
+    "ja": "一年目の紅箋"
+   },
+   "desc": {
+    "zhTW": "紙上只寫著幾句平常的家常記要，字跡卻工整溫柔。成親頭一年裡，最難得的就是把每個普通日子都過得安穩。",
+    "zh-CN": "纸上只写着几句平常的家常记要，字迹却工整温柔。成亲头一年里，最难得的就是把每个普通日子都过得安稳。",
+    "en": "Only everyday household notes, in a neat and gentle hand. In the first year of marriage, the real gift is making each ordinary day a peaceful one.",
+    "ja": "書かれているのは何気ない暮らしの覚え書きだが、筆跡は丁寧で優しい。夫婦の一年目に何より得がたいのは、平凡な日々の穏やかさだ。"
+   }
+  },
+  "col_t2_07": {
+   "name": {
+    "zhTW": "五年並蒂燈",
+    "zh-CN": "五年并蒂灯",
+    "en": "Twin Lamps",
+    "ja": "五年の双子灯"
+   },
+   "desc": {
+    "zhTW": "並排的雙燈罩擦得透亮，點起來時暖意滿室。走過五個寒暑，彼此早就成了對方最安心的歸處。",
+    "zh-CN": "并排的双灯罩擦得透亮，点起来时暖意满室。走过五个寒暑，彼此早就成了对方最安心的归处。",
+    "en": "Twin shades wiped clear, filling the room with warmth when lit. Five summers and winters on, each is the other's surest home.",
+    "ja": "並んだ二つの火屋は澄み、灯せば部屋に温もりが満ちる。五年の寒暑を経て、互いは何より安らげる帰る場所になった。"
+   }
+  },
+  "col_t2_08": {
+   "name": {
+    "zhTW": "十年白首梳",
+    "zh-CN": "十年白首梳",
+    "en": "Ten-Year Comb",
+    "ja": "十年の偕老櫛"
+   },
+   "desc": {
+    "zhTW": "黃楊木齒已經被摩挲得十分順滑，帶著淡淡木香。十年歲月添了幾許風霜，卻也把這段陪伴磨得愈發溫潤。",
+    "zh-CN": "黄杨木齿已经被摩挲得十分顺滑，带着淡淡木香。十年岁月添了几许风霜，却也把这段陪伴磨得愈发温润。",
+    "en": "Its boxwood teeth are worn silky, with a faint woody scent. Ten years have brought some frost, and polished this companionship to a warm glow.",
+    "ja": "黄楊の歯はすっかりなめらかで、ほのかに木が香る。十年の歳月は霜を添えながら、寄り添う二人をいっそうまろやかに磨いた。"
+   }
+  },
+  "T3": {
+   "name": {
+    "zhTW": "名人信物",
+    "zh-CN": "名人信物",
+    "en": "Famed Keepsakes",
+    "ja": "名士ゆかりの品"
+   }
+  },
+  "col_t3_01": {
+   "name": {
+    "zhTW": "桃園酒爵",
+    "zh-CN": "桃园酒爵",
+    "en": "Peach Garden Cup",
+    "ja": "桃園の酒爵"
+   },
+   "desc": {
+    "zhTW": "爵耳微微外張，底足穩重而古樸。它留著後人最愛傳誦的那段兄友弟恭，彷彿仍能聞見春風裡的花香與酒意。",
+    "zh-CN": "爵耳微微外张，底足稳重而古朴。它留着后人最爱传诵的那段兄友弟恭，仿佛仍能闻见春风里的花香与酒意。",
+    "en": "A sturdy antique goblet with flared handles. It holds the brotherhood people love to retell; you can almost smell blossoms and wine on the breeze.",
+    "ja": "耳はわずかに開き、脚は古風でどっしり。後の世が語り継ぐ兄弟の情を宿し、春風に乗る花と酒の香りが今も漂うようだ。"
+   }
+  },
+  "col_t3_02": {
+   "name": {
+    "zhTW": "同宅門環",
+    "zh-CN": "同宅门环",
+    "en": "House Door Knocker",
+    "ja": "同居の門環"
+   },
+   "desc": {
+    "zhTW": "銅環被長年推叩得鋥亮，裡頭藏著一段慷慨讓宅的佳話。能把大宅與家人放心相託，這份情分遠超尋常同僚。",
+    "zh-CN": "铜环被长年推叩得锃亮，里头藏着一段慷慨让宅的佳话。能把大宅与家人放心相托，这份情分远超寻常同僚。",
+    "en": "A brass ring polished by years of knocking, from the tale of a house freely shared. To entrust home and family goes far beyond mere colleagues.",
+    "ja": "長年叩かれて光る銅の環には、気前よく屋敷を譲った美談が宿る。家も家族も安心して託せる仲は、ただの同僚を遥かに超える。"
+   }
+  },
+  "col_t3_03": {
+   "name": {
+    "zhTW": "神亭短戟",
+    "zh-CN": "神亭短戟",
+    "en": "Shenting Halberd",
+    "ja": "神亭の手戟"
+   },
+   "desc": {
+    "zhTW": "戟刃收在厚實的皮套中，份量沉得讓人心生敬意。昔日交手時毫無保留，後來彼此守約的胸襟更讓人動容。",
+    "zh-CN": "戟刃收在厚实的皮套中，份量沉得让人心生敬意。昔日交手时毫无保留，后来彼此守约的胸襟更让人动容。",
+    "en": "Sheathed in thick leather, heavy enough to command respect. They fought with all they had; how each later kept faith moves us even more.",
+    "ja": "厚い革鞘に収まる刃は、敬意を覚えるほど重い。かつて全力で打ち合った二人が、後に約束を守り合った度量はなお胸を打つ。"
+   }
+  },
+  "col_t3_04": {
+   "name": {
+    "zhTW": "指囷米斗",
+    "zh-CN": "指囷米斗",
+    "en": "Granary Measure",
+    "ja": "指囷の米枡"
+   },
+   "desc": {
+    "zhTW": "木斗邊緣留著陳年米香，斗耳被手掌磨得圓潤。指著一整倉糧食說拿去的豪氣，正是這段深交的起點。",
+    "zh-CN": "木斗边缘留着陈年米香，斗耳被手掌磨得圆润。指着一整仓粮食说拿去的豪气，正是这段深交的起点。",
+    "en": "Its rim still smells of old rice, its handles worn round. Pointing at a full granary and saying \"take it\" is how this deep friendship began.",
+    "ja": "縁には古米の香り、取っ手は掌で丸くなった。蔵一つ分の米を指して「持って行け」と言う豪気こそ、この深い交わりの始まりだった。"
+   }
+  },
+  "col_t3_05": {
+   "name": {
+    "zhTW": "奉孝舊策囊",
+    "zh-CN": "奉孝旧策囊",
+    "en": "Fengxiao's Pouch",
+    "ja": "奉孝の古い策袋"
+   },
+   "desc": {
+    "zhTW": "素布囊裡已空無一物，摺痕間卻仍像藏著千百條妙策。知音早逝的遺憾，讓這隻舊囊顯得格外安靜而沉重。",
+    "zh-CN": "素布囊里已空无一物，折痕间却仍像藏着千百条妙策。知音早逝的遗憾，让这只旧囊显得格外安静而沉重。",
+    "en": "The plain pouch is empty, yet its creases seem to hide a thousand schemes. Grief for a kindred mind gone too soon leaves it quiet and heavy.",
+    "ja": "素布の袋はもう空なのに、折り目には幾千の妙策が潜むようだ。知己を早くに失った無念が、この袋をひときわ静かに重くする。"
+   }
+  },
+  "col_t3_06": {
+   "name": {
+    "zhTW": "白馬箭翎",
+    "zh-CN": "白马箭翎",
+    "en": "White Horse Fletch",
+    "ja": "白馬の矢羽"
+   },
+   "desc": {
+    "zhTW": "羽毛修剪得齊整筆直，尾端略微泛黃。各為其主卻仍能坦誠相待，這份磊落即便在亂世裡也極為罕見。",
+    "zh-CN": "羽毛修剪得齐整笔直，尾端略微泛黄。各为其主却仍能坦诚相待，这份磊落即便在乱世里也极为罕见。",
+    "en": "Neatly trimmed, slightly yellowed at the tip. To serve rival lords and still deal openly with each other is rare candor, even in chaotic times.",
+    "ja": "矢羽はまっすぐ整い、端がやや黄ばんでいる。別々の主に仕えながら誠を尽くし合う潔さは、乱世でもまれなものだ。"
+   }
+  },
+  "col_t3_07": {
+   "name": {
+    "zhTW": "顧曲琴軫",
+    "zh-CN": "顾曲琴轸",
+    "en": "Zither Peg",
+    "ja": "顧曲の琴軫"
+   },
+   "desc": {
+    "zhTW": "小小一枚硬木琴軫，轉動時手感細膩而準確。傳說裡一個回眸的雅趣，被安靜地收進了這件樂器零件之中。",
+    "zh-CN": "小小一枚硬木琴轸，转动时手感细腻而准确。传说里一个回眸的雅趣，被安静地收进了这件乐器零件之中。",
+    "en": "A small hardwood tuning peg that turns with fine precision. The elegant legend of a single backward glance rests quietly inside it.",
+    "ja": "小さな堅木の琴軫は、回せば滑らかで狂いがない。伝説に残る「ひと振り返り」の風雅が、この部品にそっと収まっている。"
+   }
+  },
+  "col_t3_08": {
+   "name": {
+    "zhTW": "皖城並蒂釵",
+    "zh-CN": "皖城并蒂钗",
+    "en": "Wancheng Hairpin",
+    "ja": "皖城の並蒂釵"
+   },
+   "desc": {
+    "zhTW": "釵頭並開雙花，工巧卻不顯張揚。它記著亂世裡難得短暫的安穩，也記著曾經相伴的那段歲月。",
+    "zh-CN": "钗头并开双花，工巧却不显张扬。它记着乱世里难得短暂的安稳，也记着曾经相伴的那段岁月。",
+    "en": "Twin blossoms at its head, skillful but never showy. It remembers a brief, rare peace in troubled times, and the years spent together.",
+    "ja": "釵の先には二輪の花、巧みだが派手ではない。乱世に訪れたつかの間の安らぎと、ともに過ごした歳月を覚えている。"
+   }
+  },
+  "col_t3_09": {
+   "name": {
+    "zhTW": "木作小偶",
+    "zh-CN": "木作小偶",
+    "en": "Little Wood Figure",
+    "ja": "木彫りの小人形"
+   },
+   "desc": {
+    "zhTW": "關節咬合得巧妙靈活，輕輕一撥便能擺出動作。外人只看得見奇巧手藝，懂行的人才知道裡頭藏著彼此的默契。",
+    "zh-CN": "关节咬合得巧妙灵活，轻轻一拨便能摆出动作。外人只看得见奇巧手艺，懂行的人才知道里头藏着彼此的默契。",
+    "en": "Its clever joints strike a pose at a touch. Outsiders see only fine craftwork; those who know see the unspoken understanding between two people.",
+    "ja": "巧みな関節は軽く触れるだけで動く。他人の目には見事な細工だが、わかる者だけがそこに二人の阿吽の呼吸を見る。"
+   }
+  },
+  "col_t3_10": {
+   "name": {
+    "zhTW": "江東佩刀",
+    "zh-CN": "江东佩刀",
+    "en": "Jiangdong Sidearm",
+    "ja": "江東の佩刀"
+   },
+   "desc": {
+    "zhTW": "刀鞘線條利落，護手處纏著防滑的細繩。那份英氣與兩家聯姻的風波，一起留在了這柄冷冽的短刀裡。",
+    "zh-CN": "刀鞘线条利落，护手处缠着防滑的细绳。那份英气与两家联姻的风波，一起留在了这柄冷冽的短刀里。",
+    "en": "A clean-lined sheath and a cord-wrapped guard. This cold short blade keeps both a gallant spirit and the storm of a marriage between houses.",
+    "ja": "すっきりした鞘、鍔元には滑り止めの細紐。凛々しい気性も、両家の婚姻をめぐる波乱も、この冷たい短刀に残されている。"
+   }
+  },
+  "col_t3_11": {
+   "name": {
+    "zhTW": "曬書竹簡",
+    "zh-CN": "晒书竹简",
+    "en": "Sunned Book Slips",
+    "ja": "虫干しの竹簡"
+   },
+   "desc": {
+    "zhTW": "簡片整齊編綴，間隙裡還留著一絲乾燥的草木氣息。一場突如其來的雨，揭開的不止是秘密，還有彼此的守護。",
+    "zh-CN": "简片整齐编缀，间隙里还留着一丝干燥的草木气息。一场突如其来的雨，揭开的不止是秘密，还有彼此的守护。",
+    "en": "Neatly bound slips with a dry, grassy scent. A sudden rain revealed more than a secret: it showed how they protected each other.",
+    "ja": "整然と綴じた簡の隙間に、乾いた草木の香り。突然の雨が暴いたのは秘密だけではなく、互いを守ろうとする心でもあった。"
+   }
+  },
+  "col_t3_12": {
+   "name": {
+    "zhTW": "鳳儀亭落簪",
+    "zh-CN": "凤仪亭落簪",
+    "en": "Pavilion Hairpin",
+    "ja": "鳳儀亭の落とし簪"
+   },
+   "desc": {
+    "zhTW": "髮簪尾端微彎，彷彿還帶著匆忙遺落時的餘溫。小小一件飾物，卻曾在深府高牆裡掀起一場波瀾。",
+    "zh-CN": "发簪尾端微弯，仿佛还带着匆忙遗落时的余温。小小一件饰物，却曾在深府高墙里掀起一场波澜。",
+    "en": "Its tail slightly bent, as if still warm from being dropped in haste. So small an ornament once stirred a storm behind a great mansion's walls.",
+    "ja": "先がわずかに曲がり、慌てて落とした時の温もりが残るかのよう。小さな飾りが、深い屋敷の塀の内に大波を起こした。"
+   }
+  },
+  "T4": {
+   "name": {
+    "zhTW": "沙場名場面",
+    "zh-CN": "沙场名场面",
+    "en": "Battlefield Moments",
+    "ja": "戦場の名場面"
+   }
+  },
+  "col_t4_01": {
+   "name": {
+    "zhTW": "首捷戰旗",
+    "zh-CN": "首捷战旗",
+    "en": "First Victory Flag",
+    "ja": "初勝利の戦旗"
+   },
+   "desc": {
+    "zhTW": "旗角還沾著初戰時的黃土，縫線卻繃得緊緊的。第一次凱旋或許不算驚天動地，卻足以讓人記上一輩子。",
+    "zh-CN": "旗角还沾着初战时的黄土，缝线却绷得紧紧的。第一次凯旋或许不算惊天动地，却足以让人记上一辈子。",
+    "en": "Yellow dust from the first fight still clings to it, the seams drawn tight. A first triumph may not shake the world, but you remember it for life.",
+    "ja": "旗の端には初陣の黄土が残り、縫い目はぴんと張っている。初めての凱旋は天地を揺るがさずとも、一生忘れられない。"
+   }
+  },
+  "col_t4_02": {
+   "name": {
+    "zhTW": "斷箭",
+    "zh-CN": "断箭",
+    "en": "Broken Arrow",
+    "ja": "折れた矢"
+   },
+   "desc": {
+    "zhTW": "箭桿從中斷裂，羽尾卻仍整齊未散。在兵力所剩無幾時撐到最後，這半截木箭便是最好的見證。",
+    "zh-CN": "箭杆从中断裂，羽尾却仍整齐未散。在兵力所剩无几时撑到最后，这半截木箭便是最好的见证。",
+    "en": "Snapped at the middle, its fletching still neat. You held out to the end with hardly any troops left, and this half arrow bears witness.",
+    "ja": "矢柄は半ばで折れたが、矢羽は乱れていない。兵がほとんど残らぬ中で最後まで耐え抜いた、何よりの証がこの半本の矢だ。"
+   }
+  },
+  "col_t4_03": {
+   "name": {
+    "zhTW": "援軍號角",
+    "zh-CN": "援军号角",
+    "en": "Rescue Horn",
+    "ja": "援軍の角笛"
+   },
+   "desc": {
+    "zhTW": "牛角號身打磨得光澤沉暗，吹口處留著淡淡磨痕。那道穿破煙塵的號聲，曾把危急中的友軍從絕境拉回。",
+    "zh-CN": "牛角号身打磨得光泽沉暗，吹口处留着淡淡磨痕。那道穿破烟尘的号声，曾把危急中的友军从绝境拉回。",
+    "en": "A dark-polished ox horn, its mouthpiece gently worn. Its call once pierced smoke and dust and pulled cornered allies back from the brink.",
+    "ja": "牛角は鈍い艶を帯び、吹き口には淡い擦れ跡。土煙を裂いたその音は、窮地の友軍を死地から引き戻した。"
+   }
+  },
+  "col_t4_04": {
+   "name": {
+    "zhTW": "合擊鼓槌",
+    "zh-CN": "合击鼓槌",
+    "en": "Combo Drumsticks",
+    "ja": "連携の太鼓ばち"
+   },
+   "desc": {
+    "zhTW": "槌頭包皮已磨得發亮，敲擊處略微凹陷。無數次恰到好處的合攻節奏，正是靠這雙鼓槌一聲聲催出來的。",
+    "zh-CN": "槌头包皮已磨得发亮，敲击处略微凹陷。无数次恰到好处的合攻节奏，正是靠这双鼓槌一声声催出来的。",
+    "en": "Leather heads rubbed shiny and dented from use. Beat by beat, this pair drove the rhythm of countless perfectly timed joint attacks.",
+    "ja": "ばち先の革は光り、打つ面はわずかにへこんでいる。幾度もの絶妙な連携攻撃の呼吸は、この一対の音が刻んできた。"
+   }
+  },
+  "col_t4_05": {
+   "name": {
+    "zhTW": "敵將頭盔纓",
+    "zh-CN": "敌将头盔缨",
+    "en": "Foe's Helmet Tassel",
+    "ja": "敵将の兜の房"
+   },
+   "desc": {
+    "zhTW": "紅纓色澤略暗，根部依然紮得十分紮實。收下它並非為了誇耀戰功，而是記錄那場硬仗確實贏得不容易。",
+    "zh-CN": "红缨色泽略暗，根部依然扎得十分扎实。收下它并非为了夸耀战功，而是记录那场硬仗确实赢得不容易。",
+    "en": "A darkened red tassel, still bound tight at the root. Kept not to boast, but to remember that this hard fight was not easily won.",
+    "ja": "赤い房はやや色がくすみ、根元は今も固く結ばれている。手元に置くのは武功を誇るためではなく、苦しい勝利を忘れぬためだ。"
+   }
+  },
+  "col_t4_06": {
+   "name": {
+    "zhTW": "全師令牌",
+    "zh-CN": "全师令牌",
+    "en": "Intact Army Tally",
+    "ja": "全軍無欠の令牌"
+   },
+   "desc": {
+    "zhTW": "木牌邊角圓潤，正面刻字清晰端正。一仗打完無一部隊潰滅，這份穩當比單純的勇猛更難能可貴。",
+    "zh-CN": "木牌边角圆润，正面刻字清晰端正。一仗打完无一部队溃灭，这份稳当比单纯的勇猛更难能可贵。",
+    "en": "A wooden tally with rounded corners and crisp lettering. To finish a battle without losing a single unit is rarer than mere bravery.",
+    "ja": "角の丸い木札に、端正な刻字。一戦を終えて一隊も失わなかった手堅さは、ただの勇猛よりも尊い。"
+   }
+  },
+  "col_t4_07": {
+   "name": {
+    "zhTW": "火船殘木",
+    "zh-CN": "火船残木",
+    "en": "Fire Ship Wreckage",
+    "ja": "火船の焼け残り"
+   },
+   "desc": {
+    "zhTW": "木塊表層焦黑，翻過來卻還看得見原本的紋理。順風而起的火勢早已熄滅，留下的只是這段驚心動魄的殘跡。",
+    "zh-CN": "木块表层焦黑，翻过来却还看得见原本的纹理。顺风而起的火势早已熄灭，留下的只是这段惊心动魄的残迹。",
+    "en": "Charred black on one face, the old grain still shows on the other. The wind-fed blaze is long dead; only this stirring remnant is left.",
+    "ja": "表は黒く焦げ、裏返せば元の木目が見える。追い風に燃え上がった炎はとうに消え、息をのむ戦いの名残だけがここにある。"
+   }
+  },
+  "col_t4_08": {
+   "name": {
+    "zhTW": "守城門栓",
+    "zh-CN": "守城门栓",
+    "en": "City Gate Bar",
+    "ja": "城門のかんぬき"
+   },
+   "desc": {
+    "zhTW": "厚實的門栓上布滿撞擊的凹印，卻始終沒有斷裂。它曾死死頂住整座城門，也守住了門後無數人的一夜安眠。",
+    "zh-CN": "厚实的门栓上布满撞击的凹印，却始终没有断裂。它曾死死顶住整座城门，也守住了门后无数人的一夜安眠。",
+    "en": "Pocked by the battering but never broken. It held the whole city gate fast, and guarded a night's sleep for all those behind it.",
+    "ja": "分厚いかんぬきは打痕だらけだが、ついに折れなかった。城門を必死に支え抜き、背後の無数の人々の眠りを守った。"
+   }
+  },
+  "T5": {
+   "name": {
+    "zhTW": "學府舊物",
+    "zh-CN": "学府旧物",
+    "en": "Academy Relics",
+    "ja": "学舎の思い出"
+   }
+  },
+  "col_t5_01": {
+   "name": {
+    "zhTW": "開蒙竹簡",
+    "zh-CN": "开蒙竹简",
+    "en": "First Lesson Slips",
+    "ja": "手習いの竹簡"
+   },
+   "desc": {
+    "zhTW": "上頭的字跡還有些歪歪扭扭，用力重得幾乎刻進竹肉。那是家中第一個孩子踏進學府時，留下的笨拙卻認真的開端。",
+    "zh-CN": "上头的字迹还有些歪歪扭扭，用力重得几乎刻进竹肉。那是家中第一个孩子踏进学府时，留下的笨拙却认真的开端。",
+    "en": "Wobbly characters pressed almost into the bamboo: the clumsy, earnest start the family's first child made on entering the academy.",
+    "ja": "文字はまだ曲がりくねり、竹に食い込むほど力がこもる。家で最初の子が学舎に入った日の、不器用で真剣な第一歩だ。"
+   }
+  },
+  "col_t5_02": {
+   "name": {
+    "zhTW": "同窗木尺",
+    "zh-CN": "同窗木尺",
+    "en": "Classmate's Ruler",
+    "ja": "学友の木定規"
+   },
+   "desc": {
+    "zhTW": "刻度邊緣微微磨圓，背面悄悄寫著幾個小字。一堂又一堂課累積下來，這把直尺也見證了不少少年的成長。",
+    "zh-CN": "刻度边缘微微磨圆，背面悄悄写着几个小字。一堂又一堂课累积下来，这把直尺也见证了不少少年的成长。",
+    "en": "Its marked edge is worn round, a few tiny words hidden on the back. Lesson after lesson, this ruler watched many youngsters grow up.",
+    "ja": "目盛りの縁は丸みを帯び、裏にはこっそり小さな文字。授業を重ねるうち、この定規は多くの若者の成長を見守った。"
+   }
+  },
+  "col_t5_03": {
+   "name": {
+    "zhTW": "期中朱卷",
+    "zh-CN": "期中朱卷",
+    "en": "Midterm Paper",
+    "ja": "中間試験の朱筆答案"
+   },
+   "desc": {
+    "zhTW": "卷面摺痕筆直，紅筆批註工整而清楚。熬過期中考的那份鬆了一口氣，就夾在這幾頁發黃的紙張裡。",
+    "zh-CN": "卷面折痕笔直，红笔批注工整而清楚。熬过期中考的那份松了一口气，就夹在这几页发黄的纸张里。",
+    "en": "Straight creases and tidy notes in red ink. The sigh of relief at surviving midterms is still tucked between these yellowed pages.",
+    "ja": "折り目はまっすぐ、朱の添削は丁寧で読みやすい。中間試験を乗り切った安堵が、この黄ばんだ紙の間に挟まっている。"
+   }
+  },
+  "col_t5_04": {
+   "name": {
+    "zhTW": "結業冠帶",
+    "zh-CN": "结业冠带",
+    "en": "Graduation Sash",
+    "ja": "修了の冠帯"
+   },
+   "desc": {
+    "zhTW": "素色絲帶洗熨得平平整整，尾端還留著結口。戴上它的那一日，代表學府裡這段青澀時光已順利收官。",
+    "zh-CN": "素色丝带洗熨得平平整整，尾端还留着结口。戴上它的那一日，代表学府里这段青涩时光已顺利收官。",
+    "en": "A plain silk band, washed and pressed smooth, its knot still at the end. The day it was worn, those green academy years closed well.",
+    "ja": "素色の絹帯はきれいに洗い整えられ、端には結び目が残る。これを締めた日、学舎での青い日々は無事に幕を閉じた。"
+   }
+  },
+  "col_t5_05": {
+   "name": {
+    "zhTW": "甲等榜文",
+    "zh-CN": "甲等榜文",
+    "en": "Top Honors List",
+    "ja": "甲等の掲示"
+   },
+   "desc": {
+    "zhTW": "紙張挺括厚實，姓名墨色飽滿醒目。它記錄著一段肯下苦功的日子，也替整個學期畫下了漂亮的句點。",
+    "zh-CN": "纸张挺括厚实，姓名墨色饱满醒目。它记录着一段肯下苦功的日子，也替整个学期画下了漂亮的句点。",
+    "en": "Crisp, heavy paper with a name in bold black ink. It records days of real effort and brings the whole term to a handsome close.",
+    "ja": "厚く張りのある紙に、墨痕鮮やかな名前。努力を惜しまなかった日々の記録であり、学期を飾る見事な締めくくりだ。"
+   }
+  },
+  "col_t5_06": {
+   "name": {
+    "zhTW": "師徒戒尺",
+    "zh-CN": "师徒戒尺",
+    "en": "Mentor's Ruler",
+    "ja": "師弟の戒尺"
+   },
+   "desc": {
+    "zhTW": "木面沉實，邊緣卻磨得毫不刮手。這把尺子很少真正落下，更多時候只是提醒著師徒之間的一份傳承與分寸。",
+    "zh-CN": "木面沉实，边缘却磨得毫不刮手。这把尺子很少真正落下，更多时候只是提醒着师徒之间的一份传承与分寸。",
+    "en": "Solid wood with edges smoothed gentle. It seldom struck; mostly it was a reminder of what passes from teacher to pupil, and of due bounds.",
+    "ja": "ずっしりした木だが、縁は手に優しい。実際に打つことはまれで、多くは師弟の間に受け継ぐものとけじめを思い出させた。"
+   }
+  },
+  "col_t5_07": {
+   "name": {
+    "zhTW": "童言小冊",
+    "zh-CN": "童言小册",
+    "en": "Kids' Sayings Book",
+    "ja": "子供語録の小冊子"
+   },
+   "desc": {
+    "zhTW": "紙頁裝訂得有些鬆散，裡頭卻藏著許多讓人會心一笑的句子。翻開它時，總會讓人想起孩子們還沒長大前的單純。",
+    "zh-CN": "纸页装订得有些松散，里头却藏着许多让人会心一笑的句子。翻开它时，总会让人想起孩子们还没长大前的单纯。",
+    "en": "Loosely bound, but full of lines that make you smile. Open it and you remember how innocent the children were before they grew up.",
+    "ja": "綴じは少し緩いが、中には思わず頬が緩む言葉がたくさん。開くたび、子供たちがまだ幼かった頃の無邪気さを思い出す。"
+   }
+  },
+  "col_t5_08": {
+   "name": {
+    "zhTW": "三代硯台",
+    "zh-CN": "三代砚台",
+    "en": "Family Inkstone",
+    "ja": "三代の硯"
+   },
+   "desc": {
+    "zhTW": "硯池深凹，石面上層層疊疊都是歲月留下的墨痕。從第一代用到第三代，磨出來的早已不只是墨汁，還有一家人的書香。",
+    "zh-CN": "砚池深凹，石面上层层叠叠都是岁月留下的墨痕。从第一代用到第三代，磨出来的早已不只是墨汁，还有一家人的书香。",
+    "en": "Deeply hollowed and layered with years of ink. Three generations have ground on it, raising not just ink but a family's love of learning.",
+    "ja": "墨池は深くくぼみ、石肌には歳月の墨痕が重なる。三代にわたり磨り出してきたのは墨だけでなく、一家の学問の香りだ。"
+   }
+  },
+  "T6": {
+   "name": {
+    "zhTW": "出巡見聞",
+    "zh-CN": "出巡见闻",
+    "en": "Tales of the Road",
+    "ja": "巡察の見聞"
+   }
+  },
+  "col_t6_01": {
+   "name": {
+    "zhTW": "里正木牌",
+    "zh-CN": "里正木牌",
+    "en": "Headman's Placard",
+    "ja": "里正の木札"
+   },
+   "desc": {
+    "zhTW": "牌面刻印樸實，掛繩卻繫得相當牢靠。頭一回走出城門巡視地方時，便是靠著它敲開了第一扇院門。",
+    "zh-CN": "牌面刻印朴实，挂绳却系得相当牢靠。头一回走出城门巡视地方时，便是靠着它敲开了第一扇院门。",
+    "en": "Plainly carved, its cord knotted fast. On the first tour beyond the city gates, this was what got the first courtyard door to open.",
+    "ja": "刻印は素朴だが、紐はしっかり結ばれている。初めて城門を出て領内を巡った時、この札が最初の家の門を開いてくれた。"
+   }
+  },
+  "col_t6_02": {
+   "name": {
+    "zhTW": "村婦草鞋",
+    "zh-CN": "村妇草鞋",
+    "en": "Village Sandals",
+    "ja": "村人の草鞋"
+   },
+   "desc": {
+    "zhTW": "鞋底編得厚實緊密，沾著些許乾燥的田泥。這雙不起眼的草鞋，記著那些看似細碎卻真實解決了的民事。",
+    "zh-CN": "鞋底编得厚实紧密，沾着些许干燥的田泥。这双不起眼的草鞋，记着那些看似细碎却真实解决了的民事。",
+    "en": "Thick, tight soles with a crust of dry field mud. These humble sandals recall the small-seeming troubles you truly did resolve.",
+    "ja": "厚く編まれた底には、乾いた田の泥。この地味な草鞋は、些細に見えても確かに解決してきた民の困りごとを覚えている。"
+   }
+  },
+  "col_t6_03": {
+   "name": {
+    "zhTW": "萬民小傘",
+    "zh-CN": "万民小伞",
+    "en": "Umbrella of Thanks",
+    "ja": "万民の小傘"
+   },
+   "desc": {
+    "zhTW": "紙傘骨節細密，傘面上墨跡略顯斑駁。走得夠久、幫得夠多，沿途的人自然會把這份心意折成一把小傘送來。",
+    "zh-CN": "纸伞骨节细密，伞面上墨迹略显斑驳。走得够久、帮得够多，沿途的人自然会把这份心意折成一把小伞送来。",
+    "en": "Fine ribs, faded ink on the canopy. Travel long enough and help enough, and folks along the way fold their thanks into a little umbrella.",
+    "ja": "骨は細やかで、傘の墨書はややかすれている。長く歩き多くを助ければ、道々の人々は感謝を一本の小傘にして贈ってくれる。"
+   }
+  },
+  "col_t6_04": {
+   "name": {
+    "zhTW": "舊渡船票",
+    "zh-CN": "旧渡船票",
+    "en": "Old Ferry Ticket",
+    "ja": "古い渡し船の切符"
+   },
+   "desc": {
+    "zhTW": "紙邊微微起皺，還殘留著河岸潮濕的氣味。那一趟渡口停靠的遇合，替整段旅程添上了一筆難忘的插曲。",
+    "zh-CN": "纸边微微起皱，还残留着河岸潮湿的气味。那一趟渡口停靠的遇合，替整段旅程添上了一笔难忘的插曲。",
+    "en": "Crinkled at the edges, still smelling of the damp riverbank. A chance meeting at the landing gave the journey an episode to remember.",
+    "ja": "縁は少ししわになり、川岸の湿った匂いが残る。渡し場でのあの出会いは、旅に忘れがたい一幕を添えた。"
+   }
+  },
+  "col_t6_05": {
+   "name": {
+    "zhTW": "山寺籤筒",
+    "zh-CN": "山寺签筒",
+    "en": "Temple Lot Holder",
+    "ja": "山寺のくじ筒"
+   },
+   "desc": {
+    "zhTW": "竹筒聲響清脆，裡頭的籤枝長短齊整。在煙霧繚繞的山寺裡歇腳那一刻，連腳步都跟著慢了半拍。",
+    "zh-CN": "竹筒声响清脆，里头的签枝长短齐整。在烟雾缭绕的山寺里歇脚那一刻，连脚步都跟着慢了半拍。",
+    "en": "The bamboo rattles crisply, its lots all of even length. Resting at an incense-hazed mountain temple, even your steps slowed down.",
+    "ja": "竹筒は澄んだ音を立て、くじ棒は長さがそろっている。香煙の漂う山寺で一息ついた時、足取りまで少しゆるやかになった。"
+   }
+  },
+  "col_t6_06": {
+   "name": {
+    "zhTW": "獵戶角弓",
+    "zh-CN": "猎户角弓",
+    "en": "Hunter's Horn Bow",
+    "ja": "猟師の角弓"
+   },
+   "desc": {
+    "zhTW": "弓背線條結實，握把處纏著磨軟的舊皮條。平息山道盜患之後，這張老弓成了地方安寧的一份見證。",
+    "zh-CN": "弓背线条结实，握把处缠着磨软的旧皮条。平息山道盗患之后，这张老弓成了地方安宁的一份见证。",
+    "en": "Sturdy lines, the grip wrapped in soft old leather. Once the mountain bandits were quelled, this bow became a witness to local peace.",
+    "ja": "弓の背はたくましく、握りには柔らかくなった古い革。山道の賊を鎮めた後、この古弓は土地の平穏を語る証となった。"
+   }
+  },
+  "col_t6_07": {
+   "name": {
+    "zhTW": "州界路引",
+    "zh-CN": "州界路引",
+    "en": "Province Pass",
+    "ja": "州境の通行手形"
+   },
+   "desc": {
+    "zhTW": "上面蓋著好幾方不同的印記，折縫已經翻得軟熟。五處不同的風土人情，全都安靜地排在這張紙頁上。",
+    "zh-CN": "上面盖着好几方不同的印记，折缝已经翻得软熟。五处不同的风土人情，全都安静地排在这张纸页上。",
+    "en": "Stamped with many different seals, its folds gone soft. The ways of five different lands line up quietly on a single sheet.",
+    "ja": "さまざまな印が押され、折り目はすっかり柔らかい。五つの土地の異なる風土と人情が、この一枚に静かに並んでいる。"
+   }
+  },
+  "col_t6_08": {
+   "name": {
+    "zhTW": "父老陳酒",
+    "zh-CN": "父老陈酒",
+    "en": "Elders' Old Wine",
+    "ja": "古老からの古酒"
+   },
+   "desc": {
+    "zhTW": "粗陶小瓶裡剩著半瓶餘酒，開蓋仍有一股醇香。沿途父老遞來的不是昂貴珍寶，而是最樸實的謝意。",
+    "zh-CN": "粗陶小瓶里剩着半瓶余酒，开盖仍有一股醇香。沿途父老递来的不是昂贵珍宝，而是最朴实的谢意。",
+    "en": "Half a flask left in rough clay, still mellow when uncorked. What the elders along the road gave was no treasure, just the plainest thanks.",
+    "ja": "素焼きの小瓶に酒が半分、栓を開ければ今も芳醇。道中の古老がくれたのは高価な宝ではなく、飾らぬ感謝だった。"
+   }
+  },
+  "T7": {
+   "name": {
+    "zhTW": "歲時節慶",
+    "zh-CN": "岁时节庆",
+    "en": "Seasonal Festivals",
+    "ja": "歳時の祭り"
+   }
+  },
+  "col_t7_01": {
+   "name": {
+    "zhTW": "桃符",
+    "zh-CN": "桃符",
+    "en": "Peachwood Charms",
+    "ja": "桃符"
+   },
+   "desc": {
+    "zhTW": "木板塗色鮮明，筆觸帶著質樸的喜氣。每逢新年掛在門邊，就覺得舊一年的勞累也一併被掃到了門外。",
+    "zh-CN": "木板涂色鲜明，笔触带着质朴的喜气。每逢新年挂在门边，就觉得旧一年的劳累也一并被扫到了门外。",
+    "en": "Brightly painted, with simple, cheerful strokes. Hang it by the door at New Year and the old year's weariness seems swept outside.",
+    "ja": "鮮やかに塗られた板に、素朴でめでたい筆づかい。新年に門へ掛ければ、旧年の疲れまで外へ掃き出される気がする。"
+   }
+  },
+  "col_t7_02": {
+   "name": {
+    "zhTW": "花燈",
+    "zh-CN": "花灯",
+    "en": "Festival Lantern",
+    "ja": "飾り灯籠"
+   },
+   "desc": {
+    "zhTW": "竹篾骨架輕巧，薄紙罩上透出溫柔的暖光。猜對燈謎的那一刻，連整條夜街的笑聲都彷彿亮了幾分。",
+    "zh-CN": "竹篾骨架轻巧，薄纸罩上透出温柔的暖光。猜对灯谜的那一刻，连整条夜街的笑声都仿佛亮了几分。",
+    "en": "A light bamboo frame and a gentle glow through thin paper. When you solved the riddle, the laughter of the whole night street seemed to brighten.",
+    "ja": "軽やかな竹の骨に、薄紙越しの柔らかな光。灯謎を解いた瞬間、夜の通りの笑い声まで少し明るくなった気がした。"
+   }
+  },
+  "col_t7_03": {
+   "name": {
+    "zhTW": "柳枝",
+    "zh-CN": "柳枝",
+    "en": "Willow Sprig",
+    "ja": "柳の枝"
+   },
+   "desc": {
+    "zhTW": "細枝雖然風乾，彎曲的姿態卻依然柔韌。春風拂面的節日裡折下的這一束，留住了一整個季節的清爽。",
+    "zh-CN": "细枝虽然风干，弯曲的姿态却依然柔韧。春风拂面的节日里折下的这一束，留住了一整个季节的清爽。",
+    "en": "Dried now, yet still curved with grace. Picked on a breezy spring holiday, it holds on to the freshness of a whole season.",
+    "ja": "乾いた細枝は、それでもしなやかな曲がりを保つ。春風の吹く節句に手折った一束が、ひと季節の爽やかさを留めている。"
+   }
+  },
+  "col_t7_04": {
+   "name": {
+    "zhTW": "五色絲",
+    "zh-CN": "五色丝",
+    "en": "Five-Color Cord",
+    "ja": "五色の糸"
+   },
+   "desc": {
+    "zhTW": "五股絲線編得緊密勻稱，顏色依舊明亮。端陽時節繫在腕邊，寄託的正是對家人平平安安的簡單願望。",
+    "zh-CN": "五股丝线编得紧密匀称，颜色依旧明亮。端阳时节系在腕边，寄托的正是对家人平平安安的简单愿望。",
+    "en": "Five silk strands braided tight and even, still bright. Tied on the wrist at Duanwu, it carries one simple wish: keep the family safe.",
+    "ja": "五本の絹糸はきっちり均等に編まれ、色も鮮やか。端午に手首へ結ぶのは、家族の無事を願う素朴な心だ。"
+   }
+  },
+  "col_t7_05": {
+   "name": {
+    "zhTW": "七巧針",
+    "zh-CN": "七巧针",
+    "en": "Qiqiao Needle",
+    "ja": "乞巧の針"
+   },
+   "desc": {
+    "zhTW": "針身細長光亮，收納在小巧的錦囊之中。月光下穿針引線的小趣味，讓夏末的夜晚多了一份安靜的熱鬧。",
+    "zh-CN": "针身细长光亮，收纳在小巧的锦囊之中。月光下穿针引线的小趣味，让夏末的夜晚多了一份安静的热闹。",
+    "en": "Slim and gleaming, kept in a tiny brocade pouch. The game of threading it by moonlight gave late summer nights a quiet sort of bustle.",
+    "ja": "細く光る針は、小さな錦の袋に収まる。月明かりで糸を通すささやかな遊びが、夏の終わりの夜を静かに賑わせた。"
+   }
+  },
+  "col_t7_06": {
+   "name": {
+    "zhTW": "月餅模",
+    "zh-CN": "月饼模",
+    "en": "Mooncake Mold",
+    "ja": "月餅の型"
+   },
+   "desc": {
+    "zhTW": "梨木凹槽雕刻細緻，邊緣還殘留著淡淡油香。每回敲落出一塊圓整餅胚，就意味著又到了一年團圓之夜。",
+    "zh-CN": "梨木凹槽雕刻细致，边缘还残留着淡淡油香。每回敲落出一块圆整饼胚，就意味着又到了一年团圆之夜。",
+    "en": "Finely carved pearwood, still faintly scented with oil. Each round cake knocked from it means the night of family reunion has come again.",
+    "ja": "梨の木の型は彫りが細やかで、縁にはほのかな油の香り。丸い生地を打ち出すたび、今年も団らんの夜がやって来る。"
+   }
+  },
+  "col_t7_07": {
+   "name": {
+    "zhTW": "茱萸囊",
+    "zh-CN": "茱萸囊",
+    "en": "Dogwood Sachet",
+    "ja": "茱萸の袋"
+   },
+   "desc": {
+    "zhTW": "布囊縫線細密，湊近還能聞到微苦的草木香氣。重陽登高遠望之際，它總讓人想起遠方掛念的親友。",
+    "zh-CN": "布囊缝线细密，凑近还能闻到微苦的草木香气。重阳登高远望之际，它总让人想起远方挂念的亲友。",
+    "en": "Finely stitched, with a faintly bitter herbal scent. Gazing from the heights at Double Ninth, it brings to mind loved ones far away.",
+    "ja": "縫い目は細かく、顔を寄せればほろ苦い草の香り。重陽に高みから遠くを望むと、離れた親しい人々が思い出される。"
+   }
+  },
+  "col_t7_08": {
+   "name": {
+    "zhTW": "臘八碗",
+    "zh-CN": "腊八碗",
+    "en": "Laba Porridge Bowl",
+    "ja": "臘八粥の椀"
+   },
+   "desc": {
+    "zhTW": "瓷碗厚實保溫，釉色溫潤而低調。寒冬裡端著這隻碗慢慢喝完，整個身子與心底都跟著暖了起來。",
+    "zh-CN": "瓷碗厚实保温，釉色温润而低调。寒冬里端着这只碗慢慢喝完，整个身子与心底都跟着暖了起来。",
+    "en": "Thick porcelain that holds its heat, in a soft, modest glaze. Sip from it slowly in deep winter and you warm through, body and heart.",
+    "ja": "厚手の磁器は冷めにくく、釉は穏やかで控えめ。真冬にこの椀をゆっくり干せば、体も心の底も温まる。"
+   }
+  },
+  "T8": {
+   "name": {
+    "zhTW": "百工手藝",
+    "zh-CN": "百工手艺",
+    "en": "Crafts and Trades",
+    "ja": "百工の手仕事"
+   }
+  },
+  "col_t8_01": {
+   "name": {
+    "zhTW": "粗布圍裙",
+    "zh-CN": "粗布围裙",
+    "en": "Rough Apron",
+    "ja": "粗布の前掛け"
+   },
+   "desc": {
+    "zhTW": "布面結實耐磨，口袋裡還留著一絲線頭與木屑。雖然稱不上體面，卻是踏踏實實靠雙手換來第一份收穫的起點。",
+    "zh-CN": "布面结实耐磨，口袋里还留着一丝线头与木屑。虽然称不上体面，却是踏踏实实靠双手换来第一份收获的起点。",
+    "en": "Tough cloth, with thread ends and sawdust in the pocket. Nothing fancy, but it is where your first honest, hand-earned reward began.",
+    "ja": "丈夫な布の前掛け、ポケットには糸くずと木屑。立派とは言えずとも、この手で堅実に稼いだ最初の実りはここから始まった。"
+   }
+  },
+  "col_t8_02": {
+   "name": {
+    "zhTW": "鐵匠小鎚",
+    "zh-CN": "铁匠小锤",
+    "en": "Smith's Hammer",
+    "ja": "鍛冶の小槌"
+   },
+   "desc": {
+    "zhTW": "鎚柄握處被汗水浸得深亮，鎚面敲擊痕跡密布。叮叮噹噹的節奏裡，磨練出來的是耐心與手勁。",
+    "zh-CN": "锤柄握处被汗水浸得深亮，锤面敲击痕迹密布。叮叮当当的节奏里，磨练出来的是耐心与手劲。",
+    "en": "Its grip is darkened and glossy with sweat, its face covered in dents. In that ringing rhythm, patience and strong hands were forged.",
+    "ja": "柄の握りは汗で黒く光り、打面は傷だらけ。カンカンと響く調子の中で鍛えられたのは、根気と手の力だ。"
+   }
+  },
+  "col_t8_03": {
+   "name": {
+    "zhTW": "裁尺",
+    "zh-CN": "裁尺",
+    "en": "Tailor's Ruler",
+    "ja": "裁ち尺"
+   },
+   "desc": {
+    "zhTW": "木尺邊角平滑無刺，刻度清晰得像剛畫上去。每一吋布料的分寸，都要靠這把穩當的尺子細細衡量。",
+    "zh-CN": "木尺边角平滑无刺，刻度清晰得像刚画上去。每一寸布料的分寸，都要靠这把稳当的尺子细细衡量。",
+    "en": "Smooth at every corner, its marks as clear as if just drawn. Every inch of cloth is carefully judged against this steady ruler.",
+    "ja": "角は滑らかで、目盛りは引いたばかりのように鮮明。布の一寸一寸を、この確かな物差しで丁寧に測る。"
+   }
+  },
+  "col_t8_04": {
+   "name": {
+    "zhTW": "藥臼",
+    "zh-CN": "药臼",
+    "en": "Herb Mortar",
+    "ja": "薬うす"
+   },
+   "desc": {
+    "zhTW": "石臼內壁磨得細膩，隱約還留著淡淡的藥草餘味。一杵一杵慢慢搗勻，急不得也敷衍不得。",
+    "zh-CN": "石臼内壁磨得细腻，隐约还留着淡淡的药草余味。一杵一杵慢慢捣匀，急不得也敷衍不得。",
+    "en": "Its inner stone is worn fine, with a lingering scent of herbs. Pound by slow pound: it cannot be rushed, and it cannot be faked.",
+    "ja": "内側の石は滑らかに磨れ、薬草の香りがほのかに残る。一突き一突き丁寧に。急いでも手を抜いてもいけない。"
+   }
+  },
+  "col_t8_05": {
+   "name": {
+    "zhTW": "跑堂布巾",
+    "zh-CN": "跑堂布巾",
+    "en": "Server's Towel",
+    "ja": "給仕の手ぬぐい"
+   },
+   "desc": {
+    "zhTW": "布巾洗得乾淨卻已有些發薄，邊角捲著齊整的縫線。酒樓最忙的那幾個時辰，全靠它擦淨桌面也擦去滿頭大汗。",
+    "zh-CN": "布巾洗得干净却已有些发薄，边角卷着齐整的缝线。酒楼最忙的那几个时辰，全靠它擦净桌面也擦去满头大汗。",
+    "en": "Clean but worn thin, neatly hemmed. Through the tavern's busiest hours it wiped down every table, and a sweaty brow besides.",
+    "ja": "清潔だが少し薄くなり、縁はきれいに縫われている。酒楼が一番忙しい時間、卓を拭き、額の汗もぬぐった。"
+   }
+  },
+  "col_t8_06": {
+   "name": {
+    "zhTW": "工頭紅簽",
+    "zh-CN": "工头红签",
+    "en": "Foreman's Red Lot",
+    "ja": "親方の朱札"
+   },
+   "desc": {
+    "zhTW": "竹簽塗著醒目的朱漆，握在手裡輕巧卻很有份量。能一連幾回拿穩大成功，靠的從來不只是運氣。",
+    "zh-CN": "竹签涂着醒目的朱漆，握在手里轻巧却很有份量。能一连几回拿稳大成功，靠的从来不只是运气。",
+    "en": "A bamboo slip in bold vermilion, light yet weighty in the hand. A string of great successes is never a matter of luck alone.",
+    "ja": "鮮やかな朱塗りの竹札は、軽いのに手に重みがある。何度も続けて大成功を収めるのは、決して運だけではない。"
+   }
+  },
+  "col_t8_07": {
+   "name": {
+    "zhTW": "傳藝墨斗",
+    "zh-CN": "传艺墨斗",
+    "en": "Master's Inkline",
+    "ja": "伝承の墨壺"
+   },
+   "desc": {
+    "zhTW": "線軸轉動順滑，斗槽裡仍帶著微乾的墨痕。彈出一條筆直的墨線，意味著手藝已經真正練進骨子裡。",
+    "zh-CN": "线轴转动顺滑，斗槽里仍带着微干的墨痕。弹出一条笔直的墨线，意味着手艺已经真正练进骨子里。",
+    "en": "The reel turns smoothly, the well still streaked with drying ink. Snapping a perfectly straight line means the craft is in your bones.",
+    "ja": "糸車はなめらかに回り、壺には乾きかけた墨の跡。まっすぐな墨線が打てたなら、技はもう骨身に染みている。"
+   }
+  },
+  "col_t8_08": {
+   "name": {
+    "zhTW": "百工匾",
+    "zh-CN": "百工匾",
+    "en": "Craftwork Plaque",
+    "ja": "百工の扁額"
+   },
+   "desc": {
+    "zhTW": "木牌表面打磨得光潤沉穩，刻字端正大方。無數回早出晚歸的忙碌，最後都在這塊匾額上得到了肯定。",
+    "zh-CN": "木牌表面打磨得光润沉稳，刻字端正大方。无数回早出晚归的忙碌，最后都在这块匾额上得到了肯定。",
+    "en": "Polished to a calm luster, its lettering stately. All those early starts and late returns are finally honored on this plaque.",
+    "ja": "磨き上げた板は落ち着いた艶を放ち、刻字は堂々としている。幾度もの朝早く夜遅い働きが、この扁額で報われた。"
+   }
+  },
+  "T9": {
+   "name": {
+    "zhTW": "市井商路",
+    "zh-CN": "市井商路",
+    "en": "Market Roads",
+    "ja": "市井の商い道"
+   }
+  },
+  "col_t9_01": {
+   "name": {
+    "zhTW": "第一枚市錢",
+    "zh-CN": "第一枚市钱",
+    "en": "First Market Coin",
+    "ja": "最初の一銭"
+   },
+   "desc": {
+    "zhTW": "銅錢輪廓清晰，正面還帶著剛經過手掌的微溫。第一次在市集完成買賣的踏實感，便從這枚小錢開始。",
+    "zh-CN": "铜钱轮廓清晰，正面还带着刚经过手掌的微温。第一次在市集完成买卖的踏实感，便从这枚小钱开始。",
+    "en": "Crisp in outline, still warm from a passing palm. The solid feeling of your first sale at market began with this little coin.",
+    "ja": "輪郭のくっきりした銅銭は、手を渡ったばかりの温もりを帯びる。市で初めて商いを成した手応えは、この一枚から始まった。"
+   }
+  },
+  "col_t9_02": {
+   "name": {
+    "zhTW": "舊算盤",
+    "zh-CN": "旧算盘",
+    "en": "Old Abacus",
+    "ja": "古いそろばん"
+   },
+   "desc": {
+    "zhTW": "算珠撥動時聲響清脆，邊框被指腹摩挲得圓滑發亮。一進一出全靠它算得明白，不虧待自己也不短缺他人。",
+    "zh-CN": "算珠拨动时声响清脆，边框被指腹摩挲得圆滑发亮。一进一出全靠它算得明白，不亏待自己也不短缺他人。",
+    "en": "Its beads click crisply, its frame rubbed bright. It tallies all that comes and goes, so you neither cheat yourself nor shortchange others.",
+    "ja": "珠は小気味よく鳴り、枠は指に磨かれて光る。出入りをきっちり弾けば、自分が損をせず、人にも不足をかけない。"
+   }
+  },
+  "col_t9_03": {
+   "name": {
+    "zhTW": "糧斗",
+    "zh-CN": "粮斗",
+    "en": "Grain Measure",
+    "ja": "穀物の枡"
+   },
+   "desc": {
+    "zhTW": "木板拼縫緊密，斗底還卡著幾粒極小的陳穀。糧市起伏牽動人心，這隻斗子永遠提醒著什麼才是最根本的東西。",
+    "zh-CN": "木板拼缝紧密，斗底还卡着几粒极小的陈谷。粮市起伏牵动人心，这只斗子永远提醒着什么才是最根本的东西。",
+    "en": "Tight joints, a few old grains still caught in the bottom. Grain prices may rattle hearts, but this measure recalls what matters most.",
+    "ja": "板は隙間なく組まれ、底には古い籾が数粒。米相場の上下に心は揺れるが、この枡は何が一番の根本かを思い出させる。"
+   }
+  },
+  "col_t9_04": {
+   "name": {
+    "zhTW": "金秤",
+    "zh-CN": "金秤",
+    "en": "Gold Scales",
+    "ja": "金の天秤"
+   },
+   "desc": {
+    "zhTW": "秤桿細長勻稱，秤盤拭得毫無油垢。金糧兌換之間，講究的就是那一份毫不偏差的公道與眼力。",
+    "zh-CN": "秤杆细长匀称，秤盘拭得毫无油垢。金粮兑换之间，讲究的就是那一份毫不偏差的公道与眼力。",
+    "en": "A slender, balanced beam and spotless pans. Trading gold for grain calls for a keen eye and fairness that never tips to one side.",
+    "ja": "竿は細く均整がとれ、皿は曇りなく拭かれている。金と糧の両替で問われるのは、寸分の狂いもない公正さと目利きだ。"
+   }
+  },
+  "col_t9_05": {
+   "name": {
+    "zhTW": "商隊鈴",
+    "zh-CN": "商队铃",
+    "en": "Caravan Bell",
+    "ja": "隊商の鈴"
+   },
+   "desc": {
+    "zhTW": "銅鈴搖起來聲音悠遠，表面留著風沙打磨的細紋。隨著它清脆的響動，各地的貨物便一條線似的串聯了起來。",
+    "zh-CN": "铜铃摇起来声音悠远，表面留着风沙打磨的细纹。随着它清脆的响动，各地的货物便一条线似的串联了起来。",
+    "en": "Its tone carries far; sand and wind have etched the brass. With each clear ring, goods from every land are strung together on one road.",
+    "ja": "銅の鈴は遠くまで響き、表には風砂が刻んだ細かな筋。澄んだ音とともに、各地の品々が一本の糸のようにつながった。"
+   }
+  },
+  "col_t9_06": {
+   "name": {
+    "zhTW": "當票",
+    "zh-CN": "当票",
+    "en": "Pawn Ticket",
+    "ja": "質札"
+   },
+   "desc": {
+    "zhTW": "紙張薄而結實，印泥字跡清楚不含糊。小小一張憑證，映照著市井裡人來人往的急難與周轉。",
+    "zh-CN": "纸张薄而结实，印泥字迹清楚不含糊。小小一张凭证，映照着市井里人来人往的急难与周转。",
+    "en": "Thin but tough, its seal and writing perfectly clear. One small slip reflects all the hardships and tide-overs of life in the marketplace.",
+    "ja": "薄くても丈夫な紙に、朱肉と文字がはっきり。小さな一枚の証文が、市井を行き交う人々の急場とやりくりを映している。"
+   }
+  },
+  "col_t9_07": {
+   "name": {
+    "zhTW": "行會牙牌",
+    "zh-CN": "行会牙牌",
+    "en": "Guild Ivory Tag",
+    "ja": "同業組合の牙牌"
+   },
+   "desc": {
+    "zhTW": "牌面刻印精緻，拿在手裡頗有份量。能在紛雜的商路裡佔穩一席之地，靠的是信用與一次次的守約。",
+    "zh-CN": "牌面刻印精致，拿在手里颇有份量。能在纷杂的商路里占稳一席之地，靠的是信用与一次次的守约。",
+    "en": "Finely engraved and weighty in the hand. Holding your place amid tangled trade routes takes good credit and promises kept time after time.",
+    "ja": "精緻な刻印、手にはずしりと重い。入り組んだ商いの道で地歩を固めたのは、信用と幾度も守った約束だ。"
+   }
+  },
+  "col_t9_08": {
+   "name": {
+    "zhTW": "千金帳簿",
+    "zh-CN": "千金账簿",
+    "en": "Golden Ledger",
+    "ja": "千金の帳簿"
+   },
+   "desc": {
+    "zhTW": "厚厚的帳冊線裝牢固，紙頁密密麻麻記滿了往來。翻過最後一頁時，才發現平日的謹慎累積起來竟如此驚人。",
+    "zh-CN": "厚厚的账册线装牢固，纸页密密麻麻记满了往来。翻过最后一页时，才发现平日的谨慎累积起来竟如此惊人。",
+    "en": "A thick, firmly stitched ledger crammed with dealings. Turn the last page and you see how astonishingly everyday care adds up.",
+    "ja": "固く糸綴じした分厚い帳面に、びっしりと取引の記録。最後の頁をめくると、日々の慎重さの積み重ねに驚かされる。"
+   }
+  }
+ }
+}

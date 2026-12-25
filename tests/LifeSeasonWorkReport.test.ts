@@ -2,11 +2,9 @@
  * LifeSeasonWorkReport — 季報「武將們這季的工作」：人數、總額、可重現挑 3 位、在外不算
  */
 import { assert, TestSuite } from './TestRunner';
-import { seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
+import { JOB_ZH, seasonWorkReportLines } from '../assets/scripts/core/life/work/SeasonWorkReport';
 import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from '../assets/scripts/core/life/work/WorkEvents';
-import translations from '../i18n-requests/life-work-events-1225.translations.json';
 import { GENERAL_WORK, type SeasonWorkLine } from '../assets/scripts/core/life/work/GeneralShift';
-import requests from '../i18n-requests/life-work-events-1225.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
@@ -28,7 +26,7 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         assert.equals('5 人上班，一共賺了 76 金（工錢歸本人）', out[1]);
         assert.equals(5, out.length);
         for (const text of out.slice(2)) {
-            assert.isTrue(/^名[a-e]（守城巡牆中）：.+/.test(text), text);
+            assert.isTrue(/^名[a-e]（守城中）：.+/.test(text), text);
         }
     });
 
@@ -36,6 +34,12 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         assert.equals(run(3).join('|'), run(3, [...lines].reverse()).join('|'));
         assert.equals(0, run(3, [line('f', 0, 'away')]).length);
         assert.equals(0, seasonWorkReportLines(undefined, 3, (id) => id, tr).length);
+    });
+
+    suite.test('產品工作名表認得資料檔每個工作名，沒有小事被跳過', () => {
+        const real = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(JOB_ZH)));
+        assert.equals(0, real.errors.length, real.errors.join());
+        assert.equals(81, real.events.length);
     });
 
     suite.test('打工小事件：資料全過驗證、壞資料跳過、缺檔回空、固定抽、四語鍵齊全', () => {
@@ -56,13 +60,11 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         for (const job of Array.from(names)) assert.isTrue(!!pickWorkEvent(real.events, job, 'a', 7), job);
         const text = seasonWorkReportLines([{ ...line('a'), jobId: 'smith' }], 7, (id) => id, tr)[2];
         assert.isTrue(text.includes(pickWorkEvent(real.events, '打鐵', 'a', 7)!.title), text);
-        const tl = translations.translations as unknown as Record<string, Record<string, string>>;
-        const pending = new Set(requests.requests.map((i) => i.key));
         for (const e of real.events) {
             for (const f of ['title', 'summary']) for (const lang of ['zh-CN', 'en', 'ja']) {
                 const key = `life.workevent.${e.id}.${f}`;
-                // 已翻的在主翻譯檔或翻譯檔，未翻的要在申請檔裡
-                assert.isTrue(!!tl[lang][key] || pending.has(key) || key in MAIN[lang], `${lang} ${e.id}.${f}`);
+                // 四語都要在主翻譯檔裡（申請檔已併進主檔）
+                assert.isTrue(key in MAIN[lang], `${lang} ${e.id}.${f}`);
             }
         }
     });

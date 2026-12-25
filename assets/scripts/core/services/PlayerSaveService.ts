@@ -65,6 +65,7 @@ import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
 import type { DataStorageAdapter } from '../storage/DataStorageAdapter';
+import { isQuotaError } from '../storage/DataStorageAdapter';
 import { GameClock, GameTimeState } from '../systems/GameClock';
 import type { NurtureState } from './NurtureService';
 import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
@@ -182,6 +183,14 @@ export const PLAYER_SAVE_BACKUP_SUFFIX = '.bak';
 export const PLAYER_SAVE_RESTART_SUFFIX = '.restart';
 /** 對調還原時暫放目前這局的中繼鍵；成功後刪除，失敗時留著就不會遺失 */
 export const PLAYER_SAVE_SWAP_SUFFIX = '.swap';
+/** 讀檔失敗時的原樣備份（鍵名 player.save.loadfail）：最近一份，不解析、不升版 */
+export const PLAYER_SAVE_LOADFAIL_SUFFIX = '.loadfail';
+/** 前一份內容不同的副本（player.save.loadfail.prev） */
+export const PLAYER_SAVE_LOADFAIL_PREV_SUFFIX = '.loadfail.prev';
+/** 再更早的副本裡進度最多的一份（player.save.loadfail.best），進度少的不可取代它 */
+export const PLAYER_SAVE_LOADFAIL_BEST_SUFFIX = '.loadfail.best';
+/** 「還原上一局」覆蓋前，現在這份的原樣備份（鍵名 player.save.prerestore）：只留最近一份 */
+export const PLAYER_SAVE_PRERESTORE_SUFFIX = '.prerestore';
 /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
 export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
@@ -1146,11 +1155,50 @@ export function briefOfSnapshot(snapshot: PlayerSaveSnapshot, savedAt: number | 
     };
 }
 
+/** 版本戳：沒有或壞掉視為 0 */
+function revOf(raw: unknown): number {
+    return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : 0;
+}
+
+interface RawCopy {
+    savedAt?: number;
+    entries?: Record<string, unknown>;
+}
+
+/** 副本裡的進度：[經過季數, 武將數]；讀不出的算 0。只看原始欄位，不驗證、不升版 */
+function copyProgress(copy: RawCopy | null): [number, number] {
+    let best: [number, number] = [0, 0];
+    for (const raw of Object.values(copy?.entries ?? {})) {
+        const snap = raw as { gameTime?: { totalSeasonsElapsed?: unknown }; roster?: unknown } | null;
+        const seasons = Number(snap?.gameTime?.totalSeasonsElapsed) || 0;
+        const roster = Array.isArray(snap?.roster) ? snap.roster.length : 0;
+        if (seasons > best[0] || (seasons === best[0] && roster > best[1])) best = [seasons, roster];
+    }
+    return best;
+}
+
+function compareProgress(a: RawCopy | null, b: RawCopy | null): number {
+    const [x, y] = [copyProgress(a), copyProgress(b)];
+    return x[0] - y[0] || x[1] - y[1];
+}
+
 export class PlayerSaveService {
     private _ready: Promise<void> | null = null;
     private _lastLoadRecoveredFromBackup = false;
     private _lastSixTableErrors: readonly string[] = [];
     private _reattached = false;
+    private _sessionLoadFailed = false;
+    private _abandoned = false;
+    /** 放棄舊檔清到一半又放不回去：讀檔一律失敗，不可讓玩家拿半套資料進新局 */
+    private _halfCleared = false;
+    /** 記憶體裡這局對應的版本戳；null＝還沒讀過也沒寫過，不比對 */
+    private _seenRev: number | null = null;
+    /** 最近一次讀檔看到的版本戳，套用成功後才採用 */
+    private _readRev: number | null = null;
+    private _staleTab = false;
+    /** 這次執行已經成功重新開始／還原上一局 */
+    private _replaced = false;
+    private _writing: Promise<unknown> = Promise.resolve();
 
     constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
 
@@ -1161,6 +1209,41 @@ export class PlayerSaveService {
     /** 最近一次 load() 是否改從備份讀回（DS-14）；每次 load() 都會重設 */
     public lastLoadRecoveredFromBackup(): boolean {
         return this._lastLoadRecoveredFromBackup;
+    }
+
+    /** 存檔目前是否暫停（讀檔失敗、已放棄舊檔等重新載入，或另一個分頁有較新的進度） */
+    public get saveBlocked(): boolean {
+        return this._sessionLoadFailed || this._abandoned || this._staleTab;
+    }
+
+    /** 儲存裡的版本戳已不是本分頁讀到的那份：停止存檔直到重新整理頁面 */
+    public get staleTab(): boolean {
+        return this._staleTab;
+    }
+
+    /**
+     * 附屬鍵與上傳的寫入閘門：和存檔用同一套封鎖。順便比一次版本戳，不必等到存檔被擋才知道自己落後。
+     * 排在存檔佇列後面，自己正在寫的那筆不會被誤認成別的分頁。
+     */
+    public async writable(): Promise<boolean> {
+        if (this.saveBlocked) return false;
+        try {
+            await this._ensureReady();
+            const job = this._writing.then(async () => {
+                if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
+            });
+            this._writing = job.catch(() => undefined);
+            await job;
+        } catch {
+            return false;
+        }
+        return !this.saveBlocked;
+    }
+
+    /** 名冊快取（localStorage，同步寫入）是否不可覆寫；放棄舊檔、重新開始之後清快取要放行 */
+    public get rosterBlocked(): boolean {
+        if (this._halfCleared) return true;
+        return !this._abandoned && !this._replaced && (this._sessionLoadFailed || this._staleTab);
     }
 
     /** 這次開機是否用中繼鍵接回上次沒換完的那局（PROG-2-12456）；開機期間不會重設 */
@@ -1178,42 +1261,91 @@ export class PlayerSaveService {
      * 主檔已損壞時不覆蓋既有備份，避免好的備份被壞檔取代。
      */
     public async save(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+        // 讀檔沒成功時記憶體不是玩家的進度，寫下去會蓋掉舊檔（主檔與備份都會沒了）
+        if (this._sessionLoadFailed || this._abandoned) throw new Error('[PlayerSaveService] 讀檔失敗，已停止存檔');
         await this._ensureReady();
-        await this._writeMain(snapshot, saveRev);
+        // 同一分頁的寫入排隊，免得兩筆拿同一個版本戳去比對、被自己擋下
+        const job = this._writing.then(() => this._saveNow(snapshot, saveRev));
+        this._writing = job.catch(() => undefined);
+        return job;
     }
 
-    private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+    private async _saveNow(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+        for (;;) {
+            if (this._staleTab) throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
+            try {
+                await this._writeMain(snapshot, saveRev, this._seenRev);
+                return;
+            } catch (error) {
+                // 另存副本佔的空間不可讓正常存檔寫不進去
+                if (!isQuotaError(error) || !(await this._dropOldestCopy())) throw error;
+            }
+        }
+    }
+
+    /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
+    private async _dropOldestCopy(): Promise<boolean> {
+        const found: { key: string; copy: RawCopy }[] = [];
+        for (const suffix of [PLAYER_SAVE_LOADFAIL_SUFFIX, PLAYER_SAVE_LOADFAIL_PREV_SUFFIX, PLAYER_SAVE_LOADFAIL_BEST_SUFFIX, PLAYER_SAVE_PRERESTORE_SUFFIX]) {
+            const key = `${this._key}${suffix}`;
+            const copy = await this._adapter.get<RawCopy>(key);
+            if (copy !== null && copy !== undefined) found.push({ key, copy });
+        }
+        if (found.length === 0) return false;
+        found.sort((a, b) => compareProgress(a.copy, b.copy) || (a.copy.savedAt ?? 0) - (b.copy.savedAt ?? 0));
+        await this._adapter.delete(found[0].key);
+        return true;
+    }
+
+    /** expected 不是 null 時，只有儲存裡的版本戳仍等於它才寫（比對與寫入同一個交易） */
+    private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev: number | undefined, expected: number | null): Promise<void> {
         const validated = validatePlayerSaveSnapshot(snapshot);
         this._lastSixTableErrors = mapSnapshotToSixTables(validated).errors;
         const previous = await this._adapter.get<unknown>(this._key);
-        if (previous !== null && this._isValid(previous)) {
-            await this._adapter.set(this._backupKey, previous);
-        }
-        await this._adapter.set(this._key, validated);
+        const entries: [string, unknown][] = [];
+        if (previous !== null && this._isValid(previous)) entries.push([this._backupKey, previous]);
+        entries.push([this._key, validated]);
         // 存檔版本戳（PROG-2-9201）：另存一個旁路鍵，不進快照；舊檔沒有此鍵讀回 0，快照格式與頂層欄位白名單都不變
-        if (saveRev !== undefined) await this._adapter.set(this._revKey, saveRev);
+        if (saveRev !== undefined) entries.push([this._revKey, saveRev]);
+        const written = await this._adapter.setIfMatches(this._revKey, (current) => expected === null || revOf(current) === expected, entries);
+        if (!written) {
+            this._staleTab = true;
+            throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
+        }
+        if (saveRev !== undefined) this._seenRev = saveRev;
     }
 
     /** 共通 API 的存檔版本戳（單調遞增整數）；沒有或壞掉視為 0 */
     public async loadRev(): Promise<number> {
         await this._ensureReady();
-        const raw = await this._adapter.get<unknown>(this._revKey);
-        return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : 0;
+        return revOf(await this._adapter.get<unknown>(this._revKey));
     }
 
     /**
-     * 沒有存檔時回傳 null；主檔格式錯誤時退回備份並記錄（DS-14）。
-     * 備份也無效或沒有備份時，拋出主檔的錯誤。
+     * 主檔與備份都沒有時回傳 null；主檔不見或格式錯誤時退回備份並記錄（DS-14）。
+     * 主檔壞掉而備份也無效或沒有時拋出主檔的錯誤；主檔不見而備份無效時拋出備份的錯誤（不可當成新玩家）。
      */
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
-        return this._readMain();
+        if (this._halfCleared) throw new Error('[PlayerSaveService] 舊檔只清掉一部分，請重新放棄或重新開啟遊戲');
+        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的
+        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+        const snapshot = await this._readMain();
+        this._readRev = rev;
+        if (this._seenRev === null) this._seenRev = rev;
+        return snapshot;
     }
 
     private async _readMain(): Promise<PlayerSaveSnapshot | null> {
         this._lastLoadRecoveredFromBackup = false;
         const raw = await this._adapter.get<unknown>(this._key);
-        if (raw === null) return null;
+        if (raw === null) {
+            const only = await this._adapter.get<unknown>(this._backupKey);
+            if (only === null) return null;
+            const restored = validatePlayerSaveSnapshot(only);
+            this._lastLoadRecoveredFromBackup = true;
+            return restored;
+        }
         try {
             return validatePlayerSaveSnapshot(raw);
         } catch (error) {
@@ -1224,11 +1356,110 @@ export class PlayerSaveService {
         }
     }
 
+    /**
+     * 遊戲讀檔（讀出＋套用）的結果。失敗：立刻禁止存檔，並把原始資料原樣另存一份；下次讀檔成功才解除。
+     * 由 GameSession.load() 呼叫；其他地方單純讀一下失敗不影響。
+     */
+    public async reportSessionLoad(ok: boolean): Promise<void> {
+        this._sessionLoadFailed = !ok;
+        if (ok && this._readRev !== null) this._seenRev = this._readRev;
+        this._readRev = null;
+        if (!ok && !this._halfCleared) await this._preserveRaw();
+    }
+
+    /**
+     * 讀不出舊檔時，玩家二次確認後放棄它重新開始：原樣備份寫入並讀回驗過才清舊檔。
+     * 成功後本次執行仍不可存檔（記憶體還是舊狀態），呼叫端要重新載入遊戲。
+     * 清到一半失敗就把原值放回去並解除放棄狀態；放不回去才維持停存。
+     */
+    public async abandonUnreadableSave(): Promise<boolean> {
+        try {
+            await this._ensureReady();
+            if (!(await this._preserveRaw())) return false;
+            const before = await this._captureRaw();
+            this._abandoned = true;
+            try {
+                // 主檔與備份最後清：前面任何一步失敗，舊局都還讀得到
+                for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
+                await this._adapter.delete(this._swapKey);
+                await this.clear();
+            } catch {
+                await this._restoreRaw(before);
+                this._halfCleared = !(await this._matchesRaw(before));
+                this._abandoned = this._halfCleared;
+                return false;
+            }
+            this._halfCleared = false;
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    private async _matchesRaw(raw: ReadonlyMap<string, unknown>): Promise<boolean> {
+        try {
+            const now = await this._captureRaw();
+            return Array.from(raw.entries()).every(([key, value]) => comparable(now.get(key)) === comparable(value));
+        } catch {
+            return false;
+        }
+    }
+
+    /** 各存檔鍵的原值照抄到 .loadfail（或指定後綴）；主檔讀不到或寫不進去回 false。沒有任何存檔時不覆蓋舊的那份 */
+    private async _preserveRaw(suffix: string = PLAYER_SAVE_LOADFAIL_SUFFIX): Promise<boolean> {
+        try {
+            await this._adapter.init();
+            const entries: Record<string, unknown> = {};
+            for (const key of [this._key, this._backupKey]) entries[key] = (await this._adapter.get<unknown>(key)) ?? null;
+            if (entries[this._key] === null && entries[this._backupKey] === null) return true;
+            for (const key of [this._revKey, this._restartKey, this._swapKey, ...PLAYER_SAVE_COMPANION_KEYS]) {
+                try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
+            }
+            const copyKey = `${this._key}${suffix}`;
+            // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
+            if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
+            await this._adapter.set(copyKey, { v: 1, savedAt: Date.now(), entries });
+            const back = await this._adapter.get<{ entries?: unknown }>(copyKey);
+            return comparable(back?.entries) === comparable(entries);
+        } catch {
+            return false;
+        }
+    }
+
+    /** 新副本要寫進 .loadfail 之前：內容不同的舊副本往後挪，被擠出的那份進度較多才收進 .best */
+    private async _shiftLoadfail(next: Record<string, unknown>): Promise<void> {
+        const latest = await this._adapter.get<RawCopy>(`${this._key}${PLAYER_SAVE_LOADFAIL_SUFFIX}`);
+        const saves = (entries?: Record<string, unknown>): string => comparable([entries?.[this._key] ?? null, entries?.[this._backupKey] ?? null]);
+        if (!latest || saves(latest.entries) === saves(next)) return;
+        const prevKey = `${this._key}${PLAYER_SAVE_LOADFAIL_PREV_SUFFIX}`;
+        const bestKey = `${this._key}${PLAYER_SAVE_LOADFAIL_BEST_SUFFIX}`;
+        const prev = await this._adapter.get<RawCopy>(prevKey);
+        if (prev) {
+            const best = await this._adapter.get<RawCopy>(bestKey);
+            if (!best || compareProgress(prev, best) > 0) await this._adapter.set(bestKey, prev);
+        }
+        await this._adapter.set(prevKey, latest);
+    }
+
     public async clear(): Promise<void> {
         await this._ensureReady();
-        await this._adapter.delete(this._key);
+        // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
+        await this._bumpRev();
+        // 先刪備份再刪主檔：主檔不見會讀備份，反過來刪到一半舊備份會復活
         await this._adapter.delete(this._backupKey);
-        await this._adapter.delete(this._revKey);
+        await this._adapter.delete(this._key);
+    }
+
+    /** 版本戳只增不減：清檔前先進一號，其他分頁才不會把舊局寫回去。本分頁原本就落後的不跟進 */
+    private async _bumpRev(): Promise<void> {
+        for (;;) {
+            const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+            if (await this._adapter.setIfMatches(this._revKey, (current) => revOf(current) === rev, [[this._revKey, rev + 1]])) {
+                if (this._seenRev === rev) this._seenRev = rev + 1;
+                this._readRev = null;
+                return;
+            }
+        }
     }
 
     private get _restartKey(): string {
@@ -1314,6 +1545,7 @@ export class PlayerSaveService {
         } catch {
             return { ok: false, reason: 'CLEAR_FAILED' };
         }
+        this._replaced = true;
         return { ok: true };
     }
 
@@ -1334,6 +1566,8 @@ export class PlayerSaveService {
         const backup = await this._readEnvelope(this._restartKey);
         if (backup === null) return { ok: false, reason: 'NO_BACKUP' };
         if (backup === 'BAD') return { ok: false, reason: 'BACKUP_INVALID' };
+        // 覆蓋前先把現在這份照抄一份；抄不成就不動
+        if (!(await this._preserveRaw(PLAYER_SAVE_PRERESTORE_SUFFIX))) return { ok: false, reason: 'RESTORE_FAILED' };
         let current: PlayerSaveSnapshot | null = null;
         try {
             current = await this.load();
@@ -1371,6 +1605,7 @@ export class PlayerSaveService {
             }
             try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
         }
+        this._replaced = true;
         return { ok: true };
     }
 
@@ -1393,7 +1628,12 @@ export class PlayerSaveService {
 
     /** 把一份整局資料寫成目前這局（主檔＋附屬資料），再把主快照與每個附屬鍵讀回逐一比對，對不上就丟錯 */
     private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
-        await this._writeMain(env.snapshot);
+        // 換局是玩家指定的覆寫，不比對；版本戳跟主檔同一個交易進一號。本分頁原本就落後的不跟進
+        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+        const seen = this._seenRev;
+        await this._writeMain(env.snapshot, rev + 1, null);
+        this._seenRev = seen === rev ? rev + 1 : seen;
+        this._readRev = null;
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);

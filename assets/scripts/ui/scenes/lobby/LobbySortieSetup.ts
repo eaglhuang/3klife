@@ -129,8 +129,6 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         { buttonId: 'btnBestLineup', handler: () => { void sortie.applyBestLineup().then((ok) => { if (ok) offerUndo(ctx); refreshSortieSetup(ctx); }); } },
         { buttonId: 'btnUndoBestLineup', handler: () => { undoBest(ctx); } },
         { buttonId: 'btnConfirmSortie', handler: () => { confirmSortieSetup(ctx); } },
-        // 「？」說明鈕：主將的奧義／戰法
-        { buttonId: 'btnLeadHelp', handler: () => { openLeadSkillHint(ctx); } },
     ]);
     await mountSortieWidgets(ctx, sortie);
     // 開著時轉向：就地換成該方向的版面（按鈕由大廳重綁），再把程式掛的元件與內容補回
@@ -407,7 +405,7 @@ function openMoreMenu(ctx: LobbySortieSetupContext): void {
 let deckSheet: SortieDeckSheet | null = null;
 let deckFilter: string = DECK_FILTER_ALL;
 let deckHint = '';
-const DECK_TROOP_SHORT: Readonly<Record<string, string>> = { cavalry: '騎', infantry: '步', pikeman: '槍', shield: '盾', archer: '弓' };
+const DECK_TROOP_SHORT: Readonly<Record<string, string>> = { cavalry: '騎', infantry: '步', pikeman: '槍', shield: '盾', archer: '弓', navy: '水' };
 const DECK_FILTERS = Object.keys(DECK_TROOP_SHORT);
 
 /** 畫面用的虎符資料：持有的卡用自己的星級與品質 */
@@ -561,12 +559,6 @@ function dressSortieLook(ctx: LobbySortieSetupContext): void {
         strategist: support?.strategist?.id ?? null,
         deputy: support?.deputy?.id ?? null,
     }, deckFaces(ctx.sortie.deckSlotCells()), view.lead, view.locked).catch((error) => { UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制外觀套用失敗', error); });
-}
-
-function openLeadSkillHint(ctx: LobbySortieSetupContext): void {
-    const lead = ctx.sortie?.commander();
-    const node = ctx.sortieHost?.node;
-    if (lead && node) void openSortieSkillHint(ctx, { id: lead.id, name: lead.name }, node);
 }
 
 /** 長按頭像看奧義／戰法；不可出戰者先顯示原因與解決提示（§10.2） */

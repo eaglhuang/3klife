@@ -178,5 +178,7 @@
   "sortie.deck.troop.infantry": "歩",
   "sortie.deck.troop.pikeman": "槍",
   "sortie.deck.troop.shield": "盾",
-  "sortie.deck.troop.archer": "弓"
+  "sortie.deck.troop.archer": "弓",
+  "sortie.match.intercept": "槍兵は騎兵を止められる",
+  "sortie.deck.troop.navy": "水"
 }

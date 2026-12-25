@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "ui.battle.highlight.pikeIntercept",
+      "zhTW": "攔截",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "槍兵攔下騎兵時跳出的字"
+    },
+    {
+      "key": "battle.troop_counter.pike_intercept",
+      "zhTW": "【攔截】槍兵舉槍，騎兵被迫停下！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "戰報"
+    },
+    {
+      "key": "sortie.match.intercept",
+      "zhTW": "槍兵能攔住騎兵",
+      "screen": "sortie",
+      "maxWidth": 16,
+      "note": "編制頁：敵方有騎兵時，槍兵卡的推薦理由"
+    }
+  ]
+}

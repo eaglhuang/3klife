@@ -25,6 +25,12 @@ export interface StorageStats {
   recordCount: number;
 }
 
+/** 寫入失敗是不是空間不足（IndexedDB／localStorage 的配額錯誤） */
+export function isQuotaError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null | undefined)?.name;
+  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+}
+
 /**
  * DataStorageAdapter — 儲存後端抽象基類
  * 
@@ -61,6 +67,16 @@ export abstract class DataStorageAdapter {
   abstract delete(key: string): Promise<void>;
 
   /**
+   * guardKey 目前的值通過 matches 才寫入 entries（依序）；不通過回 false、一個字都不寫。
+   * 預設實作是先讀後寫；支援交易的後端要覆寫成同一個寫入交易。
+   */
+  async setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+    if (!matches(await this.get<unknown>(guardKey))) return false;
+    for (const [key, value] of entries) await this.set(key, value);
+    return true;
+  }
+
+  /**
    * 清除所有資料（危險操作，主要用於測試或重置）。
    */
   abstract clear(): Promise<void>;
@@ -89,4 +105,28 @@ export abstract class DataStorageAdapter {
    * 建議在 onDestroy 或 App 關閉前呼叫。
    */
   abstract dispose(): Promise<void>;
+}
+
+/** 存檔被封鎖（讀檔失敗、舊分頁）時，寫入與刪除一律不生效；讀取照常。給存檔以外、共用同一個後端的服務用 */
+export class GuardedStorageAdapter extends DataStorageAdapter {
+  readonly adapterName: string;
+
+  constructor(private readonly _inner: DataStorageAdapter, private readonly _writable: () => Promise<boolean>) {
+    super();
+    this.adapterName = _inner.adapterName;
+  }
+
+  init(): Promise<void> { return this._inner.init(); }
+  get<T>(key: string): Promise<T | null> { return this._inner.get<T>(key); }
+  async set<T>(key: string, value: T): Promise<void> { if (await this._writable()) await this._inner.set(key, value); }
+  async delete(key: string): Promise<void> { if (await this._writable()) await this._inner.delete(key); }
+  async clear(): Promise<void> { if (await this._writable()) await this._inner.clear(); }
+  override async setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+    return (await this._writable()) && this._inner.setIfMatches(guardKey, matches, entries);
+  }
+  query<T>(storeName: string, filters: StorageQueryFilter[], limit?: number, offset?: number): Promise<T[]> {
+    return this._inner.query<T>(storeName, filters, limit, offset);
+  }
+  getStorageStats(): Promise<StorageStats> { return this._inner.getStorageStats(); }
+  dispose(): Promise<void> { return this._inner.dispose(); }
 }

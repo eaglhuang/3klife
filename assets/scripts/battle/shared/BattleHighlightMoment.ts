@@ -9,13 +9,14 @@
  */
 import type { CounterMechanicId } from './TroopCounterTactics';
 
-export type HighlightKind = 'ascend' | 'combo' | 'pikeWall' | 'deepRaid' | 'highGround' | 'forestRaid';
+export type HighlightKind = 'ascend' | 'combo' | 'pikeWall' | 'deepRaid' | 'highGround' | 'forestRaid' | 'pikeIntercept';
 
 export const HIGHLIGHT_KIND_BY_MECHANIC: Readonly<Record<CounterMechanicId, HighlightKind>> = {
     JUMA_PIKE_WALL: 'pikeWall',
     DEEP_RAID: 'deepRaid',
     HIGH_GROUND_VOLLEY: 'highGround',
     FOREST_RAID: 'forestRaid',
+    PIKE_INTERCEPT: 'pikeIntercept',
 };
 
 /** 剋制事件內容（BattleCombatResolver 發出，只給畫面與音效用） */
@@ -45,6 +46,7 @@ export const HIGHLIGHT_STYLES: Readonly<Record<HighlightKind, HighlightStyle>> =
     ascend: { color: [255, 196, 64], core: [255, 248, 214], sec: 0.9, rise: 40, sweepDeg: 0 },
     combo: { color: [255, 132, 56], core: [255, 240, 210], sec: 0.55, rise: 0, sweepDeg: 24 },
     pikeWall: { color: [112, 178, 255], core: [232, 244, 255], sec: 0.65, rise: 14, sweepDeg: 0 },
+    pikeIntercept: { color: [112, 178, 255], core: [232, 244, 255], sec: 0.65, rise: 14, sweepDeg: 0 },
     deepRaid: { color: [255, 88, 64], core: [255, 226, 200], sec: 0.5, rise: 0, sweepDeg: -10 },
     highGround: { color: [255, 214, 96], core: [255, 250, 224], sec: 0.55, rise: -18, sweepDeg: 0 },
     forestRaid: { color: [112, 214, 104], core: [232, 255, 220], sec: 0.5, rise: 0, sweepDeg: -10 },
@@ -84,6 +86,7 @@ export function highlightStrokes(kind: HighlightKind, dir: 1 | -1 = 1): Highligh
         case 'combo':
             return [arc(-30, -26, 78, -5, 100, 13), arc(30, -26, 78, 80, 185, 13)];
         case 'pikeWall':
+        case 'pikeIntercept':
             return [-2, -1, 0, 1, 2].map((i) => line(i * 17, -42, i * 31, 52 - Math.abs(i) * 8, 9));
         case 'highGround':
             return [-1, 0, 1].map((i) => line(i * 30 - 26, 108 - Math.abs(i) * 12, i * 22, 0, 8));

@@ -55,7 +55,7 @@ type PanelId = 'none' | 'menu' | 'help' | 'status' | 'officer' | 'log' | 'skill'
 const TICK_SEC = 0.25;
 /** 桌機才顯示、手機改由本元件畫的節點 */
 const LEGACY = ['BattleResourceBar', 'BattleFeatsChip', 'BattleFeatsPanel', 'EnemyIntentChip', 'SummaryBand', 'WisdomColumn', 'BtnLogToggle', 'Divider',
-    'BtnDelegate', 'BtnCollapse', 'BtnSetting', 'Slot_strategist', 'Slot_staff', 'Slot_logistics', 'Slot_reserve'];
+    'BtnSkip', 'BtnCollapse', 'BtnSetting', 'Slot_strategist', 'Slot_staff', 'Slot_logistics', 'Slot_reserve'];
 /** 沿用的按鈕 → 版面格位 */
 const REUSED = [['BtnSpeed', 'speed'], ['BtnAuto', 'auto'], ['TacticsBtn', 'tactics'], ['DuelBtn', 'duel'], ['UltimateBtn', 'ultimate'], ['EndTurnBtn', 'endTurn']] as const;
 
@@ -226,12 +226,6 @@ export class BattlePhoneHud extends Component {
         const officer = this._officerBtn = this._node('Officer', base, frame, buttons.officer!);
         officer.addComponent(Button).transition = Button.Transition.NONE;
         officer.on(Button.EventType.CLICK, () => this._later(() => { if (this._officers().length > 0) this._toggle('officer'); }), this);
-
-        const help = this._button('SkillHelp', base, frame, buttons.skillHelp!, { variant: 'secondary' }, () => {
-            if (this._panel === 'skill') this._openPanel('none'); else this._showUltimateHelp();
-        });
-        const mark = { x: 0, y: 0, w: buttons.skillHelp!.w, h: buttons.skillHelp!.h };
-        this._text(help, 'Mark', frame, mark, mark, 24, IVORY).string = '?';
 
         if (buttons.home) {
             this._homeBtn = this._button('Home', base, frame, buttons.home, { variant: 'secondary', captionKey: 'battle.phone.home' },
@@ -530,7 +524,7 @@ export class BattlePhoneHud extends Component {
         if (this._panel === 'status') return `status|${this._statusText()}`;
         if (this._panel === 'skill') return `skill|${this._skill?.title}|${this._skill?.body}`;
         if (this._panel === 'officer') return `officer|${JSON.stringify(this._officers().map((v) => [v.generalId, v.name, v.ready, v.cooldownRemaining, v.state, v.activeSkillName]))}`;
-        return `${this._panel}|${this._delegateOn()}|${this._hasHint()}`;
+        return `${this._panel}|${this._autoOn()}|${this._hasHint()}`;
     }
 
     private _panelBox(frame: BattlePhoneFrame, rect: PhoneRect): Node {
@@ -542,8 +536,8 @@ export class BattlePhoneHud extends Component {
 
     private _hasHint(): boolean { return this._find(BattleScenePanel)?.hasGuideHint() === true; }
 
-    private _delegateOn(): boolean {
-        return findNodeDeep(this._canvas, 'BtnDelegate')?.getComponent(BattleButtonStyle)?.isActive() === true;
+    private _autoOn(): boolean {
+        return findNodeDeep(this._canvas, 'BtnAuto')?.getComponent(BattleButtonStyle)?.isActive() === true;
     }
 
     /** 選單鈕沿用原按鈕的點擊，行為完全相同 */
@@ -559,7 +553,8 @@ export class BattlePhoneHud extends Component {
         const item = (name: string, rect: PhoneRect, icon: BattleButtonOptions['icon'], key: string, fallback: string, onClick: () => void, variant: BattleButtonOptions['variant'] = 'secondary'): BattleButtonStyle =>
             this._button(name, box, frame, rect, { variant, icon, iconLayout: 'top', captionKey: key, fontSize: 14, iconSize: 24 }, onClick, battleTr(key, fallback), p)
                 .getComponent(BattleButtonStyle)!;
-        item('Delegate', m.delegate, 'delegate', 'battle.hud.fn.delegate', '委任', () => this._press('BtnDelegate')).setActive(this._delegateOn());
+        const auto = this._autoOn();
+        item('Skip', m.skip, 'speed', 'battle.hud.fn.skip', '跳過演出', () => { if (auto) this._press('BtnSkip'); }).setDisabled(!auto);
         item('Log', m.log, 'log', 'battle.hud.fn.log', '戰報', () => this._openPanel('log'));
         item('Setting', m.setting, 'settings', 'battle.hud.fn.settings', '設定', () => this._press('BtnSetting'));
         const hasHint = this._hasHint();
@@ -575,7 +570,7 @@ export class BattlePhoneHud extends Component {
             this._button(name, box, frame, rect, { variant: 'secondary', captionKey: key, fontSize: 14 }, () => { this._openPanel('none'); onClick(); }, battleTr(key, fallback), p);
         };
         const guide = this._find(BattleScenePanel);
-        item('Show', m.delegate, 'battle.phone.help_show', '目前提示', () => guide?.expandGuide());
+        item('Show', m.skip, 'battle.phone.help_show', '目前提示', () => guide?.expandGuide());
         item('Prev', m.log, 'battle.guide.prev', '上一則', () => { guide?.expandGuide(); services().event.emit('first-battle-guide-previous', undefined); });
         item('Skip', m.setting, 'battle.guide.skip', '跳過', () => services().event.emit('first-battle-guide-skip', undefined));
     }

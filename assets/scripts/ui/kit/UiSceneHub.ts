@@ -1,0 +1,424 @@
+// @spec-source → docs/ui-ux/ui-scene-hub-interface.md (doc_other_4294) v0.2
+/**
+ * UiSceneHub — 可下滑據點：一段場景一個功能，往下接段。
+ * 左下返回、右下「速往」開清單；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
+ */
+import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { MaterialPlate } from '../components/MaterialPlate';
+import { mountUiButton, type UiButtonHandle } from './UiButton';
+import {
+    hubAnchorOf, hubArtPlan, hubCurrent, hubHasBadge, hubHitBox, hubJump, hubLength, hubLock, hubPoint, hubRestore, hubSlots,
+    type HubAnchor, type HubOrientation, type HubSlot,
+} from './UiHubLogic';
+import type { HubArtPort, HubBadge, HubEntrance, HubEvent, HubHandle, HubPorts, HubSection, HubView } from './UiHubTypes';
+import { uiBadgeText, UI_KIT } from './UiKitLogic';
+import {
+    uiDrawLock, uiFillMiddle, uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPress, uiPx,
+    uiScroll, uiScrollSize, uiString, uiWrite, UI_SCROLLING, UI_WHITE, type UiScroll,
+} from './UiKitNodes';
+import type { UiText } from './UiKitTypes';
+import { mountUiLoading } from './UiStatus';
+import { coverCrop } from './UiTallyLogic';
+
+const T = {
+    back: { key: 'ui.kit.back', zhTW: '返回' },
+    quick: { key: 'ui.hub.quick', zhTW: '速往' },
+    loading: { key: 'ui.hub.loading', zhTW: '場景載入中' },
+} as const;
+const JUMP_SECONDS = 0.35;
+const BUBBLE_SECONDS = 4;
+/** 段與段之間的淡出高度與層數 */
+const FADE_CSS = 24;
+const FADE_STEPS = 8;
+/** 圖沒載到時的淡底 */
+const BASE = new Color(214, 224, 222, 255);
+const DIM = new Color(12, 20, 28, 120);
+const ALERT = new Color(179, 38, 30, 255);
+
+interface SectionNodes { root: Node; art: Sprite; bubbles: Node[]; loading: (() => void) | null }
+
+let ownerSeq = 0;
+
+export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onEvent: (event: HubEvent) => void): HubHandle {
+    const owner = `uikit.hub.${++ownerSeq}`;
+    const root = uiNode(parent, 'UiSceneHub');
+    root.addComponent(BlockInputEvents);
+    const list = uiScroll(root, 'Sections');
+    let view = first;
+    let alive = true;
+    let paused = false;
+    let jumping = false;
+    let slots: HubSlot[] = [];
+    let ids: string[] = [];
+    let sections: SectionNodes[] = [];
+    let side: HubOrientation = 'portrait';
+    let current = -1;
+    let announced: string | null = null;
+    let viewHeightDrawn = 0;
+    let back: UiButtonHandle | null = null;
+    let quick: UiButtonHandle | null = null;
+    let sheet: { node: Node; close: () => void } | null = null;
+    /** 場景圖代號 → 圖；undefined＝載入中，null＝載不到 */
+    const frames = new Map<string, SpriteFrame | null | undefined>();
+    const bubbleClock = { t: 0 };
+    const jumpClock = { t: 0 };
+    let jumpDone: ((ok: boolean) => void) | null = null;
+
+    const emit = (event: HubEvent): void => { if (alive) onEvent(event); };
+    const viewHeight = (): number => uiHostSize(parent).height;
+    const offsetNow = (): number => Math.max(0, list.scroll.getScrollOffset?.().y ?? 0);
+    const artIdOf = (index: number): string => view.sections[index].art[side].id;
+
+    const showArt = (index: number): void => {
+        const nodes = sections[index];
+        if (!nodes?.root.isValid) return;
+        const frame = frames.get(artIdOf(index));
+        if (frame) nodes.art.spriteFrame = frame;
+        else clearArt(nodes.art);
+        // 圖的比例和這段不同時等比填滿、裁掉多的，不拉扁
+        const { width } = uiHostSize(parent);
+        const crop = coverCrop({ w: frame?.originalSize?.width ?? 0, h: frame?.originalSize?.height ?? 0 }, { w: width, h: slots[index].height });
+        uiPlace(nodes.art.node, { x: 0, y: 0, w: crop.w, h: crop.h });
+        if (frame) {
+            nodes.art.type = Sprite.Type.FILLED;
+            uiFillMiddle(nodes.art, crop.horizontal, crop.range);
+        }
+        nodes.art.node.active = !!frame;
+        if (frame !== undefined) { nodes.loading?.(); nodes.loading = null; }
+    };
+
+    const releaseUnused = (keep: ReadonlySet<string>): void => {
+        for (const id of Array.from(frames.keys())) {
+            // 還在載的先留著，載完會再檢查一次
+            if (keep.has(id) || frames.get(id) === undefined) continue;
+            sections.forEach((nodes, i) => { if (view.sections[i] && artIdOf(i) === id) clearArt(nodes.art); });
+            ports.art.release(id, owner);
+            frames.delete(id);
+        }
+    };
+
+    const loadArt = async (index: number): Promise<void> => {
+        const id = artIdOf(index);
+        if (frames.has(id)) { showArt(index); return; }
+        frames.set(id, undefined);
+        const nodes = sections[index];
+        const loading = mountUiLoading(nodes.root, { scope: 'inline', state: { kind: 'loading', text: T.loading } }, () => undefined);
+        nodes.loading = () => loading.destroy();
+        const got = await ports.art.acquire(id, owner).catch(() => null);
+        if (!alive) { ports.art.release(id, owner); return; }
+        frames.set(id, got);
+        view.sections.forEach((_, i) => { if (artIdOf(i) === id) showArt(i); });
+        follow();
+    };
+
+    const follow = (): void => {
+        if (!alive || slots.length === 0 || jumping) return;
+        const now = hubCurrent(slots, offsetNow(), viewHeight());
+        const changed = now !== current;
+        current = now;
+        const held = new Set(view.sections.flatMap((_, i) => (frames.has(artIdOf(i)) ? [i] : [])));
+        const plan = hubArtPlan(now, slots.length, held);
+        const dropped = new Set(plan.drop);
+        const keep = new Set(view.sections.flatMap((_, i) => (held.has(i) && !dropped.has(i) ? [artIdOf(i)] : [])));
+        releaseUnused(keep);
+        for (const i of plan.load) void loadArt(i);
+        for (const i of held) if (!dropped.has(i)) showArt(i);
+        if (changed) turnBubbles();
+        const id = ids[now];
+        const before = announced;
+        announced = id;
+        // 剛打開不算換段
+        if (before !== null && before !== id) emit({ type: 'sectionChange', section: id });
+    };
+
+    /** 只有目前這段的氣泡會輪流出現 */
+    const turnBubbles = (): void => {
+        Tween.stopAllByTarget(bubbleClock);
+        sections.forEach((nodes) => nodes.bubbles.forEach((bubble) => { bubble.active = false; }));
+        const bubbles = sections[current]?.bubbles ?? [];
+        if (paused || bubbles.length === 0) return;
+        let turn = 0;
+        const next = (): void => {
+            bubbles.forEach((bubble, i) => { if (bubble.isValid) bubble.active = i === turn % bubbles.length; });
+            turn++;
+        };
+        next();
+        if (bubbles.length > 1) tween(bubbleClock).by(BUBBLE_SECONDS, { t: 1 }).call(next).union().repeatForever().start();
+    };
+
+    const finishJump = (ok: boolean): void => {
+        Tween.stopAllByTarget(jumpClock);
+        const done = jumpDone;
+        jumpDone = null;
+        jumping = false;
+        done?.(ok);
+    };
+    const jumpTo = (offset: number): Promise<boolean> => new Promise((resolve) => {
+        finishJump(false);
+        jumpDone = resolve;
+        // 途中經過的段不載
+        jumping = true;
+        list.scroll.scrollToOffset?.(new Vec2(0, offset), JUMP_SECONDS, true);
+        tween(jumpClock).delay(JUMP_SECONDS + 0.05).call(() => { finishJump(true); follow(); }).start();
+    });
+
+    const openQuick = (): void => {
+        if (sheet) { sheet.close(); return; }
+        sheet = mountQuickSheet(root, view, current, (index) => {
+            sheet?.close();
+            void jumpTo(hubJump(slots, index, viewHeight(), uiHostInsets(parent).top));
+        }, () => { sheet = null; });
+    };
+
+    const draw = (): void => {
+        const host = uiHostSize(parent);
+        if (!alive || host.width <= 0 || host.height <= 0) return;
+        const anchor: HubAnchor | null = slots.length > 0 ? hubAnchorOf(slots, offsetNow(), viewHeightDrawn) : null;
+        finishJump(false);
+        sheet?.close();
+        uiPlace(root, { x: 0, y: 0, w: host.width, h: host.height });
+        viewHeightDrawn = host.height;
+        side = host.width > host.height ? 'landscape' : 'portrait';
+        const oldIds = ids;
+        slots = hubSlots(view.sections, host.width, side);
+        ids = slots.map((slot) => slot.id);
+
+        sections.forEach((nodes) => { nodes.loading?.(); nodes.root.destroy(); });
+        uiScrollSize(list, { x: 0, y: 0, w: host.width, h: host.height }, hubLength(slots));
+        sections = view.sections.map((section, i) => buildSection(list, section, slots[i], host.width, side, ports, emit));
+
+        const insets = uiHostInsets(parent);
+        const px = uiPx;
+        const low = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.gap + UI_KIT.touch / 2);
+        const buttonW = px(88);
+        const edge = px(12);
+        back ??= mountUiButton(root, { id: 'hub.back', role: 'secondary', text: T.back }, () => emit({ type: 'back' }));
+        back.place(-host.width / 2 + insets.left + edge + buttonW / 2, low, buttonW);
+        quick ??= mountUiButton(root, { id: 'hub.quick', role: 'secondary', text: T.quick }, openQuick);
+        quick.update({ id: 'hub.quick', role: 'secondary', text: T.quick, badge: view.sections.some(hubHasBadge) ? { kind: 'dot' } : undefined });
+        quick.place(host.width / 2 - insets.right - edge - buttonW / 2, low, buttonW);
+        quick.node.active = view.sections.length > 1;
+
+        if (slots.length === 0) { releaseUnused(new Set()); return; }
+        const opening = Math.max(0, ids.indexOf(view.openAt ?? ids[0]));
+        const offset = anchor ? hubRestore(slots, host.height, anchor, oldIds) : hubJump(slots, opening, host.height, insets.top);
+        list.scroll.scrollToOffset?.(new Vec2(0, offset), 0);
+        const before = anchor?.section;
+        current = ids.indexOf(before ?? '');
+        follow();
+        turnBubbles();
+    };
+
+    list.node.on(UI_SCROLLING, follow);
+    const destroy = uiLifetime(parent, root, draw, () => {
+        alive = false;
+        finishJump(false);
+        Tween.stopAllByTarget(bubbleClock);
+        sheet?.close();
+        sections.forEach((nodes) => nodes.loading?.());
+        for (const [id, frame] of frames) if (frame !== undefined) ports.art.release(id, owner);
+        frames.clear();
+        back?.destroy();
+        quick?.destroy();
+    });
+    draw();
+
+    return {
+        update: (next) => {
+            // 換了據點就從頭開始，不沿用位置
+            if (next.key !== view.key) { slots = []; ids = []; current = -1; announced = null; }
+            view = next;
+            draw();
+        },
+        scrollTo: (target) => {
+            const index = view.sections.findIndex((section) => ('section' in target
+                ? section.id === target.section : section.entrances.some((entrance) => entrance.id === target.entrance)));
+            if (!alive || index < 0) return Promise.resolve(false);
+            const hit = 'entrance' in target ? view.sections[index].entrances.find((entrance) => entrance.id === target.entrance)?.hit[side] : undefined;
+            return jumpTo(hubJump(slots, index, viewHeight(), uiHostInsets(parent).top, hit ? hit.y + hit.height / 2 : undefined));
+        },
+        setPaused: (next) => { paused = next; turnBubbles(); },
+        destroy,
+    };
+}
+
+function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, width: number, side: HubOrientation, ports: HubPorts, emit: (event: HubEvent) => void): SectionNodes {
+    const px = uiPx;
+    const { height } = slot;
+    const root = uiNode(list.content, `HubSection:${section.id}`);
+    uiPlace(root, { x: 0, y: -slot.top - height / 2, w: width, h: height });
+    const base = uiNode(root, 'Base').addComponent(Graphics);
+    base.fillColor = BASE;
+    base.rect(-width / 2, -height / 2, width, height);
+    base.fill();
+    const title = uiLabel(root, 'Title');
+    uiWrite(title, uiString(section.title), { x: 0, y: height * 0.2, w: width - px(48), h: px(32) }, 20);
+    uiInk(title, 'porcelain');
+
+    const art = uiNode(root, 'Art').addComponent(Sprite);
+    art.sizeMode = Sprite.SizeMode.CUSTOM;
+    art.node.active = false;
+
+    const over = uiNode(root, 'Over').addComponent(Graphics);
+    const step = px(FADE_CSS) / FADE_STEPS;
+    for (let i = 0; i < FADE_STEPS; i++) {
+        over.fillColor = new Color(BASE.r, BASE.g, BASE.b, Math.round(255 * (1 - (i + 0.5) / FADE_STEPS)));
+        over.rect(-width / 2, height / 2 - step * (i + 1), width, step);
+        over.rect(-width / 2, -height / 2 + step * i, width, step);
+        over.fill();
+    }
+    if (section.gate?.kind === 'locked') {
+        over.fillColor = DIM;
+        over.rect(-width / 2, -height / 2, width, height);
+        over.fill();
+    }
+
+    const bubbles: Node[] = [];
+    for (const person of section.people ?? []) {
+        const at = hubPoint(person.at[side], width, height);
+        const tall = Math.max(px(UI_KIT.touch), person.height * height);
+        const spot = uiNode(root, `Person:${person.id}`);
+        uiPlace(spot, { x: at.x, y: at.y + tall / 2, w: tall * 0.6, h: tall });
+        const body = uiNode(spot, 'Body');
+        uiPlace(body, { x: 0, y: 0, w: tall * 0.6, h: tall });
+        body.setScale(person.facing === 'left' ? -1 : 1, 1, 1);
+        ports.showPerson(body, person.generalId);
+        uiPress(spot, { tap: () => emit({ type: 'person', section: section.id, person: person.id }), longPress: () => undefined, wantsLongPress: () => false });
+        if (person.bubble) bubbles.push(buildBubble(root, uiString(person.bubble), at.x, at.y + tall, width));
+    }
+
+    for (const entrance of section.entrances) buildEntrance(root, section, entrance, width, height, side, emit);
+    // 氣泡浮在掛牌上面，但不擋點擊
+    bubbles.forEach((bubble) => bubble.setSiblingIndex(root.children.length - 1));
+    return { root, art, bubbles, loading: null };
+}
+
+function buildBubble(root: Node, text: string, x: number, y: number, width: number): Node {
+    const px = uiPx;
+    const node = uiNode(root, 'Bubble');
+    const w = Math.min(px(200), px(24 + Array.from(text).length * 14));
+    const lines = Math.ceil((Array.from(text).length * 14) / 176);
+    const h = px(12 + Math.max(1, Math.min(3, lines)) * 19);
+    const limit = (width - w) / 2 - px(8);
+    uiPlace(node, { x: Math.max(-limit, Math.min(limit, x)), y: y + h / 2 + px(4), w, h });
+    const label = uiLabel(node, 'Text');
+    uiWrite(label, text, { x: 0, y: 0, w: w - px(16), h: h - px(6) }, UI_KIT.buttonFont, true);
+    MaterialPlate.attach(node, { kind: 'bubble', material: uiMaterial(root) });
+    uiInk(label, uiMaterial(root), false);
+    node.active = false;
+    return node;
+}
+
+function buildEntrance(root: Node, section: HubSection, entrance: HubEntrance, width: number, height: number, side: HubOrientation, emit: (event: HubEvent) => void): void {
+    const px = uiPx;
+    const lock = hubLock(section, entrance);
+    const box = hubHitBox(entrance.hit[side], width, height, px(UI_KIT.touch));
+    // 節點名與共用按鈕同一套，引導紅框找得到
+    const node = uiNode(root, `UiButton:${entrance.id}`);
+    uiPlace(node, box);
+    const tap = (): void => emit(lock
+        ? { type: 'locked', section: section.id, entrance: entrance.id, condition: lock.condition }
+        : { type: 'enter', section: section.id, entrance: entrance.id });
+    uiPress(node, { tap, longPress: () => undefined, wantsLongPress: () => false });
+
+    const progress = lock?.progress ? `　${lock.progress.now}/${lock.progress.goal}` : '';
+    const second: UiText | null = lock ? { literal: `${uiString(lock.condition)}${progress}` } : entrance.status?.text ?? null;
+    const titleText = uiString(entrance.title);
+    const secondText = second ? uiString(second) : '';
+    const chars = Math.max(Array.from(titleText).length * 16, Array.from(secondText).length * 12);
+    const w = Math.min(width - px(24), px(Math.max(88, Math.min(220, chars + 44))));
+    const h = px(second ? 52 : 40);
+    const wanted = entrance.sign ? hubPoint(entrance.sign[side], width, height) : { x: box.x, y: box.y - box.h / 2 + h / 2 };
+    const fit = (value: number, limit: number): number => Math.max(-limit, Math.min(limit, value));
+    const sign = uiNode(node, 'Sign');
+    // 不能超出這一段
+    uiPlace(sign, { x: fit(wanted.x, (width - w) / 2 - px(8)) - box.x, y: fit(wanted.y, (height - h) / 2 - px(8)) - box.y, w, h });
+    // 掛牌可能掛在可按範圍外，自己也要接；不往上傳才不會發兩次
+    uiPress(sign, { tap, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
+    const title = uiLabel(sign, 'Title');
+    const detail = uiLabel(sign, 'Detail');
+    const mark = uiNode(sign, 'Lock').addComponent(Graphics);
+    const lead = lock ? px(18) : 0;
+    uiWrite(title, titleText, { x: lead / 2, y: second ? px(9) : 0, w: w - px(24) - lead, h: px(22) }, UI_KIT.bodyFont);
+    uiWrite(detail, secondText, { x: 0, y: px(-11), w: w - px(20), h: px(18) }, UI_KIT.tagFont);
+    if (lock) {
+        mark.node.setPosition(-w / 2 + px(20), px(9), 0);
+        uiDrawLock(mark, px(14));
+    }
+    const material = uiMaterial(node);
+    const ready = !lock && entrance.status?.tone === 'ready';
+    MaterialPlate.attach(sign, { kind: ready ? 'main' : 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge'] });
+    if (!lock && entrance.status?.tone === 'busy') detail.node.addComponent(UIOpacity).opacity = 170;
+    if (entrance.badge) drawBadge(sign, entrance.badge, w / 2 - px(4), h / 2 - px(4));
+}
+
+function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
+    const size = uiPx(badge.kind === 'count' ? 20 : 10);
+    const dot = uiNode(parent, 'Badge').addComponent(Graphics);
+    uiPlace(dot.node, { x, y, w: size, h: size });
+    dot.fillColor = ALERT;
+    dot.circle(0, 0, size / 2);
+    dot.fill();
+    if (badge.kind !== 'count') return;
+    const label: Label = uiLabel(dot.node, 'Count');
+    uiWrite(label, uiBadgeText(badge.value), { x: 0, y: 0, w: size, h: size }, UI_KIT.tagFont);
+    label.color = UI_WHITE;
+}
+
+/** 右下「速往」按開的清單；點旁邊收起 */
+function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (index: number) => void, onClosed: () => void): { node: Node; close: () => void } {
+    const px = uiPx;
+    const host = uiHostSize(root);
+    const insets = uiHostInsets(root);
+    const layer = uiNode(root, 'QuickSheet');
+    uiPlace(layer, { x: 0, y: 0, w: host.width, h: host.height });
+    layer.addComponent(BlockInputEvents);
+    const rowH = px(UI_KIT.touch + 6);
+    const w = px(200);
+    const pad = px(UI_KIT.corner);
+    const bottom = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.touch + UI_KIT.gap * 2);
+    const room = host.height / 2 - insets.top - px(12) - bottom;
+    const h = Math.min(room, view.sections.length * rowH + pad * 2);
+    const panel = uiNode(layer, 'Panel');
+    uiPlace(panel, { x: host.width / 2 - insets.right - px(12) - w / 2, y: bottom + h / 2, w, h });
+    panel.addComponent(BlockInputEvents);
+    const list = uiScroll(panel, 'List');
+    uiScrollSize(list, { x: 0, y: 0, w: w - pad, h: h - pad * 2 }, view.sections.length * rowH);
+    MaterialPlate.attach(panel, { kind: 'panel', material: uiMaterial(root), keep: ['List'] });
+    const rows = view.sections.map((section, i) => {
+        const button = mountUiButton(list.content, {
+            id: `hub.quick.${section.id}`, role: 'tertiary', text: section.title, selected: i === current,
+            badge: hubHasBadge(section) ? { kind: 'dot' } : undefined,
+        }, () => onPick(i));
+        button.place(0, -(i + 0.5) * rowH, w - pad - px(12));
+        return button;
+    });
+    let open = true;
+    const close = (): void => {
+        if (!open) return;
+        open = false;
+        rows.forEach((row) => row.destroy());
+        if (layer.isValid) layer.destroy();
+        onClosed();
+    };
+    layer.on(Node.EventType.TOUCH_END, close);
+    panel.on(Node.EventType.TOUCH_END, (touch?: { propagationStopped: boolean }) => { if (touch) touch.propagationStopped = true; });
+    return { node: layer, close };
+}
+
+/** 裁切模式不能沒有圖，先退回一般模式再拿掉 */
+function clearArt(art: Sprite): void {
+    art.type = Sprite.Type.SIMPLE;
+    art.spriteFrame = null;
+}
+
+/** 資源管理器定案前的轉接：代號轉路徑由畫面給，用標籤歸還 */
+export function resourceHubArt(pathOf: (artId: string) => string): HubArtPort {
+    const tagOf = (artId: string, owner: string): string => `${owner}|${artId}`;
+    return {
+        acquire: (artId, owner) => services().resource
+            .loadSpriteFrame(pathOf(artId), { tags: [tagOf(artId, owner)], preferTextureFallback: true }).catch(() => null),
+        release: (artId, owner) => services().resource.releaseByTag(tagOf(artId, owner)),
+    };
+}

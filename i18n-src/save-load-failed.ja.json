@@ -1,0 +1,12 @@
+{
+  "ui.save_apply_failed.title": "同期に失敗",
+  "ui.save_apply_failed.body": "新しい進行を反映できず、保存停止中。\n再試行を。直らなければ再起動を。",
+  "ui.save_load_failed.title": "読込に失敗",
+  "ui.save_load_failed.body": "進行データは残っていますが読めません。\n再試行を。直らなければ再起動を。",
+  "ui.save_load_failed.retry": "再試行",
+  "ui.save_load_failed.restart": "最初から",
+  "ui.save_load_failed.confirm_title": "最初からにしますか？",
+  "ui.save_load_failed.confirm_body": "読めない進行はゲーム内で復元できません。\n元データは別に保存します。",
+  "ui.save_load_failed.confirm_ok": "最初から始める",
+  "ui.save_load_failed.confirm_title_done": "再起動してください"
+}

@@ -1,0 +1,26 @@
+{
+  "task": "save-restore-again-1226",
+  "requests": [
+    {
+      "key": "save.restore.again.title",
+      "zhTW": "真的要還原嗎？",
+      "screen": "save-restart",
+      "maxWidth": 14,
+      "note": "還原上一局的二次確認"
+    },
+    {
+      "key": "save.restore.again.body",
+      "zhTW": "現在這局會先另存一份，再換成上一局。",
+      "screen": "save-restart",
+      "maxWidth": 40,
+      "note": "還原上一局的二次確認"
+    },
+    {
+      "key": "save.restore.again.ok",
+      "zhTW": "還原",
+      "screen": "save-restart",
+      "maxWidth": 6,
+      "note": "還原上一局的二次確認"
+    }
+  ]
+}

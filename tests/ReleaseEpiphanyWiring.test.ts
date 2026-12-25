@@ -12,6 +12,8 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { acceptEpiphanyYes, EPIPHANY_ARM_MS } from '../assets/scripts/ui/coreux/EpiphanyCardGuard';
+import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
 import { settleEpiphanyOffer } from '../assets/scripts/ui/core/PrisonerEpiphanyAsk';
 import { epiphanyCardScreen } from '../assets/scripts/ui/coreux/EpiphanyCardLayout';
 import { epiphanyCardText } from '../assets/scripts/ui/coreux/EpiphanyCardText';
@@ -147,6 +149,37 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
         }
     });
 
+    suite.test('放走後先出結果頁：詢問窗沒回答時 confirm 已完成、沒扣錢；回「學」才扣一次', async () => {
+        const session = await askSession();
+        const spent: number[] = [];
+        let answer: (learn: boolean) => void = () => undefined;
+        const controller = new PrisonerDisposalController({
+            session,
+            wallet: { gold: () => 800, spendGold: (n) => { spent.push(n); return true; } },
+            askEpiphany: () => new Promise<boolean>((resolve) => { answer = resolve; }),
+        });
+        controller.open();
+        controller.select('release');
+        const resolution = await controller.confirm();
+        assert.isTrue(!!resolution?.released);
+        assert.equals('result', controller.phase);
+        assert.equals(0, spent.length);
+        answer(true);
+        await controller.whenEpiphanySettled();
+        assert.equals('500', spent.join(','));
+    });
+
+    suite.test('防誤扣：小卡沒開、剛跳出、被蓋住時按「學」不算', () => {
+        assert.isFalse(acceptEpiphanyYes(null, 5000, true));
+        assert.isFalse(acceptEpiphanyYes(1000, 1000 + EPIPHANY_ARM_MS - 1, true));
+        assert.isFalse(acceptEpiphanyYes(1000, 9000, false));
+        assert.isTrue(acceptEpiphanyYes(1000, 1000 + EPIPHANY_ARM_MS, true));
+        const fs = require('fs'); const path = require('path');
+        const page = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/coreux/EpiphanyCardPage.ts'), 'utf8');
+        assert.contains(page, 'acceptEpiphanyYes(this._shownAt, Date.now(), this._onTop())');
+        assert.contains(page, 'director.on(Director.EVENT_BEFORE_DRAW, this._raise, this)');
+    });
+
     suite.test('LobbyScene 接了頓悟小卡：放走流程傳 askEpiphany', () => {
         const fs = require('fs'); const path = require('path');
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
@@ -170,6 +203,12 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
         assert.equals(0, poor?.goldSpent);
         const small = await (await make(9)).resolvePrisoner('foe', 'release', { gold: 9999 });
         assert.equals(undefined, small?.epiphany);
+    });
+
+    suite.test('LobbyScene：頓悟回答完會重畫俘虜頁', () => {
+        const fs = require('fs'); const path = require('path');
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.contains(src, 'void prisoner.whenEpiphanySettled().then(() => this._refreshPrisonerPopup());');
     });
 
     return suite;

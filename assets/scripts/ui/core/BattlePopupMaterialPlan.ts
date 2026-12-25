@@ -12,6 +12,16 @@ export interface PopupPlate {
     parent?: boolean;
     kind: MaterialKind;
     keep?: readonly string[];
+    /** Text to the right of this button; it takes the button's place while the button is hidden */
+    noteId?: string;
+}
+
+/** Gap between a button and the text beside it */
+export const POPUP_NOTE_GAP = 24;
+
+/** Left margin of the text beside a button */
+export function popupNoteLeft(buttonLeft: number, buttonWidth: number, buttonShown: boolean): number {
+    return buttonShown ? buttonLeft + buttonWidth + POPUP_NOTE_GAP : buttonLeft;
 }
 
 const button = (id: string, kind: 'main' | 'sub'): PopupPlate => ({ id, kind });
@@ -32,7 +42,7 @@ export const SCOUT_PLATES: readonly PopupPlate[] = [
     },
     button('btnScoutSortie', 'main'),
     button('btnScoutCancel', 'sub'),
-    button('btnScoutAutofill', 'sub'),
+    { ...button('btnScoutAutofill', 'sub'), noteId: 'scoutAutofillNote' },
     { id: 'scoutConfirmBox', kind: 'panel', keep: ['BtnScoutConfirmNo', 'BtnScoutConfirmYes'] },
     button('btnScoutConfirmNo', 'sub'),
 ];

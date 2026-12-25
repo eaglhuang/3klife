@@ -397,6 +397,18 @@ export class BattleCombatResolver {
     return Math.abs(generalDepth - unit.depth) === 1;
   }
 
+  /**
+   * 槍兵攔截（使用者 12/26 裁決）：騎兵停在槍兵攔截範圍內時挨一次普通攻擊，傷害、命中照一般規則。
+   * arrived＝這回合剛被攔下，才播演出和戰報；原地續挨打不重複播。
+   */
+  public resolvePikeIntercept(pike: TroopUnit, cavalry: TroopUnit, arrived: boolean, svc: ReturnType<typeof services>): void {
+    if (arrived) {
+      svc.event.emit(EVENT_NAMES.TroopCounterTriggered, { mechanic: 'PIKE_INTERCEPT', attackerId: cavalry.id, defenderId: pike.id });
+      svc.event.emit(EVENT_NAMES.TroopCounterLine, '【攔截】槍兵舉槍，騎兵被迫停下！');
+    }
+    this.resolveHit(pike, cavalry, svc);
+  }
+
   private resolveHit(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
     this.context.refreshKinAura?.();
     const tacticBehavior = resolveBattleTacticBehavior(this.context.state.battleTactic);

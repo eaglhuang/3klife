@@ -27,7 +27,9 @@ export const SEASON_DIGEST_TEXTS = Object.freeze({
 /** 翻譯管理員補入四語系前的新文案（走 i18n-requests/post-battle-quiet-gate-1216.json；缺譯時退回中文原文） */
 export const SEASON_DIGEST_PENDING_TEXTS = Object.freeze({
     daily: { key: 'ui.season_digest.daily', fallback: '三國日報（{0}）已備好，點「去看看」翻開晨報。' },
-    offer: { key: 'ui.season_digest.offer', fallback: '紅顏來信一封，點「去看看」拆開看看。' }
+    offer: { key: 'ui.season_digest.offer', fallback: '紅顏來信一封，點「去看看」拆開看看。' },
+    report: { key: 'ui.season_digest.report', fallback: '【季度戰報】{0}\n{1}' },
+    news: { key: 'ui.season_digest.news', fallback: '【三國小報】{0}\n{1}' }
 });
 
 export function digestText(lookup: DigestTextLookup | undefined, entry: DigestEntry, ...args: string[]): string {
@@ -67,6 +69,8 @@ export function buildDigestRows(
                     ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS.daily, a)
                     : note.kind === 'offer'
                         ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS.offer)
+                    : note.kind === 'report' || note.kind === 'news'
+                        ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS[note.kind], a, b).trimEnd()
                 : b.length > 0
                     ? digestText(lookup, SEASON_DIGEST_TEXTS.chronicleEncounter, a, b, c)
                     : digestText(lookup, SEASON_DIGEST_TEXTS.chroniclePlain, a);
@@ -75,7 +79,7 @@ export function buildDigestRows(
                 kindLabel: digestText(lookup, SEASON_DIGEST_TEXTS.kind),
                 text,
                 unread: !note.read,
-                canOpen: note.kind === 'daily' || note.kind === 'offer' || (note.kind === 'chronicle' && encounterOpen(note)),
+                canOpen: note.kind === 'daily' || note.kind === 'offer' || ((note.kind === 'chronicle' || note.kind === 'report' || note.kind === 'news') && encounterOpen(note)),
                 openLabel: digestText(lookup, SEASON_DIGEST_TEXTS.open),
                 ackLabel: digestText(lookup, SEASON_DIGEST_TEXTS.ack),
             };

@@ -12,13 +12,14 @@ import { I18nSystem } from "../systems/I18nSystem";
 import { MemoryManager } from "../systems/MemoryManager";
 import { PoolSystem } from "../systems/PoolSystem";
 import { ResourceManager } from "../systems/ResourceManager";
+import { wireResourceHub } from "../systems/ResourceFinalBackend";
 import { ActionSystem } from "../systems/ActionSystem";
 import { NpcDialogueService } from "../services/NpcDialogueService";
 import { BattleSystem } from "../systems/BattleSystem";
 import { NetworkService } from "../systems/NetworkService";
 import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
 import type { SaveSyncOutcome } from "../systems/SyncManager";
-import { CloudSaveSync } from "./CloudSaveSync";
+import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
 import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
@@ -60,7 +61,7 @@ import { buildFactorDictionary, FactorDictionary } from "../systems/FactorInheri
 import type { ChildUltimateDefinition } from "../systems/ChildUltimateAwaken";
 import { parseNpcFriendMentors } from "../systems/NpcFriendMentor";
 import type { PersonRegistryData } from "../models/PersonRegistry";
-import { DataStorageAdapter } from "../storage/DataStorageAdapter";
+import { DataStorageAdapter, GuardedStorageAdapter } from "../storage/DataStorageAdapter";
 import { PrefixedStorageAdapter } from "../storage/QaSaveSlot";
 import { IndexedDbAdapter } from "../storage/IndexedDbAdapter";
 import { MemoryStorageAdapter } from "../storage/MemoryStorageAdapter";
@@ -268,6 +269,8 @@ export class ServiceLoader {
      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
      */
     public initialize(hostNode?: Node): void {
+        // 放最前面：LoginScene 先不帶節點初始化過，之後的呼叫會提早返回。只有帶節點（遊戲場景）才接，且只接一次
+        if (hostNode) wireResourceHub(this.resource);
         if (this.initialized) {
             // 第一次初始化可能沒帶節點（或宿主已隨場景銷毀）；之後任何帶節點的呼叫都能把音源補掛回來
             if (hostNode && !this.audio.isReady()) this.audio.setup(hostNode);
@@ -431,7 +434,7 @@ export class ServiceLoader {
         const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
-        }, lifeHeldBackRoots);
+        }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
         // 生活圈結親生子旗標（PROG-2-12616）與事件紀錄旗標（lifeStory、lifeGossip）各自關閉時，對應欄位只留本機；兩者取聯集
         this.sync.setHeldBackRoots(lifeHeldBackRoots);
         this.cloudSave = cloud;
@@ -483,6 +486,8 @@ export class ServiceLoader {
             clientVersion: GAME_VERSION_LABEL,
             storage,
             outbox,
+            writable: () => this.saveService?.writable() ?? Promise.resolve(true),
+            blocked: () => this.saveService?.saveBlocked ?? false,
         });
     }
 
@@ -509,6 +514,21 @@ export class ServiceLoader {
         return this.saveService?.reattachedFromSwap() ?? false;
     }
 
+    /** 存檔是否暫停中（畫面端常駐提示用） */
+    public get saveBlocked(): boolean {
+        return this.saveService?.saveBlocked ?? false;
+    }
+
+    /** 暫停原因是另一個分頁有較新的進度（提示字要請玩家重新整理） */
+    public get saveStaleTab(): boolean {
+        return this.saveService?.staleTab ?? false;
+    }
+
+    /** 讀不出舊檔、玩家二次確認重新開始（見 PlayerSaveService.abandonUnreadableSave） */
+    public async abandonUnreadableSave(): Promise<boolean> {
+        return (await this.saveService?.abandonUnreadableSave()) ?? false;
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
@@ -518,6 +538,9 @@ export class ServiceLoader {
         this.commandOutbox = outbox;
         const saveService = new PlayerSaveService(storageAdapter);
         this.saveService = saveService;
+        // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫
+        PlayerRosterService.setWriteBlock(() => saveService.rosterBlocked);
+        this.sync.setWriteGate(() => saveService.writable());
         const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         // 遊戲伺服器（PROG-2-12501）：只有正式存檔才連；種子池交給本機 adapter，擲骰取伺服器預發種子
         this.serverLink = this.createServerLink(outbox);
@@ -659,9 +682,9 @@ export class ServiceLoader {
         // 劇情 base（PROG-2-9208）：劇本設定與旗標、已看、打斷佇列存在 GameSession
         this.localApi.setStoryConfig(this.storyConfig);
         this.localApi.setStoryAuthority(this.session.storyAuthority());
-        this.session.setSaveService(new ApiSaveGateway(this.localApi.api));
+        this.session.setSaveService(new ApiSaveGateway(this.localApi.api, saveService));
         // 退役 / 死亡歸檔 / 季結排程與存檔共用同一個儲存後端（key 不同，不會互蓋）
-        this.legacy = new LegacyService(storageAdapter);
+        this.legacy = new LegacyService(new GuardedStorageAdapter(storageAdapter, () => saveService.writable()));
         this.session.setLifecycle(this.legacy);
     }
 

@@ -71,8 +71,8 @@ function wideEventScreen(
     const label = (text: string, size: number, rect: UxRect, tint: string = SKIN.ink): void => {
         out.push({ k: 'text', text, size: fitLine(text, size, rect.w), color: 'ink', tint, bold: true, align: 'center', ...rect });
     };
-    if (view.kicker) label(view.kicker, 16, { x: head.x + 14, y: head.y + 3, w: head.w - 28, h: 18 }, SKIN.tealDeep);
-    label(view.title, 24, { x: head.x + 14, y: head.y + 22, w: head.w - 28, h: 30 });
+    if (view.kicker) label(view.kicker, 16, { x: head.x + 14, y: head.y + 2, w: head.w - 28, h: 20 }, SKIN.tealDeep);
+    label(view.title, 24, { x: head.x + 14, y: head.y + 23, w: head.w - 28, h: 30 });
     const bottom = left.y + left.h;
 
     /** 情境卡：放在指定欄，高度最多 avail；回傳卡高 */
