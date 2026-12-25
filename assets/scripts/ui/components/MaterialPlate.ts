@@ -7,13 +7,16 @@
  */
 import { _decorator, Button, Color, Component, Graphics, Label, Layout, Node, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import {
-    isBoardKind, layoutMaterialSprite, MaterialBoardKind, materialBoardSkin, MaterialKind, MaterialState, materialInk, resolveMaterialScope,
+    isBoardKind, layoutMaterialSprite, MaterialBoardKind, materialBoardSkin, MaterialKind, MaterialState, materialInk, materialRim, resolveMaterialScope,
 } from '../core/MaterialPlateLogic';
 import { hidePremiumBackground } from '../core/PremiumPageSkin';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { PremiumKit, premiumSprite } from './PremiumKit';
 
 const { ccclass } = _decorator;
+
+/** Design units, about 1 css px */
+const RIM_WIDTH = 3;
 
 export const MATERIAL_PLATE_NODE = 'MaterialPlate';
 /** Drawn plates (info, bubble, bare) live in their own node. */
@@ -99,7 +102,8 @@ export class MaterialPlate extends Component {
         this._layout();
 
         const ink = materialInk(spec, kind, state);
-        this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY);
+        const rim = materialRim(ink, kind);
+        this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY, rim ? hexColor(rim) : null);
     }
 
     /** A skin component on a node that was never active adds its Graphics only now: hide it again. */
@@ -177,14 +181,15 @@ export class MaterialPlate extends Component {
         }
     }
 
-    private _engrave(node: Node, color: Color, shadow: Color, shadowY: number): void {
+    private _engrave(node: Node, color: Color, shadow: Color, shadowY: number, rim: Color | null = null): void {
         const label = node.getComponent(Label);
         if (label) {
             const mode = Label.CacheMode;
             if (mode && label.cacheMode === mode.CHAR) label.cacheMode = mode.NONE;
             label.color = color;
             label.isBold = true;
-            label.enableOutline = false;
+            label.enableOutline = rim !== null;
+            if (rim) { label.outlineColor = rim; label.outlineWidth = RIM_WIDTH; }
             label.enableShadow = true;
             label.shadowColor = shadow;
             label.shadowOffset = new Vec2(0, shadowY);
@@ -193,7 +198,7 @@ export class MaterialPlate extends Component {
         if (this._opts.ink?.includes(node.name)) tint(node, color);
         for (const child of node.children) {
             if (child.name !== MATERIAL_PLATE_NODE && child.name !== MATERIAL_BOARD_NODE && !this._opts.keep?.includes(child.name)) {
-                this._engrave(child, color, shadow, shadowY);
+                this._engrave(child, color, shadow, shadowY, rim);
             }
         }
     }

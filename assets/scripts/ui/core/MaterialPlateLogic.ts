@@ -96,6 +96,12 @@ export function materialInk(spec: MaterialSpec, kind: MaterialKind, state: Mater
     return state === 'disabled' ? spec.disabledInk : spec.inks[kind];
 }
 
+/** Light words on a mid-tone main plate need a dark rim to read; dark words do not */
+export function materialRim(ink: MaterialInk, kind: MaterialKind): string | null {
+    const light = [1, 3, 5].every((at) => parseInt(ink.color.slice(at, at + 2), 16) > 200);
+    return kind === 'main' && light ? ink.shadow : null;
+}
+
 export interface MaterialSpriteLayout {
     /** Uniform node scale of the sprite. */
     scale: number;
