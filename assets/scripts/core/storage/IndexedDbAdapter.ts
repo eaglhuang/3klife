@@ -93,6 +93,30 @@ export class IndexedDbAdapter extends DataStorageAdapter {
     return committed(store.transaction, store.put({ key, value }));
   }
 
+  /** 比對與寫入在同一個 readwrite 交易裡：另一個分頁插不進兩者之間，失敗則整批不寫 */
+  override async setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+    const store = this._getStore(STORE_KV, 'readwrite');
+    const transaction = store.transaction;
+    return new Promise<boolean>((resolve, reject) => {
+      let matched = false;
+      let thrown: unknown = null;
+      const guard = store.get(guardKey);
+      transaction.oncomplete = () => resolve(matched);
+      transaction.onerror = () => reject(thrown ?? transaction.error ?? guard.error);
+      transaction.onabort = () => reject(thrown ?? transaction.error ?? guard.error);
+      guard.onsuccess = () => {
+        if (!matches(guard.result?.value ?? null)) return;
+        matched = true;
+        try {
+          for (const [key, value] of entries) store.put({ key, value });
+        } catch (error) {
+          thrown = error;
+          transaction.abort();
+        }
+      };
+    });
+  }
+
   async delete(key: string): Promise<void> {
     const store = this._getStore(STORE_KV, 'readwrite');
     return committed(store.transaction, store.delete(key));

@@ -186,5 +186,23 @@ export function createPrisonerDisposalSuite(): TestSuite {
         }
     });
 
+    suite.test('連按兩次：2 名俘虜只處置 1 名，忙碌中不能換人、改選、送禮', async () => {
+        const { c, calls, prison } = rig();
+        c.select('release');
+        const first = c.confirm();
+        const second = c.confirm();
+        assert.isFalse(c.select('imprison'));
+        c.cycle(1);
+        assert.equals(null, await c.gift());
+        assert.equals(null, await second);
+        assert.isTrue(!!(await first));
+        assert.equals('release', calls.join(','));
+        assert.equals(1, prison.pending.length);
+        assert.isTrue(c.next());
+        assert.isTrue(c.select('release'), '處理完就解除忙碌');
+        assert.isTrue(!!(await c.confirm()));
+        assert.equals(0, prison.pending.length);
+    });
+
     return suite;
 }

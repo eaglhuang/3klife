@@ -172,7 +172,8 @@ function wideScreen(width: number, height: number, view: Readonly<AcademyFinalAl
     d.body(`${view.ougiTitle}：${view.ougiText}`, 16, { x: left.x + 8, y: ougiY + 2, w: left.w - 16, h: ougiH });
     d.body(view.note, 16, { x: left.x + 8, y: noteY, w: left.w - 16, h: noteH - 2 }, view.warning ? WARN : SKIN.ink, view.warning);
 
-    const tap = 44;
+    // 邏輯高 375 對的是整支手機；扣掉瀏海安全區後畫布約 354，取 48 才仍有 44 css
+    const tap = Math.max(44, Math.min(48, (right.h - 5) / 6));
     const buttonsY = right.y + right.h - tap;
     const rowsH = buttonsY - 5 - right.y;
     const rowH = rowsH / 5;

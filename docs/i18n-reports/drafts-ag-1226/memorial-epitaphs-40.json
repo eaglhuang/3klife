@@ -1,0 +1,357 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "illness": {
+   "name": {
+    "zhTW": "病故",
+    "zh-CN": "病故",
+    "en": "Illness",
+    "ja": "病没"
+   }
+  },
+  "ep_ill_01": {
+   "text": {
+    "zhTW": "{a}與{b}曾於{metSeason}相識，一路走到{bondLine}。後來{dead}染恙臥床，終究沒能熬過{deathSeason}那場久病；石碑不記功過，只留當年共飲的那杯溫酒。",
+    "zh-CN": "{a}与{b}于{metSeason}相识，一路走到{bondLine}。后来{dead}染恙卧床，终究没能熬过{deathSeason}那场久病；石碑不记功过，只留当年共饮的那杯温酒。",
+    "en": "{a} and {b} met in {metSeason} and came as far as {bondLine}. Then {dead} fell ill, and that long sickness in {deathSeason} was the last. No deeds are carved here, only one warm cup they shared.",
+    "ja": "{a}と{b}は{metSeason}に出会い、{bondLine}の絆に至った。やがて{dead}は病に伏し、{deathSeason}の長患いを越えられなかった。碑は功罪を記さず、共に酌んだ温かな一杯だけを残す。"
+   }
+  },
+  "ep_ill_02": {
+   "text": {
+    "zhTW": "藥香散去之後，{place}的院子便安靜了許多。{dead}於{deathSeason}因病辭世，昔日與對方並肩的日子，都被穩穩刻進這方青石裡。",
+    "zh-CN": "药香散去之后，{place}的院子便安静了许多。{dead}于{deathSeason}因病辞世，昔日并肩的日子，都被稳稳刻进这方青石里。",
+    "en": "The scent of medicine has faded, and the courtyard at {place} is quiet now. {dead} died of illness in {deathSeason}. The days spent side by side rest in this stone.",
+    "ja": "薬の香りが消え、{place}の庭はすっかり静かになった。{dead}は{deathSeason}に病で世を去った。並んで過ごした日々は、この青石に刻まれている。"
+   }
+  },
+  "ep_ill_03": {
+   "text": {
+    "zhTW": "自{metSeason}初遇以來，{a}與{b}始終相伴。可惜纏綿病榻擋住了往後的路，{dead}於{deathSeason}安然歇下，再也不用替藥碗皺眉。",
+    "zh-CN": "自{metSeason}初遇以来，{a}与{b}始终相伴。可惜缠绵病榻挡住了往后的路，{dead}于{deathSeason}安然歇下，再也不用对着药碗皱眉了。",
+    "en": "Since {metSeason}, {a} and {b} were never far apart. A long illness barred the road ahead. In {deathSeason}, {dead} went to rest, with no more bitter bowls to frown at.",
+    "ja": "{metSeason}に出会ってから、{a}と{b}はいつも共にいた。長い病が行く手を阻み、{dead}は{deathSeason}に静かに眠った。もう薬椀に顔をしかめることもない。"
+   }
+  },
+  "ep_ill_04": {
+   "text": {
+    "zhTW": "這一回沒能等到康復之日。{dead}在{deathSeason}病逝，留下這座不大的石碑，記著{a}與{b}曾經一起走過的每一段晴雨。",
+    "zh-CN": "这一回没能等到康复之日。{dead}在{deathSeason}病逝，留下这座不大的石碑，记着{a}与{b}曾经一起走过的每一段晴雨。",
+    "en": "This time, the day of recovery never came. {dead} died in {deathSeason}. This small stone remembers every fair day and rainy one that {a} and {b} walked through.",
+    "ja": "今度ばかりは、快復の日は来なかった。{dead}は{deathSeason}に病没。この小さな碑は、{a}と{b}が共に歩いた晴れと雨を覚えている。"
+   }
+  },
+  "ep_ill_05": {
+   "text": {
+    "zhTW": "燈影照著窗紙，一如兩人過去長談的夜晚。{dead}於{deathSeason}病去，沒有喧鬧，只有一縷清風送走這位{bondLine}的舊友。",
+    "zh-CN": "灯影映着窗纸，一如过去长谈的那些夜晚。{dead}于{deathSeason}病逝，没有喧闹，只有一缕清风送走这位{bondLine}的旧友。",
+    "en": "Lamplight on the paper window, as on nights of long talk. {dead} passed in {deathSeason}. No clamor, only a light wind to see off an old friend bound by {bondLine}.",
+    "ja": "窓紙に灯影が映る。長く語り合った夜のように。{dead}は{deathSeason}に逝った。騒ぐ者はなく、ただ清風が{bondLine}の旧友を見送った。"
+   }
+  },
+  "ep_ill_06": {
+   "text": {
+    "zhTW": "{metSeason}的相遇原本尋常，卻陪著彼此走了這麼遠。{dead}因疾離世於{deathSeason}，往後歲月裡，總有人會在換季時想起對方的囑咐。",
+    "zh-CN": "{metSeason}的相遇原本寻常，却陪着彼此走了这么远。{dead}因病离世于{deathSeason}，往后岁月里，总有人会在换季时想起那些叮嘱。",
+    "en": "A plain meeting in {metSeason} led remarkably far. Illness took {dead} in {deathSeason}. In years to come, at each turn of the seasons, someone will recall those words of care.",
+    "ja": "{metSeason}の何気ない出会いが、こんなにも遠くまで続いた。{dead}は{deathSeason}に病で逝く。季節の変わり目ごとに、あの気遣いの言葉が思い出されるだろう。"
+   }
+  },
+  "ep_ill_07": {
+   "text": {
+    "zhTW": "幾度調養終究未能留住。{dead}在{deathSeason}辭別人世，碑上不寫遺憾，只記這輩子曾有過那樣一段真誠的情分。",
+    "zh-CN": "几度调养终究未能留住。{dead}在{deathSeason}辞别人世，碑上不写遗憾，只记这辈子曾有过那样一段真诚的情分。",
+    "en": "No amount of care could keep them. {dead} left this world in {deathSeason}. The stone records no regrets, only that once there was a true bond.",
+    "ja": "養生を重ねても、引き留められなかった。{dead}は{deathSeason}に旅立った。碑に悔いは記さず、真心の縁があったことだけを記す。"
+   }
+  },
+  "ep_ill_08": {
+   "text": {
+    "zhTW": "湯藥煎乾了最後一碗，屋外的風也恰好輕了下來。{a}與{b}自{metSeason}相知，至此別過，只願另一頭再無病痛。",
+    "zh-CN": "汤药煎干了最后一碗，屋外的风也恰好轻了下来。{a}与{b}自{metSeason}相知，至此别过，只愿另一头再无病痛。",
+    "en": "The last bowl was brewed, and the wind outside grew soft. Friends since {metSeason}, {a} and {b} part here. May there be no pain over there.",
+    "ja": "最後の薬を煎じ終え、外の風も凪いだ。{metSeason}から心を通わせた{a}と{b}は、ここで別れる。彼方に病のなきことを。"
+   }
+  },
+  "ep_ill_09": {
+   "text": {
+    "zhTW": "{dead}於{deathSeason}染病身故，生前放不下的瑣事如今都已輕省。這座碑立在安靜處，偶爾來坐坐便好，不必多言。",
+    "zh-CN": "{dead}于{deathSeason}染病身故，生前放不下的琐事如今都已轻省。这座碑立在安静处，偶尔来坐坐便好，不必多言。",
+    "en": "{dead} died of illness in {deathSeason}. The small worries are all set down now. The stone stands somewhere quiet. Come sit at times; no words needed.",
+    "ja": "{dead}は{deathSeason}に病没。気がかりだった些事も、今は肩から下りた。静かな場所に立つこの碑へ、時折座りに来るだけでいい。"
+   }
+  },
+  "ep_ill_10": {
+   "text": {
+    "zhTW": "一場久病帶走了{dead}，卻帶不走{a}與{b}在{place}留下的足跡。每逢{deathSeason}風起，舊日那盞溫熱的燈彷彿還亮在記憶裡。",
+    "zh-CN": "一场久病带走了{dead}，却带不走{a}与{b}在{place}留下的足迹。每逢{deathSeason}风起，旧日那盏温热的灯仿佛还亮在记忆里。",
+    "en": "Long illness took {dead}, but not the footsteps {a} and {b} left at {place}. When the {deathSeason} wind rises, that warm old lamp still seems to glow.",
+    "ja": "長い病は{dead}を連れ去ったが、{a}と{b}が{place}に残した足跡は消えない。{deathSeason}の風が立つと、あの温かな灯が今も記憶にともる。"
+   }
+  },
+  "age": {
+   "name": {
+    "zhTW": "老死",
+    "zh-CN": "老死",
+    "en": "Old Age",
+    "ja": "天寿"
+   }
+  },
+  "ep_age_01": {
+   "text": {
+    "zhTW": "從{metSeason}一路走至{deathSeason}，兩人已走過大半生光陰。{dead}安詳壽終，這座石碑像一把舊椅子，靜靜留著曾經並坐的溫度。",
+    "zh-CN": "从{metSeason}一路走到{deathSeason}，两人已走过大半生光阴。{dead}安详寿终，这座石碑像一把旧椅子，静静留着曾经并坐的温度。",
+    "en": "From {metSeason} to {deathSeason}, they shared the better part of a life. {dead} died peacefully of old age. Like an old chair, this stone keeps the warmth of sitting side by side.",
+    "ja": "{metSeason}から{deathSeason}まで、二人は人生の大半を共にした。{dead}は安らかに天寿を全うした。古い椅子のような碑に、並んで座ったぬくもりが残る。"
+   }
+  },
+  "ep_age_02": {
+   "text": {
+    "zhTW": "霜髮染白了雙鬢，笑聲卻一如當年清朗。{dead}於{deathSeason}無疾而終，把{a}與{b}這輩子的交情，平平整整地收在了最後一頁。",
+    "zh-CN": "霜发染白了双鬓，笑声却一如当年清朗。{dead}于{deathSeason}无疾而终，把{a}与{b}这辈子的交情，平平整整地收在了最后一页。",
+    "en": "Hair turned to frost, the laughter stayed clear. {dead} slipped away without illness in {deathSeason}, laying the lifelong bond of {a} and {b} smoothly on its last page.",
+    "ja": "鬢に霜が降りても、笑い声は昔のまま澄んでいた。{dead}は{deathSeason}に病もなく逝き、{a}と{b}の生涯の交わりを最後の頁にそっと収めた。"
+   }
+  },
+  "ep_age_03": {
+   "text": {
+    "zhTW": "這一生該走的路大多走過了，該見的人也重逢過幾回。{dead}在{deathSeason}安然合眼，沒有匆忙，像完成了一趟圓滿的遠行。",
+    "zh-CN": "这一生该走的路大多走过了，该见的人也重逢过几回。{dead}在{deathSeason}安然合眼，没有匆忙，像完成了一趟圆满的远行。",
+    "en": "Most roads were walked, and dear faces met again more than once. {dead} closed their eyes in {deathSeason}, unhurried, as if home from a long journey well made.",
+    "ja": "歩くべき道はおおかた歩き、会うべき人にも幾度か再会した。{dead}は{deathSeason}に静かに目を閉じた。長い旅を無事に終えたかのように。"
+   }
+  },
+  "ep_age_04": {
+   "text": {
+    "zhTW": "日光落在石碑的細紋上，安穩而緩慢。{dead}於{deathSeason}享年壽終，昔日{bondLine}的種種，如今聽來都像溫柔的舊故事。",
+    "zh-CN": "日光落在石碑的细纹上，安稳而缓慢。{dead}于{deathSeason}享尽天年，昔日{bondLine}的种种，如今听来都像温柔的旧故事。",
+    "en": "Sunlight moves slowly over the fine grain of the stone. {dead} reached a full age and died in {deathSeason}. The days of {bondLine} now sound like gentle old tales.",
+    "ja": "碑の細かな筋を、日差しがゆっくりとなでる。{dead}は{deathSeason}に天寿を終えた。{bondLine}の日々も、今では優しい昔話のようだ。"
+   }
+  },
+  "ep_age_05": {
+   "text": {
+    "zhTW": "歲月把年輕時的鋒芒磨成了圓潤。{a}與{b}自{metSeason}相守至此，{dead}於{deathSeason}平靜離去，留下的是一屋子平和的念想。",
+    "zh-CN": "岁月把年轻时的锋芒磨成了圆润。{a}与{b}自{metSeason}相守至此，{dead}于{deathSeason}平静离去，留下的是一屋子平和的念想。",
+    "en": "The years wore youth's sharp edges round. {a} and {b} kept together from {metSeason} on. {dead} left calmly in {deathSeason}, and the house is full of peaceful memories.",
+    "ja": "歳月は若き日の角を丸くした。{a}と{b}は{metSeason}から寄り添い、{dead}は{deathSeason}に穏やかに旅立った。家には安らかな面影が満ちている。"
+   }
+  },
+  "ep_age_06": {
+   "text": {
+    "zhTW": "最後一個{deathSeason}格外安靜，{dead}在熟睡裡安然辭世。不必刻意悲傷，能相伴走過這麼長一段歲月，本身已是難得的福氣。",
+    "zh-CN": "最后一个{deathSeason}格外安静，{dead}在熟睡里安然辞世。不必刻意悲伤，能相伴走过这么长一段岁月，本身已是难得的福气。",
+    "en": "The last {deathSeason} was very quiet. {dead} passed away in deep sleep. There is no need to force grief: so many years together was a rare blessing.",
+    "ja": "最後の{deathSeason}はことのほか静かで、{dead}は眠りの中で安らかに逝った。無理に悲しむことはない。長く共に歩めたこと自体が、得難い幸せなのだから。"
+   }
+  },
+  "ep_age_07": {
+   "text": {
+    "zhTW": "庭院裡的樹換了無數回葉子，這份情義卻從未褪色。{dead}壽終正寢於{deathSeason}，碑前常有一杯清茶，敬這場長久的陪伴。",
+    "zh-CN": "庭院里的树换了无数回叶子，这份情义却从未褪色。{dead}寿终正寝于{deathSeason}，碑前常有一杯清茶，敬这场长久的陪伴。",
+    "en": "The courtyard tree changed its leaves countless times; this bond never faded. {dead} died of old age in {deathSeason}. A cup of clear tea often waits here.",
+    "ja": "庭の木は幾度も葉を替えたが、この情は色あせなかった。{dead}は{deathSeason}に天寿を全うした。碑前の一杯の茶は、長き道連れへの献杯。"
+   }
+  },
+  "ep_age_08": {
+   "text": {
+    "zhTW": "從青澀走到從容，{a}與{b}見證了彼此的起落。{dead}在{deathSeason}含笑而終，這座碑不催誰落淚，只替時光記下這兩個名字。",
+    "zh-CN": "从青涩走到从容，{a}与{b}见证了彼此的起落。{dead}在{deathSeason}含笑而终，这座碑不催谁落泪，只替时光记下这两个名字。",
+    "en": "From green youth to quiet ease, {a} and {b} saw each other rise and fall. {dead} died smiling in {deathSeason}. This stone asks no tears. It only keeps two names.",
+    "ja": "青さから落ち着きへ。{a}と{b}は互いの浮き沈みを見届けた。{dead}は{deathSeason}に笑みを浮かべて逝った。この碑は涙を求めず、ただ二つの名をとどめる。"
+   }
+  },
+  "ep_age_09": {
+   "text": {
+    "zhTW": "老人家總說往事不必太計較，記得開心的便足夠。{dead}於{deathSeason}安詳離世，留給後來者的，是寬厚又踏實的背影。",
+    "zh-CN": "老人家总说往事不必太计较，记得开心的便足够。{dead}于{deathSeason}安详离世，留给后来者的，是宽厚又踏实的背影。",
+    "en": "Old folks say not to weigh the past too closely; keep the glad parts. {dead} passed peacefully in {deathSeason}, leaving those who follow a kind, steady example.",
+    "ja": "過ぎたことは気に病まず、楽しい思い出があればいい。年寄りはそう言う。{dead}は{deathSeason}に安らかに逝き、大らかで確かな背中を残した。"
+   }
+  },
+  "ep_age_10": {
+   "text": {
+    "zhTW": "長路走到了盡頭，恰好遇上一片柔和的夕陽。{dead}於{deathSeason}壽終，{a}與{b}的這段{bondLine}，就此被歲月妥善收藏。",
+    "zh-CN": "长路走到了尽头，恰好遇上一片柔和的夕阳。{dead}于{deathSeason}寿终，{a}与{b}的这段{bondLine}，就此被岁月妥善收藏。",
+    "en": "The long road ended under a soft evening sun. {dead} died of old age in {deathSeason}. The {bondLine} of {a} and {b} now rests safe in the keeping of the years.",
+    "ja": "長い道の終わりに、柔らかな夕日があった。{dead}は{deathSeason}に天寿を迎え、{a}と{b}の{bondLine}の絆は、歳月の中に大切にしまわれた。"
+   }
+  },
+  "battle": {
+   "name": {
+    "zhTW": "戰死",
+    "zh-CN": "战死",
+    "en": "Fallen in War",
+    "ja": "戦死"
+   }
+  },
+  "ep_bat_01": {
+   "text": {
+    "zhTW": "{deathSeason}的煙塵散盡，{dead}終究沒有隨大軍回來。這塊碑離戰場很遠，只願曾經衝鋒在前的這個人，往後能睡一個安穩覺。",
+    "zh-CN": "{deathSeason}的烟尘散尽，{dead}终究没有随大军回来。这块碑离战场很远，只愿这个曾经冲锋在前的人，往后能睡一个安稳觉。",
+    "en": "The {deathSeason} dust settled, and {dead} did not march home. This stone is far from any battlefield. May one who always charged in front now sleep soundly.",
+    "ja": "{deathSeason}の戦塵が晴れても、{dead}は軍と共に戻らなかった。戦場から遠いこの碑で、常に先陣を切ったその人が安らかに眠れますように。"
+   }
+  },
+  "ep_bat_02": {
+   "text": {
+    "zhTW": "{a}與{b}曾一起熬過許多險境，卻在{deathSeason}的沙場上失散了。石碑刻下名字，也替未能送出的那句道別留了一塊地方。",
+    "zh-CN": "{a}与{b}曾一起熬过许多险境，却在{deathSeason}的沙场上失散了。石碑刻下名字，也替未能送出的那句道别留了一块地方。",
+    "en": "{a} and {b} came through many perils together, then lost each other in battle one {deathSeason}. The stone bears a name, and saves room for an unsaid farewell.",
+    "ja": "幾多の危地を共に越えた{a}と{b}は、{deathSeason}の戦場ではぐれた。碑には名を刻み、言えなかった別れの言葉の場所も残した。"
+   }
+  },
+  "ep_bat_03": {
+   "text": {
+    "zhTW": "戰鼓早已停歇，盔甲上的塵土也洗淨了。{dead}歿於{deathSeason}陣前，往後不問勝負得失，只記彼此曾把後背託付給對方。",
+    "zh-CN": "战鼓早已停歇，盔甲上的尘土也洗净了。{dead}殁于{deathSeason}阵前，往后不问胜负得失，只记彼此曾把后背托付给对方。",
+    "en": "The war drums are long silent, the dust washed from the armor. {dead} fell in {deathSeason}. Never mind who won. Remember: each trusted the other to guard their back.",
+    "ja": "陣太鼓はとうに止み、鎧の土も洗われた。{dead}は{deathSeason}の陣頭に散った。勝敗は問わず、ただ背中を預け合ったことを覚えていよう。"
+   }
+  },
+  "ep_bat_04": {
+   "text": {
+    "zhTW": "這面盾沒能擋下最後一次衝擊。{dead}於{deathSeason}戰死沙場，留下{bondLine}的舊友獨自歸營，將那件舊信物安靜放在碑前。",
+    "zh-CN": "这面盾没能挡下最后一次冲击。{dead}于{deathSeason}战死沙场，留下{bondLine}的旧友独自归营，将那件旧信物静静放在碑前。",
+    "en": "The shield could not stop the last blow. {dead} fell in battle in {deathSeason}. An old friend, bound by {bondLine}, came back alone and laid the old keepsake here.",
+    "ja": "盾は最後の一撃を防げなかった。{dead}は{deathSeason}に戦死。{bondLine}の旧友は独り陣へ戻り、古い形見を碑の前にそっと置いた。"
+   }
+  },
+  "ep_bat_05": {
+   "text": {
+    "zhTW": "當年說好收兵後再續那壺酒，誰料一別竟成永訣。{dead}於{deathSeason}捐軀陣中，這座碑替這句未竟的約定安靜等候著。",
+    "zh-CN": "当年说好收兵后再续那壶酒，谁料一别竟成永诀。{dead}于{deathSeason}捐躯阵中，这座碑替这句未竟的约定安静等候着。",
+    "en": "\"We'll finish that jug when the army stands down.\" It was the last parting. {dead} fell in {deathSeason}. This stone waits quietly on the promise.",
+    "ja": "戦が終わったら、あの酒の続きを。その約束が永の別れとなった。{dead}は{deathSeason}の陣中に散り、碑は果たされぬ約束を静かに待つ。"
+   }
+  },
+  "ep_bat_06": {
+   "text": {
+    "zhTW": "黃沙埋得了兵刃，卻埋不住曾經同生共死的名字。{dead}倒在{deathSeason}的疆場上，而{a}與{b}的記憶仍穩穩留在這一方石面。",
+    "zh-CN": "黄沙埋得了兵刃，却埋不住曾经同生共死的名字。{dead}倒在{deathSeason}的疆场上，而{a}与{b}的记忆仍稳稳留在这一方石面。",
+    "en": "Sand can bury blades, not the names of those who faced death together. {dead} fell in {deathSeason}. The memory of {a} and {b} holds fast on this face of stone.",
+    "ja": "黄砂は刃を埋めても、生死を共にした名は埋められない。{dead}は{deathSeason}の戦場に倒れた。{a}と{b}の記憶は、この石の面に確かに残る。"
+   }
+  },
+  "ep_bat_07": {
+   "text": {
+    "zhTW": "沒有金光，也沒有喧嘩的讚詞。{dead}於{deathSeason}戰歿，碑上只簡簡單單刻著兩個人的名字，以及一起走過的那段亂世。",
+    "zh-CN": "没有金光，也没有喧哗的赞词。{dead}于{deathSeason}战殁，碑上只简简单单刻着两个人的名字，以及一起走过的那段乱世。",
+    "en": "No gilding, no loud praise. {dead} fell in {deathSeason}. The stone simply bears two names and the troubled age they walked through together.",
+    "ja": "金の飾りも、声高な賛辞もない。{dead}は{deathSeason}に戦没した。碑に刻むのは二人の名と、共に歩いた乱世だけ。"
+   }
+  },
+  "ep_bat_08": {
+   "text": {
+    "zhTW": "號角吹過山坡時，{place}已看不見那個熟悉的身影。{dead}戰死於{deathSeason}，往後每逢出征，總有人下意識往身側多望一眼。",
+    "zh-CN": "号角吹过山坡时，{place}已看不见那个熟悉的身影。{dead}战死于{deathSeason}，往后每逢出征，总有人下意识往身侧多望一眼。",
+    "en": "The horns carry over the hills, and that familiar figure is gone from {place}. {dead} fell in {deathSeason}. At every march since, someone glances to their side.",
+    "ja": "角笛が丘を渡るとき、{place}にあの姿はもうない。{dead}は{deathSeason}に戦死した。出陣のたび、誰かがふと傍らに目をやる。"
+   }
+  },
+  "ep_bat_09": {
+   "text": {
+    "zhTW": "這一次沒能一起活著走出亂軍。{dead}在{deathSeason}迎戰至最後一刻，碑前不擺繁花，只放一盞安靜的燈陪著歸途。",
+    "zh-CN": "这一次没能一起活着走出乱军。{dead}在{deathSeason}迎战至最后一刻，碑前不摆繁花，只放一盏安静的灯陪着归途。",
+    "en": "This time they did not both make it out. {dead} fought to the last in {deathSeason}. No heaped flowers, only one quiet lamp for the way home.",
+    "ja": "今度は、二人そろって乱軍を抜けられなかった。{dead}は{deathSeason}、最期まで戦った。花は飾らず、帰り道に静かな灯を一つ。"
+   }
+  },
+  "ep_bat_10": {
+   "text": {
+    "zhTW": "從{metSeason}的初見，到{deathSeason}的沙場別離，這段路短得讓人捨不得。但凡走過的每一步，都已清清楚楚留在心底。",
+    "zh-CN": "从{metSeason}的初见，到{deathSeason}的沙场别离，这段路短得让人舍不得。但走过的每一步，都已清清楚楚留在心底。",
+    "en": "From meeting in {metSeason} to parting in battle in {deathSeason}, the road was far too short. Yet every step of it remains clear in the heart.",
+    "ja": "{metSeason}の出会いから{deathSeason}の戦場の別れまで、あまりに短い道だった。それでも歩んだ一歩一歩は、はっきりと胸に残る。"
+   }
+  },
+  "other": {
+   "name": {
+    "zhTW": "其他",
+    "zh-CN": "其他",
+    "en": "Other",
+    "ja": "その他"
+   }
+  },
+  "ep_oth_01": {
+   "text": {
+    "zhTW": "變故來得太快，甚至沒留下一句從容的道別。{dead}於{deathSeason}意外辭世，{a}與{b}這段{bondLine}的情分，從此只留在石碑之上。",
+    "zh-CN": "变故来得太快，甚至没留下一句从容的道别。{dead}于{deathSeason}意外辞世，{a}与{b}这段{bondLine}的情分，从此只留在石碑之上。",
+    "en": "It came too fast for a proper goodbye. {dead} died unexpectedly in {deathSeason}. The {bondLine} that {a} and {b} shared now rests on this stone.",
+    "ja": "変事はあまりに急で、別れの言葉もなかった。{dead}は{deathSeason}に不意に世を去り、{a}と{b}の{bondLine}の情は、この碑に残るのみ。"
+   }
+  },
+  "ep_oth_02": {
+   "text": {
+    "zhTW": "世事無常，有時轉個身便已是遠方。{dead}在{deathSeason}離去，原因不必再細究，記得彼此曾經真心地相處過便已足夠。",
+    "zh-CN": "世事无常，有时转个身便已是远方。{dead}在{deathSeason}离去，原因不必再细究，记得彼此曾经真心相处过便已足够。",
+    "en": "Life is uncertain; turn around, and someone is far away. {dead} departed in {deathSeason}. Never mind why. It is enough that what they shared was sincere.",
+    "ja": "世は無常。振り向けば、人はもう遠い。{dead}は{deathSeason}に去った。訳は問うまい。真心で向き合った日々があれば、それで十分。"
+   }
+  },
+  "ep_oth_03": {
+   "text": {
+    "zhTW": "{metSeason}在{place}留下的記憶依舊清晰，人卻已先一步走了。{dead}辭世於{deathSeason}，這塊安靜的小碑，替往事留了一個去處。",
+    "zh-CN": "{metSeason}在{place}留下的记忆依旧清晰，人却已先一步走了。{dead}辞世于{deathSeason}，这块安静的小碑，替往事留了一个去处。",
+    "en": "That {metSeason} at {place} is still clear in memory, though one has gone on ahead. {dead} died in {deathSeason}. This small stone gives the past a place to stay.",
+    "ja": "{metSeason}の{place}の記憶は今も鮮やかなのに、人は先に逝った。{dead}は{deathSeason}に他界。この静かな小碑は、思い出の帰る場所。"
+   }
+  },
+  "ep_oth_04": {
+   "text": {
+    "zhTW": "那封還未寄出的信還躺在案角，人已不在。{dead}於{deathSeason}離世，碑上沒有責怪也沒有喧鬧，只有靜靜陪著的一盞燈火。",
+    "zh-CN": "那封还未寄出的信还躺在案角，人已不在。{dead}于{deathSeason}离世，碑上没有责怪也没有喧闹，只有静静陪着的一盏灯火。",
+    "en": "The unsent letter still lies on the desk. {dead} passed in {deathSeason}. No blame is written here, no noise, only a lamp keeping quiet company.",
+    "ja": "出せずじまいの手紙が机の隅に残り、人はもういない。{dead}は{deathSeason}に世を去った。碑には恨み言も喧噪もなく、寄り添う灯が一つ。"
+   }
+  },
+  "ep_oth_05": {
+   "text": {
+    "zhTW": "原本以為來日方長，總還有許多機會相聚。誰料{deathSeason}一場變故，便讓{a}與{b}只能隔著這方青石再次對望。",
+    "zh-CN": "原本以为来日方长，总还有许多机会相聚。谁料{deathSeason}一场变故，便让{a}与{b}只能隔着这方青石再次对望。",
+    "en": "There seemed to be time, many chances yet to meet. Then came a sudden blow in {deathSeason}, and now {a} and {b} face each other only across this stone.",
+    "ja": "先は長く、会う機会はいくらでもあると思っていた。{deathSeason}の変事で、{a}と{b}はこの青石越しに向き合うのみとなった。"
+   }
+  },
+  "ep_oth_06": {
+   "text": {
+    "zhTW": "人世聚散本難預料，能遇見一位願意傾聽的人已是萬幸。{dead}於{deathSeason}逝去，留下的不是遺憾，而是當年並肩的餘溫。",
+    "zh-CN": "人世聚散本难预料，能遇见一位愿意倾听的人已是万幸。{dead}于{deathSeason}逝去，留下的不是遗憾，而是当年并肩的余温。",
+    "en": "Meetings and partings can't be foreseen; to find one who listens is luck enough. {dead} died in {deathSeason}, leaving not regret but the warmth of days side by side.",
+    "ja": "出会いと別れは読めぬもの。耳を傾けてくれる人に会えただけで幸い。{dead}は{deathSeason}に逝き、残ったのは悔いではなく、並んだ日のぬくもり。"
+   }
+  },
+  "ep_oth_07": {
+   "text": {
+    "zhTW": "風停之後，石碑顯得格外清淨。{dead}在{deathSeason}與世長辭，凡間的紛擾都已過去，這裡只用來偶爾想念。",
+    "zh-CN": "风停之后，石碑显得格外清净。{dead}在{deathSeason}与世长辞，凡间的纷扰都已过去，这里只用来偶尔想念。",
+    "en": "The wind has dropped; the stone stands very still. {dead} died in {deathSeason}. The world's troubles are past. This is only a place to remember.",
+    "ja": "風がやみ、碑はひときわ清らかに立つ。{dead}は{deathSeason}に永眠した。浮世の煩いは過ぎ去り、ここはただ時折偲ぶ場所。"
+   }
+  },
+  "ep_oth_08": {
+   "text": {
+    "zhTW": "再也沒有下一次相約了，但先前每一次都算數。{dead}離世於{deathSeason}，{a}與{b}的故事不曾中斷，只是安靜地收進了館裡。",
+    "zh-CN": "再也没有下一次相约了，但先前每一次都算数。{dead}离世于{deathSeason}，{a}与{b}的故事不曾中断，只是安静地收进了馆里。",
+    "en": "There will be no next time, but every time before still counts. {dead} died in {deathSeason}. The story of {a} and {b} is not broken, only quietly kept in the hall.",
+    "ja": "もう次の約束はない。けれど、これまでの一度一度は確かなもの。{dead}は{deathSeason}に逝った。{a}と{b}の物語は途切れず、静かに館に収められた。"
+   }
+  },
+  "ep_oth_09": {
+   "text": {
+    "zhTW": "許多話不必說盡，懂的人自然會懂。{dead}於{deathSeason}辭世，這座石碑始終留著位置，隨時歡迎舊友靜靜坐一會兒。",
+    "zh-CN": "许多话不必说尽，懂的人自然会懂。{dead}于{deathSeason}辞世，这座石碑始终留着位置，随时欢迎旧友静静坐一会儿。",
+    "en": "Not everything needs saying; those who understand will. {dead} died in {deathSeason}. There is always room here for an old friend to sit a while.",
+    "ja": "すべてを言わずとも、分かる人には分かる。{dead}は{deathSeason}に世を去った。この碑はいつでも、旧友が静かに座る場所を空けている。"
+   }
+  },
+  "ep_oth_10": {
+   "text": {
+    "zhTW": "天地寬廣，緣分卻總有停筆的一刻。{a}與{b}自{metSeason}走到{deathSeason}，能以此碑相紀念，便是最溫柔的送別。",
+    "zh-CN": "天地宽广，缘分却总有停笔的一刻。{a}与{b}自{metSeason}走到{deathSeason}，能以此碑相纪念，便是最温柔的送别。",
+    "en": "The world is wide, yet every bond has its last line. {a} and {b} walked from {metSeason} to {deathSeason}. To mark it in stone is the gentlest farewell.",
+    "ja": "天地は広くとも、縁にはいつか筆を置く時が来る。{a}と{b}は{metSeason}から{deathSeason}まで歩んだ。この碑に偲ぶことが、何より優しい送別。"
+   }
+  }
+ }
+}

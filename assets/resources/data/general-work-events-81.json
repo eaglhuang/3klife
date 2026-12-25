@@ -86,9 +86,9 @@
     { "id": "wk_grd_2", "job": "守城", "grade": "ok", "title": "數星星熬天亮", "summary": "城樓風大蚊子又多，幸好同事還算健談，硬是撐到換班鐘響。", "props": ["長槍", "木盾"], "motion": "左右晃", "mood": "普通" },
     { "id": "wk_grd_3", "job": "守城", "grade": "flop", "title": "打盹盔歪半邊", "summary": "倚著垛口眯了一小會兒，被換班隊友拍醒時，頭盔還歪遮左眼。", "props": ["頭盔", "長槍"], "motion": "跳", "mood": "害羞" },
 
-    { "id": "wk_crt_1", "job": "上朝批公文", "grade": "great", "title": "條理分明獲讚", "summary": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑準奏。", "props": ["奏簡", "朱筆"], "motion": "鞠躬", "mood": "開心" },
+    { "id": "wk_crt_1", "job": "上朝批公文", "grade": "great", "title": "條理分明獲讚", "summary": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑准奏。", "props": ["奏簡", "朱筆"], "motion": "鞠躬", "mood": "開心" },
     { "id": "wk_crt_2", "job": "上朝批公文", "grade": "ok", "title": "字體越來越歪", "summary": "第一份寫得像碑帖，最後一份卻開始放飛，只求自己還認得。", "props": ["毛筆", "奏簡"], "motion": "點頭", "mood": "普通" },
-    { "id": "wk_crt_3", "job": "上朝批公文", "grade": "flop", "title": "同句寫了兩遍", "summary": "會議太長差點睡著，批註寫完重看，居然把準字重複畫了一對。", "props": ["朱筆", "硯台"], "motion": "壓低", "mood": "害羞" },
+    { "id": "wk_crt_3", "job": "上朝批公文", "grade": "flop", "title": "同句寫了兩遍", "summary": "會議太長差點睡著，批註寫完重看，居然把准字重複畫了一對。", "props": ["朱筆", "硯台"], "motion": "壓低", "mood": "害羞" },
 
     { "id": "wk_qin_1", "job": "府中教琴", "grade": "great", "title": "一曲流暢清越", "summary": "學子原本指法僵硬，照著點撥彈了一回，滿屋竟響起清亮琴音。", "props": ["古琴", "琴譜"], "motion": "點頭", "mood": "開心" },
     { "id": "wk_qin_2", "job": "府中教琴", "grade": "ok", "title": "反覆叮嚀坐姿", "summary": "一整堂課沒教新曲子，光顧著微笑提醒別把肩膀聳到耳朵邊。", "props": ["琴譜", "木尺"], "motion": "靠近", "mood": "普通" },
@@ -98,7 +98,7 @@
     { "id": "wk_clt_2", "job": "布莊掌事", "grade": "ok", "title": "折布折出強迫", "summary": "原本只是理兩疊棉布，回過神時，整面貨架竟排成彩虹漸層。", "props": ["布匹", "帳簿"], "motion": "左右晃", "mood": "普通" },
     { "id": "wk_clt_3", "job": "布莊掌事", "grade": "flop", "title": "算錯呎數賠笑", "summary": "太自信沒復量就下剪刀，結果短了半尺，只好紅著臉賠禮換整匹。", "props": ["剪刀", "算盤"], "motion": "鞠躬", "mood": "難過" },
 
-    { "id": "wk_ast_1", "job": "觀星卜卦", "grade": "great", "title": "天候說得超準", "summary": "隨口算出明日午後有陣風，大家收好晾衣，果真一滴雨都沒淋。", "props": ["星盤", "龜甲"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_ast_1", "job": "觀星卜卦", "grade": "great", "title": "天候說得超準", "summary": "隨口算出明日午後有陣雨，大家收好晾衣，果真沒淋濕一件。", "props": ["星盤", "龜甲"], "motion": "點頭", "mood": "開心" },
     { "id": "wk_ast_2", "job": "觀星卜卦", "grade": "ok", "title": "答案模稜兩可", "summary": "說好是謹慎吉、說壞是小心凶，客人聽完一臉若有所思離去。", "props": ["籤筒", "竹簡"], "motion": "左右晃", "mood": "普通" },
     { "id": "wk_ast_3", "job": "觀星卜卦", "grade": "flop", "title": "滿天烏雲看不見", "summary": "架好儀器等了一整晚想看星象，抬頭只有厚厚雲層默默回瞪。", "props": ["星盤", "燈籠"], "motion": "壓低", "mood": "難過" },
 

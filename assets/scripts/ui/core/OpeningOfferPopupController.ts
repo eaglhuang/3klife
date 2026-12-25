@@ -42,6 +42,9 @@ export interface OpeningOfferPopupDeps<H extends MentorHoldingsHostLike> {
     /** 別的視窗（俘虜處置、必要通知…）開著：這時不開窗，先記下，等它關了再補開（第 12 版修錯 7） */
     isBlocked?(): boolean;
     toast(message: string): void;
+    /** false＝不自動跳窗：只呼叫 onQuiet 收進信箱，玩家從信箱點「去看看」（requestByPlayer）才開。省略視為自動跳 */
+    autoOpen?: boolean;
+    onQuiet?: () => void;
 }
 
 export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
@@ -51,6 +54,10 @@ export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
     private _dismissed = false;
     /** 想開但被別的視窗擋住，等讓路結束再補開 */
     private _deferred = false;
+
+    /** 玩家自己要看來信（信箱「去看看」）；下一次成功開窗後收掉 */
+    private static _playerAsked = false;
+    public static requestByPlayer(): void { OpeningOfferPopupController._playerAsked = true; }
 
     constructor(private readonly _deps: OpeningOfferPopupDeps<H>) {}
 
@@ -74,8 +81,10 @@ export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
     public tryOpen(): boolean {
         if (!this._host || this._host.node.active || this._dismissed || !this._deps.isReady()) return false;
         const offer = this._deps.next(this._deps.now());
+        if (offer && this._deps.autoOpen === false && !OpeningOfferPopupController._playerAsked) { this._deps.onQuiet?.(); return false; }
         if (offer && this._deps.isBlocked?.()) { this._deferred = true; return false; }
         this._deferred = false;
+        OpeningOfferPopupController._playerAsked = false;
         return this._show(offer);
     }
 

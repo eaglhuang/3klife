@@ -6,7 +6,7 @@ import { shiftOf, type ShiftContext } from '../../core/life/work/GeneralShift';
 
 export interface DutyPerson { readonly lifeId: string; readonly realId: string }
 
-export interface DutyPost { readonly sceneId: string; readonly skillId: string }
+export interface DutyPost { readonly sceneId: string; readonly skillId: string; readonly jobId: string }
 
 export interface DutyBoard {
     /** lifeId → 正在當班的店 */
@@ -24,7 +24,7 @@ export function planDuty(people: readonly DutyPerson[], ctx: ShiftContext, canHo
     for (const p of people) {
         const s = shiftOf(p.realId, ctx);
         if (s && s.state === 'working' && canHost(s.sceneId)) {
-            on.set(p.lifeId, { sceneId: s.sceneId, skillId: s.skillId });
+            on.set(p.lifeId, { sceneId: s.sceneId, skillId: s.skillId, jobId: s.jobId });
             continue;
         }
         const was = previous.on.get(p.lifeId);

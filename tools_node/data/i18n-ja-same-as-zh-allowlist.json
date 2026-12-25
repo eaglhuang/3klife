@@ -831,6 +831,7 @@
     "sortie.deck.troop.cavalry",
     "sortie.deck.troop.pikeman",
     "sortie.deck.troop.shield",
-    "sortie.deck.troop.archer"
+    "sortie.deck.troop.archer",
+    "sortie.deck.troop.navy"
   ]
 }

@@ -1613,8 +1613,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._refreshSession();
                 return false;
             }
-            // 回合推進走 task.advance（TRAIN／REST 才算打完一回合）；先於送出這一步，失敗時動作不生效，重送冪等
-            if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
+            // 回合推進走 task.advance（只要這一步用掉回合就推，含外出、療養）；先於送出這一步，失敗時動作不生效，重送冪等
+            if (completedTurnsOf(next) > completedTurnsOf(before.committed)) {
                 try {
                     await this._advanceTask(before.committed);
                 } catch (err) {

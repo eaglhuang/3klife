@@ -68,6 +68,10 @@ export interface GeneralWorkFile {
     readonly minorAge: number;
     readonly adultOnlyScenes: readonly string[];
     readonly minorJobId: JobId;
+    /** 工作代號 → 打工小事件資料用的工作名 */
+    readonly jobNames: Readonly<Record<string, string>>;
+    /** 季末戰報每人一行的格式：{0} 名字、{1} 事件標題、{2} 事件內容 */
+    readonly reportLine: string;
     readonly campus: { readonly sceneId: string; readonly jobIds: readonly JobId[] };
     readonly privateHobby: { readonly sceneId: string; readonly lords: readonly string[]; readonly places: Readonly<Record<string, PrivatePlace>> };
     readonly jobs: Readonly<Record<string, GeneralWorkJob>>;

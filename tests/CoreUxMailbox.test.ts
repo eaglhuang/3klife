@@ -249,10 +249,10 @@ export function createCoreUxMailboxSuite(): TestSuite {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const zh = require('../assets/resources/i18n/zh-TW.json') as Record<string, string>;
         // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const requests = [require('../i18n-requests/PROG-2-12399.json'), require('../i18n-requests/PROG-2-12771.json')] as Array<{ requests: Array<{ key: string; zhTW: string }> }>;
+        const requests = [require('../i18n-requests/PROG-2-12399.json'), require('../i18n-requests/PROG-2-12771.json'), require('../i18n-requests/popup-queue-1226.json')] as Array<{ requests: Array<{ key: string; zhTW: string }> }>;
         const asked = new Map(requests.flatMap((r) => r.requests).map((r) => [r.key, r.zhTW]));
         for (const [key, text] of Object.entries(MAILBOX_TEXT)) {
-            assert.equals(text, key.startsWith('ui.mailbox.') ? asked.get(key) : zh[key], key);
+            assert.equals(text, key.startsWith('ui.mailbox.') ? asked.get(key) : zh[key] ?? asked.get(key), key);
         }
         assert.equals('看下一封：張遼', t('ui.mailbox.next', '張遼'));
         assert.equals('已譯', mailboxText(() => '已譯')('ui.mailbox.back'));

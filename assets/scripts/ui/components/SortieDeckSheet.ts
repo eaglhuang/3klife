@@ -67,7 +67,7 @@ export class SortieDeckSheet extends SortieSheet {
     /** 篩選鈕數量會隨持有張數變，數量變了就重建 */
     private _layoutFilters(view: SortieDeckSheetView): void {
         const ids = view.filters.map((f) => f.id);
-        if (ids.join() !== [...this._filters.keys()].join()) {
+        if (ids.join() !== Array.from(this._filters.keys()).join()) {
             for (const label of this._filters.values()) label.node.parent!.destroy();
             this._filters.clear();
             this._box = sortieDeckSheetLayout(this.width, this.height, ids.length);

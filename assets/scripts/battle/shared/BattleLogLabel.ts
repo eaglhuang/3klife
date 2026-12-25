@@ -125,6 +125,7 @@ const TROOP_COUNTER_LINE_KEYS: Readonly<Record<string, string>> = {
   '盾兵頂矢推進——弓兵箭雨失效！': 'battle.troop_counter.shield_archer',
   '弓兵箭雨覆壓——步兵難以近身！': 'battle.troop_counter.archer_infantry',
   '步兵貼身搏殺——長矛施展不開！': 'battle.troop_counter.infantry_cavalry',
+  '【攔截】槍兵舉槍，騎兵被迫停下！': 'battle.troop_counter.pike_intercept',
   '步兵嚴陣以待，騎兵衝鋒被長矛陣擋下！': 'battle.troop_counter.pike_cavalry',
 };
 

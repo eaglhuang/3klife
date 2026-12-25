@@ -49,6 +49,7 @@ export class LocalGachaApi implements GachaApi {
     /** 目前開放的池（限定池只在有開放時間窗時出現） */
     public async listPools(nowMs: number = this._now()): Promise<GachaPoolDto[]> {
         const result: GachaPoolDto[] = [];
+        const wallet = await this.getWallet();
         for (const pool of this._deps.pools()) {
             const window = pool.theme === 'black-gold' || this._isLimited(pool.poolId) ? this._deps.service.getOpenLimitedWindow(pool.poolId, nowMs) : null;
             if (this._isLimited(pool.poolId) && !window) continue;
@@ -57,6 +58,7 @@ export class LocalGachaApi implements GachaApi {
             const rates = pool.poolId === 'mentor-pool' || pool.key === 'support' ? GACHA_MENTOR_RARITY_RATES : this._deps.service.ratesOf(pool.poolId);
             const rewardView = await this._rewardPort(pool.poolId)?.view(pool.poolId) ?? null;
             const upShowcase = rewardView?.upEntryIds.map((id) => this._deps.showcaseOfUp?.(id) ?? null).find((id) => !!id) ?? null;
+            const pityNow = rewardView ? await this._pityOfNextPull(this._rewardPort(pool.poolId)!, pool, wallet) : null;
             const legacyPity = gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
             result.push({
                 key: pool.key, poolId: pool.poolId, theme: pool.theme, name: pool.name, sub: pool.sub, badge: pool.badge,
@@ -72,10 +74,22 @@ export class LocalGachaApi implements GachaApi {
                 rates: rewardView && featured.length === 0 ? rewardView.rates : gachaRatesOf(rates as Record<GachaRarityId, number>, GACHA_UP_SHARE_SSR, featured.length > 0),
                 pities: rewardView?.pities,
                 showcaseIsUp: !featured[0] && !!upShowcase,
-                pity: rewardView?.pity ? { ...legacyPity, current: rewardView.pity.current, max: rewardView.pity.max } : legacyPity,
+                pity: pityNow ? { ...legacyPity, current: pityNow.current, max: pityNow.max } : legacyPity,
             });
         }
         return result;
+    }
+
+    /** 畫面的 SSR 保底數：取下一抽實際會扣的貨幣那個獎池；什麼都付不起時取離硬保底最近的（只影響顯示） */
+    private async _pityOfNextPull(port: RewardGachaPort, pool: GachaMainPoolConfig, wallet: GachaWalletDto): Promise<{ current: number; max: number } | null> {
+        const pick = pickPullCurrency(pool, 1, wallet);
+        if (pick.ok === true) return (await port.view(pool.poolId, pick.currency))?.pity ?? null;
+        let best: { current: number; max: number } | null = null;
+        for (const currency of pool.currencies) {
+            const pity = (await port.view(pool.poolId, currency))?.pity;
+            if (pity && (!best || pity.max - pity.current < best.max - best.current)) best = pity;
+        }
+        return best;
     }
 
     public async getWallet(): Promise<GachaWalletDto> {
@@ -112,7 +126,7 @@ export class LocalGachaApi implements GachaApi {
                 this._deps.onPulled?.(poolId, out.results);
                 const wallet = await this.getWallet();
                 const featuredIds = new Set(window?.featuredGeneralIds ?? []);
-                const view = await port.view(poolId);
+                const view = await port.view(poolId, out.currency);
                 const state = this._deps.service.getPoolPityState(poolId);
                 const legacy = gachaPityOf(pool.pityLabel, state.pullCount, state.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
                 return {

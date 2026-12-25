@@ -50,8 +50,8 @@ import { shieldGrantedFloatText } from '../shared/HealShieldFeedback';
 import { salvageSummaryLines } from '../../core/systems/StageSalvageSettlement';
 import { isDefenseDeployBlocked, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { guideText } from '../../core/systems/GuideName';
-import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState, delegateToggleStopsAutoPlay } from '../../core/systems/AutoPlay';
-import { DELEGATE_OFF_LINE, describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
+import { AUTO_PLAY_OFF_LINE, AUTO_PLAY_ON_LINE, AUTO_PLAY_SKIP_LINE, AutoPlayState } from '../../core/systems/AutoPlay';
+import { describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStatusKey, type DeployShortfall } from '../../core/systems/SortieDeployScripts';
 import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
 import { wisdomMeterValueText, WISDOM_SURGE_MORALE } from '../shared/WisdomMeter';
 import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE, VITALITY_EXHAUSTED_LINE } from '../runtime/BattleSkillDispatcher';
@@ -153,7 +153,7 @@ import { EnemyLastWordsStage } from './EnemyLastWordsStage';
 import type { ResultReliefView } from '../../shared/ResultDetailSections';
 import { StoryPlayer } from "../../shared/story/StoryPresentation";
 import type { StoryTriggerResult } from "../../shared/api/ApiCommands";
-import { defeatAdviceLabel, defeatDiagnosisLines, diagnoseDefeat, queueBattleTip, type DefeatReason } from "../../core/systems/DefeatDiagnosis";
+import { defeatDiagnosisLines, diagnoseDefeat, queueBattleTip, type DefeatReason } from "../../core/systems/DefeatDiagnosis";
 import {
   BATTLE_FLOW_FX,
   playBattleFlowEffectAtBoardCenter,
@@ -294,7 +294,6 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
   [VITALITY_EXHAUSTED_LINE, 'battle.log.vitality_exhausted'],
   [FOOD_EMPTY_LINE, 'battle.log.food_empty'],
   [SORTIE_POOL_EXHAUSTED_LINE, 'battle.log.sortie_pool_exhausted'],
-  [DELEGATE_OFF_LINE, 'battle.delegate.off'],
 ]);
 
 export function fixedLineText(raw: string): string {
@@ -675,7 +674,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.BattleSpeedToggled,      (speed: number) => { setBattleTimeScale(speed); saveBattleControlPrefs({ speed: speed === 2 ? 2 : 1 }); }),
       svc.event.on(EVENT_NAMES.AutoBattleToggled,       this._onAutoBattleToggled.bind(this)),
       svc.event.on(EVENT_NAMES.RetreatRequested,        this._onRetreatRequested.bind(this)),
-      svc.event.on(EVENT_NAMES.DelegateToggled,         this._onDelegateToggled.bind(this)),
+      svc.event.on(EVENT_NAMES.AutoBattleSkipRequested, this._onAutoBattleSkip.bind(this)),
       svc.event.on(EVENT_NAMES.RequestGeneralQuickView, this._onRequestGeneralQuickView.bind(this)),
       svc.event.on(EVENT_NAMES.UltimateSkillSelected,   this._onUltimateSkillSelected.bind(this)),
       svc.event.on(EVENT_NAMES.SkillPreviewRequested,   this._onSkillPreviewRequested.bind(this)),
@@ -705,7 +704,13 @@ export class BattleUIBridge {
     bindNodeEvent(c.battleLogPanel?.node, 'tactics', externalHandlers.onTactics);
     bindNodeEvent(actionCommandNode, 'endTurn', externalHandlers.onEndTurn);
     bindNodeEvent(actionCommandNode, 'tactics', externalHandlers.onTactics);
-    bindNodeEvent(c.resultPopup?.node, 'replay', externalHandlers.onReplay);
+    // 再打只有一顆（使用者 12/26 裁決）：敗因是打法問題時，重打自動帶著軍師提醒；實力差距由下一步那行字請玩家先整備
+    bindNodeEvent(c.resultPopup?.node, 'replay', () => {
+      const advice = this._defeatAdvice;
+      this._defeatAdvice = null;
+      if (advice && advice.advice !== 'prepare') queueBattleTip(advice.tip);
+      externalHandlers.onReplay();
+    });
     // 阿米免費重打（PROG-2-10322）：先確認券可用、戰場載入成功，才正式用券並存檔；
     // 用券被拒不走一般重打，載入失敗券不動，快速連點只開始一次（AmiFreeRetryRunner）
     const amiRunner = new AmiFreeRetryRunner({
@@ -726,14 +731,6 @@ export class BattleUIBridge {
         if (outcome !== 'started') UCUFLogger.warn(LogCategory.BATTLE, `[BattleUIBridge] 阿米免費重打未開始：${outcome}`);
         done?.(outcome === 'started');
       });
-    });
-    // 下一步建議（PROG-2-9712）：打法問題就帶著軍師提醒再戰；實力差距就回大廳整備
-    bindNodeEvent(c.resultPopup?.node, 'advice', () => {
-      const advice = this._defeatAdvice;
-      this._defeatAdvice = null;
-      if (advice?.advice === 'prepare' && externalHandlers.onBack) { externalHandlers.onBack(); return; }
-      if (advice) queueBattleTip(advice.tip);
-      externalHandlers.onReplay();
     });
     if (externalHandlers.onBack) bindNodeEvent(c.resultPopup?.node, 'back', externalHandlers.onBack);
     bindNodeEvent(c.deployRuntime?.node, 'generalDuel', externalHandlers.onGeneralDuelRequest);
@@ -1129,7 +1126,6 @@ export class BattleUIBridge {
     // 敗因診斷：記下奧義怒氣已滿卻沒放的回合
     const pg = state?.getGeneral(Faction.Player);
     if (pg && pg.maxSp > 0 && pg.currentSp >= pg.maxSp) this._defeatStats.spFullTurns.add(snap.turn);
-    this._syncDelegateButton();
     if (snap.playerFood <= 0 && !this._foodEmptyLogged) this.appendLog(FOOD_EMPTY_LINE);
     this._foodEmptyLogged = snap.playerFood <= 0;
     // 軍勢見底：第一次發生時跳提示並寫進戰報，玩家才知道是沒兵可派（PROG-2-9334）
@@ -1932,32 +1928,6 @@ export class BattleUIBridge {
     this.refreshBattleViews();
   }
 
-  /** 委任鈕（PROG-2-1766）：實際開關由控制器決定，按鈕只顯示結果 */
-  private _onDelegateToggled(on: boolean): void {
-    const c = this.ctx;
-    if (!c.ctrl) return;
-    // 想拿回控制權：按委任＝同時停掉自動代打（PROG-2-9707）；委任鈕自己的提示已說明，不再重複跳 Toast
-    if (delegateToggleStopsAutoPlay(this.autoPlay.active, on, c.ctrl.canDelegate())) this._stopAutoPlay(false);
-    if (on && !c.ctrl.canDelegate()) {
-      c.deployRuntime?.showToast(services().i18n.t('ui.battle.delegate.unavailable'));
-      this._syncDelegateButton();
-      return;
-    }
-    c.ctrl.setDelegateEnabled(on);
-    const general = c.ctrl.state.getGeneral(Faction.Player);
-    const line = on && general
-      ? hlTranslate('battle.delegate.on', '{0} 接管指揮權——委任自動出兵。', battleGeneralDisplayName(general.id, general.name, hlTranslate))
-      : fixedLineText(DELEGATE_OFF_LINE);
-    this.appendLog(line);
-    c.deployRuntime?.showToast(line);
-    this._syncDelegateButton();
-  }
-
-  private _syncDelegateButton(): void {
-    const c = this.ctx;
-    c.battleLogPanel?.setDelegateActive?.(c.ctrl?.isDelegateEnabled() ?? false);
-  }
-
 
   /** 年終守城：我方場上還沒部署任何部隊就不得手動開戰；自動代打由 AI 部署所以放行（PROG-2-10019／10023，使用者 11/25 裁決） */
   public isDefenseDeployBlocked(): boolean {
@@ -1982,53 +1952,52 @@ export class BattleUIBridge {
   public get isAutoPlayActive(): boolean { return this.autoPlay.active; }
 
   /**
-   * 自動鈕（PROG-2-9707，使用者 2026-11-21 裁決）：
-   * 第一次按＝開啟自動代打（AI 部署、逐回合交戰，玩家看得到過程）；自動代打中再按＝跳過演出，極速決戰結算。
-   * 沿用 PROG-2-1091／2202 的極速決戰演算法，只是從「一按就算結果」降為「跳過演出」。
+   * 「代打」鈕（使用者 12/26 裁決：自動與委任併成一顆）：
+   * 按一次＝AI 部署並自動結束回合；再按一次＝停止代打、換玩家指揮。跳過演出是另一顆鈕（_onAutoBattleSkip）。
    */
   private _onAutoBattleToggled(_pressed: boolean): void {
     const c = this.ctx;
     const state = c.ctrl?.state;
     if (!c.ctrl || !state || state.battleEndAnnounced) return;
-    // 自動代打中再按＝跳過演出：先過極速決戰可用條件（PROG-2-9709），不可用就提示原因、維持自動代打
-    if (this.autoPlay.active) {
-      // QA 略過戰鬥（?qa=skipbattle，預設關）：直接以勝結束，不計次、不檢查可用條件
-      if (isQaSkipBattleRequested((globalThis as any)?.window?.location?.search)) {
-        this.autoPlay.press();
-        saveBattleControlPrefs({ autoPlay: false });
-        this._syncAutoButton();
-        this._qaSkipBattle();
-        return;
-      }
-      const gate = this._quickResolveGate();
-      if (!gate.allowed) {
-        this.appendLog(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason));
-        c.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason));
-        return;
-      }
-      this.autoPlay.press();
-      saveBattleControlPrefs({ autoPlay: false });
-      this._syncAutoButton();
-      void this._skipToQuickResolve(gate.usesWrit);
-      return;
-    }
+    if (this.autoPlay.active) { this.takeOverFromAutoPlay(); return; }
     this.autoPlay.press();
     saveBattleControlPrefs({ autoPlay: true });
     // 有出征軍勢就靠委任機制讓 AI 部署；沒有（demo 戰鬥）仍可自動結束回合，只是不部署
     const canDelegate = c.ctrl.canDelegate();
     if (canDelegate) {
       c.ctrl.setDelegateEnabled(true);
-      this._syncDelegateButton();
     } else {
       this.appendLog(services().i18n.t('ui.battle.autoplay.no_sortie'));
     }
-    this.appendLog(guideText(AUTO_PLAY_ON_LINE));
-    c.deployRuntime?.showToast(canDelegate ? guideText(AUTO_PLAY_ON_LINE) : services().i18n.t('ui.battle.autoplay.no_sortie'));
+    const onLine = guideText(hlTranslate('battle.autoplay.on', AUTO_PLAY_ON_LINE));
+    this.appendLog(onLine);
+    c.deployRuntime?.showToast(canDelegate ? onLine : services().i18n.t('ui.battle.autoplay.no_sortie'));
     this._syncAutoButton();
     this.onAutoPlayStarted?.();
   }
 
-  /** 停止自動代打（委任關閉等）；原本沒開就什麼都不做 */
+  /** 「跳過演出」鈕：代打中才有作用；先過極速決戰可用條件（PROG-2-9709），不可用就提示原因、維持代打 */
+  private _onAutoBattleSkip(): void {
+    const c = this.ctx;
+    const state = c.ctrl?.state;
+    if (!state || state.battleEndAnnounced || !this.autoPlay.active) return;
+    // QA 略過戰鬥（?qa=skipbattle，預設關）：直接以勝結束，不計次、不檢查可用條件
+    const qaSkip = isQaSkipBattleRequested((globalThis as any)?.window?.location?.search);
+    const gate = this._quickResolveGate();
+    if (!qaSkip && !gate.allowed) {
+      const line = hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason);
+      this.appendLog(line);
+      c.deployRuntime?.showToast(line);
+      return;
+    }
+    this.autoPlay.press();
+    saveBattleControlPrefs({ autoPlay: false });
+    this._syncAutoButton();
+    if (qaSkip) this._qaSkipBattle();
+    else void this._skipToQuickResolve(gate.usesWrit);
+  }
+
+  /** 停止自動代打；原本沒開就什麼都不做 */
   private _stopAutoPlay(notify: boolean): void {
     if (!this.autoPlay.stop()) return;
     saveBattleControlPrefs({ autoPlay: false });
@@ -2041,7 +2010,6 @@ export class BattleUIBridge {
   public takeOverFromAutoPlay(): void {
     this._stopAutoPlay(true);
     this.ctx.ctrl?.setDelegateEnabled(false);
-    this._syncDelegateButton();
     this.refreshBattleViews();
   }
 
@@ -2604,11 +2572,10 @@ export class BattleUIBridge {
     else if (data.timeUp === true && data.result === 'player-win') {
       details.unshift(`${hlTranslate('battle.timeup.enemy_head', '敵軍久攻不下')}：${hlTranslate('battle.timeup.enemy_body', '鳴金退兵。')}`);
     }
-    // 軍師敗因診斷（PROG-2-9712）：放在明細最前面，並給結算窗「下一步建議」按鈕
+    // 軍師敗因診斷（PROG-2-9712）：放在明細最前面；「再打」會帶著它的提醒
     const diagnosis = this._diagnoseDefeat(data);
     this._defeatAdvice = diagnosis[0] ?? null;
     details.unshift(...defeatDiagnosisLines(diagnosis, hlTranslate));
-    c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice, hlTranslate) : null);
     c.resultPopup?.setAmiCard?.(this._buildAmiDefeatCard(data));
     this._freeRetryActive = false;
     this._defeatStats = BattleUIBridge._emptyDefeatStats();

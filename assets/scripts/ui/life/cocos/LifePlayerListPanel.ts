@@ -9,6 +9,8 @@
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
+import { marketSeasonUnitCap, parseNpcMarketBuyParams } from '../../../core/economy/NpcMarketBuyer';
+import rawNpcBuy from '../../../../resources/data/npc-market-buyer.provisional.json';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { tapButton } from './LifeListingBoardPanel';
 
@@ -22,6 +24,8 @@ const C_TEXT = new Color(255, 255, 255, 255);
 const C_SUB = new Color(190, 200, 220, 255);
 
 const MAX_ROWS = 6;
+/** 一筆掛單件數上限＝市集每季需求件數；超過會永遠賣不掉。 */
+const MAX_LOT = marketSeasonUnitCap(parseNpcMarketBuyParams(rawNpcBuy));
 const REASON_ZH: Record<string, string> = {
     'no-stock': '庫房數量不足',
     'bad-count': '數量不對',
@@ -81,7 +85,7 @@ export class LifePlayerListPanel extends Component {
     private step(index: number, delta: number): void {
         const g = this.goods[index];
         if (!g) return;
-        const next = Math.max(1, Math.min((this.qty.get(g.goodId) ?? 1) + delta, g.count));
+        const next = Math.max(1, Math.min((this.qty.get(g.goodId) ?? 1) + delta, g.count, MAX_LOT));
         this.qty.set(g.goodId, next);
         this.qtyLbs[index].string = String(next);
     }

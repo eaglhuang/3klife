@@ -1,6 +1,6 @@
 /** BondCeremonyModel — 儀式演出資料、QA 旗標、直橫版面 */
 import { TestSuite, assert } from './TestRunner';
-import { ceremonyLayout, ceremonyQaCast, SWORN5_CEREMONY } from '../assets/scripts/ui/life/BondCeremonyModel';
+import { ceremonyLayout, ceremonyQaCast, ceremonyQaOptions, ceremonyShots, SWORN5_CEREMONY } from '../assets/scripts/ui/life/BondCeremonyModel';
 import type { CeremonyRect } from '../assets/scripts/ui/life/BondCeremonyModel';
 import { BOND_CEREMONY_ZH } from '../assets/scripts/ui/life/cocos/BondCeremonyZh';
 import requestJson from '../i18n-requests/life-bond-ceremony-1226.json';
@@ -23,6 +23,19 @@ export function createBondCeremonyModelSuite(): TestSuite {
         assert.equals(ceremonyQaCast('?bondCeremonyQa=0'), null);
         assert.equals(ceremonyQaCast('?a=1&bondCeremonyQa=1')!.length, 3);
         assert.equals(ceremonyQaCast('?bondCeremonyQa=2')!.length, 2);
+    });
+
+    suite.test('結義重播仍完整版，其他看過只演最後一鏡；QA 可停指定鏡', () => {
+        assert.equals(SWORN5_CEREMONY.shots.length, ceremonyShots(SWORN5_CEREMONY, false).length);
+        assert.equals(SWORN5_CEREMONY.shots.length, ceremonyShots(SWORN5_CEREMONY, true).length);
+        const short = ceremonyShots({ ...SWORN5_CEREMONY, replayFull: false }, true);
+        assert.equals(1, short.length);
+        assert.equals('cast', short[0].focus.kind);
+        assert.isTrue(short[0].sec < 5);
+        assert.equals(null, ceremonyQaOptions('?bondCeremonyQa=1').holdShot);
+        assert.isFalse(ceremonyQaOptions('?bondCeremonyQa=1').seen);
+        assert.equals(4, ceremonyQaOptions('?bondCeremonyQa=1&bondCeremonyShot=4').holdShot);
+        assert.isTrue(ceremonyQaOptions('?bondCeremonySeen=1&x=2').seen);
     });
 
     suite.test('直橫版面：略過右下不小於 44、字不小於 16、區塊不重疊不出框', () => {

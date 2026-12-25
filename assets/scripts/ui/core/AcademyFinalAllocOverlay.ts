@@ -12,6 +12,7 @@ import { academyFinalAllocLayout } from '../coreux/AcademyFinalAllocLayout';
 import { UxPage } from '../coreux/UxPage';
 import { AcademyFinalAllocFlow, AcademyHoldRepeater } from './AcademyFinalAllocFlow';
 import { academyFinalAllocPageView } from './AcademyFinalAllocPageModel';
+import { markWidePage } from './SelfRedrawingScreens';
 
 /** 數字放大停留毫秒 */
 const PULSE_MS = 180;
@@ -99,6 +100,7 @@ export function openAcademyFinalAllocOverlay(parent: Node, input: AcademyFinalAl
             }
         };
         page.node.on(Node.EventType.NODE_DESTROYED, () => hold.stop());
+        markWidePage(page.node);
         page.show();
         page.render();
     });

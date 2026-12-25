@@ -74,8 +74,8 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
         assert.equals('168,70,340,30', text(a.toast));
         const p = battlePhoneLayout(390, 844, NOTCH_V)!;
         assert.equals('0,159,390,376', text(p.board));
-        assert.equals('224,738,61,60', text(p.buttons.duel));
-        assert.equals('293,738,85,60', text(p.buttons.endTurn));
+        assert.equals('168,738,84,60', text(p.buttons.duel));
+        assert.equals('260,738,118,60', text(p.buttons.endTurn));
         assert.equals('314,482,64,48', text(p.buttons.home));
     });
 

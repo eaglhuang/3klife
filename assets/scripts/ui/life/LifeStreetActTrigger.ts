@@ -1,5 +1,7 @@
 /** When two idle people on the street act on their own (pure logic, no cc). No affinity, no lines. */
 
+import { STREET_ACT_RELATION_OF } from './cocos/LifeRoutineText';
+
 export interface ActCandidate { readonly id: string; readonly x: number; readonly y: number; readonly bodyW: number }
 
 export const ACT_FIRST_WAIT_SEC = 6;
@@ -8,8 +10,6 @@ export const ACT_GAP_MAX_SEC = 22;
 export const ACT_QA_GAP_SEC = 1;
 /** how close two people stand to start an act, in body widths */
 export const ACT_NEAR_BODIES = 3;
-
-const RELATION_OF: Readonly<Record<string, string>> = { friend: '好友', rival: '對手' };
 
 /** a random nearby pair; anyDistance is for the QA switch */
 export function pickActPair(people: readonly ActCandidate[], rnd: () => number, anyDistance = false): [string, string] | null {
@@ -27,7 +27,7 @@ export function pickActPair(people: readonly ActCandidate[], rnd: () => number, 
 
 /** plain small acts fit anyone; a duo skit needs the matching relation */
 export function pickActScript(scripts: readonly { id: string; relation: string }[], relationKind: string, rnd: () => number): string | null {
-    const want = RELATION_OF[relationKind];
+    const want = STREET_ACT_RELATION_OF[relationKind];
     const fit = scripts.filter((s) => !s.relation || s.relation === want);
     return fit.length ? fit[Math.floor(rnd() * fit.length)].id : null;
 }

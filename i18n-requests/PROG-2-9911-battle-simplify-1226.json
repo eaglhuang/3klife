@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "battle.hud.fn.autoplay",
+      "zhTW": "代打",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "戰場右上鈕：按一次由 AI 指揮，再按一次停止"
+    },
+    {
+      "key": "battle.hud.fn.skip",
+      "zhTW": "跳過演出",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰場選單，代打中才能按；直接算出結果"
+    },
+    {
+      "key": "battle.autoplay.on",
+      "zhTW": "自動代打：由{@ui.guide.name}部署並逐回合交戰，再按一次「代打」就換你指揮",
+      "screen": "battle",
+      "maxWidth": 44,
+      "note": "開啟代打的提示；{@ui.guide.name} 保留原樣"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "scout.quick",
+      "zhTW": "極速決戰",
+      "screen": "scout-panel",
+      "maxWidth": 6,
+      "note": "戰前偵查頁的按鈕"
+    },
+    {
+      "key": "scout.quickWrit",
+      "zhTW": "極速決戰（軍令狀 ×{0}）",
+      "screen": "scout-panel",
+      "maxWidth": 14,
+      "note": "免費次數用完時的按鈕字"
+    }
+  ]
+}

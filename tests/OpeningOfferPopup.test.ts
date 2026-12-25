@@ -149,5 +149,31 @@ export function createOpeningOfferPopupSuite(): TestSuite {
         assert.equals(0, state.purchased.length);
     });
 
+    suite.test('尚未開放購買：不自動跳窗、只收信箱；玩家從信箱點開才顯示一次', async () => {
+        const table = loadTable();
+        const host = { node: { active: false }, binder: null };
+        let filed = 0;
+        const popup = new OpeningOfferPopupController({
+            mountHost: async () => host as never,
+            apply: () => undefined,
+            next: (t) => nextOpeningOffer(table, { ...FRESH_OPENING_OFFER_STATE }, { leadSelected: true, tutorialBlocking: false, now: t }),
+            resolve: async () => true,
+            now: () => T0,
+            isReady: () => true,
+            toast: () => undefined,
+            autoOpen: false,
+            onQuiet: () => { filed++; },
+        });
+        await popup.mount();
+        assert.isFalse(popup.tryOpen());
+        assert.isFalse(host.node.active);
+        assert.equals(1, filed);
+        OpeningOfferPopupController.requestByPlayer();
+        assert.isTrue(popup.tryOpen());
+        assert.isTrue(host.node.active);
+        host.node.active = false;
+        assert.isFalse(popup.tryOpen(), '要求只用一次');
+    });
+
     return suite;
 }

@@ -13,6 +13,7 @@ import {
     SEASON_NEWS_TYPES,
     buildSeasonNews,
     collectSeasonNewsFacts,
+    SEASON_NEWS_FALLBACK_ZH_TW,
     formatSeasonNewsHeadline,
     journalKindPrefix,
     parseSeasonNewsRules,
@@ -76,7 +77,7 @@ export function createSeasonNewsSuite(): TestSuite {
             assert.equals(rules.headlineCount, issue.headlines.length);
             const fillers = issue.headlines.filter((h) => h.kind === null).map((h) => h.key);
             assert.equals(new Set(fillers).size, fillers.length, 'filler 不應重複');
-            for (const key of fillers) assert.isTrue(typeof zh[key] === 'string', `缺 ${key}`);
+            for (const key of fillers) assert.isTrue(typeof (zh[key] ?? SEASON_NEWS_FALLBACK_ZH_TW[key]) === 'string', `缺 ${key}`);
         }
         assert.equals('quiet', buildSeasonNews([], rules, ctxOf()).tone);
         assert.equals('good', buildSeasonNews([fact('birth', 'a')], rules, ctxOf()).tone);
@@ -221,21 +222,72 @@ export function createSeasonNewsSuite(): TestSuite {
             const table = locale(name);
             const need = ['ui.seasonNews.title', 'ui.seasonNews.edition', 'ui.seasonNews.hint', 'ui.seasonNews.etc'];
             for (const kind of Object.keys(rules.kinds)) need.push(`ui.seasonNews.item.${kind}`);
-            for (let i = 1; i <= rules.fillerCount; i += 1) need.push(`ui.seasonNews.filler.${i}`);
+            // filler.1～3 是既有句，四語都有；4 以後是新句，先用繁中後備，翻譯完成後再列入（見 TC-NEWS-10）
+            for (let i = 1; i <= 3; i += 1) need.push(`ui.seasonNews.filler.${i}`);
             for (const tone of ['good', 'bad', 'quiet'] as const) for (const type of SEASON_NEWS_TYPES) need.push(seasonNewsRoastKey(tone, type));
             for (const key of need) assert.isTrue(typeof table[key] === 'string' && table[key].length > 0, `${name} 缺 ${key}`);
         }
         for (const kind of Object.keys(rules.kinds)) assert.isTrue(rules.kinds[kind].tone === 'good' || rules.kinds[kind].tone === 'bad', `${kind} tone`);
     });
 
-    suite.test('接線：LobbyScene 用資料檔規則、小報在季報之後且在其他彈窗之前、彈窗用比例版面與共用頭像元件', () => {
+    suite.test('接線：LobbyScene 用資料檔規則、小報進信箱不自動跳、彈窗用比例版面與共用頭像元件', () => {
         const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("'data/season-news-rules'"), '應讀資料檔');
-        assert.isTrue(/return this\._showSeasonNews\(advance, newsBefore\)[\s\S]{0,200}const drain = async/.test(lobby), '小報應排在季報關閉後的最前面（前段佇列）');
+        assert.isTrue(lobby.includes('this._buildSeasonNewsView(advance, newsBefore));'), '小報組稿後寫進信箱');
+        const start = lobby.indexOf('private async _onClickAdvanceSeason');
+        const body = lobby.slice(start, lobby.indexOf('private async _applyGachaMentorJournal', start));
+        assert.isFalse(body.includes('_showSeasonNews('), '換季不自動跳小報');
         const afterNews = lobby.indexOf('const afterNews = (): void => {');
-        assert.isTrue(afterNews > 0 && lobby.indexOf("this._openSeasonChronicle('season-advance')", afterNews) > afterNews, '其他彈窗應排在小報之後');
+        assert.isTrue(afterNews > 0 && lobby.indexOf('this._startAutoPopups(frontShown, flow.openChronicle);', afterNews) > afterNews);
+        assert.isTrue(lobby.includes("this._openSeasonChronicle('season-advance')"), '季報排進自動跳窗佇列');
         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');
         assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
+    });
+
+    suite.test('TC-NEWS-09 連續兩季（無事可報）頭條與吐槽不一字不差：相鄰兩期沒有任何相同的頭條行，吐槽句也不同', () => {
+        const lines = (season: number): string[] => buildSeasonNews([], rules, ctxOf(season)).headlines.map((h) => formatSeasonNewsHeadline(h, t));
+        const roast = (season: number): string => seasonNewsRoastLine('quiet', { gender: '男', type: 'Brave', age: 30 }, (k) => zh[k] ?? k, season);
+        for (let season = 1; season <= 12; season += 1) {
+            const now = lines(season);
+            const next = lines(season + 1);
+            assert.isTrue(now.join('|') !== next.join('|'), `第 ${season} 與 ${season + 1} 期頭條一字不差：${now.join(' / ')}`);
+            assert.isTrue(now.every((line) => !next.includes(line)), `第 ${season} 與 ${season + 1} 期有相同的頭條行`);
+            assert.isTrue(roast(season) !== roast(season + 1), `第 ${season} 與 ${season + 1} 期吐槽一字不差：${roast(season)}`);
+        }
+    });
+
+    suite.test('TC-NEWS-09b 同一季重算結果相同（決定性，重看同一期文字不變）', () => {
+        for (const season of [1, 2, 7]) {
+            same(buildSeasonNews([], rules, ctxOf(season)), buildSeasonNews([], rules, ctxOf(season)));
+            assert.equals(seasonNewsRoastLine('good', { gender: '女', type: 'Wise', age: 30 }, (k) => zh[k] ?? k, season), seasonNewsRoastLine('good', { gender: '女', type: 'Wise', age: 30 }, (k) => zh[k] ?? k, season));
+        }
+    });
+
+    suite.test('TC-NEWS-10 新增句有繁中後備（翻譯表缺鍵時不露出鍵名），並登記到 i18n-requests 給翻譯', () => {
+        for (let i = 4; i <= rules.fillerCount; i += 1) {
+            const line = formatSeasonNewsHeadline({ kind: null, key: `ui.seasonNews.filler.${i}`, names: [], more: 0 }, (k) => k);
+            assert.isTrue(line.length > 0 && !line.startsWith('ui.'), `filler.${i} 無後備：${line}`);
+        }
+        const requested = new Set<string>();
+        const reqDir = path.join(root, 'i18n-requests');
+        for (const f of fs.readdirSync(reqDir).filter((n) => /season-news-variants/.test(n) && n.endsWith('.json'))) {
+            const doc = JSON.parse(fs.readFileSync(path.join(reqDir, f), 'utf8')) as { requests: { key: string }[] };
+            for (const r of doc.requests) requested.add(r.key);
+        }
+        for (let i = 4; i <= rules.fillerCount; i += 1) assert.isTrue(requested.has(`ui.seasonNews.filler.${i}`), `i18n-requests 未登記 filler.${i}`);
+        for (const tone of ['good', 'bad', 'quiet', 'world'] as const) for (const type of SEASON_NEWS_TYPES) {
+            const key = seasonNewsRoastKey(tone, type, 2);
+            assert.isTrue(requested.has(key), `i18n-requests 未登記 ${key}`);
+            // 季序 1 取變體 2（奇數季），翻譯表沒有該鍵時走繁中後備，不能是空字串
+            assert.isTrue(seasonNewsRoastLine(tone, { gender: '男', type, age: 30 }, (k) => k, 1).length > 0, `${key} 應有後備句`);
+        }
+    });
+
+    suite.test('換季與快轉互擋：任一條在跑，另一條不進場', () => {
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        assert.contains(lobby, 'if (this._advancingSeason || this._fastForwarding) return;');
+        assert.contains(lobby, 'if (this._fastForwarding || this._advancingSeason) return;');
+        assert.contains(lobby, 'this._fastForwarding = false;');
     });
 
     return suite;

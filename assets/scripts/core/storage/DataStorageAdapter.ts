@@ -25,6 +25,12 @@ export interface StorageStats {
   recordCount: number;
 }
 
+/** 寫入失敗是不是空間不足（IndexedDB／localStorage 的配額錯誤） */
+export function isQuotaError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null | undefined)?.name;
+  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+}
+
 /**
  * DataStorageAdapter — 儲存後端抽象基類
  * 
@@ -59,6 +65,16 @@ export abstract class DataStorageAdapter {
    * @param key 資料鍵
    */
   abstract delete(key: string): Promise<void>;
+
+  /**
+   * guardKey 目前的值通過 matches 才寫入 entries（依序）；不通過回 false、一個字都不寫。
+   * 預設實作是先讀後寫；支援交易的後端要覆寫成同一個寫入交易。
+   */
+  async setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+    if (!matches(await this.get<unknown>(guardKey))) return false;
+    for (const [key, value] of entries) await this.set(key, value);
+    return true;
+  }
 
   /**
    * 清除所有資料（危險操作，主要用於測試或重置）。

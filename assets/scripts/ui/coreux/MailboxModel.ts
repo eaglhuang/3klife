@@ -27,6 +27,14 @@ const ACTS: Readonly<Record<MindRequestKind, { yes?: Act; no: Act }>> = {
 const NOTE_TITLE: Readonly<Record<SeasonDigestNote['kind'], MailboxTextKey>> = {
     mission: 'ui.hallMission.report.title', chronicle: 'ui.mailbox.note.chronicle',
     daily: 'UI_DAILY_REPORT_NEWS_HEADER', offer: 'ui.mailbox.note.offer',
+    report: 'ui.chronicle.report.title', news: 'ui.seasonNews.title',
+};
+
+/** 列表第二行；戰報與小報沿用「季報紀要」 */
+const NOTE_SUB: Readonly<Record<SeasonDigestNote['kind'], MailboxTextKey>> = {
+    mission: 'ui.mailbox.note.missionSub', chronicle: 'ui.mailbox.note.chronicleSub',
+    daily: 'ui.mailbox.note.dailySub', offer: 'ui.mailbox.note.offerSub',
+    report: 'ui.season_digest.kind', news: 'ui.season_digest.kind',
 };
 
 export interface MailButton { accept: boolean; label: string }
@@ -106,10 +114,10 @@ export function lifeLetterItem(mail: LifeLetterMail, nameOf: (id: string) => str
 export function noteItem(note: SeasonDigestNote, row: SeasonDigestRowView, t: MailboxT): MailItem {
     return {
         key: `note:${note.id}`, id: note.id, type: 'note', generalId: '',
-        title: t(NOTE_TITLE[note.kind]), sub: t(`ui.mailbox.note.${note.kind}Sub`),
+        title: t(note.id.startsWith('arrears-') ? 'ui.season_digest.arrears_title' : note.id.startsWith('waiting-') ? 'ui.season_digest.waiting_title' : NOTE_TITLE[note.kind]), sub: t(NOTE_SUB[note.kind]),
         tag: row.unread ? t('ui.season_digest.unread') : '',
         done: false, pending: false, unread: row.unread,
-        kindLine: t(`ui.mailbox.note.${note.kind}Sub`), body: row.text, buttons: [], canOpen: row.canOpen,
+        kindLine: t(NOTE_SUB[note.kind]), body: row.text, buttons: [], canOpen: row.canOpen,
     };
 }
 
