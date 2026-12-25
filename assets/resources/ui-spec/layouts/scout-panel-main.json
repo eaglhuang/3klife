@@ -39,7 +39,7 @@
           "vCenter": true
         },
         "width": 1100,
-        "height": 880,
+        "height": 1000,
         "skinSlot": "scout.card.bg",
         "children": [
           {
@@ -263,7 +263,7 @@
               "left": 160
             },
             "width": 320,
-            "height": 72,
+            "height": 128,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -290,7 +290,7 @@
               "right": 160
             },
             "width": 320,
-            "height": 72,
+            "height": 128,
             "skinSlot": "scout.button.sortie.bg",
             "children": [
               {
@@ -330,7 +330,7 @@
               "left": 372,
               "right": 48
             },
-            "height": 56,
+            "height": 128,
             "text": "",
             "styleSlot": "scout.label.body"
           },
@@ -343,7 +343,7 @@
               "left": 48
             },
             "width": 300,
-            "height": 56,
+            "height": 128,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -417,7 +417,7 @@
                       "left": 60
                     },
                     "width": 280,
-                    "height": 68,
+                    "height": 128,
                     "skinSlot": "scout.button.cancel.bg",
                     "children": [
                       {
@@ -444,7 +444,7 @@
                       "right": 60
                     },
                     "width": 280,
-                    "height": 68,
+                    "height": 128,
                     "skinSlot": "scout.button.risk.bg",
                     "children": [
                       {

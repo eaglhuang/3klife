@@ -29,6 +29,8 @@ export interface MaterialPlateOptions {
     /** Child names whose sprites are tinted with the ink colour (drawn glyphs). */
     ink?: readonly string[];
     disabled?: boolean;
+    /** css px per local unit, when an ancestor is scaled (UxPage painters). Defaults to the screen scale. */
+    cssScale?: number;
 }
 
 @ccclass('MaterialPlate')
@@ -101,7 +103,7 @@ export class MaterialPlate extends Component {
             if (!kit || !plate.isValid) return;
             const region = kit.material(id)?.regions?.[this._opts.kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);

@@ -153,10 +153,10 @@
                 "name": "DispPortraitMask",
                 "id": "dispPortraitMask",
                 "widget": {
-                  "top": 0,
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0
+                  "top": 28,
+                  "bottom": 28,
+                  "left": 28,
+                  "right": 28
                 },
                 "width": 600,
                 "children": [
