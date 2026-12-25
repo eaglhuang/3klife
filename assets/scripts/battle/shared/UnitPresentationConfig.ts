@@ -76,15 +76,19 @@ export function isSunCeSpineEnabled(): boolean {
   } catch { /* 無 location 環境 */ }
   return false;
 }
-const generals: Record<string, { name: string; footX: number; gate?: () => boolean }> = {
+/**
+ * 接一位武將的骨架＝素材放 spine/generals/<id>/、這裡加一列，不用改別的程式：
+ * name 骨架檔名、footX 雙腳中點、gate 試用開關、clips 跟通用動作名不同的才寫（其餘照通用表）。
+ */
+const generals: Record<string, { name: string; footX: number; gate?: () => boolean; clips?: Partial<Record<UnitAction, ActionClip>> }> = {
   zhao_yun: { name: 'zhao_v2', footX: 4.5 }, zhang_fei: { name: 'char2', footX: 15 },
   guan_yu: { name: 'guan_yu', footX: 9 }, lu_bu: { name: 'lu_bu', footX: 9 },
   // Q 版四將（Grok 匯入，PROG-2-12561）：骨架檔名與資料夾同名；footX 暫估 9（與關羽、呂布同），實點後再調。
   da_qiao: { name: 'da_qiao', footX: 9 }, zhuge_liang: { name: 'zhuge_liang', footX: 9 },
   taishi_ci: { name: 'taishi_ci', footX: 9 }, sima_yi: { name: 'sima_yi', footX: 9 },
-  // 孫策（步戰 r3，spine-trial grok/q_cx_sun_ce_battle_spine_r3）：動作名與通用武將動作一致（dash_in／retreat／duel_attack／hit／dodge／fall／idle），不需對照。
+  // 孫策（步戰 r5，spine-trial grok/q_cx_sun_ce_battle_spine_r5；一般前進走路，不用衝刺）：動作名與通用武將動作一致（dash_in／retreat／duel_attack／hit／dodge／fall／idle），不需對照。
   // footX 4.5 = 雙腳 IK 目標（r_foot_ik x=-120、l_foot_ik x=129）中點，暫定，待試接實點。
-  sun_ce: { name: 'sun_ce', footX: 4.5, gate: isSunCeSpineEnabled },
+  sun_ce: { name: 'sun_ce', footX: 4.5, gate: isSunCeSpineEnabled, clips: { idle: clip('idle', 1.2, true), move: clip('walk', 0.9, true, 'dash_in') } },
 };
 /**
  * 騎馬武將（PROG-2-9738、PROG-2-9993）：騎馬是「騎術」資格（使用者 11/23 裁決），武將資料的 ridingTier > 0 就騎馬，與帶什麼兵種無關；
@@ -220,7 +224,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
   let config = generalCache.get(key);
   if (!config) {
     config = { path: `spine/generals/${key}/${art.name}`, displayScale: GENERAL_DISPLAY_SCALE, labelToFoot: GENERAL_LABEL_TO_FOOT, footOffset: { x: art.footX, y: 0 },
-      walkGroundSpeed: 93.33, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', clips: clips('general', 1.6) };
+      walkGroundSpeed: 93.33, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', clips: { ...clips('general', 1.6), ...art.clips } };
     generalCache.set(key, config);
   }
   return config;
