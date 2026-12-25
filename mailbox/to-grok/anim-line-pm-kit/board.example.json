@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "settings": {
+    "claimTimeoutMin": 45,
+    "maxRejects": 3,
+    "alignTolerancePx": 12.5,
+    "checkerCommand": "python3 <TODO：Grok 填：你的自動檢查程式> {file}"
+  },
+  "items": [
+    {
+      "id": "example-general-01",
+      "name": "範例武將（Grok 換成真的名字）",
+      "status": "todo",
+      "owner": null,
+      "claimedAt": null,
+      "heartbeatAt": null,
+      "rejectCount": 0,
+      "steps": [],
+      "note": "",
+      "history": []
+    }
+  ],
+  "badSamples": [],
+  "goodSamples": []
+}
