@@ -5,22 +5,6 @@ import { TestSuite, assert } from './TestRunner';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { normalizeSortiePresets } from '../assets/scripts/core/services/PlayerSaveService';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const fs = require('fs') as typeof import('fs');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const path = require('path') as typeof import('path');
-const ROOT = path.resolve(__dirname, '..');
-
-function collectIds(node: unknown, out: Set<string>): Set<string> {
-    if (Array.isArray(node)) { node.forEach((c) => collectIds(c, out)); return out; }
-    if (node && typeof node === 'object') {
-        const id = (node as { id?: unknown }).id;
-        if (typeof id === 'string') out.add(id);
-        for (const v of Object.values(node as Record<string, unknown>)) collectIds(v, out);
-    }
-    return out;
-}
-
 export function createSortiePresetSaveSuite(): TestSuite {
     const suite = new TestSuite('SortiePresetSave (編制預設存檔與畫面 PROG-2-0784)');
 
@@ -47,14 +31,6 @@ export function createSortiePresetSaveSuite(): TestSuite {
         const snapshot = session.createSnapshot();
         assert.equals('xun-yu', snapshot.sortiePresets?.['cao-cao'].strategistUid);
         assert.equals('cao-ren', snapshot.sortiePresets?.['cao-cao'].deputyUid);
-    });
-
-    suite.test('版面：預設的按鈕與標籤節點存在於 sortie-setup-main', () => {
-        const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/sortie-setup-main.json'), 'utf8'));
-        const ids = collectIds(layout, new Set<string>());
-        for (const id of ['btnSavePreset', 'btnApplyPreset', 'savePresetLabel', 'applyPresetLabel']) {
-            assert.isTrue(ids.has(id), `缺少節點 ${id}`);
-        }
     });
 
     return suite;

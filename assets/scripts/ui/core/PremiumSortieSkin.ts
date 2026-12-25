@@ -3,42 +3,40 @@
  * PremiumSortieSkin — 把出征編制畫面換成尊爵共用元件的外觀。
  * 只管外觀：版位全在 sortie-setup-main(.portrait).json，按鈕事件與文字仍是原本的節點。可重複呼叫。
  */
-import { Button, Color, Graphics, ImageAsset, Label, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
+import { Button, Color, Graphics, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
+import { MaterialPlate } from '../components/MaterialPlate';
 import { PremiumKit } from '../components/PremiumKit';
 import { PremiumPlaque } from '../components/PremiumPlaque';
 import { services } from '../../core/managers/ServiceLoader';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
-import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { loadGeneralAvatar, loadGeneralBust } from './GeneralAvatarLoader';
 import { currentScreenCssScale } from './ReadableText';
 import { dressMarblePanel } from './MarblePanelSkin';
 import { dressPremiumFrame, dressPremiumPlate, hidePremiumBackground } from './PremiumPageSkin';
 import type { UITemplateBinder } from './UITemplateBinder';
 import type { PremiumButtonKind } from './PremiumKitLogic';
 import { PREMIUM_LINE_ICONS } from './PremiumLineIcons';
-import { halfBodyCrop, sortieMarblePanels } from './SortieMarblePanels';
+import { sortieMarblePanels } from './SortieMarblePanels';
 import type { SortieLeadStats } from './SortieSetupController';
 import { sortieTroopArtPath } from './SortieTroopArt';
 
 /** 虎符圖鑑內容：兵種名 → 現有卡圖 */
 const CODEX_JSON = 'ui-spec/content/elite-troop-codex-v1';
 
-/** 按鈕 id → 材質（primary 金只給「出戰」、secondary 寶藍、square 方鈕） */
-const BUTTON_KINDS: Readonly<Record<string, PremiumButtonKind>> = {
-    btnCloseSortie: 'square', btnPickLead: 'secondary', btnConfirmSortie: 'primary',
-    btnPrevStrategist: 'square', btnNextStrategist: 'square', btnPrevDeputy: 'square', btnNextDeputy: 'square',
-    btnSavePreset: 'square', btnApplyPreset: 'square', btnUndoBestLineup: 'square',
-    btnClearStrategist: 'secondary', btnClearDeputy: 'secondary', btnBestLineup: 'secondary', btnPickDeck: 'secondary',
-    btnInvite: 'secondary', btnToggleSceneGambit: 'secondary', btnTallyOverview: 'secondary',
-    btnLeadHelp: 'square', btnStrategistHelp: 'square', btnDeputyHelp: 'square',
-};
+/** 重要的才有顏色：金只給「出戰」、寶藍只給「一鍵最佳」 */
+const BUTTON_KINDS: Readonly<Record<string, PremiumButtonKind>> = { btnConfirmSortie: 'primary', btnBestLineup: 'secondary' };
+
+/** 其餘按鈕一律白瓷 */
+const WHITE_BUTTONS = ['btnMore', 'btnCloseSortie', 'btnUndoBestLineup'];
 
 /** 按鈕 id → 字上方的線圖示 */
-const BUTTON_ICONS: Readonly<Record<string, string>> = {
-    btnSavePreset: PREMIUM_LINE_ICONS.save, btnApplyPreset: PREMIUM_LINE_ICONS.apply,
-    btnUndoBestLineup: PREMIUM_LINE_ICONS.undo, btnCloseSortie: PREMIUM_LINE_ICONS.back,
-};
+const BUTTON_ICONS: Readonly<Record<string, string>> = { btnCloseSortie: PREMIUM_LINE_ICONS.back };
 
-const MARBLE_COLUMNS = ['StrategistColumn', 'DeputyColumn'];
+/** 沒有底板的可點區：人物半身像、卡組 */
+const BARE_BUTTONS = ['btnPickLead', 'btnPickStrategist', 'btnPickDeputy', 'btnPickDeck', 'btnLeadHelp'];
+
+/** 置中的文字；其餘照版面靠左 */
+const CENTERED = ['sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect'];
 
 /** 頁面底圖：戰場，壓暗一層讓面板跳出來 */
 const BACKDROP_ART = 'textures/bg_normal_day';
@@ -47,19 +45,15 @@ const BACKDROP_TINT = new Color(168, 162, 152, 255);
 const INK = new Color(44, 38, 34, 255);
 const PORTRAIT_BACK = new Color(214, 203, 182, 255);
 const GOLD_LINE = new Color(196, 152, 74, 255);
+const SWAP_INK = new Color(120, 84, 30, 255);
 
 /** 主將四維的排列：統率、武力／智力、政治 */
 const LEAD_STATS = ['lea', 'str', 'int', 'pol'] as const;
 
-/** 沒有半身像時，全身立繪取上面這個比例當半身 */
-const HALF_BODY_RATIO = 0.56;
-
-/** 說明改收進「？」的文字節點 */
-const HIDDEN_INFO = ['strategistInfo', 'deputyInfo'];
 
 /** 會換行的長文字：放不下時自動縮字 */
 const SHRINK_LABELS = [
-    'sortieCommander', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
+    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
     'recommendReasonLabel', 'deckTitleLabel', 'deckSlotLabel0', 'deckSlotLabel1', 'deckSlotLabel2', 'deckSlotLabel3',
 ];
 
@@ -70,10 +64,11 @@ export interface SortieAvatarIds {
     deputy: string | null;
 }
 
-/** 主將另外放全身立繪 */
-const AVATAR_SLOTS: ReadonlyArray<[string, keyof SortieAvatarIds]> = [
-    ['sortieEnemyAvatar', 'enemy'],
-    ['sortieStrategistAvatar', 'strategist'], ['sortieDeputyAvatar', 'deputy'],
+const AVATAR_SLOTS: ReadonlyArray<[string, keyof SortieAvatarIds]> = [['sortieEnemyAvatar', 'enemy']];
+
+/** 三個人物版位：放半身像，整張可點 */
+const PORTRAIT_SLOTS: ReadonlyArray<[string, keyof SortieAvatarIds]> = [
+    ['sortieLeadAvatar', 'lead'], ['sortieStrategistAvatar', 'strategist'], ['sortieDeputyAvatar', 'deputy'],
 ];
 
 /** 每個版位目前要顯示的圖；非同步載圖回來時用來擋掉過期的結果 */
@@ -114,31 +109,9 @@ async function setArt(slot: Node | null | undefined, key: string, load: () => Pr
     art.setPosition(0, (height - box.height) / 2, 0);
 }
 
-/** 切出來的半身圖：同一張原圖、同一個版位比例只做一次 */
-const halfBodies = new Map<string, SpriteFrame>();
-
-function halfBody(source: SpriteFrame, box: UITransform, ratio: number, key: string): SpriteFrame {
-    if (source.rotated) return source;
-    const cached = halfBodies.get(key);
-    if (cached?.isValid && cached.texture === source.texture) return cached;
-    const crop = halfBodyCrop(source.rect, box, ratio);
-    const made = new SpriteFrame();
-    made.texture = source.texture;
-    made.rect = new Rect(source.rect.x + crop.x, source.rect.y + crop.y, crop.w, crop.h);
-    made.originalSize = new Size(crop.w, crop.h);
-    made.packable = false;
-    halfBodies.set(key, made);
-    return made;
-}
-
-/** 主將半身像：正式半身圖 → 全身立繪取上半身 → 頭像 */
-async function loadLeadArt(id: string, slot: Node): Promise<SpriteFrame | null> {
-    const box = slot.getComponent(UITransform)!;
-    const key = `${id}|${Math.round(box.width)}x${Math.round(box.height)}`;
-    const bust = await loadGeneralBust(id);
-    if (bust) return halfBody(bust, box, 1, key);
-    const full = await loadGeneralPortrait(id);
-    return full ? halfBody(full, box, HALF_BODY_RATIO, key) : loadGeneralAvatar(id);
+/** 主將圖：只用共用讀取器給的半身圖，沒有就用頭像；不在這裡裁圖或另外找圖 */
+async function loadLeadArt(id: string): Promise<SpriteFrame | null> {
+    return (await loadGeneralBust(id)) ?? loadGeneralAvatar(id);
 }
 
 function childOf(parent: Node, name: string): Node {
@@ -203,26 +176,20 @@ function dressCardPanels(card: Node): Array<Promise<void>> {
     });
 }
 
-/** 主將：名字一行，下面四維用圖示＋數字排兩列 */
-async function dressLeadStats(label: Label | null | undefined, lead: SortieLeadStats | undefined): Promise<void> {
-    const box = label?.node.getComponent(UITransform);
-    if (!label || !box || !lead) return;
-    label.string = lead.name;
-    label.fontSize = 48;
-    label.lineHeight = 54;
-    label.verticalAlign = Label.VerticalAlign.TOP;
-    const rowH = (box.height - 56) / 2;
+/** 主將四維：圖示＋數字排成一列 */
+async function dressLeadStats(row: Node | null | undefined, lead: SortieLeadStats | undefined): Promise<void> {
+    const box = row?.getComponent(UITransform);
+    if (!row || !box || !lead) return;
     const icons = await Promise.all(LEAD_STATS.map((id) => {
         const path = STAT_ICONS.find((stat) => stat.id === id)!.icon.replace(/\/texture$/, '');
         return unitFrame(path);
     }));
-    if (!label.isValid) return;
+    if (!row.isValid) return;
+    const cellW = box.width / LEAD_STATS.length;
     LEAD_STATS.forEach((id, i) => {
-        const cell = childOf(label.node, `Stat_${id}`);
-        const x = -box.width / 2 + (i % 2) * (box.width / 2);
-        const y = box.height / 2 - 56 - rowH * (Math.floor(i / 2) + 0.5);
-        cell.setPosition(x, y, 0);
-        const size = Math.min(44, rowH);
+        const cell = childOf(row, `Stat_${id}`);
+        cell.setPosition(-box.width / 2 + cellW * i + 16, 0, 0);
+        const size = 56;
         const icon = childOf(cell, 'Icon');
         const sprite = icon.getComponent(Sprite) ?? icon.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -232,15 +199,15 @@ async function dressLeadStats(label: Label | null | undefined, lead: SortieLeadS
         const text = childOf(cell, 'Value');
         const value = text.getComponent(Label) ?? text.addComponent(Label);
         value.string = lead[id];
-        value.fontSize = 38;
-        value.lineHeight = 44;
+        value.fontSize = 44;
+        value.lineHeight = 54;
         value.isBold = true;
         value.color = INK;
         value.overflow = Label.Overflow.SHRINK;
         value.horizontalAlign = Label.HorizontalAlign.LEFT;
         value.verticalAlign = Label.VerticalAlign.CENTER;
-        const width = box.width / 2 - size - 16;
-        text.getComponent(UITransform)!.setContentSize(width, rowH);
+        const width = cellW - size - 32;
+        text.getComponent(UITransform)!.setContentSize(width, box.height);
         text.setPosition(size + 8 + width / 2, 0, 0);
     });
 }
@@ -353,18 +320,56 @@ async function dressLineIcon(node: Node, path: string): Promise<void> {
     label.node.setPosition(0, -box.height * 0.22, 0);
 }
 
-/** 合攻組合入口鈕（程式建的節點）搬到版面預留的位置並換材質 */
-async function dressComboEntry(card: Node, slot: Node | null | undefined): Promise<void> {
-    const entry = card.getChildByName('ComboRosterPanel')?.getChildByName('Entry');
-    const size = slot?.getComponent(UITransform);
-    if (!entry || !slot || !size) return;
-    slot.getComponent(Widget)?.updateAlignment();
-    entry.getComponent(UITransform)!.setContentSize(size.width, size.height);
-    // 版位與 ComboRosterPanel 都是卡片的直接子節點（面板在原點），座標可直接沿用
-    entry.setPosition(slot.position);
-    const text = entry.getChildByName('Text');
-    text?.getComponent(UITransform)?.setContentSize(size.width * 0.86, size.height * 0.8);
-    await dressPremiumPlate(entry, 'secondary');
+/** 人物右下角的對調記號（圓底＋一左一右兩支箭頭），提示「點這張就能換人」；沒有人時改成大加號 */
+function dressSwapMark(slot: Node, filled: boolean): void {
+    const { width, height } = slot.getComponent(UITransform)!;
+    const node = childOf(slot, 'SwapMark');
+    node.setSiblingIndex(slot.children.length - 1);
+    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+    g.clear();
+    g.strokeColor = GOLD_LINE;
+    if (!filled) {
+        node.setPosition(0, 0, 0);
+        g.lineWidth = 8;
+        g.moveTo(-34, 0); g.lineTo(34, 0); g.moveTo(0, -34); g.lineTo(0, 34);
+        g.stroke();
+        return;
+    }
+    node.setPosition(width / 2 - 44, -height / 2 + 44, 0);
+    g.fillColor = new Color(255, 255, 255, 240);
+    g.lineWidth = 4;
+    g.circle(0, 0, 36);
+    g.fill();
+    g.stroke();
+    g.strokeColor = SWAP_INK;
+    g.lineWidth = 5;
+    for (const [y, dir] of [[9, 1], [-9, -1]]) {
+        g.moveTo(-18 * dir, y); g.lineTo(18 * dir, y);
+        g.moveTo(9 * dir, y + 8); g.lineTo(18 * dir, y); g.lineTo(9 * dir, y - 8);
+    }
+    g.stroke();
+}
+
+/** 小問號：看得到的圓小、可按範圍是整個節點 */
+function dressHelpMark(button: Node | null | undefined): void {
+    if (!button) return;
+    const node = childOf(button, 'HelpMark');
+    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+    g.clear();
+    g.fillColor = new Color(255, 255, 255, 240);
+    g.strokeColor = GOLD_LINE;
+    g.lineWidth = 3;
+    g.circle(-28, 0, 26);
+    g.fill();
+    g.stroke();
+    const text = childOf(node, 'Text');
+    text.setPosition(-28, 0, 0);
+    const label = text.getComponent(Label) ?? text.addComponent(Label);
+    label.string = '?';
+    label.fontSize = 38;
+    label.lineHeight = 44;
+    label.isBold = true;
+    label.color = SWAP_INK;
 }
 
 /** 名單頁（程式建的節點）：標題換大理石匾、列加共用金框、翻頁寶藍、返回金 */
@@ -398,50 +403,62 @@ async function dressComboSheet(card: Node): Promise<void> {
 }
 
 export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieAvatarIds, deck: ReadonlyArray<string | null>, leadStats?: SortieLeadStats): Promise<void> {
-    for (const id of HIDDEN_INFO) {
-        const node = binder.getNode(id);
-        if (node) node.active = false;
-    }
     for (const id of SHRINK_LABELS) shrink(binder.getLabel(id));
+    for (const id of CENTERED) {
+        const label = binder.getLabel(id);
+        if (label) label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    }
+    const hint = binder.getLabel('pickDeckLabel');
+    if (hint) hint.horizontalAlign = Label.HorizontalAlign.RIGHT;
+    const name = binder.getLabel('sortieCommander');
+    if (name && leadStats) name.string = leadStats.name;
     const card = binder.getNode('sortieCard');
     const jobs: Promise<void>[] = AVATAR_SLOTS.map(([slot, who]) => {
         const id = avatars[who] ?? '';
         return setArt(binder.getNode(slot), id, () => loadGeneralAvatar(id));
     });
-    const lead = avatars.lead ?? '';
-    const leadSlot = binder.getNode('sortieLeadAvatar');
-    if (leadSlot) {
-        jobs.push(setArt(leadSlot, lead, () => loadLeadArt(lead, leadSlot)));
-        dressPortraitSlot(leadSlot);
+    for (const [slotId, who] of PORTRAIT_SLOTS) {
+        const slot = binder.getNode(slotId);
+        if (!slot) continue;
+        const id = avatars[who] ?? '';
+        jobs.push(setArt(slot, id, () => loadLeadArt(id)));
+        dressPortraitSlot(slot);
+        dressSwapMark(slot, id !== '');
     }
-    jobs.push(dressLeadStats(binder.getLabel('sortieCommander'), leadStats));
+    for (const id of BARE_BUTTONS) {
+        const node = binder.getNode(id);
+        if (node) hidePremiumBackground(node);
+    }
+    dressHelpMark(binder.getNode('btnLeadHelp'));
+    jobs.push(dressLeadStats(binder.getNode('sortieLeadStats'), leadStats));
     deck.forEach((unit, index) => { jobs.push(dressDeckSlot(binder, index, unit)); });
     if (card) jobs.push(dressTitle(card, binder.getLabel('sortieTitle')));
     for (const [id, kind] of Object.entries(BUTTON_KINDS)) {
         const node = binder.getNode(id);
         if (!node) continue;
-        const height = node.getComponent(UITransform)?.height ?? 0;
-        for (const child of node.children) {
-            const label = child.getComponent(Label);
-            if (!label) continue;
-            const width = node.getComponent(UITransform)!.width;
-            child.getComponent(Widget)?.updateAlignment();
-            child.getComponent(UITransform)!.setContentSize(width * 0.86, height * 0.8);
-            shrink(label);
-        }
+        fitButtonLabel(node);
         const button = node.getComponent(Button);
-        const plate = dressPremiumPlate(node, kind, { disabled: button ? !button.interactable : false });
+        jobs.push(dressPremiumPlate(node, kind, { disabled: button ? !button.interactable : false }));
+    }
+    for (const id of WHITE_BUTTONS) {
+        const node = binder.getNode(id);
+        if (!node) continue;
+        fitButtonLabel(node);
+        const plate = MaterialPlate.attach(node, { kind: 'sub', material: 'porcelain', keep: ['LineIcon'] });
         const icon = BUTTON_ICONS[id];
-        jobs.push(icon ? plate.then(() => dressLineIcon(node, icon)) : plate);
+        if (plate && icon) jobs.push(plate.refresh().then(() => dressLineIcon(node, icon)));
     }
-    for (const name of MARBLE_COLUMNS) jobs.push(dressMarblePanel(binder.getNode('sortiePanel')?.getChildByName(name)));
-    if (card) {
-        jobs.push(...dressCardPanels(card), dressBackdrop(card));
-        // 直拿時主將與敵將同一塊大面板，主將框自己不再畫
-        const leader = binder.getNode('sortieLeaderFrame');
-        if (leader && card.getChildByName('MarbleLead')) hidePremiumBackground(leader);
-        else jobs.push(dressMarblePanel(leader));
-    }
-    if (card) jobs.push(dressComboEntry(card, binder.getNode('sortieComboSlot')), dressComboSheet(card));
+    if (card) jobs.push(...dressCardPanels(card), dressBackdrop(card), dressComboSheet(card));
     await Promise.all(jobs);
+}
+
+function fitButtonLabel(node: Node): void {
+    const { width, height } = node.getComponent(UITransform)!;
+    for (const child of node.children) {
+        const label = child.getComponent(Label);
+        if (!label) continue;
+        child.getComponent(Widget)?.updateAlignment();
+        child.getComponent(UITransform)!.setContentSize(width * 0.86, height * 0.8);
+        shrink(label);
+    }
 }

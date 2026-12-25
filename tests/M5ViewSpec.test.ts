@@ -242,7 +242,6 @@ export function createM5ViewSpecSuite(): TestSuite {
         const empty = new SortieSetupController({ session: new GameSession(1), lookup: zhTwLookup() }).getView();
         assert.isFalse(empty.actives.sortiePanel);
         assert.isTrue(empty.actives.sortieEmptyHint);
-        assert.isFalse(empty.enabled.btnNextStrategist);
 
         const session = await sortieSession();
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup() });
@@ -257,17 +256,19 @@ export function createM5ViewSpecSuite(): TestSuite {
         const over = new SortieSetupController({ session: strong, lookup: zhTwLookup() }).getView();
         assert.isTrue(over.texts.sortieCommander.startsWith('主將：曹操（統率 500*）'), over.texts.sortieCommander);
         assert.isTrue(over.actives.sortiePredict && over.texts.sortiePredict.includes('* 超過戰場上限 362'), over.texts.sortiePredict);
-        assert.isFalse(first.enabled.btnClearStrategist);
+        assert.equals('可加計謀', first.texts.strategistEffect);
         assert.isTrue(first.texts.sortieSummary.startsWith('出征軍勢上限'), first.texts.sortieSummary);
 
         ctrl.cycle('strategist', 1);
         assert.equals('荀彧', ctrl.getView().texts.strategistName);
-        assert.isTrue(ctrl.getView().texts.strategistInfo.includes('計謀點上限 +'), ctrl.getView().texts.strategistInfo);
+        assert.isTrue(/^計謀 \+\d+$/.test(ctrl.getView().texts.strategistEffect), ctrl.getView().texts.strategistEffect);
         ctrl.cycle('deputy', 1);
         const view = ctrl.getView();
         assert.equals('曹仁', view.texts.deputyName, '跳過主將與參謀官');
         assert.isTrue(view.texts.sortieSummary.includes('後勤 +'), view.texts.sortieSummary);
-        assert.isTrue(view.enabled.btnClearDeputy);
+        assert.isTrue(/^軍糧 \+\d+$/.test(view.texts.deputyEffect), view.texts.deputyEffect);
+        const bonus = session.getSortieSupportSummary('cao-cao').deputyBonus.startingFoodBonus;
+        assert.equals(`軍糧 +${bonus}`, view.texts.deputyEffect, '頭像下的加成＝實際生效的加成');
         ctrl.clear('deputy');
         assert.equals('不派', ctrl.getView().texts.deputyName);
 
@@ -277,6 +278,17 @@ export function createM5ViewSpecSuite(): TestSuite {
         ctrl.cycle('deputy', 1);
         assert.isTrue(ctrl.getView().texts.deputyName !== '曹操（同名）', '同名血統不會被選上');
         assert.isTrue(validDeputyIds(session).every((id) => id !== 'cao-cao-2'));
+    });
+
+    suite.test('更多選單：儲存、套用、邀請援軍、虎符總覽、合攻都在；沒存過陣容時套用不可按', async () => {
+        const session = await sortieSession();
+        const store: Record<string, never> = {};
+        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), presets: { get: () => store, set: async () => undefined } as never });
+        const items = ctrl.menuItems();
+        assert.equals('undo,savePreset,applyPreset,invite,tally,combo', items.map((i) => i.id).join(','));
+        assert.isTrue(items.find((i) => i.id === 'savePreset')!.enabled);
+        assert.isFalse(items.find((i) => i.id === 'applyPreset')!.enabled);
+        assert.isFalse(items.find((i) => i.id === 'undo')!.enabled);
     });
 
     function validDeputyIds(session: GameSession): string[] {

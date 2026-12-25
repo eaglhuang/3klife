@@ -1,6 +1,6 @@
 /** SortieTallyEntryLayout.test.ts — the landscape tally overview entry overlaps nothing on the sortie card */
 import { assert, TestSuite } from './TestRunner';
-import { halfBodyCrop, sortieMarblePanels } from '../assets/scripts/ui/core/SortieMarblePanels';
+import { sortieMarblePanels } from '../assets/scripts/ui/core/SortieMarblePanels';
 import * as portraitLayout from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
 import * as layout from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
 
@@ -20,13 +20,13 @@ function rects(node: Node, x: number, y: number, out: Rect[]): Rect[] {
 }
 
 export function createSortieTallyEntryLayoutSuite(): TestSuite {
-    const suite = new TestSuite('SortieTallyEntryLayout (橫式虎符總覽入口)');
+    const suite = new TestSuite('SortieTallyEntryLayout (編制頁版面)');
 
     suite.test('入口在卡片內、高度夠按、不壓任何按鈕或欄位', () => {
         const root = ((layout as unknown as { default?: unknown }).default ?? layout) as unknown as { root: Node };
         const card = root.root.children!.find((c) => c.name === 'SortieSetupCard')!;
         const all = rects(card, 0, 0, []);
-        const entry = all.find((r) => r.id === 'btnTallyOverview')!;
+        const entry = all.find((r) => r.id === 'btnMore')!;
         assert.isTrue(!!entry, '入口放在卡片上');
         assert.isTrue(entry.h >= 120 && entry.x + entry.w <= card.width! && entry.y >= 0);
         const hit = all.filter((r) => r !== entry && r.id !== 'sortieEmptyHint'
@@ -48,7 +48,7 @@ export function createSortieTallyEntryLayoutSuite(): TestSuite {
             assert.equals(best.y, go.y, '同一排');
             assert.isTrue(go.x - best.x - best.w >= 8 && go.x - best.x - best.w <= 16, '中間沒有別的按鈕');
             assert.isTrue(card.width! - go.x - go.w <= 20 && card.height! - go.y - go.h <= 20, '右下角');
-            for (const r of all.filter((o) => o.id.startsWith('btn') && o !== go)) assert.isTrue(r.w * r.h < go.w * go.h, `${r.id} 比出戰大`);
+            for (const r of all.filter((o) => o.id.startsWith('btn') && !o.id.startsWith('btnPick') && o !== go)) assert.isTrue(r.w * r.h < go.w * go.h, `${r.id} 比出戰大`);
         });
 
         suite.test(`${name}：大理石面板都在卡片內、彼此不重疊`, () => {
@@ -62,14 +62,6 @@ export function createSortieTallyEntryLayoutSuite(): TestSuite {
             }
         });
     }
-
-    suite.test('全身立繪裁半身：比例跟版位相同、取最上面、不超出原圖', () => {
-        for (const source of [{ width: 464, height: 690 }, { width: 1000, height: 1500 }, { width: 200, height: 1400 }]) {
-            const crop = halfBodyCrop(source, { width: 214, height: 284 }, 0.56);
-            assert.isTrue(Math.abs(crop.w / crop.h - 214 / 284) < 0.01);
-            assert.isTrue(crop.y === 0 && crop.x >= 0 && crop.x + crop.w <= source.width && crop.h <= source.height);
-        }
-    });
 
     return suite;
 }

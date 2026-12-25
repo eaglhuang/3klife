@@ -32,7 +32,7 @@ export function explainCardLayout(w: number, h: number, tabCount: number): Expla
 
 function wide(w: number, h: number, tabCount: number): ExplainCardLayout {
     // 沒有別的分頁可換時，右側整條讓給文字
-    const tabW = tabCount > 0 ? 150 : 0;
+    const tabW = tabCount > 0 ? 178 : 0;
     const innerH = h - PAD * 2;
     const boardW = Math.round(w * 0.36);
     const tabH = Math.min(122, (innerH - GAP * (tabCount - 1)) / Math.max(1, tabCount));
@@ -55,7 +55,7 @@ function wide(w: number, h: number, tabCount: number): ExplainCardLayout {
 }
 
 function tall(w: number, h: number, tabCount: number): ExplainCardLayout {
-    const tabH = 104;
+    const tabH = 122;
     const tabY = tabCount > 0 ? h - PAD - tabH : h - PAD;
     const boardW = Math.round(w * 0.5);
     const boardH = Math.round((tabY - PAD) * 0.6);

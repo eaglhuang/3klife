@@ -31,22 +31,21 @@ export function createSortieSceneGambitToggleSuite(): TestSuite {
 
     suite.test('沒有待發動時不顯示勾選列', () => {
         const { ctrl } = controllerWith(null);
-        const view = ctrl.getView();
-        assert.isFalse(view.actives.btnToggleSceneGambit);
-        assert.equals('', view.texts.sceneGambitToggleLabel);
+        assert.isTrue(ctrl.menuItems().every((i) => i.id !== 'sceneGambit'));
     });
 
     suite.test('接到軍事任務後自動點亮，可取消再勾回', async () => {
         const { ctrl, pending } = controllerWith({ taskId: 'M-NIGHT', tactic: BattleTactic.NightRaid });
-        const lit = ctrl.getView();
-        assert.isTrue(lit.actives.btnToggleSceneGambit);
-        assert.isTrue(lit.texts.sceneGambitToggleLabel.endsWith('已勾選'), lit.texts.sceneGambitToggleLabel);
+        const row = () => ctrl.menuItems().find((i) => i.id === 'sceneGambit');
+        const lit = row();
+        assert.isTrue(lit !== undefined);
+        assert.isTrue(lit!.label.endsWith('已勾選'), lit!.label);
 
         await ctrl.toggleSceneGambit();
         assert.isTrue(pending()?.disarmed === true);
-        const off = ctrl.getView();
-        assert.isTrue(off.actives.btnToggleSceneGambit, '取消後仍顯示，才能勾回');
-        assert.isTrue(off.texts.sceneGambitToggleLabel.endsWith('未勾選'), off.texts.sceneGambitToggleLabel);
+        const off = row();
+        assert.isTrue(off !== undefined, '取消後仍顯示，才能勾回');
+        assert.isTrue(off!.label.endsWith('未勾選'), off!.label);
 
         await ctrl.toggleSceneGambit();
         assert.equals(undefined, pending()?.disarmed);
