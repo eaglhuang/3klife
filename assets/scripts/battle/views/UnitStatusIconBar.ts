@@ -66,13 +66,14 @@ export function drawStatusIconDisc(g: Graphics, radius: number, isDebuff: boolea
 }
 
 /**
- * 控場減益的固定色塊（PROG-2-12500）：暈紅、定琥珀、緩藍；遠排只靠這個色塊辨識。
+ * 控場減益的固定色塊（PROG-2-12500）：暈紅、定琥珀、緩藍、奧義標記金；遠排只靠這個色塊辨識。
  * 其餘圖示維持增益金／減益紫。
  */
 export const STATUS_SYMBOL_TINT: Partial<Record<StatusIconKind, Color>> = {
   stun: new Color(230, 60, 50, 255),
   rooted: new Color(230, 150, 40, 255),
   slow: new Color(70, 140, 230, 255),
+  marked: new Color(214, 170, 40, 255),
 };
 
 /** 圖示中央字的顏色 */

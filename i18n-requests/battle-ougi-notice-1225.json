@@ -2,13 +2,6 @@
   "task": "battle-ougi-notice-1225",
   "requests": [
     {
-      "key": "battle.glyph.marked",
-      "zhTW": "標",
-      "screen": "battle",
-      "maxWidth": 1,
-      "note": "戰場頭頂狀態圖示一字：被奧義標記，受到的傷害增加"
-    },
-    {
       "key": "battle.ougi.ambush",
       "zhTW": "伏兵！",
       "screen": "battle",

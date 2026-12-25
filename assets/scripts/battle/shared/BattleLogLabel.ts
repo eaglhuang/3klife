@@ -96,7 +96,6 @@ const GLYPH_KEYS: Readonly<Record<string, string>> = {
   暈: 'battle.glyph.stun',
   定: 'battle.glyph.rooted',
   控: 'battle.glyph.controlled',
-  標: 'battle.glyph.marked',
   毒: 'battle.glyph.poison',
   燃: 'battle.glyph.burn',
   弱: 'battle.glyph.weak',

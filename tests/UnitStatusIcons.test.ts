@@ -163,11 +163,11 @@ export function createUnitStatusIconsSuite(): TestSuite {
         assert.equals(true, buildUnitStatusContext({ id: 'x', faction: 'player' }, null, []).dot === null);
     });
 
-    suite.test('奧義標記：被盯上的部隊顯示「標」與剩餘回合；沒被標記的不顯示', () => {
+    suite.test('奧義標記：被盯上的部隊顯示標記圖示與剩餘回合；沒被標記的不顯示', () => {
         const state = { ougi: { marks: new Map([['e1', { turnsLeft: 2 }]]) } };
         const base = { attackBonus: 0, maxHpBonus: 0, shield: 0, morale: 0, moraleTurns: 0 };
         const icons = iconsOfMark(base, ctxOfMark({ id: 'e1', faction: 'enemy' }, state, [])).icons;
-        assert.isTrue(icons.length === 1 && icons[0].kind === 'marked' && icons[0].glyph === '標' && icons[0].turns === 2);
+        assert.isTrue(icons.length === 1 && icons[0].kind === 'marked' && icons[0].glyph === '防' && icons[0].turns === 2);
         assert.isTrue(iconsOfMark(base, ctxOfMark({ id: 'e2', faction: 'enemy' }, state, [])).icons.length === 0);
     });
 

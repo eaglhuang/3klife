@@ -34,7 +34,7 @@ export const STATUS_ICON_DEFS: Readonly<Record<StatusIconKind, StatusIconDef>> =
   'stun':          { glyph: '暈', isDebuff: true,  order: 0 },
   'rooted':        { glyph: '定', isDebuff: true,  order: 1 },
   'controlled':    { glyph: '控', isDebuff: true,  order: 2 },
-  'marked':        { glyph: '標', isDebuff: true,  order: 3 }, // 奧義標記：被盯上，受到的傷害增加
+  'marked':        { glyph: '防', isDebuff: true,  order: 3 }, // 奧義標記：被盯上，受到的傷害增加；字先共用「防」（四語已有），靠專屬底色區分
   'poison':        { glyph: '毒', isDebuff: true,  order: 3 },
   'burn':          { glyph: '燃', isDebuff: true,  order: 3 },
   'weak':          { glyph: '弱', isDebuff: true,  order: 4 },
