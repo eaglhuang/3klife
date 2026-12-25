@@ -146,8 +146,8 @@ export function createSaveGuardBreakSuite(): TestSuite {
         await b.session.load();
         for (let i = 0; i < 2; i++) await b.session.advanceSeason();
         await b.session.save();
-        await a.session.save();
-        await a.session.save();
+        await a.session.save().catch(() => undefined); // 舊分頁被擋下（丟錯）也算守住
+        await a.session.save().catch(() => undefined); // 舊分頁被擋下（丟錯）也算守住
         const d = await disk(db);
         note('舊分頁存兩次後', d);
         assert.isTrue(d.main === 5 || d.bak === 5 || d.copy === 5, '第 5 季進度完全不見');
@@ -253,7 +253,7 @@ export function createSaveGuardBreakSuite(): TestSuite {
         await a.session.load();
         await b.session.load();
         assert.isTrue((await b.api.cmd('save.restart', {}) as any).ok !== false);
-        await a.session.save();
+        await a.session.save().catch(() => undefined); // 舊分頁被擋下（丟錯）也算守住
         const d = await disk(db);
         note('另一分頁存檔後', d);
         assert.isFalse(await boot(db).session.load(), '重新開始被舊分頁蓋回第 ' + d.main + ' 季');
@@ -270,8 +270,8 @@ export function createSaveGuardBreakSuite(): TestSuite {
         await b.session.load();
         await b.api.cmd('save.restore', {});
         assert.equals(3, (await disk(db)).main, '還原成功');
-        await a.session.save();
-        await a.session.save();
+        await a.session.save().catch(() => undefined); // 舊分頁被擋下（丟錯）也算守住
+        await a.session.save().catch(() => undefined); // 舊分頁被擋下（丟錯）也算守住
         const d = await disk(db);
         const slot = seasonOf((await db.get<any>('player.save.restart'))?.snapshot);
         const pre = seasonOf((await db.get<any>('player.save.prerestore'))?.entries?.[MAIN]);
