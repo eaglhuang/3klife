@@ -38,19 +38,19 @@ function wide(w: number, h: number, tabCount: number): ExplainCardLayout {
     const tabH = Math.min(122, (innerH - GAP * (tabCount - 1)) / Math.max(1, tabCount));
     const tx = PAD + boardW + GAP * 2;
     const tw = w - tx - tabW - PAD - GAP * 2;
-    const chipY = h - PAD - 54;
-    const powerW = Math.round((tw - GAP) * 0.64);
+    const chipY = h - PAD - 56;
+    const powerW = Math.round((tw - GAP) * 0.6);
     return {
-        board: { x: PAD, y: PAD, w: boardW, h: innerH - 42 },
-        legend: { x: PAD, y: h - PAD - 38, w: boardW, h: 38 },
+        board: { x: PAD, y: PAD, w: boardW, h: innerH - 50 },
+        legend: { x: PAD, y: h - PAD - 46, w: boardW, h: 46 },
         title: { x: tx, y: PAD, w: tw, h: 64 },
         line: { x: tx, y: PAD + 68, w: tw, h: chipY - PAD - 68 - GAP },
-        power: { x: tx, y: chipY, w: powerW, h: 54 },
-        cost: { x: tx + powerW + GAP, y: chipY, w: tw - powerW - GAP, h: 54 },
+        power: { x: tx, y: chipY, w: powerW, h: 56 },
+        cost: { x: tx + powerW + GAP, y: chipY, w: tw - powerW - GAP, h: 56 },
         body: { x: PAD + GAP, y: PAD, w: w - tabW - PAD * 2 - GAP * 3, h: innerH },
         tabs: Array.from({ length: tabCount }, (_, i) => ({ x: w - PAD - tabW, y: PAD + i * (tabH + GAP), w: tabW, h: tabH })),
         compact: false,
-        font: { title: 54, line: 36, chip: 32, legend: 30, tab: 38 },
+        font: { title: 54, line: 36, chip: 36, legend: 36, tab: 38 },
     };
 }
 

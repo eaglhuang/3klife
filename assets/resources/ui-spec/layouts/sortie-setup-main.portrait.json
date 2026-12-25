@@ -212,10 +212,10 @@
             "id": "sortieCommander",
             "widget": {
               "left": 424,
-              "top": 738
+              "top": 734
             },
             "width": 206,
-            "height": 110,
+            "height": 76,
             "text": "",
             "styleSlot": "sortie.label.name",
             "fontSize": 52
@@ -237,7 +237,7 @@
                 "id": "btnLeadHelp",
                 "widget": {
                   "left": 632,
-                  "top": 734
+                  "top": 708
                 },
                 "width": 128,
                 "height": 128,
@@ -250,7 +250,7 @@
                 "id": "sortieLeadStats",
                 "widget": {
                   "left": 60,
-                  "top": 866
+                  "top": 820
                 },
                 "width": 960,
                 "height": 100,
@@ -398,7 +398,7 @@
                 "id": "deckTitleLabel",
                 "widget": {
                   "left": 30,
-                  "top": 1020
+                  "top": 950
                 },
                 "width": 600,
                 "height": 52,
@@ -412,7 +412,7 @@
                 "id": "pickDeckLabel",
                 "widget": {
                   "left": 650,
-                  "top": 1020
+                  "top": 950
                 },
                 "width": 400,
                 "height": 52,
@@ -426,10 +426,10 @@
                 "id": "btnPickDeck",
                 "widget": {
                   "left": 28,
-                  "top": 1074
+                  "top": 1008
                 },
                 "width": 1024,
-                "height": 204,
+                "height": 258,
                 "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
@@ -440,7 +440,7 @@
                       "top": 0
                     },
                     "width": 244,
-                    "height": 204,
+                    "height": 258,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -452,7 +452,7 @@
                           "top": 8
                         },
                         "width": 228,
-                        "height": 188,
+                        "height": 242,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -467,7 +467,7 @@
                       "top": 0
                     },
                     "width": 244,
-                    "height": 204,
+                    "height": 258,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -479,7 +479,7 @@
                           "top": 8
                         },
                         "width": 228,
-                        "height": 188,
+                        "height": 242,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -494,7 +494,7 @@
                       "top": 0
                     },
                     "width": 244,
-                    "height": 204,
+                    "height": 258,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -506,7 +506,7 @@
                           "top": 8
                         },
                         "width": 228,
-                        "height": 188,
+                        "height": 242,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -521,7 +521,7 @@
                       "top": 0
                     },
                     "width": 244,
-                    "height": 204,
+                    "height": 258,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -533,7 +533,7 @@
                           "top": 8
                         },
                         "width": 228,
-                        "height": 188,
+                        "height": 242,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -550,10 +550,10 @@
             "id": "sortieExplainSlot",
             "widget": {
               "left": 8,
-              "top": 1308
+              "top": 1290
             },
             "width": 1064,
-            "height": 322,
+            "height": 340,
             "children": [
               {
                 "type": "label",
@@ -564,7 +564,7 @@
                   "top": 0
                 },
                 "width": 1064,
-                "height": 322,
+                "height": 340,
                 "text": "",
                 "styleSlot": "sortie.label.body",
                 "fontSize": 32

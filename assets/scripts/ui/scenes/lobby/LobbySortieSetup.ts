@@ -8,7 +8,10 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import { TROOP_COUNTER_MAP } from '../../../core/config/Constants';
-import { buildTallyCardCatalog } from '../../../core/config/TallyCardCatalog';
+import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../../core/config/TallyCardCatalog';
+import { mainTerrainOf, type TallyVerdict } from '../../../core/systems/TallyMatchup';
+import type { TallyCardData } from '../../../shared/TallyCardContract';
+import type { Weather } from '../../../shared/CommonEnums';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { parsePreBattleWeights, type PreBattleWeights } from '../../../core/systems/PreBattleRecommend';
 import { comboHandSources, listCombos } from '../../../core/systems/ComboRoster';
@@ -20,12 +23,15 @@ import { SkillExplainCard } from '../../components/SkillExplainCard';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieMoreMenu, SortiePickSheet } from '../../components/SortieSheets';
+import { SortieDeckSheet } from '../../components/SortieDeckSheet';
+import { paintTallyCard } from '../../components/TallyCardPainter';
 import { SORTIE_PICK_SORTS, type SortiePickRole, type SortiePickSort } from '../../core/SortiePicker';
 import { DetailSubWindow } from '../../core/DetailSubWindow';
 import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sortieSkillHintOf } from '../../core/SortieSkillHint';
-import { dressSortiePage } from '../../core/PremiumSortieSkin';
+import { dressSortiePage, sortieTallyArt } from '../../core/PremiumSortieSkin';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../../components/general-detail/SkillDefinitionCache';
-import { SortieSetupController, type SortieDeckCardInfo, type SortieMenuId, type SortiePickStripCell, type SortieStripCell } from '../../core/SortieSetupController';
+import { SortieSetupController, type SortieDeckCardInfo, type SortieDeckCell, type SortieMenuId, type SortiePickStripCell, type SortieStripCell } from '../../core/SortieSetupController';
+import { PLAYER_DECK_MAX_SIZE } from '../../../core/services/PlayerDeckRules';
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
@@ -43,6 +49,8 @@ export interface LobbySortieSetupContext {
     readonly leadSelect: LeadSelectController<UIScreenPreviewHost> | null;
     readonly loadoutGate: SortieLoadoutGate;
     currentEncounter(): EncounterConfig | undefined;
+    /** 這場的天氣（與戰場同一個種子） */
+    encounterWeather(encounter: EncounterConfig): Weather;
     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
     bringNodeToFront(node: Node): void;
     enterBattle(): Promise<void>;
@@ -64,6 +72,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         name: card.unitName,
         unitType: card.unitType,
         rarity: card.rarity,
+        affinity: card.affinity,
     }));
     // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
     const sortie = new SortieSetupController({
@@ -76,6 +85,14 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         getEnemyGeneral: () => {
             const enemyId = ctx.currentEncounter()?.enemyGeneralId;
             return enemyId ? ctx.generals.find((g) => g.id === enemyId) ?? null : null;
+        },
+        matchField: () => {
+            const encounter = ctx.currentEncounter();
+            const enemy = ctx.generals.find((g) => g.id === encounter?.enemyGeneralId);
+            const listed = (encounter?.enemyInitialDeployment ?? []).map((unit) => unit.type);
+            // 關卡沒寫開場部隊時，用敵將擅長（S／A）的兵種
+            const good = Object.entries(enemy?.troopAptitude ?? {}).filter(([, grade]) => grade === 'S' || grade === 'A').map(([unit]) => unit.toLowerCase());
+            return { enemyTroops: listed.length > 0 ? listed : good, weather: encounter ? ctx.encounterWeather(encounter) : null, terrain: mainTerrainOf(encounter?.terrain) };
         },
         // 編制預設（DEP-14）：寫入 GameSession，隨存檔保存
         presets: {
@@ -107,7 +124,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         { buttonId: 'btnPickLead', handler: () => { openPickSheet(ctx, 'commander'); } },
         { buttonId: 'btnPickStrategist', handler: () => { openPickSheet(ctx, 'strategist'); } },
         { buttonId: 'btnPickDeputy', handler: () => { openPickSheet(ctx, 'deputy'); } },
-        { buttonId: 'btnPickDeck', handler: () => { openHostFromSortie(ctx, ctx.deckSelect); } },
+        { buttonId: 'btnPickDeck', handler: () => { openDeckSheet(ctx); } },
         { buttonId: 'btnMore', handler: () => { openMoreMenu(ctx); } },
         { buttonId: 'btnRecommend', handler: () => { void sortie.recommend().then(() => { refreshSortieSetup(ctx); }); } },
         { buttonId: 'btnBestLineup', handler: () => { void sortie.applyBestLineup().then((ok) => { if (ok) offerUndo(ctx); refreshSortieSetup(ctx); }); } },
@@ -162,6 +179,7 @@ async function mountSortieWidgets(ctx: LobbySortieSetupContext, sortie: SortieSe
     pickSheet = null;
     pickRole = null;
     moreMenu = null;
+    deckSheet = null;
 }
 
 /** 戰前推薦權重（PROG-2-9910 的 JSON）；讀取或驗證失敗回傳 null，編制視窗的推薦鈕會停用 */
@@ -172,17 +190,6 @@ async function loadPreBattleWeights(): Promise<PreBattleWeights | null> {
         UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰前推薦權重載入失敗', error);
         return null;
     }
-}
-
-/** 從出征編制開啟主將／卡組選擇畫面（既有畫面，不另開一套）；畫面關閉後仍停在編制視窗之下 */
-function openHostFromSortie(ctx: LobbySortieSetupContext, picker: { host: UIScreenPreviewHost | null; refresh(): void } | null): void {
-    const host = picker?.host;
-    if (!host) {
-        return;
-    }
-    picker?.refresh();
-    host.node.active = true;
-    ctx.bringNodeToFront(host.node);
 }
 
 /** 大廳「出征編組」與選主將入口：開同一個視窗但不帶旗標，確認只關窗不進戰場（PROG-2-11953） */
@@ -285,6 +292,7 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
     if (undo) undo.active = undoOffered && ctx.sortie.getView().enabled.btnUndoBestLineup === true;
     ctx.comboRoster?.refresh();
     refreshPickSheet(ctx);
+    if (deckSheet?.isOpen) refreshDeckSheet(ctx);
     dressSortieLook(ctx);
     void refreshExplainCard(ctx);
 }
@@ -332,6 +340,7 @@ function closeSheets(): void {
     pickRole = null;
     pickSheet?.close();
     moreMenu?.close();
+    deckSheet?.close();
     stopUndoOffer();
 }
 
@@ -389,7 +398,82 @@ function openMoreMenu(ctx: LobbySortieSetupContext): void {
         combo: () => { ctx.comboRoster?.open(); },
         sceneGambit: () => { void sortie.toggleSceneGambit().then(() => { refreshSortieSetup(ctx); }); },
     };
-    moreMenu = new SortieMoreMenu(card, items, (id) => { run[id](); });
+    moreMenu = new SortieMoreMenu(card, items, (id) => { run[id](); }, (item) => {
+        sortie.explainBlocked(item.reason ?? '');
+        refreshSortieSetup(ctx);
+    });
+}
+
+/** 選虎符面板：按兵種篩選，點卡放進或拿出卡組 */
+let deckSheet: SortieDeckSheet | null = null;
+let deckFilter: string | null = null;
+let deckHint = '';
+const DECK_FILTERS = ['cavalry', 'infantry', 'pikeman', 'shield', 'archer'] as const;
+
+/** 畫面用的虎符資料：持有的卡用自己的星級與品質 */
+function tallyFaceOf(cardIds: readonly string[]): Map<string, TallyCardData> {
+    const catalog = buildTallyCardCatalog();
+    const cards = cardIds.map((id) => catalog.get(id)).filter((card): card is TallyCardData => !!card);
+    return new Map(bindHeldTallyInstances(cards, services().session.tallyCards).map((card) => [card.tacticId!, card]));
+}
+
+function verdictText(verdict: TallyVerdict): string {
+    const { i18n } = services();
+    if (verdict === 'recommend') return i18n.tr('sortie.match.recommend', '推薦');
+    if (verdict === 'good') return i18n.tr('sortie.match.good', '優勢');
+    return verdict === 'bad' ? i18n.tr('sortie.match.bad', '劣勢') : '';
+}
+
+function deckFaces(cells: ReadonlyArray<SortieDeckCell | null>): Array<{ data: TallyCardData; verdict: TallyVerdict; verdictText: string } | null> {
+    const faces = tallyFaceOf(cells.flatMap((cell) => (cell ? [cell.cardId] : [])));
+    return cells.map((cell) => {
+        const data = cell ? faces.get(cell.cardId) : undefined;
+        return cell && data ? { data, verdict: cell.verdict, verdictText: verdictText(cell.verdict) } : null;
+    });
+}
+
+function openDeckSheet(ctx: LobbySortieSetupContext): void {
+    const card = ctx.sortieHost?.binder?.getNode('sortieCard');
+    const sortie = ctx.sortie;
+    if (!card || !sortie) return;
+    deckFilter = null;
+    deckHint = '';
+    if (!deckSheet?.node.isValid) {
+        deckSheet = new SortieDeckSheet(card, DECK_FILTERS, {
+            onToggle: (cell) => {
+                void sortie.toggleDeckPick(cell.cardId).then((outcome) => {
+                    deckHint = outcome === 'full' ? services().i18n.tr('sortie.deck.full', '卡組滿了，先點一張已選的拿出來') : deckReason(cell);
+                    refreshSortieSetup(ctx);
+                }).catch((error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 卡組存檔失敗', error); });
+            },
+            onReason: (cell) => { deckHint = deckReason(cell); refreshDeckSheet(ctx); },
+            onFilter: (type) => { deckFilter = type; refreshDeckSheet(ctx); },
+            onDone: () => { deckSheet?.close(); },
+            paint: (host, cell) => {
+                const data = tallyFaceOf(sortie.deckPickCells().map((c) => c.cardId)).get(cell.cardId);
+                if (data) void paintTallyCard(host, data, { font: 36, art: () => sortieTallyArt(data.unitName) });
+            },
+        });
+    }
+    refreshDeckSheet(ctx);
+}
+
+function deckReason(cell: SortieDeckCell): string {
+    return `${cell.name}：${cell.reason || services().i18n.tr('sortie.match.even', '這場沒有特別有利或不利')}`;
+}
+
+function refreshDeckSheet(ctx: LobbySortieSetupContext): void {
+    if (!deckSheet || !ctx.sortie) return;
+    const { i18n } = services();
+    deckSheet.show({
+        title: i18n.t('sortie.deck.title', String(services().session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
+        hint: deckHint || i18n.tr('sortie.deck.pickHint', '點卡片放進或拿出；點角標看原因'),
+        allLabel: i18n.t('ui.academy.deck.filter.all'),
+        doneLabel: i18n.tr('sortie.pick.done', '完成'),
+        filter: deckFilter,
+        cells: ctx.sortie.deckPickCells(deckFilter),
+        verdictText: (cell) => verdictText(cell.verdict),
+    });
 }
 
 /** 編制頁的招式解說卡：看目前主將 */
@@ -454,12 +538,13 @@ function dressSortieLook(ctx: LobbySortieSetupContext): void {
     if (!binder || !ctx.sortie) return;
     const lead = ctx.sortie.commander()?.id ?? null;
     const support = lead ? services().session.getSortieSupportSummary(lead) : null;
+    const view = ctx.sortie.getView();
     void dressSortiePage(binder, {
         enemy: ctx.currentEncounter()?.enemyGeneralId ?? null,
         lead,
         strategist: support?.strategist?.id ?? null,
         deputy: support?.deputy?.id ?? null,
-    }, ctx.sortie.deckSlotCards().map((card) => card?.name ?? null), ctx.sortie.getView().lead).catch((error) => { UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制外觀套用失敗', error); });
+    }, deckFaces(ctx.sortie.deckSlotCells()), view.lead, view.locked).catch((error) => { UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制外觀套用失敗', error); });
 }
 
 function openLeadSkillHint(ctx: LobbySortieSetupContext): void {

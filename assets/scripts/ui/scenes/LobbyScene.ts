@@ -4391,6 +4391,7 @@ export class LobbyScene extends Component {
             get leadSelect() { return scene._leadSelect; },
             get loadoutGate() { return scene._loadoutGate; },
             currentEncounter: () => scene._currentEncounter(),
+            encounterWeather: (encounter) => scene._resolveEncounterWeather(encounter),
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             enterBattle: () => scene._enterBattle(),

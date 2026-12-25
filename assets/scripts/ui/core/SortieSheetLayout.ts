@@ -50,3 +50,34 @@ export function sortieMenuLayout(width: number, height: number, count: number): 
     const panel = { x: width - 16 - w, y: 142, w, h: rowH * count + 48 };
     return { panel, rows: Array.from({ length: count }, (_, i) => ({ x: panel.x + 24, y: panel.y + 24 + i * rowH, w: w - 48, h: rowH })) };
 }
+
+export interface SortieDeckSheetLayout { panel: SheetRect; title: SheetRect; hint: SheetRect; filters: SheetRect[]; grid: SheetRect; done: SheetRect; cell: { w: number; h: number; gap: number; columns: number } }
+
+/** 選虎符面板：上面標題與兵種篩選，中間可上下捲的卡片，下面一行原因與「完成」 */
+export function sortieDeckSheetLayout(width: number, height: number, filterCount: number): SortieDeckSheetLayout {
+    const portrait = height > width;
+    const x = (portrait ? 8 : 14) + PAD;
+    const inner = width - x * 2;
+    const h = portrait ? 1500 : height - 24;
+    const y = height - h - 8;
+    const button = portrait ? BUTTON_H : BUTTON_H_LANDSCAPE;
+    const titleW = portrait ? inner : 420;
+    const filterY = portrait ? y + 112 : y + 28;
+    const filterX = portrait ? x : x + titleW;
+    const step = (inner - (filterX - x)) / filterCount;
+    const footY = y + h - 34 - button;
+    const doneW = portrait ? 340 : 380;
+    const gridY = filterY + button + 20;
+    const gap = 20;
+    const columns = portrait ? 3 : 6;
+    const w = Math.floor((inner - gap * (columns - 1)) / columns);
+    return {
+        panel: { x: x - PAD, y, w: inner + PAD * 2, h },
+        title: { x, y: y + 34, w: titleW, h: 68 },
+        filters: Array.from({ length: filterCount }, (_, i) => ({ x: filterX + i * step + 5, y: filterY, w: step - 10, h: button })),
+        grid: { x, y: gridY, w: inner, h: footY - 16 - gridY },
+        hint: { x, y: footY, w: inner - doneW - 24, h: button },
+        done: { x: x + inner - doneW, y: footY, w: doneW, h: button },
+        cell: { w, h: Math.round(w * 1.06), gap, columns },
+    };
+}

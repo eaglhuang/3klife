@@ -429,7 +429,7 @@
                   "top": 220
                 },
                 "width": 896,
-                "height": 202,
+                "height": 252,
                 "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
@@ -440,7 +440,7 @@
                       "top": 0
                     },
                     "width": 215,
-                    "height": 202,
+                    "height": 252,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -452,7 +452,7 @@
                           "top": 8
                         },
                         "width": 199,
-                        "height": 186,
+                        "height": 236,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -467,7 +467,7 @@
                       "top": 0
                     },
                     "width": 215,
-                    "height": 202,
+                    "height": 252,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -479,7 +479,7 @@
                           "top": 8
                         },
                         "width": 199,
-                        "height": 186,
+                        "height": 236,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -494,7 +494,7 @@
                       "top": 0
                     },
                     "width": 215,
-                    "height": 202,
+                    "height": 252,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -506,7 +506,7 @@
                           "top": 8
                         },
                         "width": 199,
-                        "height": 186,
+                        "height": 236,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -521,7 +521,7 @@
                       "top": 0
                     },
                     "width": 215,
-                    "height": 202,
+                    "height": 252,
                     "skinSlot": "sortie.slot.bg",
                     "children": [
                       {
@@ -533,7 +533,7 @@
                           "top": 8
                         },
                         "width": 199,
-                        "height": 186,
+                        "height": 236,
                         "text": "",
                         "styleSlot": "sortie.label.body",
                         "fontSize": 36
@@ -550,10 +550,10 @@
             "id": "sortieExplainSlot",
             "widget": {
               "left": 926,
-              "top": 450
+              "top": 500
             },
             "width": 940,
-            "height": 412,
+            "height": 362,
             "children": [
               {
                 "type": "label",
@@ -564,7 +564,7 @@
                   "top": 0
                 },
                 "width": 940,
-                "height": 412,
+                "height": 362,
                 "text": "",
                 "styleSlot": "sortie.label.body",
                 "fontSize": 32
