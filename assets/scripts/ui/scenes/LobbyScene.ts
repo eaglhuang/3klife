@@ -4098,9 +4098,6 @@ export class LobbyScene extends Component {
     private async _presentDestinyPool(view: DestinyPoolView, actions: { reroll: () => void; confirm: () => void }): Promise<Node | null> {
         const results = buildDestinyOpeningResults(view.rolledIds, this._generals);
         if (results.length === 0) return null;
-        // 本輪宿命名將名字先行：結果畫面（皮膚、立繪）載入期間先看得到是誰
-        const core = this._generals.find(g => g.id === view.coreId);
-        if (core && this._destinyPrelude) this._showDestinyPrelude(core.name, view.quote);
         const host = await this._ensureDestinyPoolHost();
         if (!host.node.getComponent(BlockInputEvents)) host.node.addComponent(BlockInputEvents);
         await this._getGachaFlowCoordinator().presentDestinyPool(host, results, {
@@ -5298,10 +5295,10 @@ export class LobbyScene extends Component {
             });
     }
 
-    /** 宿命降臨前導節點：只建一個，抽出本輪宿命名將後換成名字先行，結果畫面準備好就收掉。 */
+    /** 宿命降臨前導節點：只建一個，結果畫面準備好就收掉。不露抽到誰的名字與立繪，保留開獎驚喜。 */
     private _destinyPrelude: { node: Node; title: Label; sub: Label } | null = null;
 
-    private _showDestinyPrelude(heroName = '', quote = ''): void {
+    private _showDestinyPrelude(): void {
         let prelude = this._destinyPrelude;
         if (!prelude) {
             const node = new Node('DestinyPrelude');
@@ -5329,9 +5326,8 @@ export class LobbyScene extends Component {
             tween(opacity).repeatForever(tween().to(0.8, { opacity: 120 }).to(0.8, { opacity: 255 })).start();
             prelude = this._destinyPrelude = { node, title, sub };
         }
-        // 還沒抽出人選：只顯示「宿命降臨中」；抽出後名字先行，立繪稍後才載完
-        prelude.title.string = heroName ? `✦ ${heroName} ✦` : '✦';
-        prelude.sub.string = heroName && quote ? `「${quote}」` : services().i18n.t('ui.opening.destiny.prelude');
+        prelude.title.string = '✦';
+        prelude.sub.string = services().i18n.tr('ui.opening.destiny.approaching', '有一位宿命名將正在靠近……');
         prelude.node.active = true;
         this._bringNodeToFront(prelude.node);
     }
