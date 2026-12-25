@@ -1,0 +1,40 @@
+{
+  "task": "battle-ougi-notice-1225",
+  "requests": [
+    {
+      "key": "battle.glyph.marked",
+      "zhTW": "標",
+      "screen": "battle",
+      "maxWidth": 1,
+      "note": "戰場頭頂狀態圖示一字：被奧義標記，受到的傷害增加"
+    },
+    {
+      "key": "battle.ougi.ambush",
+      "zhTW": "伏兵！",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "伏兵殺出時的飄字"
+    },
+    {
+      "key": "battle.ougi.reinforce_blocked",
+      "zhTW": "增援受阻",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "敵軍被限制增援時，被擋下那一路的飄字"
+    },
+    {
+      "key": "battle.ougi.reinforce_limit_enemy",
+      "zhTW": "敵軍增援受限：{0} 回合內每回合最多 1 隊",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "{0}=回合數；提示條與戰報"
+    },
+    {
+      "key": "battle.ougi.reinforce_limit_player",
+      "zhTW": "我軍出兵受限：{0} 回合內每回合最多 1 隊",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "{0}=回合數；提示條與戰報"
+    }
+  ]
+}

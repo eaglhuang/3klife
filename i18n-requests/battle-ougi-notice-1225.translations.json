@@ -1,0 +1,27 @@
+{
+  "task": "battle-ougi-notice-1225",
+  "note": "Translator-ready texts for battle-ougi-notice-1225.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "battle.glyph.marked": "标",
+      "battle.ougi.ambush": "伏兵！",
+      "battle.ougi.reinforce_blocked": "增援受阻",
+      "battle.ougi.reinforce_limit_enemy": "敌军增援受限：{0} 回合内每回合最多 1 队",
+      "battle.ougi.reinforce_limit_player": "我军出兵受限：{0} 回合内每回合最多 1 队"
+    },
+    "en": {
+      "battle.glyph.marked": "M",
+      "battle.ougi.ambush": "Ambush!",
+      "battle.ougi.reinforce_blocked": "Reinforcements blocked",
+      "battle.ougi.reinforce_limit_enemy": "Enemy reinforcements limited: 1 squad per turn for {0} turns",
+      "battle.ougi.reinforce_limit_player": "Our deployment limited: 1 squad per turn for {0} turns"
+    },
+    "ja": {
+      "battle.glyph.marked": "標",
+      "battle.ougi.ambush": "伏兵！",
+      "battle.ougi.reinforce_blocked": "増援阻止",
+      "battle.ougi.reinforce_limit_enemy": "敵の増援制限：{0}ターンの間、毎ターン1部隊まで",
+      "battle.ougi.reinforce_limit_player": "自軍の出撃制限：{0}ターンの間、毎ターン1部隊まで"
+    }
+  }
+}
