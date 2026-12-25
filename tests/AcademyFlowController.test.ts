@@ -165,7 +165,8 @@ async function stepTo(h: Harness, kind: string): Promise<void> {
  * 模擬大廳的層級：修業頁在第一次畫修業畫面時建節點、關閉時移除；事件頁用真的 AcademyEventPage（節點只建一次），
  * 只把 UxPage 換成假節點（cc 替身畫不出來）。layers 由下到上。
  */
-async function eventScreenHarness(): Promise<{ h: Harness; layers: string[] }> {
+async function eventScreenHarness(): Promise<{ h: Harness; layers: string[]; page: { active: boolean; act: (action: 'opt0' | 'confirm') => void } }> {
+    const probe = { active: false, act: (_action: 'opt0' | 'confirm'): void => {} };
     const layers: string[] = [];
     const move = (name: string): void => {
         const i = layers.indexOf(name);
@@ -175,8 +176,8 @@ async function eventScreenHarness(): Promise<{ h: Harness; layers: string[] }> {
     const parent = { children: layers };
     const eventPage = new AcademyEventPage((_parent, name) => {
         move(name);
-        const node = { isValid: true, parent, setSiblingIndex: () => move(name) };
-        return { node, show: () => {}, hide: () => {}, render: () => {} } as unknown as UxPage;
+        const node = { isValid: true, active: true, parent, setSiblingIndex: () => move(name) };
+        return { node, show: () => { node.active = probe.active = true; }, hide: () => { node.active = probe.active = false; }, render: () => {} } as unknown as UxPage;
     });
     const h = await harness({ extra: {
         apply: (host, view) => {
@@ -189,11 +190,11 @@ async function eventScreenHarness(): Promise<{ h: Harness; layers: string[] }> {
             if (i >= 0) layers.splice(i, 1);
         },
         eventPage: {
-            render: (view, onAction) => eventPage.render(parent as never, view, onAction),
+            render: (view, onAction) => { probe.act = onAction; return eventPage.render(parent as never, view, onAction); },
             hide: () => eventPage.hide(),
         },
     } });
-    return { h, layers };
+    return { h, layers, page: probe };
 }
 
 /** 一路按「訓練 str → 確認」推進 n 回合 */
@@ -1363,7 +1364,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
     });
 
     suite.test('校內事件：離開再回學府，事件頁仍在新建的修業頁之上', async () => {
-        const { h, layers } = await eventScreenHarness();
+        const { h, layers, page } = await eventScreenHarness();
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
         await stepTo(h, 'SCHOOL_EVENT');
@@ -1371,6 +1372,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.openSession();
         await flush();
         assert.equals(layers[layers.length - 1], 'AcademyEventPage');
+        assert.isTrue(page.active, '停在事件上的存檔重進後事件頁沒打開');
     });
 
     suite.test('校內事件打斷（mode=interrupt）會呼叫 eventPage.render，帶點了就結算的兩個選項', async () => {
@@ -1398,6 +1400,62 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(!active, '沒收掉');
         page.render(parent as never, {} as never, () => {});
         assert.isTrue(active, '第二次事件頁沒重新打開');
+    });
+
+    suite.test('36 回合走完：每一次校內／季事件，事件頁都開著、選得下去、之後能前進', async () => {
+        const { h, layers, page } = await eventScreenHarness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = (): { currentTurn: number; pendingInterrupt: string | null } | null => (h.ctrl as unknown as { _snapshot(): never })._snapshot();
+        const seen: string[] = [];
+        let maxTurn = 0;
+        for (let i = 0; i < 500; i++) {
+            const s = snap();
+            if (!s) break;
+            maxTurn = Math.max(maxTurn, s.currentTurn);
+            const kind = s.pendingInterrupt;
+            const event = kind === 'SEASON_EVENT' ? h.ctrl.mode === 'interrupt' : kind === 'SCHOOL_EVENT' && h.ctrl.mode !== 'settling';
+            if (event) {
+                assert.isTrue(page.active, `第 ${s.currentTurn} 回合 ${kind} 事件頁沒打開`);
+                assert.equals(layers[layers.length - 1], 'AcademyEventPage');
+                seen.push(`${kind}@${s.currentTurn}`);
+                page.act('opt0');
+                await flush();
+                if (kind === 'SEASON_EVENT') { page.act('confirm'); await flush(); }
+                assert.isTrue(snap()?.pendingInterrupt !== kind, `第 ${s.currentTurn} 回合 ${kind} 選了沒結算`);
+                continue;
+            }
+            const before = JSON.stringify(h.port.record?.committed);
+            if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+            else if (h.ctrl.mode === 'settling') await h.ctrl.confirm();
+            else {
+                const g = (h.port.record!.committed.gimmickStatePayload ?? {}) as { debatePending?: boolean; eventPending?: string | null; handCards?: unknown[] };
+                if (g.eventPending) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:A' });
+                else if (g.debatePending) {
+                    const hand = (g.handCards ?? []).length;
+                    const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
+                    await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
+                } else {
+                    await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+                    await h.ctrl.confirm();
+                }
+            }
+            await flush();
+            if (JSON.stringify(h.port.record?.committed) === before && maxTurn >= 36) break;
+        }
+        const school = seen.filter((x) => x.indexOf('SCHOOL') === 0).length;
+        assert.isTrue(maxTurn >= 36, `只走到第 ${maxTurn} 回合；事件 ${seen.join(',')}`);
+        assert.isTrue(school >= 3 && seen.length >= 4, `事件太少：${seen.join(',')}`);
+        console.log('36 回合事件', seen.join(','));
+    });
+
+    suite.test('事件頁畫不出來：舊的兩顆選項鈕要留著，不能只剩選課頁', async () => {
+        const h = await harness({ extra: { eventPage: { render: () => false, hide: () => {} } } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SCHOOL_EVENT');
+        const actions = (h.ctrl.sessionReadout!.extra.panel?.buttons ?? []).map((b) => b.action);
+        assert.isTrue(actions.indexOf('eventA') >= 0 && actions.indexOf('eventB') >= 0, `舊鈕不見：${actions.join(',')}`);
     });
 
     suite.test('大廳有把 eventPage 接給學府流程（合併時不能掉）', () => {
