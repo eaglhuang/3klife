@@ -1,0 +1,207 @@
+From ffd72af044a6899d173da9f9ecacf72440c4e46a Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:36:58 +0000
+Subject: [PATCH] =?UTF-8?q?feat(sortie):=20=E4=BB=BB=E5=8B=99=E6=88=B0?=
+ =?UTF-8?q?=E6=B3=95=E6=9C=83=E5=8F=96=E4=BB=A3=E6=9C=AC=E9=97=9C=E5=9C=B0?=
+ =?UTF-8?q?=E5=88=A9=E6=99=82=EF=BC=8C=E5=87=BA=E5=BE=81=E5=89=8D=E5=85=88?=
+ =?UTF-8?q?=E5=95=8F=E7=8E=A9=E5=AE=B6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/core/HallSceneGambitText.ts | 26 ++++++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 23 +++++-
+ .../cloud-c-gambit-terrain-1226.json          |  9 +++
+ tests/SceneGambitTerrainConfirm.test.ts       | 71 +++++++++++++++++++
+ 4 files changed, 127 insertions(+), 2 deletions(-)
+ create mode 100644 i18n-requests/cloud-c-gambit-terrain-1226.json
+ create mode 100644 tests/SceneGambitTerrainConfirm.test.ts
+
+diff --git a/assets/scripts/ui/core/HallSceneGambitText.ts b/assets/scripts/ui/core/HallSceneGambitText.ts
+index a9ae95aa5..36818b8eb 100644
+--- a/assets/scripts/ui/core/HallSceneGambitText.ts
++++ b/assets/scripts/ui/core/HallSceneGambitText.ts
+@@ -3,7 +3,7 @@
+  * HallSceneGambitText — 場景戰法的大廳提示文字（純函式，文案暫定）。
+  */
+ 
+-import type { BattleTactic } from '../../core/config/Constants';
++import { BattleTactic } from '../../shared/CommonEnums';
+ import type { SceneGambitOutcome } from '../../core/systems/HallSceneGambit';
+ import { battleTacticLabel } from '../../shared/BattleEntryParams';
+ 
+@@ -17,6 +17,30 @@ export function sceneGambitToggleText(tactic: BattleTactic, armed: boolean): str
+     return `任務戰法加成【${battleTacticLabel(tactic)}】：${armed ? '已勾選' : '未勾選'}`;
+ }
+ 
++/** 本關有專屬地利，而勾選中的任務戰法是另一種：帶出戰前要先問玩家 */
++export function gambitReplacesTerrain(terrain: BattleTactic | undefined, pending: { tactic: BattleTactic; disarmed?: boolean } | null): boolean {
++    if (!pending || pending.disarmed || !terrain || terrain === BattleTactic.Normal) return false;
++    return pending.tactic !== terrain;
++}
++
++const CONFIRM_TEXTS = {
++    title: '要帶任務戰法嗎？',
++    body: '本關地利是【{0}】。任務戰法【{1}】發動成功會取代它。',
++    use: '帶任務戰法',
++    keep: '保留本關地利',
++} as const;
++
++/** 確認窗文字：查 i18n（sceneGambit.replace.<key>），查不到用繁中預設 */
++export function gambitReplaceTexts(lookup: (key: string) => string, terrain: BattleTactic, tactic: BattleTactic): Record<keyof typeof CONFIRM_TEXTS, string> {
++    const t = (key: keyof typeof CONFIRM_TEXTS): string => {
++        const i18nKey = `sceneGambit.replace.${key}`;
++        const found = lookup(i18nKey);
++        return (found && found !== i18nKey ? found : CONFIRM_TEXTS[key])
++            .replace('{0}', battleTacticLabel(terrain)).replace('{1}', battleTacticLabel(tactic));
++    };
++    return { title: t('title'), body: t('body'), use: t('use'), keep: t('keep') };
++}
++
+ /** 開戰前的判定結果提示 */
+ export function sceneGambitNotice(outcome: SceneGambitOutcome): string {
+     const label = battleTacticLabel(outcome.tactic);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4f80a4666..200782bd8 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -54,7 +54,7 @@ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
+ import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId, type LobbyHallWallId } from '../core/LobbyHallScreenBinder';
+ import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
+ import { LobbyBackdrop } from '../core/LobbyBackdrop';
+-import { sceneGambitNotice } from '../core/HallSceneGambitText';
++import { gambitReplacesTerrain, gambitReplaceTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
+ import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
+ import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
+ import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
+@@ -12053,12 +12053,33 @@ export class LobbyScene extends Component {
+         const session = services().session;
+         const encounter = this._currentEncounter();
+         if (!encounter || isTutorialBattle(session.clearedStageIds)) return undefined;
++        const pending = session.pendingSceneGambit;
++        const terrain = encounter.battleTactic;
++        // 選保留地利：本場不判定，任務戰法留到下一場
++        if (pending && terrain && gambitReplacesTerrain(terrain, pending) && !(await this._askGambitReplacesTerrain(terrain, pending.tactic))) return undefined;
+         const outcome = await session.resolvePendingSceneGambit(session.resolveLeadGeneralId(encounter.playerGeneralId));
+         if (!outcome) return undefined;
+         services().event.emit('SHOW_TOAST', { message: sceneGambitNotice(outcome), duration: 3 });
+         return outcome.kind === 'triggered' ? outcome.tactic : undefined;
+     }
+ 
++    /** 任務戰法會取代本關地利時先問；true＝照帶 */
++    private _askGambitReplacesTerrain(terrain: BattleTactic, tactic: BattleTactic): Promise<boolean> {
++        const texts = gambitReplaceTexts((key) => services().i18n.t(key), terrain, tactic);
++        return new Promise((resolve) => {
++            showConfirmModal(this.node, {
++                touch: true,
++                key: 'lobby.gambit-replaces-terrain',
++                title: texts.title,
++                body: texts.body,
++                buttons: [
++                    { label: texts.use, onClick: () => resolve(true) },
++                    { label: texts.keep, primary: true, onClick: () => resolve(false) },
++                ],
++            });
++        });
++    }
++
+     private _buildBattleEntryParams(battleTactic?: BattleTactic, encounter: EncounterConfig | undefined = this._currentEncounter()): IBattleEntryParams {
+         if (!encounter) {
+             return {
+diff --git a/i18n-requests/cloud-c-gambit-terrain-1226.json b/i18n-requests/cloud-c-gambit-terrain-1226.json
+new file mode 100644
+index 000000000..eb713cb8e
+--- /dev/null
++++ b/i18n-requests/cloud-c-gambit-terrain-1226.json
+@@ -0,0 +1,9 @@
++{
++  "task": "cloud-c-gambit-terrain-1226",
++  "requests": [
++    { "key": "sceneGambit.replace.title", "zhTW": "要帶任務戰法嗎？", "screen": "lobby", "maxWidth": 10, "note": "出征前確認窗標題：任務戰法會蓋掉本關專屬地利時詢問。" },
++    { "key": "sceneGambit.replace.body", "zhTW": "本關地利是【{0}】。任務戰法【{1}】發動成功會取代它。", "screen": "lobby", "maxWidth": 28, "note": "{0}＝本關地利戰法名，{1}＝任務戰法名。" },
++    { "key": "sceneGambit.replace.use", "zhTW": "帶任務戰法", "screen": "lobby", "maxWidth": 6, "note": "確認窗按鈕：照帶任務戰法出戰。" },
++    { "key": "sceneGambit.replace.keep", "zhTW": "保留本關地利", "screen": "lobby", "maxWidth": 6, "note": "確認窗按鈕（預設）：本場不帶，任務戰法留到下一場。" }
++  ]
++}
+diff --git a/tests/SceneGambitTerrainConfirm.test.ts b/tests/SceneGambitTerrainConfirm.test.ts
+new file mode 100644
+index 000000000..e6bb98077
+--- /dev/null
++++ b/tests/SceneGambitTerrainConfirm.test.ts
+@@ -0,0 +1,71 @@
++/**
++ * SceneGambitTerrainConfirm.test.ts — 任務戰法會取代本關地利時，出征前先問玩家
++ */
++import { assert, TestSuite } from './TestRunner';
++import { BattleTactic } from '../assets/scripts/shared/CommonEnums';
++import { gambitReplacesTerrain, gambitReplaceTexts } from '../assets/scripts/ui/core/HallSceneGambitText';
++
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++
++/** 用假的 session 跑大廳的場景戰法判定；回傳帶出的戰法、問了幾次、判定幾次 */
++async function depart(terrain: BattleTactic | undefined, pending: { tactic: BattleTactic; disarmed?: boolean } | null, answer: boolean) {
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const { services } = require('../assets/scripts/core/managers/ServiceLoader');
++    const session = services().session as any;
++    let asked = 0;
++    let resolved = 0;
++    const fakes: Record<string, unknown> = {
++        clearedStageIds: ['encounter-001', 'encounter-002', 'encounter-003'],
++        pendingSceneGambit: pending,
++        resolveLeadGeneralId: () => 'lead',
++        resolvePendingSceneGambit: async () => {
++            resolved++;
++            return pending && !pending.disarmed ? { kind: 'triggered', tactic: pending.tactic } : null;
++        },
++    };
++    for (const [key, value] of Object.entries(fakes)) Object.defineProperty(session, key, { configurable: true, value });
++    try {
++        const tactic = await LobbyScene.prototype._resolveSceneGambit.call({
++            _currentEncounter: () => ({ id: 'x', battleTactic: terrain }),
++            _askGambitReplacesTerrain: async () => { asked++; return answer; },
++        });
++        return { tactic, asked, resolved };
++    } finally {
++        for (const key of Object.keys(fakes)) delete session[key];
++    }
++}
++
++export function createSceneGambitTerrainConfirmSuite(): TestSuite {
++    const suite = new TestSuite('任務戰法取代地利前先確認');
++
++    suite.test('只在本關 tactic 非 normal、任務戰法不同且有勾選時要問', () => {
++        const fire = { tactic: BattleTactic.FireAttack };
++        assert.isTrue(gambitReplacesTerrain(BattleTactic.AmbushAttack, fire));
++        assert.isFalse(gambitReplacesTerrain(BattleTactic.FireAttack, fire));
++        assert.isFalse(gambitReplacesTerrain(BattleTactic.Normal, fire));
++        assert.isFalse(gambitReplacesTerrain(undefined, fire));
++        assert.isFalse(gambitReplacesTerrain(BattleTactic.AmbushAttack, null));
++        assert.isFalse(gambitReplacesTerrain(BattleTactic.AmbushAttack, { ...fire, disarmed: true }));
++    });
++
++    suite.test('博望坡帶火攻：選帶才判定並帶出；選保留地利就不判定（不消耗）', async () => {
++        const fire = { tactic: BattleTactic.FireAttack };
++        const use = await depart(BattleTactic.AmbushAttack, fire, true);
++        assert.equals(`${BattleTactic.FireAttack},1,1`, `${use.tactic},${use.asked},${use.resolved}`);
++        const keep = await depart(BattleTactic.AmbushAttack, fire, false);
++        assert.equals('undefined,1,0', `${keep.tactic},${keep.asked},${keep.resolved}`);
++    });
++
++    suite.test('一般關卡不問，照原本判定', async () => {
++        const r = await depart(BattleTactic.Normal, { tactic: BattleTactic.FireAttack }, false);
++        assert.equals(`${BattleTactic.FireAttack},0,1`, `${r.tactic},${r.asked},${r.resolved}`);
++    });
++
++    suite.test('沒有翻譯時用繁中預設，戰法名代入', () => {
++        const texts = gambitReplaceTexts((key) => key, BattleTactic.AmbushAttack, BattleTactic.FireAttack);
++        assert.isTrue(!texts.body.includes('{') && texts.body.includes('會取代它'));
++        assert.equals('保留本關地利', texts.keep);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
