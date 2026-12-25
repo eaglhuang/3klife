@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>收藏庫 可點原型</title><link rel="stylesheet" href="kit.css">
+<style>
+.wash{position:absolute;inset:0;background:linear-gradient(#fdf9efd9,#fbf5e6b8 45%,#f7efdce6)}
+.room .bg,.gal .bg{filter:saturate(.62) brightness(1.18) blur(1.5px);inset:-6px}
+.it{filter:drop-shadow(0 7px 5px #4a3a1c55);object-fit:contain}
+.lock .it{filter:brightness(0) opacity(.17)}
+.fresh .it{filter:sepia(1) saturate(.9) brightness(1.55) contrast(.55) drop-shadow(0 0 5px #fff6d0) drop-shadow(0 0 14px #f0c95e);animation:veil 1.8s infinite ease-in-out}@keyframes veil{50%{opacity:.55}}
+/* 進度珠：到「半」「滿」的珠子較大 */
+.beads{display:flex;align-items:center;gap:7px;justify-content:center}
+.beads i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe7e4 70%);box-shadow:0 0 0 1.5px #c9b98c,inset 0 1px 2px #17445a30}
+.beads i.y{background:radial-gradient(circle at 35% 28%,#e9fbfb,#4fb0c0 45%,#1f6f88);box-shadow:0 0 0 1.5px var(--gold),0 1px 3px #17445a55}
+.beads i.m{width:21px;height:21px}
+.beads i.m.done{background:radial-gradient(circle at 35% 28%,#fffbe6,#e9c65f 50%,#a9812a)}
+.beads b{font-size:20px;margin-left:8px;min-width:48px}
+.total{position:absolute!important;right:var(--sr);top:var(--st);z-index:20;display:flex;align-items:center;gap:8px}
+.total .num{font-size:20px;min-width:26px;text-align:center}
+/* 暫代圖標記 */
+.tmp{font-style:normal;font-size:12px;letter-spacing:.1em;padding:1px 8px;border-radius:9px;background:#fffdf4d9;color:#6b5a34;box-shadow:0 0 0 1px var(--gold);text-shadow:none;white-space:nowrap}
+.cell .tmp{position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:10px;padding:0 5px;opacity:.85;pointer-events:none}
+@media (orientation:portrait){.rite .stagew{top:42%}}
+/* 甲：長廊 */
+.hallway{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hallway::-webkit-scrollbar{display:none}
+.room{flex:none;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;overflow:hidden}
+.doors{position:absolute!important;left:var(--sl);top:var(--st);z-index:20;font-size:19px!important;letter-spacing:.12em}
+.doors.dot::before{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8dc,#e4b840);box-shadow:0 0 8px #ffd868}
+.map{background:#f6efdff7;display:grid;place-content:center;grid-template-columns:repeat(3,104px);gap:14px}
+.map .btn.square:not(.back){--k:1.5;width:104px;height:112px;flex-direction:column;gap:2px;font-size:14px;letter-spacing:.02em}.map .btn:not(.back) img{width:66px;height:66px;object-fit:contain}
+.map .hotd::before{content:"";position:absolute;inset:6px;border-radius:16px;box-shadow:inset 0 0 0 2px #f0c95e,inset 0 0 18px #ffe08a}
+.cab{position:absolute;left:14px;right:14px;top:calc(var(--st) + 58px);bottom:calc(var(--sb) + 104px);border:12px solid;display:grid;padding:2px 4px 0;filter:drop-shadow(0 12px 16px #5a431c55)}
+.cell{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;min-width:0}
+.cell .it{width:82%;height:calc(100% - 20px);margin-bottom:9px;transition:transform .25s}
+.cell::after{content:"";position:absolute;left:-1px;right:-1px;bottom:0;height:10px;background:linear-gradient(#a87a52,#70452a 60%,#4d2d1a);box-shadow:0 5px 7px #4a331c40,inset 0 1px 0 #d9b48c}
+.cell::before{content:"";position:absolute;inset:8px 10px 10px;background:radial-gradient(closest-side at 50% 60%,#fff8,#fff0)}
+.cell:active .it{transform:scale(1.08)}
+.room .beads{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 68px)}
+/* 單件：白瓷圓台 */
+.stagew{position:absolute;left:50%;top:46%;width:min(78vw,56vh);aspect-ratio:1;transform:translate(-50%,-50%)}
+.stagew .st{position:absolute;left:-3%;width:106%;bottom:-19%}
+.stagew .it{position:absolute;left:11%;top:4%;width:78%;height:84%}
+.beam{position:absolute;left:50%;top:-6%;width:130%;height:128%;transform:translateX(-50%);background:linear-gradient(#fffdf0,#fff3c800 92%);clip-path:polygon(38% 0,62% 0,96% 100%,4% 100%);opacity:.85;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+.solo{background:radial-gradient(120% 70% at 50% 42%,#fffdf5fa,#f3e9d2fa 60%,#dccda9fa)}
+.cap{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 78px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.cap h2{margin:0;font-size:28px;letter-spacing:.16em}
+.cap .ws{display:flex;gap:16px;align-items:center}
+.cap .ph{font-size:16px;color:#2f4f5c;text-shadow:0 0 6px #fff,0 0 3px #fff}.rite .cap .ph{text-shadow:none}
+.cap .ws{flex-wrap:wrap;justify-content:center;padding:0 10px}.ws.none .head{filter:grayscale(1) opacity(.6)}
+.solo .beam,.solo .stagew .it{transition:opacity .4s,transform .45s}
+/* 揭幕與領獎分鏡 */
+.rite{background:radial-gradient(110% 70% at 50% 45%,#2c5a6bf2,#0d2c3af8)}
+.rite *{transition-duration:.9s}.rite.cut *{transition:none!important}
+.rite .beam{opacity:0;transition:opacity 1s}.rite .stagew .it{opacity:0;transform:translateY(-34px) scale(.8);transition:opacity .9s,transform .9s cubic-bezier(.2,1.3,.4,1)}
+.rite .cap{opacity:0;color:#fff6dd;transition:opacity .6s}.rite .ph{color:#d9e4e2}
+.curt{position:absolute;top:0;height:100%;width:56%;object-fit:cover;transition:transform 1.2s ease-in-out;filter:brightness(1.5) saturate(.7)}
+.curt.l{left:0;object-position:right}.curt.r{right:0;object-position:left}
+.rite .stagew .fx{position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(closest-side,#fff2c0cc,#ffe08a00);opacity:0;transform:scale(.4);transition:all .8s}
+.rite[data-shot="1"] .beam,.rite[data-shot="2"] .beam,.rite[data-shot="3"] .beam{opacity:.55}
+.rite[data-shot="2"] .curt.l,.rite[data-shot="3"] .curt.l{transform:translateX(-102%)}
+.rite[data-shot="2"] .curt.r,.rite[data-shot="3"] .curt.r{transform:translateX(102%)}
+.rite[data-shot="2"] .it,.rite[data-shot="3"] .it{opacity:1!important;transform:none!important}
+.rite[data-shot="2"] .fx{opacity:1;transform:scale(1.15)}.rite[data-shot="3"] .fx{opacity:.35;transform:scale(1)}
+.rite[data-shot="3"] .cap{opacity:1}
+.big{font-size:46px;color:#ffe9a8;letter-spacing:.04em;line-height:1}
+.demo{font-size:12px;opacity:.75;letter-spacing:.1em}
+.rite .act .take{display:none}.rite[data-shot="3"] .take{display:inline-flex}.rite[data-shot="3"] .skip{display:none}
+/* 乙：多寶格 */
+.wall{position:absolute;left:14px;right:14px;top:calc(var(--st) + 58px);bottom:calc(var(--sb) + 74px);display:grid;gap:9px;grid-template:repeat(5,1fr)/repeat(5,1fr);grid-template-areas:"a a a b b" "c c d d d" "e e e e e" "f f f g g" "h h i i i";padding:10px;border:10px solid;filter:drop-shadow(0 12px 16px #5a431c55)}
+.nic{overflow:hidden;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--gold),inset 0 8px 16px #5a431c40;background-size:cover;background-position:50% 60%;display:block;min-width:0}
+.nic::before{content:"";position:absolute;inset:1.5px;border-radius:11px;background:radial-gradient(90% 80% at 50% 40%,#fffdf4e6,#f7eeda99)}
+.nic .it{position:absolute;left:8%;width:84%;top:6%;height:66%}
+.nic span{white-space:nowrap;position:absolute;left:0;right:0;bottom:5px;font-size:15px;letter-spacing:.08em;text-shadow:0 1px 0 #fff,0 0 6px #fff}
+.nic.hot{animation:hot 1.8s infinite ease-in-out}@keyframes hot{50%{box-shadow:inset 0 0 0 3px #f2cf6a,inset 0 0 26px #ffe08a}}
+.wt{position:absolute;left:var(--sl);top:var(--st);font-size:22px;letter-spacing:.14em}
+.car{position:absolute;left:0;right:0;top:calc(var(--st) + 60px);bottom:calc(var(--sb) + 262px)}
+.car .sl{position:absolute;left:50%;top:0;height:88%;width:min(66vw,46vh);transform:translateX(-50%);transition:transform .45s cubic-bezier(.3,.9,.4,1),opacity .4s}
+.car .sl .it{width:100%;height:100%}
+.car .st{position:absolute;left:50%;bottom:-7%;width:min(84vw,60vh);transform:translateX(-50%)}
+.gal .cap{bottom:calc(var(--sb) + 72px);gap:8px}
+@media (orientation:landscape){
+ .cab{top:calc(var(--st) + 50px);bottom:calc(var(--sb) + 60px);left:calc(var(--sl) - 6px);right:calc(var(--sr) - 6px)}
+ .room .beads{left:80px;right:80px;bottom:calc(var(--sb) + 14px)}
+ .stagew{left:32%;top:47%;width:62vh}
+ .map{grid-template-columns:repeat(5,104px)}.map .btn.square:not(.back){height:104px}
+ .cap,.gal .cap{left:54%;right:var(--sr);bottom:auto;top:24%;gap:14px}
+ .wall{top:calc(var(--st) + 48px);left:calc(var(--sl) + 66px);right:var(--sr);bottom:var(--sb);grid-template:1fr 1fr/3fr 2fr 4fr 2.6fr 3fr;grid-template-areas:"a b e c d" "f g e h i"}
+ .car{right:44%;top:26px;bottom:60px;overflow:hidden}.car .sl{width:52vh}.car .st{width:66vh}
+ .gal .cap{top:26%}
+}
+</style></head><body><div class="app"></div>
+<script id="imgs" type="application/json">{"marble":"U/premium/panel_marble_walnut@700","stage":"F/stage@520","silkL":"F/silk_left@200","silkR":"F/silk_right@200",
+"b1":"C/out_orchard@720","b2":"C/home_garden@720","b3":"C/gov_dais@720","b4":"C/mil_ground@720","b5":"C/edu_academy@720","b6":"C/out_ferry@720","b7":"C/mkt_street@720","b8":"C/home_general@720","b9":"C/mkt_bank@720",
+"slips":"I/item_bamboo_slips","tea":"W/work_music_tea_1","lamp":"F/lantern","shield":"S/spear_drill","edict":"I/item_return_clan_edict","wine":"I/item_dukang_wine","flag":"P/wind_flag","tassel":"I/gear_peace_charm",
+"petal":"D/wedding_petals","silk":"D/wedding_red_silk","pin":"I/gear_wood_hairpin","goose":"L/wish/best_work.png","cup":"D/wedding_wine_cup","tag":"I/item_admission_token","lamp2":"S/riddles","comb":"S/horse_care",
+"bi":"I/gear_heshi_bi","spear":"I/gear_refined_steel_spear","box":"W/work_carpentry_2","pouch":"I/item_intelligence","arrows":"S/hunting","flute":"S/flute","ruyi":"I/gear_jade_ruyi","puppet":"S/puppetry","saber":"I/gear_ring_saber","scroll":"I/gear_thousand_character_bamboo_slip","pend":"D/wedding_jade_pendant",
+"report":"I/item_battle_report","bow":"S/archery","horn":"S/singing","drum":"S/drumming","armor":"I/gear_mingguang_armor","token":"I/item_quick_resolve_order","boat":"S/ferrying","lumber":"I/item_lumber",
+"poem":"S/poetry","ruler":"P/stretcher","paper":"P/prescription_slip","seal":"I/gear_gold_seal_purple_ribbon","letter":"I/item_diplomatic_invitation","staff":"S/staff","book":"W/work_calligraphy_2","ink":"S/calligraphy",
+"plate":"P/lyric_card","rope":"S/rope","fan":"P/fan","ticket":"I/item_trial_pass","lots":"L/lot/lot_tube.png","jar":"S/pottery","basket":"S/foraging","brew":"S/cooking_brew",
+"target":"P/archery_target","dye":"S/dyeing","pearl":"I/gear_east_sea_pearl","needle":"S/acupuncture","snack":"S/snacks","herbs":"S/herbal","bowl":"W/work_noodles_1",
+"weave":"S/weaving","anvil":"S/smithing","cut":"S/carving","mortar":"S/bonesetting","wok":"P/wok","ore":"I/item_weapon_material","carp":"S/carpentry","block":"P/carving_block",
+"coin":"I/item_oracle_token","weight":"P/steelyard_weight","rice":"S/farming","scale":"S/trading","stall":"S/street_stall","pawn":"S/appraisal","jade":"P/jade_finished","ledger":"W/work_chess_art_2","gift":"A/ui-source/gift/icons/gift_128",
+"gy":"V/guan_yu_avatar@128","zf":"V/zhang_fei_avatar@128","sc":"V/sun_ce_avatar@128","tc":"V/taishi_ci_avatar@128","cc":"Q/cao_cao_qhead@128","gj":"V/guo_jia_avatar@128","zlo":"Q/zhang_liao_qhead@128","ssx":"V/sun_shang_xiang_avatar@128","smy":"V/sima_yi_avatar@128","zch":"V/zhang_chun_hua_avatar@128","lbu":"Q/lu_bu_qhead@128","dc":"Q/diao_chan_qhead@128","zy":"Q/zhou_yu_qhead@128","gn":"Q/gan_ning_qhead@128","xq":"Q/xiao_qiao_qhead@128","dq":"Q/da_qiao_qhead@128","zl":"Q/zhao_yun_qhead@128","ls":"Q/lu_su_qhead@128","lb":"Q/liu_bei_qhead@128","hy":"Q/huang_yue_ying_qhead@128","zg":"Q/zhuge_liang_qhead@128","hz":"Q/huang_zhong_qhead@128"}</script>
+<script src="kit.js"></script>
+<script>
+// 展示用假資料。字串 = 藏品:怎麼得到:圖鍵:狀態（1 已有、0 未得、n 剛得到待揭幕）
+const NAME={zy:'周瑜',gn:'甘寧',xq:'小喬',dq:'大喬',zl:'趙雲',ls:'魯肅',lb:'劉備',hy:'黃月英',zg:'諸葛亮',hz:'黃忠',gy:'關羽',zf:'張飛',sc:'孫策',tc:'太史慈',cc:'曹操',gj:'郭嘉',zlo:'張遼',ssx:'孫尚香',smy:'司馬懿',zch:'張春華',lbu:'呂布',dc:'貂蟬'};
+const T=[
+['義結金蘭','b1',['zy','gn','zl','hz'],['名酒一壺','wine',0],7,'初識名刺:點頭之交:slips:1|對飲陶盞:酒友:tea:1|夜話燈:知己:lamp:1|裂盾片:生死之交:shield:n|金蘭譜:結義:edict:0|一年酒罈:結義一週年:brew:0|五年同袍旗:結義五週年:flag:0|十年舊劍穗:結義十週年:tassel:0'],
+['白首之約','b2',['zg','hy','zy','xq'],['喜糖禮盒','gift',0],7,'落花箋:初見:petal:1|繡帕:傾心:silk:1|定情簪:定情:pin:0|納采雁:提親:goose:0|合卺杯:成親:cup:0|一年紅箋:成親一週年:tag:0|五年並蒂燈:成親五週年:lamp2:0|十年白首梳:成親十週年:comb:0'],
+['名人信物','b3',['zy','ls'],null,0,'桃園酒爵:劉備、關羽、張飛:cup:0|同宅門環:孫策、周瑜:bi:0|神亭短戟:孫策、太史慈:spear:0|指囷米斗:周瑜、魯肅:box:1|奉孝舊策囊:曹操、郭嘉:pouch:0|白馬箭翎:關羽、張遼:arrows:0|顧曲琴軫:周瑜、小喬:flute:0|皖城並蒂釵:孫策、大喬:pin:0|木作小偶:諸葛亮、黃月英:puppet:1|江東佩刀:劉備、孫尚香:saber:0|曬書竹簡:司馬懿、張春華:scroll:0|鳳儀亭落簪:呂布、貂蟬:pend:0'],
+['沙場名場面','b4',['zl','hz'],['軍糧一批','rice',600],8,'首捷戰旗:第一次打勝仗:report:1|斷箭:殘兵仍打贏:bow:1|援軍號角:救援友軍:horn:1|合擊鼓槌:合攻十次:drum:1|敵將頭盔纓:擊敗敵方名將:armor:1|全師令牌:全隊無損打贏:token:1|火船殘木:用火攻打贏:boat:0|守城門栓:守城成功:lumber:0',{h:1}],
+['學府舊物','b5',['zg','ls'],['學府用品','book',0],7,'開蒙竹簡:第一個孩子入學:scroll:1|同窗木尺:上課二十次:ruler:1|期中朱卷:期中考過關:paper:1|結業冠帶:第一次結業:seal:1|甲等榜文:結業高評級:letter:1|師徒戒尺:師徒情成立:staff:1|童言小冊:童言圖鑑達半數:book:1|三代硯台:同家第三代入學:ink:0',{h:1}],
+['出巡見聞','b6',['lb','zl'],['錢一筆','coin',800],8,'里正木牌:第一次出巡:plate:1|村婦草鞋:解決民事五件:rope:1|萬民小傘:出巡二十次:fan:0|舊渡船票:遇到渡口:ticket:1|山寺籤筒:遇到寺廟:lots:1|獵戶角弓:平盜成功:arrows:0|州界路引:走過五個地點:tag:0|父老陳酒:好結果十次:jar:0'],
+['歲時節慶','b7',['xq','dq'],['節禮一份','gift',0],8,'桃符:過新年:tag:1|花燈:元宵:lamp2:1|柳枝:春季節慶:basket:0|五色絲:端午:weave:0|七巧針:七夕:needle:0|月餅模:中秋:snack:0|茱萸囊:重陽:herbs:0|臘八碗:冬季節慶:bowl:0'],
+['百工手藝','b8',['hy','gn'],['材料一批','ore',300],8,'粗布圍裙:第一次打工:dye:1|鐵匠小鎚:鐵匠鋪五次:anvil:1|裁尺:裁縫鋪五次:cut:0|藥臼:藥鋪五次:mortar:1|跑堂布巾:酒樓五次:wok:0|工頭紅簽:大成功五次:token:0|傳藝墨斗:技能練到熟練:carp:0|百工匾:打工五十次:block:0'],
+['市井商路','b9',['ls','hy'],['錢一筆','coin',800],8,'第一枚市錢:第一次買賣:coin:1|舊算盤:成交二十次:ledger:1|糧斗:糧市交易:rice:1|金秤:金糧兌換:scale:1|商隊鈴:十種貨品:stall:1|當票:當鋪往來:pawn:0|行會牙牌:行會事件:jade:0|千金帳簿:獲利達門檻:book:0',{h:1}]
+].map(([name,bg,ppl,half,full,s,got])=>({name,bg,ppl,half,full,got:got||{},items:s.split('|').map((x,i)=>{const[n,how,k,st]=x.split(':');return{n,how,k,st,i}})}));
+// 圖和名稱對不上、先借現有素材的藏品（清單另見 art-list.md）
+const TEMP=new Set('初識名刺 裂盾片 落花箋 繡帕 納采雁 一年紅箋 十年白首梳 桃園酒爵 同宅門環 神亭短戟 指囷米斗 顧曲琴軫 皖城並蒂釵 鳳儀亭落簪 首捷戰旗 斷箭 援軍號角 合擊鼓槌 敵將頭盔纓 火船殘木 守城門栓 結業冠帶 甲等榜文 師徒戒尺 里正木牌 村婦草鞋 萬民小傘 州界路引 父老陳酒 桃符 柳枝 五色絲 七巧針 月餅模 茱萸囊 臘八碗 粗布圍裙 裁尺 跑堂布巾 百工匾 舊算盤 糧斗 商隊鈴 當票 行會牙牌'.split(' '));
+const tmp=x=>TEMP.has(x.n)?'<em class="tmp">暫代圖</em>':'';
+const own=t=>t.items.filter(x=>x.st==='1').length,counted=t=>t.items.slice(0,t.full===7?7:99).filter(x=>x.st==='1').length;
+const total=()=>T.reduce((a,t)=>a+own(t),0);
+const due=t=>!t.half?'':counted(t)>=t.full&&!t.got.f?'f':counted(t)>=4&&!t.got.h?'h':'';
+const cls=x=>x.st==='0'?'lock':x.st==='n'?'fresh':'';
+const beads=t=>`<div class="beads">${t.full?t.items.slice(0,t.full).map((_,i)=>`<i class="${i<counted(t)?'y':''} ${i===3||i===t.full-1?'m':''} ${(i===3&&t.got.h)||(i===t.full-1&&t.got.f)?'done':''}"></i>`).join(''):''}<b>${own(t)}／${t.items.length}</b></div>`;
+const whoOf=(t,x)=>t===T[2]?x.how.split('、').map(n=>{const k=Object.keys(NAME).find(k=>NAME[k]===n);return k?head(k,n):`<span class="who">${n}</span>`}).join(''):(t.ppl.length>2||t===T[1]||t===T[0]?[0,1]:[x.i%2]).map(i=>head(t.ppl[i+(x.i%2&&t.ppl.length>2?2:0)],NAME[t.ppl[i+(x.i%2&&t.ppl.length>2?2:0)]])).join('');
+const capOf=(t,x)=>`<h2>${x.n}</h2>${x.st==='1'?`<div class="ws">${whoOf(t,x)}</div><div class="ph">第 ${3+x.i*2} 季（示意）・${t===T[2]?'信物':x.how}</div><div class="ph">（故事待補）${tmp(x)}</div>`:t===T[2]?`<div class="ws none">${whoOf(t,x)}</div><div class="ph">走到最後一階 ${tmp(x)}</div>`:`<div class="ph">${x.how} ${tmp(x)}</div>`}`;
+const stage=k=>`<div class="stagew"><div class="beam"></div><img class="st" src="${src('stage')}" alt=""><div class="fx"></div>${k?img(k,'it'):''}</div>`;
+const totalTag=()=>`<div class="btn capsule total" data-pc="capsule">館藏 <span class="num">${total()}</span></div>`;
+let app,redraw=()=>{};
+const setTotal=(a,b)=>$$('.total .num').forEach(e=>roll(e,a,b));
+// 演出：拉開紗簾 → 物件落台 → 名字與數字；隨時可略過
+function rite(k,cap,label,onShow,onTake){const o=document.createElement('div');o.className='ov rite';
+ o.innerHTML=`${stage(k)}<img class="curt l" src="${src('silkL')}" alt=""><img class="curt r" src="${src('silkR')}" alt=""><canvas class="dust"></canvas><div class="cap">${cap}</div><div class="act">${btn('sub','略過','','skip')}${btn('main',label,'','take glow')}</div>`;
+ app.append(o);skin(o);void o.offsetWidth;const p=play(o,[500,700,1300],()=>{onShow&&onShow(o)});
+ setTimeout(()=>{if(o.dataset.shot!=='2')return;const r=$('.stagew',o).getBoundingClientRect();dust($('.dust',o),70,true,[r.x+r.width/2,r.y+r.height*.55,r.width*.8])},1350);
+ $('.skip',o).onclick=()=>p.skip();$('.take',o).onclick=()=>{if(p.fresh())return;o.classList.remove('on');setTimeout(()=>o.remove(),500);onTake&&onTake()}}
+function unveil(t,x){const a=total(),b=own(t);x.st='1';
+ rite(x.k,`<h2>${x.n}</h2>${tmp(x)}<div class="ws">${whoOf(t,x)}</div><div class="big"><span class="c">${b}</span>／${t.items.length}</div>`,'入館',o=>roll($('.c',o),b,b+1,700),()=>{redraw();setTotal(a,a+1)})}
+function claim(t){const d=due(t),[n,k,q]=t.half;t.got[d]=1;
+ if(d==='h')rite(k,`<h2>${n}</h2>${q?`<div class="big">＋<span class="c">0</span></div><div class="demo">數量為示意</div>`:`<div class="big">×<span class="c">0</span></div>`}`,'收下',o=>roll($('.c',o),0,q||1,q?1100:400),redraw);
+ else rite(t.items[t.full-1].k,`<h2>${t.name}・集滿</h2>${tmp(t.items[t.full-1])}<div class="big"><span class="c">0</span>／${t.full}</div><div class="demo">永久加成（示意），數值待定</div>`,'收下',o=>roll($('.c',o),0,t.full,1000),redraw)}
+const EMB=['edict','cup','bi','drum','book','boat','lamp2','anvil','scale'],hot=t=>due(t)||t.items.some(x=>x.st==='n');
+function common(){return `<div class="ov solo" id="solo"></div>`}
+
+// ───────── 甲：一間一間走的長廊，整櫃一次看完 ─────────
+function runA(a){app=a;let cur=0,sel=null;
+ a.innerHTML=lobbyScr('home','收藏庫','edict')+`<section class="scr" id="hall"><div class="hallway"></div>${totalTag()}${btn('capsule','<span class="nm"></span>','doors','doors')}${backBtn('hBack')}<div class="act"></div></section>`+common()+'<div class="ov map" id="map"></div>';
+ const way=$('.hallway');
+ const room=t=>{const land=innerWidth>innerHeight,n=t.items.length,c=land?n/2:n===12?3:2;return `<div class="bg" data-bg="${t.bg}"></div><div class="wash"></div>
+  <div class="cab" style="border-image:url('${src('marble')}') 14 fill/12px;grid-template:repeat(${n/c},1fr)/repeat(${c},1fr)">${t.items.map(x=>`<button class="cell ${cls(x)}" data-x="${x.i}" aria-label="${x.n}">${img(x.k,'it')}${tmp(x)}</button>`).join('')}</div>${beads(t)}`};
+ const act=()=>{const t=T[cur],fresh=t.items.find(x=>x.st==='n'),d=due(t);$('#doors .nm').textContent=t.name;$('#doors').classList.toggle('dot',T.some((x,i)=>i!==cur&&hot(x)));$('#hall .act').innerHTML=fresh?btn('main','揭幕','go','glow'):d?btn('main','領取','go','glow'):btn('sub',cur<8?'下一室':'回第一室','go');skin($('#hall'));
+  $('#go').onclick=()=>fresh?unveil(t,fresh):d?claim(t):way.scrollTo({left:cur<8?(cur+1)*way.clientWidth:0,behavior:'smooth'})};
+ const draw=()=>{way.innerHTML=T.map((t,i)=>`<div class="room" data-r="${i}">${room(t)}</div>`).join('');skin(way);way.scrollLeft=cur*way.clientWidth;act()};
+ redraw=()=>{const r=$$('.room')[cur];r.innerHTML=room(T[cur]);skin(r);act()};
+ draw();addEventListener('resize',draw);
+ way.addEventListener('scroll',()=>{const c=Math.round(way.scrollLeft/way.clientWidth);if(c!==cur&&c>=0&&c<9){cur=c;act()}});
+ way.onclick=e=>{const c=e.target.closest('.cell');if(!c)return;const x=T[cur].items[+c.dataset.x];x.st==='n'?unveil(T[cur],x):open(x)};
+ function open(x){sel=x;const t=T[cur],s=$('#solo');s.innerHTML=`<div class="${cls(x)}">${stage(x.k)}</div><div class="cap">${capOf(t,x)}</div>${backBtn('sBack')}<div class="act">${btn('sub','下一件','sNext')}</div>`;skin(s);s.classList.add('on');
+  $('#sBack').onclick=()=>{s.classList.remove('on');sel=null};$('#sNext').onclick=()=>step(1)}
+ const step=d=>{if(!sel)return;const l=T[cur].items.filter(x=>x.st!=='n');open(l[(l.indexOf(sel)+d+l.length)%l.length])};
+ swipe($('#solo'),step);
+ $('#doors').onclick=()=>{const m=$('#map');m.innerHTML=T.map((t,i)=>`<button class="btn square ${hot(t)?'hotd':''}" data-pc="square" data-t="${i}">${img(EMB[i])}${t.name}</button>`).join('')+backBtn('mBack');skin(m);m.classList.add('on');$('#mBack').onclick=()=>m.classList.remove('on');
+  $$('[data-t]',m).forEach(b=>b.onclick=()=>{cur=+b.dataset.t;way.scrollTo({left:cur*way.clientWidth,behavior:'instant'});act();m.classList.remove('on')})};
+ $('#homeGo').onclick=()=>{show('hall');way.scrollLeft=cur*way.clientWidth};$('#hBack').onclick=()=>show('home');show('hall')}
+
+// ───────── 乙：多寶格選格，一次只看一件 ─────────
+function runB(a){app=a;let cur=0,at=0;
+ a.innerHTML=lobbyScr('home','收藏庫','edict')+`<section class="scr gal" id="wallS"><div class="bg" data-bg="b3"></div><div class="wash"></div><div class="wt">收藏庫</div><div class="wall" style="border-image:url('${src('marble')}') 14 fill/12px"></div>${totalTag()}${backBtn('wBack')}</section>
+ <section class="scr gal" id="one"></section>`;
+ 
+ const drawWall=()=>{$('.wall').innerHTML=T.map((t,i)=>`<button class="nic ${hot(t)?'hot':''}" data-t="${i}" data-bg="${t.bg}" style="grid-area:${'abecdfghi'[i]}">${img(EMB[i],'it')}<span>${t.name}</span></button>`).join('');skin($('.wall'))};
+ $('.wall').onclick=e=>{const n=e.target.closest('.nic');if(!n)return;cur=+n.dataset.t;const f=T[cur].items.findIndex(x=>x.st==='n');at=f<0?0:f;drawOne();show('one')};
+ function drawOne(){const t=T[cur];$('#one').innerHTML=`<div class="bg" data-bg="${t.bg}"></div><div class="wash"></div><div class="wt">${t.name}</div><div class="car"><div class="beam"></div><img class="st" src="${src('stage')}" alt="">${t.items.map(x=>`<button class="sl ${cls(x)}" data-i="${x.i}" aria-label="${x.n}">${img(x.k,'it')}</button>`).join('')}</div><div class="cap"></div>${totalTag()}${backBtn('oBack')}<div class="act"></div>`;skin($('#one'));$('#oBack').onclick=()=>{drawWall();show('wallS')};
+  $$('.sl').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;i===at?t.items[i].st==='n'&&unveil(t,t.items[i]):go(i)});swipe($('.car'),d=>go((at+d+t.items.length)%t.items.length));go(at)}
+ function go(i){at=i;const t=T[cur],n=t.items.length,x=t.items[i],d=due(t);$$('.sl').forEach((s,j)=>{let o=j-i;if(o>n/2)o-=n;if(o<-n/2)o+=n;s.style.transform=`translateX(calc(-50% + ${o*74}%)) translateY(${o?13:0}%) scale(${o?.42:1})`;s.style.opacity=Math.abs(o)>1?0:o?.55:1;s.style.pointerEvents=Math.abs(o)>1?'none':'';s.style.zIndex=o?1:2});
+  $('#one .cap').innerHTML=(x.st==='n'?`<h2>？？？</h2><div class="ph">有新藏品</div>`:capOf(t,x))+beads(t);
+  $('#one .act').innerHTML=x.st==='n'?btn('main','揭幕','go','glow'):d?btn('main','領取','go','glow'):btn('sub','下一件','go');skin($('#one'));$('#go').onclick=()=>x.st==='n'?unveil(t,x):d?claim(t):go((at+1)%n)}
+ redraw=drawOne;drawWall();$('#homeGo').onclick=()=>show('wallS');$('#wBack').onclick=()=>show('home');show('wallS')}
+boot('① 收藏庫',{a:{title:'長廊',run:runA},b:{title:'多寶格',run:runB}});
+</script></body></html>
