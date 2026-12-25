@@ -10,6 +10,7 @@ import { JsonAsset, Node, UITransform, resources } from 'cc';
 import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
+import { OutingRevealGate } from '../../core/outing/OutingRevealGate';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { regionOutcomeOf, type RegionOutcomeView } from '../../core/outing/OutingRegionEvents';
@@ -106,6 +107,14 @@ export class OutingFlow {
     /** 待領盒子的本機快照（記下待領、領後清）；沒給就只存在記憶體（舊行為） */
     private _boxStore: PendingBoxStore | null = null;
     public setBoxStore(store: PendingBoxStore): void { this._boxStore = store; }
+    /** 開獎面板的點穿時間閘：開獎後 600ms 內的關閉類點擊忽略 */
+    private readonly _revealGate = new OutingRevealGate();
+    /** 開獎類面板（盒子結果／開獎）：武裝時間閘＋遮罩，關閉鈕在忽略窗內不生效 */
+    private _showRevealPanel(title: string, body: string, buttons: readonly OutingPanelButton[]): void {
+        this._revealGate.arm(Date.now());
+        const gated = buttons.map((b): OutingPanelButton => ({ ...b, onClick: () => { if (this._revealGate.allow(Date.now())) b.onClick(); } }));
+        this._panel.show(title, body, gated, { blockInput: true });
+    }
     /** 上次待領（重開遊戲後補發）：領獎走同一條路，只發一次 */
     public resumePendingBox(p: PendingOutingBox): void {
         this._boxGate.arm(p);
@@ -493,7 +502,7 @@ export class OutingFlow {
 
     private _showBoxOutcome(boxName: string, box: { type: string; amount: number }, applied: number): void {
         if (applied === 0) {
-            this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName),
+            this._showRevealPanel(t('ui.outing.box.title', '打開「{0}」', boxName),
                 t('ui.outing.box.full', '盒子裡是：{0}\n已經滿額了，這次沒有入帳。', this._boxLabel(box.type, box.amount)),
                 [
                     { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
@@ -515,7 +524,7 @@ export class OutingFlow {
 
     private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {
         const what = this._boxLabel(box.type, box.amount);
-        this._panel.show(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.reveal', '盒子裡是：{0}', what), [
+        this._showRevealPanel(t('ui.outing.box.title', '打開「{0}」', boxName), t('ui.outing.box.reveal', '盒子裡是：{0}', what), [
             { label: t('ui.outing.result.again_board', '再看任務板'), onClick: () => this._showBoard() },
             { label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() },
         ]);

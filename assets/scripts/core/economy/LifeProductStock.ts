@@ -121,6 +121,11 @@ export function goodOfSkill(skillId: string, goods: ReadonlyMap<string, LifeGood
     return undefined;
 }
 
+/** 練習成品實際入庫的品項名（成品表 zh-TW 名，即 item.grant 的那一個）；查不到回空字串。 */
+export function practiceProductName(skillId: string, goods: ReadonlyMap<string, LifeGood> = DEFAULT_LIFE_GOODS): string {
+    return goodOfSkill(skillId, goods)?.name?.['zh-TW'] ?? '';
+}
+
 // ───────── 練習成品入庫 ─────────
 
 export type PracticeGrantRefuse = 'unknown-skill' | 'bad-outcome' | 'no-yield' | 'refused';
