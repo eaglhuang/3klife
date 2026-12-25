@@ -106,8 +106,8 @@ export function createGeneralDetailModelSuite(): TestSuite {
         const lubu = { str: 100, lea: 95, int: 36, pol: 22, cha: 72 };
         const view = buildPower(lubu as unknown as GeneralConfig)!;
         assert.equals('1,676|null', `${view.value}|${view.grade}`);
-        // 百分制換算上限 362
-        assert.equals(362, statPowerOf({ str: 130 }, 'str'));
+        // 實力換算不截頂（真實值）：130 × 3.02 = 393；戰場上限 362 只在戰場單位與畫面標註用
+        assert.equals(393, statPowerOf({ str: 130 }, 'str'));
         assert.equals(null, buildPower({ str: 90 } as unknown as GeneralConfig));
     });
 

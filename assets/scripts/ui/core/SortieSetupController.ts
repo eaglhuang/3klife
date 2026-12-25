@@ -52,7 +52,7 @@ import {
     type SortieRosterRecord,
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
-import { battlePowerText, powerStatText } from '../../core/systems/StatLayers';
+import { battlePowerText, powerStatDisplay } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
 
@@ -340,8 +340,8 @@ export class SortieSetupController {
         }
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
-        texts.sortieCommander = t('sortie.commander', commander.name, powerStatText(commander, 'lea', t) ?? '0');
-        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatText(commander, 'str', t) ?? '0', powerStatText(commander, 'int', t) ?? '0', powerStatText(commander, 'lea', t) ?? '0', powerStatText(commander, 'pol', t) ?? '0');
+        texts.sortieCommander = t('sortie.commander', commander.name, powerStatDisplay(commander, 'lea', t) ?? '0');
+        texts.sortieCommander += '\n' + t('sortie.commander.stats', powerStatDisplay(commander, 'str', t) ?? '0', powerStatDisplay(commander, 'int', t) ?? '0', powerStatDisplay(commander, 'lea', t) ?? '0', powerStatDisplay(commander, 'pol', t) ?? '0');
         if (summary.strategist) {
             const s = summary.strategist;
             const b = summary.strategistBonus;

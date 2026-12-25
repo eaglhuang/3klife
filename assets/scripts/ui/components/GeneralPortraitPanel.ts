@@ -4,7 +4,7 @@ import { _decorator, Label, Button, Sprite, SpriteFrame, Texture2D, resources } 
 import { UIPreviewBuilder } from '../core/UIPreviewBuilder';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { services } from '../../core/managers/ServiceLoader';
-import { powerStatText } from '../../core/systems/StatLayers';
+import { powerStatDisplay } from '../../core/systems/StatLayers';
 
 const { ccclass } = _decorator;
 
@@ -79,11 +79,11 @@ export class GeneralPortraitPanel extends UIPreviewBuilder {
         this._setLabel(`${infoPath}VitalityBox/VitValue`, `${config.vitality} / ${config.maxVitality}`);
         
         // Stats
-        this._setLabel(`${infoPath}StatsBox/StatStr`, `武力: ${powerStatText(config, 'str') ?? '-'}`);
-        this._setLabel(`${infoPath}StatsBox/StatInt`, `智力: ${powerStatText(config, 'int') ?? '-'}`);
-        this._setLabel(`${infoPath}StatsBox/StatLea`, `統率: ${powerStatText(config, 'lea') ?? '-'}`);
-        this._setLabel(`${infoPath}StatsBox/StatPol`, `政治: ${powerStatText(config, 'pol') ?? '-'}`);
-        this._setLabel(`${infoPath}StatsBox/StatCha`, `魅力: ${powerStatText(config, 'cha') ?? '-'}`);
+        this._setLabel(`${infoPath}StatsBox/StatStr`, `武力: ${powerStatDisplay(config, 'str') ?? '-'}`);
+        this._setLabel(`${infoPath}StatsBox/StatInt`, `智力: ${powerStatDisplay(config, 'int') ?? '-'}`);
+        this._setLabel(`${infoPath}StatsBox/StatLea`, `統率: ${powerStatDisplay(config, 'lea') ?? '-'}`);
+        this._setLabel(`${infoPath}StatsBox/StatPol`, `政治: ${powerStatDisplay(config, 'pol') ?? '-'}`);
+        this._setLabel(`${infoPath}StatsBox/StatCha`, `魅力: ${powerStatDisplay(config, 'cha') ?? '-'}`);
         this._setLabel(`${infoPath}StatsBox/StatLuk`, `運氣: ${config.stats.luk}`);
 
         // Tags
