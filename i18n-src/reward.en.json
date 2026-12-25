@@ -1,5 +1,10 @@
 {
   "ui.reward.title.makeup": "Login Makeup",
   "ui.reward.source.makeup": "Missed login rewards paid",
-  "ui.reward.source.merged_makeup": "Includes missed login rewards"
+  "ui.reward.source.merged_makeup": "Includes missed login rewards",
+  "ui.reward.item.skill_levels": "Lv{0}→Lv{1}",
+  "ui.reward.item.product_count": "×{0}",
+  "ui.reward.item.product": "Item",
+  "ui.reward.title.practice": "Practice Results",
+  "ui.reward.source.practice": "Gains from this practice"
 }

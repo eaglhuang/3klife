@@ -1,5 +1,10 @@
 {
   "ui.reward.title.makeup": "補發登入獎勵",
   "ui.reward.source.makeup": "補發先前漏掉的登入獎勵",
-  "ui.reward.source.merged_makeup": "含補發先前漏掉的登入獎勵"
+  "ui.reward.source.merged_makeup": "含補發先前漏掉的登入獎勵",
+  "ui.reward.item.skill_levels": "Lv{0}→Lv{1}",
+  "ui.reward.item.product_count": "×{0}",
+  "ui.reward.item.product": "物品",
+  "ui.reward.title.practice": "練習成果",
+  "ui.reward.source.practice": "這次練習的收穫"
 }
