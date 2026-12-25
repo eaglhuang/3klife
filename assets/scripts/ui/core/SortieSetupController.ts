@@ -661,7 +661,8 @@ export class SortieSetupController {
         const rec: PreBattleRecommendation = encounterId
             ? recommendForEncounter(encounterId, roster, prebattle.encounters(), prebattle.weights)
             : recommendPreBattleLoadout(roster, prebattle.weights);
-        const issueText = rec.issues.map((i) => t(`prebattle.issue.${i}`)).join('、');
+        // 年終守城等不在關卡表的對戰會標 UNKNOWN_ENCOUNTER：那是給程式看的，不寫給玩家
+        const issueText = rec.issues.filter((i) => i !== 'UNKNOWN_ENCOUNTER').map((i) => t(`prebattle.issue.${i}`)).join('、');
         if (!rec.commander) {
             this._notice = issueText || t('sortie.recommend.failed');
             return false;

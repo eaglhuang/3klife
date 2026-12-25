@@ -28,6 +28,8 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TallyCardData } from './TigerTallyComposite';
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
+import { phoneUnitInfoRect, PHONE_UNIT_INFO_FONT, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { activeBattlePhoneFrame } from '../core/BattlePhoneFrame';
 import { setNeedDeployHintInfoCovered } from './NeedDeployHintComposite';
 
 const { ccclass } = _decorator;
@@ -41,6 +43,9 @@ const UNITINFO_READABLE_TOP = 190;
 const WHITE = new Color(255, 255, 255, 255);
 /** 兵種單字的顏色：與面板標題同一系的淡金色 */
 
+/** 內文設計字級與面板設計寬度（與版面檔一致） */
+const UNITINFO_BODY_FONT = 20;
+const UNITINFO_WIDTH = 320;
 /** 面板內文四周留白（與版面檔一致） */
 const UNITINFO_BODY_PADDING = 12;
 /** 標題列高度（與版面檔一致）與標題列下方的間隙 */
@@ -105,6 +110,7 @@ export class UnitInfoComposite extends CompositePanel {
     private _readableK = 1;
     /** 版面檔原本的頂端偏移（第一次套用前記下，1920 時還原用） */
     private _baseTopOffset: number | null = null;
+    private _baseLeftOffset: number | null = null;
     /** 底緣下限（世界座標 y）；null＝只受高度比例限制 */
     private _bottomLimit: number | null = null;
 
@@ -257,7 +263,9 @@ export class UnitInfoComposite extends CompositePanel {
         // 高度上限換算成局部座標：實際高度 = 局部高度 × 放大倍數，仍不超過設計高度的比例
         const designHeight = view.getDesignResolutionSize().height || 1080;
         const maxLocal = (designHeight * UNITINFO_MAX_HEIGHT_RATIO) / this._readableK;
-        let maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, maxLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
+        const phone = this._phoneRect();
+        const capLocal = phone ? (phone.rect.h * phone.u) / this._readableK : maxLocal;
+        let maxBody = Math.max(UNITINFO_MIN_BODY_HEIGHT, capLocal - UNITINFO_HEADER_HEIGHT - UNITINFO_HEADER_GAP);
         let minBody = UNITINFO_MIN_BODY_HEIGHT;
         const root = this._rootNode;
         if (root && this._bottomLimit !== null) {
@@ -292,10 +300,18 @@ export class UnitInfoComposite extends CompositePanel {
      * 關閉鈕同步加大到觸控下限（實際 40px）。
      */
     private _applyReadableScale(): void {
-        const k = readablePanelScale(UNITINFO_READABLE_TARGET);
+        const phone = this._phoneRect();
+        const k = phone ? (PHONE_UNIT_INFO_FONT * phone.u) / UNITINFO_BODY_FONT : readablePanelScale(UNITINFO_READABLE_TARGET);
         this._readableK = k;
+        this._applyWidth(phone ? Math.round((phone.rect.w * phone.u) / k) : UNITINFO_WIDTH);
         const rootWidget = this._rootNode?.getComponent(Widget) ?? null;
-        if (rootWidget) {
+        if (rootWidget) this._baseLeftOffset ??= rootWidget.left;
+        if (rootWidget && phone) {
+            this._baseTopOffset ??= rootWidget.top;
+            rootWidget.top = phone.rect.y * phone.u;
+            rootWidget.left = phone.rect.x * phone.u;
+        } else if (rootWidget) {
+            rootWidget.left = this._baseLeftOffset ?? rootWidget.left;
             // 放大後往下挪到頂部資訊列之下，不蓋住兵力／糧草列（1920 時維持原位）
             this._baseTopOffset ??= rootWidget.top;
             rootWidget.top = k > 1 ? Math.max(this._baseTopOffset, UNITINFO_READABLE_TOP) : this._baseTopOffset;
@@ -311,6 +327,50 @@ export class UnitInfoComposite extends CompositePanel {
             // 關閉鈕尺寸改了，標題列要重排，否則鈕會留在舊位置被推到畫面外
             this._closeNode?.parent?.getComponent(Layout)?.updateLayout();
         }
+    }
+
+    /** 手機版面時說明卡的位置（px，已扣掉安全區：面板掛在安全區容器內）；不是手機回 null */
+    private _phoneRect(): { rect: PhoneRect; u: number } | null {
+        const frame = activeBattlePhoneFrame();
+        const parentTf = this._rootNode?.parent?.getComponent(UITransform);
+        if (!frame || !parentTf) return null;
+        const u = frame.unitsPerPx;
+        const r = phoneUnitInfoRect(frame.layout);
+        // 版面座標以整個畫面左上為原點，換成面板父節點左上為原點（父節點可能已縮進安全區）
+        const parent = parentTf.node;
+        const sx = parent.worldScale.x || 1;
+        const sy = parent.worldScale.y || 1;
+        const left = (parent.worldPosition.x - parentTf.width * parentTf.anchorX * sx) / u;
+        const top = (frame.height - (parent.worldPosition.y + parentTf.height * (1 - parentTf.anchorY) * sy)) / u;
+        return { rect: { ...r, x: r.x - left, y: r.y - top }, u };
+    }
+
+    /** 改面板寬度：標題列、捲動區、內文一起跟著變寬 */
+    private _applyWidth(width: number): void {
+        const root = this._rootNode;
+        const rootTf = root?.getComponent(UITransform);
+        if (!root || !rootTf || Math.abs(rootTf.width - width) < 1) return;
+        const setW = (node: Node | null | undefined, w: number): void => {
+            const tf = node?.getComponent(UITransform);
+            if (tf) tf.setContentSize(Math.max(1, w), tf.height);
+        };
+        setW(root, width);
+        const header = this._closeNode?.parent;
+        setW(header, width);
+        const titleGroup = this._unitName?.node.parent;
+        const titleW = width - 12 - 10 - 48 - 8 * 2 - UNITINFO_CLOSE_BASE;
+        setW(titleGroup, titleW);
+        setW(this._unitName?.node, titleW);
+        setW(this._unitSub?.node, titleW);
+        setW(this._scrollView?.node, width);
+        setW(this._scrollView?.node.getChildByName('view'), width);
+        setW(this._contentNode, width);
+        setW(this._bodyText?.node, width - UNITINFO_BODY_PADDING * 2);
+        for (const node of [root, header, this._scrollView?.node, this._scrollView?.node.getChildByName('view')]) {
+            node?.getComponent(Widget)?.updateAlignment();
+        }
+        titleGroup?.getComponent(Layout)?.updateLayout();
+        header?.getComponent(Layout)?.updateLayout();
     }
 
     private _applyTypeIcon(data: TallyCardData): void {
