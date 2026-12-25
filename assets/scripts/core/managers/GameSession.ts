@@ -9706,7 +9706,11 @@ export class GameSession implements AcademyRecordPort {
      * 玩家上架（PROG-2-12510）：從庫房扣 count 件生活成品，依 unitPriceGold 掛到市集看板（賣家 PLAYER_SELLER_ID）。
      * 先檢查庫存與欄位，再 item.consume 扣貨；扣貨失敗不寫掛單。成功後寫入掛單表並存檔。
      */
-    public async listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' }> {
+    public async listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' | 'busy' }> {
+        return this._actionLock.run('listPlayerGoods', () => this._listPlayerGoods(goodId, count, unitPriceGold), { ok: false as const, reason: 'busy' as const });
+    }
+
+    private async _listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' }> {
         const api = this._itemApi;
         if (!api) return { ok: false, reason: 'no-api' };
         const good = DEFAULT_LIFE_GOODS.get(goodId);

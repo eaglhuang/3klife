@@ -101,6 +101,7 @@ export class LifePlayerListPanel extends Component {
         if (!g) return;
         const count = this.qty.get(g.goodId) ?? 1;
         const res = await services().session.listPlayerGoods(g.goodId, count, g.basePrice);
+        if (res.ok === false && res.reason === 'busy') return;
         this.statusMsg = res.ok === true ? `已上架 ${g.name} × ${count}` : (REASON_ZH[(res as { reason: string }).reason] ?? '上架失敗');
         await this.refresh();
     }
