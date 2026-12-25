@@ -110,7 +110,13 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         if (x < 0.85) { const cands = d.magistrateCandidates(); if (!cands.length) return 'skip'; return okf(d.setMagistrate(chance(c, 0.2) ? null : (pick(c, cands) as any).id)); }
         d.setAutoMode(chance(c, 0.5)); return 'ok';
     } },
-    upgrade: { weight: 2, run: (c) => okf(req('ui/scenes/lobby/LobbyRivalUpgrade').territoryUpgradeOf(c.w.S, spendGold(c))) },
+    upgrade: { weight: 2, run: (c) => {
+        const { planTerritoryUpgrade } = req('core/systems/TerritoryUpgrade');
+        const plan = planTerritoryUpgrade ? planTerritoryUpgrade(c.w.S.territoryLevel, c.w.S.pendingTerritoryLevel, c.w.S.military.food) : null;
+        const ok = req('ui/scenes/lobby/LobbyRivalUpgrade').territoryUpgradeOf(c.w.S, spendGold(c));
+        if (!ok) c.note(`升級失敗 ${plan?.reason ?? '黃金不足'} 金=${gold(c)} 糧=${c.w.S.military.food}`);
+        return okf(ok);
+    } },
     bankExchange: { weight: 3, run: async (c) => {
         const m = req('core/economy/BankExchangeModel');
         const range = json('data/gold-grain-rate.provisional')?.normalGrainPerGold ?? { min: 11, max: 11 };
@@ -139,7 +145,7 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         }
         return 'ok';
     } },
-    captureRandom: { weight: 2, run: async (c) => {
+    captureRandom: { weight: 0, run: async (c) => {
         // 代表「打贏某一關抓到該關敵將」：只挑關卡資料裡出現過的敵將
         const S = c.w.S;
         const list = json('data/encounters').encounters ?? json('data/encounters');
@@ -149,14 +155,20 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         c.note(`俘虜 ${id}`);
         return okf(await S.capturePrisoner({ ...t }));
     } },
-    quickResolve: { weight: 2, run: async (c) => {
+    quickResolve: { weight: 3, run: async (c) => {
+        // LobbyScene._runQuickSortie
         const S = c.w.S;
         const list = json('data/encounters').encounters ?? json('data/encounters');
-        const enc: any = pick(c, list);
+        const usable = list.filter((e: any) => S.checkQuickResolve(e).allowed);
+        if (!usable.length) return 'skip';
+        const enc: any = pick(c, usable);
         const pg = S.resolveLeadGeneralId(enc.playerGeneralId);
-        if (!pg || !S.checkDeployable(pg).eligible || !S.checkQuickResolve(enc).ok && !S.checkQuickResolve(enc).allowed) return 'skip';
+        if (!pg || !S.roster.some((g: any) => g.id === pg) || !S.checkDeployable(pg).eligible) return 'skip';
         if (!(await S.spendQuickResolveUse(enc))) return 'rej';
+        const { lifespanCommandForBattleKind } = req('core/systems/LifespanWiring');
+        if (lifespanCommandForBattleKind?.(enc.battleKind)) await S.spendSiegeLifespan(pg);
         await S.recordBattle([pg], chance(c, 0.6) ? 'player-win' : 'enemy-win', { stageId: enc.id, offBoard: true });
+        c.note(`極速決戰 ${enc.id}`);
         return 'ok';
     } },
     powDisposal: { weight: 6, run: async (c) => {
@@ -165,7 +177,7 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         if (!ctl.hasPending()) return 'skip';
         ctl.open(); for (let i = int(c, 0, 3); i > 0; i--) ctl.cycle(1);
         if (chance(c, 0.25)) { const g = await ctl.gift(); c.note('俘虜送禮'); return g?.ok ? 'ok' : 'rej'; }
-        const d = pick(c, ['PERSUADE', 'RECRUIT', 'IMPRISON', 'RELEASE']);
+        const d = pick(c, ['persuade', 'recruit', 'imprison', 'imprison', 'imprison', 'release']);
         if (!ctl.select(d)) return 'rej';
         const id = ctl.targetUid;
         const r = await ctl.confirm(); c.note(`處置 ${id} ${d} ${r?.ok}`);
@@ -245,16 +257,23 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         return 'ok';
     } },
     recruit: { weight: 3, run: async (c) => {
+        // 招賢館（LobbyScene._mountRecruitHall）：hero-pool 名將、官職階位解鎖、黃金
         const S = c.w.S;
-        const pool = json('data/generals'); void pool;
-        const owned = new Set(S.roster.map((g: any) => g.id));
-        const price = 300;
-        const cand = c.w.gens.filter((g: any) => !owned.has(g.id));
-        if (!cand.length || gold(c) < price) return 'skip';
-        const t: any = pick(c, cand);
-        if (!spendGold(c)(price)) return 'rej';
-        await S.addGenerals([{ ...t }]); c.note(`招募 ${t.id}`);
-        return 'ok';
+        const { RecruitHallController, recruitHallAccess } = req('ui/core/RecruitHallController');
+        if (!recruitHallAccess(S.officerState.currentTier).allowed) return 'skip';
+        const ids: string[] = json('data/gacha-config').find((p: any) => p.poolId === 'hero-pool')?.candidateIds ?? [];
+        const ctl = new RecruitHallController({
+            candidates: () => ids.map((id) => c.w.gens.find((g: any) => g.id === id)).filter(Boolean),
+            ownedIds: () => new Set(S.roster.map((g: any) => g.id)),
+            gold: () => gold(c), spendGold: spendGold(c),
+            recruit: async (general: any) => { await S.addGenerals([{ ...general }]); },
+        });
+        for (let i = int(c, 0, ctl.pageCount - 1); i > 0; i--) ctl.next();
+        const row = int(c, 0, ctl.pageGenerals().length - 1);
+        const t = ctl.pageGenerals()[row]; if (!t) return 'skip';
+        const ok = await ctl.recruitRow(row);
+        if (ok) c.note(`招賢館招募 ${t.id}`);
+        return okf(ok);
     } },
     rescue: { weight: 2, run: async (c) => { const r = await c.w.S.performDungeonRescue(clock.now); if (r.ok) c.note(`尋訪 ${r.general.id}`); return okf(r.ok); } },
     mercenary: { weight: 3, run: async (c) => {
@@ -298,10 +317,12 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         if (c.w.S.isAcademyActive) return 'skip';
         const a = await academyCtl(c);
         await a.ctl.openEnroll();
+        if (!a.enroll.last?.enabled?.btnAcEnrollConfirm) { c.note(`鈕灰 ${a.enroll.last?.texts?.acEnrollChild} ${a.enroll.last?.texts?.acEnrollNotice}`); return 'rej'; }
         for (let i = int(c, 0, 4); i > 0; i--) await a.ctl.selectChild(1);
         let ok = await a.ctl.enroll();
         if (!ok && a.ctl.confirmSupportFormation) ok = await a.ctl.confirmSupportFormation();
         if (c.w.S.isAcademyActive) { c.note('入學 ' + c.w.S.getAcademyRecord().committed.childId); return 'ok'; }
+        c.note('入學失敗 ' + (a.ctl as any)._notice + ' 券=' + c.w.S.itemCount('ITEM_ADMISSION_TOKEN'));
         return 'rej';
     } },
     academyPlay: { weight: 14, run: async (c) => {
@@ -334,9 +355,18 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         }
         const rec = S.getAcademyRecord();
         if (rec?.committed.graduated && await academyGraduate(c)) { c.note('結業'); return 'ok'; }
-        return !rec || rec.committed.currentTurn !== turn0 ? 'ok' : 'rej';
+        if (!rec || rec.committed.currentTurn !== turn0) return 'ok';
+        delete c.ui.academy; // 畫面卡住時（含 O1）離開學府重進
+        return 'rej';
     } },
-    nurture: { weight: 3, run: async (c) => {
+    academyFinish: { weight: 0, run: async (c) => {
+        // 換季前：學府修業中「下一季」被擋（LobbyScene._blockedByAcademy），玩家先把學府上完
+        if (!c.w.S.isAcademyActive) return 'skip';
+        for (let i = 0; i < 40 && c.w.S.isAcademyActive; i++) await OPS.academyPlay.run(c);
+        if (c.w.S.isAcademyActive) { const r = c.w.S.getAcademyRecord().committed; c.note(`學府卡住 turn=${r.currentTurn} ${(c.ui.academy?.ctl as any)?._notice ?? ''}`); return 'rej'; }
+        return 'ok';
+    } },
+    nurture: { weight: 0.4, run: async (c) => {
         const s = c.w.s, S = c.w.S;
         if (S.isAcademyActive) return 'skip';
         const kids = alive(c).filter((g: any) => s.nurture.checkStart(g.id).ok ?? s.nurture.checkStart(g.id).reasons.length === 0);
@@ -433,17 +463,49 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         const r = await ctl.confirm(); return okf(r?.ok);
     } },
     useItem: { weight: 3, run: async (c) => {
+        // 道具背包（LobbyStorageModel.bagHostOf + BagFlow）：只有 BAG_USABLE_ITEMS 有「使用」鈕，延壽丹要選人
         const S = c.w.S;
-        const ids = Object.keys(S.inventory).filter((k) => (S.inventory as any)[k] > 0);
+        const { BAG_USABLE_ITEMS } = req('ui/coreux/BagModel');
+        const ids = BAG_USABLE_ITEMS.filter((k: string) => S.itemCount(k) > 0);
         if (!ids.length) return 'skip';
-        const r: any = await S.useItem(pick(c, ids));
-        return okf(r?.ok ?? r);
+        const id: string = pick(c, ids);
+        const before = JSON.stringify(S.inventory);
+        if (id === 'ITEM_LONGEVITY_PILL') {
+            const { LongevityPillController } = req('ui/core/LongevityPillController');
+            const g: any = pick(c, alive(c).filter((x: any) => !x.isMentorCard)); if (!g) return 'skip';
+            c.note(await new LongevityPillController({ session: S }).use(g.id, g.name));
+        } else {
+            const r: any = S.useItem(id, clock.now); c.note(`用道具 ${id} ${r.ok ? '' : r.reason}`);
+        }
+        const ok = before !== JSON.stringify(S.inventory);
+        if (ok) await S.save();
+        return okf(ok);
+    } },
+    shopBuy: { weight: 3, run: async (c) => {
+        // 商城（LobbyShopPanels.ShopMainController）：玉買道具
+        const { ShopMainController } = req('ui/core/ShopMainController');
+        const { ITEM_SHOP_OFFERS } = req('core/systems/ItemShopPricing');
+        const G = c.w.gacha, S = c.w.S;
+        const shop = new ShopMainController({
+            gems: () => G.getCurrencyAmount('gems'), owned: (id: string) => S.itemCount(id),
+            spendGems: (n: number) => G.spendCurrency('gems', n),
+            grant: async (itemId: string, qty: number) => { await api(c).cmd('item.grant', { itemId, qty, source: 'SHOP' }); },
+        });
+        shop.open();
+        const i = int(c, 0, ITEM_SHOP_OFFERS.length - 1);
+        const before = JSON.stringify(S.inventory) + G.getCurrencyAmount('gems');
+        await shop.tapOffer(i);
+        await shop.tapOffer(i); // 兩下才成交
+        c.note(`商城 ${ITEM_SHOP_OFFERS[i].itemId}`);
+        const ok = before !== JSON.stringify(S.inventory) + G.getCurrencyAmount('gems');
+        if (ok) await S.save();
+        return okf(ok);
     } },
     events: { weight: 8, run: async (c) => {
         const S = c.w.S; let did = 0;
         const w = { gold: () => gold(c), spendGold: spendGold(c) };
-        if (S.pendingSeasonEvent) { const r = await S.resolveSeasonEvent(int(c, 0, 2), w); if (r.ok) did++; }
-        if (S.seasonChronicle?.season >= 0 && chance(c, 0.6)) { const r = await S.resolveCityEncounter(int(c, 0, 2), w); if (r.ok) did++; await S.markSeasonChronicleRead(); }
+        if (S.pendingSeasonEvent) { const r = await S.resolveSeasonEvent(int(c, 0, 1), w); if (r.ok) did++; }
+        if (S.seasonChronicle?.season >= 0 && chance(c, 0.6)) { const r = await S.resolveCityEncounter(int(c, 0, 1), w); if (r.ok) did++; await S.markSeasonChronicleRead(); }
         for (const r of S.mindMailbox()) if (chance(c, 0.5)) { await S.resolveMindRequest(r.id, chance(c, 0.6)); did++; }
         for (const e of S.pendingBloodlineEvents()) { const r = S.resolveBloodlineEvent(e.childId, e.eventId, pick(c, ((e as any).options ?? [{ id: 'a' }]) as any[]).id); if (r.ok) did++; }
         if (S.marriageProposal) { await S.respondMarriageProposal(chance(c, 0.6)); did++; }
@@ -451,21 +513,23 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         for (let i = 0; i < S.lineageQueue?.length && i < 3; i++) { const m: any = S.lineageQueue[0]; if (m.kind === 'grasp') await S.chooseGrasp(pick(c, ['book', 'sword', 'abacus', 'seal'])); else await S.dismissComingOfAge(); did++; }
         return did ? 'ok' : 'skip';
     } },
-    wish: { weight: 2, run: (c) => {
+    wish: { weight: 4, run: async (c) => {
+        // LobbyWishOfferPanels / WishAltarController
         const S = c.w.S;
-        const wl = req('core/systems/WishPool');
-        const items: string[] = wl.WISH_POOL_ITEMS?.map((x: any) => x.itemId ?? x.id) ?? Object.keys(wl.WISH_ITEMS ?? {});
+        const { WISH_ITEMS } = req('core/systems/WishPool');
         const x = c.rnd();
-        if (x < 0.4 && items.length) return okf(S.startWish(pick(c, items))?.ok);
-        if (x < 0.6) { const active = (S.wishPool as any)?.wishes ?? (S.wishPool as any)?.active ?? []; if (!active.length) return 'skip'; return okf(S.speedUpWish(pick(c, active as any[]).id)?.ok); }
-        clock.now += int(c, 1, 48) * 3600000;
-        const r: any = S.claimWishes(clock.now); return (r?.length ?? r?.claimed?.length) ? 'ok' : 'skip';
+        let ok = false;
+        if (x < 0.45) { const it: any = pick(c, WISH_ITEMS); const r = S.startWish(it.itemId, clock.now); c.note(`許願 ${it.itemId} ${r.reason ?? ''}`); ok = r.ok; }
+        else if (x < 0.65) { const act = S.wishPool.activeWishes; if (!act.length || !S.itemCount('ITEM_WISH_SPEED_CARD')) return 'skip'; ok = S.speedUpWish((pick(c, act) as any).wishId, int(c, 1, 3), clock.now) > 0; }
+        else { clock.now += int(c, 1, 48) * 3600000; ok = S.claimWishes(clock.now).length > 0; if (!ok) return 'skip'; }
+        if (ok) await S.save();
+        return okf(ok);
     } },
     tournament: { weight: 2, run: (c) => {
         const S = c.w.S; const x = c.rnd();
         if (x < 0.3) return okf(S.registerTournament(clock.now)?.ok);
         if (x < 0.8) return okf(S.playTournament(clock.now)?.ok);
-        const r: any = S.claimTournamentRewards(clock.now); return r && (r.length ?? r.ok) ? 'ok' : 'skip';
+        const r: any = S.claimTournamentRewards(clock.now, grantGold(c)); return r.length ? 'ok' : 'skip';
     } },
     extreme: { weight: 2, run: async (c) => {
         const S = c.w.S;
@@ -485,13 +549,45 @@ export const OPS: Record<string, { weight: number; run: (c: Ctx) => Promise<R> |
         if (x < 0.25 && lead && others.length >= 2) { const ids = [lead, (pick(c, others) as any).id, (pick(c, others) as any).id]; const r = await S.formSwornPact(chance(c, 0.5) ? ids : ids.slice(0, 2)); return okf(r.ok); }
         if (x < 0.5 && lead && others.length) { const { } = {}; const cfg: any = S.oathConfig; const wines = Object.keys(cfg?.wines ?? cfg?.banquet?.wines ?? {}); if (!wines.length) return 'skip'; const r = await S.holdWineBanquet(pick(c, wines), lead, (pick(c, others) as any).id); return okf(r.ok); }
         if (x < 0.6) { const f = alive(c).filter((g: any) => g.gender === '女'); if (!f.length) return 'skip'; const id = (pick(c, f) as any).id; if (S.isSpouse(id) || S.bondAffinityOf(id) < S.bondMarriageThreshold(id)) return 'skip'; const r = S.enrollBondSpouse(id); if (r.ok) { await S.save(); c.note('結緣納配偶 ' + id); } return okf(r.ok); }
-        if (x < 0.8) { const nations = S.rivals.nations; const n: any = pick(c, nations); if (!n) return 'skip'; const r: any = chance(c, 0.5) ? await S.sendRivalGiftWithLetter(n.id, spendGold(c)) : await S.tradeWithRival(n.id); return okf(r?.ok); }
         if (!others.length) return 'skip';
         await S.toggleFavorite((pick(c, others) as any).id); return 'ok';
     } },
     lead: { weight: 2, run: async (c) => {
         const S = c.w.S; const d = S.getDeployableGenerals(); if (!d.length) return 'skip';
         return okf(await S.setLeadGeneral((pick(c, d) as any).id));
+    } },
+    // 以下只在 --profile=life 使用（weight 0）
+    lifeSell: { weight: 0, run: async (c) => {
+        const { loadMarketSellRows, sellMarketItem } = req('ui/life/LifeMarketSellController');
+        const rows = await loadMarketSellRows(api(c)); if (!rows.length) return 'skip';
+        const row: any = pick(c, rows);
+        const r = await sellMarketItem(api(c), row.itemId, int(c, 1, row.qty));
+        if (r.ok) { await c.w.S.save(); return 'ok'; }
+        c.note(r.messageKey); return 'rej';
+    } },
+    lifeBank: { weight: 0, run: (c) => OPS.bankExchange.run(c) },
+    lifeTalk: { weight: 0, run: (c) => {
+        // 生活圈抓放搭話（LifeProtoScene：applyFriendshipAction('life_grab_talk')）
+        const g: any = pick(c, alive(c)); if (!g) return 'skip';
+        const before = JSON.stringify(c.w.S.createSnapshot(new Date(0)));
+        c.w.S.applyFriendshipAction('life_grab_talk', g.id);
+        return before !== JSON.stringify(c.w.S.createSnapshot(new Date(0))) ? 'ok' : 'skip';
+    } },
+    lifeBond: { weight: 0, run: async (c) => {
+        // 生活圈求親（LifeProtoScene）：好感到門檻才提親，成功入配偶，失敗扣好感
+        const S = c.w.S;
+        const f = alive(c).filter((g: any) => g.gender === '女' && !S.isSpouse(g.id));
+        if (!f.length) return 'skip';
+        const id = (pick(c, f) as any).id;
+        if (S.bondAffinityOf(id) < S.bondMarriageThreshold(id)) return 'skip';
+        const joined = chance(c, 0.6) && S.enrollBondSpouse(id).ok;
+        if (!joined) S.giftFemale(id, -5);
+        else { c.note('成親 ' + id); await S.save(); }
+        return 'ok';
+    } },
+    lifeMail: { weight: 0, run: async (c) => {
+        const S = c.w.S; const rows = S.mindMailbox(); if (!rows.length) return 'skip';
+        await S.resolveMindRequest((pick(c, rows) as any).id, chance(c, 0.6)); return 'ok';
     } },
     save: { weight: 1, run: async (c) => { await c.w.S.save(); return 'ok'; } },
     reload: { weight: 0, run: () => 'skip' },

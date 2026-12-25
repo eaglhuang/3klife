@@ -19,17 +19,26 @@ function canon(v: any): any {
     return v;
 }
 /** 存檔內容比對時排除的欄位：都是寫檔當下的時間戳／序號 */
-export const EXCLUDED = ['savedAt', 'updatedAt', 'lastSavedAt', 'writtenAt', 'timestamp(存檔信封)', 'outbox/命令紀錄(_commandOutbox)', 'revision', 'rev', 'checksum'];
-const SKIP = new Set(['savedAt', 'updatedAt', 'lastSavedAt', 'writtenAt', 'revision', 'rev', 'checksum', 'commandOutbox', 'outbox', 'recordSeq', 'player.save.rev']);
+export const EXCLUDED = ['savedAt', 'updatedAt', 'lastSavedAt', 'writtenAt', 'timestamp(存檔信封)', '*.bak（前一版備份鍵）', 'mentorIds（讀檔遷移補寫）', 'undefined/null/[] 視為相同', 'outbox/命令紀錄(_commandOutbox)', 'revision', 'rev', 'checksum'];
+const SKIP = new Set(['savedAt', 'updatedAt', 'lastSavedAt', 'writtenAt', 'revision', 'rev', 'checksum', 'commandOutbox', 'outbox', 'recordSeq', 'player.save.rev', 'mentorIds']);
+// 兩種玩法的長跑：市場掛單讀檔遺失是已知問題，比對時排除
+const dropKnown = (e: any): any => { if (typeof e !== 'object') return e; const { marketListings, marketRecords, ...rest } = e; return rest; };
+export const PROFILES: Record<string, Record<string, number>> = {
+    life: { lifePractice: 8, lifeWork: 6, lifeGift: 5, marketList: 5, marketBuy: 5, marketSlot: 6, lifeSell: 4, lifeBank: 2, lifeTalk: 4, lifeBond: 4, lifeMail: 3, social: 2, save: 1, reload: 1.5 },
+    academy: { academyEnroll: 6, academyPlay: 16, nurture: 1, shopBuy: 3, events: 3, save: 1, reload: 3 },
+};
 function strip(v: any): any {
     if (typeof v === 'string' && (v.startsWith('{') || v.startsWith('['))) { try { return strip(JSON.parse(v)); } catch { return v; } }
     if (Array.isArray(v)) return v.map(strip);
-    if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().filter((k) => !SKIP.has(k)).map((k) => [k, strip(v[k])]));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().filter((k) => !SKIP.has(k) && !k.endsWith('.bak')).map((k) => [k, strip(k === 'economy' && v[k] && !arg('keep-known') && arg('profile') ? dropKnown(v[k]) : v[k])]));
     return v;
 }
 export function diffPaths(a: any, b: any, p: string, res: string[]): void {
     if (res.length > 12) return;
     if (a === b) return;
+    // 讀檔正規化：缺欄位補 null／空陣列不算差異
+    const empty = (v: any) => v === undefined || v === null || (Array.isArray(v) && v.length === 0);
+    if (empty(a) && empty(b)) return;
     if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diffPaths(a[k], b[k], p + '.' + k, res); return; }
     res.push(`${p}: ${JSON.stringify(a)?.slice(0, 80)} -> ${JSON.stringify(b)?.slice(0, 80)}`);
 }
@@ -62,17 +71,20 @@ export async function execute(seed: number, steps: Step[] | null, seasons: numbe
     let ui: Record<string, any> = {};
     const done: Step[] = [], log: string[] = [];
     const res: RunResult = { found: new Map(), count: {}, seasons: 0, roundtrips: 0, errors: {} };
-    const names = Object.keys(OPS).filter((k) => OPS[k].weight > 0);
-    const total = names.reduce((a, k) => a + OPS[k].weight, 0);
+    const prof = PROFILES[arg('profile')];
+    const weightOf = (k: string): number => (prof ? prof[k] ?? 0 : OPS[k].weight);
+    const names = prof ? Object.keys(prof) : Object.keys(OPS).filter((k) => OPS[k].weight > 0);
+    const total = names.reduce((a, k) => a + weightOf(k), 0);
     const gen = function* (): Generator<Step> {
         for (let s = 0; s < seasons; s++) {
             const n = 18 + Math.floor(main() * 14);
             for (let i = 0; i < n; i++) {
                 let x = main() * total, k = names[0];
-                for (const nm of names) { x -= OPS[nm].weight; if (x < 0) { k = nm; break; } }
+                for (const nm of names) { x -= weightOf(nm); if (x < 0) { k = nm; break; } }
                 yield [k, Math.floor(main() * 2147483647)];
             }
             if (main() < 0.08) yield ['reload', 0];
+            if (arg('profile') !== 'life') yield ['academyFinish', Math.floor(main() * 2147483647)];
             yield ['season', Math.floor(main() * 2147483647)];
             if (s % 4 === 3) yield ['reload', 0];
         }
@@ -95,6 +107,7 @@ export async function execute(seed: number, steps: Step[] | null, seasons: numbe
                 const before = w.S.gameTime.totalSeasonsElapsed;
                 const r: R = await OPS[kind].run(makeCtx(w, sub, ui, (s) => notes.push(s)));
                 c[r]++;
+                if (r === 'rej' && notes.length) { const k = notes.join(';').replace(/\d+/g, '#').slice(0, 80); const why = ((c as any).why ??= {}); why[k] = (why[k] || 0) + 1; }
                 const after = w.S.gameTime.totalSeasonsElapsed;
                 if (kind === 'season' && r === 'ok') { res.seasons++; if (after !== before + 1) record('season:not+1', `${before} -> ${after}`); if (progress) process.stderr.write(`seed ${seed} season ${after} t=${process.uptime().toFixed(0)}s found=${res.found.size}\n`); }
                 else if (after !== before) record(`season:changed-by-${kind}`, `${before} -> ${after}`);

@@ -1,0 +1,12 @@
+#!/bin/bash
+# verify.sh <提交>：在 wt-b 切到該提交，跑 32 案與長跑（全系統／生活圈／學府／寄售）
+S=/tmp/claude-0/s/290967889439/scratchpad; cd $S/wt-b || exit 1
+git reset -q --hard; git clean -qfd assets tests docs i18n-requests; git checkout -q "$1" || exit 1
+mkdir -p docs/cloud-d; cp -r $S/3klife/docs/cloud-d/repro $S/wt-fzc/docs/cloud-d/fuzz docs/cloud-d/
+git log --oneline -1
+bash ../harness/sv.sh $S/out/ver 2>&1 | grep '^##\| X'
+R="node -r $S/harness/tscache.js -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js"
+F=docs/cloud-d/fuzz
+for p in all life academy; do a=; [ $p != all ] && a=--profile=$p; rm -rf $S/out/fz-$p; mkdir -p $S/out/fz-$p
+  echo "== fuzz $p"; timeout ${T:-500} $R $F/fuzz.ts $a --seeds=${SEEDS:-1-5} --seasons=40 --out=$S/out/fz-$p > $S/out/fz-$p.log 2>&1; echo exit $?; tail -6 $S/out/fz-$p.log | cut -c1-220; done
+if [ -f assets/scripts/core/economy/EconomySaveGuard.ts ] && git merge-base --is-ancestor 758db99099 HEAD; then echo "== market"; timeout 400 $R $F/market.ts --seed=1 2>&1 | tail -4; else echo "== market 略過：此提交不含寄售下架 758db99099"; fi

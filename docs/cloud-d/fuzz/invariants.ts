@@ -4,7 +4,7 @@
 import { World, req, json } from './world';
 
 export type V = [string, string];
-const NEG_OK = /delta|mod\b|offset|relation|affinity|affection|favor|diplom|opinion|penalty|change|seed|state$|valence|birthSeason|lastPraiseSeason|patSeason|score\.|season$|Season$|week|day$|Index|prevPrice|friendship|mood|bond$|drift|Bonus|net|balanceChange|\.r$/i;
+const NEG_OK = /delta|mod\b|offset|relation|affinity|affection|favor|diplom|opinion|penalty|change|seed|state$|valence|birthSeason|SeasonSettled|dayNo|lastPraiseSeason|patSeason|score\.|season$|Season$|week|day$|Index|prevPrice|friendship|mood|bond$|drift|Bonus|net|balanceChange|\.r$/i;
 
 export function scanNumbers(o: any, p: string, res: V[], neg: boolean): void {
     if (typeof o === 'number') {
