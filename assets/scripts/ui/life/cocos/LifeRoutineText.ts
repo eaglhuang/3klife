@@ -122,3 +122,6 @@ export function routineWhyKey(activityKey: string | undefined): string | null {
 export function whyArrowPoints(open: boolean, r: number): [number, number][] {
     return open ? [[-r, r * 0.6], [r, r * 0.6], [0, -r * 0.8]] : [[-r * 0.6, r], [-r * 0.6, -r], [r * 0.8, 0]];
 }
+
+/** relation kind -> relation value used by the street act script data */
+export const STREET_ACT_RELATION_OF: Readonly<Record<string, string>> = { friend: '好友', rival: '對手' };
