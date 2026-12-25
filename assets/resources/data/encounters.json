@@ -38,7 +38,7 @@
       "name": "長板坡突圍",
       "chainId": "changban-chain",
       "order": 2,
-      "theme": "夜襲",
+      "theme": "伏擊",
       "requiredLoadout": ["反隱"],
       "highlyRecommendedLoadout": ["夜戰"],
       "battleKind": "field",

@@ -723,7 +723,7 @@ export class BattleSkillDispatcher {
         }
         return true;
       },
-      resolveBasicAttack: (attacker: TroopUnit, defender: TroopUnit) => combatResolver.resolveCombat(attacker, defender, services()),
+      resolveBasicAttack: (attacker: TroopUnit, defender: TroopUnit) => combatResolver.resolveExtraAttack(attacker, defender, services()),
       damageGeneral: (faction: Faction, damage: number) => {
         const general = state.getGeneral(faction);
         const amount = Math.floor(damage);

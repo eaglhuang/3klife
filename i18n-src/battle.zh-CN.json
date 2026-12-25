@@ -158,7 +158,7 @@
   "battle.autoplay.on": "自动代打：由{@ui.guide.name}部署并逐回合交战，再按一次“代打”就换你指挥",
   "ui.battle.highlight.pikeIntercept": "拦截",
   "battle.troop_counter.pike_intercept": "【拦截】枪兵举枪，骑兵被迫停下！",
-  "battle.guide.step.deploy_portrait": "① 从下方选兵种卡，点第3路的绿色格部署。左右拖动可看整个战场。",
+  "battle.guide.step.deploy_portrait": "① 从下方选张兵卡，拖上绿格！左右拖可看整个战场。",
   "battle.tutorial.turn_limit": "撑过 {0} 回合就赢，敌人会撤退。",
   "ui.battle.defense.banner_deploy": "把兵卡拖上绿格，放好就开打！",
   "battle.tutorial.unguarded": "快派兵堵住{0}，主将要紧张了！",
@@ -168,5 +168,9 @@
   "battle.guide.step.ultimate": "③ 打倒敌人会集 SP，满了就放奥义！",
   "battle.guide.step.ultimateSp": "目前 {1}/{2}。",
   "ui.battle.tutorial.speed_x2": "现在是二倍速，右上角可调慢。",
-  "ui.battle.tutorial.speed_x2_toast": "二倍速中，右上可切回一倍。"
+  "ui.battle.tutorial.speed_x2_toast": "二倍速中，右上可切回一倍。",
+  "battle.intent.compact.blind": "猜不出来",
+  "battle.intent.compact.none": "猜：不增兵",
+  "battle.intent.compact.lanes": "猜：第{0}路",
+  "battle.guide.step.deploy_landscape": "① 从左侧选张兵卡，拖上中路绿格！"
 }
