@@ -4,7 +4,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { landscapeHeadBand, spreadLandscapeHeads, spreadPortraitHeads } from '../assets/scripts/ui/life/LifeStreetSpread';
-import { bigHeadSize, bigHeadTagPx, longStreetFeetBand, longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { bigHeadSize, bigHeadTagPx, cssUnit, longStreetFeetBand, longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
 import { streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { layoutBottomRow, layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import type { Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
@@ -49,15 +49,14 @@ function streetRects(w: number, h: number, n: number): Rect[] {
     const portrait = isPortrait(w, h);
     const ww = longStreetWorldWidth(w, h);
     const spots = portrait
-        ? spreadPortraitHeads(NAMES.slice(0, n), w, h, ww, longStreetFeetBand(ww, h, bigHeadTagPx(h, true), true))
+        ? spreadPortraitHeads(NAMES.slice(0, n), w, h, ww, longStreetFeetBand(ww, h, bigHeadTagPx(w, h), true))
         : spreadLandscapeHeads(NAMES.slice(0, n), w, h, landscapeHeadBand(h));
     const panX = portrait ? (ww - w) / 2 : 0;
     return Object.keys(spots).map((id) => {
         const p = spots[id];
-        const d = bigHeadSize(h, portrait, streetFigureHeight(h, portrait, p.y));
-        const k = Math.max(0.8, d / 72);
-        const width = Math.max(d, (3 * 16 + 16 * 0.8) * k);
-        const tag = (16 * 1.35 + 2) * k;
+        const d = bigHeadSize(h);
+        const width = Math.max(d, (3 * 12 + 12 * 0.8) * cssUnit(w, h));
+        const tag = bigHeadTagPx(w, h);
         return { x: p.x + panX - width / 2, y: p.y - tag, w: width, h: tag + d * 1.14 };
     });
 }

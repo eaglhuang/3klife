@@ -74,7 +74,7 @@ import { loadWalkSheetTexture, releaseWalkSheetTextures } from '../../../shared/
 import { findWalkSheet, type WalkSheetConfig, type WalkSheetManifest } from '../../../shared/presentation/anim/WalkSheetModel';
 import walkSheetsJson from '../../../../resources/data/life-walk-sheets.json';
 import { LifeWalkSheetFigure } from './LifeWalkSheetFigure';
-import { bigHeadSize, bigHeadTagPx, lifeStreetStyle, longStreetFeetBand, longStreetWorldWidth } from '../LifeStreetStyle';
+import { bigHeadSize, bigHeadTagPx, STREET_TAP_CSS, lifeStreetStyle, longStreetFeetBand, longStreetWorldWidth } from '../LifeStreetStyle';
 import { bigHeadPathOf, LifeStreetBigHead } from './LifeStreetBigHead';
 import { LifeStreetLongArt } from './LifeStreetLongArt';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
@@ -1692,7 +1692,7 @@ export class LifeProtoScene extends Component {
         }
         a.view.root.setPosition(a.walker.x + ox, a.walker.y + oy, 0);
         a.view.setFullBodyHeight(bodyH);
-        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.layout.headH);
+        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.headIconH(a));
     }
 
     /** 劇情走位：沿用 applySnapshot 的走法（走過去、不瞬移）；沒有這個場景的格子回 false */
@@ -2700,7 +2700,7 @@ export class LifeProtoScene extends Component {
         const hop = g.t < this.greetHopSec ? Math.abs(Math.sin(g.t * 10)) * bodyH * 0.14 : 0;
         a.view.root.setPosition(a.walker.x, a.walker.y + hop, 0);
         a.view.setFullBodyHeight(bodyH);
-        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.layout.headH);
+        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.headIconH(a));
         if (g.t >= this.greetSec) delete this.greeting[a.id];
     }
 
@@ -3061,7 +3061,7 @@ export class LifeProtoScene extends Component {
             if (headPath) {
                 const realId = this.realIdOfActor(a.id);
                 this.bigHeads.set(a.id, LifeStreetBigHead.attach(a.view, tex, headPath,
-                    { realId, name: this.nameOf(a.id), female: this.candidateOf(a.id)?.gender === 'f' }, this.layout.headH, this.bodyH(a)));
+                    { realId, name: this.nameOf(a.id), female: this.candidateOf(a.id)?.gender === 'f' }, this.layout.headH, this.bodyH(a), cssUnit(this.w, this.h)));
                 a.view.motionRefH = this.motionRef();
                 a.view.root.active = true;
                 this.symbols.system.setHeadActivity(a.symId, a.activity);
@@ -3080,8 +3080,13 @@ export class LifeProtoScene extends Component {
     /** 這位武將現在該畫多高：玩家的大街依遠近，原型街固定 */
     private bodyH(a: Actor): number {
         if (!this.streetBandOn) return this.layout.headH * 2;
-        const full = streetFigureHeight(this.h, this.isStreetPortrait(), a.walker.y);
-        return this.isBigHeadStreet() ? bigHeadSize(this.h, this.isStreetPortrait(), full) : full;
+        // 大頭版面固定大小（跟店門一樣高）；全身版面才近大遠小
+        return this.isBigHeadStreet() ? bigHeadSize(this.h) : streetFigureHeight(this.h, this.isStreetPortrait(), a.walker.y);
+    }
+
+    /** 頭上圖示大小：大頭版面不能比大頭還大 */
+    private headIconH(a: Actor): number {
+        return this.isBigHeadStreet() ? Math.min(this.layout.headH, this.bodyH(a)) : this.layout.headH;
     }
 
     /** 玩家的大街用第二層版面（開關關掉就回舊版全身大街） */
@@ -3094,7 +3099,7 @@ export class LifeProtoScene extends Component {
         if (!this.isBigHeadStreet() || !this.isPlayerStreet()) return undefined;
         // 橫拿：長街路面在畫面最下緣，會被按鈕列與事件橫條蓋住，改用橫拿大頭帶
         if (!this.isStreetPortrait()) return landscapeHeadBand(this.h);
-        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.h, true), true);
+        return longStreetFeetBand(worldW, this.h, bigHeadTagPx(this.w, this.h), true);
     }
 
     /** 路人跟武將用同一條腳站帶（直拿＝中段空地）；沒有長街帶時沿用版面地面 */
@@ -3257,15 +3262,16 @@ export class LifeProtoScene extends Component {
 
     private actorAt(x: number, y: number): Actor | null {
         if (!this.actorLayer.active) return null; // 在店裡：街上的人收起來了
+        const tap = this.isBigHeadStreet() ? STREET_TAP_CSS * cssUnit(this.w, this.h) : 0;
         const standing = this.actors.filter((a) => a.view.root.active && a.id !== this.insideId)
-            .map((a) => ({ actor: a, x: a.walker.x, y: a.walker.y, h: this.bodyH(a) }));
-        return pickFigureAt(x, y, standing, this.h * 0.03)?.actor ?? null;
+            .map((a) => ({ actor: a, x: a.walker.x, y: a.walker.y, h: Math.max(this.bodyH(a), tap) }));
+        return pickFigureAt(x, y, standing, Math.max(this.h * 0.03, tap / 2))?.actor ?? null;
     }
 
     /** 走路晃動的參考身高：大街最近處的身高（直橫式各一個比例），晃幅隨遠近縮放 */
     private motionRef(): number {
         const frac = this.isStreetPortrait() ? STREET_FIGURE_FRAC.portrait : STREET_FIGURE_FRAC.landscape;
-        return this.isBigHeadStreet() ? bigHeadSize(this.h, this.isStreetPortrait(), this.h * frac.near) : this.h * frac.near;
+        return this.isBigHeadStreet() ? bigHeadSize(this.h) : this.h * frac.near;
     }
 
     private onVisitCompleted(visit: StreetFirstVisit, hud: StreetFirstVisitHud): void {
@@ -5290,7 +5296,7 @@ export class LifeProtoScene extends Component {
         this.passerbyTalk?.tick(dt);
         this.anim.update(dt);
         this.syncWalkFigures(dt);
-        for (const a of this.actors) this.bigHeads.get(a.id)?.follow(this.bodyH(a), dt);
+        for (const a of this.actors) this.bigHeads.get(a.id)?.follow(this.bodyH(a), dt, cssUnit(this.w, this.h));
         this.venueFigures?.tick(dt);
         this.venueCard?.tick(dt, !this.isShopInterior() || !!this.node.getChildByName('FigureStory')?.active);
         this.symbols.tick(dt);
@@ -5341,7 +5347,7 @@ export class LifeProtoScene extends Component {
             if (greet) delete this.greeting[a.id]; // 打工／帶路中不打招呼，直接結束
             if (a === this.workActing) {
                 // 打工演出中：站定不走，動作由 LifeWorkActView 播
-                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
+                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, this.headIconH(a));
                 continue;
             }
             if (a === this.escortActor) {
@@ -5352,14 +5358,14 @@ export class LifeProtoScene extends Component {
                 a.walker.y = p.y;
                 if (a.clip !== 'walk') { a.clip = 'walk'; this.anim.play(a.handle, 'walk'); }
                 this.anim.setFacing(a.handle, a.dir);
-                this.symbols.system.move(a.symId, p.x, p.y + this.bodyH(a) + L.headH * 0.45, L.headH);
+                this.symbols.system.move(a.symId, p.x, p.y + this.bodyH(a) + L.headH * 0.45, this.headIconH(a));
                 continue;
             }
             const hold = this.storyHold[a.id];
             if (hold) { this.stepStoryHold(a, hold, dt); continue; }
             if (this.inAmbientMini(a.id)) {
                 // 天氣行為／日常片段中：站定，位置由小互動播放器控制
-                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
+                this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, this.headIconH(a));
                 continue;
             }
             const cell = L.cells[a.cellIndex];
@@ -5397,7 +5403,7 @@ export class LifeProtoScene extends Component {
             }
             a.view.root.setPosition(a.walker.x, a.walker.y + hop, 0);
             a.view.setFullBodyHeight(this.bodyH(a)); // 走遠變小、走近變大
-            this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, L.headH);
+            this.symbols.system.move(a.symId, a.walker.x, a.walker.y + this.bodyH(a) + L.headH * 0.45, this.headIconH(a));
         }
         this.syncDailyActIcons();
         if (arrivedAny) this.refreshPairs();
