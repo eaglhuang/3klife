@@ -11,7 +11,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import type { ExplainText, RangeCell, RangeDiagram, RangeRole, RangeUnit, SkillExplain } from '../../core/systems/SkillExplain';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { dressMarblePanel } from '../core/MarblePanelSkin';
-import { dressPremiumPlate } from '../core/PremiumPageSkin';
+import { MaterialPlate } from './MaterialPlate';
 import { explainCardLayout, projectBoard, type BoardProjection, type ExplainCardLayout, type ExplainRect } from '../core/SkillExplainLayout';
 
 export interface SkillExplainContent {
@@ -217,7 +217,7 @@ export class SkillExplainCard {
         });
         const text = this._label(node, 'Text', box.w * 0.86, box.h * 0.8, say(TAB_TEXT[id]), font, SOFT);
         text.horizontalAlign = Label.HorizontalAlign.CENTER;
-        void dressPremiumPlate(node, 'secondary', { sheen: false });
+        MaterialPlate.attach(node, { kind: 'sub', material: 'porcelain' });
     }
 
     private _chip(name: string, box: ExplainRect, text: string, font: number): void {

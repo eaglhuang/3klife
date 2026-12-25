@@ -164,14 +164,18 @@ async function dressBackdrop(card: Node): Promise<void> {
     hidePremiumBackground(card);
 }
 
+const SUMMARY_PANEL = 'MarbleSummary';
+
 /** 沒有自己節點的區塊（卡組、敵將、預測）在卡片最底層墊大理石面板 */
-function dressCardPanels(card: Node): Array<Promise<void>> {
+function dressCardPanels(card: Node, showSummary: boolean): Array<Promise<void>> {
     const size = card.getComponent(UITransform)!;
     return sortieMarblePanels(size.height > size.width).map((rect) => {
         const node = childOf(card, rect.name);
         node.getComponent(UITransform)!.setContentSize(rect.w, rect.h);
         node.setPosition(rect.x + rect.w / 2 - size.width / 2, size.height / 2 - rect.y - rect.h / 2, 0);
         node.setSiblingIndex(0);
+        // 沒有出兵摘要也沒有「復原」時，不留空框
+        node.active = rect.name !== SUMMARY_PANEL || showSummary;
         return dressMarblePanel(node);
     });
 }
@@ -408,6 +412,7 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
         const label = binder.getLabel(id);
         if (label) label.horizontalAlign = Label.HorizontalAlign.CENTER;
     }
+    centerEnemyRow(binder);
     const hint = binder.getLabel('pickDeckLabel');
     if (hint) hint.horizontalAlign = Label.HorizontalAlign.RIGHT;
     const name = binder.getLabel('sortieCommander');
@@ -448,8 +453,24 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
         const icon = BUTTON_ICONS[id];
         if (plate && icon) jobs.push(plate.refresh().then(() => dressLineIcon(node, icon)));
     }
-    if (card) jobs.push(...dressCardPanels(card), dressBackdrop(card), dressComboSheet(card));
+    if (card) jobs.push(...dressCardPanels(card, !!binder.getLabel('sortieSummary')?.string || !!binder.getNode('btnUndoBestLineup')?.active), dressBackdrop(card), dressComboSheet(card));
     await Promise.all(jobs);
+}
+
+/** 敵將列：右側提示上下置中；沒有第二行時，敵將名字也對齊頭像中線 */
+function centerEnemyRow(binder: UITemplateBinder): void {
+    for (const id of ['sortiePredict', 'sortieNotice', 'sortieEncounter']) {
+        const label = binder.getLabel(id);
+        if (label) label.verticalAlign = Label.VerticalAlign.CENTER;
+    }
+    const name = binder.getLabel('sortieEncounter')?.node;
+    const avatar = binder.getNode('sortieEnemyAvatar');
+    const place = name?.getComponent(Widget);
+    const anchor = avatar?.getComponent(Widget);
+    if (!name || !avatar || !place || !anchor) return;
+    const spare = avatar.getComponent(UITransform)!.height - name.getComponent(UITransform)!.height;
+    place.top = anchor.top + (binder.getLabel('sortieEncounterSub')?.string ? 0 : spare / 2);
+    place.updateAlignment();
 }
 
 function fitButtonLabel(node: Node): void {
@@ -457,7 +478,12 @@ function fitButtonLabel(node: Node): void {
     for (const child of node.children) {
         const label = child.getComponent(Label);
         if (!label) continue;
-        child.getComponent(Widget)?.updateAlignment();
+        // 左右留白要寫進 Widget，不然下一次對齊又會把字撐滿整顆按鈕
+        const widget = child.getComponent(Widget);
+        if (widget) {
+            widget.left = widget.right = width * 0.07;
+            widget.updateAlignment();
+        }
         child.getComponent(UITransform)!.setContentSize(width * 0.86, height * 0.8);
         shrink(label);
     }

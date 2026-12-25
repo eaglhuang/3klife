@@ -63,10 +63,10 @@
             "id": "btnMore",
             "widget": {
               "left": 1698,
-              "top": 8
+              "top": 0
             },
             "width": 166,
-            "height": 122,
+            "height": 136,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
@@ -237,10 +237,10 @@
                 "id": "btnLeadHelp",
                 "widget": {
                   "left": 626,
-                  "top": 610
+                  "top": 607
                 },
-                "width": 122,
-                "height": 122,
+                "width": 136,
+                "height": 136,
                 "skinSlot": "sortie.button.tertiary",
                 "children": []
               },
@@ -398,7 +398,7 @@
                 "id": "deckTitleLabel",
                 "widget": {
                   "left": 948,
-                  "top": 156
+                  "top": 164
                 },
                 "width": 500,
                 "height": 54,
@@ -412,7 +412,7 @@
                 "id": "pickDeckLabel",
                 "widget": {
                   "left": 1460,
-                  "top": 156
+                  "top": 164
                 },
                 "width": 384,
                 "height": 54,
@@ -591,10 +591,10 @@
             "id": "btnUndoBestLineup",
             "widget": {
               "left": 760,
-              "top": 892
+              "top": 886
             },
             "width": 212,
-            "height": 122,
+            "height": 136,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
