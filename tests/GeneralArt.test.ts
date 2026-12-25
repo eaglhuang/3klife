@@ -4,7 +4,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
-import { GeneralArt, GeneralArtSlot, type GeneralArtResult } from '../assets/scripts/ui/core/GeneralArt';
+import { placeBustFromFull } from '../assets/scripts/core/systems/GeneralBustCrop';
+import { GeneralArt, GeneralArtSlot, bustHintOf, loadViewArt, type GeneralArtResult } from '../assets/scripts/ui/core/GeneralArt';
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRIPTS = path.join(ROOT, 'assets/scripts');
@@ -158,6 +159,56 @@ export function createGeneralArtSuite(): TestSuite {
     suite.test('清單讀不到時直接試路徑', async () => {
         await withFakeResource(new Set([REAL_BUST]), () => null, async () => {
             assert.equals(REAL_BUST, (await GeneralArt.load('cao-cao', 'bust')).path);
+        });
+    });
+
+    suite.test('半身框：半身圖 → 全身裁切 → 頭像 → 剪影，沒用到的圖歸還', async () => {
+        const avatar = 'sprites/generals/avatars/cao_cao_avatar';
+        const run = async (kinds: Record<string, string[]>, expect: (r: GeneralArtResult, released: string[]) => void) => {
+            await withFakeResource(new Set([...SILHOUETTES, REAL_BUST, REAL_FULL, avatar]), () => ({ kinds }), async (_l, released) => {
+                expect(await loadViewArt(GeneralArt, 'cao-cao', 'bust'), released);
+            });
+        };
+        await run({ bust: ['cao_cao'], full: ['cao_cao'] }, (r) => assert.equals('bust', r.sourceKind, '有半身者不裁'));
+        await run({ full: ['cao_cao'], avatar: ['cao_cao'] }, (r) => assert.equals('full', r.sourceKind));
+        await run({ avatar: ['cao_cao'] }, (r, released) => {
+            assert.equals('avatar', r.sourceKind);
+            assert.equals(SILHOUETTES[0], released.join(','));
+        });
+        await run({}, (r, released) => {
+            assert.isTrue(r.isPlaceholder);
+            assert.equals(1, released.length, '多借的一張剪影要還');
+        });
+    });
+
+    suite.test('全身裁半身：不同高度的立繪眼睛對在同一位置，臉在框內', () => {
+        const hint = { eyeY: 0.12, cx: 0.45, headTop: 0.02 };
+        for (const [w, h] of [[512, 768], [1024, 1536], [971, 1620]]) {
+            const p = placeBustFromFull(w, h, 240, 320, hint);
+            const eyeFromTop = 320 / 2 - (p.y + p.height / 2 - 0.12 * p.height);
+            assert.isTrue(Math.abs(eyeFromTop - 0.3 * 320) < 0.01, `眼高 ${eyeFromTop}`);
+            assert.isTrue(Math.abs(p.x + (0.45 - 0.5) * p.width) < 0.01, '臉置中');
+            assert.isTrue(Math.abs(p.width / p.height - w / h) < 1e-9, '不變形');
+        }
+    });
+
+    suite.test('全身裁半身：頭冠不被切、瘦框仍放得下臉、沒資料用預設', () => {
+        const topOf = (p: { y: number; height: number }) => 320 / 2 - (p.y + p.height / 2);
+        const crown = placeBustFromFull(1024, 1536, 240, 320, { eyeY: 0.2, headTop: 0.05 });
+        assert.isTrue(topOf(crown) + 0.05 * crown.height >= 0, '頭冠在框內');
+        const slim = placeBustFromFull(1024, 1536, 60, 320);
+        assert.isTrue(60 / slim.height >= 0.18 - 1e-9, '露出寬度夠');
+        const plain = placeBustFromFull(1024, 1536, 240, 320);
+        assert.equals(0, plain.x);
+        assert.isTrue(topOf(plain) >= 0 && topOf(plain) <= 320 * 0.06, '預設留一點頭頂空間，不切頭也不大片留白');
+    });
+
+    suite.test('對準資料：臉部標記換成原圖比例，人工校正蓋過量測', async () => {
+        await withFakeResource(new Set(), () => null, async () => {
+            const cao = await bustHintOf('cao-xian');
+            assert.equals(0.15, cao.eyeY);
+            assert.isTrue(cao.headCx !== undefined, '量測值保留');
+            assert.equals(0, Object.keys(await bustHintOf('no-such')).length);
         });
     });
 

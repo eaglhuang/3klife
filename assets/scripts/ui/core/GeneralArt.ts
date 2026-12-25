@@ -9,6 +9,7 @@
  */
 import type { SpriteFrame } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import type { BustHint } from '../../core/systems/GeneralBustCrop';
 import {
     GENERAL_ART_MANIFEST_JSON,
     avatarPlaceholderPath,
@@ -93,10 +94,55 @@ export const GeneralArt = {
     /** 測試用：清掉清單快取。 */
     resetForTest(): void {
         _manifest = null;
+        _hintDocs = null;
     },
 };
 
 type GeneralArtLoader = Pick<typeof GeneralArt, 'load' | 'release'>;
+
+/**
+ * 畫面顯示用的載入順序（GeneralArtView 用；load() 本身行為不變）。
+ * bust：半身圖 → 同一人全身立繪（sourceKind 'full'，由元件遮罩只露上半身）→ 頭像 → 剪影。其他種類同 load。
+ */
+export async function loadViewArt(
+    loader: GeneralArtLoader, id: string, kind: GeneralArtKind, opts?: GeneralArtOptions,
+): Promise<GeneralArtResult> {
+    if (kind !== 'bust') return loader.load(id, kind, opts);
+    const result = await loader.load(id, 'bust', { ...opts, fallbackToFull: true });
+    if (!result.isPlaceholder) return result;
+    const avatar = await loader.load(id, 'avatar', opts);
+    if (avatar.isPlaceholder) {
+        loader.release(avatar);
+        return result;
+    }
+    loader.release(result);
+    return avatar;
+}
+
+let _hintDocs: Promise<[any, any, any]> | null = null;
+
+/** 全身立繪裁半身用的對準資料（原圖比例）；讀不到的欄位留空，走預設值。 */
+export async function bustHintOf(id: string): Promise<BustHint> {
+    const read = (path: string) => services().resource.loadJson(path).catch((): null => null);
+    _hintDocs ??= Promise.all([
+        read('data/general-bust-crop-overrides'), read('data/general-avatar-crops'), read('data/general-portrait-bounds'),
+    ]);
+    const [overrides, crops, bounds] = await _hintDocs;
+    const artId = generalIdFromKey(id ?? '');
+    const b = bounds?.portraits?.[artId];
+    const face = crops?.crops?.[artId]?.face;
+    const hint: BustHint = {};
+    if (b?.w && b?.h) {
+        if (b.headTop !== undefined) hint.headTop = b.headTop / b.h;
+        if (b.headCx !== undefined) hint.headCx = b.headCx / b.w;
+        // 標記超出圖框代表是舊版原圖量的，不採用
+        if (face && face.chin <= b.h && face.cx <= b.w) {
+            hint.eyeY = face.eyeY / b.h;
+            hint.cx = face.cx / b.w;
+        }
+    }
+    return { ...hint, ...overrides?.entries?.[artId] };
+}
 
 /**
  * 一個顯示位置的借圖管理：快速切換時只認最後一次要求，過期的與換掉的圖都歸還。
