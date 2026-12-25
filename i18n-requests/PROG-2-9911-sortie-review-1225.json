@@ -1,0 +1,145 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "sortie.slot.assign",
+      "zhTW": "點我派人",
+      "screen": "sortie",
+      "maxWidth": 6,
+      "note": "參謀官／後勤官空位的字，點了開啟選人。"
+    },
+    {
+      "key": "sortie.preset.none",
+      "zhTW": "還沒存過這位主將的預設，先按「儲存預設」",
+      "screen": "sortie",
+      "maxWidth": 24,
+      "note": "更多選單「套用預設」灰掉時，按下顯示的原因。"
+    },
+    {
+      "key": "sortie.menu.needCommander",
+      "zhTW": "先選主將才能用",
+      "screen": "sortie",
+      "maxWidth": 12,
+      "note": "沒有主將時，更多選單各項灰掉的原因。"
+    },
+    {
+      "key": "sortie.match.recommend",
+      "zhTW": "推薦",
+      "screen": "sortie",
+      "maxWidth": 6,
+      "note": "虎符卡角標：這場最適合帶"
+    },
+    {
+      "key": "sortie.match.good",
+      "zhTW": "優勢",
+      "screen": "sortie",
+      "maxWidth": 6,
+      "note": "虎符卡角標"
+    },
+    {
+      "key": "sortie.match.bad",
+      "zhTW": "劣勢",
+      "screen": "sortie",
+      "maxWidth": 6,
+      "note": "虎符卡角標"
+    },
+    {
+      "key": "sortie.match.even",
+      "zhTW": "這場沒有特別有利或不利",
+      "screen": "sortie",
+      "maxWidth": 15,
+      "note": "選卡面板一行說明"
+    },
+    {
+      "key": "sortie.match.counter",
+      "zhTW": "剋敵方{0}",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "{0}＝兵種名"
+    },
+    {
+      "key": "sortie.match.countered",
+      "zhTW": "被敵方{0}剋",
+      "screen": "sortie",
+      "maxWidth": 11,
+      "note": "{0}＝兵種名"
+    },
+    {
+      "key": "sortie.match.weather.archer",
+      "zhTW": "這種天氣弓箭難命中",
+      "screen": "sortie",
+      "maxWidth": 13,
+      "note": "雨、霧、夜、大風時的弓兵"
+    },
+    {
+      "key": "sortie.match.terrain.good",
+      "zhTW": "擅長{0}",
+      "screen": "sortie",
+      "maxWidth": 9,
+      "note": "{0}＝地形名"
+    },
+    {
+      "key": "sortie.match.terrain.bad",
+      "zhTW": "不擅長{0}",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "{0}＝地形名"
+    },
+    {
+      "key": "sortie.deck.full",
+      "zhTW": "卡組滿了，先點一張已選的拿出來",
+      "screen": "sortie",
+      "maxWidth": 19,
+      "note": "選卡面板"
+    },
+    {
+      "key": "sortie.deck.pickHint",
+      "zhTW": "點卡片放進或拿出；點角標看原因",
+      "screen": "sortie",
+      "maxWidth": 19,
+      "note": "選卡面板"
+    },
+    {
+      "key": "sortie.deck.noRecommend",
+      "zhTW": "這場沒有特別推薦的虎符",
+      "screen": "sortie",
+      "maxWidth": 15,
+      "note": "選卡面板按「推薦」但沒有推薦卡時"
+    },
+    {
+      "key": "sortie.deck.troop.cavalry",
+      "zhTW": "騎",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.infantry",
+      "zhTW": "步",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.pikeman",
+      "zhTW": "槍",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.shield",
+      "zhTW": "盾",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.archer",
+      "zhTW": "弓",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    }
+  ]
+}

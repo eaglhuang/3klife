@@ -1,0 +1,60 @@
+{
+  "task": "life-work-skills-1225",
+  "note": "Translator-ready texts for life-work-skills-1225.json.",
+  "translations": {
+    "zh-CN": {
+      "ui.payroll.work.skill": "{0}使出「{1}」：{2}",
+      "ui.payroll.work.skill.many": "{0}等 {1} 人",
+      "life.workskill.good_steel.name": "好钢",
+      "life.workskill.good_steel.effect": "打铁工钱多 4 金",
+      "life.workskill.signature_dish.name": "拿手菜",
+      "life.workskill.signature_dish.effect": "多带一份军粮佳肴回库房",
+      "life.workskill.rapt_audience.name": "一呼百应",
+      "life.workskill.rapt_audience.effect": "茶馆同店工钱多 2 金",
+      "life.workskill.steady_ferry.name": "稳渡",
+      "life.workskill.steady_ferry.effect": "渡口打工不会搞砸",
+      "life.workskill.abacus.name": "会打算盘",
+      "life.workskill.abacus.effect": "杂货铺工钱多 4 金",
+      "life.workskill.renew.name": "巧手翻新",
+      "life.workskill.renew.effect": "布类作品送人好感更高",
+      "life.workskill.harvest.name": "丰年手",
+      "life.workskill.harvest.effect": "府库粮多 5"
+    },
+    "en": {
+      "ui.payroll.work.skill": "{0} used \"{1}\": {2}",
+      "ui.payroll.work.skill.many": "{0} and others ({1})",
+      "life.workskill.good_steel.name": "Fine Steel",
+      "life.workskill.good_steel.effect": "+4 gold from smithing",
+      "life.workskill.signature_dish.name": "Signature Dish",
+      "life.workskill.signature_dish.effect": "brought an extra ration meal to storage",
+      "life.workskill.rapt_audience.name": "Rapt Audience",
+      "life.workskill.rapt_audience.effect": "+2 gold for everyone at the teahouse",
+      "life.workskill.steady_ferry.name": "Steady Ferry",
+      "life.workskill.steady_ferry.effect": "ferry work never goes wrong",
+      "life.workskill.abacus.name": "Abacus Wit",
+      "life.workskill.abacus.effect": "+4 gold at the grocery",
+      "life.workskill.renew.name": "Deft Restyle",
+      "life.workskill.renew.effect": "cloth gifts raise affection more",
+      "life.workskill.harvest.name": "Bountiful Hand",
+      "life.workskill.harvest.effect": "+5 grain for the treasury"
+    },
+    "ja": {
+      "ui.payroll.work.skill": "{0}が「{1}」を発揮：{2}",
+      "ui.payroll.work.skill.many": "{0}ら{1}人",
+      "life.workskill.good_steel.name": "良鋼",
+      "life.workskill.good_steel.effect": "鍛冶の給金+4金",
+      "life.workskill.signature_dish.name": "得意料理",
+      "life.workskill.signature_dish.effect": "携行食を一つ多く倉に持ち帰った",
+      "life.workskill.rapt_audience.name": "満員御礼",
+      "life.workskill.rapt_audience.effect": "茶館の全員の給金+2金",
+      "life.workskill.steady_ferry.name": "安全渡し",
+      "life.workskill.steady_ferry.effect": "渡し場の仕事で失敗しない",
+      "life.workskill.abacus.name": "そろばん上手",
+      "life.workskill.abacus.effect": "雑貨屋の給金+4金",
+      "life.workskill.renew.name": "仕立て直し",
+      "life.workskill.renew.effect": "布の贈り物の好感度アップ",
+      "life.workskill.harvest.name": "豊作の手",
+      "life.workskill.harvest.effect": "府庫の兵糧+5"
+    }
+  }
+}

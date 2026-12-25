@@ -825,6 +825,12 @@
     "event_show.title",
     "ui.outing.place.jiangdong",
     "sortie.pick.effect.commander",
-    "ui.reward.grade.great"
+    "ui.reward.grade.great",
+    "ui.payroll.work.line",
+    "ui.payroll.work.event",
+    "sortie.deck.troop.cavalry",
+    "sortie.deck.troop.pikeman",
+    "sortie.deck.troop.shield",
+    "sortie.deck.troop.archer"
   ]
 }
