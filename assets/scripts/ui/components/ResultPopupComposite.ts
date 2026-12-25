@@ -145,12 +145,12 @@ const MASK_OVERSCAN = 1.2;
 
 /** 阿米對話框：版面原高、字到框緣的留白、卡下方與明細框的間隔（設計單位） */
 const AMI_MIN_HEIGHT = 150;
-const AMI_PAD = { x: 24, y: 16, gap: 6, below: 24 } as const;
+const AMI_PAD = { x: 24, y: 16, gap: 6, below: 32 } as const;
 
 /** 舊結算卡版面尺寸（result-popup-main.json 的 Card） */
 const CLASSIC_CARD = { w: 1120, h: 944 } as const;
 /** 明細區內容離金框的距離（螢幕 CSS px）：上緣避開角花，其餘避開框線 */
-const DETAIL_INSET_CSS = { top: 16, side: 8 } as const;
+const DETAIL_INSET_CSS = { top: 16, side: 8, bottom: 14 } as const;
 
 /** 轉向後等這麼久（秒）再重建勝利版面，拖拉視窗時不會每一格都重建 */
 const VICTORY_REBUILD_DELAY_SEC = 0.12;
@@ -335,12 +335,14 @@ export class ResultPopupComposite extends CompositePanel {
         if (!port || !widget || !outer) return 0;
         const top = Math.ceil(DETAIL_INSET_CSS.top / this._cardCssScale());
         const side = Math.ceil(DETAIL_INSET_CSS.side / this._cardCssScale());
+        const bottom = Math.ceil(DETAIL_INSET_CSS.bottom / this._cardCssScale());
         widget.top = top;
-        widget.bottom = widget.left = widget.right = side;
+        widget.bottom = bottom;
+        widget.left = widget.right = side;
         widget.updateAlignment?.();
         const content = port.getChildByName('Content')?.getComponent(UITransform);
         content?.setContentSize(outer.contentSize.width - side * 2, content.contentSize.height);
-        return top + side;
+        return top + bottom;
     }
 
     /** 按鈕自己的文字：略過共用材質底下的空字幕節點 */

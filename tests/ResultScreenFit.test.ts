@@ -89,7 +89,7 @@ export function createResultScreenFitSuite(): TestSuite {
         const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/VictoryResultComposite.ts'), 'utf8');
         assert.isTrue(source.includes("binder.getNode('lootPanel') : null"));
         assert.isTrue(source.includes('const zoom = (): number => this.node.scale?.x || 1;'));
-        assert.isTrue(source.includes('this._centerHeroText(infoW);'));
+        assert.isTrue(source.includes('this._groupHeroText(infoW);'));
         const text = find(portrait.root, 'ReportText') as { widget?: { top?: number; bottom?: number } } | null;
         assert.equals(28, text?.widget?.top);
         assert.equals(28, text?.widget?.bottom);
