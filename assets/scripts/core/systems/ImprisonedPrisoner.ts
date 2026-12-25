@@ -29,7 +29,7 @@ const RELATION_MAX = 100;
 
 export interface ImprisonedPersuadeResult {
     ok: boolean;
-    reason?: 'NO_SNAPSHOT' | 'PERSUADE_FAILED' | 'JOIN_FAILED';
+    reason?: 'NO_SNAPSHOT' | 'PERSUADE_FAILED' | 'JOIN_FAILED' | 'NEEDS_VISIT';
     rate: number;
     roll: number;
     line: string;
@@ -51,6 +51,11 @@ export interface ImprisonedRansomResult {
     nationId: string;
     relationGain: number;
     line: string;
+}
+
+/** 勸降失敗會把探望次數寫成 0；沒勸過的人沒有這個值，第一次不必先探望 */
+export function needsVisitBeforePersuade(visits: number | undefined): boolean {
+    return visits === 0;
 }
 
 /** 探望加成（百分點）；次數為負或非數字視為 0，超過上限不再加 */

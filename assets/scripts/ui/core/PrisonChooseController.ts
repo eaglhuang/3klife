@@ -9,6 +9,7 @@
  *
  * texts / actives / enabled 的 key 等於 prison-choose-main(.portrait).json 節點 id（測試逐一比對）。
  */
+import { needsVisitBeforePersuade } from '../../core/systems/ImprisonedPrisoner';
 import { PrisonCellController, type PrisonCellDeps } from './PrisonCellController';
 import { IMPRISONED_VISIT_RATE_CAP, IMPRISONED_VISIT_RATE_PER_VISIT, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN } from '../../core/systems/ImprisonedPrisoner';
 import { prisonCapacityOf } from '../../core/systems/PrisonerOfWar';
@@ -179,7 +180,9 @@ export class PrisonChooseController {
         for (const a of PRISON_ACTIONS) {
             const on = this._selected === a;
             texts[`opt${cap(a)}Title`] = titles[a];
-            texts[`opt${cap(a)}Sub`] = a === 'recruit' && !entry.target ? this._t('prisonChoose.sub.nodata', '資料不全，沒辦法談') : subs[a];
+            texts[`opt${cap(a)}Sub`] = a !== 'recruit' ? subs[a]
+                : !entry.target ? this._t('prisonChoose.sub.nodata', '資料不全，沒辦法談')
+                    : needsVisitBeforePersuade(entry.visits) ? this._t('prisonChoose.sub.need_visit', '剛勸降失敗，先探望一次才能再勸') : subs[a];
             enabled[`btnOpt${cap(a)}`] = this._phase === 'choose' && this._actionEnabled(a);
             actives[`opt${cap(a)}Sel`] = on;
             actives[`opt${cap(a)}Badge`] = on && this._phase === 'choose';
@@ -225,7 +228,7 @@ export class PrisonChooseController {
         const row = this._current();
         if (!row) return false;
         const entry = this._deps.session.prison.prisoners.find((p) => p.targetUid === row.targetUid);
-        if (action === 'recruit') return entry?.target !== undefined;
+        if (action === 'recruit') return entry?.target !== undefined && !needsVisitBeforePersuade(entry.visits);
         if (action === 'ransom') return this._deps.session.ransomOfferOf(row.targetUid) !== null;
         return true;
     }
