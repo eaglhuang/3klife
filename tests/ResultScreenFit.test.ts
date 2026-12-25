@@ -85,5 +85,15 @@ export function createResultScreenFitSuite(): TestSuite {
         assert.isTrue(source.includes('const MASK_COLOR = new Color(12, 29, 64, 255);'));
     });
 
+    suite.test('victory: report sits above the loot, frames ignore the upright zoom, hero text is centred', () => {
+        const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/VictoryResultComposite.ts'), 'utf8');
+        assert.isTrue(source.includes("binder.getNode('lootPanel') : null"));
+        assert.isTrue(source.includes('const zoom = (): number => this.node.scale?.x || 1;'));
+        assert.isTrue(source.includes('this._centerHeroText(infoW);'));
+        const text = find(portrait.root, 'ReportText') as { widget?: { top?: number; bottom?: number } } | null;
+        assert.equals(28, text?.widget?.top);
+        assert.equals(28, text?.widget?.bottom);
+    });
+
     return suite;
 }
