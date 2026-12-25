@@ -77,9 +77,11 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         const epoolArg = Number(arg('epool', '0'));
         let ePool = epoolArg ? computeSortiePoolMax(computeCommandCapacity({ lea: eg.lea, generalRank: 0 }), epoolArg) : Infinity;
         const eCost = epoolArg ? getFieldDeployTroopCost(want[1]) : 0;
+        const efield = Number(arg('efield', '0'));
         c.enemyAi.decideDeploy = (_s: unknown, food: number, count: number) => {
             const taken = new Set<number>(); const res: Array<{ type: TroopType; lane: number }> = [];
             let left = food;
+            if (efield) count = Math.min(count, efield - [...ctrl.state.units.values()].filter((u: any) => u.faction === Faction.Enemy && !u.isDead() && !u.id.includes('general')).length);
             for (let i = 0; i < count; i += 1) {
                 const open = freeLanes(GAME_CONFIG.GRID_DEPTH - 1, taken);
                 if (!open.length || left < TROOP_DEPLOY_COST[want[1]] || ePool < eCost) break;

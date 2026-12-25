@@ -110,7 +110,7 @@ export interface BattleSpec {
 }
 
 export interface BattleOutcome {
-    result: string; turns: number; cause: string;
+    result: string; turns: number; cause: string; dP?: number; dE?: number; dInit?: number;
     playerUltTurn: number; deputyUlts: number;
     playerHp: number; enemyHp: number;
 }
@@ -239,13 +239,19 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             const sp = (ctrl as any).unitSpawner; const spawn = sp.spawnUnit.bind(sp);
             sp.spawnUnit = (...args: any[]): any => { const u = spawn(...args); if (args[1] === Faction.Enemy) { u.attack = Math.round(u.attack * ebuff); u.maxHp = Math.round(u.maxHp * ebuff); u.currentHp = u.maxHp; } return u; };
         }
-        // EPOOL=3000：敵方也套用出征軍勢上限（每隊扣和玩家相同的兵數；開場布陣不算）
-        const epool = Number(process.env.EPOOL ?? 0);
-        if (epool) {
+        // EPOOL：敵方出征軍勢上限；EFIELD：敵方場上部隊上限；EINIT=1：開場布陣也算進兩項
+        const epool = Number(process.env.EPOOL ?? 0); const efield = Number(process.env.EFIELD ?? 0); const einit = process.env.EINIT === '1';
+        const initIds = new Set<string>(); let left = Infinity;
+        if (epool || efield) {
             const ai = (ctrl as any).enemyAi; const decide = ai.decideDeploy.bind(ai);
-            let left = computeSortiePoolMax(computeCommandCapacity({ lea: eg.lea, generalRank: 0 }), epool);
-            ai.decideDeploy = (...args: any[]): any[] => decide(...args).filter((d: any) => { const cost = getFieldDeployTroopCost(d.type); if (left < cost) return false; left -= cost; return true; });
+            if (epool) left = computeSortiePoolMax(computeCommandCapacity({ lea: eg.lea, generalRank: 0 }), epool);
+            ai.decideDeploy = (...args: any[]): any[] => {
+                let room = efield ? efield - [...ctrl.state.units.values()].filter((u: any) => u.faction === Faction.Enemy && !u.isDead() && !u.id.includes('general') && (einit || !initIds.has(u.id))).length : Infinity;
+                return decide(...args).filter((d: any) => { const cost = getFieldDeployTroopCost(d.type); if (left < cost || room < 1) return false; left -= cost; room -= 1; return true; });
+            };
         }
+        const deployed = { p: 0, e: 0, init: 0 };
+        { const sp = (ctrl as any).unitSpawner; const spawn = sp.spawnUnit.bind(sp); sp.spawnUnit = (...args: any[]): any => { if (args[1] === Faction.Enemy) deployed.e += 1; else deployed.p += 1; return spawn(...args); }; }
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
         ctrl.configureAiDifficulty(official ? official.difficulty : entry);
@@ -257,7 +263,9 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         });
         if (spec.judge) svc.battle.configureTurnLimit(30, 'by-damage', { judgement: parseTimeUpJudgementConfig(readJson('data/time-up-judgement')) ?? DEFAULT_TIME_UP_JUDGEMENT, showLimit: true });
         if (stage) {
-            ctrl.applyEnemyInitialDeployment(stage.enemyInitialDeployment);
+            const first = ctrl.applyEnemyInitialDeployment(stage.enemyInitialDeployment);
+            deployed.init = first.length; deployed.e -= first.length;
+            for (const u of first) { initIds.add(u.id); if (einit) left -= getFieldDeployTroopCost(u.type); }
             await ctrl.loadTimeUpJudgement();
             const lim = resolveDefenseTurnLimit(stage, ctrl.defenseBattle);
             ctrl.configureEncounterTurnLimit(lim.turnLimit, lim.timeUpRule);
@@ -331,7 +339,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         }
         svc.event.off(EVENT_NAMES.GeneralSkillUsed, onSkill);
         const result = ended || c.flowStateMachine.result || 'ongoing';
-        return { result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
+        return { dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
     } finally {
         svc.event.off(EVENT_NAMES.BattleEnded, onEnd);
         restore?.();
