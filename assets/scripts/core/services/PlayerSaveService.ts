@@ -183,8 +183,12 @@ export const PLAYER_SAVE_BACKUP_SUFFIX = '.bak';
 export const PLAYER_SAVE_RESTART_SUFFIX = '.restart';
 /** 對調還原時暫放目前這局的中繼鍵；成功後刪除，失敗時留著就不會遺失 */
 export const PLAYER_SAVE_SWAP_SUFFIX = '.swap';
-/** 讀檔失敗時的原樣備份（鍵名 player.save.loadfail）：只留最近一份，不解析、不升版 */
+/** 讀檔失敗時的原樣備份（鍵名 player.save.loadfail）：最近一份，不解析、不升版 */
 export const PLAYER_SAVE_LOADFAIL_SUFFIX = '.loadfail';
+/** 前一份內容不同的副本（player.save.loadfail.prev） */
+export const PLAYER_SAVE_LOADFAIL_PREV_SUFFIX = '.loadfail.prev';
+/** 再更早的副本裡進度最多的一份（player.save.loadfail.best），進度少的不可取代它 */
+export const PLAYER_SAVE_LOADFAIL_BEST_SUFFIX = '.loadfail.best';
 /** 「還原上一局」覆蓋前，現在這份的原樣備份（鍵名 player.save.prerestore）：只留最近一份 */
 export const PLAYER_SAVE_PRERESTORE_SUFFIX = '.prerestore';
 /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
@@ -1156,6 +1160,28 @@ function revOf(raw: unknown): number {
     return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : 0;
 }
 
+interface RawCopy {
+    savedAt?: number;
+    entries?: Record<string, unknown>;
+}
+
+/** 副本裡的進度：[經過季數, 武將數]；讀不出的算 0。只看原始欄位，不驗證、不升版 */
+function copyProgress(copy: RawCopy | null): [number, number] {
+    let best: [number, number] = [0, 0];
+    for (const raw of Object.values(copy?.entries ?? {})) {
+        const snap = raw as { gameTime?: { totalSeasonsElapsed?: unknown }; roster?: unknown } | null;
+        const seasons = Number(snap?.gameTime?.totalSeasonsElapsed) || 0;
+        const roster = Array.isArray(snap?.roster) ? snap.roster.length : 0;
+        if (seasons > best[0] || (seasons === best[0] && roster > best[1])) best = [seasons, roster];
+    }
+    return best;
+}
+
+function compareProgress(a: RawCopy | null, b: RawCopy | null): number {
+    const [x, y] = [copyProgress(a), copyProgress(b)];
+    return x[0] - y[0] || x[1] - y[1];
+}
+
 export class PlayerSaveService {
     private _ready: Promise<void> | null = null;
     private _lastLoadRecoveredFromBackup = false;
@@ -1228,16 +1254,16 @@ export class PlayerSaveService {
         }
     }
 
-    /** 清掉最舊的一份另存副本；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
+    /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
     private async _dropOldestCopy(): Promise<boolean> {
-        const found: { key: string; savedAt: number }[] = [];
-        for (const suffix of [PLAYER_SAVE_LOADFAIL_SUFFIX, PLAYER_SAVE_PRERESTORE_SUFFIX]) {
+        const found: { key: string; copy: RawCopy }[] = [];
+        for (const suffix of [PLAYER_SAVE_LOADFAIL_SUFFIX, PLAYER_SAVE_LOADFAIL_PREV_SUFFIX, PLAYER_SAVE_LOADFAIL_BEST_SUFFIX, PLAYER_SAVE_PRERESTORE_SUFFIX]) {
             const key = `${this._key}${suffix}`;
-            const copy = await this._adapter.get<{ savedAt?: number }>(key);
-            if (copy !== null && copy !== undefined) found.push({ key, savedAt: copy.savedAt ?? 0 });
+            const copy = await this._adapter.get<RawCopy>(key);
+            if (copy !== null && copy !== undefined) found.push({ key, copy });
         }
         if (found.length === 0) return false;
-        found.sort((a, b) => a.savedAt - b.savedAt);
+        found.sort((a, b) => compareProgress(a.copy, b.copy) || (a.copy.savedAt ?? 0) - (b.copy.savedAt ?? 0));
         await this._adapter.delete(found[0].key);
         return true;
     }
@@ -1340,12 +1366,29 @@ export class PlayerSaveService {
                 try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
             }
             const copyKey = `${this._key}${suffix}`;
+            // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
+            if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
             await this._adapter.set(copyKey, { v: 1, savedAt: Date.now(), entries });
             const back = await this._adapter.get<{ entries?: unknown }>(copyKey);
             return comparable(back?.entries) === comparable(entries);
         } catch {
             return false;
         }
+    }
+
+    /** 新副本要寫進 .loadfail 之前：內容不同的舊副本往後挪，被擠出的那份進度較多才收進 .best */
+    private async _shiftLoadfail(next: Record<string, unknown>): Promise<void> {
+        const latest = await this._adapter.get<RawCopy>(`${this._key}${PLAYER_SAVE_LOADFAIL_SUFFIX}`);
+        const saves = (entries?: Record<string, unknown>): string => comparable([entries?.[this._key] ?? null, entries?.[this._backupKey] ?? null]);
+        if (!latest || saves(latest.entries) === saves(next)) return;
+        const prevKey = `${this._key}${PLAYER_SAVE_LOADFAIL_PREV_SUFFIX}`;
+        const bestKey = `${this._key}${PLAYER_SAVE_LOADFAIL_BEST_SUFFIX}`;
+        const prev = await this._adapter.get<RawCopy>(prevKey);
+        if (prev) {
+            const best = await this._adapter.get<RawCopy>(bestKey);
+            if (!best || compareProgress(prev, best) > 0) await this._adapter.set(bestKey, prev);
+        }
+        await this._adapter.set(prevKey, latest);
     }
 
     public async clear(): Promise<void> {
