@@ -6,7 +6,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     layoutMaterialSprite, materialForScreenHost, MaterialKind, MaterialScopeNode, MaterialTable, MaterialTreeNode,
-    resolveMaterialScope, setMaterialScope, topScreenMaterial,
+    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt
 } from '../assets/scripts/ui/core/MaterialPlateLogic';
 
 const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate', 'panel'];
@@ -88,6 +88,24 @@ export function createMaterialPlateLogicSuite(): TestSuite {
             assert.isTrue(layout.width - left - right >= region.border[0] + region.border[1] - left - right - 0.01, 'caps fit');
             assert.isTrue(layout.y < 0, 'bigger shadow margin below');
         }
+    });
+
+    suite.test('battle buttons: gold for main actions, sapphire for the rest, red stays drawn', () => {
+        assert.equals('main', battleButtonArt('gold', null, false));
+        assert.equals('main', battleButtonArt('jade', null, false));
+        assert.equals('sub', battleButtonArt('secondary', null, false));
+        assert.equals('sub', battleButtonArt('secondary', 'glass', false));
+        assert.equals('main', battleButtonArt('secondary', 'glass', true));
+        assert.equals('main', battleButtonArt('secondary', 'primary', false));
+        assert.isTrue(battleButtonArt('danger', null, false) === null);
+        assert.isTrue(battleButtonArt('crimson', null, false) === null);
+    });
+
+    suite.test('titan toast plate is the sapphire gold-rim board, not marble', () => {
+        const titan = materials().titan;
+        assert.isTrue(titan.slots?.plate === undefined);
+        assert.equals('ui/porcelain/panel_atlas/spriteFrame', titan.regions?.plate?.atlas ?? '');
+        assert.equals('#FFF1C8', titan.inks.plate?.color ?? '');
     });
 
     return suite;

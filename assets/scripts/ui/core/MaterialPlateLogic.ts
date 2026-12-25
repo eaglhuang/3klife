@@ -106,3 +106,14 @@ export function layoutMaterialSprite(region: MaterialRegion, width: number, heig
         y: (top - bottom) / 2 * scale,
     };
 }
+
+/**
+ * Which titan plate a battle button wears: gold for the main action and toggled-on buttons,
+ * sapphire for the rest. null keeps the drawn plate (red buttons mean enemy or danger).
+ */
+export function battleButtonArt(variant: string, skin: 'primary' | 'glass' | null, active: boolean): 'main' | 'sub' | null {
+    if (active || skin === 'primary') return 'main';
+    if (skin === 'glass') return 'sub';
+    if (variant === 'gold' || variant === 'jade') return 'main';
+    return variant === 'secondary' ? 'sub' : null;
+}

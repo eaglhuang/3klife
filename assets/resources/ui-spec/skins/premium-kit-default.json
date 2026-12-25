@@ -285,8 +285,7 @@
           "main": "premium.button.primary",
           "sub": "premium.button.secondary",
           "square": "premium.button.square",
-          "capsule": "premium.button.price",
-          "plate": "premium.plate.marble"
+          "capsule": "premium.button.price"
         },
         "inks": {
           "main": {
@@ -310,9 +309,9 @@
             "shadowY": 2
           },
           "plate": {
-            "color": "#3B2410",
-            "shadow": "#FFFFFF",
-            "shadowY": -2
+            "color": "#FFF1C8",
+            "shadow": "#071330",
+            "shadowY": 2
           },
           "panel": {
             "color": "#FFF1C8",
@@ -327,6 +326,17 @@
         },
         "regions": {
           "panel": {
+            "atlas": "ui/porcelain/panel_atlas/spriteFrame",
+            "border": [60, 60],
+            "borderV": [54, 66],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [170, 0, 168, 168],
+              "pressed": [170, 0, 168, 168],
+              "disabled": [170, 0, 168, 168]
+            }
+          },
+          "plate": {
             "atlas": "ui/porcelain/panel_atlas/spriteFrame",
             "border": [60, 60],
             "borderV": [54, 66],
