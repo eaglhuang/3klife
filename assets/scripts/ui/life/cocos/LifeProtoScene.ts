@@ -120,7 +120,7 @@ import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
 import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
-import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
+import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { paintCityEmote } from './LifeCityEmoteArt';
@@ -318,6 +318,7 @@ import { RewardScreen } from '../../core/RewardScreen';
 import { workWageNotice } from '../../../core/reward/RewardScreenLogic';
 import { holdUnshownWork, takeUnshownWork, type UnshownWork } from '../LifeUnshownWork';
 import { chibiPathOf, pickVenueFigurePath } from '../LifeVenueFigureArt';
+import { EMPTY_DUTY, offDutyScene, planDuty, shiftIconPath, type DutyBoard } from '../LifeShiftView';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
 import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
@@ -1439,7 +1440,37 @@ export class LifeProtoScene extends Component {
 
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
-        return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined) ?? this.scheduleProvider.sceneOf(snap, id);
+        return venueCommands.venueOf(id) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
+            ?? offDutyScene(this.duty, id, this.scheduleProvider.sceneOf(snap, id), STREET_SCENE_ID);
+    }
+
+    private duty: DutyBoard = EMPTY_DUTY;
+
+    /** 打工表（進街與換時段各算一次）：當班的人去上班的店；這裡不發錢，領錢只走「來打工」 */
+    private refreshDuty(): void {
+        if (!this.opts.roster) return;
+        const lifeIdOf = new Map(this.actors.map((a) => [this.realIdOfActor(a.id), a.id]));
+        const ages = generalsJson as unknown as { id: string; age?: number }[];
+        this.duty = planDuty(Array.from(lifeIdOf, ([realId, lifeId]) => ({ lifeId, realId })), {
+            seasonIndex: this.absSeason(),
+            dayKey: Math.floor(this.slotSeq / SLOTS_PER_DAY),
+            slot: slotOfSeq(this.slotSeq),
+            awayOf: (realId) => {
+                const session = services().session;
+                const at = whereaboutsOf(realId, session.occupancyHost.service.query(realId), session.gameTime.totalSeasonsElapsed, Date.now(), session.travel);
+                return at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none';
+            },
+            moodOf: (realId) => this.states.find((s) => s.generalId === lifeIdOf.get(realId))?.mood ?? 0,
+            ageOf: (realId) => ages.find((g) => g.id === realId)?.age ?? Number.POSITIVE_INFINITY,
+        }, (sceneId) => sceneId !== STREET_SCENE_ID && !!cellOf(this.layout, sceneId) && !this.venueClosedNow(sceneId), this.duty);
+    }
+
+    /** 店內頭上的工作圖：只有在自己當班的店、而且圖存在才有 */
+    private dutyIconOf(lifeId: string, venueId: string): string | undefined {
+        const post = this.duty.on.get(lifeId);
+        if (post?.sceneId !== venueId) return undefined;
+        const path = shiftIconPath(post.skillId);
+        return resources.getInfoWithPath(`${path}/texture`, Texture2D) !== null ? path : undefined;
     }
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
@@ -1475,13 +1506,14 @@ export class LifeProtoScene extends Component {
     /** 大街補位（進街與換時段各算一次）：街上不到 5 位才從店裡抓回有圖的人；之後同一時段不動 */
     private refreshStreetFill(): void {
         this.streetFillSet = new Set<string>();
+        this.refreshDuty();
         const snap = this.snapshot;
         if (!snap || !this.opts.roster) return;
         const figured = new Set(this.actors.filter((a) => !!a.figure).map((a) => a.id));
         const max = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
         const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap) ?? this.cfg.venues[0],
             // 社交改道去店裡的人抓不回來（覆寫順序在補位之前），不列入可補名單
-            (id) => figured.has(id) && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
+            (id) => figured.has(id) && !this.duty.on.has(id) && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
         add.forEach((id) => this.streetFillSet.add(id));
     }
 
@@ -3976,7 +4008,7 @@ export class LifeProtoScene extends Component {
             const own = a.figure ? null : this.headPickOf(a.id); // 沒全身圖：本人大頭坐桌後（借來的臉不用）
             const art = a.figure ?? (own && !own.borrowed ? own.path : null);
             if (!art) continue;
-            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure });
+            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure, jobIcon: this.dutyIconOf(a.id, this.practiceSceneId) });
             people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow), working: this.workedHere.has(a.id) });
         }
         const duoLines = (duoLinesJson as unknown as { lines: DuoLine[] }).lines;

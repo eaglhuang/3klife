@@ -57,6 +57,8 @@ export interface VenueFigureEntry {
     readonly walk?: WalkSheetConfig | null;
     /** path 是本人大頭（沒有全身圖）：畫在桌後，下半身遮住 */
     readonly seated?: boolean;
+    /** 當班工作圖（resources 路徑）；有值時取代頭上的動作圖示 */
+    readonly jobIcon?: string;
 }
 
 export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
@@ -156,7 +158,7 @@ export class LifeVenueFigureLayer {
                     this.bodies.push(node);
                     this.breathe(node, p.order * 0.35);
                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
-                    this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token);
+                    this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token, e.jobIcon);
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -178,7 +180,7 @@ export class LifeVenueFigureLayer {
                     group.active = true;
                     const headY = tableTop + side * 0.88;
                     this.figures.set(e.id, { cx: mid, headY, unit: rect.h });
-                    this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token);
+                    this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token, e.jobIcon);
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -208,7 +210,7 @@ export class LifeVenueFigureLayer {
                 this.walkViews.push(view);
                 group.active = true;
                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
-                this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token);
+                this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token, e.jobIcon);
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
@@ -237,8 +239,10 @@ export class LifeVenueFigureLayer {
      * 店內動作（程式動畫）：打鐵＝上下敲；練武＝左右出招；喝酒、吃東西＝舉杯搖晃；聊天、下棋＝點頭；端茶、買東西＝小步側移。
      * 動作掛在身體節點上（只動位置或角度，不碰呼吸的縮放）；頭上放一個動作圖示。
      */
-    private decorate(target: Node, group: Node, venueId: string, act: VenueDoing | undefined, at: { cx: number; headY: number; fh: number }, order: number, token: number): void {
-        if (!act || !target.isValid) return;
+    private decorate(target: Node, group: Node, venueId: string, act: VenueDoing | undefined, at: { cx: number; headY: number; fh: number }, order: number, token: number, jobIcon?: string): void {
+        if (!target.isValid) return;
+        if (jobIcon) this.addActIcon(group, jobIcon, at, token);
+        if (!act) return;
         const amp = at.fh * 0.03;
         const phase = order * 0.3;
         this.bodies.push(target); // hide() 會停掉這裡的 tween
@@ -254,7 +258,7 @@ export class LifeVenueFigureLayer {
             tween(target).delay(phase).by(0.7, { position: new Vec3(amp, 0, 0) }, { easing: 'sineInOut' }).by(0.7, { position: new Vec3(-amp, 0, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();
         }
         const icon = venueDoingIcon(venueId, act);
-        if (icon) this.addActIcon(group, icon, at, token);
+        if (icon && !jobIcon) this.addActIcon(group, icon, at, token);
         const prop = venueDoingProp(venueId, act);
         if (prop) this.addProp(group, prop, at, amp, phase, token);
     }
