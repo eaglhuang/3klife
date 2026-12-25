@@ -9,7 +9,6 @@
  *
  * Unity 對照：像 ScrollView 的 ViewModel，把 Model 的三組 id 排成三個 Row 清單，每列只讀顯示欄位，不回寫 Model。
  */
-import { tacticDisplayName } from './skill/TacticDisplayName';
 import { tacticLearnThreshold } from './TacticLearning';
 
 export type TacticTabState = 'LEARNED' | 'LEARNABLE' | 'LOCKED';
@@ -72,7 +71,7 @@ function rowOf(tacticId: string, state: TacticTabState, input: TacticsTabInput, 
     const meta = def
         ? [def.level !== null ? `Lv${def.level}` : null, `TP ${def.tpCost}`, def.type].filter((part): part is string => part !== null).join(' · ')
         : '';
-    return { tacticId, state, name: def?.name ?? tacticDisplayName(tacticId), meta, detail: detailOf(state, def, reason) };
+    return { tacticId, state, name: def?.name ?? tacticId, meta, detail: detailOf(state, def, reason) };
 }
 
 /** 依已習得、可習得、未解鎖三組 id 建出技頁檢視模型；同一戰法只保留一個狀態。 */

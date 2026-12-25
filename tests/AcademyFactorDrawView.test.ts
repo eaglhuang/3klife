@@ -60,14 +60,14 @@ export function createAcademyFactorDrawViewSuite(): TestSuite {
         assert.equals('ui.academy.factordraw.writeback.blue|ui.stat.str', view.cards[0].writebackText);
         assert.equals('lifespan', view.cards[1].targetKind);
         assert.equals('tactic', view.cards[2].targetKind);
-        assert.equals('無名戰法', view.cards[2].targetText);
+        assert.equals('tac_fire_arrow', view.cards[2].targetText);
     });
 
-    suite.test('戰法名由注入的查名函式取得；查不到顯示「無名戰法」', () => {
+    suite.test('戰法名由注入的查名函式取得；查不到就用 id', () => {
         const named = buildFactorDrawView(baseInput({ tacticName: (id) => (id === 'tac_fire_arrow' ? '火箭' : undefined) }), echoT);
         assert.equals('火箭', named.cards[2].targetText);
         const fallback = buildFactorDrawView(baseInput({ tacticName: () => undefined }), echoT);
-        assert.equals('無名戰法', fallback.cards[2].targetText);
+        assert.equals('tac_fire_arrow', fallback.cards[2].targetText);
     });
 
     suite.test('星等：五格星列與閃光門檻', () => {

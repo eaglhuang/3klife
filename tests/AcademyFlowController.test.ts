@@ -612,7 +612,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         snap.academyHintCounts = { TACA_01: 2, TACA_99: 1 };
         snap.chronicles = [{ turn: 3, title: '師承提示', description: '獲得提示 TACA_01（Lv 2）', highlightScore: 1 }];
         const view = sessionView({ ...base, snapshot: snap });
-        assert.equals('師承提示：識人慧眼 Lv2（便宜 20%）、無名戰法 Lv1（便宜 10%）', view.texts.acSessHints);
+        assert.equals('師承提示：識人慧眼 Lv2（便宜 20%）、未命名戰法 Lv1（便宜 10%）', view.texts.acSessHints);
         assert.equals('紀事：師承提示 識人慧眼（Lv 2）（3）', view.texts.acSessLog);
 
         snap.academyHintCounts = { TACA_01: 1, TACA_02: 1, TACA_03: 1, TACA_04: 1 };
@@ -1151,7 +1151,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '開始後收起');
     });
 
-    const shopWithFullSlots = async (learned: string[] = ['OLD_A', 'OLD_B', 'OLD_C']) => {
+    const shopWithFullSlots = async () => {
         resetAcademyEnrollRules();
         const replaceHost: FakeHost = { node: { active: false }, last: null };
         const picks: Record<string, () => void> = {};
@@ -1159,7 +1159,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
         const record = h.port.record!;
-        record.committed.learnedTactics = learned;
+        record.committed.learnedTactics = ['OLD_A', 'OLD_B', 'OLD_C'];
         record.committed.knowledgeLedger = earnKnowledge(createKnowledgeLedger(), 'course', 500).ledger;
         await h.ctrl.openFromMenu();
         h.ctrl.openShop();
@@ -1167,14 +1167,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const balance = (): number => readSnapshotKnowledgeLedger(h.port.record!.committed).balance;
         return { h, replaceHost, picks, balance };
     };
-
-    suite.test('換法視窗：查不到名字的戰法顯示「無名戰法」，只有語系鍵的支援卡戰法有名字，不露代號', async () => {
-        const { replaceHost } = await shopWithFullSlots(['TACTIC_GENERIC_GUARD', 'TACA_01', 'TACTIC_GENERIC_VALOR']);
-        const texts = replaceHost.last!.texts;
-        assert.equals('無名戰法', texts.tacticReplaceItemName0);
-        assert.equals('識人慧眼', texts.tacticReplaceItemName1);
-        assert.equals('勇武歷練', texts.tacticReplaceItemName2);
-    });
 
     suite.test('商店：戰法格滿時開換法視窗，選定才扣點，新戰法放在被換下的那一格', async () => {
         const { h, replaceHost, picks, balance } = await shopWithFullSlots();

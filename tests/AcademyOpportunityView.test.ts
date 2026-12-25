@@ -55,12 +55,12 @@ export function createAcademyOpportunityViewSuite(): TestSuite {
         assert.equals('季初機遇：學會戰法「長槍方陣」', view.journal.text);
     });
 
-    suite.test('戰法名查無時不外露內部 id，改用「無名戰法」', () => {
+    suite.test('戰法名查無時不外露內部 id，改用「一門戰法」', () => {
         const r = result({ outcome: 'GRANTED', tacticId: 'tactic-secret-x', learnedTactics: ['tactic-secret-x'], journalKey: ACADEMY_OPPORTUNITY_JOURNAL.GRANTED });
         const view = buildAcademyOpportunityView({ result: r, lookup });
         assert.notContains(view.popup.body, 'tactic-secret-x');
         assert.notContains(view.journal.text, 'tactic-secret-x');
-        assert.contains(view.popup.body, '無名戰法');
+        assert.contains(view.popup.body, '一門戰法');
     });
 
     suite.test('戰法格已滿：彈窗顯示已學數與上限，紀事一行，不含學到字樣', () => {

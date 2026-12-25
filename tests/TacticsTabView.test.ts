@@ -67,7 +67,7 @@ export function createTacticsTabViewSuite(): TestSuite {
 
     suite.test('查無定義時名稱退回 id、meta 為空，不補假資料', () => {
         const view = buildTacticsTabView(input({ learned: ['T_UNKNOWN'] }));
-        assert.equals('無名戰法', view.learned[0].name);
+        assert.equals('T_UNKNOWN', view.learned[0].name);
         assert.equals('', view.learned[0].meta);
     });
 

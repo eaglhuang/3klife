@@ -17,7 +17,6 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
-import { academyTacticNameText } from './AcademyFlowView';
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
@@ -891,7 +890,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mentors,
             legacyHints: child
                 ? legacyHintTacticIds(this._deps.parentTactics?.(child.id) ?? [], child.id)
-                    .map((id) => academyTacticNameText(this._lookup, id, (t) => this._deps.tacticName?.(t)))
+                    .map((id) => this._deps.tacticName?.(id)).filter((n): n is string => !!n)
                 : [],
             guestTeaching: this._guest,
             controlMode: this._controlMode,
@@ -1329,7 +1328,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         this._store.replace({ ...record, committed: next });
         const tier = next.quickLearn?.tier ?? 'NONE';
-        const name = academyTacticNameText(this._lookup, bought.tacticId, (t) => this._deps.tacticName?.(t));
+        const name = this._deps.tacticName?.(bought.tacticId) ?? bought.tacticId;
         this._deps.toast(this._t('shop.bought', name, bought.price));
         if (tier !== before && tier !== 'NONE') this._deps.toast(this._t('shop.quick_up', this._t(`shop.quick_tier.${tier}`)));
         void this._persistQuiet();
@@ -2482,9 +2481,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._replaceCurrent = pending.currentTactics;
         this._replace = createAcademyTacticReplaceController(data, onResolve);
         const lookup = this._lookup;
-        const nameOf = (id: string): string => kind === 'trait'
-            ? academyTraitDisplayName(id, lookup) ?? id
-            : academyTacticNameText(lookup, id, (t) => this._deps.tacticName?.(t));
+        const nameOf = (id: string): string => (kind === 'trait' ? academyTraitDisplayName(id, lookup) : this._deps.tacticName?.(id)) ?? id;
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
             ? nameOf(key.slice(TACTIC_NAME_KEY_PREFIX.length))
             : lookup(key);

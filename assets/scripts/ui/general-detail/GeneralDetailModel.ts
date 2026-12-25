@@ -8,7 +8,6 @@
  *
  * Unity 對照：像 MVP 的 Presenter，輸出 ViewModel，不碰 GameObject。
  */
-import { tacticDisplayName } from '../../core/systems/skill/TacticDisplayName';
 import affinityStages from '../../../resources/data/affinity-line-stages.json';
 import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
@@ -328,7 +327,7 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     return {
         tactics: ids.map((id) => {
             const def = ctx.tactics.get(id);
-            return move(def?.displayName ?? tacticDisplayName(id), gameText(ctx, def?.descKey));
+            return move(def?.displayName ?? id, gameText(ctx, def?.descKey));
         }),
         ultimates: opened.map((slot) => {
             const def = ctx.ultimates.get(slot.ultimateId);

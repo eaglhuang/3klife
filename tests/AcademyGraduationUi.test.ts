@@ -83,7 +83,7 @@ async function shopController(points: number, grant: (id: string) => boolean = (
     const ctrl = new AcademyGraduationController({
         mountHost: async (b) => { bindings = b; return host; },
         graduate: async () => resultOf(),
-        view: () => ({ tacticName: (id) => `〈${id}〉` }),
+        view: () => ({}),
         toast: (m) => { toasts.push(m); },
         shop: {
             candidates: () => CANDIDATES,
@@ -102,9 +102,9 @@ export function createAcademyGraduationUiSuite(): TestSuite {
     const suite = new TestSuite('AcademyGraduationUi (學府結業結算 PROG-2-1956)');
 
     suite.test('戰法庫 id 查不到名稱時不外露英文鍵', () => {
-        const t = academyGraduationTexts({ ...resultOf(), newTactics: ['tactic-insp-nope'] } as never, {});
+        const t = academyGraduationTexts({ ...resultOf(), newTactics: ['tactic-insp-fire-attack'] } as never, {});
         assert.isTrue(!t.academyGradTactics.includes('tactic-'), t.academyGradTactics);
-        assert.isTrue(t.academyGradTactics.includes('無名戰法'));
+        assert.isTrue(t.academyGradTactics.includes('一門戰法'));
     });
 
     suite.test('檢視文字：評級、總和、戰法名稱查表、特質退回 id', () => {
@@ -112,7 +112,7 @@ export function createAcademyGraduationUiSuite(): TestSuite {
         assert.equals('學府結業　小曹', t.academyGradTitle);
         assert.equals('評級 A', t.academyGradGrade);
         assert.equals('五維總和 742', t.academyGradStatTotal);
-        assert.equals('新學戰法：火攻、無名戰法', t.academyGradTactics);
+        assert.equals('新學戰法：火攻、TAC_B', t.academyGradTactics);
         assert.equals('新解鎖特質：TRT_X', t.academyGradTraits);
     });
 
@@ -143,7 +143,7 @@ export function createAcademyGraduationUiSuite(): TestSuite {
         assert.equals('g1', calls[0]);
         assert.isTrue(host.node.active);
         assert.equals('學府結業　小曹', texts.academyGradTitle);
-        assert.equals('新學戰法：無名戰法、無名戰法', texts.academyGradTactics);
+        assert.equals('新學戰法：TAC_A、TAC_B', texts.academyGradTactics);
         bindings.find((b) => b.buttonId === 'btnAcademyGradClose')?.handler();
         assert.isFalse(host.node.active);
     });

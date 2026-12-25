@@ -13,7 +13,7 @@ import {
     ACADEMY_OPPORTUNITY_JOURNAL,
     type AcademyOpportunityTriggerResult,
 } from '../../core/systems/nurture/AcademyOpportunityTrigger';
-import { academyTacticNameText, academyTextOf, type AcademyFlowTextLookup } from './AcademyFlowView';
+import { academyTextOf, type AcademyFlowTextLookup } from './AcademyFlowView';
 
 const K = 'ui.academy.opportunity.';
 
@@ -42,14 +42,15 @@ export interface AcademyOpportunityViewModel {
 export interface AcademyOpportunityViewInput {
     readonly result: AcademyOpportunityTriggerResult;
     readonly lookup: AcademyFlowTextLookup;
-    /** 戰法 id → 顯示名（tactic-library）；查無回 undefined，會顯示「無名戰法」，不外露內部 id */
+    /** 戰法 id → 顯示名（tactic-library）；查無回 undefined，會以「一門戰法」代替，不外露內部 id */
     readonly tacticName?: (id: string) => string | undefined;
     /** 戰法格上限；省略時使用 ACADEMY_TACTIC_SLOTS */
     readonly slotCap?: number;
 }
 
 function nameOf(input: AcademyOpportunityViewInput, id: string | null): string {
-        return academyTacticNameText(input.lookup, id ?? '', input.tacticName);
+    const shown = id === null ? undefined : input.tacticName?.(id);
+    return shown ?? academyTextOf(input.lookup, K + 'tactic_unknown');
 }
 
 /** 由季初機遇結果組出彈窗與紀事一行。 */

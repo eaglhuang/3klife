@@ -69,7 +69,7 @@ export function createAcademyInterruptViewSuite(): TestSuite {
         assert.equals('養精蓄銳\n每回合 10', unpicked.texts.interruptOptionLabel2);
     });
 
-    suite.test('弱冠禮：戰法名走 tactic-library；門風特質顯示「先祖門風」不外露 id；查無名回無名戰法', () => {
+    suite.test('弱冠禮：戰法名走 tactic-library；門風特質顯示「先祖門風」不外露 id；查無名回未知戰法', () => {
         const state = academyInterruptView(vm({
             kind: 'COMING_OF_AGE',
             options: ['TAC_TEST', 'TRAIT_SEED_X', 'TAC_UNKNOWN'],
@@ -79,7 +79,7 @@ export function createAcademyInterruptViewSuite(): TestSuite {
         assert.equals(3, optionsActive(state));
         assert.equals('測試戰法', state.texts.interruptOptionLabel0);
         assert.equals('ui.academy.int.trait_seed', state.texts.interruptOptionLabel1);
-        assert.equals('無名戰法', state.texts.interruptOptionLabel2);
+        assert.equals('ui.academy.int.tactic_unknown', state.texts.interruptOptionLabel2);
         assert.isTrue(state.texts.interruptOptionLabel1.indexOf('TRAIT_SEED_X') < 0, '特質內部 id 不外露');
         assert.isFalse(state.enabled.interruptConfirm, '未點選前不可確認');
     });

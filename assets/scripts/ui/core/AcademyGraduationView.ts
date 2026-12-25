@@ -5,7 +5,6 @@
  * 把 AcademyGraduationResult 轉成結算彈窗要顯示的字：評級、五維總和、新學戰法、新解鎖特質。
  * 戰法／特質名稱由宿主注入，查不到時退回 id；文案缺 key 時退回 zh-TW 預設。
  */
-import { tacticDisplayName } from '../../core/systems/skill/TacticDisplayName';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import type { GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import type { SeasonEndViewModel } from '../../core/systems/nurture/AcademySeasonEndViewModel';
@@ -81,8 +80,13 @@ export interface AcademyGraduationViewTexts {
     academyGradCareerMark: string;
 }
 
+/** 戰法庫 id（tactic-xxx）查不到名稱時不外露，改顯示「一門戰法」；其餘 id 照舊退回原字 */
+function idFallback(id: string, lookup: AcademyGraduationTextLookup): string {
+    return id.startsWith('tactic-') ? textOf(lookup, 'ui.academy.opportunity.tactic_unknown') : id;
+}
+
 function namesText(ids: readonly string[], nameOf: AcademyGraduationNameLookup | undefined, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
-    return ids.map((id) => tacticDisplayName(id, lookup, nameOf)).join('、');
+    return ids.map((id) => nameOf?.(id) ?? idFallback(id, lookup)).join('、');
 }
 
 export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>, deps: AcademyGraduationViewDeps = {}): AcademyGraduationViewTexts {
@@ -96,7 +100,7 @@ export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>
             ? textOf(lookup, 'ui.academy.graduation.tactics', namesText(result.newTactics, deps.tacticName, lookup))
             : textOf(lookup, 'ui.academy.graduation.tactics_none'),
         academyGradTraits: result.traits.length > 0
-            ? textOf(lookup, 'ui.academy.graduation.traits', result.traits.map((id) => deps.traitName?.(id) ?? id).join('、'))
+            ? textOf(lookup, 'ui.academy.graduation.traits', namesText(result.traits, deps.traitName))
             : textOf(lookup, 'ui.academy.graduation.traits_none'),
         academyGradCareerMark: [
             result.careerMark
@@ -154,7 +158,7 @@ export function academyGraduationShopView(
         const row = model.rows[i];
         actives[`btnAcademyGradBuy${i}`] = !!row;
         texts[`academyGradShopRow${i}`] = row
-            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', tacticDisplayName(row.id, lookup, deps.tacticName), row.price)
+            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', deps.tacticName?.(row.id) ?? idFallback(row.id, lookup), row.price)
             : (i === 0 ? textOf(lookup, 'ui.academy.graduation.shop_empty') : '');
     }
     return { texts, actives };
