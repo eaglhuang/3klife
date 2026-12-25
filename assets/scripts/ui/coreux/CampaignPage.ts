@@ -4,7 +4,6 @@
  *
  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
  */
-import { ConfirmGate } from '../../core/systems/ConfirmGate';
 import type { Node } from 'cc';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
 import { campaignBoard, campaignResultScreen } from './CampaignLayout';
@@ -40,8 +39,9 @@ export class CampaignPage {
     private _note = '';
     private _result: CampaignResult | null = null;
     private _busy = false;
-    /** 確認窗剛開的 0.5 秒不收「確定」；太快的那一下重新起算 */
-    private readonly _confirmGate = new ConfirmGate({ minGapMs: CAMPAIGN_CONFIRM_DELAY_MS });
+    /** 確認窗剛開的 0.5 秒不收「確定」 */
+    private _confirmOpenedAt = 0;
+    private readonly _now: () => number = Date.now;
 
     constructor(parent: Node, private readonly _host: CampaignHost, name = 'CampaignPage') {
         this._t = rivalText(_host.lookup);
@@ -57,7 +57,6 @@ export class CampaignPage {
         this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
         this._wanted = null;
         this._confirming = false;
-        this._confirmGate.cancel();
         this._note = '';
         this._result = null;
         this._page.show();
@@ -98,8 +97,7 @@ export class CampaignPage {
         if (this._confirming) {
             // 確認窗開著時，後面的按鈕不算數
             if (kind !== 'yes' && kind !== 'no') return;
-            if (kind === 'yes' && this._confirmGate.press('confirm') !== 'confirmed') return;
-            this._confirmGate.cancel();
+            if (kind === 'yes' && this._now() - this._confirmOpenedAt < CAMPAIGN_CONFIRM_DELAY_MS) return;
             const pick = this._pick();
             this._confirming = false;
             if (kind === 'yes' && pick) {
@@ -123,8 +121,7 @@ export class CampaignPage {
             this._note = '';
         } else if (kind === 'main') {
             this._confirming = this._pick() !== null;
-            this._confirmGate.cancel();
-            if (this._confirming) this._confirmGate.press('confirm');
+            this._confirmOpenedAt = this._now();
         }
         this._page.render();
     }

@@ -22,12 +22,11 @@ const hits = (a: Button, b: Button): boolean => a.x < b.x + b.w && b.x < a.x + a
 
 function page() {
     const { CampaignPage } = require('../assets/scripts/ui/coreux/CampaignPage');
-    const { ConfirmGate } = require('../assets/scripts/core/systems/ConfirmGate');
     const clock = { now: 1000 };
     let sorties = 0;
     const p: any = Object.create(CampaignPage.prototype);
     Object.assign(p, {
-        _confirmGate: new ConfirmGate({ minGapMs: 500, now: () => clock.now }),
+        _confirmOpenedAt: 0, _now: () => clock.now,
         _busy: false, _drag: { dragged: false }, _confirming: false, _page: { render: () => undefined },
         _pick: () => 'sortie', _sortie: async () => { sorties++; }, _run: (step: () => Promise<void>) => step(),
     });
@@ -69,12 +68,13 @@ export function createCampaignConfirmGuardSuite(): TestSuite {
         assert.equals('', short.join(' | '));
     });
 
-    suite.test('開窗後連點「確定」10 下（每 150ms）不出征；停手 900ms 再按才 1 次', () => {
+    suite.test('開窗 0.5 秒內按「確定」不收；滿 0.5 秒按就出征 1 次，太早按不會往後延', () => {
         const r = page();
         r.act('main', 0);
-        for (let i = 0; i < 10; i++) r.act('yes', 150);
+        r.act('yes', 0); r.act('yes', 150); r.act('yes', 150); r.act('yes', 199);
         assert.equals(0, r.sorties());
-        r.act('yes', 900);
+        r.act('yes', 1);
+        r.act('yes', 0);
         assert.equals(1, r.sorties());
     });
 

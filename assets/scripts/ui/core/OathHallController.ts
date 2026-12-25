@@ -116,6 +116,8 @@ export class OathHallController {
     public lastNotice = '';
 
     private readonly _gate: ConfirmGate;
+    /** 扣酒／斷義還沒做完時不收第二次 */
+    private _busy = false;
 
     constructor(private readonly deps: OathHallDeps) {
         this._gate = new ConfirmGate({ now: deps.now ? () => deps.now!() : undefined });
@@ -174,6 +176,7 @@ export class OathHallController {
     }
 
     async formPact(): Promise<boolean> {
+        this._gate.cancel();
         const lead = this.deps.lead();
         if (!lead) { this.say(this.t('noteNeedLead')); return false; }
         if (this._selected.length === 0) { this.say(this.t('noteNeedPartner')); return false; }
@@ -195,20 +198,32 @@ export class OathHallController {
         return true;
     }
 
+    private async whileBusy<T>(step: () => Promise<T>): Promise<T> {
+        this._busy = true;
+        try {
+            return await step();
+        } finally {
+            this._busy = false;
+        }
+    }
+
     async banquet(): Promise<boolean> {
         const lead = this.deps.lead();
         if (!lead) { this.say(this.t('noteNeedLead')); return false; }
         const guest = this._selected[0];
         if (!guest) { this.say(this.t('noteNeedPartner')); return false; }
         const wine = this.currentWine();
-        if (this.deps.affinity(lead, guest) >= 100) { this.say(this.t('noteBanquetFull')); return false; }
+        if (this._busy) return false;
+        if (this.deps.affinity(lead, guest) >= 100) { this._gate.cancel(); this.say(this.t('noteBanquetFull')); return false; }
         // 會扣酒的才要確認；缺酒、已割袍直接讓規則回原因
         if (this.wineCount(wine) > 0 && !isSeveredPair(this.deps.sworn(), lead, guest)) {
             const press = this._gate.press(`banquet|${wine}|${guest}`);
             if (press === 'ignored') return false;
             if (press === 'armed') { this.say(this.t('noteBanquetConfirm', this.deps.nameOf(guest), this.wineName(wine))); return false; }
+        } else {
+            this._gate.cancel();
         }
-        const result = await this.deps.banquet(wine, lead, guest);
+        const result = await this.whileBusy(() => this.deps.banquet(wine, lead, guest));
         if (!result.ok) {
             this.say(result.reason === 'severed-pair' ? this.t('noteBanquetSevered')
                 : result.reason === 'no-wine' ? this.t('noteBanquetNoWine', this.wineName(wine))
@@ -226,13 +241,16 @@ export class OathHallController {
         if (!lead) { this.say(this.t('noteNeedLead')); return false; }
         const victim = this._selected[0];
         if (!victim) { this.say(this.t('noteNeedPartner')); return false; }
+        if (this._busy) return false;
         // 只有真的斷得了才要確認；不在同一盟約直接讓規則回原因
         if (activePactOf(this.deps.sworn(), lead)?.swornBrotherIds.includes(victim)) {
             const press = this._gate.press(`sever|${victim}`);
             if (press === 'ignored') return false;
             if (press === 'armed') { this.say(this.t('noteSeverConfirm', this.deps.nameOf(victim))); return false; }
+        } else {
+            this._gate.cancel();
         }
-        const result = await this.deps.sever(lead, victim);
+        const result = await this.whileBusy(() => this.deps.sever(lead, victim));
         if (!result.ok) {
             this.say(result.reason === 'not-sworn' ? this.t('noteSeverNotSworn') : this.t('noteFailed'));
             return false;
