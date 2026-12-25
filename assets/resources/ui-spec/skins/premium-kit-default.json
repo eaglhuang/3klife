@@ -181,6 +181,131 @@
     }
   },
   "kit": {
+    "materials": {
+      "porcelain": {
+        "atlas": "ui/porcelain/porcelain_atlas/spriteFrame",
+        "inks": {
+          "main": {
+            "color": "#FFFAF0",
+            "shadow": "#0F4256",
+            "shadowY": 2
+          },
+          "sub": {
+            "color": "#17445A",
+            "shadow": "#FFFFFF",
+            "shadowY": -2
+          },
+          "square": {
+            "color": "#17445A",
+            "shadow": "#FFFFFF",
+            "shadowY": -2
+          },
+          "capsule": {
+            "color": "#17445A",
+            "shadow": "#FFFFFF",
+            "shadowY": -2
+          },
+          "plate": {
+            "color": "#17445A",
+            "shadow": "#FFFFFF",
+            "shadowY": -2
+          }
+        },
+        "disabledInk": {
+          "color": "#5E676D",
+          "shadow": "#FFFFFF",
+          "shadowY": -2
+        },
+        "regions": {
+          "main": {
+            "border": [62, 62],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [306, 260, 304, 116],
+              "pressed": [612, 260, 304, 116],
+              "disabled": [0, 260, 304, 116]
+            }
+          },
+          "sub": {
+            "border": [44, 44],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [0, 378, 184, 116],
+              "pressed": [186, 378, 184, 116],
+              "disabled": [840, 0, 184, 116]
+            }
+          },
+          "square": {
+            "border": [42, 42],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [138, 0, 136, 136],
+              "pressed": [276, 0, 136, 136],
+              "disabled": [0, 0, 136, 136]
+            }
+          },
+          "capsule": {
+            "border": [50, 50],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [372, 378, 160, 92],
+              "pressed": [534, 378, 160, 92],
+              "disabled": [852, 138, 160, 92]
+            }
+          },
+          "plate": {
+            "border": [46, 46],
+            "pad": [12, 6, 12, 18],
+            "states": {
+              "normal": [0, 138, 424, 120],
+              "pressed": [426, 138, 424, 120],
+              "disabled": [414, 0, 424, 120]
+            }
+          }
+        }
+      },
+      "titan": {
+        "slots": {
+          "main": "premium.button.primary",
+          "sub": "premium.button.secondary",
+          "square": "premium.button.square",
+          "capsule": "premium.button.price",
+          "plate": "premium.plate.marble"
+        },
+        "inks": {
+          "main": {
+            "color": "#3D2606",
+            "shadow": "#FFF3D6",
+            "shadowY": -2
+          },
+          "sub": {
+            "color": "#FFF1C8",
+            "shadow": "#0A1C4A",
+            "shadowY": 2
+          },
+          "square": {
+            "color": "#3D2606",
+            "shadow": "#FFF3D6",
+            "shadowY": -2
+          },
+          "capsule": {
+            "color": "#FFF6DE",
+            "shadow": "#2A1606",
+            "shadowY": 2
+          },
+          "plate": {
+            "color": "#3B2410",
+            "shadow": "#FFFFFF",
+            "shadowY": -2
+          }
+        },
+        "disabledInk": {
+          "color": "#5A5A5A",
+          "shadow": "#FFFFFF",
+          "shadowY": -2
+        }
+      }
+    },
     "minTouchCssPx": 44,
     "minFontCssPx": 14,
     "textReserve": 1.5,
