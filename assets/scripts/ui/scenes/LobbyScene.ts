@@ -54,7 +54,7 @@ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId, type LobbyHallWallId } from '../core/LobbyHallScreenBinder';
 import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
 import { LobbyBackdrop } from '../core/LobbyBackdrop';
-import { sceneGambitNotice } from '../core/HallSceneGambitText';
+import { gambitReplacesTerrain, gambitReplaceTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
 import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
 import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
@@ -12080,10 +12080,31 @@ export class LobbyScene extends Component {
         const session = services().session;
         const encounter = this._currentEncounter();
         if (!encounter || isTutorialBattle(session.clearedStageIds)) return undefined;
+        const pending = session.pendingSceneGambit;
+        const terrain = encounter.battleTactic;
+        // 選保留地利：本場不判定，任務戰法留到下一場
+        if (pending && terrain && gambitReplacesTerrain(terrain, pending) && !(await this._askGambitReplacesTerrain(terrain, pending.tactic))) return undefined;
         const outcome = await session.resolvePendingSceneGambit(session.resolveLeadGeneralId(encounter.playerGeneralId));
         if (!outcome) return undefined;
         services().event.emit('SHOW_TOAST', { message: sceneGambitNotice(outcome), duration: 3 });
         return outcome.kind === 'triggered' ? outcome.tactic : undefined;
+    }
+
+    /** 任務戰法會取代本關地利時先問；true＝照帶 */
+    private _askGambitReplacesTerrain(terrain: BattleTactic, tactic: BattleTactic): Promise<boolean> {
+        const texts = gambitReplaceTexts((key) => services().i18n.t(key), terrain, tactic);
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                touch: true,
+                key: 'lobby.gambit-replaces-terrain',
+                title: texts.title,
+                body: texts.body,
+                buttons: [
+                    { label: texts.use, onClick: () => resolve(true) },
+                    { label: texts.keep, primary: true, onClick: () => resolve(false) },
+                ],
+            });
+        });
     }
 
     private _buildBattleEntryParams(battleTactic?: BattleTactic, encounter: EncounterConfig | undefined = this._currentEncounter()): IBattleEntryParams {
