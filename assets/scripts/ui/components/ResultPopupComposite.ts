@@ -137,10 +137,20 @@ function detailStyleFor(cssScale: number, theme: ThemeService | null = null): De
     };
 }
 
+/** 結算窗背後的整面遮罩：不透明深藍，戰場不露出，也不是死黑 */
+const MASK_NODE = 'ResultMask';
+const MASK_COLOR = new Color(12, 29, 64, 255);
+/** 遮罩比可見畫面大一圈，避開取整與轉向當下的尺寸落差 */
+const MASK_OVERSCAN = 1.2;
+
+/** 阿米對話框：版面原高、字到框緣的留白、卡下方與明細框的間隔（設計單位） */
+const AMI_MIN_HEIGHT = 150;
+const AMI_PAD = { x: 24, y: 16, gap: 6, below: 32 } as const;
+
 /** 舊結算卡版面尺寸（result-popup-main.json 的 Card） */
 const CLASSIC_CARD = { w: 1120, h: 944 } as const;
 /** 明細區內容離金框的距離（螢幕 CSS px）：上緣避開角花，其餘避開框線 */
-const DETAIL_INSET_CSS = { top: 16, side: 8 } as const;
+const DETAIL_INSET_CSS = { top: 16, side: 8, bottom: 14 } as const;
 
 /** 轉向後等這麼久（秒）再重建勝利版面，拖拉視窗時不會每一格都重建 */
 const VICTORY_REBUILD_DELAY_SEC = 0.12;
@@ -255,6 +265,7 @@ export class ResultPopupComposite extends CompositePanel {
         const fit = pickResultFitSize({ w: view.getVisibleSize().width, h: view.getVisibleSize().height },
             parentTf ? { w: parentTf.width, h: parentTf.height } : null);
         this.node.getComponent(UITransform)?.setContentSize(fit.w, fit.h);
+        this._coverScreen(fit);
         this._binder?.getNode('Card')?.setScale(this._cardZoom(), this._cardZoom(), 1);
         this._applyDetailArea();
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
@@ -276,8 +287,33 @@ export class ResultPopupComposite extends CompositePanel {
         // 開著時轉向：明細字級跟著卡片縮放重算
         if (this._visible) {
             this._applyReadableVerdict();
+            this._applyAmiCard();
             this._renderDetails(this._description.split('\n').slice(1));
         }
+    }
+
+    /** 整面遮罩：蓋滿可見畫面（直橫、轉向後都重畫）並吃掉點擊；排在暗幕之上、結算內容之下 */
+    private _coverScreen(size: FitSize): void {
+        let mask = this.node.getChildByName(MASK_NODE);
+        if (!mask) {
+            mask = new Node(MASK_NODE);
+            mask.layer = this.node.layer;
+            mask.addComponent(UITransform);
+            mask.addComponent(Graphics);
+            mask.addComponent(BlockInputEvents);
+            this.node.addChild(mask);
+            mask.setSiblingIndex?.((this.node.getChildByName('Overlay')?.getSiblingIndex() ?? -1) + 1);
+        }
+        mask.active = true;
+        const width = size.w * MASK_OVERSCAN;
+        const height = size.h * MASK_OVERSCAN;
+        mask.getComponent(UITransform)?.setContentSize(width, height);
+        const g = mask.getComponent(Graphics);
+        if (!g?.clear) return;
+        g.clear();
+        g.fillColor = MASK_COLOR;
+        g.rect(-width / 2, -height / 2, width, height);
+        g.fill();
     }
 
     /** 舊結算卡目前的整張縮放 */
@@ -299,12 +335,14 @@ export class ResultPopupComposite extends CompositePanel {
         if (!port || !widget || !outer) return 0;
         const top = Math.ceil(DETAIL_INSET_CSS.top / this._cardCssScale());
         const side = Math.ceil(DETAIL_INSET_CSS.side / this._cardCssScale());
+        const bottom = Math.ceil(DETAIL_INSET_CSS.bottom / this._cardCssScale());
         widget.top = top;
-        widget.bottom = widget.left = widget.right = side;
+        widget.bottom = bottom;
+        widget.left = widget.right = side;
         widget.updateAlignment?.();
         const content = port.getChildByName('Content')?.getComponent(UITransform);
         content?.setContentSize(outer.contentSize.width - side * 2, content.contentSize.height);
-        return top + side;
+        return top + bottom;
     }
 
     /** 按鈕自己的文字：略過共用材質底下的空字幕節點 */
@@ -469,7 +507,7 @@ export class ResultPopupComposite extends CompositePanel {
         for (const child of this.node.children) {
             if (child.name === VICTORY_PANEL_NODE) {
                 child.active = !classic;
-            } else if (child.name !== 'Overlay') {
+            } else if (child.name !== 'Overlay' && child.name !== MASK_NODE) {
                 child.active = classic;
             }
         }
@@ -635,23 +673,8 @@ export class ResultPopupComposite extends CompositePanel {
         if (!cardNode) return;
         const show = this._amiCard !== null;
         cardNode.active = show;
-        this._applyDetailArea();
         if (show && this._amiCard) {
-            const text = readableText(24, 30);
-            const style = (label: Label | null | undefined, string: string, color: Color, bold: boolean): void => {
-                if (!label) return;
-                label.string = string;
-                label.fontSize = text.fontSize;
-                label.lineHeight = text.lineHeight;
-                label.color = color;
-                label.isBold = bold;
-                label.enableWrapText = true;
-                label.horizontalAlign = Label.HorizontalAlign.LEFT;
-                label.verticalAlign = Label.VerticalAlign.TOP;
-                label.overflow = Label.Overflow.SHRINK;
-            };
-            style(this._binder?.getNode('AmiTagLabel')?.getComponent(Label), this._amiCard.tag, DETAIL_STYLE.headerColor, true);
-            style(this._binder?.getNode('AmiSpeechLabel')?.getComponent(Label), this._amiCard.line, DETAIL_STYLE.valueColor, false);
+            this._layoutAmiBubble(cardNode, this._amiCard.tag, this._amiCard.line);
             const avatarChar = this._binder?.getNode('AmiAvatarChar')?.getComponent(Label);
             if (avatarChar) {
                 avatarChar.string = this._amiCard.name;
@@ -663,10 +686,44 @@ export class ResultPopupComposite extends CompositePanel {
                 avatarChar.overflow = Label.Overflow.SHRINK;
                 avatarChar.color = new Color(232, 190, 96, 255);
             }
-            const retryLabel = this._binder?.getButton('BtnAmiRetry')?.node.getComponentInChildren(Label);
+            const retry = this._binder?.getButton('BtnAmiRetry')?.node;
+            const retryLabel = retry ? this._ownLabel(retry) : null;
             if (retryLabel) retryLabel.string = this._amiCard.retry;
         }
+        // 阿米卡尺寸定了才分明細區高度
+        this._applyDetailArea();
         this._binder?.getNode('Card')?.getComponent(Layout)?.updateLayout();
+    }
+
+    /**
+     * 阿米對話框：小標一行、內文換行，框高跟著字走；整張阿米卡下方留白，重打鈕不貼明細框。
+     * 字級用卡片放大後的縮放算。
+     */
+    private _layoutAmiBubble(card: Node, tag: string, line: string): void {
+        const bubble = this._binder?.getNode('AmiBubble');
+        const bubbleTf = bubble?.getComponent(UITransform);
+        const cardTf = card.getComponent(UITransform);
+        if (!bubble || !bubbleTf || !cardTf) return;
+        const layout = bubble.getComponent(Layout);
+        if (layout) layout.enabled = false;
+        const text = readableText(24, 30, this._cardCssScale());
+        const width = bubbleTf.contentSize.width;
+        const tagNode = this._binder?.getNode('AmiTagLabel') ?? null;
+        const speechNode = this._binder?.getNode('AmiSpeechLabel') ?? null;
+        const write = (node: Node | null, value: string, color: Color, bold: boolean): number => {
+            const label = node?.getComponent(Label);
+            if (label) label.enableWrapText = true;
+            return this._styleLabel(node, value, width - AMI_PAD.x * 2, text.fontSize, text.lineHeight, color, bold, Label.HorizontalAlign.LEFT);
+        };
+        const tagH = write(tagNode, tag, DETAIL_STYLE.headerColor, true);
+        const speechH = write(speechNode, line, DETAIL_STYLE.valueColor, false);
+        const height = Math.max(AMI_MIN_HEIGHT, AMI_PAD.y * 2 + tagH + AMI_PAD.gap + speechH);
+        bubbleTf.setContentSize(width, height);
+        const tagY = height / 2 - AMI_PAD.y - tagH / 2;
+        tagNode?.setPosition(0, tagY, 0);
+        speechNode?.setPosition(0, tagY - tagH / 2 - AMI_PAD.gap - speechH / 2, 0);
+        const retryH = this._binder?.getButton('BtnAmiRetry')?.node.getComponent(UITransform)?.contentSize.height ?? 0;
+        cardTf.setContentSize(cardTf.contentSize.width, Math.max(height, retryH) + AMI_PAD.below);
     }
 
     /**
@@ -1044,7 +1101,9 @@ export class ResultPopupComposite extends CompositePanel {
         for (const name of ['BtnBack', 'BtnToggleDetail']) dressResultButton(binder.getButton(name)?.node, 'secondary');
         for (const name of ['BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) dressResultButton(binder.getButton(name)?.node, 'primary');
         void dressResultPanel(binder.getNode('Card'), RESULT_POPUP_FILL.card, true, () => this._cardZoom());
-        for (const name of ['DetailScroll', 'AmiBubble']) void dressResultPanel(binder.getNode(name), RESULT_POPUP_FILL.panel, true, () => this._cardZoom());
+        void dressResultPanel(binder.getNode('DetailScroll'), RESULT_POPUP_FILL.panel, true, () => this._cardZoom());
+        // 對話框矮，九宮格角花會壓到字：只鋪底色
+        void dressResultPanel(binder.getNode('AmiBubble'), RESULT_POPUP_FILL.panel, false);
         binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this._onClickBack, this);
         binder.getButton('BtnReplay')?.node.on(Button.EventType.CLICK, this._onClickReplay, this);
         binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);

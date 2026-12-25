@@ -2,6 +2,8 @@
 /**
  * ResultScreenFit — the result boards stay inside a phone screen (375 wide upright, 844 wide on its side).
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { classicCardZoom, victoryPanelFit } from '../assets/scripts/ui/components/ResultFitSize';
 import landscape from '../assets/resources/ui-spec/layouts/result-popup-victory.json';
@@ -73,6 +75,31 @@ export function createResultScreenFitSuite(): TestSuite {
         const used = columns * (grid?.cellWidth ?? 0) + (columns - 1) * (grid?.spacingX ?? 0);
         const inner = portrait.canvas.designWidth - 2 * 24 - (card?.paddingLeft ?? 0) - (card?.paddingRight ?? 0);
         assert.isTrue(used <= inner - (panel?.paddingLeft ?? 0) - (panel?.paddingRight ?? 0));
+    });
+
+    suite.test('both boards sit on a full-screen mask that survives the victory switch and eats touches', () => {
+        const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/ResultPopupComposite.ts'), 'utf8');
+        assert.isTrue(source.includes('this._coverScreen(fit);'));
+        assert.isTrue(source.includes('mask.addComponent(BlockInputEvents);'));
+        assert.isTrue(source.includes("child.name !== MASK_NODE"));
+        assert.isTrue(source.includes('const MASK_COLOR = new Color(12, 29, 64, 255);'));
+    });
+
+    suite.test('victory: report sits above the loot, frames ignore the upright zoom, hero text is centred', () => {
+        const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/VictoryResultComposite.ts'), 'utf8');
+        assert.isTrue(source.includes("binder.getNode('lootPanel') : null"));
+        assert.isTrue(source.includes('const zoom = (): number => this.node.scale?.x || 1;'));
+        assert.isTrue(source.includes('this._groupHeroText(infoW);'));
+        const text = find(portrait.root, 'ReportText') as { widget?: { top?: number; bottom?: number } } | null;
+        assert.equals(28, text?.widget?.top);
+        assert.equals(28, text?.widget?.bottom);
+    });
+
+    suite.test('tutor bubble: flat backing, height follows the text, gap under the retry button', () => {
+        const source = readFileSync(join(__dirname, '..', 'assets/scripts/ui/components/ResultPopupComposite.ts'), 'utf8');
+        assert.isTrue(source.includes("binder.getNode('AmiBubble'), RESULT_POPUP_FILL.panel, false)"));
+        assert.isTrue(source.includes('this._layoutAmiBubble(cardNode, this._amiCard.tag, this._amiCard.line);'));
+        assert.isTrue(source.includes('Math.max(height, retryH) + AMI_PAD.below'));
     });
 
     return suite;

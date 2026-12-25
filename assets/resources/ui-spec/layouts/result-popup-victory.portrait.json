@@ -162,7 +162,7 @@
                 "name": "PoseColumn",
                 "id": "poseColumn",
                 "width": "100%",
-                "height": "15%",
+                "height": "12%",
                 "skinSlot": "popup.detail.bg",
                 "layout": {
                   "type": "horizontal",
@@ -235,7 +235,7 @@
                 "name": "CenterColumn",
                 "id": "centerColumn",
                 "width": "100%",
-                "height": "61%",
+                "height": "61.5%",
                 "layout": {
                   "type": "vertical",
                   "spacing": 10
@@ -246,22 +246,22 @@
                     "name": "ExpPanel",
                     "id": "expPanel",
                     "width": "100%",
-                    "height": "50%",
+                    "height": "51%",
                     "skinSlot": "popup.detail.bg",
                     "layout": {
                       "type": "vertical",
                       "spacing": 2,
-                      "paddingTop": 16,
-                      "paddingLeft": 2,
-                      "paddingRight": 2,
-                      "paddingBottom": 6
+                      "paddingTop": 28,
+                      "paddingLeft": 32,
+                      "paddingRight": 32,
+                      "paddingBottom": 0
                     },
                     "children": [
                       {
                         "type": "label",
                         "name": "ExpTitle",
                         "id": "sectionExp",
-                        "width": "100%",
+                        "width": "90%",
                         "height": 52,
                         "styleSlot": "result.label.section",
                         "textKey": "ui.result.victory.section.exp",
@@ -278,9 +278,9 @@
                           "startAxis": "horizontal",
                           "constraint": "fixed-col",
                           "constraintNum": 2,
-                          "cellWidth": 496,
+                          "cellWidth": 468,
                           "cellHeight": 164,
-                          "spacingX": 4,
+                          "spacingX": 0,
                           "spacingY": 8
                         },
                         "children": [
@@ -288,29 +288,29 @@
                             "type": "container",
                             "name": "ExpCell0",
                             "id": "expCell0",
-                            "width": 496,
+                            "width": 468,
                             "height": 164,
                             "layout": {
                               "type": "horizontal",
-                              "spacing": 4,
+                              "spacing": 2,
                               "alignItems": "center",
-                              "paddingLeft": 2
+                              "paddingLeft": 0
                             },
                             "children": [
                               {
                                 "type": "panel",
                                 "name": "ExpAvatarRing0",
                                 "id": "expAvatarRing0",
-                                "width": 110,
-                                "height": 110,
+                                "width": 86,
+                                "height": 86,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask0",
                                     "id": "expAvatarMask0",
-                                    "width": 98,
-                                    "height": 98,
+                                    "width": 76,
+                                    "height": 76,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -335,7 +335,7 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge0",
                                     "id": "expLvBadge0",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
@@ -358,7 +358,7 @@
                                     "type": "label",
                                     "name": "ExpMvp0",
                                     "id": "expMvp0",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
@@ -441,29 +441,29 @@
                             "type": "container",
                             "name": "ExpCell1",
                             "id": "expCell1",
-                            "width": 496,
+                            "width": 468,
                             "height": 164,
                             "layout": {
                               "type": "horizontal",
-                              "spacing": 4,
+                              "spacing": 2,
                               "alignItems": "center",
-                              "paddingLeft": 2
+                              "paddingLeft": 0
                             },
                             "children": [
                               {
                                 "type": "panel",
                                 "name": "ExpAvatarRing1",
                                 "id": "expAvatarRing1",
-                                "width": 110,
-                                "height": 110,
+                                "width": 86,
+                                "height": 86,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask1",
                                     "id": "expAvatarMask1",
-                                    "width": 98,
-                                    "height": 98,
+                                    "width": 76,
+                                    "height": 76,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -488,7 +488,7 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge1",
                                     "id": "expLvBadge1",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
@@ -511,7 +511,7 @@
                                     "type": "label",
                                     "name": "ExpMvp1",
                                     "id": "expMvp1",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
@@ -594,29 +594,29 @@
                             "type": "container",
                             "name": "ExpCell2",
                             "id": "expCell2",
-                            "width": 496,
+                            "width": 468,
                             "height": 164,
                             "layout": {
                               "type": "horizontal",
-                              "spacing": 4,
+                              "spacing": 2,
                               "alignItems": "center",
-                              "paddingLeft": 2
+                              "paddingLeft": 0
                             },
                             "children": [
                               {
                                 "type": "panel",
                                 "name": "ExpAvatarRing2",
                                 "id": "expAvatarRing2",
-                                "width": 110,
-                                "height": 110,
+                                "width": 86,
+                                "height": 86,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask2",
                                     "id": "expAvatarMask2",
-                                    "width": 98,
-                                    "height": 98,
+                                    "width": 76,
+                                    "height": 76,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -641,7 +641,7 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge2",
                                     "id": "expLvBadge2",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
@@ -664,7 +664,7 @@
                                     "type": "label",
                                     "name": "ExpMvp2",
                                     "id": "expMvp2",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
@@ -747,29 +747,29 @@
                             "type": "container",
                             "name": "ExpCell3",
                             "id": "expCell3",
-                            "width": 496,
+                            "width": 468,
                             "height": 164,
                             "layout": {
                               "type": "horizontal",
-                              "spacing": 4,
+                              "spacing": 2,
                               "alignItems": "center",
-                              "paddingLeft": 2
+                              "paddingLeft": 0
                             },
                             "children": [
                               {
                                 "type": "panel",
                                 "name": "ExpAvatarRing3",
                                 "id": "expAvatarRing3",
-                                "width": 110,
-                                "height": 110,
+                                "width": 86,
+                                "height": 86,
                                 "skinSlot": "popup.avatar.ring",
                                 "children": [
                                   {
                                     "type": "container",
                                     "name": "ExpAvatarMask3",
                                     "id": "expAvatarMask3",
-                                    "width": 98,
-                                    "height": 98,
+                                    "width": 76,
+                                    "height": 76,
                                     "widget": {
                                       "hCenter": true,
                                       "vCenter": true
@@ -794,7 +794,7 @@
                                     "type": "panel",
                                     "name": "ExpLvBadge3",
                                     "id": "expLvBadge3",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "skinSlot": "result.lv.badge",
                                     "widget": {
@@ -817,7 +817,7 @@
                                     "type": "label",
                                     "name": "ExpMvp3",
                                     "id": "expMvp3",
-                                    "width": 104,
+                                    "width": 92,
                                     "height": 46,
                                     "styleSlot": "result.label.mvp",
                                     "widget": {
@@ -905,14 +905,14 @@
                     "name": "LootPanel",
                     "id": "lootPanel",
                     "width": "100%",
-                    "height": "48%",
+                    "height": "47.7%",
                     "skinSlot": "popup.detail.bg",
                     "layout": {
                       "type": "vertical",
                       "spacing": 4,
-                      "paddingTop": 26,
-                      "paddingLeft": 22,
-                      "paddingRight": 22
+                      "paddingTop": 28,
+                      "paddingLeft": 60,
+                      "paddingRight": 60, "paddingBottom": 0
                     },
                     "children": [
                       {
@@ -941,7 +941,7 @@
                             "type": "button",
                             "name": "LootMore",
                             "id": "lootMore",
-                            "width": "58%",
+                            "width": "54%",
                             "height": "100%",
                             "skinSlot": "common.button.secondary",
                             "textKey": "ui.result.victory.loot.more",
@@ -962,7 +962,7 @@
                           "startAxis": "horizontal",
                           "constraint": "fixed-col",
                           "constraintNum": 4,
-                          "cellWidth": 230,
+                          "cellWidth": 214,
                           "cellHeight": 150,
                           "spacingX": 8,
                           "spacingY": 8
@@ -972,7 +972,7 @@
                             "type": "panel",
                             "name": "LootSlot0",
                             "id": "lootSlot0",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -993,7 +993,7 @@
                                 "type": "label",
                                 "name": "LootName0",
                                 "id": "lootName0",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1006,7 +1006,7 @@
                                 "type": "label",
                                 "name": "LootQty0",
                                 "id": "lootQty0",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1021,7 +1021,7 @@
                             "type": "panel",
                             "name": "LootSlot1",
                             "id": "lootSlot1",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1042,7 +1042,7 @@
                                 "type": "label",
                                 "name": "LootName1",
                                 "id": "lootName1",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1055,7 +1055,7 @@
                                 "type": "label",
                                 "name": "LootQty1",
                                 "id": "lootQty1",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1070,7 +1070,7 @@
                             "type": "panel",
                             "name": "LootSlot2",
                             "id": "lootSlot2",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1091,7 +1091,7 @@
                                 "type": "label",
                                 "name": "LootName2",
                                 "id": "lootName2",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1104,7 +1104,7 @@
                                 "type": "label",
                                 "name": "LootQty2",
                                 "id": "lootQty2",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1119,7 +1119,7 @@
                             "type": "panel",
                             "name": "LootSlot3",
                             "id": "lootSlot3",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1140,7 +1140,7 @@
                                 "type": "label",
                                 "name": "LootName3",
                                 "id": "lootName3",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1153,7 +1153,7 @@
                                 "type": "label",
                                 "name": "LootQty3",
                                 "id": "lootQty3",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1168,7 +1168,7 @@
                             "type": "panel",
                             "name": "LootSlot4",
                             "id": "lootSlot4",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1189,7 +1189,7 @@
                                 "type": "label",
                                 "name": "LootName4",
                                 "id": "lootName4",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1202,7 +1202,7 @@
                                 "type": "label",
                                 "name": "LootQty4",
                                 "id": "lootQty4",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1217,7 +1217,7 @@
                             "type": "panel",
                             "name": "LootSlot5",
                             "id": "lootSlot5",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1238,7 +1238,7 @@
                                 "type": "label",
                                 "name": "LootName5",
                                 "id": "lootName5",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1251,7 +1251,7 @@
                                 "type": "label",
                                 "name": "LootQty5",
                                 "id": "lootQty5",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1266,7 +1266,7 @@
                             "type": "panel",
                             "name": "LootSlot6",
                             "id": "lootSlot6",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1287,7 +1287,7 @@
                                 "type": "label",
                                 "name": "LootName6",
                                 "id": "lootName6",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1300,7 +1300,7 @@
                                 "type": "label",
                                 "name": "LootQty6",
                                 "id": "lootQty6",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1315,7 +1315,7 @@
                             "type": "panel",
                             "name": "LootSlot7",
                             "id": "lootSlot7",
-                            "width": 230,
+                            "width": 214,
                             "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
@@ -1336,7 +1336,7 @@
                                 "type": "label",
                                 "name": "LootName7",
                                 "id": "lootName7",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootName",
                                 "widget": {
@@ -1349,7 +1349,7 @@
                                 "type": "label",
                                 "name": "LootQty7",
                                 "id": "lootQty7",
-                                "width": 224,
+                                "width": 202,
                                 "height": 48,
                                 "styleSlot": "result.label.lootQty",
                                 "widget": {
@@ -1382,15 +1382,15 @@
                 "name": "PrestigePanel",
                 "id": "prestigePanel",
                 "width": "100%",
-                "height": "22%",
+                "height": "25%",
                 "skinSlot": "popup.detail.bg",
                 "layout": {
                   "type": "vertical",
                   "spacing": 4,
-                  "paddingTop": 6,
-                  "paddingBottom": 6,
-                  "paddingLeft": 16,
-                  "paddingRight": 16
+                  "paddingTop": 28,
+                  "paddingBottom": 0,
+                  "paddingLeft": 60,
+                  "paddingRight": 60
                 },
                 "children": [
                   {
@@ -1491,10 +1491,10 @@
                     "name": "ReportText",
                     "id": "reportText",
                     "widget": {
-                      "top": 6,
-                      "bottom": 6,
-                      "left": 16,
-                      "right": 16
+                      "top": 28,
+                      "bottom": 28,
+                      "left": 32,
+                      "right": 32
                     },
                     "width": "100%",
                     "height": "100%",
