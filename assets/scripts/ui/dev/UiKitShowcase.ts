@@ -36,12 +36,12 @@ const card = (id: string, extra: Partial<TallyCardView> = {}): TallyCardView => 
 const CARDS: readonly TallyCardView[] = [
     card('normal'),
     card('selected', { selected: true, rarity: 'UR', stars: 5, infuseLevel: 8, name: lit('白耳兵'), troopType: 'pikeman', artId: 'ui/tiger-tally/card-art/talisman/01' }),
-    card('good', { matchup: { kind: 'recommended', reason: lit('這一關最合適') }, rarity: 'SR', stars: 2, name: lit('先登死士'), troopType: 'archer', artId: 'ui/tiger-tally/card-art/talisman/02' }),
-    card('bad', { matchup: { kind: 'disadvantage', reason: lit('敵方槍兵剋制騎兵') }, badge: { kind: 'dot' } }),
+    card('good', { matchup: { kind: 'recommend', reason: lit('這一關最合適') }, rarity: 'SR', stars: 2, name: lit('先登死士'), troopType: 'archer', artId: 'ui/tiger-tally/card-art/talisman/02' }),
+    card('bad', { matchup: { kind: 'bad', reason: lit('敵方槍兵剋制騎兵') }, badge: { kind: 'dot' } }),
     card('locked', { state: { kind: 'locked', reason: lit('主城三級開放') } }),
     card('unowned', { ownership: { kind: 'unowned', howTo: lit('招賢館招募') }, rarity: 'UR', stars: 1, name: lit('陷陣營') }),
     card('short', { state: { kind: 'unavailable', short: lit('缺兵 200'), reason: lit('還差 200 兵') }, rarity: 'R', stars: 1, name: lit('步兵'), troopType: 'infantry', ownership: { kind: 'owned', count: 1 } }),
-    card('long', { name: lit('Tiger and Leopard Cavalry'), artId: 'no/such/art', deployed: true, matchup: { kind: 'advantage', reason: lit('Strong against enemy archers') } }),
+    card('long', { name: lit('Tiger and Leopard Cavalry'), artId: 'no/such/art', deployed: true, matchup: { kind: 'good', reason: lit('Strong against enemy archers') } }),
 ];
 
 const SCENES = ['edu_academy', 'home_nursery', 'edu_music', 'no_such_scene', 'edu_chess', 'gov_library'];

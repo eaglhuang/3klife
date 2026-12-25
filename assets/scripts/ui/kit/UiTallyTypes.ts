@@ -1,5 +1,6 @@
 // @spec-source → docs/ui-ux/ui-tally-card-interface.md (doc_other_4293) v0.2
 /** UiTallyTypes — 共用虎符卡的接口（純型別）。資料由畫面算好傳入，元件不算相剋、不篩選、不排序。 */
+import type { TallyVerdict } from '../../core/systems/TallyMatchup';
 import type { UiButtonEvent, UiEmptyView, UiText } from './UiKitTypes';
 
 /** slot＝窄版直式，四張排一列 */
@@ -17,8 +18,9 @@ export type TallyCardState =
     /** 有這張卡但現在不能用：兵不夠、糧不夠、名額滿。short 是卡上短字 */
     | { kind: 'unavailable'; short: UiText; reason: UiText };
 
+/** 直接收 TallyMatchup.judgeTallies 的判定；even 不分優劣，傳進來也不顯示 */
 export interface TallyMatchup {
-    kind: 'recommended' | 'advantage' | 'disadvantage';
+    kind: TallyVerdict;
     /** 一行原因，例如「剋制敵方騎兵」 */
     reason: UiText;
 }
