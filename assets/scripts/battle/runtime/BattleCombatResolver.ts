@@ -2,7 +2,8 @@
 import { TroopCounterAnnouncer } from '../../core/systems/TroopCounterScripts';
 import { calmAdjustedAura, calmReductionOf, furyModifiersOf } from '../../core/systems/WhiteFactorTraits';
 import { critLine, SP_FULL_LINE } from '../../core/systems/NumericalScriptLines';
-import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL, StatusEffect, TerrainType, Weather } from '../../core/config/Constants';
+import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL, StatusEffect, TERRAIN_DEFENSE_MOD, TerrainType, Weather } from '../../core/config/Constants';
+import { doubleTerrainBonus } from '../shared/OugiState';
 import { comboChanceOfLevel } from '../../core/systems/ComboAttackKin';
 import { KIN_BATTLE_CONFIG } from '../../core/systems/KinBattleConfig';
 import { KIN_LEVEL_RANK, KIN_RESCUE_CHANCE, kinRescueSplit, type KinLevel } from '../../core/systems/KinBattleEffects';
@@ -161,11 +162,18 @@ export class BattleCombatResolver {
   public getUnitAptitude(unit: TroopUnit): ResolvedAptitude {
     const state = this.context.state;
     const cell = state.getCell(unit.lane, unit.depth);
-    return resolveAptitude(battleAptitudeProfileOf(state.getGeneral(unit.faction)), {
+    const terrain = cell?.terrain ?? TerrainType.Plain;
+    const aptitude = resolveAptitude(battleAptitudeProfileOf(state.getGeneral(unit.faction)), {
       troopType: unit.type,
-      terrain: cell?.terrain ?? TerrainType.Plain,
+      terrain,
       weather: state.weather,
     });
+    return this.isRiverPlainBoosted(unit.faction, terrain) ? doubleTerrainBonus(aptitude) : aptitude;
+  }
+
+  /** 江東帝業：該陣營站在水域／平原時加成翻倍 */
+  private isRiverPlainBoosted(faction: Faction, terrain: TerrainType): boolean {
+    return (terrain === TerrainType.River || terrain === TerrainType.Plain) && !!this.context.state.ougi?.riverPlainBoost.has(faction);
   }
 
   /** 兵種 × 地形防禦倍率（步兵山地 +30%，PROG-2-0200）；沒有規則時為 1 */
@@ -174,14 +182,17 @@ export class BattleCombatResolver {
     const cell = this.context.state.getCell(unit.lane, unit.depth);
     const terrain = cell?.terrain ?? TerrainType.Plain;
     const zone = zoneDefenseMultiplier(this.context.state.getFormationZone(unit.lane, unit.depth), unit.faction);
-    return (1 + getTerrainTroopEffect(unit.type, terrain).defenseMult) * zone;
+    // 江東帝業：地形本身的防禦加成（水域 +5%）也翻倍
+    const boost = this.isRiverPlainBoosted(unit.faction, terrain) ? 1 + TERRAIN_DEFENSE_MOD[terrain] : 1;
+    return (1 + getTerrainTroopEffect(unit.type, terrain).defenseMult) * zone * boost;
   }
 
   /** 移動格數修正 = 適性等級修正 + 兵種 × 地形固定效果（PROG-2-0089） */
   public getUnitMoveDelta(unit: TroopUnit): number {
     const cell = this.context.state.getCell(unit.lane, unit.depth);
     const terrain = cell?.terrain ?? TerrainType.Plain;
-    return this.getUnitAptitude(unit).moveDelta + getTerrainTroopEffect(unit.type, terrain).moveDelta;
+    const troopMove = getTerrainTroopEffect(unit.type, terrain).moveDelta;
+    return this.getUnitAptitude(unit).moveDelta + (troopMove > 0 && this.isRiverPlainBoosted(unit.faction, terrain) ? troopMove * 2 : troopMove);
   }
 
   /** 移動力直接設值（水域 D「移動力歸 1」，PROG-2-0786）；null 表示用加減修正 */
@@ -266,6 +277,12 @@ export class BattleCombatResolver {
     }
     // 主將 HP 以整數結算（HUD 不顯示小數）；命中至少 1 點，閃避已在上方提前返回
     const damage = Math.max(1, Math.round(rawDamage));
+    // 草船借箭：遠程部隊射本陣的傷害也吸收，轉成自軍護盾
+    if (isRangedAttack(attacker.attackRange) && this.context.state.ougi?.absorbRanged.has(enemyFaction)) {
+      const receiver = this.absorbShieldReceiver(enemyFaction);
+      if (receiver) this.grantAbsorbShield(receiver, damage, svc);
+      return;
+    }
     general.takeDamage(damage);
     this.grantSp(attacker.faction, GAME_CONFIG.spPerDamagingHit, svc);
     svc.event.emit(EVENT_NAMES.GeneralDamaged, {
@@ -403,13 +420,21 @@ export class BattleCombatResolver {
       + teamAuraAccuracyDelta(this.context.state.getTeamAura(attacker.faction), attacker.type)
       // 敵方全體減益命中下降（貂蟬貂影惑心，SYS-SKILL-ULT-0004）
       + massDebuffAccuracyDelta(this.context.state.getMassDebuff(attacker.faction));
+    // 魅惑（貂蟬閉月傾城）：有機率下不了手
+    const ougi = this.context.state.ougi;
+    if (ougi?.charmed.has(attacker.id) && this.hitRandom() < ougi.charmMissChance) {
+      svc.event.emit(EVENT_NAMES.UnitAttackMissed, { attackerId: attacker.id, targetId: defender.id, hitRate: 1 - ougi.charmMissChance });
+      return;
+    }
+    // 洛神賦影：閃避提升
+    const ougiDodge = ougi?.dodge.has(defender.id) ? ougi.dodgeBonus : 0;
     // 大霧免疫（PROG-2-0584）：大霧天氣下攻擊方有此效果時命中必中，略過擲骰
     const fogGuaranteed = isFogHitGuaranteed(this.context.state.weather, attacker.factorEffects);
-    if (!fogGuaranteed && !rollHit(attackerAccuracy, this.hitRandom)) {
+    if (!fogGuaranteed && !rollHit(attackerAccuracy - ougiDodge, this.hitRandom)) {
       svc.event.emit(EVENT_NAMES.UnitAttackMissed, {
         attackerId: attacker.id,
         targetId: defender.id,
-        hitRate: hitRateOf(attackerAccuracy),
+        hitRate: hitRateOf(attackerAccuracy - ougiDodge),
       });
       this.tryTallyEvadeCounter(defender, attacker, svc);
       return;
@@ -756,6 +781,15 @@ export class BattleCombatResolver {
       if (guard.isDead()) this.onUnitKilled(guard, null, svc);
       return;
     }
+    // 弱點標記（司馬懿狼顧之相）：標記方造成的傷害提高
+    const mark = this.context.state.ougi?.marks.get(unit.id);
+    if (mark && mark.faction === attackerFaction) damage = Math.floor(damage * (1 + mark.bonus));
+    // 草船借箭：遠程部隊的攻擊被吸收，轉成挨打部隊的護盾
+    if (this.isAbsorbedRanged(unit.faction, options.attackerId)) {
+      this.emitDamageBlocked(unit, damage, attackerFaction, options.attackerId, 'invincible', svc);
+      this.grantAbsorbShield(unit, damage, svc);
+      return;
+    }
     // 生死相隨（PROG-2-10204）：致命傷害時相鄰戰友／義兄弟有機率介入，分攤一部分傷害
     if (!options.skipKinRescue) damage = this.resolveKinRescue(unit, damage, attackerFaction, options, svc);
     // 護盾吸收量（PROG-2-9437）：只給畫面決定跳字與格擋演出，不改結算
@@ -857,6 +891,28 @@ export class BattleCombatResolver {
     return rescuedDamage;
   }
 
+  private grantAbsorbShield(unit: TroopUnit, amount: number, svc: ReturnType<typeof services>): void {
+    if (!(amount > 0)) return;
+    unit.shield += amount;
+    svc.event.emit(EVENT_NAMES.ShieldGranted, { unitId: unit.id, amount, lane: unit.lane, depth: unit.depth });
+  }
+
+  /** 本陣被吸收的傷害給誰：主將部隊，沒上場時給最前排部隊 */
+  private absorbShieldReceiver(faction: Faction): TroopUnit | null {
+    const generalId = faction === Faction.Player ? this.context.getPlayerGeneralUnitId() : this.context.getEnemyGeneralUnitId();
+    const generalUnit = generalId ? this.context.state.units.get(generalId) : undefined;
+    if (generalUnit && !generalUnit.isDead() && generalUnit.faction === faction) return generalUnit;
+    const dir = faction === Faction.Player ? 1 : -1;
+    return this.getFactionUnits(faction).filter((u) => !u.isDead()).sort((a, b) => (b.depth - a.depth) * dir || a.lane - b.lane)[0] ?? null;
+  }
+
+  /** 這次攻擊是否來自遠程部隊，且守方正在吸收遠程攻擊 */
+  private isAbsorbedRanged(defender: Faction, attackerId: string | null): boolean {
+    if (!attackerId || !this.context.state.ougi?.absorbRanged.has(defender)) return false;
+    const attacker = this.context.state.units.get(attackerId);
+    return !!attacker && attacker.faction !== defender && isRangedAttack(attacker.attackRange);
+  }
+
   // ── 傷害路由判定（唯讀：不扣血、不發事件、不擲骰）；實際結算與放招前預覽（BattleSkillPreview）共用 ──
 
   /**
@@ -945,6 +1001,7 @@ export class BattleCombatResolver {
     if (confusion) {
       for (const target of confusion.targets) {
         if (selfBurstBlocksEffect(this.context.state.getSelfBurst(target.faction), StatusEffect.Stun)) continue;
+        if (this.context.state.ougi?.isControlImmune(target.id)) continue;
         svc.buff.applyBuff(target.id, StatusEffect.Stun, confusion.turns);
         target.isShieldWallActive = false;
       }
@@ -1085,6 +1142,8 @@ export class BattleCombatResolver {
         return false;
       }
     }
+    // 韜光養晦：隱匿中的主將本陣打不到
+    if (this.context.state.ougi?.stealth.has(unit.faction === Faction.Player ? Faction.Enemy : Faction.Player)) return false;
     const generalDepth = unit.faction === Faction.Player ? GAME_CONFIG.GRID_DEPTH : -1;
     const distanceToGeneral = Math.abs(generalDepth - unit.depth);
     return distanceToGeneral <= this.getEffectiveAttackRange(unit);
@@ -1092,6 +1151,8 @@ export class BattleCombatResolver {
 
   /** 攻擊者能否鎖定目標：陣營隱蔽，或目標站在掩體格且攻擊者為遠程（GRD-04，PROG-2-0593） */
   private isHiddenFromAttacker(attacker: TroopUnit, target: TroopUnit): boolean {
+    // 韜光養晦：隱匿中的單位不能被選為目標
+    if (this.context.state.ougi?.isStealthedUnit(target.id)) return true;
     // 敗逃當回合的主將化身不能被選為目標（PROG-2-9386）
     if (this.isGeneralFleeImmune(target.faction) && this.isGeneralUnit(target.id)) return true;
     if (this.isUnitHiddenFrom(attacker.faction, target)) return true;

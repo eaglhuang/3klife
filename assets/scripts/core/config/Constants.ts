@@ -252,6 +252,7 @@ export const EVENT_NAMES = {
   UnitDied:          "unit-died",
   UnitMoved:         "unit-moved",
   UnitHealed:        "unit-healed",
+  UnitRevived:       "unit-revived",   // payload: { unitId, lane, depth, faction, type, unitName }（陣亡部隊歸隊）
   GeneralDamaged:    "general-damaged",
   GeneralDamagedVisualCommitted: "general-damaged-visual-committed",
   GeneralSpChanged:  "general-sp-changed",

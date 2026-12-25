@@ -289,8 +289,9 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.isFalse(run(true), '被暈：盾牆沒開，這是「盾牆瓦解」唯一有實質效果的地方（敵方戰鬥階段不加倍防禦）');
     });
 
-    suite.test('張飛奧義槽 2／3／4／5〔待裁決〕：說明各不相同，但實際都會先對敵方全體掛暈眩 1 回合（與說明不符，因為共用 zhang-fei-roar）', () => {
-        for (const ultimateId of ['ult-zhang-fei-2', 'ult-zhang-fei-3', 'ult-zhang-fei-4', 'ult-zhang-fei-5']) {
+    suite.test('張飛奧義槽 2／4〔待裁決〕：說明各不相同，但實際都會先對敵方全體掛暈眩 1 回合（與說明不符，因為共用 zhang-fei-roar）', () => {
+        // 槽 3／5 已改成照文字結算（tests/UltimateTextEffects.test.ts）
+        for (const ultimateId of ['ult-zhang-fei-2', 'ult-zhang-fei-4']) {
             const ctrl = setup('zhang-fei', 5);
             bigBoard(ctrl);
             assert.isTrue(cast(ctrl, ultimateId), ultimateId);
@@ -409,18 +410,12 @@ export function createUltimateEffectAuditSuite(): TestSuite {
         assert.isTrue(lost('e-a') < 5000 * 0.05, '單目標損血量級為一次結算');
     });
 
-    suite.test('呂布第 5 槽天下無雙〔待裁決〕：說明「單一目標最大 HP 80% 純傷害」，實際與第 1 槽方天畫戟的傷害完全相同，沒有 80% 最大 HP 效果', () => {
-        const damageOf = (ultimateId: string): number => {
-            const ctrl = setup('lu-bu', 5);
-            ctrl.state.addUnit(bait('mine', 2, 0));
-            ctrl.state.addUnit(foe('e-a', TroopType.Infantry, 2, 4, 5000));
-            assert.isTrue(cast(ctrl, ultimateId), ultimateId);
-            return 5000 - hpOf(ctrl, 'e-a');
-        };
-        const slot1 = damageOf('ult-lu-bu-1');
-        const slot5 = damageOf('ult-lu-bu-5');
-        assert.equals(slot1, slot5, '兩槽同一個 lu-bu-rampage，傷害一樣');
-        assert.isTrue(slot5 < 5000 * 0.8, '遠低於最大 HP 的 80%（4000）');
+    suite.test('呂布第 5 槽天下無雙：照說明對單一目標造成最大 HP 80% 純傷害，不再與第 1 槽相同', () => {
+        const ctrl = setup('lu-bu', 5);
+        ctrl.state.addUnit(bait('mine', 2, 0));
+        ctrl.state.addUnit(foe('e-a', TroopType.Infantry, 2, 4, 5000));
+        assert.isTrue(cast(ctrl, 'ult-lu-bu-5'));
+        assert.equals(4000, 5000 - hpOf(ctrl, 'e-a'));
     });
 
     return suite;

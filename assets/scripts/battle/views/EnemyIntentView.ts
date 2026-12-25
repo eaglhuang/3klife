@@ -54,6 +54,10 @@ export class EnemyIntentView {
                 if (!data) this._loggedTurn = 0;
                 this._render();
             }),
+            // 諸葛亮・錦囊妙計：放完當下就重估並亮出預告
+            events.on(EVENT_NAMES.GeneralSkillUsed, (data: { faction?: Faction; ultimateId?: string }) => {
+                if (data?.faction === Faction.Player && data.ultimateId === 'ult-zhuge-liang-1') this._getCtrl()?.publishEnemyIntent();
+            }),
             events.on(EVENT_NAMES.BattleEnded, () => { this._planned = null; this._render(); }),
         );
         // 測試可能傳入沒有 on／off 的假節點，用可選呼叫保護
@@ -124,7 +128,8 @@ export class EnemyIntentView {
         const planned = this._planned;
         const general = ctrl?.state.getGeneral(Faction.Player);
         // 視野受限（夜襲）的關卡看不到敵方後排，不預告
-        if (!ctrl || !planned || !general || ctrl.state.visionRadius !== null) return '';
+        const revealed = !!ctrl?.state.ougi.revealIntent.has(Faction.Player);
+        if (!ctrl || !planned || !general || (ctrl.state.visionRadius !== null && !revealed)) return '';
         const staff = services().session.getSortieSupportSummary(general.id).strategist;
         const advisor = pickEnemyIntentAdvisor([
             { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int },
@@ -139,11 +144,15 @@ export class EnemyIntentView {
         const forecast = forecastEnemyLanes({
             plannedLanes: planned.lanes,
             candidateLanes,
-            advisorInt: advisor.int,
+            advisorInt: revealed ? this._config.master.minInt : advisor.int,
             turn: planned.turn,
             salt: ctrl.state.getGeneral(Faction.Enemy)?.id ?? '',
         }, this._config);
         this._shortText = enemyIntentShortText(forecast, battleTr);
+        if (revealed && forecast.lanes.length > 0) {
+            const names = forecast.lanes.map((lane) => battleTr('battle.lane.label', '第 {0} 路', lane + 1)).join(battleTr('battle.lane.join', '、'));
+            return battleTr('battle.intent.ougi', '錦囊妙計：敵軍下回合出兵看{0}（仍可能改手）', names);
+        }
         return enemyIntentText(forecast, advisor.name, battleTr);
     }
 

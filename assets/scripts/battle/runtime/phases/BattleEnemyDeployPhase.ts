@@ -53,9 +53,12 @@ export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseCon
   const decisions = context.enemyAi.decideDeploy(context.state, deployBudget, deployCount, { meetPlayerLane });
   const spawnedLanes: number[] = [];
   const deployDepth = GAME_CONFIG.GRID_DEPTH - 1;
-  if (!context.tutorialBattle) summonBossGuard(context, deployDepth);
+  // 奧義限增援（江東帝業）：本回合最多一隊，親衛隊與守城補兵也先停
+  const limited = !context.tutorialBattle && !!context.state.ougi?.reinforceLimit.has(Faction.Enemy);
+  if (!context.tutorialBattle && !limited) summonBossGuard(context, deployDepth);
 
   for (const decision of decisions) {
+    if (limited && spawnedLanes.length >= 1) break;
     if (context.state.getCell(decision.lane, deployDepth)?.occupantId) continue;
     if (context.isCellMovementBlocked(decision.lane, deployDepth)) continue;
 
@@ -63,7 +66,7 @@ export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseCon
     context.turnManager.enemyFood = Math.max(0, context.turnManager.enemyFood - TROOP_DEPLOY_COST[decision.type]);
     spawnedLanes.push(decision.lane);
   }
-  reinforceDefenseEngineers(context, deployDepth);
+  if (!limited) reinforceDefenseEngineers(context, deployDepth);
   // 教學引導：告訴新玩家敵軍從哪一路來、要在同一路正面迎擊（PROG-2-9340）
   if (context.tutorialBattle && spawnedLanes.length > 0) context.guide?.(tutorialEnemyLaneHintLine(spawnedLanes, context.tr));
   // 教學引導：敵軍所在的路上我方一隊都沒有，就提醒補防。敵軍出兵後、玩家下一次部署前就跳，還來得及攔（PROG-2-9349）
