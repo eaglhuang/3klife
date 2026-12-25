@@ -4,10 +4,11 @@
  *
  * 只負責排版與觸碰；資料由 SortieSetupController.rosterStripCells() 給，窗口計算在 SortieRosterStripWindow（純函式）。
  * 節點數與名冊人數無關：捲動時只換掉池中節點的資料，不新建節點（§15-13）。
- * 不可出戰者頭像灰階；點了回傳 id 與 false，由呼叫端顯示原因（§10.2）。
+ * 不可出戰者頭像變淡；點了回傳 id 與 false，由呼叫端顯示原因（§10.2）。
  */
-import { Color, Graphics, Label, Node, Sprite, UITransform, Vec3, EventTouch } from 'cc';
-import { loadGeneralAvatar, generalGenderOf } from './GeneralAvatarLoader';
+import { Color, Graphics, Label, Node, UIOpacity, UITransform, Vec3, EventTouch } from 'cc';
+import { GeneralArtView } from '../components/GeneralArtView';
+import { generalGenderOf } from './GeneralAvatarLoader';
 import { computeStripWindow, clampStripScroll, stripFrameRgb } from './SortieRosterStripWindow';
 import type { SortiePickStripCell } from './SortieSetupController';
 import { peekOrientation } from './OrientationManager';
@@ -17,8 +18,8 @@ const CELL_WIDTH = 188;
 const CELL_HEIGHT = 290;
 const CELL_GAP = 12;
 const AVATAR_SIZE = 164;
-const GRAY = new Color(110, 110, 110, 255);
-const WHITE = new Color(255, 255, 255, 255);
+/** 不可選的人頭像變淡 */
+const DIM_OPACITY = 110;
 /** 頭像列墊在白大理石上，名字用深色 */
 const NAME_COLOR = new Color(44, 38, 34, 255);
 const EFFECT_COLOR = new Color(24, 120, 70, 255);
@@ -40,7 +41,8 @@ const SUB_Y = -110;
 
 interface StripCellNode {
     root: Node;
-    avatar: Sprite;
+    avatar: GeneralArtView;
+    dim: UIOpacity;
     /** 性別框（單一 Graphics，只在顏色改變時重畫，不為每格建圖） */
     frame: Graphics;
     /** 框目前的顏色鍵（r,g,b），相同就不重畫 */
@@ -103,7 +105,7 @@ export class SortieRosterStrip {
     releaseAvatars(): void {
         this._cancelHold();
         for (const cell of this._pool) {
-            cell.avatar.spriteFrame = null;
+            cell.avatar.clear();
             cell.frame.clear();
             cell.frameKey = '';
             cell.boundId = null;
@@ -149,11 +151,10 @@ export class SortieRosterStrip {
         cell.badge.color = NEW_COLOR;
         cell.sub.string = data.subText;
         cell.sub.color = data.pickable || data.selected ? EFFECT_COLOR : REASON_COLOR;
-        cell.avatar.color = data.pickable || data.selected ? WHITE : GRAY;
+        cell.dim.opacity = data.pickable || data.selected ? 255 : DIM_OPACITY;
         if (cell.selected !== data.selected) { cell.selected = data.selected; this._paintFrame(cell, cell.gender); }
         if (cell.boundId === data.id) return;
         cell.boundId = data.id;
-        cell.avatar.spriteFrame = null;
         const id = data.id;
         // 先畫預設（男）框，查到性別再換；性別查詢走快取的索引，不重複讀檔
         cell.gender = undefined;
@@ -163,9 +164,7 @@ export class SortieRosterStrip {
             cell.gender = gender;
             this._paintFrame(cell, gender);
         }).catch(() => undefined);
-        void loadGeneralAvatar(id).then((frame) => {
-            if (frame && cell.boundId === id) cell.avatar.spriteFrame = frame;
-        });
+        void cell.avatar.show(id, 'avatar');
     }
 
     private _paintFrame(cell: StripCellNode, gender: string | undefined): void {
@@ -193,8 +192,8 @@ export class SortieRosterStrip {
         avatarNode.addComponent(UITransform).setContentSize(AVATAR_SIZE, AVATAR_SIZE);
         avatarNode.setPosition(new Vec3(0, AVATAR_Y, 0));
         avatarNode.parent = root;
-        const avatar = avatarNode.addComponent(Sprite);
-        avatar.sizeMode = Sprite.SizeMode.CUSTOM;
+        const avatar = avatarNode.addComponent(GeneralArtView);
+        const dim = avatarNode.addComponent(UIOpacity);
 
         const frameNode = new Node('Frame');
         frameNode.layer = root.layer;
@@ -211,7 +210,7 @@ export class SortieRosterStrip {
         sub.overflow = Label.Overflow.SHRINK;
         name.overflow = Label.Overflow.SHRINK;
 
-        return { root, avatar, frame, frameKey: '', name, badge, sub, boundId: null, selected: false, gender: undefined };
+        return { root, avatar, dim, frame, frameKey: '', name, badge, sub, boundId: null, selected: false, gender: undefined };
     }
 
     private _label(parent: Node, name: string, size: number, x: number, y: number): Label {

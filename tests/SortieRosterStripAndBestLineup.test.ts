@@ -158,7 +158,7 @@ export function createSortieRosterStripSuite(): TestSuite {
 
     suite.test('底列頭像為 Sprite 元件、不留文字頭像節點，性別框重用單一 Graphics（PROG-2-11947）', () => {
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/SortieRosterStrip.ts'), 'utf8');
-        assert.isTrue(src.includes('avatarNode.addComponent(Sprite)'));
+        assert.isTrue(src.includes('avatarNode.addComponent(GeneralArtView)'));
         assert.isTrue(src.includes('addComponent(Graphics)'));
         assert.isTrue(src.includes('generalGenderOf'));
     });

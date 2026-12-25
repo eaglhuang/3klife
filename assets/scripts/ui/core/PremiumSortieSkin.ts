@@ -4,12 +4,12 @@
  * 只管外觀：版位全在 sortie-setup-main(.portrait).json，按鈕事件與文字仍是原本的節點。可重複呼叫。
  */
 import { Button, Color, Graphics, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget } from 'cc';
+import { GeneralArtView } from '../components/GeneralArtView';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { PremiumKit } from '../components/PremiumKit';
 import { PremiumPlaque } from '../components/PremiumPlaque';
 import { services } from '../../core/managers/ServiceLoader';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
-import { loadGeneralAvatar, loadGeneralBust } from './GeneralAvatarLoader';
 import { currentScreenCssScale } from './ReadableText';
 import { dressMarblePanel } from './MarblePanelSkin';
 import { dressPremiumFrame, dressPremiumPlate, hidePremiumBackground } from './PremiumPageSkin';
@@ -109,9 +109,14 @@ async function setArt(slot: Node | null | undefined, key: string, load: () => Pr
     art.setPosition(0, (height - box.height) / 2, 0);
 }
 
-/** 主將圖：只用共用讀取器給的半身圖，沒有就用頭像；不在這裡裁圖或另外找圖 */
-async function loadLeadArt(id: string): Promise<SpriteFrame | null> {
-    return (await loadGeneralBust(id)) ?? loadGeneralAvatar(id);
+/** 武將圖一律走全遊戲共用的 GeneralArtView（缺圖時它會顯示寫名字的暫代像） */
+async function showGeneral(slot: Node | null | undefined, id: string, kind: 'bust' | 'avatar'): Promise<void> {
+    if (!slot) return;
+    const holder = childOf(slot, 'General');
+    holder.getComponent(UITransform)!.setContentSize(slot.getComponent(UITransform)!.width, slot.getComponent(UITransform)!.height);
+    const view = holder.getComponent(GeneralArtView) ?? holder.addComponent(GeneralArtView);
+    if (id) await view.show(id, kind);
+    else view.clear();
 }
 
 function childOf(parent: Node, name: string): Node {
@@ -419,14 +424,13 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
     if (name && leadStats) name.string = leadStats.name;
     const card = binder.getNode('sortieCard');
     const jobs: Promise<void>[] = AVATAR_SLOTS.map(([slot, who]) => {
-        const id = avatars[who] ?? '';
-        return setArt(binder.getNode(slot), id, () => loadGeneralAvatar(id));
+        return showGeneral(binder.getNode(slot), avatars[who] ?? '', 'avatar');
     });
     for (const [slotId, who] of PORTRAIT_SLOTS) {
         const slot = binder.getNode(slotId);
         if (!slot) continue;
         const id = avatars[who] ?? '';
-        jobs.push(setArt(slot, id, () => loadLeadArt(id)));
+        jobs.push(showGeneral(slot, id, 'bust'));
         dressPortraitSlot(slot);
         dressSwapMark(slot, id !== '');
     }
