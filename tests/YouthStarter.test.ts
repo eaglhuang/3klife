@@ -69,7 +69,7 @@ export function createYouthStarterSuite(): TestSuite {
         const adult = adultOf('zhao-yun');
         const snapshot = JSON.stringify(adult);
         const youth = buildStarterYouth(adult);
-        const ratio = youthRatioAt(youth.age);
+        const ratio = youthRatioAt(youth.age!);
         assert.equals(Math.round(adult.str! * ratio), youth.str);
         assert.equals(youth.str, youth.stats!.str);
         assert.isTrue(youth.str! < adult.str!);
