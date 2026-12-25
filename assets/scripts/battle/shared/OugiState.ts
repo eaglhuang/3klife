@@ -40,6 +40,10 @@ export class OugiState {
     public readonly revealIntent = new Map<Faction, number>();
     /** 沉默：陣營 → 剩餘回合；主將與副將放不出奧義和戰法 */
     public readonly silenced = new Map<Faction, number>();
+    /** 不吃火傷：陣營 → 剩餘回合 */
+    public readonly fireproof = new Map<Faction, number>();
+    /** 本場忠誠度下降：陣營 → 點數（只影響拒令判定，不寫存檔） */
+    public readonly loyaltyDrop = new Map<Faction, number>();
     /** 全場水域：原地形備份 */
     public water: { turnsLeft: number; original: Map<string, TerrainType> } | null = null;
 
@@ -65,6 +69,8 @@ export class OugiState {
         this.absorbRanged.clear();
         this.revealIntent.clear();
         this.silenced.clear();
+        this.fireproof.clear();
+        this.loyaltyDrop.clear();
         this.water = null;
     }
 }

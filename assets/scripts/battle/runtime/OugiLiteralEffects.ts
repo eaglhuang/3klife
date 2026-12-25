@@ -33,6 +33,8 @@ export const OUGI_LITERAL_PARAMS = {
     chainJumps: 5, chainMult: 0.6,
     markBonus: 0.3, markTurns: 2,
     selfBoostTurns: { 'ult-lu-bu-3': 2, 'ult-guan-yu-5': 3 } as Readonly<Record<string, number>>,
+    loyaltyDrop: 10,
+    fireproofTurns: 3,
     firstStrikeBonus: 0.5,
     revealTurns: 2,
     /** 每打一下最多扣目標最大兵力的幾成；大範圍與多段的招不封頂會一次清場 */
@@ -118,6 +120,7 @@ const zhangFei1: OugiEffect = (i) => {
     const deltas: OugiDelta[] = [];
     for (const unit of front) {
         retreat(i, unit, L.roarPush);
+        unit.isShieldWallActive = false;
         buff(i, unit, StatusEffect.Stun, 1, deltas);
     }
     return done(i, deltas, ['roar']);
@@ -192,18 +195,24 @@ const guoJia4: OugiEffect = (i) => {
     return strikeAll(i, foes.filter((u) => u.depth * dir === rear), 1, 'rear');
 };
 
-const guoJia5: OugiEffect = (i) => { i.state.ougi.revealIntent.set(i.faction, L.revealTurns); return textOnly(i); };
-
-const simaYi4: OugiEffect = (i) => {
-    for (const unit of foesOf(i)) { unit.shield = 0; if (unit.morale > 0) clearMorale(unit); }
-    return textOnly(i);
+const campfire = burn(() => L.campfirePct, () => L.campfireTurns);
+const zhugeLiang3: OugiEffect = (i) => {
+    const result = campfire(i);
+    if (result.applied) i.state.ougi.fireproof.set(i.faction, guardTurns(i, L.fireproofTurns));
+    return result;
 };
 
-const sunQuan1: OugiEffect = (i) => {
-    const target = byDistance(i, foesOf(i))[0];
-    if (!target) return noTarget(i);
-    i.state.ougi.marks.set(target.id, { faction: i.faction, bonus: L.markBonus, turnsLeft: guardTurns(i, L.markTurns) });
-    return done(i, [{ unitUid: target.id, notes: 'mark' }], ['mark']);
+/** 使用者 2026-12-25 裁定：保留原本的傷害，再補上文字寫的效果（傷害走共用戰法，這裡只做補上的部分） */
+export const OUGI_ADDED_EFFECTS: Readonly<Record<string, (i: OugiEffectInput) => void>> = {
+    // 精力回復由共用戰法做，這裡只補疾行
+    'ult-cao-cao-4': (i) => echo(i, 3, hasteAllies),
+    'ult-lu-bu-3': (i) => { selfBoost(i); i.state.ougi.loyaltyDrop.set(i.faction, L.loyaltyDrop); },
+    'ult-guo-jia-5': (i) => { i.state.ougi.revealIntent.set(i.faction, L.revealTurns); },
+    'ult-sima-yi-4': (i) => { for (const unit of foesOf(i)) { unit.shield = 0; if (unit.morale > 0) clearMorale(unit); } },
+    'ult-sun-quan-1': (i) => {
+        const target = byDistance(i, foesOf(i))[0];
+        if (target) i.state.ougi.marks.set(target.id, { faction: i.faction, bonus: L.markBonus, turnsLeft: guardTurns(i, L.markTurns) });
+    },
 };
 
 export const OUGI_LITERAL_EFFECTS: Readonly<Record<string, OugiEffect>> = {
@@ -212,19 +221,14 @@ export const OUGI_LITERAL_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-guan-yu-5': selfBoost,
     'ult-lu-bu-1': luBu1,
     'ult-lu-bu-2': luBu2,
-    'ult-lu-bu-3': selfBoost,
     'ult-lu-bu-4': luBu4,
     'ult-zhang-fei-1': zhangFei1,
     'ult-zhao-yun-3': zhaoYun3,
-    'ult-zhuge-liang-3': burn(() => L.campfirePct, () => L.campfireTurns),
+    'ult-zhuge-liang-3': zhugeLiang3,
     'ult-zhuge-liang-5': zhugeLiang5,
-    'ult-cao-cao-4': withHaste,
     'ult-cao-zhi-4': caoZhi4,
     'ult-cao-zhi-5': caoZhi5,
     'ult-guo-jia-4': guoJia4,
-    'ult-guo-jia-5': guoJia5,
-    'ult-sima-yi-4': simaYi4,
-    'ult-sun-quan-1': sunQuan1,
     'ult-zhou-yu-1': burn(() => L.brandPct, () => L.brandTurns),
     'ult-zhou-yu-3': zhouYu3,
     'ult-zhou-yu-4': withHaste,
@@ -241,8 +245,6 @@ export const OUGI_LITERAL_EFFECTS: Readonly<Record<string, OugiEffect>> = {
     'ult-zhang-fei-4': textOnly,
     'ult-diao-chan-3': textOnly,
     'ult-cao-zhi-3': textOnly,
-    'ult-guo-jia-2': textOnly,
-    'ult-guo-jia-3': textOnly,
     'ult-sima-yi-5': textOnly,
     'ult-sun-quan-2': textOnly,
     'ult-liu-bei-1': textOnly,

@@ -20,7 +20,7 @@ import type { BattleState } from '../models/BattleState';
 import { selectSingleTarget } from '../shared/SingleExecute';
 import { countDown } from '../shared/OugiState';
 import { clearMorale, shiftMorale } from '../shared/Morale';
-import { OUGI_LITERAL_EFFECTS } from './OugiLiteralEffects';
+import { OUGI_ADDED_EFFECTS, OUGI_LITERAL_EFFECTS } from './OugiLiteralEffects';
 
 export const OUGI_PARAMS = {
     luBuPurePct: 0.8,
@@ -219,6 +219,7 @@ function removeStrongest(i: OugiEffectInput, ambush = false): void {
 
 /** 對方主將以外的全部部隊各扣最大兵力比例 */
 export function burnAll(i: OugiEffectInput, pct: number): void {
+    if (i.state.ougi.fireproof.has(opponentOf(i.faction))) return;
     for (const unit of foesOf(i)) {
         if (unit.id !== i.enemyGeneralUnitId) hit(i, unit, Math.floor(unit.getEffectiveMaxHp() * pct), []);
     }
@@ -652,6 +653,11 @@ export function ougiTextEffectOf(ultimateId: string | null | undefined): OugiEff
     return (ultimateId && (OUGI_TEXT_EFFECTS[ultimateId] ?? OUGI_LITERAL_EFFECTS[ultimateId])) || null;
 }
 
+/** 保留共用戰法的傷害，另外補上文字寫的效果 */
+export function ougiAddedEffectOf(ultimateId: string | null | undefined): ((i: OugiEffectInput) => void) | null {
+    return (ultimateId && OUGI_ADDED_EFFECTS[ultimateId]) || null;
+}
+
 /** 對方若備好「無效化」，這次群體技能就被看破（用掉一次）；回傳看破的結果，沒有則 null */
 export function consumeOugiNullify(state: BattleState, casterFaction: Faction, request: BattleSkillRequest): SkillExecutionResult | null {
     const defender = opponentOf(casterFaction);
@@ -695,6 +701,7 @@ export function tickOugiEffects(state: BattleState, damage: (target: TroopUnit, 
         if (mark.turnsLeft <= 0) ougi.marks.delete(unitId);
     }
     countDown(ougi.silenced);
+    countDown(ougi.fireproof);
     countDown(ougi.charmed);
     countDown(ougi.dodge);
     countDown(ougi.riverPlainBoost);

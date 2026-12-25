@@ -1,0 +1,166 @@
+{
+  "task": "ougi-explain-card-1225b",
+  "requests": [
+    {
+      "key": "battle.explain.mark.acc_down",
+      "zhTW": "命中下降",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.acc_up",
+      "zhTW": "命中提升",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.atk_down",
+      "zhTW": "攻擊下降",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.atk_up",
+      "zhTW": "攻擊提升",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.cleanse",
+      "zhTW": "解除異常",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.dazed",
+      "zhTW": "失神",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.def_up",
+      "zhTW": "防禦提升",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.mark.fireproof",
+      "zhTW": "不怕火",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.acc_down",
+      "zhTW": "敵命中 -{0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.acc_up",
+      "zhTW": "命中 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.atk_def_up",
+      "zhTW": "攻防 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.atk_down",
+      "zhTW": "敵攻擊 -{0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.atk_up",
+      "zhTW": "攻擊 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.burn",
+      "zhTW": "每回合 {0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.cap",
+      "zhTW": "每支最多 {0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.crit",
+      "zhTW": "必定暴擊",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.def_up",
+      "zhTW": "防禦 +{0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.each",
+      "zhTW": "每支各打 1 下",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    },
+    {
+      "key": "battle.explain.power.hits",
+      "zhTW": "連打 {0} 下",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.morale",
+      "zhTW": "士氣 +{0}",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.shield",
+      "zhTW": "護盾 {0}%",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.silence",
+      "zhTW": "敵將沉默 {0} 回合",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡；{0}=數值"
+    },
+    {
+      "key": "battle.explain.power.vitality",
+      "zhTW": "精力回復",
+      "screen": "sortie",
+      "maxWidth": 10,
+      "note": "招式解說卡"
+    }
+  ]
+}
