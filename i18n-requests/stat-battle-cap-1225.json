@@ -2,11 +2,11 @@
   "task": "stat-battle-cap-1225",
   "requests": [
     {
-      "key": "ui.general.stat.battle_cap",
-      "zhTW": "戰場上限 {0}",
-      "screen": "general",
-      "maxWidth": 12,
-      "note": "武將五維實力值超過戰場上限（362）時，數字旁的小字。數值是練出來的真實值，戰場只用到上限。{0}＝上限數字。"
+      "key": "ui.general.stat.battle_cap_note",
+      "zhTW": "* 超過戰場上限 {0}",
+      "screen": "general-list",
+      "maxWidth": 20,
+      "note": "武將名冊底部說明，名冊有人超過戰場上限才顯示；{0} 為戰場上限數字（362）。程式有中文備援。"
     }
   ]
 }
