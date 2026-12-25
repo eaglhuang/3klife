@@ -20,7 +20,30 @@ StepMod.applyAcademyStep = (input: any, payload: any): any => {
     if (x) { res = res.filter((e) => e.exam !== x.exam); res.push(x); }
     return out;
 };
+const KEYS0 = ['str', 'lea', 'int', 'pol', 'cha'];
 const n = Number(process.argv[2] ?? 1000);
+// SCHOOL=YOUZHOU|JIANGDONG|LUOYANG|LONGZHONG：把模擬器用的潁川機關換成該校機關與 academyId（遊戲畫面目前只開潁川，屬推演）
+const school = process.env.SCHOOL ?? '';
+let mentors: string | undefined;
+if (school) {
+    const Y = require('../../assets/scripts/core/systems/nurture/YingchuanAcademy').YINGCHUAN_GIMMICK;
+    const file = school[0] + school.slice(1).toLowerCase() + 'Gimmick';
+    const G = require(`../../assets/scripts/core/systems/nurture/${file}`)[`${school}_GIMMICK`];
+    for (const key of Object.keys(Y)) delete Y[key];
+    Object.assign(Y, G);
+    Y.blockingInteraction ??= () => null;
+    const Engine = require('../../assets/scripts/core/systems/nurture/AcademyTrainingEngine');
+    const create = Engine.createAcademySnapshot;
+    const types = require('../../assets/scripts/core/systems/nurture/AcademyTypes');
+    const id = types.AcademyId[school];
+    Object.defineProperty(Engine, 'createAcademySnapshot', { value: (adm: any, g: any) => create({ ...adm, academyId: id }, g), configurable: true });
+    // 教官：照該校五維偏重加權分數取武將表前三名（潁川預設的荀彧、郭嘉、陳群偏智政）
+    const bias = types.ACADEMY_STAT_BIAS_PCT[id];
+    const list = require('../../assets/resources/data/generals.json');
+    mentors = [...list].filter((x: any) => KEYS0.every((k) => x[k] > 0))
+        .sort((a: any, b: any) => KEYS0.reduce((t, k) => t + ((bias[k] ?? 0)) * (b[k] - a[k]), 0)).slice(0, 3).map((x: any) => x.id).join(',');
+    process.stdout.write(`${school} 教官 ${mentors}\n`);
+}
 // REAL=1：只跑「挑畫面顯示收益最高」與對照「平均練」，兩者都是精力低於 50 就休息
 const real = process.env.REAL === '1';
 let pickShown = false;
@@ -34,7 +57,7 @@ for (const [name, policy, restMood] of POLICIES) {
     const acc: Record<string, { n: number; win: number; draw: number; me: number; rv: number }> = {}; const schools = new Set<string>();
     for (let i = 0; i < n; i += 1) {
         res = [];
-        runOne({ ...DEFAULT_OPTIONS, seed: 'base', restMood, ...(real ? { restEnergy: 50 } : {}) }, i, policy);
+        runOne({ ...DEFAULT_OPTIONS, seed: 'base', restMood, ...(mentors ? { mentors } : {}), ...(real ? { restEnergy: 50 } : {}) }, i, policy);
         for (const e of res) {
             schools.add(e.schoolId);
             const a = (acc[e.exam] ??= { n: 0, win: 0, draw: 0, me: 0, rv: 0 });
