@@ -45,7 +45,7 @@
     },
     {
       "key": "life.routine.rt_child_02.noon",
-      "zhTW": "由大人帶進酒館角落用午膳",
+      "zhTW": "由大人帶進酒樓角落用午膳",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：幼年・貪吃作息的中午活動。敘述句、非台詞。"
@@ -255,7 +255,7 @@
     },
     {
       "key": "life.routine.rt_prime_02.noon",
-      "zhTW": "直奔酒館點招牌肉菜",
+      "zhTW": "直奔酒樓點招牌肉菜",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：壯年・貪吃作息的中午活動。敘述句、非台詞。"
@@ -311,7 +311,7 @@
     },
     {
       "key": "life.routine.rt_prime_03.alt",
-      "zhTW": "改在酒館大設宴席風光慶祝",
+      "zhTW": "改在酒樓大設宴席風光慶祝",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：壯年・愛面子作息遇到「剛結拜」時的改道活動。敘述句、非台詞。"
@@ -360,7 +360,7 @@
     },
     {
       "key": "life.routine.rt_elder_02.noon",
-      "zhTW": "酒館慢用軟爛湯麵",
+      "zhTW": "酒樓慢用軟爛湯麵",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：老年・貪吃作息的中午活動。敘述句、非台詞。"

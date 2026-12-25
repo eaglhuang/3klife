@@ -1,5 +1,10 @@
 {
   "ui.reward.title.makeup": "ログイン補填",
   "ui.reward.source.makeup": "受け取り漏れのログイン報酬",
-  "ui.reward.source.merged_makeup": "受け取り漏れの報酬も含まれます"
+  "ui.reward.source.merged_makeup": "受け取り漏れの報酬も含まれます",
+  "ui.reward.item.skill_levels": "Lv{0}→Lv{1}",
+  "ui.reward.item.product_count": "×{0}",
+  "ui.reward.item.product": "アイテム",
+  "ui.reward.title.practice": "稽古の成果",
+  "ui.reward.source.practice": "今回の稽古の収穫"
 }
