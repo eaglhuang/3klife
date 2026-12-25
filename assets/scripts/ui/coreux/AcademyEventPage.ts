@@ -25,8 +25,18 @@ export class AcademyEventPage {
         return this._view !== null;
     }
 
-    /** 顯示或更新畫面；父節點銷毀後會重建 */
-    public render(parent: Node, view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void, bringToFront?: (node: Node) => void): void {
+    /** 顯示或更新畫面；父節點銷毀後會重建。回傳 false＝頁面建不出來或沒打開，呼叫端要留舊的選項鈕 */
+    public render(parent: Node, view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void, bringToFront?: (node: Node) => void): boolean {
+        try {
+            return this._show(parent, view, onAction, bringToFront);
+        } catch (error) {
+            console.error('[AcademyEventPage] 事件頁畫不出來，改用舊選項鈕', error);
+            this.hide();
+            return false;
+        }
+    }
+
+    private _show(parent: Node, view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void, bringToFront?: (node: Node) => void): boolean {
         this._onAction = onAction;
         this._view = view;
         if (!this._page || this._page.node.isValid === false) {
@@ -47,6 +57,7 @@ export class AcademyEventPage {
         // 本頁節點只建一次：之後新建的修業頁會排在上面把它蓋住，所以每次顯示都抬到最上層
         if (bringToFront) bringToFront(this._page.node);
         else this._page.node.setSiblingIndex(parent.children.length - 1);
+        return this._page.node.active !== false;
     }
 
     /** 收掉畫面（沒有要顯示的事件時）；沒開過就不做事 */

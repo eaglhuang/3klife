@@ -317,7 +317,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     };
     /** 校內事件／季事件的專用畫面（風華祭同一套配色）：沒接就維持原本的打斷彈窗與 A／B 鈕；render 的 onAction 收到 opt0／opt1／confirm */
     eventPage?: {
-        render(view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): void;
+        /** 回傳 false（或丟錯）＝畫不出來，流程退回修業畫面的舊選項鈕／打斷彈窗 */
+        render(view: AcademyEventPageView, onAction: (action: AcademyEventPageAction) => void): boolean | void;
         hide(): void;
     };
     /** 學府台詞庫（PROG-2-11573）：沒接就不顯示台詞；載入由宿主負責（AcademyLineBank.ensure） */
@@ -458,6 +459,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _eventHelpOpen = false;
     /** 校內事件／季事件的專用畫面目前是否接手（接手時修業畫面的 A／B 占位與原彈窗都讓位） */
     private _eventPageShown = false;
+    private _eventPageFailed = false;
     /** 已點選、等第二下確認的課程 */
     private _selected: AcademyStatKey | null = null;
     /** 入學時選的課程偏向（家學解鎖才生效） */
@@ -664,6 +666,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._popupActive = false;
         if (this._eventPageShown) this._deps.eventPage?.hide();
         this._eventPageShown = false;
+        this._eventPageFailed = false;
         this._selected = null;
         this._deps.stage?.stop();
     }
@@ -1439,7 +1442,20 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return false;
         }
         if (this._interruptPick !== null && snap.interruptOptions.indexOf(this._interruptPick) < 0) this._interruptPick = null;
-        page.render(view, (action) => { void this._onEventPageAction(action); });
+        let ok = false;
+        try {
+            ok = page.render(view, (action) => { void this._onEventPageAction(action); }) !== false;
+        } catch (error) {
+            console.error('[AcademyFlow] 事件頁失敗', error);
+        }
+        if (!ok) {
+            // 保底：讓修業畫面把舊的兩顆鈕畫回來，玩家一定有得選
+            this._eventPageFailed = true;
+            this._eventPageShown = false;
+            page.hide();
+            this._refreshSession();
+            return false;
+        }
         this._eventPageShown = true;
         return true;
     }
@@ -1449,7 +1465,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 修業畫面內容（_refreshSession）比專用畫面先算，所以用這個函式判斷是否讓位，不能看上一次有沒有畫出來。
      */
     private _eventPageViewNow(snap: Readonly<AcademyStateSnapshot> | null): AcademyEventPageView | null {
-        if (!this._deps.eventPage || !this._sessionOpen || !snap) return null;
+        if (!this._deps.eventPage || this._eventPageFailed || !this._sessionOpen || !snap) return null;
         const season = snap.pendingInterrupt === 'SEASON_EVENT' && this._mode === 'interrupt';
         const school = snap.pendingInterrupt === 'SCHOOL_EVENT' && this._mode !== 'settling';
         if (!season && !school) return null;
