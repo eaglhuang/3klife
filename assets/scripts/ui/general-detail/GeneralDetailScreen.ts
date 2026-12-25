@@ -41,6 +41,7 @@ import { LINEAGE_PACE } from './GeneralDetailLayout';
 import { services } from '../../core/managers/ServiceLoader';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
 import { spiritSlotActions, type SpiritSlotAction, type SpiritSlotState } from '../../core/systems/BloodlineRightPanelLayout';
+import { SPIRIT_PICKER_PAGE_SIZE, spiritPickerPage, spiritPickerRows, type SpiritPickerRow } from '../../core/systems/SpiritSlotFlow';
 
 /** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
 export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'info' | 'star' | 'stage';
@@ -132,14 +133,16 @@ const SPIRIT_BUTTON_TEXT: Record<SpiritSlotAction, GeneralDetailTextId> = {
 };
 
 /** 這位武將的命槽狀態；拿不到 session 就當作沒有卡（與舊血統頁同一套判斷） */
-function spiritSlotStateOf(generalId: string): SpiritSlotState {
-    let records: Parameters<typeof spiritSlotViewOf>[0] = [];
+function spiritRecords(): Parameters<typeof spiritSlotViewOf>[0] {
     try {
-        records = services().session.inventoryRecords;
+        return services().session.inventoryRecords;
     } catch {
-        records = [];
+        return [];
     }
-    return spiritSlotViewOf(records, generalId, false).state;
+}
+
+function spiritSlotStateOf(generalId: string): SpiritSlotState {
+    return spiritSlotViewOf(spiritRecords(), generalId, false).state;
 }
 
 /** 右側鈕圖示下的小字 */
@@ -185,6 +188,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private _page: GeneralDetailPage = 'stats';
     /** 資料頁目前的子分頁 */
     private _infoSub: InfoSub = 'id';
+    /** 英靈卡選卡面板（插入或替換）；開著時血統頁改畫選卡 */
+    private _spiritPick: { generalId: string; mode: 'insert' | 'replace'; rows: SpiritPickerRow[]; page: number; selected: string | null } | null = null;
     private _popup: Popup | null = null;
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
@@ -1054,6 +1059,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
     /** 血統：EP、血統、父母、覺醒四列，再接五基因，最後是英靈卡槽（PROG-2-12783，節奏見 LINEAGE_PACE） */
     private _renderLineage(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        if (this._spiritPick && this._spiritPick.generalId === ctx.general.id) {
+            this._spiritPicker(body, ctx.general.id, t);
+            return;
+        }
         const view = buildLineageInfoView(ctx.general, t);
         const P = LINEAGE_PACE;
         view.facts.forEach((row, i) => this._fact(`blood${i}`, row, { x: body.x, y: body.y + i * P.factStep, w: body.w, h: P.factH }));
@@ -1080,9 +1089,62 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
                 label: t(SPIRIT_BUTTON_TEXT[action]),
                 size: 28,
                 kind: enabled ? 'dark' : 'off',
-                press: () => undefined,
+                press: () => this._spiritAction(action, ctx.general.id),
             });
         });
+    }
+
+    /** 英靈卡鈕：卸下、設為主卡直接寫入；插入、替換先開選卡面板；詳情在舊血統頁也沒有目的地，先不動作。 */
+    private _spiritAction(action: SpiritSlotAction, generalId: string): void {
+        if (action === 'insert' || action === 'replace') {
+            this._spiritPick = { generalId, mode: action, rows: spiritPickerRows(spiritRecords()), page: 0, selected: null };
+        } else if (action === 'unequip') {
+            services().session.unequipSpiritCard(generalId, false);
+        } else if (action === 'setMain') {
+            services().session.setPrimarySpiritCard(generalId, false);
+        }
+        this.refresh();
+    }
+
+    /** 選卡面板：列、翻頁、取消與確認；確認才寫入，取消或確認後都收起面板。 */
+    private _spiritPicker(body: PickerRect, generalId: string, t: Text): void {
+        const pick = this._spiritPick;
+        if (!pick) return;
+        const P = LINEAGE_PACE;
+        const view = spiritPickerPage(pick.rows, pick.page);
+        this._text('spiritPickTitle', t(pick.mode === 'insert' ? 'spirit_insert' : 'spirit_replace'), { x: body.x, y: body.y, w: body.w, h: P.headH }, 34, K.gold, 'left', true);
+        const rowH = 44;
+        const rowStep = 50;
+        let y = body.y + P.headH + P.headGap;
+        if (view.rows.length === 0) {
+            this._text('spiritPickEmpty', t('spirit_pick_empty'), { x: body.x, y, w: body.w, h: rowH }, 30, K.sub, 'left');
+        }
+        for (let i = 0; i < SPIRIT_PICKER_PAGE_SIZE; i++) {
+            const row = view.rows[i];
+            if (!row) break;
+            this._pick(`spiritRow${i}`, { x: body.x, y: y + i * rowStep, w: body.w, h: rowH }, row.label, pick.selected === row.spiritId, () => {
+                pick.selected = row.spiritId;
+                this.refresh();
+            });
+        }
+        y += SPIRIT_PICKER_PAGE_SIZE * rowStep + 4;
+        const half = (body.w - 8) / 2;
+        this._button('spiritPrev', { x: body.x, y, w: 96, h: P.buttonH }, { label: '‹', size: 32, kind: view.page > 0 ? 'dark' : 'off', press: () => { pick.page = Math.max(0, view.page - 1); this.refresh(); } });
+        this._text('spiritPickPage', `${view.page + 1} / ${view.pageCount}`, { x: body.x + 104, y, w: body.w - 208, h: P.buttonH }, 28, K.sub, 'center');
+        this._button('spiritNext', { x: body.x + body.w - 96, y, w: 96, h: P.buttonH }, { label: '›', size: 32, kind: view.page < view.pageCount - 1 ? 'dark' : 'off', press: () => { pick.page = Math.min(view.pageCount - 1, view.page + 1); this.refresh(); } });
+        y += P.buttonH + 8;
+        this._button('spiritCancel', { x: body.x, y, w: half, h: P.buttonH }, { label: t('spirit_cancel'), size: 28, kind: 'dark', press: () => { this._spiritPick = null; this.refresh(); } });
+        this._button('spiritConfirm', { x: body.x + half + 8, y, w: half, h: P.buttonH }, { label: t('spirit_confirm'), size: 28, kind: pick.selected ? 'gold' : 'off', press: () => this._commitSpiritPick(pick) });
+    }
+
+    /** 確認插入或替換；寫入後收起面板，血統頁重畫英靈卡槽。 */
+    private _commitSpiritPick(pick: { generalId: string; mode: 'insert' | 'replace'; selected: string | null }): void {
+        if (!pick.selected) return;
+        const session = services().session;
+        if (pick.mode === 'insert') session.insertSpiritCard(pick.generalId, pick.selected, false);
+        else session.replaceSpiritCard(pick.generalId, pick.selected, false);
+        this._spiritPick = null;
+        this.refresh();
     }
 
     /** 適性：兵種、地形、天氣各一區（兩欄排列），最後是偏好地形與加成 */

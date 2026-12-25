@@ -721,6 +721,27 @@
       "screen": "general",
       "maxWidth": 4,
       "note": "英靈卡槽按鈕：看已裝的卡詳情"
+    },
+    {
+      "key": "ui.general.ux.spirit_pick_empty",
+      "zhTW": "沒有可用的英靈卡",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "英靈卡選卡面板：沒有未裝配的英靈卡"
+    },
+    {
+      "key": "ui.general.ux.spirit_cancel",
+      "zhTW": "取消",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡選卡面板：取消鈕"
+    },
+    {
+      "key": "ui.general.ux.spirit_confirm",
+      "zhTW": "確認",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "英靈卡選卡面板：確認鈕"
     }
   ]
 }

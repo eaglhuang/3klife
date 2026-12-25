@@ -212,6 +212,9 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     spirit_unequip: '卸下',
     spirit_setmain: '設為主卡',
     spirit_detail: '詳情',
+    spirit_pick_empty: '沒有可用的英靈卡',
+    spirit_cancel: '取消',
+    spirit_confirm: '確認',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 
