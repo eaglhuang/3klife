@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>武將的一天 可點原型</title><link rel="stylesheet" href="kit.css">
 <style>
-.scene{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .7s}
+.scene{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .42s}
 .tint{position:absolute;inset:0;transition:background .9s;pointer-events:none}
 .tint.morning{background:linear-gradient(#ffe2b455,#fff6e000 45%,#3a2a1055)}
 .tint.noon{background:linear-gradient(#fffbe822,#fff0 50%,#3a2a1040)}
@@ -25,7 +25,7 @@
 .actor.foe.in{animation-name:walkR,step}@keyframes walkR{from{left:118%}}
 .actor.out{animation:leave .55s ease-in forwards}@keyframes leave{to{left:-20%;opacity:0}}
 .actor.foe.out{animation-name:leaveR}@keyframes leaveR{to{left:120%;opacity:0}}
-#ghost{pointer-events:none}
+#ghost{pointer-events:none;transition:opacity .2s}#ghost.off{opacity:0}#world.swap{visibility:hidden}#world.swap *{animation-play-state:paused!important;transition:none!important}
 /* 躺下：以身體中心旋轉，整個人留在畫面裡 */
 .actor.lie{rotate:-82deg;transform-origin:50% 50%;bottom:calc(var(--floor) - var(--h)*.2);height:calc(var(--h)*.82)}
 /* 坐矮、低頭、前後晃 */
@@ -43,7 +43,7 @@
 .actor.hop{animation:hop .7s 3}@keyframes hop{50%{translate:-50% -18px}}
 .kid{position:absolute;left:var(--x);bottom:var(--floor);height:calc(var(--h)*.64);translate:-50% 0;filter:drop-shadow(0 8px 6px #0006);animation:pop .5s .6s both}
 /* 搖籃：慢慢搖 */
-.cradle{position:absolute;left:var(--x);bottom:calc(var(--floor) - 2%);height:calc(var(--h)*.5);translate:-50% 0;z-index:4;pointer-events:auto;cursor:pointer}
+.cradle{position:absolute;left:var(--x);bottom:calc(var(--floor) + 3%);height:calc(var(--h)*.3);translate:-50% 0;z-index:4;pointer-events:auto;cursor:pointer}
 .cradle>img{height:100%;transform-origin:50% 100%;animation:swing 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 6px #0006)}@keyframes swing{25%{rotate:-4deg}75%{rotate:4deg}}
 /* 坐在地上：下半身收掉 */
 .actor.floor{bottom:calc(var(--floor) - var(--h)*.27);clip-path:inset(-20% -30% 27% -30%)}.actor.floor>.nm{display:none}
@@ -184,11 +184,11 @@ const BRANCH={
   {t:'noon',bg:'wall',ms:4800,html:()=>actor('zf','40%','in sit bow nospear','book')+mood('sleepy','40%',1.2,cause(img('book')+'？'))},
   // 出乎意料：早上輸給他，傍晚換趙雲看傻了
   {t:'dusk',bg:'street',ms:5200,star:1,html:()=>actor('zf','32%','in nospear','book')+actor('zy','72%','foe flip in')+mood('happy','32%',1.4,cause(img('book')+'！'))+mood('glum','72%',2.2,cause('？'))},
-  {t:'dusk',bg:'nurse',ms:5200,html:()=>actor('zf','38%','in sit bow nospear','book')+cradle('68%')+mood('tender','36%',1.2,cause(img('book')))+mood('happy','70%',2)}]};
+  {t:'dusk',bg:'nurse',ms:5200,html:()=>actor('zf','38%','in sit bow nospear','book')+cradle('72%')+mood('tender','36%',1.2,cause(img('book')))+mood('happy','70%',2)}]};
 // 夜：睡前惦記著誰（明天的鉤子），三條各不相同；畫面不停在死的一格
 const NIGHT={wine:{bg:'room',f:'sleepy',who:()=>sleeper('50%'),a:()=>who('xhA'),b:'…',c:()=>img('crate'),n:'明天賠人家'},
  spear:{bg:'wall',f:'fire',who:()=>actor('zf','50%',''),a:()=>who('zyA'),b:'⚔',c:()=>who('zfA'),n:'明天分勝負'},
- book:{bg:'nurse',f:'tender',who:()=>actor('zf','38%','floor nospear','book')+cradle('66%'),a:cradleA,b:'＋',c:()=>img('book'),n:'明天再唸一段'}};
+ book:{bg:'nurse',f:'tender',who:()=>actor('zf','42%','nospear','book')+cradle('72%'),a:cradleA,b:'＋',c:()=>img('book'),n:'明天再唸一段'}};
 const night=()=>{const k=NIGHT[gift];return {t:'night',bg:k.bg,ms:0,end:1,html:()=>`<div class="still">${k.who()}</div><div class="lamp"></div><div class="hook" data-pc="panel"><div class="row9">${k.a()}<span>${k.b}</span>${k.c()}</div><b>${k.n}</b></div>`}};
 let gift=null,at=0,speed=1,h=0,front='s1';
 const beats=()=>gift?[...START,...BRANCH[gift],night()]:START;
@@ -199,11 +199,17 @@ function strip(){const list=beats(),cur=list[at].t;
   return `<button data-i="${i}" class="${k===cur?'on':''}" ${i<0||(!gift&&i>at)?'disabled':''}>${n}${seen&&f&&(k!==cur||list[at].end)?(k==='morning'?`<span class="mini">${face(f)}${head('zyA','',{full:1,h:20})}</span>`:face(f)):''}</button>`}).join('');
  skin($('#strip'));$$('#strip button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
 let hitT=[];
-function leave(){const g=$('#ghost');g.innerHTML='';$$('#world .actor').forEach(e=>{if(e.classList.contains('lie'))return;e.classList.remove('in','rise','hit','rock','sway','hop');e.classList.add('out');g.append(e)});setTimeout(()=>g.innerHTML='',600)}
+const SWAP=680;let swapT=[];
+function scene(b){swapT.forEach(clearTimeout);const g=$('#ghost'),w=$('#world'),cur=$('#'+front).dataset.k,hidden=w.classList.contains('swap'),change=!!cur&&cur!==b.bg;
+ g.innerHTML='';g.className='';w.classList.remove('swap');
+ if(change){if(!hidden){g.append(...w.childNodes);$$('.gifts,.hint9,.hook',g).forEach(e=>e.remove());void g.offsetWidth;g.className='off'}
+  w.innerHTML='';w.classList.add('swap');swapT=[setTimeout(()=>setBg(b.bg),220),setTimeout(()=>{w.classList.remove('swap');g.innerHTML=''},SWAP)]}
+ else setBg(b.bg);
+ return change?SWAP:0}
 function go(i){clearTimeout(h);clearTimeout(flyT);giving=false;$$('.fly').forEach(e=>e.remove());unpause();hitT.forEach(clearTimeout);const list=beats();at=Math.max(0,Math.min(i,list.length-1));const b=list[at];
- if($('#'+front).dataset.k!==b.bg)leave();setBg(b.bg);$('#tint').className='tint '+b.t;$('#world').innerHTML=b.html();skin($('#world'));
+ const wait0=scene(b);$('#tint').className='tint '+b.t;$('#world').innerHTML=b.html();skin($('#world'));
  // 血條：每撞一下扣一次
- (b.hits||[]).forEach((v,n)=>hitT.push(setTimeout(()=>$$('#world [data-w]').forEach((e,m)=>e.style.width=v[m]+'%'),(1100+n*800)/speed)));
+ (b.hits||[]).forEach((v,n)=>hitT.push(setTimeout(()=>$$('#world [data-w]').forEach((e,m)=>e.style.width=v[m]+'%'),wait0+(1100+n*800)/speed)));
  if(b.choose){$('#world').insertAdjacentHTML('beforeend',`<div class="hint9">送他什麼？</div><div class="gifts">${Object.entries(GIFT).map(([k,g])=>`<button data-pc="panel" data-g="${k}" class="pc-btn">${img(g.img)}<span>${g.name}</span></button>`).join('')}</div>`);skin($('#world'));
   $$('.gifts button').forEach(x=>x.onclick=()=>give(x,x.dataset.g))}
  layout();
@@ -213,7 +219,7 @@ function go(i){clearTimeout(h);clearTimeout(flyT);giving=false;$$('.fly').forEac
  $('#bkw').innerHTML=at?backBtn('bk'):'';skin($('#bkw'));if(at)$('#bk').onclick=()=>go(at-1);
  strip();
  const bar=$('#bar');$('.timer').style.visibility=b.ms?'':'hidden';bar.style.transition='none';bar.style.width='0';
- if(b.ms){void bar.offsetWidth;run(b.ms*1.45/speed)}}
+ if(b.ms){void bar.offsetWidth;run(wait0+b.ms*1.45/speed)}}
 let guard=0;
 function next(){const now=performance.now();if(now-guard<350)return;guard=now;const b=beats()[at];if(b.end){gift=null;go(START.findIndex(x=>x.choose))}else go(at+1)}
 let giving=false,flyT=0,left=0,since=0,paused=false;
