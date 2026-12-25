@@ -2546,6 +2546,7 @@ export class LifeProtoScene extends Component {
             // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
             if (!this.talk) this.social?.showNeeds(hit.id);
             this.showStoryWhy(hit);
+            this.radial?.raise();
             return;
         }
         const name = this.nameOf(hit.id);
@@ -2572,7 +2573,7 @@ export class LifeProtoScene extends Component {
     /** 劇情、說話頁、打工、帶路中不跳選單 */
     private radialBlocked(a: Actor): boolean {
         return !a.view.root.active || this.practiceSceneId !== STREET_SCENE_ID || !!this.talk || !!this.marriagePage
-            || !!this.streetEncounter?.busy || !!this.story?.isPerforming() || !!this.storyHold[a.id]
+            || !!this.streetEncounter?.busy || !!this.story?.blocksMenu(a.id) || !!this.storyHold[a.id]
             || a === this.grabbedActor || a === this.workActing || a === this.escortActor;
     }
 
