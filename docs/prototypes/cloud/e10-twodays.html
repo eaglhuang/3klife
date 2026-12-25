@@ -35,9 +35,9 @@
 .actor.in.sit,.actor.in.bow{animation:walk 1.1s ease-out,step .28s ease-in-out 4}
 /* 收起長矛（遮掉矛身，拳頭留著） */
 .actor.nospear>img{clip-path:polygon(26% 0,100% 0,100% 100%,29% 100%,29% 64%,14% 62%,14% 59%,3% 58.8%,3% 49.8%,14% 49.8%,19% 46%,26% 42%)}
-/* 切磋：衝上去、彈回來，三下 */
-.actor.hit{animation:hit .8s ease-in 3 .5s}@keyframes hit{45%{translate:-6% -10px;rotate:8deg}60%{translate:-28% 0}80%{translate:-64% 0;rotate:-5deg}}
-.actor.foe.hit{animation-name:hitR}@keyframes hitR{45%{translate:-94% -10px;rotate:-8deg}60%{translate:-72% 0}80%{translate:-36% 0;rotate:5deg}}
+/* 切磋：兩人分站左右，出手時往中間靠，碰到兵器就彈回 */
+.actor.hit{animation:hit .8s ease-in 3 .5s}@keyframes hit{45%{translate:-56% -10px;rotate:6deg}60%{translate:-34% 0}80%{translate:-58% 0;rotate:-4deg}}
+.actor.foe.hit{animation-name:hitR}@keyframes hitR{45%{translate:-44% -10px;rotate:-6deg}60%{translate:-66% 0}80%{translate:-42% 0;rotate:4deg}}
 .actor.lost{filter:drop-shadow(0 6px 6px #0005) saturate(.55);rotate:-9deg}
 .actor.sway{animation:sway 1.6s ease-in-out infinite}@keyframes sway{25%{rotate:-7deg}75%{rotate:7deg}}
 .actor.hop{animation:hop .7s 3}@keyframes hop{50%{translate:-50% -18px}}
@@ -58,6 +58,9 @@
 .still .actor>img{transform-origin:50% 100%;animation:idle 4s ease-in-out infinite}@keyframes idle{50%{scale:1 1.018}}
 .lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 62%,#ffcf6a55,#ffcf6a00 70%);animation:flicker 3.4s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes flicker{35%{opacity:.45}55%{opacity:.85}70%{opacity:.55}}
+#world .desk{position:absolute;left:var(--x);bottom:calc(var(--floor) - 3.5%);height:calc(var(--h)*.4);translate:-50% 0;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 6px #0007)}
+#world .actor.sit>.nm{display:none}
+#world .nm.tag9{top:auto;bottom:calc(var(--floor) - 6%);z-index:6}
 /* 心情與原因 */
 .mood{position:absolute;left:var(--x);bottom:calc(var(--floor) + var(--h) - 8px);translate:-50% 0;z-index:8;display:flex;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s)}
 .face{display:block;width:62px;height:62px;flex:none;filter:drop-shadow(0 3px 4px #0005)}
@@ -73,7 +76,7 @@
 .prop{position:absolute;left:var(--x);bottom:var(--floor);height:var(--h);translate:-50% 0;filter:drop-shadow(0 6px 5px #0006);animation:pop .5s both;animation-delay:var(--d,0s)}
 .nm{position:absolute;left:50%;top:100%;translate:-50% -4px;font-size:13px;white-space:nowrap;background:#fffaf0ee;border:1px solid var(--gold);border-radius:12px;padding:0 9px}
 .held{position:absolute;pointer-events:none;z-index:1}
-.actor>.held.spear{width:92%;height:auto;left:-30%;top:24%;rotate:8deg;filter:drop-shadow(0 0 4px #fff8)}.actor>.held.wine{width:34%;height:auto;left:-4%;top:50%}.actor>.held.book{width:40%;height:auto;left:30%;top:54%}
+.actor>.held.spear{width:66%;height:auto;left:-32%;top:17.6%;rotate:120deg;clip-path:none;filter:drop-shadow(0 0 4px #fff8)}.actor>.held.wine{width:34%;height:auto;left:-4%;top:50%}.actor>.held.book{width:40%;height:auto;left:30%;top:54%}
 #world .actor,#world .kid{pointer-events:auto;cursor:pointer;z-index:4}#world .mood{pointer-events:auto;cursor:pointer}
 .paused #world *,.paused #ghost *{animation-play-state:paused!important}
 .paused #world .mood{scale:1.12;z-index:9}
@@ -91,11 +94,13 @@
 .hook b{font-size:17px;letter-spacing:.16em}
 .hint9{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 206px);text-align:center;font-size:20px;letter-spacing:.28em;text-indent:.28em;z-index:24;text-shadow:0 0 8px #fff,0 0 4px #fff}
 .act .fast{min-width:62px;padding:0 12px}
+#skipw{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 78px);z-index:26}
 @media (max-width:380px){.act{gap:8px}.act .fast{min-width:50px;padding:0 8px}.act .btn.main{min-width:112px;padding:0 16px}}.act .fast.on{filter:drop-shadow(0 0 8px #ffc94a)}
 .timer{position:absolute;left:var(--sl);right:var(--sr);bottom:calc(var(--sb) + 64px);height:4px;border-radius:3px;background:#fffaf066;z-index:20}
 .timer i{display:block;height:100%;width:0;border-radius:3px;background:var(--gold)}
 .tapzone{position:absolute;inset:0;z-index:3}
 @media (orientation:landscape){
+ #skipw{top:40px;bottom:auto}
  .day{left:var(--sl);right:auto;width:420px;top:8px}.day button{height:42px;font-size:16px}
  .who9{top:56px}.tag{top:12px}.bars9{top:58px;left:26%;right:var(--sr)}
  .face{width:48px;height:48px}.cause{font-size:16px}.cause img,.cause .head{width:28px;height:28px;--h:28px}
@@ -122,10 +127,15 @@
 @keyframes roll9{from{left:40%;opacity:0;rotate:0deg}5%{opacity:1}to{rotate:-720deg}}
 .actor>.held.tea{width:34%;height:auto;left:-6%;top:50%}.actor>.held.scroll{width:42%;height:auto;left:26%;top:54%}.actor>.held.wood{width:56%;height:auto;left:16%;top:58%}
 .actor>.held.invite{width:44%;height:auto;left:-10%;top:40%}.actor>.held.cloth{width:58%;height:auto;left:-18%;top:46%}
-#world .furn{z-index:1}#world .desk{position:absolute;left:var(--x);bottom:calc(var(--floor) - 1%);height:calc(var(--h)*.36);translate:-50% 0;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 6px #0007)}
+#world .furn{z-index:1}#world .actor.sit>.nm{display:none}
+#world .nm.tag9{top:auto;bottom:calc(var(--floor) - 6%);z-index:6}#world .desk{position:absolute;left:var(--x);bottom:calc(var(--floor) - 3.5%);height:calc(var(--h)*.4);translate:-50% 0;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 6px #0007)}
 @media (orientation:landscape){.cards{top:44px;bottom:10px;left:18%;right:18%}.cards button{padding:8px 6px 14px}.cards .own img{width:28px;height:28px}.cards b{font-size:17px}.title9{top:8px;font-size:17px}}
 #ghost{pointer-events:none;transition:opacity .2s}#ghost.off{opacity:0}#world.swap{visibility:hidden}#world.swap *{animation-play-state:paused!important;transition:none!important}
 .scene{transition:opacity .42s}
+#skipw{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 78px);z-index:26}
+@media (orientation:landscape){#skipw{top:40px;bottom:auto}}
+#world .furn.lan{top:calc(var(--st) + 108px);bottom:auto}
+@media (orientation:landscape){#world .furn.lan{top:58px;width:min(22vw,30vh)}.hook{left:70%;top:41%}}
 </style></head><body>
 <div class="app"><section class="scr" id="sel"><div class="pick" id="pickbg"></div><h1 class="title9">看誰的一天</h1><span class="tag">示意</span><div class="cards" id="cards"></div></section>
 <section class="scr on" id="day9">
@@ -133,7 +143,7 @@
  <div class="tapzone" id="tap"></div><div id="ghost"></div><div id="world"></div>
  <nav class="day" id="strip"></nav><span class="who9" id="who"></span><span class="tag">示意</span>
  <div class="timer"><i id="bar"></i></div>
- <div id="bkw"></div><div class="act" id="act"></div>
+ <div id="bkw"></div><div id="skipw"></div><div class="act" id="act"></div>
 </section></div>
 <script id="imgs" type="application/json">{"library":"C/gov_library@900","chess":"C/edu_chess@900","war":"C/gov_strategy@900","sky":"C/gov_stargazing@900","tea_s":"C/mkt_teahouse@900","garden":"C/home_garden@900","shop":"C/craft_workshop@900","home":"C/home_general@900",
 "guild":"C/mkt_guild@900","theater":"C/mkt_theater@900","tailor":"C/mkt_tailor@900","street":"C/mkt_street_p.jpg@700",
@@ -173,7 +183,8 @@ draw('dress','0 0 120 150','<path d="M10 24h100M24 24v120M96 24v120M12 144h24M84
 draw('lanterns','0 0 200 70','<path d="M2 8q98 26 196 0" fill="none"/><g fill="#F6D9A0"><ellipse cx="30" cy="38" rx="15" ry="18"/><ellipse cx="78" cy="44" rx="15" ry="18"/><ellipse cx="124" cy="44" rx="15" ry="18"/><ellipse cx="170" cy="38" rx="15" ry="18"/></g><path d="M30 56v10M78 62v7M124 62v7M170 56v10" stroke="#C25C6E" stroke-width="5"/>');
 draw('cards9','0 0 110 70','<g fill="#F6ECD6"><path d="M8 40l60-14 8 26-60 14z"/><path d="M34 30h66v30H34z"/></g><path d="M34 30l33 18 33-18" fill="none"/><circle cx="67" cy="48" r="7" fill="#C25C6E"/>');
 draw('ox','0 0 160 110','<path d="M28 36h88v42H28z" fill="#A9743F"/><path d="M116 30h26v34h-26z" fill="#8A5A36"/><path d="M122 30l-6-16M136 30l8-16" fill="none"/><circle cx="134" cy="44" r="3" fill="#2A1D16"/><path d="M28 50 8 40M28 78h88" fill="none"/><g fill="#6E4B2E"><circle cx="50" cy="86" r="20"/><circle cx="96" cy="86" r="20"/></g><g stroke="#E9CF8C"><path d="M50 68v36M32 86h36M96 68v36M78 86h36"/></g>');
-draw('desk','0 0 180 100','<path d="M8 28h164l-8 18H16z" fill="#8A5A36"/><path d="M26 46v46M154 46v46" fill="none" stroke="#6E4B2E" stroke-width="13"/><path d="M30 46h120v18H30z" fill="#7A4C2C"/><path d="M46 28l6-14h34l4 14z" fill="#EBDDB6"/><path d="M118 28q-4-14 8-14t8 14z" fill="#DDEBE6"/>');
+draw('desk','0 0 180 100','<path d="M14 36h152v62H14z" fill="#3F6E7A"/><path d="M14 86h152" fill="none" stroke="#E9CF8C" stroke-width="5"/><path d="M60 44v38M120 44v38" fill="none" stroke="#2F5560"/><path d="M6 24h168l-6 16H12z" fill="#8A5A36"/><path d="M46 24l6-14h34l4 14z" fill="#EBDDB6"/><path d="M118 24q-4-14 8-14t8 14z" fill="#DDEBE6"/>');
+draw('table','0 0 300 100','<path d="M14 36h272v62H14z" fill="#3F6E7A"/><path d="M14 86h272" fill="none" stroke="#E9CF8C" stroke-width="5"/><path d="M100 44v38M200 44v38" fill="none" stroke="#2F5560"/><path d="M6 24h288l-6 16H12z" fill="#8A5A36"/>');
 draw('wheel9','0 0 48 48','<circle cx="24" cy="24" r="20" fill="#6E4B2E"/><path d="M24 6v36M6 24h36" stroke="#E9CF8C"/>');
 draw('theater9','0 0 100 90','<path d="M8 30 50 6l42 24z" fill="#3F7E86"/><path d="M16 30v50M84 30v50M8 82h84" fill="none" stroke="#6E4B2E" stroke-width="7"/><path d="M22 34q14 18 0 44M78 34q-14 18 0 44" fill="#8E4A5E"/><ellipse cx="50" cy="48" rx="10" ry="13" fill="#F6D9A0"/>');
 // 睡覺：共用枕頭與床墊，被子顏色與頭髮各自不同
@@ -192,12 +203,17 @@ const NAME={zg:'孔明',pt:'龐統',lb:'魯班',ly:'魯育'};
 const nm=n=>n?`<span class="nm">${n}</span>`:'';
 const actor=(k,x,cls='',hold='')=>`<div class="actor ${cls}" style="--x:${x}">${img(k)}${hold?img(hold,'held '+hold):''}${nm(k===P.key?'':NAME[k])}</div>`;
 const desk=x=>`<img class="desk" src="${src('desk')}" style="--x:${x}" alt="">`;
+const table=()=>`<img class="desk" src="${src('table')}" style="--x:50%" alt="">`;
+// 放在桌面上的東西
+const plate=(k,x)=>`<span class="nm tag9" style="left:${x}">${NAME[k]}</span>`;
+const onTable=(k,x)=>`<img class="prop" src="${src(k)}" style="--x:${x};height:6%;bottom:calc(var(--floor) - 3.5% + var(--h)*.3);z-index:6" alt="">`;
 const item=(k,x,h,d=0)=>`<img class="prop" src="${src(k)}" style="--x:${x};--h:${h};--d:${d}s" alt="">`;
 const furn=(k,x,w,b='var(--floor)')=>`<img class="furn" src="${src(k)}" style="--x:${x};--w:${w};--b:${b}" alt="">`;
 const face2=(x,k,h=78,n='')=>`<div class="mood" style="--x:${x};--d:1.2s">${head(k,'',{full:1,h})}${nm(n)}</div>`;
 const sleeper=(x,id)=>`<div class="sleeper" style="--x:${x}">${img('bed','bed')}${img('q_'+id,'quilt')}${img('hair_'+id,'quilt')}</div>`+[0,1,2].map(n=>`<span class="zz" style="--x:${x};animation-delay:${n}s">z</span>`).join('');
 const zgRoom=()=>furn('maps','15%','min(27vw,21vh)','calc(var(--floor) + 4%)')+furn('lamp','88%','min(11vw,9vh)');
-const lbRoom=()=>furn('dress','15%','min(28vw,20vh)','calc(var(--floor) + 3%)')+furn('lanterns','50%','min(66vw,38vh)','calc(var(--floor) + var(--h) + 13%)')+furn('cards9','84%','min(22vw,14vh)');
+const furn9=(k,x,w)=>`<img class="furn lan" src="${src(k)}" style="--x:${x};--w:${w}" alt="">`;
+const lbRoom=night=>furn('dress','15%','min(28vw,20vh)','calc(var(--floor) + 3%)')+(night===1?'':furn9('lanterns','50%','min(66vw,38vh)'))+furn('cards9','84%','min(22vw,14vh)');
 const score=(a,b,A,B)=>`<div class="bars9"><div>${who(A)}<i><b data-w="${a}"></b></i></div><div>${who(B)}<i><b data-w="${b}"></b></i></div></div>`;
 
 const HERO={
@@ -208,30 +224,30 @@ const HERO={
    // 趴了一夜：油燈快燒完，陣圖只推到一半
    {t:'morning',bg:'home',ms:5000,html:()=>zgRoom()+furn('clock','72%','min(13vw,10vh)')+actor('zg','44%','sit bow')+desk('44%')+mood('sleepy','44%',.3,cause(img('scroll')+'？'))},
    {t:'morning',bg:'library',ms:4800,html:()=>actor('zg','36%','in','scroll')+item('scroll','72%','9%',.8)+item('scroll','82%','7%',1.1)+mood('think','36%',1.3,cause(img('scroll')+'…'))},
-   {t:'morning',bg:'chess',ms:4600,html:()=>actor('zg','30%','in sit')+desk('30%')+actor('pt','72%','foe flip sit')+mood('fire','30%',1.2,cause(who('ptA')+'⚫⚪'))},
+   {t:'morning',bg:'chess',ms:4600,html:()=>actor('zg','calc(50% - var(--dx))','sit')+actor('pt','calc(50% + var(--dx))','foe flip sit')+table()+plate('pt','calc(50% + var(--dx))')+mood('fire','30%',1.2,cause(who('ptA')+'⚫⚪'))},
    // 不順的事：惜敗半子（le_09 比試惜敗收場）
-   {t:'morning',bg:'chess',ms:4600,star:1,html:()=>actor('zg','30%','sit bow')+desk('30%')+actor('pt','72%','foe flip hop')+mood('glum','30%',.2,cause('半子'))+mood('happy','72%',.8)},
-   {t:'noon',bg:'home',ms:0,choose:1,html:()=>zgRoom()+actor('zg','44%','in sit')+desk('44%')+mood('glum','44%',1.1,cause(who('ptA')+'？'))}],
+   {t:'morning',bg:'chess',ms:4600,star:1,html:()=>actor('zg','calc(50% - var(--dx))','sit bow')+actor('pt','calc(50% + var(--dx))','foe flip sit hop')+table()+plate('pt','calc(50% + var(--dx))')+mood('glum','30%',.2,cause('半子'))+mood('happy','72%',.8)},
+   {t:'noon',bg:'home',ms:0,choose:1,html:()=>zgRoom()+actor('zg','44%','sit')+desk('44%')+mood('glum','44%',1.1,cause(who('ptA')+'？'))}],
   branch:{
    // 清茶：茶館聽風聲 → 觀星台看出要起風 → 月英送披肩叫他睡
    tea:[
-    {t:'noon',bg:'tea_s',ms:4800,html:()=>actor('zg','34%','in sit','tea')+desk('34%')+face2('72%','story',76,'掌櫃')+mood('think','34%',2.6,cause(img('wind')+'？'))},
+    {t:'noon',bg:'tea_s',ms:4800,html:()=>actor('zg','34%','sit','tea')+desk('34%')+face2('72%','story',76,'掌櫃')+mood('think','34%',2.6,cause(img('wind')+'？'))},
     {t:'dusk',bg:'sky',ms:5200,star:1,html:()=>actor('zg','44%','in sway')+item('scroll','70%','8%',.4)+item('scroll','84%','6%',.9)+mood('think','44%',1.2,cause(img('wind')+'！'))},
     {t:'dusk',bg:'garden',ms:5200,html:()=>actor('zg','34%','sit','tea')+desk('34%')+face2('80%','hyA',84,'月英')+mood('tender','32%',1.2)+`<div class="mood" style="--x:57%;--d:2s">${cause('<span class="no">'+img('oil')+'</span>')}</div>`}],
    // 竹簡：藏書閣抄譜 → 再下一局扳回（早上的回響） → 軍議廳寫到睡著
    scroll:[
-    {t:'noon',bg:'library',ms:4800,html:()=>actor('zg','42%','in sit bow','scroll')+desk('42%')+mood('think','42%',1.2,cause(img('scroll')+'！'))},
-    {t:'dusk',bg:'chess',ms:5200,star:1,html:()=>actor('zg','30%','sit hop','scroll')+desk('30%')+actor('pt','72%','foe flip sit bow')+mood('happy','30%',1.2,cause('半子'+'↑'))+mood('glum','72%',2,cause('？'))},
+    {t:'noon',bg:'library',ms:4800,html:()=>actor('zg','42%','sit bow','scroll')+desk('42%')+mood('think','42%',1.2,cause(img('scroll')+'！'))},
+    {t:'dusk',bg:'chess',ms:5200,star:1,html:()=>actor('zg','calc(50% - var(--dx))','sit hop','scroll')+actor('pt','calc(50% + var(--dx))','foe flip sit bow')+table()+plate('pt','calc(50% + var(--dx))')+mood('happy','30%',1.2,cause('半子'+'↑'))+mood('glum','72%',2,cause('？'))},
     {t:'dusk',bg:'war',ms:4800,html:()=>actor('zg','42%','sit bow','scroll')+desk('42%')+mood('sleepy','42%',.8,cause(img('scroll')+'…'))}],
    // 木料：和月英做木牛 → 木牛走起來 → 輪子掉了
    wood:[
-    {t:'noon',bg:'shop',ms:5000,html:()=>actor('zg','30%','in sit','wood')+desk('30%')+face2('72%','hyA',92,'月英')+mood('fire','30%',1.4,cause(img('wood')+'＋'))},
+    {t:'noon',bg:'shop',ms:5000,html:()=>actor('zg','30%','sit','wood')+desk('30%')+face2('72%','hyA',92,'月英')+mood('fire','30%',1.4,cause(img('wood')+'＋'))},
     {t:'dusk',bg:'garden',ms:5400,star:1,html:()=>actor('zg','20%','in')+`<img class="ox" src="${src('ox')}" style="--x:60%" alt="">`+mood('happy','20%',2.4,cause('！'))},
-    {t:'dusk',bg:'garden',ms:5200,html:()=>actor('zg','26%','sit bow')+desk('26%')+`<img class="ox" src="${src('ox')}" style="--x:58%;animation:none;rotate:11deg" alt="">`+`<img class="wheel" src="${src('wheel9')}" style="--x:84%" alt="">`+face2('80%','hyA',80,'月英')+mood('glum','26%',3.2)}]},
+    {t:'dusk',bg:'garden',ms:5200,html:()=>actor('zg','26%','sit bow')+desk('26%')+`<img class="ox" src="${src('ox')}" style="--x:76%;animation:none;rotate:11deg" alt="">`+`<img class="wheel" src="${src('wheel9')}" style="--x:60%;bottom:calc(var(--floor) - 6%)" alt="">`+face2('80%','hyA',80,'月英')+mood('glum','26%',3.2)}]},
   night:{
-   tea:{bg:'home',who:()=>zgRoom()+sleeper('50%','zg'),a:'hyA',b:'…',c:'tea',n:'明天早點睡'},
+   tea:{bg:'library',who:()=>zgRoom()+sleeper('50%','zg'),a:'hyA',b:'…',c:'tea',n:'明天早點睡'},
    scroll:{bg:'war',who:()=>actor('zg','42%','sit bow','scroll')+desk('42%')+furn('lamp','76%','min(12vw,10vh)'),a:'ptA',b:'⚫⚪',c:'zgA',n:'明天再一局'},
-   wood:{bg:'shop',who:()=>actor('zg','28%','sit','wood')+desk('28%')+`<img class="ox" src="${src('ox')}" style="--x:66%;animation:none" alt="">`,a:'hyA',b:'＋',c:'wheel9',n:'明天修輪子'}}},
+   wood:{bg:'library',who:()=>actor('zg','28%','sit','wood')+desk('28%')+`<img class="ox" src="${src('ox')}" style="--x:74%;animation:none" alt="">`,a:'hyA',b:'＋',c:'wheel9',n:'明天修輪子'}}},
  lb:{key:'lb',name:'孫魯班',av:'lbA',big:'lb',own:['dress','lanterns','cards9'],ask:'送她什麼？',routine:'rt_29～31 愛熱鬧（本機試行作息）',
   gifts:{invite:{name:'請帖',img:'invite'},cloth:{name:'花布',img:'cloth'},cake:{name:'茶點',img:'cake'}},
   f:{morning:['glum','lyA'],noon:{'':'glum',invite:'fire',cloth:'happy',cake:'tender'},dusk:{invite:'happy',cloth:'fire',cake:'tender'},night:{invite:'happy',cloth:'sleepy',cake:'tender'}},
@@ -239,7 +255,7 @@ const HERO={
    {t:'morning',bg:'home',ms:4600,html:()=>lbRoom()+actor('lb','46%','hop')+mood('happy','46%',.4,cause(img('lanterns')+'！'))},
    // 上街張羅
    {t:'morning',bg:'street',ms:4800,html:()=>actor('lb','30%','in')+face2('68%','vendor',74,'貨郎')+face2('86%','singer',74,'歌女')+mood('happy','30%',1.3,cause(img('cards9')))},
-   {t:'morning',bg:'guild',ms:4600,html:()=>actor('lb','30%','in')+actor('ly','72%','foe flip in')+mood('happy','30%',1.3,cause(img('cards9')+'？'))},
+   {t:'morning',bg:'guild',ms:4600,html:()=>actor('lb','26%','in')+actor('ly','76%','foe flip in')+mood('happy','30%',1.3,cause(img('cards9')+'？'))},
    // 不順的事：妹妹不來
    {t:'morning',bg:'guild',ms:4600,star:1,html:()=>actor('lb','30%','sit bow')+actor('ly','86%','foe')+mood('glum','30%',.3)+mood('think','78%',1,cause('<span class="no">'+img('cards9')+'</span>'))},
    {t:'noon',bg:'home',ms:0,choose:1,html:()=>lbRoom()+actor('lb','46%','in')+mood('glum','46%',1.1,cause(who('lyA')+'？'))}],
@@ -247,29 +263,31 @@ const HERO={
    // 請帖：沿街發帖 → 戲園滿座 → 妹妹站在門口看
    invite:[
     {t:'noon',bg:'street',ms:5000,html:()=>actor('lb','30%','in hop','invite')+face2('66%','vendor',78,'貨郎')+face2('84%','story',78,'掌櫃')+mood('fire','30%',1.3,cause(img('invite')+'！'))},
-    {t:'dusk',bg:'theater',ms:5400,star:1,html:()=>furn('lanterns','50%','min(66vw,38vh)','calc(var(--floor) + var(--h) + 13%)')+actor('lb','46%','sway')+face2('12%','vendor',66)+face2('28%','story',60)+face2('72%','singer',60)+face2('88%','peddler9',66)+mood('happy','46%',1.6)},
+    {t:'dusk',bg:'theater',ms:5400,star:1,html:()=>furn9('lanterns','50%','min(66vw,38vh)')+actor('lb','46%','sway')+face2('20%','vendor',66)+face2('32%','story',60)+face2('68%','singer',60)+face2('82%','peddler9',66)+mood('happy','46%',1.6)},
     {t:'dusk',bg:'theater',ms:5200,html:()=>actor('lb','34%','')+actor('ly','76%','foe flip in')+mood('happy','34%',1.4,cause(who('lyA')+'！'))+mood('think','76%',2.2)}],
    // 花布：布莊裁新衣 → 登台亮相 → 想著給妹妹也裁一身
    cloth:[
     {t:'noon',bg:'tailor',ms:5000,html:()=>actor('lb','34%','in hop','cloth')+item('cloth','74%','12%',.6)+mood('happy','34%',1.2,cause(img('cloth')+'！'))},
-    {t:'dusk',bg:'theater',ms:5200,star:1,html:()=>furn('lanterns','50%','min(66vw,38vh)','calc(var(--floor) + var(--h) + 13%)')+actor('lb','50%','sway')+'<div class="spark"></div>'+face2('14%','vendor',66)+face2('86%','singer',66)+mood('fire','50%',1.2)},
+    {t:'dusk',bg:'theater',ms:5200,star:1,html:()=>furn9('lanterns','50%','min(66vw,38vh)')+actor('lb','50%','sway')+'<div class="spark"></div>'+face2('21%','vendor',66)+face2('80%','singer',66)+mood('fire','50%',1.2)},
     {t:'dusk',bg:'home',ms:4800,html:()=>lbRoom()+actor('lb','42%','sit','cloth')+desk('42%')+mood('tender','42%',1,cause(who('lyA')+'＋'+img('cloth')))}],
    // 茶點：茶館請妹妹 → 妹妹笑了 → 園子裡兩人並坐
    cake:[
-    {t:'noon',bg:'tea_s',ms:5000,html:()=>actor('lb','30%','in sit')+desk('30%')+actor('ly','72%','foe flip sit')+desk('72%')+item('cake','50%','9%',.8)+mood('tender','30%',1.3,cause(img('cake')))+mood('think','72%',2.4)},
-    {t:'dusk',bg:'tea_s',ms:4600,star:1,html:()=>actor('lb','32%','sit hop')+desk('32%')+actor('ly','70%','foe flip sit')+desk('70%')+mood('happy','32%',1)+mood('happy','70%',1.6)},
+    {t:'noon',bg:'tea_s',ms:5000,html:()=>actor('lb','calc(50% - var(--dx))','sit')+actor('ly','calc(50% + var(--dx))','foe flip sit')+table()+plate('ly','calc(50% + var(--dx))')+onTable('cake','50%')+mood('tender','32%',1.3,cause(img('cake')))+mood('think','68%',2.4)},
+    {t:'dusk',bg:'tea_s',ms:4600,star:1,html:()=>actor('lb','calc(50% - var(--dx))','sit hop')+actor('ly','calc(50% + var(--dx))','foe flip sit')+table()+plate('ly','calc(50% + var(--dx))')+onTable('cake','50%')+mood('happy','34%',1)+mood('happy','66%',1.6)},
     {t:'dusk',bg:'garden',ms:5200,html:()=>actor('lb','36%','in')+actor('ly','66%','foe flip in')+mood('tender','36%',1.4,cause(img('cake')+'＝'))+mood('tender','66%',2)}]},
   night:{
-   invite:{bg:'home',who:()=>lbRoom()+actor('lb','46%','','invite'),a:'lyA',b:'＋',c:'invite',n:'明天再發一帖'},
-   cloth:{bg:'home',who:()=>lbRoom()+sleeper('50%','lb'),a:'lyA',b:'＋',c:'cloth',n:'明天也給她裁'},
-   cake:{bg:'home',who:()=>lbRoom()+actor('lb','46%','sit')+desk('46%'),a:'lyA',b:'＋',c:'theater9',n:'明天拉她看戲'}}}};
+   invite:{bg:'library',who:()=>lbRoom(1)+actor('lb','46%','','invite'),a:'lyA',b:'＋',c:'invite',n:'明天再發一帖'},
+   cloth:{bg:'library',who:()=>lbRoom(1)+sleeper('50%','lb'),a:'lyA',b:'＋',c:'cloth',n:'明天也給她裁'},
+   cake:{bg:'library',who:()=>lbRoom(1)+actor('lb','46%','sit')+desk('46%'),a:'lyA',b:'＋',c:'theater9',n:'明天拉她看戲'}}}};
 const NIGHTF={zg:{tea:'tender',scroll:'sleepy',wood:'happy'},ss:{horse:'sleepy',bow:'fire',charm:'tender'}};
 
+const seen=id=>{try{return !!localStorage.getItem('e10seen_'+id)}catch(e){return false}},markSeen=id=>{try{localStorage.setItem('e10seen_'+id,'1')}catch(e){}};
+let canSkip=false;
 let P=HERO.zg,gift=null,at=0,speed=1,h=0,front='s1';
 const night=()=>{const k=P.night[gift],pic=x=>/A$/.test(x)?who(x):img(x);return {t:'night',bg:k.bg,ms:0,end:1,html:()=>`<div class="still">${k.who()}</div><div class="lamp"></div><div class="hook" data-pc="panel"><div class="row9">${pic(k.a)}<span>${k.b}</span>${pic(k.c)}</div><b>${k.n}</b></div>`}};
 const beats=()=>gift?[...P.start,...P.branch[gift],night()]:P.start;
 function setBg(k){const cur=$('#'+front),other=front==='s1'?$('#s2'):$('#s1');if(cur.dataset.k===k)return;other.dataset.k=k;other.style.backgroundImage=`url("${src(k)}")`;other.style.opacity=1;cur.style.opacity=0;front=other.id}
-function layout(){const land=innerWidth>innerHeight,s=$('#day9').style;s.setProperty('--floor',land?($('.gifts')?'36%':'25%'):$('.gifts')?'34%':'26%');s.setProperty('--h',land?($('.gifts')?'36%':'50%'):'34%')}
+function layout(){const land=innerWidth>innerHeight,s=$('#day9').style;s.setProperty('--floor',land?($('.gifts')?'36%':'25%'):$('.gifts')?'34%':'26%');s.setProperty('--dx',land?'15vh':'11vh');s.setProperty('--h',land?($('.gifts')?'36%':'50%'):'34%')}
 function strip(){const list=beats(),cur=list[at].t;
  $('#strip').innerHTML=Object.entries(T).map(([k,n])=>{const i=gift&&k==='noon'?P.start.length:list.findIndex(b=>b.t===k),f=k==='morning'?P.f.morning[0]:k==='noon'?P.f.noon[gift||'']:gift?P.f[k][gift]:'',seen=i>=0&&i<=at;
   return `<button data-i="${i}" class="${k===cur?'on':''}" ${i<0||(!gift&&i>at)?'disabled':''}>${n}${seen&&f&&(k!==cur||list[at].end)?(k==='morning'?`<span class="mini">${face(f)}${head(P.f.morning[1],'',{full:1,h:20})}</span>`:face(f)):''}</button>`}).join('');
@@ -287,6 +305,8 @@ function go(i){stop();const list=beats();at=Math.max(0,Math.min(i,list.length-1)
  const wait0=scene(b);$('#tint').className='tint '+b.t;$('#world').innerHTML=b.html();skin($('#world'));
  if(b.choose){$('#world').insertAdjacentHTML('beforeend',`<div class="hint9">${P.ask}</div><div class="gifts">${Object.entries(P.gifts).map(([k,g])=>`<button data-pc="panel" data-g="${k}" class="pc-btn">${img(g.img)}<span>${g.name}</span></button>`).join('')}</div>`);skin($('#world'));
   $$('.gifts button').forEach(x=>x.onclick=()=>give(x,x.dataset.g))}
+ const CHOOSE=P.start.findIndex(x=>x.choose);if(b.choose){markSeen(P.key);canSkip=true}
+ $('#skipw').innerHTML=canSkip&&at<CHOOSE?btn('sub','直接選禮物','skip'):'';skin($('#skipw'));if($('#skip'))$('#skip').onclick=()=>go(CHOOSE);
  layout();
  const wait=b.choose&&!gift;if(b.choose&&gift)$(`.gifts [data-g="${gift}"]`).classList.add('picked');
  $('#act').innerHTML=wait?'':btn('sub','★','star','fast')+btn('sub','▶▶','fast','fast'+(speed>1?' on':''))+btn('main',b.end?'換禮物':'下一刻','next',b.end?'glow':'');skin($('#act'));
@@ -310,7 +330,7 @@ function give(btnEl,k){if(giving)return;giving=true;const r=btnEl.querySelector(
  flyT=setTimeout(()=>{f.remove();giving=false;gift=k;go(P.start.length)},760)}
 $('#tap').onclick=()=>{const b=beats()[at];if((!b.choose||gift)&&!b.end)next()};
 function pickScreen(){stop();show('sel');$('#pickbg').style.backgroundImage=`url("${src('garden')}")`}
-function start(id){P=HERO[id];gift=null;speed=1;swapT.forEach(clearTimeout);$('#world').innerHTML='';$('#world').classList.remove('swap');$('#ghost').innerHTML='';$('#'+front).dataset.k='';show('day9');$('#who').innerHTML=head(P.av,P.name,{full:1,h:34});go(0)}
+function start(id){P=HERO[id];canSkip=seen(id);gift=null;speed=1;swapT.forEach(clearTimeout);$('#world').innerHTML='';$('#world').classList.remove('swap');$('#ghost').innerHTML='';$('#'+front).dataset.k='';show('day9');$('#who').innerHTML=head(P.av,P.name,{full:1,h:34});go(0)}
 $('#cards').innerHTML=Object.entries(HERO).map(([k,p])=>`<button data-pc="panel" class="pc-btn" data-h="${k}">${img(p.big,'big')}<span class="own">${p.own.map(o=>img(o)).join('')}</span><b>${p.name}</b></button>`).join('');
 skin($('#cards'));$$('#cards button').forEach(x=>x.onclick=()=>start(x.dataset.h));
 addEventListener('resize',layout);layout();pickScreen();
