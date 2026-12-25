@@ -5,7 +5,7 @@ import { SortieSetupController, type SortieSetupDeps } from '../assets/scripts/u
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const one = (id: string, lea: number, str: number, int: number, pol: number, cavalry = 'C', eligible = true): SortiePickCandidate =>
-    ({ id, name: id, lea, str, int, pol, aptitude: { cavalry }, eligible, reasonText: eligible ? null : '任務中' });
+    ({ id, name: id, lea, str, int, pol, aptitude: { cavalry }, power: lea + str, rank: pol, eligible, reasonText: eligible ? null : '任務中' });
 const ROSTER = [one('fei', 90, 98, 30, 20, 'S'), one('liang', 90, 40, 100, 95), one('yu', 95, 70, 96, 86, 'A'), one('jia', 60, 30, 97, 80, 'B', false)];
 const LINEUP = { commander: 'fei', strategist: 'yu', deputy: null };
 const ids = (list: readonly { id: string }[]): string => list.map((c) => c.id).join();
@@ -39,10 +39,15 @@ export function createSortiePickerSuite(): TestSuite {
         assert.equals('commander', cells.find((c) => c.id === 'fei')!.assignedRole);
         assert.equals('任務中', cells.find((c) => c.id === 'jia')!.reasonText);
     });
-    suite.test('sorts by power and by troop aptitude', () => {
+    suite.test('sorts by recommendation, by the shared power score and by rank; busy generals stay last', () => {
         const empty = { commander: null, strategist: null, deputy: null };
-        assert.equals('yu,liang,fei,jia', ids(buildSortiePickCells('commander', ROSTER, empty, 'power')));
-        assert.equals('fei,yu,liang,jia', ids(buildSortiePickCells('commander', ROSTER, empty, { unit: 'cavalry' })));
+        assert.equals('fei,yu,liang,jia', ids(buildSortiePickCells('commander', ROSTER, empty)));
+        assert.equals('fei,yu,liang,jia', ids(buildSortiePickCells('commander', ROSTER, empty, 'power')));
+        assert.equals('liang,yu,fei,jia', ids(buildSortiePickCells('commander', ROSTER, empty, 'rank')));
+    });
+    suite.test('a better troop aptitude breaks a tie in the recommendation', () => {
+        const pair = [one('a', 80, 80, 50, 50, 'C'), one('b', 80, 80, 50, 50, 'S')];
+        assert.equals('b,a', ids(buildSortiePickCells('commander', pair, { commander: null, strategist: null, deputy: null })));
     });
     suite.test('clearing empties a support slot but never the commander', () => {
         assert.equals(null, lineupAfterPick('strategist', null, LINEUP)!.strategist);
