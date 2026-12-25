@@ -78,8 +78,14 @@ export class PrisonerDisposalController {
 
     /** 處置或送禮進行中：連按不能接著處置到下一位 */
     private _busy = false;
+    /** 頓悟詢問還沒回答：先不處置下一位，免得前一個詢問被蓋掉 */
+    private _asking = false;
+    private _epiphany: Promise<void> = Promise.resolve();
 
     constructor(private readonly _deps: PrisonerDisposalDeps) {}
+
+    /** 放走後的頓悟詢問與扣款完成（沒有提議時立即完成） */
+    whenEpiphanySettled(): Promise<void> { return this._epiphany; }
 
     pending(): PendingPrisoner[] {
         return this._deps.session.prison.pending;
@@ -131,7 +137,7 @@ export class PrisonerDisposalController {
      * 成功：進結果頁。
      */
     async confirm(): Promise<PowResolution | null> {
-        if (this._busy) return null;
+        if (this._busy || this._asking) return null;
         this._busy = true;
         try {
             return await this._confirm();
@@ -148,7 +154,6 @@ export class PrisonerDisposalController {
         const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
         if (!resolution) return null;
         if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
-        await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
         const line = powResultLine(resolution);
         if (resolution.ok) {
             this._phase = 'result';
@@ -159,6 +164,11 @@ export class PrisonerDisposalController {
             this._speech = line;
             this._selected = resolution.reasons.includes('PERSUADE_FAILED') ? null : decision;
         }
+        // 先出放走結果再問要不要學：這裡不等玩家回答，否則整頁停在原畫面像卡死
+        this._asking = !!resolution.epiphanyOffer;
+        this._epiphany = settleEpiphanyOffer(this._deps, resolution.epiphanyOffer)
+            .then(() => undefined, (error) => { console.warn('[PrisonerDisposal] 頓悟結算失敗', error); })
+            .then(() => { this._asking = false; });
         return resolution;
     }
 
