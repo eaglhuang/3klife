@@ -80,3 +80,11 @@ export function planVisit(
     const sceneId = venueOf(lifeId) || a.sceneId;
     return sceneId ? { kind: 'scene', sceneId } : { kind: 'none' };
 }
+
+/**
+ * 「看戲」去的場景：戲在哪就去哪（showSceneId），不依領頭人的店選擇（plan.sceneId）改去別處；
+ * 沒給戲的場景（一般帶我去）就用 plan 的場景。
+ */
+export function visitSceneOf(plan: Extract<VisitPlan, { kind: 'scene' }>, showSceneId?: string): string {
+    return showSceneId || plan.sceneId;
+}

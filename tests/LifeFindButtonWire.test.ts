@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { findButtonVisible, findPagesToClose, planVisit, FIND_BUTTON_SHOW_PAGES } from '../assets/scripts/ui/life/LifeFindButtonPages';
+import { findButtonVisible, findPagesToClose, planVisit, visitSceneOf, FIND_BUTTON_SHOW_PAGES } from '../assets/scripts/ui/life/LifeFindButtonPages';
 import { layoutBottomRow, layoutFindButton, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 
 const ROOT = path.join(__dirname, '..');
@@ -67,9 +67,19 @@ export function createLifeFindButtonWireSuite(): TestSuite {
         assert.isTrue(SCENE_SRC.indexOf('!forShow && ENCOUNTER_SCENES.has(sceneId)') > 0);
     });
 
-    suite.test('看戲去的場景就是戲所在場景（不依領頭人的店選擇改去別處）', () => {
+    suite.test('看戲：戲在書肆、領頭人原本要去別店 → 目的地是戲的場景（街上那場戲），不是書肆', () => {
+        // 領頭人在街上（mkt_street），他的店選擇是書肆（mkt_bookshop）；戲在街上
+        const plan = planVisit('lead', [{ id: 'lead', sceneId: 'mkt_street' }], () => 'mkt_bookshop', []);
+        assert.isTrue(plan.kind === 'scene');
+        if (plan.kind !== 'scene') return;
+        assert.equals('mkt_street', visitSceneOf(plan, 'mkt_street'));
+        // 沒指定戲的場景（一般帶我去）仍照他的店選擇
+        assert.equals('mkt_bookshop', visitSceneOf(plan));
+    });
+
+    suite.test('看戲去的場景由 visitSceneOf 決定（LifeProtoScene 接線守衛）', () => {
         const visit = SCENE_SRC.slice(SCENE_SRC.indexOf('private visitLife('), SCENE_SRC.indexOf('private closeFindStack('));
-        assert.isTrue(visit.indexOf('const sceneId = toScene ?? plan.sceneId;') > 0);
+        assert.isTrue(visit.indexOf('const sceneId = visitSceneOf(plan, toScene);') > 0);
     });
 
     suite.test('大街疊上來時提示條抬到最上層（壓在 StreetLayer 之上）', () => {
