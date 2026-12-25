@@ -36,6 +36,8 @@ export interface MiniPlayerOpts {
     reactions?: Readonly<Record<MiniChoice, MiniBeat>>;
     reduceMotion: boolean;
     panel: () => MiniPanelHost | null;
+    /** 一拍幾秒；沒給用 MINI_BEAT_SEC */
+    beatSec?: number;
 }
 
 const BUBBLE_NAME = 'LifeMiniBubble';
@@ -78,10 +80,11 @@ export class LifeMiniPlayer {
             if (this.t >= MINI_REACT_SEC + TAIL_SEC) this.stop();
             return;
         }
-        const index = Math.min(this.beats.length - 1, Math.floor(this.t / MINI_BEAT_SEC));
+        const beatSec = this.o.beatSec ?? MINI_BEAT_SEC;
+        const index = Math.min(this.beats.length - 1, Math.floor(this.t / beatSec));
         if (index !== this.shownBeat && index >= 0) { this.shownBeat = index; this.icons(this.beats[index]); }
-        this.applyPose(index, this.t / MINI_BEAT_SEC - index);
-        if (this.t >= this.beats.length * MINI_BEAT_SEC + TAIL_SEC) this.stop();
+        this.applyPose(index, this.t / beatSec - index);
+        if (this.t >= this.beats.length * beatSec + TAIL_SEC) this.stop();
     }
 
     /** 點泡泡：停住，跳出三選一；沒有版面就照常演完 */

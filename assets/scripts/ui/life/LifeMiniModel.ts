@@ -34,6 +34,7 @@ export type HabitSkip = 'quarrel' | 'rain' | 'thunder' | 'working' | 'running' |
 export interface MiniHabit { id: string; bind: string; intervalSec: number; skip: HabitSkip[]; near?: boolean; at?: string[]; beats: MiniBeat[] }
 export interface MiniFile {
     periodSlots: Record<MiniPeriod, number[]>; items: MiniItem[]; work: MiniWorkItem[]; weather: MiniWeatherItem[]; daily: MiniDailyItem[];
+    passerby: MiniPasserbyItem[];
     habitLords: string[]; habitTypes: Record<StoryPersonality, string[]>; habits: MiniHabit[];
 }
 
@@ -208,15 +209,25 @@ export function habitIdentityOf(p: HabitPerson, lords: readonly string[]): strin
     return (p.pol ?? 0) >= 70 ? 'official' : null;
 }
 
+/** 這位武將的個性字樣（好動、沈穩…）；同一人固定 */
+export function traitOf(file: MiniFile, id: string, personality: StoryPersonality): string {
+    let seed = 0;
+    for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
+    const names = file.habitTypes[personality];
+    return names[seed % names.length];
+}
+
+/** 女性與學生：不在五種動作內的換成站定 */
+export function demureOps(p: HabitPerson, lords: readonly string[], ops: readonly string[]): string[] {
+    const demure = !!p.female || habitIdentityOf(p, lords) === 'student';
+    return ops.map((op) => (!demure || DEMURE_OPS.indexOf(op) >= 0 ? op : 'still'));
+}
+
 /** 這位武將的習慣：身分一個（看得出來才有）＋個性一個；同一人固定 */
 export function habitsOf(file: MiniFile, p: HabitPerson): MiniHabit[] {
-    let seed = 0;
-    for (let i = 0; i < p.id.length; i++) seed = (seed * 31 + p.id.charCodeAt(i)) >>> 0;
-    const names = file.habitTypes[p.personality];
-    const binds = [habitIdentityOf(p, file.habitLords), names[seed % names.length]];
-    const demure = !!p.female || binds[0] === 'student';
-    return file.habits.filter((h) => binds.indexOf(h.bind) >= 0).map((h) => (!demure ? h
-        : { ...h, beats: h.beats.map((b) => ({ ...b, a: b.a.map((op) => (DEMURE_OPS.indexOf(op) >= 0 ? op : 'still')) })) }));
+    const binds = [habitIdentityOf(p, file.habitLords), traitOf(file, p.id, p.personality)];
+    return file.habits.filter((h) => binds.indexOf(h.bind) >= 0).map((h) => (
+        { ...h, beats: h.beats.map((b) => ({ ...b, a: demureOps(p, file.habitLords, b.a) })) }));
 }
 
 /**
@@ -236,4 +247,39 @@ export function dueHabit(
         return h;
     }
     return null;
+}
+
+/** 大街路人小片段（無名百姓）；weather／period 是出現條件；hero＝演完後旁邊同個性武將的反應 */
+export interface MiniPasserbyItem {
+    id: string; actors: 1 | 2; sec: number; weather?: MiniWeatherKind; period?: MiniPeriod;
+    beats: MiniBeat[]; hero?: { trait: string; ops: string[] };
+}
+/** 兩段路人小片段之間至少隔幾秒（全街一次只演一段） */
+export const MINI_PASSERBY_GAP_SEC = 30;
+/** 同一段至少隔幾秒才再演 */
+export const MINI_PASSERBY_COOLDOWN_SEC = 120;
+
+/** 目前天氣與時段下能演的路人片段 */
+export function passerbyItemsAt(
+    items: readonly MiniPasserbyItem[], weathers: readonly MiniWeatherKind[], period: MiniPeriod,
+): MiniPasserbyItem[] {
+    return items.filter((i) => (!i.weather || weathers.indexOf(i.weather) >= 0) && (!i.period || i.period === period));
+}
+
+/**
+ * 挑一段與路人（編號）：冷卻中不挑；雙人的要站得夠近；湊不到人回 null。
+ * walkers＝此刻可上場（沒在說話、沒被任何東西蓋住）的路人。
+ */
+export function pickPasserbySkit(
+    items: readonly MiniPasserbyItem[], walkers: readonly number[], near: (a: number, b: number) => boolean,
+    now: number, lastAt: Readonly<Record<string, number>>, rnd: () => number,
+): { item: MiniPasserbyItem; who: number[] } | null {
+    const pairs: number[][] = [];
+    for (const a of walkers) for (const b of walkers) if (a !== b && near(a, b)) pairs.push([a, b]);
+    const open = items.filter((i) => (lastAt[i.id] === undefined || now - lastAt[i.id] >= MINI_PASSERBY_COOLDOWN_SEC)
+        && (i.actors === 1 ? walkers.length > 0 : pairs.length > 0));
+    if (open.length === 0) return null;
+    const at = <T>(list: readonly T[]): T => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
+    const item = at(open);
+    return { item, who: item.actors === 1 ? [at(walkers)] : at(pairs) };
 }

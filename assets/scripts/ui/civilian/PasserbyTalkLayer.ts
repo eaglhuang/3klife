@@ -131,7 +131,7 @@ export class PasserbyTalkLayer {
         const view = this.host.view();
         const pool = this.people.shownIndexes().filter((i) => {
             const r = this.people.rectOf(i);
-            return r.x >= view.x && r.x + r.w <= view.x + view.w && !this.bubbles.some((b) => b.speaker === i);
+            return r.x >= view.x && r.x + r.w <= view.x + view.w && !this.people.isBusy(i) && !this.bubbles.some((b) => b.speaker === i);
         });
         if (pool.length) void this.speak(pool[Math.floor(Math.random() * pool.length)], false, 0);
     }

@@ -126,6 +126,7 @@ import { paintCityEmote } from './LifeCityEmoteArt';
 import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
 import miniJson from '../../../../resources/data/life-mini-interactions.json';
 import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHER_GAP_SEC, MINI_HABIT_GAP_SEC, dueHabit, habitsOf, pickTimedMini, pickWorkMini, timedItemsAt, type HabitSkip, weatherPoolOf } from '../LifeMiniModel';
+import { demureOps, MINI_PASSERBY_GAP_SEC, passerbyItemsAt, periodOfSlot, pickPasserbySkit, traitOf, type MiniPasserbyItem } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
 import { personalityFrom } from '../LifeStoryFlow';
 import { relationKindOf } from '../StreetPairMenuModel';
@@ -244,7 +245,7 @@ import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
-import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
+import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -560,6 +561,10 @@ export class LifeProtoScene extends Component {
         ambient?: { pool: string | null; ids: readonly string[]; habit?: boolean };
         /** 打工情境演完（含被打斷）要做的事 */
         onDone?: () => void;
+        /** 路人小片段：上場的路人編號 */
+        passerby?: readonly number[];
+        /** 自然演完才接著做（被打斷不做） */
+        next?: () => void;
     } | null = null;
     /** 街上目前畫出的天氣粒子；沒畫天氣層時是空的 */
     private streetWeatherFx: readonly AmbientKind[] = [];
@@ -572,6 +577,8 @@ export class LifeProtoScene extends Component {
     /** 剛滑過街道的剩餘秒數：滑動中不開新的天氣行為 */
     private panQuiet = 0;
     private miniRecent: string[] = [];
+    private passerbySkitWait = 12;
+    private passerbySkitLastAt: Record<string, number> = Object.create(null);
     private shopMiniIn = 0;
     private chatLine = 0;
     private readonly bubbleViewFn = () => this.bubbleView();
@@ -5179,6 +5186,7 @@ export class LifeProtoScene extends Component {
         this.tickMini(dt);
         this.tickAmbientMini(dt);
         this.tickHeroHabit(dt);
+        this.tickPasserbySkit(dt);
         this.tickShowEntry(dt);
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
@@ -5590,7 +5598,7 @@ export class LifeProtoScene extends Component {
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
         if (this.festivalGame.busy) return;
-        if (this.mini?.ambient) this.stopMini(); // 玩家點的優先
+        if (this.mini?.ambient || this.mini?.passerby) this.stopMini(); // 玩家點的優先
         if (!pick || !a || !b || this.mini) return;
         const player = this.playMini(this.streetStageActor(a), this.streetStageActor(b), a.walker.x <= b.walker.x ? 1 : -1, pick, true, false);
         if (!player.ask()) this.stopMini();
@@ -5619,11 +5627,15 @@ export class LifeProtoScene extends Component {
         const m = this.mini;
         if (!m) return;
         if (m.scene !== this.practiceSceneId || m.slotSeq !== this.slotSeq) { this.stopMini(); return; }
+        // 路人片段讓位：畫面被佔住、拖曳長按中、路人被點來說話或收掉
+        if (m.passerby && (!this.ambientStageClear() || this.grab.phase !== 'idle'
+            || m.passerby.some((i) => !this.civilians?.isShown(i) || this.civilians.isTalking(i)))) { this.stopMini(); return; }
         m.player.tick(dt);
         if (!m.player.done) return;
         this.mini = null;
         if (this.venueFigures) this.venueFigures.quiet = false;
         this.afterMini(m);
+        m.next?.();
         const chat = this.motion.chat;
         if (m.street && chat && chat.phase === 'talk') { chat.phase = 'bye'; chat.t = CHAT_BYE_SEC; }
     }
@@ -5641,6 +5653,7 @@ export class LifeProtoScene extends Component {
             const a = this.actors.find((x) => x.id === id);
             if (a) a.clip = ''; // 下一幀接回走路或站著的動作
         }
+        for (const i of m.passerby ?? []) this.civilians?.setActing(i, false);
         m.onDone?.();
     }
 
@@ -5832,6 +5845,70 @@ export class LifeProtoScene extends Component {
         if (inShop) this.venueFigures!.quiet = true;
         this.weatherLastAt[pick.item.id] = this.weatherClock;
         this.weatherWait = MINI_WEATHER_GAP_SEC;
+    }
+
+    /** 大街路人小片段：全街一次一段；零台詞、不給獎勵、不改好感、不存檔 */
+    private tickPasserbySkit(dt: number): void {
+        const people = this.civilians;
+        if (!people || this.mini || this.panQuiet > 0 || !this.isPlayerStreet() || this.grab.phase !== 'idle' || !this.ambientStageClear()) return;
+        this.passerbySkitWait -= dt;
+        if (this.passerbySkitWait > 0) return;
+        this.passerbySkitWait = 1; // 這次挑不到人，一秒後再看
+        const file = miniJson as unknown as MiniFile;
+        const items = passerbyItemsAt(file.passerby, this.streetWeatherFx, periodOfSlot(file, slotOfSeq(this.slotSeq)));
+        // 只挑整個人（含頭上圖示與走位）都沒碰到武將、招牌、浮層按鈕的路人
+        const avoid = this.passerbyAvoidRects();
+        const left = -this.w / 2 - this.panX;
+        const free = people.shownIndexes().filter((i) => {
+            const r = people.rectOf(i);
+            const box = { x: r.x - r.w * 0.6, y: r.y, w: r.w * 2.2, h: r.h * 1.9 };
+            return !people.isBusy(i) && box.x >= left && box.x + box.w <= left + this.w && !avoid.some((a) => rectsOverlap(a, box));
+        });
+        const near = (a: number, b: number): boolean => {
+            const p = people.rectOf(a);
+            const gap = Math.abs(p.x - people.rectOf(b).x);
+            return gap >= p.w * 0.8 && gap <= p.w * 4;
+        };
+        const pick = pickPasserbySkit(items, free, near, this.weatherClock, this.passerbySkitLastAt, Math.random);
+        if (!pick) return;
+        const [a, b] = pick.who;
+        const me = people.stageActor(a);
+        const mate = b === undefined ? null : people.stageActor(b);
+        if (!me || (b !== undefined && !mate)) return;
+        for (const i of pick.who) people.setActing(i, true);
+        const player = new LifeMiniPlayer({
+            a: me, b: mate ?? undefined, facingA: b === undefined || people.rectOf(a).x <= people.rectOf(b).x ? 1 : -1,
+            beats: pick.item.beats, beatSec: (pick.item.sec - 0.8) / pick.item.beats.length,
+            reduceMotion: loadReduceMotionPref(), panel: () => null,
+        });
+        this.mini = {
+            player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, passerby: pick.who,
+            next: () => this.playPasserbyHero(pick.item, a),
+        };
+        this.passerbySkitLastAt[pick.item.id] = this.weatherClock;
+        this.passerbySkitWait = MINI_PASSERBY_GAP_SEC;
+    }
+
+    /** 片段演完：旁邊有同個性的閒著武將就做一下反應 */
+    private playPasserbyHero(item: MiniPasserbyItem, walker: number): void {
+        const hero = item.hero;
+        const people = this.civilians;
+        if (!hero || !people || !this.ambientStageClear()) return;
+        const file = miniJson as unknown as MiniFile;
+        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const r = people.rectOf(walker);
+        const x = r.x + r.w / 2;
+        const who = this.freeStreetActors(field).find((o) => Math.abs(o.walker.x - x) <= field.bodyW(o.walker.y) * 3
+            && traitOf(file, this.realIdOfActor(o.id), personalityFrom(this.rosterPersonalityOf(o.id))) === hero.trait);
+        if (!who) return;
+        who.clip = 'idle';
+        this.anim.play(who.handle, 'idle');
+        const ops = demureOps(this.habitPersonOf(who), file.habitLords, hero.ops);
+        const player = new LifeMiniPlayer({
+            a: this.streetStageActor(who), facingA: who.walker.x <= x ? 1 : -1,
+            beats: [{ a: ops, b: [], ia: '', ib: '' }], reduceMotion: loadReduceMotionPref(), panel: () => null,
+        });
+        this.mini = { player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, ambient: { pool: null, ids: [who.id], habit: true } };
     }
 
     private sortActors(): void {
