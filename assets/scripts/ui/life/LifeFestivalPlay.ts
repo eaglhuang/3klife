@@ -151,13 +151,16 @@ export const FESTIVAL_RESULT_SEC = 1.5;
 
 export interface FestivalPlayRect { x: number; y: number; w: number; h: number }
 
-/** 節慶入口鈕：靠右；直拿時疊在信封上方，中間留拇指不會按錯的間距 */
+/** 節慶入口鈕（右下、拇指好按）：直拿在信封左邊同一排（中段是人群，上面放不下）；橫拿在信封正上方（左邊是人群） */
 export function festivalEntryRect(w: number, h: number, bottom: number, mail: FestivalPlayRect | null): FestivalPlayRect {
-    // 直拿：信封與中段人群名牌之間只夠放小一號的鈕（390 寬約 45px）
-    const stacked = h > w && mail;
-    const size = Math.min(w, h) * (stacked ? 0.115 : 0.16);
-    const y = stacked ? mail!.y + mail!.h + w * 0.02 : bottom + size * 1.3;
-    return { x: w / 2 - size * 1.1, y, w: size, h: size };
+    const short = Math.min(w, h);
+    const portrait = h > w;
+    const size = short * (portrait ? 0.17 : 0.18);
+    const gap = short * 0.02;
+    if (!mail) return { x: w / 2 - size * 1.1, y: bottom + size * 1.3, w: size, h: size };
+    return portrait
+        ? { x: mail.x - gap - size, y: mail.y, w: size, h: size }
+        : { x: mail.x + mail.w - size, y: mail.y + mail.h + gap, w: size, h: size };
 }
 
 /** 謎面、花瓣與結果圖示放在畫面中央偏上（讓開中段的人與下方按鈕） */

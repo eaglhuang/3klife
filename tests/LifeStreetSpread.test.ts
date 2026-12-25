@@ -271,9 +271,9 @@ export function createLifeStreetSpreadSuite(): TestSuite {
                 heads.slice(i + 1).forEach((b) => assert.isTrue(Math.hypot(a.x - b.x, a.y - b.y) >= (a.d + b.d) / 2, `大頭重疊 ${n}`));
             });
         }
-        // 節慶入口鈕：在信封上方、不壓浮層，也不壓中段的人（含名牌）
+        // 節慶入口鈕：右下、信封左邊同一排、不壓浮層，也不壓中段的人（含名牌）
         const entry = festivalEntryRect(w, h, find.y + find.h + 12, mail);
-        assert.isTrue(entry.y >= mail.y + mail.h + w * 0.015 && entry.w >= w * 44 / 390);
+        assert.isTrue(entry.x + entry.w < mail.x && entry.y === mail.y && entry.w >= w * 60 / 390);
         for (const o of [bar, find, mail]) {
             assert.isTrue(!(entry.x < o.x + o.w && entry.x + entry.w > o.x && entry.y < o.y + o.h && entry.y + entry.h > o.y), '入口鈕壓到浮層');
         }

@@ -8,7 +8,7 @@
  *
  * 數值（人數、步速）皆為 provisional，由 PM／美術後續調整。
  */
-import { Layers, Node, resources, SpriteFrame, Texture2D } from 'cc';
+import { Color, Layers, Node, resources, SpriteFrame, Texture2D } from 'cc';
 import { CivilianNpcView } from './CivilianNpcView';
 import { passerbyHome01 } from './PasserbyTalkModel';
 import type { TalkRect } from './PasserbyTalkModel';
@@ -26,6 +26,11 @@ export const CIVILIAN_STREET = {
     /** 前後站三排，每排差這麼多個直徑，才不會排成一直線 */
     laneRel: 0.55,
 } as const;
+
+/** 路人頭像直徑：48 CSS px（畫面短邊 / 390） */
+export function passerbyDiameter(viewW: number, viewH: number): number {
+    return (48 * Math.max(1, Math.min(viewW, viewH))) / 390;
+}
 
 export interface CivilianBand {
     x: number;
@@ -94,10 +99,18 @@ export class CivilianStreetLayer {
 
     private constructor(
         private readonly node: Node,
-        private readonly diameter: number,
+        private diameter: number,
         private readonly glyphOf: (index: number) => string,
         private readonly avatarPathOf: (index: number) => string | null,
+        private readonly ring: Color | null,
     ) {}
+
+    /** 畫面尺寸變了（直橫切換）：直徑跟著換 */
+    private resize(diameter: number): void {
+        if (Math.abs(diameter - this.diameter) < 0.5) return;
+        this.diameter = diameter;
+        for (const w of this.walkers) w.view.resize(diameter);
+    }
 
     /** 掛到父節點（通常是生活層的世界節點）下；diameter 由外層依排版決定 */
     public static create(
@@ -107,11 +120,12 @@ export class CivilianStreetLayer {
         below: Node | null = null,
         glyphOf: (index: number) => string = () => '',
         avatarPathOf: (index: number) => string | null = () => null,
+        ring: Color | null = null,
     ): CivilianStreetLayer {
         const node = new Node('CivilianStreet');
         parent.addChild(node);
         if (below) node.setSiblingIndex(below.getSiblingIndex());
-        const layer = new CivilianStreetLayer(node, diameter, glyphOf, avatarPathOf);
+        const layer = new CivilianStreetLayer(node, diameter, glyphOf, avatarPathOf, ring);
         node.layer = Layers.Enum.UI_2D;
         layer.addWalkers(count);
         return layer;
@@ -121,7 +135,8 @@ export class CivilianStreetLayer {
      * 依地面矩形重新排站位（視窗尺寸變動時呼叫；直徑維持 create 時的值）。
      * inside＝band 是腳能站的帶，三排都排在帶內（長街用）。
      */
-    public place(band: CivilianBand, inside = false): void {
+    public place(band: CivilianBand, inside = false, diameter = this.diameter): void {
+        this.resize(diameter);
         this.band = band;
         this.footY = inside ? band.y : band.y + this.diameter * CIVILIAN_STREET.footRel;
         this.laneStep = inside ? band.h / 2 : this.diameter * CIVILIAN_STREET.laneRel;
@@ -179,7 +194,7 @@ export class CivilianStreetLayer {
         if (count <= 0) return 0;
         const start = this.walkers.length;
         for (let i = 0; i < count; i++) {
-            const view = new CivilianNpcView(this.node, this.diameter);
+            const view = new CivilianNpcView(this.node, this.diameter, this.ring);
             view.setIdentity({ kind: 'passerby', glyph: this.glyphOf(start + i) });
             const path = this.avatarPathOf(start + i);
             toUiLayer(view.root);

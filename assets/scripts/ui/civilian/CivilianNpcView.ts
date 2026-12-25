@@ -130,10 +130,11 @@ export class CivilianNpcView {
     private readonly glyph: Label;
     private readonly avatar: Sprite;
     private readonly avatarNode: Node;
-    private readonly diameter: number;
+    private diameter: number;
     private elapsed = 0;
+    private identity: CivilianIdentity = { kind: 'passerby' };
 
-    constructor(parent: Node, diameter: number) {
+    constructor(parent: Node, diameter: number, private readonly ring: Color | null = null) {
         this.diameter = diameter;
         this.root = new Node('CivilianNpc');
         this.root.addComponent(UITransform).setContentSize(diameter, diameter);
@@ -169,11 +170,13 @@ export class CivilianNpcView {
 
     /** 換身分：重畫底盤與字形（不建新節點） */
     setIdentity(identity: CivilianIdentity): void {
+        this.identity = identity;
         const style = civilianPlateStyle(identity);
         const g = this.plate;
         const r = this.diameter / 2;
         g.clear();
         // 路人只用現成 Q 圖：不畫灰圓、不加字
+        if (identity.kind === 'passerby') this.drawRing(g, r);
         if (identity.kind === 'passerby') { this.glyph.string = ''; return; }
         g.fillColor = toColor(style.fill, style.alpha);
         g.circle(0, 0, r);
@@ -193,6 +196,29 @@ export class CivilianNpcView {
             g.stroke();
         }
         this.glyph.string = style.glyph;
+    }
+
+    /** 路人頭像的細圓框（只描邊、不填色） */
+    private drawRing(g: Graphics, r: number): void {
+        if (!this.ring) return;
+        const line = Math.max(1, this.diameter * 0.04);
+        g.strokeColor = this.ring;
+        g.lineWidth = line;
+        g.circle(0, 0, r - line / 2);
+        g.stroke();
+    }
+
+    /** 換直徑：節點不重建，尺寸與底盤重畫 */
+    resize(diameter: number): void {
+        this.diameter = diameter;
+        const size = (n: Node, w: number, h: number): void => { n.getComponent(UITransform)!.setContentSize(w, h); };
+        size(this.root, diameter, diameter);
+        size(this.body, diameter, diameter);
+        size(this.plate.node, diameter, diameter);
+        size(this.avatarNode, diameter * 0.86, diameter * 0.86);
+        size(this.glyph.node, diameter, diameter * 0.42);
+        this.glyph.node.setPosition(0, -diameter * 0.32, 0);
+        this.setIdentity(this.identity);
     }
 
     /** 換頭像；null 時只顯示底盤 */

@@ -4,6 +4,7 @@
 import { EventTouch, Graphics, Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import type { LifeFestivalId, FestivalArt } from '../LifeFestival';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RESULT_SEC, FESTIVAL_WHY_SEC, festivalButtons, festivalEntryRect, festivalOutcome, festivalStageCenter, festivalRound, festivalWhyRect, petalAt } from '../LifeFestivalPlay';
 import type { FestivalRound, RiddleText } from '../LifeFestivalPlay';
 import { paintCityEmote } from './LifeCityEmoteArt';
@@ -117,6 +118,15 @@ export class LifeFestivalGame {
         icon.setPosition(size / 2, size * 0.1, 0);
         this.art.paint(icon, ICON[id!], size * 0.8, size * 0.8);
         this.entry = btn;
+        this.entryBox = rect;
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'square', keep: ['Icon'] });
+    }
+
+    private entryBox: { x: number; y: number; w: number; h: number } | null = null;
+
+    /** 入口鈕現在佔的位置（畫面中心為原點）；沒掛回 null */
+    public entryRect(): { x: number; y: number; w: number; h: number } | null {
+        return this.entry?.isValid ? this.entryBox : null;
     }
 
     private open(id: LifeFestivalId, gameYear: number, host: FestivalGameHost): void {
