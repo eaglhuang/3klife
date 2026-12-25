@@ -268,6 +268,7 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     ancestral_apt: '{0} +{1}、適性提升({2})',
     midterm_choice: '選定方針 {0}',
     coming_of_age_trait: '承襲先祖門風 {0}',
+    coming_of_age_trait_full: '弱冠禮選了門風{0}，因特質格已滿未承襲',
     coming_of_age_tactic: '領悟 {0}',
     coming_of_age_tactic_full: '弱冠禮選定【{0}】，戰法格已滿，尚待取捨',
     coming_of_age_tactic_swapped: '弱冠禮領悟【{0}】，換下【{1}】',

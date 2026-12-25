@@ -1,0 +1,6 @@
+{
+  "task": "academy-rite-trait-full-1226",
+  "requests": [
+    { "key": "ui.academy.chronicle.desc.coming_of_age_trait_full", "zhTW": "弱冠禮選了門風{0}，因特質格已滿未承襲", "screen": "academy", "maxWidth": 28, "note": "紀事。{0}＝特質名。程式有中文備援。" }
+  ]
+}
