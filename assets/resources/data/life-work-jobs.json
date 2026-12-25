@@ -47,7 +47,6 @@
         "Playful": -1
       },
       "act": "herb",
-      "gold": 12,
       "exp": 2,
       "perSeason": 4,
       "note": "暫定"
@@ -78,7 +77,6 @@
         "Playful": 0
       },
       "act": "serve",
-      "gold": 12,
       "exp": 2,
       "perSeason": 4
     },
@@ -106,7 +104,6 @@
         "Playful": 0
       },
       "act": "fish",
-      "gold": 12,
       "exp": 2,
       "perSeason": 4
     }
