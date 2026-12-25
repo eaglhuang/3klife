@@ -247,9 +247,20 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         const skin = s.tint === 'hot' ? col(230, 90, 70) : col(190, 120, 90);
         fillPoly(g, skin, [[w * 0.2, h * 0.95], [w * 0.4, h * 0.95], [w * 0.46, h * 0.66], [w * 0.3, h * 0.66]]);
         fillPoly(g, skin, [[w * 0.8, h * 0.95], [w * 0.6, h * 0.95], [w * 0.54, h * 0.66], [w * 0.7, h * 0.66]]);
-        fillEllipse(g, skin, w / 2, h * 0.5, w * 0.36, h * 0.3);
-        fillCircle(g, col(230, 180, 140), w / 2, h * 0.14, w * 0.16);
-        fillRect(g, col(60, 40, 40), w * 0.2, h * 0.44, w * 0.6, h * 0.08);
+        // 雙臂前伸推人，手掌是圓的
+        for (const x of [0.04, 0.96]) {
+            line(g, skin, Math.max(3, w * 0.13), w * (0.5 + (x - 0.5) * 0.55), h * 0.36, w * x, h * 0.5);
+            fillCircle(g, col(230, 180, 140), w * x, h * 0.5, w * 0.09);
+        }
+        fillEllipse(g, skin, w / 2, h * 0.49, w * 0.3, h * 0.22);
+        fillCircle(g, col(40, 28, 26), w / 2, h * 0.06, w * 0.09); // 髮髻
+        fillCircle(g, col(40, 28, 26), w / 2, h * 0.16, w * 0.2);
+        fillCircle(g, col(230, 180, 140), w / 2, h * 0.19, w * 0.17);
+        for (const x of [0.43, 0.57]) fillCircle(g, col(40, 28, 26), w * x, h * 0.18, Math.max(1, w * 0.025)); // 眼
+        // 腰帶分兩色：自己藍、對手紅
+        const belt = s.tint === 'good' ? col(60, 110, 190) : col(170, 50, 40);
+        fillRect(g, belt, w * 0.22, h * 0.6, w * 0.56, h * 0.09, 3);
+        fillRect(g, belt, w * 0.43, h * 0.66, w * 0.14, h * 0.14, 2);
     },
     dust_puff: (g, w, h, s) => {
         const a = s.value > 0 ? 200 : 150;
