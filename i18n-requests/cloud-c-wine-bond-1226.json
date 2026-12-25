@@ -1,9 +1,40 @@
 {
   "task": "cloud-c-wine-bond-1226",
   "requests": [
-    {"key": "oath.confirmWine", "zhTW": "要用掉 {0} 瓶{1}，將 {2} 納為永久武將？", "screen": "名酒結義確認窗內文", "maxWidth": 30, "note": "名酒結義確認窗內文；{0} 瓶數、{1} 酒名、{2} 武將名。"},
-    {"key": "oath.noteUseWine", "zhTW": "結義點數不足，可改用名酒結義", "screen": "傭兵面板提示", "maxWidth": 16, "note": "傭兵面板：點數不足但有名酒。"},
-    {"key": "oath.noteNoWine", "zhTW": "名酒不足，無法結義", "screen": "傭兵面板提示", "maxWidth": 10, "note": "傭兵面板：點數與名酒都不夠。"},
-    {"key": "oath.bondButtonWine", "zhTW": "名酒結義（{0} 瓶）", "screen": "傭兵面板結義鈕", "maxWidth": 10, "note": "用名酒付款時的結義鈕；{0} 瓶數。"}
+    {
+      "key": "oath.confirmWine",
+      "zhTW": "要用掉 {0} 瓶{1}，將 {2} 納為永久武將？",
+      "screen": "名酒結義確認窗內文",
+      "maxWidth": 30,
+      "note": "名酒結義確認窗內文；{0} 瓶數、{1} 酒名、{2} 武將名。"
+    },
+    {
+      "key": "oath.noteUseWine",
+      "zhTW": "結義點數不足，可改用名酒結義",
+      "screen": "傭兵面板提示",
+      "maxWidth": 16,
+      "note": "傭兵面板：點數不足但有名酒。"
+    },
+    {
+      "key": "oath.noteNoWine",
+      "zhTW": "名酒不足，無法結義",
+      "screen": "傭兵面板提示",
+      "maxWidth": 10,
+      "note": "傭兵面板：點數與名酒都不夠。"
+    },
+    {
+      "key": "oath.bondButtonWine",
+      "zhTW": "名酒結義（{0} 瓶）",
+      "screen": "傭兵面板結義鈕",
+      "maxWidth": 10,
+      "note": "用名酒付款時的結義鈕；{0} 瓶數。"
+    },
+    {
+      "key": "oath.condWine",
+      "zhTW": "結義點數以名酒代替（{0} {1} 瓶）",
+      "screen": "傭兵面板結義條件清單",
+      "maxWidth": 20,
+      "note": "條件清單的點數那一行；{0} 酒名、{1} 瓶數。"
+    }
   ]
 }

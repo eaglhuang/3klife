@@ -14940,15 +14940,11 @@
   "oathHall.noteBanquetFull": "好感已滿，這瓶酒先留著",
   "oathHall.noteBanquetConfirm": "再按一次，與 {0} 共飲{1}",
   "oathHall.noteSeverConfirm": "斷了就無法挽回，再按一次與 {0} 割袍",
-  "trait.name.TRT_YINGSHUI_QINGLIU": "潁水清流",
-  "trait.name.TRT_JIANGDONG_NONGCHAO": "江東弄潮",
-  "trait.name.TRT_QIAOJIANG_TIANGONG": "巧匠天工",
-  "trait.name.TRT_GUANMIAN_SHIZU": "冠冕世族",
-  "trait.name.TRT_SAIWAI_BAIZHAN": "塞外百戰",
   "oath.confirmWine": "要用掉 {0} 瓶{1}，將 {2} 納為永久武將？",
   "oath.noteUseWine": "結義點數不足，可改用名酒結義",
   "oath.noteNoWine": "名酒不足，無法結義",
   "oath.bondButtonWine": "名酒結義（{0} 瓶）",
+  "oath.condWine": "結義點數以名酒代替（{0} {1} 瓶）",
   "ui.tactic.unnamed": "無名戰法",
   "tactic.name.TACTIC_GENERIC_VALOR": "勇武歷練",
   "tactic.name.TACTIC_GENERIC_STRATEGY": "謀略歷練",
@@ -15043,5 +15039,10 @@
   "tactic.name.tactic_tpl_wei_zhen_reset": "威震再戰",
   "tactic.name.tactic_tpl_zhang_he_adaptive_camp": "巧變連營",
   "tactic.name.tactic_tpl_diao_chan_charm": "閉月傾城",
-  "tactic.name.tactic_summon_militia": "召喚民兵"
+  "tactic.name.tactic_summon_militia": "召喚民兵",
+  "trait.name.TRT_YINGSHUI_QINGLIU": "潁水清流",
+  "trait.name.TRT_JIANGDONG_NONGCHAO": "江東弄潮",
+  "trait.name.TRT_QIAOJIANG_TIANGONG": "巧匠天工",
+  "trait.name.TRT_GUANMIAN_SHIZU": "冠冕世族",
+  "trait.name.TRT_SAIWAI_BAIZHAN": "塞外百戰"
 }

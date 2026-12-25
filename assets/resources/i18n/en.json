@@ -14940,15 +14940,11 @@
   "oathHall.noteBanquetFull": "Affinity full. Save this wine.",
   "oathHall.noteBanquetConfirm": "Tap again to share {1} with {0}",
   "oathHall.noteSeverConfirm": "No going back. Tap again to sever {0}",
-  "trait.name.TRT_YINGSHUI_QINGLIU": "Ying Purists",
-  "trait.name.TRT_JIANGDONG_NONGCHAO": "Tide Rider",
-  "trait.name.TRT_QIAOJIANG_TIANGONG": "Master Artisan",
-  "trait.name.TRT_GUANMIAN_SHIZU": "Noble House",
-  "trait.name.TRT_SAIWAI_BAIZHAN": "Frontier Veteran",
   "oath.noteUseWine": "Low points. Use wine.",
   "oath.noteNoWine": "Not enough wine",
   "oath.bondButtonWine": "Wine Oath ({0})",
   "oath.confirmWine": "Use {0}× {1} to recruit {2} for good?",
+  "oath.condWine": "Wine replaces points ({1}× {0})",
   "ui.tactic.unnamed": "Unnamed Tactic",
   "tactic.name.TACTIC_GENERIC_VALOR": "Valor Drill",
   "tactic.name.TACTIC_GENERIC_STRATEGY": "Wits Drill",
@@ -15043,5 +15039,10 @@
   "tactic.name.tactic_tpl_wei_zhen_reset": "Awe Renewed",
   "tactic.name.tactic_tpl_zhang_he_adaptive_camp": "Adaptive Encampment",
   "tactic.name.tactic_tpl_diao_chan_charm": "Moon-Hiding Charm",
-  "tactic.name.tactic_summon_militia": "Summon Militia"
+  "tactic.name.tactic_summon_militia": "Summon Militia",
+  "trait.name.TRT_YINGSHUI_QINGLIU": "Ying Purists",
+  "trait.name.TRT_JIANGDONG_NONGCHAO": "Tide Rider",
+  "trait.name.TRT_QIAOJIANG_TIANGONG": "Master Artisan",
+  "trait.name.TRT_GUANMIAN_SHIZU": "Noble House",
+  "trait.name.TRT_SAIWAI_BAIZHAN": "Frontier Veteran"
 }

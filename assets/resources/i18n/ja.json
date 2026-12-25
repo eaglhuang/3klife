@@ -14940,15 +14940,11 @@
   "oathHall.noteBanquetFull": "好感度は上限。酒は取っておこう",
   "oathHall.noteBanquetConfirm": "もう一度で{0}と{1}を酌み交わす",
   "oathHall.noteSeverConfirm": "取り返せません。もう一度で{0}と絶縁",
-  "trait.name.TRT_YINGSHUI_QINGLIU": "潁水清流",
-  "trait.name.TRT_JIANGDONG_NONGCHAO": "江東の波乗り",
-  "trait.name.TRT_QIAOJIANG_TIANGONG": "天工の匠",
-  "trait.name.TRT_GUANMIAN_SHIZU": "名門世族",
-  "trait.name.TRT_SAIWAI_BAIZHAN": "塞外百戦",
   "oath.confirmWine": "{1}を{0}本使い、{2}を正式な武将にしますか？",
   "oath.bondButtonWine": "名酒の契り（{0}本）",
   "oath.noteUseWine": "点数不足。名酒で契れます",
   "oath.noteNoWine": "名酒が足りない",
+  "oath.condWine": "点数の代わりに{0}{1}本",
   "ui.tactic.unnamed": "無名の戦法",
   "tactic.name.TACTIC_GENERIC_VALOR": "武勇の修練",
   "tactic.name.TACTIC_GENERIC_STRATEGY": "知略の修練",
@@ -15043,5 +15039,10 @@
   "tactic.name.tactic_tpl_wei_zhen_reset": "威震再戦",
   "tactic.name.tactic_tpl_zhang_he_adaptive_camp": "巧変連営",
   "tactic.name.tactic_tpl_diao_chan_charm": "閉月の魅了",
-  "tactic.name.tactic_summon_militia": "民兵召喚"
+  "tactic.name.tactic_summon_militia": "民兵召喚",
+  "trait.name.TRT_YINGSHUI_QINGLIU": "潁水清流",
+  "trait.name.TRT_JIANGDONG_NONGCHAO": "江東の波乗り",
+  "trait.name.TRT_QIAOJIANG_TIANGONG": "天工の匠",
+  "trait.name.TRT_GUANMIAN_SHIZU": "名門世族",
+  "trait.name.TRT_SAIWAI_BAIZHAN": "塞外百戦"
 }

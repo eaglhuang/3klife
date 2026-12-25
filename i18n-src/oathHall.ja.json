@@ -5,5 +5,6 @@
   "oath.confirmWine": "{1}を{0}本使い、{2}を正式な武将にしますか？",
   "oath.bondButtonWine": "名酒の契り（{0}本）",
   "oath.noteUseWine": "点数不足。名酒で契れます",
-  "oath.noteNoWine": "名酒が足りない"
+  "oath.noteNoWine": "名酒が足りない",
+  "oath.condWine": "点数の代わりに{0}{1}本"
 }
