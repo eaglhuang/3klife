@@ -582,6 +582,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcDecline', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); } },
             { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
             { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
+            { buttonId: 'btnAcEventC', handler: () => { void this.pickEventOption('C'); } },
             { buttonId: 'btnAcGuideOk', handler: () => { void this.dismissGuide(false); } },
             { buttonId: 'btnAcGuideReplay', handler: () => { void this.replayGuide(); } },
             { buttonId: 'btnAcGuideSkip', handler: () => { void this.requestSkipGuide(); } },
@@ -2173,8 +2174,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (settledTurn !== null) this._maybeOpenProgressReview(settledTurn);
     }
 
-    /** A／B 按鈕：待處理的是季事件就結算打斷點（選 A 或 B），否則照潁川事件走 */
-    public async pickEventOption(option: 'A' | 'B'): Promise<void> {
+    /** A／B／C 按鈕：待處理的是季事件就結算打斷點（選 A 或 B），否則照潁川事件走；C 只給三選項的校內事件 */
+    public async pickEventOption(option: 'A' | 'B' | 'C'): Promise<void> {
         const snap = this._snapshot();
         if (snap?.pendingInterrupt === 'SEASON_EVENT') {
             await this.resolveInterrupt(option);
@@ -2186,9 +2187,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return;
         }
         if (snap?.pendingInterrupt === 'SCHOOL_EVENT') {
-            await this.resolveInterrupt(option === 'A' ? snap.interruptOptions[0] : snap.interruptOptions[1]);
+            const idx = option === 'A' ? 0 : option === 'B' ? 1 : 2;
+            if (option === 'C' && snap.interruptOptions.length < 3) return;
+            await this.resolveInterrupt(snap.interruptOptions[idx]);
             return;
         }
+        if (option === 'C') return;
         await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: `EVENT:${option}` });
     }
 
@@ -2730,7 +2734,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
-     * 新修業頁（coreux）的按鈕動作分派（PROG-2-12520）：rest／train／shop／confirm／eventA／eventB／interrupt／
+     * 新修業頁（coreux）的按鈕動作分派（PROG-2-12520）：rest／train／shop／confirm／eventA／eventB／eventC／interrupt／
      * card:<i>／debate／skip／decline／prayerOk／course:<stat>／shop:<節點>／shopbuy:<列>。
      * 全部轉呼叫舊畫面同一批公開方法，條件檢查（可不可操作）仍在各方法裡。
      */
@@ -2746,6 +2750,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             case 'confirm': await this._confirmByPlayer(); return;
             case 'eventA': await this.pickEventOption('A'); return;
             case 'eventB': await this.pickEventOption('B'); return;
+            case 'eventC': await this.pickEventOption('C'); return;
             case 'interrupt': await this.resolveInterrupt(); return;
             case 'debate': await this.playDebate(); return;
             case 'skip': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); return;

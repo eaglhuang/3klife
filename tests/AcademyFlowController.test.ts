@@ -1482,6 +1482,31 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(actions.indexOf('eventA') >= 0 && actions.indexOf('eventB') >= 0, `舊鈕不見：${actions.join(',')}`);
     });
 
+    suite.test('事件頁畫不出來：三選項校內事件，舊鈕要多一顆 eventC，按了會結算第三項', async () => {
+        // 抽籤不一定給三選項：換小孩 id（亂數種子跟著變、結果仍確定）照正常流程走，直到抽到三選項的校內事件
+        let found: { h: Harness; ev: (typeof ACADEMY_SCHOOL_EVENTS)[number] } | undefined;
+        for (let i = 1; i <= 20 && !found; i++) {
+            const tried = await harness({ roster: [child({ id: `c${i}` })], extra: { eventPage: { render: () => false, hide: () => {} } } });
+            await tried.ctrl.openEnroll();
+            await tried.ctrl.enroll();
+            await stepTo(tried, 'SCHOOL_EVENT');
+            const drawn = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === tried.port.record!.committed.schoolEventPending)!;
+            if (drawn.options.length >= 3) found = { h: tried, ev: drawn };
+        }
+        if (!found) throw new Error('20 個小孩都沒抽到三選項校內事件');
+        const { h, ev } = found;
+        const actions = (h.ctrl.sessionReadout!.extra.panel?.buttons ?? []).map((b) => b.action);
+        assert.isTrue(['eventA', 'eventB', 'eventC'].every((a) => actions.indexOf(a) >= 0), `舊鈕不齊：${actions.join(',')}`);
+        const third = ev.options[2].id;
+        const picked: (string | undefined)[] = [];
+        const ctrl = h.ctrl as unknown as { resolveInterrupt: (id?: string) => Promise<void> };
+        const orig = ctrl.resolveInterrupt.bind(h.ctrl);
+        ctrl.resolveInterrupt = (id?: string) => { picked.push(id); return orig(id); };
+        await h.ctrl.sessionAction('eventC');
+        assert.equals(third, picked[0], `eventC 應結算第三項，實際：${picked.join(',')}`);
+        assert.isTrue(h.port.record!.committed.pendingInterrupt !== 'SCHOOL_EVENT', 'eventC 沒結算');
+    });
+
     suite.test('idleline：確認結算後換一句新的待機台詞，不沿用結算那句', async () => {
         resetAcademyEnrollRules();
         const bank = fakeLineBank();
