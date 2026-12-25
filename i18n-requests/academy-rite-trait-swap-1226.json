@@ -16,7 +16,7 @@
     {"key": "ui.academy.trait.strategy.name", "zhTW": "謀略", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
     {"key": "ui.academy.trait.righteousness.name", "zhTW": "忠義", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
     {"key": "ui.academy.trait.governance.name", "zhTW": "治政", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
-    {"key": "ui.academy.trait.military-commander.name", "zhTW": "統軍", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
-    {"key": "ui.academy.trait.naval-commander.name", "zhTW": "水戰", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"}
+    {"key": "ui.academy.trait.military_commander.name", "zhTW": "統軍", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"},
+    {"key": "ui.academy.trait.naval_commander.name", "zhTW": "水戰", "screen": "academy", "maxWidth": 8, "note": "特質名。程式有中文備援。"}
   ]
 }
