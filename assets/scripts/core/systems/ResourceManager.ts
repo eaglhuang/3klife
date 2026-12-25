@@ -380,26 +380,39 @@ export class ResourceManager {
     }
     spriteFrameCandidates.forEach(candidate => {
       const asset = this.singleSpriteFrameCache.get(candidate);
-      if (!asset) {
-        return;
-      }
-      // Other holders remain: decrement only (PROG-2-12481)
-      const holders = (this.singleSpriteFrameHolders.get(candidate) ?? 1) - 1;
-      if (holders > 0) {
-        this.singleSpriteFrameHolders.set(candidate, holders);
-        return;
-      }
-      this.singleSpriteFrameHolders.delete(candidate);
-      asset.decRef();
-      this.dropWrappedTexture(candidate);
-      this.singleSpriteFrameCache.delete(candidate);
-      this.memoryManager?.notifyReleased(candidate);
-      released = true;
+      if (asset && this.dropSpriteHolder(candidate, asset)) released = true;
     });
     
     if (released) {
       this.pathTags.delete(path);
       this.memoryManager?.notifyReleased(path);
+    }
+  }
+
+  /** -1 holder; true when the cache entry was destroyed */
+  private dropSpriteHolder(candidate: string, asset: SpriteFrame): boolean {
+    // Other holders remain: decrement only (PROG-2-12481)
+    const holders = (this.singleSpriteFrameHolders.get(candidate) ?? 1) - 1;
+    if (holders > 0) {
+      this.singleSpriteFrameHolders.set(candidate, holders);
+      return false;
+    }
+    this.singleSpriteFrameHolders.delete(candidate);
+    asset.decRef();
+    this.dropWrappedTexture(candidate);
+    this.singleSpriteFrameCache.delete(candidate);
+    this.memoryManager?.notifyReleased(candidate);
+    return true;
+  }
+
+  // Release only the frame the caller loaded; never whatever now sits at that path
+  public releaseSpriteFrame(path: string, frame: unknown): void {
+    for (const candidate of this.buildSpriteFrameCandidates(path)) {
+      const asset = this.singleSpriteFrameCache.get(candidate);
+      if (asset && asset === frame) {
+        this.dropSpriteHolder(candidate, asset);
+        return;
+      }
     }
   }
 

@@ -2,6 +2,7 @@
  * ResourceScopeContract.test.ts — 資源接口（ResourceScope）的契約測試。
  * 過渡版與正式版跑同一套：正式版完成後在檔尾多匯出一個 create…Suite，把自己的 factory 傳給 buildResourceHubContract。
  */
+import { resources } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { createResourceHub, createTransitionalHub, registerResourceHub, useResourceHub } from '../assets/scripts/core/systems/ResourceHubCore';
 import { createLegacyBackend, LegacyResourceApi } from '../assets/scripts/core/systems/ResourceLegacyBackend';
@@ -45,6 +46,15 @@ function fakeBackend() {
 }
 
 const prefab = {} as any;
+
+/** 任何 decRef／destroy 都記下來 */
+function spyAsset(name: string, log: string[]) {
+    return {
+        addRef: () => undefined,
+        decRef: () => { log.push(`${name}:decRef`); },
+        destroy: () => { log.push(`${name}:destroy`); },
+    };
+}
 
 export function buildResourceHubContract(label: string, factory: ResourceHubFactory): TestSuite {
     const suite = new TestSuite(`資源接口契約（${label}）`);
@@ -274,6 +284,23 @@ export function buildResourceHubContract(label: string, factory: ResourceHubFact
         assert.equals(0, refs);
     });
 
+    suite.test('只放當初載入的資源：事後換掉的 texture 不可動', async () => {
+        const f = fakeBackend();
+        const touched: string[] = [];
+        const released: unknown[] = [];
+        const original = { texture: spyAsset('old', touched) };
+        const hub = factory({
+            ...f.backend,
+            load: async () => ({ asset: original, dispose: () => { released.push(original); } }),
+        });
+        const s = hub.scope('A');
+        const lease = await s.load<typeof original>('x', 'sprite');
+        lease!.asset.texture = spyAsset('new', touched);
+        s.dispose();
+        assert.equals(1, released.length);
+        assert.equals('', touched.join('|'));
+    });
+
     suite.test('借用清單：依範圍與子範圍查，含載入中筆數', async () => {
         const { hub, flush } = setup();
         const a = hub.scope('A');
@@ -335,7 +362,7 @@ export function createResourceLegacyBackendSuite(): TestSuite {
         const calls: string[] = [];
         const rm: LegacyResourceApi = {
             loadSpriteFrame: async (p, o) => { calls.push(`sprite:${p}:${!!o?.preferTextureFallback}`); return { p }; },
-            releaseAsset: (p) => { calls.push(`release:${p}`); },
+            releaseSpriteFrame: (p) => { calls.push(`release:${p}`); },
             loadJson: async (p) => { calls.push(`json:${p}`); return { p }; },
             loadPrefab: async (p) => { calls.push(`prefab:${p}`); return { p }; },
             loadBundlePrefab: async (b, p) => { calls.push(`bundlePrefab:${b}:${p}`); return { p }; },
@@ -344,7 +371,7 @@ export function createResourceLegacyBackendSuite(): TestSuite {
         return { calls, hub: createTransitionalHub(createLegacyBackend(rm)) };
     };
 
-    suite.test('sprite 走 loadSpriteFrame，歸零只 releaseAsset 一次', async () => {
+    suite.test('sprite 走 loadSpriteFrame，歸零只放一次', async () => {
         const { calls, hub } = fakeRm();
         const s = hub.scope('A');
         await Promise.all([s.load('ui/a.png', 'sprite', { preferTexture: true }), s.load('ui/a', 'sprite')]);
@@ -379,6 +406,49 @@ export function createResourceLegacyBackendSuite(): TestSuite {
         assert.equals(0, rm.scopeStats().borrows);
         rm.releaseAsset('ui/a');
         assert.equals(1, decRefs);
+    });
+
+    suite.test('舊快取路徑：frame.texture 換掉後 dispose 只放原 frame', async () => {
+        const rm = new ResourceManager();
+        const touched: string[] = [];
+        const frame = { ...spyAsset('frame', touched), texture: spyAsset('old', touched) };
+        const internal = rm as unknown as { singleSpriteFrameCache: Map<string, unknown> };
+        internal.singleSpriteFrameCache.set('ui/a/spriteFrame', frame);
+        const s = rm.scope('A');
+        const lease = await s.load<typeof frame>('ui/a', 'sprite');
+        lease!.asset.texture = spyAsset('new', touched);
+        s.dispose();
+        assert.equals('frame:decRef', touched.join('|'));
+    });
+
+    suite.test('舊快取路徑：同路徑已換成別張 frame 時不動新的', async () => {
+        const rm = new ResourceManager();
+        const touched: string[] = [];
+        const internal = rm as unknown as { singleSpriteFrameCache: Map<string, unknown> };
+        internal.singleSpriteFrameCache.set('ui/a/spriteFrame', spyAsset('first', touched));
+        const s = rm.scope('A');
+        await s.load('ui/a', 'sprite');
+        internal.singleSpriteFrameCache.set('ui/a/spriteFrame', spyAsset('second', touched));
+        s.dispose();
+        assert.equals('', touched.join('|'));
+    });
+
+    suite.test('自行載入的種類：欄位被換掉也只 decRef 原資產', async () => {
+        const touched: string[] = [];
+        const material = { ...spyAsset('material', touched), texture: spyAsset('old', touched) };
+        const stub = resources as unknown as { load: unknown };
+        const realLoad = stub.load;
+        stub.load = (_p: string, _t: unknown, cb: (e: null, a: unknown) => void) => cb(null, material);
+        try {
+            const { hub } = fakeRm();
+            const s = hub.scope('A');
+            const lease = await s.load<typeof material>('m/a', 'material');
+            lease!.asset.texture = spyAsset('new', touched);
+            s.dispose();
+        } finally {
+            stub.load = realLoad;
+        }
+        assert.equals('material:decRef', touched.join('|'));
     });
 
     suite.test('實作開關：沒登記的名字不生效，登記後可切換並切回', () => {

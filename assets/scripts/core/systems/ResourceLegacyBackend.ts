@@ -2,7 +2,7 @@
  * ResourceLegacyBackend — 過渡版底層：能走現有 ResourceManager 的就直接轉呼叫，行為與現在相同。
  * 屬於資源管理器本體，所以這裡可以直接用 resources／assetManager／addRef。
  *
- *  - resources 的單張 sprite：loadSpriteFrame / releaseAsset（沿用持有人計數）
+ *  - resources 的單張 sprite：loadSpriteFrame / releaseSpriteFrame（沿用持有人計數；快取已換成別張就不動它）
  *  - resources 的 json、prefab、font、分包 prefab：load*（現在就是常駐、舊呼叫端共用同一份快取，所以歸零也不放）
  *  - 其他種類、整目錄、分包資源：載入後 addRef，歸零時 decRef
  */
@@ -14,7 +14,7 @@ import type { AssetRequest, LoadedAsset, ResKind, ResourceBackend } from './Reso
 
 export interface LegacyResourceApi {
     loadSpriteFrame(path: string, options?: { preferTextureFallback?: boolean }): Promise<unknown>;
-    releaseAsset(path: string): void;
+    releaseSpriteFrame(path: string, frame: unknown): void;
     loadJson(path: string): Promise<unknown>;
     loadPrefab(path: string): Promise<unknown>;
     loadBundlePrefab(bundleName: string, path: string): Promise<unknown>;
@@ -74,7 +74,8 @@ async function loadOwned(req: AssetRequest): Promise<LoadedAsset> {
     for (const path of candidates(req)) {
         try {
             const result = await attempt(path);
-            const assets: Asset[] = req.dir ? result : [result];
+            // 複製一份：只放當下載到的這些物件
+            const assets: Asset[] = req.dir ? result.slice() : [result];
             assets.forEach((a) => a.addRef());
             return {
                 asset: req.dir ? assets.map((a) => assetOf(req, a)) : assetOf(req, result),
@@ -96,7 +97,7 @@ export function createLegacyBackend(rm: LegacyResourceApi): ResourceBackend {
                 switch (req.kind) {
                     case 'sprite': {
                         const frame = await rm.loadSpriteFrame(req.path, { preferTextureFallback: req.preferTexture });
-                        return { asset: frame, dispose: () => rm.releaseAsset(req.path) };
+                        return { asset: frame, dispose: () => rm.releaseSpriteFrame(req.path, frame) };
                     }
                     case 'json': return resident(await rm.loadJson(req.path));
                     case 'prefab': return resident(await rm.loadPrefab(req.path));

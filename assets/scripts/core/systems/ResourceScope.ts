@@ -11,6 +11,9 @@
  *   onDestroy() { this._res.dispose(); }
  *
  * 武將圖仍走 ui/core/GeneralArt（介面不變）；要掛在範圍上用 scope.defer(() => GeneralArt.release(r))。
+ * 硬規則（任何實作都要遵守）：只能釋放當初載入的那個資源。範圍記住載入回來的原始資產，只對它 decRef。
+ * 呼叫端事後換上去的東西（spriteFrame.texture、引擎動態合圖的貼圖等）一律不可 decRef／destroy。
+ *
  * 本檔只有型別，不含實作；實作見 ResourceHubCore.ts（帳目）與 ResourceLegacyBackend.ts（過渡版底層）。
  */
 import type { Node, Prefab } from 'cc';
@@ -135,7 +138,10 @@ export interface AssetRequest {
 
 export interface LoadedAsset {
     asset: unknown;
-    /** 把這份資源還給引擎；帳目歸零時呼叫一次 */
+    /**
+     * 把這份資源還給引擎；帳目歸零時呼叫一次。
+     * 只能動「load 當下拿到的那個物件」（要在 load 時就記住），不可事後從 asset 的欄位（texture 等）找東西來放。
+     */
     dispose(): void;
 }
 
