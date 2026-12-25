@@ -7635,7 +7635,7 @@ export class GameSession implements AcademyRecordPort {
     private _missionPending: { save: unknown; legacy: { hallMissions: unknown; hallIntel: unknown; hallWaitSeasons: unknown } | null } | null = null;
     /** 換季結算期間累積的實際入帳量（已截斷）與每筆任務的入帳；結算結束清空 */
     private _missionSettleGains = { grain: 0, gold: 0, silver: 0, generalExp: 0 };
-    private _missionSettleByMission = new Map<string, { grain: number; gold: number; silver: number; generalExp: number; fame: number; officerExp: number }>();
+    private _missionSettleByMission = new Map<string, { grain: number; gold: number; silver: number; troops: number; generalExp: number; fame: number; officerExp: number }>();
     private _missionLedgerSeen = { fame: false, morale: false, sceneGambit: false };
     /** 換季結算期間每筆任務帶來的友誼變化（任務 id → 實際寫入的友誼合計），給季報行尾顯示；結算結束清空（PROG-2-9965） */
     private _missionSettleFriendship = new Map<string, number>();
@@ -7821,7 +7821,7 @@ export class GameSession implements AcademyRecordPort {
     /** 帳本入帳：資源截斷在這裡（糧草以軍備帳上限為準）；旗標、連鎖、情報、解鎖、受傷、被俘由服務自己處理 */
     private _applyMissionLedger(entries: readonly MissionLedgerEntry[], info: MissionSettlementInfo): void {
         const caps = this._missionData?.balance.resourceCaps ?? { grain: 10000, gold: 5000, silver: 5000, troops: 3000 };
-        const mine = { grain: 0, gold: 0, silver: 0, generalExp: 0, fame: 0, officerExp: 0 };
+        const mine = { grain: 0, gold: 0, silver: 0, troops: 0, generalExp: 0, fame: 0, officerExp: 0 };
         this._missionLedgerSeen = { fame: false, morale: false, sceneGambit: false };
         for (const e of entries) {
             switch (e.kind) {
@@ -7839,6 +7839,7 @@ export class GameSession implements AcademyRecordPort {
                         else if (e.amount < 0) { const lost = Math.min(-e.amount, this.silverLedger.silverBalance()); if (lost > 0 && this.silverLedger.spendSilver(lost)) mine.silver -= lost; }
                     } else {
                         const next = Math.max(0, Math.min(caps.troops, this._military.cityTroops + e.amount));
+                        mine.troops += next - this._military.cityTroops;
                         this._military = { ...this._military, cityTroops: next };
                     }
                     break;
@@ -7964,6 +7965,7 @@ export class GameSession implements AcademyRecordPort {
                 mine.grain !== 0 ? `糧草 ${mine.grain > 0 ? '+' : ''}${mine.grain}` : '',
                 mine.gold !== 0 ? `金 ${mine.gold > 0 ? '+' : ''}${mine.gold}` : '',
                 mine.silver !== 0 ? `銀兩 ${mine.silver > 0 ? '+' : ''}${mine.silver}` : '',
+                mine.troops !== 0 ? `兵源 ${mine.troops > 0 ? '+' : ''}${mine.troops}` : '',
                 mine.generalExp > 0 ? `武將經驗 +${mine.generalExp}` : '',
             ].filter((t) => t.length > 0).join('、') : '';
             const story = s.narratives.length > 0 ? s.narratives[s.narratives.length - 1] : '';
@@ -7982,7 +7984,7 @@ export class GameSession implements AcademyRecordPort {
             const mine = this._missionSettleByMission.get(s.missionId);
             return {
                 missionId: s.missionId, title: s.title, generalId: s.generalId, generalName: s.generalName, tier: s.tier,
-                gains: { grain: mine?.grain ?? 0, gold: mine?.gold ?? 0, silver: mine?.silver ?? 0, generalExp: mine?.generalExp ?? 0 },
+                gains: { grain: mine?.grain ?? 0, gold: mine?.gold ?? 0, silver: mine?.silver ?? 0, generalExp: mine?.generalExp ?? 0, troops: mine?.troops ?? 0 },
                 friendship: this._missionSettleFriendship.get(s.missionId) ?? 0,
                 ...(s.chain ? { chain: { ...s.chain } } : {}),
                 ...(s.narratives.length > 0 ? { story: s.narratives[s.narratives.length - 1] } : {}),
