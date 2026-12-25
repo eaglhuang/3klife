@@ -65,6 +65,7 @@ import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
 import type { DataStorageAdapter } from '../storage/DataStorageAdapter';
+import { isQuotaError } from '../storage/DataStorageAdapter';
 import { GameClock, GameTimeState } from '../systems/GameClock';
 import type { NurtureState } from './NurtureService';
 import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
@@ -1187,7 +1188,29 @@ export class PlayerSaveService {
         // 讀檔沒成功時記憶體不是玩家的進度，寫下去會蓋掉舊檔（主檔與備份都會沒了）
         if (this._sessionLoadFailed || this._abandoned) throw new Error('[PlayerSaveService] 讀檔失敗，已停止存檔');
         await this._ensureReady();
-        await this._writeMain(snapshot, saveRev);
+        for (;;) {
+            try {
+                await this._writeMain(snapshot, saveRev);
+                return;
+            } catch (error) {
+                // 另存副本佔的空間不可讓正常存檔寫不進去
+                if (!isQuotaError(error) || !(await this._dropOldestCopy())) throw error;
+            }
+        }
+    }
+
+    /** 清掉最舊的一份另存副本；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
+    private async _dropOldestCopy(): Promise<boolean> {
+        const found: { key: string; savedAt: number }[] = [];
+        for (const suffix of [PLAYER_SAVE_LOADFAIL_SUFFIX, PLAYER_SAVE_PRERESTORE_SUFFIX]) {
+            const key = `${this._key}${suffix}`;
+            const copy = await this._adapter.get<{ savedAt?: number }>(key);
+            if (copy !== null && copy !== undefined) found.push({ key, savedAt: copy.savedAt ?? 0 });
+        }
+        if (found.length === 0) return false;
+        found.sort((a, b) => a.savedAt - b.savedAt);
+        await this._adapter.delete(found[0].key);
+        return true;
     }
 
     private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {

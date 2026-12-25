@@ -25,6 +25,12 @@ export interface StorageStats {
   recordCount: number;
 }
 
+/** 寫入失敗是不是空間不足（IndexedDB／localStorage 的配額錯誤） */
+export function isQuotaError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null | undefined)?.name;
+  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+}
+
 /**
  * DataStorageAdapter — 儲存後端抽象基類
  * 
