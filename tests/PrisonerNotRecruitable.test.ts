@@ -49,7 +49,7 @@ export function createPrisonerNotRecruitableSuite(): TestSuite {
         for (const action of ['ransom', 'persuade'] as const) {
             const s = await session();
             await s.resolvePrisoner('p', 'imprison');
-            await s.addGenerals([{ ...captive }]);
+            (s as unknown as { _roster: { replaceAll(g: unknown[]): void } })._roster.replaceAll([{ ...captive }]); // 舊存檔的重複資料
             let paid = 0;
             const res = action === 'ransom' ? await s.acceptRansom('p', (n) => { paid += n; }) : await s.persuadeImprisoned('p');
             assert.isFalse(res!.ok);

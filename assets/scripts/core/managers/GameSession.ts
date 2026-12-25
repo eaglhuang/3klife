@@ -5248,6 +5248,30 @@ export class GameSession implements AcademyRecordPort {
         return new Set([...this._prison.pending.map((p) => p.record.targetUid), ...this._prison.prisoners.map((p) => p.targetUid)]);
     }
 
+    /** 不管從哪條路入冊：人已經是自己的，大牢與待處置的那一筆一併註銷（不給錢、不扣錢；存檔併入呼叫端那一次） */
+    private _releaseJoinedCaptives(joined: readonly GeneralConfig[]): void {
+        const ids = new Set(joined.flatMap((g) => (g.templateId ? [g.id, g.templateId] : [g.id])));
+        const cells = this._prison.prisoners.filter((p) => ids.has(p.targetUid));
+        const waiting = this._prison.pending.filter((p) => ids.has(p.record.targetUid));
+        if (cells.length === 0 && waiting.length === 0) return;
+        this._prison = {
+            ...this._prison,
+            prisoners: this._prison.prisoners.filter((p) => !ids.has(p.targetUid)),
+            pending: this._prison.pending.filter((p) => !ids.has(p.record.targetUid)),
+        };
+        // 待處置的人帶著兵符：比照招降成功，兵符跟著人走
+        for (const p of waiting) {
+            if (!p.tallyId || this._tallyHoldings.holders[p.tallyId] != null) continue;
+            const moved = transferTally(this._tallyHoldings, p.tallyId, p.record.targetUid);
+            if (!moved.ok) continue;
+            this._tallyHoldings = moved.state;
+            this._syncInventoryRecords();
+        }
+        for (const id of [...cells.map((p) => p.targetUid), ...waiting.map((p) => p.record.targetUid)]) {
+            UCUFLogger.info(LogCategory.DATA, `[GameSession] 俘虜 ${id} 已入冊，註銷牢籍（不給錢、不扣錢）`);
+        }
+    }
+
     /** 舊存檔「名冊與大牢都有」：只清牢籍（不給錢、不動邦交） */
     private async _dropJoinedPrisoner(targetUid: string): Promise<boolean> {
         if (!this._roster.getAll().some((g) => g.id === targetUid)) return false;
@@ -10288,6 +10312,7 @@ export class GameSession implements AcademyRecordPort {
             // 新手樂趣 FUN-04：首次招募自我介紹（結緣納配偶不算招募）
             if (!this._enrollingSpouse) this._emit(GAME_SESSION_EVENTS.GeneralsRecruited, added);
         }
+        this._releaseJoinedCaptives([...added, ...duplicates]);
         // 三國日報素材（暫定判定）：轉蛋抽到新武將算成功，全是重複算失敗
         if (options.rebirthOnDuplicate && (added.length > 0 || duplicates.length > 0)) {
             this.recordPlayerLog(added.length > 0 ? 'GACHA_SUCCESS' : 'GACHA_FAIL');
