@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
-    addPercentBonus, battleStatOf, battleView, innateStatOf, percentStatOf, percentView, powerStatOf, powerStatText, setStatLayerLogger, statLayerOf,
+    addPercentBonus, battleCapNote, battleStatOf, battleView, innateStatOf, percentStatOf, percentView, powerStatDisplay, powerStatOf, powerStatText, setStatLayerLogger, statLayerOf,
     LAYERED_STAT_KEYS, POWER_DISPLAY_CAP, setGraduationSnapshotSource,
 } from '../assets/scripts/core/systems/StatLayers';
 import { buildBattleConfig } from '../assets/scripts/core/systems/BattleRoster';
@@ -64,12 +64,25 @@ export function createStatLayersSuite(): TestSuite {
         assert.equals(101, config.int);
         assert.equals(28, config.lea);
         assert.equals(410, g.str);
-        assert.equals(POWER_DISPLAY_CAP, powerStatOf(g, 'str'));
-        assert.equals('362 滿', powerStatText(g, 'str'));
+        assert.equals(410, powerStatOf(g, 'str'), '畫面顯示練出來的真實值，不截頂');
+        assert.equals('410', powerStatText(g, 'str'));
+        assert.equals('戰場上限 362', battleCapNote(g, 'str'));
+        assert.equals(undefined, battleCapNote(g, 'int'));
         assert.equals('304', powerStatText(g, 'int'));
         assert.equals(101, percentStatOf(config, 'int'), '戰場物件不可再除一次');
         assert.equals(305, powerStatOf(config, 'int'), '戰場物件用取整後的戰鬥值 101 換回 305（原值 304）');
         assert.equals(120, statOf(g, 'str'), '遺傳用百分制戰鬥值');
+    });
+
+    suite.test('超過戰場上限：顯示真實值 500 並標「戰場上限 362」，戰鬥值仍 120', () => {
+        const g = general({ graduationRating: 'S', str: 500, int: 100, lea: 100, pol: 100, cha: 100, stats: { str: 500 } });
+        assert.equals(120, battleStatOf(g, 'str'), '戰鬥值不動');
+        assert.equals('500', powerStatText(g, 'str'));
+        assert.equals('500（戰場上限 362）', powerStatDisplay(g, 'str'));
+        assert.equals('500*', powerStatDisplay(g, 'str', undefined, 'star'));
+        assert.equals('100', powerStatDisplay(g, 'int'));
+        assert.equals('戰場上限 362', battleCapNote(g, 'str', (k) => (k === 'ui.general.stat.battle_cap' ? '戰場上限 {0}' : k)));
+        assert.equals('戰場上限 362', battleCapNote(g, 'str', () => 'ui.general.stat.battle_cap'), '翻譯鍵未落地用中文備援');
     });
 
     suite.test('名將稀有度逐項不變（含不看既有標記、只用五維判定的路徑）', () => {
@@ -171,7 +184,8 @@ export function createStatLayersSuite(): TestSuite {
         withSnapshot(SNAPSHOT, () => {
             assert.equals(75, percentStatOf(addPercentBonus(grad(), 'int', -30), 'int'));
             assert.equals(120, percentStatOf(addPercentBonus(grad(), 'str', 100), 'str'));
-            assert.equals(POWER_DISPLAY_CAP, powerStatOf(addPercentBonus(grad(), 'str', 100), 'str'));
+            assert.equals(574, powerStatOf(addPercentBonus(grad(), 'str', 100), 'str'), '畫面為真實值（不截在 362）');
+            assert.equals(120, battleStatOf(addPercentBonus(grad(), 'str', 100), 'str'), '戰場值仍 120');
         });
     });
 

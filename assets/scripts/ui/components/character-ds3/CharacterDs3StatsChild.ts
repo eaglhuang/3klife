@@ -12,7 +12,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { describeVitality } from '../../core/LifeVitalityPresenter';
 import { loyaltyGaugeOf, type LoyaltyTier } from '../../../core/systems/LoyaltyGauge';
 import { placeDs3BarFill } from './Ds3BarFill';
-import { POWER_DISPLAY_CAP, innateStatOf, powerStatOf, powerStatText, type LayeredStatKey } from '../../../core/systems/StatLayers';
+import { POWER_DISPLAY_CAP, innateStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../../core/systems/StatLayers';
 
 /** 忠誠度條（HUM-04）顏色：正常沿用金色，低於 60 橙色、低於 30 紅色 */
 const LOYALTY_TIER_HEX: Record<LoyaltyTier, string> = {
@@ -373,9 +373,9 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
             const view = buildDs3StatRow(stat?.revelationLevel, current, prowess);
             binding.current.string = view.talent;
             binding.current.color = this._hexToColor(this._tokenColor(def.colorToken, '#8CCFC4'));
-            // 截頂的項目在數字旁邊標「滿」
+            // 超過戰場上限的項目標「戰場上限」（數值是真實值，條長仍 clamp 到 1）
             binding.prowess.string = !isLuk && view.prowess === prowess.toLocaleString()
-                ? powerStatText(cfg, def.key as LayeredStatKey, (key) => this.t(key)) ?? view.prowess
+                ? powerStatDisplay(cfg, def.key as LayeredStatKey, (key) => this.t(key)) ?? view.prowess
                 : view.prowess;
             binding.prowess.color = this._hexToColor(this._tokenColor('gdv3NumProwess', '#E8D8A0'));
             if (binding.max) binding.max.string = view.max;

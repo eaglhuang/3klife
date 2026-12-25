@@ -31,7 +31,7 @@ import type { PlayerInventory } from '../../core/systems/PlayerInventory';
 import { resolveRarityTier } from '../../core/utils/RarityResolver';
 import { resolveCommercialBand } from '../../core/utils/CommercialRarityBand';
 import { UNNAMED_BLOODLINE, bloodlineDisplayName, playerFacingNote } from '../../core/utils/PlayerFacingText';
-import { innateStatOf, percentStatOf, powerStatOf, powerStatText, type LayeredStatKey } from '../../core/systems/StatLayers';
+import { innateStatOf, percentStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 /** 年齡加上器局巔峰曲線（培育武將才有，PROG-2-1822）；格子窄，只放曲線名 */
 function ageWithPeakCurve(config: { age?: number }): string {
@@ -329,11 +329,11 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
         },
         cards: {
             coreStatsSummary: [
-                `武 ${powerStatText(config, 'str') ?? formatStatValue(str)}`,
-                `統 ${powerStatText(config, 'lea') ?? formatStatValue(lea)}`,
-                `魅 ${powerStatText(config, 'cha') ?? formatStatValue(cha)}`,
-                `智 ${powerStatText(config, 'int') ?? formatStatValue(int)}`,
-                `政 ${powerStatText(config, 'pol') ?? formatStatValue(pol)}`,
+                `武 ${powerStatDisplay(config, 'str', (k) => ovText(k)) ?? formatStatValue(str)}`,
+                `統 ${powerStatDisplay(config, 'lea', (k) => ovText(k)) ?? formatStatValue(lea)}`,
+                `魅 ${powerStatDisplay(config, 'cha', (k) => ovText(k)) ?? formatStatValue(cha)}`,
+                `智 ${powerStatDisplay(config, 'int', (k) => ovText(k)) ?? formatStatValue(int)}`,
+                `政 ${powerStatDisplay(config, 'pol', (k) => ovText(k)) ?? formatStatValue(pol)}`,
                 `運 ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
             ].join(' / '),
             roleSummary: buildRoleSummary(str, int, lea),

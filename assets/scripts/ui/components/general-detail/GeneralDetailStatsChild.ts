@@ -17,7 +17,7 @@ import { isLukVisible } from '../../../core/systems/LuckVisibility';
 import { lukHiddenText, withLuckFallback } from '../../core/LuckTexts';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
-import { POWER_DISPLAY_CAP, innateStatOf, powerStatOf, powerStatText, type LayeredStatKey } from '../../../core/systems/StatLayers';
+import { POWER_DISPLAY_CAP, innateStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../../core/systems/StatLayers';
 
 type StatKey = keyof GeneralStatsConfig;
 
@@ -304,7 +304,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
             this._setLabel(row.arrow, '→', this._tokenColor('outline'));
             this._setLabel(
                 row.prowess,
-                lukHidden ? lukHiddenText(withLuckFallback((key, ...args) => services().i18n.t(key, ...args))) : isLuk ? prowess.toLocaleString() : powerStatText(cfg, layeredKey, (key) => services().i18n.t(key)) ?? '—',
+                lukHidden ? lukHiddenText(withLuckFallback((key, ...args) => services().i18n.t(key, ...args))) : isLuk ? prowess.toLocaleString() : powerStatDisplay(cfg, layeredKey, (key) => services().i18n.t(key)) ?? '—',
                 this._tokenColor('gdv3NumProwess'),
             );
             this._setBarWidth(
