@@ -1387,7 +1387,7 @@ export class LifeProtoScene extends Component {
             facts.rain = mapWeatherRains(this.weatherState(), new Date(), typeof location === 'undefined' ? null : location.search);
             facts.lowMood = facts.lowMood || session.mindMoodOf(realId) === 'LOW';
             const season = this.absSeason();
-            const events = session.lifeProfileOf(realId)?.events.filter((e) => e.season === season) ?? [];
+            const events = session.lifeFileOf(realId).events.filter((e) => e.season === season);
             facts.quarrel = events.some((e) => e.type === 'quarrel');
             facts.sworn = events.some((e) => e.type === 'sworn');
         } catch { /* 開發原型沒有存檔服務 */ }
