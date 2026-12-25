@@ -121,8 +121,10 @@ class Harness {
     done = 0;
     showing: boolean[] = [];
     centers = 0;
+    zoom = 1;
 
-    constructor() {
+    /** spread：城與城的距離倍率（推鏡要城靠得近才看得出放大） */
+    constructor(spread = 1) {
         const tuning = loadTuning();
         this.script = buildShowScript({ tuning, graded: fixtureGraded(), rumorRecords: demoRumors(), revealed: demoRevealed() });
         const self = this;
@@ -131,12 +133,19 @@ class Harness {
             content: this.content,
             mapW: 2000,
             mapH: 1200,
-            geo: () => GEO as never,
-            mapScale: () => 1,
+            geo: () => ({
+                ...GEO,
+                cityPoint: (id: string) => {
+                    const p = pointOf(id);
+                    return { x: 0.5 + (p.x - 0.5) * spread, y: 0.5 + (p.y - 0.5) * spread };
+                },
+            }) as never,
+            mapScale: () => self.zoom,
             unitsPerPt: () => 1,
             frame: () => ({ W: self.W, H: self.H, barH: 60, closeX: self.W / 2 - 40, closeY: self.H / 2 - 30, closeW: 60 }),
             owners: () => OWNERS,
             centerOn: () => { self.centers++; },
+            zoomTo: (z: number) => { self.zoom = z; },
             panNow: () => ({ x: 0, y: 0 }),
             setShowing: (on: boolean) => { self.showing.push(on); },
             done: () => { self.done++; },
@@ -319,6 +328,78 @@ export function createSeasonParadeControlsSuite(): TestSuite {
         assert.equals(steps, h.layer.step);
         assert.equals(1, h.finished);
         assert.isTrue(JSON.stringify(sortedCopy(h.captured)) === JSON.stringify(h.expectedCaptures()));
+    });
+
+    /** 播到第一個特寫件；回傳它的事件 id */
+    const toCloseup = (h: Harness): string => {
+        const inner = h.layer as unknown as { _event: { eventId: string } | null };
+        for (let i = 0; i < 200 && !inner._event; i++) h.advanceStep();
+        assert.isTrue(!!inner._event, '測試資料要有特寫件');
+        return inner._event!.eventId;
+    };
+    const stepOf = (h: Harness): string | null => {
+        const run = (h.layer as unknown as { _event: { state: { steps: string[]; index: number } } | null })._event;
+        return run ? run.state.steps[run.state.index] : null;
+    };
+    const count = (root: Node, name: string): number => {
+        let n = 0;
+        root.walk((x) => { if (x.name === name) n++; });
+        return n;
+    };
+    const tap = (h: Harness): void => (h.layer as unknown as { onBlankTap(): void }).onBlankTap();
+
+    suite.test('特寫件：依分鏡步驟點一下前進，結果步才換歸屬，走完鏡頭倍率還原', () => {
+        const h = new Harness(0.01);
+        const id = toCloseup(h);
+        const isCapture = h.expectedCaptures().indexOf(id) >= 0;
+        const seen: string[] = [];
+        const running = (): boolean => (h.layer as unknown as { _event: { eventId: string } | null })._event?.eventId === id;
+        for (let i = 0; i < 10 && running(); i++) {
+            const step = stepOf(h)!;
+            seen.push(step);
+            if (step === 'clear' || step === 'push' || step === 'firstActor') {
+                assert.isTrue(h.captured.indexOf(id) < 0, `${step} 不該先換歸屬`);
+            }
+            if (step === 'result' && isCapture) assert.isTrue(h.captured.indexOf(id) >= 0, '結果步要換歸屬');
+            if (step === 'push') h.layer.update(1);
+            if (step === 'push') assert.isTrue(h.zoom > 1 || stepOf(h) !== 'push', '推鏡要放大');
+            if (stepOf(h) === step) tap(h);
+        }
+        assert.equals('clear', seen[0]);
+        assert.equals('result', seen[seen.length - 1], `沒有說明面板步：${seen.join(',')}`);
+        // 下一件若也是特寫，它從清場步重新開始（倍率 1）
+        assert.equals(1, h.zoom, '走完要還原倍率');
+        assert.isTrue(count(h.root, 'event_show') <= 1, '特寫畫面不疊加');
+    });
+
+    suite.test('特寫中略過或關地圖：鏡頭倍率還原、特寫畫面收掉、易主補齊', () => {
+        for (const leave of ['skip', 'stop']) {
+            const h = new Harness(0.01);
+            toCloseup(h);
+            tap(h);
+            h.layer.update(1);
+            assert.isTrue(h.zoom > 1, '推鏡中');
+            if (leave === 'skip') assert.isTrue(tapNamed(h.root, 'skip'), '特寫中要有「全部略過」');
+            else h.layer.stop();
+            assert.equals(1, h.zoom, leave);
+            assert.equals(0, count(h.root, 'event_show'), leave);
+            assert.equals(0, count(h.content, 'event_show_map'), leave);
+            assert.isTrue(JSON.stringify(sortedCopy(h.captured)) === JSON.stringify(h.expectedCaptures()), leave);
+        }
+    });
+
+    suite.test('特寫中轉向：停在同一步、畫面只有一份', () => {
+        const h = new Harness(0.01);
+        toCloseup(h);
+        tap(h);
+        tap(h);
+        const step = stepOf(h);
+        h.W = 412;
+        h.H = 892;
+        h.layer.update(0.01);
+        assert.equals(step, stepOf(h));
+        assert.equals(1, count(h.root, 'event_show'));
+        assert.equals(1, count(h.content, 'event_show_map'));
     });
 
     return suite;
