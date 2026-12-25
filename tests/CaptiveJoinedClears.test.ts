@@ -61,5 +61,14 @@ export function createCaptiveJoinedClearsSuite(): TestSuite {
         assert.isTrue((await fresh.resolvePrisoner('q', 'persuade'))!.joined, '前提：招降成功');
         cleared(fresh, 'q');
     });
+    suite.test('釋放後再相遇：可再俘、可再招降', async () => {
+        const s = await held(captive('r'), '待處置', 0);
+        await s.resolvePrisoner('r', 'release');
+        assert.equals(0, s.prison.prisoners.length + s.prison.pending.length, '前提：已釋放');
+        assert.isTrue((await s.capturePrisoner(captive('r'))) !== null, '再次相遇可再俘');
+        assert.equals(1, s.prison.pending.length);
+        assert.isTrue((await s.resolvePrisoner('r', 'persuade'))!.joined);
+        cleared(s, 'r');
+    });
     return suite;
 }
