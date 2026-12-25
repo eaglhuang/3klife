@@ -30,7 +30,7 @@ import { DetailSubWindow } from '../../core/DetailSubWindow';
 import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sortieSkillHintOf } from '../../core/SortieSkillHint';
 import { dressSortiePage, sortieTallyArt } from '../../core/PremiumSortieSkin';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../../components/general-detail/SkillDefinitionCache';
-import { SortieSetupController, type SortieDeckCardInfo, type SortieDeckCell, type SortieMenuId, type SortiePickStripCell, type SortieStripCell } from '../../core/SortieSetupController';
+import { DECK_FILTER_ALL, DECK_FILTER_RECOMMEND, SortieSetupController, type SortieDeckCardInfo, type SortieDeckCell, type SortieMenuId, type SortiePickStripCell, type SortieStripCell } from '../../core/SortieSetupController';
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
@@ -405,9 +405,10 @@ function openMoreMenu(ctx: LobbySortieSetupContext): void {
 
 /** 選虎符面板：按兵種篩選，點卡放進或拿出卡組 */
 let deckSheet: SortieDeckSheet | null = null;
-let deckFilter: string | null = null;
+let deckFilter: string = DECK_FILTER_ALL;
 let deckHint = '';
-const DECK_FILTERS = ['cavalry', 'infantry', 'pikeman', 'shield', 'archer'] as const;
+const DECK_TROOP_SHORT: Readonly<Record<string, string>> = { cavalry: '騎', infantry: '步', pikeman: '槍', shield: '盾', archer: '弓' };
+const DECK_FILTERS = Object.keys(DECK_TROOP_SHORT);
 
 /** 畫面用的虎符資料：持有的卡用自己的星級與品質 */
 function tallyFaceOf(cardIds: readonly string[]): Map<string, TallyCardData> {
@@ -435,7 +436,7 @@ function openDeckSheet(ctx: LobbySortieSetupContext): void {
     const card = ctx.sortieHost?.binder?.getNode('sortieCard');
     const sortie = ctx.sortie;
     if (!card || !sortie) return;
-    deckFilter = null;
+    deckFilter = DECK_FILTER_ALL;
     deckHint = '';
     if (!deckSheet?.node.isValid) {
         deckSheet = new SortieDeckSheet(card, DECK_FILTERS, {
@@ -446,7 +447,16 @@ function openDeckSheet(ctx: LobbySortieSetupContext): void {
                 }).catch((error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 卡組存檔失敗', error); });
             },
             onReason: (cell) => { deckHint = deckReason(cell); refreshDeckSheet(ctx); },
-            onFilter: (type) => { deckFilter = type; refreshDeckSheet(ctx); },
+            // 「推薦」再按一次就看回全部（卡少時沒有「全部」鈕）
+            onFilter: (id) => {
+                deckFilter = id === deckFilter ? DECK_FILTER_ALL : id;
+                deckHint = '';
+                if (id === DECK_FILTER_RECOMMEND && sortie.deckPickCells(id).length === 0) {
+                    deckFilter = DECK_FILTER_ALL;
+                    deckHint = services().i18n.tr('sortie.deck.noRecommend', '這場沒有特別推薦的虎符');
+                }
+                refreshDeckSheet(ctx);
+            },
             onDone: () => { deckSheet?.close(); },
             paint: (host, cell) => {
                 const data = tallyFaceOf(sortie.deckPickCells().map((c) => c.cardId)).get(cell.cardId);
@@ -461,14 +471,21 @@ function deckReason(cell: SortieDeckCell): string {
     return `${cell.name}：${cell.reason || services().i18n.tr('sortie.match.even', '這場沒有特別有利或不利')}`;
 }
 
+function deckFilterText(id: string): string {
+    const { i18n } = services();
+    if (id === DECK_FILTER_RECOMMEND) return verdictText('recommend');
+    if (id === DECK_FILTER_ALL) return i18n.t('ui.academy.deck.filter.all');
+    return i18n.tr(`sortie.deck.troop.${id}`, DECK_TROOP_SHORT[id]);
+}
+
 function refreshDeckSheet(ctx: LobbySortieSetupContext): void {
     if (!deckSheet || !ctx.sortie) return;
     const { i18n } = services();
     deckSheet.show({
         title: ctx.sortie.deckTitle(),
         hint: deckHint || i18n.tr('sortie.deck.pickHint', '點卡片放進或拿出；點角標看原因'),
-        allLabel: i18n.t('ui.academy.deck.filter.all'),
         doneLabel: i18n.tr('sortie.pick.done', '完成'),
+        filters: ctx.sortie.deckFilters(DECK_FILTERS).map((id) => ({ id, label: deckFilterText(id) })),
         filter: deckFilter,
         cells: ctx.sortie.deckPickCells(deckFilter),
         verdictText: (cell) => verdictText(cell.verdict),

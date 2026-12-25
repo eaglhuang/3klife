@@ -53,7 +53,10 @@ export function sortieMenuLayout(width: number, height: number, count: number): 
 
 export interface SortieDeckSheetLayout { panel: SheetRect; title: SheetRect; hint: SheetRect; filters: SheetRect[]; grid: SheetRect; done: SheetRect; cell: { w: number; h: number; gap: number; columns: number } }
 
-/** 選虎符面板：上面標題與兵種篩選，中間可上下捲的卡片，下面一行原因與「完成」 */
+/** 篩選鈕最寬：只剩「推薦」一顆時不拉滿整排 */
+const FILTER_MAX_W = 260;
+
+/** 選虎符面板：上面標題與篩選鈕，中間可上下捲的卡片，下面一行原因與「完成」 */
 export function sortieDeckSheetLayout(width: number, height: number, filterCount: number): SortieDeckSheetLayout {
     const portrait = height > width;
     const x = (portrait ? 8 : 14) + PAD;
@@ -64,7 +67,7 @@ export function sortieDeckSheetLayout(width: number, height: number, filterCount
     const titleW = portrait ? inner : 420;
     const filterY = portrait ? y + 112 : y + 28;
     const filterX = portrait ? x : x + titleW;
-    const step = (inner - (filterX - x)) / filterCount;
+    const step = Math.min(FILTER_MAX_W, (inner - (filterX - x)) / filterCount);
     const footY = y + h - 34 - button;
     const doneW = portrait ? 340 : 380;
     const gridY = filterY + button + 20;

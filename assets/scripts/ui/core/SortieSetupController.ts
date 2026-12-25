@@ -60,6 +60,12 @@ import { buildSortiePickCells, lineupAfterPick, type SortieLineupIds, type Sorti
 import { powerScoreOf } from '../../shared/StatPower';
 import { anyStatCapped, battleCapStarNote, battlePowerText, battleView, powerStatDisplay } from '../../core/systems/StatLayers';
 
+/** 選卡面板的篩選值；其他值是兵種 */
+export const DECK_FILTER_ALL = 'all';
+export const DECK_FILTER_RECOMMEND = 'recommend';
+/** 持有超過這個張數，才出現「全部」與兵種篩選 */
+const DECK_FILTER_OVER = 8;
+
 export type SortieRole = 'strategist' | 'deputy';
 
 export interface SortieSetupView {
@@ -530,14 +536,20 @@ export class SortieSetupController {
         return new Set([...cards.slice(0, PLAYER_DECK_MAX_SIZE), ...this._ownedTallies()].map((c) => c.cardId));
     }
 
-    /** 選卡面板的格子：推薦的排前面；unitType 為 null＝全部兵種 */
-    deckPickCells(unitType: string | null = null): SortieDeckCell[] {
+    /** 選卡面板要出現的篩選鈕：「推薦」一定有；持有超過 8 張才加「全部」與各兵種 */
+    deckFilters(types: readonly string[]): string[] {
+        return this._deckPool().size > DECK_FILTER_OVER ? [DECK_FILTER_RECOMMEND, DECK_FILTER_ALL, ...types] : [DECK_FILTER_RECOMMEND];
+    }
+
+    /** 選卡面板的格子：推薦的排前面；filter 可為「全部」「推薦」或某個兵種 */
+    deckPickCells(filter: string = DECK_FILTER_ALL): SortieDeckCell[] {
         const cards = this._deps.prebattle?.cards() ?? [];
         const picked = new Set(this.deckSlotCards().map((c) => c?.cardId));
         const cells: SortieDeckCell[] = [];
         for (const match of this._deckMatches()) {
             const card = cards.find((c) => c.cardId === match.cardId)!;
-            if (!this._deckPool().has(card.cardId) || (unitType !== null && card.unitType !== unitType)) continue;
+            if (!this._deckPool().has(card.cardId)) continue;
+            if (filter === DECK_FILTER_RECOMMEND ? match.verdict !== 'recommend' : filter !== DECK_FILTER_ALL && card.unitType !== filter) continue;
             cells.push({ ...match, name: card.name, unitType: card.unitType, selected: picked.has(card.cardId) });
         }
         return cells;

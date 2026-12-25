@@ -98,6 +98,48 @@
       "screen": "sortie",
       "maxWidth": 19,
       "note": "選卡面板"
+    },
+    {
+      "key": "sortie.deck.noRecommend",
+      "zhTW": "這場沒有特別推薦的虎符",
+      "screen": "sortie",
+      "maxWidth": 15,
+      "note": "選卡面板按「推薦」但沒有推薦卡時"
+    },
+    {
+      "key": "sortie.deck.troop.cavalry",
+      "zhTW": "騎",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.infantry",
+      "zhTW": "步",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.pikeman",
+      "zhTW": "槍",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.shield",
+      "zhTW": "盾",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
+    },
+    {
+      "key": "sortie.deck.troop.archer",
+      "zhTW": "弓",
+      "screen": "sortie",
+      "maxWidth": 3,
+      "note": "選卡面板兵種篩選鈕，圖示旁的短字"
     }
   ]
 }

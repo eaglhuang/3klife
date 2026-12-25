@@ -15,38 +15,30 @@ import { TallyVerdictTag } from './TallyVerdictTag';
 const TITLE = new Color(122, 77, 16, 255);
 const INK = new Color(44, 38, 34, 255);
 const TAG_FONT = 36;
+const FILTER_ICON = 64;
 
-export interface SortieDeckSheetView { title: string; hint: string; allLabel: string; doneLabel: string; filter: string | null; cells: readonly SortieDeckCell[]; verdictText(cell: SortieDeckCell): string }
-export interface SortieDeckSheetEvents { onToggle(cell: SortieDeckCell): void; onReason(cell: SortieDeckCell): void; onFilter(unitType: string | null): void; onDone(): void; paint(host: Node, cell: SortieDeckCell): void }
+export interface SortieDeckSheetView { title: string; hint: string; doneLabel: string; filters: readonly { id: string; label: string }[]; filter: string; cells: readonly SortieDeckCell[]; verdictText(cell: SortieDeckCell): string }
+export interface SortieDeckSheetEvents { onToggle(cell: SortieDeckCell): void; onReason(cell: SortieDeckCell): void; onFilter(id: string): void; onDone(): void; paint(host: Node, cell: SortieDeckCell): void }
 
 export class SortieDeckSheet extends SortieSheet {
-    private readonly _box: ReturnType<typeof sortieDeckSheetLayout>;
+    private _box: ReturnType<typeof sortieDeckSheetLayout>;
     private readonly _title: Label;
     private readonly _hint: Label;
     private readonly _done: Label;
-    private readonly _filters: Label[];
+    private readonly _filters = new Map<string, Label>();
     private readonly _content: Node;
     private readonly _scroll: ScrollView;
     private readonly _cells = new Map<string, Node>();
     private _view: SortieDeckSheetView | null = null;
 
-    constructor(card: Node, private readonly _types: readonly string[], private readonly _events: SortieDeckSheetEvents) {
+    constructor(card: Node, private readonly _troops: readonly string[], private readonly _events: SortieDeckSheetEvents) {
         super(card, 'SortieDeckSheet', () => _events.onDone());
-        const box = this._box = sortieDeckSheetLayout(this.width, this.height, _types.length + 1);
+        const box = this._box = sortieDeckSheetLayout(this.width, this.height, 1);
         this.panel(box.panel);
         this._title = this.label(this.node, 'Title', box.title, 52, TITLE);
         this._hint = this.label(this.node, 'Hint', box.hint, 40, INK);
         this._hint.enableWrapText = true;
         this._done = this.button('BtnDeckDone', box.done, 52, () => _events.onDone());
-        this._filters = box.filters.map((r, i) => this.button(`BtnDeckFilter${i}`, r, 42, () => _events.onFilter(i === 0 ? null : _types[i - 1])));
-        _types.forEach((type, i) => {
-            const host = this._filters[i + 1].node.parent!;
-            const icon = new Node('TroopIcon');
-            icon.layer = host.layer;
-            icon.parent = host;
-            icon.addComponent(UITransform).setContentSize(84, 84);
-            TroopTypeBadge.mount(icon, { size: 84 }).setType(type);
-        });
         const view = this.child(this.node, 'Grid', box.grid);
         view.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         this._content = new Node('Content');
@@ -66,16 +58,46 @@ export class SortieDeckSheet extends SortieSheet {
         this._hint.string = view.hint;
         this._done.string = view.doneLabel;
         void dressPremiumPlate(this._done.node.parent, 'secondary');
-        this._filters.forEach((label, i) => {
-            label.string = i === 0 ? view.allLabel : '';
-            const on = view.filter === (i === 0 ? null : this._types[i - 1]);
-            const host = label.node.parent!;
-            MaterialPlate.attach(host, { kind: 'sub', material: on ? 'titan' : 'porcelain', keep: ['TroopIcon'] });
-            host.getChildByName('TroopIcon')?.setSiblingIndex(host.children.length - 1);
-        });
+        this._layoutFilters(view);
         this._layoutCells(view);
         this.front();
         if (filterChanged) this._scroll.scrollToTop(0);
+    }
+
+    /** 篩選鈕數量會隨持有張數變，數量變了就重建 */
+    private _layoutFilters(view: SortieDeckSheetView): void {
+        const ids = view.filters.map((f) => f.id);
+        if (ids.join() !== [...this._filters.keys()].join()) {
+            for (const label of this._filters.values()) label.node.parent!.destroy();
+            this._filters.clear();
+            this._box = sortieDeckSheetLayout(this.width, this.height, ids.length);
+            this._box.filters.forEach((r, i) => this._filters.set(ids[i], this._createFilter(ids[i], r)));
+        }
+        for (const { id, label: text } of view.filters) {
+            const label = this._filters.get(id)!;
+            label.string = text;
+            const host = label.node.parent!;
+            MaterialPlate.attach(host, { kind: 'sub', material: view.filter === id ? 'titan' : 'porcelain', keep: ['TroopIcon'] });
+            host.getChildByName('TroopIcon')?.setSiblingIndex(host.children.length - 1);
+        }
+    }
+
+    /** 兵種鈕是左圖右字，其他只有字 */
+    private _createFilter(id: string, r: { x: number; y: number; w: number; h: number }): Label {
+        const label = this.button(`BtnDeckFilter_${id}`, r, 42, () => this._events.onFilter(id));
+        if (this._troops.indexOf(id) < 0) return label;
+        const host = label.node.parent!;
+        const size = Math.min(FILTER_ICON, r.w * 0.45);
+        const textW = r.w * 0.88 - size;
+        const icon = new Node('TroopIcon');
+        icon.layer = host.layer;
+        icon.parent = host;
+        icon.addComponent(UITransform).setContentSize(size, size);
+        icon.setPosition(-textW / 2, 0, 0);
+        TroopTypeBadge.mount(icon, { size }).setType(id);
+        label.node.getComponent(UITransform)!.setContentSize(textW, r.h * 0.8);
+        label.node.setPosition(size / 2, 0, 0);
+        return label;
     }
 
     private _layoutCells(view: SortieDeckSheetView): void {
