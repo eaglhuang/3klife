@@ -1,7 +1,7 @@
 <!-- doc_id: doc_other_4292 -->
-# 共用 UI 元件統一接口（草稿 v0.1，待 UIUX專家審）
+# 共用 UI 元件統一接口（v0.2）
 
-- 狀態：**草稿，未通過前任何組不可接用**。任務卡 PROG-2-12785。
+- 狀態：接口已由 UIUX專家審過（2026-12-25），第一批已用現有材質墊底。**外觀還沒有直橫實拍，也還沒有展示頁**。任務卡 PROG-2-12785。
 - 日期：2026-12-25。盤點基底：`b3552201bf`（`test/stack-1225-f` 加 `fix/result-e-1225` 的 `374cea592a`）。
 - 標準依據：[ui-ux-standard.md](ui-ux-standard.md)。
 
@@ -60,131 +60,75 @@
 提示條：`SHOW_TOAST` 有 28 檔在發。常用內文與秒數，少數用等級、鍵、顏色、不丟棄。顏色不進接口，改用語氣。
 確認框 4 處都只用標題、內文、1～2 顆鈕、主鈕標記；沒有一處需要點遮罩關閉。
 
-## 4. 接口草案（第一批）
+## 4. 接口與用法（第一批）
 
-純型別檔，不 import `cc`，可單元測試。預定位置 `assets/scripts/ui/kit/UiKitTypes.ts`。
+型別以 [UiKitTypes.ts](../../assets/scripts/ui/kit/UiKitTypes.ts) 為準，本文不重抄。元件都在 `assets/scripts/ui/kit/`。
+
+| 要做的事 | 呼叫 | 回傳 |
+|---|---|---|
+| 按鈕 | `mountUiButton(parent, view, onEvent)`，再 `place(x, y, 寬, 高)` | 把手 |
+| 彈窗 | `mountUiPopup(parent, view, onEvent)`，內容掛在 `content` | 把手 |
+| 二次確認 | `await uiConfirm(parent, view)` | `confirm`／`cancel`／`dismissed` |
+| 提示條 | `showUiToast(view)`、`hideUiToast(key)` | 無 |
+| 空狀態 | `mountUiEmpty(parent, view, onEvent)` | 把手 |
+| 載入中 | `mountUiLoading(parent, view, onEvent)` | 把手 |
+| 領獎 | `uiRewardPort(rewardScreen).show(notice)` | 收完才結束 |
+
+把手都有 `update(整份新資料)` 與 `destroy()`；父節點被銷毀時會自己收乾淨。
 
 ```ts
-/** 沿用 PremiumText；literal 只給玩家取的名字這類不翻譯的字 */
-export type UiText = { key: string; zhTW: string; args?: string[] } | { literal: string };
-
-/** 每個元件掛上後都拿到同一種把手；轉向與換語系由元件自己重排 */
-export interface UiHandle<V> {
-    update(view: V): void;      // 整份換掉，不做局部修改
-    destroy(): void;            // 可重複呼叫；銷毀後不再發事件
-}
-
-// ── 按鈕 ──
-export type UiButtonRole = 'primary' | 'secondary' | 'tertiary';
-export type UiButtonState =
-    | { kind: 'normal' }
-    | { kind: 'disabled'; reason?: UiText }
-    | { kind: 'locked'; reason: UiText }     // 鎖定一定要說怎麼解鎖
-    | { kind: 'busy' };                      // 等待中，擋連點
-export interface UiButtonView {
-    id: string;                              // 事件帶回來的名字
-    role: UiButtonRole;
-    text?: UiText;
-    icon?: string;                           // 圖的代號，不是路徑
-    state?: UiButtonState;                   // 不給＝normal
-    tone?: 'normal' | 'danger';
-    badge?: { kind: 'dot' } | { kind: 'count'; value: number };
-    price?: { currency: string; amount: number; affordable: boolean };
-    selected?: boolean;
-    longPress?: boolean;
-    a11yText?: UiText;                       // 只有圖示時必填
-}
-export type UiButtonEvent =
-    | { type: 'press'; id: string }
-    | { type: 'longPress'; id: string }
-    | { type: 'blocked'; id: string; state: 'disabled' | 'locked' };  // 按到停用鈕，給畫面提示原因
-
-// ── 彈窗外框 ──
-export interface UiPopupView {
-    key: string;                             // 同鍵只開一個
-    size: 'small' | 'medium' | 'full';
-    title: UiText;
-    buttons?: UiButtonView[];                // 最多 3 顆；primary 最多 1 顆
-    close: { corner: boolean; mask: boolean }; // 角落關閉鈕、點遮罩關閉
-    back?: boolean;                          // 左下返回，full 預設有
-    scroll?: boolean;
-    help?: UiText;                           // 有值才出現問號
-}
-export interface UiPopupHandle extends UiHandle<UiPopupView> {
-    /** 畫面把自己的內容掛在這裡；大小已扣角花與內距 */
-    readonly content: unknown;               // cc 版收窄為 Node
-    contentSize(): { width: number; height: number };
-}
-export type UiPopupEvent =
-    | { type: 'close'; by: 'corner' | 'mask' | 'back' }
-    | { type: 'relayout'; width: number; height: number }  // 轉向後，內容請重排
-    | UiButtonEvent;
-
-// ── 二次確認框 ──
-export interface UiConfirmView {
-    key: string;
-    title: UiText;
-    body: UiText;
-    confirm: UiText;
-    cancel?: UiText;                         // 不給＝只有一顆知道了
-    tone?: 'normal' | 'danger';              // danger 時預設鈕是取消
-}
-export type UiConfirmResult = 'confirm' | 'cancel' | 'dismissed'; // dismissed＝畫面被關掉
-// 用法：const r = await confirm(parent, view)；只會回一次
-
-// ── 提示條 ──
-export interface UiToastView {
-    key?: string;                            // 可用 hide(key) 提早收
-    text: UiText;
-    tone?: 'info' | 'success' | 'warning';
-    level?: 'normal' | 'important';
-    seconds?: number;                        // 不給＝依字數算
-    keepIfCovered?: boolean;                 // 被橫幅壓下仍補播
-}
-
-// ── 空狀態、載入中 ──
-export interface UiEmptyView {
-    icon?: string;
-    text: UiText;
-    howTo: UiText;                           // 標準 19：必須說怎麼取得
-    go?: UiButtonView;                       // 前往鈕；真的沒有去處才省略
-}
-export interface UiLoadingView {
-    scope: 'inline' | 'screen';
-    text?: UiText;
-    progress?: number;                       // 0～1；不給＝轉圈
-    delayMs?: number;                        // 預設 1000，標準 20
-}
-
-// ── 領獎（包 RewardScreen，現有資料型別原樣傳入）──
-export interface UiRewardPort<Notice> {
-    show(notice: Notice): Promise<void>;     // 收完才結束，可排隊
-    readonly busy: boolean;
-}
+const button = mountUiButton(panel, {
+    id: 'lobby.sortie',
+    role: 'primary',
+    text: { key: 'ui.lobby.sortie', zhTW: '出征' },
+    state: unlocked ? { kind: 'normal' } : { kind: 'locked', reason: { key: 'ui.lobby.sortie_locked', zhTW: '主城三級開放' } },
+}, (event) => {
+    if (event.type === 'blocked' && event.reason) showUiToast({ text: event.reason });
+    if (event.type === 'press') openSortie();
+});
+button.place(0, -200, 480);
 ```
 
-元件自己保證、各組不必處理：可按範圍 44 css px 以上、字級下限、長英文先換行再縮字、按下與停用外觀、安全區、角花內距、轉向後重綁事件、連點只算一次。
+### 規則
 
-### 共用常數（提案值，待專家定）
+1. **按鈕代號**是全遊戲穩定代號「畫面.鈕名」，小寫開頭英數，可多層（`lobby.more.prison`）。引導紅框靠它找鈕，定了就不改名。節點名是 `UiButton:代號`。
+2. **三級按鈕**：主＝材質主鈕；次＝材質次鈕；第三級＝細金框加淡釉面（材質 `plate`）。都跟著材質範圍走，不用無底裸字。
+3. **按到不能按的鈕**會發 `blocked`，`why` 是 `disabled`／`locked`／`unaffordable`。畫面必須提示原因，買不起時由畫面決定提示或帶去取得。等待中（`busy`）不發事件。
+4. **危險色**深棗紅只有確認框的危險確認鈕能用，`UiButtonView` 沒有這一欄。危險時確認在左、取消在右且是主鈕。
+5. **排隊與互斥**：同時只開一層確認框，其餘排隊；確認框開著時，新彈窗等它關；領獎排最後，等所有彈窗與確認框都關。同鍵的彈窗或確認框只開一個。只管走這套接口開的視窗，舊視窗不在排隊內。
+6. **彈窗關閉**只發 `close` 事件，要不要關由畫面呼叫 `destroy()`。轉向後會發 `relayout`，內容照新大小重排。
+7. **載入中**超過 1 秒才出現；失敗立刻出現，帶原因與重試鈕，按了發該鈕的事件。
+8. **文字**的 `zhTW` 是備援原文，保留；翻譯鍵照送 `i18n-requests/`。
+
+元件自己保證、各組不必處理：可按範圍 44 css px 以上、字級下限、長英文處理、按下與停用外觀、安全區、角花內距、轉向與換語系重排。
+
+與 v0.1 不同：按鈕拿掉 `tone`（危險色收進確認框）；彈窗拿掉 `scroll`（內容自己捲）；`price` 改帶名稱與圖示代號；圖示代號先用任務圖示那 17 個。
+
+### 共用常數（已定）
 
 | 名稱 | 值 | 依據 |
 |---|---|---|
 | 可按範圍下限 | 44 css px | 標準 4 |
 | 內文／按鈕字／小標籤下限 | 16／14／12 css px | 標準 5 |
-| 安全區上／下 | 47／34 css px，裝置回報較大時取較大 | 標準 6 |
+| 直拿安全區上／下 | 47／34 css px，裝置回報較大時取較大 | 標準 6 |
+| 橫拿安全區左右／下 | 47／21 css px，同上；只套手機 | 專家 2026-12-25 |
 | 彈窗角花避讓 | 20 css px | DetailSubWindow 現值：角花伸入 19 css px |
 | 返回鍵 | 左下角，安全區內 | 標準 3 |
 
 ## 5. 底下先墊什麼
 
-| 接口 | 先墊 | 缺的先怎麼補 |
+| 接口 | 現在墊的 | 還沒做 |
 |---|---|---|
-| 按鈕 | PremiumButton | 鎖定＝停用外觀加原因；紅點疊一個小節點 |
-| 彈窗外框 | DetailSubWindow 的版面函式＋MaterialPlate `panel` | 按鈕列用共用按鈕 |
-| 確認框 | 新彈窗外框＋ConfirmOnce | 舊 `showConfirmModal` 保留，4 處改接後再移除 |
-| 提示條 | 現有的 `SHOW_TOAST` 事件 | 語氣先對應到現有顏色 |
-| 空狀態、載入中 | 新做，只用文字與共用按鈕 | 圖示等專家給 |
-| 領獎 | RewardScreen | 無 |
+| 按鈕 | MaterialPlate 套材質，鎖頭、等待點、紅點用畫筆畫 | 正式鎖頭與紅點圖 |
+| 彈窗外框 | MaterialPlate `panel` 加自己的排版函式 | 進場動畫 |
+| 確認框 | 上面兩個組成 | 舊 `showConfirmModal` 的 4 處改接 |
+| 提示條 | 現有 `SHOW_TOAST` 事件，語氣對應顏色 | 無 |
+| 空狀態、載入中 | 文字加共用按鈕 | 專用圖示 |
+| 領獎 | RewardScreen 外面加排隊 | 現有呼叫處改接 |
+
+按鈕沒有照 v0.1 墊 PremiumButton：它傳字串曾整顆沒字，又缺鎖定與紅點，直接用材質層較少繞路。
+
+UxPage 內部改走共用按鈕前，要先交直橫前後對照圖給專家看過再換。
 
 ## 6. 「自己畫底／自己建按鈕」偵測規則
 
@@ -203,15 +147,18 @@ export interface UiRewardPort<Notice> {
 - 自畫底（B1～B3 聯集）153 檔，自建按鈕（K1、K2 聯集）172 檔，**兩者都有的 96 檔優先換**。
 - 允許名單：共用元件本身，以及血條、進度條、地圖、拖曳、特效這類不是按鈕底的用法；每筆要寫理由。
 - 執行方式：每檔每代號記現況基準，只擋**新增**，數字只能變少。做法同 `check-api-bypass`。
-- 已知漏網：用變數包住事件名、由輔助函式代畫、prefab 內建的按鈕抓不到；B2 誤判最多，建議先只警告。
+- 已知漏網：用變數包住事件名、由輔助函式代畫、prefab 內建的按鈕抓不到；B2 誤判最多，**先只警告不擋**。
+- 規則已由專家採用，腳本還沒寫。
 
-## 7. 要請專家決定
+## 7. 專家裁定（2026-12-25）
 
-1. 第三級按鈕外觀：建議用無底、有細框的文字鈕。目前材質裡沒有對應圖。
-2. 停用鈕被按時要不要提示原因：建議要，所以接口有 `blocked`。
-3. 危險動作（刪除、放棄）主鈕用什麼色：標準裡還沒寫。
-4. `zhTW` 備援要不要保留：建議保留，翻譯入庫前玩家才不會看到鍵名。它是備援原文，仍須送 `i18n-requests/`。
-5. 第 4 節常數是否照提案值。
+| 問題 | 裁定 |
+|---|---|
+| 第三級按鈕外觀 | 細金框加淡釉面，跟著材質範圍 |
+| 停用鈕被按 | 要提示原因 |
+| 危險色 | 深棗紅，只用在確認框的危險確認鈕，預設鈕仍是取消 |
+| `zhTW` 備援 | 保留，照送翻譯 |
+| 共用常數 | 照提案，補橫拿安全區 |
 
 ## 8. 核對範圍
 

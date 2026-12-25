@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12785",
+  "requests": [
+    { "key": "ui.kit.back", "zhTW": "返回", "screen": "ui-kit", "maxWidth": 8, "note": "共用彈窗左下角的返回鈕" }
+  ]
+}
