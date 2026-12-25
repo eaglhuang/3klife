@@ -72,5 +72,21 @@ export function createDialogRotateGateSuite(): TestSuite {
         assert.equals('rebind,refresh,rebind,refresh', calls.join(','));
     });
 
+    suite.test('the next button can still be pressed after a rebuild', () => {
+        let step = 1;
+        // The rebuild replaces the button, so it has no handler until the mount's rotation callback binds it again
+        let press: (() => void) | null = () => { step++; };
+        const bind = () => { press = () => { step++; }; };
+        const host: RotatableHost = { rebuildWhileVisible: false, onOrientationRebuilt: bind };
+        rebuildOnRotate(host, () => undefined);
+        const pressCurrent = () => { press?.(); };
+        for (const orientation of ['landscape', 'portrait'] as const) {
+            press = null;
+            host.onOrientationRebuilt!('onboarding-tutorial-screen', orientation);
+            pressCurrent();
+        }
+        assert.equals(3, step);
+    });
+
     return suite;
 }
