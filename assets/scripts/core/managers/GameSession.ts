@@ -7808,6 +7808,8 @@ export class GameSession implements AcademyRecordPort {
             memoryHintOf: (generalId, def) => memoryHintFromLedger(this._missionLedgerOf(generalId), def.theme, themeLabel(def.theme)),
             applyLedger: (entries, info) => this._applyMissionLedger(entries, info),
             onSettled: (info) => this._onMissionSettled(info),
+            // 任務牆派人也算「派一位武將去做事」（和派遣板一樣）
+            onDispatched: () => this.reportTodayThree({ type: 'dispatch' }),
             persist: () => {
                 if (this._autoSave && this._save) {
                     this.save().catch((error: unknown) => { UCUFLogger.warn(LogCategory.DATA, '[GameSession] 任務狀態存檔失敗', error); });

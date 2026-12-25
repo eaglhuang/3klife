@@ -62,4 +62,6 @@ export interface MissionHostPort {
     onSettled(info: MissionSettlementInfo): void;
     /** 狀態改變後請宿主存檔（離線＝寫入 PlayerSaveService） */
     persist?(): void;
+    /** 玩家派出任務成功（在 persist 之前呼叫，宿主記下的狀態才會一起存檔） */
+    onDispatched?(): void;
 }
