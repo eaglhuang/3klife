@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, canReloadHall, mayApplyHallOrientation, mayRotateDuringOpening, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, canReloadHall, mayApplyHallOrientation, mayRotateDuringOpening, parseTierTable, setTierOverride, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -41,6 +41,19 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'GeneralListPanel'], 'landscape'), null);
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'BrandNewHost'], 'portrait'), null);
     });
+    suite.test('武將舊版詳情露出時暫改需橫式：直拿擋住、轉橫可換版面；還原後回到可縮放', () => {
+        const names = ['LobbyHallHost', 'GeneralDetailComposite'];
+        try {
+            setTierOverride('GeneralDetailComposite', 'landscape');
+            assert.equal(findLandscapeOnlyHost(names, 'portrait'), 'GeneralDetailComposite');
+            assert.equal(mayApplyHallOrientation(true, names, 'landscape'), true);
+        } finally {
+            setTierOverride('GeneralDetailComposite', null);
+        }
+        assert.equal(tierOf('GeneralDetailComposite'), 'scalable');
+        assert.equal(mayApplyHallOrientation(true, names, 'landscape'), false);
+    });
+
     suite.test('資料檔裡每一筆都是合法級別；解析會丟掉壞值', () => {
         for (const v of Object.values(SCREEN_TIERS)) assert.ok(['portrait', 'scalable', 'landscape'].includes(v));
         assert.deepEqual(parseTierTable({ tiers: { A: 'portrait', B: 'bad', C: 'landscape' } }), { A: 'portrait', C: 'landscape' });

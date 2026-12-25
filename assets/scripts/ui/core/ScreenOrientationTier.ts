@@ -19,9 +19,18 @@ export function parseTierTable(raw: unknown): Record<string, ScreenTier> {
 
 export const SCREEN_TIERS: Readonly<Record<string, ScreenTier>> = parseTierTable(tiersJson);
 
+/** 執行中暫時改級（同一個宿主換成另一種版面時用，例如武將頁露出舊版橫式詳情） */
+const tierOverrides = new Map<string, ScreenTier>();
+
+/** tier 給 null 就還原成資料檔的級別 */
+export function setTierOverride(hostName: string, tier: ScreenTier | null): void {
+    if (tier) tierOverrides.set(hostName, tier);
+    else tierOverrides.delete(hostName);
+}
+
 /** 沒標級的畫面一律當可縮放：漏標最多字小，不能把流程卡住（總 PM 12/17） */
 export function tierOf(hostName: string, table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS): ScreenTier {
-    return table[hostName] ?? 'scalable';
+    return tierOverrides.get(hostName) ?? table[hostName] ?? 'scalable';
 }
 
 /** 直拿時，啟用中的宿主裡第一個「需橫式」的名稱；沒有則 null。橫屏永遠 null。 */

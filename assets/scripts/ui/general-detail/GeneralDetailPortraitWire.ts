@@ -23,6 +23,7 @@ import { resolveStat } from '../components/general-detail/GeneralDetailFormatter
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
+import { setTierOverride } from '../core/ScreenOrientationTier';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
 import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
@@ -69,6 +70,7 @@ export function isPortraitScreen(): boolean {
 
 /** 在舊畫面的 Canvas 上開新畫面；開關關著、橫屏、或沒有父節點就回 false */
 export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortraitHost, config: GeneralConfig): Promise<boolean> {
+    setTierOverride(host.node.name, null);
     if (!GENERAL_DETAIL_PORTRAIT_SWITCH || !isPortraitScreen()) return false;
     const parent = host.node.parent;
     if (!parent) return false;
@@ -101,6 +103,7 @@ export function closeGeneralDetailPortraitScreen(): void {
     const open = current;
     if (!open) return;
     current = null;
+    setTierOverride(open.host.node.name, null);
     open.screen.close();
     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
 }
@@ -157,8 +160,11 @@ function handlersOf(): GeneralDetailHandlers {
             // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
             screen.node.active = false;
             screen.setDwellVisible(false);
+            // 舊版詳情是固定 1920×1080 的橫式版面：直拿時蓋「請轉橫」，轉橫後大廳才會換設計尺寸
+            setTierOverride(open.host.node.name, 'landscape');
             open.host.onRequestCloseIntercept = () => {
                 open.host.onRequestCloseIntercept = null;
+                setTierOverride(open.host.node.name, null);
                 screen.node.active = true;
                 screen.setDwellVisible(true);
                 screen.refresh();
