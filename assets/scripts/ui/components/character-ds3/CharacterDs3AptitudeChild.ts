@@ -104,10 +104,12 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
     private _hint = '';
     private _offSpiritInserted: (() => void) | null = null;
     private _timers: ReturnType<typeof setTimeout>[] = [];
+    private _tallyTaps: ReadonlyArray<readonly [string, () => void]> | null = null;
 
     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3AptitudeChild] onMount', { rootPath: CharacterDs3AptitudeChild.ROOT_PATH });
         this._bindTallyButtons();
+        this._offSpiritInserted?.();
         this._offSpiritInserted = services().event.on(EVENT_NAMES.TallySpiritInserted, (data?: unknown) => {
             this._onSpiritInserted(data);
         });
@@ -187,15 +189,17 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
 
     /** 片段的按鈕沒有掛 Button，執行期補上（與裝備格相同做法） */
     private _bindTallyButtons(): void {
-        const handlers: ReadonlyArray<readonly [string, () => void]> = [
+        // 處理函式固定下來，重進分頁時先拆再掛
+        const handlers: ReadonlyArray<readonly [string, () => void]> = (this._tallyTaps ??= [
             ['AptitudeTally_btn_primary', () => this._onPrimary()],
             ['AptitudeTally_btn_secondary', () => { void this._onSecondary(); }],
             ['AptitudeTally_btn_detail', () => this._onDetail()],
-        ];
+        ]);
         for (const [name, handler] of handlers) {
             const node = ds3Node(this.binder, this.hostNode, name);
             if (!node) continue;
             if (!node.getComponent(Button)) node.addComponent(Button);
+            node.off(Button.EventType.CLICK, handler, this);
             node.on(Button.EventType.CLICK, handler, this);
         }
     }
