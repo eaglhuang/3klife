@@ -19,7 +19,7 @@ import {
 /** 倍率都是「這招原本打一下」的幾倍；比例是最大兵力 */
 export const OUGI_LITERAL_PARAMS = {
     crit: 1.5,
-    slashDepth: 3,
+    slashDepth: 3, slashMult: 1, twiceMult: 1,
     halberdHits: 3, halberdMult: 0.6,
     snipeMult: 2,
     gateCells: 5, gateMult: 0.8,
@@ -27,14 +27,18 @@ export const OUGI_LITERAL_PARAMS = {
     roarDepth: 3, roarPush: 2,
     fullStormMult: 0.6, silenceTurns: 3,
     ghostMult: 0.7, dazeMiss: 0.5, dazeTurns: 1,
-    brandPct: 0.06, brandTurns: 2,
-    campfirePct: 0.08, campfireTurns: 3,
+    brandPct: 0.12, brandTurns: 2,
+    campfirePct: 0.15, campfireTurns: 3,
     skyfirePct: 0.12, skyfireTurns: 3,
     chainJumps: 5, chainMult: 0.6,
     markBonus: 0.3, markTurns: 2,
     selfBoostTurns: { 'ult-lu-bu-3': 2, 'ult-guan-yu-5': 3 } as Readonly<Record<string, number>>,
     firstStrikeBonus: 0.5,
     revealTurns: 2,
+    /** 每打一下最多扣目標最大兵力的幾成；大範圍與多段的招不封頂會一次清場 */
+    hitCap: {
+        'ult-guan-yu-1': 0.6, 'ult-cao-zhi-4': 0.25, 'ult-zhuge-liang-5': 0.6, 'ult-cao-zhi-5': 0.35, 'ult-zhao-yun-3': 0.15, 'ult-zhou-yu-3': 0.6,
+    } as Record<string, number>,
 };
 const L = OUGI_LITERAL_PARAMS;
 
@@ -46,7 +50,9 @@ function strike(i: OugiEffectInput, unit: TroopUnit, mult: number, deltas: OugiD
     const caster = i.context.getCasterGeneral(i.faction);
     if (!profile || !caster || unit.isDead()) return;
     const base = new BattleSkillDamageResolver().resolveDamage({ ...profile, hitStageMultipliers: undefined }, caster, unit, i.context, 0, 0, i.request.ultimateAttack);
-    hit(i, unit, Math.max(1, Math.floor(base * mult)), deltas);
+    const cap = L.hitCap[i.request.ultimateId ?? ''];
+    const damage = cap === undefined ? base * mult : Math.min(base * mult, unit.getEffectiveMaxHp() * cap);
+    hit(i, unit, Math.max(1, Math.floor(damage)), deltas);
 }
 
 function strikeAll(i: OugiEffectInput, units: TroopUnit[], mult: number, line: string): ReturnType<OugiEffect> {
@@ -134,7 +140,7 @@ const caoZhi4: OugiEffect = (i) => {
     const area = frontFan(i, 2, 1);
     if (!area.length) return noTarget(i);
     const deltas: OugiDelta[] = [];
-    for (const mult of [1, L.crit]) for (const unit of area) strike(i, unit, mult, deltas);
+    for (const mult of [L.twiceMult, L.twiceMult * L.crit]) for (const unit of area) strike(i, unit, mult, deltas);
     return done(i, deltas, ['twice']);
 };
 
@@ -201,7 +207,7 @@ const sunQuan1: OugiEffect = (i) => {
 };
 
 export const OUGI_LITERAL_EFFECTS: Readonly<Record<string, OugiEffect>> = {
-    'ult-guan-yu-1': (i) => strikeAll(i, frontFan(i, L.slashDepth, 1), 1, 'slash'),
+    'ult-guan-yu-1': (i) => strikeAll(i, frontFan(i, L.slashDepth, 1), L.slashMult, 'slash'),
     'ult-guan-yu-2': (i) => strikeAll(i, frontFan(i, L.gateCells, 0), L.gateMult, 'gates'),
     'ult-guan-yu-5': selfBoost,
     'ult-lu-bu-1': luBu1,
