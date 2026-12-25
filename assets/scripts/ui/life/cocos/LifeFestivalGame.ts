@@ -3,7 +3,7 @@
  */
 import { EventTouch, Graphics, Node } from 'cc';
 import type { LifeFestivalId, FestivalArt } from '../LifeFestival';
-import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RESULT_SEC, festivalButtons, festivalOutcome, festivalStageCenter, festivalRound, petalAt } from '../LifeFestivalPlay';
+import { FESTIVAL_ASK_SEC, FESTIVAL_REACT_SEC, FESTIVAL_RESULT_SEC, festivalButtons, festivalEntryRect, festivalOutcome, festivalStageCenter, festivalRound, petalAt } from '../LifeFestivalPlay';
 import type { FestivalRound } from '../LifeFestivalPlay';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { LifeFestivalDecor } from './LifeFestivalDecor';
@@ -15,6 +15,8 @@ export interface FestivalGameHost {
     parent: Node; w: number; h: number;
     /** 按鈕列底邊（讓開下方功能鈕） */
     bottom: number;
+    /** 信封鈕目前的位置（沒顯示給 null） */
+    mail: { x: number; y: number; w: number; h: number } | null;
     /** 此刻有空可演反應的人 */
     cast: () => { id: string; stage: MiniStageActor }[];
     reduceMotion: boolean;
@@ -92,14 +94,15 @@ export class LifeFestivalGame {
     private showEntry(id: LifeFestivalId | null, gameYear: number, host: () => FestivalGameHost): void {
         const h = id ? host() : null;
         const show = !!h && h.cast().length > 0;
-        const key = show ? `${id}|${h!.w}|${h!.h}|${h!.bottom}` : '';
+        const key = show ? `${id}|${h!.w}|${h!.h}|${h!.bottom}|${h!.mail?.y}|${h!.mail?.h}` : '';
         if (key === this.entryKey) return;
         this.entryKey = key;
         if (this.entry?.isValid) this.entry.destroy();
         this.entry = null;
         if (!show) return;
-        const size = Math.min(h!.w, h!.h) * 0.16;
-        const btn = this.button(h!.parent, 'LifeFestivalEntry', { x: h!.w / 2 - size * 1.1, y: h!.bottom + size * 1.3, w: size, h: size },
+        const rect = festivalEntryRect(h!.w, h!.h, h!.bottom, h!.mail);
+        const size = rect.w;
+        const btn = this.button(h!.parent, 'LifeFestivalEntry', rect,
             () => this.open(id!, gameYear, host()));
         const icon = newUiNode('Icon', btn);
         icon.setPosition(size / 2, size * 0.1, 0);

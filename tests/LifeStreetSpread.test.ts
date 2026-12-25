@@ -11,7 +11,7 @@ import { signBox } from '../assets/scripts/ui/life/LifeMarketMapModel';
 import type { MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
 import { layoutBottomRow, layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import { encounterBarRect, layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
-import { festivalButtons, festivalStageCenter } from '../assets/scripts/ui/life/LifeFestivalPlay';
+import { festivalButtons, festivalEntryRect, festivalStageCenter } from '../assets/scripts/ui/life/LifeFestivalPlay';
 import { uiUnitH } from '../assets/scripts/ui/life/LifePortraitLayout';
 import mapJson from '../assets/resources/data/life-market-street.json';
 import { assert, TestSuite } from './TestRunner';
@@ -271,6 +271,13 @@ export function createLifeStreetSpreadSuite(): TestSuite {
                 heads.slice(i + 1).forEach((b) => assert.isTrue(Math.hypot(a.x - b.x, a.y - b.y) >= (a.d + b.d) / 2, `大頭重疊 ${n}`));
             });
         }
+        // 節慶入口鈕：在信封上方、不壓浮層，也不壓中段的人（含名牌）
+        const entry = festivalEntryRect(w, h, find.y + find.h + 12, mail);
+        assert.isTrue(entry.y >= mail.y + mail.h + w * 0.015 && entry.w >= w * 44 / 390);
+        for (const o of [bar, find, mail]) {
+            assert.isTrue(!(entry.x < o.x + o.w && entry.x + entry.w > o.x && entry.y < o.y + o.h && entry.y + entry.h > o.y), '入口鈕壓到浮層');
+        }
+        assert.isTrue(entry.y + entry.h < band.bottom - bigHeadTagPx(h, true));
         // 節慶三選一時謎面置中偏上：不壓大按鈕
         const buttons = festivalButtons(w, h, find.y + find.h + 12);
         const clueHalf = buttons[0].w * 0.45;
