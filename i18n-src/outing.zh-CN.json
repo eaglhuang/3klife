@@ -473,5 +473,7 @@
   "ui.outing.story.event_small": "路上遇到小事：有人差点把帽子丢进水沟，大家笑了一路。",
   "ui.outing.region.prev_result": "上一段结果：{0}・{1}",
   "ui.outing.place.jiangdong": "江东",
-  "ui.outing.box.claimed": "本季这趟任务的盲盒已经领过，这次没有再入账。"
+  "ui.outing.box.claimed": "本季这趟任务的盲盒已经领过，这次没有再入账。",
+  "ui.outing.board.box_claimed": "【盲盒已领】",
+  "ui.outing.pick.box_claimed": "本季这趟任务的盲盒已经领过，这次出发不会再拿到。"
 }

@@ -473,5 +473,7 @@
   "ui.outing.story.event_small": "道中の小事：帽子を溝に落としかけた人がいて、皆で道中ずっと笑った。",
   "ui.outing.region.prev_result": "前の段の結果：{0}・{1}",
   "ui.outing.place.jiangdong": "江東",
-  "ui.outing.box.claimed": "今季この任務の福箱は受取済みのため、今回は加算されません。"
+  "ui.outing.box.claimed": "今季この任務の福箱は受取済みのため、今回は加算されません。",
+  "ui.outing.board.box_claimed": "【受取済】",
+  "ui.outing.pick.box_claimed": "今季この任務の福箱は受取済みで、今回は出ません。"
 }

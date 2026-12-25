@@ -1,5 +1,9 @@
 {
   "oathHall.noteBanquetFull": "好感度は上限。酒は取っておこう",
   "oathHall.noteBanquetConfirm": "もう一度で{0}と{1}を酌み交わす",
-  "oathHall.noteSeverConfirm": "取り返せません。もう一度で{0}と絶縁"
+  "oathHall.noteSeverConfirm": "取り返せません。もう一度で{0}と絶縁",
+  "oath.confirmWine": "{1}を{0}本使い、{2}を正式な武将にしますか？",
+  "oath.bondButtonWine": "名酒の契り（{0}本）",
+  "oath.noteUseWine": "点数不足。名酒で契れます",
+  "oath.noteNoWine": "名酒が足りない"
 }

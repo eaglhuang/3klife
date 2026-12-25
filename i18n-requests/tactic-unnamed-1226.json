@@ -1,0 +1,6 @@
+{
+  "task": "tactic-unnamed-1226",
+  "requests": [
+    { "key": "ui.tactic.unnamed", "zhTW": "無名戰法", "screen": "tactic-list", "maxWidth": 8, "note": "戰法查不到名稱時的後備名" }
+  ]
+}
