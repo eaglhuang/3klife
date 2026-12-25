@@ -3,8 +3,9 @@
  * SkillExplainBuilder — 從奧義／戰法定義組出解說卡內容（純邏輯）。
  * 名稱、說明、消耗、係數都讀既有資料，這裡不另寫一份數字。
  */
-import { firstSentence, type ExplainText, type SkillExplain } from '../../core/systems/SkillExplain';
+import { firstSentence, percentOf, type ExplainText, type SkillExplain } from '../../core/systems/SkillExplain';
 import { getTacticTpCost } from '../../core/systems/SortieDeploy';
+import { battleUltLevelOf, ultBasePowerOf, ultDamage } from '../../core/systems/UltimateDamage';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 import { ougiHintLine } from '../runtime/OugiTextEffects';
 import { resolveBattleSkillProfile, type BattleSkillEffectKind, type BattleSkillProfile } from '../skills/BattleSkillProfiles';
@@ -26,19 +27,35 @@ const EFFECT_POWER: Readonly<Partial<Record<BattleSkillEffectKind, ExplainText>>
 };
 const SUPPORT: ExplainText = { key: 'battle.explain.power.support', zh: '強化' };
 
-/** 編隊時沒有敵人，傷害招只寫係數；實際傷害在戰場上由 BattleSkillPreview 算 */
-function powerOf(profile: BattleSkillProfile): ExplainText {
+/** 奧義的基礎威力表與升級等級；沒給時只能照戰法係數寫 */
+export interface UltimatePowerSource { basePower: Readonly<Record<string, number>>; level?: number }
+
+/** 武力、智力型奧義的攻擊＝基礎威力 × 等級加成 × 屬性／100，不吃招式係數（同 ultimateAttackOf）；其他奧義回 null */
+function ultimateRatio(def: CanonicalUltimateDefinition, source: UltimatePowerSource | undefined): number | null {
+    if (!source || def.slot === undefined || (def.scalingStat !== 'str' && def.scalingStat !== 'int')) return null;
+    const base = ultBasePowerOf(def.slot, source.basePower);
+    return base === null ? null : ultDamage(base, battleUltLevelOf(source.level), 1) / 100;
+}
+
+/** 編隊時沒有敵人，傷害招只寫「屬性的百分之幾」；多段攻擊寫加總。實際傷害在戰場上由 BattleSkillPreview 算 */
+function powerOf(profile: BattleSkillProfile, ratio: number | null = null): ExplainText {
     const kind = profile.effectKind ?? 'damage';
     if (EFFECT_POWER[kind] && kind !== 'push') return EFFECT_POWER[kind]!;
     if (!(profile.coefficient > 0)) return EFFECT_POWER[kind] ?? SUPPORT;
-    const hits = profile.hitStageMultipliers?.length ?? 1;
-    const times = String(Math.round(profile.coefficient * 100) / 100);
-    return hits > 1
-        ? { key: 'battle.explain.power.times_hits', zh: '×{0}，打 {1} 下', args: [times, hits] }
-        : { key: 'battle.explain.power.times', zh: '×{0}', args: [times] };
+    const stages = profile.hitStageMultipliers ?? [1];
+    const total = percentOf((ratio ?? profile.coefficient) * stages.reduce((sum, stage) => sum + stage, 0));
+    const smart = profile.scalingStat === 'int';
+    if (stages.length > 1) {
+        return smart
+            ? { key: 'battle.explain.power.int_hits', zh: '智力 {0}%，分 {1} 下', args: [total, stages.length] }
+            : { key: 'battle.explain.power.str_hits', zh: '武力 {0}%，分 {1} 下', args: [total, stages.length] };
+    }
+    return smart
+        ? { key: 'battle.explain.power.int', zh: '智力 {0}%', args: [total] }
+        : { key: 'battle.explain.power.str', zh: '武力 {0}%', args: [total] };
 }
 
-export function explainUltimate(def: CanonicalUltimateDefinition): SkillExplain | null {
+export function explainUltimate(def: CanonicalUltimateDefinition, source?: UltimatePowerSource): SkillExplain | null {
     const profile = def.battleSkillId ? resolveBattleSkillProfile(def.battleSkillId) : null;
     const diagram = skillRangeDiagram(profile, def.id);
     const range = OUGI_RANGES[def.id];
@@ -49,8 +66,8 @@ export function explainUltimate(def: CanonicalUltimateDefinition): SkillExplain 
         kind: 'ultimate',
         name: def.name,
         line: hint ? hint.replace(/^[^：:]*[：:]\s*/, '') : firstSentence(def.description ?? ''),
-        power: range ? range.power : powerOf(profile!),
-        cost: { key: 'battle.explain.cost.vitality', zh: '精力 {0}%', args: [Math.round((def.vitalityCostPct ?? 0) * 100)] },
+        power: range ? range.power : powerOf(profile!, ultimateRatio(def, source)),
+        cost: { key: 'battle.explain.cost.vitality', zh: '精力 {0}%', args: [percentOf(def.vitalityCostPct ?? 0)] },
         diagram,
     };
 }

@@ -56,14 +56,16 @@
       "battle.explain.power.control": "控场",
       "battle.explain.power.revive": "援军",
       "battle.explain.power.support": "强化",
-      "battle.explain.power.times_hits": "×{0}，打 {1} 下",
-      "battle.explain.power.times": "×{0}",
       "battle.explain.cost.vitality": "精力 {0}%",
       "battle.explain.cost.tactic": "计谋点 {0}",
       "battle.explain.power.label": "威力",
       "battle.explain.tab.ultimate": "奥义",
       "battle.explain.tab.tactic": "战法",
-      "battle.explain.tab.reason": "理由"
+      "battle.explain.tab.reason": "理由",
+      "battle.explain.power.str": "武力 {0}%",
+      "battle.explain.power.int": "智力 {0}%",
+      "battle.explain.power.str_hits": "武力 {0}%，分 {1} 下",
+      "battle.explain.power.int_hits": "智力 {0}%，分 {1} 下"
     },
     "en": {
       "battle.explain.mark.rally": "Return",
@@ -119,14 +121,16 @@
       "battle.explain.power.control": "Control",
       "battle.explain.power.revive": "Reinforce",
       "battle.explain.power.support": "Buff",
-      "battle.explain.power.times_hits": "×{0}, {1} hits",
-      "battle.explain.power.times": "×{0}",
       "battle.explain.cost.vitality": "Vigor {0}%",
       "battle.explain.cost.tactic": "Tactic pts {0}",
       "battle.explain.power.label": "Power",
       "battle.explain.tab.ultimate": "Ultimate",
       "battle.explain.tab.tactic": "Tactic",
-      "battle.explain.tab.reason": "Why"
+      "battle.explain.tab.reason": "Why",
+      "battle.explain.power.str": "Strength {0}%",
+      "battle.explain.power.int": "Intellect {0}%",
+      "battle.explain.power.str_hits": "Strength {0}%, {1} hits",
+      "battle.explain.power.int_hits": "Intellect {0}%, {1} hits"
     },
     "ja": {
       "battle.explain.mark.rally": "帰還",
@@ -182,14 +186,16 @@
       "battle.explain.power.control": "制圧",
       "battle.explain.power.revive": "援軍",
       "battle.explain.power.support": "強化",
-      "battle.explain.power.times_hits": "×{0}・{1}回",
-      "battle.explain.power.times": "×{0}",
       "battle.explain.cost.vitality": "精力{0}%",
       "battle.explain.cost.tactic": "計略点{0}",
       "battle.explain.power.label": "威力",
       "battle.explain.tab.ultimate": "奥義",
       "battle.explain.tab.tactic": "戦法",
-      "battle.explain.tab.reason": "理由"
+      "battle.explain.tab.reason": "理由",
+      "battle.explain.power.str": "武力 {0}%",
+      "battle.explain.power.int": "知力 {0}%",
+      "battle.explain.power.str_hits": "武力 {0}%・{1}回",
+      "battle.explain.power.int_hits": "知力 {0}%・{1}回"
     }
   }
 }
