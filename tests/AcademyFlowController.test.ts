@@ -32,6 +32,8 @@ import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurtur
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
+import { createKnowledgeLedger, earnKnowledge, readSnapshotKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
+
 const ROOT = path.resolve(__dirname, '..');
 
 class FakePort implements AcademyRecordPort {
@@ -1147,6 +1149,47 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const camp = h.port.record!.committed.summerCamp as { policy?: string } | undefined;
         assert.equals('WEN', camp?.policy, '第一列是文院方針');
         assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '開始後收起');
+    });
+
+    const shopWithFullSlots = async () => {
+        resetAcademyEnrollRules();
+        const replaceHost: FakeHost = { node: { active: false }, last: null };
+        const picks: Record<string, () => void> = {};
+        const h = await harness({ extra: { mountTacticReplaceHost: async (b) => { b.forEach((x) => { picks[x.buttonId] = x.handler; }); return replaceHost; } } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const record = h.port.record!;
+        record.committed.learnedTactics = ['OLD_A', 'OLD_B', 'OLD_C'];
+        record.committed.knowledgeLedger = earnKnowledge(createKnowledgeLedger(), 'course', 500).ledger;
+        await h.ctrl.openFromMenu();
+        h.ctrl.openShop();
+        h.ctrl.tapShop('shopRowAct0');
+        const balance = (): number => readSnapshotKnowledgeLedger(h.port.record!.committed).balance;
+        return { h, replaceHost, picks, balance };
+    };
+
+    suite.test('商店：戰法格滿時開換法視窗，選定才扣點，新戰法放在被換下的那一格', async () => {
+        const { h, replaceHost, picks, balance } = await shopWithFullSlots();
+        assert.isTrue(replaceHost.node.active, '開換法視窗');
+        assert.equals(500, balance(), '還沒選不扣點');
+        picks.tacticReplaceItem1();
+        await flush();
+        const learned = h.port.record!.committed.learnedTactics;
+        assert.equals(3, learned.length);
+        assert.equals('OLD_A', learned[0]);
+        assert.isTrue(learned[1].indexOf('OLD_') < 0, '第二格換成新戰法');
+        assert.equals('OLD_C', learned[2]);
+        assert.isTrue(balance() < 500, '扣學識點');
+        assert.isFalse(replaceHost.node.active);
+    });
+
+    suite.test('商店：戰法格滿時按放棄，不扣點、戰法不變', async () => {
+        const { h, replaceHost, picks, balance } = await shopWithFullSlots();
+        picks.tacticReplaceGiveUp();
+        await flush();
+        assert.equals('OLD_A,OLD_B,OLD_C', h.port.record!.committed.learnedTactics.join(','));
+        assert.equals(500, balance());
+        assert.isFalse(replaceHost.node.active);
     });
 
     suite.test('flowwire：學識點商店入口打開／關閉，可切頁籤；沒有學識點時購買鈕不可按', async () => {
