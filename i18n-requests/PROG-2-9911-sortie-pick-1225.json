@@ -93,55 +93,6 @@
       "note": "換將面板說明"
     },
     {
-      "key": "sortie.pick.sort.role",
-      "zhTW": "排序：最適合",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕"
-    },
-    {
-      "key": "sortie.pick.sort.power",
-      "zhTW": "排序：能力高",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕"
-    },
-    {
-      "key": "sortie.pick.sort.cavalry",
-      "zhTW": "排序：擅騎兵",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕，擅長該兵種的排前面"
-    },
-    {
-      "key": "sortie.pick.sort.infantry",
-      "zhTW": "排序：擅步兵",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕，擅長該兵種的排前面"
-    },
-    {
-      "key": "sortie.pick.sort.shield",
-      "zhTW": "排序：擅盾兵",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕，擅長該兵種的排前面"
-    },
-    {
-      "key": "sortie.pick.sort.archer",
-      "zhTW": "排序：擅弓兵",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕，擅長該兵種的排前面"
-    },
-    {
-      "key": "sortie.pick.sort.pikeman",
-      "zhTW": "排序：擅槍兵",
-      "screen": "sortie-setup",
-      "maxWidth": 9,
-      "note": "換將面板排序鈕，擅長該兵種的排前面"
-    },
-    {
       "key": "sortie.pick.clear",
       "zhTW": "清空",
       "screen": "sortie-setup",
@@ -154,6 +105,27 @@
       "screen": "sortie-setup",
       "maxWidth": 4,
       "note": "換將面板：收起"
+    },
+    {
+      "key": "sortie.pick.sort.recommend",
+      "zhTW": "排序：推薦",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，按一下換下一種"
+    },
+    {
+      "key": "sortie.pick.sort.power",
+      "zhTW": "排序：戰力",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，按一下換下一種"
+    },
+    {
+      "key": "sortie.pick.sort.rank",
+      "zhTW": "排序：官階",
+      "screen": "sortie-setup",
+      "maxWidth": 9,
+      "note": "換將面板排序鈕，按一下換下一種"
     }
   ]
 }

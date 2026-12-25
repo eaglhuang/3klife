@@ -20,7 +20,7 @@ import { SkillExplainCard } from '../../components/SkillExplainCard';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieMoreMenu, SortiePickSheet } from '../../components/SortieSheets';
-import type { SortiePickRole, SortiePickSort } from '../../core/SortiePicker';
+import { SORTIE_PICK_SORTS, type SortiePickRole, type SortiePickSort } from '../../core/SortiePicker';
 import { DetailSubWindow } from '../../core/DetailSubWindow';
 import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sortieSkillHintOf } from '../../core/SortieSkillHint';
 import { dressSortiePage } from '../../core/PremiumSortieSkin';
@@ -317,15 +317,11 @@ let pickRole: SortiePickRole | null = null;
 let pickSortIndex = 0;
 let moreMenu: SortieMoreMenu | null = null;
 
-const PICK_SORTS: ReadonlyArray<{ sort: SortiePickSort; key: string; zh: string }> = [
-    { sort: 'role', key: 'sortie.pick.sort.role', zh: '排序：最適合' },
-    { sort: 'power', key: 'sortie.pick.sort.power', zh: '排序：能力高' },
-    { sort: { unit: 'cavalry' }, key: 'sortie.pick.sort.cavalry', zh: '排序：擅騎兵' },
-    { sort: { unit: 'infantry' }, key: 'sortie.pick.sort.infantry', zh: '排序：擅步兵' },
-    { sort: { unit: 'shield' }, key: 'sortie.pick.sort.shield', zh: '排序：擅盾兵' },
-    { sort: { unit: 'archer' }, key: 'sortie.pick.sort.archer', zh: '排序：擅弓兵' },
-    { sort: { unit: 'pikeman' }, key: 'sortie.pick.sort.pikeman', zh: '排序：擅槍兵' },
-];
+const PICK_SORT_TEXTS: Readonly<Record<SortiePickSort, readonly [string, string]>> = {
+    recommend: ['sortie.pick.sort.recommend', '排序：推薦'],
+    power: ['sortie.pick.sort.power', '排序：戰力'],
+    rank: ['sortie.pick.sort.rank', '排序：官階'],
+};
 const PICK_TEXTS: Readonly<Record<SortiePickRole, { title: [string, string]; hint: [string, string] }>> = {
     commander: { title: ['sortie.pick.title.commander', '換主將'], hint: ['sortie.pick.hint.commander', '統率越高，能帶的兵越多'] },
     strategist: { title: ['sortie.pick.title.strategist', '換參謀官'], hint: ['sortie.pick.hint.strategist', '智力、政治越高，計謀點越多'] },
@@ -352,7 +348,7 @@ function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void
         pickSheet = new SortiePickSheet(card, {
             onPick: apply,
             onInfo: (cell) => { onPickBlocked(ctx, cell); },
-            onSort: () => { pickSortIndex = (pickSortIndex + 1) % PICK_SORTS.length; refreshPickSheet(ctx); },
+            onSort: () => { pickSortIndex = (pickSortIndex + 1) % SORTIE_PICK_SORTS.length; refreshPickSheet(ctx); },
             onClear: () => { apply(null); },
             onDone: () => { pickRole = null; pickSheet?.close(); },
         });
@@ -364,7 +360,8 @@ function refreshPickSheet(ctx: LobbySortieSetupContext): void {
     if (!pickRole || !pickSheet || !ctx.sortie) return;
     const { i18n } = services();
     const texts = PICK_TEXTS[pickRole];
-    const { sort, key, zh } = PICK_SORTS[pickSortIndex];
+    const sort = SORTIE_PICK_SORTS[pickSortIndex];
+    const [key, zh] = PICK_SORT_TEXTS[sort];
     const cells = ctx.sortie.pickStripCells(pickRole, sort);
     pickSheet.show({
         title: i18n.tr(texts.title[0], texts.title[1]),

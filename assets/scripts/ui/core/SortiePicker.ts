@@ -4,8 +4,9 @@
  * 三種版型共用：誰可以選、誰已上陣、怎麼排序。
  */
 export type SortiePickRole = 'commander' | 'strategist' | 'deputy';
-/** role＝對這個位置最有幫助、power＝四項能力合計、其餘為兵種適性（例如 'cavalry'） */
-export type SortiePickSort = 'role' | 'power' | { readonly unit: string };
+/** recommend＝位置加成＋兵種適性、power＝武將頁同一個戰力、rank＝官階（遊戲沒有武將等級） */
+export type SortiePickSort = 'recommend' | 'power' | 'rank';
+export const SORTIE_PICK_SORTS: readonly SortiePickSort[] = ['recommend', 'power', 'rank'];
 
 export interface SortiePickCandidate {
     readonly id: string;
@@ -16,6 +17,9 @@ export interface SortiePickCandidate {
     readonly pol: number;
     /** 兵種（小寫）→ 適性等級 */
     readonly aptitude: Readonly<Record<string, string>>;
+    /** 武將頁顯示的戰力（shared/StatPower）；算不出來當 0 */
+    readonly power: number;
+    readonly rank: number;
     readonly eligible: boolean;
     readonly reasonText: string | null;
 }
@@ -32,20 +36,20 @@ export interface SortieLineupIds { readonly commander: string | null; readonly s
 
 const GRADE_ORDER = ['S', 'A', 'B', 'C', 'D'];
 
-export function sortiePickPower(c: SortiePickCandidate): number {
-    return c.lea + c.str + c.int + c.pol;
+/** 最擅長兵種的適性分數：S 為 5，沒有資料為 0 */
+function bestGrade(c: SortiePickCandidate): number {
+    return Math.max(0, ...Object.values(c.aptitude).map((grade) => {
+        const index = GRADE_ORDER.indexOf(String(grade).toUpperCase());
+        return index < 0 ? 0 : GRADE_ORDER.length - index;
+    }));
 }
 
-/** 權重與 SortieDeploy 的參謀官、後勤官加成公式一致，排在前面的就是加成最高的 */
-function roleScore(role: SortiePickRole, c: SortiePickCandidate): number {
-    if (role === 'strategist') return c.int * 0.7 + c.pol * 0.5;
-    if (role === 'deputy') return c.lea * 0.001 + c.pol * 0.0006;
-    return sortiePickPower(c);
-}
-
-function gradeScore(c: SortiePickCandidate, unit: string): number {
-    const index = GRADE_ORDER.indexOf(String(c.aptitude[unit.toLowerCase()] ?? '').toUpperCase());
-    return index < 0 ? 0 : GRADE_ORDER.length - index;
+/** 參謀官、後勤官的權重與 SortieDeploy 的加成公式一致；主將看統率與武力智力較高的一項。適性每級再加 3% */
+function recommendScore(role: SortiePickRole, c: SortiePickCandidate): number {
+    const base = role === 'strategist' ? c.int * 0.7 + c.pol * 0.5
+        : role === 'deputy' ? c.lea + c.pol * 0.6
+            : c.lea + Math.max(c.str, c.int);
+    return base * (1 + bestGrade(c) * 0.03);
 }
 
 export function sortieAssignedRole(id: string, lineup: SortieLineupIds): SortiePickRole | null {
@@ -55,11 +59,8 @@ export function sortieAssignedRole(id: string, lineup: SortieLineupIds): SortieP
 }
 
 /** 現任排第一，不能出戰的排最後，其餘照選定方式由高到低；同分照名冊順序 */
-export function buildSortiePickCells(role: SortiePickRole, candidates: readonly SortiePickCandidate[], lineup: SortieLineupIds, sort: SortiePickSort = 'role'): SortiePickCell[] {
-    const score = (c: SortiePickCandidate): number => {
-        if (sort === 'power') return sortiePickPower(c);
-        return sort === 'role' ? roleScore(role, c) : gradeScore(c, sort.unit) * 10000 + sortiePickPower(c);
-    };
+export function buildSortiePickCells(role: SortiePickRole, candidates: readonly SortiePickCandidate[], lineup: SortieLineupIds, sort: SortiePickSort = 'recommend'): SortiePickCell[] {
+    const score = (c: SortiePickCandidate): number => (sort === 'recommend' ? recommendScore(role, c) : c[sort]);
     const cells = candidates.map((c) => {
         const assignedRole = sortieAssignedRole(c.id, lineup);
         // 主將不能兼任支援；要換主將得先從主將那格換

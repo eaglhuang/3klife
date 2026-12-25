@@ -55,6 +55,7 @@ import {
     type SortieRosterViewEntry,
 } from '../../core/systems/SortieBestLineup';
 import { buildSortiePickCells, lineupAfterPick, type SortieLineupIds, type SortiePickCell, type SortiePickRole, type SortiePickSort } from './SortiePicker';
+import { powerScoreOf } from '../../shared/StatPower';
 import { battleView, powerStatDisplay } from '../../core/systems/StatLayers';
 
 export type SortieRole = 'strategist' | 'deputy';
@@ -291,12 +292,12 @@ export class SortieSetupController {
     }
 
     /** 「換將」頭像列：某個位置的候選人（含已上陣標記與不能出戰的原因） */
-    pickCells(role: SortiePickRole, sort: SortiePickSort = 'role'): SortiePickCell[] {
+    pickCells(role: SortiePickRole, sort: SortiePickSort = 'recommend'): SortiePickCell[] {
         const generals = this._rosterGenerals();
         const candidates = this.rosterStripCells().map((cell) => {
             const g = generals.find((x) => x.id === cell.id)!;
             const aptitude = Object.fromEntries(Object.entries(g.troopAptitude ?? {}).map(([unit, grade]) => [unit.toLowerCase(), String(grade)]));
-            return { id: cell.id, name: cell.name, lea: statOf(g, 'lea'), str: statOf(g, 'str'), int: statOf(g, 'int'), pol: statOf(g, 'pol'), aptitude, eligible: cell.eligible, reasonText: cell.reasonText };
+            return { id: cell.id, name: cell.name, lea: statOf(g, 'lea'), str: statOf(g, 'str'), int: statOf(g, 'int'), pol: statOf(g, 'pol'), aptitude, power: powerScoreOf(g) ?? 0, rank: g.generalRank ?? 0, eligible: cell.eligible, reasonText: cell.reasonText };
         });
         return buildSortiePickCells(role, candidates, this._lineupIds(), sort);
     }
@@ -316,7 +317,7 @@ export class SortieSetupController {
     }
 
     /** 「換將」頭像列要顯示的格子：不能選的寫原因，已在別的位置的寫目前職務 */
-    pickStripCells(role: SortiePickRole, sort: SortiePickSort = 'role'): SortiePickStripCell[] {
+    pickStripCells(role: SortiePickRole, sort: SortiePickSort = 'recommend'): SortiePickStripCell[] {
         const strip = new Map(this.rosterStripCells().map((cell) => [cell.id, cell]));
         const generals = this._rosterGenerals();
         const titles: Record<SortiePickRole, string> = { commander: this._t('prebattle.role.commander'), strategist: this._t('prebattle.role.strategist'), deputy: this._t('prebattle.role.deputy') };
