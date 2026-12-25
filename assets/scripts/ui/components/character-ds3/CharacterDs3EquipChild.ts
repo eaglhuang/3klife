@@ -34,6 +34,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
     private _gearPick: GearSlotPickController | null = null;
     private _gearPickChanged: (() => void) | null = null;
     private _gearPickView: GearPickPanelView | null = null;
+    /** 每格固定一個點擊處理，重進分頁時先拆再掛 */
+    private _slotTaps: Map<EquipSlot, () => void> | null = null;
 
     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3EquipChild] onMount', { rootPath: CharacterDs3EquipChild.ROOT_PATH });
@@ -54,7 +56,11 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
         const label = this.binder.getLabel(`${EQUIP_GEAR_NODE_PREFIX}${slot}`);
         if (!label) return;
         const button = label.node.getComponent(Button) ?? label.node.addComponent(Button);
-        button.node.on(Button.EventType.CLICK, () => this._openGearPick(slot), this);
+        const taps = (this._slotTaps ??= new Map());
+        const tap = taps.get(slot) ?? (() => this._openGearPick(slot));
+        taps.set(slot, tap);
+        button.node.off(Button.EventType.CLICK, tap, this);
+        button.node.on(Button.EventType.CLICK, tap, this);
     }
 
     private _openGearPick(slot: EquipSlot): void {
