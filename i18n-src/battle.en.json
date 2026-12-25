@@ -158,7 +158,7 @@
   "battle.autoplay.on": "Autoplay: {@ui.guide.name} deploys and fights each turn. Tap again to take over.",
   "ui.battle.highlight.pikeIntercept": "Intercept!",
   "battle.troop_counter.pike_intercept": "[Intercept] Pikes raised; the cavalry is forced to halt!",
-  "battle.guide.step.deploy_portrait": "1. Pick a troop card below, then tap a green tile in lane 3. Drag to pan.",
+  "battle.guide.step.deploy_portrait": "1. Drag a troop card to a green tile! Swipe to see the field.",
   "battle.tutorial.turn_limit": "Last {0} turns: the foe retreats, you win.",
   "ui.battle.defense.banner_deploy": "Drag troop cards to green tiles. Fight!",
   "battle.tutorial.unguarded": "Block {0}! Your commander is sweating!",
