@@ -1,0 +1,687 @@
+From 36616a32a8c7542aef2894af7bd5ef3cce435f77 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:48:26 +0000
+Subject: [PATCH 1/5] =?UTF-8?q?fix(market):=20=E5=AD=98=E6=AA=94=E4=B8=AD?=
+ =?UTF-8?q?=E9=80=A3=E9=BB=9E=E8=B2=B7=E9=80=B2=E5=8F=AA=E6=88=90=E4=BA=A4?=
+ =?UTF-8?q?=E4=B8=80=E6=AC=A1=EF=BC=8C=E4=B9=9F=E4=B8=8D=E8=93=8B=E6=8E=89?=
+ =?UTF-8?q?=E7=AD=89=E5=BE=85=E6=9C=9F=E9=96=93=E7=9A=84=E5=BA=9C=E5=BA=AB?=
+ =?UTF-8?q?=E6=94=B6=E6=94=AF?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts   | 25 ++++++--
+ assets/scripts/core/systems/InFlightLock.ts   | 20 +++++++
+ .../ui/life/cocos/LifeListingBoardPanel.ts    |  1 +
+ tests/SlowSaveDoubleTapMarket.test.ts         | 60 +++++++++++++++++++
+ tests/helpers/slowSaveRig.ts                  | 38 ++++++++++++
+ 5 files changed, 140 insertions(+), 4 deletions(-)
+ create mode 100644 assets/scripts/core/systems/InFlightLock.ts
+ create mode 100644 tests/SlowSaveDoubleTapMarket.test.ts
+ create mode 100644 tests/helpers/slowSaveRig.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 005aa2982..9f96fd59a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { InFlightLock } from '../systems/InFlightLock';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+ import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+@@ -9697,10 +9698,19 @@ export class GameSession implements AcademyRecordPort {
+         return rows;
+     }
+ 
++    /** 花錢或給獎的動作進行中鎖（以動作名為鍵） */
++    private readonly _actionLock = new InFlightLock();
++
++    public isActionPending(action: string): boolean { return this._actionLock.has(action); }
++
+     /**
+      * 玩家用府庫黃金買進市集掛單（PROG-2-12510）：府庫扣全額付給賣家；先 item.grant 入庫，成功才改府庫與掛單。
+      */
+-    public async buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
++    public async buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' | 'busy' }> {
++        return this._actionLock.run('buyMarketListing', () => this._buyMarketListing(listingId), { ok: false as const, reason: 'busy' as const });
++    }
++
++    private async _buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
+         const api = this._itemApi;
+         if (!api) return { ok: false, reason: 'no-api' };
+         const season = this._clock.state.totalSeasonsElapsed;
+@@ -9708,10 +9718,17 @@ export class GameSession implements AcademyRecordPort {
+         if (plan.ok === false) return { ok: false, reason: plan.reason };
+         const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'SHOP' });
+         if (granted.ok !== true) return { ok: false, reason: 'grant-failed' };
+-        this._economy = plan.economy;
+-        this._marketListings = plan.listings;
++        // 等入庫的期間府庫與掛單可能變了：用現在的狀態重算，不能成交就把貨退掉
++        const latest = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
++        if (latest.ok === false) {
++            const refund = await api.cmd('item.consume', { itemId: plan.itemId, qty: plan.count, sink: 'REFUND' });
++            if (refund.ok !== true) console.warn('[GameSession] 買進取消但退貨失敗 ' + plan.itemId);
++            return { ok: false, reason: latest.reason };
++        }
++        this._economy = latest.economy;
++        this._marketListings = latest.listings;
+         await this._autoSaveAfterTallyChange();
+-        return { ok: true, price: plan.price };
++        return { ok: true, price: latest.price };
+     }
+ 
+     /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
+diff --git a/assets/scripts/core/systems/InFlightLock.ts b/assets/scripts/core/systems/InFlightLock.ts
+new file mode 100644
+index 000000000..4ff5cd5f8
+--- /dev/null
++++ b/assets/scripts/core/systems/InFlightLock.ts
+@@ -0,0 +1,20 @@
++// 進行中鎖：同一個動作還沒做完時，第二次直接回 busy。只在記憶體，不存檔。純邏輯，不依賴 cc。
++
++export class InFlightLock {
++    private readonly _keys = new Set<string>();
++
++    public has(key: string): boolean {
++        return this._keys.has(key);
++    }
++
++    /** 檢查與上鎖在第一個 await 之前完成；step 丟例外也會放掉 */
++    public async run<T, B>(key: string, step: () => Promise<T>, busy: B): Promise<T | B> {
++        if (this._keys.has(key)) return busy;
++        this._keys.add(key);
++        try {
++            return await step();
++        } finally {
++            this._keys.delete(key);
++        }
++    }
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+index 71be43e10..c5ef34e10 100644
+--- a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+@@ -135,6 +135,7 @@ export class LifeListingBoardPanel extends Component {
+         const listingId = this.rowListingIds[index];
+         if (!listingId) return;
+         const res = await services().session.buyMarketListing(listingId);
++        if (res.ok === false && res.reason === 'busy') return;
+         if (res.ok === true) this.statusMsg = `已買進，付出 ${res.price} 黃金`;
+         else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
+         await this.refresh();
+diff --git a/tests/SlowSaveDoubleTapMarket.test.ts b/tests/SlowSaveDoubleTapMarket.test.ts
+new file mode 100644
+index 000000000..116363b82
+--- /dev/null
++++ b/tests/SlowSaveDoubleTapMarket.test.ts
+@@ -0,0 +1,60 @@
++/**
++ * SlowSaveDoubleTapMarket.test.ts — 存檔還在寫時連點兩下「買進」：只成交一次，也不蓋掉等待期間的收支
++ */
++import { assert, TestSuite } from './TestRunner';
++import { slowSaveRig } from './helpers/slowSaveRig';
++import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++
++const ITEM_ID = productItemIdOf('good_smithing', DEFAULT_PRODUCT_STOCK_CONFIG);
++const listing = (id: string): MarketListing => ({ id, sellerId: 'gen_x', itemId: ITEM_ID, count: 2, unitPriceGold: 30, buyerId: null, createdSeason: 0, settledAt: null });
++
++async function rig(gold = 1000) {
++    const r = slowSaveRig();
++    await r.session.save();
++    const s = r.session as any;
++    s._economy = { treasury: { gold, grain: 0 }, personalGold: {} } as unknown as EconomySaveSlice;
++    s._marketListings = [listing('npc:1')];
++    return { ...r, s, gold: (): number => s._economy.treasury.gold };
++}
++
++export function createSlowSaveDoubleTapMarketSuite(): TestSuite {
++    const suite = new TestSuite('存檔中連點：市集買進');
++
++    suite.test('連點兩下只入庫一份、付一次', async () => {
++        const r = await rig();
++        const saving = r.startSlowSave();
++        const [a, b] = await Promise.all([r.session.buyMarketListing('npc:1'), r.session.buyMarketListing('npc:1')]);
++        await saving;
++        assert.isTrue(a.ok);
++        assert.isFalse(b.ok);
++        assert.equals(2, r.session.itemCount(ITEM_ID));
++        assert.equals(940, r.gold());
++    });
++
++    suite.test('等待期間府庫的其他收入不被蓋掉', async () => {
++        const r = await rig();
++        const saving = r.startSlowSave();
++        const buying = r.session.buyMarketListing('npc:1');
++        r.s._economy = { ...r.s._economy, treasury: { ...r.s._economy.treasury, gold: r.gold() + 500 } };
++        assert.isTrue((await buying).ok);
++        await saving;
++        assert.equals(1440, r.gold());
++    });
++
++    suite.test('等待期間府庫被花光：不成交，入庫的貨退回', async () => {
++        const r = await rig();
++        const saving = r.startSlowSave();
++        const buying = r.session.buyMarketListing('npc:1');
++        r.s._economy = { ...r.s._economy, treasury: { ...r.s._economy.treasury, gold: 10 } };
++        assert.isFalse((await buying).ok);
++        await saving;
++        assert.equals(0, r.session.itemCount(ITEM_ID));
++        assert.equals(10, r.gold());
++        assert.equals(null, r.s._marketListings[0].settledAt);
++    });
++
++    return suite;
++}
+diff --git a/tests/helpers/slowSaveRig.ts b/tests/helpers/slowSaveRig.ts
+new file mode 100644
+index 000000000..1ada233f7
+--- /dev/null
++++ b/tests/helpers/slowSaveRig.ts
+@@ -0,0 +1,38 @@
++/**
++ * slowSaveRig — 「前一個動作的存檔還在寫」的情境：存檔走 ApiSaveGateway（與遊戲相同，和物品命令排同一條佇列），
++ * 寫檔延遲 200ms。假 storage，不等於真裝置。
++ */
++import { GameSession, InMemoryRosterStore } from '../../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../../assets/scripts/core/services/PlayerSaveService';
++import { ApiSaveGateway } from '../../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { createLocalApi } from '../../assets/scripts/core/api/localserver/createLocalApi';
++import type { GeneralConfig } from '../../assets/scripts/core/models/GeneralUnit';
++
++export const SLOW_WRITE_MS = 200;
++
++class SlowStorage extends MemoryStorageAdapter {
++    public delayMs = 0;
++    public override async set<T>(key: string, value: T): Promise<void> {
++        if (this.delayMs > 0) await new Promise((done) => setTimeout(done, this.delayMs));
++        await super.set(key, value);
++    }
++}
++
++export function slowSaveRig(roster: GeneralConfig[] = []) {
++    const storage = new SlowStorage();
++    const store = new PlayerSaveService(storage);
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore(roster));
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    session.setRandomSource(() => 0.4);
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    /** 動作一：開始一次慢速存檔；回傳等它寫完 */
++    const startSlowSave = (): Promise<void> => {
++        storage.delayMs = SLOW_WRITE_MS;
++        return session.save().then(() => { storage.delayMs = 0; });
++    };
++    return { session, api: bundle.api, startSlowSave };
++}
+-- 
+2.43.0
+
+
+From 746beb25c5b13be57c8e8ccabec1e9a19bb424da Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:49:19 +0000
+Subject: [PATCH 2/5] =?UTF-8?q?fix(market):=20=E5=AD=98=E6=AA=94=E4=B8=AD?=
+ =?UTF-8?q?=E9=80=A3=E9=BB=9E=E4=B8=8A=E6=9E=B6=E5=8F=AA=E6=89=A3=E4=B8=80?=
+ =?UTF-8?q?=E6=89=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts   |  6 ++++-
+ .../ui/life/cocos/LifePlayerListPanel.ts      |  1 +
+ tests/SlowSaveDoubleTapListing.test.ts        | 27 +++++++++++++++++++
+ 3 files changed, 33 insertions(+), 1 deletion(-)
+ create mode 100644 tests/SlowSaveDoubleTapListing.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 9f96fd59a..f094457d5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9657,7 +9657,11 @@ export class GameSession implements AcademyRecordPort {
+      * 玩家上架（PROG-2-12510）：從庫房扣 count 件生活成品，依 unitPriceGold 掛到市集看板（賣家 PLAYER_SELLER_ID）。
+      * 先檢查庫存與欄位，再 item.consume 扣貨；扣貨失敗不寫掛單。成功後寫入掛單表並存檔。
+      */
+-    public async listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' }> {
++    public async listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' | 'busy' }> {
++        return this._actionLock.run('listPlayerGoods', () => this._listPlayerGoods(goodId, count, unitPriceGold), { ok: false as const, reason: 'busy' as const });
++    }
++
++    private async _listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' }> {
+         const api = this._itemApi;
+         if (!api) return { ok: false, reason: 'no-api' };
+         const good = DEFAULT_LIFE_GOODS.get(goodId);
+diff --git a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+index ca572d4aa..cf2627f72 100644
+--- a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+@@ -101,6 +101,7 @@ export class LifePlayerListPanel extends Component {
+         if (!g) return;
+         const count = this.qty.get(g.goodId) ?? 1;
+         const res = await services().session.listPlayerGoods(g.goodId, count, g.basePrice);
++        if (res.ok === false && res.reason === 'busy') return;
+         this.statusMsg = res.ok === true ? `已上架 ${g.name} × ${count}` : (REASON_ZH[(res as { reason: string }).reason] ?? '上架失敗');
+         await this.refresh();
+     }
+diff --git a/tests/SlowSaveDoubleTapListing.test.ts b/tests/SlowSaveDoubleTapListing.test.ts
+new file mode 100644
+index 000000000..d75fdd616
+--- /dev/null
++++ b/tests/SlowSaveDoubleTapListing.test.ts
+@@ -0,0 +1,27 @@
++/**
++ * SlowSaveDoubleTapListing.test.ts — 存檔還在寫時連點兩下「上架」：只扣一批、掛一筆
++ */
++import { assert, TestSuite } from './TestRunner';
++import { slowSaveRig } from './helpers/slowSaveRig';
++import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++
++const ITEM_ID = productItemIdOf('good_smithing', DEFAULT_PRODUCT_STOCK_CONFIG);
++
++export function createSlowSaveDoubleTapListingSuite(): TestSuite {
++    const suite = new TestSuite('存檔中連點：玩家上架');
++
++    suite.test('連點兩下只扣一批；做完後可以再上架下一批', async () => {
++        const r = slowSaveRig();
++        await r.api.cmd('item.grant', { itemId: ITEM_ID, qty: 6, source: 'REWARD' });
++        const saving = r.startSlowSave();
++        const [a, b] = await Promise.all([r.session.listPlayerGoods('good_smithing', 2, 45), r.session.listPlayerGoods('good_smithing', 2, 45)]);
++        await saving;
++        assert.isTrue(a.ok);
++        assert.isFalse(b.ok);
++        assert.equals(4, r.session.itemCount(ITEM_ID));
++        assert.isTrue((await r.session.listPlayerGoods('good_smithing', 2, 45)).ok);
++        assert.equals(2, r.session.itemCount(ITEM_ID));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
+
+From 9b132716f20e975d0901e5676786d164f202265a Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:50:13 +0000
+Subject: [PATCH 3/5] =?UTF-8?q?fix(mercenary):=20=E5=90=8D=E9=85=92?=
+ =?UTF-8?q?=E7=B5=90=E7=BE=A9=E6=89=A3=E9=85=92=E6=88=90=E5=8A=9F=E6=89=8D?=
+ =?UTF-8?q?=E6=88=90=E7=AB=8B=EF=BC=8C=E9=80=A3=E9=BB=9E=E5=8F=AA=E6=89=A3?=
+ =?UTF-8?q?=E4=B8=80=E4=BB=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts   |  8 ++-
+ .../scripts/core/systems/MercenaryRoster.ts   |  2 +-
+ .../ui/core/MercenaryPanelController.ts       | 15 ++++-
+ tests/SlowSaveDoubleTapBond.test.ts           | 67 +++++++++++++++++++
+ 4 files changed, 86 insertions(+), 6 deletions(-)
+ create mode 100644 tests/SlowSaveDoubleTapBond.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f094457d5..5e48575d0 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1888,6 +1888,10 @@ export class GameSession implements AcademyRecordPort {
+      * 失敗時不改任何狀態。結義點數從 GCH-06 的餘額（bondPoints）扣除。
+      */
+     public async bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
++        return this._actionLock.run('bondMercenaryToRoster', () => this._bondMercenaryToRoster(uid, template), { ok: false, reason: 'busy' as const, pointsSpent: 0 });
++    }
++
++    private async _bondMercenaryToRoster(uid: string, template: GeneralConfig): Promise<RosterBondResult & { rosterAdded?: boolean }> {
+         const mercenary = this._mercenaries.mercenaries.find((m) => m.uid === uid);
+         if (!mercenary) {
+             return { ok: false, reason: 'not-found', pointsSpent: 0 };
+@@ -1903,8 +1907,8 @@ export class GameSession implements AcademyRecordPort {
+             return result;
+         }
+         if (plan && plan.ok && plan.path === 'wine') {
+-            // 名酒走共通物品 API 扣除（防繞過棘輪）；結義已成立，扣除失敗只記警告
+-            if (!await this._consumeViaItemApi(plan.itemId, plan.qty, 'OATH_BOND')) console.warn('[GameSession] 結義名酒扣除失敗 ' + plan.itemId);
++            // 名酒走共通物品 API 扣除（防繞過棘輪）；扣不到酒就不成立，狀態不動
++            if (!await this._consumeViaItemApi(plan.itemId, plan.qty, 'OATH_BOND')) return { ok: false, reason: 'insufficient-wine', pointsSpent: 0 };
+         }
+         this._mercenaries = {
+             mercenaries: this._mercenaries.mercenaries.map((m) => (m.uid === uid ? result.mercenary! : m)),
+diff --git a/assets/scripts/core/systems/MercenaryRoster.ts b/assets/scripts/core/systems/MercenaryRoster.ts
+index 80c168a88..14b6d44c3 100644
+--- a/assets/scripts/core/systems/MercenaryRoster.ts
++++ b/assets/scripts/core/systems/MercenaryRoster.ts
+@@ -15,7 +15,7 @@ import { BondRarity, BondRejectReason, BondStats, bondToPermanent } from './Merc
+ import { PoolCooldown, startCooldownAfterBond } from './MercenaryDeparture';
+ import { applyGrowthSnapshot, freezeGrowthSnapshot } from './MercenaryGrowthSnapshot';
+ 
+-export type RosterBondRejectReason = 'not-found' | 'general-mismatch' | 'affection-not-full' | MercenaryRejectReason | BondRejectReason;
++export type RosterBondRejectReason = 'not-found' | 'general-mismatch' | 'affection-not-full' | MercenaryRejectReason | BondRejectReason | 'busy';
+ 
+ export interface RosterBondResult {
+     ok: boolean;
+diff --git a/assets/scripts/ui/core/MercenaryPanelController.ts b/assets/scripts/ui/core/MercenaryPanelController.ts
+index ef475b868..905a336bf 100644
+--- a/assets/scripts/ui/core/MercenaryPanelController.ts
++++ b/assets/scripts/ui/core/MercenaryPanelController.ts
+@@ -143,6 +143,8 @@ export class MercenaryPanelController {
+         return true;
+     }
+ 
++    private _bonding = false;
++
+     /** 結義選中的傭兵；按鈕不可用或點數不足時只設提示，不呼叫 bond。 */
+     public async bondSelected(): Promise<boolean> {
+         const state = this.selected();
+@@ -156,9 +158,16 @@ export class MercenaryPanelController {
+             this._notice = this._t('noteNotReady');
+             return false;
+         }
+-        const ok = await this._deps.bond(state.uid);
+-        this._notice = ok ? null : this._t('noteBondFailed');
+-        return ok;
++        // 上一次還沒做完：這一下什麼都不做，免得跳「無法結義」
++        if (this._bonding) return false;
++        this._bonding = true;
++        try {
++            const ok = await this._deps.bond(state.uid);
++            this._notice = ok ? null : this._t('noteBondFailed');
++            return ok;
++        } finally {
++            this._bonding = false;
++        }
+     }
+ 
+     /** 扁平 FlowView：key 與 mercenary-panel-main.json 的節點 id 對應。 */
+diff --git a/tests/SlowSaveDoubleTapBond.test.ts b/tests/SlowSaveDoubleTapBond.test.ts
+new file mode 100644
+index 000000000..5026c9b52
+--- /dev/null
++++ b/tests/SlowSaveDoubleTapBond.test.ts
+@@ -0,0 +1,67 @@
++/**
++ * SlowSaveDoubleTapBond.test.ts — 名酒結義：扣酒成功才成立；存檔中連點只扣一份
++ */
++import { assert, TestSuite } from './TestRunner';
++import { slowSaveRig } from './helpers/slowSaveRig';
++import { MercenaryPanelController } from '../assets/scripts/ui/core/MercenaryPanelController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++
++const WINE = 'ITEM_WINE_DUKANG';
++const template = { id: 'gen-merc', name: '測試', faction: 'shu', gender: '男', hp: 1000, rarityTier: 'epic' } as unknown as GeneralConfig;
++
++async function rig(wine: number) {
++    const r = slowSaveRig();
++    await r.session.addItem(WINE, wine);
++    r.session.setMercenaries({
++        mercenaries: [{ uid: 'merc-1', daysLeft: 0, bond: 6, status: 'Trial', generalId: 'gen-merc', affection: 60 }],
++        upkeep: [{ uid: 'merc-1', status: 'Active', unpaidDays: 0, frozenDaysLeft: 0 }],
++        cooldowns: [],
++    });
++    return r;
++}
++
++export function createSlowSaveDoubleTapBondSuite(): TestSuite {
++    const suite = new TestSuite('存檔中連點：傭兵名酒結義');
++
++    suite.test('連點兩下只扣一份名酒、只收一次', async () => {
++        const r = await rig(4);
++        const saving = r.startSlowSave();
++        const [a, b] = await Promise.all([r.session.bondMercenaryToRoster('merc-1', template), r.session.bondMercenaryToRoster('merc-1', template)]);
++        await saving;
++        assert.isTrue(a.ok, a.reason);
++        assert.isFalse(b.ok);
++        assert.equals(2, r.session.itemCount(WINE));
++        assert.equals(1, r.session.roster.length);
++    });
++
++    suite.test('名酒扣除失敗：不入名冊、傭兵狀態不變', async () => {
++        const r = await rig(2);
++        (r.session as any)._consumeViaItemApi = async () => false;
++        const result = await r.session.bondMercenaryToRoster('merc-1', template);
++        assert.isFalse(result.ok);
++        assert.equals(0, r.session.roster.length);
++        assert.equals('Trial', r.session.mercenaries.mercenaries[0].status);
++        assert.equals(1, r.session.mercenaries.upkeep.length);
++    });
++
++    suite.test('結義面板第二下靜默：第一次還在寫時不跳失敗提示', async () => {
++        let release = (ok: boolean): void => { void ok; };
++        let calls = 0;
++        const panel: any = Object.create(MercenaryPanelController.prototype);
++        Object.assign(panel, {
++            selected: () => ({ uid: 'merc-1' }), view: () => ({ bondEnabled: true, insufficientPoints: false }),
++            _t: (key: string) => key, _notice: null,
++            _deps: { bond: () => { calls++; return new Promise<boolean>((done) => { release = done; }); } },
++        });
++        const first = panel.bondSelected();
++        assert.isFalse(await panel.bondSelected());
++        assert.equals(null, panel._notice);
++        assert.equals(1, calls);
++        release(true);
++        assert.isTrue(await first);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
+
+From 4327525288a200a2285c4622033fd08fd3178b0e Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:51:09 +0000
+Subject: [PATCH 4/5] =?UTF-8?q?fix(payroll):=20=E5=AD=98=E6=AA=94=E4=B8=AD?=
+ =?UTF-8?q?=E9=80=A3=E9=BB=9E=E9=80=81=E7=A6=AE=E5=8F=AA=E6=89=A3=E4=B8=80?=
+ =?UTF-8?q?=E4=BB=B6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts   |  6 +++-
+ .../scripts/ui/components/PayrollGiftPanel.ts |  1 +
+ tests/PayrollGiftE2E.test.ts                  |  4 +--
+ tests/SlowSaveDoubleTapPayrollGift.test.ts    | 31 +++++++++++++++++++
+ 4 files changed, 39 insertions(+), 3 deletions(-)
+ create mode 100644 tests/SlowSaveDoubleTapPayrollGift.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 5e48575d0..885c644da 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9627,7 +9627,11 @@ export class GameSession implements AcademyRecordPort {
+      * 欠薪送禮安撫（PROG-2-10998）：把庫房生活成品送給欠薪武將，回復忠誠。
+      * 驗證與忠誠數值在 PayrollGiftRule；扣貨走 item.consume，扣貨失敗則不動忠誠與紀錄。不動府庫黃金（成品 → 忠誠，守恆）。
+      */
+-    public async giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan> {
++    public async giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan | { ok: false; reason: 'busy' }> {
++        return this._actionLock.run('giftPayrollRelief', () => this._giftPayrollRelief(generalId, goodId), { ok: false as const, reason: 'busy' as const });
++    }
++
++    private async _giftPayrollRelief(generalId: string, goodId: string): Promise<PayrollGiftPlan> {
+         const api = this._itemApi;
+         const season = this._clock.state.totalSeasonsElapsed;
+         const good = DEFAULT_LIFE_GOODS.get(goodId);
+diff --git a/assets/scripts/ui/components/PayrollGiftPanel.ts b/assets/scripts/ui/components/PayrollGiftPanel.ts
+index c0f0f68b4..c230afff5 100644
+--- a/assets/scripts/ui/components/PayrollGiftPanel.ts
++++ b/assets/scripts/ui/components/PayrollGiftPanel.ts
+@@ -183,6 +183,7 @@ export class PayrollGiftPanel extends Component {
+         }
+         const result = await s.session.giftPayrollRelief(generalId, this.selectedGoodId);
+         if (result.ok === false) {
++            if (result.reason === 'busy') return;
+             const key = result.reason === 'already-gifted' ? 'ui.payroll.gift.already'
+                 : result.reason === 'no-stock' ? 'ui.payroll.gift.nostock'
+                     : 'ui.payroll.gift.fail';
+diff --git a/tests/PayrollGiftE2E.test.ts b/tests/PayrollGiftE2E.test.ts
+index 791efdfeb..e2ca5923b 100644
+--- a/tests/PayrollGiftE2E.test.ts
++++ b/tests/PayrollGiftE2E.test.ts
+@@ -90,7 +90,7 @@ export function createPayrollGiftE2ESuite(): TestSuite {
+         assert.equals(giftLoyaltyOf(good!.basePrice, DEFAULT_PAYROLL_GIFT_CONFIG), 1);
+     });
+ 
+-    suite.test('double tap: unguarded consumes two goods, guarded consumes one', async () => {
++    suite.test('double tap: session 本身只扣一件，有沒有畫面端防連點都一樣', async () => {
+         const run = async (guard: TapGuard | null): Promise<number> => {
+             const store = new PlayerSaveService(new MemoryStorageAdapter());
+             const rig = makeRig(store);
+@@ -102,7 +102,7 @@ export function createPayrollGiftE2ESuite(): TestSuite {
+             await Promise.all([tapOnce(), tapOnce()]);
+             return rig.session.itemCount(ITEM_ID);
+         };
+-        assert.equals(1, await run(null), 'without a guard both in-flight gifts are charged');
++        assert.equals(2, await run(null), 'session lock charges once without a guard');
+         assert.equals(2, await run(new TapGuard()), 'guarded handler charges once');
+     });
+ 
+diff --git a/tests/SlowSaveDoubleTapPayrollGift.test.ts b/tests/SlowSaveDoubleTapPayrollGift.test.ts
+new file mode 100644
+index 000000000..82d58513c
+--- /dev/null
++++ b/tests/SlowSaveDoubleTapPayrollGift.test.ts
+@@ -0,0 +1,31 @@
++/**
++ * SlowSaveDoubleTapPayrollGift.test.ts — 存檔還在寫時連點兩下「送禮」：只扣一件、忠誠加一次
++ */
++import { assert, TestSuite } from './TestRunner';
++import { slowSaveRig } from './helpers/slowSaveRig';
++import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++
++const ITEM_ID = productItemIdOf('good_smithing', DEFAULT_PRODUCT_STOCK_CONFIG);
++const GENERAL = { id: 'gen_arrears', name: '欠薪武將', age: 30, gender: 'M', str: 50, lea: 50, int: 50, pol: 50, cha: 50, vitality: 100, maxVitality: 100, generalRank: 1 } as unknown as GeneralConfig;
++
++export function createSlowSaveDoubleTapPayrollGiftSuite(): TestSuite {
++    const suite = new TestSuite('存檔中連點：欠薪送禮');
++
++    suite.test('連點兩下只扣一件、只記一次忠誠', async () => {
++        const r = slowSaveRig([{ ...GENERAL }]);
++        const s = r.session as any;
++        s._salaryLedger = { arrears: { gen_arrears: 2 }, lastSettledSeason: 0, warned: [] };
++        await r.api.cmd('item.grant', { itemId: ITEM_ID, qty: 3, source: 'REWARD' });
++        const saving = r.startSlowSave();
++        const [a, b] = await Promise.all([r.session.giftPayrollRelief('gen_arrears', 'good_smithing'), r.session.giftPayrollRelief('gen_arrears', 'good_smithing')]);
++        await saving;
++        assert.isTrue(a.ok);
++        assert.isFalse(b.ok);
++        assert.equals(2, r.session.itemCount(ITEM_ID));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
+
+From b483d74f28f93d76b3fab02a4aa6433275943bb8 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:52:04 +0000
+Subject: [PATCH 5/5] =?UTF-8?q?fix(quick-resolve):=20=E5=AD=98=E6=AA=94?=
+ =?UTF-8?q?=E4=B8=AD=E9=80=A3=E9=BB=9E=E5=8F=AA=E6=94=BE=E8=A1=8C=E4=B8=80?=
+ =?UTF-8?q?=E6=AC=A1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/battle/views/BattleUIBridge.ts |  2 +
+ assets/scripts/core/managers/GameSession.ts   |  4 ++
+ tests/SlowSaveDoubleTapQuickResolve.test.ts   | 38 +++++++++++++++++++
+ 3 files changed, 44 insertions(+)
+ create mode 100644 tests/SlowSaveDoubleTapQuickResolve.test.ts
+
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 1d14202b0..354ffe7d3 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -2074,6 +2074,8 @@ export class BattleUIBridge {
+   private async _skipToQuickResolve(usesWrit: boolean): Promise<void> {
+     const state = this.ctx.ctrl?.state;
+     if (!state || state.battleEndAnnounced) return;
++    // 上一次計次還沒做完：這一下什麼都不做（不提示失敗、不重開自動代打）
++    if (services().session.isActionPending('spendQuickResolveUse')) return;
+     const gate = this._quickResolveGate();
+     if (!(await services().session.spendQuickResolveUse(gate.stage, Date.now(), gate.duelActive))) {
+       this.ctx.deployRuntime?.showToast(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason || hlTranslate('battle.log.turbo_no_uses', '次數不足')));
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 885c644da..ac69063aa 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6583,6 +6583,10 @@ export class GameSession implements AcademyRecordPort {
+      * 要在實際結算前呼叫；成功後自動存檔。
+      */
+     public async spendQuickResolveUse(stage: QuickResolveStage | null | undefined, epochMs: number = Date.now(), duelActive = false): Promise<boolean> {
++        return this._actionLock.run('spendQuickResolveUse', () => this._spendQuickResolveUse(stage, epochMs, duelActive), false);
++    }
++
++    private async _spendQuickResolveUse(stage: QuickResolveStage | null | undefined, epochMs: number, duelActive: boolean): Promise<boolean> {
+         if (!this.checkQuickResolve(stage, epochMs, duelActive).allowed) return false;
+         const config = quickResolveConfig();
+         const spend = spendQuickResolve(this._quickResolve.daily, loginDayOf(epochMs), config);
+diff --git a/tests/SlowSaveDoubleTapQuickResolve.test.ts b/tests/SlowSaveDoubleTapQuickResolve.test.ts
+new file mode 100644
+index 000000000..bfa1eff39
+--- /dev/null
++++ b/tests/SlowSaveDoubleTapQuickResolve.test.ts
+@@ -0,0 +1,38 @@
++/**
++ * SlowSaveDoubleTapQuickResolve.test.ts — 存檔還在寫時連點兩下「極速決戰」：只放行一次、扣一張軍令狀
++ */
++import { assert, TestSuite } from './TestRunner';
++import { slowSaveRig } from './helpers/slowSaveRig';
++import { resetQuickResolveConfig, DEFAULT_QUICK_RESOLVE_CONFIG } from '../assets/scripts/core/systems/QuickResolveGate';
++
++const WRIT = DEFAULT_QUICK_RESOLVE_CONFIG.writItemId;
++const STAGE = { id: 'stage-a', battleKind: 'field', allowQuickResolve: 'always' };
++const DAY = Date.UTC(2026, 0, 2, 4);
++
++export function createSlowSaveDoubleTapQuickResolveSuite(): TestSuite {
++    const suite = new TestSuite('存檔中連點：極速決戰');
++
++    suite.test('免費次數用完後連點兩下：只放行一次、只扣 1 張', async () => {
++        resetQuickResolveConfig();
++        const r = slowSaveRig();
++        await r.session.addItem(WRIT, 3);
++        for (let i = 0; i < 3; i++) assert.isTrue(await r.session.spendQuickResolveUse(STAGE, DAY));
++        const saving = r.startSlowSave();
++        const results = await Promise.all([r.session.spendQuickResolveUse(STAGE, DAY), r.session.spendQuickResolveUse(STAGE, DAY)]);
++        await saving;
++        assert.equals('true,false', results.join());
++        assert.equals(2, r.session.itemCount(WRIT));
++    });
++
++    suite.test('免費次數也一樣：連點兩下只放行一次', async () => {
++        resetQuickResolveConfig();
++        const r = slowSaveRig();
++        const saving = r.startSlowSave();
++        const results = await Promise.all([r.session.spendQuickResolveUse(STAGE, DAY), r.session.spendQuickResolveUse(STAGE, DAY)]);
++        await saving;
++        assert.equals('true,false', results.join());
++        assert.equals(1, r.session.quickResolveUsedToday(DAY));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
