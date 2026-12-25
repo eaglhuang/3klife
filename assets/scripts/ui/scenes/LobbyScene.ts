@@ -2415,7 +2415,7 @@ export class LobbyScene extends Component {
         const pending = resolvePendingOnResume(outingInflightStore(), (seed) => services().session.hasOutingBoxGrant(seed));
         if (pending && !this._outingFlow) {
             const resume = new OutingFlow(this.node, [], 'lobby', 'resume', () => undefined, undefined,
-                (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));
+                (box, seed, actorId) => this._claimOutingBox(box, seed, actorId));
             resume.setBoxStore(outingInflightStore());
             resume.resumePendingBox(pending);
         }
@@ -2432,6 +2432,12 @@ export class LobbyScene extends Component {
         clearInflight(outingInflightStore());
     }
 
+    /** 開盲盒入帳：獎勵套件在 reward-config 裡，重開遊戲直接進大廳時可能還沒載入，先載再入帳（載過就直接回） */
+    private async _claimOutingBox(box: { type: string; amount: number }, seed: string, actorId: string): Promise<number | null> {
+        await services().loadBloodlineRuleTables();
+        return services().session.claimOutingBox(box.type, box.amount, seed, actorId);
+    }
+
     private _openOuting(): void {
         this._outingFlow?.dispose();
         const season = services().session.gameTime.totalSeasonsElapsed;
@@ -2444,7 +2450,7 @@ export class LobbyScene extends Component {
         this._outingPlan = { amounts: {}, moraleDrop: 0, hasReward: false, eventMorale: 0 };
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
-            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId).then((n) => {
+            (box, seed, actorId) => this._claimOutingBox(box, seed, actorId).then((n) => {
                 if (n !== null && n > 0) boxKeys.add(`${seed}|${actorId}|${box.type}`);
                 return n;
             }),

@@ -295,7 +295,7 @@ export class OutingPanel {
 
     private _reward(parent: Node, icon: MissionIcon, x: number, y: number, size: number): void {
         const node = this._box('rewardIcon', x, y, size, size, this.C.inkOnPrimary, null, parent, 0);
-        const sprite = node.addComponent(Sprite);
+        const sprite = this._spriteOn(node, size, size);
         void rewardFrame(icon).then((frame) => {
             if (!frame || !node.isValid) return;
             applyAvatarKeepRatio(sprite, frame, { w: size, h: size });
@@ -304,7 +304,7 @@ export class OutingPanel {
 
     private _image(parent: Node, path: string, x: number, y: number, w: number, h: number, name: string): void {
         const node = this._box(name, x, y, w, h, this.C.imageBack, null, parent, 0);
-        const sprite = node.addComponent(Sprite);
+        const sprite = this._spriteOn(node, w, h);
         // 走統一資源層（與統一領獎同款）：會補 texture 路徑，單純 /spriteFrame 讀不到時不留空框
         services().resource.loadSpriteFrame(path).then((frame) => {
             if (!node.isValid) return;
@@ -312,6 +312,15 @@ export class OutingPanel {
         }).catch(() => {
             if (node.isValid) node.active = false;
         });
+    }
+
+    /** 圖要掛在子節點：一個節點只畫得出一個渲染元件，跟底色 Graphics 同節點時圖不會出現 */
+    private _spriteOn(box: Node, w: number, h: number): Sprite {
+        const node = new Node('art');
+        node.layer = box.layer;
+        node.parent = box;
+        node.addComponent(UITransform).setContentSize(w, h);
+        return node.addComponent(Sprite);
     }
 
     private _button(parent: Node, name: string, x: number, y: number, w: number, h: number,
