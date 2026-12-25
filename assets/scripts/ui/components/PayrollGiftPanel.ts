@@ -10,6 +10,7 @@
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform, Widget } from 'cc';
 import { DEFAULT_LIFE_GOODS, productItemIdOf, type LifeGood } from '../../core/economy/LifeProductStock';
 import { services } from '../../core/managers/ServiceLoader';
+import { tapGuard } from '../../core/systems/TapGuardCore';
 
 const { ccclass } = _decorator;
 
@@ -160,7 +161,7 @@ export class PayrollGiftPanel extends Component {
                 t('ui.payroll.gift.row', person.name, String(Math.round(person.loyalty)), String(person.arrears)),
                 TEXT_COLOR,
                 18,
-                () => void this.giftTo(person.id, person.name, Math.round(person.loyalty)),
+                () => void tapGuard.runExclusive(() => this.giftTo(person.id, person.name, Math.round(person.loyalty))),
             );
             y -= ROW_H - 6;
         }

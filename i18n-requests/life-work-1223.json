@@ -170,6 +170,48 @@
       "note": "武將打工後頭上的一句話，搞笑帶一點狗血。"
     },
     {
+      "key": "life.work.out_ferry.great.1",
+      "zhTW": "魚竿一提，鯉魚蹦上了岸！",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.out_ferry.great.2",
+      "zhTW": "大魚被老闆搶去加菜。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.out_ferry.ok.1",
+      "zhTW": "一竿一竿等到日頭西斜。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.out_ferry.ok.2",
+      "zhTW": "魚是小了點，錢倒沒少。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.out_ferry.flop.1",
+      "zhTW": "沒釣到魚，先釣起靴子。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
+      "key": "life.work.out_ferry.flop.2",
+      "zhTW": "甩竿太猛，人栽進河裡。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "武將釣魚打工後頭上的一句話，搞笑帶一點狗血。"
+    },
+    {
       "key": "life.work.quirk.zhang_fei_tea",
       "zhTW": "杯子太薄！不怪俺！",
       "screen": "life",
@@ -553,6 +595,48 @@
       "screen": "life",
       "maxWidth": 14,
       "note": "打工的按鈕或提示；{0} 為武將名（life.work.left 為次數），{1} 為金額。"
+    },
+    {
+      "key": "life.work.mkt_pharmacy.great.1",
+      "zhTW": "採到的藥草又嫩又整齊，掌櫃直說今年最好。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "打工台詞（採藥）；口語、短句。"
+    },
+    {
+      "key": "life.work.mkt_pharmacy.great.2",
+      "zhTW": "一鍋藥下去，連隔壁都聞得到香。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "打工台詞（採藥）；口語、短句。"
+    },
+    {
+      "key": "life.work.mkt_pharmacy.ok.1",
+      "zhTW": "藥草採夠了，只是有兩株看不準，少了點成色。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "打工台詞（採藥）；口語、短句。"
+    },
+    {
+      "key": "life.work.mkt_pharmacy.ok.2",
+      "zhTW": "分揀時挑出幾株毒草，總算沒出事。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "打工台詞（採藥）；口語、短句。"
+    },
+    {
+      "key": "life.work.mkt_pharmacy.flop.1",
+      "zhTW": "一把草分不清，差點把毒草當薄荷。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "打工台詞（採藥）；口語、短句。"
+    },
+    {
+      "key": "life.work.mkt_pharmacy.flop.2",
+      "zhTW": "蹲太久，腿麻到站不起來。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "打工台詞（採藥）；口語、短句。"
     }
   ]
 }

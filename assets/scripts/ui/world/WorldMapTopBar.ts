@@ -43,7 +43,8 @@ export interface TopBarLayout {
 
 export const MIN_TAP_PT = 44;
 const TOP_GAP_PT = 10;
-const SIDE_GAP_PT = 12;
+/** 右緣至少留 16 點（12/25 實機：返回鈕貼到螢幕右緣，離邊太近） */
+export const SIDE_GAP_PT = 16;
 const BTN_GAP_PT = 4;
 
 export function layoutTopBar(i: TopBarInput): TopBarLayout {
@@ -65,6 +66,14 @@ export function layoutTopBar(i: TopBarInput): TopBarLayout {
     const show = place(i.widths[1]);
     const auto = place(i.widths[2]);
     return { close, show, auto, barH: top + hitH + gap };
+}
+
+/**
+ * 大地圖底層不透明底的大小：至少蓋住面板本身與可見畫面（含安全區），
+ * 直拿或縮小到 0.6 倍時，上下不會透出大廳。visW／visH 取不到時當 0，只用面板尺寸。
+ */
+export function opaqueBackdropSize(W: number, H: number, visW: number, visH: number): { w: number; h: number } {
+    return { w: Math.max(W, visW, 0), h: Math.max(H, visH, 0) };
 }
 
 /** 地圖適配縮放：鋪滿寬 W、高 H-barH 的區域（不留黑邊）。 */

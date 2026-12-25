@@ -1,5 +1,6 @@
 
 // @spec-source → 見 docs/cross-reference-index.md
+import { mergeHeldPush, type HeldPush } from '../shared/HeldPush';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import {
   BATTLE_DUEL_ARENA_PATH, DEFAULT_BATTLE_DUEL_ARENA, parseBattleDuelArenaConfig, resolveDuelArenaGridPoint,
@@ -50,11 +51,15 @@ import {
 
 /** 設計單位→畫面倍率（模組層取 cc view；refreshStatusIcons 的參數名是 view，不能在那裡直接用） */
 function designToScreenScale(): number {
+  // 3 倍螢幕的手機，畫布只開到 2 倍；用 devicePixelRatio 去除會讓狀態字大 1.5 倍，改用版面量到的倍率
+  const phone = activeBattlePhoneFrame();
+  if (phone && phone.unitsPerPx > 0) return 1 / phone.unitsPerPx;
   // view.getScaleX() 含 devicePixelRatio（實測 1.25 時＝CSS倍率×1.25），要換回 CSS px
   const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
   return view.getScaleX() / dpr;
 }
 import { BattleTactic, EVENT_NAMES, Faction, GAME_CONFIG, TroopType } from "../../core/config/Constants";
+import { activeBattlePhoneFrame } from "../../ui/core/BattlePhoneFrame";
 import { GeneralUnit } from "../../core/models/GeneralUnit";
 import { TroopUnit } from "../../core/models/TroopUnit";
 import { BattleState } from "../models/BattleState";
@@ -128,7 +133,7 @@ interface GroundShadowRig {
   lastAlpha: number;
 }
 import { NameplateCombatFade, getBattleUiFeedback } from "../shared/BattleUiFeedback";
-import { keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
+import { keepNameplateForKeyStatus, keepNameplateForReducedDebuff, nameplateShown } from "../shared/NameplateVisibility";
 import { TileBuffMarkers } from "./TileBuffMarkers";
 import type { TileBuffInfoLines } from "./TileBuffInfoCard";
 import { UnitBuffPickupVfx } from "./UnitBuffPickupVfx";
@@ -143,6 +148,7 @@ import { DEFEAT_VFX, clampDefeatOffsetY, defeatTextKeyOf, defeatTextOffsetOf,def
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
 import { DeployMoveGate } from "../shared/DeployMoveGate";
 import { KeyedMaterialCache } from "./UnitMaterialCache";
+import { focusBoardCell } from '../shared/BattleBoardFocus';
 import { UnitChibiPlaceholder } from "./UnitChibiPlaceholder";
 import { SkillPreviewBadges } from './SkillPreviewBadges';
 import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
@@ -375,6 +381,8 @@ export class UnitRenderer extends Component {
   /** PROG-2-12222：陣亡中單位的 tween 目標（停止用）。 */
   private readonly deathTweenTargets = new Map<string, object[]>();
   private readonly movingUnits = new Set<string>();
+  /** 被招式逼退、還沒輪到演出的部隊：畫面先留在原地，等演出卡播完由 releaseHeldPushes 一起退 */
+  private readonly heldPushes = new Map<string, HeldPush>();
   /** 主將目前在畫面上的腳點（overlay 座標，每幀同步時更新）；放招光對準它，不再用場邊待命點。 */
   private readonly generalShownFoot = new Map<Faction, { x: number; y: number }>();
   /** 主將目前站的世界座標（身體中心）；3D 區塊特效、戰法前搖／命中、敵方奧義預告圈都對準它，而不是場邊待命點。 */
@@ -569,23 +577,35 @@ export class UnitRenderer extends Component {
     this.unitViews.forEach((view, unitId) => {
       if (!activeIds.has(unitId) && !this.dyingUnits.has(unitId)) {
         this.stopDeathTweens(unitId);
-        if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
-        this.releaseGroundShadow(unitId);
-        view.worldNode.destroy();
-        view.labelNode.destroy();
-        this.spineUnits.remove(unitId);
-        this.generalStandees.remove(unitId);
-        this.placeholders.hide(unitId);
-        if (view.persistKind) { this.tacticVfx.loopRelease(unitId, true); this.persistDirty = true; } // 陣亡：循環立即回收（PROG-2-10253）
-        this.unitViews.delete(unitId);
-        this.carriedUnits.delete(unitId);
-        this.splashTimers.delete(unitId);
-        this.generalDashes.delete(unitId);
+        this.removeUnitView(unitId, view);
       }
     });
 
     this.updateGeneralViews(state);
     this.syncTileBuffViews(state);
+  }
+
+  private removeUnitView(unitId: string, view: NonNullable<ReturnType<typeof this.unitViews.get>>): void {
+    this.stopDeathTweens(unitId);
+    if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+    this.releaseGroundShadow(unitId);
+    view.worldNode.destroy();
+    view.labelNode.destroy();
+    this.spineUnits.remove(unitId);
+    this.generalStandees.remove(unitId);
+    this.placeholders.hide(unitId);
+    if (view.persistKind) { this.tacticVfx.loopRelease(unitId, true); this.persistDirty = true; } // 陣亡：循環立即回收（PROG-2-10253）
+    this.unitViews.delete(unitId);
+    this.carriedUnits.delete(unitId);
+    this.splashTimers.delete(unitId);
+    this.generalDashes.delete(unitId);
+  }
+
+  /** 陣亡部隊歸隊：死亡演出留下的舊節點立刻回收，下一次重繪才會重建 */
+  public resetDeadUnitView(unitId: string): void {
+    const view = this.unitViews.get(unitId);
+    if (view) this.removeUnitView(unitId, view);
+    this.dyingUnits.delete(unitId);
   }
 
   private getBattleSurfaceLift(): number {
@@ -660,6 +680,7 @@ export class UnitRenderer extends Component {
 
   public async playDeploy(unit: TroopUnit | null): Promise<void> {
     if (!unit) return;
+    focusBoardCell(unit.lane, unit.depth);
 
     let view = this.unitViews.get(unit.id);
     if (!view) {
@@ -747,8 +768,26 @@ export class UnitRenderer extends Component {
     this.enemyFocus.showLaneArrows(arrows);
   }
 
+  /** 記下招式逼退；同一隊連退幾格時起點留第一格、終點取最後一格 */
+  public holdPush(unit: TroopUnit, fromLane: number, fromDepth: number, reason?: string): void {
+    this.heldPushes.set(unit.id, mergeHeldPush(this.heldPushes.get(unit.id), { unit, fromLane, fromDepth, toLane: unit.lane, toDepth: unit.depth, reason }));
+  }
+
+  /** 播出所有等待中的逼退；回傳落點，沒有等待中的就回空陣列 */
+  public releaseHeldPushes(): { lane: number; depth: number }[] {
+    const held = Array.from(this.heldPushes.values());
+    this.heldPushes.clear();
+    for (const push of held) {
+      if (!this.unitViews.get(push.unit.id)?.worldNode.isValid) continue;
+      this.playMoveSegment(push.unit, push.fromLane, push.fromDepth, push.toLane, push.toDepth, push.reason);
+    }
+    if (held.length > 0) focusBoardCell(held[0].toLane, held[0].toDepth);
+    return held.map((push) => ({ lane: push.toLane, depth: push.toDepth }));
+  }
+
   public animateMove(unit: TroopUnit | null, fromLane: number, fromDepth: number, forcedMoveReason?: string): void {
     if (!unit) return;
+    focusBoardCell(unit.lane, unit.depth);
     // 出兵演出未完成：這一段移動排隊，目標格取事件當下的格（同回合連走幾格時每格都照原順序播）（PROG-2-10674）
     const toLane = unit.lane;
     const toDepth = unit.depth;
@@ -759,6 +798,7 @@ export class UnitRenderer extends Component {
   }
 
   private playMoveSegment(unit: TroopUnit, fromLane: number, fromDepth: number, toLane: number, toDepth: number, forcedMoveReason?: string): void {
+    this.heldPushes?.delete(unit.id); // 又有新的移動：以新的為準，舊的逼退不再補播
     let view = this.unitViews.get(unit.id);
     if (!view) {
       view = this.createUnitView(unit);
@@ -1055,6 +1095,7 @@ export class UnitRenderer extends Component {
    * 沒傳就自己規劃一份（PROG-2-11072）。
    */
   public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): void {
+    focusBoardCell(defenderLane, defenderDepth);
     const attackerUnit = this.findUnitById(attackerId);
     const attackPlan = plan ?? planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
     // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊；PROG-2-11072：兵種攻擊檔案可換分動作與倍率
@@ -1107,6 +1148,7 @@ export class UnitRenderer extends Component {
 
   public playAttackGeneralAnimation(attackerId: string, defenderFaction: Faction): void {
     const attackerUnit = this.findUnitById(attackerId);
+    if (attackerUnit) focusBoardCell(attackerUnit.lane, attackerUnit.depth);
     const attackPlan = planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
     this.spineUnits.play(attackerId, 'attack', attackPlan.style, attackPlan);
     const attackerNode = this.resolveCombatNode(attackerId);
@@ -2196,6 +2238,7 @@ export class UnitRenderer extends Component {
   }
 
   public playCastRelease(opts: { faction: Faction; profile: CastProfile; ultimate: boolean; skillName?: string; cells?: ReadonlyArray<{ lane: number; depth: number }> }): void {
+    if (opts.cells?.length) focusBoardCell(opts.cells[0].lane, opts.cells[0].depth);
     const cfg = getBattleJuice();
     if (!cfg.cast.enabled) return;
     try {
@@ -2751,6 +2794,7 @@ export class UnitRenderer extends Component {
   }
 
   private createUnitView(unit: TroopUnit): UnitView {
+    this.heldPushes?.delete(unit.id); // 重開一場時沒播到的逼退不可留給新部隊
     this.ensureRoots();
 
     const worldNode = new Node(`Unit_${unit.id}`);
@@ -2870,7 +2914,7 @@ export class UnitRenderer extends Component {
     // 出兵演出未完成：節點釘在出兵格，不跟邏輯格跳到移動後的位置（PROG-2-10674）
     const cell = this.deployGate.cellOf(unit.id) ?? { lane: unit.lane, depth: unit.depth };
     const worldPos = this.getUnitWorldPosition(cell.lane, cell.depth);
-    if (worldPos && !this.movingUnits.has(unit.id)) {
+    if (worldPos && !this.movingUnits.has(unit.id) && !this.heldPushes?.has(unit.id)) {
       view.worldNode.setWorldPosition(worldPos);
     }
 
@@ -2960,7 +3004,7 @@ export class UnitRenderer extends Component {
       let hasDebuff = false;
       const kinds = view.statusKinds;
       if (kinds) for (let i = 0; i < kinds.length; i++) { if (STATUS_ICON_DEFS[kinds[i]].isDebuff) { hasDebuff = true; break; } }
-      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff);
+      const keep = keepNameplateForReducedDebuff(reduce, hasDebuff) || keepNameplateForKeyStatus(kinds);
       this.setPlateShown(view.labelOpacity, id, nameplateShown(unit.currentHp, unit.maxHp, this.plateFocus.has(id), keep));
     });
     this.generalViews.forEach((view, faction) => {

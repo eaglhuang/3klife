@@ -9,6 +9,9 @@ import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
 import { stepToastFx, TOAST_FX_OUT_MS, type ToastFx } from '../../core/systems/ToastMotion';
+import { activeBattlePhoneFrame, phoneRectToCanvas } from '../core/BattlePhoneFrame';
+import { guideCardBottomPx, watchGuideCardBottom } from './NeedDeployHintComposite';
+import { PHONE_NOTICE_FONT, PHONE_NOTICE_LINE, phoneToastTop } from '../../core/systems/BattlePhoneLayout';
 import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -181,6 +184,7 @@ export class ToastMessageComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        this._unwatchCard?.();
         this._unsubOverlay?.();
         this._unsubOverlay = null;
         this._unsubRelease?.();
@@ -309,6 +313,8 @@ export class ToastMessageComposite extends CompositePanel {
         return next;
     }
 
+    private _unwatchCard: (() => void) | null = null;
+
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
         this._messageLabel = binder.getLabel('Message');
@@ -316,6 +322,8 @@ export class ToastMessageComposite extends CompositePanel {
         const widget = this.node.getChildByName('ToastRoot')?.getComponent(Widget);
         if (widget) widget.enabled = false;
         this._placeToastRoot();
+        this._unwatchCard?.();
+        this._unwatchCard = watchGuideCardBottom(() => { if (this.node.isValid && activeBattlePhoneFrame()) this._placeToastRoot(); });
     }
 
     /** 所在 Canvas 的尺寸與世界中心；父節點 Toast 只有 400x60 且被別處搬動，不能當基準 */
@@ -327,11 +335,40 @@ export class ToastMessageComposite extends CompositePanel {
         return { width: size.width, height: size.height, origin: canvasNode ? canvasNode.worldPosition : new Vec3() };
     }
 
+    /** 手機：整條改成提示格的寬、字 14px 起換行往下長（整條等比縮小會讓字只剩幾 px）；回傳條高 */
+    private _sizePhoneToast(root: Node, width: number, minHeight: number, unitsPerPx: number): number {
+        const label = this._messageLabel;
+        const tf = label?.node.getComponent(UITransform);
+        const rootTf = root.getComponent(UITransform);
+        if (!label || !tf || !rootTf) return minHeight;
+        label.fontSize = Math.round(PHONE_NOTICE_FONT * unitsPerPx);
+        label.lineHeight = Math.round(PHONE_NOTICE_LINE * unitsPerPx);
+        label.overflow = Label.Overflow.RESIZE_HEIGHT;
+        label.enableWrapText = true;
+        tf.width = width - 16 * unitsPerPx;
+        (label as unknown as { updateRenderData?: (force: boolean) => void }).updateRenderData?.(true);
+        const height = Math.max(minHeight, tf.height + 8 * unitsPerPx);
+        rootTf.setContentSize(width, height);
+        return height;
+    }
+
     /** 依規則把 ToastRoot 放到標題列之下的空帶；重要提示再往上貼齊軍勢列下緣；center 時放畫布正中央（棋盤與底排之間）。 */
     private _placeToastRoot(center = false, important = false): void {
         const root = this.node.getChildByName('ToastRoot');
         if (!root) return;
         const { width, height, origin } = this._canvasMetrics();
+        const phone = activeBattlePhoneFrame();
+        if (phone) {
+            // 手機：一律放在血條下方，不擋戰場中央；太寬就等比縮到格子內
+            const t = phone.layout.toast;
+            const r = phoneRectToCanvas(phone, { ...t, y: phoneToastTop(t, guideCardBottomPx()) });
+            const h = this._sizePhoneToast(root, r.w, r.h, phone.unitsPerPx);
+            root.setScale(1, 1, 1);
+            // 多行時往下長，上緣固定在提示格上緣
+            root.setWorldPosition(origin.x + r.x, origin.y + r.y + (r.h - h) / 2, 0);
+            return;
+        }
+        root.setScale(1, 1, 1);
         if (center) {
             root.setWorldPosition(origin.x, origin.y, 0);
             return;

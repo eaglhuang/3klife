@@ -1,0 +1,51 @@
+{
+  "task": "academy-rival-1224",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in academy-rival-1224.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.rivalpage.title.midterm": "Midterm Duel",
+      "ui.academy.rivalpage.title.final": "Final Duel",
+      "ui.academy.rivalpage.vs": "VS",
+      "ui.academy.rivalpage.verdict.win": "You Win!",
+      "ui.academy.rivalpage.verdict.lose": "So Close",
+      "ui.academy.rivalpage.verdict.draw": "Draw",
+      "ui.academy.rivalpage.rolling": "Tallying scores…",
+      "ui.academy.rivalpage.diff.win": "You beat {0} by {1}",
+      "ui.academy.rivalpage.diff.lose": "{0} leads by {1}",
+      "ui.academy.rivalpage.diff.draw.near": "You and {0}: {1} apart",
+      "ui.academy.rivalpage.diff.draw.even": "You tied with {0}",
+      "ui.academy.rivalpage.reveal": "See Result",
+      "ui.academy.rivalpage.continue": "Continue"
+    },
+    "zh-CN": {
+      "ui.academy.rivalpage.title.midterm": "期中比试",
+      "ui.academy.rivalpage.title.final": "期末比试",
+      "ui.academy.rivalpage.vs": "对决",
+      "ui.academy.rivalpage.verdict.win": "胜利！",
+      "ui.academy.rivalpage.verdict.lose": "惜败",
+      "ui.academy.rivalpage.verdict.draw": "平手",
+      "ui.academy.rivalpage.rolling": "比分揭晓中…",
+      "ui.academy.rivalpage.diff.win": "你比{0}多了 {1} 分",
+      "ui.academy.rivalpage.diff.lose": "{0}比你多 {1} 分",
+      "ui.academy.rivalpage.diff.draw.near": "你和{0}只差 {1} 分",
+      "ui.academy.rivalpage.diff.draw.even": "你和{0}同分",
+      "ui.academy.rivalpage.reveal": "直接看结果",
+      "ui.academy.rivalpage.continue": "继续"
+    },
+    "ja": {
+      "ui.academy.rivalpage.title.midterm": "中間テスト対決",
+      "ui.academy.rivalpage.title.final": "期末テスト対決",
+      "ui.academy.rivalpage.vs": "対決",
+      "ui.academy.rivalpage.verdict.win": "勝利！",
+      "ui.academy.rivalpage.verdict.lose": "惜敗",
+      "ui.academy.rivalpage.verdict.draw": "引き分け",
+      "ui.academy.rivalpage.rolling": "点数発表中…",
+      "ui.academy.rivalpage.diff.win": "{0}に{1}点差をつけました",
+      "ui.academy.rivalpage.diff.lose": "{0}が{1}点リードしました",
+      "ui.academy.rivalpage.diff.draw.near": "{0}との差はわずか{1}点",
+      "ui.academy.rivalpage.diff.draw.even": "{0}と同点です",
+      "ui.academy.rivalpage.reveal": "結果を見る",
+      "ui.academy.rivalpage.continue": "次へ"
+    }
+  }
+}

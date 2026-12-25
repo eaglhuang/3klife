@@ -16,7 +16,7 @@ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 
 export const ACADEMY_GRAD_BG = 'life/scenes/edu_academy';
 
-export interface AcademyGradStat { label: string; value: number; pct: number }
+export interface AcademyGradStat { label: string; value: number; pct: number; /** str／lea／int／pol／cha；手機版用來上色，沒給＝依順序 */ key?: string }
 
 export interface AcademyGradView {
     title: string;
@@ -38,6 +38,26 @@ export interface AcademyGradView {
     closeLabel: string;
     /** 手機版右上返回鈕的字（沒給＝「返回」）；動作仍是 close */
     backLabel?: string;
+    /** 結業結算（手機版實際入口）：有給就改排結算內容，戰法／因子格不用 */
+    result?: AcademyGradResult;
+}
+
+/** 結業結算畫面在評級與五維之外的內容（文字由呼叫端組好） */
+export interface AcademyGradResult {
+    /** 新戰法、新特質、生平印記與家學：一段一筆 */
+    lines: string[];
+    recapLabel: string;
+    /** 回顧卡與典禮文字：一段一筆 */
+    recap: string[];
+    /** null＝這次沒有戰法可買區 */
+    shop: { label: string; balance: string; rows: string[]; empty: string } | null;
+    /** 目前打開的子頁（detail＝本年收穫全文） */
+    panel?: 'recap' | 'shop' | 'detail';
+    /** 子頁目前第幾頁（0 起算，超出會夾回範圍） */
+    page?: number;
+    /** 手機版收穫卡的標題與「看全部」鈕字（沒給用中文備援） */
+    gainsLabel?: string;
+    moreLabel?: string;
 }
 
 export interface AcademySupportSlot {
@@ -283,7 +303,7 @@ function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void
     out.push({ k: 'text', text: v.subtitle, size: 11, color: 'dim', align: 'right', x: x + pad + 130, y: y + pad + 14, w: iw - 142, h: 18 });
     let cy = y + pad + 44 + GAP_P;
     const cw = (iw - GAP_P * 2) / 3;
-    const ch = 96;
+    const ch = 116;
     v.slots.forEach((s, i) => {
         const cx = x + pad + (i % 3) * (cw + GAP_P);
         const ry = cy + Math.floor(i / 3) * (ch + GAP_P);
@@ -291,7 +311,8 @@ function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void
         if (s.id) {
             out.push({ k: 'head', id: s.id, x: cx + (cw - 44) / 2, y: ry + 6, w: 44, h: 44 });
             out.push({ k: 'text', text: s.name, size: 12, color: 'hi', bold: true, align: 'center', x: cx, y: ry + 54, w: cw, h: 18 });
-            out.push({ k: 'text', text: s.line, size: 10, color: 'dim', align: 'center', x: cx, y: ry + 72, w: cw, h: 16 });
+            // 16 邏輯≈360×640 的 14px 以上；單行放不下就換行（框高容兩行）
+            out.push({ k: 'text', text: s.line, size: 16, color: 'dim', align: 'center', wrap: true, valign: 'middle', x: cx, y: ry + 74, w: cw, h: 38 });
         } else {
             out.push({ k: 'text', text: s.emptyLabel ?? '空位', size: 13, color: 'dim', align: 'center', x: cx, y: ry + 38, w: cw, h: 20 });
         }

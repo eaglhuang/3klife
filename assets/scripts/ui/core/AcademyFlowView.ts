@@ -289,6 +289,7 @@ export interface AcademyFlowViewState {
  * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
  */
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.ledger.source.festival': '風華祭',
     'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
     'ui.academy.flow.enroll.err.duplicate_person': '同一位武將不能重複上陣，請換掉一張',
     'ui.academy.flow.enroll.need_token_season': '缺入學令：下一季會再發一張，也可以到商城買',
@@ -307,6 +308,11 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.shop.bought': '學會了：{0}（花 {1} 點）',
     'ui.academy.flow.shop.upgraded': '學堂升到 {0} 級（花 {1} 點）',
     'ui.academy.flow.shop.slot_full': '戰法格已滿，先到戰法欄替換再買',
+    // 外出結算浮字：心情變好／變差一句（{0} 為事件標題；PROG-2-mood-float-1223、academy-outing-mood-1224）
+    'ui.academy.flow.outing_mood_up': '{0}，心情變好了',
+    'ui.academy.flow.outing_mood_down': '{0}，心情變差了',
+    // 重大共鳴打斷（單一見證鈕）內文；PROG-2-academy-mobile-1224 申請中
+    'ui.academy.int.resonance.body': '武將與您心意相通，請見證這一刻',
 };
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
@@ -517,6 +523,8 @@ export interface SessionViewModel {
     pickedCards: readonly number[];
     /** 打斷彈窗已有獨立宿主（AcademyInterruptView）時，修業畫面的占位框不再顯示 */
     interruptHosted?: boolean;
+    /** 校內事件／季事件的專用畫面接手時為 true：修業畫面的 A／B 占位不再重複顯示 */
+    eventPageHosted?: boolean;
     /** 阿米導覽目前要顯示的一步（PROG-2-11350）；沒有就不顯示導覽框 */
     guideStep?: Readonly<AcademyGuideStep> | null;
     /** 玩家按過一次「略過導覽」、等第二次確認 */
@@ -764,7 +772,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     enabled.btnAcDecline = idle && g.pendingCard !== null;
 
     // 季事件（打斷點）：沒有彈窗宿主時，借用潁川事件的 A／B 按鈕做二選一；有彈窗宿主就只讓彈窗顯示，避免同一則事件出現兩次
-    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted
+    const seasonDef = s.pendingInterrupt === 'SEASON_EVENT' && !vm.interruptHosted && !vm.eventPageHosted
         ? (ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === s.seasonEventPending) ?? chainSegmentAsSeasonDef(s.seasonEventPending) ?? undefined)
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
@@ -772,7 +780,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 事件排隊：結算面板未關閉（settling）前不開校內／賭一把事件，確認結算後（interrupt／idle）才出現，避免蓋住修習結算
     const eventQueueOpen = vm.mode !== 'settling';
     const gambleDef = eventQueueOpen && s.pendingInterrupt === 'GAMBLE_EVENT' ? listGambleEvents().find((e) => e.id === s.gambleEventPending) : undefined;
-    const schoolDef = eventQueueOpen && s.pendingInterrupt === 'SCHOOL_EVENT'
+    const schoolDef = eventQueueOpen && !vm.eventPageHosted && s.pendingInterrupt === 'SCHOOL_EVENT'
         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
         : undefined;
     if (gambleDef) {
@@ -784,6 +792,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         texts.acGimmickTitle = zhTwText(schoolDef.title);
         texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
         texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
+        texts.acEventCLabel = zhTwText(schoolDef.options[2]?.label ?? {});
         texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
     } else if (seasonDef) {
         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
@@ -802,6 +811,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
+    // 校內事件三選項：舊鈕多一顆 C（第 3 個選項）；兩選項與其他事件不出現
+    const eventC = schoolDef !== undefined && schoolDef.options.length >= 3;
+    actives.btnAcEventC = eventC;
+    enabled.btnAcEventC = eventC;
     // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）
     const midterm = buildAcademyMidtermProgressModel({ stats: s.stats, currentTurn: turnShown, turnTotalHistory: s.turnTotalHistory, midtermMissed: s.midtermMissed });
     const midtermBar = academyMidtermProgressView(midterm, lookup);

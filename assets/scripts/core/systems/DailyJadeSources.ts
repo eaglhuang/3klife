@@ -15,7 +15,7 @@ export interface DailyJadeConfig {
     login: { bundleId: string; amount: number };
     streak: { bundleId: string; period: number; amount: number };
     /** 每天第一次完成出巡任務 */
-    outingFirst: { enabled: boolean; bundleId: string; amount: number };
+    outingFirst: { enabled: boolean; bundleId: string; amount: number; retreatBundleId: string; retreatAmount: number };
 }
 
 export const DAILY_JADE_CONFIG: Readonly<DailyJadeConfig> = Object.freeze({
@@ -31,6 +31,7 @@ export function dailyJadeAmountOf(bundleId: string, config: Readonly<DailyJadeCo
     if (bundleId === config.login.bundleId) return config.login.amount;
     if (bundleId === config.streak.bundleId) return config.streak.amount;
     if (bundleId === config.outingFirst.bundleId) return config.outingFirst.amount;
+    if (bundleId === config.outingFirst.retreatBundleId) return config.outingFirst.retreatAmount;
     return 0;
 }
 
@@ -46,8 +47,9 @@ export function dailyJadeClaims(consecutiveDays: number, day: string, config: Re
     return claims;
 }
 
-/** 每天第一次完成出巡任務：回一份套件（同日重送由 grantKey 擋）；關閉回 null。day 是 UTC+8 日期字串 */
-export function dailyOutingJadeClaim(day: string, config: Readonly<DailyJadeConfig> = DAILY_JADE_CONFIG): SupportTicketClaim | null {
+/** 每天第一次完成出巡任務：回一份套件（同日重送由 grantKey 擋）；關閉回 null。day 是 UTC+8 日期字串。撤退（retreated）改回七成套件，grantKey 相同 */
+export function dailyOutingJadeClaim(day: string, config: Readonly<DailyJadeConfig> = DAILY_JADE_CONFIG, retreated = false): SupportTicketClaim | null {
     if (!config.enabled || !config.outingFirst.enabled) return null;
-    return { bundleId: config.outingFirst.bundleId, grantKey: `daily-jade:outing:${day}`, source: { kind: 'outing', ref: day } };
+    const bundleId = retreated ? config.outingFirst.retreatBundleId : config.outingFirst.bundleId;
+    return { bundleId, grantKey: `daily-jade:outing:${day}`, source: { kind: 'outing', ref: day } };
 }

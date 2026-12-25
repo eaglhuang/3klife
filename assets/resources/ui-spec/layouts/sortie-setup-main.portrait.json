@@ -48,96 +48,121 @@
             "name": "SortieTitle",
             "id": "sortieTitle",
             "widget": {
-              "left": 290,
-              "top": 32
+              "left": 250,
+              "top": 16
             },
-            "width": 500,
-            "height": 56,
+            "width": 580,
+            "height": 122,
             "text": "",
             "styleSlot": "sortie.label.title",
             "fontSize": 40
+          },
+          {
+            "type": "button",
+            "name": "BtnMore",
+            "id": "btnMore",
+            "widget": {
+              "left": 890,
+              "top": 16
+            },
+            "width": 166,
+            "height": 128,
+            "skinSlot": "sortie.button.tertiary",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnMoreLabel",
+                "id": "moreLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 57,
+                "text": "",
+                "styleSlot": "sortie.label.button",
+                "fontSize": 44
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "SortieEnemyAvatar",
+            "id": "sortieEnemyAvatar",
+            "widget": {
+              "left": 34,
+              "top": 166
+            },
+            "width": 96,
+            "height": 96,
+            "children": []
           },
           {
             "type": "label",
             "name": "SortieEncounter",
             "id": "sortieEncounter",
             "widget": {
-              "left": 32,
-              "top": 124
+              "left": 146,
+              "top": 164
             },
-            "width": 1016,
-            "height": 44,
+            "width": 260,
+            "height": 52,
             "text": "",
             "styleSlot": "sortie.label.name",
-            "fontSize": 32
+            "fontSize": 40
           },
           {
             "type": "label",
             "name": "SortieEncounterSub",
             "id": "sortieEncounterSub",
             "widget": {
-              "left": 32,
-              "top": 170
+              "left": 146,
+              "top": 216
             },
-            "width": 1016,
-            "height": 36,
+            "width": 260,
+            "height": 46,
             "text": "",
             "styleSlot": "sortie.label.meta",
-            "fontSize": 28
+            "fontSize": 36
           },
           {
-            "type": "button",
-            "name": "BtnInvite",
-            "id": "btnInvite",
+            "type": "container",
+            "name": "SortieStatusBox",
+            "id": "sortieStatusBox",
             "widget": {
-              "left": 32,
-              "top": 938
+              "left": 420,
+              "top": 166
             },
-            "width": 1016,
-            "height": 88,
-            "skinSlot": "sortie.button.secondary",
+            "width": 630,
+            "height": 96,
             "children": [
               {
                 "type": "label",
-                "name": "BtnInviteLabel",
-                "id": "inviteLabel",
+                "name": "SortiePredict",
+                "id": "sortiePredict",
                 "widget": {
-                  "vCenter": true,
                   "left": 0,
-                  "right": 0
+                  "top": 0
                 },
-                "height": 56,
+                "width": 630,
+                "height": 96,
                 "text": "",
-                "styleSlot": "sortie.label.button",
-                "fontSize": 32
-              }
-            ]
-          },
-          {
-            "type": "button",
-            "name": "BtnCloseSortie",
-            "id": "btnCloseSortie",
-            "widget": {
-              "left": 24,
-              "top": 16
-            },
-            "width": 176,
-            "height": 88,
-            "skinSlot": "sortie.button.tertiary",
-            "children": [
+                "styleSlot": "sortie.label.name",
+                "fontSize": 38
+              },
               {
                 "type": "label",
-                "name": "BtnCloseSortieLabel",
-                "id": "closeSortieLabel",
+                "name": "SortieNotice",
+                "id": "sortieNotice",
                 "widget": {
-                  "vCenter": true,
                   "left": 0,
-                  "right": 0
+                  "top": 0
                 },
-                "height": 56,
+                "width": 630,
+                "height": 96,
                 "text": "",
-                "styleSlot": "sortie.label.button",
-                "fontSize": 32
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 38
               }
             ]
           },
@@ -147,646 +172,429 @@
             "id": "sortieEmptyHint",
             "widget": {
               "left": 40,
-              "top": 300
+              "top": 1000
             },
             "width": 1000,
             "height": 160,
             "text": "",
             "styleSlot": "sortie.label.body",
-            "fontSize": 28
+            "fontSize": 32
+          },
+          {
+            "type": "button",
+            "name": "BtnPickLead",
+            "id": "btnPickLead",
+            "widget": {
+              "left": 340,
+              "top": 308
+            },
+            "width": 400,
+            "height": 420,
+            "skinSlot": "sortie.button.tertiary",
+            "children": [
+              {
+                "type": "container",
+                "name": "SortieLeadAvatar",
+                "id": "sortieLeadAvatar",
+                "widget": {
+                  "left": 0,
+                  "top": 0
+                },
+                "width": 400,
+                "height": 420,
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SortieCommander",
+            "id": "sortieCommander",
+            "widget": {
+              "left": 424,
+              "top": 738
+            },
+            "width": 206,
+            "height": 110,
+            "text": "",
+            "styleSlot": "sortie.label.name",
+            "fontSize": 52
           },
           {
             "type": "container",
             "name": "SortiePanel",
             "id": "sortiePanel",
             "widget": {
-              "left": 16,
-              "top": 220
+              "left": 0,
+              "top": 0
             },
-            "width": 1048,
-            "height": 1430,
+            "width": 1080,
+            "height": 1920,
             "children": [
               {
-                "type": "panel",
-                "name": "SortieLeaderFrame",
-                "id": "sortieLeaderFrame",
+                "type": "button",
+                "name": "BtnLeadHelp",
+                "id": "btnLeadHelp",
                 "widget": {
-                  "left": 0,
-                  "top": 0
+                  "left": 632,
+                  "top": 734
                 },
-                "width": 1048,
-                "height": 150,
-                "skinSlot": "sortie.leader.frame",
+                "width": 128,
+                "height": 128,
+                "skinSlot": "sortie.button.tertiary",
+                "children": []
+              },
+              {
+                "type": "container",
+                "name": "SortieLeadStats",
+                "id": "sortieLeadStats",
+                "widget": {
+                  "left": 60,
+                  "top": 866
+                },
+                "width": 960,
+                "height": 100,
+                "children": []
+              },
+              {
+                "type": "label",
+                "name": "StrategistTitle",
+                "id": "strategistTitle",
+                "widget": {
+                  "left": 28,
+                  "top": 312
+                },
+                "width": 290,
+                "height": 52,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 36
+              },
+              {
+                "type": "button",
+                "name": "BtnPickStrategist",
+                "id": "btnPickStrategist",
+                "widget": {
+                  "left": 28,
+                  "top": 370
+                },
+                "width": 290,
+                "height": 330,
+                "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
-                    "type": "label",
-                    "name": "SortieCommander",
-                    "id": "sortieCommander",
+                    "type": "container",
+                    "name": "SortieStrategistAvatar",
+                    "id": "sortieStrategistAvatar",
                     "widget": {
-                      "left": 24,
-                      "top": 16
+                      "left": 0,
+                      "top": 0
                     },
-                    "width": 640,
-                    "height": 120,
-                    "text": "",
-                    "styleSlot": "sortie.label.name",
-                    "fontSize": 32
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnPickLead",
-                    "id": "btnPickLead",
-                    "widget": {
-                      "left": 700,
-                      "top": 31
-                    },
-                    "width": 328,
-                    "height": 88,
-                    "skinSlot": "sortie.button.secondary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "BtnPickLeadLabel",
-                        "id": "pickLeadLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
+                    "width": 290,
+                    "height": 330,
+                    "children": []
                   }
                 ]
+              },
+              {
+                "type": "label",
+                "name": "StrategistName",
+                "id": "strategistName",
+                "widget": {
+                  "left": 28,
+                  "top": 704
+                },
+                "width": 290,
+                "height": 56,
+                "text": "",
+                "styleSlot": "sortie.label.name",
+                "fontSize": 40
+              },
+              {
+                "type": "label",
+                "name": "StrategistEffect",
+                "id": "strategistEffect",
+                "widget": {
+                  "left": 28,
+                  "top": 762
+                },
+                "width": 290,
+                "height": 48,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 36
+              },
+              {
+                "type": "label",
+                "name": "DeputyTitle",
+                "id": "deputyTitle",
+                "widget": {
+                  "left": 762,
+                  "top": 312
+                },
+                "width": 290,
+                "height": 52,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 36
+              },
+              {
+                "type": "button",
+                "name": "BtnPickDeputy",
+                "id": "btnPickDeputy",
+                "widget": {
+                  "left": 762,
+                  "top": 370
+                },
+                "width": 290,
+                "height": 330,
+                "skinSlot": "sortie.button.tertiary",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "SortieDeputyAvatar",
+                    "id": "sortieDeputyAvatar",
+                    "widget": {
+                      "left": 0,
+                      "top": 0
+                    },
+                    "width": 290,
+                    "height": 330,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "DeputyName",
+                "id": "deputyName",
+                "widget": {
+                  "left": 762,
+                  "top": 704
+                },
+                "width": 290,
+                "height": 56,
+                "text": "",
+                "styleSlot": "sortie.label.name",
+                "fontSize": 40
+              },
+              {
+                "type": "label",
+                "name": "DeputyEffect",
+                "id": "deputyEffect",
+                "widget": {
+                  "left": 838,
+                  "top": 762
+                },
+                "width": 214,
+                "height": 48,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 36
               },
               {
                 "type": "label",
                 "name": "DeckTitleLabel",
                 "id": "deckTitleLabel",
                 "widget": {
-                  "left": 0,
-                  "top": 438
+                  "left": 30,
+                  "top": 1020
                 },
-                "width": 400,
-                "height": 48,
+                "width": 600,
+                "height": 52,
                 "text": "",
                 "styleSlot": "sortie.label.name",
-                "fontSize": 32
+                "fontSize": 40
+              },
+              {
+                "type": "label",
+                "name": "PickDeckLabel",
+                "id": "pickDeckLabel",
+                "widget": {
+                  "left": 650,
+                  "top": 1020
+                },
+                "width": 400,
+                "height": 52,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 36
               },
               {
                 "type": "button",
                 "name": "BtnPickDeck",
                 "id": "btnPickDeck",
                 "widget": {
-                  "left": 748,
-                  "top": 432
+                  "left": 28,
+                  "top": 1074
                 },
-                "width": 300,
-                "height": 88,
-                "skinSlot": "sortie.button.secondary",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnPickDeckLabel",
-                    "id": "pickDeckLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 56,
-                    "text": "",
-                    "styleSlot": "sortie.label.button",
-                    "fontSize": 32
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "DeckSlot0",
-                "widget": {
-                  "left": 0,
-                  "top": 534
-                },
-                "width": 250,
-                "height": 170,
-                "skinSlot": "sortie.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "DeckSlotLabel0",
-                    "id": "deckSlotLabel0",
-                    "widget": {
-                      "left": 8,
-                      "top": 8
-                    },
-                    "width": 234,
-                    "height": 154,
-                    "text": "",
-                    "styleSlot": "sortie.label.body",
-                    "fontSize": 28
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "DeckSlot1",
-                "widget": {
-                  "left": 266,
-                  "top": 534
-                },
-                "width": 250,
-                "height": 170,
-                "skinSlot": "sortie.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "DeckSlotLabel1",
-                    "id": "deckSlotLabel1",
-                    "widget": {
-                      "left": 8,
-                      "top": 8
-                    },
-                    "width": 234,
-                    "height": 154,
-                    "text": "",
-                    "styleSlot": "sortie.label.body",
-                    "fontSize": 28
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "DeckSlot2",
-                "widget": {
-                  "left": 532,
-                  "top": 534
-                },
-                "width": 250,
-                "height": 170,
-                "skinSlot": "sortie.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "DeckSlotLabel2",
-                    "id": "deckSlotLabel2",
-                    "widget": {
-                      "left": 8,
-                      "top": 8
-                    },
-                    "width": 234,
-                    "height": 154,
-                    "text": "",
-                    "styleSlot": "sortie.label.body",
-                    "fontSize": 28
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "DeckSlot3",
-                "widget": {
-                  "left": 798,
-                  "top": 534
-                },
-                "width": 250,
-                "height": 170,
-                "skinSlot": "sortie.slot.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "DeckSlotLabel3",
-                    "id": "deckSlotLabel3",
-                    "widget": {
-                      "left": 8,
-                      "top": 8
-                    },
-                    "width": 234,
-                    "height": 154,
-                    "text": "",
-                    "styleSlot": "sortie.label.body",
-                    "fontSize": 28
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "StrategistColumn",
-                "widget": {
-                  "left": 0,
-                  "top": 166
-                },
-                "width": 516,
-                "height": 256,
-                "skinSlot": "sortie.advisor.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "StrategistTitle",
-                    "id": "strategistTitle",
-                    "widget": {
-                      "left": 16,
-                      "top": 8
-                    },
-                    "width": 484,
-                    "height": 40,
-                    "text": "",
-                    "styleSlot": "sortie.label.meta",
-                    "fontSize": 28
-                  },
-                  {
-                    "type": "label",
-                    "name": "StrategistName",
-                    "id": "strategistName",
-                    "widget": {
-                      "left": 16,
-                      "top": 48
-                    },
-                    "width": 484,
-                    "height": 44,
-                    "text": "",
-                    "styleSlot": "sortie.label.name",
-                    "fontSize": 32
-                  },
-                  {
-                    "type": "label",
-                    "name": "StrategistInfo",
-                    "id": "strategistInfo",
-                    "widget": {
-                      "left": 16,
-                      "top": 92
-                    },
-                    "width": 484,
-                    "height": 60,
-                    "text": "",
-                    "styleSlot": "sortie.label.body",
-                    "fontSize": 28
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnPrevStrategist",
-                    "id": "btnPrevStrategist",
-                    "widget": {
-                      "left": 16,
-                      "top": 156
-                    },
-                    "width": 150,
-                    "height": 88,
-                    "skinSlot": "sortie.button.tertiary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "PrevStrategistLabel",
-                        "id": "prevStrategistLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnClearStrategist",
-                    "id": "btnClearStrategist",
-                    "widget": {
-                      "left": 178,
-                      "top": 156
-                    },
-                    "width": 150,
-                    "height": 88,
-                    "skinSlot": "sortie.button.tertiary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "ClearStrategistLabel",
-                        "id": "clearStrategistLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnNextStrategist",
-                    "id": "btnNextStrategist",
-                    "widget": {
-                      "left": 340,
-                      "top": 156
-                    },
-                    "width": 150,
-                    "height": 88,
-                    "skinSlot": "sortie.button.tertiary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "NextStrategistLabel",
-                        "id": "nextStrategistLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "panel",
-                "name": "DeputyColumn",
-                "widget": {
-                  "left": 532,
-                  "top": 166
-                },
-                "width": 516,
-                "height": 256,
-                "skinSlot": "sortie.advisor.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "DeputyTitle",
-                    "id": "deputyTitle",
-                    "widget": {
-                      "left": 16,
-                      "top": 8
-                    },
-                    "width": 484,
-                    "height": 40,
-                    "text": "",
-                    "styleSlot": "sortie.label.meta",
-                    "fontSize": 28
-                  },
-                  {
-                    "type": "label",
-                    "name": "DeputyName",
-                    "id": "deputyName",
-                    "widget": {
-                      "left": 16,
-                      "top": 48
-                    },
-                    "width": 484,
-                    "height": 44,
-                    "text": "",
-                    "styleSlot": "sortie.label.name",
-                    "fontSize": 32
-                  },
-                  {
-                    "type": "label",
-                    "name": "DeputyInfo",
-                    "id": "deputyInfo",
-                    "widget": {
-                      "left": 16,
-                      "top": 92
-                    },
-                    "width": 484,
-                    "height": 60,
-                    "text": "",
-                    "styleSlot": "sortie.label.body",
-                    "fontSize": 28
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnPrevDeputy",
-                    "id": "btnPrevDeputy",
-                    "widget": {
-                      "left": 16,
-                      "top": 156
-                    },
-                    "width": 150,
-                    "height": 88,
-                    "skinSlot": "sortie.button.tertiary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "PrevDeputyLabel",
-                        "id": "prevDeputyLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnClearDeputy",
-                    "id": "btnClearDeputy",
-                    "widget": {
-                      "left": 178,
-                      "top": 156
-                    },
-                    "width": 150,
-                    "height": 88,
-                    "skinSlot": "sortie.button.tertiary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "ClearDeputyLabel",
-                        "id": "clearDeputyLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
-                  },
-                  {
-                    "type": "button",
-                    "name": "BtnNextDeputy",
-                    "id": "btnNextDeputy",
-                    "widget": {
-                      "left": 340,
-                      "top": 156
-                    },
-                    "width": 150,
-                    "height": 88,
-                    "skinSlot": "sortie.button.tertiary",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "NextDeputyLabel",
-                        "id": "nextDeputyLabel",
-                        "widget": {
-                          "vCenter": true,
-                          "left": 0,
-                          "right": 0
-                        },
-                        "height": 56,
-                        "text": "",
-                        "styleSlot": "sortie.label.button",
-                        "fontSize": 32
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "SortieNotice",
-                "id": "sortieNotice",
-                "widget": {
-                  "left": 0,
-                  "top": 814
-                },
-                "width": 1048,
-                "height": 44,
-                "text": "",
-                "styleSlot": "sortie.label.meta",
-                "fontSize": 28
-              },
-              {
-                "type": "button",
-                "name": "BtnToggleSceneGambit",
-                "id": "btnToggleSceneGambit",
-                "widget": {
-                  "left": 0,
-                  "top": 866
-                },
-                "width": 1048,
-                "height": 88,
+                "width": 1024,
+                "height": 204,
                 "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
-                    "type": "label",
-                    "name": "BtnToggleSceneGambitLabel",
-                    "id": "sceneGambitToggleLabel",
+                    "type": "panel",
+                    "name": "DeckSlot0",
                     "widget": {
-                      "vCenter": true,
                       "left": 0,
-                      "right": 0
+                      "top": 0
                     },
-                    "height": 56,
-                    "text": "",
-                    "styleSlot": "sortie.label.button",
-                    "fontSize": 32
+                    "width": 244,
+                    "height": 204,
+                    "skinSlot": "sortie.slot.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "DeckSlotLabel0",
+                        "id": "deckSlotLabel0",
+                        "widget": {
+                          "left": 8,
+                          "top": 8
+                        },
+                        "width": 228,
+                        "height": 188,
+                        "text": "",
+                        "styleSlot": "sortie.label.body",
+                        "fontSize": 36
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "DeckSlot1",
+                    "widget": {
+                      "left": 260,
+                      "top": 0
+                    },
+                    "width": 244,
+                    "height": 204,
+                    "skinSlot": "sortie.slot.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "DeckSlotLabel1",
+                        "id": "deckSlotLabel1",
+                        "widget": {
+                          "left": 8,
+                          "top": 8
+                        },
+                        "width": 228,
+                        "height": 188,
+                        "text": "",
+                        "styleSlot": "sortie.label.body",
+                        "fontSize": 36
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "DeckSlot2",
+                    "widget": {
+                      "left": 520,
+                      "top": 0
+                    },
+                    "width": 244,
+                    "height": 204,
+                    "skinSlot": "sortie.slot.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "DeckSlotLabel2",
+                        "id": "deckSlotLabel2",
+                        "widget": {
+                          "left": 8,
+                          "top": 8
+                        },
+                        "width": 228,
+                        "height": 188,
+                        "text": "",
+                        "styleSlot": "sortie.label.body",
+                        "fontSize": 36
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "DeckSlot3",
+                    "widget": {
+                      "left": 780,
+                      "top": 0
+                    },
+                    "width": 244,
+                    "height": 204,
+                    "skinSlot": "sortie.slot.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "DeckSlotLabel3",
+                        "id": "deckSlotLabel3",
+                        "widget": {
+                          "left": 8,
+                          "top": 8
+                        },
+                        "width": 228,
+                        "height": 188,
+                        "text": "",
+                        "styleSlot": "sortie.label.body",
+                        "fontSize": 36
+                      }
+                    ]
                   }
                 ]
-              },
-              {
-                "type": "label",
-                "name": "SortieSummary",
-                "id": "sortieSummary",
-                "widget": {
-                  "left": 0,
-                  "top": 1262
-                },
-                "width": 1048,
-                "height": 110,
-                "text": "",
-                "styleSlot": "sortie.label.body",
-                "fontSize": 28
-              },
-              {
-                "type": "label",
-                "name": "SortiePredict",
-                "id": "sortiePredict",
-                "widget": {
-                  "left": 0,
-                  "top": 1376
-                },
-                "width": 1048,
-                "height": 48,
-                "text": "",
-                "styleSlot": "sortie.label.name",
-                "fontSize": 32
-              },
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "SortieExplainSlot",
+            "id": "sortieExplainSlot",
+            "widget": {
+              "left": 8,
+              "top": 1308
+            },
+            "width": 1064,
+            "height": 322,
+            "children": [
               {
                 "type": "label",
                 "name": "RecommendReasonLabel",
                 "id": "recommendReasonLabel",
                 "widget": {
                   "left": 0,
-                  "top": 1130
+                  "top": 0
                 },
-                "width": 1048,
-                "height": 124,
+                "width": 1064,
+                "height": 322,
                 "text": "",
                 "styleSlot": "sortie.label.body",
-                "fontSize": 28
-              }
-            ]
-          },
-          {
-            "type": "container",
-            "name": "SortieRosterStrip",
-            "id": "sortieRosterStrip",
-            "widget": {
-              "left": 16,
-              "top": 1184
-            },
-            "width": 1048,
-            "height": 156,
-            "lazySlot": true,
-            "children": []
-          },
-          {
-            "type": "button",
-            "name": "BtnBestLineup",
-            "id": "btnBestLineup",
-            "widget": {
-              "left": 448,
-              "top": 652
-            },
-            "width": 300,
-            "height": 88,
-            "skinSlot": "sortie.button.secondary",
-            "children": [
-              {
-                "type": "label",
-                "name": "BtnBestLineupLabel",
-                "id": "bestLineupLabel",
-                "widget": {
-                  "vCenter": true,
-                  "left": 0,
-                  "right": 0
-                },
-                "height": 56,
-                "text": "",
-                "styleSlot": "sortie.label.button",
                 "fontSize": 32
               }
             ]
+          },
+          {
+            "type": "label",
+            "name": "SortieSummary",
+            "id": "sortieSummary",
+            "widget": {
+              "left": 28,
+              "top": 1650
+            },
+            "width": 780,
+            "height": 96,
+            "text": "",
+            "styleSlot": "sortie.label.body",
+            "fontSize": 36
           },
           {
             "type": "button",
             "name": "BtnUndoBestLineup",
             "id": "btnUndoBestLineup",
             "widget": {
-              "left": 656,
-              "top": 1656
+              "left": 832,
+              "top": 1634
             },
-            "width": 300,
-            "height": 88,
+            "width": 228,
+            "height": 128,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
@@ -798,66 +606,66 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 56,
+                "height": 57,
                 "text": "",
                 "styleSlot": "sortie.label.button",
-                "fontSize": 32
+                "fontSize": 44
               }
             ]
           },
           {
             "type": "button",
-            "name": "BtnSavePreset",
-            "id": "btnSavePreset",
+            "name": "BtnCloseSortie",
+            "id": "btnCloseSortie",
             "widget": {
-              "left": 24,
-              "top": 1656
+              "left": 16,
+              "top": 1766
             },
-            "width": 300,
-            "height": 88,
+            "width": 146,
+            "height": 146,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {
                 "type": "label",
-                "name": "BtnSavePresetLabel",
-                "id": "savePresetLabel",
+                "name": "BtnCloseSortieLabel",
+                "id": "closeSortieLabel",
                 "widget": {
                   "vCenter": true,
                   "left": 0,
                   "right": 0
                 },
-                "height": 56,
+                "height": 52,
                 "text": "",
                 "styleSlot": "sortie.label.button",
-                "fontSize": 32
+                "fontSize": 40
               }
             ]
           },
           {
             "type": "button",
-            "name": "BtnApplyPreset",
-            "id": "btnApplyPreset",
+            "name": "BtnBestLineup",
+            "id": "btnBestLineup",
             "widget": {
-              "left": 340,
-              "top": 1656
+              "left": 174,
+              "top": 1766
             },
-            "width": 300,
-            "height": 88,
-            "skinSlot": "sortie.button.tertiary",
+            "width": 360,
+            "height": 146,
+            "skinSlot": "sortie.button.secondary",
             "children": [
               {
                 "type": "label",
-                "name": "BtnApplyPresetLabel",
-                "id": "applyPresetLabel",
+                "name": "BtnBestLineupLabel",
+                "id": "bestLineupLabel",
                 "widget": {
                   "vCenter": true,
                   "left": 0,
                   "right": 0
                 },
-                "height": 56,
+                "height": 83,
                 "text": "",
                 "styleSlot": "sortie.label.button",
-                "fontSize": 32
+                "fontSize": 64
               }
             ]
           },
@@ -866,11 +674,11 @@
             "name": "BtnConfirmSortie",
             "id": "btnConfirmSortie",
             "widget": {
-              "left": 24,
-              "top": 1764
+              "left": 546,
+              "top": 1766
             },
-            "width": 1032,
-            "height": 100,
+            "width": 518,
+            "height": 146,
             "skinSlot": "sortie.button.primary",
             "children": [
               {
@@ -882,10 +690,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 56,
+                "height": 130,
                 "text": "",
                 "styleSlot": "sortie.label.button",
-                "fontSize": 32
+                "fontSize": 100
               }
             ]
           },

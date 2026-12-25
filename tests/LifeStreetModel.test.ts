@@ -55,7 +55,7 @@ export function createLifeStreetModelSuite(): TestSuite {
         }
     });
 
-    suite.test('activityOf：旅店夜間睡覺、酒館喝酒、其餘發呆', () => {
+    suite.test('activityOf：旅店夜間睡覺、酒樓喝酒、其餘發呆', () => {
         assert.equals('sleep', activityOf(cfg, 'mkt_inn', 6));
         assert.equals('sleep', activityOf(cfg, 'mkt_inn', 7));
         assert.equals(cfg.defaultActivity, activityOf(cfg, 'mkt_inn', 3));

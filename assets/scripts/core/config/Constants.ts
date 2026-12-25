@@ -252,6 +252,7 @@ export const EVENT_NAMES = {
   UnitDied:          "unit-died",
   UnitMoved:         "unit-moved",
   UnitHealed:        "unit-healed",
+  UnitRevived:       "unit-revived",   // payload: { unitId, lane, depth, faction, type, unitName }（陣亡部隊歸隊）
   GeneralDamaged:    "general-damaged",
   GeneralDamagedVisualCommitted: "general-damaged-visual-committed",
   GeneralSpChanged:  "general-sp-changed",
@@ -262,6 +263,8 @@ export const EVENT_NAMES = {
   TacticGridVfx: "tactic-grid-vfx",
   /** 戰法分組特效命中格（PROG-2-10138）：payload { skillId, group, cells: {lane, depth}[] } */
   TacticHitVfx: "tactic-hit-vfx",
+  /** 奧義附加效果的提示演出（只給畫面用）：payload { kind: ambush | reinforce-limit | reinforce-blocked, faction（受影響方）, cells, turns? } */
+  OugiNotice: "ougi-notice",
   LastSpurtEntered: "last-spurt-entered",
   StaminaExhausted: "stamina-exhausted",
   TallySpiritInserted: "tally-spirit-inserted",

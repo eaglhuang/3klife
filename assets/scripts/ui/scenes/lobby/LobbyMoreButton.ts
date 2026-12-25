@@ -5,6 +5,7 @@
  */
 import { Color, Node, UITransform, Widget } from 'cc';
 import { moreButtonAnchor } from './LobbyCoreUxModel';
+import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
 import { hexToColor, makeBox, newUiNode, placeBox } from '../../life/cocos/LifeUiKit';
 
 export const MORE_BUTTON_NAME = 'PortraitMenuButton';
@@ -51,6 +52,8 @@ export class LobbyMoreButton {
         this._root = root;
         this.refresh();
         w.updateAlignment();
+        // Same plate as the other side buttons; the drawn frame and body give way to it.
+        dressLobbyNode(root, { kind: 'square', keep: ['Dot'], ink: ['Bar0', 'Bar1', 'Bar2'] });
     }
 
     /** 重新判斷亮點（換季、解鎖、關掉頁面後呼叫） */

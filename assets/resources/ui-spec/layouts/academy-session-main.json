@@ -638,7 +638,7 @@
                 "id": "btnAcEventA",
                 "widget": {
                   "left": "2%",
-                  "right": "50.5%",
+                  "right": "67%",
                   "top": "15%",
                   "bottom": "45%"
                 },
@@ -663,8 +663,8 @@
                 "name": "AcEventB",
                 "id": "btnAcEventB",
                 "widget": {
-                  "left": "50.5%",
-                  "right": "2%",
+                  "left": "34.5%",
+                  "right": "34.5%",
                   "top": "15%",
                   "bottom": "45%"
                 },
@@ -674,6 +674,32 @@
                     "type": "label",
                     "name": "AcEventBLabel",
                     "id": "acEventBLabel",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "8%",
+                      "bottom": "8%"
+                    },
+                    "styleSlot": "academy.ux.label.wrapCenter"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcEventC",
+                "id": "btnAcEventC",
+                "widget": {
+                  "left": "67%",
+                  "right": "2%",
+                  "top": "15%",
+                  "bottom": "45%"
+                },
+                "skinSlot": "academy.ux.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcEventCLabel",
+                    "id": "acEventCLabel",
                     "widget": {
                       "left": "3%",
                       "right": "3%",

@@ -1,0 +1,8 @@
+{
+  "task": "PROG-2-reward-grade-1225",
+  "requests": [
+    { "key": "ui.reward.grade.great", "zhTW": "大成功", "screen": "reward", "maxWidth": 6, "note": "領獎評級：大成功" },
+    { "key": "ui.reward.grade.ok", "zhTW": "還行", "screen": "reward", "maxWidth": 6, "note": "領獎評級：還行" },
+    { "key": "ui.reward.grade.fail", "zhTW": "搞砸", "screen": "reward", "maxWidth": 6, "note": "領獎評級：搞砸" }
+  ]
+}

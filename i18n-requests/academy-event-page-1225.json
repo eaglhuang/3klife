@@ -1,0 +1,6 @@
+{
+  "task": "academy-event-page-1225",
+  "requests": [
+    {"key":"ui.academy.event_page.kicker.school","zhTW":"校內事件","screen":"academy","maxWidth":8,"note":"校內事件專用畫面的小標（標題上方），表示這是校園裡的小事件。"}
+  ]
+}

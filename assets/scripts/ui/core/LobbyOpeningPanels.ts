@@ -93,6 +93,11 @@ export class LobbyOpeningPanels {
         return nodes;
     }
 
+    /** The mounted onboarding tutorial host (null until mountOnboarding has finished) */
+    public get onboardingHost(): LobbyOpeningPanelHost | null {
+        return this._onboardingHost;
+    }
+
     public async mountOnboarding(): Promise<void> {
         this._onboarding = new OnboardingFlowController({
             // 結算畫面還開著時不出引導，避免疊在結算上（PROG-2-2236）
@@ -254,6 +259,12 @@ export class LobbyOpeningPanels {
         if (destiny.state.phase === 'idle') destiny.roll();
         void this._presentDestiny();
         return true;
+    }
+
+    /** Redraw the current destiny round after the result screen was rebuilt; no-op before the first roll or once closed. */
+    public async redrawDestiny(): Promise<void> {
+        if (!this._destiny || this._destinyAdvanced || this._destiny.state.phase === 'idle') return;
+        await this._presentDestiny();
     }
 
     /** 新局信件讀完後要接著做的下一步 */

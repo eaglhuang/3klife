@@ -121,7 +121,7 @@ export function createBattleRightUiB1Suite(): TestSuite {
 
     // ── 2. 圖示 ──────────────────────────────────────────────
     suite.test('九個線稿圖示都畫得出來，座標落在單位方塊內', () => {
-        assert.equals(9, BATTLE_ICON_IDS.length);
+        assert.equals(11, BATTLE_ICON_IDS.length);
         for (const id of BATTLE_ICON_IDS) {
             const pts: number[][] = [];
             let calls = 0;

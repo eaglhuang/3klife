@@ -87,9 +87,9 @@ function zhTwOf(map: Readonly<Record<string, string>>): string {
 export function createAcademySchoolEventSuite(): TestSuite {
     const suite = new TestSuite('AcademySchoolEvent (學府校內隨機事件接線 PROG-2-11179)');
 
-    suite.test('事件表 32 件、解析無錯，屬性 key 已對應學府五維', () => {
+    suite.test('事件表 62 件（原 32＋校園 30）、解析無錯，屬性 key 已對應學府五維', () => {
         assert.equals(0, ACADEMY_SCHOOL_EVENT_ERRORS.length, ACADEMY_SCHOOL_EVENT_ERRORS.join('；'));
-        assert.equals(32, ACADEMY_SCHOOL_EVENTS.length);
+        assert.equals(62, ACADEMY_SCHOOL_EVENTS.length);
         for (const e of ACADEMY_SCHOOL_EVENTS) {
             for (const o of e.options) {
                 for (const k of Object.keys(o.statDelta)) {
@@ -131,7 +131,7 @@ export function createAcademySchoolEventSuite(): TestSuite {
         const s = advanceTo(createAcademySnapshot(ADMISSION), 7);
         assert.equals(7, s.currentTurn);
         assert.equals('SCHOOL_EVENT', s.pendingInterrupt ?? '');
-        assert.isTrue(['school_rnd_01', 'school_rnd_06'].indexOf(s.schoolEventPending ?? '') >= 0, `春季 16 歲候選應為 01 或 06，實得 ${s.schoolEventPending}`);
+        assert.isTrue(eligibleIds({ season: 'spring' }).indexOf(s.schoolEventPending ?? '') >= 0, `應從春季 16 歲候選抽出，實得 ${s.schoolEventPending}`);
         const event = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending);
         assert.equals(event?.options.map((o) => o.id).join(','), s.interruptOptions.join(','));
         assert.equals('0', (s.schoolEventsDrawn ?? []).join(','));

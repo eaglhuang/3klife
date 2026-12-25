@@ -1,0 +1,8 @@
+{
+  "_note": "生活圈第二層的區。加區＝在 districts 加一筆。kind：market_map＝有正式底圖（data/life-market-map.json）；gray＝只有灰階暫代底。ready=false 的區只有開關 LIFE_GRAY_DISTRICTS 打開才進得去。scenes＝這一區的景點場景代號。",
+  "districts": [
+    { "id": "market", "kind": "market_map", "ready": true, "zoneId": "mkt", "titleKey": "life.citymap.zone.mkt", "zh": "商店街", "scenes": [] },
+    { "id": "back_hill", "kind": "gray", "ready": false, "titleKey": "life.layers.district.back_hill", "zh": "後山", "scenes": ["mtn_deep", "out_peach", "mtn_fort", "mtn_cave", "out_ruins"] },
+    { "id": "riverside", "kind": "gray", "ready": false, "titleKey": "life.layers.district.riverside", "zh": "河邊", "scenes": ["out_river", "out_ferry", "out_spring"] }
+  ]
+}

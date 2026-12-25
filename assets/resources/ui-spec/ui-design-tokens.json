@@ -79,6 +79,15 @@
     "surfaceTeal": "#24384F",
     "surfaceSepiaDeep": "#1C1712",
     "textOffWhite": "#E8E4DC",
+    "lifeWhite": "#FFFFFF",
+    "lifeMist": "#EEF7F6",
+    "lifeTeal": "#2FA7A0",
+    "lifeTealDeep": "#1F6F6C",
+    "lifeInk": "#24393A",
+    "lifeCoral": "#F28B6B",
+    "lifeBlue": "#2B9FDC",
+    "lifeGray": "#D5DADA",
+    "lifeGrayDeep": "#8E9A9A",
     "textKhaki": "#B0A880",
     "textHintBlue": "#A0A0B4",
     "textHintGray": "#AAAAAA",
@@ -506,8 +515,7 @@
     "statBarHeight": 8,
     "statBarFillAlpha": 232,
     "vitalBarMaxWidth": 149,
-    "vitalBarHeight": 10,
-    "prowessScaleFactor": 17
+    "vitalBarHeight": 10
   },
   "motion": {
     "durFast": "150ms",

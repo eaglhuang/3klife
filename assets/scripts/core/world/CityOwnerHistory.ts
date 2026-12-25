@@ -21,6 +21,14 @@ export type CityOwnerHistory = Readonly<Record<string, readonly OwnerChangeRecor
 
 export type Translate = (key: string, zhTW: string) => string;
 
+/**
+ * 整句模板填值（單次掃描，值裡含 `{n}` 也不會被再替換）。
+ * 占位符編號沿用各鍵既有的寫法（`{0}`、`{1}`、`{2}`），vals 以編號字串為鍵。
+ */
+export function fillSlots(tpl: string, vals: Readonly<Record<string, string>>): string {
+    return tpl.replace(/\{(\d+)\}/g, (m, k: string) => (Object.prototype.hasOwnProperty.call(vals, k) ? vals[k] : m));
+}
+
 /** 寫入一筆易主紀錄（不改輸入）；原持有者與新持有者相同的不記。 */
 export function recordOwnerChange(
     history: CityOwnerHistory,
@@ -48,8 +56,8 @@ export function seasonWhen(season: number | null, current: number | null, t: Tra
     const year = ago === 0 ? t('world.map.card.hist.year.this', '今年')
         : ago === 1 ? t('world.map.card.hist.year.last', '去年')
         : ago === 2 ? t('world.map.card.hist.year.prev', '前年')
-        : t('world.map.card.hist.year.ago', '{0}年前').replace('{0}', String(ago));
-    return `${year}${seasonName}`;
+        : fillSlots(t('world.map.card.hist.year.ago', '{0}年前'), { 0: String(ago) });
+    return fillSlots(t('world.map.card.hist.when', '{0}{1}'), { 0: year, 1: seasonName });
 }
 
 /** 單筆紀錄的一行字：「去年秋：袁紹軍→曹操軍」；沒有季別時只有「袁紹軍→曹操軍」。 */
@@ -61,8 +69,8 @@ export function historyLine(
     const from = rec.fromNation ? (nameOf(rec.fromNation) ?? some) : none;
     const to = nameOf(rec.toNation) ?? some;
     const when = seasonWhen(rec.season, current, t);
-    return when ? t('world.map.card.hist.line', '{0}：{1}→{2}').replace('{0}', when).replace('{1}', from).replace('{2}', to)
-        : `${from}→${to}`;
+    return when ? fillSlots(t('world.map.card.hist.line', '{0}：{1}→{2}'), { 0: when, 1: from, 2: to })
+        : fillSlots(t('world.map.card.hist.pair', '{0}→{1}'), { 0: from, 1: to });
 }
 
 /** 某城資訊卡要列的易主行；沒有紀錄回空陣列（畫面端不顯示該段）。 */

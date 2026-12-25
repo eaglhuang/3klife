@@ -4,7 +4,16 @@
  * 另鎖住（2～6 位）：左右兩端各至少 1 位（端＝離中心超過街寬四分之一）、總數不變、不進避開區（頭像欄、頂欄、按鈕列）、
  * 整個身體在畫面內、走動抽樣後兩端仍有人；直式 390×844 結果與修改前相同（寫死數值）。
  */
-import type { StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
+import type { Rect, StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
+import { spreadPortraitHeads } from '../assets/scripts/ui/life/LifeStreetSpread';
+import { bigHeadSize, bigHeadTagPx, longStreetFeetBand, longStreetFit, longStreetWorldWidth, LONG_STREET } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { signBox } from '../assets/scripts/ui/life/LifeMarketMapModel';
+import type { MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
+import { layoutBottomRow, layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+import { encounterBarRect, layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
+import { festivalButtons, festivalEntryRect, festivalStageCenter } from '../assets/scripts/ui/life/LifeFestivalPlay';
+import { uiUnitH } from '../assets/scripts/ui/life/LifePortraitLayout';
+import mapJson from '../assets/resources/data/life-market-street.json';
 import { assert, TestSuite } from './TestRunner';
 import { bodiesCrowded, spreadStreetPeople, streetBodyWidth, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { createWalker, layoutStreet, pickWanderTarget } from '../assets/scripts/ui/life/LifeStreetModel';
@@ -187,6 +196,36 @@ export function createLifeStreetSpreadSuite(): TestSuite {
         }
     });
 
+    suite.test('橫式 2～6 位＋浮層（信封鈕在右、事件橫條在左下）：身體不進浮層矩形，彼此不重疊，總數不變', () => {
+        for (const [W, H] of LANDSCAPE_SIZES) {
+            const size = 0.09 * H;
+            // 仿 LifeMailEnvelopeLayout 的位置：右側、走動帶內；仿 encounterBarRect：左下、橫條
+            const envelope: Rect = { x: W / 2 - 0.12 * W - size, y: -H / 2 + 0.19 * H, w: size, h: size };
+            const bar: Rect = { x: -W / 2 + 0.015 * W, y: -H / 2 + 0.03 * H, w: 0.33 * W, h: 0.13 * 0.11 * H };
+            const avoid = [envelope, bar];
+            for (let n = 2; n <= 6; n++) {
+                const spots = spreadLandscapeFigures(ids(n), W, H, undefined, avoid);
+                const list = Object.values(spots);
+                assert.equals(n, list.length, `${W}x${H} n=${n} 人數變了`);
+                for (const s of list) {
+                    for (const fx of [0, 1]) for (const fy of [0, 1]) {
+                        const body = bodyOf(s.yard.x + s.yard.w * fx, s.yard.y + s.yard.h * fy, H);
+                        avoid.forEach((r, i) => assert.isFalse(intersects(body, boxOf(r)), `${W}x${H} n=${n} 走動角落蓋到浮層 ${i}`));
+                    }
+                    assert.isFalse(intersects(bodyOf(s.x, s.y, H), boxOf(envelope)), `${W}x${H} n=${n} 站位蓋到信封`);
+                }
+                for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+                    for (const xa of [list[i].yard.x, list[i].yard.x + list[i].yard.w]) for (const xb of [list[j].yard.x, list[j].yard.x + list[j].yard.w])
+                        for (const fa of [0, 1]) for (const fb of [0, 1]) {
+                            const pa = bodyOf(xa, list[i].yard.y + list[i].yard.h * fa, H);
+                            const pb = bodyOf(xb, list[j].yard.y + list[j].yard.h * fb, H);
+                            assert.isFalse(bodiesCrowded(pa, pb), `${W}x${H} n=${n} 浮層下重疊`);
+                        }
+                }
+            }
+        }
+    });
+
     suite.test('直式 390×844 不變：沿用 spreadStreetPeople，結果與修改前相同（寫死數值）', () => {
         const layout = layoutStreet(390, 844, PORTRAIT_CFG);
         for (const [n, want] of [[3, PORTRAIT_BASELINE_3], [5, PORTRAIT_BASELINE_5]] as const) {
@@ -194,6 +233,55 @@ export function createLifeStreetSpreadSuite(): TestSuite {
             const got = JSON.stringify(spreadStreetPeople(people, layout, 844), roundReplacer);
             assert.equals(want, got, `直式 n=${n} 結果變了`);
         }
+    });
+
+    suite.test('直拿 390×844（畫布 1920×4155）：大頭都在開場畫面中段，互不疊、不壓按鈕、橫條、信封與店名牌', () => {
+        const w = 1920, h = Math.round(1920 * 844 / 390);
+        const ww = longStreetWorldWidth(w, h);
+        const band = longStreetFeetBand(ww, h, bigHeadTagPx(w, h), true);
+        const fit = longStreetFit(ww, h);
+        const panX = (ww - w) / 2; // 進場停在最左邊
+        const u = uiUnitH(w, h);
+        const bar = encounterBarRect(w, h, u, true);
+        const find = layoutFindButton(w, h, []);
+        const mail = layoutMailEnvelope(w, h, find, [bar]);
+        const overlays = [bar, find, mail, ...layoutBottomRow(w, h, [0.36, 0.3]).others];
+        const map = mapJson as unknown as MarketMapFile;
+        for (const s of map.shops) {
+            const b = signBox(s, '布莊布莊', { w: LONG_STREET.w, h: LONG_STREET.h });
+            overlays.push({ x: fit.x + b.x * fit.k + panX, y: fit.y + b.y * fit.k, w: b.w * fit.k, h: b.h * fit.k });
+        }
+        for (let n = 1; n <= 6; n++) {
+            const spots = spreadPortraitHeads(['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n), w, h, ww, band);
+            const heads = Object.keys(spots).map((id) => {
+                const p = spots[id];
+                const d = bigHeadSize(h);
+                return { x: p.x + panX, y: p.y, d };
+            });
+            assert.isTrue(heads.length === n);
+            heads.forEach((a, i) => {
+                // 含彈跳高度與腳下名牌
+                const r = { x: a.x - a.d / 2, y: a.y - bigHeadTagPx(w, h), w: a.d, h: a.d * 1.14 + bigHeadTagPx(w, h) };
+                assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2, `出畫面 ${n}:${i}`);
+                assert.isTrue(a.y > -h / 2 + h * 0.3 && a.y + a.d < h * 0.1, '在中段');
+                for (const o of overlays) {
+                    const hit = r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
+                    assert.isTrue(!hit, `壓到浮層 ${n}:${i} y=${o.y}`);
+                }
+                heads.slice(i + 1).forEach((b) => assert.isTrue(Math.hypot(a.x - b.x, a.y - b.y) >= (a.d + b.d) / 2, `大頭重疊 ${n}`));
+            });
+        }
+        // 節慶入口鈕：右下、信封左邊同一排、不壓浮層，也不壓中段的人（含名牌）
+        const entry = festivalEntryRect(w, h, find.y + find.h + 12, mail);
+        assert.isTrue(entry.x + entry.w < mail.x && entry.y === mail.y && entry.w >= w * 60 / 390);
+        for (const o of [bar, find, mail]) {
+            assert.isTrue(!(entry.x < o.x + o.w && entry.x + entry.w > o.x && entry.y < o.y + o.h && entry.y + entry.h > o.y), '入口鈕壓到浮層');
+        }
+        assert.isTrue(entry.y + entry.h < band.bottom - bigHeadTagPx(w, h));
+        // 節慶三選一時謎面置中偏上：不壓大按鈕
+        const buttons = festivalButtons(w, h, find.y + find.h + 12);
+        const clueHalf = buttons[0].w * 0.45;
+        assert.isTrue(festivalStageCenter(h).y - clueHalf > buttons[0].y + buttons[0].h);
     });
 
     return suite;

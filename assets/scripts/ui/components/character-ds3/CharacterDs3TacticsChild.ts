@@ -277,7 +277,7 @@ export class CharacterDs3TacticsChild extends ChildPanelBase {
         const view = buildSkillDetailView(this._sourceOf(slot.name), { state: slot.state });
         const window = this._ensureDetailWindow();
         if (!window) return;
-        window.open({ title: view.title, kindLabel: view.kindLabel, body: formatSkillDetailText(view) });
+        window.open({ title: view.title, kindLabel: view.kindLabel, body: formatSkillDetailText(view) }, this.hostNode ?? undefined);
     }
 
     private _ensureDetailWindow(): DetailSubWindow | null {

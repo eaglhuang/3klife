@@ -87,5 +87,12 @@ export function createFullscreenPageGateSuite(): TestSuite {
         assert.isTrue(!isLobbyPanelOpen([{ name: 'OnboardingTutorialHost', activeInHierarchy: false }]), '教學關掉後目標條回來');
     });
 
+    suite.test('任務榜、任務詳情、進行中開著時，首年目標條收起；關掉後回來（直拿橫幅壓住資源列）', () => {
+        for (const name of ['MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen']) {
+            assert.isTrue(isLobbyPanelOpen([{ name: 'LobbyHallHost', activeInHierarchy: true }, { name, activeInHierarchy: true }]), name);
+            assert.isTrue(!isLobbyPanelOpen([{ name, activeInHierarchy: false }]), `${name} 已關閉`);
+        }
+    });
+
     return suite;
 }

@@ -7,13 +7,14 @@
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Button, director, Node, view } from 'cc';
+import { Button, Canvas, director, Node, view } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
 import { services } from '../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
+import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { GIFT_ENTRY_NODE_NAME } from '../scenes/lobby/LobbyConstants';
@@ -23,8 +24,11 @@ import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../component
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
+import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
+import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
+import { SKIN } from './GeneralDetailSkin';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 
@@ -54,6 +58,8 @@ interface Open {
 
 let current: Open | null = null;
 let generation = 0;
+/** 切語言時當場重畫 */
+let unsubLocale: (() => void) | null = null;
 
 /** 直屏才開新畫面（寬比高矮）；橫屏回 false，舊畫面照走 */
 export function isPortraitScreen(): boolean {
@@ -82,12 +88,16 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
     current = { screen, host, config, tactics, ultimates };
     host.onRequestCloseIntercept = null;
     screen.show(() => contextOf(), handlersOf(), 'stats');
+    unsubLocale?.();
+    unsubLocale = services().i18n.onLocaleChanged(() => { current?.screen.refresh(); });
     return true;
 }
 
 /** 關掉新畫面（舊畫面 hide 或銷毀時呼叫） */
 export function closeGeneralDetailPortraitScreen(): void {
     generation++; // 資料還在載入時也要作廢，免得關掉後新畫面才跳出來
+    unsubLocale?.();
+    unsubLocale = null;
     const open = current;
     if (!open) return;
     current = null;
@@ -114,6 +124,7 @@ function contextOf(): GeneralDetailContext | null {
         index: Math.max(0, at),
         total: at >= 0 ? roster.length : 0,
         lookup: (key, ...args) => services().i18n.t(key, ...args.map(String)),
+        currentSeasonId: pvpSeasonIdOf(session.gameTime.totalSeasonsElapsed),
         nameOf: (id) => session.roster.find((g) => g.id === id)?.name ?? session.adultTemplateOf(id)?.name ?? String(id),
         inRoster: (id) => roster.some((g) => g.id === id),
         table: services().historicalPairTable(),
@@ -154,11 +165,17 @@ function handlersOf(): GeneralDetailHandlers {
                 return true;
             };
         },
+        // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
+        onGoLife: () => {
+            const canvas = director.getScene()?.getChildByName('Canvas');
+            if (canvas) LifeProtoEntry.openStreet(canvas);
+        },
         onOpenRelations: () => {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
             const t = (id: Parameters<typeof generalDetailText>[1], ...args: Array<string | number>) => generalDetailText(lookup, id, ...args);
             openGeneralRelationPage({
-                host: open.host.node,
+                // 掛在新畫面自己身上；掛舊畫面會被新畫面整個蓋住
+                host: open.screen.node,
                 uid: open.config.id,
                 title: t('rel_title'),
                 sub: open.config.name ?? '',
@@ -169,8 +186,17 @@ function handlersOf(): GeneralDetailHandlers {
                 more: (n) => t('rel_more', n),
                 back: t('rel_back'),
                 onBack: () => undefined,
+                // 和武將大畫面同一套寶藍琉璃金
+                theme: {
+                    cover: { fill: SKIN.color.skyMid, line: 0, radius: 0 },
+                    header: { fill: SKIN.color.cardDeep, edge: SKIN.color.edge, line: 3, radius: 0 },
+                    panel: { fill: SKIN.color.panel, edge: SKIN.color.edge, line: 4, radius: 22 },
+                    row: { fill: SKIN.color.card, edge: SKIN.color.dim, line: 3, radius: 16 },
+                    button: { fill: SKIN.color.picked, edge: '#ffffff', line: 4, radius: 28, text: SKIN.color.ink },
+                },
             });
         },
+        onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
         onGift: () => openGiftPanel(open),
         onGacha: () => {
             closeGeneralDetailPortraitScreen();
@@ -191,6 +217,27 @@ async function attachEquip(open: Open): Promise<void> {
     // 等待期間使用者已經離開裝備頁：就不接，節點留在舊畫面
     if (current?.screen !== open.screen || open.screen.page !== 'gear') return;
     open.screen.attachEmbed(slot);
+}
+
+/** 往上找掛 Canvas 的節點（大街入口要用大廳的 Canvas） */
+function canvasOf(node: Node): Node | null {
+    for (let n: Node | null = node; n; n = n.parent) if (n.getComponent(Canvas)) return n;
+    return null;
+}
+
+/** 關係小視窗的「人生檔案」：藏起武將詳情進大街；大街開不了就還原武將詳情，不卡住畫面 */
+async function openLifeProfileFromDetail(open: Open, generalId: string): Promise<void> {
+    const screen = open.screen;
+    const canvas = canvasOf(screen.node);
+    if (!canvas || !screen.node.isValid) return;
+    screen.node.active = false;
+    screen.setDwellVisible(false);
+    let ok = false;
+    try { ok = await openStreetLifeProfile(canvas, generalId); } catch { ok = false; }
+    if (ok || !screen.node.isValid) return;
+    screen.node.active = true;
+    screen.setDwellVisible(true);
+    screen.refresh();
 }
 
 /** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */

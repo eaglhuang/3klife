@@ -1,0 +1,21 @@
+{
+  "task": "login-makeup-1225",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in login-makeup-1225.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.reward.title.makeup": "Login Makeup",
+      "ui.reward.source.makeup": "Missed login rewards, now paid",
+      "ui.reward.source.merged_makeup": "Includes missed login rewards"
+    },
+    "zh-CN": {
+      "ui.reward.title.makeup": "补发登录奖励",
+      "ui.reward.source.makeup": "补发先前漏掉的登录奖励",
+      "ui.reward.source.merged_makeup": "含补发先前漏掉的登录奖励"
+    },
+    "ja": {
+      "ui.reward.title.makeup": "ログイン補填",
+      "ui.reward.source.makeup": "受け取り漏れのログイン報酬です",
+      "ui.reward.source.merged_makeup": "受け取り漏れの報酬も含まれます"
+    }
+  }
+}

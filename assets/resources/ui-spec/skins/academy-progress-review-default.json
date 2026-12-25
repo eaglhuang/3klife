@@ -35,6 +35,13 @@
     "academy.progressreview.label.confirm": {
       "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 30, "lineHeight": 39,
       "color": "#F4E3B5", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true
-    }
+    },
+    "academy.progressreview.m.label.title": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 72, "lineHeight": 86, "color": "#F4E3B5", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.progressreview.m.label.body": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#4A3414", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.progressreview.m.label.grade": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 56, "lineHeight": 67, "color": "#3E6B2A", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.progressreview.m.label.statName": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#6B5530", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK"},
+    "academy.progressreview.m.label.statValue": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#4A3414", "horizontalAlign": "RIGHT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.progressreview.m.label.tutor": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 50, "lineHeight": 60, "color": "#8A2424", "horizontalAlign": "LEFT", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true},
+    "academy.progressreview.m.label.confirm": {"kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 56, "lineHeight": 67, "color": "#F4E3B5", "horizontalAlign": "CENTER", "verticalAlign": "CENTER", "overflow": "SHRINK", "isBold": true}
   }
 }

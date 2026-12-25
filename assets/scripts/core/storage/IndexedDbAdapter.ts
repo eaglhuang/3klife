@@ -55,6 +55,18 @@ function openAt(idb: IDBFactory, name: string, version: number | undefined): Pro
 }
 
 /**
+ * Resolve only once the transaction has committed: a request's success alone can still be lost
+ * if the page reloads right after.
+ */
+export function committed(transaction: IDBTransaction, request: IDBRequest): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? request.error);
+    transaction.onabort = () => reject(transaction.error ?? request.error);
+  });
+}
+
+/**
  * IndexedDbAdapter — Web 平台 IndexedDB 實作
  */
 export class IndexedDbAdapter extends DataStorageAdapter {
@@ -78,29 +90,17 @@ export class IndexedDbAdapter extends DataStorageAdapter {
 
   async set<T>(key: string, value: T): Promise<void> {
     const store = this._getStore(STORE_KV, 'readwrite');
-    return new Promise<void>((resolve, reject) => {
-      const req = store.put({ key, value });
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
+    return committed(store.transaction, store.put({ key, value }));
   }
 
   async delete(key: string): Promise<void> {
     const store = this._getStore(STORE_KV, 'readwrite');
-    return new Promise<void>((resolve, reject) => {
-      const req = store.delete(key);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
+    return committed(store.transaction, store.delete(key));
   }
 
   async clear(): Promise<void> {
     const store = this._getStore(STORE_KV, 'readwrite');
-    return new Promise<void>((resolve, reject) => {
-      const req = store.clear();
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
+    return committed(store.transaction, store.clear());
   }
 
   async query<T>(

@@ -12,19 +12,54 @@ import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { createCookingShopGame, type CookingShopGame, type CookStation, type CookingShopResult } from '../../../core/life/cooking/CookingShopGame';
 import type { CookingShopCfg } from '../../../core/life/cooking/CookingShopBridge';
 import { makeBox, makeLabel, newUiNode, placeBox, fitLabel } from './LifeUiKit';
+import { LifeFindButton } from './LifeFindButton';
+import { cookingCardSize } from '../LifeCookingPanelLayout';
+
+/** 開著的做菜面板：找人頁要蓋上來時暫停、關掉時收工（不結算）、找人頁關掉後接著做 */
+export interface LifeCookingShopHandle {
+    pauseForFind(): void;
+    resumeAfterFind(): void;
+    close(): void;
+}
+
+/** 面板上的找人鈕（有給才顯示）：t 為翻譯、onTap 為點擊後要開找人頁的動作 */
+export interface CookingFindOpts {
+    t: (key: string) => string;
+    onTap: () => void;
+}
 
 export type CookingTr = (key: string, fallback: string) => string;
 
 const TICK_SEC = 0.1;
 const DISH_NAME_KEYS: Record<string, string> = { stew: '燉菜', noodle: '湯麵', stirfry: '炒菜' };
 
-export class LifeCookingShopPanel {
+export class LifeCookingShopPanel implements LifeCookingShopHandle {
     /** 開一個覆蓋面板；結束（按收工）時呼叫 onDone(result) 並拆除 */
     /** held：個人錢包黃金（做菜結果列顯示「持有金幣 N 金」），不給就不顯示 */
     /** storage：說明卡「已看過」的本機偏好；不給＝無法記住，說明卡仍可顯示（每次進來都會自動跳） */
-    static open(parent: Node, w: number, h: number, cfg: CookingShopCfg, tr: CookingTr, onDone: (result: CookingShopResult | null) => void, held?: () => number, storage?: HintStorage | null): void {
+    /** find：給了就在面板上放共用「找人」鈕（不蓋文字與按鈕，只能蓋卡片底色） */
+    static open(parent: Node, w: number, h: number, cfg: CookingShopCfg, tr: CookingTr, onDone: (result: CookingShopResult | null) => void, held?: () => number, storage?: HintStorage | null, find?: CookingFindOpts): LifeCookingShopHandle {
         const game: CookingShopGame = createCookingShopGame({ rng: Math.random, durationSec: cfg.durationSec });
-        new LifeCookingShopPanel(parent, w, h, game, cfg, tr, onDone, held, storage ?? null).build();
+        const panel = new LifeCookingShopPanel(parent, w, h, game, cfg, tr, onDone, held, storage ?? null, find ?? null);
+        panel.build();
+        return panel;
+    }
+
+    /** 找人頁開著：計時停住（畫面留著，找人頁蓋在上面） */
+    public pauseForFind(): void {
+        this.pausedForFind = true;
+        this.stopTimer();
+    }
+
+    /** 找人頁關掉：若沒有說明卡擋著、也還沒收工，接著計時 */
+    public resumeAfterFind(): void {
+        this.pausedForFind = false;
+        if (!this.howToOpen) this.startTimer();
+    }
+
+    /** 同關閉鈕：收工但不結算（找人「帶我去」時用） */
+    public close(): void {
+        this.finish();
     }
 
     private root: Node | null = null;
@@ -36,6 +71,8 @@ export class LifeCookingShopPanel {
     private board: Label | null = null;
     private pot: Label | null = null;
     private resultLb: Label | null = null;
+    private pausedForFind = false;
+    private howToOpen = false;
 
     private constructor(
         private readonly parent: Node,
@@ -47,6 +84,7 @@ export class LifeCookingShopPanel {
         private readonly onDone: (result: CookingShopResult | null) => void,
         private readonly held?: () => number,
         private readonly storage: HintStorage | null = null,
+        private readonly find: CookingFindOpts | null = null,
     ) {}
 
     private build(): void {
@@ -56,8 +94,8 @@ export class LifeCookingShopPanel {
         placeBox(scrim, -this.w / 2, -this.h / 2, this.w, this.h);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
 
-        const cardW = Math.min(this.w * 0.9, 720);
-        const cardH = Math.min(this.h * 0.9, 1000);
+        // 有找人鈕時卡片讓出右下角（見 LifeCookingPanelLayout）
+        const { w: cardW, h: cardH } = cookingCardSize(this.w, this.h, !!this.find);
         const card = makeBox(root, 'Card', new Color(44, 30, 22, 245));
         placeBox(card, -cardW / 2, -cardH / 2, cardW, cardH);
 
@@ -91,10 +129,12 @@ export class LifeCookingShopPanel {
         // 「？」鈕：隨時重看說明（看說明時暫停計時）；第一次進來自動先彈出，關掉才開始計時（PROG-2-12535）
         this.button(card, 'Close', cardW - tap - gap, cardH - tap - gap, tap, tap, this.tr('life.street_shop.close', '關閉'), () => this.finish());
         makeHowToHelpButton(card, cardW - tap - gap - 56 - gap, cardH - tap - gap + (tap - 56) / 2, howToTr((k, fb) => this.tr(k, fb))(HOWTO_KEYS.help), () => this.showHowTo(false), 56);
+        if (this.find) LifeFindButton.mount(root, this.w, this.h, { t: this.find.t, onTap: () => this.find?.onTap() });
         if (!this.showHowTo(true)) this.startTimer();
     }
 
     private startTimer(): void {
+        if (this.closed || this.pausedForFind) return;
         if (this.timer === null && !this.game.finished()) this.timer = setInterval(() => this.step(), TICK_SEC * 1000);
     }
 
@@ -104,11 +144,12 @@ export class LifeCookingShopPanel {
         const storage = this.storage;
         if (!this.root || (auto && !shouldAutoShowHowTo(storage, id))) return false;
         this.stopTimer();
+        this.howToOpen = true;
         const goal = this.tr('life.cooking.howto.goal', '照訂單做菜：上方會列出客人點的菜，依序按「切」「下鍋」，鍋裡煮好了就快按「上菜」；上得慢或漏單會扣評價。');
         openHowToCard(this.root, this.w, this.h, {
             lines: howToLines(goal, howToTr((k, fb) => this.tr(k, fb))),
             okText: howToTr((k, fb) => this.tr(k, fb))(HOWTO_KEYS.ok),
-            onClose: () => { markHowToSeen(storage, id); this.startTimer(); },
+            onClose: () => { markHowToSeen(storage, id); this.howToOpen = false; this.startTimer(); },
         });
         return true;
     }

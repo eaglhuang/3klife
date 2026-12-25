@@ -6,7 +6,9 @@
  * 版面為錨點＋設計像素（靠近兵種卡列右側，不蓋頂列與軍勢列）；文字走 i18n，由程式在掛載後填入。
  * 不擋點擊，只提示；部署一隊後由 TurnFlowManager 收起。
  */
-import { _decorator } from 'cc';
+import { _decorator, Label, UITransform } from 'cc';
+import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame } from '../core/BattlePhoneFrame';
+import { needDeployHintTop, PHONE_NOTICE_FONT, PHONE_NOTICE_LINE } from '../../core/systems/BattlePhoneLayout';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { services } from '../../core/managers/ServiceLoader';
@@ -33,6 +35,24 @@ export function setNeedDeployHintInfoCovered(covered: boolean): void {
     for (const hint of Array.from(liveHints)) hint.applyActive();
 }
 
+/** 手機教學卡下緣（版面 px）；null＝教學卡沒開。提示要排在卡片下面，不能疊在教學字上 */
+let guideCardBottom: number | null = null;
+
+export function setNeedDeployHintGuideBottom(bottom: number | null): void {
+    if (guideCardBottom === bottom) return;
+    guideCardBottom = bottom;
+    for (const hint of Array.from(liveHints)) hint.replaceOnPhone();
+    for (const watcher of Array.from(cardWatchers)) watcher();
+}
+
+const cardWatchers = new Set<() => void>();
+export function guideCardBottomPx(): number | null { return guideCardBottom; }
+/** 教學卡下緣變動時通知（提示條跟著讓位）；回傳取消訂閱 */
+export function watchGuideCardBottom(watcher: () => void): () => void {
+    cardWatchers.add(watcher);
+    return () => { cardWatchers.delete(watcher); };
+}
+
 @ccclass('NeedDeployHintComposite')
 export class NeedDeployHintComposite extends CompositePanel {
     private _isMounted = false;
@@ -42,6 +62,8 @@ export class NeedDeployHintComposite extends CompositePanel {
 
     protected onDestroy(): void {
         liveHints.delete(this);
+        this._unwatchPhone?.();
+        this._unwatchPhone = null;
         this.unmount();
         this._isMounted = false;
     }
@@ -79,6 +101,36 @@ export class NeedDeployHintComposite extends CompositePanel {
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         const label = binder.getLabel('NeedDeployText');
-        if (label) label.string = services().i18n.t(NEED_DEPLOY_HINT_KEY);
+        if (!label) return;
+        label.string = services().i18n.t(NEED_DEPLOY_HINT_KEY);
+        this._label = label;
+        this._unwatchPhone?.();
+        this._unwatchPhone = watchBattlePhoneFrame(() => this._applyPhone(label));
+        this._applyPhone(label);
+    }
+
+    private _unwatchPhone: (() => void) | null = null;
+    private _label: Label | null = null;
+
+    public replaceOnPhone(): void {
+        if (this._label?.isValid) this._applyPhone(this._label);
+    }
+
+    /** 手機：字 14px、擺在戰場提示格的下一行（設計稿 18 級在手機上只剩 6px） */
+    private _applyPhone(label: Label): void {
+        const phone = activeBattlePhoneFrame();
+        const root = label.node.parent;
+        const canvas = canvasNodeOf(this.node);
+        const textTf = label.node.getComponent(UITransform);
+        const rootTf = root?.getComponent(UITransform);
+        if (!phone || !root || !canvas || !textTf || !rootTf) return;
+        const u = phone.unitsPerPx;
+        const t = phone.layout.toast;
+        const slot = { x: t.x, y: needDeployHintTop(t, guideCardBottom), w: t.w, h: PHONE_NOTICE_LINE + 8 };
+        label.fontSize = Math.round(PHONE_NOTICE_FONT * u);
+        label.lineHeight = Math.round(PHONE_NOTICE_LINE * u);
+        textTf.setContentSize(slot.w * u, slot.h * u);
+        rootTf.setContentSize(slot.w * u, slot.h * u);
+        moveToPhoneRect(root, phone, slot, canvas);
     }
 }

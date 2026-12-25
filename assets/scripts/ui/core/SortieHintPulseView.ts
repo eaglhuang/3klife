@@ -63,8 +63,10 @@ export class SortieHintPulseView {
         const y = -size.height * size.anchorY;
         g.fillColor = new Color(255, 214, 102, 45);
         g.strokeColor = new Color(255, 214, 102, 255);
-        g.lineWidth = 6;
-        g.roundRect(x, y, size.width, size.height, 14);
+        g.lineWidth = 4;
+        // A material plate is a capsule: a squarer ring around it reads as a second, old frame.
+        const radius = target.getComponent('MaterialPlate') ? size.height / 2 : 14;
+        g.roundRect(x, y, size.width, size.height, radius);
         g.fill();
         g.stroke();
         target.addChild(glow);

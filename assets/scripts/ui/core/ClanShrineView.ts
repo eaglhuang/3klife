@@ -22,6 +22,7 @@ export interface ClanShrineView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
+    heads?: Record<string, { id: string; name: string } | null>;
 }
 
 export const CLAN_SHRINE_CLAIM_BUTTON_ID = 'btnClaimShrine';

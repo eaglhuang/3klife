@@ -15,6 +15,11 @@ const FONT_SIZE = 18;
 const DISABLED_OPACITY = 110;
 const ENABLED_OPACITY = 255;
 
+/** 動作欄第 index 格的中心座標（host 座標）；移動既有節點時用 */
+export function ds3SideActionPosition(index: number): { x: number; y: number } {
+    return { x: COLUMN.x, y: COLUMN.firstY + COLUMN.stepY * index };
+}
+
 /** 取得（或建立）左側動作按鈕；index 決定由上往下第幾格 */
 export function ensureDs3SideAction(host: Node, name: string, text: string, index: number): Button {
     const existing = host.getChildByName(name)?.getComponent(Button);

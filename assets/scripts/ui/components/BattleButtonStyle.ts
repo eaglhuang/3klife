@@ -9,11 +9,12 @@
  *     └ 說明字    沿用版型原有 Label（adopt）或自建，Overflow.SHRINK 縮字
  * 四種狀態：一般／按下（下移 3px、陰影收掉、亮度 ×0.85）／禁用（去飽和＋降透明度，不吃點擊由呼叫端決定）／
  * 啟用中（金邊＋金色圖示＋外發光，給自動／委任／加速這類開關）。
- * 不另外出貼圖：只用 Graphics，手機記憶體零成本；B3 換正式美術時只需換這裡的繪製。
+ * 底板用既有金鈦／寶藍素材（kit.materials.titan）：主要鈕與啟用中＝金鈦，一般鈕＝寶藍；
+ * 危險／紅色鈕、或素材載不到時，維持原本的 Graphics 繪製（缺圖由 PremiumKit 印一次）。
  *
  * Unity 對照：自訂 Selectable 的 ColorTint＋Animator 狀態機；主題＝ScriptableObject。
  */
-import { _decorator, Color, Component, Graphics, JsonAsset, Label, Node, resources, tween, Tween, UIOpacity, UITransform, v3, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, JsonAsset, Label, Node, resources, Sprite, tween, Tween, UIOpacity, UITransform, v3, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { BattleIconId, drawBattleIcon } from './BattleButtonIcons';
 import {
@@ -23,11 +24,23 @@ import {
     BattleButtonVisual,
     DEFAULT_BATTLE_BUTTON_THEME,
     mergeBattleButtonTheme,
+    parseHexColor,
     pickBattleButtonState,
     resolveBattleButtonVisual,
 } from './BattleButtonTheme';
+import { PremiumButton } from './PremiumButton';
+import { PremiumKit, premiumSprite } from './PremiumKit';
+import { battleButtonArt, materialInk, type MaterialSpec, type MaterialState } from '../core/MaterialPlateLogic';
+import { premiumPlateFit } from '../core/PremiumKitLogic';
+import { currentScreenCssScale } from '../core/ReadableText';
 
 const { ccclass } = _decorator;
+
+/** 換上尊爵元件底板：glass＝輕透寶藍、primary＝金色主按鈕；null＝原本的 Graphics 底板 */
+export type BattlePremiumSkin = 'primary' | 'glass' | null;
+/** 金底上用深字，寶藍底上用白字 */
+const SKIN_DARK = new Color(74, 44, 6, 255);
+const SKIN_LIGHT = new Color(255, 255, 255, 255);
 
 /** 主題資料檔（resources 相對路徑，不含副檔名）；沒有或格式不對就用內建預設 */
 export const BATTLE_BUTTON_THEME_PATH = 'ui-spec/battle-button-theme';
@@ -69,6 +82,8 @@ function rgba(c: readonly [number, number, number], a: number): Color {
     return new Color(c[0], c[1], c[2], a);
 }
 
+const plateState = (state: BattleButtonState): MaterialState => (state === 'active' ? 'normal' : state);
+
 @ccclass('BattleButtonStyle')
 export class BattleButtonStyle extends Component {
     private _opts: BattleButtonOptions = { variant: 'secondary' };
@@ -81,6 +96,12 @@ export class BattleButtonStyle extends Component {
     private _unsubLocale: (() => void) | null = null;
     private _lastState: BattleButtonState | null = null;
     private _iconSizeResolved = 30;
+    private _skin: BattlePremiumSkin = null;
+    private _art: Node | null = null;
+    /** 金鈦／寶藍底板；_titanSpec 有值代表素材已經載到過，之後換狀態不必再閃一下舊底板 */
+    private _titan: Sprite | null = null;
+    private _titanSpec: MaterialSpec | null = null;
+    private _titanSeq = 0;
 
     /** 在按鈕節點上掛外觀元件（重複呼叫只會更新選項） */
     public static attach(node: Node, opts: BattleButtonOptions): BattleButtonStyle {
@@ -109,11 +130,32 @@ export class BattleButtonStyle extends Component {
 
     public isDisabled(): boolean { return this._flags.disabled; }
 
+    /** 只換底板與字色；點擊、停用、啟用中的行為都不變（啟用中顯示金色） */
+    public setPremiumSkin(skin: BattlePremiumSkin): void {
+        if (this._skin === skin) return;
+        this._skin = skin;
+        void PremiumKit.load().then((kit) => {
+            // 元件載不到就留原本底板
+            if (!kit || !this.isValid) return;
+            this._refresh(true);
+        });
+        if (!skin) this._refresh(true);
+    }
+
     public setVariant(variant: BattleButtonVariant): void {
         if (this._opts.variant === variant) return;
         this._opts = { ...this._opts, variant };
         this._refresh(true);
     }
+
+    /** 按鈕節點尺寸被改過後重排（手機版面用）；選項不變 */
+    public relayout(): void {
+        this._layoutParts();
+        this._refresh(true);
+    }
+
+    /** 只重擺圖示與說明字、不重畫底板；可每拍呼叫（尺寸沒變就沒有動作） */
+    public syncParts(): void { this._layoutParts(); }
 
     /** 目前狀態（測試與除錯用） */
     public getState(): BattleButtonState { return pickBattleButtonState(this._flags); }
@@ -266,12 +308,93 @@ export class BattleButtonStyle extends Component {
         if (!force && state === this._lastState) return;
         const previous = this._lastState;
         this._lastState = state;
-        const visual = resolveBattleButtonVisual(sharedTheme, this._opts.variant, state);
-        this._drawPlate(visual);
-        this._drawIcon(visual);
-        if (this._label) this._label.color = rgba(visual.text, 255);
+        let visual = resolveBattleButtonVisual(sharedTheme, this._opts.variant, state);
+        const gold = this._skin === 'primary' || (this._skin !== null && this._flags.active);
+        if (this._skin) {
+            const ink = gold ? SKIN_DARK : SKIN_LIGHT;
+            const rgb: [number, number, number] = [ink.r, ink.g, ink.b];
+            visual = { ...visual, text: rgb, icon: rgb };
+        }
+        const art = battleButtonArt(this._opts.variant, this._skin, this._flags.active);
+        if (art && this._titanSpec) visual = this._inked(visual, this._titanSpec, art, state);
+        else if (this._skin && this._art) this._plate.clear();
+        else this._drawPlate(visual);
+        this._dressTitan(art, state, gold, visual);
+        this._paint(visual);
         if (this._bodyOpacity) this._bodyOpacity.opacity = Math.round(visual.opacity * 255);
         this._moveBody(visual.bodyOffsetY, previous !== null);
+    }
+
+    private _paint(visual: BattleButtonVisual): void {
+        this._drawIcon(visual);
+        if (this._label) this._label.color = rgba(visual.text, 255);
+    }
+
+    private _inked(visual: BattleButtonVisual, spec: MaterialSpec, art: 'main' | 'sub', state: BattleButtonState): BattleButtonVisual {
+        const hex = materialInk(spec, art, plateState(state)).color;
+        const rgb = parseHexColor(hex);
+        return { ...visual, text: rgb, icon: rgb };
+    }
+
+    /** 換上金鈦／寶藍底板；沒有適用素材就回到原本的外觀 */
+    private _dressTitan(art: 'main' | 'sub' | null, state: BattleButtonState, gold: boolean, visual: BattleButtonVisual): void {
+        const seq = ++this._titanSeq;
+        if (!art) {
+            if (this._titan) this._titan.node.active = false;
+            this._dressSkin(gold);
+            return;
+        }
+        void PremiumKit.load().then(async (kit) => {
+            const spec = kit?.material?.('titan') ?? null;
+            const frame = kit && spec ? await kit.materialFrame('titan', art, plateState(state)) : null;
+            if (seq !== this._titanSeq || !this.isValid || !this._body) return;
+            if (!spec || !frame) {
+                this._dressSkin(gold);
+                return;
+            }
+            this._titanSpec = spec;
+            const sprite = premiumSprite(this._body, 'BtnTitan');
+            this._titan = sprite;
+            sprite.node.active = true;
+            sprite.node.setSiblingIndex(0);
+            sprite.type = Sprite.Type.SLICED;
+            sprite.spriteFrame = frame;
+            // Three-slice art: scale by height, unless that would squash the two end caps.
+            const { px, py, pw, ph } = this._geometry();
+            const height = ph + sharedTheme.thickness;
+            const caps = frame.insetLeft + frame.insetRight;
+            const scale = Math.min(height / Math.max(1, frame.originalSize.height), caps > 0 ? pw / caps : Infinity);
+            sprite.node.getComponent(UITransform)!.setContentSize(pw / scale, height / scale);
+            sprite.node.setScale(scale, scale, 1);
+            sprite.node.setPosition(px + pw / 2, py - sharedTheme.thickness + height / 2, 0);
+            if (this._art) this._art.active = false;
+            this._plate?.clear();
+            this._paint(this._inked(visual, spec, art, state));
+        });
+    }
+
+    /** 元件底板放在 Body 最底層，按下時跟著位移、停用時跟著變淡 */
+    private _dressSkin(gold: boolean): void {
+        if (!this._skin) {
+            if (this._art) this._art.active = false;
+            return;
+        }
+        void PremiumKit.load().then((kit) => {
+            if (!kit || !this.isValid || !this._skin || !this._body) return;
+            if (!this._art) {
+                this._art = this._newChild('BtnPremium', this._body);
+                this._art.setSiblingIndex(0);
+            }
+            this._art.active = true;
+            const { px, py, pw, ph } = this._geometry();
+            const fit = premiumPlateFit(pw, ph, currentScreenCssScale());
+            this._art.setPosition(px + pw / 2, py + ph / 2, 0);
+            this._art.setScale(fit.scale, fit.scale, 1);
+            PremiumButton.attach(this._art, {
+                kind: gold ? 'primary' : 'secondary', style: 'glass', width: fit.width, height: fit.height, interactive: false,
+            });
+            this._plate?.clear();
+        });
     }
 
     private _moveBody(offsetY: number, animated: boolean): void {
@@ -335,7 +458,8 @@ export class BattleButtonStyle extends Component {
         const id = this._opts.icon;
         if (!g || !id) return;
         g.clear();
-        g.lineWidth = 2.2;
+        // 手機版面把圖示放大兩三倍，線寬要跟著加粗，不然只剩髮絲線
+        g.lineWidth = this._iconSizeResolved > 40 ? this._iconSizeResolved / 12 : 2.2;
         g.lineCap = Graphics.LineCap.ROUND;
         g.lineJoin = Graphics.LineJoin.ROUND;
         g.strokeColor = rgba(v.icon, 255);

@@ -31,6 +31,8 @@ export interface PrisonCellHost {
 export interface PrisonCellPanelDeps<H extends PrisonCellHost> extends PrisonCellDeps {
     /** 掛上畫面（宿主實作，通常是 LobbyScene 的 _mountPreviewScreenHost） */
     mountHost(hostName: string, screenId: string, bindings: PrisonCellButtonBinding[]): Promise<H | null>;
+    /** Optional dressing of a freshly built layout (portrait premium skin) */
+    decorate?(binder: UITemplateBinder): void;
     /** 把彈窗移到最上層 */
     bringToFront(node: Node): void;
 }
@@ -62,6 +64,12 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
         if (this._host) this._host.node.active = false;
     }
 
+    /** The layout was rebuilt (rotation): the row buttons went with the old nodes, create them again */
+    relayout(): void {
+        this._mountRows();
+        this.refresh();
+    }
+
     /** 把 controller 的 view 套到畫面與按鈕 */
     refresh(): void {
         const view = this._controller.getView();
@@ -81,8 +89,12 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
             { buttonId: 'btnPrisonNext', handler: () => { this._controller.turnPage(1); this.refresh(); } },
             ...rowButtons,
         ]);
+        this._mountRows();
+    }
+
+    private _mountRows(): void {
         const binder = this._host?.binder;
-        if (!this._host || !binder) return;
+        if (!binder) return;
         const visitNodes = Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => binder.getButton(`btnPrisonVisit${i}`)?.node ?? null);
         this._rowActions = mountPrisonActionButtons({
             visitNodes,
@@ -90,6 +102,7 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
             onRelease: (i) => { void this._rowAction(i, (uid) => this._controller.release(uid)); },
             onRansom: (i) => { void this._rowAction(i, (uid) => this._controller.ransom(uid)); },
         });
+        this._deps.decorate?.(binder);
     }
 
     /** 對目前頁第 i 列的俘虜做一件事，結束後刷新 */

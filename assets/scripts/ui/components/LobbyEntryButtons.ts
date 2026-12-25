@@ -6,7 +6,7 @@ import { Button, Color, Graphics, Label, Node, Widget, UITransform } from 'cc';
 import type { HonorWallEntryView } from '../core/LobbyEntryController';
 import { peekOrientation } from '../core/OrientationManager';
 import { entryButtonLayout, honorBottomLandscape } from '../core/LobbyEntryLayout';
-import { getHallHonorGap, getHallStreetScale } from '../../core/systems/HallLandscapeChrome';
+import { getHallHonorGap, getHallStreetBottom, getHallStreetScale } from '../../core/systems/HallLandscapeChrome';
 
 export const HONOR_WALL_ENTRY_NODE_NAME = 'HonorWallEntry';
 // 方向相關尺寸（直屏：高 ≥88、字級 ≥32）由 LobbyEntryLayout 提供，橫屏回傳原值
@@ -76,7 +76,7 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         const widget = node.getComponent(Widget);
         const canvasH = parent.getComponent(UITransform)?.height ?? 0;
         if (widget && canvasH > 0) {
-            const bottom = honorBottomLandscape(canvasH, getHallStreetScale(), getHallHonorGap());
+            const bottom = honorBottomLandscape(canvasH, getHallStreetScale(), getHallHonorGap(), getHallStreetBottom());
             if (widget.bottom !== bottom) {
                 widget.bottom = bottom;
                 widget.updateAlignment();

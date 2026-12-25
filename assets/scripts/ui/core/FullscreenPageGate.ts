@@ -56,6 +56,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'ItemBagHost', 'JealousyPopupHost', 'JobChangeHost', 'JournalHubHost', 'KaimengHost', 'LineageMilestoneHost',
     'LobbyLeaderboardComposite', 'LobbyMissionDetailDialogComposite', 'LobbyRankingBoardHost',
     'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
+    'MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen', // 任務榜、詳情、進行中（掛在大廳節點下，全螢幕時首年目標條收起）
     'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
     'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',

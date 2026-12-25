@@ -8,6 +8,7 @@
  *  - 版面以父節點比例（0～1）定位，文字全走 i18n key（t 由外部注入）；
  *  - 結果訊息用一行字，不彈窗。
  */
+import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
@@ -158,7 +159,7 @@ export class GroceryShopPanel extends Component {
             row.btnLabel.string = t('life.grocery.buy_btn');
             setBoxColor(row.btn, C_BTN);
             row.btn.off(Node.EventType.TOUCH_END);
-            row.btn.on(Node.EventType.TOUCH_END, () => void this.deps.controller.buy(r.itemId, 1).then((o) => this.report(o)));
+            row.btn.on(Node.EventType.TOUCH_END, () => void tapGuard.runExclusive(() => this.deps.controller.buy(r.itemId, 1).then((o) => this.report(o))));
         });
         this.hideRowsFrom(rows.length);
     }

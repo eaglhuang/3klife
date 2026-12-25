@@ -17,6 +17,7 @@ import { TALLY_HAND_SIZE } from '../assets/scripts/battle/views/BattleSceneLoade
 import { deployPreferenceForTroops } from '../assets/scripts/core/systems/AiDeployTroopPick';
 import {
     applyQaGeneralStartHp,
+    applyQaPlayerUltimate,
     formatQaBattleErrors,
     isQaBattleRequested,
     pickDefaultEncounter,
@@ -331,6 +332,21 @@ export function createQaBattleEntrySuite(): TestSuite {
         assert.contains(runner, 'services().i18n.locale');
         // 大廳開場的載語系呼叫維持不變
         assert.contains(readLobbySceneSources(), 'await services().i18n.setLocale(services().i18n.locale)');
+    });
+
+    suite.test('qaUltimate：只收我方主將自己的招；套用後只帶那一招且 SP 全滿，非 qa 入口不動', () => {
+        const params = expectOk(resolveQaBattle('?qaBattle=1&qaPlayer=lu-bu&qaUltimate=ult-lu-bu-5', realCatalog()));
+        assert.equals('ult-lu-bu-5', params.qaPlayerUltimateId);
+        const bad = resolveQaBattle('?qaBattle=1&qaPlayer=lu-bu&qaUltimate=ult-cao-cao-5', realCatalog());
+        assert.isTrue(bad.requested && !bad.ok);
+        const holder = { ultimateSlots: [{ slot: 1, ultimateId: 'ult-lu-bu-1', unlockReincarnation: 1 }, { slot: 5, ultimateId: 'ult-lu-bu-5', unlockReincarnation: 5 }], currentSp: 40, maxSp: 100 };
+        applyQaPlayerUltimate({ entrySource: 'lobby', qaPlayerUltimateId: 'ult-lu-bu-5' }, holder);
+        assert.equals(2, holder.ultimateSlots.length);
+        applyQaPlayerUltimate(params, holder);
+        assert.equals(1, holder.ultimateSlots.length);
+        assert.equals('ult-lu-bu-5', holder.ultimateSlots[0].ultimateId);
+        assert.equals(1, holder.ultimateSlots[0].unlockReincarnation);
+        assert.equals(100, holder.currentSp);
     });
 
     return suite;

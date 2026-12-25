@@ -25,6 +25,8 @@ export interface ChildTalkView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
+    /** 名字旁的頭像：節點 id → 是誰（null＝收起） */
+    heads?: Record<string, { id: string; name: string } | null>;
 }
 
 export function clampChildIndex(index: number, count: number): number {
@@ -40,6 +42,7 @@ export function childTalkView(input: Readonly<ChildTalkViewInput>): ChildTalkVie
         return {
             texts: { shrineChildInfo: t('ui.child.talk.none'), shrineChildLine: '', btnChildTalkLabel: talkLabel, btnChildNextLabel: t('ui.child.talk.next') },
             actives: { [CHILD_NEXT_BUTTON_ID]: false },
+            heads: { shrineChildHead: null },
             enabled: { [CHILD_TALK_BUTTON_ID]: false },
         };
     }
@@ -55,6 +58,7 @@ export function childTalkView(input: Readonly<ChildTalkViewInput>): ChildTalkVie
             btnChildNextLabel: t('ui.child.talk.next'),
         },
         actives: { [CHILD_NEXT_BUTTON_ID]: children.length > 1 },
+        heads: { shrineChildHead: { id: child.id, name: child.name } },
         enabled: { [CHILD_TALK_BUTTON_ID]: !talked },
     };
 }

@@ -3,6 +3,7 @@
  *
  * Unity 對照：對 ViewModel 與排版表寫 EditMode 測試，不開場景。
  */
+import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -11,11 +12,12 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    bondRects, generalDetailLayout, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects,
+    aptitudeHeight, bondRects, generalDetailLayout, heroRects, heroStatTexts, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
-    buildBonds, buildLife, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
+    buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
 } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
+import { statPowerOf } from '../assets/scripts/shared/StatPower';
 import { GENERAL_DETAIL_TEXT, generalDetailTextKey, type GeneralDetailTextId } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
 
 const ROOT = path.join(__dirname, '..');
@@ -60,6 +62,18 @@ export function createGeneralDetailModelSuite(): TestSuite {
             tidy('整頁', [L.back, L.title, L.sub, L.nth, L.prev, L.next, ...L.tabs, L.panel, L.more, L.main], all);
             tidy('頭部小牌', L.tags, all);
             tidy('內頁', [L.tall, L.wide], all);
+            if (L.portrait) {
+                const v = heroRects(L);
+                tidy('大畫面', [v.tally, v.cards, v.cardsBar, v.back, ...v.stats, v.gear, v.main, v.star], all);
+                const c = heroRects(L, true);
+                tidy('大畫面（有上限說明）', [...c.stats, c.capNote, c.gear, c.main, c.star], all);
+                tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
+                tidy('右側鈕', [...v.side, v.next, v.prev], all);
+                const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
+                tidy('資料頁', [...info.subs, info.body, info.old], tallRects(L).lifePanel);
+                tidy('兵種適性', v.aptitudes, v.frame);
+                assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
+            }
             const st = statsRects(L);
             tidy('能力', [...st.stats, st.troops], L.panel);
             const so = storyRects(L);
@@ -85,10 +99,30 @@ export function createGeneralDetailModelSuite(): TestSuite {
     suite.test('能力：六項照順序，運氣沒公開就寫問號；兵種適性合成一行，沒資料不列', () => {
         const view = buildStats(ctx({ str: 92, lea: 88, int: 76, pol: 65, cha: 84, luk: 50, troopAptitude: { CAVALRY: 'S', INFANTRY: 'A', ARCHER: '—' } }));
         assert.equals('武力 統率 智力 政治 魅力 運氣', view.stats.map((s) => s.label).join(' '));
-        assert.equals('92 88 76 65 84 ???', view.stats.map((s) => s.value).join(' '));
+        assert.equals('278 266 230 196 254 ???', view.stats.map((s) => s.value).join(' '));
         assert.equals('騎兵 S・步兵 A', view.troopsText);
         assert.equals('', buildStats(ctx({ troopAptitude: {} })).troopsText);
+        assert.equals('', view.capNote);
+        const over = buildStats(ctx({ str: 92, lea: 500, int: 76, pol: 65, cha: 84, luk: 50 }));
+        assert.isTrue(/^\d+\*$/.test(over.stats[1].value), over.stats[1].value);
+        assert.equals('* 超過戰場上限 362', over.capNote);
         assert.equals('50', buildStats(ctx({ str: 50, lea: 50, int: 50, pol: 50, cha: 50, luk: 50, lukVisible: true })).stats[5].value);
+    });
+
+    suite.test('戰力：全武將都算，最高×3＋次高×2＋其餘×0.5；呂布 1676', () => {
+        const lubu = { str: 100, lea: 95, int: 36, pol: 22, cha: 72 };
+        const view = buildPower(lubu as unknown as GeneralConfig)!;
+        assert.equals('1,676|null', `${view.value}|${view.grade}`);
+        // 實力換算不截頂（真實值）：130 × 3.02 = 393；戰場上限 362 只在戰場單位與畫面標註用
+        assert.equals(393, statPowerOf({ str: 130 }, 'str'));
+        assert.equals(null, buildPower({ str: 90 } as unknown as GeneralConfig));
+    });
+
+    suite.test('戰力：結業生讀實力層不再乘，有評級章', () => {
+        const layers = { str: { prowess: 410 }, lea: { prowess: 240 }, int: { prowess: 366 }, pol: { prowess: 226 }, cha: { prowess: 145 } };
+        const view = buildPower({ str: 72, lea: 62, int: 70, pol: 56, cha: 71, dualLayerStats: layers, graduationRating: 'A' } as unknown as GeneralConfig)!;
+        // 410×3＋366×2＋(240＋226＋145)×0.5
+        assert.equals('2,268|A', `${view.value}|${view.grade}`);
     });
 
     suite.test('故事：沒有生平就不寫；沒有傳聞也照樣排版', () => {
@@ -133,6 +167,11 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals('突擊|衝過去，一路撞開前面三格的敵人|衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。', [view.tactics[0].name, view.tactics[0].brief, view.tactics[0].full].join('|'));
         assert.equals('奧義1', view.ultimates.map((u) => u.name).join(','));
         assert.equals('奧義 1／2', view.ultimateTitle);
+        // 學府提前送的那一格，轉數還不到也要列出來
+        const gifted = buildSkills(ctx({ rebirthCount: 1, ultimateSlots: [{ slot: 1, ultimateId: 'u1' }, { slot: 2, ultimateId: 'u2', isUnlocked: true }] }, {
+            ultimates: new Map([['u1', ult('u1', 1)], ['u2', ult('u2', 2)]]),
+        }));
+        assert.equals('奧義 2／2', gifted.ultimateTitle);
         assert.equals('還有 1 招，復生後會一招一招打開。', view.leftNote);
         assert.equals('還沒學生活技能。到大街的店裡練就會了。', buildLife(ctx()).note);
     });
@@ -154,13 +193,52 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals(1, pageOf([], 0, 4).pages);
     });
 
+    suite.test('資料頁：子分頁、舊版頁鈕都至少 44 高；大畫面側欄六顆（資料、技能、關係、故事、送禮、更多）', () => {
+        for (const [w, h] of [[780, 1688], [1080, 2400], [768, 1024]]) {
+            const L = generalDetailLayout(w, h);
+            const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
+            assert.isTrue(info.subs.every((r) => r.h >= 44) && info.old.h >= 44, `${w}×${h} 按鈕太矮`);
+            assert.equals(6, heroRects(L).side.length);
+            const body = info.body;
+            assert.isTrue(body.y + body.h <= info.old.y, `${w}×${h} 內容區蓋到舊版頁鈕`);
+            assert.isTrue(aptitudeHeight({ troops: 7, terrain: 5, weather: 6 }) <= body.h, `${w}×${h} 適性超出內容區`);
+        }
+    });
+
     suite.test('翻譯申請檔（兩份合起來）和畫面備援文字同值，不多不少', () => {
-        const files = ['PROG-2-12426.json', 'PROG-2-12473.json'].map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', name), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> });
+        const files = ['PROG-2-12426.json', 'PROG-2-12473.json', 'PROG-2-12783.json'].map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', name), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> });
         const requests = new Map(files.flatMap((file) => file.requests).map((r) => [r.key, r.zhTW] as const));
         const ids = Object.keys(GENERAL_DETAIL_TEXT) as GeneralDetailTextId[];
         assert.equals(ids.length, requests.size, '鍵數不同');
         for (const id of ids) assert.equals(GENERAL_DETAIL_TEXT[id], requests.get(generalDetailTextKey(id)), `${id} 不同`);
     });
+
+    for (const amount of [500, 25]) {
+        suite.test(`能力頁五維數值 ${amount}：文字估寬不出欄、相鄰欄不重疊`, () => {
+            const view = buildStats(ctx({ str: amount, lea: amount, int: amount, pol: amount, cha: amount, luk: 50 }));
+            const values = view.stats.slice(0, 5).map((row) => row.value);
+            if (amount === 500) assert.equals('500* 500* 500* 500* 500*', values.join(' '));
+            else assert.isTrue(values.every((v) => v.length === 2 && v.indexOf('*') < 0), values.join(' '));
+            for (const [w, h] of [[780, 1688], [1080, 2400], [768, 1024]]) {
+                const cells = heroRects(generalDetailLayout(w, h), view.capNote !== '').stats;
+                for (const labels of [['武', '統', '智', '政', '魅'], ['STR', 'LEA', 'INT', 'POL', 'CHA']]) {
+                    const spans = heroStatTexts(cells, labels, values).map((text, i) => {
+                        const labelW = estimateTextWidth(labels[i], 32);
+                        const valueW = estimateTextWidth(values[i], 48);
+                        // 同一行：標籤左緣到數字右緣；上下排：兩者置中取較寬
+                        if (text.inline) return { left: text.label.x, right: text.value.x + valueW };
+                        const half = Math.max(labelW, valueW) / 2;
+                        return { left: cells[i].x + cells[i].w / 2 - half, right: cells[i].x + cells[i].w / 2 + half };
+                    });
+                    spans.forEach((span, i) => {
+                        const cell = cells[i];
+                        assert.isTrue(span.left >= cell.x - 0.5 && span.right <= cell.x + cell.w + 0.5, `${w}×${h} ${labels[i]}${values[i]} 出欄 ${JSON.stringify(span)} / ${JSON.stringify(cell)}`);
+                        if (i > 0) assert.isTrue(spans[i - 1].right <= span.left + 0.5, `${w}×${h} 第 ${i - 1} 和 ${i} 欄重疊`);
+                    });
+                }
+            }
+        });
+    }
 
     return suite;
 }

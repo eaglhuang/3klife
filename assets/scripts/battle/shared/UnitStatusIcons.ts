@@ -17,11 +17,14 @@ export type StatusIconKind =
   | 'stun' | 'rooted' | 'controlled' | 'poison' | 'burn' | 'weak' | 'fear' | 'slow' | 'no-shoot'
   | 'defense-down' | 'attack-down' | 'accuracy-down' | 'hp-down' | 'morale-down'
   | 'invincible' | 'shield' | 'attack-up' | 'defense-up' | 'hp-up' | 'morale-up'
+  | 'marked'
   | 'haste' | 'crit-up' | 'kin-aura' | 'summoned' | 'counter-ready';
 
 export interface StatusIconDef {
   /** 圓底中央的單一中文字 */
   glyph: string;
+  /** 有值時頭頂圖示改畫這個圖形、不顯示字（不需翻譯） */
+  symbol?: 'crosshair';
   isDebuff: boolean;
   /** 排序用：數字小的排前面；減益整體在增益之前（見 compareStatusIcons） */
   order: number;
@@ -33,6 +36,7 @@ export const STATUS_ICON_DEFS: Readonly<Record<StatusIconKind, StatusIconDef>> =
   'stun':          { glyph: '暈', isDebuff: true,  order: 0 },
   'rooted':        { glyph: '定', isDebuff: true,  order: 1 },
   'controlled':    { glyph: '控', isDebuff: true,  order: 2 },
+  'marked':        { glyph: '防', symbol: 'crosshair', isDebuff: true, order: 3 }, // 奧義標記：被盯上，受到的傷害增加；畫面只畫準星，不顯示字
   'poison':        { glyph: '毒', isDebuff: true,  order: 3 },
   'burn':          { glyph: '燃', isDebuff: true,  order: 3 },
   'weak':          { glyph: '弱', isDebuff: true,  order: 4 },
@@ -129,6 +133,8 @@ export interface UnitStatusContext {
   controlled: { turnsLeft: number } | null;
   /** 反擊待發（BattleState.counterReactions）：剩餘觸發次數 > 0 才顯示 */
   counterReaction?: { remainingTriggers: number } | null;
+  /** 奧義標記（OugiState.marks） */
+  marked?: { turnsLeft: number } | null;
 }
 
 /** 空來源：沒有任何狀態 */
@@ -200,6 +206,7 @@ export function computeUnitStatusIcons(unit: UnitStatusSource, ctx: UnitStatusCo
   if (ctx.dot && ctx.dot.remainingTurns > 0) add('poison', ctx.dot.remainingTurns);
   if (ctx.burn && ctx.burn.remainingTurns > 0) add('burn', ctx.burn.remainingTurns, ctx.burn.stacks ?? null);
   if (ctx.controlled && ctx.controlled.turnsLeft > 0) add('controlled', ctx.controlled.turnsLeft);
+  if (ctx.marked && ctx.marked.turnsLeft > 0) add('marked', ctx.marked.turnsLeft);
   // 反擊待發：只讀取 counterReactions，不改反擊規則；永久（無回合概念）
   if (ctx.counterReaction && ctx.counterReaction.remainingTriggers > 0) add('counter-ready', null);
 
@@ -271,6 +278,7 @@ export interface StatusStateLike {
   duelVictoryBuffs?: ReadonlyMap<string, UnitStatusContext['duelVictory']>;
   controlledUnits?: ReadonlyMap<string, { turnsLeft: number }>;
   counterReactions?: ReadonlyMap<string, { remainingTriggers: number }>;
+  ougi?: { marks: ReadonlyMap<string, { turnsLeft: number }> };
 }
 
 export function buildUnitStatusContext(
@@ -289,6 +297,7 @@ export function buildUnitStatusContext(
     duelVictory: state.duelVictoryBuffs?.get(unit.faction) ?? null,
     controlled: state.controlledUnits?.get(unit.id) ?? null,
     counterReaction: state.counterReactions?.get(unit.id) ?? null,
+    marked: state.ougi?.marks.get(unit.id) ?? null,
   };
 }
 

@@ -20,6 +20,7 @@ export class BattleTurnManager {
   public resetForBattle(): void {
     this.enemyFood = GAME_CONFIG.INITIAL_FOOD;
     this.playerDeployCountThisTurn = 0;
+    this.playerReinforceCap = null;
     this.movedUnitIdsThisTurn.clear();
     this.actionBlockedUnitIdsThisTurn.clear();
     this.deployedUnitIdsThisTurn.clear();
@@ -33,8 +34,11 @@ export class BattleTurnManager {
   /** 玩家每回合派兵上限；教學戰會改成較小的值（PROG-2-9324）。 */
   public playerDeployLimit: number = GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN;
 
+  /** 敵方奧義限增援時，本回合派兵上限壓成這個值；null＝不限 */
+  public playerReinforceCap: number | null = null;
+
   public canDeployPlayer(): boolean {
-    return this.playerDeployCountThisTurn < this.playerDeployLimit;
+    return this.playerDeployCountThisTurn < Math.min(this.playerDeployLimit, this.playerReinforceCap ?? this.playerDeployLimit);
   }
 
   public notePlayerDeployment(): void {

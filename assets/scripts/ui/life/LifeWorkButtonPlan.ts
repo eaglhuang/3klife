@@ -4,13 +4,18 @@
  */
 import type { LifeWorkBlock } from '../../core/life/work/LifeWorkDesk';
 import type { LifeWorkResult } from '../../core/life/work/LifeWork';
-import { LIFE_WORK } from '../../core/life/work/LifeWork';
+import { LIFE_WORK, workJobOf } from '../../core/life/work/LifeWork';
 
 /** 可以打工的店（life-work-jobs.json 的 jobs） */
 export const WORK_VENUE_IDS: readonly string[] = Object.keys(LIFE_WORK.jobs);
 
 export function isWorkVenue(venueId: string): boolean {
     return WORK_VENUE_IDS.indexOf(venueId) >= 0;
+}
+
+/** 要先玩小遊戲再結算的店（鐵匠、藥鋪採藥、渡口釣魚）；其他店直接擲結果 */
+export function workUsesMiniGame(venueId: string): boolean {
+    return venueId === 'mkt_smithy' || venueId === 'mkt_pharmacy' || venueId === 'out_ferry';
 }
 
 /** 阻擋原因的翻譯鍵 */
@@ -33,6 +38,27 @@ export function workButtonText(blocked: LifeWorkBlock | null, left: number, text
     return { title, sub };
 }
 
+/** 小玩法入口鈕：打工店叫「免費練習」（和打工賺錢分開），其他店照舊 */
+export function playButtonKey(venueId: string): string {
+    return WORK_VENUE_IDS.indexOf(venueId) >= 0 ? 'life.shop_game.free_practice' : 'life.shop_game.play';
+}
+
+/** 這家店的工錢字串：店有固定工錢就一個數，否則全域表的最低～最高 */
+export function workWageText(venueId: string): string {
+    const own = workJobOf(venueId)?.gold;
+    if (typeof own === 'number') return String(own);
+    const g = LIFE_WORK.gold;
+    return `${Math.min(g.flop, g.ok, g.great)}～${Math.max(g.flop, g.ok, g.great)}`;
+}
+
+/** 店門頁「進店打工賺錢」鈕：整句翻譯鍵帶工錢與本季剩餘次數；left＝null 表示店裡沒有家臣 */
+export function workEnterText(venueId: string, left: number | null, text: WorkTextOf): string {
+    const wage = workWageText(venueId);
+    return left === null
+        ? text('life.work.enter.nobody').replace('{0}', wage)
+        : text('life.work.enter.left').replace('{0}', wage).replace('{1}', String(left));
+}
+
 /** 結算結果：標題為成績，內文為台詞（有故事再接一段），狀態列為工錢 */
 export function workResultText(r: LifeWorkResult, workerName: string, text: WorkTextOf): { title: string; body: string; status: string } {
     const title = text(`life.work.grade.${r.grade}`);
@@ -40,4 +66,9 @@ export function workResultText(r: LifeWorkResult, workerName: string, text: Work
     const body = r.storyKey ? `${line}\n${text(r.storyKey)}` : line;
     const status = text('life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
     return { title, body, status };
+}
+
+/** 領獎畫面的評級與副標：打工的 flop 對領獎的 fail；副標即結算台詞／小故事（已翻好） */
+export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string } {
+    return { grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workResultText(r, workerName, text).body };
 }

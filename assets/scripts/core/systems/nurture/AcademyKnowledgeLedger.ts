@@ -3,7 +3,7 @@
  * AcademyKnowledgeLedger — 學識點統一帳本（純函式，不依賴 cc，不接畫面）。
  *
  * 一種點數、兩個用途：
- * - 入帳來源（KnowledgeSource）：課程（course）、外出（outing）、期中（midterm）、夏訓（summer）。
+ * - 入帳來源（KnowledgeSource）：課程（course）、外出（outing）、期中（midterm）、夏訓（summer）、風華祭排名賽（festival）。
  * - 花費用途（KnowledgeUse）：買戰法（tactic）、升學堂等級（facility）。
  *
  * 帳本同時保存明細（entries），每筆記錄來源或用途、金額、花費後餘額，方便畫面顯示與除錯。
@@ -25,11 +25,11 @@ import {
 } from './AcademySkillPointLedger';
 
 /** 入帳來源。 */
-export type KnowledgeSource = 'course' | 'outing' | 'midterm' | 'summer';
+export type KnowledgeSource = 'course' | 'outing' | 'midterm' | 'summer' | 'festival';
 /** 花費用途。 */
 export type KnowledgeUse = 'tactic' | 'facility';
 
-export const KNOWLEDGE_SOURCES: readonly KnowledgeSource[] = ['course', 'outing', 'midterm', 'summer'];
+export const KNOWLEDGE_SOURCES: readonly KnowledgeSource[] = ['course', 'outing', 'midterm', 'summer', 'festival'];
 export const KNOWLEDGE_USES: readonly KnowledgeUse[] = ['tactic', 'facility'];
 
 /** 明細一筆。kind 為 earn（入帳）或 spend（花費）；category 為來源或用途。 */
@@ -83,6 +83,7 @@ export const KNOWLEDGE_LABEL_KEYS = {
         outing: 'ui.academy.ledger.source.outing',
         midterm: 'ui.academy.ledger.source.midterm',
         summer: 'ui.academy.ledger.source.summer',
+        festival: 'ui.academy.ledger.source.festival',
     },
     use: {
         tactic: 'ui.academy.ledger.use.tactic',

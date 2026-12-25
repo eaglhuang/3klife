@@ -1,0 +1,103 @@
+{
+  "task": "life-layers-1224",
+  "requests": [
+    {
+      "key": "life.layers.placeholder",
+      "zhTW": "暫代",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "灰階暫代區標示"
+    },
+    {
+      "key": "life.layers.district.back_hill",
+      "zhTW": "後山",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "第二層區名"
+    },
+    {
+      "key": "life.layers.district.riverside",
+      "zhTW": "河邊",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "第二層區名"
+    },
+    {
+      "key": "life.layers.doing.sleep",
+      "zhTW": "在{0}睡覺",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.train",
+      "zhTW": "在{0}練功",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.drink",
+      "zhTW": "在{0}喝酒",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.read",
+      "zhTW": "在{0}看書",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.tea",
+      "zhTW": "在{0}喝茶",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.idle",
+      "zhTW": "在{0}閒晃",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.quarrel",
+      "zhTW": "在{0}跟人鬥嘴",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.doing.reconcile",
+      "zhTW": "在{0}跟人和好",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "狀態卡整句；{0}＝地點名"
+    },
+    {
+      "key": "life.layers.city_count",
+      "zhTW": "{0} 位武將在城中",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "第一層底部；{0}＝人數"
+    },
+    {
+      "key": "life.layers.tap_head",
+      "zhTW": "點人頭",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "第一層底部提示"
+    },
+    {
+      "key": "life.layers.whole_city",
+      "zhTW": "全城",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "第二層底部導覽"
+    }
+  ]
+}

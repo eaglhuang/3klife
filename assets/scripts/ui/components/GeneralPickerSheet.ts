@@ -135,7 +135,8 @@ export class GeneralPickerSheet {
     }
 
     public close(): void {
-        if (!this.node.active) return;
+        // A destroyed node keeps active=true but its components are gone
+        if (this.node.isValid === false || !this.node.active) return;
         Tween.stopAllByTarget(this._sheet);
         this._scroll.stopAutoScroll();
         this._speaker.clear();
@@ -151,7 +152,7 @@ export class GeneralPickerSheet {
     public destroy(): void {
         this.close();
         if (this._parent.isValid) this._parent.off(Node.EventType.SIZE_CHANGED, this._onResize, this);
-        this.node.destroy();
+        if (this.node.isValid !== false) this.node.destroy();
     }
 
     private _onResize(): void {

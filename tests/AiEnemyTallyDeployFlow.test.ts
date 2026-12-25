@@ -2,10 +2,10 @@
  * AiEnemyTallyDeployFlow.test.ts — AI 虎符配發接進敵方部署的多回合流程（PROG-2-1337）
  *
  * 用 BattleController 真實的「玩家階段 → 敵方階段 → 收尾」跑回合，鎖住：
- * - normal 難度、敵將適性為騎兵：配發的騎兵虎符讓敵方每回合都出騎兵（3 回合皆然）。
+ * - normal 難度、敵將適性為騎兵：配發的騎兵虎符只優先出第一隊，之後照一般方式挑兵（使用者 2026-12-22 裁定）。
  * - easy 難度不配發：敵方沒有虎符兵種，部署照舊路徑（不強制任何兵種）。
  *
- * Unity 對照：像 AI 的 Loadout：卡組裡有騎兵卡，每回合出牌都優先出它，而不是每回合重新挑。
+ * Unity 對照：像 AI 的 Loadout：卡組裡有騎兵卡，第一張先出它，之後照場面重新挑。
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -75,14 +75,17 @@ function enemyTroopTypes(ctrl: BattleController): TroopType[] {
 export function createAiEnemyTallyDeployFlowSuite(): TestSuite {
     const suite = new TestSuite('AiEnemyTallyDeployFlow (AI 虎符配發接進敵方部署 PROG-2-1337)');
 
-    suite.test('normal 配發騎兵虎符：3 回合敵方皆出騎兵', () => {
+    suite.test('normal 配發騎兵虎符：第一隊優先出騎兵，之後不再優先', () => {
         const ctrl = battle('normal');
-        for (let cycle = 1; cycle <= 3; cycle++) {
-            runCycle(ctrl);
-            const types = enemyTroopTypes(ctrl);
-            assert.isTrue(types.length > 0, `cycle ${cycle}: 敵方應有部署`);
-            assert.isTrue(types.every(type => type === TroopType.Cavalry), `cycle ${cycle}: 應全為騎兵，實際 ${types.join(',')}`);
-        }
+        const ai = (ctrl as unknown as { enemyAi: { tallyTroopTypes: readonly TroopType[]; _tallyRemaining: readonly TroopType[] } }).enemyAi;
+        assert.isTrue(ai.tallyTroopTypes.includes(TroopType.Cavalry), '有配到騎兵虎符');
+        ctrl.publishEnemyIntent();
+        assert.equals(ai.tallyTroopTypes.length, ai._tallyRemaining.length, '出兵預告只試算，不消耗優先權');
+        runCycle(ctrl);
+        assert.equals(TroopType.Cavalry, enemyTroopTypes(ctrl)[0], '第一隊是騎兵');
+        assert.isFalse(ai._tallyRemaining.includes(TroopType.Cavalry), '出過就不再優先');
+        for (let cycle = 2; cycle <= 6; cycle++) runCycle(ctrl);
+        assert.isTrue(enemyTroopTypes(ctrl).some(type => type !== TroopType.Cavalry), `之後會換別的兵種：${enemyTroopTypes(ctrl).join(',')}`);
     });
 
     suite.test('easy 不配發：沒有虎符兵種，敵方部署不強制騎兵', () => {

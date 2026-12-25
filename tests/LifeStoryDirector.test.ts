@@ -82,7 +82,7 @@ export function createLifeStoryDirectorSuite(): TestSuite {
 
     suite.test('設定：預設值正確；缺值或不合法的欄位回預設，其他欄位保留', () => {
         const d = LIFE_STORY_DIRECTOR_DEFAULTS;
-        assert.equals(30, d.smallSec);
+        assert.equals(20, d.smallSec);
         assert.equals(300, d.bigSec);
         assert.equals(0.2, d.jitter);
         assert.equals(5, d.retrySec);
@@ -91,7 +91,7 @@ export function createLifeStoryDirectorSuite(): TestSuite {
         assert.equals(JSON.stringify(d), JSON.stringify(normalizeLifeStoryDirectorConfig({})));
         assert.equals(JSON.stringify(d), JSON.stringify(normalizeLifeStoryDirectorConfig(null)));
         const n = normalizeLifeStoryDirectorConfig({ smallSec: -1, bigSec: 0, jitter: 5, retrySec: NaN, pairCooldownSec: -3, actorCooldownSec: 7 });
-        assert.equals(30, n.smallSec);
+        assert.equals(20, n.smallSec);
         assert.equals(300, n.bigSec);
         assert.equals(0.2, n.jitter);
         assert.equals(5, n.retrySec);
@@ -99,24 +99,24 @@ export function createLifeStoryDirectorSuite(): TestSuite {
         assert.equals(7, n.actorCooldownSec);
     });
 
-    suite.test('開始看後 6～10 秒內就有第一件小事（多種種子）', () => {
+    suite.test('開始看後 3～5 秒內就有第一件小事（多種種子）', () => {
         for (let seed = 1; seed <= 20; seed++) {
             const d = new LifeStoryDirector(cfgOf(), seeded(seed));
             let first = -1;
             for (let t = 0; t < 30 && first < 0; t++) {
                 if (d.tick(1, true) === 'small') first = t + 1;
             }
-            assert.isTrue(first >= 6 && first <= 10, `seed ${seed} 第一件小事在 ${first} 秒`);
+            assert.isTrue(first >= 3 && first <= 5, `seed ${seed} 第一件小事在 ${first} 秒`);
         }
     });
 
-    suite.test('模擬連續觀看 10 分鐘：小事 16～24 件、大事 1～2 件（多種種子）', () => {
+    suite.test('模擬連續觀看 10 分鐘：小事 24～36 件、大事 1～2 件（多種種子）', () => {
         for (let seed = 1; seed <= 30; seed++) {
             const d = new LifeStoryDirector(cfgOf(), seeded(seed));
             const hits = run(d, 0, 600, pickFree(d, seeded(seed + 1000)));
             const smalls = hits.filter((h) => h.weight === 'small').length;
             const bigs = hits.filter((h) => h.weight === 'big').length;
-            assert.isTrue(smalls >= 16 && smalls <= 24, `seed ${seed} 小事 ${smalls} 件`);
+            assert.isTrue(smalls >= 24 && smalls <= 36, `seed ${seed} 小事 ${smalls} 件`);
             assert.isTrue(bigs >= 1 && bigs <= 2, `seed ${seed} 大事 ${bigs} 件`);
         }
     });
@@ -126,7 +126,7 @@ export function createLifeStoryDirectorSuite(): TestSuite {
         for (let t = 0; t < 600; t++) assert.isTrue(d.tick(1, false) === null, `不看時第 ${t} 秒不該觸發`);
         const hits = run(d, 0, 60, pickFree(d, seeded(5)));
         assert.isTrue(hits.every((h) => h.weight === 'small'), '看回來前 60 秒不該有大事');
-        assert.equals(2, hits.length, '看回來前 60 秒只有第 8 秒與第 38 秒兩件小事');
+        assert.equals(3, hits.length, '看回來前 60 秒只有第 4、24、44 秒三件小事');
     });
 
     suite.test('計時凍結：看了 299 秒、不看 1000 秒、再看 1 秒，大事不提前也不補發', () => {
@@ -140,22 +140,22 @@ export function createLifeStoryDirectorSuite(): TestSuite {
 
     suite.test('dt 夾在 0～1 秒：單次 tick(100) 只算 1 秒，負數與 NaN 不計時', () => {
         const d = new LifeStoryDirector(cfgOf(), MID);
-        for (let i = 0; i < 7; i++) assert.isTrue(d.tick(100, true) === null, `第 ${i + 1} 次 tick(100) 只算 1 秒，未到 8 秒`);
-        assert.equals('small', d.tick(100, true) ?? '', '第 8 次才到第一件小事（8 秒）');
-        d.done('small', null, 8);
+        for (let i = 0; i < 3; i++) assert.isTrue(d.tick(100, true) === null, `第 ${i + 1} 次 tick(100) 只算 1 秒，未到 4 秒`);
+        assert.equals('small', d.tick(100, true) ?? '', '第 4 次才到第一件小事（4 秒）');
+        d.done('small', null, 4);
         for (let i = 0; i < 50; i++) d.tick(-5, true);
         for (let i = 0; i < 50; i++) d.tick(NaN, true);
         assert.isTrue(d.tick(0, true) === null, '負數與 NaN 不推進時間');
     });
 
     suite.test('大事與小事同時到期：先給大事，小事延到 retrySec 後', () => {
-        // 第一件小事 8 秒，之後每 30 秒；bigSec 308 讓大事與第 308 秒的小事同時到期
-        const d = new LifeStoryDirector(cfgOf({ bigSec: 308 }), MID);
+        // 第一件小事 4 秒，之後每 20 秒；bigSec 304 讓大事與第 304 秒的小事同時到期
+        const d = new LifeStoryDirector(cfgOf({ bigSec: 304 }), MID);
         const hits = run(d, 0, 330, pickFree(d, seeded(8)));
         const bigAt = hits.filter((h) => h.weight === 'big').map((h) => h.t);
-        assert.equals('307', bigAt.join(','), '大事在第 308 秒（tick 序號 307）');
-        const smallAfter = hits.filter((h) => h.weight === 'small' && h.t >= 307).map((h) => h.t);
-        assert.equals('312', smallAfter[0] === undefined ? '' : String(smallAfter[0]), '小事延到大事後 5 秒（第 313 秒）');
+        assert.equals('303', bigAt.join(','), '大事在第 304 秒（tick 序號 303）');
+        const smallAfter = hits.filter((h) => h.weight === 'small' && h.t >= 303).map((h) => h.t);
+        assert.equals('308', smallAfter[0] === undefined ? '' : String(smallAfter[0]), '小事延到大事後 5 秒（第 309 秒）');
     });
 
     suite.test('大事沒東西可演：retrySec 後會重試，大事不會消失', () => {
@@ -219,8 +219,8 @@ export function createLifeStoryDirectorSuite(): TestSuite {
         d.reset();
         assert.isFalse(d.pairBlocked('zhang-fei', 'guan-yu', 11));
         assert.isFalse(d.actorBlocked('zhang-fei', 11));
-        assert.equals('', secs(d, 7), '重置後仍要 8 秒才有第一件小事');
-        assert.equals('small', secs(d, 1), '第 8 秒出第一件小事');
+        assert.equals('', secs(d, 3), '重置後仍要 4 秒才有第一件小事');
+        assert.equals('small', secs(d, 1), '第 4 秒出第一件小事');
     });
 
     suite.test('吵完的一對：同一時段內不可再吵，隔一個時段後才可；其他對不受影響', () => {

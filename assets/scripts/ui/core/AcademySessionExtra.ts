@@ -93,6 +93,7 @@ function panelOf(view: AcademyFlowViewState): SessionPanelInput | null {
             buttons: [
                 button(view, 'eventA', textOf(view, 'acEventALabel'), 'btnAcEventA'),
                 button(view, 'eventB', textOf(view, 'acEventBLabel'), 'btnAcEventB'),
+                ...(a.btnAcEventC ? [button(view, 'eventC', textOf(view, 'acEventCLabel'), 'btnAcEventC')] : []),
             ],
         };
     }

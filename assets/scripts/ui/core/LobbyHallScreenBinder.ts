@@ -19,7 +19,8 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, setHallHonorGap, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
+import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -34,6 +35,10 @@ import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
 import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
+import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -42,6 +47,7 @@ import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
 import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
+import { dressLobbyHall } from './LobbyMaterialSkin';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
@@ -64,6 +70,8 @@ const MAP_SKIP_BTN_GAP = 20;
 
 /** 直屏牆面最多顯示的任務卡數 */
 const WALL_PORTRAIT_MAX_ROWS = 3;
+/** 橫屏牆面最多顯示的任務卡數：第 4 張會被底部「展開軍務牆／內政牆」鈕蓋住第二行，其餘走展開 */
+const WALL_LANDSCAPE_MAX_ROWS = 3;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -193,6 +201,8 @@ export class LobbyHallScreenBinder {
     private _fx: HallSeasonFxLayer | null = null;
     private _fxSeason: HallSeason | null = null;
     private _crowd: HallStageCrowd | null = null;
+    private _sunBeams: HallSunBeamLayer | null = null;
+    private _weatherFx: AmbientWeatherLayer | null = null;
     private _stage: LobbyHallStageController | null = null;
     private _bubbleTimer: ReturnType<typeof setTimeout> | null = null;
     /** 泡泡同一時間只有一個：誰開著、計時代號（連點不疊、舊計時不誤關） */
@@ -296,6 +306,8 @@ export class LobbyHallScreenBinder {
         const chrome = resolveHallLandscapeChrome(cfg, scale);
         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
         setHallHonorGap(cfg.honorWallGap);
+        // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）
+        setHallStreetBottom(resolveHallStreetBottom(cfg, scale, chrome.streetScale, STREET_ENTRY_LAYOUT.bottomFrac * design.height));
         this._applyLandscapeSides(chrome);
         this._applyLandscapeDock(chrome);
         this._applyLandscapeText(resolveHallLandscapeText(cfg, scale));
@@ -320,6 +332,7 @@ export class LobbyHallScreenBinder {
             if (transform && parent && spec.alignRight !== undefined) node.setPosition(parent.width / 2 - spec.alignRight - transform.width / 2, node.position.y, 0);
             const layout = node.getComponent(Layout);
             if (layout && spec.padLeft !== undefined) layout.paddingLeft = spec.padLeft;
+            if (layout && spec.padTop !== undefined) layout.paddingTop = spec.padTop;
             const label = node.getComponent(Label);
             if (label && spec.font !== undefined) {
                 label.fontSize = spec.font;
@@ -378,6 +391,41 @@ export class LobbyHallScreenBinder {
     }
 
     /** 依節點名稱深度優先尋找子孫節點 */
+    /** 直屏名牌：主將名在上（大字、粗體、單行截斷）、官職行在下（小字），兩行互不重疊 */
+    private _stackPortraitNameplate(): void {
+        const name = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_6');
+        const office = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_7');
+        const box = name?.parent;
+        const boxSize = box?.getComponent(UITransform);
+        if (!name || !office || !box || !boxSize) return;
+        const nameLabel = name.getComponent(Label);
+        const officeLabel = office.getComponent(Label);
+        if (nameLabel) {
+            nameLabel.isBold = true;
+            nameLabel.fontSize = 36;
+            nameLabel.lineHeight = 42;
+            nameLabel.overflow = Label.Overflow.CLAMP;
+        }
+        if (officeLabel) {
+            officeLabel.fontSize = 24;
+            officeLabel.lineHeight = 30;
+            officeLabel.overflow = Label.Overflow.CLAMP;
+        }
+        // 兩行都錨在左上，由上往下排；行高取實際節點高度，避免官職字壓到名字
+        const width = boxSize.width;
+        const height = boxSize.height;
+        const left = -width * boxSize.anchorX;
+        let top = height * (1 - boxSize.anchorY);
+        for (const row of [name, office]) {
+            const transform = row.getComponent(UITransform);
+            if (!transform) continue;
+            transform.setAnchorPoint(0, 1);
+            transform.setContentSize(width, transform.height);
+            row.setPosition(left, top, 0);
+            top -= transform.height;
+        }
+    }
+
     private _findDescendantByName(root: Node, name: string): Node | null {
         if (root.name === name) return root;
         for (const child of root.children) {
@@ -388,6 +436,13 @@ export class LobbyHallScreenBinder {
     }
 
     /** 同步幕府大廳頂列資源、官職主將與季節時辰 */
+    /** Top bar value label of a resource; reward numbers fly to it */
+    resourceNode(res: 'gold' | 'silver' | 'gems' | 'grain' | 'troops'): Node | null {
+        const name = { gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' }[res];
+        const node = this._findDescendantByName(this._screenRoot, name);
+        return node?.activeInHierarchy ? node : null;
+    }
+
     setTopbar(view: LobbyHallTopbarView): void {
         const formatVal = (val: number | string | undefined): string | null => {
             if (val === undefined) return null;
@@ -411,8 +466,7 @@ export class LobbyHallScreenBinder {
             if (peekOrientation() === 'portrait' && view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
                 applyField('LobbyHallScreen_div_6', view.portraitLeadName);
                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
-                const nameLabel = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_6')?.getComponent(Label);
-                if (nameLabel) nameLabel.isBold = true;
+                this._stackPortraitNameplate();
             } else applyField('LobbyHallScreen_div_7', view.officerSubtitle);
             this._syncLeadAvatar();
         }
@@ -427,6 +481,7 @@ export class LobbyHallScreenBinder {
     mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>): void {
         placePortraitHallTime(this._screenRoot);
         mountPortraitHudIcons(this._screenRoot, { ...deps, onMap: () => this._worldMap.open() });
+        dressLobbyHall(this._screenRoot);
     }
 
     /** 底欄按鈕右上角件數紅點（0 件隱藏） */
@@ -504,8 +559,8 @@ export class LobbyHallScreenBinder {
             countLabel.overflow = Label.Overflow.SHRINK;
             head.getComponent(Layout)?.updateLayout();
         }
-        // 直屏一面牆只放 3 張卡，其餘走「展開」頁尾（橫屏不限）
-        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : Infinity;
+        // 直屏一面牆只放 3 張卡，橫屏也是 3 張（第 4 張被頁尾鈕蓋住），其餘走「展開」頁尾
+        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : WALL_LANDSCAPE_MAX_ROWS;
         rowNodes.forEach((rowNode, i) => {
             const row = i < maxRows ? view.rows[i] : undefined;
             rowNode.active = !!row;
@@ -615,6 +670,11 @@ export class LobbyHallScreenBinder {
     /** 場景銷毀時呼叫：只停輪換計時器，不碰正在一起被銷毀的人群節點（PROG-2-9103） */
     stopStageTicking(): void {
         this._crowd?.unschedule(this._tickStage);
+        // A pending bubble timeout would otherwise walk the destroyed screen tree
+        if (this._bubbleTimer) {
+            clearTimeout(this._bubbleTimer);
+            this._bubbleTimer = null;
+        }
     }
 
     /** 離開大廳時呼叫：停止輪換並清掉人群 */
@@ -645,6 +705,61 @@ export class LobbyHallScreenBinder {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);
         }
+        this._refreshWeather(seasonIndex, theme.daypart);
+        // Last: the theme above paints its own skins.
+        dressLobbyHall(this._screenRoot);
+    }
+
+    /** Screen-only weather for the home-city province: sunbeams on clear days, plus particles. */
+    private _refreshWeather(seasonIndex: number, daypart: 'day' | 'night'): void {
+        // The static design sunrays sit above the wall panels and ignore weather; the beam layer replaces them.
+        const designRays = findUcufNode(this._screenRoot, 'lobby-hall-screen.sunrays');
+        if (designRays) designRays.active = false;
+        let seat: string | null = null;
+        try {
+            seat = services().session.playerHallMapSeat;
+        } catch {
+            /* session not ready: use the default province */
+        }
+        const dateKey = hallWeatherDateKey(new Date());
+        const weather = deriveHallWeather({ province: hallWeatherProvince(seat), seasonIndex, dateKey });
+        const forced = parseForcedWeather(typeof location === 'undefined' ? null : location.search);
+        const plan = resolveAmbientPlan({ weather, seasonIndex, dateKey, forced });
+        const size = view.getVisibleSize();
+        this._weatherFx = this._weatherFx ?? this._createWeatherLayer();
+        this._weatherFx.show(plan.effects, size.width, size.height, daypart === 'day');
+        // Weather particles replace the season particles so the two never stack.
+        if (this._fx) this._fx.node.active = plan.effects.length === 0;
+        this._sunBeams = this._sunBeams ?? this._createSunBeamLayer();
+        this._sunBeams?.show(plan.sky, daypart, size.width, size.height);
+    }
+
+    /** Above characters, below the top bar and panels. */
+    private _createWeatherLayer(): AmbientWeatherLayer {
+        const node = new Node('HallWeatherFx');
+        node.layer = this._screenRoot.layer;
+        node.addComponent(UITransform);
+        this._insertAfterSandbox(node);
+        return node.addComponent(AmbientWeatherLayer);
+    }
+
+    /** Directly above the background (and night tint), so characters, panels and text stay on top. */
+    private _createSunBeamLayer(): HallSunBeamLayer | null {
+        const backdrop = findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')
+            ?? findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
+        const parent = backdrop?.parent;
+        if (!backdrop || !parent) return null;
+        const node = new Node('HallSunBeams');
+        node.layer = this._screenRoot.layer;
+        node.addComponent(UITransform);
+        // The hall host survives scene changes: drop the layer left by an earlier binder.
+        for (const stale of parent.children.filter((child) => child.name === node.name)) {
+            stale.removeFromParent();
+            stale.destroy();
+        }
+        parent.addChild(node);
+        node.setSiblingIndex(backdrop.getSiblingIndex() + 1);
+        return node.addComponent(HallSunBeamLayer);
     }
 
     /**
@@ -936,7 +1051,7 @@ export class LobbyHallScreenBinder {
         this._insertAfterSandbox(node);
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
-        crowd.configureWander(input.wander ?? null, input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+        crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
         this._crowd = crowd;
         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
         for (let i = 1; ; i++) {
@@ -953,14 +1068,24 @@ export class LobbyHallScreenBinder {
 
     /** 橫屏：站位 y 與底圖同一換算並避開底部導覽（HallLandscapeChrome.landscapeStageFootY）；直屏與沒填資料檔時原樣回傳 */
     private _landscapeStageLayout(layout: HallStageLayout): HallStageLayout {
-        const cfg = this._deps.themeConfig?.landscape;
-        if (peekOrientation() === 'portrait' || !cfg?.chrome) return layout;
+        const opt = this._landscapeStageOptions(layout.canvas.height);
+        if (!opt) return layout;
         const size = view.getVisibleSize();
+        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
+    }
+
+    private _landscapeStageOptions(designHeight: number): LandscapeStageOptions | null {
+        const cfg = this._deps.themeConfig?.landscape;
+        if (peekOrientation() === 'portrait' || !cfg?.chrome) return null;
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
         const chrome = resolveHallLandscapeChrome(cfg.chrome, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
-        const opt = { zoom: cfg.fit.zoom, designHeight: layout.canvas.height, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
-        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
+        return { zoom: cfg.fit.zoom, designHeight, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
+    }
+
+    private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
+        const opt = this._landscapeStageOptions(designHeight);
+        return data && opt ? clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt)) : data;
     }
 
     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */

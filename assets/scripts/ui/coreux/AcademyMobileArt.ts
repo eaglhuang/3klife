@@ -172,3 +172,34 @@ export function chibiOf(id: string): string[] {
     if (!CHIBI_ID_SET.has(general)) return [];
     return [`${CHIBI_DIR}/${general.replace(/-/g, '_')}_chibi`];
 }
+
+/**
+ * 勁敵比試頁用的 Q 版全身核可清單，依陣營分組（2026-12-24 逐張看過：衣著端莊；排除低胸、露肩、露腿的女將
+ * ── bao-san-niang、xiahou-shi、da-qiao、zhang-chun-hua）。新增圖要先看過才能加進來。
+ */
+export const RIVAL_CHIBI_BY_FACTION: Readonly<Record<string, readonly string[]>> = {
+    shu: ['guan-yu', 'huang-zhong', 'liu-bei', 'ma-chao', 'pang-tong', 'zhang-fei', 'zhao-yun', 'zhuge-liang'],
+    wu: ['bu-lian-shi', 'gan-ning', 'pan-shu', 'sun-lu-ban', 'sun-lu-yu', 'sun-quan', 'taishi-ci', 'zhao-furen-wu', 'zhou-yu'],
+    wei: ['cao-cao', 'cao-hua', 'cao-jie', 'dian-wei', 'ding-furen', 'guo-nu-wang', 'lai-ying-er', 'sima-yi', 'xiahou-dun', 'xiahou-hui', 'xue-lingyun', 'xu-yun-qi', 'yu-jin', 'zhang-chang-pu', 'zhang-he', 'zhang-liao', 'zhen-ji'],
+};
+/** 沒有同陣營資料（或同陣營沒有可用圖）時的固定預設；第二順位的備用也固定 */
+const RIVAL_CHIBI_DEFAULT: readonly string[] = ['liu-bei'];
+const RIVAL_CHIBI_BACKUP: readonly string[] = ['liu-bei', 'zhuge-liang', 'guan-yu'];
+
+function stableHash(text: string): number {
+    let h = 0;
+    for (const c of text) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
+    return h;
+}
+
+/**
+ * 勁敵的 Q 版全身候選路徑：同陣營、一定不是學生本人；同一勁敵（rivalKey）永遠同一張（無亂數）。
+ * 沒有同陣營資料就用固定預設。
+ */
+export function rivalChibiOf(rivalKey: string, faction: string | null | undefined, studentArtId: string): string[] {
+    const own = generalIdFromKey(studentArtId);
+    const sameFaction = faction ? RIVAL_CHIBI_BY_FACTION[faction] : undefined;
+    let pool = (sameFaction ?? RIVAL_CHIBI_DEFAULT).filter((g) => g !== own);
+    if (pool.length === 0) pool = RIVAL_CHIBI_BACKUP.filter((g) => g !== own);
+    return chibiOf(pool[stableHash(rivalKey) % pool.length]);
+}

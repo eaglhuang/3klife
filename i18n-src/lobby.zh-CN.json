@@ -1,5 +1,8 @@
 {
   "ui.save_load_timeout.title": "存档读取超时",
   "ui.save_load_timeout.body": "读取存档花太久，可能是浏览器的本地存储被卡住。请按重试再试一次。",
-  "ui.save_load_timeout.retry": "重试"
+  "ui.save_load_timeout.retry": "重试",
+  "ui.eventModal.cost.gold": "花费黄金 {0}",
+  "ui.eventModal.cost.food": "花费粮草 {0}",
+  "ui.eventModal.cost.none": "不花资源"
 }

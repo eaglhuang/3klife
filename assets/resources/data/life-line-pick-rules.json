@@ -1,0 +1,181 @@
+{
+  "schema": "life-line-pick-rules.v1",
+  "note": "挑句參數表。base＝各類台詞的基本權重；rules 的 when 每個參數都命中才把 add 加上去。參數沒有資料就不命中（忽略）。新參數：呼叫端放進 context、這裡加規則即可。台詞只用 data/affinity-lines，本表不寫台詞。",
+  "base": {
+    "greet": 4,
+    "request": 1,
+    "thanks": 0,
+    "mission_done": 0,
+    "mission_fail": 0
+  },
+  "rules": [
+    {
+      "when": {
+        "personality": [
+          "Playful"
+        ]
+      },
+      "add": {
+        "greet": 2
+      }
+    },
+    {
+      "when": {
+        "personality": [
+          "Loyal"
+        ]
+      },
+      "add": {
+        "request": 1
+      }
+    },
+    {
+      "when": {
+        "personality": [
+          "Brave"
+        ],
+        "doing": [
+          "drill",
+          "smith"
+        ]
+      },
+      "add": {
+        "request": 2
+      }
+    },
+    {
+      "when": {
+        "personality": [
+          "Wise"
+        ],
+        "doing": [
+          "chess"
+        ]
+      },
+      "add": {
+        "request": 2
+      }
+    },
+    {
+      "when": {
+        "mood": [
+          "high"
+        ]
+      },
+      "add": {
+        "greet": 2,
+        "thanks": 1
+      }
+    },
+    {
+      "when": {
+        "mood": [
+          "low"
+        ]
+      },
+      "add": {
+        "request": 2
+      }
+    },
+    {
+      "when": {
+        "lordStage": [
+          "friend",
+          "close"
+        ]
+      },
+      "add": {
+        "request": 1,
+        "thanks": 1
+      }
+    },
+    {
+      "when": {
+        "presentRelation": [
+          "good"
+        ]
+      },
+      "add": {
+        "greet": 2
+      }
+    },
+    {
+      "when": {
+        "presentRelation": [
+          "bad"
+        ]
+      },
+      "add": {
+        "request": 1
+      }
+    },
+    {
+      "when": {
+        "slot": [
+          "1",
+          "2"
+        ]
+      },
+      "add": {
+        "greet": 2
+      }
+    },
+    {
+      "when": {
+        "slot": [
+          "6",
+          "7"
+        ]
+      },
+      "add": {
+        "request": 1
+      }
+    },
+    {
+      "when": {
+        "doing": [
+          "drink",
+          "eat",
+          "chat"
+        ]
+      },
+      "add": {
+        "greet": 2,
+        "thanks": 1
+      }
+    },
+    {
+      "when": {
+        "recent": [
+          "gift",
+          "treat"
+        ]
+      },
+      "add": {
+        "thanks": 6
+      }
+    },
+    {
+      "when": {
+        "recent": [
+          "work",
+          "mission_done"
+        ]
+      },
+      "add": {
+        "mission_done": 3
+      }
+    },
+    {
+      "when": {
+        "recent": [
+          "mishap",
+          "mission_fail"
+        ]
+      },
+      "add": {
+        "mission_fail": 3
+      }
+    }
+  ]
+}

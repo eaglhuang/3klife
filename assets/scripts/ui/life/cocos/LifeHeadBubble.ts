@@ -4,7 +4,10 @@
  * 街上 overlay 開著時由 StreetQHeadProto 畫，這裡不重複畫（見 StreetBubbleEvents.shouldDrawFallbackBubble）。
  * 同一武將新泡泡取代舊的；LIFE_HEAD_BUBBLE_SEC 秒後移除。找不到節點時不畫（呼叫端已有 toast）。
  */
-import { Color, Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, sys, Tween, tween, UITransform } from 'cc';
+import { sunBeamDeviceTier } from '../../../core/systems/HallWeather';
+import type { CityEmote } from '../LifeCityQHeadModel';
+import { paintCityEmote } from './LifeCityEmoteArt';
 import { layoutBubble } from '../LifeTextLayout';
 import { BUBBLE_MARGIN, placeBubble } from '../LifeBubblePlace';
 import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
@@ -25,6 +28,18 @@ const MIN_W = 80;
 /** 每位武將目前掛著的泡泡（key＝武將 id），新的來了就先移除舊的 */
 const shown = new Map<string, Node>();
 
+/** 同畫面最多幾個泡泡；弱機（沿用大廳特效的效能分級）減半 */
+export function bubbleCap(): number {
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    const memoryGb: unknown = nav ? Reflect.get(nav, 'deviceMemory') : undefined;
+    const tier = sunBeamDeviceTier({
+        isMobile: sys?.isMobile === true,
+        memoryGb: typeof memoryGb === 'number' ? memoryGb : undefined,
+        cores: nav?.hardwareConcurrency,
+    });
+    return tier === 'off' ? 1 : 2; // off＝弱手機
+}
+
 /** zoom＝世界層目前的放大倍率（泡泡反向補償，字不跟著放大）；font＝依畫面大小定的固定字級 */
 export type ScaledView = BubbleView & { zoom?: number; font?: number };
 
@@ -38,6 +53,21 @@ export function setBubbleView(provider: (() => ScaledView) | null): void {
     if (!provider) painted.length = 0;
 }
 
+/** 泡泡掛在人身上：人走到畫面邊、或玩家滑街後，每幀把整個泡泡夾回可視範圍（說話的人還看得到時） */
+export function keepBubblesInView(): void {
+    const view = viewProvider?.();
+    if (!view) return;
+    for (const p of painted) {
+        if (!p.box.isValid || !p.anchor.isValid) continue;
+        const ax = p.anchor.position?.x ?? 0;
+        if (ax < view.l || ax > view.r) continue;
+        const self = p.anchor.scale?.x || 1;
+        const x = ax + p.box.position.x * self;
+        const nx = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN - p.rect.w, x));
+        if (Math.abs(nx - x) > 0.5) p.box.setPosition((nx - ax) / self, p.box.position.y, 0);
+    }
+}
+
 /** 泡泡最寬不超過畫面 */
 export function bubbleMaxWidth(maxW: number): number {
     const v: ScaledView = viewProvider?.() ?? NO_LIMIT;
@@ -49,6 +79,11 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
     for (let i = painted.length - 1; i >= 0; i--) {
         const p = painted[i];
         if (p.anchor === anchor || !p.box.isValid || !p.anchor.isValid) painted.splice(i, 1);
+    }
+    // 超過上限：收掉最舊的
+    while (painted.length >= bubbleCap()) {
+        const old = painted.shift()!;
+        if (old.box.isValid) { Tween.stopAllByTarget(old.box); old.box.destroy(); }
     }
     const ax = anchor.position?.x ?? 0;
     const ay = anchor.position?.y ?? 0;
@@ -89,6 +124,17 @@ export function hasLifeBubble(anchor: Node): boolean {
     return !!anchor.getChildByName?.(BUBBLE_NODE_NAME)?.isValid || !!anchor.getChildByName?.('LifeStoryBubble')?.isValid;
 }
 
+/** 收掉掛在 anchor 上的頭上泡泡與劇情泡泡 */
+export function removeLifeBubbles(anchor: Node): void {
+    for (const name of [BUBBLE_NODE_NAME, 'LifeStoryBubble']) {
+        const node = anchor.getChildByName?.(name);
+        if (!node?.isValid) continue;
+        Tween.stopAllByTarget(node);
+        node.removeFromParent();
+        node.destroy();
+    }
+}
+
 export function removeLifeHeadBubble(key: string): void {
     const old = shown.get(key);
     if (!old) return;
@@ -103,20 +149,33 @@ export function removeLifeHeadBubble(key: string): void {
  * @param key    武將 id，同 key 的舊泡泡會被取代
  * @param topY   泡泡底邊的 y（相對 anchor 原點，通常是頭高＋一點間距）
  */
-export function showLifeHeadBubble(anchor: Node | null, key: string, text: string, topY: number): void {
+export function showLifeHeadBubble(
+    anchor: Node | null, key: string, text: string, topY: number, emote?: CityEmote, onTap?: () => void,
+): void {
     if (!anchor || !anchor.isValid || !text) return;
     removeLifeHeadBubble(key);
 
     const font = Math.max(FONT_SIZE, viewProvider?.().font ?? FONT_SIZE);
-    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)));
-    const w = lay.w;
+    const iconW = emote ? Math.round(font * 1.6) : 0;
+    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)) - iconW);
+    const w = lay.w + iconW;
     const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE);
 
     const lb: Label = makeLabel(box, 'Text', font, TEXT);
     lb.lineHeight = lay.lineH;
     lb.string = lay.lines.join('\n');
-    fitLabel(lb, w, lay.h, PAD_X);
+    fitLabel(lb, lay.w, lay.h, PAD_X);
     lb.enableWrapText = true;
+    if (emote) {
+        lb.node.setPosition(iconW + PAD_X, 0, 0);
+        const icon = newUiNode('Emote', box);
+        icon.setPosition(PAD_X / 2 + iconW / 2, lay.h / 2, 0);
+        paintCityEmote(icon.addComponent(Graphics), emote, font * 0.6);
+    }
+    if (onTap) {
+        box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; onTap(); });
+    }
 
     shown.set(key, box);
     tween(box)

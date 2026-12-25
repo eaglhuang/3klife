@@ -47,6 +47,8 @@ export interface GeneralBloodlineProfileConfig {
 }
 // @spec-source → 見 docs/cross-reference-index.md
 import { Faction, TerrainType } from "../config/Constants";
+import type { InheritedUltimate } from '../systems/ChildUltimateAwaken';
+import { withInheritedUltimates } from '../systems/UltimateSlotUnlock';
 import type { HeroElement, HeroInitialRole } from './HeroBase';
 import type { AiLaneStrategy } from '../systems/AiProfiles';
 import type { AiDeployPreference } from '../systems/AiDeployTroopPick';
@@ -143,7 +145,7 @@ export class GeneralUnit {
     this.battlePrimarySkillId = config.battlePrimarySkillId ?? config.skillId ?? null;
     this.skillId = this.battlePrimarySkillId;
     this.tacticSlots = [...(config.tacticSlots ?? [])];
-    this.ultimateSlots = [...(config.ultimateSlots ?? [])];
+    this.ultimateSlots = withInheritedUltimates(config.ultimateSlots, config.inheritedUltimates);
     this.rebirthCount = config.rebirthCount;
     this.str = config.str ?? config.stats?.str ?? 0;
     this.int = config.int ?? config.stats?.int ?? 0;
@@ -465,6 +467,8 @@ export interface GeneralConfig {
   /** 戰法經驗值（戰法 id → 經驗）：轉蛋重複抽到已持有的戰法時累積（PROG-2-1168） */
   tacticExp?: Record<string, number>;
   ultimateSlots?: GeneralUltimateSlotConfig[];
+  /** 孩子傳承來的奧義（既有存檔欄位，ChildUltimateAwaken 寫入）；讀取時併進奧義欄位 */
+  inheritedUltimates?: InheritedUltimate[];
   /** 五階血脈傳承奧義的點亮狀態（PROG-2-0737）；缺欄位時讀取端以 normalizeUltimateState 補成初始值 */
   bloodlineUltimate?: { stageCap?: number; stageCurrent?: number };
   /** 升星累積的同名卡張數（裁決 11/09 第 8 題）；星級就是 bloodlineUltimate.stageCap */
