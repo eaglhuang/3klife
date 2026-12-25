@@ -1,5 +1,5 @@
 /**
- * YouthStarter.test.ts — PROG-2-9194 開局 14 歲投靠少年名將
+ * YouthStarter.test.ts — PROG-2-9194 開局 15 歲投靠少年名將
  *
  * 新開局有少年、無幼苗；第 1 年年末滿 15 歲；同名成年版判為重複卡；結業還原成年完整值。
  */
@@ -11,7 +11,7 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import {
-    buildStarterYouth, getStarterYouthConfig, isSameGeneralPerson, isYouthGeneral, promoteYouthToAdult, youthCanEnroll, youthRatioAt,
+    DEFAULT_STARTER_YOUTH_CONFIG, buildStarterYouth, getStarterYouthConfig, isSameGeneralPerson, isYouthGeneral, promoteYouthToAdult, youthCanEnroll, youthRatioAt,
 } from '../assets/scripts/core/services/StarterYouthService';
 
 const generals = JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
@@ -30,13 +30,23 @@ async function newGame(youthId?: string): Promise<{ session: GameSession; roster
 }
 
 export function createYouthStarterSuite(): TestSuite {
-    const suite = new TestSuite('YouthStarter (開局 14 歲少年名將 PROG-2-9194)');
+    const suite = new TestSuite('YouthStarter (開局 15 歲少年名將 PROG-2-9194)');
 
-    suite.test('新開局有一位 14 歲少年、沒有 4 歲幼苗，且不進血統樹', async () => {
+    suite.test('內建預設與 starter-youth-config.json 一致（開局年齡 15、可入學 15）', () => {
+        const data = JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data/starter-youth-config.json'), 'utf8')) as Record<string, unknown>;
+        assert.equals(data.age, DEFAULT_STARTER_YOUTH_CONFIG.age);
+        assert.equals(15, DEFAULT_STARTER_YOUTH_CONFIG.age);
+        assert.equals(data.enrollAge, DEFAULT_STARTER_YOUTH_CONFIG.enrollAge);
+        assert.equals(JSON.stringify(data.ageRatios), JSON.stringify(DEFAULT_STARTER_YOUTH_CONFIG.ageRatios));
+        assert.equals(JSON.stringify(data.candidates), JSON.stringify(DEFAULT_STARTER_YOUTH_CONFIG.candidates));
+    });
+
+    suite.test('新開局有一位 15 歲少年、沒有 4 歲幼苗，且不進血統樹', async () => {
         const { roster } = await newGame();
         const youths = roster.getAll().filter(g => isYouthGeneral(g));
         assert.equals(1, youths.length);
-        assert.equals(14, youths[0].age);
+        assert.equals(DEFAULT_STARTER_YOUTH_CONFIG.age, youths[0].age);
+        assert.equals(15, youths[0].age);
         assert.equals(undefined, roster.getAll().find(g => g.id === 'starter-royal-child'));
         const record = youths[0] as GeneralConfig & { fatherId?: string; motherId?: string };
         assert.equals(undefined, record.fatherId);
@@ -59,7 +69,7 @@ export function createYouthStarterSuite(): TestSuite {
         const adult = adultOf('zhao-yun');
         const snapshot = JSON.stringify(adult);
         const youth = buildStarterYouth(adult);
-        const ratio = youthRatioAt(14);
+        const ratio = youthRatioAt(youth.age);
         assert.equals(Math.round(adult.str! * ratio), youth.str);
         assert.equals(youth.str, youth.stats!.str);
         assert.isTrue(youth.str! < adult.str!);
@@ -67,15 +77,13 @@ export function createYouthStarterSuite(): TestSuite {
         assert.equals(snapshot, JSON.stringify(adult));
     });
 
-    suite.test('第 1 年年末（推進 4 季）少年滿 15 歲才可入學', async () => {
+    suite.test('開局即 15 歲可直接入學（enrollAge 15），推進 4 季後仍可入學', async () => {
         const { session, roster } = await newGame();
         const id = getStarterYouthConfig().defaultPickId;
-        assert.isTrue(!youthCanEnroll(roster.getAll().find(g => g.id === id)!));
-        for (let i = 0; i < 3; i++) await session.advanceSeason();
-        assert.isTrue(!youthCanEnroll(roster.getAll().find(g => g.id === id)!), '第 1 年第 4 季前未滿 15 歲');
-        await session.advanceSeason();
+        assert.isTrue(youthCanEnroll(roster.getAll().find(g => g.id === id)!), '開局 15 歲應可入學');
+        for (let i = 0; i < 4; i++) await session.advanceSeason();
         const grown = roster.getAll().find(g => g.id === id)!;
-        assert.equals(15, grown.age);
+        assert.isTrue((grown.age ?? 0) >= 15, '推進後年齡不應低於 15');
         assert.isTrue(youthCanEnroll(grown));
     });
 
