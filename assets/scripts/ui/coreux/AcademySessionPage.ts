@@ -29,6 +29,7 @@ import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
+import { markWidePage } from '../core/SelfRedrawingScreens';
 import { setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../../core/systems/ToastPlacement';
 
 /** 總開關：預設關 */
@@ -98,7 +99,11 @@ function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
     };
 }
 
-export function openAcademySessionPage(parent: Node, host: AcademySessionPageHost, enabled: boolean = ACADEMY_SESSION_COREUX_ON): UxPage | null {
+export function openAcademySessionPage(
+    parent: Node, host: AcademySessionPageHost, enabled: boolean = ACADEMY_SESSION_COREUX_ON,
+    /** 只有測試會換（cc 替身畫不出 UxPage） */
+    createPage: (...args: ConstructorParameters<typeof UxPage>) => UxPage = (...args) => new UxPage(...args),
+): UxPage | null {
     if (!enabled) return null;
 
     const fx = new SessionTrainFx();
@@ -307,7 +312,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         return screen;
     };
 
-    const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
+    const page: UxPage = createPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
         mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
         setAcademyMobileToastOn(mobileNow);
@@ -358,6 +363,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         host.onAct(action);
         page.render();
     });
+    // 開著時轉手機，大廳要跟著換設計尺寸，本頁才換得了版面；頁面開著期間大廳不重載，進度不丟
+    markWidePage(page.node);
     // 頁面被銷毀（暫離、結業、流程關頁）時收掉演出與動態
     page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); setAcademyMobileToastOn(false); });
     page.show();
