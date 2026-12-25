@@ -5,8 +5,8 @@
  * 決定三件事：要不要出手、用哪一計、被識破以外的應對（破解或將計就計）。
  * 能不能用、成不成功仍走 IntelWar／SchemePicker 的同一套規則，AI 沒有任何特權。
  *
- * AI 只看玩家也看得到的東西（天氣、地形、兵種、雙方主將智力）和自己的情報。
- * 輸入型別沒有軍師欄位：一旦把軍師算進去，從「敵方出不出手」就能猜出有沒有軍師。
+ * AI 只看天氣、地形、兵種、雙方主將智力、自己的情報，以及「以前交手看過」的對手軍師。
+ * 它不讀對手當下的軍師資料（不偷看）；自己的軍師也不算，否則從「出不出手」就能猜出有沒有軍師。
  */
 import tuningJson from '../../../../resources/data/intel-enemy-ai-tuning.json';
 import { loadIntelWarTuning, type IntelWarTuning, type SchemeId } from './IntelWarConfig';
@@ -29,6 +29,11 @@ export interface EnemyAiTuning {
     readonly styles: Readonly<Record<string, EnemyStyle>>;
 }
 
+/** 以前交手看到的對手軍師；strategistInt 為 null＝看過而且確定沒有軍師 */
+export interface ObservedOpponent {
+    readonly strategistInt: number | null;
+}
+
 /** AI 看得到的全部資料 */
 export interface EnemyAiView {
     readonly seed: number;
@@ -39,6 +44,16 @@ export interface EnemyAiView {
     readonly opponentCommanderInt: number;
     readonly ownIntel: number;
     readonly usage: SchemeUsage;
+    /** 沒交手看過就不給 */
+    readonly observedOpponent?: ObservedOpponent;
+}
+
+/** 估對手用計智力：看過就照看到的；沒看過假設對方軍師是世界中位數。一律和主將取高 */
+export function assumedOpponentInt(view: EnemyAiView): number {
+    const commander = requireStat('智力', view.opponentCommanderInt);
+    const seen = view.observedOpponent;
+    const strategist = seen === undefined ? view.world.median : seen.strategistInt;
+    return strategist === null ? commander : Math.max(commander, requireStat('智力', strategist));
 }
 
 export interface EnemyGambitPlan {
@@ -74,9 +89,13 @@ function styleOf(id: string | undefined, ai: EnemyAiTuning): EnemyStyle {
     return ai.styles[key];
 }
 
-/** 從完整戰場資料取出 AI 看得到的部分；軍師在這裡就丟掉了 */
-export function enemyAiViewOf(input: IntelWarInput, side: SideId): EnemyAiView {
+/**
+ * 從完整戰場資料取出 AI 看得到的部分；雙方當下的軍師在這裡就丟掉了。
+ * observed 必須來自以前的交手紀錄，不可從這一場的 input 抄。
+ */
+export function enemyAiViewOf(input: IntelWarInput, side: SideId, observed?: ObservedOpponent): EnemyAiView {
     return {
+        ...(observed ? { observedOpponent: { strategistInt: observed.strategistInt } } : {}),
         seed: input.seed,
         side,
         world: input.world,
@@ -100,13 +119,14 @@ export function planEnemyGambit(
     requireStat('情報', view.ownIntel);
     requireStat('世界智力基本值', view.world.base);
     requireStat('世界智力中位數', view.world.median);
+    const opponentInt = assumedOpponentInt(view);
     const rollOf = createIntelWarRoll(view.seed);
     const label = `${view.side}.${view.usage.used}.ai`;
-    const response: CounterResponse = counterRate(view.ownCommanderInt, view.opponentCommanderInt, tuning) >= style.turnMinRate ? 'turn' : 'break';
+    const response: CounterResponse = counterRate(view.ownCommanderInt, opponentInt, tuning) >= style.turnMinRate ? 'turn' : 'break';
 
-    // 每一計的價值＝效果倍率×估計成功率（只用主將估）
+    // 每一計的價值＝效果倍率×估計成功率
     const valued = listSchemes(view.side, view.field, view.ownIntel, view.usage.used, view.usage.spent, tuning).map((c) => {
-        const threshold = schemeThreshold(view.opponentCommanderInt, view.world, tuning, tuning.schemes[c.scheme].thresholdOffset);
+        const threshold = schemeThreshold(opponentInt, view.world, tuning, tuning.schemes[c.scheme].thresholdOffset);
         return { scheme: c.scheme, strength: c.strength * schemeSuccessRate(view.ownCommanderInt, threshold, tuning) };
     }).filter((c) => c.strength >= style.minValue);
     if (valued.length === 0 || rollOf(`${label}.hold`) < style.holdRate) return { scheme: 'none', response };
@@ -118,9 +138,9 @@ export function planEnemyGambit(
 /** 電腦控制 side、另一方用 opponent 指令，跑完一輪情報戰 */
 export function resolveAgainstEnemyAi(
     input: IntelWarInput, side: SideId, opponent: IntelWarCommand, styleId?: string,
-    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
+    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(), observed?: ObservedOpponent,
 ): { readonly commands: Readonly<Record<SideId, IntelWarCommand>>; readonly outcome: IntelWarOutcome } {
-    const plan = planEnemyGambit(enemyAiViewOf(input, side), styleId, tuning, ai);
+    const plan = planEnemyGambit(enemyAiViewOf(input, side, observed), styleId, tuning, ai);
     const commands = { [side]: plan, [otherSide(side)]: opponent } as Record<SideId, IntelWarCommand>;
     return { commands, outcome: resolveIntelWar(input, commands, tuning) };
 }
@@ -131,11 +151,11 @@ export function resolveAgainstEnemyAi(
  */
 export function enemyAiWarning(
     input: IntelWarInput, side: SideId, styleId?: string,
-    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(),
+    tuning: IntelWarTuning = loadIntelWarTuning(), ai: EnemyAiTuning = loadEnemyAiTuning(), observed?: ObservedOpponent,
 ): StrategistWarning {
     const viewer = otherSide(side);
     const intel = requireStat('情報', input[viewer].intel);
-    const plan = planEnemyGambit(enemyAiViewOf(input, side), styleId, tuning, ai);
+    const plan = planEnemyGambit(enemyAiViewOf(input, side, observed), styleId, tuning, ai);
     if (intel < tuning.warning.vagueIntel) return { code: 'intelwar.warn.unclear' };
     if (plan.scheme === 'none') return { code: 'intelwar.warn.noSign' };
     if (intel < tuning.warning.exactIntel) return { code: 'intelwar.warn.maybeScheme' };
