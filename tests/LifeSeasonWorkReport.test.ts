@@ -6,7 +6,6 @@ import { JOB_ZH, seasonWorkReportLines } from '../assets/scripts/core/life/work/
 import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from '../assets/scripts/core/life/work/WorkEvents';
 import translations from '../i18n-requests/life-work-events-1225.translations.json';
 import { GENERAL_WORK, type SeasonWorkLine } from '../assets/scripts/core/life/work/GeneralShift';
-import requests from '../i18n-requests/life-work-events-1225.json';
 import en from '../assets/resources/i18n/en.json';
 import ja from '../assets/resources/i18n/ja.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
@@ -63,12 +62,11 @@ export function createLifeSeasonWorkReportSuite(): TestSuite {
         const text = seasonWorkReportLines([{ ...line('a'), jobId: 'smith' }], 7, (id) => id, tr)[2];
         assert.isTrue(text.includes(pickWorkEvent(real.events, '打鐵', 'a', 7)!.title), text);
         const tl = translations.translations as unknown as Record<string, Record<string, string>>;
-        const pending = new Set(requests.requests.map((i) => i.key));
         for (const e of real.events) {
             for (const f of ['title', 'summary']) for (const lang of ['zh-CN', 'en', 'ja']) {
                 const key = `life.workevent.${e.id}.${f}`;
-                // 已翻的在主翻譯檔或翻譯檔，未翻的要在申請檔裡
-                assert.isTrue(!!tl[lang][key] || pending.has(key) || key in MAIN[lang], `${lang} ${e.id}.${f}`);
+                // 四語都要在主翻譯檔或翻譯檔裡（申請檔已併進主檔）
+                assert.isTrue(!!tl[lang][key] || key in MAIN[lang], `${lang} ${e.id}.${f}`);
             }
         }
     });
