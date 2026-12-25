@@ -47,6 +47,28 @@ export interface RewardNotice {
     affinity?: readonly RewardAffinity[];
     notes?: Partial<Record<RewardResource, RewardNote>>;
     items?: readonly RewardGoods[];
+    /** 選填評級（不傳不顯示）：大成功／還行／搞砸 */
+    grade?: RewardGrade;
+    /** 選填副標：呼叫端已翻好的一行台詞或小故事，畫面直接顯示、不再翻譯 */
+    subtitle?: string;
+}
+
+export type RewardGrade = 'great' | 'ok' | 'fail';
+
+const REWARD_GRADE: Readonly<Record<RewardGrade, RewardText>> = {
+    great: { key: 'ui.reward.grade.great', zhTW: '大成功' },
+    ok: { key: 'ui.reward.grade.ok', zhTW: '還行' },
+    fail: { key: 'ui.reward.grade.fail', zhTW: '搞砸' },
+};
+
+/** 評級要顯示的文字；沒有評級回 null */
+export function rewardGradeText(notice: RewardNotice): RewardText | null {
+    return notice.grade ? REWARD_GRADE[notice.grade] : null;
+}
+
+/** 副標原樣回傳（已翻好）；沒有副標回 null */
+export function rewardSubtitle(notice: RewardNotice): string | null {
+    return notice.subtitle ? notice.subtitle : null;
 }
 
 /** One row of the screen; only resource rows reach the top bar. A goods row's amount is its count. */
@@ -217,9 +239,17 @@ export function rewardNotice(
  * 打工領獎：工錢歸打工的武將本人，所以只列物品列，不動任何資源列（頂欄不加錢）。
  * 金額由呼叫端入帳（這裡只顯示）；金額不是正數回 null。
  */
-export function workWageNotice(generalId: string, name: string, wage: number): RewardNotice | null {
-    return rewardNotice('work', {}, [generalId], 'town', [], undefined,
+export function workWageNotice(
+    generalId: string, name: string, wage: number, extra: { grade?: RewardGrade; subtitle?: string } = {},
+): RewardNotice | null {
+    const notice = rewardNotice('work', {}, [generalId], 'town', [], undefined,
         [{ kind: 'product', nameKey: 'ui.reward.item.work_label', nameZh: '打工工錢', who: name, count: wage }]);
+    if (!notice) return null;
+    return {
+        ...notice,
+        ...(extra.grade ? { grade: extra.grade } : {}),
+        ...(extra.subtitle ? { subtitle: extra.subtitle } : {}),
+    };
 }
 
 export function mergeRewardNotices(a: RewardNotice, b: RewardNotice): RewardNotice {
