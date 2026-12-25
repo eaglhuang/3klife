@@ -6639,6 +6639,10 @@ export class GameSession implements AcademyRecordPort {
      * 要在實際結算前呼叫；成功後自動存檔。
      */
     public async spendQuickResolveUse(stage: QuickResolveStage | null | undefined, epochMs: number = Date.now(), duelActive = false): Promise<boolean> {
+        return this._actionLock.run('spendQuickResolveUse', () => this._spendQuickResolveUse(stage, epochMs, duelActive), false);
+    }
+
+    private async _spendQuickResolveUse(stage: QuickResolveStage | null | undefined, epochMs: number, duelActive: boolean): Promise<boolean> {
         if (!this.checkQuickResolve(stage, epochMs, duelActive).allowed) return false;
         const config = quickResolveConfig();
         const spend = spendQuickResolve(this._quickResolve.daily, loginDayOf(epochMs), config);
