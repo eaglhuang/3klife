@@ -3,7 +3,7 @@
  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import { Canvas, type Node } from 'cc';
+import { Canvas, type Node, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
@@ -139,6 +139,17 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         void mountSortieWidgets(ctx, sortie).then(() => { refreshSortieSetup(ctx); });
     };
     const refresh = (): void => { refreshSortieSetup(ctx); };
+    // 轉向途中畫布會先給一個暫時尺寸：等尺寸穩定後重套一次，字級照最後的畫面算
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+    const onResize = (): void => {
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { resizeTimer = null; refresh(); }, 400);
+    };
+    view.on('canvas-resize', onResize);
+    ctx.sessionEventUnsubscribers.push(() => {
+        view.off('canvas-resize', onResize);
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+    });
     const event = services().event;
     ctx.sessionEventUnsubscribers.push(
         event.on(GAME_SESSION_EVENTS.LeadGeneralChanged, refresh),
