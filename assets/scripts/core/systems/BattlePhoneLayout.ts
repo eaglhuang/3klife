@@ -70,7 +70,7 @@ function menuItemsOf(p: PhoneRect): Record<PhoneMenuId, PhoneRect> {
 
 function tutorialOf(p: PhoneRect): Pick<BattlePhoneLayout, 'tutorial' | 'tutorialNext' | 'tutorialFold'> {
     const foldX = p.x + p.w - 8 - 48;
-    return { tutorial: p, tutorialNext: rect(foldX - 8 - 84, p.y + 12, 84, 48), tutorialFold: rect(foldX, p.y + 12, 48, 48) };
+    return { tutorial: p, tutorialNext: rect(foldX - 8 - 84, p.y + (p.h - 48) / 2, 84, 48), tutorialFold: rect(foldX, p.y + (p.h - 48) / 2, 48, 48) };
 }
 
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
@@ -196,7 +196,8 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
         officerFaces: range(OFFICER_COUNT).map((i) => rect(l + 8 + (castW - 56) / 2 + i * step, officerPanel.y + 64, 56, 56)),
         officerCasts: range(OFFICER_COUNT).map((i) => rect(l + 8 + i * step, officerPanel.y + 142, castW, 48)),
         officerClose: rect(r - 56, officerPanel.y + 8, 48, 48),
-        ...tutorialOf(rect(l, boardTop + 4, span, 72)),
+        // 直拿教學卡放在鼓舞條與部將列的位置，不蓋住戰場前線；長句往上長
+        ...tutorialOf(rect(l, spY, span, 80)),
     };
 }
 
@@ -209,7 +210,7 @@ export const PHONE_TUTORIAL_LINE = 17;
 
 /**
  * 教學卡：短句文字在左、鈕在右（固定高 72）；長句改成文字滿寬在上、鈕在下，卡片往下長，
- * 最多到戰場範圍的一半高，再長就由文字框縮字。
+ * 最多到戰場範圍的一半高，再長就由文字框縮字。直拿的卡在戰場下方，改成下緣不動、往上長。
  */
 export function phoneTutorialPlan(layout: BattlePhoneLayout, chars: number): { card: PhoneRect; text: PhoneRect; next: PhoneRect; fold: PhoneRect } {
     const t = layout.tutorial;
@@ -221,10 +222,12 @@ export function phoneTutorialPlan(layout: BattlePhoneLayout, chars: number): { c
     const textW = t.w - 24;
     const maxText = layout.board.h / 2 - 72;
     const textH = Math.min(lines(textW) * PHONE_TUTORIAL_LINE + 4, maxText);
-    const btnY = t.y + 8 + textH + 6;
+    const cardH = 8 + textH + 6 + 48 + 8;
+    const top = layout.orientation === 'portrait' ? t.y + t.h - cardH : t.y;
+    const btnY = top + 8 + textH + 6;
     return {
-        card: rect(t.x, t.y, t.w, 8 + textH + 6 + 48 + 8),
-        text: rect(t.x + 12, t.y + 8, textW, textH),
+        card: rect(t.x, top, t.w, cardH),
+        text: rect(t.x + 12, top + 8, textW, textH),
         next: { ...layout.tutorialNext, y: btnY },
         fold: { ...layout.tutorialFold, y: btnY },
     };

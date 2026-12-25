@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "battle.guide.step.deploy_portrait",
+      "zhTW": "① 從下方選兵種卡，點第3路的綠色格部署。左右拖曳可看整個戰場。",
+      "screen": "battle",
+      "maxWidth": 40,
+      "note": "首戰教學第一步，手機直拿專用；卡在下方、戰場可左右拖"
+    }
+  ]
+}

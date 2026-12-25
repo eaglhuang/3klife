@@ -22,6 +22,8 @@ import {
     BattleButtonTheme,
     BattleButtonVariant,
     BattleButtonVisual,
+    captionWidth,
+    centeredIconRow,
     DEFAULT_BATTLE_BUTTON_THEME,
     mergeBattleButtonTheme,
     parseHexColor,
@@ -263,10 +265,11 @@ export class BattleButtonStyle extends Component {
             capY = cy - ph * 0.27;
             capH = fontSize + 6;
         } else if (layout === 'left') {
-            iconX = px + 12 + iconSize / 2;
-            const textLeft = px + 12 + iconSize + 8;
-            capX = (textLeft + px + pw - 8) / 2;
-            capW = px + pw - 8 - textLeft;
+            // 圖示與字合成一組放正中，字才不會偏右
+            const row = centeredIconRow(pw, iconSize, captionWidth(this._label?.string ?? '', fontSize));
+            iconX = cx + row.iconX;
+            capX = cx + row.textX;
+            capW = row.textW;
         } else if (layout === 'center') {
             // 只有圖示：落在可視底板正中
         } else if (layout === 'corner') {
