@@ -33,8 +33,8 @@ class FakeWallet implements WalletAuthority {
 
 interface Rig { session: GameSession; api: ReturnType<typeof createLocalApi>['api']; }
 
-function makeRig(): Rig {
-    const store = new PlayerSaveService(new MemoryStorageAdapter());
+function makeRig(adapter: MemoryStorageAdapter = new MemoryStorageAdapter()): Rig {
+    const store = new PlayerSaveService(adapter);
     const bundle = createLocalApi(store, { now: () => 1_000 });
     const session = new GameSession();
     session.setRosterStore(new InMemoryRosterStore([]));
@@ -162,6 +162,44 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
         const again = await rig.session.buyMarketListing('npc:1');
         assert.equals('already-settled', (again as { reason: string }).reason);
         assert.equals(2, await countOf(rig));
+    });
+
+    suite.test('下架：分季拆單只退未成交筆（掛出＝已售＋退回），連按只退一次，讀檔後仍守恆', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const rig = makeRig(adapter);
+        await stock(rig, 25);
+        const listed = await rig.session.listPlayerGoods(GOOD_ID, 25, 30);
+        assert.equals(true, listed.ok);
+        rig.session.splitBoardPlayerLots();
+        const lots = rig.session.marketListings;
+        assert.equals(3, lots.length);
+        rig.session.settleBoardListings([{ listingId: lots[0].id, buyerId: 'gen_x', season: 0 }]);
+        const sold = lots[0].count;
+        const [a, b] = await Promise.all([rig.session.delistPlayerGoods(lots[1].id), rig.session.delistPlayerGoods(lots[2].id)]);
+        assert.equals(true, a.ok);
+        assert.equals(false, b.ok);
+        assert.equals(25, sold + await countOf(rig));
+        assert.equals(false, (await rig.session.delistPlayerGoods(lots[1].id)).ok);
+        assert.equals('already-settled', (await rig.session.delistPlayerGoods(lots[0].id) as { reason: string }).reason);
+        assert.equals(25 - sold, await countOf(rig));
+
+        await rig.session.save();
+        const loaded = makeRig(adapter);
+        assert.isTrue(await loaded.session.load());
+        const left = loaded.session.marketListings;
+        assert.equals(1, left.length);
+        assert.equals(25, left[0].count + await countOf(loaded));
+        assert.equals(false, (await loaded.session.delistPlayerGoods(lots[1].id)).ok);
+        assert.equals(25 - sold, await countOf(loaded));
+    });
+
+    suite.test('下架：他人掛單與不存在的掛單不退貨、不改看板', async () => {
+        const rig = makeRig();
+        inject(rig.session, null, [{ ...OTHER }]);
+        assert.equals('not-yours', (await rig.session.delistPlayerGoods('npc:1') as { reason: string }).reason);
+        assert.equals('not-found', (await rig.session.delistPlayerGoods('player:9:9') as { reason: string }).reason);
+        assert.equals(1, rig.session.marketListings.length);
+        assert.equals(0, await countOf(rig));
     });
 
     return suite;

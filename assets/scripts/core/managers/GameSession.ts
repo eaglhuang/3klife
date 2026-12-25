@@ -454,7 +454,7 @@ import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guard
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
 import { planMerchantListings, type NpcMerchantConfig, type NpcMerchantGood } from '../economy/NpcMerchantListing';
 import npcMerchantData from '../../../resources/data/npc-merchant-listings.json';
-import { planPlayerListing, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse } from '../economy/PlayerMarketListing';
+import { planPlayerListing, planPlayerDelist, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse } from '../economy/PlayerMarketListing';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
 import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
@@ -9666,6 +9666,25 @@ export class GameSession implements AcademyRecordPort {
         this._marketListings = appendListingsUnique(this._marketListings, [plan.listing]).listings;
         await this._autoSaveAfterTallyChange();
         return { ok: true, listingId };
+    }
+
+    /**
+     * 玩家下架寄售：未成交的貨（含分季拆出的筆）退回庫房，不收費。
+     * 先同步移出掛單表再入庫，重複呼叫只退一次；入庫失敗把掛單放回。
+     */
+    public async delistPlayerGoods(listingId: string): Promise<{ ok: true; count: number } | { ok: false; reason: PlayerDelistRefuse | 'no-api' | 'grant-failed' }> {
+        const api = this._itemApi;
+        if (!api) return { ok: false, reason: 'no-api' };
+        const plan = planPlayerDelist(this._marketListings, listingId);
+        if (plan.ok === false) return { ok: false, reason: plan.reason };
+        this._marketListings = plan.listings;
+        const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'REFUND' });
+        if (granted.ok !== true) {
+            this._marketListings = appendListingsUnique(this._marketListings, plan.removed).listings;
+            return { ok: false, reason: 'grant-failed' };
+        }
+        await this._autoSaveAfterTallyChange();
+        return { ok: true, count: plan.count };
     }
 
     /** 本季玩家寄售還能成交的件數（武將與 NPC 買家合計）；寄售畫面顯示用。 */

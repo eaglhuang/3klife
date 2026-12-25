@@ -51,8 +51,9 @@ export function buildListingBoardScreen(
     params: MarketListingBoardParams,
     t: ListingBoardTranslate,
     visibleRows: number = Number.POSITIVE_INFINITY,
+    pinnedSellerId?: string,
 ): ListingBoardScreenView {
-    const full = buildMarketListingBoard(result.listings ?? [], labels, params);
+    const full = buildMarketListingBoard(result.listings ?? [], labels, params, pinnedSellerId);
     const rows = full.rows.slice(0, visibleRows);
     const view: ListingBoardView = { rows, openCount: full.openCount, hiddenCount: full.openCount - rows.length };
     const summaryText = buildSeasonSummaryText(result.settled ?? [], result.season ?? 0, t);

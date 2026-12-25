@@ -52,6 +52,40 @@ export function planPlayerListing(input: PlayerListInput): PlayerListResult {
     return { ok: true, listing: created.listing };
 }
 
+export type PlayerDelistRefuse = 'not-found' | 'not-yours' | 'already-settled';
+
+export type PlayerDelistResult =
+    | { ok: true; listings: MarketListing[]; removed: MarketListing[]; itemId: string; count: number }
+    | { ok: false; reason: PlayerDelistRefuse };
+
+/** 分季拆單的原掛單 id（去掉 ~n）。 */
+export function listingRootId(id: string): string {
+    return id.split('~')[0];
+}
+
+/**
+ * 玩家下架：同一次上架（含分季拆出的 ~n）的未成交筆全部移除，退回件數＝這些筆的件數和。
+ * 已成交的筆保留不退。不收費、不動府庫。
+ */
+export function planPlayerDelist(listings: readonly MarketListing[], listingId: string): PlayerDelistResult {
+    const target = listings.find((l) => l.id === listingId);
+    if (!target) return { ok: false, reason: 'not-found' };
+    if (target.sellerId !== PLAYER_SELLER_ID) return { ok: false, reason: 'not-yours' };
+    if (target.settledAt !== null || target.buyerId !== null) return { ok: false, reason: 'already-settled' };
+    const root = listingRootId(target.id);
+    const inLot = (l: MarketListing): boolean => l.sellerId === PLAYER_SELLER_ID && l.settledAt === null && l.buyerId === null
+        && listingRootId(l.id) === root && l.itemId === target.itemId
+        && l.createdSeason === target.createdSeason && l.unitPriceGold === target.unitPriceGold;
+    const removed = listings.filter(inLot);
+    return {
+        ok: true,
+        listings: listings.filter((l) => !inLot(l)),
+        removed,
+        itemId: target.itemId,
+        count: removed.reduce((sum, l) => sum + l.count, 0),
+    };
+}
+
 export type PlayerBuyRefuse =
     | 'not-found'
     | 'already-settled'
