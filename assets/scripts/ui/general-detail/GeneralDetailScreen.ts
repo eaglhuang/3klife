@@ -37,7 +37,7 @@ import {
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
-import { LINEAGE_PACE } from './GeneralDetailLayout';
+import { LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from './GeneralDetailLayout';
 import { services } from '../../core/managers/ServiceLoader';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
 import { spiritSlotActions, type SpiritSlotAction, type SpiritSlotState } from '../../core/systems/BloodlineRightPanelLayout';
@@ -1081,10 +1081,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const value = !state.occupied ? t('spirit_none') : state.isMain ? t('spirit_main') : t('spirit_on');
         this._fact('spirit', { label: t('spirit_head'), value }, { x, y, w, h: P.spiritRowH });
         const plan = spiritSlotActions(state);
+        const shown = plan.actions.filter(({ action }) => SPIRIT_VISIBLE_ACTIONS.includes(action));
         const gap = 8;
-        const bw = (w - gap * (plan.actions.length - 1)) / plan.actions.length;
+        const bw = (w - gap * (shown.length - 1)) / shown.length;
         const by = y + P.spiritRowH + P.spiritRowGap;
-        plan.actions.forEach(({ action, enabled }, i) => {
+        shown.forEach(({ action, enabled }, i) => {
             this._button(`spirit_${action}`, { x: x + i * (bw + gap), y: by, w: bw, h: P.buttonH }, {
                 label: t(SPIRIT_BUTTON_TEXT[action]),
                 size: 28,
