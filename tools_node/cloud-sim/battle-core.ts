@@ -226,6 +226,13 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const onEnd = (p: any): void => { ended = p.result; cause = p.cause ?? ''; };
     svc.event.on(EVENT_NAMES.BattleEnded, onEnd);
     try {
+        // SIMTROOP='shield.attack=25,infantry.attack=30'：只在模擬覆寫兵種數值（雙方都套用）
+        for (const item of (process.env.SIMTROOP ?? '').split(',').filter(Boolean)) {
+            const [path, v] = item.split('='); const [t, key] = path.split('.');
+            const sp = (ctrl as any).unitSpawner;
+            if (!sp.troopData[t]) throw new Error(`SIMTROOP 兵種不存在：${t}`);
+            sp.setTroopData({ ...sp.troopData, [t]: { ...sp.troopData[t], [key]: Number(v) } });
+        }
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
         ctrl.configureAiDifficulty(official ? official.difficulty : entry);
