@@ -7256,7 +7256,8 @@ export class GameSession implements AcademyRecordPort {
     /** 指派武將到內政任務格（GOV-04）；被拒絕時不改動狀態。 */
     public assignGovernor(task: string, generalUid: string, maxSlots: number = this.maxTaskSlots): GovernanceResult {
         const general = this._roster.getAll().find((g) => g.id === generalUid);
-        if (!general || isCaptive(general)) return { ok: false, reason: 'invalid-general', assignments: this.governanceAssignments };
+        // 退隱轉教官卡的人還在名冊裡，但不能再當主事
+        if (!general || isCaptive(general) || (general as { isMentorCard?: boolean }).isMentorCard) return { ok: false, reason: 'invalid-general', assignments: this.governanceAssignments };
         // 占用矩陣：學府修業、教官指派擋太守；哺乳、待產放行（PROG-2-9482）
         if (this._assignBlocked(generalUid, 'gov')) return { ok: false, reason: 'occupied', assignments: this.governanceAssignments };
         // SPI-13 Q51：未滿 15 歲只能做低效內政
@@ -7340,7 +7341,7 @@ export class GameSession implements AcademyRecordPort {
     private _fillAutoGovernance(): number {
         const candidates = this._roster.getAll()
             // 自動治理不派幼兒（Q51 只許低效內政，留給玩家手動指派）
-            .filter((general) => general.status !== 'dead' && !isCaptive(general) && !this._assignBlocked(general.id, 'gov') && !(typeof general.age === 'number' && general.age < CHILD_ASSIGNMENT_AGE))
+            .filter((general) => general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard && !isCaptive(general) && !this._assignBlocked(general.id, 'gov') && !(typeof general.age === 'number' && general.age < CHILD_ASSIGNMENT_AGE))
             .map((general) => ({ id: general.id, stats: this.domesticStatsOf(general) }));
         const picks = planAutoGovernance(candidates, (task) => this._governance.find((a) => a.task === task)?.generalUid ?? null);
         let filled = 0;
@@ -9122,7 +9123,7 @@ export class GameSession implements AcademyRecordPort {
         const forcedRetirements = await this._forceRetireOverAge();
         this._settleLifeBondBirths(advance.current.totalSeasonsElapsed); // 生活圈結親生子（不靠進街）；存檔併入本次換季結尾那一次
         // 陣亡或退休的武將不再佔著內政任務格
-        this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead'));
+        this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard));
         if (this._autoGovernance) this._fillAutoGovernance();
         if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead')) this._magistrateUid = null;
         this._recordSoulFragmentsFor(beforeRoster, agingEvents);
