@@ -14,6 +14,7 @@ import type { TradeGeneral, TradeGoodRef, TradeCityProfile, TradeDecisionParams 
 import { parseEconomyWalletParams } from '../../core/economy/EconomyWalletModel';
 import { runMarketTradeSlot } from '../../core/economy/MarketTradeTick';
 import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+import { parseNpcMarketBuyParams, playerUnitsLeft } from '../../core/economy/NpcMarketBuyer';
 import { parseSeasonalPriceConfig } from '../../core/economy/SeasonalPriceDrift';
 import { createStreetPraiseState } from '../../core/dialogue/StreetPraise';
 import type { StreetPraiseData, StreetPraiseGender, StreetPraiseState } from '../../core/dialogue/StreetPraise';
@@ -25,10 +26,12 @@ import rawCities from '../../../resources/data/city-profiles.provisional.json';
 import rawGoods from '../../../resources/data/market-goods-provisional.json';
 import rawPraise from '../../../resources/data/street-praise-lines.json';
 import rawDrift from '../../../resources/data/seasonal-price-drift.provisional.json';
+import rawNpcBuy from '../../../resources/data/npc-market-buyer.provisional.json';
 
 const TRADE_PARAMS: TradeDecisionParams = parseTradeDecisionParams(rawTradeParams);
 const WALLET = parseEconomyWalletParams(rawWallet);
 const DRIFT = parseSeasonalPriceConfig(rawDrift);
+const NPC_BUY = parseNpcMarketBuyParams(rawNpcBuy);
 const CITY_PROFILES: CityProfile[] = (() => {
     const parsed = parseCityProfileFile(rawCities);
     return parsed.ok ? parsed.cities : [];
@@ -131,6 +134,7 @@ export function runLifeMarketSlot(input: {
         treasuryShare: WALLET.saleTreasuryShare,
         taxRate: WALLET.marketTaxRate,
         priceDrift: { config: DRIFT, cityId: city.cityId },
+        playerUnitsLeft: playerUnitsLeft(board, input.season, NPC_BUY),
         rng: createSeededRng(`market|${input.season}|${input.slotSeq}`),
     });
     if (out.report.bought + out.report.listed > 0) {
