@@ -2465,7 +2465,7 @@ export class LifeProtoScene extends Component {
         this.workBtn.active = false;
         onTapButton(this.workBtn, () => this.onWorkTap());
         MaterialPlate.attach(this.workBtn, { material: 'porcelain', kind: 'sub' });
-        MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main' });
+        MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main', keep: ['Icon'] });
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
         this.relayout();
         this.refreshFindButton();
