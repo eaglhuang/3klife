@@ -319,7 +319,7 @@ let moreMenu: SortieMoreMenu | null = null;
 
 const PICK_SORT_TEXTS: Readonly<Record<SortiePickSort, readonly [string, string]>> = {
     recommend: ['sortie.pick.sort.recommend', '排序：推薦'],
-    power: ['sortie.pick.sort.power', '排序：戰力'],
+    power: ['sortie.pick.sort.power', '排序：能力高'],
     rank: ['sortie.pick.sort.rank', '排序：官階'],
 };
 const PICK_TEXTS: Readonly<Record<SortiePickRole, { title: [string, string]; hint: [string, string] }>> = {
