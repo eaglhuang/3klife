@@ -6,7 +6,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     layoutMaterialSprite, materialForScreenHost, MaterialKind, MaterialScopeNode, MaterialTable, MaterialTreeNode,
-    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt
+    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, detailWindowLayout, DETAIL_WINDOW
 } from '../assets/scripts/ui/core/MaterialPlateLogic';
 
 const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate', 'panel'];
@@ -106,6 +106,19 @@ export function createMaterialPlateLogicSuite(): TestSuite {
         assert.isTrue(titan.slots?.plate === undefined);
         assert.equals('ui/porcelain/panel_atlas/spriteFrame', titan.regions?.plate?.atlas ?? '');
         assert.equals('#FFF1C8', titan.inks.plate?.color ?? '');
+    });
+
+    suite.test('detail window: follows the body, keeps corners free, long body stays inside', () => {
+        const short = detailWindowLayout(60, 1920, 0.38);
+        assert.equals(DETAIL_WINDOW.minHeight, short.height);
+        assert.equals(53, short.keep);
+        assert.isTrue(short.closeX + DETAIL_WINDOW.closeArt / 2 <= DETAIL_WINDOW.width / 2 - short.keep, 'close clear of fret');
+        assert.isTrue(short.titleWidth / 2 < short.closeX - DETAIL_WINDOW.closeArt / 2, 'title clear of close');
+        const mid = detailWindowLayout(400, 1920, 0.38);
+        assert.isTrue(mid.height > short.height && mid.bodyHeight === 400);
+        const long = detailWindowLayout(3000, 1920, 0.38);
+        assert.equals(1800, long.height);
+        assert.isTrue(long.bodyTop - long.bodyHeight >= -long.height / 2 + long.keep, 'body inside');
     });
 
     return suite;
