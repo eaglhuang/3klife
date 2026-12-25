@@ -7,6 +7,7 @@
  * 用法（要在固定的遊戲版本上跑）：
  *   node tools_node/cloud-sim/sim.js --script tools_node/cloud-sim/timeup.ts [--n 每格場數] [--workers 4] [--real] [--out 檔]
  */
+import { computeSortiePoolMax, getFieldDeployTroopCost } from '../../assets/scripts/core/systems/SortieDeploy';
 import { spawn } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -72,12 +73,17 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         if (!unlimited && !flag('late') && !arg('citycap', '') && !arg('inf', '')) assertOfficialStart(ctrl, { sortie: real, player: { id: cfg.id, unit: pg }, enemy: { id: cfg.id, unit: eg }, enemyScale: 1 });
         const freeLanes = (depth: number, taken: Set<number>): number[] => Array.from({ length: GAME_CONFIG.GRID_LANES }, (_, i) => i).filter((l) => !ctrl.state.getCell(l, depth)?.occupantId && !c.combatResolver.isCellMovementBlocked(l, depth) && !taken.has(l));
         const pick = (l: number[]): number => l[Math.floor(rand() * l.length)];
+        // --epool N：敵方也套用出征軍勢上限（min(帶兵上限, N, 關卡上限)，每隊扣和玩家相同的兵數）
+        const epoolArg = Number(arg('epool', '0'));
+        let ePool = epoolArg ? computeSortiePoolMax(computeCommandCapacity({ lea: eg.lea, generalRank: 0 }), epoolArg) : Infinity;
+        const eCost = epoolArg ? getFieldDeployTroopCost(want[1]) : 0;
         c.enemyAi.decideDeploy = (_s: unknown, food: number, count: number) => {
             const taken = new Set<number>(); const res: Array<{ type: TroopType; lane: number }> = [];
             let left = food;
             for (let i = 0; i < count; i += 1) {
                 const open = freeLanes(GAME_CONFIG.GRID_DEPTH - 1, taken);
-                if (!open.length || left < TROOP_DEPLOY_COST[want[1]]) break;
+                if (!open.length || left < TROOP_DEPLOY_COST[want[1]] || ePool < eCost) break;
+                ePool -= eCost;
                 const lane = pick(open); taken.add(lane); left -= TROOP_DEPLOY_COST[want[1]]; res.push({ type: want[1], lane });
             }
             return res;
@@ -158,7 +164,7 @@ async function play(rule: (typeof RULES)[number], a: number, b: number, k: numbe
         const snap: Snap = { eLost: lost(ge), pLost: lost(gp), pFront: Math.max(0, ...pp), eFront: Math.max(0, ...ep), pAvg: mean(pp), eAvg: mean(ep),
             pHp: P.reduce((t, u) => t + u.currentHp, 0), eHp: E.reduce((t, u) => t + u.currentHp, 0),
             cav: cavSide.length, held: cavSide.filter((u) => findPikeInterceptor(u, foes) !== null).length };
-        return { a, b, k, w: res === 'player-win' ? 1 : 0, c: cause || 'none', snap, hits, lastHit, stops, dP, dE, v: violations, reflects, sAtk: [...ctrl.state.units.values()].find((u: any) => u.type === TroopType.Shield && !u.id.includes('general'))?.attack ?? null };
+        return { a, b, k, t: Math.min(turn, rule.limit), w: res === 'player-win' ? 1 : 0, c: cause || 'none', snap, hits, lastHit, stops, dP, dE, v: violations, reflects, sAtk: [...ctrl.state.units.values()].find((u: any) => u.type === TroopType.Shield && !u.id.includes('general'))?.attack ?? null };
     } finally {
         svc.event.off(EVENT_NAMES.BattleEnded, onEnd); svc.event.off(EVENT_NAMES.GeneralSkillUsed, onSkill);
     }
