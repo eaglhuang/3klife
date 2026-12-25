@@ -20,8 +20,6 @@ const CELL_GAP = 8;
 const AVATAR_SIZE = 72;
 const GRAY = new Color(110, 110, 110, 255);
 const WHITE = new Color(255, 255, 255, 255);
-/** 頭像列墊在白大理石上，名字用深色 */
-const NAME_COLOR = new Color(44, 38, 34, 255);
 const NEW_COLOR = new Color(229, 71, 47, 255);
 /** 拖曳超過這個距離才算捲動，否則視為點擊 */
 const TAP_SLOP = 8;
@@ -211,7 +209,6 @@ export class SortieRosterStrip {
 
         const fm = stripCellMetrics(peekOrientation());
         const name = this._label(root, 'Name', fm.name, 0, NAME_Y);
-        name.color = NAME_COLOR;
         const badge = this._label(root, 'New', fm.badge, -CELL_WIDTH / 2 + 18, CELL_HEIGHT / 2 - 12);
         const reason = this._label(root, 'Reason', fm.reason, 0, AVATAR_Y - AVATAR_SIZE / 2 + fm.reason / 2 + 2);
         reason.overflow = Label.Overflow.SHRINK;

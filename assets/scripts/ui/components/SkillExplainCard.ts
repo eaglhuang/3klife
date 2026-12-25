@@ -10,8 +10,7 @@ import { battleTr } from '../../core/managers/BattleTr';
 import { services } from '../../core/managers/ServiceLoader';
 import type { ExplainText, RangeCell, RangeDiagram, RangeRole, RangeUnit, SkillExplain } from '../../core/systems/SkillExplain';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
-import { dressMarblePanel } from '../core/MarblePanelSkin';
-import { dressPremiumPlate } from '../core/PremiumPageSkin';
+import { dressPremiumFrame, dressPremiumPlate } from '../core/PremiumPageSkin';
 import { explainCardLayout, projectBoard, type BoardProjection, type ExplainCardLayout, type ExplainRect } from '../core/SkillExplainLayout';
 
 export interface SkillExplainContent {
@@ -35,17 +34,15 @@ const ROLE_COLOR: Readonly<Record<RangeRole, Color>> = {
     hit: new Color(255, 224, 40, 255),
     affect: new Color(96, 226, 190, 255),
 };
+const CARD_FILL = new Color(15, 40, 98, 245);
 const WELL_FILL = new Color(9, 23, 60, 255);
 const OWN_CELL = [new Color(44, 74, 134, 255), new Color(52, 84, 146, 255)];
 const FOE_CELL = [new Color(58, 62, 104, 255), new Color(66, 70, 114, 255)];
 const GRID_LINE = new Color(150, 176, 220, 90);
 const MARK_LINE = new Color(255, 255, 255, 230);
 const EDGE_COLOR = new Color(92, 78, 56, 255);
-/** 大理石底上的深金標題、墨色內文；深色小框裡用亮金 */
-const TITLE = new Color(122, 77, 16, 255);
-const INK = new Color(44, 38, 34, 255);
 const GOLD = new Color(255, 226, 150, 255);
-const SOFT = new Color(255, 246, 222, 255);
+const SOFT = new Color(232, 240, 255, 255);
 const OUTLINE = new Color(8, 20, 54, 255);
 
 const say = (text: ExplainText): string => battleTr(text.key, text.zh, ...(text.args ?? []));
@@ -104,10 +101,11 @@ export class SkillExplainCard {
         this.node.getComponent(UITransform)!.setContentSize(this._width, this._height);
         const others = tabs.filter((id) => id !== this._tab);
         const layout = explainCardLayout(this._width, this._height, others.length);
-        if (this._tab === 'reason') this._text('Reason', layout.body, content.reason ?? '', layout.font.line, INK);
+        this._panel({ x: 0, y: 0, w: this._width, h: this._height }, CARD_FILL, 26);
+        if (this._tab === 'reason') this._text('Reason', layout.body, content.reason ?? '', layout.font.line, SOFT);
         else this._skill(content[this._tab]!, content.generalId, layout);
         others.forEach((id, i) => { this._tabButton(id, layout.tabs[i], layout.font.tab); });
-        void dressMarblePanel(this.node);
+        void dressPremiumFrame(this.node);
     }
 
     private _skill(skill: SkillExplain, generalId: string, layout: ExplainCardLayout): void {
@@ -115,8 +113,8 @@ export class SkillExplainCard {
         this._panel(board, WELL_FILL, 18);
         this._board(skill.diagram, board, generalId);
         this._legend(skill.diagram, layout.legend, font.legend);
-        this._text('SkillName', layout.title, layout.compact ? skill.name : `${say(TAB_TEXT[skill.kind])}・${skill.name}`, font.title, TITLE, true);
-        this._text('SkillLine', layout.line, skill.line, font.line, INK);
+        this._text('SkillName', layout.title, layout.compact ? skill.name : `${say(TAB_TEXT[skill.kind])}・${skill.name}`, font.title, GOLD, true);
+        this._text('SkillLine', layout.line, skill.line, font.line, SOFT);
         this._chip('Power', layout.power, layout.compact ? say(skill.power) : `${say({ key: 'battle.explain.power.label', zh: '威力' })} ${say(skill.power)}`, font.chip);
         this._chip('Cost', layout.cost, say(skill.cost), font.chip);
     }
@@ -203,7 +201,7 @@ export class SkillExplainCard {
             const [left, top] = this._xy({ x, y: box.y + (box.h - dot) / 2 });
             g.fillColor = ROLE_COLOR[role]; g.strokeColor = MARK_LINE; g.lineWidth = 2;
             g.roundRect(left, top - dot, dot, dot, 6); g.fill(); g.stroke();
-            this._text(`Legend_${role}`, { x: x + dot + 8, y: box.y, w: step - dot - 16, h: box.h }, say(diagram.legend[role]!), font, INK);
+            this._text(`Legend_${role}`, { x: x + dot + 8, y: box.y, w: step - dot - 16, h: box.h }, say(diagram.legend[role]!), font, SOFT);
         });
     }
 

@@ -61,16 +61,6 @@ export interface SortieSetupView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
-    /** 主將名字與四維（圖示列用）；沒有主將就沒有 */
-    lead?: SortieLeadStats;
-}
-
-export interface SortieLeadStats {
-    name: string;
-    lea: string;
-    str: string;
-    int: string;
-    pol: string;
 }
 
 /** 虎符卡目錄的一筆（推薦與卡組槽顯示用） */
@@ -321,7 +311,7 @@ export class SortieSetupController {
             recommendReasonLabel: this._reasonLines.length > 0 ? this._reasonLines.join('\n') : t('sortie.recommend.hint'),
             savePresetLabel: t('sortie.preset.save'),
             applyPresetLabel: t('sortie.preset.apply'),
-            confirmSortieLabel: this._tr('sortie.go', '出戰'),
+            confirmSortieLabel: t('sortie.confirm'),
             sceneGambitToggleLabel: '',
         };
         this._deckSlotTexts(texts);
@@ -431,9 +421,7 @@ export class SortieSetupController {
         enabled.btnClearDeputy = summary.deputy !== null;
         enabled.btnSavePreset = this._deps.presets !== undefined;
         enabled.btnApplyPreset = this._deps.presets !== undefined && this._deps.presets.get()[commander.id] !== undefined;
-        const power = (stat: 'lea' | 'str' | 'int' | 'pol') => powerStatDisplay(commander, stat, t) ?? '0';
-        const lead = { name: commander.name, lea: power('lea'), str: power('str'), int: power('int'), pol: power('pol') };
-        return { commanderId: commander.id, texts, actives, enabled, lead };
+        return { commanderId: commander.id, texts, actives, enabled };
     }
 
     /** 羈絆士氣提示（開關關閉、無加成時 visible=false）；名單與 BattleSceneLoader.configureBondMorale 相同 */
