@@ -4,9 +4,10 @@
  * 鎖住：當季成交摘要只計本季成交、空狀態與超量文案、列文字組裝、可見列上限不丟資料。
  * 獨立執行：npx ts-node --project tsconfig.test.json tests/LifeListingBoardModel.test.ts
  */
+import { readFileSync } from 'fs';
 import { assert, TestSuite } from './TestRunner';
 import {
-    buildListingBoardLabels, buildListingBoardScreen, buildSeasonSummaryText, formatListingRowText, type ListingBoardTranslate,
+    buildListingBoardLabels, buildListingBoardScreen, buildSeasonSummaryText, formatListingRowText, pageRange, type ListingBoardTranslate,
 } from '../assets/scripts/ui/life/LifeListingBoardModel';
 import {
     parseMarketListingBoardParams, type ListingBoardLabels, type MarketListingBoardParams,
@@ -146,6 +147,21 @@ export function createLifeListingBoardModelSuite(): TestSuite {
         assert.equals('L05', at(1).view.rows[0].listingId);
         assert.equals('', at(0).moreText);
         assert.equals(9, at(10, listings.slice(0, 50)).page);
+    });
+
+    suite.test('上架面板翻頁：13 種成品分 3 頁，每一種都選得到', () => {
+        const goods = Array.from({ length: 13 }, (_, n) => n);
+        const seen: number[] = [];
+        for (let p = 0; p < pageRange(13, 5, 0).pageCount; p++) {
+            const r = pageRange(13, 5, p);
+            seen.push(...goods.slice(r.start, r.end));
+        }
+        assert.equals(13, seen.length);
+        assert.equals(1, pageRange(5, 5, 3).pageCount);
+        assert.equals(0, pageRange(0, 5, 2).page);
+        const src = readFileSync('assets/scripts/ui/life/cocos/LifePlayerListPanel.ts', 'utf8');
+        assert.equals(true, src.includes('pageRange(all.length, ROWS_PER_PAGE, this.page)'));
+        assert.equals(false, src.includes('.slice(0, MAX_ROWS)'));
     });
 
     return suite;
