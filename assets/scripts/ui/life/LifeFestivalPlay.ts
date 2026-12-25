@@ -45,7 +45,7 @@ export interface LanternRiddle { id: string; icons: readonly string[]; options: 
 export const LANTERN_RIDDLES: readonly LanternRiddle[] = riddleData.items;
 
 /** 扣住暫不出的題 */
-export const HELD_RIDDLE_IDS: readonly string[] = [];
+export const HELD_RIDDLE_IDS: readonly string[] = ['rid_24'];
 
 /** 可出題滿這麼多才換新題庫，免得老是那幾題 */
 export const LANTERN_MIN_BANK = 10;
