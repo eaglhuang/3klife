@@ -152,5 +152,8 @@
   "battle.ougi.hint.ult_guo_jia_1": "鬼謀先機：偷走對方精力，我軍連三回合搶快行軍",
   "battle.ougi.hint.ult_cao_zhi_2": "洛神賦影：身法飄忽惑敵，我軍連三回合步伐輕快",
   "battle.ougi.hint.ult_zhao_yun_2": "單騎救主：趙雲護住傷兵，連三回合逼退對方突圍",
-  "battle.log.rally": "{0}{1} 歸隊（路線 {2}）"
+  "battle.log.rally": "{0}{1} 歸隊（路線 {2}）",
+  "battle.hud.fn.autoplay": "代打",
+  "battle.hud.fn.skip": "跳過演出",
+  "battle.autoplay.on": "自動代打：由{@ui.guide.name}部署並逐回合交戰，再按一次「代打」就換你指揮"
 }

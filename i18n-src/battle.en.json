@@ -152,5 +152,8 @@
   "battle.ougi.hint.ult_guo_jia_1": "Demonic Foresight: steal vigor; your army rushes for 3 turns",
   "battle.ougi.hint.ult_cao_zhi_2": "Luoshen: dazzle the foe; allies move lightly for 3 turns",
   "battle.ougi.hint.ult_zhao_yun_2": "Lone Rider shields the wounded and drives foes back",
-  "battle.log.rally": "{0}{1} rejoins (lane {2})"
+  "battle.log.rally": "{0}{1} rejoins (lane {2})",
+  "battle.hud.fn.autoplay": "Autoplay",
+  "battle.hud.fn.skip": "Skip",
+  "battle.autoplay.on": "Autoplay: {@ui.guide.name} deploys and fights each turn. Tap again to take over."
 }
