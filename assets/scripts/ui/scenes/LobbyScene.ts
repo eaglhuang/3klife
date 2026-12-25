@@ -21,6 +21,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
+import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -2089,6 +2090,7 @@ export class LobbyScene extends Component {
                 try {
                     chosen = await openAcademyFinalAllocOverlay(this.node, {
                         stats: generalStatsOf(general), state, ougi,
+                        studentPaths: studentHeroOf(general.id, general), studentShadow: studentShadowOf(general),
                         lookup: (key: string): string => services().i18n.t(key),
                         skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
                     });

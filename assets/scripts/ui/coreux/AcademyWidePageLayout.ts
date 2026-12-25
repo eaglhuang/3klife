@@ -13,9 +13,9 @@ const PAD = 12;
 const BG = 'life/scenes/edu_music';
 
 /** 單行字：放不下就縮到下限 */
-export function academyFitLine(text: string, size: number, width: number): number {
+export function academyFitLine(text: string, size: number, width: number, min: number = ACADEMY_FONT_MIN): number {
     let s = size;
-    while (s > ACADEMY_FONT_MIN && uxTextWidth(text, s) > width) s--;
+    while (s > min && uxTextWidth(text, s) > width) s--;
     return s;
 }
 
