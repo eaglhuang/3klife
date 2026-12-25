@@ -26,7 +26,7 @@ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
-import { generalListTops } from '../core/GeneralListLayout';
+import { battleCapNoteLayout, generalListTops } from '../core/GeneralListLayout';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -103,6 +103,7 @@ const DEFAULT_HEADER_LABELS: Record<SortKey, string> = {
 };
 
 const LIST_ROOT_NAME = 'GeneralListRoot';
+const MAIN_CONTAINER_REL_PATH = 'MainContainer';
 const LIST_PANEL_REL_PATH = 'MainContainer/ListPanel';
 const LIST_REL_PATH = `${LIST_PANEL_REL_PATH}/DataList`;
 const HEADER_ROW_REL_PATH = `${LIST_PANEL_REL_PATH}/ColumnHeaderRow`;
@@ -146,7 +147,6 @@ const STAT_ICON_NODE_NAME = 'StatIcon';
 const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
 const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
 const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
-const BATTLE_CAP_NOTE_HEIGHT = 24;
 const STAT_HEADER_ICON_SIZE = 56;
 const STAT_HEADER_ICON_Y = 14;
 const STAT_ICON_ROW_SIZE = 40;
@@ -616,6 +616,13 @@ export class GeneralListComposite extends CompositePanel {
     /** 名冊（全部武將，不看篩選）有人超過戰場上限才在畫面底部顯示說明；沒人超過就隱藏 */
     private _syncBattleCapNote(): void {
         const show = anyStatCapped(this._allGenerals);
+        const layout = battleCapNoteLayout(show);
+        // 顯示時讓出底部一列（MainContainer 底邊抬高），列表與退役列往上縮，不被說明蓋住
+        const mainWidget = this.node.getChildByPath(this._mainPath(MAIN_CONTAINER_REL_PATH))?.getComponent(Widget);
+        if (mainWidget && mainWidget.bottom !== layout.mainBottom) {
+            mainWidget.bottom = layout.mainBottom;
+            mainWidget.updateAlignment();
+        }
         let note = this.node.getChildByName(BATTLE_CAP_NOTE_NODE_NAME);
         if (!show) {
             note?.destroy();
@@ -625,7 +632,7 @@ export class GeneralListComposite extends CompositePanel {
             note = new Node(BATTLE_CAP_NOTE_NODE_NAME);
             note.layer = this.node.layer;
             this.node.addChild(note);
-            note.addComponent(UITransform).setContentSize(1680, BATTLE_CAP_NOTE_HEIGHT);
+            note.addComponent(UITransform).setContentSize(1680, layout.height);
             const widget = note.addComponent(Widget);
             widget.isAlignLeft = widget.isAlignRight = widget.isAlignBottom = true;
             widget.left = 48;
@@ -633,8 +640,8 @@ export class GeneralListComposite extends CompositePanel {
             widget.bottom = 0;
             widget.alignMode = Widget.AlignMode.ON_WINDOW_RESIZE;
             const label = note.addComponent(Label);
-            label.fontSize = 20;
-            label.lineHeight = BATTLE_CAP_NOTE_HEIGHT;
+            label.fontSize = layout.fontSize;
+            label.lineHeight = layout.height;
             label.color = new Color(240, 230, 200, 255);
             label.horizontalAlign = HorizontalTextAlignment.LEFT;
             label.verticalAlign = VerticalTextAlignment.CENTER;
