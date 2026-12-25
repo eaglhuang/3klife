@@ -18,7 +18,7 @@ ATLAS_W, ATLAS_H, GAP = 1024, 512, 2
 # kind: face role, content width, height, corner radius (css), side thickness, crackle strength
 KINDS = {
     'main': ('primary', 140, 46, 23, 4.2, 1.0),
-    'sub': ('secondary', 80, 46, 14, 3.8, 1.0),
+    'sub': ('secondary', 130, 46, 14, 3.8, 1.0),
     'square': ('secondary', 56, 56, 13, 3.6, 1.0),
     'capsule': ('secondary', 68, 34, 17, 2.4, 0.5),
     'plate': ('secondary', 200, 48, 15, 2.4, 0.4),

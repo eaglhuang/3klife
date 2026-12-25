@@ -58,8 +58,10 @@ export function dressLobbyHall(screenRoot: Node): void {
         dressLobbyNode(chip, { kind: 'capsule', keep: ['ResourceIcon'] });
         if (chip && icon) void showResourceIcon(chip, labelName, icon);
     }
-    const column = screenRoot.getChildByName('PortraitHudIcons');
-    for (const button of column?.children ?? []) dressLobbyNode(button, { kind: 'square', keep: ['Dot'] });
+    // A rebuilt column can coexist with the destroyed one until the frame ends: dress every match.
+    for (const column of screenRoot.children.filter((child) => child.name === 'PortraitHudIcons')) {
+        for (const button of column.children) dressLobbyNode(button, { kind: 'square', keep: ['Dot'] });
+    }
 }
 
 /** The first-year goal banner and its go button. The button's touch box grows to the 44 css px minimum. */
