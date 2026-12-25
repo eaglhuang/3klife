@@ -1,0 +1,6 @@
+{
+  "task": "academy-rest-energy-only-1226",
+  "requests": [
+    { "key": "ui.academy.flow.sess.rest_energy_only", "zhTW": "心情普通時只回體力", "screen": "academy-session", "maxWidth": 18, "note": "修業頁休息鈕第二行：心情普通時顯示，休息不會改變心情" }
+  ]
+}

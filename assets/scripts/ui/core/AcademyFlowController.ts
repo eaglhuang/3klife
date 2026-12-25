@@ -98,7 +98,7 @@ import {
     academySummerSelectModel,
     type AcademySettleSummary,
     type EnrollViewModel,
-    type PrepUpcomingStudent,
+    type PrepUpcomingStudent, restEnergyOnly,
 } from './AcademyFlowView';
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
@@ -198,6 +198,8 @@ export interface AcademySessionReadout {
     /** 已選中的課程（修習要用的 targetStat）；沒選為 null */
     selected: AcademyStatKey | null;
     canRest: boolean;
+    /** 目前心情下休息只回體力（按鈕要寫明） */
+    restEnergyOnly: boolean;
     canTrain: boolean;
     /** 新頁完整內容（疲勞字、課程卡、商店、事件面板）；最近一次畫面刷新時算好 */
     extra: AcademySessionExtra;
@@ -2746,6 +2748,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             lineText: this._line,
             selected: this._selected,
             canRest: idle,
+            restEnergyOnly: restEnergyOnly(snap.mood),
             canTrain: idle && this._selected !== null,
             extra: this._sessionExtra ?? this._buildSessionExtraNow(snap),
             lastTrainFx: getAcademyLastTrainFx(snap as AcademyStateSnapshot),
