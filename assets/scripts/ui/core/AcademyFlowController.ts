@@ -38,13 +38,15 @@ import {
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_KEYS,
     ACADEMY_TOTAL_TURNS,
+    ACADEMY_TRAIT_SLOTS,
+    academyTraitSwapOptionId,
     AcademyControlMode,
     AcademyId,
     type AcademyActionPayload,
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
-import { chronicleLineText } from './AcademyChronicleText';
+import { academyTraitDisplayName, chronicleLineText } from './AcademyChronicleText';
 import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../../core/systems/nurture/AcademyMoodEvents';
 import { ACADEMY_MOOD_STAGES, moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
@@ -1462,6 +1464,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
+        // 換特質窗開著時打斷彈窗若重畫，換特質窗仍要蓋在上面
+        if (this._replace && this._replaceHost?.node.active) this._deps.bringToFront(this._replaceHost);
     }
 
     /**
@@ -2234,7 +2238,27 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (!snap || !snap.pendingInterrupt) return;
         const option = optionId ?? snap.interruptOptions[0];
+        if (this._openRiteTraitReplace(snap, option)) return;
         await this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: option });
+    }
+
+    /**
+     * 弱冠禮選了門風特質但特質格已滿：先開換特質窗，選定才送出打斷點。
+     * 待決只放記憶體、打斷點保持未結算，離開再進來會回到弱冠禮重選。
+     */
+    private _openRiteTraitReplace(snap: Readonly<AcademyStateSnapshot>, option: string): boolean {
+        const host = this._replaceHost;
+        if (!host || snap.pendingInterrupt !== 'COMING_OF_AGE') return false;
+        const seeds = snap.legacySupport?.traitSeeds ?? [];
+        if (seeds.indexOf(option) < 0 || snap.learnedTraits.indexOf(option) >= 0 || snap.learnedTraits.length < ACADEMY_TRAIT_SLOTS) return false;
+        if (this._replace) return true;
+        this._showTacticReplace(host, { candidateId: option, currentTactics: [...snap.learnedTraits] }, (replaceId) => {
+            this._replace = null;
+            host.node.active = false;
+            const selected = replaceId === null ? option : academyTraitSwapOptionId(option, replaceId);
+            void this.act({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: selected });
+        }, 'trait');
+        return true;
     }
 
     /** 打斷彈窗的選項鈕：只在期中／弱冠／季事件（選擇型）生效，點選後高亮，等確認鈕 */
@@ -2477,16 +2501,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host: H,
         pending: { readonly candidateId: string; readonly currentTactics: readonly string[] },
         onResolve: (replaceId: string | null) => void,
+        kind: 'tactic' | 'trait' = 'tactic',
     ): void {
         const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
         const data = { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) };
         this._replaceCurrent = pending.currentTactics;
         this._replace = createAcademyTacticReplaceController(data, onResolve);
         const lookup = this._lookup;
+        const nameOf = (id: string): string => kind === 'trait' ? academyTraitDisplayName(id, lookup) ?? id : this._deps.tacticName?.(id) ?? unnamedTacticName(id);
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
-            ? this._deps.tacticName?.(key.slice(TACTIC_NAME_KEY_PREFIX.length)) ?? unnamedTacticName(key.slice(TACTIC_NAME_KEY_PREFIX.length))
+            ? nameOf(key.slice(TACTIC_NAME_KEY_PREFIX.length))
             : lookup(key);
-        this._deps.apply(host, academyTacticReplaceView(data, named));
+        this._deps.apply(host, academyTacticReplaceView(data, named, kind));
         host.node.active = true;
         this._deps.bringToFront(host);
     }

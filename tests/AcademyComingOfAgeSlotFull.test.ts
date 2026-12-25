@@ -100,5 +100,71 @@ export function createAcademyComingOfAgeSlotFullSuite(): TestSuite {
         assert.equals('承襲先祖門風 剛毅果敢', r.line);
     });
 
+    const SEED = 'valor';
+    const OWNED = ['TRT_YINGSHUI_QINGLIU', 'TRT_SAIWAI_BAIZHAN'];
+    /** 弱冠禮打斷點、特質格已滿、候選裡有先祖門風 */
+    async function atTraitRite(): Promise<AcademyFlowBugRig> {
+        const h = await atRite(['KEEP_A']);
+        const snap = h.port.record!.committed;
+        snap.learnedTraits = [...OWNED];
+        snap.legacySupport = { statBonusPct: {}, traitSeeds: [SEED] };
+        snap.interruptOptions = [SEED, ...snap.interruptOptions];
+        await h.ctrl.leave();
+        await h.ctrl.openFromMenu();
+        return h;
+    }
+    const lastRite = (h: AcademyFlowBugRig): string => riteLines(h).pop() ?? '';
+
+    suite.test('特質格滿：開換特質窗，打斷點還沒送出；視窗看得到兩個原特質的名字', async () => {
+        const h = await atTraitRite();
+        await h.ctrl.resolveInterrupt(SEED);
+        assert.isTrue(h.replace.node.active, '換特質窗要打開');
+        assert.equals('COMING_OF_AGE', h.port.record!.committed.pendingInterrupt as string);
+        assert.equals(OWNED.join(), h.port.record!.committed.learnedTraits.join());
+        const texts = h.replace.last!.texts;
+        assert.equals('勇烈', texts.tacticReplaceNewName);
+        assert.equals('潁水清流', texts.tacticReplaceItemName0);
+        assert.equals('塞外百戰', texts.tacticReplaceItemName1);
+        assert.equals('保留原有', texts.tacticReplaceGiveUpLabel);
+    });
+    suite.test('特質格滿、選換掉第 2 個：換上門風特質，紀事寫換下哪一個', async () => {
+        const h = await atTraitRite();
+        await h.ctrl.resolveInterrupt(SEED);
+        h.ctrl.pickTacticReplace(1);
+        await tick();
+        const snap = h.port.record!.committed;
+        assert.equals([OWNED[0], SEED].join(), snap.learnedTraits.join());
+        assert.isTrue(snap.pendingInterrupt !== 'COMING_OF_AGE');
+        assert.isFalse(h.replace.node.active);
+        assert.equals('弱冠禮承襲門風勇烈，換下塞外百戰', lastRite(h));
+    });
+    suite.test('特質格滿、選保留原有：特質不變，紀事寫未承襲', async () => {
+        const h = await atTraitRite();
+        await h.ctrl.resolveInterrupt(SEED);
+        h.ctrl.giveUpTacticReplace();
+        await tick();
+        assert.equals(OWNED.join(), h.port.record!.committed.learnedTraits.join());
+        assert.isTrue(h.port.record!.committed.pendingInterrupt !== 'COMING_OF_AGE');
+        assert.equals('弱冠禮選了門風勇烈，因特質格已滿未承襲', lastRite(h));
+    });
+    suite.test('換特質窗還沒回答就離開：重進後仍停在弱冠禮，可再選', async () => {
+        const h = await atTraitRite();
+        await h.ctrl.resolveInterrupt(SEED);
+        await h.ctrl.leave();
+        await h.ctrl.openFromMenu();
+        assert.isFalse(h.replace.node.active);
+        assert.equals('COMING_OF_AGE', h.port.record!.committed.pendingInterrupt as string);
+        assert.isTrue(h.port.record!.committed.interruptOptions.indexOf(SEED) >= 0);
+        await h.ctrl.resolveInterrupt(SEED);
+        assert.isTrue(h.replace.node.active);
+    });
+    suite.test('要換下的特質不在清單內：拒絕，不動快照', () => {
+        const base = createAcademySnapshot({ worldSeed: 'w', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 48, initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 } });
+        const state = { ...base, pendingInterrupt: 'COMING_OF_AGE', interruptOptions: [SEED], learnedTraits: [...OWNED], legacySupport: { statBonusPct: {}, traitSeeds: [SEED] } } as unknown as AcademyStateSnapshot;
+        let threw = false;
+        try { resolveAcademyAction(state, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: `${SEED}>NOPE` }); } catch { threw = true; }
+        assert.isTrue(threw);
+    });
+
     return suite;
 }
