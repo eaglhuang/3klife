@@ -471,7 +471,8 @@ export class SeasonParadeLayer {
                 : null,
             stamp: stamp ? t(`event_show.stamp.${stamp}`) : '',
             resultLine: item.text,
-            lines: item.mine ? [item.text, t('season_show.parade.mine')] : [item.text],
+            cause: item.cause ?? '',
+            lines: item.mine ? [t('season_show.parade.mine')] : [],
             icons: stamp ? [{ mark: t(`event_show.stamp.${stamp}`), caption: city }] : [],
             chapters: this._chapters(item),
         };
@@ -596,7 +597,7 @@ export class SeasonParadeLayer {
             this._flips.forEach(({ flip, name }, id) => {
                 if (before.has(id)) return;
                 const b = this._lordName(flip.to, false);
-                run.scene.lines.splice(1, 0, fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
+                run.scene.lines.splice(0, 0, fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
                     p: name, a: flip.from ? this._lordName(flip.from, false) : '', b,
                 }));
                 run.scene.icons.push({ mark: b, caption: name });

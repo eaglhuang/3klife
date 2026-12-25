@@ -8,6 +8,7 @@
 import { Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import { destroyAlive, isAlive } from '../../core/world/SafeTeardown';
 import type { EventShowStepId } from '../../core/world/EventShowSteps';
+import { eventPanelLayout } from '../../core/world/EventShowPanelLayout';
 
 export interface EventShowPoint { x: number; y: number }
 
@@ -31,7 +32,9 @@ export interface EventShowScene {
     flag: { from: Color | null; to: Color } | null;
     stamp: string;
     resultLine: string;
-    /** 說明面板：最多三行字與影響圖示（結果步才知道的整州易主由呼叫端補進來） */
+    /** 起因（面板第一行）；還沒有就不顯示那行 */
+    cause?: string;
+    /** 說明面板：字行與影響圖示（結果步才知道的整州易主由呼叫端補進來）；面板最多顯示三行，起因排最前 */
     lines: string[];
     icons: { mark: string; caption: string }[];
     /** 章節軸：本季這批特寫事件；done＝演過與本件（打勾） */
@@ -60,7 +63,6 @@ const TEX = {
     pending: { path: 'ui/general-detail-sapphire/badge_n/texture', inset: 0 },
     track: { path: 'ui/premium/bar_track/texture', inset: 0 },
 };
-const PANEL_H = 220;
 /** 第一個影響圖示跳出的時間與間隔 */
 const ICON_AT_MS = 450;
 const ICON_GAP_MS = 250;
@@ -258,16 +260,17 @@ export class SeasonParadeEventShow {
         this._panel = rise;
         const w = Math.min(440, W - 20);
         const bottom = -H / 2 + 94;
-        const top = bottom + PANEL_H;
-        this._image(rise, 'panel_bg', TEX.panel, 0, bottom + PANEL_H / 2, w, PANEL_H);
-        this._image(rise, 'panel_frame', TEX.frame, 0, bottom + PANEL_H / 2, w + 6, PANEL_H + 6);
-        text(rise, 'panel_date', s.date, 13, 0, top - 20, GOLD, w - 32);
-        text(rise, 'panel_title', s.title, 20, 0, top - 45, CREAM, w - 32);
-        s.lines.slice(0, 3).forEach((line, i) => text(rise, 'panel_line', line, 14, 0, top - 74 - i * 21, CREAM, w - 28));
+        const rows = [s.cause ?? '', ...s.lines].filter((l) => l !== '').slice(0, 3);
         const icons = s.icons.slice(0, 3);
+        const lay = eventPanelLayout(rows.length, icons.length > 0);
+        this._image(rise, 'panel_bg', TEX.panel, 0, bottom + lay.height / 2, w, lay.height);
+        this._image(rise, 'panel_frame', TEX.frame, 0, bottom + lay.height / 2, w + 6, lay.height + 6);
+        text(rise, 'panel_date', s.date, 13, 0, bottom + lay.dateY, GOLD, w - 32);
+        text(rise, 'panel_title', s.title, 20, 0, bottom + lay.titleY, CREAM, w - 32);
+        rows.forEach((line, i) => text(rise, 'panel_line', line, 14, 0, bottom + lay.rowY[i], CREAM, w - 28));
         icons.forEach((icon, i) => {
             const n = mk(rise, 'panel_icon');
-            n.setPosition((i - (icons.length - 1) / 2) * Math.min(110, (w - 24) / 3), bottom + 48, 0);
+            n.setPosition((i - (icons.length - 1) / 2) * Math.min(110, (w - 24) / 3), bottom + (lay.iconY ?? 0), 0);
             this._image(n, 'medal', TEX.medal, 0, 0, 54, 54);
             text(n, 'mark', icon.mark, 14, 0, 0, CREAM, 50);
             text(n, 'caption', icon.caption, 12, 0, -36, GOLD, 100);

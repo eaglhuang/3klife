@@ -22,6 +22,8 @@ export interface ParadeItem {
     readonly from: string | null;
     readonly to: string | null;
     readonly text: string;
+    /** 起因（面板第一行）；企劃文字未接前為 undefined，面板就不顯示那行 */
+    readonly cause?: string;
     readonly mine: boolean;
     readonly rumor: boolean;
     readonly tribe: boolean;

@@ -379,7 +379,7 @@ export function createSeasonParadeControlsSuite(): TestSuite {
         for (let i = 0; i < 10 && stepOf(h) !== 'panel'; i++) tap(h);
         h.layer.update(1);
         const lines = count(h.root, 'panel_line');
-        assert.isTrue(lines >= 1 && lines <= 3, `行數 ${lines}`);
+        assert.isTrue(lines >= 0 && lines <= 3, `行數 ${lines}`);
         assert.equals(1, count(h.root, 'chapter_done'), '第一件只打一個勾');
         const nodes = count(h.root, 'chapter_done') + count(h.root, 'chapter');
         assert.isTrue(nodes >= 1 && nodes <= h.script.closeups.length, `節點 ${nodes}`);
