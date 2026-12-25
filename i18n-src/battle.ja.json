@@ -168,5 +168,9 @@
   "battle.guide.step.ultimate": "③ 敵を倒してSPが満ちたら奥義！",
   "battle.guide.step.ultimateSp": "現在 {1}/{2}。",
   "ui.battle.tutorial.speed_x2": "今は2倍速。右上で遅くできます。",
-  "ui.battle.tutorial.speed_x2_toast": "2倍速中。右上で1倍に戻せます。"
+  "ui.battle.tutorial.speed_x2_toast": "2倍速中。右上で1倍に戻せます。",
+  "battle.intent.compact.blind": "読めない",
+  "battle.intent.compact.none": "予想:増援なし",
+  "battle.intent.compact.lanes": "予想:第{0}路",
+  "battle.guide.step.deploy_landscape": "① 左の兵カードを中央の緑マスへ！"
 }

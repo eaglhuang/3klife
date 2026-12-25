@@ -7,6 +7,13 @@
       "screen": "battle",
       "maxWidth": 40,
       "note": "首戰教學第一步，手機直拿專用；卡在下方、戰場可左右拖"
+    },
+    {
+      "key": "battle.guide.step.deploy_landscape",
+      "zhTW": "① 從左側選張兵卡，拖上中路綠格！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "首戰教學第一步，手機橫拿專用；卡在左側"
     }
   ]
 }
