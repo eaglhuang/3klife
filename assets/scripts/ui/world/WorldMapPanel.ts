@@ -1189,12 +1189,35 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 chromeFade: (a) => this._setChromeAlpha(a),
                 zoomTo: (z) => this._showZoom(z),
                 portrait: async (id) => (await loadGeneralBust(id)) ?? loadGeneralPortrait(id),
+                texture: (path, inset) => this._showTexture(path, inset),
                 done: () => { if (this._closeAfterShow) this.hide(); },
             });
         }
         this._ownerFx = ownerChangeFxOn(input.tuning);
         this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
         return this._show;
+    }
+
+    /** 事件特寫的既有貼圖（meta 是 texture 型，包成 SpriteFrame；同一路徑只包一次） */
+    private readonly _showFrames = new Map<string, Promise<SpriteFrame | null>>();
+
+    private _showTexture(path: string, inset: number): Promise<SpriteFrame | null> {
+        let hit = this._showFrames.get(path);
+        if (!hit) {
+            hit = new Promise((resolve) => resources.load(path, Texture2D, (err, tex) => {
+                if (err || !tex) {
+                    this._showFrames.delete(path);
+                    resolve(null);
+                    return;
+                }
+                const frame = new SpriteFrame();
+                frame.texture = tex;
+                frame.insetLeft = frame.insetRight = frame.insetTop = frame.insetBottom = inset;
+                resolve(frame);
+            }));
+            this._showFrames.set(path, hit);
+        }
+        return hit;
     }
 
     /** 事件特寫推鏡：相對全圖的倍率，平移夾回邊界 */

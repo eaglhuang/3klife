@@ -1,8 +1,8 @@
 /**
- * SeasonParadeEventShow — 大地圖事件特寫的畫面（PROG-2-12782；分鏡第 2～6 步）。
+ * SeasonParadeEventShow — 大地圖事件特寫的畫面（PROG-2-12782；分鏡第 2～8 步）。
  *
  * 一次只有一個焦點：換步時上一步的元素先縮小淡出，下一步的才出場。步驟順序與計時在 core/world/EventShowSteps。
- * 只畫呼叫端給的資料；沒有的（頭像、台詞、印章）就不畫。文字用描邊字，不加底板。
+ * 只畫呼叫端給的資料；沒有的（頭像、台詞、印章）就不畫。文字用描邊字；說明面板與章節軸用既有寶藍琉璃貼圖，缺圖就只剩字。
  * 螢幕元素掛在 ui（以「點」為單位），路線、城旗、印章、壓暗掛在 world（地圖內容座標，每幀反向抵銷地圖縮放）。
  */
 import { Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
@@ -31,6 +31,11 @@ export interface EventShowScene {
     flag: { from: Color | null; to: Color } | null;
     stamp: string;
     resultLine: string;
+    /** 說明面板：最多三行字與影響圖示（結果步才知道的整州易主由呼叫端補進來） */
+    lines: string[];
+    icons: { mark: string; caption: string }[];
+    /** 章節軸：本季這批特寫事件；done＝演過與本件（打勾） */
+    chapters: { label: string; done: boolean }[];
 }
 
 export interface EventShowViewHost {
@@ -44,7 +49,21 @@ export interface EventShowViewHost {
     /** 地圖內容的長寬總和，壓暗要蓋滿 */
     mapSpan: number;
     portrait?(generalId: string): Promise<SpriteFrame | null>;
+    /** 既有貼圖；inset 為九宮格邊距（像素） */
+    texture?(path: string, inset: number): Promise<SpriteFrame | null>;
 }
+
+const TEX = {
+    panel: { path: 'ui/premium/btn_sub_n/texture', inset: 40 },
+    frame: { path: 'ui/general-detail-sapphire/edge_titan/texture', inset: 24 },
+    medal: { path: 'ui/general-detail-sapphire/badge_ssr/texture', inset: 0 },
+    pending: { path: 'ui/general-detail-sapphire/badge_n/texture', inset: 0 },
+    track: { path: 'ui/premium/bar_track/texture', inset: 0 },
+};
+const PANEL_H = 220;
+/** 第一個影響圖示跳出的時間與間隔 */
+const ICON_AT_MS = 450;
+const ICON_GAP_MS = 250;
 
 /** 上一步元素淡出、下一步出場的毫秒 */
 const SWAP_MS = 300;
@@ -103,6 +122,8 @@ export class SeasonParadeEventShow {
     private _flagGfx: Graphics | null = null;
     private _actorNode: Node | null = null;
     private _marks: Node[] = [];
+    private _panel: Node | null = null;
+    private _icons: Node[] = [];
     /** 出現過行軍後，下一步抵達時震一下 */
     private _shake = false;
 
@@ -123,6 +144,8 @@ export class SeasonParadeEventShow {
         this._route = null;
         this._flagGfx = null;
         this._actorNode = null;
+        this._panel = null;
+        this._icons = [];
         this._shake = this._step === 'march';
         this._step = step;
         const s = this._scene;
@@ -162,6 +185,8 @@ export class SeasonParadeEventShow {
             }
             const g = this._group('result_line');
             text(g, 'line', s.resultLine, 17, 0, -H * 0.24, CREAM, wide);
+        } else if (step === 'panel') {
+            this._buildPanel(W, H);
         }
     }
 
@@ -184,6 +209,14 @@ export class SeasonParadeEventShow {
         const k = 1 / Math.max(0.01, this._host.mapScale());
         const m = this._host.u * k;
         this._drawDim(push, k);
+        // 面板由下升起，影響圖示一個個跳出
+        if (this._panel) this._panel.setPosition(0, -40 * (1 - inn), 0);
+        this._icons.forEach((n, i) => {
+            const p = clamp01((elapsed - ICON_AT_MS - i * ICON_GAP_MS) / 220);
+            fade(n, p > 0 ? 1 : 0);
+            const scale = p < 1 ? 0.4 + 0.6 * p + 0.25 * Math.sin(p * Math.PI) : 1;
+            n.setScale(scale, scale, 1);
+        });
         // 立繪從城上浮起
         if (this._actorNode) this._actorNode.setPosition(0, -40 * (1 - inn), 0);
         if (this._route) this._drawRoute(clamp01((elapsed - wait) / MARCH_MS), m);
@@ -199,6 +232,12 @@ export class SeasonParadeEventShow {
         this._screen.setPosition(dx, 0, 0);
     }
 
+    /** 收場淡出：a 由 1 到 0 */
+    fadeOut(a: number): void {
+        fade(this._screen, a);
+        fade(this._map, a);
+    }
+
     destroy(): void {
         destroyAlive([this._screen, this._map]);
         this._focus = [];
@@ -207,6 +246,64 @@ export class SeasonParadeEventShow {
         this._route = null;
         this._flagGfx = null;
         this._actorNode = null;
+        this._panel = null;
+        this._icons = [];
+    }
+
+    /** 下方面板（日期、標題、最多三行字、影響圖示）與底部章節軸；座標以「點」計，由畫面底往上排 */
+    private _buildPanel(W: number, H: number): void {
+        const s = this._scene;
+        const root = this._group('panel');
+        const rise = mk(root, 'panel_body');
+        this._panel = rise;
+        const w = Math.min(440, W - 20);
+        const bottom = -H / 2 + 94;
+        const top = bottom + PANEL_H;
+        this._image(rise, 'panel_bg', TEX.panel, 0, bottom + PANEL_H / 2, w, PANEL_H);
+        this._image(rise, 'panel_frame', TEX.frame, 0, bottom + PANEL_H / 2, w + 6, PANEL_H + 6);
+        text(rise, 'panel_date', s.date, 13, 0, top - 20, GOLD, w - 32);
+        text(rise, 'panel_title', s.title, 20, 0, top - 45, CREAM, w - 32);
+        s.lines.slice(0, 3).forEach((line, i) => text(rise, 'panel_line', line, 14, 0, top - 74 - i * 21, CREAM, w - 28));
+        const icons = s.icons.slice(0, 3);
+        icons.forEach((icon, i) => {
+            const n = mk(rise, 'panel_icon');
+            n.setPosition((i - (icons.length - 1) / 2) * Math.min(110, (w - 24) / 3), bottom + 48, 0);
+            this._image(n, 'medal', TEX.medal, 0, 0, 54, 54);
+            text(n, 'mark', icon.mark, 14, 0, 0, CREAM, 50);
+            text(n, 'caption', icon.caption, 12, 0, -36, GOLD, 100);
+            fade(n, 0);
+            this._icons.push(n);
+        });
+
+        const count = s.chapters.length;
+        if (count === 0) return;
+        const axis = mk(root, 'chapters');
+        const gap = count > 1 ? Math.min(100, (W - 64) / (count - 1)) : 0;
+        const y = -H / 2 + 72;
+        if (count > 1) this._image(axis, 'track', TEX.track, 0, y, gap * (count - 1), 8);
+        s.chapters.forEach((c, i) => {
+            const n = mk(axis, c.done ? 'chapter_done' : 'chapter');
+            n.setPosition((i - (count - 1) / 2) * gap, y, 0);
+            this._image(n, 'node', c.done ? TEX.medal : TEX.pending, 0, 0, 30, 30);
+            text(n, 'tick', c.done ? '✓' : String(i + 1), 15, 0, 0, CREAM, 0);
+            text(n, 'chapter_label', c.label, 12, 0, -24, c.done ? GOLD : CREAM, gap > 0 ? gap - 4 : 120);
+        });
+    }
+
+    private _image(parent: Node, name: string, tex: { path: string; inset: number }, x: number, y: number, w: number, h: number): void {
+        const n = mk(parent, name);
+        n.setPosition(x, y, 0);
+        n.getComponent(UITransform)!.setContentSize(w, h);
+        const load = this._host.texture;
+        if (!load) return;
+        const sp = n.addComponent(Sprite);
+        sp.sizeMode = Sprite.SizeMode.CUSTOM;
+        load(tex.path, tex.inset).then((frame) => {
+            if (!frame || !isAlive(n)) return;
+            if (tex.inset > 0) sp.type = Sprite.Type.SLICED;
+            sp.spriteFrame = frame;
+            n.getComponent(UITransform)!.setContentSize(w, h);
+        }).catch(() => { /* 缺圖就只留字 */ });
     }
 
     private _group(name: string): Node {

@@ -58,6 +58,8 @@ export interface SeasonParadeHost {
     zoomTo?(factor: number): void;
     /** 事件特寫的武將立繪；沒接或缺圖就只顯示名字 */
     portrait?(generalId: string): Promise<SpriteFrame | null>;
+    /** 特寫說明面板用的既有貼圖；沒接就只顯示字 */
+    texture?(path: string, inset: number): Promise<SpriteFrame | null>;
     /** 玩家在清單按「完成」 */
     done(): void;
     resetView(): void;
@@ -125,7 +127,11 @@ interface EventRun {
     readonly zoom: number;
     /** 推鏡已經過的毫秒（清場步不算） */
     camMs: number;
+    /** 說明面板之後的收場淡出已過毫秒；null＝還在步驟中 */
+    closingMs: number | null;
 }
+/** 特寫收場淡出、一般畫面淡回的毫秒 */
+const EVENT_FADE_MS = 300;
 const UI_EVENT_TEXTS: Readonly<Record<string, string>> = {
     'event_show.date': '第 {year} 年・{season}',
     'event_show.title': '{city}・{kind}',
@@ -231,6 +237,8 @@ export class SeasonParadeLayer {
     private _lastSize = '';
     private _destroyed = false;
     private _event: EventRun | null = null;
+    /** 特寫結束後一般畫面淡回已過的毫秒；null＝不在淡回 */
+    private _backMs: number | null = null;
     /** 目前由特寫套用的推鏡倍率 */
     private _zoom = 1;
     /** 清場淡出已經過的毫秒數（到 EVENT_SHOW_CLEAR_MS 為止） */
@@ -336,7 +344,8 @@ export class SeasonParadeLayer {
     onBlankTap(): void {
         if (!this._parade || this._listing) return;
         if (this._event) {
-            this._advanceEvent(tapEventShow(this._event.state));
+            if (this._event.closingMs !== null) this._finishEvent();
+            else this._advanceEvent(tapEventShow(this._event.state));
             return;
         }
         this._next();
@@ -384,6 +393,11 @@ export class SeasonParadeLayer {
             if (k >= 1) this._panTo = null;
         }
         this._animate();
+        if (this._backMs !== null && this._ui) {
+            this._backMs += dt * 1000;
+            this._uiAlpha(this._backMs / EVENT_FADE_MS);
+            if (this._backMs >= EVENT_FADE_MS) this._backMs = null;
+        }
         if (this._face && !this._face.spriteFrame && this._faceLord) {
             this._face.spriteFrame = this._faces.frameFor(this._faceLord, false, this._face);
         }
@@ -440,13 +454,13 @@ export class SeasonParadeLayer {
         }
         const season = this._opts!.seasonLabel;
         const year = eventShowYear(script.seasonIndex);
-        const c = this._host.geo()?.cityById(item.to!);
+        const city = this._cityLabel(item.to!);
         const titleKind = eventShowTitleKind(e.kind);
         const stamp = eventShowStamp(e.kind, e.outcome);
         const from = item.from ? this._point(item.from) : null;
         return {
             date: year === null ? season : fill(t('event_show.date'), { year, season }),
-            title: fill(t('event_show.title'), { city: c ? cityName(c) : cityZhFallback(item.to!), kind: tr(kindKey(titleKind), kindText(titleKind)) }),
+            title: fill(t('event_show.title'), { city, kind: tr(kindKey(titleKind), kindText(titleKind)) }),
             actor,
             opponent,
             from,
@@ -457,7 +471,23 @@ export class SeasonParadeLayer {
                 : null,
             stamp: stamp ? t(`event_show.stamp.${stamp}`) : '',
             resultLine: item.text,
+            lines: item.mine ? [item.text, t('season_show.parade.mine')] : [item.text],
+            icons: stamp ? [{ mark: t(`event_show.stamp.${stamp}`), caption: city }] : [],
+            chapters: this._chapters(item),
         };
+    }
+
+    /** 本季會演到的特寫事件（照播放順序）；本件與之前的打勾 */
+    private _chapters(current: ParadeItem): { label: string; done: boolean }[] {
+        const parade = this._parade!;
+        const list = parade.steps.reduce<number[]>((a, s) => a.concat(s), []).map((i) => parade.items[i]).filter((i) => this._isCloseup(i));
+        const at = list.indexOf(current);
+        return list.map((i, n) => ({ label: this._cityLabel(i.to!), done: n <= at }));
+    }
+
+    private _cityLabel(id: string): string {
+        const c = this._host.geo()?.cityById(id);
+        return c ? cityName(c) : cityZhFallback(id);
     }
 
     private _startEvent(item: ParadeItem, to: { x: number; y: number }, focus: { x: number; y: number }): void {
@@ -469,11 +499,11 @@ export class SeasonParadeLayer {
             : span > 0 ? Math.max(1, Math.min(EVENT_ZOOM, (0.7 * Math.min(f.W, f.H)) / span)) : EVENT_ZOOM;
         const input = eventShowInputFor(item, !!scene.opponent);
         const state = createEventShowState({
-            ...input, hasMarch: input.hasMarch && !!scene.from, hasActor: !!scene.actor, hasPanel: false,
+            ...input, hasMarch: input.hasMarch && !!scene.from, hasActor: !!scene.actor,
         });
         this._panTo = null;
         const run: EventRun = {
-            state, scene, eventId: item.eventId, focus, from: this._host.panNow(), zoom, camMs: 0, view: null as never,
+            state, scene, eventId: item.eventId, focus, from: this._host.panNow(), zoom, camMs: 0, closingMs: null, view: null as never,
         };
         this._event = run;
         this._mountEvent(run);
@@ -497,11 +527,15 @@ export class SeasonParadeLayer {
         const f = this._host.frame();
         const u = Math.max(1.6, this._host.unitsPerPt());
         const portrait = this._host.portrait;
+        const texture = this._host.texture;
+        this._backMs = null;
+        this._uiAlpha(1);
         run.view = new SeasonParadeEventShow({
             ui, world, W: f.W, H: f.H, u,
             mapScale: () => this._host.mapScale(),
             mapSpan: this._host.mapW + this._host.mapH,
             ...(portrait ? { portrait: (id: string) => this._host.portrait!(id) } : {}),
+            ...(texture ? { texture: (path: string, inset: number) => this._host.texture!(path, inset) } : {}),
         }, run.scene);
         const hint = mk(ui, 'event_hint');
         hint.setScale(u, u, 1);
@@ -514,9 +548,21 @@ export class SeasonParadeLayer {
 
     private _tickEvent(dt: number): void {
         const run = this._event!;
+        if (run.closingMs !== null) {
+            run.closingMs += dt * 1000;
+            if (run.closingMs >= EVENT_FADE_MS) this._finishEvent();
+            else run.view.fadeOut(1 - run.closingMs / EVENT_FADE_MS);
+            return;
+        }
         if (currentEventShowStep(run.state) !== 'clear') run.camMs += dt * 1000;
         this._advanceEvent(tickEventShow(run.state, dt * 1000));
-        if (this._event === run) this._applyEventFrame(run);
+        if (this._event === run && run.closingMs === null) this._applyEventFrame(run);
+    }
+
+    private _uiAlpha(a: number): void {
+        const ui = this._ui;
+        if (!ui) return;
+        (ui.getComponent(UIOpacity) ?? ui.addComponent(UIOpacity)).opacity = Math.round(255 * Math.max(0, Math.min(1, a)));
     }
 
     private _applyEventFrame(run: EventRun): void {
@@ -537,14 +583,24 @@ export class SeasonParadeLayer {
         if (next.index === before) return;
         const step = currentEventShowStep(next);
         if (!step) {
-            this._finishEvent();
+            run.closingMs = 0;
             return;
         }
         run.view.enter(step);
         if (step === 'result') {
             // 結果揭曉才換城的歸屬
+            const before = new Set(this._flips.keys());
             const c = this._captures?.take(run.eventId);
             if (c) this._opts?.onCityCaptured?.(c);
+            // 本件造成的整州易主，面板上補一行與一個圖示
+            this._flips.forEach(({ flip, name }, id) => {
+                if (before.has(id)) return;
+                const b = this._lordName(flip.to, false);
+                run.scene.lines.splice(1, 0, fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
+                    p: name, a: flip.from ? this._lordName(flip.from, false) : '', b,
+                }));
+                run.scene.icons.push({ mark: b, caption: name });
+            });
             this._drawNotices();
         }
         this._applyEventFrame(run);
@@ -554,6 +610,9 @@ export class SeasonParadeLayer {
         const parade = this._parade!;
         const sub = this._sub;
         this._endEvent();
+        this._clearNotices();
+        this._backMs = 0;
+        this._uiAlpha(0);
         if (sub + 1 < (parade.steps[this._step]?.length ?? 1)) {
             this._t = this._slotSec() * (sub + 1);
             this._focusSub(sub + 1);
@@ -966,6 +1025,8 @@ export class SeasonParadeLayer {
         const ui = this._ui;
         if (!parade || !ui) return;
         this._endEvent();
+        this._backMs = null;
+        this._uiAlpha(1);
         this._listing = true;
         this._flushCollapsed();
         this._step = parade.steps.length;

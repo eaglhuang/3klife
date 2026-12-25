@@ -354,7 +354,7 @@ export function createSeasonParadeControlsSuite(): TestSuite {
         const isCapture = h.expectedCaptures().indexOf(id) >= 0;
         const seen: string[] = [];
         const running = (): boolean => (h.layer as unknown as { _event: { eventId: string } | null })._event?.eventId === id;
-        for (let i = 0; i < 10 && running(); i++) {
+        for (let i = 0; i < 10 && running() && stepOf(h); i++) {
             const step = stepOf(h)!;
             seen.push(step);
             if (step === 'clear' || step === 'push' || step === 'firstActor') {
@@ -366,10 +366,28 @@ export function createSeasonParadeControlsSuite(): TestSuite {
             if (stepOf(h) === step) tap(h);
         }
         assert.equals('clear', seen[0]);
-        assert.equals('result', seen[seen.length - 1], `沒有說明面板步：${seen.join(',')}`);
+        assert.equals('result,panel', seen.slice(-2).join(), seen.join(','));
+        h.layer.update(1); // 收場淡出
         // 下一件若也是特寫，它從清場步重新開始（倍率 1）
         assert.equals(1, h.zoom, '走完要還原倍率');
         assert.isTrue(count(h.root, 'event_show') <= 1, '特寫畫面不疊加');
+    });
+
+    suite.test('說明面板：字最多三行、章節軸節點＝本季特寫件且本件打勾、點一下淡回', () => {
+        const h = new Harness(0.01);
+        const id = toCloseup(h);
+        for (let i = 0; i < 10 && stepOf(h) !== 'panel'; i++) tap(h);
+        h.layer.update(1);
+        const lines = count(h.root, 'panel_line');
+        assert.isTrue(lines >= 1 && lines <= 3, `行數 ${lines}`);
+        assert.equals(1, count(h.root, 'chapter_done'), '第一件只打一個勾');
+        const nodes = count(h.root, 'chapter_done') + count(h.root, 'chapter');
+        assert.isTrue(nodes >= 1 && nodes <= h.script.closeups.length, `節點 ${nodes}`);
+        tap(h);
+        const running = (): boolean => (h.layer as unknown as { _event: { eventId: string } | null })._event?.eventId === id;
+        assert.isTrue(running(), '面板點一下先淡出');
+        h.layer.update(1);
+        assert.isFalse(running());
     });
 
     suite.test('特寫中略過或關地圖：鏡頭倍率還原、特寫畫面收掉、易主補齊', () => {
