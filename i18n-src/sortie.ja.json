@@ -126,11 +126,13 @@
   "battle.explain.power.support": "強化",
   "battle.explain.power.surrender": "最大{0}%で降伏",
   "battle.explain.power.terrain": "地形効果2倍",
-  "battle.explain.power.times": "×{0}",
-  "battle.explain.power.times_hits": "×{0}・{1}回",
   "battle.explain.power.vulnerable": "対象へのダメージ+{0}%",
   "battle.explain.power.weaken": "敵の被ダメージ+{0}%",
   "battle.explain.tab.reason": "理由",
   "battle.explain.tab.tactic": "戦法",
-  "battle.explain.tab.ultimate": "奥義"
+  "battle.explain.tab.ultimate": "奥義",
+  "battle.explain.power.str": "武力 {0}%",
+  "battle.explain.power.int": "知力 {0}%",
+  "battle.explain.power.str_hits": "武力 {0}%・{1}回",
+  "battle.explain.power.int_hits": "知力 {0}%・{1}回"
 }

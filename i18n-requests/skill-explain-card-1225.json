@@ -380,18 +380,32 @@
       "note": "招式解說卡"
     },
     {
-      "key": "battle.explain.power.times",
-      "zhTW": "×{0}",
+      "key": "battle.explain.power.str",
+      "zhTW": "武力 {0}%",
       "screen": "sortie",
       "maxWidth": 14,
-      "note": "招式解說卡；{0}=數值"
+      "note": "招式解說卡；{0}=占屬性百分比"
     },
     {
-      "key": "battle.explain.power.times_hits",
-      "zhTW": "×{0}，打 {1} 下",
+      "key": "battle.explain.power.int",
+      "zhTW": "智力 {0}%",
       "screen": "sortie",
       "maxWidth": 14,
-      "note": "招式解說卡；{0}=數值"
+      "note": "招式解說卡；{0}=占屬性百分比"
+    },
+    {
+      "key": "battle.explain.power.str_hits",
+      "zhTW": "武力 {0}%，分 {1} 下",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=占屬性百分比，{1}=段數"
+    },
+    {
+      "key": "battle.explain.power.int_hits",
+      "zhTW": "智力 {0}%，分 {1} 下",
+      "screen": "sortie",
+      "maxWidth": 14,
+      "note": "招式解說卡；{0}=占屬性百分比，{1}=段數"
     },
     {
       "key": "battle.explain.power.vulnerable",
