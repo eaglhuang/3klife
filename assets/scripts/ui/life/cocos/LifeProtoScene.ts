@@ -2346,7 +2346,8 @@ export class LifeProtoScene extends Component {
                     const session = services().session;
                     return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
                 },
-            }, () => undefined);
+            }, () => this.topBar?.setVisible(true));
+            this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
             this.pageClosers['LifeCityMapPanel'] = () => map.close();
         });
         this.btnCityMap = btn;
