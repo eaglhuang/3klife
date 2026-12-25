@@ -178,5 +178,7 @@
   "sortie.deck.troop.infantry": "Inf",
   "sortie.deck.troop.pikeman": "Pike",
   "sortie.deck.troop.shield": "Shield",
-  "sortie.deck.troop.archer": "Bow"
+  "sortie.deck.troop.archer": "Bow",
+  "sortie.match.intercept": "Pikes can stop cavalry",
+  "sortie.deck.troop.navy": "Navy"
 }
