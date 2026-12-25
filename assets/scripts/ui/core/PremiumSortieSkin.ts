@@ -37,7 +37,7 @@ const WHITE_BUTTONS = ['btnMore', 'btnCloseSortie', 'btnUndoBestLineup'];
 const BUTTON_ICONS: Readonly<Record<string, string>> = { btnCloseSortie: PREMIUM_LINE_ICONS.back };
 
 /** 沒有底板的可點區：人物半身像、卡組 */
-const BARE_BUTTONS = ['btnPickLead', 'btnPickStrategist', 'btnPickDeputy', 'btnPickDeck', 'btnLeadHelp'];
+const BARE_BUTTONS = ['btnPickLead', 'btnPickStrategist', 'btnPickDeputy', 'btnPickDeck'];
 
 /** 置中的文字；其餘照版面靠左 */
 const CENTERED = ['sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect'];
@@ -368,28 +368,6 @@ function dressLock(node: Node, locked: boolean): void {
     g.fill();
 }
 
-/** 小問號：看得到的圓小、可按範圍是整個節點 */
-function dressHelpMark(button: Node | null | undefined): void {
-    if (!button) return;
-    const node = childOf(button, 'HelpMark');
-    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
-    g.clear();
-    g.fillColor = new Color(255, 255, 255, 240);
-    g.strokeColor = GOLD_LINE;
-    g.lineWidth = 3;
-    g.circle(-28, 0, 26);
-    g.fill();
-    g.stroke();
-    const text = childOf(node, 'Text');
-    text.setPosition(-28, 0, 0);
-    const label = text.getComponent(Label) ?? text.addComponent(Label);
-    label.string = '?';
-    label.fontSize = 38;
-    label.lineHeight = 44;
-    label.isBold = true;
-    label.color = SWAP_INK;
-}
-
 /** 名單頁（程式建的節點）：標題換大理石匾、列加共用金框、翻頁寶藍、返回金 */
 async function dressComboSheet(card: Node): Promise<void> {
     const sheet = card.getChildByName('ComboRosterPanel')?.getChildByName('Sheet');
@@ -447,7 +425,6 @@ export async function dressSortiePage(binder: UITemplateBinder, avatars: SortieA
         const node = binder.getNode(id);
         if (node) hidePremiumBackground(node);
     }
-    dressHelpMark(binder.getNode('btnLeadHelp'));
     jobs.push(dressLeadStats(binder.getNode('sortieLeadStats'), leadStats));
     deck.forEach((unit, index) => { jobs.push(dressDeckSlot(binder, index, unit)); });
     if (card) jobs.push(dressTitle(card, binder.getLabel('sortieTitle')));

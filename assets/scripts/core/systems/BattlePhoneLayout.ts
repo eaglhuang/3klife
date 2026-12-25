@@ -14,9 +14,9 @@ export interface PhoneInsets { left: number; right: number; top: number; bottom:
 export type PhoneHudId =
     | 'status' | 'speed' | 'auto' | 'menu'
     | 'tally0' | 'tally1' | 'tally2' | 'tally3'
-    | 'officer' | 'tactics' | 'duel' | 'ultimate' | 'skillHelp' | 'endTurn' | 'home';
+    | 'officer' | 'tactics' | 'duel' | 'ultimate' | 'endTurn' | 'home';
 
-export type PhoneMenuId = 'delegate' | 'log' | 'setting' | 'help' | 'exit';
+export type PhoneMenuId = 'skip' | 'log' | 'setting' | 'help' | 'exit';
 
 export interface BattlePhoneLayout {
     orientation: 'landscape' | 'portrait';
@@ -65,7 +65,7 @@ export function isPhoneBattleScreen(width: number, height: number): boolean {
 function menuItemsOf(p: PhoneRect): Record<PhoneMenuId, PhoneRect> {
     const cell = (col: number, row: number): PhoneRect => rect(p.x + 12 + col * 92, p.y + 10 + row * 68, 84, 60);
     // 退出獨自放右下，與其他鈕隔一格，避免誤按
-    return { delegate: cell(0, 0), log: cell(1, 0), setting: cell(2, 0), help: cell(0, 1), exit: cell(2, 1) };
+    return { skip: cell(0, 0), log: cell(1, 0), setting: cell(2, 0), help: cell(0, 1), exit: cell(2, 1) };
 }
 
 function tutorialOf(p: PhoneRect): Pick<BattlePhoneLayout, 'tutorial' | 'tutorialNext' | 'tutorialFold'> {
@@ -122,7 +122,6 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
             tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
             // 左上主將頭像：點了開副將面板
             officer: ownFace,
-            skillHelp: rect(r - 436, b - 48, 48, 48),
             tactics,
             duel,
             ultimate,
@@ -156,14 +155,13 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     const board = rect(0, boardTop, w, spY - 7 - boardTop);
     // 操作列：計謀 60、奧義 80 固定，其餘寬度分給出陣與結束回合
     const gap = PHONE_MIN_GAP;
-    // 奧義右邊是「？」鈕；窄機時奧義略縮，讓出陣與結束回合仍有 60
-    const fixed = gap * 4 + PHONE_MAIN_TOUCH + PHONE_MIN_TOUCH;
+    // 窄機時奧義略縮，讓出陣與結束回合仍有 60
+    const fixed = gap * 3 + PHONE_MAIN_TOUCH;
     const ultW = Math.min(80, span - fixed - PHONE_MAIN_TOUCH * 2);
     const rest = span - fixed - ultW;
     const duelW = Math.max(PHONE_MAIN_TOUCH, Math.round(rest * 0.416));
     const ultX = l + PHONE_MAIN_TOUCH + gap;
-    const helpX = ultX + ultW + gap;
-    const duelX = helpX + PHONE_MIN_TOUCH + gap;
+    const duelX = ultX + ultW + gap;
     const endX = duelX + duelW + gap;
     const cardW = (span - PHONE_MIN_GAP * 3) / 4;
     const tally = (i: number): PhoneRect => rect(l + i * (cardW + PHONE_MIN_GAP), b - 180, cardW, 84);
@@ -184,7 +182,6 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
             officer: rect(l, officerY, span, 56),
             tactics: rect(l, b - 72, PHONE_MAIN_TOUCH, 60),
             ultimate: rect(ultX, b - 84, ultW, 80),
-            skillHelp: rect(helpX, b - 66, PHONE_MIN_TOUCH, PHONE_MIN_TOUCH),
             duel: rect(duelX, b - 72, duelW, 60),
             endTurn: rect(endX, b - 72, r - endX, 60),
             home: rect(r - 64, board.y + board.h - 53, 64, 48),

@@ -218,13 +218,14 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
     suite.test('選卡面板：持有 8 張只有推薦鈕，9 張才加全部與兵種', async () => {
         const session = await sessionWith(roster(), 'cao-cao');
         const base = cardInfos()[0];
-        const cards = Array.from({ length: 9 }, (_, i) => ({ ...base, cardId: `c${i}` }));
+        const cards = Array.from({ length: 9 }, (_, i) => ({ ...base, cardId: `c${i}`, unitType: i === 0 ? 'navy' : 'cavalry' }));
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), prebattle: { weights: weights(), encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
         const pool = ctrl as unknown as { _deckPool(): Set<string> };
         pool._deckPool = () => new Set(cards.slice(0, 8).map((c) => c.cardId));
-        assert.equals('recommend', ctrl.deckFilters(['cavalry', 'archer']).join());
+        assert.equals('recommend', ctrl.deckFilters(['cavalry', 'archer', 'navy']).join());
         pool._deckPool = () => new Set(cards.map((c) => c.cardId));
-        assert.equals('recommend,all,cavalry,archer', ctrl.deckFilters(['cavalry', 'archer']).join());
+        assert.equals('recommend,all,cavalry,navy', ctrl.deckFilters(['cavalry', 'archer', 'navy']).join(), '沒持有弓兵就沒有弓籤');
+        assert.equals('c0', ctrl.deckPickCells('navy').map((c) => c.cardId).join());
     });
 
     suite.test('教學戰：一鍵最佳上鎖，按下說原因；沒存過預設時套用預設也說原因', async () => {

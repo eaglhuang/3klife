@@ -18,7 +18,7 @@ import { BattleSystem } from "../systems/BattleSystem";
 import { NetworkService } from "../systems/NetworkService";
 import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
 import type { SaveSyncOutcome } from "../systems/SyncManager";
-import { CloudSaveSync } from "./CloudSaveSync";
+import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
 import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
@@ -431,7 +431,7 @@ export class ServiceLoader {
         const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
-        }, lifeHeldBackRoots);
+        }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
         // 生活圈結親生子旗標（PROG-2-12616）與事件紀錄旗標（lifeStory、lifeGossip）各自關閉時，對應欄位只留本機；兩者取聯集
         this.sync.setHeldBackRoots(lifeHeldBackRoots);
         this.cloudSave = cloud;
@@ -507,6 +507,11 @@ export class ServiceLoader {
     /** 這次開機是否接回了上次沒換完的那局（PROG-2-12456）；讀過一次存檔後才有結果，標題用來提示玩家 */
     public get saveReattached(): boolean {
         return this.saveService?.reattachedFromSwap() ?? false;
+    }
+
+    /** 讀不出舊檔、玩家二次確認重新開始（見 PlayerSaveService.abandonUnreadableSave） */
+    public async abandonUnreadableSave(): Promise<boolean> {
+        return (await this.saveService?.abandonUnreadableSave()) ?? false;
     }
 
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
@@ -659,7 +664,7 @@ export class ServiceLoader {
         // 劇情 base（PROG-2-9208）：劇本設定與旗標、已看、打斷佇列存在 GameSession
         this.localApi.setStoryConfig(this.storyConfig);
         this.localApi.setStoryAuthority(this.session.storyAuthority());
-        this.session.setSaveService(new ApiSaveGateway(this.localApi.api));
+        this.session.setSaveService(new ApiSaveGateway(this.localApi.api, saveService));
         // 退役 / 死亡歸檔 / 季結排程與存檔共用同一個儲存後端（key 不同，不會互蓋）
         this.legacy = new LegacyService(storageAdapter);
         this.session.setLifecycle(this.legacy);

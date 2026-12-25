@@ -2,7 +2,7 @@
  * SeasonWorkReport — 季報「武將們這季的工作」段落文字（純函式；錢已在換季發薪時入帳，這裡只顯示）。
  * 挑哪 3 位、配哪件小事都由季數與武將 id 決定，不存檔、可重現。
  */
-import type { JobId, SeasonWorkLine } from './GeneralShift';
+import { GENERAL_WORK, type JobId, type SeasonWorkLine } from './GeneralShift';
 import { WORK_SKILLS } from './WorkSkills';
 import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from './WorkEvents';
 
@@ -10,12 +10,12 @@ export type SeasonWorkTr = (key: string, zhTW: string, ...args: string[]) => str
 
 const SHOWN = 3;
 
-const JOB_ZH: Readonly<Record<JobId, string>> = {
-    smith: '打鐵', herb: '藥鋪抓藥', clinic: '醫館坐診', tavern: '酒樓掌勺跑堂', tea: '茶館茶博士', grocery: '雜貨鋪看店',
+export const JOB_ZH: Readonly<Record<JobId, string>> = {
+    smith: '打鐵', herb: '藥鋪抓藥', clinic: '醫館坐診', tavern: '酒樓', tea: '茶館', grocery: '雜貨鋪',
     ferry: '渡口撐船', teach: '書院教書', copy: '書坊抄書', clerk: '衙門文書', drill: '軍營教頭', escort: '鏢局走鏢',
-    stable: '馬廄養馬', farm: '農田耕作', tailor: '裁縫染織', wood: '木匠作坊', troupe: '戲班登台', story: '說書',
-    ledger: '當鋪帳房估價', kitchen: '客棧後廚', guard: '守城巡牆', govern: '上朝批公文', qin: '府中教琴', silk: '布莊掌事',
-    star: '觀星卜卦', library: '府庫藏書整理', wild: '山林打獵採集',
+    stable: '馬廄養馬', farm: '農田', tailor: '裁縫', wood: '木匠', troupe: '戲班', story: '說書',
+    ledger: '當鋪估價', kitchen: '客棧後廚', guard: '守城', govern: '上朝批公文', qin: '府中教琴', silk: '布莊掌事',
+    star: '觀星卜卦', library: '整理藏書', wild: '山林打獵',
 };
 
 const TALES: readonly string[] = [
@@ -28,7 +28,7 @@ const TALES: readonly string[] = [
 ];
 const QUARREL_TALE = '心裡還惦著那場吵架，做事慢了半拍';
 
-const EVENTS = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(JOB_ZH)));
+const EVENTS = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(GENERAL_WORK.jobNames)));
 if (EVENTS.errors.length > 0) console.warn(`[WorkEvents] 跳過壞資料：${EVENTS.errors.join('；')}`);
 
 /** 固定雜湊（FNV-1a） */
@@ -56,7 +56,7 @@ export function seasonWorkReportLines(
         ...picked.map((l) => {
             const i = hashOf(`tale|${season}|${l.generalId}`) % TALES.length;
             // 吵架的那句優先；這工作有小事件就用事件，沒有用通用小事
-            const event = pickWorkEvent(EVENTS.events, JOB_ZH[l.jobId], l.generalId, season);
+            const event = pickWorkEvent(EVENTS.events, GENERAL_WORK.jobNames[l.jobId] ?? '', l.generalId, season);
             const tale = l.note === 'quarrel'
                 ? tr('ui.payroll.work.tale.quarrel', QUARREL_TALE)
                 : event

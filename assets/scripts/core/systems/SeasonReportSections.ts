@@ -69,6 +69,8 @@ export interface SeasonReportInput {
     hallMissions?: { settled: number; succeeded: number } | null;
     /** 閒置武將季初提案的季末結算摘要，一句一則（QLIFE-04）；沒有時省略 */
     idleLines?: readonly string[];
+    /** 武將上班紀事，一人一行（GeneralWorkStory）；沒有時省略 */
+    workLines?: readonly string[];
     population: { before: number; after: number };
     morale: { before: number; after: number };
     voices?: readonly MindVoiceCandidate[];
@@ -109,7 +111,7 @@ export function pickMindVoices(candidates: readonly MindVoiceCandidate[], max: n
     return picked;
 }
 
-export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines'>): string[] {
+export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines' | 'workLines'>): string[] {
     const { activity } = input;
     const lines: string[] = [];
     const battles = activity.battlesWon + activity.battlesLost;
@@ -124,6 +126,7 @@ export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'do
     for (const rankUp of activity.rankUps) lines.push(`升級：${rankUp.name} 晉升${rankUp.title}`);
     for (const title of activity.officerPromotions) lines.push(`官職：晉升${title}`);
     for (const line of input.idleLines ?? []) lines.push(line);
+    for (const line of input.workLines ?? []) lines.push(line);
     return lines;
 }
 

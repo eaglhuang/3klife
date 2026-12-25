@@ -54,6 +54,8 @@ export interface BattleButtonOptions {
     iconSize?: number;
     /** i18n key；語系切換時自動重寫文字。文字由外部動態組字時不要給 */
     captionKey?: string;
+    /** 翻譯表還沒有這個 key 時顯示的繁中 */
+    captionFallback?: string;
     /** 沿用版型已有的文字節點（會被搬進 Body 並改成縮字） */
     label?: Label | null;
     fontSize?: number;
@@ -287,7 +289,7 @@ export class BattleButtonStyle extends Component {
 
     private _applyCaption(): void {
         const key = this._opts.captionKey;
-        if (key && this._label) this._label.string = services().i18n.t(key);
+        if (key && this._label) this._label.string = services().i18n.tr(key, this._opts.captionFallback ?? key);
     }
 
     // ── 狀態與繪製 ───────────────────────────────────────────

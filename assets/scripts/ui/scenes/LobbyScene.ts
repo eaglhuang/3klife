@@ -9,10 +9,11 @@ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
-import { redrawsOnResize } from '../core/SelfRedrawingScreens';
+import { redrawsOnResize, withWidePageReturn } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
+import { installUiKitShowcase } from '../dev/UiKitShowcase';
 import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
@@ -45,7 +46,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -109,6 +110,8 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
@@ -496,9 +499,7 @@ import type { TabKey } from '../components/character-ds3/GeneralDetailChromePres
 import { ds3SideActionPosition, ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
 import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
-import { GiftPickPanel } from '../components/character-ds3/GiftPickPanel';
-import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
-import { workDisplayName } from '../../core/life/LifeWorks';
+import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
@@ -866,7 +867,7 @@ export class LobbyScene extends Component {
     private _ds3StatsSideHidden = false;
     /** 目前人物頁顯示的武將（寄宿戰魂用，PROG-2-1058） */
     private _characterDs3General: GeneralConfig | null = null;
-    private _giftPanel: GiftPickPanel | null = null;
+    private _giftPanel: LifeGiftWindow | null = null;
     /** 人物頁 < > 翻頁清單：只等於開頁時傳入的來源清單；null＝不可翻（隱藏按鈕），不可退回全武將表 */
     private _characterNavPool: readonly GeneralConfig[] | null = null;
     /** 寄宿戰魂兩段確認：第一次點按後記下待確認的亡者 uid */
@@ -1064,6 +1065,7 @@ export class LobbyScene extends Component {
         this._offLobbyBridges = [
             bindLobbyShowToast(services().event),
             bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+            services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._showSaveApplyRetry(); }),
         ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
@@ -1308,6 +1310,9 @@ export class LobbyScene extends Component {
         // 大廳右下「出去逛逛」圖片按鈕（PROG-2-10256）：照 StreetOpenGate 開放，未開放顯示鎖頭
         try { LifeStreetEntryButton.install(this.node); } catch (error) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[LobbyScene] 出去逛逛入口安裝失敗', error); }
 
+        // 共用元件展示頁：網址帶 ?uiKit=頁名 才打開（PROG-2-12785）
+        installUiKitShowcase(this.node);
+
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
         // QA 快進（PROG-2-9582）：只靠共通 API 與已載入的存檔，不等背景面板，所以在背景掛載之前就啟動
@@ -1530,19 +1535,88 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 開場讀檔：沒有存檔就維持新局；壞檔只警告，不覆蓋也不中斷大廳啟動；逾時則提示並等玩家重試 */
+    private _saveLoadFailures = 0;
+
+    /** 讀檔出錯（非逾時）：重試（主要）或重新開始 */
+    private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
+        // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+        const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                key,
+                title: this._saveLoadText('ui.save_load_failed.title', '存檔讀取失敗'),
+                body: this._saveLoadText('ui.save_load_failed.body', '舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.restart', '重新開始'), onClick: () => resolve('restart') },
+                    { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
+                ],
+            });
+        });
+    }
+
+    /** 重新開始的二次確認 */
+    private _confirmAbandonSave(): Promise<boolean> {
+        const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                key,
+                title: this._saveLoadText('ui.save_load_failed.confirm_title', '確定要重新開始？'),
+                body: this._saveLoadText('ui.save_load_failed.confirm_body', '舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.confirm_ok', '確定重新開始'), onClick: () => resolve(true) },
+                    { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
+                ],
+            });
+        });
+    }
+
+    /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
+    private async _abandonSaveAndReload(): Promise<boolean> {
+        if (!(await services().abandonUnreadableSave())) return false;
+        PlayerRosterService.clear();
+        services().session.setAutoSave(false);
+        if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
+            showConfirmModal(this.node, {
+                key: 'lobby.save-load-reload-fail',
+                title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
+                body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
+                buttons: [],
+            });
+        }
+        return new Promise<boolean>(() => { /* 舊記憶體不可再往下跑 */ });
+    }
+
+    /** 同步衝突套用失敗：存檔已停，請玩家重試；仍失敗就再問一次 */
+    private _showSaveApplyRetry(): void {
+        if (!this.node?.isValid) return;
+        showConfirmModal(this.node, {
+            key: `lobby.save-apply-failed.${++this._saveLoadFailures}`,
+            title: this._saveLoadText('ui.save_apply_failed.title', '同步存檔失敗'),
+            body: this._saveLoadText('ui.save_apply_failed.body', '新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。'),
+            buttons: [{
+                label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true,
+                onClick: () => { void services().cloudSave?.retryApply(); },
+            }],
+        });
+    }
+
+    /** 開場讀檔：只有確實沒有存檔才是新局；逾時或任何讀檔錯誤都停在提示，不往下走 */
     private async _loadPlayerSave(): Promise<boolean> {
         for (;;) {
             try {
                 const loaded = await withTimeout(this._startSaveLoad(), SESSION_LOAD_TIMEOUT_MS, 'session.load');
                 return this._applyLoadedSave(loaded);
             } catch (error) {
-                if (!isLoadTimeoutError(error)) {
-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，從新局開始', error);
-                    return false;
+                if (!this.node?.isValid) return false;
+                if (isLoadTimeoutError(error)) {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
+                    await this._waitSaveLoadRetry();
+                } else {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，等待玩家處理', error);
+                    if (await this._askSaveLoadFailed() === 'restart' && await this._confirmAbandonSave()) {
+                        await this._abandonSaveAndReload();
+                    }
                 }
-                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
-                await this._waitSaveLoadRetry();
                 if (!this.node?.isValid) return false;
             }
         }
@@ -6685,13 +6759,11 @@ export class LobbyScene extends Component {
     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
-        setOrientationReloadGate((to) => {
+        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
             if (this._rewardScreen?.isOpen) names.push('RewardScreen');
-            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
-            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
             // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
             // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
             const redrawing = new Set<string>();
@@ -6701,11 +6773,13 @@ export class LobbyScene extends Component {
                 names.push(child.name);
             }
             const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
             // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
-        });
+        }));
     }
 
     private _activeCanvasHostNames(): string[] {
@@ -9305,36 +9379,12 @@ export class LobbyScene extends Component {
         if (general) this._openGiftPanel(general.id);
     };
 
-    /** 列出可送的作品（傳家寶不列），點一件就送出。 */
+    /** 共用送禮窗：選作品、結算、反應台詞都在窗內，這裡只顯示那句回應 */
     private _openGiftPanel(generalId: string): void {
         const host = this._characterDs3Surface()?.node;
         if (!host) return;
-        const i18n = services().i18n;
-        const rows = services().session.lifeWorks.allWorks()
-            .filter((w) => !w.heirloom)
-            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
-        this._giftPanel?.hide();
-        this._giftPanel = new GiftPickPanel(host, (uid) => { void this._giftWork(generalId, uid); }, () => this._giftPanel?.hide());
-        this._giftPanel.show(rows, { title: i18n.t('ui.gift.panel.title'), empty: i18n.t('ui.gift.panel.empty'), close: i18n.t('ui.gift.panel.close') });
-    }
-
-    /** 送出作品：好感與移出帳本由 GameSession 做；反應台詞依作品第一個送禮 tag 取句，沒有就說好感數字。 */
-    private async _giftWork(generalId: string, uid: string): Promise<void> {
-        this._giftPanel?.hide();
-        const i18n = services().i18n;
-        const res = await services().session.giftLifeWork(generalId, uid);
-        if (!res) {
-            this._showToast(i18n.t('ui.gift.failed'));
-            return;
-        }
-        let line: string | null = null;
-        if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
-            const tag = res.reactionTag as GiftTag;
-            const source = services().dialogue.giftReactionSource(() => i18n.currentLocale);
-            await source.ensureTag(tag);
-            line = source.pick(generalId, tag, res.level)?.text ?? null;
-        }
-        this._showToast(line ?? i18n.t('ui.gift.result', String(res.delta)));
+        this._giftPanel?.close();
+        this._giftPanel = openLifeGiftWindow(host, { generalId, onResult: ({ line }) => this._showToast(line) });
     }
 
     private readonly _onCharacterDs3JobChangeClick = (): void => {
@@ -10596,7 +10646,10 @@ export class LobbyScene extends Component {
             throw new Error('[LobbyScene] GeneralDetailComposite 尚未初始化，無法開啟人物頁');
         }
         (globalThis as { __UCUF_GENERAL_DETAIL_VARIANT?: string }).__UCUF_GENERAL_DETAIL_VARIANT = 'ds3';
-        if (services().ui.isOpen(UIID.GeneralList)) {
+        // 返回要回到進來的地方：名冊進來的重開名冊（排序由名冊自己留著，捲動列在這裡記），其他入口照舊只收詳情
+        const fromList = services().ui.isOpen(UIID.GeneralList);
+        const listRow = fromList ? this._listPanel?.scrollRow() ?? 0 : 0;
+        if (fromList) {
             await services().ui.closeCurrentUI();
         } else {
             this._listPanel?.hide();
@@ -10604,7 +10657,12 @@ export class LobbyScene extends Component {
         if (this._characterDs3Host) {
             this._characterDs3Host.node.active = false;
         }
-        panel.onRequestClose = () => panel.hide();
+        panel.onRequestClose = async () => {
+            panel.hide();
+            if (!fromList) return;
+            await services().ui.open(UIID.GeneralList);
+            this._listPanel?.scrollToRow(listRow);
+        };
         this._characterNavPool = navPool;
         panel.onRequestCycle = (step: number) => {
             const next = cycleNavPool(this._characterNavPool, this._characterDs3General?.id, step);
