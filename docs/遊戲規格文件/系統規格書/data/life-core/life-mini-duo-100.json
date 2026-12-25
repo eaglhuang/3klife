@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "pack": "人與人之間-1-batch1",
+    "title": "小互動 100 個（第一批：20 個，零套版）",
+    "batch": "1/5 (20/100)",
+    "rules": "零台詞、現代一看就懂的手勢、擁抱只限家人/夫妻/結拜/好友、未成年不寫戀愛、place 全數來自 life-scenes.json、無簡體字"
+  },
+  "interactions": [
+    { "id": "du_001", "placeType": "mkt_street", "rel": "陌生", "actionA": "點頭讓路", "actionB": "微笑側身", "playerChoice": "幫忙扶起歪掉的木筐", "outcome": "兩人同時道謝，好感微增成為認識。" },
+    { "id": "du_002", "placeType": "mkt_teahouse", "rel": "認識", "actionA": "揮手招呼", "actionB": "舉杯示意", "playerChoice": "順手替兩人各加一盞熱茶", "outcome": "相談甚歡，彼此默契更進一步。" },
+    { "id": "du_003", "placeType": "mil_arena", "rel": "好友", "actionA": "擊掌喝采", "actionB": "拍肩大笑", "playerChoice": "提議多加一場輕鬆投壺", "outcome": "氣氛高漲，友情更緊密。" },
+    { "id": "du_004", "placeType": "home_general", "rel": "夫妻", "actionA": "輕輕擁抱", "actionB": "微笑拍背", "playerChoice": "替兩人多留一盞暖燈", "outcome": "溫馨安心，家庭和睦感提升。" },
+    { "id": "du_005", "placeType": "mkt_tavern", "rel": "結拜", "actionA": "用力擁抱", "actionB": "豪爽碰杯", "playerChoice": "多送一碟鹽豆下酒", "outcome": "舊話重提笑聲不斷，義氣更篤。" },
+    { "id": "du_006", "placeType": "mkt_street", "rel": "仇人", "actionA": "雙手抱胸冷看", "actionB": "皺眉轉身走開", "playerChoice": "出聲提醒前方地滑", "outcome": "敵意未全消但稍稍緩和了尷尬。" },
+    { "id": "du_007", "placeType": "edu_academy", "rel": "認識", "actionA": "鞠躬請教", "actionB": "點頭指點", "playerChoice": "遞上乾淨的空白草紙", "outcome": "互留好印象，課業交流變順。" },
+    { "id": "du_008", "placeType": "out_river", "rel": "好友", "actionA": "握手重逢", "actionB": "拍肩問候", "playerChoice": "提議並肩吹風歇息片刻", "outcome": "久別重逢心情格外暢快。" },
+    { "id": "du_009", "placeType": "mkt_smithy", "rel": "認識", "actionA": "豎起大拇指", "actionB": "揮手笑應", "playerChoice": "幫忙把剛鍛好的器具排整齊", "outcome": "互生敬佩，距離拉近一些。" },
+    { "id": "du_010", "placeType": "home_garden", "rel": "家人", "actionA": "溫暖擁抱", "actionB": "微笑頷首", "playerChoice": "順手泡一壺溫熱菊茶", "outcome": "滿院暖意，家人心更貼近。" },
+    { "id": "du_011", "placeType": "mkt_bookshop", "rel": "陌生", "actionA": "鞠躬賠禮", "actionB": "擺手微笑", "playerChoice": "幫忙撿起不小心碰落的書卷", "outcome": "化解小擦撞，彼此臉熟起來。" },
+    { "id": "du_012", "placeType": "mil_barracks", "rel": "結拜", "actionA": "拍肩托背", "actionB": "握手確認", "playerChoice": "替兩人確認護具綁帶牢靠", "outcome": "信任感倍增，彼此更有底氣。" },
+    { "id": "du_013", "placeType": "mkt_grocery", "rel": "好友", "actionA": "揮手搶先排隊", "actionB": "擊掌感謝", "playerChoice": "推薦今日最實惠的小貨", "outcome": "省力又開心，覺得同行超值。" },
+    { "id": "du_014", "placeType": "mkt_pharmacy", "rel": "陌生", "actionA": "輕輕拱手讓座", "actionB": "微笑致謝", "playerChoice": "遞給排隊久等者一杯溫水", "outcome": "善意傳開，雙雙獲得好心情。" },
+    { "id": "du_015", "placeType": "out_bamboo", "rel": "夫妻", "actionA": "握手漫步", "actionB": "微笑倚近", "playerChoice": "悄悄移開路邊垂下的濕竹枝", "outcome": "散步格外自在，感情愈發溫潤。" },
+    { "id": "du_016", "placeType": "gov_office", "rel": "仇人", "actionA": "冷臉遞卷", "actionB": "重重接過", "playerChoice": "協助指出卷宗內兩處共同誤字", "outcome": "放下私怨先顧公事，關係微幅解凍。" },
+    { "id": "du_017", "placeType": "mkt_theater", "rel": "認識", "actionA": "拍手叫好", "actionB": "點頭微笑", "playerChoice": "幫忙騰出視野更好的座位", "outcome": "同享一場好戲，好感悄悄上升。" },
+    { "id": "du_018", "placeType": "mil_city", "rel": "結拜", "actionA": "擊拳致意", "actionB": "拍肩接班", "playerChoice": "送來兩碗剛熱好的清湯", "outcome": "夜守再冷也不覺得孤單。" },
+    { "id": "du_019", "placeType": "mkt_inn", "rel": "好友", "actionA": "用力握手", "actionB": "微笑擁抱", "playerChoice": "替剛遠歸的兩人安排安靜角落", "outcome": "卸下一路風塵，暢快敘舊。" },
+    { "id": "du_020", "placeType": "out_peach", "rel": "認識", "actionA": "揮手致意", "actionB": "鞠躬回禮", "playerChoice": "幫忙拍落肩上的落花與枯葉", "outcome": "留下清爽端莊的好印象。" }
+  ]
+}

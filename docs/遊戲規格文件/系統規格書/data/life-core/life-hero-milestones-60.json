@@ -13,19 +13,19 @@
       "trigger": "首次升任",
       "chronicle": "接下正式印信那一日，肩上的責任與步伐都沉穩了一分。",
       "routineChange": "清晨多一項核對公文，傍晚少逛一次夜市。",
-      "prelude": "前幾日案頭上的文書明顯厚了一疊，連傳令兵也比平常多跑了兩趟。",
+      "prelude": "舊職的最後一份印冊剛剛封存，官署同僚便悄悄擦亮了堂前那張新案。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日提早去官署理順新事務。",
+          "desc": "隔天提早跨進官署，照著新印冊核對頭一日差事。",
           "nextPlace": "gov_office",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "忙裡偷閒去茶館聽聽城裡反應。",
-          "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "desc": "傍晚帶著剛領的印信回家，穩妥放進案頭木匣。",
+          "nextPlace": "home_general",
+          "wantMeet": "家人"
         }
       ]
     },
@@ -35,19 +35,19 @@
       "trigger": "受委派治理一城",
       "chronicle": "第一次獨當一面掌理城務，把大小庶務都理出眉目。",
       "routineChange": "上午改去巡查城內工坊與糧倉。",
-      "prelude": "上頭連著兩回在議事後多留人聊了幾句，旁人都隱約察覺有變化。",
+      "prelude": "連著幾回議事時，這座城的倉儲、水渠與街市圖冊都被擺在正中央。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去廳堂確認後續安排。",
-          "nextPlace": "gov_hall",
+          "desc": "隔天先繞去糧倉清點實數，確認城內底氣。",
+          "nextPlace": "mil_granary",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚回家把這樁好消息告訴家人。",
-          "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "desc": "午後走進大街看市井氣色，聽聽百姓最近缺什麼。",
+          "nextPlace": "mkt_street",
+          "wantMeet": "路人"
         }
       ]
     },
@@ -57,17 +57,17 @@
       "trigger": "獲主公公開嘉獎",
       "chronicle": "堂前受讚時嘴上謙虛，走出府門卻偷偷多走了兩圈。",
       "routineChange": "隔日清晨校場操練格外起勁。",
-      "prelude": "近期案頭總攤著反覆核對過的城防圖與賬冊，像是提前在準備大事。",
+      "prelude": "堂前點名那份實績被連唸兩遍，連平時最嚴格的同僚也忍不住微笑點頭。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天親自到糧倉與城門復查。",
-          "nextPlace": "mil_granary",
+          "desc": "隔日清晨到校場多揮了一輪木槍，把喜悅化成幹勁。",
+          "nextPlace": "mil_arena",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "約好友去酒肆小聚慶祝一番。",
+          "desc": "約上最要好的舊友去酒肆碰一碗，低調慶賀這份肯定。",
           "nextPlace": "mkt_tavern",
           "wantMeet": "朋友"
         }
@@ -79,19 +79,19 @@
       "trigger": "順利交接舊職",
       "chronicle": "把堆積如山的舊檔理得整整齊齊，留給後來者一條寬路。",
       "routineChange": "暫時空出午後去茶館歇口氣。",
-      "prelude": "前幾日案頭上的文書明顯厚了一疊，連傳令兵也比平常多跑了兩趟。",
+      "prelude": "最後一捲舊檔繫妥紅繩歸架，接手的新人翻開封面便輕輕嘆了口氣說真整齊。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日提早去官署理順新事務。",
-          "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "desc": "隔天難得不去衙門，到茶館慢慢喝完一整壺早茶。",
+          "nextPlace": "mkt_teahouse",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "忙裡偷閒去茶館聽聽城裡反應。",
-          "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "desc": "順著河畔緩步散心，把先前緊繃的步調徹底放慢。",
+          "nextPlace": "out_river",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -101,17 +101,17 @@
       "trigger": "調任邊關守將",
       "chronicle": "告別熟悉的鬧市街景，披上厚袍踏上風沙寬闊的邊道。",
       "routineChange": "夜晚增加巡檢城樓燈火時段。",
-      "prelude": "上頭連著兩回在議事後多留人聊了幾句，旁人都隱約察覺有變化。",
+      "prelude": "厚毛披風與關隘舊圖早早備妥，連馬鞍上的皮帶都重新檢查得緊實。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去廳堂確認後續安排。",
-          "nextPlace": "gov_hall",
+          "desc": "隔天登上邊城垛口，親自記熟四面視野與風口。",
+          "nextPlace": "mil_city",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚回家把這樁好消息告訴家人。",
+          "desc": "回家寫下一封報平安短箋，託商隊捎回舊居。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         }
@@ -123,17 +123,17 @@
       "trigger": "退下要職改任參議",
       "chronicle": "放下繁重印信之後，眼神反而多了幾分從容與寬厚。",
       "routineChange": "改在午後到學府指點年輕後輩。",
-      "prelude": "近來旁人請示時，總笑著讓年輕人先拿主意。",
+      "prelude": "近來遇到瑣事請示時，總笑著推給年輕人先拿主意，自己在旁端茶微笑。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天到學府和年輕後輩聊聊舊事。",
+          "desc": "隔天走到學府廊下，陪年輕後輩聊聊當年遇過的關卡。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "約老友到茶館慢慢喝一壺。",
+          "desc": "約幾位老友到茶館敘舊，終於不必盯著沙漏趕議事。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -145,19 +145,19 @@
       "trigger": "完成艱難出使",
       "chronicle": "憑著誠懇與分寸替大局留住轉機，歸城時獲得滿城注目。",
       "routineChange": "晚間新增整理各州見聞筆記。",
-      "prelude": "前幾日案頭上的文書明顯厚了一疊，連傳令兵也比平常多跑了兩趟。",
+      "prelude": "出使前幾夜都在核對國書禮節與沿途州界，包袱裡塞滿對方偏好的禮單。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日提早去官署理順新事務。",
-          "nextPlace": "gov_office",
+          "desc": "隔天先回廳堂將此行對方口風與態度逐一稟報。",
+          "nextPlace": "gov_hall",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "忙裡偷閒去茶館聽聽城裡反應。",
-          "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "desc": "晚間回家把沿途見聞補進隨身筆記，免得日後忘記細節。",
+          "nextPlace": "home_general",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -167,19 +167,19 @@
       "trigger": "獲選為鄉里表率",
       "chronicle": "沒有驚天動地的大功，卻憑踏實作風贏得鄉親齊聲稱道。",
       "routineChange": "街上遇見熟人打招呼的次數明顯多了。",
-      "prelude": "近來街坊議起辦事公道之人，總會先提到這個名字。",
+      "prelude": "街坊最近遇見糾紛總會說先問問那位公道人，口碑悄悄在巷弄間傳開。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去廳堂確認後續安排。",
-          "nextPlace": "gov_hall",
-          "wantMeet": "同僚"
+          "desc": "隔天上街巡看，收穫比平常多了好幾聲熱情的問候。",
+          "nextPlace": "mkt_street",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚回家把這樁好消息告訴家人。",
-          "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "desc": "去寺廟靜坐片刻，提醒自己愈得好評愈要守住分寸。",
+          "nextPlace": "edu_temple",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -189,19 +189,19 @@
       "trigger": "自願接下冷門差事",
       "chronicle": "別人嫌繁瑣的工作被默默扛起，半年後反而成了好口碑。",
       "routineChange": "固定每早先巡視容易被忽略的角落。",
-      "prelude": "那件沒人想接的差事，在案頭擱了好幾天。",
+      "prelude": "那件沒人願意碰的陳年瑣事在案頭擱了好幾日，最終被默默抱回自己桌邊。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天親自到糧倉與城門復查。",
-          "nextPlace": "mil_granary",
+          "desc": "隔天早早進衙門拆開第一捆積塵卷宗，從最難的先做。",
+          "nextPlace": "gov_office",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "約好友去酒肆小聚慶祝一番。",
-          "nextPlace": "mkt_tavern",
-          "wantMeet": "朋友"
+          "desc": "去書庫查閱多年前的舊章法，看看前人怎麼處理這樁事。",
+          "nextPlace": "gov_library",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -211,17 +211,17 @@
       "trigger": "功成暫歇",
       "chronicle": "歷經長久奔忙終於告一段落，安安靜靜放了自己一天假。",
       "routineChange": "偶爾在午後到河邊發呆吹風。",
-      "prelude": "連著忙了好些時日，身邊人都勸該歇一歇了。",
+      "prelude": "連軸忙了好些時日，身邊熟人都看不下去，直接把人推出門去吹吹風。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天到河邊走走，什麼公事也不想。",
+          "desc": "隔天走到河畔坐著看水波，半件公事都不許擠進腦袋。",
           "nextPlace": "out_river",
           "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "睡到日上三竿，再去茶館坐坐。",
+          "desc": "睡到日上三竿，再慢悠悠去茶館點一碟茶點發呆。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "路人"
         }
@@ -233,18 +233,18 @@
       "trigger": "結為點頭之交",
       "chronicle": "原本陌生的兩個名字，從一場街頭小協助開始有了交集。",
       "routineChange": "路過茶攤時會主動多留一眼。",
-      "prelude": "原本只是普通寒暄，卻發現彼此愛聊的話題竟意外接得上。",
+      "prelude": "那天在大街幫忙扶穩一輛歪輪子的木車，彼此抬頭一愣便記住了對方的名字。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日傍晚去酒肆續上一杯未完的話題。",
-          "nextPlace": "mkt_tavern",
+          "desc": "隔天經過那條街，忍不住多往人群裡望了一眼。",
+          "nextPlace": "mkt_street",
           "wantMeet": "朋友"
         },
         {
           "choice": "選項二",
-          "desc": "約去校場或竹林一起活動筋骨。",
-          "nextPlace": "out_bamboo",
+          "desc": "順道去茶館歇腳，心想若再碰上或許能聊聊。",
+          "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
       ]
@@ -255,19 +255,19 @@
       "trigger": "升至酒友",
       "chronicle": "兩只陶盞輕碰之後，彼此多了可以放心說糗事的對象。",
       "routineChange": "傍晚偶爾轉去巷尾小酒肆坐坐。",
-      "prelude": "彼此各自遇上小難題時，腦海裡第一個浮現的都是對方的名字。",
+      "prelude": "兩個人剛比完一場酣暢切磋，擦著額頭汗水同時指著巷口那間酒肆。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天主動到對方常去的巷口等著同行。",
-          "nextPlace": "mkt_street",
+          "desc": "隔日傍晚果然順路又去酒肆坐了一下，笑談昨日糗事。",
+          "nextPlace": "mkt_tavern",
           "wantMeet": "朋友"
         },
         {
           "choice": "選項二",
-          "desc": "回家翻出舊信或舊物準備明日帶去。",
-          "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "desc": "去雜貨鋪挑一碟鹹香鹽豆，備著下回對飲時佐酒。",
+          "nextPlace": "mkt_grocery",
+          "wantMeet": "路人"
         }
       ]
     },
@@ -277,19 +277,19 @@
       "trigger": "升至知己",
       "chronicle": "一盞夜燈理清了許多難題，從此遇事總會想起對方。",
       "routineChange": "夜裡多了一段安靜寫短箋或長談的習慣。",
-      "prelude": "這陣子兩人在街角碰面的次數變多，每次揮手都比上回多留了兩步。",
+      "prelude": "一盞油燈照著兩人把難辦的差事拆解清楚，從此心底多了個能講實話的人。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天順路去茶館看看對方在不在。",
+          "desc": "隔天去茶館靠窗找張安靜桌子，續上昨夜還沒說完的想法。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         },
         {
           "choice": "選項二",
-          "desc": "特地去市集挑一件合對方口味的小物。",
-          "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "desc": "回家把對方提點的關鍵寫在竹簡側邊，留著隨時查看。",
+          "nextPlace": "home_general",
+          "wantMeet": "獨自"
         }
       ]
     },
@@ -299,18 +299,18 @@
       "trigger": "共度生死危機",
       "chronicle": "煙塵散盡兩人依然站著，這份後背相託的情分無人能替。",
       "routineChange": "出征前必定互相確認隨身護具。",
-      "prelude": "出發前兩人反覆核對彼此的護具，誰也沒把擔心說出口。",
+      "prelude": "出陣前兩人反覆檢查彼此護具，沒有多餘客套，卻把擔心全藏在手勢裡。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日傍晚去酒肆續上一杯未完的話題。",
-          "nextPlace": "mkt_tavern",
+          "desc": "隔天一起去校場複檢甲冑裂痕，確認雙雙安然無恙。",
+          "nextPlace": "mil_arena",
           "wantMeet": "朋友"
         },
         {
           "choice": "選項二",
-          "desc": "約去校場或竹林一起活動筋骨。",
-          "nextPlace": "out_bamboo",
+          "desc": "傍晚各自去藥鋪換完新布條，再並肩慢慢走回府。",
+          "nextPlace": "mkt_pharmacy",
           "wantMeet": "朋友"
         }
       ]
@@ -321,19 +321,19 @@
       "trigger": "完成正式結義",
       "chronicle": "紅紙金蘭譜寫下姓名，往後風雨不再是一個人的事。",
       "routineChange": "每逢節慶優先與手足相聚。",
-      "prelude": "彼此各自遇上小難題時，腦海裡第一個浮現的都是對方的名字。",
+      "prelude": "香燭早早擺上長案，傳世名酒開封那刻，連堂外的微風都安靜了下來。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天主動到對方常去的巷口等著同行。",
-          "nextPlace": "mkt_street",
-          "wantMeet": "朋友"
+          "desc": "隔天帶著那份紅紙金蘭譜回家，鄭重收進最要緊的木匣。",
+          "nextPlace": "home_general",
+          "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "回家翻出舊信或舊物準備明日帶去。",
-          "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "desc": "約結義手足去河畔吹風，笑說從此再大風浪都不怕。",
+          "nextPlace": "out_river",
+          "wantMeet": "朋友"
         }
       ]
     },
@@ -365,19 +365,19 @@
       "trigger": "提親成功",
       "chronicle": "媒人笑著走出門檻，這段用心經營的緣分終於有了歸期。",
       "routineChange": "白日抽空去布莊與木匠鋪籌備。",
-      "prelude": "這些日子常託人打聽對方家中的喜好，禮單改了又改。",
+      "prelude": "這些日子常託人打聽對方家中的喜好，聘禮單子改了一遍又一遍。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日傍晚去酒肆續上一杯未完的話題。",
-          "nextPlace": "mkt_tavern",
-          "wantMeet": "朋友"
+          "desc": "隔天去布莊挑選喜氣素雅的錦布準備裁製新衣。",
+          "nextPlace": "mkt_tailor",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "約去校場或竹林一起活動筋骨。",
-          "nextPlace": "out_bamboo",
-          "wantMeet": "朋友"
+          "desc": "回家與長輩商量吉日與宴客名單。",
+          "nextPlace": "home_general",
+          "wantMeet": "家人"
         }
       ]
     },
@@ -496,18 +496,18 @@
       "category": "家庭",
       "trigger": "迎來第一個孩子",
       "chronicle": "平時沉著鎮定的模樣，在抱起小嬰孩那刻瞬間軟了下來。",
-      "routineChange": "清晨早起幫忙準備，夜裡減少外應酬。",
-      "prelude": "屋裡長輩與鄰里最近聊起家務總帶著笑意，隱約醞釀著溫馨變化。",
+      "routineChange": "清晨與夜裡都盡量留在府中照料新生兒，減少不必要的外出。",
+      "prelude": "府裡早早備好乾淨溫水與厚實襁褓，屋裡屋外的人都放輕了腳步。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日託人到早市多買些新鮮菜蔬。",
+          "desc": "隔日託人到早市多買些新鮮菜蔬補身子。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚早早回府，守著剛出世的孩子。",
+          "desc": "傍晚守在搖籃旁聽著孩子安穩的呼吸聲。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         }
@@ -519,19 +519,19 @@
       "trigger": "送孩子踏入學府",
       "chronicle": "站在學府門口目送小小背影走進去，心裡又驕傲又不捨。",
       "routineChange": "每天傍晚多了一段聽孩子講課堂趣事。",
-      "prelude": "這幾天把雜事一件件提前收尾，就是想替家裡騰出更安心的空間。",
+      "prelude": "前一夜仔細削好筆尖、把開蒙竹簡整齊塞進小小書袋裡。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去學府或書坊看看合適的啟蒙物。",
+          "desc": "隔天傍晚準時站在學府門口，等著聽孩子講第一天的趣事。",
           "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "一整天待在家中好好陪陪身邊的人。",
-          "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "desc": "去書坊多買兩卷空白習字紙備著回家練字。",
+          "nextPlace": "mkt_bookshop",
+          "wantMeet": "路人"
         }
       ]
     },
@@ -607,17 +607,17 @@
       "trigger": "養了一隻貓或狗",
       "chronicle": "原本安靜的廳堂多了毛茸茸的腳步聲，煩惱也少了一半。",
       "routineChange": "清晨多一項餵食與順毛小行程。",
-      "prelude": "前陣子開始留意街上布莊與木匠鋪的新貨，回家總會多看院子兩眼。",
+      "prelude": "在街角遇見那隻黏人又圓眼睛的小傢伙，連走了三條巷子都捨不得分開。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天去木匠鋪與雜貨鋪置辦家用品。",
-          "nextPlace": "mkt_carpenter",
+          "desc": "隔天去雜貨鋪挑一隻結實竹籃當作牠的專屬小窩。",
+          "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚提早回家在院子整理擺設。",
+          "desc": "傍晚在自家院子拿草穗逗著新夥伴玩了許久。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
         }
@@ -629,18 +629,18 @@
       "trigger": "修妥傳家老物件",
       "chronicle": "舊木桌與老琴重新煥發溫潤光澤，彷彿留住了幾代記憶。",
       "routineChange": "每隔幾日固定擦拭愛惜那件舊物。",
-      "prelude": "屋裡長輩與鄰里最近聊起家務總帶著笑意，隱約醞釀著溫馨變化。",
+      "prelude": "舊家具或老琴的接榫鬆了好陣子，好不容易找到手藝細緻的老匠人。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日早市多買些新鮮菜蔬準備開伙。",
-          "nextPlace": "mkt_street",
-          "wantMeet": "家人"
+          "desc": "隔天去木匠鋪再取一小塊保養用的乾布與木蠟。",
+          "nextPlace": "mkt_carpenter",
+          "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "傍晚帶孩子或親友到河邊散散心。",
-          "nextPlace": "out_river",
+          "desc": "在家裡替修妥的舊物挑個乾爽又亮眼的新角落。",
+          "nextPlace": "home_general",
           "wantMeet": "家人"
         }
       ]
@@ -761,18 +761,18 @@
       "trigger": "養傷期間愛上下棋",
       "chronicle": "不能亂跑的幾天反而練出一手好棋，算得上意外收穫。",
       "routineChange": "午後常去竹廊找人對弈兩局。",
-      "prelude": "天氣忽然轉變，再加上連日操勞，身邊人都曾輕聲提醒別硬撐。",
+      "prelude": "傷口還得靜養不能隨便跑跳，閒得發慌時無意間翻出了角落那盒舊棋罐。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日改去竹林緩步散心呼吸清風。",
-          "nextPlace": "out_bamboo",
+          "desc": "隔天乖乖坐在家中廊下擺開殘局，獨自研究兩種走法。",
+          "nextPlace": "home_garden",
           "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "約熟識友人安靜泡茶聊點輕鬆事。",
-          "nextPlace": "mkt_teahouse",
+          "desc": "請好友到家裡坐坐，兩人隔著棋盤安靜消磨一下午。",
+          "nextPlace": "home_general",
           "wantMeet": "朋友"
         }
       ]
@@ -1069,17 +1069,17 @@
       "trigger": "獲得人生第一個稱號",
       "chronicle": "別人用這個親切名字喚起時，心裡湧起小小的自豪。",
       "routineChange": "待人處事更注重維持好口碑。",
-      "prelude": "連續許多天對著同一個細節反覆琢磨，直到昨日終於隱約開竅。",
+      "prelude": "最近城裡談起這位角色時，不再只叫原名，總愛順口加上一句親切稱號。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔天上街，聽熟人用新稱號招呼。",
+          "desc": "隔天上街走過東市，聽見熟人用新稱號招呼便微笑點頭。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
           "choice": "選項二",
-          "desc": "回家和家人說起這個稱號的由來。",
+          "desc": "回家和家人輕鬆說起這個有趣稱號的來由。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         }
@@ -1091,17 +1091,17 @@
       "trigger": "完成五站長途出巡",
       "chronicle": "帶著一身風塵與珍貴見聞歸城，眼界比出發前寬廣許多。",
       "routineChange": "聊天時多了許多地方風土話題。",
-      "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
+      "prelude": "行囊裡裝滿沿途記下的河灣、民情與笑話，靴底沾著好幾處不同的黃土。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日主動找同僚或師長推演檢討。",
-          "nextPlace": "edu_academy",
+          "desc": "隔天進廳堂向主公呈上這一路整理好的簡明見聞。",
+          "nextPlace": "gov_hall",
           "wantMeet": "同僚"
         },
         {
           "choice": "選項二",
-          "desc": "去茶館與人分享這一路的風土。",
+          "desc": "約朋友去茶館坐坐，一口氣講完五站裡最精彩的小轉折。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -1157,18 +1157,18 @@
       "trigger": "燈會連猜對謎",
       "chronicle": "抱著小兔紙燈走在長街上，被好多孩童羨慕地回頭看。",
       "routineChange": "開始收集有趣謎語準備明年再戰。",
-      "prelude": "微風裡彷彿帶著不一樣的氣息，連平常安靜的街角也顯得特別有趣。",
+      "prelude": "紅紙謎條在夜風裡晃得人眼睛發花，心想今夜一定要把那盞小兔燈贏回來。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日繞去城郊桃林或河畔尋找新靈感。",
-          "nextPlace": "out_peach",
-          "wantMeet": "獨自"
+          "desc": "隔天把贏來的小兔紙燈掛在自家窗邊最顯眼處。",
+          "nextPlace": "home_general",
+          "wantMeet": "家人"
         },
         {
           "choice": "選項二",
-          "desc": "回家拿出舊紙筆畫下這難得的畫面。",
-          "nextPlace": "home_general",
+          "desc": "去書坊翻幾本舊典故冊，悄悄幫明年的燈謎暖身。",
+          "nextPlace": "mkt_bookshop",
           "wantMeet": "獨自"
         }
       ]
@@ -1289,19 +1289,19 @@
       "trigger": "收穫一隻親人的駿馬",
       "chronicle": "原本難馴的烈馬居然輕輕低頭蹭肩，從此成了最貼心的夥伴。",
       "routineChange": "每天傍晚固定去馬廄梳毛餵草。",
-      "prelude": "微風裡彷彿帶著不一樣的氣息，連平常安靜的街角也顯得特別有趣。",
+      "prelude": "連續幾天耐心梳理鬃毛、蹲在槽邊遞嫩草，那匹烈馬終於不再甩尾後退。",
       "aftermaths": [
         {
           "choice": "選項一",
-          "desc": "隔日繞去城郊桃林或河畔尋找新靈感。",
-          "nextPlace": "out_peach",
+          "desc": "隔天一早便去靶場外圍試騎慢跑兩圈，人馬默契極佳。",
+          "nextPlace": "mil_range",
           "wantMeet": "獨自"
         },
         {
           "choice": "選項二",
-          "desc": "回家拿出舊紙筆畫下這難得的畫面。",
-          "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "desc": "順道去市集買一把更順手的新馬刷，準備天天伺候好牠。",
+          "nextPlace": "mkt_grocery",
+          "wantMeet": "路人"
         }
       ]
     },
