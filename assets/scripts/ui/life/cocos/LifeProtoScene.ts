@@ -203,6 +203,8 @@ import type { MapWeatherState } from './LifeMapWeather';
 import { FESTIVAL_ACTS, festivalDecor, lifeFestivalOf } from '../LifeFestival';
 import type { LifeFestivalId } from '../LifeFestival';
 import { LifeFestivalDecor } from './LifeFestivalDecor';
+import { LifeFestivalGame } from './LifeFestivalGame';
+import type { FestivalGameHost } from './LifeFestivalGame';
 import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
 import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
 import { createRoutineScheduleProvider } from '../../../core/life/LifeRoutine';
@@ -611,6 +613,7 @@ export class LifeProtoScene extends Component {
     private readonly streetWeather = new StreetWeather();
     private readonly festivalLayer = new StreetWeather();
     private readonly festivalArt = new LifeFestivalDecor();
+    private readonly festivalGame = new LifeFestivalGame(this.festivalArt);
     /** 大街補位名單（進街與換時段時重算，同一時段內不變） */
     private streetFillSet = new Set<string>();
     /** 玩家在店內時段跨到打烊：等面板關了再回大街；倒數中則是先顯示「打烊了」 */
@@ -2354,6 +2357,30 @@ export class LifeProtoScene extends Component {
     }
 
     /** 天氣只在戶外大街；進店、對話、小遊戲或任何疊層開著就拆掉 */
+    /** 節慶三選一：只在大街、畫面沒被佔住時出現 */
+    private tickFestivalGame(dt: number): void {
+        const open = this.isPlayerStreet() && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
+            && !this.story?.isPerforming() && !this.storyZoom && !this.radial?.isOpen && Object.keys(this.storyHold).length === 0;
+        const released = this.festivalGame.tick(dt, open ? this.festivalNow() : null, services().session.gameTime.currentYear, () => this.festivalHost());
+        for (const id of released) {
+            const a = this.actors.find((x) => x.id === id);
+            if (a) a.clip = '';
+        }
+    }
+
+    private festivalHost(): FestivalGameHost {
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        return {
+            parent: this.node, w: this.w, h: this.h, bottom: find.y + find.h + 12, reduceMotion: loadReduceMotionPref(),
+            cast: () => this.freeStreetActors(streetMotionField(this.layout, this.w, this.h, this.panX))
+                .filter((a) => !this.inAmbientMini(a.id))
+                .map((a) => {
+                    const stage = this.streetStageActor(a);
+                    return { id: a.id, stage: { ...stage, pose: (pose, facing) => { if (pose) { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); } stage.pose(pose, facing); } } };
+                }),
+        };
+    }
+
     private syncStreetWeather(): void {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
@@ -5167,6 +5194,7 @@ export class LifeProtoScene extends Component {
         this.updateOverlays(dt);
         this.syncStreetWeather();
         this.syncFestivalDecor();
+        this.tickFestivalGame(dt);
 
         this.sortAcc += dt;
         if (this.sortAcc > 0.3) {
@@ -5547,7 +5575,7 @@ export class LifeProtoScene extends Component {
 
     /** 兩人走到一起：這個時段有適合的小互動就演，沒有就照舊閒聊 */
     private startStreetMini(aId: string, bId: string): void {
-        if (this.mini?.ambient && !this.mini.ambient.habit) return;
+        if (this.festivalGame.busy || (this.mini?.ambient && !this.mini.ambient.habit)) return;
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
@@ -5560,6 +5588,7 @@ export class LifeProtoScene extends Component {
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
+        if (this.festivalGame.busy) return;
         if (this.mini?.ambient) this.stopMini(); // 玩家點的優先
         if (!pick || !a || !b || this.mini) return;
         const player = this.playMini(this.streetStageActor(a), this.streetStageActor(b), a.walker.x <= b.walker.x ? 1 : -1, pick, true, false);
@@ -5616,6 +5645,7 @@ export class LifeProtoScene extends Component {
 
     /** 大街上正在演天氣行為／日常片段而站定的人 */
     private inAmbientMini(id: string): boolean {
+        if (this.festivalGame.holds(id)) return true;
         return !!this.mini?.ambient && this.practiceSceneId === STREET_SCENE_ID && this.mini.ambient.ids.indexOf(id) >= 0;
     }
 
@@ -5648,7 +5678,7 @@ export class LifeProtoScene extends Component {
 
     /** 大街或店裡現在可以演天氣行為／日常片段嗎（拖曳、長按、彈窗、劇情中都不行） */
     private ambientStageClear(): boolean {
-        return (this.isPlayerStreet() || this.isShopInterior()) && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
+        return !this.festivalGame.busy && (this.isPlayerStreet() || this.isShopInterior()) && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
             && !this.story?.isPerforming() && !this.storyZoom && !this.radial?.isOpen && Object.keys(this.storyHold).length === 0;
     }
 
@@ -5964,6 +5994,7 @@ export class LifeProtoScene extends Component {
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
+        step('festivalGame.stop', () => this.festivalGame.stop());
         step('festivalArt.release', () => this.festivalArt.release());
         step('mini.stop', () => this.stopMini());
         step('venueFigures.hide', () => this.venueFigures?.hide());

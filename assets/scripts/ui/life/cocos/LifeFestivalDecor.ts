@@ -25,22 +25,27 @@ export class LifeFestivalDecor {
         for (const art of Object.keys(ART) as FestivalArt[]) {
             const mine = items.filter((i) => i.art === art);
             if (mine.length === 0) continue;
-            this.load(art, (frame) => {
-                if (!root.isValid) return;
-                this.keeper.adopt(ART[art], frame);
-                for (const it of mine) {
-                    const node = newUiNode(`Festival_${art}`, root);
-                    const sprite = node.addComponent(Sprite);
-                    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-                    sprite.spriteFrame = frame;
-                    const ui = node.getComponent(UITransform)!;
-                    ui.setAnchorPoint(0.5, 0);
-                    ui.setContentSize(it.w, it.h);
-                    node.setPosition(it.x, it.y, 0);
-                }
-            });
+            for (const it of mine) {
+                const node = newUiNode(`Festival_${art}`, root);
+                node.setPosition(it.x, it.y, 0);
+                this.paint(node, art, it.w, it.h);
+            }
         }
         return root;
+    }
+
+    /** 在 node 上掛一張節慶圖（底邊置中）；入口鈕也用它 */
+    public paint(node: Node, art: FestivalArt, w: number, h: number): void {
+        this.load(art, (frame) => {
+            if (!node.isValid) return;
+            this.keeper.adopt(ART[art], frame);
+            const sprite = node.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            const ui = node.getComponent(UITransform)!;
+            ui.setAnchorPoint(0.5, 0);
+            ui.setContentSize(w, h);
+        });
     }
 
     public release(): void { this.keeper.releaseAll(); }
