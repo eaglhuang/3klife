@@ -220,7 +220,7 @@ import routinesJson from '../../../../resources/data/life-hero-routines.json';
 import pilotRoutinesJson from '../../../../resources/data/life-hero-routines-40.json';
 import pilotDaysJson from '../../../../resources/data/life-ordinary-days-30.json';
 import pilotConfigJson from '../../../../resources/data/life-routine-pilot.json';
-import { createPilotScheduleProvider, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, pilotRoutinesOf, pilotStartDayOffset, type PilotData, type PilotPerson } from '../../../core/life/LifeRoutinePilot';
+import { PILOT_HOME_SCENE, createPilotScheduleProvider, pilotCapacityOf, planGoHome, pilotDaily, pilotFallbackTexts, pilotHeroOf, pilotMeetSlot, pilotRoutinesOf, pilotStartDayOffset, type PilotData, type PilotPerson } from '../../../core/life/LifeRoutinePilot';
 import { resolveProfile } from '../../../core/life/LifeFactors';
 import scheduleJson from '../../../../resources/data/life-schedule-config.json';
 import type { LayerPerson } from '../LifeLayerModel';
@@ -383,6 +383,7 @@ const STREET_SCENE_ID = 'mkt_street';
 const PILOT: PilotData = {
     ...({ config: pilotConfigJson, routines: pilotRoutinesJson, days: pilotDaysJson } as unknown as Pick<PilotData, 'config' | 'routines' | 'days'>),
     openSlots: Object.fromEntries(scenesJson.scenes.filter((s) => s.area === 'mkt').map((s) => [s.id, s.openSlots])),
+    capacity: Object.fromEntries(scenesJson.scenes.filter((s) => s.area === 'mkt').map((s) => [s.id, s.capacity])),
     personOf: pilotPersonOf,
 };
 
@@ -942,6 +943,8 @@ export class LifeProtoScene extends Component {
         const budget = budgetJson as unknown as QAnimBudget;
         this.anim = new QAnimManager(clipsJson as unknown as QClipLibrary, budget, { tier: cfg.tier });
         this.headPool = createQHeadPool(budget.tiers[cfg.tier].maxActors + budget.poolSpare);
+        // 排班只算畫面上生得出來的人
+        this.states = this.states.slice(0, budget.tiers[cfg.tier].maxActors + budget.poolSpare);
 
         // 場景面板（WP4）
         this.registry = new SceneRegistry();
@@ -1419,6 +1422,7 @@ export class LifeProtoScene extends Component {
         const byScene: Record<string, Actor[]> = {};
         for (const a of this.actors) {
             const sceneId = this.venueChoiceOf(a.id, snap) ?? this.cfg.venues[0];
+            if (sceneId === PILOT_HOME_SCENE) { this.sendHome(a, initial); continue; }
             const cell = cellOf(this.layout, sceneId) ?? this.layout.cells[0];
             const sid = cell.sceneId;
             (byScene[sid] = byScene[sid] ?? []).push(a);
@@ -1506,13 +1510,47 @@ export class LifeProtoScene extends Component {
         return facts;
     }
 
+    /** 收工回家：人不在街上也不在店裡（syncStreetFigures 會收掉全身圖） */
+    private sendHome(a: Actor, initial: boolean): void {
+        a.sceneId = PILOT_HOME_SCENE;
+        a.arrived = true;
+        a.yard = null;
+        if (initial) {
+            const p = standPoint(this.layout.cells[0].yard, this.layout.headH, 0, 1, a.id);
+            a.walker = createWalker(p.x, p.y);
+        }
+        this.setActivity(a, null);
+    }
+
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
+        if (this.goneHome.has(id) && venueCommands.venueOf(id) === null && !this.duty.on.has(id)) return PILOT_HOME_SCENE;
         return venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
             ?? offDutyScene(this.duty, id, this.scheduleProvider.sceneOf(snap, id), STREET_SCENE_ID);
     }
 
     private duty: DutyBoard = EMPTY_DUTY;
+
+    /** 這時段因為店滿收工的人（改道與大街補位算完才決定） */
+    private goneHome = new Set<string>();
+
+    private refreshGoneHome(): void {
+        const snap = this.snapshot;
+        if (!snap || this.opts.schedule) return;
+        const slot = slotOfSeq(this.slotSeq);
+        this.goneHome = new Set(planGoHome({
+            ids: this.actors.map((a) => a.id),
+            venueOf: (id) => this.venueChoiceOf(id, snap) ?? this.cfg.venues[0],
+            exempt: (id) => venueCommands.venueOf(id) !== null || this.duty.on.has(id),
+            capacityOf: (sceneId) => {
+                const scene = this.lifeData.scenes.scenes.find((s) => s.id === sceneId);
+                return scene && pilotCapacityOf(sceneId, slot, scene.capacity);
+            },
+            street: STREET_SCENE_ID,
+            season: this.pilotSeason(),
+            realIdOf: (id) => this.realIdOfActor(id),
+        }));
+    }
 
     /** 打工表（進街與換時段各算一次）：當班的人去上班的店；這裡不發錢，領錢只走「來打工」 */
     private refreshDuty(): void {
@@ -1574,15 +1612,17 @@ export class LifeProtoScene extends Component {
     /** 大街補位（進街與換時段各算一次）：街上不到 5 位才從店裡抓回有圖的人；之後同一時段不動 */
     private refreshStreetFill(): void {
         this.streetFillSet = new Set<string>();
+        this.goneHome = new Set<string>();
         this.refreshDuty();
         const snap = this.snapshot;
-        if (!snap || !this.opts.roster) return;
+        if (!snap || !this.opts.roster) { this.refreshGoneHome(); return; }
         const figured = new Set(this.actors.filter((a) => !!a.figure).map((a) => a.id));
         const max = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
         const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap) ?? this.cfg.venues[0],
             // 社交改道去店裡的人抓不回來（覆寫順序在補位之前），不列入可補名單
             (id) => figured.has(id) && !this.duty.on.has(id) && this.pilotVenueOf(id, snap) === undefined && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
         add.forEach((id) => this.streetFillSet.add(id));
+        this.refreshGoneHome();
     }
 
     // ───────────────────────────── 武將自己過日子 ─────────────────────────────
@@ -1616,7 +1656,7 @@ export class LifeProtoScene extends Component {
                 escorting: !!this.escortActor || this.opts.visit?.phase === 'escort',
             }),
             bringOnStage: (count) => this.actors
-                .filter((a) => !!a.figure && !a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && a.sceneId !== STREET_SCENE_ID)
+                .filter((a) => !!a.figure && !a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && a.sceneId !== STREET_SCENE_ID && a.sceneId !== PILOT_HOME_SCENE)
                 .slice(0, count)
                 .forEach((a) => this.storyWalkTo(a, STREET_SCENE_ID)),
             interrupted: (ids) => !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest
@@ -1873,7 +1913,11 @@ export class LifeProtoScene extends Component {
             .filter((sc) => venues.indexOf(sc.id) >= 0)
             .map((sc) => ({ id: sc.id, capacity: sc.capacity, openSlots: sc.openSlots }));
         this.social.planSlot(
-            this.actors.map((a) => ({ id: a.id, baseVenue: this.scheduleProvider.sceneOf(snap, a.id) ?? venues[0], ordered: venueCommands.venueOf(a.id) !== null })),
+            this.actors.map((a) => {
+                const baseVenue = this.scheduleProvider.sceneOf(snap, a.id) ?? venues[0];
+                // 原本就排在大街或已回家的人這時段不改道
+                return { id: a.id, baseVenue, ordered: venueCommands.venueOf(a.id) !== null || baseVenue === STREET_SCENE_ID || baseVenue === PILOT_HOME_SCENE };
+            }),
             scenes, slotOfSeq(this.slotSeq), `${this.quarter}:${this.slotSeq}`,
         );
     }
@@ -2031,6 +2075,7 @@ export class LifeProtoScene extends Component {
             data: () => this.profileData(lifeId, entry),
             thought: (show) => this.profileThought(lifeId, show),
             go: (sceneId) => {
+                if (sceneId === PILOT_HOME_SCENE) { this.findHint('life.find.visit.away'); return; }
                 if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return; }
                 this.closeFindStack();
                 if (sceneId === this.venueChoiceOf(lifeId, this.snapshot)) this.visitLife(lifeId);
@@ -2316,6 +2361,7 @@ export class LifeProtoScene extends Component {
         if (plan.kind === 'away') { this.findHint('life.find.visit.away'); return false; }
         if (plan.kind === 'none') { this.findHint('life.find.visit.none'); return false; }
         const sceneId = visitSceneOf(plan, toScene);
+        if (sceneId === PILOT_HOME_SCENE) { this.findHint('life.find.visit.away'); return false; }
         if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return false; }
         // 切過去前先關掉下面疊著的頁面（找人頁自己已關）
         this.closeFindStack();
@@ -3323,7 +3369,7 @@ export class LifeProtoScene extends Component {
         if (!this.opts.visit) return;
         const inShop = this.isShopInterior();
         if (!inShop && !this.isPlayerStreet()) { this.avatarColumn?.hide(); return; }
-        const list = this.actors.filter((a) => (inShop ? a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id) : !a.figure || this.streetOverflow.has(a.id)));
+        const list = this.actors.filter((a) => (inShop ? a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id) : a.sceneId !== PILOT_HOME_SCENE && (!a.figure || this.streetOverflow.has(a.id))));
         if (!this.avatarColumn) {
             // 排在街景之上、其他面板與按鈕之下
             const host = newUiNode('RosterRailHost', this.node);
@@ -3978,6 +4024,7 @@ export class LifeProtoScene extends Component {
                 if (hasFig) inShop.push(a.id);
                 continue;
             }
+            if (where === PILOT_HOME_SCENE) continue;
             if (where === undefined || where === STREET_SCENE_ID) { streetIds.push(a.id); continue; }
             if (!hasFig || venueCommands.venueOf(a.id) !== null) continue;
             if (this.venueEntered.indexOf(where) >= 0) continue;

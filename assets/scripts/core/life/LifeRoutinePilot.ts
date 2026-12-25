@@ -4,7 +4,8 @@
  * 一天的內容只看「絕對季序＋生活日（dayOfSeq）＋武將編號」。作息 40 組與小日常是原樣資料檔；
  * 替代地點、各地點通用句、指定組合、表情動作放 life-routine-pilot.json。
  * 地點優先、文字跟著地點：作息原句只在它標的地點有開時使用，否則換到替代地點並改用該地點通用句。
- * 同時上街人數不超過呼叫端給的上限。占用中的人不動。
+ * 同時上街人數不超過呼叫端給的上限，各店不超過容量。深夜作息寫回家的、或店裡坐不下的人收工回自宅（畫面不顯示）。
+ * 占用中的人不動。
  */
 import { dayOfSeq, lifeSeed, slotOfSeq } from './LifeClock';
 import { routineBandOf } from './LifeRoutine';
@@ -12,6 +13,43 @@ import type { RoutineBand } from './LifeRoutine';
 import type { ScheduleProvider } from './LifeScheduleProvider';
 import { dayItinerary } from './LifeWhereabouts';
 import type { LifeSnapshot } from './types';
+
+/** 收工回家：不是街上的場景，畫面不顯示 */
+export const PILOT_HOME_SCENE = 'home_general';
+
+/** 深夜客棧只收這麼多人 */
+export const PILOT_LATE_INN_CAP = 12;
+
+/** 這時段這個場景坐得下幾人 */
+export function pilotCapacityOf(sceneId: string, slot: number, capacity: number): number {
+    return sceneId === 'mkt_inn' && routineBandOf(slot) === 'lateNight' ? Math.min(capacity, PILOT_LATE_INN_CAP) : capacity;
+}
+
+/**
+ * 店滿就收工：指令、打工、改道、補位都算完之後才套。exempt（玩家指令、打工）先占座位、永不收工；
+ * 其餘依季序＋武將編號決定誰有座位。街上與沒有容量資料的場景不管。回傳要收工的 id。
+ */
+export function planGoHome(input: {
+    ids: readonly string[];
+    venueOf: (id: string) => string;
+    exempt: (id: string) => boolean;
+    capacityOf: (sceneId: string) => number | undefined;
+    street: string;
+    season: number;
+    realIdOf: (id: string) => string;
+}): string[] {
+    const count: Record<string, number> = {};
+    const seat = (id: string): number => lifeSeed(input.realIdOf(id), input.season, 0, 'pilot-home');
+    const out: string[] = [];
+    input.ids.slice().sort((a, b) => Number(input.exempt(b)) - Number(input.exempt(a)) || seat(a) - seat(b) || (a < b ? -1 : 1)).forEach((id) => {
+        const venue = input.venueOf(id);
+        const cap = venue === input.street || venue === PILOT_HOME_SCENE ? undefined : input.capacityOf(venue);
+        if (cap === undefined) return;
+        if (!input.exempt(id) && (count[venue] || 0) >= cap) out.push(id);
+        else count[venue] = (count[venue] || 0) + 1;
+    });
+    return out;
+}
 
 export interface PilotRoutine { id: string; trait: string; roleCat: string; slots: Record<RoutineBand, { place: string; activity: string }>; streetGreet: string }
 
@@ -39,6 +77,8 @@ export interface PilotData {
     days: { days: { id: string; trait: string; text: string; textKey?: string }[] };
     /** 街上各店的營業時段 */
     openSlots: Record<string, readonly number[]>;
+    /** 街上各店容得下幾人 */
+    capacity: Record<string, number>;
     /** 回 null＝不套作息（孩子等） */
     personOf: (realId: string) => PilotPerson | null;
 }
@@ -99,6 +139,14 @@ function stepOf(data: PilotData, routine: PilotRoutine, slot: number): PilotStep
     if (isOpen(data, labeled, slot)) return { place: labeled, textKey: `life.routine.${routine.id}.${band}`, text: routine.slots[band].activity };
     const place = (data.config.substitute[labeled] ?? []).filter((p) => isOpen(data, p, slot))[0] ?? data.config.meet.scene;
     return genericStep(data, place);
+}
+
+/** 深夜收工回家這一句：作息本來就寫回家用原句，否則用自宅通用句 */
+function homeStep(data: PilotData, routine: PilotRoutine, slot: number): PilotStep {
+    const band = routineBandOf(slot);
+    return routine.slots[band].place === PILOT_HOME_SCENE && !data.config.textPlace[`${routine.id}.${band}`]
+        ? { place: PILOT_HOME_SCENE, textKey: `life.routine.${routine.id}.${band}`, text: routine.slots[band].activity }
+        : genericStep(data, PILOT_HOME_SCENE);
 }
 
 /** 這位武將這一天、這個時段照作息在哪、做什麼（還沒算街上人數上限） */
@@ -172,10 +220,28 @@ export function applyPilot(snap: LifeSnapshot, data: PilotData, season: number, 
         .sort((a, b) => rank(a) - rank(b) || order(a) - order(b))
         .slice(0, Math.max(0, street.max - taken)));
     const shops = data.config.overflow.filter((p) => isOpen(data, p, slot));
-    Object.keys(steps).forEach((id) => {
+    const count: Record<string, number> = {};
+    Object.keys(choices).filter((id) => !steps[id]).forEach((id) => { count[choices[id].sceneId] = (count[choices[id].sceneId] || 0) + 1; });
+    const hasRoom = (p: string): boolean => (count[p] || 0) < pilotCapacityOf(p, slot, data.capacity[p]);
+    const lateNight = routineBandOf(slot) === 'lateNight';
+    const routineOf = (id: string): PilotRoutine => pick(pilotRoutinesOf(data, realIdOf(id)), realIdOf(id), season, day, 'pilot-routine');
+    // 店裡的座位：指定武將先，其餘依季序＋武將編號決定
+    const seat = (id: string): number => lifeSeed(realIdOf(id), season, 0, 'pilot-home');
+    const isHero = (id: string): number => (pilotHeroOf(data, realIdOf(id)) ? 0 : 1);
+    Object.keys(steps).sort((a, b) => isHero(a) - isHero(b) || seat(a) - seat(b) || (a < b ? -1 : 1)).forEach((id) => {
         let step = steps[id];
         if (group.has(id)) step = meet ? greetStep(data, realIdOf(id), season, day) : step.place === scene ? step : genericStep(data, scene);
-        else if (step.place === scene && shops.length) step = genericStep(data, shops[order(id) % shops.length]);
+        else if (lateNight && routineOf(id).slots.lateNight.place === PILOT_HOME_SCENE) step = homeStep(data, routineOf(id), slot);
+        else {
+            if (step.place === scene && shops.length) step = genericStep(data, shops[order(id) % shops.length]);
+            if (step.place === scene || !hasRoom(step.place)) {
+                // 分流店滿了再看其他有開的店；全滿才收工回家
+                let free = shops.filter(hasRoom);
+                if (!free.length) free = Object.keys(data.config.generic).filter((p) => p !== scene && isOpen(data, p, slot) && hasRoom(p));
+                step = free.length ? genericStep(data, free[order(id) % free.length]) : homeStep(data, routineOf(id), slot);
+            }
+        }
+        count[step.place] = (count[step.place] || 0) + 1;
         choices[id] = { ...choices[id], sceneId: step.place, activityKey: step.textKey };
     });
     return { ...snap, choices };

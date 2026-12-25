@@ -1,0 +1,12 @@
+{
+  "task": "life-routine-night-1227",
+  "requests": [
+    {
+      "key": "life.routine.place.home_general",
+      "zhTW": "回家歇著了",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "深夜收工回自宅、畫面不顯示時，人生檔案的一句。"
+    }
+  ]
+}
