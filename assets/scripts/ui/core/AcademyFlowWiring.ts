@@ -23,7 +23,7 @@ import type { AcademyFlowKidQuoteDeps } from './AcademyFlowController';
 
 /**
  * 把夏訓事件的數值套到快照（回傳新快照，不改傳入的）：
- * 五維夾在 0～ACADEMY_STAT_CAP，心情走 clampMood，精力夾在 0～ACADEMY_ENERGY_MAX（review12 #4）。
+ * 五維夾在 0～ACADEMY_STAT_CAP，心情走 clampMood，精力夾在 0～精力上限（review12 #4）。
  */
 export function applyAcademySummerEvent(state: Readonly<AcademyStateSnapshot>, pick: Readonly<AcademySummerEventPick>): AcademyStateSnapshot {
     const stats = { ...state.stats };
@@ -31,7 +31,7 @@ export function applyAcademySummerEvent(state: Readonly<AcademyStateSnapshot>, p
         const delta = pick.statDelta[key];
         if (typeof delta === 'number' && Number.isFinite(delta)) stats[key] = Math.max(0, Math.min(ACADEMY_STAT_CAP, Math.floor(stats[key] + delta)));
     }
-    const energy = Math.max(0, Math.min(ACADEMY_ENERGY_MAX, Math.floor(state.energy + pick.energyDelta)));
+    const energy = Math.max(0, Math.min(state.energyMax ?? ACADEMY_ENERGY_MAX, Math.floor(state.energy + pick.energyDelta)));
     return { ...state, stats, energy, mood: clampMood((state.mood ?? clampMood(undefined)) + pick.moodDelta) };
 }
 
