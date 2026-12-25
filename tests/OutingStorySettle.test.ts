@@ -87,5 +87,16 @@ export function createOutingStorySettleSuite(): TestSuite {
         assert.equals('run-1', peekPendingBox(store)?.seed);
     });
 
+    suite.test('本季這趟已領過：畫面照實寫沒有再入帳，不寫領到什麼、也不寫滿額', () => {
+        const flow = new OutingFlow({} as never, [], 'lobby', 'season0', () => undefined);
+        const hidden = flow as unknown as { _panel: unknown; _showBoxOutcome(name: string, box: unknown, applied: number): void };
+        let body = '';
+        hidden._panel = { show: (_t: string, b: string) => { body = b; }, hide: () => undefined };
+        hidden._showBoxOutcome('小錦囊', { type: 'gold', amount: 120 }, -1);
+        assert.contains(body, '沒有再入帳');
+        assert.isFalse(body.includes('120'));
+        assert.isFalse(body.includes('滿額'));
+    });
+
     return suite;
 }

@@ -409,6 +409,7 @@ import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewa
 import { loginMakeupClaims } from '../systems/LoginMakeupSources';
 import { DAILY_JADE_CONFIG, dailyJadeAmountOf, dailyJadeClaims, dailyOutingJadeClaim } from '../systems/DailyJadeSources';
 import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../outing/MysteryBox';
+import { OUTING_BOX_ALREADY_CLAIMED } from '../outing/OutingBoxGate';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
 import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
@@ -4608,7 +4609,7 @@ export class GameSession implements AcademyRecordPort {
 
     /**
      * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
-     * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
+     * 回實際入帳量（糧草滿倉會被截斷）；之前已入帳並回報過回 OUTING_BOX_ALREADY_CLAIMED；沒綁 API、套件不存在或失敗回 null。
      */
     /** 這趟出巡盲盒是否已在主存檔的發放紀錄裡（已領記號與入帳同一次存檔）；重開補發前先查 */
     public hasOutingBoxGrant(seed: string): boolean {
@@ -4616,18 +4617,27 @@ export class GameSession implements AcademyRecordPort {
         return this._rewardMeta.grants.some((g) => g.key === key);
     }
 
+    /** 已入帳但存檔沒成功的盲盒：重送回 replayed 時仍要回報那次的入帳量 */
+    private readonly _outingBoxUnsaved = new Set<string>();
+
     public async claimOutingBox(type: string, amount: number, seed: string, actorId = ''): Promise<number | null> {
         if (!this._rewardApi) return null;
         try {
+            const key = outingBoxGrantKey(seed);
             const res = await this._rewardApi.cmd('reward.claim', {
-                bundleId: outingBoxBundleId(type as BoxRewardType, amount), grantKey: outingBoxGrantKey(seed), source: { kind: 'outing', ref: type === 'generalExp' ? actorId : seed },
+                bundleId: outingBoxBundleId(type as BoxRewardType, amount), grantKey: key, source: { kind: 'outing', ref: type === 'generalExp' ? actorId : seed },
             });
             if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
-            const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
+            const result = res.result as { replayed?: boolean; plan?: Array<{ applied?: { amount?: unknown } }> } | undefined;
+            const replayed = res.replayed === true || result?.replayed === true;
+            if (replayed && !this._outingBoxUnsaved.has(key)) return OUTING_BOX_ALREADY_CLAIMED;
+            const plan = result?.plan;
             const applied = plan?.[0]?.applied?.amount;
             const credited = typeof applied === 'number' ? applied : amount;
             // 入帳後立刻存檔（grant 紀錄隨 rewardMeta 存）；存檔失敗回 null，呼叫端保留待領，重送靠 grantKey 冪等不重發
+            this._outingBoxUnsaved.add(key);
             if (this._autoSave && this._save) await this.save();
+            this._outingBoxUnsaved.delete(key);
             return credited;
         } catch (error) {
             console.warn('[GameSession] 出巡盲盒入帳或存檔失敗', error);
