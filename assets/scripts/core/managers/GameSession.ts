@@ -5645,7 +5645,7 @@ export class GameSession implements AcademyRecordPort {
             return result;
         }
         const quota = consumePaidFeatureUse(this._paidFeatureQuota, QUOTA_FEATURE_OFC_REFRESH, epochMs, wallet.gems);
-        if (!quota.ok) return { ok: false, world: this._rivals, message: '玉璧不足，無法刷新通商' };
+        if (!quota.ok) return { ok: false, world: this._rivals, message: '靈玉不足，無法刷新通商' };
         if (quota.gemsSpent > 0) wallet.spend(quota.gemsSpent);
         this._paidFeatureQuota = quota.state;
         this._rivals = result.world;
