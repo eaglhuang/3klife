@@ -6312,6 +6312,25 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
+     * 出巡民心入帳並立刻存檔（本季累計 outingSeason 同一次寫入）：成功才回實際增減量。
+     * 存檔失敗回 null 並退回記憶體變動，呼叫端保留快照下次重算，不會重複加。
+     */
+    public async commitOutingMorale(delta: number, totalSeasons: number): Promise<number | null> {
+        const before = this._cityEconomy;
+        const applied = this.applyOutingMorale(delta, totalSeasons);
+        const after = this._cityEconomy;
+        if (!this._autoSave || !this._save) return applied;
+        try {
+            await this.save();
+            return applied;
+        } catch (error) {
+            console.warn('[GameSession] 出巡民心存檔失敗', error);
+            if (this._cityEconomy === after) this._cityEconomy = before;
+            return null;
+        }
+    }
+
+    /**
      * 守城戰敗（PROG-2-9138）：民心 −3；'rout'（守城大敗）另扣人口 3%。
      * 守城戰的戰後結算（recordBattle 帶 defense，PROG-2-9425）會走同一套變動；這支給戰場外的守城結果用。
      */
