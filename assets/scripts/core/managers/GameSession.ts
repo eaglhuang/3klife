@@ -9657,6 +9657,11 @@ export class GameSession implements AcademyRecordPort {
         return { ok: true, listingId };
     }
 
+    /** 本季玩家寄售還能成交的件數（武將與 NPC 買家合計）；寄售畫面顯示用。 */
+    public get playerSeasonSellLeft(): number {
+        return playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, parseNpcMarketBuyParams(npcMarketBuyData));
+    }
+
     /** 玩家可上架的庫房成品（數量 > 0），供選品面板列出（PROG-2-12510）。 */
     public async playerStockedGoods(): Promise<{ goodId: string; itemId: string; count: number; basePrice: number; name: string }[]> {
         const api = this._itemApi;

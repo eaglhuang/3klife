@@ -103,6 +103,13 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
         assert.equals(mine.length, new Set(mine.map((l) => l.id)).size);
     });
 
+    suite.test('playerSeasonSellLeft：本季還能賣的件數扣掉本季已成交的玩家掛單', async () => {
+        const rig = makeRig();
+        assert.equals(9, rig.session.playerSeasonSellLeft);
+        inject(rig.session, null, [{ ...OTHER, id: 'player:0:1', sellerId: PLAYER_SELLER_ID, count: 4, buyerId: 'gen_x', settledAt: 0 }]);
+        assert.equals(5, rig.session.playerSeasonSellLeft);
+    });
+
     suite.test('playerStockedGoods：無庫存不列、有庫存才列', async () => {
         const rig = makeRig();
         assert.equals(0, (await rig.session.playerStockedGoods()).length);
