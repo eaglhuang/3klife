@@ -6398,7 +6398,7 @@ export class GameSession implements AcademyRecordPort {
         const moraleDelta = Number.isFinite(penalty?.defeatMoraleDelta) ? Math.min(0, Math.round(penalty!.defeatMoraleDelta!)) : MORALE_DELTA.defenseDefeat;
         const morale = clampMorale(this._cityEconomy.morale + moraleDelta);
         const population = kind === 'rout' ? applyPopulationRout(this._cityEconomy.population, penalty?.routPopulationLossRatio) : this._cityEconomy.population;
-        this._cityEconomy = { population, morale };
+        this._cityEconomy = { ...this._cityEconomy, population, morale };
     }
 
     /** 最近一場出征結算被地窖保護保住的糧草（PROG-2-1341）；沒觸發為 0，不存檔 */

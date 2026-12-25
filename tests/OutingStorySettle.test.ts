@@ -60,6 +60,28 @@ export function createOutingStorySettleSuite(): TestSuite {
         assert.equals(base + 4, (await reopen(adapter)).cityMorale);
     });
 
+    suite.test('守城戰敗不清掉本季出巡民心額度', async () => {
+        const session = newSession(new MemoryStorageAdapter());
+        await session.save();
+        session.applyOutingMorale(5, 0);
+        session.applyOutingMorale(5, 0);
+        assert.equals(0, session.applyOutingMorale(5, 0), '本季已滿 10');
+        await session.applyDefenseDefeat('defeat');
+        assert.equals(0, session.applyOutingMorale(5, 0), '戰敗後本季額度仍是滿的');
+    });
+
+    suite.test('本季出巡累計是負的，重開後照樣保留', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = newSession(adapter);
+        await session.save();
+        assert.equals(-3, await session.commitOutingMorale(-3, 0));
+        const restored = await reopen(adapter);
+        // 本季累計 -3：可再加 13（單次夾幅不論，累加到滿為止）
+        let total = 0;
+        for (let i = 0; i < 6; i++) total += restored.applyOutingMorale(5, 0);
+        assert.equals(13, total);
+    });
+
     suite.test('大廳結算走存檔版本，存檔失敗不清快照', () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts'), 'utf8');
         assert.isTrue(src.indexOf('await session.commitOutingMorale(') >= 0);
