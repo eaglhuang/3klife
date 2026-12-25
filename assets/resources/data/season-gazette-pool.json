@@ -1,19 +1,21 @@
 {
   "version": 1,
   "pack": "三國小報-1226",
-  "note": "季末小報：頭條與吐槽的隨機池（PROG-2-gazette 1226）。zhTW 為繁中後備；四語由翻譯管理員依 i18n-requests/season-gazette-1226.json 寫入。輪播規則見 SeasonNews.ts（季序分池、季數推算，決定性）。戰績條目的 outcome：win＝只在打贏時出；any＝勝敗皆可（只在打輸時出的是 any）。",
+  "note": "季末小報：頭條與吐槽的隨機池（PROG-2-gazette 1226）。zhTW 為繁中後備；四語由翻譯管理員依 i18n-requests/season-gazette-1226.json 寫入。輪播規則見 SeasonNews.ts（季序分池、季數推算，決定性）。頭條與吐槽以 pair 欄位一對一成對（依內容手配，原檔無配對資訊；未配對的不入輪播）。戰績條目的 outcome：win＝只在打贏時出；any＝勝敗皆可（只在打輸時出的是 any）。",
   "headlines": [
     {
       "id": "gz_h01",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h01",
-      "zhTW": "春風吹開城外柳絲，紙鳶飛得比城頭戰旗還高。"
+      "zhTW": "春風吹開城外柳絲，紙鳶飛得比城頭戰旗還高。",
+      "pair": "gz_q01"
     },
     {
       "id": "gz_h02",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h02",
-      "zhTW": "早春細雨剛歇，東市茶攤的新芽已賣到只剩罐底。"
+      "zhTW": "早春細雨剛歇，東市茶攤的新芽已賣到只剩罐底。",
+      "pair": "gz_q07"
     },
     {
       "id": "gz_h03",
@@ -31,25 +33,29 @@
       "id": "gz_h05",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h05",
-      "zhTW": "學府前廊掛起開蒙新簡，幾位小娃娃正認真對著墨池發愣。"
+      "zhTW": "學府前廊掛起開蒙新簡，幾位小娃娃正認真對著墨池發愣。",
+      "pair": "gz_q05"
     },
     {
       "id": "gz_h06",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h06",
-      "zhTW": "桃花開滿西巷矮牆，連路過趕路的信使都放慢了馬蹄。"
+      "zhTW": "桃花開滿西巷矮牆，連路過趕路的信使都放慢了馬蹄。",
+      "pair": "gz_q02"
     },
     {
       "id": "gz_h07",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h07",
-      "zhTW": "布莊掛出淡青新布，微風一吹整條街像波浪一樣翻動。"
+      "zhTW": "布莊掛出淡青新布，微風一吹整條街像波浪一樣翻動。",
+      "pair": "gz_q09"
     },
     {
       "id": "gz_h08",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h08",
-      "zhTW": "春燕準時回到舊屋簷下，忙著把去年老巢再補厚一圈。"
+      "zhTW": "春燕準時回到舊屋簷下，忙著把去年老巢再補厚一圈。",
+      "pair": "gz_q08"
     },
     {
       "id": "gz_h09",
@@ -61,25 +67,29 @@
       "id": "gz_h10",
       "category": "春",
       "key": "ui.seasonNews.gazette.h.gz_h10",
-      "zhTW": "市集賣油紙傘的小哥笑開懷，一場春雨抵得上平日三天。"
+      "zhTW": "市集賣油紙傘的小哥笑開懷，一場春雨抵得上平日三天。",
+      "pair": "gz_q06"
     },
     {
       "id": "gz_h11",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h11",
-      "zhTW": "午後暑氣逼人，老槐樹下賣涼粉的粗碗瞬間被搶空。"
+      "zhTW": "午後暑氣逼人，老槐樹下賣涼粉的粗碗瞬間被搶空。",
+      "pair": "gz_q11"
     },
     {
       "id": "gz_h12",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h12",
-      "zhTW": "一陣雷雨快去快回，青石板洗得發亮連影子都映得清。"
+      "zhTW": "一陣雷雨快去快回，青石板洗得發亮連影子都映得清。",
+      "pair": "gz_q13"
     },
     {
       "id": "gz_h13",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h13",
-      "zhTW": "巷口荷葉包飯清香飄半街，午市還沒敲鐘就排起長龍。"
+      "zhTW": "巷口荷葉包飯清香飄半街，午市還沒敲鐘就排起長龍。",
+      "pair": "gz_q14"
     },
     {
       "id": "gz_h14",
@@ -91,79 +101,92 @@
       "id": "gz_h15",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h15",
-      "zhTW": "竹廊底下涼風穿堂，下棋的老先生們一把扇子搖一下午。"
+      "zhTW": "竹廊底下涼風穿堂，下棋的老先生們一把扇子搖一下午。",
+      "pair": "gz_q18"
     },
     {
       "id": "gz_h16",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h16",
-      "zhTW": "夜市茶棚燈火亮到後半夜，說書醒木一拍滿堂靜得像水。"
+      "zhTW": "夜市茶棚燈火亮到後半夜，說書醒木一拍滿堂靜得像水。",
+      "pair": "gz_q15"
     },
     {
       "id": "gz_h17",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h17",
-      "zhTW": "草帽攤主提醒今夏日頭毒辣，連黃狗都學會挑屋簷走。"
+      "zhTW": "草帽攤主提醒今夏日頭毒辣，連黃狗都學會挑屋簷走。",
+      "pair": "gz_q16"
     },
     {
       "id": "gz_h18",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h18",
-      "zhTW": "遠方商隊拉回整車瓜果，挑得慢的鄉親只剩聞香氣份。"
+      "zhTW": "遠方商隊拉回整車瓜果，挑得慢的鄉親只剩聞香氣份。",
+      "pair": "gz_q19"
     },
     {
       "id": "gz_h19",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h19",
-      "zhTW": "軍營操練改到清晨早涼，校場外的雞鳴比往年更準時。"
+      "zhTW": "軍營操練改到清晨早涼，校場外的雞鳴比往年更準時。",
+      "pair": "gz_q17"
     },
     {
       "id": "gz_h20",
       "category": "夏",
       "key": "ui.seasonNews.gazette.h.gz_h20",
-      "zhTW": "河面傍晚浮起一片薄煙，渡口乘涼的百姓都不肯早歸。"
+      "zhTW": "河面傍晚浮起一片薄煙，渡口乘涼的百姓都不肯早歸。",
+      "pair": "gz_q20"
     },
     {
       "id": "gz_h21",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h21",
-      "zhTW": "穀倉掌櫃看著滿地金黃稻穗，嘴角笑得比秋陽還要亮。"
+      "zhTW": "穀倉掌櫃看著滿地金黃稻穗，嘴角笑得比秋陽還要亮。",
+      "pair": "gz_q21"
     },
     {
       "id": "gz_h22",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h22",
-      "zhTW": "城內門廊擺滿素雅秋菊，整條長街瞬間多了幾分清氣。"
+      "zhTW": "城內門廊擺滿素雅秋菊，整條長街瞬間多了幾分清氣。",
+      "pair": "gz_q28"
     },
     {
       "id": "gz_h23",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h23",
-      "zhTW": "柑橘堆滿碼頭竹筐，路過馬車連輪子都沾上甜酸果香。"
+      "zhTW": "柑橘堆滿碼頭竹筐，路過馬車連輪子都沾上甜酸果香。",
+      "pair": "gz_q22"
     },
     {
       "id": "gz_h24",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h24",
-      "zhTW": "秋風把學府庭院鋪成金毯，值日學子邊掃邊堆葉子山。"
+      "zhTW": "秋風把學府庭院鋪成金毯，值日學子邊掃邊堆葉子山。",
+      "pair": "gz_q23"
     },
     {
       "id": "gz_h25",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h25",
-      "zhTW": "山民背著乾菌與栗子進城，早市攤位一下熱鬧了三倍。"
+      "zhTW": "山民背著乾菌與栗子進城，早市攤位一下熱鬧了三倍。",
+      "pair": "gz_q25"
     },
     {
       "id": "gz_h26",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h26",
-      "zhTW": "茶商圍坐小桌評比新茶湯色，表情專注得像在審軍情。"
+      "zhTW": "茶商圍坐小桌評比新茶湯色，表情專注得像在審軍情。",
+      "pair": "gz_q26"
     },
     {
       "id": "gz_h27",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h27",
-      "zhTW": "中秋前夕餅模叮叮咚咚響個不停，整條街都是酥油香。"
+      "zhTW": "中秋前夕餅模叮叮咚咚響個不停，整條街都是酥油香。",
+      "pair": "gz_q24"
     },
     {
       "id": "gz_h28",
@@ -175,129 +198,149 @@
       "id": "gz_h29",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h29",
-      "zhTW": "家家屋簷掛起紅彤彤的乾棗串，路人經過總要多仰頭看。"
+      "zhTW": "家家屋簷掛起紅彤彤的乾棗串，路人經過總要多仰頭看。",
+      "pair": "gz_q27"
     },
     {
       "id": "gz_h30",
       "category": "秋",
       "key": "ui.seasonNews.gazette.h.gz_h30",
-      "zhTW": "裁縫鋪提前趕製厚實夾襖，針線忙得連喝茶都得小跑。"
+      "zhTW": "裁縫鋪提前趕製厚實夾襖，針線忙得連喝茶都得小跑。",
+      "pair": "gz_q29"
     },
     {
       "id": "gz_h31",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h31",
-      "zhTW": "清晨薄雪覆上青瓦，街坊紛紛拿木鏟清出門前乾淨小徑。"
+      "zhTW": "清晨薄雪覆上青瓦，街坊紛紛拿木鏟清出門前乾淨小徑。",
+      "pair": "gz_q37"
     },
     {
       "id": "gz_h32",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h32",
-      "zhTW": "北風吹過轉角，熱湯鍋一掀蓋白氣立刻把燈籠罩成霧。"
+      "zhTW": "北風吹過轉角，熱湯鍋一掀蓋白氣立刻把燈籠罩成霧。",
+      "pair": "gz_q36"
     },
     {
       "id": "gz_h33",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h33",
-      "zhTW": "海邊白霧鎖住石巷，熟人擦肩前兩步才突然認出對方。"
+      "zhTW": "海邊白霧鎖住石巷，熟人擦肩前兩步才突然認出對方。",
+      "pair": "gz_q33"
     },
     {
       "id": "gz_h34",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h34",
-      "zhTW": "石獅子頭上不知被誰扣了一頂雪帽，看起來憨厚又喜氣。"
+      "zhTW": "石獅子頭上不知被誰扣了一頂雪帽，看起來憨厚又喜氣。",
+      "pair": "gz_q31"
     },
     {
       "id": "gz_h35",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h35",
-      "zhTW": "烤餅攤的爐壁劈啪作響，剛出爐熱餅讓排隊的人直倒手。"
+      "zhTW": "烤餅攤的爐壁劈啪作響，剛出爐熱餅讓排隊的人直倒手。",
+      "pair": "gz_q32"
     },
     {
       "id": "gz_h36",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h36",
-      "zhTW": "鄰里互相幫忙糊上新窗紙，屋裡暖意頓時穩穩鎖住。"
+      "zhTW": "鄰里互相幫忙糊上新窗紙，屋裡暖意頓時穩穩鎖住。",
+      "pair": "gz_q38"
     },
     {
       "id": "gz_h37",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h37",
-      "zhTW": "冬日航運稍緩，船匠趁乾冷天氣翻修舊板木刨聲清脆。"
+      "zhTW": "冬日航運稍緩，船匠趁乾冷天氣翻修舊板木刨聲清脆。",
+      "pair": "gz_q40"
     },
     {
       "id": "gz_h38",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h38",
-      "zhTW": "臘八粥香順著巷風鑽進每一扇窗，早起人都變得溫柔。"
+      "zhTW": "臘八粥香順著巷風鑽進每一扇窗，早起人都變得溫柔。",
+      "pair": "gz_q35"
     },
     {
       "id": "gz_h39",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h39",
-      "zhTW": "學府歲末溫書夜燈火通明，沙沙翻書聲伴著窗外安靜雪。"
+      "zhTW": "學府歲末溫書夜燈火通明，沙沙翻書聲伴著窗外安靜雪。",
+      "pair": "gz_q39"
     },
     {
       "id": "gz_h40",
       "category": "冬",
       "key": "ui.seasonNews.gazette.h.gz_h40",
-      "zhTW": "橘貓謹慎伸爪點了點雪地，立刻縮回去一臉不可置信。"
+      "zhTW": "橘貓謹慎伸爪點了點雪地，立刻縮回去一臉不可置信。",
+      "pair": "gz_q34"
     },
     {
       "id": "gz_h41",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h41",
       "zhTW": "前線捷報隨快馬入城，城門守兵把旗幟又抬高了半尺。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q41"
     },
     {
       "id": "gz_h42",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h42",
       "zhTW": "我軍全師平安返營，沿途鄉親紛紛端出溫水夾道迎候。",
-      "outcome": "any"
+      "outcome": "any",
+      "pair": "gz_q43"
     },
     {
       "id": "gz_h43",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h43",
       "zhTW": "一場漂亮合擊傳遍軍中，連新兵操練都踢得特別整齊。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q47"
     },
     {
       "id": "gz_h44",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h44",
       "zhTW": "守城將士徹夜穩守垛口，城內百姓一覺睡到天色大亮。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q46"
     },
     {
       "id": "gz_h45",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h45",
       "zhTW": "低兵力硬撐逆轉取勝，說書先生已經連夜在寫新段子。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q49"
     },
     {
       "id": "gz_h46",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h46",
       "zhTW": "前鋒識破敵方小聰明，將士收兵時個個臉上藏不住得意。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q45"
     },
     {
       "id": "gz_h47",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h47",
       "zhTW": "借著順風漂亮破陣，軍營鐵匠笑稱這回省了不少補甲。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q44"
     },
     {
       "id": "gz_h48",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h48",
       "zhTW": "戰後清點糧車毫無缺漏，後勤總管終於能安穩喝杯熱茶。",
-      "outcome": "any"
+      "outcome": "any",
+      "pair": "gz_q48"
     },
     {
       "id": "gz_h49",
@@ -311,7 +354,8 @@
       "category": "戰績",
       "key": "ui.seasonNews.gazette.h.gz_h50",
       "zhTW": "大勝之後軍營並未鬆懈，主將依舊準時帶領大家巡檢營門。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_q50"
     },
     {
       "id": "gz_h51",
@@ -379,13 +423,15 @@
       "id": "gz_q01",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q01",
-      "zhTW": "風箏飛再高，也別纏到我家晾的戰袍上。"
+      "zhTW": "風箏飛再高，也別纏到我家晾的戰袍上。",
+      "pair": "gz_h01"
     },
     {
       "id": "gz_q02",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q02",
-      "zhTW": "春天一到，連戰馬都開始對著花瓣發呆。"
+      "zhTW": "春天一到，連戰馬都開始對著花瓣發呆。",
+      "pair": "gz_h06"
     },
     {
       "id": "gz_q03",
@@ -403,31 +449,36 @@
       "id": "gz_q05",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q05",
-      "zhTW": "學府那群小傢伙寫字用力得像在刻石碑。"
+      "zhTW": "學府那群小傢伙寫字用力得像在刻石碑。",
+      "pair": "gz_h05"
     },
     {
       "id": "gz_q06",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q06",
-      "zhTW": "早知道今早有細雨，我就多買兩把油紙傘了。"
+      "zhTW": "早知道今早有細雨，我就多買兩把油紙傘了。",
+      "pair": "gz_h10"
     },
     {
       "id": "gz_q07",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q07",
-      "zhTW": "柳絮飄進茶碗那刻，我決定假裝它是新茶葉。"
+      "zhTW": "柳絮飄進茶碗那刻，我決定假裝它是新茶葉。",
+      "pair": "gz_h02"
     },
     {
       "id": "gz_q08",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q08",
-      "zhTW": "燕子補巢比我們修城牆還勤快。"
+      "zhTW": "燕子補巢比我們修城牆還勤快。",
+      "pair": "gz_h08"
     },
     {
       "id": "gz_q09",
       "category": "春",
       "key": "ui.seasonNews.gazette.q.gz_q09",
-      "zhTW": "新布掛滿街，害我差點挑花眼忘了要去買米。"
+      "zhTW": "新布掛滿街，害我差點挑花眼忘了要去買米。",
+      "pair": "gz_h07"
     },
     {
       "id": "gz_q10",
@@ -439,7 +490,8 @@
       "id": "gz_q11",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q11",
-      "zhTW": "涼粉剛排到我面前就賣光，這比打敗仗還心痛。"
+      "zhTW": "涼粉剛排到我面前就賣光，這比打敗仗還心痛。",
+      "pair": "gz_h11"
     },
     {
       "id": "gz_q12",
@@ -451,103 +503,120 @@
       "id": "gz_q13",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q13",
-      "zhTW": "這陣雷雨來得比騎兵衝鋒還急。"
+      "zhTW": "這陣雷雨來得比騎兵衝鋒還急。",
+      "pair": "gz_h12"
     },
     {
       "id": "gz_q14",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q14",
-      "zhTW": "荷葉飯太香，害我巡街時肚子跟著響了三回。"
+      "zhTW": "荷葉飯太香，害我巡街時肚子跟著響了三回。",
+      "pair": "gz_h13"
     },
     {
       "id": "gz_q15",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q15",
-      "zhTW": "說書先生每次都卡在最關鍵處，真是太壞了。"
+      "zhTW": "說書先生每次都卡在最關鍵處，真是太壞了。",
+      "pair": "gz_h16"
     },
     {
       "id": "gz_q16",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q16",
-      "zhTW": "大黃狗都知道挑涼快的地方趴，比我有智慧。"
+      "zhTW": "大黃狗都知道挑涼快的地方趴，比我有智慧。",
+      "pair": "gz_h17"
     },
     {
       "id": "gz_q17",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q17",
-      "zhTW": "清晨操練確實涼快，就是眼皮偶爾不太配合。"
+      "zhTW": "清晨操練確實涼快，就是眼皮偶爾不太配合。",
+      "pair": "gz_h19"
     },
     {
       "id": "gz_q18",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q18",
-      "zhTW": "竹廊裡那盤棋下了兩個時辰，居然還在開局。"
+      "zhTW": "竹廊裡那盤棋下了兩個時辰，居然還在開局。",
+      "pair": "gz_h15"
     },
     {
       "id": "gz_q19",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q19",
-      "zhTW": "瓜果車還沒停穩，我就已經在咽口水了。"
+      "zhTW": "瓜果車還沒停穩，我就已經在咽口水了。",
+      "pair": "gz_h18"
     },
     {
       "id": "gz_q20",
       "category": "夏",
       "key": "ui.seasonNews.gazette.q.gz_q20",
-      "zhTW": "今晚河邊的風，舒服得差點忘了回營門禁。"
+      "zhTW": "今晚河邊的風，舒服得差點忘了回營門禁。",
+      "pair": "gz_h20"
     },
     {
       "id": "gz_q21",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q21",
-      "zhTW": "滿倉糧食看著就安心，比聽十句誇獎還管用。"
+      "zhTW": "滿倉糧食看著就安心，比聽十句誇獎還管用。",
+      "pair": "gz_h21"
     },
     {
       "id": "gz_q22",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q22",
-      "zhTW": "柑橘香氣太犯規，整個軍帳都像果園了。"
+      "zhTW": "柑橘香氣太犯規，整個軍帳都像果園了。",
+      "pair": "gz_h23"
     },
     {
       "id": "gz_q23",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q23",
-      "zhTW": "看著他們堆落葉堆得像小山，我都想跳下去。"
+      "zhTW": "看著他們堆落葉堆得像小山，我都想跳下去。",
+      "pair": "gz_h24"
     },
     {
       "id": "gz_q24",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q24",
-      "zhTW": "秋天的月餅模一敲，就知道體重又要長進了。"
+      "zhTW": "秋天的月餅模一敲，就知道體重又要長進了。",
+      "pair": "gz_h27"
     },
     {
       "id": "gz_q25",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q25",
-      "zhTW": "山菌乾湯鮮得讓人想把鍋底都舔乾淨。"
+      "zhTW": "山菌乾湯鮮得讓人想把鍋底都舔乾淨。",
+      "pair": "gz_h25"
     },
     {
       "id": "gz_q26",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q26",
-      "zhTW": "茶商看湯色的表情，簡直比我排陣還認真。"
+      "zhTW": "茶商看湯色的表情，簡直比我排陣還認真。",
+      "pair": "gz_h26"
     },
     {
       "id": "gz_q27",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q27",
-      "zhTW": "紅棗掛在屋簷下，每次經過我都得忍住別摘。"
+      "zhTW": "紅棗掛在屋簷下，每次經過我都得忍住別摘。",
+      "pair": "gz_h29"
     },
     {
       "id": "gz_q28",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q28",
-      "zhTW": "菊花清雅歸清雅，就是別讓我負責澆水。"
+      "zhTW": "菊花清雅歸清雅，就是別讓我負責澆水。",
+      "pair": "gz_h22"
     },
     {
       "id": "gz_q29",
       "category": "秋",
       "key": "ui.seasonNews.gazette.q.gz_q29",
-      "zhTW": "天氣一涼，連平時嫌厚的外袍都突然變得可愛。"
+      "zhTW": "天氣一涼，連平時嫌厚的外袍都突然變得可愛。",
+      "pair": "gz_h30"
     },
     {
       "id": "gz_q30",
@@ -559,68 +628,79 @@
       "id": "gz_q31",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q31",
-      "zhTW": "那頂雪帽扣在石獅子頭上，威嚴度直接歸零。"
+      "zhTW": "那頂雪帽扣在石獅子頭上，威嚴度直接歸零。",
+      "pair": "gz_h34"
     },
     {
       "id": "gz_q32",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q32",
-      "zhTW": "熱餅太燙，我左右手倒換得像在練雜耍。"
+      "zhTW": "熱餅太燙，我左右手倒換得像在練雜耍。",
+      "pair": "gz_h35"
     },
     {
       "id": "gz_q33",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q33",
-      "zhTW": "大霧裡差點對著自家馬兒拱手打招呼。"
+      "zhTW": "大霧裡差點對著自家馬兒拱手打招呼。",
+      "pair": "gz_h33"
     },
     {
       "id": "gz_q34",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q34",
-      "zhTW": "橘貓摸完雪那個表情，我能笑一整天。"
+      "zhTW": "橘貓摸完雪那個表情，我能笑一整天。",
+      "pair": "gz_h40"
     },
     {
       "id": "gz_q35",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q35",
-      "zhTW": "喝下這碗臘八粥，感覺又可以再扛兩輪巡夜。"
+      "zhTW": "喝下這碗臘八粥，感覺又可以再扛兩輪巡夜。",
+      "pair": "gz_h38"
     },
     {
       "id": "gz_q36",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q36",
-      "zhTW": "北風這麼透，我決定把被子多折兩層當堡壘。"
+      "zhTW": "北風這麼透，我決定把被子多折兩層當堡壘。",
+      "pair": "gz_h32"
     },
     {
       "id": "gz_q37",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q37",
-      "zhTW": "早起掃雪運動量夠大，順便免了上午操練。"
+      "zhTW": "早起掃雪運動量夠大，順便免了上午操練。",
+      "pair": "gz_h31"
     },
     {
       "id": "gz_q38",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q38",
-      "zhTW": "糊窗紙時漿糊沾到袖子，結果衣服都變硬挺了。"
+      "zhTW": "糊窗紙時漿糊沾到袖子，結果衣服都變硬挺了。",
+      "pair": "gz_h36"
     },
     {
       "id": "gz_q39",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q39",
-      "zhTW": "溫書夜的暖燈太好睡，差點把筆記當枕頭。"
+      "zhTW": "溫書夜的暖燈太好睡，差點把筆記當枕頭。",
+      "pair": "gz_h39"
     },
     {
       "id": "gz_q40",
       "category": "冬",
       "key": "ui.seasonNews.gazette.q.gz_q40",
-      "zhTW": "修船匠的木刨聲聽久了，意外很催眠。"
+      "zhTW": "修船匠的木刨聲聽久了，意外很催眠。",
+      "pair": "gz_h37"
     },
     {
       "id": "gz_q41",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q41",
       "zhTW": "贏仗當然開心，不過我更惦記今晚的加菜。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_h41"
     },
     {
       "id": "gz_q42",
@@ -634,56 +714,64 @@
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q43",
       "zhTW": "全師平安回來，比多奪兩面旗子還痛快。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_h42"
     },
     {
       "id": "gz_q44",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q44",
       "zhTW": "幸好事前瞄了一眼風向，不然燻的就是自己。",
-      "outcome": "any"
+      "outcome": "any",
+      "pair": "gz_h47"
     },
     {
       "id": "gz_q45",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q45",
       "zhTW": "對手想跟我玩心眼，可惜我們早就有防備。",
-      "outcome": "any"
+      "outcome": "any",
+      "pair": "gz_h46"
     },
     {
       "id": "gz_q46",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q46",
       "zhTW": "守夜守到天亮沒出事，值得自己給自己倒碗茶。",
-      "outcome": "any"
+      "outcome": "any",
+      "pair": "gz_h44"
     },
     {
       "id": "gz_q47",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q47",
       "zhTW": "這一波合擊配合得太順，差點忘了對方在挨打。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_h43"
     },
     {
       "id": "gz_q48",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q48",
       "zhTW": "後勤沒出差錯，戰場上的底氣果然不一樣。",
-      "outcome": "any"
+      "outcome": "any",
+      "pair": "gz_h48"
     },
     {
       "id": "gz_q49",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q49",
       "zhTW": "能把危機撐成勝局，全靠大家沒一個先退。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_h45"
     },
     {
       "id": "gz_q50",
       "category": "戰績",
       "key": "ui.seasonNews.gazette.q.gz_q50",
       "zhTW": "旗幟升更高了，希望我的功績也能跟著長高。",
-      "outcome": "win"
+      "outcome": "win",
+      "pair": "gz_h50"
     },
     {
       "id": "gz_q51",

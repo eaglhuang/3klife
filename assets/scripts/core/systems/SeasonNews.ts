@@ -245,7 +245,7 @@ function textOf(key: string, translate: (key: string) => string, fallback?: stri
 // ── 三國小報頭條／吐槽池（data/season-gazette-pool.json，PROG-2-gazette 1226）────────
 
 const SEASON_NAMES: readonly string[] = ['春', '夏', '秋', '冬'];
-/** 打過仗的季用這一類（勝敗依實際結果篩，見 pickGazetteSlot） */
+/** 打過仗的季用這一類（勝敗依實際結果篩，見 pickGazettePair） */
 const BATTLE_CATEGORY = '戰績';
 /** 洗牌種子固定：同一份資料永遠洗成同一順序，重看同一期一樣 */
 const GAZETTE_SHUFFLE_SEED = 1226;
@@ -259,11 +259,15 @@ export interface SeasonGazetteEntry {
     outcome?: 'win' | 'any';
 }
 
-/** 依季分池（春夏秋冬）；池內已依固定種子洗牌 */
+/** 一則頭條配一則吐槽（同一季、同一對） */
+export interface SeasonGazettePair {
+    headline: SeasonGazetteEntry;
+    quip: SeasonGazetteEntry;
+}
+
+/** 依季分對（春夏秋冬必有；戰績＝打過仗的季，可選）；池內已依固定種子洗牌 */
 export interface SeasonGazettePool {
-    /** 春夏秋冬必有；戰績（打過仗的季）可選 */
-    headlines: Readonly<Record<string, readonly SeasonGazetteEntry[]>>;
-    quips: Readonly<Record<string, readonly SeasonGazetteEntry[]>>;
+    pairs: Readonly<Record<string, readonly SeasonGazettePair[]>>;
 }
 
 function mulberry32(seed: number): () => number {
@@ -289,36 +293,42 @@ function seededShuffle<T>(items: readonly T[], seed: number): T[] {
     return out;
 }
 
-/** 解析池檔；任一季的頭條或吐槽缺漏、格式壞掉就回傳 null，呼叫端退回舊的固定句。永不拋例外。 */
+/** 解析池檔（頭條用 pair 指向吐槽）；缺春夏秋冬任一季的對、格式壞掉就回傳 null，呼叫端退回舊的固定句。永不拋例外。 */
 export function parseSeasonGazettePool(raw: unknown): SeasonGazettePool | null {
     if (!raw || typeof raw !== 'object') return null;
     const src = raw as { headlines?: unknown; quips?: unknown };
-    const group = (list: unknown, salt: number): Record<string, SeasonGazetteEntry[]> | null => {
-        if (!Array.isArray(list)) return null;
-        const byCategory: Record<string, SeasonGazetteEntry[]> = {};
-        for (const item of list) {
-            const row = item as { category?: unknown; key?: unknown; zhTW?: unknown; outcome?: unknown } | null;
-            if (!row || typeof row.category !== 'string' || typeof row.key !== 'string' || typeof row.zhTW !== 'string') continue;
-            if (!row.key || !row.zhTW) continue;
-            const outcome = row.outcome === 'win' || row.outcome === 'any' ? row.outcome : undefined;
-            const bucket = byCategory[row.category] ?? [];
-            bucket.push({ key: row.key, fallback: row.zhTW, ...(outcome ? { outcome } : {}) });
-            byCategory[row.category] = bucket;
-        }
-        const out: Record<string, SeasonGazetteEntry[]> = {};
-        for (let index = 0; index < SEASON_NAMES.length; index += 1) {
-            const name = SEASON_NAMES[index];
-            const entries = byCategory[name];
-            if (!entries || entries.length === 0) return null;
-            out[name] = seededShuffle(entries, GAZETTE_SHUFFLE_SEED + salt * 10 + index);
-        }
-        const battle = byCategory[BATTLE_CATEGORY];
-        if (battle && battle.length > 0) out[BATTLE_CATEGORY] = seededShuffle(battle, GAZETTE_SHUFFLE_SEED + salt * 10 + SEASON_NAMES.length);
-        return out;
+    if (!Array.isArray(src.headlines) || !Array.isArray(src.quips)) return null;
+    type Row = { id?: unknown; category?: unknown; key?: unknown; zhTW?: unknown; outcome?: unknown; pair?: unknown };
+    const rowsOf = (list: unknown[]): Row[] => list.filter((item): item is Row => !!item && typeof item === 'object');
+    const entryOf = (row: Row): SeasonGazetteEntry | null => {
+        if (typeof row.key !== 'string' || typeof row.zhTW !== 'string' || !row.key || !row.zhTW) return null;
+        const outcome = row.outcome === 'win' || row.outcome === 'any' ? row.outcome : undefined;
+        return { key: row.key, fallback: row.zhTW, ...(outcome ? { outcome } : {}) };
     };
-    const headlines = group(src.headlines, 1);
-    const quips = group(src.quips, 2);
-    return headlines && quips ? { headlines, quips } : null;
+    const quipById = new Map<string, Row>();
+    for (const row of rowsOf(src.quips)) if (typeof row.id === 'string') quipById.set(row.id, row);
+    const byCategory: Record<string, SeasonGazettePair[]> = {};
+    for (const row of rowsOf(src.headlines)) {
+        if (typeof row.category !== 'string' || typeof row.pair !== 'string') continue;
+        const quipRow = quipById.get(row.pair);
+        if (!quipRow || quipRow.category !== row.category) continue;
+        const headline = entryOf(row);
+        const quip = entryOf(quipRow);
+        if (!headline || !quip) continue;
+        const bucket = byCategory[row.category] ?? [];
+        bucket.push({ headline, quip });
+        byCategory[row.category] = bucket;
+    }
+    const out: Record<string, SeasonGazettePair[]> = {};
+    for (let index = 0; index < SEASON_NAMES.length; index += 1) {
+        const name = SEASON_NAMES[index];
+        const pairs = byCategory[name];
+        if (!pairs || pairs.length === 0) return null;
+        out[name] = seededShuffle(pairs, GAZETTE_SHUFFLE_SEED + index);
+    }
+    const battle = byCategory[BATTLE_CATEGORY];
+    if (battle && battle.length > 0) out[BATTLE_CATEGORY] = seededShuffle(battle, GAZETTE_SHUFFLE_SEED + SEASON_NAMES.length);
+    return { pairs: out };
 }
 
 /**
@@ -326,7 +336,7 @@ export function parseSeasonGazettePool(raw: unknown): SeasonGazettePool | null {
  * 同一季的三輪是連續的 k，連續 12 期內同一季共 3 輪。頭條 stride＝headlineCount（3）、slot＜3，
  * 連續 9 個位置；吐槽 stride＝1，連續 3 個位置。池長 10 時都不重複；headlineCount 超過 3 要重新檢查。
  */
-export function pickGazetteEntry(list: readonly SeasonGazetteEntry[], seasonIndex: number, stride: number, slot: number): SeasonGazetteEntry | undefined {
+export function pickGazetteEntry<T>(list: readonly T[], seasonIndex: number, stride: number, slot: number): T | undefined {
     if (list.length === 0) return undefined;
     const cycle = Math.floor(Math.max(0, seasonIndex) / 4);
     return list[(cycle * stride + slot) % list.length];
@@ -338,21 +348,26 @@ export function seasonNameOfYear(seasonOfYear: number): string | undefined {
 }
 
 /**
- * 一季一則（頭條或吐槽）的挑法：本季打過仗→戰績（打贏可用 win＋any，打輸只用 any；篩後為空就退季節）；
- * 沒打仗→當季池。戰績以季數 mod 池長取位（連續 10 次打贏不重複）；季節池見 pickGazetteEntry。
- * 城市事件目前沒有可靠的數據來源，不接（見 season-gazette-pool 對應說明）。
+ * 一季一對（頭條＋吐槽，成對）：本季打過仗且勝→戰績對（win、any 皆可）；打輸→戰績對中兩句都是 any 的，
+ * 不足 3 對就退季節池（戰績對只有 1 對能用於輸，不夠輪播）；沒打仗→當季池。
+ * 城市事件目前沒有可靠的數據來源，不接。
  */
-export function pickGazetteSlot(
-    pools: Readonly<Record<string, readonly SeasonGazetteEntry[]>>,
+export function pickGazettePair(
+    pool: SeasonGazettePool,
     seasonName: string | undefined,
     seasonIndex: number,
     outcome: 'win' | 'lose' | undefined,
-): SeasonGazetteEntry | undefined {
-    if (outcome) {
-        const battle = (pools[BATTLE_CATEGORY] ?? []).filter((e) => outcome === 'win' || e.outcome === 'any');
-        if (battle.length > 0) return battle[Math.max(0, seasonIndex) % battle.length];
+): SeasonGazettePair | undefined {
+    const index = Math.max(0, seasonIndex);
+    if (outcome === 'win') {
+        const battle = pool.pairs[BATTLE_CATEGORY] ?? [];
+        if (battle.length > 0) return battle[index % battle.length];
     }
-    return seasonName ? pickGazetteEntry(pools[seasonName] ?? [], seasonIndex, 1, 0) : undefined;
+    if (outcome === 'lose') {
+        const battle = (pool.pairs[BATTLE_CATEGORY] ?? []).filter((p) => p.headline.outcome === 'any' && p.quip.outcome === 'any');
+        if (battle.length >= 3) return battle[index % battle.length];
+    }
+    return seasonName ? pickGazetteEntry(pool.pairs[seasonName] ?? [], seasonIndex, 1, 0) : undefined;
 }
 
 export interface SeasonNewsHeadline {
@@ -373,7 +388,7 @@ export interface SeasonNewsHeadline {
 export interface SeasonNewsIssue {
     headlines: SeasonNewsHeadline[];
     /** 池裡抽到的吐槽句（有池才有）；有值時取代固定吐槽句 */
-    gazetteQuip?: SeasonGazetteEntry | null;
+    gazetteQuip?: SeasonGazetteEntry;
     /** 吐槽者的武將 id；沒人可用時 null（小報只顯示頭條） */
     roasterId: string | null;
     tone: SeasonNewsTone;
@@ -420,8 +435,11 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
     const fillerStart = (Math.max(0, ctx.seasonIndex) * rules.headlineCount) % rules.fillerCount;
     const seasonName = ctx.gazette ? seasonNameOfYear(ctx.gazette.seasonOfYear) : undefined;
     const outcome = battleOutcomeOf(facts);
-    // 一季只一則池頭條（占第一個補行位）；其餘補行仍為固定句
-    const gazetteHead = ctx.gazette ? pickGazetteSlot(ctx.gazette.pool.headlines, seasonName, ctx.seasonIndex, outcome) : undefined;
+    // 有非戰績的真實新聞（成親、受傷、世界大事等）時不插池：吐槽也保留原本依語氣選的句子
+    const newsBlocks = world.length > 0 || ranked.some((fact) => fact.kind !== 'battle_win' && fact.kind !== 'battle_lose');
+    // 一季一對（頭條＋吐槽）：占第一個補行位；其餘補行仍為固定句
+    const pair = ctx.gazette && !newsBlocks ? pickGazettePair(ctx.gazette.pool, seasonName, ctx.seasonIndex, outcome) : undefined;
+    const gazetteHead = pair?.headline;
     let gazetteUsed = false;
     let fixedIndex = 0;
     for (; world.length === 0 && headlines.length < rules.headlineCount; ) {
@@ -443,7 +461,7 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
     const top = ranked[0];
     const fromFact = top?.ids.find((id) => ctx.rosterIds.has(id));
     const roasterId = fromFact ?? ctx.fallbackRoasterIds.find((id) => ctx.rosterIds.has(id)) ?? null;
-    const gazetteQuip = ctx.gazette ? pickGazetteSlot(ctx.gazette.pool.quips, seasonName, ctx.seasonIndex, outcome) ?? null : undefined;
+    const gazetteQuip = pair?.quip;
     return {
         headlines,
         roasterId,
@@ -476,7 +494,7 @@ export function seasonNewsRoastLine(
     profile: Readonly<VoiceProfile>,
     translate: (key: string) => string,
     seasonIndex = 0,
-    gazetteQuip?: SeasonGazetteEntry | null,
+    gazetteQuip?: SeasonGazetteEntry,
 ): string {
     // 池裡抽到的吐槽句沒有 {self}，直接顯示
     if (gazetteQuip) return textOf(gazetteQuip.key, translate, gazetteQuip.fallback);
