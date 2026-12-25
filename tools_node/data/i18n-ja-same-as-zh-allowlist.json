@@ -834,6 +834,9 @@
     "sortie.deck.troop.archer",
     "sortie.deck.troop.navy",
     "ui.academy.ux.deck_filter_mentor",
-    "ui.academy.deck.kind.mentor"
+    "ui.academy.deck.kind.mentor",
+    "ui.academy.trait.TRT_YINGSHUI_QINGLIU.name",
+    "ui.academy.trait.valor.name",
+    "ui.academy.trait.righteousness.name"
   ]
 }
