@@ -30,6 +30,14 @@ function findAll(root: Node, pick: (node: Node) => boolean, out: Node[] = []): N
     return out;
 }
 
+/**
+ * 格內的字節點（EquipGlyph_<槽>）。第 5、6 格的字外面包了 EquipGlyph_<槽>_margin 容器，
+ * 容器名字也以 EquipGlyph_ 開頭；只取真正的 Label，避免容器再疊一顆齒輪（PROG-2-12783 雙齒輪 bug）。
+ */
+function findGlyphLabels(card: Node): Node[] {
+    return findAll(card, (n) => n.name.startsWith(GLYPH_PREFIX) && !n.name.endsWith('_margin') && !!n.getComponent(Label));
+}
+
 /** 同一個格子只留一個 GearIcon：重進分頁或重複套用時不再累加節點（多出來的直接銷毀） */
 function keepOneGearIcon(glyph: Node): void {
     const icons = glyph.children.filter((child) => child.name === 'GearIcon');
@@ -48,7 +56,7 @@ export function applyEquipCellLook(root: Node, portrait: boolean): void {
             { color: hex(look.bottom), offset: 1 },
         ], { cornerRadius: look.radius, borderWidth: look.line, borderColor: hex(look.edge) });
         cardsReskinned.add(card);
-        for (const glyph of findAll(card, (n) => n.name.startsWith(GLYPH_PREFIX))) {
+        for (const glyph of findGlyphLabels(card)) {
             keepOneGearIcon(glyph);
             if (glyph.getChildByName('GearIcon')?.active) continue;
             const label = glyph.getComponent(Label);
@@ -67,7 +75,7 @@ export function restoreEquipCellLook(root: Node): void {
             { color: hex(DARK_TOP), offset: 0 },
             { color: hex(DARK_BOTTOM), offset: 1 },
         ], { cornerRadius: 10, borderWidth: 2, borderColor: hex(DARK_EDGE) });
-        for (const glyph of findAll(card, (n) => n.name.startsWith(GLYPH_PREFIX))) {
+        for (const glyph of findGlyphLabels(card)) {
             if (!glyphsWithIcon.has(glyph)) continue;
             glyphsWithIcon.delete(glyph);
             const label = glyph.getComponent(Label);
