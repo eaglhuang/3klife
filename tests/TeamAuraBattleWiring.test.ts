@@ -65,7 +65,7 @@ export function createTeamAuraBattleWiringSuite(): TestSuite {
         const boosted = hit();
         assert.isTrue(boosted > base, `${boosted} > ${base}`);
         let a = ctrl.state.getTeamAura(Faction.Player);
-        for (let i = 0; i < 3; i++) a = tickTeamAura(a).aura;
+        for (let i = 0; i < 4; i++) a = tickTeamAura(a).aura;
         ctrl.state.setTeamAura(Faction.Player, a);
         assert.equals(base, hit());
     });

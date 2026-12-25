@@ -128,8 +128,12 @@ export function uxButtonInnerW(w: number, portrait: boolean): number {
 
 /** 文字點陣倍率：字以「實際像素」產生（字級×倍率），節點再縮回 1/倍率；下限 1（縮小顯示維持現行字級），上限 3 避免貼圖過大 */
 export const UX_TEXT_RASTER_MAX = 3;
-export function uxTextRaster(scale: number): number {
-    return Math.min(Math.max(scale, 1), UX_TEXT_RASTER_MAX);
+/** 引擎文字畫布上限 2048，超過只截畫布不縮框，字會被左右拉寬；留一點給描邊內距 */
+export const UX_TEXT_CANVAS_MAX = 2000;
+/** w、h 是文字框邏輯尺寸；框太大時倍率往下壓（可低於 1），讓框×倍率不超過畫布上限 */
+export function uxTextRaster(scale: number, w = 0, h = 0): number {
+    const k = Math.min(Math.max(scale, 1), UX_TEXT_RASTER_MAX);
+    return Math.min(k, UX_TEXT_CANVAS_MAX / Math.max(1, w, h));
 }
 
 /** 估算換行後的行數；每行留一個字的空間給標點避頭尾 */

@@ -132,18 +132,18 @@ export function raiseResultFonts(root: Node | null | undefined): void {
 }
 
 /** 跳數字中途的字串：只動第一段數字，前後文字照舊 */
-export function countUpText(text: string, p: number): string {
+export function countUpText(text: string, p: number, from = 0): string {
     const k = Math.min(1, Math.max(0, p));
     return text.replace(/\d[\d,]*/, (m) => {
-        const value = Math.round(Number(m.replace(/,/g, '')) * k);
+        const value = Math.round(from + (Number(m.replace(/,/g, '')) - from) * k);
         return m.includes(',') ? value.toLocaleString('en-US') : String(value);
     });
 }
 
 const counting = new WeakMap<Label, { p: number }>();
 
-/** 數字從 0 跳到定值；沒有數字的字串不動。重呼叫會先停掉上一輪 */
-export function countUpLabel(label: Label | null | undefined, sec = 0.8): void {
+/** 數字從 from（預設 0）跳到定值；沒有數字的字串不動。重呼叫會先停掉上一輪 */
+export function countUpLabel(label: Label | null | undefined, sec = 0.8, from = 0): void {
     if (!label) return;
     const last = counting.get(label);
     if (last) Tween.stopAllByTarget(last);
@@ -151,12 +151,12 @@ export function countUpLabel(label: Label | null | undefined, sec = 0.8): void {
     if (!/\d/.test(full)) return;
     const state = { p: 0 };
     counting.set(label, state);
-    label.string = countUpText(full, 0);
+    label.string = countUpText(full, 0, from);
     let shown = label.string;
     const write = (): void => {
         // 期間別人改過這行字（結算資料更新）就讓給新字
         if (!label.isValid || label.string !== shown) { Tween.stopAllByTarget(state); return; }
-        shown = countUpText(full, state.p);
+        shown = countUpText(full, state.p, from);
         label.string = shown;
     };
     tween(state).to(sec, { p: 1 }, { onUpdate: write }).call(() => { state.p = 1; write(); }).start();

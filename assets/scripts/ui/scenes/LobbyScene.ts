@@ -21,6 +21,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
+import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -28,7 +29,7 @@ import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPrese
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
-import { dressOnboardingCard } from '../core/OnboardingCardSkin';
+import { dressOnboardingCard, moveOnboardingCardClear } from '../core/OnboardingCardSkin';
 import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
 import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
 import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
@@ -253,6 +254,7 @@ import { OutingFlow } from '../outing/OutingFlow';
 import { resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta, retreatEventMorale, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
 import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
+import { seasonWorkReportLines } from '../../core/life/work/SeasonWorkReport';
 import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
 import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
 import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
@@ -460,7 +462,7 @@ import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle'
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
 import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
-import { LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
+import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
 import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
@@ -2097,6 +2099,7 @@ export class LobbyScene extends Component {
                 try {
                     chosen = await openAcademyFinalAllocOverlay(this.node, {
                         stats: generalStatsOf(general), state, ougi,
+                        studentPaths: studentHeroOf(general.id, general), studentShadow: studentShadowOf(general),
                         lookup: (key: string): string => services().i18n.t(key),
                         skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
                     });
@@ -4030,7 +4033,9 @@ export class LobbyScene extends Component {
             hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
             cityTarget: name => this._cityHubHost?.binder?.getNode(name) ?? null,
         }) : [];
-        placeTutorialTarget(host.node.getComponent(UIScreenPreviewHost)?.binder ?? null, targets);
+        const binder = host.node.getComponent(UIScreenPreviewHost)?.binder ?? null;
+        placeTutorialTarget(binder, targets);
+        moveOnboardingCardClear(binder);
     }
 
     /**
@@ -4391,6 +4396,7 @@ export class LobbyScene extends Component {
             get leadSelect() { return scene._leadSelect; },
             get loadoutGate() { return scene._loadoutGate; },
             currentEncounter: () => scene._currentEncounter(),
+            encounterWeather: (encounter) => scene._resolveEncounterWeather(encounter),
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             enterBattle: () => scene._enterBattle(),
@@ -4726,6 +4732,11 @@ export class LobbyScene extends Component {
         }
         services().session.syncYear1Goals();
         this._raiseYear1Host();
+        panel.walls ??= () => {
+            const hall = this._lobbyHallHost?.node;
+            const find = (name: string): Node | null => (hall?.isValid ? byName(hall, name) : null);
+            return [find('LobbyHallScreen_section_1'), find('LobbyHallScreen_section_2')];
+        };
         panel.refresh(goals.getView());
         await goals.settle();
         // 領獎途中可能已打開面板：不把卡片叫回來，關掉後同步流程會再刷新
@@ -7993,6 +8004,8 @@ export class LobbyScene extends Component {
         this._loadPrisonerBackdrop(binder);
         // 俘虜立繪：放大貼滿左側框；框的尺寸取實際節點，臉部對齊規格依框高等比放大
         if (view.targetUid) {
+            // 框高跟著螢幕高度走：先對齊外層再量，不然第一次會量到版面檔的舊值
+            for (const id of ['dispContent', 'dispPortraitFrame', 'dispPortraitMask']) binder.getNode(id)?.getComponent(Widget)?.updateAlignment();
             const t = binder.getNode('dispPortraitMask')?.getComponent(UITransform);
             const h = t && t.height > 0 ? t.height : 920;
             const w = t && t.width > 0 ? t.width : 600;
@@ -8389,6 +8402,11 @@ export class LobbyScene extends Component {
         const payrollLines = report && config
             ? formatSeasonPayrollNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
             : [];
+        // 武將打工段併進季報（錢已在發薪時入帳，這裡只顯示）
+        const workLines = report
+            ? seasonWorkReportLines(report.work, report.season, (id) => session.roster.find((g) => g.id === id)?.name ?? id,
+                (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))
+            : [];
         // 同一季的人事消息合併成一則，避免 toast 互相重疊
         const notices: string[] = [];
         if (payload.forcedRetirementNames?.length) {
@@ -8403,7 +8421,7 @@ export class LobbyScene extends Component {
         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
         const delisted = session.applySeasonEndGrainDelist(config);
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...listingLines, ...delistLines]) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

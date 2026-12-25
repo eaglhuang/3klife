@@ -22,7 +22,7 @@ const DIM_SIZE = 6000;
 export interface SortiePickSheetView { title: string; hint: string; sortLabel: string; clearLabel: string; doneLabel: string; canClear: boolean; cells: readonly SortiePickStripCell[] }
 export interface SortiePickSheetEvents { onPick(id: string): void; onInfo(cell: SortiePickStripCell): void; onSort(): void; onClear(): void; onDone(): void }
 
-class Sheet {
+export class SortieSheet {
     readonly node: Node;
     protected readonly width: number;
     protected readonly height: number;
@@ -106,7 +106,7 @@ class Sheet {
 }
 
 /** 換將：底部一排可左右滑的頭像，下面只有「清空」與「完成」 */
-export class SortiePickSheet extends Sheet {
+export class SortiePickSheet extends SortieSheet {
     private readonly _strip: SortieRosterStrip;
     private readonly _labels: Record<'title' | 'hint' | 'sort' | 'clear' | 'done', Label>;
 
@@ -149,18 +149,20 @@ export class SortiePickSheet extends Sheet {
 }
 
 /** 更多：不常用的功能一行一項 */
-export class SortieMoreMenu extends Sheet {
-    constructor(card: Node, items: readonly SortieMenuItem[], onSelect: (id: SortieMenuId) => void) {
+export class SortieMoreMenu extends SortieSheet {
+    constructor(card: Node, items: readonly SortieMenuItem[], onSelect: (id: SortieMenuId) => void, onBlocked: (item: SortieMenuItem) => void) {
         super(card, 'SortieMoreMenu', () => this.close());
         const box = sortieMenuLayout(this.width, this.height, items.length);
         this.panel(box.panel);
         items.forEach((item, i) => {
             const r = box.rows[i];
-            const label = this.button(`BtnMenu_${item.id}`, r, 44, () => { this.close(); onSelect(item.id); });
+            const label = this.button(`BtnMenu_${item.id}`, r, 44, () => {
+                this.close();
+                if (item.enabled) onSelect(item.id); else onBlocked(item);
+            });
             label.string = item.label;
             label.horizontalAlign = Label.HorizontalAlign.LEFT;
             const row = label.node.parent!;
-            row.getComponent(Button)!.interactable = item.enabled;
             if (!item.enabled) row.addComponent(UIOpacity).opacity = 110;
             if (i === items.length - 1) return;
             const g = row.addComponent(Graphics);

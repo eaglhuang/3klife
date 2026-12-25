@@ -1,0 +1,918 @@
+{
+  "$comment": "自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。",
+  "allow": [],
+  "perFile": {
+    "assets/scripts/battle/views/AllyAidBar.ts": {
+      "B1": 1
+    },
+    "assets/scripts/battle/views/AutoPausePrompt.ts": {
+      "K1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/battle/views/BattleButtonFeedback.ts": {
+      "K2": 1
+    },
+    "assets/scripts/battle/views/BattleFeatsPanel.ts": {
+      "B1": 1,
+      "K2": 2,
+      "P1": 1
+    },
+    "assets/scripts/battle/views/BattleRotateGate.ts": {
+      "B3": 2,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/battle/views/BattleSceneSetup.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/battle/views/BattleShaderWarmup.ts": {
+      "B2": 1
+    },
+    "assets/scripts/battle/views/BattleStartupInputGate.ts": {
+      "P1": 1
+    },
+    "assets/scripts/battle/views/BattleUIBridge.ts": {
+      "K2": 1
+    },
+    "assets/scripts/battle/views/CastJuiceFx.ts": {
+      "B2": 2
+    },
+    "assets/scripts/battle/views/ComboDeployHintView.ts": {
+      "B1": 2
+    },
+    "assets/scripts/battle/views/DeployLaneHintView.ts": {
+      "B1": 2,
+      "K2": 1
+    },
+    "assets/scripts/battle/views/DuelChallengeFallback.ts": {
+      "K1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/battle/views/DuelSkipButton.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/battle/views/EnemyIntentView.ts": {
+      "B1": 2
+    },
+    "assets/scripts/battle/views/EnemyLastWordsStage.ts": {
+      "B1": 4,
+      "B2": 1,
+      "K2": 2,
+      "P1": 1
+    },
+    "assets/scripts/battle/views/FirstDefeatReinforcementOverlay.ts": {
+      "B2": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/battle/views/PortraitBattlePan.ts": {
+      "B3": 1,
+      "K1": 1,
+      "K2": 2
+    },
+    "assets/scripts/battle/views/SkillNameBanner.ts": {
+      "B2": 3
+    },
+    "assets/scripts/battle/views/TacticVfxPlayer.ts": {
+      "B2": 5
+    },
+    "assets/scripts/battle/views/TileBuffInfoCard.ts": {
+      "B1": 2
+    },
+    "assets/scripts/battle/views/UnitRenderer.ts": {
+      "B1": 6
+    },
+    "assets/scripts/battle/views/UnitSilhouetteFallback.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/civilian/PasserbyTalkLayer.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/components/ActionCommandComposite.ts": {
+      "B1": 1,
+      "K1": 2,
+      "K2": 6
+    },
+    "assets/scripts/ui/components/AllyAidRequestComposite.ts": {
+      "B1": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/AmbientWeatherLayer.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/components/AvatarFrame.ts": {
+      "B1": 2,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/BattleButtonStyle.ts": {
+      "B1": 6,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/BattleEnemyStrategistChip.ts": {
+      "B1": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/BattleHUD.ts": {
+      "B3": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/BattleHUDComposite.ts": {
+      "B1": 2,
+      "B3": 8,
+      "K1": 1,
+      "K2": 3
+    },
+    "assets/scripts/ui/components/BattleLogComposite.ts": {
+      "K2": 7
+    },
+    "assets/scripts/ui/components/BattlePhoneHud.ts": {
+      "B1": 3,
+      "K1": 3,
+      "K2": 4,
+      "P1": 3
+    },
+    "assets/scripts/ui/components/BattleResourceBar.ts": {
+      "B1": 4,
+      "B2": 3,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/BattleScenePanel.ts": {
+      "K2": 5
+    },
+    "assets/scripts/ui/components/BattleSettingsComposite.ts": {
+      "K2": 7,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/BattleSupportRowComposite.ts": {
+      "B1": 7,
+      "K2": 4
+    },
+    "assets/scripts/ui/components/CeremonyPodiumView.ts": {
+      "B1": 4,
+      "B2": 7,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/CeremonyRibbonPool.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/components/ComboRosterPanel.ts": {
+      "B1": 2,
+      "K1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/ConfirmModal.ts": {
+      "B3": 1,
+      "K1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/DeployComposite.ts": {
+      "B1": 1,
+      "K2": 1,
+      "C1": 2
+    },
+    "assets/scripts/ui/components/DeployPanel.ts": {
+      "B1": 3,
+      "K1": 2,
+      "K2": 7
+    },
+    "assets/scripts/ui/components/DeployShortSheet.ts": {
+      "B1": 3,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/DomesticOutcomeView.ts": {
+      "B1": 2,
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/DomesticScreenBinder.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/EliteTroopCodexComposite.ts": {
+      "K1": 2,
+      "K2": 3
+    },
+    "assets/scripts/ui/components/EventModalView.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/FieldGlossaryPopup.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/GeneralDetailComposite.ts": {
+      "P1": 1
+    },
+    "assets/scripts/ui/components/GeneralListComposite.ts": {
+      "B1": 1,
+      "K1": 7,
+      "K2": 9
+    },
+    "assets/scripts/ui/components/GeneralPickerSheet.ts": {
+      "B1": 2,
+      "B2": 1,
+      "K2": 4,
+      "P1": 2
+    },
+    "assets/scripts/ui/components/GeneralPortraitPanel.ts": {
+      "K1": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/GeneralQuickViewComposite.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/components/HallActiveMissionStrip.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/HallMissionReportStack.ts": {
+      "B1": 3,
+      "B2": 1,
+      "K2": 3
+    },
+    "assets/scripts/ui/components/HallStageCrowd.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/LobbyEntryButtons.ts": {
+      "B1": 1,
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/LobbyLeaderboardComposite.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts": {
+      "B3": 2,
+      "K1": 1,
+      "K2": 4
+    },
+    "assets/scripts/ui/components/LordInteractionPanel.ts": {
+      "B1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/MaterialPlate.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/PayrollGiftPanel.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/PremiumResultPopupSkin.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/components/PremiumSeal.ts": {
+      "P1": 1
+    },
+    "assets/scripts/ui/components/ResultPopupComposite.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K1": 1,
+      "K2": 7,
+      "P1": 3
+    },
+    "assets/scripts/ui/components/RoundedRectBackground.ts": {
+      "B1": 2
+    },
+    "assets/scripts/ui/components/SalaryArrearsBadge.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/SandtableTerritoryComposite.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/SeasonNewsPopup.ts": {
+      "B1": 2,
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/SeasonPopupSkipButton.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/SeasonReportComposite.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/SkillExplainCard.ts": {
+      "B1": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/StrategistHudComposite.ts": {
+      "B1": 3
+    },
+    "assets/scripts/ui/components/TallyDetailPortraitPage.ts": {
+      "K2": 2,
+      "P1": 2
+    },
+    "assets/scripts/ui/components/TallyOverviewPortraitView.ts": {
+      "K2": 2,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/TallyPhoneFace.ts": {
+      "B1": 3
+    },
+    "assets/scripts/ui/components/TigerTallyComposite.ts": {
+      "B1": 2,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/TigerTallyDetailComposite.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/ToastMessage.ts": {
+      "B3": 2,
+      "K2": 1,
+      "C1": 1
+    },
+    "assets/scripts/ui/components/ToastMessageComposite.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/components/TodayThreeTasksCard.ts": {
+      "B1": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/TreasuryStatusWidget.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/TreatyPanel.ts": {
+      "B2": 4,
+      "K2": 3
+    },
+    "assets/scripts/ui/components/UIOpeningLetterPanel.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/UIScreenPreviewHost.ts": {
+      "K2": 5
+    },
+    "assets/scripts/ui/components/UltimateSelectPopup.ts": {
+      "B3": 1,
+      "K1": 1,
+      "K2": 4
+    },
+    "assets/scripts/ui/components/UnitInfoComposite.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/VictoryConfettiPool.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/components/VictoryResultComposite.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/YearEndCeremonyPanel.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts": {
+      "B3": 2
+    },
+    "assets/scripts/ui/components/character-ds3/CharacterDs3OverviewChild.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts": {
+      "B3": 1,
+      "C1": 1
+    },
+    "assets/scripts/ui/components/character-ds3/CharacterDs3TacticsChild.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/character-ds3/Ds3BloodlineTree.ts": {
+      "B2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/components/character-ds3/Ds3JournalPeek.ts": {
+      "B1": 1,
+      "K1": 1
+    },
+    "assets/scripts/ui/components/character-ds3/Ds3SideActions.ts": {
+      "B1": 1,
+      "K1": 1
+    },
+    "assets/scripts/ui/components/character-ds3/GearPickPanelView.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts": {
+      "K1": 3,
+      "K2": 4
+    },
+    "assets/scripts/ui/components/character-ds3/GiftPickPanel.ts": {
+      "B1": 1,
+      "K1": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts": {
+      "K1": 1,
+      "K2": 6
+    },
+    "assets/scripts/ui/components/general-detail/GeneralDetailRecordChild.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts": {
+      "K1": 3,
+      "K2": 2
+    },
+    "assets/scripts/ui/components/lineage/LineagePagesView.ts": {
+      "B1": 3,
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/components/lineage/LineageTreePageView.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/components/mind/MindRequestPanel.ts": {
+      "B2": 1,
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/core/AcademyFinalAllocOverlay.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/core/AcademyGoddessPrayerFx.ts": {
+      "B2": 2,
+      "K2": 1
+    },
+    "assets/scripts/ui/core/AcademyRadarDraw.ts": {
+      "B2": 2
+    },
+    "assets/scripts/ui/core/AcademyStagePanel.ts": {
+      "B1": 9,
+      "B2": 2,
+      "K2": 3
+    },
+    "assets/scripts/ui/core/AcademyTrainFxLayer.ts": {
+      "B2": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/core/AvatarTalkBubble.ts": {
+      "B1": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/core/BattleArtController.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/core/BattleTouchEnlargeApplier.ts": {
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/core/ChildGrowthPopupArt.ts": {
+      "B2": 2
+    },
+    "assets/scripts/ui/core/CssClipPathMask.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/core/DailyReportAvatarView.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/core/DetailSubWindow.ts": {
+      "B1": 2,
+      "K2": 3
+    },
+    "assets/scripts/ui/core/GachaFlowCoordinator.ts": {
+      "B1": 1,
+      "K1": 3,
+      "K2": 5
+    },
+    "assets/scripts/ui/core/GachaScreenExtras.ts": {
+      "B3": 4,
+      "K1": 5,
+      "K2": 4
+    },
+    "assets/scripts/ui/core/GachaTenPortraitFx.ts": {
+      "B1": 1,
+      "B2": 3,
+      "K2": 2,
+      "P1": 2
+    },
+    "assets/scripts/ui/core/LobbyBackdrop.ts": {
+      "B3": 1
+    },
+    "assets/scripts/ui/core/LobbyHallScreenBinder.ts": {
+      "K2": 6
+    },
+    "assets/scripts/ui/core/LobbyPortraitHud.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/core/LobbyPortraitMenu.ts": {
+      "K2": 4,
+      "P1": 2
+    },
+    "assets/scripts/ui/core/LobbyPortraitMissionList.ts": {
+      "K2": 4,
+      "P1": 2
+    },
+    "assets/scripts/ui/core/LobbyRankingBoardEntry.ts": {
+      "B1": 2,
+      "K2": 1
+    },
+    "assets/scripts/ui/core/LongPressPreview.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/core/PlayerOriginPanel.ts": {
+      "B1": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/core/PopupGeneralSpeaker.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/core/PortraitScaleFit.ts": {
+      "B3": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/core/PremiumPageSkin.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/core/PrisonActionButtons.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/core/RewardMotion.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/core/RewardScreen.ts": {
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/core/RotateToLandscapeOverlay.ts": {
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/core/SaveRecoveryNotice.ts": {
+      "B3": 1,
+      "K1": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/core/SeasonChroniclePopupController.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/core/SortieHintPulseView.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/core/SortieRosterStrip.ts": {
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/core/TacticFlashOverlay.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/core/TitleFreezeOverlay.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/core/UIBloodlineMirrorArt.ts": {
+      "B2": 4
+    },
+    "assets/scripts/ui/core/UIPreviewNodeFactory.ts": {
+      "B3": 2,
+      "K1": 6
+    },
+    "assets/scripts/ui/core/UIPreviewStyleBuilder.ts": {
+      "B3": 2
+    },
+    "assets/scripts/ui/core/UltCutinOverlay.ts": {
+      "B2": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/coreux/AcademyMobileLessonScene.ts": {
+      "B1": 3,
+      "B2": 2,
+      "K2": 2,
+      "P1": 1
+    },
+    "assets/scripts/ui/coreux/AlbumPage.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/coreux/UxPage.ts": {
+      "P1": 1
+    },
+    "assets/scripts/ui/coreux/UxPainter.ts": {
+      "B1": 1,
+      "B2": 6,
+      "K1": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/fun/FunStageView.ts": {
+      "B1": 2,
+      "B2": 3,
+      "K2": 2
+    },
+    "assets/scripts/ui/general-detail/GeneralDetailScreen.ts": {
+      "B2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/life/cocos/BuildingSignsPanel.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/GroceryShopPanel.ts": {
+      "K2": 5
+    },
+    "assets/scripts/ui/life/cocos/LifeCityMapPanel.ts": {
+      "B1": 2,
+      "K2": 4
+    },
+    "assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts": {
+      "B1": 4,
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeCommandMarker.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeCookingShopPanel.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeEncounterPanel.ts": {
+      "K2": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeFestivalGame.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeFindButton.ts": {
+      "B1": 3,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeFindPage.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeFirstGuideView.ts": {
+      "B1": 1,
+      "B2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeFirstVisitHintView.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeHeadBubble.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeHorseEventPanel.ts": {
+      "K2": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeLayerUi.ts": {
+      "B1": 3,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeLettersPage.ts": {
+      "B1": 1,
+      "B2": 4
+    },
+    "assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts": {
+      "K2": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeMarketMapView.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeMarketSellPanel.ts": {
+      "K2": 6
+    },
+    "assets/scripts/ui/life/cocos/LifeMarriagePage.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeMiniPlayer.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifePageBase.ts": {
+      "B1": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifePanelView.ts": {
+      "K2": 6
+    },
+    "assets/scripts/ui/life/cocos/LifePlayerListPanel.ts": {
+      "K2": 2,
+      "C1": 4
+    },
+    "assets/scripts/ui/life/cocos/LifeProfilePage.ts": {
+      "B1": 3,
+      "K2": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeProtoEntry.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeProtoScene.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 12
+    },
+    "assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeShopGamePanel.ts": {
+      "K2": 4
+    },
+    "assets/scripts/ui/life/cocos/LifeSkillPlayView.ts": {
+      "B1": 3,
+      "B2": 1,
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts": {
+      "K2": 6
+    },
+    "assets/scripts/ui/life/cocos/LifeSlotSkipView.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStablePanel.ts": {
+      "K2": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeStoryHost.ts": {
+      "B1": 1,
+      "B2": 2,
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetBigHead.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetCivilianLayer.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetEncounter.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetEntry.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetEventPanel.ts": {
+      "K2": 3
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetLongArt.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeStreetTopBar.ts": {
+      "K2": 2
+    },
+    "assets/scripts/ui/life/cocos/LifeTalkPage.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeTheaterBadge.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeUiKit.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeVenueCardHost.ts": {
+      "B1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts": {
+      "B1": 4,
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeWorksPanel.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/life/cocos/SkillPlayShapes.ts": {
+      "B1": 3,
+      "B2": 4
+    },
+    "assets/scripts/ui/life/cocos/SkillPlayShapesGroup5.ts": {
+      "B1": 1,
+      "B2": 1
+    },
+    "assets/scripts/ui/life/cocos/StreetQHeadProto.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 3
+    },
+    "assets/scripts/ui/life/work/HerbMiniGameView.ts": {
+      "B1": 2,
+      "B2": 2,
+      "P1": 1
+    },
+    "assets/scripts/ui/life/work/TeaMiniGameView.ts": {
+      "B1": 1,
+      "B2": 2,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/life/work/WorkMiniGame.ts": {
+      "B1": 1,
+      "B2": 9,
+      "P1": 1
+    },
+    "assets/scripts/ui/life/work/WorkMiniGameDemo.ts": {
+      "B1": 1,
+      "B2": 8
+    },
+    "assets/scripts/ui/mission/MissionBoardScreen.ts": {
+      "B1": 2
+    },
+    "assets/scripts/ui/mission/MissionDetailScreen.ts": {
+      "B1": 1,
+      "B2": 1,
+      "K2": 1,
+      "P1": 1
+    },
+    "assets/scripts/ui/mission/MissionResultScreen.ts": {
+      "B1": 2,
+      "K2": 1
+    },
+    "assets/scripts/ui/mission/MissionRunningScreen.ts": {
+      "B1": 1
+    },
+    "assets/scripts/ui/mission/MissionScreenBase.ts": {
+      "B1": 9,
+      "B2": 5,
+      "K2": 2,
+      "P1": 1
+    },
+    "assets/scripts/ui/outing/OutingPanel.ts": {
+      "B1": 1,
+      "K1": 3,
+      "K2": 3,
+      "P1": 1
+    },
+    "assets/scripts/ui/panels/ActionLogDebugPanel.ts": {
+      "B3": 5,
+      "K1": 1,
+      "K2": 2,
+      "P1": 1
+    },
+    "assets/scripts/ui/panels/BloodlineTreePanel.ts": {
+      "K1": 1,
+      "K2": 1
+    },
+    "assets/scripts/ui/panels/GeneralDataDebugPanel.ts": {
+      "K1": 1,
+      "K2": 7,
+      "C1": 2
+    },
+    "assets/scripts/ui/platform/cocos/CocosCompositeRenderer.ts": {
+      "B3": 2
+    },
+    "assets/scripts/ui/scenes/LoadingScene.ts": {
+      "K2": 3
+    },
+    "assets/scripts/ui/scenes/LobbyScene.ts": {
+      "B3": 3,
+      "K1": 3,
+      "K2": 28,
+      "P1": 7,
+      "C1": 1
+    },
+    "assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts": {
+      "K2": 1
+    },
+    "assets/scripts/ui/scenes/lobby/LobbySceneHelpers.ts": {
+      "P1": 1
+    },
+    "assets/scripts/ui/world/SeasonParadeEventShow.ts": {
+      "B2": 1
+    },
+    "assets/scripts/ui/world/SeasonParadeLayer.ts": {
+      "B1": 1,
+      "B2": 2,
+      "K2": 1,
+      "P1": 2
+    },
+    "assets/scripts/ui/world/SeasonShowLayer.ts": {
+      "B1": 1,
+      "K2": 5
+    },
+    "assets/scripts/ui/world/WorldMapCityLayer.ts": {
+      "B2": 4
+    },
+    "assets/scripts/ui/world/WorldMapPanel.ts": {
+      "B1": 5,
+      "B2": 2,
+      "K2": 4,
+      "P1": 1
+    },
+    "assets/scripts/ui/world/anim/FrontierPlayback.ts": {
+      "B2": 3
+    },
+    "assets/scripts/ui/world/anim/FrontierSilhouetteLayer.ts": {
+      "B2": 2
+    },
+    "assets/scripts/ui/world/anim/WorldMapAnimPlayback.ts": {
+      "B2": 1
+    }
+  }
+}

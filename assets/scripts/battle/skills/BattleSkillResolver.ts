@@ -15,6 +15,12 @@ export interface BattleSkillExecutionContext {
   getCasterGeneral(casterFaction: Faction): GeneralUnit | null;
   /** 回復所屬陣營武將的精力（對酒當歌）：回復精力上限 × ratio，封頂；有武將回 true。舊測試 context 可不提供 */
   restoreFactionVitality?(faction: Faction, ratio: number): boolean;
+  /** 立刻多打一次普通攻擊（坐斷東南）；舊測試 context 可不提供 */
+  resolveBasicAttack?(attacker: TroopUnit, defender: TroopUnit): void;
+  /** 直接扣某陣營主將的生命；舊測試 context 可不提供 */
+  damageGeneral?(faction: Faction, damage: number): void;
+  /** 主將免費多放一次主戰法（建安風骨）：不扣計謀點、SP、精力；有生效回 true */
+  castFreeTactic?(faction: Faction, targetUnitUid: string): boolean;
   getTerrain(lane: number, depth: number): TerrainType;
   /** 是否已進入破釜沉舟殘局（FORM-06，PROG-2-1992）；舊測試 context 可不提供，視為未進入 */
   isLastSpurt?(): boolean;

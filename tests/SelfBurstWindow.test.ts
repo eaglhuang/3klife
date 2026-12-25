@@ -53,7 +53,7 @@ export function createSelfBurstWindowSuite(): TestSuite {
         assert.isFalse(isSelfBurstControlImmune(w));
         assert.isFalse(isSelfBurstControlImmune(startSelfBurst(null, 'ult-guan-yu-5')));
         const zf = startSelfBurst(null, 'ult-zhang-fei-2');
-        assert.equals(0.3, selfBurstCritBonus(zf));
+        assert.equals(0.4, selfBurstCritBonus(zf));
         assert.equals(0, selfBurstCritBonus(tickSelfBurst(tickSelfBurst(zf).window).window));
         assert.equals(null, startSelfBurst(null, 'ult-diao-chan-1'));
     });

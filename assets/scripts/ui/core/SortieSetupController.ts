@@ -40,7 +40,9 @@ import {
     type PreBattleRosterInput,
     type PreBattleWeights,
 } from '../../core/systems/PreBattleRecommend';
-import { PLAYER_DECK_MAX_SIZE } from '../../core/services/PlayerDeckRules';
+import { PLAYER_DECK_MAX_SIZE, toggleDeckCard } from '../../core/services/PlayerDeckRules';
+import { judgeTallies, type TallyMatch, type TallyMatchField } from '../../core/systems/TallyMatchup';
+import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
 import type { DeployCheck } from '../../core/systems/BattleRoster';
 import { sortieSkillHintOf } from './SortieSkillHint';
@@ -58,6 +60,12 @@ import { buildSortiePickCells, lineupAfterPick, type SortieLineupIds, type Sorti
 import { powerScoreOf } from '../../shared/StatPower';
 import { anyStatCapped, battleCapStarNote, battlePowerText, battleView, powerStatDisplay } from '../../core/systems/StatLayers';
 
+/** 選卡面板的篩選值；其他值是兵種 */
+export const DECK_FILTER_ALL = 'all';
+export const DECK_FILTER_RECOMMEND = 'recommend';
+/** 持有超過這個張數，才出現「全部」與兵種篩選 */
+const DECK_FILTER_OVER = 8;
+
 export type SortieRole = 'strategist' | 'deputy';
 
 export interface SortieSetupView {
@@ -65,6 +73,8 @@ export interface SortieSetupView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
+    /** 看起來上鎖、但按下去會說原因的按鈕 */
+    locked: Record<string, boolean>;
     /** 主將名字與四維（圖示列用）；沒有主將就沒有 */
     lead?: SortieLeadStats;
 }
@@ -83,7 +93,11 @@ export interface SortieDeckCardInfo {
     name: string;
     unitType: string;
     rarity: PreBattleRosterInput['tallies'][number]['rarity'];
+    affinity?: TallyAffinityProfile;
 }
+
+/** 出戰卡組與選卡面板的一張卡；reason 是一行原因（沒有特別有利或不利時為空） */
+export interface SortieDeckCell { cardId: string; name: string; unitType: string; verdict: TallyMatch['verdict']; reason: string; selected: boolean }
 
 /** 一鍵推薦所需的資料（PROG-2-9911）；weights 未載入時推薦鈕停用 */
 export interface SortiePrebattleDeps {
@@ -149,6 +163,8 @@ export interface SortieSetupDeps {
     lookup?: (key: string, ...args: string[]) => string;
     /** 一鍵推薦（PROG-2-9911）；未提供時推薦鈕停用 */
     prebattle?: SortiePrebattleDeps;
+    /** 這場的敵方兵種、天氣、地形；未提供時卡上不標優劣勢 */
+    matchField?: () => TallyMatchField;
     /** 一鍵最佳陣容（doc_spec_1603 卡 C）；權重沿用 prebattle.weights，未提供或權重未載入時按鈕停用 */
     best?: SortieBestDeps;
 }
@@ -186,7 +202,8 @@ export interface SortiePickStripCell extends SortieStripCell {
 }
 
 export type SortieMenuId = 'undo' | 'savePreset' | 'applyPreset' | 'invite' | 'tally' | 'combo' | 'sceneGambit';
-export interface SortieMenuItem { id: SortieMenuId; label: string; enabled: boolean }
+/** reason：停用時按下要說的原因 */
+export interface SortieMenuItem { id: SortieMenuId; label: string; enabled: boolean; reason?: string }
 
 /** 一鍵最佳陣容前的編制快照，供「復原」 */
 interface SortieBestUndo {
@@ -333,16 +350,21 @@ export class SortieSetupController {
         const commander = this.commander();
         const hasPreset = commander !== null && this._deps.presets?.get()[commander.id] !== undefined;
         const items: SortieMenuItem[] = [
-            { id: 'undo', label: this._t('sortie.best.undo'), enabled: this._bestUndo !== null },
+            { id: 'undo', label: this._t('sortie.best.undo'), enabled: this._bestUndo !== null, reason: this._t('sortie.best.noUndo') },
             { id: 'savePreset', label: this._t('sortie.preset.save'), enabled: commander !== null && this._deps.presets !== undefined },
-            { id: 'applyPreset', label: this._t('sortie.preset.apply'), enabled: hasPreset },
+            { id: 'applyPreset', label: this._t('sortie.preset.apply'), enabled: hasPreset, reason: this._tr('sortie.preset.none', '還沒存過這位主將的預設，先按「儲存預設」') },
             { id: 'invite', label: this._t('sortie.invite'), enabled: commander !== null },
             { id: 'tally', label: this._tr('ui.tally.overview.open', '虎符總覽'), enabled: commander !== null },
             { id: 'combo', label: '', enabled: commander !== null },
         ];
         const gambit = this._deps.session.pendingSceneGambit;
         if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
-        return items;
+        return commander ? items : items.map((item) => ({ ...item, reason: this._tr('sortie.menu.needCommander', '先選主將才能用') }));
+    }
+
+    /** 按到停用的功能：把原因寫在通知列 */
+    explainBlocked(reason: string): void {
+        this._notice = reason;
     }
 
     /** 從頭像列選人（null＝清空）；被拒絕時編制不變，原因放在通知文字 */
@@ -380,17 +402,17 @@ export class SortieSetupController {
         const commander = this.commander();
         const texts: Record<string, string> = {
             sortieTitle: t('sortie.title'),
-            closeSortieLabel: t('sortie.close'),
+            closeSortieLabel: t('common.back'),
             sortieEmptyHint: t('sortie.emptyHint'),
             sortieCommander: t('sortie.commander.none'),
             moreLabel: this._tr('sortie.more', '更多'),
-            deckTitleLabel: t('sortie.deck.title', String(this._deps.session.deck.length), String(PLAYER_DECK_MAX_SIZE)),
+            deckTitleLabel: this.deckTitle(),
             pickDeckLabel: this._tr('sortie.deck.tapHint', '點卡片更換'),
             strategistTitle: t('sortie.strategist.title'),
-            strategistName: t('sortie.none'),
+            strategistName: this._tr('sortie.slot.assign', '點我派人'),
             strategistEffect: this._tr('sortie.pick.empty.strategist', '可加計謀'),
             deputyTitle: t('sortie.deputy.title'),
-            deputyName: t('sortie.none'),
+            deputyName: this._tr('sortie.slot.assign', '點我派人'),
             deputyEffect: this._tr('sortie.pick.empty.deputy', '可加軍糧'),
             sortieSummary: '',
             sortiePredict: '',
@@ -417,12 +439,13 @@ export class SortieSetupController {
             btnCloseSortie: true,
             btnPickLead: true,
             btnPickDeck: true,
-            btnBestLineup: this._canBestLineup(),
+            btnBestLineup: true,
             btnUndoBestLineup: this._bestUndo !== null,
             btnConfirmSortie: commander !== null,
         };
+        const locked = { btnBestLineup: !this._canBestLineup() };
         if (!commander) {
-            return { commanderId: null, texts, actives, enabled };
+            return { commanderId: null, texts, actives, enabled, locked };
         }
 
         const summary = this._deps.session.getSortieSupportSummary(commander.id);
@@ -472,7 +495,7 @@ export class SortieSetupController {
 
         const power = (stat: 'lea' | 'str' | 'int' | 'pol') => powerStatDisplay(commander, stat, t) ?? '0';
         const lead = { name: commander.name, lea: power('lea'), str: power('str'), int: power('int'), pol: power('pol') };
-        return { commanderId: commander.id, texts, actives, enabled, lead };
+        return { commanderId: commander.id, texts, actives, enabled, locked, lead };
     }
 
     /** 羈絆士氣提示（開關關閉、無加成時 visible=false）；名單與 BattleSceneLoader.configureBondMorale 相同 */
@@ -492,15 +515,77 @@ export class SortieSetupController {
         return Array.from({ length: PLAYER_DECK_MAX_SIZE }, (_, slot) => cards.find((c) => c.cardId === ids[slot]) ?? null);
     }
 
-    /** 出戰卡組 4 槽的文字：預設卡組標註「預設」 */
+    /** 每張虎符這場的評語，照推薦順序排 */
+    private _deckMatches(): Array<{ cardId: string; verdict: TallyMatch['verdict']; reason: string }> {
+        const cards = this._deps.prebattle?.cards() ?? [];
+        const field = this._deps.matchField?.();
+        if (!field) return cards.map((c) => ({ cardId: c.cardId, verdict: 'even', reason: '' }));
+        return judgeTallies(cards.filter((c) => this._deckPool().has(c.cardId)), field, PLAYER_DECK_MAX_SIZE).map((m) => ({
+            cardId: m.cardId,
+            verdict: m.verdict,
+            reason: m.reasons.slice(0, 2).map((r) => {
+                const name = !r.arg ? '' : 'troop' in r.arg ? this._t(`battle.troop.${r.arg.troop}`) : this._t(`battle.terrain.${r.arg.terrain}`);
+                return this._tr(r.key, r.zh).replace('{0}', name);
+            }).join('、'),
+        }));
+    }
+
+    /** 可以選的虎符：預設那幾張加上玩家持有的 */
+    private _deckPool(): Set<string> {
+        const cards = this._deps.prebattle?.cards() ?? [];
+        return new Set([...cards.slice(0, PLAYER_DECK_MAX_SIZE), ...this._ownedTallies()].map((c) => c.cardId));
+    }
+
+    /** 選卡面板要出現的篩選鈕：「推薦」一定有；持有超過 8 張才加「全部」與各兵種 */
+    deckFilters(types: readonly string[]): string[] {
+        return this._deckPool().size > DECK_FILTER_OVER ? [DECK_FILTER_RECOMMEND, DECK_FILTER_ALL, ...types] : [DECK_FILTER_RECOMMEND];
+    }
+
+    /** 選卡面板的格子：推薦的排前面；filter 可為「全部」「推薦」或某個兵種 */
+    deckPickCells(filter: string = DECK_FILTER_ALL): SortieDeckCell[] {
+        const cards = this._deps.prebattle?.cards() ?? [];
+        const picked = new Set(this.deckSlotCards().map((c) => c?.cardId));
+        const cells: SortieDeckCell[] = [];
+        for (const match of this._deckMatches()) {
+            const card = cards.find((c) => c.cardId === match.cardId)!;
+            if (!this._deckPool().has(card.cardId)) continue;
+            if (filter === DECK_FILTER_RECOMMEND ? match.verdict !== 'recommend' : filter !== DECK_FILTER_ALL && card.unitType !== filter) continue;
+            cells.push({ ...match, name: card.name, unitType: card.unitType, selected: picked.has(card.cardId) });
+        }
+        return cells;
+    }
+
+    /** 「出戰卡組 4/4」；張數照畫面看到的算，用預設卡組時也一樣 */
+    deckTitle(): string {
+        return `${this._t('sortie.deck.label')} ${this.deckSlotCards().filter((c) => c !== null).length}/${PLAYER_DECK_MAX_SIZE}`;
+    }
+
+    /** 出戰卡組 4 槽（含優劣勢）；空槽為 null */
+    deckSlotCells(): Array<SortieDeckCell | null> {
+        const all = this.deckPickCells();
+        const cards = this.deckSlotCards();
+        return cards.map((card) => (card ? all.find((c) => c.cardId === card.cardId) ?? { cardId: card.cardId, name: card.name, unitType: card.unitType, verdict: 'even', reason: '', selected: true } : null));
+    }
+
+    /** 選卡面板點一張卡：放進或拿出卡組；還在用預設卡組時，從預設那幾張開始改 */
+    async toggleDeckPick(cardId: string): Promise<'added' | 'removed' | 'full' | 'unknown'> {
+        const cards = this._deps.prebattle?.cards() ?? [];
+        const current = this.deckSlotCards().filter((c) => c !== null).map((c) => c!.cardId);
+        const { deck, outcome } = toggleDeckCard(current, cardId, Array.from(this._deckPool()));
+        if (outcome !== 'added' && outcome !== 'removed') return outcome;
+        this.clearRecommendation();
+        await this._deps.session.setDeck(deck, cards.map((c) => c.cardId));
+        return outcome;
+    }
+
+    /** 出戰卡組 4 槽的文字；標題的「手動 n/4」已說明是不是預設卡組 */
     private _deckSlotTexts(texts: Record<string, string>): void {
-        const useDefault = this._deps.session.deck.length === 0;
         for (const [slot, card] of this.deckSlotCards().entries()) {
             if (!card) {
                 texts[`deckSlotLabel${slot}`] = this._t('sortie.deck.empty');
                 continue;
             }
-            texts[`deckSlotLabel${slot}`] = useDefault ? `${card.name}（${this._t('sortie.deck.default')}）` : card.name;
+            texts[`deckSlotLabel${slot}`] = card.name;
         }
     }
 
@@ -612,7 +697,7 @@ export class SortieSetupController {
     }
 
     private _canBestLineup(): boolean {
-        return this._deps.best !== undefined && this._deps.prebattle?.weights != null && this._deps.session.getDeployableGenerals().length > 0;
+        return !this._deps.isTutorialBattle?.() && this._deps.best !== undefined && this._deps.prebattle?.weights != null && this._deps.session.getDeployableGenerals().length > 0;
     }
 
     /** 底列的候選資料（NEW 置頂、不可出戰附最易解決的原因；dead 不列） */

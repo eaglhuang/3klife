@@ -5,7 +5,7 @@
  */
 import { Label, Node, UITransform, view, Widget } from 'cc';
 import { MaterialPlate } from '../components/MaterialPlate';
-import { onboardingCardMetrics, onboardingCardRows } from './OnboardingCardLogic';
+import { onboardingCardMetrics, onboardingCardRows, onboardingCardShift } from './OnboardingCardLogic';
 import { currentScreenCssScale } from './ReadableText';
 import type { UITemplateBinder } from './UITemplateBinder';
 
@@ -58,6 +58,25 @@ export function dressOnboardingCard(binder: UITemplateBinder): void {
 
     MaterialPlate.attach(card, { kind: 'panel', keep: [button.name] });
     MaterialPlate.attach(button, { kind: 'main', height: metrics.buttonArtHeight });
+}
+
+/** 紅框定位後呼叫：卡片蓋住目標就移開，沒有目標就回正中央。紅框與卡片同一個父節點，座標可直接比 */
+export function moveOnboardingCardClear(binder: UITemplateBinder | null): void {
+    const card = binder?.getNode('tutorialCard');
+    const frame = binder?.getNode('tutorialHighlight');
+    const size = card?.getComponent(UITransform);
+    const host = card?.parent?.getComponent(UITransform);
+    const widget = card?.getComponent(Widget);
+    if (!card || !size || !host || !widget) return;
+    const target = frame?.active ? frame.getComponent(UITransform) : null;
+    const shift = onboardingCardShift(
+        { w: host.width, h: host.height },
+        { w: size.width, h: size.height },
+        frame && target ? { x: frame.position.x, y: frame.position.y, w: target.width, h: target.height } : null,
+    );
+    widget.horizontalCenter = shift.x;
+    widget.verticalCenter = shift.y;
+    widget.updateAlignment();
 }
 
 /** 版面檔的對齊元件會蓋掉這裡算的位置 */

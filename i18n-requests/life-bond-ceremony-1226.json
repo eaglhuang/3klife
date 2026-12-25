@@ -1,0 +1,68 @@
+{
+  "task": "life-bond-ceremony-1226",
+  "requests": [
+    {
+      "key": "life.bond.ceremony.skip",
+      "zhTW": "略過",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.sworn5.shot1",
+      "zhTW": "爐香裊裊，眾人並肩而立。",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.sworn5.shot2",
+      "zhTW": "清酒斟滿，席間一時無聲。",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.sworn5.shot3",
+      "zhTW": "彼此相望，從此禍福與共。",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.tag.incense",
+      "zhTW": "香爐與香（缺圖）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.ceremony.tag.wine",
+      "zhTW": "傳世名酒（暫代）",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.keepsake.sworn5",
+      "zhTW": "金蘭譜",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.keepsake.title",
+      "zhTW": "藏品入手",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    },
+    {
+      "key": "life.bond.keepsake.source",
+      "zhTW": "結義留下的紀念",
+      "screen": "bond-ceremony",
+      "maxWidth": 32,
+      "note": "儀式演出（預覽中）"
+    }
+  ]
+}

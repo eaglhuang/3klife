@@ -9,6 +9,10 @@ export function createLifeMarriageSuite(): TestSuite {
         assert.isFalse(isMarriageBlocked('sun-shang-xiang'));
     });
 
+    suite.test('王異（趙昂之妻）不可提親', () => {
+        assert.isTrue(isMarriageBlocked('wang-yi'));
+    });
+
     suite.test('交情不到門檻寫還差多少，到了才能提親', () => {
         const base = { eligible: true, married: false, threshold: 70 };
         assert.equals(8, courtshipStatus({ ...base, bond: 62 }).missing);
