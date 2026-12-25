@@ -468,7 +468,7 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
-import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft } from '../economy/NpcMarketBuyer';
+import { parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
 import npcMarketBuyData from '../../../resources/data/npc-market-buyer.provisional.json';
 import { createGrainDelistState, nextGrainDelistState, normalizeGrainDelistState, parseGrainDepletionParams, settleSeasonEndGrainDelist, shouldDelistForGrain, type GrainDelistState } from '../economy/GrainDepletionDelist';
@@ -1353,6 +1353,10 @@ export class GameSession implements AcademyRecordPort {
     public get economySlice(): EconomySaveSlice | null { return this._economy; }
     /** 生活圈市場 tick 寫回府庫、錢包、掛單與成交紀錄。 */
     public commitEconomySlice(next: EconomySaveSlice): void { this._economy = next; }
+    /** 看板上超過單季可成交量的玩家掛單拆成多筆，分季賣完。 */
+    public splitBoardPlayerLots(): void {
+        this._marketListings = splitPlayerLots(this._marketListings, parseNpcMarketBuyParams(npcMarketBuyData));
+    }
     /** 市場時段成交的看板掛單標成交，避免同一筆貨再賣一次。 */
     public settleBoardListings(sales: readonly { listingId: string; buyerId: string; season: number }[]): void {
         if (sales.length === 0) return;
@@ -9482,6 +9486,7 @@ export class GameSession implements AcademyRecordPort {
     public async planSeasonEndNpcBuys(api: IApiClient | null): Promise<{ bought: number; gold: number }> {
         if (!api) return { bought: 0, gold: 0 };
         const params = parseNpcMarketBuyParams(npcMarketBuyData);
+        this.splitBoardPlayerLots();
         const plan = planNpcMarketPurchases(this._marketListings, params, {
             citizenCount: params.defaultCitizenCount,
             priceFactor: params.priceFactor,
@@ -9671,6 +9676,11 @@ export class GameSession implements AcademyRecordPort {
         this._marketListings = appendListingsUnique(this._marketListings, [plan.listing]).listings;
         await this._autoSaveAfterTallyChange();
         return { ok: true, listingId };
+    }
+
+    /** 本季玩家寄售還能成交的件數（武將與 NPC 買家合計）；寄售畫面顯示用。 */
+    public get playerSeasonSellLeft(): number {
+        return playerUnitsLeft(this._marketListings, this._clock.state.totalSeasonsElapsed, parseNpcMarketBuyParams(npcMarketBuyData));
     }
 
     /** 玩家可上架的庫房成品（數量 > 0），供選品面板列出（PROG-2-12510）。 */
