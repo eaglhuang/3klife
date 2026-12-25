@@ -115,6 +115,7 @@ export function runLifeMarketSlot(input: {
     if (generals.length === 0) return null;
 
     // 玩家掛單只以看板（session.marketListings）為準；經濟分區只放市場時段自己的單，不留看板的副本。
+    session.splitBoardPlayerLots();
     const board = session.marketListings;
     const boardIds = new Set(board.map((l) => l.id));
     const playerListings = board.filter((l) => l.sellerId === PLAYER_SELLER_ID);

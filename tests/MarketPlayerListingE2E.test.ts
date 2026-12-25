@@ -14,7 +14,7 @@ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLoc
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
 import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
-import { marketSeasonUnitCap, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft } from '../assets/scripts/core/economy/NpcMarketBuyer';
+import { marketSeasonUnitCap, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../assets/scripts/core/economy/NpcMarketBuyer';
 import { runMarketTradeSlot } from '../assets/scripts/core/economy/MarketTradeTick';
 import { parseTradeDecisionParams } from '../assets/scripts/core/economy/GeneralTradeDecision';
 import rawNpcBuy from '../assets/resources/data/npc-market-buyer.provisional.json';
@@ -84,6 +84,23 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
             params: parseTradeDecisionParams(rawTrade), treasuryShare: 0.8, playerUnitsLeft: 2, rng: () => 0,
         });
         assert.equals(2, out.report.bought);
+    });
+
+    suite.test('超過每季上限的舊掛單拆筆後跨季全部賣完（含超出 NPC 預算的單）', async () => {
+        const params = parseNpcMarketBuyParams(rawNpcBuy);
+        const old = (id: string, count: number, unitPriceGold: number): MarketListing => ({ id, sellerId: PLAYER_SELLER_ID, itemId: ITEM_ID, count, unitPriceGold, buyerId: null, createdSeason: 0, settledAt: null });
+        let board = [old('player:0:1', 25, 30), old('player:0:2', 9, 40), OTHER];
+        for (let season = 1; season <= 10; season++) {
+            board = splitPlayerLots(board, params);
+            const plan = planNpcMarketPurchases(board, params, { citizenCount: params.defaultCitizenCount, priceFactor: 1, playerUnitsLeft: playerUnitsLeft(board, season, params) });
+            assert.isTrue(plan.purchases.filter((p) => p.sellerId === PLAYER_SELLER_ID).reduce((n, p) => n + p.count, 0) <= 9);
+            const bought = new Set(plan.purchases.map((p) => p.listingId));
+            board = board.map((l) => (bought.has(l.id) ? { ...l, buyerId: params.buyerId, settledAt: season } : l));
+        }
+        const mine = board.filter((l) => l.sellerId === PLAYER_SELLER_ID);
+        assert.equals(34, mine.reduce((n, l) => n + l.count, 0));
+        assert.equals(0, mine.filter((l) => l.settledAt === null).length);
+        assert.equals(mine.length, new Set(mine.map((l) => l.id)).size);
     });
 
     suite.test('playerStockedGoods：無庫存不列、有庫存才列', async () => {
