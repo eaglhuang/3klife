@@ -39,7 +39,7 @@ async function one(seed: number, mod: Mod) {
   ctrl.configureSiegeDefender(siegeDefenderOf(enc.battleKind));
   // SCHEME 可覆寫敵計用哪一招（預設同關卡戰法）
   const scheme: string = process.env.SCHEME ?? enc.battleTactic;
-  ctrl.initBattle(p, e, enc.terrain, enc.weather ?? Weather.Clear, mod.keep ? enc.battleTactic : BattleTactic.Normal, 'normal', scale.difficulty.difficultyBonus ?? 0);
+  ctrl.initBattle(p, e, enc.terrain, enc.weather ?? Weather.Clear, mod.keep ? (process.env.GAMBIT ?? enc.battleTactic) as BattleTactic : BattleTactic.Normal, 'normal', scale.difficulty.difficultyBonus ?? 0);
   if (mod.noCamp) for (const t of Array.from(ctrl.state.tileEffects.values())) if (t.state === 'scene-camp') ctrl.state.removeTileEffect(t.lane, t.depth);
   ctrl.state.visionRadius = stageThemeVisionRadius(enc.stageThemeId);
   ctrl.configureAiDifficulty(scale.difficulty);
