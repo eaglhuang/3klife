@@ -46,6 +46,7 @@ function pilot(): PilotData {
 function labeledPlace(data: PilotData, key: string): string {
     const [, , id, band] = key.split('.');
     if (id === 'place') return band;
+    if (band === 'streetGreet') return 'mkt_street';
     const routine = data.routines.routines.find((r) => r.id === id)!;
     return data.config.textPlace[`${id}.${band}`] ?? routine.slots[band as 'noon'].place;
 }
@@ -141,7 +142,10 @@ export function createLifeRoutinePilotSuite(): TestSuite {
             });
             if (slotOfSeq(seq) === pilotMeetSlot(data, 5, dayOfSeq(seq))) {
                 HEROES.map((h) => h.replace(/-/g, '_')).filter((h) => base.choices[h] && base.choices[h].reason !== 'occupied')
-                    .forEach((h) => assert.equals(out.choices[h].sceneId, 'mkt_street', h));
+                    .forEach((h) => {
+                        assert.equals(out.choices[h].sceneId, 'mkt_street', h);
+                        assert.isTrue(/\.streetGreet$/.test(out.choices[h].activityKey!), h);
+                    });
             }
         }
         assert.equals(walked.size, ids.length);

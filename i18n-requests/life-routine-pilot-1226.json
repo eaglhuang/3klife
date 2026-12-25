@@ -122,10 +122,17 @@
     },
     {
       "key": "life.routine.rt_core_01.evening",
-      "zhTW": "鐵匠鋪檢查護腕",
+      "zhTW": "傍晚收攤前巡走大街活動筋骨",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_01.streetGreet",
+      "zhTW": "遠遠看見熟人便大步迎上，爽朗拍肩點頭致意。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：勇猛在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_02.noon",
@@ -136,7 +143,7 @@
     },
     {
       "key": "life.routine.rt_core_02.lateNight",
-      "zhTW": "酒肆喝半碗暖酒",
+      "zhTW": "客棧點碗熱湯暖身後歇息",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：勇猛作息活動。敘述句、非台詞。"
@@ -163,11 +170,11 @@
       "note": "人生檔案「今天」列：沉穩作息活動。敘述句、非台詞。"
     },
     {
-      "key": "life.routine.rt_core_05.lateNight",
-      "zhTW": "整理竹簡記要",
+      "key": "life.routine.rt_core_05.streetGreet",
+      "zhTW": "停下腳步端正拱手，眼神溫和地與熟人寒暄兩句。",
       "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：沉穩作息活動。敘述句、非台詞。"
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：沉穩在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_06.noon",
@@ -198,13 +205,6 @@
       "note": "人生檔案「今天」列：沉穩作息活動。敘述句、非台詞。"
     },
     {
-      "key": "life.routine.rt_core_07.lateNight",
-      "zhTW": "靜坐聽院外風聲",
-      "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：沉穩作息活動。敘述句、非台詞。"
-    },
-    {
       "key": "life.routine.rt_core_08.morning",
       "zhTW": "藥鋪確認藥材",
       "screen": "life-profile",
@@ -214,13 +214,6 @@
     {
       "key": "life.routine.rt_core_08.noon",
       "zhTW": "坐診耐心把脈",
-      "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：沉穩作息活動。敘述句、非台詞。"
-    },
-    {
-      "key": "life.routine.rt_core_08.lateNight",
-      "zhTW": "翻看醫案筆記",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：沉穩作息活動。敘述句、非台詞。"
@@ -247,6 +240,13 @@
       "note": "人生檔案「今天」列：愛乾淨作息活動。敘述句、非台詞。"
     },
     {
+      "key": "life.routine.rt_core_09.streetGreet",
+      "zhTW": "先微笑點頭保持合宜距離，順手提醒對方衣袖沾了灰。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：愛乾淨在大街遇熟人（同個性同句）。敘述句、非台詞。"
+    },
+    {
       "key": "life.routine.rt_core_10.morning",
       "zhTW": "撢淨桌面灰塵",
       "screen": "life-profile",
@@ -263,13 +263,6 @@
     {
       "key": "life.routine.rt_core_10.evening",
       "zhTW": "分類線軸收進盒",
-      "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：愛乾淨作息活動。敘述句、非台詞。"
-    },
-    {
-      "key": "life.routine.rt_core_10.lateNight",
-      "zhTW": "洗手抹布熄燈",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：愛乾淨作息活動。敘述句、非台詞。"
@@ -329,6 +322,13 @@
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：貪吃作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_13.streetGreet",
+      "zhTW": "一邊拎著剛買的熱點心，一邊眼睛發亮揮手招呼熟人。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：貪吃在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_14.morning",
@@ -408,11 +408,11 @@
       "note": "人生檔案「今天」列：節儉作息活動。敘述句、非台詞。"
     },
     {
-      "key": "life.routine.rt_core_17.lateNight",
-      "zhTW": "記帳收起銅錢",
+      "key": "life.routine.rt_core_17.streetGreet",
+      "zhTW": "遇見熟人立刻開心分享哪間早市攤位今天特別實惠。",
       "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：節儉作息活動。敘述句、非台詞。"
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：節儉在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_18.morning",
@@ -465,10 +465,17 @@
     },
     {
       "key": "life.routine.rt_core_21.evening",
-      "zhTW": "茶館品清茶看雲",
+      "zhTW": "傍晚打烊前在茶館品完清茶",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：雅緻作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_21.streetGreet",
+      "zhTW": "輕緩停步微笑頷首，舉手投足間帶著安靜溫和的禮數。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：雅緻在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_22.morning",
@@ -548,11 +555,11 @@
       "note": "人生檔案「今天」列：好學作息活動。敘述句、非台詞。"
     },
     {
-      "key": "life.routine.rt_core_25.lateNight",
-      "zhTW": "溫習筆記準時睡",
+      "key": "life.routine.rt_core_25.streetGreet",
+      "zhTW": "遇見熟人總會精神一振，順口交流剛聽來的有趣見聞。",
       "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：好學作息活動。敘述句、非台詞。"
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：好學在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_26.morning",
@@ -611,13 +618,6 @@
       "note": "人生檔案「今天」列：好學作息活動。敘述句、非台詞。"
     },
     {
-      "key": "life.routine.rt_core_28.lateNight",
-      "zhTW": "筆記畫下鑑定點",
-      "screen": "life-profile",
-      "maxWidth": 20,
-      "note": "人生檔案「今天」列：好學作息活動。敘述句、非台詞。"
-    },
-    {
       "key": "life.routine.rt_core_29.morning",
       "zhTW": "茶攤收集新鮮八卦",
       "screen": "life-profile",
@@ -630,6 +630,13 @@
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_29.streetGreet",
+      "zhTW": "遠遠就在大街上揮手小跑過去，轉眼便把氣氛帶得熱絡。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：愛熱鬧在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_30.morning",
@@ -647,7 +654,14 @@
     },
     {
       "key": "life.routine.rt_core_30.evening",
-      "zhTW": "登台贏得喝采聲",
+      "zhTW": "酒肆席間與同業熱絡暢談",
+      "screen": "life-profile",
+      "maxWidth": 20,
+      "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_30.lateNight",
+      "zhTW": "客棧分吃一碗熱湯宵夜後歇",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：愛熱鬧作息活動。敘述句、非台詞。"
@@ -693,6 +707,13 @@
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：重情作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_33.streetGreet",
+      "zhTW": "看見熟人立刻放慢腳步，細心關照對方最近有沒有好好歇息。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：重情在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_34.morning",
@@ -759,10 +780,17 @@
     },
     {
       "key": "life.routine.rt_core_37.evening",
-      "zhTW": "核對今日所見風聲",
+      "zhTW": "傍晚收店前在茶館留意風聲",
       "screen": "life-profile",
       "maxWidth": 20,
       "note": "人生檔案「今天」列：謹慎作息活動。敘述句、非台詞。"
+    },
+    {
+      "key": "life.routine.rt_core_37.streetGreet",
+      "zhTW": "確認來者真是熟面孔後才放鬆眉頭，低調點頭打過招呼。",
+      "screen": "life-profile",
+      "maxWidth": 60,
+      "note": "人生檔案「今天」列：謹慎在大街遇熟人（同個性同句）。敘述句、非台詞。"
     },
     {
       "key": "life.routine.rt_core_38.evening",

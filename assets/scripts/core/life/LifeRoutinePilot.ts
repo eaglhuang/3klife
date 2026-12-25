@@ -13,7 +13,7 @@ import type { ScheduleProvider } from './LifeScheduleProvider';
 import { dayItinerary } from './LifeWhereabouts';
 import type { LifeSnapshot } from './types';
 
-export interface PilotRoutine { id: string; trait: string; roleCat: string; slots: Record<RoutineBand, { place: string; activity: string }> }
+export interface PilotRoutine { id: string; trait: string; roleCat: string; slots: Record<RoutineBand, { place: string; activity: string }>; streetGreet: string }
 
 export interface PilotHero { trait: string; routines: string[]; ordinary: string[]; emote: string; clip: string | null }
 
@@ -97,6 +97,16 @@ export function pilotStep(data: PilotData, realId: string, season: number, slot:
     return list.length ? stepOf(data, pick(list, realId, season, day, 'pilot-routine'), slot) : null;
 }
 
+/** 同一句遇熟人共用一個翻譯鍵（取第一組用它的作息） */
+const greetKey = (data: PilotData, routine: PilotRoutine): string =>
+    `life.routine.${data.routines.routines.find((r) => r.streetGreet === routine.streetGreet)!.id}.streetGreet`;
+
+/** 碰面時段在大街遇熟人那一句（跟著這一天的作息） */
+function greetStep(data: PilotData, realId: string, season: number, day: number): PilotStep {
+    const routine = pick(pilotRoutinesOf(data, realId), realId, season, day, 'pilot-routine');
+    return { place: data.config.meet.scene, textKey: greetKey(data, routine), text: routine.streetGreet };
+}
+
 /** 沒大事時的一句小日常 */
 export function pilotDaily(data: PilotData, realId: string, season: number, day = 0): PilotText | null {
     const person = data.personOf(realId);
@@ -113,6 +123,7 @@ export function pilotFallbackTexts(data: PilotData, realId: string): Record<stri
     const out: Record<string, string> = {};
     Object.keys(data.config.generic).forEach((p) => { out[`life.routine.place.${p}`] = data.config.generic[p]; });
     for (const routine of pilotRoutinesOf(data, realId)) {
+        out[greetKey(data, routine)] = routine.streetGreet;
         for (const band of ['morning', 'noon', 'evening', 'lateNight'] as RoutineBand[]) {
             out[`life.routine.${routine.id}.${band}`] = routine.slots[band].activity;
         }
@@ -153,7 +164,7 @@ export function applyPilot(snap: LifeSnapshot, data: PilotData, season: number, 
     const shops = data.config.overflow.filter((p) => isOpen(data, p, slot));
     Object.keys(steps).forEach((id) => {
         let step = steps[id];
-        if (group.has(id)) step = step.place === scene ? step : genericStep(data, scene);
+        if (group.has(id)) step = meet ? greetStep(data, realIdOf(id), season, day) : step.place === scene ? step : genericStep(data, scene);
         else if (step.place === scene && shops.length) step = genericStep(data, shops[order(id) % shops.length]);
         choices[id] = { ...choices[id], sceneId: step.place, activityKey: step.textKey };
     });
