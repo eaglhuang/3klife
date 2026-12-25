@@ -90,6 +90,7 @@ export const OATH_WINE_TEXTS = {
     noteUseWine: '結義點數不足，可改用名酒結義',
     noteNoWine: '名酒不足，無法結義',
     bondButtonWine: '名酒結義（{0} 瓶）',
+    condWine: '結義點數以名酒代替（{0} {1} 瓶）',
 } as const;
 
 export function oathWineText(lookup: OathTextLookup | undefined, key: keyof typeof OATH_WINE_TEXTS, ...args: Array<string | number>): string {

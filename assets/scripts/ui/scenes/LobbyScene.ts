@@ -4421,18 +4421,16 @@ export class LobbyScene extends Component {
                 const wineName = plan?.ok && plan.path === 'wine' ? services().i18n.t(`item.name.${plan.itemId}`, plan.itemId) : '';
                 return { plan, wineName };
             },
-            confirmWine: (body) => new Promise<boolean>((resolve) => {
-                showConfirmModal(this.node, {
-                    touch: true,
-                    key: 'lobby.merc-bond-wine',
-                    title: this._oathText('panelTitle'),
-                    body,
-                    buttons: [
-                        { label: services().i18n.t('common.cancel', '取消'), onClick: () => resolve(false) },
-                        { label: services().i18n.t('common.confirm', '確認'), primary: true, onClick: () => resolve(true) },
-                    ],
-                });
-            }),
+            confirmWine: (body) => this._trackWineBondConfirm((done) => showConfirmModal(this.node, {
+                touch: true,
+                key: 'lobby.merc-bond-wine',
+                title: this._oathText('panelTitle'),
+                body,
+                buttons: [
+                    { label: services().i18n.t('common.cancel', '取消'), onClick: () => done(false) },
+                    { label: services().i18n.t('common.confirm', '確認'), primary: true, onClick: () => done(true) },
+                ],
+            })),
             bond: async (uid, allowWine) => {
                 const state = services().session.mercenaries.mercenaries.find(m => m.uid === uid);
                 const template = this._generals.find(g => g.id === state?.generalId);
@@ -5145,6 +5143,23 @@ export class LobbyScene extends Component {
     private _selectMercenary(index: number): void {
         this._mercPanel?.select(index);
         this._refreshMercenaryPanel();
+    }
+
+    private _cancelWineBond: (() => void) | null = null;
+
+    /** 開名酒結義確認窗，並記住怎麼從返回鍵取消它 */
+    private _trackWineBondConfirm(open: (done: (ok: boolean) => void) => Node): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
+            const done = (ok: boolean): void => {
+                this._cancelWineBond = null;
+                resolve(ok);
+            };
+            const dialog = open(done);
+            this._cancelWineBond = () => {
+                if (dialog.isValid) dialog.destroy();
+                done(false);
+            };
+        });
     }
 
     private async _onClickMercenaryBond(): Promise<void> {
@@ -7017,6 +7032,11 @@ export class LobbyScene extends Component {
 
     /** UiBackRequested 的處理端：關最上層大廳彈窗；沒有彈窗開著回傳 false（PROG-2-11249） */
     private _closeTopLobbyOverlay(): boolean {
+        // 確認窗蓋在最上面：返回鍵只取消它，底下面板不動
+        if (this._cancelWineBond) {
+            this._cancelWineBond();
+            return true;
+        }
         const hosts = [
             ...this._secondaryOverlayHosts(),
             this._mentorCardHost,

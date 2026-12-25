@@ -85,7 +85,11 @@ export function buildMercenaryPanelView(state: Readonly<MercenaryState>, input: 
         nametagText: oathText(lookup, 'nametag', input.originalOwnerName),
         affectionText: oathText(lookup, 'affection', state.affection ?? 0, AFFECTION_CAP),
         pointsText: oathText(lookup, 'points', input.bondPoints, cost),
-        conditionsText: oathConditionLines(evaluation),
+        // 走名酒且點數不夠：點數那一條由名酒代替，不顯示成未達
+        conditionsText: oathConditionLines(wine && insufficient
+            ? { ...evaluation, conditions: evaluation.conditions.map((c) => (c.id === 'points'
+                ? { ...c, ok: true, text: oathWineText(lookup, 'condWine', input.wineName ?? '', wine.qty) } : c)) }
+            : evaluation),
         swornText,
         confirmText: wine ? wine.confirmText : bondable ? oathText(lookup, 'confirm', cost, input.generalName) : null,
         farewellText: state.status === 'Expired' ? oathText(lookup, 'farewell', input.generalName) : null,
