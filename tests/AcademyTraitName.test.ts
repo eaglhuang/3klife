@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { academyTraitName } from '../assets/scripts/ui/core/AcademyTraitName';
+import { academyTraitDisplayName } from '../assets/scripts/ui/core/AcademyChronicleText';
 import { academyGraduationTexts } from '../assets/scripts/ui/core/AcademyGraduationView';
 
 const scripts = path.join(__dirname, '..', 'assets/scripts');
@@ -22,15 +22,15 @@ export function createAcademyTraitNameSuite(): TestSuite {
         const traits = grantedTraits();
         assert.equals(5, traits.length, traits.join());
         for (const id of traits) {
-            const name = academyTraitName(id, lookup);
+            const name = academyTraitDisplayName(id, lookup);
             assert.isTrue(!!name && !/TRT_|trait\./.test(name), `${id} → ${name}`);
         }
-        assert.equals('潁水清流', academyTraitName('TRT_YINGSHUI_QINGLIU', lookup));
+        assert.equals('潁水清流', academyTraitDisplayName('TRT_YINGSHUI_QINGLIU', lookup));
     });
     suite.test('有翻譯就用翻譯', () => {
-        const lookup = (key: string) => (key === 'trait.name.TRT_YINGSHUI_QINGLIU' ? 'Pure Stream' : key);
+        const lookup = (key: string) => (key === 'ui.academy.trait.TRT_YINGSHUI_QINGLIU.name' ? 'Pure Stream' : key);
         const texts = academyGraduationTexts({ grade: 'A', statTotal: 0, newTactics: [], traits: ['TRT_YINGSHUI_QINGLIU'] } as never,
-            { traitName: (id) => academyTraitName(id, lookup) });
+            { traitName: (id) => academyTraitDisplayName(id, lookup) });
         assert.isTrue(texts.academyGradTraits.indexOf('TRT_') < 0, texts.academyGradTraits);
         assert.isTrue(texts.academyGradTraits.indexOf('Pure Stream') >= 0, texts.academyGradTraits);
     });
@@ -38,7 +38,7 @@ export function createAcademyTraitNameSuite(): TestSuite {
         const lobby = fs.readFileSync(path.join(scripts, 'ui/scenes/LobbyScene.ts'), 'utf8');
         const start = lobby.indexOf('new AcademyGraduationController<');
         const block = lobby.slice(start, lobby.indexOf('shop: {', start));
-        assert.isTrue(start >= 0 && block.indexOf('traitName: (id) => academyTraitName(id,') >= 0, '結業頁 view 沒帶 traitName');
+        assert.isTrue(start >= 0 && block.indexOf('traitName: (id) => academyTraitDisplayName(id,') >= 0, '結業頁 view 沒帶 traitName');
     });
     return suite;
 }
