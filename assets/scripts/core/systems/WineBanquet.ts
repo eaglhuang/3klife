@@ -13,15 +13,13 @@
 import { itemCount, type PlayerInventory } from './PlayerInventory';
 import type { OathConfig, WineId } from './OathConfig';
 
-export type BanquetRejectReason = 'unknown-wine' | 'same-general' | 'no-wine' | 'severed-pair';
+export type BanquetRejectReason = 'unknown-wine' | 'same-general' | 'no-wine' | 'severed-pair' | 'affinity-full';
 
 export type BanquetResult =
     | { ok: true; wineId: WineId; itemId: string; affinityGain: number; affinityAfter: number }
-    | { ok: false; reason: BanquetRejectReason }
-    /** 上一次宴飲還沒做完（GameSession 擋下） */
-    | { ok: false; reason: 'busy' };
+    | { ok: false; reason: BanquetRejectReason };
 
-/** 宴飲判定：需持有 1 瓶指定名酒，回傳好感增量（上限夾在 100）；不扣酒。 */
+/** 宴飲判定：需持有 1 瓶指定名酒，回傳好感增量（上限夾在 100，已滿就拒絕）；不扣酒。 */
 export function holdBanquet(
     inventory: PlayerInventory,
     wineId: string,
@@ -37,6 +35,8 @@ export function holdBanquet(
     if (severed) return { ok: false, reason: 'severed-pair' };
     if (itemCount(inventory, def.itemId) < 1) return { ok: false, reason: 'no-wine' };
     const affinityAfter = Math.min(100, currentAffinity + def.affinityGain);
+    // 好感加不上去就不讓喝，免得白扣一瓶
+    if (affinityAfter <= currentAffinity) return { ok: false, reason: 'affinity-full' };
     return { ok: true, wineId: wineId as WineId, itemId: def.itemId, affinityGain: affinityAfter - currentAffinity, affinityAfter };
 }
 
