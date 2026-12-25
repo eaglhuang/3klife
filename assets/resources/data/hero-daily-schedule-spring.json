@@ -66,7 +66,7 @@
       "stayMinutes": 60,
       "activityTag": "eat_meat_drink",
       "companionRule": "friend_or_solo",
-      "reason": "正午飽食需求上升，酒館用餐60分鐘"
+      "reason": "正午飽食需求上升，酒樓用餐60分鐘"
     },
     {
       "season": "spring",
@@ -121,7 +121,7 @@
       "stayMinutes": 60,
       "activityTag": "eat_hear_rumor",
       "companionRule": "friend_or_solo",
-      "reason": "酒館兼聽市井消息"
+      "reason": "酒樓兼聽市井消息"
     },
     {
       "season": "spring",

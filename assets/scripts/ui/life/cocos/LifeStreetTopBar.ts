@@ -72,6 +72,11 @@ export class LifeStreetTopBar {
         this.fit(this.money, left + col.moneyX, top - bh, col.moneyW, bh, bh * 0.33);
     }
 
+    /** 全螢幕面板（城市地圖）開著時整列藏起來 */
+    public setVisible(on: boolean): void {
+        this.root.active = on;
+    }
+
     public refresh(view: StreetTopBarView): void {
         this.back.string = view.back;
         this.backText = view.back;

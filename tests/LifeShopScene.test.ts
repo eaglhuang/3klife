@@ -1,7 +1,7 @@
 /**
  * LifeShopScene — 店內動作與對話排法測試（1223 店內活動）
  *
- * 驗證：鐵匠鋪 train＝打鐵、茶館 tea＝聊天配對、酒館 drink＝喝酒配對；打工中端茶／端酒；
+ * 驗證：鐵匠鋪 train＝打鐵、茶館 tea＝聊天配對、酒樓 drink＝喝酒配對；打工中端茶／端酒；
  * 其他店或行程不符＝idle；落單無夥伴；對話只用句庫（停用的不用、先講的是句庫 aId）；
  * 圖示路徑在 resources 內找得到。由 run-cli.ts 自動蒐集 create*Suite()。
  */
@@ -19,7 +19,7 @@ const person = (id: string, activity: string | null, working = false): ShopScene
 export function createLifeShopSceneSuite(): TestSuite {
     const suite = new TestSuite('LifeShopScene (店內動作 1223)');
 
-    suite.test('行程對上本店才有動作：鐵匠鋪打鐵、茶館聊天、酒館喝酒', () => {
+    suite.test('行程對上本店才有動作：鐵匠鋪打鐵、茶館聊天、酒樓喝酒', () => {
         assert.equals(shopActOf('mkt_smithy', person('a', 'train')), 'smith');
         assert.equals(shopActOf('mkt_teahouse', person('a', 'tea')), 'chat');
         assert.equals(shopActOf('mkt_tavern', person('a', 'drink')), 'drink');
@@ -28,7 +28,7 @@ export function createLifeShopSceneSuite(): TestSuite {
         assert.equals(shopActOf('mkt_inn', person('a', 'sleep')), 'idle');
     });
 
-    suite.test('打工中：鐵匠鋪打鐵、茶館與酒館端茶端酒，其他店不動', () => {
+    suite.test('打工中：鐵匠鋪打鐵、茶館與酒樓端茶端酒，其他店不動', () => {
         assert.equals(shopActOf('mkt_smithy', person('a', null, true)), 'smith');
         assert.equals(shopActOf('mkt_teahouse', person('a', null, true)), 'serve');
         assert.equals(shopActOf('mkt_tavern', person('a', null, true)), 'serve');
@@ -66,7 +66,7 @@ export function createLifeShopSceneSuite(): TestSuite {
         assert.equals(plan.partner['p'], 'q');
     });
 
-    suite.test('圖示：鐵匠鋪用打鐵圖，酒館用酒圖，茶館用茶圖，idle 沒有圖', () => {
+    suite.test('圖示：鐵匠鋪用打鐵圖，酒樓用酒圖，茶館用茶圖，idle 沒有圖', () => {
         assert.equals(shopActIcon('mkt_smithy', 'smith'), 'life/skill-art/smithing');
         assert.equals(shopActIcon('mkt_tavern', 'drink'), 'life/skill-art/cooking_brew');
         assert.equals(shopActIcon('mkt_teahouse', 'chat'), 'life/skill-art/music_tea');

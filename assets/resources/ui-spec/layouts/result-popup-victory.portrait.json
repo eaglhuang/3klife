@@ -251,7 +251,7 @@
                     "layout": {
                       "type": "vertical",
                       "spacing": 2,
-                      "paddingTop": 6,
+                      "paddingTop": 16,
                       "paddingLeft": 2,
                       "paddingRight": 2,
                       "paddingBottom": 6
@@ -910,9 +910,9 @@
                     "layout": {
                       "type": "vertical",
                       "spacing": 4,
-                      "paddingTop": 6,
-                      "paddingLeft": 6,
-                      "paddingRight": 6
+                      "paddingTop": 26,
+                      "paddingLeft": 22,
+                      "paddingRight": 22
                     },
                     "children": [
                       {
@@ -956,14 +956,14 @@
                         "name": "LootRow",
                         "id": "lootRow",
                         "width": "100%",
-                        "height": 328,
+                        "height": 308,
                         "layout": {
                           "type": "grid",
                           "startAxis": "horizontal",
                           "constraint": "fixed-col",
                           "constraintNum": 4,
-                          "cellWidth": 240,
-                          "cellHeight": 160,
+                          "cellWidth": 230,
+                          "cellHeight": 150,
                           "spacingX": 8,
                           "spacingY": 8
                         },
@@ -972,8 +972,8 @@
                             "type": "panel",
                             "name": "LootSlot0",
                             "id": "lootSlot0",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1021,8 +1021,8 @@
                             "type": "panel",
                             "name": "LootSlot1",
                             "id": "lootSlot1",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1070,8 +1070,8 @@
                             "type": "panel",
                             "name": "LootSlot2",
                             "id": "lootSlot2",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1119,8 +1119,8 @@
                             "type": "panel",
                             "name": "LootSlot3",
                             "id": "lootSlot3",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1168,8 +1168,8 @@
                             "type": "panel",
                             "name": "LootSlot4",
                             "id": "lootSlot4",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1217,8 +1217,8 @@
                             "type": "panel",
                             "name": "LootSlot5",
                             "id": "lootSlot5",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1266,8 +1266,8 @@
                             "type": "panel",
                             "name": "LootSlot6",
                             "id": "lootSlot6",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {
@@ -1315,8 +1315,8 @@
                             "type": "panel",
                             "name": "LootSlot7",
                             "id": "lootSlot7",
-                            "width": 240,
-                            "height": 160,
+                            "width": 230,
+                            "height": 150,
                             "skinSlot": "result.loot.slot",
                             "children": [
                               {

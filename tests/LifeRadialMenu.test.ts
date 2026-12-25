@@ -1,27 +1,47 @@
-/** LifeRadialMenu：圓形選單版面（直拿 412／橫拿 892 不超框、不蓋到頭）與好感行為每季 2 次 */
+/** LifeRadialMenu：圓形選單版面（固定右下、不蓋人物卡）與好感行為每季 2 次 */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { findButtonSize } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+import { LifeStreetTopBar } from '../assets/scripts/ui/life/cocos/LifeStreetTopBar';
 import { radialLayout, RADIAL_ACTIONS, RADIAL_FRIENDSHIP_ID, RADIAL_MENU_MAX_SEC } from '../assets/scripts/ui/life/LifeRadialMenuModel';
 import weights from '../assets/resources/data/friendship-action-weights.json';
 
 export function createLifeRadialMenuSuite(): TestSuite {
     const suite = new TestSuite('LifeRadialMenu (大街圓形選單)');
 
-    suite.test('直拿與橫拿、任意位置：五顆鈕不超框、互不重疊、不蓋到頭', () => {
-        for (const [w, h] of [[412, 892], [892, 412]]) {
-            for (let headX = -w / 2; headX <= w / 2; headX += 20) {
-                for (let headY = -h / 2; headY <= h / 2; headY += 20) {
-                    const headR = 30;
-                    const { d, buttons } = radialLayout({ w, h, headX, headY, headR, bottom: h * 0.16, top: h * 0.14 });
-                    assert.equals(RADIAL_ACTIONS.join(), buttons.map((b) => b.id).join());
-                    assert.isTrue(d >= 70, '按鈕要大');
-                    for (const b of buttons) {
-                        assert.isTrue(Math.abs(b.x) + d / 2 <= w / 2 && Math.abs(b.y) + d / 2 <= h / 2, `超框 ${w} ${headX},${headY} ${b.id}`);
-                        assert.isTrue(Math.hypot(b.x - headX, b.y - headY) >= headR + d / 2, `蓋到頭 ${b.id}`);
-                        for (const o of buttons) if (o !== b) assert.isTrue(Math.hypot(b.x - o.x, b.y - o.y) >= d, '按鈕重疊');
-                    }
-                }
+    suite.test('390×844 與 844×390：六顆 44～64px、不超框不互疊、在人物卡與底欄之上、固定右下', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const bottom = findButtonSize(w, h).h * 1.35;
+            const card = findButtonSize(w, h).h * 1.6; // 同 LifeCityMapPanel.cardSize
+            const top = h * (h > w ? 0.09 : 0.13);
+            const at = (headX: number, headY: number) => radialLayout({ w, h, headX, headY, headR: 20, bottom: bottom + card, top });
+            const { d, buttons } = at(0, 0);
+            assert.equals(RADIAL_ACTIONS.join(), buttons.map((b) => b.id).join());
+            assert.isTrue(d >= 44 && d <= 64);
+            assert.equals(JSON.stringify(buttons), JSON.stringify(at(-150, 100).buttons), '位置固定');
+            const cancel = buttons.filter((b) => b.id === 'cancel')[0];
+            for (const b of buttons) {
+                assert.isTrue(b.x - d / 2 >= -w / 2 && b.x + d / 2 <= w / 2, `超框 ${w} ${b.id}`);
+                assert.isTrue(b.y + h / 2 - d / 2 >= bottom + card, `蓋到人物卡 ${w} ${b.id}`);
+                assert.isTrue(b.y + d / 2 <= h / 2 - top, `蓋到頂欄 ${w} ${b.id}`);
+                assert.isTrue(b.x <= cancel.x && b.y >= cancel.y && b.x > -w / 2 + w * 0.4, '整組在右下');
+                for (const o of buttons) if (o !== b) assert.isTrue(Math.max(Math.abs(b.x - o.x), Math.abs(b.y - o.y)) >= d, '按鈕重疊');
             }
         }
+    });
+
+    suite.test('城市地圖開著時舊大街標題列藏起來，關掉再顯示', () => {
+        // cc 測試替身建不出整列，只掛一個 root 驗開關行為
+        const root = { active: true };
+        const bar = Object.assign(Object.create(LifeStreetTopBar.prototype), { root }) as LifeStreetTopBar;
+        bar.setVisible(false);
+        assert.isFalse(root.active);
+        bar.setVisible(true);
+        assert.isTrue(root.active);
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+        assert.isTrue(src.indexOf('() => this.topBar?.setVisible(true));') >= 0);
+        assert.isTrue(src.indexOf('this.topBar?.setVisible(false);') >= 0);
     });
 
     suite.test('一起吃飯／切磋用既有行為、每季上限 2；選單時間小於 15 秒', () => {

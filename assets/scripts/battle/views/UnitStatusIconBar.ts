@@ -13,6 +13,7 @@ import { Color, Graphics, Label, Layers, Node, Sprite, tween, Tween, UIOpacity, 
 import { setCacheModeDeferred } from '../../ui/core/LabelLayoutDeferral';
 import { BADGE_ATLAS_SCALE, loadBadgeAtlasFrames } from '../../ui/shared/TroopTypeBadge';
 import {
+  STATUS_ICON_DEFS,
   STATUS_ICON_MAX_VISIBLE,
   isNearStatusRow,
   statusCompensation,
@@ -76,6 +77,24 @@ export const STATUS_SYMBOL_TINT: Partial<Record<StatusIconKind, Color>> = {
   marked: new Color(214, 170, 40, 255),
 };
 
+/** 準星：外圈、四向短線、中心點；先描深色粗邊再畫白線，縮小後仍看得出來 */
+export function drawCrosshair(g: Graphics, radius: number): void {
+  const ring = radius * 0.5;
+  for (const [color, width, dot] of [[GLYPH_OUTLINE, radius * 0.3, radius * 0.2], [Color.WHITE, radius * 0.15, radius * 0.12]] as const) {
+    g.strokeColor = color;
+    g.fillColor = color;
+    g.lineWidth = width;
+    g.circle(0, 0, ring);
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      g.moveTo(x * ring * 0.6, y * ring * 0.6);
+      g.lineTo(x * radius * 0.82, y * radius * 0.82);
+    }
+    g.stroke();
+    g.circle(0, 0, dot);
+    g.fill();
+  }
+}
+
 /** 圖示中央字的顏色 */
 export function statusIconTextColor(isDebuff: boolean): Color {
   return isDebuff ? DEBUFF_TEXT : BUFF_TEXT;
@@ -94,6 +113,8 @@ interface IconSlot {
   disc: Sprite | null;
   graphics: Graphics | null;
   label: Label;
+  /** 不寫字、改畫圖形的狀態（準星）；第一次用到才建立 */
+  symbol: Graphics | null;
   /** 右下角剩餘回合數、右上角層數「×N」（PROG-2-9731）；字級顏色讀 data/battle-ui-feedback.json */
   turnsLabel: Label;
   stackLabel: Label;
@@ -165,7 +186,7 @@ export class UnitStatusIconBar {
       slot.node.active = true;
       this.drawSlot(slot, entry);
       // 遠排只顯示色塊符號：文字與角標關掉
-      slot.label.node.active = near;
+      slot.label.node.active = near && !STATUS_ICON_DEFS[entry.kind].symbol;
       if (!near) { slot.turnsLabel.node.active = false; slot.stackLabel.node.active = false; }
       this.shownKinds[i] = entry.kind;
     }
@@ -285,7 +306,7 @@ export class UnitStatusIconBar {
     if (this.layers) setCacheModeDeferred(label, Label.CacheMode.BITMAP);
     const turnsLabel = this.makeBadgeLabel(textHolder, 'Turns', Label.HorizontalAlign.RIGHT, 4, -ICON_SIZE * 0.3);
     const stackLabel = this.makeBadgeLabel(textHolder, 'Stacks', Label.HorizontalAlign.RIGHT, 4, ICON_SIZE * 0.34);
-    const slot: IconSlot = { node, textNode: textHolder, disc, graphics, label, turnsLabel, stackLabel, drawnKey: '' };
+    const slot: IconSlot = { node, textNode: textHolder, disc, graphics, label, symbol: null, turnsLabel, stackLabel, drawnKey: '' };
     this.slots[index] = slot;
     return slot;
   }
@@ -364,6 +385,17 @@ export class UnitStatusIconBar {
     if (slot.disc) slot.disc.color = tint ?? (entry.isDebuff ? DEBUFF_DISC_TINT : Color.WHITE);
     slot.label.string = battleGlyphLabel(entry.glyph, battleTr);
     slot.label.color = statusIconTextColor(entry.isDebuff);
+    const symbol = STATUS_ICON_DEFS[entry.kind].symbol;
+    if (symbol && !slot.symbol) {
+      const node = new Node('Symbol');
+      node.layer = this.parent.layer;
+      slot.textNode.addChild(node);
+      node.setSiblingIndex(0); // 壓在回合數之下
+      node.addComponent(UITransform).setContentSize(ICON_SIZE, ICON_SIZE);
+      slot.symbol = node.addComponent(Graphics);
+      drawCrosshair(slot.symbol, ICON_SIZE / 2);
+    }
+    if (slot.symbol) slot.symbol.node.active = !!symbol;
   }
 }
 

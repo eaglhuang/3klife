@@ -585,7 +585,13 @@ export class LifeCityMapPanel extends Component {
         const slot = this.host.layer?.slot();
         if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), gap * 2 + cw, y, cw * 0.72);
         const money = this.host.money?.() ?? '';
-        if (money) chip('MoneyChip', money.replace('\n', '　'), gap, y - ch * 1.15, Math.min(w * 0.62, barH * 4));
+        if (money) {
+            // 放得下就和地名、時辰同一排，放不下才換第二排
+            const mw = Math.min(w * 0.62, barH * 4);
+            const left = gap * 3 + cw * 1.72;
+            const oneRow = left + mw <= w - d - gap * 2;
+            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : gap, oneRow ? y : y - ch * 1.15, mw);
+        }
 
         const back = newUiNode('Close', this.content);
         const ui = back.getComponent(UITransform)!;

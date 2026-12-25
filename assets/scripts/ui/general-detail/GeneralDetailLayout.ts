@@ -7,6 +7,7 @@
  *
  * Unity 對照：RectTransform 的排版表。
  */
+import { estimateTextWidth } from '../core/PremiumKitLogic';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 
 export interface GeneralDetailLayout {
@@ -430,4 +431,24 @@ export function lineageContentHeight(factCount: number, geneCount: number): numb
     const firstGeneY = genesHeadY + P.headH + P.headGap;
     const spiritY = firstGeneY + geneCount * P.factStep + P.spiritGap;
     return spiritY + P.spiritRowH + P.spiritRowGap + P.buttonH;
+}
+
+export interface HeroStatText { inline: boolean; label: PickerRect; value: PickerRect }
+/**
+ * 五維欄的單字標籤與數字框：放得下就同一行，否則標籤放圖示下方、數字另一行。
+ * 五格一起決定，才不會有的同行、有的上下；用實際最寬的數字（可能是「500*」）判斷。
+ */
+export function heroStatTexts(cells: readonly PickerRect[], labels: readonly string[], values: readonly string[]): HeroStatText[] {
+    const u = HERO_UNIT;
+    const labelWidths = labels.map((text) => estimateTextWidth(text, 32) + 4);
+    const widest = Math.max(estimateTextWidth('100', 48), ...cells.map((_, i) => estimateTextWidth(values[i] ?? '', 48)));
+    const inline = cells.every((r, i) => (labelWidths[i] ?? 0) + widest <= r.w);
+    return cells.map((r, i) => {
+        const labelW = labelWidths[i] ?? 0;
+        const valueW = estimateTextWidth(values[i] ?? '', 48);
+        const left = r.x + (r.w - labelW - valueW) / 2;
+        return inline
+            ? { inline, label: { x: left, y: r.y + 37 * u, w: labelW, h: 30 * u }, value: { x: left + labelW, y: r.y + 37 * u, w: valueW, h: 30 * u } }
+            : { inline, label: { x: r.x, y: r.y + 27 * u, w: r.w, h: 18 * u }, value: { x: r.x, y: r.y + 45 * u, w: r.w, h: 25 * u } };
+    });
 }

@@ -9,6 +9,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { OUGI_TEXT_EFFECTS } from '../assets/scripts/battle/runtime/OugiTextEffects';
 import { OUGI_RANGES } from '../assets/scripts/battle/shared/OugiRanges';
 import { explainTactic, explainUltimate } from '../assets/scripts/battle/shared/SkillExplainBuilder';
+import { ultimateAttackOf } from '../assets/scripts/core/systems/UltimateDamage';
 import { EXAMPLE_UNITS, FALLEN_UNITS, ougiRoleTargets, skillRangeDiagram } from '../assets/scripts/battle/shared/SkillRangeDiagram';
 import { resolveBattleSkillProfile } from '../assets/scripts/battle/skills/BattleSkillProfiles';
 import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
@@ -129,6 +130,24 @@ export function createSkillRangeDiagramSuite(): TestSuite {
             ...TACTICS.map((t) => [t.id, explainTactic(t, '說明一句。第二句')] as const),
         ];
         const bad = cards.filter(([, c]) => !c || !c.name || !c.line || !c.power.zh || !c.cost.zh || !c.diagram.cells.some((cell) => cell.role === 'hit')).map(([id]) => id);
+        assert.equals('', bad.join(','));
+    });
+
+    suite.test('武力、智力型奧義的威力百分比，要等於戰場上的奧義攻擊基準', () => {
+        const table = { '1': 200, '2': 300, '3': 400, '4': 500, '5': 700 };
+        const bad: string[] = [];
+        let checked = 0;
+        for (const u of ULTIMATES) {
+            const card = explainUltimate(u, { basePower: table, level: 2 });
+            const real = ultimateAttackOf(u.slot ?? 0, table, u.scalingStat, { str: 1000, int: 1000 }, 2);
+            const shown = /^battle\.explain\.power\.(str|int)(_hits)?$/.exec(card?.power.key ?? '');
+            if (!shown || real === null) continue;
+            checked += 1;
+            const stages = resolveBattleSkillProfile(u.battleSkillId as string)!.hitStageMultipliers ?? [1];
+            const total = real * stages.reduce((sum, n) => sum + n, 0);
+            if (shown[1] !== u.scalingStat || Math.abs(Number(card!.power.args![0]) * 10 - total) > 6) bad.push(`${u.id}:${card!.power.args![0]}`);
+        }
+        assert.isTrue(checked > 20, `只比到 ${checked} 招`);
         assert.equals('', bad.join(','));
     });
 

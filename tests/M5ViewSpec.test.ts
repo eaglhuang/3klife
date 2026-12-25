@@ -249,6 +249,14 @@ export function createM5ViewSpecSuite(): TestSuite {
         const first = ctrl.getView();
         assert.isTrue(first.texts.sortieCommander.startsWith('主將：曹操（統率 287）'), first.texts.sortieCommander);
         assert.equals('不派', first.texts.strategistName);
+        assert.isFalse(first.texts.sortiePredict.includes('超過戰場上限'));
+        // 主將超過戰場上限：欄內只標 *，說明接在看得到的勝算列
+        const strong = new GameSession(7);
+        strong.setRosterStore(new InMemoryRosterStore([officer('cao-cao', '曹操', { lea: 500 })]));
+        assert.isTrue(await strong.setLeadGeneral('cao-cao'));
+        const over = new SortieSetupController({ session: strong, lookup: zhTwLookup() }).getView();
+        assert.isTrue(over.texts.sortieCommander.startsWith('主將：曹操（統率 500*）'), over.texts.sortieCommander);
+        assert.isTrue(over.actives.sortiePredict && over.texts.sortiePredict.includes('* 超過戰場上限 362'), over.texts.sortiePredict);
         assert.isFalse(first.enabled.btnClearStrategist);
         assert.isTrue(first.texts.sortieSummary.startsWith('出征軍勢上限'), first.texts.sortieSummary);
 

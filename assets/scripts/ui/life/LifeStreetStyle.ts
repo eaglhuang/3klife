@@ -3,6 +3,10 @@
  *  - bigHead＝true：第二層版面（商店街長街底圖＋彈跳 Q 版大頭）。
  *  - bigHead＝false：退回舊版全身人物大街。
  */
+/** 1 CSS px 等於幾個畫面單位（短邊 390 為準，同路人直徑） */
+import { cssUnit } from './LifeSlotSkip';
+export { cssUnit };
+
 export const lifeStreetStyle: { bigHead: boolean } = { bigHead: true };
 
 /** 長街底圖尺寸（life-market-street.json 的地圖單位） */
@@ -25,9 +29,15 @@ export const LONG_STREET_ROAD = { bottom: 75, top: 115 } as const;
 /** 直式用的中段空地（地圖單位）：下排屋頂與中排店名牌之間 */
 export const LONG_STREET_PLAZA = { bottom: 280, top: 335 } as const;
 
+/** 長街底圖上的門高（地圖單位）：店面門洞 61／72／80、屋內門扇約 40；取 57，直拿開場一屏六位才不互蓋 */
+export const STREET_DOOR_H = 57;
+/** 名牌字級、點擊範圍（螢幕 CSS px） */
+export const STREET_NAME_CSS = 12;
+export const STREET_TAP_CSS = 44;
+
 /** 名牌高度（畫面單位）：名牌掛在腳下，要留在路面裡 */
-export function bigHeadTagPx(viewH: number, portrait: boolean): number {
-    return 24 * Math.max(0.8, bigHeadSize(viewH, portrait, 0) / 72);
+export function bigHeadTagPx(viewW: number, viewH: number): number {
+    return (STREET_NAME_CSS * 1.35 + 2) * cssUnit(viewW, viewH);
 }
 
 /**
@@ -44,9 +54,7 @@ export function longStreetFeetBand(worldW: number, viewH: number, tagPx: number,
     return { bottom: Math.min(bottom, top), top };
 }
 
-/** 大頭直徑：跟著遠近縮放，遠處不小於看得清的下限 */
-export function bigHeadSize(viewH: number, portrait: boolean, figureH: number): number {
-    const size = Math.max(viewH * (portrait ? 0.065 : 0.11), figureH * 0.6);
-    // 橫拿畫面矮：封頂，不然頭會蓋到上下兩排
-    return portrait ? size : Math.min(size, viewH * 0.15);
+/** 大頭直徑＝店鋪門高：跟底圖一起縮放（底圖照畫面高鋪滿），不隨站的前後位置變 */
+export function bigHeadSize(viewH: number): number {
+    return (viewH * STREET_DOOR_H) / LONG_STREET.h;
 }

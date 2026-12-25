@@ -80,7 +80,7 @@ export function createLifeScheduleModelSuite(): TestSuite {
         assert.equals(a, b);
     });
 
-    suite.test('喜好調整：張飛（酒館 100 分）中午會去酒館，且結果都在候選內', () => {
+    suite.test('喜好調整：張飛（酒樓 100 分）中午會去酒樓，且結果都在候選內', () => {
         const aff = profiles.generals.zhang_fei.affinityScene ?? {};
         const allowed = new Set([bucket('noon').anchor, ...bucket('noon').candidates]);
         let tavern = 0;
@@ -95,7 +95,7 @@ export function createLifeScheduleModelSuite(): TestSuite {
             }
         }
         assert.isTrue(total > 0);
-        assert.isTrue(tavern > 0, '張飛中午應該偶爾去酒館');
+        assert.isTrue(tavern > 0, '張飛中午應該偶爾去酒樓');
         assert.isTrue(tavern < total, '錨點茶館仍應佔多數（權重 1 對 0.5）');
     });
 

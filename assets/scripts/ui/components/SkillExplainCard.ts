@@ -31,7 +31,7 @@ const TAB_TEXT: Readonly<Record<TabId, ExplainText>> = {
 const HEAD_ART = { ally: 'ui/skill-explain/head_ally', foe: 'ui/skill-explain/head_foe' } as const;
 const ROLE_COLOR: Readonly<Record<RangeRole, Color>> = {
     caster: new Color(120, 190, 255, 255),
-    hit: new Color(255, 206, 84, 255),
+    hit: new Color(255, 224, 40, 255),
     affect: new Color(96, 226, 190, 255),
 };
 const CARD_FILL = new Color(15, 40, 98, 245);
@@ -129,7 +129,8 @@ export class SkillExplainCard {
         for (const move of diagram.moves) this._drawArrow(top, view, move.lane, move.from, move.to, ROLE_COLOR[move.role]);
         // 後排先放，前排的頭像才會蓋在上面
         const units = [...diagram.units].sort((a, b) => b.depth - a.depth || a.lane - b.lane);
-        for (const unit of units) this._head(unit, view, generalId);
+        const marks = new Set(diagram.cells.map((c) => `${c.lane},${c.depth}`));
+        for (const unit of units) this._head(unit, view, generalId, marks.has(`${unit.lane},${unit.depth}`));
         top.node.setSiblingIndex(this.node.children.length - 1);
     }
 
@@ -174,9 +175,10 @@ export class SkillExplainCard {
         }
     }
 
-    private _head(unit: RangeUnit, view: BoardProjection, generalId: string): void {
+    private _head(unit: RangeUnit, view: BoardProjection, generalId: string, marked: boolean): void {
         const mine = unit.general && unit.side === 'ally';
-        const size = view.cell * (unit.general ? 1.35 : 1);
+        // 站在標記格上的部隊縮小一點，格子的顏色才看得到
+        const size = view.cell * (unit.general ? 1.25 : marked ? 0.68 : 0.8);
         const at = view.at(unit.lane + 0.5, unit.depth + 0.5);
         const node = this._child(`Head_${unit.id}`, { x: at.x - size / 2, y: at.y - size * 0.8, w: size, h: size });
         const sprite = node.addComponent(Sprite);

@@ -27,7 +27,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { applyAvatarKeepRatio } from './AvatarContain';
-import { pickResultFitSize, victoryPanelFit, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
+import { classicCardZoom, pickResultFitSize, victoryPanelFit, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
 import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
@@ -136,6 +136,11 @@ function detailStyleFor(cssScale: number, theme: ThemeService | null = null): De
         keyWidth: Math.round(DETAIL_STYLE.keyWidth * grow),
     };
 }
+
+/** 舊結算卡版面尺寸（result-popup-main.json 的 Card） */
+const CLASSIC_CARD = { w: 1120, h: 944 } as const;
+/** 明細區內容離金框的距離（螢幕 CSS px）：上緣避開角花，其餘避開框線 */
+const DETAIL_INSET_CSS = { top: 16, side: 8 } as const;
 
 /** 轉向後等這麼久（秒）再重建勝利版面，拖拉視窗時不會每一格都重建 */
 const VICTORY_REBUILD_DELAY_SEC = 0.12;
@@ -250,6 +255,7 @@ export class ResultPopupComposite extends CompositePanel {
         const fit = pickResultFitSize({ w: view.getVisibleSize().width, h: view.getVisibleSize().height },
             parentTf ? { w: parentTf.width, h: parentTf.height } : null);
         this.node.getComponent(UITransform)?.setContentSize(fit.w, fit.h);
+        this._binder?.getNode('Card')?.setScale(this._cardZoom(), this._cardZoom(), 1);
         this._applyDetailArea();
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         const childWidgets = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Widget) => Widget[] })
@@ -267,6 +273,50 @@ export class ResultPopupComposite extends CompositePanel {
         this._victoryPanel?.refitHeroAvatar();
         this._victoryPanel?.fitSafeArea();
         this.node.updateWorldTransform?.();
+        // 開著時轉向：明細字級跟著卡片縮放重算
+        if (this._visible) {
+            this._applyReadableVerdict();
+            this._renderDetails(this._description.split('\n').slice(1));
+        }
+    }
+
+    /** 舊結算卡目前的整張縮放 */
+    private _cardZoom(): number {
+        return classicCardZoom(this._visibleSize(), CLASSIC_CARD);
+    }
+
+    /** 卡上的字在螢幕上的實際縮放（畫面縮放 × 卡片放大） */
+    private _cardCssScale(): number {
+        return currentScreenCssScale() * this._cardZoom();
+    }
+
+    /** 明細區捲動視窗內縮，標題與列不壓在金框上；回傳上下吃掉的高度 */
+    private _insetDetailView(): number {
+        const scroll = this._binder?.getNode('DetailScroll');
+        const port = scroll?.getChildByName?.('view');
+        const widget = port?.getComponent(Widget);
+        const outer = scroll?.getComponent(UITransform);
+        if (!port || !widget || !outer) return 0;
+        const top = Math.ceil(DETAIL_INSET_CSS.top / this._cardCssScale());
+        const side = Math.ceil(DETAIL_INSET_CSS.side / this._cardCssScale());
+        widget.top = top;
+        widget.bottom = widget.left = widget.right = side;
+        widget.updateAlignment?.();
+        const content = port.getChildByName('Content')?.getComponent(UITransform);
+        content?.setContentSize(outer.contentSize.width - side * 2, content.contentSize.height);
+        return top + side;
+    }
+
+    /** 按鈕自己的文字：略過共用材質底下的空字幕節點 */
+    private _ownLabel(button: Node): Label | null {
+        const own = button.getComponent(Label);
+        if (own) return own;
+        for (const child of button.children ?? []) {
+            if (child.name.startsWith('PremiumHolder')) continue;
+            const label = child.getComponent(Label);
+            if (label) return label;
+        }
+        return button.children ? null : button.getComponentInChildren(Label);
     }
 
     protected onDestroy(): void {
@@ -631,20 +681,21 @@ export class ResultPopupComposite extends CompositePanel {
         if (this._scrollBaseHeight <= 0) this._scrollBaseHeight = scrollTf.contentSize.height;
         if (this._cardBaseHeight <= 0) this._cardBaseHeight = cardTf.contentSize.height;
         const gap = cardNode?.getComponent(Layout)?.spacingY ?? 12;
+        const inset = this._insetDetailView();
         const amiTaken = this._amiCard !== null ? (this._binder?.getNode('AmiCard')?.getComponent(UITransform)?.contentSize.height ?? 150) + gap : 0;
         const toggleTaken = this._binder?.getButton('BtnToggleDetail')?.node.active ? this._toggleGrowth : 0;
         // 下一步建議這一行從明細區讓出高度，不與明細或按鈕列重疊
         const nextStepTaken = writeNextStepLine(this._binder?.getNode(NEXT_STEP_NODE_NAME), this._nextStepText, gap);
         const available = this._scrollBaseHeight - amiTaken - toggleTaken - this._rowGrowth - nextStepTaken;
         const target = this._compactDetailHeight !== null
-            ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight))
+            ? Math.min(available, Math.max(DETAIL_MIN_HEIGHT, this._compactDetailHeight + inset))
             : available;
         const cardHeight = this._cardBaseHeight - (available - target);
         // 明細（例如敗北的軍師診斷）放不下時往下長，不讓文字被切掉
         const content = this._binder?.getNode('DetailScroll')?.getComponent(ScrollView)?.content;
         const extra = content && this._activeRowCount > 0
-            ? resultDetailGrowth(this._measureDetailContent(content, this._activeRowCount), target, cardHeight,
-                this.node.getComponent(UITransform)?.contentSize.height ?? 0)
+            ? resultDetailGrowth(this._measureDetailContent(content, this._activeRowCount) + inset, target, cardHeight,
+                (this.node.getComponent(UITransform)?.contentSize.height ?? 0) / this._cardZoom())
             : 0;
         scrollTf.setContentSize(scrollTf.contentSize.width, target + extra);
         cardTf.setContentSize(cardTf.contentSize.width, cardHeight + extra);
@@ -666,7 +717,7 @@ export class ResultPopupComposite extends CompositePanel {
         const btn = this._binder?.getButton('BtnToggleDetail')?.node;
         if (!btn) return;
         btn.active = this._highlights !== null;
-        const label = btn.getComponentInChildren(Label);
+        const label = this._ownLabel(btn);
         if (label) label.string = this._detailExpanded ? tr('ui.result.hl.collapse', '收合詳細戰報') : tr('ui.result.hl.expand', '展開詳細戰報');
     }
 
@@ -711,7 +762,7 @@ export class ResultPopupComposite extends CompositePanel {
             tf?.setContentSize(width, tf.contentSize.height);
         }
         if (showAdvice) {
-            const label = advice!.getComponentInChildren(Label);
+            const label = this._ownLabel(advice!);
             if (label) {
                 label.string = this._adviceLabel!;
                 // 三顆並排時按鈕變窄，字框跟著按鈕寬、放不下就縮字
@@ -744,7 +795,7 @@ export class ResultPopupComposite extends CompositePanel {
         const content = scroll?.content;
         if (!scroll || !content) return;
         const width = content.getComponent(UITransform)?.contentSize.width ?? 1000;
-        const style = detailStyleFor(currentScreenCssScale(), this._theme);
+        const style = detailStyleFor(this._cardCssScale(), this._theme);
         let used = 0;
         // 援兵救場的敗因固定排在最上面、永遠展開（PROG-2-10601）
         const relief = this._relief;
@@ -825,7 +876,7 @@ export class ResultPopupComposite extends CompositePanel {
     private _applyReadableVerdict(): void {
         const label = this._binder?.getLabel('DescLabel');
         if (!label) return;
-        const text = readableText(VERDICT_FONT.fontSize, VERDICT_FONT.lineHeight);
+        const text = readableText(VERDICT_FONT.fontSize, VERDICT_FONT.lineHeight, this._cardCssScale());
         label.fontSize = text.fontSize;
         label.lineHeight = text.lineHeight;
     }
@@ -908,10 +959,11 @@ export class ResultPopupComposite extends CompositePanel {
             // 卡片隨遮罩淡入時微縮彈出，不是平平地浮現（PROG-2-9427）
             Tween.stopAllByTarget(card);
             if (plan.cardPopSec > 0) {
-                card.setScale(plan.cardPopFrom, plan.cardPopFrom, 1);
-                tween(card).to(plan.cardPopSec, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+                const zoom = this._cardZoom();
+                card.setScale(plan.cardPopFrom * zoom, plan.cardPopFrom * zoom, 1);
+                tween(card).to(plan.cardPopSec, { scale: new Vec3(zoom, zoom, 1) }, { easing: 'backOut' }).start();
             } else {
-                card.setScale(1, 1, 1);
+                card.setScale(this._cardZoom(), this._cardZoom(), 1);
             }
         }
         this._hideAvatarWhilePending();
@@ -991,8 +1043,8 @@ export class ResultPopupComposite extends CompositePanel {
         // 尊爵外觀：返回／展開寶藍，再戰／建議／阿米重打金；卡片與明細區寶藍底＋金框
         for (const name of ['BtnBack', 'BtnToggleDetail']) dressResultButton(binder.getButton(name)?.node, 'secondary');
         for (const name of ['BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) dressResultButton(binder.getButton(name)?.node, 'primary');
-        void dressResultPanel(binder.getNode('Card'), RESULT_POPUP_FILL.card);
-        for (const name of ['DetailScroll', 'AmiBubble']) void dressResultPanel(binder.getNode(name), RESULT_POPUP_FILL.panel);
+        void dressResultPanel(binder.getNode('Card'), RESULT_POPUP_FILL.card, true, () => this._cardZoom());
+        for (const name of ['DetailScroll', 'AmiBubble']) void dressResultPanel(binder.getNode(name), RESULT_POPUP_FILL.panel, true, () => this._cardZoom());
         binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this._onClickBack, this);
         binder.getButton('BtnReplay')?.node.on(Button.EventType.CLICK, this._onClickReplay, this);
         binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);

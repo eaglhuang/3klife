@@ -1,5 +1,6 @@
 
 // @spec-source → 見 docs/cross-reference-index.md
+import { mergeHeldPush, type HeldPush } from '../shared/HeldPush';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import {
   BATTLE_DUEL_ARENA_PATH, DEFAULT_BATTLE_DUEL_ARENA, parseBattleDuelArenaConfig, resolveDuelArenaGridPoint,
@@ -50,11 +51,15 @@ import {
 
 /** 設計單位→畫面倍率（模組層取 cc view；refreshStatusIcons 的參數名是 view，不能在那裡直接用） */
 function designToScreenScale(): number {
+  // 3 倍螢幕的手機，畫布只開到 2 倍；用 devicePixelRatio 去除會讓狀態字大 1.5 倍，改用版面量到的倍率
+  const phone = activeBattlePhoneFrame();
+  if (phone && phone.unitsPerPx > 0) return 1 / phone.unitsPerPx;
   // view.getScaleX() 含 devicePixelRatio（實測 1.25 時＝CSS倍率×1.25），要換回 CSS px
   const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
   return view.getScaleX() / dpr;
 }
 import { BattleTactic, EVENT_NAMES, Faction, GAME_CONFIG, TroopType } from "../../core/config/Constants";
+import { activeBattlePhoneFrame } from "../../ui/core/BattlePhoneFrame";
 import { GeneralUnit } from "../../core/models/GeneralUnit";
 import { TroopUnit } from "../../core/models/TroopUnit";
 import { BattleState } from "../models/BattleState";
@@ -376,6 +381,8 @@ export class UnitRenderer extends Component {
   /** PROG-2-12222：陣亡中單位的 tween 目標（停止用）。 */
   private readonly deathTweenTargets = new Map<string, object[]>();
   private readonly movingUnits = new Set<string>();
+  /** 被招式逼退、還沒輪到演出的部隊：畫面先留在原地，等演出卡播完由 releaseHeldPushes 一起退 */
+  private readonly heldPushes = new Map<string, HeldPush>();
   /** 主將目前在畫面上的腳點（overlay 座標，每幀同步時更新）；放招光對準它，不再用場邊待命點。 */
   private readonly generalShownFoot = new Map<Faction, { x: number; y: number }>();
   /** 主將目前站的世界座標（身體中心）；3D 區塊特效、戰法前搖／命中、敵方奧義預告圈都對準它，而不是場邊待命點。 */
@@ -761,6 +768,23 @@ export class UnitRenderer extends Component {
     this.enemyFocus.showLaneArrows(arrows);
   }
 
+  /** 記下招式逼退；同一隊連退幾格時起點留第一格、終點取最後一格 */
+  public holdPush(unit: TroopUnit, fromLane: number, fromDepth: number, reason?: string): void {
+    this.heldPushes.set(unit.id, mergeHeldPush(this.heldPushes.get(unit.id), { unit, fromLane, fromDepth, toLane: unit.lane, toDepth: unit.depth, reason }));
+  }
+
+  /** 播出所有等待中的逼退；回傳落點，沒有等待中的就回空陣列 */
+  public releaseHeldPushes(): { lane: number; depth: number }[] {
+    const held = Array.from(this.heldPushes.values());
+    this.heldPushes.clear();
+    for (const push of held) {
+      if (!this.unitViews.get(push.unit.id)?.worldNode.isValid) continue;
+      this.playMoveSegment(push.unit, push.fromLane, push.fromDepth, push.toLane, push.toDepth, push.reason);
+    }
+    if (held.length > 0) focusBoardCell(held[0].toLane, held[0].toDepth);
+    return held.map((push) => ({ lane: push.toLane, depth: push.toDepth }));
+  }
+
   public animateMove(unit: TroopUnit | null, fromLane: number, fromDepth: number, forcedMoveReason?: string): void {
     if (!unit) return;
     focusBoardCell(unit.lane, unit.depth);
@@ -774,6 +798,7 @@ export class UnitRenderer extends Component {
   }
 
   private playMoveSegment(unit: TroopUnit, fromLane: number, fromDepth: number, toLane: number, toDepth: number, forcedMoveReason?: string): void {
+    this.heldPushes?.delete(unit.id); // 又有新的移動：以新的為準，舊的逼退不再補播
     let view = this.unitViews.get(unit.id);
     if (!view) {
       view = this.createUnitView(unit);
@@ -2769,6 +2794,7 @@ export class UnitRenderer extends Component {
   }
 
   private createUnitView(unit: TroopUnit): UnitView {
+    this.heldPushes?.delete(unit.id); // 重開一場時沒播到的逼退不可留給新部隊
     this.ensureRoots();
 
     const worldNode = new Node(`Unit_${unit.id}`);
@@ -2888,7 +2914,7 @@ export class UnitRenderer extends Component {
     // 出兵演出未完成：節點釘在出兵格，不跟邏輯格跳到移動後的位置（PROG-2-10674）
     const cell = this.deployGate.cellOf(unit.id) ?? { lane: unit.lane, depth: unit.depth };
     const worldPos = this.getUnitWorldPosition(cell.lane, cell.depth);
-    if (worldPos && !this.movingUnits.has(unit.id)) {
+    if (worldPos && !this.movingUnits.has(unit.id) && !this.heldPushes?.has(unit.id)) {
       view.worldNode.setWorldPosition(worldPos);
     }
 

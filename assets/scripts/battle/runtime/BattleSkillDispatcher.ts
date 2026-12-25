@@ -43,6 +43,7 @@ import { startTeamAura, teamAuraResistsDebuff } from '../shared/TeamAura';
 import { resolveTeamRecover } from '../shared/TeamRecover';
 import { MORALE_DURATION_TURNS } from '../shared/Morale';
 import { dispelPick, dispelShieldPct, enemyMassDebuffParamsOf, massDebuffStatusesFor, massDebuffTargets, startEnemyMassDebuff } from '../shared/EnemyMassDebuff';
+import { SKILL_PUSH_REASON } from '../shared/HeldPush';
 import { ultimateAttackOf } from '../../core/systems/UltimateDamage';
 import { ultimateCastLine, ultimateVitalityLowLine } from '../../core/systems/UltimateScriptLines';
 
@@ -760,7 +761,7 @@ export class BattleSkillDispatcher {
           fromLane,
           fromDepth,
           forcedMove: true,
-          forcedMoveReason: 'skill:push',
+          forcedMoveReason: SKILL_PUSH_REASON,
         });
       },
       getCasterUnitId: (casterFaction: Faction) => (casterFaction === Faction.Player
