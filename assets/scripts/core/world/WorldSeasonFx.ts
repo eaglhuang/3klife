@@ -44,3 +44,24 @@ export function worldSeasonFxEffects(input: WorldSeasonFxInput): AmbientKind[] {
     if (input.weather === null) return worldSeasonEffects(input.seasonIndex);
     return [...resolveAmbientPlan({ weather: input.weather, seasonIndex: input.seasonIndex, dateKey: input.dateKey }).effects];
 }
+
+/** 季節只取 GameClock：讀不到、不是 1～4 的整數一律回 null（不演）。 */
+export function seasonFromClock(read: () => { currentSeason?: unknown } | null | undefined): number | null {
+    try {
+        const s = read()?.currentSeason;
+        return typeof s === 'number' && Number.isInteger(s) && s >= 1 && s <= 4 ? s : null;
+    } catch {
+        return null;
+    }
+}
+
+export interface SeasonFxSink {
+    setSeasonFx(seasonIndex: number | null): void;
+}
+
+/** 宿主（WorldMapEntry）用：把 GameClock 目前的季送進大地圖；回傳送出的值。 */
+export function pushClockSeason(sink: SeasonFxSink, read: () => { currentSeason?: unknown } | null | undefined): number | null {
+    const season = seasonFromClock(read);
+    sink.setSeasonFx(season);
+    return season;
+}

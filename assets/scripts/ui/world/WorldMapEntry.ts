@@ -10,6 +10,8 @@ import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
+import { pushClockSeason } from '../../core/world/WorldSeasonFx';
+import { services } from '../../core/managers/ServiceLoader';
 import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
@@ -69,6 +71,8 @@ export class WorldMapEntry {
         };
         panel.node.setSiblingIndex(parent.children.length - 1);
         panel.show();
+        // 季節只來自 GameClock；每次開啟都重讀（換季後下次開圖即更新），讀不到就不演
+        pushClockSeason(panel, () => services().session.gameTime);
         this._loadGeo(panel);
         this._loadNations();
         this._loadCityOwners();
