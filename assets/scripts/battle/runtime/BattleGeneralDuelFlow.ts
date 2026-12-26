@@ -263,14 +263,14 @@ export class BattleGeneralDuelFlow {
       this.askedTurn = turn;
     } else if (!this.enemyCalledOut && this.askedTurn !== turn && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
       && !(this.context.isEnemyForcedToAcceptDuel?.() ?? false)
-      && duelPercent(this.estimateDuelOdds(Faction.Enemy)) >= DUEL_CHOICE_RULES.enemyCallOutMinPercent
+      && duelPercent(this.estimateDuelOdds(Faction.Enemy, Faction.Enemy)) >= DUEL_CHOICE_RULES.enemyCallOutMinPercent
       && enemyWilling()) {
       initiator = "enemy";
       this.enemyCalledOut = true;
     } else {
       return null;
     }
-    const winPercent = duelPercent(this.estimateDuelOdds(Faction.Player));
+    const winPercent = duelPercent(this.estimateDuelOdds(Faction.Player, initiator === "player" ? Faction.Player : Faction.Enemy));
     this.pendingChoice = {
       id: ++this.choiceSerial,
       initiator,
@@ -393,8 +393,8 @@ export class BattleGeneralDuelFlow {
     };
   }
 
-  /** 畫面顯示用：faction 方的單挑勝算 0~1；不擲骰、不改狀態、不參與勝負判定 */
-  public estimateDuelOdds(faction: Faction): number {
+  /** 畫面顯示用：challenger 發起時 faction 方的單挑勝算 0~1；不擲骰、不改狀態、不參與勝負判定 */
+  public estimateDuelOdds(faction: Faction, challenger: Faction): number {
     const svc = services();
     const sideOf = (f: Faction): DuelOddsSide | null => {
       const general = this.context.state.getGeneral(f);
@@ -416,7 +416,8 @@ export class BattleGeneralDuelFlow {
       fleeRatio: GAME_CONFIG.duelFleeHpRatio,
       floorRatio: this.context.getDuelHpFloorRatio?.() ?? 0,
       critMultiplier: GAME_CONFIG.GENERAL_CRIT_DAMAGE_MULTIPLIER,
-    });
+      maxRounds: DUEL_MAX_ROUNDS,
+    }, faction === challenger);
   }
 
   /** 單挑攻擊力：已出陣用化身部隊的有效攻擊，否則照武將公式（結算與勝算估計共用） */

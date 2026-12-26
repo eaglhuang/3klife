@@ -3079,7 +3079,7 @@ export class BattleController {
   }
 
   /** 單挑勝算估計（只供畫面顯示） */
-  public estimateDuelOdds(faction: Faction): number {
-    return this.duelFlow.estimateDuelOdds(faction);
+  public estimateDuelOdds(faction: Faction, challenger: Faction): number {
+    return this.duelFlow.estimateDuelOdds(faction, challenger);
   }
 }

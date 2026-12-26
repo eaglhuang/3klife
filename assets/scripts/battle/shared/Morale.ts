@@ -15,6 +15,8 @@ export interface MoraleCarrier {
   readonly faction: Faction;
   morale: number;
   moraleTurns: number;
+  /** 目前的計時是拒戰扣分開的（不算鼓舞生效中，下一次鼓舞照樣套用） */
+  moraleFromPenalty?: boolean;
   /** 士氣下限（義兄弟同陣整場常駐，PROG-2-10204 後續）：計時結束時回到此值而非 0；未設視為 0 */
   moraleFloor?: number;
   /** 圍城扣減（≤0）：靜止值＝下限＋它，鼓舞也是加在它上面；未設視為 0 */
@@ -30,6 +32,7 @@ function restingMorale(unit: MoraleCarrier): number {
  * 士氣拉滿（白馬銀槍·不滅）：不看目前是否生效，直接設為士氣上限並重新計時。
  */
 export function maximizeMorale(unit: MoraleCarrier): void {
+  unit.moraleFromPenalty = false;
   unit.morale = MORALE_MAX;
   unit.moraleTurns = MORALE_DURATION_TURNS;
 }
@@ -38,26 +41,33 @@ export function maximizeMorale(unit: MoraleCarrier): void {
  * 施放鼓舞：未生效時套用 bonus 並開始計時；仍生效時不再加士氣，只刷新回合數（不疊加）。
  */
 export function castMorale(unit: MoraleCarrier, bonus: number): void {
-  if (unit.moraleTurns > 0) {
+  if (unit.moraleTurns > 0 && !unit.moraleFromPenalty) {
     unit.moraleTurns = MORALE_DURATION_TURNS;
     return;
   }
   unit.morale = Math.max(bonus, unit.moraleFloor ?? 0) + (unit.moraleSiege ?? 0);
   unit.moraleTurns = MORALE_DURATION_TURNS;
+  unit.moraleFromPenalty = false;
 }
 
 /**
  * 士氣增減（戰中升階「敵全體士氣 −15」，PROG-2-9394）：在目前士氣上加減，夾在正負士氣上限之間，並重新計時。
  */
 export function shiftMorale(unit: MoraleCarrier, delta: number): void {
+  unit.moraleFromPenalty = false;
   unit.morale = Math.max(-MORALE_MAX, Math.min(MORALE_MAX, unit.morale + delta));
   unit.moraleTurns = MORALE_DURATION_TURNS;
 }
 
-/** 只扣士氣：身上有計時中的士氣就照原本剩餘回合（扣分不能變成幫增益延長），沒有才開一段新的 */
+/**
+ * 拒戰扣士氣：身上有計時中的士氣就照原本剩餘回合扣（不能變成幫增益延長）；沒有才開一段新的，
+ * 並記下是扣分開的——不然計時會擋掉之後的鼓舞（castMorale 生效中只刷新回合、不加士氣）。
+ */
 export function penalizeMorale(unit: MoraleCarrier, cost: number): void {
-  if (unit.moraleTurns <= 0) shiftMorale(unit, -cost);
-  else unit.morale = Math.max(-MORALE_MAX, unit.morale - cost);
+  if (unit.moraleTurns <= 0) {
+    shiftMorale(unit, -cost);
+    unit.moraleFromPenalty = true;
+  } else unit.morale = Math.max(-MORALE_MAX, unit.morale - cost);
 }
 
 /** 單位回合頭遞減；歸零時士氣清為 0。回傳遞減後是否仍有效。 */
@@ -67,6 +77,7 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
   }
   unit.moraleTurns -= 1;
   if (unit.moraleTurns === 0) {
+    unit.moraleFromPenalty = false;
     unit.morale = restingMorale(unit);
     return false;
   }
@@ -75,6 +86,7 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
 
 /** 單位退場（陣亡或移出戰場）時清除士氣與計時（PROG-2-0770 PM 裁決 05:16） */
 export function clearMorale(unit: MoraleCarrier): void {
+  unit.moraleFromPenalty = false;
   unit.morale = unit.moraleSiege ?? 0;
   unit.moraleTurns = 0;
 }
