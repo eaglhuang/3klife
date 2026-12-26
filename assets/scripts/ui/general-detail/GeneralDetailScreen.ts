@@ -37,6 +37,9 @@ import {
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
+import { TallySlotPanel } from './TallySlotPanel';
+import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
+import { uiPx } from '../kit/UiKitNodes';
 import { LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from './GeneralDetailLayout';
 import { services } from '../../core/managers/ServiceLoader';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
@@ -196,6 +199,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private readonly _embedView: Node;
     private readonly _embedContent: Node;
     private _embedded: EmbedHome | null = null;
+    /** 裝備頁的虎符區塊（直拿在最上面、橫拿在左欄） */
+    private _tallyHost: Node | null = null;
+    private _tallyPanel: TallySlotPanel | null = null;
     private _context: (() => GeneralDetailContext | null) | null = null;
     private _handlers: GeneralDetailHandlers | null = null;
     private _page: GeneralDetailPage = 'stats';
@@ -320,6 +326,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._dwell.stop();
         this._watchFocus(false);
         this.detachEmbed();
+        this._hideTallySlot();
         this._popup = null;
         // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
         this._panelShown = true;
@@ -353,7 +360,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         node.active = true;
         // 直拿、橫拿都換寶藍琉璃格（12/25 橫拿寶頁補上）
         applyEquipCellLook(node);
-        this._fitEmbed(this._layout);
+        const L = this._layout;
+        // 直拿的裝備內容在中間格子（lifePanel），和 _renderTall 同一個位置
+        this._fitEmbed(L.portrait ? { ...L, panel: tallRects(L).lifePanel } : L);
         return true;
     }
 
@@ -383,6 +392,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._openBubble = '';
         this._pages.tactics = this._pages.ultimates = this._pages.life = this._pages.bonds = 0;
         if (prev === 'gear' && page !== 'gear') this.detachEmbed();
+        // 換人或換頁：挑到一半的清單收掉
+        this._tallyPanel?.closeOverlays();
         this.refresh();
         if (prev !== page) this._handlers?.onPageChange(page, prev);
     }
@@ -422,6 +433,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         for (const face of this._faces) face.node.active = false;
         for (const icon of this._icons) icon.sprite.node.active = false;
         this._embedScroll.active = this._page === 'gear';
+        if (this._tallyHost) this._tallyHost.active = false;
         this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
         this._images.forEach((sprite) => { sprite.node.active = false; });
@@ -1090,7 +1102,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         } else {
             this._renderLineage(body, ctx, t);
         }
-        this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+        this._button('infoOld', R.old, { label: t('more'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
     }
 
     private _identityFact(i: number, row: InfoRow, r: PickerRect, labelSize = 32, valueSize = 32): void {
@@ -1567,8 +1579,40 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     /** 裝備頁的容器：寬度撐滿、高度不夠就捲；接進來的內容等比放大 */
+    /** 虎符區塊佔掉的位置讓出來，回傳古書、秘寶等舊格子可用的範圍 */
+    private _placeTallySlot(area: PickerRect, portrait: boolean): PickerRect {
+        const id = this._context?.()?.general.id;
+        if (!id) return area;
+        // 放在不縮放的畫面節點上，虎符區塊內的 css px 換算才準；之後開的彈窗排在它上面
+        const host = this._tallyHost ??= this._child('TallyHost', this.node);
+        const gap = 8;
+        const { scale, w, h } = this._layout;
+        const taken = portrait ? Math.min(area.h, Math.ceil(uiPx(TALLY_SLOT_STACK_CSS) / scale)) : Math.floor(area.w * TALLY_SLOT_SIDE_RATIO);
+        const slot = portrait ? { ...area, h: taken } : { ...area, w: taken };
+        host.active = true;
+        host.getComponent(UITransform)!.setContentSize(slot.w * scale, slot.h * scale);
+        host.setPosition((slot.x + slot.w / 2 - w / 2) * scale, (h / 2 - slot.y - slot.h / 2) * scale, 0);
+        this._tallyPanel ??= new TallySlotPanel(host, {
+            detailId: () => this._context?.()?.general.id ?? '',
+            overlay: this.node,
+            onChanged: () => { this.refresh(); },
+        });
+        if (!this._tallyPanel.render(host)) {
+            host.active = false;
+            return area;
+        }
+        return portrait
+            ? { ...area, y: area.y + taken + gap, h: area.h - taken - gap }
+            : { ...area, x: area.x + taken + gap, w: area.w - taken - gap };
+    }
+
+    private _hideTallySlot(): void {
+        this._tallyPanel?.closeOverlays();
+        if (this._tallyHost) this._tallyHost.active = false;
+    }
+
     private _fitEmbed(L: GeneralDetailLayout): void {
-        const r = embedRect(L);
+        const r = this._placeTallySlot(embedRect(L), L.portrait);
         this._embedScroll.active = true;
         this._place(this._embedScroll, r);
         this._embedView.setPosition(0, 0, 0);

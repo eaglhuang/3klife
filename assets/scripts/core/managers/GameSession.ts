@@ -300,6 +300,7 @@ import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
 import { buildTallyCardCatalog } from '../config/TallyCardCatalog';
 import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
 import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
+import type { TallyChangeResult } from '../systems/TallySlotController';
 import { deriveInventoryViews, type InventoryRecord, type InventoryViews } from '../systems/InventoryProjection';
 import { buildTallyInventoryRecords, normalizeInventoryRecords } from '../systems/InventoryRecordBridge';
 import { sweepExpiredRecords } from '../systems/ItemExpiry';
@@ -3720,6 +3721,40 @@ export class GameSession implements AcademyRecordPort {
         this._syncInventoryRecords();
         await this._autoSaveAfterTallyChange();
         return { cardUid, loyalty: next.loyalty };
+    }
+
+    /**
+     * 虎符裝上／更換（cardUid）或卸下（null）一次完成、只存一次檔：
+     * 先檢查虎符歸屬與本季次數，都過了才動忠誠與持有，中途不會停在「忠誠扣了、虎符沒換」。
+     * 規則同舊流程：更換只算舊虎符的卸下分。
+     */
+    public async commitTallyChange(generalId: string, cardUid: string | null): Promise<TallyChangeResult> {
+        const invalid: TallyChangeResult = { ok: false, reason: 'INVALID' };
+        if (!this._rosterRead().some((g) => g.id === generalId)) return invalid;
+        const oldUid = tallyOfGeneral(this._tallyHoldings, generalId);
+        const next = cardUid === null ? null : this._tallyCards[cardUid];
+        if (cardUid === null ? oldUid === null : !next) return invalid;
+        let holdings = this._tallyHoldings;
+        if (oldUid !== null) holdings = unequipTally(holdings, oldUid).state;
+        if (cardUid !== null) {
+            const equipped = equipTally(holdings, cardUid, generalId);
+            if (!equipped.ok || cardUid === oldUid) return invalid;
+            holdings = equipped.state;
+        }
+        const action = oldUid !== null ? 'unequip' : 'equip';
+        const quality = oldUid !== null ? this._tallyCards[oldUid]?.quality ?? 'R' : next!.quality;
+        const current = this._tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
+        const loyalty = applyTallyLoyaltyChange(current, action, quality, this._clock.state.totalSeasonsElapsed);
+        if (!loyalty.ok) return { ok: false, reason: 'SEASON_LIMIT' };
+        this._tallyLoyalty = { ...this._tallyLoyalty, [generalId]: loyalty.state };
+        if (loyalty.state.loyalty < current.loyalty) this.recordPlayerLog('LOYALTY_DROP');
+        this._tallyHoldings = holdings;
+        this._syncInventoryRecords();
+        await this._autoSaveAfterTallyChange();
+        if (cardUid !== null && next) {
+            services().event.emit(EVENT_NAMES.TallySpiritInserted, { cardUid, generalId, sigilPatternId: next.templateId });
+        }
+        return { ok: true, before: current.loyalty, after: loyalty.state.loyalty };
     }
 
     /** 把虎符從武將身上拔回君主 */

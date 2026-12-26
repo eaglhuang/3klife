@@ -392,17 +392,13 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         const generalId = this._ownedGeneralId();
         if (!next || !generalId) return;
         const current = this._currentCard();
-        // 更換算一次變更，只扣舊虎符的拔除懲罰（暫定，規格沒寫更換怎麼算）；從空槽裝上才有加成
-        const loyalty = current
-            ? await session.changeTallyLoyalty(generalId, 'unequip', current.quality)
-            : await session.changeTallyLoyalty(generalId, 'equip', next.quality);
-        if (!loyalty?.ok) {
-            this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
-            return;
-        }
-        if (current) await session.unequipTally(current.uid);
-        const result = await session.equipTally(uid, generalId);
-        if (!result?.ok) {
+        // 與新版裝備頁共用同一個單次存檔流程；更換只扣舊虎符的卸下分
+        const result = await session.commitTallyChange(generalId, uid);
+        if (!result.ok) {
+            if (result.reason === 'SEASON_LIMIT') {
+                this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
+                return;
+            }
             UCUFLogger.warn(LogCategory.LIFECYCLE, '[CharacterDs3AptitudeChild] 插卡失敗', { uid, generalId });
             this._setMode('view', '');
             return;
@@ -424,20 +420,19 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
             this._setMode('view', '');
             return;
         }
-        const loyalty = await session.changeTallyLoyalty(generalId, 'unequip', card.quality);
-        if (!loyalty) {
-            this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
-            return;
-        }
-        if (!loyalty.ok) {
+        const result = await session.commitTallyChange(generalId, null);
+        if (!result.ok) {
+            if (result.reason !== 'SEASON_LIMIT') {
+                this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
+                return;
+            }
             // 本季已變更過：只剩強行沒收（HUM-05），懲罰較重，要再確認一次
             const warn = this.t('ui.general.tally.confiscate_warn', this._generalName, String(TALLY_CONFISCATE_LOYALTY_DROP));
             this._setMode('confirm-confiscate', `${TALLY_SLOT_SEASON_LIMIT}\n${warn}`);
             return;
         }
-        await session.unequipTally(card.uid);
         const lines = [this._tallyLine(tallyUnequipSpec(this._generalName, this._tallyNameOf(card)))];
-        if (loyalty.delta < 0) lines.push(this._tallyLine(tallyLoyaltyDropSpec(this._generalName)));
+        if (result.after < result.before) lines.push(this._tallyLine(tallyLoyaltyDropSpec(this._generalName)));
         this._setMode('view', lines.join('\n'));
     }
 
