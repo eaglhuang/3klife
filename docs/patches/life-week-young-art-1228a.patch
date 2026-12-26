@@ -1,0 +1,104 @@
+diff --git a/assets/scripts/ui/coreux/LifeWeekLayout.ts b/assets/scripts/ui/coreux/LifeWeekLayout.ts
+index 512462e181..3409f07538 100644
+--- a/assets/scripts/ui/coreux/LifeWeekLayout.ts
++++ b/assets/scripts/ui/coreux/LifeWeekLayout.ts
+@@ -6,7 +6,8 @@
+  */
+ import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ 
+-export interface LifeWeekStageActor { readonly headId: string; readonly x: number }
++/** shared＝走共用讀取器（少年圖） */
++export interface LifeWeekStageActor { readonly headId: string; readonly x: number; readonly shared?: boolean }
+ export interface LifeWeekStageProp { readonly path: string; readonly x: number; readonly h: number; readonly rot: number; readonly lift: number; readonly faded: boolean }
+ 
+ export interface LifeWeekPageView {
+@@ -66,7 +67,7 @@ export function lifeWeekScreen(width: number, height: number, view: LifeWeekPage
+     // 人物以中心點對齊資料的百分比，靠邊時收進舞台內
+     for (const a of view.actors) {
+         const left = Math.max(stage.x, Math.min(stage.x + stage.w - size, stage.x + stage.w * clampPct(a.x) / 100 - size / 2));
+-        items.push({ k: 'head', id: a.headId, square: true, x: left, y: ground - size, w: size, h: size });
++        items.push({ k: 'head', id: a.headId, square: true, shared: a.shared, x: left, y: ground - size, w: size, h: size });
+     }
+     for (const prop of view.props) {
+         const side = stage.h * clampPct(prop.h) / 100;
+diff --git a/assets/scripts/ui/coreux/LifeWeekView.ts b/assets/scripts/ui/coreux/LifeWeekView.ts
+index 855102ae45..c1d1161808 100644
+--- a/assets/scripts/ui/coreux/LifeWeekView.ts
++++ b/assets/scripts/ui/coreux/LifeWeekView.ts
+@@ -17,6 +17,8 @@ export interface LifeWeekViewPorts {
+     t(key: string, ...args: string[]): string;
+     genderOf(generalId: string): 'male' | 'female';
+     nameOf(generalId: string): string;
++    /** 劇情裡這位改用的美術 id（少年圖）；沒有就回 null 用原本的像 */
++    youngArtOf?(generalId: string): string | null;
+     /** 台詞庫那一句 */
+     sayText(generalId: string, say: LifeWeekSay): string;
+ }
+@@ -68,7 +70,12 @@ export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: Life
+         title: tr(week.titleKey),
+         dayLabel: scene.kind === 'ending' ? endingTitle || tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
+         previous: previous ? tr(previous.daysAgo === 1 ? 'ui.life_week.yesterday' : 'ui.life_week.earlier', labelOf(previous.day, previous.optionId)) : '',
+-        actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
++        actors: (screen?.actors ?? []).map((a) => {
++            const id = week.cast[a.who]?.generalId ?? '';
++            // 只有少年故事（有年齡上限）才換少年圖
++            const young = week.requires.maxAge === undefined ? null : ports.youngArtOf?.(id) ?? null;
++            return young ? { headId: young, x: a.x, shared: true } : { headId: id, x: a.x };
++        }),
+         props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
+         caption: captionKey ? tr(captionKey) : '',
+         lines: (noteKey ? [tr(noteKey)] : []).concat((screen?.says ?? []).map((say) => {
+diff --git a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+index 9c2840a6bb..5982a86de4 100644
+--- a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+@@ -14,6 +14,7 @@ import {
+ import { isCaptive } from '../../../core/systems/GeneralCaptivity';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { isApiFail } from '../../../shared/api/ApiProtocol';
++import { GENERAL_ART_MANIFEST_JSON, manifestHasArt, type GeneralArtManifest } from '../../../core/systems/GeneralArtPaths';
+ import { LIFE_WEEK_LEAVE, lifeWeekScreen } from '../../coreux/LifeWeekLayout';
+ import { UxPage } from '../../coreux/UxPage';
+ import { lifeWeekPageView, type LifeWeekArt } from '../../coreux/LifeWeekView';
+@@ -30,6 +31,8 @@ export class LifeWeekEntry {
+     private _catalog = new Map<string, { age?: number; gender?: string; name?: string }>();
+     /** 開局少年候選（starter-youth-config） */
+     private _youths: string[] = [];
++    /** 已經有少年圖的候選（美術 id＝<武將id>-young） */
++    private _young = new Set<string>();
+     /** 目前代入的同齡夥伴與年齡（只影響劇情） */
+     private _peer: { id: string; age: number } | null = null;
+     /** 台詞庫檔（目前語系，缺檔退 zh-TW），鍵＝dir/name */
+@@ -48,6 +51,9 @@ export class LifeWeekEntry {
+             this._catalog = new Map(all.map((g) => [g.id, g]));
+             const youth = await res.loadJson('data/starter-youth-config') as { candidates?: Array<{ id: string }> };
+             this._youths = (youth.candidates ?? []).map((c) => c.id);
++            // 清單裡有少年頭像才換（沒放圖或清單讀不到就用原本的像）
++            const manifest = await res.loadJson(GENERAL_ART_MANIFEST_JSON).catch(() => null) as GeneralArtManifest | null;
++            this._young = new Set(manifest ? this._youths.filter((id) => manifestHasArt(manifest, `${id}-young`, 'avatar')) : []);
+             const locale = services().i18n.currentLocale;
+             for (const week of this._weeks) {
+                 for (const { say } of lifeWeekSays(week)) {
+@@ -106,6 +112,7 @@ export class LifeWeekEntry {
+             genderOf: (id: string) => this._roster([]).genderOf(id),
+             nameOf: (id: string) => services().session.roster.find((g) => g.id === id)?.name ?? this._catalog.get(id)?.name ?? id,
+             sayText: (id: string, say: LifeWeekSay) => this._sayText(id, say),
++            youngArtOf: (id: string) => (this._young.has(id) ? `${id}-young` : null),
+         };
+         const page = new UxPage(parent, LIFE_WEEK_PAGE, ({ width, height, insets }) => {
+             const scene = lifeWeekScene(week, play)!;
+diff --git a/tests/LifeWeekPlay.test.ts b/tests/LifeWeekPlay.test.ts
+index 72406980e4..4b7c5c13de 100644
+--- a/tests/LifeWeekPlay.test.ts
++++ b/tests/LifeWeekPlay.test.ts
+@@ -139,6 +139,10 @@ export function createLifeWeekPlaySuite(): TestSuite {
+         let play = lifeWeekAct(story, startLifeWeek(), 'pick:together');
+         const second = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
+         assert.equals('life.week.opening_roommates_01.d1.together.note', second.lines[0]);
++        const young = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, { ...ports, youngArtOf: (id) => (id === 'zhao-yun' ? `${id}-young` : null) });
++        assert.equals('zhao-yun-young,guan-yu', young.actors.map((a) => a.headId).join(), '有少年圖才換，沒圖用原本的像');
++        const adult = lifeWeekPageView(week, lifeWeekScene(week, startLifeWeek())!, art, { ...ports, youngArtOf: () => 'x-young' });
++        assert.isTrue(adult.actors.every((a) => a.headId !== 'x-young'));
+         for (const action of ['next', 'pick:together', 'next', 'pick:together', 'next']) play = lifeWeekAct(story, play, action);
+         play = lifeWeekAct(story, play, 'next');
+         const end = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
