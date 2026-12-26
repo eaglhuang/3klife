@@ -1,0 +1,164 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b22bb8b89..a4b61e170 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -392,2 +392,3 @@ import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/Governo
+ import { defenseOutcomeOf } from '../systems/DefenseBattle';
++import { isYearEndDefenseDue } from '../systems/YearEndDefense';
+ import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+@@ -6661,2 +6662,17 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /**
++     * 年終守城沒有任何武將能出戰：不開戰場，直接算失守（總PM 2026-12-26）。扣守城戰敗民心、記下今年已守過與年報結果；
++     * 有人能出戰或今年不用守回 null。同步改狀態，連點第二次拿到 null，不會扣兩次。
++     */
++    public forfeitUndefendedYearEnd(): { moraleDelta: number } | null {
++        if (!isYearEndDefenseDue(this.gameTime, this._yearEndDefenseYear) || this.getDeployableGenerals().length > 0) return null;
++        const before = this._cityEconomy.morale;
++        this._applyDefenseDefeatEconomy('defeat');
++        const moraleDelta = this._cityEconomy.morale - before;
++        this._yearEndDefenseYear = this._clock.state.currentYear;
++        this._yearEndDefenseResult = { year: this._yearEndDefenseYear, outcome: 'defeat', moraleDelta, populationLost: 0 };
++        if (this._autoSave && this._save) void this.save();
++        return { moraleDelta };
++    }
++
+     /** 最近一場出征結算被地窖保護保住的糧草（PROG-2-1341）；沒觸發為 0，不存檔 */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 285ab4eb0..e16e2a8ff 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -8888,2 +8888,3 @@ export class LobbyScene extends Component {
+         if (this._isYearEndDefenseDue()) {
++            if (this._askUndefendedYearEnd()) return;
+             await this._startYearEndDefense();
+@@ -9156,2 +9157,26 @@ export class LobbyScene extends Component {
+ 
++    /** 年終守城沒有任何人能出戰：換季前先提醒，確定才直接算輸、照樣跨年；有人能出戰回 false */
++    private _askUndefendedYearEnd(): boolean {
++        const session = services().session;
++        if (session.getDeployableGenerals().length > 0) return false;
++        const i18n = services().i18n;
++        showConfirmModal(this.node, {
++            key: 'yearend.undefended',
++            title: i18n.tr('battle.yearend.undefended.title', '城裡沒人留守'),
++            body: i18n.tr('battle.yearend.undefended.body', '今年的年終守城沒有任何武將能出戰。現在換季就直接算守城失敗，民心會下降。'),
++            buttons: [
++                {
++                    label: i18n.tr('battle.yearend.undefended.confirm', '照樣換季'), primary: true, onClick: () => {
++                        const lost = session.forfeitUndefendedYearEnd();
++                        if (!lost) return;
++                        services().event.emit('SHOW_TOAST', { message: i18n.tr('battle.yearend.undefended.lost', '沒人守城，年終守城失敗，民心 {0}', String(lost.moraleDelta)), duration: 4 });
++                        void this._onClickAdvanceSeason();
++                    },
++                },
++                { label: i18n.tr('battle.yearend.undefended.cancel', '先回大廳') },
++            ],
++        });
++        return true;
++    }
++
+     /**
+@@ -9383,2 +9408,3 @@ export class LobbyScene extends Component {
+         if (this._isYearEndDefenseDue()) {
++            if (this._askUndefendedYearEnd()) return;
+             await this._startYearEndDefense();
+diff --git a/i18n-requests/year-end-no-defender-1227b.json b/i18n-requests/year-end-no-defender-1227b.json
+new file mode 100644
+index 000000000..30e6fa93a
+--- /dev/null
++++ b/i18n-requests/year-end-no-defender-1227b.json
+@@ -0,0 +1,40 @@
++{
++  "task": "year-end-no-defender-1227b",
++  "requests": [
++    {
++      "key": "battle.yearend.undefended.title",
++      "zhTW": "城裡沒人留守",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
++    },
++    {
++      "key": "battle.yearend.undefended.body",
++      "zhTW": "今年的年終守城沒有任何武將能出戰。現在換季就直接算守城失敗，民心會下降。",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
++    },
++    {
++      "key": "battle.yearend.undefended.confirm",
++      "zhTW": "照樣換季",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
++    },
++    {
++      "key": "battle.yearend.undefended.lost",
++      "zhTW": "沒人守城，年終守城失敗，民心 {0}",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
++    },
++    {
++      "key": "battle.yearend.undefended.cancel",
++      "zhTW": "先回大廳",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/YearEndDefeatRollover.test.ts b/tests/YearEndDefeatRollover.test.ts
+index 46bdc6ea9..36c460cbe 100644
+--- a/tests/YearEndDefeatRollover.test.ts
++++ b/tests/YearEndDefeatRollover.test.ts
+@@ -10,4 +10,3 @@
+  * - 換年遇到俘虜頁或頓悟卡：先等，收掉後接著換（頓悟卡單獨的情形在 EpiphanyOverlap）。
+- * - 【待修】可出戰武將全部去出大廳任務時，出戰鈕停用、任務要換季才回來，而大廳要先守城才給換季：
+- *   跨不了年，除非花資源另外招到新武將（招募、轉蛋等；這條出路沒有測）。
++ * - 沒有任何武將能出戰：換季前提醒「城裡沒人留守」，確定就直接算失守（民心 -3、不扣人口）、照樣跨年。
+  * 畫面版面與實際點擊不在這條測試範圍內。
+@@ -186,3 +185,3 @@ export function createYearEndDefeatRolloverSuite(): TestSuite {
+     // 待修：修好（任一條出路成立）後這條仍會通過，並可改成硬性斷言
+-    suite.test('可出戰武將全在大廳任務中：冬天守城出不了戰（待修案例）', () => withFreshGame(async (s) => {
++    suite.test('可出戰武將全在大廳任務中：直接算失守、扣民心、照樣跨年', () => withFreshGame(async (s) => {
+         const loaded = await loadMissionDataBundle(async (p: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources', `${p}.json`), 'utf8')));
+@@ -200,10 +199,30 @@ export function createYearEndDefeatRolloverSuite(): TestSuite {
+         const view = new SortieSetupController({ session: s.session, lookup: (key: string) => key } as any).getView();
+-        if (s.session.getDeployableGenerals().length > 0 || view.enabled.btnConfirmSortie) return;
+-        console.log('      ⚠ 待修：可出戰武將全在任務中，年終守城的出戰鈕停用，任務又要換季才回來');
+-        const spring = s.session.gameTime.totalSeasonsElapsed + 1;
+-        const back = Object.values((s.session.missionService as unknown as { returnSeasons(): Record<string, number> }).returnSeasons());
+-        assert.isTrue(back.length > 0 && back.every((season) => season >= spring), '有人不用換季就回得來：現況變了，請更新這條');
+-        assert.isTrue(due(s), '守城不再是待打：現況變了，請更新這條');
++        assert.equals(0, s.session.getDeployableGenerals().length);
++        assert.isTrue(!view.enabled.btnConfirmSortie, '出戰鈕應該是停用的');
++        const morale = s.session.cityMorale;
++        const population = s.session.cityPopulation;
++        assert.equals(-3, s.session.forfeitUndefendedYearEnd()!.moraleDelta);
++        assert.isTrue(s.session.forfeitUndefendedYearEnd() === null, '第二次不能再扣');
++        assert.equals(morale - 3, s.session.cityMorale);
++        assert.equals(population, s.session.cityPopulation);
++        assert.isTrue(!due(s), '今年不用再守');
+     }));
+ 
++    suite.test('有人能出戰不能直接算輸；沒人時算輸之後下一次換季進新年', () => withFreshGame(async (s) => {
++        await toWinter(s);
++        assert.isTrue(s.session.forfeitUndefendedYearEnd() === null);
++        assert.isTrue(due(s));
++        (s.session as unknown as { getDeployableGenerals: () => GeneralConfig[] }).getDeployableGenerals = () => [];
++        const year = s.session.gameTime.currentYear;
++        assert.equals('defeat', s.session.forfeitUndefendedYearEnd() ? 'defeat' : 'none');
++        await s.session.advanceSeason(9_000);
++        assert.equals(year + 1, s.session.gameTime.currentYear);
++    }));
++
++    suite.test('大廳兩個換季入口都先問沒人留守，再開守城', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        const guarded = scene.split('if (this._askUndefendedYearEnd()) return;\n            await this._startYearEndDefense();').length - 1;
++        assert.equals(2, guarded);
++    });
++
+     return suite;
