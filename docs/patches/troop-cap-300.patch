@@ -1,0 +1,254 @@
+From 4c23a269f31d383849e69c44802d0b1798c5d12f Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:29:23 +0000
+Subject: [PATCH] =?UTF-8?q?feat(governor):=20=E5=A4=AA=E5=AE=88=E5=BA=9C?=
+ =?UTF-8?q?=E6=AF=8F=E5=8D=87=E4=B8=80=E7=B4=9A=E5=9F=8E=E5=B8=82=E5=85=B5?=
+ =?UTF-8?q?=E6=BA=90=E4=B8=8A=E9=99=90=20+300=EF=BC=88Lv5=20=E7=82=BA=2042?=
+ =?UTF-8?q?00=EF=BC=8C=E6=9B=BF=E4=BB=A3=E6=A1=88=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/managers/GameSession.ts   |  9 ++-
+ .../core/services/PlayerSaveService.ts        |  2 +-
+ .../scripts/core/systems/MilitaryReserve.ts   | 13 ++--
+ assets/scripts/core/systems/ResourceCap.ts    | 12 ++++
+ .../scripts/ui/coreux/GovernorHallLayout.ts   |  4 +-
+ assets/scripts/ui/coreux/GovernorHallText.ts  |  2 +
+ tests/TroopCapByGovernorLevel.test.ts         | 65 +++++++++++++++++++
+ 7 files changed, 96 insertions(+), 11 deletions(-)
+ create mode 100644 tests/TroopCapByGovernorLevel.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 45a1b8802..14658cc57 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -285,7 +285,7 @@ import { appendAssignRecord, autoAssignHallTask, listAssignRecords, settleLatest
+ import type { HallTaskIntelInput } from '../systems/HallTaskIntel';
+ import { estimateSortiePower } from '../systems/SortiePrediction';
+ import { withCareerEp } from '../systems/CareerEp';
+-import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel } from '../systems/ResourceCap';
++import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
+ import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+ import type { VictoryGrant } from '../systems/VictoryRewardGrant';
+ import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
+@@ -7573,6 +7573,8 @@ export class GameSession implements AcademyRecordPort {
+         if (this._pendingTerritoryLevel === null) return;
+         this._territoryLevel = this._pendingTerritoryLevel;
+         this._pendingTerritoryLevel = null;
++        // 兵源上限跟著等級走；現有兵不變
++        this._military = { ...this._military, cityTroopsCap: troopCapOfLevel(this._territoryLevel) };
+     }
+ 
+     /** 設定領地清單（含主城），供領地資料載入或測試使用（GOV-09）。 */
+@@ -7988,7 +7990,8 @@ export class GameSession implements AcademyRecordPort {
+                         if (e.amount > 0) { this.silverLedger.creditSilver(e.amount); mine.silver += e.amount; }
+                         else if (e.amount < 0) { const lost = Math.min(-e.amount, this.silverLedger.silverBalance()); if (lost > 0 && this.silverLedger.spendSilver(lost)) mine.silver -= lost; }
+                     } else {
+-                        const next = Math.max(0, Math.min(caps.troops, this._military.cityTroops + e.amount));
++                        // 上限看太守府等級，不用任務配表的固定值（否則高等級入帳會把兵削回 3000）
++                        const next = Math.max(0, Math.min(this._military.cityTroopsCap, this._military.cityTroops + e.amount));
+                         mine.troops += next - this._military.cityTroops;
+                         this._military = { ...this._military, cityTroops: next };
+                     }
+@@ -11779,7 +11782,7 @@ export class GameSession implements AcademyRecordPort {
+         this._gachaRevision += 1;
+         this._femaleSystem = normalizeFemaleSystemState(snapshot.femaleSystem);
+         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
+-        this._military = normalizeMilitaryReserve(snapshot.military);
++        this._military = normalizeMilitaryReserve(snapshot.military, normalizeTerritoryLevel(snapshot.territoryLevel));
+         // 讀檔修復（PROG-2-10949）：巢狀欄位負數歸零、未知品項丟棄、掛單 id 去重；正常存檔讀回不變
+         this._economy = snapshot.economy !== undefined ? guardEconomySlice(snapshot.economy) : null;
+         this._marketListings = guardMarketListings(snapshot.marketListings, { knownItemIds: KNOWN_PRODUCT_ITEM_IDS });
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index b5b3cfa33..38c8e9902 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -881,7 +881,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         discoveryExp: normalizeDiscoveryExp(snapshot.discoveryExp),
+         inventory: { ...normalizeInventory(snapshot.inventory) },
+         oracleCount: normalizeDiscoveryExp(snapshot.oracleCount),
+-        ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military) } : {}),
++        ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military, normalizeTerritoryLevel(snapshot.territoryLevel)) } : {}),
+         ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
+         ...(snapshot.marketListings !== undefined ? { marketListings: guardMarketListings(snapshot.marketListings) } : {}),
+         ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
+diff --git a/assets/scripts/core/systems/MilitaryReserve.ts b/assets/scripts/core/systems/MilitaryReserve.ts
+index f1e5f6bfc..44ed37d73 100644
+--- a/assets/scripts/core/systems/MilitaryReserve.ts
++++ b/assets/scripts/core/systems/MilitaryReserve.ts
+@@ -10,7 +10,7 @@
+  * 戰鬥結束與每回合結束時各呼叫一次純函式更新。
+  */
+ import { DEFAULT_CITY_TROOPS, DEFAULT_RECRUIT_REGEN, DEFAULT_SORTIE_FOOD, type SortieSummary } from './SortieDeploy';
+-import { BASE_RESOURCE_CAPS } from './ResourceCap';
++import { BASE_RESOURCE_CAPS, troopCapOfLevel } from './ResourceCap';
+ import { troopLossRules } from './CommandSortieLoss';
+ 
+ export interface MilitaryReserve {
+@@ -43,15 +43,16 @@ function intOr(value: unknown, fallback: number): number {
+ }
+ 
+ /** 舊存檔沒有這個欄位、或欄位壞掉時補起始值；目前值不超過上限 */
+-export function normalizeMilitaryReserve(raw: unknown): MilitaryReserve {
+-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...STARTER_MILITARY };
++export function normalizeMilitaryReserve(raw: unknown, territoryLevel = 1): MilitaryReserve {
++    // 上限是規則不是存檔狀態：依太守府等級現算，舊存檔的上限欄位一律不採用
++    const cityTroopsCap = troopCapOfLevel(territoryLevel);
++    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...STARTER_MILITARY, cityTroopsCap };
+     const r = raw as Partial<MilitaryReserve>;
+-    // 上限是規則不是存檔狀態：舊存檔的上限一律改用 ResourceCap 的值
+-    const cityTroopsCap = DEFAULT_CITY_TROOPS_CAP;
+     const foodCap = DEFAULT_FOOD_CAP;
+     return {
+         cityTroopsCap,
+-        cityTroops: Math.min(cityTroopsCap, intOr(r.cityTroops, cityTroopsCap)),
++        // 欄位缺漏補起始值而不是上限，高等級舊檔才不會憑空多兵
++        cityTroops: Math.min(cityTroopsCap, intOr(r.cityTroops, STARTER_MILITARY.cityTroops)),
+         recruitRegen: intOr(r.recruitRegen, STARTER_MILITARY.recruitRegen),
+         foodCap,
+         food: Math.min(foodCap, intOr(r.food, STARTER_MILITARY.food)),
+diff --git a/assets/scripts/core/systems/ResourceCap.ts b/assets/scripts/core/systems/ResourceCap.ts
+index 7a0098008..a597cf423 100644
+--- a/assets/scripts/core/systems/ResourceCap.ts
++++ b/assets/scripts/core/systems/ResourceCap.ts
+@@ -9,6 +9,8 @@
+  * Unity 對照：像 Clamp 一個 ScriptableObject 的 Min/Max 欄位，再由 UI 決定要不要跳警示。
+  */
+ 
++import { clampTerritoryLevel } from './TerritoryUpgrade';
++
+ export type BaseResourceKey = 'food' | 'gold' | 'troops' | 'fame';
+ 
+ export const BASE_RESOURCE_CAPS: Readonly<Record<BaseResourceKey, number>> = Object.freeze({
+@@ -36,6 +38,16 @@ export function goldCapOfLevel(territoryLevel: number): number {
+     return BASE_RESOURCE_CAPS.gold + GOLD_CAP_PER_GOVERNOR_LEVEL * (level - 1);
+ }
+ 
++/**
++ * 城市兵源上限隨太守府等級提高：基礎 3000，每升一級 +300（Lv5＝4200）。
++ * 等級小於 1 或非有限數視為 1 級，超過最高級照最高級算。
++ */
++export const TROOP_CAP_PER_GOVERNOR_LEVEL = 300;
++
++export function troopCapOfLevel(territoryLevel: number): number {
++    return BASE_RESOURCE_CAPS.troops + TROOP_CAP_PER_GOVERNOR_LEVEL * (clampTerritoryLevel(territoryLevel) - 1);
++}
++
+ /** 夾制到 [0, 上限]；非有限數視為 0。 */
+ export function clampResource(key: BaseResourceKey, amount: number): number {
+     if (!Number.isFinite(amount) || amount < 0) return 0;
+diff --git a/assets/scripts/ui/coreux/GovernorHallLayout.ts b/assets/scripts/ui/coreux/GovernorHallLayout.ts
+index b043caa52..2472a6a35 100644
+--- a/assets/scripts/ui/coreux/GovernorHallLayout.ts
++++ b/assets/scripts/ui/coreux/GovernorHallLayout.ts
+@@ -5,6 +5,7 @@
+  *
+  * Unity 對照：Presenter 加兩份 RectTransform 佈局，輸出給 UxPainter 畫。
+  */
++import { troopCapOfLevel } from '../../core/systems/ResourceCap';
+ import { MORALE_GROWTH_PIVOT, populationCapOf } from '../../core/systems/CityEconomy';
+ import { formatThousands as num } from '../../core/systems/FoodLabelText';
+ import { turnsToFullTroops, type GovernorSnapshot } from '../../core/systems/GovernorHallView';
+@@ -127,10 +128,11 @@ function drawUpgrade(f: UxFrame, out: UxItem[], r: UxRect, s: GovernorHallState,
+     const right = x + w;
+     const size = p ? 14 : 33;
+     const valueW = Math.ceil(uxTextWidth('100,000', size) + 4);
+-    const toW = p ? 40 : 76;
++    const toW = p ? 40 : 62;
+     const rows = [
+         { label: t('ui.governor.ux.slots'), now: t('ui.governor.ux.slots_value', String(maxTaskSlotsForLevel(s.level))), then: t('ui.governor.ux.slots_value', String(maxTaskSlotsForLevel(target))) },
+         { label: t('ui.governor.ux.population_cap'), now: num(populationCapOf(s.level)), then: num(populationCapOf(target)) },
++        { label: max ? t('ui.governor.ux.troops_cap') : t('ui.governor.ux.troops_cap_gain', num(troopCapOfLevel(target) - troopCapOfLevel(s.level))), now: num(troopCapOfLevel(s.level)), then: num(troopCapOfLevel(target)) },
+     ];
+     rows.forEach((row, i) => {
+         const y = r.y + (p ? 38 : 88) + i * lineH;
+diff --git a/assets/scripts/ui/coreux/GovernorHallText.ts b/assets/scripts/ui/coreux/GovernorHallText.ts
+index 62c5089b0..b2fa0f09f 100644
+--- a/assets/scripts/ui/coreux/GovernorHallText.ts
++++ b/assets/scripts/ui/coreux/GovernorHallText.ts
+@@ -31,6 +31,8 @@ export const GOVERNOR_HALL_TEXT = {
+     'ui.governor.ux.slots': '內政一次能做',
+     'ui.governor.ux.slots_value': '{0} 件',
+     'ui.governor.ux.population_cap': '人口最多',
++    'ui.governor.ux.troops_cap_gain': '兵源上限 +{0}',
++    'ui.governor.ux.troops_cap': '兵源上限',
+     'ui.governor.ux.to': '變成',
+     'ui.governor.ux.when': '這一季過完才會升級。',
+     'ui.governor.ux.cost': '黃金 {0}、糧草 {1}',
+diff --git a/tests/TroopCapByGovernorLevel.test.ts b/tests/TroopCapByGovernorLevel.test.ts
+new file mode 100644
+index 000000000..a3cd3bf65
+--- /dev/null
++++ b/tests/TroopCapByGovernorLevel.test.ts
+@@ -0,0 +1,65 @@
++/** 太守府每升一級，城市兵源上限 +300（Lv1 3000 → Lv5 4200）；舊存檔直接套用，現有兵不憑空增加。 */
++import { assert, TestSuite } from './TestRunner';
++import { troopCapOfLevel } from '../assets/scripts/core/systems/ResourceCap';
++import { normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../assets/scripts/core/systems/MilitaryReserve';
++import { governorHallScreen } from '../assets/scripts/ui/coreux/GovernorHallLayout';
++import { governorHallText } from '../assets/scripts/ui/coreux/GovernorHallText';
++
++export function createTroopCapByGovernorLevelSuite(): TestSuite {
++    const suite = new TestSuite('TroopCapByGovernorLevel');
++    const old = { cityTroops: 2500, cityTroopsCap: 3000, recruitRegen: 750, food: 100, foodCap: 10000, woundedCamp: 0 };
++
++    suite.test('各級上限 3000／3300／3600／3900／4200，超出範圍夾住', () => {
++        assert.equals('3000,3300,3600,3900,4200', [1, 2, 3, 4, 5].map(troopCapOfLevel).join(','));
++        assert.equals(3000, troopCapOfLevel(0));
++        assert.equals(3000, troopCapOfLevel(NaN));
++        assert.equals(4200, troopCapOfLevel(9));
++    });
++
++    suite.test('舊存檔高等級：上限直接變高，現有兵不變', () => {
++        const r = normalizeMilitaryReserve(old, 5);
++        assert.equals(4200, r.cityTroopsCap);
++        assert.equals(2500, r.cityTroops);
++        assert.equals(3000, normalizeMilitaryReserve(old).cityTroopsCap);
++    });
++
++    suite.test('超過 3000 的兵讀檔不被削掉；缺欄位不會補到上限', () => {
++        assert.equals(4000, normalizeMilitaryReserve({ ...old, cityTroops: 4000 }, 5).cityTroops);
++        assert.equals(STARTER_MILITARY.cityTroops, normalizeMilitaryReserve({ food: 1 }, 5).cityTroops);
++        assert.equals(STARTER_MILITARY.cityTroops, normalizeMilitaryReserve(undefined, 5).cityTroops);
++        assert.equals(4200, normalizeMilitaryReserve(undefined, 5).cityTroopsCap);
++    });
++
++    suite.test('回補量不變：Lv5 從 3000 每季 750，2 季補滿 4200', () => {
++        let r = normalizeMilitaryReserve({ ...old, cityTroops: 3000 }, 5);
++        r = regenMilitaryOneSeason(r, 1);
++        assert.equals(3750, r.cityTroops);
++        assert.equals(4200, regenMilitaryOneSeason(r, 1).cityTroops);
++    });
++
++    suite.test('GameSession：讀舊檔套用、升級生效時上限變高、現有兵不變、任務入帳不削兵', async () => {
++        const { GameSession } = require('../assets/scripts/core/managers/GameSession');
++        const session = new GameSession(3);
++        session.debugAdjustMilitary('cityTroops', -500);
++        await session.applySnapshot({ ...session.createSnapshot(), territoryLevel: 3, military: { ...old, cityTroops: 3500 } });
++        assert.equals(3600, session.military.cityTroopsCap);
++        assert.equals(3500, session.military.cityTroops);
++        session._pendingTerritoryLevel = 4;
++        session.applyPendingTerritoryUpgrade();
++        assert.equals(3900, session.military.cityTroopsCap);
++        assert.equals(3500, session.military.cityTroops);
++        session._applyMissionLedger([{ kind: 'resource', res: 'troops', amount: 100 }], {});
++        assert.equals(3600, session.military.cityTroops);
++    });
++
++    suite.test('升級預覽寫「兵源上限 +300」與前後數字', () => {
++        const state = {
++            snapshot: { population: 80000, morale: 60, gold: { base: 0, populationBonus: 0, policyModifier: 0 }, food: { base: 150, populationBonus: 30, policyModifier: 0 }, cityTroops: { current: 2250, cap: 3000, recruitPerTurn: 750 } },
++            level: 1, pendingLevel: null, gold: 4620, food: 1850, seasonTask: null,
++        };
++        const words = governorHallScreen(1920, 1080, state, false, governorHallText()).items.flatMap((d) => d.k === 'text' ? [d.text] : []);
++        for (const w of ['兵源上限 +300', '3,000', '3,300']) assert.isTrue(words.includes(w), `${w}: ${words.join('|')}`);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
