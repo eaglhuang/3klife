@@ -101,7 +101,7 @@ export function createSuite(): TestSuite {
         GeneralArtView.prototype.clear = function () { calls.push('clear'); };
         const proto = Object.getPrototypeOf(new Node('p')) as Record<string, unknown>;
         const stubs = ['addChild', 'setScale', 'setPosition', 'setSiblingIndex'];
-        const kept = stubs.map((k) => proto[k]);
+        const kept = stubs.map((k) => Object.getOwnPropertyDescriptor(proto, k));
         proto.addChild = function (child: { parent: unknown }) { child.parent = this; };
         for (const k of stubs.slice(1)) proto[k] = () => undefined;
         (Mask as unknown as { Type?: object }).Type ??= { GRAPHICS_RECT: 0 };
@@ -117,7 +117,7 @@ export function createSuite(): TestSuite {
             painter.render(s.frame, []);
             assert.isTrue(calls.filter((c) => c === 'clear').length >= 5, '要歸還');
         } finally {
-            stubs.forEach((k, i) => { proto[k] = kept[i]; });
+            stubs.forEach((k, i) => { const old = kept[i]; if (old) Object.defineProperty(proto, k, old); else delete proto[k]; });
             GeneralArtView.prototype.show = show;
             GeneralArtView.prototype.clear = clear;
         }
