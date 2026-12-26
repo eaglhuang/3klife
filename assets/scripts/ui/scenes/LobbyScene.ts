@@ -156,6 +156,7 @@ import { uiString } from '../kit/UiKitNodes';
 import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+import { visibleStages } from '../../core/systems/FirstYearFlow';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
@@ -606,7 +607,11 @@ export class LobbyScene extends Component {
     private _generalsLoad: Promise<GeneralConfig[]> | null = null;
     private _lobbyLoadingHint: Node | null = null;
     private _hiddenWatchdog: ReturnType<typeof setTimeout> | undefined;
-    private _encounters: EncounterConfig[] = [];
+    private _lobbyEncounters: EncounterConfig[] = [];
+    /** 大廳開戰清單（含戰前編制、快速出戰）：每次讀都依目前存檔濾掉第一年劇情關 */
+    private get _encounters(): EncounterConfig[] {
+        return visibleStages(this._lobbyEncounters, services().session.isReworkSave());
+    }
     /** 一年六關按季開放的排程（PROG-2-9421）；載入失敗時為 null，代表不設季節閘門 */
     private _stageSeasonSchedule: StageSeasonSchedule | null = null;
     /** 天下征鋒的 BOSS 關（PROG-2-2101）；不混進連環破與大廳開戰關卡 */
@@ -1371,7 +1376,7 @@ export class LobbyScene extends Component {
             ]);
             const allEncounters = encounterEnvelope.encounters ?? [];
             // 守城戰（PROG-2-9425）由年終流程開打，不進大廳開戰清單
-            this._encounters = allEncounters.filter((e) => !e.extreme && e.battleKind !== 'defense');
+            this._lobbyEncounters = allEncounters.filter((e) => !e.extreme && e.battleKind !== 'defense');
             this._extremeEncounters = allEncounters.filter((e) => e.extreme);
             this._defenseEncounters = allEncounters.filter((e) => e.battleKind === 'defense');
             // 年終守城三檔（PROG-2-9426）：讀不到用預設檔位

@@ -57,6 +57,11 @@ export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null
     return stage?.firstYearStory === true;
 }
 
+/** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
+export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
+    return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));
+}
+
 /** 這一關不必學府結業就能出戰的 id：只有新流程存檔打劇情關時是六少年，其餘一律沒有 */
 export function firstYearStoryExemptIds(stage: { firstYearStory?: boolean } | null | undefined, reworkSave: boolean): readonly string[] {
     return reworkSave && isFirstYearStoryStage(stage) ? active.youthIds : [];

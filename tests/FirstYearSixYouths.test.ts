@@ -2,13 +2,15 @@
  * FirstYearSixYouths.test.ts — 第一年改造工項 1＋2（開關、六少年開局）
  * 鎖住：開關開＝只有六少年、趙雲帶隊、不登記義子、存讀檔後仍成立且不靠新存檔欄位；開關關＝原本的開局。
  */
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { resolveQaBattle } from '../assets/scripts/core/systems/QaBattleEntry';
+import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams';
 import { applyFirstYearEntry } from '../assets/scripts/ui/scenes/FirstYearEntry';
 import { DestinyOpeningController } from '../assets/scripts/ui/core/DestinyOpeningController';
 import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
@@ -16,7 +18,7 @@ import { STARTER_GENERAL_IDS } from '../assets/scripts/core/services/StarterRost
 import { fixture } from './LobbyOpeningPanels.test';
 import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
 import { LeadSelectController } from '../assets/scripts/ui/core/LeadSelectController';
-import { configureFirstYearFlow, isFirstYearReworkOn, resolveFirstYearPreview, setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
+import { configureFirstYearFlow, isFirstYearReworkOn, resolveFirstYearPreview, setFirstYearPreview, visibleStages } from '../assets/scripts/core/systems/FirstYearFlow';
 
 const readJson = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
 const generals = readJson('generals') as GeneralConfig[];
@@ -41,6 +43,9 @@ async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
 const ids = (session: GameSession): string[] => session.roster.map((g) => g.id).sort();
 const familyIds = (session: GameSession): string[] => SIX.concat(SEEDLING).filter((id) => !!session.familyHost.service.get(id));
 const same = (expected: unknown, actual: unknown): void => assert.equals(JSON.stringify(expected), JSON.stringify(actual));
+
+const YELLOW = 'yellow-turban-outskirts';
+const encounterData = (): EncounterConfig[] => (readJson('encounters') as { encounters: EncounterConfig[] }).encounters;
 
 export function createFirstYearSixYouthsSuite(): TestSuite {
     const suite = new TestSuite('FirstYearSixYouths');
@@ -297,6 +302,59 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         old.setStoryStage(STORY);
         assert.isTrue(old.getSortieGenerals().length > 1);
         assert.equals(old.getSortieSupportSummary('zhang-fei').deputy, null);
+    });
+
+    suite.test('黃巾關資料：野戰、白天晴天、濡須地形、帶新流程標記、不進 stageOrder 與主鏈', () => {
+        const stages = encounterData();
+        const stage = stages.find((e) => e.id === YELLOW)!;
+        same([YELLOW], stages.filter((e) => e.firstYearStory).map((e) => e.id));
+        same(['field', 'bg_normal_day', 'SUNNY', 'zhang-liang-enemy', 'easy'], [stage.battleKind, stage.backgroundId, stage.weather, stage.enemyGeneralId, stage.difficulty]);
+        same(stages.find((e) => e.id === 'theme-night-ruxu')!.terrain, stage.terrain);
+        same([undefined, undefined, undefined], [stage.chainId, stage.extreme, stage.stageThemeId]);
+        assert.equals(YELLOW, stages[stages.length - 1].id);
+        assert.isFalse((readJson('stage-season-schedule') as { stageOrder: string[] }).stageOrder.includes(YELLOW));
+    });
+
+    suite.test('黃巾關可見性：開關關、舊存檔都看不到；只有新流程存檔看得到', async () => {
+        const stages = encounterData();
+        const shown = (session: GameSession): boolean => visibleStages(stages, session.isReworkSave()).some((e) => e.id === YELLOW);
+        const old = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
+        await old.startNewGameWithStarters(1, generals);
+        const save = new PlayerSaveService(new MemoryStorageAdapter());
+        const fresh = makeSession(save);
+        await withFlag(true, async () => {
+            assert.isFalse(shown(old));
+            await fresh.startNewGameWithStarters(1, generals);
+            assert.isTrue(shown(fresh));
+        });
+        // 開關關掉：六少年存檔也看不到
+        assert.isFalse(shown(fresh));
+        assert.equals(stages.length - 1, visibleStages(stages, false).length);
+    });
+
+    suite.test('黃巾關可見性：戰場直進驗收入口開關關時指名也開不了、清單不列', () => {
+        const all = encounterData();
+        const catalog = { encounters: all, generalIds: generals.map((g) => g.id), tallyCardByTroop: {}, maxPlayerTroops: 4 };
+        const query = `?qaBattle=1&qaEncounter=${YELLOW}`;
+        const off = JSON.stringify(resolveQaBattle(query, catalog));
+        assert.isTrue(off.includes('不存在於 encounters.json'));
+        assert.equals(1, off.split(YELLOW).length - 1, '可用清單不可列出黃巾關');
+        configureFirstYearFlow({ firstYearRework: true });
+        try {
+            assert.isFalse(JSON.stringify(resolveQaBattle(query, catalog)).includes('不存在於'));
+        } finally { configureFirstYearFlow(null); }
+    });
+
+    suite.test('讀 data/encounters 的地方固定這幾處，大廳清單一律過濾', () => {
+        const root = join(__dirname, '../assets/scripts');
+        const readers = (readdirSync(root, { recursive: true }) as string[])
+            .filter((f) => f.endsWith('.ts') && /['"]data\/encounters['"]/.test(readFileSync(join(root, f), 'utf8')))
+            .map((f) => f.replace(/\\/g, '/').split('/').pop()!).sort();
+        // BattleSceneLoader 只依 id 取單關與算主鏈章節；LobbyWarmup 只預載。多出新讀者要先決定怎麼過濾
+        same(['BattleSceneLoader.ts', 'LobbyScene.ts', 'LobbyWarmup.ts', 'QaBattleEntryRunner.ts'], readers);
+        const lobby = readFileSync(join(root, 'ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(lobby.includes('return visibleStages(this._lobbyEncounters, services().session.isReworkSave());'));
+        assert.equals(3, lobby.split('_lobbyEncounters').length - 1, '原始清單只給宣告、指派與過濾用');
     });
 
     return suite;

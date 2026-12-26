@@ -358,6 +358,34 @@
         { "type": "engineer", "lane": 3 },
         { "type": "engineer", "lane": 4 }
       ]
+    },
+    {
+      "id": "yellow-turban-outskirts",
+      "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定。",
+      "firstYearStory": true,
+      "recommendedSlotCount": 1,
+      "name": "黃巾城郊",
+      "nameKey": "battle.encounter.name.yellow_turban_outskirts",
+      "battleKind": "field",
+      "allowQuickResolve": "after-clear",
+      "difficulty": "easy",
+      "playerGeneralId": "zhao-yun",
+      "enemyGeneralId": "zhang-liang-enemy",
+      "backgroundId": "bg_normal_day",
+      "weather": "SUNNY",
+      "playerEquipment": [],
+      "enemyEquipment": [],
+      "terrain": [
+        ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"]
+      ],
+      "enemyInitialDeployment": [
+        { "type": "infantry", "lane": 1 },
+        { "type": "infantry", "lane": 3 }
+      ]
     }
   ]
 }

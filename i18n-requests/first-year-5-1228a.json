@@ -1,0 +1,12 @@
+{
+  "task": "first-year-5-1228a",
+  "requests": [
+    {
+      "key": "battle.encounter.name.yellow_turban_outskirts",
+      "zhTW": "黃巾城郊",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "第一年新流程黃巾劇情關的戰場關卡名（暫定名）"
+    }
+  ]
+}
