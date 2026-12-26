@@ -72,7 +72,7 @@ function label(parent: Node, w: number, h: number, value: string, size: number):
     return text;
 }
 
-/** 轉向或視窗尺寸改變後，換算倍率跟著變：拆掉重建 */
+/** 轉向或視窗尺寸改變後，畫面大小與換算倍率跟著變：拆掉重建（不觸發任何鈕的回呼） */
 function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): () => void {
     const screen = view as unknown as { on?: (type: string, fn: () => void) => void; off?: (type: string, fn: () => void) => void };
     const later = nextFrameOnce(() => {
@@ -142,6 +142,6 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
     });
 
     root.setSiblingIndex(parent.children.length - 1);
-    if (options.touch) cancelRebuild = rebuildOnResize(parent, root, options);
+    cancelRebuild = rebuildOnResize(parent, root, options);
     return root;
 }

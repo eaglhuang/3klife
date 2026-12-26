@@ -108,5 +108,36 @@ export function createConfirmModalRotateSuite(): TestSuite {
         assert.equals(1, calls);
     }));
 
+    suite.test('沒開觸控版面的確認窗：轉向也重排，不替玩家按任何鈕', () => withFakeEngine((api) => {
+        const { showConfirmModal } = require('../assets/scripts/ui/components/ConfirmModal');
+        let calls = 0;
+        showConfirmModal(api.parent, { key: 'plain', title: '確認', body: '放走俘虜', buttons: [{ label: '確定', primary: true, onClick: () => { calls += 1; } }] });
+        const first = api.modal();
+        api.resize();
+        api.frame();
+        api.endFrame();
+        assert.isTrue(api.modal() !== null && api.modal() !== first, '轉向後要照新尺寸重建');
+        assert.equals(1, api.parent.children.length);
+        assert.equals(0, calls);
+        api.click();
+        assert.equals(1, calls);
+    }));
+
+    suite.test('靈酒確認窗轉向重建後按返回：收掉的是畫面上那一個', () => withFakeEngine((api) => {
+        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+        const { showConfirmModal } = require('../assets/scripts/ui/components/ConfirmModal');
+        const scene = Object.create(LobbyScene.prototype);
+        Object.defineProperty(scene, 'node', { value: api.parent });
+        void scene._trackWineBondConfirm((done: (ok: boolean) => void) => showConfirmModal(api.parent, {
+            key: 'wine', touch: true, title: '結義', body: '用靈酒', buttons: [{ label: '確定', onClick: () => done(true) }],
+        }));
+        api.resize();
+        api.frame();
+        api.endFrame();
+        scene._cancelWineBond();
+        api.endFrame();
+        assert.isTrue(api.modal() === null, '取消後畫面上不可留著確認窗');
+    }));
+
     return suite;
 }

@@ -11,6 +11,7 @@ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening, decideHallRotation } from '../core/ScreenOrientationTier';
+import { confirmModalNodeName } from '../components/ConfirmModalLogic';
 import { redrawsOnResize, withWidePageReturn } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
@@ -5276,7 +5277,9 @@ export class LobbyScene extends Component {
             };
             const dialog = open(done);
             this._cancelWineBond = () => {
-                if (dialog.isValid) dialog.destroy();
+                // 轉向後確認窗是重建過的新節點：依名稱找畫面上那一個
+                const live = this.node?.getChildByName?.(dialog.name) ?? dialog;
+                if (live.isValid) live.destroy();
                 done(false);
             };
         });
@@ -7066,6 +7069,10 @@ export class LobbyScene extends Component {
                 names.push(child.name);
             }
             const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
+            // 確認窗尺寸一變會自己重建：換版面只看它底下的頁面。重載（沒帶方向）會連回呼一起丟掉，照舊擋住
+            if (to) {
+                for (let i = names.length - 1; i >= 0; i--) if (names[i].startsWith(confirmModalNodeName(''))) names.splice(i, 1);
+            }
             // 大廳本頁閒置就直接換：背景面板還在掛也換，重載會取消排程，不必等掛完
             const move = decideHallRotation({
                 hallShown: this._ready,

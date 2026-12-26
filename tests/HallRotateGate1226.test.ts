@@ -69,5 +69,24 @@ export function createHallRotateGate1226Suite(): TestSuite {
         scene._autoPopups = null;
         assert.isTrue(gate(), '走完後按住的那次轉向要放行');
     });
+    suite.test('確認窗開著轉手機：版面跟著轉、關窗前不重載；底下有不會重排的頁面仍按住', () => {
+        const manager = require('../assets/scripts/ui/core/OrientationManager');
+        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+        let gate: (to?: 'portrait' | 'landscape') => boolean = () => true;
+        const original = manager.setOrientationReloadGate;
+        manager.setOrientationReloadGate = (g: typeof gate) => { gate = g; };
+        const scene = Object.create(LobbyScene.prototype);
+        let names = ['LobbyHallHost', 'ConfirmModal:lobby.merc-bond-wine'];
+        Object.assign(scene, {
+            _ready: true, _hallMountsDone: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
+            _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false,
+            _activeCanvasHostNames: () => [...names], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
+        });
+        try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
+        assert.isTrue(gate('landscape'), '大廳上只有確認窗：版面要轉');
+        assert.isFalse(gate(), '重載會丟掉確認窗的回呼');
+        names = ['LobbyHallHost', 'PrisonerPopupHost', 'ConfirmModal:x'];
+        assert.isFalse(gate('landscape'), '底下的頁面不會重排');
+    });
     return suite;
 }
