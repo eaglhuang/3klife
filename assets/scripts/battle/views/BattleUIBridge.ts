@@ -101,6 +101,8 @@ import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresent
 import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
 import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { BattleController } from '../controllers/BattleController';
+import { UltLandingFx } from './UltLandingFx';
+import { BattleHudVeil } from './BattleHudVeil';
 import { playTurnBannerOn } from './TurnBannerPresenter';
 import { BATTLE_RESULT_BEAT, FINAL_BLOW_WAIT, battleResultBannerOf, shouldHoldBeforeResult, shouldPlayOutFinalBlow, type BannerTranslate } from '../shared/BattleResultBeat';
 import type { BattleResult } from '../BattleTypes';
@@ -410,6 +412,8 @@ export class BattleUIBridge {
   private readonly autoPlay = new AutoPlayState();
   /** 奧義漫畫分鏡 cut-in（Issue #2139）：一場戰鬥一個，「第二次施放走重播」以單場為界 */
   private readonly ultCutin = new UltCutinDirector();
+  private readonly ultLanding = new UltLandingFx();
+  private readonly hudVeil = new BattleHudVeil();
   /** 敵方奧義施放前的預告圈（戰場 UX 第 3 項）：一場一個，重用節點 */
   private readonly enemyUltTelegraph = new EnemyUltTelegraphFx();
   /** 一招打到多個目標時，同一聲只播一次（PROG-2-9435） */
@@ -599,6 +603,7 @@ export class BattleUIBridge {
     clearPendingComboUltimate();
     this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
+    this.ultLanding.destroy();
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
     const svc = services();
@@ -800,6 +805,7 @@ export class BattleUIBridge {
     this._cancelTileBuffSpawnFlush();
     // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
     this.skillBanner.destroy();
+    this.ultLanding.destroy();
     this.onBoardPlacement = null;
     // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
     this.dotTickSfxThrottle.reset();
@@ -1685,10 +1691,15 @@ export class BattleUIBridge {
         const skillName = skillId ? this._castNameOf(skillId, data.ultimateId) : undefined;
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
+          // 特寫到落地震波之間藏起整排介面，震波結束後淡回；中途丟錯也一定還原
+          this.hudVeil.hide(parent);
           try {
-            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
+            const outcome = await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
+            // 玩家點掉特寫就直接看傷害，不再播落地
+            if (outcome === 'played') await this._playUltLanding(parent, data.faction, skillId);
           } finally {
             this.ctx.isUltCutinActive = false;
+            this.hudVeil.show();
           }
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
           await this._playUltReleaseBeat();
@@ -1755,6 +1766,14 @@ export class BattleUIBridge {
       }
       this._presentGeneralSkillUsed(data);
     }, true, data.castBatchId);
+  }
+
+  /** 奧義落地：攻擊類落在對方主將腳下，輔助類落在自己這邊 */
+  private async _playUltLanding(parent: Node, caster: Faction, skillId: string | undefined): Promise<void> {
+    const foe = caster === Faction.Player ? Faction.Enemy : Faction.Player;
+    const side = skillId && this._castProfileOf(skillId) === 'support' ? caster : foe;
+    const at = this.ctx.unitRenderer?.getGeneralUiWorldPosition?.(side) ?? null;
+    if (at && parent.isValid) await this.ultLanding.play(parent, at, loadReduceMotionPref());
   }
 
   /** 奧義 cut-in 結束後的出手頓幀：頻率與震動、白閃參數由 battle-juice.json 的 cast.ultRelease 決定（UltReleaseBeat）。 */
