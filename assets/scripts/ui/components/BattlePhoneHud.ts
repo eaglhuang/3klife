@@ -30,6 +30,7 @@ import { BattleScenePanel } from './BattleScenePanel';
 import { BattleSupportRowComposite } from './BattleSupportRowComposite';
 import { isGuideCardOpen, setNeedDeployHintTimeLimitBottom } from './NeedDeployHintComposite';
 import { PremiumGlassPanel } from './PremiumGlassPanel';
+import { MaterialPlate } from './MaterialPlate';
 import { StrategistHudComposite } from './StrategistHudComposite';
 import { UnitInfoComposite } from './UnitInfoComposite';
 
@@ -79,7 +80,6 @@ const PLATE_EDGE = new Color(150, 116, 60, 255);
 const OWN_BAR = new Color(52, 122, 214, 255);
 const ENEMY_BAR = new Color(178, 48, 78, 255);
 const SP_BAR = new Color(214, 174, 82, 255);
-const TEXT_PANEL_BACK = new Color(14, 28, 62, 240);
 const BAR_TRACK = new Color(16, 32, 66, 220);
 
 /** 血條格的兵：帶出來的兵派完時寫明白，免得「兵 0」被當成壞掉；本來就沒兵（總量 0）照舊顯示 0 */
@@ -747,11 +747,13 @@ export class BattlePhoneHud extends Component {
         label.node.setPosition(0, 0, 0);
         const local = { x: 0, y: 0, w: rect.w, h: rect.h };
         this._glass(box, frame, local, local);
-        // 字多又蓋在血條上：玻璃底下墊一層近乎不透明的深藍，後面的字才不會透上來
-        const back = this._pen(box.getChildByName('Glass')!);
-        back.fillColor = TEXT_PANEL_BACK;
-        back.roundRect((-w / 2 + 1) * u, (-rect.h / 2 + 1) * u, (w - 2) * u, (rect.h - 2) * u, 6 * u);
-        back.fill();
+        // 字多又蓋在血條與按鈕上：玻璃和字之間墊共用深藍資訊板。一層透明度約八成，底下的字仍看得到，所以疊兩層
+        for (const name of ['Back', 'Back2']) {
+            const back = this._child(box, name);
+            back.setSiblingIndex(1);
+            (back.getComponent(UITransform) ?? back.addComponent(UITransform)).setContentSize(w * u, rect.h * u);
+            MaterialPlate.attach(back, { kind: 'info', material: 'titan' });
+        }
     }
 
     private _drawOfficers(frame: BattlePhoneFrame): void {
