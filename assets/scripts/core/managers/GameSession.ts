@@ -10770,8 +10770,10 @@ export class GameSession implements AcademyRecordPort {
             const entry = settlement.entries.find((e) => e.generalId === g.id);
             return entry ? awakenHiddenFactors(g, entry.newMilestones) : g;
         });
+        // 首年年終守城沒打贏（使用者 12/26 裁決）：主將不扣押、不斬首、不被招降，壽命上限與城中人口也不扣；民心等其餘懲罰照舊
+        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
         // 戰傷減損（武將壽命系統 §E-1，PROG-2-1570）：重傷的出陣武將壽命上限扣 1 年
-        const hpRatios = options.hpRatioAfterBattle;
+        const hpRatios = spareOwnLead ? undefined : options.hpRatioAfterBattle;
         if (hpRatios) {
             roster = roster.map((g) => (g.id in hpRatios ? applyWarInjury(g, hpRatios[g.id]) : g));
         }
@@ -10828,8 +10830,6 @@ export class GameSession implements AcademyRecordPort {
             this._tallyNotices.push(duelFallenSpec(dead.name ?? dead.id));
             this._recordEpitaph(dead, 'battle');
         }
-        // 首年年終守城沒打贏：我方主將不扣押、不斬首、不被招降（使用者 12/26 裁決）；其餘懲罰照舊
-        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
         const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
         roster = captured.roster;
 
@@ -10912,7 +10912,8 @@ export class GameSession implements AcademyRecordPort {
         const defenseOutcome = defense ? defenseOutcomeOf(outcome === 'win' ? 'player-win' : outcome === 'loss' ? 'enemy-win' : 'draw', defense.playerGeneralsDown) : null;
         if (defenseOutcome === 'defeat' || defenseOutcome === 'rout') {
             const before = this._cityEconomy;
-            this._applyDefenseDefeatEconomy(defenseOutcome === 'rout' ? 'rout' : 'defeat', defense ?? undefined);
+            // 首年守城即使大敗也只扣民心，不扣人口
+            this._applyDefenseDefeatEconomy(defenseOutcome === 'rout' && this._clock.state.currentYear !== 1 ? 'rout' : 'defeat', defense ?? undefined);
             ledger.morale = this._cityEconomy.morale - before.morale;
             ledger.populationLost = before.population - this._cityEconomy.population;
         } else {

@@ -85,6 +85,35 @@ export function createYearEndDefenseSuite(): TestSuite {
         assert.equals(win2.morale, win1.morale, '勝利獎勵不變');
     });
 
+    suite.test('首年年終守城大敗：人口與主將壽命上限不扣；次年守城、首年平時戰鬥照扣壽命；亂數用量相同', async () => {
+        const run = async (year: number, defense: boolean) => {
+            const session = makeSession(new MemoryStorageAdapter());
+            assert.isTrue(await session.setLeadGeneral('lead-1'));
+            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+            let used = 0;
+            session.setRandomSource(() => { used++; return 0.99; });
+            const population = session.cityPopulation;
+            const morale = session.cityMorale;
+            const lifespan = () => (session.roster.find((g) => g.id === 'lead-1') as { maxLifespan?: number }).maxLifespan;
+            const before = lifespan();
+            await session.recordBattle(['lead-1'], 'enemy-win', {
+                ...(defense ? { defense: { moraleOnVictory: 2, playerGeneralsDown: true } } : {}),
+                hpRatioAfterBattle: { 'lead-1': 0 },
+            });
+            return { population: session.cityPopulation - population, morale: session.cityMorale - morale, lifespanLost: lifespan() !== before, used };
+        };
+        const first = await run(1, true);
+        const second = await run(2, true);
+        assert.equals(0, first.population);
+        assert.isFalse(first.lifespanLost);
+        assert.isTrue(first.morale < 0, '民心照扣');
+        assert.equals(second.morale, first.morale);
+        assert.isTrue(second.population < 0);
+        assert.isTrue(second.lifespanLost);
+        assert.equals(second.used, first.used);
+        assert.isTrue((await run(1, false)).lifespanLost, '首年平時戰鬥照扣');
+    });
+
     suite.test('設定檔：三檔依年度切換，起始第 1／3／5 年；壞檔用預設', () => {
         const real = parseYearEndDefenseConfig(readData('year-end-defense.json'));
         assert.equals(3, real.tiers.length);
