@@ -199,7 +199,6 @@ import { domesticSessionDeps } from '../core/DomesticSessionDeps';
 import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
-import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from '../core/RecruitHallController';
 import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
@@ -247,7 +246,6 @@ import { discoveryPhaseUnlockLines } from '../../core/systems/DiscoveryProgress'
 import { factorAwakeningLines, type FactorAwakenedEvent } from '../../core/systems/FactorAwakening';
 import { GACHA_SHOWCASE_TOAST_KEY, showcaseBannerLines } from '../core/GachaShowcaseBanner';
 import { femaleSourcePresentationOf } from '../../core/systems/FemaleSourcePresenter';
-import { rescueRefreshLine, rescueResultLines } from '../../core/systems/DungeonRescue';
 import { daughterComingOfAgeToast, type DaughterRoute } from '../../core/systems/DaughterComingOfAge';
 import { DaughterRoutePopupController } from '../core/DaughterRoutePopupController';
 import { MarriageProposalPopupController } from '../core/MarriageProposalPopupController';
@@ -566,7 +564,7 @@ import { RecruitPage } from '../coreux/RecruitPage';
 import { AlbumPage, instructorAlbumDemoEnabled, instructorAlbumEnabled } from '../coreux/AlbumPage';
 import { albumDemoSource, albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
-import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
+import { createRecruitHost } from '../coreux/RecruitLobbyWire';
 import { slotFromHour } from '../../core/life/LifeClock';
 import { DEFAULT_LIFE_ENERGY } from '../../core/life/LifeEnergy';
 import type { LifeData } from '../../core/life/types';
@@ -747,9 +745,7 @@ export class LobbyScene extends Component {
     private readonly _portraitSwap = new PortraitSwapGuard();
     private _fastForwarding = false;
     private _advancingSeason = false;
-    private _recruitHost: UIScreenPreviewHost | null = null;
-    private _recruit: RecruitHallController | null = null;
-    /** 新招賢館頁（PROG-2-12452）；舊頁開關見 _recruitLegacy */
+    /** 招賢館頁（PROG-2-12452） */
     private _recruitPage: RecruitPage | null = null;
     private _lifeDataForRecruit: Promise<LifeData | null> | null = null;
     private _journalHub: JournalHubController | null = null;
@@ -1262,7 +1258,7 @@ export class LobbyScene extends Component {
             { id: 'YearEndCeremony', run: () => this._mountYearEndCeremony() },
             { id: 'JobChange', run: () => this._mountJobChange() },
             { id: 'Domestic', run: () => this._mountDomestic() },
-            { id: 'RecruitHall', run: () => this._mountRecruitHall() },
+            { id: 'RecruitHall', run: () => this._loadHeroPoolIds() },
             { id: 'RivalDiplomacy', run: () => this._mountRivalDiplomacy() },
             { id: 'JournalHub', run: () => this._mountJournalHub() },
             { id: 'GeneralJournal', run: () => this._mountGeneralJournal() },
@@ -3884,7 +3880,7 @@ export class LobbyScene extends Component {
         const host = this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
             { buttonId: 'btnClose', handler: () => { this._closeDomestic(); } },
             { buttonId: 'btnFastForward', handler: () => { void this._onClickFastForward(); } },
-            { buttonId: 'btnOpenRecruit', handler: () => { if (this._guardRecruitHallAccess()) leave(() => this._openRecruitHall())(); } },
+            { buttonId: 'btnOpenRecruit', handler: leave(() => this._openRecruitHall()) },
             { buttonId: 'btnOpenRival', handler: leave(() => this._openRivalDiplomacy()) },
             { buttonId: 'btnOpenWarehouse', handler: leave(() => this._openWarehouse()) },
             { buttonId: 'btnOpenJournalHub', handler: leave(() => this._openJournalHub()) },
@@ -6532,64 +6528,11 @@ export class LobbyScene extends Component {
         this._refreshJobChange();
     }
 
-    /**
-     * 招賢館（PROG-2-1089）：以 UCUF JSON（recruit-hall-screen）執行期組裝。
-     * 名將池 20 位直接挑選、黃金招募入冊；規則在 RecruitHallController。
-     */
-    private async _mountRecruitHall(): Promise<void> {
+    /** 名將池 id（招賢館與傭兵試用雇用共用） */
+    private async _loadHeroPoolIds(): Promise<void> {
         const gachaConfig = await this._loadDataJson<GachaConfig[]>('data/gacha-config');
         const heroPool = (Array.isArray(gachaConfig) ? gachaConfig : []).find(pool => pool.poolId === 'hero-pool');
-        const ids = heroPool?.candidateIds ?? [];
-        this._heroPoolIds = ids;
-        const gacha = this._localGachaService;
-        const recruit = new RecruitHallController({
-            candidates: () => ids.map((id) => this._generals.find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
-            ownedIds: () => new Set(services().session.roster.map((g) => g.id)),
-            heldIds: () => services().session.heldPrisonerIds(),
-            gold: () => gacha.getCurrencyAmount('gold'),
-            spendGold: (amount) => gacha.spendCurrency('gold', amount),
-            recruit: async (general) => { await services().session.addGenerals([{ ...general }]); },
-        });
-        this._recruit = recruit;
-        const rowButtons = Array.from({ length: RECRUIT_ROWS_PER_PAGE }, (_, i) => ({
-            buttonId: `btnFrame${i}`,
-            handler: () => { recruit.select(i); this._refreshRecruitHall(); },
-        }));
-        const recruitButton = {
-            buttonId: 'btnRecruit',
-            handler: () => {
-                void recruit.recruitSelected().catch((error) => {
-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招募失敗', error);
-                }).finally(() => { this._refreshRecruitHall(); });
-            },
-        };
-        this._recruitHost = await this._mountPreviewScreenHost('RecruitHallHost', 'recruit-hall-screen', [
-            { buttonId: 'btnClose', handler: () => { this.returnToLobbyHall(); } },
-            { buttonId: 'btnRescue', handler: () => { void this._onClickDungeonRescue(); } },
-            ...rowButtons,
-            recruitButton,
-            { buttonId: 'btnPrev', handler: () => { recruit.prev(); this._refreshRecruitHall(); } },
-            { buttonId: 'btnNext', handler: () => { recruit.next(); this._refreshRecruitHall(); } },
-        ]);
-        this._recruitHost.node.active = false;
-    }
-
-    /** 民間尋訪（可結緣女性來源系統 §E #4，PROG-2-1788）：入口放招賢館，每 8 小時一次 */
-    private async _onClickDungeonRescue(): Promise<void> {
-        try {
-            const result = await services().session.performDungeonRescue(Date.now());
-            const lines = result.ok
-                ? rescueResultLines(result.outcome, result.general.name, femaleSourcePresentationOf(result.source)?.qualityTag ?? '')
-                : [rescueRefreshLine(result.remainingMs)];
-            // 成功時最後一句「歸入名冊」是獲得武將，升為重要提示（PROG-2-10311）
-            lines.forEach((message, i) => {
-                const gotGeneral = result.ok && i === lines.length - 1;
-                services().event.emit('SHOW_TOAST', { message, duration: 3, level: gotGeneral ? 'important' : 'normal' });
-            });
-        } catch (error) {
-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 民間尋訪失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '民間尋訪失敗', duration: 2.5 });
-        }
+        this._heroPoolIds = heroPool?.candidateIds ?? [];
     }
 
     private async _mountLobbyHall(): Promise<void> {
@@ -7405,7 +7348,6 @@ export class LobbyScene extends Component {
             this._tournamentHost,
             this._extremeTaskHost,
             this._codex.spiritCodexHost,
-            this._recruitHost,
             this._scoutPanelHost,
             this._destinyShopHost,
         ];
@@ -7470,21 +7412,6 @@ export class LobbyScene extends Component {
         this._codex.closeUltimateCodex();
     }
 
-    /** 招賢館官職門檻：大廳選單與內政畫面入口共用 recruitHallAccess；擋下時提示並回傳 false */
-    private _guardRecruitHallAccess(): boolean {
-        // 新頁自己有「還沒開放」那一頁（寫差多少經驗），不先用提示擋下
-        if (!this._recruitLegacy()) return true;
-        const officer = services().session.officerState;
-        const access = recruitHallAccess(officer.currentTier, officer.officerExp);
-        if (!access.allowed) this._showToast(access.message);
-        return access.allowed;
-    }
-
-    /** 舊招賢館頁開關：網址帶 ?recruitLegacy=1 就退回舊頁（不用重新打包） */
-    private _recruitLegacy(): boolean {
-        return recruitLegacyFlag();
-    }
-
     /** 生活層資料（只為了招賢館傳聞的所在地）；載不齊就回 null，傳聞改說不帶地點的句子 */
     private _loadLifeDataForRecruit(): Promise<LifeData | null> {
         this._lifeDataForRecruit ??= Promise.all([
@@ -7540,26 +7467,9 @@ export class LobbyScene extends Component {
         this._recruitPage.open();
     }
 
+    /** 官職不到時，招賢館頁自己顯示「還沒開放」 */
     private _openRecruitHall(): void {
-        if (!this._guardRecruitHallAccess()) return;
-        if (!this._recruitLegacy()) { void this._openRecruitPage(); return; }
-        const host = this._recruitHost;
-        if (!host) {
-            this._showNotOpenYet();
-            return;
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshRecruitHall();
-    }
-
-    private _refreshRecruitHall(): void {
-        const binder = this._recruitHost?.binder;
-        if (!binder || !this._recruit) {
-            return;
-        }
-        applyFlowView(binder, this._recruit.getFlowView());
-        this._applyFramePortraits(binder, 'recruit', this._recruit.framePortraitKeys());
+        void this._openRecruitPage();
     }
 
     /** 臉部標記（general-avatar-crops.json crops[id].face），六框立繪對齊用；只載一次 */

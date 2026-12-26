@@ -99,10 +99,10 @@ export function createDungeonRescueFlowSuite(): TestSuite {
     });
 
     suite.test('招賢館有民間尋訪按鈕，大廳接上', () => {
-        const layout = fs.readFileSync(path.resolve(__dirname, '../assets/resources/ui-spec/layouts/recruit-hall-main.json'), 'utf8');
+        const layout = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/coreux/RecruitLayout.ts'), 'utf8');
         const lobby = readLobbySceneSources();
-        assert.isTrue(layout.includes('"btnRescue"'));
-        assert.isTrue(lobby.includes("buttonId: 'btnRescue'"));
+        assert.isTrue(layout.includes("'BtnRecruitVisit'"));
+        assert.isTrue(lobby.includes('session.performDungeonRescue(nowMs)'));
     });
 
     return suite;

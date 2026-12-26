@@ -339,10 +339,6 @@
     "hash": "1421c40c7f151f13",
     "nodeCount": 1
   },
-  "layouts/recruit-hall-main.json": {
-    "hash": "246998ad65d1f2d9",
-    "nodeCount": 1
-  },
   "layouts/red-face-showcase-main.json": {
     "hash": "246998ad65d1f2d9",
     "nodeCount": 1
@@ -805,10 +801,6 @@
   },
   "skins/rank-unlock-popup-screen.skin.json": {
     "hash": "db3709f315607ddf",
-    "nodeCount": 1
-  },
-  "skins/recruit-hall-screen.skin.json": {
-    "hash": "c489d3e5c725ce11",
     "nodeCount": 1
   },
   "skins/red-face-showcase-screen.skin.json": {
@@ -1384,10 +1376,6 @@
     "nodeCount": 1
   },
   "screens/rank-unlock-popup-screen.json": {
-    "hash": "5c47879b91f26d8e",
-    "nodeCount": 1
-  },
-  "screens/recruit-hall-screen.json": {
     "hash": "5c47879b91f26d8e",
     "nodeCount": 1
   },

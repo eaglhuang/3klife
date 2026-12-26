@@ -69,7 +69,6 @@
 | opening-letter-screen | opening-letter-main.json | opening-letter-screen.skin.json | opening-letter-screen.json | lobby_ui | ui/core/LobbyOpeningPanels.ts |
 | prisoner-popup-screen | prisoner-popup-main.json | prisoner-popup-screen.skin.json | prisoner-popup-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
 | rank-progress-screen | rank-progress-main.json | rank-progress-default.json | rank-progress-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
-| recruit-hall-screen | recruit-hall-main.json | recruit-hall-screen.skin.json | recruit-hall-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
 | red-face-showcase-screen | red-face-showcase-main.json | red-face-showcase-screen.skin.json | red-face-showcase-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
 | result-popup-screen | result-popup-main.json | result-popup-default.json | result-popup-screen.json | ui_common | ui/components/ResultPopup.ts<br>ui/components/ResultPopupComposite.ts |
 | retire-review-screen | retire-review-main.json | retire-review-screen.skin.json | retire-review-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
