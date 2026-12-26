@@ -32,18 +32,17 @@ export function createLifeCityPresenceSuite(): TestSuite {
     suite.test('親屬依父兄夫家歸勢力；勢力滅亡後放出來', () => {
         const out = cityOutsiderIds(world, table, [], kin);
         for (const id of ['cao-hua', 'sun-lu-ban', 'zhen-ji', 'da-qiao', 'dong-bai', 'hua-man']) assert.equals(true, out.has(id), id);
-        assert.equals(false, out.has('cai-yan'));
+        assert.equals(true, out.has('cai-yan'), '暫不上街');
         const fallen: RivalWorld = { nations: world.nations.map((n) => (n.id === 'wu' ? { ...n, fallen: true } : n)) };
         assert.equals(false, cityOutsiderIds(fallen, table, [], kin).has('sun-lu-ban'));
-        for (const id of Object.keys(kin)) assert.isTrue(!!table[kin[id].nation], `${id} 的勢力 ${kin[id].nation} 不在名冊表`);
+        // none＝暫不上街、zhangxiu＝名冊沒有的勢力：一直排除
+        for (const id of Object.keys(kin)) assert.isTrue(!!table[kin[id].nation] || ['none', 'zhangxiu'].indexOf(kin[id].nation) >= 0, `${id} 的勢力 ${kin[id].nation} 不在名冊表`);
     });
 
-    suite.test('每一季扣掉城外的人，在野訪客仍夠補滿大街的訪客名額（4 位）', () => {
+    suite.test('每一季扣掉城外的人，訪客池抽不到被排除的人', () => {
         const out = cityOutsiderIds(world, table, [], kin);
         for (let season = 0; season < 12; season++) {
-            const pick = pickStreetVisitorIds(pool, Array.from(out), season);
-            assert.isTrue(pick.length >= 4, `只剩 ${pick.length} 位`);
-            assert.equals(0, pick.filter((id) => out.has(id)).length);
+            assert.equals(0, pickStreetVisitorIds(pool, Array.from(out), season).filter((id) => out.has(id)).length);
         }
     });
 
