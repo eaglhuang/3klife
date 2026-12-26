@@ -808,6 +808,7 @@ export class UnitRenderer extends Component {
   }
 
   private playMoveSegment(unit: TroopUnit, fromLane: number, fromDepth: number, toLane: number, toDepth: number, forcedMoveReason?: string): void {
+    this.boardRenderer?.flashActionCell(toLane, toDepth, 'move');
     this.heldPushes?.delete(unit.id); // 又有新的移動：以新的為準，舊的逼退不再補播
     let view = this.unitViews.get(unit.id);
     if (!view) {
@@ -1106,6 +1107,7 @@ export class UnitRenderer extends Component {
    */
   public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): void {
     focusBoardCell(defenderLane, defenderDepth);
+    this.boardRenderer?.flashActionCell(defenderLane, defenderDepth, 'attack');
     const attackerUnit = this.findUnitById(attackerId);
     const attackPlan = plan ?? planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
     // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊；PROG-2-11072：兵種攻擊檔案可換分動作與倍率

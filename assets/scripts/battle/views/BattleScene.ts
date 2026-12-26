@@ -570,6 +570,10 @@ export class BattleScene extends Component {
       this._deployPanelRuntime?.setTroopSlotButtonsVisible(false);
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] 虎符卡片已設置：${handLoadout.cards.length} 張`);
 
+      // 平常不畫格子：拖兵卡、等放主將、新手首戰還沒放出兵時，才畫可放的格
+      if (this.boardRenderer) this.boardRenderer.deployRevealProbe = () => !this.sceneContext.isAdvancingTurn && (
+        this._deployPanelRuntime?.dragging === true || this.ctrl?.isWaitingDuelPlacement === true
+        || (!services().session.firstBattleCleared && !Array.from(this.ctrl?.state.units.values() ?? []).some((u) => u.faction === Faction.Player)));
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
       if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) this._attachPortraitPan();
