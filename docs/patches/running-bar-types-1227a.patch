@@ -1,10 +1,10 @@
-From affa1a4996a0db7e7899f66fb18f126ded47a16f Mon Sep 17 00:00:00 2001
+From 422ba2388c9709bfeec592a396f4904a357748fb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 12:22:27 +0000
 Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E9=80=B2=E8=A1=8C=E4=B8=AD=E5=B0=8F?=
- =?UTF-8?q?=E6=A2=9D=E7=9A=84=E7=BF=BB=E8=AD=AF=E5=8F=83=E6=95=B8=E8=BD=89?=
- =?UTF-8?q?=E5=AD=97=E4=B8=B2=EF=BC=88=E5=85=A8=E5=B0=88=E6=A1=88=E5=9E=8B?=
- =?UTF-8?q?=E5=88=A5=E6=AA=A2=E6=9F=A5=EF=BC=89?=
+ =?UTF-8?q?=E6=A2=9D=E7=BF=BB=E8=AD=AF=E5=8F=83=E6=95=B8=E8=BD=89=E5=AD=97?=
+ =?UTF-8?q?=E4=B8=B2=EF=BC=9B=E8=A3=9C=20FateLoreVisibility=20=E7=9A=84=20?=
+ =?UTF-8?q?meta?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -12,9 +12,26 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
 ---
- assets/scripts/ui/kit/UiRunningBar.ts | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ assets/scripts/core/config/FateLoreVisibility.ts.meta | 9 +++++++++
+ assets/scripts/ui/kit/UiRunningBar.ts                 | 2 +-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+ create mode 100644 assets/scripts/core/config/FateLoreVisibility.ts.meta
 
+diff --git a/assets/scripts/core/config/FateLoreVisibility.ts.meta b/assets/scripts/core/config/FateLoreVisibility.ts.meta
+new file mode 100644
+index 000000000..1cdbe761e
+--- /dev/null
++++ b/assets/scripts/core/config/FateLoreVisibility.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "d7d34bdb-9f51-4385-8a88-0ce0a568822d",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
 diff --git a/assets/scripts/ui/kit/UiRunningBar.ts b/assets/scripts/ui/kit/UiRunningBar.ts
 index 72f530ba5..3333af22a 100644
 --- a/assets/scripts/ui/kit/UiRunningBar.ts
