@@ -33,6 +33,11 @@ export function parseCaptureRules(raw: unknown): CaptureRules {
     return out;
 }
 
+/** 現有入口的戰鬥（大地圖戰役還沒有入口，不算）全部抓不到時為 true */
+export function captureClosed(rules: CaptureRules): boolean {
+    return !(rules.field || rules.siege || rules.defense || rules.extreme);
+}
+
 /** 這一場算哪一種戰鬥；查不到遭遇當一般野戰 */
 export function captureBattleKindOf(encounter: CaptiveEncounterShape | null | undefined, extreme: boolean): CaptureBattleKind {
     if (extreme) return 'extreme';

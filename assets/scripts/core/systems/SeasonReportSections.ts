@@ -73,6 +73,8 @@ export interface SeasonReportInput {
     hallMissions?: { settled: number; succeeded: number } | null;
     /** 閒置武將季初提案的季末結算摘要，一句一則（QLIFE-04）；沒有時省略 */
     idleLines?: readonly string[];
+    /** 軍師本季回報的情報量（抓俘虜關閉時）；0 或沒有時省略 */
+    advisorIntel?: number;
     /** 武將上班紀事，一人一行（GeneralWorkStory）；沒有時省略 */
     workLines?: readonly string[];
     population: { before: number; after: number };
@@ -115,7 +117,7 @@ export function pickMindVoices(candidates: readonly MindVoiceCandidate[], max: n
     return picked;
 }
 
-export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines' | 'workLines' | 'translate'>): string[] {
+export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines' | 'workLines' | 'advisorIntel' | 'translate'>): string[] {
     const { activity } = input;
     const lines: string[] = [];
     const battles = activity.battlesWon + activity.battlesLost;
@@ -129,6 +131,7 @@ export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'do
     if (activity.recruits.length > 0) lines.push(`新武將：${activity.recruits.join('、')}`);
     for (const rankUp of activity.rankUps) lines.push(`升級：${rankUp.name} 晉升${rankUp.title ?? generalRankTitle(rankUp.rank ?? 0, input.translate)}`);
     for (const title of activity.officerPromotions) lines.push(`官職：晉升${title}`);
+    if (input.advisorIntel && input.advisorIntel > 0) lines.push(`軍師回報：情報 +${input.advisorIntel}`);
     for (const line of input.idleLines ?? []) lines.push(line);
     for (const line of input.workLines ?? []) lines.push(line);
     return lines;

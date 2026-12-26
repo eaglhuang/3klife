@@ -469,6 +469,7 @@ import bondingConfig from '../../../resources/data/master/bonding-config.json';
 import { effectiveLayerChildren, isPopupCovered, planEntryAboveBase, planPopupsAboveHall } from './LobbyPopupLayer';
 import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
+import { settleEpiphanyOffer } from '../core/PrisonerEpiphanyAsk';
 import { LordInteractionHost } from '../components/LordInteractionHost';
 import { lordVisitStoreOf } from '../core/LordVisitStore';
 import { LordLineService } from '../../core/dialogue/LordLineService';
@@ -744,6 +745,7 @@ export class LobbyScene extends Component {
     private _storageWire: LobbyStorageWire | null = null;
     private _originPick: OriginPickPage | null = null;
     private _epiphanyCard: EpiphanyCardPage | null = null;
+    private _epiphanyAsking = false;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -1259,6 +1261,7 @@ export class LobbyScene extends Component {
             this._openPrisonerPopupIfPending();
             this._openMarriageProposalPopupIfPending();
         }
+        this._askVictoryEpiphanyIfPending();
         this._bindSaveRecoveryToast();
         void this._applyGachaMentorJournal();
         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
@@ -6888,6 +6891,7 @@ export class LobbyScene extends Component {
         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
+        else if (this._epiphanyAsking) ids.push('epiphany'); // 從決定要問到小卡掛好之間也算開著
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');
@@ -8018,6 +8022,31 @@ export class LobbyScene extends Component {
         this._refreshCityHub();
     }
 
+    private _askEpiphanyCard(offer: { cost: number; gold: number }): Promise<boolean> {
+        const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
+        this._bringNodeToFront(this._epiphanyCard.node);
+        // 小卡延遲才出現；從問的那一刻到回答完都算開著，別的窗要排隊
+        this._epiphanyAsking = true;
+        return this._epiphanyCard.ask(offer).finally(() => { this._epiphanyAsking = false; });
+    }
+
+    /** 抓俘虜關閉時的頓悟提議：走大廳的窗排隊，不疊在別的窗上 */
+    private _askVictoryEpiphanyIfPending(): void {
+        const session = services().session;
+        if (!this.node?.isValid || !session.victoryEpiphanyDue) return;
+        if (this._windows.hold('epiphany', () => this._askVictoryEpiphanyIfPending())) return;
+        const gacha = this._localGachaService;
+        const offer = session.takeVictoryEpiphany(gacha.getCurrencyAmount('gold'));
+        if (!offer) return;
+        void settleEpiphanyOffer({
+            session,
+            wallet: { gold: () => gacha.getCurrencyAmount('gold'), spendGold: (amount) => gacha.spendCurrency('gold', amount) },
+            askEpiphany: (card) => this._askEpiphanyCard(card),
+            onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
+        }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
+    }
+
     private async _mountPrisonerPopup(): Promise<void> {
         const gacha = this._localGachaService;
         const prisoner = new PrisonerDisposalController({
@@ -8029,12 +8058,7 @@ export class LobbyScene extends Component {
             translate: (key, fallback, ...args) => battleTr(key, fallback, ...args),
             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
             // 放走後的頓悟先問再扣：小卡按「學」才扣 500 黃金（PROG-2-12450）
-            askEpiphany: (offer) => {
-                const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
-                if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
-                this._bringNodeToFront(this._epiphanyCard.node);
-                return this._epiphanyCard.ask(offer);
-            },
+            askEpiphany: (offer) => this._askEpiphanyCard(offer),
         });
         this._prisoner = prisoner;
 

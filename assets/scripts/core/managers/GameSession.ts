@@ -471,6 +471,10 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
 };
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
+import captureRulesData from '../../../resources/data/capture-rules.json';
+import { captureClosed, parseCaptureRules } from '../systems/EncounterCaptive';
+import advisorIntelData from '../../../resources/data/advisor-intel.json';
+import { advisorIntelOf } from '../systems/AdvisorIntel';
 import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
 import { COLLECTOR_BUYER_ID, planCollectorPurchase, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../economy/NpcMarketBuyer';
 import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
@@ -5338,6 +5342,54 @@ export class GameSession implements AcademyRecordPort {
         return true;
     }
 
+    /**
+     * 抓不到俘虜的戰鬥裡，「原本會抓到這個人」的勝仗走這裡（不建俘虜、不動友誼）。
+     * 已在名冊或大牢的人、本來就抓不到的人回 null；回物件代表替代獎勵已處理。
+     */
+    public async onBlockedCapture(target: GeneralConfig): Promise<{ targetId: string; tallyName: string | null } | null> {
+        if (this._roster.getAll().some((g) => g.id === target.id) || this.heldPrisonerIds().has(target.id)) return null;
+        const record = createPowRecord(
+            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as Parameters<typeof createPowRecord>[0],
+            { cha: 0, luk: 0 },
+        );
+        if (record === null) return null;
+        // 放走頓悟改在這裡提議：回大廳後問一次（只記在記憶體，以家族識別分局）
+        this._victoryEpiphanyClan = this.clanUuid;
+        const tallyName = this._grantDefeatTally(target.id);
+        if (tallyName !== null && this._autoSave && this._save) await this.save();
+        return { targetId: target.id, tallyName };
+    }
+
+    private _victoryEpiphanyClan: string | null = null;
+
+    public get victoryEpiphanyDue(): boolean {
+        return this._victoryEpiphanyClan === this.clanUuid;
+    }
+
+    /** 取走這次勝仗的頓悟提議（問過就沒了）；名冊或黃金不夠回 null。按「學」走 acceptReleaseEpiphany */
+    public takeVictoryEpiphany(gold: number): { cost: number } | null {
+        if (!this.victoryEpiphanyDue) return null;
+        this._victoryEpiphanyClan = null;
+        return this.releaseEpiphanyAvailable(gold) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
+    }
+
+    /** 首次擊敗帶天生虎符的敵將就給那張虎符（不掛在任何人身上）；虎符庫已有同張不再給 */
+    private _grantDefeatTally(generalId: string): string | null {
+        const tacticId = this.nativeTallyToTransfer(generalId);
+        const card = tacticId ? buildTallyCardCatalog().get(tacticId) : undefined;
+        if (!tacticId || !card) return null;
+        const uid = `native-tally:${tacticId}`;
+        const quality = TIGER_TALLY_SPEC_TACTICS.find((spec) => spec.tacticId === tacticId)?.quality ?? 'R';
+        this._tallyCards = {
+            ...this._tallyCards,
+            [uid]: { uid, templateId: tacticId, sourceGeneralUid: '', quality, score: 0, source: 'reward', producedSeason: this._clock.state.totalSeasonsElapsed, troopType: card.unitType, stars: 1, battleExp: 0 },
+        };
+        // 虎符庫要登記「君主持有」，否則裝備時會回找不到虎符
+        this._tallyHoldings = { holders: { ...this._tallyHoldings.holders, [uid]: null } };
+        this._syncInventoryRecords();
+        return card.unitName;
+    }
+
     public async capturePrisoner(target: GeneralConfig, tallyId?: string): Promise<PowRecord | null> {
         const taken = new Set([
             ...this._roster.getAll().map((g) => g.id),
@@ -9044,7 +9096,7 @@ export class GameSession implements AcademyRecordPort {
      * 季報區段（PROG-2-9155，使用者裁決 69）：本季行動來自季內累計與內政紀錄，人口民心取季前後值，
      * 武將心聲取心智離線台詞（優先強烈心情或本季剛發生事件的武將，最多 3 則）。結果由純函式組出。
      */
-    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[], autoDomestic?: AutoDomesticReport): SeasonReportSection[] {
+    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[], autoDomestic?: AutoDomesticReport, advisorIntel = 0): SeasonReportSection[] {
         const previous = season - 1;
         const domesticLog = this._domesticLog;
         const task = domesticLog.lastSeason === previous ? domesticLog.lastTask : null;
@@ -9063,6 +9115,7 @@ export class GameSession implements AcademyRecordPort {
             domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}), ...(autoDomestic ? { auto: { governorName: autoDomestic.governorName, raiserName: autoDomestic.raiserName } } : {}) } : null,
             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
             idleLines,
+            advisorIntel,
             workLines: seasonWorkStoryLines(this._seasonWorkers(), previous),
             population: { before: economyBase.population, after: this._cityEconomy.population },
             morale: { before: economyBase.morale, after: this._cityEconomy.morale },
@@ -9283,6 +9336,14 @@ export class GameSession implements AcademyRecordPort {
         // 監獄產出：情報累積；資源暫定折成糧草（不超過糧草上限）
         const prisonYield = prisonYieldOneSeason(this._prison.prisoners);
         this._prison = { ...this._prison, intel: this._prison.intel + prisonYield.intel };
+        // 開關關掉抓俘虜時，情報改由軍師回報（舊檔大牢裡的人照舊另外產出）
+        const advisorIntel = !captureClosed(parseCaptureRules(captureRulesData)) ? 0 : advisorIntelOf(
+            this._roster.getAll()
+                .filter((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard)
+                .map((g) => this._percentGeneral(g.id)?.int ?? this._percentGeneral(g.id)?.stats?.int ?? 0),
+            advisorIntelData.ratio,
+        );
+        if (advisorIntel > 0) this._prison = { ...this._prison, intel: this._prison.intel + advisorIntel };
         this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + prisonYield.resource) };
         const governanceReport = this._buildGovernanceReport(reserveBeforeSettle, advance.previous.totalSeasonsElapsed);
         const domesticOutcomeCues = buildDomesticSeasonCues({ food: Math.max(0, this._military.food - reserveBeforeSettle.food), cityTroops: Math.max(0, this._military.cityTroops - reserveBeforeSettle.cityTroops), gold: goldBonus });
@@ -9382,7 +9443,7 @@ export class GameSession implements AcademyRecordPort {
                 candidates: offer.candidates,
             };
         }
-        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic);
+        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic, advisorIntel);
         this._seasonActivity = emptySeasonActivity();
         this._seasonEconomyBase = { ...this._cityEconomy };
         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）

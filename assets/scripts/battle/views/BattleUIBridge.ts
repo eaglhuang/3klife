@@ -2838,7 +2838,11 @@ export class BattleUIBridge {
       .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
     void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
       .then(([encounter, captureRules]) => {
-        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) return null;
+        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
+          // 抓不到的戰鬥：原本會抓到人的話，改給替代獎勵（虎符、回大廳問頓悟）
+          this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));
+          return null;
+        }
         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
           const config = await loadGeneralConfig(id);
           return config ? services().session.capturePrisoner(config) : null;
@@ -2859,6 +2863,20 @@ export class BattleUIBridge {
       })
       .catch((error) => {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜敵將失敗', error);
+      });
+  }
+
+  private _settleBlockedCapture(candidateIds: readonly string[]): void {
+    void captureFirstAvailable(candidateIds, async (id) => {
+      const config = await loadGeneralConfig(id);
+      return config ? services().session.onBlockedCapture(config) : null;
+    })
+      .then((blocked) => {
+        const tallyName = blocked?.result.tallyName;
+        if (tallyName) this.appendLog(hlTranslate('battle.log.defeat_tally', '擊敗敵將，繳得虎符「{0}」', tallyName));
+      })
+      .catch((error) => {
+        UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜替代獎勵失敗', error);
       });
   }
 
