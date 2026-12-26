@@ -206,7 +206,6 @@ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
 import { tryHallPairTalk } from '../core/HallPairTalkRunner';
 import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
-import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
 import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
@@ -3605,7 +3604,6 @@ export class LobbyScene extends Component {
         });
         // 每 15 秒擲一次骰（機率與間隔在 controller），一分鐘內最多一句
         this.schedule(this._tickAvatarTalk, 15);
-        LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
     }
 
     private _avatarTalkFailed = false;

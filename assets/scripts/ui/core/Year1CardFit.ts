@@ -24,6 +24,9 @@ export interface Year1CardFit {
     padX: number;
 }
 
+/** 橫拿目標牌與今日三事的左緣：讓開左側「祭／圖」圖示（佔到 160） */
+export const LANDSCAPE_CARD_LEFT = 180;
+
 /** wallSpace＝左牆右緣到右牆左緣的距離；量不到給 null */
 export function year1CardFit(wallSpace: number | null, cssScale: number): Year1CardFit {
     const scale = Math.max(0.01, cssScale);

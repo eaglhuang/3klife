@@ -2,7 +2,7 @@ import { _decorator, Color, Component, Label, Node, UITransform, Widget } from '
 import { year1BarFillWidth, year1PortraitLines, type Year1GoalsPanelView } from '../core/Year1GoalsController';
 import { dressYear1Card } from '../core/LobbyMaterialSkin';
 import { currentScreenCssScale } from '../core/ReadableText';
-import { year1CardFit } from '../core/Year1CardFit';
+import { LANDSCAPE_CARD_LEFT, year1CardFit } from '../core/Year1CardFit';
 import { peekOrientation } from '../core/OrientationManager';
 import type { ThemeService } from '../core/ThemeService';
 import type { PanelTranslate } from './BondingAndEpithetPanel';
@@ -87,6 +87,9 @@ export class Year1GoalsPanel extends Component {
         if (!card || !size) return false;
         const fit = year1CardFit(null, currentScreenCssScale());
         size.width = fit.width;
+        // 橫拿靠左上名牌下方，不壓畫面中間
+        const place = card.getComponent(Widget);
+        if (place) { place.isAlignHorizontalCenter = false; place.isAlignLeft = true; place.left = LANDSCAPE_CARD_LEFT; }
         if (fit.compact) {
             size.height = fit.height;
             const lineY = fit.lineHeight / 2 + 2;
