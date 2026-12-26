@@ -218,7 +218,9 @@ export function buildHeroInfo(ctx: GeneralDetailContext): HeroInfo {
     const aptitudes = TROOPS.filter((item) => rank(item.id) < 99)
         .map((item) => ({ troop: item.id.toLowerCase() as TroopKind, grade: aptitude![item.id]! }));
     const rarity = pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }));
-    return { title: (general.title ?? '').replace(/[【】]/g, '').trim(), line, troop: has ? best.id.toLowerCase() as TroopKind : null, rarity, aptitudes };
+    // 多數武將的稱號欄只填了自己的名字：名字旁邊不必再寫一次
+    const title = (general.title ?? '').replace(/[【】]/g, '').trim();
+    return { title: title === general.name ? '' : title, line, troop: has ? best.id.toLowerCase() as TroopKind : null, rarity, aptitudes };
 }
 
 /** 故事：傳聞、小故事的解鎖規則和血統小傳同一份 */

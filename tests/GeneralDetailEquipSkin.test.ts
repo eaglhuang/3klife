@@ -3,9 +3,11 @@
  *
  * Unity 對照：對外觀表寫 EditMode 測試，不開場景。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { equipCellLookOf, SKIN } from '../assets/scripts/ui/general-detail/GeneralDetailSkin';
-import { equipCellShowsGearIcon } from '../assets/scripts/ui/general-detail/GeneralDetailEquipSkin';
+import { EQUIP_TEXTS, equipCellShowsGearIcon } from '../assets/scripts/ui/general-detail/GeneralDetailEquipSkin';
 import { buildDs3EquipCards } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
 
 export function createGeneralDetailEquipSkinSuite(): TestSuite {
@@ -37,6 +39,15 @@ export function createGeneralDetailEquipSkinSuite(): TestSuite {
         assert.equals(true, equipCellShowsGearIcon('空'));
         assert.equals(true, equipCellShowsGearIcon('已裝備'));
         assert.equals(true, equipCellShowsGearIcon(''));
+    });
+
+    suite.test('裝備內容的字直拿至少 12 css；名字在版型裡都找得到', () => {
+        const json = fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/fragments/layouts/character-ds3-equip-content.json'), 'utf8');
+        const perCss = 0.617; // 直拿 375 寬：格子 167 單位量到 103 css
+        for (const text of EQUIP_TEXTS) {
+            assert.isTrue(text.size * perCss >= 12, `${text.name} 太小`);
+            assert.isTrue(json.includes(`"${text.name}${text.name.endsWith('_') ? '' : '"'}`), `${text.name} 不在版型`);
+        }
     });
 
     suite.test('資料層的未解鎖名字與皮的判斷一致（第 5、6 格未解鎖時無圖示）', () => {
