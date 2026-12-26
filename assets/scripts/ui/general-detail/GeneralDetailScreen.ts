@@ -872,9 +872,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             const { inline, label: labelAt, value: valueAt } = texts[i];
             const size = (inline ? 36 : 29) * u;
             this._imagePath(`object${i}`, skin.icon, { x: r.x + (r.w - size) / 2, y: r.y - (inline ? u : 3 * u), w: size, h: size });
-            const label = this._text(`statL${i}`, short, labelAt, inline ? 32 : 30, K.number, 'center', true);
+            // 和橫拿能力頁分開取名：描邊、置中不會在轉向後留在那邊
+            const label = this._text(`heroL${i}`, short, labelAt, inline ? 32 : 30, K.number, 'center', true);
             this._outline(label, 5);
-            const value = this._text(`statV${i}`, row.value, valueAt, 48, K.number, 'center', true);
+            const value = this._text(`heroV${i}`, row.value, valueAt, 48, K.number, 'center', true);
             value.fontFamily = SKIN.font.number;
             this._outline(value, 5);
             const amount = parseFloat(row.value); // 可能帶 *
@@ -884,7 +885,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         });
 
         // 28 設計單位＝手機 412 寬約 15px
-        if (view.capNote) this._outline(this._text('statCapNote', view.capNote, R.capNote, 28, K.number, 'center', true), 4);
+        if (view.capNote) this._outline(this._text('heroCapNote', view.capNote, R.capNote, 28, K.number, 'center', true), 4);
 
         this._tool('gear', R.gear, 'ic_gear', () => this._go('gear'));
         this._tool('stage', R.star, 'ic_rank', () => this._go('stage'));
@@ -1306,7 +1307,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const view = buildCareerView((ctx.general as { battleRecord?: BattleRecordLike }).battleRecord, t, ctx.currentSeasonId);
         const R = careerRects(body);
         this._text('careerLine', view.careerLine, R.line, 36, K.text, 'left', true);
-        this._text('careerRate', view.winRateText, R.rate, 32, K.gold, 'right', true);
+        this._text('careerRateP', view.winRateText, R.rate, 32, K.gold, 'right', true);
         this._bar(R.bar, view.winRate / 100);
         view.stats.forEach((stat, i) => this._fact(`career${i}`, stat, R.stats[i]));
         const tail = [{ label: t('career_season'), value: view.seasonLine }, { label: t('career_milestones'), value: view.milestonesLine }, { label: t('career_retire'), value: view.retireLine }];
