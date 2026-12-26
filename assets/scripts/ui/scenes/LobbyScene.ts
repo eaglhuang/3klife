@@ -745,7 +745,6 @@ export class LobbyScene extends Component {
     private _storageWire: LobbyStorageWire | null = null;
     private _originPick: OriginPickPage | null = null;
     private _epiphanyCard: EpiphanyCardPage | null = null;
-    private _epiphanyAsking = false;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -6891,7 +6890,6 @@ export class LobbyScene extends Component {
         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
-        else if (this._epiphanyAsking) ids.push('epiphany'); // 從決定要問到小卡掛好之間也算開著
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');
@@ -7070,7 +7068,9 @@ export class LobbyScene extends Component {
                 openingInProgress: this._isOpeningInProgress(),
                 flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
                     // 成長小事查詢中、換季彈窗兩步之間：畫面看似閒置，重載會丟掉記憶體裡的年報與典禮
-                    || this._seasonFlowPending || this._autoPopups !== null,
+                    || this._seasonFlowPending || this._autoPopups !== null
+                    // 頓悟小卡延遲出現中重載會把這次提議洗掉
+                    || this._epiphanyCard?.asking === true,
                 activeHostNames: names,
             });
             if (move !== 'rules') return move === 'switch';
@@ -8026,15 +8026,15 @@ export class LobbyScene extends Component {
         const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
         if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
         this._bringNodeToFront(this._epiphanyCard.node);
-        // 小卡延遲才出現；從問的那一刻到回答完都算開著，別的窗要排隊
-        this._epiphanyAsking = true;
-        return this._epiphanyCard.ask(offer).finally(() => { this._epiphanyAsking = false; });
+        return this._epiphanyCard.ask(offer);
     }
 
     /** 抓俘虜關閉時的頓悟提議：走大廳的窗排隊，不疊在別的窗上 */
     private _askVictoryEpiphanyIfPending(): void {
         const session = services().session;
         if (!this.node?.isValid || !session.victoryEpiphanyDue) return;
+        // 開場引導中不問，也不留到之後
+        if (this._isNewPlayer || this._isOpeningInProgress() || session.openingPhase !== null) { session.dropVictoryEpiphany(); return; }
         if (this._windows.hold('epiphany', () => this._askVictoryEpiphanyIfPending())) return;
         const gacha = this._localGachaService;
         const offer = session.takeVictoryEpiphany(gacha.getCurrencyAmount('gold'));

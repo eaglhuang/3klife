@@ -3,7 +3,7 @@
  */
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
-import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const foe = { id: 'foe-1', name: '敵將', cha: 50, luk: 50, int: 60, pol: 40 } as unknown as GeneralConfig;
@@ -43,6 +43,39 @@ export function createBlockedCaptureSuite(): TestSuite {
         const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
         assert.isTrue(lobby.includes("this._windows.hold('epiphany'"));
         assert.isTrue(lobby.includes("ids.push('epiphany')"));
+    });
+
+    suite.test('同一季問過就不再問（重進大廳也一樣），下一季再問', async () => {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore());
+        session.enrollGenerals(Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, name: `將${i}`, int: 50 } as unknown as GeneralConfig)));
+        await session.onBlockedCapture(foe);
+        assert.equals(500, session.takeVictoryEpiphany(9999)?.cost);
+        assert.equals(null, session.takeVictoryEpiphany(9999), '重進大廳再取：沒有第二張卡');
+        await session.onBlockedCapture(foe);
+        assert.isFalse(session.victoryEpiphanyDue, '同季第二勝');
+        await session.advanceSeason();
+        await session.onBlockedCapture(foe);
+        assert.equals(500, session.takeVictoryEpiphany(9999)?.cost, '下一季');
+    });
+
+    suite.test('黃金不夠沒問到不算問過；開場作廢後不補跳', async () => {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore());
+        session.enrollGenerals(Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, name: `將${i}`, int: 50 } as unknown as GeneralConfig)));
+        await session.onBlockedCapture(foe);
+        assert.equals(null, session.takeVictoryEpiphany(0));
+        await session.onBlockedCapture(foe);
+        session.dropVictoryEpiphany();
+        assert.equals(null, session.takeVictoryEpiphany(9999));
+        await session.onBlockedCapture(foe);
+        assert.isTrue(session.victoryEpiphanyDue);
+    });
+
+    suite.test('大廳接線：開場中先作廢再排隊', () => {
+        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+        const drop = lobby.indexOf("this._isNewPlayer || this._isOpeningInProgress() || session.openingPhase !== null) { session.dropVictoryEpiphany(); return; }");
+        assert.isTrue(drop >= 0 && drop < lobby.indexOf("this._windows.hold('epiphany'"));
     });
 
     suite.test('戰場接線：開關擋下時走替代路徑，且不進大牢', () => {

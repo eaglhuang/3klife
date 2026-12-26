@@ -5354,13 +5354,25 @@ export class GameSession implements AcademyRecordPort {
         );
         if (record === null) return null;
         // 放走頓悟改在這裡提議：回大廳後問一次（只記在記憶體，以家族識別分局）
-        this._victoryEpiphanyClan = this.clanUuid;
+        // 同一季最多問一次（問過就算，按「先不要」也算）
+        if (this._victoryEpiphanyAskedKey !== this._victoryEpiphanyKey()) this._victoryEpiphanyClan = this.clanUuid;
         const tallyName = this._grantDefeatTally(target.id);
         if (tallyName !== null && this._autoSave && this._save) await this.save();
         return { targetId: target.id, tallyName };
     }
 
     private _victoryEpiphanyClan: string | null = null;
+    /** 問過頓悟的「家族＋季」；只記在記憶體 */
+    private _victoryEpiphanyAskedKey: string | null = null;
+
+    private _victoryEpiphanyKey(): string {
+        return `${this.clanUuid}|${this._clock.state.totalSeasonsElapsed}`;
+    }
+
+    /** 開場引導中：這次提議作廢，不留到之後（沒問到不算問過） */
+    public dropVictoryEpiphany(): void {
+        this._victoryEpiphanyClan = null;
+    }
 
     public get victoryEpiphanyDue(): boolean {
         return this._victoryEpiphanyClan === this.clanUuid;
@@ -5370,7 +5382,9 @@ export class GameSession implements AcademyRecordPort {
     public takeVictoryEpiphany(gold: number): { cost: number } | null {
         if (!this.victoryEpiphanyDue) return null;
         this._victoryEpiphanyClan = null;
-        return this.releaseEpiphanyAvailable(gold) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
+        if (!this.releaseEpiphanyAvailable(gold)) return null;
+        this._victoryEpiphanyAskedKey = this._victoryEpiphanyKey();
+        return { cost: RELEASE_EPIPHANY_SUPPLY_COST };
     }
 
     /** 首次擊敗帶天生虎符的敵將就給那張虎符（不掛在任何人身上）；虎符庫已有同張不再給 */
