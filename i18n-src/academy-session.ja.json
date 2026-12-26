@@ -29,5 +29,9 @@
   "ui.academy.mood_turn.DOWN_PEN.line": "愛用の筆をなくした。気分が沈んだ",
   "ui.academy.flow.sess.rest_energy_only": "気分が普通なら体力のみ回復",
   "ui.academy.mobile.wide_leave": "中断",
-  "ui.academy.mobile.wide_leave_sub": "進行は保持"
+  "ui.academy.mobile.wide_leave_sub": "進行は保持",
+  "ui.academy.mobile.hand_picked": "選択 {0}/{1}",
+  "ui.academy.mobile.card_sky": "天の時",
+  "ui.academy.mobile.card_earth": "地の利",
+  "ui.academy.mobile.card_people": "人の和"
 }
