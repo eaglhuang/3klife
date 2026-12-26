@@ -350,5 +350,10 @@
   "ui.academy.flow.pendingcard.give_up": "新札破棄",
   "ui.academy.flow.pendingcard.give_up_confirm": "もう一度で破棄",
   "ui.academy.flow.pendingcard.cancel": "後で決める",
-  "ui.academy.flow.pendingcard.blocked": "新しい策論札が未処理です。手札で交換か破棄を。"
+  "ui.academy.flow.pendingcard.blocked": "新しい策論札が未処理です。手札で交換か破棄を。",
+  "ui.academy.mobile.start": "開始",
+  "ui.academy.mobile.lock_debate": "先に清談",
+  "ui.academy.mobile.lock_event": "先に事件",
+  "ui.academy.mobile.lock_graduated": "修了済み",
+  "ui.academy.mobile.preview_mentor": "教官 +{0}%"
 }

@@ -1,0 +1,40 @@
+{
+  "task": "academy-course-card-1226",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.start",
+      "zhTW": "開始",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "選中的課程卡右下小鈕；再按一次這張卡就開始上課。"
+    },
+    {
+      "key": "ui.academy.mobile.lock_debate",
+      "zhTW": "先清談",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "課程卡鎖住時的原因條：清談大會還沒完成。"
+    },
+    {
+      "key": "ui.academy.mobile.lock_event",
+      "zhTW": "先處理事件",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "課程卡鎖住時的原因條：學府事件還沒處理。"
+    },
+    {
+      "key": "ui.academy.mobile.lock_graduated",
+      "zhTW": "已結業",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "課程卡鎖住時的原因條與提示：本次修業已結業。"
+    },
+    {
+      "key": "ui.academy.mobile.preview_mentor",
+      "zhTW": "教官 +{0}%",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "橫拿課程卡下方預估列的教官加成；{0} 為百分比。"
+    }
+  ]
+}

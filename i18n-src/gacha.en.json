@@ -1,4 +1,10 @@
 {
   "gacha.lineage.undecided": "Lineage pool locked; rates TBD.",
-  "ui.gacha.wallet.more": "More"
+  "ui.gacha.wallet.more": "More",
+  "gacha.support.rates.combined.title": "With pity",
+  "gacha.support.rates.combined": "SSR with pity ~{0}%",
+  "gacha.support.rates.exchange.title": "Exchange",
+  "gacha.support.rates.exchange": "Every 200 pulls: pick 1 SSR, repeatable. Page not open yet",
+  "gacha.support.rates.oldpulls.title": "Past pulls",
+  "gacha.support.rates.oldpulls": "Only early logged pulls count, not later pre-update ones"
 }
