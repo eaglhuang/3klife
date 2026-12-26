@@ -214,7 +214,7 @@ async function run() {
         await record('after-reload', {});
         // 只比季別與資源；首年目標兩邊都看得到才比
         const bar = (s) => [...new Set(s.topBar.filter((t) => !t.startsWith('首年目標')))].sort().join();
-        result.reopen = { kept: bar(before) === bar(after) && (!before.goal || !after.goal || before.goal === after.goal), eventPopupLost: before.eventPopup && !after.eventPopup, before, after };
+        result.reopen = { kept: bar(before) === bar(after) && (!before.goal || !after.goal || before.goal === after.goal), before, after };
         result.completed = true;
     } catch (e) {
         result.failedAt = { step: stepName, message: e.message };
