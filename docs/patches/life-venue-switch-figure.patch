@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
-index c8fe1651a1..26643429fa 100644
+index 42edc960eb..2e2784d76d 100644
 --- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 +++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 @@ -550,8 +550,10 @@ interface PracticeSpot {
@@ -14,7 +14,7 @@ index c8fe1651a1..26643429fa 100644
  export class LifeProtoScene extends Component {
      private readonly cfg = streetJson as unknown as StreetConfig;
      private t: Translate = (k) => k;
-@@ -4162,6 +4164,24 @@ export class LifeProtoScene extends Component {
+@@ -4192,6 +4194,27 @@ export class LifeProtoScene extends Component {
          return true;
      }
  
@@ -27,19 +27,22 @@ index c8fe1651a1..26643429fa 100644
 +        if (from && Math.hypot(at.x - from.x, at.y - from.y) > TAP_SLOP) return false;
 +        const x = at.x - this.w / 2;
 +        const y = at.y - this.h / 2;
-+        // 卡與底部鈕蓋在小人上：那裡只關選單
-+        const blocked = [...this.venueCardObstacles(), ...(this.venueCardAt ? [this.venueCardAt.card] : [])];
++        // 卡、底部鈕與信封蓋在小人上：那裡只關選單
++        const blocked = [...this.venueCardObstacles(), ...(this.venueCardAt ? [this.venueCardAt.card] : []), ...(this.mailRect ? [this.mailRect] : [])];
 +        if (blocked.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)) return false;
-+        const hit = this.venueFigures?.pickAt(x, y);
++        // 頭像欄畫在小人上面，先查它；箭頭算按鈕
++        if (this.avatarColumn?.onArrow(x, y)) return false;
++        const avatar = this.avatarColumn?.pickAt(x, y);
++        const hit = avatar ?? this.venueFigures?.pickAt(x, y);
 +        if (!hit || hit === this.venueCard?.selectedId) return false;
-+        this.onVenueFigureTap(hit);
++        if (avatar) this.onAvatarTap(avatar); else this.onVenueFigureTap(hit);
 +        return true;
 +    }
 +
      /** 畫面下方的鈕（找人、城市地圖、我的作品、來打工、求助條） */
      private venueCardObstacles(): FindRect[] {
          const out: FindRect[] = [];
-@@ -4270,6 +4290,7 @@ export class LifeProtoScene extends Component {
+@@ -4300,6 +4323,7 @@ export class LifeProtoScene extends Component {
              obstacles: () => this.venueCardObstacles(),
              cardX: () => this.venueCardLeftX(),
              onCard: (at) => this.onVenueCard(at),
@@ -117,6 +120,43 @@ index b0cb378b86..d7f597a399 100644
      public get cardShown(): boolean {
          return !!this.card?.isValid;
      }
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts b/assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts
+index 908d39c48d..0ea53e8f8b 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts
+@@ -35,6 +35,7 @@ export class LifeVenueRosterRailView {
+     private slots: readonly RailRect[] = [];
+     private portrait = false;
+     private onTap: (id: string) => void = () => undefined;
++    private arrows: readonly RailRect[] = [];
+     private dead = false;
+ 
+     public constructor(parent: Node) {
+@@ -65,10 +66,24 @@ export class LifeVenueRosterRailView {
+         });
+         this.placeArrow(this.prev, lay.prev);
+         this.placeArrow(this.next, lay.next);
++        this.arrows = [lay.prev, lay.next].filter((r): r is RailRect => r !== null);
+         this.root.active = true;
+         this.refresh();
+     }
+ 
++    /** 這個位置是哪個人的頭像格（畫面中心為原點）；箭頭、空格、欄位收起時回 null */
++    public pickAt(x: number, y: number): string | null {
++        if (this.dead || !this.root.isValid || !this.root.active) return null;
++        const i = this.slots.findIndex((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
++        return i < 0 ? null : this.items[this.scroll.offset + i]?.id ?? null;
++    }
++
++    /** 這個位置是捲動箭頭 */
++    public onArrow(x: number, y: number): boolean {
++        if (this.dead || !this.root.isValid || !this.root.active) return false;
++        return this.arrows.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
++    }
++
+     public hide(): void {
+         if (this.root.isValid) this.root.active = false;
+         this.items = [];
 diff --git a/tests/LifeRadialOutside.test.ts b/tests/LifeRadialOutside.test.ts
 new file mode 100644
 index 0000000000..00f3f697e3
@@ -152,12 +192,50 @@ index 0000000000..00f3f697e3
 +
 +    return suite;
 +}
+diff --git a/tests/LifeVenueRosterPick.test.ts b/tests/LifeVenueRosterPick.test.ts
+new file mode 100644
+index 0000000000..64df60739f
+--- /dev/null
++++ b/tests/LifeVenueRosterPick.test.ts
+@@ -0,0 +1,32 @@
++/**
++ * LifeVenueRosterPick — 頭像欄用座標查是哪個人（選單底板蓋住頭像欄時換人用）
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LifeVenueRosterRailView } from '../assets/scripts/ui/life/cocos/LifeVenueRosterRailView';
++
++export function createLifeVenueRosterPickSuite(): TestSuite {
++    const suite = new TestSuite('LifeVenueRosterPick (頭像欄座標查人)');
++
++    suite.test('看捲動位置；格外、空格、收起時查不到', () => {
++        const pick = (LifeVenueRosterRailView.prototype as unknown as Record<string, (...a: unknown[]) => string | null>).pickAt;
++        const self = {
++            dead: false,
++            root: { isValid: true, active: true },
++            slots: [{ x: 0, y: 200, w: 100, h: 100 }, { x: 0, y: 80, w: 100, h: 100 }],
++            scroll: { offset: 1 },
++            items: [{ id: 'a' }, { id: 'b' }],
++        };
++        assert.equals('b', pick.call(self, 50, 250));
++        assert.equals(null, pick.call(self, 50, 130));
++        assert.equals(null, pick.call(self, 300, 250));
++        const arrow = (LifeVenueRosterRailView.prototype as unknown as Record<string, (...a: unknown[]) => boolean>).onArrow;
++        const withArrows = { ...self, arrows: [{ x: 0, y: 320, w: 100, h: 40 }] };
++        assert.isTrue(arrow.call(withArrows, 50, 340));
++        assert.isFalse(arrow.call(withArrows, 50, 250));
++        self.root.active = false;
++        assert.equals(null, pick.call(self, 50, 250));
++    });
++
++    return suite;
++}
 diff --git a/tests/LifeVenueSwitchFigure.test.ts b/tests/LifeVenueSwitchFigure.test.ts
 new file mode 100644
-index 0000000000..4ab70a8f8b
+index 0000000000..6e8f378ba2
 --- /dev/null
 +++ b/tests/LifeVenueSwitchFigure.test.ts
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,53 @@
 +/**
 + * LifeVenueSwitchFigure — 選中一人後點另一人直接換人；點空白、卡片、原本那位只關選單
 + * 由 run-cli.ts 自動蒐集 create*Suite()。
@@ -179,6 +257,10 @@ index 0000000000..4ab70a8f8b
 +            venueCard: { selectedId: 'A' },
 +            venueFigures: { pickAt: (x: number, y: number) => (y > 500 ? null : x < 0 ? 'A' : 'B') },
 +            onVenueFigureTap: (id: string) => opened.push(id),
++            // 左緣一格頭像 C，下面也疊著小人 A；右下是信封鈕，疊在 B 身上
++            avatarColumn: { pickAt: (x: number, y: number) => (x < -400 && y > 0 && y < 200 ? 'C' : null), onArrow: (x: number, y: number) => x < -400 && y >= 200 && y < 300 },
++            onAvatarTap: (id: string) => opened.push(`頭像${id}`),
++            mailRect: { x: 340, y: 100, w: 150, h: 150 },
 +            // 右上角疊在 B 身上的一顆鈕
 +            venueCardObstacles: () => [{ x: 340, y: 340, w: 200, h: 100 }],
 +        };
@@ -192,8 +274,14 @@ index 0000000000..4ab70a8f8b
 +        assert.equals('B', r.opened.join());
 +    });
 +
-+    suite.test('點空白、原本那位、狀態卡上、鈕上、拖曳後放開、不在店裡：不換人（只關選單）', () => {
-+        for (const r of [run(900, 1800), run(100, 900), run(900, 100), run(980, 1340), run(900, 900, true, 400), run(900, 900, false)]) {
++    suite.test('點頭像欄的人：一下就換，蓋在小人上時算頭像', () => {
++        const r = run(60, 1060);
++        assert.isTrue(r.handled);
++        assert.equals('頭像C', r.opened.join());
++    });
++
++    suite.test('點空白、原本那位、狀態卡上、鈕上、信封上、拖曳後放開、不在店裡：不換人（只關選單）', () => {
++        for (const r of [run(900, 1800), run(100, 900), run(900, 100), run(980, 1340), run(960, 1110), run(60, 1210), run(900, 900, true, 400), run(900, 900, false)]) {
 +            assert.isFalse(r.handled);
 +            assert.equals('', r.opened.join());
 +        }
