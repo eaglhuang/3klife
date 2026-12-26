@@ -21,7 +21,7 @@ import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
-import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
+import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
 import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
@@ -287,7 +287,7 @@ function lifeRowsOf(general: GeneralConfig): LifeSkillRow[] {
     const stats = lifeStatsOf(general);
     const exps: Record<string, number> = {};
     for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(general.id, s.id, stats);
-    return buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id));
+    return brewlessRows(general.id, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id)));
 }
 
 function lifeStatsOf(general: GeneralConfig): Record<string, number> {

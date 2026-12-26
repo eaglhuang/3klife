@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { isAdultId } from '../../../core/systems/AdultGate';
+import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -4936,6 +4936,13 @@ export class LifeProtoScene extends Component {
         });
     }
 
+    /** 練習入口按鈕名：在場代練的是未成年時，烹飪叫做菜 */
+    private spotLabel(spot: PracticeSpot): string {
+        const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
+        const id = present ? this.realIdOfActor(present.id) : this.pickStandInGeneral()?.id;
+        return id && isBrewBarred(id, spot.skillId) ? BREWLESS_SKILL_NAME : this.t(spot.labelKey);
+    }
+
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
     private onPracticeSpot(spot: PracticeSpot): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
@@ -4992,7 +4999,7 @@ export class LifeProtoScene extends Component {
         if (f.stableHere) buttons.push({ id: 'stable', kind: 'extra', label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
         // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
         if (f.sellHere) {
-            spots.forEach(({ spot }) => buttons.push({ id: `spot:${spot.skillId}`, kind: 'extra', label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) }));
+            spots.forEach(({ spot }) => buttons.push({ id: `spot:${spot.skillId}`, kind: 'extra', label: this.spotLabel(spot), onTap: () => this.onPracticeSpot(spot) }));
         }
         if (hasArt) buttons.push({ id: 'look', kind: 'look', label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
         buttons.push({ id: 'close', kind: 'close', label: this.t('life.street_shop.close') });
@@ -5049,7 +5056,7 @@ export class LifeProtoScene extends Component {
         // 沒有場景美術但有技能熱區的店（書肆、戲園、醫館…）：直接列出可做的事，點了開對應小遊戲，不再只顯示「尚未開張」
         const shopSpots = this.practiceSpots.map((p) => p.spot).filter((sp) => sp.sceneId === venueId);
         if (shopSpots.length > 0) {
-            const buttons = shopSpots.map((sp) => ({ label: this.t(sp.labelKey), onTap: () => this.onPracticeSpot(sp) }));
+            const buttons = shopSpots.map((sp) => ({ label: this.spotLabel(sp), onTap: () => this.onPracticeSpot(sp) }));
             buttons.push({ label: this.t('life.street_shop.close'), onTap: () => undefined });
             this.openInfoPanel(SHOP_PANEL, {
                 title: this.t(`life.scene.${venueId}`),
@@ -5388,7 +5395,7 @@ export class LifeProtoScene extends Component {
                 const req = this.workRequest(a, venueId);
                 const best = skills.slice().sort((x, y) => req.worker.levelOf(y) - req.worker.levelOf(x))[0] ?? '';
                 const def = DEFAULT_LIFE_CATALOG.skills.find((s) => s.id === best);
-                const skill = def ? this.tOrZh(def.nameKey ?? `life.skill.${best}`, def.name ?? best) : best;
+                const skill = isBrewBarred(req.worker.generalId, best) ? BREWLESS_SKILL_NAME : def ? this.tOrZh(def.nameKey ?? `life.skill.${best}`, def.name ?? best) : best;
                 const blocked = this.workDesk().blockOf(req);
                 return {
                     id: a.id, name: this.nameOf(a.id), head: this.headPickOf(a.id).path,
@@ -6380,11 +6387,14 @@ export class LifeProtoScene extends Component {
             clear: () => this.chatterClear(),
             speakerOf: (generalId) => this.actors.find((a) => a.arrived && a.sceneId === this.practiceSceneId && this.realIdOfActor(a.id) === generalId
                 && (this.figureShown.has(a.id) || (this.actorLayer.active && a.view.root.active)))?.id ?? null,
-            lineOf: (actorId, generalId) => sceneLineText({
-                sceneId: this.practiceSceneId,
-                personality: personalityFrom(this.rosterPersonalityOf(actorId)),
-                skillLevels: services().session.lifeSkills.levels(generalId),
-            }, (k) => this.t(k), Math.random),
+            lineOf: (actorId, generalId) => {
+                const text = sceneLineText({
+                    sceneId: this.practiceSceneId,
+                    personality: personalityFrom(this.rosterPersonalityOf(actorId)),
+                    skillLevels: services().session.lifeSkills.levels(generalId),
+                }, (k) => this.t(k), Math.random);
+                return isLineBlockedFor(generalId, text) ? null : text;
+            },
             say: (actorId, text, seconds, onTap) => {
                 const a = actorOf(actorId);
                 const inFigure = this.figureShown.has(actorId);

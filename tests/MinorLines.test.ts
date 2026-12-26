@@ -8,6 +8,9 @@ import { GeneralLineService } from '../assets/scripts/core/dialogue/GeneralLineS
 import { LobbyLineService } from '../assets/scripts/core/dialogue/LobbyLineService';
 import { stageTraitOf } from '../assets/scripts/core/fun/FunStageLines';
 import { GiftReactionService } from '../assets/scripts/core/dialogue/GiftReactionService';
+import { playWorkOutput } from '../assets/scripts/core/life/skillplay/PlayWorkOutput';
+import { LifeSkillLineService } from '../assets/scripts/core/dialogue/LifeSkillLineService';
+import { brewlessRows } from '../assets/scripts/ui/life/LifeSkillPresenter';
 import { classifyGrabDrop } from '../assets/scripts/ui/life/LifeGrabDrop';
 
 const DATA = join(process.cwd(), 'assets/resources');
@@ -115,6 +118,38 @@ export function createMinorLinesSuite(): TestSuite {
                 await asAge(30, () => { assert.isTrue(!!service.pick(id, 'tag_wine', 'loved')?.lineId.includes(':loved:')); });
             }
         }
+    });
+
+    suite.test('少年做菜不出酒：任何等級拿到的都是菜；成人照舊', async () => {
+        const made = (id: string, level: number): string => playWorkOutput('cooking_brew', { outcome: 'success', bonusRatio: 1 }, level, id)?.name ?? '';
+        for (let level = 0; level <= 6; level++) {
+            await asAge(15, () => { for (const id of YOUTH) assert.isTrue(!!made(id, level) && !/酒|釀/.test(made(id, level))); });
+        }
+        await asAge(30, () => { assert.equals('陳年佳釀', made('guan-yu', 6)); });
+    });
+
+    suite.test('少年做菜時的台詞不提釀酒、喝酒（四語）', async () => {
+        for (const locale of LOCALES) {
+            let seed = 0;
+            const service = new LifeSkillLineService({
+                loader: { load: async (path: string) => { try { return read(path); } catch { return null; } }, release: () => undefined },
+                generic: read('data/life-skill-lines-generic') as never,
+                locale: () => locale,
+                random: () => (seed = (seed + 0.137) % 1),
+            });
+            await service.enter('cooking_brew');
+            await asAge(15, () => {
+                for (const id of YOUTH) for (const kind of ['start', 'good', 'fail_or_idle'] as const) {
+                    for (let i = 0; i < 30; i++) assert.isTrue(!/酒|釀|酿|醸|\bwines?\b|\bbrew/i.test(service.lineFor(id, 'cooking_brew', kind)));
+                }
+            });
+        }
+    });
+
+    suite.test('少年的烹飪技能列叫做菜，其他技能與成人不變', async () => {
+        const rows = [{ skillId: 'cooking_brew' }, { skillId: 'fishing' }] as never;
+        await asAge(15, () => { assert.equals('做菜,', brewlessRows('guan-yu', rows).map((r) => r.nameText ?? '').join(',')); });
+        await asAge(30, () => { assert.equals(',', brewlessRows('guan-yu', rows).map((r) => r.nameText ?? '').join(',')); });
     });
 
     suite.test('少年拖不進酒館，茶館照常', () => {
