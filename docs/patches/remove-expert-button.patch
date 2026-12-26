@@ -1,0 +1,260 @@
+From d9edc83312f6529354c6d78354efd4988e9addcf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 07:19:40 +0000
+Subject: [PATCH] =?UTF-8?q?feat(ui):=20=E6=8B=BF=E6=8E=89=E3=80=8C?=
+ =?UTF-8?q?=E5=B0=88=E5=AE=B6=E3=80=8D=E9=88=95=EF=BC=8C=E5=AD=98=E6=AA=94?=
+ =?UTF-8?q?=E8=A3=A1=E9=96=8B=E9=81=8E=E5=B0=88=E5=AE=B6=E8=A6=96=E5=9C=96?=
+ =?UTF-8?q?=E7=9A=84=E4=BA=BA=E8=AE=80=E6=AA=94=E4=B8=80=E5=BE=8B=E7=95=B6?=
+ =?UTF-8?q?=E4=BD=9C=E9=97=9C=E9=96=89=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 武將詳情不再建立專家鈕，相關常數與切換流程移除
+- 讀檔時 expertView 視為 false；存檔欄位與 SAVE_VERSION 不變
+- 因子六角圖本身的顯示規則不變
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/GameSession.ts   |  3 +-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 47 ++++---------------
+ .../scripts/ui/scenes/lobby/LobbyConstants.ts | 11 +----
+ tests/ExpertView.test.ts                      |  6 ++-
+ tests/ExpertViewSlot1225.test.ts              | 22 ++++-----
+ tests/SaveReopenRoundtrip.test.ts             |  8 ++--
+ 6 files changed, 30 insertions(+), 67 deletions(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 14dae7559..99dadad0a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -11776,7 +11776,8 @@ export class GameSession implements AcademyRecordPort {
+         this._soulFragments = normalizeSoulFragmentLedger(snapshot.soulFragments);
+         this._clanTier = normalizeClanTier(snapshot.clanTier);
+         this._milestoneStage = normalizeMilestoneStage(snapshot.milestoneStage);
+-        this._expertView = snapshot.expertView === true;
++        // 專家鈕已拿掉（1227-a）：存檔裡開過的人一律當作關閉；欄位與存檔版本不動
++        this._expertView = false;
+         this._marriageProposal = normalizeMarriageProposal(snapshot.marriageProposal);
+         this._familySynergy = normalizeFamilySynergy(snapshot.familySynergy);
+         this._pedigreeProbes = normalizePedigreeProbes(snapshot.pedigreeProbes);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4b3c25bea..c874bd0a7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -513,7 +513,7 @@ import { attachCurrencyCheatPanel, detachCurrencyCheatPanel, detachRosterClearBu
+ import { DailyReportController } from '../core/DailyReportController';
+ import { dailySubsidyText } from '../core/DailySubsidyNotice';
+ import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
+-import { ds3SideActionPosition, ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
++import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
+ import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
+ import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
+ import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
+@@ -530,7 +530,7 @@ import { delegateSchedule } from '../../core/systems/AutoNurture';
+ import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRankingManager';
+ import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
+ 
+-import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, expertViewSlotIndex, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
++import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
+ import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
+ import { LobbyShopPanels } from './lobby/LobbyShopPanels';
+ import { LobbyWishOfferPanels } from './lobby/LobbyWishOfferPanels';
+@@ -10045,19 +10045,16 @@ export class LobbyScene extends Component {
+         const general = this._characterDs3General;
+         if (!hostNode || !general) return;
+         const stage = services().session.displayStage;
+-        this._refreshCharacterDs3ExpertView(hostNode); // 先建好，下面排版時直拿才收得掉
+         const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage, {
+             onBack: () => this._detailPanel?.requestClose(),
+             onFindPerson: () => {
+                 this._detailPanel?.hide();
+                 void openStreetFindPerson(this.node);
+             },
+-            // 直拿左區蓋滿畫面：原本疊在上面的六角圖與專家鈕只屬於右欄，一起收起來
++            // 直拿左區蓋滿畫面：原本疊在上面的六角圖只屬於右欄，一起收起來
+             onLayout: (portrait) => {
+-                for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
+-                    const node = hostNode.getChildByName(name);
+-                    if (node) node.active = !portrait && this._characterDs3ActiveTab === 'Bloodline';
+-                }
++                const hex = hostNode.getChildByName(FACTOR_HEX_NODE_NAME);
++                if (hex) hex.active = !portrait && this._characterDs3ActiveTab === 'Bloodline';
+             },
+         });
+         // 命分頁預設改畫傳承 7 格（取代舊 14 人樹；PROG-2-10688）
+@@ -10069,7 +10066,7 @@ export class LobbyScene extends Component {
+             generalId: general.id,
+             line: popupSpeakerLine('bloodline-tree', popupVoiceOf(general), key => services().i18n.t(key)),
+         }, BLOODLINE_SPEAKER_PLACEMENT);
+-        for (const name of [FACTOR_HEX_NODE_NAME, 'btnGeneralJournal', 'btnSoulInject', JOB_CHANGE_ENTRY_NODE_NAME, GALLERY_ENTRY_NODE_NAME, TOTAL_TP_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
++        for (const name of [FACTOR_HEX_NODE_NAME, 'btnGeneralJournal', 'btnSoulInject', JOB_CHANGE_ENTRY_NODE_NAME, GALLERY_ENTRY_NODE_NAME, TOTAL_TP_NODE_NAME]) {
+             hostNode.getChildByName(name)?.setSiblingIndex(hostNode.children.length - 1);
+         }
+         void panel.loadForGeneral(general.id);
+@@ -10079,29 +10076,6 @@ export class LobbyScene extends Component {
+         }
+     }
+ 
+-    private _refreshCharacterDs3ExpertView(hostNode: Node): void {
+-        const isNew = !hostNode.getChildByName(EXPERT_VIEW_NODE_NAME);
+-        const button = ensureDs3SideAction(hostNode, EXPERT_VIEW_NODE_NAME, '', CHARACTER_DS3_SIDE_ACTION_INDEX.expertView);
+-        if (isNew) button.node.on(Button.EventType.CLICK, () => { void this._toggleExpertView(); }, this);
+-        button.node.getChildByName('Label')!.getComponent(Label)!.string = services().session.expertView ? '專家：開' : '專家：關';
+-        this._placeExpertViewButton(hostNode, this._characterDs3ActiveTab === 'Bloodline');
+-    }
+-
+-    /** 專家鈕的格位：傳承頁用最下格，其他分頁維持原本第 4 格 */
+-    private _placeExpertViewButton(hostNode: Node, onBloodline: boolean): void {
+-        const node = hostNode.getChildByName(EXPERT_VIEW_NODE_NAME);
+-        if (!node) return;
+-        const slot = ds3SideActionPosition(expertViewSlotIndex(onBloodline));
+-        node.setPosition(slot.x, slot.y, 0);
+-    }
+-
+-    private async _toggleExpertView(): Promise<void> {
+-        const session = services().session;
+-        await session.setExpertView(!session.expertView);
+-        this._showToast(session.expertView ? EXPERT_VIEW_ON_LINE : EXPERT_VIEW_OFF_LINE);
+-        await this._detailPanel?.refreshDs3CurrentTab();
+-    }
+-
+     /** 子選單項目的畫面還沒就緒時，至少讓玩家知道不是壞掉（PROG-2-9121） */
+     private _showNotOpenYet(): void {
+         this._showToast(this._mountNotice.message((key) => services().i18n.t(key), LOBBY_ACTION_NOT_OPEN_TEXT));
+@@ -10131,12 +10105,9 @@ export class LobbyScene extends Component {
+         const onBloodline = this._characterDs3ActiveTab === 'Bloodline';
+         const tree = hostNode?.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME);
+         if (tree) tree.active = onBloodline;
+-        for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
+-            const node = hostNode?.getChildByName(name);
+-            if (node) node.active = onBloodline;
+-        }
+-        if (hostNode) this._placeExpertViewButton(hostNode, onBloodline);
+-        // 左區排版時會依直橫再收放上面兩個節點，所以放在它們之後
++        const hex = hostNode?.getChildByName(FACTOR_HEX_NODE_NAME);
++        if (hex) hex.active = onBloodline;
++        // 左區排版時會依直橫再收放上面的六角圖，所以放在它之後
+         if (onBloodline) this._refreshCharacterDs3BloodlineTree();
+         // 能力頁的左側側欄（武將日誌、版本圖鑑、禮物、調職、志願、總 TP…）在命分頁不屬於這一頁，收起來讓傳承／道場左欄撐滿
+         if (onBloodline !== this._ds3StatsSideHidden) {
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyConstants.ts b/assets/scripts/ui/scenes/lobby/LobbyConstants.ts
+index 211bd97ba..d1fe5dda2 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyConstants.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyConstants.ts
+@@ -33,22 +33,13 @@ export const FACTOR_HEX_POSITION = { x: 90, y: -260 };
+ 
+ /** 圖鑑入口的暫定位置（PROVISIONAL：畫面沒有預留節點，程式掛在 CharacterDs3Host 下，待 Codex 實機微調） */
+ export const GALLERY_ENTRY_NODE_NAME = 'GeneralVersionGalleryEntry';
+-export const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, expertView: 4, volunteer: 5, jobChange: 6, gift: 7 };
+-/** 傳承頁（血脈）只留專家鈕在動作欄：移到最下格（gift 格，傳承頁本來就收起），不壓左側第一排的前輩格（12/25 實機） */
+-export const EXPERT_VIEW_BLOODLINE_INDEX = CHARACTER_DS3_SIDE_ACTION_INDEX.gift;
+-/** 專家鈕在動作欄的格位：傳承頁用最下格，其他分頁維持第 4 格 */
+-export function expertViewSlotIndex(onBloodline: boolean): number {
+-    return onBloodline ? EXPERT_VIEW_BLOODLINE_INDEX : CHARACTER_DS3_SIDE_ACTION_INDEX.expertView;
+-}
++export const CHARACTER_DS3_SIDE_ACTION_INDEX = { journal: 0, soulInject: 1, gallery: 2, totalTp: 3, volunteer: 5, jobChange: 6, gift: 7 };
+ export const GIFT_ENTRY_NODE_NAME = 'btnGeneralGift';
+ export const JOB_CHANGE_ENTRY_NODE_NAME = 'btnGeneralJobChange';
+ export const VOLUNTEER_TASK_NODE_NAME = 'btnVolunteerTask';
+ /** 晉升導流頭頂「！」的樣式名（hall-stage-decor.json 的 markStyles） */
+ export const PROMOTION_MARK_STYLE = 'promotion';
+ export const JOURNAL_PEEK_NODE_NAME = 'JournalPeekBubble';
+-export const EXPERT_VIEW_NODE_NAME = 'btnExpertView';
+-export const EXPERT_VIEW_ON_LINE = '專家視圖已開啟：直接顯示完整族譜與數值，功能解鎖不變。';
+-export const EXPERT_VIEW_OFF_LINE = '專家視圖已關閉：依家族階段逐步揭露。';
+ export const TOTAL_TP_NODE_NAME = 'totalTpLabel';
+ 
+ export type GeneralDetailRuntimeTab = 'Overview' | 'Stats' | 'Tactics' | 'Bloodline' | 'Equip' | 'Aptitude';
+diff --git a/tests/ExpertView.test.ts b/tests/ExpertView.test.ts
+index 253f4f117..4fdb1149f 100644
+--- a/tests/ExpertView.test.ts
++++ b/tests/ExpertView.test.ts
+@@ -27,7 +27,7 @@ export function createExpertViewSuite(): TestSuite {
+         assert.equals(3, displayMilestoneStage(3, false));
+     });
+ 
+-    suite.test('Session：開關不改實際階段，存讀檔保留', async () => {
++    suite.test('Session：開關不改實際階段；重新讀檔一律當作關閉', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const makeSession = (): GameSession => {
+             const session = new GameSession();
+@@ -43,8 +43,10 @@ export function createExpertViewSuite(): TestSuite {
+ 
+         const restored = makeSession();
+         assert.isTrue(await restored.load());
+-        assert.isTrue(restored.expertView);
++        assert.isFalse(restored.expertView, '專家鈕拿掉後，存檔裡開過的人讀到就當作關閉');
++        assert.equals(1, restored.displayStage);
+         assert.equals(1, restored.milestoneStage);
++        assert.equals(undefined, restored.createSnapshot().expertView);
+ 
+         await session.setExpertView(false);
+         assert.equals(1, session.displayStage);
+diff --git a/tests/ExpertViewSlot1225.test.ts b/tests/ExpertViewSlot1225.test.ts
+index 5e0246774..120ba3de1 100644
+--- a/tests/ExpertViewSlot1225.test.ts
++++ b/tests/ExpertViewSlot1225.test.ts
+@@ -1,23 +1,19 @@
+ /**
+- * ExpertViewSlot1225.test.ts — 傳承頁的專家鈕不壓前輩格（12/25 實機：「專家：關」蓋住第一排字）
+- *
+- * 傳承頁只留專家鈕在動作欄，其餘側欄鈕都收起；專家鈕移到最下格（gift 格），其他分頁維持第 4 格。
++ * ExpertViewSlot1225.test.ts — 專家鈕整個拿掉（使用者裁定，1227-a）：畫面上沒有任何開啟專家視圖的入口
+  */
++import * as fs from 'fs';
++import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+-import { CHARACTER_DS3_SIDE_ACTION_INDEX, expertViewSlotIndex } from '../assets/scripts/ui/scenes/lobby/LobbyConstants';
+ 
+ export function createExpertViewSlotSuite(): TestSuite {
+     const suite = new TestSuite('ExpertViewSlot1225');
++    const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '../assets/scripts', rel), 'utf8');
+ 
+-    suite.test('非傳承分頁：專家鈕維持原本第 4 格', () => {
+-        assert.equals(CHARACTER_DS3_SIDE_ACTION_INDEX.expertView, expertViewSlotIndex(false));
+-        assert.equals(4, expertViewSlotIndex(false));
+-    });
+-
+-    suite.test('傳承分頁：專家鈕移到最下格（gift 格），不再是第 4 格', () => {
+-        assert.equals(CHARACTER_DS3_SIDE_ACTION_INDEX.gift, expertViewSlotIndex(true));
+-        assert.equals(7, expertViewSlotIndex(true));
+-        assert.equals(false, expertViewSlotIndex(true) === expertViewSlotIndex(false));
++    suite.test('大廳不再建立專家鈕，也沒有地方開啟專家視圖', () => {
++        const scene = read('ui/scenes/LobbyScene.ts');
++        for (const gone of ['EXPERT_VIEW', 'setExpertView', '_toggleExpertView', '專家：']) assert.notContains(scene, gone);
++        const constants = read('ui/scenes/lobby/LobbyConstants.ts');
++        for (const gone of ['EXPERT_VIEW', 'btnExpertView', 'expertViewSlotIndex']) assert.notContains(constants, gone);
+     });
+ 
+     return suite;
+diff --git a/tests/SaveReopenRoundtrip.test.ts b/tests/SaveReopenRoundtrip.test.ts
+index 7149dafb2..7e3ea97bc 100644
+--- a/tests/SaveReopenRoundtrip.test.ts
++++ b/tests/SaveReopenRoundtrip.test.ts
+@@ -108,8 +108,10 @@ export function createSaveReopenRoundtripSuite(): TestSuite {
+         assert.equals(3, again.roster.length);
+         const a = first.createSnapshot();
+         assert.equals('zhao-yun', a.leadGeneralId ?? '');
+-        assert.equals(true, a.expertView ?? false);
+-        assertSameProgress(a, again.createSnapshot());
++        // 專家視圖是唯一刻意不帶回來的：讀檔一律當作關閉
++        assert.isFalse(again.expertView);
++        const { expertView: _dropped, ...kept } = a;
++        assertSameProgress(kept as typeof a, again.createSnapshot());
+     });
+ 
+     suite.test('重開後再自動存檔、再重開：不會被空白新局蓋掉，進度繼續累積', async () => {
+@@ -131,7 +133,7 @@ export function createSaveReopenRoundtripSuite(): TestSuite {
+     suite.test('連續操作、寫入有快有慢：最後留下的是最新進度，不是先送出的舊進度', async () => {
+         const adapter = new SlowAdapter();
+         const first = open(adapter, [general('zhao-yun'), general('liu-bei')]);
+-        await Promise.all([first.markOpeningLetterSeen(), first.toggleFavorite('zhao-yun'), first.addItem(ITEM_WOOD, 3), first.toggleFavorite('liu-bei'), first.setExpertView(true)]);
++        await Promise.all([first.markOpeningLetterSeen(), first.toggleFavorite('zhao-yun'), first.addItem(ITEM_WOOD, 3), first.toggleFavorite('liu-bei'), first.addItem(ITEM_WOOD, 4)]);
+         await settle();
+         const again = open(adapter, []);
+         assert.isTrue(await again.load());
+-- 
+2.43.0
+
