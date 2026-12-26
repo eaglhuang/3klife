@@ -10095,14 +10095,28 @@ export class GameSession implements AcademyRecordPort {
         return { generalId: general.id, gain, prestige: this._clanPrestige, tier, tierUp: tier > before };
     }
 
+    /** 主將永久離場（亡故、退隱、被擒、投敵）就改由別人接任；沒人可換才清空。不用亂數、不另存欄位 */
     private _clearLeadIfGone(): boolean {
         const leadId = this._leadGeneralId;
         if (!leadId) return false;
         const lead = this._roster.getAll().find((g) => g.id === leadId) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
         if (lead && !lead.isMentorCard && !isGeneralDead(lead) && !isCaptive(lead)) return false;
-        this._leadGeneralId = null;
-        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, null);
+        const next = this._pickReplacementLead(leadId);
+        this._leadGeneralId = next?.id ?? null;
+        // 只在記憶體：跟其他戰報提示一起由戰後結算／換季提示顯示
+        if (next) this._tallyNotices.push({ key: 'ui.lobby.lead.replaced', args: [next.name ?? next.id] });
+        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, this._leadGeneralId);
         return true;
+    }
+
+    /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */
+    private _pickReplacementLead(goneId: string): GeneralConfig | null {
+        const gone = ['dead', 'captive', 'retired-mentor', 'not-graduated'];
+        const mercenaries = new Set(this._mercenaries.mercenaries.map((m) => m.uid));
+        const around = this._roster.getAll().filter((g) => g.id !== goneId && !mercenaries.has(g.id)
+            && !(g as GeneralConfig & { isMercenary?: boolean }).isMercenary
+            && !this.checkDeployable(g.id).reasons.some((reason) => gone.includes(reason)));
+        return pickStartingLead(around.filter((g) => this.checkDeployable(g.id).eligible)) ?? pickStartingLead(around);
     }
 
     /**

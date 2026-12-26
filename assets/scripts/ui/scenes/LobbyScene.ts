@@ -3078,7 +3078,7 @@ export class LobbyScene extends Component {
         // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
         const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
         const view = buildLobbyCityHubView({
-            leadName: session.roster.find((g) => g.id === leadId)?.name ?? null,
+            leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
             officerRank: officerDisplayOf(session.officerState).rankName,
             gold: wallet.gold,
             gems: wallet.gems,
@@ -6876,7 +6876,7 @@ export class LobbyScene extends Component {
         this._refreshHallMapOwners?.();
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
-        const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? '未定';
+        const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將');
         const rankName = officerDisplayOf(session.officerState).rankName || '鄉里義士';
         const hour = new Date().getHours();
         const isNight = this._hallThemeConfig

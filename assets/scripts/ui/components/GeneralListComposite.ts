@@ -188,7 +188,18 @@ export class GeneralListComposite extends CompositePanel {
     private _allGenerals: GeneralConfig[] = [];
     private readonly _retirementFlow = new RetirementFlowController({
         roster: () => services().session.roster,
-        retireGeneral: (id, options) => services().session.retireGeneral(id, options),
+        retireGeneral: async (id, options) => {
+            const session = services().session;
+            const lead = session.leadGeneralId;
+            const result = await session.retireGeneral(id, options);
+            // 退的是主將：當場告知換誰接任，不等到下次換季
+            if (session.leadGeneralId !== lead) {
+                for (const message of session.consumeTallyNotices((key, ...args) => services().i18n.t(key, ...args))) {
+                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
+                }
+            }
+            return result;
+        },
         hasEquippedGear: (id) => services().session.inventoryRecords.some((record) => record.Item_Type === 'OTHER' && record.equippedBy === id),
     });
     private _filterMode: GeneralFilterMode = 'all';
