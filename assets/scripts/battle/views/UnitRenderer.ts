@@ -98,6 +98,8 @@ import type { DuelStagePorts } from './DuelStage';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { HitShakeGate, resolveTroopHit, type ShakeTierName, type TroopHitSpec } from '../shared/BattleJuice';
+import { TROOP_HIT_DUST } from '../shared/MoveFeedback';
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
@@ -465,6 +467,7 @@ export class UnitRenderer extends Component {
   private readonly killSpFly = new KillSpFlyIn(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly castReactPending = new Map<string, { due: number; spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single']; kind: HitKind; lane: number; depth: number }>();
   private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  private readonly hitShakeGate = new HitShakeGate();
   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 戰法分組特效（PROG-2-10138）：火／水／風／回復／加速／鼓舞／控制，單一加色 Graphics、預算見 TacticVfxGroups */
   private readonly tacticVfx = new TacticVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
@@ -1240,11 +1243,13 @@ export class UnitRenderer extends Component {
     // PROG-2-10317：重擊（heavy）與護盾擋下（blocked）各有自己的頓格、閃白、擊退與火花，不再和普通擊長一樣
     const hitKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true, opts?.blocked === true);
     // 致命一擊不抖，但要被打退一截再倒下（以前原地站著就倒，少了力道）；退距取受擊的一半
-    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * knockbackMul(hitKind);
+    // 兵種手感（1227-b）：盾兵看受擊方，其餘看出手方
+    const troop = resolveTroopHit(_attackerId ? this.findUnitById(_attackerId)?.type : null, defenderUnit.type, hitKind, opts?.heavy === true);
+    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * (troop?.knockbackMul ?? knockbackMul(hitKind));
     const pushPx = plan.shake ? fullPushPx : (opts?.lethal ? fullPushPx * 0.5 : 0);
     const spineHit = this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
-    this.applyHitStop(defenderId, _attackerId, hitKind);
-    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction));
+    this.applyHitStop(defenderId, _attackerId, hitKind, troop?.hitStopSec);
+    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction), troop?.extra);
 
     this.recoilNode(defenderNode, defenderUnit.faction);
 
@@ -1260,25 +1265,30 @@ export class UnitRenderer extends Component {
         }
       });
     }
-    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true);
+    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true, troop?.shake);
   }
 
   /** 命中衝擊環＋輝光（PROG-2-10243）：以受擊者身體中心為圓心，大小隨命中種類；兩者都是加色單節點繪製。 */
-  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number): void {
+  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number, extra?: TroopHitSpec['extra']): void {
     try {
       const p = this.overlayPoint(defenderNode.worldPosition);
       if (!p) return;
       const y = p.y + HIT_BODY_Y;
-      this.juiceFx.playGlow(p.x, y, kind);
-      this.juiceFx.playRing(p.x, y, kind);
-      this.juiceFx.playSparks(p.x, y, kind, sparkDir);
+      // 打盾用擋下那組的小藍圈與藍白火花；箭只留小火花，不放衝擊環
+      const look: HitKind = extra === 'coldSparks' && kind === 'normal' ? 'guard' : kind;
+      this.juiceFx.playGlow(p.x, y, look);
+      if (extra !== 'sparksOnly' || kind !== 'normal') this.juiceFx.playRing(p.x, y, look);
+      this.juiceFx.playSparks(p.x, y, extra === 'sparksOnly' && kind === 'normal' ? 'guard' : look, sparkDir, extra === 'coldSparks');
+      // 腳下的塵土與落石（減少動態時發射器自己不生成碎屑與圈）
+      if (extra === 'dust' && !loadReduceMotionPref()) for (const puff of DEPLOY_LANDING_PUFFS) this.moveDust.emit(p.x + puff.dx, p.y, puff.driftFacing, TROOP_HIT_DUST, true);
+      if (extra === 'rocks') { this.moveDust.emitDebris(p.x, p.y, 'stone'); this.moveDust.emitImpactRing(p.x, p.y); }
     } catch (error) { console.warn('[UnitRenderer] 命中衝擊特效略過', error); }
   }
 
   /** 命中頓格（PROG-2-10239）：scope=pair 只停攻守雙方；scope=all 停全場骨架動畫（minGapSec 限流）。 */
-  private applyHitStop(defenderId: string, attackerId: string | null, kind: HitKind): void {
+  private applyHitStop(defenderId: string, attackerId: string | null, kind: HitKind, troopSec?: number): void {
     const cfg = getBattleJuice();
-    const sec = hitStopSecFor(kind, cfg);
+    const sec = troopSec ?? hitStopSecFor(kind, cfg);
     if (!(sec > 0)) return;
     if (cfg.hitStop.enabled && cfg.hitStop.scope === 'all' && battleHitStopGate.allow(juiceNowSec(), cfg.hitStop.minGapSec)) {
       this.spineUnits.hitStopAll(sec);
@@ -1307,9 +1317,9 @@ export class UnitRenderer extends Component {
   }
 
   /** 重擊／爆擊／奧義的畫面震動（輕中重三級，PROG-2-10239）；EffectSystem 內有重疊保護，連續重擊不會讓鏡頭漂移。 */
-  private playHitScreenShake(kind: HitKind, heavy: boolean): void {
-    const tier = shakeTierFor(kind, heavy);
-    if (!tier) return;
+  private playHitScreenShake(kind: HitKind, heavy: boolean, troopTier?: ShakeTierName | null): void {
+    const tier = troopTier === undefined ? shakeTierFor(kind, heavy) : troopTier;
+    if (!tier || !this.hitShakeGate.allow(juiceNowSec(), tier, getBattleJuice().troop.shakeMinGapSec)) return;
     try {
       services().effect.playHitCameraShake(tier);
     } catch (error) { console.warn('[UnitRenderer] 畫面震動略過', error); }

@@ -75,7 +75,27 @@ export interface AttackEase {
 /** 奧義 cut-in 結束後的「出手頓幀」（PROG-2-11xxx）：頓幀秒數夾在 min～max 之間，震動用 cameraShake 的 tier，閃白是全場白色淡出。 */
 export interface UltReleaseSpec { hitStopSec: number; minHitStopSec: number; maxHitStopSec: number; shake: ShakeTierName | null; flashSec: number; flashAlpha: number }
 
+/** 兵種受擊手感（1227-b）的一項；shield 看受擊方，其餘看出手方 */
+export interface TroopHitSpec {
+  knockbackMul: number;
+  /** 一般攻擊也要震的等級；null 沿用原本（不另外震） */
+  shake: ShakeTierName | null;
+  hitStopSec: number;
+  extra: 'none' | 'dust' | 'rocks' | 'coldSparks' | 'sparksOnly';
+}
+export type TroopHitKey = 'shield' | 'cavalry' | 'archer' | 'infantry' | 'pikeman' | 'engineer';
+export interface TroopHitConfig {
+  enabled: boolean;
+  /** 兵種倍率與爆擊／重擊相乘後的上限 */
+  maxKnockbackMul: number;
+  /** 多格同時命中，這段時間內畫面只震一次 */
+  shakeMinGapSec: number;
+  coldColor: Rgb;
+  table: Record<TroopHitKey, TroopHitSpec>;
+}
+
 export interface BattleJuiceConfig {
+  troop: TroopHitConfig;
   /** 走路起伏的窄螢幕放大（PROG-2-11073） */
   walkBob: { narrowMaxFrameWidthPx: number; narrowScale: number };
   hitStop: {
@@ -220,6 +240,17 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
     aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 60, streakSec: 0.24, streakHold: 0.4 },
     unitWidthPx: 90, diameterUnitMul: 0.6,
   },
+  troop: {
+    enabled: true, maxKnockbackMul: 2.2, shakeMinGapSec: 0.2, coldColor: [190, 220, 255],
+    table: {
+      shield: { knockbackMul: 0.2, shake: null, hitStopSec: 0.035, extra: 'coldSparks' },
+      cavalry: { knockbackMul: 1.8, shake: 'medium', hitStopSec: 0.065, extra: 'dust' },
+      archer: { knockbackMul: 0.5, shake: null, hitStopSec: 0.04, extra: 'sparksOnly' },
+      infantry: { knockbackMul: 1, shake: null, hitStopSec: 0.05, extra: 'none' },
+      pikeman: { knockbackMul: 1.2, shake: null, hitStopSec: 0.05, extra: 'none' },
+      engineer: { knockbackMul: 0.6, shake: 'medium', hitStopSec: 0.065, extra: 'rocks' },
+    },
+  },
   deathFx: {
     enabled: true, maxActive: 6, holdSec: 0.9, fadeSec: 0.55, color: [255, 236, 190],
     troop: { count: 7, riseSpeedPx: 70, spreadPx: 26, sec: 0.7, sizePx: 5, alpha: 0.9 },
@@ -332,6 +363,67 @@ const ultCastSpec = (v: unknown, fb: UltCastSpec): UltCastSpec => {
 };
 
 /** 讀 data/battle-juice.json；缺漏或格式錯誤的欄位逐項用預設值，不丟例外。 */
+const TROOP_EXTRAS: readonly TroopHitSpec['extra'][] = ['none', 'dust', 'rocks', 'coldSparks', 'sparksOnly'];
+function troopHitConfig(raw: unknown, d: TroopHitConfig): TroopHitConfig {
+  const r = isRec(raw) ? raw : {};
+  const t = isRec(r.table) ? r.table : {};
+  const spec = (key: TroopHitKey): TroopHitSpec => {
+    const v = isRec(t[key]) ? t[key] as Rec : {};
+    const f = d.table[key];
+    return {
+      knockbackMul: num(v.knockbackMul, 0, 3, f.knockbackMul),
+      shake: v.shake === null || v.shake === 'light' || v.shake === 'medium' || v.shake === 'heavy' ? v.shake : f.shake,
+      hitStopSec: num(v.hitStopSec, 0, 0.2, f.hitStopSec),
+      extra: TROOP_EXTRAS.find(x => x === v.extra) ?? f.extra,
+    };
+  };
+  return {
+    enabled: bool(r.enabled, d.enabled),
+    maxKnockbackMul: num(r.maxKnockbackMul, 0.5, 3, d.maxKnockbackMul),
+    shakeMinGapSec: num(r.shakeMinGapSec, 0, 1, d.shakeMinGapSec),
+    coldColor: rgb(r.coldColor, d.coldColor),
+    table: { shield: spec('shield'), cavalry: spec('cavalry'), archer: spec('archer'), infantry: spec('infantry'), pikeman: spec('pikeman'), engineer: spec('engineer') },
+  };
+}
+
+const SHAKE_RANK: Record<ShakeTierName, number> = { light: 1, medium: 2, heavy: 3 };
+export function strongerShake(a: ShakeTierName | null, b: ShakeTierName | null): ShakeTierName | null {
+  if (!a || !b) return a ?? b;
+  return SHAKE_RANK[a] >= SHAKE_RANK[b] ? a : b;
+}
+
+/** 這一下的兵種手感；醫兵、水軍、主將出手（查不到兵種）回 null，照原本 */
+export function resolveTroopHit(attackerType: string | null | undefined, defenderType: string | null | undefined,
+  kind: HitKind, heavy: boolean, cfg: BattleJuiceConfig = activeJuice):
+  { knockbackMul: number; shake: ShakeTierName | null; hitStopSec: number; extra: TroopHitSpec['extra'] } | null {
+  const t = cfg.troop;
+  if (!t.enabled) return null;
+  const key = defenderType === 'shield' ? 'shield' : attackerType as TroopHitKey;
+  // 盾兵打人沒有專屬手感：盾的那一項只給受擊方
+  const spec = key === 'shield' && defenderType !== 'shield' ? undefined : t.table[key];
+  if (!spec) return null;
+  const plain = kind === 'normal' || kind === 'guard';
+  const stop = plain && !heavy ? spec.hitStopSec : Math.max(spec.hitStopSec, hitStopSecFor(kind, cfg));
+  return {
+    knockbackMul: Math.min(t.maxKnockbackMul, knockbackMul(kind, cfg) * spec.knockbackMul),
+    shake: cfg.cameraShake.enabled ? strongerShake(shakeTierFor(kind, heavy, cfg), spec.shake) : shakeTierFor(kind, heavy, cfg),
+    hitStopSec: cfg.hitStop.enabled ? Math.min(stop, cfg.hitStop.maxSec) : hitStopSecFor(kind, cfg),
+    extra: spec.extra,
+  };
+}
+
+/** 同一時間多格命中只震一次；期間內只有更強的一下能再震 */
+export class HitShakeGate {
+  private at = -Infinity;
+  private rank = 0;
+  allow(nowSec: number, tier: ShakeTierName, gapSec: number): boolean {
+    if (nowSec - this.at < gapSec && SHAKE_RANK[tier] <= this.rank) return false;
+    this.at = nowSec;
+    this.rank = SHAKE_RANK[tier];
+    return true;
+  }
+}
+
 export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
   const d = DEFAULT_BATTLE_JUICE;
   const src = isRec(raw) ? raw : {};
@@ -409,6 +501,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate), heavy: sparkSpec(sp.heavy, d.sparks.heavy), guard: sparkSpec(sp.guard, d.sparks.guard),
       aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx), streakSec: num(sa.streakSec, 0.05, 0.6, d.sparks.aim.streakSec), streakHold: num(sa.streakHold, 0, 0.9, d.sparks.aim.streakHold) },
       unitWidthPx: num(sp.unitWidthPx, 20, 400, d.sparks.unitWidthPx), diameterUnitMul: num(sp.diameterUnitMul, 0.1, 3, d.sparks.diameterUnitMul) },
+    troop: troopHitConfig(src.troop, d.troop),
     deathFx: {
       enabled: bool(dx.enabled, d.deathFx.enabled), maxActive: Math.round(num(dx.maxActive, 1, 16, d.deathFx.maxActive)),
       holdSec: num(dx.holdSec, 0, 3, d.deathFx.holdSec), fadeSec: num(dx.fadeSec, 0.05, 3, d.deathFx.fadeSec), color: rgb(dx.color, d.deathFx.color),

@@ -127,10 +127,10 @@ export class BattleJuiceFx {
   }
 
   /** 飛濺火花：一次爆出 N 顆帶重力的小碎光（單一槽位，不逐顆配置物件）。dir 為被打飛的方向（+1 往右、-1 往左），火花往那邊噴成扇形。 */
-  public playSparks(x: number, y: number, kind: HitKind, dir = 1): boolean {
+  public playSparks(x: number, y: number, kind: HitKind, dir = 1, cold = false): boolean {
     const c = getBattleJuice().sparks;
     if (!c.enabled) return false;
-    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, Math.max(sparkSpecFor(kind).sec, c.aim.enabled ? c.aim.streakSec : 0), kind, c.maxActive)) return false;
+    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, Math.max(sparkSpecFor(kind).sec, c.aim.enabled ? c.aim.streakSec : 0), kind, c.maxActive, cold)) return false;
     juiceFxStats.sparks++;
     return true;
   }
@@ -512,7 +512,9 @@ export class BattleJuiceFx {
   private drawSparks(g: Graphics, s: Slot, u: number): void {
     const spec = sparkSpecFor(s.hit);
     const t = s.t;
-    const rc = burstColor(u, getBattleJuice().burstPalette, this.rgbTmp);
+    // 打在盾上的火花偏藍白（big 旗標在火花槽代表冷色）
+    let rc = burstColor(u, getBattleJuice().burstPalette, this.rgbTmp);
+    if (s.big) { const cold = getBattleJuice().troop.coldColor; rc = this.rgbTmp; rc[0] = cold[0]; rc[1] = cold[1]; rc[2] = cold[2]; }
     const alpha = 255 * spec.alpha * Math.pow(1 - u, 0.8);
     this.color.set(rc[0], rc[1], rc[2], alpha);
     g.fillColor = this.color;
