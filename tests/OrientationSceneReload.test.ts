@@ -224,6 +224,8 @@ export function createOrientationSceneReloadSuite(): TestSuite {
         await Promise.resolve(); await Promise.resolve();
         assert.equals('save', order.join(','));
         assert.isTrue(r.hasPending);
+        assert.isFalse(r.flushPending(), '重試間隔未到');
+        env.fire();
         ok = true;
         assert.isTrue(r.flushPending());
         await Promise.resolve(); await Promise.resolve();
