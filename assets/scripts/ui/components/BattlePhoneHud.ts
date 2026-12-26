@@ -77,7 +77,10 @@ const REUSED = [['BtnSpeed', 'speed'], ['BtnAuto', 'auto'], ['TacticsBtn', 'tact
 const IVORY = new Color(244, 236, 218, 255);
 const GOLD = new Color(244, 206, 96, 255);
 /** 奧義鈕文字列：高度以鈕半徑的比例算（負值在中心下方） */
-const ULT_TEXT_ROWS = [['UltLabel', -0.26], ['SpPctLabel', -0.6]] as const;
+const ULT_TEXT_ROWS = [['UltLabel', -0.52], ['SpPctLabel', -0.8]] as const;
+/** 奧義鈕上的頭像：直徑佔鈕的比例、中心往上移的量（以鈕直徑算） */
+const ULT_FACE_SCALE = 0.72;
+const ULT_FACE_LIFT = 0.12;
 const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
@@ -507,13 +510,16 @@ export class BattlePhoneHud extends Component {
         const lead = this._officers().find((v) => v.generalId === cmd.generalId);
         const ready = !!lead && lead.ready && !!lead.activeSkillName;
         const rect = frame.layout.buttons.ultimate;
-        this._face(face, frame, rect ? Math.min(rect.w, rect.h) : 80, cmd.generalId, ready);
+        const size = rect ? Math.min(rect.w, rect.h) : 80;
+        const half = (ult.getComponent(UITransform)?.height ?? 128) / 2;
+        face.setPosition(0, half * 2 * ULT_FACE_LIFT, 0);
+        this._face(face, frame, size * ULT_FACE_SCALE, cmd.generalId, ready);
         const op = face.getComponent(UIOpacity) ?? face.addComponent(UIOpacity);
         op.opacity = ready ? 255 : 200;
-        this._ultText(ult, face, ((rect ? Math.min(rect.w, rect.h) : 80) - 8) * frame.unitsPerPx);
+        this._ultText(ult, face, size * frame.unitsPerPx);
     }
 
-    /** 招名與精力移到鈕的下緣，讓主將的臉露出來；下半圈墊深色讓字看得清楚 */
+    /** 招名與精力壓在鈕的最下緣，讓主將的臉露出來；只墊下緣一小塊深色讓字看得清楚 */
     private _ultText(ult: Node, face: Node, d: number): void {
         const half = (ult.getComponent(UITransform)?.height ?? 128) / 2;
         for (const [name, y] of ULT_TEXT_ROWS) {
@@ -525,8 +531,8 @@ export class BattlePhoneHud extends Component {
         }
         const g = this._pen(this._child(face, 'TextShade'));
         g.node.setSiblingIndex(face.children.length - 1);
-        g.fillColor = new Color(8, 14, 30, 185);
-        g.arc(0, 0, d * 0.4, Math.PI + 0.05, Math.PI * 2 - 0.05, true);
+        g.fillColor = new Color(8, 14, 30, 200);
+        g.arc(0, -d * ULT_FACE_LIFT, d * 0.45, Math.PI + 0.42, Math.PI * 2 - 0.42, true);
         g.close();
         g.fill();
     }
