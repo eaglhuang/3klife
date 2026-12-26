@@ -8,7 +8,7 @@ import { uiNode, uiPx } from './UiKitNodes';
 export interface RunningItem { id: string; name: string; seasonsLeft: number }
 
 function t(key: string, fallback: string, ...args: (string | number)[]): string {
-    const got = services().i18n?.t(key, ...args);
+    const got = services().i18n?.t(key, ...args.map(String));
     return got && got !== key ? got : fallback.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
 }
 
