@@ -1,0 +1,458 @@
+diff --git a/assets/resources/data/hall-map/hall-weather.json b/assets/resources/data/hall-map/hall-weather.json
+index b2acb5b22..229c4b82a 100644
+--- a/assets/resources/data/hall-map/hall-weather.json
++++ b/assets/resources/data/hall-map/hall-weather.json
+@@ -2,11 +2,3 @@
+   "version": 1,
+-  "$note": "Lobby weather shown on screen only; battle weather still comes from battle-weather-season.json. Season keys follow GameClock.currentSeason (1 spring .. 4 winter). Weights are provisional.",
+-  "defaultProvince": "jing",
+-  "noSnowProvinces": ["jiao"],
+-  "seasons": {
+-    "1": { "clear": 50, "cloudy": 15, "rain": 22, "fog": 13 },
+-    "2": { "clear": 55, "cloudy": 15, "rain": 30 },
+-    "3": { "clear": 55, "cloudy": 25, "rain": 10, "fog": 10 },
+-    "4": { "clear": 45, "cloudy": 25, "snow": 22, "rain": 3, "fog": 5 }
+-  },
++  "$note": "Weather particle visuals. The weather itself comes from data/world-weather.v1.json.",
+   "effects": {
+diff --git a/assets/scripts/core/systems/HallWeather.ts b/assets/scripts/core/systems/HallWeather.ts
+index 848c437c1..5c521fb9b 100644
+--- a/assets/scripts/core/systems/HallWeather.ts
++++ b/assets/scripts/core/systems/HallWeather.ts
+@@ -2,10 +2,7 @@
+ /**
+- * HallWeather - on-screen lobby weather and sunbeam geometry (pure logic, no cc).
++ * HallWeather - lobby sky kinds and sunbeam geometry (pure logic, no cc).
+  *
+- * Weather is a fixed hash of province + season + date, nothing is saved.
+- * It is for visuals only: battle weather keeps its own table and roll (BattleWeatherRoll).
++ * The weather itself comes from the shared table (ui/life/LifeSkyWeather).
+  */
+-import weatherData from '../../../resources/data/hall-map/hall-weather.json';
+-import { createSeededRng, hashWeatherSeed } from './BattleWeatherRoll';
+-import type { TintProvince, TintWeather } from './SceneTint';
++import type { TintWeather } from './SceneTint';
+ 
+@@ -13,19 +10,2 @@ export type HallWeather = TintWeather;
+ 
+-export interface HallWeatherConfig {
+-    readonly defaultProvince: string;
+-    /** Provinces where the snow weight is added to cloudy instead. */
+-    readonly noSnowProvinces: readonly string[];
+-    readonly seasons: Readonly<Record<string, Readonly<Partial<Record<HallWeather, number>>>>>;
+-}
+-
+-export const HALL_WEATHER_CONFIG: HallWeatherConfig = weatherData;
+-
+-const PROVINCES: readonly TintProvince[] = ['sili', 'yu', 'yan', 'xu', 'qing', 'ji', 'you', 'bing', 'liang', 'jing', 'yang', 'yi', 'jiao'];
+-const WEATHERS: readonly HallWeather[] = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
+-
+-/** Province of the player's home city (GameSession.playerHallMapSeat); unknown ids fall back. */
+-export function hallWeatherProvince(seatId: string | null | undefined, config: HallWeatherConfig = HALL_WEATHER_CONFIG): TintProvince {
+-    return PROVINCES.find((p) => p === seatId) ?? PROVINCES.find((p) => p === config.defaultProvince) ?? 'jing';
+-}
+-
+ /** Local calendar day, for example 2026-12-24. */
+@@ -36,24 +16,2 @@ export function hallWeatherDateKey(date: Date): string {
+ 
+-export function deriveHallWeather(
+-    input: { province: TintProvince; seasonIndex: number; dateKey: string },
+-    config: HallWeatherConfig = HALL_WEATHER_CONFIG,
+-): HallWeather {
+-    const weights = config.seasons[String(input.seasonIndex)];
+-    if (!weights) return 'clear';
+-    const noSnow = config.noSnowProvinces.indexOf(input.province) >= 0;
+-    const weightOf = (w: HallWeather): number => {
+-        if (noSnow && w === 'snow') return 0;
+-        const own = weights[w] ?? 0;
+-        return noSnow && w === 'cloudy' ? own + (weights.snow ?? 0) : own;
+-    };
+-    const total = WEATHERS.reduce((sum, w) => sum + weightOf(w), 0);
+-    if (total <= 0) return 'clear';
+-    let pick = createSeededRng(hashWeatherSeed(`hall|${input.province}|${input.seasonIndex}|${input.dateKey}`))() * total;
+-    for (const w of WEATHERS) {
+-        pick -= weightOf(w);
+-        if (pick < 0) return w;
+-    }
+-    return 'clear';
+-}
+-
+ export type SunBeamTier = 'full' | 'lite' | 'off';
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index c15694b26..2756219d5 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -37,4 +37,4 @@ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+-import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+-import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
++import { skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
++import type { MapWeatherState } from '../life/LifeSkyWeather';
+ import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+@@ -626,3 +626,3 @@ export class LobbyHallScreenBinder {
+ 
+-    /** Screen-only weather for the home-city province: sunbeams on clear days, plus particles. */
++    /** Shared weather of the home-city province: sunbeams on clear days, plus particles. */
+     private _refreshWeather(seasonIndex: number, daypart: 'day' | 'night'): void {
+@@ -631,12 +631,9 @@ export class LobbyHallScreenBinder {
+         if (designRays) designRays.active = false;
+-        let seat: string | null = null;
++        let state: MapWeatherState = { seasonIndex, seatId: null };
+         try {
+-            seat = services().session.playerHallMapSeat;
++            state = { ...skyStateOfSession(services().session), seasonIndex };
+         } catch {
+-            /* session not ready: use the default province */
++            /* session not ready: default region */
+         }
+-        const dateKey = hallWeatherDateKey(new Date());
+-        const weather = deriveHallWeather({ province: hallWeatherProvince(seat), seasonIndex, dateKey });
+-        const forced = parseForcedWeather(typeof location === 'undefined' ? null : location.search);
+-        const plan = resolveAmbientPlan({ weather, seasonIndex, dateKey, forced });
++        const plan = skyWeather(state, new Date(), typeof location === 'undefined' ? null : location.search);
+         const size = view.getVisibleSize();
+diff --git a/assets/scripts/ui/life/LifeSkyWeather.ts b/assets/scripts/ui/life/LifeSkyWeather.ts
+new file mode 100644
+index 000000000..77b490dc1
+--- /dev/null
++++ b/assets/scripts/ui/life/LifeSkyWeather.ts
+@@ -0,0 +1,88 @@
++/**
++ * LifeSkyWeather — 大廳、大街、分區、出巡此刻看到的天氣（純邏輯，不依賴 cc）
++ *
++ * 讀全遊戲同一份（core/systems/WorldWeather）：出身地州別＋遊戲年、季＋共用的日。
++ * 節慶日指定晴天或櫻花；網址 ?weather= 是測試用，蓋過一切。四個畫面都走 skyWeather。
++ */
++import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
++import type { AmbientForced, AmbientKind } from '../../core/systems/AmbientWeatherFx';
++import { hallWeatherDateKey } from '../../core/systems/HallWeather';
++import type { HallWeather } from '../../core/systems/HallWeather';
++import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable } from '../../core/systems/WorldWeather';
++import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
++import { SLOTS_PER_DAY } from '../../core/life/LifeClock';
++import { pilotStartDayOffset } from '../../core/life/LifeRoutinePilot';
++import { seasonKeyOf } from '../../core/life/LifeSkillPracticeQuota';
++import { Weather } from '../../shared/CommonEnums';
++import worldWeatherJson from '../../../resources/data/world-weather.v1.json';
++import streetJson from '../../../resources/data/life-proto-street.json';
++import { FESTIVAL_WEATHER, lifeFestivalOf } from './LifeFestival';
++
++export interface MapWeatherState {
++    /** 遊戲季節 1~4 */
++    readonly seasonIndex: number;
++    /** 出身地（GameSession.playerHallMapSeat） */
++    readonly seatId: string | null;
++    /** 遊戲年份；有給才算節慶 */
++    readonly gameYear?: number;
++    /** 本季內時段序號；不給當作季初 */
++    readonly slotSeq?: number;
++}
++
++export interface SkyWeather {
++    /** 顯示名稱用 */
++    readonly weather: Weather;
++    /** 日光等天空層用 */
++    readonly sky: HallWeather;
++    readonly effects: readonly AmbientKind[];
++}
++
++const WORLD_TABLE = validateWorldWeatherTable(worldWeatherJson as unknown as WorldWeatherTable);
++
++const FORCED_WEATHER: Readonly<Partial<Record<AmbientForced, Weather>>> = {
++    clear: Weather.Clear, rain: Weather.Rain, lightning: Weather.Thunder, snow: Weather.Snow, fog: Weather.Fog,
++};
++
++function skyOf(weather: Weather): HallWeather {
++    if (isRainyWeather(weather)) return 'rain';
++    if (weather === Weather.Snow) return 'snow';
++    if (weather === Weather.Fog) return 'fog';
++    return weather === Weather.Sandstorm ? 'cloudy' : 'clear';
++}
++
++export function skyWeather(state: MapWeatherState, now: Date, search: string | null): SkyWeather {
++    const dateKey = hallWeatherDateKey(now);
++    const { seasonIndex, seatId } = state;
++    const forced = parseForcedWeather(search);
++    const shared = currentWorldWeather(WORLD_TABLE, { regionId: seatId ?? '', year: state.gameYear ?? 1, season: seasonIndex }, now.getTime()).weather;
++    if (forced !== null) {
++        const plan = resolveAmbientPlan({ weather: skyOf(shared), seasonIndex, dateKey, forced });
++        return { weather: FORCED_WEATHER[forced] ?? shared, sky: plan.sky, effects: plan.effects };
++    }
++    const festival = state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now, state.slotSeq ?? 0) : null;
++    if (festival) return { weather: Weather.Clear, sky: 'clear', effects: FESTIVAL_WEATHER[festival] };
++    const sky = skyOf(shared);
++    let effects: readonly AmbientKind[];
++    if (sky === 'rain') effects = shared === Weather.Thunder ? ['rain', 'lightning'] : ['rain'];
++    else if (sky === 'snow' || sky === 'fog') effects = [sky];
++    // 晴、大風、風沙沒有自己的粒子：照季節放花瓣或楓葉
++    else effects = resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey }).effects;
++    return { weather: shared, sky, effects };
++}
++
++export interface SkySession {
++    readonly playerHallMapSeat: string | null;
++    readonly gameTime: { readonly currentYear: number; readonly currentSeason: number };
++    readonly lifeWorkQuota: Parameters<typeof pilotStartDayOffset>[0];
++}
++
++/** 大街以外的畫面（大廳、出巡）用：時段取大街進場的起始時段 */
++export function skyStateOfSession(session: SkySession): MapWeatherState {
++    const { currentYear, currentSeason } = session.gameTime;
++    return {
++        seasonIndex: currentSeason,
++        seatId: session.playerHallMapSeat,
++        gameYear: currentYear,
++        slotSeq: streetJson.clock.startSlotSeq + pilotStartDayOffset(session.lifeWorkQuota, seasonKeyOf(currentYear, currentSeason)) * SLOTS_PER_DAY,
++    };
++}
+diff --git a/assets/scripts/ui/life/LifeSkyWeather.ts.meta b/assets/scripts/ui/life/LifeSkyWeather.ts.meta
+new file mode 100644
+index 000000000..852ff122d
+--- /dev/null
++++ b/assets/scripts/ui/life/LifeSkyWeather.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "46f124fe-2310-4efd-b097-c1b8a98cadfc",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeMapWeather.ts b/assets/scripts/ui/life/cocos/LifeMapWeather.ts
+index 68c498895..c40313646 100644
+--- a/assets/scripts/ui/life/cocos/LifeMapWeather.ts
++++ b/assets/scripts/ui/life/cocos/LifeMapWeather.ts
+@@ -3,3 +3,3 @@
+  *
+- * 天氣讀全遊戲同一份（core/systems/WorldWeather）：出身地州別＋遊戲年、季＋共用的日；網址 ?weather= 可指定。
++ * 天氣取自 ui/life/LifeSkyWeather（大廳、大街、分區、出巡同一份）。
+  * 節點掛在呼叫端的內容層底下，換頁重畫時跟著整層拆掉。
+@@ -7,40 +7,12 @@
+ import { Node } from 'cc';
+-import { parseForcedWeather, resolveAmbientPlan } from '../../../core/systems/AmbientWeatherFx';
+ import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
+-import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
+-import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable } from '../../../core/systems/WorldWeather';
+-import type { WorldWeatherTable } from '../../../core/systems/WorldWeather';
+-import { Weather } from '../../../shared/CommonEnums';
+-import worldWeatherJson from '../../../../resources/data/world-weather.v1.json';
+ import { AmbientWeatherLayer } from '../../components/AmbientWeatherLayer';
+-import { FESTIVAL_WEATHER, lifeFestivalOf } from '../LifeFestival';
++import { skyWeather } from '../LifeSkyWeather';
++import type { MapWeatherState } from '../LifeSkyWeather';
+ import { newUiNode } from './LifeUiKit';
+ 
+-export interface MapWeatherState {
+-    /** 遊戲季節 1~4 */
+-    readonly seasonIndex: number;
+-    /** 出身地（GameSession.playerHallMapSeat） */
+-    readonly seatId: string | null;
+-    /** 遊戲年份；有給才算節慶 */
+-    readonly gameYear?: number;
+-    /** 本季內時段序號；不給當作季初 */
+-    readonly slotSeq?: number;
+-}
+-
+-const WORLD_TABLE = validateWorldWeatherTable(worldWeatherJson as unknown as WorldWeatherTable);
++export type { MapWeatherState };
+ 
+ export function mapWeatherEffects(state: MapWeatherState, now: Date, search: string | null): readonly AmbientKind[] {
+-    const dateKey = hallWeatherDateKey(now);
+-    const { seasonIndex, seatId } = state;
+-    const forced = parseForcedWeather(search);
+-    // 節慶天氣最高優先（網址 ?weather= 是測試用，仍可蓋過）
+-    const festival = forced === null && state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now, state.slotSeq ?? 0) : null;
+-    if (festival) return FESTIVAL_WEATHER[festival];
+-    if (forced !== null) return resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey, forced }).effects;
+-    const { weather } = currentWorldWeather(WORLD_TABLE, { regionId: seatId ?? '', year: state.gameYear ?? 1, season: seasonIndex }, now.getTime());
+-    if (isRainyWeather(weather)) return weather === Weather.Thunder ? ['rain', 'lightning'] : ['rain'];
+-    if (weather === Weather.Snow) return ['snow'];
+-    if (weather === Weather.Fog) return ['fog'];
+-    // 晴、大風、風沙沒有自己的粒子：照季節放花瓣或楓葉
+-    return resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey }).effects;
++    return skyWeather(state, now, search).effects;
+ }
+diff --git a/assets/scripts/ui/outing/OutingFlow.ts b/assets/scripts/ui/outing/OutingFlow.ts
+index 2078916e4..778a24fb6 100644
+--- a/assets/scripts/ui/outing/OutingFlow.ts
++++ b/assets/scripts/ui/outing/OutingFlow.ts
+@@ -28,4 +28,5 @@ import type { MissionIcon } from '../mission/MissionIconModel';
+ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+-import { resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+-import type { HallWeather } from '../../core/systems/HallWeather';
++import { skyStateOfSession, skyWeather, type SkyWeather } from '../life/LifeSkyWeather';
++import { WEATHER_LABEL } from '../../shared/BattleEntryParams';
++import { Weather } from '../../shared/CommonEnums';
+ 
+@@ -49,13 +50,2 @@ const OUTING_REWARD_ICONS: readonly MissionIcon[] = ['fame', 'grain', 'chestMedi
+ 
+-/** 天氣只換氣氛文字，不影響成功率與獎勵 */
+-const WEATHERS = ['clear', 'breeze', 'drizzle', 'fog', 'snow'] as const;
+-type Weather = typeof WEATHERS[number];
+-const WEATHER_FALLBACK: Record<Weather, string> = { clear: '晴', breeze: '微風', drizzle: '細雨', fog: '薄霧', snow: '小雪' };
+-
+-/** 天氣由種子抽：同一季、同一存檔永遠同一種 */
+-export function weatherOf(seed: string): Weather {
+-    const r = seededRandom(hashSeed(`${seed}#weather`))();
+-    return WEATHERS[Math.min(WEATHERS.length - 1, Math.floor(r * WEATHERS.length))];
+-}
+-
+ /** 取翻譯並填入 {0}、{1}…（只做佔位替換，不拼句子） */
+@@ -129,3 +119,2 @@ export class OutingFlow {
+     private _ambient: Node | null = null;
+-    private _seasonIndex = 1;
+     /** 總結頁按下「看獎勵」時呼叫：大廳顯示統一領獎畫面（如有），回傳這趟實得的領獎呈現 */
+@@ -161,7 +150,4 @@ export class OutingFlow {
+ 
+-    /** 季節序號（1 春 .. 4 冬，與 GameClock.currentSeason 同義） */
+-    public setSeasonIndex(index: number): void { this._seasonIndex = index; }
+-
+     /** 依出巡天氣切換螢幕天氣視覺；沒有層就建一個（放在面板下面） */
+-    private _syncAmbient(kind: Weather): void {
++    private _syncAmbient(): void {
+         if (!this._ambient) {
+@@ -174,5 +160,3 @@ export class OutingFlow {
+         }
+-        const sky: HallWeather = kind === 'clear' || kind === 'breeze' ? (kind === 'clear' ? 'clear' : 'cloudy')
+-            : kind === 'drizzle' ? 'rain' : kind;
+-        const plan = resolveAmbientPlan({ weather: sky, seasonIndex: this._seasonIndex, dateKey: this._seasonSeed + '#' + this._saveSeed });
++        const plan = this._sky();
+         const size = this._ambient.getComponent(UITransform)?.contentSize;
+@@ -181,4 +165,5 @@ export class OutingFlow {
+ 
+-    private _weatherKind(): Weather {
+-        return weatherOf(this._seasonSeed + '#' + this._saveSeed);
++    /** 與大廳、大街同一份天氣；只影響氣氛文字與畫面，不影響成功率與獎勵 */
++    private _sky(): SkyWeather {
++        return skyWeather(skyStateOfSession(services().session), new Date(), typeof location === 'undefined' ? null : location.search);
+     }
+@@ -241,3 +226,3 @@ export class OutingFlow {
+         this._last = () => this._showBoard();
+-        this._syncAmbient(this._weatherKind());
++        this._syncAmbient();
+         if (this._roster.length === 0) {
+@@ -266,4 +251,5 @@ export class OutingFlow {
+     private _weatherName(): string {
+-        const k = weatherOf(this._seasonSeed + '#' + this._saveSeed);
+-        return tr(`ui.outing.weather.${k}`, WEATHER_FALLBACK[k]);
++        const { weather } = this._sky();
++        const key = weather === Weather.Clear ? 'clear' : weather === Weather.Rain ? 'rain' : weather.toLowerCase();
++        return tr(`battle.weather.${key}`, WEATHER_LABEL[weather]);
+     }
+@@ -309,3 +295,3 @@ export class OutingFlow {
+         this._last = () => this._showCard(session, place);
+-        this._syncAmbient(this._weatherKind());
++        this._syncAmbient();
+         if (session.finished) { this._showResult(session.result()); return; }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 1ab98f5d7..fae485bc6 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2855,3 +2855,2 @@ export class LobbyScene extends Component {
+             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
+-        this._outingFlow.setSeasonIndex(services().session.gameTime.currentSeason);
+         this._outingFlow.setBoxClaimed((seed) => services().session.hasOutingBoxGrant(seed));
+diff --git a/tests/HallWeather.test.ts b/tests/HallWeather.test.ts
+index 1fa38ec3e..61fe4c729 100644
+--- a/tests/HallWeather.test.ts
++++ b/tests/HallWeather.test.ts
+@@ -1,3 +1,3 @@
+ /**
+- * HallWeather.test.ts - screen-only lobby weather and sunbeam tiers.
++ * HallWeather.test.ts - lobby sunbeam tiers and date key.
+  */
+@@ -6,5 +6,3 @@ import {
+     buildSunBeams,
+-    deriveHallWeather,
+     hallWeatherDateKey,
+-    hallWeatherProvince,
+     NEW_FRAME_GUARD,
+@@ -16,6 +14,2 @@ import {
+ 
+-function dayKeys(count: number): string[] {
+-    return Array.from({ length: count }, (_, i) => hallWeatherDateKey(new Date(2026, 0, 1 + i)));
+-}
+-
+ export function createHallWeatherSuite(): TestSuite {
+@@ -23,6 +17,3 @@ export function createHallWeatherSuite(): TestSuite {
+ 
+-    suite.test('province comes from the home-city seat with a fallback', () => {
+-        assert.equals('you', hallWeatherProvince('you'));
+-        assert.equals('jing', hallWeatherProvince('nowhere'));
+-        assert.equals('jing', hallWeatherProvince(null));
++    suite.test('date key is the local calendar day', () => {
+         assert.equals('2026-01-05', hallWeatherDateKey(new Date(2026, 0, 5)));
+@@ -30,17 +21,2 @@ export function createHallWeatherSuite(): TestSuite {
+ 
+-    suite.test('same province, season and date give the same weather', () => {
+-        const input = { province: 'yu', seasonIndex: 3, dateKey: '2026-12-24' } as const;
+-        assert.equals(deriveHallWeather(input), deriveHallWeather(input));
+-        assert.equals('clear', deriveHallWeather({ ...input, seasonIndex: 9 }));
+-    });
+-
+-    suite.test('cloudy exists; snow only in winter and never in jiao', () => {
+-        const all = (province: 'you' | 'jiao', seasonIndex: number) =>
+-            dayKeys(400).map((dateKey) => deriveHallWeather({ province, seasonIndex, dateKey }));
+-        assert.isTrue(all('you', 4).includes('snow'), 'winter snow');
+-        assert.isTrue(all('you', 4).includes('cloudy'), 'cloudy');
+-        for (const season of [1, 2, 3]) assert.isFalse(all('you', season).includes('snow'), `season ${season}`);
+-        assert.isFalse(all('jiao', 4).includes('snow'), 'jiao');
+-    });
+-
+     suite.test('beams only on clear days, reduced on mobile, off on weak phones', () => {
+diff --git a/tests/SkyWeatherFourPlaces.test.ts b/tests/SkyWeatherFourPlaces.test.ts
+new file mode 100644
+index 000000000..8d9bfd90b
+--- /dev/null
++++ b/tests/SkyWeatherFourPlaces.test.ts
+@@ -0,0 +1,48 @@
++/**
++ * SkyWeatherFourPlaces.test.ts — 大廳、大街、分區、出巡同一天同一州看到同一種天氣
++ */
++import { assert, TestSuite } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import weatherJson from '../assets/resources/data/world-weather.v1.json';
++import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
++import { skyStateOfSession, skyWeather } from '../assets/scripts/ui/life/LifeSkyWeather';
++
++const table = weatherJson as unknown as WorldWeatherTable;
++const read = (p: string): string => fs.readFileSync(path.resolve(__dirname, '../assets/scripts', p), 'utf8');
++const { mapWeatherEffects } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as typeof import('../assets/scripts/ui/life/cocos/LifeMapWeather');
++
++export function createSkyWeatherFourPlacesSuite(): TestSuite {
++    const suite = new TestSuite('SkyWeatherFourPlaces（四處天氣一致）');
++
++    suite.test('大廳與出巡的輸入、大街與分區的粒子：逐州逐季逐日同一份', () => {
++        let festivals = 0;
++        for (const seatId of ['sili', 'jing', 'liang', 'you', 'jiao']) for (let season = 1; season <= 4; season++) for (let d = 0; d < 90; d += 3) {
++            const now = new Date(Date.UTC(2027, 2, 1 + d, 4));
++            const session = { playerHallMapSeat: seatId, gameTime: { currentYear: 2, currentSeason: season }, lifeWorkQuota: { season: '', counts: {} } };
++            const lobbyAndTour = skyWeather(skyStateOfSession(session), now, null);
++            const streetAndDistrict = mapWeatherEffects({ seasonIndex: season, seatId, gameYear: 2, slotSeq: skyStateOfSession(session).slotSeq }, now, null);
++            assert.equals(lobbyAndTour.effects.join('+'), streetAndDistrict.join('+'));
++            const shared = currentWorldWeather(table, { regionId: seatId, year: 2, season }, now.getTime()).weather;
++            if (lobbyAndTour.weather === shared) continue;
++            festivals++;
++            assert.equals('SUNNY', lobbyAndTour.weather, '只有節慶會蓋過共用天氣');
++            assert.equals(1, season);
++        }
++        assert.isTrue(festivals > 0);
++    });
++
++    suite.test('四個畫面都只走同一支，舊的抽法已刪', () => {
++        const lobby = read('ui/core/LobbyHallScreenBinder.ts');
++        const tour = read('ui/outing/OutingFlow.ts');
++        assert.isTrue(lobby.includes('skyWeather('));
++        assert.isTrue(tour.includes('skyWeather(skyStateOfSession('));
++        assert.isTrue(read('ui/life/cocos/LifeMapWeather.ts').includes('return skyWeather(state, now, search).effects;'));
++        assert.isTrue(read('ui/life/cocos/LifeCityMapPanel.ts').includes('mapWeatherEffects('));
++        assert.isTrue(read('ui/life/cocos/LifeProtoScene.ts').includes('mapWeatherEffects('));
++        assert.isFalse(tour.includes('weatherOf'));
++        assert.isFalse(read('core/systems/HallWeather.ts').includes('deriveHallWeather'));
++    });
++
++    return suite;
++}
