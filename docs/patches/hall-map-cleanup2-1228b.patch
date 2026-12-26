@@ -1,0 +1,521 @@
+From 949f5a24904f42efe8bbb20d972a09a5f7d51205 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:37:10 +0000
+Subject: [PATCH] =?UTF-8?q?chore(hall):=20=E5=88=AA=E6=8E=89=E6=B2=92?=
+ =?UTF-8?q?=E4=BA=BA=E7=94=A8=E7=9A=84=E5=AD=A3=E7=AF=80=E8=89=B2=E8=AA=BF?=
+ =?UTF-8?q?=E3=80=81=E5=A4=A9=E4=B8=8B=E5=A4=A7=E5=8B=A2=E6=8E=A7=E5=88=B6?=
+ =?UTF-8?q?=E5=99=A8=E8=88=87=E7=BC=BA=E6=AA=94=E7=9A=84=E5=9C=B0=E5=9C=96?=
+ =?UTF-8?q?=E9=A0=90=E8=A6=BD=E5=9C=96=E8=A8=AD=E5=AE=9A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+刪除內容取自雲端 D 的 hall-minimap-delete-1228b。
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../resources/data/hall-map/hall-theme.json   |   6 -
+ .../ui-spec/skins/lobby-hall-screen.skin.json |   9 +-
+ assets/scripts/core/systems/HallTheme.ts      |   7 -
+ .../core/systems/WorldStageController.ts      | 157 ------------------
+ .../core/systems/WorldStageController.ts.meta |   9 -
+ .../scripts/ui/core/LobbyHallThemeApplier.ts  |   2 -
+ tests/HallLandscapeFit.test.ts                |   6 -
+ tests/LobbyBackdrop.test.ts                   |   6 -
+ tests/LobbyHallThemeApplier.test.ts           |   1 -
+ tests/WorldStageController.test.ts            | 146 ----------------
+ tools_node/startup-budget.json                |   1 -
+ 11 files changed, 2 insertions(+), 348 deletions(-)
+ delete mode 100644 assets/scripts/core/systems/WorldStageController.ts
+ delete mode 100644 assets/scripts/core/systems/WorldStageController.ts.meta
+ delete mode 100644 tests/WorldStageController.test.ts
+
+diff --git a/assets/resources/data/hall-map/hall-theme.json b/assets/resources/data/hall-map/hall-theme.json
+index fd862f8e8..b2740d3d7 100644
+--- a/assets/resources/data/hall-map/hall-theme.json
++++ b/assets/resources/data/hall-map/hall-theme.json
+@@ -24,12 +24,6 @@
+   "night": { "startHour": 18, "endHour": 6 },
+   "nightTint": { "color": "#0A1028", "alpha": 0.55, "glowColor": "#FFAA50", "glowAlpha": 0.18 },
+   "sunraySeasons": ["summer"],
+-  "seasonTint": {
+-    "spring": { "color": "#FFAAC8", "alpha": 0.35, "blend": "soft-light" },
+-    "summer": { "color": "#78DC8C", "alpha": 0.30, "blend": "soft-light" },
+-    "autumn": { "color": "#FF8C28", "alpha": 0.45, "blend": "soft-light" },
+-    "winter": { "color": "#DCEBFF", "alpha": 0.29, "blend": "screen" }
+-  },
+   "festivals": {},
+   "mainLobbyShade": { "color": "#000000", "alpha": 0.4, "$note": "主大廳（lobby-main-screen）沿用季節背景時的壓暗層，取自 Design System/design_handoff/lobby 的 body::after 漸層平均（UI-2-0159）" }
+ }
+diff --git a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+index 8e714a7e4..74668ad93 100644
+--- a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+@@ -2575,15 +2575,10 @@
+         {
+           "atlasId": "generals/avatars",
+           "slotCount": 1
+-        },
+-        {
+-          "atlasId": "ui_bg/lobby_hall_map_preview_lite",
+-          "slotCount": 1
+         }
+       ],
+-      "atlasCount": 4,
+-      "limit": 4,
+-      "_warning": "atlas-batch-limit-near: at R24 ceiling"
++      "atlasCount": 3,
++      "limit": 4
+     }
+   }
+ }
+diff --git a/assets/scripts/core/systems/HallTheme.ts b/assets/scripts/core/systems/HallTheme.ts
+index bb4fa1148..b590b0880 100644
+--- a/assets/scripts/core/systems/HallTheme.ts
++++ b/assets/scripts/core/systems/HallTheme.ts
+@@ -17,10 +17,6 @@ export interface HallTint {
+     alpha: number;
+ }
+ 
+-export interface HallSeasonTint extends HallTint {
+-    blend: 'soft-light' | 'screen' | 'normal';
+-}
+-
+ export interface HallFestivalTheme {
+     /** 覆寫背景圖路徑（可含 {season}）；未填沿用季節背景。 */
+     backgroundPath?: string;
+@@ -69,7 +65,6 @@ export interface HallThemeConfig {
+     night: { startHour: number; endHour: number };
+     nightTint: HallTint & { glowColor: string; glowAlpha: number };
+     sunraySeasons: readonly HallSeason[];
+-    seasonTint: Record<HallSeason, HallSeasonTint>;
+     festivals: Record<string, HallFestivalTheme>;
+     /** 主大廳沿用季節背景時的壓暗層（UI-2-0159）；未填不壓暗。 */
+     mainLobbyShade?: HallTint;
+@@ -97,7 +92,6 @@ export interface HallTheme {
+     backgroundPath: string;
+     nightTint: (HallTint & { glowColor: string; glowAlpha: number }) | null;
+     sunrays: boolean;
+-    seasonTint: HallSeasonTint;
+     fxSeason: HallSeason;
+     festivalId: string | null;
+     decorPath: string | null;
+@@ -144,7 +138,6 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
+         nightTint: daypart === 'night' ? { ...config.nightTint } : null,
+         // 光束是日光：夜間不開
+         sunrays: daypart === 'day' && config.sunraySeasons.includes(season),
+-        seasonTint: { ...config.seasonTint[season] },
+         fxSeason: festival?.fxSeason ?? season,
+         festivalId,
+         decorPath: festival?.decorPath ?? null,
+diff --git a/assets/scripts/core/systems/WorldStageController.ts b/assets/scripts/core/systems/WorldStageController.ts
+deleted file mode 100644
+index 4fb5ae6f4..000000000
+--- a/assets/scripts/core/systems/WorldStageController.ts
++++ /dev/null
+@@ -1,157 +0,0 @@
+-// @spec-source → 天下大勢季度演出（world-stage-1208 contract）；勢力圖換季演出，接 HallMapSeasonTurn 之後的畫面層
+-/**
+- * WorldStageController — 季度演出的事件佇列（純邏輯，不依賴 cc）。
+- *
+- * - 事件依序播放，每件停留 1.5～2.5 秒（由 id 決定，同一件事每次時長一致）。
+- * - skip()：跳過目前這件，立刻接下一件；skipAll()：整段結束，不再發任何事件。
+- * - 時間由外部 update(dtMs) 推進，控制器本身不用 setTimeout，方便單元測試。
+- *
+- * 型別只取需要的欄位（結構型別相容 WorldStageTypes.ts 的 WorldStageEvent），
+- * 等 A 的引擎合併後直接用同一份事件即可。
+- *
+- * Unity 對照：像一支只管排隊與計時的 Sequencer，演出內容由 Presenter 決定。
+- */
+-
+-/** 演出只需要的事件欄位（WorldStageEvent 的子集）。 */
+-export interface WorldStageShowEvent {
+-    readonly id: string;
+-    readonly kind: string;
+-    readonly actorFactionId: string;
+-    readonly targetFactionId?: string;
+-    readonly regionId?: string;
+-    readonly headlineKey: string;
+-}
+-
+-export const WORLD_STAGE_MIN_EVENT_MS = 1500;
+-export const WORLD_STAGE_MAX_EVENT_MS = 2500;
+-
+-/** 同一個 id 永遠得到同一個時長（1500～2500 毫秒），不靠亂數，方便重播與測試。 */
+-export function worldStageEventDurationMs(eventId: string): number {
+-    let h = 0;
+-    for (let i = 0; i < eventId.length; i++) h = (h * 31 + eventId.charCodeAt(i)) >>> 0;
+-    const span = WORLD_STAGE_MAX_EVENT_MS - WORLD_STAGE_MIN_EVENT_MS;
+-    return WORLD_STAGE_MIN_EVENT_MS + (h % (span + 1));
+-}
+-
+-export interface WorldStageListener<E extends { readonly id: string }> {
+-    /** 一件事開始播放（index 從 0 起算）。 */
+-    onEventStart?(event: E, index: number, total: number): void;
+-    /** 一件事結束（自然結束或被跳過）。 */
+-    onEventEnd?(event: E, index: number): void;
+-    /** 整段演出結束（播完、或 skipAll）。只會呼叫一次。 */
+-    onFinish?(skipped: boolean): void;
+-}
+-
+-export type WorldStageStatus = 'idle' | 'playing' | 'done';
+-
+-export interface WorldStageControllerOptions<E extends { readonly id: string }> {
+-    /** 每件事停留毫秒數；預設 worldStageEventDurationMs（1500～2500）。 */
+-    readonly durationMs?: (event: E, index: number) => number;
+-}
+-
+-export class WorldStageController<E extends { readonly id: string } = WorldStageShowEvent> {
+-    private _queue: E[] = [];
+-    private readonly _durationMs: (event: E, index: number) => number;
+-    private _index = 0;
+-    private _elapsedMs = 0;
+-    private _status: WorldStageStatus = 'idle';
+-    private readonly _listeners: WorldStageListener<E>[] = [];
+-
+-    constructor(options: WorldStageControllerOptions<E> = {}) {
+-        this._durationMs = options.durationMs ?? ((ev) => worldStageEventDurationMs(ev.id));
+-    }
+-
+-    /** 載入一季的事件並開始播放；空佇列直接結束。重複呼叫會先結束前一段（不發 onFinish）。 */
+-    public load(events: readonly E[]): void {
+-        this._queue = events.slice();
+-        this._index = 0;
+-        this._elapsedMs = 0;
+-        if (this._queue.length === 0) {
+-            this._status = 'done';
+-            this._emitFinish(false);
+-            return;
+-        }
+-        this._status = 'playing';
+-        this._emitStart();
+-    }
+-
+-    public subscribe(listener: WorldStageListener<E>): () => void {
+-        this._listeners.push(listener);
+-        return () => {
+-            const i = this._listeners.indexOf(listener);
+-            if (i >= 0) this._listeners.splice(i, 1);
+-        };
+-    }
+-
+-    /** 推進時間；一次可能跨過多件事（例如掉幀時 dt 很大）。 */
+-    public update(dtMs: number): void {
+-        if (this._status !== 'playing' || dtMs <= 0) return;
+-        this._elapsedMs += dtMs;
+-        while (this._status === 'playing') {
+-            const cur = this._queue[this._index];
+-            const dur = this._durationMs(cur, this._index);
+-            if (this._elapsedMs < dur) break;
+-            this._elapsedMs -= dur;
+-            this._finishCurrent();
+-        }
+-    }
+-
+-    /** 跳過目前這件，立刻接下一件；最後一件跳過等於結束。 */
+-    public skip(): void {
+-        if (this._status !== 'playing') return;
+-        this._elapsedMs = 0; // 跳過後新的一件要重新計時
+-        this._finishCurrent();
+-    }
+-
+-    /** 全部略過：目前這件與之後的都不播，直接結束。 */
+-    public skipAll(): void {
+-        if (this._status !== 'playing') return;
+-        const cur = this._queue[this._index];
+-        this._status = 'done';
+-        this._listeners.forEach((l) => l.onEventEnd?.(cur, this._index));
+-        this._emitFinish(true);
+-    }
+-
+-    public get status(): WorldStageStatus {
+-        return this._status;
+-    }
+-
+-    public get index(): number {
+-        return this._index;
+-    }
+-
+-    public get total(): number {
+-        return this._queue.length;
+-    }
+-
+-    /** 目前播放中的事件；不在播放時回 null。 */
+-    public current(): E | null {
+-        return this._status === 'playing' ? this._queue[this._index] : null;
+-    }
+-
+-    /** 還沒播的事件數（不含目前這件）。 */
+-    public remaining(): number {
+-        return this._status === 'playing' ? this._queue.length - this._index - 1 : 0;
+-    }
+-
+-    private _finishCurrent(): void {
+-        const cur = this._queue[this._index];
+-        this._listeners.forEach((l) => l.onEventEnd?.(cur, this._index));
+-        this._index++;
+-        if (this._index >= this._queue.length) {
+-            this._status = 'done';
+-            this._emitFinish(false);
+-            return;
+-        }
+-        this._emitStart();
+-    }
+-
+-    private _emitStart(): void {
+-        const cur = this._queue[this._index];
+-        this._listeners.forEach((l) => l.onEventStart?.(cur, this._index, this._queue.length));
+-    }
+-
+-    private _emitFinish(skipped: boolean): void {
+-        this._listeners.forEach((l) => l.onFinish?.(skipped));
+-    }
+-}
+diff --git a/assets/scripts/core/systems/WorldStageController.ts.meta b/assets/scripts/core/systems/WorldStageController.ts.meta
+deleted file mode 100644
+index 58e8f35e1..000000000
+--- a/assets/scripts/core/systems/WorldStageController.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "4d1c45e9-bf1e-4bab-a4f6-4a449f8c7b4f",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/core/LobbyHallThemeApplier.ts b/assets/scripts/ui/core/LobbyHallThemeApplier.ts
+index bc553cefa..639aee117 100644
+--- a/assets/scripts/ui/core/LobbyHallThemeApplier.ts
++++ b/assets/scripts/ui/core/LobbyHallThemeApplier.ts
+@@ -12,7 +12,6 @@ import type { HallTheme, HallTint } from '../../core/systems/HallTheme';
+ export const LOBBY_HALL_THEME_NODE_IDS = {
+     background: 'lobby-hall-screen.hall-bg',
+     nightTint: 'lobby-hall-screen.night-tint',
+-    seasonTint: 'lobby-hall-screen.season-tint',
+     sunrays: 'lobby-hall-screen.sunrays',
+     festivalDecor: 'lobby-hall-screen.festival-slot',
+ } as const;
+@@ -42,7 +41,6 @@ export class LobbyHallThemeApplier {
+         view.setActive(ids.nightTint, theme.nightTint !== null);
+         if (theme.nightTint) view.setTint(ids.nightTint, theme.nightTint);
+ 
+-        view.setTint(ids.seasonTint, theme.seasonTint);
+         view.setActive(ids.sunrays, theme.sunrays);
+ 
+         // 節慶裝飾槽平時隱藏；有節慶裝飾才開（E-6：節慶槽位平時為空，由配置開啟）
+diff --git a/tests/HallLandscapeFit.test.ts b/tests/HallLandscapeFit.test.ts
+index fe909201b..0b8cefa78 100644
+--- a/tests/HallLandscapeFit.test.ts
++++ b/tests/HallLandscapeFit.test.ts
+@@ -22,12 +22,6 @@ const CONFIG: HallThemeConfig = {
+     night: { startHour: 18, endHour: 6 },
+     nightTint: { color: '#0A1028', alpha: 0.55, glowColor: '#FFAA50', glowAlpha: 0.18 },
+     sunraySeasons: ['summer'],
+-    seasonTint: {
+-        spring: { color: '#FFAAC8', alpha: 0.35, blend: 'soft-light' },
+-        summer: { color: '#78DC8C', alpha: 0.3, blend: 'soft-light' },
+-        autumn: { color: '#FF8C28', alpha: 0.45, blend: 'soft-light' },
+-        winter: { color: '#DCEBFF', alpha: 0.29, blend: 'screen' },
+-    },
+     festivals: {},
+ };
+ 
+diff --git a/tests/LobbyBackdrop.test.ts b/tests/LobbyBackdrop.test.ts
+index adfb1d0b6..bd1d075e0 100644
+--- a/tests/LobbyBackdrop.test.ts
++++ b/tests/LobbyBackdrop.test.ts
+@@ -16,12 +16,6 @@ function config(withShade = true): HallThemeConfig {
+         night: { startHour: 18, endHour: 6 },
+         nightTint: { color: '#0A1028', alpha: 0.55, glowColor: '#FFAA50', glowAlpha: 0.18 },
+         sunraySeasons: ['summer'],
+-        seasonTint: {
+-            spring: { color: '#FFAAC8', alpha: 0.35, blend: 'soft-light' },
+-            summer: { color: '#78DC8C', alpha: 0.3, blend: 'soft-light' },
+-            autumn: { color: '#FF8C28', alpha: 0.45, blend: 'soft-light' },
+-            winter: { color: '#DCEBFF', alpha: 0.29, blend: 'screen' },
+-        },
+         festivals: { LANTERN: { backgroundPath: 'sprites/ui_bg/lantern_bg' } },
+         ...(withShade ? { mainLobbyShade: { color: '#000000', alpha: 0.4 } } : {}),
+     };
+diff --git a/tests/LobbyHallThemeApplier.test.ts b/tests/LobbyHallThemeApplier.test.ts
+index 0c8e909c6..5f3a36f34 100644
+--- a/tests/LobbyHallThemeApplier.test.ts
++++ b/tests/LobbyHallThemeApplier.test.ts
+@@ -35,7 +35,6 @@ export function createLobbyHallThemeApplierSuite(): TestSuite {
+         assert.isTrue(view.active.get(IDS.sunrays) === true, '光束');
+         assert.isTrue(view.active.get(IDS.nightTint) === false, '夜色關');
+         assert.isTrue(view.active.get(IDS.festivalDecor) === false, '節慶槽');
+-        assert.equals(view.tint.get(IDS.seasonTint), '#78DC8C@0.3', '季節色調');
+     });
+ 
+     suite.test('冬天夜晚：開夜色並套色，關光束', () => {
+diff --git a/tests/WorldStageController.test.ts b/tests/WorldStageController.test.ts
+deleted file mode 100644
+index a3e576965..000000000
+--- a/tests/WorldStageController.test.ts
++++ /dev/null
+@@ -1,146 +0,0 @@
+-/**
+- * WorldStageController.test.ts — 季度演出事件佇列：順序、計時、跳過、全部略過
+- */
+-import { assert, TestSuite } from './TestRunner';
+-import {
+-    WORLD_STAGE_MAX_EVENT_MS,
+-    WORLD_STAGE_MIN_EVENT_MS,
+-    WorldStageController,
+-    worldStageEventDurationMs,
+-} from '../assets/scripts/core/systems/WorldStageController';
+-
+-interface Item {
+-    readonly id: string;
+-}
+-
+-function items(...ids: string[]): Item[] {
+-    return ids.map((id) => ({ id }));
+-}
+-
+-/** 固定時長 1000ms 的控制器，方便算數。 */
+-function fixedController(): WorldStageController<Item> {
+-    return new WorldStageController<Item>({ durationMs: () => 1000 });
+-}
+-
+-export function createWorldStageControllerSuite(): TestSuite {
+-    const suite = new TestSuite('WorldStageController');
+-
+-    suite.test('事件依序播放：先開始第一件，時間到才換下一件', () => {
+-        const c = fixedController();
+-        const started: string[] = [];
+-        c.subscribe({ onEventStart: (e) => started.push(e.id) });
+-        c.load(items('a', 'b', 'c'));
+-        assert.equals(c.status, 'playing');
+-        assert.equals(c.current()!.id, 'a');
+-        c.update(999);
+-        assert.equals(c.current()!.id, 'a');
+-        c.update(1);
+-        assert.equals(c.current()!.id, 'b');
+-        c.update(1000);
+-        assert.equals(c.current()!.id, 'c');
+-        assert.lengthEquals(3, started);
+-    });
+-
+-    suite.test('一次大 dt 可以跨過多件事，且不漏件', () => {
+-        const c = fixedController();
+-        const ended: string[] = [];
+-        c.subscribe({ onEventEnd: (e) => ended.push(e.id) });
+-        c.load(items('a', 'b', 'c'));
+-        c.update(2500);
+-        assert.lengthEquals(2, ended);
+-        assert.equals(c.current()!.id, 'c');
+-        assert.equals(c.remaining(), 0);
+-    });
+-
+-    suite.test('播完最後一件：狀態 done，onFinish 只呼叫一次且 skipped=false', () => {
+-        const c = fixedController();
+-        const finishes: boolean[] = [];
+-        c.subscribe({ onFinish: (skipped) => finishes.push(skipped) });
+-        c.load(items('a'));
+-        c.update(1000);
+-        assert.equals(c.status, 'done');
+-        assert.equals<unknown>(null, c.current());
+-        c.update(5000);
+-        assert.lengthEquals(1, finishes);
+-        assert.isFalse(finishes[0]);
+-    });
+-
+-    suite.test('跳過：目前這件結束，立刻開始下一件，不等計時', () => {
+-        const c = fixedController();
+-        c.load(items('a', 'b'));
+-        c.update(100);
+-        c.skip();
+-        assert.equals(c.current()!.id, 'b');
+-        // 跳過後計時歸零，要重新等滿時長
+-        c.update(999);
+-        assert.equals(c.current()!.id, 'b');
+-    });
+-
+-    suite.test('跳過最後一件等於播完：done 且 onFinish 為 false（自然結束）', () => {
+-        const c = fixedController();
+-        const finishes: boolean[] = [];
+-        c.subscribe({ onFinish: (s) => finishes.push(s) });
+-        c.load(items('a'));
+-        c.skip();
+-        assert.equals(c.status, 'done');
+-        assert.isFalse(finishes[0]);
+-    });
+-
+-    suite.test('全部略過：立刻結束，之後不再開始任何事件，onFinish 帶 skipped=true', () => {
+-        const c = fixedController();
+-        const starts: string[] = [];
+-        const finishes: boolean[] = [];
+-        c.subscribe({
+-            onEventStart: (e) => starts.push(e.id),
+-            onFinish: (s) => finishes.push(s),
+-        });
+-        c.load(items('a', 'b', 'c'));
+-        c.skipAll();
+-        assert.equals(c.status, 'done');
+-        c.update(10000);
+-        c.skip();
+-        assert.lengthEquals(1, starts);
+-        assert.lengthEquals(1, finishes);
+-        assert.isTrue(finishes[0]);
+-    });
+-
+-    suite.test('空佇列：load 後直接 done，不發 onEventStart', () => {
+-        const c = fixedController();
+-        let started = 0;
+-        let finished = 0;
+-        c.subscribe({ onEventStart: () => started++, onFinish: () => finished++ });
+-        c.load([]);
+-        assert.equals(c.status, 'done');
+-        assert.equals(started, 0);
+-        assert.equals(finished, 1);
+-    });
+-
+-    suite.test('取消訂閱後不再收到通知', () => {
+-        const c = fixedController();
+-        let n = 0;
+-        const off = c.subscribe({ onEventStart: () => n++ });
+-        c.load(items('a', 'b'));
+-        off();
+-        c.update(1000);
+-        assert.equals(n, 1);
+-    });
+-
+-    suite.test('預設時長落在 1.5～2.5 秒，且同一個 id 永遠一樣', () => {
+-        for (const id of ['wei-attack-1', 'shu-marriage-2', 'nanman-raid', '', 'x']) {
+-            const d = worldStageEventDurationMs(id);
+-            assert.inRange(d, WORLD_STAGE_MIN_EVENT_MS, WORLD_STAGE_MAX_EVENT_MS);
+-            assert.equals(d, worldStageEventDurationMs(id));
+-        }
+-    });
+-
+-    suite.test('沒有注入時長時，控制器依預設公式計時', () => {
+-        const c = new WorldStageController<Item>();
+-        c.load(items('evt-1'));
+-        c.update(worldStageEventDurationMs('evt-1') - 1);
+-        assert.equals(c.status, 'playing');
+-        c.update(1);
+-        assert.equals(c.status, 'done');
+-    });
+-
+-    return suite;
+-}
+diff --git a/tools_node/startup-budget.json b/tools_node/startup-budget.json
+index 3db2a8d0b..a037792c0 100644
+--- a/tools_node/startup-budget.json
++++ b/tools_node/startup-budget.json
+@@ -32,7 +32,6 @@
+     "fonts/notosans_tc/notosans_tc-bold.ttf",
+     "fonts/notoserif_tc/notoserif_tc.ttf",
+     "textures/bg_normal_night.png",
+-    "sprites/ui_bg/lobby_hall_map_preview_lite.png",
+     "sprites/ui_bg/lobby_hall_autumn_bg.jpg",
+     "sprites/ui_bg/lobby_hall_autumn_bg_portrait.jpg",
+     "sprites/ui_bg/lobby_hall_spring_bg.jpg",
+-- 
+2.43.0
+
