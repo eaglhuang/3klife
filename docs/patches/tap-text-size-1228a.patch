@@ -1,0 +1,540 @@
+diff --git a/assets/scripts/ui/coreux/AlbumLayout.ts b/assets/scripts/ui/coreux/AlbumLayout.ts
+index 9d1693f9d..113ae76e1 100644
+--- a/assets/scripts/ui/coreux/AlbumLayout.ts
++++ b/assets/scripts/ui/coreux/AlbumLayout.ts
+@@ -9,7 +9,7 @@
+ import type { AlbumCard, AlbumDim, AlbumFilter } from '../../core/gacha/InstructorAlbumModel';
+ import { ALBUM_DIMS, ALBUM_DIM_ICON, ALBUM_MAX_STAR } from '../../core/gacha/InstructorAlbumModel';
+ import type { InstructorRarity } from '../../core/gacha/InstructorCardCatalog';
+-import { uxBackdrop, uxFitText, uxFrame, uxHeader, uxPager, uxTextWidth, UX_MIN, type UxBoxStyle, type UxButtonStyle, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
++import { uxBackdrop, uxCssPerUnit, uxFitText, uxFrame, uxHeader, uxPager, uxTextWidth, UX_MIN, type UxBoxStyle, type UxButtonStyle, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ import type { AlbumT } from './AlbumText';
+ import type { UxScreen } from './BagLayout';
+ 
+@@ -151,7 +151,7 @@ function cardTile(f: UxFrame, out: UxItem[], c: AlbumCardView, r: UxRect, key: s
+     out.push({ k: 'text', text: main, size: fitSize(main, r.w - 6, p ? 14 : 30, font), bold: true, color: c.owned ? 'cream' : 'dim', align: 'center', x: r.x + 3, y: nameY, w: r.w - 6, h: nameH });
+     // 「·」後的卡名：小字，固定留一行（沒有的卡也留白，各格對齊）
+     // 小字的下限跟著畫面縮放走（與版面檢查的 12 像素同門檻），不然縮小的橫屏會讀不清；行高也跟著放大
+-    const subMin = Math.ceil(12 / f.scale);
++    const subMin = Math.ceil(12 / uxCssPerUnit(f) - 1e-6);
+     const subH = Math.max(p ? 13 : 24, subMin + 1);
+     if (sub) out.push({ k: 'text', text: sub, size: fitSize(sub, r.w - 6, Math.max(subMin, p ? 13 : 24), subMin), color: c.owned ? 'hi' : 'dim', align: 'center', x: r.x + 3, y: nameY + nameH, w: r.w - 6, h: subH });
+     const icon = p ? 20 : 34;
+diff --git a/assets/scripts/ui/coreux/CityCardLayout.ts b/assets/scripts/ui/coreux/CityCardLayout.ts
+index 7bfb400a2..f87c52428 100644
+--- a/assets/scripts/ui/coreux/CityCardLayout.ts
++++ b/assets/scripts/ui/coreux/CityCardLayout.ts
+@@ -6,12 +6,12 @@
+  */
+ import { CHRONICLE_BG } from './ChronicleLayout';
+ import type { CityCardView } from './CityCardModel';
+-import { UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxLineCount, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
++import { UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxHeader, uxLineCount, uxPhoneFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+ 
+ export const CITY_CARD_BG = CHRONICLE_BG;
+ 
+ export function cityCardScreen(width: number, height: number, view: CityCardView, back: string, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+-    const f = uxFrame(width, height, insets);
++    const f = uxPhoneFrame(width, height, insets);
+     const out = uxBackdrop(f, CITY_CARD_BG, 0.5);
+     const { x, y, w, h } = f.safe;
+     const pad = 12;
+diff --git a/assets/scripts/ui/coreux/CityListLayout.ts b/assets/scripts/ui/coreux/CityListLayout.ts
+index 0b8d4660c..518111286 100644
+--- a/assets/scripts/ui/coreux/CityListLayout.ts
++++ b/assets/scripts/ui/coreux/CityListLayout.ts
+@@ -5,7 +5,7 @@
+  * 點前往（或整列城名）回傳 city:id；關閉回傳 back。
+  */
+ import { CHRONICLE_BG } from './ChronicleLayout';
+-import { UX_MIN, uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
++import { UX_MIN, uxBackdrop, uxPhoneFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+ 
+ export const CITY_LIST_BG = CHRONICLE_BG;
+ 
+@@ -51,7 +51,7 @@ export function cityListRowH(f: UxFrame): number {
+ 
+ /** 每頁幾列：依剩餘高度算，至少 1 列；有州別導覽列時多留一條。 */
+ export function cityListPerPage(width: number, height: number, insets?: UxInsets, stripped = false): number {
+-    const f = uxFrame(width, height, insets);
++    const f = uxPhoneFrame(width, height, insets);
+     const rowH = cityListRowH(f);
+     const gap = 8;
+     const headerH = f.portrait ? 58 : 122;
+@@ -66,7 +66,7 @@ export function cityListPages(total: number, perPage: number): number {
+ }
+ 
+ export function cityListScreen(width: number, height: number, view: CityListView, insets?: UxInsets): { frame: UxFrame; items: UxItem[]; pages: number } {
+-    const f = uxFrame(width, height, insets);
++    const f = uxPhoneFrame(width, height, insets);
+     const out = uxBackdrop(f, CITY_LIST_BG, 0.5);
+     const { x, y, w, h } = f.safe;
+     const p = f.portrait;
+@@ -84,7 +84,7 @@ export function cityListScreen(width: number, height: number, view: CityListView
+     out.push({ k: 'text', text: view.title, size: p ? 18 : 44, color: 'cream', bold: true, x: x + pad, y, w: w - pad * 2 - closeW - gap, h: headH, valign: 'middle' });
+ 
+     // 橫屏雙欄：每列高度不變，一頁的城數乘以欄數
+-    const cols = view.twoColumn && !p ? 2 : 1;
++    const cols = view.twoColumn && width > height ? 2 : 1;
+     const perPage = cityListPerPage(width, height, insets, !!view.strip) * cols;
+     const pages = cityListPages(view.cities.length, perPage);
+     const page = Math.min(Math.max(0, view.page), pages - 1);
+diff --git a/assets/scripts/ui/coreux/UxDraw.ts b/assets/scripts/ui/coreux/UxDraw.ts
+index 7da544d4c..f495761da 100644
+--- a/assets/scripts/ui/coreux/UxDraw.ts
++++ b/assets/scripts/ui/coreux/UxDraw.ts
+@@ -100,6 +100,27 @@ export function uxFrame(width: number, height: number, insets: UxInsets = NO_INS
+     };
+ }
+ 
++/** 手機短邊的 CSS px */
++const PHONE_SHORT_CSS = 390;
++
++/** 一個邏輯單位在手機上是幾個 CSS px。版面拿到的寬高可能是設計單位（短邊 1080）或本來就是 CSS px（短邊 390 上下） */
++export function uxCssPerUnit(f: UxFrame): number {
++    return f.scale * Math.min(1, PHONE_SHORT_CSS / (Math.min(f.w, f.h) * f.scale));
++}
++
++/**
++ * 只排了直式（或橫式字太小）的清單頁在橫拿時用：邏輯單位約等於 CSS px（直式字級 13 就是 13px），
++ * 用直式樣式鋪滿橫畫面。直式與方形同 uxFrame。
++ */
++export function uxPhoneFrame(width: number, height: number, insets: UxInsets = NO_INSETS): UxFrame {
++    if (height >= width) return uxFrame(width, height, insets);
++    const innerW = Math.max(1, width - insets.left - insets.right);
++    const innerH = Math.max(1, height - insets.top - insets.bottom);
++    const scale = Math.min(innerH / PHONE_SHORT_CSS, innerW / 720);
++    const safe = { x: insets.left / scale, y: insets.top / scale, w: innerW / scale, h: innerH / scale };
++    return { portrait: true, scale, w: width / scale, h: height / scale, safe };
++}
++
+ /**
+  * 只有直式版面的頁面在橫拿時用：照直式排在畫面中間一欄（寬＝高×9/16），滿版底圖與全畫面點擊層仍鋪滿。
+  * 直式與方形原樣交給 build。
+diff --git a/assets/scripts/ui/life/cocos/GroceryShopPanel.ts b/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
+index c4d29afd1..928ef3e46 100644
+--- a/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
++++ b/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
+@@ -12,7 +12,7 @@ import { tapGuard } from '../../../core/systems/TapGuardCore';
+ import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
+ import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
+-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+ import type { Translate } from './LifePanelView';
+ 
+ const C_SCRIM = new Color(0, 0, 0, 150);
+@@ -90,12 +90,12 @@ export class GroceryShopPanel extends Component {
+         placeBox(title.node, 0, ph * 0.42, pw * 0.9, 56);
+         title.string = t('life.grocery.title');
+ 
+-        this.silverLabel = makeLabel(panel, 'Silver', 26, C_SUB, 'right');
++        this.silverLabel = makeLabel(panel, 'Silver', PHONE_MIN_FONT, C_SUB, 'right');
+         placeBox(this.silverLabel.node, pw * 0.2, ph * 0.42, pw * 0.4, 40);
+ 
+         TABS.forEach((id, i) => {
+             const btn = makeBox(panel, `Tab_${id}`, C_TAB);
+-            const lb = makeLabel(btn, 'Text', 28, C_TEXT);
++            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+             lb.string = t(`life.grocery.tab.${id}`);
+             const x = -pw * 0.3 + i * pw * 0.3;
+             placeBox(btn, x, ph * 0.32, pw * 0.27, 60);
+@@ -110,21 +110,21 @@ export class GroceryShopPanel extends Component {
+ 
+         this.practiceRoot = newUiNode('Practice', panel);
+         placeBox(this.practiceRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
+-        const hint = makeLabel(this.practiceRoot, 'Hint', 28, C_SUB);
++        const hint = makeLabel(this.practiceRoot, 'Hint', PHONE_MIN_FONT, C_SUB);
+         placeBox(hint.node, 0, ph * 0.12, pw * 0.8, 60);
+         hint.string = t('life.grocery.practice_hint');
+         const pbtn = makeBox(this.practiceRoot, 'PracticeBtn', C_BTN);
+-        const plb = makeLabel(pbtn, 'Text', 30, C_TEXT);
++        const plb = makeLabel(pbtn, 'Text', PHONE_MIN_FONT, C_TEXT);
+         plb.string = t('life.grocery.practice_btn');
+         placeBox(pbtn, 0, -ph * 0.05, pw * 0.4, 68);
+         placeBox(plb.node, 0, 0, pw * 0.4, 68);
+         pbtn.on(Node.EventType.TOUCH_END, () => this.deps.onPractice());
+ 
+-        this.msg = makeLabel(panel, 'Msg', 26, C_SUB);
++        this.msg = makeLabel(panel, 'Msg', PHONE_MIN_FONT, C_SUB);
+         placeBox(this.msg.node, 0, -ph * 0.4, pw * 0.9, 44);
+ 
+         const close = makeBox(panel, 'Close', C_CLOSE);
+-        const cl = makeLabel(close, 'Text', 28, C_TEXT);
++        const cl = makeLabel(close, 'Text', PHONE_MIN_FONT, C_TEXT);
+         cl.string = t('life.grocery.close');
+         placeBox(close, 0, -ph * 0.46, pw * 0.25, 60);
+         placeBox(cl.node, 0, 0, pw * 0.25, 60);
+@@ -221,12 +221,12 @@ export class GroceryShopPanel extends Component {
+         placeBox(root, 0, y, W, rh);
+         const bg = makeBox(root, 'Bg', C_ROW);
+         placeBox(bg, 0, 0, W, rh);
+-        const name = makeLabel(root, 'Name', 28, C_TEXT, 'left');
++        const name = makeLabel(root, 'Name', PHONE_MIN_FONT, C_TEXT, 'left');
+         placeBox(name.node, -W * 0.3, 0, W * 0.4, rh);
+-        const info = makeLabel(root, 'Info', 26, C_SUB, 'right');
++        const info = makeLabel(root, 'Info', PHONE_MIN_FONT, C_SUB, 'right');
+         placeBox(info.node, W * 0.12, 0, W * 0.3, rh);
+         const btn = makeBox(root, 'Btn', C_BTN);
+-        const btnLabel = makeLabel(btn, 'Text', 26, C_TEXT);
++        const btnLabel = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+         placeBox(btn, W * 0.36, 0, W * 0.18, rh - 12);
+         placeBox(btnLabel.node, 0, 0, W * 0.18, rh - 12);
+         return { root, name, info, btn, btnLabel };
+diff --git a/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts b/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts
+index 5470026e0..8de928b2c 100644
+--- a/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts
+@@ -15,7 +15,7 @@ import {
+     LifeEncounterModel, fillEncounterName, validateEncounterData,
+ } from '../LifeEncounterModel';
+ import type { EncounterData, EncounterOutcome, EncounterView } from '../LifeEncounterModel';
+-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+ import type { Translate } from './LifePanelView';
+ import type { EncounterSettleResult } from '../../../core/life/LifeEncounterSettlement';
+ 
+@@ -86,7 +86,7 @@ export class LifeEncounterPanel extends Component {
+             const btn = makeBox(panel, `Choice${i}`, C_BTN);
+             const y = -100 - i * (BTN_H + BTN_GAP);
+             placeBox(btn, 0, y, PANEL_W - 80, BTN_H);
+-            const lb = makeLabel(btn, 'Text', 24, C_TEXT);
++            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+             fitLabel(lb, PANEL_W - 80, BTN_H, 16);
+             btn.active = false;
+             btn.on(Node.EventType.TOUCH_END, () => this.pick(i));
+@@ -96,7 +96,7 @@ export class LifeEncounterPanel extends Component {
+ 
+         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
+         placeBox(closeBtn, 0, -PANEL_H / 2 + 44, 200, 56);
+-        this.closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
++        this.closeLb = makeLabel(closeBtn, 'Text', PHONE_MIN_FONT, C_TEXT);
+         fitLabel(this.closeLb, 200, 56, 12);
+         this.closeLb.string = this.t('life.encounter.close');
+         closeBtn.on(Node.EventType.TOUCH_END, () => this.onClose());
+diff --git a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+index 3b7f15e63..f2c203e4c 100644
+--- a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+@@ -23,7 +23,7 @@ import { touchAreaRect } from '../LifeLayoutMetrics';
+ import walletJson from '../../../../resources/data/economy-wallet.provisional.json';
+ import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
+ import { MaterialPlate } from '../../components/MaterialPlate';
+-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+ import { openPlayerListNode } from './LifePlayerListPanel';
+ 
+ const C_SCRIM = new Color(0, 0, 0, 150);
+@@ -65,14 +65,14 @@ export function makePager(parent: Node, x: number, y: number, w: number, h: numb
+     const button = (name: string, bx: number, text: string, delta: number): void => {
+         const btn = makeBox(root, name, C_ROW);
+         placeBox(btn, bx, (h - hh) / 2, bw, hh);
+-        const lb = makeLabel(btn, 'Label', 20, C_TEXT);
++        const lb = makeLabel(btn, 'Label', PHONE_MIN_FONT, C_TEXT);
+         lb.string = text;
+         tapButton(btn, () => onStep(delta));
+         MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
+     };
+     button('Prev', 0, '‹', -1);
+     button('Next', w - bw, '›', 1);
+-    const pageLb = makeLabel(root, 'Page', 16, C_TEXT, 'center');
++    const pageLb = makeLabel(root, 'Page', PHONE_MIN_FONT, C_TEXT, 'center');
+     placeBox(pageLb.node, bw, 0, w - bw * 2, h);
+     root.active = false;
+     return {
+@@ -259,7 +259,7 @@ export class LifeListingBoardPanel extends Component {
+         card.on(Node.EventType.TOUCH_END, () => undefined);
+ 
+         const titleY = ch * (1 - TITLE_H);
+-        this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
++        this.titleLb = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
+         placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.55, ch * TITLE_H);
+         this.pager = makePager(card, cw * 0.65, titleY, cw * 0.32, ch * TITLE_H, (delta) => {
+             this.page += delta;
+@@ -268,10 +268,10 @@ export class LifeListingBoardPanel extends Component {
+         });
+ 
+         const summaryY = ch * (1 - TITLE_H - SUMMARY_H);
+-        this.summaryLb = makeLabel(card, 'Summary', 16, C_GOLD, 'left');
++        this.summaryLb = makeLabel(card, 'Summary', PHONE_MIN_FONT, C_GOLD, 'left');
+         placeBox(this.summaryLb.node, cw * 0.03, summaryY, cw * 0.94, ch * SUMMARY_H);
+ 
+-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
++        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
+         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.4, cw * 0.9, ch * 0.12);
+ 
+         for (let i = 0; i < LISTING_VISIBLE_ROWS; i++) {
+@@ -279,11 +279,11 @@ export class LifeListingBoardPanel extends Component {
+             const rh = ch * ROW_H * 0.84;
+             const root = makeBox(card, `Row${i}`, C_ROW);
+             placeBox(root, cw * 0.02, y + ch * ROW_H * 0.08, cw * 0.96, rh);
+-            const lb = makeLabel(root, 'Text', 16, C_TEXT, 'left');
++            const lb = makeLabel(root, 'Text', PHONE_MIN_FONT, C_TEXT, 'left');
+             placeBox(lb.node, cw * 0.01, 0, cw * 0.74, rh);
+             const buyBtn = makeBox(root, 'Buy', C_BUY);
+             placeBox(buyBtn, cw * 0.78, rh * 0.12, cw * 0.17, rh * 0.76);
+-            const buyLb = makeLabel(buyBtn, 'Label', 16, C_TEXT);
++            const buyLb = makeLabel(buyBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+             buyLb.string = this.buyText();
+             const idx = i;
+             const hit = newUiNode('BuyHit', root);
+@@ -296,18 +296,18 @@ export class LifeListingBoardPanel extends Component {
+             this.buyLbs.push(buyLb);
+         }
+ 
+-        this.moreLb = makeLabel(card, 'More', 16, C_SUB, 'left');
++        this.moreLb = makeLabel(card, 'More', PHONE_MIN_FONT, C_SUB, 'left');
+         placeBox(this.moreLb.node, cw * 0.03, ch * FOOT_H * 0.1, cw * 0.55, ch * FOOT_H * 0.9);
+ 
+         const listBtn = makeBox(card, 'PlayerList', C_BUY);
+         placeBox(listBtn, cw * 0.60, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
+-        const listLb = makeLabel(listBtn, 'Label', 18, C_TEXT);
++        const listLb = makeLabel(listBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+         listLb.string = this.t('life.listing_board.sell') === 'life.listing_board.sell' ? '上架' : this.t('life.listing_board.sell');
+         tapButton(listBtn, () => { openPlayerListNode(this.node.parent ?? this.node, 'PlayerListPanel', () => void this.refresh(), this.t); });
+ 
+         const closeBtn = makeBox(card, 'Close', C_CLOSE);
+         placeBox(closeBtn, cw * 0.80, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
+-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
++        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+         closeLb.string = this.t('life.listing_board.close');
+         tapButton(closeBtn, () => this.close());
+         this.titleLb.string = this.t('life.listing_board.title');
+diff --git a/assets/scripts/ui/life/cocos/LifeMarketSellPanel.ts b/assets/scripts/ui/life/cocos/LifeMarketSellPanel.ts
+index 7ca761f53..324b5cc6a 100644
+--- a/assets/scripts/ui/life/cocos/LifeMarketSellPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeMarketSellPanel.ts
+@@ -20,7 +20,7 @@ import {
+ import {
+     MIN_READABLE_FONT_PX, sellEmptyGuideLayout, sellPanelLayout, SELL_PANEL_RATIO, touchAreaRect,
+ } from '../LifeLayoutMetrics';
+-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+ 
+ const C_SCRIM = new Color(0, 0, 0, 150);
+ const C_CARD = new Color(28, 32, 44, 250);
+@@ -33,7 +33,7 @@ const C_SUB = new Color(190, 200, 220, 255);
+ const C_GOLD = new Color(255, 214, 120, 255);
+ 
+ /** 資訊字級：比原本小，但允許換行；不低於可讀字級 */
+-const INFO_FONT = Math.max(MIN_READABLE_FONT_PX, 13);
++const INFO_FONT = PHONE_MIN_FONT;
+ 
+ interface RowSlot {
+     root: Node;
+@@ -110,20 +110,20 @@ export class LifeMarketSellPanel extends Component {
+         card.on(Node.EventType.TOUCH_END, () => undefined);
+ 
+         const titleY = ch - L.titleH;
+-        this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
++        this.titleLb = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
+         placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.45, L.titleH);
+-        this.silverLb = makeLabel(card, 'Silver', 18, C_GOLD, 'right');
++        this.silverLb = makeLabel(card, 'Silver', PHONE_MIN_FONT, C_GOLD, 'right');
+         placeBox(this.silverLb.node, cw * 0.5, titleY, cw * 0.47, L.titleH);
+ 
+         // 空狀態引導（庫房無成品）：白話文字＋可選的「去看生活技能」按鈕，比例版位、可換行
+         const guide = sellEmptyGuideLayout(cw, ch);
+-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
++        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
+         this.emptyLb.enableWrapText = true;
+         this.emptyLb.overflow = Label.Overflow.CLAMP;
+         placeBox(this.emptyLb.node, guide.text.x, guide.text.y, guide.text.w, guide.text.h);
+         this.guideBtn = makeBox(card, 'GuideBtn', C_BTN);
+         placeBox(this.guideBtn, guide.btn.x, guide.btn.y, guide.btn.w, guide.btn.h);
+-        this.guideLb = makeLabel(this.guideBtn, 'Label', 16, C_TEXT);
++        this.guideLb = makeLabel(this.guideBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+         const guideHit = newUiNode('GuideHit', card);
+         const guideR = touchAreaRect(guide.btn);
+         placeBox(guideHit, guideR.x, guideR.y, guideR.w, guideR.h);
+@@ -135,7 +135,7 @@ export class LifeMarketSellPanel extends Component {
+             const root = makeBox(card, `Row${i}`, C_ROW);
+             placeBox(root, cw * 0.02, rowY, cw * 0.96, L.rowH);
+             const rh = L.rowH;
+-            const name = makeLabel(root, 'Name', 17, C_TEXT, 'left');
++            const name = makeLabel(root, 'Name', PHONE_MIN_FONT, C_TEXT, 'left');
+             placeBox(name.node, cw * 0.01, 0, cw * 0.22, rh);
+             // 資訊列允許換行（不再靠縮字），字級不低於可讀下限
+             const info = makeLabel(root, 'Info', INFO_FONT, C_SUB, 'left');
+@@ -149,11 +149,11 @@ export class LifeMarketSellPanel extends Component {
+             const one = makeBox(root, 'SellOne', C_BTN);
+             const oneVis = { x: cw * 0.70, y: btnY, w: cw * 0.11, h: btnH };
+             placeBox(one, oneVis.x, oneVis.y, oneVis.w, oneVis.h);
+-            const oneLb = makeLabel(one, 'Label', 16, C_TEXT);
++            const oneLb = makeLabel(one, 'Label', PHONE_MIN_FONT, C_TEXT);
+             const all = makeBox(root, 'SellAll', C_BTN);
+             const allVis = { x: cw * 0.83, y: btnY, w: cw * 0.12, h: btnH };
+             placeBox(all, allVis.x, allVis.y, allVis.w, allVis.h);
+-            const allLb = makeLabel(all, 'Label', 16, C_TEXT);
++            const allLb = makeLabel(all, 'Label', PHONE_MIN_FONT, C_TEXT);
+             const oneHit = newUiNode('SellOneHit', root);
+             const oneR = touchAreaRect(oneVis);
+             placeBox(oneHit, oneR.x, oneR.y, oneR.w, oneR.h);
+@@ -166,13 +166,13 @@ export class LifeMarketSellPanel extends Component {
+             this.slots.push({ root, name, info, one, oneLb, all, allLb, oneHit, allHit });
+         }
+ 
+-        this.msgLb = makeLabel(card, 'Message', 16, C_GOLD, 'left');
++        this.msgLb = makeLabel(card, 'Message', PHONE_MIN_FONT, C_GOLD, 'left');
+         placeBox(this.msgLb.node, cw * 0.03, L.footH * 0.1, cw * 0.70, L.footH * 0.8);
+ 
+         const closeVis = { x: cw * 0.80, y: L.footH * (1 - SELL_PANEL_RATIO.closeFill) / 2, w: cw * 0.17, h: L.footH * SELL_PANEL_RATIO.closeFill };
+         const closeBtn = makeBox(card, 'Close', C_CLOSE);
+         placeBox(closeBtn, closeVis.x, closeVis.y, closeVis.w, closeVis.h);
+-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
++        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+         closeLb.string = this.t('life.market_sell.close');
+         const closeHit = newUiNode('CloseHit', card);
+         const closeR = touchAreaRect(closeVis);
+diff --git a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+index 72cba5f2a..3e50c91c7 100644
+--- a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+@@ -12,7 +12,7 @@ import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { marketSeasonUnitCap, parseNpcMarketBuyParams } from '../../../core/economy/NpcMarketBuyer';
+ import rawNpcBuy from '../../../../resources/data/npc-market-buyer.provisional.json';
+-import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
++import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+ import { makePager, tapButton, type Pager } from './LifeListingBoardPanel';
+ import { pageRange } from '../LifeListingBoardModel';
+ import { touchAreaRect } from '../LifeLayoutMetrics';
+@@ -131,13 +131,13 @@ export class LifePlayerListPanel extends Component {
+         placeBox(card, (W - cw) / 2, (H - ch) / 2, cw, ch);
+         card.on(Node.EventType.TOUCH_END, () => undefined);
+ 
+-        const title = makeLabel(card, 'Title', 20, C_TEXT, 'left');
++        const title = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
+         title.string = '上架成品';
+         placeBox(title.node, cw * 0.03, ch * 0.86, cw * 0.44, ch * 0.13);
+-        this.leftLb = makeLabel(card, 'SeasonLeft', 16, C_SUB, 'right');
++        this.leftLb = makeLabel(card, 'SeasonLeft', PHONE_MIN_FONT, C_SUB, 'right');
+         placeBox(this.leftLb.node, cw * 0.49, ch * 0.86, cw * 0.48, ch * 0.13);
+ 
+-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
++        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
+         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.45, cw * 0.9, ch * 0.12);
+ 
+         const rowH = ch * 0.142;
+@@ -145,22 +145,22 @@ export class LifePlayerListPanel extends Component {
+             const y = ch * 0.86 - (i + 1) * rowH;
+             const root = makeBox(card, `Row${i}`, C_ROW);
+             placeBox(root, cw * 0.02, y + rowH * 0.08, cw * 0.96, rowH * 0.84);
+-            const lb = makeLabel(root, 'Text', 16, C_TEXT, 'left');
++            const lb = makeLabel(root, 'Text', PHONE_MIN_FONT, C_TEXT, 'left');
+             placeBox(lb.node, cw * 0.01, 0, cw * 0.52, rowH * 0.84);
+ 
+             const minus = makeBox(root, 'Minus', C_BTN);
+             placeBox(minus, cw * 0.55, rowH * 0.12, cw * 0.07, rowH * 0.6);
+-            const minusLb = makeLabel(minus, 'L', 18, C_TEXT);
++            const minusLb = makeLabel(minus, 'L', PHONE_MIN_FONT, C_TEXT);
+             minusLb.string = '−';
+-            const qtyLb = makeLabel(root, 'Qty', 16, C_TEXT, 'center');
++            const qtyLb = makeLabel(root, 'Qty', PHONE_MIN_FONT, C_TEXT, 'center');
+             placeBox(qtyLb.node, cw * 0.63, rowH * 0.12, cw * 0.06, rowH * 0.6);
+             const plus = makeBox(root, 'Plus', C_BTN);
+             placeBox(plus, cw * 0.70, rowH * 0.12, cw * 0.07, rowH * 0.6);
+-            const plusLb = makeLabel(plus, 'L', 18, C_TEXT);
++            const plusLb = makeLabel(plus, 'L', PHONE_MIN_FONT, C_TEXT);
+             plusLb.string = '+';
+             const listBtn = makeBox(root, 'List', C_BUY);
+             placeBox(listBtn, cw * 0.79, rowH * 0.12, cw * 0.15, rowH * 0.6);
+-            const listLb = makeLabel(listBtn, 'L', 16, C_TEXT);
++            const listLb = makeLabel(listBtn, 'L', PHONE_MIN_FONT, C_TEXT);
+             listLb.string = '上架';
+ 
+             const idx = i;
+@@ -178,7 +178,7 @@ export class LifePlayerListPanel extends Component {
+             this.qtyLbs.push(qtyLb);
+         }
+ 
+-        this.statusLb = makeLabel(card, 'Status', 16, C_SUB, 'left');
++        this.statusLb = makeLabel(card, 'Status', PHONE_MIN_FONT, C_SUB, 'left');
+         placeBox(this.statusLb.node, cw * 0.03, ch * 0.01, cw * 0.40, ch * 0.13);
+         this.pager = makePager(card, cw * 0.45, ch * 0.01, cw * 0.32, ch * 0.13, (delta) => {
+             this.page += delta;
+@@ -188,7 +188,7 @@ export class LifePlayerListPanel extends Component {
+ 
+         const closeBtn = makeBox(card, 'Close', C_CLOSE);
+         placeBox(closeBtn, cw * 0.80, ch * 0.01, cw * 0.17, ch * 0.135);
+-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
++        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+         closeLb.string = '關閉';
+         tapButton(closeBtn, () => this.close());
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts b/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts
+index 30d119d64..44dc6f0e9 100644
+--- a/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts
+@@ -15,7 +15,7 @@ import {
+     sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
+ } from '../LifeShopGameLogic';
+ import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
+-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+ import { centeredPanel } from '../LifePortraitLayout';
+ import { ShopGameExit } from '../LifeShopGameExit';
+ import type { Translate } from './LifePanelView';
+@@ -191,7 +191,7 @@ export class LifeShopGamePanel extends Component {
+     private button(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, color: Color, onTap: () => void): { box: Node; lb: Label } {
+         const box = makeBox(parent, name, color);
+         this.place(box, fx, fy, fw, fh);
+-        const lb = makeLabel(box, 'Text', 28, C_TEXT);
++        const lb = makeLabel(box, 'Text', PHONE_MIN_FONT, C_TEXT);
+         const ui = box.getComponent(UITransform)!;
+         fitLabel(lb, ui.width, ui.height);
+         box.on(Node.EventType.TOUCH_END, onTap);
+@@ -264,7 +264,7 @@ export class LifeShopGamePanel extends Component {
+     private buildTiles(): void {
+         for (let i = 0; i < TILE_POOL; i++) {
+             const box = makeBox(this.area, `Tile${i}`, C_TILE);
+-            const lb = makeLabel(box, 'Text', 26, C_TEXT);
++            const lb = makeLabel(box, 'Text', PHONE_MIN_FONT, C_TEXT);
+             this.tiles.push(box);
+             this.tileLbs.push(lb);
+             this.tileOn.push(false);
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEventPanel.ts b/assets/scripts/ui/life/cocos/LifeStreetEventPanel.ts
+index be4fa8ac1..195fed0c1 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEventPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEventPanel.ts
+@@ -18,7 +18,7 @@ import {
+ import { StreetEventPicker } from '../LifeStreetEventApply';
+ import type { StreetEventApplyResult } from '../LifeStreetEventApply';
+ import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
+-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+ import type { Translate } from './LifePanelView';
+ import { STREET_CHOICE_COUNT, streetPanelCenter, streetPanelLayout, streetPanelSize } from '../LifeStreetEventLayout';
+ import type { StreetPanelLayout, StreetRect } from '../LifeStreetEventLayout';
+@@ -180,7 +180,7 @@ export class LifeStreetEventPanel extends Component {
+ 
+         for (let i = 0; i < STREET_CHOICE_COUNT; i++) {
+             const btn = makeBox(panel, `Choice${i}`, C_BTN);
+-            const lb = makeLabel(btn, 'Text', 24, C_TEXT);
++            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+             btn.active = false;
+             btn.on(Node.EventType.TOUCH_END, () => { void this.pick(i); });
+             this.choiceBtns.push(btn);
+@@ -190,7 +190,7 @@ export class LifeStreetEventPanel extends Component {
+ 
+         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
+         this.closeBtn = closeBtn;
+-        const closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
++        const closeLb = makeLabel(closeBtn, 'Text', PHONE_MIN_FONT, C_TEXT);
+         closeLb.string = this.t('life.street_event.close');
+         closeBtn.on(Node.EventType.TOUCH_END, () => this.node.destroy());
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeUiKit.ts b/assets/scripts/ui/life/cocos/LifeUiKit.ts
+index 017b8b4b8..0f4d7d11e 100644
+--- a/assets/scripts/ui/life/cocos/LifeUiKit.ts
++++ b/assets/scripts/ui/life/cocos/LifeUiKit.ts
+@@ -79,6 +79,9 @@ export function setBoxColor(n: Node, color: Color): void {
+ }
+ 
+ /** 文字：放在 box 內，填滿 box，水平垂直置中（或靠左）；字太長自動縮小 */
++/** 手機上約 12 CSS px 的最小字級（設計單位） */
++export const PHONE_MIN_FONT = 34;
++
+ export function makeLabel(parent: Node, name: string, fontSize: number, color: Color, align: 'center' | 'left' | 'right' = 'center'): Label {
+     const n = newUiNode(name, parent);
+     const lb = n.addComponent(Label);
