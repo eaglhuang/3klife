@@ -1,0 +1,146 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 074a902663..673e06b42b 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5354,13 +5354,25 @@ export class GameSession implements AcademyRecordPort {
+         );
+         if (record === null) return null;
+         // 放走頓悟改在這裡提議：回大廳後問一次（只記在記憶體，以家族識別分局）
+-        this._victoryEpiphanyClan = this.clanUuid;
++        // 同一季最多問一次（問過就算，按「先不要」也算）
++        if (this._victoryEpiphanyAskedKey !== this._victoryEpiphanyKey()) this._victoryEpiphanyClan = this.clanUuid;
+         const tallyName = this._grantDefeatTally(target.id);
+         if (tallyName !== null && this._autoSave && this._save) await this.save();
+         return { targetId: target.id, tallyName };
+     }
+ 
+     private _victoryEpiphanyClan: string | null = null;
++    /** 問過頓悟的「家族＋季」；只記在記憶體 */
++    private _victoryEpiphanyAskedKey: string | null = null;
++
++    private _victoryEpiphanyKey(): string {
++        return `${this.clanUuid}|${this._clock.state.totalSeasonsElapsed}`;
++    }
++
++    /** 開場引導中：這次提議作廢，不留到之後（沒問到不算問過） */
++    public dropVictoryEpiphany(): void {
++        this._victoryEpiphanyClan = null;
++    }
+ 
+     public get victoryEpiphanyDue(): boolean {
+         return this._victoryEpiphanyClan === this.clanUuid;
+@@ -5370,7 +5382,9 @@ export class GameSession implements AcademyRecordPort {
+     public takeVictoryEpiphany(gold: number): { cost: number } | null {
+         if (!this.victoryEpiphanyDue) return null;
+         this._victoryEpiphanyClan = null;
+-        return this.releaseEpiphanyAvailable(gold) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
++        if (!this.releaseEpiphanyAvailable(gold)) return null;
++        this._victoryEpiphanyAskedKey = this._victoryEpiphanyKey();
++        return { cost: RELEASE_EPIPHANY_SUPPLY_COST };
+     }
+ 
+     /** 首次擊敗帶天生虎符的敵將就給那張虎符（不掛在任何人身上）；虎符庫已有同張不再給 */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 997063b521..323e47d37b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -745,7 +745,6 @@ export class LobbyScene extends Component {
+     private _storageWire: LobbyStorageWire | null = null;
+     private _originPick: OriginPickPage | null = null;
+     private _epiphanyCard: EpiphanyCardPage | null = null;
+-    private _epiphanyAsking = false;
+     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
+     private _lobbyHallHost: UIScreenPreviewHost | null = null;
+     private _lobbyHall: LobbyHallScreenBinder | null = null;
+@@ -6877,7 +6876,7 @@ export class LobbyScene extends Component {
+         }
+         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
+         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
+-        if (this._epiphanyAsking || this._epiphanyCard?.asking === true) ids.push('epiphany');
++        if (this._epiphanyCard?.asking === true) ids.push('epiphany');
+         if (this._coreUx?.openDailyNode()) ids.push('daily');
+         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
+         if (!this._eventModals.isIdle()) ids.push('modals');
+@@ -7056,7 +7055,9 @@ export class LobbyScene extends Component {
+                 openingInProgress: this._isOpeningInProgress(),
+                 flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
+                     // 成長小事查詢中、換季彈窗兩步之間：畫面看似閒置，重載會丟掉記憶體裡的年報與典禮
+-                    || this._seasonFlowPending || this._autoPopups !== null,
++                    || this._seasonFlowPending || this._autoPopups !== null
++                    // 頓悟小卡延遲出現中重載會把這次提議洗掉
++                    || this._epiphanyCard?.asking === true,
+                 activeHostNames: names,
+             });
+             if (move !== 'rules') return move === 'switch';
+@@ -8012,15 +8013,15 @@ export class LobbyScene extends Component {
+         const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+         if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
+         this._bringNodeToFront(this._epiphanyCard.node);
+-        // 小卡延遲才出現；從問的那一刻到回答完都算開著，別的窗要排隊
+-        this._epiphanyAsking = true;
+-        return this._epiphanyCard.ask(offer).finally(() => { this._epiphanyAsking = false; });
++        return this._epiphanyCard.ask(offer);
+     }
+ 
+     /** 抓俘虜關閉時的頓悟提議：走大廳的窗排隊，不疊在別的窗上 */
+     private _askVictoryEpiphanyIfPending(): void {
+         const session = services().session;
+         if (!this.node?.isValid || !session.victoryEpiphanyDue) return;
++        // 開場引導中不問，也不留到之後
++        if (this._isNewPlayer || this._isOpeningInProgress() || session.openingPhase !== null) { session.dropVictoryEpiphany(); return; }
+         if (this._windows.hold('epiphany', () => this._askVictoryEpiphanyIfPending())) return;
+         const gacha = this._localGachaService;
+         const offer = session.takeVictoryEpiphany(gacha.getCurrencyAmount('gold'));
+diff --git a/tests/BlockedCapture.test.ts b/tests/BlockedCapture.test.ts
+index 016d74e3dc..94989c910f 100644
+--- a/tests/BlockedCapture.test.ts
++++ b/tests/BlockedCapture.test.ts
+@@ -3,7 +3,7 @@
+  */
+ import * as fs from 'fs';
+ import { assert, TestSuite } from './TestRunner';
+-import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+ const foe = { id: 'foe-1', name: '敵將', cha: 50, luk: 50, int: 60, pol: 40 } as unknown as GeneralConfig;
+@@ -45,6 +45,39 @@ export function createBlockedCaptureSuite(): TestSuite {
+         assert.isTrue(lobby.includes("ids.push('epiphany')"));
+     });
+ 
++    suite.test('同一季問過就不再問（重進大廳也一樣），下一季再問', async () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore());
++        session.enrollGenerals(Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, name: `將${i}`, int: 50 } as unknown as GeneralConfig)));
++        await session.onBlockedCapture(foe);
++        assert.equals(500, session.takeVictoryEpiphany(9999)?.cost);
++        assert.equals(null, session.takeVictoryEpiphany(9999), '重進大廳再取：沒有第二張卡');
++        await session.onBlockedCapture(foe);
++        assert.isFalse(session.victoryEpiphanyDue, '同季第二勝');
++        await session.advanceSeason();
++        await session.onBlockedCapture(foe);
++        assert.equals(500, session.takeVictoryEpiphany(9999)?.cost, '下一季');
++    });
++
++    suite.test('黃金不夠沒問到不算問過；開場作廢後不補跳', async () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore());
++        session.enrollGenerals(Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, name: `將${i}`, int: 50 } as unknown as GeneralConfig)));
++        await session.onBlockedCapture(foe);
++        assert.equals(null, session.takeVictoryEpiphany(0));
++        await session.onBlockedCapture(foe);
++        session.dropVictoryEpiphany();
++        assert.equals(null, session.takeVictoryEpiphany(9999));
++        await session.onBlockedCapture(foe);
++        assert.isTrue(session.victoryEpiphanyDue);
++    });
++
++    suite.test('大廳接線：開場中先作廢再排隊', () => {
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        const drop = lobby.indexOf("this._isNewPlayer || this._isOpeningInProgress() || session.openingPhase !== null) { session.dropVictoryEpiphany(); return; }");
++        assert.isTrue(drop >= 0 && drop < lobby.indexOf("this._windows.hold('epiphany'"));
++    });
++
+     suite.test('戰場接線：開關擋下時走替代路徑，且不進大牢', () => {
+         const bridge = fs.readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
+         assert.isTrue(bridge.includes('this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));\n          return null;'));
