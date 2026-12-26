@@ -353,10 +353,10 @@
   },
   {
    "key": "life.find.name.zhaofan",
-   "zhTW": "趙范",
+   "zhTW": "趙範",
    "screen": "life",
    "maxWidth": 4,
-   "note": "武將名（名冊中文名），戰場與人物列表用；趙范（id zhao-fan）。"
+   "note": "武將名（名冊中文名），戰場與人物列表用；趙範（id zhao-fan）。"
   },
   {
    "key": "life.find.name.zhangbaoenemy",
@@ -1228,10 +1228,10 @@
   },
   {
    "key": "life.find.name.zhenjiang",
-   "zhTW": "甄薑",
+   "zhTW": "甄姜",
    "screen": "life",
    "maxWidth": 4,
-   "note": "武將名（名冊中文名），戰場與人物列表用；甄薑（id zhen-jiang）。"
+   "note": "武將名（名冊中文名），戰場與人物列表用；甄姜（id zhen-jiang）。"
   },
   {
    "key": "life.find.name.tangji",
