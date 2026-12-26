@@ -24,6 +24,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { UI_EVENTS } from '../../ui/core/UIEvents';
 import type { BoardRenderer } from './BoardRenderer';
 import { isPointOnUi } from './PortraitBattlePan';
+import { touchDistance } from './PinchGestureMath';
 import type { SceneBackground } from './SceneBackground';
 
 const { ccclass } = _decorator;
@@ -48,11 +49,6 @@ export interface PhonePortraitBoardHost {
   hover(x: number, y: number): void;
   /** 離開直拿：還原橫拿的棋盤與底圖 */
   restore(): Promise<unknown>;
-}
-
-/** 兩指距離（螢幕座標）；開方放在 views 層，戰鬥邏輯（battle/ 去掉 views/）不准用 Math.sqrt */
-export function touchDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
-  return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 }
 
 @ccclass('PhonePortraitBoard')
