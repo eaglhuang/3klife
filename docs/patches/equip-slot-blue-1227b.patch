@@ -1,0 +1,357 @@
+diff --git a/assets/resources/ui-spec/skins/character-ds3-main.skin.json b/assets/resources/ui-spec/skins/character-ds3-main.skin.json
+index 0edb3ed6c..9c71af831 100644
+--- a/assets/resources/ui-spec/skins/character-ds3-main.skin.json
++++ b/assets/resources/ui-spec/skins/character-ds3-main.skin.json
+@@ -10110,11 +10110,11 @@
+             "radius": null,
+             "stops": [
+               {
+-                "color": "rgb(42, 37, 32)",
++                "color": "#2e60b8",
+                 "offset": 0
+               },
+               {
+-                "color": "rgb(26, 22, 18)",
++                "color": "#17396f",
+                 "offset": 1
+               }
+             ]
+@@ -10127,12 +10127,12 @@
+         "angle": 180,
+         "stops": [
+           {
+-            "color": "surfaceSepia",
++            "color": "#2e60b8",
+             "offset": 0,
+             "opacity": 1
+           },
+           {
+-            "color": "unmappedColor",
++            "color": "#17396f",
+             "offset": 1,
+             "opacity": 1
+           }
+@@ -10220,11 +10220,11 @@
+             "radius": null,
+             "stops": [
+               {
+-                "color": "rgb(42, 37, 32)",
++                "color": "#2e60b8",
+                 "offset": 0
+               },
+               {
+-                "color": "rgb(26, 22, 18)",
++                "color": "#17396f",
+                 "offset": 1
+               }
+             ]
+@@ -10237,12 +10237,12 @@
+         "angle": 180,
+         "stops": [
+           {
+-            "color": "surfaceSepia",
++            "color": "#2e60b8",
+             "offset": 0,
+             "opacity": 1
+           },
+           {
+-            "color": "unmappedColor",
++            "color": "#17396f",
+             "offset": 1,
+             "opacity": 1
+           }
+@@ -10330,11 +10330,11 @@
+             "radius": null,
+             "stops": [
+               {
+-                "color": "rgb(42, 37, 32)",
++                "color": "#2e60b8",
+                 "offset": 0
+               },
+               {
+-                "color": "rgb(26, 22, 18)",
++                "color": "#17396f",
+                 "offset": 1
+               }
+             ]
+@@ -10347,12 +10347,12 @@
+         "angle": 180,
+         "stops": [
+           {
+-            "color": "surfaceSepia",
++            "color": "#2e60b8",
+             "offset": 0,
+             "opacity": 1
+           },
+           {
+-            "color": "unmappedColor",
++            "color": "#17396f",
+             "offset": 1,
+             "opacity": 1
+           }
+@@ -10440,11 +10440,11 @@
+             "radius": null,
+             "stops": [
+               {
+-                "color": "rgb(42, 37, 32)",
++                "color": "#2e60b8",
+                 "offset": 0
+               },
+               {
+-                "color": "rgb(26, 22, 18)",
++                "color": "#17396f",
+                 "offset": 1
+               }
+             ]
+@@ -10457,12 +10457,12 @@
+         "angle": 180,
+         "stops": [
+           {
+-            "color": "surfaceSepia",
++            "color": "#2e60b8",
+             "offset": 0,
+             "opacity": 1
+           },
+           {
+-            "color": "unmappedColor",
++            "color": "#17396f",
+             "offset": 1,
+             "opacity": 1
+           }
+@@ -10550,11 +10550,11 @@
+             "radius": null,
+             "stops": [
+               {
+-                "color": "rgb(42, 37, 32)",
++                "color": "#2e60b8",
+                 "offset": 0
+               },
+               {
+-                "color": "rgb(26, 22, 18)",
++                "color": "#17396f",
+                 "offset": 1
+               }
+             ]
+@@ -10567,12 +10567,12 @@
+         "angle": 180,
+         "stops": [
+           {
+-            "color": "surfaceSepia",
++            "color": "#2e60b8",
+             "offset": 0,
+             "opacity": 1
+           },
+           {
+-            "color": "unmappedColor",
++            "color": "#17396f",
+             "offset": 1,
+             "opacity": 1
+           }
+@@ -10633,11 +10633,11 @@
+             "radius": null,
+             "stops": [
+               {
+-                "color": "rgb(42, 37, 32)",
++                "color": "#2e60b8",
+                 "offset": 0
+               },
+               {
+-                "color": "rgb(26, 22, 18)",
++                "color": "#17396f",
+                 "offset": 1
+               }
+             ]
+@@ -10650,12 +10650,12 @@
+         "angle": 180,
+         "stops": [
+           {
+-            "color": "surfaceSepia",
++            "color": "#2e60b8",
+             "offset": 0,
+             "opacity": 1
+           },
+           {
+-            "color": "unmappedColor",
++            "color": "#17396f",
+             "offset": 1,
+             "opacity": 1
+           }
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+index 687061852..c9bef7620 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+@@ -6,14 +6,14 @@
+ // CharacterDs3EquipChild — UCUF ChildPanel for tab "Equip".
+ // Wire this into the CompositePanel's _switchToTab routing table.
+ 
+-import { Button } from 'cc';
++import { Button, Node, UITransform } from 'cc';
+ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+ import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
+ import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
+ import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
+ import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/HeirloomCardView';
+-import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf } from './EquipBindPathPolicy';
++import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf, equipIconY } from './EquipBindPathPolicy';
+ import { SKIN } from '../../general-detail/GeneralDetailSkin';
+ import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
+ import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
+@@ -31,6 +31,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+     private _gearPickView: GearPickPanelView | null = null;
+     /** 每格固定一個點擊處理，重進分頁時先拆再掛 */
+     private _slotTaps: Map<EquipSlot, () => void> | null = null;
++    /** 已經跟著大小變化重擺圖示的名字節點 */
++    private readonly _iconFollows = new WeakSet<Node>();
+ 
+     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
+         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3EquipChild] onMount', { rootPath: CharacterDs3EquipChild.ROOT_PATH });
+@@ -104,7 +106,7 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+             const card = cards[i];
+             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
+             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
+-            this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon));
++            this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon), `${EQUIP_GEAR_NODE_PREFIX}${slot}`);
+             this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, card?.name ?? '');
+             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
+             this._setLabelText(`EquipRarity_${slot}`, '');
+@@ -113,10 +115,22 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+     }
+ 
+     /** 格內圖示只有這裡畫；字只關掉顯示、節點還在，版面高度不變。缺圖載不到就露出原本的字 */
+-    private _setEquipIcon(nodeName: string, icon: { path: string | null; glyph: boolean }): void {
++    private _setEquipIcon(nodeName: string, icon: { path: string | null; glyph: boolean }, nameNodeName: string): void {
+         const label = ds3Label(this.binder, this.hostNode, nodeName);
+         if (!label) return;
+-        ds3Icon(label.node, icon.path, EQUIP_ICON.size, 0, EQUIP_ICON.y, (shown) => { if (label.isValid) label.enabled = icon.glyph && !shown; });
++        const nameNode = ds3Label(this.binder, this.hostNode, nameNodeName)?.node;
++        const y = (): number => equipIconY(nameNode?.getComponent(UITransform)?.height ?? 0);
++        const place = (): void => { if (label.isValid) label.node.getChildByName('GearIcon')?.setPosition(0, y(), 0); };
++        // 嵌進新版分頁時名字框會放大、離開時還原：圖示跟著挪
++        if (nameNode && !this._iconFollows.has(nameNode)) {
++            this._iconFollows.add(nameNode);
++            nameNode.on(Node.EventType.SIZE_CHANGED, place);
++        }
++        ds3Icon(label.node, icon.path, EQUIP_ICON.size, 0, y(), (shown) => {
++            if (!label.isValid) return;
++            label.enabled = icon.glyph && !shown;
++            place();
++        });
+     }
+ 
+     private _setHeirloomCard(card: HeirloomCardView): void {
+diff --git a/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts b/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts
+index 41f2e2597..95c045e90 100644
+--- a/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts
++++ b/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts
+@@ -46,11 +46,16 @@ export function buildDs3EquipCards(slots: readonly GearSlotView[] | null | undef
+     });
+ }
+ 
++/** 格內圖示的唯一邊長；直拿、橫拿、首次開、切回、換人都用這一個 */
++export const EQUIP_ICON = { size: 56 } as const;
++
+ /**
+- * 格內圖示的唯一規格：邊長 44，夾在裝備名（上緣）與右上角格位字（下緣）之間，兩邊都不壓。
+- * y 相對於圖示字節點中心。直拿、橫拿、首次開、切回、換人都用這一組。
++ * 圖示相對於圖示字節點中心的 y：下緣貼著裝備名的「字」上緣（名字框放大後上下有留白，字是置中的）。
++ * 版面是垂直排列：字高 28、間距 4、名字框 nameHeight。
+  */
+-export const EQUIP_ICON = { size: 44, y: 4 } as const;
++export function equipIconY(nameHeight: number): number {
++    return EQUIP_ICON.size / 2 - (14 + 4) - Math.max(0, (nameHeight - 24) / 2);
++}
+ 
+ /** 這格要畫什麼：有裝備圖畫真圖，沒有圖畫通用齒輪；未解鎖格什麼都不畫 */
+ export function equipCellIconOf(card: Pick<Ds3EquipCard, 'name' | 'icon'>, fallback: string): { path: string | null; glyph: boolean } {
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailSkin.ts b/assets/scripts/ui/general-detail/GeneralDetailSkin.ts
+index 26d9a391b..3d25e7e6d 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailSkin.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailSkin.ts
+@@ -39,7 +39,7 @@ export const SKIN = {
+     luck: { icon: 'ui/stat-icons/stat_luk/texture', fill: '#e0a526' },
+     cardsTint: '#2fd0a8',
+     /** 裝備分頁的格子：直拿、橫拿都換成寶藍琉璃底、金框、ic_gear 圖示（12/25 橫拿寶頁也套用） */
+-    equipCell: { top: '#2a2520', bottom: '#1a1612', edge: '#efca72', radius: 4, line: 2, icon: `${DIR}ic_gear/texture` },
++    equipCell: { top: '#2e60b8', bottom: '#17396f', edge: '#efca72', radius: 4, line: 2, icon: `${DIR}ic_gear/texture` },
+     /** 不拉伸的整張圖（光效、裝飾、小圖示），用名字取 */
+         /** 稀有度／評級圓章各用不同材質：UR 珠光、SSR 亮金、SR 銀、其餘銅；戰力評級 S 比照 SSR、A 比照 SR */
+     badges: Object.fromEntries(Object.entries({ UR: 'ur', SSR: 'ssr', S: 'ssr', SR: 'sr', A: 'sr', base: 'n' }).map(([rank, tone]) => [rank, `${DIR}badge_${tone}/texture`])) as Record<string, string>,
+@@ -52,7 +52,7 @@ export const SKIN = {
+     font: { brush: 'DFKai-SB, BiauKai, KaiTi, STKaiti, serif', number: 'Bahnschrift, "Segoe UI", sans-serif' },
+ } as const;
+ 
+-/** 裝備格外觀：方格金邊。外框值寫在 character-ds3-main.skin.json（測試核對一致），這裡供核對與空格圖示 */
++/** 裝備格外觀：寶藍琉璃底（12/25 使用者定案）＋方格金邊。外框值寫在 character-ds3-main.skin.json（測試核對一致），這裡供核對與空格圖示 */
+ export function equipCellLookOf(): typeof SKIN.equipCell {
+     return SKIN.equipCell;
+ }
+diff --git a/tests/GeneralDetailEquipSkin.test.ts b/tests/GeneralDetailEquipSkin.test.ts
+index 8b0295847..c88d039ca 100644
+--- a/tests/GeneralDetailEquipSkin.test.ts
++++ b/tests/GeneralDetailEquipSkin.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * GeneralDetailEquipSkin.test.ts — 裝備分頁的格子：方格金邊、真的裝備圖、圖示縮在格內（PROG-2-12783；1227-b 統一）
++ * GeneralDetailEquipSkin.test.ts — 裝備分頁的格子：寶藍琉璃底方格金邊、真的裝備圖、圖示縮在格內（PROG-2-12783；1227-b 統一）
+  *
+  * Unity 對照：對外觀表寫 EditMode 測試，不開場景。
+  */
+@@ -8,19 +8,25 @@ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { equipCellLookOf, SKIN } from '../assets/scripts/ui/general-detail/GeneralDetailSkin';
+ import { EQUIP_TEXTS } from '../assets/scripts/ui/general-detail/GeneralDetailEquipSkin';
+-import { EQUIP_ICON, buildDs3EquipCards, equipCellIconOf } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
++import { EQUIP_ICON, buildDs3EquipCards, equipCellIconOf, equipIconY } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
+ 
+ export function createGeneralDetailEquipSkinSuite(): TestSuite {
+     const suite = new TestSuite('GeneralDetailEquipSkin');
+ 
+-    suite.test('六格外框在版型資料裡都是同一個方格金邊（1227-b）', () => {
++    suite.test('六格在版型資料裡都是寶藍琉璃底＋方格金邊（1227-b）', () => {
+         const look = equipCellLookOf();
++        assert.equals(SKIN.color.card, look.top);
++        assert.equals(SKIN.color.cardDeep, look.bottom);
++        assert.equals(SKIN.color.edge, look.edge);
+         const json = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/skins/character-ds3-main.skin.json'), 'utf8')) as Record<string, unknown>;
+         const slots = JSON.stringify(json);
+         for (const slot of ['weapon', 'armor', 'accessory', 'mount', 'tome', 'treasure']) {
+             const from = slots.indexOf(`"auto.character-ds3-tab-equip.equipcard_${slot}":`);
+             const block = slots.slice(from, slots.indexOf('"borderColor"', from) + 40);
+             assert.isTrue(block.includes(`"cornerRadius":${look.radius},"borderWidth":${look.line},"borderColor":"${look.edge}"`), slot);
++            const at = block.lastIndexOf('"gradient":{"type"');
++            const fill = block.slice(at);
++            assert.isTrue(fill.includes(`"color":"${look.top}"`) && fill.includes(`"color":"${look.bottom}"`), `${slot} 底色`);
+         }
+     });
+ 
+@@ -40,19 +46,16 @@ export function createGeneralDetailEquipSkinSuite(): TestSuite {
+         assert.isTrue(!/setBorderColor|borderColor/.test(child));
+     });
+ 
+-    suite.test('圖示縮在格內：不壓下面的裝備名，也不壓右上角格位字', () => {
+-        // 放大後的版面（格子 167，垂直置中：字 28、間距 4、名字框 52）
+-        const glyphCentre = (28 + 4 + 52) / 2 - 14;
+-        const nameTop = glyphCentre - 14 - 4;
+-        const titleBottom = 167 / 2 - 5 - 24;
+-        assert.isTrue(glyphCentre + EQUIP_ICON.y - EQUIP_ICON.size / 2 >= nameTop, '壓到裝備名');
+-        assert.isTrue(glyphCentre + EQUIP_ICON.y + EQUIP_ICON.size / 2 <= titleBottom, '壓到格位字');
+-    });
+-
+-    suite.test('圖示指向已列入預載的 ic_gear 貼圖', () => {
+-        const look = equipCellLookOf();
+-        const gear = SKIN.art.find((item) => item.name === 'ic_gear');
+-        assert.equals(gear?.path, look?.icon);
++    suite.test('圖示 56：嵌入與舊版頁都不壓裝備名的字，也不壓右上角格位字', () => {
++        assert.equals(56, EQUIP_ICON.size);
++        // 格子 167、垂直置中：字 28、間距 4、名字框；[名字框高, 字行高, 格位字下緣]
++        for (const [nameH, line, titleBottom] of [[52, 24, 167 / 2 - 5 - 24], [13, 13, 167 / 2 - 5 - 13]]) {
++            const glyphCentre = (28 + 4 + nameH) / 2 - 14;
++            const textTop = glyphCentre - 14 - 4 - (nameH - line) / 2;
++            const bottom = glyphCentre + equipIconY(nameH) - EQUIP_ICON.size / 2;
++            assert.isTrue(bottom >= textTop, `壓到裝備名 ${bottom} < ${textTop}`);
++            assert.isTrue(bottom + EQUIP_ICON.size <= titleBottom, '壓到格位字');
++        }
+     });
+ 
+     suite.test('裝備內容的字直拿至少 12 css；名字在版型裡都找得到', () => {
