@@ -1,0 +1,1001 @@
+From 31fcfb9f88bdb93ef14064e2b63e71e053669e0a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:12:22 +0000
+Subject: [PATCH] =?UTF-8?q?feat:=20=E5=87=BA=E6=88=B0=E6=94=B9=E7=82=BA?=
+ =?UTF-8?q?=E6=BB=BF=2015=20=E6=AD=B2=E4=B8=94=E5=AD=B8=E5=BA=9C=E7=B5=90?=
+ =?UTF-8?q?=E6=A5=AD=EF=BC=8C=E8=88=8A=E5=AD=98=E6=AA=94=E8=83=BD=E5=87=BA?=
+ =?UTF-8?q?=E6=88=B0=E7=9A=84=E4=B8=8D=E6=94=B6=E5=9B=9E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/GameSession.ts   |   2 +-
+ .../scripts/core/services/NurtureService.ts   |  26 +++-
+ .../core/services/StarterYouthService.ts      |   3 +
+ assets/scripts/core/systems/BattleRoster.ts   |  18 ++-
+ .../scripts/ui/core/AcademyFlowController.ts  |  16 ++-
+ .../scripts/ui/core/NurtureFlowController.ts  |   2 +-
+ tests/Atavism.test.ts                         |   2 +-
+ tests/BattleRoster.test.ts                    |   8 +-
+ tests/BloodlineGuarantee.test.ts              |   2 +-
+ tests/BloodlineResonance.test.ts              |   2 +-
+ tests/ChildUltimateWiring.test.ts             |   2 +-
+ tests/DeployAgeRule.test.ts                   | 105 ++++++++++++++
+ tests/EnrollmentRites.test.ts                 |   2 +-
+ tests/FactorAwakening.test.ts                 |   2 +-
+ tests/FamilyStudy.test.ts                     |   2 +-
+ tests/GenerationCycleE2E.test.ts              |   2 +
+ tests/LongFlowPatrol.test.ts                  |   5 +-
+ tests/MarriageVitality.test.ts                |   8 +-
+ tests/MaternalStudy.test.ts                   |   2 +-
+ tests/MentorBoundaryGuard.test.ts             |   2 +-
+ tests/MentorInspireWire.test.ts               |   2 +-
+ tests/MentorPeekHint.test.ts                  |   2 +-
+ tests/MentorTeachingBoundary.test.ts          |   2 +-
+ tests/MvpMainFlowE2E.test.ts                  |   2 +
+ tests/MvpThreeGenerationE2E.test.ts           |   2 +
+ tests/NextGenerationE2E.test.ts               | 133 ++++++++++++------
+ tests/Nurture.test.ts                         |   4 +-
+ tests/NurtureFlow.test.ts                     |   2 +-
+ tests/NurtureLegendaryMentoring.test.ts       |   2 +-
+ tests/NurtureRecordWiring.test.ts             |   2 +-
+ tests/NurtureReportBookLifecycle.test.ts      |   2 +-
+ tests/SaveSixTableGraduationE2E.test.ts       |   2 +
+ tests/SeededRandom.test.ts                    |   2 +-
+ tests/SummerNurtureCycleE2E.test.ts           |   2 +-
+ tests/SynergyTutor.test.ts                    |   2 +-
+ tests/WiringBatch0513.test.ts                 |   4 +-
+ 36 files changed, 295 insertions(+), 85 deletions(-)
+ create mode 100644 tests/DeployAgeRule.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b22bb8b89..8cacf107c 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -8017,7 +8017,7 @@ export class GameSession implements AcademyRecordPort {
+     public missionGeneralFacts(): MissionGeneralFacts[] {
+         const nurturing = this._nurturingIds();
+         return this._rosterRead().map((g) => {
+-            const reasons = checkDeployable(g, { nurturingIds: nurturing }).reasons;
++            const reasons = checkDeployable(g, { nurturingIds: nurturing, academyNotRequired: true }).reasons;
+             const block: MissionBlock[] = [];
+             if (reasons.includes('dead')) block.push('dead');
+             if (reasons.includes('captive')) block.push('captive');
+diff --git a/assets/scripts/core/services/NurtureService.ts b/assets/scripts/core/services/NurtureService.ts
+index 8c1e9d46d..ad6c43768 100644
+--- a/assets/scripts/core/services/NurtureService.ts
++++ b/assets/scripts/core/services/NurtureService.ts
+@@ -14,6 +14,8 @@
+  * Unity 對照：像 NurtureManager（單例 service），UI 只呼叫 Start / Train / Graduate，
+  * 並從 session 讀取目前回合、精力與教官站位來更新畫面。
+  */
++import { NEEDS_ACADEMY_FLAG } from '../systems/BattleRoster';
++import { academyEnrollRules } from '../systems/nurture/AcademyEnrollRules';
+ import { performNurtureRite, ritesDue, type NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { performBloodlineResonance, type BloodlineResonanceResult } from '../systems/BloodlineResonance';
+ import type { MentorCard } from '../models/MentorCard';
+@@ -174,6 +176,16 @@ export interface NurtureTrainResult {
+     boundaryViolations?: MentorBoundaryViolation[];
+ }
+ 
++/**
++ * 培育畢業不等於可出戰，之後還要念學府。
++ * 這次之前就能出戰的不收回：舊存檔已畢業（重修）或投靠少年，沒有旗標就不補。
++ */
++function markNeedsAcademy<T extends GeneralConfig>(before: GeneralConfig & { youth?: unknown; graduationRating?: string }, after: T): T {
++    const flags = before.hiddenFlags ?? [];
++    if (!flags.includes(NEEDS_ACADEMY_FLAG) && (before.graduationRating || before.youth)) return after;
++    return { ...after, hiddenFlags: Array.from(new Set([...(after.hiddenFlags ?? []), NEEDS_ACADEMY_FLAG])) };
++}
++
+ /** 戰法靈感觸發紀錄（給畫面與之後的戰法授予用） */
+ export interface NurtureInspiration {
+     mentorId: string;
+@@ -301,9 +313,14 @@ export class NurtureService {
+             // 投靠少年名將（PROG-2-9194）：不走抓周開獎與宿命，只看年滿可入學年齡
+             if (!youthCanEnroll(child)) reasons.push('child-underage');
+         } else {
+-            if ((child.age ?? 0) < UNVEILING_AGE) reasons.push('child-underage');
+-            if (!child.fate) reasons.push('not-unveiled');
+-            else if (!child.fate.choice) reasons.push('fate-pending');
++            // 滿入學年齡（15）才能培育
++            if ((child.age ?? 0) < academyEnrollRules().minEnrollAge) reasons.push('child-underage');
++            // 開局少主沒有開獎（沒有 status），不要求宿命
++            const starterSeedling = child.status === undefined && !!child.hiddenFlags?.includes('seedling');
++            if (!starterSeedling) {
++                if (!child.fate) reasons.push('not-unveiled');
++                else if (!child.fate.choice) reasons.push('fate-pending');
++            }
+         }
+         if ((child as { graduationRating?: string }).graduationRating) reasons.push('already-graduated');
+         if (this.getSession(childId)) reasons.push('already-nurturing');
+@@ -511,7 +528,7 @@ export class NurtureService {
+         const index = roster.findIndex((g) => g.id === childId);
+         if (index < 0) throw new NurtureError(`名冊中找不到 ${childId}`);
+         const result = graduateSession(session, roster[index], this._season());
+-        result.general = this._promoteIfYouth(roster[index], result.general);
++        result.general = markNeedsAcademy(roster[index], this._promoteIfYouth(roster[index], result.general));
+         const next = [...roster];
+         next[index] = result.general;
+         this._roster.replaceAll(next);
+@@ -530,6 +547,7 @@ export class NurtureService {
+         const child = roster.find((g) => g.id === childId);
+         if (!child) throw new NurtureError(`名冊中找不到 ${childId}`);
+         const result = graduateSession(session, child, this._season());
++        result.general = markNeedsAcademy(child, result.general);
+         const books = this._state.reportBooks ?? {};
+         const book = books[childId] ?? emptyReportCardBook<GraduationResult>();
+         this._state.reportBooks = { ...books, [childId]: keepReportCard(book, result) };
+diff --git a/assets/scripts/core/services/StarterYouthService.ts b/assets/scripts/core/services/StarterYouthService.ts
+index 8327de122..6fe218e8e 100644
+--- a/assets/scripts/core/services/StarterYouthService.ts
++++ b/assets/scripts/core/services/StarterYouthService.ts
+@@ -6,6 +6,7 @@
+  * - 數值取該名將的成年史實資料 × 年齡係數；係數表在 data/starter-youth-config.json（暫定值，可被日後歷練系統共用）。
+  * - 第 1 年年末滿 15 歲才可入學；學府結業後由 promoteYouthToAdult 恢復成年完整值並加上訓練增量。
+  */
++import { NEEDS_ACADEMY_FLAG } from '../systems/BattleRoster';
+ import type { GeneralConfig, GeneralStatsConfig } from '../models/GeneralUnit';
+ import type { AptitudeGrade } from '../systems/BattleAptitude';
+ import { percentView } from '../systems/StatLayers';
+@@ -205,6 +206,8 @@ export function buildStarterYouth(adult: GeneralConfig, config: StarterYouthConf
+     }
+     copy.age = config.age;
+     copy.youth = { enrollAge: config.enrollAge, adultAge: typeof adult.age === 'number' ? adult.age : config.enrollAge };
++    // 投靠少年要念完學府才能出戰（舊存檔的少年沒有這個旗標，照舊能出戰）
++    copy.hiddenFlags = Array.from(new Set([...(copy.hiddenFlags ?? []), NEEDS_ACADEMY_FLAG]));
+     return copy;
+ }
+ 
+diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
+index 784e54bf1..5ba3491f7 100644
+--- a/assets/scripts/core/systems/BattleRoster.ts
++++ b/assets/scripts/core/systems/BattleRoster.ts
+@@ -12,6 +12,7 @@
+  * Unity 對照：像把玩家的 SaveData 裡的 HeroInstance，轉成戰鬥場景用的 BattleUnitData，
+  * 戰鬥結束再用 BattleReport 把結果寫回 HeroInstance（等同 ScriptableObject → Runtime Instance 的來回）。
+  */
++import { academyEnrollRules } from './nurture/AcademyEnrollRules';
+ import { Faction } from '../../shared/CommonEnums';
+ import { toLibraryTacticId } from './InspiredTacticMap';
+ import { tacticLoadoutCapacity } from './TacticLoadout';
+@@ -118,6 +119,10 @@ export interface DeployCheck {
+ }
+ 
+ export interface DeployOptions {
++    /** 不看學府結業（大廳任務不是出戰） */
++    academyNotRequired?: boolean;
++    /** 劇情場特許不必學府結業的 id（六位少年第一年守城；接口，尚未接線） */
++    storyExemptIds?: readonly string[];
+     /** 正在培育中的子嗣 id（培育期間不能出戰） */
+     nurturingIds?: readonly string[];
+     /** 正在出大廳任務的武將 id（PROG-2-9130） */
+@@ -136,6 +141,16 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
+     return general.maxVitality ?? general.vitality ?? baseVitalityMaxOf(general.gender);
+ }
+ 
++/** 掛在 hiddenFlags 上：這位子嗣要滿入學年齡且念完學府才能出戰。舊存檔沒有這個旗標，原本能出戰的照舊能出戰 */
++export const NEEDS_ACADEMY_FLAG = 'needs-academy';
++
++/** 還在等學府結業（學府結業時寫 academyGradSettled） */
++export function awaitsAcademy(general: GeneralConfig): boolean {
++    const g = general as BattleRosterGeneral & { academyGradSettled?: boolean };
++    if (!(g.hiddenFlags ?? []).includes(NEEDS_ACADEMY_FLAG)) return false;
++    return !(g.academyGradSettled === true && (g.age ?? 0) >= academyEnrollRules().minEnrollAge);
++}
++
+ /** 子嗣（有開獎 / 宿命痕跡）必須畢業才能出戰；抽卡來的成年武將沒有這些痕跡，直接可用 */
+ function isUngraduatedOffspring(general: BattleRosterGeneral): boolean {
+     if (general.graduationRating) return false;
+@@ -148,7 +163,8 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
+     if (g.status === GENERAL_STATUS_DEAD) reasons.push('dead');
+     if (g.captivity) reasons.push('captive');
+     if (g.isMentorCard) reasons.push('retired-mentor');
+-    if (isUngraduatedOffspring(g)) reasons.push('not-graduated');
++    const academyBlocks = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id) && awaitsAcademy(g);
++    if (isUngraduatedOffspring(g) || academyBlocks) reasons.push('not-graduated');
+     if (vitalityOf(g) < BATTLE_MIN_VITALITY) reasons.push('low-vitality');
+     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
+     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 924483ab6..7476d4a33 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -17,6 +17,8 @@
+  *
+  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
+  */
++import type { GeneralConfig } from '../../core/models/GeneralUnit';
++import { awaitsAcademy } from '../../core/systems/BattleRoster';
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+ import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
+ import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
+@@ -243,6 +245,7 @@ export interface AcademyChildLike {
+     /** 開局義子標記（PROG-2-9609，11/21 使用者裁決第 29 條）：趙雲、關羽、諸葛亮 */
+     adoptSource?: string;
+     graduationRating?: string;
++    hiddenFlags?: string[];
+     captivity?: unknown;
+     /** 宿敵武將 id（外出相遇候選用）；缺值＝沒有宿敵資料 */
+     rivalIds?: readonly string[];
+@@ -762,7 +765,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     /** 可選的子嗣：活著、已選宿命或投靠少年或開局義子、尚未結業且未被俘（PROG-2-9609，11/21 使用者裁決第 29 條） */
+     public enrollChildren(): AcademyChildLike[] {
+         return this._deps.roster().filter((g) => (g.status ?? '').toLowerCase() !== 'dead'
+-            && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter') && !g.graduationRating && !g.captivity);
++            && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter' || !!g.hiddenFlags?.includes('seedling'))
++            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity);
+     }
+ 
+     /** 學府籌備名單：找出尚未及冠（未滿 15 歲）且活著、未結業之門生，計算距及冠年數（升冪排序）（PROG-2-9609） */
+@@ -770,7 +774,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         const rules = academyEnrollRules();
+         const minAge = rules.minEnrollAge;
+         return this._deps.roster()
+-            .filter((g) => (g.status ?? '').toLowerCase() !== 'dead' && !g.graduationRating && !g.captivity)
++            .filter((g) => (g.status ?? '').toLowerCase() !== 'dead' && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity)
+             .filter((g) => (g.age ?? 0) < minAge)
+             .map((g) => {
+                 const age = Math.floor(g.age ?? 0);
+@@ -918,7 +922,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     /** 入學資格（不含入學令與教官數量）：回傳還差幾年與其他擋因 */
+     public eligibility(child: AcademyChildLike): { yearsShort: number; blocked: boolean } {
+         const age = checkEnrollAge(child.age ?? 0);
+-        const reasons = this._deps.nurtureBlockReasons(child.id).filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0);
++        // 培育畢業、還沒念學府的：「已畢業」不擋入學
++        const waiting = awaitsAcademy(child as unknown as GeneralConfig);
++        const reasons = this._deps.nurtureBlockReasons(child.id)
++            .filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0 && !(waiting && r === 'already-graduated'));
+         return { yearsShort: age.yearsShort, blocked: reasons.length > 0 };
+     }
+ 
+@@ -2205,7 +2212,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     /** 漏掉的風華祭；已結業且結算過的舊紀錄不再補 */
+     private _festivalOwed(snap: Readonly<AcademyStateSnapshot>): boolean {
+         if (!academyFestivalOwed(snap)) return false;
+-        return !snap.graduated || !this._deps.roster().find((g) => g.id === snap.childId)?.graduationRating;
++        const child = this._deps.roster().find((g) => g.id === snap.childId);
++        return !snap.graduated || !child?.graduationRating || awaitsAcademy(child as unknown as GeneralConfig);
+     }
+ 
+     /** 進學府時補演（QA 快進、顯示不了或上次中途關掉而漏掉的） */
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 94b318af2..afeb741c2 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -157,7 +157,7 @@ const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
+     'child-not-found': '名冊找不到這位子嗣',
+     'child-dead': '已經離世',
+     'child-captive': '被敵國關押中',
+-    'child-underage': '未滿 5 歲',
++    'child-underage': '未滿 15 歲',
+     'not-unveiled': '尚未開獎',
+     'fate-pending': '請先選擇宿命',
+     'already-graduated': '已經畢業',
+diff --git a/tests/Atavism.test.ts b/tests/Atavism.test.ts
+index 90a1561cc..5fc28d4c5 100644
+--- a/tests/Atavism.test.ts
++++ b/tests/Atavism.test.ts
+@@ -33,7 +33,7 @@ const birth = (generals: GeneralConfig[]): GeneralConfig => {
+ 
+ function rig(genes: GeneralGeneConfig[], seeds: AncestralPeak[], round: number) {
+     const kid = unveilGeneral({
+-        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes, atavismSeeds: seeds,
+     } as unknown as UnveilingGeneral).general;
+diff --git a/tests/BattleRoster.test.ts b/tests/BattleRoster.test.ts
+index 625e05297..60db7aeea 100644
+--- a/tests/BattleRoster.test.ts
++++ b/tests/BattleRoster.test.ts
+@@ -389,6 +389,8 @@ export function createBattleRosterSuite(): TestSuite {
+         const childId = breeding.breed('dad', 'mom').child!.id;
+         for (let i = 0; i < 20; i++) await session.advanceSeason();
+         new UnveilingService(store, () => 0.5).choose(childId, 'accept');
++        // 滿 15 歲才能培育
++        for (let i = 0; i < 42; i++) await session.advanceSeason();
+ 
+         const nurture = new NurtureService(store, {
+             random: seeded(13),
+@@ -408,7 +410,11 @@ export function createBattleRosterSuite(): TestSuite {
+         }
+         nurture.graduate(childId);
+ 
+-        // 畢業後可出戰，主將設為他
++        // 培育畢業還要念學府
++        assert.equals('not-graduated', session.checkDeployable(childId).reasons.join(','));
++        store.replaceAll(store.getAll().map((g) => (g.id === childId ? { ...g, academyGradSettled: true } : g)));
++
++        // 學府結業後可出戰，主將設為他
+         assert.isTrue(session.checkDeployable(childId).eligible);
+         assert.isTrue(await session.setLeadGeneral(childId));
+         const config = session.getBattleConfig(childId, 'player' as never)!;
+diff --git a/tests/BloodlineGuarantee.test.ts b/tests/BloodlineGuarantee.test.ts
+index 7d7866777..d77591bc1 100644
+--- a/tests/BloodlineGuarantee.test.ts
++++ b/tests/BloodlineGuarantee.test.ts
+@@ -35,7 +35,7 @@ function seeded(seed: number): () => number {
+ 
+ function child(id: string, name: string): UnveilingGeneral {
+     return chooseFate(unveilGeneral({
+-        id, name, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral).general, 'accept');
+diff --git a/tests/BloodlineResonance.test.ts b/tests/BloodlineResonance.test.ts
+index 883759af6..10f168ca7 100644
+--- a/tests/BloodlineResonance.test.ts
++++ b/tests/BloodlineResonance.test.ts
+@@ -49,7 +49,7 @@ function makeGeneral(id: string, extra: Partial<LineageGeneralConfig> = {}): Lin
+ function makeUnveiledChild(id: string, extra: Partial<UnveilingGeneral & LineageGeneralConfig> = {}): UnveilingGeneral & LineageGeneralConfig {
+     return {
+         ...makeGeneral(id),
+-        age: 12,
++        age: 15,
+         fate: { recommended: 'Warrior' as never, choice: 'accept' },
+         stats: { str: 72, int: 60, lea: 68, pol: 55, cha: 60, luk: 50 },
+         ...extra,
+diff --git a/tests/ChildUltimateWiring.test.ts b/tests/ChildUltimateWiring.test.ts
+index 8ec1a3e80..d15a0cd0d 100644
+--- a/tests/ChildUltimateWiring.test.ts
++++ b/tests/ChildUltimateWiring.test.ts
+@@ -15,7 +15,7 @@ const DEFINITIONS: ChildUltimateDefinition[] = [{ ultimateId: 'ult-a', inheritan
+ 
+ function readyChild(id: string, extra: Record<string, unknown> = {}): UnveilingGeneral {
+     const child = {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: [], ...extra,
+     } as unknown as UnveilingGeneral;
+diff --git a/tests/DeployAgeRule.test.ts b/tests/DeployAgeRule.test.ts
+new file mode 100644
+index 000000000..bc0e6ae8b
+--- /dev/null
++++ b/tests/DeployAgeRule.test.ts
+@@ -0,0 +1,105 @@
++/**
++ * DeployAgeRule — 出戰規則：滿 15 歲且學府結業；15 歲以下不能培育、不能出戰；舊存檔原本能出戰的不收回。
++ * 不加存檔欄位：新規則之後的子嗣／投靠少年在 hiddenFlags 掛 needs-academy，舊資料沒有就照舊。
++ */
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { NurtureService } from '../assets/scripts/core/services/NurtureService';
++import { buildStarterYouth } from '../assets/scripts/core/services/StarterYouthService';
++import { checkDeployable, NEEDS_ACADEMY_FLAG } from '../assets/scripts/core/systems/BattleRoster';
++import { guestScholarMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
++import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
++import { AcademyFlowController } from '../assets/scripts/ui/core/AcademyFlowController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { TestSuite, assert } from './TestRunner';
++
++const person = (patch: Record<string, unknown>): GeneralConfig =>
++    ({ id: 'kid', name: '子', gender: '男', age: 15, str: 50, int: 50, lea: 50, pol: 50, cha: 50, vitality: 100, maxVitality: 100, ...patch }) as unknown as GeneralConfig;
++const born = (patch: Record<string, unknown> = {}): GeneralConfig => person({ fate: { choice: 'accept' }, hiddenFlags: [], ...patch });
++const eligible = (g: GeneralConfig): boolean => checkDeployable(g).eligible;
++const flagsOf = (g: GeneralConfig): string[] => (g as { hiddenFlags?: string[] }).hiddenFlags ?? [];
++
++/** 照服務層把一位子嗣培育到畢業（keep＝先保留成績單再定型） */
++function nurtureToGraduate(child: GeneralConfig, keep = false): GeneralConfig {
++    const roster = new InMemoryRosterStore([child]);
++    const service = new NurtureService(roster, { random: () => 0.5, currentSeason: () => 3 });
++    service.startWithCards(child.id, [guestScholarMentorCard(child.id)]);
++    for (let turn = 0; turn < 80 && service.getSession(child.id)?.status === 'active'; turn++) {
++        service.train(child.id, (service.getSession(child.id)!.vigor < 30 ? 'rest' : 'str') as never);
++    }
++    if (keep) { service.keepReport(child.id); service.commitReport(child.id, 0); } else service.graduate(child.id);
++    return roster.getAll()[0] as GeneralConfig;
++}
++
++export function createDeployAgeRuleSuite(): TestSuite {
++    const suite = new TestSuite('DeployAgeRule (滿 15 且學府結業才能出戰)');
++
++    suite.test('舊存檔原本能出戰的不收回：培育畢業的 5 歲子嗣、投靠少年、抽卡武將', () => {
++        assert.isTrue(eligible(born({ age: 5, graduationRating: 'B' })));
++        assert.isTrue(eligible(person({ youth: { enrollAge: 15, adultAge: 28 } })));
++        assert.isTrue(eligible(person({ age: 28 })));
++    });
++
++    suite.test('新規則的子嗣：沒念學府、或未滿 15 一律擋', () => {
++        const flagged = (patch: Record<string, unknown>) => born({ graduationRating: 'B', hiddenFlags: [NEEDS_ACADEMY_FLAG], ...patch });
++        assert.equals('not-graduated', checkDeployable(flagged({ age: 20 })).reasons.join(','), '只有培育畢業');
++        assert.equals('not-graduated', checkDeployable(flagged({ age: 14, academyGradSettled: true })).reasons.join(','), '14 歲');
++        assert.isTrue(eligible(flagged({ age: 15, academyGradSettled: true })));
++        assert.equals('not-graduated', checkDeployable(born({ age: 20 })).reasons.join(','), '沒畢業的子嗣照舊擋');
++    });
++
++    suite.test('大廳任務不算出戰；劇情場特許接口只放行指定的人', () => {
++        const waiting = born({ graduationRating: 'B', hiddenFlags: [NEEDS_ACADEMY_FLAG] });
++        assert.isTrue(checkDeployable(waiting, { academyNotRequired: true }).eligible);
++        assert.isTrue(checkDeployable(waiting, { storyExemptIds: ['kid'] }).eligible);
++        assert.isFalse(checkDeployable(waiting, { storyExemptIds: ['other'] }).eligible);
++    });
++
++    suite.test('培育：14 歲不行、15 歲可以', () => {
++        const check = (age: number) => new NurtureService(new InMemoryRosterStore([born({ age })]), { currentSeason: () => 3 }).checkStart('kid');
++        assert.isTrue(check(14).reasons.includes('child-underage'));
++        assert.isTrue(check(15).eligible, check(15).reasons.join(','));
++    });
++
++    suite.test('沒有教官時的客卿備援不繞過年齡：14 歲入學鈕不亮、15 歲亮', async () => {
++        for (const age of [14, 15]) {
++            const roster = new InMemoryRosterStore([born({ age })]);
++            const flow = new NurtureFlowController({ roster, nurture: new NurtureService(roster, { currentSeason: () => 3 }), loadMentorCards: async () => [], persist: async () => undefined } as never);
++            flow.select('kid');
++            await flow.loadDeck();
++            assert.equals(age >= 15, flow.getView().enabled.btnStartNurture, `${age} 歲`);
++        }
++    });
++
++    suite.test('培育畢業（直接或保留成績單定型）後還要念學府', () => {
++        for (const keep of [false, true]) {
++            const after = nurtureToGraduate(born(), keep);
++            assert.isTrue(flagsOf(after).includes(NEEDS_ACADEMY_FLAG));
++            assert.isFalse(eligible(after));
++        }
++    });
++
++    suite.test('舊存檔的投靠少年（本來就能出戰）之後去培育，不補旗標、照舊能出戰', () => {
++        const after = nurtureToGraduate(person({ youth: { enrollAge: 15, adultAge: 28 } }));
++        assert.isFalse(flagsOf(after).includes(NEEDS_ACADEMY_FLAG));
++        assert.isTrue(eligible(after));
++    });
++
++    suite.test('新開局的投靠少年：念完學府才能出戰', () => {
++        const youth = buildStarterYouth(person({ id: 'zhao-yun', age: 28 }));
++        assert.equals('not-graduated', checkDeployable(youth).reasons.join(','));
++    });
++
++    suite.test('學府名單：培育畢業待入學的、開局少主在；已念完或舊存檔畢業的不在', () => {
++        const roster = [
++            born({ id: 'waiting', graduationRating: 'B', hiddenFlags: [NEEDS_ACADEMY_FLAG] }),
++            person({ id: 'lord', hiddenFlags: ['mystery-phase', 'seedling'] }),
++            born({ id: 'done', graduationRating: 'A', hiddenFlags: [NEEDS_ACADEMY_FLAG], academyGradSettled: true }),
++            born({ id: 'old', graduationRating: 'B' }),
++        ];
++        const academy = new AcademyFlowController({ roster: () => roster, nurtureBlockReasons: () => ['already-graduated'] } as never);
++        assert.equals('waiting,lord', academy.enrollChildren().map((g) => g.id).join(','));
++        assert.isFalse(academy.eligibility(academy.enrollChildren()[0]).blocked, '「已畢業」不該擋待入學的人');
++    });
++
++    return suite;
++}
+diff --git a/tests/EnrollmentRites.test.ts b/tests/EnrollmentRites.test.ts
+index 9f22e499f..4f7691410 100644
+--- a/tests/EnrollmentRites.test.ts
++++ b/tests/EnrollmentRites.test.ts
+@@ -107,7 +107,7 @@ export function createEnrollmentRitesSuite(): TestSuite {
+ 
+     suite.test('NurtureService：親手培育只辦一次開蒙，第 24 回合辦加冠', () => {
+         const dad = g({ id: 'dad', name: '趙雲', troopAptitude: { CAVALRY: 'S' } });
+-        const pupil = chooseFate(unveilGeneral({ id: 'kid', name: '趙統', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800, str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [], fatherId: 'dad', motherId: '', troopAptitude: { CAVALRY: 'A' } } as unknown as UnveilingGeneral).general, 'accept');
++        const pupil = chooseFate(unveilGeneral({ id: 'kid', name: '趙統', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800, str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [], fatherId: 'dad', motherId: '', troopAptitude: { CAVALRY: 'A' } } as unknown as UnveilingGeneral).general, 'accept');
+         const store = new InMemoryRosterStore([dad, pupil as unknown as GeneralConfig]);
+         const service = new NurtureService(store, { random: () => 0.9, requireNurtureMode: false, currentSeason: () => 3 });
+         service.start('kid', []);
+diff --git a/tests/FactorAwakening.test.ts b/tests/FactorAwakening.test.ts
+index d18ab77be..62d286ff1 100644
+--- a/tests/FactorAwakening.test.ts
++++ b/tests/FactorAwakening.test.ts
+@@ -60,7 +60,7 @@ function warrior(): GeneralConfig {
+ /** 已開獎、選過宿命、帶一顆鎖住綠因子的子嗣 */
+ function pupil(): UnveilingGeneral {
+     const base = {
+-        id: 'kid', name: '小孩', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id: 'kid', name: '小孩', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'],
+         genes: [{ id: 'gene_strategy', type: 'green', level: 3, isLocked: true, discoveryLevel: 20, displayName: '謀略' }],
+diff --git a/tests/FamilyStudy.test.ts b/tests/FamilyStudy.test.ts
+index 6c422c286..116b41a66 100644
+--- a/tests/FamilyStudy.test.ts
++++ b/tests/FamilyStudy.test.ts
+@@ -12,7 +12,7 @@ const blue = (id: string, level: number) => ({ id, displayName: id, type: 'blue'
+ 
+ function rig() {
+     const kid = unveilGeneral({
+-        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: [blue('甲', 2), blue('乙', 1), blue('丙', 3)],
+     } as unknown as UnveilingGeneral).general;
+diff --git a/tests/GenerationCycleE2E.test.ts b/tests/GenerationCycleE2E.test.ts
+index 269b523ee..21361ffa5 100644
+--- a/tests/GenerationCycleE2E.test.ts
++++ b/tests/GenerationCycleE2E.test.ts
+@@ -50,6 +50,8 @@ export function createGenerationCycleE2ESuite(): TestSuite {
+         assert.isTrue(!!(find(w, childId) as UnveilingGeneral).fate?.choice, '宿命選擇存讀檔後保留');
+ 
+         // 培育畢業
++        // 滿 15 歲才能培育
++        for (let i = 0; i < 40; i++) await w.session.advanceSeason();
+         guard = 0;
+         while (w.session.gameTime.currentMode !== GameTimeMode.Nurture && guard++ < 6) await w.session.advanceSeason();
+         w.nurture.start(childId);
+diff --git a/tests/LongFlowPatrol.test.ts b/tests/LongFlowPatrol.test.ts
+index 8178119a8..b7fda8e7f 100644
+--- a/tests/LongFlowPatrol.test.ts
++++ b/tests/LongFlowPatrol.test.ts
+@@ -151,7 +151,7 @@ export function createLongFlowPatrolSuite(): TestSuite {
+ 
+         const breeding = new BreedingService(store, graph, { random: () => 0, currentSeason: () => a.gameTime.totalSeasonsElapsed });
+         const childId = breeding.breed('dad', 'mom').child!.id;
+-        for (let i = 0; i < 20; i++) await a.advanceSeason();
++        for (let i = 0; i < 62; i++) await a.advanceSeason(); // 滿 15 歲且落在培育季
+         new UnveilingService(store, () => 0.5).choose(childId, 'accept');
+         const nurture = new NurtureService(store, {
+             random: seeded(13),
+@@ -165,6 +165,9 @@ export function createLongFlowPatrolSuite(): TestSuite {
+             nurture.train(childId, current.vigor < 45 ? 'rest' : TRAINING_KINDS[i % 5]);
+         }
+         nurture.graduate(childId);
++        // 培育畢業還要念學府才能出戰
++        assert.isFalse(await a.setLeadGeneral(childId));
++        store.replaceAll(store.getAll().map((g) => (g.id === childId ? { ...g, academyGradSettled: true } : g)));
+         assert.isTrue(await a.setLeadGeneral(childId));
+         await a.recordBattle([childId], 'player-win', { stageId: 'stage-1', sortie: { lostTroops: 2000, foodSpent: 100 } });
+         const ageBefore = (a.roster.find((g) => g.id === childId) as { age: number }).age;
+diff --git a/tests/MarriageVitality.test.ts b/tests/MarriageVitality.test.ts
+index 942f0959f..66a5326d0 100644
+--- a/tests/MarriageVitality.test.ts
++++ b/tests/MarriageVitality.test.ts
+@@ -150,7 +150,7 @@ export function createMarriageVitalitySuite(): TestSuite {
+ 
+     suite.test('PROG-2-9184 效果接線：earlyTrainingBonus 前 6 回合放大訓練量、第 7 回合失效，且 initialBonusTp 入學即加值', () => {
+         const child = makeGeneral('c_nurture', '男', {
+-            age: 6,
++            age: 15,
+             earlyTrainingBonus: 0.12,
+             initialBonusTp: 20,
+             earlyAwakenBonusPct: 0.05,
+@@ -168,7 +168,7 @@ export function createMarriageVitalitySuite(): TestSuite {
+ 
+         const baseSession = createNurtureSession({
+             sessionId: 's_base',
+-            child: makeGeneral('c_base', '男', { age: 6 }),
++            child: makeGeneral('c_base', '男', { age: 15 }),
+             mentors: [],
+             startSeason: 1,
+             random: () => 0.5,
+@@ -185,7 +185,7 @@ export function createMarriageVitalitySuite(): TestSuite {
+     suite.test('PROG-2-9184 效果接線：earlyAwakenBonusPct 前 12 回合提升覺醒率，第 13 回合失效', () => {
+         const child = {
+             ...makeGeneral('c_awaken', '男', {
+-                age: 6,
++                age: 15,
+                 earlyAwakenBonusPct: 0.05,
+                 genes: [{ id: 'gene_str', level: 2, isLocked: true }],
+             }),
+@@ -203,7 +203,7 @@ export function createMarriageVitalitySuite(): TestSuite {
+ 
+         // 驗證超過第 12 回合後不觸發：直接測 rollNurtureAwakening 無 extraAwakenChance 時 0.11 不觸發
+         const noBonus = rollNurtureAwakening(
+-            makeGeneral('c_awaken_late', '男', { age: 6, genes: [{ id: 'gene_str', level: 2, isLocked: true }] }),
++            makeGeneral('c_awaken_late', '男', { age: 15, genes: [{ id: 'gene_str', level: 2, isLocked: true }] }),
+             { discoveryLevel: 3, mentorRank: 0, mentorOnSlot: false, luk: 0, extraAwakenChance: 0, random: () => 0.11 },
+         );
+         assert.equals(null, noBonus);
+diff --git a/tests/MaternalStudy.test.ts b/tests/MaternalStudy.test.ts
+index 8d91641f7..6ea438856 100644
+--- a/tests/MaternalStudy.test.ts
++++ b/tests/MaternalStudy.test.ts
+@@ -32,7 +32,7 @@ const card = (id: string, parentUids: [string, string]): MentorCard => ({
+ 
+ function rig(genes: GeneralGeneConfig[], cards: MentorCard[], extra: Record<string, unknown> = {}) {
+     const kid = unveilGeneral({
+-        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes, maternalLine: LINE, ...extra,
+     } as unknown as UnveilingGeneral).general;
+diff --git a/tests/MentorBoundaryGuard.test.ts b/tests/MentorBoundaryGuard.test.ts
+index ffe94df4f..01fbd660d 100644
+--- a/tests/MentorBoundaryGuard.test.ts
++++ b/tests/MentorBoundaryGuard.test.ts
+@@ -28,7 +28,7 @@ function seeded(seed: number): () => number {
+ 
+ function childWithGenes(id: string): UnveilingGeneral {
+     const general = unveilGeneral({
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'],
+         genes: [{ id: 'F1', type: 'Red', level: 1 }],
+     } as unknown as UnveilingGeneral).general;
+diff --git a/tests/MentorInspireWire.test.ts b/tests/MentorInspireWire.test.ts
+index 0f957b500..54779a025 100644
+--- a/tests/MentorInspireWire.test.ts
++++ b/tests/MentorInspireWire.test.ts
+@@ -29,7 +29,7 @@ function seeded(seed: number): () => number {
+ 
+ function child(id: string, extra: Partial<UnveilingGeneral> = {}): UnveilingGeneral {
+     return {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: [], ...extra,
+     } as UnveilingGeneral;
+diff --git a/tests/MentorPeekHint.test.ts b/tests/MentorPeekHint.test.ts
+index 8d17034b5..da2128a46 100644
+--- a/tests/MentorPeekHint.test.ts
++++ b/tests/MentorPeekHint.test.ts
+@@ -9,7 +9,7 @@ import { chooseFate, unveilGeneral, UnveilingGeneral } from '../assets/scripts/c
+ 
+ const pupil = (type = 'purple') => {
+     const base = {
+-        id: 'kid', name: '子嗣', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id: 'kid', name: '子嗣', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'],
+         genes: [{ id: 'gene_x', type, level: 3, displayName: '秘密名字', isLocked: true, discoveryLevel: 45 }],
+diff --git a/tests/MentorTeachingBoundary.test.ts b/tests/MentorTeachingBoundary.test.ts
+index 6aac1dc4b..4af579a74 100644
+--- a/tests/MentorTeachingBoundary.test.ts
++++ b/tests/MentorTeachingBoundary.test.ts
+@@ -35,7 +35,7 @@ const GENES: GeneralGeneConfig[] = [
+ 
+ function child(id: string): UnveilingGeneral {
+     return {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: GENES.map((g) => ({ ...g })),
+     } as unknown as UnveilingGeneral;
+diff --git a/tests/MvpMainFlowE2E.test.ts b/tests/MvpMainFlowE2E.test.ts
+index bb9b660ae..3dc2eb2fc 100644
+--- a/tests/MvpMainFlowE2E.test.ts
++++ b/tests/MvpMainFlowE2E.test.ts
+@@ -118,6 +118,8 @@ export function createMvpMainFlowE2ESuite(): TestSuite {
+         assert.equals(0, w.unveiling.getPendingFate().length);
+ 
+         // ── 等到培育季，帶教官卡入學 ──
++        // 滿 15 歲才能培育
++        for (let i = 0; i < 40; i++) await session.advanceSeason();
+         guard = 0;
+         while (session.gameTime.currentMode !== GameTimeMode.Nurture && guard++ < 6) await session.advanceSeason();
+         assert.equals(GameTimeMode.Nurture, session.gameTime.currentMode);
+diff --git a/tests/MvpThreeGenerationE2E.test.ts b/tests/MvpThreeGenerationE2E.test.ts
+index ff764d014..7a2137230 100644
+--- a/tests/MvpThreeGenerationE2E.test.ts
++++ b/tests/MvpThreeGenerationE2E.test.ts
+@@ -30,6 +30,8 @@ async function unveilAndGraduate(w: World, childId: string, mentors: MentorCard[
+     await advanceUntil(w, () => !!find(w, childId)?.fate, 40);
+     assert.isTrue(!!find(w, childId)?.fate, `${childId} 應已開獎`);
+     w.unveiling.choose(childId, 'accept');
++    // 滿 15 歲才能培育
++    await advanceUntil(w, () => (find(w, childId)?.age ?? 0) >= 15, 60);
+     await advanceUntil(w, () => w.session.gameTime.currentMode === GameTimeMode.Nurture, 6);
+     w.nurture.startWithCards(childId, mentors);
+     let current = w.nurture.getSession(childId)!;
+diff --git a/tests/NextGenerationE2E.test.ts b/tests/NextGenerationE2E.test.ts
+index 09263c21c..7b5dcf187 100644
+--- a/tests/NextGenerationE2E.test.ts
++++ b/tests/NextGenerationE2E.test.ts
+@@ -1,6 +1,9 @@
+ /**
+  * NextGenerationE2E — 「下一代走到戰場」整條鏈（真的服務層，不點畫面）。
+- * 新檔 → 結緣 → 生子 → 開獎 → 宿命 → 教官 → 培育 → 畢業 → 可出戰 → 打一場。
++ * 出戰規則：滿 15 歲且學府結業。
++ * 親生子：新檔 → 結緣 → 生子 → 開獎 → 宿命 → 長到 15 → 教官 → 培育 → 畢業 → 學府 → 可出戰 → 打一場。
++ * 開局少主：長到 15 → 學府 → 打一場。
++ * 學府的 36 回合沒有在這裡逐回合打（AcademyFlowController 的測試在管），這裡給一份已結業的修業紀錄走正式結業。
+  * 哪一步斷掉，失敗訊息會寫「斷在第幾步」。畫面（按鈕、彈窗、版面）不在這條測試範圍內。
+  */
+ import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
+@@ -12,6 +15,10 @@ import { getStarterSeedlingConfig } from '../assets/scripts/core/services/Starte
+ import { isGuestMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
+ import { MENTOR_POOL_ID, parseSupportCatalog } from '../assets/scripts/core/systems/MentorSupportCatalog';
+ import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
++import { AcademyFlowController } from '../assets/scripts/ui/core/AcademyFlowController';
++import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { createGeneral } from '../assets/scripts/battle/views/BattleSceneLoader';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+@@ -54,6 +61,66 @@ async function step<T>(label: string, run: () => T | Promise<T>): Promise<T> {
+ 
+ const find = (s: ReturnType<typeof services>, id: string): any => s.session.roster.find((g) => g.id === id);
+ 
++/** 學府入學名單與資格照大廳的接法；通過後以已結業的修業紀錄走正式結業 */
++async function attendAcademy(s: ReturnType<typeof services>, childId: string): Promise<void> {
++    const academy = new AcademyFlowController({
++        roster: () => s.session.roster,
++        nurtureBlockReasons: (id: string) => s.nurture.checkStart(id).reasons,
++    } as any);
++    const candidate = academy.enrollChildren().find((g) => g.id === childId);
++    assert.isTrue(!!candidate, '學府入學名單上沒有這個孩子');
++    const eligibility = academy.eligibility(candidate!);
++    assert.equals(0, eligibility.yearsShort, '學府說年齡不足');
++    assert.isFalse(eligibility.blocked, `學府擋入學：${s.nurture.checkStart(childId).reasons.join(',')}`);
++    const general = find(s, childId);
++    const fresh = createAcademySnapshot({
++        worldSeed: 'w', clanUuid: s.session.clanUuid, childId, academyId: AcademyId.YINGCHUAN, admissionTurn: 0,
++        initialStats: { str: general.str, lea: general.lea, int: general.int, pol: general.pol, cha: general.cha },
++    }, YINGCHUAN_GIMMICK);
++    const done = { ...fresh, graduated: true, stats: { str: 210, lea: 180, int: 150, pol: 120, cha: 140 } };
++    s.session.setAcademyRecord({ committed: done, before: null, action: null, acknowledged: true } as any);
++    assert.isTrue(!!(await s.session.graduateFromAcademy(childId, done)), '學府結業沒有成功');
++}
++
++async function growTo(s: ReturnType<typeof services>, id: string, age: number): Promise<void> {
++    for (let season = 0; season < 60 && (find(s, id)?.age ?? 0) < age; season++) await s.session.advanceSeason(200000 + season);
++    assert.isTrue((find(s, id)?.age ?? 0) >= age, `長不到 ${age} 歲（現在 ${find(s, id)?.age}）`);
++}
++
++async function leadAndFight(s: ReturnType<typeof services>, childId: string): Promise<void> {
++    await step('可出戰並設為主將', async () => {
++        const check = s.session.checkDeployable(childId);
++        assert.isTrue(check.eligible, `不可出戰：${check.reasons.join(',')}`);
++        assert.isTrue(await s.session.setLeadGeneral(childId), '設不了主將');
++        assert.equals(childId, s.session.resolveLeadGeneralId('zhang-fei'));
++    });
++
++        await step('打一場', async () => {
++            const hero = await createGeneral(childId, Faction.Player); // 戰場場景建主將的同一支函式
++            assert.equals(childId, hero.id, '戰場上的主將不是這個孩子');
++            const enemy = await createGeneral('cao-cao', Faction.Enemy);
++            const ctrl = new BattleController();
++            ctrl.initBattle(hero, enemy);
++            assert.equals(childId, ctrl.state.playerGeneral?.id, '戰場上的主將不是這個孩子');
++            let result: string = 'ongoing';
++            let turns = 0;
++            let deployed = 0;
++            while (result === 'ongoing' && turns < 200) {
++                if (ctrl.tryDeployTroop(TroopType.Infantry, turns % 5).ok) deployed++;
++                result = ctrl.resolvePlayerTurn();
++                if (result === 'ongoing') result = ctrl.resolveEnemyTurn();
++                if (result === 'ongoing') result = ctrl.finalizeEnemyTurn();
++                turns++;
++            }
++            assert.isTrue(deployed > 0, '一隊兵都派不出去');
++            assert.isTrue(result !== 'ongoing', `${turns} 回合還分不出勝負`);
++            await s.session.recordBattle([], result as any, { stageId: 'next-generation-e2e' } as any);
++            await s.session.save();
++            assert.isTrue(!!find(s, childId), '戰後孩子不見了');
++            console.log(`      下一代出戰：${turns} 回合，${result}，派兵 ${deployed} 隊`);
++        });
++}
++
+ export function createNextGenerationE2ESuite(): TestSuite {
+     const suite = new TestSuite('NextGenerationE2E (下一代走到戰場)');
+ 
+@@ -93,6 +160,12 @@ export function createNextGenerationE2ESuite(): TestSuite {
+             assert.equals('accept', find(s, childId).fate.choice);
+         });
+ 
++        await step('滿 15 歲前不能培育也不能出戰', () => {
++            assert.isTrue(s.nurture.checkStart(childId).reasons.includes('child-underage'), '5 歲竟然能培育');
++            assert.isFalse(s.session.checkDeployable(childId).eligible);
++        });
++        await step('長到 15 歲', () => growTo(s, childId, 15));
++
+         if (drawMentors) await step('5 取得教官（開局教官券抽支援卡）', async () => {
+             const catalog = parseSupportCatalog(data('mentor-support-cards.json'));
+             // 轉蛋存讀與入冊照大廳的接法（LobbyScene._localGachaService／_applyGachaMentorJournal）
+@@ -140,58 +213,26 @@ export function createNextGenerationE2ESuite(): TestSuite {
+             assert.isTrue(!!find(s, childId).graduationRating, '畢業後沒有評等');
+         });
+ 
+-        await step('8 可出戰並設為主將', async () => {
+-            const check = s.session.checkDeployable(childId);
+-            assert.isTrue(check.eligible, `不可出戰：${check.reasons.join(',')}`);
+-            assert.isTrue(await s.session.setLeadGeneral(childId), '設不了主將');
+-            assert.equals(childId, s.session.resolveLeadGeneralId('zhang-fei'));
+-        });
+-
+-        await step('9 打一場', async () => {
+-            const hero = await createGeneral(childId, Faction.Player); // 戰場場景建主將的同一支函式
+-            assert.equals(childId, hero.id, '戰場上的主將不是這個孩子');
+-            const enemy = await createGeneral('cao-cao', Faction.Enemy);
+-            const ctrl = new BattleController();
+-            ctrl.initBattle(hero, enemy);
+-            assert.equals(childId, ctrl.state.playerGeneral?.id, '戰場上的主將不是這個孩子');
+-            let result: string = 'ongoing';
+-            let turns = 0;
+-            let deployed = 0;
+-            while (result === 'ongoing' && turns < 200) {
+-                if (ctrl.tryDeployTroop(TroopType.Infantry, turns % 5).ok) deployed++;
+-                result = ctrl.resolvePlayerTurn();
+-                if (result === 'ongoing') result = ctrl.resolveEnemyTurn();
+-                if (result === 'ongoing') result = ctrl.finalizeEnemyTurn();
+-                turns++;
+-            }
+-            assert.isTrue(deployed > 0, '一隊兵都派不出去');
+-            assert.isTrue(result !== 'ongoing', `${turns} 回合還分不出勝負`);
+-            await s.session.recordBattle([], result as any, { stageId: 'next-generation-e2e' } as any);
+-            await s.session.save();
+-            assert.isTrue(!!find(s, childId), '戰後孩子不見了');
+-            console.log(`      下一代出戰：${turns} 回合，${result}，派兵 ${deployed} 隊`);
++        await step('8 培育畢業還不能出戰', () => {
++            assert.equals('not-graduated', s.session.checkDeployable(childId).reasons.join(','));
+         });
++        await step('9 學府結業', () => attendAcademy(s, childId));
++        await leadAndFight(s, childId);
+     });
+ 
+     suite.test('親生子：新檔到打完一場', chain(true));
+     suite.test('親生子：沒有任何教官卡也走得通（客卿名儒任教）', chain(false));
+ 
+-    // 待修（B 線備 status 補丁中）：開局 7 歲少主帶 mystery-phase 但沒有 status: 'Mystery'，永遠不開獎、不能培育出戰。
+-    // 補丁進來前這條記錄現況並通過；補丁進來後自動改走「要開得了獎」的斷言。
+-    suite.test('開局 7 歲少主：開獎（待修案例）', () => withFreshGame(async (s) => {
++    suite.test('開局 7 歲少主：15 歲入學府、結業、出戰', () => withFreshGame(async (s) => {
+         const id = getStarterSeedlingConfig().childId;
+-        await step('少主在名冊', () => assert.isTrue(!!find(s, id), '新檔沒有 7 歲少主'));
+-        const fixed = String(find(s, id).status ?? '').toLowerCase() === 'mystery';
+-        await s.session.advanceSeason(1000);
+-        if (fixed) {
+-            await step('少主開獎', () => assert.isTrue(!!find(s, id).fate, 'status 已是 Mystery，換季後仍沒開獎'));
+-        } else {
+-            console.log('      ⚠ 待修：開局 7 歲少主缺 status:Mystery，換季不開獎，無法培育與出戰');
+-            await step('少主現況', () => {
+-                assert.isTrue(!find(s, id).fate, '少主開獎了但 status 不是 Mystery：現況變了，請更新這條');
+-                assert.isTrue(s.nurture.checkStart(id).reasons.includes('not-unveiled'), '少主不能培育的原因變了，請更新這條');
+-            });
+-        }
++        await step('少主在名冊、開局不能出戰', () => {
++            assert.equals(7, find(s, id)?.age);
++            assert.isFalse(s.session.checkDeployable(id).eligible);
++        });
++        await step('長到 15 歲', () => growTo(s, id, 15));
++        await step('沒念學府仍不能出戰', () => assert.equals('not-graduated', s.session.checkDeployable(id).reasons.join(',')));
++        await step('學府結業', () => attendAcademy(s, id));
++        await leadAndFight(s, id);
+     }));
+ 
+     return suite;
+diff --git a/tests/Nurture.test.ts b/tests/Nurture.test.ts
+index 1ed1873a0..06e38f391 100644
+--- a/tests/Nurture.test.ts
++++ b/tests/Nurture.test.ts
+@@ -97,7 +97,7 @@ function makeChild(id: string, extra: Partial<UnveilingGeneral> = {}): Unveiling
+         name: id,
+         faction: 'shu',
+         gender: '男',
+-        age: 5,
++        age: 15,
+         status: 'Mystery',
+         hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+@@ -1089,6 +1089,8 @@ export function createNurtureSuite(): TestSuite {
+         const unveiling = new UnveilingService(store, () => 0.5);
+         sameJson([childId], unveiling.getPendingFate().map((g) => g.id));
+         unveiling.choose(childId, 'accept');
++        // 滿 15 歲才能培育
++        for (let i = 0; i < 42; i++) await session.advanceSeason();
+ 
+         // 第 20 季後正好是培育模式（治理 → 作戰 → 培育 輪轉）
+         assert.equals(GameTimeMode.Nurture, session.gameTime.currentMode);
+diff --git a/tests/NurtureFlow.test.ts b/tests/NurtureFlow.test.ts
+index 7db24af23..047b27257 100644
+--- a/tests/NurtureFlow.test.ts
++++ b/tests/NurtureFlow.test.ts
+@@ -42,7 +42,7 @@ function seeded(seed: number): () => number {
+ 
+ function child(id: string, extra: Partial<UnveilingGeneral> = {}): UnveilingGeneral {
+     return {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: [], ...extra,
+     } as UnveilingGeneral;
+diff --git a/tests/NurtureLegendaryMentoring.test.ts b/tests/NurtureLegendaryMentoring.test.ts
+index c6c968129..e71425283 100644
+--- a/tests/NurtureLegendaryMentoring.test.ts
++++ b/tests/NurtureLegendaryMentoring.test.ts
+@@ -29,7 +29,7 @@ function seeded(seed: number): () => number {
+ 
+ function unveiledChild(id: string): UnveilingGeneral {
+     return unveilGeneral({
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral).general;
+ }
+diff --git a/tests/NurtureRecordWiring.test.ts b/tests/NurtureRecordWiring.test.ts
+index 5f021bea5..8f5c58fcd 100644
+--- a/tests/NurtureRecordWiring.test.ts
++++ b/tests/NurtureRecordWiring.test.ts
+@@ -25,7 +25,7 @@ function seeded(seed: number): () => number {
+ 
+ function readyChild(id: string): UnveilingGeneral {
+     const child = {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
+         hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral;
+diff --git a/tests/NurtureReportBookLifecycle.test.ts b/tests/NurtureReportBookLifecycle.test.ts
+index d317afd07..26ac03b3d 100644
+--- a/tests/NurtureReportBookLifecycle.test.ts
++++ b/tests/NurtureReportBookLifecycle.test.ts
+@@ -29,7 +29,7 @@ function seeded(seed: number): () => number {
+ 
+ function unveiledChild(id: string): UnveilingGeneral {
+     return unveilGeneral({
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral).general;
+ }
+diff --git a/tests/SaveSixTableGraduationE2E.test.ts b/tests/SaveSixTableGraduationE2E.test.ts
+index 8b72cbee8..94ea2c6db 100644
+--- a/tests/SaveSixTableGraduationE2E.test.ts
++++ b/tests/SaveSixTableGraduationE2E.test.ts
+@@ -91,6 +91,8 @@ export function createSaveSixTableGraduationE2ESuite(): TestSuite {
+         let guard = 0;
+         while (!(world.store.getAll().find((g) => g.id === childId) as UnveilingGeneral).fate && guard++ < 40) await session.advanceSeason();
+         world.unveiling.choose(childId, 'accept');
++        // 滿 15 歲才能培育
++        for (let i = 0; i < 40; i++) await session.advanceSeason();
+         guard = 0;
+         while (session.gameTime.currentMode !== GameTimeMode.Nurture && guard++ < 6) await session.advanceSeason();
+         world.nurture.start(childId);
+diff --git a/tests/SeededRandom.test.ts b/tests/SeededRandom.test.ts
+index d75f70cf1..3f1d8fc4e 100644
+--- a/tests/SeededRandom.test.ts
++++ b/tests/SeededRandom.test.ts
+@@ -106,7 +106,7 @@ export function createSeededRandomSuite(): TestSuite {
+     });
+     suite.test('宿命與培育中途存檔：後續休息和訓練結果一致', async () => {
+         const save = new PlayerSaveService(new MemoryStorageAdapter());
+-        const child = unveilGeneral({ ...general('child', '男', 5), status: 'Mystery', hiddenFlags: ['mystery-phase'] }).general;
++        const child = unveilGeneral({ ...general('child', '男', 15), status: 'Mystery', hiddenFlags: ['mystery-phase'] }).general;
+         const original = setup(21, save, [child]);
+         new UnveilingService(original.roster, original.session.randomSource).choose('child', 'defy');
+         const nurture = (value: ReturnType<typeof setup>) => {
+diff --git a/tests/SummerNurtureCycleE2E.test.ts b/tests/SummerNurtureCycleE2E.test.ts
+index fba497cb9..52b3d67a0 100644
+--- a/tests/SummerNurtureCycleE2E.test.ts
++++ b/tests/SummerNurtureCycleE2E.test.ts
+@@ -15,7 +15,7 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+ function readyChild(id: string): GeneralConfig {
+     const child = {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral;
+     return chooseFate(unveilGeneral(child).general, 'accept') as unknown as GeneralConfig;
+diff --git a/tests/SynergyTutor.test.ts b/tests/SynergyTutor.test.ts
+index 5b5d27841..cffc8b38a 100644
+--- a/tests/SynergyTutor.test.ts
++++ b/tests/SynergyTutor.test.ts
+@@ -64,7 +64,7 @@ export function createSynergyTutorSuite(): TestSuite {
+ 
+     suite.test('入學定值存進會話；K 之後變動不影響；K 為 0 不寫欄位', () => {
+         const child = (id: string): UnveilingGeneral => chooseFate(unveilGeneral({
+-            id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++            id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+             str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
+         } as unknown as UnveilingGeneral).general, 'accept');
+         let ledger = ledgerOf({ [WANG]: FULL });
+diff --git a/tests/WiringBatch0513.test.ts b/tests/WiringBatch0513.test.ts
+index edae4e23a..f863a0793 100644
+--- a/tests/WiringBatch0513.test.ts
++++ b/tests/WiringBatch0513.test.ts
+@@ -64,7 +64,7 @@ function supportDef(): SupportCardDef {
+ 
+ function mentorCard(sourceGeneralId: string): MentorCard {
+     const generalSnapshot = chooseFate(unveilGeneral({
+-        id: sourceGeneralId, name: sourceGeneralId, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id: sourceGeneralId, name: sourceGeneralId, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral).general, 'accept') as unknown as GeneralConfig;
+     return {
+@@ -231,7 +231,7 @@ export function createWiringBatch0513Suite(): TestSuite {
+ 
+ function unveilChild(id: string): UnveilingGeneral {
+     const raw = {
+-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
+         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
+     } as unknown as UnveilingGeneral;
+     return chooseFate(unveilGeneral(raw).general, 'accept') as unknown as UnveilingGeneral;
+-- 
+2.43.0
+
