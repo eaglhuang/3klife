@@ -1,0 +1,276 @@
+diff --git a/assets/scripts/core/life/MilestonePick.ts b/assets/scripts/core/life/MilestonePick.ts
+new file mode 100644
+index 0000000000..2e9b7487ce
+--- /dev/null
++++ b/assets/scripts/core/life/MilestonePick.ts
+@@ -0,0 +1,109 @@
++/**
++ * MilestonePick — 大事紀「想見誰」挑人（1226-f，純邏輯）。
++ *
++ * 固定值 10 種與判斷方式照總PM 寄來的〈大事紀「想見誰」關係固定值〉（1226）。不讀存檔、不碰場景：
++ * 關係資料由呼叫端用 MilestonePickSources 注入（各欄位對應 GameSession 與血緣圖的既有查詢口）。
++ */
++import { friendshipTierOf } from '../services/FriendshipService';
++import { isGeneralDead } from '../systems/GeneralAging';
++import { isCaptive } from '../systems/GeneralCaptivity';
++import { isDynamicBonusActive } from '../systems/KinDynamicRelations';
++import type { DynamicRelation } from '../systems/KinRelation';
++import type { GeneralConfig } from '../models/GeneralUnit';
++
++export const MILESTONE_WANTS = ['SELF', 'SPOUSE', 'CHILD', 'FAMILY', 'SWORN', 'FRIEND', 'COMRADE', 'COLLEAGUE', 'RIVAL', 'TOWNSFOLK'] as const;
++export type MilestoneWant = typeof MILESTONE_WANTS[number];
++
++export type MilestonePerson = Pick<GeneralConfig, 'id' | 'status' | 'captivity'> & {
++    readonly fatherId?: string | null;
++    readonly motherId?: string | null;
++    /** 他國武將填「現任」所屬國（rivals.officerRoster 的分組），不是範本原籍 */
++    readonly nationId?: string | null;
++    /** 史實表用範本 id；沒填就用 id */
++    readonly templateId?: string | null;
++};
++
++export interface MilestonePickSources {
++    /** 可能被挑到的人（己方名冊＋呼叫端知道的他國武將），含本人與否皆可 */
++    readonly people: readonly MilestonePerson[];
++    /** 己方名冊 */
++    isOwnSide(id: string): boolean;
++    /** session.pairAffinity */
++    affinity(a: string, b: string): number;
++    /** session.dynamicRelations.listFor */
++    relationsOf(id: string): readonly DynamicRelation[];
++    /** 家主 id 與 session.spouseIds()（只在本人是家主時用） */
++    readonly lordId?: string | null;
++    spouseIds(): readonly string[];
++    /** swornBrothersOf(session.swornState(), id) */
++    swornBrothers(id: string): readonly string[];
++    /** nemesesOf(session.swornState(), id) */
++    nemeses(id: string): readonly string[];
++    /** 史實表：HistoricalPairTable.relationBetween(範本 a, 範本 b)?.type */
++    historicalType(templateA: string, templateB: string): string | null;
++    /** BloodlineGraph.commonAncestorDistance(a, b, 3) */
++    ancestorDistance(a: string, b: string): number | null;
++}
++
++export interface MilestonePickResult {
++    /** 實際採用的固定值；找不到人時為 SELF */
++    want: MilestoneWant;
++    /** SELF、TOWNSFOLK 一律 null（TOWNSFOLK 由場景放 NPC） */
++    personId: string | null;
++}
++
++type Test = (me: MilestonePerson, x: MilestonePerson, src: MilestonePickSources) => boolean;
++
++function dynamicHas(me: string, x: string, src: MilestonePickSources, type: DynamicRelation['type'], needActive = false): boolean {
++    return src.relationsOf(me).some((r) => r.type === type
++        && (r.uidA === x || r.uidB === x)
++        && (!needActive || isDynamicBonusActive(r)));
++}
++
++const isSpouse: Test = (me, x, src) => dynamicHas(me.id, x.id, src, 'SPOUSE')
++    || (me.id === src.lordId && src.spouseIds().indexOf(x.id) >= 0)
++    || (x.id === src.lordId && src.spouseIds().indexOf(me.id) >= 0);
++
++const historical = (me: MilestonePerson, x: MilestonePerson, src: MilestonePickSources): string | null =>
++    src.historicalType(me.templateId || me.id, x.templateId || x.id);
++
++// 方向只看父母欄位：動態 PARENT_CHILD 分不出誰是父母，沒有欄位就不猜
++const isChild: Test = (me, x) => x.fatherId === me.id || x.motherId === me.id;
++
++const isFamily: Test = (me, x, src) => isSpouse(me, x, src) || isChild(me, x, src) || isChild(x, me, src)
++    || (!!me.fatherId && me.fatherId === x.fatherId)
++    || (!!me.motherId && me.motherId === x.motherId)
++    || src.ancestorDistance(me.id, x.id) !== null;
++
++const TESTS: Readonly<Record<Exclude<MilestoneWant, 'SELF' | 'TOWNSFOLK'>, Test>> = {
++    SPOUSE: isSpouse,
++    CHILD: isChild,
++    FAMILY: isFamily,
++    SWORN: (me, x, src) => src.swornBrothers(me.id).indexOf(x.id) >= 0
++        || dynamicHas(me.id, x.id, src, 'DYNAMIC_SWORN')
++        || historical(me, x, src) === 'SWORN',
++    FRIEND: (me, x, src) => ['friend', 'sworn_close', 'golden_orchid'].indexOf(friendshipTierOf(src.affinity(me.id, x.id))) >= 0,
++    COMRADE: (me, x, src) => dynamicHas(me.id, x.id, src, 'COMRADE', true),
++    // 己方看名冊；他國看 nationId。不可用 faction（只分 player／enemy）
++    COLLEAGUE: (me, x, src) => (src.isOwnSide(me.id)
++        ? src.isOwnSide(x.id)
++        : !src.isOwnSide(x.id) && !!me.nationId && me.nationId === x.nationId),
++    RIVAL: (me, x, src) => src.nemeses(me.id).indexOf(x.id) >= 0 || historical(me, x, src) === 'RIVAL',
++};
++
++/** 挑一位想見的人：在世、非俘虜；多人取好感最高（同分取 id 小者，結果穩定）；沒人就退回 SELF */
++export function pickMilestoneCompanion(want: MilestoneWant, me: MilestonePerson, src: MilestonePickSources): MilestonePickResult {
++    if (want === 'SELF' || want === 'TOWNSFOLK') return { want, personId: null };
++    const test = TESTS[want];
++    let best: string | null = null;
++    let bestScore = 0;
++    for (const x of src.people) {
++        if (x.id === me.id || isGeneralDead(x as GeneralConfig) || isCaptive(x) || !test(me, x, src)) continue;
++        const score = src.affinity(me.id, x.id);
++        if (best === null || score > bestScore || (score === bestScore && x.id < best)) {
++            best = x.id;
++            bestScore = score;
++        }
++    }
++    return best === null ? { want: 'SELF', personId: null } : { want, personId: best };
++}
+diff --git a/assets/scripts/core/life/MilestonePick.ts.meta b/assets/scripts/core/life/MilestonePick.ts.meta
+new file mode 100644
+index 0000000000..43fd0017b0
+--- /dev/null
++++ b/assets/scripts/core/life/MilestonePick.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "4524cc69-fb6f-4998-abf7-b33ea430b5af",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 14dae7559a..ddc2f6facc 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -3072,6 +3072,13 @@ export class GameSession implements AcademyRecordPort {
+         return { service: this._occupancy };
+     }
+ 
++    /** 這位武將是不是學府學生（大事紀定情／提親／成親類要排除）。占用登記遇衝突會略過，所以學府紀錄也一起看 */
++    public isAcademyStudent(generalId: string): boolean {
++        const record = this._academyRecord;
++        return (isAcademyRecordActive(record) && record!.committed.childId === generalId)
++            || this._occupancy.recordsOfKind('academy').some((held) => held.personId === generalId);
++    }
++
+     /** 登記表中被占用的武將 id（academy／mentorAssign）；任務牆、派遣、傭兵候選清單用它排除 */
+     public occupiedGeneralIds(): Set<string> {
+         return this._occupancy.registeredIds();
+diff --git a/tests/MilestonePick.test.ts b/tests/MilestonePick.test.ts
+new file mode 100644
+index 0000000000..428a95b429
+--- /dev/null
++++ b/tests/MilestonePick.test.ts
+@@ -0,0 +1,122 @@
++// 大事紀「想見誰」挑人（1226-f）：固定值 10 種、共同過濾、多人取好感最高、沒人退回 SELF。
++import { TestSuite, assert } from './TestRunner';
++import { MILESTONE_WANTS, pickMilestoneCompanion, type MilestonePerson, type MilestonePickSources, type MilestoneWant } from '../assets/scripts/core/life/MilestonePick';
++import type { DynamicRelation } from '../assets/scripts/core/systems/KinRelation';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { GameAcademySaveStore } from '../assets/scripts/core/services/GameAcademySaveStore';
++import { AcademyAntiSLManager } from '../assets/scripts/core/systems/nurture/AcademyAntiSLManager';
++import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const ME: MilestonePerson = { id: 'me', fatherId: 'dad', motherId: 'mom', nationId: 'wei' };
++const PEOPLE: MilestonePerson[] = [
++    ME,
++    { id: 'wife' }, { id: 'kid', fatherId: 'me' }, { id: 'dad' }, { id: 'sis', motherId: 'mom' }, { id: 'cousin' },
++    { id: 'bro' }, { id: 'pal' }, { id: 'mate' }, { id: 'old-mate' }, { id: 'foe' },
++    { id: 'dead', status: 'dead', fatherId: 'me' }, { id: 'jailed', fatherId: 'me', captivity: { nationId: 'wu', sinceSeason: 1 } },
++    { id: 'w1', nationId: 'wu' }, { id: 'w2', nationId: 'wu' },
++];
++const rel = (b: string, type: DynamicRelation['type'], intimacy = 30): DynamicRelation => ({ uidA: 'me', uidB: b, type, intimacy, createdSeason: 1, decayRate: 2 });
++
++function sources(over: Partial<MilestonePickSources> = {}, affinity: Record<string, number> = {}): MilestonePickSources {
++    const own = new Set(PEOPLE.map((p) => p.id).filter((id) => id !== 'w1' && id !== 'w2'));
++    return {
++        people: PEOPLE,
++        isOwnSide: (id) => own.has(id),
++        affinity: (a, b) => affinity[a === 'me' ? b : a] ?? 0,
++        relationsOf: () => [],
++        lordId: null,
++        spouseIds: () => [],
++        swornBrothers: () => [],
++        nemeses: () => [],
++        historicalType: () => null,
++        ancestorDistance: () => null,
++        ...over,
++    };
++}
++
++export function createMilestonePickSuite(): TestSuite {
++    const suite = new TestSuite('MilestonePick (大事紀想見誰)');
++    const pick = (want: MilestoneWant, src: MilestonePickSources, me = ME) => pickMilestoneCompanion(want, me, src);
++
++    suite.test('固定值 10 種；SELF、TOWNSFOLK 不挑人；沒人符合退回 SELF', () => {
++        assert.equals(10, MILESTONE_WANTS.length);
++        assert.equals('TOWNSFOLK', pick('TOWNSFOLK', sources()).want);
++        assert.equals(null, pick('SELF', sources()).personId);
++        for (const want of ['SPOUSE', 'SWORN', 'FRIEND', 'COMRADE', 'RIVAL'] as const) {
++            const out = pick(want, sources());
++            assert.equals('SELF', out.want, want);
++            assert.equals(null, out.personId, want);
++        }
++    });
++
++    suite.test('CHILD 看父母欄位；已故與俘虜濾掉；動態親子分不出方向不算', () => {
++        assert.equals('kid', pick('CHILD', sources({}, { dead: 100, jailed: 90 })).personId);
++        const only = sources({ people: [ME, { id: 'dad' }], relationsOf: () => [rel('dad', 'PARENT_CHILD')] });
++        assert.equals('SELF', pick('CHILD', only).want);
++    });
++
++    suite.test('FAMILY：配偶、子女、父母、同父或同母手足、三代內血親；多人取好感最高', () => {
++        for (const id of ['kid', 'dad', 'sis']) assert.equals(id, pick('FAMILY', sources({}, { [id]: 50 })).personId);
++        assert.equals('cousin', pick('FAMILY', sources({ ancestorDistance: (_a, b) => (b === 'cousin' ? 3 : null) }, { cousin: 70 })).personId);
++        assert.equals('wife', pick('FAMILY', sources({ relationsOf: () => [rel('wife', 'SPOUSE')] }, { wife: 80 })).personId);
++        assert.equals('dad', pick('FAMILY', sources()).personId, '同分取 id 小者');
++    });
++
++    suite.test('SPOUSE：動態關係；家主另看 spouseIds（別人不套用）', () => {
++        assert.equals('wife', pick('SPOUSE', sources({ relationsOf: () => [rel('wife', 'SPOUSE', 0)] })).personId);
++        assert.equals('wife', pick('SPOUSE', sources({ lordId: 'me', spouseIds: () => ['wife'] })).personId);
++        assert.equals('SELF', pick('SPOUSE', sources({ lordId: 'pal', spouseIds: () => ['wife'] })).want);
++        assert.equals('pal', pick('SPOUSE', sources({ lordId: 'pal', spouseIds: () => ['me'] })).personId, '配偶也找得到家主');
++    });
++
++    suite.test('SWORN、RIVAL 三個來源；FRIEND 門檻 40；COMRADE 親密度歸零不算', () => {
++        assert.equals('bro', pick('SWORN', sources({ swornBrothers: () => ['bro'] })).personId);
++        assert.equals('bro', pick('SWORN', sources({ relationsOf: () => [rel('bro', 'DYNAMIC_SWORN')] })).personId);
++        assert.equals('bro', pick('SWORN', sources({ historicalType: (_a, b) => (b === 'bro' ? 'SWORN' : null) })).personId);
++        assert.equals('foe', pick('RIVAL', sources({ nemeses: () => ['foe'] })).personId);
++        assert.equals('foe', pick('RIVAL', sources({ historicalType: (_a, b) => (b === 'foe' ? 'RIVAL' : null) })).personId);
++        assert.equals('SELF', pick('FRIEND', sources({}, { pal: 39 })).want);
++        assert.equals('pal', pick('FRIEND', sources({}, { pal: 40 })).personId);
++        const comrades = sources({ relationsOf: () => [rel('old-mate', 'COMRADE', 0), rel('mate', 'COMRADE', 1)] }, { 'old-mate': 90 });
++        assert.equals('mate', pick('COMRADE', comrades).personId);
++    });
++
++    suite.test('史實表用範本 id 比對（實例 id 不同也認得）', () => {
++        const me: MilestonePerson = { id: 'uid-1', templateId: 'liu-bei' };
++        const other: MilestonePerson = { id: 'uid-2', templateId: 'guan-yu' };
++        const src = sources({ people: [me, other], historicalType: (a, b) => (a === 'liu-bei' && b === 'guan-yu' ? 'SWORN' : null) });
++        assert.equals('uid-2', pick('SWORN', src, me).personId);
++    });
++
++    suite.test('COLLEAGUE：己方看名冊；他國看 nationId，不混到己方', () => {
++        assert.equals('pal', pick('COLLEAGUE', sources({}, { pal: 60, w1: 99 })).personId);
++        const theirs = PEOPLE.find((p) => p.id === 'w2')!;
++        assert.equals('w1', pick('COLLEAGUE', sources({}, {}), theirs).personId);
++        assert.equals('SELF', pick('COLLEAGUE', sources({ people: [theirs, { id: 'pal' }] }), theirs).want);
++    });
++
++    suite.test('學府學生查詢口：入學後為 true，別人與結業後為 false', () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([{ id: 'child-a', name: '少主', age: 16, str: 30, lea: 30, int: 30, pol: 30, cha: 30 } as unknown as GeneralConfig]));
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        assert.isFalse(session.isAcademyStudent('child-a'));
++        const snapshot = createAcademySnapshot({
++            worldSeed: 'w', clanUuid: 'clan-local', childId: 'child-a', academyId: AcademyId.YINGCHUAN, admissionTurn: 0,
++            initialStats: { str: 30, lea: 30, int: 30, pol: 30, cha: 30 },
++        }, YINGCHUAN_GIMMICK);
++        new AcademyAntiSLManager(new GameAcademySaveStore(session), YINGCHUAN_GIMMICK).begin(snapshot);
++        assert.isTrue(session.isAcademyStudent('child-a'));
++        assert.isFalse(session.isAcademyStudent('someone-else'));
++        const record = session.academyRecord!;
++        record.committed.graduated = true;
++        session.setAcademyRecord(record);
++        assert.isFalse(session.isAcademyStudent('child-a'));
++    });
++
++    return suite;
++}
