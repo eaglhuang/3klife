@@ -2339,7 +2339,7 @@ export class LobbyScene extends Component {
         const gradPage = new AcademyGradResultPage();
         const gradSeq = new AcademyGradSeqPage();
         this._academyGraduation = new AcademyGraduationController<UIScreenPreviewHost>({
-            // 直式手機版結業頁（ACADEMY_MOBILE_UI_ON 關或橫屏時不畫，照舊彈窗）
+            // 藍白風結業頁（直、橫各一套；ACADEMY_MOBILE_UI_ON 關時不畫，照舊彈窗）
             mobilePage: (page, press) => { gradPage.sync(this.node, page, press); gradSeq.raise(); },
             // 直式時結業後先演典禮、成績單，看完或跳過露出結業頁（橫屏與旗標關不演）
             onSequence: (result, snapshot) => {
@@ -2487,7 +2487,7 @@ export class LobbyScene extends Component {
             lastGraduate: () => session.lastAcademyGraduate,
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
-            // 直式手機版入學畫面（旗標關或橫屏時維持原版）
+            // 藍白風入學畫面（直、橫各一套；旗標關時維持原版）
             enrollPage: ACADEMY_MOBILE_UI_ON ? (host, data, press) => { enrollPage.sync(host.node, data, press); } : undefined,
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）

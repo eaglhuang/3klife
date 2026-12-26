@@ -1,13 +1,14 @@
 // @spec-source → 學府手機版「生活模擬風」（使用者定案 2026-12-24）；直式入學頁重做
 /**
  * AcademyEnrollPage — 把 AcademyEnrollMobileLayout 畫到入學宿主上：版面用 UxPage，
- * 教官頭像用共用頭像框 AvatarFrame 疊在指定位置。只在直屏顯示；切語言當場重畫。
+ * 教官頭像用共用頭像框 AvatarFrame 疊在指定位置。直屏、橫屏各一套版面；切語言當場重畫。
  *
  * Unity 對照：一個掛在舊面板上的全螢幕子 Panel，資料由外面餵入。
  */
-import { Node, view } from 'cc';
+import { Node } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
 import { loadGeneralAvatar, resolveGachaArtId } from '../core/GeneralAvatarLoader';
+import { academyEnrollWideScreen } from './AcademyEnrollWideLayout';
 import { academyEnrollMobileScreen, type AcademyEnrollPageData, type EnrollAvatar } from './AcademyEnrollMobileLayout';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UxPage } from './UxPage';
@@ -37,32 +38,28 @@ export class AcademyEnrollPage {
         _deps.onLocaleChanged?.(() => this._draw());
     }
 
-    /** 橫屏時收起；回傳目前是否顯示 */
+    /** 回傳目前是否顯示 */
     public sync(host: Node, data: () => AcademyEnrollPageData, press: (buttonId: string) => void): boolean {
         this._data = data;
         this._press = press;
         if (this._host !== host) {
             this._host = host;
-            // 轉向時宿主尺寸會變：直屏開、橫屏收
+            // 轉向時宿主尺寸會變：換版面重畫
             host.on?.(Node.EventType.SIZE_CHANGED, () => { if (this._host === host && host.active) this._show(); });
         }
         return this._show();
     }
 
     private _show(): boolean {
-        const size = view.getVisibleSize();
         const host = this._host;
-        if (!host || size.height <= size.width) {
-            if (this._page?.node.isValid) this._page.hide();
-            this._helpOpen = false;
-            return false;
-        }
+        if (!host) return false;
         if (!this._page || !this._page.node.isValid || this._page.node.parent !== host) {
             if (this._page?.node.isValid) this._page.node.destroy();
             this._frames.length = 0;
             this._badgePainter = null;
             this._page = new UxPage(host, 'AcademyEnrollPage', (s) => {
-                const screen = academyEnrollMobileScreen(s.width, s.height, this._data!(), (k) => this._deps.lookup(k), this._helpOpen, s.insets);
+                const build = s.width > s.height ? academyEnrollWideScreen : academyEnrollMobileScreen;
+                const screen = build(s.width, s.height, this._data!(), (k) => this._deps.lookup(k), this._helpOpen, s.insets);
                 this._avatars = screen.avatars;
                 this._badges = screen.badges;
                 this._frame = screen.frame;

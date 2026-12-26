@@ -58,15 +58,13 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
         assert.isFalse(academyGradUseMobile(1080, 1920, false));
     });
 
-    suite.test('頁面：直式顯示；橫屏、旗標關、沒資料都不畫', async () => {
+    suite.test('頁面：旗標關、沒資料都不畫', async () => {
         const { page } = await openController();
         const data = page()!;
         const original = view.getVisibleSize;
         const made: unknown[] = [];
         const parent = { layer: 1, children: made, addChild: (n: unknown) => { made.push(n); } } as never;
         try {
-            (view as { getVisibleSize: unknown }).getVisibleSize = () => ({ width: 1920, height: 1080 });
-            assert.isFalse(new AcademyGradResultPage(true).sync(parent, data, () => undefined));
             (view as { getVisibleSize: unknown }).getVisibleSize = () => ({ width: 1080, height: 1920 });
             assert.isFalse(new AcademyGradResultPage(false).sync(parent, data, () => undefined));
             assert.isFalse(new AcademyGradResultPage(true).sync(parent, null, () => undefined));
