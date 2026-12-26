@@ -611,6 +611,8 @@ export class LifeProtoScene extends Component {
     private ring: { menu: LifeRingMenu; id: string; size: string; pan: number; moved: Record<string, { x: number; y: number }> } | null = null;
     private ringTalk: RingDialogue | null = null;
     private ringAct: RingActHandle | null = null;
+    /** 選完到演完（含回話、送禮）被點的人停在原地 */
+    private actHold: string | null = null;
     private ringReply: Node | null = null;
     /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
     private insideId: string | null = null;
@@ -2879,6 +2881,7 @@ export class LifeProtoScene extends Component {
         if (action === 'gift') { this.openStreetGift(a, realId); return; }
         if (action === 'propose') { this.openProposal(a, realId); return; }
         this.greeting[a.id] = { dir: 0, t: 0 };
+        this.actHold = a.id;
         void this.ringDialogue().talk({ id: lifeId, bond: FriendshipService.getInstance().get(realId) }, action).then((reply) => {
             if (!this.isValid || !a.view.root.isValid) return;
             const line = reply.line.startsWith('life.') ? '' : reply.line;
@@ -2894,6 +2897,7 @@ export class LifeProtoScene extends Component {
                     this.startGesture(a, null, reply.mood === 'angry' ? 'anger' : reply.mood === 'calm' ? 'sweat' : 'heart', this.greetSec);
                     if (line) showLifeHeadBubble(a.view.root, a.id, line, this.bodyH(a) + 4);
                     if (action === 'talk' && line) this.openReply(a);
+                    else this.actHold = null;
                 },
             });
         });
@@ -2908,6 +2912,7 @@ export class LifeProtoScene extends Component {
 
     private openReply(a: Actor): void {
         this.closeReply();
+        this.actHold = a.id;
         this.ringReply = openRingReply(this.node, -this.h * 0.24, cssUnit(this.w, this.h), (pick) => {
             this.closeReply();
             if (pick === 'end' || !a.view.root.isValid) return;
@@ -2918,8 +2923,19 @@ export class LifeProtoScene extends Component {
     }
 
     private closeReply(): void {
+        this.actHold = null;
         if (this.ringReply?.isValid) this.ringReply.destroy();
         this.ringReply = null;
+    }
+
+    private ringHeld(id: string): boolean {
+        return this.ring?.id === id || this.actHold === id;
+    }
+
+    private stopAct(): void {
+        this.ringAct?.close();
+        this.ringAct = null;
+        this.closeReply();
     }
 
     /** 選單開著時本人停步、讓開的人不走；被打斷、拖街景、轉向就收掉 */
@@ -3141,9 +3157,7 @@ export class LifeProtoScene extends Component {
 
     private closeTalk(): void {
         this.closeRing();
-        this.ringAct?.close();
-        this.ringAct = null;
-        this.closeReply();
+        this.stopAct();
         this.closeStreetGift();
         this.social?.hideNeeds();
     }
@@ -3186,6 +3200,7 @@ export class LifeProtoScene extends Component {
         const host = newUiNode('LifeStreetGift', this.node);
         host.getComponent(UITransform)!.setContentSize(this.w, this.h);
         this.streetGiftHost = host;
+        this.actHold = a.id;
         this.streetGift = openLifeGiftWindow(host, {
             generalId: realId,
             t: this.t,
@@ -3217,6 +3232,7 @@ export class LifeProtoScene extends Component {
         this.streetGift = null;
         if (this.streetGiftHost?.isValid) this.streetGiftHost.destroy();
         this.streetGiftHost = null;
+        this.actHold = null;
     }
 
     private figurePathOf(id: string): string | null {
@@ -3636,6 +3652,7 @@ export class LifeProtoScene extends Component {
 
     private beginGrab(a: Actor): void {
         this.closeRing();
+        this.stopAct();
         this.loadGrabFile(this.realIdOfActor(a.id));
         this.streetActs.stopActor(a.id);
         this.grabbedActor = a;
@@ -6000,9 +6017,9 @@ export class LifeProtoScene extends Component {
             if (!a.view.root.active || a.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(a.id)) continue;
             const chatting = !!chat && (a.id === chat.aId || a.id === chat.bId);
             const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
-                || !!this.greeting[a.id] || !!this.storyHold[a.id] || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id) || (!chatting && hasLifeBubble(a.view.root));
+                || this.ringHeld(a.id) || !!this.greeting[a.id] || !!this.storyHold[a.id] || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id) || (!chatting && hasLifeBubble(a.view.root));
             if (a.arrived) directed[a.id] = true;
-            const stopped = !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id);
+            const stopped = this.ringHeld(a.id) || !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id);
             people.push({ id: a.id, walker: a.walker, held, stopped });
         }
         const field = streetMotionField(this.layout, this.w, this.h, this.panX);
