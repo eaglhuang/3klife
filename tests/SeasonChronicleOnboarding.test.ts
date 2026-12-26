@@ -1,4 +1,5 @@
 // @spec-source → 新手開場規格書 §16.5、三國季報規格書 §一、§三；PROG-2-2208；Issue #2067
+import { fakeLetterPage } from './helpers/fakeLetterPage';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -134,6 +135,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
             f.popup.refreshAvailability();
         };
         const panels = new LobbyOpeningPanels({
+            openingLetterPage: fakeLetterPage(hosts),
             session: () => session, generals: () => [], isNewPlayer: () => false,
             loadGachaConfig: async () => [],
             mountHost: async (name) => {
@@ -146,14 +148,14 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         });
         f.popup.open();
         await panels.mountOpeningLetter();
-        assert.isTrue(hosts.get('OpeningLetterHost')!.node.active);
+        assert.isTrue(hosts.get('OpeningLetterPage')!.node.active);
         assert.isFalse(f.popup.isOpen);
         await panels.closeOpeningLetter();
         await panels.mountOnboarding();
         assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
         assert.isFalse(f.popup.isOpen);
         await panels.nextTutorial();
-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
         assert.isFalse(hosts.get('OnboardingTutorialHost')!.node.active);
         assert.isTrue(f.popup.isOpen);
         assert.equals(1, f.opened());

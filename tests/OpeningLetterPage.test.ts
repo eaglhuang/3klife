@@ -26,15 +26,14 @@ export function createOpeningLetterPageSuite(): TestSuite {
             isNewPlayer: () => false,
             bringToFront: () => undefined,
             openingLetterText: () => ({ title: '信', body: '內文', button: '好' }),
-            openingLetterPage: (_host: unknown, _text: unknown, onClose: () => void) => {
+            openingLetterPage: (_text: unknown, onClose: () => void) => {
                 log.push('mount');
                 close = onClose;
                 return { front: () => log.push('front'), destroy: () => log.push('destroy') };
             },
         } as unknown as LobbyOpeningPanelPorts;
         const panels = new LobbyOpeningPanels(ports);
-        Object.assign(panels, { _openingLetterHost: { node: { active: false }, binder: null } });
-        panels.refreshOpeningLetter();
+        await panels.mountOpeningLetter();
         panels.refreshOpeningLetter();
         close();
         await Promise.resolve();

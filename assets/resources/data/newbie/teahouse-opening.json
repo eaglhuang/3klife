@@ -12,7 +12,7 @@
       "title": "在茶館醒來，發現房間裡的開場信",
       "trigger": { "type": "newGameStart" },
       "next": "tea_02_ami_enter",
-      "hooks": ["TeahouseRoom.enter", "OpeningLetterHost.showInRoom"],
+      "hooks": ["TeahouseRoom.enter", "OpeningLetter.showInRoom"],
       "textKeys": [
         "copy.letter.opening.title",
         "copy.letter.opening.body",

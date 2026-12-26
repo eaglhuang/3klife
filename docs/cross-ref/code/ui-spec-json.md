@@ -66,7 +66,6 @@
 | nurture-session-screen | nurture-session-main.json | nurture-session-default.json | nurture-session-screen.json | lobby_ui | （程式未引用） |
 | onboarding-tutorial-screen | onboarding-tutorial-main.json | onboarding-tutorial-screen.skin.json | onboarding-tutorial-screen.json | lobby_ui | ui/core/LobbyOpeningPanels.ts |
 | opening-intro-screen | opening-intro-main.json | opening-intro-screen.skin.json | opening-intro-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
-| opening-letter-screen | opening-letter-main.json | opening-letter-screen.skin.json | opening-letter-screen.json | lobby_ui | ui/core/LobbyOpeningPanels.ts |
 | prisoner-popup-screen | prisoner-popup-main.json | prisoner-popup-screen.skin.json | prisoner-popup-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
 | rank-progress-screen | rank-progress-main.json | rank-progress-default.json | rank-progress-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
 | recruit-hall-screen | recruit-hall-main.json | recruit-hall-screen.skin.json | recruit-hall-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
