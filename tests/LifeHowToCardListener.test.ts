@@ -9,7 +9,8 @@ export function createLifeHowToCardListenerSuite(): TestSuite {
     const run = (closeEach: boolean): number => {
         const { Node } = require('cc');
         const proto = Node.prototype as any;
-        const saved = { destroy: proto.destroy, isValid: Object.getOwnPropertyDescriptor(proto, 'isValid') };
+        // 原本沒有的屬性要刪掉、不是設成 undefined，否則後面的測試補不上假引擎成員
+        const saved = { destroy: Object.getOwnPropertyDescriptor(proto, 'destroy'), isValid: Object.getOwnPropertyDescriptor(proto, 'isValid') };
         proto.destroy = function (this: any): void {
             this._dead = true;
             if (this.parent) this.parent.children = this.parent.children.filter((c: any) => c !== this);
@@ -41,7 +42,8 @@ export function createLifeHowToCardListenerSuite(): TestSuite {
             return parent._events.get(Node.EventType.SIZE_CHANGED)?.length ?? 0;
         } finally {
             Object.assign(kit, original);
-            proto.destroy = saved.destroy;
+            if (saved.destroy) Object.defineProperty(proto, 'destroy', saved.destroy);
+            else delete proto.destroy;
             if (saved.isValid) Object.defineProperty(proto, 'isValid', saved.isValid);
             else delete proto.isValid;
         }
