@@ -8917,6 +8917,7 @@ export class LobbyScene extends Component {
         if (this._blockedByAcademy()) return;
         // 年終守城還沒打時不能跨年（PROG-2-9426）：一季都還沒推就被擋，直接開打守城
         if (this._isYearEndDefenseDue()) {
+            if (this._askUndefendedYearEnd()) return;
             await this._startYearEndDefense();
             return;
         }
@@ -9185,6 +9186,30 @@ export class LobbyScene extends Component {
         return this._defenseEncounters.length > 0 && isYearEndDefenseDue(session.gameTime, session.yearEndDefenseYear);
     }
 
+    /** 年終守城沒有任何人能出戰：換季前先提醒，確定才直接算輸、照樣跨年；有人能出戰回 false */
+    private _askUndefendedYearEnd(): boolean {
+        const session = services().session;
+        if (session.getDeployableGenerals().length > 0) return false;
+        const i18n = services().i18n;
+        showConfirmModal(this.node, {
+            key: 'yearend.undefended',
+            title: i18n.tr('battle.yearend.undefended.title', '城裡沒人留守'),
+            body: i18n.tr('battle.yearend.undefended.body', '今年的年終守城沒有任何武將能出戰。現在換季就直接算守城失敗，民心會下降。'),
+            buttons: [
+                {
+                    label: i18n.tr('battle.yearend.undefended.confirm', '照樣換季'), primary: true, onClick: () => {
+                        const lost = session.forfeitUndefendedYearEnd();
+                        if (!lost) return;
+                        services().event.emit('SHOW_TOAST', { message: i18n.tr('battle.yearend.undefended.lost', '沒人守城，年終守城失敗，民心 {0}', String(lost.moraleDelta)), duration: 4 });
+                        void this._onClickAdvanceSeason();
+                    },
+                },
+                { label: i18n.tr('battle.yearend.undefended.cancel', '先回大廳') },
+            ],
+        });
+        return true;
+    }
+
     /**
      * 年終守城開打（PROG-2-9426，使用者 11/20 裁決）：依年度選檔，最強鄰國的君主來攻；
      * 我方主將與牌組沿用大廳出戰設定（同一般出征）。來犯主將不在武將資料裡時沿用遭遇預設的敵將。
@@ -9412,6 +9437,7 @@ export class LobbyScene extends Component {
         if (this._blockedByAcademy()) return;
         // 第 4 季結束時今年還沒守城：先打年終守城，打完回大廳再換年（PROG-2-9426）
         if (this._isYearEndDefenseDue()) {
+            if (this._askUndefendedYearEnd()) return;
             await this._startYearEndDefense();
             return;
         }

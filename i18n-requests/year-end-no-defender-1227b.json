@@ -1,0 +1,40 @@
+{
+  "task": "year-end-no-defender-1227b",
+  "requests": [
+    {
+      "key": "battle.yearend.undefended.title",
+      "zhTW": "城裡沒人留守",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
+    },
+    {
+      "key": "battle.yearend.undefended.body",
+      "zhTW": "今年的年終守城沒有任何武將能出戰。現在換季就直接算守城失敗，民心會下降。",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
+    },
+    {
+      "key": "battle.yearend.undefended.confirm",
+      "zhTW": "照樣換季",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
+    },
+    {
+      "key": "battle.yearend.undefended.lost",
+      "zhTW": "沒人守城，年終守城失敗，民心 {0}",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
+    },
+    {
+      "key": "battle.yearend.undefended.cancel",
+      "zhTW": "先回大廳",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "年終守城沒有人能出戰時的換季前提醒。{0} 是民心變化（負數）。"
+    }
+  ]
+}
