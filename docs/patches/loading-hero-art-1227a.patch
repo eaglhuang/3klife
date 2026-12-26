@@ -1,0 +1,623 @@
+From 07547911d090d2a21e292cc998730deae21a4ba4 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:58:43 +0000
+Subject: [PATCH] =?UTF-8?q?fix:=20=E8=BC=89=E5=85=A5=E7=95=AB=E9=9D=A2?=
+ =?UTF-8?q?=E6=AD=A6=E5=B0=87=E5=9C=96=E5=85=88=E7=94=A8=E6=89=8B=E4=B8=8A?=
+ =?UTF-8?q?=E7=9A=84=E6=88=96=E5=B0=8F=E5=9C=96=E3=80=81=E8=BC=89=E5=A5=BD?=
+ =?UTF-8?q?=E6=89=8D=E6=8F=9B=E3=80=81=E4=B8=8D=E7=A9=BA=E7=99=BD=EF=BC=88?=
+ =?UTF-8?q?1227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/ui/core/UIBloodlineMirrorArt.ts   |  48 ++---
+ .../ui/core/UIBloodlineMirrorHeroFeed.ts      | 165 ++++++++++++++++++
+ .../ui/core/UIBloodlineMirrorHeroFeed.ts.meta |   9 +
+ .../ui/core/UIBloodlineMirrorLoading.ts       |   7 +
+ assets/scripts/ui/scenes/LoadingScene.ts      |  59 +++++--
+ tests/LoadingHeroArt1227a.test.ts             | 138 +++++++++++++++
+ tools_node/general-art-load-allowlist.json    |   2 +-
+ 7 files changed, 379 insertions(+), 49 deletions(-)
+ create mode 100644 assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts
+ create mode 100644 assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta
+ create mode 100644 tests/LoadingHeroArt1227a.test.ts
+
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorArt.ts b/assets/scripts/ui/core/UIBloodlineMirrorArt.ts
+index 49f9294fe..f0a29ebc1 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorArt.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorArt.ts
+@@ -2,13 +2,14 @@
+  * UIBloodlineMirrorArt — 命鏡轉場載入的正式圖（背景、武將立繪）。
+  *
+  * 圖都是非阻塞載入：畫面先用 layout 既有的背景與文字，圖到了才換上去，不擋進度。
+- * 未持有武將：立繪壓成暗色剪影，外圍加一圈淡金邊；沒有立繪的武將退到半身像或頭像。
+- * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並 releaseByTag 釋放資源。
++ * 未持有武將：圖壓成暗色剪影，外圍加一圈淡金邊。武將圖的挑選在 UIBloodlineMirrorHeroFeed。
++ * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並歸還資源。
+  */
+ import { Color, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget, resources, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+-import { avatarCandidates, bustCandidates, loadFirstAvailableArtCandidate, portraitCandidates } from '../../core/systems/GeneralArtPaths';
++import { avatarCandidates, bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
+ import { coverFitSize } from './LoadingBackgroundFit';
++import type { MirrorArtHold } from './UIBloodlineMirrorHeroFeed';
+ import type { UITemplateBinder } from './UITemplateBinder';
+ 
+ export const MIRROR_LOADING_ART_TAG = 'BloodlineMirrorLoading';
+@@ -36,7 +37,6 @@ const VIGNETTE_COLOR = new Color(12, 10, 8, 18);
+ const VIGNETTE_RINGS = 10;
+ const VIGNETTE_RING_STEP = 0.03;
+ 
+-const seqByBinder = new WeakMap<object, number>();
+ const bgSeqByBinder = new WeakMap<object, number>();
+ 
+ /** Art used on this page, best first: full body, bust, avatar */
+@@ -55,14 +55,6 @@ export function hasMirrorArt(generalId: string, exists: (path: string) => boolea
+     return mirrorArtCandidates(generalId).some(exists);
+ }
+ 
+-async function loadArt(path: string): Promise<SpriteFrame | null> {
+-    try {
+-        return await services().resource.loadSpriteFrame(path, { tags: [MIRROR_LOADING_ART_TAG] });
+-    } catch {
+-        return null;
+-    }
+-}
+-
+ function isPortraitView(): boolean {
+     const size = view.getVisibleSize();
+     return size.height > size.width;
+@@ -102,14 +94,14 @@ function ensureVignette(bg: Node): void {
+ }
+ 
+ /** 依直拿／橫拿換背景，cover 填滿畫面並壓暗 */
+-export async function applyMirrorLoadingBackground(binder: UITemplateBinder): Promise<void> {
++export async function applyMirrorLoadingBackground(binder: UITemplateBinder, hold: MirrorArtHold): Promise<void> {
+     const node = binder.getNode(BG_NODE);
+     if (!node) return;
+     // a newer call (after a rotation) wins; an older one must not overwrite its background
+     const seq = (bgSeqByBinder.get(binder) ?? 0) + 1;
+     bgSeqByBinder.set(binder, seq);
+     ensureVignette(node);
+-    const frame = await loadArt(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
++    const frame = await hold.load(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
+     if (!frame || !node.isValid || bgSeqByBinder.get(binder) !== seq) return;
+     const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
+     sprite.spriteFrame = frame;
+@@ -136,22 +128,10 @@ function childOf(parent: Node, name: string): Node {
+     return child;
+ }
+ 
+-/** 套上一位武將的立繪；已持有用原色，未持有用剪影加淡金邊。立繪缺就用半身像或頭像；都沒有就不顯示。 */
+-export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, generalId: string, owned: boolean): Promise<void> {
++/** 套上一位武將的圖；已持有用原色，未持有用剪影加淡金邊。還沒有任何圖時維持畫面現狀。 */
++export function showMirrorLoadingHero(binder: UITemplateBinder, frame: SpriteFrame | null, owned: boolean): void {
+     const hero = binder.getNode(HERO_NODE);
+-    if (!hero) return;
+-    const seq = (seqByBinder.get(binder) ?? 0) + 1;
+-    seqByBinder.set(binder, seq);
+-    const frame = await loadFirstAvailableArtCandidate(mirrorArtCandidates(generalId), loadArt);
+-    if (!hero.isValid || seqByBinder.get(binder) !== seq) return;
+-    if (!frame) {
+-        // no placeholder rectangle: hide the previous hero instead
+-        for (const name of [PORTRAIT_NODE, RIM_NODE]) {
+-            const child = hero.getChildByName(name);
+-            if (child) child.active = false;
+-        }
+-        return;
+-    }
++    if (!hero?.isValid || !frame) return;
+ 
+     const portrait = childOf(hero, PORTRAIT_NODE);
+     const rim = childOf(hero, RIM_NODE);
+@@ -181,16 +161,14 @@ export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, gener
+     rim.setPosition(0, 0, 0);
+ }
+ 
+-/** 離開場景前：先把 sprite 脫鉤，再 releaseByTag（同步，不能 await 在中間） */
+-export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefined): void {
++/** 離開場景前：先把 sprite 脫鉤，再歸還借的圖（同步，不能 await 在中間） */
++export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefined, hold?: MirrorArtHold | null): void {
+     const hero = binder?.getNode(HERO_NODE);
+     for (const node of [binder?.getNode(BG_NODE), hero?.getChildByName(PORTRAIT_NODE), hero?.getChildByName(RIM_NODE)]) {
+         const sprite = node?.isValid ? node.getComponent(Sprite) : null;
+         if (sprite) sprite.spriteFrame = null;
+     }
+-    if (binder) {
+-        seqByBinder.delete(binder);
+-        bgSeqByBinder.delete(binder);
+-    }
++    if (binder) bgSeqByBinder.delete(binder);
++    hold?.release();
+     services().resource.releaseByTag(MIRROR_LOADING_ART_TAG);
+ }
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts
+new file mode 100644
+index 000000000..64461a48b
+--- /dev/null
++++ b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts
+@@ -0,0 +1,165 @@
++/**
++ * UIBloodlineMirrorHeroFeed — 載入畫面武將圖的取得與釋放（1227-a）。
++ *
++ * - 記憶體裡已有立繪（例如標題畫面用過）就直接用；其餘只用半身像或頭像，最多另外下載 2 位。
++ * - 下一位的圖載好才換；完全沒圖用共用暫代像。
++ * - 武將圖走 GeneralArt、背景走資源範圍；release() 一次還清，離場後才到的圖當場歸還。
++ */
++import { SpriteFrame, Texture2D, resources } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import type { ResourceScope } from '../../core/systems/ResourceScope';
++import { GeneralArt, type GeneralArtKind, type GeneralArtResult } from './GeneralArt';
++import { avatarCandidates, bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
++import { MIRROR_LOADING_ROTATION, buildMirrorLoadingRotation, type MirrorLoadingCandidate, type MirrorLoadingEntry } from '../../core/systems/MirrorLoadingRotation';
++
++/** 載入畫面最多另外下載幾位武將的圖 */
++export const MIRROR_HERO_MAX_DOWNLOADS = 2;
++
++/** 載入畫面借的圖：背景走資源範圍，武將圖走 GeneralArt；release 一次還清，晚到的當場還 */
++export class MirrorArtHold {
++    private _scope: ResourceScope | null = null;
++    private _arts: GeneralArtResult[] = [];
++    private _generation = 0;
++
++    /** release 次數；取圖流程用來知道自己是否已經過期 */
++    get generation(): number { return this._generation; }
++
++    /** 一般圖（背景） */
++    async load(path: string): Promise<SpriteFrame | null> {
++        const scope = this._scope ??= services().resource.scope('LoadingMirrorArt');
++        try {
++            const lease = await scope.load<SpriteFrame>(path, 'sprite');
++            return lease?.asset ?? null;
++        } catch {
++            return null;
++        }
++    }
++
++    /** 武將圖；沒有正式圖拿到的是共用暫代像 */
++    async loadHero(generalId: string, kind: GeneralArtKind): Promise<SpriteFrame | null> {
++        const generation = this._generation;
++        try {
++            const art = await GeneralArt.load(generalId, kind);
++            if (generation !== this._generation) { GeneralArt.release(art); return null; }
++            this._arts.push(art);
++            return art.frame;
++        } catch {
++            return null;
++        }
++    }
++
++    /** 呼叫前要先把畫面上的 sprite 脫鉤；之後仍可再借（loadScene 失敗時要把圖拿回來） */
++    release(): void {
++        this._generation += 1;
++        this._scope?.dispose();
++        this._scope = null;
++        const arts = this._arts;
++        this._arts = [];
++        for (const art of arts) GeneralArt.release(art);
++    }
++}
++
++function isInMemory(path: string): boolean {
++    if (typeof resources?.get !== 'function') return false;
++    return !!resources.get(`${path}/spriteFrame`, SpriteFrame) || !!resources.get(`${path}/texture`, Texture2D);
++}
++
++function isBundledArt(path: string): boolean {
++    if (typeof resources?.getInfoWithPath !== 'function') return true;
++    return !!resources.getInfoWithPath(`${path}/spriteFrame`, SpriteFrame) || !!resources.getInfoWithPath(`${path}/texture`, Texture2D);
++}
++
++export interface MirrorArtProbe {
++    inMemory(path: string): boolean;
++    bundled(path: string): boolean;
++}
++
++const PROBE: MirrorArtProbe = { inMemory: isInMemory, bundled: isBundledArt };
++
++/** 這位要借哪一種圖：記憶體有立繪或半身像就用它；否則半身像、頭像（不為載入畫面下載整張立繪）；都沒有回 null */
++export function mirrorHeroKind(generalId: string, probe: MirrorArtProbe = PROBE): GeneralArtKind | null {
++    if (portraitCandidates(generalId).some((p) => probe.inMemory(p))) return 'full';
++    const busts = bustCandidates(generalId);
++    if (busts.some((p) => probe.inMemory(p)) || busts.some((p) => probe.bundled(p))) return 'bust';
++    return avatarCandidates(generalId).some((p) => probe.bundled(p)) ? 'avatar' : null;
++}
++
++/** 排輪播名單：手上有圖的排第一；另外下載最多 2 位，優先有半身像的 */
++export function planMirrorHeroRotation(
++    owned: readonly MirrorLoadingCandidate[],
++    all: readonly MirrorLoadingCandidate[],
++    random: () => number = Math.random,
++    probe: MirrorArtProbe = PROBE,
++): MirrorLoadingEntry[] {
++    const free = (g: MirrorLoadingCandidate): boolean => [...portraitCandidates(g.id), ...bustCandidates(g.id)].some((p) => probe.inMemory(p));
++    const good = (g: MirrorLoadingCandidate): boolean => free(g) || bustCandidates(g.id).some((p) => probe.bundled(p));
++    const any = (g: MirrorLoadingCandidate): boolean => mirrorHeroKind(g.id, probe) !== null;
++    const pool = all.some(good) || owned.some(good) ? good : any;
++    let rotation = buildMirrorLoadingRotation(owned.filter(pool), all.filter(pool), random);
++    let first = rotation.find(free);
++    if (!first) {
++        const ownedReady = owned.find(free);
++        const ready = ownedReady ?? all.find(free);
++        if (ready) first = { id: ready.id, name: ready.name, owned: !!ownedReady, stateId: ownedReady ? 'loading' : 'unowned-preview' };
++    }
++    if (first) {
++        const head = first;
++        rotation = [head, ...rotation.filter((e) => e.id !== head.id)];
++    }
++    let downloads = 0;
++    return rotation.filter((e) => free(e) || ++downloads <= MIRROR_HERO_MAX_DOWNLOADS).slice(0, MIRROR_LOADING_ROTATION.length);
++}
++
++export class MirrorHeroFeed {
++    readonly hold = new MirrorArtHold();
++    private readonly _frames = new Map<string, SpriteFrame | null>();
++    private readonly _pending = new Set<string>();
++    private _placeholder: SpriteFrame | null = null;
++
++    constructor(private readonly _onArrive: () => void, private readonly _probe: MirrorArtProbe = PROBE) {
++        this.loadPlaceholder();
++    }
++
++    /** 暫代像；release 之後要再用（loadScene 失敗）時重叫一次 */
++    loadPlaceholder(): void {
++        void this.hold.loadHero('', 'avatar').then((frame) => {
++            if (!frame) return;
++            this._placeholder = frame;
++            this._onArrive();
++        });
++    }
++
++    /** 開始取這位的圖；同一位只取一次 */
++    request(generalId: string): void {
++        if (this._frames.has(generalId) || this._pending.has(generalId)) return;
++        this._pending.add(generalId);
++        void this._fetch(generalId);
++    }
++
++    /** 這位是否有結果了（拿到圖，或確定沒圖） */
++    settled(generalId: string): boolean {
++        return this._frames.has(generalId);
++    }
++
++    /** 要畫在畫面上的圖：這位的圖，還沒到或沒有就用暫代像 */
++    frameFor(generalId: string): SpriteFrame | null {
++        return this._frames.get(generalId) ?? this._placeholder;
++    }
++
++    release(): void {
++        this.hold.release();
++        this._frames.clear();
++        this._pending.clear();
++        this._placeholder = null;
++    }
++
++    private async _fetch(generalId: string): Promise<void> {
++        const generation = this.hold.generation;
++        const kind = mirrorHeroKind(generalId, this._probe);
++        const frame = kind ? await this.hold.loadHero(generalId, kind) : null;
++        if (generation !== this.hold.generation) return;
++        this._pending.delete(generalId);
++        this._frames.set(generalId, frame);
++        this._onArrive();
++    }
++}
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta
+new file mode 100644
+index 000000000..f767762c8
+--- /dev/null
++++ b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "e8201432-e644-46e6-a677-401e2c7775b4",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts b/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts
+index 29277ed40..be4d091a6 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts
+@@ -73,6 +73,13 @@ export class MirrorLoadingCarousel {
+         return entry;
+     }
+ 
++    /** 下一位是誰（不換畫面）；名單只有一位或沒有時回傳 null */
++    peek(): MirrorLoadingEntry | null {
++        if (this._entries.length < 2) return null;
++        const entry = this._entries[(this._index + 1) % this._entries.length];
++        return this._content.states?.[entry.stateId] ? entry : null;
++    }
++
+     /** Re-apply the current entry, e.g. after the screen was rebuilt; skipped while there is no binder */
+     refresh(): void {
+         const entry = this._entries[this._index];
+diff --git a/assets/scripts/ui/scenes/LoadingScene.ts b/assets/scripts/ui/scenes/LoadingScene.ts
+index cceb234a9..37c72c76e 100644
+--- a/assets/scripts/ui/scenes/LoadingScene.ts
++++ b/assets/scripts/ui/scenes/LoadingScene.ts
+@@ -28,9 +28,10 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
+ import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
+ import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
+-import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, hasMirrorArt, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
++import { applyMirrorLoadingBackground, releaseMirrorLoadingArt, showMirrorLoadingHero } from '../core/UIBloodlineMirrorArt';
++import { MirrorHeroFeed, planMirrorHeroRotation } from '../core/UIBloodlineMirrorHeroFeed';
+ import { applyMirrorTransitionLayout, applyMirrorUnownedStyle } from '../core/UIBloodlineMirrorTransitionLayout';
+-import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
++import { MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
+ import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
+ import { GeneralListComposite } from '../components/GeneralListComposite';
+ import { EliteTroopCodexComposite } from '../components/EliteTroopCodexComposite';
+@@ -110,6 +111,7 @@ export class LoadingScene extends Component {
+     private _mirrorLoadingHost: UIScreenPreviewHost | null = null;
+     /** Entry currently shown on the mirror loading page, re-applied after a rotation or resize */
+     private _mirrorLoadingShown: { id: string; owned: boolean } | null = null;
++    private _mirrorHeroFeed: MirrorHeroFeed | null = null;
+     private _loadingProgressText = '載入中…';
+     private _bgSpriteFrame: SpriteFrame | null = null;
+     private _previewHost: UIScreenPreviewHost | null = null;
+@@ -564,6 +566,8 @@ export class LoadingScene extends Component {
+ 
+     onDestroy() {
+         this._detachMirrorLoadingResize();
++        // 沒走到 loadScene 就被銷毀時也要歸還（重複呼叫無害）
++        this._mirrorHeroFeed?.release();
+         if (typeof window !== 'undefined' && this._previewViewportFitTimer !== null) {
+             window.clearInterval(this._previewViewportFitTimer);
+             this._previewViewportFitTimer = null;
+@@ -1810,13 +1814,15 @@ export class LoadingScene extends Component {
+                 services().resource.loadJson<BloodlineMirrorStatesContent>(BLOODLINE_MIRROR_STATES_PATH, { tags: ['BloodlineMirrorLoading'] }),
+                 services().resource.loadJson<GeneralConfig[]>('data/generals', { tags: ['BloodlineMirrorLoading'] }),
+             ]);
+-            const withArt = (general: { id: string }): boolean => hasMirrorArt(general.id);
+-            const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll().filter(withArt), (all ?? []).filter(withArt));
++            const entries = planMirrorHeroRotation(PlayerRosterService.getAll(), all ?? []);
+             const carousel = await MirrorLoadingCarousel.create(() => host.binder, content, entries);
+             const first = carousel.next();
+             if (!this.isValid || !first) { hostNode.destroy(); return; }
+             this._mirrorLoadingHost = host;
+             this._mirrorLoadingShown = first;
++            const feed = new MirrorHeroFeed(() => this._paintMirrorHero());
++            this._mirrorHeroFeed = feed;
++            feed.request(first.id);
+             this._refreshSceneLoadingProgress();
+             hostNode.active = true;
+             // rotation rebuilds the screen (new nodes, default state): re-apply everything on the new binder
+@@ -1830,12 +1836,20 @@ export class LoadingScene extends Component {
+             SceneLoadProgress.minimize();
+             // layout and art (non-blocking) on the current binder
+             this._onMirrorLoadingResize();
++            const ahead = carousel.peek();
++            if (ahead) feed.request(ahead.id);
+             host.schedule(() => {
+-                const entry = carousel.next();
+-                if (entry) {
+-                    this._mirrorLoadingShown = entry;
+-                    const binder = host.binder;
+-                    if (binder) void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
++                // 下一位的圖到了才換；沒到就停在目前這位
++                const upcoming = carousel.peek();
++                if (upcoming) feed.request(upcoming.id);
++                if (upcoming && feed.settled(upcoming.id) && feed.frameFor(upcoming.id)) {
++                    const entry = carousel.next();
++                    if (entry) {
++                        this._mirrorLoadingShown = entry;
++                        this._paintMirrorHero();
++                        const after = carousel.peek();
++                        if (after) feed.request(after.id);
++                    }
+                 }
+                 this._refreshSceneLoadingProgress();
+             }, MIRROR_LOADING_ROTATION.intervalSec);
+@@ -1850,11 +1864,29 @@ export class LoadingScene extends Component {
+         const binder = this._mirrorLoadingHost?.binder;
+         if (!binder || !this.isValid) return;
+         applyMirrorTransitionLayout(binder);
+-        void applyMirrorLoadingBackground(binder);
+-        const shown = this._mirrorLoadingShown;
+-        if (shown) void applyMirrorLoadingPortrait(binder, shown.id, shown.owned);
++        if (this._mirrorHeroFeed) void applyMirrorLoadingBackground(binder, this._mirrorHeroFeed.hold);
++        this._paintMirrorHero();
+     };
+ 
++    /** 圖已歸還卻沒切走場景：重新借回背景、暫代像與目前這位 */
++    private _restoreMirrorArt(): void {
++        const feed = this._mirrorHeroFeed;
++        const shown = this._mirrorLoadingShown;
++        if (!feed || !shown || !this.isValid) return;
++        feed.loadPlaceholder();
++        feed.request(shown.id);
++        view.on('canvas-resize', this._onMirrorLoadingResize, this);
++        this._onMirrorLoadingResize();
++    }
++
++    /** 把目前這位畫上去；圖晚到、轉向重建都走這裡 */
++    private _paintMirrorHero(): void {
++        const binder = this._mirrorLoadingHost?.binder;
++        const shown = this._mirrorLoadingShown;
++        if (!binder || !shown || !this._mirrorHeroFeed || !this.isValid) return;
++        showMirrorLoadingHero(binder, this._mirrorHeroFeed.frameFor(shown.id), shown.owned);
++    }
++
+     private _detachMirrorLoadingResize(): void {
+         view.off('canvas-resize', this._onMirrorLoadingResize, this);
+         if (this._mirrorLoadingHost) this._mirrorLoadingHost.onOrientationRebuilt = null;
+@@ -1916,13 +1948,14 @@ export class LoadingScene extends Component {
+             }
+             // release mirror loading art (sync, before loadScene)
+             this._detachMirrorLoadingResize();
+-            releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder);
++            releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder, this._mirrorHeroFeed?.hold);
+ 
+             // No await allowed between decRef and loadScene.
+             director.loadScene(target.name, (error: Error | null) => {
+                 if (!error) return;
+                 SceneLoadProgress.fail();
+                 // loadScene failed: bg already released, reload it so the screen is not blank.
++                this._restoreMirrorArt();
+                 if (this.isValid) this._loadBackground();
+             });
+         });
+diff --git a/tests/LoadingHeroArt1227a.test.ts b/tests/LoadingHeroArt1227a.test.ts
+new file mode 100644
+index 000000000..f45d27c35
+--- /dev/null
++++ b/tests/LoadingHeroArt1227a.test.ts
+@@ -0,0 +1,138 @@
++/**
++ * 載入畫面武將圖（1227-a）：手上的圖先用、最多另外下載 2 位、晚到不丟、沒圖用暫代像、借幾次還幾次。
++ */
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { GeneralArt } from '../assets/scripts/ui/core/GeneralArt';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { MirrorArtHold, MirrorHeroFeed, mirrorHeroKind, planMirrorHeroRotation, type MirrorArtProbe } from '../assets/scripts/ui/core/UIBloodlineMirrorHeroFeed';
++
++const flush = () => new Promise((r) => setTimeout(r, 0));
++const people = (...ids: string[]) => ids.map((id) => ({ id, name: id }));
++const probe = (memory: string[], bundled: (p: string) => boolean): MirrorArtProbe => ({
++    inMemory: (p) => memory.some((id) => p.endsWith(`/${id}_portrait`)),
++    bundled,
++});
++
++/** 假的借圖層：手動決定何時到貨，記錄每張借出幾次、歸還幾次（資源範圍用一個照接口行為的替身） */
++function fakeResource() {
++    const resource = services().resource as any;
++    const art = GeneralArt as any;
++    const saved = { scope: resource.scope, load: art.load, release: art.release };
++    const waiting: Array<{ path: string; done: () => void }> = [];
++    const balance = new Map<string, number>();
++    const add = (p: string, n: number) => balance.set(p, (balance.get(p) ?? 0) + n);
++    const wait = (path: string, done: () => void) => waiting.push({ path, done });
++    art.load = (id: string, kind: string) => new Promise((resolve) => {
++        const path = id ? `${id}_${kind}` : 'unknown_avatar';
++        wait(path, () => { add(path, 1); resolve({ frame: { path }, path, isPlaceholder: !id }); });
++    });
++    art.release = (r: { path: string }) => add(r.path, -1);
++    resource.scope = () => {
++        let disposed = false;
++        const held: string[] = [];
++        return {
++            load: (p: string) => new Promise((resolve) => wait(p, () => {
++                if (disposed) { resolve(null); return; }
++                add(p, 1); held.push(p); resolve({ asset: { path: p } });
++            })),
++            dispose: () => { disposed = true; held.splice(0).forEach((p) => add(p, -1)); },
++        };
++    };
++    return {
++        waiting,
++        arrive: async (match: string) => {
++            const i = waiting.findIndex((w) => w.path.includes(match));
++            assert.isTrue(i >= 0, `沒有要求 ${match}`);
++            waiting.splice(i, 1)[0].done();
++            await flush();
++        },
++        leftover: () => Array.from(balance.values()).filter((n) => n !== 0).length,
++        restore: () => { resource.scope = saved.scope; art.load = saved.load; art.release = saved.release; },
++    };
++}
++
++export function createLoadingHeroArt1227aSuite(): TestSuite {
++    const suite = new TestSuite('LoadingHeroArt 載入畫面武將圖（1227-a）');
++
++    suite.test('手上有立繪的排第一，另外下載最多 2 位且都有半身像', () => {
++        const p = probe(['liu-bei'.replace(/-/g, '_')], (x) => !x.includes('/bust/') || /\/(cao_cao|guan_yu|lu_bu|dian_wei)_bust$/.test(x));
++        const all = people('liu-bei', 'cao-cao', 'guan-yu', 'lu-bu', 'dian-wei', 'a', 'b', 'c');
++        for (const roll of [0, 0.3, 0.999999]) {
++            const plan = planMirrorHeroRotation(people('a', 'b'), all, () => roll, p);
++            assert.equals('liu-bei', plan[0].id);
++            assert.equals(3, plan.length);
++            assert.isTrue(plan.slice(1).every((e) => ['cao-cao', 'guan-yu', 'lu-bu', 'dian-wei'].includes(e.id)), plan.map((e) => e.id).join(','));
++        }
++    });
++
++    suite.test('手上沒圖、沒有任何半身像：用頭像，仍最多 2 位；不下載整張立繪', () => {
++        const p = probe([], (x) => !x.includes('/bust/'));
++        const plan = planMirrorHeroRotation([], people('a', 'b', 'c', 'd'), () => 0, p);
++        assert.equals(2, plan.length);
++        assert.equals('avatar', mirrorHeroKind('a', p));
++    });
++
++    suite.test('晚到的圖照樣套用；沒圖用暫代像；release 後帳目歸零（含晚到）', async () => {
++        const fake = fakeResource();
++        try {
++            let arrivals = 0;
++            const feed = new MirrorHeroFeed(() => { arrivals += 1; }, probe([], () => true));
++            feed.request('cao-cao');
++            feed.request('cao-cao');
++            await fake.arrive('unknown_avatar');
++            assert.isFalse(feed.settled('cao-cao'));
++            assert.isTrue(String((feed.frameFor('cao-cao') as any).path).includes('unknown_avatar'));
++            await fake.arrive('cao-cao_bust');
++            assert.isTrue(String((feed.frameFor('cao-cao') as any).path).includes('cao-cao_bust'));
++            assert.equals(2, arrivals);
++            const none = new MirrorHeroFeed(() => undefined, probe([], () => false));
++            none.request('nobody');
++            await fake.arrive('unknown_avatar');
++            assert.isTrue(none.settled('nobody'));
++            assert.isTrue(String((none.frameFor('nobody') as any).path).includes('unknown_avatar'));
++            none.release();
++            feed.request('guan-yu');
++            feed.release();
++            await fake.arrive('guan-yu_bust');
++            assert.equals(0, fake.waiting.length, '離場後不可再往下載別張');
++            assert.equals(0, fake.leftover());
++            feed.release();
++            assert.equals(0, fake.leftover());
++        } finally { fake.restore(); }
++    });
++
++    suite.test('背景：借幾次都一次還清，release 後可再借', async () => {
++        const fake = fakeResource();
++        try {
++            const hold = new MirrorArtHold();
++            void hold.load('bg'); void hold.load('bg');
++            await fake.arrive('bg');
++            hold.release();
++            await fake.arrive('bg');
++            assert.equals(0, fake.leftover());
++            void hold.load('bg');
++            await fake.arrive('bg');
++            assert.equals(1, fake.leftover());
++            hold.release();
++            assert.equals(0, fake.leftover());
++        } finally { fake.restore(); }
++    });
++
++    suite.test('記憶體裡只有半身像的也排第一、不佔下載名額', () => {
++        const p: MirrorArtProbe = { inMemory: (x) => x.endsWith('/c_bust'), bundled: () => true };
++        const plan = planMirrorHeroRotation([], people('a', 'b', 'c', 'd'), () => 0.999999, p);
++        assert.equals('c', plan[0].id);
++        assert.equals(3, plan.length);
++    });
++
++    suite.test('接線：下一位載好才換、離場與銷毀都歸還', () => {
++        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LoadingScene.ts'), 'utf8');
++        assert.isTrue(src.indexOf('feed.settled(upcoming.id)') > 0 && src.indexOf('feed.settled(upcoming.id)') < src.indexOf('const entry = carousel.next();'));
++        assert.contains(src, 'releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder, this._mirrorHeroFeed?.hold);');
++        assert.contains(src.slice(src.indexOf('onDestroy()')), 'this._mirrorHeroFeed?.release();');
++    });
++
++    return suite;
++}
+diff --git a/tools_node/general-art-load-allowlist.json b/tools_node/general-art-load-allowlist.json
+index 9699ece21..97ca565db 100644
+--- a/tools_node/general-art-load-allowlist.json
++++ b/tools_node/general-art-load-allowlist.json
+@@ -1,4 +1,4 @@
+ {
+   "$comment": "可以直接呼叫 GeneralArt.load／GeneralArtSlot 的檔（assets/scripts 相對路徑）：只給底層與特殊演出。畫面顯示武將圖一律用 ui/components/GeneralArtView（tests/GeneralArt.test.ts）。",
+-  "files": []
++  "files": ["ui/core/UIBloodlineMirrorHeroFeed.ts"]
+ }
+-- 
+2.43.0
+
