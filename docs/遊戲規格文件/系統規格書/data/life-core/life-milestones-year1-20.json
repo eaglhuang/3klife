@@ -1,0 +1,28 @@
+{
+  "schema": "life-milestone-trigger.v1",
+  "title": "大事紀第一年可用 20 筆（對齊 cloud/B-intel milestone-conditions.md）",
+  "count": 20,
+  "rules": "從 life-hero-milestones-60 / 61-120 精選第一年就能碰得到的 20 筆；minAge: 15（無酒、無感情）；wantMeet 全用 10 種固定代碼；clueId 來自 全遊戲線索總表_80條.md（無則 null）",
+  "entries": [
+    { "id": "hm_01", "sourcePack": "60", "category": "仕途", "trigger": "首次升任", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 1 }, "wantMeet": "COLLEAGUE", "clueId": null, "status": "needs_query" },
+    { "id": "hm_03", "sourcePack": "60", "category": "仕途", "trigger": "獲主公公開嘉獎", "minAge": 15, "when": { "kind": "compare", "fact": "aff.{me}", "op": ">=", "value": 20 }, "wantMeet": "COLLEAGUE", "clueId": null, "status": "needs_query" },
+    { "id": "hm_61", "sourcePack": "61-120", "category": "仕途", "trigger": "首度主持秋收盤點", "minAge": 15, "when": { "all": [{ "kind": "flag", "key": "post.{me}" }, { "kind": "compare", "fact": "season", "op": "==", "value": 3 }] }, "wantMeet": "TOWNSFOLK", "clueId": null, "status": "needs_query" },
+    { "id": "hm_64", "sourcePack": "61-120", "category": "仕途", "trigger": "化解街市商販糾紛", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": null, "status": "ready" },
+    { "id": "hm_68", "sourcePack": "61-120", "category": "仕途", "trigger": "首次主導新兵點卯", "minAge": 15, "when": { "kind": "flag", "key": "post.{me}" }, "wantMeet": "TOWNSFOLK", "clueId": null, "status": "needs_query" },
+    { "id": "hm_71", "sourcePack": "61-120", "category": "羈絆", "trigger": "與好友熬夜修完舊琴", "minAge": 15, "when": { "kind": "compare", "fact": "aff.{me}", "op": ">=", "value": 15 }, "wantMeet": "FRIEND", "clueId": null, "status": "needs_query" },
+    { "id": "hm_74", "sourcePack": "61-120", "category": "羈絆", "trigger": "初次與異鄉客投緣長談", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": null, "status": "ready" },
+    { "id": "hm_76", "sourcePack": "61-120", "category": "羈絆", "trigger": "悄悄替好友修好裂開木劍", "minAge": 15, "when": { "kind": "compare", "fact": "pair.{me}.{other}", "op": ">=", "value": 15 }, "wantMeet": "FRIEND", "clueId": null, "status": "needs_query" },
+    { "id": "hm_77", "sourcePack": "61-120", "category": "羈絆", "trigger": "與同僚分享一次失誤經驗", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 1 }, "wantMeet": "COLLEAGUE", "clueId": null, "status": "needs_query" },
+    { "id": "hm_80", "sourcePack": "61-120", "category": "羈絆", "trigger": "意外發現對門鄰居是舊識", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": "CL-65", "status": "ready" },
+    { "id": "hm_82", "sourcePack": "61-120", "category": "家庭", "trigger": "親自修好搖晃的飯桌桌腳", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "SELF", "clueId": null, "status": "ready" },
+    { "id": "hm_83", "sourcePack": "61-120", "category": "家庭", "trigger": "在後院種下第一株果樹苗", "minAge": 15, "when": { "kind": "compare", "fact": "season", "op": "==", "value": 1 }, "wantMeet": "SELF", "clueId": null, "status": "ready" },
+    { "id": "hm_84", "sourcePack": "61-120", "category": "家庭", "trigger": "第一次下廚煮出合胃口熱粥", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "SELF", "clueId": null, "status": "ready" },
+    { "id": "hm_92", "sourcePack": "61-120", "category": "健康", "trigger": "第一次學會整套清晨活動筋骨", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": null, "status": "ready" },
+    { "id": "hm_96", "sourcePack": "61-120", "category": "健康", "trigger": "養成每天飯後散步百步習慣", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "SELF", "clueId": "CL-61", "status": "ready" },
+    { "id": "hm_101", "sourcePack": "61-120", "category": "成長", "trigger": "第一次獨立讀懂一整卷古兵書", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 1 }, "wantMeet": "SELF", "clueId": null, "status": "needs_query" },
+    { "id": "hm_108", "sourcePack": "61-120", "category": "成長", "trigger": "第一次獨自記熟全城主要巷弄與捷徑", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": "CL-63", "status": "ready" },
+    { "id": "hm_111", "sourcePack": "61-120", "category": "奇遇", "trigger": "在舊書頁裡翻出一枚前朝小書籤", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": null, "status": "ready" },
+    { "id": "hm_112", "sourcePack": "61-120", "category": "奇遇", "trigger": "雨後在河灘撿到一塊天然紋理卵石", "minAge": 15, "when": { "kind": "compare", "fact": "season", "op": "==", "value": 2 }, "wantMeet": "SELF", "clueId": null, "status": "ready" },
+    { "id": "hm_117", "sourcePack": "61-120", "category": "奇遇", "trigger": "無意間撞見全城最隱蔽的美味餅攤", "minAge": 15, "when": { "kind": "compare", "fact": "seasons", "op": ">=", "value": 0 }, "wantMeet": "TOWNSFOLK", "clueId": "CL-64", "status": "ready" }
+  ]
+}
